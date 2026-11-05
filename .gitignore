@@ -1,0 +1,90 @@
+# --- Godot 4 ---
+.godot/
+.import/
+*.translation
+.mono/
+data_*/
+mono_crash.*.json
+
+# --- .NET / C# ---
+bin/
+obj/
+*.user
+*.csproj.user
+*.suo
+*.userosscache
+*.sln.docstates
+[Bb]in/
+[Oo]bj/
+*.pidb
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# --- Export / packaged builds (keep export_presets.cfg) ---
+export/
+exports/
+build/
+builds/
+*_windows/
+*_linux/
+*_macos/
+*.exe
+*.pck
+*.x86_64
+*.app
+*.dmg
+*.apk
+*.aab
+*.zip
+!textures/**/*.zip
+!art_source/**/*.zip
+
+# --- Generated test / screenshot dumps ---
+screenshots/
+tests/last_*.txt
+tests/last_*results.txt
+*.tmp
+*.log
+*.log.*
+
+# --- OS junk ---
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+*~
+
+# --- IDEs / editors ---
+.vs/
+.vscode/
+!.vscode/extensions.json
+!.vscode/settings.json.example
+.idea/
+*.swp
+*.swo
+*~
+.fleet/
+
+# --- Godot C# rider / tools ---
+.rider/
+*.DotSettings.user
+
+# --- Secrets / local overrides (never commit) ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+!*.cs.uid
+secrets/
+credentials/

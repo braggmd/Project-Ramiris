@@ -1,0 +1,226 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Remiris.Characters;
+using Remiris.Field;
+using Remiris.Shared;
+
+namespace Remiris.World;
+
+/// <summary>
+/// Status container on a prop or dummy (BUILD_CONTEXT.md §7 StatusHost). All applies go through <see cref="StatusRules"/>.
+/// Also owns the placeholder status visuals: an aura light, a status label, burn/charge/steam particles and an overlay
+/// shell for revealed (x-ray) / bound (green) / charred (dark).
+/// </summary>
+public partial class StatusHost : Node
+{
+    [Export] public MaterialKind Material = MaterialKind.Debris;
+    /// <summary>Comma-separated statuses present at spawn, e.g. "wet".</summary>
+    [Export] public string InitialStatuses = "";
+    [Export] public float LabelHeight = 1.0f;
+    /// <summary>v5: living, organic host (dummies, NPCs). Ice frost only bites organics; frost deals damage over time.</summary>
+    [Export] public bool Organic = false;
+    public bool Living => Organic && HealthComponent.FindOn(Body) != null;
+    public bool IsAlly => Body != null && Body.IsInGroup("ally");
+    public bool IsStunned => Has(StatusIds.Stunned);
+    public int FrostTicks { get; private set; }
+
+    public class Entry { public int Stacks; public float Remaining; public bool Permanent; }
+    readonly Dictionary<string, Entry> _active = new();
+    public IReadOnlyDictionary<string, Entry> Active => _active;
+    public event Action<StatusHost, string, bool> OnStatusChanged;   // (host, id, added)
+    public int BurnTicks { get; private set; }
+
+    public Node3D Body => GetParent<Node3D>();
+    /// <summary>Movement multiplier from statuses (frozen = ice skin slows). Read by anything that moves itself.</summary>
+    public float SlowMultiplier => Has(StatusIds.Frozen) ? Constants.FrozenSlowMult : 1f;
+    /// <summary>The surface tint currently shown (null = none).</summary>
+    public string TintStatus { get; private set; }
+    public Color TintColor { get; private set; }
+    public bool TintVisible => _overlays.Count > 0 && _overlays[0].Visible;
+    float _baseDamp = -1f;
+    public MaterialProfile Profile => MaterialProfiles.Get(Material);
+
+    float _tick;
+    Label3D _label;
+    OmniLight3D _aura;
+    GpuParticles3D _fire, _sparks, _steam;
+    readonly List<MeshInstance3D> _overlays = new();
+    readonly List<MeshInstance3D> _rims = new();
+    StandardMaterial3D _overlayMat, _rimMat;
+
+    public static readonly List<StatusHost> All = new();
+
+    public override void _EnterTree() => All.Add(this);
+    public override void _ExitTree() => All.Remove(this);
+
+    public override void _Ready()
+    {
+        foreach (var s in InitialStatuses.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            StatusRules.Apply(this, s);
+        CallDeferred(MethodName.BuildVisuals);
+    }
+
+    void BuildVisuals()
+    {
+        var body = Body;
+        if (body == null) return;
+        _label = new Label3D { Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 28, OutlineSize = 8, Position = new Vector3(0, LabelHeight, 0), NoDepthTest = false };
+        body.AddChild(_label);
+        _aura = PolarityFx.Light(Colors.White, 0f, 3f);
+        _aura.Position = new Vector3(0, LabelHeight * 0.5f, 0);
+        body.AddChild(_aura);
+        _fire = PolarityFx.Particles(PolarityVisuals.Status(StatusIds.Burn), 40, 0.9f, 1.5f, Vector3.Up * 2f, 0.35f, false, 0f, 0.22f, 25f);
+        _sparks = PolarityFx.Particles(PolarityVisuals.Status(StatusIds.Charged), 24, 0.35f, 3f, Vector3.Zero, 0.4f, false, 0f, 0.08f);
+        _steam = PolarityFx.Particles(PolarityVisuals.Status(StatusIds.Steam), 30, 1.2f, 1f, Vector3.Up * 1.5f, 0.4f, false, 0f, 0.3f, 30f);
+        foreach (var p in new[] { _fire, _sparks, _steam }) { p.Emitting = false; p.Position = new Vector3(0, LabelHeight * 0.4f, 0); body.AddChild(p); }
+
+        _overlayMat = PolarityFx.Glow(Colors.White, 1.5f, 0.35f);
+        _rimMat = PolarityFx.Glow(PolarityVisuals.SealGold, 1.2f, PolarityVisuals.ShroudRim.A);
+        _rimMat.CullMode = BaseMaterial3D.CullModeEnum.Front;   // back faces only -> reads as a rim outline
+        foreach (var mi in body.GetChildren().OfType<MeshInstance3D>().ToList())
+        {
+            var o = new MeshInstance3D { Mesh = mi.Mesh, Transform = mi.Transform, MaterialOverride = _overlayMat, Visible = false };
+            o.Scale = mi.Scale * 1.05f;
+            body.AddChild(o);
+            _overlays.Add(o);
+            var rim = new MeshInstance3D { Mesh = mi.Mesh, Transform = mi.Transform, MaterialOverride = _rimMat, Visible = false };
+            rim.Scale = mi.Scale * 1.12f;
+            body.AddChild(rim);
+            _rims.Add(rim);
+        }
+        RefreshVisuals();
+    }
+
+    public bool Has(string id) => _active.ContainsKey(id);
+    public int Stacks(string id) => _active.TryGetValue(id, out var e) ? e.Stacks : 0;
+    public string TopThermal() => Has(StatusIds.Burn) ? StatusIds.Burn : Has(StatusIds.Smolder) ? StatusIds.Smolder : Has(StatusIds.Heated) ? StatusIds.Heated : null;
+    public ApplyResult Apply(string id, int stacks = 1) { var r = StatusRules.Apply(this, id, stacks); RefreshVisuals(); return r; }
+
+    /// <summary>Raw set, used only by StatusRules.</summary>
+    internal void Set(string id, int stacks, float duration)
+    {
+        bool added = !_active.ContainsKey(id);
+        _active[id] = new Entry { Stacks = stacks, Remaining = duration * StatusRules.DurationScale, Permanent = duration <= 0f };
+        if (id == StatusIds.Bound && Body is RigidBody3D rb) { rb.FreezeMode = RigidBody3D.FreezeModeEnum.Static; rb.Freeze = true; }
+        if (id == StatusIds.Frozen && Body is RigidBody3D rf)
+        {
+            if (_baseDamp < 0f) _baseDamp = rf.LinearDamp;
+            rf.LinearDamp = _baseDamp + Constants.FrozenLinearDamp;
+        }
+        if (added) OnStatusChanged?.Invoke(this, id, true);
+    }
+
+    public void Remove(string id)
+    {
+        if (!_active.Remove(id)) return;
+        if (id == StatusIds.Bound && Body is RigidBody3D rb) { rb.Freeze = false; rb.Sleeping = false; }
+        if (id == StatusIds.Frozen && Body is RigidBody3D rf && _baseDamp >= 0f) rf.LinearDamp = _baseDamp;
+        OnStatusChanged?.Invoke(this, id, false);
+        RefreshVisuals();
+    }
+
+    /// <summary>v6: set a status with an explicit duration (Aqua's timed Wet, Black Ice freezes) and refresh the visuals.</summary>
+    public void SetTimed(string id, int stacks, float duration) { Set(id, stacks, duration); RefreshVisuals(); }
+
+    public void ClearAll() { foreach (var k in _active.Keys.ToList()) Remove(k); }
+
+    public override void _PhysicsProcess(double delta)
+    {
+        float d = (float)delta;
+        bool changed = false;
+        foreach (var (id, e) in _active.ToList())
+        {
+            if (e.Permanent) continue;
+            e.Remaining -= d;
+            if (e.Remaining > 0f) continue;
+            Remove(id);
+            if (StatusRules.ExpiresInto.TryGetValue(id, out var into))
+                StatusRules.Apply(this, into);
+            changed = true;
+        }
+        _tick += d;
+        if (_tick >= Constants.StatusTickInterval)
+        {
+            _tick = 0f;
+            if (Has(StatusIds.Burn)) BurnTick();
+            if (Organic && (Has(StatusIds.Chilled) || Has(StatusIds.Frozen))) FrostTick();
+        }
+        if (changed) RefreshVisuals();
+    }
+
+    /// <summary>Burn: damage over time + spread heat to flammable neighbours (BUILD_CONTEXT §7 "Spread on burn ticks").</summary>
+    void BurnTick()
+    {
+        BurnTicks++;
+        HealthComponent.FindOn(Body)?.Damage(Constants.BurnDamagePerSecond, Body);
+        var pos = Body.GlobalPosition;
+        foreach (var other in All.ToList())
+        {
+            if (other == this || !other.Profile.Flammable || !other.IsInsideTree()) continue;
+            if (other.Body.GlobalPosition.DistanceTo(pos) <= Constants.BurnSpreadRadius && other.TopThermal() == null)
+                other.Apply(StatusIds.HeatWrite);
+        }
+    }
+
+    /// <summary>v5 Ice: frost damage over time on organics while chilled / frozen (PROTOTYPE numbers).</summary>
+    void FrostTick()
+    {
+        FrostTicks++;
+        HealthComponent.FindOn(Body)?.Damage(Has(StatusIds.Frozen) ? Constants.FrostDpsFrozen : Constants.FrostDpsChilled, Body);
+    }
+
+    public void RefreshVisuals()
+    {
+        if (_label == null) return;
+        var ids = _active.Keys.ToList();
+        _label.Text = string.Join(" ", ids.Select(i => _active[i].Stacks > 1 ? $"{i}x{_active[i].Stacks}" : i));
+        _label.Modulate = ids.Count > 0 ? PolarityVisuals.Status(Dominant(ids)) : Colors.White;
+        if (ids.Count > 0)
+        {
+            var dom = Dominant(ids);
+            _aura.LightColor = PolarityVisuals.Status(dom);
+            _aura.LightEnergy = !PolarityVisuals.GlowingStates.Contains(dom) ? 0f : dom == StatusIds.Burn ? 3f : 1.5f;
+        }
+        else _aura.LightEnergy = 0f;
+        _fire.Emitting = Has(StatusIds.Burn) || Has(StatusIds.Smolder);
+        _fire.AmountRatio = Has(StatusIds.Burn) ? 1f : 0.3f;
+        _sparks.Emitting = Has(StatusIds.Charged) || Has(StatusIds.Stunned);
+        _sparks.AmountRatio = Has(StatusIds.Stunned) ? 1f : 0.6f;
+        _steam.Emitting = Has(StatusIds.Steam);
+
+        // Surface tint (art sheet v2: "tint the surface, not the object"): the highest-priority state colors a shell.
+        string overlay = ids.Count > 0 ? Dominant(ids) : null;
+        TintStatus = overlay;
+        if (overlay != null)
+        {
+            var c = PolarityVisuals.Status(overlay);
+            TintColor = c;
+            bool glow = PolarityVisuals.GlowingStates.Contains(overlay);
+            bool opaque = overlay is StatusIds.Charred or StatusIds.Frozen or StatusIds.Oil or StatusIds.Shrouded;
+            _overlayMat.AlbedoColor = new Color(c, opaque ? 0.7f : 0.45f);
+            _overlayMat.Emission = overlay == StatusIds.Oil ? PolarityVisuals.OilSheen : c;
+            _overlayMat.EmissionEnergyMultiplier = glow ? 1.5f : overlay == StatusIds.Oil ? 0.6f : overlay is StatusIds.Frozen or StatusIds.Chilled ? 0.5f : 0f;
+            _overlayMat.NoDepthTest = overlay == StatusIds.Revealed; // revealed = seen through walls
+        }
+        foreach (var r in _rims) r.Visible = overlay == StatusIds.Shrouded;
+        foreach (var o in _overlays) o.Visible = overlay != null;
+    }
+
+    static readonly string[] Priority =
+    {
+        StatusIds.Burn, StatusIds.Stunned, StatusIds.Smolder, StatusIds.Frozen, StatusIds.Charged, StatusIds.Bound, StatusIds.Shrouded, StatusIds.Revealed, StatusIds.Dazzled,
+        StatusIds.Heated, StatusIds.Steam, StatusIds.Chilled, StatusIds.Detuned, StatusIds.Wet, StatusIds.Oil, StatusIds.Charred,
+    };
+    static string Dominant(List<string> ids) => Priority.FirstOrDefault(ids.Contains) ?? ids[0];
+
+    public static StatusHost FindOn(Node n)
+    {
+        if (n == null) return null;
+        var h = n.GetNodeOrNull<StatusHost>("StatusHost");
+        if (h != null) return h;
+        foreach (var c in n.GetChildren()) if (c is StatusHost sh) return sh;
+        return null;
+    }
+}

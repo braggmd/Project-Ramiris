@@ -1,0 +1,62 @@
+namespace Remiris.Core;
+
+/// <summary>Input Map action names (GODOT_TRANSFER.md §1). Bound in project.godot by gen_project.py (keyboard, mouse and
+/// Xbox / PlayStation joypad). InputBindings describes them as data for a later remap screen.</summary>
+public static class InputActions
+{
+    public const string MoveForward = "MoveForward";
+    public const string MoveBack = "MoveBack";
+    public const string MoveLeft = "MoveLeft";
+    public const string MoveRight = "MoveRight";
+    public const string LookLeft = "LookLeft";             // right stick (mouse look is handled as motion)
+    public const string LookRight = "LookRight";
+    public const string LookUp = "LookUp";
+    public const string LookDown = "LookDown";
+    public const string Jump = "Jump";
+    public const string Duck = "Duck";
+    public const string Sprint = "Sprint";
+    /// <summary>v5.7 (Oriid final): LB / Left Ctrl = CONTEXT. Out of combat: stealth hold (silent; adults slowed). In
+    /// combat (an enemy pursuing you, or locked on): tap = timed parry, hold = Offense / Defense toggle (Defense: hold = guard).
+    /// Also cancels a rock throw while aiming, and is the kid's grab skill check.</summary>
+    public const string Stealth = "Stealth";
+    public const string Context = Stealth;
+    /// <summary>LMB / LT = the LEFT hand's slot (weapon, power or usable item).</summary>
+    public const string HandLeft = "HandLeft";
+    /// <summary>RMB / RT = the RIGHT hand's slot (weapon, power or usable item).</summary>
+    public const string HandRight = "HandRight";
+    /// <summary>v4 names kept as aliases.</summary>
+    public const string Attack = HandLeft;
+    public const string PolarityCast = HandRight;
+    public const string PolaritySide = "PolaritySide";     // v5.7: MMB / G / D-pad left = polarity swap (hands swap powers)
+    public const string PairNext = "PairNext";             // v5.7: mouse wheel up = next power for the right hand (Alt: left)
+    public const string PairPrev = "PairPrev";             // v5.7: mouse wheel down
+    public const string LeftHandMod = "LeftHandMod";       // Alt: the mouse wheel acts on the left hand
+    public const string PolarityRadial = "PolarityRadial"; // hold R / LB (v6 t75u; D-pad up now unbound): power wheel
+    /// <summary>v6 (Oriid t75u): D-pad up toggles the hotkey wheel (bound in Core/PadMap.cs).</summary>
+    public const string HotkeyWheelToggle = "HotkeyWheelToggle";
+    public const string HotkeyRadial = "HotkeyRadial";     // v5.7: hold Z / D-pad down: hotkey wheel (1-9)
+    public const string Dodge = "Dodge";                   // v5.7: Q / pad B - tap + direction = dodge, hold + trigger = two-hand
+    public static string Hotkey(int i) => $"Hotkey{i}";    // v5.7: keys 1-9 (stance keys 1-4 removed)
+    public const string Embodied = "Embodied";             // v5.7: F / D-pad right (moved off LB)
+    public const string LockOn = "LockOn";                 // T / R3 (v6 t75u; kid too)
+    /// <summary>v6 (Oriid t75u, supersedes t74u): a tap of the stealth key (RB / Left Ctrl) while a weapon or power charge
+    /// is held cancels it at no cost.</summary>
+    public const string ChargeCancel = Stealth;
+
+    public const string Settings = "Settings";             // v5.1: F4 (also a button in the F2 menu)
+    public const string Use = "Use";                       // E / pad X: reload magazine (adult), pick up rocks / the sword
+    // v5.7: the kid uses the SAME scheme as adults. Old child-only names stay as aliases for the hand / context actions:
+    public const string ChildAttack = HandRight;            // the sword goes in the right hand
+    public const string Block = Stealth;                    // tap = parry, Defense + hold = guard
+    public const string Throw = HandLeft;                   // rocks go in the left hand: hold = aim, release = throw
+    public const string Debug = "Debug";                   // v5.6: F3 debug HUD on/off (refill: the F2 menu button)
+    public const string DebugMenu = "DebugMenu";           // F2 (v5.6: pad Start is Pause)
+    public const string ToggleHelp = "ToggleHelp";
+    public const string ReleaseMouse = "ReleaseMouse";     // v5.6: Pause / back (Esc / pad Start)
+    public const string Pause = ReleaseMouse;
+    public const string Inventory = "Inventory";           // Tab / pad Y (v5.7)
+    public const string ToggleShake = "ToggleShake";       // F7
+    public const string Prologue = "Prologue";             // v5.2: F8 start / stop the powerless-child Prologue in the plaza
+    public const string LoadPlaza = "LoadPlaza";           // F5
+    public const string LoadTestYard = "LoadTestYard";     // F6
+}

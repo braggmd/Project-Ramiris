@@ -1,0 +1,26 @@
+{
+  "id": "grab_escape_miss_then_hit",
+  "tags": ["stealth", "festival", "grab"],
+  "scene": "plaza",
+  "note": "Grabbed: an early press misses (miss sting), the second check opens, a press in the zone escapes (hit sting).",
+  "max_seconds": 25,
+  "steps": [
+    { "do": "run_start" },
+    { "set": "difficulty", "value": "Harsh" },
+    { "set": "grab.stun", "value": "false" },
+    { "set": "grab.zone_start", "value": 120 },
+    { "set": "kid.hits", "value": 3 },
+    { "pick": "Basic", "dist": 1.0, "as": "t" },
+    { "mark": "start" },
+    { "do": "grab", "target": "t" },
+    { "expect": "grabbed", "eq": 1, "rule": "the Thrall grabs the kid" },
+    { "wait_until": "grab_ready", "max": 2 },
+    { "do": "skill_press" },
+    { "expect": "skill_miss", "since": "start", "eq": 1, "rule": "pressing before the zone misses" },
+    { "wait_until": "needle_in_zone", "max": 6 },
+    { "do": "skill_press" },
+    { "wait_until": "not_grabbed", "max": 4 },
+    { "expect": "skill_hit", "since": "start", "eq": 1, "rule": "the second check, hit in the zone, escapes" },
+    { "expect": "grabbed", "eq": 0, "rule": "free after the hit" }
+  ]
+}

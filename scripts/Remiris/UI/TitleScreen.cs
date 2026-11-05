@@ -1,0 +1,113 @@
+using Godot;
+using Remiris.AI;
+using Remiris.Core;
+
+namespace Remiris.UI;
+
+/// <summary>v5.6 title screen (the main scene): the Dawn of Romance logo over Framer's festival art; NEW GAME / CONTINUE /
+/// LOAD / SETTINGS / QUIT. New Game -> difficulty pick -> the Lumen Ring plaza, Calm Festival first. Continue = the newest
+/// save; Load = the slot screen. F5 / F6 still jump to the plaza / test yard (dev).</summary>
+public partial class TitleScreen : Control
+{
+    public static TitleScreen Instance { get; private set; }
+    public Button NewGame, Continue, Load, Settings, Quit, TestGrounds;
+    public DifficultyPicker Difficulty { get; private set; }
+    public SettingsMenu SettingsUi { get; private set; }
+    public SaveSlotsScreen Slots { get; private set; }
+    public Label Footer { get; private set; }
+    public Control Menu { get; private set; }
+    public bool Started { get; private set; }
+    /// <summary>Tests: don't change scene on New Game / Continue (records the request instead).</summary>
+    public static bool DryRun;
+    public string LastRequest { get; private set; } = "";
+
+    public override void _EnterTree() => Instance = this;
+    public override void _ExitTree() { if (Instance == this) Instance = null; }
+
+    public override void _Ready()
+    {
+        SetAnchorsPreset(LayoutPreset.FullRect);
+        if (GetWindow() is Window w) w.Title = GameTitle.Window;
+        Input.MouseMode = Input.MouseModeEnum.Visible;
+        var bg = new TextureRect { Texture = UiKit.Tex("res://textures/title/title_bg.png"), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, MouseFilter = MouseFilterEnum.Ignore };
+        bg.SetAnchorsPreset(LayoutPreset.FullRect);
+        AddChild(bg);
+        var logo = new TextureRect { Texture = UiKit.Tex("res://textures/title/logo_lockup.png"), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspect, Position = new Vector2(10, 10), Size = new Vector2(680, 350), MouseFilter = MouseFilterEnum.Ignore };
+        AddChild(logo);
+        var vb = new VBoxContainer { Position = new Vector2(150, 380) }; vb.AddThemeConstantOverride("separation", 10);
+        Menu = vb;
+        AddChild(vb);
+        NewGame = Add(vb, "NEW GAME", OnNewGame);
+        Continue = Add(vb, "CONTINUE", OnContinue);
+        Load = Add(vb, "LOAD", () => Slots.Open(SaveSlotsScreen.Mode.Load));
+        TestGrounds = Add(vb, "TEST GROUNDS", () => { LastRequest = "testgrounds"; SceneSwitcher.GoTestGrounds(GetTree()); });   // v6.2.1 (Oriid t97u)
+        Settings = Add(vb, "SETTINGS", () => SettingsUi.Open());
+        Quit = Add(vb, "QUIT", () => { LastRequest = "quit"; if (!DryRun) GetTree().Quit(); });
+        Footer = UiKit.Text($"alpha build {GameTitle.Build}  ·  Festival Prologue  ·  working title, not final", 20, UiKit.Muted);
+        Footer.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomLeft); Footer.OffsetLeft = 40; Footer.OffsetTop = -50; Footer.OffsetBottom = -16; Footer.OffsetRight = 900;
+        AddChild(Footer);
+        var hint = UiKit.Text("↑ ↓ choose  ·  E / A / Enter select  ·  F5 plaza  ·  F6 test yard (dev)", 18, UiKit.GoldDim);
+        hint.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomRight); hint.OffsetLeft = -720; hint.OffsetRight = -30; hint.OffsetTop = -46; hint.OffsetBottom = -16;
+        hint.HorizontalAlignment = HorizontalAlignment.Right;
+        AddChild(hint);
+        Difficulty = DifficultyPicker.Make();
+        Difficulty.Chosen += _ => StartNewGame();
+        Difficulty.Cancelled += () => NewGame.GrabFocus();
+        AddChild(Difficulty);
+        Slots = SaveSlotsScreen.Make();
+        Slots.Back += () => Load.GrabFocus();
+        Slots.Loaded += () => { Started = true; LastRequest = "load"; };
+        AddChild(Slots);
+        var layer = new CanvasLayer { Layer = 40 };
+        AddChild(layer);
+        SettingsUi = new SettingsMenu { Name = "SettingsMenu" };
+        layer.AddChild(SettingsUi);
+        SettingsUi.Closed += () => Settings.GrabFocus();
+        SettingsUi.OpenSaveSlots += () => { SettingsUi.Close(); Slots.Open(SaveSlotsScreen.Mode.Load); };
+        RefreshButtons();
+        NewGame.GrabFocus();
+    }
+
+    Button Add(VBoxContainer vb, string text, System.Action a)
+    {
+        var b = UiKit.MenuButton(text, new Vector2(400, 70), 28);
+        b.Pressed += () => { Remiris.Audio.AudioHooks.Play("ui_confirm"); a(); };
+        b.FocusEntered += () => Remiris.Audio.AudioHooks.Play("ui_move");
+        vb.AddChild(b);
+        return b;
+    }
+
+    public void RefreshButtons()
+    {
+        Continue.Disabled = SaveSystem.Latest == null;
+        Load.Disabled = !SaveSystem.AnyExists;
+    }
+
+    void OnNewGame() => Difficulty.Open();
+
+    public void StartNewGame()
+    {
+        Started = true; LastRequest = "new";
+        StoryFlags.Clear();
+        PrologueDirector.PendingStart = true;
+        PrologueDirector.PendingFestival = true;
+        if (DryRun) { PrologueDirector.PendingStart = false; return; }
+        SceneSwitcher.Instance?.Load(SceneSwitcher.PlazaPath);
+    }
+
+    void OnContinue()
+    {
+        var s = SaveSystem.Latest;
+        if (s == null) return;
+        Started = true; LastRequest = "continue:" + s.Slot;
+        if (DryRun) return;
+        SaveSystem.Load(s.Slot, GetTree());
+    }
+
+    public override void _Input(InputEvent e)
+    {
+        if (Difficulty.Visible || Slots.Visible || SettingsUi.IsOpen) return;
+        if (e is InputEventKey k && k.Pressed && !k.Echo && k.PhysicalKeycode == Key.E && GetViewport().GuiGetFocusOwner() is Button b && !b.Disabled)
+        { b.EmitSignal(BaseButton.SignalName.Pressed); GetViewport().SetInputAsHandled(); }
+    }
+}

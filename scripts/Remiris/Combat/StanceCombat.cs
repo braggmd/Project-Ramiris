@@ -1,0 +1,384 @@
+using System;
+using System.Collections.Generic;
+using Godot;
+using Remiris.Characters;
+using Remiris.Shared;
+
+namespace Remiris.Combat;
+
+/// <summary>
+/// Phase machine Idle → Windup → Active → Recover (IMPLEMENTATION.md). Timer-driven for now: the docs say hit
+/// timing should later come from AnimationPlayer method tracks (hit_window / windup_end / recover_end) — there are
+/// no animations yet, so the C# timer runs, with the 2.5s watchdog kept (GODOT_TRANSFER.md).
+/// Hits a HealthComponent only inside the Active window (ALPHA_SPRINT W1D3-03).
+/// </summary>
+public partial class StanceCombat : Node
+{
+    [Export] public float BaseDamage = Constants.BaseWeaponDamage;
+    [Export] public string WeaponName = "Street Cleaver (Slash, placeholder stats)";
+    /// <summary>Equipped weapon modifiers (BUILD_CONTEXT §7: "StanceCombat reads equipped weapon stats"). PROTOTYPE values live in ItemDatabase.</summary>
+    public float SwingTimeMult { get; private set; } = 1f;
+    public float ReachMult { get; private set; } = 1f;
+    public Remiris.Items.ItemDefinition Weapon { get; private set; }
+    public bool Unarmed => Weapon == null;
+
+    /// <summary>Read the equipped weapon's stats. null = unarmed (PROTOTYPE: 5 dmg, short reach).</summary>
+    public void ApplyWeapon(Remiris.Items.ItemDefinition w)
+    {
+        if (w != Weapon) { CancelMaulCharge(); _maulBuffered = false; _lastMaulWasLight = false; _sinceMaulStrike = 99f; }
+        Weapon = w;
+        if (w == null) { BaseDamage = Constants.UnarmedDamage; SwingTimeMult = 0.8f; ReachMult = 0.6f; WeaponName = "Unarmed (PROTOTYPE stats)"; return; }
+        BaseDamage = w.Damage; SwingTimeMult = w.SwingTimeMult; ReachMult = w.ReachMult;
+        WeaponName = $"{w.Name} ({w.Class}, PROTOTYPE stats)";
+    }
+
+    // ---------- v5.7 (Oriid, canon): grips ----------
+    /// <summary>Loose = one-handed (each hand's trigger = light only), Tight = two-handed (LT light combo, RT heavy).</summary>
+    public Grip Grip { get; private set; } = Grip.Loose;
+    /// <summary>Both hands hold a weapon (Loose dual wield).</summary>
+    public bool DualWield { get; private set; }
+    /// <summary>Current weapon efficiency (grip table x skill factor): x damage, below 1 also a slower swing.</summary>
+    /// <summary>v5.7: lamps this weapon broke.</summary>
+    public int LampHits { get; private set; }
+    public float Efficiency => WeaponEfficiency.For(Weapon, Grip, DualWield);
+    public void SetGrip(Grip g, bool dual)
+    {
+        if (g == Grip && dual == DualWield) return;
+        if (g != Grip) { CancelMaulCharge(); _maulBuffered = false; _lastMaulWasLight = false; _sinceMaulStrike = 99f; }
+        Grip = g; DualWield = dual && g == Grip.Loose;
+    }
+    public string GripLabel => GripNames.Describe(Grip, DualWield);
+
+    /// <summary>v5.7 (Oriid, canon): Offense / Defense, toggled by holding LB / Left Ctrl in combat. Persists.</summary>
+    public Guard Guard { get; private set; } = Guard.Offense;
+    public StanceProfile Profile => StanceProfiles.Get(Guard);
+    public int GuardToggles { get; private set; }
+    public CombatPhase Phase { get; private set; } = CombatPhase.Idle;
+    public float SwitchLock { get; private set; }
+    public int HitsLanded { get; private set; }
+    public int Whiffs { get; private set; }
+    public int SwingsStarted { get; private set; }
+    public string LastResult { get; private set; } = "";
+    public float LastSwingDuration { get; private set; }
+    public float LastHitImpulse { get; private set; }
+
+    public event Action<string> OnMessage;
+    public event Action<Node, float> OnHit;
+    /// <summary>(target, damage, hit point, swing direction) for feedback.</summary>
+    public event Action<Node, float, Vector3, Vector3> OnHitDetail;
+    public event Action OnSwing;
+
+    CharacterBody3D _owner;
+    StaminaComponent _stamina;
+    Node3D _weaponPivot;
+    float _phaseTime, _phaseLen, _swingTotal, _watchdog;
+    StanceProfile _swingProfile;
+    readonly HashSet<ulong> _hitThisSwing = new();
+    SphereShape3D _hitShape = new();
+
+    public void Setup(CharacterBody3D owner, StaminaComponent stamina, Node3D weaponPivot)
+    {
+        _owner = owner; _stamina = stamina; _weaponPivot = weaponPivot;
+    }
+
+    /// <summary>Extra outgoing damage multiplier (Kinetic Embodied weapon bonus). Read per hit.</summary>
+    public System.Func<float> ExtraDamageMult;
+    /// <summary>Impulse each hit gives a rigid body along the swing (Kinetic Embodied knockback). Read per hit.</summary>
+    public System.Func<float> HitImpulse;
+
+    /// <summary>Switch guard (Offense / Defense). Not mid-swing.</summary>
+    public bool SetGuard(Guard g)
+    {
+        if (g == Guard) return false;
+        if (Phase == CombatPhase.Windup || Phase == CombatPhase.Active) return false;
+        Guard = g; GuardToggles++;
+        SwitchLock = Constants.StanceSwitchTime;
+        Say(g == Guard.Defense ? $"{GripNames.Of(Guard.Defense)}: less damage taken, slower attacks, quicker back / side steps (hold RB / Ctrl again to go back)"
+                               : $"{GripNames.Of(Guard.Offense)}");
+        return true;
+    }
+    public bool ToggleGuard() => SetGuard(Guard == Guard.Offense ? Guard.Defense : Guard.Offense);
+
+    /// <summary>v5.7 feel pass: swings started from the recovery cancel window / from the input buffer.</summary>
+    public int RecoverCancels { get; private set; }
+    public int BufferedSwings { get; private set; }
+    float _bufferT;
+    bool InCancelWindow => Phase == CombatPhase.Recover && _phaseTime >= _phaseLen * (1f - StanceProfiles.RecoverCancelFraction);
+
+    public bool TryAttack()
+    {
+        if (Grip == Grip.Tight) return MaulLight();
+        if (Phase == CombatPhase.Recover && SwitchLock <= 0f)
+        {
+            if (InCancelWindow) { RecoverCancels++; return StartSwing(); }
+            // pressed a moment early: buffer it until the cancel window opens
+            float untilWindow = _phaseLen * (1f - StanceProfiles.RecoverCancelFraction) - _phaseTime;
+            if (untilWindow <= StanceProfiles.AttackBuffer) { _bufferT = StanceProfiles.AttackBuffer; return false; }
+        }
+        if (Phase != CombatPhase.Idle || SwitchLock > 0f) return false;
+        return StartSwing();
+    }
+
+    bool StartSwing()
+    {
+        _bufferT = 0f;
+        var p = Profile;
+        if (!_stamina.TrySpend(p.StaminaCost)) { Say("Too tired to swing"); return false; }
+        _swingProfile = p;
+        CurrentMaulSwing = MaulSwing.None; _swingDmgMult = _pendingLightMult; _pendingLightMult = 1f; _recoverOverride = -1f; _activeOverride = -1f; _arcDeg = 0f; _poseDir = 1f; _reachExtra = 1f;
+        _swingTotal = p.SwingDuration * SwingTimeMult * WeaponEfficiency.TimeMult(Efficiency);
+        LastSwingDuration = _swingTotal;
+        _watchdog = 0f;
+        _hitThisSwing.Clear();
+        SwingsStarted++;
+        OnSwing?.Invoke();
+        Enter(CombatPhase.Windup, _swingTotal * StanceProfiles.WindupFraction);
+        return true;
+    }
+
+    void Enter(CombatPhase ph, float len) { Phase = ph; _phaseTime = 0f; _phaseLen = len; }
+
+    public void Tick(float d)
+    {
+        if (SwitchLock > 0f) SwitchLock = Mathf.Max(0f, SwitchLock - d);
+        if (_sinceMaulStrike < 99f) _sinceMaulStrike += d;
+        if (MaulCharging) { MaulCharge = Mathf.Min(1f, MaulCharge + d / Constants.PolarityChargeTime); PoseWeapon(0f, false); return; }
+        if (LightCharging) { LightCharge = Mathf.Min(1f, LightCharge + d / Constants.PolarityChargeTime); PoseWeapon(-0.3f * LightCharge, true); return; }
+        if (_bufferT > 0f)
+        {
+            _bufferT -= d;
+            if ((InCancelWindow || Phase == CombatPhase.Idle) && SwitchLock <= 0f) { if (StartSwing()) { BufferedSwings++; if (Phase == CombatPhase.Windup) RecoverCancels++; } _bufferT = 0f; }
+        }
+        if (Phase == CombatPhase.Idle) { PoseWeapon(0f, false); return; }
+
+        _phaseTime += d;
+        _watchdog += d;
+        if (_watchdog > Constants.SwingWatchdog) { GD.PushWarning("StanceCombat watchdog reset"); Enter(CombatPhase.Idle, 0f); return; }
+
+        float t = _phaseLen > 0f ? Mathf.Clamp(_phaseTime / _phaseLen, 0f, 1f) : 1f;
+        switch (Phase)
+        {
+            case CombatPhase.Windup:
+                PoseWeapon(-Mathf.SmoothStep(0f, 1f, t), true);   // v5.7: eased wind-up (was linear)
+                if (_phaseTime >= _phaseLen) Enter(CombatPhase.Active, _activeOverride > 0f ? _activeOverride : _swingTotal * StanceProfiles.ActiveFraction);
+                break;
+            case CombatPhase.Active:
+                PoseWeapon(-1f + 2f * t, true);
+                DoHitQuery();
+                if (_phaseTime >= _phaseLen)
+                {
+                    if (_hitThisSwing.Count == 0) { Whiffs++; LastResult = "Whiff"; }
+                    if (CurrentMaulSwing != MaulSwing.None) { _sinceMaulStrike = 0f; _lastMaulWasLight = CurrentMaulSwing == MaulSwing.Light; }   // the combo window starts at the strike's end
+                    Enter(CombatPhase.Recover, _recoverOverride >= 0f ? _recoverOverride : _swingTotal * StanceProfiles.RecoverFraction);
+                    LastRecoverLength = _phaseLen;
+                }
+                break;
+            case CombatPhase.Recover:
+                PoseWeapon(1f - Mathf.SmoothStep(0f, 1f, t), true);   // v5.7: eased recovery blend (was linear)
+                if (_phaseTime >= _phaseLen)
+                {
+                    if (CurrentMaulSwing != MaulSwing.None) { LastMaulRecoverMeasured = _phaseTime; CurrentMaulSwing = MaulSwing.None; }
+                    Enter(CombatPhase.Idle, 0f);
+                    if (_maulBuffered) { _maulBuffered = false; MaulBufferedSwings++; StartMaulLight(); }
+                }
+                break;
+        }
+    }
+
+    void DoHitQuery()
+    {
+        var fwd = -_owner.GlobalBasis.Z; fwd.Y = 0f; fwd = fwd.Normalized();
+        float reach = _swingProfile.Reach * ReachMult * _reachExtra;
+        _hitShape.Radius = reach * 0.5f;
+        var center = _owner.GlobalPosition + Vector3.Up * 1.1f + fwd * (reach * 0.6f);
+        if (_arcDeg > 0f) { _hitShape.Radius = reach; center = _owner.GlobalPosition + Vector3.Up * 1.1f; }   // maul: a ring of `reach` around you, filtered by the arc
+        var q = new PhysicsShapeQueryParameters3D
+        {
+            Shape = _hitShape,
+            Transform = new Transform3D(Basis.Identity, center),
+            Exclude = new Godot.Collections.Array<Rid> { _owner.GetRid() },
+        };
+        foreach (var hit in _owner.GetWorld3D().DirectSpaceState.IntersectShape(q, 16))
+        {
+            if (hit["collider"].AsGodotObject() is not Node n) continue;
+            if (_swingDmgMult > 0f && Remiris.AI.BreakableLamp.HitCollider(n, _owner.GetTree(), "weapon")) { LampHits++; continue; }   // v5.7: weapons break lamps
+            var hp = HealthComponent.FindOn(n);
+            if (hp == null || hp.IsDead) continue;
+            if (_arcDeg > 0f && n is Node3D a3)
+            {
+                var to = a3.GlobalPosition - _owner.GlobalPosition; to.Y = 0f;
+                if (to.Length() > 0.3f && Mathf.RadToDeg(fwd.AngleTo(to.Normalized())) > _arcDeg * 0.5f) continue;   // outside the swing's arc
+            }
+            if (!_hitThisSwing.Add(n.GetInstanceId())) continue;
+            if (_swingDmgMult <= 0f)
+            {   // v5.7 maul heavy under 15% charge: the swing connects but deals 0
+                MaulZeroHits++; LastMaulHitDamage = 0f;
+                LastResult = $"Hit {n.Name} for 0 (charge under {Constants.MaulHeavyMinCharge:P0})"; Say(LastResult);
+                continue;
+            }
+            float dmg = BaseDamage * _swingProfile.DamageMult * _swingDmgMult * Efficiency * (ExtraDamageMult?.Invoke() ?? 1f);
+            if (CurrentMaulSwing != MaulSwing.None) LastMaulHitDamage = dmg;
+            float applied = hp.Damage(dmg, _owner);
+            LastHitImpulse = HitImpulse?.Invoke() ?? 3f;
+            if (n is RigidBody3D rb) { rb.Sleeping = false; rb.ApplyCentralImpulse((fwd + Vector3.Up * 0.15f).Normalized() * LastHitImpulse); }
+            HitsLanded++;
+            LastResult = $"Hit {n.Name} for {applied:0} ({GripNames.Of(Grip)}, {GripNames.Of(_swingProfile.Guard)})";
+            Say(LastResult);
+            OnHit?.Invoke(n, applied);
+            var tgt = n is Node3D n3 ? n3.GlobalPosition + Vector3.Up * 1.1f : center;
+            OnHitDetail?.Invoke(n, applied, tgt - fwd * 0.3f, fwd);
+        }
+    }
+
+    void PoseWeapon(float arc, bool swinging)
+    {
+        if (_weaponPivot == null) return;
+        // arc -1..1 sweeps the placeholder blade from right to left in front of the body.
+        if (MaulCharging) { float k = Mathf.Clamp(MaulCharge, 0f, 1f); _weaponPivot.Rotation = new Vector3(0.6f + 0.9f * k, (DominantRight() ? 1f : -1f) * (0.8f + 0.6f * k), 0f); return; }   // maul raised back on the dominant side
+        float w = CurrentMaulSwing == MaulSwing.Heavy ? 1.7f : 1.3f;
+        _weaponPivot.Rotation = swinging ? new Vector3(-0.3f, -arc * _poseDir * w, 0f) : new Vector3(0.6f, 0f, 0f);
+    }
+
+    // ---------- v5.7 (Oriid's answers): Iron Maul moveset ----------
+    public enum MaulSwing { None, Light, Heavy }
+    public MaulSwing CurrentMaulSwing { get; private set; }
+    /// <summary>The dominant hand (= the primary hand setting): true = right-handed. Set by the player.</summary>
+    public Func<bool> DominantRight = () => true;
+    public int MaulComboStep { get; private set; }          // 0 = opening swing from the dominant side, 1 = the return swing
+    public float LastMaulDir { get; private set; }          // +1 = right-to-left, -1 = left-to-right
+    public string LastMaulDirection => LastMaulDir > 0f ? "right-to-left" : "left-to-right";
+    public int MaulLightSwings { get; private set; }
+    public int MaulHeavySwings { get; private set; }
+    public int MaulComboFollowUps { get; private set; }
+    public int MaulComboResets { get; private set; }
+    public int MaulBufferedSwings { get; private set; }
+    public int MaulZeroHits { get; private set; }
+    public bool MaulCharging { get; private set; }
+    public float MaulCharge { get; private set; }
+    public float LastHeavyCharge { get; private set; }
+    public float LastHeavyMult { get; private set; }
+    public float LastMaulHitDamage { get; private set; }
+    public float LastMaulArcDeg => _arcDeg;
+    public float LastMaulReach { get; private set; }
+    public float LastMaulWindup { get; private set; }
+    public float LastRecoverLength { get; private set; }
+    public float LastMaulRecoverMeasured { get; private set; }
+    public float SinceMaulStrike => _sinceMaulStrike;
+    float _swingDmgMult = 1f, _recoverOverride = -1f, _activeOverride = -1f, _arcDeg, _poseDir = 1f, _reachExtra = 1f, _sinceMaulStrike = 99f;
+    bool _maulBuffered, _lastMaulWasLight;
+
+    /// <summary>Heavy damage multiplier for a charge fraction: 0 under MaulHeavyMinCharge, then linear from
+    /// MaulHeavyMultAtMin (at the threshold) to MaulHeavyMultAtFull (full charge).</summary>
+    public static float HeavyMultFor(float charge)
+    {
+        charge = Mathf.Clamp(charge, 0f, 1f);
+        if (charge < Constants.MaulHeavyMinCharge) return 0f;
+        float t = (charge - Constants.MaulHeavyMinCharge) / (1f - Constants.MaulHeavyMinCharge);
+        return Mathf.Lerp(Constants.MaulHeavyMultAtMin, Constants.MaulHeavyMultAtFull, t);
+    }
+
+    /// <summary>LMB / LT with the maul: a light swing. Within MaulComboWindow of the last light strike the next swing comes
+    /// from the other side; a click during the 0.75 s recovery is held and swings the moment recovery ends.</summary>
+    public bool MaulLight()
+    {
+        if (MaulCharging || SwitchLock > 0f) return false;
+        if (Phase == CombatPhase.Recover && CurrentMaulSwing == MaulSwing.Light) { _maulBuffered = true; return false; }
+        if (Phase != CombatPhase.Idle) return false;
+        return StartMaulLight();
+    }
+
+    bool StartMaulLight()
+    {
+        _maulBuffered = false;
+        float pend = _pendingLightMult;
+        bool follow = _lastMaulWasLight && _sinceMaulStrike <= Constants.MaulComboWindow;
+        int step = follow ? 1 - MaulComboStep : 0;
+        if (!StartSwing()) return false;
+        if (follow) MaulComboFollowUps++; else if (_sinceMaulStrike < 99f) MaulComboResets++;
+        MaulComboStep = step;
+        bool right = DominantRight();
+        LastMaulDir = (step == 0) == right ? 1f : -1f;   // right-handed: swing 1 right-to-left, swing 2 left-to-right; left-handed mirrored
+        _poseDir = LastMaulDir;
+        CurrentMaulSwing = MaulSwing.Light;
+        _swingDmgMult = Constants.MaulLightDamageMult * pend;
+        _recoverOverride = Constants.MaulLightRecover; _activeOverride = -1f;
+        _arcDeg = Constants.MaulLightArcDeg; _reachExtra = 1f;
+        LastMaulReach = _swingProfile.Reach * ReachMult;
+        LastMaulWindup = _phaseLen;
+        MaulLightSwings++;
+        return true;
+    }
+
+    /// <summary>RMB / RT with the maul, every frame: held = charge (PolarityChargeTime to full), release = the wide heavy swing.</summary>
+    public bool MaulHeavyInput(bool held)
+    {
+        if (held)
+        {
+            if (!MaulCharging && Phase == CombatPhase.Idle && SwitchLock <= 0f) { MaulCharging = true; MaulCharge = 0f; _maulBuffered = false; }
+            return false;
+        }
+        if (!MaulCharging) return false;
+        MaulCharging = false;
+        float c = MaulCharge; MaulCharge = 0f;
+        var p = Profile;
+        if (!_stamina.TrySpend(p.StaminaCost * (Constants.MaulHeavyStaminaMult - 1f))) { Say("Too tired to swing"); return false; }   // extra cost on top of StartSwing's
+        if (!StartSwing()) return false;
+        CurrentMaulSwing = MaulSwing.Heavy;
+        LastHeavyCharge = c; LastHeavyMult = HeavyMultFor(c);
+        _swingDmgMult = LastHeavyMult;
+        _phaseLen = Mathf.Lerp(Constants.MaulHeavyWindupMin, Constants.MaulHeavyWindupMax, c);
+        _activeOverride = Constants.MaulHeavyActive;
+        _recoverOverride = Mathf.Lerp(Constants.MaulHeavyRecoverMin, Constants.MaulHeavyRecoverMax, c);
+        _swingTotal = _phaseLen + _activeOverride + _recoverOverride; LastSwingDuration = _swingTotal;
+        _arcDeg = Constants.MaulHeavyArcDeg; _reachExtra = Constants.MaulHeavyReachMult;
+        LastMaulReach = _swingProfile.Reach * ReachMult * _reachExtra;
+        LastMaulWindup = _phaseLen;
+        _poseDir = DominantRight() ? 1f : -1f;
+        LastMaulDir = _poseDir;
+        _lastMaulWasLight = false;
+        MaulHeavySwings++;
+        Say(c < Constants.MaulHeavyMinCharge ? $"Heavy swing (charge {c:P0}: under {Constants.MaulHeavyMinCharge:P0}, no damage)" : $"Heavy swing (charge {c:P0}, x{LastHeavyMult:0.00})");
+        return true;
+    }
+
+    public void CancelMaulCharge() { MaulCharging = false; MaulCharge = 0f; LightCharging = false; LightCharge = 0f; }
+
+    // ---------- v5.7 (Oriid): chargeable light (Loose triggers, Tight LT) ----------
+    float _pendingLightMult = 1f;
+    public bool LightCharging { get; private set; }
+    public float LightCharge { get; private set; }
+    public float LastLightCharge { get; private set; }
+    public float LastLightMult { get; private set; } = 1f;
+    public int ChargedLights { get; private set; }
+    /// <summary>Light multiplier for a charge: x1.0 under LightChargeMin (a tap), then linear to LightChargeMaxMult.</summary>
+    public static float LightMultFor(float c)
+    {
+        c = Mathf.Clamp(c, 0f, 1f);
+        if (c < Constants.LightChargeMin) return 1f;
+        return Mathf.Lerp(1f, Constants.LightChargeMaxMult, (c - Constants.LightChargeMin) / (1f - Constants.LightChargeMin));
+    }
+    /// <summary>A light trigger, every frame: tap = quick light (on release); hold = charge (shared power charge time),
+    /// release = charged light. A tap during recovery goes through TryAttack (cancel window / buffer / Tight combo).</summary>
+    public bool LightInput(bool held)
+    {
+        if (held)
+        {
+            if (!LightCharging && !MaulCharging && Phase == CombatPhase.Idle && SwitchLock <= 0f) { LightCharging = true; LightCharge = 0f; _lightWasHeld = true; }
+            else if (!LightCharging) _lightWasHeld = true;
+            return false;
+        }
+        if (!_lightWasHeld) return false;
+        _lightWasHeld = false;
+        float c = LightCharging ? LightCharge : 0f;
+        LightCharging = false; LightCharge = 0f;
+        LastLightCharge = c; LastLightMult = LightMultFor(c);
+        if (LastLightMult > 1f) ChargedLights++;
+        _pendingLightMult = LastLightMult;
+        bool ok = TryAttack();
+        if (!ok && !_maulBuffered && _bufferT <= 0f) _pendingLightMult = 1f;
+        return ok;
+    }
+    bool _lightWasHeld;
+
+    void Say(string m) { OnMessage?.Invoke(m); GD.Print("[StanceCombat] " + m); }
+}

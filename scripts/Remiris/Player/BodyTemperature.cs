@@ -1,0 +1,45 @@
+using Godot;
+using Remiris.Characters;
+using Remiris.Field;
+using Remiris.Shared;
+using Remiris.World;
+
+namespace Remiris.Player;
+
+/// <summary>
+/// PROTOTYPE body temperature (groundwork for weather, Oriid). Rises in a HOT zone, falls in a COLD zone, drifts back
+/// to neutral outside. Extremes: cold slows a little, heat drains stamina a little. Pyre (Thermal) Embodied's heat
+/// aura warms you, which beats the cold zone.
+/// </summary>
+public partial class BodyTemperature : Node
+{
+    public float Value { get; private set; } = Constants.BodyTempNeutral;
+    public TemperatureZone Zone { get; private set; }
+    public bool Cold => Value <= Constants.BodyTempColdAt;
+    public bool Hot => Value >= Constants.BodyTempHotAt;
+    public float SpeedMult => Cold ? Constants.ColdSlowMult : 1f;
+    public bool Warming { get; private set; }
+
+    Node3D _body;
+    StaminaComponent _stamina;
+    EmbodiedRemiris _embodied;
+
+    public void Setup(Node3D body, StaminaComponent stamina, EmbodiedRemiris embodied) { _body = body; _stamina = stamina; _embodied = embodied; }
+    public void Set(float v) => Value = Mathf.Clamp(v, Constants.BodyTempMin, Constants.BodyTempMax);
+
+    public string Status => Cold ? "COLD - slowed" : Hot ? "HOT - stamina drain" : "neutral";
+
+    public override void _PhysicsProcess(double delta)
+    {
+        if (_body == null || !_body.IsInsideTree()) return;
+        float d = (float)delta;
+        Zone = null;
+        foreach (var z in TemperatureZone.All) if (z.IsInsideTree() && z.Contains(_body.GlobalPosition)) { Zone = z; break; }
+        float target = Zone?.Target ?? Constants.BodyTempNeutral;
+        float rate = Zone != null ? Constants.BodyTempZoneRate : Constants.BodyTempDriftRate;
+        Value = Mathf.MoveToward(Value, target, rate * d);
+        Warming = _embodied != null && _embodied.HeatAura;
+        if (Warming && Value < Constants.BodyTempNeutral + 1f) Value = Mathf.Min(Constants.BodyTempNeutral + 1f, Value + Constants.HeatAuraWarmRate * d);
+        if (Hot) _stamina?.Drain(Constants.HeatStaminaDrain * d);
+    }
+}

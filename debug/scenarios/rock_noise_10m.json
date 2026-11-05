@@ -1,0 +1,19 @@
+{
+  "id": "rock_noise_10m",
+  "tags": ["stealth", "inventory"],
+  "scene": "debug_room",
+  "note": "Aim + throw a rock across the duel ring: it lands ~12 m out and makes a 10 m noise.",
+  "max_seconds": 15,
+  "steps": [
+    { "teleport": "Checkpoint_DbgHub" },
+    { "set": "child", "value": true },
+    { "give": "rocks" },
+    { "mark": "start" },
+    { "press": "throw" }, { "wait": 0.1 }, { "release": "throw" },
+    { "wait_until": "rock_landed", "max": 5 },
+    { "wait": 0.1 },
+    { "expect": "rocks_thrown", "since": "start", "eq": 1, "rule": "one rock thrown" },
+    { "expect": "rock_distance", "min": 8, "max": 15, "rule": "lands about 12 m out" },
+    { "expect": "noise_radius", "eq": 10, "tol": 0.01, "rule": "impact noise radius is 10 m" }
+  ]
+}

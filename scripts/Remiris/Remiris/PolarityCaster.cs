@@ -1,0 +1,1129 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Remiris.Characters;
+using Remiris.Shared;
+using Remiris.Tuning;
+using Remiris.World;
+
+namespace Remiris.Field;
+
+public enum Hand { Left, Right }
+
+/// <summary>
+/// Hold to charge, release to fire (IMPLEMENTATION.md: PolarityCast "Hold charge, release fire").
+/// v5 (Oriid): the six elements sit in three pairs (Elements table); RMB / RT = right hand, LMB / LT = left hand.
+/// v5.1 (Oriid playtest):
+///   * PRIMARY hand (GameSettings.PrimaryHand, Right by default; VR = the dominant controller). The primary hand's
+///     power picks the pair; the SECONDARY hand can only hold the OPPOSITE side of that pair (Pyre primary means
+///     Hoarfrost secondary, Volt / Dawnlight, Draw / Thrum). With only one focus equipped, that hand is the primary.
+///     Scroll / MMB / wheel always change the primary; picking for the secondary (Alt + wheel) sets the primary to the
+///     partner. So the v5 free mixing (cross-pair combos, same-element "twin" amplify) is gone - see README.
+///   * v6.2.1: in dual mode (both charging) the FIRST release fires the sync from the still-held hand (no solo cast).
+///   * Both hands released together = a PAIR COMBO, decided by which side began charging
+///     FIRST and scaled by the average charge (small charge small, full charge big). See FirePairCombo.
+///   * Charge time 1.0 s (was 1.2). Ranges per pair: Thermal 30, Gravitic 35, Radiant 80 m.
+///   * Charge scaling: Potency(charge) = 0.5 at a quick tap .. 1.25 at full charge on damage / heal / impulse / field
+///     radius and duration.
+///   * Lock-on: when LockTarget returns a target, casts aim at it instead of the screen centre.
+/// Every cast spends magazine + energy at the documented base cost (scaled 50-100% by charge) and loads overload.
+/// </summary>
+public partial class PolarityCaster : Node
+{
+    public const float DualWindow = 0.25f;     // PROTOTYPE s: second release within this = pair combo
+
+    sealed class HandState
+    {
+        public Hand Hand;
+        public bool Charging, Pending;
+        /// <summary>v6.2.1: this hand just fired a dual-release sync; ignore it until its button is released.</summary>
+        public bool Latched;
+        public float Charge, PendingT, ChargeStart;
+        public RuneSeal Seal;
+    }
+    readonly HandState _left = new() { Hand = Hand.Left };
+    readonly HandState _right = new() { Hand = Hand.Right };
+    HandState H(Hand h) => h == Hand.Left ? _left : _right;
+    HandState Other(HandState h) => h == _left ? _right : _left;
+    public static Hand OtherHand(Hand h) => h == Hand.Left ? Hand.Right : Hand.Left;
+
+    float _clock;
+
+    /// <summary>v5.7 (Oriid demo notes): powers are always equipped - no focus item. This only says whether a hand can
+    /// cast RIGHT NOW (the player sets it: the left hand casts on LMB only while no weapon is drawn, or Alt + LMB).</summary>
+    public Func<Hand, bool> HandCanCast = _ => true;
+    /// <summary>The preferred primary hand (settings). Overridable for tests / a VR rig.</summary>
+    public Func<Hand> PreferredPrimary = () => Remiris.Core.GameSettings.PrimaryHand;
+    /// <summary>v5.1 lock-on: the locked target (or null). Casts aim at it.</summary>
+    public Func<Node3D> LockTarget = () => null;
+    /// <summary>Moves the caster (Lightstep teleport). Defaults to setting the body position.</summary>
+    public Action<Vector3> TeleportOwner;
+
+    // ---- v5.7 (Oriid final): no power sets. Each hand holds ONE power, put there from the power wheel (or a hotkey);
+    // MMB / G / D-pad left swaps which hand each power is in. Any power in either hand; any L + R combination reacts.
+    /// <summary>The power in each hand.</summary>
+    public struct PowerSet { public Polarity Left, Right; public PowerSet(Polarity l, Polarity r) { Left = l; Right = r; } public override string ToString() => $"L {Elements.Name(Left)} / R {Elements.Name(Right)}"; }
+    /// <summary>Default hands = the Thermal family (L Pyre, R Hoarfrost), the old set 1.</summary>
+    public static PowerSet DefaultSet(int i = 0) => new(Elements.At(Elements.Pairs[i], 1), Elements.At(Elements.Pairs[i], 0));
+    PowerSet _hands = DefaultSet(0);
+    public PowerSet Current => _hands;
+
+    /// <summary>v5.7: both hands always hold a power.</summary>
+    public bool TwoHanded => true;
+    /// <summary>The hand whose power drives the HUD magazine / Embodiment aura (settings, right by default).</summary>
+    public Hand PrimaryHand => PreferredPrimary();
+    public Hand SecondaryHand => OtherHand(PrimaryHand);
+
+    /// <summary>The primary hand's element (HUD magazine, crystal equip, Embodied read this).</summary>
+    public Polarity Selected => SelectedFor(PrimaryHand);
+    public Polarity SelectedFor(Hand h) => h == Hand.Left ? _hands.Left : _hands.Right;
+    /// <summary>v6: which hand holds this power (null if neither); the primary hand wins a tie.</summary>
+    public Hand? HandOf(Polarity p) => SelectedFor(PrimaryHand) == p ? PrimaryHand : SelectedFor(PrimaryHand == Hand.Left ? Hand.Right : Hand.Left) == p ? (PrimaryHand == Hand.Left ? Hand.Right : Hand.Left) : null;
+    /// <summary>The primary element's family (Thermal / Radiant / Gravitic) - categories stay, pairs don't lock.</summary>
+    public ElementPair Pair => Elements.PairOf(Selected);
+    public int Side => Elements.SideOf(Selected);
+    /// <summary>v5 compat (tests): true - each hand keeps its own power.</summary>
+    public bool LeftFollows => true;
+
+    public bool IsCharging => _left.Charging || _right.Charging || _left.Pending || _right.Pending;
+    public bool IsChargingHand(Hand h) => H(h).Charging;
+    public float ChargeFor(Hand h) => H(h).Charge;
+    public float ChargePower => _right.Charging ? _right.Charge : _left.Charging ? _left.Charge : 0f;
+    public Hand ChargingHand => _right.Charging ? Hand.Right : Hand.Left;
+    public int CastsFired { get; private set; }
+    /// <summary>v5.7: lamps broken by powers.</summary>
+    public int LampBreaks { get; private set; }
+    public string LastMessage { get; private set; } = "";
+    public Node3D LastTarget { get; private set; }
+    public Vector3 LastHitPoint { get; private set; }
+    public FieldZone LastZone { get; private set; }
+    public float LastCost { get; private set; }
+    public string LastAbility { get; private set; } = "";
+    public Hand LastHand { get; private set; } = Hand.Right;
+    public float LastRange { get; private set; }
+    public float LastPotency { get; private set; } = 1f;
+    public bool LastAimedAtLock { get; private set; }
+    /// <summary>"" single, "combo" = a v5.1 pair combo.</summary>
+    public string LastDual { get; private set; } = "";
+    public string LastComboName { get; private set; } = "";
+    public Polarity LastComboFirst { get; private set; }
+    public float LastComboCharge { get; private set; }
+    public float LastComboRadius { get; private set; }
+    public int DualCasts { get; private set; }
+    public readonly List<Node3D> LastStruck = new();
+    public readonly Dictionary<Node3D, float> LastComboDamage = new();
+    public float LastShockTotal { get; private set; }
+    public float LastHealedSelf { get; private set; }
+    public float LastHealAmount { get; private set; }
+    public float LastImpulse { get; private set; }
+    public Vector3 LastTeleportFrom { get; private set; }
+    public Vector3 LastTeleportTo { get; private set; }
+    public float LastBoltEach { get; private set; }
+    public ComboField LastComboField { get; private set; }
+    public readonly Dictionary<Node, float> LastHealed = new();
+    /// <summary>(element, charge, end point, normal, hit) after a successful cast (once per element on a combo) - feedback / audio.</summary>
+    public event Action<Polarity, float, Vector3, Vector3, bool> OnCast;
+    public event Action<string> OnCastRefused;
+    public RuneSeal ChargeSeal { get; private set; }
+    /// <summary>v5.1: ground seal of the second charging hand, offset from the first so both read.</summary>
+    public RuneSeal SecondaryChargeSeal { get; private set; }
+    public RuneSeal HandSeal => _right.Seal;
+    public RuneSeal LeftHandSeal => _left.Seal;
+    public RuneSeal SealOf(Hand h) => H(h).Seal;
+    public RuneSeal LastImpactSeal { get; private set; }
+    public readonly Dictionary<Polarity, int> CastsByPolarity = Enum.GetValues<Polarity>().ToDictionary(p => p, _ => 0);
+
+    /// <summary>Unlocked elements (ALPHA_PLAN A9 "unlocked polarities only"). PROTOTYPE: no Awakening flow yet, all six
+    /// start unlocked; the F2 menu locks / unlocks whole pairs.</summary>
+    public readonly HashSet<Polarity> Unlocked = new(Enum.GetValues<Polarity>());
+    /// <summary>Unlocked ability ids (ElementAbilities entries with UnlockedAtStart). Grows with progression later.</summary>
+    public readonly HashSet<string> Abilities = new(ElementAbilities.Table.Values.SelectMany(l => l).Where(a => a.UnlockedAtStart).Select(a => a.Id));
+    public bool HasAbility(string id) => Abilities.Contains(id);
+
+
+    public float SightPenalty { get; private set; }
+    public float OperatorGravityMult
+    {
+        get
+        {
+            float m = 1f;
+            foreach (var z in FieldZone.Active)
+                if (z.Kind == FieldZoneKind.GravityHill && z.Owner3D == _owner && z.TaxOperator && IsInstanceValid(z)) m += Constants.HillOperatorTax * z.MuOverPi;
+            return m;
+        }
+    }
+    public bool OperatorShrouded => FieldZone.Active.Any(z => z.Kind == FieldZoneKind.LuminousShroud && IsInstanceValid(z) && _owner != null && z.Contains(_owner.GlobalPosition + Vector3.Up));
+
+    public event Action<string> OnMessage;
+    /// <summary>The primary element changed (pair cycle, side swap, wheel, crystal).</summary>
+    public event Action<Polarity> OnSelected;
+
+    RemirisEnergy _energy;
+    CharacterBody3D _owner;
+    Func<Camera3D> _camera;
+    MeshInstance3D _streak;
+    StandardMaterial3D _streakMat;
+    float _streakTime;
+
+    // per-cast modifiers (set while a cast resolves)
+    float _pot = 1f;
+    Hand _castHand = Hand.Right;
+
+    /// <summary>v5.1 charge scaling: 0.5 at a quick tap .. 1.25 at full charge (PROTOTYPE).</summary>
+    /// <summary>Tests: resolve damage as if inside a cast of this charge.</summary>
+    public static void DebugSpellCharge(float? c) => SpellCharge = c;
+    public static float Potency(float charge) => Mathf.Lerp(Constants.TapPotency, Constants.FullPotency, Mathf.Clamp(charge, 0f, 1f));
+    /// <summary>v5.1 ranges: Thermal slight increase, Gravitic a bit more, Radiant extreme.</summary>
+    public static float RangeOf(Polarity p) => Elements.PairOf(p) switch
+    {
+        ElementPair.A => Constants.ThermalRange,
+        ElementPair.C => Constants.GraviticRange,
+        ElementPair.W => Constants.AquaRange,   // v6
+        _ => Constants.RadiantRange,
+    };
+
+    public void Setup(CharacterBody3D owner, RemirisEnergy energy, Func<Camera3D> camera)
+    {
+        _owner = owner; _energy = energy; _camera = camera;
+        _streakMat = PolarityFx.Glow(PolarityVisuals.Color(Polarity.Kinetic), 3f, 0.8f);
+        _streak = new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.06f, 0.06f, 1f) }, MaterialOverride = _streakMat, Visible = false, TopLevel = true };
+        AddChild(_streak);
+        ChargeSeal = RuneSeal.Create(1.3f, Selected); ChargeSeal.TopLevel = true; ChargeSeal.Visible = false;
+        AddChild(ChargeSeal);
+        SecondaryChargeSeal = RuneSeal.Create(1.0f, Elements.Partner(Selected)); SecondaryChargeSeal.TopLevel = true; SecondaryChargeSeal.Visible = false;
+        AddChild(SecondaryChargeSeal);
+        foreach (var h in new[] { _left, _right })
+        {
+            h.Seal = RuneSeal.Create(0.45f, SelectedFor(h.Hand)); h.Seal.TopLevel = true; h.Seal.Visible = false;
+            AddChild(h.Seal);
+        }
+        _energy.SwapTo(Selected);
+    }
+
+    Node World => _owner.GetParent() ?? _owner;
+
+    // ------------------------------------------------------------------ v5.7 selection (Oriid final: no sets)
+    /// <summary>Mouse wheel (v5.7 final: repurposed - sets are gone): cycle one hand's power through the unlocked powers in
+    /// wheel order, skipping the other hand's power. Right hand by default, Alt = left hand. With nothing else unlocked a
+    /// HUD message says so.</summary>
+    public bool CyclePair(int dir, Hand hand = Hand.Right) => IsCharging ? false : CycleHand(dir, hand);
+    public int CycledSets { get; private set; }
+    public int CycleRefusals { get; private set; }
+
+    bool CycleHand(int dir, Hand hand)
+    {
+        var order = Elements.WheelOrder;
+        var mine = SelectedFor(hand); var other = SelectedFor(OtherHand(hand));
+        int at = Array.IndexOf(order, mine);
+        for (int i = 1; i < order.Length; i++)
+        {
+            var p = order[((at + dir * i) % order.Length + order.Length) % order.Length];
+            if (p == other || !Unlocked.Contains(p)) continue;
+            Assign(p, hand, quiet: true); CycledSets++; Announce(); return true;
+        }
+        CycleRefusals++;
+        Say($"Only one power unlocked for the {(hand == Hand.Left ? "left" : "right")} hand - nothing to cycle");
+        return false;
+    }
+
+    /// <summary>v5 compat: put a family's two powers in the hands (L side 1, R side 0).</summary>
+    public bool SelectPair(ElementPair pair, Hand hand = Hand.Right, bool quiet = false)
+    {
+        if (IsCharging) return false;
+        var a = Elements.At(pair, 0); var b = Elements.At(pair, 1);
+        if (!Unlocked.Contains(a) && !Unlocked.Contains(b)) return false;
+        SetHands(b, a, quiet: true);
+        if (!quiet) Announce();
+        return true;
+    }
+
+    /// <summary>MMB / G / D-pad left: polarity swap - the two hands' powers change places.</summary>
+    public bool ToggleSide(Hand hand = Hand.Right)
+    {
+        if (IsCharging) return false;
+        _hands = new PowerSet(_hands.Right, _hands.Left);
+        Swaps++;
+        Changed();
+        Announce();
+        return true;
+    }
+    public int Swaps { get; private set; }
+    public bool SwapHands() => ToggleSide();
+
+    /// <summary>Put any (unlocked) power in a hand (wheel: hover + RMB = right, LMB = left; hotkeys; crystal equip; F2
+    /// menu). If the other hand already holds it, the hands swap.</summary>
+    public bool Select(Polarity p, Hand hand = Hand.Right) => Assign(p, hand);
+    public bool Assign(Polarity p, Hand hand, bool quiet = false)
+    {
+        if (IsCharging) return false;
+        if (!Unlocked.Contains(p)) { Say($"{Elements.Label(p)} is locked"); return false; }
+        var s = _hands;
+        var other = hand == Hand.Left ? s.Right : s.Left;
+        var mine = hand == Hand.Left ? s.Left : s.Right;
+        if (other == p) other = mine;   // already in the other hand: swap
+        _hands = hand == Hand.Left ? new PowerSet(p, other) : new PowerSet(other, p);
+        Changed();
+        if (!quiet) Announce();
+        return true;
+    }
+
+    /// <summary>Set both hands at once (tests, Prologue, reactions).</summary>
+    public bool SetHands(Polarity left, Polarity right, bool quiet = true)
+    {
+        if (IsCharging) return false;
+        _hands = new PowerSet(left, right);
+        Changed();
+        if (!quiet) Announce();
+        return true;
+    }
+
+    /// <summary>Back to the default hands (L Pyre, R Hoarfrost) - new game / tests.</summary>
+    public void ResetSets() { _hands = DefaultSet(0); Changed(); }
+    public void ResetLeftFollow() => ResetSets();
+
+    Polarity _lastSelected = Polarity.Kinetic;
+    void Changed()
+    {
+        var p = Selected;
+        _energy?.SwapTo(p);
+        if (p != _lastSelected) { _lastSelected = p; OnSelected?.Invoke(p); }
+        SetsChanged?.Invoke();
+    }
+    /// <summary>Either hand's power changed (HUD).</summary>
+    public event Action SetsChanged;
+
+    void Announce()
+    {
+        var s = Current;
+        Say($"LEFT: {Elements.Label(s.Left)}   RIGHT: {Elements.Label(s.Right)}   [{ReactionName(s.Left, s.Right)} - MMB / D-pad left swaps hands]");
+    }
+
+    public void SetPairLocked(ElementPair pair, bool locked)
+    {
+        foreach (var p in new[] { Elements.At(pair, 0), Elements.At(pair, 1) })
+            if (locked) Unlocked.Remove(p); else Unlocked.Add(p);
+        foreach (var h in new[] { Hand.Left, Hand.Right })
+        {
+            if (Unlocked.Contains(SelectedFor(h))) continue;
+            if (IsCharging) CancelCharge();
+            var free = Elements.WheelOrder.FirstOrDefault(x => Unlocked.Contains(x) && x != SelectedFor(OtherHand(h)));
+            if (Unlocked.Contains(free)) Assign(free, h, quiet: true);
+        }
+    }
+    public bool PairUnlocked(ElementPair pair) => Unlocked.Contains(Elements.At(pair, 0)) || Unlocked.Contains(Elements.At(pair, 1));
+
+    // ------------------------------------------------------------------ charge / release, per hand
+    /// <summary>v4 single-button call (right hand).</summary>
+    public void Tick(float d, bool castHeld) => Tick(d, false, castHeld);
+
+    public void Tick(float d, bool leftHeld, bool rightHeld)
+    {
+        _clock += d;
+        if (_streakTime > 0f) { _streakTime -= d; if (_streakTime <= 0f) _streak.Visible = false; }
+        if (SightPenalty > 0f) SightPenalty = Mathf.Max(0f, SightPenalty - d);
+
+        foreach (var (h, held) in new[] { (_left, leftHeld), (_right, rightHeld) })
+        {
+            if (!HandCanCast(h.Hand)) { if (h.Charging || h.Pending) { h.Charging = h.Pending = false; h.Charge = 0f; } continue; }
+            if (h.Latched) { if (!held) h.Latched = false; continue; }
+            if (!h.Charging && !h.Pending && held && Unlocked.Contains(SelectedFor(h.Hand))) { h.Charging = true; h.Charge = 0f; h.ChargeStart = _clock; }
+            if (!h.Charging) continue;
+            if (held) { h.Charge = Mathf.Min(1f, h.Charge + d / Constants.PolarityChargeTime); continue; }
+            h.Charging = false; h.Pending = true; h.PendingT = LiveTuning.DualWindow;
+        }
+
+        if (_left.Pending && _right.Pending) { FirePairCombo(); Clear(_left); Clear(_right); }
+        foreach (var h in new[] { _left, _right })
+        {
+            if (!h.Pending) continue;
+            var o = Other(h);
+            // v6.2.1 (Oriid pt84u): DUAL MODE = both hands charging at once. Releasing one hand never fires it solo:
+            // its charge is fed into the still-held hand, which fires the sync for the pair right away (both charges
+            // consumed, strength = their average). The held hand then waits for its own release before charging again.
+            if (o.Charging) { FirePairCombo(o); DualReleaseSyncs++; LastSyncFiredBy = o.Hand; Clear(h); Clear(o); o.Latched = true; continue; }
+            FireSingle(h); Clear(h);   // single-hand cast (the other hand wasn't charging): unchanged, fires at once
+        }
+        UpdateSeals();
+    }
+
+    static void Clear(HandState h) { h.Pending = false; h.Charging = false; h.Charge = 0f; }
+
+    public void CancelCharge()
+    {
+        Clear(_left); Clear(_right); _left.Latched = _right.Latched = false;
+        ChargeSeal.Visible = SecondaryChargeSeal.Visible = _left.Seal.Visible = _right.Seal.Visible = false;
+    }
+
+    Vector3 HandPos(Hand hand) => _owner.GlobalPosition + Vector3.Up * 1.2f + _owner.GlobalBasis.X * (hand == Hand.Left ? -0.3f : 0.3f);
+
+    /// <summary>The hand that began charging first (ties go to the primary hand).</summary>
+    HandState FirstCharged()
+    {
+        if (Mathf.IsEqualApprox(_left.ChargeStart, _right.ChargeStart)) return H(PrimaryHand);
+        return _left.ChargeStart < _right.ChargeStart ? _left : _right;
+    }
+
+    /// <summary>v5.1: when both hands charge, the two hand seals and the two ground seals are pushed apart (and staggered
+    /// in height) so both circles read instead of stacking on top of each other.</summary>
+    public const float DualSealSpread = 0.55f;      // m each hand seal moves out to its side
+    public const float DualGroundSpread = 0.85f;    // m each ground seal moves toward its hand
+
+    void UpdateSeals()
+    {
+        if (_owner == null || !_owner.IsInsideTree()) return;
+        var cam = _camera();
+        var fwd = -cam.GlobalBasis.Z;
+        bool showL = _left.Charging || _left.Pending, showR = _right.Charging || _right.Pending;
+        bool both = showL && showR;
+        var first = both ? FirstCharged() : null;
+        var side = _owner.GlobalBasis.X; side.Y = 0f; side = side.Normalized();
+        foreach (var h in new[] { _left, _right })
+        {
+            bool show = h.Charging || h.Pending;
+            h.Seal.Visible = show;
+            if (!show) continue;
+            var el = SelectedFor(h.Hand);
+            h.Seal.SetPolarity(el);
+            h.Seal.SetState(0.08f + 0.92f * h.Charge, h.Charge, _energy.State);
+            float lateral = both ? (h.Hand == Hand.Left ? -DualSealSpread : DualSealSpread) : (h.Hand == Hand.Left ? -0.35f : 0.25f);
+            float lift = both ? (h == first ? 0.12f : -0.12f) : 0f;
+            float depth = both ? (h == first ? 0.06f : 0f) : 0f;
+            var hand = _owner.GlobalPosition + Vector3.Up * (1.25f + lift) + fwd * (0.8f + depth) + side * lateral;
+            h.Seal.GlobalTransform = new Transform3D(Basis.Identity, hand).LookingAt(hand + fwd, Mathf.Abs(fwd.Y) > 0.95f ? Vector3.Right : Vector3.Up);
+        }
+        ChargeSeal.Visible = showL || showR;
+        SecondaryChargeSeal.Visible = both;
+        if (!ChargeSeal.Visible) return;
+        var lead = both ? first : showR ? _right : _left;
+        var flat = new Basis(Vector3.Right, -Mathf.Pi / 2f);
+        ChargeSeal.SetPolarity(SelectedFor(lead.Hand));
+        ChargeSeal.SetState(0.08f + 0.92f * lead.Charge, lead.Charge, _energy.State);
+        float leadSide = both ? (lead.Hand == Hand.Left ? -DualGroundSpread : DualGroundSpread) : 0f;
+        ChargeSeal.GlobalTransform = new Transform3D(flat, _owner.GlobalPosition + Vector3.Up * 0.04f + side * leadSide);
+        if (!both) return;
+        var other = Other(lead);
+        SecondaryChargeSeal.SetPolarity(SelectedFor(other.Hand));
+        SecondaryChargeSeal.SetState(0.08f + 0.92f * other.Charge, other.Charge, _energy.State);
+        SecondaryChargeSeal.GlobalTransform = new Transform3D(flat, _owner.GlobalPosition + Vector3.Up * 0.08f - side * leadSide);
+    }
+
+    void StampImpactSeal(Vector3 at, Vector3 normal, Polarity p, Vector3 offset = default)
+    {
+        var seal = RuneSeal.Create(0.9f, p);
+        seal.TopLevel = true;
+        seal.Lifetime = 0.9f;
+        seal.SetState(1f, 1f, _energy.State);
+        World.AddChild(seal);
+        var up = Mathf.Abs(normal.Y) > 0.95f ? Vector3.Forward : Vector3.Up;
+        var pos = at + normal * 0.06f + offset;
+        seal.GlobalTransform = new Transform3D(Basis.Identity, pos).LookingAt(pos + normal, up);
+        LastImpactSeal = seal;
+    }
+
+    struct Ctx
+    {
+        public Vector3 From, Dir, End, Normal;
+        public GodotObject Collider;
+        public bool Hit;
+        public float Charge, Cost;
+        public StatusHost Host => Collider is Node n ? StatusHost.FindOn(n) : null;
+        public string Name => Collider is Node n ? n.Name.ToString() : "nothing";
+    }
+
+    Ctx Aim(float charge, float range)
+    {
+        var cam = _camera();
+        var c = new Ctx { From = cam.GlobalPosition, Dir = -cam.GlobalBasis.Z, Charge = charge };
+        LastAimedAtLock = false;
+        var lockT = LockTarget?.Invoke();
+        if (lockT != null && IsInstanceValid(lockT) && lockT.IsInsideTree())
+        {
+            var to = LockOn.AimPoint(lockT) - c.From;
+            if (to.Length() <= range) { c.Dir = to.Normalized(); LastAimedAtLock = true; }
+        }
+        LastRange = range;
+        c.End = c.From + c.Dir * range;
+        var q = PhysicsRayQueryParameters3D.Create(c.From, c.End);
+        q.Exclude = new Godot.Collections.Array<Rid> { _owner.GetRid() };
+        var hit = _owner.GetWorld3D().DirectSpaceState.IntersectRay(q);
+        c.Normal = Vector3.Up;
+        if (hit.Count > 0) { c.Hit = true; c.End = (Vector3)hit["position"]; c.Normal = (Vector3)hit["normal"]; c.Collider = hit["collider"].AsGodotObject(); }
+        return c;
+    }
+
+    float BaseCost(Polarity p, float charge) => Constants.PolarityBaseCost[p] * (0.5f + 0.5f * charge);
+
+    AbilityDef CastAbility(Polarity p)
+    {
+        var a = ElementAbilities.Primary(p);
+        return a != null && HasAbility(a.Id) ? a : null;
+    }
+
+    /// <summary>v5.5: charge (0..1) of the spell resolving right now, null outside a cast. Wardens in Defense read it to
+    /// block quick casts (EnemyAI.WardenIncoming).</summary>
+    public static float? SpellCharge { get; private set; }
+
+    void FireSingle(HandState h)
+    {
+        var el = SelectedFor(h.Hand);
+        var ability = CastAbility(el);
+        if (ability == null) { Say($"{Elements.Label(el)} has no cast unlocked"); OnCastRefused?.Invoke("no ability"); return; }
+        var c = Aim(h.Charge, RangeOf(el));
+        c.Cost = BaseCost(el, h.Charge);
+        if (!_energy.TrySpend(el, c.Cost)) { Say(_energy.LastFail); OnCastRefused?.Invoke(_energy.LastFail); return; }
+        if (DebugSettings.UnlimitedPowers) c.Cost = 0f;
+        LastDual = ""; LastComboName = "";
+        Resolve(new[] { (el, ability) }, c, h.Hand);
+        _energy.NotifyCast(c.Cost * (1f + h.Charge));
+    }
+
+    void Resolve((Polarity el, AbilityDef ab)[] list, Ctx c, Hand hand)
+    {
+        CastsFired++;
+        LastCost = c.Cost;
+        LastTarget = c.Collider as Node3D;
+        LastHitPoint = c.End;
+        LastZone = null;
+        LastHand = hand;
+        LastAbility = string.Join("+", list.Select(t => t.ab.Id));
+        // v5.7 (Oriid): any damaging power breaks a lamp it hits (Dawnlight's mend does no damage)
+        if (c.Hit && !list.All(t => t.el == Polarity.Luminous) && IsInsideTree())
+        {
+            if (Remiris.AI.BreakableLamp.HitCollider(c.Collider, GetTree(), "power")) LampBreaks++;
+            else LampBreaks += Remiris.AI.BreakableLamp.HitInRadius(c.End, Constants.PowerLampBreakRadius, GetTree(), "power");
+        }
+        LastStruck.Clear(); LastHealed.Clear(); LastHealedSelf = 0f; LastShockTotal = 0f; LastImpulse = 0f;
+        _pot = Potency(c.Charge); LastPotency = _pot;
+        _castHand = hand;
+        SpellCharge = c.Charge;
+        try
+        {
+            foreach (var (el, ab) in list)
+            {
+                CastsByPolarity[el]++;
+                switch (ab.Id)
+                {
+                    case "ice_frost": Frost(c); break;
+                    case "fire_ignite": Ignite(c); break;
+                    case "elec_shock": Shock(c); break;
+                    case "light_mend": Mend(c); break;
+                    case "grav_well": Well(c); break;
+                    case "res_repel": Repel(c); break;
+                    case "aqua_douse": Douse(c); break;   // v6
+                    default: Say($"{ab.Name}: no handler yet"); break;
+                }
+                if (el == Polarity.Thermal && c.Hit) DryMud(c.End, Constants.AquaSprayRadius);   // v6 (A-4): fire dries mud
+                ShowStreak(HandPos(hand), c.End, PolarityVisuals.Color(el));
+                if (c.Hit) StampImpactSeal(c.End, c.Normal, el);
+                OnCast?.Invoke(el, c.Charge, c.End, c.Normal, c.Hit);
+            }
+        }
+        finally { _pot = 1f; SpellCharge = null; }
+    }
+
+    // ------------------------------------------------------------------ v5.1 PAIR COMBOS
+    /// <summary>
+    /// Both hands released together (or the second within DualWindow). The hands always hold the two sides of one
+    /// pair, so every dual is that pair's combo; the side that began charging FIRST picks which (ties: primary hand).
+    /// Strength scales with the average charge of both hands. Both magazines pay their base cost.
+    ///   Thermal  Pyre first = EXPLOSION at the hit (size by charge)       Hoarfrost first = MIST cloud (stealth)
+    ///   Radiant  Dawnlight first = LIGHTSTEP teleport (aim / lock-on)   Volt first = CHAIN LIGHTNING
+    ///   Gravitic Draw first = COLLAPSE then blast                         Thrum first = BLAST then collapse (GW proposal)
+    /// </summary>
+    /// <summary>v6.2.1: dual-release syncs fired by the still-held hand, and which hand fired the last one.</summary>
+    public int DualReleaseSyncs { get; private set; }
+    public bool LastSyncHeavy { get; private set; }
+    public bool LastSyncPlaceholderHeavy { get; private set; }
+    public Polarity? LastSyncHeldPower { get; private set; }
+    public bool LastSyncSameFrame { get; private set; }
+    public Hand? LastSyncFiredBy { get; private set; }
+
+    void FirePairCombo(HandState firer = null)
+    {
+        var first = FirstCharged();
+        var second = Other(first);
+        var a = SelectedFor(first.Hand); var b = SelectedFor(second.Hand);
+        float charge = (_left.Charge + _right.Charge) * 0.5f;
+        if (a == b) { var f = firer ?? first; f.Charge = (_left.Charge + _right.Charge) * 0.5f; FireSingle(f); return; }   // same power in both hands -> one cast (v6.2.1: from the held hand, average charge)
+        DualCasts++;
+        LastDualHold = _clock - Mathf.Max(_left.ChargeStart, _right.ChargeStart);   // v6.2.1 (t89u): time since BOTH hands were charging
+        bool heavy = IsHeavyHold(LastDualHold);   // strength still = averaged charge
+        // v6.2.1 (Oriid t91u): the HELD power (the hand still held, which fires) selects the sync. Same-frame release = no held
+        // power -> fall back to the PRIMARY hand's power (flagged judgement call).
+        LastSyncSameFrame = firer == null;
+        LastSyncHeldPower = firer != null ? SelectedFor(firer.Hand) : SelectedFor(PrimaryHand);
+        var reaction = SyncFor(a, b, heavy, LastSyncHeldPower);
+        LastSyncHeavy = heavy; LastSyncPlaceholderHeavy = reaction.PlaceholderHeavy;
+        var c = Aim(charge, RangeOf(a));
+        float ca = BaseCost(a, charge), cb = BaseCost(b, charge);
+        if (!_energy.CanSpend(a, ca) || !_energy.CanSpend(b, cb)) { Say(_energy.LastFail); OnCastRefused?.Invoke(_energy.LastFail); return; }
+        _energy.TrySpend(a, ca); _energy.TrySpend(b, cb);
+        c.Cost = DebugSettings.UnlimitedPowers ? 0f : ca + cb;
+
+        CastsFired++;
+        CastsByPolarity[a]++; CastsByPolarity[b]++;
+        LastCost = c.Cost; LastTarget = c.Collider as Node3D; LastHitPoint = c.End; LastZone = null; LastHand = (firer ?? first).Hand;
+        LastStruck.Clear(); LastHealed.Clear(); LastComboDamage.Clear(); LastComboField = null;
+        LastDual = "combo"; LastComboFirst = a; LastComboCharge = charge; LastPotency = Potency(charge);
+        LastAbility = $"combo:{a}>{b}";
+        _castHand = (firer ?? first).Hand;
+        LastComboName = reaction.Name;
+        OnMessage?.Invoke($"SYNC: {reaction.Name}");   // v6: casting with both hands = "sync" (UI term)
+        Remiris.Skills.ComboGlyphs.NotifyReaction(reaction.Name, heavy);   // v6.1: glyph popup + log (v6.2.1: + light / heavy)
+        if (c.Hit && IsInsideTree())   // v5.7: a reaction is a damaging hit - lamps near the impact break
+            LampBreaks += (Remiris.AI.BreakableLamp.HitCollider(c.Collider, GetTree(), "power") ? 1 : 0) + Remiris.AI.BreakableLamp.HitInRadius(c.End, Constants.PowerLampBreakRadius * 2f, GetTree(), "power");
+        SpellCharge = charge;
+        SyncScale = reaction.Scale;
+        try
+        {
+            switch (reaction.Kind)
+            {
+                case ReactionKind.Explosion: ComboExplosion(c); break;
+                case ReactionKind.Mist: ComboMist(c); break;
+                case ReactionKind.Lightstep: ComboLightstep(c); break;
+                case ReactionKind.ChainLightning: ComboBolt(c); break;
+                case ReactionKind.Collapse: ComboCollapse(c, drawFirst: true); break;
+                case ReactionKind.SteamVeil: ComboSteamVeil(c); break;            // v6 Aqua reactions (WB-G11 proposed)
+                case ReactionKind.BlackIce: ComboBlackIce(c); break;
+                case ReactionKind.ConductiveSurge: ComboConductiveSurge(c); break;
+                case ReactionKind.PrismMist: ComboPrismMist(c); break;
+                case ReactionKind.Maelstrom: ComboMaelstrom(c); break;
+                case ReactionKind.BreakerWave: ComboBreakerWave(c); break;
+                case ReactionKind.LightningStrike: ComboLightningStrike(c); break;
+                case ReactionKind.LightningStrikeChain: ComboLightningStrike(c); ComboBoltFromStrike(c); break;   // t91u: strike + chain
+                case ReactionKind.RadiantStep: ComboLightstep(c, radiant: true); break;   // v6.2.1 heavy Radiant
+                default: ComboCollapse(c, drawFirst: false); break;
+            }
+        }
+        finally { SpellCharge = null; SyncScale = 1f; }
+        // both elements' streaks / impact seals, the second offset so both read
+        ShowStreak(HandPos(first.Hand), c.End, PolarityVisuals.Color(a));
+        if (c.Hit)
+        {
+            StampImpactSeal(c.End, c.Normal, a);
+            var off = c.Normal.Cross(Mathf.Abs(c.Normal.Y) > 0.95f ? Vector3.Right : Vector3.Up).Normalized() * 0.9f;
+            StampImpactSeal(c.End, c.Normal, b, off);
+        }
+        OnCast?.Invoke(a, charge, c.End, c.Normal, c.Hit);
+        OnCast?.Invoke(b, charge, c.End, c.Normal, c.Hit);
+        _energy.NotifyCast(c.Cost * (1f + charge));
+    }
+
+    // ------------------------------------------------------------------ v5.7 reaction lookup: ANY left + right combination
+    public enum ReactionKind { Explosion, Mist, Lightstep, ChainLightning, Collapse, Recoil, SteamVeil, BlackIce, ConductiveSurge, PrismMist, Maelstrom, BreakerWave, LightningStrike, LightningStrikeChain, RadiantStep }
+    /// <summary>v6.2.1: Heavy = the heavy slot; Scale = strength / radius multiplier (1.5 on PLACEHOLDER heavies).</summary>
+    public readonly record struct Reaction(string Name, ReactionKind Kind, bool SameFamily, bool Heavy = false, float Scale = 1f, bool PlaceholderHeavy = false);
+
+    /// <summary>v6.2.1 (Oriid t89u): LIGHT when both hands charged together for at most LightSyncMaxDualHold s at the first release, HEAVY longer.</summary>
+    public static bool IsHeavyHold(float dualHold) => dualHold > LiveTuning.LightSyncMaxDualHold + 1e-3f;
+    public float LastDualHold { get; private set; }
+
+    /// <summary>v6.2.1: same-family syncs by PAIR (no first-charged order): (light, heavy).</summary>
+    public static readonly Dictionary<ElementPair, (Reaction light, Reaction heavy)> FamilySyncs = new()
+    {
+        { ElementPair.B, (new("Chain lightning", ReactionKind.ChainLightning, true), new("Lightning Strike", ReactionKind.LightningStrike, true, true)) },   // Radiant (Oriid pt87u)
+        { ElementPair.A, (new("Mist cloud", ReactionKind.Mist, true), new("Thermal explosion", ReactionKind.Explosion, true, true)) },   // Thermal: judgement call - the two old effects split light / heavy
+        { ElementPair.C, (new("Recoil burst", ReactionKind.Recoil, true), new("Gravity collapse", ReactionKind.Collapse, true, true)) },   // Gravitic: same judgement call
+    };
+
+    /// <summary>v6.2.1: the sync for a pair at light or heavy. Order of the two powers doesn't matter any more.</summary>
+    /// <summary>v6.2.1 (Oriid t91u): per-HELD-POWER syncs, keyed (pair, heavy, held power). Missing keys fall back to the pair-only entry.</summary>
+    public static readonly Dictionary<((Polarity, Polarity) pair, bool heavy, Polarity held), Reaction> HeldSyncs = new()
+    {
+        { (Key(Polarity.Luminous, Polarity.Electrostatic), false, Polarity.Electrostatic), new("Chain lightning", ReactionKind.ChainLightning, true) },
+        { (Key(Polarity.Luminous, Polarity.Electrostatic), true,  Polarity.Electrostatic), new("Lightning Strike", ReactionKind.LightningStrikeChain, true, true) },
+        { (Key(Polarity.Luminous, Polarity.Electrostatic), false, Polarity.Luminous),      new("Lightstep", ReactionKind.Lightstep, true) },
+        { (Key(Polarity.Luminous, Polarity.Electrostatic), true,  Polarity.Luminous),      new("Radiant step", ReactionKind.RadiantStep, true, true) },
+    };
+
+    public static Reaction SyncFor(Polarity a, Polarity b, bool heavy, Polarity? held)
+    {
+        if (held is Polarity hp && HeldSyncs.TryGetValue((Key(a, b), heavy, hp), out var hs)) return hs;
+        return SyncFor(a, b, heavy);
+    }
+
+    public static Reaction SyncFor(Polarity a, Polarity b, bool heavy)
+    {
+        if (Elements.PairOf(a) == Elements.PairOf(b) && a != b && FamilySyncs.TryGetValue(Elements.PairOf(a), out var fam)) return heavy ? fam.heavy : fam.light;
+        var light = AquaReactions.TryGetValue(Key(a, b), out var aq) ? aq : CrossReactions.TryGetValue(Key(a, b), out var r) ? r : new Reaction("Sync burst", ReactionKind.Recoil, false);
+        return heavy ? light with { Heavy = true, Scale = Constants.PlaceholderHeavyScale, PlaceholderHeavy = true } : light;   // PLACEHOLDER heavy = light x1.5
+    }
+
+    /// <summary>
+    /// v5.7 free mixing: the reaction for any two different powers released together. Same family = the v5.1 pair combo,
+    /// decided by the power charged FIRST (unchanged). Cross-family = one reaction per unordered combination
+    /// (PROTOTYPE names / effects reuse the six combo effects - placeholders until Oriid defines each cross reaction).
+    /// </summary>
+    /// <summary>v5.7 compat: the LIGHT sync for a pair (v6.2.1: order no longer matters).</summary>
+    public static Reaction ReactionFor(Polarity first, Polarity second) => SyncFor(first, second, false);
+    static (Polarity, Polarity) Key(Polarity a, Polarity b) => a <= b ? (a, b) : (b, a);
+    /// <summary>The 12 cross-family combinations (order doesn't matter). PROTOTYPE - see README "questions for Oriid".</summary>
+    public static readonly Dictionary<(Polarity, Polarity), Reaction> CrossReactions = new()
+    {
+        { Key(Polarity.Kinetic, Polarity.Electrostatic),       new("Frozen chain",   ReactionKind.ChainLightning, false) },   // Hoarfrost + Volt
+        { Key(Polarity.Kinetic, Polarity.Luminous),            new("Glitter mist",   ReactionKind.Mist,           false) },   // Hoarfrost + Dawnlight
+        { Key(Polarity.Kinetic, Polarity.Gravitational),       new("Hail well",      ReactionKind.Collapse,       false) },   // Hoarfrost + Draw
+        { Key(Polarity.Kinetic, Polarity.Resonant),            new("Shatter blast",  ReactionKind.Recoil,         false) },   // Hoarfrost + Thrum
+        { Key(Polarity.Thermal, Polarity.Electrostatic),       new("Plasma burst",   ReactionKind.Explosion,      false) },   // Pyre + Volt
+        { Key(Polarity.Thermal, Polarity.Luminous),            new("Solar flare",    ReactionKind.Explosion,      false) },   // Pyre + Dawnlight
+        { Key(Polarity.Thermal, Polarity.Gravitational),       new("Firestorm",      ReactionKind.Collapse,       false) },   // Pyre + Draw
+        { Key(Polarity.Thermal, Polarity.Resonant),            new("Flame wave",     ReactionKind.Recoil,         false) },   // Pyre + Thrum
+        { Key(Polarity.Electrostatic, Polarity.Gravitational), new("Storm well",     ReactionKind.Collapse,       false) },   // Volt + Draw
+        { Key(Polarity.Electrostatic, Polarity.Resonant),      new("Thunderclap",    ReactionKind.ChainLightning, false) },   // Volt + Thrum
+        { Key(Polarity.Luminous, Polarity.Gravitational),      new("Lightstep pull", ReactionKind.Lightstep,      false) },   // Dawnlight + Draw
+        { Key(Polarity.Luminous, Polarity.Resonant),           new("Radiant step",   ReactionKind.Lightstep,      false) },   // Dawnlight + Thrum
+    };
+    /// <summary>HUD / announce: the reaction the two hands would make (charge-order independent for cross pairs; same
+    /// family shows the left-first / right-first names).</summary>
+    public static string ReactionName(Polarity left, Polarity right)
+    {
+        if (left == right) return "same power twice - one cast";
+        var r = ReactionFor(right, left);
+        return $"{r.Name} / {SyncFor(left, right, true).Name} (heavy)";
+    }
+
+    /// <summary>Combo names (PROTOTYPE), keyed by the element charged first.</summary>
+    public static string ComboName(Polarity first) => first switch
+    {
+        Polarity.Thermal => "Thermal explosion",
+        Polarity.Kinetic => "Mist cloud",
+        Polarity.Luminous => "Lightstep",
+        Polarity.Electrostatic => "Chain lightning",
+        Polarity.Gravitational => "Gravity collapse",
+        _ => "Recoil burst",
+    };
+
+    /// <summary>v6.2.1: x strength / radius for PLACEHOLDER heavy syncs (1 otherwise).</summary>
+    public float SyncScale { get; private set; } = 1f;
+    float L(float a, float b, float t) => Mathf.Lerp(a, b, Mathf.Clamp(t, 0f, 1f)) * SyncScale;
+
+    IEnumerable<StatusHost> LivingFoes() => StatusHost.All.ToArray().Where(h => h.IsInsideTree() && h.Body != null && h.Body != _owner && !h.IsAlly
+        && HealthComponent.FindOn(h.Body) is { IsDead: false });
+
+    /// <summary>Pyre charged first: fire + ice meet and burst at the hit. Damage / push fall off to 50 % at the rim;
+    /// flammables in the blast catch heat. Allies are spared; you are shoved (no damage) if you stand inside.</summary>
+    void ComboExplosion(Ctx c)
+    {
+        if (!c.Hit) { Say($"Fire and ice meet in empty air and hiss out (cost {c.Cost:0.0})"); return; }
+        float t = c.Charge, r = L(Constants.ExplosionRadiusMin, Constants.ExplosionRadiusMax, t);
+        float dmg = L(Constants.ExplosionDamageMin, Constants.ExplosionDamageMax, t), push = L(Constants.ExplosionPushMin, Constants.ExplosionPushMax, t);
+        LastComboRadius = r;
+        var at = c.End + c.Normal * 0.3f;
+        foreach (var f in new[] { 1.4f * r / 3f, 0.8f * r / 3f })
+            PolarityFx.Burst(World, at, Polarity.Thermal, false, f);
+        var ring = PolarityFx.Ring(World, at, PolarityVisuals.Color(Polarity.Thermal), r, 0.6f); ring.RotationDegrees = new Vector3(90, 0, 0);
+        PolarityFx.Ring(World, at, PolarityVisuals.Color(Polarity.Kinetic), r * 0.7f, 0.5f).RotationDegrees = new Vector3(90, 0, 0);
+        var fx = PolarityFx.Pulse(World, at, 1.0f);
+        var l = PolarityFx.Light(PolarityVisuals.Status(StatusIds.Burn), 10f, r + 4f); fx.AddChild(l); fx.FadeLight = l;
+        int bodies = Blast(at, r, push, dmg, heat: true);
+        Say($"THERMAL EXPLOSION r {r:0.0} m: {LastComboDamage.Count} hurt ({string.Join(", ", LastComboDamage.Select(kv => $"{kv.Key.Name} -{kv.Value:0}"))}), {bodies} bodies thrown ({t * 100f:0}% charge, cost {c.Cost:0.0})");
+    }
+
+    /// <summary>Shared radial blast: push loose bodies out (velocity change, so heavy crates move too), damage living
+    /// non-allies, knock back players. Returns the number of rigid bodies thrown.</summary>
+    int Blast(Vector3 at, float r, float push, float dmg, bool heat)
+    {
+        r *= SyncScale; push *= SyncScale; dmg *= SyncScale;   // v6.2.1 heavy placeholder
+        int bodies = 0;
+        var q = new PhysicsShapeQueryParameters3D { Shape = new SphereShape3D { Radius = r }, Transform = new Transform3D(Basis.Identity, at), CollideWithBodies = true };
+        var seen = new HashSet<ulong>();
+        foreach (var hit in _owner.GetWorld3D().DirectSpaceState.IntersectShape(q, 64))
+        {
+            if (hit["collider"].AsGodotObject() is not Node3D n || !seen.Add(n.GetInstanceId())) continue;
+            var to = n.GlobalPosition + Vector3.Up * 0.4f - at;
+            float dist = to.Length();
+            float fall = 1f - 0.5f * Mathf.Clamp(dist / r, 0f, 1f);
+            var dir = (to.LengthSquared() < 0.01f ? Vector3.Up : to.Normalized()) + Vector3.Up * 0.35f;
+            dir = dir.Normalized();
+            var host = StatusHost.FindOn(n);
+            if (n is RigidBody3D rb && !rb.Freeze)
+            {
+                if (rb.IsInGroup("ally")) continue;
+                rb.Sleeping = false;
+                rb.ApplyCentralImpulse(dir * push * fall * rb.Mass);
+                bodies++;
+            }
+            else if (n is IKnockbackable kb) kb.ApplyKnockback(dir * push * fall);
+            if (n == _owner || host == null || host.IsAlly) continue;
+            if (heat && host.Profile.Flammable) host.Apply(StatusIds.HeatWrite);
+            var hp = HealthComponent.FindOn(n);
+            if (hp != null && !hp.IsDead && dmg > 0f) { float d = dmg * fall; hp.Damage(d, _owner); LastComboDamage[n] = d; }
+        }
+        return bodies;
+    }
+
+    /// <summary>Hoarfrost charged first: ice and fire make a mist cloud at the hit. Inside it hosts are shrouded and
+    /// anything (you included) is near-invisible to sight checks (Detection), so enemies lose track - stealth / evasion.</summary>
+    void ComboMist(Ctx c)
+    {
+        if (!c.Hit) { Say($"Fire and ice meet in empty air - the steam drifts away (cost {c.Cost:0.0})"); return; }
+        float t = c.Charge, r = L(Constants.MistRadiusMin, Constants.MistRadiusMax, t), life = L(Constants.MistDurationMin, Constants.MistDurationMax, t);
+        LastComboRadius = r;
+        var z = new FieldZone { Kind = FieldZoneKind.Mist, Radius = r, Lifetime = life, Owner3D = _owner, TopLevel = true };
+        z.Position = c.End + c.Normal * 0.2f + Vector3.Up * Mathf.Min(1.2f, r * 0.3f);
+        World.AddChild(z);
+        LastZone = z;
+        PolarityFx.SplitDisc(World, c.End + c.Normal * 0.6f, -c.Dir, true);
+        Say($"MIST CLOUD r {r:0.0} m for {life:0} s: inside it you (and anything) are hidden - enemies lose track ({t * 100f:0}% charge, cost {c.Cost:0.0})");
+    }
+
+    /// <summary>Dawnlight charged first: step through the light to the locked target, or along your line of sight to the
+    /// aim point. Max distance 10 m at a tap .. the full Radiant range at full charge. Lands on the floor below the
+    /// point, backs off walls, needs room for the body.</summary>
+    void ComboLightstep(Ctx c, bool radiant = false)
+    {
+        float t = c.Charge, maxD = radiant ? Constants.RadiantRange : L(Constants.TeleportMin, Constants.RadiantRange, t);   // v6.2.1: Radiant step = full range
+        var from = _owner.GlobalPosition;
+        var lockT = LockTarget?.Invoke();
+        Vector3 dest;
+        string why;
+        if (lockT != null && IsInstanceValid(lockT) && LastAimedAtLock)
+        {
+            var back = from - lockT.GlobalPosition; back.Y = 0f;
+            dest = lockT.GlobalPosition + (back.LengthSquared() > 0.01f ? back.Normalized() : Vector3.Back) * 1.6f;
+            why = $"to locked {lockT.Name}";
+        }
+        else if (c.Hit) { dest = c.Normal.Y > 0.7f ? c.End : c.End + c.Normal * (Constants.CapsuleRadius + 0.2f); why = $"to {c.Name}"; }
+        else { dest = c.From + c.Dir * maxD; why = "along your sight"; }
+        var delta = dest - from;
+        if (delta.Length() > maxD) { dest = from + delta.Normalized() * maxD; why += $" (capped {maxD:0} m)"; }
+        dest = FindStandSpot(from, dest);
+        PolarityFx.Burst(World, from + Vector3.Up, Polarity.Luminous, false, 1.0f);
+        PolarityFx.Arc(World, from + Vector3.Up, dest + Vector3.Up, PolarityVisuals.Color(Polarity.Luminous), 0.5f, 9);
+        LastTeleportFrom = from; LastTeleportTo = dest;
+        if (TeleportOwner != null) TeleportOwner(dest); else { _owner.GlobalPosition = dest; _owner.Velocity = Vector3.Zero; }
+        PolarityFx.Burst(World, dest + Vector3.Up, Polarity.Luminous, false, 1.2f);
+        if (radiant) PolarityFx.Burst(World, dest + Vector3.Up, Polarity.Luminous, false, 2.0f);
+        Say($"{(radiant ? "RADIANT STEP" : "LIGHTSTEP")} {from.DistanceTo(dest):0.0} m {why} ({t * 100f:0}% charge, cost {c.Cost:0.0})");
+    }
+
+    Vector3 FindStandSpot(Vector3 from, Vector3 dest)
+    {
+        var space = _owner.GetWorld3D().DirectSpaceState;
+        var ex = new Godot.Collections.Array<Rid> { _owner.GetRid() };
+        var shape = new CapsuleShape3D { Radius = Constants.CapsuleRadius * 0.95f, Height = Constants.CapsuleHeight * 0.95f };
+        for (int i = 0; i < 12; i++)
+        {
+            var p = dest.Lerp(from, i / 12f);
+            var dq = PhysicsRayQueryParameters3D.Create(p + Vector3.Up * 1.5f, p + Vector3.Down * 40f); dq.Exclude = ex;
+            var floor = space.IntersectRay(dq);
+            if (floor.Count > 0) p.Y = ((Vector3)floor["position"]).Y + 0.05f;
+            var sq = new PhysicsShapeQueryParameters3D { Shape = shape, Transform = new Transform3D(Basis.Identity, p + Vector3.Up * (Constants.CapsuleHeight * 0.5f + 0.06f)), Exclude = ex };
+            if (space.IntersectShape(sq, 1).Count == 0) return p;
+        }
+        return from;
+    }
+
+    /// <summary>Volt charged first: a big bolt from the hit that jumps through the air to nearby living targets (no
+    /// metal needed). The more it hits, the less damage each takes (total split evenly) - but every one is fully
+    /// stunned. Thunderstorm hook: in a storm (WeatherHooks) it also calls a sky strike at the point (stub).</summary>
+    /// <summary>v6.2.1 (t91u) heavy held-Volt: after the strike, the existing chain jumps OUT of the struck target to others.</summary>
+    void ComboBoltFromStrike(Ctx c)
+    {
+        var strikeStruck = LastStruck.ToList(); var strikeDmg = new Dictionary<Node3D, float>(LastComboDamage); string strikeMsg = LastMessage;
+        ComboBolt(c, excludeFirst: true);
+        int jumped = LastStruck.Count;
+        foreach (var n in strikeStruck) if (!LastStruck.Contains(n)) LastStruck.Add(n);
+        foreach (var kv in strikeDmg) LastComboDamage[kv.Key] = LastComboDamage.TryGetValue(kv.Key, out var d) ? d + kv.Value : kv.Value;
+        LastChainJumps = jumped;
+        Say($"{strikeMsg} + CHAIN LIGHTNING out to {jumped} more");
+    }
+    public int LastChainJumps { get; private set; }
+
+    void ComboBolt(Ctx c) => ComboBolt(c, false);
+    void ComboBolt(Ctx c, bool excludeFirst)
+    {
+        float t = c.Charge;
+        float total = L(Constants.BoltDamageMin, Constants.BoltDamageMax, t), chain = L(Constants.BoltChainMin, Constants.BoltChainMax, t);
+        int maxN = Mathf.RoundToInt(L(Constants.BoltTargetsMin, Constants.BoltTargetsMax, t));
+        LastComboRadius = chain;
+        var col = PolarityVisuals.Color(Polarity.Electrostatic);
+        var foes = LivingFoes().ToList();
+        var struck = new List<StatusHost>();
+        var cursor = c.End;
+        var first = c.Host;
+        if (first != null && foes.Contains(first)) struck.Add(first);
+        var seed = excludeFirst && first != null ? Center(first) : (Vector3?)null;
+        if (excludeFirst) { struck.Clear(); LastStruck.Clear(); LastComboDamage.Clear(); if (first != null) foes.Remove(first); }   // chain jumps OUT of the strike target
+        while (struck.Count < maxN)
+        {
+            var from = struck.Count > 0 ? Center(struck[^1]) : seed ?? cursor;
+            bool wetFrom = struck.Count > 0 && struck[^1].Has(StatusIds.Wet);   // v6: Wet boosts Volt chains
+            var next = foes.Where(f => !struck.Contains(f)).OrderBy(f => Center(f).DistanceTo(from)).FirstOrDefault(f => Center(f).DistanceTo(from) <= chain * (wetFrom || f.Has(StatusIds.Wet) ? Constants.WetArcRangeMult : 1f));
+            if (next == null) break;
+            PolarityFx.Arc(World, from, Center(next), col, 0.6f, 10);
+            struck.Add(next);
+        }
+        PolarityFx.Arc(World, HandPos(_castHand), c.End, col, 0.5f, 12);
+        PolarityFx.Burst(World, c.End, Polarity.Electrostatic, false, 1.6f);
+        float each = struck.Count > 0 ? total / struck.Count : 0f;
+        LastBoltEach = each; LastShockTotal = total;
+        foreach (var s in struck)
+        {
+            HealthComponent.FindOn(s.Body)?.Damage(each, _owner);
+            s.Apply(StatusIds.Stunned);
+            LastStruck.Add(s.Body);
+            LastComboDamage[s.Body] = each;
+        }
+        bool sky = WeatherHooks.Thunderstorm;
+        if (sky) WeatherHooks.RequestSkyStrike(c.End, t);
+        Say(struck.Count > 0
+            ? $"CHAIN LIGHTNING {total:0} split over {struck.Count} ({each:0.0} each), all stunned {Constants.StunDuration:0.0}s{(sky ? " + SKY STRIKE" : "")} ({t * 100f:0}% charge, cost {c.Cost:0.0})"
+            : $"Chain lightning found nothing alive within {chain:0} m{(sky ? " - the storm answers anyway" : "")} (cost {c.Cost:0.0})");
+    }
+
+    /// <summary>Gravitic combo. Draw charged first: a strong well collapses everything toward the point, then it blows
+    /// outward. Thrum charged first (GW proposal, unconfirmed): the reverse - blast out first, then the well drags
+    /// it all back in.</summary>
+    void ComboCollapse(Ctx c, bool drawFirst)
+    {
+        float t = c.Charge;
+        float r = L(Constants.CollapseRadiusMin, Constants.CollapseRadiusMax, t);
+        LastComboRadius = r;
+        var f = new ComboField
+        {
+            DrawFirst = drawFirst, Radius = r, PullTime = L(Constants.CollapsePhaseMin, Constants.CollapsePhaseMax, t),
+            Push = L(Constants.BlastPushMin, Constants.BlastPushMax, t), Damage = L(Constants.BlastDamageMin, Constants.BlastDamageMax, t),
+            Caster = this, TopLevel = true,
+        };
+        f.Position = c.End + c.Normal * 0.5f;
+        World.AddChild(f);
+        LastComboField = f;
+        Say(drawFirst
+            ? $"GRAVITY COLLAPSE r {r:0.0} m: everything is drawn in for {f.PullTime:0.0}s, then thrown out ({t * 100f:0}% charge, cost {c.Cost:0.0})"
+            : $"RECOIL BURST r {r:0.0} m (GW proposal): thrown out, then dragged back in ({t * 100f:0}% charge, cost {c.Cost:0.0})");
+    }
+
+    /// <summary>Called by ComboField when its blast fires.</summary>
+    internal int ComboBlast(Vector3 at, float r, float push, float dmg) => Blast(at, r, push, dmg, heat: false);
+    internal CharacterBody3D OwnerBody => _owner;
+
+    // ------------------------------------------------------------------ Pair A side 0 - Kinetic: ICE (frost)
+    /// <summary>Frost: walks the heat ladder down (puts out fire), freezes surface water, and on ORGANIC hosts chills,
+    /// then freezes them; frost damage ticks on organics while chilled / frozen (StatusHost.FrostTick).</summary>
+    int Steps(float charge) => Mathf.RoundToInt(Constants.ThermalStepsMin + (Constants.ThermalStepsMax - Constants.ThermalStepsMin) * charge);
+
+    void Frost(Ctx c)
+    {
+        int steps = Steps(c.Charge);
+        var col = PolarityVisuals.Color(Polarity.Kinetic);
+        if (c.Hit)
+        {
+            var fx = PolarityFx.Pulse(World, c.End, 1.6f);
+            fx.AddChild(PolarityFx.Particles(col, 50, 1.2f, 1.5f, Vector3.Down * 2f, 0.4f, true, 0f, 0.1f));   // frost settles
+            var l = PolarityFx.Light(col, 4f, 4f); fx.AddChild(l); fx.FadeLight = l;
+            PolarityFx.SplitDisc(World, c.End + c.Normal * 0.6f, -c.Dir, true);
+        }
+        var h = c.Host;
+        if (h == null) { Say($"Frost into {c.Name}: nothing to hold it (cost {c.Cost:0.0})"); return; }
+        var r = h.Apply(StatusIds.StripWrite, steps);
+        Say(h.Organic
+            ? $"Frost x{steps} on {c.Name}: {r.Note} -> {r.FinalId}, frost damage {(h.Has(StatusIds.Frozen) ? Constants.FrostDpsFrozen : Constants.FrostDpsChilled):0}/s (cost {c.Cost:0.0})"
+            : $"Frost x{steps} on {c.Name} ({h.Material}): {r.Note} -> {r.FinalId} - no frost damage, not organic (cost {c.Cost:0.0})");
+    }
+
+    // ------------------------------------------------------------------ Pair A side 1 - Thermal: FIRE (ignite)
+    /// <summary>Heat ladder heated -> smolder -> burn. Only flammable hosts reach burn (burn = damage over time + spread);
+    /// non-flammables top out at heated and take no damage. Wet -> steam, oil flashes, frozen thaws first.</summary>
+    void Ignite(Ctx c)
+    {
+        int steps = Steps(c.Charge);
+        var col = PolarityVisuals.Color(Polarity.Thermal);
+        if (c.Hit)
+        {
+            var fx = PolarityFx.Pulse(World, c.End, 1.6f);
+            fx.AddChild(PolarityFx.Particles(col, 60, 1.0f, 2.5f, Vector3.Up * 3f, 0.3f, true, 0f, 0.2f, 30f));     // heat rises
+            var l = PolarityFx.Light(col, 4f, 4f); fx.AddChild(l); fx.FadeLight = l;
+            PolarityFx.SplitDisc(World, c.End + c.Normal * 0.6f, -c.Dir, false);
+        }
+        var h = c.Host;
+        if (h == null) { Say($"Ignite {c.Name}: no host to hold the heat (cost {c.Cost:0.0})"); return; }
+        var r = h.Apply(StatusIds.HeatWrite, steps);
+        Say($"Ignite x{steps} on {c.Name} ({h.Material}{(h.Profile.Flammable ? ", flammable" : ", won't burn")}): {r.Note} -> {r.FinalId} (cost {c.Cost:0.0})");
+    }
+
+    // ------------------------------------------------------------------ Pair B side 0 - Electrostatic: ELECTRICITY (shock)
+    /// <summary>Shock = damage + stun. The discharge walks through metal / wet hosts (arc walk) and strikes everything in
+    /// reach; the total is split across struck living hosts (conserved, as in v4). Charge loaded earlier (Static skin
+    /// weapon hits) is consumed for bonus damage. Allies are never struck.</summary>
+    /// <summary>v6.2.1: off - the solo Shock hits one target. The old arc walk stays in code behind this switch.</summary>
+    public static bool SoloShockChains = false;
+
+    void Shock(Ctx c)
+    {
+        var col = PolarityVisuals.Color(Polarity.Electrostatic);
+        PolarityFx.Arc(World, HandPos(_castHand), c.End, col, 0.35f);
+        LastStruck.Clear();
+        bool frozenConducts = false;   // v5 cross-pair combos parked in v5.1
+        var h = c.Host;
+        if (h == null) { PolarityFx.Burst(World, c.End, Polarity.Electrostatic, false, 0.6f); Say($"Shock into {c.Name}: nothing to hold it, it bleeds to ground (cost {c.Cost:0.0})"); return; }
+
+        int loaded = h.Stacks(StatusIds.Charged);
+        h.Remove(StatusIds.Charged);
+        float total = (Mathf.Lerp(Constants.ShockDamageMin, Constants.ShockDamageMax, c.Charge) + loaded * Constants.SparkDamagePerStack) * _pot;
+        LastShockTotal = total;
+        bool Conducts(StatusHost x) => IsConductor(x) || (frozenConducts && x.Has(StatusIds.Frozen));
+        var struck = new List<StatusHost> { h };
+        var frontier = new List<StatusHost>();
+        // v6.2.1 (Oriid pt87u): "volt alone should only effect one person" - no conductor jumps on the solo Shock
+        // (metal / Wet / mud no longer carry it; the chain is the light Radiant sync). Kept: damage, stun, stack bonus.
+        if (SoloShockChains && HasAbility("elec_arc_walk") && Conducts(h)) frontier.Add(h);
+        for (int hop = 0; hop < Constants.ArcMaxHops && frontier.Count > 0; hop++)
+        {
+            var next = new List<StatusHost>();
+            foreach (var f in frontier)
+                foreach (var o in StatusHost.All.ToArray())
+                {
+                    if (struck.Contains(o) || !o.IsInsideTree() || o.IsAlly) continue;
+                    bool wetHop = f.Has(StatusIds.Wet) || o.Has(StatusIds.Wet) || Remiris.World.DirtPatch.MudAt(o.Body.GlobalPosition);   // v6: Wet / mud carry the arc further
+                    if (Center(o).DistanceTo(Center(f)) > Constants.ArcRange * (frozenConducts ? 1.5f : 1f) * (wetHop ? Constants.WetArcRangeMult : 1f)) continue;
+                    struck.Add(o);
+                    PolarityFx.Arc(World, Center(f), Center(o), col, 0.5f);
+                    if (Conducts(o)) next.Add(o);
+                }
+            frontier = next;
+        }
+        PolarityFx.Burst(World, c.End, Polarity.Electrostatic, false, 1f);
+        var living = struck.Where(s => !s.IsAlly).Select(s => (s, hp: HealthComponent.FindOn(s.Body))).Where(t => t.hp != null && !t.hp.IsDead).ToList();
+        float each = living.Count > 0 ? total / living.Count : 0f;
+        foreach (var (s, hp) in living)
+        {
+            hp.Damage(each, _owner);
+            s.Apply(StatusIds.Stunned);
+            LastStruck.Add(s.Body);
+        }
+        Say(living.Count > 0
+            ? $"Shock {total:0}{(loaded > 0 ? $" (+{loaded} loaded)" : "")} from {c.Name} split over {living.Count}: {string.Join(", ", living.Select(l => l.s.Body.Name))} - stunned {Constants.StunDuration:0.0}s (cost {c.Cost:0.0})"
+            : $"Shock into {c.Name}: walked to ground through {struck.Count} host(s), nothing alive (cost {c.Cost:0.0})");
+    }
+
+    static bool IsConductor(StatusHost h) => h.Profile.Conductive || h.Has(StatusIds.Wet);
+    static Vector3 Center(StatusHost h) => h.Body.GlobalPosition + Vector3.Up * h.LabelHeight * 0.5f;
+
+    // ------------------------------------------------------------------ Pair B side 1 - Luminous: LIGHT (mend)
+    /// <summary>Heal: the caster always, plus every "ally"-group body within HealRadius of the aim point. Minor side effect
+    /// (light_reveal): a flare at the aim point reveals hosts in line of sight and dazzles non-allies.</summary>
+    void Mend(Ctx c)
+    {
+        float amt = Mathf.Lerp(Constants.HealMin, Constants.HealMax, c.Charge) * _pot;
+        float radius = Constants.HealRadius * Mathf.Max(1f, _pot);   // v5.1: a tap heals less, the circle never shrinks below 4.5 m
+        LastHealAmount = amt;
+        var col = PolarityVisuals.Color(Polarity.Luminous);
+        LastHealed.Clear();
+        LastHealedSelf = HealthComponent.FindOn(_owner)?.Heal(amt) ?? 0f;
+        HealFx(_owner.GlobalPosition, LastHealedSelf);
+        var at = c.End + c.Normal * 0.5f;
+        foreach (var n in _owner.GetTree().GetNodesInGroup("ally"))
+        {
+            if (n == _owner || n is not Node3D a || !a.IsInsideTree()) continue;
+            if (a.GlobalPosition.DistanceTo(at) > radius + 0.6f) continue;
+            var hp = HealthComponent.FindOn(a);
+            if (hp == null || hp.IsDead) continue;
+            float got = hp.Heal(amt);
+            LastHealed[a] = got;
+            HealFx(a.GlobalPosition, got);
+            PolarityFx.Arc(World, c.End, a.GlobalPosition + Vector3.Up, col, 0.5f, 4);
+        }
+        var ring = PolarityFx.Ring(World, at, col, radius, 0.9f);
+        ring.RotationDegrees = new Vector3(90, 0, 0);
+        if (HasAbility("light_reveal"))
+        {
+            var z = new FieldZone { Kind = FieldZoneKind.LuminousFlare, Radius = Constants.FlareRadius, Lifetime = Constants.FlareDuration, Owner3D = _owner, TopLevel = true };
+            z.Position = at;
+            World.AddChild(z);
+            LastZone = z;
+        }
+        if (HasAbility("light_careless") && c.Charge >= 0.999f) SightPenalty = Constants.CarelessSightPenalty;
+        Say($"Mend {amt:0}: you +{LastHealedSelf:0}" + (LastHealed.Count > 0 ? ", " + string.Join(", ", LastHealed.Select(kv => $"{kv.Key.Name} +{kv.Value:0}")) : ", no ally in reach")
+            + $" (cost {c.Cost:0.0})");
+    }
+
+    void HealFx(Vector3 at, float amount)
+    {
+        var col = PolarityVisuals.Accent(Polarity.Luminous);
+        var fx = PolarityFx.Pulse(World, at + Vector3.Up * 0.3f, 1.4f);
+        fx.AddChild(PolarityFx.Particles(col, 36, 1.2f, 1.2f, Vector3.Up * 2.5f, 0.6f, true, 0f, 0.14f));
+        var l = PolarityFx.Light(col, 3f, 3f); fx.AddChild(l); fx.FadeLight = l;
+        if (amount > 0.5f) Remiris.Feedback.DamageNumber.SpawnText(World, at + Vector3.Up * 2.3f, $"+{Mathf.RoundToInt(amount)}", PolarityVisuals.Color(Polarity.Resonant));
+    }
+
+    // ------------------------------------------------------------------ Pair C side 0 - Gravitational: GRAVITY (well / pull)
+    /// <summary>A well at the aim point attracts loose bodies (v4 well). Hitting a conduit welds it quiet: gravity pulls
+    /// the ringing lattice back together (v4 resonant_weld moved here - see README).</summary>
+    void Well(Ctx c)
+    {
+        if (c.Collider is Conduit cd)
+        {
+            cd.Weld();
+            PolarityFx.Burst(World, c.End, Polarity.Gravitational, false, 0.7f);
+            Say($"Gravity on the conduit: welded - bound, quiet (cost {c.Cost:0.0})");
+            return;
+        }
+        float mu = Mathf.Min(0.97f, Mathf.Lerp(Constants.GravMuMin, Constants.GravMuMax, c.Charge));
+        var z = new FieldZone { Kind = FieldZoneKind.GravityWell, MuOverPi = mu, Radius = Constants.GravRadius * _pot, Lifetime = Constants.GravDuration * _pot, Owner3D = _owner, TopLevel = true };
+        z.Position = c.End + c.Normal * 0.4f;   // top-level: set before entering the tree so _Ready sees it
+        World.AddChild(z);
+        LastZone = z;
+        Say($"Gravity well mu={mu:0.00}pi r {z.Radius:0.0} m at {c.Name}: pulls for {z.Lifetime:0.0}s (cost {c.Cost:0.0})");
+    }
+
+    // ------------------------------------------------------------------ Pair C side 1 - Resonant: RESONANCE (repel / push)
+    /// <summary>Hit a loose body: push it away (the v4 Kinetic push). Hit a conduit: unbind it (it rings pulses). A welded
+    /// prop is released first; a crystal is detuned. Open ground / static geometry: a hill that repels everything around
+    /// it (the v4 gravity hill, operator pays with weight).</summary>
+    void Repel(Ctx c)
+    {
+        var col = PolarityVisuals.Color(Polarity.Resonant);
+        if (c.Hit) PolarityFx.Ripples(World, c.End, col, 1.6f);
+        if (c.Collider is Conduit cd)
+        {
+            cd.Unbind();
+            Say($"Resonance on the conduit: unbound - RINGING (cost {c.Cost:0.0})");
+            return;
+        }
+        var h = c.Host;
+        if (h != null && h.Has(StatusIds.Bound)) { h.Remove(StatusIds.Bound); Say($"Resonance unbinds {c.Name}: free to move (cost {c.Cost:0.0})"); return; }
+        if (h != null && h.Profile.Crystal && h.Body is not RigidBody3D) { h.Apply(StatusIds.Detuned); Say($"Detuned crystal {c.Name} (cost {c.Cost:0.0})"); return; }
+        if (c.Collider is RigidBody3D rb)
+        {
+            float mul = h?.Profile.Kinetic ?? 1f;
+            float mag = Mathf.Lerp(Constants.RepelImpulseMin, Constants.RepelImpulseMax, c.Charge) * mul * _pot;
+            LastImpulse = mag;
+            Vector3 push = c.Dir;
+            push.Y = Mathf.Max(push.Y, 0.1f);   // aiming down from shoulder height shoves the prop, not grinds it into the floor
+            rb.Sleeping = false;
+            rb.ApplyImpulse(push.Normalized() * mag, c.End - rb.GlobalPosition);
+            (rb as IPushReactive)?.OnPushed(push.Normalized() * mag, "thrum");
+            PolarityFx.Chevrons(World, c.End - c.Dir * 0.3f, c.Dir, col);
+            Say($"Resonance repels {rb.Name}: {mag:0} N*s ({c.Charge * 100f:0}% charge, cost {c.Cost:0.0})" + (rb.Freeze ? " - it is pinned, nothing moves" : ""));
+            return;
+        }
+        float mu = Mathf.Min(0.97f, Mathf.Lerp(Constants.GravMuMin, Constants.GravMuMax, c.Charge));
+        var z = new FieldZone { Kind = FieldZoneKind.GravityHill, MuOverPi = mu, Radius = Constants.GravRadius * _pot, Lifetime = Constants.GravDuration * _pot, Owner3D = _owner, TopLevel = true };
+        z.Position = c.End + c.Normal * 0.4f;
+        World.AddChild(z);
+        LastZone = z;
+        Say($"Resonance hill mu={mu:0.00}pi at {c.Name}: repels for {Constants.GravDuration:0}s; you pay with weight x{1f + Constants.HillOperatorTax * mu:0.00} (cost {c.Cost:0.0})");
+    }
+
+    void ShowStreak(Vector3 a, Vector3 b, Color col)
+    {
+        float len = a.DistanceTo(b);
+        if (len < 0.1f) return;
+        _streakMat.AlbedoColor = new Color(col, 0.8f); _streakMat.Emission = col;
+        var mid = (a + b) * 0.5f;
+        var up = Mathf.Abs((b - a).Normalized().Dot(Vector3.Up)) > 0.95f ? Vector3.Right : Vector3.Up;
+        _streak.GlobalTransform = new Transform3D(Basis.Identity, mid).LookingAt(b, up);
+        _streak.Scale = new Vector3(1f, 1f, len);
+        _streak.Visible = true;
+        _streakTime = 0.15f;
+    }
+
+    void Say(string msg)
+    {
+        LastMessage = msg;
+        OnMessage?.Invoke(msg);
+        GD.Print("[PolarityCaster] " + msg);
+    }
+}

@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Remiris/World/StatusHost.cs" id="1"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(0.3, 2.6, 0.3)
+
+[sub_resource type="BoxMesh" id="mesh"]
+size = Vector3(0.3, 2.6, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="mat"]
+albedo_color = Color(0.588, 0.471, 0.282, 1.0)
+metallic = 0.9
+roughness = 0.3
+
+[node name="MetalPost" type="StaticBody3D"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("mesh")
+surface_material_override/0 = SubResource("mat")
+
+[node name="Label3D" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
+billboard = 1
+font_size = 32
+outline_size = 8
+text = "metal post"
+
+[node name="StatusHost" type="Node" parent="."]
+script = ExtResource("1")
+Material = 4
+LabelHeight = 1.5

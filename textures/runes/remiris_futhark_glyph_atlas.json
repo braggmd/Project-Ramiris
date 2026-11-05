@@ -1,0 +1,152 @@
+{
+ "cell_px": 128,
+ "cols": 6,
+ "rows": 4,
+ "note": "White glyphs on transparent; tint in shader. C and Q map to K, V to W, X to K+S.",
+ "glyphs": {
+  "F": {
+   "rune": "ᚠ",
+   "index": 0,
+   "col": 0,
+   "row": 0
+  },
+  "U": {
+   "rune": "ᚢ",
+   "index": 1,
+   "col": 1,
+   "row": 0
+  },
+  "TH": {
+   "rune": "ᚦ",
+   "index": 2,
+   "col": 2,
+   "row": 0
+  },
+  "A": {
+   "rune": "ᚨ",
+   "index": 3,
+   "col": 3,
+   "row": 0
+  },
+  "R": {
+   "rune": "ᚱ",
+   "index": 4,
+   "col": 4,
+   "row": 0
+  },
+  "K": {
+   "rune": "ᚲ",
+   "index": 5,
+   "col": 5,
+   "row": 0
+  },
+  "G": {
+   "rune": "ᚷ",
+   "index": 6,
+   "col": 0,
+   "row": 1
+  },
+  "W": {
+   "rune": "ᚹ",
+   "index": 7,
+   "col": 1,
+   "row": 1
+  },
+  "H": {
+   "rune": "ᚺ",
+   "index": 8,
+   "col": 2,
+   "row": 1
+  },
+  "N": {
+   "rune": "ᚾ",
+   "index": 9,
+   "col": 3,
+   "row": 1
+  },
+  "I": {
+   "rune": "ᛁ",
+   "index": 10,
+   "col": 4,
+   "row": 1
+  },
+  "J": {
+   "rune": "ᛃ",
+   "index": 11,
+   "col": 5,
+   "row": 1
+  },
+  "Y": {
+   "rune": "ᛇ",
+   "index": 12,
+   "col": 0,
+   "row": 2
+  },
+  "P": {
+   "rune": "ᛈ",
+   "index": 13,
+   "col": 1,
+   "row": 2
+  },
+  "Z": {
+   "rune": "ᛉ",
+   "index": 14,
+   "col": 2,
+   "row": 2
+  },
+  "S": {
+   "rune": "ᛊ",
+   "index": 15,
+   "col": 3,
+   "row": 2
+  },
+  "T": {
+   "rune": "ᛏ",
+   "index": 16,
+   "col": 4,
+   "row": 2
+  },
+  "B": {
+   "rune": "ᛒ",
+   "index": 17,
+   "col": 5,
+   "row": 2
+  },
+  "E": {
+   "rune": "ᛖ",
+   "index": 18,
+   "col": 0,
+   "row": 3
+  },
+  "M": {
+   "rune": "ᛗ",
+   "index": 19,
+   "col": 1,
+   "row": 3
+  },
+  "L": {
+   "rune": "ᛚ",
+   "index": 20,
+   "col": 2,
+   "row": 3
+  },
+  "NG": {
+   "rune": "ᛜ",
+   "index": 21,
+   "col": 3,
+   "row": 3
+  },
+  "D": {
+   "rune": "ᛞ",
+   "index": 22,
+   "col": 4,
+   "row": 3
+  },
+  "O": {
+   "rune": "ᛟ",
+   "index": 23,
+   "col": 5,
+   "row": 3
+  }
+ }
+}

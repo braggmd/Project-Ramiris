@@ -1,0 +1,100 @@
+using System;
+using System.Collections.Generic;
+using Godot;
+
+namespace Remiris.Audio;
+
+/// <summary>
+/// Simple audio hook layer: AudioHooks.Play("id", position?) everywhere in gameplay. Streams are generated once from
+/// AudioCatalog and cached; a small pool of 2D / 3D players plays them. PROTOTYPE placeholder tones.
+/// </summary>
+public partial class AudioHooks : Node
+{
+    public const int MixRate = 22050;
+    static AudioHooks _inst;
+    static readonly Dictionary<string, AudioStreamWav> _cache = new();
+    public static readonly Dictionary<string, int> PlayCount = new();
+    public static string LastId { get; private set; } = "";
+    public static int Missing { get; private set; }
+    public static int TotalPlays { get; private set; }
+    public static event Action<string> Played;
+
+    readonly List<AudioStreamPlayer> _p2 = new();
+    readonly List<AudioStreamPlayer3D> _p3 = new();
+    int _n2, _n3;
+
+    public static void Attach(SceneTree tree)
+    {
+        if (IsInstanceValid(_inst)) return;
+        _inst = new AudioHooks { Name = "AudioHooks", ProcessMode = ProcessModeEnum.Always };
+        tree.Root.CallDeferred(Node.MethodName.AddChild, _inst);
+    }
+
+    public override void _Ready()
+    {
+        Remiris.Core.GameOptions.EnsureBuses();
+        for (int i = 0; i < 8; i++) { var a = new AudioStreamPlayer(); AddChild(a); _p2.Add(a); }
+        for (int i = 0; i < 8; i++) { var a = new AudioStreamPlayer3D { UnitSize = 6f, MaxDistance = 60f }; AddChild(a); _p3.Add(a); }
+    }
+
+    public static int Count(string id) => PlayCount.TryGetValue(id, out var n) ? n : 0;
+
+    public static void Play(string id, Vector3? at = null)
+    {
+        if (!AudioCatalog.Tones.TryGetValue(id, out var spec)) { Missing++; GD.PushWarning($"AudioHooks: no catalog entry '{id}'"); return; }
+        PlayCount[id] = Count(id) + 1; LastId = id; TotalPlays++; LastBus = BusFor(spec);
+        Played?.Invoke(id);
+        if (!IsInstanceValid(_inst) || !_inst.IsInsideTree()) return;
+        var stream = Stream(id);
+        if (spec.Positional && at.HasValue)
+        {
+            var pl = _inst._p3[_inst._n3++ % _inst._p3.Count];
+            pl.Stream = stream; pl.VolumeDb = spec.VolumeDb; pl.Bus = BusFor(spec); pl.GlobalPosition = at.Value; pl.Play();
+        }
+        else
+        {
+            var pl = _inst._p2[_inst._n2++ % _inst._p2.Count];
+            pl.Stream = stream; pl.VolumeDb = spec.VolumeDb; pl.Bus = BusFor(spec); pl.Play();
+        }
+    }
+
+    /// <summary>v5.6: route to the Settings volume bus (Music / Effects / Ambience) when it exists, else Master.</summary>
+    public static string BusFor(ToneSpec spec) => AudioServer.GetBusIndex(spec.Bus) >= 0 ? spec.Bus : "Master";
+    public static string LastBus { get; private set; } = "";
+
+    public static AudioStreamWav Stream(string id)
+    {
+        if (_cache.TryGetValue(id, out var s)) return s;
+        s = Generate(AudioCatalog.Tones[id], id.GetHashCode());
+        _cache[id] = s;
+        return s;
+    }
+
+    /// <summary>16-bit mono PCM: oscillator with linear pitch sweep, optional noise mix, attack + exponential decay.</summary>
+    public static AudioStreamWav Generate(ToneSpec t, int seed = 1)
+    {
+        int n = Mathf.Max(1, (int)(t.Duration * MixRate));
+        var data = new byte[n * 2];
+        var rng = new Random(seed);
+        double phase = 0;
+        for (int i = 0; i < n; i++)
+        {
+            float time = i / (float)MixRate, k = i / (float)n;
+            float f = Mathf.Lerp(t.FreqStart, t.FreqEnd, k);
+            phase += f / MixRate;
+            float ph = (float)(phase - Math.Floor(phase));
+            float osc = t.Wave switch
+            {
+                Wave.Sine => Mathf.Sin(ph * Mathf.Tau),
+                Wave.Square => ph < 0.5f ? 0.6f : -0.6f,
+                Wave.Saw => (ph * 2f - 1f) * 0.7f,
+                _ => (float)(rng.NextDouble() * 2 - 1),
+            };
+            if (t.NoiseMix > 0f && t.Wave != Wave.Noise) osc = Mathf.Lerp(osc, (float)(rng.NextDouble() * 2 - 1), t.NoiseMix);
+            float env = (t.Attack > 0f ? Mathf.Min(1f, time / t.Attack) : 1f) * Mathf.Exp(-t.Decay * time) * (1f - k * k * 0.2f);
+            short v = (short)Mathf.Clamp(osc * env * 0.8f * short.MaxValue, short.MinValue, short.MaxValue);
+            data[i * 2] = (byte)(v & 0xFF); data[i * 2 + 1] = (byte)((v >> 8) & 0xFF);
+        }
+        return new AudioStreamWav { Format = AudioStreamWav.FormatEnum.Format16Bits, MixRate = MixRate, Stereo = false, Data = data };
+    }
+}

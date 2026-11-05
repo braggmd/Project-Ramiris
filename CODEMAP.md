@@ -1,0 +1,19 @@
+# CODEMAP.md (all paths below are under scripts/Remiris/)
+| Area | Files |
+|---|---|
+| Player, input | Player/PlayerController*.cs, Core/InputActions.cs, Core/PadMap.cs (all pad bindings), Core/InputBindings.cs, Player/LockOn.cs |
+| Melee | Combat/StanceCombat.cs, Combat/WeaponEfficiency.cs |
+| Powers | Remiris/PolarityCaster.cs, Remiris/PolarityFx.cs (Volt white core), V6/PolarityCasterAqua.cs, V6/AquaField.cs, Remiris/Elements.cs, Remiris/RemirisEnergy.cs |
+| Ground and mud | V6/DirtPatch.cs (Ground speed factors), World/StatusHost.cs |
+| Skills and attributes | V6/Skills.cs, V6/ComboGlyphs.cs (v6.1 combo / reaction glyphs), V6/PlayerControllerV6.cs, UI/SkillsPage.cs |
+| Stealth and AI | AI/EnemyAI.cs, AI/HideSpot.cs, Remiris/Detection.cs |
+| Prologue and cult hooks | AI/PrologueDirector*.cs (OriginGoals), Core/SaveSystem.cs (EarlyPowers) |
+| HUD | UI/RemirisHud.cs, UI/RemirisHudV6.cs (reaction glyph popup), UI/PolarityPicker.cs (v6.1 option-A wheel, textures/v61/wheel) |
+| Palette | Shared/PolarityVisuals.cs (the one colour table: HUD + VFX) |
+| Art | textures/v61/wheel, textures/v61/combos (420 px); art_source/v61/combos (840 px source, not imported) |
+| Debug | Debug/Dbg.cs, Debug/DebugRoom.cs, Debug/ScenarioRunner.cs, UI/DebugMenu.cs (F2), debug/scenarios/*.json |
+| Tests | Tests/CoreLoopTest*.cs (Check plus tags; v6.1 in CoreLoopTestV61.cs), Tests/ScreenshotDirector*.cs |
+
+- v6.2.1: `Movement/ParkourMovement.cs` WallStick (stick / run-up / slide); `Core/SceneSwitcher.cs` TestGroundsPath + GoTestGrounds (title + pause TEST GROUNDS); tests `Tests/CoreLoopTestV62.cs` (dual release, light/heavy, held-power syncs) and `Tests/CoreLoopTestV62m.cs` (wall stick, Test Grounds).
+
+- v6.2.1 Muster Yard: `Debug/MusterYard.cs` (Framer v2.1 districts) called from `Debug/DebugRoom.cs`; Test Grounds still `SceneSwitcher.TestGroundsPath`.

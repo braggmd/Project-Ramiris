@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Remiris/World/StatusHost.cs" id="1"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(0.6, 0.6, 0.6)
+
+[sub_resource type="BoxMesh" id="mesh"]
+size = Vector3(0.6, 0.6, 0.6)
+
+[sub_resource type="StandardMaterial3D" id="mat"]
+albedo_color = Color(0.319, 0.336, 0.427, 1.0)
+metallic = 0.0
+roughness = 1.0
+
+[sub_resource type="PhysicsMaterial" id="phys"]
+friction = 0.5
+
+[node name="CrateWet" type="RigidBody3D"]
+mass = 8.0
+physics_material_override = SubResource("phys")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("mesh")
+surface_material_override/0 = SubResource("mat")
+
+[node name="Label3D" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+billboard = 1
+font_size = 32
+outline_size = 8
+text = "8 kg wet timber"
+
+[node name="StatusHost" type="Node" parent="."]
+script = ExtResource("1")
+Material = 1
+InitialStatuses = "wet"
+LabelHeight = 0.90

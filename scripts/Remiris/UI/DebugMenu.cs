@@ -1,0 +1,287 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Remiris.AI;
+using Remiris.Core;
+using Remiris.Field;
+using Remiris.Player;
+using Remiris.Shared;
+using Remiris.Tuning;
+
+namespace Remiris.UI;
+
+/// <summary>
+/// F2 (Start on a pad) debug overlay. Frees the mouse while open; gameplay input is gated like the inventory.
+/// Every toggle writes <see cref="DebugSettings"/> (static, survives scene loads) or calls the player directly, and every
+/// button is also a public method so the tests drive the same code paths.
+/// </summary>
+public partial class DebugMenu : CanvasLayer
+{
+    public static readonly string[] PlazaCheckpoints = { "Checkpoint_PlazaStart", "Checkpoint_PostAwaken", "Checkpoint_Dais", "Checkpoint_PrologueCP1", "Checkpoint_PrologueCP2" };
+    public static readonly string[] YardCheckpoints = { "Checkpoint_YardSpawn", "Checkpoint_YardElements", "Checkpoint_YardTemperature", "Checkpoint_YardParkour", "Checkpoint_YardClimb" };
+    public static readonly float[] TimeScales = { 0.25f, 0.5f, 1f, 2f };
+    /// <summary>Checkpoint to jump to once the other scene has loaded.</summary>
+    public static string PendingCheckpoint;
+
+    PlayerController _p;
+    PanelContainer _panel;
+    Label _status;
+    readonly Dictionary<string, Button> _buttons = new();
+    public bool IsOpen => _panel != null && _panel.Visible;
+    public int Spawned { get; private set; }
+    public IReadOnlyDictionary<string, Button> Buttons => _buttons;
+
+    public void Setup(PlayerController p) => _p = p;
+    /// <summary>The level the player lives in (main.tscn / plaza root), also when a test harness hosts it.</summary>
+    Node LevelRoot => _p?.Owner ?? _p?.GetParent() ?? GetTree().CurrentScene;
+
+    public override void _Ready()
+    {
+        Layer = 30;
+        ProcessMode = ProcessModeEnum.Always;
+        _panel = new PanelContainer { Visible = false };
+        var sb = new StyleBoxFlat { BgColor = new Color(0.04f, 0.04f, 0.07f, 0.9f), BorderColor = PolarityVisuals.SealGold };
+        sb.SetBorderWidthAll(2); sb.SetContentMarginAll(14);
+        _panel.AddThemeStyleboxOverride("panel", sb);
+        _panel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterRight);
+        _panel.GrowHorizontal = Control.GrowDirection.Begin; _panel.GrowVertical = Control.GrowDirection.Both;
+        _panel.OffsetRight = -20;
+        AddChild(_panel);
+        var vb = new VBoxContainer(); vb.AddThemeConstantOverride("separation", 6);
+        _panel.AddChild(vb);
+        var title = new Label { Text = "DEBUG v5.5.1  (F2 / Start to close)" };
+        title.AddThemeFontSizeOverride("font_size", 18); title.Modulate = PolarityVisuals.SealGold;
+        vb.AddChild(title);
+
+        Section(vb, "Settings");
+        Row(vb, ("Settings... (F4)", () => OpenSettings(), "settings"));
+        Section(vb, "Tuning (v6.2.4)");
+        Row(vb, ("Open Tuning panel", () => OpenTuning(), "tuning"));
+        Section(vb, "Cheats");
+        Row(vb, ("God mode", () => SetGod(!DebugSettings.GodMode), "god"), ("Unlimited powers", () => SetUnlimited(!DebugSettings.UnlimitedPowers), "powers"),
+            ("Infinite stamina", () => SetInfiniteStamina(!DebugSettings.InfiniteStamina), "stamina"), ("Refill", () => _p?.DebugRefill(), "refill"));
+        Section(vb, "Teleport");
+        Row(vb, PlazaCheckpoints.Select(n => (n.Replace("Checkpoint_", "Plaza: "), (Action)(() => Teleport(n)), n)).ToArray());
+        Row(vb, YardCheckpoints.Select(n => (n.Replace("Checkpoint_Yard", "Yard: "), (Action)(() => Teleport(n)), n)).ToArray());
+        Section(vb, "Time scale");
+        Row(vb, TimeScales.Select(t => ($"x{t}", (Action)(() => SetTimeScale(t)), $"time{t}")).ToArray());
+        Section(vb, "World / view");
+        Row(vb, ("Spawn dummy", () => SpawnDummy(), "dummy"), ("HUD on/off", () => ToggleHud(), "hud"),
+            ("Zone + collision draw", () => SetDebugDraw(!DebugSettings.ZoneDebugDraw), "draw"), ("FPS", () => DebugSettings.ShowFps = !DebugSettings.ShowFps, "fps"), ("Debug HUD (F3)", () => DebugSettings.DebugHud = !DebugSettings.DebugHud, "debughud"),
+            ("Noclip / fly", () => SetNoclip(!DebugSettings.Noclip), "noclip"));
+        Row(vb, ("Debug Room (v6)", () => GoDebugRoom(), "debugroom"), ("Room: hub", () => Teleport("Checkpoint_DbgHub"), "Checkpoint_DbgHub"), ("Room: duel ring", () => Teleport("Checkpoint_DbgDuel"), "Checkpoint_DbgDuel"),
+            ("Spawn teacher", () => Remiris.Debugging.Dbg.Spawn("teacher", (_p?.GlobalPosition ?? Vector3.Zero) + (-(_p?.GlobalBasis.Z ?? Vector3.Forward)) * 3f), "teacher"), ("Reset arena", () => Remiris.Debugging.Dbg.Reset("arena"), "resetarena"));
+        Row(vb, Remiris.Debugging.ScenarioRunner.AllIds().Select(id => ($"Scenario: {id}", (Action)(() => RunScenario(id)), $"scn_{id}")).ToArray());
+        Section(vb, "Prologue / enemies (v5.2) + Festival run (v5.4: Thralls, handlers)");
+        Row(vb, ("Child mode", () => SetChildMode(!(_p?.ChildMode ?? false)), "child"), ("Festival run (F8)", () => StartPrologue(), "prologue"),
+            ("Spawn cultist", () => SpawnEnemy("cultist"), "cultist"), ("Spawn beast", () => SpawnEnemy("beast"), "beast"),
+            ("Clear enemies", () => ClearEnemies(), "clearenemies"));
+        Row(vb, ("Lunge stun: chance", () => CycleStun(), "stunmode"), ("Spawn handler", () => SpawnEnemy("handler"), "handler"),
+            ("Skip cutscene", () => PrologueDirector.Instance?.SkipIntro(), "skipintro"), ("Hits back to full", () => PrologueDirector.Instance?.DebugSetHits(StealthTuning.ChildMaxHits), "hits3"),
+            ("Kill nearest Warden", () => KillNearestWarden(), "killwarden"));
+        Section(vb, "v5.5 child refinement");
+        Row(vb, ("Difficulty: Harsh", () => CycleDifficulty(), "difficulty"), ("Noise ring: Auto", () => CycleNoiseRing(), "noisering"),
+            ($"Give rocks ({StealthTuning.RockCarryMax})", () => GiveRocks(), "rocks3"), ("Inspect: chance", () => CycleInspect(), "inspect"));
+        Section(vb, "Child mode options (v5.7)");
+        Row(vb, ("Kid has powers: off", () => SetKidPowers(!DebugSettings.KidHasPowers), "kidpowers"),
+            ("Kid adult parkour: off", () => SetKidParkour(!DebugSettings.KidAdultParkour), "kidparkour"));
+        Section(vb, "Embodied duration");
+        Row(vb, ("default 10s", () => SetEmbodiedDuration(0f), "emb0"), ("5s", () => SetEmbodiedDuration(5f), "emb5"),
+            ("30s", () => SetEmbodiedDuration(30f), "emb30"), ("infinite", () => DebugSettings.InfiniteEmbodied = !DebugSettings.InfiniteEmbodied, "embinf"));
+        Section(vb, "Element pairs (lock / unlock)");
+        Row(vb, Enum.GetValues<ElementPair>().Select(pair => ($"{Elements.Family(pair)}", (Action)(() => TogglePair(pair)), $"pair{pair}")).ToArray());
+        _status = new Label(); _status.AddThemeFontSizeOverride("font_size", 12); _status.Modulate = new Color(0.8f, 0.85f, 0.9f);
+        vb.AddChild(_status);
+
+        if (PendingCheckpoint != null) CallDeferred(MethodName.ConsumePending);
+    }
+
+    static void Section(Container vb, string name)
+    {
+        var l = new Label { Text = name.ToUpperInvariant() };
+        l.AddThemeFontSizeOverride("font_size", 12); l.Modulate = new Color(0.65f, 0.7f, 0.8f);
+        vb.AddChild(l);
+    }
+
+    void Row(Container vb, params (string label, Action act, string key)[] items)
+    {
+        var hb = new HBoxContainer(); hb.AddThemeConstantOverride("separation", 6);
+        foreach (var (label, act, key) in items)
+        {
+            var b = new Button { Text = label, FocusMode = Control.FocusModeEnum.All };
+            b.AddThemeFontSizeOverride("font_size", 13);
+            b.Pressed += () => { act(); Refresh(); };
+            hb.AddChild(b);
+            _buttons[key] = b;
+        }
+        vb.AddChild(hb);
+    }
+
+    public void Toggle()
+    {
+        _panel.Visible = !_panel.Visible;
+        if (_panel.Visible) { Refresh(); _buttons.Values.FirstOrDefault()?.GrabFocus(); }   // pads navigate with the D-pad + A
+    }
+
+    public void Refresh()
+    {
+        void Mark(string k, bool on) { if (_buttons.TryGetValue(k, out var b)) b.Modulate = on ? new Color(1f, 0.85f, 0.45f) : Colors.White; }
+        Mark("god", DebugSettings.GodMode); Mark("powers", DebugSettings.UnlimitedPowers); Mark("stamina", DebugSettings.InfiniteStamina);
+        Mark("draw", DebugSettings.ZoneDebugDraw); Mark("fps", DebugSettings.ShowFps); Mark("debughud", DebugSettings.DebugHud); Mark("noclip", DebugSettings.Noclip);
+        Mark("embinf", DebugSettings.InfiniteEmbodied); Mark("hud", _p?.Hud != null && !_p.Hud.Visible);
+        Mark("child", _p?.ChildMode ?? false); Mark("prologue", PrologueDirector.Instance?.Active ?? false);
+        Mark("emb0", DebugSettings.EmbodiedDurationOverride <= 0f); Mark("emb5", DebugSettings.EmbodiedDurationOverride == 5f); Mark("emb30", DebugSettings.EmbodiedDurationOverride == 30f);
+        foreach (var t in TimeScales) Mark($"time{t}", Mathf.IsEqualApprox(DebugSettings.TimeScale, t));
+        if (_p != null) foreach (var pair in Enum.GetValues<ElementPair>())
+            {
+                Mark($"pair{pair}", !_p.Caster.PairUnlocked(pair));
+                _buttons[$"pair{pair}"].Text = $"{Elements.Family(pair)}: {(_p.Caster.PairUnlocked(pair) ? "unlocked" : "LOCKED")}";
+            }
+        if (_buttons.TryGetValue("kidpowers", out var kp)) kp.Text = $"Kid has powers: {(DebugSettings.KidHasPowers ? "ON" : "off")}";
+        if (_buttons.TryGetValue("kidparkour", out var kk)) kk.Text = $"Kid adult parkour: {(DebugSettings.KidAdultParkour ? "ON" : "off")}";
+        if (_buttons.TryGetValue("difficulty", out var db)) db.Text = $"Difficulty: {StealthTuning.Mode}";
+        if (_buttons.TryGetValue("noisering", out var nb)) nb.Text = $"Noise ring: {Remiris.Core.GameSettings.Describe("noise_ring")}";
+        if (_buttons.TryGetValue("inspect", out var ib)) ib.Text = $"Inspect: {(StealthTuning.ForceInspect == null ? "chance" : StealthTuning.ForceInspect.Value ? "always" : "never")}";
+        Mark("difficulty", StealthTuning.Mode != StealthTuning.Difficulties[0].Id);
+        _status.Text = $"Sprint {Remiris.Core.GameSettings.Describe("sprint_mode")}  Embodiment {Remiris.Core.GameSettings.Describe("embodied_mode")}  primary {Remiris.Core.GameSettings.PrimaryHand}\n" + $"Embodied {(DebugSettings.InfiniteEmbodied ? "infinite" : DebugSettings.EmbodiedDurationOverride > 0 ? $"{DebugSettings.EmbodiedDurationOverride:0}s" : "10s")}" +
+                       $"   time x{DebugSettings.TimeScale}   spawned {Spawned}   enemies {EnemiesSpawned}\nCollision draw only shows shapes created after it is switched on (Godot limit).";
+    }
+
+    // ---------------------------------------------------------------- actions (public for tests)
+    /// <summary>v5.5: Harsh (default) / Easier - the same setting as the Settings row (saved).</summary>
+    public void CycleDifficulty() => Remiris.Core.GameSettings.SetIndex("difficulty",
+        (System.Array.FindIndex(StealthTuning.Difficulties, x => x.Id == StealthTuning.Mode) + 1) % StealthTuning.Difficulties.Length);
+    public void CycleNoiseRing() => Remiris.Core.GameSettings.SetIndex("noise_ring", (Remiris.Core.GameSettings.NoiseRingMode + 1) % 3);
+    public void CycleInspect() => StealthTuning.ForceInspect = StealthTuning.ForceInspect == null ? true : StealthTuning.ForceInspect.Value ? false : null;
+    public void GiveRocks() => _p?.GiveRocks(StealthTuning.RockCarryMax);
+
+    /// <summary>v5.7 Child mode options: the kid casts (off by default).</summary>
+    public void SetKidPowers(bool on) { DebugSettings.KidHasPowers = on; _p?.Post($"Kid has powers: {(on ? "ON" : "off")}"); Refresh(); }
+    /// <summary>v5.7 Child mode options: adult parkour for the kid body.</summary>
+    public void SetKidParkour(bool on) { DebugSettings.KidAdultParkour = on; _p?.ApplyKidParkour(); _p?.Post($"Kid adult parkour: {(on ? "ON" : "off")}"); Refresh(); }
+
+    /// <summary>v5.4 lore test: kill the Warden nearest the player (its chained Hulk breaks the leash and rampages).</summary>
+    public void KillNearestWarden()
+    {
+        if (_p == null) return;
+        var w = GetTree().GetNodesInGroup("enemy").OfType<EnemyAI>().Where(e => e.Kind == EnemyAI.ThrallKind.Warden && e.State != AiState.Dead)
+            .OrderBy(e => e.GlobalPosition.DistanceTo(_p.GlobalPosition)).FirstOrDefault();
+        if (w == null) { _p.Post("No Warden alive"); return; }
+        w.Health.Damage(1e6f, _p);
+        _p.Post($"Killed {w.Name} - its Hulk breaks the chain");
+    }
+
+    public void SetGod(bool on) { DebugSettings.GodMode = on; _p?.Post($"God mode {(on ? "ON" : "OFF")}"); }
+    public void SetUnlimited(bool on) { DebugSettings.UnlimitedPowers = on; _p?.Post($"Unlimited powers {(on ? "ON" : "OFF")}"); }
+    public void SetInfiniteStamina(bool on) { DebugSettings.InfiniteStamina = on; if (on) _p?.Stamina.Refill(); }
+    public void SetTimeScale(float t) { DebugSettings.TimeScale = t; Engine.TimeScale = t; _p?.Post($"Time x{t}"); }
+    public void SetNoclip(bool on) { DebugSettings.Noclip = on; _p?.Post($"Noclip {(on ? "ON - Space up, C down" : "OFF")}"); }
+    public void SetEmbodiedDuration(float s) { DebugSettings.EmbodiedDurationOverride = s; DebugSettings.InfiniteEmbodied = false; }
+    public void OpenSettings() { if (_p != null) CallDeferred(MethodName.DeferredSettings); }
+    public void OpenTuning() { _p?.TuningUi?.Open(); if (IsOpen) Toggle(); }
+    void DeferredSettings() { if (_p != null && !_p.SettingsOpen) _p.ToggleSettings(); }
+    public void ToggleHud() { if (_p?.Hud != null) _p.Hud.Visible = !_p.Hud.Visible; }
+    public void SetDebugDraw(bool on)
+    {
+        DebugSettings.ZoneDebugDraw = on;
+        GetTree().DebugCollisionsHint = on;
+    }
+    public void TogglePair(ElementPair pair)
+    {
+        bool lockIt = _p.Caster.PairUnlocked(pair);
+        _p.Caster.SetPairLocked(pair, lockIt);
+        _p.Post($"{Elements.Family(pair)} pair {(lockIt ? "locked" : "unlocked")}");
+    }
+
+    public Node3D SpawnDummy()
+    {
+        if (_p == null) return null;
+        var d = GD.Load<PackedScene>("res://scenes/dummy.tscn").Instantiate<Node3D>();
+        Spawned++;
+        d.Name = $"SpawnedDummy{Spawned}";
+        var fwd = -_p.GlobalBasis.Z; fwd.Y = 0f;
+        var scene = LevelRoot;
+        scene.AddChild(d);
+        d.GlobalPosition = _p.GlobalPosition + fwd.Normalized() * 3f + Vector3.Up * 0.05f;
+        _p.Post($"Spawned {d.Name}");
+        return d;
+    }
+
+    // ---------------------------------------------------------------- v5.2 Prologue / enemy AI
+    public int EnemiesSpawned { get; private set; }
+    int _spawnCycle;
+    public void SetChildMode(bool on) => _p?.SetChildMode(on);
+    /// <summary>v6: play one scenario in game (same runner as headless; results posted on screen).</summary>
+    public void RunScenario(string id) { Remiris.Debugging.ScenarioRunner.PendingInGame = id; GetTree().ChangeSceneToFile(Remiris.Debugging.ScenarioRunner.ScenePath); }
+    /// <summary>v6: load the Debug Room (hub + duel ring).</summary>
+    public void GoDebugRoom() { PendingCheckpoint = "Checkpoint_DbgHub"; if (SceneSwitcher.Instance != null) SceneSwitcher.Instance.Load(Remiris.Debugging.DebugRoom.ScenePath); else GetTree().ChangeSceneToFile(Remiris.Debugging.DebugRoom.ScenePath); }
+    /// <summary>v5.3: lunge stun = chance (40 %, always when sprinting) -> always -> never -> chance.</summary>
+    public void CycleStun()
+    {
+        GrabRules.ForceStun = GrabRules.ForceStun == null ? true : GrabRules.ForceStun == true ? false : null;
+        string t = GrabRules.ForceStun == null ? "chance" : GrabRules.ForceStun == true ? "always" : "never";
+        if (_buttons.TryGetValue("stunmode", out var b)) b.Text = $"Lunge stun: {t}";
+        _p?.Post($"Lunge stun: {t}");
+    }
+    public void StartPrologue() => PrologueDirector.Request(_p);
+
+    /// <summary>Plaza: cycles the four EnemySpawn_* markers. Yard (or a level without them): 6 m in front of the player.</summary>
+    public EnemyAI SpawnEnemy(string defId)
+    {
+        if (_p == null) return null;
+        var scene = LevelRoot;
+        var spawns = (scene.GetNodeOrNull("Markers")?.GetChildren() ?? new Godot.Collections.Array<Node>())
+            .OfType<Node3D>().Where(n => n.Name.ToString().StartsWith("EnemySpawn_")).ToList();
+        Vector3 at; float yaw;
+        if (spawns.Count > 0)
+        {
+            var m = spawns[_spawnCycle++ % spawns.Count];
+            at = m.GlobalPosition;
+            var to = _p.GlobalPosition - at; yaw = Mathf.Atan2(-to.X, -to.Z);
+        }
+        else
+        {
+            var fwd = -_p.GlobalBasis.Z; fwd.Y = 0f; fwd = fwd.Normalized();
+            at = _p.GlobalPosition + fwd * 6f;
+            yaw = Mathf.Atan2(fwd.X, fwd.Z);
+        }
+        var e = EnemyAI.Spawn(scene, defId, at, yaw);
+        e.Target = _p;
+        EnemiesSpawned++;
+        _p.Post($"Spawned {e.Def.Name} ({(spawns.Count > 0 ? "spawn marker" : "in front of you")})");
+        return e;
+    }
+
+    public int ClearEnemies()
+    {
+        int n = 0;
+        foreach (var e in GetTree().GetNodesInGroup("enemy").OfType<EnemyAI>())
+            if (!e.Def.IsThrall && !e.IsHandler) { e.QueueFree(); n++; }
+        _p?.Post($"Cleared {n} enemies");
+        return n;
+    }
+
+    /// <summary>Jump to a named Checkpoint_* marker; loads the plaza or the yard first when it lives in the other scene.</summary>
+    public bool Teleport(string checkpoint)
+    {
+        var scene = LevelRoot;
+        var marker = scene?.FindChild(checkpoint, true, false) as Node3D;
+        if (marker != null && _p != null)
+        {
+            _p.TeleportTo(marker.GlobalPosition, marker.GlobalRotation.Y);
+            _p.Post($"Teleported to {checkpoint.Replace("Checkpoint_", "")}");
+            return true;
+        }
+        var path = PlazaCheckpoints.Contains(checkpoint) ? SceneSwitcher.PlazaPath : checkpoint.StartsWith("Checkpoint_Dbg") ? Remiris.Debugging.DebugRoom.ScenePath : SceneSwitcher.YardPath;
+        PendingCheckpoint = checkpoint;
+        if (SceneSwitcher.Instance != null) SceneSwitcher.Instance.Load(path); else GetTree().ChangeSceneToFile(path);
+        return false;
+    }
+
+    void ConsumePending()
+    {
+        var c = PendingCheckpoint; PendingCheckpoint = null;
+        if (c != null) Teleport(c);
+    }
+}

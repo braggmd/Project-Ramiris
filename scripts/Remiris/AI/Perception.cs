@@ -1,0 +1,114 @@
+using Godot;
+using Remiris.Field;
+
+namespace Remiris.AI;
+
+/// <summary>What an enemy can sense about the player (implemented by PlayerController).</summary>
+public interface IStealthTarget
+{
+    Node3D Body { get; }
+    Vector3 SensePoint { get; }      // chest
+    float NoiseRadius { get; }       // m this frame (sprint loud, crouch quiet, still = 0)
+    bool Hidden { get; }             // crouched inside a HideSpot
+    bool Catchable { get; }          // prologue: a child that can be caught
+    bool Stunned => false;           // v5.3: only a stunned child can be grabbed
+    bool Sprinting => false;
+    bool IsHeld => false;            // v5.4: the kid is held (stun-grab or a Pack Hunter bite) - the next Hunter to reach it lunges         // v5.4: Thrall Wardens notice a sprinting child from further away
+    bool StealthHeld => false;       // v5.5.1: stealth hold (silent; a hidden kid holding it isn't found by an inspection)
+    void DragOut(Vector3 from) { }   // v5.5: a Thrall's pull-out drags the kid out of its hide spot
+    void TakeHit(float damage, Vector3 knockback, Node source);
+    /// <summary>v5.7 (Oriid): how easy the body is to spot (1 standing / crouching, StealthTuning.ProneVisibility prone).
+    /// Scales sight range and how fast sight raises awareness.</summary>
+    float Visibility => 1f;
+}
+
+/// <summary>
+/// v5.2 shared perception (Prologue Thralls and combat enemies). Sight: inside SightRange and the cone (or inside
+/// NearSense all round), not hidden in a HideSpot, no mist cloud in between (Detection.MistBlocks), clear line of sight.
+/// Seeing raises Awareness fast up close, slowly far away; hearing (target noise radius x HearingMult) raises it up to
+/// 0.95 only (a sound makes a Thrall investigate, only sight confirms a chase); nothing sensed = it decays.
+/// </summary>
+public sealed class Perception
+{
+    public float Awareness;
+    public bool Sees, Hears;
+    public Vector3 LastKnown;
+    public bool HasLastKnown;
+    public float SinceSeen = 99f;
+    public string Blocked = "";       // why the last sight check failed: range / cone / hidden / mist / wall
+    public int SightBreaks;           // seen -> not seen transitions caused by hiding or mist
+    /// <summary>v5.3: the hide spot this enemy watched the target crawl into (while alert), and how long ago.</summary>
+    public HideSpot SawHide;
+    /// <summary>v5.5: where the target was last SEEN (hearing doesn't move it). A Pack Hunter that loses sight searches here.</summary>
+    public Vector3 LastSeen;
+    /// <summary>v5.5: false = hearing raises awareness but doesn't move LastKnown (a Pack Hunter chasing / searching after
+    /// losing sight keeps going to where it last SAW the kid). Set by EnemyAI each tick.</summary>
+    public bool HearingMovesTrack = true;
+    /// <summary>v5.6 light level 0 (dark) .. 1 (lit) at a point (LightSystem.LevelAt in the plaza; 1.0 elsewhere). Dark = sight
+    /// range x StealthTuning.DarknessSightRangeMult on that target.</summary>
+    public static System.Func<Vector3, float> LightLevelAt = _ => 1f;
+    public float LastSightMult { get; private set; } = 1f;
+    /// <summary>v5.6: the sight-range multiplier used in the last sight check (0.5 = target in the dark).</summary>
+    public float LastRangeMult { get; private set; } = 1f;
+    public float SawHideAge = 99f;
+    public int SawHides;
+
+    public void Reset() { Awareness = 0f; Sees = Hears = false; HasLastKnown = false; SinceSeen = 99f; Blocked = ""; SawHide = null; SawHideAge = 99f; }
+
+    public bool CanSee(EnemyDef def, Node3D self, Vector3 eye, Vector3 fwd, IStealthTarget t, out float dist)
+    {
+        var at = t.SensePoint;
+        var to = at - eye;
+        dist = to.Length();
+        // v5.6 light & shadow: a kid outside every lit area (or in a shadow pool) is seen from half as far
+        LastRangeMult = (StealthTuning.DarknessAffectsSight && LightLevelAt(t.Body.GlobalPosition) < 0.5f ? StealthTuning.DarknessSightRangeMult : 1f) * t.Visibility;
+        // (a hide spot is a shadow pool: a kid who just crawled in reads as "hidden", not "dark", so a Thrall that saw it remembers the spot)
+        if (dist > def.SightRange * LastRangeMult) { Blocked = t.Hidden && dist <= def.SightRange ? "hidden" : t.Visibility < 1f ? "prone" : LastRangeMult < 1f ? "dark" : "range"; return false; }
+        var flatTo = new Vector3(to.X, 0, to.Z); var flatF = new Vector3(fwd.X, 0, fwd.Z);
+        bool inCone = dist <= def.NearSense || (flatTo.LengthSquared() > 1e-4f && Mathf.RadToDeg(flatF.AngleTo(flatTo)) <= def.SightHalfAngleDeg);
+        if (!inCone) { Blocked = "cone"; return false; }
+        if (t.Hidden) { Blocked = "hidden"; return false; }
+        if (Detection.MistBlocks(eye, at)) { Blocked = "mist"; return false; }
+        var q = PhysicsRayQueryParameters3D.Create(eye, at);
+        q.Exclude = new Godot.Collections.Array<Rid> { ((CollisionObject3D)self).GetRid() };
+        var hit = self.GetWorld3D().DirectSpaceState.IntersectRay(q);
+        if (hit.Count > 0 && hit["collider"].AsGodotObject() != t.Body) { Blocked = "wall"; return false; }
+        Blocked = "";
+        return true;
+    }
+
+    public void Tick(float d, EnemyDef def, Node3D self, Vector3 eye, Vector3 fwd, IStealthTarget t)
+    {
+        bool was = Sees;
+        float dist = 99f;
+        Sees = t != null && CanSee(def, self, eye, fwd, t, out dist);
+        if (!Sees) dist = t == null ? 99f : eye.DistanceTo(t.SensePoint);
+        if (was && !Sees && (Blocked == "hidden" || Blocked == "mist")) SightBreaks++;
+        // v5.3: seen crawling into a hide spot while alert -> remembered (the Thrall can pull the child out)
+        if (was && !Sees && Blocked == "hidden" && Awareness >= 0.5f)
+        {
+            SawHide = HideSpot.At(t.Body.GlobalPosition); SawHideAge = 0f;
+            if (SawHide != null) { SawHides++; LastKnown = t.Body.GlobalPosition; HasLastKnown = true; }
+        }
+        else SawHideAge += d;
+        if (SawHide != null && (SawHideAge > StealthTuning.SawHideMemory || !t.Hidden || HideSpot.At(t.Body.GlobalPosition) != SawHide)) SawHide = null;
+        Hears = t != null && !Sees && t.NoiseRadius > 0f && dist <= t.NoiseRadius * def.HearingMult;
+        if (Sees)
+        {
+            LastSightMult = Mathf.Lerp(StealthTuning.DarknessSightMult, 1f, Mathf.Clamp(LightLevelAt(t.SensePoint), 0f, 1f));   // = 1.0 (hook)
+            Awareness += d * Mathf.Lerp(def.SightRateNear, def.SightRateFar, Mathf.Clamp(dist / def.SightRange, 0f, 1f)) * LastSightMult;
+            LastKnown = t.Body.GlobalPosition; HasLastKnown = true; SinceSeen = 0f; LastSeen = LastKnown;
+        }
+        else
+        {
+            SinceSeen += d;
+            if (Hears)
+            {
+                Awareness = Mathf.Min(Mathf.Max(Awareness, 0f) + d * def.HearRate, Mathf.Max(Awareness, 0.95f));
+                if (HearingMovesTrack) { LastKnown = t.Body.GlobalPosition; HasLastKnown = true; }
+            }
+            else Awareness -= d * def.AwarenessDecay;
+        }
+        Awareness = Mathf.Clamp(Awareness, 0f, 1f);
+    }
+}

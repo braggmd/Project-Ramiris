@@ -1,0 +1,189 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Remiris.AI;
+
+namespace Remiris.Core;
+
+/// <summary>
+/// v5.6 save rules - ALL in one place. Oriid (v5.6): manual save ANYWHERE, ANYTIME - no danger or combat lock. The only
+/// refusal left is "there is nothing to save" (no Festival run active: title screen / test yard). The lock switches below
+/// are kept (all OFF) so a later rule change is one line.
+/// The checkpoint slot is written only by auto save (flee start + every checkpoint, Settings > Saves > auto save) and can
+/// only be loaded.
+/// </summary>
+public static class SaveRules
+{
+    public static bool LockInCombat = false, LockInCutscene = false, LockWhenGrabbed = false;   // Oriid v5.6: all off
+    public static readonly AiState[] CombatStates = { AiState.Chase, AiState.Windup, AiState.Strike, AiState.Recover, AiState.Circle, AiState.Approach };
+    public const string NoRun = "Nothing to save here - start the Festival first", Cutscene = "Can't save during a cutscene",
+        Held = "Can't save while grabbed or stunned", Combat = "Can't save during combat or a chase", Ok = "";
+
+    public static string Why(PrologueDirector pd)
+    {
+        if (pd == null || !GodotObject.IsInstanceValid(pd) || !pd.Active || pd.Child == null) return NoRun;
+        if (LockInCutscene && (pd.Phase == RunPhase.Cutscene || pd.AttackLeadIn)) return Cutscene;
+        if (LockWhenGrabbed && (pd.Grabbed || pd.Child.Grabbed || pd.Child.Stunned)) return Held;
+        if (LockInCombat && pd.AllEnemies.Any(e => GodotObject.IsInstanceValid(e) && !e.Dormant && !e.OnGuardDuty && CombatStates.Contains(e.State))) return Combat;
+        return Ok;
+    }
+    public static bool CanSave(PrologueDirector pd) => Why(pd) == Ok;
+}
+
+/// <summary>One save (JSON in user://saves/&lt;slot&gt;.json + a &lt;slot&gt;.png thumbnail).</summary>
+public sealed class SaveData
+{
+    public string Slot = "", Version = "", Phase = "festival", Checkpoint = "Checkpoint_PlazaStart", Location = "", Difficulty = "Harsh";
+    public long SavedUnix;
+    public float PlayTime, X, Y, Z, Yaw;
+    public int HitsLeft = 3, Rocks;
+    public bool HasBlade;
+    /// <summary>v6 cult-path hook (NG+ secret: the hidden cultist's stone wakes the powers early). Separate from the
+    /// debug KidHasPowers; the kid can cast if either is set.</summary>
+    public bool EarlyPowers;
+    public List<string> Flags = new();
+
+    public Godot.Collections.Dictionary ToDict() => new()
+    {
+        ["slot"] = Slot, ["version"] = Version, ["phase"] = Phase, ["checkpoint"] = Checkpoint, ["location"] = Location, ["difficulty"] = Difficulty,
+        ["saved_unix"] = SavedUnix, ["playtime"] = PlayTime, ["x"] = X, ["y"] = Y, ["z"] = Z, ["yaw"] = Yaw, ["hits"] = HitsLeft, ["rocks"] = Rocks,
+        ["blade"] = HasBlade, ["early_powers"] = EarlyPowers, ["flags"] = new Godot.Collections.Array(Flags.Select(f => Variant.From(f))),
+    };
+    public static SaveData FromDict(Godot.Collections.Dictionary d)
+    {
+        string S(string k, string def = "") => d.ContainsKey(k) ? d[k].AsString() : def;
+        float F(string k) => d.ContainsKey(k) ? (float)d[k].AsDouble() : 0f;
+        var s = new SaveData
+        {
+            Slot = S("slot"), Version = S("version"), Phase = S("phase", "festival"), Checkpoint = S("checkpoint", "Checkpoint_PlazaStart"),
+            Location = S("location"), Difficulty = S("difficulty", "Harsh"), SavedUnix = d.ContainsKey("saved_unix") ? d["saved_unix"].AsInt64() : 0,
+            PlayTime = F("playtime"), X = F("x"), Y = F("y"), Z = F("z"), Yaw = F("yaw"),
+            HitsLeft = d.ContainsKey("hits") ? d["hits"].AsInt32() : 3, Rocks = d.ContainsKey("rocks") ? d["rocks"].AsInt32() : 0,
+            HasBlade = d.ContainsKey("blade") && d["blade"].AsBool(),
+            EarlyPowers = d.ContainsKey("early_powers") && d["early_powers"].AsBool(),
+        };
+        if (d.ContainsKey("flags")) foreach (var f in d["flags"].AsGodotArray()) s.Flags.Add(f.AsString());
+        return s;
+    }
+    public string DateLine => SavedUnix <= 0 ? "" : DateTimeOffset.FromUnixTimeSeconds(SavedUnix).ToLocalTime().ToString("d MMM yyyy  HH:mm");
+    public string PlayLine { get { var t = TimeSpan.FromSeconds(PlayTime); return t.TotalHours >= 1 ? $"{(int)t.TotalHours}h {t.Minutes:00}m" : $"{t.Minutes}m {t.Seconds:00}s"; } }
+}
+
+/// <summary>v5.6 save slots: 1 checkpoint (auto save, load only) + 3 manual slots, each with a thumbnail.</summary>
+public static class SaveSystem
+{
+    public const string Checkpoint = "checkpoint";
+    public static readonly string[] Slots = { Checkpoint, "slot1", "slot2", "slot3" };
+    public static string Dir = "user://saves";
+    /// <summary>A load in flight: the plaza scene picks it up in PrologueDirector._Ready.</summary>
+    public static SaveData Pending;
+    /// <summary>Tests: Load only sets Pending (no scene change).</summary>
+    public static bool DryRunLoad;
+    public static int Saves { get; private set; }
+    public static int AutoSaves { get; private set; }
+    public static int Refusals { get; private set; }
+    public static string LastRefusal { get; private set; } = "";
+    public static event Action<string> Saving, Saved;   // slot id
+
+    public static string JsonPath(string slot) => $"{Dir}/{slot}.json";
+    public static string ThumbPath(string slot) => $"{Dir}/{slot}.png";
+    public static bool Exists(string slot) => FileAccess.FileExists(JsonPath(slot));
+    public static bool AnyExists => Slots.Any(Exists);
+
+    public static SaveData Read(string slot)
+    {
+        if (!Exists(slot)) return null;
+        using var f = FileAccess.Open(JsonPath(slot), FileAccess.ModeFlags.Read);
+        if (f == null) return null;
+        var v = Json.ParseString(f.GetAsText());
+        return v.VariantType == Variant.Type.Dictionary ? SaveData.FromDict(v.AsGodotDictionary()) : null;
+    }
+    public static Texture2D Thumb(string slot)
+    {
+        if (!FileAccess.FileExists(ThumbPath(slot))) return null;
+        var img = Image.LoadFromFile(ProjectSettings.GlobalizePath(ThumbPath(slot)));
+        return img == null || img.IsEmpty() ? null : ImageTexture.CreateFromImage(img);
+    }
+    public static void Delete(string slot)
+    {
+        if (slot == Checkpoint) return;
+        foreach (var p in new[] { JsonPath(slot), ThumbPath(slot) }) if (FileAccess.FileExists(p)) DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(p));
+    }
+    public static void DeleteAll() { foreach (var s in Slots) foreach (var p in new[] { JsonPath(s), ThumbPath(s) }) if (FileAccess.FileExists(p)) DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(p)); }
+    /// <summary>Newest save (Continue on the title screen).</summary>
+    public static SaveData Latest => Slots.Select(Read).Where(x => x != null).OrderByDescending(x => x.SavedUnix).ThenByDescending(x => x.PlayTime).FirstOrDefault();
+
+    public static SaveData Capture(PrologueDirector pd, string slot)
+    {
+        var c = pd.Child;
+        return new SaveData
+        {
+            Slot = slot, Version = GameTitle.Build, Phase = pd.Phase == RunPhase.Festival ? "festival" : pd.Phase == RunPhase.Cutscene ? "cutscene" : "flee", Checkpoint = pd.LastCheckpoint,
+            Location = pd.LocationLine, Difficulty = StealthTuning.Mode.ToString(), SavedUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+            PlayTime = pd.PlayTime, X = c.GlobalPosition.X, Y = c.GlobalPosition.Y, Z = c.GlobalPosition.Z, Yaw = c.Rotation.Y,
+            HitsLeft = pd.HitsLeft, Rocks = c.Rocks, HasBlade = c.HasBlade, EarlyPowers = Remiris.Shared.SaveFlags.EarlyPowers, Flags = StoryFlags.All.ToList(),
+        };
+    }
+
+    /// <summary>Manual save to slot1..3. Returns "" on success, else the SaveRules reason.</summary>
+    public static string SaveManual(PrologueDirector pd, string slot, Image thumb = null)
+    {
+        if (slot == Checkpoint || !Slots.Contains(slot)) { Refusals++; return LastRefusal = "The checkpoint slot is written by auto save only"; }
+        var why = SaveRules.Why(pd);
+        if (why != SaveRules.Ok) { Refusals++; return LastRefusal = why; }
+        Write(Capture(pd, slot), thumb);
+        return "";
+    }
+
+    /// <summary>Checkpoint auto save (flee start, every checkpoint). Off when Settings > Saves > auto save is off.</summary>
+    public static bool AutoSave(PrologueDirector pd, Image thumb = null)
+    {
+        if (!GameOptions.AutoSave || pd == null || !pd.Active) return false;
+        Write(Capture(pd, Checkpoint), thumb);
+        AutoSaves++;
+        return true;
+    }
+
+    static void Write(SaveData s, Image thumb)
+    {
+        Saving?.Invoke(s.Slot);
+        DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath(Dir));
+        using (var f = FileAccess.Open(JsonPath(s.Slot), FileAccess.ModeFlags.Write)) f?.StoreString(Json.Stringify(s.ToDict(), "  "));
+        var img = thumb ?? GrabThumb();
+        img.SavePng(ProjectSettings.GlobalizePath(ThumbPath(s.Slot)));
+        Saves++;
+        Saved?.Invoke(s.Slot);
+    }
+
+    /// <summary>320x180 grab of the current frame (a placeholder card when there is no renderer, e.g. headless tests).</summary>
+    public static Image GrabThumb()
+    {
+        Image img = null;
+        if (DisplayServer.GetName() != "headless" && Engine.GetMainLoop() is SceneTree t)
+            img = t.Root.GetViewport().GetTexture()?.GetImage();
+        if (img == null || img.IsEmpty())
+        {
+            img = Image.CreateEmpty(320, 180, false, Image.Format.Rgb8);
+            img.Fill(new Color("#1B2236"));
+            img.FillRect(new Rect2I(0, 120, 320, 60), new Color("#C9A44A"));
+            return img;
+        }
+        img.Resize(320, 180, Image.Interpolation.Bilinear);
+        if (img.GetFormat() != Image.Format.Rgb8) img.Convert(Image.Format.Rgb8);
+        return img;
+    }
+
+    /// <summary>Load a slot: the plaza scene is (re)loaded and the run resumes from the save.</summary>
+    public static bool Load(string slot, SceneTree tree)
+    {
+        var s = Read(slot);
+        if (s == null) return false;
+        Pending = s;
+        tree.Paused = false;
+        if (DryRunLoad) return true;
+        if (SceneSwitcher.Instance != null) SceneSwitcher.Instance.Load(SceneSwitcher.PlazaPath);
+        else tree.ChangeSceneToFile(SceneSwitcher.PlazaPath);
+        return true;
+    }
+}

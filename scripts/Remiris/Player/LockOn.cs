@@ -1,0 +1,145 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Remiris.Characters;
+using Remiris.Shared;
+using Remiris.Tuning;
+using Remiris.World;
+
+namespace Remiris.Field;
+
+/// <summary>
+/// v5.1 basic lock-on (T / RB). Press: lock the living non-ally target nearest the centre of view (within 40 m and a
+/// 30 deg cone, line of sight, not hidden in mist). Press again: release. While locked, casts aim at the target
+/// (PolarityCaster.LockTarget), the Radiant Lightstep goes to it, and the view eases toward it (soft lock, the mouse
+/// still works). The lock drops when the target dies, leaves 1.25 x range, is out of sight for 1 s, or vanishes into mist.
+/// Built for multi-target later: Targets is a list (MaxTargets = 1 today) and Cycle() steps to the next candidate.
+/// </summary>
+public partial class LockOn : Node3D
+{
+    public int MaxTargets = 1;
+    public readonly List<Node3D> Targets = new();
+    public Node3D Target => Targets.Count > 0 ? Targets[0] : null;
+    public bool Locked => Target != null;
+    public int Locks { get; private set; }
+    public string LastDrop { get; private set; } = "";
+
+    CharacterBody3D _owner;
+    System.Func<Camera3D> _camera;
+    Label3D _marker;
+    float _losLost;
+
+    public void Setup(CharacterBody3D owner, System.Func<Camera3D> camera)
+    {
+        _owner = owner; _camera = camera;
+        TopLevel = true;
+        _marker = new Label3D
+        {
+            Text = "[ LOCK ]", FontSize = 40, OutlineSize = 10, Modulate = PolarityVisuals.SealGold,
+            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, NoDepthTest = true, Visible = false,
+        };
+        AddChild(_marker);
+    }
+
+    public static Vector3 AimPoint(Node3D t)
+    {
+        var h = StatusHost.FindOn(t);
+        return t.GlobalPosition + Vector3.Up * (h != null ? Mathf.Max(0.6f, h.LabelHeight * 0.5f) : 1.0f);
+    }
+
+    IEnumerable<Node3D> Candidates() => StatusHost.All.ToArray()
+        .Where(h => h.IsInsideTree() && h.Body != null && h.Body != _owner && !h.IsAlly && HealthComponent.FindOn(h.Body) is { IsDead: false })
+        .Select(h => h.Body);
+
+    bool Visible(Vector3 eye, Node3D t)
+    {
+        if (!Detection.CanSee(eye, t)) return false;
+        var q = PhysicsRayQueryParameters3D.Create(eye, AimPoint(t));
+        q.Exclude = new Godot.Collections.Array<Rid> { _owner.GetRid() };
+        var hit = _owner.GetWorld3D().DirectSpaceState.IntersectRay(q);
+        return hit.Count == 0 || hit["collider"].AsGodotObject() == t;
+    }
+
+    /// <summary>Best candidates by angle from the view centre (plus a little distance), excluding `skip`.</summary>
+    List<Node3D> Ranked(Node3D skip = null)
+    {
+        var cam = _camera();
+        var eye = cam.GlobalPosition; var fwd = -cam.GlobalBasis.Z;
+        float cone = Mathf.DegToRad(Constants.LockConeDeg);
+        return Candidates().Where(t => t != skip)
+            .Select(t => (t, to: AimPoint(t) - eye))
+            .Where(x => x.to.Length() <= LiveTuning.LockRange && fwd.AngleTo(x.to) <= cone && Visible(eye, x.t))
+            .OrderBy(x => fwd.AngleTo(x.to) + x.to.Length() * 0.002f)
+            .Select(x => x.t).ToList();
+    }
+
+    public bool Toggle()
+    {
+        if (Locked) { Release("released"); return false; }
+        return Acquire();
+    }
+
+    public bool Acquire()
+    {
+        Targets.Clear();
+        foreach (var t in Ranked().Take(MaxTargets)) Targets.Add(t);
+        if (Locked) { Locks++; _losLost = 0f; }
+        return Locked;
+    }
+
+    /// <summary>Future multi-attack / target switching: step to the next best candidate.</summary>
+    public bool Cycle()
+    {
+        var next = Ranked(Target).FirstOrDefault();
+        if (next == null) return false;
+        Targets.Clear(); Targets.Add(next); Locks++;
+        return true;
+    }
+
+    public int Switches { get; private set; }
+    /// <summary>v6 (Oriid t75u): shift the lock to the nearest other target on screen in a direction (right stick flick
+    /// or a hard mouse move). Picks the candidate whose screen offset from the current target is within 60 deg of the
+    /// direction, nearest first. Screen y grows down, so pass the stick / mouse vector as-is.</summary>
+    public bool SwitchToward(Vector2 dir)
+    {
+        if (!Locked || dir.LengthSquared() < 1e-4f) return false;
+        var cam = _camera(); var eye = cam.GlobalPosition;
+        if (cam.IsPositionBehind(AimPoint(Target))) return false;
+        var from = cam.UnprojectPosition(AimPoint(Target));
+        dir = dir.Normalized();
+        Node3D best = null; float bestD = float.MaxValue;
+        foreach (var t in Candidates())
+        {
+            if (t == Target) continue;
+            var ap = AimPoint(t);
+            if (cam.IsPositionBehind(ap) || eye.DistanceTo(ap) > LiveTuning.LockRange || !Visible(eye, t)) continue;
+            var off = cam.UnprojectPosition(ap) - from;
+            if (off.Length() < 1f || Mathf.RadToDeg(off.AngleTo(dir) is var a ? Mathf.Abs(a) : 0f) > 60f) continue;
+            if (off.Length() < bestD) { bestD = off.Length(); best = t; }
+        }
+        if (best == null) return false;
+        Targets.Clear(); Targets.Add(best); Locks++; Switches++; _losLost = 0f;
+        return true;
+    }
+
+    public void Release(string why) { if (Targets.Count > 0) LastDrop = why; Targets.Clear(); }
+
+    public void Tick(float d)
+    {
+        if (Locked)
+        {
+            var t = Target;
+            var eye = _camera().GlobalPosition;
+            if (!IsInstanceValid(t) || !t.IsInsideTree() || HealthComponent.FindOn(t) is not { IsDead: false }) Release("target down");
+            else if (eye.DistanceTo(AimPoint(t)) > LiveTuning.LockRange * 1.25f) Release("out of range");
+            else if (Detection.InMist(t.GlobalPosition + Vector3.Up) && eye.DistanceTo(AimPoint(t)) > Constants.MistSeeThrough) Release("lost in mist");
+            else
+            {
+                _losLost = Visible(eye, t) ? 0f : _losLost + d;
+                if (_losLost > Constants.LockLoseLosTime) Release("out of sight");
+            }
+        }
+        _marker.Visible = Locked;
+        if (Locked) _marker.GlobalPosition = AimPoint(Target) + Vector3.Up * 1.2f;
+    }
+}

@@ -1,0 +1,68 @@
+using System.Collections.Generic;
+using Remiris.Shared;
+
+namespace Remiris.Items;
+
+/// <summary>
+/// Starter catalog: exactly the 9 defs named in BUILD_CONTEXT §7 ("Starter catalog in ItemDatabase (9 defs)").
+/// Doc: ids, display class (Pierce/Jab/Slash/Blunt), faction + polarity tags, "street cleaver = player default".
+/// PROTOTYPE: every number. Names are the ids made readable.
+/// </summary>
+public static class ItemDatabase
+{
+    static readonly Dictionary<string, ItemDefinition> _defs = new();
+    public static IReadOnlyDictionary<string, ItemDefinition> All { get { Initialize(); return _defs; } }
+
+    public const string StreetCleaver = "weapon_street_cleaver";
+    public const string GuardFlechette = "weapon_guard_flechette";
+    public const string ShadowNeedle = "weapon_shadow_needle";
+    public const string IronMaul = "weapon_iron_maul";
+    public const string CrystalKinetic = "crystal_kinetic_basic";
+    public const string CrystalThermal = "crystal_thermal_basic";
+    public const string CrystalResonant = "crystal_resonant_refined";
+    public const string EchoVial = "consumable_echo_vial_harmony";
+    public const string FestivalSkewers = "consumable_festival_skewers";
+    // v5.7 (Oriid demo notes): the Remiris Focus item is gone - powers are always equipped, not inventory items.
+    public const string GuardBlade = "weapon_kingsguard_shortblade";   // v5.5: taken from the fallen King's Guard before CP1
+    public const string DebrisRock = "debris_rock";   // v5.5: loose festival debris the child picks up and throws (carry 3)
+
+    public static ItemDefinition Get(string id) { Initialize(); return _defs[id]; }
+    public static ItemInstance Create(string id, int count = 1) => new(Get(id), count);
+
+    public static void Initialize()
+    {
+        if (_defs.Count > 0) return;
+        // --- weapons (doc: class, faction, polarity tag). Street Cleaver keeps the existing 20 dmg so stance numbers don't move.
+        Add(new() { Id = StreetCleaver, Name = "Street Cleaver", Short = "Cleaver", Category = ItemCategory.Weapon, Class = WeaponClass.Slash,
+            PolarityTag = Polarity.Kinetic, Size = new(1, 3), Weight = 3.0f, Damage = Constants.BaseWeaponDamage, SwingTimeMult = 1.0f, ReachMult = 1.0f });
+        Add(new() { Id = GuardFlechette, Name = "Guard Flechette", Short = "Flechette", Category = ItemCategory.Weapon, Class = WeaponClass.Pierce,
+            Faction = "Veiled Flame", PolarityTag = Polarity.Luminous, Size = new(1, 4), Weight = 2.2f, Damage = 17f, SwingTimeMult = 0.9f, ReachMult = 1.25f });
+        Add(new() { Id = ShadowNeedle, Name = "Shadow Needle", Short = "Needle", Category = ItemCategory.Weapon, Class = WeaponClass.Jab,
+            Faction = "Syndicates", PolarityTag = Polarity.Electrostatic, Size = new(1, 2), Weight = 0.8f, Damage = 12f, SwingTimeMult = 0.7f, ReachMult = 0.85f });
+        Add(new() { Id = IronMaul, Name = "Iron Maul", Short = "Maul", Category = ItemCategory.Weapon, Class = WeaponClass.Blunt,
+            PolarityTag = Polarity.Gravitational, Size = new(2, 3), Weight = 6.5f, Damage = 32f, SwingTimeMult = 1.4f, ReachMult = 1.05f, TwoHanded = true });
+        // --- v5 focus: held in a hand, lets that hand cast (PROTOTYPE size / weight)
+        // --- magazines (the three named crystals; no crystal item exists for Electrostatic / Gravitational / Luminous)
+        Add(new() { Id = CrystalKinetic, Name = "Kinetic Crystal (basic)", Short = "Kin.", Category = ItemCategory.Magazine, MagazinePolarity = Polarity.Kinetic, Weight = 0.5f });
+        Add(new() { Id = CrystalThermal, Name = "Thermal Crystal (basic)", Short = "Therm.", Category = ItemCategory.Magazine, MagazinePolarity = Polarity.Thermal, Weight = 0.5f });
+        Add(new() { Id = CrystalResonant, Name = "Resonant Crystal (refined)", Short = "Reson.", Category = ItemCategory.Magazine, MagazinePolarity = Polarity.Resonant, Weight = 0.6f,
+            MagazineCapacity = Constants.MagazineCapacity * 1.5f });
+        // --- consumables (W2D1-05: "count drops, effect or log"; effects are PROTOTYPE)
+        Add(new() { Id = EchoVial, Name = "Echo Vial (Harmony)", Short = "Echo", Category = ItemCategory.Consumable, Weight = 0.3f, MaxStack = 5,
+            Effect = ConsumableEffect.RestoreEnergy, EffectAmount = 35f });
+        Add(new() { Id = FestivalSkewers, Name = "Festival Skewers", Short = "Skewers", Category = ItemCategory.Consumable, Weight = 0.4f, MaxStack = 5,
+            Effect = ConsumableEffect.HealAndStamina, EffectAmount = 25f, EffectAmount2 = 40f });
+        AddV55();
+    }
+
+    static void AddV55()
+    {   // v5.5 Prologue distraction: existing rubble from the plaza, never created by a power
+        Add(new() { Id = DebrisRock, Name = "Loose Rock (debris)", Short = "Rock", Category = ItemCategory.Ammunition, Weight = 0.3f,
+            MaxStack = Constants.RockStackMax, Usable = true });   // v5.7 (Oriid): stack of 10, held in a hand slot (kid and adults)
+        // the kid's only weapon in the Festival run (Dark Cloud 2-style: taken, then a short combat + block tutorial)
+        Add(new() { Id = GuardBlade, Name = "Knight's Sword", Short = "Sword", Category = ItemCategory.Weapon, Class = WeaponClass.Slash,
+            Size = new(1, 2), Weight = 0.9f, Damage = Remiris.AI.StealthTuning.BladeDamage });
+    }
+
+    static void Add(ItemDefinition d) => _defs[d.Id] = d;
+}

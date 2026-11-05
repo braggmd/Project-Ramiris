@@ -1,0 +1,611 @@
+using System;
+using Godot;
+using Remiris.Combat;
+using Remiris.Core;
+using Remiris.Field;
+using Remiris.Player;
+using Remiris.Shared;
+
+namespace Remiris.UI;
+
+/// <summary>Control HUD on a CanvasLayer, child of the player scene (GODOT_TRANSFER.md: UI/HudBootstrap → CanvasLayer child of player).</summary>
+public partial class RemirisHud : CanvasLayer
+{
+    PlayerController _p;
+    ProgressBar _hp, _stam, _energy, _mag, _over, _charge, _emb, _temp;
+    Label _hpV, _stamV, _energyV, _magV, _overV, _chargeV, _embV, _tempV;
+    Label _prologue;
+    public string PrologueText => _prologue?.Text ?? "";
+    Label _stance, _state, _msg, _help, _crosshair, _fps, _embName;
+    readonly PanelContainer[] _pairPanels = new PanelContainer[3];
+    readonly StyleBoxFlat[] _pairStyles = new StyleBoxFlat[3];
+    readonly Label[] _pairLabels = new Label[3];
+    readonly Label[] _pairTitles = new Label[3];
+    readonly HBoxContainer[] _pairStrips = new HBoxContainer[3];
+    readonly HandSealIcon[] _handSeals = new HandSealIcon[2];
+    readonly Label[] _handLabels = new Label[2];
+    ColorRect _sightDim, _whiteFlash;
+    OverloadSeal _seal;
+    Label _sealLabel;
+    public PolarityPicker Picker { get; private set; }
+    public HotkeyRadial Hotkeys { get; private set; }
+    public InventoryPanel Inventory { get; private set; }
+    public OverloadVignette Vignette { get; private set; }
+    public string PolarityLine => _stance?.Text ?? "";
+    public string StanceLine => _stance?.Text ?? "";
+    public string HandsLine => $"{_handLabels[0]?.Text}\n{_handLabels[1]?.Text}";
+    public string PairLine(int i) => _pairLabels[i]?.Text ?? "";
+    public string EmbodiedLine => _embName?.Text ?? "";
+    public string TemperatureLine => _tempV?.Text ?? "";
+    public string StateLine => _state?.Text ?? "";
+    public static string VersionTitle => Remiris.Core.GameTitle.Hud;   // player-facing working title (Core/GameTitle.cs)
+    Label _titleLabel;
+    public string TitleText => _titleLabel?.Text ?? "";
+    public bool FpsVisible => _fps != null && _fps.Visible;
+    public HandSealIcon SealFor(Hand h) => _handSeals[(int)h];
+
+    /// <summary>v5.7 (Oriid final controller scheme): the help text for the device in use (keyboard / pad).</summary>
+    public static string Help => Remiris.Core.InputDevice.Current == Remiris.Core.InputDevice.Kind.Keyboard ? HelpKeyboard : HelpPad;
+    public const string HelpKeyboard =
+        "WASD move   Mouse look   Space jump / mantle / wall kick (jump twice at a wall = catch)   Shift sprint   C tap crouch, hold prone   T lock-on (hard mouse flick = switch)   R power wheel\n" +
+        "LMB left hand   RMB right hand  (weapon: tap light, hold charged light; two-handed: LMB light combo, RMB hold heavy; power: hold, release; rock: hold aim, release throw)\n" +
+        "Left Ctrl: hold = stealth; double tap = crouch (hold 2nd = prone); tap while charging = cancel; IN COMBAT tap = parry, hold = block   power in both hands, release together = SYNC\n" +
+        "Q tap + direction = dodge   hold Q + LMB / RMB = two-hand that weapon (again = back)   T lock-on   E use / reload / pick up   F Embodied\n" +
+        "R hold: power wheel (LMB = left hand, RMB = right hand, 1-9 = hotkey)   Z hold: hotkey wheel   1-9 hotkeys (hover in inventory / wheel + number to set)   MMB or G polarity swap   Wheel: next power (Alt: left)\n" +
+        "Tab inventory   F4 settings   F2 debug menu (refill)   F3 debug HUD   H hide help   Esc pause   F5 plaza   F6 yard   F7 shake   F8 Festival run (kid: same controls, no powers)";
+    public const string HelpPad =
+        "L stick move   R stick look   A jump / mantle / wall kick   L3 sprint   RB double tap crouch (prone: C hold, pad TBD)\n" +
+        "LT left hand   RT right hand  (weapon: tap light, hold charged; two-handed: LT light combo, RT hold heavy; power: hold, release; rock: hold aim, release throw)\n" +
+        "RB: hold = stealth; tap while charging = cancel; IN COMBAT tap = parry, hold = block (long hold = Offense / Defense)   RB while aiming = cancel throw\n" +
+        "B tap + direction = dodge   hold B + LT / RT = two-hand that weapon (again = back)   R3 lock-on (flick R stick = switch)   X use / reload / pick up   D-pad right Embodied\n" +
+        "LB hold: power wheel (LT = left hand, RT = right hand)   D-pad down hold: hotkey wheel   D-pad left polarity swap   Y inventory   Start pause";
+    const string HelpText = HelpKeyboard;
+
+    public override void _Ready()
+    {
+        _p = GetParent<PlayerController>();
+        if (GetWindow() is Window w) w.Title = Remiris.Core.GameTitle.Window;   // window title = the working title
+        var root = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
+        root.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        AddChild(root);
+        _root = root;
+
+        // ---- top-left vitals ----
+        var vitals = Panel(new Vector2(16, 16));
+        root.AddChild(vitals);
+        _vitals = vitals;
+        var vb = new VBoxContainer();
+        vb.AddThemeConstantOverride("separation", 4);
+        vitals.AddChild(vb);
+        _titleLabel = Title(VersionTitle); vb.AddChild(_titleLabel);
+        (_hp, _hpV) = Bar(vb, "Health", new Color(0.85f, 0.2f, 0.2f));
+        (_stam, _stamV) = Bar(vb, "Stamina", new Color(0.3f, 0.8f, 0.3f));
+        (_energy, _energyV) = Bar(vb, "Energy", new Color(0.3f, 0.6f, 1f));
+        (_mag, _magV) = Bar(vb, "Magazine", new Color(0.55f, 0.9f, 1f));
+        (_over, _overV) = Bar(vb, "Overload", PolarityVisuals.OverloadSafe);
+        (_charge, _chargeV) = Bar(vb, "Charge", new Color(0.9f, 0.9f, 0.4f));
+        (_emb, _embV) = Bar(vb, "Embodied", PolarityVisuals.SealGold);
+        _embName = new Label(); _embName.AddThemeFontSizeOverride("font_size", 13); vb.AddChild(_embName);
+        (_temp, _tempV) = Bar(vb, "Body temp", new Color(0.9f, 0.6f, 0.3f));
+        var sealRow = new HBoxContainer();
+        sealRow.AddThemeConstantOverride("separation", 8);
+        _seal = new OverloadSeal();
+        sealRow.AddChild(_seal);
+        _sealLabel = new Label { VerticalAlignment = VerticalAlignment.Center };
+        _sealLabel.AddThemeFontSizeOverride("font_size", 13);
+        sealRow.AddChild(_sealLabel);
+        vb.AddChild(sealRow);
+        _stance = new Label(); vb.AddChild(_stance);
+        // v5.5: the adult test gear readouts are hidden on the kid (Festival run / child mode)
+        foreach (var b in new Control[] { _hp, _energy, _mag, _over, _charge, _emb, _temp }) _adultOnly.Add((Control)b.GetParent());
+        _adultOnly.Add(_embName); _adultOnly.Add(sealRow); _adultOnly.Add(_stance);
+        _state = new Label(); _state.AddThemeFontSizeOverride("font_size", 13); vb.AddChild(_state);
+
+        // ---- v5 element pairs bottom-center: 3 panels (family + both sides) ----
+        var polRow = new HBoxContainer();
+        polRow.AddThemeConstantOverride("separation", 8);
+        polRow.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterBottom);
+        polRow.GrowHorizontal = Control.GrowDirection.Both;
+        polRow.GrowVertical = Control.GrowDirection.Begin;
+        polRow.OffsetBottom = -16;
+        root.AddChild(polRow);
+        _adultOnly.Add(polRow);
+        for (int i = 0; i < 3; i++)
+        {
+            var pair = (ElementPair)i;
+            var sb = new StyleBoxFlat { BgColor = new Color(0, 0, 0, 0.55f), CornerRadiusTopLeft = 4, CornerRadiusTopRight = 4, CornerRadiusBottomLeft = 4, CornerRadiusBottomRight = 4 };
+            sb.SetContentMarginAll(6);
+            sb.SetBorderWidthAll(2);
+            var pc = new PanelContainer { CustomMinimumSize = new Vector2(250, 0) };
+            pc.AddThemeStyleboxOverride("panel", sb);
+            var col = new VBoxContainer();
+            col.AddThemeConstantOverride("separation", 3);
+            var strip = new HBoxContainer(); strip.AddThemeConstantOverride("separation", 2);
+            foreach (var p in new[] { Elements.At(pair, 0), Elements.At(pair, 1) })
+                strip.AddChild(new ColorRect { Color = PolarityVisuals.Color(p), CustomMinimumSize = new Vector2(0, 6), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill });
+            col.AddChild(strip);
+            var t = new Label { HorizontalAlignment = HorizontalAlignment.Center, Text = Elements.Family(pair).ToUpperInvariant() };
+            t.AddThemeFontSizeOverride("font_size", 13);
+            t.Modulate = PolarityVisuals.SealGold;
+            col.AddChild(t);
+            var l = new Label { HorizontalAlignment = HorizontalAlignment.Center };
+            l.AddThemeFontSizeOverride("font_size", 12);
+            col.AddChild(l);
+            pc.AddChild(col);
+            polRow.AddChild(pc);
+            _pairPanels[i] = pc; _pairStyles[i] = sb; _pairLabels[i] = l; _pairTitles[i] = t; _pairStrips[i] = strip;
+        }
+
+        // ---- v5 hands bottom-right: each hand's item, element and rune seal ----
+        var hands = Panel(Vector2.Zero);
+        hands.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomRight);
+        hands.GrowHorizontal = Control.GrowDirection.Begin; hands.GrowVertical = Control.GrowDirection.Begin;
+        hands.OffsetRight = -16; hands.OffsetBottom = -16;
+        root.AddChild(hands);
+        _adultOnly.Add(hands);
+        var hb = new HBoxContainer(); hb.AddThemeConstantOverride("separation", 14);
+        hands.AddChild(hb);
+        for (int i = 0; i < 2; i++)
+        {
+            var v = new VBoxContainer(); v.AddThemeConstantOverride("separation", 2);
+            var seal = new HandSealIcon { CustomMinimumSize = new Vector2(64, 64), SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
+            var l = new Label { HorizontalAlignment = HorizontalAlignment.Center, CustomMinimumSize = new Vector2(150, 0) };
+            l.AddThemeFontSizeOverride("font_size", 12);
+            v.AddChild(seal); v.AddChild(l);
+            hb.AddChild(v);
+            _handSeals[i] = seal; _handLabels[i] = l;
+        }
+
+        _fps = new Label { Visible = false };
+        _fps.AddThemeFontSizeOverride("font_size", 16);
+        _fps.AddThemeColorOverride("font_outline_color", Colors.Black);
+        _fps.AddThemeConstantOverride("outline_size", 5);
+        _fps.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopRight);
+        _fps.GrowHorizontal = Control.GrowDirection.Begin;
+        _fps.OffsetRight = -16; _fps.OffsetTop = 12;
+        root.AddChild(_fps);
+
+        // ---- crosshair ----
+        _crosshair = new Label { Text = "+", HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        _crosshair.AddThemeFontSizeOverride("font_size", 28);
+        _crosshair.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.Center);
+        _crosshair.GrowHorizontal = Control.GrowDirection.Both; _crosshair.GrowVertical = Control.GrowDirection.Both;
+        root.AddChild(_crosshair);
+
+        // ---- message top-center ----
+        _msg = new Label { HorizontalAlignment = HorizontalAlignment.Center };
+        _msg.AddThemeFontSizeOverride("font_size", 18);
+        _msg.AddThemeColorOverride("font_outline_color", Colors.Black);
+        _msg.AddThemeConstantOverride("outline_size", 6);
+        _msg.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterTop);
+        _msg.GrowHorizontal = Control.GrowDirection.Both;
+        _msg.OffsetTop = 24;
+        root.AddChild(_msg);
+        // ---- v5.2 Prologue status under the message ----
+        _prologue = new Label { HorizontalAlignment = HorizontalAlignment.Center };
+        _prologue.AddThemeFontSizeOverride("font_size", 15);
+        _prologue.AddThemeColorOverride("font_outline_color", Colors.Black);
+        _prologue.AddThemeConstantOverride("outline_size", 5);
+        _prologue.Modulate = new Color(0.55f, 0.95f, 0.7f);
+        _prologue.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterTop);
+        _prologue.GrowHorizontal = Control.GrowDirection.Both;
+        _prologue.OffsetTop = 52;
+        root.AddChild(_prologue);
+        BuildFestivalUi(root);
+
+        // ---- controls hint bottom-left (above selector) ----
+        _help = new Label { Text = Help };
+        _help.AddThemeFontSizeOverride("font_size", 13);
+        _help.AddThemeColorOverride("font_outline_color", Colors.Black);
+        _help.AddThemeConstantOverride("outline_size", 4);
+        _help.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomLeft);
+        _help.GrowVertical = Control.GrowDirection.Begin;
+        _help.OffsetLeft = 16; _help.OffsetBottom = -150;
+        root.AddChild(_help);
+
+        // ---- overload telegraph: screen-edge vignette ----
+        Vignette = new OverloadVignette();
+        root.AddChild(Vignette);
+
+        // ---- Luminous careless-flare price: the caster's own sight dims ----
+        _sightDim = new ColorRect { Color = new Color(0, 0, 0, 0), MouseFilter = Control.MouseFilterEnum.Ignore };
+        _sightDim.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        root.AddChild(_sightDim);
+        _whiteFlash = new ColorRect { Color = new Color(1, 1, 1, 0), MouseFilter = Control.MouseFilterEnum.Ignore };
+        _whiteFlash.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        root.AddChild(_whiteFlash);
+
+        // ---- radial polarity wheel (hold R) ----
+        Picker = new PolarityPicker();
+        root.AddChild(Picker);
+        Hotkeys = new HotkeyRadial { Name = "HotkeyRadial" };
+        root.AddChild(Hotkeys);
+        Inventory = new InventoryPanel();
+        root.AddChild(Inventory);
+    }
+
+    static PanelContainer Panel(Vector2 pos)
+    {
+        var pc = new PanelContainer { Position = pos };
+        var sb = new StyleBoxFlat { BgColor = new Color(0, 0, 0, 0.5f) };
+        sb.SetContentMarginAll(10);
+        pc.AddThemeStyleboxOverride("panel", sb);
+        return pc;
+    }
+
+    static Label Title(string t)
+    {
+        var l = new Label { Text = t };
+        l.AddThemeFontSizeOverride("font_size", 14);
+        l.Modulate = new Color(0.7f, 0.9f, 1f);
+        return l;
+    }
+
+    static (ProgressBar, Label) Bar(Container parent, string name, Color c)
+    {
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", 8);
+        var l = new Label { Text = name, CustomMinimumSize = new Vector2(76, 0) };
+        var bar = new ProgressBar { CustomMinimumSize = new Vector2(200, 16), ShowPercentage = false, MinValue = 0, MaxValue = 100 };
+        bar.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        bar.AddThemeStyleboxOverride("fill", new StyleBoxFlat { BgColor = c });
+        bar.AddThemeStyleboxOverride("background", new StyleBoxFlat { BgColor = new Color(0.15f, 0.15f, 0.15f, 0.8f) });
+        var v = new Label { CustomMinimumSize = new Vector2(120, 0) };
+        v.AddThemeFontSizeOverride("font_size", 13);
+        row.AddChild(l); row.AddChild(bar); row.AddChild(v);
+        parent.AddChild(row);
+        return (bar, v);
+    }
+
+    readonly System.Collections.Generic.List<Control> _adultOnly = new();
+    /// <summary>v5.5: false while the kid plays (adult vitals, pairs, hands, stance hidden).</summary>
+    public bool AdultGearVisible => _adultOnly.Count > 0 && _adultOnly[0].Visible;
+    /// <summary>v6: the seal / overload rows are shown (only with FeatureFlags.OverloadSeal).</summary>
+    public bool OverloadRowsVisible => (_seal?.GetParent() as Control)?.Visible == true || (_over?.GetParent() as Control)?.Visible == true;
+
+    public override void _Process(double delta)
+    {
+        if (_p == null) return;
+        UpdateV6Ui((float)delta);   // v6 HUD v3.3.1 layer
+        foreach (var ao in _adultOnly)
+        {
+            bool want = !_p.ChildMode && (FeatureFlags.OverloadSeal || (ao != _seal.GetParent() && ao != _over.GetParent()));   // v6: overload seal OFF (WB-G4b)
+            if (ao.Visible != want) ao.Visible = want;
+        }
+        var e = _p.Energy;
+        SetBar(_hp, _hpV, _p.Health.Current, _p.Health.MaxHealth, $"{_p.Health.Current:0}/{_p.Health.MaxHealth:0}");
+        SetBar(_stam, _stamV, _p.Stamina.Current, _p.Stamina.Max, $"{_p.Stamina.Current:0}/{_p.Stamina.Max:0}");
+        SetBar(_energy, _energyV, e.Energy, e.MaxEnergy, $"{e.Energy:0}/{e.MaxEnergy:0} (+4/s)");
+        SetBar(_mag, _magV, e.MagazineInstalled ? e.MagazineCharge : 0, e.MagazineCapacity,
+            e.MagazineInstalled ? $"{e.MagazinePolarity} {e.MagazineCharge:0}/{e.MagazineCapacity:0}  x{e.SpareMagazines} spare" : "none installed");
+        SetBar(_over, _overV, e.Overload, Constants.OverloadExploding, $"{e.Overload:0}  {e.State}");
+        var overFill = (StyleBoxFlat)_over.GetThemeStylebox("fill");
+        overFill.BgColor = PolarityVisuals.Overload(e.State);
+        Vignette.Drive(e.State, (float)delta);
+        if (_seal.Energy == null) { _seal.Energy = e; _seal.ScreenFlash = _whiteFlash; }
+        _sealLabel.Text = e.State switch
+        {
+            OverloadState.Safe => "Seal steady",
+            OverloadState.Warning => "WARNING - seal rim flickers, hairline crack",
+            OverloadState.Critical => "CRITICAL - seal spins, cracks spread",
+            _ => "EXPLODING - seal shatters, field dumps into the area",
+        };
+        _sealLabel.Modulate = PolarityVisuals.Overload(e.State);
+        var c = _p.Caster;
+        var ch = c.ChargingHand;
+        var chEl = c.SelectedFor(ch);
+        SetBar(_charge, _chargeV, c.ChargePower * 100f, 100f, c.IsCharging ? $"{(ch == Hand.Left ? "L" : "R")} {Elements.Verb(chEl).ToUpperInvariant()} {c.ChargePower * 100f:0}%" : "-");
+        ((StyleBoxFlat)_charge.GetThemeStylebox("fill")).BgColor = PolarityVisuals.Color(chEl);
+        ((StyleBoxFlat)_mag.GetThemeStylebox("fill")).BgColor = PolarityVisuals.Color(e.MagazinePolarity);
+        if (e.MagazineInstalled) _magV.Text = $"{Elements.Name(e.MagazinePolarity)} {e.MagazineCharge:0}/{e.MagazineCapacity:0}  x{e.SpareMagazines} spare";
+
+        var em = _p.Embodied;
+        SetBar(_emb, _embV, em.Active ? em.Remaining : 0f, Mathf.Max(0.01f, em.Duration),
+            em.Active ? (DebugSettings.InfiniteEmbodied ? "infinite" : $"{em.Remaining:0.0}s / {em.Duration:0}s") : $"F: {Constants.EmbodiedEnergyCost:0} energy");
+        ((StyleBoxFlat)_emb.GetThemeStylebox("fill")).BgColor = em.Active ? em.AuraColor : PolarityVisuals.SealGold;
+ _embName.Text = em.Active ? $"EMBODIED {em.BuffName}{(em.Overlapping ? $"  + {Elements.Name(em.Previous)} fading {em.OverlapRemaining:0.0}s" : "")}{(em.Lingering ? "  (fading)" : "")}: {em.BuffSummary}" : $"Embodied ready: {Elements.Name(c.Selected)} - {ElementAbilities.EmbodiedOf(c.Selected)?.Name}";
+        _embName.Modulate = em.Active ? em.AuraColor.Lightened(0.3f) : new Color(0.75f, 0.75f, 0.75f);
+
+        var bt = _p.Temperature;
+        if (bt != null)
+        {
+            _temp.MinValue = Constants.BodyTempMin;
+            SetBar(_temp, _tempV, bt.Value, Constants.BodyTempMax, $"{bt.Value:0.0} C {bt.Status}{(bt.Zone != null ? (bt.Zone.Hot ? "  [HOT zone]" : "  [COLD zone]") : "")}{(bt.Warming ? "  aura warms" : "")}  PROTOTYPE");
+            ((StyleBoxFlat)_temp.GetThemeStylebox("fill")).BgColor = bt.Cold ? PolarityVisuals.Color(Polarity.Kinetic) : bt.Hot ? PolarityVisuals.Color(Polarity.Thermal) : new Color(0.6f, 0.75f, 0.6f);
+        }
+
+        var cb = _p.Combat;
+        var prof = cb.Profile;
+        _stance.Text = $"Grip: {cb.GripLabel}{(_p.IsBlocking ? "  BLOCK" : "")}  [{cb.Phase}]  dmg {cb.BaseDamage * prof.DamageMult * cb.Efficiency * (cb.ExtraDamageMult?.Invoke() ?? 1f):0} (eff x{cb.Efficiency:0.00})  swing {prof.SwingDuration * cb.SwingTimeMult * WeaponEfficiency.TimeMult(cb.Efficiency):0.00}s  stam {prof.StaminaCost:0}" +
+                       (cb.LightCharging ? $"  LIGHT CHARGE {cb.LightCharge:P0} (x{StanceCombat.LightMultFor(cb.LightCharge):0.00})" : "") +
+                       (cb.MaulCharging ? $"  HEAVY CHARGE {cb.MaulCharge:P0} (x{StanceCombat.HeavyMultFor(cb.MaulCharge):0.00})" : cb.CurrentMaulSwing != StanceCombat.MaulSwing.None ? $"  {cb.CurrentMaulSwing} {cb.LastMaulDirection}" : "") +
+                       $"\nR: {Elements.Label(c.SelectedFor(Hand.Right))}   L: {Elements.Label(c.SelectedFor(Hand.Left))}   primary {(c.PrimaryHand == Hand.Left ? "L" : "R")}   Weapon: {cb.WeaponName}";
+        var m = _p.Movement;
+        _state.Text = $"Move: {m.State}{(m.IsClimbing ? " climb" : "")}{(m.IsRunningUp ? " RUN-UP" : "")}{(m.IsProne ? " PRONE" : m.IsCrouching ? " crouch" : "")}{(m.IsDodging ? " DODGE" : "")}{(m.IsSprinting ? " sprint" : m.SprintBlend > 0f ? " sprint (easing)" : m.SprintLatch.Latched ? " sprint armed" : "")}{(m.JumpBoosting ? " high-jump" : "")}  {m.HorizontalSpeed:0.0} m/s" +
+                      (_p.Lock != null && _p.Lock.Locked ? $"  LOCK {_p.Lock.Target.Name} {_p.Lock.Target.GlobalPosition.DistanceTo(_p.GlobalPosition):0} m" : "") +
+                      (_p.Concealed ? "  IN MIST (hidden)" : "") +
+                      (_p.ChildMode ? $"  CHILD{(_p.Hidden ? " HIDDEN" : "")} noise {_p.NoiseRadius:0}m" : "") +
+                      (m.State == MoveState.WallRun && !m.UnlimitedWallRun ? $"  wall-run {m.WallRunTimeLeft:0.0}s" : m.State == MoveState.WallRun ? "  wall-run (unlimited)" : "") +
+                      (c.OperatorGravityMult > 1.001f ? $"  HEAVY x{c.OperatorGravityMult:0.00} (hill)" : "") +
+                      (DebugSettings.GodMode ? "  GOD" : "") + (DebugSettings.Noclip ? "  NOCLIP" : "") + (DebugSettings.UnlimitedPowers ? "  UNLIMITED" : "") +
+                      (!Mathf.IsEqualApprox(DebugSettings.TimeScale, 1f) ? $"  time x{DebugSettings.TimeScale:0.##}" : "");
+
+        // v5.7 (Oriid final): no power sets. Panels = LEFT hand slot | grip + guard (Offense / Defense) | RIGHT hand slot
+        for (int i = 0; i < 3; i++)
+        {
+            if (i == 1)
+            {
+                bool def = _p.IsBlocking;   // v6 (Oriid t75u): no Offense / Defense stance - holding RB / Ctrl to block IS the defense
+                var gc = def ? new Color(0.35f, 0.65f, 1f) : new Color(1f, 0.55f, 0.25f);
+                _pairStyles[i].BorderColor = gc;
+                _pairStyles[i].BgColor = new Color(gc * 0.35f, 0.75f);
+                _pairTitles[i].Text = $"{(def ? "BLOCK" : "GRIP")}{(_p.InCombat ? "  ·  IN COMBAT" : "")}";
+                if (_pairStrips[i] != null && _pairStrips[i].GetChildCount() == 2) { ((ColorRect)_pairStrips[i].GetChild(0)).Color = gc; ((ColorRect)_pairStrips[i].GetChild(1)).Color = gc; }
+                _pairLabels[i].Text = $"{cb.GripLabel}{(def ? "  ·  GUARD UP" : "")}\n{(def ? "dmg taken x" + Constants.DefenseBlockMult.ToString("0.00") : "hold RB / Ctrl = block")}  ·  {PolarityCaster.ReactionName(c.SelectedFor(Hand.Left), c.SelectedFor(Hand.Right))}";
+                _pairLabels[i].Modulate = Colors.White;
+                continue;
+            }
+            var h = i == 0 ? Hand.Left : Hand.Right;
+            var col = _p.HandSlotColor(h);
+            _pairStyles[i].BorderColor = col;
+            _pairStyles[i].BgColor = new Color(col * 0.3f, 0.7f);
+            _pairTitles[i].Text = h == Hand.Left ? $"LEFT  ·  {_p.Prompt(InputActions.HandLeft)}" : $"RIGHT  ·  {_p.Prompt(InputActions.HandRight)}";
+            if (_pairStrips[i] != null && _pairStrips[i].GetChildCount() == 2) { ((ColorRect)_pairStrips[i].GetChild(0)).Color = col; ((ColorRect)_pairStrips[i].GetChild(1)).Color = col; }
+            _pairLabels[i].Text = _p.HandSlotText(h);
+            _pairLabels[i].Modulate = Colors.White;
+        }
+
+        for (int i = 0; i < 2; i++)
+        {
+            var h = (Hand)i;
+            var item = _p.HeldIn(h);
+            bool focus = _p.HandCanCast(h);   // v5.7: powers always equipped; the left power is live while no weapon is drawn
+            var el = c.SelectedFor(h);
+            _handSeals[i].Set(focus ? PolarityVisuals.Color(el) : new Color(0.45f, 0.45f, 0.45f), focus, c.IsChargingHand(h) ? c.ChargeFor(h) : 0f,
+                focus ? Elements.Name(el).Substring(0, 1) : item != null ? "W" : "-");
+            bool two = _p.Inventory?.TwoHandedEquipped == true;
+            string what = item == null ? (focus ? "power" : "(empty)") : item.Def.Name + (two && item.Def.Category == Remiris.Items.ItemCategory.Weapon ? " (2H)" : "") + (item.Count > 1 ? $" x{item.Count}" : "");
+            _handLabels[i].Text = $"{(h == Hand.Left ? "LEFT  " : "RIGHT  ")}{_p.Prompt(PlayerController.ActionOf(h))}\n{what}\n{_p.HandActionText(h)}";
+            _handLabels[i].Modulate = focus ? PolarityVisuals.Color(el).Lightened(0.35f) : Colors.White;
+        }
+        if (c.LastDual.Length > 0 && _p.LastMessageAge < 0.05f) { }
+
+        _fps.Visible = DebugSettings.ShowFps;
+        if (_fps.Visible) _fps.Text = $"{Engine.GetFramesPerSecond():0} FPS";
+        _sightDim.Color = new Color(0, 0, 0, Mathf.Clamp(c.SightPenalty / Constants.CarelessSightPenalty, 0f, 1f) * 0.75f);
+        _msg.Text = _p.LastMessageAge < 3f ? _p.LastMessage : "";
+        var pd = Remiris.AI.PrologueDirector.Instance;
+        _prologue.Text = pd != null && GodotObject.IsInstanceValid(pd) && pd.Active ? pd.StatusLine() : "";
+        UpdateFestivalUi(pd, (float)GetProcessDeltaTime());
+        _help.Visible = _p.HelpVisible; if (_help.Visible) _help.Text = Help;   // v5.7: per device
+        _crosshair.Modulate = c.IsCharging ? PolarityVisuals.Color(chEl) : Colors.White;
+    }
+
+    // ---------------------------------------------------------------- v5.3 Festival run: hit pips, text cards, hit flash
+    public HitPips Pips { get; private set; }
+    Label _pipLabel, _cardTitle, _cardBody;
+    PanelContainer _card;
+    ColorRect _hitFlash;
+    int _lastHits = -1;
+    public string CardText => _card != null && _card.Visible ? _cardTitle.Text + "\n" + _cardBody.Text : "";
+    public string PipText => Pips != null && Pips.Visible ? $"{Pips.Left}/{Pips.Max}" : "";
+    public float HitFlash => _hitFlash?.Color.A ?? 0f;
+
+    // ---- v5.4: skill check ring + cutscene letterbox / captions
+    Control _root, _cine, _vitals;
+    ColorRect _barTop, _barBottom;
+    Label _caption, _skipHint;
+    public SkillCheckRing Skill { get; private set; }
+    public bool LetterboxVisible => _cine != null && _cine.Visible;
+    public string CaptionText => LetterboxVisible ? _caption.Text : "";
+    public bool MainHudVisible => _root?.Visible ?? false;
+
+    void BuildCinematicUi()
+    {
+        _cine = new Control { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
+        _cine.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        AddChild(_cine);
+        _barTop = new ColorRect { Color = Colors.Black, MouseFilter = Control.MouseFilterEnum.Ignore };
+        _barTop.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopWide); _barTop.OffsetBottom = 90;
+        _cine.AddChild(_barTop);
+        _barBottom = new ColorRect { Color = Colors.Black, MouseFilter = Control.MouseFilterEnum.Ignore };
+        _barBottom.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomWide); _barBottom.OffsetTop = -110;
+        _cine.AddChild(_barBottom);
+        _caption = new Label { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        _caption.AddThemeFontSizeOverride("font_size", 26);
+        _caption.Modulate = new Color(1f, 0.92f, 0.75f);
+        _caption.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomWide); _caption.OffsetTop = -100; _caption.OffsetBottom = -30;
+        _cine.AddChild(_caption);
+        _skipHint = new Label { Text = "E  skip", HorizontalAlignment = HorizontalAlignment.Right };
+        _skipHint.AddThemeFontSizeOverride("font_size", 14);
+        _skipHint.Modulate = new Color(1, 1, 1, 0.6f);
+        _skipHint.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomRight); _skipHint.OffsetLeft = -140; _skipHint.OffsetRight = -24; _skipHint.OffsetTop = -34; _skipHint.OffsetBottom = -12;
+        _cine.AddChild(_skipHint);
+    }
+
+    void BuildFestivalUi(Control root)
+    {
+        Skill = new SkillCheckRing { Visible = false, CustomMinimumSize = new Vector2(240, 270), MouseFilter = Control.MouseFilterEnum.Ignore };
+        Skill.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.Center);
+        Skill.OffsetLeft = -120; Skill.OffsetRight = 120; Skill.OffsetTop = -40; Skill.OffsetBottom = 230;
+        root.AddChild(Skill);
+        CallDeferred(MethodName.BuildCinematicUi);
+        BuildV55Ui(root);
+        _hitFlash = new ColorRect { Color = new Color(0.8f, 0.05f, 0.05f, 0f), MouseFilter = Control.MouseFilterEnum.Ignore };
+        _hitFlash.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        root.AddChild(_hitFlash);
+        Pips = new HitPips { Visible = false, CustomMinimumSize = new Vector2(150, 44) };
+        Pips.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterTop);
+        Pips.OffsetTop = 80; Pips.OffsetLeft = -75; Pips.OffsetRight = 75; Pips.OffsetBottom = 120;
+        root.AddChild(Pips);
+        _card = new PanelContainer { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
+        var sb = new StyleBoxFlat { BgColor = new Color(0.04f, 0.03f, 0.05f, 0.82f), BorderColor = new Color(0.86f, 0.72f, 0.47f), ContentMarginLeft = 28, ContentMarginRight = 28, ContentMarginTop = 16, ContentMarginBottom = 18 };
+        sb.SetBorderWidthAll(2); sb.SetCornerRadiusAll(6);
+        _card.AddThemeStyleboxOverride("panel", sb);
+        _card.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.Center);
+        _card.GrowHorizontal = Control.GrowDirection.Both; _card.GrowVertical = Control.GrowDirection.Both;
+        _card.OffsetTop = -190; _card.OffsetBottom = -60;
+        var vb = new VBoxContainer();
+        _cardTitle = new Label { HorizontalAlignment = HorizontalAlignment.Center };
+        _cardTitle.AddThemeFontSizeOverride("font_size", 34);
+        _cardTitle.Modulate = new Color(1f, 0.88f, 0.6f);
+        _cardBody = new Label { HorizontalAlignment = HorizontalAlignment.Center };
+        _cardBody.AddThemeFontSizeOverride("font_size", 17);
+        vb.AddChild(_cardTitle); vb.AddChild(_cardBody);
+        _card.AddChild(vb);
+        root.AddChild(_card);
+    }
+
+    void UpdateFestivalUi(Remiris.AI.PrologueDirector pd, float d)
+    {
+        bool on = pd != null && GodotObject.IsInstanceValid(pd) && pd.Active;
+        bool cut = on && pd.Phase == Remiris.AI.RunPhase.Cutscene;
+        Pips.Visible = on && !cut;
+        if (_cine != null)
+        {
+            _cine.Visible = cut;
+            if (cut) _caption.Text = pd.Caption;
+        }
+        if (_root != null) _root.Visible = !cut;
+        Skill.Visible = on && pd.SkillActive;
+        if (Skill.Visible) { Skill.Attempt = Mathf.Max(1, pd.SkillAttempt); Skill.Armed = pd.SkillArmed; }
+        if (Skill.Visible) Skill.Set(pd.NeedleDeg, pd.SkillZoneStart, Remiris.AI.GrabRules.SkillZoneDeg, pd.SkillT < Remiris.AI.GrabRules.SkillReady);
+        if (on)
+        {
+            Pips.Set(pd.HitsLeft, Remiris.AI.StealthTuning.ChildMaxHits, pd.Invulnerable, pd.Grabbed);
+            Pips.Corrupted = false;   // v5.5 (Oriid): no pip flicker while Corrupted - it read as damage
+            if (_lastHits >= 0 && pd.HitsLeft < _lastHits) _hitFlash.Color = _hitFlash.Color with { A = 0.45f };
+            _lastHits = pd.HitsLeft;
+            _card.Visible = pd.CardVisible;
+            if (_card.Visible) { _cardTitle.Text = pd.CardTitle; _cardBody.Text = pd.CardBody; }
+            _cardTitle.Modulate = pd.CardTitle switch
+            {
+                "GAME OVER" => new Color(1f, 0.35f, 0.3f), "GRABBED!" => new Color(1f, 0.55f, 0.2f),
+                "YOU REACHED SAFETY AT THE CITADEL SPINE" or "BROKE FREE!" or "CHECKPOINT" => new Color(0.55f, 1f, 0.7f), _ => new Color(1f, 0.88f, 0.6f),
+            };
+        }
+        else { _card.Visible = false; _lastHits = -1; }
+        _hitFlash.Color = _hitFlash.Color with { A = Mathf.Max(0f, _hitFlash.Color.A - d * 1.2f) };
+        UpdateV55Ui(pd, d);
+        UpdateV56Ui(pd, d);
+    }
+
+    static void SetBar(ProgressBar b, Label v, float val, float max, string text)
+    {
+        b.MaxValue = max; b.Value = val; v.Text = text;
+    }
+}
+
+/// <summary>v5: a small rune seal per hand (element color ring, charge arc while charging, initial in the middle).</summary>
+public partial class HandSealIcon : Control
+{
+    public Color Color { get; private set; } = Colors.Gray;
+    public bool Live { get; private set; }
+    public float Charge { get; private set; }
+    public string Glyph { get; private set; } = "";
+    public void Set(Color c, bool live, float charge, string glyph)
+    {
+        if (c == Color && live == Live && Mathf.IsEqualApprox(charge, Charge) && glyph == Glyph) return;
+        Color = c; Live = live; Charge = charge; Glyph = glyph; QueueRedraw();
+    }
+    public override void _Draw()
+    {
+        var c = Size / 2f; float r = Mathf.Min(Size.X, Size.Y) / 2f - 4f;
+        DrawCircle(c, r, new Color(0, 0, 0, 0.55f));
+        DrawArc(c, r, 0, Mathf.Tau, 48, Live ? Color : new Color(Color, 0.5f), 3f);
+        DrawArc(c, r * 0.72f, 0, Mathf.Tau, 6, new Color(PolarityVisuals.SealGold, Live ? 0.8f : 0.3f), 1.5f);
+        if (Charge > 0f) DrawArc(c, r + 2f, -Mathf.Pi / 2f, -Mathf.Pi / 2f + Mathf.Tau * Charge, 40, Colors.White, 4f);
+        DrawString(ThemeDB.FallbackFont, c + new Vector2(-20, 7), Glyph, HorizontalAlignment.Center, 40, 20, Live ? Color.Lightened(0.3f) : Colors.Gray);
+    }
+}
+
+/// <summary>v5.3: the child's hits as pips (filled = left, hollow = lost). Blinks while invulnerable, orange while grabbed.</summary>
+public partial class HitPips : Control
+{
+    public int Left { get; private set; } = 3;
+    public int Max { get; private set; } = 3;
+    bool _inv, _grab; float _t;
+    public bool Corrupted;
+    public void Set(int left, int max, bool invulnerable, bool grabbed)
+    {
+        _t += (float)GetProcessDeltaTime();
+        Left = left; Max = max; _inv = invulnerable; _grab = grabbed; QueueRedraw();
+    }
+    static Texture2D _full, _empty;
+    public override void _Draw()
+    {
+        // v5.6: Framer's HUD v3.1 hit pips (full / empty); grabbed = orange tint, invulnerable = blink
+        _full ??= UiKit.Tex("res://textures/hud/hud_hitpip_full.png"); _empty ??= UiKit.Tex("res://textures/hud/hud_hitpip_empty.png");
+        float sz = 40f, gap = 44f;
+        float x0 = Size.X / 2f - gap * (Max - 1) / 2f;
+        for (int i = 0; i < Max; i++)
+        {
+            var c = new Vector2(x0 + i * gap, Size.Y / 2f + 2f);
+            bool full = i < Left;
+            var tint = _grab ? new Color(1f, 0.7f, 0.35f) : Colors.White;
+            if (_inv && full && Mathf.PosMod(_t, 0.2f) < 0.1f) tint = new Color(1.6f, 1.6f, 1.6f);
+            var tex = full ? _full : _empty;
+            if (tex != null) DrawTextureRect(tex, new Rect2(c - Vector2.One * sz / 2f, Vector2.One * sz), false, tint);
+            else { if (full) DrawCircle(c, 13f, new Color(0.92f, 0.2f, 0.22f)); DrawArc(c, 13f, 0, Mathf.Tau, 32, Colors.Gray, 2.5f); }
+        }
+    }
+}
+
+/// <summary>v5.4 Dead-by-Daylight style skill check: a needle sweeps once round a ring; press F (Embodiment) in the white zone.</summary>
+public partial class SkillCheckRing : Control
+{
+    public float Needle { get; private set; }
+    public float ZoneStart { get; private set; }
+    public float ZoneSize { get; private set; }
+    bool _ready;
+    public void Set(float needle, float zoneStart, float zoneSize, bool readying)
+    {
+        Needle = needle; ZoneStart = zoneStart; ZoneSize = zoneSize; _ready = readying; QueueRedraw();
+    }
+    static float Ang(float deg) => Mathf.DegToRad(deg - 90f);   // 0 deg = 12 o'clock, clockwise
+    /// <summary>v5.6: which grab skill check this is ("STRIKE 1" first, "STRIKE 2" = the second chance after a miss).</summary>
+    public int Attempt { get; set; } = 1;
+    public string StrikeText => Attempt >= 2 ? "STRIKE 2  -  last chance" : "STRIKE 1";
+    /// <summary>v5.6: false while LB / F is still held from before the check opened (edge-triggered - release, then press).</summary>
+    public bool Armed { get; set; } = true;
+    /// <summary>v5.6 HUD kit v3.2: the swappable key layer for the last-used device (F / LB / L1).</summary>
+    public string KeyLayer => Remiris.Core.InputDevice.SkillKeyPath();
+    public string KeyName => Remiris.Core.InputDevice.ButtonFor("escape", Remiris.Core.InputDevice.Current);
+    public string HintText => _ready ? "GRABBED!  get ready..." : !Armed ? $"GRABBED!  release {KeyName}, then press it in the zone" : $"GRABBED!  press {KeyName} in the zone";
+    static Texture2D _ring, _zone50, _zone80, _needle;
+    public override void _Draw()
+    {
+        // v5.6: Framer's HUD v3.2 skill check layers (ring, zone from 12 o'clock rotated to the zone start, needle on its pivot,
+        // then the key layer for the last-used device)
+        _ring ??= UiKit.Tex("res://textures/hud/hud_skillcheck_layer_ring.png");
+        _zone50 ??= UiKit.Tex("res://textures/hud/hud_skillcheck_layer_zone_harsh_50deg_from12oclock.png");
+        _zone80 ??= UiKit.Tex("res://textures/hud/hud_skillcheck_layer_zone_easier_80deg_from12oclock.png");
+        _needle ??= UiKit.Tex("res://textures/hud/hud_skillcheck_layer_needle_pivot_center.png");
+        var key = UiKit.Tex(KeyLayer);
+        var c = new Vector2(Size.X / 2f, 110f); float side = 200f;
+        var tint = Attempt >= 2 ? new Color(1f, 0.75f, 0.7f) : Colors.White;
+        if (_ring != null)
+        {
+            DrawTextureRect(_ring, new Rect2(c - Vector2.One * side / 2f, Vector2.One * side), false, tint);
+            var zone = ZoneSize >= 65f ? _zone80 : _zone50;
+            float zoneScale = ZoneSize / (ZoneSize >= 65f ? 80f : 50f);
+            DrawSetTransform(c, Mathf.DegToRad(ZoneStart), Vector2.One);
+            if (zone != null && Mathf.IsEqualApprox(zoneScale, 1f, 0.05f)) DrawTextureRect(zone, new Rect2(-Vector2.One * side / 2f, Vector2.One * side), false);
+            else DrawArc(Vector2.Zero, side * 0.36f, Ang(0), Ang(ZoneSize), 24, Colors.White, 12f);
+            DrawSetTransform(c, Mathf.DegToRad(Needle), Vector2.One);
+            if (_needle != null) DrawTextureRect(_needle, new Rect2(-Vector2.One * side / 2f, Vector2.One * side), false);
+            DrawSetTransform(Vector2.Zero, 0f, Vector2.One);
+            if (key != null) DrawTextureRect(key, new Rect2(c - Vector2.One * side / 2f, Vector2.One * side), false, Armed ? Colors.White : new Color(1, 1, 1, 0.45f));
+        }
+        else
+        {
+            float r = 72f;
+            DrawArc(c, r, 0, Mathf.Tau, 64, new Color(0.85f, 0.85f, 0.85f, 0.55f), 5f);
+            DrawArc(c, r, Ang(ZoneStart), Ang(ZoneStart + ZoneSize), 24, Colors.White, 12f);
+            DrawLine(c, c + new Vector2(Mathf.Cos(Ang(Needle)), Mathf.Sin(Ang(Needle))) * (r + 10f), new Color(1f, 0.2f, 0.15f), 4f);
+        }
+        DrawString(ThemeDB.FallbackFont, new Vector2(0, c.Y - side / 2f - 8f), StrikeText, HorizontalAlignment.Center, Size.X, 18, Attempt >= 2 ? new Color(1f, 0.4f, 0.3f) : new Color(1f, 0.85f, 0.55f));
+        DrawString(ThemeDB.FallbackFont, new Vector2(0, c.Y + side / 2f + 26f), HintText,
+            HorizontalAlignment.Center, Size.X, 18, new Color(1f, 0.6f, 0.25f));
+    }
+}

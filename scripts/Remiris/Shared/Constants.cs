@@ -1,0 +1,403 @@
+using System.Collections.Generic;
+
+namespace Remiris.Shared;
+
+/// <summary>
+/// Port of the old Shared/Constants.cs. The raw values are the old-engine inch numbers from
+/// IMPLEMENTATION.md "Tunable constants"; conversion to meters happens here, once, at the port
+/// boundary (GODOT_TRANSFER.md §2: divide by 39.37). Values marked PROTOTYPE are NOT in the docs
+/// and were chosen for this test run only — tune or replace them.
+/// </summary>
+public static class Constants
+{
+    public const float InchesPerMeter = 39.37f;
+    public static float M(float inches) => inches / InchesPerMeter;
+
+    // ---- Movement (IMPLEMENTATION.md, inches / inch-per-second) ----
+    public const float WalkSpeedIn = 180f;
+    public const float RunSpeedIn = 320f;
+    public const float SprintSpeedIn = 420f;
+    public const float JumpSpeedIn = 380f;
+    public const float WallRunMinSpeedIn = 220f;
+    public const float MantleReachIn = 64f;
+    public const float GravityIn = 800f;
+    // GODOT_TRANSFER.md §2: capsule height 72, radius 16.
+    public const float CapsuleHeightIn = 72f;
+    public const float CapsuleRadiusIn = 16f;
+
+    public static readonly float WalkSpeed = M(WalkSpeedIn);           // ~4.57 m/s
+    public static readonly float RunSpeed = M(RunSpeedIn);             // ~8.13 m/s
+    public static readonly float SprintSpeed = M(SprintSpeedIn);       // ~10.67 m/s
+    public static readonly float JumpSpeed = M(JumpSpeedIn);           // ~9.65 m/s
+    public static readonly float WallRunMinSpeed = M(WallRunMinSpeedIn); // ~5.59 m/s
+    public static readonly float MantleReach = M(MantleReachIn);       // ~1.63 m
+    public static readonly float Gravity = M(GravityIn);               // ~20.32 m/s^2
+    public static readonly float CapsuleHeight = M(CapsuleHeightIn);   // ~1.83 m
+    public static readonly float CapsuleRadius = M(CapsuleRadiusIn);   // ~0.41 m
+
+    public const float WallRunDuration = 1.8f; // IMPLEMENTATION.md
+
+    // PROTOTYPE movement feel (not in docs)
+    public const float CrouchHeight = 1.2f;
+    public const float CrouchSpeedFactor = 0.5f;       // x WalkSpeed
+    // v5.7 feel pass (Oriid demo notes: "loose / blocky"): split accel / decel / turn, a bit more air control
+    public const float GroundAccel = 72f;              // m/s^2 speeding up (v5.6: 60, also used for stopping + turning)
+    public const float GroundDecel = 95f;              // m/s^2 stopping / slowing (new; was GroundAccel 60) - less slide
+    public const float GroundTurnAccel = 120f;         // m/s^2 when the stick points away from the current motion (new; was 60) - crisp turns
+    public const float GroundTurnDot = 0.3f;           // wish . velocity below this = a turn (new)
+    public const float AirAccel = 15f;                 // m/s^2 air control (v5.6: 12)
+    public const float CoyoteTime = 0.12f;
+    public const float WallRunGravityScale = 0.15f;
+    public const float WallJumpPush = 6f;              // m/s away from wall
+    public const float WallJumpUpFactor = 0.8f;        // x JumpSpeed
+    public const float MantleDuration = 0.3f;
+    public const float CameraBoomLength = 3.5f;        // m (old boom value not in the docs we have)
+
+    // ---- v5.1 movement (Oriid playtest notes; every number PROTOTYPE)
+    // Variable jump: a tap / short press is the v5 jump exactly; holding past the tap window lightens gravity while rising.
+    public const float JumpTapWindow = 0.12f;          // s: released before this = the base jump, unchanged
+    public const float JumpHoldMax = 0.45f;            // s: hold boost ends here (or at the apex, or on release)
+    public const float JumpHoldGravityScale = 0.65f;   // x gravity while the hold boost runs -> ~2.9 m apex vs 2.29 m tap
+    // Wall kick: jump off any wall while airborne; away + up. Chains between facing walls (shaft climb).
+    public const float WallKickPush = 6.5f;            // m/s away from the wall
+    public const float WallKickUpFactor = 0.95f;       // x JumpSpeed (x JumpMultiplier)
+    public const float WallKickReach = 0.4f;           // m from the capsule surface to the wall
+    public const float WallKickGrace = 0.15f;          // s after leaving a wall you can still kick off it
+    public const float WallKickControlLock = 0.2f;     // s of no air steering after a kick (so W into the wall doesn't cancel it)
+    // Sprint run-up: sprint head-on into a wall + jump = run up it and vault onto the top.
+    // ---- v6.2.1 (Oriid via Duke): head-on wall stick + hold-jump run-up
+    public const float WallRunUpMaxHeight = 6.0f;      // PROTOTYPE (Oriid canon): ledge at most this far above the feet = run up + mantle
+    public const float WallStickTime = 0.35f;          // PROTOTYPE s held on the wall at contact
+    public const float WallStickMinSpeed = 5.0f;       // PROTOTYPE m/s ground speed into the wall (walk ~4.57, run ~8.13)
+    public const float WallStickMaxAngle = 30f;        // PROTOTYPE deg off the wall normal
+    public const float WallStickRunUpSpeed = 4.5f;     // PROTOTYPE m/s up the wall while jump is held
+    public const float WallStickSlideSpeed = 1.2f;     // PROTOTYPE m/s slide down a > 6 m wall (behaviour is Oriid canon)
+    public const float RunUpSpeed = 8f;                // m/s up the wall
+    public const float RunUpMaxRise = 4.5f;            // m of feet rise; + mantle reach 1.63 = 6.13 m: the 6 m plaza terraces are the max
+    public const float RunUpFacing = 0.7f;             // head-on: -(wall normal . forward) at least this
+    // v5.7 wall catch / true vault (Oriid demo notes; PROTOTYPE values, adults only - the kid keeps the 1.2 m clamber)
+    public const float WallCatchReach = 2.5f;          // m: the wall top may be up to this far above the feet at the catch (Oriid v5.7: 2.5, was 2.4)
+    public const float WallCatchReachAhead = 0.6f;     // m beyond the capsule: how far ahead a wall can be when you press jump
+    public const float WallCatchFacing = 0.6f;         // toward the wall: -(wall normal . forward) at least this
+    public const float WallCatchSettle = 0.15f;        // s: the feet catch (you stick, no climbing yet)
+    public const float WallCatchStepTime = 0.4f;       // s per step up
+    public const float WallCatchStepSpeed = 1.5f;      // m/s average climb while stepping (pulse peaks at 2x)
+    public const float WallCatchMaxTime = 3.0f;        // s: hanging longer than this (forward released) drops you off
+    // Sprint Release-slow mode
+    public const float SprintReleaseGrace = 1f;        // s at full sprint speed after release (Oriid)
+    public const float SprintEaseTime = 0.6f;          // s easing back to run speed after that
+    // Embodiment Release-slow / two-handed swap
+    public const float EmbodiedReleaseLinger = 1f;     // s the buff lingers (fading) after release
+    public const float EmbodiedSwapOverlap = 0.7f;     // s old + new buffs overlap when the two-handed primary swaps (Oriid)
+
+    // ---- Embodied (IMPLEMENTATION.md base boost; v5 per-element buffs are Oriid's list, numbers PROTOTYPE) ----
+    public const float EmbodiedSpeedMult = 1.35f;      // base boost, every element except Luminous
+    public const float EmbodiedJumpMult = 1.5f;        // base boost, every element except Luminous / Resonant
+    public const float EmbodiedDuration = 10f;         // Oriid v5: 10 s for testing (docs: 6 s)
+    public const float EmbodiedEnergyCost = 10f;       // Oriid v5: halved from the PROTOTYPE 20
+    // Kinetic: momentum
+    public const float EmbodiedWeaponBonus = 1.25f;    // PROTOTYPE weapon damage x
+    public const float EmbodiedSwingKnockback = 12f;   // PROTOTYPE N*s per swing hit (normal swing: 3)
+    public const float SprintBargeSpeed = 4f;          // PROTOTYPE m/s given to a body the sprint barges aside (impulse = mass x this)
+    public const float SprintBargeRadius = 1.3f;       // PROTOTYPE m in front of the player
+    // Thermal: pyre
+    public const float HeatAuraRadius = 1.6f;          // PROTOTYPE m: the flammable aura ignites flammable hosts inside it
+    public const float HeatAuraTick = 0.5f;            // PROTOTYPE s between aura heat writes
+    public const float HeatTrailInterval = 0.2f;       // PROTOTYPE s between trail embers
+    public const float HeatTrailLife = 1.6f;           // PROTOTYPE s an ember lingers
+    public const float OilFlashSelfDamage = 8f;        // PROTOTYPE: the aura flashes an oiled host within 2 m -> it burns you too
+    // Electrostatic: static skin
+    public const float EmbodiedShockDamage = 6f;       // PROTOTYPE extra damage per weapon hit (and per grab attempt)
+    // Gravitational: anchor
+    public const float HeavyKnockbackTaken = 0.2f;     // PROTOTYPE x knockback / impulses on the player
+    public const float PlayerPushForce = 120f;         // PROTOTYPE N the player shoves a prop it walks into
+    public const float HeavyPushMult = 4f;             // PROTOTYPE x that shove while heavy
+    // Luminous: become light
+    public const float LightSpeedMult = 3f;            // Oriid v5.1 (was 2.5)
+    public const float LightJumpMult = 3.5f;           // Oriid v5.1 (was 3)
+    public const float WallClimbSpeed = 6f;            // PROTOTYPE m/s running up a wall
+    // Resonant: float
+    public const float FloatGravityMult = 0.55f;       // PROTOTYPE
+    public const float FloatFallGravityMult = 0.35f;   // PROTOTYPE extra drift while falling
+    public const float FloatJumpMult = 1.3f;           // PROTOTYPE (replaces the base x1.5)
+    public const float PlayerMass = 80f;               // PROTOTYPE kg: knockback impulse -> velocity
+
+    // ---- Energy / magazine / overload (IMPLEMENTATION.md) ----
+    public const float EnergyMax = 100f;
+    public const float EnergyRegen = 4f;               // per second
+    public const float OverloadThreshold = 95f;        // "overload at 95" -> Warning
+    public const float MagazineCapacity = 30f;
+    // PROTOTYPE overload ladder above the documented 95 threshold
+    public const float OverloadCritical = 120f;
+    public const float OverloadExploding = 140f;
+    public const float OverloadVentRate = 5f;          // per second, after delay
+    public const float OverloadVentDelay = 1.5f;
+    public const float OverloadDumpRadius = 5f;
+    public const float OverloadDumpImpulse = 30f;
+    public const float OverloadDumpDamage = 20f;
+    public const int StartingSpareMagazines = 4;
+
+    // ---- Combat (IMPLEMENTATION.md) ----
+    public const float AttackCooldown = 0.55f;         // full swing length in Tight stance
+    public const float StanceSwitchTime = 0.35f;
+    public const float SwingWatchdog = 2.5f;           // GODOT_TRANSFER.md: keep the 2.5s watchdog
+    public const float BaseWeaponDamage = 20f;         // PROTOTYPE (Street Cleaver stats not in docs)
+
+    // ---- v5.7 (Oriid final controller + combat rework) - every number PROTOTYPE
+    // LB / Left Ctrl context: in combat tap = parry (canon windows, StealthTuning), hold = toggle Offense / Defense
+    public const float GuardToggleHold = 0.5f;         // s holding LB in combat: Offense -> Defense
+    public const float GuardToggleBackHold = 1.2f;     // s holding LB while in Defense: back to Offense (longer, so a normal block hold keeps Defense)
+    public const float DefenseSwingSpeed = 0.85f;      // Defense: attacks a bit slower (x1/0.85 swing time), same damage
+    public const float DefenseIncomingMult = 0.70f;    // Defense: damage taken x0.7
+    public const float DefenseBlockMult = 0.25f;       // Defense + holding LB (guard up): damage taken x0.25 (adults)
+    public const float DefenseForwardMult = 0.90f;     // Defense: moving forward slightly slower
+    public const float DefenseBackSideMult = 1.20f;    // Defense: moving backwards / sideways faster
+    // B / Q dodge (tap) and two-hand (hold + trigger)
+    public const float DodgeTapMax = 0.25f;            // s: released sooner than this (no trigger) = dodge
+    public const float DodgeSpeed = 9.0f;              // m/s slide speed
+    public const float DodgeTime = 0.28f;              // s slide length (~2.5 m)
+    public const float DodgeIFrames = 0.30f;           // s invulnerable from the start of the slide
+    public const float DodgeStamina = 20f;             // stamina per dodge
+    public const float DodgeCooldown = 0.15f;          // s after a slide ends
+    // R3 / C: tap = crouch toggle, hold = prone
+    public const float ProneHold = 0.4f;               // s holding crouch -> prone
+    public const float ProneHeight = 0.55f;            // m collider height when prone (crouch 1.0)
+    public const float ProneSpeedFactor = 0.30f;       // x walk speed (very slow crawl; crouch is 0.5)
+    // light charge (Loose triggers and Tight LT): tap = quick light, hold = charged light
+    public const float LightChargeMin = 0.15f;         // under this charge a release is a normal quick light (x1.0)
+    public const float LightChargeMaxMult = 1.5f;      // damage x at a full charged light (linear from x1.0 at 15 %)
+    // unskilled dual wield control (Oriid: dual wield is a skill; v5.7 = unskilled)
+    public const float DualUnskilledTracking = 0.5f;   // a locked-on dual-wield swing turns only this fraction toward the target (single / Tight = full snap)
+    // lamps (Oriid: any damaging hit breaks a lamp)
+    public const float PowerLampBreakRadius = 1.0f;     // m around a damaging power's impact (combos x2)
+    // hotkeys
+    public const int HotkeyCount = 9;
+    // rocks (any body, held in a hand slot)
+    public const int RockStackMax = 10;                // per stack (Oriid)
+    public const float RockDamage = 5f;                // a thrown rock deals this to whatever it hits (it is a damaging hit for lamps)
+
+    // ---- v5.7 Tight moveset (was the Iron Maul combo). Base damage from ItemDatabase x grip efficiency.
+    // LMB / LT = light swing, alternating sides; RMB / RT = hold to charge a wide heavy swing, release to swing.
+    public const float MaulComboWindow = 1.0f;         // s after a light swing's strike ends: click again within this -> the next swing comes from the opposite side; later -> combo resets to swing 1
+    public const float MaulLightRecover = 0.75f;       // s recovery after every Tight light swing (Oriid: the maul combo is the Tight moveset for every weapon); no recovery cancel
+    public const float MaulLightDamageMult = 1.0f;     // light swing = the maul's base damage (32 x stance)
+    public const float MaulLightArcDeg = 110f;         // degrees: total arc the light swing hits in front of you
+    // heavy: charge time = PolarityChargeTime (shared with powers, not duplicated)
+    public const float MaulHeavyMinCharge = 0.15f;     // charge fraction: below this the heavy swing still happens but deals 0 damage
+    public const float MaulHeavyMultAtMin = 0.75f;     // damage multiplier at exactly the 15% threshold (24 dmg in Tight)
+    public const float MaulHeavyMultAtFull = 2.25f;    // damage multiplier at full charge (72 dmg in Tight, 108 in Offensive); linear in between
+    public const float MaulHeavyArcDeg = 200f;         // degrees: the wide arc (vs 110 for the light swing)
+    public const float MaulHeavyReachMult = 1.25f;     // x the light swing's reach
+    public const float MaulHeavyWindupMin = 0.18f;     // s wind-up after releasing an uncharged heavy (faster swing)...
+    public const float MaulHeavyWindupMax = 0.40f;     // ...up to this at full charge (lerp by charge)
+    public const float MaulHeavyActive = 0.30f;        // s strike window (wide sweep)
+    public const float MaulHeavyRecoverMin = 0.55f;    // s recovery after an uncharged heavy...
+    public const float MaulHeavyRecoverMax = 0.95f;    // ...up to this at full charge
+    public const float MaulHeavyStaminaMult = 1.5f;    // x the stance's swing stamina cost
+
+    // ---- Stamina (PROTOTYPE: stamina is not specified in the docs) ----
+    public const float StaminaMax = 100f;
+    public const float StaminaRegen = 20f;
+    public const float StaminaRegenDelay = 0.8f;
+    public const float SprintStaminaPerSecond = 15f;
+
+    // ---- Polarity (IMPLEMENTATION.md base costs) ----
+    public static readonly Dictionary<Polarity, float> PolarityBaseCost = new()
+    {
+        { Polarity.Kinetic, 12f },
+        { Polarity.Thermal, 15f },
+        { Polarity.Electrostatic, 14f },
+        { Polarity.Gravitational, 18f },
+        { Polarity.Luminous, 10f },
+        { Polarity.Resonant, 16f },
+        { Polarity.Aqua, 12f },        // v6 PROTOTYPE
+    };
+
+    // PROTOTYPE kinetic dump tuning
+    public const float PolarityChargeTime = 1.0f;      // seconds to full ChargePower (v5.1: slightly faster, was 1.2)
+    public const float KineticRange = 25f;
+    public const float KineticImpulseMin = 8f;         // N*s at ChargePower 0
+    public const float KineticImpulseMax = 45f;        // N*s at ChargePower 1
+
+    // ---- Five non-kinetic polarities (Build Mode step 1). Every number below is PROTOTYPE unless noted:
+    // the docs give the base costs above and the verbs (FIELD_GRAMMAR_TRIAL_PAGES.md "The Six Letters"),
+    // never ranges, durations, forces or damage.
+    public const float PolarityRange = 25f;            // PROTOTYPE v5 shared ray length (v5.1: per pair below)
+    // v5.1 ranges per pair (Oriid: Thermal slight increase, Gravitic a bit more, Radiant extreme)
+    public const float ThermalRange = 30f;
+    public const float GraviticRange = 35f;
+    public const float RadiantRange = 80f;
+    // v5.1 charge scaling: one curve on every cast's damage / heal / impulse / field radius + duration
+    public const float TapPotency = 0.5f;              // a 0 % quick tap
+    public const float FullPotency = 1.25f;            // a 100 % full charge
+
+    // Thermal (signed axis; CANON §5 "Heat and cold are one signed thermal axis")
+    public const int ThermalStepsMin = 1;              // PROTOTYPE: ladder steps per cast at 0% charge
+    public const int ThermalStepsMax = 2;              // PROTOTYPE: ladder steps per cast at 100% charge
+    public const float HeatedDuration = 8f;            // PROTOTYPE status durations (s)
+    public const float SmolderDuration = 8f;
+    public const float BurnDuration = 8f;
+    public const float ChilledDuration = 8f;
+    // Frozen = bottom of the cold ladder (art lead's pick, sheet v2 "Frozen: ice skin, slows"; pending Oriid)
+    public const float FrozenDuration = 6f;            // PROTOTYPE, thaws back to chilled
+    public const float FrozenSlowMult = 0.5f;          // PROTOTYPE: movement multiplier for anything that reads it (AI later)
+    public const float FrozenLinearDamp = 6f;          // PROTOTYPE: extra linear damping on coated rigid bodies
+    public const float SteamDuration = 3f;
+    public const float BurnDamagePerSecond = 5f;       // PROTOTYPE DOT on hosts with a HealthComponent
+    public const float BurnSpreadRadius = 1.2f;        // PROTOTYPE: "Spread on burn ticks" (BUILD_CONTEXT §7)
+    public const float StatusTickInterval = 1f;        // PROTOTYPE
+
+    // Electrostatic ("Load, spark, walk it down wet metal")
+    public const int ChargeMaxStacks = 3;              // PROTOTYPE
+    public const float ChargedDuration = 12f;          // PROTOTYPE
+    public const float SparkDamagePerStack = 15f;      // PROTOTYPE: total discharge, split across struck hosts
+    public const float ArcRange = 4f;                  // PROTOTYPE: max jump between conductive (metal / wet) hosts
+    public const int ArcMaxHops = 4;                   // PROTOTYPE
+
+    // Gravitational (FIELD_GRAMMAR formula sketch: mu in [0, pi), s = +1 well / -1 hill, F = -m grad Phi)
+    public const float GravMuMin = 0.3f;               // PROTOTYPE: mu/pi at 0% charge
+    public const float GravMuMax = 0.9f;               // PROTOTYPE: mu/pi at 100% charge (pi itself is the illegal pole)
+    public const float GravG = 60f;                    // PROTOTYPE G' (m^2/s^2 per unit mu/pi)
+    public const float GravRadius = 5f;                // PROTOTYPE field radius
+    public const float GravDuration = 3f;              // PROTOTYPE
+    public const float GravCoreRadius = 0.8f;          // PROTOTYPE: inside this, the well damps instead of pulling
+    public const float HillOperatorTax = 0.6f;         // PROTOTYPE: operator gravity x(1 + tax*mu/pi) while a hill stands
+                                                       // ("a hill ... paid by deepening some other well - often the operator")
+
+    // Luminous ("Reveal, dazzle, shroud"; light is occlusion stripped from somewhere, "including their own sight")
+    public const float FlareRadius = 8f;               // PROTOTYPE
+    public const float FlareDuration = 5f;             // PROTOTYPE
+    public const float DazzledDuration = 4f;           // PROTOTYPE
+    public const float RevealedDuration = 8f;          // PROTOTYPE
+    public const float ShroudRadius = 4f;              // PROTOTYPE
+    public const float ShroudDuration = 6f;            // PROTOTYPE
+    public const float ShroudedDuration = 1f;          // PROTOTYPE: refreshed every tick while inside
+    public const float CarelessSightPenalty = 1.5f;    // PROTOTYPE: full-charge flare dims the caster's own view (s)
+
+    // Resonant ("Tune, weld, unbind a ringing crystal"; resonant_weld / resonant_unbind on conduits)
+    public const float BoundDuration = 10f;            // PROTOTYPE: weld on a loose prop
+    public const float DetunedDuration = 10f;          // PROTOTYPE: crystal + resonant -> detune (FIELD_GRAMMAR "Phase and material")
+    public const float ConduitRingInterval = 2.5f;     // PROTOTYPE: an unbound conduit rings ("a toy and a threat")
+    public const float ConduitRingRadius = 3.5f;       // PROTOTYPE
+    public const float ConduitRingImpulse = 10f;       // PROTOTYPE N*s
+    public const float ConduitPlayerKnockback = 7f;   // PROTOTYPE v5: m/s shove on the player from a ringing conduit
+    public const float ConduitRingDamage = 3f;         // PROTOTYPE
+
+    // ---- v5 element casts (PROTOTYPE unless noted)
+    public const float FrostDpsChilled = 3f;           // frost damage/s on an ORGANIC host while chilled
+    public const float FrostDpsFrozen = 6f;            // ... while frozen
+    public const float ShockDamageMin = 10f;           // total shock damage at 0% charge (split across struck living hosts)
+    public const float ShockDamageMax = 20f;           // ... at 100% charge
+    public const float StunDuration = 1.5f;            // stunned status on living hosts
+    public const float HealMin = 15f;                  // Light heal at 0% charge
+    public const float HealMax = 30f;                  // ... at 100% charge
+    public const float HealRadius = 4.5f;              // allies within this of the aim point are healed
+    public const float RepelImpulseMin = 8f;           // Resonance push = the v4 Kinetic push numbers
+    public const float RepelImpulseMax = 45f;
+
+    // ---- v5.1 pair combos (both hands, sides of one pair; the side charged FIRST decides). PROTOTYPE, lerp by charge.
+    public const float ExplosionRadiusMin = 1.5f, ExplosionRadiusMax = 5f;
+    public const float ExplosionDamageMin = 10f, ExplosionDamageMax = 45f;
+    public const float ExplosionPushMin = 4f, ExplosionPushMax = 14f;      // m/s given to loose bodies at the centre
+    public const float MistRadiusMin = 2.5f, MistRadiusMax = 6f;
+    public const float MistDurationMin = 4f, MistDurationMax = 10f;
+    public const float MistVisibility = 0.2f;                               // detection x inside mist
+    public const float MistSeeThrough = 2.5f;                               // m: closer than this you are seen anyway
+    public const float TeleportMin = 10f;                                   // Lightstep max distance at 0 % (100 % = RadiantRange)
+    public const float BoltDamageMin = 25f, BoltDamageMax = 60f;            // total, split across everything struck
+    public const float BoltChainMin = 5f, BoltChainMax = 12f;               // m jump between targets
+    public const int BoltTargetsMin = 3, BoltTargetsMax = 8;
+    public const float CollapseRadiusMin = 4f, CollapseRadiusMax = 8f;
+    public const float CollapsePhaseMin = 0.5f, CollapsePhaseMax = 1.0f;    // s of the pull (or the trailing pull)
+    public const float BlastPushMin = 6f, BlastPushMax = 16f;               // m/s outward at the centre
+    public const float BlastDamageMin = 5f, BlastDamageMax = 25f;
+
+    // ---- v5.1 lock-on
+    public const float LockRange = 40f;
+    public const float LockConeDeg = 30f;
+    public const float LockLoseLosTime = 1f;
+    public const float LockTurnRate = 11f; /* v5.7 feel pass: was 8 */              // rad/s soft yaw / pitch toward the locked target
+
+    // ---- Body temperature test box (PROTOTYPE groundwork for weather)
+    public const float BodyTempNeutral = 37f;          // deg C
+    public const float BodyTempMin = 32f, BodyTempMax = 42f;
+    public const float BodyTempZoneRate = 0.8f;        // deg/s toward the zone's extreme
+    public const float BodyTempDriftRate = 0.4f;       // deg/s back to neutral outside zones
+    public const float BodyTempColdAt = 35f;           // at or below: cold slows
+    public const float BodyTempHotAt = 39f;            // at or above: heat drains stamina
+    public const float ColdSlowMult = 0.85f;
+    public const float HeatStaminaDrain = 4f;          // per second
+    public const float HeatAuraWarmRate = 1.6f;        // deg/s Thermal Embodied adds (beats the cold zone)
+
+    // ---- Controller (PROTOTYPE)
+    public const float JoyLookYawSpeed = 3.0f;         // rad/s at full right-stick deflection
+    public const float JoyLookPitchSpeed = 2.2f;
+    public const float NoclipSpeed = 12f;              // m/s debug fly
+
+    // ---- Inventory (ALPHA_SPRINT W2D1: 8x6 grid; weight + max weight labeled; refuse past max)
+    public const float InventoryMaxWeight = 25f;       // PROTOTYPE: kg (not in docs)
+    public const float UnarmedDamage = 5f;             // PROTOTYPE
+
+    // ---- v6 - every number PROTOTYPE
+    // Overload seal (Oriid WB-G4b: OFF for now - no failure / backfire state). Runtime flag, see FeatureFlags.
+    // Aqua (7th power, Oriid A-1 / WB-G10): sprays water, applies Wet
+    public const float AquaRange = 14f;                // m spray reach
+    public const float AquaSprayRadius = 1.6f;         // m around the impact that gets wet
+    public const float AquaDamageMin = 2f, AquaDamageMax = 6f;   // small splash damage on living targets (tap .. full)
+    public const float AquaPushMin = 1.5f, AquaPushMax = 5f;     // m/s shove on loose bodies
+    public const float WetDuration = 12f;              // s: Aqua's Wet (the old puddle-prop Wet stays permanent)
+    public const float WetArcRangeMult = 1.6f;         // Volt arc / chain reach x through Wet hosts, water and mud
+    // Aqua cross reactions (WB-G11 PROPOSED, pending Oriid - placeholders like the v5.7 twelve)
+    public const float SteamVeilRadius = 4.5f, SteamVeilDuration = 8f, SteamVeilScaldPerSec = 2f;   // sight-blocking cloud, scalds slightly
+    public const float BlackIceRadius = 4f, BlackIceDuration = 8f, BlackIceSlowMult = 0.6f;       // ice sheet: enemies slip + slow
+    public const float BlackIceSlipImpulse = 2.5f;     // m/s random slide each slip
+    public const float BlackIceSlipEvery = 0.9f;       // s between slips
+    public const float ConductiveSurgeChainMult = 1.75f;   // chain reach x on top of the Wet bonus
+    public const float PrismMistRadius = 5f, PrismMistDuration = 4f;   // dazzle + briefly reveal hide spots / items
+    public const float MaelstromRadius = 4.5f, MaelstromDuration = 3f, MaelstromPull = 6f;   // whirlpool pull (m/s) + Wet
+    public const float BreakerWaveRadius = 5f, BreakerWavePush = 9f, BreakerWaveDamage = 6f; // knockback + Wet
+    // Mud (Oriid A-4): Aqua on dirt -> mud; fire dries it back; mud slows player and enemies (canon range 5-10 %)
+    public const float MudSlowMult = 0.925f;           // 7.5 % slower
+    public const float MudWetnessPerSpray = 1f;        // a spray soaks a patch fully (wetness 0..1)
+    public const float MudDryRatePer10C = 0.02f;       // wetness lost per second per 10 deg C ambient (20 C -> 0.04/s -> ~25 s)
+    public const float MudMinDryRate = 0.005f;         // floor so cold mud still dries (very slowly)
+    public const float MudStillWetHold = 3f;           // s after the last spray it doesn't dry ("still being wetted")
+    public const float MudAt = 0.35f;                  // wetness at / above this = mud
+    public const float DefaultAmbientC = 20f;
+    // Charge-and-cancel (Oriid A-9): a Tight charge holds indefinitely, no stamina drain at max; a stealth-key tap (RB / Left Ctrl, t75u) cancels free
+    // (binding: InputActions.ChargeCancel - the one place)
+    // Skills / attributes (alpha foundation, Nov 3 canon + A-2..A-7)
+    public const float XpAir = 0.05f, XpDummy = 0.25f, XpEnemy = 1.0f, XpTeacher = 1.5f;   // x per use by target
+    public const float XpPerUse = 10f;                 // base XP of one clean use
+    public const float XpStatBonusPerPoint = 0.02f;    // x(1 + 0.02 per main-stat point above 10), capped
+    public const float XpStatBonusCap = 2.0f;
+    public const float XpDominantHand = 1.25f, XpOffHand = 1.0f;   // A-5
+    public static readonly float[] SkillLevelXp = { 0, 10, 30, 60, 100, 150, 220, 300, 400, 520, 660 };   // XP to reach level 1..10 (index = level)
+    public const int SkillDiscoverMax = 5;             // levels 1-5 discovered (weaker), 5-10 full (WB-G7)
+    public const float DiscoveredPotencyAt1 = 0.6f;    // a discovered skill's strength at level 1, rising to 1.0 at level 5
+    public const int RevealBlackGap = 20, RevealFullGap = 5;   // A-6 three-tier reveal (attribute points short)
+    public const float DualSkillFactorPerLevel = 0.03f; // dual wield efficiency +3 % of the unskilled value per level
+    public const float DualTrackingPerLevel = 0.05f;   // lock-on tracking +0.05 per level (0.5 -> 1.0 at 10)
+    public const int AttributeStart = 10;              // every attribute's starting base value (0-100 scale)
+    // Debug room / Muster Yard (phase 1 core + v6.2.1 districts)
+    public const float DebugRoomSize = 40f;            // m square, 1 m grid (Systems Hub core)
+    public const float DuelRingRadius = 6f;
+    public const float MusterWallRunStripHeight = 4.5f; // PROTOTYPE adult wall-run strip in Parkour Gym
+    public const float MusterWallRunStripLength = 12f;  // PROTOTYPE
+    // HUD v3.3.1 efficiency pips: < 0.70 = 0, 0.70-0.89 = 1, 0.90-1.04 = 2, >= 1.05 = 3
+    public const float PipOne = 0.70f, PipTwo = 0.90f, PipThree = 1.05f;
+    // v6 pad remap (Oriid t75u): lock-on magnet + switching, stealth-key double tap. All PROTOTYPE.
+    public const float LockMagnetStrength = 1.0f;      // x LockTurnRate: how hard the view is pulled to the locked target
+    public const float LockAimAssist = 0.2f;           // mouse yaw damping while locked (light aim assist toward the target)
+    public const float LockSwitchStick = 0.8f;         // right-stick deflection that counts as a flick toward another target
+    public const float LockSwitchMousePx = 120f;       // mouse travel (px, decaying) that counts as a hard move
+    public const float LockSwitchMouseWindow = 0.15f;  // s - the mouse travel decays over this window
+    public const float LockSwitchCooldown = 0.35f;     // s between switches (no flicker)
+    // ---- v6.2.1 (Oriid pt87u / t88u): light / heavy syncs
+    public const float LightSyncMaxDualHold = 1.0f; // PROTOTYPE (Oriid canon, t89u): both hands charging together <= 1.0 s at the first release = LIGHT sync, longer = HEAVY
+    public const float PlaceholderHeavyScale = 1.5f;    // PROTOTYPE: PLACEHOLDER heavies = the light effect x1.5 strength / radius
+    public const float LightningStrikeDamageMin = 45f, LightningStrikeDamageMax = 90f;   // PROTOTYPE heavy Volt + Dawnlight: main target
+    public const float LightningStrikeSplash = 2f;      // PROTOTYPE m splash radius
+    public const float LightningStrikeSplashMult = 0.35f; // PROTOTYPE x main damage on splashed foes
+    public const float StealthDoubleTapWindow = 0.3f;  // s between two stealth-key taps = crouch toggle
+}

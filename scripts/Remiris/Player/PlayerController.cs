@@ -1,0 +1,832 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Remiris.Audio;
+using Remiris.AI;
+using Remiris.Characters;
+using Remiris.Combat;
+using Remiris.Core;
+using Remiris.Field;
+using Remiris.Inventory;
+using Remiris.Items;
+using Remiris.Movement;
+using Remiris.Shared;
+using Remiris.UI;
+using Remiris.Tuning;
+
+namespace Remiris.Player;
+
+/// <summary>
+/// Owner input via the Input Map -> movement, stance combat, the two hands, energy (IMPLEMENTATION.md player scene nodes).
+///
+/// v5 HAND MAPPING (the one place buttons meet hands):
+///   HandLeft  (LMB / LT) -> whatever the LEFT hand holds   (default: the weapon -> swing)
+///   HandRight (RMB / RT) -> whatever the RIGHT hand holds  (default: a Remiris focus -> hold to charge, release to cast)
+///   A two-handed weapon (Iron Maul) fills both hands: LMB light swing (alternating), RMB hold = charged heavy; Alt+LMB/RMB cast (v5.7).
+///   Element selection (wheel / Q / Z, MMB / G, radial R) acts on the RIGHT hand; hold Alt or hold LMB to act on the LEFT.
+///   Releasing both foci within 0.25 s = a dual cast (PolarityCaster).
+/// v5.1: the PRIMARY hand (settings, Right by default) picks the pair; the other focus hand holds the opposite side.
+///   Selection (wheel / Q / Z, MMB / G, radial R) always changes the primary. Dual release = the pair's combo.
+///   Sprint and Embodiment follow the Toggle / Hold / Release-slow settings. T / R3 = lock-on. F4 = settings.
+/// </summary>
+public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealthTarget
+{
+    // ------------------------------------------------------------------ v5.2 Prologue: child mode + stealth target
+    /// <summary>v5.2 powerless child (Prologue): no powers, no fighting, x0.7 speed, x0.75 jump, smaller body (PROTOTYPE).</summary>
+    public bool ChildMode { get; private set; }
+    /// <summary>When set and it returns true, death is handled by someone else (the Prologue restarts at a checkpoint).</summary>
+    public System.Func<bool> DeathOverride;
+    public int ChildRefusals { get; private set; }
+    public int TimesCaught { get; private set; }
+    float _landNoise;
+    bool _wasAirborne;
+    float _airTime;
+    Node3D IStealthTarget.Body => this;
+    public Vector3 SensePoint => GlobalPosition + Vector3.Up * (ChildMode ? (Movement.IsCrouching ? StealthTuning.ChildCrouchSensePoint : StealthTuning.ChildSensePointHeight)
+        : Movement.IsCrouching ? 0.6f : 1.25f);
+    /// <summary>Hidden = crouched with the feet inside a hide spot (stall / footing / dais lip / fountain rim).</summary>
+    public bool Hidden => Movement.IsCrouching && HideSpot.At(GlobalPosition) != null;
+    /// <summary>v5.5.1 stealth hold (Left Ctrl; v5.6 pad: hold LB): silent movement, MGS Delta style. Kid = normal
+    /// speed; adult = slowed to walk speed (the old Walk action). Replaces held breath.</summary>
+    public bool StealthHeld { get; private set; }
+    public int StealthHolds { get; private set; }
+    public bool Catchable => !Health.IsDead && !DebugSettings.Noclip && !DebugSettings.GodMode;
+    /// <summary>Hearing radius this frame (PROTOTYPE): sprint 16 m, run 8, walk 4.5, landing 6, child clamber 4.5, still 0.
+    /// v5.5: no crouch tier - crouching is not a way to move quietly (moving cancels it; a forced crawl out counts as walking).</summary>
+    public float NoiseRadius
+    {
+        get
+        {
+            float n = 0f;
+            float sp = Movement.HorizontalSpeed;
+            if (sp > 0.4f)
+                n = Movement.IsCrouching ? StealthTuning.NoiseWalk : Movement.IsSprinting ? StealthTuning.NoiseSprint
+                  : StealthTuning.NoiseRun;
+            if (_landNoise > 0f) n = Mathf.Max(n, StealthTuning.NoiseLand);
+            if (ChildMode && Movement.State == MoveState.Mantle) n = StealthTuning.ChildClimbNoise;   // v5.5 clamber (as loud as walking)
+            if (StealthHeld && !(ChildMode && Movement.IsSprinting && !StealthTuning.StealthCancelsSprintChild)) n = StealthTuning.StealthNoise;   // v5.5.1 stealth hold: silent (v5.6 B39: a sprinting kid is as loud as any sprint)
+            return n;
+        }
+    }
+    /// <summary>v5.3: stunned by a Thrall lunge (no input) - the only time a Thrall can grab.</summary>
+    public float StunT { get; private set; }
+    public bool Stunned => StunT > 0f;
+    public bool Sprinting => Movement.IsSprinting;
+    public bool IsHeld => Grabbed;
+    /// <summary>STUB (Oriid L, not built): Heroic / Infamous is a RUNNING standing that shifts over the whole game and never
+    /// locks: -1 = fully Infamous .. 0 = neutral .. +1 = fully Heroic. Never a bool or a one-time flag (nothing is set after
+    /// the Festival attack). Shift it with ShiftStanding; the system that reads it comes later.</summary>
+    public float Standing;
+    public void ShiftStanding(float delta) => Standing = Mathf.Clamp(Standing + delta, -1f, 1f);
+    /// <summary>v5.3: held by a Thrall (the director runs the escape prompt and pins the body).</summary>
+    public bool Grabbed;
+    /// <summary>v5.4: input locked while the director's cutscene plays.</summary>
+    public bool CutsceneLock;
+    public void Stun(float seconds) => StunT = Mathf.Max(StunT, seconds);
+    public void ClearStun() => StunT = 0f;
+    /// <summary>v5.3: when set and it returns true, an enemy hit is handled by someone else (the Festival run counts hits).</summary>
+    public System.Func<float, Vector3, Node, bool> HitOverride;
+    /// <summary>v5.3 hit stagger: no move / jump input while it runs.</summary>
+    public float StaggerT { get; private set; }
+    /// <summary>v5.3: the body blinks while this is above 0 (post-hit invulnerability, driven by the run director).</summary>
+    public float BlinkT;
+    public void Stagger(float seconds, Vector3 knockback)
+    {
+        StaggerT = Mathf.Max(StaggerT, seconds);
+        if (Movement.IsCrouching) Velocity = new Vector3(Velocity.X, 0f, Velocity.Z);
+        ApplyKnockback(knockback);
+    }
+    public void TakeHit(float damage, Vector3 knockback, Node source)
+    {
+        if (HitOverride != null && HitOverride(damage, knockback, source)) return;
+        // v5.7: dodge i-frames, the timed parry (context tap in combat) and the Defense guard
+        if (Invulnerable) { DodgedHits++; Post("Dodged!"); return; }
+        if (ParryReady && InCombat) { Parries++; SinceBlockPress = 99f; AudioHooks.Play("parry"); Post("PARRY!"); (source as EnemyAI)?.Parried(StealthTuning.ParryStagger); return; }
+        if (IsBlocking) { GuardBlocks++; damage *= Constants.DefenseBlockMult; knockback *= 0.4f; AudioHooks.Play("block"); Post("Guarded"); }
+        Health.Damage(damage, source);
+        ApplyKnockback(knockback);
+    }
+    public void NoteCaught() => TimesCaught++;
+
+    public void SetChildMode(bool on)
+    {
+        if (ChildMode == on) return;
+        ChildMode = on;
+        var vis = GetNodeOrNull<Node3D>("Visual");
+        if (vis != null) vis.Scale = Vector3.One * (on ? StealthTuning.ChildVisualScale : 1f);
+        Cam?.SetChildView(on);   // v5.3: the camera drops to child height
+        // v5.5 child body: child capsule + 1.2 m ledge reach, parkour locked, crouch only inside a hide spot (moving cancels it)
+        Movement.SetChildBody(on);
+        Movement.CrouchGate = on && StealthTuning.ChildCrouchOnlyInHideSpot ? () => HideSpot.At(GlobalPosition) != null : null;
+        if (!on) { Aiming = false; }
+        if (on)
+        {
+            if (Caster.IsCharging) Caster.CancelCharge();
+            if (Embodied.Active) Embodied.Deactivate();
+            Lock?.Release("child mode");
+            ApplyKidParkour();
+        }
+        if (Inventory?.TwoHandedEquipped == true) Inventory.TwoHand(Inventory.TwoHandFrom.Value);
+        Post(on ? "Child mode ON - no powers. Crouch (C / double tap RB) only inside hide spots; hold Left Ctrl / RB to move silently." : "Child mode OFF");
+    }
+    void ChildRefuse() { ChildRefusals++; Refuse("You're a child - no powers. Hide, or throw a rock."); }
+
+    [Export] public float MouseSensitivity = 0.0025f;
+
+    public HealthComponent Health { get; private set; }
+    public StaminaComponent Stamina { get; private set; }
+    public RemirisEnergy Energy { get; private set; }
+    public PolarityCaster Caster { get; private set; }
+    public StanceCombat Combat { get; private set; }
+    public ParkourMovement Movement { get; private set; }
+    public EmbodiedRemiris Embodied { get; private set; }
+    public RemirisCamera Cam { get; private set; }
+    public RemirisHud Hud { get; private set; }
+    public InventoryComponent Inventory { get; private set; }
+    public EquipmentVisuals Gear { get; private set; }
+    public BodyTemperature Temperature { get; private set; }
+    public DebugMenu DebugUi { get; private set; }
+    public TuningPanel TuningUi { get; private set; }
+    public SettingsMenu SettingsUi { get; private set; }
+    public PauseMenu PauseUi { get; private set; }
+    public bool PauseOpen => PauseUi != null && PauseUi.IsOpen;
+    public LockOn Lock { get; private set; }
+    /// <summary>v5.1 stealth: standing in a mist cloud (Detection) - future enemies lose track of you.</summary>
+    public bool Concealed => Detection.InMist(GlobalPosition + Vector3.Up);
+    public Remiris.Feedback.CombatFeedback Feedback { get; private set; }
+    public bool InventoryOpen => Hud?.Inventory != null && Hud.Inventory.IsOpen;
+    public bool DebugMenuOpen => DebugUi != null && DebugUi.IsOpen;
+    public bool TuningOpen => TuningUi != null && TuningUi.IsOpen;
+    public bool SettingsOpen => SettingsUi != null && SettingsUi.IsOpen;
+    bool MenuOpen => InventoryOpen || DebugMenuOpen || TuningOpen || SettingsOpen;
+
+    /// <summary>Last HUD-worthy message from any subsystem.</summary>
+    public string LastMessage { get; private set; } = "";
+    public float LastMessageAge { get; private set; } = 99f;
+    public bool HelpVisible { get; set; } = true;
+
+    // ---- telemetry for tests ----
+    public Vector3 LastKnockback { get; private set; }
+    public int BargeCount { get; private set; }
+    public float PushImpulseTotal { get; private set; }
+    public int GrabAttempts { get; private set; }
+    public int GrabsResisted { get; private set; }
+    public int BlockedActions { get; private set; }
+    public Hand LastSwingHand { get; private set; } = Hand.Left;
+    public int EmbodiedWeaponProcs { get; private set; }
+    public int EmbodiedEndedEarly { get; private set; }
+    public int LockFacings { get; private set; }
+
+    readonly Dictionary<string, bool> _prev = new();
+    readonly Dictionary<ulong, float> _bargeCooldown = new();
+    Vector3 _spawnPos;
+    float _spawnYaw;
+    float _respawnTimer = -1f;
+    uint _layer, _mask;
+    bool _noclipApplied;
+    Hand _pickerHand = Hand.Right;
+    bool _embHeldActivation;
+
+    public static EquipSlot SlotOf(Hand h) => h == Hand.Left ? EquipSlot.LeftHand : EquipSlot.RightHand;
+    public static string ActionOf(Hand h) => h == Hand.Left ? InputActions.HandLeft : InputActions.HandRight;
+    public ItemInstance HeldIn(Hand h) => Inventory?.Equipped(SlotOf(h));
+    public bool HandHasWeapon(Hand h) => HeldIn(h)?.Def.Category == ItemCategory.Weapon;
+    /// <summary>v5.7 (Oriid demo notes): powers are always equipped (no focus item). The RIGHT power casts on RMB / RT
+    /// always; the LEFT power casts on LMB / LT while no weapon is drawn (with a weapon, LMB swings; Alt + LMB casts the
+    /// left power). The kid (Prologue) has no powers.</summary>
+    /// <summary>v5.7 (Oriid final): a hand casts its power when its slot is EMPTY (no weapon / item) and it is not
+    /// two-handing. The kid has no powers unless F2 > Child mode options > Kid has powers.</summary>
+    public bool HandCanCast(Hand h) => PowersAllowed && (Inventory == null || (Inventory.Equipped(SlotOf(h)) == null && !Inventory.TwoHandedEquipped));
+    /// <summary>v5.7: a weapon is two-handed (Tight grip) - LT light combo, RT charged heavy.</summary>
+    public bool MaulDrawn => Inventory?.TwoHandedEquipped == true;
+    /// <summary>Mouse wheel / D-pad selection acts on the primary hand; Alt + wheel picks for the secondary.</summary>
+    public Hand SelectionHand => Held(InputActions.LeftHandMod) ? Caster.SecondaryHand : Caster.PrimaryHand;
+
+    public override void _Ready()
+    {
+        AddToGroup("player");
+        Health = GetNode<HealthComponent>("HealthComponent");
+        Stamina = GetNode<StaminaComponent>("StaminaComponent");
+        Energy = GetNode<RemirisEnergy>("RemirisEnergy");
+        Caster = GetNode<PolarityCaster>("PolarityCaster");
+        Combat = GetNode<StanceCombat>("StanceCombat");
+        Movement = GetNode<ParkourMovement>("ParkourMovement");
+        Embodied = GetNode<EmbodiedRemiris>("EmbodiedRemiris");
+        Cam = GetNode<RemirisCamera>("CameraRig");
+        Hud = GetNodeOrNull<RemirisHud>("Hud");
+        _layer = CollisionLayer; _mask = CollisionMask;
+
+        Movement.Setup(this, GetNode<CollisionShape3D>("CollisionShape3D"), GetNode<Node3D>("Visual"));
+        Cam.Setup(this);
+        Combat.Setup(this, Stamina, GetNodeOrNull<Node3D>("Visual/WeaponPivot"));
+        Caster.Setup(this, Energy, () => Cam.Camera);
+        Caster.HandCanCast = HandCanCast;
+        Combat.DominantRight = () => Caster.PrimaryHand == Hand.Right;
+        Remiris.Skills.Skills.DominantHand = () => Caster.PrimaryHand;   // v6 A-5   // v5.7: maul dominant hand = the primary hand setting
+        Caster.TeleportOwner = p => { Movement.Teleport(p, Rotation.Y); };
+        Embodied.Setup(this, GetNode<Node3D>("Visual"));
+        Lock = new LockOn { Name = "LockOn" };
+        AddChild(Lock);
+        Lock.Setup(this, () => Cam.Camera);
+        Caster.LockTarget = () => Lock.Target;
+        // v5.1: the power changed while embodied -> one-handed switches now, two-handed overlaps old + new for 0.7 s
+        Caster.OnSelected += el =>
+        {
+            if (!Embodied.Active) return;
+            bool two = HandCanCast(Hand.Left) && HandCanCast(Hand.Right);   // v5.7: both powers live (no weapon drawn) = two-handed overlap
+            if (Embodied.SwapTo(el, two ? Constants.EmbodiedSwapOverlap : 0f))
+                Post(two ? $"Embodied shifts to {Embodied.BuffName} (primary hand) - {Elements.Name(Embodied.Previous)} fades over {Constants.EmbodiedSwapOverlap:0.0}s" : $"Embodied now {Embodied.BuffName}");
+        };
+        Hud?.Picker?.Setup(Caster);
+        if (Hud?.Hotkeys != null) Hud.Hotkeys.Entry = HotkeyWedge;
+
+        // Inventory (BUILD_CONTEXT §7): the weapon hand drives StanceCombat stats; a focus in a hand lets that hand cast.
+        Inventory = GetNode<InventoryComponent>("InventoryComponent");
+        Inventory.WeaponChanged += w => { Combat.ApplyWeapon(w?.Def); };
+        Inventory.HandsChanged += () =>
+        {
+            if (Inventory.TwoHandedEquipped) Post($"Equipped {Inventory.LeftHand.Def.Name} (two-handed)");
+            else Post($"L: {HeldIn(Hand.Left)?.Def.Name ?? "empty"}   R: {HeldIn(Hand.Right)?.Def.Name ?? "empty"}");
+        };
+        Inventory.MagazineChanged += m =>
+        {
+            if (m == null) { Post("Crystal stowed"); return; }
+            Caster.Select(m.Def.MagazinePolarity);
+            Post($"Crystal: {m.Def.Name} -> {Elements.Label(m.Def.MagazinePolarity)}");
+        };
+        Inventory.ConsumableUsed += (i, _) =>
+        {
+            var d = i.Def;
+            if (d.Effect == ConsumableEffect.RestoreEnergy) Energy.Restore(d.EffectAmount);
+            if (d.Effect == ConsumableEffect.HealAndStamina) { Health.Heal(d.EffectAmount); Stamina.Restore(d.EffectAmount2); }
+            Post($"Used {d.Name} ({Inventory.CountOf(d.Id)} left)");
+        };
+        Inventory.UseBlocked = () => Embodied.Intangible ? "Intangible - you are light, you can't hold anything" : null;
+        Gear = new EquipmentVisuals { Name = "Gear" };
+        GetNode<Node3D>("Visual").AddChild(Gear);
+        Gear.FocusColor = h => PolarityVisuals.Color(Caster.SelectedFor(h));
+        Gear.HandPower = h => HandCanCast(h) && Inventory?.Equipped(SlotOf(h)) == null;   // v5.7: power orb in a free, live hand
+        Gear.Setup(GetNode<Node3D>("Visual/WeaponPivot"), Inventory);
+        Inventory.LoadDefault();
+        Feedback = new Remiris.Feedback.CombatFeedback { Name = "CombatFeedback" };
+        AddChild(Feedback);
+        Feedback.Setup(this);
+        Hud?.Inventory?.Setup(Inventory);
+
+        Temperature = new BodyTemperature { Name = "BodyTemperature" };
+        AddChild(Temperature);
+        Temperature.Setup(this, Stamina, Embodied);
+        DebugUi = new DebugMenu { Name = "DebugMenu" };
+        TuningUi = new TuningPanel { Name = "TuningPanel" };
+        AddChild(DebugUi);
+        AddChild(TuningUi); TuningUi.Setup(this);
+        DebugUi.Setup(this);
+        SettingsUi = new SettingsMenu { Name = "SettingsMenu" };
+        AddChild(SettingsUi);
+        PauseUi = new PauseMenu { Name = "PauseMenu", SettingsUi = SettingsUi };   // v5.6 Esc / Start
+        AddChild(PauseUi);
+        SettingsUi.OpenSaveSlots += () => { if (PauseUi.IsOpen) { SettingsUi.Close(); PauseUi.Slots.Open(SaveSlotsScreen.Mode.Load); } };
+        PauseUi.Resumed += () => { if (CanCapture) Input.MouseMode = Input.MouseModeEnum.Captured; };
+
+        Health.IncomingMultiplier = () => Combat.Profile.IncomingDamageMult;
+        Health.Invulnerable = () => DebugSettings.GodMode || Embodied.Intangible || Invulnerable;   // v5.7: dodge i-frames
+        Health.OnDeath += _ => { if (DeathOverride != null && DeathOverride()) return; Post("You went down - respawning"); _respawnTimer = 2f; };
+        Combat.ExtraDamageMult = () => Embodied.WeaponDamageMult;
+        Combat.HitImpulse = () => Embodied.SwingKnockback;
+        Combat.OnHit += OnWeaponHit;
+        WireV6Skills();
+        Caster.OnMessage += Post;
+        Combat.OnMessage += Post;
+        Energy.OnOverloadStateChanged += s => { if (s != OverloadState.Safe) Post($"Overload: {s}"); };
+
+        _spawnPos = GlobalPosition;
+        _spawnYaw = Rotation.Y;
+
+        if (CanCapture) Input.MouseMode = Input.MouseModeEnum.Captured;
+    }
+
+    public void Post(string m) { if (string.IsNullOrEmpty(m)) return; LastMessage = m; LastMessageAge = 0f; }
+
+    // ------------------------------------------------------------------ Embodied weapon procs
+    void OnWeaponHit(Node target, float dmg)
+    {
+        var host = Remiris.World.StatusHost.FindOn(target);
+        if (Embodied.FlameWeapon && host != null) { host.Apply(Remiris.World.StatusIds.HeatWrite); EmbodiedWeaponProcs++; }
+        if (Embodied.ShockWeapon && host != null)
+        {
+            host.Apply(Remiris.World.StatusIds.Stunned); if (host.IsStunned) EmbodiedWeaponProcs++;
+            HealthComponent.FindOn(target)?.Damage(Constants.EmbodiedShockDamage, this);
+        }
+    }
+
+    // ------------------------------------------------------------------ hooks for other actors
+    /// <summary>Knockback from the world (conduit ring, explosions, future enemies). Gravitational Embodied: x0.2.</summary>
+    public void ApplyKnockback(Vector3 impulse)
+    {
+        if (DebugSettings.Noclip) return;
+        var v = impulse * Embodied.KnockbackTakenMult;
+        LastKnockback = v;
+        Velocity += v;
+    }
+
+    /// <summary>Grab hook for future grapplers. Returns true when the grab lands. Volt (Electrostatic) Embodied and
+    /// Luminous intangibility are immune.</summary>
+    public bool TryGrab(Node attacker)
+    {
+        GrabAttempts++;
+        if (Embodied.GrabImmune || Embodied.Intangible)
+        {
+            GrabsResisted++;
+            Post(Embodied.GrabImmune ? $"Static skin - {attacker?.Name ?? "it"} can't hold you" : "Intangible - nothing to grab");
+            return false;
+        }
+        return true;
+    }
+
+    // ------------------------------------------------------------------ input events
+    // ---- v5.7 bug fix: the mouse wheel sends press + release in the same frame, so polling Input.IsActionPressed in
+    // _PhysicsProcess almost never saw it. Wheel-bound actions (PairNext / PairPrev) are now queued as EVENTS here and
+    // consumed in physics; the poll still covers Input.ActionPress (tests) without double-counting an event press.
+    static readonly string[] EventQueuedActions = { InputActions.PairNext, InputActions.PairPrev };
+    readonly Dictionary<string, int> _queuedSteps = new();
+    readonly HashSet<string> _eventPressSeen = new();
+    public int WheelStepsQueued { get; private set; }
+    void QueueActionEvents(InputEvent e)
+    {
+        foreach (var a in EventQueuedActions)
+        {
+            if (!e.IsActionPressed(a) || e.IsEcho()) continue;
+            _queuedSteps[a] = _queuedSteps.GetValueOrDefault(a) + 1;
+            _eventPressSeen.Add(a);
+            if (e is InputEventMouseButton) WheelStepsQueued++;
+        }
+    }
+    /// <summary>Presses of an event-queued action this physics frame: queued events + a polled edge not already seen as an event.</summary>
+    int TakeSteps(string a)
+    {
+        int n = _queuedSteps.GetValueOrDefault(a);
+        _queuedSteps[a] = 0;
+        bool polled = Pressed(a);
+        if (polled && !_eventPressSeen.Contains(a)) n++;
+        if (polled || !Input.IsActionPressed(a)) _eventPressSeen.Remove(a);
+        return n;
+    }
+
+    public override void _UnhandledInput(InputEvent e)
+    {
+        bool pickerOpen = Hud?.Picker != null && Hud.Picker.IsOpen;
+        if (!pickerOpen && !MenuOpen) QueueActionEvents(e);
+        if (e.IsActionPressed(InputActions.DebugMenu) && SettingsOpen) { ToggleSettings(); return; }
+        if (e.IsActionPressed(InputActions.DebugMenu) && DebugUi != null && !pickerOpen) { ToggleDebugMenu(); return; }
+        if (e.IsActionPressed(InputActions.Settings) && SettingsUi != null && !pickerOpen) { ToggleSettings(); return; }
+        if (e is InputEventMouseMotion && (pickerOpen || MenuOpen)) { /* wheel uses it in _Input; menus use the mouse */ }
+        else if (e is InputEventMouseMotion mm && Input.MouseMode == Input.MouseModeEnum.Captured)
+        {
+            float ms = MouseSensitivity * GameOptions.MouseSens;   // v5.6 Settings > Camera (mouse sensitivity, invert Y)
+            if (Lock.Locked) LockMouseAccum += mm.Relative;   // v6: a hard mouse move switches the lock
+            RotateY(-mm.Relative.X * ms * (Lock.Locked ? 1f - LiveTuning.LockAimAssist : 1f));
+            Cam.AddPitch(-mm.Relative.Y * ms * (GameOptions.InvertYMouse ? -1f : 1f));
+        }
+        else if (e is InputEventMouseButton mb && mb.Pressed && !MenuOpen && Input.MouseMode != Input.MouseModeEnum.Captured && CanCaptureNow)
+        {
+            Input.MouseMode = Input.MouseModeEnum.Captured;
+        }
+        if (e.IsActionPressed(InputActions.ReleaseMouse))
+        {   // v5.6: Esc / Start = back out of a panel, else Pause
+            if (SettingsOpen) ToggleSettings();
+            else if (TuningOpen) { TuningUi.Close(); if (CanCapture) Input.MouseMode = Input.MouseModeEnum.Captured; }
+            else if (DebugMenuOpen) ToggleDebugMenu();
+            else if (InventoryOpen) ToggleInventory();
+            else if (PauseUi != null && !pickerOpen) { if (Caster.IsCharging) Caster.CancelCharge(); PauseUi.Open(); }
+            else Input.MouseMode = Input.MouseModeEnum.Visible;
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+        if (e.IsActionPressed(InputActions.Inventory) && Hud?.Inventory != null && !pickerOpen && !DebugMenuOpen) ToggleInventory();
+        if (e.IsActionPressed(InputActions.ToggleShake))
+        {
+            Remiris.Feedback.FeedbackSettings.ShakeEnabled = !Remiris.Feedback.FeedbackSettings.ShakeEnabled;
+            Remiris.Audio.AudioHooks.Play("toggle");
+            Post($"Camera shake {(Remiris.Feedback.FeedbackSettings.ShakeEnabled ? "ON" : "OFF")} (F7, saved)");
+        }
+        // v5.7 hotkeys 1-9: hover (inventory / power wheel) + number = set; otherwise use
+        for (int n = 1; n <= Constants.HotkeyCount; n++)
+            if (e.IsActionPressed(InputActions.Hotkey(n)) && !e.IsEcho() && !DebugMenuOpen && !SettingsOpen) { HotkeyKey(n); GetViewport().SetInputAsHandled(); return; }
+        if (MenuOpen) return;   // W2D1-03: no element / help hotkeys while a panel is open
+        if (e.IsActionPressed(InputActions.HotkeyRadial) && Hud?.Hotkeys != null && !pickerOpen) Hud.Hotkeys.Open();
+        // v6 (Oriid t75u): D-pad up TOGGLES the hotkey wheel (press = open, press again = close); A / RT / LMB picks + closes
+        if (e.IsActionPressed(InputActions.HotkeyWheelToggle) && Hud?.Hotkeys != null && !pickerOpen)
+        {
+            if (Hud.Hotkeys.IsOpen) { Hud.Hotkeys.Close(); HotkeyToggleOpen = false; } else { Hud.Hotkeys.Open(); HotkeyToggleOpen = true; }
+            GetViewport().SetInputAsHandled(); return;
+        }
+        if (HotkeyToggleOpen && Hud?.Hotkeys != null && Hud.Hotkeys.IsOpen && (e.IsActionPressed(InputActions.Jump) || e.IsActionPressed(InputActions.HandRight)))
+        {
+            int k = Hud.Hotkeys.Close(); HotkeyToggleOpen = false; if (k >= 0) ActivateHotkey(k + 1);
+            GetViewport().SetInputAsHandled(); return;
+        }
+        if (e.IsActionReleased(InputActions.HotkeyRadial) && Hud?.Hotkeys != null && Hud.Hotkeys.IsOpen) { int k = Hud.Hotkeys.Close(); if (k >= 0) ActivateHotkey(k + 1); }
+        if (e.IsActionPressed(InputActions.PolarityRadial) && Hud?.Picker != null && !Caster.IsCharging && PowersAllowed)
+        {
+            _pickerHand = SelectionHand;
+            Hud.Picker.Open(_pickerHand);
+        }
+        // v5.7 (Oriid demo notes): while the wheel is open, hover a power and click: RMB / RT = right hand, LMB / LT = left hand
+        if (pickerOpen && (e.IsActionPressed(InputActions.HandRight) || e.IsActionPressed(InputActions.HandLeft)))
+        {
+            var hand = e.IsActionPressed(InputActions.HandRight) ? Hand.Right : Hand.Left;
+            var hov = Hud.Picker.Hovered;
+            if (hov >= 0)
+            {
+                var el = PolarityPicker.ElementAt(hov);
+                if (PutPowerInHand(el, hand)) { Hud.Picker.NoteAssigned(hand, el); Remiris.Audio.AudioHooks.Play("polarity_select"); }
+                else Post($"{Elements.Name(el)} is locked");
+            }
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+        if (e.IsActionReleased(InputActions.PolarityRadial) && pickerOpen)
+        {
+            bool clicked = Hud.Picker.ClickAssigns > 0;
+            var pick = Hud.Picker.Close();
+            if (clicked || _wheelHotkeyed) pick = null;   // the clicks / hotkey already assigned; releasing R just closes the wheel
+            _wheelHotkeyed = false;
+            if (pick.HasValue && !Caster.Select(pick.Value, _pickerHand)) Post($"{Elements.Name(pick.Value)} is locked");
+            else if (pick.HasValue) Remiris.Audio.AudioHooks.Play("polarity_select");
+        }
+        if (e.IsActionPressed(InputActions.ToggleHelp)) HelpVisible = !HelpVisible;
+    }
+
+    /// <summary>While the element wheel is open, mouse motion points at a wedge instead of turning the camera.
+    /// Done in _Input so HUD controls can't swallow the motion first.</summary>
+    public override void _Input(InputEvent e)
+    {
+        if (e is InputEventMouseMotion pm && Hud?.Picker != null && Hud.Picker.IsOpen)
+        {
+            Hud.Picker.Feed(pm.Relative);
+            GetViewport().SetInputAsHandled();
+        }
+        else if (e is InputEventMouseMotion hm && Hud?.Hotkeys != null && Hud.Hotkeys.IsOpen)
+        {
+            Hud.Hotkeys.Feed(hm.Relative);
+            GetViewport().SetInputAsHandled();
+        }
+    }
+
+    bool CanCapture => DisplayServer.GetName() != "headless" && System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--no-capture") < 0;
+    bool CanCaptureNow => DisplayServer.GetName() != "headless";
+
+    public void ToggleInventory()
+    {
+        Hud.Inventory.Toggle();
+        Remiris.Audio.AudioHooks.Play(Hud.Inventory.IsOpen ? "ui_open" : "ui_close");
+        if (Hud.Inventory.IsOpen) { if (Caster.IsCharging) Caster.CancelCharge(); Input.MouseMode = Input.MouseModeEnum.Visible; }
+        else if (CanCapture) Input.MouseMode = Input.MouseModeEnum.Captured;
+    }
+
+    public void ToggleDebugMenu()
+    {
+        if (InventoryOpen) ToggleInventory();
+        if (TuningOpen) TuningUi.Close();
+        DebugUi.Toggle();
+        if (DebugUi.IsOpen) { if (Caster.IsCharging) Caster.CancelCharge(); Input.MouseMode = Input.MouseModeEnum.Visible; }
+        else if (CanCapture) Input.MouseMode = Input.MouseModeEnum.Captured;
+    }
+
+    /// <summary>v6.2.4 live Tuning panel (F2 button or Muster Yard pillar).</summary>
+    public void ToggleTuning()
+    {
+        if (InventoryOpen) ToggleInventory();
+        if (DebugMenuOpen) DebugUi.Toggle();
+        if (TuningOpen) { TuningUi.Close(); if (CanCapture) Input.MouseMode = Input.MouseModeEnum.Captured; }
+        else { if (Caster.IsCharging) Caster.CancelCharge(); TuningUi.Open(); Input.MouseMode = Input.MouseModeEnum.Visible; }
+    }
+
+    /// <summary>v5.1 settings panel (F4, or the F2 menu's Settings button).</summary>
+    public void ToggleSettings()
+    {
+        if (InventoryOpen) ToggleInventory();
+        if (DebugMenuOpen) DebugUi.Toggle();
+        SettingsUi.Toggle();
+        if (SettingsUi.IsOpen) { if (Caster.IsCharging) Caster.CancelCharge(); Input.MouseMode = Input.MouseModeEnum.Visible; }
+        else if (CanCapture) Input.MouseMode = Input.MouseModeEnum.Captured;
+    }
+
+    bool Held(string a) => Input.IsActionPressed(a);
+
+    bool Pressed(string a)
+    {
+        bool now = Input.IsActionPressed(a);
+        bool was = _prev.TryGetValue(a, out var p) && p;
+        _prev[a] = now;
+        return now && !was;
+    }
+
+    // ------------------------------------------------------------------ frame
+    public override void _PhysicsProcess(double delta)
+    {
+        float d = (float)delta;
+        LastMessageAge += d;
+        if (!Mathf.IsEqualApprox((float)Engine.TimeScale, DebugSettings.TimeScale) && !Remiris.Feedback.Hitstop.Active)
+            Engine.TimeScale = DebugSettings.TimeScale;
+
+        if (_respawnTimer > 0f)
+        {
+            _respawnTimer -= d;
+            if (_respawnTimer <= 0f) Respawn();
+            return;
+        }
+        if (Health.IsDead) return;
+
+        bool menu = MenuOpen;
+        bool hkWheel = Hud?.Hotkeys != null && Hud.Hotkeys.IsOpen;
+        bool wheel = (Hud?.Picker != null && Hud.Picker.IsOpen) || hkWheel;
+
+        // ---- right stick: camera look, or point the element wheel
+        var look = Input.GetVector(InputActions.LookLeft, InputActions.LookRight, InputActions.LookUp, InputActions.LookDown);
+        if (wheel) { if (look.LengthSquared() > 0.04f) { if (hkWheel) Hud.Hotkeys.Point(look); else Hud.Picker.Point(look); } }
+        else if (!menu && look != Vector2.Zero)
+        {
+            RotateY(-look.X * Constants.JoyLookYawSpeed * GameOptions.StickSens * d);   // v5.6 controller sensitivity / invert Y (separate from the mouse)
+            Cam.AddPitch(-look.Y * Constants.JoyLookPitchSpeed * GameOptions.StickSens * (GameOptions.InvertYPad ? -1f : 1f) * d);
+        }
+
+        if (StaggerT > 0f) StaggerT -= d;
+        if (StunT > 0f && !Grabbed) StunT -= d;
+        if (BlinkT > 0f) BlinkT -= d;
+        var visNode = GetNodeOrNull<Node3D>("Visual");
+        if (visNode != null) visNode.Visible = BlinkT <= 0f || Mathf.PosMod(BlinkT, 0.16f) > 0.06f;
+        bool stag = StaggerT > 0f || StunT > 0f || Grabbed || CutsceneLock;
+        // v5.7 (Oriid final): LB / Left Ctrl is the CONTEXT button. Out of combat = the stealth hold (adults too - the old
+        // Embodied-on-LB block is gone, Embodied moved to D-pad right / F); in combat = parry tap / guard toggle hold / guard.
+        bool ctxHeld = Held(InputActions.Stealth), ctxPressed = Pressed(InputActions.Stealth);
+        // v6 (t75u): the stealth key (RB / Left Ctrl) - a tap while a weapon or power charge is held cancels it at no cost
+        // (and is consumed: no parry); a double tap out of combat toggles crouch.
+        if (ctxPressed && !menu && TryCancelCharge()) ctxPressed = false;
+        else if (ctxPressed && !menu) StealthDoubleTap();
+        ContextTick(d, menu, stag, ctxPressed && !Aiming, ctxHeld && !Aiming);
+        bool stealth = ctxHeld && !InCombat && !Aiming && !menu && !Grabbed && !CutsceneLock;
+        if (stealth && !StealthHeld) { StealthHolds++; Remiris.Audio.AudioHooks.Play("stealth_on"); }
+        StealthHeld = stealth;
+        CrouchTick(d, menu || stag);
+        bool pressL0 = Pressed(InputActions.HandLeft), pressR0 = Pressed(InputActions.HandRight);
+        var moveRaw = Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack);
+        DodgeTick(d, menu || wheel, stag, ref pressL0, ref pressR0, moveRaw);
+        var mi = new MoveInput
+        {
+            Move = menu || stag ? Vector2.Zero : Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack),
+            JumpPressed = Pressed(InputActions.Jump) && !menu && !stag,
+            JumpHeld = Held(InputActions.Jump) && !menu,
+            Sprint = Held(InputActions.Sprint) && !(stealth && StealthTuning.StealthCancelsSprint(ChildMode)),
+            Walk = stealth && (ChildMode ? StealthTuning.StealthSlowsChild : StealthTuning.StealthSlowsAdult),   // v5.5.1: Walk folded into the stealth hold
+            Duck = _crouchLatched,
+            Prone = _prone,
+        };
+
+        ApplyNoclip();
+        if (DebugSettings.Noclip) Fly(d, mi);
+        else
+        {
+            Movement.SpeedMultiplier = Embodied.SpeedMult * Combat.Profile.MobilityMult * Temperature.SpeedMult * (ChildMode ? StealthTuning.ChildSpeedMult : 1f)
+                * (ChildMode && IsBlocking ? StealthTuning.BlockMoveMult : 1f) * (CorruptedT > 0f ? StealthTuning.CorruptedSlowMult : 1f) * Remiris.World.Ground.PlayerSpeedAt(GlobalPosition);   // v6 mud
+            // v5.7 Defense: forward x0.90, backward / sideways x1.20 (Constants)
+            Movement.DirectionalSpeed = InCombat && Combat.Guard == Guard.Defense
+                ? v => v.Y < -0.2f && Mathf.Abs(v.Y) >= Mathf.Abs(v.X) ? Constants.DefenseForwardMult : v.LengthSquared() > 0.01f ? Constants.DefenseBackSideMult : 1f
+                : null;
+            Movement.JumpMultiplier = Embodied.JumpMult * (ChildMode ? StealthTuning.ChildJumpMult : 1f);
+            Movement.SprintAllowed = Stamina.Current > 1f && !(ChildMode && IsBlocking);
+            Movement.UnlimitedWallRun = Embodied.UnlimitedWallRun;
+            Movement.VerticalWallRun = Embodied.VerticalWallRun;
+            Movement.NoWallSpeedLoss = Embodied.NoWallSpeedLoss;
+            Movement.Tick(d, mi);
+            CrouchAfterMove();
+            if (Movement.IsSprinting && Movement.State == MoveState.Grounded)
+                Stamina.Drain(Constants.SprintStaminaPerSecond * d);
+            bool air = !IsOnFloor();
+            if (_wasAirborne && !air && _airTime > 0.45f && !Movement.IsCrouching) _landNoise = 0.3f;   // a heavy landing is loud
+            _airTime = air ? _airTime + d : 0f;
+            _wasAirborne = air;
+            PushProps(d);
+            if (Embodied.SprintBarge && Movement.IsSprinting) Barge();
+        }
+        foreach (var k in _bargeCooldown.Keys.ToList()) { _bargeCooldown[k] -= d; if (_bargeCooldown[k] <= 0f) _bargeCooldown.Remove(k); }
+
+        if (menu) { foreach (var a in GatedWhileMenu) _prev[a] = Held(a); _queuedSteps.Clear(); _eventPressSeen.Clear(); }   // swallow presses; no attacks/casts (W2D1-03)
+
+        // ---- v5.1 lock-on (T / RB): toggle; soft-turn the view toward the target while locked
+        _landNoise -= d;
+        if (Pressed(InputActions.Prologue) && !menu) Remiris.AI.PrologueDirector.Request(this);
+        if (Pressed(InputActions.LockOn))   // v6 (t75u): R3 / T
+        {
+            bool was = Lock.Locked;
+            bool on = Lock.Toggle();   // v5.7: the kid can lock on too (same scheme)
+            Post(on ? $"Locked on {Lock.Target.Name}" : was ? "Lock released" : "No target in view to lock");
+        }
+        Lock.Tick(d);
+        LockSwitchTick(d, menu || wheel);
+        if (Lock.Locked && !menu && !wheel && !DebugSettings.Noclip) SoftFace(Lock.Target, d);
+
+        // ---- element selection (always the primary hand in v5.1; Alt + wheel picks for the secondary)
+        var selHand = SelectionHand;
+        int nextSteps = TakeSteps(InputActions.PairNext), prevSteps = TakeSteps(InputActions.PairPrev);   // v5.7: wheel ticks arrive as events
+        if (!wheel && PowersAllowed) { for (int i = 0; i < nextSteps; i++) Caster.CyclePair(+1, selHand); for (int i = 0; i < prevSteps; i++) Caster.CyclePair(-1, selHand); }
+        if (Pressed(InputActions.PolaritySide) && !wheel && !menu) { if (PowersAllowed) Caster.SwapHands(); else ChildRefuse(); }   // v5.7: D-pad left / MMB / G = swap the two hands' polarities
+
+        // ---- the two hands (v5.7: each trigger drives whatever its slot holds - PlayerControllerV57.HandsTick)
+        bool castL = false, castR = false;
+        HandsTick(d, menu || wheel, pressL0 && !menu && !wheel, pressR0 && !menu && !wheel, Held(InputActions.HandLeft), Held(InputActions.HandRight), ctxPressed, ref castL, ref castR);
+        Combat.Tick(d);
+        Caster.Tick(d, castL, castR);
+        bool falling = Velocity.Y < 0f && !IsOnFloor();
+        Movement.GravityMultiplier = Caster.OperatorGravityMult * Embodied.GravityMult(falling);
+
+        bool usePressed = Pressed(InputActions.Use);
+        if (usePressed && !menu && !CutsceneLock && !Grabbed && (PromptPickup != null || BladePrompt != "" || (ChildMode && !PowersAllowed))) TryPickUp();   // v5.7: E picks up rocks for everyone; no magazines as a child
+        else if (usePressed && !menu)
+            Post(Energy.InstallMagazine() ? $"Installed fresh {Elements.Name(Energy.MagazinePolarity)} magazine ({Energy.SpareMagazines} spare)" : Energy.LastFail);
+        EmbodiedInput(Pressed(InputActions.Embodied) && !menu, Held(InputActions.Embodied) && !menu);
+        ChildTickV55(d, menu, stag);
+        if (Pressed(InputActions.Debug)) { DebugSettings.DebugHud = !DebugSettings.DebugHud; Post($"Debug HUD {(DebugSettings.DebugHud ? "ON" : "OFF")} (F3)"); }   // v5.6: F3 = debug HUD (refill: F2 menu)
+
+        if (GlobalPosition.Y < -30f && !DebugSettings.Noclip) Respawn();
+    }
+
+    void Refuse(string why) { BlockedActions++; Post(why); }
+
+    /// <summary>v5.1 Embodiment modes (GameSettings.EmbodiedMode):
+    ///   Toggle (default) - press to embody (10 s max), press again to end it early (no refund).
+    ///   Hold             - embodied while the button is held (still 10 s max); release ends it.
+    ///   Release-slow     - like Hold, but on release the buff lingers 1 s, fading, then ends.</summary>
+    void EmbodiedInput(bool pressed, bool held)
+    {
+        var mode = Remiris.Core.GameSettings.EmbodiedMode;
+        if (pressed && ChildMode && !PowersAllowed) { if (!Grabbed) ChildRefuse(); return; }   // v5.7: F / D-pad right; mid-grab it is the skill check   // v5.6: LB = stealth hold for the kid (no refusal); mid-grab LB/F = the skill check   // v5.4: F while grabbed = the skill check (director); v5.5.1: no held breath
+        if (pressed)
+        {
+            if (Embodied.Active && mode == Remiris.Core.ActivationMode.Toggle) { EndEmbodied(); return; }
+            if (!Embodied.Active) _embHeldActivation = ActivateEmbodied() && mode != Remiris.Core.ActivationMode.Toggle;
+        }
+        if (_embHeldActivation && !held)
+        {
+            _embHeldActivation = false;
+            if (!Embodied.Active) return;
+            if (mode == Remiris.Core.ActivationMode.Hold) { Embodied.Deactivate(); Post("Embodied released"); }
+            else if (mode == Remiris.Core.ActivationMode.ReleaseSlow) { Embodied.BeginLinger(Constants.EmbodiedReleaseLinger); Post($"Embodied fading ({Constants.EmbodiedReleaseLinger:0} s)"); }
+        }
+        if (!Embodied.Active) _embHeldActivation = false;
+    }
+
+    public void EndEmbodied()
+    {
+        if (!Embodied.Active) return;
+        Embodied.Deactivate();
+        EmbodiedEndedEarly++;
+        Post("Embodied ended early");
+    }
+
+    /// <summary>Turn the body (yaw) and camera (pitch) toward a target at LockTurnRate (soft lock; mouse still adds).</summary>
+    void SoftFace(Node3D t, float d)
+    {
+        var dir = LockOn.AimPoint(t) - Cam.Camera.GlobalPosition;
+        if (dir.LengthSquared() < 0.01f) return;
+        dir = dir.Normalized();
+        float yaw = Mathf.Atan2(-dir.X, -dir.Z);
+        float dy = Mathf.Wrap(yaw - Rotation.Y, -Mathf.Pi, Mathf.Pi);
+        float step = Constants.LockTurnRate * LiveTuning.LockMagnet * d;   // v6 magnet (PROTOTYPE strength)
+        RotateY(Mathf.Clamp(dy, -step, step));
+        float pitch = Mathf.Asin(Mathf.Clamp(dir.Y, -1f, 1f));
+        Cam.AddPitch(Mathf.Clamp(pitch - Cam.Pitch, -step, step));
+    }
+
+    void FaceNow(Node3D t, float fraction = 1f)
+    {
+        var to = t.GlobalPosition - GlobalPosition; to.Y = 0f;
+        if (to.LengthSquared() < 0.01f) return;
+        float want = Mathf.Atan2(-to.X, -to.Z);
+        Rotation = new Vector3(0, fraction >= 1f ? want : Mathf.LerpAngle(Rotation.Y, want, fraction), 0);
+        ForceUpdateTransform();
+    }
+    /// <summary>v5.7: lock-on tracking fraction for the current grip (unskilled dual wield tracks worse).</summary>
+    public float SwingTracking => DualWielding ? Remiris.Skills.Skills.DualTracking : 1f;   // v6: Dual Wield skill level raises it (level 0 = v5.7)
+
+    public bool ActivateEmbodied(Hand hand = Hand.Right)
+    {
+        var el = Caster.Selected;   // v5.1: the primary hand's power sets the aura
+        bool ok = Embodied.TryActivate(Energy, el);
+        Post(ok ? $"Embodied {Embodied.BuffName} for {Embodied.Duration:0}s" : $"Embodied unavailable ({(Energy.LastFail is { Length: > 0 } f ? f : "need " + Constants.EmbodiedEnergyCost + " energy")})");
+        return ok;
+    }
+
+    public void DebugRefill()
+    {
+        Energy.DebugRefill(); Stamina.Refill(); Health.Heal(Health.MaxHealth); Temperature.Set(Constants.BodyTempNeutral);
+        Post("Debug: refilled health, stamina, energy, magazines");
+    }
+
+    static readonly string[] GatedWhileMenu = { InputActions.HandLeft, InputActions.HandRight, InputActions.Dodge, InputActions.Duck, InputActions.Use, InputActions.Embodied,
+        InputActions.PairNext, InputActions.PairPrev, InputActions.PolaritySide, InputActions.LockOn };
+
+    // ------------------------------------------------------------------ Kinetic barge / Gravitational push
+    /// <summary>Props the player walks into get shoved (PlayerPushForce, x4 heavy under Draw/Gravitational Embodied).</summary>
+    void PushProps(float d)
+    {
+        for (int i = 0; i < GetSlideCollisionCount(); i++)
+        {
+            var col = GetSlideCollision(i);
+            if (col.GetCollider() is not RigidBody3D rb || rb.Freeze) continue;
+            var n = -col.GetNormal(); n.Y = 0f;
+            if (n.LengthSquared() < 0.01f) continue;
+            float imp = Constants.PlayerPushForce * Embodied.PushMult * d;
+            rb.Sleeping = false;
+            rb.ApplyImpulse(n.Normalized() * imp, col.GetPosition() - rb.GlobalPosition);
+            PushImpulseTotal += imp;
+        }
+    }
+
+    /// <summary>Hoarfrost (Kinetic) Embodied: sprinting barges dummies and props aside.</summary>
+    void Barge()
+    {
+        var fwd = -GlobalBasis.Z; fwd.Y = 0f; fwd = fwd.Normalized();
+        var q = new PhysicsShapeQueryParameters3D
+        {
+            Shape = new SphereShape3D { Radius = Constants.SprintBargeRadius },
+            Transform = new Transform3D(Basis.Identity, GlobalPosition + Vector3.Up + fwd * 0.6f),
+            CollideWithBodies = true,
+        };
+        q.Exclude = new Godot.Collections.Array<Rid> { GetRid() };
+        foreach (var hit in GetWorld3D().DirectSpaceState.IntersectShape(q, 16))
+        {
+            if (hit["collider"].AsGodotObject() is not RigidBody3D rb || rb.Freeze) continue;
+            if (_bargeCooldown.ContainsKey(rb.GetInstanceId())) continue;
+            var to = rb.GlobalPosition - GlobalPosition; to.Y = 0f;
+            var side = to - fwd * to.Dot(fwd);
+            if (side.LengthSquared() < 0.01f) side = GlobalBasis.X;
+            var dir = (side.Normalized() + fwd * 0.5f).Normalized() + Vector3.Up * 0.2f;
+            rb.Sleeping = false;
+            rb.ApplyCentralImpulse(dir * Constants.SprintBargeSpeed * rb.Mass);
+            _bargeCooldown[rb.GetInstanceId()] = 0.6f;
+            BargeCount++;
+        }
+    }
+
+    // ------------------------------------------------------------------ noclip (F2)
+    void ApplyNoclip()
+    {
+        if (DebugSettings.Noclip == _noclipApplied) return;
+        _noclipApplied = DebugSettings.Noclip;
+        CollisionLayer = _noclipApplied ? 0 : _layer;
+        CollisionMask = _noclipApplied ? 0 : _mask;
+        Velocity = Vector3.Zero;
+    }
+
+    void Fly(float d, MoveInput mi)
+    {
+        var basis = Cam.Camera.GlobalBasis;
+        var dir = basis * new Vector3(mi.Move.X, 0f, mi.Move.Y);
+        if (Held(InputActions.Jump)) dir += Vector3.Up;
+        if (mi.Duck) dir += Vector3.Down;
+        if (dir.LengthSquared() > 1f) dir = dir.Normalized();
+        GlobalPosition += dir * Constants.NoclipSpeed * (mi.Sprint ? 2.5f : 1f) * d;
+        Velocity = Vector3.Zero;
+    }
+
+    public void Respawn()
+    {
+        Health.Revive();
+        Movement.Teleport(_spawnPos, _spawnYaw);
+        Cam.SetPitch(0f);
+        Lock?.Release("respawn");
+        _respawnTimer = -1f;
+    }
+
+    public void TeleportTo(Vector3 feet, float yaw) { Movement.Teleport(feet, yaw); Cam.SetPitch(0f); }
+
+    /// <summary>v5.2 Prologue restart: revive, full health, put down at a checkpoint.</summary>
+    public void RespawnAt(Vector3 feet, float yaw)
+    {
+        StaggerT = 0f; BlinkT = 0f; StunT = 0f; Grabbed = false;
+        if (Health.IsDead) Health.Revive();
+        Health.Heal(Health.MaxHealth);
+        _respawnTimer = -1f;
+        Velocity = Vector3.Zero;
+        Movement.Teleport(feet, yaw);
+        Cam.SetPitch(0f);
+        Lock?.Release("respawn");
+    }
+
+    /// <summary>Point body yaw + camera pitch so the screen-center ray passes through a world point (used by tests/screenshots).</summary>
+    public void AimAt(Vector3 p)
+    {
+        for (int i = 0; i < 4; i++)
+        {
+            var camPos = Cam.Camera.GlobalPosition;
+            var dir = (p - camPos).Normalized();
+            float yaw = Mathf.Atan2(-dir.X, -dir.Z);
+            Rotation = new Vector3(0, yaw, 0);
+            float pitch = Mathf.Asin(Mathf.Clamp(dir.Y, -1f, 1f));
+            Cam.SetPitch(pitch);
+            ForceUpdateTransform();
+            Cam.Camera.ForceUpdateTransform();
+        }
+    }
+}

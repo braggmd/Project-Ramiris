@@ -1,0 +1,88 @@
+using Godot;
+using Remiris.Shared;
+
+namespace Remiris.Player;
+
+/// <summary>Third-person boom: pivot (pitch) → SpringArm3D → Camera3D. Yaw lives on the body (GODOT_TRANSFER.md §5).</summary>
+public partial class RemirisCamera : Node3D
+{
+    [Export] public float MinPitch = -1.2f;
+    [Export] public float MaxPitch = 0.9f;
+
+    public SpringArm3D Arm { get; private set; }
+    public Camera3D Camera { get; private set; }
+    public float Pitch { get; private set; }
+
+    /// <summary>Camera shake (trauma model: offset ∝ trauma²). Off when FeedbackSettings.ShakeEnabled is false.</summary>
+    public float Trauma { get; private set; }
+    public float LastTraumaAdded { get; private set; }
+    public float ShakeOffset => Camera == null ? 0f : new Vector2(Camera.HOffset, Camera.VOffset).Length();
+    float _shakeT;
+
+    public void AddTrauma(float amount)
+    {
+        LastTraumaAdded = amount;
+        if (!Remiris.Feedback.FeedbackSettings.ShakeEnabled) return;
+        Trauma = Mathf.Clamp(Trauma + amount, 0f, 1f);
+    }
+
+    public override void _Process(double delta)
+    {
+        if (Camera == null) return;
+        Camera.Fov = Remiris.Core.GameOptions.Fov;   // v5.6 Settings > Camera > Field of view (default 72)
+        TickChildView((float)delta);
+        if (!Remiris.Feedback.FeedbackSettings.ShakeEnabled) Trauma = 0f;
+        Trauma = Mathf.Max(0f, Trauma - Remiris.Feedback.FeedbackCatalog.TraumaDecay * (float)delta);
+        _shakeT += (float)delta * Remiris.Feedback.FeedbackCatalog.ShakeFrequency;
+        float s = Trauma * Trauma * Remiris.Feedback.FeedbackSettings.ShakeIntensity;
+        Camera.HOffset = Remiris.Feedback.FeedbackCatalog.ShakeMaxOffset * s * Mathf.Sin(_shakeT * 1.13f + 0.4f);
+        Camera.VOffset = Remiris.Feedback.FeedbackCatalog.ShakeMaxOffset * s * Mathf.Sin(_shakeT * 0.87f + 2.1f);
+        Camera.Rotation = new Vector3(0f, 0f, Remiris.Feedback.FeedbackCatalog.ShakeMaxRoll * s * Mathf.Sin(_shakeT * 0.71f + 1.3f));
+    }
+
+    public void Setup(CollisionObject3D body)
+    {
+        Arm = GetNode<SpringArm3D>("SpringArm3D");
+        Camera = Arm.GetNode<Camera3D>("Camera3D");
+        Arm.SpringLength = Constants.CameraBoomLength;
+        Arm.AddExcludedObject(body.GetRid());
+        _adultHeight = Position.Y; _adultArm = Arm.Position;
+    }
+
+    // ---- v5.3 child view: the rig drops to child eye height and the boom shortens (eases over ~0.5 s)
+    public bool ChildView { get; private set; }
+    public float RigHeight => Position.Y;
+    public float BoomLength => Arm?.SpringLength ?? 0f;
+    float _adultHeight = 1.55f; Vector3 _adultArm = new(0.75f, 0.3f, 0f);
+    public void SetChildView(bool on) => ChildView = on;
+    // ---- v5.5 chase presentation: when a Thrall spots the kid the boom pulls back and lifts for ~1.2 s to show the pursuer
+    public float PullBackT { get; private set; }
+    public float PullBackLength { get; private set; }
+    public int PullBacks { get; private set; }
+    public bool PullingBack => PullBackT > 0f;
+    /// <summary>0..1..0 envelope of the pull-back (eases out, holds, eases back).</summary>
+    public float PullBackAmount => PullBackLength <= 0f || PullBackT <= 0f ? 0f : Mathf.Clamp(Mathf.Min((PullBackLength - PullBackT) / 0.2f, PullBackT / 0.35f), 0f, 1f);
+    public void PullBack(float seconds) { PullBackLength = seconds; PullBackT = seconds; PullBacks++; }
+    void TickChildView(float d)
+    {
+        if (Arm == null) return;
+        float k = 1f - Mathf.Exp(-Remiris.AI.StealthTuning.CamLerpRate * d);
+        if (PullBackT > 0f) PullBackT = Mathf.Max(0f, PullBackT - d);
+        float pb = PullBackAmount;
+        float wantH = (ChildView ? Remiris.AI.StealthTuning.ChildCamHeight : _adultHeight) + pb * Remiris.AI.StealthTuning.ChasePullBackLift;
+        float wantB = (ChildView ? Remiris.AI.StealthTuning.ChildCamBoom : Constants.CameraBoomLength) + pb * Remiris.AI.StealthTuning.ChasePullBackBoom;
+        if (pb > 0f) k = Mathf.Max(k, 1f - Mathf.Exp(-14f * d));   // the pull-back reads fast
+        var wantArm = ChildView ? _adultArm * new Vector3(0.8f, 0.6f, 1f) : _adultArm;
+        Position = new Vector3(Position.X, Mathf.Lerp(Position.Y, wantH, k), Position.Z);
+        Arm.SpringLength = Mathf.Lerp(Arm.SpringLength, wantB, k);
+        Arm.Position = Arm.Position.Lerp(wantArm, k);
+    }
+
+    public void AddPitch(float dp) => SetPitch(Pitch + dp);
+
+    public void SetPitch(float p)
+    {
+        Pitch = Mathf.Clamp(p, MinPitch, MaxPitch);
+        Rotation = new Vector3(Pitch, 0f, 0f);
+    }
+}

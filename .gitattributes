@@ -1,0 +1,16 @@
+art/**/*.jpeg filter=lfs diff=lfs merge=lfs -text
+art/**/*.wav filter=lfs diff=lfs merge=lfs -text
+art/**/*.ogg filter=lfs diff=lfs merge=lfs -text
+art/**/*.fbx filter=lfs diff=lfs merge=lfs -text
+art/**/*.gltf filter=lfs diff=lfs merge=lfs -text
+art/**/*.glb filter=lfs diff=lfs merge=lfs -text
+art/**/*.png filter=lfs diff=lfs merge=lfs -text
+art/**/*.jpg filter=lfs diff=lfs merge=lfs -text
+art_source/**/*.wav filter=lfs diff=lfs merge=lfs -text
+art_source/**/*.ogg filter=lfs diff=lfs merge=lfs -text
+art_source/**/*.fbx filter=lfs diff=lfs merge=lfs -text
+art_source/**/*.gltf filter=lfs diff=lfs merge=lfs -text
+art_source/**/*.glb filter=lfs diff=lfs merge=lfs -text
+*.gltf filter=lfs diff=lfs merge=lfs -text
+*.glb filter=lfs diff=lfs merge=lfs -text
+*.fbx filter=lfs diff=lfs merge=lfs -text
