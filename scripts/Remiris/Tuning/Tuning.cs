@@ -593,4 +593,98 @@ public static partial class LiveTuning
     public static float MistRadiusMin => Get("sync.mist_radius_min", Constants.MistRadiusMin);
     public static float MistRadiusMax => Get("sync.mist_radius_max", Constants.MistRadiusMax);
 
+
+    // v6.2.8 PowersTuning2 getters
+    public static float StatusTickInterval => Get("power.status_tick_interval", Constants.StatusTickInterval);
+    public static float EmbodiedWeaponBonus => Get("power.embodied_weapon_bonus", Constants.EmbodiedWeaponBonus);
+    public static float EmbodiedSwingKnockback => Get("power.embodied_swing_knockback", Constants.EmbodiedSwingKnockback);
+    public static float SprintBargeSpeed => Get("power.sprint_barge_speed", Constants.SprintBargeSpeed);
+    public static float SprintBargeRadius => Get("power.sprint_barge_radius", Constants.SprintBargeRadius);
+    public static float EmbodiedShockDamage => Get("power.embodied_shock_damage", Constants.EmbodiedShockDamage);
+    public static float HeavyKnockbackTaken => Get("power.heavy_knockback_taken", Constants.HeavyKnockbackTaken);
+    public static float PlayerPushForce => Get("power.player_push_force", Constants.PlayerPushForce);
+    public static float HeavyPushMult => Get("power.heavy_push_mult", Constants.HeavyPushMult);
+    public static float OilFlashSelfDamage => Get("power.oil_flash_self_damage", Constants.OilFlashSelfDamage);
+    public static float EmbodiedSpeedMult => Get("power.embodied_speed_mult", Constants.EmbodiedSpeedMult);
+    public static float EmbodiedJumpMult => Get("power.embodied_jump_mult", Constants.EmbodiedJumpMult);
+    public static float EmbodiedDuration => Get("power.embodied_duration", Constants.EmbodiedDuration);
+    public static float FloatGravityMult => Get("power.float_gravity_mult", Constants.FloatGravityMult);
+    public static float FloatFallGravityMult => Get("power.float_fall_gravity_mult", Constants.FloatFallGravityMult);
+    public static float FloatJumpMult => Get("power.float_jump_mult", Constants.FloatJumpMult);
+    public static float OverloadDumpImpulse => Get("power.overload_dump_impulse", Constants.OverloadDumpImpulse);
+    public static float WallClimbSpeed => Get("power.wall_climb_speed", Constants.WallClimbSpeed);
+    public static float EmbodiedSwapOverlap => Get("power.embodied_swap_overlap", Constants.EmbodiedSwapOverlap);
+    public static float EmbodiedReleaseLinger => Get("power.embodied_release_linger", Constants.EmbodiedReleaseLinger);
+
+    public static float WetArcRangeMult => Get("aqua.wet_arc_range_mult", Constants.WetArcRangeMult);
+    public static float SteamVeilRadius => Get("aqua.steam_veil_radius", Constants.SteamVeilRadius);
+    public static float SteamVeilDuration => Get("aqua.steam_veil_duration", Constants.SteamVeilDuration);
+    public static float SteamVeilScaldPerSec => Get("aqua.steam_veil_scald", Constants.SteamVeilScaldPerSec);
+    public static float BlackIceRadius => Get("aqua.black_ice_radius", Constants.BlackIceRadius);
+    public static float BlackIceDuration => Get("aqua.black_ice_duration", Constants.BlackIceDuration);
+    public static float BlackIceSlowMult => Get("aqua.black_ice_slow_mult", Constants.BlackIceSlowMult);
+    public static float BlackIceSlipImpulse => Get("aqua.black_ice_slip_impulse", Constants.BlackIceSlipImpulse);
+    public static float BlackIceSlipEvery => Get("aqua.black_ice_slip_every", Constants.BlackIceSlipEvery);
+    public static float ConductiveSurgeChainMult => Get("aqua.conductive_surge_chain_mult", Constants.ConductiveSurgeChainMult);
+    public static float PrismMistRadius => Get("aqua.prism_mist_radius", Constants.PrismMistRadius);
+    public static float PrismMistDuration => Get("aqua.prism_mist_duration", Constants.PrismMistDuration);
+    public static float MaelstromRadius => Get("aqua.maelstrom_radius", Constants.MaelstromRadius);
+    public static float MaelstromDuration => Get("aqua.maelstrom_duration", Constants.MaelstromDuration);
+    public static float MaelstromPull => Get("aqua.maelstrom_pull", Constants.MaelstromPull);
+    public static float BreakerWaveRadius => Get("aqua.breaker_wave_radius", Constants.BreakerWaveRadius);
+    public static float BreakerWavePush => Get("aqua.breaker_wave_push", Constants.BreakerWavePush);
+    public static float BreakerWaveDamage => Get("aqua.breaker_wave_damage", Constants.BreakerWaveDamage);
+
+    public static float HeatedDuration => Get("hoarfrost.heated_duration", Constants.HeatedDuration);
+    public static float SmolderDuration => Get("hoarfrost.smolder_duration", Constants.SmolderDuration);
+    public static float ChilledDuration => Get("hoarfrost.chilled_duration", Constants.ChilledDuration);
+    public static float FrozenDuration => Get("hoarfrost.frozen_duration", Constants.FrozenDuration);
+    public static float SteamDuration => Get("hoarfrost.steam_duration", Constants.SteamDuration);
+    public static float FrozenSlowMult => Get("hoarfrost.frozen_slow_mult", Constants.FrozenSlowMult);
+    public static float FrozenLinearDamp => Get("hoarfrost.frozen_linear_damp", Constants.FrozenLinearDamp);
+
+    public static float HeatAuraTick => Get("pyre.heat_aura_tick", Constants.HeatAuraTick);
+    public static float HeatTrailInterval => Get("pyre.heat_trail_interval", Constants.HeatTrailInterval);
+    public static float HeatTrailLife => Get("pyre.heat_trail_life", Constants.HeatTrailLife);
+    public static float HeatAuraWarmRate => Get("pyre.heat_aura_warm_rate", Constants.HeatAuraWarmRate);
+    public static float ExplosionPushMin => Get("pyre.explosion_push_min", Constants.ExplosionPushMin);
+    public static float ExplosionPushMax => Get("pyre.explosion_push_max", Constants.ExplosionPushMax);
+
+    public static int ArcMaxHops => Mathf.RoundToInt(Get("volt.arc_max_hops", Constants.ArcMaxHops));
+    public static float StunDuration => Get("volt.stun_duration", Constants.StunDuration);
+
+    public static float GravG => Get("draw.grav_g", Constants.GravG);
+    public static float GravDuration => Get("draw.grav_duration", Constants.GravDuration);
+    public static float HillOperatorTax => Get("draw.hill_operator_tax", Constants.HillOperatorTax);
+
+    public static float FlareDuration => Get("dawnlight.flare_duration", Constants.FlareDuration);
+    public static float DazzledDuration => Get("dawnlight.dazzled_duration", Constants.DazzledDuration);
+    public static float RevealedDuration => Get("dawnlight.revealed_duration", Constants.RevealedDuration);
+    public static float CarelessSightPenalty => Get("dawnlight.careless_sight_penalty", Constants.CarelessSightPenalty);
+
+    public static float ShroudDuration => Get("thrum.shroud_duration", Constants.ShroudDuration);
+    public static float ShroudedDuration => Get("thrum.shrouded_duration", Constants.ShroudedDuration);
+    public static float BlastPushMin => Get("thrum.blast_push_min", Constants.BlastPushMin);
+    public static float BlastPushMax => Get("thrum.blast_push_max", Constants.BlastPushMax);
+    public static float BoundDuration => Get("thrum.bound_duration", Constants.BoundDuration);
+    public static float DetunedDuration => Get("thrum.detuned_duration", Constants.DetunedDuration);
+    public static float ConduitRingInterval => Get("thrum.conduit_ring_interval", Constants.ConduitRingInterval);
+    public static float ConduitRingRadius => Get("thrum.conduit_ring_radius", Constants.ConduitRingRadius);
+    public static float ConduitRingImpulse => Get("thrum.conduit_ring_impulse", Constants.ConduitRingImpulse);
+    public static float ConduitPlayerKnockback => Get("thrum.conduit_player_knockback", Constants.ConduitPlayerKnockback);
+    public static float ConduitRingDamage => Get("thrum.conduit_ring_damage", Constants.ConduitRingDamage);
+
+    public static float MistDurationMin => Get("sync.mist_duration_min", Constants.MistDurationMin);
+    public static float MistDurationMax => Get("sync.mist_duration_max", Constants.MistDurationMax);
+    public static float MistVisibility => Get("sync.mist_visibility", Constants.MistVisibility);
+    public static float MistSeeThrough => Get("sync.mist_see_through", Constants.MistSeeThrough);
+    public static int BoltTargetsMin => Mathf.RoundToInt(Get("sync.bolt_targets_min", Constants.BoltTargetsMin));
+    public static int BoltTargetsMax => Mathf.RoundToInt(Get("sync.bolt_targets_max", Constants.BoltTargetsMax));
+    public static float LightningStrikeDamageMin => Get("sync.lightning_strike_damage_min", Constants.LightningStrikeDamageMin);
+    public static float LightningStrikeDamageMax => Get("sync.lightning_strike_damage_max", Constants.LightningStrikeDamageMax);
+    public static float LightningStrikeSplash => Get("sync.lightning_strike_splash", Constants.LightningStrikeSplash);
+    public static float LightningStrikeSplashMult => Get("sync.lightning_strike_splash_mult", Constants.LightningStrikeSplashMult);
+    public static float RepelImpulseMin => Get("sync.repel_impulse_min", Constants.RepelImpulseMin);
+    public static float RepelImpulseMax => Get("sync.repel_impulse_max", Constants.RepelImpulseMax);
+
 }

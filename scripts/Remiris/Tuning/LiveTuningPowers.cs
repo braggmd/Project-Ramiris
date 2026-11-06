@@ -2,7 +2,7 @@ using Remiris.Shared;
 
 namespace Remiris.Tuning;
 
-/// <summary>v6.2.6 PowersTuning — power / range / sync keys registered into LiveTuning.</summary>
+/// <summary>v6.2.6/6.2.8 PowersTuning — power / range / sync keys registered into LiveTuning.</summary>
 public static partial class LiveTuning
 {
     static void RegisterPowerBuiltins()
@@ -88,5 +88,6 @@ public static partial class LiveTuning
         Add("sync.teleport_min", "Syncs", "Lightstep teleport min", "m", Constants.TeleportMin, 2f, 80f, 1f);
         Add("sync.mist_radius_min", "Syncs", "Mist radius (tap)", "m", Constants.MistRadiusMin, 0.5f, 20f, 0.25f);
         Add("sync.mist_radius_max", "Syncs", "Mist radius (full)", "m", Constants.MistRadiusMax, 1f, 30f, 0.25f);
+        RegisterPowerExtras();
     }
 }

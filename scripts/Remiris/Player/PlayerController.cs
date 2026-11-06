@@ -315,7 +315,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         if (Embodied.ShockWeapon && host != null)
         {
             host.Apply(Remiris.World.StatusIds.Stunned); if (host.IsStunned) EmbodiedWeaponProcs++;
-            HealthComponent.FindOn(target)?.Damage(Constants.EmbodiedShockDamage, this);
+            HealthComponent.FindOn(target)?.Damage(LiveTuning.EmbodiedShockDamage, this);
         }
     }
 
@@ -745,7 +745,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             if (col.GetCollider() is not RigidBody3D rb || rb.Freeze) continue;
             var n = -col.GetNormal(); n.Y = 0f;
             if (n.LengthSquared() < 0.01f) continue;
-            float imp = Constants.PlayerPushForce * Embodied.PushMult * d;
+            float imp = LiveTuning.PlayerPushForce * Embodied.PushMult * d;
             rb.Sleeping = false;
             rb.ApplyImpulse(n.Normalized() * imp, col.GetPosition() - rb.GlobalPosition);
             PushImpulseTotal += imp;
@@ -758,7 +758,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         var fwd = -GlobalBasis.Z; fwd.Y = 0f; fwd = fwd.Normalized();
         var q = new PhysicsShapeQueryParameters3D
         {
-            Shape = new SphereShape3D { Radius = Constants.SprintBargeRadius },
+            Shape = new SphereShape3D { Radius = LiveTuning.SprintBargeRadius },
             Transform = new Transform3D(Basis.Identity, GlobalPosition + Vector3.Up + fwd * 0.6f),
             CollideWithBodies = true,
         };
@@ -772,7 +772,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             if (side.LengthSquared() < 0.01f) side = GlobalBasis.X;
             var dir = (side.Normalized() + fwd * 0.5f).Normalized() + Vector3.Up * 0.2f;
             rb.Sleeping = false;
-            rb.ApplyCentralImpulse(dir * Constants.SprintBargeSpeed * rb.Mass);
+            rb.ApplyCentralImpulse(dir * LiveTuning.SprintBargeSpeed * rb.Mass);
             _bargeCooldown[rb.GetInstanceId()] = 0.6f;
             BargeCount++;
         }

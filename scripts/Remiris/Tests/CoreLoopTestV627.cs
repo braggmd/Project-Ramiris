@@ -123,8 +123,8 @@ public partial class CoreLoopTest
             buttons = FindButton(panel, "Save") && FindButton(panel, "Export changes");
             panel.Close();
         }
-        Check(buttons && GameTitle.Build == "v6.2.7",
-            "v6.2.7 T7 TuningPanel has Save + Export changes; GameTitle is v6.2.7",
+        Check(buttons && GameTitle.Build.StartsWith("v6.2."),
+            "v6.2.7 T7 TuningPanel has Save + Export changes; GameTitle is v6.2.x",
             $"buttons={buttons} build={GameTitle.Build}", "debug");
 
         LiveTuning.ResetToDefaults("reset");

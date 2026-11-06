@@ -16,7 +16,7 @@ namespace Remiris.Field;
 /// </summary>
 public partial class RemirisEnergy : Node
 {
-    public float Energy { get; private set; } = LiveTuning.EnergyMax;
+    public float Energy { get; private set; } = Constants.EnergyMax;
     public float MaxEnergy => LiveTuning.EnergyMax;
 
     public bool MagazineInstalled { get; private set; } = true;
@@ -167,7 +167,7 @@ public partial class RemirisEnergy : Node
                     var dir = (rb.GlobalPosition - owner.GlobalPosition);
                     dir.Y = Mathf.Max(dir.Y, 0.5f);
                     rb.Sleeping = false;
-                    rb.ApplyCentralImpulse(dir.Normalized() * Constants.OverloadDumpImpulse);
+                    rb.ApplyCentralImpulse(dir.Normalized() * LiveTuning.OverloadDumpImpulse);
                 }
                 if (col is Node n && n != owner)
                 {

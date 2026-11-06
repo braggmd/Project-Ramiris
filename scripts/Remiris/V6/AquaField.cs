@@ -5,6 +5,7 @@ using Remiris.AI;
 using Remiris.Characters;
 using Remiris.Shared;
 using Remiris.World;
+using Remiris.Tuning;
 
 namespace Remiris.Field;
 
@@ -80,7 +81,7 @@ public partial class AquaField : Node3D
                 break;
             case AquaFieldKind.BlackIce:
                 foreach (var h in StatusHost.All.ToArray().Where(h => h.IsInsideTree() && h.Body != null && h.Body != Owner3D && Contains(h.Body.GlobalPosition) && h.Has(StatusIds.Wet)))
-                { h.Remove(StatusIds.Wet); h.SetTimed(StatusIds.Frozen, 1, Constants.FrozenDuration); FrozenOnForm++; }
+                { h.Remove(StatusIds.Wet); h.SetTimed(StatusIds.Frozen, 1, LiveTuning.FrozenDuration); FrozenOnForm++; }
                 break;
             case AquaFieldKind.PrismMist:
                 foreach (var h in FoesInside()) { if (StatusRules.Apply(h, StatusIds.Dazzled).Outcome != ApplyOutcome.Cancelled) Dazzled++; }
@@ -109,16 +110,16 @@ public partial class AquaField : Node3D
                 {
                     var hp = HealthComponent.FindOn(h.Body);
                     if (hp == null || hp.IsDead) continue;
-                    hp.Damage(Constants.SteamVeilScaldPerSec * 0.5f, Owner3D); Scalds++;
+                    hp.Damage(LiveTuning.SteamVeilScaldPerSec * 0.5f, Owner3D); Scalds++;
                 }
                 break;
-            case AquaFieldKind.BlackIce when _slipT >= Constants.BlackIceSlipEvery:
+            case AquaFieldKind.BlackIce when _slipT >= LiveTuning.BlackIceSlipEvery:
                 _slipT = 0f;
                 foreach (var e in GetTree().GetNodesInGroup("enemy").OfType<RigidBody3D>().Where(e => Contains(e.GlobalPosition)))
                 {
                     float a = (float)GD.RandRange(0, Mathf.Tau);
                     e.Sleeping = false;
-                    e.ApplyCentralImpulse(new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * Constants.BlackIceSlipImpulse * e.Mass);
+                    e.ApplyCentralImpulse(new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * LiveTuning.BlackIceSlipImpulse * e.Mass);
                     Slips++;
                 }
                 break;
@@ -129,7 +130,7 @@ public partial class AquaField : Node3D
                     var to = GlobalPosition - n.GlobalPosition; to.Y = 0f;
                     if (to.Length() > Radius || to.Length() < 0.3f) continue;
                     n.Sleeping = false;
-                    n.LinearVelocity = n.LinearVelocity.Lerp(to.Normalized() * Constants.MaelstromPull + Vector3.Up * n.LinearVelocity.Y, 0.25f);
+                    n.LinearVelocity = n.LinearVelocity.Lerp(to.Normalized() * LiveTuning.MaelstromPull + Vector3.Up * n.LinearVelocity.Y, 0.25f);
                     if (Pulled.Add(n)) { var h = StatusHost.FindOn(n); if (h != null) AquaWet(h); }
                 }
                 break;
@@ -141,7 +142,7 @@ public partial class AquaField : Node3D
     {
         bool hot = h.Has(StatusIds.Burn) || h.Has(StatusIds.Smolder) || h.Has(StatusIds.Heated);
         foreach (var s in new[] { StatusIds.Burn, StatusIds.Smolder, StatusIds.Heated }) h.Remove(s);
-        if (hot) h.SetTimed(StatusIds.Steam, 1, Constants.SteamDuration);
+        if (hot) h.SetTimed(StatusIds.Steam, 1, LiveTuning.SteamDuration);
         h.SetTimed(StatusIds.Wet, 1, Constants.WetDuration);
     }
 }

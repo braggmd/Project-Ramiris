@@ -149,7 +149,7 @@ public partial class PolarityCaster : Node
         {
             float m = 1f;
             foreach (var z in FieldZone.Active)
-                if (z.Kind == FieldZoneKind.GravityHill && z.Owner3D == _owner && z.TaxOperator && IsInstanceValid(z)) m += Constants.HillOperatorTax * z.MuOverPi;
+                if (z.Kind == FieldZoneKind.GravityHill && z.Owner3D == _owner && z.TaxOperator && IsInstanceValid(z)) m += LiveTuning.HillOperatorTax * z.MuOverPi;
             return m;
         }
     }
@@ -708,7 +708,7 @@ public partial class PolarityCaster : Node
     {
         if (!c.Hit) { Say($"Fire and ice meet in empty air and hiss out (cost {c.Cost:0.0})"); return; }
         float t = c.Charge, r = L(LiveTuning.ExplosionRadiusMin, LiveTuning.ExplosionRadiusMax, t);
-        float dmg = L(LiveTuning.ExplosionDamageMin, LiveTuning.ExplosionDamageMax, t), push = L(Constants.ExplosionPushMin, Constants.ExplosionPushMax, t);
+        float dmg = L(LiveTuning.ExplosionDamageMin, LiveTuning.ExplosionDamageMax, t), push = L(LiveTuning.ExplosionPushMin, LiveTuning.ExplosionPushMax, t);
         LastComboRadius = r;
         var at = c.End + c.Normal * 0.3f;
         foreach (var f in new[] { 1.4f * r / 3f, 0.8f * r / 3f })
@@ -759,7 +759,7 @@ public partial class PolarityCaster : Node
     void ComboMist(Ctx c)
     {
         if (!c.Hit) { Say($"Fire and ice meet in empty air - the steam drifts away (cost {c.Cost:0.0})"); return; }
-        float t = c.Charge, r = L(LiveTuning.MistRadiusMin, LiveTuning.MistRadiusMax, t), life = L(Constants.MistDurationMin, Constants.MistDurationMax, t);
+        float t = c.Charge, r = L(LiveTuning.MistRadiusMin, LiveTuning.MistRadiusMax, t), life = L(LiveTuning.MistDurationMin, LiveTuning.MistDurationMax, t);
         LastComboRadius = r;
         var z = new FieldZone { Kind = FieldZoneKind.Mist, Radius = r, Lifetime = life, Owner3D = _owner, TopLevel = true };
         z.Position = c.End + c.Normal * 0.2f + Vector3.Up * Mathf.Min(1.2f, r * 0.3f);
@@ -837,7 +837,7 @@ public partial class PolarityCaster : Node
     {
         float t = c.Charge;
         float total = L(LiveTuning.BoltDamageMin, LiveTuning.BoltDamageMax, t), chain = L(LiveTuning.BoltChainMin, LiveTuning.BoltChainMax, t);
-        int maxN = Mathf.RoundToInt(L(Constants.BoltTargetsMin, Constants.BoltTargetsMax, t));
+        int maxN = Mathf.RoundToInt(L(LiveTuning.BoltTargetsMin, LiveTuning.BoltTargetsMax, t));
         LastComboRadius = chain;
         var col = PolarityVisuals.Color(Polarity.Electrostatic);
         var foes = LivingFoes().ToList();
@@ -851,7 +851,7 @@ public partial class PolarityCaster : Node
         {
             var from = struck.Count > 0 ? Center(struck[^1]) : seed ?? cursor;
             bool wetFrom = struck.Count > 0 && struck[^1].Has(StatusIds.Wet);   // v6: Wet boosts Volt chains
-            var next = foes.Where(f => !struck.Contains(f)).OrderBy(f => Center(f).DistanceTo(from)).FirstOrDefault(f => Center(f).DistanceTo(from) <= chain * (wetFrom || f.Has(StatusIds.Wet) ? Constants.WetArcRangeMult : 1f));
+            var next = foes.Where(f => !struck.Contains(f)).OrderBy(f => Center(f).DistanceTo(from)).FirstOrDefault(f => Center(f).DistanceTo(from) <= chain * (wetFrom || f.Has(StatusIds.Wet) ? LiveTuning.WetArcRangeMult : 1f));
             if (next == null) break;
             PolarityFx.Arc(World, from, Center(next), col, 0.6f, 10);
             struck.Add(next);
@@ -870,7 +870,7 @@ public partial class PolarityCaster : Node
         bool sky = WeatherHooks.Thunderstorm;
         if (sky) WeatherHooks.RequestSkyStrike(c.End, t);
         Say(struck.Count > 0
-            ? $"CHAIN LIGHTNING {total:0} split over {struck.Count} ({each:0.0} each), all stunned {Constants.StunDuration:0.0}s{(sky ? " + SKY STRIKE" : "")} ({t * 100f:0}% charge, cost {c.Cost:0.0})"
+            ? $"CHAIN LIGHTNING {total:0} split over {struck.Count} ({each:0.0} each), all stunned {LiveTuning.StunDuration:0.0}s{(sky ? " + SKY STRIKE" : "")} ({t * 100f:0}% charge, cost {c.Cost:0.0})"
             : $"Chain lightning found nothing alive within {chain:0} m{(sky ? " - the storm answers anyway" : "")} (cost {c.Cost:0.0})");
     }
 
@@ -885,7 +885,7 @@ public partial class PolarityCaster : Node
         var f = new ComboField
         {
             DrawFirst = drawFirst, Radius = r, PullTime = L(LiveTuning.CollapsePhaseMin, LiveTuning.CollapsePhaseMax, t),
-            Push = L(Constants.BlastPushMin, Constants.BlastPushMax, t), Damage = L(LiveTuning.BlastDamageMin, LiveTuning.BlastDamageMax, t),
+            Push = L(LiveTuning.BlastPushMin, LiveTuning.BlastPushMax, t), Damage = L(LiveTuning.BlastDamageMin, LiveTuning.BlastDamageMax, t),
             Caster = this, TopLevel = true,
         };
         f.Position = c.End + c.Normal * 0.5f;
@@ -970,7 +970,7 @@ public partial class PolarityCaster : Node
         // v6.2.1 (Oriid pt87u): "volt alone should only effect one person" - no conductor jumps on the solo Shock
         // (metal / Wet / mud no longer carry it; the chain is the light Radiant sync). Kept: damage, stun, stack bonus.
         if (SoloShockChains && HasAbility("elec_arc_walk") && Conducts(h)) frontier.Add(h);
-        for (int hop = 0; hop < Constants.ArcMaxHops && frontier.Count > 0; hop++)
+        for (int hop = 0; hop < LiveTuning.ArcMaxHops && frontier.Count > 0; hop++)
         {
             var next = new List<StatusHost>();
             foreach (var f in frontier)
@@ -978,7 +978,7 @@ public partial class PolarityCaster : Node
                 {
                     if (struck.Contains(o) || !o.IsInsideTree() || o.IsAlly) continue;
                     bool wetHop = f.Has(StatusIds.Wet) || o.Has(StatusIds.Wet) || Remiris.World.DirtPatch.MudAt(o.Body.GlobalPosition);   // v6: Wet / mud carry the arc further
-                    if (Center(o).DistanceTo(Center(f)) > LiveTuning.ArcRange * (frozenConducts ? 1.5f : 1f) * (wetHop ? Constants.WetArcRangeMult : 1f)) continue;
+                    if (Center(o).DistanceTo(Center(f)) > LiveTuning.ArcRange * (frozenConducts ? 1.5f : 1f) * (wetHop ? LiveTuning.WetArcRangeMult : 1f)) continue;
                     struck.Add(o);
                     PolarityFx.Arc(World, Center(f), Center(o), col, 0.5f);
                     if (Conducts(o)) next.Add(o);
@@ -995,7 +995,7 @@ public partial class PolarityCaster : Node
             LastStruck.Add(s.Body);
         }
         Say(living.Count > 0
-            ? $"Shock {total:0}{(loaded > 0 ? $" (+{loaded} loaded)" : "")} from {c.Name} split over {living.Count}: {string.Join(", ", living.Select(l => l.s.Body.Name))} - stunned {Constants.StunDuration:0.0}s (cost {c.Cost:0.0})"
+            ? $"Shock {total:0}{(loaded > 0 ? $" (+{loaded} loaded)" : "")} from {c.Name} split over {living.Count}: {string.Join(", ", living.Select(l => l.s.Body.Name))} - stunned {LiveTuning.StunDuration:0.0}s (cost {c.Cost:0.0})"
             : $"Shock into {c.Name}: walked to ground through {struck.Count} host(s), nothing alive (cost {c.Cost:0.0})");
     }
 
@@ -1030,12 +1030,12 @@ public partial class PolarityCaster : Node
         ring.RotationDegrees = new Vector3(90, 0, 0);
         if (HasAbility("light_reveal"))
         {
-            var z = new FieldZone { Kind = FieldZoneKind.LuminousFlare, Radius = LiveTuning.FlareRadius, Lifetime = Constants.FlareDuration, Owner3D = _owner, TopLevel = true };
+            var z = new FieldZone { Kind = FieldZoneKind.LuminousFlare, Radius = LiveTuning.FlareRadius, Lifetime = LiveTuning.FlareDuration, Owner3D = _owner, TopLevel = true };
             z.Position = at;
             World.AddChild(z);
             LastZone = z;
         }
-        if (HasAbility("light_careless") && c.Charge >= 0.999f) SightPenalty = Constants.CarelessSightPenalty;
+        if (HasAbility("light_careless") && c.Charge >= 0.999f) SightPenalty = LiveTuning.CarelessSightPenalty;
         Say($"Mend {amt:0}: you +{LastHealedSelf:0}" + (LastHealed.Count > 0 ? ", " + string.Join(", ", LastHealed.Select(kv => $"{kv.Key.Name} +{kv.Value:0}")) : ", no ally in reach")
             + $" (cost {c.Cost:0.0})");
     }
@@ -1062,7 +1062,7 @@ public partial class PolarityCaster : Node
             return;
         }
         float mu = Mathf.Min(0.97f, Mathf.Lerp(LiveTuning.GravMuMin, LiveTuning.GravMuMax, c.Charge));
-        var z = new FieldZone { Kind = FieldZoneKind.GravityWell, MuOverPi = mu, Radius = LiveTuning.GravRadius * _pot, Lifetime = Constants.GravDuration * _pot, Owner3D = _owner, TopLevel = true };
+        var z = new FieldZone { Kind = FieldZoneKind.GravityWell, MuOverPi = mu, Radius = LiveTuning.GravRadius * _pot, Lifetime = LiveTuning.GravDuration * _pot, Owner3D = _owner, TopLevel = true };
         z.Position = c.End + c.Normal * 0.4f;   // top-level: set before entering the tree so _Ready sees it
         World.AddChild(z);
         LastZone = z;
@@ -1101,11 +1101,11 @@ public partial class PolarityCaster : Node
             return;
         }
         float mu = Mathf.Min(0.97f, Mathf.Lerp(LiveTuning.GravMuMin, LiveTuning.GravMuMax, c.Charge));
-        var z = new FieldZone { Kind = FieldZoneKind.GravityHill, MuOverPi = mu, Radius = LiveTuning.GravRadius * _pot, Lifetime = Constants.GravDuration * _pot, Owner3D = _owner, TopLevel = true };
+        var z = new FieldZone { Kind = FieldZoneKind.GravityHill, MuOverPi = mu, Radius = LiveTuning.GravRadius * _pot, Lifetime = LiveTuning.GravDuration * _pot, Owner3D = _owner, TopLevel = true };
         z.Position = c.End + c.Normal * 0.4f;
         World.AddChild(z);
         LastZone = z;
-        Say($"Resonance hill mu={mu:0.00}pi at {c.Name}: repels for {Constants.GravDuration:0}s; you pay with weight x{1f + Constants.HillOperatorTax * mu:0.00} (cost {c.Cost:0.0})");
+        Say($"Resonance hill mu={mu:0.00}pi at {c.Name}: repels for {LiveTuning.GravDuration:0}s; you pay with weight x{1f + LiveTuning.HillOperatorTax * mu:0.00} (cost {c.Cost:0.0})");
     }
 
     void ShowStreak(Vector3 a, Vector3 b, Color col)

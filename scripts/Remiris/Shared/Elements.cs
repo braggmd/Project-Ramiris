@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Remiris.Tuning;
 
 namespace Remiris.Shared;
 
@@ -131,7 +132,7 @@ public static class DebugSettings
     public static bool UnlimitedPowers;
     public static bool InfiniteStamina;
     public static bool InfiniteEmbodied;
-    /// <summary>Embodied duration override in seconds; 0 = use Constants.EmbodiedDuration.</summary>
+    /// <summary>Embodied duration override in seconds; 0 = use LiveTuning.EmbodiedDuration.</summary>
     public static float EmbodiedDurationOverride;
     public static bool Noclip;
     public static bool ShowFps;

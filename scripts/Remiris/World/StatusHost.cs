@@ -35,7 +35,7 @@ public partial class StatusHost : Node
 
     public Node3D Body => GetParent<Node3D>();
     /// <summary>Movement multiplier from statuses (frozen = ice skin slows). Read by anything that moves itself.</summary>
-    public float SlowMultiplier => Has(StatusIds.Frozen) ? Constants.FrozenSlowMult : 1f;
+    public float SlowMultiplier => Has(StatusIds.Frozen) ? LiveTuning.FrozenSlowMult : 1f;
     /// <summary>The surface tint currently shown (null = none).</summary>
     public string TintStatus { get; private set; }
     public Color TintColor { get; private set; }
@@ -108,7 +108,7 @@ public partial class StatusHost : Node
         if (id == StatusIds.Frozen && Body is RigidBody3D rf)
         {
             if (_baseDamp < 0f) _baseDamp = rf.LinearDamp;
-            rf.LinearDamp = _baseDamp + Constants.FrozenLinearDamp;
+            rf.LinearDamp = _baseDamp + LiveTuning.FrozenLinearDamp;
         }
         if (added) OnStatusChanged?.Invoke(this, id, true);
     }
@@ -142,7 +142,7 @@ public partial class StatusHost : Node
             changed = true;
         }
         _tick += d;
-        if (_tick >= Constants.StatusTickInterval)
+        if (_tick >= LiveTuning.StatusTickInterval)
         {
             _tick = 0f;
             if (Has(StatusIds.Burn)) BurnTick();

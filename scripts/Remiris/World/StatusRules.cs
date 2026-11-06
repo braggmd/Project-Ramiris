@@ -42,29 +42,44 @@ public static class StatusRules
     public static Def Lookup(string id)
     {
         var def = Library[id]; // direct; do not call Lookup
-        if (id == StatusIds.Burn) return def with { Duration = LiveTuning.BurnDuration };
-        if (id == StatusIds.Charged) return new Def(LiveTuning.ChargedDuration, LiveTuning.ChargeMaxStacks);
-        return def;
+        // v6.2.8: all timed status durations (and Charge stacks) read live Tuning
+        return id switch
+        {
+            StatusIds.Burn => def with { Duration = LiveTuning.BurnDuration },
+            StatusIds.Charged => new Def(LiveTuning.ChargedDuration, LiveTuning.ChargeMaxStacks),
+            StatusIds.Heated => def with { Duration = LiveTuning.HeatedDuration },
+            StatusIds.Smolder => def with { Duration = LiveTuning.SmolderDuration },
+            StatusIds.Chilled => def with { Duration = LiveTuning.ChilledDuration },
+            StatusIds.Frozen => def with { Duration = LiveTuning.FrozenDuration },
+            StatusIds.Steam => def with { Duration = LiveTuning.SteamDuration },
+            StatusIds.Bound => def with { Duration = LiveTuning.BoundDuration },
+            StatusIds.Detuned => def with { Duration = LiveTuning.DetunedDuration },
+            StatusIds.Dazzled => def with { Duration = LiveTuning.DazzledDuration },
+            StatusIds.Revealed => def with { Duration = LiveTuning.RevealedDuration },
+            StatusIds.Shrouded => def with { Duration = LiveTuning.ShroudedDuration },
+            StatusIds.Stunned => def with { Duration = LiveTuning.StunDuration },
+            _ => def,
+        };
     }
 
     public static readonly Dictionary<string, Def> Library = new()
     {
-        { StatusIds.Heated,   new(Constants.HeatedDuration, 1) },
-        { StatusIds.Smolder,  new(Constants.SmolderDuration, 1) },
+        { StatusIds.Heated,   new(LiveTuning.HeatedDuration, 1) },
+        { StatusIds.Smolder,  new(LiveTuning.SmolderDuration, 1) },
         { StatusIds.Burn,     new(Constants.BurnDuration, 1) },  // live via Lookup
         { StatusIds.Charred,  new(0f, 1) },
-        { StatusIds.Chilled,  new(Constants.ChilledDuration, 1) },
-        { StatusIds.Frozen,   new(Constants.FrozenDuration, 1) },
+        { StatusIds.Chilled,  new(LiveTuning.ChilledDuration, 1) },
+        { StatusIds.Frozen,   new(LiveTuning.FrozenDuration, 1) },
         { StatusIds.Wet,      new(0f, 1) },
-        { StatusIds.Steam,    new(Constants.SteamDuration, 1) },
+        { StatusIds.Steam,    new(LiveTuning.SteamDuration, 1) },
         { StatusIds.Oil,      new(0f, 1) },
         { StatusIds.Charged,  new(Constants.ChargedDuration, Constants.ChargeMaxStacks) },  // live via Lookup
-        { StatusIds.Bound,    new(Constants.BoundDuration, 1) },
-        { StatusIds.Detuned,  new(Constants.DetunedDuration, 1) },
-        { StatusIds.Dazzled,  new(Constants.DazzledDuration, 1) },
-        { StatusIds.Revealed, new(Constants.RevealedDuration, 1) },
-        { StatusIds.Shrouded, new(Constants.ShroudedDuration, 1) },
-        { StatusIds.Stunned,  new(Constants.StunDuration, 1) },
+        { StatusIds.Bound,    new(LiveTuning.BoundDuration, 1) },
+        { StatusIds.Detuned,  new(LiveTuning.DetunedDuration, 1) },
+        { StatusIds.Dazzled,  new(LiveTuning.DazzledDuration, 1) },
+        { StatusIds.Revealed, new(LiveTuning.RevealedDuration, 1) },
+        { StatusIds.Shrouded, new(LiveTuning.ShroudedDuration, 1) },
+        { StatusIds.Stunned,  new(LiveTuning.StunDuration, 1) },
     };
 
     /// <summary>What a status decays into when its timer runs out (residue / cooling). Missing = just removed.</summary>
@@ -108,11 +123,11 @@ public static class StatusRules
         for (int i = 0; i < steps; i++)
         {
             // Wet fire -> steam: the heat is spent boiling the water; the ladder is not skipped.
-            if (h.Has(StatusIds.Wet)) { h.Remove(StatusIds.Wet); h.Set(StatusIds.Steam, 1, Constants.SteamDuration); note = "wet -> steam"; continue; }
+            if (h.Has(StatusIds.Wet)) { h.Remove(StatusIds.Wet); h.Set(StatusIds.Steam, 1, LiveTuning.SteamDuration); note = "wet -> steam"; continue; }
             // Oil flashes to burning (flammable hosts).
             if (h.Has(StatusIds.Oil) && mat.Flammable) { h.Remove(StatusIds.Oil); SetLadder(h, StatusIds.Burn); note = "oil flash -> burn"; continue; }
             // Oppose pairs: heat thaws ice first (frozen -> chilled), then cancels chill.
-            if (h.Has(StatusIds.Frozen)) { h.Remove(StatusIds.Frozen); h.Set(StatusIds.Chilled, 1, Constants.ChilledDuration); note = "ice thawed -> chilled"; continue; }
+            if (h.Has(StatusIds.Frozen)) { h.Remove(StatusIds.Frozen); h.Set(StatusIds.Chilled, 1, LiveTuning.ChilledDuration); note = "ice thawed -> chilled"; continue; }
             if (h.Has(StatusIds.Chilled)) { h.Remove(StatusIds.Chilled); note = "chill cancelled"; continue; }
             int rung = LadderRung(h);
             int cap = mat.Flammable && !h.Has(StatusIds.Charred) ? 2 : 0; // non-flammable (or already charred) tops out at heated
@@ -134,16 +149,16 @@ public static class StatusRules
             if (rung > 0) { SetLadder(h, HeatLadder[rung - 1]); note = HeatLadder[rung - 1]; continue; }
             if (rung == 0) { h.Remove(StatusIds.Heated); note = "heat stripped"; continue; }
             // Art sheet v2 Thermal WORLD: "freezes water" - wet goes straight to an ice skin.
-            if (h.Has(StatusIds.Wet)) { h.Remove(StatusIds.Wet); h.Set(StatusIds.Frozen, 1, Constants.FrozenDuration); note = "wet -> frozen"; continue; }
+            if (h.Has(StatusIds.Wet)) { h.Remove(StatusIds.Wet); h.Set(StatusIds.Frozen, 1, LiveTuning.FrozenDuration); note = "wet -> frozen"; continue; }
             // v5 (Oriid): frost only takes hold of ORGANICS. A dry object is cooled (above) but never chilled or frozen.
             if (!h.Organic) { if (note == "") note = "not organic - frost finds nothing to bite"; break; }
             if (h.Has(StatusIds.Chilled) || h.Has(StatusIds.Frozen))
             {
                 h.Remove(StatusIds.Chilled);
-                h.Set(StatusIds.Frozen, 1, Constants.FrozenDuration); note = StatusIds.Frozen;   // bottom of the ladder
+                h.Set(StatusIds.Frozen, 1, LiveTuning.FrozenDuration); note = StatusIds.Frozen;   // bottom of the ladder
                 continue;
             }
-            h.Set(StatusIds.Chilled, 1, Constants.ChilledDuration); note = StatusIds.Chilled;
+            h.Set(StatusIds.Chilled, 1, LiveTuning.ChilledDuration); note = StatusIds.Chilled;
         }
         return new(ApplyOutcome.Removed, h.TopThermal() ?? (h.Has(StatusIds.Frozen) ? StatusIds.Frozen : h.Has(StatusIds.Chilled) ? StatusIds.Chilled : "none"), note);
     }

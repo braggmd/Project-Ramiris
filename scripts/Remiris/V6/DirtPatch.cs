@@ -103,6 +103,6 @@ public static class Ground
     /// <summary>Movement multiplier at a point for the player (mud only).</summary>
     public static float PlayerSpeedAt(Vector3 p) => DirtPatch.MudAt(p) ? LiveTuning.MudSlowMult : 1f;
     /// <summary>Movement multiplier at a point for enemies (mud and Black Ice).</summary>
-    public static float EnemySpeedAt(Vector3 p) => PlayerSpeedAt(p) * (Remiris.Field.AquaField.OnBlackIce(p) ? Constants.BlackIceSlowMult : 1f);
+    public static float EnemySpeedAt(Vector3 p) => PlayerSpeedAt(p) * (Remiris.Field.AquaField.OnBlackIce(p) ? LiveTuning.BlackIceSlowMult : 1f);
     public static void Reset() { AmbientC = Constants.DefaultAmbientC; }
 }

@@ -41,11 +41,12 @@ public partial class ScreenshotDirector : Node
         if (System.Array.IndexOf(args, "--v6") >= 0) { await V6Shots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--v61") >= 0) { await V61Shots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--v621") >= 0) { await V621Shots(); GetTree().Quit(); return; }
+        if (System.Array.IndexOf(args, "--v628") >= 0) { await V628Shots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--v627") >= 0) { await V627Shots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--v626") >= 0) { await V626Shots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--v625") >= 0) { await V625Shots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--v624") >= 0) { await V624Shots(); GetTree().Quit(); return; }
-        if (System.Array.IndexOf(args, "--v5") < 0) { await V627Shots(); GetTree().Quit(); return; }
+        if (System.Array.IndexOf(args, "--v5") < 0) { await V628Shots(); GetTree().Quit(); return; }
 
         // v5_01: spawn overview, pair HUD + both hands
         P.Movement.Teleport(new Vector3(-1.5f, 0.05f, 6.5f), 0f);

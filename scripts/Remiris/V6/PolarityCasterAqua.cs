@@ -69,20 +69,20 @@ public partial class PolarityCaster
     void ComboSteamVeil(Ctx c)
     {
         var at = c.End + c.Normal * 0.2f + Vector3.Up * 0.8f;
-        var f = SpawnAquaField(AquaFieldKind.SteamVeil, at, Constants.SteamVeilRadius, Constants.SteamVeilDuration);
-        DryMud(c.End, Constants.SteamVeilRadius);
+        var f = SpawnAquaField(AquaFieldKind.SteamVeil, at, LiveTuning.SteamVeilRadius, LiveTuning.SteamVeilDuration);
+        DryMud(c.End, LiveTuning.SteamVeilRadius);
         PolarityFx.Burst(World, at, Polarity.Thermal, false, 1.2f);
-        Say($"STEAM VEIL r {f.Radius:0.0} m for {f.Lifetime:0} s: blocks sight, scalds {Constants.SteamVeilScaldPerSec:0}/s (cost {c.Cost:0.0})");
+        Say($"STEAM VEIL r {f.Radius:0.0} m for {f.Lifetime:0} s: blocks sight, scalds {LiveTuning.SteamVeilScaldPerSec:0}/s (cost {c.Cost:0.0})");
     }
 
     void ComboBlackIce(Ctx c)
     {
         var at = c.Hit && c.Normal.Y > 0.6f ? c.End : FloorBelow(c.End);
-        var f = SpawnAquaField(AquaFieldKind.BlackIce, at, Constants.BlackIceRadius, Constants.BlackIceDuration);
+        var f = SpawnAquaField(AquaFieldKind.BlackIce, at, LiveTuning.BlackIceRadius, LiveTuning.BlackIceDuration);
         // the cast itself soaks the ground first, so everything standing in the sheet is Wet -> Frozen at once
         foreach (var h in StatusHost.All.ToArray().Where(h => h.IsInsideTree() && h.Body != null && h.Body != _owner && !h.IsAlly && f.Contains(h.Body.GlobalPosition)))
-            if (h.Has(StatusIds.Wet)) { h.Remove(StatusIds.Wet); h.SetTimed(StatusIds.Frozen, 1, Constants.FrozenDuration); LastStruck.Add(h.Body); }
-        Say($"BLACK ICE r {f.Radius:0.0} m for {f.Lifetime:0} s: enemies slip and slow x{Constants.BlackIceSlowMult:0.00}; {f.FrozenOnForm + LastStruck.Count} wet target(s) frozen (cost {c.Cost:0.0})");
+            if (h.Has(StatusIds.Wet)) { h.Remove(StatusIds.Wet); h.SetTimed(StatusIds.Frozen, 1, LiveTuning.FrozenDuration); LastStruck.Add(h.Body); }
+        Say($"BLACK ICE r {f.Radius:0.0} m for {f.Lifetime:0} s: enemies slip and slow x{LiveTuning.BlackIceSlowMult:0.00}; {f.FrozenOnForm + LastStruck.Count} wet target(s) frozen (cost {c.Cost:0.0})");
     }
 
     Vector3 FloorBelow(Vector3 p)
@@ -97,8 +97,8 @@ public partial class PolarityCaster
     void ComboConductiveSurge(Ctx c)
     {
         float t = c.Charge;
-        float total = L(LiveTuning.BoltDamageMin, LiveTuning.BoltDamageMax, t), chain = L(LiveTuning.BoltChainMin, LiveTuning.BoltChainMax, t) * Constants.ConductiveSurgeChainMult;
-        int maxN = Mathf.RoundToInt(L(Constants.BoltTargetsMin, Constants.BoltTargetsMax, t)) + 2;
+        float total = L(LiveTuning.BoltDamageMin, LiveTuning.BoltDamageMax, t), chain = L(LiveTuning.BoltChainMin, LiveTuning.BoltChainMax, t) * LiveTuning.ConductiveSurgeChainMult;
+        int maxN = Mathf.RoundToInt(L(LiveTuning.BoltTargetsMin, LiveTuning.BoltTargetsMax, t)) + 2;
         var col = PolarityVisuals.Color(Polarity.Electrostatic);
         var foes = LivingFoes().ToList();
         foreach (var f in foes) if (f.Body.GlobalPosition.DistanceTo(c.End) <= LiveTuning.AquaSprayRadius) AquaField.AquaWet(f);   // the water half soaks the strike point
@@ -115,7 +115,7 @@ public partial class PolarityCaster
             {
                 if (struck.Contains(f)) continue;
                 bool wet = wetFrom || f.Has(StatusIds.Wet) || DirtPatch.MudAt(f.Body.GlobalPosition);
-                float reach = chain * (wet ? Constants.WetArcRangeMult : 1f), dd = Center(f).DistanceTo(from);
+                float reach = chain * (wet ? LiveTuning.WetArcRangeMult : 1f), dd = Center(f).DistanceTo(from);
                 if (dd <= reach && dd < best) { best = dd; next = f; maxReach = Mathf.Max(maxReach, reach); }
             }
             if (next == null) break;
@@ -132,13 +132,13 @@ public partial class PolarityCaster
             LastStruck.Add(s.Body); LastComboDamage[s.Body] = each;
         }
         PolarityFx.Burst(World, c.End, Polarity.Aqua, false, 1.2f);
-        Say($"CONDUCTIVE SURGE {total:0} over {struck.Count} (chain {chain:0.0} m, x{Constants.WetArcRangeMult} through wet / water / mud) (cost {c.Cost:0.0})");
+        Say($"CONDUCTIVE SURGE {total:0} over {struck.Count} (chain {chain:0.0} m, x{LiveTuning.WetArcRangeMult} through wet / water / mud) (cost {c.Cost:0.0})");
     }
 
     void ComboPrismMist(Ctx c)
     {
         var at = c.End + c.Normal * 0.3f + Vector3.Up * 0.6f;
-        var f = SpawnAquaField(AquaFieldKind.PrismMist, at, Constants.PrismMistRadius, Constants.PrismMistDuration);
+        var f = SpawnAquaField(AquaFieldKind.PrismMist, at, LiveTuning.PrismMistRadius, LiveTuning.PrismMistDuration);
         PolarityFx.Burst(World, at, Polarity.Luminous, false, 1.4f);
         Say($"PRISM MIST: {f.Dazzled} dazzled, {f.RevealedHides} hide spot(s) and {f.RevealedItems} item(s) revealed for {f.Lifetime:0} s (cost {c.Cost:0.0})");
     }
@@ -146,7 +146,7 @@ public partial class PolarityCaster
     void ComboMaelstrom(Ctx c)
     {
         var at = c.Hit && c.Normal.Y > 0.6f ? c.End : FloorBelow(c.End);
-        var f = SpawnAquaField(AquaFieldKind.Maelstrom, at, Constants.MaelstromRadius, Constants.MaelstromDuration);
+        var f = SpawnAquaField(AquaFieldKind.Maelstrom, at, LiveTuning.MaelstromRadius, LiveTuning.MaelstromDuration);
         foreach (var h in LivingFoes().Where(h => h.Body.GlobalPosition.DistanceTo(at) <= f.Radius)) { AquaField.AquaWet(h); LastStruck.Add(h.Body); }
         DirtPatch.SoakAt(at, f.Radius);
         Say($"MAELSTROM r {f.Radius:0.0} m: pulls to the centre for {f.Lifetime:0} s and soaks ({LastStruck.Count} wet) (cost {c.Cost:0.0})");
@@ -155,12 +155,12 @@ public partial class PolarityCaster
     void ComboBreakerWave(Ctx c)
     {
         var at = c.Hit ? c.End + c.Normal * 0.3f : _owner.GlobalPosition + c.Dir * 3f;
-        LastComboRadius = Constants.BreakerWaveRadius;
-        int bodies = Blast(at, Constants.BreakerWaveRadius, Constants.BreakerWavePush, Constants.BreakerWaveDamage, heat: false);
-        foreach (var h in StatusHost.All.ToArray().Where(h => h.IsInsideTree() && h.Body != null && h.Body != _owner && h.Body.GlobalPosition.DistanceTo(at) <= Constants.BreakerWaveRadius))
+        LastComboRadius = LiveTuning.BreakerWaveRadius;
+        int bodies = Blast(at, LiveTuning.BreakerWaveRadius, LiveTuning.BreakerWavePush, LiveTuning.BreakerWaveDamage, heat: false);
+        foreach (var h in StatusHost.All.ToArray().Where(h => h.IsInsideTree() && h.Body != null && h.Body != _owner && h.Body.GlobalPosition.DistanceTo(at) <= LiveTuning.BreakerWaveRadius))
         { AquaField.AquaWet(h); if (!h.IsAlly) LastStruck.Add(h.Body); }
-        DirtPatch.SoakAt(at, Constants.BreakerWaveRadius);
-        PolarityFx.Ripples(World, at, PolarityVisuals.Color(Polarity.Aqua), Constants.BreakerWaveRadius, 3, 0.1f);
+        DirtPatch.SoakAt(at, LiveTuning.BreakerWaveRadius);
+        PolarityFx.Ripples(World, at, PolarityVisuals.Color(Polarity.Aqua), LiveTuning.BreakerWaveRadius, 3, 0.1f);
         Say($"BREAKER WAVE: {bodies} bodies thrown, {LastStruck.Count} knocked back + wet (cost {c.Cost:0.0})");
     }
 
@@ -173,17 +173,17 @@ public partial class PolarityCaster
         PolarityFx.Arc(World, at + Vector3.Up * 14f, at, col, 0.6f, 9);
         PolarityFx.Burst(World, at, Polarity.Electrostatic, false, 1.4f);
         LastStruck.Clear(); LastComboDamage.Clear();
-        LastComboRadius = Constants.LightningStrikeSplash;
-        float main = L(Constants.LightningStrikeDamageMin, Constants.LightningStrikeDamageMax, c.Charge);
+        LastComboRadius = LiveTuning.LightningStrikeSplash;
+        float main = L(LiveTuning.LightningStrikeDamageMin, LiveTuning.LightningStrikeDamageMax, c.Charge);
         foreach (var h in LivingFoes().ToList())
         {
             bool isMain = h == c.Host;
-            if (!isMain && Center(h).DistanceTo(at) > Constants.LightningStrikeSplash) continue;
+            if (!isMain && Center(h).DistanceTo(at) > LiveTuning.LightningStrikeSplash) continue;
             var hp = HealthComponent.FindOn(h.Body);
-            float dmg = isMain ? main : main * Constants.LightningStrikeSplashMult;
+            float dmg = isMain ? main : main * LiveTuning.LightningStrikeSplashMult;
             hp.Damage(dmg, _owner); h.Apply(StatusIds.Stunned);
             LastStruck.Add(h.Body); LastComboDamage[h.Body] = dmg;
         }
-        Say($"LIGHTNING STRIKE {main:0} dmg + stun, {Constants.LightningStrikeSplash:0} m splash x{Constants.LightningStrikeSplashMult:0.00} ({LastStruck.Count} struck, cost {c.Cost:0.0})");
+        Say($"LIGHTNING STRIKE {main:0} dmg + stun, {LiveTuning.LightningStrikeSplash:0} m splash x{LiveTuning.LightningStrikeSplashMult:0.00} ({LastStruck.Count} struck, cost {c.Cost:0.0})");
     }
 }

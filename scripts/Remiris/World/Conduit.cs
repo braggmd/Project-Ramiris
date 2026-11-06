@@ -3,6 +3,7 @@ using Godot;
 using Remiris.Characters;
 using Remiris.Field;
 using Remiris.Shared;
+using Remiris.Tuning;
 
 namespace Remiris.World;
 
@@ -48,7 +49,7 @@ public partial class Conduit : StaticBody3D
     void SetBound(bool bound, bool silent = false)
     {
         IsBound = bound;
-        _ringTimer = Constants.ConduitRingInterval;
+        _ringTimer = LiveTuning.ConduitRingInterval;
         var c = bound ? PolarityVisuals.ConduitBound : PolarityVisuals.ConduitRinging;
         _mat.AlbedoColor = new Color(c, 0.85f); _mat.Emission = c;
         _light.LightColor = c;
@@ -64,7 +65,7 @@ public partial class Conduit : StaticBody3D
         if (IsBound) { _light.LightEnergy = 1.5f + 0.3f * Mathf.Sin(_t * 2f); return; }
         _light.LightEnergy = 2.5f + 1.5f * Mathf.Abs(Mathf.Sin(_t * 9f)); // ringing flicker
         _ringTimer -= d;
-        if (_ringTimer <= 0f) { _ringTimer = Constants.ConduitRingInterval; Ring(); }
+        if (_ringTimer <= 0f) { _ringTimer = LiveTuning.ConduitRingInterval; Ring(); }
     }
 
     /// <summary>Unbound conduit throws a resonant pulse into the local volume.</summary>
@@ -73,11 +74,11 @@ public partial class Conduit : StaticBody3D
         RingCount++;
         var center = GlobalPosition + Vector3.Up * 1.0f;
         Remiris.Audio.AudioHooks.Play("conduit_ring", center);
-        PolarityFx.Ring(GetTree().CurrentScene ?? GetParent(), center, PolarityVisuals.ConduitRinging, Constants.ConduitRingRadius, 0.7f)
+        PolarityFx.Ring(GetTree().CurrentScene ?? GetParent(), center, PolarityVisuals.ConduitRinging, LiveTuning.ConduitRingRadius, 0.7f)
             .RotationDegrees = new Vector3(90, 0, 0);
         var q = new PhysicsShapeQueryParameters3D
         {
-            Shape = new SphereShape3D { Radius = Constants.ConduitRingRadius },
+            Shape = new SphereShape3D { Radius = LiveTuning.ConduitRingRadius },
             Transform = new Transform3D(Basis.Identity, center),
             CollideWithBodies = true,
         };
@@ -89,14 +90,14 @@ public partial class Conduit : StaticBody3D
             {
                 var dir = rb.GlobalPosition - center; dir.Y = Mathf.Max(dir.Y, 0.3f);
                 rb.Sleeping = false;
-                rb.ApplyCentralImpulse(dir.Normalized() * Constants.ConduitRingImpulse);
+                rb.ApplyCentralImpulse(dir.Normalized() * LiveTuning.ConduitRingImpulse);
             }
             else if (col is Remiris.Shared.IKnockbackable k && col is Node3D kn)
             {
                 var dir = kn.GlobalPosition - center; dir.Y = 0f;
-                k.ApplyKnockback(dir.Normalized() * Constants.ConduitPlayerKnockback + Vector3.Up * 2f);   // v5: the ring shoves the player too
+                k.ApplyKnockback(dir.Normalized() * LiveTuning.ConduitPlayerKnockback + Vector3.Up * 2f);   // v5: the ring shoves the player too
             }
-            if (col is Node n) HealthComponent.FindOn(n)?.Damage(Constants.ConduitRingDamage, this);
+            if (col is Node n) HealthComponent.FindOn(n)?.Damage(LiveTuning.ConduitRingDamage, this);
         }
     }
 }

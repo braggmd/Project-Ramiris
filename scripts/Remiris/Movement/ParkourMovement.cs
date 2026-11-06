@@ -321,7 +321,7 @@ public partial class ParkourMovement : Node
                 IsClimbing = false;
                 State = MoveState.Airborne;
                 // over the top: keep rising a moment and carry forward onto the ledge
-                if (!wall && VerticalWallRun && forward) { vel = fwdFlat * Mathf.Max(speed * (NoWallSpeedLoss ? 1f : 0.5f), 3f); vel.Y = Constants.WallClimbSpeed * 0.8f; }
+                if (!wall && VerticalWallRun && forward) { vel = fwdFlat * Mathf.Max(speed * (NoWallSpeedLoss ? 1f : 0.5f), 3f); vel.Y = LiveTuning.WallClimbSpeed * 0.8f; }
                 Apply(vel);
                 return;
             }
@@ -417,7 +417,7 @@ public partial class ParkourMovement : Node
         Apply(vel);
     }
 
-    float ClimbSpeed(float speed) => NoWallSpeedLoss ? Mathf.Max(Constants.WallClimbSpeed, speed) : Constants.WallClimbSpeed;
+    float ClimbSpeed(float speed) => NoWallSpeedLoss ? Mathf.Max(LiveTuning.WallClimbSpeed, speed) : LiveTuning.WallClimbSpeed;
 
     void StartHold() { _holdActive = true; _holdT = 0f; _holdCounted = false; }
 

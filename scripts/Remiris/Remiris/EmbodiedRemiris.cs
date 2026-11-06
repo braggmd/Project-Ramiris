@@ -54,27 +54,27 @@ public partial class EmbodiedRemiris : Node
         float b = f(Previous);
         return max ? Mathf.Max(a, b) : Mathf.Min(a, b);
     }
-    static float SpeedOf(Polarity p) => p == Polarity.Luminous ? LiveTuning.LightSpeedMult : Constants.EmbodiedSpeedMult;
+    static float SpeedOf(Polarity p) => p == Polarity.Luminous ? LiveTuning.LightSpeedMult : LiveTuning.EmbodiedSpeedMult;
     static float JumpOf(Polarity p) => p switch
     {
         Polarity.Luminous => LiveTuning.LightJumpMult,
-        Polarity.Resonant => Constants.FloatJumpMult,
-        _ => Constants.EmbodiedJumpMult,
+        Polarity.Resonant => LiveTuning.FloatJumpMult,
+        _ => LiveTuning.EmbodiedJumpMult,
     };
 
     // ---- modifiers read by PlayerController / ParkourMovement / StanceCombat
     public float SpeedMult => !Active ? 1f : Best(SpeedOf);
     public float JumpMult => !Active ? 1f : Best(JumpOf);
-    public float GravityMult(bool falling) => Is(Polarity.Resonant) ? (falling ? Constants.FloatFallGravityMult : Constants.FloatGravityMult) : 1f;
-    public float WeaponDamageMult => Is(Polarity.Kinetic) ? Constants.EmbodiedWeaponBonus : 1f;
-    public float SwingKnockback => Is(Polarity.Kinetic) ? Constants.EmbodiedSwingKnockback : 3f;
+    public float GravityMult(bool falling) => Is(Polarity.Resonant) ? (falling ? LiveTuning.FloatFallGravityMult : LiveTuning.FloatGravityMult) : 1f;
+    public float WeaponDamageMult => Is(Polarity.Kinetic) ? LiveTuning.EmbodiedWeaponBonus : 1f;
+    public float SwingKnockback => Is(Polarity.Kinetic) ? LiveTuning.EmbodiedSwingKnockback : 3f;
     public bool SprintBarge => Is(Polarity.Kinetic);
     public bool FlameWeapon => Is(Polarity.Thermal);
     public bool HeatAura => Is(Polarity.Thermal);
     public bool ShockWeapon => Is(Polarity.Electrostatic);
     public bool GrabImmune => Is(Polarity.Electrostatic);
-    public float KnockbackTakenMult => Is(Polarity.Gravitational) ? Constants.HeavyKnockbackTaken : 1f;
-    public float PushMult => Is(Polarity.Gravitational) ? Constants.HeavyPushMult : 1f;
+    public float KnockbackTakenMult => Is(Polarity.Gravitational) ? LiveTuning.HeavyKnockbackTaken : 1f;
+    public float PushMult => Is(Polarity.Gravitational) ? LiveTuning.HeavyPushMult : 1f;
     public bool Intangible => Is(Polarity.Luminous);
     public bool UnlimitedWallRun => Is(Polarity.Electrostatic) || Is(Polarity.Luminous);
     public bool VerticalWallRun => Is(Polarity.Luminous);
@@ -143,7 +143,7 @@ public partial class EmbodiedRemiris : Node
         if (!energy.TrySpendEnergy(LiveTuning.EmbodiedEnergyCost)) return false;
         LastCost = before - energy.Energy;
         Element = element;
-        Duration = DebugSettings.EmbodiedDurationOverride > 0f ? DebugSettings.EmbodiedDurationOverride : Constants.EmbodiedDuration;
+        Duration = DebugSettings.EmbodiedDurationOverride > 0f ? DebugSettings.EmbodiedDurationOverride : LiveTuning.EmbodiedDuration;
         Remaining = Duration;
         Activations++;
         OverlapRemaining = 0f; Lingering = false;
@@ -218,7 +218,7 @@ public partial class EmbodiedRemiris : Node
             return;
         }
         var oc = PolarityVisuals.Color(Previous);
-        float k = Mathf.Clamp(OverlapRemaining / Constants.EmbodiedSwapOverlap, 0f, 1f);
+        float k = Mathf.Clamp(OverlapRemaining / LiveTuning.EmbodiedSwapOverlap, 0f, 1f);
         _oldShellMat.AlbedoColor = new Color(oc, 0.24f * k + 0.04f);
         _oldShellMat.Emission = oc;
     }
@@ -241,8 +241,8 @@ public partial class EmbodiedRemiris : Node
         if (Lingering)
         {
             var c = PolarityVisuals.Color(Element);
-            _shellMat.AlbedoColor = new Color(c, 0.22f * Mathf.Clamp(Remaining / Constants.EmbodiedReleaseLinger, 0.1f, 1f));
-            _light.LightEnergy = 2.2f * Mathf.Clamp(Remaining / Constants.EmbodiedReleaseLinger, 0f, 1f);
+            _shellMat.AlbedoColor = new Color(c, 0.22f * Mathf.Clamp(Remaining / LiveTuning.EmbodiedReleaseLinger, 0.1f, 1f));
+            _light.LightEnergy = 2.2f * Mathf.Clamp(Remaining / LiveTuning.EmbodiedReleaseLinger, 0f, 1f);
         }
         if (_motes != null && Element == Polarity.Luminous) _shellMat.EmissionEnergyMultiplier = 1.6f + 0.6f * Mathf.Sin(Time.GetTicksMsec() * 0.008f);
         if (Is(Polarity.Thermal) && _owner != null && _owner.IsInsideTree()) ThermalTick(d);
@@ -258,16 +258,16 @@ public partial class EmbodiedRemiris : Node
         var pos = _owner.GlobalPosition;
         if (_trailT <= 0f && pos.DistanceTo(_lastTrail) > 0.4f)
         {
-            _trailT = Constants.HeatTrailInterval;
+            _trailT = LiveTuning.HeatTrailInterval;
             _lastTrail = pos;
             TrailEmbers++;
-            var fx = PolarityFx.Pulse(world, pos + Vector3.Up * 0.05f, Constants.HeatTrailLife);
+            var fx = PolarityFx.Pulse(world, pos + Vector3.Up * 0.05f, LiveTuning.HeatTrailLife);
             fx.AddChild(PolarityFx.Particles(PolarityVisuals.Color(Polarity.Thermal), 14, 0.9f, 0.6f, Vector3.Up * 2f, 0.25f, false, 0f, 0.12f));
             var l = PolarityFx.Light(PolarityVisuals.Status(StatusIds.Burn), 1.2f, 2f); fx.AddChild(l); fx.FadeLight = l;
         }
         _auraT -= d;
         if (_auraT > 0f) return;
-        _auraT = Constants.HeatAuraTick;
+        _auraT = LiveTuning.HeatAuraTick;
         var center = pos + Vector3.Up * 0.9f;
         foreach (var h in StatusHost.All.ToArray())
         {
@@ -281,7 +281,7 @@ public partial class EmbodiedRemiris : Node
             {
                 OilFlashes++;
                 PolarityFx.Burst(world, h.Body.GlobalPosition + Vector3.Up * 0.4f, Polarity.Thermal, false, 1.4f);
-                if (dist < 2f) HealthComponent.FindOn(_owner)?.Damage(Constants.OilFlashSelfDamage, h.Body);
+                if (dist < 2f) HealthComponent.FindOn(_owner)?.Damage(LiveTuning.OilFlashSelfDamage, h.Body);
             }
         }
     }

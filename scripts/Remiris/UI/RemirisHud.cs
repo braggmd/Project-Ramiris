@@ -373,7 +373,7 @@ public partial class RemirisHud : CanvasLayer
 
         _fps.Visible = DebugSettings.ShowFps;
         if (_fps.Visible) _fps.Text = $"{Engine.GetFramesPerSecond():0} FPS";
-        _sightDim.Color = new Color(0, 0, 0, Mathf.Clamp(c.SightPenalty / Constants.CarelessSightPenalty, 0f, 1f) * 0.75f);
+        _sightDim.Color = new Color(0, 0, 0, Mathf.Clamp(c.SightPenalty / LiveTuning.CarelessSightPenalty, 0f, 1f) * 0.75f);
         _msg.Text = _p.LastMessageAge < 3f ? _p.LastMessage : "";
         var pd = Remiris.AI.PrologueDirector.Instance;
         _prologue.Text = pd != null && GodotObject.IsInstanceValid(pd) && pd.Active ? pd.StatusLine() : "";

@@ -132,7 +132,7 @@ public partial class LockOn : Node3D
             var eye = _camera().GlobalPosition;
             if (!IsInstanceValid(t) || !t.IsInsideTree() || HealthComponent.FindOn(t) is not { IsDead: false }) Release("target down");
             else if (eye.DistanceTo(AimPoint(t)) > LiveTuning.LockRange * 1.25f) Release("out of range");
-            else if (Detection.InMist(t.GlobalPosition + Vector3.Up) && eye.DistanceTo(AimPoint(t)) > Constants.MistSeeThrough) Release("lost in mist");
+            else if (Detection.InMist(t.GlobalPosition + Vector3.Up) && eye.DistanceTo(AimPoint(t)) > LiveTuning.MistSeeThrough) Release("lost in mist");
             else
             {
                 _losLost = Visible(eye, t) ? 0f : _losLost + d;

@@ -3,6 +3,7 @@ using Remiris.Characters;
 using Remiris.Field;
 using Remiris.Shared;
 using Remiris.World;
+using Remiris.Tuning;
 
 namespace Remiris.Player;
 
@@ -39,7 +40,7 @@ public partial class BodyTemperature : Node
         float rate = Zone != null ? Constants.BodyTempZoneRate : Constants.BodyTempDriftRate;
         Value = Mathf.MoveToward(Value, target, rate * d);
         Warming = _embodied != null && _embodied.HeatAura;
-        if (Warming && Value < Constants.BodyTempNeutral + 1f) Value = Mathf.Min(Constants.BodyTempNeutral + 1f, Value + Constants.HeatAuraWarmRate * d);
+        if (Warming && Value < Constants.BodyTempNeutral + 1f) Value = Mathf.Min(Constants.BodyTempNeutral + 1f, Value + LiveTuning.HeatAuraWarmRate * d);
         if (Hot) _stamina?.Drain(Constants.HeatStaminaDrain * d);
     }
 }

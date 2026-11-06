@@ -69,3 +69,6 @@ Every addition or tweak bumps the patch by 0.0.1 (e.g. v6.2.1 → v6.2.2 → v6.
 - Export changes → Documents/Remiris/tuning_exports (or user://tuning_exports); filename tuning_<version>_YYYY-MM-DD_HHMM.json never overwrites.
 - Dev bake: LiveTuning.BakeExportToDefaults(path). 493/493.
 
+## v6.2.8 PowersTuning2 (Nov 6) — SHIPPED
+- Remaining power PROTOTYPE keys on F3 Powers tab (83 new). Parkour/movement left out. 497/497.
+

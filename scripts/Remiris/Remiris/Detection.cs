@@ -2,24 +2,25 @@ using System;
 using System.Linq;
 using Godot;
 using Remiris.Shared;
+using Remiris.Tuning;
 
 namespace Remiris.Field;
 
 /// <summary>
 /// v5.1 sight rules for stealth (the Thermal mist combo). There is no enemy AI yet; this is the one place future
 /// enemies (and the player's own lock-on) ask "can I see that?". Inside a mist cloud visibility drops to
-/// Constants.MistVisibility, and anything in mist (or seen from inside it) is hidden beyond MistSeeThrough metres.
+/// LiveTuning.MistVisibility, and anything in mist (or seen from inside it) is hidden beyond MistSeeThrough metres.
 /// </summary>
 public static class Detection
 {
     public static bool InMist(Vector3 p) => FieldZone.Active.Any(z => z.Kind == FieldZoneKind.Mist && GodotObject.IsInstanceValid(z) && z.IsInsideTree() && z.Contains(p));
-    public static float Visibility(Node3D target) => target != null && InMist(target.GlobalPosition + Vector3.Up) ? Constants.MistVisibility : 1f;
+    public static float Visibility(Node3D target) => target != null && InMist(target.GlobalPosition + Vector3.Up) ? LiveTuning.MistVisibility : 1f;
 
     /// <summary>v5.2: does mist stand between eye and point? (either end inside a cloud, or the line passes through
     /// one). Within MistSeeThrough metres you still see.</summary>
     public static bool MistBlocks(Vector3 eye, Vector3 at)
     {
-        if (eye.DistanceTo(at) <= Constants.MistSeeThrough) return false;
+        if (eye.DistanceTo(at) <= LiveTuning.MistSeeThrough) return false;
         foreach (var z in FieldZone.Active)
         {
             if (z.Kind != FieldZoneKind.Mist || !GodotObject.IsInstanceValid(z) || !z.IsInsideTree()) continue;
@@ -34,7 +35,7 @@ public static class Detection
     {
         if (target == null || !target.IsInsideTree()) return false;
         var at = target.GlobalPosition + Vector3.Up;
-        if (eye.DistanceTo(at) <= Constants.MistSeeThrough) return true;
+        if (eye.DistanceTo(at) <= LiveTuning.MistSeeThrough) return true;
         return !InMist(at) && !InMist(eye);
     }
 }

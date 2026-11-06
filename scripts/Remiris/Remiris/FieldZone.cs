@@ -158,7 +158,7 @@ public partial class FieldZone : Node3D
                 continue;
             }
             // |F| = m G' (mu/pi) / max(r,1)   (1/r potential gradient, softened near the core)
-            float mag = rb.Mass * Constants.GravG * MuOverPi * mul / Mathf.Max(r, 1f);
+            float mag = rb.Mass * LiveTuning.GravG * MuOverPi * mul / Mathf.Max(r, 1f);
             rb.ApplyCentralForce(to.Normalized() * Sign * mag);
         }
     }
