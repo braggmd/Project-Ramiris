@@ -184,13 +184,13 @@ public partial class ParkourMovement : Node
         _body.FloorSnapLength = 0.25f;
     }
 
-    public void Teleport(Vector3 feet, float yaw)
+    public void Teleport(Vector3 feet, float yaw, Vector3? velocity = null)
     {
         IsClimbing = false; IsRunningUp = false; _holdActive = false; _controlLock = 0f; _wallTouchT = 99f; _touchedFloorSinceKick = true; _touchedFloorSinceCatch = true;
         SprintLatch.Reset(); SprintBlend = 0f;
         _body.GlobalPosition = feet;
         _body.Rotation = new Vector3(0, yaw, 0);
-        _body.Velocity = Vector3.Zero;
+        _body.Velocity = velocity ?? Vector3.Zero;
         State = MoveState.Airborne;
     }
 

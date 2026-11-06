@@ -171,5 +171,7 @@
   "sync.repel_impulse_min": 8.0,
   "sync.repel_impulse_max": 45.0,
   "power.embodied_swap_overlap": 0.7,
-  "power.embodied_release_linger": 1.0
+  "power.embodied_release_linger": 1.0,
+  "lightstep.dash_min": 10.0,
+  "lightstep.dash_max": 80.0
 }

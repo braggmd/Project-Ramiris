@@ -57,8 +57,18 @@ public partial class PolarityCaster : Node
     public Func<Hand> PreferredPrimary = () => Remiris.Core.GameSettings.PrimaryHand;
     /// <summary>v5.1 lock-on: the locked target (or null). Casts aim at it.</summary>
     public Func<Node3D> LockTarget = () => null;
-    /// <summary>Moves the caster (Lightstep teleport). Defaults to setting the body position.</summary>
+    /// <summary>Moves the caster (Lightstep teleport / dash). Defaults to setting the body position.</summary>
     public Action<Vector3> TeleportOwner;
+    /// <summary>v6.2.9: teleport with carry velocity (ledge dash). Falls back to TeleportOwner then zeros vel.</summary>
+    public Action<Vector3, Vector3> TeleportOwnerEx;
+    /// <summary>v6.2.9: left-stick / WASD (x=right, y=back). Null/zero = dash along facing.</summary>
+    public Func<Vector2> MoveStick;
+    /// <summary>v6.2.9: camera/view basis for move-relative dash. Defaults to owner basis.</summary>
+    public Func<Basis> ViewBasis;
+    /// <summary>v6.2.9 telemetry: last Lightstep was a ground dash that went over a ledge.</summary>
+    public bool LastLightstepAirborne { get; private set; }
+    public Vector3 LastLightstepDir { get; private set; }
+    public float LastLightstepDistance { get; private set; }
 
     // ---- v5.7 (Oriid final): no power sets. Each hand holds ONE power, put there from the power wheel (or a hotkey);
     // MMB / G / D-pad left swaps which hand each power is in. Any power in either hand; any L + R combination reacts.
@@ -529,7 +539,7 @@ public partial class PolarityCaster : Node
     /// pair, so every dual is that pair's combo; the side that began charging FIRST picks which (ties: primary hand).
     /// Strength scales with the average charge of both hands. Both magazines pay their base cost.
     ///   Thermal  Pyre first = EXPLOSION at the hit (size by charge)       Hoarfrost first = MIST cloud (stealth)
-    ///   Radiant  Dawnlight first = LIGHTSTEP teleport (aim / lock-on)   Volt first = CHAIN LIGHTNING
+    ///   Radiant  Dawnlight first = LIGHTSTEP ground dash (v6.2.9) / Radiant Step aimed teleport   Volt first = CHAIN LIGHTNING
     ///   Gravitic Draw first = COLLAPSE then blast                         Thrum first = BLAST then collapse (GW proposal)
     /// </summary>
     /// <summary>v6.2.1: dual-release syncs fired by the still-held hand, and which hand fired the last one.</summary>
@@ -769,12 +779,17 @@ public partial class PolarityCaster : Node
         Say($"MIST CLOUD r {r:0.0} m for {life:0} s: inside it you (and anything) are hidden - enemies lose track ({t * 100f:0}% charge, cost {c.Cost:0.0})");
     }
 
-    /// <summary>Dawnlight charged first: step through the light to the locked target, or along your line of sight to the
-    /// aim point. Max distance 10 m at a tap .. the full Radiant range at full charge. Lands on the floor below the
-    /// point, backs off walls, needs room for the body.</summary>
+    /// <summary>v6.2.9 Lightstep = ground teleport-dash (horizontal, follows floor, stops at walls, carries over ledges).
+    /// Radiant Step (radiant:true) stays the aimed teleport. VFX/SFX unchanged.</summary>
     void ComboLightstep(Ctx c, bool radiant = false)
     {
-        float t = c.Charge, maxD = radiant ? LiveTuning.RadiantRange : L(LiveTuning.TeleportMin, LiveTuning.RadiantRange, t);   // v6.2.1: Radiant step = full range
+        if (radiant) { ComboRadiantStep(c); return; }
+        ComboLightstepDash(c);
+    }
+
+    void ComboRadiantStep(Ctx c)
+    {
+        float t = c.Charge, maxD = LiveTuning.RadiantRange;
         var from = _owner.GlobalPosition;
         var lockT = LockTarget?.Invoke();
         Vector3 dest;
@@ -790,13 +805,151 @@ public partial class PolarityCaster : Node
         var delta = dest - from;
         if (delta.Length() > maxD) { dest = from + delta.Normalized() * maxD; why += $" (capped {maxD:0} m)"; }
         dest = FindStandSpot(from, dest);
+        PlayLightstepFx(from, dest, radiant: true);
+        LastTeleportFrom = from; LastTeleportTo = dest;
+        LastLightstepAirborne = false; LastLightstepDir = Flat(dest - from).Normalized(); LastLightstepDistance = from.DistanceTo(dest);
+        ApplyTeleport(dest, Vector3.Zero);
+        Say($"RADIANT STEP {from.DistanceTo(dest):0.0} m {why} ({t * 100f:0}% charge, cost {c.Cost:0.0})");
+    }
+
+    const float LightstepStep = 0.25f;
+    const float LightstepMaxStepUp = 0.5f;   // normal step / stair height
+    const float LightstepLedgeMomentum = 5f; // m/s forward when carrying over a ledge
+
+    void ComboLightstepDash(Ctx c)
+    {
+        float t = c.Charge, maxD = L(LiveTuning.LightstepDashMin, LiveTuning.LightstepDashMax, t);
+        var from = _owner.GlobalPosition;
+        var dir = ResolveDashDir();
+        LastLightstepDir = dir;
+        var space = _owner.GetWorld3D().DirectSpaceState;
+        var ex = new Godot.Collections.Array<Rid> { _owner.GetRid() };
+        var shape = new CapsuleShape3D { Radius = Constants.CapsuleRadius * 0.9f, Height = Constants.CapsuleHeight * 0.9f };
+
+        Vector3 pos = from;
+        float lastFloorY = from.Y;
+        float traveled = 0f;
+        bool overLedge = false;
+        string why = "dash";
+
+        while (traveled + 0.001f < maxD)
+        {
+            float dt = Mathf.Min(LightstepStep, maxD - traveled);
+            var next = pos + dir * dt;
+            // wall / tall obstacle: horizontal capsule motion
+            if (BlockedByWall(space, ex, shape, pos, next))
+            {
+                why = "stopped by wall";
+                break;
+            }
+            // floor follow
+            var floorHit = RayFloor(space, ex, next);
+            if (floorHit.HasValue)
+            {
+                float fy = floorHit.Value;
+                float rise = fy - lastFloorY;
+                if (rise > LightstepMaxStepUp)
+                {
+                    why = "stopped by step";
+                    break;
+                }
+                next.Y = fy + 0.05f;
+                lastFloorY = fy;
+                overLedge = false;
+            }
+            else
+            {
+                // no floor — carry over the ledge; keep last floor height, do not stop
+                next.Y = lastFloorY;
+                overLedge = true;
+                why = "over ledge";
+            }
+            pos = next;
+            traveled += dt;
+        }
+
+        Vector3 dest = pos;
+        Vector3 vel = overLedge ? dir * LightstepLedgeMomentum : Vector3.Zero;
+        // if we never left the start (blocked immediately), stay put
+        if (Flat(dest - from).LengthSquared() < 0.01f) { dest = from; vel = Vector3.Zero; why = "no room"; overLedge = false; }
+
+        PlayLightstepFx(from, dest, radiant: false);
+        LastTeleportFrom = from; LastTeleportTo = dest;
+        LastLightstepAirborne = overLedge; LastLightstepDistance = Flat(dest - from).Length();
+        ApplyTeleport(dest, vel);
+        Say($"LIGHTSTEP {LastLightstepDistance:0.0} m {why} ({t * 100f:0}% charge, cost {c.Cost:0.0})");
+    }
+
+    Vector3 ResolveDashDir()
+    {
+        Vector2 stick = MoveStick?.Invoke() ?? Vector2.Zero;
+        if (stick.LengthSquared() > 0.04f)
+        {
+            var basis = ViewBasis?.Invoke() ?? _owner.GlobalBasis;
+            var wish = basis * new Vector3(stick.X, 0f, stick.Y);
+            wish.Y = 0f;
+            if (wish.LengthSquared() > 0.01f) return wish.Normalized();
+        }
+        var face = -_owner.GlobalBasis.Z; face.Y = 0f;
+        return face.LengthSquared() > 0.01f ? face.Normalized() : Vector3.Forward;
+    }
+
+    static Vector3 Flat(Vector3 v) { v.Y = 0f; return v; }
+
+    bool BlockedByWall(PhysicsDirectSpaceState3D space, Godot.Collections.Array<Rid> ex, CapsuleShape3D shape, Vector3 from, Vector3 to)
+    {
+        var midFrom = from + Vector3.Up * (Constants.CapsuleHeight * 0.5f + 0.06f);
+        var midTo = to + Vector3.Up * (Constants.CapsuleHeight * 0.5f + 0.06f);
+        var mq = new PhysicsShapeQueryParameters3D
+        {
+            Shape = shape,
+            Transform = new Transform3D(Basis.Identity, midFrom),
+            Motion = midTo - midFrom,
+            Exclude = ex,
+            CollideWithBodies = true,
+            CollideWithAreas = false,
+        };
+        var hit = space.CastMotion(mq);
+        // CastMotion returns [safe, unsafe] fractions; safe < 1 means blocked before end
+        if (hit.Length >= 1 && (float)hit[0] < 0.999f)
+        {
+            // confirm it's a wall-ish hit (not a shallow ramp): sample at unsafe
+            float unsafeFrac = hit.Length >= 2 ? (float)hit[1] : (float)hit[0];
+            var at = midFrom.Lerp(midTo, Mathf.Clamp(unsafeFrac, 0f, 1f));
+            var sq = new PhysicsShapeQueryParameters3D { Shape = shape, Transform = new Transform3D(Basis.Identity, at), Exclude = ex };
+            var cols = space.IntersectShape(sq, 4);
+            foreach (var col in cols)
+            {
+                // if anything solid overlaps the capsule mid-path, treat as wall
+                return true;
+            }
+            return true;
+        }
+        return false;
+    }
+
+    float? RayFloor(PhysicsDirectSpaceState3D space, Godot.Collections.Array<Rid> ex, Vector3 at)
+    {
+        var dq = PhysicsRayQueryParameters3D.Create(at + Vector3.Up * 1.2f, at + Vector3.Down * 6f);
+        dq.Exclude = ex;
+        var floor = space.IntersectRay(dq);
+        if (floor.Count == 0) return null;
+        return ((Vector3)floor["position"]).Y;
+    }
+
+    void PlayLightstepFx(Vector3 from, Vector3 dest, bool radiant)
+    {
         PolarityFx.Burst(World, from + Vector3.Up, Polarity.Luminous, false, 1.0f);
         PolarityFx.Arc(World, from + Vector3.Up, dest + Vector3.Up, PolarityVisuals.Color(Polarity.Luminous), 0.5f, 9);
-        LastTeleportFrom = from; LastTeleportTo = dest;
-        if (TeleportOwner != null) TeleportOwner(dest); else { _owner.GlobalPosition = dest; _owner.Velocity = Vector3.Zero; }
         PolarityFx.Burst(World, dest + Vector3.Up, Polarity.Luminous, false, 1.2f);
         if (radiant) PolarityFx.Burst(World, dest + Vector3.Up, Polarity.Luminous, false, 2.0f);
-        Say($"{(radiant ? "RADIANT STEP" : "LIGHTSTEP")} {from.DistanceTo(dest):0.0} m {why} ({t * 100f:0}% charge, cost {c.Cost:0.0})");
+    }
+
+    void ApplyTeleport(Vector3 dest, Vector3 vel)
+    {
+        if (TeleportOwnerEx != null) TeleportOwnerEx(dest, vel);
+        else if (TeleportOwner != null) TeleportOwner(dest);
+        else { _owner.GlobalPosition = dest; _owner.Velocity = vel; }
     }
 
     Vector3 FindStandSpot(Vector3 from, Vector3 dest)

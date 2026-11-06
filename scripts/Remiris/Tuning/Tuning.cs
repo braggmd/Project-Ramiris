@@ -590,6 +590,8 @@ public static partial class LiveTuning
     public static float BoltChainMin => Get("sync.bolt_chain_min", Constants.BoltChainMin);
     public static float BoltChainMax => Get("sync.bolt_chain_max", Constants.BoltChainMax);
     public static float TeleportMin => Get("sync.teleport_min", Constants.TeleportMin);
+    public static float LightstepDashMin => Get("lightstep.dash_min", Constants.TeleportMin);
+    public static float LightstepDashMax => Get("lightstep.dash_max", Constants.RadiantRange);
     public static float MistRadiusMin => Get("sync.mist_radius_min", Constants.MistRadiusMin);
     public static float MistRadiusMax => Get("sync.mist_radius_max", Constants.MistRadiusMax);
 

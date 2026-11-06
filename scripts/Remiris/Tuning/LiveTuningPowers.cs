@@ -85,7 +85,9 @@ public static partial class LiveTuning
         Add("sync.bolt_damage_max", "Syncs", "Bolt damage (full)", "", Constants.BoltDamageMax, 0f, 200f, 1f);
         Add("sync.bolt_chain_min", "Syncs", "Bolt chain (tap)", "m", Constants.BoltChainMin, 1f, 30f, 0.5f);
         Add("sync.bolt_chain_max", "Syncs", "Bolt chain (full)", "m", Constants.BoltChainMax, 2f, 40f, 0.5f);
-        Add("sync.teleport_min", "Syncs", "Lightstep teleport min", "m", Constants.TeleportMin, 2f, 80f, 1f);
+        Add("sync.teleport_min", "Syncs", "Lightstep teleport min (legacy)", "m", Constants.TeleportMin, 2f, 80f, 1f);
+        Add("lightstep.dash_min", "Syncs", "Lightstep dash (tap)", "m", Constants.TeleportMin, 2f, 80f, 1f);
+        Add("lightstep.dash_max", "Syncs", "Lightstep dash (full)", "m", Constants.RadiantRange, 5f, 150f, 1f);
         Add("sync.mist_radius_min", "Syncs", "Mist radius (tap)", "m", Constants.MistRadiusMin, 0.5f, 20f, 0.25f);
         Add("sync.mist_radius_max", "Syncs", "Mist radius (full)", "m", Constants.MistRadiusMax, 1f, 30f, 0.25f);
         RegisterPowerExtras();

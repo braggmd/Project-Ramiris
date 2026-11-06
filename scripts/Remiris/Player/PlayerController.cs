@@ -224,6 +224,9 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         Combat.DominantRight = () => Caster.PrimaryHand == Hand.Right;
         Remiris.Skills.Skills.DominantHand = () => Caster.PrimaryHand;   // v6 A-5   // v5.7: maul dominant hand = the primary hand setting
         Caster.TeleportOwner = p => { Movement.Teleport(p, Rotation.Y); };
+        Caster.TeleportOwnerEx = (p, v) => { Movement.Teleport(p, Rotation.Y, v); };
+        Caster.MoveStick = () => Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack);
+        Caster.ViewBasis = () => Cam?.Camera != null ? Cam.Camera.GlobalBasis : GlobalBasis;
         Embodied.Setup(this, GetNode<Node3D>("Visual"));
         Lock = new LockOn { Name = "LockOn" };
         AddChild(Lock);
