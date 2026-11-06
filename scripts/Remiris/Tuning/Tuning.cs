@@ -12,12 +12,15 @@ namespace Remiris.Tuning;
 /// <summary>
 /// v6.2.4 live tuning (Oriid / Duke brief + Researcher world+menu sample). One JSON registry; live Get/Set.
 /// Set(key, value, source) clamps/steps, fires Changed(key, old, new, source). World stations + F2 panel subscribe.
-/// File watcher reloads without restart. Export: header + only changed lines with [source] tags.
+/// File watcher reloads without restart. v6.2.7: Save → user://tuning_user.json; Export changes →
+/// Documents/Remiris/tuning_exports (fallback user://tuning_exports) as changes-only JSON.
 /// </summary>
 public static partial class LiveTuning
 {
     public const string DefaultsPath = "res://tuning/tuning_defaults.json";
-    public const string OverridePath = "user://tuning/override.json";
+    /// <summary>v6.2.7 user overrides (loads on start). Legacy user://tuning/override.json is migrated once.</summary>
+    public const string OverridePath = "user://tuning_user.json";
+    public const string LegacyOverridePath = "user://tuning/override.json";
     public readonly record struct Entry(string Key, string Category, string Label, string Unit, float Default, float Min, float Max, float Step, string Note = "", string WorldWing = "");
 
     static readonly Dictionary<string, Entry> _meta = new();
@@ -84,7 +87,7 @@ public static partial class LiveTuning
     public static void SetComment(string key, string comment) { Ensure(); if (_meta.ContainsKey(key)) _comments[key] = comment ?? ""; }
     public static string Comment(string key) => _comments.GetValueOrDefault(key, "");
 
-    public static void Reset(string key, string source = "reset")
+    public static void Reset(string key, string source = "reset", bool persistUser = true)
     {
         Ensure();
         if (!_baked.ContainsKey(key)) return;
@@ -94,18 +97,22 @@ public static partial class LiveTuning
         _sources[key] = source;
         ApplySideEffects(key, _baked[key]);
         Changed?.Invoke(key, old, _baked[key], source);
+        // v6.2.7: a reset key is dropped from the saved user overrides
+        if (persistUser) PersistUserOverrides();
     }
 
     public static void ResetCategory(string category, string source = "reset")
     {
         Ensure();
-        foreach (var e in _meta.Values.Where(e => e.Category == category)) Reset(e.Key, source);
+        foreach (var e in _meta.Values.Where(e => e.Category == category)) Reset(e.Key, source, persistUser: false);
+        PersistUserOverrides();
     }
 
     public static void ResetToDefaults(string source = "reset")
     {
         Ensure();
-        foreach (var k in _baked.Keys.ToList()) Reset(k, source);
+        foreach (var k in _baked.Keys.ToList()) Reset(k, source, persistUser: false);
+        PersistUserOverrides();
     }
 
     static float Snap(float v, float step) => step <= 0f ? v : Mathf.Round(v / step) * step;
@@ -121,6 +128,7 @@ public static partial class LiveTuning
         RegisterBuiltins();
         foreach (var e in _meta.Values) { _baked[e.Key] = e.Default; _values[e.Key] = e.Default; }
         ApplyJsonFile(DefaultsPath, bake: true, source: "file");
+        MigrateLegacyOverrideIfNeeded();
         ApplyJsonFile(OverridePath, bake: false, source: "file");
         StampMtimes();
         _ready = true;
@@ -232,18 +240,86 @@ public static partial class LiveTuning
         }
     }
 
-    public static string ExportNotes(string sceneHint = "")
+    /// <summary>v6.2.7 primary export: changes-only JSON to Documents/Remiris/tuning_exports (or user://tuning_exports). Never overwrites.</summary>
+    public static string ExportNotes(string sceneHint = "") => ExportChanges(sceneHint);
+
+    /// <summary>Write changes-only JSON; return absolute path. Copies path to clipboard.</summary>
+    public static string ExportChanges(string sceneHint = "")
     {
         Ensure();
-        DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath("user://tuning"));
-        var stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture);
-        var path = $"user://tuning/notes_{stamp}.txt";
-        var text = BuildExportText(sceneHint);
-        using (var f = Godot.FileAccess.Open(path, Godot.FileAccess.ModeFlags.Write)) f.StoreString(text);
+        string folder = ResolveExportFolder();
+        DirAccess.MakeDirRecursiveAbsolute(folder);
+        string baseName = $"tuning_{GameTitle.Build}_{DateTime.Now.ToString("yyyy-MM-dd_HHmm", CultureInfo.InvariantCulture)}.json";
+        string path = UniqueExportPath(folder, baseName);
+        string json = BuildExportJson(sceneHint);
+        System.IO.File.WriteAllText(path, json);
         LastExportPath = path; Exports++;
+        DisplayServer.ClipboardSet(path);
+        LastClipboard = path;
         return path;
     }
 
+    public static string ResolveExportFolder()
+    {
+        try
+        {
+            string docs = OS.GetSystemDir(OS.SystemDir.Documents);
+            if (!string.IsNullOrEmpty(docs))
+            {
+                string cand = System.IO.Path.Combine(docs, "Remiris", "tuning_exports");
+                return cand;
+            }
+        }
+        catch { /* fall through */ }
+        return ProjectSettings.GlobalizePath("user://tuning_exports");
+    }
+
+    static string UniqueExportPath(string folder, string fileName)
+    {
+        string path = System.IO.Path.Combine(folder, fileName);
+        if (!System.IO.File.Exists(path)) return path;
+        string stem = System.IO.Path.GetFileNameWithoutExtension(fileName);
+        string ext = System.IO.Path.GetExtension(fileName);
+        for (int i = 2; i < 1000; i++)
+        {
+            string cand = System.IO.Path.Combine(folder, $"{stem}_{i}{ext}");
+            if (!System.IO.File.Exists(cand)) return cand;
+        }
+        return System.IO.Path.Combine(folder, $"{stem}_{DateTime.Now.Ticks}{ext}");
+    }
+
+    /// <summary>Changes-only JSON: header (version, timestamp, title) + entries with key/default/value.</summary>
+    public static string BuildExportJson(string sceneHint = "")
+    {
+        Ensure();
+        var root = new Godot.Collections.Dictionary();
+        var header = new Godot.Collections.Dictionary
+        {
+            ["version"] = GameTitle.Build,
+            ["timestamp"] = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture),
+            ["title"] = GameTitle.Name,
+        };
+        if (!string.IsNullOrEmpty(sceneHint)) header["scene"] = sceneHint;
+        root["header"] = header;
+        var changes = new Godot.Collections.Dictionary();
+        foreach (var key in ChangedKeys().OrderBy(k => k))
+        {
+            var entry = new Godot.Collections.Dictionary
+            {
+                ["default"] = _baked[key],
+                ["value"] = _values[key],
+            };
+            string note = _comments.GetValueOrDefault(key, "");
+            string src = _sources.GetValueOrDefault(key, "");
+            if (!string.IsNullOrEmpty(src)) entry["source"] = src;
+            if (!string.IsNullOrWhiteSpace(note)) entry["comment"] = note.Trim();
+            changes[key] = entry;
+        }
+        root["changes"] = changes;
+        return Json.Stringify(root, "\t");
+    }
+
+    /// <summary>Human-readable notes (used by older tests / clipboard of deltas). Same change set as BuildExportJson.</summary>
     public static string BuildExportText(string sceneHint = "")
     {
         Ensure();
@@ -269,21 +345,87 @@ public static partial class LiveTuning
 
     public static string CopyExportToClipboard(string sceneHint = "")
     {
-        var text = BuildExportText(sceneHint);
-        DisplayServer.ClipboardSet(text);
-        LastClipboard = text;
-        return text;
+        var path = ExportChanges(sceneHint);
+        return path;
     }
 
-    public static void SaveOverride()
+    /// <summary>v6.2.7 Save: persist current overrides to user://tuning_user.json (loads on start).</summary>
+    public static void SaveOverride() => PersistUserOverrides();
+
+    public static void PersistUserOverrides()
     {
         Ensure();
-        DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath("user://tuning"));
+        string absDir = System.IO.Path.GetDirectoryName(ProjectSettings.GlobalizePath(OverridePath));
+        if (!string.IsNullOrEmpty(absDir)) DirAccess.MakeDirRecursiveAbsolute(absDir);
         var d = new Godot.Collections.Dictionary();
         foreach (var key in ChangedKeys()) d[key] = _values[key];
         using var f = Godot.FileAccess.Open(OverridePath, Godot.FileAccess.ModeFlags.Write);
-        f.StoreString(Json.Stringify(d));
+        f.StoreString(Json.Stringify(d, "\t"));
         StampMtimes();
+    }
+
+    static void MigrateLegacyOverrideIfNeeded()
+    {
+        if (Godot.FileAccess.FileExists(OverridePath)) return;
+        if (!Godot.FileAccess.FileExists(LegacyOverridePath)) return;
+        try
+        {
+            using var src = Godot.FileAccess.Open(LegacyOverridePath, Godot.FileAccess.ModeFlags.Read);
+            string text = src.GetAsText();
+            string absDir = System.IO.Path.GetDirectoryName(ProjectSettings.GlobalizePath(OverridePath));
+            if (!string.IsNullOrEmpty(absDir)) DirAccess.MakeDirRecursiveAbsolute(absDir);
+            using var dst = Godot.FileAccess.Open(OverridePath, Godot.FileAccess.ModeFlags.Write);
+            dst.StoreString(text);
+        }
+        catch { /* ignore migrate failures */ }
+    }
+
+    /// <summary>Dev-only bake helper: apply an Export changes JSON onto res://tuning/tuning_defaults.json. Not in shipped UI.</summary>
+    public static string BakeExportToDefaults(string exportPath)
+    {
+        Ensure();
+        if (string.IsNullOrEmpty(exportPath) || !System.IO.File.Exists(exportPath))
+            return $"bake failed: missing export '{exportPath}'";
+        string raw = System.IO.File.ReadAllText(exportPath);
+        var parsed = Json.ParseString(raw);
+        if (parsed.VariantType != Variant.Type.Dictionary) return "bake failed: root is not an object";
+        var root = parsed.AsGodotDictionary();
+        if (!root.ContainsKey("changes") || root["changes"].VariantType != Variant.Type.Dictionary)
+            return "bake failed: no changes object";
+        var changes = root["changes"].AsGodotDictionary();
+
+        string defaultsAbs = ProjectSettings.GlobalizePath(DefaultsPath);
+        var defaults = new Godot.Collections.Dictionary();
+        if (System.IO.File.Exists(defaultsAbs))
+        {
+            var dParsed = Json.ParseString(System.IO.File.ReadAllText(defaultsAbs));
+            if (dParsed.VariantType == Variant.Type.Dictionary) defaults = dParsed.AsGodotDictionary();
+        }
+        int n = 0;
+        foreach (var k in changes.Keys)
+        {
+            string key = k.AsString();
+            if (!_meta.ContainsKey(key)) continue;
+            var entry = changes[k];
+            float v;
+            if (entry.VariantType == Variant.Type.Dictionary)
+            {
+                var ed = entry.AsGodotDictionary();
+                if (!ed.ContainsKey("value")) continue;
+                v = (float)ed["value"].AsDouble();
+            }
+            else v = (float)entry.AsDouble();
+            var e = _meta[key];
+            v = Mathf.Clamp(Snap(v, e.Step), e.Min, e.Max);
+            defaults[key] = v;
+            _meta[key] = e with { Default = v };
+            _baked[key] = v;
+            _values[key] = v;
+            n++;
+        }
+        System.IO.File.WriteAllText(defaultsAbs, Json.Stringify(defaults, "\t") + "\n");
+        StampMtimes();
+        return $"baked {n} keys into {DefaultsPath}";
     }
 
     public static void SavePreset(string name)

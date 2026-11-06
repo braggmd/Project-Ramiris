@@ -10,7 +10,7 @@ using Remiris.Shared;
 namespace Remiris.Tuning;
 
 /// <summary>
-/// v6.2.6 live-tuning panel — Framer hologram dress + Powers tab (F3).
+/// v6.2.7 live-tuning panel — Framer hologram dress + Powers tab (F3).
 /// Colours: Blue #40C8FF, Amber #FFB030, Red #FF4040, Gold #D6AA50. Opened from F2 / F3 / hub pillar.
 /// </summary>
 public partial class TuningPanel : CanvasLayer
@@ -185,10 +185,10 @@ public partial class TuningPanel : CanvasLayer
         // toolbar
         var bar = new HBoxContainer(); bar.AddThemeConstantOverride("separation", 6);
         outer.AddChild(bar);
-        Btn(bar, "Export my changes", () => DoExport());
-        Btn(bar, "Copy to clipboard", () => DoClipboard());
+        // v6.2.7: Save + Export changes (path toast + clipboard). No other new UI.
+        Btn(bar, "Save", () => DoSave());
+        Btn(bar, "Export changes", () => DoExport());
         Btn(bar, "Reset all", () => { LiveTuning.ResetToDefaults("menu"); RefreshValues(); });
-        Btn(bar, "Save override", () => { LiveTuning.SaveOverride(); _status.Text = "Saved user://tuning/override.json"; });
         _onlyChanged = new CheckButton { Text = "Show only changed" };
         _onlyChanged.Toggled += on => { RebuildRows(); };
         bar.AddChild(_onlyChanged);
@@ -389,20 +389,19 @@ public partial class TuningPanel : CanvasLayer
         }
     }
 
+    void DoSave()
+    {
+        LiveTuning.SaveOverride();
+        _status.Text = $"Saved → {LiveTuning.OverridePath}";
+        _p?.Post($"Tuning saved: {LiveTuning.OverridePath}");
+    }
+
     void DoExport()
     {
         string scene = GetTree()?.CurrentScene?.Name ?? "";
-        var path = LiveTuning.ExportNotes(scene);
+        var path = LiveTuning.ExportChanges(scene);
         _status.Text = $"Exported → {path}";
         _p?.Post($"Tuning export: {path}");
-    }
-
-    void DoClipboard()
-    {
-        string scene = GetTree()?.CurrentScene?.Name ?? "";
-        LiveTuning.CopyExportToClipboard(scene);
-        _status.Text = "Copied export to clipboard";
-        _p?.Post("Tuning notes copied to clipboard");
     }
 
     static string Fmt(float v) => v.ToString("0.###", CultureInfo.InvariantCulture);

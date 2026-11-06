@@ -14,6 +14,8 @@
 | Debug | Debug/Dbg.cs, Debug/DebugRoom.cs, Debug/ScenarioRunner.cs, UI/DebugMenu.cs (F2), debug/scenarios/*.json |
 | Tests | Tests/CoreLoopTest*.cs (Check plus tags; v6.1 in CoreLoopTestV61.cs), Tests/ScreenshotDirector*.cs |
 
+| Live tuning | Tuning/Tuning.cs (LiveTuning), Tuning/TuningPanel.cs (F2/F3), Tuning/LiveTuningPowers.cs, `tuning/tuning_defaults.json`. v6.2.7: **Save** → `user://tuning_user.json`; **Export changes** → `Documents/Remiris/tuning_exports/tuning_<version>_<YYYY-MM-DD_HHMM>.json` (suffix `_2`… if needed; never overwrite). Dev bake: `LiveTuning.BakeExportToDefaults(path)` merges an export into `tuning/tuning_defaults.json` (not in shipped UI; see README). |
+
 - v6.2.1: `Movement/ParkourMovement.cs` WallStick (stick / run-up / slide); `Core/SceneSwitcher.cs` TestGroundsPath + GoTestGrounds (title + pause TEST GROUNDS); tests `Tests/CoreLoopTestV62.cs` (dual release, light/heavy, held-power syncs) and `Tests/CoreLoopTestV62m.cs` (wall stick, Test Grounds).
 
 - v6.2.1 Muster Yard: `Debug/MusterYard.cs` (Framer v2.1 districts) called from `Debug/DebugRoom.cs`; Test Grounds still `SceneSwitcher.TestGroundsPath`.

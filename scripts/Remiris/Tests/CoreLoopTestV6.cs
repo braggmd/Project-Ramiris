@@ -35,6 +35,7 @@ public partial class CoreLoopTest
         if (TagOn("debug")) await V624TuningTests();
         if (TagOn("debug")) await V625DressTests();
         if (TagOn("debug")) await V626PowersTuningTests();
+        if (TagOn("debug")) await V627TuningExportTests();
         if (TagOn("combat") || TagOn("input")) await V6Input();
         if (TagOn("skills")) await V6Skills();
         if (TagOn("saves")) await V6Cult();

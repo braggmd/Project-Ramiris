@@ -1049,6 +1049,12 @@ Test Grounds / F2 Debug Room now builds Framer's Muster Yard v2.1 around the exi
 ## Versioning (Oriid canon)
 Every addition or tweak bumps the patch by 0.0.1 (e.g. v6.2.1 → v6.2.2 → v6.2.3). Muster Yard ships as **v6.2.3**.
 
+
+### v6.2.7 TuningExport
+- F2/F3 tuning panel: **Save** writes overrides to `user://tuning_user.json` (loads on start; Reset drops that key from the save).
+- **Export changes** writes a changes-only JSON (`header.version` / `timestamp` / `title` + per-key `default`/`value`) to `Documents/Remiris/tuning_exports/` when Documents resolves, else `user://tuning_exports/`. Filename: `tuning_<GameTitle.Build>_YYYY-MM-DD_HHMM.json` (adds `_2`, `_3`, … if the name exists — never overwrites). Path is toasted and copied to the clipboard.
+- **Dev bake helper** (not in shipped UI): from a running debug build or test, call `Remiris.Tuning.LiveTuning.BakeExportToDefaults("/abs/path/to/export.json")` to merge the export's `changes` into `res://tuning/tuning_defaults.json`. Covered by CoreLoopTestV627 T6.
+
 ### v6.2.4 (working tree): live tuning panel + world stations
 Oriid-approved live tuning (Duke brief + Researcher sample). One `LiveTuning` registry + `tuning/tuning_defaults.json`; F2 Tuning tab and five Muster Yard world stations (Fighting parry dial, Parkour wall-stick lever, Powers heavy-threshold slider, Annex mud weight, Hub stamina dial + full panel). File watcher, export-only-changed notes with build header and `[source]` tags, clipboard, A/B presets. Default launch is **borderless fullscreen**. Menus: **Circle/Xbox B = confirm**, **Cross/Xbox A = back**. Test Grounds + stations stay unlocked for Oriid (TN-2/WS-2); no player lock yet. World stations use Dead Space hologram look (WS-4). See PENDING_FIXES.md.
  

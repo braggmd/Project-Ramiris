@@ -64,3 +64,8 @@
 
 ## Versioning (Oriid canon)
 Every addition or tweak bumps the patch by 0.0.1 (e.g. v6.2.1 → v6.2.2 → v6.2.3). Muster Yard ships as **v6.2.3**. 
+## v6.2.7 TuningExport (Nov 6) — SHIPPED
+- Save → user://tuning_user.json (loads on start; Reset drops key from save).
+- Export changes → Documents/Remiris/tuning_exports (or user://tuning_exports); filename tuning_<version>_YYYY-MM-DD_HHMM.json never overwrites.
+- Dev bake: LiveTuning.BakeExportToDefaults(path). 493/493.
+
