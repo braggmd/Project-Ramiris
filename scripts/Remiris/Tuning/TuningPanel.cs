@@ -10,8 +10,8 @@ using Remiris.Shared;
 namespace Remiris.Tuning;
 
 /// <summary>
-/// v6.2.5 live-tuning panel — Framer hologram dress v1 (9-slice panel + row plates).
-/// Colours: Blue #40C8FF, Amber #FFB030, Red #FF4040, Gold #D6AA50. Opened from F2 / hub pillar.
+/// v6.2.6 live-tuning panel — Framer hologram dress + Powers tab (F3).
+/// Colours: Blue #40C8FF, Amber #FFB030, Red #FF4040, Gold #D6AA50. Opened from F2 / F3 / hub pillar.
 /// </summary>
 public partial class TuningPanel : CanvasLayer
 {
@@ -28,6 +28,8 @@ public partial class TuningPanel : CanvasLayer
     readonly Dictionary<string, RowUi> _rows = new();
     bool _syncing;
     string _filterCat = "";
+    bool _powersMode;
+    public bool PowersMode => _powersMode;
     static readonly Color ColBlue = new("40C8FF");
     static readonly Color ColAmber = new("FFB030");
     static readonly Color ColRed = new("FF4040");
@@ -81,6 +83,20 @@ public partial class TuningPanel : CanvasLayer
 
     public void Open() => OpenFiltered("");
 
+    /// <summary>v6.2.6: open (or refocus) on the Powers tab — Shared/Ranges/elements/Syncs only.</summary>
+    public void OpenPowers()
+    {
+        if (_root == null) return;
+        _powersMode = true;
+        _filterCat = "";
+        _root.Visible = true;
+        Opens++;
+        Input.MouseMode = Input.MouseModeEnum.Visible;
+        RebuildRows();
+        RefreshValues();
+        _status.Text = $"Tuning  {GameTitle.Build}  ·  Powers tab  ·  {LiveTuning.ChangedKeys().Count()} changed";
+    }
+
     public void OpenFiltered(string wingOrCategory)
     {
         if (_root == null) return;
@@ -88,7 +104,17 @@ public partial class TuningPanel : CanvasLayer
         Opens++;
         Input.MouseMode = Input.MouseModeEnum.Visible;
         // map wing names to categories / filters
-        _filterCat = WingToCategory(wingOrCategory);
+        string mapped = WingToCategory(wingOrCategory);
+        if (mapped == "Syncs" || (wingOrCategory ?? "").Equals("Powers", System.StringComparison.OrdinalIgnoreCase))
+        {
+            _powersMode = true;
+            _filterCat = mapped == "Syncs" ? "Syncs" : "";
+        }
+        else
+        {
+            _powersMode = false;
+            _filterCat = mapped;
+        }
         if (_onlyChanged != null) { /* keep */ }
         RebuildRows();
         RefreshValues();
@@ -102,7 +128,8 @@ public partial class TuningPanel : CanvasLayer
         {
             "fighting" or "fight" or "combat" => "Combat",
             "parkour" or "wall-run" or "wallrun" => "Wall-run",
-            "powers" or "syncs" => "Syncs",
+            "powers" => "Powers",
+            "syncs" => "Syncs",
             "annex" or "mud" or "environment" => "Environment",
             "hub" or "stamina" => "Stamina",
             _ => wing  // may already be a category name
@@ -178,15 +205,22 @@ public partial class TuningPanel : CanvasLayer
         Btn(presetBar, "Save preset", () => { LiveTuning.SavePreset(_presetName.Text); _status.Text = $"Saved preset '{_presetName.Text}'"; });
         Btn(presetBar, "Load preset", () => { if (LiveTuning.LoadPreset(_presetName.Text)) { RefreshValues(); _status.Text = $"Loaded '{_presetName.Text}'"; } else _status.Text = "Preset not found"; });
 
-        // category filter
-        var cats = new HBoxContainer(); cats.AddThemeConstantOverride("separation", 4);
+        // top tabs: All | Powers, then category chips
+        var tabs = new HBoxContainer(); tabs.AddThemeConstantOverride("separation", 6);
+        outer.AddChild(tabs);
+        Btn(tabs, "All", () => { _powersMode = false; _filterCat = ""; RebuildRows(); });
+        Btn(tabs, "Powers", () => { OpenPowers(); });
+        var cats = new HBoxContainer { Name = "CatBar" }; cats.AddThemeConstantOverride("separation", 4);
         outer.AddChild(cats);
-        Btn(cats, "All", () => { _filterCat = ""; RebuildRows(); });
         foreach (var c in LiveTuning.Categories)
         {
             var cat = c;
-            Btn(cats, cat, () => { _filterCat = cat; RebuildRows(); });
-            Btn(cats, $"Reset {cat}", () => { LiveTuning.ResetCategory(cat, "menu"); RefreshValues(); });
+            Btn(cats, cat, () => {
+                if (LiveTuning.IsPowerCategory(cat)) { _powersMode = true; }
+                else { _powersMode = false; }
+                _filterCat = cat; RebuildRows();
+            });
+            Btn(cats, $"Rst {cat}", () => { LiveTuning.ResetCategory(cat, "menu"); RefreshValues(); });
         }
 
         var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(0, 380), SizeFlagsVertical = Control.SizeFlags.ExpandFill, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
@@ -234,7 +268,12 @@ public partial class TuningPanel : CanvasLayer
         string lastCat = null;
         foreach (var e in LiveTuning.All)
         {
-            if (!string.IsNullOrEmpty(_filterCat) && e.Category != _filterCat) continue;
+            if (_powersMode)
+            {
+                if (!LiveTuning.IsPowerCategory(e.Category)) continue;
+                if (!string.IsNullOrEmpty(_filterCat) && e.Category != _filterCat) continue;
+            }
+            else if (!string.IsNullOrEmpty(_filterCat) && e.Category != _filterCat) continue;
             if (only && !LiveTuning.IsChanged(e.Key)) continue;
             if (e.Category != lastCat)
             {

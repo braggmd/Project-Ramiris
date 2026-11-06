@@ -49,7 +49,8 @@ public static class InputActions
     public const string ChildAttack = HandRight;            // the sword goes in the right hand
     public const string Block = Stealth;                    // tap = parry, Defense + hold = guard
     public const string Throw = HandLeft;                   // rocks go in the left hand: hold = aim, release = throw
-    public const string Debug = "Debug";                   // v5.6: F3 debug HUD on/off (refill: the F2 menu button)
+    public const string Debug = "Debug";                   // v6.2.6: F9 debug HUD on/off (was F3; refill: F2 menu)
+    public const string TuningPowers = "TuningPowers";     // v6.2.6: F3 opens live Tuning → Powers tab (keyboard only)
     public const string DebugMenu = "DebugMenu";           // F2 (v5.6: pad Start is Pause)
     public const string ToggleHelp = "ToggleHelp";
     public const string ReleaseMouse = "ReleaseMouse";     // v5.6: Pause / back (Esc / pad Start)

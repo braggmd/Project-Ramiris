@@ -4,6 +4,7 @@ using Godot;
 using Remiris.Characters;
 using Remiris.Shared;
 using Remiris.World;
+using Remiris.Tuning;
 
 namespace Remiris.Field;
 
@@ -53,10 +54,10 @@ public partial class EmbodiedRemiris : Node
         float b = f(Previous);
         return max ? Mathf.Max(a, b) : Mathf.Min(a, b);
     }
-    static float SpeedOf(Polarity p) => p == Polarity.Luminous ? Constants.LightSpeedMult : Constants.EmbodiedSpeedMult;
+    static float SpeedOf(Polarity p) => p == Polarity.Luminous ? LiveTuning.LightSpeedMult : Constants.EmbodiedSpeedMult;
     static float JumpOf(Polarity p) => p switch
     {
-        Polarity.Luminous => Constants.LightJumpMult,
+        Polarity.Luminous => LiveTuning.LightJumpMult,
         Polarity.Resonant => Constants.FloatJumpMult,
         _ => Constants.EmbodiedJumpMult,
     };
@@ -139,7 +140,7 @@ public partial class EmbodiedRemiris : Node
     {
         if (Active) return false;
         float before = energy.Energy;
-        if (!energy.TrySpendEnergy(Constants.EmbodiedEnergyCost)) return false;
+        if (!energy.TrySpendEnergy(LiveTuning.EmbodiedEnergyCost)) return false;
         LastCost = before - energy.Energy;
         Element = element;
         Duration = DebugSettings.EmbodiedDurationOverride > 0f ? DebugSettings.EmbodiedDurationOverride : Constants.EmbodiedDuration;
@@ -272,7 +273,7 @@ public partial class EmbodiedRemiris : Node
         {
             if (!h.IsInsideTree() || h.Body == null || h.Body == _owner || !h.Profile.Flammable) continue;
             float dist = h.Body.GlobalPosition.DistanceTo(center);
-            if (dist > Constants.HeatAuraRadius + 0.4f) continue;
+            if (dist > LiveTuning.HeatAuraRadius + 0.4f) continue;
             bool oil = h.Has(StatusIds.Oil);
             h.Apply(StatusIds.HeatWrite);
             AuraHeatWrites++;

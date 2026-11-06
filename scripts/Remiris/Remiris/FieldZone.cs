@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Godot;
 using Remiris.Shared;
 using Remiris.World;
+using Remiris.Tuning;
 
 namespace Remiris.Field;
 
@@ -151,7 +152,7 @@ public partial class FieldZone : Node3D
             float mul = StatusHost.FindOn(rb)?.Profile.Gravitational ?? 1f;
             _touched.Add(rb.GetInstanceId());
             rb.Sleeping = false;
-            if (r < Constants.GravCoreRadius && Sign > 0f)
+            if (r < LiveTuning.GravCoreRadius && Sign > 0f)
             {
                 rb.LinearVelocity *= 0.9f;   // inside the core the well holds rather than slingshots
                 continue;

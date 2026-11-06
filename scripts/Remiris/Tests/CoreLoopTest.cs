@@ -38,7 +38,7 @@ public partial class CoreLoopTest : Node
         InputActions.HandRight, InputActions.PolaritySide, InputActions.PairNext, InputActions.PairPrev, InputActions.LeftHandMod,
         InputActions.Dodge, InputActions.HotkeyRadial, InputActions.Hotkey(1), InputActions.Hotkey(2), InputActions.Hotkey(3), InputActions.Hotkey(4),
         InputActions.Hotkey(5), InputActions.Hotkey(6), InputActions.Hotkey(7), InputActions.Hotkey(8), InputActions.Hotkey(9),
-        InputActions.Embodied, InputActions.Use, InputActions.Debug, InputActions.PolarityRadial,
+        InputActions.Embodied, InputActions.Use, InputActions.Debug, InputActions.TuningPowers, InputActions.PolarityRadial,
         InputActions.Inventory, InputActions.DebugMenu, InputActions.LookLeft, InputActions.LookRight, InputActions.LookUp, InputActions.LookDown,
         InputActions.LockOn, InputActions.Settings,
     };

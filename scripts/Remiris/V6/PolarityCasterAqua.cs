@@ -4,6 +4,7 @@ using Godot;
 using Remiris.Characters;
 using Remiris.Shared;
 using Remiris.World;
+using Remiris.Tuning;
 
 namespace Remiris.Field;
 
@@ -33,7 +34,7 @@ public partial class PolarityCaster
     void Douse(Ctx c)
     {
         var at = c.End;
-        float r = Constants.AquaSprayRadius * Mathf.Max(1f, _pot);
+        float r = LiveTuning.AquaSprayRadius * Mathf.Max(1f, _pot);
         var col = PolarityVisuals.Color(Polarity.Aqua);
         LastSoaked = 0;
         foreach (var h in StatusHost.All.ToArray())
@@ -43,8 +44,8 @@ public partial class PolarityCaster
             AquaField.AquaWet(h); LastSoaked++;
             if (h.IsAlly) continue;
             var hp = HealthComponent.FindOn(h.Body);
-            if (hp != null && !hp.IsDead) { hp.Damage(Mathf.Lerp(Constants.AquaDamageMin, Constants.AquaDamageMax, c.Charge) * _pot, _owner); LastStruck.Add(h.Body); }
-            if (h.Body is RigidBody3D rb && !rb.Freeze) { rb.Sleeping = false; rb.ApplyCentralImpulse(c.Dir * Mathf.Lerp(Constants.AquaPushMin, Constants.AquaPushMax, c.Charge) * rb.Mass * 0.5f); }
+            if (hp != null && !hp.IsDead) { hp.Damage(Mathf.Lerp(LiveTuning.AquaDamageMin, LiveTuning.AquaDamageMax, c.Charge) * _pot, _owner); LastStruck.Add(h.Body); }
+            if (h.Body is RigidBody3D rb && !rb.Freeze) { rb.Sleeping = false; rb.ApplyCentralImpulse(c.Dir * Mathf.Lerp(LiveTuning.AquaPushMin, LiveTuning.AquaPushMax, c.Charge) * rb.Mass * 0.5f); }
         }
         LastMudMade = DirtPatch.SoakAt(at, r);
         PolarityFx.Ring(World, at + Vector3.Up * 0.05f, col, r, 0.6f).RotationDegrees = new Vector3(90, 0, 0);
@@ -96,11 +97,11 @@ public partial class PolarityCaster
     void ComboConductiveSurge(Ctx c)
     {
         float t = c.Charge;
-        float total = L(Constants.BoltDamageMin, Constants.BoltDamageMax, t), chain = L(Constants.BoltChainMin, Constants.BoltChainMax, t) * Constants.ConductiveSurgeChainMult;
+        float total = L(LiveTuning.BoltDamageMin, LiveTuning.BoltDamageMax, t), chain = L(LiveTuning.BoltChainMin, LiveTuning.BoltChainMax, t) * Constants.ConductiveSurgeChainMult;
         int maxN = Mathf.RoundToInt(L(Constants.BoltTargetsMin, Constants.BoltTargetsMax, t)) + 2;
         var col = PolarityVisuals.Color(Polarity.Electrostatic);
         var foes = LivingFoes().ToList();
-        foreach (var f in foes) if (f.Body.GlobalPosition.DistanceTo(c.End) <= Constants.AquaSprayRadius) AquaField.AquaWet(f);   // the water half soaks the strike point
+        foreach (var f in foes) if (f.Body.GlobalPosition.DistanceTo(c.End) <= LiveTuning.AquaSprayRadius) AquaField.AquaWet(f);   // the water half soaks the strike point
         var struck = new List<StatusHost>();
         var first = c.Host;
         if (first != null && foes.Contains(first)) struck.Add(first);

@@ -38,7 +38,7 @@ public static class InputBindings
         new(InputActions.Hotkey(4), "Hotkey 4", "Hotkeys", false), new(InputActions.Hotkey(5), "Hotkey 5", "Hotkeys", false), new(InputActions.Hotkey(6), "Hotkey 6", "Hotkeys", false),
         new(InputActions.Hotkey(7), "Hotkey 7", "Hotkeys", false), new(InputActions.Hotkey(8), "Hotkey 8", "Hotkeys", false), new(InputActions.Hotkey(9), "Hotkey 9", "Hotkeys", false),
         new(InputActions.Inventory, "Inventory", "Menus"), new(InputActions.DebugMenu, "Debug menu", "Dev", false), new(InputActions.Settings, "Settings", "Menus", false),
-        new(InputActions.Debug, "Debug HUD on/off", "Dev", false), new(InputActions.ToggleHelp, "Controls hint", "Dev", false),
+        new(InputActions.TuningPowers, "Tuning Powers tab", "Dev", false), new(InputActions.Debug, "Debug HUD on/off", "Dev", false), new(InputActions.ToggleHelp, "Controls hint", "Dev", false),
         new(InputActions.ReleaseMouse, "Pause / back", "Menus"), new(InputActions.ToggleShake, "Camera shake on/off", "Dev", false),
         new(InputActions.Prologue, "Prologue (child) start/stop", "Dev", false),
         new(InputActions.LoadPlaza, "Load plaza", "Dev", false), new(InputActions.LoadTestYard, "Load test yard", "Dev", false),

@@ -2,6 +2,7 @@ using System;
 using Godot;
 using Remiris.Characters;
 using Remiris.Shared;
+using Remiris.Tuning;
 
 namespace Remiris.Field;
 
@@ -15,8 +16,8 @@ namespace Remiris.Field;
 /// </summary>
 public partial class RemirisEnergy : Node
 {
-    public float Energy { get; private set; } = Constants.EnergyMax;
-    public float MaxEnergy => Constants.EnergyMax;
+    public float Energy { get; private set; } = LiveTuning.EnergyMax;
+    public float MaxEnergy => LiveTuning.EnergyMax;
 
     public bool MagazineInstalled { get; private set; } = true;
     public Polarity MagazinePolarity { get; private set; } = Polarity.Kinetic;
@@ -117,7 +118,7 @@ public partial class RemirisEnergy : Node
     public override void _PhysicsProcess(double delta)
     {
         float d = (float)delta;
-        Energy = Mathf.Min(MaxEnergy, Energy + Constants.EnergyRegen * d);
+        Energy = Mathf.Min(MaxEnergy, Energy + LiveTuning.EnergyRegen * d);
         if (State == OverloadState.Exploding)
         {
             _explodingHold -= d;
@@ -154,7 +155,7 @@ public partial class RemirisEnergy : Node
             var space = owner.GetWorld3D().DirectSpaceState;
             var q = new PhysicsShapeQueryParameters3D
             {
-                Shape = new SphereShape3D { Radius = Constants.OverloadDumpRadius },
+                Shape = new SphereShape3D { Radius = LiveTuning.OverloadDumpRadius },
                 Transform = new Transform3D(Basis.Identity, owner.GlobalPosition + Vector3.Up),
                 CollideWithBodies = true,
             };
@@ -170,16 +171,16 @@ public partial class RemirisEnergy : Node
                 }
                 if (col is Node n && n != owner)
                 {
-                    HealthComponent.FindOn(n)?.Damage(Constants.OverloadDumpDamage, owner);
+                    HealthComponent.FindOn(n)?.Damage(LiveTuning.OverloadDumpDamage, owner);
                     // W2D3-03: "dump leftover field into a radius (heat + kinetic nudge + integrity tick)"
                     Remiris.World.StatusHost.FindOn(n)?.Apply(Remiris.World.StatusIds.HeatWrite);
                 }
             }
-            HealthComponent.FindOn(owner)?.Damage(Constants.OverloadDumpDamage, owner);
+            HealthComponent.FindOn(owner)?.Damage(LiveTuning.OverloadDumpDamage, owner);
             // Art sheet: "seal shatters in a white flash; leftover field dumps into the area".
             var world = owner.GetParent() ?? owner;
             var at = owner.GlobalPosition + Vector3.Up;
-            PolarityFx.Ring(world, at, PolarityVisuals.OverloadExploding, Constants.OverloadDumpRadius, 0.6f).RotationDegrees = new Vector3(90, 0, 0);
+            PolarityFx.Ring(world, at, PolarityVisuals.OverloadExploding, LiveTuning.OverloadDumpRadius, 0.6f).RotationDegrees = new Vector3(90, 0, 0);
             PolarityFx.Star(world, at, PolarityVisuals.OverloadExploding, 2.5f, 0.5f);
         }
         GD.Print("[RemirisEnergy] OVERLOAD EXPLODING - field dumped into local volume");

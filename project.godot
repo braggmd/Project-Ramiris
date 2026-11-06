@@ -3,7 +3,7 @@ config_version=5
 
 [application]
 
-config/name="Remiris Core-Loop Test v6.2.5"
+config/name="Remiris Core-Loop Test v6.2.6"
 config/description="v5.7 mechanics test (demo notes part 1: wall catch / vault, free power mixing, save menu, feel pass; title / settings / pause + saves, Calm Festival, lights, attack crowd): parkour, stance melee, Remiris element pairs and combos, lock-on, the powerless-child Prologue stealth plaza, the first melee enemy AI and the shared Festival run (child Prologue: cutscene, 3 hits, lunge / stun / grab + skill check, Thralls of the Unknown with cult handlers on the main path to the Citadel stair; v5.5 child body, difficulty, rock distraction, chase presentation, hide-spot inspection; v5.5.1 stealth hold replaces held breath)."
 run/main_scene="res://scenes/title.tscn"
 config/features=PackedStringArray("4.7", "C#", "Forward Plus")
@@ -162,6 +162,10 @@ Settings={
 "events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":4194335,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)]
 }
 Debug={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":4194340,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)]
+}
+TuningPowers={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":4194334,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)]
 }

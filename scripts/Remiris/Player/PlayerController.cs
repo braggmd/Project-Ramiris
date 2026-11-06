@@ -493,6 +493,14 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         else if (CanCapture) Input.MouseMode = Input.MouseModeEnum.Captured;
     }
 
+    /// <summary>v6.2.6: F3 opens Tuning panel on the Powers tab (keyboard placeholder; remappable).</summary>
+    public void ToggleTuningPowers()
+    {
+        if (TuningUi == null) return;
+        if (TuningOpen && TuningUi.PowersMode) { TuningUi.Close(); if (CanCapture) Input.MouseMode = Input.MouseModeEnum.Captured; }
+        else { if (Caster.IsCharging) Caster.CancelCharge(); TuningUi.OpenPowers(); Input.MouseMode = Input.MouseModeEnum.Visible; }
+    }
+
     /// <summary>v6.2.4 live Tuning panel (F2 button or Muster Yard pillar).</summary>
     public void ToggleTuning()
     {
@@ -646,7 +654,8 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             Post(Energy.InstallMagazine() ? $"Installed fresh {Elements.Name(Energy.MagazinePolarity)} magazine ({Energy.SpareMagazines} spare)" : Energy.LastFail);
         EmbodiedInput(Pressed(InputActions.Embodied) && !menu, Held(InputActions.Embodied) && !menu);
         ChildTickV55(d, menu, stag);
-        if (Pressed(InputActions.Debug)) { DebugSettings.DebugHud = !DebugSettings.DebugHud; Post($"Debug HUD {(DebugSettings.DebugHud ? "ON" : "OFF")} (F3)"); }   // v5.6: F3 = debug HUD (refill: F2 menu)
+        if (Pressed(InputActions.TuningPowers)) { ToggleTuningPowers(); }
+        if (Pressed(InputActions.Debug)) { DebugSettings.DebugHud = !DebugSettings.DebugHud; Post($"Debug HUD {(DebugSettings.DebugHud ? "ON" : "OFF")} (F9)"); }   // v6.2.6: F9 = debug HUD (F3 = Powers tuning)
 
         if (GlobalPosition.Y < -30f && !DebugSettings.Noclip) Respawn();
     }
@@ -713,7 +722,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     {
         var el = Caster.Selected;   // v5.1: the primary hand's power sets the aura
         bool ok = Embodied.TryActivate(Energy, el);
-        Post(ok ? $"Embodied {Embodied.BuffName} for {Embodied.Duration:0}s" : $"Embodied unavailable ({(Energy.LastFail is { Length: > 0 } f ? f : "need " + Constants.EmbodiedEnergyCost + " energy")})");
+        Post(ok ? $"Embodied {Embodied.BuffName} for {Embodied.Duration:0}s" : $"Embodied unavailable ({(Energy.LastFail is { Length: > 0 } f ? f : "need " + LiveTuning.EmbodiedEnergyCost + " energy")})");
         return ok;
     }
 

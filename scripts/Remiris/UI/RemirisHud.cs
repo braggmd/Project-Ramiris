@@ -5,6 +5,7 @@ using Remiris.Core;
 using Remiris.Field;
 using Remiris.Player;
 using Remiris.Shared;
+using Remiris.Tuning;
 
 namespace Remiris.UI;
 
@@ -52,7 +53,7 @@ public partial class RemirisHud : CanvasLayer
         "Left Ctrl: hold = stealth; double tap = crouch (hold 2nd = prone); tap while charging = cancel; IN COMBAT tap = parry, hold = block   power in both hands, release together = SYNC\n" +
         "Q tap + direction = dodge   hold Q + LMB / RMB = two-hand that weapon (again = back)   T lock-on   E use / reload / pick up   F Embodied\n" +
         "R hold: power wheel (LMB = left hand, RMB = right hand, 1-9 = hotkey)   Z hold: hotkey wheel   1-9 hotkeys (hover in inventory / wheel + number to set)   MMB or G polarity swap   Wheel: next power (Alt: left)\n" +
-        "Tab inventory   F4 settings   F2 debug menu (refill)   F3 debug HUD   H hide help   Esc pause   F5 plaza   F6 yard   F7 shake   F8 Festival run (kid: same controls, no powers)";
+        "Tab inventory   F4 settings   F2 debug menu (refill)   F3 powers tuning   F9 debug HUD   H hide help   Esc pause   F5 plaza   F6 yard   F7 shake   F8 Festival run (kid: same controls, no powers)";
     public const string HelpPad =
         "L stick move   R stick look   A jump / mantle / wall kick   L3 sprint   RB double tap crouch (prone: C hold, pad TBD)\n" +
         "LT left hand   RT right hand  (weapon: tap light, hold charged; two-handed: LT light combo, RT hold heavy; power: hold, release; rock: hold aim, release throw)\n" +
@@ -301,7 +302,7 @@ public partial class RemirisHud : CanvasLayer
 
         var em = _p.Embodied;
         SetBar(_emb, _embV, em.Active ? em.Remaining : 0f, Mathf.Max(0.01f, em.Duration),
-            em.Active ? (DebugSettings.InfiniteEmbodied ? "infinite" : $"{em.Remaining:0.0}s / {em.Duration:0}s") : $"F: {Constants.EmbodiedEnergyCost:0} energy");
+            em.Active ? (DebugSettings.InfiniteEmbodied ? "infinite" : $"{em.Remaining:0.0}s / {em.Duration:0}s") : $"F: {LiveTuning.EmbodiedEnergyCost:0} energy");
         ((StyleBoxFlat)_emb.GetThemeStylebox("fill")).BgColor = em.Active ? em.AuraColor : PolarityVisuals.SealGold;
  _embName.Text = em.Active ? $"EMBODIED {em.BuffName}{(em.Overlapping ? $"  + {Elements.Name(em.Previous)} fading {em.OverlapRemaining:0.0}s" : "")}{(em.Lingering ? "  (fading)" : "")}: {em.BuffSummary}" : $"Embodied ready: {Elements.Name(c.Selected)} - {ElementAbilities.EmbodiedOf(c.Selected)?.Name}";
         _embName.Modulate = em.Active ? em.AuraColor.Lightened(0.3f) : new Color(0.75f, 0.75f, 0.75f);

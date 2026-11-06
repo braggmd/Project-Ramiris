@@ -1,4 +1,10 @@
 
+## v6.2.6 PowersTuning (Nov 6) — SHIPPED
+- Powers tab on F2 Tuning panel (Framer dress). F3 opens Powers (keyboard; remappable `TuningPowers`). Debug HUD moved to F9.
+- Power keys in LiveTuning + tuning_defaults.json; gameplay reads live values. 486/486.
+- Consts still const for non-exposed PROTOTYPE (MistDuration, ExplosionPush, BoltTargets, etc.).
+
+
 ## v6.2.4 live tuning + Oriid rulings (Nov 5 via Duke)
 - Live tuning: `LiveTuning` + `res://tuning/tuning_defaults.json`, F2 Tuning panel, 5 Muster Yard world stations (parry dial / wall-stick lever / heavy-threshold slider / mud weight / hub stamina pillar). File watcher, export with header+source tags+clipboard, A/B presets, amber changed rows. Class renamed `LiveTuning` (namespace was `Remiris.Tuning`).
 - **Default launch = borderless fullscreen** (`GameOptions.WindowMode = 1`, project.godot `window/size/mode=2` + `borderless=true`).

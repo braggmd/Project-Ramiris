@@ -5,6 +5,7 @@ using Godot;
 using Remiris.Characters;
 using Remiris.Field;
 using Remiris.Shared;
+using Remiris.Tuning;
 
 namespace Remiris.World;
 
@@ -154,12 +155,12 @@ public partial class StatusHost : Node
     void BurnTick()
     {
         BurnTicks++;
-        HealthComponent.FindOn(Body)?.Damage(Constants.BurnDamagePerSecond, Body);
+        HealthComponent.FindOn(Body)?.Damage(LiveTuning.BurnDamagePerSecond, Body);
         var pos = Body.GlobalPosition;
         foreach (var other in All.ToList())
         {
             if (other == this || !other.Profile.Flammable || !other.IsInsideTree()) continue;
-            if (other.Body.GlobalPosition.DistanceTo(pos) <= Constants.BurnSpreadRadius && other.TopThermal() == null)
+            if (other.Body.GlobalPosition.DistanceTo(pos) <= LiveTuning.BurnSpreadRadius && other.TopThermal() == null)
                 other.Apply(StatusIds.HeatWrite);
         }
     }
@@ -168,7 +169,7 @@ public partial class StatusHost : Node
     void FrostTick()
     {
         FrostTicks++;
-        HealthComponent.FindOn(Body)?.Damage(Has(StatusIds.Frozen) ? Constants.FrostDpsFrozen : Constants.FrostDpsChilled, Body);
+        HealthComponent.FindOn(Body)?.Damage(Has(StatusIds.Frozen) ? LiveTuning.FrostDpsFrozen : LiveTuning.FrostDpsChilled, Body);
     }
 
     public void RefreshVisuals()

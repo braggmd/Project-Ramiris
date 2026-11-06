@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 using Remiris.Shared;
+using Remiris.Tuning;
 
 namespace Remiris.World;
 
@@ -38,18 +39,26 @@ public static class StatusRules
     /// <summary>Multiplier on every timed status written while it is set (dual same-element amplify sets x1.6).</summary>
     public static float DurationScale = 1f;
 
+    public static Def Lookup(string id)
+    {
+        var def = Library[id]; // direct; do not call Lookup
+        if (id == StatusIds.Burn) return def with { Duration = LiveTuning.BurnDuration };
+        if (id == StatusIds.Charged) return new Def(LiveTuning.ChargedDuration, LiveTuning.ChargeMaxStacks);
+        return def;
+    }
+
     public static readonly Dictionary<string, Def> Library = new()
     {
         { StatusIds.Heated,   new(Constants.HeatedDuration, 1) },
         { StatusIds.Smolder,  new(Constants.SmolderDuration, 1) },
-        { StatusIds.Burn,     new(Constants.BurnDuration, 1) },
+        { StatusIds.Burn,     new(Constants.BurnDuration, 1) },  // live via Lookup
         { StatusIds.Charred,  new(0f, 1) },
         { StatusIds.Chilled,  new(Constants.ChilledDuration, 1) },
         { StatusIds.Frozen,   new(Constants.FrozenDuration, 1) },
         { StatusIds.Wet,      new(0f, 1) },
         { StatusIds.Steam,    new(Constants.SteamDuration, 1) },
         { StatusIds.Oil,      new(0f, 1) },
-        { StatusIds.Charged,  new(Constants.ChargedDuration, Constants.ChargeMaxStacks) },
+        { StatusIds.Charged,  new(Constants.ChargedDuration, Constants.ChargeMaxStacks) },  // live via Lookup
         { StatusIds.Bound,    new(Constants.BoundDuration, 1) },
         { StatusIds.Detuned,  new(Constants.DetunedDuration, 1) },
         { StatusIds.Dazzled,  new(Constants.DazzledDuration, 1) },
@@ -85,7 +94,7 @@ public static class StatusRules
             return new(ApplyOutcome.Cancelled, id, "shroud swallows the light");   // oppose pair
         if (id == StatusIds.Shrouded) { h.Remove(StatusIds.Revealed); h.Remove(StatusIds.Dazzled); }
 
-        var def = Library[id];
+        var def = Lookup(id);
         int now = Mathf.Min(def.MaxStacks, h.Stacks(id) + stacks);
         bool had = h.Has(id);
         h.Set(id, now, def.Duration);
@@ -148,6 +157,6 @@ public static class StatusRules
     static void SetLadder(StatusHost h, string id)
     {
         foreach (var s in HeatLadder) if (s != id) h.Remove(s);
-        h.Set(id, 1, Library[id].Duration);
+        h.Set(id, 1, Lookup(id).Duration);
     }
 }

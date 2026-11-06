@@ -14,7 +14,7 @@ namespace Remiris.Tuning;
 /// Set(key, value, source) clamps/steps, fires Changed(key, old, new, source). World stations + F2 panel subscribe.
 /// File watcher reloads without restart. Export: header + only changed lines with [source] tags.
 /// </summary>
-public static class LiveTuning
+public static partial class LiveTuning
 {
     public const string DefaultsPath = "res://tuning/tuning_defaults.json";
     public const string OverridePath = "user://tuning/override.json";
@@ -203,6 +203,7 @@ public static class LiveTuning
 
         Add("ai.rock_noise_radius", "AI / Stealth", "Rock noise radius", "m", Remiris.AI.StealthTuning.RockNoiseRadius, 2f, 20f, 1f);
         Add("time.scale", "Time", "Time scale", "x", 1.0f, 0.1f, 2.0f, 0.05f);
+        RegisterPowerBuiltins();
     }
 
     static void ApplyJsonFile(string path, bool bake, string source)
@@ -371,4 +372,83 @@ public static class LiveTuning
     public static float KidClimbLimit => Get("move.kid_climb_limit", Remiris.AI.StealthTuning.ChildLedgeReach);
     public static float WetDuration => Get("env.wet_duration", Constants.WetDuration);
     public static float PlaceholderHeavyScale => Get("sync.placeholder_heavy_scale", Constants.PlaceholderHeavyScale);
+    /// <summary>v6.2.6 Powers tab categories (Framer dress rows grouped by power).</summary>
+    public static readonly string[] PowerCategories =
+    {
+        "Shared", "Ranges", "Aqua", "Hoarfrost", "Pyre", "Volt", "Draw", "Dawnlight", "Thrum", "Syncs"
+    };
+    public static bool IsPowerCategory(string cat) => System.Array.IndexOf(PowerCategories, cat) >= 0;
+
+    public static float PolarityChargeTime => Get("power.charge_time", Constants.PolarityChargeTime);
+    public static float TapPotency => Get("power.tap_potency", Constants.TapPotency);
+    public static float FullPotency => Get("power.full_potency", Constants.FullPotency);
+    public static float EnergyMax => Get("power.energy_max", Constants.EnergyMax);
+    public static float EnergyRegen => Get("power.energy_regen", Constants.EnergyRegen);
+    public static float EmbodiedEnergyCost => Get("power.embodied_cost", Constants.EmbodiedEnergyCost);
+    public static float OverloadDumpRadius => Get("power.overload_dump_radius", Constants.OverloadDumpRadius);
+    public static float OverloadDumpDamage => Get("power.overload_dump_damage", Constants.OverloadDumpDamage);
+
+    public static float KineticRange => Get("range.kinetic", Constants.KineticRange);
+    public static float ThermalRange => Get("range.thermal", Constants.ThermalRange);
+    public static float GraviticRange => Get("range.gravitic", Constants.GraviticRange);
+    public static float RadiantRange => Get("range.radiant", Constants.RadiantRange);
+
+    public static float AquaRange => Get("aqua.range", Constants.AquaRange);
+    public static float AquaSprayRadius => Get("aqua.spray_radius", Constants.AquaSprayRadius);
+    public static float AquaDamageMin => Get("aqua.damage_min", Constants.AquaDamageMin);
+    public static float AquaDamageMax => Get("aqua.damage_max", Constants.AquaDamageMax);
+    public static float AquaPushMin => Get("aqua.push_min", Constants.AquaPushMin);
+    public static float AquaPushMax => Get("aqua.push_max", Constants.AquaPushMax);
+
+    public static float FrostDpsChilled => Get("hoarfrost.frost_dps_chilled", Constants.FrostDpsChilled);
+    public static float FrostDpsFrozen => Get("hoarfrost.frost_dps_frozen", Constants.FrostDpsFrozen);
+    public static int ThermalStepsMin => Mathf.RoundToInt(Get("hoarfrost.thermal_steps_min", Constants.ThermalStepsMin));
+    public static int ThermalStepsMax => Mathf.RoundToInt(Get("hoarfrost.thermal_steps_max", Constants.ThermalStepsMax));
+
+    public static float BurnDuration => Get("pyre.burn_duration", Constants.BurnDuration);
+    public static float BurnDamagePerSecond => Get("pyre.burn_dps", Constants.BurnDamagePerSecond);
+    public static float BurnSpreadRadius => Get("pyre.burn_spread_radius", Constants.BurnSpreadRadius);
+    public static float HeatAuraRadius => Get("pyre.heat_aura_radius", Constants.HeatAuraRadius);
+    public static float ExplosionRadiusMin => Get("pyre.explosion_radius_min", Constants.ExplosionRadiusMin);
+    public static float ExplosionRadiusMax => Get("pyre.explosion_radius_max", Constants.ExplosionRadiusMax);
+    public static float ExplosionDamageMin => Get("pyre.explosion_damage_min", Constants.ExplosionDamageMin);
+    public static float ExplosionDamageMax => Get("pyre.explosion_damage_max", Constants.ExplosionDamageMax);
+
+    public static float ShockDamageMin => Get("volt.shock_damage_min", Constants.ShockDamageMin);
+    public static float ShockDamageMax => Get("volt.shock_damage_max", Constants.ShockDamageMax);
+    public static int ChargeMaxStacks => Mathf.RoundToInt(Get("volt.charge_max_stacks", Constants.ChargeMaxStacks));
+    public static float ChargedDuration => Get("volt.charged_duration", Constants.ChargedDuration);
+    public static float SparkDamagePerStack => Get("volt.spark_dps_stack", Constants.SparkDamagePerStack);
+    public static float ArcRange => Get("volt.arc_range", Constants.ArcRange);
+
+    public static float GravMuMin => Get("draw.grav_mu_min", Constants.GravMuMin);
+    public static float GravMuMax => Get("draw.grav_mu_max", Constants.GravMuMax);
+    public static float GravRadius => Get("draw.grav_radius", Constants.GravRadius);
+    public static float GravCoreRadius => Get("draw.grav_core_radius", Constants.GravCoreRadius);
+    public static float CollapseRadiusMin => Get("draw.collapse_radius_min", Constants.CollapseRadiusMin);
+    public static float CollapseRadiusMax => Get("draw.collapse_radius_max", Constants.CollapseRadiusMax);
+    public static float CollapsePhaseMin => Get("draw.collapse_phase_min", Constants.CollapsePhaseMin);
+    public static float CollapsePhaseMax => Get("draw.collapse_phase_max", Constants.CollapsePhaseMax);
+
+    public static float HealMin => Get("dawnlight.heal_min", Constants.HealMin);
+    public static float HealMax => Get("dawnlight.heal_max", Constants.HealMax);
+    public static float HealRadius => Get("dawnlight.heal_radius", Constants.HealRadius);
+    public static float FlareRadius => Get("dawnlight.flare_radius", Constants.FlareRadius);
+    public static float LightSpeedMult => Get("dawnlight.light_speed_mult", Constants.LightSpeedMult);
+    public static float LightJumpMult => Get("dawnlight.light_jump_mult", Constants.LightJumpMult);
+
+    public static float ShroudRadius => Get("thrum.shroud_radius", Constants.ShroudRadius);
+    public static float KineticImpulseMin => Get("thrum.kinetic_impulse_min", Constants.KineticImpulseMin);
+    public static float KineticImpulseMax => Get("thrum.kinetic_impulse_max", Constants.KineticImpulseMax);
+    public static float BlastDamageMin => Get("thrum.blast_damage_min", Constants.BlastDamageMin);
+    public static float BlastDamageMax => Get("thrum.blast_damage_max", Constants.BlastDamageMax);
+
+    public static float BoltDamageMin => Get("sync.bolt_damage_min", Constants.BoltDamageMin);
+    public static float BoltDamageMax => Get("sync.bolt_damage_max", Constants.BoltDamageMax);
+    public static float BoltChainMin => Get("sync.bolt_chain_min", Constants.BoltChainMin);
+    public static float BoltChainMax => Get("sync.bolt_chain_max", Constants.BoltChainMax);
+    public static float TeleportMin => Get("sync.teleport_min", Constants.TeleportMin);
+    public static float MistRadiusMin => Get("sync.mist_radius_min", Constants.MistRadiusMin);
+    public static float MistRadiusMax => Get("sync.mist_radius_max", Constants.MistRadiusMax);
+
 }

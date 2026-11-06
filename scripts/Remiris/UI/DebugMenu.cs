@@ -68,7 +68,7 @@ public partial class DebugMenu : CanvasLayer
         Row(vb, TimeScales.Select(t => ($"x{t}", (Action)(() => SetTimeScale(t)), $"time{t}")).ToArray());
         Section(vb, "World / view");
         Row(vb, ("Spawn dummy", () => SpawnDummy(), "dummy"), ("HUD on/off", () => ToggleHud(), "hud"),
-            ("Zone + collision draw", () => SetDebugDraw(!DebugSettings.ZoneDebugDraw), "draw"), ("FPS", () => DebugSettings.ShowFps = !DebugSettings.ShowFps, "fps"), ("Debug HUD (F3)", () => DebugSettings.DebugHud = !DebugSettings.DebugHud, "debughud"),
+            ("Zone + collision draw", () => SetDebugDraw(!DebugSettings.ZoneDebugDraw), "draw"), ("FPS", () => DebugSettings.ShowFps = !DebugSettings.ShowFps, "fps"), ("Debug HUD (F9)", () => DebugSettings.DebugHud = !DebugSettings.DebugHud, "debughud"),
             ("Noclip / fly", () => SetNoclip(!DebugSettings.Noclip), "noclip"));
         Row(vb, ("Debug Room (v6)", () => GoDebugRoom(), "debugroom"), ("Room: hub", () => Teleport("Checkpoint_DbgHub"), "Checkpoint_DbgHub"), ("Room: duel ring", () => Teleport("Checkpoint_DbgDuel"), "Checkpoint_DbgDuel"),
             ("Spawn teacher", () => Remiris.Debugging.Dbg.Spawn("teacher", (_p?.GlobalPosition ?? Vector3.Zero) + (-(_p?.GlobalBasis.Z ?? Vector3.Forward)) * 3f), "teacher"), ("Reset arena", () => Remiris.Debugging.Dbg.Reset("arena"), "resetarena"));

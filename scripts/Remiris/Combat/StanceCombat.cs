@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Godot;
 using Remiris.Characters;
 using Remiris.Shared;
+using Remiris.Tuning;
 
 namespace Remiris.Combat;
 
@@ -142,8 +143,8 @@ public partial class StanceCombat : Node
     {
         if (SwitchLock > 0f) SwitchLock = Mathf.Max(0f, SwitchLock - d);
         if (_sinceMaulStrike < 99f) _sinceMaulStrike += d;
-        if (MaulCharging) { MaulCharge = Mathf.Min(1f, MaulCharge + d / Constants.PolarityChargeTime); PoseWeapon(0f, false); return; }
-        if (LightCharging) { LightCharge = Mathf.Min(1f, LightCharge + d / Constants.PolarityChargeTime); PoseWeapon(-0.3f * LightCharge, true); return; }
+        if (MaulCharging) { MaulCharge = Mathf.Min(1f, MaulCharge + d / LiveTuning.PolarityChargeTime); PoseWeapon(0f, false); return; }
+        if (LightCharging) { LightCharge = Mathf.Min(1f, LightCharge + d / LiveTuning.PolarityChargeTime); PoseWeapon(-0.3f * LightCharge, true); return; }
         if (_bufferT > 0f)
         {
             _bufferT -= d;

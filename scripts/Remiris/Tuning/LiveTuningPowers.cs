@@ -1,0 +1,92 @@
+using Remiris.Shared;
+
+namespace Remiris.Tuning;
+
+/// <summary>v6.2.6 PowersTuning — power / range / sync keys registered into LiveTuning.</summary>
+public static partial class LiveTuning
+{
+    static void RegisterPowerBuiltins()
+    {
+        // Shared
+        Add("power.charge_time", "Shared", "Polarity charge time", "s", Constants.PolarityChargeTime, 0.2f, 3.0f, 0.05f);
+        Add("power.tap_potency", "Shared", "Tap potency", "x", Constants.TapPotency, 0.1f, 1.0f, 0.05f);
+        Add("power.full_potency", "Shared", "Full-charge potency", "x", Constants.FullPotency, 0.5f, 2.5f, 0.05f);
+        Add("power.energy_max", "Shared", "Energy max", "", Constants.EnergyMax, 20f, 300f, 5f);
+        Add("power.energy_regen", "Shared", "Energy regen", "/s", Constants.EnergyRegen, 0f, 30f, 0.5f);
+        Add("power.embodied_cost", "Shared", "Embodied energy cost", "", Constants.EmbodiedEnergyCost, 0f, 50f, 1f);
+        Add("power.overload_dump_radius", "Shared", "Overload dump radius", "m", Constants.OverloadDumpRadius, 1f, 20f, 0.5f);
+        Add("power.overload_dump_damage", "Shared", "Overload dump damage", "", Constants.OverloadDumpDamage, 0f, 100f, 1f);
+
+        // Ranges
+        Add("range.kinetic", "Ranges", "Kinetic range", "m", Constants.KineticRange, 5f, 80f, 1f);
+        Add("range.thermal", "Ranges", "Thermal range", "m", Constants.ThermalRange, 5f, 80f, 1f);
+        Add("range.gravitic", "Ranges", "Gravitic range", "m", Constants.GraviticRange, 5f, 100f, 1f);
+        Add("range.radiant", "Ranges", "Radiant range", "m", Constants.RadiantRange, 10f, 150f, 1f);
+
+        // Aqua
+        Add("aqua.range", "Aqua", "Aqua range", "m", Constants.AquaRange, 3f, 40f, 0.5f);
+        Add("aqua.spray_radius", "Aqua", "Aqua spray radius", "m", Constants.AquaSprayRadius, 0.4f, 8f, 0.1f);
+        Add("aqua.damage_min", "Aqua", "Aqua damage (tap)", "", Constants.AquaDamageMin, 0f, 40f, 0.5f);
+        Add("aqua.damage_max", "Aqua", "Aqua damage (full)", "", Constants.AquaDamageMax, 0f, 80f, 0.5f);
+        Add("aqua.push_min", "Aqua", "Aqua push (tap)", "m/s", Constants.AquaPushMin, 0f, 20f, 0.25f);
+        Add("aqua.push_max", "Aqua", "Aqua push (full)", "m/s", Constants.AquaPushMax, 0f, 30f, 0.25f);
+
+        // Hoarfrost
+        Add("hoarfrost.frost_dps_chilled", "Hoarfrost", "Frost DPS (chilled)", "/s", Constants.FrostDpsChilled, 0f, 30f, 0.5f);
+        Add("hoarfrost.frost_dps_frozen", "Hoarfrost", "Frost DPS (frozen)", "/s", Constants.FrostDpsFrozen, 0f, 40f, 0.5f);
+        Add("hoarfrost.thermal_steps_min", "Hoarfrost", "Thermal steps (tap)", "", Constants.ThermalStepsMin, 1f, 5f, 1f, "int");
+        Add("hoarfrost.thermal_steps_max", "Hoarfrost", "Thermal steps (full)", "", Constants.ThermalStepsMax, 1f, 8f, 1f, "int");
+
+        // Pyre
+        Add("pyre.burn_duration", "Pyre", "Burn duration", "s", Constants.BurnDuration, 1f, 30f, 0.5f);
+        Add("pyre.burn_dps", "Pyre", "Burn damage/s", "/s", Constants.BurnDamagePerSecond, 0f, 40f, 0.5f);
+        Add("pyre.burn_spread_radius", "Pyre", "Burn spread radius", "m", Constants.BurnSpreadRadius, 0.2f, 6f, 0.1f);
+        Add("pyre.heat_aura_radius", "Pyre", "Heat aura radius", "m", Constants.HeatAuraRadius, 0.4f, 8f, 0.1f);
+        Add("pyre.explosion_radius_min", "Pyre", "Explosion radius (tap)", "m", Constants.ExplosionRadiusMin, 0.5f, 12f, 0.1f);
+        Add("pyre.explosion_radius_max", "Pyre", "Explosion radius (full)", "m", Constants.ExplosionRadiusMax, 1f, 20f, 0.1f);
+        Add("pyre.explosion_damage_min", "Pyre", "Explosion damage (tap)", "", Constants.ExplosionDamageMin, 0f, 80f, 1f);
+        Add("pyre.explosion_damage_max", "Pyre", "Explosion damage (full)", "", Constants.ExplosionDamageMax, 0f, 150f, 1f);
+
+        // Volt
+        Add("volt.shock_damage_min", "Volt", "Shock damage (tap)", "", Constants.ShockDamageMin, 0f, 80f, 1f);
+        Add("volt.shock_damage_max", "Volt", "Shock damage (full)", "", Constants.ShockDamageMax, 0f, 120f, 1f);
+        Add("volt.charge_max_stacks", "Volt", "Charge max stacks", "", Constants.ChargeMaxStacks, 1f, 10f, 1f, "int");
+        Add("volt.charged_duration", "Volt", "Charged duration", "s", Constants.ChargedDuration, 1f, 60f, 0.5f);
+        Add("volt.spark_dps_stack", "Volt", "Spark damage / stack", "", Constants.SparkDamagePerStack, 0f, 80f, 1f);
+        Add("volt.arc_range", "Volt", "Arc range", "m", Constants.ArcRange, 1f, 20f, 0.25f);
+
+        // Draw
+        Add("draw.grav_mu_min", "Draw", "Grav mu (tap)", "", Constants.GravMuMin, 0.05f, 0.95f, 0.05f);
+        Add("draw.grav_mu_max", "Draw", "Grav mu (full)", "", Constants.GravMuMax, 0.1f, 0.97f, 0.05f);
+        Add("draw.grav_radius", "Draw", "Grav field radius", "m", Constants.GravRadius, 1f, 20f, 0.25f);
+        Add("draw.grav_core_radius", "Draw", "Grav core radius", "m", Constants.GravCoreRadius, 0.1f, 5f, 0.05f);
+        Add("draw.collapse_radius_min", "Draw", "Collapse radius (tap)", "m", Constants.CollapseRadiusMin, 1f, 20f, 0.25f);
+        Add("draw.collapse_radius_max", "Draw", "Collapse radius (full)", "m", Constants.CollapseRadiusMax, 2f, 30f, 0.25f);
+        Add("draw.collapse_phase_min", "Draw", "Collapse phase (tap)", "s", Constants.CollapsePhaseMin, 0.1f, 3f, 0.05f);
+        Add("draw.collapse_phase_max", "Draw", "Collapse phase (full)", "s", Constants.CollapsePhaseMax, 0.2f, 5f, 0.05f);
+
+        // Dawnlight
+        Add("dawnlight.heal_min", "Dawnlight", "Heal (tap)", "", Constants.HealMin, 0f, 80f, 1f);
+        Add("dawnlight.heal_max", "Dawnlight", "Heal (full)", "", Constants.HealMax, 0f, 120f, 1f);
+        Add("dawnlight.heal_radius", "Dawnlight", "Heal radius", "m", Constants.HealRadius, 1f, 20f, 0.25f);
+        Add("dawnlight.flare_radius", "Dawnlight", "Flare radius", "m", Constants.FlareRadius, 1f, 30f, 0.25f);
+        Add("dawnlight.light_speed_mult", "Dawnlight", "Light speed mult", "x", Constants.LightSpeedMult, 1f, 6f, 0.1f);
+        Add("dawnlight.light_jump_mult", "Dawnlight", "Light jump mult", "x", Constants.LightJumpMult, 1f, 6f, 0.1f);
+
+        // Thrum (KineticImpulse = Resonance / Repel push numbers)
+        Add("thrum.shroud_radius", "Thrum", "Shroud radius", "m", Constants.ShroudRadius, 1f, 20f, 0.25f);
+        Add("thrum.kinetic_impulse_min", "Thrum", "Kinetic / repel impulse (tap)", "N·s", Constants.KineticImpulseMin, 1f, 80f, 1f);
+        Add("thrum.kinetic_impulse_max", "Thrum", "Kinetic / repel impulse (full)", "N·s", Constants.KineticImpulseMax, 5f, 120f, 1f);
+        Add("thrum.blast_damage_min", "Thrum", "Blast damage (tap)", "", Constants.BlastDamageMin, 0f, 80f, 1f);
+        Add("thrum.blast_damage_max", "Thrum", "Blast damage (full)", "", Constants.BlastDamageMax, 0f, 120f, 1f);
+
+        // Syncs (extras beyond the existing light/heavy/window/placeholder keys)
+        Add("sync.bolt_damage_min", "Syncs", "Bolt damage (tap)", "", Constants.BoltDamageMin, 0f, 120f, 1f);
+        Add("sync.bolt_damage_max", "Syncs", "Bolt damage (full)", "", Constants.BoltDamageMax, 0f, 200f, 1f);
+        Add("sync.bolt_chain_min", "Syncs", "Bolt chain (tap)", "m", Constants.BoltChainMin, 1f, 30f, 0.5f);
+        Add("sync.bolt_chain_max", "Syncs", "Bolt chain (full)", "m", Constants.BoltChainMax, 2f, 40f, 0.5f);
+        Add("sync.teleport_min", "Syncs", "Lightstep teleport min", "m", Constants.TeleportMin, 2f, 80f, 1f);
+        Add("sync.mist_radius_min", "Syncs", "Mist radius (tap)", "m", Constants.MistRadiusMin, 0.5f, 20f, 0.25f);
+        Add("sync.mist_radius_max", "Syncs", "Mist radius (full)", "m", Constants.MistRadiusMax, 1f, 30f, 0.25f);
+    }
+}

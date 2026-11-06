@@ -173,14 +173,15 @@ public partial class PolarityCaster : Node
     /// <summary>v5.1 charge scaling: 0.5 at a quick tap .. 1.25 at full charge (PROTOTYPE).</summary>
     /// <summary>Tests: resolve damage as if inside a cast of this charge.</summary>
     public static void DebugSpellCharge(float? c) => SpellCharge = c;
-    public static float Potency(float charge) => Mathf.Lerp(Constants.TapPotency, Constants.FullPotency, Mathf.Clamp(charge, 0f, 1f));
+    public static float Potency(float charge) => Mathf.Lerp(LiveTuning.TapPotency, LiveTuning.FullPotency, Mathf.Clamp(charge, 0f, 1f));
     /// <summary>v5.1 ranges: Thermal slight increase, Gravitic a bit more, Radiant extreme.</summary>
-    public static float RangeOf(Polarity p) => Elements.PairOf(p) switch
+    public static float RangeOf(Polarity p) => p switch
     {
-        ElementPair.A => Constants.ThermalRange,
-        ElementPair.C => Constants.GraviticRange,
-        ElementPair.W => Constants.AquaRange,   // v6
-        _ => Constants.RadiantRange,
+        Polarity.Kinetic => LiveTuning.KineticRange,
+        Polarity.Thermal => LiveTuning.ThermalRange,
+        Polarity.Gravitational or Polarity.Resonant => LiveTuning.GraviticRange, // ElementPair.C
+        Polarity.Aqua => LiveTuning.AquaRange,
+        _ => LiveTuning.RadiantRange,   // Volt / Dawnlight (ElementPair.B)
     };
 
     public void Setup(CharacterBody3D owner, RemirisEnergy energy, Func<Camera3D> camera)
@@ -329,7 +330,7 @@ public partial class PolarityCaster : Node
             if (h.Latched) { if (!held) h.Latched = false; continue; }
             if (!h.Charging && !h.Pending && held && Unlocked.Contains(SelectedFor(h.Hand))) { h.Charging = true; h.Charge = 0f; h.ChargeStart = _clock; }
             if (!h.Charging) continue;
-            if (held) { h.Charge = Mathf.Min(1f, h.Charge + d / Constants.PolarityChargeTime); continue; }
+            if (held) { h.Charge = Mathf.Min(1f, h.Charge + d / LiveTuning.PolarityChargeTime); continue; }
             h.Charging = false; h.Pending = true; h.PendingT = LiveTuning.DualWindow;
         }
 
@@ -513,7 +514,7 @@ public partial class PolarityCaster : Node
                     case "aqua_douse": Douse(c); break;   // v6
                     default: Say($"{ab.Name}: no handler yet"); break;
                 }
-                if (el == Polarity.Thermal && c.Hit) DryMud(c.End, Constants.AquaSprayRadius);   // v6 (A-4): fire dries mud
+                if (el == Polarity.Thermal && c.Hit) DryMud(c.End, LiveTuning.AquaSprayRadius);   // v6 (A-4): fire dries mud
                 ShowStreak(HandPos(hand), c.End, PolarityVisuals.Color(el));
                 if (c.Hit) StampImpactSeal(c.End, c.Normal, el);
                 OnCast?.Invoke(el, c.Charge, c.End, c.Normal, c.Hit);
@@ -647,7 +648,7 @@ public partial class PolarityCaster : Node
     {
         if (Elements.PairOf(a) == Elements.PairOf(b) && a != b && FamilySyncs.TryGetValue(Elements.PairOf(a), out var fam)) return heavy ? fam.heavy : fam.light;
         var light = AquaReactions.TryGetValue(Key(a, b), out var aq) ? aq : CrossReactions.TryGetValue(Key(a, b), out var r) ? r : new Reaction("Sync burst", ReactionKind.Recoil, false);
-        return heavy ? light with { Heavy = true, Scale = Constants.PlaceholderHeavyScale, PlaceholderHeavy = true } : light;   // PLACEHOLDER heavy = light x1.5
+        return heavy ? light with { Heavy = true, Scale = LiveTuning.PlaceholderHeavyScale, PlaceholderHeavy = true } : light;   // PLACEHOLDER heavy = light x1.5
     }
 
     /// <summary>
@@ -706,8 +707,8 @@ public partial class PolarityCaster : Node
     void ComboExplosion(Ctx c)
     {
         if (!c.Hit) { Say($"Fire and ice meet in empty air and hiss out (cost {c.Cost:0.0})"); return; }
-        float t = c.Charge, r = L(Constants.ExplosionRadiusMin, Constants.ExplosionRadiusMax, t);
-        float dmg = L(Constants.ExplosionDamageMin, Constants.ExplosionDamageMax, t), push = L(Constants.ExplosionPushMin, Constants.ExplosionPushMax, t);
+        float t = c.Charge, r = L(LiveTuning.ExplosionRadiusMin, LiveTuning.ExplosionRadiusMax, t);
+        float dmg = L(LiveTuning.ExplosionDamageMin, LiveTuning.ExplosionDamageMax, t), push = L(Constants.ExplosionPushMin, Constants.ExplosionPushMax, t);
         LastComboRadius = r;
         var at = c.End + c.Normal * 0.3f;
         foreach (var f in new[] { 1.4f * r / 3f, 0.8f * r / 3f })
@@ -758,7 +759,7 @@ public partial class PolarityCaster : Node
     void ComboMist(Ctx c)
     {
         if (!c.Hit) { Say($"Fire and ice meet in empty air - the steam drifts away (cost {c.Cost:0.0})"); return; }
-        float t = c.Charge, r = L(Constants.MistRadiusMin, Constants.MistRadiusMax, t), life = L(Constants.MistDurationMin, Constants.MistDurationMax, t);
+        float t = c.Charge, r = L(LiveTuning.MistRadiusMin, LiveTuning.MistRadiusMax, t), life = L(Constants.MistDurationMin, Constants.MistDurationMax, t);
         LastComboRadius = r;
         var z = new FieldZone { Kind = FieldZoneKind.Mist, Radius = r, Lifetime = life, Owner3D = _owner, TopLevel = true };
         z.Position = c.End + c.Normal * 0.2f + Vector3.Up * Mathf.Min(1.2f, r * 0.3f);
@@ -773,7 +774,7 @@ public partial class PolarityCaster : Node
     /// point, backs off walls, needs room for the body.</summary>
     void ComboLightstep(Ctx c, bool radiant = false)
     {
-        float t = c.Charge, maxD = radiant ? Constants.RadiantRange : L(Constants.TeleportMin, Constants.RadiantRange, t);   // v6.2.1: Radiant step = full range
+        float t = c.Charge, maxD = radiant ? LiveTuning.RadiantRange : L(LiveTuning.TeleportMin, LiveTuning.RadiantRange, t);   // v6.2.1: Radiant step = full range
         var from = _owner.GlobalPosition;
         var lockT = LockTarget?.Invoke();
         Vector3 dest;
@@ -835,7 +836,7 @@ public partial class PolarityCaster : Node
     void ComboBolt(Ctx c, bool excludeFirst)
     {
         float t = c.Charge;
-        float total = L(Constants.BoltDamageMin, Constants.BoltDamageMax, t), chain = L(Constants.BoltChainMin, Constants.BoltChainMax, t);
+        float total = L(LiveTuning.BoltDamageMin, LiveTuning.BoltDamageMax, t), chain = L(LiveTuning.BoltChainMin, LiveTuning.BoltChainMax, t);
         int maxN = Mathf.RoundToInt(L(Constants.BoltTargetsMin, Constants.BoltTargetsMax, t));
         LastComboRadius = chain;
         var col = PolarityVisuals.Color(Polarity.Electrostatic);
@@ -879,12 +880,12 @@ public partial class PolarityCaster : Node
     void ComboCollapse(Ctx c, bool drawFirst)
     {
         float t = c.Charge;
-        float r = L(Constants.CollapseRadiusMin, Constants.CollapseRadiusMax, t);
+        float r = L(LiveTuning.CollapseRadiusMin, LiveTuning.CollapseRadiusMax, t);
         LastComboRadius = r;
         var f = new ComboField
         {
-            DrawFirst = drawFirst, Radius = r, PullTime = L(Constants.CollapsePhaseMin, Constants.CollapsePhaseMax, t),
-            Push = L(Constants.BlastPushMin, Constants.BlastPushMax, t), Damage = L(Constants.BlastDamageMin, Constants.BlastDamageMax, t),
+            DrawFirst = drawFirst, Radius = r, PullTime = L(LiveTuning.CollapsePhaseMin, LiveTuning.CollapsePhaseMax, t),
+            Push = L(Constants.BlastPushMin, Constants.BlastPushMax, t), Damage = L(LiveTuning.BlastDamageMin, LiveTuning.BlastDamageMax, t),
             Caster = this, TopLevel = true,
         };
         f.Position = c.End + c.Normal * 0.5f;
@@ -902,7 +903,7 @@ public partial class PolarityCaster : Node
     // ------------------------------------------------------------------ Pair A side 0 - Kinetic: ICE (frost)
     /// <summary>Frost: walks the heat ladder down (puts out fire), freezes surface water, and on ORGANIC hosts chills,
     /// then freezes them; frost damage ticks on organics while chilled / frozen (StatusHost.FrostTick).</summary>
-    int Steps(float charge) => Mathf.RoundToInt(Constants.ThermalStepsMin + (Constants.ThermalStepsMax - Constants.ThermalStepsMin) * charge);
+    int Steps(float charge) => Mathf.RoundToInt(LiveTuning.ThermalStepsMin + (LiveTuning.ThermalStepsMax - LiveTuning.ThermalStepsMin) * charge);
 
     void Frost(Ctx c)
     {
@@ -919,7 +920,7 @@ public partial class PolarityCaster : Node
         if (h == null) { Say($"Frost into {c.Name}: nothing to hold it (cost {c.Cost:0.0})"); return; }
         var r = h.Apply(StatusIds.StripWrite, steps);
         Say(h.Organic
-            ? $"Frost x{steps} on {c.Name}: {r.Note} -> {r.FinalId}, frost damage {(h.Has(StatusIds.Frozen) ? Constants.FrostDpsFrozen : Constants.FrostDpsChilled):0}/s (cost {c.Cost:0.0})"
+            ? $"Frost x{steps} on {c.Name}: {r.Note} -> {r.FinalId}, frost damage {(h.Has(StatusIds.Frozen) ? LiveTuning.FrostDpsFrozen : LiveTuning.FrostDpsChilled):0}/s (cost {c.Cost:0.0})"
             : $"Frost x{steps} on {c.Name} ({h.Material}): {r.Note} -> {r.FinalId} - no frost damage, not organic (cost {c.Cost:0.0})");
     }
 
@@ -961,7 +962,7 @@ public partial class PolarityCaster : Node
 
         int loaded = h.Stacks(StatusIds.Charged);
         h.Remove(StatusIds.Charged);
-        float total = (Mathf.Lerp(Constants.ShockDamageMin, Constants.ShockDamageMax, c.Charge) + loaded * Constants.SparkDamagePerStack) * _pot;
+        float total = (Mathf.Lerp(LiveTuning.ShockDamageMin, LiveTuning.ShockDamageMax, c.Charge) + loaded * LiveTuning.SparkDamagePerStack) * _pot;
         LastShockTotal = total;
         bool Conducts(StatusHost x) => IsConductor(x) || (frozenConducts && x.Has(StatusIds.Frozen));
         var struck = new List<StatusHost> { h };
@@ -977,7 +978,7 @@ public partial class PolarityCaster : Node
                 {
                     if (struck.Contains(o) || !o.IsInsideTree() || o.IsAlly) continue;
                     bool wetHop = f.Has(StatusIds.Wet) || o.Has(StatusIds.Wet) || Remiris.World.DirtPatch.MudAt(o.Body.GlobalPosition);   // v6: Wet / mud carry the arc further
-                    if (Center(o).DistanceTo(Center(f)) > Constants.ArcRange * (frozenConducts ? 1.5f : 1f) * (wetHop ? Constants.WetArcRangeMult : 1f)) continue;
+                    if (Center(o).DistanceTo(Center(f)) > LiveTuning.ArcRange * (frozenConducts ? 1.5f : 1f) * (wetHop ? Constants.WetArcRangeMult : 1f)) continue;
                     struck.Add(o);
                     PolarityFx.Arc(World, Center(f), Center(o), col, 0.5f);
                     if (Conducts(o)) next.Add(o);
@@ -1006,8 +1007,8 @@ public partial class PolarityCaster : Node
     /// (light_reveal): a flare at the aim point reveals hosts in line of sight and dazzles non-allies.</summary>
     void Mend(Ctx c)
     {
-        float amt = Mathf.Lerp(Constants.HealMin, Constants.HealMax, c.Charge) * _pot;
-        float radius = Constants.HealRadius * Mathf.Max(1f, _pot);   // v5.1: a tap heals less, the circle never shrinks below 4.5 m
+        float amt = Mathf.Lerp(LiveTuning.HealMin, LiveTuning.HealMax, c.Charge) * _pot;
+        float radius = LiveTuning.HealRadius * Mathf.Max(1f, _pot);   // v5.1: a tap heals less, the circle never shrinks below 4.5 m
         LastHealAmount = amt;
         var col = PolarityVisuals.Color(Polarity.Luminous);
         LastHealed.Clear();
@@ -1029,7 +1030,7 @@ public partial class PolarityCaster : Node
         ring.RotationDegrees = new Vector3(90, 0, 0);
         if (HasAbility("light_reveal"))
         {
-            var z = new FieldZone { Kind = FieldZoneKind.LuminousFlare, Radius = Constants.FlareRadius, Lifetime = Constants.FlareDuration, Owner3D = _owner, TopLevel = true };
+            var z = new FieldZone { Kind = FieldZoneKind.LuminousFlare, Radius = LiveTuning.FlareRadius, Lifetime = Constants.FlareDuration, Owner3D = _owner, TopLevel = true };
             z.Position = at;
             World.AddChild(z);
             LastZone = z;
@@ -1060,8 +1061,8 @@ public partial class PolarityCaster : Node
             Say($"Gravity on the conduit: welded - bound, quiet (cost {c.Cost:0.0})");
             return;
         }
-        float mu = Mathf.Min(0.97f, Mathf.Lerp(Constants.GravMuMin, Constants.GravMuMax, c.Charge));
-        var z = new FieldZone { Kind = FieldZoneKind.GravityWell, MuOverPi = mu, Radius = Constants.GravRadius * _pot, Lifetime = Constants.GravDuration * _pot, Owner3D = _owner, TopLevel = true };
+        float mu = Mathf.Min(0.97f, Mathf.Lerp(LiveTuning.GravMuMin, LiveTuning.GravMuMax, c.Charge));
+        var z = new FieldZone { Kind = FieldZoneKind.GravityWell, MuOverPi = mu, Radius = LiveTuning.GravRadius * _pot, Lifetime = Constants.GravDuration * _pot, Owner3D = _owner, TopLevel = true };
         z.Position = c.End + c.Normal * 0.4f;   // top-level: set before entering the tree so _Ready sees it
         World.AddChild(z);
         LastZone = z;
@@ -1088,7 +1089,7 @@ public partial class PolarityCaster : Node
         if (c.Collider is RigidBody3D rb)
         {
             float mul = h?.Profile.Kinetic ?? 1f;
-            float mag = Mathf.Lerp(Constants.RepelImpulseMin, Constants.RepelImpulseMax, c.Charge) * mul * _pot;
+            float mag = Mathf.Lerp(LiveTuning.KineticImpulseMin, LiveTuning.KineticImpulseMax, c.Charge) * mul * _pot;
             LastImpulse = mag;
             Vector3 push = c.Dir;
             push.Y = Mathf.Max(push.Y, 0.1f);   // aiming down from shoulder height shoves the prop, not grinds it into the floor
@@ -1099,8 +1100,8 @@ public partial class PolarityCaster : Node
             Say($"Resonance repels {rb.Name}: {mag:0} N*s ({c.Charge * 100f:0}% charge, cost {c.Cost:0.0})" + (rb.Freeze ? " - it is pinned, nothing moves" : ""));
             return;
         }
-        float mu = Mathf.Min(0.97f, Mathf.Lerp(Constants.GravMuMin, Constants.GravMuMax, c.Charge));
-        var z = new FieldZone { Kind = FieldZoneKind.GravityHill, MuOverPi = mu, Radius = Constants.GravRadius * _pot, Lifetime = Constants.GravDuration * _pot, Owner3D = _owner, TopLevel = true };
+        float mu = Mathf.Min(0.97f, Mathf.Lerp(LiveTuning.GravMuMin, LiveTuning.GravMuMax, c.Charge));
+        var z = new FieldZone { Kind = FieldZoneKind.GravityHill, MuOverPi = mu, Radius = LiveTuning.GravRadius * _pot, Lifetime = Constants.GravDuration * _pot, Owner3D = _owner, TopLevel = true };
         z.Position = c.End + c.Normal * 0.4f;
         World.AddChild(z);
         LastZone = z;
