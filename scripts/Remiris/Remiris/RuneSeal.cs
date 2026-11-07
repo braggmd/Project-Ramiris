@@ -139,7 +139,15 @@ public partial class RuneSeal : MeshInstance3D
         _mat.SetShaderParameter("stage_color", PolarityVisuals.Overload(stage));
     }
 
+    /// <summary>Additive intensity of this seal. Impact seals drive their own fade from lifetime.</summary>
+    public void SetFade(float fade)
+    {
+        if (Lifetime > 0f) return;
+        _mat.SetShaderParameter("fade", Mathf.Clamp(fade, 0f, 1f));
+    }
+
     public float ShaderReveal => _mat.GetShaderParameter("reveal").AsSingle();
+    public float ShaderFade => _mat.GetShaderParameter("fade").AsSingle();
     public int ShaderStage => _mat.GetShaderParameter("overload_stage").AsInt32();
     public Color ShaderAxisColor => _mat.GetShaderParameter("axis_color").AsColor();
 

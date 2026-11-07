@@ -121,7 +121,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         if (!on) { Aiming = false; }
         if (on)
         {
-            if (Caster.IsCharging) Caster.CancelCharge();
+            if (Caster.IsCharging || Caster.ChargeBanked) Caster.CancelCharge();
             if (Embodied.Active) Embodied.Deactivate();
             Lock?.Release("child mode");
             ApplyKidParkour();
@@ -421,7 +421,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             else if (DebugMenuOpen) ToggleDebugMenu();
             else if (InventoryOpen) ToggleInventory();
             else if (TuningStation.Active != null) TuningStation.Active.Exit();
-            else if (e.IsActionPressed(InputActions.ReleaseMouse) && PauseUi != null && !pickerOpen) { if (Caster.IsCharging) Caster.CancelCharge(); PauseUi.Open(); }
+            else if (e.IsActionPressed(InputActions.ReleaseMouse) && PauseUi != null && !pickerOpen) { if (Caster.IsCharging || Caster.ChargeBanked) Caster.CancelCharge(); PauseUi.Open(); }
             else if (!e.IsActionPressed(InputActions.ReleaseMouse)) { GetViewport().SetInputAsHandled(); return; }
             else Input.MouseMode = Input.MouseModeEnum.Visible;
             GetViewport().SetInputAsHandled();
@@ -532,7 +532,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     {
         Hud.Inventory.Toggle();
         Remiris.Audio.AudioHooks.Play(Hud.Inventory.IsOpen ? "ui_open" : "ui_close");
-        if (Hud.Inventory.IsOpen) { if (Caster.IsCharging) Caster.CancelCharge(); Input.MouseMode = Input.MouseModeEnum.Visible; }
+        if (Hud.Inventory.IsOpen) { if (Caster.IsCharging || Caster.ChargeBanked) Caster.CancelCharge(); Input.MouseMode = Input.MouseModeEnum.Visible; }
         else if (CanCapture) Input.MouseMode = Input.MouseModeEnum.Captured;
     }
 
@@ -541,7 +541,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         if (InventoryOpen) ToggleInventory();
         if (TuningOpen) TuningUi.Close();
         DebugUi.Toggle();
-        if (DebugUi.IsOpen) { if (Caster.IsCharging) Caster.CancelCharge(); Input.MouseMode = Input.MouseModeEnum.Visible; }
+        if (DebugUi.IsOpen) { if (Caster.IsCharging || Caster.ChargeBanked) Caster.CancelCharge(); Input.MouseMode = Input.MouseModeEnum.Visible; }
         else if (CanCapture) Input.MouseMode = Input.MouseModeEnum.Captured;
     }
 
@@ -554,7 +554,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         {
             if (InventoryOpen) ToggleInventory();
             if (DebugMenuOpen) DebugUi.Toggle();   // F3 closes F2
-            if (Caster.IsCharging) Caster.CancelCharge();
+            if (Caster.IsCharging || Caster.ChargeBanked) Caster.CancelCharge();
             TuningUi.OpenPowers(); Input.MouseMode = Input.MouseModeEnum.Visible;
         }
     }
@@ -565,7 +565,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         if (InventoryOpen) ToggleInventory();
         if (DebugMenuOpen) DebugUi.Toggle();
         if (TuningOpen) { TuningUi.Close(); if (CanCapture) Input.MouseMode = Input.MouseModeEnum.Captured; }
-        else { if (Caster.IsCharging) Caster.CancelCharge(); TuningUi.Open(); Input.MouseMode = Input.MouseModeEnum.Visible; }
+        else { if (Caster.IsCharging || Caster.ChargeBanked) Caster.CancelCharge(); TuningUi.Open(); Input.MouseMode = Input.MouseModeEnum.Visible; }
     }
 
     /// <summary>v5.1 settings panel (F4, or the F2 menu's Settings button).</summary>
@@ -574,7 +574,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         if (InventoryOpen) ToggleInventory();
         if (DebugMenuOpen) DebugUi.Toggle();
         SettingsUi.Toggle();
-        if (SettingsUi.IsOpen) { if (Caster.IsCharging) Caster.CancelCharge(); Input.MouseMode = Input.MouseModeEnum.Visible; }
+        if (SettingsUi.IsOpen) { if (Caster.IsCharging || Caster.ChargeBanked) Caster.CancelCharge(); Input.MouseMode = Input.MouseModeEnum.Visible; }
         else if (CanCapture) Input.MouseMode = Input.MouseModeEnum.Captured;
     }
 
@@ -792,7 +792,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     /// <summary>Drop held casts and swallow the press edge so leaving a menu does not fire whatever was held underneath it.</summary>
     public void ReleaseLatchedInputs()
     {
-        if (Caster != null && Caster.IsCharging) Caster.CancelCharge();
+        if (Caster != null && (Caster.IsCharging || Caster.ChargeBanked)) Caster.CancelCharge();
         // Casts start from the held trigger, not the press edge. Swallowing the edge still left a held hand charging
         // the moment a menu or tuning station closed. Keep those hands quiet until the trigger actually comes up.
         _handSuppressed[0] = Input.IsActionPressed(InputActions.HandLeft);

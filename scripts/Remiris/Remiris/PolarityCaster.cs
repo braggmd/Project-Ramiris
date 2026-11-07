@@ -43,6 +43,8 @@ public partial class PolarityCaster : Node
         /// <summary>v7.0 seconds accumulated on this press. Cap is 3s solo and 4s in dual focus. Not rescaled when the cap grows.</summary>
         public float ChargeSec, PressAge;
         public bool WasDown, Falling, Effect;
+        /// <summary>v7.0 seconds kept by an R1 store of a full charge. Not a live focus and not an active effect. How long it lasts, and how it is used, are not decided.</summary>
+        public float BankedSec;
         public RuneSeal Seal;
     }
     readonly HandState _left = new() { Hand = Hand.Left };
@@ -257,6 +259,7 @@ public partial class PolarityCaster : Node
     {
         if (IsCharging) return false;
         _hands = new PowerSet(_hands.Right, _hands.Left);
+        ClearStoredCharge();
         Swaps++;
         Changed();
         Announce();
@@ -272,11 +275,13 @@ public partial class PolarityCaster : Node
     {
         if (IsCharging) return false;
         if (!Unlocked.Contains(p)) { Say($"{Elements.Label(p)} is locked"); return false; }
+        var before = _hands;
         var s = _hands;
         var other = hand == Hand.Left ? s.Right : s.Left;
         var mine = hand == Hand.Left ? s.Left : s.Right;
         if (other == p) other = mine;   // already in the other hand: swap
         _hands = hand == Hand.Left ? new PowerSet(p, other) : new PowerSet(other, p);
+        if (before.Left != _hands.Left || before.Right != _hands.Right) ClearStoredCharge();
         Changed();
         if (!quiet) Announce();
         return true;
@@ -286,14 +291,16 @@ public partial class PolarityCaster : Node
     public bool SetHands(Polarity left, Polarity right, bool quiet = true)
     {
         if (IsCharging) return false;
+        bool changed = _hands.Left != left || _hands.Right != right;
         _hands = new PowerSet(left, right);
+        if (changed) ClearStoredCharge();
         Changed();
         if (!quiet) Announce();
         return true;
     }
 
     /// <summary>Back to the default hands (L Pyre, R Hoarfrost) - new game / tests.</summary>
-    public void ResetSets() { _hands = DefaultSet(0); Changed(); }
+    public void ResetSets() { bool changed = _hands.Left != DefaultSet(0).Left || _hands.Right != DefaultSet(0).Right; _hands = DefaultSet(0); if (changed) ClearStoredCharge(); Changed(); }
     public void ResetLeftFollow() => ResetSets();
 
     Polarity _lastSelected = Polarity.Kinetic;
@@ -338,6 +345,7 @@ public partial class PolarityCaster : Node
         if (SightPenalty > 0f) SightPenalty = Mathf.Max(0f, SightPenalty - d);
 
         // v7.0: per-hand focus. The existing magic circles read h.Charge as seconds/current cap.
+        TickBank(d);
         FocusTick(d, leftHeld, rightHeld);
         RefreshCircleFill();
         UpdateSeals();
@@ -390,6 +398,9 @@ public partial class PolarityCaster : Node
         _left.WasDown = _right.WasDown = false;
         _left.Effect = _right.Effect = false;
         _left.ChargeSec = _right.ChargeSec = 0f;
+        _left.BankedSec = _right.BankedSec = 0f;
+        ChargeBanked = false;
+        BankSecondsLeft = 0f;
         ChargeSeal.Visible = SecondaryChargeSeal.Visible = _left.Seal.Visible = _right.Seal.Visible = false;
     }
 
@@ -406,7 +417,17 @@ public partial class PolarityCaster : Node
     /// so both circles read instead of stacking. v7.0: spread is wide enough that each stave clears the body
     /// from the player camera, and the circle is large enough for the stave to read at about 32 px on a 720p frame.</summary>
     public const float DualSealSpread = 1.25f;     // m each hand seal moves out to its side
-    public const float DualGroundSpread = 0.85f;    // kept for the old floor-seal layout; those seals are not the charge meter
+    public const float DualGroundSpread = 0.85f;    // m each ground seal moves toward its hand
+
+    /// <summary>
+    /// PROTOTYPE readability ease for the floor circles. Not a canon curve.
+    /// 0 is hidden. 1 is the circle's original full intensity. Radius and color do not change.
+    /// </summary>
+    public static float GroundReadability(float fraction)
+    {
+        float t = Mathf.Clamp(fraction, 0f, 1f);
+        return t * t;
+    }
 
     void UpdateSeals()
     {
@@ -425,6 +446,7 @@ public partial class PolarityCaster : Node
             var el = SelectedFor(h.Hand);
             h.Seal.SetPolarity(el);
             h.Seal.SetState(0.08f + 0.92f * h.Charge, h.Charge, _energy.State);
+            h.Seal.SetFade(1f);
             h.Seal.SetFocusMark(Remiris.UI.CastMarkArt.For(el, FocusStateFor(h.Hand)), show);
             float lateral = both ? (h.Hand == Hand.Left ? -DualSealSpread : DualSealSpread) : (h.Hand == Hand.Left ? -1.25f : 1.25f);
             float lift = both ? (h == first ? 0.12f : -0.12f) : 0f;
@@ -434,10 +456,39 @@ public partial class PolarityCaster : Node
             // -Z toward the player camera, so the stave is the front face and not a mirrored backface.
             h.Seal.GlobalTransform = new Transform3D(Basis.Identity, hand).LookingAt(cam.GlobalPosition, up);
         }
-        // The floor seals are the pre-v7 ground charge circles. The hand circle is the charge meter, so these stay hidden
-        // and are not a second fill of the same seconds. Impact seals stamped on a hit are separate and still appear.
-        ChargeSeal.Visible = false;
-        SecondaryChargeSeal.Visible = false;
+        // Floor circles keep their original art, color, and radius. Only additive intensity follows the pool:
+        // one hand uses its own seconds over the 3s cap; both hands use the pooled seconds over 8s (4s + 4s).
+        // A stored full charge is not a live focus. While nothing is charging, the floor still shows those stored seconds.
+        bool live = (_left.Charging && _left.ChargeSec > 0.001f) || (_right.Charging && _right.ChargeSec > 0.001f);
+        float secL = live ? (_left.Charging ? _left.ChargeSec : 0f) : _left.BankedSec;
+        float secR = live ? (_right.Charging ? _right.ChargeSec : 0f) : _right.BankedSec;
+        bool l = secL > 0.001f;
+        bool r = secR > 0.001f;
+        float cap = (l && r) ? CapDual() * 2f : CapSingle();
+        float seconds = (l && r) ? secL + secR : l ? secL : r ? secR : 0f;
+        float read = GroundReadability(cap <= 0f ? 0f : seconds / cap);
+        bool ground = (l || r) && read > 0.001f;
+        ChargeSeal.Visible = ground;
+        SecondaryChargeSeal.Visible = ground && l && r;
+        if (!ground)
+        {
+            ChargeSeal.SetFade(0f);
+            SecondaryChargeSeal.SetFade(0f);
+            return;
+        }
+        var lead = (l && r) ? (first ?? _left) : r ? _right : _left;
+        var flat = new Basis(Vector3.Right, -Mathf.Pi / 2f);
+        ChargeSeal.SetPolarity(SelectedFor(lead.Hand));
+        ChargeSeal.SetState(0.08f + 0.92f * lead.Charge, lead.Charge, _energy.State);
+        ChargeSeal.SetFade(read);
+        float leadSide = (l && r) ? (lead.Hand == Hand.Left ? -DualGroundSpread : DualGroundSpread) : 0f;
+        ChargeSeal.GlobalTransform = new Transform3D(flat, _owner.GlobalPosition + Vector3.Up * 0.04f + side * leadSide);
+        if (!SecondaryChargeSeal.Visible) { SecondaryChargeSeal.SetFade(0f); return; }
+        var other = Other(lead);
+        SecondaryChargeSeal.SetPolarity(SelectedFor(other.Hand));
+        SecondaryChargeSeal.SetState(0.08f + 0.92f * other.Charge, other.Charge, _energy.State);
+        SecondaryChargeSeal.SetFade(read);
+        SecondaryChargeSeal.GlobalTransform = new Transform3D(flat, _owner.GlobalPosition + Vector3.Up * 0.08f - side * leadSide);
     }
 
     void StampImpactSeal(Vector3 at, Vector3 normal, Polarity p, Vector3 offset = default)

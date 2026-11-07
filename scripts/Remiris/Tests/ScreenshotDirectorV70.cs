@@ -83,6 +83,31 @@ public partial class ScreenshotDirector
             Input.ActionRelease(InputActions.HandRight);
             await ToSignal(player.GetTree(), SceneTree.SignalName.PhysicsFrame);
         }
+
+        // Seeded floor brightness at 720p. Player camera, bare floor + player.tscn, not the plaza.
+        // Charges are written in. This is not a timed hold and not a canon curve.
+        DisplayServer.WindowSetSize(new Vector2I(960, 720));
+        GetWindow().Size = new Vector2I(960, 720);
+        player.Cam.Camera.Current = true;
+        await GroundLevel(player, "low", 0.75f, 0f, false);
+        await GroundLevel(player, "mid", 1.5f, 0f, false);
+        await GroundLevel(player, "full", 3f, 0f, false);
+        await GroundLevel(player, "poolfull", 4f, 4f, true);
+    }
+
+    async Task GroundLevel(PlayerController player, string name, float left, float right, bool dual)
+    {
+        Input.ActionRelease(InputActions.HandLeft);
+        Input.ActionRelease(InputActions.HandRight);
+        await ToSignal(player.GetTree(), SceneTree.SignalName.PhysicsFrame);
+        player.Caster.AbortCast();
+        player.Caster.DebugPresentCharge(left, right, dual);
+        if (left > 0f) Input.ActionPress(InputActions.HandLeft);
+        if (right > 0f) Input.ActionPress(InputActions.HandRight);
+        await ToSignal(player.GetTree(), SceneTree.SignalName.PhysicsFrame);
+        var img = Grab();
+        SaveBoth(img, $"v7.0_ground_{name}_playercam_barefloor_960x720.png");
+        Note(player, img, $"seeded floor {name} player-camera bare floor + player.tscn (not the plaza) fade={player.Caster.ChargeSeal.ShaderFade:0.00}");
     }
 
     Image Grab()

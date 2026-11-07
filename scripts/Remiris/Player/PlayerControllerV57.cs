@@ -73,12 +73,13 @@ public partial class PlayerController
     {
         if (!ChargeHeld) return false;
         Combat.CancelMaulCharge();
-        Caster.CancelCharge();
+        bool stored = Caster != null && Caster.TryBankFullCharge();
+        if (!stored && Caster != null) Caster.CancelCharge();
         _handSuppressed[0] = Held(InputActions.HandLeft);
         _handSuppressed[1] = Held(InputActions.HandRight);
         _lightOwner = null;
         ChargeCancels++;
-        Post("Charge cancelled");
+        Post(stored ? "Charge stored" : "Charge cancelled");
         AudioHooks.Play("ui_close");
         return true;
     }

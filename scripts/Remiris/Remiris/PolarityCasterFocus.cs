@@ -51,6 +51,95 @@ public partial class PolarityCaster
 
     public void AbortCast() => CancelCharge();
 
+    public bool ChargeBanked { get; private set; }
+    /// <summary>Seconds left in the store. Holding R1 does not put time back on this.</summary>
+    public float BankSecondsLeft { get; private set; }
+
+    /// <summary>Seconds kept for this hand by an R1 store. 0 if that hand was not part of a full store.</summary>
+    public float BankedSecondsOf(Hand h) => H(h).BankedSec;
+
+    /// <summary>
+    /// True only for a full single (that hand at 3s, the other idle) or a full dual (both hands at 4s).
+    /// A shorter charge is not stored. How the store is used is not decided. It lasts <see cref="Constants.ChargeBankSeconds"/>.
+    /// </summary>
+    public bool ChargePoolFull
+    {
+        get
+        {
+            const float eps = 0.02f;
+            bool l = _left.Charging && _left.ChargeSec > eps;
+            bool r = _right.Charging && _right.ChargeSec > eps;
+            if (l && r && _dualFocus)
+                return _left.ChargeSec >= CapDual() - eps && _right.ChargeSec >= CapDual() - eps;
+            if (l && !r) return _left.ChargeSec >= CapSingle() - eps;
+            if (r && !l) return _right.ChargeSec >= CapSingle() - eps;
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Stop the live focus without casting and keep each hand's seconds.
+    /// Does nothing when the pool is not full. Menus and death still use <see cref="CancelCharge"/>, which clears the store.
+    /// </summary>
+    public bool TryBankFullCharge()
+    {
+        if (!ChargePoolFull) return false;
+        _left.BankedSec = _left.ChargeSec;
+        _right.BankedSec = _right.ChargeSec;
+        ChargeBanked = _left.BankedSec > 0.02f || _right.BankedSec > 0.02f;
+        BankSecondsLeft = Constants.ChargeBankSeconds;
+        FocusAbort();
+        EndChannel();
+        _sustainLatched = false;
+        _left.Pending = _right.Pending = false;
+        _left.Charging = _right.Charging = false;
+        _left.WasDown = _right.WasDown = false;
+        _left.Latched = _right.Latched = false;
+        _left.Charge = _right.Charge = 0f;
+        _left.ChargeSec = _right.ChargeSec = 0f;
+        _left.PressAge = _right.PressAge = 0f;
+        LastCastNote = "full charge stored";
+        LastComboName = "";
+        return true;
+    }
+
+    bool DualStore() => ChargeBanked && _left.BankedSec > 0.02f && _right.BankedSec > 0.02f;
+
+    void ResumeStoredDual()
+    {
+        _left.ChargeSec = _left.BankedSec;
+        _right.ChargeSec = _right.BankedSec;
+        _left.BankedSec = _right.BankedSec = 0f;
+        ChargeBanked = false;
+        BankSecondsLeft = 0f;
+        _dualFocus = true;
+        _left.Charging = _right.Charging = true;
+        float cap = CapDual();
+        _left.Charge = cap <= 0f ? 0f : _left.ChargeSec / cap;
+        _right.Charge = cap <= 0f ? 0f : _right.ChargeSec / cap;
+        LastCastNote = "stored dual resumed";
+    }
+
+    void ClearStoredCharge()
+    {
+        if (!ChargeBanked && _left.BankedSec <= 0.02f && _right.BankedSec <= 0.02f) return;
+        _left.BankedSec = _right.BankedSec = 0f;
+        ChargeBanked = false;
+        BankSecondsLeft = 0f;
+        LastCastNote = "stored charge cleared";
+    }
+
+    void TickBank(float d)
+    {
+        if (!ChargeBanked) return;
+        BankSecondsLeft -= d;
+        if (BankSecondsLeft > 0f) return;
+        _left.BankedSec = _right.BankedSec = 0f;
+        ChargeBanked = false;
+        BankSecondsLeft = 0f;
+        LastCastNote = "stored charge expired";
+    }
+
     void FocusAbort()
     {
         _dualFocus = false;
@@ -88,6 +177,8 @@ public partial class PolarityCaster
         Consider(_right, rightHeld, d);
 
         bool both = _left.WasDown && _right.WasDown;
+        if (DualStore() && both && _left.PressAge > Tap() && _right.PressAge > Tap())
+            ResumeStoredDual();
         if (both && _left.PressAge > Tap() && _right.PressAge > Tap())
             _dualFocus = true;
 
@@ -120,6 +211,13 @@ public partial class PolarityCaster
         foreach (var h in new[] { _left, _right })
         {
             if (!h.Falling) continue;
+            if (DualStore() && h.BankedSec > 0.02f)
+            {
+                h.ChargeSec = 0f;
+                h.Charge = 0f;
+                h.Charging = false;
+                continue;
+            }
             var other = Other(h);
             if (other.Effect && other.WasDown) ResolveAuxiliary(other);
             else if (h.Effect) EndOwned(h);
@@ -146,18 +244,41 @@ public partial class PolarityCaster
         }
         bool was = h.WasDown;
         h.Falling = was && !down;
+        bool dualStore = DualStore();
+        bool rejoin = dualStore && h.BankedSec > 0.02f;
         if (down && !was)
         {
             h.PressAge = 0f;
-            if (!h.Effect) h.ChargeSec = 0f;
+            if (!h.Effect && !rejoin) h.ChargeSec = 0f;
+            if (!rejoin && h.BankedSec > 0.02f && !dualStore)
+            {
+                h.ChargeSec = h.BankedSec;
+                h.PressAge = h.BankedSec;
+                h.BankedSec = 0f;
+                if (_left.BankedSec <= 0.02f && _right.BankedSec <= 0.02f)
+                {
+                    ChargeBanked = false;
+                    BankSecondsLeft = 0f;
+                }
+                LastCastNote = "stored charge resumed";
+            }
         }
         if (down)
         {
             h.PressAge += d;
-            float cap = _dualFocus ? CapDual() : CapSingle();
-            h.ChargeSec = Mathf.Min(cap, h.ChargeSec + d);
-            h.Charging = true;
-            h.Charge = cap <= 0f ? 0f : h.ChargeSec / cap;
+            if (rejoin)
+            {
+                h.ChargeSec = 0f;
+                h.Charge = 0f;
+                h.Charging = false;
+            }
+            else
+            {
+                float cap = _dualFocus ? CapDual() : CapSingle();
+                h.ChargeSec = Mathf.Min(cap, h.ChargeSec + d);
+                h.Charging = true;
+                h.Charge = cap <= 0f ? 0f : h.ChargeSec / cap;
+            }
             if (!was) h.ChargeStart = _clock;
         }
         h.WasDown = down;

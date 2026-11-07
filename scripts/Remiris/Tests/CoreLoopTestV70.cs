@@ -176,6 +176,299 @@ public partial class CoreLoopTest
         Check(art, "v7.0 The v3 state sits on the hand magic circle (RuneSeal), and Draw's art loads",
             $"shownWhileCharging={leftUp} mark={mark} load={CastMarkArt.LastLoadHow} err={CastMarkArt.LastLoadError}", "hud");
 
+        Vector2 SealSize(Remiris.Field.RuneSeal s) => s.Mesh is QuadMesh q ? q.Size : Vector2.Zero;
+        var floorSize = SealSize(c.ChargeSeal);
+        var secondSize = SealSize(c.SecondaryChargeSeal);
+        float easeLow = PolarityCaster.GroundReadability(0.75f / Constants.SingleChargeCap);
+        float easeMid = PolarityCaster.GroundReadability(1.5f / Constants.SingleChargeCap);
+        float easeFull = PolarityCaster.GroundReadability(1f);
+        float easePoolLow = PolarityCaster.GroundReadability(2f / (Constants.DualChargeCap * 2f));
+        float easePoolMid = PolarityCaster.GroundReadability(4f / (Constants.DualChargeCap * 2f));
+        float easePoolFull = PolarityCaster.GroundReadability(1f);
+        bool ease = easeLow > 0f && easeLow < easeMid && easeMid < easeFull && Mathf.IsEqualApprox(easeFull, 1f)
+                    && easePoolLow < easePoolMid && easePoolMid < easePoolFull && Mathf.IsEqualApprox(easePoolFull, 1f);
+        async Task<float> FloorFade(float left, float right, bool dual)
+        {
+            c.AbortCast();
+            ReleaseAll();
+            await Frames(2);
+            c.DebugPresentCharge(left, right, dual);
+            if (left > 0f) Input.ActionPress(InputActions.HandLeft);
+            if (right > 0f) Input.ActionPress(InputActions.HandRight);
+            await Frames(1);
+            return c.ChargeSeal.ShaderFade;
+        }
+        int floorCasts = c.CastsFired;
+        float liveLow = await FloorFade(0.75f, 0f, false);
+        bool oneCircle = c.ChargeSeal.Visible && !c.SecondaryChargeSeal.Visible;
+        float liveMid = await FloorFade(1.5f, 0f, false);
+        float liveFull = await FloorFade(3f, 0f, false);
+        bool handUnchanged = Mathf.IsEqualApprox(c.LeftHandSeal.ShaderFade, 1f, 0.02f);
+        float livePoolLow = await FloorFade(1f, 1f, true);
+        float livePoolMid = await FloorFade(2f, 2f, true);
+        float livePoolFull = await FloorFade(4f, 4f, true);
+        bool bothFull = c.ChargeSeal.Visible && c.SecondaryChargeSeal.Visible
+                        && Mathf.Abs(c.ChargeSeal.ShaderFade - c.SecondaryChargeSeal.ShaderFade) < 0.03f;
+        bool sizeSame = floorSize.IsEqualApprox(SealSize(c.ChargeSeal)) && secondSize.IsEqualApprox(SealSize(c.SecondaryChargeSeal))
+                        && floorSize.IsEqualApprox(new Vector2(2.6f, 2.6f)) && secondSize.IsEqualApprox(new Vector2(2f, 2f));
+        bool noFire = c.CastsFired == floorCasts;
+        Input.ActionRelease(InputActions.HandLeft);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(4);
+        bool cleared = !c.ChargeSeal.Visible && !c.SecondaryChargeSeal.Visible && c.ChargeSeal.ShaderFade < 0.02f && c.CastsFired == floorCasts;
+        bool brighter = liveLow < liveMid && liveMid < liveFull && liveFull > 0.9f
+                        && livePoolLow < livePoolMid && livePoolMid < livePoolFull && livePoolFull > 0.9f;
+        Check(ease && oneCircle && brighter && bothFull && sizeSame && handUnchanged && noFire && cleared,
+            "v7.0 Floor circles brighten with charge and do not grow. A single hand uses its own 3s. Both hands use the 8s pool. Letting go of a full dual cancels it, clears the floor, and does not fire",
+            $"ease={ease} one={oneCircle} both={bothFull} handFade={handUnchanged} single {liveLow:0.00}<{liveMid:0.00}<{liveFull:0.00} pool {livePoolLow:0.00}<{livePoolMid:0.00}<{livePoolFull:0.00} size={sizeSame} casts={c.CastsFired - floorCasts} cleared={cleared}", "powers");
+
+        // R1 stores a full single (3s) or a full dual (both at 4s). It does not cast. A shorter charge still clears.
+        // How the store is used, and how long it lasts, are not decided.
+        ReleaseAll();
+        await Frames(2);
+        c.AbortCast();
+        int bankCasts = c.CastsFired;
+        c.DebugPresentCharge(3f, 0f, dual: false);
+        Input.ActionPress(InputActions.HandLeft);
+        await Frames(1);
+        bool singleFull = c.ChargePoolFull;
+        Input.ActionPress(InputActions.Stealth);
+        await Frames(1);
+        Input.ActionRelease(InputActions.Stealth);
+        await Frames(2);
+        bool singleStored = singleFull && c.ChargeBanked && !c.IsCharging && !c.Hovering && !c.LeftHandSeal.Visible
+                            && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Left), 3f, 0.05f)
+                            && c.BankedSecondsOf(Hand.Right) < 0.02f
+                            && c.CastsFired == bankCasts && c.ChargeSeal.Visible && c.ChargeSeal.ShaderFade > 0.9f;
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(6);
+        bool singleHeld = c.ChargeBanked && !c.IsCharging && c.CastsFired == bankCasts
+                          && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Left), 3f, 0.05f);
+        c.AbortCast();
+        c.DebugPresentCharge(1.5f, 0f, dual: false);
+        Input.ActionPress(InputActions.HandLeft);
+        await Frames(1);
+        bool notFull = !c.ChargePoolFull;
+        Input.ActionPress(InputActions.Stealth);
+        await Frames(1);
+        Input.ActionRelease(InputActions.Stealth);
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(4);
+        bool shortCleared = notFull && !c.ChargeBanked && c.BankedSecondsOf(Hand.Left) < 0.02f && !c.IsCharging && c.CastsFired == bankCasts;
+
+        c.AbortCast();
+        ReleaseAll();
+        await Frames(2);
+        c.DebugPresentCharge(4f, 4f, dual: true);
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(2);
+        bool dualFull = c.ChargePoolFull;
+        Input.ActionPress(InputActions.Stealth);
+        await Frames(1);
+        Input.ActionRelease(InputActions.Stealth);
+        await Frames(2);
+        bool dualStored = dualFull && c.ChargeBanked && !c.IsCharging && !c.Hovering
+                          && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Left), 4f, 0.05f)
+                          && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Right), 4f, 0.05f)
+                          && c.CastsFired == bankCasts && !c.LeftHandSeal.Visible;
+        string dualWhy = $"full={dualFull} bank={c.ChargeBanked} charging={c.IsCharging} hover={c.Hovering} L={c.BankedSecondsOf(Hand.Left):0.00} R={c.BankedSecondsOf(Hand.Right):0.00} seal={c.LeftHandSeal.Visible} casts+{c.CastsFired - bankCasts}";
+        Input.ActionRelease(InputActions.HandLeft);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(6);
+        bool dualHeld = c.ChargeBanked && c.CastsFired == bankCasts
+                        && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Left), 4f, 0.05f)
+                        && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Right), 4f, 0.05f);
+        if (!P.InventoryOpen) P.ToggleInventory();
+        await Frames(2);
+        bool menuClears = !c.ChargeBanked && c.BankedSecondsOf(Hand.Left) < 0.02f && c.BankedSecondsOf(Hand.Right) < 0.02f;
+        if (P.InventoryOpen) P.ToggleInventory();
+        await Frames(2);
+
+        c.AbortCast();
+        ReleaseAll();
+        await Frames(2);
+        P.Energy.DebugRefill();
+        P.CombatOverride = () => true;
+        c.DebugPresentCharge(3f, 0f, dual: false);
+        Input.ActionPress(InputActions.HandLeft);
+        await Frames(2);
+        int cancelsBefore = P.ChargeCancels;
+        bool wasFull = c.ChargePoolFull;
+        await JoyBtn(Godot.JoyButton.RightShoulder, true);
+        bool afterR1 = c.IsCharging && !c.ChargeBanked && P.ChargeCancels == cancelsBefore;
+        await JoyBtn(Godot.JoyButton.Y, true);
+        await Frames(3);
+        bool chordKeeps = wasFull && afterR1 && c.IsCharging && !c.ChargeBanked && P.ChargeCancels == cancelsBefore && P.Embodied.Active;
+        float chordSecL = c.ChargeSecondsOf(Hand.Left);
+        await JoyBtn(Godot.JoyButton.Y, false);
+        await JoyBtn(Godot.JoyButton.RightShoulder, false);
+        await Frames(3);
+        if (P.Embodied.Active) P.EndEmbodied();
+        P.CombatOverride = null;
+        Input.ActionRelease(InputActions.HandLeft);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(4);
+        Check(singleStored && singleHeld && shortCleared && dualStored && dualHeld && menuClears,
+            "v7.0 R1 stores a full single 3s charge or a full dual pool (both hands at 4s) and does not cast. A shorter charge still clears. Opening inventory clears a store",
+            $"single={singleStored} held={singleHeld} short={shortCleared} dual={dualStored} ({dualWhy}) dualHeld={dualHeld} menu={menuClears}", "powers");
+        Check(chordKeeps,
+            "v7.0 R1 then Triangle does not store or cancel a full charge. It embodies",
+            $"afterR1={afterR1} full={wasFull} secL={chordSecL:0.00} emb={P.Embodied.Active} bank={c.ChargeBanked} cancels+{P.ChargeCancels - cancelsBefore} note={c.LastCastNote}", "input");
+
+        ReleaseAll();
+        await Frames(2);
+        c.AbortCast();
+        int expireCasts = c.CastsFired;
+        c.DebugPresentCharge(0f, 3f, dual: false);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(1);
+        Input.ActionPress(InputActions.Stealth);
+        await Frames(1);
+        Input.ActionRelease(InputActions.Stealth);
+        await Frames(2);
+        float storedRight = c.BankedSecondsOf(Hand.Right);
+        await Frames(Mathf.CeilToInt(3f * 60f));
+        float midClock = c.BankSecondsLeft;
+        await JoyBtn(Godot.JoyButton.RightShoulder, true);
+        await Frames(60);
+        float duringHold = c.BankSecondsLeft;
+        bool stillFull = c.ChargeBanked && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Right), storedRight, 0.02f)
+                         && midClock < 2.4f && midClock > 1.4f && duringHold < midClock && duringHold < 1.6f
+                         && c.CastsFired == expireCasts;
+        await JoyBtn(Godot.JoyButton.RightShoulder, false);
+        int remain = Mathf.CeilToInt(Mathf.Max(0f, duringHold) * 60f) + 8;
+        await Frames(remain);
+        bool expired = !c.ChargeBanked && c.BankedSecondsOf(Hand.Right) < 0.02f && c.BankedSecondsOf(Hand.Left) < 0.02f
+                       && !c.IsCharging && !c.ChargeSeal.Visible && c.CastsFired == expireCasts;
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(4);
+        bool afterExpireQuiet = c.CastsFired == expireCasts && !c.ChargeBanked;
+        Check(storedRight > 2.9f && stillFull && expired && afterExpireQuiet,
+            "v7.0 A stored full charge keeps its seconds for 5s, then drops to nothing and does not cast. Holding R1 does not add time back onto that clock",
+            $"stored={storedRight:0.00} mid={midClock:0.00} duringHold={duringHold:0.00} expired={expired} quiet={afterExpireQuiet} note={c.LastCastNote}", "powers");
+
+        ReleaseAll();
+        await Frames(2);
+        c.AbortCast();
+        c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
+        int edgeCasts = c.CastsFired;
+        c.DebugPresentCharge(3f, 0f, dual: false);
+        Input.ActionPress(InputActions.HandLeft);
+        await Frames(1);
+        Input.ActionPress(InputActions.Stealth);
+        await Frames(1);
+        Input.ActionRelease(InputActions.Stealth);
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(4);
+        await Frames(Mathf.CeilToInt(4.5f * 60f));
+        bool atFourFive = c.ChargeBanked && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Left), 3f, 0.05f)
+                          && c.BankSecondsLeft > 0.35f && c.BankSecondsLeft < 0.7f && c.CastsFired == edgeCasts;
+        await Frames(Mathf.CeilToInt(0.8f * 60f));
+        bool pastFive = !c.ChargeBanked && c.BankedSecondsOf(Hand.Left) < 0.02f && c.CastsFired == edgeCasts && !c.IsCharging;
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(10);
+        bool late = !c.ChargeBanked && c.ChargeSecondsOf(Hand.Left) < 0.4f && c.ChargeSecondsOf(Hand.Right) < 0.4f && c.CastsFired == edgeCasts;
+        Input.ActionRelease(InputActions.HandLeft);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(4);
+        Check(atFourFive && pastFive && late,
+            "v7.0 The store is still the full 3s at 4.5s and is gone after 5s. A later press starts a new charge from zero and does not cast the store",
+            $"at4.5={atFourFive} left={c.BankSecondsLeft:0.00} past5={pastFive} late={late} casts+{c.CastsFired - edgeCasts}", "powers");
+
+        ReleaseAll();
+        await Frames(2);
+        c.AbortCast();
+        c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
+        int resumeCasts = c.CastsFired;
+        c.DebugPresentCharge(3f, 0f, dual: false);
+        Input.ActionPress(InputActions.HandLeft);
+        await Frames(1);
+        Input.ActionPress(InputActions.Stealth);
+        await Frames(1);
+        Input.ActionRelease(InputActions.Stealth);
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(4);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(3);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(4);
+        bool otherTap = c.ChargeBanked && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Left), 3f, 0.05f) && c.CastsFired == resumeCasts + 1;
+        Input.ActionPress(InputActions.HandLeft);
+        await Frames(2);
+        bool singleLive = !c.ChargeBanked && c.BankSecondsLeft <= 0f && c.IsChargingHand(Hand.Left)
+                          && Mathf.IsEqualApprox(c.ChargeSecondsOf(Hand.Left), 3f, 0.08f) && !c.DualFocusActive;
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(3);
+        bool singleFired = c.LastComboName == "Charged beam" && c.CastsFired == resumeCasts + 2 && !c.ChargeBanked;
+        Check(otherTap && singleLive && singleFired,
+            "v7.0 A stored single resumes on that same hand as a normal full focus and fires when that hand lets go. The other hand's tap does not spend the store or make it a dual",
+            $"other={otherTap} live={singleLive} sec={c.ChargeSecondsOf(Hand.Left):0.00} fired={singleFired} name={c.LastComboName}", "powers");
+
+        ReleaseAll();
+        await Frames(2);
+        c.AbortCast();
+        c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
+        await Place(new Vector3(0f, 0.05f, 40f), 0f, 6);
+        int dualCasts = c.CastsFired;
+        c.DebugPresentCharge(4f, 4f, dual: true);
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(1);
+        Input.ActionPress(InputActions.Stealth);
+        await Frames(1);
+        Input.ActionRelease(InputActions.Stealth);
+        await Frames(2);
+        Input.ActionRelease(InputActions.HandLeft);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(6);
+        bool parked = c.ChargeBanked && c.CastsFired == dualCasts
+                      && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Left), 4f, 0.05f)
+                      && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Right), 4f, 0.05f);
+        Input.ActionPress(InputActions.HandLeft);
+        await Frames(20);
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(4);
+        bool oneHand = parked && c.ChargeBanked && c.CastsFired == dualCasts
+                       && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Left), 4f, 0.05f)
+                       && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Right), 4f, 0.05f);
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(3);
+        Input.ActionRelease(InputActions.HandLeft);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(4);
+        bool early = oneHand && c.ChargeBanked && c.CastsFired == dualCasts;
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 4);
+        bool resumed = !c.ChargeBanked && c.BankSecondsLeft <= 0f && c.DualFocusActive
+                       && Mathf.IsEqualApprox(c.ChargeSecondsOf(Hand.Left), 4f, 0.08f)
+                       && Mathf.IsEqualApprox(c.ChargeSecondsOf(Hand.Right), 4f, 0.08f)
+                       && c.CastsFired == dualCasts;
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 6);
+        bool aimed = resumed && c.LastComboName == "Aimed teleport" && c.LastSyncHeldPower == Polarity.Luminous
+                     && c.LastSyncHeavy && c.CastsFired == dualCasts + 1;
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(4);
+        c.AbortCast();
+        c.DebugPresentCharge(3f, 0f, dual: false);
+        Input.ActionPress(InputActions.HandLeft);
+        await Frames(1);
+        Input.ActionPress(InputActions.Stealth);
+        await Frames(1);
+        Input.ActionRelease(InputActions.Stealth);
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(3);
+        bool storedBeforeSwap = c.ChargeBanked;
+        c.SetHands(Polarity.Thermal, Polarity.Electrostatic);
+        bool swapped = storedBeforeSwap && !c.ChargeBanked && c.BankedSecondsOf(Hand.Left) < 0.02f && c.CastsFired == dualCasts + 1;
+        Check(oneHand && early && aimed && swapped,
+            "v7.0 A stored dual resumes only after both triggers pass the recognition window, then the hand that stays held fires normally. One trigger, or a tap of both, does not spend it. Changing powers clears the store",
+            $"one={oneHand} early={early} resumed={resumed} name={c.LastComboName} by={c.LastSyncHeldPower} swap={swapped} casts+{c.CastsFired - dualCasts}", "powers");
+
         // Single 1.5s gate and pooled 3s gate, measured in seconds. The together window keeps charging the hand that stays down, so the pool is judged at resolve.
         await Place(new Vector3(0f, 0.05f, 40f), 0f, 6);
         c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
@@ -286,6 +579,41 @@ public partial class CoreLoopTest
         await Frames(2);
         Check(grabCleared && cutCleared, "v7.0 Grab and cutscene lock clear a charge instead of firing it",
             $"grab={grabCleared} cutscene={cutCleared}", "powers");
+
+        ReleaseAll();
+        c.AbortCast();
+        c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
+        c.DebugPresentCharge(4f, 4f, dual: true);
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(1);
+        Input.ActionPress(InputActions.Stealth);
+        await Frames(1);
+        Input.ActionRelease(InputActions.Stealth);
+        Input.ActionRelease(InputActions.HandLeft);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(3);
+        bool hadStore = c.ChargeBanked;
+        P.Grabbed = true;
+        await Frames(2);
+        bool grabStore = hadStore && !c.ChargeBanked && c.BankedSecondsOf(Hand.Left) < 0.02f;
+        P.Grabbed = false;
+        c.DebugPresentCharge(3f, 0f, dual: false);
+        Input.ActionPress(InputActions.HandLeft);
+        await Frames(1);
+        Input.ActionPress(InputActions.Stealth);
+        await Frames(1);
+        Input.ActionRelease(InputActions.Stealth);
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(2);
+        bool hadSingle = c.ChargeBanked;
+        P.CutsceneLock = true;
+        await Frames(2);
+        bool cutStore = hadSingle && !c.ChargeBanked;
+        P.CutsceneLock = false;
+        await Frames(2);
+        Check(grabStore && cutStore, "v7.0 Grab and a cutscene clear a stored charge. They do not keep it as a bank",
+            $"grab={grabStore} cutscene={cutStore}", "powers");
 
         DebugSettings.UnlimitedPowers = false;
         P.Inventory.LoadDefault();

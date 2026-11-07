@@ -426,4 +426,5 @@ public static class Constants
     public const float DawnlightBeamHeavy = 32f;    // PROTOTYPE damage for the charged beam.
     public const float DawnlightExplosionRadius = 1.6f; // PROTOTYPE m. Small impact burst on the heavy beam only.
     public const float DawnlightExplosionDamage = 10f;  // PROTOTYPE. Not canon.
+    public const float ChargeBankSeconds = 5f;      // PROTOTYPE s. A stored full charge lasts this long, then drops. Not a shorter cast.
 }

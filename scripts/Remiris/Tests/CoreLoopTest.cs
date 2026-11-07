@@ -802,13 +802,15 @@ public partial class CoreLoopTest : Node
         await Frames(15);
         var cs = P.Caster.HandSeal;
         float r1 = cs.ShaderReveal, c1 = P.Caster.ChargePower;
-        bool vis1 = cs.Visible && !P.Caster.ChargeSeal.Visible && !P.Caster.LeftHandSeal.Visible;
+        bool vis1 = cs.Visible && P.Caster.ChargeSeal.Visible && !P.Caster.LeftHandSeal.Visible && !P.Caster.SecondaryChargeSeal.Visible;
+        float fade1 = P.Caster.ChargeSeal.ShaderFade;
         await Frames(30);
         float r2 = cs.ShaderReveal, c2 = P.Caster.ChargePower;
-        Check(vis1 && r2 > r1 && Near(r2, 0.08f + 0.92f * c2, 0.02f) && ColorEq(cs.ShaderAxisColor, PolarityVisuals.Color(Polarity.Gravitational))
+        float fade2 = P.Caster.ChargeSeal.ShaderFade;
+        Check(vis1 && fade2 > fade1 && r2 > r1 && Near(r2, 0.08f + 0.92f * c2, 0.02f) && ColorEq(cs.ShaderAxisColor, PolarityVisuals.Color(Polarity.Gravitational))
               && string.Join(",", cs.Glyphs.Take(13)) == string.Join(",", RuneScript.Encode("Gravitational")),
-            "v7.0 The charging hand's magic circle is visible and the floor seal is not a second charge meter; reveal follows charge; element tint + Futhark glyphs of the internal name",
-            $"reveal {r1:0.00}->{r2:0.00} (charge {c1:0.00}->{c2:0.00}) color={Hex(cs.ShaderAxisColor)} glyphs={cs.Glyphs.Length}");
+            "v7.0 The charging hand's magic circle stays visible. Its floor circle brightens as that hand's seconds grow and does not open a second floor circle",
+            $"reveal {r1:0.00}->{r2:0.00} floor {fade1:0.00}->{fade2:0.00} (charge {c1:0.00}->{c2:0.00}) color={Hex(cs.ShaderAxisColor)} glyphs={cs.Glyphs.Length}");
         P.Energy.NotifyCast(Constants.OverloadCritical + 5f - P.Energy.Overload);
         await Frames(3);
         int stage = cs.ShaderStage;
