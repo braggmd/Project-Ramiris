@@ -123,6 +123,7 @@ public partial class CoreLoopTest
         LiveTuning.ResetToDefaults("reset");
 
         await Place(new Vector3(0f, 0.05f, 0f), -Mathf.Pi / 2f, 6);
+        c.ViewBasis = () => Basis.Identity;
         c.MoveStick = () => new Vector2(1f, 0f);
         from = P.GlobalPosition;
         await FireLightstep(hold: 80);
@@ -136,6 +137,7 @@ public partial class CoreLoopTest
         await Place(new Vector3(0f, 0.05f, 0f), -Mathf.Pi / 2f, 6);
         var nearWall = MakeBox(new Vector3(2.6f, 1.5f, 0f), new Vector3(0.4f, 3f, 6f));
         await Frames(6);
+        c.ViewBasis = () => Basis.Identity;
         c.MoveStick = () => new Vector2(1f, 0f);
         from = P.GlobalPosition;
         await FireLightstep(hold: 80);

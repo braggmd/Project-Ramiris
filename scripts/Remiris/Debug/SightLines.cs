@@ -43,7 +43,7 @@ public partial class SightLines : MeshInstance3D
         Visible = true;
         _lines.SurfaceBegin(Mesh.PrimitiveType.Lines);
         DrawReticle();
-        DrawBodyLook();
+        DrawEyeAim();
         DrawMove();
         DrawLanding();
         DrawAi();
@@ -60,13 +60,16 @@ public partial class SightLines : MeshInstance3D
         Line(a, b, new Color(0.95f, 0.95f, 0.9f));
     }
 
-    void DrawBodyLook()
+    void DrawEyeAim()
     {
-        var a = _p.GlobalPosition + Vector3.Up * 1.4f;
-        var dir = -_p.GlobalBasis.Z; dir.Y = 0f;
-        if (dir.LengthSquared() < 0.01f) return;
-        var b = RayEnd(a, a + dir.Normalized() * 10f, a);
-        Dash(a, b, new Color(0.55f, 0.85f, 1f), 0.35f);
+        var c = _p.Caster;
+        if (c == null) return;
+        var a = c.LastEye;
+        var b = c.LastEyeHit;
+        if (a.DistanceSquaredTo(b) < 0.01f) return;
+        // Amber: the head ray hit a floor. Cyan: it hit something else, or open air. Not the capsule path.
+        if (c.LastAimHitFloor) Dash(a, b, new Color(0.95f, 0.75f, 0.2f), 0.22f);
+        else Line(a, b, new Color(0.35f, 0.9f, 1f));
     }
 
     void DrawMove()
@@ -82,9 +85,9 @@ public partial class SightLines : MeshInstance3D
     {
         var c = _p.Caster;
         if (c == null || !c.AimPreviewVisible) return;
-        var a = _p.GlobalPosition + Vector3.Up * 0.4f;
-        var b = c.AimPreviewPoint + Vector3.Up * 0.1f;
-        bool blocked = c.AimPreviewMark is "obstructed" or "invalid";
+        var a = _p.GlobalPosition + Vector3.Up * 0.08f;
+        var b = c.AimPreviewPoint + Vector3.Up * 0.08f;
+        bool blocked = c.LastTravelBlocked || c.AimPreviewMark is "obstructed" or "invalid";
         if (blocked) Dash(a, b, new Color(0.95f, 0.35f, 0.25f), 0.25f);
         else Line(a, b, new Color(0.45f, 0.95f, 0.55f));
     }

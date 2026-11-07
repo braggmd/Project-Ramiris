@@ -232,7 +232,8 @@ public partial class CoreLoopTest
         Input.ActionRelease(InputActions.HandRight);
         await Frames(14);
         bool same = c.LastComboName == "Aimed teleport" && (c.LastTeleportTo - shown).Length() < 0.75f
-                    && c.LastTeleportTo.Z < from.Z - 0.8f && c.LastTeleportTo.Z > 2.15f;
+                    && c.LastTeleportTo.Z < from.Z - 0.8f && c.LastTeleportTo.Z > 2.15f
+                    && Mathf.Abs(shown.Y - from.Y) < 0.5f;
         Input.ActionRelease(InputActions.HandLeft);
         wall.QueueFree();
         await Frames(3);
@@ -393,6 +394,36 @@ public partial class CoreLoopTest
         Check(cleaned,
             "v7.1 Mixed hands, Dawnlight on the primary hand, R1+Triangle: either release of a both-trigger focus is a Dawnlight dual, a foreign hand's solo is the Dawnlight beam, and exit restores the selections without a cast",
             $"chord={chordDawn} color={dawnColor} holdForeign={holdForeign} holdDawn={holdDawn} heavy={heavyForeign} solo={soloForeign} clean={cleaned} name={c.LastComboName}", "powers");
+
+        ReleaseAll();
+        c.AbortCast();
+        if (P.Embodied.Active) P.EndEmbodied();
+        await Frames(2);
+        await Place(new Vector3(0f, 0.05f, 0f), 0f, 6);
+        P.AimAt(new Vector3(0f, 1.25f, -10f));
+        await Frames(3);
+        float adultEye = c.EyeOrigin().Y - P.GlobalPosition.Y;
+        var far = c.LastEyeHit;
+        bool headClear = adultEye > 1.3f && adultEye < 1.8f && far.DistanceTo(P.GlobalPosition) > 2f
+                         && !(c.LastAimHitFloor && Flat(far - P.GlobalPosition).Length() < 0.5f);
+        P.AimAt(new Vector3(0f, 0.02f, -4f));
+        await Frames(3);
+        bool realFloor = c.LastAimHitFloor && Flat(c.LastEyeHit - P.GlobalPosition).Length() > 1.2f;
+        var cover = MakeBox(new Vector3(0f, 0.25f, -2.4f), new Vector3(4f, 0.5f, 0.3f));
+        var plate = MakeBox(new Vector3(0f, 1.25f, -7f), new Vector3(2f, 0.7f, 0.3f));
+        await Frames(4);
+        P.AimAt(new Vector3(0f, 1.25f, -7f));
+        await Frames(3);
+        bool overCover = c.LastEyeHit.Z < -5.5f && c.LastEye.Y > P.GlobalPosition.Y + 1.2f;
+        cover.QueueFree(); plate.QueueFree();
+        P.SetChildMode(true);
+        await Frames(2);
+        float childEye = c.EyeOrigin().Y - P.GlobalPosition.Y;
+        P.SetChildMode(false);
+        await Frames(2);
+        Check(headClear && realFloor && overCover && childEye < adultEye - 0.25f && childEye > 0.6f,
+            "v7.1 Aim starts at the head. The floor under the feet is not the target. A low cover does not block a head-height sight line. A child head is lower. A real floor ahead still counts",
+            $"adult={adultEye:0.00} child={childEye:0.00} far={far} floorHit={c.LastEyeHit} over={overCover} realFloor={realFloor}", "powers");
 
         bool linesOff = !DebugSettings.SightLines;
         P.DebugUi.SetSightLines(true);

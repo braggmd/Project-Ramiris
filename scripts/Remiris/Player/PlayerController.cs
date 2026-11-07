@@ -232,6 +232,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         Cam.Setup(this);
         Combat.Setup(this, Stamina, GetNodeOrNull<Node3D>("Visual/WeaponPivot"));
         Caster.Setup(this, Energy, () => Cam.Camera);
+        Caster.EyeAnchor = HeadAimAnchor;
         Caster.HandCanCast = HandCanCast;
         Combat.DominantRight = () => Caster.PrimaryHand == Hand.Right;
         Remiris.Skills.Skills.DominantHand = () => Caster.PrimaryHand;   // v6 A-5   // v5.7: maul dominant hand = the primary hand setting
@@ -1032,6 +1033,20 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         Movement.Teleport(feet, yaw);
         Cam.SetPitch(0f);
         Lock?.Release("respawn");
+    }
+
+    /// <summary>Standing head for spells and teleport aim. Crouch and the child body use a lower point. Not a tracked VR headset.</summary>
+    Vector3 HeadAimAnchor()
+    {
+        bool low = Movement != null && (Movement.IsCrouching || Movement.IsProne);
+        float h;
+        if (low)
+            h = Mathf.Max(0.35f, SensePoint.Y - GlobalPosition.Y);
+        else if (ChildMode)
+            h = Mathf.Clamp(Remiris.AI.StealthTuning.ChildCamHeight * 0.92f, 0.7f, Movement.CapHeight * 0.92f);
+        else
+            h = Cam != null && Cam.RigHeight > 0.5f ? Cam.RigHeight : Constants.CapsuleHeight * 0.85f;
+        return GlobalPosition + Vector3.Up * h;
     }
 
     /// <summary>Point body yaw + camera pitch so the screen-center ray passes through a world point (used by tests/screenshots).</summary>

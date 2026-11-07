@@ -123,6 +123,21 @@ public partial class PolarityCaster : Node
     public bool AimPreviewVisible { get; private set; }
     public Vector3 AimPreviewPoint { get; private set; }
     public string AimPreviewMark { get; private set; } = "";
+    /// <summary>Head/eye point spells and teleport targeting look from. A later tracked head can replace this. Not a VR camera.</summary>
+    public Func<Vector3> EyeAnchor { get; set; }
+    public Vector3 LastEye { get; private set; }
+    public Vector3 LastEyeHit { get; private set; }
+    public Vector3 LastEyeDir { get; private set; }
+    /// <summary>The aim ray from the head hit a floor. Separate from <see cref="LastTravelBlocked"/>.</summary>
+    public bool LastAimHitFloor { get; private set; }
+    /// <summary>The capsule could not walk to the reticle landing. Not an aim-ray floor hit.</summary>
+    public bool LastTravelBlocked { get; private set; }
+
+    public Vector3 EyeOrigin()
+    {
+        if (EyeAnchor != null) return EyeAnchor();
+        return _owner != null ? _owner.GlobalPosition + Vector3.Up * (Constants.CapsuleHeight * 0.85f) : Vector3.Zero;
+    }
     Node3D _aimMark;
     MeshInstance3D _aimRing, _aimCrossA, _aimCrossB, _aimGap;
     /// <summary>"" single, "combo" = a v5.1 pair combo.</summary>
@@ -356,6 +371,7 @@ public partial class PolarityCaster : Node
         FocusTick(d, leftHeld, rightHeld);
         RefreshCircleFill();
         UpdateSeals();
+        RefreshEyeAim();
         UpdateAimPreview();
     }
 
@@ -569,23 +585,8 @@ public partial class PolarityCaster : Node
 
     Ctx Aim(float charge, float range)
     {
-        var cam = _camera();
-        var c = new Ctx { From = cam.GlobalPosition, Dir = -cam.GlobalBasis.Z, Charge = charge };
-        LastAimedAtLock = false;
-        var lockT = LockTarget?.Invoke();
-        if (lockT != null && IsInstanceValid(lockT) && lockT.IsInsideTree())
-        {
-            var to = LockOn.AimPoint(lockT) - c.From;
-            if (to.Length() <= range) { c.Dir = to.Normalized(); LastAimedAtLock = true; }
-        }
-        LastRange = range;
-        c.End = c.From + c.Dir * range;
-        var q = PhysicsRayQueryParameters3D.Create(c.From, c.End);
-        q.Exclude = new Godot.Collections.Array<Rid> { _owner.GetRid() };
-        var hit = _owner.GetWorld3D().DirectSpaceState.IntersectRay(q);
-        c.Normal = Vector3.Up;
-        if (hit.Count > 0) { c.Hit = true; c.End = (Vector3)hit["position"]; c.Normal = (Vector3)hit["normal"]; c.Collider = hit["collider"].AsGodotObject(); }
-        return c;
+        var look = LookFromEye(range, assistLock: true);
+        return new Ctx { From = look.Eye, Dir = look.Dir, End = look.End, Normal = look.Normal, Collider = look.Collider, Hit = look.Hit, Charge = charge };
     }
 
     float BaseCost(Polarity p, float charge) => Constants.PolarityBaseCost[p] * (0.5f + 0.5f * charge);
@@ -1085,46 +1086,127 @@ public partial class PolarityCaster : Node
         public bool WillMove;
     }
 
+    struct EyeLook
+    {
+        public Vector3 Eye, Dir, End, Normal, Reticle;
+        public bool Hit, Floor;
+        public GodotObject Collider;
+    }
+
+    Godot.Collections.Array<Rid> AimExclude() => new() { _owner.GetRid() };
+
     /// <summary>
-    /// Reticle landing for the aimed teleport and its marker. The ray is the camera forward, not a lock target.
-    /// The capsule walks that segment. A hit is inset along the ray. Nothing is pushed out along a surface normal
-    /// and nothing is snapped down to a floor that the ray did not hit. RadiantRange is the existing reach, not a new cap.
+    /// The reticle picks a world point. The gameplay ray starts at the head and goes toward that point.
+    /// A floor hit under the feet is the ground the body is standing on, not a target, so it is skipped.
+    /// </summary>
+    EyeLook LookFromEye(float range, bool assistLock)
+    {
+        var eye = EyeOrigin();
+        var cam = _camera?.Invoke();
+        var camDir = cam != null ? -cam.GlobalBasis.Z : -_owner.GlobalBasis.Z;
+        if (camDir.LengthSquared() < 0.0001f) camDir = Vector3.Forward;
+        camDir = camDir.Normalized();
+        var space = _owner.GetWorld3D().DirectSpaceState;
+        var ex = AimExclude();
+        Vector3 reticle = (cam != null ? cam.GlobalPosition : eye) + camDir * range;
+        if (cam != null)
+        {
+            var rq = PhysicsRayQueryParameters3D.Create(cam.GlobalPosition, cam.GlobalPosition + camDir * (range + 8f));
+            rq.Exclude = ex;
+            var rh = space.IntersectRay(rq);
+            if (rh.Count > 0)
+            {
+                var at = (Vector3)rh["position"];
+                var n = (Vector3)rh["normal"];
+                bool floorUnderFeet = n.Y > 0.7f && Flat(at - _owner.GlobalPosition).Length() < 0.5f;
+                if (!floorUnderFeet) reticle = at;
+            }
+        }
+        if (assistLock)
+        {
+            LastAimedAtLock = false;
+            var lockT = LockTarget?.Invoke();
+            if (lockT != null && IsInstanceValid(lockT) && lockT.IsInsideTree())
+            {
+                var aim = LockOn.AimPoint(lockT);
+                if (eye.DistanceTo(aim) <= range) { reticle = aim; LastAimedAtLock = true; }
+            }
+        }
+        var to = reticle - eye;
+        var dir = to.LengthSquared() > 0.04f ? to.Normalized() : camDir;
+        float len = Mathf.Max(range, to.Length());
+        var end = eye + dir * len;
+        var q = PhysicsRayQueryParameters3D.Create(eye, end);
+        q.Exclude = ex;
+        var hit = space.IntersectRay(q);
+        var look = new EyeLook { Eye = eye, Dir = dir, End = end, Normal = Vector3.Up, Reticle = reticle };
+        if (hit.Count > 0)
+        {
+            var at = (Vector3)hit["position"];
+            var n = (Vector3)hit["normal"];
+            bool floorUnderFeet = n.Y > 0.7f && Flat(at - _owner.GlobalPosition).Length() < 0.5f;
+            if (floorUnderFeet)
+            {
+                var q2 = PhysicsRayQueryParameters3D.Create(eye + dir * 0.6f, end);
+                q2.Exclude = ex;
+                hit = space.IntersectRay(q2);
+                if (hit.Count > 0) { at = (Vector3)hit["position"]; n = (Vector3)hit["normal"]; floorUnderFeet = false; }
+            }
+            if (!floorUnderFeet && hit.Count > 0)
+            {
+                look.Hit = true;
+                look.End = at;
+                look.Normal = n;
+                look.Collider = hit["collider"].AsGodotObject();
+                look.Floor = n.Y > 0.7f;
+            }
+        }
+        LastEye = eye;
+        LastEyeDir = dir;
+        LastEyeHit = look.End;
+        LastAimHitFloor = look.Hit && look.Floor;
+        LastRange = range;
+        return look;
+    }
+
+    void RefreshEyeAim()
+    {
+        if (_owner == null || !_owner.IsInsideTree() || _camera == null) return;
+        LookFromEye(Mathf.Max(8f, LiveTuning.RadiantRange), assistLock: false);
+    }
+
+    /// <summary>
+    /// Teleport target comes from the head ray. The capsule then walks on its feet toward that point.
+    /// The landing is not lifted by eye height. A floor under the feet is not a blocked landing.
     /// </summary>
     AimLanding ResolveAimLanding()
     {
-        var from = _owner.GlobalPosition;
+        var feet = _owner.GlobalPosition;
         var cam = _camera?.Invoke();
         if (cam == null)
-            return new AimLanding { Point = from, Mark = "invalid", WillMove = false };
-        var origin = cam.GlobalPosition;
-        var dir = -cam.GlobalBasis.Z;
-        if (dir.LengthSquared() < 0.0001f)
-            return new AimLanding { Point = from, Mark = "invalid", WillMove = false };
-        dir = dir.Normalized();
+            return new AimLanding { Point = feet, Mark = "invalid", WillMove = false };
         float range = Mathf.Max(1f, LiveTuning.RadiantRange);
+        var look = LookFromEye(range, assistLock: false);
+        Vector3 intended = look.End;
+        bool lookedAtFloor = look.Hit && look.Floor && Flat(intended - feet).Length() > 0.8f;
+        Vector3 dest = new Vector3(intended.X, feet.Y, intended.Z);
+        if (lookedAtFloor) dest.Y = intended.Y;
+        var delta = dest - feet;
+        bool outOfRange = delta.Length() > range + 0.05f;
+        if (outOfRange && delta.LengthSquared() > 0.0001f) dest = feet + delta.Normalized() * range;
         var space = _owner.GetWorld3D().DirectSpaceState;
-        var ex = new Godot.Collections.Array<Rid> { _owner.GetRid() };
-        var far = origin + dir * (range + 40f);
-        var q = PhysicsRayQueryParameters3D.Create(origin, far);
-        q.Exclude = ex;
-        var hit = space.IntersectRay(q);
-        bool rayHit = hit.Count > 0;
-        Vector3 aim = rayHit ? (Vector3)hit["position"] : origin + dir * range;
-        bool outOfRange = from.DistanceTo(aim) > range + 0.05f;
-        if (outOfRange)
-        {
-            var delta = aim - from;
-            aim = delta.LengthSquared() < 0.0001f ? from : from + delta.Normalized() * range;
-        }
-        else if (rayHit)
-            aim -= dir * (Constants.CapsuleRadius + 0.08f);
+        var ex = AimExclude();
         var shape = new CapsuleShape3D { Radius = Constants.CapsuleRadius * 0.9f, Height = Constants.CapsuleHeight * 0.9f };
-        var landed = WalkCapsule(space, ex, shape, from, aim, out bool blocked);
-        if (blocked && from.DistanceTo(landed) < 0.12f)
-            return new AimLanding { Point = aim, Mark = "invalid", WillMove = false };
+        Vector3 walkTo = new Vector3(dest.X, feet.Y, dest.Z);
+        var landed = WalkCapsule(space, ex, shape, feet, walkTo, out bool blocked);
+        LastTravelBlocked = blocked;
+        if (lookedAtFloor && !blocked && Flat(landed - walkTo).Length() < 0.4f)
+            landed.Y = dest.Y;
+        if (blocked && feet.DistanceTo(landed) < 0.12f)
+            return new AimLanding { Point = landed, Mark = "invalid", WillMove = false };
         string mark = "valid";
         if (outOfRange) mark = "out of range";
-        else if (blocked || landed.DistanceTo(aim) > 0.35f) mark = "obstructed";
+        else if (blocked || Flat(landed - walkTo).Length() > 0.45f) mark = "obstructed";
         return new AimLanding { Point = landed, Mark = mark, WillMove = true };
     }
 
