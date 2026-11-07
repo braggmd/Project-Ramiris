@@ -621,6 +621,18 @@ public partial class CoreLoopTest : Node
               && P.Caster.LastComboName == "Light beam",
             "v7.0 Dawnlight's single hold under 1.5s is the light beam. It does not heal you or the ally. Mend's heal amount stays in data and is not a fifth Dawnlight cast",
             $"you {50:0}->{P.Health.Current:0}, ally 40->{ally.Health.Current:0} healMax={Constants.HealMax} msg='{P.Caster.LastMessage}'");
+        var eHome = dE.GlobalPosition;
+        await AimFrom(new Vector3(14f, 0.05f, 18f), dD.GlobalPosition + Vector3.Up * 0.9f);
+        Home(dE, dD.GlobalPosition + new Vector3(1.1f, 0f, 0f));
+        await Frames(3);
+        float beamHp = dD.Health.Current; float splashHp = dE.Health.Current;
+        await Cast(100);
+        bool direct = dD.Health.Current < beamHp - 5f && P.Caster.LastComboName == "Charged beam" && P.Caster.LastComboRadius > 0.5f;
+        bool area = dE.Health.Current < splashHp && P.Caster.LastComboDamage.ContainsKey(dE);
+        Home(dE, eHome);
+        Check(direct && area,
+            "v7.0 Dawnlight's charged beam damages the aimed enemy and a second enemy inside the small burst",
+            $"aimed {beamHp:0}->{dD.Health.Current:0} beside {splashHp:0}->{dE.Health.Current:0} r={P.Caster.LastComboRadius:0.00} name={P.Caster.LastComboName}");
         await Frames(5);
         P.Energy.DebugRefill();
         hD.ClearAll(); hE.ClearAll();
@@ -788,14 +800,14 @@ public partial class CoreLoopTest : Node
         P.Energy.DebugRefill();
         Input.ActionPress(InputActions.HandRight);
         await Frames(15);
-        var cs = P.Caster.ChargeSeal;
+        var cs = P.Caster.HandSeal;
         float r1 = cs.ShaderReveal, c1 = P.Caster.ChargePower;
-        bool vis1 = cs.Visible && P.Caster.HandSeal.Visible && !P.Caster.LeftHandSeal.Visible;
+        bool vis1 = cs.Visible && !P.Caster.ChargeSeal.Visible && !P.Caster.LeftHandSeal.Visible;
         await Frames(30);
         float r2 = cs.ShaderReveal, c2 = P.Caster.ChargePower;
         Check(vis1 && r2 > r1 && Near(r2, 0.08f + 0.92f * c2, 0.02f) && ColorEq(cs.ShaderAxisColor, PolarityVisuals.Color(Polarity.Gravitational))
               && string.Join(",", cs.Glyphs.Take(13)) == string.Join(",", RuneScript.Encode("Gravitational")),
-            "Rune charge seal visible while charging (right-hand seal only); reveal follows charge; element tint + internal-name glyphs",
+            "v7.0 The charging hand's magic circle is visible and the floor seal is not a second charge meter; reveal follows charge; element tint + Futhark glyphs of the internal name",
             $"reveal {r1:0.00}->{r2:0.00} (charge {c1:0.00}->{c2:0.00}) color={Hex(cs.ShaderAxisColor)} glyphs={cs.Glyphs.Length}");
         P.Energy.NotifyCast(Constants.OverloadCritical + 5f - P.Energy.Overload);
         await Frames(3);

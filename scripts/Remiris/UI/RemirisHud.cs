@@ -583,7 +583,6 @@ public partial class HandSealIcon : Control
         DrawCircle(c, r, new Color(0, 0, 0, 0.55f));
         DrawArc(c, r, 0, Mathf.Tau, 48, Live ? Color : new Color(Color, 0.5f), 3f);
         DrawArc(c, r * 0.72f, 0, Mathf.Tau, 6, new Color(PolarityVisuals.SealGold, Live ? 0.8f : 0.3f), 1.5f);
-        if (Charge > 0f) DrawArc(c, r + 2f, -Mathf.Pi / 2f, -Mathf.Pi / 2f + Mathf.Tau * Charge, 40, Colors.White, 4f);
         DrawString(ThemeDB.FallbackFont, c + new Vector2(-20, 7), Glyph, HorizontalAlignment.Center, 40, 20, Live ? Color.Lightened(0.3f) : Colors.Gray);
     }
 }

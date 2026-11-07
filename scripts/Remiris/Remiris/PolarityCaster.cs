@@ -209,7 +209,7 @@ public partial class PolarityCaster : Node
         AddChild(SecondaryChargeSeal);
         foreach (var h in new[] { _left, _right })
         {
-            h.Seal = RuneSeal.Create(0.62f, SelectedFor(h.Hand)); h.Seal.TopLevel = true; h.Seal.Visible = false;
+            h.Seal = RuneSeal.Create(1.0f, SelectedFor(h.Hand)); h.Seal.TopLevel = true; h.Seal.Visible = false;
             AddChild(h.Seal);
         }
         _energy.SwapTo(Selected);
@@ -402,10 +402,11 @@ public partial class PolarityCaster : Node
         return _left.ChargeStart < _right.ChargeStart ? _left : _right;
     }
 
-    /// <summary>v5.1: when both hands charge, the two hand seals and the two ground seals are pushed apart (and staggered
-    /// in height) so both circles read instead of stacking on top of each other.</summary>
-    public const float DualSealSpread = 0.55f;      // m each hand seal moves out to its side
-    public const float DualGroundSpread = 0.85f;    // m each ground seal moves toward its hand
+    /// <summary>v5.1: when both hands charge, the two hand seals are pushed apart (and staggered in height)
+    /// so both circles read instead of stacking. v7.0: spread is wide enough that each stave clears the body
+    /// from the player camera, and the circle is large enough for the stave to read at about 32 px on a 720p frame.</summary>
+    public const float DualSealSpread = 1.25f;     // m each hand seal moves out to its side
+    public const float DualGroundSpread = 0.85f;    // kept for the old floor-seal layout; those seals are not the charge meter
 
     void UpdateSeals()
     {
@@ -425,26 +426,18 @@ public partial class PolarityCaster : Node
             h.Seal.SetPolarity(el);
             h.Seal.SetState(0.08f + 0.92f * h.Charge, h.Charge, _energy.State);
             h.Seal.SetFocusMark(Remiris.UI.CastMarkArt.For(el, FocusStateFor(h.Hand)), show);
-            float lateral = both ? (h.Hand == Hand.Left ? -DualSealSpread : DualSealSpread) : (h.Hand == Hand.Left ? -0.35f : 0.25f);
+            float lateral = both ? (h.Hand == Hand.Left ? -DualSealSpread : DualSealSpread) : (h.Hand == Hand.Left ? -1.25f : 1.25f);
             float lift = both ? (h == first ? 0.12f : -0.12f) : 0f;
             float depth = both ? (h == first ? 0.06f : 0f) : 0f;
-            var hand = _owner.GlobalPosition + Vector3.Up * (1.25f + lift) + fwd * (0.8f + depth) + side * lateral;
-            h.Seal.GlobalTransform = new Transform3D(Basis.Identity, hand).LookingAt(hand + fwd, Mathf.Abs(fwd.Y) > 0.95f ? Vector3.Right : Vector3.Up);
+            var hand = _owner.GlobalPosition + Vector3.Up * (1.15f + lift) + fwd * (0.95f + depth) + side * lateral;
+            var up = Mathf.Abs(fwd.Y) > 0.95f ? Vector3.Right : Vector3.Up;
+            // -Z toward the player camera, so the stave is the front face and not a mirrored backface.
+            h.Seal.GlobalTransform = new Transform3D(Basis.Identity, hand).LookingAt(cam.GlobalPosition, up);
         }
-        ChargeSeal.Visible = showL || showR;
-        SecondaryChargeSeal.Visible = both;
-        if (!ChargeSeal.Visible) return;
-        var lead = both ? first : showR ? _right : _left;
-        var flat = new Basis(Vector3.Right, -Mathf.Pi / 2f);
-        ChargeSeal.SetPolarity(SelectedFor(lead.Hand));
-        ChargeSeal.SetState(0.08f + 0.92f * lead.Charge, lead.Charge, _energy.State);
-        float leadSide = both ? (lead.Hand == Hand.Left ? -DualGroundSpread : DualGroundSpread) : 0f;
-        ChargeSeal.GlobalTransform = new Transform3D(flat, _owner.GlobalPosition + Vector3.Up * 0.04f + side * leadSide);
-        if (!both) return;
-        var other = Other(lead);
-        SecondaryChargeSeal.SetPolarity(SelectedFor(other.Hand));
-        SecondaryChargeSeal.SetState(0.08f + 0.92f * other.Charge, other.Charge, _energy.State);
-        SecondaryChargeSeal.GlobalTransform = new Transform3D(flat, _owner.GlobalPosition + Vector3.Up * 0.08f - side * leadSide);
+        // The floor seals are the pre-v7 ground charge circles. The hand circle is the charge meter, so these stay hidden
+        // and are not a second fill of the same seconds. Impact seals stamped on a hit are separate and still appear.
+        ChargeSeal.Visible = false;
+        SecondaryChargeSeal.Visible = false;
     }
 
     void StampImpactSeal(Vector3 at, Vector3 normal, Polarity p, Vector3 offset = default)

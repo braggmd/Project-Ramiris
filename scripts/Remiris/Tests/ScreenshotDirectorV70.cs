@@ -10,9 +10,10 @@ namespace Remiris.Tests;
 public partial class ScreenshotDirector
 {
     /// <summary>
-    /// Two kinds of frame, kept apart on purpose.
-    /// play_* : both triggers held, physics on, the player's own camera. The circles are the hand RuneSeals.
-    /// seeded_* : charges written in, one physics step, then a camera aimed at those same seals. Not gameplay.
+    /// Bare floor plus player.tscn. Not main.tscn and not the plaza.
+    /// play_playercam_* : physics on, both triggers held, the player's own camera. Hand RuneSeals only.
+    /// play_closecam_* : same seals, a side camera. Supplementary, not the gameplay view.
+    /// seeded_* : charges written in, one physics step, same side camera. Layout, not gameplay.
     /// </summary>
     async Task V70CircleShots()
     {
@@ -50,32 +51,32 @@ public partial class ScreenshotDirector
             Input.ActionPress(InputActions.HandRight);
             for (int i = 0; i < 20; i++) await ToSignal(player.GetTree(), SceneTree.SignalName.PhysicsFrame);
             var img = Grab();
-            SaveBoth(img, $"v7.0_play_circles_{w}x{h}.png");
-            Note(player, img, $"play-camera {w}x{h}");
+            SaveBoth(img, $"v7.0_play_playercam_barefloor_{w}x{h}.png");
+            Note(player, img, $"player-camera bare floor + player.tscn (not the plaza) {w}x{h}");
 
             var close = new Camera3D { Current = true, Fov = 32f };
             world.AddChild(close);
             var leftSeal = player.Caster.LeftHandSeal.GlobalPosition;
-            close.GlobalPosition = leftSeal + new Vector3(-1.54f, 0.29f, -1.81f);
+            close.GlobalPosition = leftSeal + new Vector3(-1.7f, 0.2f, -0.35f);
             close.LookAt(leftSeal, Vector3.Up);
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             RenderingServer.ForceDraw();
             var playClose = Grab();
-            SaveBoth(playClose, $"v7.0_play_close_{w}x{h}.png");
-            Note(player, playClose, $"play-close {w}x{h}");
+            SaveBoth(playClose, $"v7.0_play_closecam_barefloor_{w}x{h}.png");
+            Note(player, playClose, $"close camera, same bare-floor seals, not the plaza {w}x{h}");
 
             player.Caster.DebugPresentCharge(3f, 1.25f, dual: true);
             Input.ActionPress(InputActions.HandLeft);
             Input.ActionPress(InputActions.HandRight);
             await ToSignal(player.GetTree(), SceneTree.SignalName.PhysicsFrame);
             leftSeal = player.Caster.LeftHandSeal.GlobalPosition;
-            close.GlobalPosition = leftSeal + new Vector3(-1.54f, 0.29f, -1.81f);
+            close.GlobalPosition = leftSeal + new Vector3(-1.7f, 0.2f, -0.35f);
             close.LookAt(leftSeal, Vector3.Up);
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             RenderingServer.ForceDraw();
             var seeded = Grab();
-            SaveBoth(seeded, $"v7.0_seeded_circles_{w}x{h}.png");
-            Note(player, seeded, $"seeded {w}x{h}");
+            SaveBoth(seeded, $"v7.0_seeded_closecam_barefloor_{w}x{h}.png");
+            Note(player, seeded, $"seeded layout, close camera, bare floor, not gameplay {w}x{h}");
             close.QueueFree();
             player.Cam.Camera.Current = true;
             Input.ActionRelease(InputActions.HandLeft);

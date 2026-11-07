@@ -8,8 +8,9 @@ namespace Remiris.Field;
 /// <summary>
 /// v7.0 focus. Each hand keeps its own seconds. Solo cap is 3s. Once both hands have been held
 /// past the tap window, the cap becomes 4s and the seconds already stored stay (3s of 4 is 75%).
-/// Nothing fires at the cap. A quick tap is its own single light cast. An established dual focus
-/// that releases both hands inside the tap window cancels. Releasing one hand fires the power
+/// Nothing fires at the cap. A quick tap is its own single light cast, including both hands at once
+/// before dual focus exists. Both-release cancels only after dual focus is already established.
+/// Releasing one hand fires the power
 /// that is still held. There is no primary-hand tie break and no latch that blocks that hand.
 /// </summary>
 public partial class PolarityCaster

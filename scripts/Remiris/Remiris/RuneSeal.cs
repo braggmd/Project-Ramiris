@@ -66,12 +66,14 @@ public partial class RuneSeal : MeshInstance3D
     {
         float side = 0.42f;
         if (Mesh is QuadMesh q) side = q.Size.X * 0.50f;
-        var veil = EnsureQuad("FocusVeil", side * 0.92f, 0.012f);
-        var outline = EnsureQuad("FocusOutline", side * 1.06f, 0.02f);
-        var mark = EnsureQuad("FocusMark", side, 0.03f);
+        // Negative local Z is toward the player camera once the seal faces that camera.
+        var veil = EnsureQuad("FocusVeil", side * 0.92f, -0.012f);
+        var outline = EnsureQuad("FocusOutline", side * 1.06f, -0.02f);
+        var mark = EnsureQuad("FocusMark", side, -0.03f);
         bool on = show && tex != null && Visible;
         veil.Visible = on;
-        outline.Visible = on;
+        // A dark copy of the whole combined image reads as a hard plate on the body. The only dark backing is the radial veil.
+        outline.Visible = false;
         mark.Visible = on;
         if (!on || tex == null) return;
         if (veil.MaterialOverride is StandardMaterial3D veilMat)
@@ -79,15 +81,11 @@ public partial class RuneSeal : MeshInstance3D
             veilMat.AlbedoTexture = Veil();
             veilMat.AlbedoColor = Colors.White;
         }
-        if (outline.MaterialOverride is StandardMaterial3D outMat)
-        {
-            outMat.AlbedoTexture = tex;
-            outMat.AlbedoColor = new Color(0.102f, 0.102f, 0.102f, 0.60f);
-        }
         if (mark.MaterialOverride is StandardMaterial3D m)
         {
             m.AlbedoTexture = tex;
             m.AlbedoColor = Colors.White;
+            m.TextureFilter = BaseMaterial3D.TextureFilterEnum.Nearest;
         }
     }
 

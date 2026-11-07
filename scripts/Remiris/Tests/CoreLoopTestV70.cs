@@ -57,8 +57,44 @@ public partial class CoreLoopTest
         Input.ActionRelease(InputActions.HandRight);
         await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 4);
         bool cancelled = c.CastsFired == fired && c.PendingCasts == pending && !c.DualFocusActive && !c.IsCharging;
-        Check(focused && cancelled, "v7.0 Once both hands are past the tap window, releasing them together cancels. Nothing is cast",
-            $"focused={focused} cancelled={cancelled} casts={c.CastsFired - fired}", "powers");
+        Check(focused && cancelled, "v7.0 Both-release cancels only an established dual focus. Nothing is cast",
+            $"focused={focused} cancelled={cancelled} casts={c.CastsFired - fired} note={c.LastCastNote}", "powers");
+
+        // The recognition window (both hands held past the tap) and the together window (second hand up after one release) are different gates.
+        await Place(new Vector3(0f, 0.05f, 40f), 0f, 6);
+        c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
+        c.AbortCast();
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        int untilFocus = 0;
+        while (!c.DualFocusActive && untilFocus < 40) { await Frames(1); untilFocus++; }
+        ReleaseAll();
+        await Frames(4);
+        c.AbortCast();
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(Mathf.Max(1, untilFocus - 1));
+        bool beforeFocus = !c.DualFocusActive;
+        int solos0 = c.CastsFired;
+        Input.ActionRelease(InputActions.HandLeft);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(4);
+        bool twoSolos = beforeFocus && c.CastsFired >= solos0 + 2 && c.LastCastNote != "dual release cancelled" && c.LastDual != "pending";
+        c.AbortCast();
+        await Frames(2);
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(untilFocus);
+        bool justFocused = c.DualFocusActive;
+        int cancel0 = c.CastsFired;
+        int pend0 = c.PendingCasts;
+        Input.ActionRelease(InputActions.HandLeft);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(4);
+        bool justCancel = justFocused && c.CastsFired == cancel0 && c.PendingCasts == pend0 && c.LastCastNote == "dual release cancelled";
+        Check(untilFocus > 3 && twoSolos && justCancel,
+            "v7.0 Holding both hands stops one frame short of dual focus and releasing both fires two solos. One frame later, the same both-release cancels",
+            $"framesToFocus={untilFocus} solos={twoSolos} casts+{c.CastsFired - solos0} justFocused={justFocused} cancel={justCancel} note={c.LastCastNote}", "powers");
 
         // Release one hand: the hand still held picks the effect. Dawnlight light is Flash Step. No primary-hand fallback.
         await Place(new Vector3(0f, 0.05f, 8f), 0f, 6);

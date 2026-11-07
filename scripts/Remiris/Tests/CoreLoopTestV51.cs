@@ -125,7 +125,7 @@ public partial class CoreLoopTest
             "8 (v5.7). Alt + wheel (left hand): Hoarfrost goes in the left hand, the right keeps Draw (cross-family pair allowed)",
             $"R={Elements.Name(c.SelectedFor(Hand.Right))} L={Elements.Name(c.SelectedFor(Hand.Left))}");
 
-        // v7.0: same-family pairs no longer cast the historical reactions. The table names stay. A live release of one hand is Pending, and releasing both inside the tap window cancels.
+        // v7.0: same-family pairs no longer cast the historical reactions. The table names stay. A live release of one hand is Pending. Both-release cancels only after dual focus is already established.
         await ResetYard();
         c.SetHands(Polarity.Kinetic, Polarity.Thermal);
         await AimFrom(new Vector3(12.5f, 0.05f, 21f), dD.GlobalPosition + Vector3.Up * 0.9f);
@@ -231,7 +231,7 @@ public partial class CoreLoopTest
         bool staggered = c.LastComboName == "Pending" && c.LastSyncHeldPower == Polarity.Electrostatic
                          && c.PendingCasts == pending0 + 1 && c.DualCasts == dual0 && c.CastsFired == casts0;
         Check(cancelled && staggered,
-            "v7.0 Releasing both hands inside the tap window cancels. Releasing the second hand after that window fires the hand that was still held, once, as Pending when that power has no approved dual",
+            "v7.0 An established dual focus cancels when the second hand comes up inside the together window. After that window the hand that stayed held fires once. Quick taps never reach this path",
             $"cancel={cancelled} note='{c.LastCastNote}' staggered name={c.LastComboName} held={c.LastSyncHeldPower} casts+{c.CastsFired - casts0}", "powers");
 
         await ResetYard();
@@ -499,15 +499,14 @@ public partial class CoreLoopTest
         P.Energy.DebugRefill();
         await Place(new Vector3(0, 0.05f, 30), Mathf.Pi, 5);
         Input.ActionPress(InputActions.HandRight); await Frames(20);
-        var singleSeal = P.Caster.SealOf(Hand.Right).GlobalPosition; var singleGround = P.Caster.ChargeSeal.GlobalPosition;
         Input.ActionPress(InputActions.HandLeft); await Frames(20);
         var sl = P.Caster.SealOf(Hand.Left).GlobalPosition; var sr = P.Caster.SealOf(Hand.Right).GlobalPosition;
-        var g1p = P.Caster.ChargeSeal.GlobalPosition; var g2p = P.Caster.SecondaryChargeSeal.GlobalPosition;
-        bool bothVis = P.Caster.SealOf(Hand.Left).Visible && P.Caster.SealOf(Hand.Right).Visible && P.Caster.ChargeSeal.Visible && P.Caster.SecondaryChargeSeal.Visible;
+        bool bothVis = P.Caster.SealOf(Hand.Left).Visible && P.Caster.SealOf(Hand.Right).Visible
+                        && !P.Caster.ChargeSeal.Visible && !P.Caster.SecondaryChargeSeal.Visible;
         P.Caster.CancelCharge(); ReleaseAll(); await Frames(20);
-        Check(bothVis && sl.DistanceTo(sr) > 1.0f && Mathf.Abs(sl.Y - sr.Y) > 0.2f && Flat(g1p - g2p).Length() > 1.5f && Flat(singleGround - P.GlobalPosition).Length() < 0.1f,
-            "12. Dual wield: the two hand circles spread apart (and stagger in height), the two ground circles sit side by side instead of stacking",
-            $"hand seals {sl.DistanceTo(sr):0.00} m apart (dy {sl.Y - sr.Y:0.00}); ground seals {Flat(g1p - g2p).Length():0.00} m apart; single-hand ground seal centred");
+        Check(bothVis && sl.DistanceTo(sr) > 1.6f && Mathf.Abs(sl.Y - sr.Y) > 0.2f,
+            "12. v7.0 Dual wield: the two hand circles spread apart and stagger in height so both staves clear the body. The floor seals are not a second charge meter",
+            $"hand seals {sl.DistanceTo(sr):0.00} m apart (dy {sl.Y - sr.Y:0.00}); floor hidden={bothVis}");
 
         // ---- 11: lock-on (T / pad RB), soft-turn, aim, structured for multi-target
         P.Inventory.LoadDefault(); await Frames(2);
