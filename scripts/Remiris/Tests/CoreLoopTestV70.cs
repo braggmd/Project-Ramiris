@@ -14,6 +14,7 @@ public partial class CoreLoopTest
     {
         var c = P.Caster;
         DebugSettings.UnlimitedPowers = true;
+        c.AbortCast();
         P.Inventory.Unequip(Remiris.Inventory.EquipSlot.LeftHand);
         P.Inventory.Unequip(Remiris.Inventory.EquipSlot.RightHand);
         c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
@@ -285,9 +286,12 @@ public partial class CoreLoopTest
         if (P.InventoryOpen) P.ToggleInventory();
         await Frames(2);
 
+        if (P.InventoryOpen) P.ToggleInventory();
+        if (P.PauseOpen) P.PauseUi.Close();
         c.AbortCast();
         ReleaseAll();
         await Frames(2);
+        c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
         P.Energy.DebugRefill();
         P.CombatOverride = () => true;
         c.DebugPresentCharge(3f, 0f, dual: false);
