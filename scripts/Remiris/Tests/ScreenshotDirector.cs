@@ -22,15 +22,18 @@ public partial class ScreenshotDirector : Node
     public override async void _Ready()
     {
         DebugSettings.Reset();
+        var args = OS.GetCmdlineUserArgs();
         _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
         AddChild(_main);
         P = _main.GetNode<PlayerController>("Player");
         Input.MouseMode = Input.MouseModeEnum.Visible;
         DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath("res://screenshots"));
+        // v6.2.11: --v6210 used to wait out 60 yard frames before it even looked at the flag, and that wait
+        // never finished under a software renderer. Shoot as soon as the player exists.
+        if (System.Array.IndexOf(args, "--v6210") >= 0) { await Frames(2); await V6210Shots(); GetTree().Quit(); return; }
         await Frames(60);
         P.HelpVisible = false;
         GameSettings.ResetDefaults();
-        var args = OS.GetCmdlineUserArgs();
         if (System.Array.IndexOf(args, "--v51") >= 0) { await V51Shots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--v52") >= 0) { await V52Shots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--v53") >= 0) { await V53Shots(); GetTree().Quit(); return; }
@@ -41,7 +44,6 @@ public partial class ScreenshotDirector : Node
         if (System.Array.IndexOf(args, "--v6") >= 0) { await V6Shots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--v61") >= 0) { await V61Shots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--v621") >= 0) { await V621Shots(); GetTree().Quit(); return; }
-        if (System.Array.IndexOf(args, "--v6210") >= 0) { await V6210Shots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--v629") >= 0) { await V629Shots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--v628") >= 0) { await V628Shots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--v627") >= 0) { await V627Shots(); GetTree().Quit(); return; }

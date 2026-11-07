@@ -132,7 +132,7 @@ public partial class CoreLoopTest
         Input.ActionRelease(InputActions.Stealth); await Frames(3);
         pd.Stop(); await Frames(3);
         P.DebugUi.SetChildMode(false); await Frames(2);
-        await JoyBtn(Godot.JoyButton.RightShoulder, true); await Frames(4);
+        await JoyBtn(Godot.JoyButton.RightShoulder, true); await Frames(Constants.PadChordWindowFrames + 2);
         bool adultLB = P.StealthHeld && !P.Embodied.Active;
         await JoyBtn(Godot.JoyButton.RightShoulder, false); await Frames(4);
         Input.ActionPress(InputActions.Stealth); Input.ActionPress(InputActions.Embodied); await Frames(4);

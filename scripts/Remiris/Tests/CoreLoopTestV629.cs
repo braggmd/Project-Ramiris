@@ -126,8 +126,8 @@ public partial class CoreLoopTest
         bool radiant = x.name == "Radiant step" && !c.LastLightstepAirborne
                        && Flat(c.LastTeleportTo - from).Length() > 3f
                        && c.LastTeleportTo.X < from.X - 2f
-                       && GameTitle.Build == "v6.2.10";
-        Check(radiant, "v6.2.9 T7 Radiant Step stays aimed teleport (ignores stick dash); version v6.2.10",
+                       && GameTitle.Build == "v6.2.11";
+        Check(radiant, "v6.2.9 T7 Radiant Step stays aimed teleport (ignores stick dash); version v6.2.11",
             $"name={x.name} from={from} to={c.LastTeleportTo} stickWouldBe+X airborne={c.LastLightstepAirborne} build={GameTitle.Build}", "powers");
 
         // restore stick / view hooks
