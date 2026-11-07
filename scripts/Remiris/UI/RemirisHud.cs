@@ -108,11 +108,11 @@ public partial class RemirisHud : CanvasLayer
         _sealLabel.AddThemeFontSizeOverride("font_size", 13);
         sealRow.AddChild(_sealLabel);
         vb.AddChild(sealRow);
-        _stance = new Label(); vb.AddChild(_stance);
+        _stance = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart }; vb.AddChild(_stance);
         // v5.5: the adult test gear readouts are hidden on the kid (Festival run / child mode)
         foreach (var b in new Control[] { _hp, _energy, _mag, _over, _charge, _emb, _temp }) _adultOnly.Add((Control)b.GetParent());
         _adultOnly.Add(_embName); _adultOnly.Add(sealRow); _adultOnly.Add(_stance);
-        _state = new Label(); _state.AddThemeFontSizeOverride("font_size", 13); vb.AddChild(_state);
+        _state = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart }; _state.AddThemeFontSizeOverride("font_size", 13); vb.AddChild(_state);
 
         // ---- v5 element pairs bottom-center: 3 panels (family + both sides) ----
         _polRow = new HBoxContainer();
@@ -142,7 +142,7 @@ public partial class RemirisHud : CanvasLayer
             t.AddThemeFontSizeOverride("font_size", 13);
             t.Modulate = PolarityVisuals.SealGold;
             col.AddChild(t);
-            var l = new Label { HorizontalAlignment = HorizontalAlignment.Center };
+            var l = new Label { HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart };
             l.AddThemeFontSizeOverride("font_size", 12);
             col.AddChild(l);
             pc.AddChild(col);
@@ -152,6 +152,7 @@ public partial class RemirisHud : CanvasLayer
 
         // ---- v5 hands bottom-right: each hand's item, element and rune seal ----
         _hands = Panel(Vector2.Zero);
+        _hands.AddThemeStyleboxOverride("panel", new StyleBoxEmpty());
         var hands = _hands;
         hands.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomRight);
         hands.GrowHorizontal = Control.GrowDirection.Begin; hands.GrowVertical = Control.GrowDirection.Begin;
@@ -164,7 +165,7 @@ public partial class RemirisHud : CanvasLayer
         {
             var v = new VBoxContainer(); v.AddThemeConstantOverride("separation", 2);
             var seal = new HandSealIcon { CustomMinimumSize = new Vector2(64, 64), SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
-            var l = new Label { HorizontalAlignment = HorizontalAlignment.Center, CustomMinimumSize = new Vector2(150, 0) };
+            var l = new Label { HorizontalAlignment = HorizontalAlignment.Center, CustomMinimumSize = new Vector2(150, 0), AutowrapMode = TextServer.AutowrapMode.WordSmart };
             l.AddThemeFontSizeOverride("font_size", 12);
             v.AddChild(seal); v.AddChild(l);
             hb.AddChild(v);
@@ -359,7 +360,7 @@ public partial class RemirisHud : CanvasLayer
                 _pairStyles[i].BgColor = new Color(gc * 0.35f, 0.75f);
                 _pairTitles[i].Text = $"{(def ? "BLOCK" : "GRIP")}{(_p.InCombat ? "  ·  IN COMBAT" : "")}";
                 if (_pairStrips[i] != null && _pairStrips[i].GetChildCount() == 2) { ((ColorRect)_pairStrips[i].GetChild(0)).Color = gc; ((ColorRect)_pairStrips[i].GetChild(1)).Color = gc; }
-                _pairLabels[i].Text = $"{cb.GripLabel}{(def ? "  ·  GUARD UP" : "")}\n{(def ? "dmg taken x" + Constants.DefenseBlockMult.ToString("0.00") : "hold RB / Ctrl = block")}  ·  {PolarityCaster.ReactionName(c.SelectedFor(Hand.Left), c.SelectedFor(Hand.Right))}";
+                _pairLabels[i].Text = $"{cb.GripLabel}{(def ? "  ·  GUARD UP" : "")}\n{(def ? "dmg taken x" + Constants.DefenseBlockMult.ToString("0.00") : "hold RB / Ctrl = block")}  ·  {CastMap.Summary(c.SelectedFor(Hand.Left), c.SelectedFor(Hand.Right))}";
                 _pairLabels[i].Modulate = Colors.White;
                 continue;
             }
@@ -452,9 +453,14 @@ public partial class RemirisHud : CanvasLayer
         {
             _hands.PivotOffset = _hands.Size;
             _hands.Scale = Vector2.One * s;
-            _hands.OffsetRight = -16f * s;
-            _hands.OffsetBottom = -16f * s;
+            _hands.OffsetRight = -(vp.X < 1100f ? 36f : 12f) * s;
+            float lift = vp.Y <= 760f ? 120f : 20f;
+            _hands.OffsetBottom = -(16f * s + lift);
         }
+        if (_stance != null) _stance.CustomMinimumSize = new Vector2(Mathf.Clamp(vp.X / s - 48f, 220f, 640f), 0);
+        if (_state != null) _state.CustomMinimumSize = new Vector2(Mathf.Clamp(vp.X / s - 48f, 220f, 640f), 0);
+        float card = vp.X < 1100f ? Mathf.Clamp((vp.X / Mathf.Max(0.01f, s) - 40f) / 3f, 120f, 250f) : 250f;
+        foreach (var pc in _pairPanels) if (pc != null) pc.CustomMinimumSize = new Vector2(card, 0);
     }
     ColorRect _barTop, _barBottom;
     Label _caption, _skipHint;
@@ -559,7 +565,7 @@ public partial class RemirisHud : CanvasLayer
     }
 }
 
-/// <summary>v5: a small rune seal per hand (element color ring, charge arc while charging, initial in the middle).</summary>
+/// <summary>v5: a small hand icon. Charge progress lives on the world magic circle (RuneSeal), not here.</summary>
 public partial class HandSealIcon : Control
 {
     public Color Color { get; private set; } = Colors.Gray;

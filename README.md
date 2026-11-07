@@ -1050,6 +1050,11 @@ Test Grounds / F2 Debug Room now builds Framer's Muster Yard v2.1 around the exi
 Every addition or tweak bumps the patch by 0.0.1 (e.g. v6.2.1 → v6.2.2 → v6.2.3). Muster Yard ships as **v6.2.3**.
 
 
+### v7.0 (candidate, not tagged)
+Focusing is charging. Each hand stores seconds. A single hold at or under 1.5s is light and over 1.5s is heavy, capped at 3s, and it does not fire until you let go. Both hands held past a 0.16s tap window are a dual focus, cap 4s. Seconds already charged stay: 3s on a 4s circle reads 75%. The pool is the sum of the two hands. At or under 3s is dual light; over 3s is dual heavy. Releasing one hand casts the power that is still held. Releasing both inside the tap window cancels. Quick taps, including both at once, are two solo casts. After a dual, both charges reset and the held hand starts charging again. Letting the other trigger go uses the pool as it is now. One-shot teleports do not repeat. Cleanup runs on menu, death, grab, cutscene, and fall/respawn, and a trigger still held when a menu closes does not ghost-cast.
+
+Dawnlight: light beam, charged beam with a small burst, Flash Step, aimed teleport then a short hop and hover while that trigger stays down. Other duals are pending. The old pair names remain in the lookup tables and are not the live router. The charge ring is the hand's magic circle. See PENDING_FIXES.md.
+
 ### v6.2.10 (review, not tagged)
 Responsive HUD, Auto resolution plus a confirm-or-revert display preview, F2/F3 placed in the marked regions, sustained field syncs while both hands are held, and the v6.2.10 pad chords (D-pad cycle, D-pad down polarity + reverse, L1+Triangle inventory, R1+Triangle embodiment). See PENDING_FIXES.md.
 

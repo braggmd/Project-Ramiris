@@ -1,0 +1,259 @@
+using System.Threading.Tasks;
+using Godot;
+using Remiris.Core;
+using Remiris.Field;
+using Remiris.Shared;
+using Remiris.UI;
+
+namespace Remiris.Tests;
+
+/// <summary>v7.0 focus: per-hand seconds, pooled dual band, Dawnlight's four casts, circles not a second bar.</summary>
+public partial class CoreLoopTest
+{
+    async Task V70FocusTests()
+    {
+        var c = P.Caster;
+        DebugSettings.UnlimitedPowers = true;
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.LeftHand);
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.RightHand);
+        c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
+        await Frames(2);
+
+        c.DebugPresentCharge(3f, 1.2f, dual: true);
+        bool retained = Mathf.IsEqualApprox(c.ChargeSecondsOf(Hand.Left), 3f, 0.02f)
+                        && Mathf.IsEqualApprox(c.ChargeFor(Hand.Left), 3f / 4f, 0.03f)
+                        && Mathf.IsEqualApprox(c.ChargeCapOf(Hand.Left), 4f, 0.01f)
+                        && c.PooledSeconds > 3f
+                        && c.FocusStateFor(Hand.Left) == 4
+                        && c.FocusStateFor(Hand.Right) == 4;
+        float capWhileDual = c.ChargeCapOf(Hand.Left);
+        c.DebugPresentCharge(1.2f, 1.2f, dual: true);
+        bool lightState = c.PooledSeconds <= 3f && c.FocusStateFor(Hand.Left) == 3;
+        c.DebugPresentCharge(0f, 0f, dual: false);
+        Check(retained && lightState,
+            "v7.0 A hand already at 3s stays at 3s when the cap becomes 4s (circle reads 75%), pooled seconds over 3 are state 4 and at or under 3 are state 3",
+            $"retained={retained} light={lightState} capWhileDual={capWhileDual:0.00}", "powers");
+
+        // Simultaneous quick taps are two single casts, not a cancelled dual.
+        int fired = c.CastsFired;
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(3);
+        Input.ActionRelease(InputActions.HandLeft);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(4);
+        bool taps = c.CastsFired >= fired + 2 && !c.DualFocusActive && c.LastDual != "dual" && c.LastDual != "pending";
+        Check(taps, "v7.0 Simultaneous quick taps cast each hand on its own. They do not become a dual and they do not cancel",
+            $"casts +{c.CastsFired - fired} name={c.LastComboName} dual={c.DualFocusActive}", "powers");
+
+        // Established dual, both released together: no cast.
+        fired = c.CastsFired;
+        int pending = c.PendingCasts;
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 8);
+        bool focused = c.DualFocusActive && c.FocusStateFor(Hand.Left) == 3;
+        Input.ActionRelease(InputActions.HandLeft);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 4);
+        bool cancelled = c.CastsFired == fired && c.PendingCasts == pending && !c.DualFocusActive && !c.IsCharging;
+        Check(focused && cancelled, "v7.0 Once both hands are past the tap window, releasing them together cancels. Nothing is cast",
+            $"focused={focused} cancelled={cancelled} casts={c.CastsFired - fired}", "powers");
+
+        // Release one hand: the hand still held picks the effect. Dawnlight light is Flash Step. No primary-hand fallback.
+        await Place(new Vector3(0f, 0.05f, 8f), 0f, 6);
+        var from = P.GlobalPosition;
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(40);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 4);
+        bool flash = c.LastComboName == "Flash Step" && c.LastSyncHeldPower == Polarity.Luminous && c.LastSyncFiredBy == Hand.Left && !c.LastSyncHeavy
+                     && P.GlobalPosition.DistanceTo(from) > 1f;
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(6);
+        bool ended = !c.Hovering && !c.IsCharging;
+        Check(flash && ended, "v7.0 Releasing the other hand fires the power that is still held. Dawnlight under a 3s pool is Flash Step, once, and letting go ends it",
+            $"name={c.LastComboName} by={c.LastSyncFiredBy} held={c.LastSyncHeldPower} moved={P.GlobalPosition.DistanceTo(from):0.0}", "powers");
+
+        // Unequal precharge: left sits at the 3s cap, right joins, pool crosses 3, Dawnlight heavy is the aimed teleport.
+        c.DebugPresentCharge(3f, 0.05f, dual: true);
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(2);
+        float leftAfter = c.ChargeSecondsOf(Hand.Left);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 4);
+        bool heavyTel = leftAfter > 2.5f && c.LastComboName == "Aimed teleport" && c.LastSyncHeavy && c.LastSyncHeldPower == Polarity.Luminous;
+        int teleports = c.CastsFired;
+        await Frames(8);
+        bool stillAir = !c.Hovering && c.CastsFired == teleports;
+        await Frames(32);
+        bool hovering = c.Hovering && c.CastsFired == teleports;
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(4);
+        bool hoverOff = !c.Hovering;
+        Check(heavyTel && stillAir && hovering && hoverOff, "v7.0 Retained charge counts in the pool. Held Dawnlight aims the teleport once, waits about half a second, then hovers only while that trigger stays down",
+            $"leftSec={leftAfter:0.00} name={c.LastComboName} air={stillAir} hover={hovering} off={hoverOff} casts={c.CastsFired - teleports}", "powers");
+
+        // Volt's dual is pending. It does not borrow Chain lightning.
+        c.SetHands(Polarity.Electrostatic, Polarity.Luminous);
+        await Frames(2);
+        int casts = c.CastsFired;
+        pending = c.PendingCasts;
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(40);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 4);
+        bool voltPending = c.PendingCasts == pending + 1 && c.LastComboName == "Pending" && c.CastsFired == casts && c.LastSyncHeldPower == Polarity.Electrostatic;
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(4);
+        Check(voltPending, "v7.0 Volt's dual is pending. The old Chain lightning pair reaction is not fired",
+            $"pending +{c.PendingCasts - pending} name={c.LastComboName} casts +{c.CastsFired - casts}", "powers");
+
+        // A trigger still held when a menu closes does not cast.
+        casts = c.CastsFired;
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(10);
+        if (!P.InventoryOpen) P.ToggleInventory();
+        await Frames(2);
+        if (P.InventoryOpen) P.ToggleInventory();
+        await Frames(6);
+        bool quiet = c.CastsFired == casts;
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(4);
+        bool stillQuiet = c.CastsFired == casts;
+        Check(quiet && stillQuiet, "v7.0 Closing inventory while a trigger is held does not fire that hand",
+            $"during={quiet} after release={stillQuiet}", "input");
+
+        c.DebugPresentCharge(3f, 1.2f, dual: true);
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(1);
+        bool leftUp = c.LeftHandSeal.Visible && c.SealOf(Hand.Right).Visible;
+        bool mark = c.LeftHandSeal.GetNodeOrNull<MeshInstance3D>("FocusMark") != null;
+        bool art = leftUp && mark && CastMarkArt.For(Polarity.Gravitational, 4) != null && CastMarkArt.LastLoadError == "";
+        Input.ActionRelease(InputActions.HandLeft);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(4);
+        Check(art, "v7.0 The v3 state sits on the hand magic circle (RuneSeal), and Draw's art loads",
+            $"shownWhileCharging={leftUp} mark={mark} load={CastMarkArt.LastLoadHow} err={CastMarkArt.LastLoadError}", "hud");
+
+        // Single 1.5s gate and pooled 3s gate, measured in seconds. The together window keeps charging the hand that stays down, so the pool is judged at resolve.
+        await Place(new Vector3(0f, 0.05f, 40f), 0f, 6);
+        c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
+        Input.ActionPress(InputActions.HandLeft);
+        int gate = 0;
+        while (c.ChargeSecondsOf(Hand.Left) + (1f / 60f) <= Constants.SingleLightMax && gate++ < 400)
+            await Frames(1);
+        float lightSec = c.ChargeSecondsOf(Hand.Left);
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(2);
+        bool at15 = lightSec <= Constants.SingleLightMax && lightSec > Constants.SingleLightMax - 0.05f
+                    && c.LastComboName == "Light beam" && !c.LastSyncHeavy;
+        Input.ActionPress(InputActions.HandLeft);
+        gate = 0;
+        while (c.ChargeSecondsOf(Hand.Left) <= Constants.SingleLightMax && gate++ < 400)
+            await Frames(1);
+        float heavySec = c.ChargeSecondsOf(Hand.Left);
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(2);
+        bool over15 = heavySec > Constants.SingleLightMax && heavySec < Constants.SingleLightMax + 0.05f
+                      && c.LastComboName == "Charged beam" && c.LastSyncHeavy;
+
+        await Place(new Vector3(0f, 0.05f, 40f), 0f, 6);
+        c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        gate = 0;
+        while (c.PooledSeconds + 0.25f <= Constants.DualHeavyPool && gate++ < 400)
+            await Frames(1);
+        float underPool = c.PooledSeconds;
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 6);
+        float resolvedUnder = c.LastDualHold;
+        bool pool3 = underPool <= Constants.DualHeavyPool && resolvedUnder <= Constants.DualHeavyPool + 0.02f
+                     && !c.LastSyncHeavy && c.LastComboName == "Flash Step";
+
+        await Place(new Vector3(0f, 0.05f, 40f), 0f, 6);
+        c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        gate = 0;
+        while (c.PooledSeconds + 0.25f <= Constants.DualHeavyPool + 0.2f && gate++ < 400)
+            await Frames(1);
+        float overPool = c.PooledSeconds;
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 6);
+        float resolvedOver = c.LastDualHold;
+        bool poolOver = resolvedOver > Constants.DualHeavyPool && resolvedOver < Constants.DualHeavyPool + 0.4f
+                        && c.LastSyncHeavy && c.LastComboName == "Aimed teleport";
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(4);
+        Check(at15 && over15 && pool3 && poolOver,
+            "v7.0 Boundaries: a single hold at 1.5s is the light beam and the next frame is the charged beam. A resolved pool at 3s is Flash Step and just over 3s is the aimed teleport",
+            $"light={lightSec:0.000} heavy={heavySec:0.000} under={underPool:0.00}->{resolvedUnder:0.00} over={overPool:0.00}->{resolvedOver:0.00} name={c.LastComboName}", "powers");
+
+        // After Flash Step the held Dawnlight hand recharges on its own. A later release of the other hand uses that new pool and teleports once.
+        await Place(new Vector3(0f, 0.05f, 40f), 0f, 6);
+        c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(36);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 6);
+        bool auxLight = c.LastComboName == "Flash Step" && !c.LastSyncHeavy && c.LastSyncHeldPower == Polarity.Luminous;
+        int afterLight = c.CastsFired;
+        P.Movement.Teleport(new Vector3(0f, 0.05f, 40f), 0f);
+        P.Velocity = Vector3.Zero;
+        await Frames(2);
+        Input.ActionPress(InputActions.HandRight);
+        gate = 0;
+        while (c.PooledSeconds < 3.25f && gate++ < 300)
+            await Frames(1);
+        float auxSeen = c.PooledSeconds;
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 8);
+        bool auxHeavy = auxSeen > 3f && c.LastDualHold > 3f && c.LastSyncHeavy && c.LastComboName == "Aimed teleport"
+                        && c.LastSyncHeldPower == Polarity.Luminous && c.CastsFired == afterLight + 1;
+        await Frames(20);
+        bool noRepeat = c.CastsFired == afterLight + 1;
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(6);
+        bool auxEnded = !c.Hovering && c.CastsFired == afterLight + 1;
+        Check(auxLight && auxHeavy && noRepeat && auxEnded,
+            "v7.0 After Flash Step the held Dawnlight hand recharges. Releasing the other hand again, once the pool is over 3s, teleports once and does not repeat",
+            $"light={auxLight} pool={auxSeen:0.00} resolved={c.LastDualHold:0.00} name={c.LastComboName} casts={c.CastsFired - afterLight} hover={c.Hovering}", "powers");
+
+        DebugSettings.UnlimitedPowers = false;
+        float energyBefore = P.Energy.Energy;
+        float magBefore = P.Energy.RackCharge(Polarity.Luminous);
+        bool refused = !P.Energy.TrySpendTogether(Polarity.Luminous, 40f, Polarity.Electrostatic, 40f);
+        bool untouched = Mathf.IsEqualApprox(P.Energy.Energy, energyBefore) && Mathf.IsEqualApprox(P.Energy.RackCharge(Polarity.Luminous), magBefore);
+        Check(refused && untouched, "v7.0 A dual spend that cannot pay both sides changes neither the energy nor the magazine",
+            $"refused={refused} energy {energyBefore:0}->{P.Energy.Energy:0}", "powers");
+
+        Input.ActionPress(InputActions.HandLeft);
+        await Frames(8);
+        P.Grabbed = true;
+        await Frames(2);
+        bool grabCleared = !c.IsCharging;
+        P.Grabbed = false;
+        Input.ActionRelease(InputActions.HandLeft);
+        P.CutsceneLock = true;
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(4);
+        bool cutCleared = !c.IsCharging;
+        P.CutsceneLock = false;
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(2);
+        Check(grabCleared && cutCleared, "v7.0 Grab and cutscene lock clear a charge instead of firing it",
+            $"grab={grabCleared} cutscene={cutCleared}", "powers");
+
+        DebugSettings.UnlimitedPowers = false;
+        P.Inventory.LoadDefault();
+        c.ResetSets();
+        await Frames(2);
+    }
+}

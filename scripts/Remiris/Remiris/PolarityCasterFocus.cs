@@ -1,0 +1,393 @@
+using Godot;
+using Remiris.Characters;
+using Remiris.Shared;
+using Remiris.Tuning;
+
+namespace Remiris.Field;
+
+/// <summary>
+/// v7.0 focus. Each hand keeps its own seconds. Solo cap is 3s. Once both hands have been held
+/// past the tap window, the cap becomes 4s and the seconds already stored stay (3s of 4 is 75%).
+/// Nothing fires at the cap. A quick tap is its own single light cast. An established dual focus
+/// that releases both hands inside the tap window cancels. Releasing one hand fires the power
+/// that is still held. There is no primary-hand tie break and no latch that blocks that hand.
+/// </summary>
+public partial class PolarityCaster
+{
+    bool _dualFocus;
+    float _together;
+    HandState _pendingRel;
+    float _hoverArm;
+    CastMap.Slot _effectSlot;
+    public bool Hovering { get; private set; }
+    public int PendingCasts { get; private set; }
+    public bool LastDistinctHeavyPending { get; private set; }
+    public bool LastDualFull { get; private set; }
+    public float LastPooledSeconds { get; private set; }
+    public string LastCastNote { get; private set; } = "";
+
+    public bool DualFocusActive => _dualFocus;
+    public float ChargeSecondsOf(Hand h) => H(h).ChargeSec;
+    public float ChargeCapOf(Hand h) => _dualFocus ? CapDual() : CapSingle();
+    public float PooledSeconds => _left.ChargeSec + _right.ChargeSec;
+
+    static float Tap() => LiveTuning.Get("cast.tap_window", Constants.CastTapWindow);
+    static float LightMax() => LiveTuning.Get("cast.single_light_max", Constants.SingleLightMax);
+    static float CapSingle() => LiveTuning.Get("cast.single_cap", Constants.SingleChargeCap);
+    static float CapDual() => LiveTuning.Get("cast.dual_cap", Constants.DualChargeCap);
+    static float HeavyPool() => LiveTuning.Get("cast.dual_heavy_pool", Constants.DualHeavyPool);
+
+    /// <summary>0 idle, 1 tap, 2 single hold, 3 dual light (pooled &lt;= 3s), 4 dual heavy (pooled &gt; 3s).</summary>
+    public int FocusStateFor(Hand hand)
+    {
+        var h = H(hand);
+        if (!h.WasDown && !h.Charging) return 0;
+        if (!h.WasDown) return 0;
+        if (_dualFocus)
+            return PooledSeconds > HeavyPool() ? 4 : 3;
+        return h.PressAge <= Tap() ? 1 : 2;
+    }
+
+    public void AbortCast() => CancelCharge();
+
+    void FocusAbort()
+    {
+        _dualFocus = false;
+        _together = 0f;
+        _pendingRel = null;
+        Hovering = false;
+        _hoverArm = 0f;
+        _effectSlot = default;
+        if (_left != null) { _left.Effect = false; _left.Falling = false; }
+        if (_right != null) { _right.Effect = false; _right.Falling = false; }
+    }
+
+    /// <summary>Screenshot / test hook. Shows a charge on the existing circles without waiting out the cap.</summary>
+    public void DebugPresentCharge(float leftSeconds, float rightSeconds, bool dual)
+    {
+        _dualFocus = dual;
+        Present(_left, leftSeconds);
+        Present(_right, rightSeconds);
+    }
+
+    void Present(HandState h, float seconds)
+    {
+        float cap = _dualFocus ? CapDual() : CapSingle();
+        h.WasDown = seconds > 0f;
+        h.Charging = seconds > 0f;
+        h.PressAge = seconds;
+        h.ChargeSec = Mathf.Min(cap, seconds);
+        h.Charge = cap <= 0f ? 0f : h.ChargeSec / cap;
+        h.ChargeStart = _clock - seconds;
+    }
+
+    void FocusTick(float d, bool leftHeld, bool rightHeld)
+    {
+        Consider(_left, leftHeld, d);
+        Consider(_right, rightHeld, d);
+
+        bool both = _left.WasDown && _right.WasDown;
+        if (both && _left.PressAge > Tap() && _right.PressAge > Tap())
+            _dualFocus = true;
+
+        if (_together > 0f)
+        {
+            var other = Other(_pendingRel);
+            if (other.Falling || !other.WasDown) { CancelNoCast(); return; }
+            _together -= d;
+            if (_together <= 0f) ResolveDual(other);
+            ClearFalls();
+            TickHover(d);
+            return;
+        }
+
+        if (_dualFocus && _left.Falling && _right.Falling)
+        {
+            CancelNoCast();
+            return;
+        }
+        if (_dualFocus && _left.Falling != _right.Falling)
+        {
+            _pendingRel = _left.Falling ? _left : _right;
+            if (!Other(_pendingRel).WasDown) { CancelNoCast(); return; }
+            _together = Tap();
+            ClearFalls();
+            TickHover(d);
+            return;
+        }
+
+        foreach (var h in new[] { _left, _right })
+        {
+            if (!h.Falling) continue;
+            var other = Other(h);
+            if (other.Effect && other.WasDown) ResolveAuxiliary(other);
+            else if (h.Effect) EndOwned(h);
+            else if (h.PressAge <= Tap()) ResolveSingle(h, heavy: false);
+            else ResolveSingle(h, heavy: h.ChargeSec > LightMax());
+        }
+
+        if (!_left.WasDown || !_right.WasDown) _dualFocus = false;
+        ClearFalls();
+        TickHover(d);
+    }
+
+    void Consider(HandState h, bool down, float d)
+    {
+        if (!HandCanCast(h.Hand) || !Unlocked.Contains(SelectedFor(h.Hand)))
+        {
+            if (h.Effect) EndOwned(h);
+            h.Falling = false;
+            h.WasDown = false;
+            h.Charging = false;
+            h.Charge = 0f;
+            h.ChargeSec = 0f;
+            return;
+        }
+        bool was = h.WasDown;
+        h.Falling = was && !down;
+        if (down && !was)
+        {
+            h.PressAge = 0f;
+            if (!h.Effect) h.ChargeSec = 0f;
+        }
+        if (down)
+        {
+            h.PressAge += d;
+            float cap = _dualFocus ? CapDual() : CapSingle();
+            h.ChargeSec = Mathf.Min(cap, h.ChargeSec + d);
+            h.Charging = true;
+            h.Charge = cap <= 0f ? 0f : h.ChargeSec / cap;
+            if (!was) h.ChargeStart = _clock;
+        }
+        h.WasDown = down;
+        if (!down && !h.Effect) h.Charging = false;
+    }
+
+    void ClearFalls() { _left.Falling = false; _right.Falling = false; }
+
+    void CancelNoCast()
+    {
+        EndOwned(_left);
+        EndOwned(_right);
+        _dualFocus = false;
+        _together = 0f;
+        _pendingRel = null;
+        _left.ChargeSec = _right.ChargeSec = 0f;
+        _left.Charge = _right.Charge = 0f;
+        _left.Charging = _left.WasDown;
+        _right.Charging = _right.WasDown;
+        LastDual = "";
+        LastComboName = "";
+        LastCastNote = "dual release cancelled";
+        ClearFalls();
+        Hovering = false;
+    }
+
+    void ResolveSingle(HandState h, bool heavy)
+    {
+        var power = SelectedFor(h.Hand);
+        var slot = heavy ? CastMap.Slot.SingleHeavy : CastMap.Slot.SingleLight;
+        var effect = CastMap.For(power, slot);
+        LastDistinctHeavyPending = heavy && effect == CastMap.Effect.ExistingSolo;
+        LastCastNote = LastDistinctHeavyPending ? "distinct heavy effect pending; existing cast used" : "";
+        LastDual = "";
+        LastComboName = CastMap.Name(effect);
+        LastSyncHeavy = heavy;
+        LastSyncHeldPower = power;
+        LastHand = h.Hand;
+        float potency = Mathf.Clamp(h.ChargeSec / Constants.PolarityChargeTime, 0f, 1f);
+        float band = Mathf.Clamp(h.ChargeSec / CapSingle(), 0f, 1f);
+        h.Charge = potency;
+        if (effect == CastMap.Effect.DawnlightBeam) DawnBeam(h, heavy: false, band);
+        else if (effect == CastMap.Effect.DawnlightChargedBeam) DawnBeam(h, heavy: true, band);
+        else FireSingle(h);
+        LastComboName = CastMap.Name(effect);
+        LastDual = "";
+        if (LastDistinctHeavyPending) OnMessage?.Invoke("Heavy focus: a distinct heavy effect is not approved yet. The existing cast was used.");
+        h.ChargeSec = 0f;
+        h.Charge = 0f;
+        h.Charging = false;
+        h.PressAge = 0f;
+    }
+
+    void ResolveDual(HandState held)
+    {
+        float pool = _left.ChargeSec + _right.ChargeSec;
+        bool heavy = pool > HeavyPool();
+        bool full = _left.ChargeSec >= CapDual() - 0.02f && _right.ChargeSec >= CapDual() - 0.02f;
+        var released = Other(held);
+        if (released.Effect) EndOwned(released);
+        FireHeldDual(held, heavy, pool, full);
+        _left.ChargeSec = _right.ChargeSec = 0f;
+        _left.Charge = _right.Charge = 0f;
+        _dualFocus = false;
+        _together = 0f;
+        _pendingRel = null;
+        DualReleaseSyncs++;
+        LastSyncFiredBy = held.Hand;
+        LastSyncHeldPower = SelectedFor(held.Hand);
+        LastSyncHeavy = heavy;
+        LastSyncSameFrame = false;
+        LastSyncPlaceholderHeavy = false;
+        LastDualHold = pool;
+        LastPooledSeconds = pool;
+        LastDualFull = full;
+    }
+
+    void ResolveAuxiliary(HandState owner)
+    {
+        float pool = _left.ChargeSec + _right.ChargeSec;
+        bool heavy = pool > HeavyPool();
+        bool full = _left.ChargeSec >= CapDual() - 0.02f && _right.ChargeSec >= CapDual() - 0.02f;
+        FireHeldDual(owner, heavy, pool, full);
+        _left.ChargeSec = _right.ChargeSec = 0f;
+        _left.Charge = _right.Charge = 0f;
+        LastPooledSeconds = pool;
+        LastDualFull = full;
+        LastSyncHeavy = heavy;
+        LastSyncHeldPower = SelectedFor(owner.Hand);
+        LastSyncFiredBy = owner.Hand;
+        LastDualHold = pool;
+        DualReleaseSyncs++;
+    }
+
+    void FireHeldDual(HandState held, bool heavy, float pool, bool full)
+    {
+        var power = SelectedFor(held.Hand);
+        var slot = heavy ? CastMap.Slot.DualHeavy : CastMap.Slot.DualLight;
+        var effect = CastMap.For(power, slot);
+        LastComboName = CastMap.Name(effect);
+        LastDual = effect == CastMap.Effect.Pending ? "pending" : "dual";
+        LastHand = held.Hand;
+        LastDistinctHeavyPending = false;
+        held.Effect = true;
+        _effectSlot = slot;
+        float scale = heavy
+            ? Mathf.Clamp((pool - HeavyPool()) / Mathf.Max(0.01f, CapDual() * 2f - HeavyPool()), 0f, 1f)
+            : Mathf.Clamp(pool / Mathf.Max(0.01f, HeavyPool()), 0f, 1f);
+        if (effect == CastMap.Effect.Pending)
+        {
+            PendingCasts++;
+            LastCastNote = $"{Elements.Name(power)} dual {(heavy ? "heavy" : "light")} is pending. No pair reaction was used.";
+            OnMessage?.Invoke(LastCastNote);
+            Hovering = false;
+            return;
+        }
+        LastCastNote = full ? "full dual" : "partial dual";
+        if (!Spend(power, scale)) { held.Effect = false; return; }
+        var c = Aim(scale, RangeOf(power));
+        c.Charge = scale;
+        CastsFired++;
+        CastsByPolarity[power]++;
+        LastCost = c.Cost;
+        DualCasts++;
+        if (effect == CastMap.Effect.FlashStep)
+        {
+            Hovering = false;
+            _hoverArm = 0f;
+            ComboLightstep(c, radiant: false);
+        }
+        else
+        {
+            var from = _owner.GlobalPosition;
+            ComboLightstep(c, radiant: true);
+            if (scale < 0.999f && _owner != null)
+            {
+                var dest = from + (_owner.GlobalPosition - from) * Mathf.Max(0.35f, scale);
+                ApplyTeleport(dest, new Vector3(0f, Constants.DawnlightHop, 0f));
+                LastTeleportTo = dest;
+            }
+            else if (_owner != null)
+                _owner.Velocity = new Vector3(_owner.Velocity.X, Constants.DawnlightHop, _owner.Velocity.Z);
+            _hoverArm = LiveTuning.Get("dawnlight.hover_delay", Constants.DawnlightHoverDelay);
+            Hovering = false;
+        }
+        OnMessage?.Invoke($"DUAL: {LastComboName}");
+    }
+
+    void DawnBeam(HandState h, bool heavy, float band)
+    {
+        var c = Aim(band, RangeOf(Polarity.Luminous));
+        if (!Spend(Polarity.Luminous, band)) return;
+        c.Cost = LastCost;
+        CastsFired++;
+        CastsByPolarity[Polarity.Luminous]++;
+        LastCost = c.Cost;
+        LastTarget = c.Collider as Node3D;
+        LastHitPoint = c.End;
+        LastHand = h.Hand;
+        LastStruck.Clear();
+        float dmg = (heavy
+            ? LiveTuning.Get("dawnlight.beam_heavy", Constants.DawnlightBeamHeavy)
+            : LiveTuning.Get("dawnlight.beam_light", Constants.DawnlightBeamLight)) * Mathf.Lerp(0.65f, 1f, band);
+        var host = c.Host;
+        if (host != null && !host.IsAlly)
+        {
+            HealthComponent.FindOn(host.Body)?.Damage(dmg, _owner);
+            LastStruck.Add(host.Body);
+        }
+        if (heavy)
+        {
+            float r = LiveTuning.Get("dawnlight.explosion_radius", Constants.DawnlightExplosionRadius);
+            float ed = LiveTuning.Get("dawnlight.explosion_damage", Constants.DawnlightExplosionDamage) * Mathf.Lerp(0.65f, 1f, band);
+            LastComboRadius = r;
+            Blast(c.End, r, 2f, ed, heat: false);
+        }
+        ShowStreak(HandPos(h.Hand), c.End, PolarityVisuals.Color(Polarity.Luminous));
+        if (c.Hit) StampImpactSeal(c.End, c.Normal, Polarity.Luminous);
+        Say(heavy
+            ? $"CHARGED BEAM {dmg:0} + small burst (prototype numbers, {band * 100f:0}% of the 3s cap)"
+            : $"LIGHT BEAM {dmg:0} (prototype numbers, {band * 100f:0}% of the 3s cap)");
+        _energy?.NotifyCast(c.Cost * (1f + band));
+    }
+
+    bool Spend(Polarity p, float frac)
+    {
+        if (_energy == null) return false;
+        float cost = BaseCost(p, Mathf.Clamp(frac, 0f, 1f));
+        if (!_energy.TrySpend(p, cost))
+        {
+            Say(_energy.LastFail);
+            OnCastRefused?.Invoke(_energy.LastFail);
+            return false;
+        }
+        LastCost = DebugSettings.UnlimitedPowers ? 0f : cost;
+        return true;
+    }
+
+    void EndOwned(HandState h)
+    {
+        if (h == null || !h.Effect) return;
+        h.Effect = false;
+        h.ChargeSec = 0f;
+        h.Charge = 0f;
+        h.Charging = false;
+        Hovering = false;
+        _hoverArm = 0f;
+    }
+
+    void RefreshCircleFill()
+    {
+        float cap = _dualFocus ? CapDual() : CapSingle();
+        foreach (var h in new[] { _left, _right })
+        {
+            if (!h.WasDown) continue;
+            h.Charge = cap <= 0f ? 0f : Mathf.Clamp(h.ChargeSec / cap, 0f, 1f);
+        }
+    }
+
+    void TickHover(float d)
+    {
+        bool dawnHeld = false;
+        foreach (var h in new[] { _left, _right })
+        {
+            if (!h.Effect || !h.WasDown) continue;
+            if (SelectedFor(h.Hand) != Polarity.Luminous) continue;
+            if (_effectSlot != CastMap.Slot.DualHeavy) continue;
+            dawnHeld = true;
+            if (_hoverArm > 0f) _hoverArm -= d;
+            Hovering = _hoverArm <= 0f;
+        }
+        if (!dawnHeld) Hovering = false;
+    }
+}

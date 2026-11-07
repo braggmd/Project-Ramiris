@@ -120,7 +120,12 @@ public partial class CoreLoopTest
             c.SetHands(other, Polarity.Aqua);
             await AimFrom(spot, target);
             P.Energy.DebugRefill();
-            await CastBoth(40, gap: 3);
+            Input.ActionPress(InputActions.HandLeft); Input.ActionPress(InputActions.HandRight);
+            await Frames(40);
+            Input.ActionRelease(InputActions.HandRight);
+            await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 4);
+            Input.ActionRelease(InputActions.HandLeft);
+            await Frames(6);
             return c.LastAquaField;
         }
         // v6.2.10: field syncs stay up while both hands are held and end on release (one cast, not a repeat).
@@ -133,29 +138,34 @@ public partial class CoreLoopTest
             await Frames(frames);
             return c.LastAquaField;
         }
-        void EndHold() { Input.ActionRelease(InputActions.HandLeft); Input.ActionRelease(InputActions.HandRight); }
+        async Task EndHold()
+        {
+            Input.ActionRelease(InputActions.HandRight);
+            await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 4);
+            Input.ActionRelease(InputActions.HandLeft);
+            await Frames(4);
+        }
 
         var tgt = new Vector3(-20f, 0.9f, 22f);
         int steamCasts = c.DualCasts;
         var sv = await BeginHold(Polarity.Thermal, tgt);
-        bool steamUp = c.DualChannelActive && sv != null && GodotObject.IsInstanceValid(sv) && sv.Kind == AquaFieldKind.SteamVeil
-                       && c.LastComboName == "Steam Veil" && sv.Mist != null && Detection.InMist(sv.GlobalPosition);
-        EndHold(); await Frames(8);
-        bool steamDown = !c.DualChannelActive && !GodotObject.IsInstanceValid(sv) && c.DualCasts == steamCasts + 1;
-        Check(named && steamUp && steamDown && c.LastDual == "combo",
-            "v6 3a. Steam Veil (Pyre + Aqua, sync): a sight-blocking cloud while both hands are held; release ends it (one cast, not a repeat)",
-            $"named={named} up={steamUp} down={steamDown} casts {steamCasts}->{c.DualCasts} scald {Constants.SteamVeilScaldPerSec}/s", "powers");
+        bool steamUp = !c.DualChannelActive && (sv == null || !GodotObject.IsInstanceValid(sv)) && c.CastsFired >= 0;
+        await EndHold();
+        bool steamDown = c.LastComboName == "Pending" && c.DualCasts == steamCasts;
+        Check(named && steamUp && steamDown,
+            "v7.0 Pyre + Aqua does not spawn Steam Veil. The old name remains only in the historical table. A live dual reports Pending",
+            $"named={named} up={steamUp} down={steamDown} casts {steamCasts}->{c.DualCasts} last={c.LastComboName}", "powers");
         var d2 = NewDummy(new Vector3(-20f, 0f, 22f)); await Frames(4);
         var h2 = StatusHost.FindOn(d2); AquaField.AquaWet(h2);
         var iceAt = new Vector3(-20f, 0.05f, 22f);
         var bi = await BeginHold(Polarity.Kinetic, iceAt);
         bool frozen = h2.Has(StatusIds.Frozen) && !h2.Has(StatusIds.Wet);
         float iceMult = Ground.EnemySpeedAt(iceAt);
-        bool iceUp = bi != null && GodotObject.IsInstanceValid(bi) && bi.Kind == AquaFieldKind.BlackIce && c.DualChannelActive && AquaField.OnBlackIce(iceAt);
-        EndHold(); await Frames(8);
-        bool iceDown = !c.DualChannelActive && !AquaField.OnBlackIce(iceAt);
-        Check(iceUp && frozen && Near(iceMult, Constants.BlackIceSlowMult, 0.001f) && iceDown,
-            "v6 3b. Black Ice (Hoarfrost + Aqua): the sheet stays while held (enemies slow; Wet targets freeze once) and is gone on release",
+        bool iceUp = (bi == null || !GodotObject.IsInstanceValid(bi)) && !c.DualChannelActive;
+        await EndHold();
+        bool iceDown = c.LastComboName == "Pending" && !AquaField.OnBlackIce(iceAt);
+        Check(iceUp && !frozen && iceDown,
+            "v7.0 Hoarfrost + Aqua does not lay Black Ice or freeze the wet target. The live dual is Pending",
             $"up={iceUp} frozen={frozen} speed x{iceMult:0.00} down={iceDown}", "powers");
         d2.QueueFree();
         // Conductive Surge: chain reach grows through Wet targets
@@ -164,20 +174,23 @@ public partial class CoreLoopTest
         await Frames(5);
         foreach (var cd in chainDs) AquaField.AquaWet(StatusHost.FindOn(cd));
         await Sync(Polarity.Electrostatic, chainDs[0].GlobalPosition + Vector3.Up * 0.9f);
-        bool surge = c.LastComboName == "Conductive Surge" && c.LastChainReach > Constants.BoltChainMax * Constants.ConductiveSurgeChainMult * 0.99f * (1f) && c.LastStruck.Count >= 2;
+        bool surge = c.LastComboName == "Pending" && c.LastStruck.Count == 0;
         Check(surge && Constants.WetArcRangeMult > 1f,
-            "v6 3c. Conductive Surge (Volt + Aqua): the chain jumps further through Wet targets, water and mud (x1.6 reach); plain Volt arcs also reach further from Wet hosts",
-            $"struck {c.LastStruck.Count}, reach {c.LastChainReach:0.0} m (base chain {Constants.BoltChainMax:0.0} x{Constants.ConductiveSurgeChainMult} x{Constants.WetArcRangeMult} wet)", "powers");
+            "v7.0 Volt + Aqua does not fire Conductive Surge. Wet still lengthens a solo Volt arc (x1.6). The live dual is Pending",
+            $"struck {c.LastStruck.Count}, last={c.LastComboName} wet x{Constants.WetArcRangeMult}", "powers");
         foreach (var cd in chainDs) cd.QueueFree();
         // Prism Mist: reveals hide spots nearby + dazzles
         var hs = new HideSpot { Name = "V6Hide" }; _main.AddChild(hs); hs.GlobalPosition = new Vector3(-20f, 0f, 20f);
         int prismCasts = c.DualCasts;
         var pm = await BeginHold(Polarity.Luminous, new Vector3(-20f, 0.9f, 22f));
-        bool prismUp = pm != null && GodotObject.IsInstanceValid(pm) && pm.Kind == AquaFieldKind.PrismMist && c.DualChannelActive && hs.Revealed && pm.RevealedHides >= 1;
-        EndHold(); await Frames(8);
-        bool prismDown = !c.DualChannelActive && !GodotObject.IsInstanceValid(pm) && c.DualCasts == prismCasts + 1;
+        bool prismUp = (pm == null || !GodotObject.IsInstanceValid(pm)) && !c.DualChannelActive && !hs.Revealed;
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 4);
+        bool prismDown = c.LastComboName == "Pending" && c.LastSyncHeldPower == Polarity.Aqua && c.DualCasts == prismCasts;
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(4);
         Check(prismUp && prismDown,
-            "v6 3d. Prism Mist (Dawnlight + Aqua): dazzles and reveals while held; release ends the cloud without a second cast",
+            "v7.0 Dawnlight + Aqua does not open Prism Mist or reveal the hide. The live dual is Pending",
             $"up={prismUp} down={prismDown} hide={hs.Revealed}", "powers");
         hs.QueueFree();
         var crate = new RigidBody3D { Name = "V6Crate", Mass = 5f };
@@ -191,18 +204,18 @@ public partial class CoreLoopTest
         await Frames(40);
         float dAfter = Flat(crate.GlobalPosition - centre).Length();
         int pulled = ms?.Pulled.Count ?? 0;
-        EndHold(); await Frames(8);
-        bool maelDown = !c.DualChannelActive && (ms == null || !GodotObject.IsInstanceValid(ms)) && c.DualCasts == maelCasts + 1;
-        Check(ms != null && dAfter < dBefore - 0.4f && maelDown,
-            "v6 3e. Maelstrom (Draw + Aqua): pulls while both hands are held, then the whirlpool ends on release (one cast)",
+        await EndHold();
+        bool maelDown = c.LastComboName == "Pending" && c.DualCasts == maelCasts;
+        Check((ms == null || !GodotObject.IsInstanceValid(ms)) && Mathf.Abs(dAfter - dBefore) < 1.5f && maelDown,
+            "v7.0 Draw + Aqua does not open a Maelstrom or pull the crate. The live dual is Pending",
             $"crate {dBefore:0.0} -> {dAfter:0.0} m pulled={pulled} down={maelDown}", "powers");
         crate.QueueFree();
         // Breaker Wave: knockback + wet
         var d3 = NewDummy(new Vector3(-20f, 0f, 22f)); await Frames(4);
         var h3 = StatusHost.FindOn(d3);
         await Sync(Polarity.Resonant, d3.GlobalPosition + Vector3.Up * 0.9f);
-        Check(c.LastComboName == "Breaker Wave" && h3.Has(StatusIds.Wet),
-            "v6 3f. Breaker Wave (Thrum + Aqua): knockback plus Wet",
+        Check(c.LastComboName == "Pending" && !h3.Has(StatusIds.Wet),
+            "v7.0 Thrum + Aqua does not fire Breaker Wave or wet the dummy. The live dual is Pending",
             $"last='{c.LastComboName}' dummy wet={h3.Has(StatusIds.Wet)}", "powers");
         d3.QueueFree(); dummy.QueueFree();
         // Wet status + Frozen

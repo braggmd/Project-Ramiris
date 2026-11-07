@@ -1,4 +1,14 @@
 
+## v7.0 candidate (not shipped, not tagged)
+
+Live cast path is per-hand focus. The power on the hand that stays held picks the effect. Dawnlight is the only power with four approved casts: light beam (single, at or under 1.5s), charged beam plus a small impact burst (single, over 1.5s, cap 3s), Flash Step (dual, pooled seconds at or under 3), aimed teleport (dual, pooled seconds over 3, cap 4s). After the teleport, about 0.5s of air, then hover only while Dawnlight's own trigger stays down. Other powers keep their existing solo cast; a distinct heavy is pending and labeled as such. Their duals are Pending: no spend, no old pair reaction. Mend's heal number stays in data and is not a fifth Dawnlight cast. Historical FamilySyncs / CrossReactions / AquaReactions stay as tables only.
+
+Charge is seconds on each hand. The only charge picture is that hand's existing world magic circle (RuneSeal): v3 state 0–4 inside the circle, charge on the circle's outer ring. There is no second bar and no screen-space rune widget. Idle seals stay hidden. Ground seals are not the v3 mark.
+
+Still pending, not assigned from the old pair tables: every non-Dawnlight dual, distinct heavies for the other powers, where Mend is cast, and any VR path.
+
+Not claimed: a physical controller, Windows fullscreen, or a real monitor for Auto. Headless Linux covered the input events, the display preview logic, and the suite below.
+
 ## v6.2.10 (not shipped — awaiting review)
 HUD scales with the viewport (and shrinks so the power cards stay on a narrow frame). Resolution gains Auto, which follows the monitor the window is on in borderless and fullscreen; an unsupported or missing monitor falls back. Display changes preview for 12s and revert unless confirmed; only a confirm is written to user://settings.cfg. F2 sits in the upper middle-right; F3 fills the marked tuning region; opening either closes the other. Field syncs that stay a field at both light and heavy (Steam Veil, Black Ice, Prism Mist, Maelstrom, and cross-family mist) stay up while both hands are held and end on release, once, without repeating the hit. One-shot syncs (explosion, dash, bolt, strike) still fire once on release. Pad: D-pad left/right cycle the wheel, D-pad down swaps polarity and reverses that cycle until pressed again, D-pad up and Triangle alone are unbound, inventory is L1+Triangle only while the power wheel is open, embodiment is R1+Triangle. Those chords do not also parry, block, or confirm a wheel wedge. Tuning stations, pause, inventory, and the F2/F3 panels eat the overlapping gameplay buttons, and leaving them drops a held cast. Pause uses Quit Session → Stay / Quit to Title / Quit to Desktop. Prompts follow keyboard, Xbox, or PlayStation and ignore look-stick noise right after a switch.
 

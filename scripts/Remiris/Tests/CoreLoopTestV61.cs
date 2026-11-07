@@ -88,25 +88,30 @@ public partial class CoreLoopTest
             "v6.1 Combo glyphs (Framer sample v1, placeholders): Cutting Rush (Slash + Flash Step, placeholder skill combo, debug unlock), Plasma burst (Pyre + Volt), Storm well (Volt + Draw), Steam Veil (Aqua + Pyre sync); 420 px in game, 840 px kept as source",
             $"420 px load={loads} 840 source={src} mapping={map} cutting rush locked -> debug unlock={locked}->{unlocked}", "skills");
 
-        // live: a Pyre + Volt sync pops the Plasma burst glyph and logs it
+        // Live Pyre + Volt is Pending and must not pop the Plasma burst glyph. The Skills page still lists the historical art.
         DebugSettings.UnlimitedPowers = true;
         P.Inventory.Unequip(Remiris.Inventory.EquipSlot.LeftHand); P.Inventory.Unequip(Remiris.Inventory.EquipSlot.RightHand); await Frames(2);
         P.Caster.SetHands(Polarity.Thermal, Polarity.Electrostatic);
         await Place(new Vector3(0f, 0.05f, 30f), 0f, 8); P.AimAt(new Vector3(0f, 0.5f, 20f)); await Frames(2);
-        Input.ActionPress(InputActions.HandLeft); await Frames(4); Input.ActionPress(InputActions.HandRight); await Frames(30);
-        Input.ActionRelease(InputActions.HandLeft); Input.ActionRelease(InputActions.HandRight); await Frames(6);
+        Remiris.Skills.ComboGlyphs.Reset();
+        Input.ActionPress(InputActions.HandLeft); Input.ActionPress(InputActions.HandRight); await Frames(40);
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 6);
         var last = Remiris.Skills.ComboGlyphs.LastFired;
-        bool popup = last?.Id == "plasma_burst" && P.Hud.ReactionPopup.Visible && P.Hud.ReactionGlyph.Texture?.ResourcePath == last.GlyphPath && Remiris.Skills.ComboGlyphs.Log.Any(l => l.StartsWith("Plasma burst"));
-        DebugSettings.UnlimitedPowers = false; P.Inventory.LoadDefault(); P.Caster.ResetSets(); await Frames(140);
-        // skills page shows all four
+        bool noPlasma = P.Caster.LastComboName == "Pending" && P.Caster.LastSyncHeldPower == Polarity.Electrostatic
+                        && last?.Id != "plasma_burst" && !P.Hud.ReactionPopup.Visible
+                        && !Remiris.Skills.ComboGlyphs.Log.Any(l => l.StartsWith("Plasma burst"));
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(4);
+        DebugSettings.UnlimitedPowers = false; P.Inventory.LoadDefault(); P.Caster.ResetSets(); await Frames(20);
         P.PauseUi.Open(); await Frames(2); P.PauseUi.SkillsButton.EmitSignal(BaseButton.SignalName.Pressed); await Frames(3);
         var page = P.PauseUi.SkillsUi;
         bool shown = G.All(d => page.ComboIcons[d.Id].Texture?.ResourcePath == d.GlyphPath) && page.ComboNames["cutting_rush"].Text.Contains("placeholder");
         page.Close(); P.PauseUi.Close(); await Frames(2);
         bool hidden = !P.Hud.ReactionPopup.Visible;
         Remiris.Skills.ComboGlyphs.Reset();
-        Check(popup && shown && hidden,
-            "v6.1 Combo glyphs show where reactions display: the reaction popup (+ log) when a sync fires, and the COMBOS & REACTIONS row on the Skills page",
-            $"popup on Pyre + Volt={popup} (last {last?.Name}) skills page row={shown} popup fades={hidden}", "skills");
+        Check(noPlasma && shown && hidden,
+            "v7.0 A live Pyre + Volt dual does not pop the Plasma burst glyph. The historical glyphs stay on the Skills page",
+            $"pending={noPlasma} last={last?.Name} skills page row={shown} popup hidden={hidden}", "skills");
     }
 }

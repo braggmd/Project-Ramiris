@@ -406,7 +406,24 @@ public static class Constants
     public const float HudScaleMax = 1.85f;           // PROTOTYPE
     public const float DisplayConfirmSeconds = 12f;   // PROTOTYPE s before an unconfirmed display change reverts
     public const float InputDeviceQuiet = 0.45f;      // PROTOTYPE s: ignore the other device's noisy look/stick after a switch
-    // v6.2.11: pad R1 waits this many physics frames for Triangle before it parries, cancels a charge, blocks, or stealths.
-    // A realistic chord is several frames, not one. Keyboard Left Ctrl is not delayed.
+    // v6.2.11 kept the frame count so older tests can wait past the window at 60 fps.
+    // v7.0 uses the time constant below. Keyboard Left Ctrl is not delayed.
     public const int PadChordWindowFrames = 8;        // PROTOTYPE
+    public const float PadChordWindowSeconds = 8f / 60f; // PROTOTYPE s. Same length as 8 frames at 60 fps, independent of the frame rate.
+
+    // ---- v7.0 universal focus. PROTOTYPE timings, not new effect canon.
+    public const float CastTapWindow = 0.16f;       // PROTOTYPE s. Quick tap, and the "released together" window. Separate from the 1.5 s light gate.
+    public const float SingleLightMax = 1.5f;       // PROTOTYPE s. Single focus at or under this is light. Over it is heavy.
+    public const float SingleChargeCap = 3f;        // PROTOTYPE s. Single-hand bar cap. Holding here does not fire.
+    public const float DualChargeCap = 4f;          // PROTOTYPE s. Cap once both hands are in dual focus. A hand already at 3 s stays at 3 s (75%).
+    public const float DualHeavyPool = 3f;          // PROTOTYPE s. Pooled hand seconds at or under this is dual light. Over this is dual heavy.
+    public const float DawnlightHoverDelay = 0.5f;  // PROTOTYPE s of air after the aimed teleport before hover.
+    public const float DawnlightHoverGravity = 0.12f; // PROTOTYPE gravity scale while hovering. Not a flight model.
+    public const float DawnlightHoverSink = 0.45f;  // PROTOTYPE m/s downward cap while hovering.
+    public const float DawnlightGlideSpeed = 6f;    // PROTOTYPE m/s horizontal glide while hovering.
+    public const float DawnlightHop = 3.2f;         // PROTOTYPE m/s upward so the teleport has air time. Not a jump move.
+    public const float DawnlightBeamLight = 14f;    // PROTOTYPE damage. Not a canon number.
+    public const float DawnlightBeamHeavy = 32f;    // PROTOTYPE damage for the charged beam.
+    public const float DawnlightExplosionRadius = 1.6f; // PROTOTYPE m. Small impact burst on the heavy beam only.
+    public const float DawnlightExplosionDamage = 10f;  // PROTOTYPE. Not canon.
 }

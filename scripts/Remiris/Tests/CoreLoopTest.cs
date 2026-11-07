@@ -610,24 +610,29 @@ public partial class CoreLoopTest : Node
         Check(ally.IsInGroup("ally") && Near(allyHp, 40f, 0.01f) && HostOf(ally).Organic && !P.Caster.LastStruck.Contains(ally),
             "Ally test dummy (group 'ally') starts damaged at 40 HP and is never struck by Volt", $"ally hp={allyHp:0}");
 
-        // --- DAWNLIGHT (light): heal self + allies; flare reveal as a side effect (allies not dazzled)
+        // v7.0: Dawnlight's single cast is the beam. Mend's heal number stays in data and is not this cast. The old flare does not open.
         P.Caster.Select(Polarity.Luminous);
         P.Energy.DebugRefill();
         P.Health.SetCurrent(50f);
         await AimFrom(new Vector3(4.5f, 0.05f, 19f), ally.GlobalPosition + Vector3.Up * 0.5f);
         m0 = P.Energy.MagazineCharge;
         await Cast(80);
-        Check(Near(P.Health.Current, 50f + Constants.HealMax * Constants.FullPotency, 0.01f) && Near(ally.Health.Current, 40f + Constants.HealMax * Constants.FullPotency, 0.01f) && P.Caster.LastHealed.ContainsKey(ally)
-              && Near(m0 - P.Energy.MagazineCharge, 10f, 0.01f),
-            "Dawnlight mend (full charge): heals the caster and the ally dummy +37.5 (30 x1.25 potency), cost 10", $"you {50:0}->{P.Health.Current:0}, ally 40->{ally.Health.Current:0} msg='{P.Caster.LastMessage}'");
+        Check(Constants.HealMax > 0f && Near(P.Health.Current, 50f, 0.01f) && Near(ally.Health.Current, 40f, 0.01f) && !P.Caster.LastHealed.ContainsKey(ally)
+              && P.Caster.LastComboName == "Light beam",
+            "v7.0 Dawnlight's single hold under 1.5s is the light beam. It does not heal you or the ally. Mend's heal amount stays in data and is not a fifth Dawnlight cast",
+            $"you {50:0}->{P.Health.Current:0}, ally 40->{ally.Health.Current:0} healMax={Constants.HealMax} msg='{P.Caster.LastMessage}'");
         await Frames(5);
         P.Energy.DebugRefill();
+        hD.ClearAll(); hE.ClearAll();
+        var flareBefore = P.Caster.LastZone;
         await AimFrom(new Vector3(14f, 0.05f, 20f), new Vector3(14f, 0f, 14.6f));
         await Cast(40);
         await Frames(5);
-        Check(P.Caster.LastZone?.Kind == FieldZoneKind.LuminousFlare && hD.Has(StatusIds.Revealed) && hE.Has(StatusIds.Revealed) && hD.Has(StatusIds.Dazzled)
-              && !HostOf(ally).Has(StatusIds.Dazzled) && P.Caster.SightPenalty == 0f,
-            "Dawnlight side effect: the flare reveals + dazzles the dummies (allies never dazzled; v4 self-dim parked)", $"D=[{St(hD)}] E=[{St(hE)}] ally=[{St(HostOf(ally))}]");
+        Check(P.Caster.LastComboName == "Light beam" && P.Caster.LastZone == flareBefore
+              && !hD.Has(StatusIds.Revealed) && !hE.Has(StatusIds.Revealed) && !hD.Has(StatusIds.Dazzled) && !hE.Has(StatusIds.Dazzled)
+              && !HostOf(ally).Has(StatusIds.Dazzled),
+            "v7.0 A Dawnlight light beam does not open the old flare and does not reveal or dazzle the dummies",
+            $"name={P.Caster.LastComboName} newZone={P.Caster.LastZone != flareBefore} D=[{St(hD)}] E=[{St(hE)}]");
 
         // --- DRAW (gravity): well pulls both crates in; a hit conduit is welded
         var g1 = _main.GetNode<RigidBody3D>("Props/CrateGrav1");

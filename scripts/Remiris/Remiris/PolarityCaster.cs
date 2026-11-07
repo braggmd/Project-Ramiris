@@ -40,6 +40,9 @@ public partial class PolarityCaster : Node
         /// <summary>v6.2.1: this hand just fired a dual-release sync; ignore it until its button is released.</summary>
         public bool Latched;
         public float Charge, PendingT, ChargeStart;
+        /// <summary>v7.0 seconds accumulated on this press. Cap is 3s solo and 4s in dual focus. Not rescaled when the cap grows.</summary>
+        public float ChargeSec, PressAge;
+        public bool WasDown, Falling, Effect;
         public RuneSeal Seal;
     }
     readonly HandState _left = new() { Hand = Hand.Left };
@@ -206,7 +209,7 @@ public partial class PolarityCaster : Node
         AddChild(SecondaryChargeSeal);
         foreach (var h in new[] { _left, _right })
         {
-            h.Seal = RuneSeal.Create(0.45f, SelectedFor(h.Hand)); h.Seal.TopLevel = true; h.Seal.Visible = false;
+            h.Seal = RuneSeal.Create(0.62f, SelectedFor(h.Hand)); h.Seal.TopLevel = true; h.Seal.Visible = false;
             AddChild(h.Seal);
         }
         _energy.SwapTo(Selected);
@@ -334,55 +337,9 @@ public partial class PolarityCaster : Node
         if (_streakTime > 0f) { _streakTime -= d; if (_streakTime <= 0f) _streak.Visible = false; }
         if (SightPenalty > 0f) SightPenalty = Mathf.Max(0f, SightPenalty - d);
 
-        foreach (var (h, held) in new[] { (_left, leftHeld), (_right, rightHeld) })
-        {
-            if (!HandCanCast(h.Hand)) { if (h.Charging || h.Pending) { h.Charging = h.Pending = false; h.Charge = 0f; } continue; }
-            if (h.Latched) { if (!held) h.Latched = false; continue; }
-            if (!h.Charging && !h.Pending && held && Unlocked.Contains(SelectedFor(h.Hand))) { h.Charging = true; h.Charge = 0f; h.ChargeStart = _clock; }
-            if (!h.Charging) continue;
-            if (held) { h.Charge = Mathf.Min(1f, h.Charge + d / LiveTuning.PolarityChargeTime); continue; }
-            h.Charging = false; h.Pending = true; h.PendingT = LiveTuning.DualWindow;
-        }
-
-        // v6.2.10: a sync that is a field at both light and heavy stays up while BOTH hands are held and ends on release.
-        // It is spawned once (no per-frame damage / spend). Discrete syncs (dash, explosion, bolt, strike) still fire once
-        // on release, so a long hold can still become the heavy one-shot instead of looping the light field.
-        bool both = _left.Charging && _right.Charging;
-        if (both && !_sustainLatched && IsSustainPair(SelectedFor(Hand.Left), SelectedFor(Hand.Right)))
-        {
-            int fired = CastsFired;
-            FirePairCombo(H(PrimaryHand));
-            _sustainLatched = true;
-            if (CastsFired > fired) { DualChannelActive = true; ArmChannel(); }
-        }
-        else if (DualChannelActive && both) ArmChannel();
-
-        if (_sustainLatched && !both)
-        {
-            bool heldRemains = _left.Charging || _right.Charging;
-            if (heldRemains)
-            {
-                var held = _left.Charging ? _left : _right;
-                DualReleaseSyncs++; LastSyncFiredBy = held.Hand; held.Latched = true;
-            }
-            EndChannel();
-            Clear(_left); Clear(_right);
-            _sustainLatched = false;
-        }
-        else if (!_sustainLatched)
-        {
-            if (_left.Pending && _right.Pending) { FirePairCombo(); Clear(_left); Clear(_right); }
-            foreach (var h in new[] { _left, _right })
-            {
-                if (!h.Pending) continue;
-                var o = Other(h);
-                // v6.2.1 (Oriid pt84u): DUAL MODE = both hands charging at once. Releasing one hand never fires it solo:
-                // its charge is fed into the still-held hand, which fires the sync for the pair right away (both charges
-                // consumed, strength = their average). The held hand then waits for its own release before charging again.
-                if (o.Charging) { FirePairCombo(o); DualReleaseSyncs++; LastSyncFiredBy = o.Hand; Clear(h); Clear(o); o.Latched = true; continue; }
-                FireSingle(h); Clear(h);   // single-hand cast (the other hand wasn't charging): unchanged, fires at once
-            }
-        }
+        // v7.0: per-hand focus. The existing magic circles read h.Charge as seconds/current cap.
+        FocusTick(d, leftHeld, rightHeld);
+        RefreshCircleFill();
         UpdateSeals();
     }
 
@@ -427,8 +384,12 @@ public partial class PolarityCaster : Node
 
     public void CancelCharge()
     {
+        FocusAbort();
         EndChannel(); _sustainLatched = false;
         Clear(_left); Clear(_right); _left.Latched = _right.Latched = false;
+        _left.WasDown = _right.WasDown = false;
+        _left.Effect = _right.Effect = false;
+        _left.ChargeSec = _right.ChargeSec = 0f;
         ChargeSeal.Visible = SecondaryChargeSeal.Visible = _left.Seal.Visible = _right.Seal.Visible = false;
     }
 
@@ -463,6 +424,7 @@ public partial class PolarityCaster : Node
             var el = SelectedFor(h.Hand);
             h.Seal.SetPolarity(el);
             h.Seal.SetState(0.08f + 0.92f * h.Charge, h.Charge, _energy.State);
+            h.Seal.SetFocusMark(Remiris.UI.CastMarkArt.For(el, FocusStateFor(h.Hand)), show);
             float lateral = both ? (h.Hand == Hand.Left ? -DualSealSpread : DualSealSpread) : (h.Hand == Hand.Left ? -0.35f : 0.25f);
             float lift = both ? (h == first ? 0.12f : -0.12f) : 0f;
             float depth = both ? (h == first ? 0.06f : 0f) : 0f;
@@ -634,13 +596,12 @@ public partial class PolarityCaster : Node
         LastSyncHeavy = heavy; LastSyncPlaceholderHeavy = reaction.PlaceholderHeavy;
         var c = Aim(charge, RangeOf(a));
         float ca = BaseCost(a, charge), cb = BaseCost(b, charge);
-        if (!_energy.CanSpend(a, ca) || !_energy.CanSpend(b, cb)) { Say(_energy.LastFail); OnCastRefused?.Invoke(_energy.LastFail); return; }
-        _energy.TrySpend(a, ca); _energy.TrySpend(b, cb);
+        if (!_energy.TrySpendTogether(a, ca, b, cb)) { Say(_energy.LastFail); OnCastRefused?.Invoke(_energy.LastFail); return; }
         c.Cost = DebugSettings.UnlimitedPowers ? 0f : ca + cb;
 
         CastsFired++;
         CastsByPolarity[a]++; CastsByPolarity[b]++;
-        LastCost = c.Cost; LastTarget = c.Collider as Node3D; LastHitPoint = c.End; LastZone = null; LastHand = (firer ?? first).Hand;
+        LastCost = c.Cost; LastTarget = c.Collider as Node3D; LastHitPoint = c.End; LastZone = null; LastAquaField = null; LastHand = (firer ?? first).Hand;
         LastStruck.Clear(); LastHealed.Clear(); LastComboDamage.Clear(); LastComboField = null;
         LastDual = "combo"; LastComboFirst = a; LastComboCharge = charge; LastPotency = Potency(charge);
         LastAbility = $"combo:{a}>{b}";
@@ -801,7 +762,7 @@ public partial class PolarityCaster : Node
     /// non-allies, knock back players. Returns the number of rigid bodies thrown.</summary>
     int Blast(Vector3 at, float r, float push, float dmg, bool heat)
     {
-        r *= SyncScale; push *= SyncScale; dmg *= SyncScale;   // v6.2.1 heavy placeholder
+        // Scale is applied by the caller (L() or an explicit multiply). Doing it again doubled placeholder explosions.
         int bodies = 0;
         var q = new PhysicsShapeQueryParameters3D { Shape = new SphereShape3D { Radius = r }, Transform = new Transform3D(Basis.Identity, at), CollideWithBodies = true };
         var seen = new HashSet<ulong>();

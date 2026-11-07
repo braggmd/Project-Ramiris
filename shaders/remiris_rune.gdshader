@@ -75,9 +75,20 @@ void fragment() {
     vec3 col = mix(axis_color.rgb, stage_color.rgb, stage_mix);
     vec3 rimc = mix(rim_color.rgb, col, 0.5);
 
-    float a = (g * mask + rim * 0.7 * mask + cracks * 0.9) * fade * flick;
-    a += edge * 0.8 * fade;
-    ALBEDO = col * g + rimc * rim + stage_color.rgb * cracks;
-    EMISSION = (col * g + rimc * rim) * (1.5 + 3.0 * charge) + col * edge * 4.0;
+    // v7.0: the futhark band stays up (about 45% opacity). Charge is the outer ring, not a wipe of the glyphs.
+    float track_r = r_out + 0.07;
+    // Full stroke is about 2*ring_w of the seal radius. At the gameplay camera (~4 m, fov 75) that is ~6 px at 1080p and ~4 px at 720p.
+    float ring_w = 0.034;
+    float track = smoothstep(ring_w, 0.0, abs(r - track_r));
+    float arc = track * step(a_static01, clamp(charge, 0.0, 1.0));
+    vec3 track_col = vec3(0.922, 0.937, 0.910); // #EBEFE8
+    vec3 arc_col = mix(col, vec3(1.0), 0.35);
+
+    float a = (g * 0.45 + rim * 0.25 + cracks * 0.9) * fade * flick;
+    a += track * 0.15 * fade;
+    a += arc * 0.95 * fade;
+    a += edge * 0.35 * fade;
+    ALBEDO = col * g * 0.45 + rimc * rim * 0.25 + track_col * track * 0.15 + arc_col * arc + stage_color.rgb * cracks;
+    EMISSION = arc_col * arc * (0.4 + charge) + col * g * 0.15;
     ALPHA = clamp(a, 0.0, 1.0);
 }

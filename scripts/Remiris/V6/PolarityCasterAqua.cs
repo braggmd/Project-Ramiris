@@ -156,7 +156,7 @@ public partial class PolarityCaster
     {
         var at = c.Hit ? c.End + c.Normal * 0.3f : _owner.GlobalPosition + c.Dir * 3f;
         LastComboRadius = LiveTuning.BreakerWaveRadius;
-        int bodies = Blast(at, LiveTuning.BreakerWaveRadius, LiveTuning.BreakerWavePush, LiveTuning.BreakerWaveDamage, heat: false);
+        int bodies = Blast(at, LiveTuning.BreakerWaveRadius * SyncScale, LiveTuning.BreakerWavePush * SyncScale, LiveTuning.BreakerWaveDamage * SyncScale, heat: false);
         foreach (var h in StatusHost.All.ToArray().Where(h => h.IsInsideTree() && h.Body != null && h.Body != _owner && h.Body.GlobalPosition.DistanceTo(at) <= LiveTuning.BreakerWaveRadius))
         { AquaField.AquaWet(h); if (!h.IsAlly) LastStruck.Add(h.Body); }
         DirtPatch.SoakAt(at, LiveTuning.BreakerWaveRadius);

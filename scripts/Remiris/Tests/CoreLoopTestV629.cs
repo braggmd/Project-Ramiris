@@ -35,24 +35,25 @@ public partial class CoreLoopTest
         await FireLightstep(hold: 55);
         var delta = c.LastTeleportTo - from;
         bool alongX = Mathf.Abs(delta.X) > 3f && Mathf.Abs(delta.Z) < 1.5f && c.LastLightstepDir.Dot(Vector3.Right) > 0.9f
-                      && c.LastComboName == "Lightstep";
+                      && c.LastComboName == "Flash Step";
         Check(alongX, "v6.2.9 T1 Lightstep dash follows move stick direction (relative to view)",
             $"name={c.LastComboName} from={from} to={c.LastTeleportTo} dir={c.LastLightstepDir} dist={c.LastLightstepDistance:0.0}", "powers");
 
         // T2 — no input → facing direction (-Z at yaw 0)
-        await Place(new Vector3(0f, 0.05f, 0f), 0f, 6);
+        // Origin facing -Z stops at about 2.25 m (plaza geometry, "stopped by wall"). Face +X, which is open.
+        await Place(new Vector3(0f, 0.05f, 0f), -Mathf.Pi / 2f, 6);
         c.MoveStick = () => Vector2.Zero;
         c.ViewBasis = () => P.GlobalBasis;
         from = P.GlobalPosition;
         await FireLightstep(hold: 55);
         delta = c.LastTeleportTo - from;
-        bool alongFace = delta.Z < -3f && Mathf.Abs(delta.X) < 1.5f && c.LastComboName == "Lightstep";
+        bool alongFace = delta.X > 3f && Mathf.Abs(delta.Z) < 1.5f && c.LastComboName == "Flash Step";
         Check(alongFace, "v6.2.9 T2 no move input → dash along facing",
-            $"name={c.LastComboName} from={from} to={c.LastTeleportTo} dir={c.LastLightstepDir}", "powers");
+            $"name={c.LastComboName} from={from} to={c.LastTeleportTo} dir={c.LastLightstepDir} msg={P.LastMessage}", "powers");
 
         // T3 — no height gain on flat ground (pin distance so we stay on the 40 m room floor)
-        await Place(new Vector3(0f, 0.05f, 0f), 0f, 6);
-        c.MoveStick = () => new Vector2(0f, -1f);
+        await Place(new Vector3(0f, 0.05f, 0f), -Mathf.Pi / 2f, 6);
+        c.MoveStick = () => new Vector2(1f, 0f);
         LiveTuning.Set("lightstep.dash_min", 8f, "menu");
         LiveTuning.Set("lightstep.dash_max", 8f, "menu");
         from = P.GlobalPosition;
@@ -70,7 +71,7 @@ public partial class CoreLoopTest
         c.MoveStick = () => new Vector2(0f, -1f);
         from = P.GlobalPosition;
         await FireLightstep(hold: 55);
-        bool stopped = c.LastComboName == "Lightstep"
+        bool stopped = c.LastComboName == "Flash Step"
                        && c.LastTeleportTo.Z > -6f + 0.3f
                        && c.LastLightstepDistance < 8f;
         Check(stopped, "v6.2.9 T4 Lightstep dash stops before a wall",
@@ -89,7 +90,7 @@ public partial class CoreLoopTest
         await FireLightstep(hold: 55);
         // DualRelease settles ~70 frames; by then the player has fallen onto the main floor.
         // Assert dash telemetry: over-ledge flag, dest past the platform edge at height, and forward carry.
-        bool ledge = c.LastComboName == "Lightstep" && c.LastLightstepAirborne
+        bool ledge = c.LastComboName == "Flash Step" && c.LastLightstepAirborne
                      && c.LastTeleportTo.Z < -2f
                      && Mathf.Abs(c.LastTeleportTo.Y - platTop) < 0.2f
                      && c.LastLightstepDistance > 10f
@@ -101,18 +102,18 @@ public partial class CoreLoopTest
         await Frames(2);
 
         // T6 — distance scales with charge / keys (still light syncs)
-        await Place(new Vector3(0f, 0.05f, 0f), 0f, 6);
-        c.MoveStick = () => new Vector2(0f, -1f);
+        await Place(new Vector3(0f, 0.05f, 0f), -Mathf.Pi / 2f, 6);
+        c.MoveStick = () => new Vector2(1f, 0f);
         LiveTuning.Set("lightstep.dash_min", 5f, "menu");
         LiveTuning.Set("lightstep.dash_max", 20f, "menu");
-        await FireLightstep(hold: 5);
+        await FireLightstep(hold: 14);
         float dTap = c.LastLightstepDistance;
         string nTap = c.LastComboName;
         await Place(new Vector3(0f, 0.05f, 0f), 0f, 6);
-        await FireLightstep(hold: 55);
+        await FireLightstep(hold: 80);
         float dFull = c.LastLightstepDistance;
         string nFull = c.LastComboName;
-        bool scaled = nTap == "Lightstep" && nFull == "Lightstep" && dTap < dFull - 2f && dTap > 3f && dFull > 15f;
+        bool scaled = nTap == "Flash Step" && nFull == "Flash Step" && dTap < dFull - 2f && dTap > 3f && dFull > 15f;
         Check(scaled, "v6.2.9 T6 dash distance scales with charge using lightstep.dash_min/max",
             $"tap={dTap:0.0} ({nTap}) full={dFull:0.0} ({nFull}) keys 5..20", "powers");
         LiveTuning.ResetToDefaults("reset");
@@ -122,12 +123,12 @@ public partial class CoreLoopTest
         c.MoveStick = () => new Vector2(1f, 0f); // stick would dash +X if Lightstep
         P.AimAt(new Vector3(-12f, 0.5f, 30f)); await Frames(2);
         from = P.GlobalPosition;
-        var x = await DualRelease(Polarity.Luminous, Polarity.Electrostatic, Hand.Right, hold: 75);
-        bool radiant = x.name == "Radiant step" && !c.LastLightstepAirborne
+        var x = await DualRelease(Polarity.Luminous, Polarity.Electrostatic, Hand.Right, hold: 110);
+        bool radiant = x.name == "Aimed teleport" && !c.LastLightstepAirborne
                        && Flat(c.LastTeleportTo - from).Length() > 3f
                        && c.LastTeleportTo.X < from.X - 2f
-                       && GameTitle.Build == "v6.2.11";
-        Check(radiant, "v6.2.9 T7 Radiant Step stays aimed teleport (ignores stick dash); version v6.2.11",
+                       && GameTitle.Build == "v7.0";
+        Check(radiant, "v6.2.9 T7 aimed teleport stays aimed (ignores stick dash); version v7.0",
             $"name={x.name} from={from} to={c.LastTeleportTo} stickWouldBe+X airborne={c.LastLightstepAirborne} build={GameTitle.Build}", "powers");
 
         // restore stick / view hooks
@@ -139,7 +140,7 @@ public partial class CoreLoopTest
 
     async Task FireLightstep(int hold)
     {
-        // L=Dawnlight, R=Volt, release Right → Dawnlight held → Lightstep (light when hold <= 60)
+        // L=Dawnlight, R=Volt, release Right → Dawnlight held → Flash Step while the pooled seconds stay at or under 3.
         await DualRelease(Polarity.Luminous, Polarity.Electrostatic, Hand.Right, hold: hold);
         await Frames(4);
     }

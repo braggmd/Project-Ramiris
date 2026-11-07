@@ -192,8 +192,8 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     readonly HashSet<JoyButton> _joyHeld = new();
     int _padLeft, _padRight, _padDown;
     bool _embChord, _stealthChord, _uiWas, _suppressWheelSelect, _r1Was;
-    /// <summary>v6.2.11: physics frames left before a lone R1 press is allowed to parry, cancel, block, or stealth.</summary>
-    int _padChordLeft;
+    /// <summary>v7.0: seconds left before a lone R1 press is allowed to parry, cancel, block, or stealth. Keyboard Left Ctrl never enters this.</summary>
+    float _padChordLeft;
     bool JoyDown(JoyButton b) => _joyHeld.Contains(b);
     bool StationEngaged => TuningStation.Active != null;
     /// <summary>Menus, the tuning station and pause eat gameplay buttons. The power / hotkey wheel is not in this set: its own selects stay live.</summary>
@@ -640,17 +640,17 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         bool r1Down = r1 && !_r1Was;
         _r1Was = r1;
         bool embChord = yDown && r1 && !l1 && !blocked;
-        if (r1Down && !embChord && !blocked) _padChordLeft = Constants.PadChordWindowFrames;
-        if (embChord) { _stealthChord = true; _lastStealthTap = -10f; _padChordLeft = 0; }
+        if (r1Down && !embChord && !blocked) _padChordLeft = Constants.PadChordWindowSeconds;
+        if (embChord) { _stealthChord = true; _lastStealthTap = -10f; _padChordLeft = 0f; }
         if (!r1) _stealthChord = false;
         bool commitR1 = false;
-        if (_padChordLeft > 0)
+        if (_padChordLeft > 0f)
         {
-            if (!r1) { _padChordLeft = 0; commitR1 = true; }   // released inside the window: still a tap
+            if (!r1) { _padChordLeft = 0f; commitR1 = true; }   // released inside the window: still a tap
             else
             {
-                _padChordLeft--;
-                if (_padChordLeft == 0) commitR1 = true;       // held past the window with no Triangle
+                _padChordLeft -= d;
+                if (_padChordLeft <= 0f) commitR1 = true;       // held past the window with no Triangle
                 else { ctxPressed = false; ctxHeld = false; }
             }
         }
@@ -732,13 +732,29 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         }
         _padDown = 0;
 
+        if (blocked || wheel || Grabbed || CutsceneLock)
+        {
+            Caster?.AbortCast();
+            _handSuppressed[0] = Input.IsActionPressed(InputActions.HandLeft);
+            _handSuppressed[1] = Input.IsActionPressed(InputActions.HandRight);
+        }
         // ---- the two hands (v5.7: each trigger drives whatever its slot holds - PlayerControllerV57.HandsTick)
         bool castL = false, castR = false;
         HandsTick(d, blocked || wheel, pressL0 && !blocked && !wheel, pressR0 && !blocked && !wheel, Held(InputActions.HandLeft) && !blocked, Held(InputActions.HandRight) && !blocked, ctxPressed, ref castL, ref castR);
         Combat.Tick(d);
         Caster.Tick(d, castL, castR);
         bool falling = Velocity.Y < 0f && !IsOnFloor();
-        Movement.GravityMultiplier = Caster.OperatorGravityMult * Embodied.GravityMult(falling);
+        float hoverG = Caster.Hovering ? Constants.DawnlightHoverGravity : 1f;
+        Movement.GravityMultiplier = Caster.OperatorGravityMult * Embodied.GravityMult(falling) * hoverG;
+        if (Caster.Hovering && !IsOnFloor())
+        {
+            var stick = Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack);
+            var wish = GlobalBasis * new Vector3(stick.X, 0f, stick.Y);
+            wish.Y = 0f;
+            if (wish.LengthSquared() > 0.04f) wish = wish.Normalized() * Constants.DawnlightGlideSpeed;
+            else wish = Vector3.Zero;
+            Velocity = new Vector3(wish.X, Mathf.Max(Velocity.Y, -Constants.DawnlightHoverSink), wish.Z);
+        }
 
         bool usePressed = Pressed(InputActions.Use);
         if (usePressed && !blocked && !CutsceneLock && !Grabbed && (PromptPickup != null || BladePrompt != "" || (ChildMode && !PowersAllowed))) TryPickUp();   // v5.7: E picks up rocks for everyone; no magazines as a child
@@ -927,6 +943,9 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
 
     public void Respawn()
     {
+        Caster?.AbortCast();
+        _handSuppressed[0] = Input.IsActionPressed(InputActions.HandLeft);
+        _handSuppressed[1] = Input.IsActionPressed(InputActions.HandRight);
         Health.Revive();
         Movement.Teleport(_spawnPos, _spawnYaw);
         Cam.SetPitch(0f);

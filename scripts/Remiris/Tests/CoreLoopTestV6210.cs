@@ -21,6 +21,7 @@ public partial class CoreLoopTest
         await V6210Isolation();
         await V6210Quit();
         await V6211Fixes();
+        await V70FocusTests();
     }
 
     async Task V6210HudAndMenus()
@@ -133,31 +134,30 @@ public partial class CoreLoopTest
         P.AimAt(new Vector3(0f, 0.6f, 16f)); await Frames(2);
         c.SetHands(Polarity.Thermal, Polarity.Aqua);
         int casts0 = c.CastsFired;
+        int pending0 = c.PendingCasts;
         Input.ActionPress(InputActions.HandLeft); Input.ActionPress(InputActions.HandRight);
         await Frames(30);
-        bool up = c.DualChannelActive && c.LastAquaField != null && GodotObject.IsInstanceValid(c.LastAquaField) && c.CastsFired == casts0 + 1;
-        await Frames(20);
-        bool still = c.DualChannelActive && c.CastsFired == casts0 + 1;
-        Input.ActionRelease(InputActions.HandRight); await Frames(4);
-        bool oneHeld = !c.DualChannelActive && !c.IsChargingHand(Hand.Right);
+        bool noChannel = !c.DualChannelActive && (c.LastAquaField == null || !GodotObject.IsInstanceValid(c.LastAquaField)) && c.CastsFired == casts0;
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 4);
+        bool pending = c.PendingCasts == pending0 + 1 && c.LastComboName == "Pending" && c.CastsFired == casts0;
         Input.ActionRelease(InputActions.HandLeft); await Frames(8);
-        bool clear = !c.DualChannelActive && !c.IsCharging && c.CastsFired == casts0 + 1
-                     && (c.LastAquaField == null || !GodotObject.IsInstanceValid(c.LastAquaField));
-        // discrete: explosion is not a channel. It still fires once, on release, not while both are held.
+        bool clear = !c.IsCharging && c.CastsFired == casts0;
         c.SetHands(Polarity.Kinetic, Polarity.Thermal);
-        P.AimAt(new Vector3(2f, 0.4f, 16f)); await Frames(2);
         int d0 = c.DualCasts;
         Input.ActionPress(InputActions.HandLeft); Input.ActionPress(InputActions.HandRight);
         await Frames(70);
         bool notYet = c.DualCasts == d0 && !c.DualChannelActive;
-        Input.ActionRelease(InputActions.HandLeft); await Frames(4);
-        bool fired = c.DualCasts == d0 + 1 && c.LastComboName == "Thermal explosion";
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 4);
+        bool fired = c.LastComboName == "Pending" && c.DualCasts == d0;
         Input.ActionRelease(InputActions.HandRight); await Frames(6);
-        bool noExtra = c.DualCasts == d0 + 1 && !c.DualChannelActive && !c.IsCharging;
+        bool noExtra = c.DualCasts == d0 && !c.IsCharging;
+        bool up = noChannel, still = noChannel, oneHeld = pending;
         DebugSettings.UnlimitedPowers = false;
         P.Inventory.LoadDefault(); c.ResetSets();
         Check(up && still && oneHeld && clear && notYet && fired && noExtra,
-            "v6.2.10 Sustained sync (Steam Veil) stays active while both inputs are held, does not recast, and is gone after release with nothing stuck; a discrete heavy explosion still fires once on release",
+            "v7.0 Pyre+Aqua and Hoarfrost+Pyre do not use the old pair reactions: nothing fires while both are held, and releasing one reports Pending instead of Steam Veil or a thermal explosion",
             $"steam up={up} still={still} one hand={oneHeld} clear={clear} explosion waiting={notYet} fired={fired} no extra={noExtra}", "powers");
     }
 
@@ -445,17 +445,17 @@ public partial class CoreLoopTest
         Input.ActionPress(InputActions.HandLeft);
         Input.ActionPress(InputActions.HandRight);
         await Frames(24);
-        bool up = c.DualChannelActive && c.LastAquaField != null && GodotObject.IsInstanceValid(c.LastAquaField);
+        bool up = c.IsCharging && !c.DualChannelActive;
         P.Health.Damage(100000f);
         await Frames(3);
-        bool cleaned = P.Health.IsDead && !c.DualChannelActive && (c.LastAquaField == null || !GodotObject.IsInstanceValid(c.LastAquaField));
+        bool cleaned = P.Health.IsDead && !c.IsCharging && !c.Hovering;
         Input.ActionRelease(InputActions.HandLeft);
         Input.ActionRelease(InputActions.HandRight);
         P.Respawn();
         await Frames(6);
         bool back = !P.Health.IsDead && !c.DualChannelActive && !c.IsCharging;
         Check(up && cleaned && back,
-            "v6.2.11 Dying during a sustained field cancels the channel so the field does not stay up until respawn",
+            "v7.0 Dying while both hands are charging clears that charge, and respawn does not resume it",
             $"up={up} cleaned={cleaned} back={back} dead={P.Health.IsDead}", "powers");
 
         // L1+Triangle must not poison the next wheel release.

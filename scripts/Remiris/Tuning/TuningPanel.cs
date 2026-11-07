@@ -31,7 +31,8 @@ public partial class TuningPanel : CanvasLayer
     bool _powersMode;
     public bool PowersMode => _powersMode;
     /// <summary>v6.2.10: whole tuning menu, proportional to a 1024×576 frame (x 496–886, y 50–516). Not a pixel lock.</summary>
-    public const float RegionLeft = 496f / 1024f, RegionTop = 50f / 576f, RegionRight = 886f / 1024f, RegionBottom = 516f / 576f;
+    /// <summary>v7.0: wider than the 1024×576 yellow guide so the category chips wrap inside the panel at 1080p and at 960×720.</summary>
+    public const float RegionLeft = 0.30f, RegionTop = 0.05f, RegionRight = 0.97f, RegionBottom = 0.94f;
     static readonly Color ColBlue = new("40C8FF");
     static readonly Color ColAmber = new("FFB030");
     static readonly Color ColRed = new("FF4040");
@@ -229,7 +230,7 @@ public partial class TuningPanel : CanvasLayer
         outer.AddChild(tabs);
         Btn(tabs, "All", () => { _powersMode = false; _filterCat = ""; RebuildRows(); });
         Btn(tabs, "Powers", () => { OpenPowers(); });
-        var cats = new HBoxContainer { Name = "CatBar" }; cats.AddThemeConstantOverride("separation", 4);
+        var cats = new HFlowContainer { Name = "CatBar" }; cats.AddThemeConstantOverride("separation", 4); cats.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         outer.AddChild(cats);
         foreach (var c in LiveTuning.Categories)
         {

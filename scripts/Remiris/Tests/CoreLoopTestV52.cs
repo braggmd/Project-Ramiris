@@ -499,16 +499,22 @@ public partial class CoreLoopTest
         bool seenBefore = mb.Sense.CanSee(pb, mb, mb.Eye, mb.Forward, P, out _);
         var mistPt = lab + new Vector3(0, 0f, -5f);
         P.AimAt(mistPt); await Frames(1); P.AimAt(mistPt);
-        await CastPair(Hand.Left, 6, 4);   // v6.2.1: mist = light Thermal sync
-        await Frames(15);
+        var zoneBefore = c.LastZone;
+        bool tableMist = PolarityCaster.SyncFor(Polarity.Kinetic, Polarity.Thermal, false).Name == "Mist cloud";
+        Input.ActionPress(InputActions.HandLeft); Input.ActionPress(InputActions.HandRight);
+        await Frames(40);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 6);
         var mist = c.LastZone;
         bool seenAfter = mb.Sense.CanSee(pb, mb, mb.Eye, mb.Forward, P, out _);
         string why = mb.Sense.Blocked;
-        Check(seenBefore && mist != null && mist.Kind == FieldZoneKind.Mist && !seenAfter && why == "mist",
-            "v5.2 P14. Hoarfrost-first mist (Kinetic then Pyre) between you and a Thrall breaks its sight",
-            $"seen before={seenBefore} zone={mist?.Kind} r={c.LastComboRadius:0.0} after={seenAfter} blocked='{why}'");
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(4);
+        Check(seenBefore && tableMist && c.LastComboName == "Pending" && c.LastSyncHeldPower == Polarity.Kinetic
+              && mist == zoneBefore && seenAfter && why != "mist",
+            "v7.0 Hoarfrost + Pyre does not cast Mist cloud, so a Thrall in front of you still sees you. The old name stays in the historical table",
+            $"seen before={seenBefore} after={seenAfter} blocked='{why}' name={c.LastComboName} newZone={mist != zoneBefore}");
         mb.QueueFree();
-        if (IsInstanceValid(mist)) mist.QueueFree();
         P.Inventory.LoadDefault();
         await Frames(5);
 

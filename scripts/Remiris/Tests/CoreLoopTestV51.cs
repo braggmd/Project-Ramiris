@@ -17,7 +17,7 @@ namespace Remiris.Tests;
 public partial class CoreLoopTest
 {
     // ---------------------------------------------------------------- helpers
-    /// <summary>Charge `first` hand, start the other `lead` frames later, release both together.</summary>
+    /// <summary>Charge `first` hand, start the other `lead` frames later, release both on the same frame. v7.0: that is a cancel, not a pair reaction.</summary>
     async Task CastPair(Hand first, int frames, int lead = 8)
     {
         string a = first == Hand.Left ? InputActions.HandLeft : InputActions.HandRight;
@@ -125,136 +125,114 @@ public partial class CoreLoopTest
             "8 (v5.7). Alt + wheel (left hand): Hoarfrost goes in the left hand, the right keeps Draw (cross-family pair allowed)",
             $"R={Elements.Name(c.SelectedFor(Hand.Right))} L={Elements.Name(c.SelectedFor(Hand.Left))}");
 
-        // --- 10 Thermal: Pyre charged first = explosion, size + damage scale with charge
+        // v7.0: same-family pairs no longer cast the historical reactions. The table names stay. A live release of one hand is Pending, and releasing both inside the tap window cancels.
         await ResetYard();
-        c.SetHands(Polarity.Kinetic, Polarity.Thermal);   // R Pyre, L Hoarfrost
+        c.SetHands(Polarity.Kinetic, Polarity.Thermal);
         await AimFrom(new Vector3(12.5f, 0.05f, 21f), dD.GlobalPosition + Vector3.Up * 0.9f);
-        float hp0 = dD.Health.Current; int dual0 = c.DualCasts;
-        await CastPair(Hand.Right, 75, 4);   // v6.2.1: > 1 s together = HEAVY (explosion is the heavy Thermal sync)
-        float smallR = c.LastComboRadius, smallDmg = hp0 - dD.Health.Current; string smallName = c.LastComboName;
-        await ResetYard();
-        await AimFrom(new Vector3(12.5f, 0.05f, 21f), dD.GlobalPosition + Vector3.Up * 0.9f);
-        hp0 = dD.Health.Current; float eHp0 = dE.Health.Current;
-        await CastPair(Hand.Right, 80, 10);
-        float bigR = c.LastComboRadius, bigDmg = hp0 - dD.Health.Current;
-        Check(smallName == "Thermal explosion" && c.LastComboName == "Thermal explosion" && c.DualCasts == dual0 + 2
-              && bigR >= smallR && bigDmg >= smallDmg * 0.9f && smallDmg > 0f && dE.Health.Current < eHp0 && !c.LastComboDamage.ContainsKey(ally),
-            "10. THERMAL heavy (v6.2.1: > 15 %) -> EXPLOSION: low heavy = small, full charge = big (r 5 m) hitting the neighbour too; allies spared",
-            $"tap r={smallR:0.0} dmg={smallDmg:0.0} | full r={bigR:0.0} dmg={bigDmg:0.0}, DummyE -{eHp0 - dE.Health.Current:0.0}, hurt=[{string.Join(",", c.LastComboDamage.Keys.Select(k => k.Name))}]");
+        float hp0 = dD.Health.Current; float eHp0 = dE.Health.Current;
+        int dual0 = c.DualCasts; int pending0 = c.PendingCasts; int casts0 = c.CastsFired;
+        var zoneBefore = c.LastZone;
+        bool tableThermal = PolarityCaster.SyncFor(Polarity.Kinetic, Polarity.Thermal, true).Name == "Thermal explosion"
+                            && PolarityCaster.SyncFor(Polarity.Kinetic, Polarity.Thermal, false).Name == "Mist cloud";
+        Input.ActionPress(InputActions.HandLeft); Input.ActionPress(InputActions.HandRight);
+        await Frames(80);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 6);
+        bool frostPending = c.LastComboName == "Pending" && c.LastSyncHeldPower == Polarity.Kinetic
+                            && c.PendingCasts == pending0 + 1 && c.DualCasts == dual0 && c.CastsFired == casts0
+                            && Mathf.IsEqualApprox(dD.Health.Current, hp0) && Mathf.IsEqualApprox(dE.Health.Current, eHp0)
+                            && c.LastZone == zoneBefore && !hD.Has(StatusIds.Shrouded);
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(4);
+        Check(tableThermal && frostPending,
+            "v7.0 Hoarfrost + Pyre keeps Thermal explosion and Mist cloud in the historical table only. The hand still held (Hoarfrost) is Pending: no explosion, no mist, no damage",
+            $"table={tableThermal} name={c.LastComboName} held={c.LastSyncHeldPower} pending+{c.PendingCasts - pending0} hp={dD.Health.Current:0}", "powers");
 
-        // --- 10 Thermal: Hoarfrost charged first = mist cloud (stealth)
         await ResetYard();
-        await AimFrom(new Vector3(12.5f, 0.05f, 21f), dD.GlobalPosition + Vector3.Up * 0.9f);
-        P.Lock.Release("test"); bool locked = P.Lock.Acquire();
-        await CastPair(Hand.Left, 6, 4);   // v6.2.1: light Thermal sync
-        await Frames(25);
-        var mist = c.LastZone;
-        bool hidden = mist != null && mist.Kind == FieldZoneKind.Mist && Detection.InMist(dD.GlobalPosition + Vector3.Up) && hD.Has(StatusIds.Shrouded);
-        bool lockLost = locked && !P.Lock.Locked && P.Lock.LastDrop == "lost in mist";
-        await Place(dD.GlobalPosition + new Vector3(0, 0.05f, 1.6f), 0f, 10);
-        bool playerHidden = P.Concealed && Detection.Visibility(P) < 0.5f;
-        Check(c.LastComboName == "Mist cloud" && hidden && lockLost && playerHidden && c.LastComboRadius > 0f,
-            "10. THERMAL light (v6.2.1: <= 15 %) -> MIST CLOUD: hosts inside are shrouded, a lock-on loses them, you are hidden inside (stealth hook: Detection)",
-            $"zone={mist?.Kind} r={c.LastComboRadius:0.0} dummy=[{St(hD)}] lock drop='{P.Lock.LastDrop}' player concealed={P.Concealed}");
-        mist?.QueueFree();
-        await Frames(3);
-
-        // --- 10 Radiant: Volt first = chain lightning (more targets = less each, all stunned) + thunderstorm stub
-        await ResetYard();
-        c.SetHands(Polarity.Luminous, Polarity.Electrostatic);   // R Volt, L Dawnlight
+        c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
         await AimFrom(new Vector3(12.5f, 0.05f, 21f), dD.GlobalPosition + Vector3.Up * 0.9f);
         WeatherHooks.Thunderstorm = true; int sky0 = WeatherHooks.SkyStrikeRequests;
         hp0 = dD.Health.Current; eHp0 = dE.Health.Current;
-        await CastPair(Hand.Right, 6, 4);   // v6.2.1: light Radiant sync
+        hD.ClearAll(); hE.ClearAll();
+        pending0 = c.PendingCasts; dual0 = c.DualCasts; casts0 = c.CastsFired;
+        bool tableRadiant = PolarityCaster.SyncFor(Polarity.Luminous, Polarity.Electrostatic, false, Polarity.Electrostatic).Name == "Chain lightning"
+                            && PolarityCaster.SyncFor(Polarity.Luminous, Polarity.Electrostatic, true, Polarity.Electrostatic).Name == "Lightning Strike";
+        Input.ActionPress(InputActions.HandLeft); Input.ActionPress(InputActions.HandRight);
+        await Frames(40);
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 6);
         WeatherHooks.Thunderstorm = false;
-        int struck = c.LastStruck.Count;
-        Check(c.LastComboName == "Chain lightning" && struck == 2 && c.LastStruck.Contains(dD) && c.LastStruck.Contains(dE) && !c.LastStruck.Contains(ally)
-              && Near(c.LastBoltEach, c.LastShockTotal / 2f, 0.01f) && Near(hp0 - dD.Health.Current, c.LastBoltEach, 0.5f) && hD.IsStunned && hE.IsStunned
-              && WeatherHooks.SkyStrikeRequests == sky0 + 1,
-            "10. RADIANT light (v6.2.1: <= 15 %) -> CHAIN LIGHTNING jumps to the 2nd dummy (no metal), total split evenly, both fully stunned; thunderstorm sky-strike hook fires",
-            $"struck={struck} total={c.LastShockTotal:0.0} each={c.LastBoltEach:0.0} D-{hp0 - dD.Health.Current:0.0} E-{eHp0 - dE.Health.Current:0.0} stun D={hD.IsStunned} E={hE.IsStunned} sky+{WeatherHooks.SkyStrikeRequests - sky0}");
-        float twoEach = c.LastBoltEach;
-        // one target alone takes the whole bolt
-        await ResetYard();
-        Home(dE, homeE + new Vector3(30f, 0f, 0f));
-        await Frames(2);
-        await AimFrom(new Vector3(12.5f, 0.05f, 21f), dD.GlobalPosition + Vector3.Up * 0.9f);
-        await CastPair(Hand.Right, 6, 4);
-        Check(c.LastStruck.Count == 1 && c.LastBoltEach > twoEach * 1.9f,
-            "10. Chain lightning: fewer targets = more damage each (1 target takes the full bolt)", $"1 target each={c.LastBoltEach:0.0} vs 2 targets each={twoEach:0.0}");
-        Home(dE, homeE);
+        bool voltPending = tableRadiant && c.LastComboName == "Pending" && c.LastSyncHeldPower == Polarity.Electrostatic
+                           && c.PendingCasts == pending0 + 1 && c.DualCasts == dual0 && c.CastsFired == casts0
+                           && c.LastStruck.Count == 0 && !hD.IsStunned && !hE.IsStunned
+                           && Mathf.IsEqualApprox(dD.Health.Current, hp0) && WeatherHooks.SkyStrikeRequests == sky0;
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(4);
+        Check(voltPending,
+            "v7.0 Held Volt against Dawnlight is Pending. Chain lightning does not jump, stun, or call a sky strike. Those names stay in the historical table",
+            $"name={c.LastComboName} struck={c.LastStruck.Count} stun={hD.IsStunned}/{hE.IsStunned} sky+{WeatherHooks.SkyStrikeRequests - sky0}", "powers");
 
-        // --- 10 Radiant: Dawnlight first = Lightstep teleport (line of sight)
         await ResetYard();
         var floorPt = new Vector3(4f, 0f, 30f);
         await AimFrom(new Vector3(4f, 0.05f, 44f), floorPt);
+        c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
         var from = P.GlobalPosition;
-        await CastPair(Hand.Left, 80, 10);   // left = Dawnlight
-        await Frames(5);
-        Check(c.LastComboName == "Lightning Strike" && Flat(P.GlobalPosition - from).Length() < 0.5f,
-            "10. RADIANT heavy (v6.2.1, Oriid pt87u) = LIGHTNING STRIKE, so Lightstep is no longer reachable from the Radiant sync (Lightstep parked in code, flagged for Oriid)",
-            $"from {from} to {P.GlobalPosition} (aim {floorPt}) msg='{c.LastMessage}'");
-        // ... or to the locked target
-        await ResetYard();
-        await AimFrom(new Vector3(12.5f, 0.05f, 30f), dD.GlobalPosition + Vector3.Up);
-        P.Lock.Release("test"); bool lk = P.Lock.Acquire();
-        P.AimAt(dD.GlobalPosition + new Vector3(4f, 3f, 0f)); await Frames(1);
-        await CastPair(Hand.Left, 80, 10);
-        await Frames(3);
-        float toDummy = Flat(P.GlobalPosition - dD.GlobalPosition).Length();
-        Check(lk && c.LastComboName == "Lightning Strike" && c.LastStruck.Contains(dD),
-            "10/11. LIGHTNING STRIKE with lock-on: strikes the locked target (v6.2.1; was Lightstep)", $"dist to dummy={toDummy:0.0} msg='{c.LastMessage}'");
-        P.Lock.Release("test");
+        hp0 = dD.Health.Current;
+        Input.ActionPress(InputActions.HandLeft); Input.ActionPress(InputActions.HandRight);
+        await Frames(110);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 6);
+        bool aimed = c.LastComboName == "Aimed teleport" && c.LastSyncHeavy && c.LastSyncHeldPower == Polarity.Luminous
+                     && Flat(P.GlobalPosition - from).Length() > 1f && Mathf.IsEqualApprox(dD.Health.Current, hp0);
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(4);
+        Check(aimed,
+            "v7.0 Held Dawnlight past a 3s pool aims the teleport. It is not Lightning Strike and it does not hit the dummy",
+            $"name={c.LastComboName} moved={Flat(P.GlobalPosition - from).Length():0.0} hp={dD.Health.Current:0} msg='{c.LastMessage}'", "powers");
 
-        // --- 10 Gravitic: Draw first = collapse then repel
         await ResetYard();
         var g1 = _main.GetNode<RigidBody3D>("Props/CrateGrav1"); var g2 = _main.GetNode<RigidBody3D>("Props/CrateGrav2");
         var g1Home = g1.GlobalPosition; var g2Home = g2.GlobalPosition;
         var mid = (g1.GlobalPosition + g2.GlobalPosition) * 0.5f; mid.Y = 0f;
-        c.SetHands(Polarity.Resonant, Polarity.Gravitational);  // R Draw, L Thrum
+        c.SetHands(Polarity.Resonant, Polarity.Gravitational);
         await AimFrom(new Vector3(mid.X, 0.05f, mid.Z + 9f), mid);
         float gap0 = g1.GlobalPosition.DistanceTo(g2.GlobalPosition);
-        await CastPair(Hand.Right, 75, 6);   // v6.2.1: heavy Gravitic
-        var cf = c.LastComboField;
-        float minGap = gap0; bool sawBlast = false; float pullAt = 0f;
-        for (int i = 0; i < 90; i++)
-        {
-            await Frame();
-            if (cf != null && IsInstanceValid(cf) && cf.Blasted && !sawBlast) { sawBlast = true; pullAt = minGap; }
-            if (!sawBlast) minGap = Mathf.Min(minGap, g1.GlobalPosition.DistanceTo(g2.GlobalPosition));
-        }
-        float after = g1.GlobalPosition.DistanceTo(g2.GlobalPosition);
-        Check(c.LastComboName == "Gravity collapse" && sawBlast && minGap < gap0 - 0.4f && after > minGap + 1f,
-            "10. GRAVITIC heavy (v6.2.1) -> COLLAPSE (crates drawn together) then explosive REPEL (thrown apart)",
-            $"gap {gap0:0.0} -> collapsed {minGap:0.0} -> after blast {after:0.0} m");
-        await Frames(30);
-        Home(g1, g1Home); Home(g2, g2Home);
-        await ResetYard();
-        await AimFrom(new Vector3(mid.X, 0.05f, mid.Z + 9f), mid);
-        await CastPair(Hand.Left, 6, 4);   // v6.2.1: light Gravitic sync
-        cf = c.LastComboField;
-        bool blastFirst = cf != null && cf.Blasted && cf.BlastAge < 0.05f;
+        var fieldBefore = c.LastComboField;
+        pending0 = c.PendingCasts; dual0 = c.DualCasts;
+        bool tableGrav = PolarityCaster.SyncFor(Polarity.Gravitational, Polarity.Resonant, true).Name == "Gravity collapse"
+                         && PolarityCaster.SyncFor(Polarity.Gravitational, Polarity.Resonant, false).Name == "Recoil burst";
+        Input.ActionPress(InputActions.HandLeft); Input.ActionPress(InputActions.HandRight);
+        await Frames(80);
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 6);
         await Frames(20);
-        bool wellAfter = cf != null && IsInstanceValid(cf) && cf.Well != null;
-        Check(c.LastComboName == "Recoil burst" && blastFirst && wellAfter,
-            "10. GRAVITIC light (v6.2.1) -> RECOIL BURST (GW proposal): blast out first, then a well drags things back",
-            $"blast at {cf?.BlastAge:0.00}s well spawned={wellAfter}");
-        await Frames(90);
+        float gapAfter = g1.GlobalPosition.DistanceTo(g2.GlobalPosition);
+        bool drawPending = tableGrav && c.LastComboName == "Pending" && c.LastSyncHeldPower == Polarity.Gravitational
+                           && c.PendingCasts == pending0 + 1 && c.DualCasts == dual0
+                           && c.LastComboField == fieldBefore && Mathf.Abs(gapAfter - gap0) < 0.35f;
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(4);
+        Check(drawPending,
+            "v7.0 Held Draw against Thrum is Pending. Gravity collapse does not pull the crates and Recoil burst does not spawn. The names stay in the historical table",
+            $"name={c.LastComboName} gap {gap0:0.00}->{gapAfter:0.00} fieldChanged={c.LastComboField != fieldBefore}", "powers");
         Home(g1, g1Home); Home(g2, g2Home);
 
-        // --- window rules kept from v5: 0.1 s apart still a combo, 0.5 s apart two single casts
         await ResetYard();
         c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
         await AimFrom(new Vector3(12.5f, 0.05f, 21f), dD.GlobalPosition + Vector3.Up * 0.9f);
-        dual0 = c.DualCasts;
+        dual0 = c.DualCasts; pending0 = c.PendingCasts; casts0 = c.CastsFired;
         await CastBoth(80, gap: 6);
-        bool win = c.DualCasts == dual0 + 1 && c.LastDual == "combo" && c.LastComboName == "Lightning Strike";   // v6.2.1: long hold = heavy
+        bool cancelled = c.DualCasts == dual0 && c.PendingCasts == pending0 && c.CastsFired == casts0 && c.LastCastNote == "dual release cancelled";
         await ResetYard();
-        int cf0 = c.CastsFired; dual0 = c.DualCasts;
+        c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
+        await AimFrom(new Vector3(12.5f, 0.05f, 21f), dD.GlobalPosition + Vector3.Up * 0.9f);
+        dual0 = c.DualCasts; pending0 = c.PendingCasts; casts0 = c.CastsFired;
         await CastBoth(80, gap: 30);
-        Check(win && c.DualCasts == dual0 + 1 && c.CastsFired == cf0 + 1 && c.LastDual == "combo",
-            "Pair combo on dual release (v6.2.1, Oriid: 0.1 s or 0.5 s apart both = ONE sync fired by the held hand on the first release, never two solo casts); long hold = heavy Lightning Strike",
-            $"window combo={win} late: casts+{c.CastsFired - cf0} duals+{c.DualCasts - dual0}");
+        bool staggered = c.LastComboName == "Pending" && c.LastSyncHeldPower == Polarity.Electrostatic
+                         && c.PendingCasts == pending0 + 1 && c.DualCasts == dual0 && c.CastsFired == casts0;
+        Check(cancelled && staggered,
+            "v7.0 Releasing both hands inside the tap window cancels. Releasing the second hand after that window fires the hand that was still held, once, as Pending when that power has no approved dual",
+            $"cancel={cancelled} note='{c.LastCastNote}' staggered name={c.LastComboName} held={c.LastSyncHeldPower} casts+{c.CastsFired - casts0}", "powers");
 
         await ResetYard();
         P.Inventory.LoadDefault();
@@ -273,7 +251,7 @@ public partial class CoreLoopTest
         P.Stamina.Refill();
         await Frames(5);
         Check(GameSettings.SprintMode == ActivationMode.Toggle && GameSettings.EmbodiedMode == ActivationMode.Toggle && GameSettings.PrimaryHand == Hand.Right
-              && P.Hud.TitleText.Contains(GameTitle.Build) && GameTitle.Build.StartsWith("v6.2.") && ((string)ProjectSettings.GetSetting("application/config/name")).Contains(GameTitle.Build),
+              && P.Hud.TitleText.Contains(GameTitle.Build) && GameTitle.Build == "v7.0" && ((string)ProjectSettings.GetSetting("application/config/name")).Contains(GameTitle.Build),
             "v5.1 defaults: sprint Toggle, Embodiment Toggle, primary hand Right; HUD + window title say the current build (GameTitle.Build)",
             $"sprint={GameSettings.SprintMode} emb={GameSettings.EmbodiedMode} hand={GameSettings.PrimaryHand} title='{P.Hud.TitleText}'");
 
@@ -433,9 +411,13 @@ public partial class CoreLoopTest
         float at09 = P.Caster.ChargeFor(Hand.Right);
         await Frames(8);
         float at103 = P.Caster.ChargeFor(Hand.Right);
+        bool holding = P.Caster.IsChargingHand(Hand.Right);
         P.Caster.CancelCharge(); Input.ActionRelease(InputActions.HandRight); await Frames(5);
-        Check(Constants.PolarityChargeTime < 1.2f && Near(Constants.PolarityChargeTime, 1.0f, 0.001f) && at09 < 1f && at09 > 0.85f && at103 >= 0.999f,
-            "5. Full charge takes 1.0 s (v5: 1.2 s)", $"charge after 0.9 s {at09:0.00}, after 1.03 s {at103:0.00}");
+        Check(Near(Constants.PolarityChargeTime, 1.0f, 0.001f) && Near(Constants.SingleChargeCap, 3f, 0.001f)
+              && Near(at09, 0.9f / Constants.SingleChargeCap, 0.04f) && Near(at103, 1.03f / Constants.SingleChargeCap, 0.04f)
+              && at103 < 0.5f && holding,
+            "v7.0 The hand circle fills across the 3s cap, so 0.9s is about 30% and 1.0s is not full. It does not fire while still held. Weapon charge time stays 1.0s",
+            $"circle after 0.9s {at09:0.00}, after 1.03s {at103:0.00}, holding={holding}");
 
         // ---- 6: ranges
         float rT = PolarityCaster.RangeOf(Polarity.Thermal), rG = PolarityCaster.RangeOf(Polarity.Resonant), rR = PolarityCaster.RangeOf(Polarity.Luminous);
