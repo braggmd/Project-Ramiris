@@ -40,6 +40,13 @@ public partial class SceneSwitcher : Node
 
     public override void _Input(InputEvent e) => InputDevice.Note(e);   // v5.6: last-used device for the HUD prompts
 
+    public override void _Process(double delta)
+    {
+        DisplayPreview.Tick((float)delta);
+        if (!DisplayPreview.Active) GameOptions.FollowMonitor();
+        InputDevice.Tick((float)delta);
+    }
+
     public override void _UnhandledInput(InputEvent e)
     {
         if (e.IsActionPressed(InputActions.LoadPlaza)) Load(PlazaPath);

@@ -53,6 +53,16 @@ public partial class HotkeyRadial : Control
     public int Close() { if (!IsOpen) return -1; IsOpen = false; Visible = false; return Hovered; }
     public void Feed(Vector2 rel) { if (!IsOpen) return; Pointer += rel; if (Pointer.Length() > OuterRadius) Pointer = Pointer.Normalized() * OuterRadius; QueueRedraw(); }
     public void Point(Vector2 stick) { if (!IsOpen) return; Pointer = stick.LimitLength(1f) * OuterRadius; QueueRedraw(); }
+
+    /// <summary>v6.2.10: D-pad steps the highlighted hotkey (weapons and powers live on this wheel).</summary>
+    public void Step(int dir)
+    {
+        if (!IsOpen || dir == 0) return;
+        int cur = Hovered < 0 ? 0 : Hovered;
+        int next = ((cur + dir) % N + N) % N;
+        Pointer = DirectionOf(next) * (OuterRadius * 0.72f);
+        QueueRedraw();
+    }
     public override void _Process(double delta) { if (IsOpen) QueueRedraw(); }
 
     public override void _Draw()

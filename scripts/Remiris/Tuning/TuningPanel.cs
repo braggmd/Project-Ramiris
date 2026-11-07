@@ -30,6 +30,8 @@ public partial class TuningPanel : CanvasLayer
     string _filterCat = "";
     bool _powersMode;
     public bool PowersMode => _powersMode;
+    /// <summary>v6.2.10: whole tuning menu, proportional to a 1024×576 frame (x 496–886, y 50–516). Not a pixel lock.</summary>
+    public const float RegionLeft = 496f / 1024f, RegionTop = 50f / 576f, RegionRight = 886f / 1024f, RegionBottom = 516f / 576f;
     static readonly Color ColBlue = new("40C8FF");
     static readonly Color ColAmber = new("FFB030");
     static readonly Color ColRed = new("FF4040");
@@ -95,6 +97,7 @@ public partial class TuningPanel : CanvasLayer
         RebuildRows();
         RefreshValues();
         _status.Text = $"Tuning  {GameTitle.Build}  ·  Powers tab  ·  {LiveTuning.ChangedKeys().Count()} changed";
+        FocusFirst();
     }
 
     public void OpenFiltered(string wingOrCategory)
@@ -119,6 +122,23 @@ public partial class TuningPanel : CanvasLayer
         RebuildRows();
         RefreshValues();
         _status.Text = $"Tuning  {GameTitle.Build}  ·  filter={(string.IsNullOrEmpty(_filterCat) ? (string.IsNullOrEmpty(wingOrCategory) ? "All" : wingOrCategory) : _filterCat)}  ·  {LiveTuning.ChangedKeys().Count()} changed";
+        FocusFirst();
+    }
+
+    void FocusFirst()
+    {
+        var first = _root?.FindChildren("*", "Button", true, false).OfType<Button>().FirstOrDefault(b => b.IsVisibleInTree());
+        first?.GrabFocus();
+    }
+
+    public override void _Input(InputEvent e)
+    {
+        if (!IsOpen) return;
+        if (PadMap.IsMenuBack(e) || e.IsActionPressed("ui_cancel"))
+        {
+            Close();
+            GetViewport().SetInputAsHandled();
+        }
     }
 
     static string WingToCategory(string wing)
@@ -153,7 +173,7 @@ public partial class TuningPanel : CanvasLayer
         _rowAmber = RowStyle("f2_row_amber.png");
         _rowRed = RowStyle("f2_row_red.png");
 
-        _root = new PanelContainer { Visible = false, Name = "TuningPanelRoot" };
+        _root = new PanelContainer { Visible = false, Name = "TuningPanelRoot", MouseFilter = Control.MouseFilterEnum.Stop, ClipContents = true };
         var panelTex = GD.Load<Texture2D>(PlateDir + "f2_panel_9slice_32px_margin.png");
         var sb = new StyleBoxTexture
         {
@@ -163,9 +183,8 @@ public partial class TuningPanel : CanvasLayer
         sb.SetContentMarginAll(18);
         // hologram 9-slice plate (transparent PNG)
         _root.AddThemeStyleboxOverride("panel", sb);
-        _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterRight);
-        _root.OffsetLeft = -940; _root.OffsetRight = -20; _root.OffsetTop = -300; _root.OffsetBottom = 300;
-        _root.CustomMinimumSize = new Vector2(900, 580);
+        _root.AnchorLeft = RegionLeft; _root.AnchorTop = RegionTop; _root.AnchorRight = RegionRight; _root.AnchorBottom = RegionBottom;
+        _root.OffsetLeft = 6; _root.OffsetTop = 6; _root.OffsetRight = -6; _root.OffsetBottom = -6;
         AddChild(_root);
 
         var outer = new VBoxContainer(); outer.AddThemeConstantOverride("separation", 8);
@@ -223,7 +242,7 @@ public partial class TuningPanel : CanvasLayer
             Btn(cats, $"Rst {cat}", () => { LiveTuning.ResetCategory(cat, "menu"); RefreshValues(); });
         }
 
-        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(0, 380), SizeFlagsVertical = Control.SizeFlags.ExpandFill, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        var scroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         outer.AddChild(scroll);
         _rowsHost = new VBoxContainer(); _rowsHost.AddThemeConstantOverride("separation", 4);
         _rowsHost.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;

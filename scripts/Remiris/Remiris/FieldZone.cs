@@ -20,6 +20,8 @@ public partial class FieldZone : Node3D
     public float Radius;
     public float Lifetime;
     public float Age { get; private set; }
+    /// <summary>v6.2.10: a sustained dual keeps the field alive until the inputs release.</summary>
+    public bool HeldOpen;
     public int BodiesAffected => _touched.Count;
     public Node Owner3D;            // caster body, excluded from effects
     public bool SparesAllies;       // v5 Sanctuary pulse: never pushes "ally" bodies
@@ -126,7 +128,8 @@ public partial class FieldZone : Node3D
     {
         float d = (float)delta;
         Age += d;
-        if (Age >= Lifetime) { QueueFree(); return; }
+        if (HeldOpen) { if (Lifetime < Age + 1f) Lifetime = Age + 5f; }
+        else if (Age >= Lifetime) { QueueFree(); return; }
         float fade = 1f - Mathf.Clamp((Age - Lifetime + 0.5f) / 0.5f, 0f, 1f);
         if (_light != null && Kind != FieldZoneKind.LuminousShroud) _light.LightEnergy = (Kind == FieldZoneKind.LuminousFlare ? 8f : 2.5f) * fade;
 

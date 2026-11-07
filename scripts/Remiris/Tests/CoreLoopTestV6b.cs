@@ -26,11 +26,12 @@ public partial class CoreLoopTest
         bool pad = PadOn(InputActions.Stealth, Godot.JoyButton.RightShoulder) && !PadOn(InputActions.Stealth, Godot.JoyButton.LeftShoulder)
                    && PadOn(InputActions.PolarityRadial, Godot.JoyButton.LeftShoulder) && !PadOn(InputActions.PolarityRadial, Godot.JoyButton.DpadUp)
                    && PadOn(InputActions.LockOn, Godot.JoyButton.RightStick) && !PadOn(InputActions.Duck, Godot.JoyButton.RightStick)
-                   && PadOn(InputActions.HotkeyWheelToggle, Godot.JoyButton.DpadUp) && PadOn(InputActions.HotkeyRadial, Godot.JoyButton.DpadDown)
+                   && !PadOn(InputActions.HotkeyWheelToggle, Godot.JoyButton.DpadUp) && !PadOn(InputActions.HotkeyRadial, Godot.JoyButton.DpadDown)
+                   && PadOn(InputActions.PolaritySide, Godot.JoyButton.DpadDown)
                    && InputActions.ChargeCancel == InputActions.Stealth;
         bool kb = KeyOn(InputActions.Stealth, Key.Ctrl) && KeyOn(InputActions.LockOn, Key.T) && KeyOn(InputActions.Duck, Key.C) && KeyOn(InputActions.PolarityRadial, Key.R);
         Check(pad && kb && PadMap.Buttons.Count >= 5,
-            "v6 5 / t75u. Pad remap from ONE table (Core/PadMap.cs): LB = power wheel, RB = stealth key (hold stealth / tap cancel / double tap crouch / parry + block), R3 = lock-on, D-pad up = hotkey wheel toggle (D-pad down hold kept); keyboard Ctrl / T / C / R unchanged",
+            "v6 5 / t75u / v6.2.10. Pad remap from ONE table (Core/PadMap.cs): LB = power wheel, RB = stealth key, R3 = lock-on; D-pad up is unbound and D-pad down is polarity swap (not the hotkey wheel); keyboard Ctrl / T / C / R unchanged",
             $"pad={pad} keyboard={kb}", "input");
 
         // ---- 5. Tight charge holds indefinitely with no stamina drain; RB / Ctrl tap cancels free
@@ -105,19 +106,16 @@ public partial class CoreLoopTest
             $"locked {first?.Name}, flick -> {(switched ? other.Name : "no switch")}, second flick inside cooldown ignored={cooled}", "input");
         dl.QueueFree(); dr.QueueFree();
 
-        // ---- D-pad up toggles the hotkey wheel; A / RT picks and closes
+        // v6.2.10: D-pad up has no assignment. Z still holds the hotkey wheel.
         await JoyButton(Godot.JoyButton.DpadUp, true); await JoyButton(Godot.JoyButton.DpadUp, false); await Frames(2);
-        bool opened = P.Hud.Hotkeys.IsOpen;
-        await JoyButton(Godot.JoyButton.DpadUp, true); await JoyButton(Godot.JoyButton.DpadUp, false); await Frames(2);
-        bool closed = !P.Hud.Hotkeys.IsOpen;
-        await JoyButton(Godot.JoyButton.DpadUp, true); await JoyButton(Godot.JoyButton.DpadUp, false); await Frames(2);
-        bool reopened = P.Hud.Hotkeys.IsOpen;
-        Input.ParseInputEvent(new InputEventAction { Action = InputActions.Jump, Pressed = true }); await Frames(2);
-        Input.ParseInputEvent(new InputEventAction { Action = InputActions.Jump, Pressed = false }); await Frames(2);
-        bool pickCloses = !P.Hud.Hotkeys.IsOpen;
-        Check(opened && closed && reopened && pickCloses,
-            "v6 t75u. D-pad up is a TOGGLE for the hotkey wheel: press = open, press again = close; picking an entry (A / RT / LMB) closes it",
-            $"open={opened} close={closed} reopen={reopened} pick closes={pickCloses}", "input");
+        bool dpadUpIdle = !P.Hud.Hotkeys.IsOpen && !P.Embodied.Active;
+        await SendAction(InputActions.HotkeyRadial, true); await Frames(2);
+        bool zOpen = P.Hud.Hotkeys.IsOpen;
+        await SendAction(InputActions.HotkeyRadial, false); await Frames(2);
+        bool zClosed = !P.Hud.Hotkeys.IsOpen;
+        Check(dpadUpIdle && zOpen && zClosed,
+            "v6.2.10. D-pad up does not open the hotkey wheel or toggle embodiment; hold Z still opens the hotkey wheel and release closes it",
+            $"dpad up idle={dpadUpIdle} Z open={zOpen} Z close={zClosed}", "input");
         inv.LoadDefault(); c.ResetSets(); await Place(new Vector3(0f, 0.05f, 30f), 0f, 5);
     }
 

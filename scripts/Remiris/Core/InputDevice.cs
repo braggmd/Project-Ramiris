@@ -1,4 +1,5 @@
 using Godot;
+using Remiris.Shared;
 
 namespace Remiris.Core;
 
@@ -13,6 +14,10 @@ public static class InputDevice
     public static Kind Current => Force ?? Last;
     public static int Switches { get; private set; }
     public const float StickDeadzone = 0.35f;
+    static ulong _nowMs, _switchedAt;
+    static bool _haveSwitch;
+    /// <summary>Advances the quiet-window clock. SceneSwitcher calls this every frame.</summary>
+    public static void Tick(float d) { _nowMs += (ulong)Mathf.Max(0f, d * 1000f); }
     public static event System.Action<Kind> Changed;
 
     public static string Suffix => Current switch { Kind.Xbox => "xbox", Kind.PlayStation => "ps", _ => "kb" };
@@ -34,12 +39,16 @@ public static class InputDevice
             InputEventJoypadMotion jm when Mathf.Abs(jm.AxisValue) > StickDeadzone => PadKind(jm.Device),
             _ => null,
         };
-        if (k == null || k == Last) return;
-        Last = k.Value; Switches++;
+        if (k == null) return;
+        bool noisy = e is InputEventMouseMotion or InputEventJoypadMotion;
+        if (k == Last) { if (!noisy) { _switchedAt = _nowMs; _haveSwitch = true; } return; }
+        // A button or key switches at once. Stick drift and mouse look do not bounce the prompts right after the other device was used.
+        if (noisy && _haveSwitch && _nowMs - _switchedAt < (ulong)(Constants.InputDeviceQuiet * 1000f)) return;
+        Last = k.Value; _switchedAt = _nowMs; _haveSwitch = true; Switches++;
         Changed?.Invoke(Last);
     }
     static Kind PadKind(int device) => IsPlayStationName(Input.GetJoyName(device)) ? Kind.PlayStation : Kind.Xbox;
-    public static void Reset() { Last = Kind.Keyboard; Force = null; }
+    public static void Reset() { Last = Kind.Keyboard; Force = null; _haveSwitch = false; _switchedAt = 0; Switches = 0; }
 
     // ---- HUD kit v3.2 prompt map: action -> (keyboard, xbox, playstation) button names in hud_prompt_<action>_<dev>_<button>.png
     public static readonly System.Collections.Generic.Dictionary<string, (string kb, string xbox, string ps)> PromptButtons = new()

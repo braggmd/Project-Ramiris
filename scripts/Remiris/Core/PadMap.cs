@@ -9,12 +9,17 @@ namespace Remiris.Core;
 /// and the game, the prompts' fallback and the tests follow (applied at startup before the user's saved overrides;
 /// project.godot carries the same defaults).
 ///   LB (L1)  = power wheel          (was D-pad up)
-///   D-pad up = hotkey wheel TOGGLE (press open / press close; A / RT picks). D-pad down hold still opens it (judgement call)
 ///   RB (R1)  = stealth key: hold = stealth (slow) / in combat tap = parry, hold = block / tap while charging = cancel /
 ///              double tap = crouch
 ///   R3       = lock-on (+ magnet; right-stick flick switches target)
 ///   Crouch   = double tap RB; prone = double tap RB and HOLD the second tap. No Offense / Defense toggle (hold RB = block).
-/// Keyboard is unchanged: Left Ctrl = stealth key, T = lock-on, C = crouch, R = power wheel.
+/// v6.2.10 (chords are read in the player, not as solo InputMap buttons, so a modifier does not also fire the other action):
+///   D-pad left / right = cycle the power or hotkey wheel (D-pad down reverses which way is which)
+///   D-pad down = polarity swap + reverse the cycle until pressed again
+///   D-pad up = unbound. Triangle / Y alone = unbound
+///   L1 + Triangle, only while the power wheel is held open = inventory
+///   R1 + Triangle = embodiment toggle
+/// Keyboard is unchanged: Left Ctrl = stealth key, T = lock-on, C = crouch, R = power wheel, F = embodied, Tab = inventory, G / MMB = polarity swap, Z = hotkey wheel.
 /// v6.2.4 menus: Circle/Xbox B = confirm, Cross/Xbox A = back (PadMap.MenuConfirm / MenuBack). Jump stays A.
 /// </summary>
 public static class PadMap
@@ -25,7 +30,8 @@ public static class PadMap
         [InputActions.Stealth]        = new[] { JoyButton.RightShoulder },
         [InputActions.LockOn]         = new[] { JoyButton.RightStick },
         [InputActions.Duck]           = new JoyButton[0],
-        [InputActions.HotkeyWheelToggle] = new[] { JoyButton.DpadUp },   // t75u: toggle (D-pad down hold still opens it too)
+        // v6.2.10: D-pad up is unbound. The hotkey wheel stays on Z (keyboard). The toggle action remains for a later rebind.
+        [InputActions.HotkeyWheelToggle] = new JoyButton[0],
     };
     /// <summary>Buttons deliberately left free until Oriid assigns them.</summary>
     public static readonly JoyButton[] Unbound = { };

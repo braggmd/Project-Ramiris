@@ -26,6 +26,8 @@ public partial class AquaField : Node3D
     public float Radius = 4f, Lifetime = 4f;
     public Node3D Owner3D;
     public float Age { get; private set; }
+    /// <summary>v6.2.10: stay up while both hands hold a sustained sync.</summary>
+    public bool HeldOpen;
     public int Scalds { get; private set; }
     public int Slips { get; private set; }
     public int FrozenOnForm { get; private set; }
@@ -98,10 +100,12 @@ public partial class AquaField : Node3D
     {
         float d = (float)delta;
         Age += d; _tick += d; _slipT += d;
-        float fade = Mathf.Clamp(1f - Age / Lifetime, 0f, 1f);
+        if (HeldOpen && Lifetime < Age + 1f) Lifetime = Age + 5f;
+        if (Mist != null && GodotObject.IsInstanceValid(Mist)) Mist.HeldOpen = HeldOpen;
+        float fade = Mathf.Clamp(1f - Age / Mathf.Max(0.05f, Lifetime), 0f, 1f);
         _mat.AlbedoColor = new Color(_mat.AlbedoColor, (Kind == AquaFieldKind.BlackIce ? 0.85f : 0.5f) * Mathf.Clamp(fade * 3f, 0f, 1f));
         if (Kind == AquaFieldKind.Maelstrom) _vis.RotateY(d * 4f);
-        if (Age >= Lifetime) { QueueFree(); return; }
+        if (!HeldOpen && Age >= Lifetime) { QueueFree(); return; }
         switch (Kind)
         {
             case AquaFieldKind.SteamVeil when _tick >= 0.5f:

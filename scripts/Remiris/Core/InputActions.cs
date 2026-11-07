@@ -27,17 +27,17 @@ public static class InputActions
     /// <summary>v4 names kept as aliases.</summary>
     public const string Attack = HandLeft;
     public const string PolarityCast = HandRight;
-    public const string PolaritySide = "PolaritySide";     // v5.7: MMB / G / D-pad left = polarity swap (hands swap powers)
+    public const string PolaritySide = "PolaritySide";     // v6.2.10: MMB / G / D-pad down = polarity swap (D-pad down also reverses the wheel cycle)
     public const string PairNext = "PairNext";             // v5.7: mouse wheel up = next power for the right hand (Alt: left)
     public const string PairPrev = "PairPrev";             // v5.7: mouse wheel down
     public const string LeftHandMod = "LeftHandMod";       // Alt: the mouse wheel acts on the left hand
     public const string PolarityRadial = "PolarityRadial"; // hold R / LB (v6 t75u; D-pad up now unbound): power wheel
-    /// <summary>v6 (Oriid t75u): D-pad up toggles the hotkey wheel (bound in Core/PadMap.cs).</summary>
+    /// <summary>v6.2.10: no default pad button (D-pad up is unbound). Keyboard has no toggle; Z holds the hotkey wheel.</summary>
     public const string HotkeyWheelToggle = "HotkeyWheelToggle";
-    public const string HotkeyRadial = "HotkeyRadial";     // v5.7: hold Z / D-pad down: hotkey wheel (1-9)
+    public const string HotkeyRadial = "HotkeyRadial";     // v6.2.10: hold Z (keyboard). D-pad down is polarity swap.
     public const string Dodge = "Dodge";                   // v5.7: Q / pad B - tap + direction = dodge, hold + trigger = two-hand
     public static string Hotkey(int i) => $"Hotkey{i}";    // v5.7: keys 1-9 (stance keys 1-4 removed)
-    public const string Embodied = "Embodied";             // v5.7: F / D-pad right (moved off LB)
+    public const string Embodied = "Embodied";             // v6.2.10: F, or R1 + Triangle (D-pad right cycles the wheel)
     public const string LockOn = "LockOn";                 // T / R3 (v6 t75u; kid too)
     /// <summary>v6 (Oriid t75u, supersedes t74u): a tap of the stealth key (RB / Left Ctrl) while a weapon or power charge
     /// is held cancels it at no cost.</summary>
@@ -55,7 +55,7 @@ public static class InputActions
     public const string ToggleHelp = "ToggleHelp";
     public const string ReleaseMouse = "ReleaseMouse";     // v5.6: Pause / back (Esc / pad Start)
     public const string Pause = ReleaseMouse;
-    public const string Inventory = "Inventory";           // Tab / pad Y (v5.7)
+    public const string Inventory = "Inventory";           // Tab, or L1 + Triangle while the power wheel is held open (v6.2.10)
     public const string ToggleShake = "ToggleShake";       // F7
     public const string Prologue = "Prologue";             // v5.2: F8 start / stop the powerless-child Prologue in the plaza
     public const string LoadPlaza = "LoadPlaza";           // F5

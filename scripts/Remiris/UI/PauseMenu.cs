@@ -11,7 +11,8 @@ public partial class PauseMenu : CanvasLayer
 {
     Control _root, _main, _confirm;
     Label _foot, _saveWhy;
-    public Button Resume, SaveGame, LoadGame, Settings, QuitToTitle, ConfirmYes, ConfirmNo;
+    public Button Resume, SaveGame, LoadGame, Settings, QuitToTitle, ConfirmYes, ConfirmNo, ConfirmDesktop;
+    public int DesktopQuits { get; private set; }
     public SaveSlotsScreen Slots { get; private set; }
     public SkillsPage SkillsUi { get; private set; }
     public Button SkillsButton, TestGrounds;
@@ -44,25 +45,29 @@ public partial class PauseMenu : CanvasLayer
         SkillsButton = Add("SKILLS", () => SkillsUi?.Open());   // v6 skills / attributes page
         TestGrounds = Add("TEST GROUNDS", () => { _root.Visible = false; GetTree().Paused = false; SceneSwitcher.GoTestGrounds(GetTree()); });   // v6.2.1 (Oriid t97u)
         Settings = Add("SETTINGS", () => SettingsUi?.Open());
-        QuitToTitle = Add("QUIT TO TITLE", () => { _confirm.Visible = true; ConfirmNo.GrabFocus(); });
+        QuitToTitle = Add("QUIT SESSION", () => OpenQuit());
         _foot = UiKit.Text("", 20, UiKit.GoldDim, false, HorizontalAlignment.Center);
         _main.AddChild(_foot);
-        _main.AddChild(UiKit.Text("Quit to Title asks first: unsaved progress since the last checkpoint is lost.", 17, UiKit.Muted, false, HorizontalAlignment.Center));
+        _main.AddChild(UiKit.Text("Quit Session asks first: unsaved progress since the last checkpoint is lost.", 17, UiKit.Muted, false, HorizontalAlignment.Center));
         // confirm
         _confirm = new Control { Visible = false, MouseFilter = Control.MouseFilterEnum.Stop };
         _confirm.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         var dim = new ColorRect { Color = new Color(0, 0, 0, 0.6f) }; dim.SetAnchorsPreset(Control.LayoutPreset.FullRect); _confirm.AddChild(dim);
-        var cp = UiKit.Panel(new Vector2(760, 300));
+        var cp = UiKit.Panel(new Vector2(980, 320));
         var cv = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center }; cv.AddThemeConstantOverride("separation", 16);
         cp.AddChild(cv);
-        cv.AddChild(UiKit.Text("QUIT TO TITLE?", 34, UiKit.Gold, true, HorizontalAlignment.Center));
+        cv.AddChild(UiKit.Text("QUIT SESSION?", 34, UiKit.Gold, true, HorizontalAlignment.Center));
         cv.AddChild(UiKit.Text("Unsaved progress since the last checkpoint is lost.", 22, UiKit.Ink, false, HorizontalAlignment.Center));
-        var hb = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center }; hb.AddThemeConstantOverride("separation", 20);
-        ConfirmYes = UiKit.MenuButton("QUIT", new Vector2(240, 64), 22); ConfirmYes.Pressed += () => DoQuitToTitle();
-        ConfirmNo = UiKit.MenuButton("STAY", new Vector2(240, 64), 22); ConfirmNo.Pressed += () => { _confirm.Visible = false; QuitToTitle.GrabFocus(); };
-        hb.AddChild(ConfirmNo); hb.AddChild(ConfirmYes); cv.AddChild(hb);
+        var hb = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center }; hb.AddThemeConstantOverride("separation", 16);
+        ConfirmNo = UiKit.MenuButton("STAY", new Vector2(220, 64), 20); ConfirmNo.Pressed += StayFromQuit;
+        ConfirmYes = UiKit.MenuButton("QUIT TO TITLE", new Vector2(260, 64), 18); ConfirmYes.Pressed += () => DoQuitToTitle();
+        ConfirmDesktop = UiKit.MenuButton("QUIT TO DESKTOP", new Vector2(280, 64), 18); ConfirmDesktop.Pressed += () => DoQuitToDesktop();
+        hb.AddChild(ConfirmNo); hb.AddChild(ConfirmYes); hb.AddChild(ConfirmDesktop); cv.AddChild(hb);
         _confirm.AddChild(UiKit.Center(cp));
         _root.AddChild(_confirm);
+        ConfirmNo.FocusNeighborRight = ConfirmYes.GetPath(); ConfirmNo.FocusNeighborLeft = ConfirmDesktop.GetPath();
+        ConfirmYes.FocusNeighborLeft = ConfirmNo.GetPath(); ConfirmYes.FocusNeighborRight = ConfirmDesktop.GetPath();
+        ConfirmDesktop.FocusNeighborLeft = ConfirmYes.GetPath(); ConfirmDesktop.FocusNeighborRight = ConfirmNo.GetPath();
         Slots = SaveSlotsScreen.Make();
         Slots.ThumbSource = () => _thumb;
         Slots.Back += () => { if (IsOpen) SaveGame.GrabFocus(); RefreshButtons(); };
@@ -116,6 +121,9 @@ public partial class PauseMenu : CanvasLayer
         Resumed?.Invoke();
     }
 
+    void OpenQuit() { _confirm.Visible = true; ConfirmNo.GrabFocus(); }
+    void StayFromQuit() { _confirm.Visible = false; QuitToTitle.GrabFocus(); }
+
     public void DoQuitToTitle()
     {
         _root.Visible = false;
@@ -123,12 +131,22 @@ public partial class PauseMenu : CanvasLayer
         SceneSwitcher.Instance?.LoadTitle();
     }
 
+    /// <summary>Leaves the game. Tests set <see cref="TitleScreen.DryRun"/> so the process stays up.</summary>
+    public void DoQuitToDesktop()
+    {
+        DesktopQuits++;
+        _root.Visible = false;
+        _confirm.Visible = false;
+        GetTree().Paused = false;
+        if (!TitleScreen.DryRun) GetTree().Quit();
+    }
+
     public override void _Input(InputEvent e)
     {
         if (!IsOpen || Slots.Visible || (SkillsUi != null && SkillsUi.Visible) || (SettingsUi != null && SettingsUi.IsOpen)) return;
         bool back = e.IsActionPressed(InputActions.Pause) || e is InputEventJoypadButton jb && jb.Pressed && jb.ButtonIndex == PadMap.MenuBack;
         if (!back) return;
-        if (_confirm.Visible) { _confirm.Visible = false; QuitToTitle.GrabFocus(); }
+        if (_confirm.Visible) StayFromQuit();
         else Close();
         GetViewport().SetInputAsHandled();
     }
