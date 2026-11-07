@@ -1,4 +1,20 @@
 
+## v7.1 playtest patch (not shipped, not tagged)
+
+This patch is on top of the v7.0 candidate. It is not a merge and not a release.
+
+Playtest fixes in this build: Dawnlight beam uses the existing burst, arc, ring, and impact seal; aimed teleport follows the camera reticle and the player capsule instead of a surface magnet or an off-reticle lock; Flash Step travel is capped by `cast.flash_step_max` (default 2 m, provisional, not a teleport cap); a destination marker shows that same landing while a Dawnlight heavy dual is aimed (ring, cross, or smaller broken ring); the recognition-window release fires the hand that is still held; F2 can draw sight lines and they default off. Those lines read the AI's last sight result. They do not decide it.
+
+D-pad left cycles the left hand and D-pad right cycles the right hand. D-pad down still swaps the hands and reverses that cycle. D-pad up installs a spare magazine, the same reload Use already performs, and does not pick up or bank a charge. Cycling is refused while embodied so it cannot switch the power that is allowed to cast.
+
+R1 banks a full single (either trigger, held to 3s) or a full dual. The store stays whole for 5s, then the charge drains over `cast.ramiri_drain_seconds` (default 4s, provisional). While it is stored and the trigger is up, that hand's circle and the floor ring stay visible and the arc is dashed. A live focus is a solid arc with the focus stave. Drain fades the dashed arc. Empty hides it. "Charge stored", "Charge cleared", and "Charge drained" are brief status lines. Holding R1 does not restart the 5s clock. A short charge still clears. R1+Triangle does not bank or cancel a live charge.
+
+Embodiment casts only the embodied power. Light, heavy, and a normal both-trigger dual of that power still work. Dawnlight's four casts are unchanged. Other powers do not gain moves; a dual that is still Pending does not spend. Enter and exit clear a store so it cannot resume as another power. Leaving embodiment drops a live focus without firing it. Hand selection is not overwritten, so changing power still retargets the buff.
+
+Historical slots, not wired. Solo light and solo heavy for every power other than Dawnlight are the existing solo (the heavy band says a distinct heavy is not approved). Dual light and dual heavy for those powers are Pending. Pair tables (FamilySyncs, CrossReactions, AquaReactions, including Steam Veil, Black Ice, Prism Mist, Maelstrom, Breaker Wave) do not map onto the four slots without a design call. Aqua's live solo remains Douse. Heal-touch, wall, and bubble were not a current solo to restore, and the old spray was not reintroduced from notes. Mend is still not a fifth Dawnlight cast.
+
+Not claimed: a physical controller, Windows, or that the sight lines prove AI behavior.
+
 ## v7.0 candidate (not shipped, not tagged)
 
 Live cast path is per-hand focus. The power on the hand that stays held picks the effect. Dawnlight is the only power with four approved casts: light beam (single, at or under 1.5s), charged beam plus a small impact burst (single, over 1.5s, cap 3s), Flash Step (dual, pooled seconds at or under 3), aimed teleport (dual, pooled seconds over 3, cap 4s). After the teleport, about 0.5s of air, then hover only while Dawnlight's own trigger stays down. Other powers keep their existing solo cast; a distinct heavy is pending and labeled as such. Their duals are Pending: no spend, no old pair reaction. Mend's heal number stays in data and is not a fifth Dawnlight cast. Historical FamilySyncs / CrossReactions / AquaReactions stay as tables only.

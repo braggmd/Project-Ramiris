@@ -51,6 +51,10 @@ public partial class PolarityCaster
 
     public void AbortCast() => CancelCharge();
 
+    /// <summary>While set, only this power can fire. Null when not embodied. Hand selection is left alone.</summary>
+    public Polarity? EmbodimentLock { get; private set; }
+    public bool EmbodimentAllows(Hand h) => EmbodimentLock is not Polarity only || SelectedFor(h) == only;
+
     public bool ChargeBanked { get; private set; }
     Hand _storeOuter;
     bool _storeOuterKnown;
@@ -74,10 +78,14 @@ public partial class PolarityCaster
             const float eps = 0.02f;
             bool l = _left.Charging && _left.ChargeSec > eps;
             bool r = _right.Charging && _right.ChargeSec > eps;
-            if (l && r && _dualFocus)
+            // A touch that has not crossed the recognition window is not the other half of a dual.
+            // It must not turn a full single into a failed bank (R1 would then clear it).
+            bool lIn = l && (_dualFocus || _left.PressAge > Tap());
+            bool rIn = r && (_dualFocus || _right.PressAge > Tap());
+            if (lIn && rIn)
                 return _left.ChargeSec >= CapDual() - eps && _right.ChargeSec >= CapDual() - eps;
-            if (l && !r) return _left.ChargeSec >= CapSingle() - eps;
-            if (r && !l) return _right.ChargeSec >= CapSingle() - eps;
+            if (l && !rIn && _left.ChargeSec >= CapSingle() - eps) return true;
+            if (r && !lIn && _right.ChargeSec >= CapSingle() - eps) return true;
             return false;
         }
     }
@@ -130,6 +138,51 @@ public partial class PolarityCaster
         LastCastNote = "stored dual resumed";
     }
 
+    /// <summary>
+    /// While embodied, casts resolve as this power. Hand selection is not rewritten, so a swap can still retarget the buff.
+    /// Enter clears a store so a saved foreign power cannot resume. Exit also drops a live focus without casting.
+    /// A hand that is not this power can still be held (R1+Triangle must not cancel a charge) but it cannot fire.
+    /// </summary>
+    public void ApplyEmbodiment(Polarity? element, bool end)
+    {
+        EmbodimentLock = element;
+        if (end)
+        {
+            DropLive(_left);
+            DropLive(_right);
+        }
+        ClearStoredCharge();
+    }
+
+    void DropLive(HandState h)
+    {
+        if (h == null) return;
+        if (h.Effect) EndOwned(h);
+        h.Falling = false;
+        h.WasDown = false;
+        h.Charging = false;
+        h.Pending = false;
+        h.Charge = 0f;
+        h.ChargeSec = 0f;
+        h.PressAge = 0f;
+    }
+
+    /// <summary>Aimed-teleport preview. Shown only while a heavy dual would fire Dawnlight's teleport if that hand stays held.</summary>
+    public bool AimPreviewRelevant()
+    {
+        if (EmbodimentLock is Polarity only && only != Polarity.Luminous) return false;
+        if (PooledSeconds <= HeavyPool() + 0.001f) return false;
+        if (_together > 0f)
+        {
+            var held = Other(_pendingRel);
+            return held != null && held.WasDown && SelectedFor(held.Hand) == Polarity.Luminous;
+        }
+        if (!_dualFocus) return false;
+        bool l = _left.WasDown && SelectedFor(Hand.Left) == Polarity.Luminous;
+        bool r = _right.WasDown && SelectedFor(Hand.Right) == Polarity.Luminous;
+        return l || r;
+    }
+
     void ClearStoredCharge()
     {
         if (!ChargeBanked && _left.BankedSec <= 0.02f && _right.BankedSec <= 0.02f) return;
@@ -140,6 +193,7 @@ public partial class PolarityCaster
         _ramiriDrainT = 0f;
         _storeOuterKnown = false;
         LastCastNote = "stored charge cleared";
+        Say("Charge cleared");
     }
 
     void TickBank(float d)
@@ -168,6 +222,7 @@ public partial class PolarityCaster
         _ramiriDrainT = 0f;
         _storeOuterKnown = false;
         LastCastNote = "Ramiri charge drained";
+        Say("Charge drained");
     }
 
     void FocusAbort()
@@ -211,6 +266,26 @@ public partial class PolarityCaster
             ResumeStoredDual();
         if (both && _left.PressAge > Tap() && _right.PressAge > Tap())
             _dualFocus = true;
+
+        // The release frame does not add time. A hand let go as it crosses the recognition window
+        // used to solo the released power. If the other hand is already past that window, this is a dual
+        // of the hand that is still held. A real tap (still under the window even with this frame) stays a solo.
+        // Both hands falling in the same frame is not a dual. A stored dual waiting to rejoin is not this path.
+        if (!_dualFocus && !DualStore() && _left.Falling != _right.Falling)
+        {
+            var falling = _left.Falling ? _left : _right;
+            var held = _left.Falling ? _right : _left;
+            if (held.WasDown && held.PressAge > Tap() && falling.PressAge + d > Tap())
+            {
+                _dualFocus = true;
+                _pendingRel = falling;
+                if (!held.WasDown) { CancelNoCast(); return; }
+                _together = Tap();
+                ClearFalls();
+                TickHover(d);
+                return;
+            }
+        }
 
         if (_together > 0f)
         {
@@ -340,6 +415,17 @@ public partial class PolarityCaster
     void ResolveSingle(HandState h, bool heavy)
     {
         var power = SelectedFor(h.Hand);
+        if (EmbodimentLock is Polarity only && power != only)
+        {
+            LastCastNote = "embodied power only";
+            LastComboName = "";
+            LastDual = "";
+            h.ChargeSec = 0f;
+            h.Charge = 0f;
+            h.Charging = false;
+            h.PressAge = 0f;
+            return;
+        }
         var slot = heavy ? CastMap.Slot.SingleHeavy : CastMap.Slot.SingleLight;
         var effect = CastMap.For(power, slot);
         LastDistinctHeavyPending = heavy && effect == CastMap.Effect.ExistingSolo;
@@ -408,6 +494,15 @@ public partial class PolarityCaster
     void FireHeldDual(HandState held, bool heavy, float pool, bool full)
     {
         var power = SelectedFor(held.Hand);
+        if (EmbodimentLock is Polarity only && power != only)
+        {
+            LastCastNote = "embodied power only";
+            LastComboName = "";
+            LastDual = "";
+            held.Effect = false;
+            Hovering = false;
+            return;
+        }
         var slot = heavy ? CastMap.Slot.DualHeavy : CastMap.Slot.DualLight;
         var effect = CastMap.For(power, slot);
         LastComboName = CastMap.Name(effect);
@@ -443,15 +538,8 @@ public partial class PolarityCaster
         }
         else
         {
-            var from = _owner.GlobalPosition;
             ComboLightstep(c, radiant: true);
-            if (scale < 0.999f && _owner != null)
-            {
-                var dest = from + (_owner.GlobalPosition - from) * Mathf.Max(0.35f, scale);
-                ApplyTeleport(dest, new Vector3(0f, Constants.DawnlightHop, 0f));
-                LastTeleportTo = dest;
-            }
-            else if (_owner != null)
+            if (_owner != null && LastLightstepDistance > 0.05f)
                 _owner.Velocity = new Vector3(_owner.Velocity.X, Constants.DawnlightHop, _owner.Velocity.Z);
             _hoverArm = LiveTuning.Get("dawnlight.hover_delay", Constants.DawnlightHoverDelay);
             Hovering = false;
@@ -487,7 +575,19 @@ public partial class PolarityCaster
             LastComboRadius = r;
             Blast(c.End, r, 2f, ed, heat: false);
         }
-        ShowStreak(HandPos(h.Hand), c.End, PolarityVisuals.Color(Polarity.Luminous));
+        var beamCol = PolarityVisuals.Color(Polarity.Luminous);
+        var beamAccent = PolarityVisuals.Accent(Polarity.Luminous);
+        ShowStreak(HandPos(h.Hand), c.End, beamCol);
+        PolarityFx.Arc(World, HandPos(h.Hand), c.End, beamCol, heavy ? 0.55f : 0.38f, heavy ? 10 : 7);
+        PolarityFx.Burst(World, HandPos(h.Hand), Polarity.Luminous, false, heavy ? 1.05f : 0.65f);
+        PolarityFx.Burst(World, c.End, Polarity.Luminous, false, heavy ? 1.7f : 1.05f);
+        var beamFx = PolarityFx.Pulse(World, c.End, heavy ? 0.7f : 0.45f);
+        beamFx.AddChild(PolarityFx.Particles(beamAccent, heavy ? 28 : 14, 0.55f, 1.3f, Vector3.Up * 1.1f, 0.3f, true, 0f, heavy ? 0.16f : 0.1f));
+        var beamLight = PolarityFx.Light(beamAccent, heavy ? 3.5f : 1.8f, heavy ? 4.2f : 2.6f);
+        beamFx.AddChild(beamLight); beamFx.FadeLight = beamLight;
+        var beamRing = PolarityFx.Ring(World, c.End + c.Normal * 0.05f, beamCol, heavy ? 1.15f : 0.7f, heavy ? 0.55f : 0.38f);
+        beamRing.RotationDegrees = new Vector3(90, 0, 0);
+        if (heavy) PolarityFx.SplitDisc(World, c.End + c.Normal * 0.15f, c.Normal, true, 0.55f);
         if (c.Hit) StampImpactSeal(c.End, c.Normal, Polarity.Luminous);
         Say(heavy
             ? $"CHARGED BEAM {dmg:0} + small burst (prototype numbers, {band * 100f:0}% of the 3s cap)"

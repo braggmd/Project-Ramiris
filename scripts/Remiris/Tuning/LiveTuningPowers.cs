@@ -97,6 +97,7 @@ public static partial class LiveTuning
     static void RegisterCastV7()
     {
         Add("cast.tap_window", "Cast", "Tap / together window", "s", Constants.CastTapWindow, 0.05f, 0.40f, 0.01f);
+        Add("cast.flash_step_max", "Cast", "Flash Step max travel (provisional)", "m", Constants.FlashStepMax, 0.5f, 40f, 0.1f);
         Add("cast.ramiri_drain_seconds", "Cast", "Ramiri charge drain", "s", Constants.RamiriDrainSeconds, 0.5f, 12f, 0.1f);
         Add("cast.single_light_max", "Cast", "Single light max", "s", Constants.SingleLightMax, 0.2f, 2.5f, 0.05f);
         Add("cast.single_cap", "Cast", "Single charge cap", "s", Constants.SingleChargeCap, 1f, 6f, 0.05f);

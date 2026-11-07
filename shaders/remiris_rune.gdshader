@@ -22,6 +22,7 @@ uniform float spin = 0.25;          // turns per second
 uniform float r_in = 0.62;          // glyph band, in UV radius (quad edge = 1.0)
 uniform float r_out = 0.86;
 uniform float fade : hint_range(0.0, 1.0) = 1.0;
+uniform float stored_mark = 0.0;    // v7.1: >0.5 breaks the charge arc into dashes. A stored charge, not a live focus.
 
 const float TAU_ = 6.28318530718;
 
@@ -81,6 +82,11 @@ void fragment() {
     float ring_w = 0.034;
     float track = smoothstep(ring_w, 0.0, abs(r - track_r));
     float arc = track * step(a_static01, clamp(charge, 0.0, 1.0));
+    // Stored charge is a dashed arc. A live focus stays a solid arc. Shape, not color.
+    if (stored_mark > 0.5) {
+        float seg = fract(a_static01 * 5.0);
+        arc *= step(0.38, seg);
+    }
     vec3 track_col = vec3(0.922, 0.937, 0.910); // #EBEFE8
     vec3 arc_col = mix(col, vec3(1.0), 0.35);
 

@@ -72,7 +72,7 @@ public partial class DebugMenu : CanvasLayer
         Row(vb, TimeScales.Select(t => ($"x{t}", (Action)(() => SetTimeScale(t)), $"time{t}")).ToArray());
         Section(vb, "World / view");
         Row(vb, ("Spawn dummy", () => SpawnDummy(), "dummy"), ("HUD on/off", () => ToggleHud(), "hud"),
-            ("Zone + collision draw", () => SetDebugDraw(!DebugSettings.ZoneDebugDraw), "draw"), ("FPS", () => DebugSettings.ShowFps = !DebugSettings.ShowFps, "fps"), ("Debug HUD (F9)", () => DebugSettings.DebugHud = !DebugSettings.DebugHud, "debughud"),
+            ("Zone + collision draw", () => SetDebugDraw(!DebugSettings.ZoneDebugDraw), "draw"), ("Sight lines: off", () => SetSightLines(!DebugSettings.SightLines), "sightlines"), ("FPS", () => DebugSettings.ShowFps = !DebugSettings.ShowFps, "fps"), ("Debug HUD (F9)", () => DebugSettings.DebugHud = !DebugSettings.DebugHud, "debughud"),
             ("Noclip / fly", () => SetNoclip(!DebugSettings.Noclip), "noclip"));
         Row(vb, ("Debug Room (v6)", () => GoDebugRoom(), "debugroom"), ("Room: hub", () => Teleport("Checkpoint_DbgHub"), "Checkpoint_DbgHub"), ("Room: duel ring", () => Teleport("Checkpoint_DbgDuel"), "Checkpoint_DbgDuel"),
             ("Spawn teacher", () => Remiris.Debugging.Dbg.Spawn("teacher", (_p?.GlobalPosition ?? Vector3.Zero) + (-(_p?.GlobalBasis.Z ?? Vector3.Forward)) * 3f), "teacher"), ("Reset arena", () => Remiris.Debugging.Dbg.Reset("arena"), "resetarena"));
@@ -132,7 +132,8 @@ public partial class DebugMenu : CanvasLayer
     {
         void Mark(string k, bool on) { if (_buttons.TryGetValue(k, out var b)) b.Modulate = on ? new Color(1f, 0.85f, 0.45f) : Colors.White; }
         Mark("god", DebugSettings.GodMode); Mark("powers", DebugSettings.UnlimitedPowers); Mark("stamina", DebugSettings.InfiniteStamina);
-        Mark("draw", DebugSettings.ZoneDebugDraw); Mark("fps", DebugSettings.ShowFps); Mark("debughud", DebugSettings.DebugHud); Mark("noclip", DebugSettings.Noclip);
+        Mark("draw", DebugSettings.ZoneDebugDraw); Mark("sightlines", DebugSettings.SightLines); Mark("fps", DebugSettings.ShowFps); Mark("debughud", DebugSettings.DebugHud); Mark("noclip", DebugSettings.Noclip);
+        if (_buttons.TryGetValue("sightlines", out var sl)) sl.Text = $"Sight lines: {(DebugSettings.SightLines ? "ON" : "off")}";
         Mark("embinf", DebugSettings.InfiniteEmbodied); Mark("hud", _p?.Hud != null && !_p.Hud.Visible);
         Mark("child", _p?.ChildMode ?? false); Mark("prologue", PrologueDirector.Instance?.Active ?? false);
         Mark("emb0", DebugSettings.EmbodiedDurationOverride <= 0f); Mark("emb5", DebugSettings.EmbodiedDurationOverride == 5f); Mark("emb30", DebugSettings.EmbodiedDurationOverride == 30f);
@@ -191,6 +192,8 @@ public partial class DebugMenu : CanvasLayer
         DebugSettings.ZoneDebugDraw = on;
         GetTree().DebugCollisionsHint = on;
     }
+    /// <summary>v7.1 world lines. Default off. They draw the last sight result. They do not decide it.</summary>
+    public void SetSightLines(bool on) { DebugSettings.SightLines = on; _p?.Post($"Sight lines {(on ? "ON" : "off")}"); }
     public void TogglePair(ElementPair pair)
     {
         bool lockIt = _p.Caster.PairUnlocked(pair);

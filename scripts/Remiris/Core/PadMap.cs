@@ -14,9 +14,10 @@ namespace Remiris.Core;
 ///   R3       = lock-on (+ magnet; right-stick flick switches target)
 ///   Crouch   = double tap RB; prone = double tap RB and HOLD the second tap. No Offense / Defense toggle (hold RB = block).
 /// v6.2.10 (chords are read in the player, not as solo InputMap buttons, so a modifier does not also fire the other action):
-///   D-pad left / right = cycle the power or hotkey wheel (D-pad down reverses which way is which)
-///   D-pad down = polarity swap + reverse the cycle until pressed again
-///   D-pad up = unbound. Triangle / Y alone = unbound
+///   D-pad left = cycle the left hand's power. D-pad right = cycle the right hand's power.
+///   D-pad down = polarity swap + reverse each hand's cycle until pressed again
+///   D-pad up = install a spare magazine (the reload half of Use). Not pickup, and not R1.
+///   Triangle / Y alone = unbound
 ///   L1 + Triangle, only while the power wheel is held open = inventory
 ///   R1 + Triangle = embodiment toggle
 /// Keyboard is unchanged: Left Ctrl = stealth key, T = lock-on, C = crouch, R = power wheel, F = embodied, Tab = inventory, G / MMB = polarity swap, Z = hotkey wheel.
@@ -30,7 +31,7 @@ public static class PadMap
         [InputActions.Stealth]        = new[] { JoyButton.RightShoulder },
         [InputActions.LockOn]         = new[] { JoyButton.RightStick },
         [InputActions.Duck]           = new JoyButton[0],
-        // v6.2.10: D-pad up is unbound. The hotkey wheel stays on Z (keyboard). The toggle action remains for a later rebind.
+        // v7.1: D-pad up is read in the player as magazine install, not this toggle. The hotkey wheel stays on Z.
         [InputActions.HotkeyWheelToggle] = new JoyButton[0],
     };
     /// <summary>Buttons deliberately left free until Oriid assigns them.</summary>

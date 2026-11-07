@@ -152,7 +152,8 @@ public partial class CoreLoopTest
                 var x = await DualRelease(L_, R_, OtherH(dawnHand), hold: hold);
                 bool heavy = hold > 90;
                 float moved = Flat(c.LastTeleportTo - from).Length();
-                bool ok = x.casts == 1 && x.by == dawnHand && c.LastSyncHeldPower == Polarity.Luminous && c.LastSyncHeavy == heavy && moved > 3f
+                bool reach = heavy ? moved > 3f : moved > 1.2f && moved <= Constants.FlashStepMax + 0.25f;
+                bool ok = x.casts == 1 && x.by == dawnHand && c.LastSyncHeldPower == Polarity.Luminous && c.LastSyncHeavy == heavy && reach
                           && x.name == (heavy ? "Aimed teleport" : "Flash Step");
                 fourOk &= ok; four.Add($"Dawn{(voltRight ? "L" : "R")} {(heavy ? "heavy" : "light")}: {x.name} by {x.by} moved {moved:0.0} m {(ok ? "ok" : "BAD")}");
             }

@@ -1,0 +1,370 @@
+using System.Threading.Tasks;
+using Godot;
+using JoyAxisE = Godot.JoyAxis;
+using JoyButtonE = Godot.JoyButton;
+using Remiris.Core;
+using Remiris.Field;
+using Remiris.Shared;
+using Remiris.Tuning;
+
+namespace Remiris.Tests;
+
+/// <summary>v7.1 playtest: real R1 single-hand bank, stored-circle cue, embodiment gate, dual recognition, landing marker.</summary>
+public partial class CoreLoopTest
+{
+    async Task V71PlaytestTests()
+    {
+        var c = P.Caster;
+        DebugSettings.UnlimitedPowers = true;
+        LiveTuning.ResetToDefaults("reset");
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.LeftHand);
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.RightHand);
+        if (P.Embodied.Active) P.EndEmbodied();
+        ZeroPad();
+        ReleaseAll();
+        c.AbortCast();
+        await Frames(3);
+        c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
+        P.Energy.DebugRefill();
+
+        int casts = c.CastsFired;
+        await HoldAxis(JoyAxisE.TriggerLeft, 200);
+        bool grew = c.IsChargingHand(Hand.Left) && c.ChargeSecondsOf(Hand.Left) >= Constants.SingleChargeCap - 0.05f
+                    && Input.IsActionPressed(InputActions.HandLeft);
+        string before = P.LastMessage;
+        await JoyBtn(JoyButtonE.RightShoulder, true);
+        await Frames(2);
+        bool windowHolds = grew && c.IsCharging && !c.ChargeBanked && P.ChargeCancels == 0 || c.ChargeSecondsOf(Hand.Left) > 2f;
+        int cancels = P.ChargeCancels;
+        await JoyBtn(JoyButtonE.RightShoulder, false);
+        await Frames(4);
+        bool leftBank = c.ChargeBanked && !c.IsCharging && c.CastsFired == casts
+                        && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Left), 3f, 0.15f)
+                        && c.BankedSecondsOf(Hand.Right) < 0.02f
+                        && c.SealOf(Hand.Left).Visible && c.SealOf(Hand.Left).Stored && !c.SealOf(Hand.Right).Visible
+                        && c.ChargeSeal.Visible && c.ChargeSeal.Stored && !c.SecondaryChargeSeal.Visible
+                        && P.LastMessage.Contains("Charge stored");
+        await HoldAxis(JoyAxisE.TriggerLeft, 0);
+        await Frames(4);
+        bool stillShown = leftBank && !c.IsCharging && c.SealOf(Hand.Left).Visible && c.SealOf(Hand.Left).Stored && c.ChargeBanked;
+        Check(grew && leftBank && stillShown,
+            "v7.1 R1 tap banks a full left-trigger charge without casting. The stored hand circle stays up, dashed, after the trigger is released",
+            $"grew={grew} sec={c.ChargeSecondsOf(Hand.Left):0.00} window={windowHolds} bank={c.ChargeBanked} Lsec={c.BankedSecondsOf(Hand.Left):0.00} seal={c.SealOf(Hand.Left).Visible}/{c.SealOf(Hand.Left).Stored} floor={c.ChargeSeal.Stored} fade={c.ChargeSeal.ShaderFade:0.00} casts+{c.CastsFired - casts} cancels+{P.ChargeCancels - cancels} msg={P.LastMessage} before={before}", "input");
+
+        await HoldAxis(JoyAxisE.TriggerLeft, 1);
+        await Frames(2);
+        bool resumed = c.IsChargingHand(Hand.Left) && c.ChargeSecondsOf(Hand.Left) > 2.4f && !c.SealOf(Hand.Left).Stored && c.CastsFired == casts;
+        await HoldAxis(JoyAxisE.TriggerLeft, 0);
+        await Frames(6);
+        bool recast = resumed && c.CastsFired == casts + 1 && !c.ChargeBanked && c.LastComboName == "Charged beam";
+        Check(resumed && recast,
+            "v7.1 The same trigger resumes the stored seconds and a release casts that charge",
+            $"resumed={resumed} sec={c.ChargeSecondsOf(Hand.Left):0.00} name={c.LastComboName} casts+{c.CastsFired - casts}", "powers");
+
+        casts = c.CastsFired;
+        c.AbortCast();
+        ZeroPad();
+        await Frames(2);
+        await HoldAxis(JoyAxisE.TriggerRight, 200);
+        await JoyBtn(JoyButtonE.RightShoulder, true);
+        await Frames(2);
+        await JoyBtn(JoyButtonE.RightShoulder, false);
+        await Frames(4);
+        bool rightBank = c.ChargeBanked && c.CastsFired == casts
+                         && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Right), 3f, 0.15f)
+                         && c.BankedSecondsOf(Hand.Left) < 0.02f
+                         && c.SealOf(Hand.Right).Visible && c.SealOf(Hand.Right).Stored && !c.SealOf(Hand.Left).Visible
+                         && c.ChargeSeal.Stored && SelectedPower(c, Hand.Right) == Polarity.Electrostatic;
+        await HoldAxis(JoyAxisE.TriggerRight, 0);
+        await Frames(3);
+        Check(rightBank && !c.IsCharging && c.SealOf(Hand.Right).Visible,
+            "v7.1 R1 tap banks a full right-trigger charge. Only that hand's stored circle stays up, in that power",
+            $"bank={c.ChargeBanked} R={c.BankedSecondsOf(Hand.Right):0.00} sealR={c.SealOf(Hand.Right).Visible} sealL={c.SealOf(Hand.Left).Visible} power={c.SelectedFor(Hand.Right)} casts+{c.CastsFired - casts}", "input");
+
+        float clock = c.BankSecondsLeft;
+        await Frames(30);
+        float mid = c.BankSecondsLeft;
+        await JoyBtn(JoyButtonE.RightShoulder, true);
+        await Frames(20);
+        float held = c.BankSecondsLeft;
+        bool noRefresh = c.ChargeBanked && held < mid && mid < clock && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Right), 3f, 0.2f);
+        await JoyBtn(JoyButtonE.RightShoulder, false);
+        await Frames(2);
+        Check(noRefresh, "v7.1 Holding R1 on a store does not put time back on the 5s clock",
+            $"clock={clock:0.00} mid={mid:0.00} held={held:0.00}", "input");
+        c.AbortCast();
+        ZeroPad();
+        await Frames(2);
+
+        casts = c.CastsFired;
+        await HoldAxis(JoyAxisE.TriggerLeft, 40);
+        await JoyBtn(JoyButtonE.RightShoulder, true);
+        await Frames(2);
+        await JoyBtn(JoyButtonE.RightShoulder, false);
+        await Frames(4);
+        bool partial = !c.ChargeBanked && !c.IsCharging && c.CastsFired == casts && !c.ChargeSeal.Visible && !c.SealOf(Hand.Left).Visible
+                       && P.LastMessage.Contains("cancelled");
+        await HoldAxis(JoyAxisE.TriggerLeft, 0);
+        Check(partial, "v7.1 R1 on a short single clears it. It does not store, cast, or leave a ready circle",
+            $"bank={c.ChargeBanked} charging={c.IsCharging} seal={c.ChargeSeal.Visible} hand={c.SealOf(Hand.Left).Visible} msg={P.LastMessage} casts+{c.CastsFired - casts}", "input");
+
+        casts = c.CastsFired;
+        ZeroPad();
+        await Frames(4);
+        P.Energy.DebugRefill();
+        await HoldAxis(JoyAxisE.TriggerLeft, 200);
+        int beforeCancels = P.ChargeCancels;
+        await JoyBtn(JoyButtonE.RightShoulder, true);
+        await Frames(2);
+        await JoyBtn(JoyButtonE.Y, true);
+        await Frames(4);
+        bool chord = P.Embodied.Active && c.IsCharging && !c.ChargeBanked && c.CastsFired == casts && P.ChargeCancels == beforeCancels
+                     && c.SelectedFor(Hand.Left) == Polarity.Luminous;
+        string chordDetail = $"while chord held emb={P.Embodied.Active} element={P.Embodied.Element} charging={c.IsCharging} bank={c.ChargeBanked} sec={c.ChargeSecondsOf(Hand.Left):0.00} cancels+{P.ChargeCancels - beforeCancels}";
+        await JoyBtn(JoyButtonE.Y, false);
+        await JoyBtn(JoyButtonE.RightShoulder, false);
+        if (P.Embodied.Active) P.EndEmbodied();
+        await HoldAxis(JoyAxisE.TriggerLeft, 0);
+        await Frames(4);
+        Check(chord && c.CastsFired == casts,
+            "v7.1 R1 then Triangle embodies and does not bank or cancel the live charge, and letting go afterwards does not ghost-cast",
+            chordDetail + $" after release casts+{c.CastsFired - casts}", "input");
+
+        // Recognition window: auxiliary released on the crossing frame is the still-held power, not a backwards solo.
+        c.AbortCast();
+        ReleaseAll();
+        ZeroPad();
+        await Frames(3);
+        c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
+        casts = c.CastsFired;
+        int syncs = c.DualReleaseSyncs;
+        Input.ActionPress(InputActions.HandLeft);
+        await Frames(40);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(9);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(14);
+        bool credited = c.CastsFired == casts + 1 && c.LastSyncHeldPower == Polarity.Luminous && c.LastComboName == "Flash Step" && c.DualReleaseSyncs == syncs + 1;
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(4);
+        Check(credited && c.CastsFired == casts + 1,
+            "v7.1 Releasing the auxiliary as it crosses the recognition window fires the hand that stays held, not the released power",
+            $"name={c.LastComboName} held={c.LastSyncHeldPower} casts+{c.CastsFired - casts} note={c.LastCastNote}", "powers");
+
+        casts = c.CastsFired;
+        syncs = c.DualReleaseSyncs;
+        Input.ActionPress(InputActions.HandLeft);
+        await Frames(40);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(3);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(6);
+        bool tapSolo = c.CastsFired == casts + 1 && c.LastSyncHeldPower == Polarity.Electrostatic && c.LastComboName != "Flash Step" && c.DualReleaseSyncs == syncs;
+        string tapDetail = $"name={c.LastComboName} held={c.LastSyncHeldPower} duals+{c.DualReleaseSyncs - syncs}";
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(4);
+        Check(tapSolo, "v7.1 A real tap under the recognition window stays a solo of the released hand", tapDetail, "powers");
+
+        // Embodiment: only the embodied power fires. Dawnlight keeps light, heavy, and a normal dual.
+        c.AbortCast();
+        ReleaseAll();
+        await Frames(2);
+        c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
+        P.Energy.DebugRefill();
+        await Tap(InputActions.Embodied);
+        bool embVolt = P.Embodied.Active && P.Embodied.Element == Polarity.Electrostatic && c.EmbodimentLock == Polarity.Electrostatic
+                       && c.SelectedFor(Hand.Left) == Polarity.Luminous;
+        casts = c.CastsFired;
+        Input.ActionPress(InputActions.HandLeft);
+        await Frames(20);
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(4);
+        bool foreignQuiet = embVolt && c.CastsFired == casts && c.LastCastNote == "embodied power only";
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(20);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(4);
+        bool ownSolo = foreignQuiet && c.CastsFired == casts + 1 && c.LastSyncHeldPower == Polarity.Electrostatic;
+        if (P.Embodied.Active) P.EndEmbodied();
+        await Frames(2);
+        bool restored = !P.Embodied.Active && c.EmbodimentLock == null && c.SelectedFor(Hand.Left) == Polarity.Luminous && c.SelectedFor(Hand.Right) == Polarity.Electrostatic;
+        Check(foreignQuiet && ownSolo && restored,
+            "v7.1 While embodied, the other power does not fire. The embodied power still casts. Hands are restored on exit",
+            $"foreign={foreignQuiet} own={ownSolo} restored={restored} name={c.LastComboName} note={c.LastCastNote}", "powers");
+
+        c.SetHands(Polarity.Luminous, Polarity.Luminous);
+        P.Energy.DebugRefill();
+        await Tap(InputActions.Embodied);
+        casts = c.CastsFired;
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(20);
+        bool marked = c.AimPreviewVisible;
+        string mark = c.AimPreviewMark;
+        var preview = c.AimPreviewPoint;
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(14);
+        bool selfDual = P.Embodied.Element == Polarity.Luminous && c.CastsFired == casts + 1 && c.LastComboName == "Flash Step"
+                        && c.LastSyncHeldPower == Polarity.Luminous;
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(4);
+        if (P.Embodied.Active) P.EndEmbodied();
+        Check(selfDual, "v7.1 Dawnlight embodiment keeps a normal both-trigger dual. Light pool is Flash Step, not a light-only lock",
+            $"name={c.LastComboName} marked={marked}/{mark} casts+{c.CastsFired - casts}", "powers");
+
+        // Landing marker matches the teleport, and a wall stops the capsule before the far side.
+        c.AbortCast();
+        ReleaseAll();
+        await Frames(2);
+        c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
+        P.Energy.DebugRefill();
+        await Place(new Vector3(0f, 0.05f, 8f), 0f, 6);
+        var wall = MakeBox(new Vector3(0f, 1.2f, 2f), new Vector3(6f, 3f, 0.4f));
+        await Frames(4);
+        P.AimAt(new Vector3(0f, 1f, -6f));
+        await Frames(2);
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(110);
+        bool previewOn = c.AimPreviewVisible && (c.AimPreviewMark == "obstructed" || c.AimPreviewMark == "invalid" || c.AimPreviewMark == "valid");
+        var shown = c.AimPreviewPoint;
+        var from = P.GlobalPosition;
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(14);
+        bool same = c.LastComboName == "Aimed teleport" && (c.LastTeleportTo - shown).Length() < 0.75f
+                    && c.LastTeleportTo.Z < from.Z - 0.8f && c.LastTeleportTo.Z > 2.15f;
+        Input.ActionRelease(InputActions.HandLeft);
+        wall.QueueFree();
+        await Frames(3);
+        Check(previewOn && same,
+            "v7.1 The aimed-teleport marker uses the same capsule landing as the cast, and a wall in the path stops it on the near side",
+            $"mark={c.AimPreviewMark} shown={shown} to={c.LastTeleportTo} from={from} name={c.LastComboName} previewWas={preview}", "powers");
+
+        ReleaseAll();
+        ZeroPad();
+        c.AbortCast();
+        if (P.Embodied.Active) P.EndEmbodied();
+        await Frames(3);
+        c.ResetSets();
+        P.PadCycleReversed = false;
+        P.Energy.DebugRefill();
+        casts = c.CastsFired;
+        var left0 = c.SelectedFor(Hand.Left);
+        var right0 = c.SelectedFor(Hand.Right);
+        await JoyBtn(JoyButtonE.DpadLeft, true);
+        await Frames(20);
+        await JoyBtn(JoyButtonE.DpadLeft, false);
+        await Frames(2);
+        bool leftOnly = c.SelectedFor(Hand.Left) == Polarity.Luminous && c.SelectedFor(Hand.Right) == right0 && c.CastsFired == casts;
+        await JoyBtn(JoyButtonE.DpadRight, true);
+        await JoyBtn(JoyButtonE.DpadRight, false);
+        await Frames(2);
+        bool rightOnly = leftOnly && c.SelectedFor(Hand.Right) == Polarity.Thermal && c.SelectedFor(Hand.Left) == Polarity.Luminous;
+        Input.ActionPress(InputActions.LeftHandMod);
+        var lBeforeAlt = c.SelectedFor(Hand.Left);
+        var rBeforeAlt = c.SelectedFor(Hand.Right);
+        await JoyBtn(JoyButtonE.DpadRight, true);
+        await JoyBtn(JoyButtonE.DpadRight, false);
+        await Frames(2);
+        Input.ActionRelease(InputActions.LeftHandMod);
+        bool altIgnored = c.SelectedFor(Hand.Left) == lBeforeAlt && c.SelectedFor(Hand.Right) != rBeforeAlt;
+        if (!P.InventoryOpen) P.ToggleInventory();
+        await Frames(2);
+        var lMenu = c.SelectedFor(Hand.Left);
+        var rMenu = c.SelectedFor(Hand.Right);
+        int spareMenu = P.Energy.SpareMagazines;
+        await JoyBtn(JoyButtonE.DpadLeft, true);
+        await JoyBtn(JoyButtonE.DpadLeft, false);
+        await JoyBtn(JoyButtonE.DpadUp, true);
+        await JoyBtn(JoyButtonE.DpadUp, false);
+        await Frames(2);
+        bool menuQuiet = P.InventoryOpen && c.SelectedFor(Hand.Left) == lMenu && c.SelectedFor(Hand.Right) == rMenu && P.Energy.SpareMagazines == spareMenu;
+        if (P.InventoryOpen) P.ToggleInventory();
+        await Frames(2);
+        Check(rightOnly && altIgnored && menuQuiet && Remiris.UI.RemirisHud.HelpPad.Contains("D-pad left cycles the left hand"),
+            "v7.1 D-pad left cycles only the left hand and D-pad right only the right hand. Hold does not repeat. Alt does not swap the hands. A menu eats both",
+            $"start L={left0} R={right0} now L={c.SelectedFor(Hand.Left)} R={c.SelectedFor(Hand.Right)} alt={altIgnored} menu={menuQuiet}", "input");
+
+        c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
+        P.Energy.DebugRefill();
+        await Tap(InputActions.Embodied);
+        var embEl = P.Embodied.Element;
+        var lEmb = c.SelectedFor(Hand.Left);
+        var rEmb = c.SelectedFor(Hand.Right);
+        casts = c.CastsFired;
+        await JoyBtn(JoyButtonE.DpadLeft, true);
+        await JoyBtn(JoyButtonE.DpadLeft, false);
+        await JoyBtn(JoyButtonE.DpadRight, true);
+        await JoyBtn(JoyButtonE.DpadRight, false);
+        await Frames(2);
+        bool embLocked = P.Embodied.Active && P.Embodied.Element == embEl && c.EmbodimentLock == embEl
+                         && c.SelectedFor(Hand.Left) == lEmb && c.SelectedFor(Hand.Right) == rEmb && c.CastsFired == casts;
+        if (P.Embodied.Active) P.EndEmbodied();
+        await Frames(2);
+        Check(embLocked, "v7.1 D-pad cycling does not change hands or the embodied power, and it does not cast",
+            $"locked={embLocked} element={embEl} hands stayed L={lEmb} R={rEmb}", "input");
+
+        c.ResetSets();
+        P.Energy.DebugRefill();
+        c.AbortCast();
+        int rocks = P.Rocks;
+        int spare = P.Energy.SpareMagazines;
+        casts = c.CastsFired;
+        int banks = P.ChargeCancels;
+        await JoyBtn(JoyButtonE.DpadUp, true);
+        await Frames(15);
+        await JoyBtn(JoyButtonE.DpadUp, false);
+        await Frames(2);
+        bool mag = spare > 0 && P.Energy.SpareMagazines == spare - 1 && P.Energy.MagazineCharge == Constants.MagazineCapacity
+                   && c.CastsFired == casts && P.ChargeCancels == banks && !c.ChargeBanked && P.Rocks == rocks
+                   && P.LastMessage.Contains("Installed fresh");
+        Input.ActionPress(InputActions.HandLeft);
+        await Frames(8);
+        spare = P.Energy.SpareMagazines;
+        casts = c.CastsFired;
+        await JoyBtn(JoyButtonE.DpadUp, true);
+        await JoyBtn(JoyButtonE.DpadUp, false);
+        await Frames(2);
+        bool whileCharging = c.IsCharging && c.CastsFired == casts && P.Energy.SpareMagazines == spare - 1 && !c.ChargeBanked;
+        c.AbortCast();
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(4);
+        Check(mag && whileCharging && c.CastsFired == casts,
+            "v7.1 D-pad up installs the current spare magazine once per tap. It does not cast, bank, or pick up, including while a hand is charging",
+            $"spare {spare} mag={P.Energy.MagazineCharge:0} msg={P.LastMessage} casts+{c.CastsFired - casts} rocks={P.Rocks}", "input");
+
+        bool linesOff = !DebugSettings.SightLines;
+        P.DebugUi.SetSightLines(true);
+        await Frames(2);
+        var lines = P.GetNode<MeshInstance3D>("SightLines");
+        bool linesOn = DebugSettings.SightLines && lines.Visible;
+        P.DebugUi.SetSightLines(false);
+        await Frames(1);
+        Check(linesOff && linesOn && !DebugSettings.SightLines && !lines.Visible,
+            "v7.1 F2 sight lines default off and can be turned on without staying on",
+            $"off={linesOff} on={linesOn} node={lines.Visible}", "debug");
+
+        ZeroPad();
+        ReleaseAll();
+        if (P.Embodied.Active) P.EndEmbodied();
+        c.AbortCast();
+        LiveTuning.ResetToDefaults("reset");
+        await Frames(2);
+    }
+
+    static Polarity SelectedPower(PolarityCaster c, Hand h) => c.SelectedFor(h);
+
+    async Task HoldAxis(JoyAxisE axis, int frames)
+    {
+        Input.ParseInputEvent(new InputEventJoypadMotion { Axis = axis, AxisValue = frames > 0 ? 1f : 0f, Device = 0 });
+        if (frames > 0) await Frames(frames);
+    }
+
+    void ZeroPad()
+    {
+        Input.ParseInputEvent(new InputEventJoypadMotion { Axis = JoyAxisE.TriggerLeft, AxisValue = 0f, Device = 0 });
+        Input.ParseInputEvent(new InputEventJoypadMotion { Axis = JoyAxisE.TriggerRight, AxisValue = 0f, Device = 0 });
+        Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = JoyButtonE.RightShoulder, Pressed = false, Device = 0 });
+        Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = JoyButtonE.Y, Pressed = false, Device = 0 });
+    }
+}

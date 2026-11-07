@@ -237,10 +237,12 @@ public partial class CoreLoopTest
         await Frames(1);
         Input.ActionRelease(InputActions.Stealth);
         await Frames(2);
-        bool singleStored = singleFull && c.ChargeBanked && !c.IsCharging && !c.Hovering && !c.LeftHandSeal.Visible
+        bool singleStored = singleFull && c.ChargeBanked && !c.IsCharging && !c.Hovering
+                            && c.LeftHandSeal.Visible && c.LeftHandSeal.Stored && !c.SealOf(Hand.Right).Visible
                             && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Left), 3f, 0.05f)
                             && c.BankedSecondsOf(Hand.Right) < 0.02f
-                            && c.CastsFired == bankCasts && c.ChargeSeal.Visible && c.ChargeSeal.ShaderFade > 0.9f;
+                            && c.CastsFired == bankCasts && c.ChargeSeal.Visible && c.ChargeSeal.Stored
+                            && c.ChargeSeal.ShaderFade > 0.65f;
         Input.ActionRelease(InputActions.HandLeft);
         await Frames(6);
         bool singleHeld = c.ChargeBanked && !c.IsCharging && c.CastsFired == bankCasts
@@ -272,7 +274,9 @@ public partial class CoreLoopTest
         bool dualStored = dualFull && c.ChargeBanked && !c.IsCharging && !c.Hovering
                           && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Left), 4f, 0.05f)
                           && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Right), 4f, 0.05f)
-                          && c.CastsFired == bankCasts && !c.LeftHandSeal.Visible;
+                          && c.CastsFired == bankCasts && c.LeftHandSeal.Visible && c.LeftHandSeal.Stored
+                          && c.SealOf(Hand.Right).Visible && c.SealOf(Hand.Right).Stored
+                          && c.ChargeSeal.Stored && c.SecondaryChargeSeal.Stored;
         string dualWhy = $"full={dualFull} bank={c.ChargeBanked} charging={c.IsCharging} hover={c.Hovering} L={c.BankedSecondsOf(Hand.Left):0.00} R={c.BankedSecondsOf(Hand.Right):0.00} seal={c.LeftHandSeal.Visible} casts+{c.CastsFired - bankCasts}";
         Input.ActionRelease(InputActions.HandLeft);
         Input.ActionRelease(InputActions.HandRight);
@@ -512,7 +516,8 @@ public partial class CoreLoopTest
         Input.ActionRelease(InputActions.HandLeft);
         Input.ActionRelease(InputActions.HandRight);
         await Frames(6);
-        bool parked = c.ChargeBanked && !c.IsCharging && !c.LeftHandSeal.Visible && c.CastsFired == dualCasts
+        bool parked = c.ChargeBanked && !c.IsCharging && c.LeftHandSeal.Visible && c.LeftHandSeal.Stored
+                      && c.SealOf(Hand.Right).Visible && c.SealOf(Hand.Right).Stored && c.CastsFired == dualCasts
                       && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Left), 4f, 0.05f)
                       && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Right), 4f, 0.05f)
                       && c.ChargeSeal.Visible && c.SecondaryChargeSeal.Visible

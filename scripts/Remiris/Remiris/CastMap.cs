@@ -8,6 +8,7 @@ namespace Remiris.Field;
 /// are not this map and are not approved as these four slots.
 /// Dawnlight's older Mend heal is still in the ability list and is not one of these four casts.
 /// Where it belongs is unresolved. It is not deleted and it is not wired as a fifth cast.
+/// v7.1 does not add moves. Other powers stay ExistingSolo / Pending. Embodiment only gates who may cast.
 /// </summary>
 public static class CastMap
 {

@@ -186,11 +186,11 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     bool _noclipApplied;
     Hand _pickerHand = Hand.Right;
     bool _embHeldActivation;
-    /// <summary>v6.2.10: D-pad down toggles this. While set, D-pad left and right cycle the wheel the other way.</summary>
+    /// <summary>v7.1: D-pad down toggles this. While set, each hand's own D-pad cycles backward. Left still means the left hand and right the right hand.</summary>
     public bool PadCycleReversed { get; set; }
     public int PadCycleSign => PadCycleReversed ? -1 : 1;
     readonly HashSet<JoyButton> _joyHeld = new();
-    int _padLeft, _padRight, _padDown;
+    int _padLeft, _padRight, _padDown, _padUp;
     bool _embChord, _stealthChord, _uiWas, _suppressWheelSelect, _r1Was;
     /// <summary>v7.0: seconds left before a lone R1 press is allowed to parry, cancel, block, or stealth. Keyboard Left Ctrl never enters this.</summary>
     float _padChordLeft;
@@ -240,6 +240,10 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         Caster.MoveStick = () => Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack);
         Caster.ViewBasis = () => Cam?.Camera != null ? Cam.Camera.GlobalBasis : GlobalBasis;
         Embodied.Setup(this, GetNode<Node3D>("Visual"));
+        Embodied.Ended += EndEmbodimentHands;
+        var sight = new Remiris.Debugging.SightLines { Name = "SightLines" };
+        AddChild(sight);
+        sight.Setup(this);
         Lock = new LockOn { Name = "LockOn" };
         AddChild(Lock);
         Lock.Setup(this, () => Cam.Camera);
@@ -511,6 +515,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
                 if (jb.ButtonIndex == JoyButton.DpadLeft) _padLeft++;
                 else if (jb.ButtonIndex == JoyButton.DpadRight) _padRight++;
                 else if (jb.ButtonIndex == JoyButton.DpadDown) _padDown++;
+                else if (jb.ButtonIndex == JoyButton.DpadUp) _padUp++;
             }
         }
         if (e is InputEventMouseMotion pm && Hud?.Picker != null && Hud.Picker.IsOpen)
@@ -604,6 +609,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         }
         if (Health.IsDead) return;
 
+        MaintainEmbodimentHands();
         bool menu = MenuOpen;
         bool station = StationEngaged;
         bool blocked = menu || station || PauseOpen;
@@ -724,7 +730,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         var selHand = SelectionHand;
         int nextSteps = TakeSteps(InputActions.PairNext), prevSteps = TakeSteps(InputActions.PairPrev);   // v5.7: wheel ticks arrive as events
         if (!wheel && !blocked && PowersAllowed) { for (int i = 0; i < nextSteps; i++) Caster.CyclePair(+1, selHand); for (int i = 0; i < prevSteps; i++) Caster.CyclePair(-1, selHand); }
-        PollPadWheel(blocked, hkWheel, selHand);
+        PollPadWheel(blocked, hkWheel);
         if (Pressed(InputActions.PolaritySide) && !blocked)
         {
             if (PowersAllowed) Caster.SwapHands(); else ChildRefuse();
@@ -765,6 +771,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         bool embHeld = (Held(InputActions.Embodied) && !blocked && !wheel) || embChord;
         EmbodiedInput(embPressed, embHeld);
         _embChord = embChord;
+        MaintainEmbodimentHands();
         ChildTickV55(d, menu, stag);
         if (Pressed(InputActions.TuningPowers)) { ToggleTuningPowers(); }
         if (Pressed(InputActions.Debug)) { DebugSettings.DebugHud = !DebugSettings.DebugHud; Post($"Debug HUD {(DebugSettings.DebugHud ? "ON" : "OFF")} (F9)"); }   // v6.2.6: F9 = debug HUD (F3 = Powers tuning)
@@ -772,15 +779,47 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         if (GlobalPosition.Y < -30f && !DebugSettings.Noclip) Respawn();
     }
 
-    void PollPadWheel(bool blocked, bool hkWheel, Hand selHand)
+    void PollPadWheel(bool blocked, bool hkWheel)
     {
-        int left = _padLeft, right = _padRight;
-        _padLeft = _padRight = 0;
-        if (blocked || (left == 0 && right == 0)) return;
-        int dir = (right > 0 ? 1 : -1) * PadCycleSign;
-        if (hkWheel && Hud?.Hotkeys != null) Hud.Hotkeys.Step(dir);
-        else if (Hud?.Picker != null && Hud.Picker.IsOpen) Hud.Picker.Step(dir);
-        else if (PowersAllowed) for (int i = 0; i < Mathf.Max(left, right); i++) Caster.CyclePair(dir, selHand);
+        int left = _padLeft, right = _padRight, up = _padUp;
+        _padLeft = _padRight = _padUp = 0;
+        if (blocked) return;
+        // An open wheel still uses left/right as previous/next. That is navigation, not a hand change.
+        if (hkWheel && Hud?.Hotkeys != null)
+        {
+            for (int i = 0; i < right; i++) Hud.Hotkeys.Step(PadCycleSign);
+            for (int i = 0; i < left; i++) Hud.Hotkeys.Step(-PadCycleSign);
+            return;
+        }
+        if (Hud?.Picker != null && Hud.Picker.IsOpen)
+        {
+            for (int i = 0; i < right; i++) Hud.Picker.Step(PadCycleSign);
+            for (int i = 0; i < left; i++) Hud.Picker.Step(-PadCycleSign);
+            return;
+        }
+        if (up > 0) UseMagazineFromPad(up);
+        if (!PowersAllowed || (left == 0 && right == 0)) return;
+        // Cycling a hand while embodied would retarget the buff and cast the new power. Refuse it.
+        if (Embodied.Active)
+        {
+            Post($"Only {Elements.Name(Embodied.Element)} can cast");
+            return;
+        }
+        int step = PadCycleSign;
+        for (int i = 0; i < left; i++) Caster.CyclePair(step, Hand.Left);
+        for (int i = 0; i < right; i++) Caster.CyclePair(step, Hand.Right);
+    }
+
+    /// <summary>
+    /// D-pad up uses the existing spare-magazine install (the reload half of Use). It does not pick up, and it is not R1.
+    /// </summary>
+    void UseMagazineFromPad(int presses)
+    {
+        if (ChildMode && !PowersAllowed) return;
+        for (int i = 0; i < presses; i++)
+            Post(Energy.InstallMagazine()
+                ? $"Installed fresh {Elements.Name(Energy.MagazinePolarity)} magazine ({Energy.SpareMagazines} spare)"
+                : Energy.LastFail);
     }
 
     void WatchUi(bool open)
@@ -799,7 +838,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         _handSuppressed[1] = Input.IsActionPressed(InputActions.HandRight);
         foreach (var a in GatedWhileMenu) _prev[a] = Input.IsActionPressed(a);
         _queuedSteps.Clear(); _eventPressSeen.Clear();
-        _padLeft = _padRight = _padDown = 0;
+        _padLeft = _padRight = _padDown = _padUp = 0;
     }
 
     void Refuse(string why) { BlockedActions++; Post(why); }
@@ -865,7 +904,34 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         var el = Caster.Selected;   // v5.1: the primary hand's power sets the aura
         bool ok = Embodied.TryActivate(Energy, el);
         Post(ok ? $"Embodied {Embodied.BuffName} for {Embodied.Duration:0}s" : $"Embodied unavailable ({(Energy.LastFail is { Length: > 0 } f ? f : "need " + LiveTuning.EmbodiedEnergyCost + " energy")})");
+        if (ok) BeginEmbodimentHands();
         return ok;
+    }
+
+    bool _embCastGate;
+
+    void BeginEmbodimentHands()
+    {
+        if (Caster == null || _embCastGate) return;
+        _embCastGate = true;
+        Caster.ApplyEmbodiment(Embodied.Element, end: false);
+        Post($"Only {Elements.Name(Embodied.Element)} can cast");
+    }
+
+    void EndEmbodimentHands()
+    {
+        if (Caster == null || !_embCastGate) return;
+        _embCastGate = false;
+        Caster.ApplyEmbodiment(null, end: true);
+        _handSuppressed[0] = Held(InputActions.HandLeft);
+        _handSuppressed[1] = Held(InputActions.HandRight);
+    }
+
+    void MaintainEmbodimentHands()
+    {
+        if (!_embCastGate || Embodied == null || !Embodied.Active || Caster == null) return;
+        if (Caster.EmbodimentLock == Embodied.Element) return;
+        Caster.ApplyEmbodiment(Embodied.Element, end: false);
     }
 
     public void DebugRefill()

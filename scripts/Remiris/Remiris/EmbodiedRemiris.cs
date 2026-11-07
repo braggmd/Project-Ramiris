@@ -42,6 +42,8 @@ public partial class EmbodiedRemiris : Node
     public float OverlapRemaining { get; private set; }
     public bool Overlapping => Active && OverlapRemaining > 0f;
     public int Swaps { get; private set; }
+    /// <summary>Fires when the buff ends, including the timer and an early deactivate. The player restores hand powers here.</summary>
+    public event System.Action Ended;
     /// <summary>Release-slow: lingering after the button was let go (fading out).</summary>
     public bool Lingering { get; private set; }
 
@@ -153,7 +155,12 @@ public partial class EmbodiedRemiris : Node
         return true;
     }
 
-    public void Deactivate() { Remaining = 0f; OverlapRemaining = 0f; Lingering = false; ApplyLook(); }
+    public void Deactivate()
+    {
+        bool was = Active;
+        Remaining = 0f; OverlapRemaining = 0f; Lingering = false; ApplyLook();
+        if (was) Ended?.Invoke();
+    }
 
     /// <summary>v5.1: the power changed while embodied. overlap 0 = switch now (one-handed); &gt; 0 = old + new both run
     /// for that long (two-handed primary swap). Free: no new cost, the timer keeps running.</summary>
@@ -231,7 +238,7 @@ public partial class EmbodiedRemiris : Node
         else
         {
             Remaining = Mathf.Max(0f, Remaining - d);
-            if (Remaining <= 0f) { OverlapRemaining = 0f; Lingering = false; ApplyLook(); return; }
+            if (Remaining <= 0f) { OverlapRemaining = 0f; Lingering = false; ApplyLook(); Ended?.Invoke(); return; }
         }
         if (OverlapRemaining > 0f)
         {

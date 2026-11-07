@@ -146,6 +146,15 @@ public partial class RuneSeal : MeshInstance3D
         _mat.SetShaderParameter("fade", Mathf.Clamp(fade, 0f, 1f));
     }
 
+    public bool Stored { get; private set; }
+
+    /// <summary>v7.1 stored charge. The arc is dashed. A live focus leaves this off.</summary>
+    public void SetStored(bool stored)
+    {
+        Stored = stored;
+        _mat.SetShaderParameter("stored_mark", stored ? 1f : 0f);
+    }
+
     public float ShaderReveal => _mat.GetShaderParameter("reveal").AsSingle();
     public float ShaderFade => _mat.GetShaderParameter("fade").AsSingle();
     public int ShaderStage => _mat.GetShaderParameter("overload_stage").AsInt32();

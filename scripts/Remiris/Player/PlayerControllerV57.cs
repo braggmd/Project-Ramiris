@@ -21,7 +21,7 @@ namespace Remiris.Player;
 ///     parry (canon windows), hold = Offense / Defense toggle (Defense: holding = guard). Cancels a rock throw while aiming.
 ///   B / Q: tap + direction = slide dodge (i-frames, stamina); hold + LT / RT = two-hand that hand's weapon (Tight), again = back
 ///   R3 / C: tap = crouch toggle, hold = prone.   RB / T lock-on.   Y / Tab inventory.   X / E use.
-///   D-pad up / R power wheel, D-pad down / Z hotkey wheel, D-pad left / MMB / G polarity swap, D-pad right / F Embodied.
+///   D-pad left cycles the left hand, D-pad right the right hand, D-pad down / MMB / G swaps hands, D-pad up installs a magazine.
 ///   1-9 hotkeys (set: hover an inventory item or a wheel power + number).
 /// Grips (canon): Loose = one-handed / dual wield (each trigger = light, tap or charged); Tight = two-handed (LT light combo,
 /// RT charged heavy). Every number is in Constants (v5.7 block).
@@ -79,7 +79,7 @@ public partial class PlayerController
         _handSuppressed[1] = Held(InputActions.HandRight);
         _lightOwner = null;
         ChargeCancels++;
-        Post(stored ? "Ramiri charge stored" : "Charge cancelled");
+        Post(stored ? "Charge stored" : "Charge cancelled");
         AudioHooks.Play("ui_close");
         return true;
     }
@@ -221,7 +221,8 @@ public partial class PlayerController
             {
                 if (HandCanCast(h))
                 {
-                    if (intangible) { if (pressed) Refuse("Intangible - you can't cast as light"); continue; }
+                    // Dawnlight embodiment still casts, including a dual that uses the other trigger. A foreign still-held power does not fire.
+                    if (intangible && Caster?.EmbodimentLock != Polarity.Luminous) { if (pressed) Refuse("Intangible - you can't cast as light"); continue; }
                     if (h == Hand.Left) castL = held; else castR = held;
                 }
                 else if (pressed && ChildMode) ChildRefuse();

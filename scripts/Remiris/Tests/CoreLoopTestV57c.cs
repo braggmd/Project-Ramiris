@@ -204,7 +204,7 @@ public partial class CoreLoopTest
         bool notEmb = !P.Embodied.Active;
         bool cycled = c.SelectedFor(Hand.Right) == Polarity.Luminous;
         Check(noSets && noQZ && swapped && cycleRestored && notEmb && cycled,
-            "v5.7 W1 (v6.2.10). No power sets. D-pad down swaps the hands and reverses the cycle until pressed again; D-pad right cycles the wheel and does not embody",
+            "v5.7 W1 (v7.1). No power sets. D-pad down swaps the hands and reverses the cycle until pressed again; D-pad right cycles the right hand and does not embody",
             $"no sets={noSets} Q/Z free={noQZ} swap={swapped} restored={cycleRestored} not embodied={notEmb} cycled={cycled}");
 
         // ================================================================ R1. R3 / C tap = crouch, hold = prone (+ detection)

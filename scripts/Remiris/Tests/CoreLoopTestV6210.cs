@@ -22,6 +22,7 @@ public partial class CoreLoopTest
         await V6210Quit();
         await V6211Fixes();
         await V70FocusTests();
+        await V71PlaytestTests();
     }
 
     async Task V6210HudAndMenus()
@@ -203,12 +204,14 @@ public partial class CoreLoopTest
         await JoyButton(Godot.JoyButton.Y, false); await JoyButton(Godot.JoyButton.RightShoulder, false); await Frames(4);
         bool noCarry = !P.IsBlocking && !P.StealthHeld && P.ParryTaps == parries && !block0;
         if (P.Embodied.Active) P.EndEmbodied();
-        // D-pad up and Triangle alone stay unassigned
+        int spareBeforeUp = P.Energy.SpareMagazines;
+        int castsBeforeUp = c.CastsFired;
         await JoyButton(Godot.JoyButton.DpadUp, true); await JoyButton(Godot.JoyButton.DpadUp, false); await Frames(2);
-        bool upFree = !P.Hud.Hotkeys.IsOpen && !P.Embodied.Active && !P.Hud.Inventory.IsOpen;
-        Check(cycled && reversed && yAlone && wheel && inv && noSelect && emb && noCarry && upFree,
-            "v6.2.10 Pad: D-pad right cycles, D-pad down swaps and reverses that cycle, Y alone does nothing, L1+Y opens inventory only from the power wheel without selecting a wedge, R1+Y toggles embodiment without a parry or a stuck block, D-pad up is free",
-            $"cycled={cycled} ({r0}->{r1}, reverse {afterSwap}->{r2}) yAlone={yAlone} wheel={wheel} inv={inv} noSelect={noSelect} emb={emb} carry={noCarry} up={upFree}", "input");
+        bool upMag = spareBeforeUp > 0 && P.Energy.SpareMagazines == spareBeforeUp - 1 && c.CastsFired == castsBeforeUp
+                     && !P.Hud.Hotkeys.IsOpen && !P.Embodied.Active && !P.Hud.Inventory.IsOpen;
+        Check(cycled && reversed && yAlone && wheel && inv && noSelect && emb && noCarry && upMag,
+            "v7.1 Pad: D-pad right cycles the right hand, D-pad down swaps and reverses that cycle, Y alone does nothing, L1+Y opens inventory only from the power wheel without selecting a wedge, R1+Y toggles embodiment without a parry or a stuck block, D-pad up installs a magazine and does not open a menu",
+            $"cycled={cycled} ({r0}->{r1}, reverse {afterSwap}->{r2}) yAlone={yAlone} wheel={wheel} inv={inv} noSelect={noSelect} emb={emb} carry={noCarry} up={upMag} spare {spareBeforeUp}->{P.Energy.SpareMagazines}", "input");
         P.Inventory.LoadDefault(); c.ResetSets(); P.PadCycleReversed = false;
     }
 

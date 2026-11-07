@@ -65,13 +65,13 @@ public partial class RemirisHud : CanvasLayer
         "LT left hand   RT right hand  (weapon: tap light, hold charged; two-handed: LT light combo, RT hold heavy; power: hold, release; rock: hold aim, release throw)\n" +
         "RB: hold = stealth; tap while charging = cancel; IN COMBAT tap = parry, hold = block   RB + Y = embodiment toggle\n" +
         "B tap + direction = dodge   hold B + LT / RT = two-hand that weapon (again = back)   R3 lock-on (flick R stick = switch)   X use / reload / pick up\n" +
-        "LB hold: power wheel (LT = left hand, RT = right hand)   D-pad left/right cycle the wheel (D-pad down swaps hands and reverses the cycle)   LB + Y inventory, only while the wheel is open   Start pause";
+        "LB hold: power wheel (LT = left hand, RT = right hand)   D-pad left cycles the left hand, D-pad right the right hand (D-pad down swaps hands and reverses that cycle)   D-pad up installs a magazine   LB + Y inventory, only while the wheel is open   Start pause";
     public const string HelpPlayStation =
         "L stick move   R stick look   Cross jump / mantle / wall kick   L3 sprint   R1 double tap crouch (prone: hold the second tap)\n" +
         "L2 left hand   R2 right hand  (weapon: tap light, hold charged; two-handed: L2 light combo, R2 hold heavy; power: hold, release; rock: hold aim, release throw)\n" +
         "R1: hold = stealth; tap while charging = cancel; IN COMBAT tap = parry, hold = block   R1 + Triangle = embodiment toggle\n" +
         "Circle tap + direction = dodge   hold Circle + L2 / R2 = two-hand that weapon (again = back)   R3 lock-on (flick R stick = switch)   Square use / reload / pick up\n" +
-        "L1 hold: power wheel (L2 = left hand, R2 = right hand)   D-pad left/right cycle the wheel (D-pad down swaps hands and reverses the cycle)   L1 + Triangle inventory, only while the wheel is open   Start pause";
+        "L1 hold: power wheel (L2 = left hand, R2 = right hand)   D-pad left cycles the left hand, D-pad right the right hand (D-pad down swaps hands and reverses that cycle)   D-pad up installs a magazine   L1 + Triangle inventory, only while the wheel is open   Start pause";
     const string HelpText = HelpKeyboard;
 
     public override void _Ready()

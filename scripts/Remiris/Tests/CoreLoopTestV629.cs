@@ -21,9 +21,13 @@ public partial class CoreLoopTest
         Check(Mathf.IsEqualApprox(LiveTuning.DefaultOf("lightstep.dash_min"), Constants.TeleportMin)
               && Mathf.IsEqualApprox(LiveTuning.DefaultOf("lightstep.dash_max"), Constants.RadiantRange)
               && Mathf.IsEqualApprox(LiveTuning.LightstepDashMin, Constants.TeleportMin)
-              && Mathf.IsEqualApprox(LiveTuning.LightstepDashMax, Constants.RadiantRange),
-            "v6.2.9 T0 lightstep.dash_min/max default to today's Lightstep values (TeleportMin / RadiantRange)",
-            $"min={LiveTuning.LightstepDashMin} max={LiveTuning.LightstepDashMax}", "debug");
+              && Mathf.IsEqualApprox(LiveTuning.LightstepDashMax, Constants.RadiantRange)
+              && Mathf.IsEqualApprox(LiveTuning.DefaultOf("cast.flash_step_max"), Constants.FlashStepMax)
+              && Mathf.IsEqualApprox(LiveTuning.Get("cast.flash_step_max", -1f), Constants.FlashStepMax),
+            "v6.2.9 T0 lightstep.dash_min/max stay TeleportMin / RadiantRange. v7.1 Flash Step travel is capped by cast.flash_step_max (default 2 m), which is not a teleport cap",
+            $"min={LiveTuning.LightstepDashMin} max={LiveTuning.LightstepDashMax} flash={LiveTuning.Get("cast.flash_step_max", -1f)}", "debug");
+        // Geometry checks below need a longer dash than the provisional 2 m cap. They raise that cap, then a later check puts it back.
+        LiveTuning.Set("cast.flash_step_max", 40f, "menu");
 
         var c = P.Caster;
 
@@ -118,6 +122,14 @@ public partial class CoreLoopTest
             $"tap={dTap:0.0} ({nTap}) full={dFull:0.0} ({nFull}) keys 5..20", "powers");
         LiveTuning.ResetToDefaults("reset");
 
+        await Place(new Vector3(0f, 0.05f, 0f), -Mathf.Pi / 2f, 6);
+        c.MoveStick = () => new Vector2(1f, 0f);
+        from = P.GlobalPosition;
+        await FireLightstep(hold: 80);
+        bool capped = c.LastComboName == "Flash Step" && c.LastLightstepDistance <= Constants.FlashStepMax + 0.2f && c.LastLightstepDistance > 1.2f;
+        Check(capped, "v7.1 Flash Step travel stays within the provisional 2 m cap unless that cap is raised",
+            $"dist={c.LastLightstepDistance:0.00} cap={LiveTuning.Get("cast.flash_step_max", -1f)}", "powers");
+
         // T7 — Radiant Step stays aimed teleport (heavy Dawnlight held; ignores stick)
         await Place(new Vector3(0f, 0.05f, 40f), 0f, 6);
         c.MoveStick = () => new Vector2(1f, 0f); // stick would dash +X if Lightstep
@@ -127,8 +139,8 @@ public partial class CoreLoopTest
         bool radiant = x.name == "Aimed teleport" && !c.LastLightstepAirborne
                        && Flat(c.LastTeleportTo - from).Length() > 3f
                        && c.LastTeleportTo.X < from.X - 2f
-                       && GameTitle.Build == "v7.0";
-        Check(radiant, "v6.2.9 T7 aimed teleport stays aimed (ignores stick dash); version v7.0",
+                       && GameTitle.Build == "v7.1";
+        Check(radiant, "v6.2.9 T7 aimed teleport stays aimed (ignores stick dash); version v7.1",
             $"name={x.name} from={from} to={c.LastTeleportTo} stickWouldBe+X airborne={c.LastLightstepAirborne} build={GameTitle.Build}", "powers");
 
         // restore stick / view hooks

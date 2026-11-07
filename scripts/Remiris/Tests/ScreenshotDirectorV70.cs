@@ -15,6 +15,63 @@ public partial class ScreenshotDirector
     /// play_closecam_* : same seals, a side camera. Supplementary, not the gameplay view.
     /// seeded_* : charges written in, one physics step, same side camera. Layout, not gameplay.
     /// </summary>
+    /// <summary>Playable main.tscn, the player's own camera. Not the bare-floor harness.</summary>
+    async Task V71MainShots()
+    {
+        _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
+        AddChild(_main);
+        P = _main.GetNode<PlayerController>("Player");
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.LeftHand);
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.RightHand);
+        P.Caster.SetHands(Polarity.Luminous, Polarity.Electrostatic);
+        P.Energy.DebugRefill();
+        P.Hud.Visible = false;
+        P.HelpVisible = false;
+        DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
+        DisplayServer.WindowSetFlag(DisplayServer.WindowFlags.Borderless, false);
+        DisplayServer.WindowSetSize(new Vector2I(1280, 720));
+        GetWindow().Size = new Vector2I(1280, 720);
+        DirAccess.MakeDirRecursiveAbsolute("/opt/cursor/artifacts");
+        P.Movement.Teleport(new Vector3(0f, 0.05f, 18f), 0f);
+        P.Cam?.Camera?.MakeCurrent();
+        Input.ActionRelease(InputActions.HandLeft);
+        Input.ActionRelease(InputActions.HandRight);
+        await ToSignal(P.GetTree(), SceneTree.SignalName.PhysicsFrame);
+        Input.ActionPress(InputActions.HandLeft);
+        for (int i = 0; i < 190; i++) await ToSignal(P.GetTree(), SceneTree.SignalName.PhysicsFrame);
+        var charging = Grab();
+        SaveBoth(charging, "v71_main_playercam_charging_left.png");
+        GD.Print($"[v71-shot] main.tscn player camera, live left charge sec={P.Caster.ChargeSecondsOf(Hand.Left):0.00} hand={P.Caster.LeftHandSeal.Visible} stored={P.Caster.LeftHandSeal.Stored}");
+        Input.ActionPress(InputActions.Stealth);
+        await ToSignal(P.GetTree(), SceneTree.SignalName.PhysicsFrame);
+        Input.ActionRelease(InputActions.Stealth);
+        for (int i = 0; i < 4; i++) await ToSignal(P.GetTree(), SceneTree.SignalName.PhysicsFrame);
+        Input.ActionRelease(InputActions.HandLeft);
+        for (int i = 0; i < 6; i++) await ToSignal(P.GetTree(), SceneTree.SignalName.PhysicsFrame);
+        var stored = Grab();
+        SaveBoth(stored, "v71_main_playercam_stored_left.png");
+        GD.Print($"[v71-shot] main.tscn player camera, stored left bank={P.Caster.ChargeBanked} sec={P.Caster.BankedSecondsOf(Hand.Left):0.00} hand={P.Caster.LeftHandSeal.Visible} dashed={P.Caster.LeftHandSeal.Stored} floor={P.Caster.ChargeSeal.Stored} msg={P.LastMessage}");
+
+        P.Caster.AbortCast();
+        Input.ActionRelease(InputActions.HandLeft);
+        Input.ActionRelease(InputActions.HandRight);
+        await ToSignal(P.GetTree(), SceneTree.SignalName.PhysicsFrame);
+        var wall = new StaticBody3D { Position = new Vector3(0f, 1.2f, 12f) };
+        wall.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(6f, 3f, 0.4f) } });
+        wall.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(6f, 3f, 0.4f) } });
+        _main.AddChild(wall);
+        P.Movement.Teleport(new Vector3(0f, 0.05f, 18f), 0f);
+        P.AimAt(new Vector3(0f, 1f, 8f));
+        await ToSignal(P.GetTree(), SceneTree.SignalName.PhysicsFrame);
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        for (int i = 0; i < 110; i++) await ToSignal(P.GetTree(), SceneTree.SignalName.PhysicsFrame);
+        var aim = Grab();
+        SaveBoth(aim, "v71_main_playercam_teleport_marker.png");
+        GD.Print($"[v71-shot] main.tscn player camera, marker={P.Caster.AimPreviewVisible} mark={P.Caster.AimPreviewMark} at={P.Caster.AimPreviewPoint}");
+    }
+
     async Task V70CircleShots()
     {
         var world = new Node3D { Name = "V70World" };

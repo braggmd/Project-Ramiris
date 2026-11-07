@@ -981,8 +981,9 @@ public partial class CoreLoopTest : Node
         await Cast(30);
         var vialItem = P.Inventory.Items.FirstOrDefault(p => p.Item.Def.Id == ItemDatabase.EchoVial)?.Item;
         bool used = vialItem != null && P.Inventory.Use(vialItem);
-        Check(dealt == 0f && P.Health.Current == hpBefore && P.Combat.SwingsStarted == sw0 && P.Caster.CastsFired == casts0 && !used && P.BlockedActions >= blk0 + 2,
-            "Dawnlight Embodied: intangible - no damage taken, but no attack, cast or item use", $"dmg={dealt} swings+{P.Combat.SwingsStarted - sw0} casts+{P.Caster.CastsFired - casts0} itemUsed={used} ('{P.Inventory.LastFail}')");
+        bool dawnCast = P.Caster.CastsFired == casts0 + 1 && (P.Caster.LastComboName == "Light beam" || P.Caster.LastComboName == "Charged beam");
+        Check(dealt == 0f && P.Health.Current == hpBefore && P.Combat.SwingsStarted == sw0 && dawnCast && !used && P.BlockedActions >= blk0 + 1,
+            "Dawnlight Embodied: no damage, no weapon attack, and no item. Dawnlight itself still casts", $"dmg={dealt} swings+{P.Combat.SwingsStarted - sw0} casts+{P.Caster.CastsFired - casts0} name={P.Caster.LastComboName} itemUsed={used} ('{P.Inventory.LastFail}')");
         Check(P.Embodied.AuraVisible && ColorEq(P.Embodied.AuraColor, PolarityVisuals.Color(Polarity.Luminous)) && P.Embodied.AuraShell.MaterialOverride is StandardMaterial3D m && m.Transparency != BaseMaterial3D.TransparencyEnum.Disabled,
             "Dawnlight Embodied: translucent glow in the Dawnlight color", $"aura={Hex(P.Embodied.AuraColor)}");
         // vertical wall-run up the tower's east face (15 m)

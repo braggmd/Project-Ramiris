@@ -428,4 +428,5 @@ public static class Constants
     public const float DawnlightExplosionDamage = 10f;  // PROTOTYPE. Not canon.
     public const float ChargeBankSeconds = 5f;      // PROTOTYPE s. A stored Ramiri charge stays whole this long.
     public const float RamiriDrainSeconds = 4f;     // PROTOTYPE s. After that, the stored charge reaches zero this fast. Not a user-approved curve. Playtest key cast.ramiri_drain_seconds.
+    public const float FlashStepMax = 2f;           // PROTOTYPE m. Caps Flash Step travel. Not an aimed-teleport cap. Playtest key cast.flash_step_max.
 }
