@@ -103,7 +103,17 @@ public partial class InventoryPanel : Control
     }
     public void Close() { Visible = false; Grid.Hover = null; NavIndex = -1; }
 
-    Player.PlayerController OwnerPlayer => GetParent()?.GetParent() as Player.PlayerController;
+    /// <summary>The panel sits under the HUD root, not directly under the player. Walk up until the player is found.
+    /// A missed cast used to mark Cross / A / Esc handled and then do nothing.</summary>
+    Player.PlayerController OwnerPlayer
+    {
+        get
+        {
+            for (Node n = this; n != null; n = n.GetParent())
+                if (n is Player.PlayerController p) return p;
+            return null;
+        }
+    }
 
     public override void _Input(InputEvent e)
     {

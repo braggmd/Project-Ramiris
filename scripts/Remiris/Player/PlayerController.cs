@@ -191,7 +191,9 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     public int PadCycleSign => PadCycleReversed ? -1 : 1;
     readonly HashSet<JoyButton> _joyHeld = new();
     int _padLeft, _padRight, _padDown;
-    bool _embChord, _stealthChord, _uiWas, _suppressWheelSelect;
+    bool _embChord, _stealthChord, _uiWas, _suppressWheelSelect, _r1Was;
+    /// <summary>v6.2.11: physics frames left before a lone R1 press is allowed to parry, cancel, block, or stealth.</summary>
+    int _padChordLeft;
     bool JoyDown(JoyButton b) => _joyHeld.Contains(b);
     bool StationEngaged => TuningStation.Active != null;
     /// <summary>Menus, the tuning station and pause eat gameplay buttons. The power / hotkey wheel is not in this set: its own selects stay live.</summary>
@@ -303,7 +305,14 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
 
         Health.IncomingMultiplier = () => Combat.Profile.IncomingDamageMult;
         Health.Invulnerable = () => DebugSettings.GodMode || Embodied.Intangible || Invulnerable;   // v5.7: dodge i-frames
-        Health.OnDeath += _ => { if (DeathOverride != null && DeathOverride()) return; Post("You went down - respawning"); _respawnTimer = 2f; };
+        Health.OnDeath += _ =>
+        {
+            // A sustained field keeps itself alive via HeldOpen. Death used to leave that running until respawn.
+            if (Caster != null) Caster.CancelCharge();
+            if (DeathOverride != null && DeathOverride()) return;
+            Post("You went down - respawning");
+            _respawnTimer = 2f;
+        };
         Combat.ExtraDamageMult = () => Embodied.WeaponDamageMult;
         Combat.HitImpulse = () => Embodied.SwingKnockback;
         Combat.OnHit += OnWeaponHit;
@@ -421,8 +430,10 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         if (e is InputEventJoypadButton yb && yb.Pressed && !yb.IsEcho() && yb.ButtonIndex == JoyButton.Y
             && JoyDown(JoyButton.LeftShoulder) && Hud?.Picker != null && Hud.Picker.IsOpen && !MenuOpen && !DebugMenuOpen)
         {
-            _suppressWheelSelect = true;
+            // The picker is closed before L1 comes up, and that release arrives while inventory is already open
+            // (the menu return below would skip it). Leaving the latch set dropped the next wheel's wedge.
             Hud.Picker.Close();
+            _suppressWheelSelect = false;
             ToggleInventory();
             GetViewport().SetInputAsHandled();
             return;
@@ -436,7 +447,22 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         }
         // v5.7 hotkeys 1-9: hover (inventory / power wheel) + number = set; otherwise use
         for (int n = 1; n <= Constants.HotkeyCount; n++)
-            if (e.IsActionPressed(InputActions.Hotkey(n)) && !e.IsEcho() && !DebugMenuOpen && !SettingsOpen) { HotkeyKey(n); GetViewport().SetInputAsHandled(); return; }
+            if (e.IsActionPressed(InputActions.Hotkey(n)) && !e.IsEcho() && !DebugMenuOpen && !SettingsOpen && TuningStation.Active == null) { HotkeyKey(n); GetViewport().SetInputAsHandled(); return; }
+        if (e.IsActionReleased(InputActions.PolarityRadial))
+        {
+            // Clear the latch even when a menu is open. L1+Triangle closes the wheel first, so this release
+            // often arrives with the picker already shut and must not be left for the next wheel.
+            if (pickerOpen)
+            {
+                bool clicked = Hud.Picker.ClickAssigns > 0;
+                var pick = Hud.Picker.Close();
+                if (clicked || _wheelHotkeyed || _suppressWheelSelect) pick = null;   // clicks / hotkey / inventory chord already handled; releasing L1 just closes
+                _wheelHotkeyed = false;
+                if (pick.HasValue && !Caster.Select(pick.Value, _pickerHand)) Post($"{Elements.Name(pick.Value)} is locked");
+                else if (pick.HasValue) Remiris.Audio.AudioHooks.Play("polarity_select");
+            }
+            _suppressWheelSelect = false;
+        }
         if (MenuOpen) return;   // W2D1-03: no element / help hotkeys while a panel is open
         if (e.IsActionPressed(InputActions.HotkeyRadial) && Hud?.Hotkeys != null && !pickerOpen) Hud.Hotkeys.Open();
         // v6 (Oriid t75u): D-pad up TOGGLES the hotkey wheel (press = open, press again = close); A / RT / LMB picks + closes
@@ -469,15 +495,6 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             }
             GetViewport().SetInputAsHandled();
             return;
-        }
-        if (e.IsActionReleased(InputActions.PolarityRadial) && pickerOpen)
-        {
-            bool clicked = Hud.Picker.ClickAssigns > 0;
-            var pick = Hud.Picker.Close();
-            if (clicked || _wheelHotkeyed || _suppressWheelSelect) pick = null;   // clicks / hotkey / inventory chord already handled; releasing L1 just closes
-            _wheelHotkeyed = false; _suppressWheelSelect = false;
-            if (pick.HasValue && !Caster.Select(pick.Value, _pickerHand)) Post($"{Elements.Name(pick.Value)} is locked");
-            else if (pick.HasValue) Remiris.Audio.AudioHooks.Play("polarity_select");
         }
         if (e.IsActionPressed(InputActions.ToggleHelp)) HelpVisible = !HelpVisible;
     }
@@ -616,11 +633,29 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         // (and is consumed: no parry); a double tap out of combat toggles crouch.
         // v6.2.10: R1 + Triangle is embodiment. While that chord is held (and until R1 comes up) the stealth key
         // does not also parry, block, crouch or cancel — and the release does not carry a tap into the next action.
+        // v6.2.11: R1 is sampled a few frames before Triangle can arrive. Hold the press in a short window so a
+        // realistic chord (R1, then Triangle one physics frame later) does not parry, cancel, or start a block.
+        // Keyboard Left Ctrl never enters this window.
         bool r1 = JoyDown(JoyButton.RightShoulder), l1 = JoyDown(JoyButton.LeftShoulder), yDown = JoyDown(JoyButton.Y);
+        bool r1Down = r1 && !_r1Was;
+        _r1Was = r1;
         bool embChord = yDown && r1 && !l1 && !blocked;
-        if (embChord) { _stealthChord = true; _lastStealthTap = -10f; }
+        if (r1Down && !embChord && !blocked) _padChordLeft = Constants.PadChordWindowFrames;
+        if (embChord) { _stealthChord = true; _lastStealthTap = -10f; _padChordLeft = 0; }
         if (!r1) _stealthChord = false;
-        if (_stealthChord) { ctxPressed = false; ctxHeld = false; }
+        bool commitR1 = false;
+        if (_padChordLeft > 0)
+        {
+            if (!r1) { _padChordLeft = 0; commitR1 = true; }   // released inside the window: still a tap
+            else
+            {
+                _padChordLeft--;
+                if (_padChordLeft == 0) commitR1 = true;       // held past the window with no Triangle
+                else { ctxPressed = false; ctxHeld = false; }
+            }
+        }
+        if (_stealthChord) { ctxPressed = false; ctxHeld = false; commitR1 = false; }
+        if (commitR1) ctxPressed = true;
         if (ctxPressed && !blocked && TryCancelCharge()) ctxPressed = false;
         else if (ctxPressed && !blocked) StealthDoubleTap();
         ContextTick(d, blocked, stag, ctxPressed && !Aiming, ctxHeld && !Aiming);
@@ -742,6 +777,10 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     public void ReleaseLatchedInputs()
     {
         if (Caster != null && Caster.IsCharging) Caster.CancelCharge();
+        // Casts start from the held trigger, not the press edge. Swallowing the edge still left a held hand charging
+        // the moment a menu or tuning station closed. Keep those hands quiet until the trigger actually comes up.
+        _handSuppressed[0] = Input.IsActionPressed(InputActions.HandLeft);
+        _handSuppressed[1] = Input.IsActionPressed(InputActions.HandRight);
         foreach (var a in GatedWhileMenu) _prev[a] = Input.IsActionPressed(a);
         _queuedSteps.Clear(); _eventPressSeen.Clear();
         _padLeft = _padRight = _padDown = 0;

@@ -20,6 +20,7 @@ public partial class CoreLoopTest
         await V6210Pad();
         await V6210Isolation();
         await V6210Quit();
+        await V6211Fixes();
     }
 
     async Task V6210HudAndMenus()
@@ -87,7 +88,12 @@ public partial class CoreLoopTest
         GameOptions.ResolutionAuto = false; GameOptions.Resolution = 3; GameOptions.WindowMode = 2; // 2560x1440 on a 1080p monitor
         int fb0 = GameOptions.DisplayFallbacks;
         var fallback = GameOptions.TargetSize();
-        bool fell = fallback == new Vector2I(1920, 1080) && GameOptions.DisplayFallbacks == fb0 + 1;
+        var fallbackAgain = GameOptions.TargetSize();
+        bool readQuiet = fallback == new Vector2I(1920, 1080) && fallbackAgain == fallback && GameOptions.DisplayFallbacks == fb0;
+        GameOptions.Apply(GetTree());
+        bool appliedOnce = GameOptions.DisplayFallbacks == fb0 + 1;
+        GameOptions.TargetSize();
+        bool fell = readQuiet && appliedOnce && GameOptions.DisplayFallbacks == fb0 + 1;
         GameOptions.MonitorOverride = new Vector2I(0, 0);
         var dead = GameOptions.ActiveMonitor();
         GameOptions.MonitorOverride = null;
@@ -112,7 +118,7 @@ public partial class CoreLoopTest
         GameOptions.ResetDefaults(); GameSettings.Save();
         Check(autoFull == new Vector2I(1920, 1080) && autoWin.X <= 1920 && autoWin.Y <= 1080 && fell && dead == new Vector2I(1280, 720)
               && previewing && unsaved && kept && reverted,
-            "v6.2.10 Display: Auto uses the current monitor, an unsupported size falls back, a dead monitor report is 1280×720, and a preview reverts unless confirmed (only the confirm is what would be saved)",
+            "v6.2.11 Display: Auto uses the current monitor, an unsupported size falls back and counts once on apply (not on every read), a dead monitor report is 1280×720, and a preview reverts unless confirmed (only the confirm is what would be saved)",
             $"autoFull={autoFull} autoWin={autoWin} fallback={fallback} dead={dead} preview={previewing} unsaved={unsaved} kept={kept} reverted={reverted}", "debug");
         _ = cfg;
     }
@@ -255,5 +261,243 @@ public partial class CoreLoopTest
         Check(named && dialog && stayed && desktop,
             "v6.2.10 Quit Session opens Stay / Quit to Title / Quit to Desktop, focuses Stay, and Cross/back dismisses the dialog without quitting",
             $"named={named} dialog={dialog} stayed={stayed} desktop={desktop}", "debug");
+    }
+
+    async Task V6211Fixes()
+    {
+        ReleaseAll();
+        if (P.Embodied.Active) P.EndEmbodied();
+        if (P.InventoryOpen) P.ToggleInventory();
+        if (P.PauseOpen) P.PauseUi.Close();
+        P.ClearCrouch();
+        P.CombatOverride = () => true;
+        P.Lock?.Release("v6211");
+        var c = P.Caster;
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.LeftHand);
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.RightHand);
+        c.ResetSets();
+        DebugSettings.UnlimitedPowers = true;
+        P.Energy.DebugRefill();
+        await Frames(2);
+
+        // Keyboard Left Ctrl is not the pad chord: a two-frame hold already parries and blocks.
+        int kb0 = P.ParryTaps;
+        Input.ActionPress(InputActions.Stealth);
+        await Frames(2);
+        bool kbNow = P.ParryTaps == kb0 + 1 && P.IsBlocking;
+        Input.ActionRelease(InputActions.Stealth);
+        await Frames(4);
+
+        // R1, one physics frame, then Triangle, while a charge is already building.
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(8);
+        int parries = P.ParryTaps;
+        int cancels = P.ChargeCancels;
+        bool wasCharging = c.IsCharging;
+        await JoyBtn(Godot.JoyButton.RightShoulder, true);
+        await JoyBtn(Godot.JoyButton.Y, true);
+        await Frames(3);
+        bool chord = wasCharging && P.Embodied.Active && P.ParryTaps == parries && !P.IsBlocking
+                     && c.IsCharging && P.ChargeCancels == cancels;
+        await JoyBtn(Godot.JoyButton.Y, false);
+        await JoyBtn(Godot.JoyButton.RightShoulder, false);
+        await Frames(3);
+        bool noCarry = !P.IsBlocking && !P.StealthHeld && P.ParryTaps == parries && c.IsCharging && P.Embodied.Active;
+        if (P.Embodied.Active) P.EndEmbodied();
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(4);
+        Check(kbNow && chord && noCarry && !c.IsCharging,
+            "v6.2.11 R1 waits a few frames for Triangle: a one-frame-later chord embodies without a parry, a block, or a charge cancel; Left Ctrl still parries immediately",
+            $"kb={kbNow} charging={wasCharging} chord={chord} carry={noCarry} parries={P.ParryTaps - parries} cancels={P.ChargeCancels - cancels}", "input");
+
+        // Short R1 tap: parry, cancel a charge, double-tap crouch. A hold past the window blocks.
+        int pt = P.ParryTaps;
+        await JoyBtn(Godot.JoyButton.RightShoulder, true);
+        await JoyBtn(Godot.JoyButton.RightShoulder, false);
+        await Frames(3);
+        bool tapParry = P.ParryTaps == pt + 1 && !P.IsBlocking;
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(6);
+        int c0 = P.ChargeCancels;
+        await JoyBtn(Godot.JoyButton.RightShoulder, true);
+        await JoyBtn(Godot.JoyButton.RightShoulder, false);
+        await Frames(3);
+        bool tapCancel = !c.IsCharging && P.ChargeCancels == c0 + 1;
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(3);
+        int pt2 = P.ParryTaps;
+        await JoyBtn(Godot.JoyButton.RightShoulder, true);
+        await Frames(Constants.PadChordWindowFrames + 2);
+        bool heldBlock = P.IsBlocking && P.ParryTaps == pt2 + 1;
+        await JoyBtn(Godot.JoyButton.RightShoulder, false);
+        await Frames(3);
+        bool blockUp = !P.IsBlocking;
+        P.CombatOverride = null;
+        P.ClearCrouch();
+        await Frames(2);
+        int dt = P.StealthDoubleTaps;
+        await JoyBtn(Godot.JoyButton.RightShoulder, true);
+        await JoyBtn(Godot.JoyButton.RightShoulder, false);
+        await Frames(3);
+        await JoyBtn(Godot.JoyButton.RightShoulder, true);
+        await JoyBtn(Godot.JoyButton.RightShoulder, false);
+        await Frames(4);
+        bool crouch = P.Movement.IsCrouching && P.StealthDoubleTaps == dt + 1;
+        P.ClearCrouch();
+        await Frames(2);
+        Check(tapParry && tapCancel && heldBlock && blockUp && crouch,
+            "v6.2.11 A short R1 tap with no Triangle still parries, cancels a charge, and double-taps crouch; R1 held past the chord window blocks in combat and drops when released",
+            $"parry={tapParry} cancel={tapCancel} block={heldBlock} released={blockUp} crouch={crouch}", "input");
+
+        // Inventory Cross / Esc close the panel. Tab still toggles it.
+        if (!P.InventoryOpen) P.ToggleInventory();
+        await Frames(2);
+        Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = PadMap.MenuBack, Pressed = true, Device = 0 });
+        await Frames(2);
+        Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = PadMap.MenuBack, Pressed = false, Device = 0 });
+        await Frames(2);
+        bool cross = !P.InventoryOpen;
+        P.ToggleInventory();
+        await Frames(2);
+        Input.ParseInputEvent(new InputEventKey { Pressed = true, Keycode = Key.Escape, PhysicalKeycode = Key.Escape });
+        await Frames(2);
+        Input.ParseInputEvent(new InputEventKey { Pressed = false, Keycode = Key.Escape, PhysicalKeycode = Key.Escape });
+        await Frames(2);
+        bool esc = !P.InventoryOpen;
+        Input.ParseInputEvent(new InputEventAction { Action = InputActions.Inventory, Pressed = true });
+        await Frames(2);
+        Input.ParseInputEvent(new InputEventAction { Action = InputActions.Inventory, Pressed = false });
+        await Frames(1);
+        bool tabOpen = P.InventoryOpen;
+        Input.ParseInputEvent(new InputEventAction { Action = InputActions.Inventory, Pressed = true });
+        await Frames(2);
+        Input.ParseInputEvent(new InputEventAction { Action = InputActions.Inventory, Pressed = false });
+        await Frames(1);
+        bool tabShut = !P.InventoryOpen;
+        Check(cross && esc && tabOpen && tabShut,
+            "v6.2.11 Inventory back reaches the player: Cross and Esc close it, and Tab still toggles it",
+            $"cross={cross} esc={esc} tab open={tabOpen} tab shut={tabShut}", "input");
+
+        // Held trigger across a station exit and an inventory exit must not start a cast. The prompt names the real back buttons.
+        var station = TuningStation.Make("V6211Dial", "stamina.regen", "Hub", TuningStationKind.Dial, P.GlobalPosition + new Vector3(0f, 0f, 1.2f));
+        _main.AddChild(station);
+        await Frames(2);
+        station.Enter(P);
+        await Frames(2);
+        string promptText = station.PromptText;
+        bool prompt = promptText.Contains("Cross / A / E / Esc back") && !promptText.Contains("B / E");
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(6);
+        bool quietIn = !c.IsCharging;
+        station.Exit();
+        await Frames(8);
+        bool noCast = !c.IsChargingHand(Hand.Right) && !c.IsCharging;
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(4);
+        bool stayedQuiet = !c.IsCharging;
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(6);
+        bool recast = c.IsChargingHand(Hand.Right);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(4);
+        P.ToggleInventory();
+        Input.ActionPress(InputActions.HandLeft);
+        await Frames(4);
+        P.ToggleInventory();
+        await Frames(8);
+        bool menuQuiet = !c.IsChargingHand(Hand.Left);
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(3);
+        Check(prompt && quietIn && noCast && stayedQuiet && recast && menuQuiet,
+            "v6.2.11 Leaving a tuning station or inventory while a trigger is held does not start a cast; the dial back prompt is Cross / A / E / Esc",
+            $"prompt={prompt} text='{promptText}' in={quietIn} exit={noCast} after release={stayedQuiet} recast={recast} menu={menuQuiet}", "input");
+
+        P.LoadDefaultPowerHotkeys();
+        c.ResetSets();
+        var before = c.SelectedFor(Hand.Right);
+        var item = P.Inventory.Equipped(Remiris.Inventory.EquipSlot.RightHand);
+        station.Enter(P);
+        await Frames(1);
+        Input.ParseInputEvent(new InputEventAction { Action = InputActions.Hotkey(4), Pressed = true });
+        await Frames(3);
+        Input.ParseInputEvent(new InputEventAction { Action = InputActions.Hotkey(4), Pressed = false });
+        await Frames(2);
+        bool gated = c.SelectedFor(Hand.Right) == before && P.Inventory.Equipped(Remiris.Inventory.EquipSlot.RightHand) == item && station.Engaged;
+        station.Exit();
+        await Frames(2);
+        Input.ParseInputEvent(new InputEventAction { Action = InputActions.Hotkey(4), Pressed = true });
+        await Frames(3);
+        Input.ParseInputEvent(new InputEventAction { Action = InputActions.Hotkey(4), Pressed = false });
+        await Frames(2);
+        bool fired = c.SelectedFor(Hand.Right) == Polarity.Electrostatic && !station.Engaged;
+        station.QueueFree();
+        LiveTuning.Reset("stamina.regen");
+        Check(gated && fired,
+            "v6.2.11 Number keys do not fire hotkeys while a tuning station is engaged, and they do once it closes",
+            $"gated={gated} before={before} during={c.SelectedFor(Hand.Right)} fired={fired}", "input");
+
+        // Death ends a sustained field instead of leaving HeldOpen running through the respawn.
+        ReleaseAll();
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.LeftHand);
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.RightHand);
+        c.SetHands(Polarity.Thermal, Polarity.Aqua);
+        await Place(new Vector3(4f, 0.05f, 28f), 0f, 6);
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(24);
+        bool up = c.DualChannelActive && c.LastAquaField != null && GodotObject.IsInstanceValid(c.LastAquaField);
+        P.Health.Damage(100000f);
+        await Frames(3);
+        bool cleaned = P.Health.IsDead && !c.DualChannelActive && (c.LastAquaField == null || !GodotObject.IsInstanceValid(c.LastAquaField));
+        Input.ActionRelease(InputActions.HandLeft);
+        Input.ActionRelease(InputActions.HandRight);
+        P.Respawn();
+        await Frames(6);
+        bool back = !P.Health.IsDead && !c.DualChannelActive && !c.IsCharging;
+        Check(up && cleaned && back,
+            "v6.2.11 Dying during a sustained field cancels the channel so the field does not stay up until respawn",
+            $"up={up} cleaned={cleaned} back={back} dead={P.Health.IsDead}", "powers");
+
+        // L1+Triangle must not poison the next wheel release.
+        c.ResetSets();
+        P.PadCycleReversed = false;
+        if (P.InventoryOpen) P.ToggleInventory();
+        await Frames(2);
+        var start = c.SelectedFor(Hand.Right);
+        await JoyBtn(Godot.JoyButton.LeftShoulder, true);
+        await Frames(2);
+        await JoyBtn(Godot.JoyButton.Y, true);
+        await JoyBtn(Godot.JoyButton.Y, false);
+        await Frames(2);
+        bool openedInv = P.InventoryOpen && !P.Hud.Picker.IsOpen;
+        await JoyBtn(Godot.JoyButton.LeftShoulder, false);
+        await Frames(2);
+        if (P.InventoryOpen) P.ToggleInventory();
+        await Frames(2);
+        await JoyBtn(Godot.JoyButton.LeftShoulder, true);
+        await Frames(2);
+        await JoyBtn(Godot.JoyButton.DpadRight, true);
+        await JoyBtn(Godot.JoyButton.DpadRight, false);
+        await Frames(2);
+        int hov = P.Hud.Picker.Hovered;
+        await JoyBtn(Godot.JoyButton.LeftShoulder, false);
+        await Frames(3);
+        bool picked = openedInv && hov >= 0 && c.SelectedFor(Hand.Right) == PolarityPicker.ElementAt(hov) && c.SelectedFor(Hand.Right) != start;
+        Check(picked,
+            "v6.2.11 After L1+Triangle opens inventory, the next power-wheel release still selects its wedge",
+            $"inv={openedInv} hover={hov} {start} -> {c.SelectedFor(Hand.Right)}", "input");
+
+        ReleaseAll();
+        P.CombatOverride = null;
+        P.ClearCrouch();
+        if (P.Embodied.Active) P.EndEmbodied();
+        if (P.InventoryOpen) P.ToggleInventory();
+        if (P.PauseOpen) P.PauseUi.Close();
+        DebugSettings.UnlimitedPowers = false;
+        P.Inventory.LoadDefault();
+        c.ResetSets();
+        P.PadCycleReversed = false;
+        P.Energy.DebugRefill();
+        await Frames(2);
     }
 }

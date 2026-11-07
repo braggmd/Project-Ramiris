@@ -406,4 +406,7 @@ public static class Constants
     public const float HudScaleMax = 1.85f;           // PROTOTYPE
     public const float DisplayConfirmSeconds = 12f;   // PROTOTYPE s before an unconfirmed display change reverts
     public const float InputDeviceQuiet = 0.45f;      // PROTOTYPE s: ignore the other device's noisy look/stick after a switch
+    // v6.2.11: pad R1 waits this many physics frames for Triangle before it parries, cancels a charge, blocks, or stealths.
+    // A realistic chord is several frames, not one. Keyboard Left Ctrl is not delayed.
+    public const int PadChordWindowFrames = 8;        // PROTOTYPE
 }
