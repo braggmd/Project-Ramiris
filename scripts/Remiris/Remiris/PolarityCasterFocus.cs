@@ -53,6 +53,8 @@ public partial class PolarityCaster
 
     /// <summary>While set, only this power can fire. Null when not embodied. Hand selection is left alone.</summary>
     public Polarity? EmbodimentLock { get; private set; }
+    Polarity _embSavedLeft, _embSavedRight;
+    bool _embSavedHands;
     public bool EmbodimentAllows(Hand h) => EmbodimentLock is not Polarity only || SelectedFor(h) == only;
     /// <summary>While embodied, both triggers cast and display this power. The hand's saved selection is left in place.</summary>
     public Polarity CastPower(Hand h) => EmbodimentLock is Polarity only ? only : SelectedFor(h);
@@ -141,17 +143,36 @@ public partial class PolarityCaster
     }
 
     /// <summary>
-    /// While embodied, casts resolve as this power. Hand selection is not rewritten, so a swap can still retarget the buff.
-    /// Enter clears a store so a saved foreign power cannot resume. Exit also drops a live focus without casting.
-    /// A hand that is not this power can still be held (R1+Triangle must not cancel a charge) but it cannot fire.
+    /// While embodied, both hands are equipped with this power, so the slots, circles, and casts match.
+    /// The pair from before entry is put back on exit. A wheel change still retargets the buff, and both hands follow it.
+    /// Enter and exit clear a store. Exit also drops a live focus without casting.
     /// </summary>
     public void ApplyEmbodiment(Polarity? element, bool end)
     {
-        EmbodimentLock = element;
-        if (end)
+        if (end || element is not Polarity shown)
         {
+            EmbodimentLock = null;
             DropLive(_left);
             DropLive(_right);
+            if (_embSavedHands)
+            {
+                _embSavedHands = false;
+                SetHands(_embSavedLeft, _embSavedRight);
+            }
+            ClearStoredCharge();
+            return;
+        }
+        if (!_embSavedHands)
+        {
+            _embSavedLeft = SelectedFor(Hand.Left);
+            _embSavedRight = SelectedFor(Hand.Right);
+            _embSavedHands = true;
+        }
+        EmbodimentLock = shown;
+        if (_hands.Left != shown || _hands.Right != shown)
+        {
+            _hands = new PowerSet(shown, shown);
+            Changed();
         }
         ClearStoredCharge();
     }

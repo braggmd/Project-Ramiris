@@ -475,7 +475,7 @@ public partial class CoreLoopTest
         // ---- 9: Embodiment swap (v5.7: "one hand" = a weapon drawn, so only the right power is live)
         P.Caster.ResetSets(); P.Caster.Select(Polarity.Thermal);
         await Embody(Polarity.Thermal);
-        await Tap(InputActions.PolaritySide); await Frames(2);
+        P.Caster.Select(Polarity.Kinetic); await Frames(2);
         bool oneSwap = P.Embodied.Active && P.Embodied.Element == Polarity.Kinetic && !P.Embodied.Overlapping && !P.Embodied.HasBuff(Polarity.Thermal);
         P.Embodied.Deactivate();
         TwoFoci(); await Frames(2);

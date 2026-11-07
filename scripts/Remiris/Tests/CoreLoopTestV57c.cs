@@ -272,14 +272,20 @@ public partial class CoreLoopTest
         _main.AddChild(rock); rock.GlobalPosition = rStart;
         for (int i = 0; i < 90 && !lr.Broken; i++) await Frame();
         bool byRock = lr.Broken && lr.LastHitBy == "rock";
+        // The shattered rock lamp still has a collider, and it sits on the head's sight line to the next lamp.
+        // A shoulder camera used to miss it. Free it so the power shot is testing the lamp, not that leftover.
+        if (IsInstanceValid(lr)) lr.QueueFree();
+        await Frames(2);
         var lp = MakeLamp(P.GlobalPosition + fwd * 6f + Vector3.Up * 1.4f); await Frames(3);
         inv.Unequip(EquipSlot.LeftHand); c.ResetSets(); P.Energy.DebugRefill(); await Frames(2);
         P.AimAt(lp.GlobalPosition); await Frames(2); P.AimAt(lp.GlobalPosition); await Frames(1);
+        int casts0 = c.CastsFired;
         Input.ActionPress(InputActions.HandRight); await Frames(15); Input.ActionRelease(InputActions.HandRight); await Frames(20);
         bool byPower = lp.Broken && lp.LastHitBy == "power";
+        var hit = c.LastHitPoint;
         Check(byWeapon && byRock && byPower,
             "v5.7 L1. A lamp breaks from ANY damaging hit - a weapon swing, a rock, a power - with the canon lamp-break noise",
-            $"weapon={byWeapon} ({lw.LastHitBy}) rock={byRock} power={byPower} ({lp.LastHitBy}) noise events +{WorldNoise.Log.Count - noise0}");
+            $"weapon={byWeapon} ({lw.LastHitBy}) rock={byRock} power={byPower} ({lp.LastHitBy}) casts+{c.CastsFired - casts0} ab={c.LastAbility} dist={hit.DistanceTo(lp.GlobalPosition):0.00} noise events +{WorldNoise.Log.Count - noise0}");
         foreach (var l in new[] { lw, lr, lp }) if (IsInstanceValid(l)) l.QueueFree();
         inv.LoadDefault(); await Frames(2);
 

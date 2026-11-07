@@ -313,8 +313,10 @@ public partial class CoreLoopTest
         await JoyBtn(Godot.JoyButton.Y, true);
         await Frames(3);
         bool chordKeeps = wasFull && afterR1 && c.IsCharging && !c.ChargeBanked && P.ChargeCancels == cancelsBefore && P.Embodied.Active
-                          && c.SelectedFor(Hand.Left) == Polarity.Luminous;
+                          && c.SelectedFor(Hand.Left) == Polarity.Electrostatic && c.SelectedFor(Hand.Right) == Polarity.Electrostatic;
         float chordSecL = c.ChargeSecondsOf(Hand.Left);
+        var chordHand = c.SelectedFor(Hand.Left);
+        bool chordEmb = P.Embodied.Active;
         await JoyBtn(Godot.JoyButton.Y, false);
         await JoyBtn(Godot.JoyButton.RightShoulder, false);
         await Frames(3);
@@ -328,7 +330,7 @@ public partial class CoreLoopTest
             $"single={singleStored} held={singleHeld} short={shortCleared} dual={dualStored} ({dualWhy}) dualHeld={dualHeld} menu={menuClears}", "powers");
         Check(chordKeeps,
             "v7.0 R1 then Triangle does not store or cancel a full charge. It embodies",
-            $"afterR1={afterR1} full={wasFull} secL={chordSecL:0.00} hand={c.SelectedFor(Hand.Left)} emb={P.Embodied.Active} bank={c.ChargeBanked} cancels+{P.ChargeCancels - cancelsBefore} name={c.LastComboName} note={c.LastCastNote}", "input");
+            $"afterR1={afterR1} full={wasFull} secL={chordSecL:0.00} duringHand={chordHand} duringEmb={chordEmb} afterHand={c.SelectedFor(Hand.Left)} emb={P.Embodied.Active} bank={c.ChargeBanked} cancels+{P.ChargeCancels - cancelsBefore} name={c.LastComboName} note={c.LastCastNote}", "input");
 
         ReleaseAll();
         await Frames(2);

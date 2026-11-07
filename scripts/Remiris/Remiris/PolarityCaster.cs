@@ -536,12 +536,21 @@ public partial class PolarityCaster : Node
             SecondaryChargeSeal.SetStored(false);
             return;
         }
-        // Both rings share the player's center. The larger ring keeps the hand that started first.
-        // Equal starts do not consult the primary hand; left is drawn on the larger ring until that order is defined.
+        // Both rings share the player's center. One charging hand owns the only ring, so a right-hand
+        // charge is not painted with the left hand's power. When both charge, the larger ring is the
+        // hand that started first. Equal starts still use the left ring as the unsettled drawing slot.
         bool equalStart = Mathf.IsEqualApprox(_left.ChargeStart, _right.ChargeStart);
-        HandState outer = ChargeBanked && _storeOuterKnown ? H(_storeOuter)
-            : !equalStart && _right.ChargeStart < _left.ChargeStart ? _right : _left;
-        HandState inner = outer == _left ? _right : _left;
+        HandState outer;
+        HandState inner;
+        if (l && !r) { outer = _left; inner = _right; }
+        else if (r && !l) { outer = _right; inner = _left; }
+        else if (ChargeBanked && _storeOuterKnown)
+        {
+            outer = H(_storeOuter);
+            inner = outer == _left ? _right : _left;
+        }
+        else if (!equalStart && _right.ChargeStart < _left.ChargeStart) { outer = _right; inner = _left; }
+        else { outer = _left; inner = _right; }
         float outerSec = outer == _left ? secL : secR;
         float innerSec = inner == _left ? secL : secR;
         float handCap = (l && r) ? CapDual() : CapSingle();
