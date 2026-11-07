@@ -1,7 +1,21 @@
 
-## v7.1 playtest patch (not shipped, not tagged)
+## v7.2 (branch only, not merged, not tagged, not released)
 
-This patch is on top of the v7.0 candidate. It is not a merge and not a release.
+This branch starts at main `1f7ce39`, the merge of pull request 4. Gameplay is still the v7.1 build until a v7.2 change lands. Nothing here is merged.
+
+Approved circle structure, not yet drawn: no centre number, no inner arcs, the outer circle stays, the star is traced progressively, and the elemental symbols appear one after another. No new charge bars.
+
+Still a review proposal, not built: one full star per 0.7 second fill, the same rune repeated at each point, and eight outer notches for the shared store. Symbol identity, order, count, and how a fill drives the trace are open. Five symbols are not assumed from the old 0–4 state art.
+
+Charge migration stays held. The recorded contract is 0.7 seconds per charge on each hand, from the old 8 second dual pool times 70 percent divided by 8. There is no extra 15 percent cut. Completed fills store themselves. The pool is 8 shared stored charges plus one live charge on each hand. One hand can fill the eight stored charges and its own live charge. A partial fill is discarded on release. Stored charges hold 6 seconds, then drain over 5. Category costs that were named, and are not applied: single-hand light 2, single-hand heavy 3, dual-hand light 4, dual-hand heavy or ultimate 6 to 10 depending on the power. The per-power ultimate table in the review notes is not approved. Spending order, which hand's live charge is eligible, and how today's light and heavy gates move onto those costs are open. The live timers stay 1.5 / 3 / 4 seconds, a 5 second whole store, and a 4 second drain.
+
+Controls remapping, device identity, and the Normal/Combat stance prototype are in the v7.2 queue. Exact stance, attack, and guard keys are not approved. A stance change does not yet discard or keep a charge; that choice is open. No full combat roster and no invented ultimates.
+
+Already done on v7.1, not repeated here: the git history matrix for the seven powers, and the mixed-hand Dawnlight self-dual proof (either hand, light and heavy solos, Flash Step, aimed teleport, restore on exit). Still unanswered, and still not wired: whether Volt's Chain lightning and Lightning Strike become duals with any partner; whether Aqua heal-touch, wall, or bubble replace Douse, and in which slots; and which partner a family sync requires. Douse stays.
+
+## v7.1 playtest patch (on main `1f7ce39`)
+
+Pull request 4 merged this patch. It is not a tag and not a release.
 
 Playtest fixes in this build: Dawnlight beam uses the existing burst, arc, ring, and impact seal; spell aim and the teleport preview start at the head and still meet the reticle, while the landing stays a feet-height capsule check; aimed teleport follows that landing instead of a surface magnet or an off-reticle lock; Flash Step travel is capped by `cast.flash_step_max` (default 5 m, not a teleport cap); a destination marker shows that same landing while a Dawnlight heavy dual is aimed (ring, cross, or smaller broken ring); the recognition-window release fires the hand that is still held; F2 can draw sight lines and they default off. Those lines read the AI's last sight result. They do not decide it.
 
