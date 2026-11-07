@@ -470,7 +470,7 @@ public partial class PolarityCaster : Node
             h.Seal.Visible = show;
             h.Seal.SetStored(stored);
             if (!show) { h.Seal.SetFocusMark(null, false); continue; }
-            var el = SelectedFor(h.Hand);
+            var el = CastPower(h.Hand);
             float frac = stored
                 ? Mathf.Clamp(h.BankedSec / Mathf.Max(0.01f, (bankL && bankR) ? CapDual() : CapSingle()), 0f, 1f)
                 : h.Charge;
@@ -533,12 +533,12 @@ public partial class PolarityCaster : Node
         float InnerFrac() => handCap <= 0f ? 0f : Mathf.Clamp(innerSec / handCap, 0f, 1f);
         var flat = new Basis(Vector3.Right, -Mathf.Pi / 2f);
         var center = _owner.GlobalPosition;
-        ChargeSeal.SetPolarity(SelectedFor(outer.Hand));
+        ChargeSeal.SetPolarity(CastPower(outer.Hand));
         ChargeSeal.SetState(0.08f + 0.92f * OuterFrac(), OuterFrac(), _energy.State);
         ChargeSeal.SetFade(read);
         ChargeSeal.GlobalTransform = new Transform3D(flat, center + Vector3.Up * 0.04f);
         if (!SecondaryChargeSeal.Visible) { SecondaryChargeSeal.SetFade(0f); SecondaryChargeSeal.SetStored(false); return; }
-        SecondaryChargeSeal.SetPolarity(SelectedFor(inner.Hand));
+        SecondaryChargeSeal.SetPolarity(CastPower(inner.Hand));
         SecondaryChargeSeal.SetState(0.08f + 0.92f * InnerFrac(), InnerFrac(), _energy.State);
         SecondaryChargeSeal.SetFade(read);
         SecondaryChargeSeal.GlobalTransform = new Transform3D(flat, center + Vector3.Up * 0.08f);
@@ -602,7 +602,7 @@ public partial class PolarityCaster : Node
 
     void FireSingle(HandState h)
     {
-        var el = SelectedFor(h.Hand);
+        var el = CastPower(h.Hand);
         var ability = CastAbility(el);
         if (ability == null) { Say($"{Elements.Label(el)} has no cast unlocked"); OnCastRefused?.Invoke("no ability"); return; }
         var c = Aim(h.Charge, RangeOf(el));

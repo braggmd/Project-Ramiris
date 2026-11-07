@@ -179,18 +179,18 @@ public partial class CoreLoopTest
         await Frames(20);
         Input.ActionRelease(InputActions.HandLeft);
         await Frames(4);
-        bool foreignQuiet = embVolt && c.CastsFired == casts && c.LastCastNote == "embodied power only";
+        bool leftCastsVolt = embVolt && c.CastsFired == casts + 1 && c.LastComboName == "Existing cast" && c.LastSyncHeldPower == Polarity.Electrostatic;
         Input.ActionPress(InputActions.HandRight);
         await Frames(20);
         Input.ActionRelease(InputActions.HandRight);
         await Frames(4);
-        bool ownSolo = foreignQuiet && c.CastsFired == casts + 1 && c.LastSyncHeldPower == Polarity.Electrostatic;
+        bool rightCastsVolt = leftCastsVolt && c.CastsFired == casts + 2 && c.LastComboName == "Existing cast" && c.LastSyncHeldPower == Polarity.Electrostatic;
         if (P.Embodied.Active) P.EndEmbodied();
         await Frames(2);
         bool restored = !P.Embodied.Active && c.EmbodimentLock == null && c.SelectedFor(Hand.Left) == Polarity.Luminous && c.SelectedFor(Hand.Right) == Polarity.Electrostatic;
-        Check(foreignQuiet && ownSolo && restored,
-            "v7.1 While embodied, the other power does not fire. The embodied power still casts. Hands are restored on exit",
-            $"foreign={foreignQuiet} own={ownSolo} restored={restored} name={c.LastComboName} note={c.LastCastNote}", "powers");
+        Check(leftCastsVolt && rightCastsVolt && restored,
+            "v7.1 While embodied as Volt, the Dawnlight hand casts Volt, not a Dawnlight beam. Exit restores both selections",
+            $"left={leftCastsVolt} right={rightCastsVolt} restored={restored} name={c.LastComboName}", "powers");
 
         c.SetHands(Polarity.Luminous, Polarity.Luminous);
         P.Energy.DebugRefill();
@@ -332,6 +332,67 @@ public partial class CoreLoopTest
         Check(mag && whileCharging && c.CastsFired == casts,
             "v7.1 D-pad up installs the current spare magazine once per tap. It does not cast, bank, or pick up, including while a hand is charging",
             $"spare {spare} mag={P.Energy.MagazineCharge:0} msg={P.LastMessage} casts+{c.CastsFired - casts} rocks={P.Rocks}", "input");
+
+        ReleaseAll();
+        ZeroPad();
+        c.AbortCast();
+        if (P.Embodied.Active) P.EndEmbodied();
+        await Frames(3);
+        c.SetHands(Polarity.Electrostatic, Polarity.Luminous);
+        P.Energy.DebugRefill();
+        await JoyBtn(JoyButtonE.RightShoulder, true);
+        await Frames(2);
+        await JoyBtn(JoyButtonE.Y, true);
+        await Frames(4);
+        bool chordDawn = P.Embodied.Active && P.Embodied.Element == Polarity.Luminous && c.EmbodimentLock == Polarity.Luminous
+                         && c.SelectedFor(Hand.Left) == Polarity.Electrostatic && c.SelectedFor(Hand.Right) == Polarity.Luminous;
+        await JoyBtn(JoyButtonE.Y, false);
+        await JoyBtn(JoyButtonE.RightShoulder, false);
+        await Frames(2);
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(8);
+        bool dawnColor = chordDawn && c.SealOf(Hand.Left).Visible
+                         && c.SealOf(Hand.Left).ShaderAxisColor.IsEqualApprox(PolarityVisuals.Color(Polarity.Luminous));
+        await Frames(10);
+        casts = c.CastsFired;
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(14);
+        bool holdForeign = dawnColor && c.LastComboName == "Flash Step" && c.LastSyncHeldPower == Polarity.Luminous && c.CastsFired == casts + 1;
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(4);
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(18);
+        casts = c.CastsFired;
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(14);
+        bool holdDawn = holdForeign && c.LastComboName == "Flash Step" && c.LastSyncHeldPower == Polarity.Luminous && c.CastsFired == casts + 1;
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(4);
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(110);
+        casts = c.CastsFired;
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(14);
+        bool heavyForeign = holdDawn && c.LastComboName == "Aimed teleport" && c.LastSyncHeldPower == Polarity.Luminous && c.LastSyncHeavy && c.CastsFired == casts + 1;
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(4);
+        casts = c.CastsFired;
+        Input.ActionPress(InputActions.HandLeft);
+        await Frames(20);
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(4);
+        bool soloForeign = heavyForeign && c.LastComboName == "Light beam" && c.LastSyncHeldPower == Polarity.Luminous && c.CastsFired == casts + 1;
+        int castsAtEnd = c.CastsFired;
+        if (P.Embodied.Active) P.EndEmbodied();
+        await Frames(3);
+        bool cleaned = soloForeign && !P.Embodied.Active && c.EmbodimentLock == null && c.CastsFired == castsAtEnd
+                       && c.SelectedFor(Hand.Left) == Polarity.Electrostatic && c.SelectedFor(Hand.Right) == Polarity.Luminous;
+        Check(cleaned,
+            "v7.1 Mixed hands, Dawnlight on the primary hand, R1+Triangle: either release of a both-trigger focus is a Dawnlight dual, a foreign hand's solo is the Dawnlight beam, and exit restores the selections without a cast",
+            $"chord={chordDawn} color={dawnColor} holdForeign={holdForeign} holdDawn={holdDawn} heavy={heavyForeign} solo={soloForeign} clean={cleaned} name={c.LastComboName}", "powers");
 
         bool linesOff = !DebugSettings.SightLines;
         P.DebugUi.SetSightLines(true);

@@ -54,6 +54,8 @@ public partial class PolarityCaster
     /// <summary>While set, only this power can fire. Null when not embodied. Hand selection is left alone.</summary>
     public Polarity? EmbodimentLock { get; private set; }
     public bool EmbodimentAllows(Hand h) => EmbodimentLock is not Polarity only || SelectedFor(h) == only;
+    /// <summary>While embodied, both triggers cast and display this power. The hand's saved selection is left in place.</summary>
+    public Polarity CastPower(Hand h) => EmbodimentLock is Polarity only ? only : SelectedFor(h);
 
     public bool ChargeBanked { get; private set; }
     Hand _storeOuter;
@@ -175,11 +177,11 @@ public partial class PolarityCaster
         if (_together > 0f)
         {
             var held = Other(_pendingRel);
-            return held != null && held.WasDown && SelectedFor(held.Hand) == Polarity.Luminous;
+            return held != null && held.WasDown && CastPower(held.Hand) == Polarity.Luminous;
         }
         if (!_dualFocus) return false;
-        bool l = _left.WasDown && SelectedFor(Hand.Left) == Polarity.Luminous;
-        bool r = _right.WasDown && SelectedFor(Hand.Right) == Polarity.Luminous;
+        bool l = _left.WasDown && CastPower(Hand.Left) == Polarity.Luminous;
+        bool r = _right.WasDown && CastPower(Hand.Right) == Polarity.Luminous;
         return l || r;
     }
 
@@ -414,18 +416,7 @@ public partial class PolarityCaster
 
     void ResolveSingle(HandState h, bool heavy)
     {
-        var power = SelectedFor(h.Hand);
-        if (EmbodimentLock is Polarity only && power != only)
-        {
-            LastCastNote = "embodied power only";
-            LastComboName = "";
-            LastDual = "";
-            h.ChargeSec = 0f;
-            h.Charge = 0f;
-            h.Charging = false;
-            h.PressAge = 0f;
-            return;
-        }
+        var power = CastPower(h.Hand);
         var slot = heavy ? CastMap.Slot.SingleHeavy : CastMap.Slot.SingleLight;
         var effect = CastMap.For(power, slot);
         LastDistinctHeavyPending = heavy && effect == CastMap.Effect.ExistingSolo;
@@ -465,7 +456,7 @@ public partial class PolarityCaster
         _pendingRel = null;
         DualReleaseSyncs++;
         LastSyncFiredBy = held.Hand;
-        LastSyncHeldPower = SelectedFor(held.Hand);
+        LastSyncHeldPower = CastPower(held.Hand);
         LastSyncHeavy = heavy;
         LastSyncSameFrame = false;
         LastSyncPlaceholderHeavy = false;
@@ -485,7 +476,7 @@ public partial class PolarityCaster
         LastPooledSeconds = pool;
         LastDualFull = full;
         LastSyncHeavy = heavy;
-        LastSyncHeldPower = SelectedFor(owner.Hand);
+        LastSyncHeldPower = CastPower(owner.Hand);
         LastSyncFiredBy = owner.Hand;
         LastDualHold = pool;
         DualReleaseSyncs++;
@@ -493,16 +484,7 @@ public partial class PolarityCaster
 
     void FireHeldDual(HandState held, bool heavy, float pool, bool full)
     {
-        var power = SelectedFor(held.Hand);
-        if (EmbodimentLock is Polarity only && power != only)
-        {
-            LastCastNote = "embodied power only";
-            LastComboName = "";
-            LastDual = "";
-            held.Effect = false;
-            Hovering = false;
-            return;
-        }
+        var power = CastPower(held.Hand);
         var slot = heavy ? CastMap.Slot.DualHeavy : CastMap.Slot.DualLight;
         var effect = CastMap.For(power, slot);
         LastComboName = CastMap.Name(effect);
@@ -636,7 +618,7 @@ public partial class PolarityCaster
         foreach (var h in new[] { _left, _right })
         {
             if (!h.Effect || !h.WasDown) continue;
-            if (SelectedFor(h.Hand) != Polarity.Luminous) continue;
+            if (CastPower(h.Hand) != Polarity.Luminous) continue;
             if (_effectSlot != CastMap.Slot.DualHeavy) continue;
             dawnHeld = true;
             if (_hoverArm > 0f) _hoverArm -= d;
