@@ -3,7 +3,7 @@
 
 This patch is on top of the v7.0 candidate. It is not a merge and not a release.
 
-Playtest fixes in this build: Dawnlight beam uses the existing burst, arc, ring, and impact seal; aimed teleport follows the camera reticle and the player capsule instead of a surface magnet or an off-reticle lock; Flash Step travel is capped by `cast.flash_step_max` (default 2 m, provisional, not a teleport cap); a destination marker shows that same landing while a Dawnlight heavy dual is aimed (ring, cross, or smaller broken ring); the recognition-window release fires the hand that is still held; F2 can draw sight lines and they default off. Those lines read the AI's last sight result. They do not decide it.
+Playtest fixes in this build: Dawnlight beam uses the existing burst, arc, ring, and impact seal; aimed teleport follows the camera reticle and the player capsule instead of a surface magnet or an off-reticle lock; Flash Step travel is capped by `cast.flash_step_max` (default 5 m, not a teleport cap); a destination marker shows that same landing while a Dawnlight heavy dual is aimed (ring, cross, or smaller broken ring); the recognition-window release fires the hand that is still held; F2 can draw sight lines and they default off. Those lines read the AI's last sight result. They do not decide it.
 
 D-pad left cycles the left hand and D-pad right cycles the right hand. D-pad down still swaps the hands and reverses that cycle. D-pad up installs a spare magazine, the same reload Use already performs, and does not pick up or bank a charge. Cycling is refused while embodied so it cannot switch the power that is allowed to cast.
 

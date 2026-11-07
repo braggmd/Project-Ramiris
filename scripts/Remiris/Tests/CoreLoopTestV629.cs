@@ -24,9 +24,9 @@ public partial class CoreLoopTest
               && Mathf.IsEqualApprox(LiveTuning.LightstepDashMax, Constants.RadiantRange)
               && Mathf.IsEqualApprox(LiveTuning.DefaultOf("cast.flash_step_max"), Constants.FlashStepMax)
               && Mathf.IsEqualApprox(LiveTuning.Get("cast.flash_step_max", -1f), Constants.FlashStepMax),
-            "v6.2.9 T0 lightstep.dash_min/max stay TeleportMin / RadiantRange. v7.1 Flash Step travel is capped by cast.flash_step_max (default 2 m), which is not a teleport cap",
+            "v6.2.9 T0 lightstep.dash_min/max stay TeleportMin / RadiantRange. v7.1 Flash Step travel is capped by cast.flash_step_max (default 5 m), which is not a teleport cap",
             $"min={LiveTuning.LightstepDashMin} max={LiveTuning.LightstepDashMax} flash={LiveTuning.Get("cast.flash_step_max", -1f)}", "debug");
-        // Geometry checks below need a longer dash than the provisional 2 m cap. They raise that cap, then a later check puts it back.
+        // Geometry checks below need a longer dash than the 5 m cap. They raise that cap, then a later check puts it back.
         LiveTuning.Set("cast.flash_step_max", 40f, "menu");
 
         var c = P.Caster;
@@ -126,9 +126,27 @@ public partial class CoreLoopTest
         c.MoveStick = () => new Vector2(1f, 0f);
         from = P.GlobalPosition;
         await FireLightstep(hold: 80);
-        bool capped = c.LastComboName == "Flash Step" && c.LastLightstepDistance <= Constants.FlashStepMax + 0.2f && c.LastLightstepDistance > 1.2f;
-        Check(capped, "v7.1 Flash Step travel stays within the provisional 2 m cap unless that cap is raised",
-            $"dist={c.LastLightstepDistance:0.00} cap={LiveTuning.Get("cast.flash_step_max", -1f)}", "powers");
+        bool openFive = c.LastComboName == "Flash Step"
+                        && c.LastLightstepDistance <= Constants.FlashStepMax + 0.25f
+                        && c.LastLightstepDistance >= Constants.FlashStepMax - 0.45f
+                        && Mathf.IsEqualApprox(LiveTuning.RadiantRange, Constants.RadiantRange);
+        Check(openFive, "v7.1 An unobstructed Flash Step travels about 5 m. Aimed teleport range is unchanged",
+            $"dist={c.LastLightstepDistance:0.00} cap={LiveTuning.Get("cast.flash_step_max", -1f)} radiant={LiveTuning.RadiantRange}", "powers");
+
+        await Place(new Vector3(0f, 0.05f, 0f), -Mathf.Pi / 2f, 6);
+        var nearWall = MakeBox(new Vector3(2.6f, 1.5f, 0f), new Vector3(0.4f, 3f, 6f));
+        await Frames(6);
+        c.MoveStick = () => new Vector2(1f, 0f);
+        from = P.GlobalPosition;
+        await FireLightstep(hold: 80);
+        bool wallShort = c.LastComboName == "Flash Step"
+                         && c.LastTeleportTo.X < 2.4f
+                         && c.LastLightstepDistance < Constants.FlashStepMax - 0.8f
+                         && c.LastLightstepDistance > 0.4f;
+        nearWall.QueueFree();
+        await Frames(2);
+        Check(wallShort, "v7.1 A wall inside the 5 m cap stops Flash Step short of that wall",
+            $"to={c.LastTeleportTo} dist={c.LastLightstepDistance:0.00} from={from}", "powers");
 
         // T7 — Radiant Step stays aimed teleport (heavy Dawnlight held; ignores stick)
         await Place(new Vector3(0f, 0.05f, 40f), 0f, 6);
