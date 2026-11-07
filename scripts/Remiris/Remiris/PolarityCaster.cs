@@ -586,6 +586,7 @@ public partial class PolarityCaster : Node
     Ctx Aim(float charge, float range)
     {
         var look = LookFromEye(range, assistLock: true);
+        LastRange = range;
         return new Ctx { From = look.Eye, Dir = look.Dir, End = look.End, Normal = look.Normal, Collider = look.Collider, Hit = look.Hit, Charge = charge };
     }
 
@@ -1109,6 +1110,9 @@ public partial class PolarityCaster : Node
         var space = _owner.GetWorld3D().DirectSpaceState;
         var ex = AimExclude();
         Vector3 reticle = (cam != null ? cam.GlobalPosition : eye) + camDir * range;
+        Vector3 reticleNormal = Vector3.Up;
+        GodotObject reticleBody = null;
+        bool gotReticle = false;
         if (cam != null)
         {
             var rq = PhysicsRayQueryParameters3D.Create(cam.GlobalPosition, cam.GlobalPosition + camDir * (range + 8f));
@@ -1119,7 +1123,13 @@ public partial class PolarityCaster : Node
                 var at = (Vector3)rh["position"];
                 var n = (Vector3)rh["normal"];
                 bool floorUnderFeet = n.Y > 0.7f && Flat(at - _owner.GlobalPosition).Length() < 0.5f;
-                if (!floorUnderFeet) reticle = at;
+                if (!floorUnderFeet)
+                {
+                    reticle = at;
+                    reticleNormal = n;
+                    reticleBody = rh["collider"].AsGodotObject();
+                    gotReticle = true;
+                }
             }
         }
         if (assistLock)
@@ -1129,13 +1139,13 @@ public partial class PolarityCaster : Node
             if (lockT != null && IsInstanceValid(lockT) && lockT.IsInsideTree())
             {
                 var aim = LockOn.AimPoint(lockT);
-                if (eye.DistanceTo(aim) <= range) { reticle = aim; LastAimedAtLock = true; }
+                if (eye.DistanceTo(aim) <= range) { reticle = aim; reticleBody = lockT; gotReticle = true; LastAimedAtLock = true; }
             }
         }
         var to = reticle - eye;
-        var dir = to.LengthSquared() > 0.04f ? to.Normalized() : camDir;
-        float len = Mathf.Max(range, to.Length());
-        var end = eye + dir * len;
+        float dist = to.Length();
+        var dir = dist > 0.05f ? to / dist : camDir;
+        var end = eye + dir * Mathf.Max(range, dist);
         var q = PhysicsRayQueryParameters3D.Create(eye, end);
         q.Exclude = ex;
         var hit = space.IntersectRay(q);
@@ -1145,14 +1155,8 @@ public partial class PolarityCaster : Node
             var at = (Vector3)hit["position"];
             var n = (Vector3)hit["normal"];
             bool floorUnderFeet = n.Y > 0.7f && Flat(at - _owner.GlobalPosition).Length() < 0.5f;
-            if (floorUnderFeet)
-            {
-                var q2 = PhysicsRayQueryParameters3D.Create(eye + dir * 0.6f, end);
-                q2.Exclude = ex;
-                hit = space.IntersectRay(q2);
-                if (hit.Count > 0) { at = (Vector3)hit["position"]; n = (Vector3)hit["normal"]; floorUnderFeet = false; }
-            }
-            if (!floorUnderFeet && hit.Count > 0)
+            bool closerThanReticle = dist < 0.05f || eye.DistanceTo(at) < dist - 0.2f;
+            if (!floorUnderFeet && closerThanReticle)
             {
                 look.Hit = true;
                 look.End = at;
@@ -1161,11 +1165,18 @@ public partial class PolarityCaster : Node
                 look.Floor = n.Y > 0.7f;
             }
         }
+        if (!look.Hit && gotReticle)
+        {
+            look.Hit = true;
+            look.End = reticle;
+            look.Normal = reticleNormal;
+            look.Collider = reticleBody;
+            look.Floor = reticleNormal.Y > 0.7f;
+        }
         LastEye = eye;
         LastEyeDir = dir;
         LastEyeHit = look.End;
         LastAimHitFloor = look.Hit && look.Floor;
-        LastRange = range;
         return look;
     }
 
