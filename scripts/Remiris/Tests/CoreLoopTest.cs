@@ -1103,8 +1103,8 @@ public partial class CoreLoopTest : Node
     {
         var missing = InputBindings.GameplayActions.Where(a => !InputBindings.HasJoypad(a)).ToList();
         var unmapped = InputBindings.Table.Where(a => !InputMap.HasAction(a.Action)).Select(a => a.Action).ToList();
-        Check(missing.Count == 0 && unmapped.Count == 0 && InputBindings.GameplayActions.Count() >= 20,
-            "Every gameplay action has a joypad binding (Xbox / PlayStation); every table action exists in the Input Map",
+        Check(missing.Count == 0 && unmapped.Count == 0 && InputBindings.GameplayActions.Count() >= 16,
+            "Every direct pad action has a joypad binding; chord-only actions (inventory, embodied, hotkey wheel) are keyboard-only in the map; every table action exists",
             missing.Count == 0 ? $"{InputBindings.GameplayActions.Count()} gameplay actions bound" : "missing " + string.Join(",", missing.Concat(unmapped)));
         bool lt = InputMap.ActionGetEvents(InputActions.HandLeft).OfType<InputEventJoypadMotion>().Any(e => e.Axis == Godot.JoyAxis.TriggerLeft);
         bool rt = InputMap.ActionGetEvents(InputActions.HandRight).OfType<InputEventJoypadMotion>().Any(e => e.Axis == Godot.JoyAxis.TriggerRight);
@@ -1122,7 +1122,7 @@ public partial class CoreLoopTest : Node
         Check(P.Movement.JumpCount == j0 + 1 && turned < -1.0f, "Pad: A jumps; right stick turns the camera (look)", $"jumps+{P.Movement.JumpCount - j0} yaw {turned:0.00} rad in 0.5 s");
         P.Caster.ResetSets();
         var sel0 = P.Caster.SelectedFor(Hand.Right);
-        await JoyButton(Godot.JoyButton.DpadLeft, true); await JoyButton(Godot.JoyButton.DpadLeft, false);
+        await JoyButton(Godot.JoyButton.DpadDown, true); await JoyButton(Godot.JoyButton.DpadDown, false);
         var sel1 = P.Caster.SelectedFor(Hand.Right);
         P.Energy.DebugRefill();
         int c0 = P.Caster.CastsFired;
@@ -1132,7 +1132,7 @@ public partial class CoreLoopTest : Node
         await JoyAxis(Godot.JoyAxis.TriggerRight, 0f);
         await Frames(5);
         Check(sel0 == Polarity.Kinetic && sel1 == Polarity.Thermal && charging && P.Caster.CastsFired == c0 + 1,
-            "Pad (v5.7): D-pad left swaps the hands' polarities; RT hold/release casts the (empty) right hand", $"R {Elements.Name(sel0)} -> {Elements.Name(sel1)}, charging={charging}");
+            "Pad (v6.2.10): D-pad down swaps the hands' polarities; RT hold/release casts the (empty) right hand", $"R {Elements.Name(sel0)} -> {Elements.Name(sel1)}, charging={charging}");
         P.Caster.ResetSets();
         int sw0 = P.Combat.SwingsStarted;
         P.Stamina.Refill();
@@ -1140,10 +1140,9 @@ public partial class CoreLoopTest : Node
         await Frames(60);
         int inv0 = P.Hud.Inventory.IsOpen ? 1 : 0;
         await JoyButton(Godot.JoyButton.Y, true); await JoyButton(Godot.JoyButton.Y, false);
-        bool invOpen = P.Hud.Inventory.IsOpen;
-        await JoyButton(Godot.JoyButton.Y, true); await JoyButton(Godot.JoyButton.Y, false);
-        Check(P.Combat.SwingsStarted == sw0 + 1 && inv0 == 0 && invOpen && !P.Hud.Inventory.IsOpen, "Pad: LT swings the left-hand weapon; Y opens / closes the inventory (v5.7)",
-            $"swings+{P.Combat.SwingsStarted - sw0}, Y -> open={invOpen}");
+        bool yAlone = !P.Hud.Inventory.IsOpen;
+        Check(P.Combat.SwingsStarted == sw0 + 1 && inv0 == 0 && yAlone, "Pad: LT swings the left-hand weapon; Triangle / Y alone does not open the inventory (v6.2.10, L1 + Triangle does)",
+            $"swings+{P.Combat.SwingsStarted - sw0}, Y alone closed={yAlone}");
         // remap as data: rebind + reset
         var jumpKey = new InputEventKey { PhysicalKeycode = Key.K };
         InputBindings.Rebind(InputActions.Jump, jumpKey);
@@ -1152,6 +1151,7 @@ public partial class CoreLoopTest : Node
         Check(rebound && InputBindings.Describe(InputActions.Jump).Contains("Space"), "Bindings are data: Rebind swaps the keyboard key (pad kept), ResetToDefaults restores",
             $"after reset: {InputBindings.Describe(InputActions.Jump)}");
         P.Caster.Select(Polarity.Kinetic); P.Caster.ResetLeftFollow();
+        P.PadCycleReversed = false;
         ReleaseAll();
     }
 

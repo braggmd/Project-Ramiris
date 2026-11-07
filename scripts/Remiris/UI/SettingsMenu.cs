@@ -32,6 +32,10 @@ public partial class SettingsMenu : CanvasLayer
     public readonly Dictionary<string, Control> Widgets = new();   // id -> slider / toggle / selector (tests)
     public readonly Dictionary<string, Button> RebindButtons = new();
     public Control ResolutionRow { get; private set; }
+    public Control DisplayConfirmRow { get; private set; }
+    public Button KeepDisplay { get; private set; }
+    public Button RevertDisplay { get; private set; }
+    public Label DisplayCountdown { get; private set; }
     public string Rebinding { get; private set; }   // action waiting for a key / button
     /// <summary>Raised by SAVES > OPEN SAVE SLOTS (the title / pause menu opens the slot screen).</summary>
     public event System.Action OpenSaveSlots;
@@ -73,7 +77,7 @@ public partial class SettingsMenu : CanvasLayer
         vb.AddChild(_help);
         var foot = new HBoxContainer(); foot.AddThemeConstantOverride("separation", 20);
         vb.AddChild(foot);
-        var hint = UiKit.Text("Q / E or LB / RB switch tab  ·  Esc / B back  ·  changes apply at once", 18, UiKit.GoldDim);
+        var hint = UiKit.Text("Q / E or LB / RB switch tab  ·  Circle confirms, Cross / Esc back  ·  display changes preview until you confirm", 18, UiKit.GoldDim);
         hint.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill; hint.VerticalAlignment = VerticalAlignment.Center;
         foot.AddChild(hint);
         CloseButton = UiKit.MenuButton("BACK", new Vector2(220, 60), 22);
@@ -181,11 +185,25 @@ public partial class SettingsMenu : CanvasLayer
     void BuildDisplay(VBoxContainer p)
     {
         var wm = UiSelector.Make(GameOptions.WindowModes, GameOptions.WindowMode);
-        wm.Changed += i => GameOptions.Set(() => GameOptions.WindowMode = i);
-        Row(p, "Window mode", "Windowed / Borderless (full-screen window) / Fullscreen.", wm); Widgets["window_mode"] = wm;
-        var res = UiSelector.Make(GameOptions.Resolutions.Select(r => $"{r.X} × {r.Y}").ToArray(), GameOptions.Resolution);
-        res.Changed += i => GameOptions.Set(() => GameOptions.Resolution = i);
-        ResolutionRow = Row(p, "Resolution", "Window size - only when windowed (borderless and fullscreen use the desktop size).", res); Widgets["resolution"] = res;
+        wm.Changed += i => DisplayPreview.Begin(i, GameOptions.ResolutionAuto, GameOptions.Resolution);
+        Row(p, "Window mode", "Windowed, borderless, or exclusive fullscreen. The change previews, then reverts unless you confirm.", wm); Widgets["window_mode"] = wm;
+        var labels = Enumerable.Range(0, GameOptions.ResolutionChoiceCount).Select(GameOptions.ResolutionChoiceLabel).ToArray();
+        var res = UiSelector.Make(labels, GameOptions.ResolutionChoice);
+        res.Changed += i =>
+        {
+            bool auto = i <= 0;
+            DisplayPreview.Begin(GameOptions.WindowMode, auto, auto ? GameOptions.Resolution : i - 1);
+        };
+        ResolutionRow = Row(p, "Resolution", "Auto uses the monitor the game is fullscreen on and follows it if you move the window. A listed size is used in every window mode; one the monitor cannot do falls back.", res); Widgets["resolution"] = res;
+        var confirm = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center }; confirm.AddThemeConstantOverride("separation", 12);
+        KeepDisplay = UiKit.MenuButton("KEEP DISPLAY", new Vector2(240, 52), 18);
+        RevertDisplay = UiKit.MenuButton("REVERT", new Vector2(200, 52), 18);
+        DisplayCountdown = UiKit.Text("", 18, UiKit.Gold);
+        KeepDisplay.Pressed += () => DisplayPreview.Confirm();
+        RevertDisplay.Pressed += () => DisplayPreview.Revert();
+        confirm.AddChild(DisplayCountdown); confirm.AddChild(KeepDisplay); confirm.AddChild(RevertDisplay);
+        p.AddChild(confirm);
+        DisplayConfirmRow = confirm;
         Toggle_(p, "vsync", "V-Sync", "Sync to the display refresh (no tearing).", () => GameOptions.VSync, v => GameOptions.VSync = v);
         Slider(p, "brightness", "Brightness", "Scene brightness (50 = neutral).", 0f, 1f, 0.05f, () => GameOptions.Brightness, v => GameOptions.Brightness = v, v => $"{v * 100f:0}");
     }
@@ -246,6 +264,13 @@ public partial class SettingsMenu : CanvasLayer
     }
     public int Rebinds { get; private set; }
 
+    public override void _Process(double delta)
+    {
+        if (!IsOpen || !DisplayPreview.Active || DisplayCountdown == null) return;
+        DisplayCountdown.Text = $"Reverting in {Mathf.CeilToInt(DisplayPreview.Remaining)}s";
+        if (DisplayConfirmRow != null) DisplayConfirmRow.Visible = true;
+    }
+
     public override void _Input(InputEvent e)
     {
         if (!IsOpen) return;
@@ -260,12 +285,17 @@ public partial class SettingsMenu : CanvasLayer
             return;
         }
         // Back (Esc / Start / pad B) when the game is paused or on the title (the player script is not listening then)
-        bool back = e.IsActionPressed(InputActions.Pause) || e is InputEventJoypadButton b2 && b2.Pressed && b2.ButtonIndex == PadMap.MenuBack;
-        if (back && (GetTree().Paused || TitleScreen.Instance != null))
+        if (DisplayPreview.Active && (PadMap.IsMenuConfirm(e) || e.IsActionPressed("ui_accept") && e is InputEventJoypadButton))
         {
-            Toggle();
+            DisplayPreview.Confirm();
             GetViewport().SetInputAsHandled();
+            return;
         }
+        bool back = e.IsActionPressed(InputActions.Pause) || PadMap.IsMenuBack(e) || e.IsActionPressed("ui_cancel");
+        if (!back) return;
+        if (DisplayPreview.Active) { DisplayPreview.Revert(); GetViewport().SetInputAsHandled(); return; }
+        Toggle();
+        GetViewport().SetInputAsHandled();
     }
 
     public void Refresh()
@@ -285,8 +315,13 @@ public partial class SettingsMenu : CanvasLayer
         S("brightness", GameOptions.Brightness);
         T("invert_mouse", GameOptions.InvertYMouse); T("invert_pad", GameOptions.InvertYPad); T("vsync", GameOptions.VSync); T("autosave", GameOptions.AutoSave);
         if (Widgets.TryGetValue("window_mode", out var wm) && wm is UiSelector ws) ws.SetIndex(GameOptions.WindowMode);
-        if (Widgets.TryGetValue("resolution", out var rw) && rw is UiSelector rs) rs.SetIndex(GameOptions.Resolution);
-        if (ResolutionRow != null) ResolutionRow.Visible = GameOptions.ResolutionShown;
+        if (Widgets.TryGetValue("resolution", out var rw) && rw is UiSelector rs) rs.SetIndex(GameOptions.ResolutionChoice);
+        if (ResolutionRow != null) ResolutionRow.Visible = true;
+        if (DisplayConfirmRow != null)
+        {
+            DisplayConfirmRow.Visible = DisplayPreview.Active;
+            if (DisplayCountdown != null) DisplayCountdown.Text = DisplayPreview.Active ? $"Reverting in {Mathf.CeilToInt(DisplayPreview.Remaining)}s" : "";
+        }
     }
 
     /// <summary>Index of the highlighted (current) option in a row, -1 if none.</summary>

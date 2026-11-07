@@ -28,6 +28,8 @@ public partial class DebugMenu : CanvasLayer
     PanelContainer _panel;
     Label _status;
     readonly Dictionary<string, Button> _buttons = new();
+    /// <summary>v6.2.10: upper middle-right (the marked F2 region on a 16:9 frame). Fractions, not a pixel lock.</summary>
+    public const float RegionLeft = 0.45f, RegionTop = 0.11f, RegionRight = 0.72f, RegionBottom = 0.60f;
     public bool IsOpen => _panel != null && _panel.Visible;
     public int Spawned { get; private set; }
     public IReadOnlyDictionary<string, Button> Buttons => _buttons;
@@ -40,16 +42,18 @@ public partial class DebugMenu : CanvasLayer
     {
         Layer = 30;
         ProcessMode = ProcessModeEnum.Always;
-        _panel = new PanelContainer { Visible = false };
+        _panel = new PanelContainer { Visible = false, MouseFilter = Control.MouseFilterEnum.Stop, ClipContents = true };
         var sb = new StyleBoxFlat { BgColor = new Color(0.04f, 0.04f, 0.07f, 0.9f), BorderColor = PolarityVisuals.SealGold };
-        sb.SetBorderWidthAll(2); sb.SetContentMarginAll(14);
+        sb.SetBorderWidthAll(2); sb.SetContentMarginAll(10);
         _panel.AddThemeStyleboxOverride("panel", sb);
-        _panel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterRight);
-        _panel.GrowHorizontal = Control.GrowDirection.Begin; _panel.GrowVertical = Control.GrowDirection.Both;
-        _panel.OffsetRight = -20;
+        _panel.AnchorLeft = RegionLeft; _panel.AnchorTop = RegionTop; _panel.AnchorRight = RegionRight; _panel.AnchorBottom = RegionBottom;
+        _panel.OffsetLeft = 8; _panel.OffsetTop = 8; _panel.OffsetRight = -8; _panel.OffsetBottom = -8;
         AddChild(_panel);
-        var vb = new VBoxContainer(); vb.AddThemeConstantOverride("separation", 6);
-        _panel.AddChild(vb);
+        var scroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        scroll.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        _panel.AddChild(scroll);
+        var vb = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill }; vb.AddThemeConstantOverride("separation", 6);
+        scroll.AddChild(vb);
         var title = new Label { Text = "DEBUG v5.5.1  (F2 / Start to close)" };
         title.AddThemeFontSizeOverride("font_size", 18); title.Modulate = PolarityVisuals.SealGold;
         vb.AddChild(title);
@@ -106,7 +110,7 @@ public partial class DebugMenu : CanvasLayer
 
     void Row(Container vb, params (string label, Action act, string key)[] items)
     {
-        var hb = new HBoxContainer(); hb.AddThemeConstantOverride("separation", 6);
+        var hb = new HFlowContainer(); hb.AddThemeConstantOverride("h_separation", 6); hb.AddThemeConstantOverride("v_separation", 4);
         foreach (var (label, act, key) in items)
         {
             var b = new Button { Text = label, FocusMode = Control.FocusModeEnum.All };

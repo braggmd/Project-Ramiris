@@ -264,7 +264,7 @@ public partial class CoreLoopTest
                     && s3.Left == Polarity.Gravitational && s3.Right != Polarity.Kinetic;
         await CycleKey(InputActions.PolaritySide);
         bool swapped = c.SelectedFor(Hand.Left) == Polarity.Kinetic && c.SelectedFor(Hand.Right) == Polarity.Gravitational;
-        Check(kept && swapped, "v5.7 M3 (sets removed). Scroll changes only the right hand's power (and back); middle-click / G / D-pad left swaps the two hands",
+        Check(kept && swapped, "v5.7 M3 (sets removed, v6.2.10). Scroll changes only the right hand's power (and back); middle-click / G / D-pad down swaps the two hands",
             $"after next R={Elements.Name(s3.Right)}, back kept={kept} swapped={swapped}");
         inv.LoadDefault(); c.ResetSets(); await Frames(2);
 

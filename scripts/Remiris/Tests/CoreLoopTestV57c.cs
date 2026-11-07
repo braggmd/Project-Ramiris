@@ -182,29 +182,30 @@ public partial class CoreLoopTest
         P.Hud.Hotkeys.Point(HotkeyRadial.DirectionOf(2));
         await SendAction(InputActions.HotkeyRadial, false);
         bool radialUsed = !P.Hud.Hotkeys.IsOpen && inv.RightHand == flechP.Item;
-        bool keyPad = InputMap.ActionGetEvents(InputActions.HotkeyRadial).OfType<InputEventJoypadButton>().Any(e => e.ButtonIndex == Godot.JoyButton.DpadDown)
+        bool keyPad = !InputMap.ActionGetEvents(InputActions.HotkeyRadial).OfType<InputEventJoypadButton>().Any()
                       && InputMap.ActionGetEvents(InputActions.HotkeyRadial).OfType<InputEventKey>().Any(e => e.PhysicalKeycode == Key.Z);
         Check(hovered && assigned && usedWeapon && powerKey && usedPower,
             "v5.7 H1. Hotkeys 1-9: hover an inventory item (or a power-wheel power) + a number sets it; pressing the number equips / activates it (weapons + powers -> dominant hand; a power stows that hand's item)",
             $"hover={hovered} set item={assigned} used weapon={usedWeapon} set power={powerKey} used power={usedPower}");
         Check(radialOpen && radialUsed && keyPad,
-            "v5.7 H2. Hotkey radial (hold Z / D-pad down): point at a hotkey, release = use it", $"open={radialOpen} used={radialUsed} bindings ok={keyPad}");
+            "v5.7 H2 (v6.2.10). Hotkey radial is hold Z (D-pad down is no longer the wheel): point at a hotkey, release = use it", $"open={radialOpen} used={radialUsed} bindings ok={keyPad}");
         inv.LoadDefault(); c.ResetSets(); await Frames(2);
 
         // ================================================================ W1. wheel without sets; D-pad left swap; D-pad right Embodied
         bool noSets = typeof(PolarityCaster).GetProperty("Sets") == null && typeof(PolarityCaster).GetProperty("ActiveSet") == null && typeof(PolarityCaster).GetMethod("SelectSet") == null;
         bool noQZ = !InputMap.ActionGetEvents(InputActions.PairNext).OfType<InputEventKey>().Any() && !InputMap.ActionGetEvents(InputActions.PairPrev).OfType<InputEventKey>().Any();
-        c.ResetSets();
-        await JoyButton(Godot.JoyButton.DpadLeft, true); await JoyButton(Godot.JoyButton.DpadLeft, false);
-        bool swapped = c.SelectedFor(Hand.Right) == Polarity.Thermal && c.SelectedFor(Hand.Left) == Polarity.Kinetic;
-        c.ResetSets(); P.Energy.DebugRefill();
+        c.ResetSets(); P.PadCycleReversed = false;
+        await JoyButton(Godot.JoyButton.DpadDown, true); await JoyButton(Godot.JoyButton.DpadDown, false); await Frames(2);
+        bool swapped = c.SelectedFor(Hand.Right) == Polarity.Thermal && c.SelectedFor(Hand.Left) == Polarity.Kinetic && P.PadCycleReversed;
+        await JoyButton(Godot.JoyButton.DpadDown, true); await JoyButton(Godot.JoyButton.DpadDown, false); await Frames(2);
+        bool cycleRestored = c.SelectedFor(Hand.Right) == Polarity.Kinetic && c.SelectedFor(Hand.Left) == Polarity.Thermal && !P.PadCycleReversed;
+        P.Energy.DebugRefill();
         await JoyButton(Godot.JoyButton.DpadRight, true); await JoyButton(Godot.JoyButton.DpadRight, false); await Frames(3);
-        bool emb = P.Embodied.Active;
-        if (P.Embodied.Active) P.EndEmbodied();
-        await Frames(3);
-        Check(noSets && noQZ && swapped && emb,
-            "v5.7 W1. No power sets (Q / Z no longer cycle; the mouse wheel steps the right hand's power, Alt = left); D-pad left = polarity swap; D-pad right = Embodied",
-            $"no sets={noSets} Q/Z free={noQZ} D-pad left swap={swapped} D-pad right Embodied={emb}");
+        bool notEmb = !P.Embodied.Active;
+        bool cycled = c.SelectedFor(Hand.Right) == Polarity.Luminous;
+        Check(noSets && noQZ && swapped && cycleRestored && notEmb && cycled,
+            "v5.7 W1 (v6.2.10). No power sets. D-pad down swaps the hands and reverses the cycle until pressed again; D-pad right cycles the wheel and does not embody",
+            $"no sets={noSets} Q/Z free={noQZ} swap={swapped} restored={cycleRestored} not embodied={notEmb} cycled={cycled}");
 
         // ================================================================ R1. R3 / C tap = crouch, hold = prone (+ detection)
         await Place(open, 0f, 10);

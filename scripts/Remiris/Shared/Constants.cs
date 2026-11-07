@@ -400,4 +400,10 @@ public static class Constants
     public const float LightningStrikeSplash = 2f;      // PROTOTYPE m splash radius
     public const float LightningStrikeSplashMult = 0.35f; // PROTOTYPE x main damage on splashed foes
     public const float StealthDoubleTapWindow = 0.3f;  // s between two stealth-key taps = crouch toggle
+    // ---- v6.2.10 display / HUD / device prompts. PROTOTYPE
+    public const float HudRefHeight = 900f;           // PROTOTYPE px: HUD scale 1 at the 1600×900 design height
+    public const float HudScaleMin = 0.62f;           // PROTOTYPE
+    public const float HudScaleMax = 1.85f;           // PROTOTYPE
+    public const float DisplayConfirmSeconds = 12f;   // PROTOTYPE s before an unconfirmed display change reverts
+    public const float InputDeviceQuiet = 0.45f;      // PROTOTYPE s: ignore the other device's noisy look/stick after a switch
 }

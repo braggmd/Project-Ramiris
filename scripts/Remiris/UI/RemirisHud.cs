@@ -45,21 +45,33 @@ public partial class RemirisHud : CanvasLayer
     public bool FpsVisible => _fps != null && _fps.Visible;
     public HandSealIcon SealFor(Hand h) => _handSeals[(int)h];
 
-    /// <summary>v5.7 (Oriid final controller scheme): the help text for the device in use (keyboard / pad).</summary>
-    public static string Help => Remiris.Core.InputDevice.Current == Remiris.Core.InputDevice.Kind.Keyboard ? HelpKeyboard : HelpPad;
+    /// <summary>v6.2.10: keyboard, Xbox and PlayStation hints. InputDevice debounces stick/mouse noise so this does not flicker.</summary>
+    public static string Help => HelpFor(Remiris.Core.InputDevice.Current);
+    public static string HelpFor(Remiris.Core.InputDevice.Kind k) => k switch
+    {
+        Remiris.Core.InputDevice.Kind.PlayStation => HelpPlayStation,
+        Remiris.Core.InputDevice.Kind.Xbox => HelpPad,
+        _ => HelpKeyboard,
+    };
     public const string HelpKeyboard =
         "WASD move   Mouse look   Space jump / mantle / wall kick (jump twice at a wall = catch)   Shift sprint   C tap crouch, hold prone   T lock-on (hard mouse flick = switch)   R power wheel\n" +
         "LMB left hand   RMB right hand  (weapon: tap light, hold charged light; two-handed: LMB light combo, RMB hold heavy; power: hold, release; rock: hold aim, release throw)\n" +
-        "Left Ctrl: hold = stealth; double tap = crouch (hold 2nd = prone); tap while charging = cancel; IN COMBAT tap = parry, hold = block   power in both hands, release together = SYNC\n" +
+        "Left Ctrl: hold = stealth; double tap = crouch (hold 2nd = prone); tap while charging = cancel; IN COMBAT tap = parry, hold = block   field sync stays while both hands are held, release ends it; a one-shot sync fires on release\n" +
         "Q tap + direction = dodge   hold Q + LMB / RMB = two-hand that weapon (again = back)   T lock-on   E use / reload / pick up   F Embodied\n" +
         "R hold: power wheel (LMB = left hand, RMB = right hand, 1-9 = hotkey)   Z hold: hotkey wheel   1-9 hotkeys (hover in inventory / wheel + number to set)   MMB or G polarity swap   Wheel: next power (Alt: left)\n" +
         "Tab inventory   F4 settings   F2 debug menu (refill)   F3 powers tuning   F9 debug HUD   H hide help   Esc pause   F5 plaza   F6 yard   F7 shake   F8 Festival run (kid: same controls, no powers)";
     public const string HelpPad =
-        "L stick move   R stick look   A jump / mantle / wall kick   L3 sprint   RB double tap crouch (prone: C hold, pad TBD)\n" +
+        "L stick move   R stick look   A jump / mantle / wall kick   L3 sprint   RB double tap crouch (prone: hold the second tap)\n" +
         "LT left hand   RT right hand  (weapon: tap light, hold charged; two-handed: LT light combo, RT hold heavy; power: hold, release; rock: hold aim, release throw)\n" +
-        "RB: hold = stealth; tap while charging = cancel; IN COMBAT tap = parry, hold = block (long hold = Offense / Defense)   RB while aiming = cancel throw\n" +
-        "B tap + direction = dodge   hold B + LT / RT = two-hand that weapon (again = back)   R3 lock-on (flick R stick = switch)   X use / reload / pick up   D-pad right Embodied\n" +
-        "LB hold: power wheel (LT = left hand, RT = right hand)   D-pad down hold: hotkey wheel   D-pad left polarity swap   Y inventory   Start pause";
+        "RB: hold = stealth; tap while charging = cancel; IN COMBAT tap = parry, hold = block   RB + Y = embodiment toggle\n" +
+        "B tap + direction = dodge   hold B + LT / RT = two-hand that weapon (again = back)   R3 lock-on (flick R stick = switch)   X use / reload / pick up\n" +
+        "LB hold: power wheel (LT = left hand, RT = right hand)   D-pad left/right cycle the wheel (D-pad down swaps hands and reverses the cycle)   LB + Y inventory, only while the wheel is open   Start pause";
+    public const string HelpPlayStation =
+        "L stick move   R stick look   Cross jump / mantle / wall kick   L3 sprint   R1 double tap crouch (prone: hold the second tap)\n" +
+        "L2 left hand   R2 right hand  (weapon: tap light, hold charged; two-handed: L2 light combo, R2 hold heavy; power: hold, release; rock: hold aim, release throw)\n" +
+        "R1: hold = stealth; tap while charging = cancel; IN COMBAT tap = parry, hold = block   R1 + Triangle = embodiment toggle\n" +
+        "Circle tap + direction = dodge   hold Circle + L2 / R2 = two-hand that weapon (again = back)   R3 lock-on (flick R stick = switch)   Square use / reload / pick up\n" +
+        "L1 hold: power wheel (L2 = left hand, R2 = right hand)   D-pad left/right cycle the wheel (D-pad down swaps hands and reverses the cycle)   L1 + Triangle inventory, only while the wheel is open   Start pause";
     const string HelpText = HelpKeyboard;
 
     public override void _Ready()
@@ -103,7 +115,8 @@ public partial class RemirisHud : CanvasLayer
         _state = new Label(); _state.AddThemeFontSizeOverride("font_size", 13); vb.AddChild(_state);
 
         // ---- v5 element pairs bottom-center: 3 panels (family + both sides) ----
-        var polRow = new HBoxContainer();
+        _polRow = new HBoxContainer();
+        var polRow = _polRow;
         polRow.AddThemeConstantOverride("separation", 8);
         polRow.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterBottom);
         polRow.GrowHorizontal = Control.GrowDirection.Both;
@@ -138,7 +151,8 @@ public partial class RemirisHud : CanvasLayer
         }
 
         // ---- v5 hands bottom-right: each hand's item, element and rune seal ----
-        var hands = Panel(Vector2.Zero);
+        _hands = Panel(Vector2.Zero);
+        var hands = _hands;
         hands.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomRight);
         hands.GrowHorizontal = Control.GrowDirection.Begin; hands.GrowVertical = Control.GrowDirection.Begin;
         hands.OffsetRight = -16; hands.OffsetBottom = -16;
@@ -195,7 +209,7 @@ public partial class RemirisHud : CanvasLayer
         BuildFestivalUi(root);
 
         // ---- controls hint bottom-left (above selector) ----
-        _help = new Label { Text = Help };
+        _help = new Label { Text = Help, AutowrapMode = TextServer.AutowrapMode.WordSmart };
         _help.AddThemeFontSizeOverride("font_size", 13);
         _help.AddThemeColorOverride("font_outline_color", Colors.Black);
         _help.AddThemeConstantOverride("outline_size", 4);
@@ -203,6 +217,8 @@ public partial class RemirisHud : CanvasLayer
         _help.GrowVertical = Control.GrowDirection.Begin;
         _help.OffsetLeft = 16; _help.OffsetBottom = -150;
         root.AddChild(_help);
+        GetViewport().SizeChanged += ApplyHudScale;
+        Callable.From(ApplyHudScale).CallDeferred();
 
         // ---- overload telegraph: screen-edge vignette ----
         Vignette = new OverloadVignette();
@@ -267,6 +283,7 @@ public partial class RemirisHud : CanvasLayer
     public override void _Process(double delta)
     {
         if (_p == null) return;
+        ApplyHudScale();
         UpdateV6Ui((float)delta);   // v6 HUD v3.3.1 layer
         foreach (var ao in _adultOnly)
         {
@@ -394,6 +411,51 @@ public partial class RemirisHud : CanvasLayer
 
     // ---- v5.4: skill check ring + cutscene letterbox / captions
     Control _root, _cine, _vitals;
+    HBoxContainer _polRow;
+    PanelContainer _hands;
+    public float HudScale { get; private set; } = 1f;
+
+    /// <summary>Scale that keeps the corner HUD a similar fraction of the screen. Narrow widths shrink it so the power cards are not clipped.</summary>
+    public static float ScaleFor(Vector2 viewport)
+    {
+        float h = viewport.Y < 2f ? Constants.HudRefHeight : viewport.Y;
+        float s = h / Constants.HudRefHeight;
+        float cards = 780f * s;
+        if (viewport.X > 2f && cards > viewport.X * 0.92f) s *= viewport.X * 0.92f / cards;
+        return Mathf.Clamp(s, Constants.HudScaleMin, Constants.HudScaleMax);
+    }
+
+    void ApplyHudScale()
+    {
+        if (_root == null || _vitals == null) return;
+        var vp = GetViewport().GetVisibleRect().Size;
+        float s = ScaleFor(vp);
+        HudScale = s;
+        _vitals.PivotOffset = Vector2.Zero;
+        _vitals.Scale = Vector2.One * s;
+        _vitals.Position = new Vector2(16, 16) * s;
+        if (_help != null)
+        {
+            _help.CustomMinimumSize = new Vector2(Mathf.Max(200f, vp.X * 0.56f / s), 0);
+            _help.PivotOffset = new Vector2(0, _help.Size.Y);
+            _help.Scale = Vector2.One * s;
+            _help.OffsetLeft = 16f * s;
+            _help.OffsetBottom = -150f * s;
+        }
+        if (_polRow != null)
+        {
+            _polRow.PivotOffset = new Vector2(_polRow.Size.X * 0.5f, _polRow.Size.Y);
+            _polRow.Scale = Vector2.One * s;
+            _polRow.OffsetBottom = -12f * s;
+        }
+        if (_hands != null)
+        {
+            _hands.PivotOffset = _hands.Size;
+            _hands.Scale = Vector2.One * s;
+            _hands.OffsetRight = -16f * s;
+            _hands.OffsetBottom = -16f * s;
+        }
+    }
     ColorRect _barTop, _barBottom;
     Label _caption, _skipHint;
     public SkillCheckRing Skill { get; private set; }

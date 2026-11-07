@@ -116,11 +116,11 @@ public partial class CoreLoopTest
         // Embodied moved off LB to D-pad right / F; the grab skill check = LB / Ctrl or F / D-pad right (only mid-grab)
         bool stealthPad = PadOn(InputActions.Stealth, Godot.JoyButton.RightShoulder) && KeyOn(InputActions.Stealth, Key.Ctrl);   // v6 t75u: RB
         bool attackPad = InputActions.ChildAttack == InputActions.HandRight && InputMap.ActionGetEvents(InputActions.HandRight).OfType<InputEventJoypadMotion>().Any(e => e.Axis == Godot.JoyAxis.TriggerRight);
-        bool embodiedDpad = PadOn(InputActions.Embodied, Godot.JoyButton.DpadRight) && KeyOn(InputActions.Embodied, Key.F) && !PadOn(InputActions.Embodied, Godot.JoyButton.LeftShoulder);
-        bool lockOnRB = PadOn(InputActions.LockOn, Godot.JoyButton.RightStick) && PadOn(InputActions.PolarityRadial, Godot.JoyButton.LeftShoulder) && PadOn(InputActions.HotkeyWheelToggle, Godot.JoyButton.DpadUp);   // v6 t75u: R3 lock-on, LB wheel, D-pad up hotkey toggle
-        Check(stealthPad && attackPad && embodiedDpad && lockOnRB,
-            "v5.6 K1 (v6 t75u). Pad: stealth key = RB (Left Ctrl); the sword = RT (right hand slot); Embodied = D-pad right / F; lock-on R3; power wheel LB; hotkey wheel toggle D-pad up; grab check = RB or F",
-            $"stealth RB={stealthPad} sword RT={attackPad} embodied D-pad right={embodiedDpad} R3 lock / LB wheel / D-up hotkeys={lockOnRB}");
+        bool embodiedKey = KeyOn(InputActions.Embodied, Key.F) && !PadOn(InputActions.Embodied, Godot.JoyButton.DpadRight) && !PadOn(InputActions.Embodied, Godot.JoyButton.LeftShoulder) && !PadOn(InputActions.Embodied, Godot.JoyButton.Y);
+        bool lockOnRB = PadOn(InputActions.LockOn, Godot.JoyButton.RightStick) && PadOn(InputActions.PolarityRadial, Godot.JoyButton.LeftShoulder) && !PadOn(InputActions.HotkeyWheelToggle, Godot.JoyButton.DpadUp);   // v6.2.10: D-pad up unbound
+        Check(stealthPad && attackPad && embodiedKey && lockOnRB,
+            "v5.6 K1 (v6.2.10). Pad: stealth key = RB (Left Ctrl); the sword = RT; Embodied is F on the keyboard (R1 + Triangle on a pad, not D-pad right); lock-on R3; power wheel LB; D-pad up is unbound",
+            $"stealth RB={stealthPad} sword RT={attackPad} embodied key only={embodiedKey} R3 lock / LB wheel={lockOnRB}");
 
         // ---- the kid holds LB: silent, no refusal. v5.7 bug fix: an ADULT holding LB now stealths too (Embodied left LB)
         pd.Start(intro: false); await Frames(4);

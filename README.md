@@ -1050,6 +1050,9 @@ Test Grounds / F2 Debug Room now builds Framer's Muster Yard v2.1 around the exi
 Every addition or tweak bumps the patch by 0.0.1 (e.g. v6.2.1 → v6.2.2 → v6.2.3). Muster Yard ships as **v6.2.3**.
 
 
+### v6.2.10 (review, not tagged)
+Responsive HUD, Auto resolution plus a confirm-or-revert display preview, F2/F3 placed in the marked regions, sustained field syncs while both hands are held, and the v6.2.10 pad chords (D-pad cycle, D-pad down polarity + reverse, L1+Triangle inventory, R1+Triangle embodiment). See PENDING_FIXES.md.
+
 ### v6.2.7 TuningExport
 - F2/F3 tuning panel: **Save** writes overrides to `user://tuning_user.json` (loads on start; Reset drops that key from the save).
 - **Export changes** writes a changes-only JSON (`header.version` / `timestamp` / `title` + per-key `default`/`value`) to `Documents/Remiris/tuning_exports/` when Documents resolves, else `user://tuning_exports/`. Filename: `tuning_<GameTitle.Build>_YYYY-MM-DD_HHMM.json` (adds `_2`, `_3`, … if the name exists — never overwrites). Path is toasted and copied to the clipboard.

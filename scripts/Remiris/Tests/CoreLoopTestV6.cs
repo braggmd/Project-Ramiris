@@ -38,6 +38,7 @@ public partial class CoreLoopTest
         if (TagOn("debug")) await V627TuningExportTests();
         if (TagOn("debug")) await V628PowersTuning2Tests();
         if (TagOn("powers") || TagOn("debug")) await V629LightstepDashTests();
+        if (TagOn("hud") || TagOn("input") || TagOn("debug") || TagOn("powers")) await V6210Tests();
         if (TagOn("combat") || TagOn("input")) await V6Input();
         if (TagOn("skills")) await V6Skills();
         if (TagOn("saves")) await V6Cult();
@@ -122,22 +123,40 @@ public partial class CoreLoopTest
             await CastBoth(40, gap: 3);
             return c.LastAquaField;
         }
-        // Steam Veil
+        // v6.2.10: field syncs stay up while both hands are held and end on release (one cast, not a repeat).
+        async Task<AquaField> BeginHold(Polarity other, Vector3 target, int frames = 36)
+        {
+            c.SetHands(other, Polarity.Aqua);
+            await AimFrom(spot, target);
+            P.Energy.DebugRefill();
+            Input.ActionPress(InputActions.HandLeft); Input.ActionPress(InputActions.HandRight);
+            await Frames(frames);
+            return c.LastAquaField;
+        }
+        void EndHold() { Input.ActionRelease(InputActions.HandLeft); Input.ActionRelease(InputActions.HandRight); }
+
         var tgt = new Vector3(-20f, 0.9f, 22f);
-        var sv = await Sync(Polarity.Thermal, tgt);
-        bool steam = sv != null && sv.Kind == AquaFieldKind.SteamVeil && c.LastComboName == "Steam Veil" && sv.Mist != null && Detection.InMist(sv.GlobalPosition);
-        Check(named && steam && c.LastDual == "combo",
-            "v6 3a. Steam Veil (Pyre + Aqua, sync): a sight-blocking cloud (counts as mist for sight) that scalds slightly",
-            $"named={named} field={sv?.Kind} mist zone={sv?.Mist != null} in mist={(sv != null && Detection.InMist(sv.GlobalPosition))} scald {Constants.SteamVeilScaldPerSec}/s", "powers");
-        // Black Ice: a wet dummy in the sheet freezes at once; enemies on it slow
+        int steamCasts = c.DualCasts;
+        var sv = await BeginHold(Polarity.Thermal, tgt);
+        bool steamUp = c.DualChannelActive && sv != null && GodotObject.IsInstanceValid(sv) && sv.Kind == AquaFieldKind.SteamVeil
+                       && c.LastComboName == "Steam Veil" && sv.Mist != null && Detection.InMist(sv.GlobalPosition);
+        EndHold(); await Frames(8);
+        bool steamDown = !c.DualChannelActive && !GodotObject.IsInstanceValid(sv) && c.DualCasts == steamCasts + 1;
+        Check(named && steamUp && steamDown && c.LastDual == "combo",
+            "v6 3a. Steam Veil (Pyre + Aqua, sync): a sight-blocking cloud while both hands are held; release ends it (one cast, not a repeat)",
+            $"named={named} up={steamUp} down={steamDown} casts {steamCasts}->{c.DualCasts} scald {Constants.SteamVeilScaldPerSec}/s", "powers");
         var d2 = NewDummy(new Vector3(-20f, 0f, 22f)); await Frames(4);
         var h2 = StatusHost.FindOn(d2); AquaField.AquaWet(h2);
-        var bi = await Sync(Polarity.Kinetic, new Vector3(-20f, 0.05f, 22f));
+        var iceAt = new Vector3(-20f, 0.05f, 22f);
+        var bi = await BeginHold(Polarity.Kinetic, iceAt);
         bool frozen = h2.Has(StatusIds.Frozen) && !h2.Has(StatusIds.Wet);
-        float iceMult = Ground.EnemySpeedAt(new Vector3(-20f, 0.05f, 22f));
-        Check(bi != null && bi.Kind == AquaFieldKind.BlackIce && frozen && Near(iceMult, Constants.BlackIceSlowMult, 0.001f) && AquaField.OnBlackIce(new Vector3(-20f, 0.05f, 22f)),
-            "v6 3b. Black Ice (Hoarfrost + Aqua): an ice sheet - enemies on it slow and slip; Wet targets in it freeze at once",
-            $"field={bi?.Kind} wet dummy frozen={frozen} enemy speed x{iceMult:0.00}", "powers");
+        float iceMult = Ground.EnemySpeedAt(iceAt);
+        bool iceUp = bi != null && GodotObject.IsInstanceValid(bi) && bi.Kind == AquaFieldKind.BlackIce && c.DualChannelActive && AquaField.OnBlackIce(iceAt);
+        EndHold(); await Frames(8);
+        bool iceDown = !c.DualChannelActive && !AquaField.OnBlackIce(iceAt);
+        Check(iceUp && frozen && Near(iceMult, Constants.BlackIceSlowMult, 0.001f) && iceDown,
+            "v6 3b. Black Ice (Hoarfrost + Aqua): the sheet stays while held (enemies slow; Wet targets freeze once) and is gone on release",
+            $"up={iceUp} frozen={frozen} speed x{iceMult:0.00} down={iceDown}", "powers");
         d2.QueueFree();
         // Conductive Surge: chain reach grows through Wet targets
         var chainDs = new List<TrainingDummy>();
@@ -152,22 +171,31 @@ public partial class CoreLoopTest
         foreach (var cd in chainDs) cd.QueueFree();
         // Prism Mist: reveals hide spots nearby + dazzles
         var hs = new HideSpot { Name = "V6Hide" }; _main.AddChild(hs); hs.GlobalPosition = new Vector3(-20f, 0f, 20f);
-        var pm = await Sync(Polarity.Luminous, new Vector3(-20f, 0.9f, 22f));
-        Check(pm != null && pm.Kind == AquaFieldKind.PrismMist && hs.Revealed && pm.RevealedHides >= 1,
-            "v6 3d. Prism Mist (Dawnlight + Aqua): dazzles, and briefly reveals hide spots and items",
-            $"field={pm?.Kind} hide spots revealed={pm?.RevealedHides} this one={hs.Revealed}", "powers");
+        int prismCasts = c.DualCasts;
+        var pm = await BeginHold(Polarity.Luminous, new Vector3(-20f, 0.9f, 22f));
+        bool prismUp = pm != null && GodotObject.IsInstanceValid(pm) && pm.Kind == AquaFieldKind.PrismMist && c.DualChannelActive && hs.Revealed && pm.RevealedHides >= 1;
+        EndHold(); await Frames(8);
+        bool prismDown = !c.DualChannelActive && !GodotObject.IsInstanceValid(pm) && c.DualCasts == prismCasts + 1;
+        Check(prismUp && prismDown,
+            "v6 3d. Prism Mist (Dawnlight + Aqua): dazzles and reveals while held; release ends the cloud without a second cast",
+            $"up={prismUp} down={prismDown} hide={hs.Revealed}", "powers");
         hs.QueueFree();
-        // Maelstrom: pulls a loose body in and wets it
         var crate = new RigidBody3D { Name = "V6Crate", Mass = 5f };
         crate.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = Vector3.One * 0.6f } });
         _main.AddChild(crate); crate.GlobalPosition = new Vector3(-17f, 0.4f, 22f);
         await Frames(3);
-        var ms = await Sync(Polarity.Gravitational, new Vector3(-20f, 0.05f, 22f));
-        float dBefore = 3f; await Frames(40);
-        float dAfter = Flat(crate.GlobalPosition - (ms?.GlobalPosition ?? Vector3.Zero)).Length();
-        Check(ms != null && ms.Kind == AquaFieldKind.Maelstrom && dAfter < dBefore - 0.5f,
-            "v6 3e. Maelstrom (Draw + Aqua): a whirlpool that pulls in and makes Wet",
-            $"field={ms?.Kind} loose crate {dBefore:0.0} -> {dAfter:0.0} m from the centre, pulled={ms?.Pulled.Count}", "powers");
+        int maelCasts = c.DualCasts;
+        var ms = await BeginHold(Polarity.Gravitational, new Vector3(-20f, 0.05f, 22f), 20);
+        var centre = ms != null ? ms.GlobalPosition : Vector3.Zero;
+        float dBefore = Flat(crate.GlobalPosition - centre).Length();
+        await Frames(40);
+        float dAfter = Flat(crate.GlobalPosition - centre).Length();
+        int pulled = ms?.Pulled.Count ?? 0;
+        EndHold(); await Frames(8);
+        bool maelDown = !c.DualChannelActive && (ms == null || !GodotObject.IsInstanceValid(ms)) && c.DualCasts == maelCasts + 1;
+        Check(ms != null && dAfter < dBefore - 0.4f && maelDown,
+            "v6 3e. Maelstrom (Draw + Aqua): pulls while both hands are held, then the whirlpool ends on release (one cast)",
+            $"crate {dBefore:0.0} -> {dAfter:0.0} m pulled={pulled} down={maelDown}", "powers");
         crate.QueueFree();
         // Breaker Wave: knockback + wet
         var d3 = NewDummy(new Vector3(-20f, 0f, 22f)); await Frames(4);

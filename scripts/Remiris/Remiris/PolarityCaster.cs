@@ -307,7 +307,7 @@ public partial class PolarityCaster : Node
     void Announce()
     {
         var s = Current;
-        Say($"LEFT: {Elements.Label(s.Left)}   RIGHT: {Elements.Label(s.Right)}   [{ReactionName(s.Left, s.Right)} - MMB / D-pad left swaps hands]");
+        Say($"LEFT: {Elements.Label(s.Left)}   RIGHT: {Elements.Label(s.Right)}   [{ReactionName(s.Left, s.Right)} - MMB / G / D-pad down swaps hands]");
     }
 
     public void SetPairLocked(ElementPair pair, bool locked)
@@ -344,24 +344,90 @@ public partial class PolarityCaster : Node
             h.Charging = false; h.Pending = true; h.PendingT = LiveTuning.DualWindow;
         }
 
-        if (_left.Pending && _right.Pending) { FirePairCombo(); Clear(_left); Clear(_right); }
-        foreach (var h in new[] { _left, _right })
+        // v6.2.10: a sync that is a field at both light and heavy stays up while BOTH hands are held and ends on release.
+        // It is spawned once (no per-frame damage / spend). Discrete syncs (dash, explosion, bolt, strike) still fire once
+        // on release, so a long hold can still become the heavy one-shot instead of looping the light field.
+        bool both = _left.Charging && _right.Charging;
+        if (both && !_sustainLatched && IsSustainPair(SelectedFor(Hand.Left), SelectedFor(Hand.Right)))
         {
-            if (!h.Pending) continue;
-            var o = Other(h);
-            // v6.2.1 (Oriid pt84u): DUAL MODE = both hands charging at once. Releasing one hand never fires it solo:
-            // its charge is fed into the still-held hand, which fires the sync for the pair right away (both charges
-            // consumed, strength = their average). The held hand then waits for its own release before charging again.
-            if (o.Charging) { FirePairCombo(o); DualReleaseSyncs++; LastSyncFiredBy = o.Hand; Clear(h); Clear(o); o.Latched = true; continue; }
-            FireSingle(h); Clear(h);   // single-hand cast (the other hand wasn't charging): unchanged, fires at once
+            int fired = CastsFired;
+            FirePairCombo(H(PrimaryHand));
+            _sustainLatched = true;
+            if (CastsFired > fired) { DualChannelActive = true; ArmChannel(); }
+        }
+        else if (DualChannelActive && both) ArmChannel();
+
+        if (_sustainLatched && !both)
+        {
+            bool heldRemains = _left.Charging || _right.Charging;
+            if (heldRemains)
+            {
+                var held = _left.Charging ? _left : _right;
+                DualReleaseSyncs++; LastSyncFiredBy = held.Hand; held.Latched = true;
+            }
+            EndChannel();
+            Clear(_left); Clear(_right);
+            _sustainLatched = false;
+        }
+        else if (!_sustainLatched)
+        {
+            if (_left.Pending && _right.Pending) { FirePairCombo(); Clear(_left); Clear(_right); }
+            foreach (var h in new[] { _left, _right })
+            {
+                if (!h.Pending) continue;
+                var o = Other(h);
+                // v6.2.1 (Oriid pt84u): DUAL MODE = both hands charging at once. Releasing one hand never fires it solo:
+                // its charge is fed into the still-held hand, which fires the sync for the pair right away (both charges
+                // consumed, strength = their average). The held hand then waits for its own release before charging again.
+                if (o.Charging) { FirePairCombo(o); DualReleaseSyncs++; LastSyncFiredBy = o.Hand; Clear(h); Clear(o); o.Latched = true; continue; }
+                FireSingle(h); Clear(h);   // single-hand cast (the other hand wasn't charging): unchanged, fires at once
+            }
         }
         UpdateSeals();
+    }
+
+    /// <summary>v6.2.10: true while a sustained dual field is being held up by both inputs.</summary>
+    public bool DualChannelActive { get; private set; }
+    bool _sustainLatched;
+    FieldZone _chZone;
+    AquaField _chAqua;
+
+    /// <summary>Field syncs whose light and heavy forms are the same ongoing kind (not a one-shot that replaces the field).</summary>
+    public static bool IsSustainKind(ReactionKind k) => k is ReactionKind.Mist or ReactionKind.SteamVeil or ReactionKind.BlackIce or ReactionKind.PrismMist or ReactionKind.Maelstrom;
+
+    public static bool IsSustainPair(Polarity a, Polarity b)
+    {
+        if (a == b) return false;
+        var light = SyncFor(a, b, false);
+        var heavy = SyncFor(a, b, true);
+        return IsSustainKind(light.Kind) && light.Kind == heavy.Kind;
+    }
+
+    void ArmChannel()
+    {
+        _chZone = LastZone; _chAqua = LastAquaField;
+        if (_chZone != null && GodotObject.IsInstanceValid(_chZone)) _chZone.HeldOpen = true;
+        if (_chAqua != null && GodotObject.IsInstanceValid(_chAqua))
+        {
+            _chAqua.HeldOpen = true;
+            if (_chAqua.Mist != null && GodotObject.IsInstanceValid(_chAqua.Mist)) _chAqua.Mist.HeldOpen = true;
+        }
+    }
+
+    void EndChannel()
+    {
+        void Free(Node n) { if (n != null && GodotObject.IsInstanceValid(n)) n.QueueFree(); }
+        if (_chAqua != null && GodotObject.IsInstanceValid(_chAqua)) { _chAqua.HeldOpen = false; Free(_chAqua.Mist); }
+        if (_chZone != null) { if (GodotObject.IsInstanceValid(_chZone)) _chZone.HeldOpen = false; }
+        Free(_chAqua); Free(_chZone);
+        _chAqua = null; _chZone = null; DualChannelActive = false;
     }
 
     static void Clear(HandState h) { h.Pending = false; h.Charging = false; h.Charge = 0f; }
 
     public void CancelCharge()
     {
+        EndChannel(); _sustainLatched = false;
         Clear(_left); Clear(_right); _left.Latched = _right.Latched = false;
         ChargeSeal.Visible = SecondaryChargeSeal.Visible = _left.Seal.Visible = _right.Seal.Visible = false;
     }

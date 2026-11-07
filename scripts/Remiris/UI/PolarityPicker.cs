@@ -87,6 +87,16 @@ public partial class PolarityPicker : Control
 
     public void Open(Hand hand = Hand.Right) { TargetHand = hand; IsOpen = true; Pointer = Vector2.Zero; Visible = true; ClickAssigns = 0; QueueRedraw(); }
 
+    /// <summary>v6.2.10: D-pad left/right steps the highlighted wedge (dir +1 = clockwise / next slot).</summary>
+    public void Step(int dir)
+    {
+        if (!IsOpen || dir == 0) return;
+        int cur = Hovered < 0 ? 0 : Hovered;
+        int next = ((cur + dir) % N + N) % N;
+        Pointer = DirectionOf(next) * (OuterRadius * 0.72f);
+        QueueRedraw();
+    }
+
     /// <summary>v5.7: clicks that assigned a power while this wheel was open (hover + RMB = right, LMB = left).</summary>
     public int ClickAssigns { get; private set; }
     public int TotalClickAssigns { get; private set; }

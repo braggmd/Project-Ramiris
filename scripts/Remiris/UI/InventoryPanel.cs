@@ -1,4 +1,5 @@
 using Godot;
+using Remiris.Core;
 using Remiris.Inventory;
 using Remiris.Items;
 using Remiris.Shared;
@@ -91,8 +92,45 @@ public partial class InventoryPanel : Control
         Refresh();
     }
 
-    public void Open() { Visible = true; Refresh(); CallDeferred(MethodName.Center); }
-    public void Close() { Visible = false; Grid.Hover = null; }
+    public int NavIndex { get; private set; } = -1;
+    public ItemInstance NavItem => Inv != null && NavIndex >= 0 && NavIndex < Inv.Items.Count ? Inv.Items[NavIndex].Item : null;
+
+    public void Open()
+    {
+        Visible = true; Refresh();
+        NavIndex = Inv != null && Inv.Items.Count > 0 ? 0 : -1;
+        CallDeferred(MethodName.Center);
+    }
+    public void Close() { Visible = false; Grid.Hover = null; NavIndex = -1; }
+
+    Player.PlayerController OwnerPlayer => GetParent()?.GetParent() as Player.PlayerController;
+
+    public override void _Input(InputEvent e)
+    {
+        if (!Visible || Inv == null) return;
+        if (PadMap.IsMenuBack(e) || e.IsActionPressed("ui_cancel"))
+        {
+            OwnerPlayer?.ToggleInventory();
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+        if (Inv.Items.Count == 0) return;
+        int i = NavIndex < 0 ? 0 : NavIndex;
+        bool moved = false;
+        if (e.IsActionPressed("ui_left", true) || e.IsActionPressed("ui_up", true)) { i--; moved = true; }
+        else if (e.IsActionPressed("ui_right", true) || e.IsActionPressed("ui_down", true)) { i++; moved = true; }
+        else if (e.IsActionPressed("ui_accept") || PadMap.IsMenuConfirm(e))
+        {
+            if (NavItem != null) Activate(NavItem);
+            Refresh();
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+        if (!moved) return;
+        NavIndex = (i % Inv.Items.Count + Inv.Items.Count) % Inv.Items.Count;
+        Grid?.QueueRedraw();
+        GetViewport().SetInputAsHandled();
+    }
     public void Toggle() { if (Visible) Close(); else Open(); }
 
     void Center()
@@ -200,6 +238,15 @@ public partial class InventoryGridView : Control
             }
         foreach (var p in Inv.Items)
             InventoryPanel.DrawTile(this, new Rect2((Vector2)p.Pos * c, (Vector2)p.Item.Def.Size * c), p.Item);
+        if (Panel?.NavItem != null)
+        {
+            var n = Inv.Find(Panel.NavItem);
+            if (n != null)
+            {
+                var r = new Rect2((Vector2)n.Pos * c, (Vector2)n.Item.Def.Size * c);
+                DrawRect(r.Grow(-2), new Color(PolarityVisuals.SealGold, 0.95f), false, 3f);
+            }
+        }
         if (Hover is { } hv)
         {
             var col = hv.ok ? new Color(0.4f, 0.9f, 0.5f, 0.35f) : new Color(0.92f, 0.24f, 0.2f, 0.35f);

@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using Remiris.Shared;
 
 namespace Remiris.Core;
 
@@ -23,8 +24,19 @@ public static class GameOptions
     public static readonly string[] WindowModes = { "Windowed", "Borderless", "Fullscreen" };
     public static int WindowMode = 1;   // v6.2.4 Oriid: default borderless fullscreen
     public static readonly Vector2I[] Resolutions = { new(1280, 720), new(1600, 900), new(1920, 1080), new(2560, 1440) };
-    public static int Resolution = 1;                          // 1600 x 900 (the build's window size)
-    public static bool ResolutionShown => WindowMode == 0;     // only offered when windowed
+    public static int Resolution = 1;                          // explicit preset (1600 x 900) used when Auto is off
+    /// <summary>v6.2.10: Auto follows the monitor the window is on. Shown in every window mode.</summary>
+    public static bool ResolutionAuto = true;
+    public static bool ResolutionShown => true;
+    public static int ResolutionChoice => ResolutionAuto ? 0 : Resolution + 1;
+    public static int ResolutionChoiceCount => Resolutions.Length + 1;
+    public static string ResolutionChoiceLabel(int i) => i <= 0 ? "Auto" : $"{Resolutions[i - 1].X} × {Resolutions[i - 1].Y}";
+    /// <summary>Confirmed values. A preview may change the live fields without writing these until the player confirms.</summary>
+    public static int CommittedWindowMode = 1, CommittedResolution = 1;
+    public static bool CommittedResolutionAuto = true;
+    public static int DisplayFallbacks { get; private set; }
+    /// <summary>Tests inject a monitor size. Null uses the real display (or 1600×900 headless).</summary>
+    public static Vector2I? MonitorOverride;
     public static bool VSync = true;
     public static float Brightness = 0.5f;                     // 0..1, 0.5 = neutral (environment brightness 0.6 .. 1.4)
     public static float BrightnessFactor => Mathf.Lerp(0.6f, 1.4f, Brightness);
@@ -32,12 +44,15 @@ public static class GameOptions
     public static bool AutoSave = true;
 
     public static event Action Changed;
+    public static void Notify() => Changed?.Invoke();
 
     public static void ResetDefaults()
     {
         Fov = FovDefault; MouseSens = StickSens = 1f; InvertYMouse = InvertYPad = false;
         VolMaster = 0.8f; VolMusic = 0.7f; VolEffects = 0.8f; VolAmbience = 0.75f;
-        WindowMode = 1; Resolution = 1; VSync = true; Brightness = 0.5f; AutoSave = true;   // v6.2.4 default borderless
+        WindowMode = 1; Resolution = 1; ResolutionAuto = true; VSync = true; Brightness = 0.5f; AutoSave = true;   // v6.2.4 default borderless; v6.2.10 Auto
+        CommitDisplay(save: false);
+        DisplayPreview.Disarm();
     }
 
     public static void Write(ConfigFile cfg)
@@ -46,7 +61,8 @@ public static class GameOptions
         cfg.SetValue("options", "invert_y_mouse", InvertYMouse); cfg.SetValue("options", "invert_y_pad", InvertYPad);
         cfg.SetValue("options", "vol_master", VolMaster); cfg.SetValue("options", "vol_music", VolMusic);
         cfg.SetValue("options", "vol_effects", VolEffects); cfg.SetValue("options", "vol_ambience", VolAmbience);
-        cfg.SetValue("options", "window_mode", WindowMode); cfg.SetValue("options", "resolution", Resolution);
+        cfg.SetValue("options", "window_mode", CommittedWindowMode); cfg.SetValue("options", "resolution", CommittedResolution);
+        cfg.SetValue("options", "resolution_auto", CommittedResolutionAuto);
         cfg.SetValue("options", "vsync", VSync); cfg.SetValue("options", "brightness", Brightness); cfg.SetValue("options", "autosave", AutoSave);
     }
 
@@ -58,8 +74,14 @@ public static class GameOptions
         Fov = F("fov", FovDefault, FovMin, FovMax); MouseSens = F("mouse_sens", 1f, SensMin, SensMax); StickSens = F("stick_sens", 1f, SensMin, SensMax);
         InvertYMouse = B("invert_y_mouse", false); InvertYPad = B("invert_y_pad", false);
         VolMaster = F("vol_master", 0.8f, 0, 1); VolMusic = F("vol_music", 0.7f, 0, 1); VolEffects = F("vol_effects", 0.8f, 0, 1); VolAmbience = F("vol_ambience", 0.75f, 0, 1);
-        WindowMode = I("window_mode", 1, WindowModes.Length - 1);   // default Borderless when no saved cfg Resolution = I("resolution", 1, Resolutions.Length - 1);
+        WindowMode = I("window_mode", 1, WindowModes.Length - 1);
+        Resolution = I("resolution", 1, Resolutions.Length - 1);
+        // Old saves stored an explicit index and no auto flag: keep that size. A missing file stays Auto.
+        ResolutionAuto = cfg.HasSectionKey("options", "resolution_auto") ? cfg.GetValue("options", "resolution_auto").AsBool()
+            : !cfg.HasSectionKey("options", "resolution");
         VSync = B("vsync", true); Brightness = F("brightness", 0.5f, 0, 1); AutoSave = B("autosave", true);
+        CommitDisplay(save: false);
+        DisplayPreview.Disarm();
     }
 
     /// <summary>Change one value through the UI: apply + save.</summary>
@@ -83,6 +105,86 @@ public static class GameOptions
             }
     }
 
+    static Vector2I _appliedSize;
+    public static void CommitDisplay(bool save = true)
+    {
+        CommittedWindowMode = WindowMode; CommittedResolution = Resolution; CommittedResolutionAuto = ResolutionAuto;
+        if (save) GameSettings.Save();
+    }
+    public static void RestoreCommittedDisplay()
+    {
+        WindowMode = CommittedWindowMode; Resolution = CommittedResolution; ResolutionAuto = CommittedResolutionAuto;
+    }
+    public static void ApplyResolutionChoice(int choice)
+    {
+        if (choice <= 0) ResolutionAuto = true;
+        else { ResolutionAuto = false; Resolution = Mathf.Clamp(choice - 1, 0, Resolutions.Length - 1); }
+    }
+    public static int CurrentScreen()
+    {
+        if (DisplayServer.GetName() == "headless" || MonitorOverride.HasValue) return -1;
+        int n = DisplayServer.GetScreenCount();
+        if (n <= 0) return -1;
+        int s = DisplayServer.WindowGetCurrentScreen();
+        if (s < 0 || s >= n) s = DisplayServer.GetPrimaryScreen();
+        return s < 0 || s >= n ? 0 : s;
+    }
+    /// <summary>Monitor the game is on. A disconnected or tiny report falls back to 1280×720.</summary>
+    public static Vector2I ActiveMonitor()
+    {
+        if (MonitorOverride is Vector2I forced) return forced.X >= 640 && forced.Y >= 480 ? forced : new Vector2I(1280, 720);
+        if (DisplayServer.GetName() == "headless") return new Vector2I(1600, 900);
+        int s = CurrentScreen();
+        if (s < 0) return new Vector2I(1280, 720);
+        var sz = DisplayServer.ScreenGetSize(s);
+        return sz.X >= 640 && sz.Y >= 480 ? sz : new Vector2I(1280, 720);
+    }
+    static Vector2I LargestPreset(Vector2I mon)
+    {
+        Vector2I best = new(1280, 720);
+        bool any = false;
+        foreach (var r in Resolutions)
+            if (r.X <= mon.X && r.Y <= mon.Y && (!any || (long)r.X * r.Y >= (long)best.X * best.Y)) { best = r; any = true; }
+        return best;
+    }
+    /// <summary>Pixel size to request. Auto uses the current monitor (windowed Auto picks the largest preset that fits). An explicit size the monitor cannot do falls back.</summary>
+    public static Vector2I TargetSize()
+    {
+        var mon = ActiveMonitor();
+        if (ResolutionAuto) return WindowMode == 0 ? LargestPreset(mon) : mon;
+        var want = Resolutions[Mathf.Clamp(Resolution, 0, Resolutions.Length - 1)];
+        if (want.X <= mon.X && want.Y <= mon.Y) return want;
+        DisplayFallbacks++;
+        return WindowMode == 0 ? LargestPreset(mon) : mon;
+    }
+    public static bool TryApply(out string error)
+    {
+        try
+        {
+            Apply();
+            if (DisplayServer.GetName() != "headless")
+            {
+                var sz = DisplayServer.WindowGetSize();
+                if (sz.X < 320 || sz.Y < 240) { error = "display rejected the window size"; RestoreCommittedDisplay(); Apply(); return false; }
+            }
+            error = "";
+            return true;
+        }
+        catch (System.Exception ex)
+        {
+            error = ex.Message;
+            try { RestoreCommittedDisplay(); Apply(); } catch { /* last-known good already failed; leave the logical values restored */ }
+            return false;
+        }
+    }
+    /// <summary>While Auto is on in borderless or fullscreen, follow the monitor the window currently sits on. Does not write the save.</summary>
+    public static void FollowMonitor()
+    {
+        if (DisplayPreview.Active || !ResolutionAuto || WindowMode == 0 || DisplayServer.GetName() == "headless") return;
+        var t = TargetSize();
+        if (t == _appliedSize) return;
+        TryApply(out _);
+    }
     static float Db(float lin) => lin <= 0.001f ? -80f : Mathf.LinearToDb(lin);
     public static float BusDb(string bus) { int i = AudioServer.GetBusIndex(bus); return i < 0 ? 0f : AudioServer.GetBusVolumeDb(i); }
 
@@ -96,11 +198,25 @@ public static class GameOptions
         AudioServer.SetBusVolumeDb(AudioServer.GetBusIndex("Ambience"), Db(VolAmbience));
         if (DisplayServer.GetName() != "headless")
         {
+            var size = TargetSize();
             var mode = WindowMode switch { 1 => DisplayServer.WindowMode.Fullscreen, 2 => DisplayServer.WindowMode.ExclusiveFullscreen, _ => DisplayServer.WindowMode.Windowed };
+            // Size before exclusive fullscreen so the requested mode has a real resolution to use.
+            if (DisplayServer.WindowGetSize() != size) DisplayServer.WindowSetSize(size);
             if (DisplayServer.WindowGetMode() != mode) DisplayServer.WindowSetMode(mode);
             DisplayServer.WindowSetFlag(DisplayServer.WindowFlags.Borderless, WindowMode == 1);
-            if (WindowMode == 0) { var r = Resolutions[Resolution]; if (DisplayServer.WindowGetSize() != r) DisplayServer.WindowSetSize(r); }
+            if (WindowMode == 0)
+            {
+                var mon = ActiveMonitor();
+                int screen = CurrentScreen();
+                if (screen >= 0)
+                {
+                    var origin = DisplayServer.ScreenGetPosition(screen);
+                    var pos = origin + (mon - size) / 2;
+                    DisplayServer.WindowSetPosition(pos);
+                }
+            }
             DisplayServer.WindowSetVsyncMode(VSync ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled);
+            _appliedSize = size;
         }
         tree ??= Engine.GetMainLoop() as SceneTree;
         if (tree?.Root != null) ApplyBrightness(tree.Root);
@@ -116,4 +232,60 @@ public static class GameOptions
                 we.Environment.AdjustmentBrightness = BrightnessFactor;
             }
     }
+}
+
+/// <summary>v6.2.10: display mode / resolution changes preview for <see cref="Constants.DisplayConfirmSeconds"/> then revert unless confirmed.
+/// Only a confirm writes user://settings.cfg. A failed apply restores the committed settings.</summary>
+public static class DisplayPreview
+{
+    public static bool Active { get; private set; }
+    public static float Remaining { get; set; }
+    public static int Confirms { get; private set; }
+    public static int Reverts { get; private set; }
+    public static int Failures { get; private set; }
+    public static string LastError { get; private set; } = "";
+
+    public static void Begin(int mode, bool auto, int resolutionIndex)
+    {
+        GameOptions.WindowMode = Mathf.Clamp(mode, 0, GameOptions.WindowModes.Length - 1);
+        GameOptions.ResolutionAuto = auto;
+        if (!auto) GameOptions.Resolution = Mathf.Clamp(resolutionIndex, 0, GameOptions.Resolutions.Length - 1);
+        if (!GameOptions.TryApply(out var err))
+        {
+            Failures++; LastError = err; Active = false;
+            Reverts++;
+            GameOptions.Notify();
+            return;
+        }
+        Active = true; Remaining = Constants.DisplayConfirmSeconds; LastError = "";
+        GameOptions.Notify();
+    }
+
+    public static void Tick(float d)
+    {
+        if (!Active) return;
+        Remaining -= d;
+        if (Remaining <= 0f) Revert();
+    }
+
+    public static void Confirm()
+    {
+        if (!Active) return;
+        GameOptions.CommitDisplay();
+        Active = false;
+        Confirms++;
+        GameOptions.Notify();
+    }
+
+    public static void Revert()
+    {
+        GameOptions.RestoreCommittedDisplay();
+        GameOptions.TryApply(out _);
+        Active = false;
+        Reverts++;
+        GameOptions.Notify();
+    }
+
+    public static void Disarm() { Active = false; }
+    public static void ResetCounts() { Confirms = Reverts = Failures = 0; LastError = ""; }
 }

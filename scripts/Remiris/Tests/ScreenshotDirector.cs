@@ -41,6 +41,7 @@ public partial class ScreenshotDirector : Node
         if (System.Array.IndexOf(args, "--v6") >= 0) { await V6Shots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--v61") >= 0) { await V61Shots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--v621") >= 0) { await V621Shots(); GetTree().Quit(); return; }
+        if (System.Array.IndexOf(args, "--v6210") >= 0) { await V6210Shots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--v629") >= 0) { await V629Shots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--v628") >= 0) { await V628Shots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--v627") >= 0) { await V627Shots(); GetTree().Quit(); return; }
