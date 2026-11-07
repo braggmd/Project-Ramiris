@@ -154,8 +154,15 @@ public static class GameOptions
         if (ResolutionAuto) return WindowMode == 0 ? LargestPreset(mon) : mon;
         var want = Resolutions[Mathf.Clamp(Resolution, 0, Resolutions.Length - 1)];
         if (want.X <= mon.X && want.Y <= mon.Y) return want;
-        DisplayFallbacks++;
         return WindowMode == 0 ? LargestPreset(mon) : mon;
+    }
+    /// <summary>An explicit size the monitor cannot show. Counted once per Apply, not on every TargetSize read.</summary>
+    static bool ExplicitSizeUnsupported()
+    {
+        if (ResolutionAuto) return false;
+        var mon = ActiveMonitor();
+        var want = Resolutions[Mathf.Clamp(Resolution, 0, Resolutions.Length - 1)];
+        return want.X > mon.X || want.Y > mon.Y;
     }
     public static bool TryApply(out string error)
     {
@@ -191,6 +198,7 @@ public static class GameOptions
     /// <summary>Push everything into the engine (audio buses, window, V-Sync, brightness; FOV / sensitivity are read live).</summary>
     public static void Apply(SceneTree tree = null)
     {
+        if (ExplicitSizeUnsupported()) DisplayFallbacks++;
         EnsureBuses();
         AudioServer.SetBusVolumeDb(AudioServer.GetBusIndex("Master"), Db(VolMaster));
         AudioServer.SetBusVolumeDb(AudioServer.GetBusIndex("Music"), Db(VolMusic));
