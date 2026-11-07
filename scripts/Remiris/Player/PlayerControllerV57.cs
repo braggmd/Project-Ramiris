@@ -79,7 +79,7 @@ public partial class PlayerController
         _handSuppressed[1] = Held(InputActions.HandRight);
         _lightOwner = null;
         ChargeCancels++;
-        Post(stored ? "Charge stored" : "Charge cancelled");
+        Post(stored ? "Ramiri charge stored" : "Charge cancelled");
         AudioHooks.Play("ui_close");
         return true;
     }

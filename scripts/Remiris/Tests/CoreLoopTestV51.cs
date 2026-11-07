@@ -504,11 +504,12 @@ public partial class CoreLoopTest
         bool bothVis = P.Caster.SealOf(Hand.Left).Visible && P.Caster.SealOf(Hand.Right).Visible
                         && P.Caster.ChargeSeal.Visible && P.Caster.SecondaryChargeSeal.Visible;
         float apart = Flat(P.Caster.ChargeSeal.GlobalPosition - P.Caster.SecondaryChargeSeal.GlobalPosition).Length();
+        float fromPlayer = Mathf.Max(Flat(P.Caster.ChargeSeal.GlobalPosition - P.GlobalPosition).Length(), Flat(P.Caster.SecondaryChargeSeal.GlobalPosition - P.GlobalPosition).Length());
         P.Caster.CancelCharge(); ReleaseAll(); await Frames(4);
         bool floorDown = !P.Caster.ChargeSeal.Visible && !P.Caster.SecondaryChargeSeal.Visible;
-        Check(bothVis && floorDown && sl.DistanceTo(sr) > 1.6f && Mathf.Abs(sl.Y - sr.Y) > 0.2f && apart > 1.5f,
-            "12. v7.0 Dual wield: hand circles spread so both staves clear the body. Floor circles sit side by side while both hands charge, then go dark on cancel",
-            $"hands {sl.DistanceTo(sr):0.00} m apart (dy {sl.Y - sr.Y:0.00}); floor {apart:0.00} m; down={floorDown}");
+        Check(bothVis && floorDown && sl.DistanceTo(sr) > 1.6f && Mathf.Abs(sl.Y - sr.Y) > 0.2f && apart < 0.05f && fromPlayer < 0.2f,
+            "12. v7.0 Hand circles stay apart. The two floor circles are concentric on the player while both hands charge, then go dark on cancel",
+            $"hands {sl.DistanceTo(sr):0.00} m apart (dy {sl.Y - sr.Y:0.00}); floor apart {apart:0.00} from player {fromPlayer:0.00}; down={floorDown}");
 
         // ---- 11: lock-on (T / pad RB), soft-turn, aim, structured for multi-target
         P.Inventory.LoadDefault(); await Frames(2);

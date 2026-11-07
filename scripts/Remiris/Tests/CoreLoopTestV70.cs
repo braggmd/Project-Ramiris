@@ -288,6 +288,11 @@ public partial class CoreLoopTest
 
         if (P.InventoryOpen) P.ToggleInventory();
         if (P.PauseOpen) P.PauseUi.Close();
+        if (P.SettingsOpen) P.SettingsUi.Close();
+        Input.ParseInputEvent(new InputEventJoypadMotion { Axis = Godot.JoyAxis.TriggerLeft, AxisValue = 0f, Device = 0 });
+        Input.ParseInputEvent(new InputEventJoypadMotion { Axis = Godot.JoyAxis.TriggerRight, AxisValue = 0f, Device = 0 });
+        await JoyBtn(Godot.JoyButton.RightShoulder, false);
+        await JoyBtn(Godot.JoyButton.Y, false);
         c.AbortCast();
         ReleaseAll();
         await Frames(2);
@@ -303,7 +308,8 @@ public partial class CoreLoopTest
         bool afterR1 = c.IsCharging && !c.ChargeBanked && P.ChargeCancels == cancelsBefore;
         await JoyBtn(Godot.JoyButton.Y, true);
         await Frames(3);
-        bool chordKeeps = wasFull && afterR1 && c.IsCharging && !c.ChargeBanked && P.ChargeCancels == cancelsBefore && P.Embodied.Active;
+        bool chordKeeps = wasFull && afterR1 && c.IsCharging && !c.ChargeBanked && P.ChargeCancels == cancelsBefore && P.Embodied.Active
+                          && c.SelectedFor(Hand.Left) == Polarity.Luminous;
         float chordSecL = c.ChargeSecondsOf(Hand.Left);
         await JoyBtn(Godot.JoyButton.Y, false);
         await JoyBtn(Godot.JoyButton.RightShoulder, false);
@@ -318,7 +324,7 @@ public partial class CoreLoopTest
             $"single={singleStored} held={singleHeld} short={shortCleared} dual={dualStored} ({dualWhy}) dualHeld={dualHeld} menu={menuClears}", "powers");
         Check(chordKeeps,
             "v7.0 R1 then Triangle does not store or cancel a full charge. It embodies",
-            $"afterR1={afterR1} full={wasFull} secL={chordSecL:0.00} emb={P.Embodied.Active} bank={c.ChargeBanked} cancels+{P.ChargeCancels - cancelsBefore} note={c.LastCastNote}", "input");
+            $"afterR1={afterR1} full={wasFull} secL={chordSecL:0.00} hand={c.SelectedFor(Hand.Left)} emb={P.Embodied.Active} bank={c.ChargeBanked} cancels+{P.ChargeCancels - cancelsBefore} name={c.LastComboName} note={c.LastCastNote}", "input");
 
         ReleaseAll();
         await Frames(2);
@@ -343,14 +349,18 @@ public partial class CoreLoopTest
         await JoyBtn(Godot.JoyButton.RightShoulder, false);
         int remain = Mathf.CeilToInt(Mathf.Max(0f, duringHold) * 60f) + 8;
         await Frames(remain);
-        bool expired = !c.ChargeBanked && c.BankedSecondsOf(Hand.Right) < 0.02f && c.BankedSecondsOf(Hand.Left) < 0.02f
-                       && !c.IsCharging && !c.ChargeSeal.Visible && c.CastsFired == expireCasts;
+        float drainingSec = c.BankedSecondsOf(Hand.Right);
+        float fadeAtDrain = c.ChargeSeal.ShaderFade;
+        bool draining = c.ChargeBanked && c.RamiriDraining && drainingSec < storedRight - 0.05f && drainingSec > 1.5f
+                        && c.ChargeSeal.Visible && fadeAtDrain < 0.98f && c.CastsFired == expireCasts;
+        await Frames(Mathf.CeilToInt(Constants.RamiriDrainSeconds * 60f) + 8);
+        bool drained = !c.ChargeBanked && c.BankedSecondsOf(Hand.Right) < 0.02f && !c.ChargeSeal.Visible && c.CastsFired == expireCasts;
         Input.ActionRelease(InputActions.HandRight);
         await Frames(4);
         bool afterExpireQuiet = c.CastsFired == expireCasts && !c.ChargeBanked;
-        Check(storedRight > 2.9f && stillFull && expired && afterExpireQuiet,
-            "v7.0 A stored full charge keeps its seconds for 5s, then drops to nothing and does not cast. Holding R1 does not add time back onto that clock",
-            $"stored={storedRight:0.00} mid={midClock:0.00} duringHold={duringHold:0.00} expired={expired} quiet={afterExpireQuiet} note={c.LastCastNote}", "powers");
+        Check(storedRight > 2.9f && stillFull && draining && drained && afterExpireQuiet,
+            "v7.0 A Ramiri charge stays whole for 5s. Holding R1 does not add time. It then drains to nothing and does not cast",
+            $"stored={storedRight:0.00} mid={midClock:0.00} duringHold={duringHold:0.00} draining={drainingSec:0.00} fade={fadeAtDrain:0.00} drained={drained} note={c.LastCastNote}", "powers");
 
         ReleaseAll();
         await Frames(2);
@@ -368,8 +378,14 @@ public partial class CoreLoopTest
         await Frames(Mathf.CeilToInt(4.5f * 60f));
         bool atFourFive = c.ChargeBanked && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Left), 3f, 0.05f)
                           && c.BankSecondsLeft > 0.35f && c.BankSecondsLeft < 0.7f && c.CastsFired == edgeCasts;
+        float plateauFade = c.ChargeSeal.ShaderFade;
         await Frames(Mathf.CeilToInt(0.8f * 60f));
-        bool pastFive = !c.ChargeBanked && c.BankedSecondsOf(Hand.Left) < 0.02f && c.CastsFired == edgeCasts && !c.IsCharging;
+        float earlyDrain = c.BankedSecondsOf(Hand.Left);
+        float earlyFade = c.ChargeSeal.ShaderFade;
+        bool started = c.ChargeBanked && c.RamiriDraining && earlyDrain < 2.95f && earlyDrain > 2.4f
+                       && earlyFade < plateauFade && c.CastsFired == edgeCasts && !c.IsCharging;
+        await Frames(Mathf.CeilToInt(Constants.RamiriDrainSeconds * 60f));
+        bool empty = !c.ChargeBanked && c.BankedSecondsOf(Hand.Left) < 0.02f && !c.ChargeSeal.Visible && c.CastsFired == edgeCasts;
         Input.ActionPress(InputActions.HandLeft);
         Input.ActionPress(InputActions.HandRight);
         await Frames(10);
@@ -377,9 +393,9 @@ public partial class CoreLoopTest
         Input.ActionRelease(InputActions.HandLeft);
         Input.ActionRelease(InputActions.HandRight);
         await Frames(4);
-        Check(atFourFive && pastFive && late,
-            "v7.0 The store is still the full 3s at 4.5s and is gone after 5s. A later press starts a new charge from zero and does not cast the store",
-            $"at4.5={atFourFive} left={c.BankSecondsLeft:0.00} past5={pastFive} late={late} casts+{c.CastsFired - edgeCasts}", "powers");
+        Check(atFourFive && started && empty && late,
+            "v7.0 A Ramiri charge is still full at 4.5s, then drains. The ground circle fades with it. After it is gone, a press starts from zero and does not cast the store",
+            $"at4.5={atFourFive} drain={earlyDrain:0.00} fade {plateauFade:0.00}->{earlyFade:0.00} empty={empty} late={late}", "powers");
 
         ReleaseAll();
         await Frames(2);
@@ -414,6 +430,75 @@ public partial class CoreLoopTest
         await Frames(2);
         c.AbortCast();
         c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
+        int crossCasts = c.CastsFired;
+        c.DebugPresentCharge(3f, 0f, dual: false);
+        Input.ActionPress(InputActions.HandLeft);
+        await Frames(1);
+        Input.ActionPress(InputActions.Stealth);
+        await Frames(1);
+        Input.ActionRelease(InputActions.Stealth);
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(4);
+        await Frames(Mathf.CeilToInt((Constants.ChargeBankSeconds + 2.2f) * 60f));
+        float under = c.BankedSecondsOf(Hand.Left);
+        float fadeBefore = c.ChargeSeal.ShaderFade;
+        await Frames(20);
+        float underLater = c.BankedSecondsOf(Hand.Left);
+        float fadeLater = c.ChargeSeal.ShaderFade;
+        bool crossed = c.ChargeBanked && c.RamiriDraining && under < Constants.SingleLightMax && under > 0.7f
+                       && underLater < under && fadeLater < fadeBefore && c.CastsFired == crossCasts && !c.IsCharging;
+        Input.ActionPress(InputActions.HandLeft);
+        await Frames(2);
+        float resumedSec = c.ChargeSecondsOf(Hand.Left);
+        bool resumedLow = !c.ChargeBanked && !c.RamiriDraining && resumedSec < Constants.SingleLightMax && resumedSec > 0.5f;
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(3);
+        bool lightNow = c.LastComboName == "Light beam" && c.CastsFired == crossCasts + 1;
+        Check(crossed && resumedLow && lightNow,
+            "v7.0 After the 5s hold, a Ramiri charge drains. Resuming keeps what is left, so a single that falls under 1.5s fires the light beam",
+            $"under={under:0.00}->{underLater:0.00} fade {fadeBefore:0.00}->{fadeLater:0.00} resumed={resumedSec:0.00} name={c.LastComboName}", "powers");
+
+        ReleaseAll();
+        await Frames(2);
+        c.AbortCast();
+        c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
+        int partCasts = c.CastsFired;
+        c.DebugPresentCharge(4f, 4f, dual: true);
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(1);
+        Input.ActionPress(InputActions.Stealth);
+        await Frames(1);
+        Input.ActionRelease(InputActions.Stealth);
+        Input.ActionRelease(InputActions.HandLeft);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(4);
+        await Frames(Mathf.CeilToInt((Constants.ChargeBankSeconds + 0.5f) * 60f));
+        float partL = c.BankedSecondsOf(Hand.Left);
+        float partR = c.BankedSecondsOf(Hand.Right);
+        bool proportion = c.ChargeBanked && c.RamiriDraining && partL < 3.9f && partR < 3.9f
+                          && Mathf.Abs(partL - partR) < 0.08f && c.CastsFired == partCasts
+                          && c.ChargeSeal.Visible && c.SecondaryChargeSeal.Visible && !c.IsCharging;
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 4);
+        bool partResume = proportion && !c.ChargeBanked && !c.RamiriDraining
+                          && Mathf.IsEqualApprox(c.ChargeSecondsOf(Hand.Left), partL, 0.12f)
+                          && Mathf.IsEqualApprox(c.ChargeSecondsOf(Hand.Right), partR, 0.12f)
+                          && c.ChargeSecondsOf(Hand.Left) < 3.95f;
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 6);
+        bool stillHeavy = partResume && c.LastComboName == "Aimed teleport" && c.LastSyncHeldPower == Polarity.Luminous && c.CastsFired == partCasts + 1;
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(4);
+        Check(stillHeavy,
+            "v7.0 A draining dual Ramiri charge keeps both hands in proportion. Resuming uses what is left, and the still-held hand fires from that pool",
+            $"L={partL:0.00} R={partR:0.00} name={c.LastComboName} by={c.LastSyncHeldPower}", "powers");
+
+        ReleaseAll();
+        await Frames(2);
+        c.AbortCast();
+        c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
         await Place(new Vector3(0f, 0.05f, 40f), 0f, 6);
         int dualCasts = c.CastsFired;
         c.DebugPresentCharge(4f, 4f, dual: true);
@@ -427,9 +512,14 @@ public partial class CoreLoopTest
         Input.ActionRelease(InputActions.HandLeft);
         Input.ActionRelease(InputActions.HandRight);
         await Frames(6);
-        bool parked = c.ChargeBanked && c.CastsFired == dualCasts
+        bool parked = c.ChargeBanked && !c.IsCharging && !c.LeftHandSeal.Visible && c.CastsFired == dualCasts
                       && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Left), 4f, 0.05f)
-                      && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Right), 4f, 0.05f);
+                      && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Right), 4f, 0.05f)
+                      && c.ChargeSeal.Visible && c.SecondaryChargeSeal.Visible
+                      && Flat(c.ChargeSeal.GlobalPosition - P.GlobalPosition).Length() < 0.2f
+                      && Flat(c.SecondaryChargeSeal.GlobalPosition - P.GlobalPosition).Length() < 0.2f
+                      && c.ChargeSeal.ShaderAxisColor.IsEqualApprox(PolarityVisuals.Color(Polarity.Luminous))
+                      && c.SecondaryChargeSeal.ShaderAxisColor.IsEqualApprox(PolarityVisuals.Color(Polarity.Electrostatic));
         Input.ActionPress(InputActions.HandLeft);
         await Frames(20);
         Input.ActionRelease(InputActions.HandLeft);

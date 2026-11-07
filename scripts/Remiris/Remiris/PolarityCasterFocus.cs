@@ -52,8 +52,13 @@ public partial class PolarityCaster
     public void AbortCast() => CancelCharge();
 
     public bool ChargeBanked { get; private set; }
+    Hand _storeOuter;
+    bool _storeOuterKnown;
     /// <summary>Seconds left in the store. Holding R1 does not put time back on this.</summary>
     public float BankSecondsLeft { get; private set; }
+    /// <summary>True after the 5s hold, while the stored Ramiri charge is decaying. Not a live focus.</summary>
+    public bool RamiriDraining { get; private set; }
+    float _ramiriSnapL, _ramiriSnapR, _ramiriDrainT;
 
     /// <summary>Seconds kept for this hand by an R1 store. 0 if that hand was not part of a full store.</summary>
     public float BankedSecondsOf(Hand h) => H(h).BankedSec;
@@ -84,6 +89,9 @@ public partial class PolarityCaster
     public bool TryBankFullCharge()
     {
         if (!ChargePoolFull) return false;
+        if (_left.ChargeStart < _right.ChargeStart - 0.0001f) { _storeOuter = Hand.Left; _storeOuterKnown = true; }
+        else if (_right.ChargeStart < _left.ChargeStart - 0.0001f) { _storeOuter = Hand.Right; _storeOuterKnown = true; }
+        else _storeOuterKnown = false;
         _left.BankedSec = _left.ChargeSec;
         _right.BankedSec = _right.ChargeSec;
         ChargeBanked = _left.BankedSec > 0.02f || _right.BankedSec > 0.02f;
@@ -112,6 +120,8 @@ public partial class PolarityCaster
         _left.BankedSec = _right.BankedSec = 0f;
         ChargeBanked = false;
         BankSecondsLeft = 0f;
+        RamiriDraining = false;
+        _ramiriDrainT = 0f;
         _dualFocus = true;
         _left.Charging = _right.Charging = true;
         float cap = CapDual();
@@ -126,18 +136,38 @@ public partial class PolarityCaster
         _left.BankedSec = _right.BankedSec = 0f;
         ChargeBanked = false;
         BankSecondsLeft = 0f;
+        RamiriDraining = false;
+        _ramiriDrainT = 0f;
+        _storeOuterKnown = false;
         LastCastNote = "stored charge cleared";
     }
 
     void TickBank(float d)
     {
         if (!ChargeBanked) return;
-        BankSecondsLeft -= d;
-        if (BankSecondsLeft > 0f) return;
+        if (!RamiriDraining)
+        {
+            BankSecondsLeft -= d;
+            if (BankSecondsLeft > 0f) return;
+            d = -BankSecondsLeft;
+            BankSecondsLeft = 0f;
+            RamiriDraining = true;
+            _ramiriSnapL = _left.BankedSec;
+            _ramiriSnapR = _right.BankedSec;
+            _ramiriDrainT = 0f;
+        }
+        float dur = Mathf.Max(0.05f, LiveTuning.Get("cast.ramiri_drain_seconds", Constants.RamiriDrainSeconds));
+        _ramiriDrainT += d;
+        float remain = Mathf.Clamp(1f - _ramiriDrainT / dur, 0f, 1f);
+        _left.BankedSec = _ramiriSnapL * remain;
+        _right.BankedSec = _ramiriSnapR * remain;
+        if (remain > 0f) return;
         _left.BankedSec = _right.BankedSec = 0f;
         ChargeBanked = false;
-        BankSecondsLeft = 0f;
-        LastCastNote = "stored charge expired";
+        RamiriDraining = false;
+        _ramiriDrainT = 0f;
+        _storeOuterKnown = false;
+        LastCastNote = "Ramiri charge drained";
     }
 
     void FocusAbort()
@@ -259,6 +289,8 @@ public partial class PolarityCaster
                 {
                     ChargeBanked = false;
                     BankSecondsLeft = 0f;
+                    RamiriDraining = false;
+                    _ramiriDrainT = 0f;
                 }
                 LastCastNote = "stored charge resumed";
             }

@@ -401,6 +401,9 @@ public partial class PolarityCaster : Node
         _left.BankedSec = _right.BankedSec = 0f;
         ChargeBanked = false;
         BankSecondsLeft = 0f;
+        RamiriDraining = false;
+        _ramiriDrainT = 0f;
+        _storeOuterKnown = false;
         ChargeSeal.Visible = SecondaryChargeSeal.Visible = _left.Seal.Visible = _right.Seal.Visible = false;
     }
 
@@ -476,19 +479,28 @@ public partial class PolarityCaster : Node
             SecondaryChargeSeal.SetFade(0f);
             return;
         }
-        var lead = (l && r) ? (first ?? _left) : r ? _right : _left;
+        // Both rings share the player's center. The larger ring keeps the hand that started first.
+        // Equal starts do not consult the primary hand; left is drawn on the larger ring until that order is defined.
+        bool equalStart = Mathf.IsEqualApprox(_left.ChargeStart, _right.ChargeStart);
+        HandState outer = ChargeBanked && _storeOuterKnown ? H(_storeOuter)
+            : !equalStart && _right.ChargeStart < _left.ChargeStart ? _right : _left;
+        HandState inner = outer == _left ? _right : _left;
+        float outerSec = outer == _left ? secL : secR;
+        float innerSec = inner == _left ? secL : secR;
+        float handCap = (l && r) ? CapDual() : CapSingle();
+        float OuterFrac() => handCap <= 0f ? 0f : Mathf.Clamp(outerSec / handCap, 0f, 1f);
+        float InnerFrac() => handCap <= 0f ? 0f : Mathf.Clamp(innerSec / handCap, 0f, 1f);
         var flat = new Basis(Vector3.Right, -Mathf.Pi / 2f);
-        ChargeSeal.SetPolarity(SelectedFor(lead.Hand));
-        ChargeSeal.SetState(0.08f + 0.92f * lead.Charge, lead.Charge, _energy.State);
+        var center = _owner.GlobalPosition;
+        ChargeSeal.SetPolarity(SelectedFor(outer.Hand));
+        ChargeSeal.SetState(0.08f + 0.92f * OuterFrac(), OuterFrac(), _energy.State);
         ChargeSeal.SetFade(read);
-        float leadSide = (l && r) ? (lead.Hand == Hand.Left ? -DualGroundSpread : DualGroundSpread) : 0f;
-        ChargeSeal.GlobalTransform = new Transform3D(flat, _owner.GlobalPosition + Vector3.Up * 0.04f + side * leadSide);
+        ChargeSeal.GlobalTransform = new Transform3D(flat, center + Vector3.Up * 0.04f);
         if (!SecondaryChargeSeal.Visible) { SecondaryChargeSeal.SetFade(0f); return; }
-        var other = Other(lead);
-        SecondaryChargeSeal.SetPolarity(SelectedFor(other.Hand));
-        SecondaryChargeSeal.SetState(0.08f + 0.92f * other.Charge, other.Charge, _energy.State);
+        SecondaryChargeSeal.SetPolarity(SelectedFor(inner.Hand));
+        SecondaryChargeSeal.SetState(0.08f + 0.92f * InnerFrac(), InnerFrac(), _energy.State);
         SecondaryChargeSeal.SetFade(read);
-        SecondaryChargeSeal.GlobalTransform = new Transform3D(flat, _owner.GlobalPosition + Vector3.Up * 0.08f - side * leadSide);
+        SecondaryChargeSeal.GlobalTransform = new Transform3D(flat, center + Vector3.Up * 0.08f);
     }
 
     void StampImpactSeal(Vector3 at, Vector3 normal, Polarity p, Vector3 offset = default)

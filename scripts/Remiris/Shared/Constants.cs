@@ -426,5 +426,6 @@ public static class Constants
     public const float DawnlightBeamHeavy = 32f;    // PROTOTYPE damage for the charged beam.
     public const float DawnlightExplosionRadius = 1.6f; // PROTOTYPE m. Small impact burst on the heavy beam only.
     public const float DawnlightExplosionDamage = 10f;  // PROTOTYPE. Not canon.
-    public const float ChargeBankSeconds = 5f;      // PROTOTYPE s. A stored full charge lasts this long, then drops. Not a shorter cast.
+    public const float ChargeBankSeconds = 5f;      // PROTOTYPE s. A stored Ramiri charge stays whole this long.
+    public const float RamiriDrainSeconds = 4f;     // PROTOTYPE s. After that, the stored charge reaches zero this fast. Not a user-approved curve. Playtest key cast.ramiri_drain_seconds.
 }

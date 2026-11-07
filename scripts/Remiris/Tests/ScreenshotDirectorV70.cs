@@ -93,6 +93,20 @@ public partial class ScreenshotDirector
         await GroundLevel(player, "mid", 1.5f, 0f, false);
         await GroundLevel(player, "full", 3f, 0f, false);
         await GroundLevel(player, "poolfull", 4f, 4f, true);
+        if (player.Caster.TryBankFullCharge())
+        {
+            Input.ActionRelease(InputActions.HandLeft);
+            Input.ActionRelease(InputActions.HandRight);
+            await ToSignal(player.GetTree(), SceneTree.SignalName.PhysicsFrame);
+            var stored = Grab();
+            SaveBoth(stored, "v7.0_ground_ramiri_stored_playercam_barefloor_960x720.png");
+            Note(player, stored, "stored Ramiri charge, both floor rings, not focusing, player camera, bare floor + player.tscn, not the plaza");
+            for (int i = 0; i < Mathf.CeilToInt((Constants.ChargeBankSeconds + 1.5f) * 60f); i++)
+                await ToSignal(player.GetTree(), SceneTree.SignalName.PhysicsFrame);
+            var draining = Grab();
+            SaveBoth(draining, "v7.0_ground_ramiri_drain_playercam_barefloor_960x720.png");
+            Note(player, draining, "Ramiri charge during provisional drain, player camera, bare floor + player.tscn, not the plaza");
+        }
     }
 
     async Task GroundLevel(PlayerController player, string name, float left, float right, bool dual)
