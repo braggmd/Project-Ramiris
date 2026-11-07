@@ -31,7 +31,7 @@ public partial class CoreLoopTest
         string path1 = LiveTuning.ExportChanges("DebugRoom");
         string name1 = Path.GetFileName(path1);
         bool named = name1.StartsWith($"tuning_{GameTitle.Build}_") && name1.EndsWith(".json")
-                     && System.Text.RegularExpressions.Regex.IsMatch(name1, @"tuning_v\d+\.\d+\.\d+_\d{4}-\d{2}-\d{2}_\d{4}");
+                     && System.Text.RegularExpressions.Regex.IsMatch(name1, @"tuning_v\d+\.\d+(?:\.\d+)?_\d{4}-\d{2}-\d{2}_\d{4}");
         bool exists1 = File.Exists(path1);
         Check(named && exists1, "v6.2.7 T2 export filename has version and YYYY-MM-DD_HHMM",
             $"name={name1} path={path1}", "debug");
@@ -123,8 +123,8 @@ public partial class CoreLoopTest
             buttons = FindButton(panel, "Save") && FindButton(panel, "Export changes");
             panel.Close();
         }
-        Check(buttons && GameTitle.Build.StartsWith("v6.2."),
-            "v6.2.7 T7 TuningPanel has Save + Export changes; GameTitle is v6.2.x",
+        Check(buttons && GameTitle.Build == "v7.1",
+            "v7.1 TuningPanel has Save + Export changes; GameTitle is v7.1",
             $"buttons={buttons} build={GameTitle.Build}", "debug");
 
         LiveTuning.ResetToDefaults("reset");

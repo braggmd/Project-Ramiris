@@ -5,7 +5,7 @@ using Remiris.Core;
 namespace Remiris.UI;
 
 /// <summary>v5.6 pause menu (Framer mock): PAUSED - RESUME / SAVE GAME / LOAD / SETTINGS / QUIT TO TITLE. Esc / Start opens
-/// it in game (the tree pauses); Esc / B backs out of sub-screens, then resumes. Save Game opens the slot screen (manual
+/// it in game (the tree pauses); Esc / Circle / B backs out of sub-screens, then resumes. Cross / A confirms. Save Game opens the slot screen (manual
 /// slots; the save rules are in SaveRules). Quit to Title asks first.</summary>
 public partial class PauseMenu : CanvasLayer
 {

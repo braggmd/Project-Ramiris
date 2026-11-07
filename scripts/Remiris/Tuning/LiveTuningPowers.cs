@@ -91,5 +91,24 @@ public static partial class LiveTuning
         Add("sync.mist_radius_min", "Syncs", "Mist radius (tap)", "m", Constants.MistRadiusMin, 0.5f, 20f, 0.25f);
         Add("sync.mist_radius_max", "Syncs", "Mist radius (full)", "m", Constants.MistRadiusMax, 1f, 30f, 0.25f);
         RegisterPowerExtras();
+        RegisterCastV7();
+    }
+
+    static void RegisterCastV7()
+    {
+        Add("cast.tap_window", "Cast", "Tap / together window", "s", Constants.CastTapWindow, 0.05f, 0.40f, 0.01f);
+        Add("cast.flash_step_max", "Cast", "Flash Step max travel", "m", Constants.FlashStepMax, 0.5f, 40f, 0.1f);
+        Add("cast.ramiri_drain_seconds", "Cast", "Ramiri charge drain", "s", Constants.RamiriDrainSeconds, 0.5f, 12f, 0.1f);
+        Add("cast.single_light_max", "Cast", "Single light max", "s", Constants.SingleLightMax, 0.2f, 2.5f, 0.05f);
+        Add("cast.single_cap", "Cast", "Single charge cap", "s", Constants.SingleChargeCap, 1f, 6f, 0.05f);
+        Add("cast.dual_cap", "Cast", "Dual charge cap", "s", Constants.DualChargeCap, 1f, 8f, 0.05f);
+        Add("cast.dual_heavy_pool", "Cast", "Dual heavy pooled seconds", "s", Constants.DualHeavyPool, 0.5f, 8f, 0.05f);
+        Add("dawnlight.beam_light", "Dawnlight", "Light beam damage", "", Constants.DawnlightBeamLight, 0f, 80f, 1f);
+        Add("dawnlight.beam_heavy", "Dawnlight", "Charged beam damage", "", Constants.DawnlightBeamHeavy, 0f, 120f, 1f);
+        Add("dawnlight.explosion_radius", "Dawnlight", "Charged beam burst radius", "m", Constants.DawnlightExplosionRadius, 0.3f, 6f, 0.1f);
+        Add("dawnlight.explosion_damage", "Dawnlight", "Charged beam burst damage", "", Constants.DawnlightExplosionDamage, 0f, 60f, 1f);
+        Add("dawnlight.hover_delay", "Dawnlight", "Teleport air time", "s", Constants.DawnlightHoverDelay, 0f, 2f, 0.05f);
+        Add("dawnlight.hover_gravity", "Dawnlight", "Hover gravity", "x", Constants.DawnlightHoverGravity, 0.02f, 1f, 0.02f);
+        Add("dawnlight.glide_speed", "Dawnlight", "Glide speed", "m/s", Constants.DawnlightGlideSpeed, 0f, 16f, 0.25f);
     }
 }

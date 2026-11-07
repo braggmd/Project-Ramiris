@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using Remiris.AI;
+using Remiris.World;
 using Remiris.Core;
 using Remiris.Field;
 using Remiris.Inventory;
@@ -245,16 +246,27 @@ public partial class CoreLoopTest
         Check(combos == 42 && PolarityCaster.CrossReactions.Count == 12 && PolarityCaster.AquaReactions.Count == 6 && names.Count == 21 && symmetric,
             "v5.7 M1 (v6). Reaction lookup works for ANY left + right combination: 42 ordered pairs (7 powers) -> light syncs: 3 same-family (v6.2.1 order-free; heavy split checked in V62b) + 12 cross-family reactions + 6 Aqua reactions (WB-G11 proposed)",
             $"combos={combos} distinct names={names.Count} cross={PolarityCaster.CrossReactions.Count} symmetric={symmetric}");
-        // a cross-family pair actually fires its reaction: Pyre (left) + Volt (right) = Plasma burst
+        // Historical Plasma burst stays in the table. A live Pyre + Volt release does not fire it.
         inv.Unequip(EquipSlot.LeftHand); await Frames(2);
         c.SetHands(Polarity.Thermal, Polarity.Electrostatic);
-        await AimFrom(new Vector3(12.5f, 0.05f, 21f), _main.GetNode<Node3D>("Dummies/DummyD").GlobalPosition + Vector3.Up * 0.9f);
+        var dummyD = _main.GetNode<TrainingDummy>("Dummies/DummyD");
+        await AimFrom(new Vector3(12.5f, 0.05f, 21f), dummyD.GlobalPosition + Vector3.Up * 0.9f);
         P.Energy.DebugRefill();
-        int dual0 = c.DualCasts;
-        await CastBoth(40, gap: 3);
-        Check(c.DualCasts == dual0 + 1 && c.LastDual == "combo" && c.LastComboName == "Plasma burst",
-            "v5.7 M2. Cross-family pair in the hands (Pyre left + Volt right) released together = its reaction (Plasma burst)",
-            $"duals+{c.DualCasts - dual0} last='{c.LastComboName}' ({c.LastDual})");
+        int dual0 = c.DualCasts; int pending0 = c.PendingCasts; int castsBefore = c.CastsFired;
+        float hpD = dummyD.Health.Current;
+        bool tablePlasma = PolarityCaster.ReactionFor(Polarity.Thermal, Polarity.Electrostatic).Name == "Plasma burst";
+        Input.ActionPress(InputActions.HandLeft); Input.ActionPress(InputActions.HandRight);
+        await Frames(40);
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 6);
+        bool livePending = tablePlasma && c.LastComboName == "Pending" && c.LastSyncHeldPower == Polarity.Electrostatic
+                           && c.PendingCasts == pending0 + 1 && c.DualCasts == dual0 && c.CastsFired == castsBefore
+                           && Mathf.IsEqualApprox(dummyD.Health.Current, hpD);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(4);
+        Check(livePending,
+            "v7.0 Pyre left + Volt right does not fire Plasma burst. The hand still held is Pending, the dummy is untouched, and the historical table still names Plasma burst",
+            $"table={tablePlasma} name='{c.LastComboName}' held={c.LastSyncHeldPower} duals+{c.DualCasts - dual0} hp={dummyD.Health.Current:0}");
         // v5.7 final: no power sets. Each hand holds one power; the wheel / scroll changes a hand; MMB swaps the hands
         c.ResetSets();
         c.SetHands(Polarity.Gravitational, Polarity.Kinetic);

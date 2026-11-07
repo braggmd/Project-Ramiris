@@ -32,19 +32,19 @@ public static class InputActions
     public const string PairPrev = "PairPrev";             // v5.7: mouse wheel down
     public const string LeftHandMod = "LeftHandMod";       // Alt: the mouse wheel acts on the left hand
     public const string PolarityRadial = "PolarityRadial"; // hold R / LB (v6 t75u; D-pad up now unbound): power wheel
-    /// <summary>v6.2.10: no default pad button (D-pad up is unbound). Keyboard has no toggle; Z holds the hotkey wheel.</summary>
+    /// <summary>v7.1: no default pad button. D-pad up installs a magazine and does not open this. Keyboard Z holds the hotkey wheel.</summary>
     public const string HotkeyWheelToggle = "HotkeyWheelToggle";
     public const string HotkeyRadial = "HotkeyRadial";     // v6.2.10: hold Z (keyboard). D-pad down is polarity swap.
     public const string Dodge = "Dodge";                   // v5.7: Q / pad B - tap + direction = dodge, hold + trigger = two-hand
     public static string Hotkey(int i) => $"Hotkey{i}";    // v5.7: keys 1-9 (stance keys 1-4 removed)
-    public const string Embodied = "Embodied";             // v6.2.10: F, or R1 + Triangle (D-pad right cycles the wheel)
+    public const string Embodied = "Embodied";             // v6.2.10: F, or R1 + Triangle. D-pad right cycles the right hand.
     public const string LockOn = "LockOn";                 // T / R3 (v6 t75u; kid too)
     /// <summary>v6 (Oriid t75u, supersedes t74u): a tap of the stealth key (RB / Left Ctrl) while a weapon or power charge
     /// is held cancels it at no cost.</summary>
     public const string ChargeCancel = Stealth;
 
     public const string Settings = "Settings";             // v5.1: F4 (also a button in the F2 menu)
-    public const string Use = "Use";                       // E / pad X: reload magazine (adult), pick up rocks / the sword
+    public const string Use = "Use";                       // E / pad X: pick up, or install a spare magazine. D-pad up installs only.
     // v5.7: the kid uses the SAME scheme as adults. Old child-only names stay as aliases for the hand / context actions:
     public const string ChildAttack = HandRight;            // the sword goes in the right hand
     public const string Block = Stealth;                    // tap = parry, Defense + hold = guard

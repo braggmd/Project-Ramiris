@@ -40,6 +40,11 @@ public partial class PolarityCaster : Node
         /// <summary>v6.2.1: this hand just fired a dual-release sync; ignore it until its button is released.</summary>
         public bool Latched;
         public float Charge, PendingT, ChargeStart;
+        /// <summary>v7.0 seconds accumulated on this press. Cap is 3s solo and 4s in dual focus. Not rescaled when the cap grows.</summary>
+        public float ChargeSec, PressAge;
+        public bool WasDown, Falling, Effect;
+        /// <summary>v7.0 seconds kept by an R1 store of a full charge. Not a live focus and not an active effect. How long it lasts, and how it is used, are not decided.</summary>
+        public float BankedSec;
         public RuneSeal Seal;
     }
     readonly HandState _left = new() { Hand = Hand.Left };
@@ -71,7 +76,7 @@ public partial class PolarityCaster : Node
     public float LastLightstepDistance { get; private set; }
 
     // ---- v5.7 (Oriid final): no power sets. Each hand holds ONE power, put there from the power wheel (or a hotkey);
-    // MMB / G / D-pad left swaps which hand each power is in. Any power in either hand; any L + R combination reacts.
+    // MMB / G / D-pad down swaps which hand each power is in. D-pad left cycles the left hand and D-pad right the right.
     /// <summary>The power in each hand.</summary>
     public struct PowerSet { public Polarity Left, Right; public PowerSet(Polarity l, Polarity r) { Left = l; Right = r; } public override string ToString() => $"L {Elements.Name(Left)} / R {Elements.Name(Right)}"; }
     /// <summary>Default hands = the Thermal family (L Pyre, R Hoarfrost), the old set 1.</summary>
@@ -114,6 +119,27 @@ public partial class PolarityCaster : Node
     public float LastRange { get; private set; }
     public float LastPotency { get; private set; } = 1f;
     public bool LastAimedAtLock { get; private set; }
+    /// <summary>v7.1 destination marker. Same point the aimed teleport will use. Empty when the marker is hidden.</summary>
+    public bool AimPreviewVisible { get; private set; }
+    public Vector3 AimPreviewPoint { get; private set; }
+    public string AimPreviewMark { get; private set; } = "";
+    /// <summary>Head/eye point spells and teleport targeting look from. A later tracked head can replace this. Not a VR camera.</summary>
+    public Func<Vector3> EyeAnchor { get; set; }
+    public Vector3 LastEye { get; private set; }
+    public Vector3 LastEyeHit { get; private set; }
+    public Vector3 LastEyeDir { get; private set; }
+    /// <summary>The aim ray from the head hit a floor. Separate from <see cref="LastTravelBlocked"/>.</summary>
+    public bool LastAimHitFloor { get; private set; }
+    /// <summary>The capsule could not walk to the reticle landing. Not an aim-ray floor hit.</summary>
+    public bool LastTravelBlocked { get; private set; }
+
+    public Vector3 EyeOrigin()
+    {
+        if (EyeAnchor != null) return EyeAnchor();
+        return _owner != null ? _owner.GlobalPosition + Vector3.Up * (Constants.CapsuleHeight * 0.85f) : Vector3.Zero;
+    }
+    Node3D _aimMark;
+    MeshInstance3D _aimRing, _aimCrossA, _aimCrossB, _aimGap;
     /// <summary>"" single, "combo" = a v5.1 pair combo.</summary>
     public string LastDual { get; private set; } = "";
     public string LastComboName { get; private set; } = "";
@@ -206,9 +232,10 @@ public partial class PolarityCaster : Node
         AddChild(SecondaryChargeSeal);
         foreach (var h in new[] { _left, _right })
         {
-            h.Seal = RuneSeal.Create(0.45f, SelectedFor(h.Hand)); h.Seal.TopLevel = true; h.Seal.Visible = false;
+            h.Seal = RuneSeal.Create(1.0f, SelectedFor(h.Hand)); h.Seal.TopLevel = true; h.Seal.Visible = false;
             AddChild(h.Seal);
         }
+        BuildAimMarker();
         _energy.SwapTo(Selected);
     }
 
@@ -249,11 +276,12 @@ public partial class PolarityCaster : Node
         return true;
     }
 
-    /// <summary>MMB / G / D-pad left: polarity swap - the two hands' powers change places.</summary>
+    /// <summary>MMB / G / D-pad down: polarity swap - the two hands' powers change places.</summary>
     public bool ToggleSide(Hand hand = Hand.Right)
     {
         if (IsCharging) return false;
         _hands = new PowerSet(_hands.Right, _hands.Left);
+        ClearStoredCharge();
         Swaps++;
         Changed();
         Announce();
@@ -269,11 +297,13 @@ public partial class PolarityCaster : Node
     {
         if (IsCharging) return false;
         if (!Unlocked.Contains(p)) { Say($"{Elements.Label(p)} is locked"); return false; }
+        var before = _hands;
         var s = _hands;
         var other = hand == Hand.Left ? s.Right : s.Left;
         var mine = hand == Hand.Left ? s.Left : s.Right;
         if (other == p) other = mine;   // already in the other hand: swap
         _hands = hand == Hand.Left ? new PowerSet(p, other) : new PowerSet(other, p);
+        if (before.Left != _hands.Left || before.Right != _hands.Right) ClearStoredCharge();
         Changed();
         if (!quiet) Announce();
         return true;
@@ -283,14 +313,16 @@ public partial class PolarityCaster : Node
     public bool SetHands(Polarity left, Polarity right, bool quiet = true)
     {
         if (IsCharging) return false;
+        bool changed = _hands.Left != left || _hands.Right != right;
         _hands = new PowerSet(left, right);
+        if (changed) ClearStoredCharge();
         Changed();
         if (!quiet) Announce();
         return true;
     }
 
     /// <summary>Back to the default hands (L Pyre, R Hoarfrost) - new game / tests.</summary>
-    public void ResetSets() { _hands = DefaultSet(0); Changed(); }
+    public void ResetSets() { bool changed = _hands.Left != DefaultSet(0).Left || _hands.Right != DefaultSet(0).Right; _hands = DefaultSet(0); if (changed) ClearStoredCharge(); Changed(); }
     public void ResetLeftFollow() => ResetSets();
 
     Polarity _lastSelected = Polarity.Kinetic;
@@ -334,56 +366,13 @@ public partial class PolarityCaster : Node
         if (_streakTime > 0f) { _streakTime -= d; if (_streakTime <= 0f) _streak.Visible = false; }
         if (SightPenalty > 0f) SightPenalty = Mathf.Max(0f, SightPenalty - d);
 
-        foreach (var (h, held) in new[] { (_left, leftHeld), (_right, rightHeld) })
-        {
-            if (!HandCanCast(h.Hand)) { if (h.Charging || h.Pending) { h.Charging = h.Pending = false; h.Charge = 0f; } continue; }
-            if (h.Latched) { if (!held) h.Latched = false; continue; }
-            if (!h.Charging && !h.Pending && held && Unlocked.Contains(SelectedFor(h.Hand))) { h.Charging = true; h.Charge = 0f; h.ChargeStart = _clock; }
-            if (!h.Charging) continue;
-            if (held) { h.Charge = Mathf.Min(1f, h.Charge + d / LiveTuning.PolarityChargeTime); continue; }
-            h.Charging = false; h.Pending = true; h.PendingT = LiveTuning.DualWindow;
-        }
-
-        // v6.2.10: a sync that is a field at both light and heavy stays up while BOTH hands are held and ends on release.
-        // It is spawned once (no per-frame damage / spend). Discrete syncs (dash, explosion, bolt, strike) still fire once
-        // on release, so a long hold can still become the heavy one-shot instead of looping the light field.
-        bool both = _left.Charging && _right.Charging;
-        if (both && !_sustainLatched && IsSustainPair(SelectedFor(Hand.Left), SelectedFor(Hand.Right)))
-        {
-            int fired = CastsFired;
-            FirePairCombo(H(PrimaryHand));
-            _sustainLatched = true;
-            if (CastsFired > fired) { DualChannelActive = true; ArmChannel(); }
-        }
-        else if (DualChannelActive && both) ArmChannel();
-
-        if (_sustainLatched && !both)
-        {
-            bool heldRemains = _left.Charging || _right.Charging;
-            if (heldRemains)
-            {
-                var held = _left.Charging ? _left : _right;
-                DualReleaseSyncs++; LastSyncFiredBy = held.Hand; held.Latched = true;
-            }
-            EndChannel();
-            Clear(_left); Clear(_right);
-            _sustainLatched = false;
-        }
-        else if (!_sustainLatched)
-        {
-            if (_left.Pending && _right.Pending) { FirePairCombo(); Clear(_left); Clear(_right); }
-            foreach (var h in new[] { _left, _right })
-            {
-                if (!h.Pending) continue;
-                var o = Other(h);
-                // v6.2.1 (Oriid pt84u): DUAL MODE = both hands charging at once. Releasing one hand never fires it solo:
-                // its charge is fed into the still-held hand, which fires the sync for the pair right away (both charges
-                // consumed, strength = their average). The held hand then waits for its own release before charging again.
-                if (o.Charging) { FirePairCombo(o); DualReleaseSyncs++; LastSyncFiredBy = o.Hand; Clear(h); Clear(o); o.Latched = true; continue; }
-                FireSingle(h); Clear(h);   // single-hand cast (the other hand wasn't charging): unchanged, fires at once
-            }
-        }
+        // v7.0: per-hand focus. The existing magic circles read h.Charge as seconds/current cap.
+        TickBank(d);
+        FocusTick(d, leftHeld, rightHeld);
+        RefreshCircleFill();
         UpdateSeals();
+        RefreshEyeAim();
+        UpdateAimPreview();
     }
 
     /// <summary>v6.2.10: true while a sustained dual field is being held up by both inputs.</summary>
@@ -427,9 +416,26 @@ public partial class PolarityCaster : Node
 
     public void CancelCharge()
     {
+        FocusAbort();
         EndChannel(); _sustainLatched = false;
         Clear(_left); Clear(_right); _left.Latched = _right.Latched = false;
+        _left.WasDown = _right.WasDown = false;
+        _left.Effect = _right.Effect = false;
+        _left.ChargeSec = _right.ChargeSec = 0f;
+        bool hadStore = ChargeBanked;
+        _left.BankedSec = _right.BankedSec = 0f;
+        ChargeBanked = false;
+        BankSecondsLeft = 0f;
+        RamiriDraining = false;
+        _ramiriDrainT = 0f;
+        _storeOuterKnown = false;
         ChargeSeal.Visible = SecondaryChargeSeal.Visible = _left.Seal.Visible = _right.Seal.Visible = false;
+        ChargeSeal.SetStored(false);
+        SecondaryChargeSeal.SetStored(false);
+        _left.Seal.SetStored(false);
+        _right.Seal.SetStored(false);
+        HideAimMarker();
+        if (hadStore) Say("Charge cleared");
     }
 
     Vector3 HandPos(Hand hand) => _owner.GlobalPosition + Vector3.Up * 1.2f + _owner.GlobalBasis.X * (hand == Hand.Left ? -0.3f : 0.3f);
@@ -441,48 +447,126 @@ public partial class PolarityCaster : Node
         return _left.ChargeStart < _right.ChargeStart ? _left : _right;
     }
 
-    /// <summary>v5.1: when both hands charge, the two hand seals and the two ground seals are pushed apart (and staggered
-    /// in height) so both circles read instead of stacking on top of each other.</summary>
-    public const float DualSealSpread = 0.55f;      // m each hand seal moves out to its side
+    /// <summary>v5.1: when both hands charge, the two hand seals are pushed apart (and staggered in height)
+    /// so both circles read instead of stacking. v7.0: spread is wide enough that each stave clears the body
+    /// from the player camera, and the circle is large enough for the stave to read at about 32 px on a 720p frame.</summary>
+    public const float DualSealSpread = 1.25f;     // m each hand seal moves out to its side
     public const float DualGroundSpread = 0.85f;    // m each ground seal moves toward its hand
+
+    /// <summary>
+    /// PROTOTYPE readability ease for the floor circles. Not a canon curve.
+    /// 0 is hidden. 1 is the circle's original full intensity. Radius and color do not change.
+    /// </summary>
+    public static float GroundReadability(float fraction)
+    {
+        float t = Mathf.Clamp(fraction, 0f, 1f);
+        return t * t;
+    }
 
     void UpdateSeals()
     {
         if (_owner == null || !_owner.IsInsideTree()) return;
         var cam = _camera();
         var fwd = -cam.GlobalBasis.Z;
-        bool showL = _left.Charging || _left.Pending, showR = _right.Charging || _right.Pending;
+        bool liveL = _left.Charging && _left.ChargeSec > 0.001f;
+        bool liveR = _right.Charging && _right.ChargeSec > 0.001f;
+        bool bankL = !liveL && _left.BankedSec > 0.02f;
+        bool bankR = !liveR && _right.BankedSec > 0.02f;
+        bool showL = liveL || _left.Pending || bankL, showR = liveR || _right.Pending || bankR;
         bool both = showL && showR;
         var first = both ? FirstCharged() : null;
         var side = _owner.GlobalBasis.X; side.Y = 0f; side = side.Normalized();
+        // A stored charge breathes so it is not a frozen full-charge ring. It never dims to empty while seconds remain.
+        float pulse = 0.72f + 0.28f * Mathf.Abs(Mathf.Sin(_clock * 3.1f));
         foreach (var h in new[] { _left, _right })
         {
-            bool show = h.Charging || h.Pending;
+            bool stored = h == _left ? bankL : bankR;
+            bool handLive = h == _left ? liveL : liveR;
+            bool show = handLive || h.Pending || stored;
             h.Seal.Visible = show;
-            if (!show) continue;
-            var el = SelectedFor(h.Hand);
+            h.Seal.SetStored(stored);
+            if (!show) { h.Seal.SetFocusMark(null, false); continue; }
+            var el = CastPower(h.Hand);
+            float frac = stored
+                ? Mathf.Clamp(h.BankedSec / Mathf.Max(0.01f, (bankL && bankR) ? CapDual() : CapSingle()), 0f, 1f)
+                : h.Charge;
             h.Seal.SetPolarity(el);
-            h.Seal.SetState(0.08f + 0.92f * h.Charge, h.Charge, _energy.State);
-            float lateral = both ? (h.Hand == Hand.Left ? -DualSealSpread : DualSealSpread) : (h.Hand == Hand.Left ? -0.35f : 0.25f);
+            h.Seal.SetState(0.08f + 0.92f * frac, frac, _energy.State);
+            h.Seal.SetFade(stored ? pulse : 1f);
+            // No focus stave on a store. That stave is the live focus. The dashed ring is the store.
+            h.Seal.SetFocusMark(Remiris.UI.CastMarkArt.For(el, FocusStateFor(h.Hand)), show && !stored);
+            float lateral = both ? (h.Hand == Hand.Left ? -DualSealSpread : DualSealSpread) : (h.Hand == Hand.Left ? -1.25f : 1.25f);
             float lift = both ? (h == first ? 0.12f : -0.12f) : 0f;
             float depth = both ? (h == first ? 0.06f : 0f) : 0f;
-            var hand = _owner.GlobalPosition + Vector3.Up * (1.25f + lift) + fwd * (0.8f + depth) + side * lateral;
-            h.Seal.GlobalTransform = new Transform3D(Basis.Identity, hand).LookingAt(hand + fwd, Mathf.Abs(fwd.Y) > 0.95f ? Vector3.Right : Vector3.Up);
+            var hand = _owner.GlobalPosition + Vector3.Up * (1.15f + lift) + fwd * (0.95f + depth) + side * lateral;
+            var up = Mathf.Abs(fwd.Y) > 0.95f ? Vector3.Right : Vector3.Up;
+            // -Z toward the player camera, so the stave is the front face and not a mirrored backface.
+            h.Seal.GlobalTransform = new Transform3D(Basis.Identity, hand).LookingAt(cam.GlobalPosition, up);
         }
-        ChargeSeal.Visible = showL || showR;
-        SecondaryChargeSeal.Visible = both;
-        if (!ChargeSeal.Visible) return;
-        var lead = both ? first : showR ? _right : _left;
+        // Floor circles keep their original art, color, and radius. Only additive intensity follows the pool:
+        // one hand uses its own seconds over the 3s cap; both hands use the pooled seconds over 8s (4s + 4s).
+        // A stored charge uses the same rings, dashed, and only the hands that actually hold seconds.
+        bool live = liveL || liveR;
+        float secL = liveL ? _left.ChargeSec : bankL ? _left.BankedSec : 0f;
+        float secR = liveR ? _right.ChargeSec : bankR ? _right.BankedSec : 0f;
+        // While both hands are in a live focus, keep the pooled brightness (including a hand that has not started filling yet).
+        if (liveL && liveR) { secL = _left.ChargeSec; secR = _right.ChargeSec; }
+        else if (live && !bankL && !bankR)
+        {
+            secL = liveL ? _left.ChargeSec : 0f;
+            secR = liveR ? _right.ChargeSec : 0f;
+        }
+        bool l = secL > 0.001f;
+        bool r = secR > 0.001f;
+        bool storedGround = !live && (bankL || bankR);
+        float cap = (l && r) ? CapDual() * 2f : CapSingle();
+        float seconds = (l && r) ? secL + secR : l ? secL : r ? secR : 0f;
+        float read = GroundReadability(cap <= 0f ? 0f : seconds / cap);
+        if (storedGround) read *= pulse;
+        bool ground = (l || r) && read > 0.001f;
+        ChargeSeal.Visible = ground;
+        SecondaryChargeSeal.Visible = ground && l && r;
+        ChargeSeal.SetStored(storedGround && ground);
+        SecondaryChargeSeal.SetStored(storedGround && SecondaryChargeSeal.Visible);
+        if (!ground)
+        {
+            ChargeSeal.SetFade(0f);
+            SecondaryChargeSeal.SetFade(0f);
+            ChargeSeal.SetStored(false);
+            SecondaryChargeSeal.SetStored(false);
+            return;
+        }
+        // Both rings share the player's center. One charging hand owns the only ring, so a right-hand
+        // charge is not painted with the left hand's power. When both charge, the larger ring is the
+        // hand that started first. Equal starts still use the left ring as the unsettled drawing slot.
+        bool equalStart = Mathf.IsEqualApprox(_left.ChargeStart, _right.ChargeStart);
+        HandState outer;
+        HandState inner;
+        if (l && !r) { outer = _left; inner = _right; }
+        else if (r && !l) { outer = _right; inner = _left; }
+        else if (ChargeBanked && _storeOuterKnown)
+        {
+            outer = H(_storeOuter);
+            inner = outer == _left ? _right : _left;
+        }
+        else if (!equalStart && _right.ChargeStart < _left.ChargeStart) { outer = _right; inner = _left; }
+        else { outer = _left; inner = _right; }
+        float outerSec = outer == _left ? secL : secR;
+        float innerSec = inner == _left ? secL : secR;
+        float handCap = (l && r) ? CapDual() : CapSingle();
+        float OuterFrac() => handCap <= 0f ? 0f : Mathf.Clamp(outerSec / handCap, 0f, 1f);
+        float InnerFrac() => handCap <= 0f ? 0f : Mathf.Clamp(innerSec / handCap, 0f, 1f);
         var flat = new Basis(Vector3.Right, -Mathf.Pi / 2f);
-        ChargeSeal.SetPolarity(SelectedFor(lead.Hand));
-        ChargeSeal.SetState(0.08f + 0.92f * lead.Charge, lead.Charge, _energy.State);
-        float leadSide = both ? (lead.Hand == Hand.Left ? -DualGroundSpread : DualGroundSpread) : 0f;
-        ChargeSeal.GlobalTransform = new Transform3D(flat, _owner.GlobalPosition + Vector3.Up * 0.04f + side * leadSide);
-        if (!both) return;
-        var other = Other(lead);
-        SecondaryChargeSeal.SetPolarity(SelectedFor(other.Hand));
-        SecondaryChargeSeal.SetState(0.08f + 0.92f * other.Charge, other.Charge, _energy.State);
-        SecondaryChargeSeal.GlobalTransform = new Transform3D(flat, _owner.GlobalPosition + Vector3.Up * 0.08f - side * leadSide);
+        var center = _owner.GlobalPosition;
+        ChargeSeal.SetPolarity(CastPower(outer.Hand));
+        ChargeSeal.SetState(0.08f + 0.92f * OuterFrac(), OuterFrac(), _energy.State);
+        ChargeSeal.SetFade(read);
+        ChargeSeal.GlobalTransform = new Transform3D(flat, center + Vector3.Up * 0.04f);
+        if (!SecondaryChargeSeal.Visible) { SecondaryChargeSeal.SetFade(0f); SecondaryChargeSeal.SetStored(false); return; }
+        SecondaryChargeSeal.SetPolarity(CastPower(inner.Hand));
+        SecondaryChargeSeal.SetState(0.08f + 0.92f * InnerFrac(), InnerFrac(), _energy.State);
+        SecondaryChargeSeal.SetFade(read);
+        SecondaryChargeSeal.GlobalTransform = new Transform3D(flat, center + Vector3.Up * 0.08f);
     }
 
     void StampImpactSeal(Vector3 at, Vector3 normal, Polarity p, Vector3 offset = default)
@@ -510,23 +594,9 @@ public partial class PolarityCaster : Node
 
     Ctx Aim(float charge, float range)
     {
-        var cam = _camera();
-        var c = new Ctx { From = cam.GlobalPosition, Dir = -cam.GlobalBasis.Z, Charge = charge };
-        LastAimedAtLock = false;
-        var lockT = LockTarget?.Invoke();
-        if (lockT != null && IsInstanceValid(lockT) && lockT.IsInsideTree())
-        {
-            var to = LockOn.AimPoint(lockT) - c.From;
-            if (to.Length() <= range) { c.Dir = to.Normalized(); LastAimedAtLock = true; }
-        }
+        var look = LookFromEye(range, assistLock: true);
         LastRange = range;
-        c.End = c.From + c.Dir * range;
-        var q = PhysicsRayQueryParameters3D.Create(c.From, c.End);
-        q.Exclude = new Godot.Collections.Array<Rid> { _owner.GetRid() };
-        var hit = _owner.GetWorld3D().DirectSpaceState.IntersectRay(q);
-        c.Normal = Vector3.Up;
-        if (hit.Count > 0) { c.Hit = true; c.End = (Vector3)hit["position"]; c.Normal = (Vector3)hit["normal"]; c.Collider = hit["collider"].AsGodotObject(); }
-        return c;
+        return new Ctx { From = look.Eye, Dir = look.Dir, End = look.End, Normal = look.Normal, Collider = look.Collider, Hit = look.Hit, Charge = charge };
     }
 
     float BaseCost(Polarity p, float charge) => Constants.PolarityBaseCost[p] * (0.5f + 0.5f * charge);
@@ -543,7 +613,7 @@ public partial class PolarityCaster : Node
 
     void FireSingle(HandState h)
     {
-        var el = SelectedFor(h.Hand);
+        var el = CastPower(h.Hand);
         var ability = CastAbility(el);
         if (ability == null) { Say($"{Elements.Label(el)} has no cast unlocked"); OnCastRefused?.Invoke("no ability"); return; }
         var c = Aim(h.Charge, RangeOf(el));
@@ -634,13 +704,12 @@ public partial class PolarityCaster : Node
         LastSyncHeavy = heavy; LastSyncPlaceholderHeavy = reaction.PlaceholderHeavy;
         var c = Aim(charge, RangeOf(a));
         float ca = BaseCost(a, charge), cb = BaseCost(b, charge);
-        if (!_energy.CanSpend(a, ca) || !_energy.CanSpend(b, cb)) { Say(_energy.LastFail); OnCastRefused?.Invoke(_energy.LastFail); return; }
-        _energy.TrySpend(a, ca); _energy.TrySpend(b, cb);
+        if (!_energy.TrySpendTogether(a, ca, b, cb)) { Say(_energy.LastFail); OnCastRefused?.Invoke(_energy.LastFail); return; }
         c.Cost = DebugSettings.UnlimitedPowers ? 0f : ca + cb;
 
         CastsFired++;
         CastsByPolarity[a]++; CastsByPolarity[b]++;
-        LastCost = c.Cost; LastTarget = c.Collider as Node3D; LastHitPoint = c.End; LastZone = null; LastHand = (firer ?? first).Hand;
+        LastCost = c.Cost; LastTarget = c.Collider as Node3D; LastHitPoint = c.End; LastZone = null; LastAquaField = null; LastHand = (firer ?? first).Hand;
         LastStruck.Clear(); LastHealed.Clear(); LastComboDamage.Clear(); LastComboField = null;
         LastDual = "combo"; LastComboFirst = a; LastComboCharge = charge; LastPotency = Potency(charge);
         LastAbility = $"combo:{a}>{b}";
@@ -801,7 +870,7 @@ public partial class PolarityCaster : Node
     /// non-allies, knock back players. Returns the number of rigid bodies thrown.</summary>
     int Blast(Vector3 at, float r, float push, float dmg, bool heat)
     {
-        r *= SyncScale; push *= SyncScale; dmg *= SyncScale;   // v6.2.1 heavy placeholder
+        // Scale is applied by the caller (L() or an explicit multiply). Doing it again doubled placeholder explosions.
         int bodies = 0;
         var q = new PhysicsShapeQueryParameters3D { Shape = new SphereShape3D { Radius = r }, Transform = new Transform3D(Basis.Identity, at), CollideWithBodies = true };
         var seen = new HashSet<ulong>();
@@ -855,27 +924,26 @@ public partial class PolarityCaster : Node
 
     void ComboRadiantStep(Ctx c)
     {
-        float t = c.Charge, maxD = LiveTuning.RadiantRange;
+        float t = c.Charge;
         var from = _owner.GlobalPosition;
-        var lockT = LockTarget?.Invoke();
-        Vector3 dest;
-        string why;
-        if (lockT != null && IsInstanceValid(lockT) && LastAimedAtLock)
+        var land = ResolveAimLanding();
+        AimPreviewPoint = land.Point;
+        AimPreviewMark = land.Mark;
+        if (!land.WillMove)
         {
-            var back = from - lockT.GlobalPosition; back.Y = 0f;
-            dest = lockT.GlobalPosition + (back.LengthSquared() > 0.01f ? back.Normalized() : Vector3.Back) * 1.6f;
-            why = $"to locked {lockT.Name}";
+            LastTeleportFrom = from; LastTeleportTo = from;
+            LastLightstepAirborne = false; LastLightstepDir = Vector3.Zero; LastLightstepDistance = 0f;
+            Say($"AIMED TELEPORT stayed put ({land.Mark}). The reticle point is not a clear landing ({t * 100f:0}% charge, cost {c.Cost:0.0})");
+            return;
         }
-        else if (c.Hit) { dest = c.Normal.Y > 0.7f ? c.End : c.End + c.Normal * (Constants.CapsuleRadius + 0.2f); why = $"to {c.Name}"; }
-        else { dest = c.From + c.Dir * maxD; why = "along your sight"; }
-        var delta = dest - from;
-        if (delta.Length() > maxD) { dest = from + delta.Normalized() * maxD; why += $" (capped {maxD:0} m)"; }
-        dest = FindStandSpot(from, dest);
-        PlayLightstepFx(from, dest, radiant: true);
-        LastTeleportFrom = from; LastTeleportTo = dest;
-        LastLightstepAirborne = false; LastLightstepDir = Flat(dest - from).Normalized(); LastLightstepDistance = from.DistanceTo(dest);
-        ApplyTeleport(dest, Vector3.Zero);
-        Say($"RADIANT STEP {from.DistanceTo(dest):0.0} m {why} ({t * 100f:0}% charge, cost {c.Cost:0.0})");
+        PlayLightstepFx(from, land.Point, radiant: true);
+        LastTeleportFrom = from; LastTeleportTo = land.Point;
+        LastLightstepAirborne = false;
+        var travel = land.Point - from;
+        LastLightstepDir = travel.LengthSquared() > 0.0001f ? travel.Normalized() : Vector3.Zero;
+        LastLightstepDistance = travel.Length();
+        ApplyTeleport(land.Point, Vector3.Zero);
+        Say($"AIMED TELEPORT {LastLightstepDistance:0.0} m {land.Mark} ({t * 100f:0}% charge, cost {c.Cost:0.0})");
     }
 
     const float LightstepStep = 0.25f;
@@ -884,7 +952,10 @@ public partial class PolarityCaster : Node
 
     void ComboLightstepDash(Ctx c)
     {
-        float t = c.Charge, maxD = L(LiveTuning.LightstepDashMin, LiveTuning.LightstepDashMax, t);
+        float t = c.Charge;
+        float tuned = L(LiveTuning.LightstepDashMin, LiveTuning.LightstepDashMax, t);
+        float stepCap = LiveTuning.Get("cast.flash_step_max", Constants.FlashStepMax);
+        float maxD = Mathf.Min(tuned, stepCap);
         var from = _owner.GlobalPosition;
         var dir = ResolveDashDir();
         LastLightstepDir = dir;
@@ -1016,6 +1087,258 @@ public partial class PolarityCaster : Node
         if (TeleportOwnerEx != null) TeleportOwnerEx(dest, vel);
         else if (TeleportOwner != null) TeleportOwner(dest);
         else { _owner.GlobalPosition = dest; _owner.Velocity = vel; }
+    }
+
+    struct AimLanding
+    {
+        public Vector3 Point;
+        public string Mark;
+        public bool WillMove;
+    }
+
+    struct EyeLook
+    {
+        public Vector3 Eye, Dir, End, Normal, Reticle;
+        public bool Hit, Floor;
+        public GodotObject Collider;
+    }
+
+    Godot.Collections.Array<Rid> AimExclude() => new() { _owner.GetRid() };
+
+    /// <summary>
+    /// The reticle picks a world point. The gameplay ray starts at the head and goes toward that point.
+    /// A floor hit under the feet is the ground the body is standing on, not a target, so it is skipped.
+    /// </summary>
+    EyeLook LookFromEye(float range, bool assistLock)
+    {
+        var eye = EyeOrigin();
+        var cam = _camera?.Invoke();
+        var camDir = cam != null ? -cam.GlobalBasis.Z : -_owner.GlobalBasis.Z;
+        if (camDir.LengthSquared() < 0.0001f) camDir = Vector3.Forward;
+        camDir = camDir.Normalized();
+        var space = _owner.GetWorld3D().DirectSpaceState;
+        var ex = AimExclude();
+        Vector3 reticle = (cam != null ? cam.GlobalPosition : eye) + camDir * range;
+        Vector3 reticleNormal = Vector3.Up;
+        GodotObject reticleBody = null;
+        bool gotReticle = false;
+        if (cam != null)
+        {
+            var rq = PhysicsRayQueryParameters3D.Create(cam.GlobalPosition, cam.GlobalPosition + camDir * (range + 8f));
+            rq.Exclude = ex;
+            var rh = space.IntersectRay(rq);
+            if (rh.Count > 0)
+            {
+                var at = (Vector3)rh["position"];
+                var n = (Vector3)rh["normal"];
+                bool floorUnderFeet = n.Y > 0.7f && Flat(at - _owner.GlobalPosition).Length() < 0.5f;
+                if (!floorUnderFeet)
+                {
+                    reticle = at;
+                    reticleNormal = n;
+                    reticleBody = rh["collider"].AsGodotObject();
+                    gotReticle = true;
+                }
+            }
+        }
+        if (assistLock)
+        {
+            LastAimedAtLock = false;
+            var lockT = LockTarget?.Invoke();
+            if (lockT != null && IsInstanceValid(lockT) && lockT.IsInsideTree())
+            {
+                var aim = LockOn.AimPoint(lockT);
+                if (eye.DistanceTo(aim) <= range) { reticle = aim; reticleBody = lockT; gotReticle = true; LastAimedAtLock = true; }
+            }
+        }
+        var to = reticle - eye;
+        float dist = to.Length();
+        var dir = dist > 0.05f ? to / dist : camDir;
+        var end = eye + dir * Mathf.Max(range, dist);
+        var q = PhysicsRayQueryParameters3D.Create(eye, end);
+        q.Exclude = ex;
+        var hit = space.IntersectRay(q);
+        var look = new EyeLook { Eye = eye, Dir = dir, End = end, Normal = Vector3.Up, Reticle = reticle };
+        if (hit.Count > 0)
+        {
+            var at = (Vector3)hit["position"];
+            var n = (Vector3)hit["normal"];
+            bool floorUnderFeet = n.Y > 0.7f && Flat(at - _owner.GlobalPosition).Length() < 0.5f;
+            bool closerThanReticle = dist < 0.05f || eye.DistanceTo(at) < dist - 0.2f;
+            if (!floorUnderFeet && closerThanReticle)
+            {
+                look.Hit = true;
+                look.End = at;
+                look.Normal = n;
+                look.Collider = hit["collider"].AsGodotObject();
+                look.Floor = n.Y > 0.7f;
+            }
+        }
+        if (!look.Hit && gotReticle)
+        {
+            look.Hit = true;
+            look.End = reticle;
+            look.Normal = reticleNormal;
+            look.Collider = reticleBody;
+            look.Floor = reticleNormal.Y > 0.7f;
+        }
+        LastEye = eye;
+        LastEyeDir = dir;
+        LastEyeHit = look.End;
+        LastAimHitFloor = look.Hit && look.Floor;
+        return look;
+    }
+
+    void RefreshEyeAim()
+    {
+        if (_owner == null || !_owner.IsInsideTree() || _camera == null) return;
+        LookFromEye(Mathf.Max(8f, LiveTuning.RadiantRange), assistLock: false);
+    }
+
+    /// <summary>
+    /// Teleport target comes from the head ray. The capsule then walks on its feet toward that point.
+    /// The landing is not lifted by eye height. A floor under the feet is not a blocked landing.
+    /// </summary>
+    AimLanding ResolveAimLanding()
+    {
+        var feet = _owner.GlobalPosition;
+        var cam = _camera?.Invoke();
+        if (cam == null)
+            return new AimLanding { Point = feet, Mark = "invalid", WillMove = false };
+        float range = Mathf.Max(1f, LiveTuning.RadiantRange);
+        var look = LookFromEye(range, assistLock: false);
+        Vector3 intended = look.End;
+        bool lookedAtFloor = look.Hit && look.Floor && Flat(intended - feet).Length() > 0.8f;
+        Vector3 dest = new Vector3(intended.X, feet.Y, intended.Z);
+        if (lookedAtFloor) dest.Y = intended.Y;
+        var delta = dest - feet;
+        bool outOfRange = delta.Length() > range + 0.05f;
+        if (outOfRange && delta.LengthSquared() > 0.0001f) dest = feet + delta.Normalized() * range;
+        var space = _owner.GetWorld3D().DirectSpaceState;
+        var ex = AimExclude();
+        var shape = new CapsuleShape3D { Radius = Constants.CapsuleRadius * 0.9f, Height = Constants.CapsuleHeight * 0.9f };
+        Vector3 walkTo = new Vector3(dest.X, feet.Y, dest.Z);
+        var landed = WalkCapsule(space, ex, shape, feet, walkTo, out bool blocked);
+        LastTravelBlocked = blocked;
+        if (lookedAtFloor && !blocked && Flat(landed - walkTo).Length() < 0.4f)
+            landed.Y = dest.Y;
+        if (blocked && feet.DistanceTo(landed) < 0.12f)
+            return new AimLanding { Point = landed, Mark = "invalid", WillMove = false };
+        string mark = "valid";
+        if (outOfRange) mark = "out of range";
+        else if (blocked || Flat(landed - walkTo).Length() > 0.45f) mark = "obstructed";
+        return new AimLanding { Point = landed, Mark = mark, WillMove = true };
+    }
+
+    Vector3 WalkCapsule(PhysicsDirectSpaceState3D space, Godot.Collections.Array<Rid> ex, CapsuleShape3D shape, Vector3 from, Vector3 to, out bool blocked)
+    {
+        blocked = false;
+        float total = from.DistanceTo(to);
+        if (total < 0.05f) return from;
+        var dir = (to - from) / total;
+        Vector3 pos = from;
+        float traveled = 0f;
+        const float step = 0.25f;
+        while (traveled + 0.001f < total)
+        {
+            float dt = Mathf.Min(step, total - traveled);
+            var next = pos + dir * dt;
+            if (BlockedByWall(space, ex, shape, pos, next) || !CapsuleClear(space, ex, shape, next))
+            {
+                blocked = true;
+                break;
+            }
+            pos = next;
+            traveled += dt;
+        }
+        return pos;
+    }
+
+    bool CapsuleClear(PhysicsDirectSpaceState3D space, Godot.Collections.Array<Rid> ex, CapsuleShape3D shape, Vector3 at)
+    {
+        var sq = new PhysicsShapeQueryParameters3D
+        {
+            Shape = shape,
+            Transform = new Transform3D(Basis.Identity, at + Vector3.Up * (Constants.CapsuleHeight * 0.5f + 0.06f)),
+            Exclude = ex,
+        };
+        return space.IntersectShape(sq, 1).Count == 0;
+    }
+
+    void BuildAimMarker()
+    {
+        var mat = new StandardMaterial3D
+        {
+            AlbedoColor = new Color(0.96f, 0.9f, 0.72f, 0.92f),
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+            CullMode = BaseMaterial3D.CullModeEnum.Disabled,
+        };
+        _aimMark = new Node3D { Name = "AimMarker", TopLevel = true, Visible = false };
+        AddChild(_aimMark);
+        _aimRing = new MeshInstance3D
+        {
+            Mesh = new TorusMesh { InnerRadius = 0.42f, OuterRadius = 0.55f, Rings = 24, RingSegments = 8 },
+            MaterialOverride = mat,
+            RotationDegrees = new Vector3(90, 0, 0),
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+        };
+        _aimGap = new MeshInstance3D
+        {
+            Mesh = new BoxMesh { Size = new Vector3(0.22f, 0.08f, 0.22f) },
+            MaterialOverride = mat,
+            Position = new Vector3(0.48f, 0.06f, 0f),
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+        };
+        _aimCrossA = new MeshInstance3D
+        {
+            Mesh = new BoxMesh { Size = new Vector3(0.9f, 0.06f, 0.08f) },
+            MaterialOverride = mat,
+            RotationDegrees = new Vector3(0, 45, 0),
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+        };
+        _aimCrossB = new MeshInstance3D
+        {
+            Mesh = new BoxMesh { Size = new Vector3(0.9f, 0.06f, 0.08f) },
+            MaterialOverride = mat,
+            RotationDegrees = new Vector3(0, -45, 0),
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+        };
+        _aimMark.AddChild(_aimRing);
+        _aimMark.AddChild(_aimGap);
+        _aimMark.AddChild(_aimCrossA);
+        _aimMark.AddChild(_aimCrossB);
+    }
+
+    void UpdateAimPreview()
+    {
+        if (_aimMark == null || _owner == null) return;
+        if (!AimPreviewRelevant())
+        {
+            HideAimMarker();
+            return;
+        }
+        var land = ResolveAimLanding();
+        AimPreviewVisible = true;
+        AimPreviewPoint = land.Point;
+        AimPreviewMark = land.Mark;
+        _aimMark.Visible = true;
+        _aimMark.GlobalPosition = land.Point + Vector3.Up * 0.06f;
+        bool ring = land.Mark is "valid" or "out of range";
+        bool hollow = land.Mark == "out of range";
+        bool cross = land.Mark is "obstructed" or "invalid";
+        _aimRing.Visible = ring;
+        _aimRing.Scale = hollow ? new Vector3(0.55f, 0.55f, 0.55f) : Vector3.One;
+        _aimGap.Visible = hollow;
+        _aimCrossA.Visible = cross;
+        _aimCrossB.Visible = cross;
+    }
+
+    void HideAimMarker()
+    {
+        AimPreviewVisible = false;
+        AimPreviewMark = "";
+        if (_aimMark != null) _aimMark.Visible = false;
     }
 
     Vector3 FindStandSpot(Vector3 from, Vector3 dest)

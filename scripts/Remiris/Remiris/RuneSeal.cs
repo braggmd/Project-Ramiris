@@ -61,6 +61,75 @@ public partial class RuneSeal : MeshInstance3D
         _mat.SetShaderParameter("spin", p switch { Polarity.Gravitational => -0.35f, Polarity.Resonant => 0.12f, Polarity.Kinetic => 0.5f, _ => 0.25f });
     }
 
+    /// <summary>v3 state art in the hole of this circle. Upright. The shader ring remains the charge.</summary>
+    public void SetFocusMark(Texture2D tex, bool show)
+    {
+        float side = 0.42f;
+        if (Mesh is QuadMesh q) side = q.Size.X * 0.50f;
+        // Negative local Z is toward the player camera once the seal faces that camera.
+        var veil = EnsureQuad("FocusVeil", side * 0.92f, -0.012f);
+        var outline = EnsureQuad("FocusOutline", side * 1.06f, -0.02f);
+        var mark = EnsureQuad("FocusMark", side, -0.03f);
+        bool on = show && tex != null && Visible;
+        veil.Visible = on;
+        // A dark copy of the whole combined image reads as a hard plate on the body. The only dark backing is the radial veil.
+        outline.Visible = false;
+        mark.Visible = on;
+        if (!on || tex == null) return;
+        if (veil.MaterialOverride is StandardMaterial3D veilMat)
+        {
+            veilMat.AlbedoTexture = Veil();
+            veilMat.AlbedoColor = Colors.White;
+        }
+        if (mark.MaterialOverride is StandardMaterial3D m)
+        {
+            m.AlbedoTexture = tex;
+            m.AlbedoColor = Colors.White;
+            m.TextureFilter = BaseMaterial3D.TextureFilterEnum.Nearest;
+        }
+    }
+
+    MeshInstance3D EnsureQuad(string name, float side, float z)
+    {
+        var node = GetNodeOrNull<MeshInstance3D>(name);
+        if (node == null)
+        {
+            node = new MeshInstance3D
+            {
+                Name = name,
+                Mesh = new QuadMesh { Size = new Vector2(side, side) },
+                Position = new Vector3(0f, 0f, z),
+                CastShadow = ShadowCastingSetting.Off,
+            };
+            node.MaterialOverride = new StandardMaterial3D
+            {
+                ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+                Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+                CullMode = BaseMaterial3D.CullModeEnum.Disabled,
+            };
+            AddChild(node);
+        }
+        else if (node.Mesh is QuadMesh mesh)
+            mesh.Size = new Vector2(side, side);
+        return node;
+    }
+
+    static Texture2D _veil;
+    static Texture2D Veil()
+    {
+        if (_veil != null && GodotObject.IsInstanceValid(_veil)) return _veil;
+        var img = Image.CreateEmpty(64, 64, false, Image.Format.Rgba8);
+        for (int y = 0; y < 64; y++)
+            for (int x = 0; x < 64; x++)
+            {
+                float d = new Vector2(x - 31.5f, y - 31.5f).Length() / 31.5f;
+                float a = d >= 1f ? 0f : (1f - d) * (1f - d) * 0.42f;
+                img.SetPixel(x, y, new Color(0f, 0f, 0f, a));
+            }
+        _veil = ImageTexture.CreateFromImage(img);
+        return _veil;
+    }
+
     public void SetState(float reveal, float charge, OverloadState stage)
     {
         Reveal = Mathf.Clamp(reveal, 0f, 1f); Charge = Mathf.Clamp(charge, 0f, 1f); OverloadStage = (int)stage;
@@ -70,7 +139,24 @@ public partial class RuneSeal : MeshInstance3D
         _mat.SetShaderParameter("stage_color", PolarityVisuals.Overload(stage));
     }
 
+    /// <summary>Additive intensity of this seal. Impact seals drive their own fade from lifetime.</summary>
+    public void SetFade(float fade)
+    {
+        if (Lifetime > 0f) return;
+        _mat.SetShaderParameter("fade", Mathf.Clamp(fade, 0f, 1f));
+    }
+
+    public bool Stored { get; private set; }
+
+    /// <summary>v7.1 stored charge. The arc is dashed. A live focus leaves this off.</summary>
+    public void SetStored(bool stored)
+    {
+        Stored = stored;
+        _mat.SetShaderParameter("stored_mark", stored ? 1f : 0f);
+    }
+
     public float ShaderReveal => _mat.GetShaderParameter("reveal").AsSingle();
+    public float ShaderFade => _mat.GetShaderParameter("fade").AsSingle();
     public int ShaderStage => _mat.GetShaderParameter("overload_stage").AsInt32();
     public Color ShaderAxisColor => _mat.GetShaderParameter("axis_color").AsColor();
 

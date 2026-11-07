@@ -14,11 +14,12 @@ namespace Remiris.UI;
 ///   AUDIO     master / music / effects / ambience &amp; crowd
 ///   DISPLAY   window mode, resolution (only when windowed), V-Sync, brightness
 ///   SAVES     checkpoint auto save on/off, open the save slots
-/// Q / E or LB / RB switch tab; Esc / B (or Start) goes back.
+/// Q / E or LB / RB switch tab; Esc / Circle / B (or Start) goes back. Cross / A confirms.
 /// </summary>
 public partial class SettingsMenu : CanvasLayer
 {
     public static readonly string[] TabNames = { "CONTROLS", "CAMERA", "AUDIO", "DISPLAY", "SAVES" };
+    public const string PadHint = "Q / E or LB / RB switch tab  ·  Cross / A confirms, Circle / B / Esc back  ·  display changes preview until you confirm";
     Control _root;
     Label _help;
     readonly Dictionary<string, Button[]> _rows = new();
@@ -77,7 +78,7 @@ public partial class SettingsMenu : CanvasLayer
         vb.AddChild(_help);
         var foot = new HBoxContainer(); foot.AddThemeConstantOverride("separation", 20);
         vb.AddChild(foot);
-        var hint = UiKit.Text("Q / E or LB / RB switch tab  ·  Circle confirms, Cross / Esc back  ·  display changes preview until you confirm", 18, UiKit.GoldDim);
+        var hint = UiKit.Text(PadHint, 18, UiKit.GoldDim);
         hint.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill; hint.VerticalAlignment = VerticalAlignment.Center;
         foot.AddChild(hint);
         CloseButton = UiKit.MenuButton("BACK", new Vector2(220, 60), 22);
@@ -284,7 +285,7 @@ public partial class SettingsMenu : CanvasLayer
             GetViewport().SetInputAsHandled();
             return;
         }
-        // Back (Esc / Start / pad B) when the game is paused or on the title (the player script is not listening then)
+        // Back (Esc / Start / Circle / B) when the game is paused or on the title (the player script is not listening then)
         if (DisplayPreview.Active && (PadMap.IsMenuConfirm(e) || e.IsActionPressed("ui_accept") && e is InputEventJoypadButton))
         {
             DisplayPreview.Confirm();

@@ -610,24 +610,41 @@ public partial class CoreLoopTest : Node
         Check(ally.IsInGroup("ally") && Near(allyHp, 40f, 0.01f) && HostOf(ally).Organic && !P.Caster.LastStruck.Contains(ally),
             "Ally test dummy (group 'ally') starts damaged at 40 HP and is never struck by Volt", $"ally hp={allyHp:0}");
 
-        // --- DAWNLIGHT (light): heal self + allies; flare reveal as a side effect (allies not dazzled)
+        // v7.0: Dawnlight's single cast is the beam. Mend's heal number stays in data and is not this cast. The old flare does not open.
         P.Caster.Select(Polarity.Luminous);
         P.Energy.DebugRefill();
         P.Health.SetCurrent(50f);
         await AimFrom(new Vector3(4.5f, 0.05f, 19f), ally.GlobalPosition + Vector3.Up * 0.5f);
         m0 = P.Energy.MagazineCharge;
         await Cast(80);
-        Check(Near(P.Health.Current, 50f + Constants.HealMax * Constants.FullPotency, 0.01f) && Near(ally.Health.Current, 40f + Constants.HealMax * Constants.FullPotency, 0.01f) && P.Caster.LastHealed.ContainsKey(ally)
-              && Near(m0 - P.Energy.MagazineCharge, 10f, 0.01f),
-            "Dawnlight mend (full charge): heals the caster and the ally dummy +37.5 (30 x1.25 potency), cost 10", $"you {50:0}->{P.Health.Current:0}, ally 40->{ally.Health.Current:0} msg='{P.Caster.LastMessage}'");
+        Check(Constants.HealMax > 0f && Near(P.Health.Current, 50f, 0.01f) && Near(ally.Health.Current, 40f, 0.01f) && !P.Caster.LastHealed.ContainsKey(ally)
+              && P.Caster.LastComboName == "Light beam",
+            "v7.0 Dawnlight's single hold under 1.5s is the light beam. It does not heal you or the ally. Mend's heal amount stays in data and is not a fifth Dawnlight cast",
+            $"you {50:0}->{P.Health.Current:0}, ally 40->{ally.Health.Current:0} healMax={Constants.HealMax} msg='{P.Caster.LastMessage}'");
+        var eHome = dE.GlobalPosition;
+        await AimFrom(new Vector3(14f, 0.05f, 18f), dD.GlobalPosition + Vector3.Up * 0.9f);
+        Home(dE, dD.GlobalPosition + new Vector3(1.1f, 0f, 0f));
+        await Frames(3);
+        float beamHp = dD.Health.Current; float splashHp = dE.Health.Current;
+        await Cast(100);
+        bool direct = dD.Health.Current < beamHp - 5f && P.Caster.LastComboName == "Charged beam" && P.Caster.LastComboRadius > 0.5f;
+        bool area = dE.Health.Current < splashHp && P.Caster.LastComboDamage.ContainsKey(dE);
+        Home(dE, eHome);
+        Check(direct && area,
+            "v7.0 Dawnlight's charged beam damages the aimed enemy and a second enemy inside the small burst",
+            $"aimed {beamHp:0}->{dD.Health.Current:0} beside {splashHp:0}->{dE.Health.Current:0} r={P.Caster.LastComboRadius:0.00} name={P.Caster.LastComboName}");
         await Frames(5);
         P.Energy.DebugRefill();
+        hD.ClearAll(); hE.ClearAll();
+        var flareBefore = P.Caster.LastZone;
         await AimFrom(new Vector3(14f, 0.05f, 20f), new Vector3(14f, 0f, 14.6f));
         await Cast(40);
         await Frames(5);
-        Check(P.Caster.LastZone?.Kind == FieldZoneKind.LuminousFlare && hD.Has(StatusIds.Revealed) && hE.Has(StatusIds.Revealed) && hD.Has(StatusIds.Dazzled)
-              && !HostOf(ally).Has(StatusIds.Dazzled) && P.Caster.SightPenalty == 0f,
-            "Dawnlight side effect: the flare reveals + dazzles the dummies (allies never dazzled; v4 self-dim parked)", $"D=[{St(hD)}] E=[{St(hE)}] ally=[{St(HostOf(ally))}]");
+        Check(P.Caster.LastComboName == "Light beam" && P.Caster.LastZone == flareBefore
+              && !hD.Has(StatusIds.Revealed) && !hE.Has(StatusIds.Revealed) && !hD.Has(StatusIds.Dazzled) && !hE.Has(StatusIds.Dazzled)
+              && !HostOf(ally).Has(StatusIds.Dazzled),
+            "v7.0 A Dawnlight light beam does not open the old flare and does not reveal or dazzle the dummies",
+            $"name={P.Caster.LastComboName} newZone={P.Caster.LastZone != flareBefore} D=[{St(hD)}] E=[{St(hE)}]");
 
         // --- DRAW (gravity): well pulls both crates in; a hit conduit is welded
         var g1 = _main.GetNode<RigidBody3D>("Props/CrateGrav1");
@@ -783,15 +800,17 @@ public partial class CoreLoopTest : Node
         P.Energy.DebugRefill();
         Input.ActionPress(InputActions.HandRight);
         await Frames(15);
-        var cs = P.Caster.ChargeSeal;
+        var cs = P.Caster.HandSeal;
         float r1 = cs.ShaderReveal, c1 = P.Caster.ChargePower;
-        bool vis1 = cs.Visible && P.Caster.HandSeal.Visible && !P.Caster.LeftHandSeal.Visible;
+        bool vis1 = cs.Visible && P.Caster.ChargeSeal.Visible && !P.Caster.LeftHandSeal.Visible && !P.Caster.SecondaryChargeSeal.Visible;
+        float fade1 = P.Caster.ChargeSeal.ShaderFade;
         await Frames(30);
         float r2 = cs.ShaderReveal, c2 = P.Caster.ChargePower;
-        Check(vis1 && r2 > r1 && Near(r2, 0.08f + 0.92f * c2, 0.02f) && ColorEq(cs.ShaderAxisColor, PolarityVisuals.Color(Polarity.Gravitational))
+        float fade2 = P.Caster.ChargeSeal.ShaderFade;
+        Check(vis1 && fade2 > fade1 && r2 > r1 && Near(r2, 0.08f + 0.92f * c2, 0.02f) && ColorEq(cs.ShaderAxisColor, PolarityVisuals.Color(Polarity.Gravitational))
               && string.Join(",", cs.Glyphs.Take(13)) == string.Join(",", RuneScript.Encode("Gravitational")),
-            "Rune charge seal visible while charging (right-hand seal only); reveal follows charge; element tint + internal-name glyphs",
-            $"reveal {r1:0.00}->{r2:0.00} (charge {c1:0.00}->{c2:0.00}) color={Hex(cs.ShaderAxisColor)} glyphs={cs.Glyphs.Length}");
+            "v7.0 The charging hand's magic circle stays visible. Its floor circle brightens as that hand's seconds grow and does not open a second floor circle",
+            $"reveal {r1:0.00}->{r2:0.00} floor {fade1:0.00}->{fade2:0.00} (charge {c1:0.00}->{c2:0.00}) color={Hex(cs.ShaderAxisColor)} glyphs={cs.Glyphs.Length}");
         P.Energy.NotifyCast(Constants.OverloadCritical + 5f - P.Energy.Overload);
         await Frames(3);
         int stage = cs.ShaderStage;
@@ -962,8 +981,9 @@ public partial class CoreLoopTest : Node
         await Cast(30);
         var vialItem = P.Inventory.Items.FirstOrDefault(p => p.Item.Def.Id == ItemDatabase.EchoVial)?.Item;
         bool used = vialItem != null && P.Inventory.Use(vialItem);
-        Check(dealt == 0f && P.Health.Current == hpBefore && P.Combat.SwingsStarted == sw0 && P.Caster.CastsFired == casts0 && !used && P.BlockedActions >= blk0 + 2,
-            "Dawnlight Embodied: intangible - no damage taken, but no attack, cast or item use", $"dmg={dealt} swings+{P.Combat.SwingsStarted - sw0} casts+{P.Caster.CastsFired - casts0} itemUsed={used} ('{P.Inventory.LastFail}')");
+        bool dawnCast = P.Caster.CastsFired == casts0 + 1 && (P.Caster.LastComboName == "Light beam" || P.Caster.LastComboName == "Charged beam");
+        Check(dealt == 0f && P.Health.Current == hpBefore && P.Combat.SwingsStarted == sw0 && dawnCast && !used && P.BlockedActions >= blk0 + 1,
+            "Dawnlight Embodied: no damage, no weapon attack, and no item. Dawnlight itself still casts", $"dmg={dealt} swings+{P.Combat.SwingsStarted - sw0} casts+{P.Caster.CastsFired - casts0} name={P.Caster.LastComboName} itemUsed={used} ('{P.Inventory.LastFail}')");
         Check(P.Embodied.AuraVisible && ColorEq(P.Embodied.AuraColor, PolarityVisuals.Color(Polarity.Luminous)) && P.Embodied.AuraShell.MaterialOverride is StandardMaterial3D m && m.Transparency != BaseMaterial3D.TransparencyEnum.Disabled,
             "Dawnlight Embodied: translucent glow in the Dawnlight color", $"aura={Hex(P.Embodied.AuraColor)}");
         // vertical wall-run up the tower's east face (15 m)

@@ -62,6 +62,21 @@ public partial class RemirisEnergy : Node
         return true;
     }
 
+    /// <summary>v7.0: both magazines and the shared energy pool are checked against the sum before either side is reduced.</summary>
+    public bool TrySpendTogether(Polarity a, float ca, Polarity b, float cb)
+    {
+        if (DebugSettings.UnlimitedPowers) { LastFail = ""; return true; }
+        if (!MagazineInstalled) { LastFail = "No crystal magazine installed (E)"; return false; }
+        if (RackCharge(a) < ca) { LastFail = $"{Elements.Name(a)} magazine empty - press E to install a fresh one"; return false; }
+        if (RackCharge(b) < cb) { LastFail = $"{Elements.Name(b)} magazine empty - press E to install a fresh one"; return false; }
+        if (Energy < ca + cb) { LastFail = "Not enough Remiris energy"; return false; }
+        if (a == MagazinePolarity) MagazineCharge -= ca; else _rack[a] = RackCharge(a) - ca;
+        if (b == MagazinePolarity) MagazineCharge -= cb; else _rack[b] = RackCharge(b) - cb;
+        Energy -= ca + cb;
+        LastFail = "";
+        return true;
+    }
+
     public bool TrySpendEnergy(float cost)
     {
         if (DebugSettings.UnlimitedPowers) return true;

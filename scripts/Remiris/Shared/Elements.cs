@@ -139,6 +139,8 @@ public static class DebugSettings
     /// <summary>v5.6 debug HUD (F3 / F2 menu, off by default): vitals panel in child mode, the Prologue status line, enemy state labels, FPS.</summary>
     public static bool DebugHud;
     public static bool ZoneDebugDraw;
+    /// <summary>v7.1 F2 option. World lines for the reticle, player look, movement, teleport landing, and the AI's last sight result. Off by default. Not a proof of AI behavior.</summary>
+    public static bool SightLines;
     public static float TimeScale = 1f;
     /// <summary>v5.7 (Oriid) F2 > Child mode options: the kid casts powers (and reloads magazines). Off by default.</summary>
     public static bool KidHasPowers;
@@ -147,7 +149,7 @@ public static class DebugSettings
 
     public static void Reset()
     {
-        GodMode = UnlimitedPowers = InfiniteStamina = InfiniteEmbodied = Noclip = ShowFps = ZoneDebugDraw = DebugHud = false;
+        GodMode = UnlimitedPowers = InfiniteStamina = InfiniteEmbodied = Noclip = ShowFps = ZoneDebugDraw = DebugHud = SightLines = false;
         KidHasPowers = KidAdultParkour = false;
         EmbodiedDurationOverride = 0f; TimeScale = 1f;
         Godot.Engine.TimeScale = 1.0;

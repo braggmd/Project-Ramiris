@@ -19,8 +19,8 @@ public partial class SaveSlotsScreen : Control
     public readonly List<TextureRect> Thumbs = new();
     readonly List<Label> _titles = new(), _lines = new(), _dates = new();
     Label _header, _status, _hint;
-    public const string SaveHint = "E / A save to slot  ·  X / Del delete  ·  Esc / B back";
-    public const string LoadHint = "E / A load  ·  X / Del delete (slots 1-3)  ·  Esc / B back  ·  the checkpoint is written by auto save and is read only";
+    public const string SaveHint = "Cross / A save to slot  ·  Square / X / Del delete  ·  Circle / B / Esc back";
+    public const string LoadHint = "Cross / A load  ·  Square / X / Del delete (slots 1-3)  ·  Circle / B / Esc back  ·  the checkpoint is written by auto save and is read only";
     public string Hint => _hint?.Text ?? "";
     /// <summary>v5.7: is the CHECKPOINT · AUTO row listed? (Load mode only.)</summary>
     public bool CheckpointRowShown => SlotButtons.Count > 0 && SlotButtons[0].Visible;

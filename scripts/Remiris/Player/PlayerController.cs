@@ -121,7 +121,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         if (!on) { Aiming = false; }
         if (on)
         {
-            if (Caster.IsCharging) Caster.CancelCharge();
+            if (Caster.IsCharging || Caster.ChargeBanked) Caster.CancelCharge();
             if (Embodied.Active) Embodied.Deactivate();
             Lock?.Release("child mode");
             ApplyKidParkour();
@@ -186,12 +186,14 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     bool _noclipApplied;
     Hand _pickerHand = Hand.Right;
     bool _embHeldActivation;
-    /// <summary>v6.2.10: D-pad down toggles this. While set, D-pad left and right cycle the wheel the other way.</summary>
+    /// <summary>v7.1: D-pad down toggles this. While set, each hand's own D-pad cycles backward. Left still means the left hand and right the right hand.</summary>
     public bool PadCycleReversed { get; set; }
     public int PadCycleSign => PadCycleReversed ? -1 : 1;
     readonly HashSet<JoyButton> _joyHeld = new();
-    int _padLeft, _padRight, _padDown;
-    bool _embChord, _stealthChord, _uiWas, _suppressWheelSelect;
+    int _padLeft, _padRight, _padDown, _padUp;
+    bool _embChord, _stealthChord, _uiWas, _suppressWheelSelect, _r1Was;
+    /// <summary>v7.0: seconds left before a lone R1 press is allowed to parry, cancel, block, or stealth. Keyboard Left Ctrl never enters this.</summary>
+    float _padChordLeft;
     bool JoyDown(JoyButton b) => _joyHeld.Contains(b);
     bool StationEngaged => TuningStation.Active != null;
     /// <summary>Menus, the tuning station and pause eat gameplay buttons. The power / hotkey wheel is not in this set: its own selects stay live.</summary>
@@ -230,6 +232,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         Cam.Setup(this);
         Combat.Setup(this, Stamina, GetNodeOrNull<Node3D>("Visual/WeaponPivot"));
         Caster.Setup(this, Energy, () => Cam.Camera);
+        Caster.EyeAnchor = HeadAimAnchor;
         Caster.HandCanCast = HandCanCast;
         Combat.DominantRight = () => Caster.PrimaryHand == Hand.Right;
         Remiris.Skills.Skills.DominantHand = () => Caster.PrimaryHand;   // v6 A-5   // v5.7: maul dominant hand = the primary hand setting
@@ -238,6 +241,10 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         Caster.MoveStick = () => Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack);
         Caster.ViewBasis = () => Cam?.Camera != null ? Cam.Camera.GlobalBasis : GlobalBasis;
         Embodied.Setup(this, GetNode<Node3D>("Visual"));
+        Embodied.Ended += EndEmbodimentHands;
+        var sight = new Remiris.Debugging.SightLines { Name = "SightLines" };
+        AddChild(sight);
+        sight.Setup(this);
         Lock = new LockOn { Name = "LockOn" };
         AddChild(Lock);
         Lock.Setup(this, () => Cam.Camera);
@@ -303,7 +310,14 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
 
         Health.IncomingMultiplier = () => Combat.Profile.IncomingDamageMult;
         Health.Invulnerable = () => DebugSettings.GodMode || Embodied.Intangible || Invulnerable;   // v5.7: dodge i-frames
-        Health.OnDeath += _ => { if (DeathOverride != null && DeathOverride()) return; Post("You went down - respawning"); _respawnTimer = 2f; };
+        Health.OnDeath += _ =>
+        {
+            // A sustained field keeps itself alive via HeldOpen. Death used to leave that running until respawn.
+            if (Caster != null) Caster.CancelCharge();
+            if (DeathOverride != null && DeathOverride()) return;
+            Post("You went down - respawning");
+            _respawnTimer = 2f;
+        };
         Combat.ExtraDamageMult = () => Embodied.WeaponDamageMult;
         Combat.HitImpulse = () => Embodied.SwingKnockback;
         Combat.OnHit += OnWeaponHit;
@@ -406,13 +420,13 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         }
         bool menuBack = e.IsActionPressed(InputActions.ReleaseMouse) || (MenuOpen || TuningStation.Active != null) && PadMap.IsMenuBack(e);
         if (menuBack)
-        {   // v5.6: Esc / Start = back out of a panel, else Pause. v6.2.10: Cross / A backs out of a menu too (it still jumps when no menu is open).
+        {   // Esc / Start backs out of a panel, else Pause. In a menu, Circle / B backs out. Cross / A confirms and still jumps only outside a menu.
             if (SettingsOpen) ToggleSettings();
             else if (TuningOpen) { TuningUi.Close(); if (CanCapture) Input.MouseMode = Input.MouseModeEnum.Captured; }
             else if (DebugMenuOpen) ToggleDebugMenu();
             else if (InventoryOpen) ToggleInventory();
             else if (TuningStation.Active != null) TuningStation.Active.Exit();
-            else if (e.IsActionPressed(InputActions.ReleaseMouse) && PauseUi != null && !pickerOpen) { if (Caster.IsCharging) Caster.CancelCharge(); PauseUi.Open(); }
+            else if (e.IsActionPressed(InputActions.ReleaseMouse) && PauseUi != null && !pickerOpen) { if (Caster.IsCharging || Caster.ChargeBanked) Caster.CancelCharge(); PauseUi.Open(); }
             else if (!e.IsActionPressed(InputActions.ReleaseMouse)) { GetViewport().SetInputAsHandled(); return; }
             else Input.MouseMode = Input.MouseModeEnum.Visible;
             GetViewport().SetInputAsHandled();
@@ -421,8 +435,10 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         if (e is InputEventJoypadButton yb && yb.Pressed && !yb.IsEcho() && yb.ButtonIndex == JoyButton.Y
             && JoyDown(JoyButton.LeftShoulder) && Hud?.Picker != null && Hud.Picker.IsOpen && !MenuOpen && !DebugMenuOpen)
         {
-            _suppressWheelSelect = true;
+            // The picker is closed before L1 comes up, and that release arrives while inventory is already open
+            // (the menu return below would skip it). Leaving the latch set dropped the next wheel's wedge.
             Hud.Picker.Close();
+            _suppressWheelSelect = false;
             ToggleInventory();
             GetViewport().SetInputAsHandled();
             return;
@@ -436,7 +452,22 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         }
         // v5.7 hotkeys 1-9: hover (inventory / power wheel) + number = set; otherwise use
         for (int n = 1; n <= Constants.HotkeyCount; n++)
-            if (e.IsActionPressed(InputActions.Hotkey(n)) && !e.IsEcho() && !DebugMenuOpen && !SettingsOpen) { HotkeyKey(n); GetViewport().SetInputAsHandled(); return; }
+            if (e.IsActionPressed(InputActions.Hotkey(n)) && !e.IsEcho() && !DebugMenuOpen && !SettingsOpen && TuningStation.Active == null) { HotkeyKey(n); GetViewport().SetInputAsHandled(); return; }
+        if (e.IsActionReleased(InputActions.PolarityRadial))
+        {
+            // Clear the latch even when a menu is open. L1+Triangle closes the wheel first, so this release
+            // often arrives with the picker already shut and must not be left for the next wheel.
+            if (pickerOpen)
+            {
+                bool clicked = Hud.Picker.ClickAssigns > 0;
+                var pick = Hud.Picker.Close();
+                if (clicked || _wheelHotkeyed || _suppressWheelSelect) pick = null;   // clicks / hotkey / inventory chord already handled; releasing L1 just closes
+                _wheelHotkeyed = false;
+                if (pick.HasValue && !(Embodied.Active ? PutPowerInHand(pick.Value, _pickerHand) : Caster.Select(pick.Value, _pickerHand))) Post($"{Elements.Name(pick.Value)} is locked");
+                else if (pick.HasValue) Remiris.Audio.AudioHooks.Play("polarity_select");
+            }
+            _suppressWheelSelect = false;
+        }
         if (MenuOpen) return;   // W2D1-03: no element / help hotkeys while a panel is open
         if (e.IsActionPressed(InputActions.HotkeyRadial) && Hud?.Hotkeys != null && !pickerOpen) Hud.Hotkeys.Open();
         // v6 (Oriid t75u): D-pad up TOGGLES the hotkey wheel (press = open, press again = close); A / RT / LMB picks + closes
@@ -470,15 +501,6 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             GetViewport().SetInputAsHandled();
             return;
         }
-        if (e.IsActionReleased(InputActions.PolarityRadial) && pickerOpen)
-        {
-            bool clicked = Hud.Picker.ClickAssigns > 0;
-            var pick = Hud.Picker.Close();
-            if (clicked || _wheelHotkeyed || _suppressWheelSelect) pick = null;   // clicks / hotkey / inventory chord already handled; releasing L1 just closes
-            _wheelHotkeyed = false; _suppressWheelSelect = false;
-            if (pick.HasValue && !Caster.Select(pick.Value, _pickerHand)) Post($"{Elements.Name(pick.Value)} is locked");
-            else if (pick.HasValue) Remiris.Audio.AudioHooks.Play("polarity_select");
-        }
         if (e.IsActionPressed(InputActions.ToggleHelp)) HelpVisible = !HelpVisible;
     }
 
@@ -494,6 +516,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
                 if (jb.ButtonIndex == JoyButton.DpadLeft) _padLeft++;
                 else if (jb.ButtonIndex == JoyButton.DpadRight) _padRight++;
                 else if (jb.ButtonIndex == JoyButton.DpadDown) _padDown++;
+                else if (jb.ButtonIndex == JoyButton.DpadUp) _padUp++;
             }
         }
         if (e is InputEventMouseMotion pm && Hud?.Picker != null && Hud.Picker.IsOpen)
@@ -515,7 +538,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     {
         Hud.Inventory.Toggle();
         Remiris.Audio.AudioHooks.Play(Hud.Inventory.IsOpen ? "ui_open" : "ui_close");
-        if (Hud.Inventory.IsOpen) { if (Caster.IsCharging) Caster.CancelCharge(); Input.MouseMode = Input.MouseModeEnum.Visible; }
+        if (Hud.Inventory.IsOpen) { if (Caster.IsCharging || Caster.ChargeBanked) Caster.CancelCharge(); Input.MouseMode = Input.MouseModeEnum.Visible; }
         else if (CanCapture) Input.MouseMode = Input.MouseModeEnum.Captured;
     }
 
@@ -524,7 +547,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         if (InventoryOpen) ToggleInventory();
         if (TuningOpen) TuningUi.Close();
         DebugUi.Toggle();
-        if (DebugUi.IsOpen) { if (Caster.IsCharging) Caster.CancelCharge(); Input.MouseMode = Input.MouseModeEnum.Visible; }
+        if (DebugUi.IsOpen) { if (Caster.IsCharging || Caster.ChargeBanked) Caster.CancelCharge(); Input.MouseMode = Input.MouseModeEnum.Visible; }
         else if (CanCapture) Input.MouseMode = Input.MouseModeEnum.Captured;
     }
 
@@ -537,7 +560,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         {
             if (InventoryOpen) ToggleInventory();
             if (DebugMenuOpen) DebugUi.Toggle();   // F3 closes F2
-            if (Caster.IsCharging) Caster.CancelCharge();
+            if (Caster.IsCharging || Caster.ChargeBanked) Caster.CancelCharge();
             TuningUi.OpenPowers(); Input.MouseMode = Input.MouseModeEnum.Visible;
         }
     }
@@ -548,7 +571,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         if (InventoryOpen) ToggleInventory();
         if (DebugMenuOpen) DebugUi.Toggle();
         if (TuningOpen) { TuningUi.Close(); if (CanCapture) Input.MouseMode = Input.MouseModeEnum.Captured; }
-        else { if (Caster.IsCharging) Caster.CancelCharge(); TuningUi.Open(); Input.MouseMode = Input.MouseModeEnum.Visible; }
+        else { if (Caster.IsCharging || Caster.ChargeBanked) Caster.CancelCharge(); TuningUi.Open(); Input.MouseMode = Input.MouseModeEnum.Visible; }
     }
 
     /// <summary>v5.1 settings panel (F4, or the F2 menu's Settings button).</summary>
@@ -557,7 +580,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         if (InventoryOpen) ToggleInventory();
         if (DebugMenuOpen) DebugUi.Toggle();
         SettingsUi.Toggle();
-        if (SettingsUi.IsOpen) { if (Caster.IsCharging) Caster.CancelCharge(); Input.MouseMode = Input.MouseModeEnum.Visible; }
+        if (SettingsUi.IsOpen) { if (Caster.IsCharging || Caster.ChargeBanked) Caster.CancelCharge(); Input.MouseMode = Input.MouseModeEnum.Visible; }
         else if (CanCapture) Input.MouseMode = Input.MouseModeEnum.Captured;
     }
 
@@ -587,6 +610,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         }
         if (Health.IsDead) return;
 
+        MaintainEmbodimentHands();
         bool menu = MenuOpen;
         bool station = StationEngaged;
         bool blocked = menu || station || PauseOpen;
@@ -616,11 +640,29 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         // (and is consumed: no parry); a double tap out of combat toggles crouch.
         // v6.2.10: R1 + Triangle is embodiment. While that chord is held (and until R1 comes up) the stealth key
         // does not also parry, block, crouch or cancel — and the release does not carry a tap into the next action.
+        // v6.2.11: R1 is sampled a few frames before Triangle can arrive. Hold the press in a short window so a
+        // realistic chord (R1, then Triangle one physics frame later) does not parry, cancel, or start a block.
+        // Keyboard Left Ctrl never enters this window.
         bool r1 = JoyDown(JoyButton.RightShoulder), l1 = JoyDown(JoyButton.LeftShoulder), yDown = JoyDown(JoyButton.Y);
+        bool r1Down = r1 && !_r1Was;
+        _r1Was = r1;
         bool embChord = yDown && r1 && !l1 && !blocked;
-        if (embChord) { _stealthChord = true; _lastStealthTap = -10f; }
+        if (r1Down && !embChord && !blocked) _padChordLeft = Constants.PadChordWindowSeconds;
+        if (embChord) { _stealthChord = true; _lastStealthTap = -10f; _padChordLeft = 0f; }
         if (!r1) _stealthChord = false;
-        if (_stealthChord) { ctxPressed = false; ctxHeld = false; }
+        bool commitR1 = false;
+        if (_padChordLeft > 0f)
+        {
+            if (!r1) { _padChordLeft = 0f; commitR1 = true; }   // released inside the window: still a tap
+            else
+            {
+                _padChordLeft -= d;
+                if (_padChordLeft <= 0f) commitR1 = true;       // held past the window with no Triangle
+                else { ctxPressed = false; ctxHeld = false; }
+            }
+        }
+        if (_stealthChord) { ctxPressed = false; ctxHeld = false; commitR1 = false; }
+        if (commitR1) ctxPressed = true;
         if (ctxPressed && !blocked && TryCancelCharge()) ctxPressed = false;
         else if (ctxPressed && !blocked) StealthDoubleTap();
         ContextTick(d, blocked, stag, ctxPressed && !Aiming, ctxHeld && !Aiming);
@@ -689,7 +731,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         var selHand = SelectionHand;
         int nextSteps = TakeSteps(InputActions.PairNext), prevSteps = TakeSteps(InputActions.PairPrev);   // v5.7: wheel ticks arrive as events
         if (!wheel && !blocked && PowersAllowed) { for (int i = 0; i < nextSteps; i++) Caster.CyclePair(+1, selHand); for (int i = 0; i < prevSteps; i++) Caster.CyclePair(-1, selHand); }
-        PollPadWheel(blocked, hkWheel, selHand);
+        PollPadWheel(blocked, hkWheel);
         if (Pressed(InputActions.PolaritySide) && !blocked)
         {
             if (PowersAllowed) Caster.SwapHands(); else ChildRefuse();
@@ -697,13 +739,29 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         }
         _padDown = 0;
 
+        if (blocked || wheel || Grabbed || CutsceneLock)
+        {
+            Caster?.AbortCast();
+            _handSuppressed[0] = Input.IsActionPressed(InputActions.HandLeft);
+            _handSuppressed[1] = Input.IsActionPressed(InputActions.HandRight);
+        }
         // ---- the two hands (v5.7: each trigger drives whatever its slot holds - PlayerControllerV57.HandsTick)
         bool castL = false, castR = false;
         HandsTick(d, blocked || wheel, pressL0 && !blocked && !wheel, pressR0 && !blocked && !wheel, Held(InputActions.HandLeft) && !blocked, Held(InputActions.HandRight) && !blocked, ctxPressed, ref castL, ref castR);
         Combat.Tick(d);
         Caster.Tick(d, castL, castR);
         bool falling = Velocity.Y < 0f && !IsOnFloor();
-        Movement.GravityMultiplier = Caster.OperatorGravityMult * Embodied.GravityMult(falling);
+        float hoverG = Caster.Hovering ? Constants.DawnlightHoverGravity : 1f;
+        Movement.GravityMultiplier = Caster.OperatorGravityMult * Embodied.GravityMult(falling) * hoverG;
+        if (Caster.Hovering && !IsOnFloor())
+        {
+            var stick = Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack);
+            var wish = GlobalBasis * new Vector3(stick.X, 0f, stick.Y);
+            wish.Y = 0f;
+            if (wish.LengthSquared() > 0.04f) wish = wish.Normalized() * Constants.DawnlightGlideSpeed;
+            else wish = Vector3.Zero;
+            Velocity = new Vector3(wish.X, Mathf.Max(Velocity.Y, -Constants.DawnlightHoverSink), wish.Z);
+        }
 
         bool usePressed = Pressed(InputActions.Use);
         if (usePressed && !blocked && !CutsceneLock && !Grabbed && (PromptPickup != null || BladePrompt != "" || (ChildMode && !PowersAllowed))) TryPickUp();   // v5.7: E picks up rocks for everyone; no magazines as a child
@@ -714,6 +772,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         bool embHeld = (Held(InputActions.Embodied) && !blocked && !wheel) || embChord;
         EmbodiedInput(embPressed, embHeld);
         _embChord = embChord;
+        MaintainEmbodimentHands();
         ChildTickV55(d, menu, stag);
         if (Pressed(InputActions.TuningPowers)) { ToggleTuningPowers(); }
         if (Pressed(InputActions.Debug)) { DebugSettings.DebugHud = !DebugSettings.DebugHud; Post($"Debug HUD {(DebugSettings.DebugHud ? "ON" : "OFF")} (F9)"); }   // v6.2.6: F9 = debug HUD (F3 = Powers tuning)
@@ -721,15 +780,55 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         if (GlobalPosition.Y < -30f && !DebugSettings.Noclip) Respawn();
     }
 
-    void PollPadWheel(bool blocked, bool hkWheel, Hand selHand)
+    void PollPadWheel(bool blocked, bool hkWheel)
     {
-        int left = _padLeft, right = _padRight;
-        _padLeft = _padRight = 0;
-        if (blocked || (left == 0 && right == 0)) return;
-        int dir = (right > 0 ? 1 : -1) * PadCycleSign;
-        if (hkWheel && Hud?.Hotkeys != null) Hud.Hotkeys.Step(dir);
-        else if (Hud?.Picker != null && Hud.Picker.IsOpen) Hud.Picker.Step(dir);
-        else if (PowersAllowed) for (int i = 0; i < Mathf.Max(left, right); i++) Caster.CyclePair(dir, selHand);
+        int left = _padLeft, right = _padRight, up = _padUp;
+        _padLeft = _padRight = _padUp = 0;
+        if (blocked) return;
+        // The hotkey wheel still steps its highlight. The power wheel does not: D-pad left changes the left
+        // hand's power and D-pad right the right hand's, the same as when the wheel is closed.
+        if (hkWheel && Hud?.Hotkeys != null)
+        {
+            for (int i = 0; i < right; i++) Hud.Hotkeys.Step(PadCycleSign);
+            for (int i = 0; i < left; i++) Hud.Hotkeys.Step(-PadCycleSign);
+            return;
+        }
+        if (Hud?.Picker != null && Hud.Picker.IsOpen)
+        {
+            if (!PowersAllowed || (left == 0 && right == 0)) return;
+            if (Embodied.Active)
+            {
+                Post($"Only {Elements.Name(Embodied.Element)} can cast");
+                return;
+            }
+            int wheelStep = PadCycleSign;
+            for (int i = 0; i < left; i++) Caster.CyclePair(wheelStep, Hand.Left);
+            for (int i = 0; i < right; i++) Caster.CyclePair(wheelStep, Hand.Right);
+            return;
+        }
+        if (up > 0) UseMagazineFromPad(up);
+        if (!PowersAllowed || (left == 0 && right == 0)) return;
+        // Cycling a hand while embodied would retarget the buff and cast the new power. Refuse it.
+        if (Embodied.Active)
+        {
+            Post($"Only {Elements.Name(Embodied.Element)} can cast");
+            return;
+        }
+        int step = PadCycleSign;
+        for (int i = 0; i < left; i++) Caster.CyclePair(step, Hand.Left);
+        for (int i = 0; i < right; i++) Caster.CyclePair(step, Hand.Right);
+    }
+
+    /// <summary>
+    /// D-pad up uses the existing spare-magazine install (the reload half of Use). It does not pick up, and it is not R1.
+    /// </summary>
+    void UseMagazineFromPad(int presses)
+    {
+        if (ChildMode && !PowersAllowed) return;
+        for (int i = 0; i < presses; i++)
+            Post(Energy.InstallMagazine()
+                ? $"Installed fresh {Elements.Name(Energy.MagazinePolarity)} magazine ({Energy.SpareMagazines} spare)"
+                : Energy.LastFail);
     }
 
     void WatchUi(bool open)
@@ -741,10 +840,14 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     /// <summary>Drop held casts and swallow the press edge so leaving a menu does not fire whatever was held underneath it.</summary>
     public void ReleaseLatchedInputs()
     {
-        if (Caster != null && Caster.IsCharging) Caster.CancelCharge();
+        if (Caster != null && (Caster.IsCharging || Caster.ChargeBanked)) Caster.CancelCharge();
+        // Casts start from the held trigger, not the press edge. Swallowing the edge still left a held hand charging
+        // the moment a menu or tuning station closed. Keep those hands quiet until the trigger actually comes up.
+        _handSuppressed[0] = Input.IsActionPressed(InputActions.HandLeft);
+        _handSuppressed[1] = Input.IsActionPressed(InputActions.HandRight);
         foreach (var a in GatedWhileMenu) _prev[a] = Input.IsActionPressed(a);
         _queuedSteps.Clear(); _eventPressSeen.Clear();
-        _padLeft = _padRight = _padDown = 0;
+        _padLeft = _padRight = _padDown = _padUp = 0;
     }
 
     void Refuse(string why) { BlockedActions++; Post(why); }
@@ -810,7 +913,34 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         var el = Caster.Selected;   // v5.1: the primary hand's power sets the aura
         bool ok = Embodied.TryActivate(Energy, el);
         Post(ok ? $"Embodied {Embodied.BuffName} for {Embodied.Duration:0}s" : $"Embodied unavailable ({(Energy.LastFail is { Length: > 0 } f ? f : "need " + LiveTuning.EmbodiedEnergyCost + " energy")})");
+        if (ok) BeginEmbodimentHands();
         return ok;
+    }
+
+    bool _embCastGate;
+
+    void BeginEmbodimentHands()
+    {
+        if (Caster == null || _embCastGate) return;
+        _embCastGate = true;
+        Caster.ApplyEmbodiment(Embodied.Element, end: false);
+        Post($"Only {Elements.Name(Embodied.Element)} can cast");
+    }
+
+    void EndEmbodimentHands()
+    {
+        if (Caster == null || !_embCastGate) return;
+        _embCastGate = false;
+        Caster.ApplyEmbodiment(null, end: true);
+        _handSuppressed[0] = Held(InputActions.HandLeft);
+        _handSuppressed[1] = Held(InputActions.HandRight);
+    }
+
+    void MaintainEmbodimentHands()
+    {
+        if (!_embCastGate || Embodied == null || !Embodied.Active || Caster == null) return;
+        if (Caster.EmbodimentLock == Embodied.Element) return;
+        Caster.ApplyEmbodiment(Embodied.Element, end: false);
     }
 
     public void DebugRefill()
@@ -820,7 +950,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     }
 
     static readonly string[] GatedWhileMenu = { InputActions.HandLeft, InputActions.HandRight, InputActions.Dodge, InputActions.Duck, InputActions.Use, InputActions.Embodied,
-        InputActions.PairNext, InputActions.PairPrev, InputActions.PolaritySide, InputActions.LockOn };
+        InputActions.PairNext, InputActions.PairPrev, InputActions.PolaritySide, InputActions.LockOn, InputActions.Jump };
 
     // ------------------------------------------------------------------ Kinetic barge / Gravitational push
     /// <summary>Props the player walks into get shoved (PlayerPushForce, x4 heavy under Draw/Gravitational Embodied).</summary>
@@ -888,6 +1018,9 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
 
     public void Respawn()
     {
+        Caster?.AbortCast();
+        _handSuppressed[0] = Input.IsActionPressed(InputActions.HandLeft);
+        _handSuppressed[1] = Input.IsActionPressed(InputActions.HandRight);
         Health.Revive();
         Movement.Teleport(_spawnPos, _spawnYaw);
         Cam.SetPitch(0f);
@@ -908,6 +1041,20 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         Movement.Teleport(feet, yaw);
         Cam.SetPitch(0f);
         Lock?.Release("respawn");
+    }
+
+    /// <summary>Standing head for spells and teleport aim. Crouch and the child body use a lower point. Not a tracked VR headset.</summary>
+    Vector3 HeadAimAnchor()
+    {
+        bool low = Movement != null && (Movement.IsCrouching || Movement.IsProne);
+        float h;
+        if (low)
+            h = Mathf.Max(0.35f, SensePoint.Y - GlobalPosition.Y);
+        else if (ChildMode)
+            h = Mathf.Clamp(Remiris.AI.StealthTuning.ChildCamHeight * 0.92f, 0.7f, Movement.CapHeight * 0.92f);
+        else
+            h = Cam != null && Cam.RigHeight > 0.5f ? Cam.RigHeight : Constants.CapsuleHeight * 0.85f;
+        return GlobalPosition + Vector3.Up * h;
     }
 
     /// <summary>Point body yaw + camera pitch so the screen-center ray passes through a world point (used by tests/screenshots).</summary>

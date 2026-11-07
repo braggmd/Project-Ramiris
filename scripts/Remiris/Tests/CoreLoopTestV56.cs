@@ -119,7 +119,7 @@ public partial class CoreLoopTest
         bool embodiedKey = KeyOn(InputActions.Embodied, Key.F) && !PadOn(InputActions.Embodied, Godot.JoyButton.DpadRight) && !PadOn(InputActions.Embodied, Godot.JoyButton.LeftShoulder) && !PadOn(InputActions.Embodied, Godot.JoyButton.Y);
         bool lockOnRB = PadOn(InputActions.LockOn, Godot.JoyButton.RightStick) && PadOn(InputActions.PolarityRadial, Godot.JoyButton.LeftShoulder) && !PadOn(InputActions.HotkeyWheelToggle, Godot.JoyButton.DpadUp);   // v6.2.10: D-pad up unbound
         Check(stealthPad && attackPad && embodiedKey && lockOnRB,
-            "v5.6 K1 (v6.2.10). Pad: stealth key = RB (Left Ctrl); the sword = RT; Embodied is F on the keyboard (R1 + Triangle on a pad, not D-pad right); lock-on R3; power wheel LB; D-pad up is unbound",
+            "v5.6 K1 (v7.1). Pad: stealth key = RB (Left Ctrl); the sword = RT; Embodied is F on the keyboard (R1 + Triangle on a pad, not D-pad right); lock-on R3; power wheel LB; D-pad up is not the hotkey wheel",
             $"stealth RB={stealthPad} sword RT={attackPad} embodied key only={embodiedKey} R3 lock / LB wheel={lockOnRB}");
 
         // ---- the kid holds LB: silent, no refusal. v5.7 bug fix: an ADULT holding LB now stealths too (Embodied left LB)
@@ -132,7 +132,7 @@ public partial class CoreLoopTest
         Input.ActionRelease(InputActions.Stealth); await Frames(3);
         pd.Stop(); await Frames(3);
         P.DebugUi.SetChildMode(false); await Frames(2);
-        await JoyBtn(Godot.JoyButton.RightShoulder, true); await Frames(4);
+        await JoyBtn(Godot.JoyButton.RightShoulder, true); await Frames(Constants.PadChordWindowFrames + 2);
         bool adultLB = P.StealthHeld && !P.Embodied.Active;
         await JoyBtn(Godot.JoyButton.RightShoulder, false); await Frames(4);
         Input.ActionPress(InputActions.Stealth); Input.ActionPress(InputActions.Embodied); await Frames(4);

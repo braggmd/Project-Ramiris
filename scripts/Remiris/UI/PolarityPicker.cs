@@ -87,7 +87,7 @@ public partial class PolarityPicker : Control
 
     public void Open(Hand hand = Hand.Right) { TargetHand = hand; IsOpen = true; Pointer = Vector2.Zero; Visible = true; ClickAssigns = 0; QueueRedraw(); }
 
-    /// <summary>v6.2.10: D-pad left/right steps the highlighted wedge (dir +1 = clockwise / next slot).</summary>
+    /// <summary>Steps the hover wedge. The D-pad does not call this. It changes the hand powers instead.</summary>
     public void Step(int dir)
     {
         if (!IsOpen || dir == 0) return;
@@ -128,7 +128,58 @@ public partial class PolarityPicker : Control
         return i < 0 ? null : ElementAt(i);
     }
 
-    public override void _Process(double delta) { if (IsOpen) QueueRedraw(); }
+    public int MarkedLeftSlot { get; private set; } = -1;
+    public int MarkedRightSlot { get; private set; } = -1;
+    public Vector2 MarkedLeftAt { get; private set; }
+    public Vector2 MarkedRightAt { get; private set; }
+    public int MarkedHover { get; private set; } = -1;
+    public bool MarksShowBothWords { get; private set; }
+    public const string LeftWord = "LEFT";
+    public const string RightWord = "RIGHT";
+
+    public override void _Process(double delta)
+    {
+        if (!IsOpen) return;
+        RefreshMarks();
+        QueueRedraw();
+    }
+
+    /// <summary>Where the LEFT and RIGHT badges sit. Hover is separate. Same power keeps both words apart.</summary>
+    public void RefreshMarks()
+    {
+        MarkedHover = Hovered;
+        MarkedLeftSlot = SlotOf(Hand.Left);
+        MarkedRightSlot = SlotOf(Hand.Right);
+        bool both = MarkedLeftSlot >= 0 && MarkedLeftSlot == MarkedRightSlot;
+        MarkedLeftAt = BadgeAt(MarkedLeftSlot, true, both);
+        MarkedRightAt = BadgeAt(MarkedRightSlot, false, both);
+        MarksShowBothWords = MarkedLeftSlot >= 0 && MarkedRightSlot >= 0;
+    }
+
+    int SlotOf(Hand h) => _caster == null ? -1 : System.Array.IndexOf(Elements.WheelOrder, _caster.SelectedFor(h));
+
+    Vector2 BadgeAt(int slot, bool left, bool both)
+    {
+        if (slot < 0) return default;
+        var c = Size.X > 1f ? Size / 2f : new Vector2(640f, 360f);
+        float a = SlotAngle(slot);
+        var dir = new Vector2(Mathf.Sin(a), -Mathf.Cos(a));
+        var mc = c + dir * OuterRadius * 0.745f;
+        return both
+            ? mc + (left ? new Vector2(-54f, -22f) : new Vector2(54f, 22f))
+            : mc + (left ? new Vector2(-48f, 0f) : new Vector2(48f, 0f));
+    }
+
+    void DrawHandBadge(Vector2 at, string word, Color fill)
+    {
+        var font = (Font)UiKit.Display ?? ThemeDB.FallbackFont;
+        float w = font.GetStringSize(word, HorizontalAlignment.Left, -1, 16).X + 20f;
+        var size = new Vector2(w, 28f);
+        var rect = new Rect2(at - size / 2f, size);
+        DrawRect(rect, new Color(0.05f, 0.04f, 0.07f, 0.94f));
+        DrawRect(rect, fill, false, 3f);
+        DrawString(font, rect.Position + new Vector2(0f, 20f), word, HorizontalAlignment.Center, size.X, 16, fill);
+    }
 
     /// <summary>v6.1 (tests): slot drawn highlighted last frame, and per-slot rim tint colours.</summary>
     public int DrawnSelected { get; private set; } = -1;
@@ -187,13 +238,14 @@ public partial class PolarityPicker : Control
             DrawCircle(bc, 12f, new Color(0.08f, 0.07f, 0.06f));
             DrawArc(bc, 12f, 0, Mathf.Tau, 32, gold, 1.5f, true);
             DrawString(font, bc + new Vector2(-12, 5), (i + 1).ToString(), HorizontalAlignment.Center, 24, 14, gold);
-            if (selR || selL)
-            {
-                string tag = selR && selL ? "L R" : selR ? "R" : "L";
-                var tp = mc + dir * (mr + 14f);
-                DrawString(font, tp + new Vector2(-16, 5), tag, HorizontalAlignment.Center, 32, 13, selR ? Colors.White : gold);
-            }
+            var leftCol = new Color(0.62f, 0.45f, 0.98f);
+            var rightCol = new Color(0.98f, 0.62f, 0.22f);
+            if (selL) DrawArc(mc, mr + 8f, Mathf.Pi * 0.55f, Mathf.Pi * 1.45f, 20, leftCol, 5f, true);
+            if (selR) DrawArc(mc, mr + 8f, -Mathf.Pi * 0.45f, Mathf.Pi * 0.45f, 20, rightCol, 5f, true);
         }
+        RefreshMarks();
+        if (MarkedLeftSlot >= 0) DrawHandBadge(MarkedLeftAt, LeftWord, new Color(0.62f, 0.45f, 0.98f));
+        if (MarkedRightSlot >= 0) DrawHandBadge(MarkedRightAt, RightWord, new Color(0.98f, 0.62f, 0.22f));
         // centre: gold-ringed disc with the hovered (or selected) power's name
         DrawCircle(c, InnerRadius * 0.82f, new Color("#262634"));
         DrawArc(c, InnerRadius * 0.82f, 0, Mathf.Tau, 64, gold, 5f, true);

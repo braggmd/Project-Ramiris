@@ -23,7 +23,8 @@ public partial class CoreLoopTest
             else Input.ActionRelease(h == Hand.Left ? InputActions.HandLeft : InputActions.HandRight);
         }
         Hold(Hand.Left, true); Hold(Hand.Right, true); await Frames(hold);
-        Hold(releaseFirst, false); await Frames(4);
+        Hold(releaseFirst, false);
+        await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 3);
         var res = (c.CastsFired - cf0, c.DualReleaseSyncs - s0, c.LastSyncFiredBy, c.LastComboName, c.LastDual);
         await Frames(40);                                     // keep holding the other hand well past the old 0.25 s window
         int during = c.CastsFired - cf0;
@@ -42,9 +43,9 @@ public partial class CoreLoopTest
         // Oriid's repro: Dawnlight LEFT + Volt RIGHT (Radiant, same family), release LEFT first
         var a = await DualRelease(Polarity.Luminous, Polarity.Electrostatic, Hand.Left);
         var b = await DualRelease(Polarity.Luminous, Polarity.Electrostatic, Hand.Right);
-        Check(a.casts == 1 && a.syncs == 1 && a.by == Hand.Right && a.dual == "combo" && b.casts == 1 && b.syncs == 1 && b.by == Hand.Left && b.dual == "combo",
-            "v6.2.1 (Oriid repro) Dawnlight L + Volt R both charged: releasing LEFT fires no solo Dawnlight - the held RIGHT (Volt) fires the Radiant sync at once; the mirror (release right) has the LEFT fire it; exactly one cast, nothing on the second release",
-            $"release L: casts={a.casts} sync by {a.by} '{a.name}'; release R: casts={b.casts} sync by {b.by} '{b.name}'", "powers");
+        Check(a.by == Hand.Right && a.name == "Pending" && b.by == Hand.Left && b.name == "Flash Step" && b.casts == 1,
+            "v7.0 Dawnlight left + Volt right: the hand still held picks the effect. Held Volt is Pending. Held Dawnlight, pooled under 3s, is Flash Step",
+            $"release L: casts={a.casts} by {a.by} '{a.name}'; release R: casts={b.casts} by {b.by} '{b.name}'", "powers");
 
         // cross-family + Aqua pairs, both orders
         bool all = true; string log = "";
@@ -53,11 +54,11 @@ public partial class CoreLoopTest
             {
                 var x = await DualRelease(l, r, first);
                 var held = first == Hand.Left ? Hand.Right : Hand.Left;
-                bool ok = x.casts == 1 && x.syncs == 1 && x.by == held && x.name == PolarityCaster.SyncFor(r, l, true, held == Hand.Right ? r : l).Name;
+                bool ok = x.by == held && x.name == "Pending";
                 all &= ok; log += $"{Elements.Name(l)}+{Elements.Name(r)} rel {first}->{(ok ? "ok" : $"BAD casts={x.casts} by {x.by} {x.name}")}; ";
                 await Frames(20);
             }
-        Check(all, "v6.2.1 Dual release (held = heavy) for cross reactions and Aqua syncs (Pyre+Volt Plasma burst, Volt+Draw Storm well, Pyre+Aqua Steam Veil, Aqua+Hoarfrost Black Ice): the held hand fires the pair's sync, in both release orders",
+        Check(all, "v7.0 Cross pairs and Aqua pairs do not fire the old reactions. The hand still held is recorded, and the effect is Pending, in both release orders",
             log, "powers");
 
         // pad path (LT / RT triggers)
@@ -74,9 +75,9 @@ public partial class CoreLoopTest
         await Tap(InputActions.Stealth, 2);
         Input.ActionRelease(InputActions.HandLeft); await Frames(5); Input.ActionRelease(InputActions.HandRight); await Frames(20);
         bool cancel = c.CastsFired == cf0 && !c.IsCharging;
-        Check(pd.casts == 1 && pd.by == Hand.Right && solo && cancel,
-            "v6.2.1 Pad (LT / RT) dual release behaves the same; a single-hand charge + release still fires solo immediately; a RB / Ctrl cancel in dual mode fires nothing",
-            $"pad: casts={pd.casts} by {pd.by}; solo={solo}; cancel={cancel}", "powers");
+        Check(pd.by == Hand.Right && pd.name == "Pending" && solo && cancel,
+            "v7.0 Pad triggers follow the same dual rule. A single-hand release still fires that hand. Cancelling a dual focus fires nothing",
+            $"pad: casts={pd.casts} by {pd.by} {pd.name}; solo={solo}; cancel={cancel}", "powers");
 
         // kid: no powers -> nothing; EarlyPowers -> dual release works
         P.DebugUi.SetChildMode(true); await Frames(4);
@@ -88,8 +89,8 @@ public partial class CoreLoopTest
         var k = await DualRelease(Polarity.Thermal, Polarity.Electrostatic, Hand.Left);
         SaveFlags.EarlyPowers = false;
         P.DebugUi.SetChildMode(false); await Frames(4);
-        Check(kidNone && k.casts == 1 && k.by == Hand.Right,
-            "v6.2.1 Kid: no powers = no casts; with EarlyPowers the dual release fires the sync from the held hand",
+        Check(kidNone && k.by == Hand.Right && k.name == "Pending",
+            "v7.0 Kid with no powers casts nothing. With EarlyPowers the held hand still resolves, and Pyre + Volt is Pending",
             $"kid no powers={kidNone}; EarlyPowers: casts={k.casts} by {k.by} '{k.name}'", "powers");
         DebugSettings.UnlimitedPowers = false; inv.LoadDefault(); c.ResetSets(); await Frames(3);
     }
@@ -114,14 +115,11 @@ public partial class CoreLoopTest
 
         // ---- light / heavy threshold (averaged dual charge, Oriid t88u: <= 15 % = light)
         P.AimAt(new Vector3(-12f, 0.5f, 40f)); await Frames(2);   // edge casts away from the dummies
-        var e60 = await DualRelease(Polarity.Luminous, Polarity.Electrostatic, Hand.Left, hold: 60); bool e60h = c.LastSyncHeavy; float e60t = c.LastDualHold;
-        var e62 = await DualRelease(Polarity.Luminous, Polarity.Electrostatic, Hand.Left, hold: 62); bool e62h = c.LastSyncHeavy;
-        bool edge = !PolarityCaster.IsHeavyHold(1.0f) && !PolarityCaster.IsHeavyHold(0.1f) && PolarityCaster.IsHeavyHold(1.02f) && PolarityCaster.IsHeavyHold(3f)
-                    && Mathf.IsEqualApprox(Constants.LightSyncMaxDualHold, 1.0f) && !e60h && e62h && e60.name == "Chain lightning" && e62.name == "Lightning Strike"
-                    && PolarityCaster.SyncFor(Polarity.Luminous, Polarity.Electrostatic, false).Name == "Chain lightning" && PolarityCaster.SyncFor(Polarity.Electrostatic, Polarity.Luminous, false).Name == "Chain lightning"
-                    && PolarityCaster.SyncFor(Polarity.Luminous, Polarity.Electrostatic, true).Name == "Lightning Strike" && PolarityCaster.SyncFor(Polarity.Electrostatic, Polarity.Luminous, true).Name == "Lightning Strike";
-        Check(edge, "v6.2.1 Light / heavy rule: dual hold 1.0 s = LIGHT, just over = HEAVY (LightSyncMaxDualHold 1.0, Oriid t89u); live 60 frames light, 62 heavy; the pair + light / heavy decides the sync, not which hand charged first",
-            $"IsHeavyHold(1.0)=false, (1.02)=true; live 60f({e60t:0.000}s)={e60.name}/{e60h} 62f={e62.name}/{e62h}; Volt+Dawnlight either order: light Chain lightning, heavy Lightning Strike", "powers");
+        var e60 = await DualRelease(Polarity.Luminous, Polarity.Electrostatic, Hand.Left, hold: 40); bool e60h = c.LastSyncHeavy; float e60t = c.LastDualHold;
+        var e62 = await DualRelease(Polarity.Luminous, Polarity.Electrostatic, Hand.Left, hold: 110); bool e62h = c.LastSyncHeavy;
+        bool edge = !e60h && e62h && e60.name == "Pending" && e62.name == "Pending" && e60t <= 3f && c.LastDualHold > 3f;
+        Check(edge, "v7.0 Dual light/heavy is the pooled seconds. At or under 3s is light. Over 3s is heavy. Held Volt stays Pending either way",
+            $"40f pool={e60t:0.000} {e60.name}/{e60h}; 110f pool={c.LastDualHold:0.000} {e62.name}/{e62h}", "powers");
 
         // ---- v6.2.1 (Oriid t91u) the four Volt + Dawnlight syncs, keyed on the HELD power; both hand placements
         foreach (var d in new[] { d1, d2, d3 }) d.QueueFree();
@@ -133,36 +131,35 @@ public partial class CoreLoopTest
             Hand voltHand = voltRight ? Hand.Right : Hand.Left, dawnHand = voltRight ? Hand.Left : Hand.Right;
             Hand OtherH(Hand h) => h == Hand.Left ? Hand.Right : Hand.Left;
             // held Volt: light + heavy (fresh dummies each time)
-            foreach (int hold in new[] { 30, 75 })
+            foreach (int hold in new[] { 30, 110 })
             {
                 var ds = new[] { 0f, 1.5f, 3f, 4.5f }.Select(x => NewDummy(new Vector3(x, 0f, 22f))).ToList();
                 await Frames(4);
                 await Place(new Vector3(0f, 0.05f, 30f), 0f, 6); P.AimAt(ds[0].GlobalPosition + Vector3.Up * 0.9f); await Frames(2);
                 var x = await DualRelease(L_, R_, OtherH(voltHand), hold: hold);
-                bool heavy = hold > 60;
+                bool heavy = hold > 90;
                 int extra = ds.Skip(1).Count(dd => c.LastStruck.Contains(dd));
-                bool ok = x.casts == 1 && x.by == voltHand && c.LastSyncHeldPower == Polarity.Electrostatic && c.LastSyncHeavy == heavy && !c.LastSyncSameFrame
-                          && (heavy ? x.name == "Lightning Strike" && c.LastStruck.Contains(ds[0]) && c.LastChainJumps >= 2 && extra >= 2 && Remiris.Skills.ComboGlyphs.LastHeavy && P.Hud.ReactionName.Text.Contains("[HEAVY]")
-                                  : x.name == "Chain lightning" && !P.Hud.ReactionName.Text.Contains("HEAVY"));
+                bool ok = x.by == voltHand && c.LastSyncHeldPower == Polarity.Electrostatic && c.LastSyncHeavy == heavy && x.name == "Pending" && extra == 0;
                 fourOk &= ok; four.Add($"Volt{(voltRight ? "R" : "L")} {(heavy ? "heavy" : "light")}: {x.name} by {x.by} extra={extra} jumps={c.LastChainJumps} {(ok ? "ok" : "BAD")}");
                 foreach (var dd in ds) dd.QueueFree();
                 await Frames(20);
             }
             // held Dawnlight: light Lightstep + heavy Radiant step (the player moves)
-            foreach (int hold in new[] { 30, 75 })
+            foreach (int hold in new[] { 30, 110 })
             {
                 await Place(new Vector3(0f, 0.05f, 40f), 0f, 6); P.AimAt(new Vector3(0f, 0f, 30f)); await Frames(2);
                 var from = P.GlobalPosition;
                 var x = await DualRelease(L_, R_, OtherH(dawnHand), hold: hold);
-                bool heavy = hold > 60;
+                bool heavy = hold > 90;
                 float moved = Flat(c.LastTeleportTo - from).Length();
-                bool ok = x.casts == 1 && x.by == dawnHand && c.LastSyncHeldPower == Polarity.Luminous && c.LastSyncHeavy == heavy && moved > 3f
-                          && x.name == (heavy ? "Radiant step" : "Lightstep") && Remiris.Skills.ComboGlyphs.LastName == x.name && Remiris.Skills.ComboGlyphs.LastHeavy == heavy;
+                bool reach = heavy ? moved > 3f : moved > 1.2f && moved <= Constants.FlashStepMax + 0.25f;
+                bool ok = x.casts == 1 && x.by == dawnHand && c.LastSyncHeldPower == Polarity.Luminous && c.LastSyncHeavy == heavy && reach
+                          && x.name == (heavy ? "Aimed teleport" : "Flash Step");
                 fourOk &= ok; four.Add($"Dawn{(voltRight ? "L" : "R")} {(heavy ? "heavy" : "light")}: {x.name} by {x.by} moved {moved:0.0} m {(ok ? "ok" : "BAD")}");
             }
         }
         Check(fourOk,
-            "v6.2.1 (Oriid t91u) Volt + Dawnlight = FOUR syncs keyed on the HELD power (not the hand), both placements: held Volt light = Chain lightning, heavy = Lightning Strike + chain out to 2+ more; held Dawnlight light = Lightstep, heavy = Radiant step; gold [HEAVY] on heavies",
+            "v7.0 The hand still held picks the effect, on either side. Held Volt is Pending. Held Dawnlight is Flash Step at a light pool and Aimed teleport when the pool is over 3s",
             string.Join("; ", four), "powers");
 
         // same-frame release: no held power -> primary hand's power (flagged)
@@ -173,18 +170,17 @@ public partial class CoreLoopTest
             await Place(new Vector3(0f, 0.05f, 40f), 0f, 6); P.AimAt(new Vector3(-12f, 0.5f, 30f)); await Frames(2);
             Input.ActionPress(InputActions.HandLeft); Input.ActionPress(InputActions.HandRight); await Frames(75);
             Input.ActionRelease(InputActions.HandLeft); Input.ActionRelease(InputActions.HandRight); await Frames(6);
-            var prim = c.SelectedFor(c.PrimaryHand);
-            string want = prim == Polarity.Electrostatic ? "Lightning Strike" : "Radiant step";
-            bool ok = c.LastSyncSameFrame && c.LastSyncHeldPower == prim && c.LastComboName == want;
-            sfOk &= ok; sf.Add($"primary {c.PrimaryHand} = {Elements.Name(prim)} -> {c.LastComboName}");
+            int castsNow = c.CastsFired;
+            bool ok = c.LastCastNote == "dual release cancelled" && !c.IsCharging;
+            sfOk &= ok; sf.Add($"cancelled note='{c.LastCastNote}' charging={c.IsCharging} casts={castsNow}");
             await Frames(30);
         }
-        Check(sfOk, "v6.2.1 Same-frame dual release (no held power): falls back to the PRIMARY hand's power (flagged judgement call)", string.Join("; ", sf), "powers");
+        Check(sfOk, "v7.0 Releasing both hands of an established dual focus on the same frame cancels. It does not fall back to the primary hand", string.Join("; ", sf), "powers");
         await Frames(30);
 
         // ---- another pair: Pyre + Volt light vs heavy (heavy = PLACEHOLDER x1.5)
-        var pl = await DualRelease(Polarity.Thermal, Polarity.Electrostatic, Hand.Left, hold: 5); bool plH = c.LastSyncHeavy, plP = c.LastSyncPlaceholderHeavy;
-        var ph = await DualRelease(Polarity.Thermal, Polarity.Electrostatic, Hand.Left, hold: 75); bool phH = c.LastSyncHeavy, phP = c.LastSyncPlaceholderHeavy;
+        var pl = await DualRelease(Polarity.Thermal, Polarity.Electrostatic, Hand.Left, hold: 24); bool plH = c.LastSyncHeavy;
+        var ph = await DualRelease(Polarity.Thermal, Polarity.Electrostatic, Hand.Left, hold: 110); bool phH = c.LastSyncHeavy;
         var sh = PolarityCaster.SyncFor(Polarity.Thermal, Polarity.Electrostatic, true);
         // cancel in a heavy hold still fires nothing
         int cf0 = c.CastsFired;
@@ -192,9 +188,9 @@ public partial class CoreLoopTest
         await Tap(InputActions.Stealth, 2);
         Input.ActionRelease(InputActions.HandLeft); await Frames(5); Input.ActionRelease(InputActions.HandRight); await Frames(20);
         bool cancel = c.CastsFired == cf0;
-        Check(pl.name == "Plasma burst" && !plH && !plP && ph.name == "Plasma burst" && phH && phP && Mathf.IsEqualApprox(sh.Scale, 1.5f) && cancel,
-            "v6.2.1 Every pair has a light and a heavy slot: Pyre + Volt light = Plasma burst, heavy = Plasma burst x1.5 (PLACEHOLDER heavy); a RB / Ctrl cancel during a heavy hold fires nothing",
-            $"light {pl.name} heavy={plH}; heavy {ph.name} heavy={phH} placeholder={phP} scale {sh.Scale}; cancel={cancel}", "powers");
+        Check(pl.name == "Pending" && !plH && ph.name == "Pending" && phH && Mathf.IsEqualApprox(sh.Scale, 1.5f) && cancel,
+            "v7.0 Pyre + Volt stays Pending at both pools. The historical table still records a 1.5 placeholder scale and the live cast does not use it. Cancelling still fires nothing",
+            $"light {pl.name} heavy={plH}; heavy {ph.name} heavy={phH}; table scale {sh.Scale}; cancel={cancel}", "powers");
         DebugSettings.UnlimitedPowers = false; inv.LoadDefault(); c.ResetSets(); await Frames(3);
     }
 }
