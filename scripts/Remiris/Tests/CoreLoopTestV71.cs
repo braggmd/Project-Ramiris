@@ -663,13 +663,48 @@ public partial class CoreLoopTest
         bool linesOff = !DebugSettings.SightLines;
         P.DebugUi.SetSightLines(true);
         await Frames(2);
-        var lines = P.GetNode<MeshInstance3D>("SightLines");
+        var lines = P.GetNode<Remiris.Debugging.SightLines>("SightLines");
         bool linesOn = DebugSettings.SightLines && lines.Visible;
+        await Place(new Vector3(14f, 0.05f, -6f), 1.15f, 6);
+        P.AimAt(new Vector3(14f, 1.3f, 6f));
+        P.DebugUi.SetSightLines(true);
+        await Frames(3);
+        Vector3 DrawnEye() => lines.GlobalTransform * lines.EyeStartLocal;
+        var standEye = c.EyeOrigin();
+        var drawn = DrawnEye();
+        bool atHead = drawn.DistanceTo(standEye) < 0.2f && drawn.DistanceTo(c.LastEye) < 0.2f
+                      && lines.EyeStartLocal.DistanceTo(lines.EyeStartWorld) > 2f
+                      && lines.EyeEndWorld.DistanceTo(c.LastEyeHit) < 0.05f
+                      && lines.ReticleStartWorld.DistanceTo(P.Cam.Camera.GlobalPosition) < 0.05f;
+        await Place(new Vector3(-9f, 0.05f, 22f), -0.8f, 6);
+        P.AimAt(new Vector3(-2f, 1.2f, 22f));
+        P.DebugUi.SetSightLines(true);
+        await Frames(3);
+        var turned = DrawnEye();
+        bool followed = turned.DistanceTo(c.EyeOrigin()) < 0.2f && turned.DistanceTo(Vector3.Zero) > 5f
+                        && lines.EyeStartLocal.DistanceTo(lines.EyeStartWorld) > 2f;
+        float standY = c.EyeOrigin().Y;
+        P.DebugCrouch(true);
+        await Frames(8);
+        var crouched = DrawnEye();
+        bool lower = P.Movement.IsCrouching && crouched.Y < standY - 0.25f && crouched.DistanceTo(c.EyeOrigin()) < 0.25f;
+        P.DebugCrouch(false);
+        await Frames(4);
+        c.SetHands(Polarity.Luminous, Polarity.Luminous);
+        P.Energy.DebugRefill();
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(110);
+        bool feetLine = lines.DrewLanding && lines.LandingStartWorld.DistanceTo(P.GlobalPosition) < 0.4f
+                        && lines.LandingStartWorld.DistanceTo(c.EyeOrigin()) > 0.6f
+                        && DrawnEye().DistanceTo(c.EyeOrigin()) < 0.25f;
+        c.AbortCast();
+        ReleaseAll();
         P.DebugUi.SetSightLines(false);
         await Frames(1);
-        Check(linesOff && linesOn && !DebugSettings.SightLines && !lines.Visible,
-            "v7.1 F2 sight lines default off and can be turned on without staying on",
-            $"off={linesOff} on={linesOn} node={lines.Visible}", "debug");
+        Check(linesOff && linesOn && !DebugSettings.SightLines && !lines.Visible && atHead && followed && lower && feetLine,
+            "v7.1 F2 sight lines default off. The head line stays on the eye after a move, a turn, and a crouch. The landing line stays at the feet",
+            $"off={linesOff} on={linesOn} head={atHead} followed={followed} crouch={lower} feet={feetLine} eye={c.EyeOrigin()} drawn={DrawnEye()} local={lines.EyeStartLocal}", "debug");
 
         ZeroPad();
         ReleaseAll();

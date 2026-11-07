@@ -17,6 +17,17 @@ public partial class SightLines : MeshInstance3D
 
     public void Setup(PlayerController p) => _p = p;
 
+    /// <summary>World start of the head aim line, after the mesh parent is accounted for.</summary>
+    public Vector3 EyeStartWorld { get; private set; }
+    public Vector3 EyeEndWorld { get; private set; }
+    public Vector3 EyeStartLocal { get; private set; }
+    /// <summary>World start of the camera reticle line. Not the head line.</summary>
+    public Vector3 ReticleStartWorld { get; private set; }
+    /// <summary>World start of the capsule landing line. Feet, not the head.</summary>
+    public Vector3 LandingStartWorld { get; private set; }
+    public bool DrewLanding { get; private set; }
+    public bool DrewAi { get; private set; }
+
     public override void _Ready()
     {
         _lines = new ImmediateMesh();
@@ -41,6 +52,8 @@ public partial class SightLines : MeshInstance3D
             return;
         }
         Visible = true;
+        DrewLanding = false;
+        DrewAi = false;
         _lines.SurfaceBegin(Mesh.PrimitiveType.Lines);
         DrawReticle();
         DrawEyeAim();
@@ -57,6 +70,7 @@ public partial class SightLines : MeshInstance3D
         var a = cam.GlobalPosition;
         var dir = -cam.GlobalBasis.Z;
         var b = RayEnd(a, a + dir * 24f, a);
+        ReticleStartWorld = a;
         Line(a, b, new Color(0.95f, 0.95f, 0.9f));
     }
 
@@ -66,8 +80,11 @@ public partial class SightLines : MeshInstance3D
         if (c == null) return;
         var a = c.LastEye;
         var b = c.LastEyeHit;
+        EyeStartWorld = a;
+        EyeEndWorld = b;
+        EyeStartLocal = ToLocal(a);
         if (a.DistanceSquaredTo(b) < 0.01f) return;
-        // Amber: the head ray hit a floor. Cyan: it hit something else, or open air. Not the capsule path.
+        // Cyan, or amber when the head ray hit a floor. This is the aim ray, not the camera and not the capsule.
         if (c.LastAimHitFloor) Dash(a, b, new Color(0.95f, 0.75f, 0.2f), 0.22f);
         else Line(a, b, new Color(0.35f, 0.9f, 1f));
     }
@@ -87,6 +104,8 @@ public partial class SightLines : MeshInstance3D
         if (c == null || !c.AimPreviewVisible) return;
         var a = _p.GlobalPosition + Vector3.Up * 0.08f;
         var b = c.AimPreviewPoint + Vector3.Up * 0.08f;
+        LandingStartWorld = a;
+        DrewLanding = true;
         bool blocked = c.LastTravelBlocked || c.AimPreviewMark is "obstructed" or "invalid";
         if (blocked) Dash(a, b, new Color(0.95f, 0.35f, 0.25f), 0.25f);
         else Line(a, b, new Color(0.45f, 0.95f, 0.55f));
@@ -97,10 +116,17 @@ public partial class SightLines : MeshInstance3D
         foreach (var n in GetTree().GetNodesInGroup("enemy"))
         {
             if (n is not EnemyAI e || !GodotObject.IsInstanceValid(e) || e.Dormant) continue;
+            // Enemy eye to its target. Grey dash is a remembered point, not the player's aim.
             if (e.Sense.Sees && _p is IStealthTarget t)
+            {
+                DrewAi = true;
                 Line(e.Eye, t.SensePoint, new Color(0.35f, 0.95f, 0.85f));
+            }
             else if (e.Sense.HasLastKnown)
+            {
+                DrewAi = true;
                 Dash(e.Eye, e.Sense.LastKnown + Vector3.Up * 0.4f, new Color(0.45f, 0.45f, 0.5f), 0.4f);
+            }
         }
     }
 
@@ -114,8 +140,12 @@ public partial class SightLines : MeshInstance3D
         return hit.Count > 0 ? (Vector3)hit["position"] : to.LengthSquared() > 0f ? to : fallback;
     }
 
-    void Line(Vector3 a, Vector3 b, Color c)
+    void Line(Vector3 worldA, Vector3 worldB, Color c)
     {
+        // The mesh is a child of the player. Vertices are local, so world points have to be converted
+        // or the line stays behind at the origin once the body moves or turns.
+        var a = ToLocal(worldA);
+        var b = ToLocal(worldB);
         _lines.SurfaceSetColor(c);
         _lines.SurfaceAddVertex(a);
         _lines.SurfaceSetColor(c);

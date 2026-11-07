@@ -87,6 +87,22 @@ public partial class ScreenshotDirector
         SaveBoth(wheel, "v71_main_playercam_wheel_hands.png");
         GD.Print($"[v71-shot] main.tscn player camera, wheel L={P.Hud.Picker.MarkedLeftSlot} R={P.Hud.Picker.MarkedRightSlot} hover={P.Hud.Picker.MarkedHover} gap={P.Hud.Picker.MarkedLeftAt.DistanceTo(P.Hud.Picker.MarkedRightAt):0.0}");
         P.Hud.Picker.Close();
+
+        var mark = new StaticBody3D { Position = new Vector3(8f, 1.3f, 4f) };
+        mark.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(1.2f, 2.4f, 0.4f) } });
+        mark.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(1.2f, 2.4f, 0.4f) } });
+        _main.AddChild(mark);
+        P.Movement.Teleport(new Vector3(8f, 0.05f, 12f), 0f);
+        P.AimAt(new Vector3(8f, 1.3f, 4f));
+        DebugSettings.SightLines = true;
+        P.HelpVisible = false;
+        for (int i = 0; i < 8; i++) await ToSignal(P.GetTree(), SceneTree.SignalName.PhysicsFrame);
+        var aimLine = Grab();
+        SaveBoth(aimLine, "v71_main_playercam_head_aim_line.png");
+        var sight = P.GetNode<Remiris.Debugging.SightLines>("SightLines");
+        var drawnEye = sight.GlobalTransform * sight.EyeStartLocal;
+        GD.Print($"[v71-shot] head aim line eye={P.Caster.EyeOrigin()} drawn={drawnEye} hit={sight.EyeEndWorld} local={sight.EyeStartLocal}");
+        DebugSettings.SightLines = false;
     }
 
     async Task V70CircleShots()
