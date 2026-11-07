@@ -16,6 +16,11 @@ public readonly record struct ActionInfo(string Action, string Display, string G
 public static class InputBindings
 {
     public const string OverridePath = "user://bindings.cfg";
+    public const int SchemaVersion = 2;
+    public static string Notice { get; private set; } = "";
+    public static readonly string[] ProtectedRecovery = { InputActions.ReleaseMouse, InputActions.Pause };
+
+    public static bool IsProtected(string action) => System.Array.IndexOf(ProtectedRecovery, action) >= 0;
 
     public static readonly ActionInfo[] Table =
     {
@@ -60,13 +65,34 @@ public static class InputBindings
         foreach (var e in InputMap.ActionGetEvents(action).ToList())
             if ((e is InputEventJoypadButton or InputEventJoypadMotion) == joy) InputMap.ActionEraseEvent(action, e);
         InputMap.ActionAddEvent(action, ev);
+        Notice = "";
     }
+
+    /// <summary>Remove one device family. Pause / back cannot be left with no control.</summary>
+    public static bool TryUnbindDevice(string action, bool joy)
+    {
+        if (!InputMap.HasAction(action)) return false;
+        var keep = InputMap.ActionGetEvents(action).Where(e => (e is InputEventJoypadButton or InputEventJoypadMotion) != joy).ToList();
+        if (IsProtected(action) && keep.Count == 0)
+        {
+            Notice = "Pause / back stays bound. That recovery control cannot be removed.";
+            return false;
+        }
+        foreach (var e in InputMap.ActionGetEvents(action).ToList())
+            if ((e is InputEventJoypadButton or InputEventJoypadMotion) == joy) InputMap.ActionEraseEvent(action, e);
+        Notice = "";
+        return true;
+    }
+
+    public static bool HasRecoveryRoute(string action) =>
+        InputMap.HasAction(action) && InputMap.ActionGetEvents(action).Count > 0;
 
     public static void ResetToDefaults() { InputMap.LoadFromProjectSettings(); PadMap.Apply(); }
 
     public static void Save()
     {
         var cfg = new ConfigFile();
+        cfg.SetValue("meta", "version", SchemaVersion);
         foreach (var a in Table) cfg.SetValue("bindings", a.Action, new Godot.Collections.Array<InputEvent>(InputMap.ActionGetEvents(a.Action)));
         cfg.Save(OverridePath);
     }
@@ -75,7 +101,16 @@ public static class InputBindings
     public static void LoadOverrides()
     {
         var cfg = new ConfigFile();
-        if (cfg.Load(OverridePath) != Error.Ok) return;
+        var err = cfg.Load(OverridePath);
+        if (err != Error.Ok)
+        {
+            if (Godot.FileAccess.FileExists(OverridePath))
+                Notice = "Saved controls could not be read. Defaults are in use until the next successful save.";
+            return;
+        }
+        int version = cfg.HasSectionKey("meta", "version") ? cfg.GetValue("meta", "version").AsInt32() : 1;
+        if (version < SchemaVersion)
+            Notice = "Older control bindings were kept. D-pad up is still magazine install, not a hand cycle.";
         foreach (var a in Table)
         {
             if (!cfg.HasSectionKey("bindings", a.Action) || !InputMap.HasAction(a.Action)) continue;

@@ -25,6 +25,7 @@ public partial class ScreenshotDirector : Node
         var args = OS.GetCmdlineUserArgs();
         if (System.Array.IndexOf(args, "--v70") >= 0) { await V70CircleShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--v71") >= 0) { await V71MainShots(); GetTree().Quit(); return; }
+        if (System.Array.IndexOf(args, "--v72") >= 0) { await V72Shots(); GetTree().Quit(); return; }
         _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
         AddChild(_main);
         P = _main.GetNode<PlayerController>("Player");

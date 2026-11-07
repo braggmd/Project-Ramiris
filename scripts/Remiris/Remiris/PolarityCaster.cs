@@ -368,6 +368,7 @@ public partial class PolarityCaster : Node
 
         // v7.0: per-hand focus. The existing magic circles read h.Charge as seconds/current cap.
         TickBank(d);
+        ChargeLedger.Tick(d, leftHeld, rightHeld);
         FocusTick(d, leftHeld, rightHeld);
         RefreshCircleFill();
         UpdateSeals();
@@ -494,7 +495,8 @@ public partial class PolarityCaster : Node
             h.Seal.SetState(0.08f + 0.92f * frac, frac, _energy.State);
             h.Seal.SetFade(stored ? pulse : 1f);
             // No focus stave on a store. That stave is the live focus. The dashed ring is the store.
-            h.Seal.SetFocusMark(Remiris.UI.CastMarkArt.For(el, FocusStateFor(h.Hand)), show && !stored);
+            h.Seal.SetFocusMark(Remiris.UI.CastMarkArt.For(el, FocusStateFor(h.Hand)), false);
+            h.Seal.SetHandCircle(ChargeLedger.FillFraction(h.Hand));
             float lateral = both ? (h.Hand == Hand.Left ? -DualSealSpread : DualSealSpread) : (h.Hand == Hand.Left ? -1.25f : 1.25f);
             float lift = both ? (h == first ? 0.12f : -0.12f) : 0f;
             float depth = both ? (h == first ? 0.06f : 0f) : 0f;

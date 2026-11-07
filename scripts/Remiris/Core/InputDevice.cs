@@ -8,10 +8,21 @@ namespace Remiris.Core;
 /// Stick / trigger noise below StickDeadzone does not switch devices.</summary>
 public static class InputDevice
 {
-    public enum Kind { Keyboard, Xbox, PlayStation }
+    public enum Kind { Keyboard, Xbox, PlayStation, Generic }
+    public enum GlyphChoice { Auto, PlayStation, Xbox, Generic }
     public static Kind Last { get; private set; } = Kind.Keyboard;
     public static Kind? Force;                     // tests / screenshots
     public static Kind Current => Force ?? Last;
+    public static GlyphChoice GlyphOverride { get; private set; } = GlyphChoice.Auto;
+    public static bool NeedsRearm { get; private set; }
+    /// <summary>Prompts follow this. Auto uses the detected device. A manual choice does not claim a brand the pad did not report.</summary>
+    public static Kind Presented => GlyphOverride switch
+    {
+        GlyphChoice.PlayStation => Kind.PlayStation,
+        GlyphChoice.Xbox => Kind.Xbox,
+        GlyphChoice.Generic => Kind.Generic,
+        _ => Current == Kind.Generic ? Kind.Generic : Current,
+    };
     public static int Switches { get; private set; }
     public const float StickDeadzone = 0.35f;
     static ulong _nowMs, _switchedAt;
@@ -20,7 +31,23 @@ public static class InputDevice
     public static void Tick(float d) { _nowMs += (ulong)Mathf.Max(0f, d * 1000f); }
     public static event System.Action<Kind> Changed;
 
-    public static string Suffix => Current switch { Kind.Xbox => "xbox", Kind.PlayStation => "ps", _ => "kb" };
+    public static string Suffix => Presented switch { Kind.Xbox => "xbox", Kind.PlayStation => "ps", Kind.Generic => "generic", _ => "kb" };
+    public static void SetGlyphOverride(GlyphChoice choice) { GlyphOverride = choice; Changed?.Invoke(Presented); }
+    public static void NoteDisconnect() { NeedsRearm = true; _rearmNeutral = 0; }
+    static int _rearmNeutral;
+    /// <summary>Clears only after two neutral frames, so a press queued for the same frame cannot slip through.</summary>
+    public static void TickRearm(bool neutral)
+    {
+        if (!NeedsRearm) return;
+        if (!neutral) { _rearmNeutral = 0; return; }
+        _rearmNeutral++;
+        if (_rearmNeutral >= 2) NeedsRearm = false;
+    }
+    public static bool IsMaskedName(string name)
+    {
+        var n = (name ?? "").ToLowerInvariant();
+        return n.Length == 0 || n.Contains("xinput") || n.Contains("wireless controller") || n.Contains("generic");
+    }
 
     public static bool IsPlayStationName(string name)
     {
@@ -47,8 +74,15 @@ public static class InputDevice
         Last = k.Value; _switchedAt = _nowMs; _haveSwitch = true; Switches++;
         Changed?.Invoke(Last);
     }
-    static Kind PadKind(int device) => IsPlayStationName(Input.GetJoyName(device)) ? Kind.PlayStation : Kind.Xbox;
-    public static void Reset() { Last = Kind.Keyboard; Force = null; _haveSwitch = false; _switchedAt = 0; Switches = 0; }
+    static Kind PadKind(int device)
+    {
+        string name = Input.GetJoyName(device);
+        if (IsPlayStationName(name)) return Kind.PlayStation;
+        var n = (name ?? "").ToLowerInvariant();
+        if (n.Contains("xbox")) return Kind.Xbox;
+        return Kind.Generic;
+    }
+    public static void Reset() { Last = Kind.Keyboard; Force = null; GlyphOverride = GlyphChoice.Auto; NeedsRearm = false; _rearmNeutral = 0; _haveSwitch = false; _switchedAt = 0; Switches = 0; }
 
     // ---- HUD kit v3.2 prompt map: action -> (keyboard, xbox, playstation) button names in hud_prompt_<action>_<dev>_<button>.png
     public static readonly System.Collections.Generic.Dictionary<string, (string kb, string xbox, string ps)> PromptButtons = new()

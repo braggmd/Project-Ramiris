@@ -105,6 +105,35 @@ public partial class ScreenshotDirector
         DebugSettings.SightLines = false;
     }
 
+    async Task V72Shots()
+    {
+        _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
+        AddChild(_main);
+        P = _main.GetNode<PlayerController>("Player");
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.LeftHand);
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.RightHand);
+        P.HelpVisible = false;
+        DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
+        DisplayServer.WindowSetSize(new Vector2I(1280, 720));
+        GetWindow().Size = new Vector2I(1280, 720);
+        DirAccess.MakeDirRecursiveAbsolute("/opt/cursor/artifacts");
+        P.Movement.Teleport(new Vector3(6f, 0.05f, 14f), 0f);
+        P.Cam?.Camera?.MakeCurrent();
+        P.ToggleSettings();
+        for (int i = 0; i < 8; i++) await ToSignal(P.GetTree(), SceneTree.SignalName.PhysicsFrame);
+        SaveBoth(Grab(), "v72_main_playercam_controls.png");
+        if (P.SettingsOpen) P.ToggleSettings();
+        for (int i = 0; i < 6; i++) await ToSignal(P.GetTree(), SceneTree.SignalName.PhysicsFrame);
+        StanceMode.Toggle();
+        Input.ActionPress(InputActions.HandLeft);
+        for (int i = 0; i < 30; i++) await ToSignal(P.GetTree(), SceneTree.SignalName.PhysicsFrame);
+        var circle = Grab();
+        SaveBoth(circle, "v72_main_playercam_star_circle.png");
+        GD.Print($"[v72-shot] stance={StanceMode.Current} charging={P.Caster.IsChargingHand(Hand.Left)} trace={P.Caster.SealOf(Hand.Left).StarTrace:0.00} circle={P.Caster.SealOf(Hand.Left).HandCircle} bank={ChargeLedger.SharedBank} build={GameTitle.Build}");
+        Input.ActionRelease(InputActions.HandLeft);
+    }
+
     async Task V70CircleShots()
     {
         var world = new Node3D { Name = "V70World" };

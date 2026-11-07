@@ -23,6 +23,11 @@ uniform float r_in = 0.62;          // glyph band, in UV radius (quad edge = 1.0
 uniform float r_out = 0.86;
 uniform float fade : hint_range(0.0, 1.0) = 1.0;
 uniform float stored_mark = 0.0;    // v7.1: >0.5 breaks the charge arc into dashes. A stored charge, not a live focus.
+uniform float inner_arc = 1.0;      // v7.2 hand circle: 0 hides the inner charge arc. Ground circles keep 1.
+uniform float star_mode = 0.0;      // v7.2: >0.5 draws the progressive star and reveals symbols along it.
+uniform float star_trace : hint_range(0.0, 1.0) = 0.0;
+uniform int star_points = 5;        // Geometric star. Not a charge count.
+uniform float show_notches = 0.0;   // Review proposal. Gameplay leaves this at 0.
 
 const float TAU_ = 6.28318530718;
 
@@ -55,6 +60,7 @@ void fragment() {
         if (luv.x >= 0.0 && luv.x <= 1.0)
             g = texture(atlas, (cr + luv) / vec2(float(atlas_cols), float(atlas_rows))).a;
     }
+    if (star_mode > 0.5 && a_static01 > star_trace) g = 0.0;
 
     // two thin rim lines (the gold seal), tinted toward the axis color
     float rim = smoothstep(0.018, 0.0, abs(r - (r_out + 0.05))) + smoothstep(0.012, 0.0, abs(r - (r_in - 0.04)));
@@ -81,7 +87,7 @@ void fragment() {
     // Full stroke is about 2*ring_w of the seal radius. At the gameplay camera (~4 m, fov 75) that is ~6 px at 1080p and ~4 px at 720p.
     float ring_w = 0.034;
     float track = smoothstep(ring_w, 0.0, abs(r - track_r));
-    float arc = track * step(a_static01, clamp(charge, 0.0, 1.0));
+    float arc = track * step(a_static01, clamp(charge, 0.0, 1.0)) * step(0.5, inner_arc);
     // Stored charge is a dashed arc. A live focus stays a solid arc. Shape, not color.
     if (stored_mark > 0.5) {
         float seg = fract(a_static01 * 5.0);
@@ -90,11 +96,37 @@ void fragment() {
     vec3 track_col = vec3(0.922, 0.937, 0.910); // #EBEFE8
     vec3 arc_col = mix(col, vec3(1.0), 0.35);
 
+    float starline = 0.0;
+    if (star_mode > 0.5 && star_trace > 0.001) {
+        int n = star_points < 3 ? 5 : (star_points > 7 ? 7 : star_points);
+        int hop = n == 5 ? 2 : 1;
+        float shown = star_trace * float(n);
+        for (int i = 0; i < 7; i++) {
+            if (i >= n || float(i) >= shown) break;
+            float t = clamp(shown - float(i), 0.0, 1.0);
+            float a0 = -1.570796 + TAU_ * float((i * hop) % n) / float(n);
+            float a1 = -1.570796 + TAU_ * float(((i + 1) * hop) % n) / float(n);
+            vec2 va = vec2(cos(a0), sin(a0)) * 0.38;
+            vec2 vb = vec2(cos(a1), sin(a1)) * 0.38;
+            vec2 ab = vb - va;
+            float span = max(length(ab), 0.0001);
+            float u = clamp(dot(p - va, ab) / (span * span), 0.0, t);
+            starline = max(starline, smoothstep(0.018, 0.0, length(p - (va + ab * u))));
+        }
+    }
+    float notches = 0.0;
+    if (show_notches > 0.5) {
+        float tick = abs(fract(a_static01 * 8.0) - 0.5);
+        notches = smoothstep(0.04, 0.0, tick) * smoothstep(0.03, 0.0, abs(r - 0.94));
+    }
+
     float a = (g * 0.45 + rim * 0.25 + cracks * 0.9) * fade * flick;
     a += track * 0.15 * fade;
     a += arc * 0.95 * fade;
     a += edge * 0.35 * fade;
-    ALBEDO = col * g * 0.45 + rimc * rim * 0.25 + track_col * track * 0.15 + arc_col * arc + stage_color.rgb * cracks;
-    EMISSION = arc_col * arc * (0.4 + charge) + col * g * 0.15;
+    a += starline * fade;
+    a += notches * 0.8 * fade;
+    ALBEDO = col * g * 0.45 + rimc * rim * 0.25 + track_col * track * 0.15 + arc_col * arc + stage_color.rgb * cracks + col * starline;
+    EMISSION = arc_col * arc * (0.4 + charge) + col * g * 0.15 + col * starline;
     ALPHA = clamp(a, 0.0, 1.0);
 }

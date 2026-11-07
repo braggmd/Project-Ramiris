@@ -217,6 +217,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     public override void _Ready()
     {
         AddToGroup("player");
+        Input.JoyConnectionChanged += (device, connected) => { if (!connected) { _joyHeld.Clear(); InputDevice.NoteDisconnect(); } };
         Health = GetNode<HealthComponent>("HealthComponent");
         Stamina = GetNode<StaminaComponent>("StaminaComponent");
         Energy = GetNode<RemirisEnergy>("RemirisEnergy");
@@ -511,6 +512,12 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         if (e is InputEventJoypadButton jb && !jb.IsEcho())
         {
             if (jb.Pressed) _joyHeld.Add(jb.ButtonIndex); else _joyHeld.Remove(jb.ButtonIndex);
+            if (InputDevice.NeedsRearm && (jb.Pressed || !jb.Pressed))
+            {
+                if (!jb.Pressed) _joyHeld.Remove(jb.ButtonIndex);
+                GetViewport().SetInputAsHandled();
+                return;
+            }
             if (jb.Pressed)
             {
                 if (jb.ButtonIndex == JoyButton.DpadLeft) _padLeft++;
@@ -597,6 +604,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     // ------------------------------------------------------------------ frame
     public override void _PhysicsProcess(double delta)
     {
+        InputDevice.TickRearm(_joyHeld.Count == 0);
         float d = (float)delta;
         LastMessageAge += d;
         if (!Mathf.IsEqualApprox((float)Engine.TimeScale, DebugSettings.TimeScale) && !Remiris.Feedback.Hitstop.Active)

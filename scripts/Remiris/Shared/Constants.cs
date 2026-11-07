@@ -426,7 +426,16 @@ public static class Constants
     public const float DawnlightBeamHeavy = 32f;    // PROTOTYPE damage for the charged beam.
     public const float DawnlightExplosionRadius = 1.6f; // PROTOTYPE m. Small impact burst on the heavy beam only.
     public const float DawnlightExplosionDamage = 10f;  // PROTOTYPE. Not canon.
-    public const float ChargeBankSeconds = 5f;      // PROTOTYPE s. A stored Ramiri charge stays whole this long.
-    public const float RamiriDrainSeconds = 4f;     // PROTOTYPE s. After that, the stored charge reaches zero this fast. Not a user-approved curve. Playtest key cast.ramiri_drain_seconds.
+    public const float ChargeBankSeconds = 5f;      // PROTOTYPE s. The v7.1 store clock. The v7.2 ledger uses ChargeStoreHold instead.
+    public const float RamiriDrainSeconds = 4f;     // PROTOTYPE s. The v7.1 drain. The v7.2 ledger uses ChargeStoreDrain.
+    public const float ChargeFillSeconds = 0.7f;    // PROTOTYPE s. One completed fill. Old 8 s dual pool × 0.70 / 8. No extra 15% cut.
+    public const int ChargeBankMax = 8;             // Shared stored charges. Each hand also has one live slot that is not part of this cap.
+    public const float ChargeStoreHold = 6f;        // PROTOTYPE s. Stored charges stay whole this long, then drain.
+    public const float ChargeStoreDrain = 5f;       // PROTOTYPE s. Gradual drain of the shared store after the hold.
+    public const int ChargeCostSingleLight = 2;
+    public const int ChargeCostSingleHeavy = 3;
+    public const int ChargeCostDualLight = 4;
+    public const int ChargeCostDualHeavyMin = 6;    // Inclusive. Per-power values inside this range are not approved.
+    public const int ChargeCostDualHeavyMax = 10;
     public const float FlashStepMax = 5f;           // PROTOTYPE m. Flash Step travel cap. Not an aimed-teleport cap. Playtest key cast.flash_step_max.
 }

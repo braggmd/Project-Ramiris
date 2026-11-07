@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Remiris.Core;
+using Remiris.Player;
 
 namespace Remiris.UI;
 
@@ -126,6 +127,11 @@ public partial class SettingsMenu : CanvasLayer
     /// <summary>v5.6: Framer's settings mock v1.1 (Controls): mouse / controller sensitivity, invert Y (mouse / controller), the
     /// stealth note; then the gameplay options and the rebind list below.</summary>
     public Label ControlsNote { get; private set; }
+    public Button StanceButton { get; private set; }
+    public Button GlyphButton { get; private set; }
+    public Label BindingNotice { get; private set; }
+    static string StanceLabel() => StanceMode.Current == StanceMode.Mode.Combat ? "Stance: Combat" : "Stance: Normal";
+    static string GlyphLabel() => "Glyphs: " + InputDevice.GlyphOverride;
     void BuildControls(VBoxContainer p)
     {
         Slider(p, "mouse_sens", "Mouse sensitivity", "Mouse look speed (x0.25 - x3). Separate from the controller.", GameOptions.SensMin, GameOptions.SensMax, 0.05f, () => GameOptions.MouseSens, v => GameOptions.MouseSens = v, v => $"{v:0.00}");
@@ -134,6 +140,25 @@ public partial class SettingsMenu : CanvasLayer
         Toggle_(p, "invert_pad", "Invert Y (controller)", "Stick up looks down.", () => GameOptions.InvertYPad, v => GameOptions.InvertYPad = v);
         ControlsNote = UiKit.Text("Stealth: hold Left Ctrl / RB (R1); double tap = crouch; tap while charging = cancel. Full prompt map: HUD kit v3.2.", 18, UiKit.Muted);
         p.AddChild(ControlsNote);
+        StanceButton = UiKit.MenuButton(StanceLabel(), new Vector2(280, 50), 16);
+        StanceButton.Pressed += () => { StanceMode.Toggle(); StanceButton.Text = StanceLabel(); };
+        Row(p, "Stance", StanceMode.ProposedBinding + " Normal sheaths. Combat readies the melee prototype and does not swing.", StanceButton);
+        GlyphButton = UiKit.MenuButton(GlyphLabel(), new Vector2(280, 50), 16);
+        GlyphButton.Pressed += () =>
+        {
+            var next = InputDevice.GlyphOverride switch
+            {
+                InputDevice.GlyphChoice.Auto => InputDevice.GlyphChoice.PlayStation,
+                InputDevice.GlyphChoice.PlayStation => InputDevice.GlyphChoice.Xbox,
+                InputDevice.GlyphChoice.Xbox => InputDevice.GlyphChoice.Generic,
+                _ => InputDevice.GlyphChoice.Auto,
+            };
+            InputDevice.SetGlyphOverride(next);
+            GlyphButton.Text = GlyphLabel();
+        };
+        Row(p, "Button glyphs", "Auto follows the last intentional device. XInput is not treated as an Xbox pad. A manual choice only changes art.", GlyphButton);
+        BindingNotice = UiKit.Text(InputBindings.Notice, 16, UiKit.Muted);
+        p.AddChild(BindingNotice);
         Header(p, "GAMEPLAY");
         foreach (var d in GameSettings.Defs)
         {
