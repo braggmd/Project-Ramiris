@@ -6,7 +6,7 @@ using Remiris.Core;
 namespace Remiris.UI;
 
 /// <summary>v5.6 New Game difficulty pick on Framer's three-plate panel: HARSH (default) / EASIER / RESERVED (disabled, held
-/// for a third setting). ← → choose, E / Circle·B confirm, Esc / Cross·A back (v6.2.4 Oriid). Can be changed any time in Settings.</summary>
+/// for a third setting). ← → choose, E / Cross·A confirm, Esc / Circle·B back (v7.1 Oriid). Can be changed any time in Settings.</summary>
 public partial class DifficultyPicker : Control
 {
     public static readonly (string title, string body, Difficulty? diff)[] Plates =
@@ -56,7 +56,7 @@ public partial class DifficultyPicker : Control
             hb.AddChild(b); PlateButtons.Add(b);
         }
         vb.AddChild(UiKit.Text("Can be changed any time in Settings", 22, UiKit.Muted, false, HorizontalAlignment.Center));
-        vb.AddChild(UiKit.Text("← → choose  ·  E / A confirm  ·  Esc / B back", 20, UiKit.GoldDim, false, HorizontalAlignment.Center));
+        vb.AddChild(UiKit.Text("← → choose  ·  Cross / A confirm  ·  Circle / B / Esc back", 20, UiKit.GoldDim, false, HorizontalAlignment.Center));
         Restyle();
     }
 

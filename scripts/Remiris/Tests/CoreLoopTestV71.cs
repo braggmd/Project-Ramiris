@@ -3,6 +3,7 @@ using Godot;
 using JoyAxisE = Godot.JoyAxis;
 using JoyButtonE = Godot.JoyButton;
 using Remiris.Core;
+using Remiris.UI;
 using Remiris.Field;
 using Remiris.Shared;
 using Remiris.Tuning;
@@ -517,6 +518,147 @@ public partial class CoreLoopTest
         Check(headClear && realFloor && overCover && childEye < adultEye - 0.25f && childEye > 0.6f,
             "v7.1 Aim starts at the head. The floor under the feet is not the target. A low cover does not block a head-height sight line. A child head is lower. A real floor ahead still counts",
             $"adult={adultEye:0.00} child={childEye:0.00} far={far} floorHit={c.LastEyeHit} over={overCover} realFloor={realFloor}", "powers");
+
+        ReleaseAll();
+        ZeroPad();
+        c.AbortCast();
+        if (P.Embodied.Active) P.EndEmbodied();
+        if (P.Hud.Picker.IsOpen) P.Hud.Picker.Close();
+        await Frames(2);
+        c.SetHands(Polarity.Thermal, Polarity.Kinetic);
+        P.PadCycleReversed = false;
+        P.Energy.DebugRefill();
+        casts = c.CastsFired;
+        int spareWheel = P.Energy.SpareMagazines;
+        await JoyBtn(JoyButtonE.LeftShoulder, true);
+        await Frames(2);
+        int hover0 = P.Hud.Picker.Hovered;
+        bool wheelOpen = P.Hud.Picker.IsOpen && hover0 < 0;
+        await JoyBtn(JoyButtonE.DpadLeft, true);
+        await JoyBtn(JoyButtonE.DpadLeft, false);
+        await Frames(2);
+        bool leftHand = wheelOpen && c.SelectedFor(Hand.Left) == Polarity.Luminous && c.SelectedFor(Hand.Right) == Polarity.Kinetic
+                        && P.Hud.Picker.Hovered == hover0 && P.Hud.Picker.IsOpen && c.CastsFired == casts;
+        await JoyBtn(JoyButtonE.DpadRight, true);
+        await JoyBtn(JoyButtonE.DpadRight, false);
+        await Frames(2);
+        bool rightHand = leftHand && c.SelectedFor(Hand.Right) == Polarity.Thermal && c.SelectedFor(Hand.Left) == Polarity.Luminous
+                         && P.Hud.Picker.Hovered == hover0 && c.CastsFired == casts;
+        await JoyBtn(JoyButtonE.DpadUp, true);
+        await JoyBtn(JoyButtonE.DpadUp, false);
+        await Frames(2);
+        bool noMag = rightHand && P.Energy.SpareMagazines == spareWheel && c.CastsFired == casts && P.Hud.Picker.IsOpen;
+        P.Hud.Picker.Point(PolarityPicker.DirectionOf(Elements.WheelIndex(Polarity.Aqua)));
+        await Frames(2);
+        bool hoverApart = P.Hud.Picker.MarkedHover == Elements.WheelIndex(Polarity.Aqua)
+                          && P.Hud.Picker.MarkedLeftSlot == Elements.WheelIndex(Polarity.Luminous)
+                          && P.Hud.Picker.MarkedRightSlot == Elements.WheelIndex(Polarity.Thermal);
+        await HoldAxis(JoyAxisE.TriggerRight, 3);
+        await HoldAxis(JoyAxisE.TriggerRight, 0);
+        await Frames(2);
+        bool triggerRight = hoverApart && c.SelectedFor(Hand.Right) == Polarity.Aqua && c.SelectedFor(Hand.Left) == Polarity.Luminous
+                            && c.CastsFired == casts && P.Hud.Picker.IsOpen;
+        c.SetHands(Polarity.Luminous, Polarity.Luminous);
+        await Frames(2);
+        P.Hud.Picker.RefreshMarks();
+        float sameGap = P.Hud.Picker.MarkedLeftAt.DistanceTo(P.Hud.Picker.MarkedRightAt);
+        bool samePower = P.Hud.Picker.MarkedLeftSlot == P.Hud.Picker.MarkedRightSlot
+                         && P.Hud.Picker.MarkedLeftSlot == Elements.WheelIndex(Polarity.Luminous)
+                         && P.Hud.Picker.MarksShowBothWords && sameGap > 40f
+                         && P.Hud.Picker.MarkedHover == Elements.WheelIndex(Polarity.Aqua);
+        c.SetHands(Polarity.Luminous, Polarity.Gravitational);
+        await Frames(2);
+        P.Hud.Picker.RefreshMarks();
+        bool mixedPower = P.Hud.Picker.MarkedLeftSlot == Elements.WheelIndex(Polarity.Luminous)
+                          && P.Hud.Picker.MarkedRightSlot == Elements.WheelIndex(Polarity.Gravitational)
+                          && P.Hud.Picker.MarkedLeftSlot != P.Hud.Picker.MarkedRightSlot
+                          && P.Hud.Picker.MarksShowBothWords
+                          && P.Hud.Picker.MarkedHover == Elements.WheelIndex(Polarity.Aqua);
+        await JoyBtn(JoyButtonE.LeftShoulder, false);
+        await Frames(3);
+        bool closedQuiet = !P.Hud.Picker.IsOpen && c.CastsFired == casts && c.SelectedFor(Hand.Left) == Polarity.Luminous
+                           && c.SelectedFor(Hand.Right) == Polarity.Gravitational;
+        Check(noMag && triggerRight && samePower && mixedPower && closedQuiet
+              && Remiris.UI.RemirisHud.HelpPad.Contains("including while that wheel is open"),
+            "v7.1 With the power wheel open, D-pad left cycles the left hand and D-pad right the right hand. Hover stays put. Triggers still assign. Same-power badges stay apart",
+            $"left={leftHand} right={rightHand} mag={noMag} hover={hoverApart} trigger={triggerRight} same={samePower} gap={sameGap:0.0} mixed={mixedPower} closed={closedQuiet}", "input");
+
+        c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
+        P.Energy.DebugRefill();
+        casts = c.CastsFired;
+        await Tap(InputActions.Embodied);
+        var embBefore = P.Embodied.Element;
+        await JoyBtn(JoyButtonE.LeftShoulder, true);
+        await Frames(2);
+        await JoyBtn(JoyButtonE.DpadLeft, true);
+        await JoyBtn(JoyButtonE.DpadLeft, false);
+        await JoyBtn(JoyButtonE.DpadRight, true);
+        await JoyBtn(JoyButtonE.DpadRight, false);
+        await Frames(2);
+        bool embRefused = P.Hud.Picker.IsOpen && P.Embodied.Active && P.Embodied.Element == embBefore
+                          && c.SelectedFor(Hand.Left) == embBefore && c.SelectedFor(Hand.Right) == embBefore
+                          && c.CastsFired == casts;
+        P.Hud.Picker.Point(PolarityPicker.DirectionOf(Elements.WheelIndex(Polarity.Luminous)));
+        await Frames(1);
+        await HoldAxis(JoyAxisE.TriggerRight, 3);
+        await HoldAxis(JoyAxisE.TriggerRight, 0);
+        await Frames(2);
+        bool embRetarget = embRefused && P.Embodied.Element == Polarity.Luminous
+                           && c.SelectedFor(Hand.Left) == Polarity.Luminous && c.SelectedFor(Hand.Right) == Polarity.Luminous
+                           && c.CastsFired == casts;
+        await JoyBtn(JoyButtonE.LeftShoulder, false);
+        await Frames(3);
+        if (P.Embodied.Active) P.EndEmbodied();
+        await Frames(2);
+        bool embRestored = !P.Embodied.Active && c.SelectedFor(Hand.Left) == Polarity.Luminous
+                           && c.SelectedFor(Hand.Right) == Polarity.Electrostatic && c.CastsFired == casts;
+        Check(embRetarget && embRestored,
+            "v7.1 The open wheel does not put a foreign power on one hand while embodied. A trigger pick retargets both hands, and exit restores the pair",
+            $"refused={embRefused} retarget={embRetarget} restored={embRestored} element={P.Embodied.Element}", "powers");
+
+        int jumps = P.Movement.JumpCount;
+        float feetY = P.GlobalPosition.Y;
+        if (P.PauseOpen) P.PauseUi.Close();
+        P.PauseUi.Open();
+        await Frames(2);
+        P.PauseUi.QuitToTitle.EmitSignal(BaseButton.SignalName.Pressed);
+        await Frames(2);
+        int quits = P.PauseUi.DesktopQuits;
+        await JoyBtn(JoyButtonE.A, true);
+        await Frames(2);
+        await JoyBtn(JoyButtonE.A, false);
+        await Frames(2);
+        bool stayOnce = P.PauseUi.IsOpen && !P.PauseUi.ConfirmOpen && P.PauseUi.DesktopQuits == quits;
+        await JoyBtn(JoyButtonE.B, true);
+        await Frames(2);
+        await JoyBtn(JoyButtonE.B, false);
+        await Frames(4);
+        bool pauseBack = !P.PauseOpen && P.Movement.JumpCount == jumps && P.GlobalPosition.Y < feetY + 0.35f;
+        if (!P.SettingsOpen) P.ToggleSettings();
+        await Frames(2);
+        bool hint = P.SettingsOpen && Remiris.UI.SettingsMenu.PadHint.Contains("Cross / A confirms")
+                    && Remiris.UI.SettingsMenu.PadHint.Contains("Circle / B / Esc back");
+        await JoyBtn(JoyButtonE.A, true);
+        await Frames(2);
+        await JoyBtn(JoyButtonE.A, false);
+        await Frames(2);
+        bool confirmStays = P.SettingsOpen && P.Movement.JumpCount == jumps;
+        await JoyBtn(JoyButtonE.B, true);
+        await Frames(2);
+        await JoyBtn(JoyButtonE.B, false);
+        await Frames(4);
+        bool settingsBack = !P.SettingsOpen && P.Movement.JumpCount == jumps && P.GlobalPosition.Y < feetY + 0.35f;
+        await JoyBtn(JoyButtonE.A, true);
+        await Frames(3);
+        await JoyBtn(JoyButtonE.A, false);
+        await Frames(8);
+        bool stillJumps = P.Movement.JumpCount == jumps + 1;
+        await Place(new Vector3(P.GlobalPosition.X, 0.05f, P.GlobalPosition.Z), P.Rotation.Y, 4);
+        GameSettings.ResetDefaults();
+        Check(stayOnce && pauseBack && hint && confirmStays && settingsBack && stillJumps
+              && PadMap.MenuConfirm == JoyButtonE.A && PadMap.MenuBack == JoyButtonE.B && PadMap.MenuConfirm != JoyButtonE.X,
+            "v7.1 Menus: Cross / A confirms and Circle / B backs out. Closing does not jump. Cross still jumps outside a menu, and it is not Xbox X",
+            $"stay={stayOnce} pause={pauseBack} hint={hint} confirmStays={confirmStays} settings={settingsBack} jump={stillJumps} y={P.GlobalPosition.Y:0.00}", "input");
 
         bool linesOff = !DebugSettings.SightLines;
         P.DebugUi.SetSightLines(true);

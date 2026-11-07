@@ -21,7 +21,8 @@ namespace Remiris.Core;
 ///   L1 + Triangle, only while the power wheel is held open = inventory
 ///   R1 + Triangle = embodiment toggle
 /// Keyboard is unchanged: Left Ctrl = stealth key, T = lock-on, C = crouch, R = power wheel, F = embodied, Tab = inventory, G / MMB = polarity swap, Z = hotkey wheel.
-/// v6.2.4 menus: Circle/Xbox B = confirm, Cross/Xbox A = back (PadMap.MenuConfirm / MenuBack). Jump stays A.
+/// v7.1 menus: PlayStation Cross / Xbox A = confirm, Circle / Xbox B = back (PadMap.MenuConfirm / MenuBack).
+/// Cross is the south button (JoyButton.A), not Xbox X. Jump stays Cross / A. Dodge stays Circle / B.
 /// </summary>
 public static class PadMap
 {
@@ -37,9 +38,10 @@ public static class PadMap
     /// <summary>Buttons deliberately left free until Oriid assigns them.</summary>
     public static readonly JoyButton[] Unbound = { };
 
-    /// <summary>v6.2.4 (Oriid via Duke Nov 5): Circle / Xbox B = confirm/enter; Cross / Xbox A = back. Every menu.</summary>
-    public const JoyButton MenuConfirm = JoyButton.B;   // PS Circle / Xbox B
-    public const JoyButton MenuBack = JoyButton.A;       // PS Cross / Xbox A
+    /// <summary>v7.1 (Oriid t254u): PlayStation Cross / Xbox A confirms. Circle / Xbox B backs out. Menus only.
+    /// Cross is JoyButton.A, the same south button as jump. It is not JoyButton.X (Xbox X / PlayStation Square).</summary>
+    public const JoyButton MenuConfirm = JoyButton.A;   // PS Cross / Xbox A
+    public const JoyButton MenuBack = JoyButton.B;       // PS Circle / Xbox B
 
     public static bool IsMenuConfirm(InputEvent e) =>
         e is InputEventJoypadButton jb && jb.Pressed && !jb.IsEcho() && jb.ButtonIndex == MenuConfirm;
@@ -61,7 +63,7 @@ public static class PadMap
         ApplyMenuButtons();
     }
 
-    /// <summary>Swap Godot's default ui_accept / ui_cancel joypad buttons to Oriid's Circle=confirm, Cross=back.</summary>
+    /// <summary>Joypad ui_accept is Cross / A. ui_cancel is Circle / B. Keyboard accept and cancel are left alone.</summary>
     public static void ApplyMenuButtons()
     {
         void Bind(string action, JoyButton btn)

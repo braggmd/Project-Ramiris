@@ -420,7 +420,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         }
         bool menuBack = e.IsActionPressed(InputActions.ReleaseMouse) || (MenuOpen || TuningStation.Active != null) && PadMap.IsMenuBack(e);
         if (menuBack)
-        {   // v5.6: Esc / Start = back out of a panel, else Pause. v6.2.10: Cross / A backs out of a menu too (it still jumps when no menu is open).
+        {   // Esc / Start backs out of a panel, else Pause. In a menu, Circle / B backs out. Cross / A confirms and still jumps only outside a menu.
             if (SettingsOpen) ToggleSettings();
             else if (TuningOpen) { TuningUi.Close(); if (CanCapture) Input.MouseMode = Input.MouseModeEnum.Captured; }
             else if (DebugMenuOpen) ToggleDebugMenu();
@@ -463,7 +463,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
                 var pick = Hud.Picker.Close();
                 if (clicked || _wheelHotkeyed || _suppressWheelSelect) pick = null;   // clicks / hotkey / inventory chord already handled; releasing L1 just closes
                 _wheelHotkeyed = false;
-                if (pick.HasValue && !Caster.Select(pick.Value, _pickerHand)) Post($"{Elements.Name(pick.Value)} is locked");
+                if (pick.HasValue && !(Embodied.Active ? PutPowerInHand(pick.Value, _pickerHand) : Caster.Select(pick.Value, _pickerHand))) Post($"{Elements.Name(pick.Value)} is locked");
                 else if (pick.HasValue) Remiris.Audio.AudioHooks.Play("polarity_select");
             }
             _suppressWheelSelect = false;
@@ -785,7 +785,8 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         int left = _padLeft, right = _padRight, up = _padUp;
         _padLeft = _padRight = _padUp = 0;
         if (blocked) return;
-        // An open wheel still uses left/right as previous/next. That is navigation, not a hand change.
+        // The hotkey wheel still steps its highlight. The power wheel does not: D-pad left changes the left
+        // hand's power and D-pad right the right hand's, the same as when the wheel is closed.
         if (hkWheel && Hud?.Hotkeys != null)
         {
             for (int i = 0; i < right; i++) Hud.Hotkeys.Step(PadCycleSign);
@@ -794,8 +795,15 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         }
         if (Hud?.Picker != null && Hud.Picker.IsOpen)
         {
-            for (int i = 0; i < right; i++) Hud.Picker.Step(PadCycleSign);
-            for (int i = 0; i < left; i++) Hud.Picker.Step(-PadCycleSign);
+            if (!PowersAllowed || (left == 0 && right == 0)) return;
+            if (Embodied.Active)
+            {
+                Post($"Only {Elements.Name(Embodied.Element)} can cast");
+                return;
+            }
+            int wheelStep = PadCycleSign;
+            for (int i = 0; i < left; i++) Caster.CyclePair(wheelStep, Hand.Left);
+            for (int i = 0; i < right; i++) Caster.CyclePair(wheelStep, Hand.Right);
             return;
         }
         if (up > 0) UseMagazineFromPad(up);
@@ -942,7 +950,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     }
 
     static readonly string[] GatedWhileMenu = { InputActions.HandLeft, InputActions.HandRight, InputActions.Dodge, InputActions.Duck, InputActions.Use, InputActions.Embodied,
-        InputActions.PairNext, InputActions.PairPrev, InputActions.PolaritySide, InputActions.LockOn };
+        InputActions.PairNext, InputActions.PairPrev, InputActions.PolaritySide, InputActions.LockOn, InputActions.Jump };
 
     // ------------------------------------------------------------------ Kinetic barge / Gravitational push
     /// <summary>Props the player walks into get shoved (PlayerPushForce, x4 heavy under Draw/Gravitational Embodied).</summary>

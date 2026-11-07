@@ -328,6 +328,15 @@ public partial class PlayerController
     public bool PutPowerInHand(Polarity p, Hand h)
     {
         if (!PowersAllowed) { ChildRefuse(); return false; }
+        if (Embodied != null && Embodied.Active)
+        {
+            // A wheel pick retargets the buff. Both hands show that power. One hand does not keep a foreign selection.
+            if (!Caster.Assign(p, Caster.PrimaryHand)) return false;
+            Caster.ApplyEmbodiment(Embodied.Element, end: false);
+            if (Inventory.TwoHandedEquipped) Inventory.TwoHand(Inventory.TwoHandFrom ?? SlotOf(h));
+            if (HeldIn(h) != null && !Inventory.Unequip(SlotOf(h))) { Post(Inventory.LastFail); }
+            return Caster.SelectedFor(Hand.Left) == Embodied.Element && Caster.SelectedFor(Hand.Right) == Embodied.Element;
+        }
         if (!Caster.Assign(p, h)) return false;
         if (Inventory.TwoHandedEquipped) Inventory.TwoHand(Inventory.TwoHandFrom ?? SlotOf(h));
         if (HeldIn(h) != null && !Inventory.Unequip(SlotOf(h))) { Post(Inventory.LastFail); }

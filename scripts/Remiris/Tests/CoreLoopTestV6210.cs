@@ -262,7 +262,7 @@ public partial class CoreLoopTest
         TitleScreen.DryRun = false;
         GetTree().Paused = false;
         Check(named && dialog && stayed && desktop,
-            "v6.2.10 Quit Session opens Stay / Quit to Title / Quit to Desktop, focuses Stay, and Cross/back dismisses the dialog without quitting",
+            "v6.2.10 Quit Session opens Stay / Quit to Title / Quit to Desktop, focuses Stay, and Circle / B dismisses the dialog without quitting",
             $"named={named} dialog={dialog} stayed={stayed} desktop={desktop}", "debug");
     }
 
@@ -378,7 +378,7 @@ public partial class CoreLoopTest
         await Frames(1);
         bool tabShut = !P.InventoryOpen;
         Check(cross && esc && tabOpen && tabShut,
-            "v6.2.11 Inventory back reaches the player: Cross and Esc close it, and Tab still toggles it",
+            "v6.2.11 Inventory back reaches the player: Circle / B and Esc close it, and Tab still toggles it",
             $"cross={cross} esc={esc} tab open={tabOpen} tab shut={tabShut}", "input");
 
         // Held trigger across a station exit and an inventory exit must not start a cast. The prompt names the real back buttons.
@@ -388,7 +388,7 @@ public partial class CoreLoopTest
         station.Enter(P);
         await Frames(2);
         string promptText = station.PromptText;
-        bool prompt = promptText.Contains("Cross / A / E / Esc back") && !promptText.Contains("B / E");
+        bool prompt = promptText.Contains("Circle / B / E / Esc back") && !promptText.Contains("Cross / A / E");
         Input.ActionPress(InputActions.HandRight);
         await Frames(6);
         bool quietIn = !c.IsCharging;
@@ -412,7 +412,7 @@ public partial class CoreLoopTest
         Input.ActionRelease(InputActions.HandLeft);
         await Frames(3);
         Check(prompt && quietIn && noCast && stayedQuiet && recast && menuQuiet,
-            "v6.2.11 Leaving a tuning station or inventory while a trigger is held does not start a cast; the dial back prompt is Cross / A / E / Esc",
+            "v6.2.11 Leaving a tuning station or inventory while a trigger is held does not start a cast; the dial back prompt is Circle / B / E / Esc",
             $"prompt={prompt} text='{promptText}' in={quietIn} exit={noCast} after release={stayedQuiet} recast={recast} menu={menuQuiet}", "input");
 
         P.LoadDefaultPowerHotkeys();
@@ -483,12 +483,15 @@ public partial class CoreLoopTest
         await JoyBtn(Godot.JoyButton.DpadRight, false);
         await Frames(2);
         int hov = P.Hud.Picker.Hovered;
+        var stepped = c.SelectedFor(Hand.Right);
+        var leftKept = c.SelectedFor(Hand.Left);
         await JoyBtn(Godot.JoyButton.LeftShoulder, false);
         await Frames(3);
-        bool picked = openedInv && hov >= 0 && c.SelectedFor(Hand.Right) == PolarityPicker.ElementAt(hov) && c.SelectedFor(Hand.Right) != start;
+        bool picked = openedInv && hov < 0 && stepped == Polarity.Luminous && stepped != start && leftKept == Polarity.Thermal
+                      && c.SelectedFor(Hand.Right) == stepped && c.SelectedFor(Hand.Left) == leftKept;
         Check(picked,
-            "v6.2.11 After L1+Triangle opens inventory, the next power-wheel release still selects its wedge",
-            $"inv={openedInv} hover={hov} {start} -> {c.SelectedFor(Hand.Right)}", "input");
+            "v7.1 After L1+Triangle opens inventory, the next wheel's D-pad right changes the right hand and the release does not apply a second wedge",
+            $"inv={openedInv} hover={hov} {start} -> {c.SelectedFor(Hand.Right)} left={c.SelectedFor(Hand.Left)}", "input");
 
         ReleaseAll();
         P.CombatOverride = null;

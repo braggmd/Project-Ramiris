@@ -13,6 +13,8 @@ Embodiment equips the embodied power on both hands for the duration. The slots, 
 
 A single charging hand's floor ring is that hand's power. It is not the other hand's color. When both hands charge, the larger ring is the hand that started first, and the smaller ring is the other hand. That order is not pinned to the left hand. If both started on the same frame, the left ring is still the drawing slot until that tie is decided.
 
+The power wheel draws a LEFT badge and a RIGHT badge on the powers those hands have. They are not the hover wedge. If both hands have the same power, both words stay on that wedge, apart from each other. D-pad left cycles the left hand and D-pad right the right hand while the wheel is open, one step per press. It does not move the hover, cast, or install a magazine. While embodied, that D-pad does not put a different power on one hand. A trigger pick still retargets the buff, and both hands follow it.
+
 ## Historical four-slot audit
 
 The remote history starts at `b19ca1f` (v6.2.5 initial import). There is no older commit on `origin`. Everything below is in that import and still present at `93f9339`, the last commit before the v7 router (`4455915`).
@@ -39,13 +41,9 @@ Questions, not wired:
 2. Aqua heal-touch, wall, and bubble do not appear in any commit, method, ability row, or README from `b19ca1f` through `93f9339`. The only Aqua cast in that history is the spray, Douse. Tide is an embodied placeholder. Was heal-touch / wall / bubble ever built, or only remembered? If it should replace the spray, which of the four slots does each one occupy, and is the spray retired? Until that is answered, Douse stays the solo and the spray is not treated as a second restored move.
 3. For Hoarfrost, Pyre, Draw, and Thrum, the old light/heavy difference is the family partner, not the power alone. Which partner, if any, should a self-dual or a still-held dual use? Wiring Mist cloud, Thermal explosion, Recoil burst, or Gravity collapse onto an own-power slot would fire them without that partner.
 
-Charge model requested 4:59 PM, not implemented. The current charge is one continuous focus per hand: light at or under 1.5s, single cap 3s, dual cap 4s per hand, dual heavy when the pool passes 3s, a full cap banks, the bank stays whole 5s, then it drains over `cast.ramiri_drain_seconds` (default 4s). Those numbers stay. The request is short repeated fill cycles that accumulate discrete charges, with an example of "8+2 total charges". Each hand's existing circle is the conceptual bar. No new HUD bars.
+Charge model, clarified and still not implemented. Each hand fills on its own. The picture is 8 stored charges plus 1 live charge on that hand, shown on the existing circle, not a new bar. The stored charge holds for 6 seconds, then drains over 5 seconds. Each hand's fill is 70% of its current duration, and the overall fill is 15% shorter. The live build is still one continuous focus: light at or under 1.5s, single cap 3s, dual cap 4s per hand, dual heavy when the pool passes 3s, bank at a full cap, 5s whole, then drain over 4s.
 
-4. Is one charge a completed short fill on one hand, and does "8+2" mean eight on one hand plus two on the other? Or eight on the pair, plus two for using the second hand?
-5. What completes one fill: a fixed short hold, a tap, or a rhythm? What is that duration? A release before it completes — does it keep a partial charge, or drop the cycle?
-6. "Adding two charging hands increases charge time." Does the second hand make each fill finish faster, or does the cast need more time before it fires?
-7. "Keep the delay the drain of power but have the time increased by a second." Which clock gains one second: the 5s before a stored charge starts draining, or the drain itself (now 4s)? Is that one second the whole drain change, separate from the pip counts?
-8. Does a pip spend energy when it completes, or only the cast at the end? Does a full pip bar replace the Ramiri store, and do the 1.5s / 3s / 4s gates become pip counts? Until those are answered, the continuous timer stays.
+Still unresolved, so none of those new numbers are in the build: how the 70% hand time and the 15% overall shortening combine, what they are a percent of, whether a pip spends energy when it completes or only the cast does, and which of the 1.5s / 3s / 4s gates become pip counts. No costs were inferred from the note.
 
 Not claimed: a physical controller, Windows, or that the sight lines prove AI behavior.
 
@@ -73,7 +71,7 @@ HUD scales with the viewport (and shrinks so the power cards stay on a narrow fr
 ## v6.2.4 live tuning + Oriid rulings (Nov 5 via Duke)
 - Live tuning: `LiveTuning` + `res://tuning/tuning_defaults.json`, F2 Tuning panel, 5 Muster Yard world stations (parry dial / wall-stick lever / heavy-threshold slider / mud weight / hub stamina pillar). File watcher, export with header+source tags+clipboard, A/B presets, amber changed rows. Class renamed `LiveTuning` (namespace was `Remiris.Tuning`).
 - **Default launch = borderless fullscreen** (`GameOptions.WindowMode = 1`, project.godot `window/size/mode=2` + `borderless=true`).
-- **Controller menus:** Circle / Xbox **B** = confirm/enter; Cross / Xbox **A** = back (`PadMap.MenuConfirm` / `MenuBack`; remaps `ui_accept` / `ui_cancel`). Jump stays A. Applies to Pause, Settings, Skills, Save slots, Difficulty picker, and any Control using ui_accept/cancel.
+- **Controller menus (v7.1):** PlayStation Cross / Xbox **A** = confirm; Circle / Xbox **B** = back (`PadMap.MenuConfirm` / `MenuBack`; remaps `ui_accept` / `ui_cancel`). Cross is the south button, not Xbox X (that stays Square / delete). Jump stays Cross / A. Dodge stays Circle / B. Applies to Pause, Settings, Skills, Save slots, Difficulty picker, and any Control using ui_accept/cancel.
 - **TN-2 / WS-2 (Oriid):** Test Grounds + tuning stations stay Oriid's quick test access for now — **no player lock**. `LiveTuning.StationsVisibleInTestGrounds = true` (easy to gate later). Separate player test ground later.
 - **WS-4 (Oriid):** Dead Space-style hologram look for now — translucent/emissive blue-cyan placeholder meshes (not brass/wood). Forms/sizes/labels kept from the sample spec so Framer art drops in cleanly.
 - Do **not** init git (Oriid hasn't approved item 5). Prefer report ready-to-package; packaging waits on Oriid/GW unless tests green and brief says ship.

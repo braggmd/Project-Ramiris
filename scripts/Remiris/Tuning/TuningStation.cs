@@ -397,7 +397,7 @@ public partial class TuningStation : Node3D
         if (Active != null && Active != this) Active.Exit();
         _engaged = p; Active = this;
         LiveTuning.VisitWing(Wing);
-        _prompt.Text = "A/D or D-pad step · hold ramp · Shift x5 · Backspace reset · Cross / A / E / Esc back";
+        _prompt.Text = "A/D or D-pad step · hold ramp · Shift x5 · Backspace reset · Circle / B / E / Esc back";
         _prompt.Visible = true;
         _savedYaw = p.Rotation.Y;
         _savedPitch = p.Cam?.Pitch ?? 0f;

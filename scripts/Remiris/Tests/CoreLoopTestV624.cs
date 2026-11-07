@@ -159,16 +159,18 @@ public partial class CoreLoopTest
             $"parry={Remiris.AI.StealthTuning.ParryWindow} stick={LiveTuning.WallStickTime} mudMult={LiveTuning.MudSlowMult} regen={LiveTuning.StaminaRegen}", "debug");
 
 
-        // Oriid via Duke Nov 5: borderless default; Circle/B confirm, Cross/A back; Test Grounds unlocked for Oriid
+        // v7.1 t254u: Cross / Xbox A confirms, Circle / Xbox B backs out. Cross is not Xbox X.
         GameOptions.ResetDefaults();
         bool borderlessDefault = GameOptions.WindowMode == 1 && GameOptions.WindowModes[1] == "Borderless";
         PadMap.ApplyMenuButtons();
-        bool menuBtns = PadMap.MenuConfirm == Godot.JoyButton.B && PadMap.MenuBack == Godot.JoyButton.A
-            && InputMap.ActionGetEvents("ui_accept").OfType<InputEventJoypadButton>().Any(e => e.ButtonIndex == Godot.JoyButton.B)
-            && InputMap.ActionGetEvents("ui_cancel").OfType<InputEventJoypadButton>().Any(e => e.ButtonIndex == Godot.JoyButton.A);
+        bool menuBtns = PadMap.MenuConfirm == Godot.JoyButton.A && PadMap.MenuBack == Godot.JoyButton.B
+            && PadMap.MenuConfirm != Godot.JoyButton.X
+            && InputMap.ActionGetEvents("ui_accept").OfType<InputEventJoypadButton>().Any(e => e.ButtonIndex == Godot.JoyButton.A)
+            && InputMap.ActionGetEvents("ui_cancel").OfType<InputEventJoypadButton>().Any(e => e.ButtonIndex == Godot.JoyButton.B)
+            && !InputMap.ActionGetEvents("ui_accept").OfType<InputEventJoypadButton>().Any(e => e.ButtonIndex == Godot.JoyButton.X);
         bool tgOpen = LiveTuning.StationsVisibleInTestGrounds && SceneSwitcher.TestGroundsPath == Remiris.Debugging.DebugRoom.ScenePath;
         Check(borderlessDefault && menuBtns && tgOpen,
-            "v6.2.4 (Oriid via Duke) default launch borderless; menus Circle/B=confirm Cross/A=back; Test Grounds + tuning stations unlocked for Oriid (no player lock)",
+            "v7.1 menus: Cross / Xbox A confirms, Circle / Xbox B backs out. Cross is not Xbox X. Borderless default and Test Grounds stay",
             $"windowMode={GameOptions.WindowMode} confirm={PadMap.MenuConfirm} back={PadMap.MenuBack} stationsVisible={LiveTuning.StationsVisibleInTestGrounds}", "debug");
 
         LiveTuning.ResetToDefaults("reset");

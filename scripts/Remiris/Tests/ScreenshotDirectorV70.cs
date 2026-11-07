@@ -70,6 +70,23 @@ public partial class ScreenshotDirector
         var aim = Grab();
         SaveBoth(aim, "v71_main_playercam_teleport_marker.png");
         GD.Print($"[v71-shot] main.tscn player camera, marker={P.Caster.AimPreviewVisible} mark={P.Caster.AimPreviewMark} at={P.Caster.AimPreviewPoint}");
+
+        Input.ActionRelease(InputActions.HandLeft);
+        Input.ActionRelease(InputActions.HandRight);
+        P.Caster.AbortCast();
+        if (P.Embodied.Active) P.EndEmbodied();
+        P.Hud.Visible = true;
+        P.HelpVisible = false;
+        P.Caster.SetHands(Polarity.Luminous, Polarity.Gravitational);
+        P.Movement.Teleport(new Vector3(0f, 0.05f, 18f), 0f);
+        P.Cam?.Camera?.MakeCurrent();
+        P.Hud.Picker.Open(Hand.Right);
+        P.Hud.Picker.Point(Remiris.UI.PolarityPicker.DirectionOf(Remiris.Shared.Elements.WheelIndex(Polarity.Electrostatic)));
+        for (int i = 0; i < 200; i++) await ToSignal(P.GetTree(), SceneTree.SignalName.PhysicsFrame);
+        var wheel = Grab();
+        SaveBoth(wheel, "v71_main_playercam_wheel_hands.png");
+        GD.Print($"[v71-shot] main.tscn player camera, wheel L={P.Hud.Picker.MarkedLeftSlot} R={P.Hud.Picker.MarkedRightSlot} hover={P.Hud.Picker.MarkedHover} gap={P.Hud.Picker.MarkedLeftAt.DistanceTo(P.Hud.Picker.MarkedRightAt):0.0}");
+        P.Hud.Picker.Close();
     }
 
     async Task V70CircleShots()
