@@ -46,6 +46,9 @@ public static partial class LiveTuning
         Add("pyre.explosion_radius_max", "Pyre", "Explosion radius (full)", "m", Constants.ExplosionRadiusMax, 1f, 20f, 0.1f);
         Add("pyre.explosion_damage_min", "Pyre", "Explosion damage (tap)", "", Constants.ExplosionDamageMin, 0f, 80f, 1f);
         Add("pyre.explosion_damage_max", "Pyre", "Explosion damage (full)", "", Constants.ExplosionDamageMax, 0f, 150f, 1f);
+        Add("pyre.impact_min", "Pyre", "Direct hit (tap)", "", Constants.PyreImpactMin, 0f, 80f, 1f, "PROTOTYPE. No approved magnitude was recovered. Separate from burn damage/s.");
+        Add("pyre.impact_max", "Pyre", "Direct hit (full)", "", Constants.PyreImpactMax, 0f, 120f, 1f, "PROTOTYPE. Not the burn tick.");
+        Add("pyre.burst_radius", "Pyre", "Dual light burst radius", "m", Constants.PyreBurstRadius, 1f, 12f, 0.1f, "Nov 8: medium fireball burns burnable hosts inside this radius.");
 
         // Volt
         Add("volt.shock_damage_min", "Volt", "Shock damage (tap)", "", Constants.ShockDamageMin, 0f, 80f, 1f);
@@ -110,5 +113,21 @@ public static partial class LiveTuning
         Add("dawnlight.hover_delay", "Dawnlight", "Teleport air time", "s", Constants.DawnlightHoverDelay, 0f, 2f, 0.05f);
         Add("dawnlight.hover_gravity", "Dawnlight", "Hover gravity", "x", Constants.DawnlightHoverGravity, 0.02f, 1f, 0.02f);
         Add("dawnlight.glide_speed", "Dawnlight", "Glide speed", "m/s", Constants.DawnlightGlideSpeed, 0f, 16f, 0.25f);
+
+        Add("draw.pull_radius", "Draw", "Dual light pull radius", "m", Constants.DrawPullRadius, 1f, 20f, 0.25f, "Nov 8.");
+        Add("draw.blast_radius", "Draw", "Dual light blast radius", "m", Constants.DrawBlastRadius, 1f, 30f, 0.25f, "Nov 8. Outward blast after the pull.");
+        Add("draw.light_object_mass", "Draw", "Lightweight object mass", "kg", Constants.DrawLightObjectMass, 0.5f, 80f, 0.5f, "Yard light crate. Not a new mass ruling.");
+        Add("draw.heavy_actor_mass", "Draw", "Heavy actor mass", "kg", Constants.DrawHeavyActorMass, 40f, 1000f, 5f, "Hulk mass. Actors at or above this are the heavy class.");
+        Add("draw.pull_time", "Draw", "Dual light pull time", "s", Constants.CollapsePhaseMax, 0.2f, 3f, 0.05f, "Existing gravitic pull phase. Not a new duration.");
+        Add("draw.hold_seconds", "Draw", "Lift hold", "s", Constants.GravDuration, 0.2f, 8f, 0.1f, "Existing well duration, used as the lift hold.");
+        Add("pyre.massive_radius", "Pyre", "Dual heavy fireball radius", "m", Constants.PyreMassiveRadius, 2f, 20f, 0.1f, "PROTOTYPE. Not a recovered massive-fireball number.");
+        Add("aqua.heal_min", "Aqua", "Close heal (tap)", "", Constants.AquaHealMin, 0f, 80f, 1f, "PROTOTYPE. Not a recovered heal amount.");
+        Add("aqua.heal_max", "Aqua", "Close heal (full)", "", Constants.AquaHealMax, 0f, 120f, 1f, "PROTOTYPE.");
+        Add("aqua.heal_reach", "Aqua", "Close heal reach", "m", Constants.AquaHealReach, 0.5f, 4f, 0.1f, "PROTOTYPE. One ally this close. Not an area.");
+        Add("aqua.wall_distance", "Aqua", "Water wall distance", "m", Constants.AquaWallDistance, 1f, 12f, 0.1f, "PROTOTYPE. Ahead of the aim, then stationary.");
+        Add("aqua.wall_width", "Aqua", "Water wall width", "m", Constants.AquaWallWidth, 1f, 12f, 0.1f, "PROTOTYPE.");
+        Add("aqua.wall_height", "Aqua", "Water wall height", "m", Constants.AquaWallHeight, 1f, 6f, 0.1f, "PROTOTYPE.");
+        Add("aqua.wall_life", "Aqua", "Water wall lifetime", "s", Constants.AquaWallLife, 0.2f, 30f, 0.1f, "PROTOTYPE.");
+        Add("aqua.wall_durability", "Aqua", "Water wall durability", "", Constants.AquaWallDurability, 1f, 400f, 1f, "PROTOTYPE. A crossing hit spends this and does not leak.");
     }
 }

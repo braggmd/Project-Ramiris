@@ -207,15 +207,17 @@ public partial class CoreLoopTest
         await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 6);
         await Frames(20);
         float gapAfter = g1.GlobalPosition.DistanceTo(g2.GlobalPosition);
-        bool drawPending = tableGrav && c.LastComboName == "Pending" && c.LastSyncHeldPower == Polarity.Gravitational
-                           && c.PendingCasts == pending0 + 1 && c.DualCasts == dual0
-                           && c.LastComboField == fieldBefore && Mathf.Abs(gapAfter - gap0) < 0.35f;
+        bool drawOwn = tableGrav && c.LastComboName == "Draw field" && c.LastSyncHeldPower == Polarity.Gravitational
+                       && c.PendingCasts == pending0 && c.DualCasts == dual0 + 1
+                       && c.LastComboField == fieldBefore
+                       && !c.LastMessage.Contains("GRAVITY COLLAPSE") && !c.LastMessage.Contains("RECOIL");
         Input.ActionRelease(InputActions.HandRight);
         await Frames(4);
-        Check(drawPending,
-            "v7.0 Held Draw against Thrum is Pending. Gravity collapse does not pull the crates and Recoil burst does not spawn. The names stay in the historical table",
-            $"name={c.LastComboName} gap {gap0:0.00}->{gapAfter:0.00} fieldChanged={c.LastComboField != fieldBefore}", "powers");
+        Check(drawOwn,
+            "v7.2 Held Draw fires its own field. Gravity collapse and Recoil burst stay in the table and do not spawn",
+            $"name={c.LastComboName} gap {gap0:0.00}->{gapAfter:0.00} fieldChanged={c.LastComboField != fieldBefore} msg='{c.LastMessage}'", "powers");
         Home(g1, g1Home); Home(g2, g2Home);
+        c.ReleaseDrawPull();
 
         await ResetYard();
         c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
@@ -251,7 +253,7 @@ public partial class CoreLoopTest
         P.Stamina.Refill();
         await Frames(5);
         Check(GameSettings.SprintMode == ActivationMode.Toggle && GameSettings.EmbodiedMode == ActivationMode.Toggle && GameSettings.PrimaryHand == Hand.Right
-              && P.Hud.TitleText.Contains(GameTitle.Build) && GameTitle.Build == "v7.2" && ((string)ProjectSettings.GetSetting("application/config/name")).Contains(GameTitle.Build),
+              && P.Hud.TitleText.Contains(GameTitle.Build) && GameTitle.Build == "v7.3" && ((string)ProjectSettings.GetSetting("application/config/name")).Contains(GameTitle.Build),
             "v5.1 defaults: sprint Toggle, Embodiment Toggle, primary hand Right; HUD + window title say the current build (GameTitle.Build)",
             $"sprint={GameSettings.SprintMode} emb={GameSettings.EmbodiedMode} hand={GameSettings.PrimaryHand} title='{P.Hud.TitleText}'");
 
@@ -451,9 +453,9 @@ public partial class CoreLoopTest
         float fullDmg = cHp - dC.Health.Current, fullPot = P.Caster.LastPotency;
         P.Caster.Select(Polarity.Gravitational); P.Energy.DebugRefill();
         await AimFrom(new Vector3(0, 0.05f, 30f), new Vector3(0, 0, 24f));
-        await Cast(4); float wellTap = P.Caster.LastZone?.Radius ?? 0f; P.Caster.LastZone?.QueueFree();
+        await Cast(4); float wellTap = P.Caster.LastPullRadius; P.Caster.ReleaseDrawPull();
         P.Energy.DebugRefill();
-        await Cast(70); float wellFull = P.Caster.LastZone?.Radius ?? 0f; P.Caster.LastZone?.QueueFree();
+        await Cast(70); float wellFull = P.Caster.LastPullRadius; P.Caster.ReleaseDrawPull();
         Check(tapDmg > 0f && fullDmg > tapDmg * 2f && Near(fullPot, Constants.FullPotency, 0.01f) && tapPot < 0.6f && wellFull > wellTap * 1.8f,
             "7. Charge scales the effect: tap = weaker (x0.5), full = stronger (x1.25): Volt shock damage, Draw well size",
             $"shock tap {tapDmg:0.0} (x{tapPot:0.00}) vs full {fullDmg:0.0} (x{fullPot:0.00}); well r {wellTap:0.0} vs {wellFull:0.0} m");

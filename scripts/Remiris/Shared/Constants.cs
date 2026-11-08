@@ -441,4 +441,25 @@ public static class Constants
     public const int ChargeCostDualHeavyMin = 6;    // Inclusive. Per-power values inside this range are not approved.
     public const int ChargeCostDualHeavyMax = 10;
     public const float FlashStepMax = 5f;           // PROTOTYPE m. Flash Step travel cap. Not an aimed-teleport cap. Playtest key cast.flash_step_max.
+
+    // ---- Own-power slots (Nov 8). Radii are the stated Pyre / Draw measures.
+    // No approved Pyre direct-hit number exists in git or the branch archive. These two are prototypes so the hit is separate from the 5/s burn.
+    public const float PyreImpactMin = 8f;          // PROTOTYPE. Not recovered approval. Not burn damage.
+    public const float PyreImpactMax = 16f;         // PROTOTYPE.
+    public const float PyreBurstRadius = 4.5f;      // m. Dual-light fireball burst. Nov 8.
+    public const float DrawPullRadius = 7f;         // m. Dual-light pull. Nov 8.
+    public const float DrawBlastRadius = 9f;        // m. Dual-light outward blast. Nov 8.
+    public const float DrawLightObjectMass = 8f;    // kg. The yard light crate. Not a new mass ruling.
+    public const float DrawHeavyActorMass = 320f;   // kg. The hulk, the only actor the data marks as the heavy tank.
+
+    // ---- v7.3 Aqua and the Pyre heavy fireball. PROTOTYPE baselines, not recovered rulings.
+    public const float PyreMassiveRadius = 9f;       // PROTOTYPE m. Larger than the 4.5 m dual-light burst. Not a recovered number.
+    public const float AquaHealMin = 12f;            // PROTOTYPE. Close heal at a tap.
+    public const float AquaHealMax = 24f;            // PROTOTYPE. Close heal at a full charge.
+    public const float AquaHealReach = 2f;           // PROTOTYPE m. One ally this close, not an area.
+    public const float AquaWallDistance = 3.5f;      // PROTOTYPE m. Placed ahead of the aim.
+    public const float AquaWallWidth = 4f;           // PROTOTYPE m.
+    public const float AquaWallHeight = 2.5f;        // PROTOTYPE m.
+    public const float AquaWallLife = 8f;            // PROTOTYPE s.
+    public const float AquaWallDurability = 80f;     // PROTOTYPE. Hits that cross the face spend this. The hit does not leak through.
 }

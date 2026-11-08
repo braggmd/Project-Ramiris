@@ -54,11 +54,16 @@ public partial class CoreLoopTest
             {
                 var x = await DualRelease(l, r, first);
                 var held = first == Hand.Left ? Hand.Right : Hand.Left;
-                bool ok = x.by == held && x.name == "Pending";
+                var heldPower = held == Hand.Left ? l : r;
+                string expect = heldPower == Polarity.Thermal ? "Pyre fireball"
+                    : heldPower == Polarity.Gravitational ? "Draw field"
+                    : heldPower == Polarity.Aqua ? "Close heal"
+                    : "Pending";
+                bool ok = x.by == held && x.name == expect && x.casts == (expect == "Pending" ? 0 : 1);
                 all &= ok; log += $"{Elements.Name(l)}+{Elements.Name(r)} rel {first}->{(ok ? "ok" : $"BAD casts={x.casts} by {x.by} {x.name}")}; ";
                 await Frames(20);
             }
-        Check(all, "v7.0 Cross pairs and Aqua pairs do not fire the old reactions. The hand still held is recorded, and the effect is Pending, in both release orders",
+        Check(all, "v7.2 The hand still held picks the effect. Held Pyre is the fireball, held Draw is its field, and the other powers stay pending. The old pair reaction does not fire",
             log, "powers");
 
         // pad path (LT / RT triggers)

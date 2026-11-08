@@ -127,7 +127,13 @@ public partial class PlayerController
         if (PickupsLocked) return false;
         if (TryTakeBlade()) return true;
         var p = PromptPickup ?? RockPickup.Nearest(GlobalPosition, StealthTuning.RockPickupRadius);
-        if (p == null) return false;
+        return TryTakeRock(p);
+    }
+
+    /// <summary>Same carry rules as <see cref="TryPickUp"/>, for a rock Draw already chose.</summary>
+    public bool TryTakeRock(RockPickup p)
+    {
+        if (PickupsLocked || p == null || !GodotObject.IsInstanceValid(p) || p.Taken) return false;
         if (Rocks >= StealthTuning.RockCarryMax) { PickupRefusals++; Post($"You can carry {StealthTuning.RockCarryMax} rocks"); return false; }
         if (!AddRock()) { PickupRefusals++; Post(Inventory.LastFail); return false; }
         p.Take(); PromptPickup = null; _hl = null;

@@ -5,7 +5,7 @@ namespace Remiris.Core;
 public static class GameTitle
 {
     public const string Name = "Dawn of Romance";
-    public const string Build = "v7.2";
+    public const string Build = "v7.3";
     /// <summary>Window title, e.g. "Dawn of Romance - core-loop test v5.5".</summary>
     public const string Window = Name + " - core-loop test " + Build;
     /// <summary>In-game title text (HUD top-left).</summary>

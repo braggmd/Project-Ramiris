@@ -302,8 +302,9 @@ public partial class CoreLoopTest : Node
         Input.ActionRelease(InputActions.HandRight);
         await Frames(90);
         float d1 = Flat(light.GlobalPosition - pullPt).Length();
-        Check(P.Caster.LastZone?.Kind == FieldZoneKind.GravityWell && d1 < d0 - 0.5f, "Draw well (v4 pull) draws the crate toward the aim point", $"distance {d0:0.00} -> {d1:0.00} m");
+        Check(d1 < d0 - 0.5f && P.Caster.LastComboName == "Draw light pull", "Draw light pull draws the light crate toward the aim point", $"distance {d0:0.00} -> {d1:0.00} m name={P.Caster.LastComboName}");
         P.Caster.LastZone?.QueueFree();
+        P.Caster.ReleaseDrawPull();
         P.Caster.Select(Polarity.Kinetic);
 
         // =========================================================== v5: three element pairs, six elements
@@ -657,12 +658,10 @@ public partial class CoreLoopTest : Node
         float a1 = Flat(g1.GlobalPosition - wellPt).Length(), a2 = Flat(g2.GlobalPosition - wellPt).Length();
         m0 = P.Energy.MagazineCharge;
         await Cast(80);
-        var well = P.Caster.LastZone;
-        bool wellKind = well != null && well.Kind == FieldZoneKind.GravityWell;
         await Frames(100);
         float b1 = Flat(g1.GlobalPosition - wellPt).Length(), b2 = Flat(g2.GlobalPosition - wellPt).Length();
-        Check(wellKind && b1 < a1 - 0.5f && b2 < a2 - 0.5f && Near(m0 - P.Energy.MagazineCharge, 18f, 0.01f),
-            "Draw well (RMB) pulls both crates toward the point, cost 18", $"crate1 {a1:0.00}->{b1:0.00} m, crate2 {a2:0.00}->{b2:0.00} m");
+        Check(b1 < a1 - 0.5f && b2 < a2 - 0.5f && Near(m0 - P.Energy.MagazineCharge, 18f, 0.01f) && P.Caster.LastComboName == "Draw light pull",
+            "Draw light pull (RMB) pulls both light crates toward the point, cost 18", $"crate1 {a1:0.00}->{b1:0.00} m, crate2 {a2:0.00}->{b2:0.00} m name={P.Caster.LastComboName}");
         await Frames(100);
 
         // --- THRUM (resonance): hill repels both crates; operator pays with weight
@@ -822,7 +821,8 @@ public partial class CoreLoopTest : Node
         Check(stage == (int)OverloadState.Critical && !cs.Visible && P.Caster.LastImpactSeal != null && P.Caster.LastImpactSeal.Lifetime > 0f,
             "Seal overload_stage follows the meter (Critical=2); release hides it and stamps an impact seal",
             $"stage={stage} visibleAfter={cs.Visible} impact={(P.Caster.LastImpactSeal != null)}");
-        P.Caster.LastZone?.QueueFree();   // don't leave the test well pulling the yard
+        P.Caster.LastZone?.QueueFree();
+        P.Caster.ReleaseDrawPull();
         await Frames(10);
     }
     // ---------------------------------------------------------------- v5 Embodied (F): per element, 10 s, cost 10
