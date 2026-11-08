@@ -139,7 +139,7 @@ public partial class CoreLoopTest
             export.Replace("\n", " | ").Substring(0, System.Math.Min(500, export.Length)), "debug");
 
         LiveTuning.ResetToDefaults("reset");
-        Check(GameTitle.Build == "v7.2", "v7.2 GameTitle.Build is v7.2", GameTitle.Build, "debug");
+        Check(GameTitle.Build == "v7.3", "v7.3 GameTitle.Build is v7.3", GameTitle.Build, "debug");
         await Frames(1);
     }
 }

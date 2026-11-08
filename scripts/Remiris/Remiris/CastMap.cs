@@ -24,6 +24,22 @@ public static class CastMap
         AimedTeleport,
         /// <summary>No approved dual effect. The cast does not spend and does not borrow an old pair reaction.</summary>
         Pending,
+        /// <summary>Pyre dual light. Medium fireball. The burst burns burnable hosts inside the stated radius.</summary>
+        PyreBurst,
+        /// <summary>Draw single light. Pulls light objects and actors. Does not pull heavyweight props or static architecture.</summary>
+        DrawPull,
+        /// <summary>Draw single heavy. Lifts a lightweight object. Refuses actors.</summary>
+        DrawLift,
+        /// <summary>Draw dual light. Pull, then an outward blast. Radii are the Nov 8 measures.</summary>
+        DrawField,
+        /// <summary>Draw dual heavy. Lifts a heavy actor or a heavier object.</summary>
+        DrawHeavyLift,
+        /// <summary>Pyre dual heavy. A larger fireball than the 4.5 m burst. Radius and blast numbers are provisional.</summary>
+        PyreMassive,
+        /// <summary>Aqua light use. Close heal. Provisional slot, not a recovered SPL-versus-DPL ruling.</summary>
+        AquaHeal,
+        /// <summary>Aqua dual heavy. A stationary wall ahead of the aim.</summary>
+        AquaWall,
     }
 
     public static Effect For(Polarity power, Slot slot)
@@ -38,6 +54,38 @@ public static class CastMap
                 _ => Effect.AimedTeleport,
             };
         }
+        if (power == Polarity.Thermal)
+        {
+            return slot switch
+            {
+                Slot.DualLight => Effect.PyreBurst,
+                Slot.DualHeavy => Effect.PyreMassive,
+                _ => Effect.ExistingSolo,
+            };
+        }
+        if (power == Polarity.Gravitational)
+        {
+            return slot switch
+            {
+                Slot.SingleLight => Effect.DrawPull,
+                Slot.SingleHeavy => Effect.DrawLift,
+                Slot.DualLight => Effect.DrawField,
+                _ => Effect.DrawHeavyLift,
+            };
+        }
+        if (power == Polarity.Aqua)
+        {
+            // Single casts stay Douse, the spray already in the game.
+            // Dual light is the close heal. That is a prototype slot for the confirmed light heal,
+            // so a light dual is not an offensive wave. Dual heavy is the forward wall.
+            return slot switch
+            {
+                Slot.DualLight => Effect.AquaHeal,
+                Slot.DualHeavy => Effect.AquaWall,
+                _ => Effect.ExistingSolo,
+            };
+        }
+        // Hoarfrost, Volt, and Thrum have no recovered own-power dual. Pair reactions are not substituted.
         return slot is Slot.SingleLight or Slot.SingleHeavy ? Effect.ExistingSolo : Effect.Pending;
     }
 
@@ -48,6 +96,14 @@ public static class CastMap
         Effect.FlashStep => "Flash Step",
         Effect.AimedTeleport => "Aimed teleport",
         Effect.Pending => "Pending",
+        Effect.PyreBurst => "Pyre fireball",
+        Effect.DrawPull => "Draw light pull",
+        Effect.DrawLift => "Draw lift",
+        Effect.DrawField => "Draw field",
+        Effect.DrawHeavyLift => "Draw heavy lift",
+        Effect.PyreMassive => "Pyre massive fireball",
+        Effect.AquaHeal => "Close heal",
+        Effect.AquaWall => "Water wall",
         _ => "Existing cast",
     };
 

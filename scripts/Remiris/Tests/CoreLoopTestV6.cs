@@ -154,9 +154,10 @@ public partial class CoreLoopTest
         var sv = await BeginHold(Polarity.Thermal, tgt);
         bool steamUp = !c.DualChannelActive && (sv == null || !GodotObject.IsInstanceValid(sv)) && c.CastsFired >= 0;
         await EndHold();
-        bool steamDown = c.LastComboName == "Pending" && c.DualCasts == steamCasts;
+        bool steamDown = c.LastComboName == "Pyre fireball" && c.LastSyncHeldPower == Polarity.Thermal
+                         && c.DualCasts == steamCasts + 1 && !c.LastMessage.Contains("Steam");
         Check(named && steamUp && steamDown,
-            "v7.0 Pyre + Aqua does not spawn Steam Veil. The old name remains only in the historical table. A live dual reports Pending",
+            "v7.2 Pyre held with Aqua fires the Pyre fireball. Steam Veil stays in the table and does not spawn",
             $"named={named} up={steamUp} down={steamDown} casts {steamCasts}->{c.DualCasts} last={c.LastComboName}", "powers");
         var d2 = NewDummy(new Vector3(-20f, 0f, 22f)); await Frames(4);
         var h2 = StatusHost.FindOn(d2); AquaField.AquaWet(h2);
@@ -189,11 +190,11 @@ public partial class CoreLoopTest
         bool prismUp = (pm == null || !GodotObject.IsInstanceValid(pm)) && !c.DualChannelActive && !hs.Revealed;
         Input.ActionRelease(InputActions.HandLeft);
         await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 4);
-        bool prismDown = c.LastComboName == "Pending" && c.LastSyncHeldPower == Polarity.Aqua && c.DualCasts == prismCasts;
+        bool prismDown = c.LastComboName == "Close heal" && c.LastSyncHeldPower == Polarity.Aqua && c.DualCasts == prismCasts + 1 && !hs.Revealed;
         Input.ActionRelease(InputActions.HandRight);
         await Frames(4);
         Check(prismUp && prismDown,
-            "v7.0 Dawnlight + Aqua does not open Prism Mist or reveal the hide. The live dual is Pending",
+            "v7.3 Dawnlight + Aqua does not open Prism Mist. Held Aqua uses the close heal",
             $"up={prismUp} down={prismDown} hide={hs.Revealed}", "powers");
         hs.QueueFree();
         var crate = new RigidBody3D { Name = "V6Crate", Mass = 5f };
@@ -208,10 +209,12 @@ public partial class CoreLoopTest
         float dAfter = Flat(crate.GlobalPosition - centre).Length();
         int pulled = ms?.Pulled.Count ?? 0;
         await EndHold();
-        bool maelDown = c.LastComboName == "Pending" && c.DualCasts == maelCasts;
+        bool maelDown = c.LastComboName == "Draw field" && c.LastSyncHeldPower == Polarity.Gravitational
+                        && c.DualCasts == maelCasts + 1 && !c.LastMessage.Contains("Maelstrom");
         Check((ms == null || !GodotObject.IsInstanceValid(ms)) && Mathf.Abs(dAfter - dBefore) < 1.5f && maelDown,
-            "v7.0 Draw + Aqua does not open a Maelstrom or pull the crate. The live dual is Pending",
-            $"crate {dBefore:0.0} -> {dAfter:0.0} m pulled={pulled} down={maelDown}", "powers");
+            "v7.2 Draw held with Aqua fires the Draw field. Maelstrom does not spawn, and the crate is not pulled while both hands are still held",
+            $"crate {dBefore:0.0} -> {dAfter:0.0} m pulled={pulled} down={maelDown} last={c.LastComboName}", "powers");
+        c.ReleaseDrawPull();
         crate.QueueFree();
         // Breaker Wave: knockback + wet
         var d3 = NewDummy(new Vector3(-20f, 0f, 22f)); await Frames(4);

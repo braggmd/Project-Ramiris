@@ -29,9 +29,14 @@ public partial class HealthComponent : Node
 
     public override void _Ready() => Current = MaxHealth;
 
+    /// <summary>When set, a true result swallows this hit. Used by the Aqua wall so a crossing attack is blocked once.</summary>
+    public static System.Func<Node, Node, float, bool> Intercept;
+
     public float Damage(float amount, Node source = null)
     {
         if (IsDead || amount <= 0f) return 0f;
+        var body = GetParent();
+        if (source != null && body != null && (Intercept?.Invoke(source, body, amount) ?? false)) { DamageIgnored++; return 0f; }
         if (GodMode || (Invulnerable?.Invoke() ?? false)) { DamageIgnored++; return 0f; }
         float mult = IncomingMultiplier?.Invoke() ?? 1f;
         float applied = Mathf.Min(Current, amount * mult);

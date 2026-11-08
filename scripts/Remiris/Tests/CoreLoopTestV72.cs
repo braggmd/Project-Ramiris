@@ -12,7 +12,7 @@ public partial class CoreLoopTest
 {
     async Task V72Tests()
     {
-        Check(GameTitle.Build == "v7.2", "v7.2 build identity", GameTitle.Build, "debug");
+        Check(GameTitle.Build == "v7.3", "v7.3 build identity", GameTitle.Build, "debug");
 
         ChargeLedger.Reset();
         ChargeLedger.Tick(0.69f, true, false);
@@ -590,6 +590,7 @@ public partial class CoreLoopTest
 
         await V72Room();
         await V72DummyReset();
+        await V72PowerRestore();
     }
 
     async Task V72DummyReset()

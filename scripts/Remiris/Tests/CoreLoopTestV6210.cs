@@ -142,9 +142,10 @@ public partial class CoreLoopTest
         bool noChannel = !c.DualChannelActive && (c.LastAquaField == null || !GodotObject.IsInstanceValid(c.LastAquaField)) && c.CastsFired == casts0;
         Input.ActionRelease(InputActions.HandRight);
         await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 4);
-        bool pending = c.PendingCasts == pending0 + 1 && c.LastComboName == "Pending" && c.CastsFired == casts0;
+        bool pyreBall = c.PendingCasts == pending0 && c.LastComboName == "Pyre fireball" && c.LastSyncHeldPower == Polarity.Thermal
+                        && c.CastsFired == casts0 + 1 && !c.LastMessage.Contains("Steam");
         Input.ActionRelease(InputActions.HandLeft); await Frames(8);
-        bool clear = !c.IsCharging && c.CastsFired == casts0;
+        bool clear = !c.IsCharging && c.CastsFired == casts0 + 1;
         c.SetHands(Polarity.Kinetic, Polarity.Thermal);
         int d0 = c.DualCasts;
         Input.ActionPress(InputActions.HandLeft); Input.ActionPress(InputActions.HandRight);
@@ -152,15 +153,15 @@ public partial class CoreLoopTest
         bool notYet = c.DualCasts == d0 && !c.DualChannelActive;
         Input.ActionRelease(InputActions.HandLeft);
         await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 4);
-        bool fired = c.LastComboName == "Pending" && c.DualCasts == d0;
+        bool fired = c.LastComboName == "Pyre fireball" && c.DualCasts == d0 + 1 && !c.LastMessage.Contains("THERMAL EXPLOSION") && !c.LastMessage.Contains("MIST");
         Input.ActionRelease(InputActions.HandRight); await Frames(6);
-        bool noExtra = c.DualCasts == d0 && !c.IsCharging;
-        bool up = noChannel, still = noChannel, oneHeld = pending;
+        bool noExtra = c.DualCasts == d0 + 1 && !c.IsCharging;
+        bool up = noChannel, still = noChannel, oneHeld = pyreBall;
         DebugSettings.UnlimitedPowers = false;
         P.Inventory.LoadDefault(); c.ResetSets();
         Check(up && still && oneHeld && clear && notYet && fired && noExtra,
-            "v7.0 Pyre+Aqua and Hoarfrost+Pyre do not use the old pair reactions: nothing fires while both are held, and releasing one reports Pending instead of Steam Veil or a thermal explosion",
-            $"steam up={up} still={still} one hand={oneHeld} clear={clear} explosion waiting={notYet} fired={fired} no extra={noExtra}", "powers");
+            "v7.2 A held Pyre fires its own fireball. Steam Veil and the thermal explosion stay unused",
+            $"up={up} still={still} ball={oneHeld} clear={clear} waiting={notYet} fired={fired} no extra={noExtra} name={c.LastComboName}", "powers");
     }
 
     async Task V6210Pad()

@@ -384,6 +384,7 @@ public partial class PolarityCaster : Node
         ChargeLedger.Tick(d, leftHeld, rightHeld);
         AdvanceAimRange(d);
         FocusTick(d, leftHeld, rightHeld);
+        TickDrawHold(d);
         RefreshCircleFill();
         UpdateSeals();
         RefreshEyeAim();
@@ -431,6 +432,7 @@ public partial class PolarityCaster : Node
 
     public void CancelCharge()
     {
+        ReleaseDrawPull();
         FocusAbort();
         EndChannel(); _sustainLatched = false;
         Clear(_left); Clear(_right); _left.Latched = _right.Latched = false;
@@ -1687,10 +1689,11 @@ public partial class PolarityCaster : Node
             var l = PolarityFx.Light(col, 4f, 4f); fx.AddChild(l); fx.FadeLight = l;
             PolarityFx.SplitDisc(World, c.End + c.Normal * 0.6f, -c.Dir, false);
         }
+        float hit = ApplyPyreImpact(c);
         var h = c.Host;
-        if (h == null) { Say($"Ignite {c.Name}: no host to hold the heat (cost {c.Cost:0.0})"); return; }
+        if (h == null) { Say($"Ignite {c.Name}: hit {hit:0}, no host to hold the heat (cost {c.Cost:0.0})"); return; }
         var r = h.Apply(StatusIds.HeatWrite, steps);
-        Say($"Ignite x{steps} on {c.Name} ({h.Material}{(h.Profile.Flammable ? ", flammable" : ", won't burn")}): {r.Note} -> {r.FinalId} (cost {c.Cost:0.0})");
+        Say($"Ignite x{steps} on {c.Name} ({h.Material}{(h.Profile.Flammable ? ", flammable" : ", won't burn")}): hit {hit:0}, {r.Note} -> {r.FinalId} (cost {c.Cost:0.0})");
     }
 
     // ------------------------------------------------------------------ Pair B side 0 - Electrostatic: ELECTRICITY (shock)

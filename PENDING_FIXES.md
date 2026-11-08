@@ -1,4 +1,26 @@
 
+## v7.3 power update (not a tag, not a release)
+
+Build identity is v7.3. The F3 panel layout from the previous patch stays.
+
+Pyre's basic cast deals a direct hit and, separately, the heat ladder. Direct-hit 8 and 16 are prototypes. Dual light burns burnable hosts inside 4.5 m. Dual heavy is a larger fireball at 9 m. That radius, and the blast damage taken from the existing explosion range, are prototype choices. The historical massive-fireball numbers were not in git. It is not the Pyre+Hoarfrost explosion.
+
+Draw single light pulls light objects and non-heavy actors and can pick up a rock the player can pick up. Single heavy lifts an object at or under 8 kg and refuses actors. Dual light pulls inside 7 m, then blasts inside 9 m, and does not take a 40 kg crate, a hulk, a frozen body, or the floor. Dual heavy lifts actors and heavier objects. The 8 kg and 320 kg lines are the light crate and the hulk.
+
+Hoarfrost, Volt, and Thrum still have no own-power dual in the imported history. Their pair reactions were not copied onto those slots.
+
+Aqua stays non-offensive. No wave and no cannon. Single casts stay Douse, the spray already in the game. Dual light is a close heal of the caster and the one ally within 2 m. That slot is a prototype choice. The confirmed light heal did not say which light slot it occupies, and moving it onto the single cast would replace Douse. Dual heavy places one forward water wall 3.5 m ahead, 4 m wide and 2.5 m tall, for 8 s or 80 durability. Those four numbers are prototype baselines in the F3 Aqua rows. The wall stays where it was placed. A hit is blocked only when the line from attacker to target crosses the face. It is not reflected and it does not leak. A new wall replaces the old one. The embodiment bubble was not built and was not folded into the wall. Walking through the wall is not stopped. Charge costs stay 2, 3, 4, and a dual heavy from 6 to 10. The older 1.5 s / 4 s memory was not applied.
+
+## v7.2 own-power slots (in progress, not merged)
+
+Pyre's basic cast now deals a direct hit and, separately, the heat ladder. The direct-hit numbers 8 and 16 are prototypes: no approved magnitude is in git or the branch archive. Dual light is the Nov 8 medium fireball, a 4.5 m burn of every burnable host. Dual heavy is still pending. The old thermal explosion is a Pyre+Hoarfrost pair and was not copied onto Pyre.
+
+Draw single light pulls light objects and non-heavy actors with the existing well force, and does not pull a 40 kg crate, a frozen body, or static architecture. A direct conduit hit still welds. Single heavy lifts an object at or under the 8 kg light crate and refuses actors. Dual light pulls inside 7 m, then blasts inside 9 m. Dual heavy lifts actors and heavier objects. The 8 kg and 320 kg lines are the yard light crate and the hulk, not new mass rulings. Blast damage and the pull time reuse the existing gravitic numbers. No per-power ultimate cost was added.
+
+Hoarfrost, Volt, and Thrum still have no recovered own-power dual in git or the archive. Their duals stay pending. Dawnlight's four casts are unchanged.
+
+Aqua, from the Framer studies and the Nov 8 direction. Water is not offensive for now. Dual heavy is a forward water wall. Oriid picked that wall over the bubble. The bubble belongs to Aqua embodiment, with a secondary hex layer of impact panels and a gap, and is not the heavy cast. The wall was asked to read as more transparent water, with a magic circle and Elder Futhark runes. Aqua is already #245CDC. A light use is a close heal, not a projectile, an area, or a lock-on. Which of the light slots that heal occupies was not recovered, so Douse is still the solo and neither light slot was reassigned. The Nov 6 note was not a build order. The Nov 8 direction names the wall and does not give its size, distance, aim, duration, cost, durability, or what it blocks, so the wall is not in this build. An offensive wave or cannon is not part of it. The live light and heavy bands stay the current gates. The older 1.5 s / 4 s memory was not applied as a new rule. Charge costs stay 2, 3, 4, and a dual heavy from 6 to 10.
+
 ## v7.2 (branch only, not merged, not tagged, not released)
 
 This branch starts at main `1c079d1`, the merge of pull request 5. Build identity is v7.2. Nothing here is merged.

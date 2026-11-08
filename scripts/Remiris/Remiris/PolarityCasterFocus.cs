@@ -454,6 +454,9 @@ public partial class PolarityCaster
         h.Charge = potency;
         if (effect == CastMap.Effect.DawnlightBeam) DawnBeam(h, heavy: false, band);
         else if (effect == CastMap.Effect.DawnlightChargedBeam) DawnBeam(h, heavy: true, band);
+        else if (effect == CastMap.Effect.DrawPull) DrawPull(h, potency);
+        else if (effect == CastMap.Effect.DrawLift) DrawLift(h, strong: false, potency);
+        else if (effect == CastMap.Effect.AquaHeal) AquaCloseHeal(h, potency);
         else FireSingle(h);
         LastComboName = CastMap.Name(effect);
         LastDual = "";
@@ -541,7 +544,7 @@ public partial class PolarityCaster
             _hoverArm = 0f;
             ComboLightstep(c, radiant: false);
         }
-        else
+        else if (effect == CastMap.Effect.AimedTeleport)
         {
             ComboLightstep(c, radiant: true);
             if (_owner != null && LastLightstepDistance > 0.05f)
@@ -549,6 +552,8 @@ public partial class PolarityCaster
             _hoverArm = LiveTuning.Get("dawnlight.hover_delay", Constants.DawnlightHoverDelay);
             Hovering = false;
         }
+        else
+            OwnDual(effect, c, held);
         OnMessage?.Invoke($"DUAL: {LastComboName}");
     }
 

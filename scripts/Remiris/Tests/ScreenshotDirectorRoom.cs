@@ -1,7 +1,11 @@
 using System.Threading.Tasks;
 using Godot;
+using Remiris.Core;
 using Remiris.Debugging;
+using Remiris.Field;
 using Remiris.Player;
+using Remiris.Shared;
+using Remiris.World;
 
 namespace Remiris.Tests;
 
@@ -96,6 +100,68 @@ public partial class ScreenshotDirector
         bool ok = r.Position.X >= -1f && r.Position.Y >= -1f && r.End.X <= size.X + 1f && r.End.Y <= size.Y + 1f && r.Size.X >= 8f && r.Size.Y >= 8f;
         GD.Print($"[f3-geom] {shot} {label} x={r.Position.X:0} y={r.Position.Y:0} r={r.End.X:0} b={r.End.Y:0} ok={ok}");
         return ok ? 0 : 1;
+    }
+
+    async Task V73Shots()
+    {
+        DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
+        DisplayServer.WindowSetSize(new Vector2I(1280, 720));
+        GetWindow().Size = new Vector2I(1280, 720);
+        _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
+        AddChild(_main);
+        P = _main.GetNode<PlayerController>("Player");
+        P.HelpVisible = false;
+        DebugSettings.UnlimitedPowers = true;
+        P.Energy.DebugRefill();
+        P.Movement.Teleport(new Vector3(0f, 0.05f, 0f), 0f);
+        P.AimAt(new Vector3(0f, 1f, 6f));
+        P.Health.SetCurrent(40f);
+        var ally = GD.Load<PackedScene>("res://scenes/dummy.tscn").Instantiate<TrainingDummy>();
+        ally.Name = "HealAlly";
+        ally.IsAlly = true;
+        ally.Position = new Vector3(1.2f, 0f, 0.4f);
+        _main.AddChild(ally);
+        await Frames(2);
+        ally.AddToGroup("ally");
+        ally.Health.SetCurrent(40f);
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.LeftHand);
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.RightHand);
+        P.Caster.SetHands(Polarity.Aqua, Polarity.Aqua);
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(24);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(12);
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(4);
+        var cam = new Camera3D { Current = true };
+        _main.AddChild(cam);
+        cam.GlobalPosition = new Vector3(4.5f, 2.2f, 1.5f);
+        cam.LookAt(new Vector3(0.4f, 1f, 0.4f), Vector3.Up);
+        await Frames(3);
+        DirAccess.MakeDirRecursiveAbsolute("/opt/cursor/artifacts");
+        SaveShot("v73_aqua_heal.png");
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(110);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(14);
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(4);
+        var wall = AquaWall.ForOwner(P);
+        if (wall != null)
+        {
+            cam.GlobalPosition = wall.GlobalPosition + new Vector3(3.2f, 1.4f, 2.4f);
+            cam.LookAt(wall.GlobalPosition, Vector3.Up);
+        }
+        await Frames(3);
+        SaveShot("v73_aqua_wall.png");
+        P.Cam?.Camera?.MakeCurrent();
+        cam.Current = false;
+        P.TuningUi?.OpenFiltered("Aqua");
+        await Frames(4);
+        SaveShot("v73_f3_aqua.png");
+        GD.Print($"[v73] heal={P.Health.Current:0} ally={ally.Health.Current:0} wall={(wall != null)} build={GameTitle.Build}");
     }
 
     void SaveShot(string name)

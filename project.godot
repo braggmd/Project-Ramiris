@@ -3,7 +3,7 @@ config_version=5
 
 [application]
 
-config/name="Remiris Core-Loop Test v7.2"
+config/name="Remiris Core-Loop Test v7.3"
 config/description="v5.7 mechanics test (demo notes part 1: wall catch / vault, free power mixing, save menu, feel pass; title / settings / pause + saves, Calm Festival, lights, attack crowd): parkour, stance melee, Remiris element pairs and combos, lock-on, the powerless-child Prologue stealth plaza, the first melee enemy AI and the shared Festival run (child Prologue: cutscene, 3 hits, lunge / stun / grab + skill check, Thralls of the Unknown with cult handlers on the main path to the Citadel stair; v5.5 child body, difficulty, rock distraction, chase presentation, hide-spot inspection; v5.5.1 stealth hold replaces held breath)."
 run/main_scene="res://scenes/title.tscn"
 config/features=PackedStringArray("4.7", "C#", "Forward Plus")
