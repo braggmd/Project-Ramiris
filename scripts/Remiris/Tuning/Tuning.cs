@@ -428,42 +428,304 @@ public static partial class LiveTuning
         return $"baked {n} keys into {DefaultsPath}";
     }
 
-    public static void SavePreset(string name)
+    /// <summary>Tests point this at a temp directory. Empty means the real Documents folder.</summary>
+    public static string DocumentsRootOverride = "";
+    public static string LastPathError { get; private set; } = "";
+    public static string LastPresetError { get; private set; } = "";
+    public const string TagGroupType = "f3-tag-group";
+    public const string TuningPresetType = "tuning-preset";
+
+    public static string ComposeGameFolder(string documentsDir)
     {
-        Ensure();
-        if (string.IsNullOrWhiteSpace(name)) return;
-        DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath("user://tuning/presets"));
-        var path = $"user://tuning/presets/{Sanitize(name)}.json";
-        var d = new Godot.Collections.Dictionary();
-        foreach (var e in _meta.Values) d[e.Key] = _values[e.Key];
-        using var f = Godot.FileAccess.Open(path, Godot.FileAccess.ModeFlags.Write);
-        f.StoreString(Json.Stringify(d));
-        LastPreset = name;
+        if (!string.IsNullOrEmpty(DocumentsRootOverride)) return DocumentsRootOverride;
+        if (string.IsNullOrWhiteSpace(documentsDir))
+        {
+            LastPathError = "The Documents folder was not available.";
+            return ProjectSettings.GlobalizePath("user://Dawn of Romance");
+        }
+        LastPathError = "";
+        return System.IO.Path.Combine(documentsDir, "My Games", GameTitle.Name);
     }
 
-    public static bool LoadPreset(string name)
+    public static string ResolveGameFolder()
     {
-        Ensure();
-        var path = $"user://tuning/presets/{Sanitize(name)}.json";
-        if (!Godot.FileAccess.FileExists(path)) return false;
-        using var f = Godot.FileAccess.Open(path, Godot.FileAccess.ModeFlags.Read);
-        var parsed = Json.ParseString(f.GetAsText());
-        if (parsed.VariantType != Variant.Type.Dictionary) return false;
-        var root = parsed.AsGodotDictionary();
-        foreach (var k in root.Keys) Set(k.AsString(), (float)root[k].AsDouble(), "preset");
-        LastPreset = name;
+        if (!string.IsNullOrEmpty(DocumentsRootOverride)) return DocumentsRootOverride;
+        string docs = "";
+        try { docs = OS.GetSystemDir(OS.SystemDir.Documents) ?? ""; }
+        catch (Exception ex) { LastPathError = ex.Message; docs = ""; }
+        return ComposeGameFolder(docs);
+    }
+
+    public static string TagGroupFolder => System.IO.Path.Combine(ResolveGameFolder(), "F3 Tag Groups");
+    public static string TuningPresetFolder => System.IO.Path.Combine(ResolveGameFolder(), "Tuning Presets");
+
+    public static void EnsurePresetFolders()
+    {
+        DirAccess.MakeDirRecursiveAbsolute(TagGroupFolder);
+        DirAccess.MakeDirRecursiveAbsolute(TuningPresetFolder);
+        MigrateLegacyPresets();
+    }
+
+    static string LegacyPresetFolder => string.IsNullOrEmpty(LegacyPresetDirOverride)
+        ? ProjectSettings.GlobalizePath("user://tuning/presets")
+        : LegacyPresetDirOverride;
+    public static string LegacyPresetDirOverride = "";
+
+    static void MigrateLegacyPresets()
+    {
+        try
+        {
+            if (!System.IO.Directory.Exists(LegacyPresetFolder)) return;
+            foreach (var file in System.IO.Directory.GetFiles(LegacyPresetFolder, "*.json"))
+            {
+                string rawName = System.IO.Path.GetFileNameWithoutExtension(file);
+                if (!TryValidatePresetName(rawName, out var safe, out _)) continue;
+                string dest = System.IO.Path.Combine(TuningPresetFolder, safe + ".json");
+                if (System.IO.File.Exists(dest)) continue;
+                var parsed = Json.ParseString(System.IO.File.ReadAllText(file));
+                if (parsed.VariantType != Variant.Type.Dictionary) continue;
+                var root = parsed.AsGodotDictionary();
+                if (root.ContainsKey("type")) continue;
+                var values = new Godot.Collections.Dictionary();
+                foreach (var k in root.Keys)
+                {
+                    if (root[k].VariantType is Variant.Type.Float or Variant.Type.Int)
+                        values[k.AsString()] = root[k];
+                }
+                if (values.Count == 0) continue;
+                var wrapped = new Godot.Collections.Dictionary
+                {
+                    ["type"] = TuningPresetType,
+                    ["name"] = rawName,
+                    ["values"] = values,
+                };
+                System.IO.File.WriteAllText(dest, Json.Stringify(wrapped, "\t"));
+            }
+        }
+        catch (Exception ex) { LastPresetError = ex.Message; }
+    }
+
+    public enum PresetSaveResult { Saved, EmptyName, InvalidName, Exists, IoError }
+
+    public static bool TryValidatePresetName(string name, out string safe, out string error)
+    {
+        safe = "";
+        error = "";
+        if (string.IsNullOrWhiteSpace(name)) { error = "Enter a name."; return false; }
+        string trimmed = name.Trim();
+        if (trimmed is "." or ".." || trimmed.Contains('/') || trimmed.Contains('\\') || trimmed.Contains(".."))
+        { error = "That name is not a safe file name."; return false; }
+        foreach (char c in trimmed)
+        {
+            if (char.IsLetterOrDigit(c) || c is ' ' or '-' or '_' or '\'') continue;
+            error = "Use letters, numbers, spaces, hyphen, or underscore.";
+            return false;
+        }
+        if (trimmed.Length > 80) { error = "That name is too long."; return false; }
+        safe = trimmed;
         return true;
     }
 
-    public static List<string> PresetNames()
+    public static PresetSaveResult SaveTuningPresetNew(string name) => WritePresetFile(TuningPresetFolder, TuningPresetType, name, false);
+    public static PresetSaveResult SaveTagGroupNew(string name, IReadOnlyCollection<string> tags) => WritePresetFile(TagGroupFolder, TagGroupType, name, true, tags);
+
+    static PresetSaveResult WritePresetFile(string folder, string type, string name, bool tags, IReadOnlyCollection<string> tagList = null)
     {
-        var dir = DirAccess.Open("user://tuning/presets");
+        Ensure();
+        if (!TryValidatePresetName(name, out var safe, out var error))
+        {
+            LastPresetError = error;
+            return string.IsNullOrWhiteSpace(name) ? PresetSaveResult.EmptyName : PresetSaveResult.InvalidName;
+        }
+        try
+        {
+            DirAccess.MakeDirRecursiveAbsolute(folder);
+            string path = System.IO.Path.Combine(folder, safe + ".json");
+            if (System.IO.File.Exists(path)) { LastPresetError = "A preset with that name already exists."; return PresetSaveResult.Exists; }
+            var root = new Godot.Collections.Dictionary { ["type"] = type, ["name"] = safe };
+            if (tags)
+            {
+                var arr = new Godot.Collections.Array();
+                foreach (var t in tagList ?? Array.Empty<string>()) arr.Add(t);
+                root["tags"] = arr;
+            }
+            else
+            {
+                var values = new Godot.Collections.Dictionary();
+                foreach (var e in _meta.Values) values[e.Key] = _values[e.Key];
+                root["values"] = values;
+            }
+            System.IO.File.WriteAllText(path, Json.Stringify(root, "\t"));
+            LastPreset = safe;
+            LastPresetError = "";
+            RememberLast(tags ? null : safe, tags ? safe : null);
+            return PresetSaveResult.Saved;
+        }
+        catch (Exception ex) { LastPresetError = ex.Message; return PresetSaveResult.IoError; }
+    }
+
+    public static bool LoadPreset(string name) => LoadTuningPreset(name);
+
+    public static bool LoadTuningPreset(string name)
+    {
+        Ensure();
+        if (!TryReadPreset(TuningPresetFolder, name, TuningPresetType, out var root)) return false;
+        if (!root.ContainsKey("values") || root["values"].VariantType != Variant.Type.Dictionary) { LastPresetError = "That file has no tuning values."; return false; }
+        var values = root["values"].AsGodotDictionary();
+        foreach (var k in values.Keys)
+        {
+            if (values[k].VariantType is not (Variant.Type.Float or Variant.Type.Int)) continue;
+            Set(k.AsString(), (float)values[k].AsDouble(), "preset");
+        }
+        LastPreset = name.Trim();
+        RememberLast(name.Trim(), null);
+        return true;
+    }
+
+    public static bool LoadTagGroup(string name, out List<string> tags)
+    {
+        tags = new List<string>();
+        Ensure();
+        if (!TryReadPreset(TagGroupFolder, name, TagGroupType, out var root)) return false;
+        if (!root.ContainsKey("tags") || root["tags"].VariantType != Variant.Type.Array) { LastPresetError = "That file has no tags."; return false; }
+        foreach (var t in root["tags"].AsGodotArray())
+        {
+            string s = t.AsString();
+            if (_meta.Values.Any(e => e.Category == s) && !tags.Contains(s)) tags.Add(s);
+        }
+        RememberLast(null, name.Trim());
+        return true;
+    }
+
+    static bool TryReadPreset(string folder, string name, string expectedType, out Godot.Collections.Dictionary root)
+    {
+        root = null;
+        if (!TryValidatePresetName(name, out var safe, out var error)) { LastPresetError = error; return false; }
+        string path = System.IO.Path.Combine(folder, safe + ".json");
+        if (!System.IO.File.Exists(path)) { LastPresetError = "Preset not found."; return false; }
+        try
+        {
+            var parsed = Json.ParseString(System.IO.File.ReadAllText(path));
+            if (parsed.VariantType != Variant.Type.Dictionary) { LastPresetError = "That file is not a preset."; return false; }
+            root = parsed.AsGodotDictionary();
+            string type = root.ContainsKey("type") ? root["type"].AsString() : "";
+            if (type != expectedType) { LastPresetError = "That file is a different preset type."; root = null; return false; }
+            return true;
+        }
+        catch (Exception ex) { LastPresetError = ex.Message; return false; }
+    }
+
+    public static List<string> PresetNames() => ListTuningPresets();
+
+    public static List<string> ListTuningPresets() => ListPresetNames(TuningPresetFolder, TuningPresetType);
+    public static List<string> ListTagGroups() => ListPresetNames(TagGroupFolder, TagGroupType);
+
+    static List<string> ListPresetNames(string folder, string expectedType)
+    {
         var list = new List<string>();
-        if (dir == null) return list;
-        dir.ListDirBegin();
-        for (var n = dir.GetNext(); n != ""; n = dir.GetNext())
-            if (!dir.CurrentIsDir() && n.EndsWith(".json")) list.Add(n[..^5]);
+        try
+        {
+            if (!System.IO.Directory.Exists(folder)) return list;
+            foreach (var file in System.IO.Directory.GetFiles(folder, "*.json").OrderBy(f => f))
+            {
+                try
+                {
+                    var parsed = Json.ParseString(System.IO.File.ReadAllText(file));
+                    if (parsed.VariantType != Variant.Type.Dictionary) continue;
+                    var root = parsed.AsGodotDictionary();
+                    if (!root.ContainsKey("type") || root["type"].AsString() != expectedType) continue;
+                    string name = root.ContainsKey("name") ? root["name"].AsString() : System.IO.Path.GetFileNameWithoutExtension(file);
+                    if (!string.IsNullOrWhiteSpace(name)) list.Add(name);
+                }
+                catch { /* skip malformed */ }
+            }
+        }
+        catch (Exception ex) { LastPresetError = ex.Message; }
         return list;
+    }
+
+    public static void SavePreset(string name) => SaveTuningPresetNew(name);
+
+    static string LastChoicePath => System.IO.Path.Combine(ResolveGameFolder(), "f3-last.json");
+    static bool _restoredChoices;
+
+    static void RememberLast(string tuning, string tags)
+    {
+        try
+        {
+            DirAccess.MakeDirRecursiveAbsolute(ResolveGameFolder());
+            var root = new Godot.Collections.Dictionary();
+            if (System.IO.File.Exists(LastChoicePath))
+            {
+                var parsed = Json.ParseString(System.IO.File.ReadAllText(LastChoicePath));
+                if (parsed.VariantType == Variant.Type.Dictionary) root = parsed.AsGodotDictionary();
+            }
+            if (tuning != null) root["tuningPreset"] = tuning;
+            if (tags != null) root["tagGroup"] = tags;
+            System.IO.File.WriteAllText(LastChoicePath, Json.Stringify(root, "\t"));
+        }
+        catch (Exception ex) { LastPresetError = ex.Message; }
+    }
+
+    public static void RestoreSavedChoices(out string tuningPreset, out List<string> tags)
+    {
+        tuningPreset = "";
+        tags = null;
+        if (_restoredChoices) return;
+        _restoredChoices = true;
+        try
+        {
+            if (!System.IO.File.Exists(LastChoicePath)) return;
+            var parsed = Json.ParseString(System.IO.File.ReadAllText(LastChoicePath));
+            if (parsed.VariantType != Variant.Type.Dictionary) return;
+            var root = parsed.AsGodotDictionary();
+            if (root.ContainsKey("tuningPreset")) tuningPreset = root["tuningPreset"].AsString();
+            if (root.ContainsKey("tagGroup"))
+            {
+                string name = root["tagGroup"].AsString();
+                if (!string.IsNullOrWhiteSpace(name) && LoadTagGroup(name, out var loaded)) tags = loaded;
+            }
+            if (!string.IsNullOrWhiteSpace(tuningPreset)) LoadTuningPreset(tuningPreset);
+        }
+        catch (Exception ex) { LastPresetError = ex.Message; }
+    }
+
+    public static void ResetChoiceRestoreForTests() { _restoredChoices = false; }
+
+    public static bool TryRegister(string key, string category, string label, string unit, float def, float min, float max, float step, out string error)
+    {
+        Ensure();
+        error = "";
+        if (string.IsNullOrWhiteSpace(key) || string.IsNullOrWhiteSpace(category) || string.IsNullOrWhiteSpace(label))
+        { error = "A tuning entry needs a key, a category, and a label."; return false; }
+        if (_meta.ContainsKey(key)) { error = "That key is already registered."; return false; }
+        if (min > max || step < 0f) { error = "The range or step is not usable."; return false; }
+        Add(key, category, label, unit, def, min, max, step);
+        var e = _meta[key];
+        _baked[key] = e.Default;
+        _values[key] = e.Default;
+        return true;
+    }
+
+    public static bool UnregisterForTests(string key)
+    {
+        if (key == null || !key.StartsWith("test.")) return false;
+        _meta.Remove(key); _baked.Remove(key); _values.Remove(key); _comments.Remove(key); _sources.Remove(key);
+        return true;
+    }
+
+    public static string ValidateRegistry()
+    {
+        Ensure();
+        var problems = new List<string>();
+        foreach (var e in _meta.Values)
+        {
+            if (string.IsNullOrWhiteSpace(e.Key) || string.IsNullOrWhiteSpace(e.Category) || string.IsNullOrWhiteSpace(e.Label))
+                problems.Add(e.Key + " missing text");
+            if (e.Min > e.Max || e.Default < e.Min || e.Default > e.Max || e.Step < 0f)
+                problems.Add(e.Key + " bad range");
+        }
+        return string.Join("; ", problems);
     }
 
     public static void CaptureAb(bool toB)

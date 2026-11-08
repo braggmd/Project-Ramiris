@@ -182,8 +182,8 @@ public partial class CoreLoopTest
 
         // ================================================================ O8. help text: F3 = debug HUD, refill in the F2 menu
         var help = Remiris.UI.RemirisHud.Help;
-        Check(!help.Contains("F3 refill") && help.Contains("F3 powers tuning") && help.Contains("F9 debug HUD") && help.Contains("F2 debug menu (refill)"),
-            "v5.7 O8 / v6.2.6. HUD help: F3 powers tuning, F9 debug HUD; refill lives in the F2 debug menu",
+        Check(!help.Contains("F3 refill") && help.Contains("F3 tuning") && help.Contains("F9 debug HUD") && help.Contains("F2 debug menu (refill)"),
+            "v5.7 O8 / v6.2.6. HUD help: F3 tuning, F9 debug HUD; refill lives in the F2 debug menu",
             $"help F-keys: '{help.Substring(help.IndexOf("F4 settings"), 80)}'");
 
         await Frames(60);

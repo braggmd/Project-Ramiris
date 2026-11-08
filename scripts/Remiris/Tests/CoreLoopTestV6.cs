@@ -28,11 +28,14 @@ public partial class CoreLoopTest
         if (P.ChildMode) P.DebugUi.SetChildMode(false);
         var pd0 = PrologueDirector.Instance; if (pd0 != null && pd0.Active) pd0.Stop(true);
         await Frames(3);
+        if (string.IsNullOrEmpty(Remiris.Tuning.LiveTuning.DocumentsRootOverride))
+            Remiris.Tuning.LiveTuning.DocumentsRootOverride = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "remiris-f3-suite");
         if (TagOn("powers")) await V6Powers();
         if (TagOn("powers")) await V62Tests();
         if (TagOn("powers")) await V62bTests();
         if (TagOn("debug")) await V62MenuTests();
         if (TagOn("debug")) await V624TuningTests();
+        if (TagOn("debug")) await V72F3Checks();
         if (TagOn("debug")) await V625DressTests();
         if (TagOn("debug")) await V626PowersTuningTests();
         if (TagOn("debug")) await V627TuningExportTests();

@@ -24,7 +24,14 @@ public partial class TuningPanel : CanvasLayer
     VBoxContainer _rowsHost;
     Label _status;
     LineEdit _presetName;
+    LineEdit _tagName;
+    OptionButton _tuningList;
+    OptionButton _tagList;
     CheckButton _onlyChanged;
+    Button _allTags;
+    HFlowContainer _tagHost;
+    readonly Dictionary<string, Button> _tagButtons = new();
+    readonly HashSet<string> _selectedTags = new();
     readonly Dictionary<string, RowUi> _rows = new();
     bool _syncing;
     string _filterCat = "";
@@ -90,40 +97,181 @@ public partial class TuningPanel : CanvasLayer
     public void OpenPowers()
     {
         if (_root == null) return;
+        ShowPanel();
         _powersMode = true;
         _filterCat = "";
-        _root.Visible = true;
-        Opens++;
-        Input.MouseMode = Input.MouseModeEnum.Visible;
-        RebuildRows();
-        RefreshValues();
-        _status.Text = $"Tuning  {GameTitle.Build}  ·  Powers tab  ·  {LiveTuning.ChangedKeys().Count()} changed";
+        SelectOnly(LiveTuning.PowerCategories);
+        _status.Text = TagStatus();
         FocusFirst();
     }
 
     public void OpenFiltered(string wingOrCategory)
     {
         if (_root == null) return;
-        _root.Visible = true;
-        Opens++;
-        Input.MouseMode = Input.MouseModeEnum.Visible;
-        // map wing names to categories / filters
+        ShowPanel();
         string mapped = WingToCategory(wingOrCategory);
         if (mapped == "Syncs" || (wingOrCategory ?? "").Equals("Powers", System.StringComparison.OrdinalIgnoreCase))
         {
             _powersMode = true;
-            _filterCat = mapped == "Syncs" ? "Syncs" : "";
+            SelectOnly(mapped == "Syncs" ? new[] { "Syncs" } : LiveTuning.PowerCategories);
+        }
+        else if (string.IsNullOrEmpty(mapped))
+        {
+            _powersMode = false;
+            SelectAllTags();
         }
         else
         {
             _powersMode = false;
-            _filterCat = mapped;
+            SelectOnly(new[] { mapped });
         }
-        if (_onlyChanged != null) { /* keep */ }
-        RebuildRows();
-        RefreshValues();
-        _status.Text = $"Tuning  {GameTitle.Build}  ·  filter={(string.IsNullOrEmpty(_filterCat) ? (string.IsNullOrEmpty(wingOrCategory) ? "All" : wingOrCategory) : _filterCat)}  ·  {LiveTuning.ChangedKeys().Count()} changed";
+        _status.Text = TagStatus();
         FocusFirst();
+    }
+
+    void ShowPanel()
+    {
+        LiveTuning.EnsurePresetFolders();
+        var (tuning, tags) = ( "", (List<string>)null );
+        LiveTuning.RestoreSavedChoices(out tuning, out tags);
+        _root.Visible = true;
+        Opens++;
+        Input.MouseMode = Input.MouseModeEnum.Visible;
+        RebuildTagStrip();
+        if (tags != null) SelectOnly(tags);
+        RefreshPresetLists();
+        if (!string.IsNullOrEmpty(tuning)) SelectDropdown(_tuningList, tuning);
+    }
+
+    public IReadOnlyCollection<string> SelectedTags => _selectedTags;
+    public bool TagHighlighted(string category) => _selectedTags.Contains(category);
+    public IEnumerable<string> VisibleRowKeys => _rows.Keys;
+    public LineEdit TagNameField => _tagName;
+    public LineEdit TuningNameField => _presetName;
+
+    public bool ListsPreset(string name, bool tags)
+    {
+        var list = tags ? _tagList : _tuningList;
+        if (list == null || string.IsNullOrEmpty(name)) return false;
+        for (int i = 0; i < list.ItemCount; i++)
+            if (list.GetItemText(i) == name) return true;
+        return false;
+    }
+
+    public void SelectAllTags() => SelectOnly(LiveTuning.Categories);
+
+    public void ClearAllTags()
+    {
+        _selectedTags.Clear();
+        SyncTagButtons();
+        RebuildRows();
+        _status.Text = TagStatus();
+    }
+
+    public void ToggleTag(string category, bool on)
+    {
+        if (on) _selectedTags.Add(category); else _selectedTags.Remove(category);
+        _powersMode = false;
+        SyncTagButtons();
+        RebuildRows();
+        _status.Text = TagStatus();
+    }
+
+    void SelectOnly(IEnumerable<string> cats)
+    {
+        _selectedTags.Clear();
+        foreach (var c in cats) if (!string.IsNullOrEmpty(c)) _selectedTags.Add(c);
+        SyncTagButtons();
+        RebuildRows();
+    }
+
+    void SyncTagButtons()
+    {
+        _syncing = true;
+        foreach (var (cat, b) in _tagButtons) b.ButtonPressed = _selectedTags.Contains(cat);
+        _syncing = false;
+        foreach (var (cat, b) in _tagButtons) PaintTag(b, _selectedTags.Contains(cat));
+        if (_allTags != null) PaintTag(_allTags, AllTagsSelected());
+    }
+
+    bool AllTagsSelected()
+    {
+        int n = 0;
+        foreach (var _ in LiveTuning.Categories) n++;
+        return n > 0 && _selectedTags.Count >= n && LiveTuning.Categories.All(_selectedTags.Contains);
+    }
+
+    string TagStatus()
+    {
+        if (_selectedTags.Count == 0) return "No tags selected. Choose one or more tags, or All.";
+        if (AllTagsSelected()) return $"All tags  ·  {LiveTuning.ChangedKeys().Count()} changed";
+        return "Tags: " + string.Join(", ", _selectedTags.OrderBy(s => s)) + $"  ·  {LiveTuning.ChangedKeys().Count()} changed";
+    }
+
+    void RebuildTagStrip()
+    {
+        if (_tagHost == null) return;
+        foreach (var c in _tagHost.GetChildren()) c.QueueFree();
+        _tagButtons.Clear();
+        foreach (var c in LiveTuning.Categories)
+        {
+            var cat = c;
+            var b = Btn(_tagHost, cat, () => { });
+            b.ToggleMode = true;
+            b.Toggled += on => { if (!_syncing) ToggleTag(cat, on); };
+            _tagButtons[cat] = b;
+        }
+        SyncTagButtons();
+    }
+
+    public void RefreshPresetLists()
+    {
+        FillPresetList(_tuningList, LiveTuning.ListTuningPresets());
+        FillPresetList(_tagList, LiveTuning.ListTagGroups());
+    }
+
+    void FillPresetList(OptionButton list, List<string> names)
+    {
+        if (list == null) return;
+        _syncing = true;
+        list.Clear();
+        list.AddItem("(none)");
+        foreach (var n in names) list.AddItem(n);
+        list.Selected = 0;
+        _syncing = false;
+    }
+
+    void SelectDropdown(OptionButton list, string name)
+    {
+        if (list == null || string.IsNullOrEmpty(name)) return;
+        for (int i = 0; i < list.ItemCount; i++)
+            if (list.GetItemText(i) == name) { list.Selected = i; return; }
+    }
+
+    void LoadTuningFromList(string name)
+    {
+        if (string.IsNullOrEmpty(name)) return;
+        if (LiveTuning.LoadTuningPreset(name)) { RefreshValues(); _status.Text = $"Loaded tuning preset '{name}'"; }
+        else _status.Text = LiveTuning.LastPresetError;
+    }
+
+    void LoadTagsFromList(string name)
+    {
+        if (string.IsNullOrEmpty(name)) return;
+        if (!LiveTuning.LoadTagGroup(name, out var tags)) { _status.Text = LiveTuning.LastPresetError; return; }
+        _powersMode = false;
+        SelectOnly(tags);
+        _status.Text = $"Loaded tag group '{name}'";
+    }
+
+    static void PaintTag(Button b, bool on)
+    {
+        var box = new StyleBoxFlat { BgColor = on ? new Color(0.16f, 0.22f, 0.1f, 0.92f) : new Color(0.05f, 0.12f, 0.18f, 0.7f), BorderColor = on ? ColGold : ColBlue };
+        box.SetBorderWidthAll(on ? 2 : 1); box.SetContentMarginAll(6);
+        b.AddThemeStyleboxOverride("normal", box);
+        b.AddThemeStyleboxOverride("hover", box);
+        b.AddThemeStyleboxOverride("pressed", box);
+        b.AddThemeColorOverride("font_color", on ? ColGold : ColBlue);
     }
 
     void FocusFirst()
@@ -212,36 +360,52 @@ public partial class TuningPanel : CanvasLayer
         _onlyChanged = new CheckButton { Text = "Show only changed" };
         _onlyChanged.Toggled += on => { RebuildRows(); };
         bar.AddChild(_onlyChanged);
-        Btn(bar, "A/B toggle", () => { LiveTuning.ToggleAb(); RefreshValues(); _status.Text = $"A/B → {(LiveTuning.AbOnB ? "B" : "A")}"; });
-        Btn(bar, "Capture A", () => { LiveTuning.CaptureAb(false); _status.Text = "Captured A"; });
-        Btn(bar, "Capture B", () => { LiveTuning.CaptureAb(true); _status.Text = "Captured B"; });
+        Btn(bar, "A/B toggle", () => { LiveTuning.ToggleAb(); RefreshValues(); _status.Text = $"A/B → {(LiveTuning.AbOnB ? "B" : "A")}"; })
+            .TooltipText = "Switch the live values to the other captured set. The first use stores the current values as A, then as B, and does not switch yet. Both sets stay in this session only and are not written to a file.";
+        Btn(bar, "Capture A", () => { LiveTuning.CaptureAb(false); _status.Text = "Captured A"; })
+            .TooltipText = "Store every current tuning value as A. Does not change the live values and does not write a file.";
+        Btn(bar, "Capture B", () => { LiveTuning.CaptureAb(true); _status.Text = "Captured B"; })
+            .TooltipText = "Store every current tuning value as B. Does not change the live values and does not write a file.";
         Btn(bar, "Close", Close);
+
+        var tagBar = new HBoxContainer(); tagBar.AddThemeConstantOverride("separation", 6);
+        outer.AddChild(tagBar);
+        tagBar.AddChild(new Label { Text = "Tag group" });
+        _tagName = new LineEdit { CustomMinimumSize = new Vector2(160, 0), PlaceholderText = "name", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        tagBar.AddChild(_tagName);
+        Btn(tagBar, "Save as New Preset", SaveTagGroup);
+        _tagList = new OptionButton { CustomMinimumSize = new Vector2(160, 0) };
+        _tagList.ItemSelected += i => { if (_syncing || i <= 0) return; LoadTagsFromList(_tagList.GetItemText((int)i)); };
+        tagBar.AddChild(_tagList);
 
         var presetBar = new HBoxContainer(); presetBar.AddThemeConstantOverride("separation", 6);
         outer.AddChild(presetBar);
-        presetBar.AddChild(new Label { Text = "Preset:" });
-        _presetName = new LineEdit { CustomMinimumSize = new Vector2(180, 0), PlaceholderText = "name" };
+        presetBar.AddChild(new Label { Text = "Tuning Preset" });
+        _presetName = new LineEdit { CustomMinimumSize = new Vector2(160, 0), PlaceholderText = "name", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         presetBar.AddChild(_presetName);
-        Btn(presetBar, "Save preset", () => { LiveTuning.SavePreset(_presetName.Text); _status.Text = $"Saved preset '{_presetName.Text}'"; });
-        Btn(presetBar, "Load preset", () => { if (LiveTuning.LoadPreset(_presetName.Text)) { RefreshValues(); _status.Text = $"Loaded '{_presetName.Text}'"; } else _status.Text = "Preset not found"; });
+        Btn(presetBar, "Save as New Preset", SaveTuningPreset);
+        _tuningList = new OptionButton { CustomMinimumSize = new Vector2(160, 0) };
+        _tuningList.ItemSelected += i => { if (_syncing || i <= 0) return; LoadTuningFromList(_tuningList.GetItemText((int)i)); };
+        presetBar.AddChild(_tuningList);
 
-        // top tabs: All | Powers, then category chips
         var tabs = new HBoxContainer(); tabs.AddThemeConstantOverride("separation", 6);
         outer.AddChild(tabs);
-        Btn(tabs, "All", () => { _powersMode = false; _filterCat = ""; RebuildRows(); });
-        Btn(tabs, "Powers", () => { OpenPowers(); });
-        var cats = new HFlowContainer { Name = "CatBar" }; cats.AddThemeConstantOverride("separation", 4); cats.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        outer.AddChild(cats);
-        foreach (var c in LiveTuning.Categories)
+        _allTags = Btn(tabs, "All", () => { _powersMode = false; SelectAllTags(); _status.Text = TagStatus(); });
+        Btn(tabs, "Clear all tags", () => ClearAllTags());
+        Btn(tabs, "Powers", () => OpenPowers());
+        var tagScroll = new ScrollContainer
         {
-            var cat = c;
-            Btn(cats, cat, () => {
-                if (LiveTuning.IsPowerCategory(cat)) { _powersMode = true; }
-                else { _powersMode = false; }
-                _filterCat = cat; RebuildRows();
-            });
-            Btn(cats, $"Rst {cat}", () => { LiveTuning.ResetCategory(cat, "menu"); RefreshValues(); });
-        }
+            CustomMinimumSize = new Vector2(0, 72),
+            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
+            VerticalScrollMode = ScrollContainer.ScrollMode.Auto,
+            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill
+        };
+        outer.AddChild(tagScroll);
+        _tagHost = new HFlowContainer { Name = "CatBar", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        _tagHost.AddThemeConstantOverride("h_separation", 6);
+        _tagHost.AddThemeConstantOverride("v_separation", 4);
+        tagScroll.AddChild(_tagHost);
+        RebuildTagStrip();
 
         var scroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         outer.AddChild(scroll);
@@ -265,7 +429,7 @@ public partial class TuningPanel : CanvasLayer
         return s;
     }
 
-    static void Btn(Control parent, string text, Action a)
+    static Button Btn(Control parent, string text, Action a)
     {
         var b = new Button { Text = text };
         var n = new StyleBoxFlat { BgColor = new Color(0.05f, 0.12f, 0.18f, 0.7f), BorderColor = ColBlue };
@@ -278,6 +442,21 @@ public partial class TuningPanel : CanvasLayer
         b.AddThemeColorOverride("font_hover_color", ColGold);
         b.Pressed += a;
         parent.AddChild(b);
+        return b;
+    }
+
+    void SaveTagGroup()
+    {
+        var result = LiveTuning.SaveTagGroupNew(_tagName.Text, _selectedTags.ToList());
+        _status.Text = result == LiveTuning.PresetSaveResult.Saved ? $"Saved tag group '{_tagName.Text.Trim()}'" : LiveTuning.LastPresetError;
+        if (result == LiveTuning.PresetSaveResult.Saved) RefreshPresetLists();
+    }
+
+    void SaveTuningPreset()
+    {
+        var result = LiveTuning.SaveTuningPresetNew(_presetName.Text);
+        _status.Text = result == LiveTuning.PresetSaveResult.Saved ? $"Saved tuning preset '{_presetName.Text.Trim()}'" : LiveTuning.LastPresetError;
+        if (result == LiveTuning.PresetSaveResult.Saved) RefreshPresetLists();
     }
 
     void RebuildRows()
@@ -288,12 +467,7 @@ public partial class TuningPanel : CanvasLayer
         string lastCat = null;
         foreach (var e in LiveTuning.All)
         {
-            if (_powersMode)
-            {
-                if (!LiveTuning.IsPowerCategory(e.Category)) continue;
-                if (!string.IsNullOrEmpty(_filterCat) && e.Category != _filterCat) continue;
-            }
-            else if (!string.IsNullOrEmpty(_filterCat) && e.Category != _filterCat) continue;
+            if (_selectedTags.Count == 0 || !_selectedTags.Contains(e.Category)) continue;
             if (only && !LiveTuning.IsChanged(e.Key)) continue;
             if (e.Category != lastCat)
             {

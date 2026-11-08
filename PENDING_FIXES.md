@@ -1,13 +1,17 @@
 
 ## v7.2 (branch only, not merged, not tagged, not released)
 
-This branch starts at main `1f7ce39`, the merge of pull request 4. Build identity is v7.2. Nothing here is merged.
+This branch starts at main `1c079d1`, the merge of pull request 5. Build identity is v7.2. Nothing here is merged.
 
 The hand circle hides the centre mark and the inner charge arc, keeps the outer rim, and draws the star once across 3 seconds while that hand's trigger is held. A completed 0.7 s fill does not rewind it. Releasing without a store hides it. A stored charge keeps a full star and dashes it, because the old dashed inner arc stays off. Symbol order and the eight notches are not wired (`show_notches` stays 0). Ground circles stay. LEFT and RIGHT on the power wheel sit outside the power they mark, away from the centre. The power icons are not rotated.
 
 Aimed teleport still looks from the head toward the reticle. The landing is the capsule's feet, not that eye point and not a walk along the ground. A floor hit stands on the surface. Open air and a wall keep their height. A drop line under an air landing is drawn only, and it is hidden when nothing is below. The reach starts at 25 m when the dual-heavy aim begins and extends to 100 m over the same 3 s as the hand star, on its own clock. A 0.7 s fill does not restart it. Beam range stays 80 m. Flash Step stays the 5 m ground dash. The marker art is the ground ring, the air ring, or the blocked cross, from that same result. Anchor items are not in this build.
 
 F1 and the F2 row labelled Debug Godmode are one session preset: god mode, unlimited cast cost, infinite stamina, infinite embodiment, a full magazine, and every existing pair unlocked, in the adult body. Turning it off puts those cheats and the body back. Pairs it unlocked stay unlocked for the session. That set is not written to a save. Parked abilities stay parked. Thrown rocks still consume. Noclip stays off.
+
+A training dummy clears every status it owns when it goes down, and again when it stands back up: burn, chill, freeze and its extra damping, bound freeze, charge, stun, wet, and the particles and tint that those statuses draw. Expire-into residue does not run as part of that clear. A field that touches the dummy after it is back up can apply a new status. Other actors and world fields are left alone.
+
+Movement, combat, and element fixtures in the test room sit a short walk in front of the setup pad. The teleport stakes stay 25 m, 50 m, and 100 m from that pad. The floor marks at 25/50/100 m from the origin are unchanged, and the kiosk is unchanged.
 
 Title and pause TEST GROUNDS open the enclosed 300 m room (floor, walls, ceiling, setup pad, area kiosk). The area panel sits outside the spawn envelope. One configuration is active at a time: empty, movement, combat, one of the seven powers, or teleport range. Density Lab, Narrative Stage, and hot/cold/wet/wind stay unavailable. The automated suite still loads the original yard fixtures so the older position checks keep working. The 40 m Muster Yard remains only behind the F2 Debug Room entry, not behind TEST GROUNDS.
 
