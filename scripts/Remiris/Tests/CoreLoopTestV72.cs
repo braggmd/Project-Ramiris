@@ -589,6 +589,57 @@ public partial class CoreLoopTest
             $"early={early:0.0} mid={mid:0.0} end={end:0.0} fills={fillsEarly}->{fillsEnd} air={airCast}/{airTravel:0.0} restart={restart:0.0} cancel={cancelled} again={restarted} flash={flash}/{c.LastLightstepDistance:0.00}", "powers");
 
         await V72Room();
+        await V72DummyReset();
+    }
+
+    async Task V72DummyReset()
+    {
+        var d = GD.Load<PackedScene>("res://scenes/dummy.tscn").Instantiate<Remiris.World.TrainingDummy>();
+        d.Position = new Vector3(70f, 0.2f, 70f);
+        d.RespawnDelay = 0.2f;
+        _main.AddChild(d);
+        await Frames(2);
+        var host = Remiris.World.StatusHost.FindOn(d);
+        float damp0 = d.LinearDamp;
+        host.Apply(Remiris.World.StatusIds.Wet);
+        host.Apply(Remiris.World.StatusIds.Burn);
+        host.Apply(Remiris.World.StatusIds.Frozen);
+        host.Apply(Remiris.World.StatusIds.Charged, 3);
+        host.Apply(Remiris.World.StatusIds.Bound);
+        host.Apply(Remiris.World.StatusIds.Stunned);
+        bool loaded = host.Has(Remiris.World.StatusIds.Wet) && host.Has(Remiris.World.StatusIds.Burn)
+                      && host.Has(Remiris.World.StatusIds.Frozen) && host.Stacks(Remiris.World.StatusIds.Charged) >= 1
+                      && host.Has(Remiris.World.StatusIds.Bound) && host.Has(Remiris.World.StatusIds.Stunned)
+                      && d.LinearDamp > damp0 + 0.01f && d.Freeze;
+        d.Health.Damage(10000f, d);
+        await Frames(2);
+        bool down = d.Health.IsDead && host.Active.Count == 0 && !d.Freeze && Mathf.IsEqualApprox(d.LinearDamp, damp0) && !ParticlesOn(d);
+        await Frames(20);
+        bool up = !d.Health.IsDead && d.Health.Current >= d.Health.MaxHealth - 0.1f && host.Active.Count == 0 && !d.Freeze && !ParticlesOn(d);
+        host.Apply(Remiris.World.StatusIds.Wet);
+        bool fresh = !d.Health.IsDead && host.Has(Remiris.World.StatusIds.Wet) && !host.Has(Remiris.World.StatusIds.Burn) && !host.Has(Remiris.World.StatusIds.Frozen);
+        d.Health.Damage(10000f, d);
+        await Frames(2);
+        bool again = d.Health.IsDead && host.Active.Count == 0 && !host.Has(Remiris.World.StatusIds.Wet);
+        d.QueueFree();
+        await Frames(2);
+        Check(loaded && down && up && fresh && again,
+            "v7.2 A downed dummy drops every status it owns, including freeze, damp, and particles, and a later hit can apply a new one",
+            $"loaded={loaded} down={down} up={up} fresh={fresh} again={again} damp0={damp0:0.00}", "combat");
+    }
+
+    static bool ParticlesOn(Node body)
+    {
+        foreach (var c in body.GetChildren())
+            if (c is GpuParticles3D p && p.Emitting) return true;
+        return false;
+    }
+
+    static int ConfigCount(Node room)
+    {
+        int n = 0;
+        foreach (var c in room.GetChildren()) if (c.Name.ToString().StartsWith("Config_")) n++;
+        return n;
     }
 
     async Task V72Room()
@@ -636,11 +687,76 @@ public partial class CoreLoopTest
         bool empty = cleared && room.CurrentId == "empty" && room.GetNodeOrNull("Config_combat/CombatDummy") == null && room.SpawnedBodies == 0;
         bool tele = room.Select("teleport");
         var stake = room.GetNodeOrNull<Node3D>("Config_teleport/Range100");
-        bool hundred = tele && stake != null && stake.GlobalPosition.Length() > 90f;
+        var stake25 = room.GetNodeOrNull<Node3D>("Config_teleport/Range25");
+        var stake50 = room.GetNodeOrNull<Node3D>("Config_teleport/Range50");
+        float FromPad(Node3D n)
+        {
+            if (n == null) return -1f;
+            var p = n.GlobalPosition;
+            var s = Remiris.Debugging.TestRoom.SetupPad;
+            return new Vector3(p.X - s.X, 0f, p.Z - s.Z).Length();
+        }
+        bool hundred = tele && stake != null && Mathf.Abs(FromPad(stake) - 100f) < 1.5f
+                       && stake25 != null && Mathf.Abs(FromPad(stake25) - 25f) < 1.5f
+                       && stake50 != null && Mathf.Abs(FromPad(stake50) - 50f) < 1.5f;
         bool reset = room.ResetArea() && room.GetNodeOrNull("Config_teleport/Range100") != null;
         bool denied = !room.Select("density") && !room.Select("narrative") && !room.Select("wind") && room.CurrentId == "teleport";
         bool element = room.Select("elements", "Volt") && room.ElementId == "Volt" && room.GetNodeOrNull("Config_elements/ElementDummy") != null;
         bool kept = armed && DebugSettings.GodmodePreset && P.Caster.PairUnlocked(ElementPair.A) && !DebugSettings.Noclip;
+        P.Movement.Teleport(Remiris.Debugging.TestRoom.SetupPad + new Vector3(1.2f, 0f, 0.5f), 1.4f);
+        P.Cam.SetPitch(0.45f);
+        room.OpenPanel();
+        await Frames(2);
+        var held = P.GlobalPosition;
+        float heldYaw = P.Rotation.Y;
+        Input.ParseInputEvent(new InputEventAction { Action = "ui_down", Pressed = true });
+        Input.ParseInputEvent(new InputEventMouseMotion { Relative = new Vector2(120f, 16f) });
+        Input.ActionPress(InputActions.MoveForward);
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ParseInputEvent(new InputEventJoypadMotion { Axis = Godot.JoyAxis.RightX, AxisValue = 1f, Device = 0 });
+        await Frames(4);
+        bool browsed = P.GlobalPosition.DistanceTo(held) < 0.08f
+                       && Mathf.Abs(Mathf.AngleDifference(P.Rotation.Y, heldYaw)) < 0.03f
+                       && !P.Caster.IsCharging && P.Caster.CastsFired == casts;
+        Input.ActionRelease(InputActions.MoveForward);
+        Input.ActionRelease(InputActions.HandLeft);
+        int idx = room.Panel.Index;
+        Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = Godot.JoyButton.DpadDown, Pressed = true, Device = 0 });
+        await Frames(2);
+        Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = Godot.JoyButton.DpadDown, Pressed = false, Device = 0 });
+        await Frames(1);
+        bool padNav = room.Panel.Index != idx;
+        for (int i = 0; i < 12 && room.Panel.Index != 1; i++) room.Panel.Move(1);
+        room.Panel.Confirm();
+        await Frames(3);
+        var lipNear = room.GetNodeOrNull<Node3D>("Config_movement/LowCeiling");
+        var stepNear = room.GetNodeOrNull<Node3D>("Config_movement/Step0");
+        float FromPadNode(Node3D n)
+        {
+            if (n == null) return -1f;
+            var p = n.GlobalPosition;
+            var s = Remiris.Debugging.TestRoom.SetupPad;
+            return new Vector3(p.X - s.X, 0f, p.Z - s.Z).Length();
+        }
+        bool closeCourse = lipNear != null && stepNear != null && FromPadNode(stepNear) > 4f && FromPadNode(stepNear) < 16f && FromPadNode(lipNear) > 6f && FromPadNode(lipNear) < 22f;
+        for (int i = 0; i < 12 && room.Panel.Index != 2; i++) room.Panel.Move(1);
+        room.Panel.Confirm();
+        await Frames(3);
+        var dummyNear = room.GetNodeOrNull<Node3D>("Config_combat/CombatDummy");
+        bool closeCombat = dummyNear != null && FromPadNode(dummyNear) > 6f && FromPadNode(dummyNear) < 18f;
+        bool one = room.CurrentId == "combat" && ConfigCount(room) == 1;
+        Vector3 fwd = -P.GlobalTransform.Basis.Z;
+        var flat = new Vector3(fwd.X, 0f, fwd.Z);
+        var inward = new Vector3(-P.GlobalPosition.X, 0f, -P.GlobalPosition.Z);
+        float face = flat.LengthSquared() < 0.0001f || inward.LengthSquared() < 0.0001f ? 0f : flat.Normalized().Dot(inward.Normalized());
+        var kiosk = room.GetNodeOrNull<Node3D>("AreaKiosk");
+        bool kioskStill = kiosk != null && kiosk.Position.DistanceTo(Remiris.Debugging.TestRoom.KioskAt + new Vector3(0f, 0.6f, 0f)) < 0.05f;
+        bool nearPad = P.GlobalPosition.DistanceTo(Remiris.Debugging.TestRoom.KioskAt) < 3.2f;
+        bool faced = P.GlobalPosition.DistanceTo(Remiris.Debugging.TestRoom.SetupPad) < 0.45f && face > 0.95f && Mathf.Abs(P.Cam.Pitch) < 0.05f
+                     && Remiris.Debugging.TestRoomPanel.IsOpen && nearPad
+                     && closeCourse && closeCombat && kioskStill;
+        bool stillKept = DebugSettings.GodmodePreset && P.Caster.PairUnlocked(ElementPair.A);
+        room.Panel.Close();
         P.Movement.Teleport(new Vector3(220f, 1f, 40f), 0f);
         await Frames(3);
         bool back = P.GlobalPosition.DistanceTo(Remiris.Debugging.TestRoom.SetupPad) < 2.5f;
@@ -652,5 +768,8 @@ public partial class CoreLoopTest
         Check(shell && quiet && densityLabel && narrativeLabel && windLabel && course && combat && empty && hundred && reset && denied && element && kept && back,
             "v7.2 The test room is a 300 m cube. One configuration at a time. Clear returns to the empty shell and does not drop Debug Godmode unlocks",
             $"shell={shell} quiet={quiet} labels={densityLabel}/{narrativeLabel}/{windLabel} course={course} combat={combat} empty={empty} range={hundred} reset={reset} denied={denied} element={element} kept={kept} back={back}", "hud");
+        Check(browsed && padNav && one && faced && stillKept,
+            "v7.2 Choosing a test-room module leaves the player on the setup pad facing the nearby course. Browsing does not move, turn, or cast. The 25/50/100 m stakes stay true distances and the kiosk stays put",
+            $"browsed={browsed} pad={padNav} one={one} faced={faced} face={face:0.00} course={closeCourse} combat={closeCombat} kiosk={kioskStill} kept={stillKept}", "hud");
     }
 }

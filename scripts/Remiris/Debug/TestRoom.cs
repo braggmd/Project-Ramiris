@@ -52,7 +52,7 @@ public partial class TestRoom : Node3D
         BuildShell(floor: true);
         BuildKiosk();
         ParkLegacy();
-        PlacePlayer(SetupPad, 0f);
+        PlacePlayer(SetupPad, YawTowardCenter(SetupPad));
         if (!string.IsNullOrEmpty(CaptureShot))
             Callable.From(CaptureArrival).CallDeferred();
         if (System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--menu-boot") >= 0)
@@ -108,7 +108,7 @@ public partial class TestRoom : Node3D
         var p = _player.GlobalPosition;
         bool outside = Mathf.Abs(p.X) > Half - 1f || Mathf.Abs(p.Z) > Half - 1f || p.Y > Inner - 1f;
         bool fell = _legacyParked && p.Y < -1f;
-        if (outside || fell) PlacePlayer(SetupPad, _player.Rotation.Y);
+        if (outside || fell) PlacePlayer(SetupPad, YawTowardCenter(SetupPad));
     }
 
     public bool Select(string id, string element = null)
@@ -123,7 +123,7 @@ public partial class TestRoom : Node3D
         {
             ParkLegacy();
             QuietPlayer();
-            PlacePlayer(SetupPad, 0f);
+            PlacePlayer(SetupPad, YawTowardCenter(SetupPad));
             Wipe();
             if (id != "empty")
             {
@@ -140,7 +140,7 @@ public partial class TestRoom : Node3D
             GD.PushWarning($"[TestRoom] {id} failed: {e.Message}");
             Wipe();
             CurrentId = "empty";
-            PlacePlayer(SetupPad, 0f);
+            PlacePlayer(SetupPad, YawTowardCenter(SetupPad));
             LastSwitchOk = false;
             return false;
         }
@@ -210,14 +210,14 @@ public partial class TestRoom : Node3D
         float stand = Constants.CapsuleHeight;
         float crouch = Constants.CrouchHeight;
         float lip = (stand + crouch) * 0.5f;
-        root.AddChild(Box("Step0", new Vector3(2f, 0.3f, 1.2f), new Vector3(-8f, 0.15f, 6f), mat));
-        root.AddChild(Box("Step1", new Vector3(2f, 0.6f, 1.2f), new Vector3(-8f, 0.3f, 8f), mat));
-        root.AddChild(Box("Step2", new Vector3(2f, 0.9f, 1.2f), new Vector3(-8f, 0.45f, 10f), mat));
-        root.AddChild(Box("LowCeiling", new Vector3(4f, 0.6f, 4f), new Vector3(0f, lip + 0.3f, 14f), mat));
-        root.AddChild(Box("FlashWall", new Vector3(4f, 2.4f, 0.4f), new Vector3(8f, 1.2f, 6f), mat));
-        Mark(root, "STAIRS", new Vector3(-8f, 2f, 6f));
-        Mark(root, "CROUCH", new Vector3(0f, 2.4f, 14f));
-        Mark(root, "5 m WALL", new Vector3(8f, 2.6f, 4f));
+        root.AddChild(Box("Step0", new Vector3(2f, 0.3f, 1.2f), new Vector3(-6f, 0.15f, -124f), mat));
+        root.AddChild(Box("Step1", new Vector3(2f, 0.6f, 1.2f), new Vector3(-6f, 0.3f, -122f), mat));
+        root.AddChild(Box("Step2", new Vector3(2f, 0.9f, 1.2f), new Vector3(-6f, 0.45f, -120f), mat));
+        root.AddChild(Box("LowCeiling", new Vector3(4f, 0.6f, 4f), new Vector3(0f, lip + 0.3f, -116f), mat));
+        root.AddChild(Box("FlashWall", new Vector3(4f, 2.4f, 0.4f), new Vector3(6f, 1.2f, -122f), mat));
+        Mark(root, "STAIRS", new Vector3(-6f, 2f, -124f));
+        Mark(root, "CROUCH", new Vector3(0f, 2.4f, -116f));
+        Mark(root, "5 m WALL", new Vector3(6f, 2.6f, -122f));
         CountBodies(root);
     }
 
@@ -226,18 +226,18 @@ public partial class TestRoom : Node3D
         var dummy = GD.Load<PackedScene>("res://scenes/dummy.tscn");
         var a = dummy.Instantiate<TrainingDummy>();
         a.Name = "CombatDummy";
-        a.Position = new Vector3(-2f, 0f, 8f);
+        a.Position = new Vector3(-2.5f, 0f, -120f);
         root.AddChild(a);
         var ally = dummy.Instantiate<TrainingDummy>();
         ally.Name = "CombatAlly";
         ally.IsAlly = true;
-        ally.Position = new Vector3(2f, 0f, 8f);
+        ally.Position = new Vector3(2.5f, 0f, -120f);
         root.AddChild(ally);
         var crate = GD.Load<PackedScene>("res://scenes/crate_light.tscn").Instantiate<Node3D>();
         crate.Name = "CombatCrate";
-        crate.Position = new Vector3(0f, 0.4f, 12f);
+        crate.Position = new Vector3(0f, 0.4f, -116f);
         root.AddChild(crate);
-        Mark(root, "COMBAT", new Vector3(0f, 2.6f, 8f));
+        Mark(root, "COMBAT", new Vector3(0f, 2.6f, -120f));
         CountBodies(root);
     }
 
@@ -247,41 +247,45 @@ public partial class TestRoom : Node3D
         foreach (var p in Elements.WheelOrder)
             if (Elements.Name(p) == ElementId) power = p;
         var mat = new StandardMaterial3D { AlbedoColor = PolarityVisuals.Color(power), Roughness = 0.7f };
-        root.AddChild(Box("ElementPad", new Vector3(6f, 0.08f, 6f), new Vector3(0f, 0.04f, 10f), mat));
+        root.AddChild(Box("ElementPad", new Vector3(6f, 0.08f, 6f), new Vector3(0f, 0.04f, -118f), mat));
         var dummy = GD.Load<PackedScene>("res://scenes/dummy.tscn").Instantiate<TrainingDummy>();
         dummy.Name = "ElementDummy";
-        dummy.Position = new Vector3(0f, 0f, 12f);
+        dummy.Position = new Vector3(0f, 0f, -114f);
         root.AddChild(dummy);
         if (power == Polarity.Thermal)
         {
             var timber = GD.Load<PackedScene>("res://scenes/crate_light.tscn").Instantiate<Node3D>();
             timber.Name = "ElementTimber";
-            timber.Position = new Vector3(-2f, 0.4f, 10f);
+            timber.Position = new Vector3(-2f, 0.4f, -118f);
             root.AddChild(timber);
         }
         else if (power == Polarity.Aqua)
         {
             var wet = GD.Load<PackedScene>("res://scenes/crate_wet.tscn").Instantiate<Node3D>();
             wet.Name = "ElementWet";
-            wet.Position = new Vector3(-2f, 0.4f, 10f);
+            wet.Position = new Vector3(-2f, 0.4f, -118f);
             root.AddChild(wet);
         }
-        Mark(root, ElementId.ToUpperInvariant(), new Vector3(0f, 2.6f, 10f));
+        Mark(root, ElementId.ToUpperInvariant(), new Vector3(0f, 2.6f, -118f));
         CountBodies(root);
     }
+
+    static Vector3 Stake(float meters, float y) => new(0f, y, SetupPad.Z + meters);
 
     void BuildTeleport(Node3D root)
     {
         var mat = new StandardMaterial3D { AlbedoColor = new Color(0.75f, 0.78f, 0.82f), Roughness = 0.8f };
-        root.AddChild(Box("Range25", new Vector3(0.3f, 1.6f, 0.3f), new Vector3(25f, 0.8f, 0f), mat));
-        root.AddChild(Box("Range50", new Vector3(0.3f, 1.6f, 0.3f), new Vector3(50f, 0.8f, 0f), mat));
-        root.AddChild(Box("Range100", new Vector3(0.4f, 2.4f, 0.4f), new Vector3(100f, 1.2f, 0f), mat));
-        root.AddChild(Box("AirPanel", new Vector3(1.6f, 1.6f, 0.3f), new Vector3(0f, 4.2f, 12f), mat));
+        root.AddChild(Box("Range25", new Vector3(0.3f, 1.6f, 0.3f), Stake(25f, 0.8f), mat));
+        root.AddChild(Box("Range50", new Vector3(0.3f, 1.6f, 0.3f), Stake(50f, 0.8f), mat));
+        root.AddChild(Box("Range100", new Vector3(0.4f, 2.4f, 0.4f), Stake(100f, 1.2f), mat));
+        root.AddChild(Box("AirPanel", new Vector3(1.6f, 1.6f, 0.3f), new Vector3(4f, 4.2f, -118f), mat));
         float lip = (Constants.CapsuleHeight + Constants.CrouchHeight) * 0.5f;
-        root.AddChild(Box("LowRoof", new Vector3(4f, 0.4f, 6f), new Vector3(0f, lip + 0.2f, 20f), mat));
-        Mark(root, "100 m", new Vector3(100f, 3f, 0f));
-        Mark(root, "AIR", new Vector3(0f, 5.4f, 12f));
-        Mark(root, "LOW ROOF", new Vector3(0f, 3f, 20f));
+        root.AddChild(Box("LowRoof", new Vector3(4f, 0.4f, 6f), new Vector3(-4f, lip + 0.2f, -112f), mat));
+        Mark(root, "25 m", Stake(25f, 2.4f));
+        Mark(root, "50 m", Stake(50f, 2.4f));
+        Mark(root, "100 m", Stake(100f, 3.2f));
+        Mark(root, "AIR", new Vector3(4f, 5.4f, -118f));
+        Mark(root, "LOW ROOF", new Vector3(-4f, 3f, -112f));
         CountBodies(root);
     }
 
@@ -332,10 +336,20 @@ public partial class TestRoom : Node3D
         SpawnedBodies = 0;
     }
 
+    /// <summary>Yaw that looks from <paramref name="feet"/> toward the room origin. Godot forward is -Z.</summary>
+    public static float YawTowardCenter(Vector3 feet)
+    {
+        var to = new Vector3(-feet.X, 0f, -feet.Z);
+        if (to.LengthSquared() < 0.0001f) return 0f;
+        to = to.Normalized();
+        return Mathf.Atan2(to.X, -to.Z);
+    }
+
     void PlacePlayer(Vector3 feet, float yaw)
     {
         if (_player == null) return;
         _player.Movement?.Teleport(feet, yaw);
+        _player.Cam?.SetPitch(0f);
         _player.SetReturnPoint(feet, yaw);
     }
 
@@ -445,11 +459,17 @@ public partial class TestRoomPanel : CanvasLayer
         if (_room.GetTree() != null) Input.MouseMode = Input.MouseModeEnum.Captured;
     }
 
-    public override void _UnhandledInput(InputEvent e)
+    public override void _Process(double _)
+    {
+        if (IsOpen && Input.MouseMode == Input.MouseModeEnum.Captured)
+            Input.MouseMode = Input.MouseModeEnum.Visible;
+    }
+
+    public override void _Input(InputEvent e)
     {
         if (!IsOpen || e.IsEcho()) return;
-        if (e.IsActionPressed("ui_up")) { Move(-1); GetViewport().SetInputAsHandled(); }
-        else if (e.IsActionPressed("ui_down")) { Move(1); GetViewport().SetInputAsHandled(); }
+        if (e.IsActionPressed("ui_up") || (e is InputEventJoypadButton up && up.Pressed && !up.IsEcho() && up.ButtonIndex == JoyButton.DpadUp)) { Move(-1); GetViewport().SetInputAsHandled(); }
+        else if (e.IsActionPressed("ui_down") || (e is InputEventJoypadButton down && down.Pressed && !down.IsEcho() && down.ButtonIndex == JoyButton.DpadDown)) { Move(1); GetViewport().SetInputAsHandled(); }
         else if (e.IsActionPressed("ui_left")) { CycleElement(-1); GetViewport().SetInputAsHandled(); }
         else if (e.IsActionPressed("ui_right")) { CycleElement(1); GetViewport().SetInputAsHandled(); }
         else if (e.IsActionPressed("ui_accept") || PadMap.IsMenuConfirm(e)) { Activate(Index); GetViewport().SetInputAsHandled(); }

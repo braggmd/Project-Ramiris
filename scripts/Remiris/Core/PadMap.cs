@@ -20,6 +20,8 @@ namespace Remiris.Core;
 ///   Triangle / Y alone = unbound
 ///   L1 + Triangle, only while the power wheel is held open = inventory
 ///   R1 + Triangle = embodiment toggle
+///   L1 + R1 + L3 = the F2 debug menu. L1 + R1 + R3 = the F3 tuning menu.
+///   Those two are read from the held buttons in the player. They are not InputMap bindings, so remapping sprint or lock-on does not remove them, and they do not take L3 or R3 off sprint and lock-on.
 /// Keyboard is unchanged: Left Ctrl = stealth key, T = lock-on, C = crouch, R = power wheel, F = embodied, Tab = inventory, G / MMB = polarity swap, Z = hotkey wheel.
 /// v7.1 menus: PlayStation Cross / Xbox A = confirm, Circle / Xbox B = back (PadMap.MenuConfirm / MenuBack).
 /// Cross is the south button (JoyButton.A), not Xbox X. Jump stays Cross / A. Dodge stays Circle / B.

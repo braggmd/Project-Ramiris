@@ -125,7 +125,12 @@ public partial class StatusHost : Node
     /// <summary>v6: set a status with an explicit duration (Aqua's timed Wet, Black Ice freezes) and refresh the visuals.</summary>
     public void SetTimed(string id, int stacks, float duration) { Set(id, stacks, duration); RefreshVisuals(); }
 
-    public void ClearAll() { foreach (var k in _active.Keys.ToList()) Remove(k); }
+    /// <summary>Drop every status this host owns. Does not apply expire-into residue, and zeroes the tick clock so a burn or frost interval cannot fire on the next frame.</summary>
+    public void ClearAll()
+    {
+        _tick = 0f;
+        foreach (var k in _active.Keys.ToList()) Remove(k);
+    }
 
     public override void _PhysicsProcess(double delta)
     {

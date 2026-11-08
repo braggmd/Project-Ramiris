@@ -191,7 +191,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     public int PadCycleSign => PadCycleReversed ? -1 : 1;
     readonly HashSet<JoyButton> _joyHeld = new();
     int _padLeft, _padRight, _padDown, _padUp;
-    bool _embChord, _stealthChord, _uiWas, _suppressWheelSelect, _r1Was;
+    bool _embChord, _stealthChord, _uiWas, _suppressWheelSelect, _r1Was, _menuChordL, _menuChordR, _ateL3, _ateR3;
     /// <summary>v7.0: seconds left before a lone R1 press is allowed to parry, cancel, block, or stealth. Keyboard Left Ctrl never enters this.</summary>
     float _padChordLeft;
     bool JoyDown(JoyButton b) => _joyHeld.Contains(b);
@@ -403,19 +403,20 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     public override void _UnhandledInput(InputEvent e)
     {
         bool pickerOpen = Hud?.Picker != null && Hud.Picker.IsOpen;
-        if (!pickerOpen && !MenuOpen && TuningStation.Active == null) QueueActionEvents(e);
+        bool roomMenu = Remiris.Debugging.TestRoomPanel.IsOpen;
+        if (!pickerOpen && !MenuOpen && TuningStation.Active == null && !roomMenu) QueueActionEvents(e);
         if (e.IsActionPressed(InputActions.DebugMenu) && SettingsOpen) { ToggleSettings(); return; }
         if (e.IsActionPressed(InputActions.DebugMenu) && DebugUi != null && !pickerOpen) { ToggleDebugMenu(); return; }
         if (e.IsActionPressed(InputActions.Settings) && SettingsUi != null && !pickerOpen) { ToggleSettings(); return; }
-        if (e is InputEventMouseMotion && (pickerOpen || MenuOpen)) { /* wheel uses it in _Input; menus use the mouse */ }
-        else if (e is InputEventMouseMotion mm && Input.MouseMode == Input.MouseModeEnum.Captured)
+        if (e is InputEventMouseMotion && (pickerOpen || MenuOpen || roomMenu)) { /* wheel uses it in _Input; menus use the mouse */ }
+        else if (e is InputEventMouseMotion mm && Input.MouseMode == Input.MouseModeEnum.Captured && !roomMenu)
         {
             float ms = MouseSensitivity * GameOptions.MouseSens;   // v5.6 Settings > Camera (mouse sensitivity, invert Y)
             if (Lock.Locked) LockMouseAccum += mm.Relative;   // v6: a hard mouse move switches the lock
             RotateY(-mm.Relative.X * ms * (Lock.Locked ? 1f - LiveTuning.LockAimAssist : 1f));
             Cam.AddPitch(-mm.Relative.Y * ms * (GameOptions.InvertYMouse ? -1f : 1f));
         }
-        else if (e is InputEventMouseButton mb && mb.Pressed && !MenuOpen && Input.MouseMode != Input.MouseModeEnum.Captured && CanCaptureNow)
+        else if (e is InputEventMouseButton mb && mb.Pressed && !MenuOpen && !roomMenu && Input.MouseMode != Input.MouseModeEnum.Captured && CanCaptureNow)
         {
             Input.MouseMode = Input.MouseModeEnum.Captured;
         }
@@ -483,6 +484,11 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             GetViewport().SetInputAsHandled(); return;
         }
         if (e.IsActionReleased(InputActions.HotkeyRadial) && Hud?.Hotkeys != null && Hud.Hotkeys.IsOpen) { int k = Hud.Hotkeys.Close(); if (k >= 0) ActivateHotkey(k + 1); }
+        if (e.IsActionPressed(InputActions.PolarityRadial) && JoyDown(JoyButton.RightShoulder))
+        {
+            GetViewport().SetInputAsHandled();
+            return;
+        }
         if (e.IsActionPressed(InputActions.PolarityRadial) && Hud?.Picker != null && !Caster.IsCharging && PowersAllowed)
         {
             _pickerHand = SelectionHand;
@@ -540,6 +546,14 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
 
     bool CanCapture => DisplayServer.GetName() != "headless" && System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--no-capture") < 0;
     bool CanCaptureNow => DisplayServer.GetName() != "headless";
+
+    void ConsumeMenuChord()
+    {
+        if (Hud?.Picker != null && Hud.Picker.IsOpen) Hud.Picker.Close();
+        _suppressWheelSelect = true;
+        _stealthChord = true;
+        _padChordLeft = 0f;
+    }
 
     public void ToggleInventory()
     {
@@ -621,7 +635,8 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         MaintainEmbodimentHands();
         bool menu = MenuOpen;
         bool station = StationEngaged;
-        bool blocked = menu || station || PauseOpen || Remiris.Debugging.TestRoomPanel.IsOpen;
+        bool typing = GetViewport()?.GuiGetFocusOwner() is LineEdit or TextEdit;
+        bool blocked = menu || station || PauseOpen || Remiris.Debugging.TestRoomPanel.IsOpen || typing;
         bool hkWheel = Hud?.Hotkeys != null && Hud.Hotkeys.IsOpen;
         bool wheel = (Hud?.Picker != null && Hud.Picker.IsOpen) || hkWheel;
         WatchUi(blocked || wheel);
@@ -652,9 +667,23 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         // realistic chord (R1, then Triangle one physics frame later) does not parry, cancel, or start a block.
         // Keyboard Left Ctrl never enters this window.
         bool r1 = JoyDown(JoyButton.RightShoulder), l1 = JoyDown(JoyButton.LeftShoulder), yDown = JoyDown(JoyButton.Y);
+        bool l3 = JoyDown(JoyButton.LeftStick), r3 = JoyDown(JoyButton.RightStick);
         bool r1Down = r1 && !_r1Was;
         _r1Was = r1;
-        bool embChord = yDown && r1 && !l1 && !blocked;
+        // L1+R1+L3 opens the debug menu. L1+R1+R3 opens tuning. Same calls as F2 and F3.
+        // The stick click is consumed so it does not also sprint or lock on, and R1 does not parry.
+        bool completeL = l1 && r1 && l3 && !r3;
+        bool completeR = l1 && r1 && r3 && !l3;
+        if (completeL && !_menuChordL && !typing) { ConsumeMenuChord(); ToggleDebugMenu(); }
+        if (completeR && !_menuChordR && !typing) { ConsumeMenuChord(); ToggleTuningPowers(); }
+        _menuChordL = completeL;
+        _menuChordR = completeR;
+        if (completeL || completeR) { _stealthChord = true; _padChordLeft = 0f; _lastStealthTap = -10f; }
+        if (completeL) _ateL3 = true;
+        if (completeR) _ateR3 = true;
+        if (!l3) _ateL3 = false;
+        if (!r3) _ateR3 = false;
+        bool embChord = yDown && r1 && !l1 && !blocked && !completeL && !completeR;
         if (r1Down && !embChord && !blocked) _padChordLeft = Constants.PadChordWindowSeconds;
         if (embChord) { _stealthChord = true; _lastStealthTap = -10f; _padChordLeft = 0f; }
         if (!r1) _stealthChord = false;
@@ -686,7 +715,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             Move = blocked || stag ? Vector2.Zero : Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack),
             JumpPressed = Pressed(InputActions.Jump) && !blocked && !stag,
             JumpHeld = Held(InputActions.Jump) && !blocked,
-            Sprint = Held(InputActions.Sprint) && !(stealth && StealthTuning.StealthCancelsSprint(ChildMode)),
+            Sprint = Held(InputActions.Sprint) && !_ateL3 && !completeL && !(stealth && StealthTuning.StealthCancelsSprint(ChildMode)),
             Walk = stealth && (ChildMode ? StealthTuning.StealthSlowsChild : StealthTuning.StealthSlowsAdult),   // v5.5.1: Walk folded into the stealth hold
             Duck = _crouchLatched,
             Prone = _prone,
@@ -725,7 +754,8 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         // ---- v5.1 lock-on (T / RB): toggle; soft-turn the view toward the target while locked
         _landNoise -= d;
         if (Pressed(InputActions.Prologue) && !blocked) Remiris.AI.PrologueDirector.Request(this);
-        if (Pressed(InputActions.LockOn) && !blocked)   // v6 (t75u): R3 / T
+        if (_ateR3) _prev[InputActions.LockOn] = true;
+        if (Pressed(InputActions.LockOn) && !blocked && !_ateR3)   // v6 (t75u): R3 / T
         {
             bool was = Lock.Locked;
             bool on = Lock.Toggle();   // v5.7: the kid can lock on too (same scheme)
@@ -788,8 +818,8 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         if (Pressed(InputActions.Debug)) { DebugSettings.DebugHud = !DebugSettings.DebugHud; Post($"Debug HUD {(DebugSettings.DebugHud ? "ON" : "OFF")} (F9)"); }   // v6.2.6: F9 = debug HUD (F3 = Powers tuning)
         if (Pressed(InputActions.DebugGodmode))
         {
-            var typing = GetViewport()?.GuiGetFocusOwner();
-            bool text = typing is LineEdit or TextEdit;
+            var focus = GetViewport()?.GuiGetFocusOwner();
+            bool text = focus is LineEdit or TextEdit;
             if (!text && !InventoryOpen && !SettingsOpen && !PauseOpen && !TuningOpen)
                 DebugUi?.ToggleGodmode();
         }

@@ -26,6 +26,7 @@ public partial class TrainingDummy : RigidBody3D
     StandardMaterial3D _mat;
     Color _baseColor = Remiris.Shared.PolarityVisuals.SinteredStone; // Dark Cloud palette
     Transform3D _home;
+    float _homeDamp;
     float _respawnTimer = -1f;
     float _flash;
     bool _pendingReset;
@@ -35,6 +36,7 @@ public partial class TrainingDummy : RigidBody3D
         Health = GetNode<HealthComponent>("HealthComponent");
         _label = GetNodeOrNull<Label3D>("Label3D");
         _home = GlobalTransform;
+        _homeDamp = LinearDamp;
         AxisLockAngularX = true;
         AxisLockAngularZ = true;
         CanSleep = false;
@@ -66,7 +68,22 @@ public partial class TrainingDummy : RigidBody3D
         AxisLockAngularZ = false;
         ApplyTorqueImpulse(new Vector3(30f, 0f, 10f));
         _respawnTimer = RespawnDelay;
+        ClearOwnedEffects();
         GD.Print($"[Dummy] {Name} OnDeath");
+    }
+
+    /// <summary>Statuses, their timers, freeze, damp, and the status visuals belong to this dummy. Down and the later reset both drop them so nothing expires into a residue or keeps ticking through respawn.</summary>
+    void ClearOwnedEffects()
+    {
+        _flash = 0f;
+        StatusHost.FindOn(this)?.ClearAll();
+        if (_mat != null)
+        {
+            _mat.AlbedoColor = Health != null && Health.IsDead ? PolarityVisuals.Basalt.Lerp(PolarityVisuals.OverloadCritical, 0.35f) : _baseColor;
+            _mat.EmissionEnabled = false;
+        }
+        LinearDamp = _homeDamp;
+        if (Freeze) { Freeze = false; Sleeping = false; }
     }
 
     public override void _PhysicsProcess(double delta)
@@ -97,11 +114,13 @@ public partial class TrainingDummy : RigidBody3D
     {
         if (!_pendingReset) return;
         _pendingReset = false;
+        ClearOwnedEffects();
         state.Transform = _home;
         state.LinearVelocity = Vector3.Zero;
         state.AngularVelocity = Vector3.Zero;
         AxisLockAngularX = true;
         AxisLockAngularZ = true;
+        Sleeping = false;
         Health.Revive();
     }
 }
