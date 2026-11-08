@@ -127,11 +127,34 @@ public partial class ScreenshotDirector
         for (int i = 0; i < 6; i++) await ToSignal(P.GetTree(), SceneTree.SignalName.PhysicsFrame);
         StanceMode.Toggle();
         Input.ActionPress(InputActions.HandLeft);
-        for (int i = 0; i < 30; i++) await ToSignal(P.GetTree(), SceneTree.SignalName.PhysicsFrame);
-        var circle = Grab();
-        SaveBoth(circle, "v72_main_playercam_star_circle.png");
-        GD.Print($"[v72-shot] stance={StanceMode.Current} charging={P.Caster.IsChargingHand(Hand.Left)} trace={P.Caster.SealOf(Hand.Left).StarTrace:0.00} circle={P.Caster.SealOf(Hand.Left).HandCircle} bank={ChargeLedger.SharedBank} build={GameTitle.Build}");
+        for (int i = 0; i < 20; i++) await ToSignal(P.GetTree(), SceneTree.SignalName.PhysicsFrame);
+        SaveBoth(Grab(), "v72_main_playercam_star_early.png");
+        for (int i = 0; i < 70; i++) await ToSignal(P.GetTree(), SceneTree.SignalName.PhysicsFrame);
+        SaveBoth(Grab(), "v72_main_playercam_star_mid.png");
+        for (int i = 0; i < 100; i++) await ToSignal(P.GetTree(), SceneTree.SignalName.PhysicsFrame);
+        SaveBoth(Grab(), "v72_main_playercam_star_held.png");
+        GD.Print($"[v72-shot] stance={StanceMode.Current} charging={P.Caster.IsChargingHand(Hand.Left)} trace={P.Caster.SealOf(Hand.Left).StarTrace:0.00} fills={ChargeLedger.Completions} build={GameTitle.Build}");
         Input.ActionRelease(InputActions.HandLeft);
+        P.Caster.AbortCast();
+        int topA = 0, topB = 1;
+        float topAy = 1e9f, topBy = 1e9f;
+        for (int i = 0; i < Remiris.UI.PolarityPicker.N; i++)
+        {
+            float y = P.Hud.Picker.MedallionOf(i).Y;
+            if (y < topAy) { topBy = topAy; topB = topA; topAy = y; topA = i; }
+            else if (y < topBy) { topBy = y; topB = i; }
+        }
+        P.Caster.SetHands(Remiris.UI.PolarityPicker.ElementAt(topA), Remiris.UI.PolarityPicker.ElementAt(topB));
+        P.Hud.Picker.Open(Hand.Right);
+        P.Hud.Picker.Point(Remiris.UI.PolarityPicker.DirectionOf(3));
+        for (int i = 0; i < 4; i++) await ToSignal(P.GetTree(), SceneTree.SignalName.ProcessFrame);
+        SaveBoth(Grab(), "v72_main_playercam_wheel_outward.png");
+        P.Caster.SetHands(Polarity.Luminous, Polarity.Luminous);
+        P.Hud.Picker.RefreshMarks();
+        for (int i = 0; i < 2; i++) await ToSignal(P.GetTree(), SceneTree.SignalName.ProcessFrame);
+        SaveBoth(Grab(), "v72_main_playercam_wheel_same.png");
+        GD.Print($"[v72-shot] wheel top {topA}/{topB} L={P.Hud.Picker.MarkedLeftAt} R={P.Hud.Picker.MarkedRightAt} gap={P.Hud.Picker.MarkedLeftAt.DistanceTo(P.Hud.Picker.MarkedRightAt):0.0}");
+        P.Hud.Picker.Close();
     }
 
     async Task V70CircleShots()

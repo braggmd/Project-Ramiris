@@ -3,7 +3,7 @@
 
 This branch starts at main `1f7ce39`, the merge of pull request 4. Build identity is v7.2. Nothing here is merged.
 
-The hand circle hides the centre mark and the inner charge arc, keeps the outer rim, and traces a star from the open fill. Symbol order and the eight notches are not wired (`show_notches` stays 0). Ground circles stay.
+The hand circle hides the centre mark and the inner charge arc, keeps the outer rim, and draws the star once across 3 seconds while that hand's trigger is held. A completed 0.7 s fill does not rewind it. Releasing without a store hides it. A stored charge keeps a full star and dashes it, because the old dashed inner arc stays off. Symbol order and the eight notches are not wired (`show_notches` stays 0). Ground circles stay. LEFT and RIGHT on the power wheel sit outside the power they mark, away from the centre. The power icons are not rotated.
 
 Charge accounting is live beside the old cast timer: 0.7 s fills, shared bank of 8, one live slot per hand, partial fill discarded, 6 s hold, 5 s drain. A full bank does not force a heavy cast. Single-hand light costs 2, single-hand heavy 3, dual light 4. Dual heavy accepts a test parameter from 6 to 10 and does not spend it. The per-power table is not approved, so no ultimate was given that cost.
 

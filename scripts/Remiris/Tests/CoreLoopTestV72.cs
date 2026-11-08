@@ -102,15 +102,85 @@ public partial class CoreLoopTest
 
         c.SetHands(Polarity.Thermal, Polarity.Thermal);
         ChargeLedger.Reset();
+        P.Energy.DebugRefill();
+        int beforeStar = c.CastsFired;
+        int beforeBank = ChargeLedger.Completions;
         Input.ActionPress(InputActions.HandLeft);
-        await Frames(21);
-        bool star = c.SealOf(Hand.Left).HandCircle && c.SealOf(Hand.Left).StarTrace > 0.35f && c.SealOf(Hand.Left).StarTrace < 0.7f
-                    && c.SealOf(Hand.Left).GetNodeOrNull<MeshInstance3D>("FocusMark") is MeshInstance3D mark && !mark.Visible
-                    && c.ChargeSeal != null;
+        await Frames(25);
+        float early = c.SealOf(Hand.Left).StarTrace;
+        await Frames(50);
+        float mid = c.SealOf(Hand.Left).StarTrace;
+        int fillsMid = ChargeLedger.Completions - beforeBank;
+        await Frames(50);
+        float later = c.SealOf(Hand.Left).StarTrace;
+        int fillsLater = ChargeLedger.Completions - beforeBank;
+        bool grew = early > 0.08f && early < 0.25f && mid > early + 0.2f && later > mid + 0.15f && later < 0.9f;
+        bool noReset = fillsLater >= 2 && fillsMid >= 1 && later > 0.55f;
+        int beforeRelease = c.CastsFired;
         Input.ActionRelease(InputActions.HandLeft);
+        await Frames(6);
+        bool released = !c.IsChargingHand(Hand.Left) && !c.SealOf(Hand.Left).Visible && c.CastsFired == beforeRelease + 1;
+        Input.ActionPress(InputActions.HandLeft);
+        await Frames(10);
+        bool repress = c.IsChargingHand(Hand.Left) && c.SealOf(Hand.Left).StarTrace < 0.12f;
+        c.AbortCast();
+        ReleaseAll();
+        await Frames(3);
+        int beforeStagger = c.CastsFired;
+        Input.ActionPress(InputActions.HandLeft);
+        await Frames(40);
+        float leftHold = c.SealOf(Hand.Left).StarTrace;
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(20);
+        float rightTrace = c.SealOf(Hand.Right).StarTrace;
+        float leftStill = c.SealOf(Hand.Left).StarTrace;
+        bool staggered = rightTrace > 0.05f && rightTrace < 0.2f && leftStill > leftHold && leftStill > rightTrace + 0.1f;
+        c.AbortCast();
+        ReleaseAll();
         await Frames(4);
+        bool staggerClean = c.CastsFired == beforeStagger && !c.IsCharging;
+        int beforeMenu = c.CastsFired;
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(15);
+        if (!P.InventoryOpen) P.ToggleInventory();
+        await Frames(4);
+        bool menuQuiet = P.InventoryOpen && !c.IsCharging && c.CastsFired == beforeMenu && !c.SealOf(Hand.Right).Visible;
+        if (P.InventoryOpen) P.ToggleInventory();
+        await Frames(4);
+        bool menuClosed = !P.InventoryOpen && c.CastsFired == beforeMenu;
+        var focusMark = c.SealOf(Hand.Left).GetNodeOrNull<MeshInstance3D>("FocusMark");
+        bool centreHidden = focusMark == null || !focusMark.Visible;
         ChargeLedger.Reset();
-        Check(star, "v7.2 The hand circle traces the open fill on the star and hides the centre mark. The ground circle is still there",
-            $"trace={c.SealOf(Hand.Left).StarTrace:0.00} hand={c.SealOf(Hand.Left).HandCircle}", "hud");
+        Check(grew && noReset && staggered && staggerClean && released && repress && menuQuiet && menuClosed && centreHidden && c.ChargeSeal != null && c.CastsFired >= beforeStar,
+            "v7.2 The hand star draws once across a long hold and does not restart when a 0.7s fill banks. Each hand has its own trace. Release casts once. A menu clears the trace and does not cast",
+            $"early={early:0.00} mid={mid:0.00} later={later:0.00} fills={fillsLater} right={rightTrace:0.00} left={leftStill:0.00} release={released} repress={repress} stagger={staggerClean} menu={menuQuiet}/{menuClosed}", "hud");
+
+        if (P.Hud.Picker.IsOpen) P.Hud.Picker.Close();
+        P.Hud.Picker.Open(Hand.Right);
+        await Frames(1);
+        bool allOut = true;
+        for (int i = 0; i < PolarityPicker.N; i++)
+        {
+            var mine = PolarityPicker.ElementAt(i);
+            var other = PolarityPicker.ElementAt((i + 3) % PolarityPicker.N);
+            c.SetHands(mine, other);
+            P.Hud.Picker.RefreshMarks();
+            float ang = PolarityPicker.SlotAngle(i);
+            var outward = new Vector2(Mathf.Sin(ang), -Mathf.Cos(ang));
+            var fromIcon = P.Hud.Picker.MarkedLeftAt - P.Hud.Picker.MedallionOf(i);
+            if (fromIcon.Dot(outward) < 40f) allOut = false;
+        }
+        c.SetHands(Polarity.Luminous, Polarity.Luminous);
+        P.Hud.Picker.RefreshMarks();
+        int shared = P.Hud.Picker.MarkedLeftSlot;
+        var sharedIcon = P.Hud.Picker.MedallionOf(shared);
+        float pairGap = P.Hud.Picker.MarkedLeftAt.DistanceTo(P.Hud.Picker.MarkedRightAt);
+        bool bothOut = P.Hud.Picker.MarkedLeftAt.DistanceTo(P.Hud.Picker.WheelCenter) > sharedIcon.DistanceTo(P.Hud.Picker.WheelCenter)
+                       && P.Hud.Picker.MarkedRightAt.DistanceTo(P.Hud.Picker.WheelCenter) > sharedIcon.DistanceTo(P.Hud.Picker.WheelCenter)
+                       && pairGap > 70f && P.Hud.Picker.MarksShowBothWords;
+        P.Hud.Picker.Close();
+        Check(allOut && bothOut,
+            "v7.2 LEFT and RIGHT sit outside their power, away from the wheel centre. The same power keeps both words apart. The icons are not rotated",
+            $"allOut={allOut} bothOut={bothOut} gap={pairGap:0.0}", "hud");
     }
 }

@@ -89,10 +89,8 @@ void fragment() {
     float track = smoothstep(ring_w, 0.0, abs(r - track_r));
     float arc = track * step(a_static01, clamp(charge, 0.0, 1.0)) * step(0.5, inner_arc);
     // Stored charge is a dashed arc. A live focus stays a solid arc. Shape, not color.
-    if (stored_mark > 0.5) {
-        float seg = fract(a_static01 * 5.0);
-        arc *= step(0.38, seg);
-    }
+    float stored_dash = stored_mark > 0.5 ? step(0.38, fract(a_static01 * 5.0)) : 1.0;
+    arc *= stored_dash;
     vec3 track_col = vec3(0.922, 0.937, 0.910); // #EBEFE8
     vec3 arc_col = mix(col, vec3(1.0), 0.35);
 
@@ -113,6 +111,7 @@ void fragment() {
             float u = clamp(dot(p - va, ab) / (span * span), 0.0, t);
             starline = max(starline, smoothstep(0.018, 0.0, length(p - (va + ab * u))));
         }
+        starline *= stored_dash;
     }
     float notches = 0.0;
     if (show_notches > 0.5) {

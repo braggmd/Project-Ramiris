@@ -429,6 +429,7 @@ public static class Constants
     public const float ChargeBankSeconds = 5f;      // PROTOTYPE s. The v7.1 store clock. The v7.2 ledger uses ChargeStoreHold instead.
     public const float RamiriDrainSeconds = 4f;     // PROTOTYPE s. The v7.1 drain. The v7.2 ledger uses ChargeStoreDrain.
     public const float ChargeFillSeconds = 0.7f;    // PROTOTYPE s. One completed fill. Old 8 s dual pool × 0.70 / 8. No extra 15% cut.
+    public const float HandCircleTraceSeconds = 3f; // PROTOTYPE s. How long the hand star takes to draw once. The old single-hand ring pace. Not a fill and not a light/heavy gate.
     public const int ChargeBankMax = 8;             // Shared stored charges. Each hand also has one live slot that is not part of this cap.
     public const float ChargeStoreHold = 6f;        // PROTOTYPE s. Stored charges stay whole this long, then drain.
     public const float ChargeStoreDrain = 5f;       // PROTOTYPE s. Gradual drain of the shared store after the hold.

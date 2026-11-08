@@ -45,6 +45,8 @@ public partial class PolarityCaster : Node
         public bool WasDown, Falling, Effect;
         /// <summary>v7.0 seconds kept by an R1 store of a full charge. Not a live focus and not an active effect. How long it lasts, and how it is used, are not decided.</summary>
         public float BankedSec;
+        /// <summary>v7.2 seconds the hand star has been drawing this press. Not the 0.7 s fill clock.</summary>
+        public float VisualAge;
         public RuneSeal Seal;
     }
     readonly HandState _left = new() { Hand = Hand.Left };
@@ -496,7 +498,9 @@ public partial class PolarityCaster : Node
             h.Seal.SetFade(stored ? pulse : 1f);
             // No focus stave on a store. That stave is the live focus. The dashed ring is the store.
             h.Seal.SetFocusMark(Remiris.UI.CastMarkArt.For(el, FocusStateFor(h.Hand)), false);
-            h.Seal.SetHandCircle(ChargeLedger.FillFraction(h.Hand));
+            // The star follows this press, once, over HandCircleTraceSeconds. A banked 0.7 s fill does not rewind it.
+            float trace = stored ? 1f : Mathf.Clamp(h.VisualAge / Constants.HandCircleTraceSeconds, 0f, 1f);
+            h.Seal.SetHandCircle(trace);
             float lateral = both ? (h.Hand == Hand.Left ? -DualSealSpread : DualSealSpread) : (h.Hand == Hand.Left ? -1.25f : 1.25f);
             float lift = both ? (h == first ? 0.12f : -0.12f) : 0f;
             float depth = both ? (h == first ? 0.06f : 0f) : 0f;
