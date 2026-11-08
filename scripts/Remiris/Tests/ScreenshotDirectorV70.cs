@@ -1,6 +1,7 @@
 using System.Threading.Tasks;
 using Godot;
 using Remiris.Core;
+using Remiris.UI;
 using Remiris.Field;
 using Remiris.Player;
 using Remiris.Shared;
@@ -103,6 +104,135 @@ public partial class ScreenshotDirector
         var drawnEye = sight.GlobalTransform * sight.EyeStartLocal;
         GD.Print($"[v71-shot] head aim line eye={P.Caster.EyeOrigin()} drawn={drawnEye} hit={sight.EyeEndWorld} local={sight.EyeStartLocal}");
         DebugSettings.SightLines = false;
+    }
+
+    async Task V72Shots()
+    {
+        _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
+        AddChild(_main);
+        P = _main.GetNode<PlayerController>("Player");
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.LeftHand);
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.RightHand);
+        P.HelpVisible = false;
+        DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
+        DisplayServer.WindowSetSize(new Vector2I(1280, 720));
+        GetWindow().Size = new Vector2I(1280, 720);
+        DirAccess.MakeDirRecursiveAbsolute("/opt/cursor/artifacts");
+        P.Movement.Teleport(new Vector3(6f, 0.05f, 14f), 0f);
+        P.Cam?.Camera?.MakeCurrent();
+        for (int i = 0; i < 4; i++) await ToSignal(P.GetTree(), SceneTree.SignalName.PhysicsFrame);
+        SaveBoth(Grab(), "v72_main_playercam_oriid_body.png");
+        var bodyMat = P.GetNode<MeshInstance3D>("Visual/Body").GetActiveMaterial(0) as StandardMaterial3D;
+        GD.Print($"[v72-shot] body={bodyMat?.AlbedoColor.ToHtml(false)} shade={bodyMat?.ShadingMode} emission={bodyMat?.EmissionEnabled}");
+        P.ToggleSettings();
+        for (int i = 0; i < 8; i++) await ToSignal(P.GetTree(), SceneTree.SignalName.PhysicsFrame);
+        SaveBoth(Grab(), "v72_main_playercam_controls.png");
+        if (P.SettingsOpen) P.ToggleSettings();
+        for (int i = 0; i < 6; i++) await ToSignal(P.GetTree(), SceneTree.SignalName.PhysicsFrame);
+        StanceMode.Toggle();
+        Input.ActionPress(InputActions.HandLeft);
+        for (int i = 0; i < 20; i++) await ToSignal(P.GetTree(), SceneTree.SignalName.PhysicsFrame);
+        SaveBoth(Grab(), "v72_main_playercam_star_early.png");
+        for (int i = 0; i < 70; i++) await ToSignal(P.GetTree(), SceneTree.SignalName.PhysicsFrame);
+        SaveBoth(Grab(), "v72_main_playercam_star_mid.png");
+        for (int i = 0; i < 100; i++) await ToSignal(P.GetTree(), SceneTree.SignalName.PhysicsFrame);
+        SaveBoth(Grab(), "v72_main_playercam_star_held.png");
+        GD.Print($"[v72-shot] stance={StanceMode.Current} charging={P.Caster.IsChargingHand(Hand.Left)} trace={P.Caster.SealOf(Hand.Left).StarTrace:0.00} fills={ChargeLedger.Completions} build={GameTitle.Build}");
+        Input.ActionRelease(InputActions.HandLeft);
+        P.Caster.AbortCast();
+        int topA = 0, topB = 1;
+        float topAy = 1e9f, topBy = 1e9f;
+        for (int i = 0; i < Remiris.UI.PolarityPicker.N; i++)
+        {
+            float y = P.Hud.Picker.MedallionOf(i).Y;
+            if (y < topAy) { topBy = topAy; topB = topA; topAy = y; topA = i; }
+            else if (y < topBy) { topBy = y; topB = i; }
+        }
+        P.Caster.SetHands(Remiris.UI.PolarityPicker.ElementAt(topA), Remiris.UI.PolarityPicker.ElementAt(topB));
+        P.Hud.Picker.Open(Hand.Right);
+        P.Hud.Picker.Point(Remiris.UI.PolarityPicker.DirectionOf(3));
+        for (int i = 0; i < 4; i++) await ToSignal(P.GetTree(), SceneTree.SignalName.ProcessFrame);
+        SaveBoth(Grab(), "v72_main_playercam_wheel_outward.png");
+        P.Caster.SetHands(Polarity.Luminous, Polarity.Luminous);
+        P.Hud.Picker.RefreshMarks();
+        for (int i = 0; i < 2; i++) await ToSignal(P.GetTree(), SceneTree.SignalName.ProcessFrame);
+        SaveBoth(Grab(), "v72_main_playercam_wheel_same.png");
+        GD.Print($"[v72-shot] wheel top {topA}/{topB} L={P.Hud.Picker.MarkedLeftAt} R={P.Hud.Picker.MarkedRightAt} gap={P.Hud.Picker.MarkedLeftAt.DistanceTo(P.Hud.Picker.MarkedRightAt):0.0}");
+        P.Hud.Picker.Close();
+        P.Caster.AbortCast();
+        Input.ActionRelease(InputActions.HandLeft);
+        Input.ActionRelease(InputActions.HandRight);
+        for (int i = 0; i < 8; i++) await ToSignal(P.GetTree(), SceneTree.SignalName.PhysicsFrame);
+        P.Movement.Teleport(new Vector3(0f, 0.05f, 32f), 0f);
+        P.AimAt(new Vector3(0f, 0.02f, 24f));
+        for (int i = 0; i < 4; i++) await ToSignal(P.GetTree(), SceneTree.SignalName.PhysicsFrame);
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        for (int i = 0; i < 120; i++) await ToSignal(P.GetTree(), SceneTree.SignalName.PhysicsFrame);
+        SaveBoth(Grab(), "v72_main_playercam_tp_ground.png");
+        GD.Print($"[v72-shot] ground mark={P.Caster.AimPreviewMark} at={P.Caster.AimPreviewPoint} supported={P.Caster.AimPreviewSupported}");
+        Input.ActionRelease(InputActions.HandLeft);
+        Input.ActionRelease(InputActions.HandRight);
+        P.Caster.AbortCast();
+        for (int i = 0; i < 6; i++) await ToSignal(P.GetTree(), SceneTree.SignalName.PhysicsFrame);
+        var airPanel = new StaticBody3D { Position = new Vector3(6f, 4.2f, 8f) };
+        airPanel.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(1.6f, 1.6f, 0.3f) } });
+        airPanel.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(1.6f, 1.6f, 0.3f) } });
+        _main.AddChild(airPanel);
+        P.Movement.Teleport(new Vector3(6f, 0.05f, 14f), 0f);
+        P.AimAt(new Vector3(6f, 4.2f, 8f));
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        for (int i = 0; i < 110; i++) await ToSignal(P.GetTree(), SceneTree.SignalName.PhysicsFrame);
+        SaveBoth(Grab(), "v72_main_playercam_tp_air.png");
+        GD.Print($"[v72-shot] air mark={P.Caster.AimPreviewMark} at={P.Caster.AimPreviewPoint} dot={P.Caster.AimPreviewHasGround}/{P.Caster.AimPreviewGround}");
+        Input.ActionRelease(InputActions.HandLeft);
+        Input.ActionRelease(InputActions.HandRight);
+        P.Caster.AbortCast();
+        airPanel.QueueFree();
+        for (int i = 0; i < 4; i++) await ToSignal(P.GetTree(), SceneTree.SignalName.PhysicsFrame);
+        var roof = new StaticBody3D { Position = new Vector3(6f, 1.65f, 11f) };
+        roof.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(4f, 0.4f, 6f) } });
+        roof.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(4f, 0.4f, 6f) } });
+        _main.AddChild(roof);
+        P.Movement.Teleport(new Vector3(6f, 0.05f, 18f), 0f);
+        P.AimAt(new Vector3(6f, 0.02f, 11f));
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        for (int i = 0; i < 110; i++) await ToSignal(P.GetTree(), SceneTree.SignalName.PhysicsFrame);
+        SaveBoth(Grab(), "v72_main_playercam_tp_blocked.png");
+        GD.Print($"[v72-shot] blocked mark={P.Caster.AimPreviewMark} at={P.Caster.AimPreviewPoint}");
+        Input.ActionRelease(InputActions.HandLeft);
+        Input.ActionRelease(InputActions.HandRight);
+        P.Caster.AbortCast();
+        roof.QueueFree();
+        P.DebugUi.ToggleGodmode();
+        P.DebugUi.Toggle();
+        for (int i = 0; i < 4; i++) await ToSignal(P.GetTree(), SceneTree.SignalName.ProcessFrame);
+        SaveBoth(Grab(), "v72_main_playercam_debug_godmode.png");
+        GD.Print($"[v72-shot] godmode={DebugSettings.GodmodePreset} adult={P.ChildMode == false} label={P.DebugUi.Buttons["godmode"].Text}");
+        P.DebugUi.ToggleGodmode();
+        P.DebugUi.Toggle();
+        P.HelpVisible = false;
+        if (P.Hud != null)
+        {
+            P.Hud.SetProcess(false);
+            foreach (var child in P.Hud.GetChildren())
+                if (child is CanvasItem item) item.Visible = false;
+        }
+        TitleScreen.DryRun = true;
+        SceneSwitcher.DryRun = true;
+        var title = GD.Load<PackedScene>(SceneSwitcher.TitlePath).Instantiate<TitleScreen>();
+        AddChild(title);
+        for (int i = 0; i < 6; i++) await ToSignal(P.GetTree(), SceneTree.SignalName.ProcessFrame);
+        SaveBoth(Grab(), "v72_main_playercam_title_menu.png");
+        title.TestGrounds?.GrabFocus();
+        Remiris.Debugging.TestRoom.CaptureShot = "v72_main_playercam_menu_room.png";
+        TitleScreen.DryRun = false;
+        SceneSwitcher.DryRun = false;
+        title.TestGrounds?.EmitSignal(Godot.BaseButton.SignalName.Pressed);
+        GD.Print($"[v72-shot] menu request={title.LastRequest} path={SceneSwitcher.Instance?.LastRequested}");
     }
 
     async Task V70CircleShots()

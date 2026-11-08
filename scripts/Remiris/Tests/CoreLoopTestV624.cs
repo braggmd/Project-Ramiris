@@ -55,7 +55,7 @@ public partial class CoreLoopTest
         Check(t2, "v6.2.4 T2 world Set fires Changed once and LiveTuning.Get matches", $"fires={fires} key={lastKey} new={lastNew}", "debug");
 
         // T3 — menu Set updates world control pose target (station ApplyPose via Changed)
-        var room = GD.Load<PackedScene>(SceneSwitcher.TestGroundsPath).Instantiate<Node3D>();
+        var room = GD.Load<PackedScene>(DebugRoom.ScenePath).Instantiate<Node3D>();
         var holder = new Node3D(); AddChild(holder); holder.Position = new Vector3(500f, 0f, 500f);
         holder.AddChild(room); await Frames(6);
         var station = room.FindChild("ParryDial", true, false) as TuningStation;
@@ -168,7 +168,7 @@ public partial class CoreLoopTest
             && InputMap.ActionGetEvents("ui_accept").OfType<InputEventJoypadButton>().Any(e => e.ButtonIndex == Godot.JoyButton.A)
             && InputMap.ActionGetEvents("ui_cancel").OfType<InputEventJoypadButton>().Any(e => e.ButtonIndex == Godot.JoyButton.B)
             && !InputMap.ActionGetEvents("ui_accept").OfType<InputEventJoypadButton>().Any(e => e.ButtonIndex == Godot.JoyButton.X);
-        bool tgOpen = LiveTuning.StationsVisibleInTestGrounds && SceneSwitcher.TestGroundsPath == Remiris.Debugging.DebugRoom.ScenePath;
+        bool tgOpen = LiveTuning.StationsVisibleInTestGrounds && SceneSwitcher.TestGroundsPath == SceneSwitcher.YardPath;
         Check(borderlessDefault && menuBtns && tgOpen,
             "v7.1 menus: Cross / Xbox A confirms, Circle / Xbox B backs out. Cross is not Xbox X. Borderless default and Test Grounds stay",
             $"windowMode={GameOptions.WindowMode} confirm={PadMap.MenuConfirm} back={PadMap.MenuBack} stationsVisible={LiveTuning.StationsVisibleInTestGrounds}", "debug");

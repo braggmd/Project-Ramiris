@@ -63,6 +63,7 @@ public partial class DebugMenu : CanvasLayer
         Section(vb, "Tuning (v6.2.4)");
         Row(vb, ("Open Tuning panel", () => OpenTuning(), "tuning"));
         Section(vb, "Cheats");
+        Row(vb, ("Debug Godmode", () => ToggleGodmode(), "godmode"));
         Row(vb, ("God mode", () => SetGod(!DebugSettings.GodMode), "god"), ("Unlimited powers", () => SetUnlimited(!DebugSettings.UnlimitedPowers), "powers"),
             ("Infinite stamina", () => SetInfiniteStamina(!DebugSettings.InfiniteStamina), "stamina"), ("Refill", () => _p?.DebugRefill(), "refill"));
         Section(vb, "Teleport");
@@ -131,6 +132,8 @@ public partial class DebugMenu : CanvasLayer
     public void Refresh()
     {
         void Mark(string k, bool on) { if (_buttons.TryGetValue(k, out var b)) b.Modulate = on ? new Color(1f, 0.85f, 0.45f) : Colors.White; }
+        Mark("godmode", DebugSettings.GodmodePreset);
+        if (_buttons.TryGetValue("godmode", out var gm)) gm.Text = "Debug Godmode";
         Mark("god", DebugSettings.GodMode); Mark("powers", DebugSettings.UnlimitedPowers); Mark("stamina", DebugSettings.InfiniteStamina);
         Mark("draw", DebugSettings.ZoneDebugDraw); Mark("sightlines", DebugSettings.SightLines); Mark("fps", DebugSettings.ShowFps); Mark("debughud", DebugSettings.DebugHud); Mark("noclip", DebugSettings.Noclip);
         if (_buttons.TryGetValue("sightlines", out var sl)) sl.Text = $"Sight lines: {(DebugSettings.SightLines ? "ON" : "off")}";
@@ -175,6 +178,66 @@ public partial class DebugMenu : CanvasLayer
         if (w == null) { _p.Post("No Warden alive"); return; }
         w.Health.Damage(1e6f, _p);
         _p.Post($"Killed {w.Name} - its Hulk breaks the chain");
+    }
+
+    struct GodmodeSnap
+    {
+        public bool God, Unlimited, Stamina, Embodied, Child;
+        public float EmbodiedDur, Stam, Energy, Mag;
+        public int Spares;
+    }
+    static GodmodeSnap _godSnap;
+
+    /// <summary>F1 and the F2 row. The same call either way. Turning it off restores the temporary cheats and the body, and leaves pairs unlocked.</summary>
+    public void ToggleGodmode()
+    {
+        if (DebugSettings.GodmodePreset) DisableGodmode();
+        else EnableGodmode();
+        Refresh();
+    }
+
+    void EnableGodmode()
+    {
+        if (DebugSettings.GodmodePreset || _p == null) return;
+        _godSnap = new GodmodeSnap
+        {
+            God = DebugSettings.GodMode,
+            Unlimited = DebugSettings.UnlimitedPowers,
+            Stamina = DebugSettings.InfiniteStamina,
+            Embodied = DebugSettings.InfiniteEmbodied,
+            EmbodiedDur = DebugSettings.EmbodiedDurationOverride,
+            Child = _p.ChildMode,
+            Stam = _p.Stamina.Current,
+            Energy = _p.Energy.Energy,
+            Mag = _p.Energy.MagazineCharge,
+            Spares = _p.Energy.SpareMagazines,
+        };
+        DebugSettings.GodmodePreset = true;
+        DebugSettings.GodMode = true;
+        DebugSettings.UnlimitedPowers = true;
+        DebugSettings.InfiniteStamina = true;
+        DebugSettings.InfiniteEmbodied = true;
+        _p.Stamina.Refill();
+        _p.Energy.DebugFillHeld();
+        if (_p.ChildMode) _p.SetChildMode(false);
+        foreach (var pair in Enum.GetValues<ElementPair>())
+            _p.Caster.SetPairLocked(pair, false);
+        _p.Post("Debug Godmode ON");
+    }
+
+    void DisableGodmode()
+    {
+        if (!DebugSettings.GodmodePreset || _p == null) return;
+        DebugSettings.GodmodePreset = false;
+        DebugSettings.GodMode = _godSnap.God;
+        DebugSettings.UnlimitedPowers = _godSnap.Unlimited;
+        DebugSettings.InfiniteStamina = _godSnap.Stamina;
+        DebugSettings.InfiniteEmbodied = _godSnap.Embodied;
+        DebugSettings.EmbodiedDurationOverride = _godSnap.EmbodiedDur;
+        _p.Stamina.DebugSet(_godSnap.Stam);
+        _p.Energy.DebugRestoreHeld(_godSnap.Energy, _godSnap.Mag, _godSnap.Spares);
+        if (_p.ChildMode != _godSnap.Child) _p.SetChildMode(_godSnap.Child);
+        _p.Post("Debug Godmode OFF");
     }
 
     public void SetGod(bool on) { DebugSettings.GodMode = on; _p?.Post($"God mode {(on ? "ON" : "OFF")}"); }

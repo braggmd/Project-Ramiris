@@ -12,15 +12,16 @@ public partial class SceneSwitcher : Node
     public const string PlazaPath = "res://scenes/lumen_ring_plaza.tscn";
     public const string YardPath = "res://scenes/main.tscn";
     public const string TitlePath = "res://scenes/title.tscn";   // v5.6 main scene: title screen (Dawn of Romance)
-    /// <summary>v6.2.1 (Oriid t97u / t101u) "Test Grounds" menu entry. ONE constant: DebugRoom scene, which now builds the
-    /// Muster Yard districts around the phase-1 hub/duel anchors. Swap this path only if the Muster Yard ever moves scenes.</summary>
-    public const string TestGroundsPath = Remiris.Debugging.DebugRoom.ScenePath;
-    public const string TestGroundsCheckpoint = "Checkpoint_DbgHub";
+    /// <summary>Title and pause "TEST GROUNDS". The enclosed 300 m room on the yard scene. The 40 m Muster Yard stays at DebugRoom.ScenePath for its own checks.</summary>
+    public const string TestGroundsPath = YardPath;
     /// <summary>Tests: record the requested scene instead of changing it.</summary>
     public static bool DryRun;
     public static int TestGroundsRequests { get; private set; }
     public static SceneSwitcher Instance { get; private set; }
     public string LastRequested { get; private set; } = "";
+    bool _menuBoot;
+    bool _menuBootWatch;
+    int _menuBootFrames;
 
     public override void _Ready()
     {
@@ -35,6 +36,7 @@ public partial class SceneSwitcher : Node
         {
             if (a == "--scene=plaza") CallDeferred(MethodName.Load, PlazaPath);
             if (a == "--scene=yard") CallDeferred(MethodName.Load, YardPath);
+            if (a == "--menu-boot") _menuBoot = true;
         }
     }
 
@@ -45,6 +47,26 @@ public partial class SceneSwitcher : Node
         DisplayPreview.Tick((float)delta);
         if (!DisplayPreview.Active) GameOptions.FollowMonitor();
         InputDevice.Tick((float)delta);
+        if (_menuBoot)
+        {
+            _menuBootFrames++;
+            var title = Remiris.UI.TitleScreen.Instance;
+            if (title?.TestGrounds != null)
+            {
+                _menuBoot = false;
+                _menuBootWatch = true;
+                _menuBootFrames = 0;
+                title.TestGrounds.GrabFocus();
+                title.TestGrounds.EmitSignal(Godot.BaseButton.SignalName.Pressed);
+            }
+            else if (_menuBootFrames > 120)
+            {
+                _menuBoot = false;
+                MenuBootReport.Write(GetTree(), "no-title", false, false, Vector3.Zero);
+            }
+        }
+        else if (_menuBootWatch && !MenuBootReport.Reported && ++_menuBootFrames > 180)
+            MenuBootReport.Write(GetTree(), GetTree().CurrentScene?.SceneFilePath ?? "timeout", false, false, Vector3.Zero);
     }
 
     public override void _UnhandledInput(InputEvent e)
@@ -56,11 +78,11 @@ public partial class SceneSwitcher : Node
     public static string PathFor(string action) => action == InputActions.LoadPlaza ? PlazaPath : action == InputActions.LoadTestYard ? YardPath : null;
 
     /// <summary>v5.6 Quit to Title.</summary>
-    /// <summary>v6.2.1: Test Grounds (title + pause menu) = the same path as F2 -> Debug Room, landing on the hub.</summary>
+    /// <summary>Title and pause TEST GROUNDS open the enclosed test room. They do not load the old 40 m Debug Room.</summary>
     public static void GoTestGrounds(SceneTree tree)
     {
         TestGroundsRequests++;
-        Remiris.UI.DebugMenu.PendingCheckpoint = TestGroundsCheckpoint;
+        Remiris.UI.DebugMenu.PendingCheckpoint = null;
         if (Instance != null) Instance.Load(TestGroundsPath); else if (!DryRun) tree.ChangeSceneToFile(TestGroundsPath);
     }
 
@@ -73,5 +95,26 @@ public partial class SceneSwitcher : Node
         Remiris.Feedback.Hitstop.Reset();
         if (DryRun) return;
         GetTree().ChangeSceneToFile(path);
+    }
+}
+
+/// <summary>Used by <c>--menu-boot</c>. The project starts on the title, the real TEST GROUNDS button runs, and the loaded scene records what was built.</summary>
+public static class MenuBootReport
+{
+    public const string Path = "/tmp/remiris-menu-boot.txt";
+    public static bool Reported { get; private set; }
+
+    public static void Write(SceneTree tree, string scene, bool shell, bool kiosk, Vector3 pos)
+    {
+        if (Reported) return;
+        Reported = true;
+        bool muster = tree.Root.FindChild("MusterYard", true, false) != null;
+        bool hub = tree.Root.FindChild("HubPad", true, false) != null;
+        bool ceiling = tree.Root.FindChild("RoomCeiling", true, false) != null;
+        bool ok = !muster && !hub && shell && ceiling && kiosk && scene != null && scene.EndsWith("main.tscn");
+        var text = $"scene={scene}\nmuster={muster}\nhub={hub}\nshell={shell && ceiling}\nkiosk={kiosk}\npos={pos.X:0.00},{pos.Y:0.00},{pos.Z:0.00}\nok={ok}\n";
+        System.IO.File.WriteAllText(Path, text);
+        GD.Print("[menu-boot] " + text.Replace("\n", " | "));
+        tree.Quit(ok ? 0 : 1);
     }
 }

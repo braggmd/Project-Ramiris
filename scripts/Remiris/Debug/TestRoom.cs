@@ -1,0 +1,502 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Remiris.Core;
+using Remiris.Field;
+using Remiris.Player;
+using Remiris.Shared;
+using Remiris.World;
+
+namespace Remiris.Debugging;
+
+/// <summary>
+/// Playable test room on main.tscn. One 300 m cube, one configuration inside the spawn envelope, and the
+/// player plus the area panel outside that envelope. The automated suite sets <see cref="KeepLegacy"/> so the
+/// original yard fixtures stay where those tests measured them.
+/// </summary>
+public partial class TestRoom : Node3D
+{
+    public const float Inner = 300f; // PROTOTYPE m. Internal width, depth, and height. Fits a 100 m teleport plus a run-up.
+    public const float Half = Inner * 0.5f;
+    public static bool KeepLegacy { get; set; }
+
+    public static readonly Vector3 SetupPad = new(0f, 0.05f, -132f);
+    public static readonly Vector3 KioskAt = new(0f, 0f, -135f);
+
+    public string CurrentId { get; private set; } = "empty";
+    public string ElementId { get; private set; } = "Pyre";
+    public bool LastSwitchOk { get; private set; } = true;
+    public int SpawnedBodies { get; private set; }
+    public TestRoomPanel Panel { get; private set; }
+    public static TestRoom Live { get; private set; }
+    /// <summary>Screenshot runs set this before the title button changes scene. The fresh room writes that PNG and stops.</summary>
+    public static string CaptureShot;
+
+    Node3D _config;
+    PlayerController _player;
+    bool _legacyParked;
+
+    public override void _Ready()
+    {
+        Live = this;
+        _player = GetParent()?.GetNodeOrNull<PlayerController>("Player");
+        Panel = new TestRoomPanel(this) { Name = "AreaPanel" };
+        AddChild(Panel);
+        if (!KeepLegacy) EnsureShell();
+    }
+
+    public void EnsureShell()
+    {
+        if (GetNodeOrNull("Shell") != null) return;
+        BuildShell(floor: true);
+        BuildKiosk();
+        ParkLegacy();
+        PlacePlayer(SetupPad, 0f);
+        if (!string.IsNullOrEmpty(CaptureShot))
+            Callable.From(CaptureArrival).CallDeferred();
+        if (System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--menu-boot") >= 0)
+            Callable.From(() => Remiris.Core.MenuBootReport.Write(GetTree(), GetTree().CurrentScene?.SceneFilePath ?? "", GetNodeOrNull("Shell/RoomCeiling") != null, GetNodeOrNull("AreaKiosk") != null, _player != null ? _player.GlobalPosition : Vector3.Zero)).CallDeferred();
+    }
+
+    async void CaptureArrival()
+    {
+        var name = CaptureShot;
+        CaptureShot = null;
+        if (string.IsNullOrEmpty(name)) return;
+        DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
+        DisplayServer.WindowSetSize(new Vector2I(1280, 720));
+        if (GetWindow() != null) GetWindow().Size = new Vector2I(1280, 720);
+        for (int i = 0; i < 8; i++)
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        if (_player != null) _player.HelpVisible = false;
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        _player?.Cam?.Camera?.MakeCurrent();
+        RenderingServer.ForceDraw();
+        var img = GetViewport().GetTexture().GetImage();
+        DirAccess.MakeDirRecursiveAbsolute("/opt/cursor/artifacts");
+        DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath("res://screenshots"));
+        img.SavePng("/opt/cursor/artifacts/" + name);
+        img.SavePng(ProjectSettings.GlobalizePath("res://screenshots/" + name));
+        GD.Print($"[v72-shot] arrived id={CurrentId} pos={_player?.GlobalPosition} near={(_player != null && NearKiosk(_player.GlobalPosition))} ceiling={GetNodeOrNull("Shell/RoomCeiling") != null}");
+        if (_player != null && NearKiosk(_player.GlobalPosition))
+        {
+            Input.ActionRelease(InputActions.Use);
+            await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+            Input.ActionPress(InputActions.Use);
+            await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+            GD.Print($"[v72-shot] use edge open={TestRoomPanel.IsOpen} held={Input.IsActionPressed(InputActions.Use)} pos={_player.GlobalPosition}");
+            for (int i = 0; i < 4; i++)
+                await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+            Input.ActionRelease(InputActions.Use);
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            RenderingServer.ForceDraw();
+            var panel = GetViewport().GetTexture().GetImage();
+            panel.SavePng("/opt/cursor/artifacts/v72_main_playercam_menu_room_panel.png");
+            panel.SavePng(ProjectSettings.GlobalizePath("res://screenshots/v72_main_playercam_menu_room_panel.png"));
+            GD.Print($"[v72-shot] kiosk panel={TestRoomPanel.IsOpen}");
+        }
+        GetTree().Quit();
+    }
+
+    public override void _ExitTree() { if (Live == this) Live = null; }
+
+    public override void _PhysicsProcess(double _)
+    {
+        if (Live == null || !IsInstanceValid(Live)) Live = this;
+        if (_player == null || !IsInstanceValid(_player) || GetNodeOrNull("Shell") == null) return;
+        var p = _player.GlobalPosition;
+        bool outside = Mathf.Abs(p.X) > Half - 1f || Mathf.Abs(p.Z) > Half - 1f || p.Y > Inner - 1f;
+        bool fell = _legacyParked && p.Y < -1f;
+        if (outside || fell) PlacePlayer(SetupPad, _player.Rotation.Y);
+    }
+
+    public bool Select(string id, string element = null)
+    {
+        if (element != null) ElementId = element;
+        if (id is "density" or "narrative" or "hot" or "cold" or "wet" or "wind")
+        {
+            LastSwitchOk = false;
+            return false;
+        }
+        try
+        {
+            ParkLegacy();
+            QuietPlayer();
+            PlacePlayer(SetupPad, 0f);
+            Wipe();
+            if (id != "empty")
+            {
+                _config = new Node3D { Name = "Config_" + id };
+                AddChild(_config);
+                BuildConfig(id, _config);
+            }
+            CurrentId = id;
+            LastSwitchOk = true;
+            return true;
+        }
+        catch (Exception e)
+        {
+            GD.PushWarning($"[TestRoom] {id} failed: {e.Message}");
+            Wipe();
+            CurrentId = "empty";
+            PlacePlayer(SetupPad, 0f);
+            LastSwitchOk = false;
+            return false;
+        }
+    }
+
+    public bool ResetArea() => CurrentId == "empty" ? Select("empty") : Select(CurrentId, ElementId);
+
+    public bool ClearRoom() => Select("empty");
+
+    public void OpenPanel() => Panel?.Open();
+
+    void BuildShell(bool floor)
+    {
+        var shell = new Node3D { Name = "Shell" };
+        AddChild(shell);
+        var wallMat = new StandardMaterial3D { AlbedoColor = new Color(0.30f, 0.32f, 0.38f), Roughness = 0.95f };
+        var ceilMat = new StandardMaterial3D { AlbedoColor = new Color(0.22f, 0.24f, 0.30f), Roughness = 1f };
+        if (floor)
+        {
+            var grid = GD.Load<Texture2D>("res://textures/grid_1m.png");
+            var floorMat = new StandardMaterial3D
+            {
+                AlbedoTexture = grid,
+                AlbedoColor = new Color(0.55f, 0.58f, 0.62f),
+                Roughness = 0.95f,
+                Uv1Scale = new Vector3(Inner, Inner, 1f),
+                TextureFilter = BaseMaterial3D.TextureFilterEnum.Linear,
+            };
+            shell.AddChild(Box("RoomFloor", new Vector3(Inner + 2f, 1f, Inner + 2f), new Vector3(0f, -0.5f, 0f), floorMat));
+        }
+        float top = Inner;
+        shell.AddChild(Box("RoomCeiling", new Vector3(Inner + 2f, 1f, Inner + 2f), new Vector3(0f, top + 0.5f, 0f), ceilMat));
+        shell.AddChild(Box("RoomWallEast", new Vector3(1f, Inner, Inner + 2f), new Vector3(Half + 0.5f, top * 0.5f, 0f), wallMat));
+        shell.AddChild(Box("RoomWallWest", new Vector3(1f, Inner, Inner + 2f), new Vector3(-Half - 0.5f, top * 0.5f, 0f), wallMat));
+        shell.AddChild(Box("RoomWallNorth", new Vector3(Inner + 2f, Inner, 1f), new Vector3(0f, top * 0.5f, Half + 0.5f), wallMat));
+        shell.AddChild(Box("RoomWallSouth", new Vector3(Inner + 2f, Inner, 1f), new Vector3(0f, top * 0.5f, -Half - 0.5f), wallMat));
+        Mark(shell, "TEST ROOM  300 m", new Vector3(0f, 2.2f, -120f));
+        Mark(shell, "25 m", new Vector3(25f, 0.4f, 0f));
+        Mark(shell, "50 m", new Vector3(50f, 0.4f, 0f));
+        Mark(shell, "100 m", new Vector3(100f, 0.4f, 0f));
+    }
+
+    void BuildKiosk()
+    {
+        var mat = new StandardMaterial3D { AlbedoColor = new Color(0.85f, 0.72f, 0.4f), Roughness = 0.6f };
+        AddChild(Box("AreaKiosk", new Vector3(1.6f, 1.2f, 0.4f), KioskAt + new Vector3(0f, 0.6f, 0f), mat));
+        Mark(this, "AREA PANEL\nE  open", KioskAt + new Vector3(0f, 2.2f, 0f));
+    }
+
+    public bool NearKiosk(Vector3 feet) => feet.DistanceTo(KioskAt) < 3.2f && !KeepLegacy;
+
+    void BuildConfig(string id, Node3D root)
+    {
+        switch (id)
+        {
+            case "movement": BuildMovement(root); break;
+            case "combat": BuildCombat(root); break;
+            case "elements": BuildElements(root); break;
+            case "teleport": BuildTeleport(root); break;
+            default: throw new InvalidOperationException(id);
+        }
+    }
+
+    void BuildMovement(Node3D root)
+    {
+        var mat = new StandardMaterial3D { AlbedoColor = new Color(0.45f, 0.5f, 0.55f), Roughness = 0.9f };
+        float stand = Constants.CapsuleHeight;
+        float crouch = Constants.CrouchHeight;
+        float lip = (stand + crouch) * 0.5f;
+        root.AddChild(Box("Step0", new Vector3(2f, 0.3f, 1.2f), new Vector3(-8f, 0.15f, 6f), mat));
+        root.AddChild(Box("Step1", new Vector3(2f, 0.6f, 1.2f), new Vector3(-8f, 0.3f, 8f), mat));
+        root.AddChild(Box("Step2", new Vector3(2f, 0.9f, 1.2f), new Vector3(-8f, 0.45f, 10f), mat));
+        root.AddChild(Box("LowCeiling", new Vector3(4f, 0.6f, 4f), new Vector3(0f, lip + 0.3f, 14f), mat));
+        root.AddChild(Box("FlashWall", new Vector3(4f, 2.4f, 0.4f), new Vector3(8f, 1.2f, 6f), mat));
+        Mark(root, "STAIRS", new Vector3(-8f, 2f, 6f));
+        Mark(root, "CROUCH", new Vector3(0f, 2.4f, 14f));
+        Mark(root, "5 m WALL", new Vector3(8f, 2.6f, 4f));
+        CountBodies(root);
+    }
+
+    void BuildCombat(Node3D root)
+    {
+        var dummy = GD.Load<PackedScene>("res://scenes/dummy.tscn");
+        var a = dummy.Instantiate<TrainingDummy>();
+        a.Name = "CombatDummy";
+        a.Position = new Vector3(-2f, 0f, 8f);
+        root.AddChild(a);
+        var ally = dummy.Instantiate<TrainingDummy>();
+        ally.Name = "CombatAlly";
+        ally.IsAlly = true;
+        ally.Position = new Vector3(2f, 0f, 8f);
+        root.AddChild(ally);
+        var crate = GD.Load<PackedScene>("res://scenes/crate_light.tscn").Instantiate<Node3D>();
+        crate.Name = "CombatCrate";
+        crate.Position = new Vector3(0f, 0.4f, 12f);
+        root.AddChild(crate);
+        Mark(root, "COMBAT", new Vector3(0f, 2.6f, 8f));
+        CountBodies(root);
+    }
+
+    void BuildElements(Node3D root)
+    {
+        var power = Polarity.Thermal;
+        foreach (var p in Elements.WheelOrder)
+            if (Elements.Name(p) == ElementId) power = p;
+        var mat = new StandardMaterial3D { AlbedoColor = PolarityVisuals.Color(power), Roughness = 0.7f };
+        root.AddChild(Box("ElementPad", new Vector3(6f, 0.08f, 6f), new Vector3(0f, 0.04f, 10f), mat));
+        var dummy = GD.Load<PackedScene>("res://scenes/dummy.tscn").Instantiate<TrainingDummy>();
+        dummy.Name = "ElementDummy";
+        dummy.Position = new Vector3(0f, 0f, 12f);
+        root.AddChild(dummy);
+        if (power == Polarity.Thermal)
+        {
+            var timber = GD.Load<PackedScene>("res://scenes/crate_light.tscn").Instantiate<Node3D>();
+            timber.Name = "ElementTimber";
+            timber.Position = new Vector3(-2f, 0.4f, 10f);
+            root.AddChild(timber);
+        }
+        else if (power == Polarity.Aqua)
+        {
+            var wet = GD.Load<PackedScene>("res://scenes/crate_wet.tscn").Instantiate<Node3D>();
+            wet.Name = "ElementWet";
+            wet.Position = new Vector3(-2f, 0.4f, 10f);
+            root.AddChild(wet);
+        }
+        Mark(root, ElementId.ToUpperInvariant(), new Vector3(0f, 2.6f, 10f));
+        CountBodies(root);
+    }
+
+    void BuildTeleport(Node3D root)
+    {
+        var mat = new StandardMaterial3D { AlbedoColor = new Color(0.75f, 0.78f, 0.82f), Roughness = 0.8f };
+        root.AddChild(Box("Range25", new Vector3(0.3f, 1.6f, 0.3f), new Vector3(25f, 0.8f, 0f), mat));
+        root.AddChild(Box("Range50", new Vector3(0.3f, 1.6f, 0.3f), new Vector3(50f, 0.8f, 0f), mat));
+        root.AddChild(Box("Range100", new Vector3(0.4f, 2.4f, 0.4f), new Vector3(100f, 1.2f, 0f), mat));
+        root.AddChild(Box("AirPanel", new Vector3(1.6f, 1.6f, 0.3f), new Vector3(0f, 4.2f, 12f), mat));
+        float lip = (Constants.CapsuleHeight + Constants.CrouchHeight) * 0.5f;
+        root.AddChild(Box("LowRoof", new Vector3(4f, 0.4f, 6f), new Vector3(0f, lip + 0.2f, 20f), mat));
+        Mark(root, "100 m", new Vector3(100f, 3f, 0f));
+        Mark(root, "AIR", new Vector3(0f, 5.4f, 12f));
+        Mark(root, "LOW ROOF", new Vector3(0f, 3f, 20f));
+        CountBodies(root);
+    }
+
+    void ParkLegacy()
+    {
+        if (_legacyParked) return;
+        _legacyParked = true;
+        var main = GetParent();
+        if (main == null) return;
+        foreach (var name in new[] { "Level", "Dummies", "Props", "TemperatureBox", "DirtPatches" })
+        {
+            var n = main.GetNodeOrNull<Node>(name);
+            if (n == null) continue;
+            n.ProcessMode = ProcessModeEnum.Disabled;
+            ParkNode(n);
+        }
+    }
+
+    static void ParkNode(Node n)
+    {
+        if (n is Node3D d) d.Visible = false;
+        if (n is CsgShape3D csg) csg.UseCollision = false;
+        if (n is CollisionObject3D body)
+        {
+            body.CollisionLayer = 0;
+            body.CollisionMask = 0;
+            body.ProcessMode = ProcessModeEnum.Disabled;
+        }
+        foreach (var c in n.GetChildren()) ParkNode(c);
+    }
+
+    void QuietPlayer()
+    {
+        if (_player == null) return;
+        _player.Caster?.AbortCast();
+        _player.ReleaseLatchedInputs();
+        if (_player.Caster != null && _player.Caster.IsCharging) _player.Caster.CancelCharge();
+    }
+
+    void Wipe()
+    {
+        if (_config != null && IsInstanceValid(_config)) _config.QueueFree();
+        _config = null;
+        foreach (var n in GetTree().GetNodesInGroup("test_room_spawn"))
+            if (n is Node node && IsInstanceValid(node)) node.QueueFree();
+        foreach (var z in FieldZone.Active.ToArray())
+            if (GodotObject.IsInstanceValid(z)) z.QueueFree();
+        SpawnedBodies = 0;
+    }
+
+    void PlacePlayer(Vector3 feet, float yaw)
+    {
+        if (_player == null) return;
+        _player.Movement?.Teleport(feet, yaw);
+        _player.SetReturnPoint(feet, yaw);
+    }
+
+    void CountBodies(Node root)
+    {
+        int n = 0;
+        foreach (var c in root.GetChildren())
+            if (c is CollisionObject3D or CsgShape3D) n++;
+        SpawnedBodies = n;
+    }
+
+    static StaticBody3D Box(string name, Vector3 size, Vector3 at, Material mat)
+    {
+        var body = new StaticBody3D { Name = name, Position = at };
+        body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size } });
+        body.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = size }, MaterialOverride = mat });
+        return body;
+    }
+
+    static void Mark(Node parent, string text, Vector3 at) =>
+        parent.AddChild(new Label3D
+        {
+            Text = text,
+            FontSize = 48,
+            OutlineSize = 8,
+            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+            Position = at,
+            Modulate = new Color(1f, 0.95f, 0.8f),
+        });
+}
+
+/// <summary>Area list for the test room. Confirm is Cross/A, back is Circle/B. Gameplay is gated while it is open.</summary>
+public partial class TestRoomPanel : CanvasLayer
+{
+    public static bool IsOpen { get; private set; }
+    public int Index { get; private set; }
+    readonly TestRoom _room;
+    readonly List<(string id, string label, bool enabled)> _rows = new()
+    {
+        ("empty", "Empty Room", true),
+        ("movement", "Movement Course", true),
+        ("combat", "Combat + Casting", true),
+        ("elements", "Elements", true),
+        ("teleport", "Teleport Range", true),
+        ("density", "Density Lab", false),
+        ("narrative", "Narrative Stage", false),
+        ("reset", "Reset Area", true),
+        ("clear", "Clear Room", true),
+    };
+    readonly string[] _elements = { "Hoarfrost", "Pyre", "Dawnlight", "Volt", "Thrum", "Draw", "Aqua" };
+    int _element = 1;
+    PanelContainer _panel;
+    readonly List<Button> _buttons = new();
+
+    public TestRoomPanel(TestRoom room) { _room = room; Layer = 25; }
+
+    public override void _Ready()
+    {
+        _panel = new PanelContainer { Visible = false, MouseFilter = Control.MouseFilterEnum.Stop };
+        var sb = new StyleBoxFlat { BgColor = new Color(0.05f, 0.06f, 0.09f, 0.94f), BorderColor = new Color(0.85f, 0.78f, 0.55f) };
+        sb.SetBorderWidthAll(2); sb.SetContentMarginAll(14);
+        _panel.AddThemeStyleboxOverride("panel", sb);
+        _panel.SetAnchorsPreset(Control.LayoutPreset.Center);
+        _panel.OffsetLeft = -280; _panel.OffsetRight = 280; _panel.OffsetTop = -320; _panel.OffsetBottom = 320;
+        AddChild(_panel);
+        var vb = new VBoxContainer(); vb.AddThemeConstantOverride("separation", 6);
+        _panel.AddChild(vb);
+        var title = new Label { Text = "TEST ROOM" };
+        title.AddThemeFontSizeOverride("font_size", 22);
+        title.HorizontalAlignment = HorizontalAlignment.Center;
+        vb.AddChild(title);
+        var hint = new Label { Text = "Cross/A confirm    Circle/B back" };
+        hint.AddThemeFontSizeOverride("font_size", 14);
+        hint.HorizontalAlignment = HorizontalAlignment.Center;
+        hint.Modulate = new Color(0.75f, 0.78f, 0.82f);
+        vb.AddChild(hint);
+        for (int i = 0; i < _rows.Count; i++)
+        {
+            int n = i;
+            var b = new Button { FocusMode = Control.FocusModeEnum.All };
+            b.AddThemeFontSizeOverride("font_size", 18);
+            b.Pressed += () => Activate(n);
+            vb.AddChild(b);
+            _buttons.Add(b);
+        }
+        var env = new Label { Text = "hot    cold    wet    wind\nunavailable" };
+        env.AddThemeFontSizeOverride("font_size", 14);
+        env.HorizontalAlignment = HorizontalAlignment.Center;
+        env.Modulate = new Color(0.55f, 0.55f, 0.58f);
+        vb.AddChild(env);
+        RefreshLabels();
+    }
+
+    public void Open()
+    {
+        IsOpen = true;
+        if (_panel != null) _panel.Visible = true;
+        Input.MouseMode = Input.MouseModeEnum.Visible;
+        RefreshLabels();
+        _buttons[Mathf.Clamp(Index, 0, _buttons.Count - 1)].GrabFocus();
+    }
+
+    public void Close()
+    {
+        IsOpen = false;
+        if (_panel != null) _panel.Visible = false;
+        if (_room.GetTree() != null) Input.MouseMode = Input.MouseModeEnum.Captured;
+    }
+
+    public override void _UnhandledInput(InputEvent e)
+    {
+        if (!IsOpen || e.IsEcho()) return;
+        if (e.IsActionPressed("ui_up")) { Move(-1); GetViewport().SetInputAsHandled(); }
+        else if (e.IsActionPressed("ui_down")) { Move(1); GetViewport().SetInputAsHandled(); }
+        else if (e.IsActionPressed("ui_left")) { CycleElement(-1); GetViewport().SetInputAsHandled(); }
+        else if (e.IsActionPressed("ui_right")) { CycleElement(1); GetViewport().SetInputAsHandled(); }
+        else if (e.IsActionPressed("ui_accept") || PadMap.IsMenuConfirm(e)) { Activate(Index); GetViewport().SetInputAsHandled(); }
+        else if (e.IsActionPressed("ui_cancel") || PadMap.IsMenuBack(e)) { Close(); GetViewport().SetInputAsHandled(); }
+    }
+
+    public void Move(int dir)
+    {
+        if (_buttons.Count == 0) return;
+        Index = (Index + dir + _buttons.Count) % _buttons.Count;
+        _buttons[Index].GrabFocus();
+        RefreshLabels();
+    }
+
+    public void Confirm() => Activate(Index);
+
+    void CycleElement(int dir)
+    {
+        if (_rows[Index].id != "elements") return;
+        _element = (_element + dir + _elements.Length) % _elements.Length;
+        RefreshLabels();
+    }
+
+    void Activate(int n)
+    {
+        Index = n;
+        var row = _rows[n];
+        if (!row.enabled) { RefreshLabels(); return; }
+        if (row.id == "reset") _room.ResetArea();
+        else if (row.id == "clear") _room.ClearRoom();
+        else _room.Select(row.id, row.id == "elements" ? _elements[_element] : _room.ElementId);
+        RefreshLabels();
+    }
+
+    void RefreshLabels()
+    {
+        if (_buttons.Count != _rows.Count) return;
+        for (int i = 0; i < _rows.Count; i++)
+        {
+            var row = _rows[i];
+            string text = row.label;
+            if (row.id == "elements") text = $"Elements: {_elements[_element]}";
+            if (!row.enabled) text += "  unavailable";
+            _buttons[i].Text = text;
+            _buttons[i].Disabled = !row.enabled;
+            bool on = row.enabled && row.id == _room.CurrentId;
+            _buttons[i].Modulate = on ? new Color(1f, 0.85f, 0.45f) : row.enabled ? Colors.White : new Color(0.55f, 0.55f, 0.58f);
+        }
+    }
+}

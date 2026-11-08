@@ -46,13 +46,17 @@ public partial class RemirisHud : CanvasLayer
     public HandSealIcon SealFor(Hand h) => _handSeals[(int)h];
 
     /// <summary>v6.2.10: keyboard, Xbox and PlayStation hints. InputDevice debounces stick/mouse noise so this does not flicker.</summary>
-    public static string Help => HelpFor(Remiris.Core.InputDevice.Current);
+    public static string Help => HelpFor(Remiris.Core.InputDevice.Presented);
     public static string HelpFor(Remiris.Core.InputDevice.Kind k) => k switch
     {
         Remiris.Core.InputDevice.Kind.PlayStation => HelpPlayStation,
         Remiris.Core.InputDevice.Kind.Xbox => HelpPad,
+        Remiris.Core.InputDevice.Kind.Generic => HelpGeneric,
         _ => HelpKeyboard,
     };
+    public const string HelpGeneric =
+        "Brand not detected (XInput can hide a PlayStation pad). South button jump. East button dodge. West button use. Shoulders match the Xbox positions until a glyph override is chosen.\n" +
+        "D-pad left cycles the left hand. D-pad right cycles the right hand. D-pad down swaps hands. D-pad up installs a magazine. Menus: south confirms, east backs out.";
     public const string HelpKeyboard =
         "WASD move   Mouse look   Space jump / mantle / wall kick (jump twice at a wall = catch)   Shift sprint   C tap crouch, hold prone   T lock-on (hard mouse flick = switch)   R power wheel\n" +
         "LMB left hand   RMB right hand  (weapon: tap light, hold charged light; two-handed: LMB light combo, RMB hold heavy; power: hold, release; rock: hold aim, release throw)\n" +
@@ -346,7 +350,7 @@ public partial class RemirisHud : CanvasLayer
                       (_p.ChildMode ? $"  CHILD{(_p.Hidden ? " HIDDEN" : "")} noise {_p.NoiseRadius:0}m" : "") +
                       (m.State == MoveState.WallRun && !m.UnlimitedWallRun ? $"  wall-run {m.WallRunTimeLeft:0.0}s" : m.State == MoveState.WallRun ? "  wall-run (unlimited)" : "") +
                       (c.OperatorGravityMult > 1.001f ? $"  HEAVY x{c.OperatorGravityMult:0.00} (hill)" : "") +
-                      (DebugSettings.GodMode ? "  GOD" : "") + (DebugSettings.Noclip ? "  NOCLIP" : "") + (DebugSettings.UnlimitedPowers ? "  UNLIMITED" : "") +
+                      (DebugSettings.GodmodePreset ? "  DEBUG GODMODE" : "") + (DebugSettings.GodMode ? "  GOD" : "") + (DebugSettings.Noclip ? "  NOCLIP" : "") + (DebugSettings.UnlimitedPowers ? "  UNLIMITED" : "") +
                       (!Mathf.IsEqualApprox(DebugSettings.TimeScale, 1f) ? $"  time x{DebugSettings.TimeScale:0.##}" : "");
 
         // v5.7 (Oriid final): no power sets. Panels = LEFT hand slot | grip + guard (Offense / Defense) | RIGHT hand slot

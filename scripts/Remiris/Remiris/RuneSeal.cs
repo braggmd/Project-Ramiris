@@ -155,6 +155,22 @@ public partial class RuneSeal : MeshInstance3D
         _mat.SetShaderParameter("stored_mark", stored ? 1f : 0f);
     }
 
+    public float StarTrace { get; private set; }
+    public bool HandCircle { get; private set; }
+
+    /// <summary>v7.2 hand circle. Outer rim stays. The centre mark and the inner charge arc are off.
+    /// The star trace is whatever fraction the caller passes. Notches stay off until that mapping is approved.</summary>
+    public void SetHandCircle(float starTrace)
+    {
+        HandCircle = true;
+        StarTrace = Mathf.Clamp(starTrace, 0f, 1f);
+        _mat.SetShaderParameter("inner_arc", 0f);
+        _mat.SetShaderParameter("star_mode", 1f);
+        _mat.SetShaderParameter("star_trace", StarTrace);
+        _mat.SetShaderParameter("star_points", 5);
+        _mat.SetShaderParameter("show_notches", 0f);
+    }
+
     public float ShaderReveal => _mat.GetShaderParameter("reveal").AsSingle();
     public float ShaderFade => _mat.GetShaderParameter("fade").AsSingle();
     public int ShaderStage => _mat.GetShaderParameter("overload_stage").AsInt32();

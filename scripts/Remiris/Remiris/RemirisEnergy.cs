@@ -109,6 +109,13 @@ public partial class RemirisEnergy : Node
     /// <summary>Install a fresh magazine of the currently selected polarity from the shared spare pool.</summary>
     public bool InstallMagazine()
     {
+        if (DebugSettings.GodmodePreset)
+        {
+            MagazineInstalled = true;
+            MagazineCharge = Constants.MagazineCapacity;
+            LastFail = "";
+            return true;
+        }
         if (SpareMagazines <= 0) { LastFail = "No spare magazines"; return false; }
         SpareMagazines--;
         MagazineInstalled = true;
@@ -128,6 +135,22 @@ public partial class RemirisEnergy : Node
         SpareMagazines = Constants.StartingSpareMagazines;
         Overload = 0f;
         UpdateState();
+    }
+
+    /// <summary>Top the live magazine and the energy pool without touching spare count or health.</summary>
+    public void DebugFillHeld()
+    {
+        Energy = MaxEnergy;
+        MagazineInstalled = true;
+        MagazineCharge = MagazineCapacity;
+        foreach (var key in new System.Collections.Generic.List<Polarity>(_rack.Keys)) _rack[key] = MagazineCapacity;
+    }
+
+    public void DebugRestoreHeld(float energy, float magazine, int spares)
+    {
+        Energy = Mathf.Clamp(energy, 0f, MaxEnergy);
+        MagazineCharge = Mathf.Clamp(magazine, 0f, MagazineCapacity);
+        SpareMagazines = System.Math.Max(0, spares);
     }
 
     public override void _PhysicsProcess(double delta)

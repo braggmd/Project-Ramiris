@@ -217,6 +217,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     public override void _Ready()
     {
         AddToGroup("player");
+        Input.JoyConnectionChanged += (device, connected) => { if (!connected) { _joyHeld.Clear(); InputDevice.NoteDisconnect(); } };
         Health = GetNode<HealthComponent>("HealthComponent");
         Stamina = GetNode<StaminaComponent>("StaminaComponent");
         Energy = GetNode<RemirisEnergy>("RemirisEnergy");
@@ -511,6 +512,12 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         if (e is InputEventJoypadButton jb && !jb.IsEcho())
         {
             if (jb.Pressed) _joyHeld.Add(jb.ButtonIndex); else _joyHeld.Remove(jb.ButtonIndex);
+            if (InputDevice.NeedsRearm && (jb.Pressed || !jb.Pressed))
+            {
+                if (!jb.Pressed) _joyHeld.Remove(jb.ButtonIndex);
+                GetViewport().SetInputAsHandled();
+                return;
+            }
             if (jb.Pressed)
             {
                 if (jb.ButtonIndex == JoyButton.DpadLeft) _padLeft++;
@@ -597,6 +604,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     // ------------------------------------------------------------------ frame
     public override void _PhysicsProcess(double delta)
     {
+        InputDevice.TickRearm(_joyHeld.Count == 0);
         float d = (float)delta;
         LastMessageAge += d;
         if (!Mathf.IsEqualApprox((float)Engine.TimeScale, DebugSettings.TimeScale) && !Remiris.Feedback.Hitstop.Active)
@@ -613,7 +621,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         MaintainEmbodimentHands();
         bool menu = MenuOpen;
         bool station = StationEngaged;
-        bool blocked = menu || station || PauseOpen;
+        bool blocked = menu || station || PauseOpen || Remiris.Debugging.TestRoomPanel.IsOpen;
         bool hkWheel = Hud?.Hotkeys != null && Hud.Hotkeys.IsOpen;
         bool wheel = (Hud?.Picker != null && Hud.Picker.IsOpen) || hkWheel;
         WatchUi(blocked || wheel);
@@ -764,7 +772,9 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         }
 
         bool usePressed = Pressed(InputActions.Use);
-        if (usePressed && !blocked && !CutsceneLock && !Grabbed && (PromptPickup != null || BladePrompt != "" || (ChildMode && !PowersAllowed))) TryPickUp();   // v5.7: E picks up rocks for everyone; no magazines as a child
+        bool atRoomKiosk = usePressed && !blocked && Remiris.Debugging.TestRoom.Live != null && Remiris.Debugging.TestRoom.Live.NearKiosk(GlobalPosition);
+        if (atRoomKiosk) Remiris.Debugging.TestRoom.Live.OpenPanel();
+        else if (usePressed && !blocked && !CutsceneLock && !Grabbed && (PromptPickup != null || BladePrompt != "" || (ChildMode && !PowersAllowed))) TryPickUp();   // v5.7: E picks up rocks for everyone; no magazines as a child
         else if (usePressed && !blocked)
             Post(Energy.InstallMagazine() ? $"Installed fresh {Elements.Name(Energy.MagazinePolarity)} magazine ({Energy.SpareMagazines} spare)" : Energy.LastFail);
         // L1 + Triangle is handled on the button event (above) so it cannot also confirm a wheel wedge.
@@ -776,6 +786,13 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         ChildTickV55(d, menu, stag);
         if (Pressed(InputActions.TuningPowers)) { ToggleTuningPowers(); }
         if (Pressed(InputActions.Debug)) { DebugSettings.DebugHud = !DebugSettings.DebugHud; Post($"Debug HUD {(DebugSettings.DebugHud ? "ON" : "OFF")} (F9)"); }   // v6.2.6: F9 = debug HUD (F3 = Powers tuning)
+        if (Pressed(InputActions.DebugGodmode))
+        {
+            var typing = GetViewport()?.GuiGetFocusOwner();
+            bool text = typing is LineEdit or TextEdit;
+            if (!text && !InventoryOpen && !SettingsOpen && !PauseOpen && !TuningOpen)
+                DebugUi?.ToggleGodmode();
+        }
 
         if (GlobalPosition.Y < -30f && !DebugSettings.Noclip) Respawn();
     }
@@ -1029,6 +1046,9 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     }
 
     public void TeleportTo(Vector3 feet, float yaw) { Movement.Teleport(feet, yaw); Cam.SetPitch(0f); }
+
+    /// <summary>Where a fall or a test-room recovery puts the body. Does not touch powers or debug cheats.</summary>
+    public void SetReturnPoint(Vector3 feet, float yaw) { _spawnPos = feet; _spawnYaw = yaw; }
 
     /// <summary>v5.2 Prologue restart: revive, full health, put down at a checkpoint.</summary>
     public void RespawnAt(Vector3 feet, float yaw)

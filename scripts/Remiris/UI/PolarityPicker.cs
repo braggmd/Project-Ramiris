@@ -144,7 +144,8 @@ public partial class PolarityPicker : Control
         QueueRedraw();
     }
 
-    /// <summary>Where the LEFT and RIGHT badges sit. Hover is separate. Same power keeps both words apart.</summary>
+    /// <summary>Where the LEFT and RIGHT badges sit. Each one sits outside its power, away from the wheel centre.
+    /// The power icons themselves are not rotated. Hover is separate. Same power keeps both words apart.</summary>
     public void RefreshMarks()
     {
         MarkedHover = Hovered;
@@ -156,18 +157,28 @@ public partial class PolarityPicker : Control
         MarksShowBothWords = MarkedLeftSlot >= 0 && MarkedRightSlot >= 0;
     }
 
+    public Vector2 WheelCenter => Size.X > 1f ? Size / 2f : new Vector2(640f, 360f);
+
+    public Vector2 MedallionOf(int slot)
+    {
+        float a = SlotAngle(slot);
+        var dir = new Vector2(Mathf.Sin(a), -Mathf.Cos(a));
+        return WheelCenter + dir * OuterRadius * 0.745f;
+    }
+
     int SlotOf(Hand h) => _caster == null ? -1 : System.Array.IndexOf(Elements.WheelOrder, _caster.SelectedFor(h));
 
     Vector2 BadgeAt(int slot, bool left, bool both)
     {
         if (slot < 0) return default;
-        var c = Size.X > 1f ? Size / 2f : new Vector2(640f, 360f);
         float a = SlotAngle(slot);
-        var dir = new Vector2(Mathf.Sin(a), -Mathf.Cos(a));
-        var mc = c + dir * OuterRadius * 0.745f;
-        return both
-            ? mc + (left ? new Vector2(-54f, -22f) : new Vector2(54f, 22f))
-            : mc + (left ? new Vector2(-48f, 0f) : new Vector2(48f, 0f));
+        var outward = new Vector2(Mathf.Sin(a), -Mathf.Cos(a));
+        var tangent = new Vector2(-outward.Y, outward.X);
+        var mc = MedallionOf(slot);
+        // Past the icon, toward the outside of the wheel. Text stays upright.
+        if (!both) return mc + outward * 62f;
+        float side = left ? -1f : 1f;
+        return mc + outward * 56f + tangent * side * 48f;
     }
 
     void DrawHandBadge(Vector2 at, string word, Color fill)

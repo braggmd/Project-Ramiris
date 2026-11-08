@@ -378,6 +378,7 @@ public partial class PolarityCaster
         {
             h.PressAge = 0f;
             if (!h.Effect && !rejoin) h.ChargeSec = 0f;
+            h.VisualAge = rejoin ? h.ChargeSec : 0f;
             if (!rejoin && h.BankedSec > 0.02f && !dualStore)
             {
                 h.ChargeSec = h.BankedSec;
@@ -408,6 +409,7 @@ public partial class PolarityCaster
                 h.ChargeSec = Mathf.Min(cap, h.ChargeSec + d);
                 h.Charging = true;
                 h.Charge = cap <= 0f ? 0f : h.ChargeSec / cap;
+                h.VisualAge += d;
             }
             if (!was) h.ChargeStart = _clock;
         }

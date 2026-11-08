@@ -8,7 +8,7 @@ namespace Remiris.Debugging;
 /// Debug Room / Muster Yard (v6.2.1, Oriid greenlit Nov 4 ~10:54 PM). Phase-1 core: script-generated 40 x 40 m room on a
 /// 1 m grid with hub pad (0,8), duel ring (0,-8), dirt patches, teacher dummy and checkpoints. Framer Muster Yard v2.1
 /// districts grow around those anchors (+x east, +z north → Position(x,0,z)) via <see cref="MusterYard"/>. Reachable from
-/// F2 > "Debug Room" and from title/pause TEST GROUNDS (<see cref="Remiris.Core.SceneSwitcher.TestGroundsPath"/>).
+/// F2 > "Debug Room" still opens this 40 m yard. Title and pause TEST GROUNDS open the enclosed room on main.tscn.
 /// </summary>
 public partial class DebugRoom : Node3D
 {
@@ -70,6 +70,8 @@ public partial class DebugRoom : Node3D
         cps.AddChild(new Marker3D { Name = "Checkpoint_DbgPowers", Position = new Vector3(2f, 0.05f, -36f) });
         cps.AddChild(new Marker3D { Name = "Checkpoint_DbgStealth", Position = new Vector3(-40f, 0.05f, 12f) });
         cps.AddChild(new Marker3D { Name = "Checkpoint_DbgAnnex", Position = new Vector3(31f, 0.05f, -36f) });
+        if (System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--menu-boot") >= 0)
+            Callable.From(() => Remiris.Core.MenuBootReport.Write(GetTree(), ScenePath, false, false, HubPos)).CallDeferred();
     }
 
     static void Label(Node parent, string text, Vector3 at, int size) =>

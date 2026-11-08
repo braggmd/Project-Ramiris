@@ -41,7 +41,7 @@ public partial class CoreLoopTest
             $"plates={found}/17 readme={readme}", "debug");
 
         // Spawn Muster Yard (stations live here, not on main.tscn)
-        var room = GD.Load<PackedScene>(SceneSwitcher.TestGroundsPath).Instantiate<Node3D>();
+        var room = GD.Load<PackedScene>(DebugRoom.ScenePath).Instantiate<Node3D>();
         var holder = new Node3D { Name = "V625DressHolder" };
         AddChild(holder); holder.Position = new Vector3(700f, 0f, 700f);
         holder.AddChild(room); await Frames(8);
@@ -110,7 +110,7 @@ public partial class CoreLoopTest
             $"pillar={pillar!=null} board={board!=null} lbl={goldLbl?.Text} col={goldLbl?.Modulate.ToHtml(false)}", "debug");
 
         // T7 — build string bumped
-        Check(GameTitle.Build == "v7.1", "v7.1 GameTitle.Build is v7.1", GameTitle.Build, "debug");
+        Check(GameTitle.Build == "v7.2", "v7.2 GameTitle.Build is v7.2", GameTitle.Build, "debug");
 
         LiveTuning.ResetToDefaults("reset");
         holder.QueueFree();

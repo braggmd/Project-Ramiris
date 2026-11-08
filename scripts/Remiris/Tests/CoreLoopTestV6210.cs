@@ -23,6 +23,7 @@ public partial class CoreLoopTest
         await V6211Fixes();
         await V70FocusTests();
         await V71PlaytestTests();
+        await V72Tests();
     }
 
     async Task V6210HudAndMenus()
@@ -52,7 +53,7 @@ public partial class CoreLoopTest
         InputDevice.Note(new InputEventJoypadButton { Pressed = true, ButtonIndex = Godot.JoyButton.A, Device = 0 });
         int afterButton = InputDevice.Switches;
         InputDevice.Note(new InputEventMouseMotion { Relative = new Vector2(40, 0) });
-        bool quiet = InputDevice.Current == InputDevice.Kind.Xbox && InputDevice.Switches == afterButton;
+        bool quiet = InputDevice.Current == InputDevice.Kind.Generic && InputDevice.Switches == afterButton;
         InputDevice.Tick(Constants.InputDeviceQuiet + 0.05f);
         InputDevice.Note(new InputEventMouseMotion { Relative = new Vector2(40, 0) });
         bool later = InputDevice.Current == InputDevice.Kind.Keyboard && InputDevice.Switches == afterButton + 1;

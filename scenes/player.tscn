@@ -21,7 +21,7 @@ radius = 0.4064
 height = 1.8288
 
 [sub_resource type="StandardMaterial3D" id="pmat"]
-albedo_color = Color(0.910, 0.690, 0.376, 1.0)
+albedo_color = Color(0.145098, 0.690196, 0.568627, 1)
 
 [sub_resource type="BoxMesh" id="visor"]
 size = Vector3(0.5, 0.14, 0.18)

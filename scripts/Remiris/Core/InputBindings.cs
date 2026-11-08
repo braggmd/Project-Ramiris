@@ -16,6 +16,11 @@ public readonly record struct ActionInfo(string Action, string Display, string G
 public static class InputBindings
 {
     public const string OverridePath = "user://bindings.cfg";
+    public const int SchemaVersion = 2;
+    public static string Notice { get; private set; } = "";
+    public static readonly string[] ProtectedRecovery = { InputActions.ReleaseMouse, InputActions.Pause };
+
+    public static bool IsProtected(string action) => System.Array.IndexOf(ProtectedRecovery, action) >= 0;
 
     public static readonly ActionInfo[] Table =
     {
@@ -38,7 +43,7 @@ public static class InputBindings
         new(InputActions.Hotkey(4), "Hotkey 4", "Hotkeys", false), new(InputActions.Hotkey(5), "Hotkey 5", "Hotkeys", false), new(InputActions.Hotkey(6), "Hotkey 6", "Hotkeys", false),
         new(InputActions.Hotkey(7), "Hotkey 7", "Hotkeys", false), new(InputActions.Hotkey(8), "Hotkey 8", "Hotkeys", false), new(InputActions.Hotkey(9), "Hotkey 9", "Hotkeys", false),
         new(InputActions.Inventory, "Inventory (Tab, or L1 + Triangle while the power wheel is open)", "Menus", false), new(InputActions.DebugMenu, "Debug menu", "Dev", false), new(InputActions.Settings, "Settings", "Menus", false),
-        new(InputActions.TuningPowers, "Tuning Powers tab", "Dev", false), new(InputActions.Debug, "Debug HUD on/off", "Dev", false), new(InputActions.ToggleHelp, "Controls hint", "Dev", false),
+        new(InputActions.TuningPowers, "Tuning Powers tab", "Dev", false), new(InputActions.Debug, "Debug HUD on/off", "Dev", false), new(InputActions.DebugGodmode, "Debug Godmode (F1)", "Dev", false), new(InputActions.ToggleHelp, "Controls hint", "Dev", false),
         new(InputActions.ReleaseMouse, "Pause / back", "Menus"), new(InputActions.ToggleShake, "Camera shake on/off", "Dev", false),
         new(InputActions.Prologue, "Prologue (child) start/stop", "Dev", false),
         new(InputActions.LoadPlaza, "Load plaza", "Dev", false), new(InputActions.LoadTestYard, "Load test yard", "Dev", false),
@@ -60,13 +65,34 @@ public static class InputBindings
         foreach (var e in InputMap.ActionGetEvents(action).ToList())
             if ((e is InputEventJoypadButton or InputEventJoypadMotion) == joy) InputMap.ActionEraseEvent(action, e);
         InputMap.ActionAddEvent(action, ev);
+        Notice = "";
     }
+
+    /// <summary>Remove one device family. Pause / back cannot be left with no control.</summary>
+    public static bool TryUnbindDevice(string action, bool joy)
+    {
+        if (!InputMap.HasAction(action)) return false;
+        var keep = InputMap.ActionGetEvents(action).Where(e => (e is InputEventJoypadButton or InputEventJoypadMotion) != joy).ToList();
+        if (IsProtected(action) && keep.Count == 0)
+        {
+            Notice = "Pause / back stays bound. That recovery control cannot be removed.";
+            return false;
+        }
+        foreach (var e in InputMap.ActionGetEvents(action).ToList())
+            if ((e is InputEventJoypadButton or InputEventJoypadMotion) == joy) InputMap.ActionEraseEvent(action, e);
+        Notice = "";
+        return true;
+    }
+
+    public static bool HasRecoveryRoute(string action) =>
+        InputMap.HasAction(action) && InputMap.ActionGetEvents(action).Count > 0;
 
     public static void ResetToDefaults() { InputMap.LoadFromProjectSettings(); PadMap.Apply(); }
 
     public static void Save()
     {
         var cfg = new ConfigFile();
+        cfg.SetValue("meta", "version", SchemaVersion);
         foreach (var a in Table) cfg.SetValue("bindings", a.Action, new Godot.Collections.Array<InputEvent>(InputMap.ActionGetEvents(a.Action)));
         cfg.Save(OverridePath);
     }
@@ -75,7 +101,16 @@ public static class InputBindings
     public static void LoadOverrides()
     {
         var cfg = new ConfigFile();
-        if (cfg.Load(OverridePath) != Error.Ok) return;
+        var err = cfg.Load(OverridePath);
+        if (err != Error.Ok)
+        {
+            if (Godot.FileAccess.FileExists(OverridePath))
+                Notice = "Saved controls could not be read. Defaults are in use until the next successful save.";
+            return;
+        }
+        int version = cfg.HasSectionKey("meta", "version") ? cfg.GetValue("meta", "version").AsInt32() : 1;
+        if (version < SchemaVersion)
+            Notice = "Older control bindings were kept. D-pad up is still magazine install, not a hand cycle.";
         foreach (var a in Table)
         {
             if (!cfg.HasSectionKey("bindings", a.Action) || !InputMap.HasAction(a.Action)) continue;

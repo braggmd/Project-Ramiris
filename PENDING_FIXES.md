@@ -1,7 +1,33 @@
 
-## v7.1 playtest patch (not shipped, not tagged)
+## v7.2 (branch only, not merged, not tagged, not released)
 
-This patch is on top of the v7.0 candidate. It is not a merge and not a release.
+This branch starts at main `1f7ce39`, the merge of pull request 4. Build identity is v7.2. Nothing here is merged.
+
+The hand circle hides the centre mark and the inner charge arc, keeps the outer rim, and draws the star once across 3 seconds while that hand's trigger is held. A completed 0.7 s fill does not rewind it. Releasing without a store hides it. A stored charge keeps a full star and dashes it, because the old dashed inner arc stays off. Symbol order and the eight notches are not wired (`show_notches` stays 0). Ground circles stay. LEFT and RIGHT on the power wheel sit outside the power they mark, away from the centre. The power icons are not rotated.
+
+Aimed teleport still looks from the head toward the reticle. The landing is the capsule's feet, not that eye point and not a walk along the ground. A floor hit stands on the surface. Open air and a wall keep their height. A drop line under an air landing is drawn only, and it is hidden when nothing is below. The reach starts at 25 m when the dual-heavy aim begins and extends to 100 m over the same 3 s as the hand star, on its own clock. A 0.7 s fill does not restart it. Beam range stays 80 m. Flash Step stays the 5 m ground dash. The marker art is the ground ring, the air ring, or the blocked cross, from that same result. Anchor items are not in this build.
+
+F1 and the F2 row labelled Debug Godmode are one session preset: god mode, unlimited cast cost, infinite stamina, infinite embodiment, a full magazine, and every existing pair unlocked, in the adult body. Turning it off puts those cheats and the body back. Pairs it unlocked stay unlocked for the session. That set is not written to a save. Parked abilities stay parked. Thrown rocks still consume. Noclip stays off.
+
+Title and pause TEST GROUNDS open the enclosed 300 m room (floor, walls, ceiling, setup pad, area kiosk). The area panel sits outside the spawn envelope. One configuration is active at a time: empty, movement, combat, one of the seven powers, or teleport range. Density Lab, Narrative Stage, and hot/cold/wet/wind stay unavailable. The automated suite still loads the original yard fixtures so the older position checks keep working. The 40 m Muster Yard remains only behind the F2 Debug Room entry, not behind TEST GROUNDS.
+
+Charge accounting is live beside the old cast timer: 0.7 s fills, shared bank of 8, one live slot per hand, partial fill discarded, 6 s hold, 5 s drain. A full bank does not force a heavy cast. Single-hand light costs 2, single-hand heavy 3, dual light 4. Dual heavy accepts a test parameter from 6 to 10 and does not spend it. The per-power table is not approved, so no ultimate was given that cost.
+
+Open, and not invented: which charges a cast spends (live versus bank), what happens when the store cannot pay, whether the live slot drains, whether a stance change keeps the store, and what time still separates a light cast from a heavy one. The 1.5 s / 3 s gates are still the cast bands.
+
+Approved circle structure is in the hand seal. No new charge bars.
+
+Still a review proposal, not built: one full star per 0.7 second fill, the same rune repeated at each point, and eight outer notches for the shared store. Symbol identity, order, count, and how a fill drives the trace are open. Five symbols are not assumed from the old 0–4 state art.
+
+The named category costs are constants. Casts do not spend them yet. The per-power ultimate table is not approved. The v7.1 cast timers (1.5 / 3 / 4 seconds, 5 second store, 4 second drain) still decide light, heavy, Flash Step, and aimed teleport.
+
+Controls can be rebound from the same table the prompts read. Pause / back cannot be removed. An unreadable bindings file keeps the defaults and says so. An unnamed or XInput pad is Generic, not Xbox. Glyph override is art only. Stance is Normal or Combat from the Controls tab, with no pad button. Combat does not swing. A disconnected pad must sit neutral before the next pad press counts. A stance change does not yet drop or keep the new store; that choice is open. No full combat roster and no invented ultimates.
+
+Already done on v7.1, not repeated here: the git history matrix for the seven powers, and the mixed-hand Dawnlight self-dual proof (either hand, light and heavy solos, Flash Step, aimed teleport, restore on exit). Still unanswered, and still not wired: whether Volt's Chain lightning and Lightning Strike become duals with any partner; whether Aqua heal-touch, wall, or bubble replace Douse, and in which slots; and which partner a family sync requires. Douse stays.
+
+## v7.1 playtest patch (on main `1f7ce39`)
+
+Pull request 4 merged this patch. It is not a tag and not a release.
 
 Playtest fixes in this build: Dawnlight beam uses the existing burst, arc, ring, and impact seal; spell aim and the teleport preview start at the head and still meet the reticle, while the landing stays a feet-height capsule check; aimed teleport follows that landing instead of a surface magnet or an off-reticle lock; Flash Step travel is capped by `cast.flash_step_max` (default 5 m, not a teleport cap); a destination marker shows that same landing while a Dawnlight heavy dual is aimed (ring, cross, or smaller broken ring); the recognition-window release fires the hand that is still held; F2 can draw sight lines and they default off. Those lines read the AI's last sight result. They do not decide it.
 

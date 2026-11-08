@@ -146,11 +146,13 @@ public static class DebugSettings
     public static bool KidHasPowers;
     /// <summary>v5.7 F2 > Child mode options: the kid gets the adult parkour (wall run / kick / catch, adult ledge reach).</summary>
     public static bool KidAdultParkour;
+    /// <summary>v7.2 F1 / F2 "Debug Godmode" bundle. The flag is the preset, not a second set of cheats.</summary>
+    public static bool GodmodePreset;
 
     public static void Reset()
     {
         GodMode = UnlimitedPowers = InfiniteStamina = InfiniteEmbodied = Noclip = ShowFps = ZoneDebugDraw = DebugHud = SightLines = false;
-        KidHasPowers = KidAdultParkour = false;
+        KidHasPowers = KidAdultParkour = GodmodePreset = false;
         EmbodiedDurationOverride = 0f; TimeScale = 1f;
         Godot.Engine.TimeScale = 1.0;
     }

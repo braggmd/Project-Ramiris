@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://scenes/crate_oil.tscn" id="9"]
 [ext_resource type="Script" path="res://scripts/Remiris/World/TemperatureZone.cs" id="10"]
 [ext_resource type="Script" path="res://scripts/Remiris/V6/DirtPatch.cs" id="v6dirt"]
+[ext_resource type="Script" path="res://scripts/Remiris/Debug/TestRoom.cs" id="testroom"]
 
 [sub_resource type="ProceduralSkyMaterial" id="skymat"]
 sky_top_color = Color(0.290, 0.306, 0.388, 1.0)
@@ -382,3 +383,6 @@ script = ExtResource("v6dirt")
 [node name="DirtYardB" type="Node3D" parent="DirtPatches"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 4)
 script = ExtResource("v6dirt")
+
+[node name="TestRoom" type="Node3D" parent="."]
+script = ExtResource("testroom")

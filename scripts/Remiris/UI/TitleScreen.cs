@@ -6,7 +6,7 @@ namespace Remiris.UI;
 
 /// <summary>v5.6 title screen (the main scene): the Dawn of Romance logo over Framer's festival art; NEW GAME / CONTINUE /
 /// LOAD / SETTINGS / QUIT. New Game -> difficulty pick -> the Lumen Ring plaza, Calm Festival first. Continue = the newest
-/// save; Load = the slot screen. F5 / F6 still jump to the plaza / test yard (dev).</summary>
+/// save; Load = the slot screen. F5 / F6 still jump to the plaza / test room (dev).</summary>
 public partial class TitleScreen : Control
 {
     public static TitleScreen Instance { get; private set; }
@@ -46,7 +46,7 @@ public partial class TitleScreen : Control
         Footer = UiKit.Text($"alpha build {GameTitle.Build}  ·  Festival Prologue  ·  working title, not final", 20, UiKit.Muted);
         Footer.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomLeft); Footer.OffsetLeft = 40; Footer.OffsetTop = -50; Footer.OffsetBottom = -16; Footer.OffsetRight = 900;
         AddChild(Footer);
-        var hint = UiKit.Text("↑ ↓ choose  ·  E / A / Enter select  ·  F5 plaza  ·  F6 test yard (dev)", 18, UiKit.GoldDim);
+        var hint = UiKit.Text("↑ ↓ choose  ·  E / A / Enter select  ·  F5 plaza  ·  F6 test room (dev)", 18, UiKit.GoldDim);
         hint.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomRight); hint.OffsetLeft = -720; hint.OffsetRight = -30; hint.OffsetTop = -46; hint.OffsetBottom = -16;
         hint.HorizontalAlignment = HorizontalAlignment.Right;
         AddChild(hint);
