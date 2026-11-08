@@ -149,6 +149,15 @@ public partial class TuningPanel : CanvasLayer
     public LineEdit TagNameField => _tagName;
     public LineEdit TuningNameField => _presetName;
 
+    public bool ListsPreset(string name, bool tags)
+    {
+        var list = tags ? _tagList : _tuningList;
+        if (list == null || string.IsNullOrEmpty(name)) return false;
+        for (int i = 0; i < list.ItemCount; i++)
+            if (list.GetItemText(i) == name) return true;
+        return false;
+    }
+
     public void SelectAllTags() => SelectOnly(LiveTuning.Categories);
 
     public void ClearAllTags()

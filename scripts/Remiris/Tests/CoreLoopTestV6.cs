@@ -35,6 +35,7 @@ public partial class CoreLoopTest
         if (TagOn("powers")) await V62bTests();
         if (TagOn("debug")) await V62MenuTests();
         if (TagOn("debug")) await V624TuningTests();
+        if (TagOn("debug")) await V72F3Checks();
         if (TagOn("debug")) await V625DressTests();
         if (TagOn("debug")) await V626PowersTuningTests();
         if (TagOn("debug")) await V627TuningExportTests();
