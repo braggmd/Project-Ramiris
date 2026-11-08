@@ -41,12 +41,14 @@ public partial class ScreenshotDirector
 
     async Task F3PanelShots()
     {
+        Remiris.Tuning.LiveTuning.DocumentsRootOverride = "/tmp/remiris-f3-shots";
         _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
         AddChild(_main);
         P = _main.GetNode<PlayerController>("Player");
         P.HelpVisible = false;
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         DirAccess.MakeDirRecursiveAbsolute("/opt/cursor/artifacts");
+        int bad = 0;
         foreach (var (w, h, name) in new (int w, int h, string name)[] { (1280, 720, "v72_f3_panel_1280.png"), (960, 540, "v72_f3_panel_960.png") })
         {
             DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
@@ -58,13 +60,42 @@ public partial class ScreenshotDirector
             P.TuningUi.ToggleTag("Movement", true);
             P.TuningUi.TagNameField.Text = "Course tags";
             P.TuningUi.TuningNameField.Text = "Yard values";
-            await Frames(4);
+            var tags = Remiris.Tuning.LiveTuning.SaveTagGroupNew("Course tags", new[] { "Combat", "Movement" });
+            var values = Remiris.Tuning.LiveTuning.SaveTuningPresetNew("Yard values");
+            P.TuningUi.ShowSavedPreset("Course tags", true);
+            P.TuningUi.ShowSavedPreset("Yard values", false);
+            await Frames(6);
             SaveShot(name);
-            int rows = 0;
-            foreach (var _ in P.TuningUi.VisibleRowKeys) rows++;
-            GD.Print($"[f3-panel] {name} tags={string.Join(",", P.TuningUi.SelectedTags)} rows={rows}");
+            var size = new Vector2(GetViewport().GetVisibleRect().Size.X, GetViewport().GetVisibleRect().Size.Y);
+            GD.Print($"[f3-panel] {name} viewport={size} save={tags}/{values} tagDrop={P.TuningUi.TagNameField.Text} rows-follow");
+            bad += Fit(P.TuningUi.GetNode<Control>("TuningPanelRoot"), size, name, "panel");
+            bad += Fit(P.TuningUi.TagNameField, size, name, "tag name");
+            bad += Fit(P.TuningUi.TuningNameField, size, name, "tuning name");
+            foreach (var text in new[] { "A/B toggle", "Capture A", "Capture B", "Close", "All", "Clear all tags", "Save as New Preset" })
+            {
+                int n = 0;
+                foreach (var node in P.TuningUi.FindChildren("*", "Button", true, false))
+                {
+                    if (node is Button b && b.Text == text) { bad += Fit(b, size, name, text + " " + n); n++; }
+                }
+                if (n == 0) { GD.Print($"[f3-geom] MISSING {text}"); bad++; }
+            }
+            foreach (var node in P.TuningUi.FindChildren("*", "OptionButton", true, false))
+                if (node is OptionButton ob) bad += Fit(ob, size, name, "dropdown " + ob.Text);
+            foreach (var node in P.TuningUi.FindChildren("*", "SpinBox", true, false))
+                if (node is SpinBox spin) { bad += Fit(spin, size, name, "value"); break; }
             P.TuningUi.Close();
         }
+        if (bad > 0) { GD.Print($"[f3-geom] OUTSIDE {bad}"); GetTree().Quit(1); }
+    }
+
+    int Fit(Control c, Vector2 size, string shot, string label)
+    {
+        if (c == null || !c.IsVisibleInTree()) { GD.Print($"[f3-geom] {shot} hidden {label}"); return 1; }
+        var r = c.GetGlobalRect();
+        bool ok = r.Position.X >= -1f && r.Position.Y >= -1f && r.End.X <= size.X + 1f && r.End.Y <= size.Y + 1f && r.Size.X >= 8f && r.Size.Y >= 8f;
+        GD.Print($"[f3-geom] {shot} {label} x={r.Position.X:0} y={r.Position.Y:0} r={r.End.X:0} b={r.End.Y:0} ok={ok}");
+        return ok ? 0 : 1;
     }
 
     void SaveShot(string name)
