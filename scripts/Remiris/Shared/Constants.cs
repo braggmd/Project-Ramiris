@@ -462,4 +462,17 @@ public static class Constants
     public const float AquaWallHeight = 2.5f;        // PROTOTYPE m.
     public const float AquaWallLife = 8f;            // PROTOTYPE s.
     public const float AquaWallDurability = 80f;     // PROTOTYPE. Hits that cross the face spend this. The hit does not leak through.
+    public const float AquaBubbleDurability = 60f;  // PROTOTYPE. Embodiment bubble. Not a new charge cost.
+    // NEW provisional own-power duals. Not recovered pair effects.
+    public const float HoarfrostBurstRadius = 3.5f;
+    public const float HoarfrostDeepRadius = 6.5f;
+    public const float VoltArcRadius = 4f;
+    public const float VoltSurgeRadius = 7f;
+    public const float VoltArcDamage = 12f;
+    public const float VoltSurgeDamage = 28f;
+    public const float ThrumPulseRadius = 4f;
+    public const float ThrumShockRadius = 7f;
+    public const float ThrumPulsePush = 8f;
+    public const float ThrumShockPush = 16f;
+    public const float ThrumShockDamage = 10f;
 }

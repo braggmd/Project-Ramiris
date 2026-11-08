@@ -167,9 +167,9 @@ public partial class CoreLoopTest
         float iceMult = Ground.EnemySpeedAt(iceAt);
         bool iceUp = (bi == null || !GodotObject.IsInstanceValid(bi)) && !c.DualChannelActive;
         await EndHold();
-        bool iceDown = c.LastComboName == "Pending" && !AquaField.OnBlackIce(iceAt);
+        bool iceDown = c.LastComboName == "Frost burst" && !AquaField.OnBlackIce(iceAt) && !c.LastMessage.Contains("BLACK");
         Check(iceUp && !frozen && iceDown,
-            "v7.0 Hoarfrost + Aqua does not lay Black Ice or freeze the wet target. The live dual is Pending",
+            "v7.3 Hoarfrost held with Aqua is the provisional frost burst. It does not lay Black Ice or freeze the wet target",
             $"up={iceUp} frozen={frozen} speed x{iceMult:0.00} down={iceDown}", "powers");
         d2.QueueFree();
         // Conductive Surge: chain reach grows through Wet targets
@@ -178,9 +178,9 @@ public partial class CoreLoopTest
         await Frames(5);
         foreach (var cd in chainDs) AquaField.AquaWet(StatusHost.FindOn(cd));
         await Sync(Polarity.Electrostatic, chainDs[0].GlobalPosition + Vector3.Up * 0.9f);
-        bool surge = c.LastComboName == "Pending" && c.LastStruck.Count == 0;
+        bool surge = c.LastComboName == "Volt arc" && !c.LastMessage.Contains("Conductive") && c.LastChainJumps == 0;
         Check(surge && Constants.WetArcRangeMult > 1f,
-            "v7.0 Volt + Aqua does not fire Conductive Surge. Wet still lengthens a solo Volt arc (x1.6). The live dual is Pending",
+            "v7.3 Volt held with Aqua is the provisional arc, not Conductive Surge. Wet still lengthens a solo Volt arc (x1.6)",
             $"struck {c.LastStruck.Count}, last={c.LastComboName} wet x{Constants.WetArcRangeMult}", "powers");
         foreach (var cd in chainDs) cd.QueueFree();
         // Prism Mist: reveals hide spots nearby + dazzles
@@ -220,8 +220,8 @@ public partial class CoreLoopTest
         var d3 = NewDummy(new Vector3(-20f, 0f, 22f)); await Frames(4);
         var h3 = StatusHost.FindOn(d3);
         await Sync(Polarity.Resonant, d3.GlobalPosition + Vector3.Up * 0.9f);
-        Check(c.LastComboName == "Pending" && !h3.Has(StatusIds.Wet),
-            "v7.0 Thrum + Aqua does not fire Breaker Wave or wet the dummy. The live dual is Pending",
+        Check(c.LastComboName == "Thrum pulse" && !h3.Has(StatusIds.Wet) && !c.LastMessage.Contains("Breaker"),
+            "v7.3 Thrum held with Aqua is the provisional pulse. It does not fire Breaker Wave or wet the dummy",
             $"last='{c.LastComboName}' dummy wet={h3.Has(StatusIds.Wet)}", "powers");
         d3.QueueFree(); dummy.QueueFree();
         // Wet status + Frozen

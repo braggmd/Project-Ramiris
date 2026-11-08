@@ -40,6 +40,18 @@ public static class CastMap
         AquaHeal,
         /// <summary>Aqua dual heavy. A stationary wall ahead of the aim.</summary>
         AquaWall,
+        /// <summary>NEW provisional Hoarfrost dual light. A stronger own frost burst. Not the pair mist.</summary>
+        FrostBurst,
+        /// <summary>NEW provisional Hoarfrost dual heavy. A deeper own freeze. Not the pair explosion.</summary>
+        DeepFreeze,
+        /// <summary>NEW provisional Volt dual light. Own short arc. Not the Dawnlight pair chain.</summary>
+        VoltArc,
+        /// <summary>NEW provisional Volt dual heavy. Heavier own surge. Not Lightning Strike.</summary>
+        VoltSurge,
+        /// <summary>NEW provisional Thrum dual light. Own outward pulse. Not the Draw pair collapse.</summary>
+        ThrumPulse,
+        /// <summary>NEW provisional Thrum dual heavy. Stronger own shockwave.</summary>
+        ThrumShock,
     }
 
     public static Effect For(Polarity power, Slot slot)
@@ -85,7 +97,27 @@ public static class CastMap
                 _ => Effect.ExistingSolo,
             };
         }
-        // Hoarfrost, Volt, and Thrum have no recovered own-power dual. Pair reactions are not substituted.
+        if (power == Polarity.Kinetic)
+            return slot switch
+            {
+                Slot.DualLight => Effect.FrostBurst,
+                Slot.DualHeavy => Effect.DeepFreeze,
+                _ => Effect.ExistingSolo,
+            };
+        if (power == Polarity.Electrostatic)
+            return slot switch
+            {
+                Slot.DualLight => Effect.VoltArc,
+                Slot.DualHeavy => Effect.VoltSurge,
+                _ => Effect.ExistingSolo,
+            };
+        if (power == Polarity.Resonant)
+            return slot switch
+            {
+                Slot.DualLight => Effect.ThrumPulse,
+                Slot.DualHeavy => Effect.ThrumShock,
+                _ => Effect.ExistingSolo,
+            };
         return slot is Slot.SingleLight or Slot.SingleHeavy ? Effect.ExistingSolo : Effect.Pending;
     }
 
@@ -104,6 +136,12 @@ public static class CastMap
         Effect.PyreMassive => "Pyre massive fireball",
         Effect.AquaHeal => "Close heal",
         Effect.AquaWall => "Water wall",
+        Effect.FrostBurst => "Frost burst",
+        Effect.DeepFreeze => "Deep freeze",
+        Effect.VoltArc => "Volt arc",
+        Effect.VoltSurge => "Volt surge",
+        Effect.ThrumPulse => "Thrum pulse",
+        Effect.ThrumShock => "Thrum shockwave",
         _ => "Existing cast",
     };
 

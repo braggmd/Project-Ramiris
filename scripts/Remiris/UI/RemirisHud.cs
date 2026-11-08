@@ -14,7 +14,7 @@ public partial class RemirisHud : CanvasLayer
 {
     PlayerController _p;
     ProgressBar _hp, _stam, _energy, _mag, _over, _charge, _emb, _temp;
-    Label _hpV, _stamV, _energyV, _magV, _overV, _chargeV, _embV, _tempV;
+    Label _hpV, _stamV, _energyV, _magV, _overV, _chargeV, _embV, _tempV, _motion;
     Label _prologue;
     public string PrologueText => _prologue?.Text ?? "";
     Label _stance, _state, _msg, _help, _crosshair, _fps, _embName;
@@ -42,6 +42,7 @@ public partial class RemirisHud : CanvasLayer
     public static string VersionTitle => Remiris.Core.GameTitle.Hud;   // player-facing working title (Core/GameTitle.cs)
     Label _titleLabel;
     public string TitleText => _titleLabel?.Text ?? "";
+    public string MotionText => _motion?.Text ?? "";
     public bool FpsVisible => _fps != null && _fps.Visible;
     public HandSealIcon SealFor(Hand h) => _handSeals[(int)h];
 
@@ -63,19 +64,19 @@ public partial class RemirisHud : CanvasLayer
         "Left Ctrl: hold = stealth; double tap = crouch (hold 2nd = prone); tap while charging = cancel; IN COMBAT tap = parry, hold = block   field sync stays while both hands are held, release ends it; a one-shot sync fires on release\n" +
         "Q tap + direction = dodge   hold Q + LMB / RMB = two-hand that weapon (again = back)   T lock-on   E use / reload / pick up   F Embodied\n" +
         "R hold: power wheel (LMB = left hand, RMB = right hand, 1-9 = hotkey)   Z hold: hotkey wheel   1-9 hotkeys (hover in inventory / wheel + number to set)   MMB or G polarity swap   Wheel: next power (Alt: left)\n" +
-        "Tab inventory   F4 settings   F2 debug menu (refill)   F3 tuning   F9 debug HUD   H hide help   Esc pause   F5 plaza   F6 yard   F7 shake   F8 Festival run (kid: same controls, no powers)";
+        "Tab inventory   F4 settings   F2 debug menu (refill)   F3 tuning   F9 debug HUD   H hide help   Esc closes F2 or F3, otherwise pause   a click outside those panels closes them   F5 plaza   F6 yard   F7 shake   F8 Festival run (kid: same controls, no powers)";
     public const string HelpPad =
         "L stick move   R stick look   A jump / mantle / wall kick   L3 sprint   RB double tap crouch (prone: hold the second tap)\n" +
         "LT left hand   RT right hand  (weapon: tap light, hold charged; two-handed: LT light combo, RT hold heavy; power: hold, release; rock: hold aim, release throw)\n" +
         "RB: hold = stealth; tap while charging = cancel; IN COMBAT tap = parry, hold = block   RB + Y = embodiment toggle\n" +
         "B tap + direction = dodge   hold B + LT / RT = two-hand that weapon (again = back)   R3 lock-on (flick R stick = switch)   X use / reload / pick up\n" +
-        "LB hold: power wheel (LT = left hand, RT = right hand). D-pad left cycles the left hand and D-pad right the right hand, including while that wheel is open (D-pad down swaps hands and reverses that cycle). D-pad up installs a magazine. LB + Y inventory, only while the wheel is open. LB + RB + L3 opens the debug menu (F2). LB + RB + R3 opens tuning (F3). Start pause";
+        "LB hold: power wheel (LT = left hand, RT = right hand). D-pad left cycles the left hand and D-pad right the right hand, including while that wheel is open (D-pad down swaps hands and reverses that cycle). While embodied, D-pad left and right cycle that power only. D-pad up installs a magazine. Circle or B closes F2 and F3. LB + Y inventory, only while the wheel is open. LB + RB + L3 opens the debug menu (F2). LB + RB + R3 opens tuning (F3). Start pause";
     public const string HelpPlayStation =
         "L stick move   R stick look   Cross jump / mantle / wall kick   L3 sprint   R1 double tap crouch (prone: hold the second tap)\n" +
         "L2 left hand   R2 right hand  (weapon: tap light, hold charged; two-handed: L2 light combo, R2 hold heavy; power: hold, release; rock: hold aim, release throw)\n" +
         "R1: hold = stealth; tap while charging = cancel; IN COMBAT tap = parry, hold = block   R1 + Triangle = embodiment toggle\n" +
         "Circle tap + direction = dodge   hold Circle + L2 / R2 = two-hand that weapon (again = back)   R3 lock-on (flick R stick = switch)   Square use / reload / pick up\n" +
-        "L1 hold: power wheel (L2 = left hand, R2 = right hand). D-pad left cycles the left hand and D-pad right the right hand, including while that wheel is open (D-pad down swaps hands and reverses that cycle). D-pad up installs a magazine. L1 + Triangle inventory, only while the wheel is open. L1 + R1 + L3 opens the debug menu (F2). L1 + R1 + R3 opens tuning (F3). Start pause";
+        "L1 hold: power wheel (L2 = left hand, R2 = right hand). D-pad left cycles the left hand and D-pad right the right hand, including while that wheel is open (D-pad down swaps hands and reverses that cycle). While embodied, D-pad left and right cycle that power only. D-pad up installs a magazine. Circle closes F2 and F3. L1 + Triangle inventory, only while the wheel is open. L1 + R1 + L3 opens the debug menu (F2). L1 + R1 + R3 opens tuning (F3). Start pause";
     const string HelpText = HelpKeyboard;
 
     public override void _Ready()
@@ -104,6 +105,9 @@ public partial class RemirisHud : CanvasLayer
         (_emb, _embV) = Bar(vb, "Embodied", PolarityVisuals.SealGold);
         _embName = new Label(); _embName.AddThemeFontSizeOverride("font_size", 13); vb.AddChild(_embName);
         (_temp, _tempV) = Bar(vb, "Body temp", new Color(0.9f, 0.6f, 0.3f));
+        _motion = new Label { AutowrapMode = TextServer.AutowrapMode.Off };
+        _motion.AddThemeFontSizeOverride("font_size", 13);
+        vb.AddChild(_motion);
         var sealRow = new HBoxContainer();
         sealRow.AddThemeConstantOverride("separation", 8);
         _seal = new OverloadSeal();
@@ -335,6 +339,13 @@ public partial class RemirisHud : CanvasLayer
             _temp.MinValue = Constants.BodyTempMin;
             SetBar(_temp, _tempV, bt.Value, Constants.BodyTempMax, $"{bt.Value:0.0} C {bt.Status}{(bt.Zone != null ? (bt.Zone.Hot ? "  [HOT zone]" : "  [COLD zone]") : "")}{(bt.Warming ? "  aura warms" : "")}  PROTOTYPE");
             ((StyleBoxFlat)_temp.GetThemeStylebox("fill")).BgColor = bt.Cold ? PolarityVisuals.Color(Polarity.Kinetic) : bt.Hot ? PolarityVisuals.Color(Polarity.Thermal) : new Color(0.6f, 0.75f, 0.6f);
+        }
+        if (_motion != null)
+        {
+            var pos = _p.MotionPosition;
+            var vel = _p.MotionVelocity;
+            var acc = _p.MotionAcceleration;
+            _motion.Text = $"Pos {pos.X,7:0.00} {pos.Y,7:0.00} {pos.Z,7:0.00} m\nVel {vel.X,7:0.00} {vel.Y,7:0.00} {vel.Z,7:0.00} m/s\nAcc {acc.X,7:0.00} {acc.Y,7:0.00} {acc.Z,7:0.00} m/s²";
         }
 
         var cb = _p.Combat;

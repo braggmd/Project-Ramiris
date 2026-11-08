@@ -1,4 +1,12 @@
 
+## v7.3 follow-up (same version, not a tag, not a release)
+
+F2 and F3 close on Circle / B, Esc, or a left click outside the panel. A click on a button, slider, text field, or open dropdown stays inside. Circle or Esc while typing still closes. An open dropdown closes first. The closing press does not dodge, cast, attack, or open pause.
+
+Hoarfrost, Volt, and Thrum duals are new provisional own-power casts. No recovered own-power design was in the imported history, and that is not a claim they were never designed. They are not the pair mist, thermal explosion, chain lightning, lightning strike, or gravity collapse. Frost burst / deep freeze, Volt arc / surge, and Thrum pulse / shockwave are the light and heavy forms. Their radii and damage are on F3.
+
+Aqua dual light heals one recipient: the aimed ally inside 2 m, unless a water wall crosses that line, otherwise the caster. A second nearby ally is not healed. The embodiment bubble is a clear sphere plus a slightly larger line shell. A hit lights a panel at the impact and spends bubble durability. If the wall takes the hit, the bubble does not. The shell is not the painted hex from the shield board. The HUD adds world position, signed velocity, and signed acceleration. A teleport zeroes the acceleration sample. While embodied, D-pad left and right cycle that power in wheel order and leave the saved hands, the timer, and the energy cost alone.
+
 ## v7.3 power update (not a tag, not a release)
 
 Build identity is v7.3. The F3 panel layout from the previous patch stays.

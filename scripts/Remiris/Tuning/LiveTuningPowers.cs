@@ -129,5 +129,17 @@ public static partial class LiveTuning
         Add("aqua.wall_height", "Aqua", "Water wall height", "m", Constants.AquaWallHeight, 1f, 6f, 0.1f, "PROTOTYPE.");
         Add("aqua.wall_life", "Aqua", "Water wall lifetime", "s", Constants.AquaWallLife, 0.2f, 30f, 0.1f, "PROTOTYPE.");
         Add("aqua.wall_durability", "Aqua", "Water wall durability", "", Constants.AquaWallDurability, 1f, 400f, 1f, "PROTOTYPE. A crossing hit spends this and does not leak.");
+        Add("aqua.bubble_durability", "Aqua", "Embodiment bubble durability", "", Constants.AquaBubbleDurability, 1f, 400f, 1f, "PROTOTYPE. Lasts with the embodiment timer.");
+        Add("hoarfrost.burst_radius", "Hoarfrost", "Dual light frost radius", "m", Constants.HoarfrostBurstRadius, 1f, 12f, 0.1f, "NEW provisional own dual. Not the pair mist.");
+        Add("hoarfrost.deep_radius", "Hoarfrost", "Dual heavy freeze radius", "m", Constants.HoarfrostDeepRadius, 1f, 16f, 0.1f, "NEW provisional own dual.");
+        Add("volt.arc_radius", "Volt", "Dual light arc radius", "m", Constants.VoltArcRadius, 1f, 16f, 0.1f, "NEW provisional own dual. Not the Dawnlight pair chain.");
+        Add("volt.arc_damage", "Volt", "Dual light arc damage", "", Constants.VoltArcDamage, 0f, 80f, 1f, "NEW provisional.");
+        Add("volt.surge_radius", "Volt", "Dual heavy surge radius", "m", Constants.VoltSurgeRadius, 1f, 20f, 0.1f, "NEW provisional. Not Lightning Strike.");
+        Add("volt.surge_damage", "Volt", "Dual heavy surge damage", "", Constants.VoltSurgeDamage, 0f, 120f, 1f, "NEW provisional.");
+        Add("thrum.pulse_radius", "Thrum", "Dual light pulse radius", "m", Constants.ThrumPulseRadius, 1f, 16f, 0.1f, "NEW provisional own dual. Not the Draw pair collapse.");
+        Add("thrum.pulse_push", "Thrum", "Dual light pulse push", "", Constants.ThrumPulsePush, 0f, 40f, 0.5f, "NEW provisional.");
+        Add("thrum.shock_radius", "Thrum", "Dual heavy shock radius", "m", Constants.ThrumShockRadius, 1f, 20f, 0.1f, "NEW provisional.");
+        Add("thrum.shock_push", "Thrum", "Dual heavy shock push", "", Constants.ThrumShockPush, 0f, 60f, 0.5f, "NEW provisional.");
+        Add("thrum.shock_damage", "Thrum", "Dual heavy shock damage", "", Constants.ThrumShockDamage, 0f, 80f, 1f, "NEW provisional.");
     }
 }

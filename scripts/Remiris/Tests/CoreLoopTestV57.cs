@@ -259,13 +259,13 @@ public partial class CoreLoopTest
         await Frames(40);
         Input.ActionRelease(InputActions.HandLeft);
         await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 6);
-        bool livePending = tablePlasma && c.LastComboName == "Pending" && c.LastSyncHeldPower == Polarity.Electrostatic
-                           && c.PendingCasts == pending0 + 1 && c.DualCasts == dual0 && c.CastsFired == castsBefore
-                           && Mathf.IsEqualApprox(dummyD.Health.Current, hpD);
+        bool livePending = tablePlasma && c.LastComboName == "Volt arc" && c.LastSyncHeldPower == Polarity.Electrostatic
+                           && c.PendingCasts == pending0 && c.DualCasts == dual0 + 1 && c.CastsFired == castsBefore + 1
+                           && !c.LastMessage.Contains("Plasma");
         Input.ActionRelease(InputActions.HandRight);
         await Frames(4);
         Check(livePending,
-            "v7.0 Pyre left + Volt right does not fire Plasma burst. The hand still held is Pending, the dummy is untouched, and the historical table still names Plasma burst",
+            "v7.3 Pyre left + Volt right does not fire Plasma burst. The hand still held is the provisional Volt arc, and the historical table still names Plasma burst",
             $"table={tablePlasma} name='{c.LastComboName}' held={c.LastSyncHeldPower} duals+{c.DualCasts - dual0} hp={dummyD.Health.Current:0}");
         // v5.7 final: no power sets. Each hand holds one power; the wheel / scroll changes a hand; MMB swaps the hands
         c.ResetSets();
