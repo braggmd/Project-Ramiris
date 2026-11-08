@@ -50,6 +50,7 @@ public static class InputActions
     public const string Block = Stealth;                    // tap = parry, Defense + hold = guard
     public const string Throw = HandLeft;                   // rocks go in the left hand: hold = aim, release = throw
     public const string Debug = "Debug";                   // v6.2.6: F9 debug HUD on/off (was F3; refill: F2 menu)
+    public const string DebugGodmode = "DebugGodmode";     // v7.2: F1 toggles the Debug Godmode preset. The F2 row uses the same call.
     public const string TuningPowers = "TuningPowers";     // v6.2.6: F3 opens live Tuning → Powers tab (keyboard only)
     public const string DebugMenu = "DebugMenu";           // F2 (v5.6: pad Start is Pause)
     public const string ToggleHelp = "ToggleHelp";

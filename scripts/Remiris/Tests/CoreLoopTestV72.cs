@@ -395,5 +395,196 @@ public partial class CoreLoopTest
         Check(ranges && groundCast && airCast && overCast && wallCast && stairCast && blockedCast && crouched && movingCast,
             "v7.2 Aimed teleport lands the capsule, not the eye point. Air stays in the air. A floor beyond a low lip is reached. A wall and a low roof stop the body. Preview matches the cast",
             $"ground={groundCast}/{groundMark} {groundShown} tex={groundMat?.AlbedoTexture?.ResourcePath} air={airCast}/{airMark} {airShown} dot={dot} over={overCast} wall={wallCast} stair={stairCast} blocked={blockedCast}/{blockedShown} crouch={crouched} eye={lowEye:0.00}/{standEye:0.00} move={movingCast} ranges={ranges}", "powers");
+
+        await V72GodAndRange();
+    }
+
+    async Task V72GodAndRange()
+    {
+        var c = P.Caster;
+        c.AbortCast();
+        ReleaseAll();
+        DebugSettings.Reset();
+        if (P.Embodied.Active) P.EndEmbodied();
+        if (P.ChildMode) P.SetChildMode(false);
+        await Frames(2);
+        c.SetPairLocked(ElementPair.A, true);
+        bool locked = !c.PairUnlocked(ElementPair.A) && c.PairUnlocked(ElementPair.B);
+        P.SetChildMode(true);
+        await Frames(2);
+        float hp0 = P.Health.Current;
+        P.Health.Damage(20f, P);
+        float hurt = P.Health.Current;
+        bool damaged = hurt < hp0 - 10f;
+        var spentPol = P.Energy.MagazinePolarity;
+        float rackBefore = P.Energy.RackCharge(spentPol);
+        bool spentOk = P.Energy.TrySpend(spentPol, 8f);
+        float magSpent = P.Energy.MagazineCharge;
+        int spareSpent = P.Energy.SpareMagazines;
+        float energySpent = P.Energy.Energy;
+        P.Stamina.Drain(18f);
+        float stamSpent = P.Stamina.Current;
+        bool spent = spentOk && P.Energy.RackCharge(spentPol) < rackBefore - 4f && stamSpent < P.Stamina.Max - 10f;
+
+        P.DebugUi.ToggleGodmode();
+        bool button = P.DebugUi.Buttons.TryGetValue("godmode", out var godButton) && godButton.Text == "Debug Godmode"
+                      && godButton.Modulate.R > 0.9f;
+        bool preset = DebugSettings.GodmodePreset && DebugSettings.GodMode && DebugSettings.UnlimitedPowers
+                      && DebugSettings.InfiniteStamina && DebugSettings.InfiniteEmbodied && !DebugSettings.Noclip
+                      && !P.ChildMode && c.PairUnlocked(ElementPair.A) && c.PairUnlocked(ElementPair.B)
+                      && c.PairUnlocked(ElementPair.C) && c.PairUnlocked(ElementPair.W);
+        float hpOn = P.Health.Current;
+        int ignored = P.Health.DamageIgnored;
+        P.Health.Damage(30f, P);
+        bool safe = P.Health.Current == hpOn && P.Health.DamageIgnored > ignored;
+        float magOn = P.Energy.MagazineCharge;
+        int spareOn = P.Energy.SpareMagazines;
+        bool freeCast = P.Energy.TrySpend(Polarity.Luminous, 12f) && Mathf.Abs(P.Energy.MagazineCharge - magOn) < 0.01f
+                        && P.Energy.InstallMagazine() && P.Energy.SpareMagazines == spareOn;
+        await Frames(2);
+        bool stam = P.Stamina.Current >= P.Stamina.Max - 0.05f;
+        int casts = c.CastsFired;
+        c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
+        Input.ActionPress(InputActions.HandLeft);
+        await Frames(8);
+        bool timed = c.CastsFired == casts && c.IsChargingHand(Hand.Left);
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(4);
+        if (P.Embodied.Active) P.EndEmbodied();
+        await Tap(InputActions.Embodied);
+        await Frames(40);
+        bool infiniteEmb = P.Embodied.Active && P.Embodied.Remaining > P.Embodied.Duration - 0.2f;
+        if (P.Embodied.Active) P.EndEmbodied();
+        await Frames(2);
+
+        P.DebugUi.ToggleGodmode();
+        bool restored = !DebugSettings.GodmodePreset && !DebugSettings.GodMode && !DebugSettings.UnlimitedPowers
+                        && !DebugSettings.InfiniteStamina && !DebugSettings.InfiniteEmbodied
+                        && P.ChildMode && c.PairUnlocked(ElementPair.A)
+                        && Mathf.Abs(P.Energy.MagazineCharge - magSpent) < 0.05f
+                        && P.Energy.SpareMagazines == spareSpent
+                        && Mathf.Abs(P.Energy.Energy - energySpent) < 1.5f
+                        && Mathf.Abs(P.Stamina.Current - stamSpent) < 2f;
+        float hpOff = P.Health.Current;
+        P.Health.Damage(8f, P);
+        bool mortal = P.Health.Current < hpOff - 4f;
+        bool buttonOff = godButton.Modulate.G > 0.9f && godButton.Text == "Debug Godmode";
+
+        Input.ActionPress(InputActions.DebugGodmode);
+        await Frames(3);
+        bool heldOn = DebugSettings.GodmodePreset && c.PairUnlocked(ElementPair.A);
+        await Frames(8);
+        bool noRepeat = heldOn && DebugSettings.GodmodePreset;
+        Input.ActionRelease(InputActions.DebugGodmode);
+        await Frames(2);
+        Input.ActionPress(InputActions.DebugGodmode);
+        await Frames(2);
+        Input.ActionRelease(InputActions.DebugGodmode);
+        await Frames(2);
+        bool f1Off = !DebugSettings.GodmodePreset && !DebugSettings.GodMode && c.PairUnlocked(ElementPair.A) && P.ChildMode;
+
+        if (!P.InventoryOpen) P.ToggleInventory();
+        await Frames(2);
+        Input.ActionPress(InputActions.DebugGodmode);
+        await Frames(3);
+        Input.ActionRelease(InputActions.DebugGodmode);
+        await Frames(2);
+        bool menuQuiet = P.InventoryOpen && !DebugSettings.GodmodePreset;
+        if (P.InventoryOpen) P.ToggleInventory();
+        await Frames(2);
+
+        P.DebugUi.ToggleGodmode();
+        bool again = DebugSettings.GodmodePreset && c.PairUnlocked(ElementPair.A) && !P.ChildMode;
+        P.DebugUi.ToggleGodmode();
+        bool idempotent = !DebugSettings.GodmodePreset && c.PairUnlocked(ElementPair.A) && P.ChildMode
+                          && !P.Caster.Abilities.Contains("elec_load");
+
+        if (P.ChildMode) P.SetChildMode(false);
+        if (P.Embodied.Active) P.EndEmbodied();
+        c.AbortCast();
+        ReleaseAll();
+        DebugSettings.Reset();
+        await Frames(2);
+
+        Check(locked && damaged && spent && button && preset && safe && freeCast && stam && timed && infiniteEmb
+              && restored && mortal && buttonOff && noRepeat && f1Off && menuQuiet && again && idempotent,
+            "v7.2 F1 and the F2 Debug Godmode row are one preset. Off restores the cheats and the body, and the pairs stay unlocked",
+            $"locked={locked} dmg={damaged} spent={spent} button={button}/{buttonOff} preset={preset} safe={safe} free={freeCast} stam={stam} time={timed} emb={infiniteEmb} restored={restored} mortal={mortal} hold={noRepeat} f1={f1Off} menu={menuQuiet} again={again} idem={idempotent}", "debug");
+
+        c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
+        P.Energy.DebugRefill();
+        await Place(new Vector3(0f, 0.05f, 32f), 0f, 6);
+        P.AimAt(P.GlobalPosition + Vector3.Up * 40f);
+        await Frames(2);
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(100);
+        float early = c.AimedRange;
+        int fillsEarly = ChargeLedger.Completions;
+        bool earlyOk = c.AimPreviewVisible && early >= Constants.AimedTeleportStart - 0.1f && early < 40f;
+        await Frames(90);
+        float mid = c.AimedRange;
+        bool midOk = mid > early + 15f && mid < 90f;
+        await Frames(110);
+        float end = c.AimedRange;
+        int fillsEnd = ChargeLedger.Completions;
+        bool endOk = end > 99f && end <= Constants.AimedTeleportMax + 0.01f && fillsEnd > fillsEarly && end >= mid;
+        await Frames(20);
+        bool capped = Mathf.Abs(c.AimedRange - Constants.AimedTeleportMax) < 0.05f;
+        var airShown = c.AimPreviewPoint;
+        string airMark = c.AimPreviewMark;
+        var airFrom = P.GlobalPosition;
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(14);
+        bool airCast = c.LastComboName == "Aimed teleport" && (c.LastTeleportTo - airShown).Length() < 0.75f
+                       && airFrom.DistanceTo(c.LastTeleportTo) > 90f && c.LastLightstepAirborne && airMark == "air";
+        Input.ActionRelease(InputActions.HandLeft);
+        c.AbortCast();
+        ReleaseAll();
+        await Frames(4);
+
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(100);
+        float restart = c.AimedRange;
+        bool restartOk = c.AimPreviewVisible && restart < 40f && restart >= Constants.AimedTeleportStart - 0.1f;
+        if (!P.InventoryOpen) P.ToggleInventory();
+        await Frames(4);
+        bool cancelled = !c.AimPreviewVisible && Mathf.Abs(c.AimedRange - Constants.AimedTeleportStart) < 0.1f && !c.IsCharging;
+        if (P.InventoryOpen) P.ToggleInventory();
+        await Frames(3);
+        Input.ActionRelease(InputActions.HandLeft);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(3);
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(100);
+        bool restarted = c.AimPreviewVisible && c.AimedRange < 40f;
+        Input.ActionRelease(InputActions.HandLeft);
+        Input.ActionRelease(InputActions.HandRight);
+        c.AbortCast();
+        ReleaseAll();
+        await Frames(3);
+
+        await Place(new Vector3(0f, 0.05f, 36f), 0f, 4);
+        c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
+        P.Energy.DebugRefill();
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(40);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(14);
+        bool flash = c.LastComboName == "Flash Step" && c.LastLightstepDistance <= Constants.FlashStepMax + 0.05f
+                     && c.LastLightstepDistance > 0.4f && Mathf.Abs(Constants.FlashStepMax - 5f) < 0.001f
+                     && Mathf.Abs(Constants.RadiantRange - 80f) < 0.001f && Mathf.Abs(Constants.AimedTeleportMax - 100f) < 0.001f;
+        Input.ActionRelease(InputActions.HandLeft);
+        c.AbortCast();
+        ReleaseAll();
+        ChargeLedger.Reset();
+        await Frames(2);
+
+        Check(earlyOk && midOk && endOk && capped && airCast && restartOk && cancelled && restarted && flash,
+            "v7.2 The aimed teleport opens at 25 m and reaches 100 m over 3 s from the dual-heavy start. A fill does not restart it. Flash Step stays 5 m",
+            $"early={early:0.0} mid={mid:0.0} end={end:0.0} fills={fillsEarly}->{fillsEnd} air={airCast}/{airShown.Y:0.0} restart={restart:0.0} cancel={cancelled} again={restarted} flash={flash}/{c.LastLightstepDistance:0.00}", "powers");
     }
 }

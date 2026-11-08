@@ -350,7 +350,7 @@ public partial class RemirisHud : CanvasLayer
                       (_p.ChildMode ? $"  CHILD{(_p.Hidden ? " HIDDEN" : "")} noise {_p.NoiseRadius:0}m" : "") +
                       (m.State == MoveState.WallRun && !m.UnlimitedWallRun ? $"  wall-run {m.WallRunTimeLeft:0.0}s" : m.State == MoveState.WallRun ? "  wall-run (unlimited)" : "") +
                       (c.OperatorGravityMult > 1.001f ? $"  HEAVY x{c.OperatorGravityMult:0.00} (hill)" : "") +
-                      (DebugSettings.GodMode ? "  GOD" : "") + (DebugSettings.Noclip ? "  NOCLIP" : "") + (DebugSettings.UnlimitedPowers ? "  UNLIMITED" : "") +
+                      (DebugSettings.GodmodePreset ? "  DEBUG GODMODE" : "") + (DebugSettings.GodMode ? "  GOD" : "") + (DebugSettings.Noclip ? "  NOCLIP" : "") + (DebugSettings.UnlimitedPowers ? "  UNLIMITED" : "") +
                       (!Mathf.IsEqualApprox(DebugSettings.TimeScale, 1f) ? $"  time x{DebugSettings.TimeScale:0.##}" : "");
 
         // v5.7 (Oriid final): no power sets. Panels = LEFT hand slot | grip + guard (Offense / Defense) | RIGHT hand slot

@@ -28,6 +28,7 @@ public partial class StaminaComponent : Node
     }
 
     public void Refill() => Current = Max;
+    public void DebugSet(float current) => Current = Mathf.Clamp(current, 0f, Max);
     public void Restore(float amount) => Current = Mathf.Min(Max, Current + amount);
 
     public override void _PhysicsProcess(double delta)

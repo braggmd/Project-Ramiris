@@ -126,6 +126,10 @@ public partial class PolarityCaster : Node
     public Vector3 AimPreviewPoint { get; private set; }
     public string AimPreviewMark { get; private set; } = "";
     /// <summary>The accepted feet have a floor under them. An air landing stays false even when a drop-line dot is drawn below.</summary>
+    /// <summary>Current aimed-teleport reach. Starts at 25 m when the dual-heavy aim begins and reaches 100 m over the star's 3 s. Not the beam range.</summary>
+    public float AimedRange { get; private set; } = Constants.AimedTeleportStart;
+    public float AimRangeAge { get; private set; }
+    bool _aimRangeLive;
     public bool AimPreviewSupported { get; private set; }
     /// <summary>Visual only. A floor somewhere under an air landing. Never the teleport destination.</summary>
     public bool AimPreviewHasGround { get; private set; }
@@ -378,6 +382,7 @@ public partial class PolarityCaster : Node
         // v7.0: per-hand focus. The existing magic circles read h.Charge as seconds/current cap.
         TickBank(d);
         ChargeLedger.Tick(d, leftHeld, rightHeld);
+        AdvanceAimRange(d);
         FocusTick(d, leftHeld, rightHeld);
         RefreshCircleFill();
         UpdateSeals();
@@ -1214,6 +1219,27 @@ public partial class PolarityCaster : Node
     }
 
     /// <summary>
+    /// The range clock starts when the dual-heavy preview starts, not when a hand was first pressed.
+    /// A banked fill does not reset it. Releasing, cancelling, or a menu ends the session, so the next aim starts at 25 m.
+    /// </summary>
+    void AdvanceAimRange(float d)
+    {
+        bool resolving = _together > 0f || (_dualFocus && ((_left != null && _left.Falling) || (_right != null && _right.Falling)));
+        if (AimPreviewRelevant())
+        {
+            if (!_aimRangeLive) { AimRangeAge = 0f; _aimRangeLive = true; }
+            else if (!resolving) AimRangeAge += d;
+        }
+        else
+        {
+            _aimRangeLive = false;
+            AimRangeAge = 0f;
+        }
+        float u = Mathf.Clamp(AimRangeAge / Constants.HandCircleTraceSeconds, 0f, 1f);
+        AimedRange = Mathf.Lerp(Constants.AimedTeleportStart, Constants.AimedTeleportMax, u);
+    }
+
+    /// <summary>
     /// The head ray still picks the reticle point. The feet are a separate capsule fit:
     /// a floor hit stands on that surface, open air keeps the eye on the ray, and a wall
     /// stops the body just off the face. Nothing here drops an air point onto the ground.
@@ -1224,7 +1250,7 @@ public partial class PolarityCaster : Node
         var cam = _camera?.Invoke();
         if (cam == null)
             return new AimLanding { Point = feet, Mark = "invalid", WillMove = false, SurfaceNormal = Vector3.Up };
-        float range = Mathf.Max(1f, LiveTuning.RadiantRange);
+        float range = Mathf.Max(1f, AimedRange);
         var look = LookFromEye(range, assistLock: false);
         BodyCapsule(out float radius, out float height);
         float eyeLift = Mathf.Max(0.35f, look.Eye.Y - feet.Y);

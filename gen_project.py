@@ -1,7 +1,7 @@
 # Generates project.godot (with the Input Map). Kept in repo so bindings are reproducible.
 K = {c: ord(c) for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"}
 SPECIAL = 1 << 22
-KEYS = dict(SPACE=32, SHIFT=SPECIAL + 21, CTRL=SPECIAL + 22, ALT=SPECIAL + 24, ESC=SPECIAL + 1, F2=SPECIAL + 29, F3=SPECIAL + 30,
+KEYS = dict(SPACE=32, SHIFT=SPECIAL + 21, CTRL=SPECIAL + 22, ALT=SPECIAL + 24, ESC=SPECIAL + 1, F1=SPECIAL + 28, F2=SPECIAL + 29, F3=SPECIAL + 30,
             F4=SPECIAL + 31, F5=SPECIAL + 32, F6=SPECIAL + 33, F7=SPECIAL + 34, F8=SPECIAL + 35, TAB=SPECIAL + 2, ONE=49, TWO=50, THREE=51, FOUR=52, FIVE=53, SIX=54, SEVEN=55, EIGHT=56, NINE=57)
 def key(code, loc=0): return f'Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":{code},"key_label":0,"unicode":0,"location":{loc},"echo":false,"script":null)'
 def mb(i): return f'Object(InputEventMouseButton,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"button_mask":0,"position":Vector2(0, 0),"global_position":Vector2(0, 0),"factor":1.0,"button_index":{i},"canceled":false,"pressed":false,"double_click":false,"script":null)'
@@ -33,7 +33,7 @@ A = {
  "Hotkey6": [key(KEYS['SIX'])], "Hotkey7": [key(KEYS['SEVEN'])], "Hotkey8": [key(KEYS['EIGHT'])], "Hotkey9": [key(KEYS['NINE'])],
  "Embodied": [key(K['F']), jb(JB['DRIGHT'])], "Use": [key(K['E']), jb(JB['X'])],
  "LockOn": [key(K['T']), jb(JB['R3'])],   # v6 t75u "Settings": [key(KEYS['F4'])],
- "Debug": [key(KEYS['F3'])], "DebugMenu": [key(KEYS['F2'])],  # v5.6: F3 = debug HUD on/off (refill moved to the F2 menu); pad Start = Pause
+ "Debug": [key(KEYS['F3'])], "DebugMenu": [key(KEYS['F2'])], "DebugGodmode": [key(KEYS['F1'])],  # F1 = Debug Godmode preset. F2 opens the menu that contains the same row.
  "ToggleHelp": [key(K['H'])], "ReleaseMouse": [key(KEYS['ESC']), jb(JB['START'])], "Inventory": [key(KEYS['TAB']), jb(JB['Y'])],
  "ToggleShake": [key(KEYS['F7'])], "Prologue": [key(KEYS['F8'])], "LoadPlaza": [key(KEYS['F5'])], "LoadTestYard": [key(KEYS['F6'])],
 }

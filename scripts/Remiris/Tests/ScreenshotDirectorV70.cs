@@ -206,6 +206,13 @@ public partial class ScreenshotDirector
         Input.ActionRelease(InputActions.HandRight);
         P.Caster.AbortCast();
         roof.QueueFree();
+        P.DebugUi.ToggleGodmode();
+        P.DebugUi.Toggle();
+        for (int i = 0; i < 4; i++) await ToSignal(P.GetTree(), SceneTree.SignalName.ProcessFrame);
+        SaveBoth(Grab(), "v72_main_playercam_debug_godmode.png");
+        GD.Print($"[v72-shot] godmode={DebugSettings.GodmodePreset} adult={P.ChildMode == false} label={P.DebugUi.Buttons["godmode"].Text}");
+        P.DebugUi.ToggleGodmode();
+        P.DebugUi.Toggle();
     }
 
     async Task V70CircleShots()

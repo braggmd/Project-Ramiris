@@ -784,6 +784,13 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         ChildTickV55(d, menu, stag);
         if (Pressed(InputActions.TuningPowers)) { ToggleTuningPowers(); }
         if (Pressed(InputActions.Debug)) { DebugSettings.DebugHud = !DebugSettings.DebugHud; Post($"Debug HUD {(DebugSettings.DebugHud ? "ON" : "OFF")} (F9)"); }   // v6.2.6: F9 = debug HUD (F3 = Powers tuning)
+        if (Pressed(InputActions.DebugGodmode))
+        {
+            var typing = GetViewport()?.GuiGetFocusOwner();
+            bool text = typing is LineEdit or TextEdit;
+            if (!text && !InventoryOpen && !SettingsOpen && !PauseOpen && !TuningOpen)
+                DebugUi?.ToggleGodmode();
+        }
 
         if (GlobalPosition.Y < -30f && !DebugSettings.Noclip) Respawn();
     }
