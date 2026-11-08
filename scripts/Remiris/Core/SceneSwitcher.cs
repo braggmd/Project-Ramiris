@@ -19,6 +19,9 @@ public partial class SceneSwitcher : Node
     public static int TestGroundsRequests { get; private set; }
     public static SceneSwitcher Instance { get; private set; }
     public string LastRequested { get; private set; } = "";
+    bool _menuBoot;
+    bool _menuBootWatch;
+    int _menuBootFrames;
 
     public override void _Ready()
     {
@@ -33,6 +36,7 @@ public partial class SceneSwitcher : Node
         {
             if (a == "--scene=plaza") CallDeferred(MethodName.Load, PlazaPath);
             if (a == "--scene=yard") CallDeferred(MethodName.Load, YardPath);
+            if (a == "--menu-boot") _menuBoot = true;
         }
     }
 
@@ -43,6 +47,26 @@ public partial class SceneSwitcher : Node
         DisplayPreview.Tick((float)delta);
         if (!DisplayPreview.Active) GameOptions.FollowMonitor();
         InputDevice.Tick((float)delta);
+        if (_menuBoot)
+        {
+            _menuBootFrames++;
+            var title = Remiris.UI.TitleScreen.Instance;
+            if (title?.TestGrounds != null)
+            {
+                _menuBoot = false;
+                _menuBootWatch = true;
+                _menuBootFrames = 0;
+                title.TestGrounds.GrabFocus();
+                title.TestGrounds.EmitSignal(Godot.BaseButton.SignalName.Pressed);
+            }
+            else if (_menuBootFrames > 120)
+            {
+                _menuBoot = false;
+                MenuBootReport.Write(GetTree(), "no-title", false, false, Vector3.Zero);
+            }
+        }
+        else if (_menuBootWatch && !MenuBootReport.Reported && ++_menuBootFrames > 180)
+            MenuBootReport.Write(GetTree(), GetTree().CurrentScene?.SceneFilePath ?? "timeout", false, false, Vector3.Zero);
     }
 
     public override void _UnhandledInput(InputEvent e)
@@ -71,5 +95,26 @@ public partial class SceneSwitcher : Node
         Remiris.Feedback.Hitstop.Reset();
         if (DryRun) return;
         GetTree().ChangeSceneToFile(path);
+    }
+}
+
+/// <summary>Used by <c>--menu-boot</c>. The project starts on the title, the real TEST GROUNDS button runs, and the loaded scene records what was built.</summary>
+public static class MenuBootReport
+{
+    public const string Path = "/tmp/remiris-menu-boot.txt";
+    public static bool Reported { get; private set; }
+
+    public static void Write(SceneTree tree, string scene, bool shell, bool kiosk, Vector3 pos)
+    {
+        if (Reported) return;
+        Reported = true;
+        bool muster = tree.Root.FindChild("MusterYard", true, false) != null;
+        bool hub = tree.Root.FindChild("HubPad", true, false) != null;
+        bool ceiling = tree.Root.FindChild("RoomCeiling", true, false) != null;
+        bool ok = !muster && !hub && shell && ceiling && kiosk && scene != null && scene.EndsWith("main.tscn");
+        var text = $"scene={scene}\nmuster={muster}\nhub={hub}\nshell={shell && ceiling}\nkiosk={kiosk}\npos={pos.X:0.00},{pos.Y:0.00},{pos.Z:0.00}\nok={ok}\n";
+        System.IO.File.WriteAllText(Path, text);
+        GD.Print("[menu-boot] " + text.Replace("\n", " | "));
+        tree.Quit(ok ? 0 : 1);
     }
 }

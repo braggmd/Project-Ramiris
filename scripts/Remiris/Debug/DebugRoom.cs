@@ -70,6 +70,8 @@ public partial class DebugRoom : Node3D
         cps.AddChild(new Marker3D { Name = "Checkpoint_DbgPowers", Position = new Vector3(2f, 0.05f, -36f) });
         cps.AddChild(new Marker3D { Name = "Checkpoint_DbgStealth", Position = new Vector3(-40f, 0.05f, 12f) });
         cps.AddChild(new Marker3D { Name = "Checkpoint_DbgAnnex", Position = new Vector3(31f, 0.05f, -36f) });
+        if (System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--menu-boot") >= 0)
+            Callable.From(() => Remiris.Core.MenuBootReport.Write(GetTree(), ScenePath, false, false, HubPos)).CallDeferred();
     }
 
     static void Label(Node parent, string text, Vector3 at, int size) =>

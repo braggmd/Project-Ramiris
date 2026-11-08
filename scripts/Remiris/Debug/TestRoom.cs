@@ -55,6 +55,8 @@ public partial class TestRoom : Node3D
         PlacePlayer(SetupPad, 0f);
         if (!string.IsNullOrEmpty(CaptureShot))
             Callable.From(CaptureArrival).CallDeferred();
+        if (System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--menu-boot") >= 0)
+            Callable.From(() => Remiris.Core.MenuBootReport.Write(GetTree(), GetTree().CurrentScene?.SceneFilePath ?? "", GetNodeOrNull("Shell/RoomCeiling") != null, GetNodeOrNull("AreaKiosk") != null, _player != null ? _player.GlobalPosition : Vector3.Zero)).CallDeferred();
     }
 
     async void CaptureArrival()

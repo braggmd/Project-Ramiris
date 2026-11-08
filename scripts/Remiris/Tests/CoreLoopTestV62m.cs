@@ -189,5 +189,13 @@ public partial class CoreLoopTest
         Check(others && hasEntry && titleGo && pauseEntry && pauseGo && landed && back && reentry,
             "v7.2 TEST GROUNDS on the title and pause menus opens the enclosed test room at the setup pad. Quit to Title returns. The other title entries stay",
             $"others={others} title={hasEntry}/{titleGo} pause={pauseEntry}/{pauseGo} landed={landed} dist={dist:0.00} kiosk={kioskOpen} back={back} reentry={reentry}", "debug");
+        if (System.IO.File.Exists(Remiris.Core.MenuBootReport.Path)) System.IO.File.Delete(Remiris.Core.MenuBootReport.Path);
+        var bootOut = new Godot.Collections.Array();
+        int bootCode = OS.Execute(OS.GetExecutablePath(), new[] { "--headless", "--path", ProjectSettings.GlobalizePath("res://"), "--fixed-fps", "60", "--", "--menu-boot" }, bootOut, true, false);
+        string bootReport = System.IO.File.Exists(Remiris.Core.MenuBootReport.Path) ? System.IO.File.ReadAllText(Remiris.Core.MenuBootReport.Path).Replace("\n", " ") : "";
+        bool bootOk = bootCode == 0 && bootReport.Contains("scene=res://scenes/main.tscn") && bootReport.Contains("muster=False") && bootReport.Contains("hub=False") && bootReport.Contains("shell=True") && bootReport.Contains("kiosk=True") && bootReport.Contains("ok=True");
+        Check(bootOk,
+            "v7.2 a normal project start presses TEST GROUNDS and the loaded scene is the enclosed room, with no Muster Yard",
+            $"exit={bootCode} {bootReport}", "debug");
     }
 }
