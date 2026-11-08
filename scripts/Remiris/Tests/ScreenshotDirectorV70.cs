@@ -206,6 +206,16 @@ public partial class ScreenshotDirector
         Input.ActionRelease(InputActions.HandRight);
         P.Caster.AbortCast();
         roof.QueueFree();
+        P.Movement.Teleport(Remiris.Debugging.TestRoom.SetupPad, 0f);
+        P.Cam?.Camera?.MakeCurrent();
+        for (int i = 0; i < 4; i++) await ToSignal(P.GetTree(), SceneTree.SignalName.ProcessFrame);
+        SaveBoth(Grab(), "v72_main_playercam_test_room.png");
+        var room = _main.GetNode<Remiris.Debugging.TestRoom>("TestRoom");
+        room.OpenPanel();
+        for (int i = 0; i < 4; i++) await ToSignal(P.GetTree(), SceneTree.SignalName.ProcessFrame);
+        SaveBoth(Grab(), "v72_main_playercam_test_room_panel.png");
+        GD.Print($"[v72-shot] room={room.CurrentId} panel={Remiris.Debugging.TestRoomPanel.IsOpen}");
+        room.Panel.Close();
         P.DebugUi.ToggleGodmode();
         P.DebugUi.Toggle();
         for (int i = 0; i < 4; i++) await ToSignal(P.GetTree(), SceneTree.SignalName.ProcessFrame);

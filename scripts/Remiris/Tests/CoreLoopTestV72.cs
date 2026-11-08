@@ -536,8 +536,9 @@ public partial class CoreLoopTest
         var airFrom = P.GlobalPosition;
         Input.ActionRelease(InputActions.HandRight);
         await Frames(14);
+        float airTravel = airFrom.DistanceTo(c.LastTeleportTo);
         bool airCast = c.LastComboName == "Aimed teleport" && (c.LastTeleportTo - airShown).Length() < 0.75f
-                       && airFrom.DistanceTo(c.LastTeleportTo) > 90f && c.LastLightstepAirborne && airMark == "air";
+                       && airTravel > 90f && c.LastLightstepAirborne && airMark == "air";
         Input.ActionRelease(InputActions.HandLeft);
         c.AbortCast();
         ReleaseAll();
@@ -585,6 +586,71 @@ public partial class CoreLoopTest
 
         Check(earlyOk && midOk && endOk && capped && airCast && restartOk && cancelled && restarted && flash,
             "v7.2 The aimed teleport opens at 25 m and reaches 100 m over 3 s from the dual-heavy start. A fill does not restart it. Flash Step stays 5 m",
-            $"early={early:0.0} mid={mid:0.0} end={end:0.0} fills={fillsEarly}->{fillsEnd} air={airCast}/{airShown.Y:0.0} restart={restart:0.0} cancel={cancelled} again={restarted} flash={flash}/{c.LastLightstepDistance:0.00}", "powers");
+            $"early={early:0.0} mid={mid:0.0} end={end:0.0} fills={fillsEarly}->{fillsEnd} air={airCast}/{airTravel:0.0} restart={restart:0.0} cancel={cancelled} again={restarted} flash={flash}/{c.LastLightstepDistance:0.00}", "powers");
+
+        await V72Room();
+    }
+
+    async Task V72Room()
+    {
+        var room = _main.GetNode<Remiris.Debugging.TestRoom>("TestRoom");
+        room.EnsureShell();
+        await Frames(2);
+        var space = P.GetWorld3D().DirectSpaceState;
+        var skip = new Godot.Collections.Array<Rid> { P.GetRid() };
+        var up = PhysicsRayQueryParameters3D.Create(new Vector3(120f, 20f, 120f), new Vector3(120f, 420f, 120f));
+        up.Exclude = skip;
+        var upHit = space.IntersectRay(up);
+        var east = PhysicsRayQueryParameters3D.Create(new Vector3(120f, 2f, 120f), new Vector3(420f, 2f, 120f));
+        east.Exclude = skip;
+        var eastHit = space.IntersectRay(east);
+        bool shell = upHit.Count > 0 && ((Vector3)upHit["position"]).Y > 290f && ((Vector3)upHit["position"]).Y < 310f
+                     && eastHit.Count > 0 && ((Vector3)eastHit["position"]).X > 148f && ((Vector3)eastHit["position"]).X < 156f;
+
+        if (!DebugSettings.GodmodePreset) P.DebugUi.ToggleGodmode();
+        bool armed = DebugSettings.GodmodePreset && P.Caster.PairUnlocked(ElementPair.A);
+        room.OpenPanel();
+        await Frames(2);
+        int casts = P.Caster.CastsFired;
+        Input.ActionPress(InputActions.HandLeft);
+        await Frames(4);
+        bool quiet = Remiris.Debugging.TestRoomPanel.IsOpen && P.Caster.CastsFired == casts && !P.Caster.IsCharging;
+        Input.ActionRelease(InputActions.HandLeft);
+        bool densityLabel = false, narrativeLabel = false, windLabel = false;
+        foreach (var n in room.Panel.FindChildren("*", "Button", true, false))
+        {
+            if (n is not Button b) continue;
+            if (b.Text.StartsWith("Density Lab") && b.Text.Contains("unavailable") && b.Disabled) densityLabel = true;
+            if (b.Text.StartsWith("Narrative Stage") && b.Disabled) narrativeLabel = true;
+        }
+        foreach (var n in room.Panel.FindChildren("*", "Label", true, false))
+            if (n is Label l && l.Text.Contains("wind") && l.Text.Contains("unavailable")) windLabel = true;
+        room.Panel.Close();
+
+        bool course = room.Select("movement") && room.GetNodeOrNull<Node3D>("Config_movement/LowCeiling") is { } lip
+                      && lip.Position.Y - 0.3f > Constants.CrouchHeight && lip.Position.Y - 0.3f < Constants.CapsuleHeight
+                      && room.SpawnedBodies >= 4;
+        bool combat = room.Select("combat") && room.GetNodeOrNull("Config_combat/CombatDummy") != null;
+        bool cleared = room.ClearRoom();
+        await Frames(2);
+        bool empty = cleared && room.CurrentId == "empty" && room.GetNodeOrNull("Config_combat/CombatDummy") == null && room.SpawnedBodies == 0;
+        bool tele = room.Select("teleport");
+        var stake = room.GetNodeOrNull<Node3D>("Config_teleport/Range100");
+        bool hundred = tele && stake != null && stake.GlobalPosition.Length() > 90f;
+        bool reset = room.ResetArea() && room.GetNodeOrNull("Config_teleport/Range100") != null;
+        bool denied = !room.Select("density") && !room.Select("narrative") && !room.Select("wind") && room.CurrentId == "teleport";
+        bool element = room.Select("elements", "Volt") && room.ElementId == "Volt" && room.GetNodeOrNull("Config_elements/ElementDummy") != null;
+        bool kept = armed && DebugSettings.GodmodePreset && P.Caster.PairUnlocked(ElementPair.A) && !DebugSettings.Noclip;
+        P.Movement.Teleport(new Vector3(220f, 1f, 40f), 0f);
+        await Frames(3);
+        bool back = P.GlobalPosition.DistanceTo(Remiris.Debugging.TestRoom.SetupPad) < 2.5f;
+        if (DebugSettings.GodmodePreset) P.DebugUi.ToggleGodmode();
+        room.ClearRoom();
+        if (P.ChildMode) P.SetChildMode(false);
+        P.Caster.AbortCast();
+        ReleaseAll();
+        Check(shell && quiet && densityLabel && narrativeLabel && windLabel && course && combat && empty && hundred && reset && denied && element && kept && back,
+            "v7.2 The test room is a 300 m cube. One configuration at a time. Clear returns to the empty shell and does not drop Debug Godmode unlocks",
+            $"shell={shell} quiet={quiet} labels={densityLabel}/{narrativeLabel}/{windLabel} course={course} combat={combat} empty={empty} range={hundred} reset={reset} denied={denied} element={element} kept={kept} back={back}", "hud");
     }
 }

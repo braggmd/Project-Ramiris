@@ -621,7 +621,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         MaintainEmbodimentHands();
         bool menu = MenuOpen;
         bool station = StationEngaged;
-        bool blocked = menu || station || PauseOpen;
+        bool blocked = menu || station || PauseOpen || Remiris.Debugging.TestRoomPanel.IsOpen;
         bool hkWheel = Hud?.Hotkeys != null && Hud.Hotkeys.IsOpen;
         bool wheel = (Hud?.Picker != null && Hud.Picker.IsOpen) || hkWheel;
         WatchUi(blocked || wheel);
@@ -772,7 +772,9 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         }
 
         bool usePressed = Pressed(InputActions.Use);
-        if (usePressed && !blocked && !CutsceneLock && !Grabbed && (PromptPickup != null || BladePrompt != "" || (ChildMode && !PowersAllowed))) TryPickUp();   // v5.7: E picks up rocks for everyone; no magazines as a child
+        bool atRoomKiosk = usePressed && !blocked && Remiris.Debugging.TestRoom.Live != null && Remiris.Debugging.TestRoom.Live.NearKiosk(GlobalPosition);
+        if (atRoomKiosk) Remiris.Debugging.TestRoom.Live.OpenPanel();
+        else if (usePressed && !blocked && !CutsceneLock && !Grabbed && (PromptPickup != null || BladePrompt != "" || (ChildMode && !PowersAllowed))) TryPickUp();   // v5.7: E picks up rocks for everyone; no magazines as a child
         else if (usePressed && !blocked)
             Post(Energy.InstallMagazine() ? $"Installed fresh {Elements.Name(Energy.MagazinePolarity)} magazine ({Energy.SpareMagazines} spare)" : Energy.LastFail);
         // L1 + Triangle is handled on the button event (above) so it cannot also confirm a wheel wedge.
@@ -1044,6 +1046,9 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     }
 
     public void TeleportTo(Vector3 feet, float yaw) { Movement.Teleport(feet, yaw); Cam.SetPitch(0f); }
+
+    /// <summary>Where a fall or a test-room recovery puts the body. Does not touch powers or debug cheats.</summary>
+    public void SetReturnPoint(Vector3 feet, float yaw) { _spawnPos = feet; _spawnYaw = yaw; }
 
     /// <summary>v5.2 Prologue restart: revive, full health, put down at a checkpoint.</summary>
     public void RespawnAt(Vector3 feet, float yaw)

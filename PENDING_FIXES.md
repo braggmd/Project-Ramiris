@@ -9,6 +9,8 @@ Aimed teleport still looks from the head toward the reticle. The landing is the 
 
 F1 and the F2 row labelled Debug Godmode are one session preset: god mode, unlimited cast cost, infinite stamina, infinite embodiment, a full magazine, and every existing pair unlocked, in the adult body. Turning it off puts those cheats and the body back. Pairs it unlocked stay unlocked for the session. That set is not written to a save. Parked abilities stay parked. Thrown rocks still consume. Noclip stays off.
 
+The playable yard is now a 300 m cube with a floor, walls, and a ceiling. The area panel sits outside the spawn envelope. One configuration is active at a time: empty, movement, combat, one of the seven powers, or teleport range. Density Lab, Narrative Stage, and hot/cold/wet/wind stay unavailable. The automated suite still loads the original yard fixtures so the older position checks keep working. The 40 m Muster Yard is unchanged.
+
 Charge accounting is live beside the old cast timer: 0.7 s fills, shared bank of 8, one live slot per hand, partial fill discarded, 6 s hold, 5 s drain. A full bank does not force a heavy cast. Single-hand light costs 2, single-hand heavy 3, dual light 4. Dual heavy accepts a test parameter from 6 to 10 and does not spend it. The per-power table is not approved, so no ultimate was given that cost.
 
 Open, and not invented: which charges a cast spends (live versus bank), what happens when the store cannot pay, whether the live slot drains, whether a stance change keeps the store, and what time still separates a light cast from a heavy one. The 1.5 s / 3 s gates are still the cast bands.

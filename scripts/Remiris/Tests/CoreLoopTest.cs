@@ -49,6 +49,7 @@ public partial class CoreLoopTest : Node
         Remiris.Shared.FeatureFlags.OverloadSeal = true;   // v6: the seal ships OFF; the legacy v5.x checks exercise it ON (V6 checks it OFF)
         Remiris.Skills.Skills.Reset(); Remiris.Shared.SaveFlags.Reset();
         GameSettings.ResetDefaults(); WeatherHooks.Reset();   // v5.1: tests run on default settings (Toggle / Toggle / Right)
+        Remiris.Debugging.TestRoom.KeepLegacy = true;
         _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
         AddChild(_main);
         P = _main.GetNode<PlayerController>("Player");
