@@ -11,6 +11,8 @@ F1 and the F2 row labelled Debug Godmode are one session preset: god mode, unlim
 
 A training dummy clears every status it owns when it goes down, and again when it stands back up: burn, chill, freeze and its extra damping, bound freeze, charge, stun, wet, and the particles and tint that those statuses draw. Expire-into residue does not run as part of that clear. A field that touches the dummy after it is back up can apply a new status. Other actors and world fields are left alone.
 
+The F3 tuning panel is inset from every edge of the window. Its toolbar, preset rows, and value rows wrap inside that box, so Capture B, Close, both dropdowns, and the value fields stay on screen at 1280×720 and at 960×540.
+
 Movement, combat, and element fixtures in the test room sit a short walk in front of the setup pad. The teleport stakes stay 25 m, 50 m, and 100 m from that pad. The floor marks at 25/50/100 m from the origin are unchanged, and the kiosk is unchanged.
 
 Title and pause TEST GROUNDS open the enclosed 300 m room (floor, walls, ceiling, setup pad, area kiosk). The area panel sits outside the spawn envelope. One configuration is active at a time: empty, movement, combat, one of the seven powers, or teleport range. Density Lab, Narrative Stage, and hot/cold/wet/wind stay unavailable. The automated suite still loads the original yard fixtures so the older position checks keep working. The 40 m Muster Yard remains only behind the F2 Debug Room entry, not behind TEST GROUNDS.

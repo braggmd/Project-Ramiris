@@ -37,9 +37,8 @@ public partial class TuningPanel : CanvasLayer
     string _filterCat = "";
     bool _powersMode;
     public bool PowersMode => _powersMode;
-    /// <summary>v6.2.10: whole tuning menu, proportional to a 1024×576 frame (x 496–886, y 50–516). Not a pixel lock.</summary>
-    /// <summary>v7.0: wider than the 1024×576 yellow guide so the category chips wrap inside the panel at 1080p and at 960×720.</summary>
-    public const float RegionLeft = 0.30f, RegionTop = 0.05f, RegionRight = 0.97f, RegionBottom = 0.94f;
+    /// <summary>Inset from every edge so the panel stays inside 1280×720 and 960×540. Content wraps inside this box.</summary>
+    public const float RegionLeft = 0.02f, RegionTop = 0.03f, RegionRight = 0.98f, RegionBottom = 0.97f;
     static readonly Color ColBlue = new("40C8FF");
     static readonly Color ColAmber = new("FFB030");
     static readonly Color ColRed = new("FF4040");
@@ -148,6 +147,17 @@ public partial class TuningPanel : CanvasLayer
     public IEnumerable<string> VisibleRowKeys => _rows.Keys;
     public LineEdit TagNameField => _tagName;
     public LineEdit TuningNameField => _presetName;
+
+    public void ShowSavedPreset(string name, bool tags)
+    {
+        var list = tags ? _tagList : _tuningList;
+        bool found = false;
+        if (list != null)
+            for (int i = 0; i < list.ItemCount; i++)
+                if (list.GetItemText(i) == name) found = true;
+        if (!found) RefreshPresetLists();
+        SelectDropdown(list, name);
+    }
 
     public bool ListsPreset(string name, bool tags)
     {
@@ -333,10 +343,12 @@ public partial class TuningPanel : CanvasLayer
         // hologram 9-slice plate (transparent PNG)
         _root.AddThemeStyleboxOverride("panel", sb);
         _root.AnchorLeft = RegionLeft; _root.AnchorTop = RegionTop; _root.AnchorRight = RegionRight; _root.AnchorBottom = RegionBottom;
-        _root.OffsetLeft = 6; _root.OffsetTop = 6; _root.OffsetRight = -6; _root.OffsetBottom = -6;
+        _root.OffsetLeft = _root.OffsetTop = _root.OffsetRight = _root.OffsetBottom = 0;
+        _root.CustomMinimumSize = Vector2.Zero;
         AddChild(_root);
 
-        var outer = new VBoxContainer(); outer.AddThemeConstantOverride("separation", 8);
+        var outer = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, SizeFlagsVertical = Control.SizeFlags.ExpandFill };
+        outer.AddThemeConstantOverride("separation", 6);
         _root.AddChild(outer);
 
         var titleRow = new HBoxContainer(); titleRow.AddThemeConstantOverride("separation", 10);
@@ -350,8 +362,9 @@ public partial class TuningPanel : CanvasLayer
         dbg.Modulate = ColGold;
         titleRow.AddChild(dbg);
 
-        // toolbar
-        var bar = new HBoxContainer(); bar.AddThemeConstantOverride("separation", 6);
+        var bar = new HFlowContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        bar.AddThemeConstantOverride("h_separation", 6);
+        bar.AddThemeConstantOverride("v_separation", 4);
         outer.AddChild(bar);
         // v6.2.7: Save + Export changes (path toast + clipboard). No other new UI.
         Btn(bar, "Save", () => DoSave());
@@ -368,23 +381,27 @@ public partial class TuningPanel : CanvasLayer
             .TooltipText = "Store every current tuning value as B. Does not change the live values and does not write a file.";
         Btn(bar, "Close", Close);
 
-        var tagBar = new HBoxContainer(); tagBar.AddThemeConstantOverride("separation", 6);
+        var tagBar = new HFlowContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        tagBar.AddThemeConstantOverride("h_separation", 6);
+        tagBar.AddThemeConstantOverride("v_separation", 4);
         outer.AddChild(tagBar);
         tagBar.AddChild(new Label { Text = "Tag group" });
-        _tagName = new LineEdit { CustomMinimumSize = new Vector2(160, 0), PlaceholderText = "name", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        _tagName = new LineEdit { CustomMinimumSize = new Vector2(120, 0), PlaceholderText = "name", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         tagBar.AddChild(_tagName);
         Btn(tagBar, "Save as New Preset", SaveTagGroup);
-        _tagList = new OptionButton { CustomMinimumSize = new Vector2(160, 0) };
+        _tagList = new OptionButton { CustomMinimumSize = new Vector2(140, 0), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         _tagList.ItemSelected += i => { if (_syncing || i <= 0) return; LoadTagsFromList(_tagList.GetItemText((int)i)); };
         tagBar.AddChild(_tagList);
 
-        var presetBar = new HBoxContainer(); presetBar.AddThemeConstantOverride("separation", 6);
+        var presetBar = new HFlowContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        presetBar.AddThemeConstantOverride("h_separation", 6);
+        presetBar.AddThemeConstantOverride("v_separation", 4);
         outer.AddChild(presetBar);
         presetBar.AddChild(new Label { Text = "Tuning Preset" });
-        _presetName = new LineEdit { CustomMinimumSize = new Vector2(160, 0), PlaceholderText = "name", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        _presetName = new LineEdit { CustomMinimumSize = new Vector2(120, 0), PlaceholderText = "name", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         presetBar.AddChild(_presetName);
         Btn(presetBar, "Save as New Preset", SaveTuningPreset);
-        _tuningList = new OptionButton { CustomMinimumSize = new Vector2(160, 0) };
+        _tuningList = new OptionButton { CustomMinimumSize = new Vector2(140, 0), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         _tuningList.ItemSelected += i => { if (_syncing || i <= 0) return; LoadTuningFromList(_tuningList.GetItemText((int)i)); };
         presetBar.AddChild(_tuningList);
 
@@ -484,21 +501,34 @@ public partial class TuningPanel : CanvasLayer
 
     void AddRow(LiveTuning.Entry e)
     {
-        var shell = new PanelContainer();
+        var shell = new PanelContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         shell.AddThemeStyleboxOverride("panel", _rowBlue);
         _rowsHost.AddChild(shell);
-        var row = new HBoxContainer(); row.AddThemeConstantOverride("separation", 6);
-        shell.AddChild(row);
+        var col = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        col.AddThemeConstantOverride("separation", 2);
+        shell.AddChild(col);
+        var title = new HBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        col.AddChild(title);
         var tag = string.IsNullOrEmpty(e.WorldWing) ? "" : $"  [in world: {e.WorldWing}]";
-        var name = new Label { Text = e.Label + tag, CustomMinimumSize = new Vector2(260, 0) };
+        var name = new Label
+        {
+            Text = e.Label + tag,
+            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
+            AutowrapMode = TextServer.AutowrapMode.WordSmart
+        };
         name.AddThemeFontSizeOverride("font_size", 13);
         name.Modulate = ColBlue;
-        row.AddChild(name);
+        title.AddChild(name);
+        var reset = new Button { Text = "Reset" };
+        title.AddChild(reset);
 
+        var row = new HBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        row.AddThemeConstantOverride("separation", 6);
+        col.AddChild(row);
         var slider = new HSlider
         {
             MinValue = e.Min, MaxValue = e.Max, Step = e.Step,
-            CustomMinimumSize = new Vector2(220, 0),
+            CustomMinimumSize = new Vector2(80, 0),
             SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
             Value = LiveTuning.Get(e.Key)
         };
@@ -507,25 +537,22 @@ public partial class TuningPanel : CanvasLayer
         var spin = new SpinBox
         {
             MinValue = e.Min, MaxValue = e.Max, Step = e.Step,
-            CustomMinimumSize = new Vector2(100, 0),
+            CustomMinimumSize = new Vector2(78, 0),
             Value = LiveTuning.Get(e.Key),
             AllowGreater = false, AllowLesser = false
         };
         row.AddChild(spin);
 
-        var unit = new Label { Text = e.Unit, CustomMinimumSize = new Vector2(48, 0) };
+        var unit = new Label { Text = string.IsNullOrEmpty(e.Unit) ? "" : e.Unit, CustomMinimumSize = new Vector2(28, 0) };
         unit.Modulate = new Color(0.6f, 0.6f, 0.65f);
         row.AddChild(unit);
 
-        var def = new Label { Text = $"def {Fmt(e.Default)}", CustomMinimumSize = new Vector2(90, 0) };
+        var def = new Label { Text = $"def {Fmt(e.Default)}", CustomMinimumSize = new Vector2(64, 0) };
         def.Modulate = new Color(0.55f, 0.55f, 0.6f);
         row.AddChild(def);
 
-        var note = new LineEdit { PlaceholderText = "note", CustomMinimumSize = new Vector2(140, 0), Text = LiveTuning.Comment(e.Key) };
+        var note = new LineEdit { PlaceholderText = "note", CustomMinimumSize = new Vector2(72, 0), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, Text = LiveTuning.Comment(e.Key) };
         row.AddChild(note);
-
-        var reset = new Button { Text = "Reset" };
-        row.AddChild(reset);
 
         var ui = new RowUi { Key = e.Key, Shell = shell, Row = row, Slider = slider, Spin = spin, DefaultLbl = def, Note = note, Reset = reset, NameLbl = name };
         _rows[e.Key] = ui;
