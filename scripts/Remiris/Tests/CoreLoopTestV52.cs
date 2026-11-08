@@ -510,9 +510,9 @@ public partial class CoreLoopTest
         string why = mb.Sense.Blocked;
         Input.ActionRelease(InputActions.HandLeft);
         await Frames(4);
-        Check(seenBefore && tableMist && c.LastComboName == "Pending" && c.LastSyncHeldPower == Polarity.Kinetic
+        Check(seenBefore && tableMist && c.LastComboName == "Frost burst" && c.LastSyncHeldPower == Polarity.Kinetic
               && mist == zoneBefore && seenAfter && why != "mist",
-            "v7.0 Hoarfrost + Pyre does not cast Mist cloud, so a Thrall in front of you still sees you. The old name stays in the historical table",
+            "v7.3 Hoarfrost held with Pyre is the provisional frost burst, not Mist cloud, so a Thrall in front of you still sees you",
             $"seen before={seenBefore} after={seenAfter} blocked='{why}' name={c.LastComboName} newZone={mist != zoneBefore}");
         mb.QueueFree();
         P.Inventory.LoadDefault();

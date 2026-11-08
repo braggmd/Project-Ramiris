@@ -21,8 +21,6 @@ public partial class AquaWall : Node3D
     public float Age { get; private set; }
     public bool Broken { get; private set; }
 
-    static AquaWall() => HealthComponent.Intercept = TryAbsorb;
-
     public override void _EnterTree() => All.Add(this);
     public override void _ExitTree() => All.Remove(this);
 
@@ -55,6 +53,13 @@ public partial class AquaWall : Node3D
     }
 
     public static AquaWall ForOwner(Node3D owner) => All.FirstOrDefault(w => GodotObject.IsInstanceValid(w) && w.Caster == owner && !w.Broken);
+
+    public static bool TryLine(Vector3 from, Vector3 to)
+    {
+        foreach (var wall in All.ToArray())
+            if (GodotObject.IsInstanceValid(wall) && !wall.Broken && wall.Crosses(from, to)) return true;
+        return false;
+    }
 
     public static bool TryAbsorb(Node source, Node victim, float amount)
     {
@@ -102,7 +107,7 @@ public partial class AquaWall : Node3D
     {
         var mat = new StandardMaterial3D
         {
-            AlbedoColor = new Color(PolarityVisuals.Color(Polarity.Aqua), 0.38f),
+            AlbedoColor = new Color(PolarityVisuals.Color(Polarity.Aqua), 0.22f),
             EmissionEnabled = true,
             Emission = PolarityVisuals.Color(Polarity.Aqua),
             EmissionEnergyMultiplier = 0.6f,

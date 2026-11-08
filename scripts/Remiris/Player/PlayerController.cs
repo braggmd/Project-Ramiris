@@ -219,6 +219,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         AddToGroup("player");
         Input.JoyConnectionChanged += (device, connected) => { if (!connected) { _joyHeld.Clear(); InputDevice.NoteDisconnect(); } };
         Health = GetNode<HealthComponent>("HealthComponent");
+        HealthComponent.Intercept = ShieldGate.Hit;
         Stamina = GetNode<StaminaComponent>("StaminaComponent");
         Energy = GetNode<RemirisEnergy>("RemirisEnergy");
         Caster = GetNode<PolarityCaster>("PolarityCaster");
@@ -532,6 +533,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
                 else if (jb.ButtonIndex == JoyButton.DpadUp) _padUp++;
             }
         }
+        if (DismissF2F3(e)) { GetViewport().SetInputAsHandled(); return; }
         if (e is InputEventMouseMotion pm && Hud?.Picker != null && Hud.Picker.IsOpen)
         {
             Hud.Picker.Feed(pm.Relative);
@@ -630,6 +632,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             if (_respawnTimer <= 0f) Respawn();
             return;
         }
+        AquaBubble.Sync(this, !Health.IsDead && Embodied.Active && Embodied.Element == Polarity.Aqua);
         if (Health.IsDead) return;
 
         MaintainEmbodimentHands();
@@ -737,6 +740,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             Movement.VerticalWallRun = Embodied.VerticalWallRun;
             Movement.NoWallSpeedLoss = Embodied.NoWallSpeedLoss;
             Movement.Tick(d, mi);
+            SampleMotion(d);
             CrouchAfterMove();
             if (Movement.IsSprinting && Movement.State == MoveState.Grounded)
                 Stamina.Drain(Constants.SprintStaminaPerSecond * d);
@@ -827,6 +831,80 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         if (GlobalPosition.Y < -30f && !DebugSettings.Noclip) Respawn();
     }
 
+    public Vector3 MotionPosition => GlobalPosition;
+    public Vector3 MotionVelocity => Velocity;
+    public Vector3 MotionAcceleration { get; private set; }
+    Vector3 _motionPrevVel;
+    int _motionTeleport = -1;
+
+    void SampleMotion(float d)
+    {
+        int tel = Movement.TeleportCount;
+        if (tel != _motionTeleport)
+        {
+            _motionTeleport = tel;
+            _motionPrevVel = Velocity;
+            MotionAcceleration = Vector3.Zero;
+            return;
+        }
+        MotionAcceleration = d > 0.00001f ? (Velocity - _motionPrevVel) / d : Vector3.Zero;
+        _motionPrevVel = Velocity;
+    }
+
+    void CycleEmbodimentPad(int left, int right)
+    {
+        for (int i = 0; i < right; i++) CycleEmbodiment(+1);
+        for (int i = 0; i < left; i++) CycleEmbodiment(-1);
+    }
+
+    void CycleEmbodiment(int dir)
+    {
+        var order = Elements.WheelOrder;
+        int i = Elements.WheelIndex(Embodied.Element);
+        if (i < 0) i = 0;
+        for (int n = 0; n < order.Length; n++)
+        {
+            i = (i + dir + order.Length) % order.Length;
+            var p = order[i];
+            if (!Caster.Unlocked.Contains(p) || p == Embodied.Element) continue;
+            Embodied.SwapTo(p, 0f);
+            MaintainEmbodimentHands();
+            Post($"Embodied {Elements.Name(p)}");
+            return;
+        }
+    }
+
+    bool DismissF2F3(InputEvent e)
+    {
+        bool f2 = DebugMenuOpen;
+        bool f3 = TuningOpen;
+        if (!f2 && !f3) return false;
+        bool circle = PadMap.IsMenuBack(e);
+        bool esc = e.IsActionPressed(InputActions.ReleaseMouse);
+        bool cancel = e.IsActionPressed("ui_cancel");
+        if (circle || esc || cancel)
+        {
+            if ((f3 && TuningUi.CloseFrontPopup()) || (f2 && DebugUi.CloseFrontPopup())) return true;
+            CloseF2F3();
+            return true;
+        }
+        if (e is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Left)
+        {
+            if ((f2 && DebugUi.ContainsScreenPoint(mb.Position)) || (f3 && TuningUi.ContainsScreenPoint(mb.Position))) return false;
+            CloseF2F3();
+            return true;
+        }
+        return false;
+    }
+
+    void CloseF2F3()
+    {
+        if (TuningOpen) TuningUi.Close();
+        if (DebugMenuOpen) DebugUi.Toggle();
+        GetViewport()?.GuiReleaseFocus();
+        if (CanCapture) Input.MouseMode = Input.MouseModeEnum.Captured;
+    }
+
     void PollPadWheel(bool blocked, bool hkWheel)
     {
         int left = _padLeft, right = _padRight, up = _padUp;
@@ -843,11 +921,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         if (Hud?.Picker != null && Hud.Picker.IsOpen)
         {
             if (!PowersAllowed || (left == 0 && right == 0)) return;
-            if (Embodied.Active)
-            {
-                Post($"Only {Elements.Name(Embodied.Element)} can cast");
-                return;
-            }
+            if (Embodied.Active) { CycleEmbodimentPad(left, right); return; }
             int wheelStep = PadCycleSign;
             for (int i = 0; i < left; i++) Caster.CyclePair(wheelStep, Hand.Left);
             for (int i = 0; i < right; i++) Caster.CyclePair(wheelStep, Hand.Right);
@@ -855,12 +929,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         }
         if (up > 0) UseMagazineFromPad(up);
         if (!PowersAllowed || (left == 0 && right == 0)) return;
-        // Cycling a hand while embodied would retarget the buff and cast the new power. Refuse it.
-        if (Embodied.Active)
-        {
-            Post($"Only {Elements.Name(Embodied.Element)} can cast");
-            return;
-        }
+        if (Embodied.Active) { CycleEmbodimentPad(left, right); return; }
         int step = PadCycleSign;
         for (int i = 0; i < left; i++) Caster.CyclePair(step, Hand.Left);
         for (int i = 0; i < right; i++) Caster.CyclePair(step, Hand.Right);

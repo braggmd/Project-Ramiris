@@ -143,10 +143,11 @@ public partial class CoreLoopTest
         await Frames(40);
         Input.ActionRelease(InputActions.HandRight);
         await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 4);
-        bool voltPending = c.PendingCasts == pending + 1 && c.LastComboName == "Pending" && c.CastsFired == casts && c.LastSyncHeldPower == Polarity.Electrostatic;
+        bool voltPending = c.PendingCasts == pending && c.LastComboName == "Volt arc" && c.CastsFired == casts + 1 && c.LastSyncHeldPower == Polarity.Electrostatic
+                           && !c.LastMessage.Contains("Chain lightning") && !c.LastMessage.Contains("Lightning Strike");
         Input.ActionRelease(InputActions.HandLeft);
         await Frames(4);
-        Check(voltPending, "v7.0 Volt's dual is pending. The old Chain lightning pair reaction is not fired",
+        Check(voltPending, "v7.3 Volt's dual light is the provisional arc. The old Chain lightning pair reaction is not fired",
             $"pending +{c.PendingCasts - pending} name={c.LastComboName} casts +{c.CastsFired - casts}", "powers");
 
         // A trigger still held when a menu closes does not cast.

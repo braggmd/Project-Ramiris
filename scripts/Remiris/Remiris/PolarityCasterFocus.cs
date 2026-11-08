@@ -169,6 +169,15 @@ public partial class PolarityCaster
             _embSavedHands = true;
         }
         EmbodimentLock = shown;
+        EmbodimentLockOnly(shown);
+    }
+
+    /// <summary>The hand's power from before embodiment. Unchanged when the embodied power is cycled.</summary>
+    public Polarity EmbodimentSaved(Hand h)
+        => _embSavedHands ? (h == Hand.Left ? _embSavedLeft : _embSavedRight) : SelectedFor(h);
+
+    void EmbodimentLockOnly(Polarity shown)
+    {
         if (_hands.Left != shown || _hands.Right != shown)
         {
             _hands = new PowerSet(shown, shown);

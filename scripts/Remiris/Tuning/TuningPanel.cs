@@ -290,14 +290,35 @@ public partial class TuningPanel : CanvasLayer
         first?.GrabFocus();
     }
 
-    public override void _Input(InputEvent e)
+    public Rect2 PanelRect => _root?.GetGlobalRect() ?? new Rect2();
+
+    public bool ContainsScreenPoint(Vector2 p)
     {
-        if (!IsOpen) return;
-        if (PadMap.IsMenuBack(e) || e.IsActionPressed("ui_cancel"))
+        if (!IsOpen) return false;
+        if (PanelRect.Grow(2f).HasPoint(p)) return true;
+        foreach (var node in FindChildren("*", "OptionButton", true, false))
         {
-            Close();
-            GetViewport().SetInputAsHandled();
+            if (node is not OptionButton ob) continue;
+            var pop = ob.GetPopup();
+            if (pop == null || !pop.Visible) continue;
+            if (new Rect2(pop.Position, pop.Size).HasPoint(p)) return true;
         }
+        return false;
+    }
+
+    /// <summary>Closes an open preset list and leaves the panel up. Returns true when it did.</summary>
+    public bool CloseFrontPopup()
+    {
+        if (!IsOpen) return false;
+        foreach (var node in FindChildren("*", "OptionButton", true, false))
+        {
+            if (node is not OptionButton ob) continue;
+            var pop = ob.GetPopup();
+            if (pop == null || !pop.Visible) continue;
+            pop.Hide();
+            return true;
+        }
+        return false;
     }
 
     static string WingToCategory(string wing)

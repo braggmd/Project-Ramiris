@@ -41,6 +41,8 @@ public partial class ParkourMovement : Node
     /// <summary>v5.7 (Oriid): B / Q tap = slide dodge.</summary>
     public bool IsDodging => _dodgeT > 0f;
     public int Dodges { get; private set; }
+    /// <summary>Increments on every teleport so acceleration does not treat the jump in position as motion.</summary>
+    public int TeleportCount { get; private set; }
     public Vector3 LastDodgeDir { get; private set; }
     float _dodgeT;
     Vector3 _dodgeDir;
@@ -191,6 +193,7 @@ public partial class ParkourMovement : Node
         _body.GlobalPosition = feet;
         _body.Rotation = new Vector3(0, yaw, 0);
         _body.Velocity = velocity ?? Vector3.Zero;
+        TeleportCount++;
         State = MoveState.Airborne;
     }
 

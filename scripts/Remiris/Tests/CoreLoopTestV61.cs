@@ -98,7 +98,7 @@ public partial class CoreLoopTest
         Input.ActionRelease(InputActions.HandLeft);
         await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 6);
         var last = Remiris.Skills.ComboGlyphs.LastFired;
-        bool noPlasma = P.Caster.LastComboName == "Pending" && P.Caster.LastSyncHeldPower == Polarity.Electrostatic
+        bool noPlasma = P.Caster.LastComboName == "Volt arc" && P.Caster.LastSyncHeldPower == Polarity.Electrostatic
                         && last?.Id != "plasma_burst" && !P.Hud.ReactionPopup.Visible
                         && !Remiris.Skills.ComboGlyphs.Log.Any(l => l.StartsWith("Plasma burst"));
         Input.ActionRelease(InputActions.HandRight);
@@ -111,7 +111,7 @@ public partial class CoreLoopTest
         bool hidden = !P.Hud.ReactionPopup.Visible;
         Remiris.Skills.ComboGlyphs.Reset();
         Check(noPlasma && shown && hidden,
-            "v7.0 A live Pyre + Volt dual does not pop the Plasma burst glyph. The historical glyphs stay on the Skills page",
+            "v7.3 A live Pyre + Volt dual fires the provisional Volt arc and does not pop the Plasma burst glyph. The historical glyphs stay on the Skills page",
             $"pending={noPlasma} last={last?.Name} skills page row={shown} popup hidden={hidden}", "skills");
     }
 }

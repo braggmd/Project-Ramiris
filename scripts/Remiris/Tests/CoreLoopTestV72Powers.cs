@@ -38,10 +38,12 @@ public partial class CoreLoopTest
                            && CastMap.For(Polarity.Aqua, CastMap.Slot.SingleHeavy) == CastMap.Effect.ExistingSolo
                            && CastMap.For(Polarity.Aqua, CastMap.Slot.DualLight) == CastMap.Effect.AquaHeal
                            && CastMap.For(Polarity.Aqua, CastMap.Slot.DualHeavy) == CastMap.Effect.AquaWall;
-        bool othersPending = CastMap.For(Polarity.Kinetic, CastMap.Slot.DualLight) == CastMap.Effect.Pending
-                             && CastMap.For(Polarity.Kinetic, CastMap.Slot.DualHeavy) == CastMap.Effect.Pending
-                             && CastMap.For(Polarity.Electrostatic, CastMap.Slot.DualHeavy) == CastMap.Effect.Pending
-                             && CastMap.For(Polarity.Resonant, CastMap.Slot.DualLight) == CastMap.Effect.Pending;
+        bool othersPending = CastMap.For(Polarity.Kinetic, CastMap.Slot.DualLight) == CastMap.Effect.FrostBurst
+                             && CastMap.For(Polarity.Kinetic, CastMap.Slot.DualHeavy) == CastMap.Effect.DeepFreeze
+                             && CastMap.For(Polarity.Electrostatic, CastMap.Slot.DualLight) == CastMap.Effect.VoltArc
+                             && CastMap.For(Polarity.Electrostatic, CastMap.Slot.DualHeavy) == CastMap.Effect.VoltSurge
+                             && CastMap.For(Polarity.Resonant, CastMap.Slot.DualLight) == CastMap.Effect.ThrumPulse
+                             && CastMap.For(Polarity.Resonant, CastMap.Slot.DualHeavy) == CastMap.Effect.ThrumShock;
         bool costs = Constants.ChargeCostSingleLight == 2 && Constants.ChargeCostSingleHeavy == 3 && Constants.ChargeCostDualLight == 4
                      && Constants.ChargeCostDualHeavyMin == 6 && Constants.ChargeCostDualHeavyMax == 10;
         Check(dawn && pyreMap && drawMap && aquaPending && othersPending && costs,
@@ -222,10 +224,23 @@ public partial class CoreLoopTest
         nearAlly.Health.SetCurrent(40f);
         farAlly.Health.SetCurrent(40f);
         float self0 = P.Health.Current, near0hp = nearAlly.Health.Current, far0 = farAlly.Health.Current;
+        P.AimAt(P.GlobalPosition + new Vector3(0f, 0.2f, 6f));
+        await Frames(2);
         await HoldDual(20);
-        bool heal = c.LastComboName == "Close heal" && P.Health.Current > self0 + 5f
-                    && nearAlly.Health.Current > near0hp + 5f && Mathf.IsEqualApprox(farAlly.Health.Current, far0, 0.1f)
-                    && !c.LastMessage.Contains("cannon") && !c.LastMessage.Contains("WAVE");
+        bool selfOnly = c.LastComboName == "Close heal" && P.Health.Current > self0 + 5f
+                        && Mathf.IsEqualApprox(nearAlly.Health.Current, near0hp, 0.1f)
+                        && Mathf.IsEqualApprox(farAlly.Health.Current, far0, 0.1f);
+        Input.ActionRelease(InputActions.HandLeft);
+        ReleaseAll();
+        await Frames(2);
+        P.Health.SetCurrent(55f);
+        nearAlly.Health.SetCurrent(40f);
+        P.AimAt(nearAlly.GlobalPosition + Vector3.Up * 0.9f);
+        await Frames(2);
+        await HoldDual(20);
+        bool oneAlly = c.LastComboName == "Close heal" && Mathf.IsEqualApprox(P.Health.Current, 55f, 0.1f)
+                       && nearAlly.Health.Current > 50f && Mathf.IsEqualApprox(farAlly.Health.Current, far0, 0.1f)
+                       && !c.LastMessage.Contains("WAVE");
         Input.ActionRelease(InputActions.HandLeft);
         ReleaseAll();
         await AimFrom(P.GlobalPosition + new Vector3(0f, 0f, -6f), P.GlobalPosition + new Vector3(0f, 0.4f, 4f));
@@ -233,9 +248,9 @@ public partial class CoreLoopTest
         await Frames(2);
         await Cast(100);
         bool douse = c.LastAbility == "aqua_douse" && c.LastComboName == "Existing cast";
-        Check(heal && douse,
-            "v7.3 Aqua dual light is a close heal. A far ally is not healed. A single cast stays Douse. There is no wave or cannon",
-            $"heal={heal} you {self0:0}->{P.Health.Current:0} near {near0hp:0}->{nearAlly.Health.Current:0} far={farAlly.Health.Current:0} douse={douse} ab={c.LastAbility}", "powers");
+        Check(selfOnly && oneAlly && douse,
+            "v7.3 Aqua dual light heals one recipient: you, unless the aim is on a close ally. A second nearby ally is not healed. A single cast stays Douse",
+            $"self={selfOnly} ally={oneAlly} you={P.Health.Current:0} near={nearAlly.Health.Current:0} far={farAlly.Health.Current:0} douse={douse} ab={c.LastAbility}", "powers");
 
         int before = AquaWall.All.Count;
         await HoldDual(100);

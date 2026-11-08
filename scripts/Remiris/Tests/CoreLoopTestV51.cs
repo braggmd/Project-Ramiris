@@ -138,15 +138,15 @@ public partial class CoreLoopTest
         await Frames(80);
         Input.ActionRelease(InputActions.HandRight);
         await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 6);
-        bool frostPending = c.LastComboName == "Pending" && c.LastSyncHeldPower == Polarity.Kinetic
-                            && c.PendingCasts == pending0 + 1 && c.DualCasts == dual0 && c.CastsFired == casts0
-                            && Mathf.IsEqualApprox(dD.Health.Current, hp0) && Mathf.IsEqualApprox(dE.Health.Current, eHp0)
-                            && c.LastZone == zoneBefore && !hD.Has(StatusIds.Shrouded);
+        bool frostOwn = c.LastComboName == "Frost burst" && c.LastSyncHeldPower == Polarity.Kinetic
+                        && c.PendingCasts == pending0 && c.DualCasts == dual0 + 1
+                        && c.LastZone == zoneBefore && !hD.Has(StatusIds.Shrouded)
+                        && !c.LastMessage.Contains("MIST") && !c.LastMessage.Contains("THERMAL");
         Input.ActionRelease(InputActions.HandLeft);
         await Frames(4);
-        Check(tableThermal && frostPending,
-            "v7.0 Hoarfrost + Pyre keeps Thermal explosion and Mist cloud in the historical table only. The hand still held (Hoarfrost) is Pending: no explosion, no mist, no damage",
-            $"table={tableThermal} name={c.LastComboName} held={c.LastSyncHeldPower} pending+{c.PendingCasts - pending0} hp={dD.Health.Current:0}", "powers");
+        Check(tableThermal && frostOwn,
+            "v7.3 Hoarfrost held with Pyre uses the provisional frost burst. Mist cloud and the thermal explosion stay in the table only",
+            $"table={tableThermal} name={c.LastComboName} held={c.LastSyncHeldPower} hp={dD.Health.Current:0}", "powers");
 
         await ResetYard();
         c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
@@ -162,14 +162,14 @@ public partial class CoreLoopTest
         Input.ActionRelease(InputActions.HandLeft);
         await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 6);
         WeatherHooks.Thunderstorm = false;
-        bool voltPending = tableRadiant && c.LastComboName == "Pending" && c.LastSyncHeldPower == Polarity.Electrostatic
-                           && c.PendingCasts == pending0 + 1 && c.DualCasts == dual0 && c.CastsFired == casts0
-                           && c.LastStruck.Count == 0 && !hD.IsStunned && !hE.IsStunned
-                           && Mathf.IsEqualApprox(dD.Health.Current, hp0) && WeatherHooks.SkyStrikeRequests == sky0;
+        bool voltPending = tableRadiant && c.LastComboName == "Volt arc" && c.LastSyncHeldPower == Polarity.Electrostatic
+                           && c.PendingCasts == pending0 && c.DualCasts == dual0 + 1 && c.CastsFired == casts0 + 1
+                           && WeatherHooks.SkyStrikeRequests == sky0
+                           && !c.LastMessage.Contains("Chain lightning") && !c.LastMessage.Contains("Lightning Strike");
         Input.ActionRelease(InputActions.HandRight);
         await Frames(4);
         Check(voltPending,
-            "v7.0 Held Volt against Dawnlight is Pending. Chain lightning does not jump, stun, or call a sky strike. Those names stay in the historical table",
+            "v7.3 Held Volt against Dawnlight is the provisional arc. Chain lightning and Lightning Strike stay in the table and do not call a sky strike",
             $"name={c.LastComboName} struck={c.LastStruck.Count} stun={hD.IsStunned}/{hE.IsStunned} sky+{WeatherHooks.SkyStrikeRequests - sky0}", "powers");
 
         await ResetYard();
@@ -230,10 +230,11 @@ public partial class CoreLoopTest
         await AimFrom(new Vector3(12.5f, 0.05f, 21f), dD.GlobalPosition + Vector3.Up * 0.9f);
         dual0 = c.DualCasts; pending0 = c.PendingCasts; casts0 = c.CastsFired;
         await CastBoth(80, gap: 30);
-        bool staggered = c.LastComboName == "Pending" && c.LastSyncHeldPower == Polarity.Electrostatic
-                         && c.PendingCasts == pending0 + 1 && c.DualCasts == dual0 && c.CastsFired == casts0;
+        bool staggered = c.LastComboName == "Volt arc" && c.LastSyncHeldPower == Polarity.Electrostatic
+                         && c.PendingCasts == pending0 && c.DualCasts == dual0 + 1 && c.CastsFired == casts0 + 1
+                         && !c.LastMessage.Contains("Chain lightning") && !c.LastMessage.Contains("Lightning Strike");
         Check(cancelled && staggered,
-            "v7.0 An established dual focus cancels when the second hand comes up inside the together window. After that window the hand that stayed held fires once. Quick taps never reach this path",
+            "v7.3 An established dual focus cancels when the second hand comes up inside the together window. After that window the held hand fires its own cast once. Quick taps never reach this path",
             $"cancel={cancelled} note='{c.LastCastNote}' staggered name={c.LastComboName} held={c.LastSyncHeldPower} casts+{c.CastsFired - casts0}", "powers");
 
         await ResetYard();

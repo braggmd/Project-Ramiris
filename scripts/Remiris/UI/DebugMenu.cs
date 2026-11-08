@@ -31,6 +31,11 @@ public partial class DebugMenu : CanvasLayer
     /// <summary>v6.2.10: upper middle-right (the marked F2 region on a 16:9 frame). Fractions, not a pixel lock.</summary>
     public const float RegionLeft = 0.45f, RegionTop = 0.11f, RegionRight = 0.72f, RegionBottom = 0.60f;
     public bool IsOpen => _panel != null && _panel.Visible;
+
+    public Rect2 PanelRect => _panel?.GetGlobalRect() ?? new Rect2();
+    public bool ContainsScreenPoint(Vector2 p) => IsOpen && PanelRect.Grow(2f).HasPoint(p);
+
+    public bool CloseFrontPopup() => false;
     public int Spawned { get; private set; }
     public IReadOnlyDictionary<string, Button> Buttons => _buttons;
 

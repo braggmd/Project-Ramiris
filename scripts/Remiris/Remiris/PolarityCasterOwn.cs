@@ -100,8 +100,14 @@ public partial class PolarityCaster
         if (effect == CastMap.Effect.PyreMassive) { PyreMassive(c); return; }
         if (effect == CastMap.Effect.DrawField) { StartDrawField(c); return; }
         if (effect == CastMap.Effect.DrawHeavyLift) { BeginLift(c, strong: true); return; }
-        if (effect == CastMap.Effect.AquaHeal) { ApplyAquaHeal(c.Charge); return; }
+        if (effect == CastMap.Effect.AquaHeal) { ApplyAquaHeal(c); return; }
         if (effect == CastMap.Effect.AquaWall) { PlaceAquaWall(c); return; }
+        if (effect == CastMap.Effect.FrostBurst) { FrostArea(c, heavy: false); return; }
+        if (effect == CastMap.Effect.DeepFreeze) { FrostArea(c, heavy: true); return; }
+        if (effect == CastMap.Effect.VoltArc) { VoltArea(c, heavy: false); return; }
+        if (effect == CastMap.Effect.VoltSurge) { VoltArea(c, heavy: true); return; }
+        if (effect == CastMap.Effect.ThrumPulse) { ThrumArea(c, heavy: false); return; }
+        if (effect == CastMap.Effect.ThrumShock) { ThrumArea(c, heavy: true); return; }
         held.Effect = false;
         LastCastNote = "unhandled dual";
     }
@@ -164,33 +170,112 @@ public partial class PolarityCaster
         LastCost = c.Cost;
         LastHand = h.Hand;
         LastTarget = c.Collider as Node3D;
-        ApplyAquaHeal(charge);
+        ApplyAquaHeal(c);
     }
 
-    void ApplyAquaHeal(float charge)
+    /// <summary>One recipient. The aimed ally inside reach, unless a wall crosses that line. Otherwise the caster.</summary>
+    void ApplyAquaHeal(Ctx c)
     {
-        float amt = Mathf.Lerp(LiveTuning.Get("aqua.heal_min", Constants.AquaHealMin), LiveTuning.Get("aqua.heal_max", Constants.AquaHealMax), Mathf.Clamp(charge, 0f, 1f));
+        float amt = Mathf.Lerp(LiveTuning.Get("aqua.heal_min", Constants.AquaHealMin), LiveTuning.Get("aqua.heal_max", Constants.AquaHealMax), Mathf.Clamp(c.Charge, 0f, 1f));
         float reach = LiveTuning.Get("aqua.heal_reach", Constants.AquaHealReach);
-        LastHealAmount = HealthComponent.FindOn(_owner)?.Heal(amt) ?? 0f;
         LastHealed.Clear();
-        Node3D best = null;
-        float bestD = reach;
-        foreach (var n in _owner.GetTree().GetNodesInGroup("ally"))
+        LastHealAmount = 0f;
+        Node3D ally = null;
+        if (c.Host != null && c.Host.IsAlly && c.Host.Body != _owner)
         {
-            if (n == _owner || n is not Node3D a || !a.IsInsideTree()) continue;
-            float d = new Vector3(a.GlobalPosition.X - _owner.GlobalPosition.X, 0f, a.GlobalPosition.Z - _owner.GlobalPosition.Z).Length();
-            if (d > bestD) continue;
-            var hp = HealthComponent.FindOn(a);
+            float d = FlatDist(_owner.GlobalPosition, c.Host.Body.GlobalPosition);
+            bool blocked = AquaWall.TryLine(_owner.GlobalPosition + Vector3.Up * 1.1f, c.Host.Body.GlobalPosition + Vector3.Up * 1.1f);
+            if (d <= reach && !blocked) ally = c.Host.Body;
+        }
+        if (ally != null)
+        {
+            float got = HealthComponent.FindOn(ally)?.Heal(amt) ?? 0f;
+            LastHealed[ally] = got;
+            Say($"CLOSE HEAL {amt:0} on {ally.Name} ({reach:0.0} m aim, cost {LastCost:0.0})");
+            return;
+        }
+        LastHealAmount = HealthComponent.FindOn(_owner)?.Heal(amt) ?? 0f;
+        Say($"CLOSE HEAL {amt:0} on you (no aimed ally in {reach:0.0} m, cost {LastCost:0.0})");
+    }
+
+    static float FlatDist(Vector3 a, Vector3 b) => new Vector3(a.X - b.X, 0f, a.Z - b.Z).Length();
+
+    void FrostArea(Ctx c, bool heavy)
+    {
+        float radius = LiveTuning.Get(heavy ? "hoarfrost.deep_radius" : "hoarfrost.burst_radius", heavy ? Constants.HoarfrostDeepRadius : Constants.HoarfrostBurstRadius);
+        int steps = heavy ? 4 : 2;
+        LastComboRadius = radius;
+        int n = 0;
+        foreach (var host in StatusHost.All.ToArray())
+        {
+            if (!GodotObject.IsInstanceValid(host) || host.Body == null || host.Body == _owner) continue;
+            if (host.Body.GlobalPosition.DistanceTo(c.End) > radius + 0.5f) continue;
+            if (!host.Organic) continue;
+            host.Apply(StatusIds.StripWrite, steps);
+            n++;
+        }
+        PolarityFx.Burst(World, c.End, Polarity.Kinetic, false, heavy ? 1.8f : 1.1f);
+        var ring = PolarityFx.Ring(World, c.End, PolarityVisuals.Color(Polarity.Kinetic), radius, heavy ? 0.7f : 0.4f);
+        ring.RotationDegrees = new Vector3(90, 0, 0);
+        Say(heavy
+            ? $"DEEP FREEZE r {radius:0.0} m on {n} (provisional, cost {c.Cost:0.0})"
+            : $"FROST BURST r {radius:0.0} m on {n} (provisional, cost {c.Cost:0.0})");
+    }
+
+    void VoltArea(Ctx c, bool heavy)
+    {
+        float radius = LiveTuning.Get(heavy ? "volt.surge_radius" : "volt.arc_radius", heavy ? Constants.VoltSurgeRadius : Constants.VoltArcRadius);
+        int cap = heavy ? 5 : 2;
+        float dmg = LiveTuning.Get(heavy ? "volt.surge_damage" : "volt.arc_damage", heavy ? Constants.VoltSurgeDamage : Constants.VoltArcDamage);
+        LastComboRadius = radius;
+        LastStruck.Clear();
+        var seed = c.Host;
+        var list = new System.Collections.Generic.List<StatusHost>();
+        if (seed != null && !seed.IsAlly && seed.Body != _owner) list.Add(seed);
+        foreach (var host in StatusHost.All.ToArray())
+        {
+            if (list.Count >= cap) break;
+            if (!GodotObject.IsInstanceValid(host) || host.Body == null || host.Body == _owner || host.IsAlly || list.Contains(host)) continue;
+            if (host.Body.GlobalPosition.DistanceTo(c.End) > radius) continue;
+            var hp = HealthComponent.FindOn(host.Body);
             if (hp == null || hp.IsDead) continue;
-            best = a;
-            bestD = d;
+            list.Add(host);
         }
-        if (best != null)
+        foreach (var host in list)
         {
-            float got = HealthComponent.FindOn(best).Heal(amt);
-            LastHealed[best] = got;
+            HealthComponent.FindOn(host.Body)?.Damage(dmg, _owner);
+            host.Apply(StatusIds.Stunned);
+            LastStruck.Add(host.Body);
+            PolarityFx.Arc(World, c.End, host.Body.GlobalPosition + Vector3.Up, PolarityVisuals.Color(Polarity.Electrostatic), heavy ? 0.55f : 0.32f);
         }
-        Say($"CLOSE HEAL {amt:0} within {reach:0.0} m: you +{LastHealAmount:0}" + (best != null ? $", {best.Name} +{LastHealed[best]:0}" : ", no one close") + $" (cost {LastCost:0.0})");
+        PolarityFx.Burst(World, c.End, Polarity.Electrostatic, false, heavy ? 1.7f : 1.0f);
+        Say(heavy
+            ? $"VOLT SURGE {dmg:0} on {list.Count} (provisional, cost {c.Cost:0.0})"
+            : $"VOLT ARC {dmg:0} on {list.Count} (provisional, cost {c.Cost:0.0})");
+    }
+
+    void ThrumArea(Ctx c, bool heavy)
+    {
+        float radius = LiveTuning.Get(heavy ? "thrum.shock_radius" : "thrum.pulse_radius", heavy ? Constants.ThrumShockRadius : Constants.ThrumPulseRadius);
+        float push = LiveTuning.Get(heavy ? "thrum.shock_push" : "thrum.pulse_push", heavy ? Constants.ThrumShockPush : Constants.ThrumPulsePush);
+        LastComboRadius = radius;
+        int n = 0;
+        foreach (var rb in DrawQuery.Bodies((Node3D)World, c.End, radius))
+        {
+            if (rb.Freeze) continue;
+            var away = rb.GlobalPosition - c.End;
+            if (away.LengthSquared() < 0.01f) away = Vector3.Up;
+            rb.Sleeping = false;
+            rb.ApplyCentralImpulse(away.Normalized() * push * rb.Mass * 0.15f);
+            n++;
+            if (!heavy) continue;
+            var hp = HealthComponent.FindOn(rb);
+            if (hp != null && !hp.IsDead && !(StatusHost.FindOn(rb)?.IsAlly ?? false)) hp.Damage(LiveTuning.Get("thrum.shock_damage", Constants.ThrumShockDamage), _owner);
+        }
+        PolarityFx.Ripples(World, c.End, PolarityVisuals.Color(Polarity.Resonant), radius, heavy ? 5 : 3, 0.08f);
+        Say(heavy
+            ? $"THRUM SHOCKWAVE r {radius:0.0} m, {n} bodies (provisional, cost {c.Cost:0.0})"
+            : $"THRUM PULSE r {radius:0.0} m, {n} bodies (provisional, cost {c.Cost:0.0})");
     }
 
     void PlaceAquaWall(Ctx c)
