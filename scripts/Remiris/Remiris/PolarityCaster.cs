@@ -121,10 +121,15 @@ public partial class PolarityCaster : Node
     public float LastRange { get; private set; }
     public float LastPotency { get; private set; } = 1f;
     public bool LastAimedAtLock { get; private set; }
-    /// <summary>v7.1 destination marker. Same point the aimed teleport will use. Empty when the marker is hidden.</summary>
+    /// <summary>v7.1 destination marker. Same feet point the aimed teleport will use. Empty when the marker is hidden.</summary>
     public bool AimPreviewVisible { get; private set; }
     public Vector3 AimPreviewPoint { get; private set; }
     public string AimPreviewMark { get; private set; } = "";
+    /// <summary>The accepted feet have a floor under them. An air landing stays false even when a drop-line dot is drawn below.</summary>
+    public bool AimPreviewSupported { get; private set; }
+    /// <summary>Visual only. A floor somewhere under an air landing. Never the teleport destination.</summary>
+    public bool AimPreviewHasGround { get; private set; }
+    public Vector3 AimPreviewGround { get; private set; }
     /// <summary>Head/eye point spells and teleport targeting look from. A later tracked head can replace this. Not a VR camera.</summary>
     public Func<Vector3> EyeAnchor { get; set; }
     public Vector3 LastEye { get; private set; }
@@ -132,7 +137,7 @@ public partial class PolarityCaster : Node
     public Vector3 LastEyeDir { get; private set; }
     /// <summary>The aim ray from the head hit a floor. Separate from <see cref="LastTravelBlocked"/>.</summary>
     public bool LastAimHitFloor { get; private set; }
-    /// <summary>The capsule could not walk to the reticle landing. Not an aim-ray floor hit.</summary>
+    /// <summary>The capsule did not fit at the aim, so the landing stopped short. Not an aim-ray floor hit.</summary>
     public bool LastTravelBlocked { get; private set; }
 
     public Vector3 EyeOrigin()
@@ -141,7 +146,9 @@ public partial class PolarityCaster : Node
         return _owner != null ? _owner.GlobalPosition + Vector3.Up * (Constants.CapsuleHeight * 0.85f) : Vector3.Zero;
     }
     Node3D _aimMark;
-    MeshInstance3D _aimRing, _aimCrossA, _aimCrossB, _aimGap;
+    MeshInstance3D _aimPlate, _aimDrop;
+    StandardMaterial3D _matPlate, _matDrop;
+    Texture2D _texGround, _texAir, _texBlocked;
     /// <summary>"" single, "combo" = a v5.1 pair combo.</summary>
     public string LastDual { get; private set; } = "";
     public string LastComboName { get; private set; } = "";
@@ -944,7 +951,7 @@ public partial class PolarityCaster : Node
         }
         PlayLightstepFx(from, land.Point, radiant: true);
         LastTeleportFrom = from; LastTeleportTo = land.Point;
-        LastLightstepAirborne = false;
+        LastLightstepAirborne = land.WillMove && !land.Supported;
         var travel = land.Point - from;
         LastLightstepDir = travel.LengthSquared() > 0.0001f ? travel.Normalized() : Vector3.Zero;
         LastLightstepDistance = travel.Length();
@@ -1100,6 +1107,11 @@ public partial class PolarityCaster : Node
         public Vector3 Point;
         public string Mark;
         public bool WillMove;
+        public bool Supported;
+        public bool HasGround;
+        public Vector3 GroundPoint;
+        public Vector3 GroundNormal;
+        public Vector3 SurfaceNormal;
     }
 
     struct EyeLook
@@ -1202,38 +1214,147 @@ public partial class PolarityCaster : Node
     }
 
     /// <summary>
-    /// Teleport target comes from the head ray. The capsule then walks on its feet toward that point.
-    /// The landing is not lifted by eye height. A floor under the feet is not a blocked landing.
+    /// The head ray still picks the reticle point. The feet are a separate capsule fit:
+    /// a floor hit stands on that surface, open air keeps the eye on the ray, and a wall
+    /// stops the body just off the face. Nothing here drops an air point onto the ground.
     /// </summary>
     AimLanding ResolveAimLanding()
     {
         var feet = _owner.GlobalPosition;
         var cam = _camera?.Invoke();
         if (cam == null)
-            return new AimLanding { Point = feet, Mark = "invalid", WillMove = false };
+            return new AimLanding { Point = feet, Mark = "invalid", WillMove = false, SurfaceNormal = Vector3.Up };
         float range = Mathf.Max(1f, LiveTuning.RadiantRange);
         var look = LookFromEye(range, assistLock: false);
-        Vector3 intended = look.End;
-        bool lookedAtFloor = look.Hit && look.Floor && Flat(intended - feet).Length() > 0.8f;
-        Vector3 dest = new Vector3(intended.X, feet.Y, intended.Z);
-        if (lookedAtFloor) dest.Y = intended.Y;
-        var delta = dest - feet;
-        bool outOfRange = delta.Length() > range + 0.05f;
-        if (outOfRange && delta.LengthSquared() > 0.0001f) dest = feet + delta.Normalized() * range;
+        BodyCapsule(out float radius, out float height);
+        float eyeLift = Mathf.Max(0.35f, look.Eye.Y - feet.Y);
+        bool floorTarget = look.Hit && look.Floor && Flat(look.End - feet).Length() > 0.8f;
+        Vector3 proposed;
+        Vector3 surfaceN = Vector3.Up;
+        if (floorTarget)
+        {
+            surfaceN = look.Normal.LengthSquared() > 0.01f ? look.Normal.Normalized() : Vector3.Up;
+            proposed = look.End + surfaceN * 0.02f;
+        }
+        else if (look.Hit)
+        {
+            // The hit is a surface, not a place to put the feet. Sit the capsule just off it.
+            surfaceN = look.Normal.LengthSquared() > 0.01f ? look.Normal.Normalized() : Vector3.Up;
+            var center = look.End - look.Dir * (radius + 0.12f);
+            proposed = center - Vector3.Up * (height * 0.5f);
+        }
+        else
+        {
+            // Open air. The ray end is the eye's target, so the feet sit one eye-height below it.
+            proposed = look.End - Vector3.Up * eyeLift;
+        }
+        bool clamped = false;
+        var delta = proposed - feet;
+        float dist = delta.Length();
+        if (dist > range && dist > 0.001f)
+        {
+            proposed = feet + delta / dist * range;
+            clamped = true;
+        }
         var space = _owner.GetWorld3D().DirectSpaceState;
         var ex = AimExclude();
-        var shape = new CapsuleShape3D { Radius = Constants.CapsuleRadius * 0.9f, Height = Constants.CapsuleHeight * 0.9f };
-        Vector3 walkTo = new Vector3(dest.X, feet.Y, dest.Z);
-        var landed = WalkCapsule(space, ex, shape, feet, walkTo, out bool blocked);
-        LastTravelBlocked = blocked;
-        if (lookedAtFloor && !blocked && Flat(landed - walkTo).Length() < 0.4f)
-            landed.Y = dest.Y;
-        if (blocked && feet.DistanceTo(landed) < 0.12f)
-            return new AimLanding { Point = landed, Mark = "invalid", WillMove = false };
+        var shape = new CapsuleShape3D { Radius = radius * 0.9f, Height = height * 0.9f };
+        var landed = FitClear(space, ex, shape, height, feet, proposed, out bool pulled);
+        LastTravelBlocked = pulled;
+        if (feet.DistanceTo(landed) < 0.12f)
+            return DescribeLanding(space, ex, feet, "invalid", false, surfaceN);
         string mark = "valid";
-        if (outOfRange) mark = "out of range";
-        else if (blocked || Flat(landed - walkTo).Length() > 0.45f) mark = "obstructed";
-        return new AimLanding { Point = landed, Mark = mark, WillMove = true };
+        if (pulled && proposed.DistanceTo(landed) > 0.45f) mark = "obstructed";
+        else if (clamped) mark = "out of range";
+        return DescribeLanding(space, ex, landed, mark, true, surfaceN);
+    }
+
+    void BodyCapsule(out float radius, out float height)
+    {
+        radius = Constants.CapsuleRadius;
+        height = Constants.CapsuleHeight;
+        var node = _owner?.GetNodeOrNull<CollisionShape3D>("CollisionShape3D");
+        if (node?.Shape is CapsuleShape3D cap && cap.Height > 0.3f && cap.Radius > 0.05f)
+        {
+            radius = cap.Radius;
+            height = cap.Height;
+        }
+    }
+
+    /// <summary>Steps back toward the body until the capsule fits. Does not search downward for a floor.</summary>
+    Vector3 FitClear(PhysicsDirectSpaceState3D space, Godot.Collections.Array<Rid> ex, CapsuleShape3D shape, float height, Vector3 from, Vector3 proposed, out bool pulled)
+    {
+        if (FeetClear(space, ex, shape, height, proposed)) { pulled = false; return proposed; }
+        pulled = true;
+        float total = from.DistanceTo(proposed);
+        if (total < 0.05f) return from;
+        var dir = (proposed - from) / total;
+        const float step = 0.2f;
+        for (float back = step; back < total; back += step)
+        {
+            var p = proposed - dir * back;
+            if (FeetClear(space, ex, shape, height, p)) return p;
+        }
+        return from;
+    }
+
+    bool FeetClear(PhysicsDirectSpaceState3D space, Godot.Collections.Array<Rid> ex, CapsuleShape3D shape, float height, Vector3 feet)
+    {
+        var sq = new PhysicsShapeQueryParameters3D
+        {
+            Shape = shape,
+            Transform = new Transform3D(Basis.Identity, feet + Vector3.Up * (height * 0.5f + 0.04f)),
+            Exclude = ex,
+        };
+        return space.IntersectShape(sq, 1).Count == 0;
+    }
+
+    /// <summary>Support is a short probe under the feet. The longer probe only feeds the air drop line.</summary>
+    AimLanding DescribeLanding(PhysicsDirectSpaceState3D space, Godot.Collections.Array<Rid> ex, Vector3 point, string mark, bool will, Vector3 surfaceN)
+    {
+        bool supported = false;
+        Vector3 supportN = Vector3.Up;
+        var probe = PhysicsRayQueryParameters3D.Create(point + Vector3.Up * 0.12f, point + Vector3.Down * 0.2f);
+        probe.Exclude = ex;
+        var near = space.IntersectRay(probe);
+        if (near.Count > 0)
+        {
+            var n = (Vector3)near["normal"];
+            if (n.Y > 0.55f) { supported = true; supportN = n.Normalized(); }
+        }
+        if (mark == "valid" && !supported) mark = "air";
+        bool hasGround = false;
+        Vector3 ground = point;
+        Vector3 groundN = Vector3.Up;
+        bool wantDot = mark == "air" || (mark == "out of range" && !supported);
+        if (wantDot)
+        {
+            var far = PhysicsRayQueryParameters3D.Create(point + Vector3.Up * 0.2f, point + Vector3.Down * 40f);
+            far.Exclude = ex;
+            var hit = space.IntersectRay(far);
+            if (hit.Count > 0)
+            {
+                var n = (Vector3)hit["normal"];
+                var at = (Vector3)hit["position"];
+                if (n.Y > 0.55f && at.Y < point.Y - 0.25f)
+                {
+                    hasGround = true;
+                    groundN = n.Normalized();
+                    ground = at + groundN * 0.02f;
+                }
+            }
+        }
+        return new AimLanding
+        {
+            Point = point,
+            Mark = mark,
+            WillMove = will,
+            Supported = supported && mark != "air",
+            HasGround = hasGround,
+            GroundPoint = ground,
+            GroundNormal = groundN,
+            SurfaceNormal = supported ? supportN : surfaceN.LengthSquared() > 0.01f ? surfaceN.Normalized() : Vector3.Up,
+        };
     }
 
     Vector3 WalkCapsule(PhysicsDirectSpaceState3D space, Godot.Collections.Array<Rid> ex, CapsuleShape3D shape, Vector3 from, Vector3 to, out bool blocked)
@@ -1271,49 +1392,48 @@ public partial class PolarityCaster : Node
         return space.IntersectShape(sq, 1).Count == 0;
     }
 
+    const float MarkerDiameter = 0.96f; // art size, about a capsule-and-a-half. Not a range or a cost.
+
+    static StandardMaterial3D MarkerMat(Texture2D tex) => new()
+    {
+        ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+        Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+        AlbedoTexture = tex,
+        AlbedoColor = Colors.White,
+        TextureFilter = BaseMaterial3D.TextureFilterEnum.Linear,
+        CullMode = BaseMaterial3D.CullModeEnum.Disabled,
+        DepthDrawMode = BaseMaterial3D.DepthDrawModeEnum.Disabled,
+    };
+
     void BuildAimMarker()
     {
-        var mat = new StandardMaterial3D
-        {
-            AlbedoColor = new Color(0.96f, 0.9f, 0.72f, 0.92f),
-            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
-            CullMode = BaseMaterial3D.CullModeEnum.Disabled,
-        };
+        _texGround = GD.Load<Texture2D>("res://textures/v72/markers/tp_marker_ground_512.png");
+        _texAir = GD.Load<Texture2D>("res://textures/v72/markers/tp_marker_air_512.png");
+        _texBlocked = GD.Load<Texture2D>("res://textures/v72/markers/tp_marker_blocked_512.png");
+        var dropTex = GD.Load<Texture2D>("res://textures/v72/markers/tp_air_dropline_512.png");
+        _matPlate = MarkerMat(_texGround);
+        _matDrop = MarkerMat(dropTex);
         _aimMark = new Node3D { Name = "AimMarker", TopLevel = true, Visible = false };
         AddChild(_aimMark);
-        _aimRing = new MeshInstance3D
+        _aimPlate = new MeshInstance3D
         {
-            Mesh = new TorusMesh { InnerRadius = 0.42f, OuterRadius = 0.55f, Rings = 24, RingSegments = 8 },
-            MaterialOverride = mat,
-            RotationDegrees = new Vector3(90, 0, 0),
+            Name = "Plate",
+            Mesh = new QuadMesh { Size = new Vector2(MarkerDiameter, MarkerDiameter) },
+            MaterialOverride = _matPlate,
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            GIMode = GeometryInstance3D.GIModeEnum.Disabled,
         };
-        _aimGap = new MeshInstance3D
+        _aimDrop = new MeshInstance3D
         {
-            Mesh = new BoxMesh { Size = new Vector3(0.22f, 0.08f, 0.22f) },
-            MaterialOverride = mat,
-            Position = new Vector3(0.48f, 0.06f, 0f),
+            Name = "DropLine",
+            Mesh = new QuadMesh { Size = new Vector2(0.2f, 1f) },
+            MaterialOverride = _matDrop,
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            GIMode = GeometryInstance3D.GIModeEnum.Disabled,
+            Visible = false,
         };
-        _aimCrossA = new MeshInstance3D
-        {
-            Mesh = new BoxMesh { Size = new Vector3(0.9f, 0.06f, 0.08f) },
-            MaterialOverride = mat,
-            RotationDegrees = new Vector3(0, 45, 0),
-            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-        };
-        _aimCrossB = new MeshInstance3D
-        {
-            Mesh = new BoxMesh { Size = new Vector3(0.9f, 0.06f, 0.08f) },
-            MaterialOverride = mat,
-            RotationDegrees = new Vector3(0, -45, 0),
-            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-        };
-        _aimMark.AddChild(_aimRing);
-        _aimMark.AddChild(_aimGap);
-        _aimMark.AddChild(_aimCrossA);
-        _aimMark.AddChild(_aimCrossB);
+        _aimMark.AddChild(_aimPlate);
+        _aimMark.AddChild(_aimDrop);
     }
 
     void UpdateAimPreview()
@@ -1328,22 +1448,77 @@ public partial class PolarityCaster : Node
         AimPreviewVisible = true;
         AimPreviewPoint = land.Point;
         AimPreviewMark = land.Mark;
+        AimPreviewSupported = land.Supported;
+        AimPreviewHasGround = land.HasGround;
+        AimPreviewGround = land.GroundPoint;
         _aimMark.Visible = true;
-        _aimMark.GlobalPosition = land.Point + Vector3.Up * 0.06f;
-        bool ring = land.Mark is "valid" or "out of range";
-        bool hollow = land.Mark == "out of range";
-        bool cross = land.Mark is "obstructed" or "invalid";
-        _aimRing.Visible = ring;
-        _aimRing.Scale = hollow ? new Vector3(0.55f, 0.55f, 0.55f) : Vector3.One;
-        _aimGap.Visible = hollow;
-        _aimCrossA.Visible = cross;
-        _aimCrossB.Visible = cross;
+        bool blocked = land.Mark is "obstructed" or "invalid";
+        bool air = !blocked && (land.Mark == "air" || !land.Supported);
+        var tex = blocked ? _texBlocked : air ? _texAir : _texGround;
+        if (_matPlate != null && tex != null && _matPlate.AlbedoTexture != tex) _matPlate.AlbedoTexture = tex;
+        float scale = land.Mark == "out of range" ? 0.55f : 1f;
+        BodyCapsule(out _, out float height);
+        var cam = _camera?.Invoke();
+        Vector3 plateAt;
+        if (air || blocked)
+        {
+            plateAt = land.Point + Vector3.Up * (height * 0.5f);
+            FaceCamera(_aimPlate, plateAt, cam, scale);
+        }
+        else
+        {
+            var n = land.SurfaceNormal.LengthSquared() > 0.5f ? land.SurfaceNormal.Normalized() : Vector3.Up;
+            plateAt = land.Point + n * 0.02f;
+            LayFlat(_aimPlate, plateAt, n, scale);
+        }
+        bool showDrop = air && land.HasGround && land.GroundPoint.Y < plateAt.Y - 0.3f;
+        _aimDrop.Visible = showDrop;
+        if (showDrop)
+        {
+            var b = land.GroundPoint;
+            float span = plateAt.DistanceTo(b);
+            _aimDrop.Mesh = new QuadMesh { Size = new Vector2(span * (128f / 512f), span) };
+            FaceVertical(_aimDrop, (plateAt + b) * 0.5f, cam);
+        }
+    }
+
+    static void FaceCamera(MeshInstance3D mesh, Vector3 at, Camera3D cam, float scale)
+    {
+        var z = cam != null ? cam.GlobalPosition - at : Vector3.Back;
+        if (z.LengthSquared() < 0.0001f) z = Vector3.Back;
+        z = z.Normalized();
+        var hint = Mathf.Abs(z.Dot(Vector3.Up)) > 0.95f ? Vector3.Forward : Vector3.Up;
+        var x = hint.Cross(z).Normalized();
+        var y = z.Cross(x).Normalized();
+        mesh.GlobalTransform = new Transform3D(new Basis(x, y, z).Scaled(Vector3.One * scale), at);
+    }
+
+    static void LayFlat(MeshInstance3D mesh, Vector3 at, Vector3 normal, float scale)
+    {
+        var n = normal.Normalized();
+        var hint = Mathf.Abs(n.Dot(Vector3.Forward)) > 0.9f ? Vector3.Right : Vector3.Forward;
+        var x = hint.Cross(n).Normalized();
+        var y = n.Cross(x).Normalized();
+        mesh.GlobalTransform = new Transform3D(new Basis(x, y, n).Scaled(Vector3.One * scale), at);
+    }
+
+    static void FaceVertical(MeshInstance3D mesh, Vector3 mid, Camera3D cam)
+    {
+        Vector3 to = cam != null ? cam.GlobalPosition - mid : Vector3.Forward;
+        to.Y = 0f;
+        if (to.LengthSquared() < 0.0001f) to = Vector3.Forward;
+        var z = to.Normalized();
+        var x = Vector3.Up.Cross(z).Normalized();
+        mesh.GlobalTransform = new Transform3D(new Basis(x, Vector3.Up, z), mid);
     }
 
     void HideAimMarker()
     {
         AimPreviewVisible = false;
         AimPreviewMark = "";
+        AimPreviewSupported = false;
+        AimPreviewHasGround = false;
+        if (_aimDrop != null) _aimDrop.Visible = false;
         if (_aimMark != null) _aimMark.Visible = false;
     }
 

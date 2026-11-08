@@ -274,14 +274,15 @@ public partial class CoreLoopTest
         Input.ActionPress(InputActions.HandLeft);
         Input.ActionPress(InputActions.HandRight);
         await Frames(110);
-        bool previewOn = c.AimPreviewVisible && (c.AimPreviewMark == "obstructed" || c.AimPreviewMark == "invalid" || c.AimPreviewMark == "valid");
+        bool previewOn = c.AimPreviewVisible && c.AimPreviewMark is "obstructed" or "invalid" or "valid" or "air";
         var shown = c.AimPreviewPoint;
+        var hitY = c.LastEyeHit.Y;
         var from = P.GlobalPosition;
         Input.ActionRelease(InputActions.HandRight);
         await Frames(14);
         bool same = c.LastComboName == "Aimed teleport" && (c.LastTeleportTo - shown).Length() < 0.75f
                     && c.LastTeleportTo.Z < from.Z - 0.8f && c.LastTeleportTo.Z > 2.15f
-                    && Mathf.Abs(shown.Y - from.Y) < 0.5f;
+                    && shown.Y < hitY - 0.3f && shown.Y < 1.3f;
         Input.ActionRelease(InputActions.HandLeft);
         wall.QueueFree();
         await Frames(3);
