@@ -1,6 +1,7 @@
 using System.Threading.Tasks;
 using Godot;
 using Remiris.Core;
+using Remiris.UI;
 using Remiris.Field;
 using Remiris.Player;
 using Remiris.Shared;
@@ -206,16 +207,6 @@ public partial class ScreenshotDirector
         Input.ActionRelease(InputActions.HandRight);
         P.Caster.AbortCast();
         roof.QueueFree();
-        P.Movement.Teleport(Remiris.Debugging.TestRoom.SetupPad, 0f);
-        P.Cam?.Camera?.MakeCurrent();
-        for (int i = 0; i < 4; i++) await ToSignal(P.GetTree(), SceneTree.SignalName.ProcessFrame);
-        SaveBoth(Grab(), "v72_main_playercam_test_room.png");
-        var room = _main.GetNode<Remiris.Debugging.TestRoom>("TestRoom");
-        room.OpenPanel();
-        for (int i = 0; i < 4; i++) await ToSignal(P.GetTree(), SceneTree.SignalName.ProcessFrame);
-        SaveBoth(Grab(), "v72_main_playercam_test_room_panel.png");
-        GD.Print($"[v72-shot] room={room.CurrentId} panel={Remiris.Debugging.TestRoomPanel.IsOpen}");
-        room.Panel.Close();
         P.DebugUi.ToggleGodmode();
         P.DebugUi.Toggle();
         for (int i = 0; i < 4; i++) await ToSignal(P.GetTree(), SceneTree.SignalName.ProcessFrame);
@@ -223,6 +214,25 @@ public partial class ScreenshotDirector
         GD.Print($"[v72-shot] godmode={DebugSettings.GodmodePreset} adult={P.ChildMode == false} label={P.DebugUi.Buttons["godmode"].Text}");
         P.DebugUi.ToggleGodmode();
         P.DebugUi.Toggle();
+        P.HelpVisible = false;
+        if (P.Hud != null)
+        {
+            P.Hud.SetProcess(false);
+            foreach (var child in P.Hud.GetChildren())
+                if (child is CanvasItem item) item.Visible = false;
+        }
+        TitleScreen.DryRun = true;
+        SceneSwitcher.DryRun = true;
+        var title = GD.Load<PackedScene>(SceneSwitcher.TitlePath).Instantiate<TitleScreen>();
+        AddChild(title);
+        for (int i = 0; i < 6; i++) await ToSignal(P.GetTree(), SceneTree.SignalName.ProcessFrame);
+        SaveBoth(Grab(), "v72_main_playercam_title_menu.png");
+        title.TestGrounds?.GrabFocus();
+        Remiris.Debugging.TestRoom.CaptureShot = "v72_main_playercam_menu_room.png";
+        TitleScreen.DryRun = false;
+        SceneSwitcher.DryRun = false;
+        title.TestGrounds?.EmitSignal(Godot.BaseButton.SignalName.Pressed);
+        GD.Print($"[v72-shot] menu request={title.LastRequest} path={SceneSwitcher.Instance?.LastRequested}");
     }
 
     async Task V70CircleShots()

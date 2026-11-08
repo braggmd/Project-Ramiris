@@ -41,7 +41,7 @@ public partial class CoreLoopTest
             $"plates={found}/17 readme={readme}", "debug");
 
         // Spawn Muster Yard (stations live here, not on main.tscn)
-        var room = GD.Load<PackedScene>(SceneSwitcher.TestGroundsPath).Instantiate<Node3D>();
+        var room = GD.Load<PackedScene>(DebugRoom.ScenePath).Instantiate<Node3D>();
         var holder = new Node3D { Name = "V625DressHolder" };
         AddChild(holder); holder.Position = new Vector3(700f, 0f, 700f);
         holder.AddChild(room); await Frames(8);

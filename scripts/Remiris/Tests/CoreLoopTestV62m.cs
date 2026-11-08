@@ -128,38 +128,66 @@ public partial class CoreLoopTest
 
 public partial class CoreLoopTest
 {
-    /// <summary>v6.2.1 (Oriid t97u) Test Grounds entry on the title and pause menus -> DebugRoom hub, Quit to Title back.</summary>
+    /// <summary>Title and pause TEST GROUNDS open the enclosed room, not the 40 m Debug Room. Quit to Title comes back.</summary>
     async Task V62MenuTests()
     {
         UI.TitleScreen.DryRun = true; SceneSwitcher.DryRun = true;
         var title = GD.Load<PackedScene>(SceneSwitcher.TitlePath).Instantiate<UI.TitleScreen>();
         AddChild(title); await Frames(4);
         int r0 = SceneSwitcher.TestGroundsRequests;
+        bool others = title.NewGame != null && title.Continue != null && title.Load != null && title.Settings != null && title.Quit != null
+                      && title.NewGame.Visible && title.Settings.Visible && title.Quit.Visible;
         bool hasEntry = title.TestGrounds != null && title.TestGrounds.Text.ToUpper().Contains("TEST GROUNDS") && title.TestGrounds.Visible && !title.TestGrounds.Disabled;
         title.TestGrounds?.EmitSignal(Godot.BaseButton.SignalName.Pressed); await Frames(2);
         bool titleGo = title.LastRequest == "testgrounds" && SceneSwitcher.TestGroundsRequests == r0 + 1
-                       && SceneSwitcher.Instance?.LastRequested == SceneSwitcher.TestGroundsPath && SceneSwitcher.TestGroundsPath == Remiris.Debugging.DebugRoom.ScenePath
-                       && UI.DebugMenu.PendingCheckpoint == "Checkpoint_DbgHub";
+                       && SceneSwitcher.Instance?.LastRequested == SceneSwitcher.TestGroundsPath
+                       && SceneSwitcher.TestGroundsPath == SceneSwitcher.YardPath
+                       && SceneSwitcher.TestGroundsPath != Remiris.Debugging.DebugRoom.ScenePath
+                       && UI.DebugMenu.PendingCheckpoint == null;
         title.QueueFree(); await Frames(2);
         bool pauseEntry = P.PauseUi.TestGrounds != null && P.PauseUi.TestGrounds.Text.ToUpper().Contains("TEST GROUNDS");
         P.PauseUi.Open(); await Frames(2);
         P.PauseUi.TestGrounds?.EmitSignal(Godot.BaseButton.SignalName.Pressed); await Frames(2);
         bool pauseGo = SceneSwitcher.TestGroundsRequests == r0 + 2 && !P.PauseUi.IsOpen && !GetTree().Paused && SceneSwitcher.Instance?.LastRequested == SceneSwitcher.TestGroundsPath;
-        // "load" it: the DebugRoom with its own player consumes the pending checkpoint and lands on the hub
+        bool keep = Remiris.Debugging.TestRoom.KeepLegacy;
+        Remiris.Debugging.TestRoom.KeepLegacy = false;
         var room = GD.Load<PackedScene>(SceneSwitcher.TestGroundsPath).Instantiate<Node3D>();
         var holder = new Node3D(); AddChild(holder); holder.Position = new Vector3(400f, 0f, 400f);
         holder.AddChild(room); await Frames(8);
+        var map = room.GetNodeOrNull<Remiris.Debugging.TestRoom>("TestRoom");
         var rp = room.GetNodeOrNull<Remiris.Player.PlayerController>("Player");
-        var hub = room.FindChild("Checkpoint_DbgHub", true, false) as Node3D;
-        float dist = rp != null && hub != null ? new Vector3(rp.GlobalPosition.X - hub.GlobalPosition.X, 0f, rp.GlobalPosition.Z - hub.GlobalPosition.Z).Length() : 99f;
-        bool landed = dist < 1.0f && UI.DebugMenu.PendingCheckpoint == null;
-        // back: Quit to Title from the room's pause menu
+        var kiosk = map?.GetNodeOrNull<Node3D>("AreaKiosk");
+        float dist = rp != null ? rp.GlobalPosition.DistanceTo(map.GlobalPosition + Remiris.Debugging.TestRoom.SetupPad) : 99f;
+        // SetupPad is local to the room's parent offset. The player is teleported in world space to the pad constant,
+        // while the holder is at (400,0,400). PlacePlayer uses GlobalPosition = SetupPad, so the body is at the constant, not holder+pad.
+        dist = rp != null ? rp.GlobalPosition.DistanceTo(Remiris.Debugging.TestRoom.SetupPad) : 99f;
+        bool shell = map?.GetNodeOrNull("Shell/RoomCeiling") != null && map.GetNodeOrNull("Shell/RoomFloor") != null;
+        P.SetPhysicsProcess(false);
+        Input.ActionRelease(InputActions.Use);
+        await Frames(1);
+        Input.ActionPress(InputActions.Use);
+        await Frames(2);
+        bool kioskOpen = Remiris.Debugging.TestRoomPanel.IsOpen && map != null && map.CurrentId == "empty";
+        Input.ActionRelease(InputActions.Use);
+        map?.Panel?.Close();
+        await Frames(1);
+        P.SetPhysicsProcess(true);
+        bool landed = dist < 1.5f && map != null && map.CurrentId == "empty" && kiosk != null && rp != null && map.NearKiosk(rp.GlobalPosition)
+                      && kioskOpen && UI.DebugMenu.PendingCheckpoint == null && shell;
         bool back = false;
         if (rp != null) { rp.PauseUi.Open(); await Frames(2); rp.PauseUi.DoQuitToTitle(); await Frames(2); back = SceneSwitcher.Instance?.LastRequested == SceneSwitcher.TitlePath && !rp.PauseUi.IsOpen; }
         holder.QueueFree(); await Frames(3);
+        var again = GD.Load<PackedScene>(SceneSwitcher.TestGroundsPath).Instantiate<Node3D>();
+        var holder2 = new Node3D(); AddChild(holder2); holder2.AddChild(again); await Frames(6);
+        var map2 = again.GetNodeOrNull<Remiris.Debugging.TestRoom>("TestRoom");
+        var rp2 = again.GetNodeOrNull<Remiris.Player.PlayerController>("Player");
+        bool reentry = map2 != null && map2.CurrentId == "empty" && map2.GetNodeOrNull("Config_combat") == null
+                       && rp2 != null && rp2.GlobalPosition.DistanceTo(Remiris.Debugging.TestRoom.SetupPad) < 1.5f;
+        holder2.QueueFree(); await Frames(2);
+        Remiris.Debugging.TestRoom.KeepLegacy = keep;
         UI.TitleScreen.DryRun = false; SceneSwitcher.DryRun = false; UI.DebugMenu.PendingCheckpoint = null; GetTree().Paused = false;
-        Check(hasEntry && titleGo && pauseEntry && pauseGo && landed && back,
-            "v6.2.1 (Oriid t97u) TEST GROUNDS on the title and pause menus loads the Muster Yard / DebugRoom (SceneSwitcher.TestGroundsPath) at Checkpoint_DbgHub; Quit to Title returns",
-            $"title entry={hasEntry} go={titleGo}; pause entry={pauseEntry} go={pauseGo}; landed {dist:0.00} m from hub={landed}; back to title={back}", "debug");
+        Check(others && hasEntry && titleGo && pauseEntry && pauseGo && landed && back && reentry,
+            "v7.2 TEST GROUNDS on the title and pause menus opens the enclosed test room at the setup pad. Quit to Title returns. The other title entries stay",
+            $"others={others} title={hasEntry}/{titleGo} pause={pauseEntry}/{pauseGo} landed={landed} dist={dist:0.00} kiosk={kioskOpen} back={back} reentry={reentry}", "debug");
     }
 }

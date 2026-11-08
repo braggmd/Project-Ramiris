@@ -12,10 +12,8 @@ public partial class SceneSwitcher : Node
     public const string PlazaPath = "res://scenes/lumen_ring_plaza.tscn";
     public const string YardPath = "res://scenes/main.tscn";
     public const string TitlePath = "res://scenes/title.tscn";   // v5.6 main scene: title screen (Dawn of Romance)
-    /// <summary>v6.2.1 (Oriid t97u / t101u) "Test Grounds" menu entry. ONE constant: DebugRoom scene, which now builds the
-    /// Muster Yard districts around the phase-1 hub/duel anchors. Swap this path only if the Muster Yard ever moves scenes.</summary>
-    public const string TestGroundsPath = Remiris.Debugging.DebugRoom.ScenePath;
-    public const string TestGroundsCheckpoint = "Checkpoint_DbgHub";
+    /// <summary>Title and pause "TEST GROUNDS". The enclosed 300 m room on the yard scene. The 40 m Muster Yard stays at DebugRoom.ScenePath for its own checks.</summary>
+    public const string TestGroundsPath = YardPath;
     /// <summary>Tests: record the requested scene instead of changing it.</summary>
     public static bool DryRun;
     public static int TestGroundsRequests { get; private set; }
@@ -56,11 +54,11 @@ public partial class SceneSwitcher : Node
     public static string PathFor(string action) => action == InputActions.LoadPlaza ? PlazaPath : action == InputActions.LoadTestYard ? YardPath : null;
 
     /// <summary>v5.6 Quit to Title.</summary>
-    /// <summary>v6.2.1: Test Grounds (title + pause menu) = the same path as F2 -> Debug Room, landing on the hub.</summary>
+    /// <summary>Title and pause TEST GROUNDS open the enclosed test room. They do not load the old 40 m Debug Room.</summary>
     public static void GoTestGrounds(SceneTree tree)
     {
         TestGroundsRequests++;
-        Remiris.UI.DebugMenu.PendingCheckpoint = TestGroundsCheckpoint;
+        Remiris.UI.DebugMenu.PendingCheckpoint = null;
         if (Instance != null) Instance.Load(TestGroundsPath); else if (!DryRun) tree.ChangeSceneToFile(TestGroundsPath);
     }
 

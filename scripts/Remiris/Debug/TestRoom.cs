@@ -21,7 +21,7 @@ public partial class TestRoom : Node3D
     public const float Half = Inner * 0.5f;
     public static bool KeepLegacy { get; set; }
 
-    public static readonly Vector3 SetupPad = new(6f, 0.05f, -128f);
+    public static readonly Vector3 SetupPad = new(0f, 0.05f, -132f);
     public static readonly Vector3 KioskAt = new(0f, 0f, -135f);
 
     public string CurrentId { get; private set; } = "empty";
@@ -30,6 +30,8 @@ public partial class TestRoom : Node3D
     public int SpawnedBodies { get; private set; }
     public TestRoomPanel Panel { get; private set; }
     public static TestRoom Live { get; private set; }
+    /// <summary>Screenshot runs set this before the title button changes scene. The fresh room writes that PNG and stops.</summary>
+    public static string CaptureShot;
 
     Node3D _config;
     PlayerController _player;
@@ -51,10 +53,55 @@ public partial class TestRoom : Node3D
         BuildKiosk();
         ParkLegacy();
         PlacePlayer(SetupPad, 0f);
+        if (!string.IsNullOrEmpty(CaptureShot))
+            Callable.From(CaptureArrival).CallDeferred();
     }
+
+    async void CaptureArrival()
+    {
+        var name = CaptureShot;
+        CaptureShot = null;
+        if (string.IsNullOrEmpty(name)) return;
+        DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
+        DisplayServer.WindowSetSize(new Vector2I(1280, 720));
+        if (GetWindow() != null) GetWindow().Size = new Vector2I(1280, 720);
+        for (int i = 0; i < 8; i++)
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        if (_player != null) _player.HelpVisible = false;
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        _player?.Cam?.Camera?.MakeCurrent();
+        RenderingServer.ForceDraw();
+        var img = GetViewport().GetTexture().GetImage();
+        DirAccess.MakeDirRecursiveAbsolute("/opt/cursor/artifacts");
+        DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath("res://screenshots"));
+        img.SavePng("/opt/cursor/artifacts/" + name);
+        img.SavePng(ProjectSettings.GlobalizePath("res://screenshots/" + name));
+        GD.Print($"[v72-shot] arrived id={CurrentId} pos={_player?.GlobalPosition} near={(_player != null && NearKiosk(_player.GlobalPosition))} ceiling={GetNodeOrNull("Shell/RoomCeiling") != null}");
+        if (_player != null && NearKiosk(_player.GlobalPosition))
+        {
+            Input.ActionRelease(InputActions.Use);
+            await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+            Input.ActionPress(InputActions.Use);
+            await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+            GD.Print($"[v72-shot] use edge open={TestRoomPanel.IsOpen} held={Input.IsActionPressed(InputActions.Use)} pos={_player.GlobalPosition}");
+            for (int i = 0; i < 4; i++)
+                await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+            Input.ActionRelease(InputActions.Use);
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            RenderingServer.ForceDraw();
+            var panel = GetViewport().GetTexture().GetImage();
+            panel.SavePng("/opt/cursor/artifacts/v72_main_playercam_menu_room_panel.png");
+            panel.SavePng(ProjectSettings.GlobalizePath("res://screenshots/v72_main_playercam_menu_room_panel.png"));
+            GD.Print($"[v72-shot] kiosk panel={TestRoomPanel.IsOpen}");
+        }
+        GetTree().Quit();
+    }
+
+    public override void _ExitTree() { if (Live == this) Live = null; }
 
     public override void _PhysicsProcess(double _)
     {
+        if (Live == null || !IsInstanceValid(Live)) Live = this;
         if (_player == null || !IsInstanceValid(_player) || GetNodeOrNull("Shell") == null) return;
         var p = _player.GlobalPosition;
         bool outside = Mathf.Abs(p.X) > Half - 1f || Mathf.Abs(p.Z) > Half - 1f || p.Y > Inner - 1f;
