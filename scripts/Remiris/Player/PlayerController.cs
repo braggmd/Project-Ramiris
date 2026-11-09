@@ -13,6 +13,7 @@ using Remiris.Movement;
 using Remiris.Shared;
 using Remiris.UI;
 using Remiris.Tuning;
+using Remiris.World;
 
 namespace Remiris.Player;
 
@@ -797,6 +798,11 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             bool on = Lock.Toggle();   // v5.7: the kid can lock on too (same scheme)
             Post(on ? $"Locked on {Lock.Target.Name}" : was ? "Lock released" : "No target in view to lock");
         }
+        bool aquaHeld = Caster != null && (
+            (Held(InputActions.HandLeft) && Caster.CastPower(Hand.Left) == Polarity.Aqua)
+            || (Held(InputActions.HandRight) && Caster.CastPower(Hand.Right) == Polarity.Aqua));
+        Lock.PreferAllies = aquaHeld;
+        Lock.NpcMagnet = LiveTuning.Get("aqua.npc_magnet", Constants.AquaNpcMagnet);
         Lock.Tick(d);
         LockSwitchTick(d, blocked || wheel);
         if (Lock.Locked && !menu && !wheel && !DebugSettings.Noclip) SoftFace(Lock.Target, d);
@@ -1055,7 +1061,9 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         dir = dir.Normalized();
         float yaw = Mathf.Atan2(-dir.X, -dir.Z);
         float dy = Mathf.Wrap(yaw - Rotation.Y, -Mathf.Pi, Mathf.Pi);
-        float step = Constants.LockTurnRate * LiveTuning.LockMagnet * d;   // v6 magnet (PROTOTYPE strength)
+        float magnet = LiveTuning.LockMagnet;
+        if (Lock.PreferAllies && StatusHost.FindOn(t)?.IsAlly != true) magnet *= Lock.NpcMagnet;
+        float step = Constants.LockTurnRate * magnet * d;   // v6 magnet (PROTOTYPE strength). Aqua weakens it on non-allies.
         RotateY(Mathf.Clamp(dy, -step, step));
         float pitch = Mathf.Asin(Mathf.Clamp(dir.Y, -1f, 1f));
         Cam.AddPitch(Mathf.Clamp(pitch - Cam.Pitch, -step, step));

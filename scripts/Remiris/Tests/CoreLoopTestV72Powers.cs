@@ -34,8 +34,8 @@ public partial class CoreLoopTest
                        && CastMap.For(Polarity.Gravitational, CastMap.Slot.SingleHeavy) == CastMap.Effect.DrawLift
                        && CastMap.For(Polarity.Gravitational, CastMap.Slot.DualLight) == CastMap.Effect.DrawField
                        && CastMap.For(Polarity.Gravitational, CastMap.Slot.DualHeavy) == CastMap.Effect.DrawHeavyLift;
-        bool aquaPending = CastMap.For(Polarity.Aqua, CastMap.Slot.SingleLight) == CastMap.Effect.ExistingSolo
-                           && CastMap.For(Polarity.Aqua, CastMap.Slot.SingleHeavy) == CastMap.Effect.ExistingSolo
+        bool aquaPending = CastMap.For(Polarity.Aqua, CastMap.Slot.SingleLight) == CastMap.Effect.AquaStream
+                           && CastMap.For(Polarity.Aqua, CastMap.Slot.SingleHeavy) == CastMap.Effect.AquaStream
                            && CastMap.For(Polarity.Aqua, CastMap.Slot.DualLight) == CastMap.Effect.AquaHeal
                            && CastMap.For(Polarity.Aqua, CastMap.Slot.DualHeavy) == CastMap.Effect.AquaWall;
         bool othersPending = CastMap.For(Polarity.Kinetic, CastMap.Slot.DualLight) == CastMap.Effect.FrostBurst
@@ -47,7 +47,7 @@ public partial class CoreLoopTest
         bool costs = Constants.ChargeCostSingleLight == 2 && Constants.ChargeCostSingleHeavy == 3 && Constants.ChargeCostDualLight == 4
                      && Constants.ChargeCostDualHeavyMin == 6 && Constants.ChargeCostDualHeavyMax == 10;
         Check(dawn && pyreMap && drawMap && aquaPending && othersPending && costs,
-            "v7.4 Dawnlight's four casts stay. Pyre single is the fireball. Dual light is the heat wave and a full dual heavy is the mininuke. Draw has four own slots. Aqua light is the close heal and dual heavy is the water wall. Hoarfrost, Volt, and Thrum duals stay. Charge costs stay 2, 3, 4, and 6 to 10",
+            "v7.4 Dawnlight's four casts stay. Pyre single is the fireball. Dual light is the heat wave and a full dual heavy is the mininuke. Draw has four own slots. Aqua single is healing water, dual light is the water shield, and dual heavy is the bubble dome. Hoarfrost, Volt, and Thrum duals stay. Charge costs stay 2, 3, 4, and 6 to 10",
             $"dawn={dawn} pyre={pyreMap} draw={drawMap} aqua={aquaPending} others={othersPending} costs={costs}", "powers");
 
         var origin = new Vector3(0f, 0.4f, -50f);
@@ -221,102 +221,24 @@ public partial class CoreLoopTest
 
     async Task V73Aqua(Remiris.Field.PolarityCaster c)
     {
+        await Place(new Vector3(0f, 0.05f, -90f), 0f, 4);
         c.SetHands(Polarity.Aqua, Polarity.Aqua);
         P.Energy.DebugRefill();
-        P.Health.SetCurrent(40f);
-        var nearAlly = MakeDummy("AquaNear", P.GlobalPosition + new Vector3(1.2f, 0f, 0f), 60f);
-        nearAlly.IsAlly = true;
-        nearAlly.AddToGroup("ally");
-        var farAlly = MakeDummy("AquaFar", P.GlobalPosition + new Vector3(8f, 0f, 0f), 60f);
-        farAlly.IsAlly = true;
-        farAlly.AddToGroup("ally");
-        await Frames(3);
-        nearAlly.Health.SetCurrent(40f);
-        farAlly.Health.SetCurrent(40f);
-        float self0 = P.Health.Current, near0hp = nearAlly.Health.Current, far0 = farAlly.Health.Current;
-        P.AimAt(P.GlobalPosition + new Vector3(0f, 0.2f, 6f));
-        await Frames(2);
-        await HoldDual(20);
-        bool selfOnly = c.LastComboName == "Close heal" && P.Health.Current > self0 + 5f
-                        && Mathf.IsEqualApprox(nearAlly.Health.Current, near0hp, 0.1f)
-                        && Mathf.IsEqualApprox(farAlly.Health.Current, far0, 0.1f);
+        int casts = c.CastsFired;
+        int walls = AquaWall.All.Count;
+        await Cast(30);
+        bool noShot = c.CastsFired == casts && c.LastComboName == "Healing water" && !c.FlameActive && AquaWall.All.Count == walls;
+        if (P.Lock.Locked) P.Lock.Toggle();
+        await HoldDual(18);
+        var self = AquaWard.On(P);
+        bool selfWard = c.LastComboName == "Water shield" && self != null && c.LastMessage.Contains("on you") && AquaWall.All.Count == walls;
         Input.ActionRelease(InputActions.HandLeft);
         ReleaseAll();
+        if (self != null && GodotObject.IsInstanceValid(self)) self.QueueFree();
         await Frames(2);
-        P.Health.SetCurrent(55f);
-        nearAlly.Health.SetCurrent(40f);
-        P.AimAt(nearAlly.GlobalPosition + Vector3.Up * 0.9f);
-        await Frames(2);
-        await HoldDual(20);
-        bool oneAlly = c.LastComboName == "Close heal" && Mathf.IsEqualApprox(P.Health.Current, 55f, 0.1f)
-                       && nearAlly.Health.Current > 50f && Mathf.IsEqualApprox(farAlly.Health.Current, far0, 0.1f)
-                       && !c.LastMessage.Contains("WAVE");
-        Input.ActionRelease(InputActions.HandLeft);
-        ReleaseAll();
-        await AimFrom(P.GlobalPosition + new Vector3(0f, 0f, -6f), P.GlobalPosition + new Vector3(0f, 0.4f, 4f));
-        var wet = MakeProp("AquaWet", P.GlobalPosition + new Vector3(0f, 0.4f, 4f), 8f, MaterialKind.Timber);
-        await Frames(2);
-        await Cast(100);
-        bool douse = c.LastAbility == "aqua_douse" && c.LastComboName == "Existing cast";
-        Check(selfOnly && oneAlly && douse,
-            "v7.3 Aqua dual light heals one recipient: you, unless the aim is on a close ally. A second nearby ally is not healed. A single cast stays Douse",
-            $"self={selfOnly} ally={oneAlly} you={P.Health.Current:0} near={nearAlly.Health.Current:0} far={farAlly.Health.Current:0} douse={douse} ab={c.LastAbility}", "powers");
-
-        int before = AquaWall.All.Count;
-        await HoldDual(100);
-        var first = AquaWall.ForOwner(P);
-        if (first == null)
-        {
-            Check(false, "v7.3 The water wall sits ahead of the aim, blocks a hit that crosses it, lets a same-side hit through, replaces itself on recast, breaks when its durability is spent, and expires", "no wall", "powers");
-            return;
-        }
-        bool placed = first != null && AquaWall.All.Count == before + 1
-                      && first.GlobalPosition.DistanceTo(P.GlobalPosition) > 2f
-                      && first.GlobalPosition.DistanceTo(P.GlobalPosition) < Constants.AquaWallDistance + 1.5f;
-        var ahead = -first.GlobalBasis.Z; ahead.Y = 0f; ahead = ahead.LengthSquared() < 0.0001f ? Vector3.Forward : ahead.Normalized();
-        var foe = MakeDummy("AquaFoe", first.GlobalPosition + ahead * 1.6f + new Vector3(0f, -first.Height * 0.5f, 0f), 60f);
-        var beside = MakeDummy("AquaBeside", P.GlobalPosition + P.GlobalBasis.X * 1.2f, 60f);
-        await Frames(3);
-        float foeHp = foe.Health.Current, sideHp = beside.Health.Current, dura = first.Durability;
-        float blocked = foe.Health.Damage(25f, P);
-        float sameSide = beside.Health.Damage(25f, P);
-        bool gate = placed && blocked == 0f && foe.Health.Current == foeHp && first.Durability < dura - 10f
-                    && sameSide > 0f && beside.Health.Current < sideHp;
-        var oldId = first.GetInstanceId();
-        Input.ActionRelease(InputActions.HandLeft);
-        c.AbortCast();
-        ReleaseAll();
-        await Frames(2);
-        await HoldDual(100);
-        var second = AquaWall.ForOwner(P);
-        bool replaced = second != null && !GodotObject.IsInstanceValid(first) && second.GetInstanceId() != oldId && AquaWall.All.Count(w => w.Caster == P) == 1;
-        Input.ActionRelease(InputActions.HandLeft);
-        ReleaseAll();
-        LiveTuning.Set("aqua.wall_life", 0.4f, "test");
-        LiveTuning.Set("aqua.wall_durability", 10f, "test");
-        await HoldDual(100);
-        var brief = AquaWall.ForOwner(P);
-        if (brief != null)
-        {
-            var face = -brief.GlobalBasis.Z; face.Y = 0f; face = face.LengthSquared() < 0.0001f ? ahead : face.Normalized();
-            foe.GlobalPosition = brief.GlobalPosition + face * 1.6f + new Vector3(0f, -brief.Height * 0.5f, 0f);
-            await Frames(2);
-        }
-        float brokeHp = foe.Health.Current;
-        float brokeDura = brief != null && GodotObject.IsInstanceValid(brief) ? brief.Durability : -1f;
-        float broke = foe.Health.Damage(30f, P);
-        bool spent = brief == null || !GodotObject.IsInstanceValid(brief) || brief.Broken;
-        bool noLeak = broke == 0f && Mathf.IsEqualApprox(foe.Health.Current, brokeHp, 0.01f);
-        await Frames(40);
-        bool expired = AquaWall.ForOwner(P) == null;
-        float after = foe.Health.Damage(15f, P);
-        LiveTuning.Set("aqua.wall_life", Constants.AquaWallLife, "test");
-        LiveTuning.Set("aqua.wall_durability", Constants.AquaWallDurability, "test");
-        foreach (var w in AquaWall.All.ToArray()) if (GodotObject.IsInstanceValid(w)) w.QueueFree();
-        nearAlly.QueueFree(); farAlly.QueueFree(); wet.QueueFree(); foe.QueueFree(); beside.QueueFree();
-        Check(gate && replaced && spent && noLeak && expired && after > 0f,
-            "v7.3 The water wall sits ahead of the aim, blocks a hit that crosses it, lets a same-side hit through, replaces itself on recast, breaks when its durability is spent, and expires",
-            $"placed={placed} block={blocked:0} side={sameSide:0} replaced={replaced} dura={brokeDura:0} break={spent}/{noLeak} expired={expired} later={after:0}", "powers");
+        Check(noShot && selfWard,
+            "v7.4 Aqua single releases no projectile. With nobody locked, the water shield goes on you. The cast does not build a water wall",
+            $"shot={noShot} self={selfWard} name={c.LastComboName} msg={c.LastMessage} casts={c.CastsFired}/{casts}", "powers");
     }
 
     async Task HoldDual(int frames)

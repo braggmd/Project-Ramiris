@@ -38,9 +38,11 @@ public static class CastMap
         DrawHeavyLift,
         /// <summary>Pyre dual heavy at full combined charge. Explode, then implode. Replaces the 9 m fireball.</summary>
         PyreMassive,
-        /// <summary>Aqua light use. Close heal. Provisional slot, not a recovered SPL-versus-DPL ruling.</summary>
+        /// <summary>Aqua single. Healing water while charging. At 100% with no recent heal it becomes a stream.</summary>
+        AquaStream,
+        /// <summary>Aqua dual light. A personal bubble granted to the locked ally, or the caster.</summary>
         AquaHeal,
-        /// <summary>Aqua dual heavy. A stationary wall ahead of the aim.</summary>
+        /// <summary>Aqua dual heavy. An 8 m dome. Allies pass; enemies do not.</summary>
         AquaWall,
         /// <summary>Hoarfrost single. An ice shard. The polar opposite of the fireball.</summary>
         IceShard,
@@ -91,14 +93,11 @@ public static class CastMap
         }
         if (power == Polarity.Aqua)
         {
-            // Single casts stay Douse, the spray already in the game.
-            // Dual light is the close heal. That is a prototype slot for the confirmed light heal,
-            // so a light dual is not an offensive wave. Dual heavy is the forward wall.
             return slot switch
             {
                 Slot.DualLight => Effect.AquaHeal,
                 Slot.DualHeavy => Effect.AquaWall,
-                _ => Effect.ExistingSolo,
+                _ => Effect.AquaStream,
             };
         }
         if (power == Polarity.Kinetic)
@@ -139,8 +138,9 @@ public static class CastMap
         Effect.DrawField => "Draw field",
         Effect.DrawHeavyLift => "Draw heavy lift",
         Effect.PyreMassive => "Mininuke",
-        Effect.AquaHeal => "Close heal",
-        Effect.AquaWall => "Water wall",
+        Effect.AquaStream => "Healing water",
+        Effect.AquaHeal => "Water shield",
+        Effect.AquaWall => "Bubble dome",
         Effect.IceShard => "Ice shard",
         Effect.FrostBurst => "Range cold",
         Effect.DeepFreeze => "Frost mist",

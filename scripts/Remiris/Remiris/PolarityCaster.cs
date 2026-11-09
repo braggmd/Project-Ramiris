@@ -446,6 +446,7 @@ public partial class PolarityCaster : Node
         ChargeLedger.Tick(d, leftHeld, rightHeld);
         AdvanceAimRange(d);
         FocusTick(d, leftHeld, rightHeld);
+        TickAqua(d, leftHeld, rightHeld);
         TickPyre(d, leftHeld, rightHeld);
         TickDrawHold(d);
         RefreshCircleFill();

@@ -597,6 +597,7 @@ public partial class CoreLoopTest
         await V74Manager();
         await V74PowerDual();
         await V74Hoarfrost();
+        await V74Aqua();
     }
 
     async Task V72DummyReset()

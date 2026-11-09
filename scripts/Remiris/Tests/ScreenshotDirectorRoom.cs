@@ -5,6 +5,7 @@ using Remiris.Debugging;
 using Remiris.Field;
 using Remiris.Player;
 using Remiris.Shared;
+using Remiris.Tuning;
 using Remiris.World;
 
 namespace Remiris.Tests;
@@ -146,6 +147,99 @@ public partial class ScreenshotDirector
         SaveShot("v74_cold_wave.png");
         if (GodotObject.IsInstanceValid(wave)) wave.QueueFree();
         GD.Print($"[frost] shard scale={P.Caster.PyreBallScale(Hand.Right):0.00} heat={host?.Heat:0.00}");
+    }
+
+    async Task AquaShots()
+    {
+        Engine.PhysicsTicksPerSecond = 60;
+        Engine.MaxPhysicsStepsPerFrame = 1;
+        DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
+        DisplayServer.WindowSetSize(new Vector2I(1280, 720));
+        GetWindow().Size = new Vector2I(1280, 720);
+        _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
+        AddChild(_main);
+        P = _main.GetNode<PlayerController>("Player");
+        P.HelpVisible = false;
+        await Frames(6);
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.LeftHand);
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.RightHand);
+        P.Caster.AbortCast();
+        P.Caster.SetHands(Polarity.Aqua, Polarity.Aqua);
+        DebugSettings.UnlimitedPowers = true;
+        LiveTuning.Set("cast.single_cap", Constants.SingleChargeCap, "shot");
+        LiveTuning.Set("cast.dual_cap", Constants.DualChargeCap, "shot");
+        LiveTuning.Set("cast.dual_heavy_pool", Constants.DualHeavyPool, "shot");
+        P.Movement.Teleport(new Vector3(0f, 0.05f, -40f), 0f);
+        var ally = GD.Load<PackedScene>("res://scenes/dummy.tscn").Instantiate<TrainingDummy>();
+        ally.Name = "AquaShotAlly";
+        ally.IsAlly = true;
+        ally.Position = new Vector3(0f, 0.2f, -36.2f);
+        _main.AddChild(ally);
+        ally.AddToGroup("ally");
+        ally.Freeze = true;
+        P.AimAt(ally.GlobalPosition + Vector3.Up);
+        var cam = new Camera3D { Current = true };
+        _main.AddChild(cam);
+        cam.GlobalPosition = new Vector3(3.2f, 1.6f, -38.4f);
+        cam.LookAt(new Vector3(0.2f, 1.1f, -37.2f), Vector3.Up);
+        DirAccess.MakeDirRecursiveAbsolute("/opt/cursor/artifacts");
+        Input.ActionPress(InputActions.HandRight);
+        int glowFrames = 0;
+        while (P.Caster.ChargeFor(Hand.Right) < 0.4f && !P.Caster.FlameWater && glowFrames++ < 80)
+            await Frames(1);
+        SaveShot("v74_aqua_heal.png");
+        Input.ActionRelease(InputActions.HandRight);
+        P.Caster.AbortCast();
+        await Frames(8);
+        ally.GlobalPosition = new Vector3(14f, 0.2f, -18f);
+        P.AimAt(new Vector3(0f, 1.25f, -33f));
+        Input.ActionPress(InputActions.HandRight);
+        int guard = 0;
+        while (!P.Caster.FlameWater && guard++ < 260) await Frames(1);
+        await Frames(6);
+        cam.GlobalPosition = new Vector3(3.6f, 1.7f, -38.8f);
+        cam.LookAt(new Vector3(0.15f, 1.15f, -34.2f), Vector3.Up);
+        SaveShot("v74_aqua_hose.png");
+        Input.ActionRelease(InputActions.HandRight);
+        P.Caster.AbortCast();
+        await Frames(10);
+        ally.GlobalPosition = new Vector3(1.15f, 0.2f, -36.4f);
+        P.Lock.PreferAllies = true;
+        P.AimAt(ally.GlobalPosition + Vector3.Up);
+        P.Lock.Release("shot");
+        P.Lock.Acquire();
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(16);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(14);
+        cam.GlobalPosition = new Vector3(3.2f, 1.55f, -38.5f);
+        cam.LookAt(ally.GlobalPosition + Vector3.Up * 0.9f, Vector3.Up);
+        SaveShot("v74_aqua_ward.png");
+        Input.ActionRelease(InputActions.HandLeft);
+        P.Caster.AbortCast();
+        await Frames(8);
+        P.AimAt(new Vector3(0f, 1.2f, -32f));
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        for (int i = 0; i < 200; i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+        Input.ActionRelease(InputActions.HandRight);
+        for (int i = 0; i < 8; i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+        int heavy = 200;
+        AquaDome dome = null;
+        foreach (var node in _main.FindChildren("*", "Node3D", true, false))
+            if (node is AquaDome ad && GodotObject.IsInstanceValid(ad)) dome = ad;
+        if ((dome == null || !GodotObject.IsInstanceValid(dome)) && AquaDome.All.Count > 0)
+            foreach (var ad in AquaDome.All)
+                if (GodotObject.IsInstanceValid(ad)) dome = ad;
+        var domeAt = dome != null && GodotObject.IsInstanceValid(dome) ? dome.GlobalPosition : new Vector3(0f, 1f, -32f);
+        ally.GlobalPosition = domeAt + new Vector3(2f, 0f, 1f);
+        cam.GlobalPosition = domeAt + new Vector3(14f, 8f, 14f);
+        cam.LookAt(domeAt + Vector3.Up * 0.4f, Vector3.Up);
+        await Frames(4);
+        SaveShot("v74_aqua_dome.png");
+        Input.ActionRelease(InputActions.HandLeft);
+        GD.Print($"[aqua] glow={P.Caster.AquaGlowOn} hoseGuard={guard} ward={AquaWard.All.Count} heavyFrames={heavy} name={P.Caster.LastComboName} dome={dome != null} at={dome?.GlobalPosition} all={AquaDome.All.Count} r={dome?.Radius:0.0}");
     }
 
     async Task OriginShot()

@@ -8,6 +8,7 @@ using Remiris.Field;
 using Remiris.Items;
 using Remiris.Player;
 using Remiris.Shared;
+using Remiris.Tuning;
 using Remiris.World;
 
 namespace Remiris.Tests;
@@ -868,5 +869,193 @@ public partial class CoreLoopTest
         Check(grew && shard && under && splash && cap && mats && stoneHolds && froze && wetFrozen && offset && quenched && heavy,
             "v7.4 Hoarfrost mirrors Pyre. The ice shard grows and splashes cold above 80%. The frost thrower stops at 5 s. A cold wave chills by material, freezes what is wet, and cold offsets heat",
             $"grew={grew} {small:0.00}->{bigger:0.00} shard={shard} splash={under}/{splash} thrower={cap} ran={ran} metal={m?.Heat:0.00} stone={s?.Heat:0.00} wet={wetFrozen} offset={offset} quench={quenched} heavy={heavy}", "powers");
+    }
+
+    async Task V74Aqua()
+    {
+        ReleaseAll();
+        if (P.Embodied.Active) P.Embodied.Deactivate();
+        var c = P.Caster;
+        c.AbortCast();
+        c.StopFlame();
+        P.Lock.Release("aqua");
+        foreach (var w in AquaWard.All.ToArray()) if (GodotObject.IsInstanceValid(w)) w.QueueFree();
+        foreach (var d in AquaDome.All.ToArray()) if (GodotObject.IsInstanceValid(d)) d.QueueFree();
+        await Place(new Vector3(40f, 0.05f, -80f), 0f, 4);
+        c.SetHands(Polarity.Aqua, Polarity.Aqua);
+        DebugSettings.UnlimitedPowers = true;
+        P.Energy.DebugRefill();
+        bool chips = TagGroups.InGroup(TagGroups.Kind.Powers, new[] { "Aqua" }).Contains("Aqua")
+                     && TagGroups.InGroup(TagGroups.Kind.Effects, new[] { "Aqua" }).Contains("Aqua")
+                     && TagGroups.InGroup(TagGroups.Kind.Mechanics, new[] { "Aqua" }).Contains("Aqua")
+                     && LiveTuning.Get("aqua.heal_rate", -1f) > 0f
+                     && Mathf.IsEqualApprox(LiveTuning.Get("aqua.dome_radius", 0f), 8f)
+                     && Mathf.IsEqualApprox(LiveTuning.Get("aqua.ward_life", 0f), 7f)
+                     && Mathf.IsEqualApprox(LiveTuning.Get("aqua.ward_shield", 0f), 60f)
+                     && Mathf.IsEqualApprox(LiveTuning.Get("aqua.hose_gate", 0f), 2f);
+
+        var ally = MakeDummy("AquaHealAlly", P.GlobalPosition + new Vector3(0f, 0f, 4.2f), 60f);
+        ally.AddToGroup("ally");
+        ally.Freeze = true;
+        await Frames(3);
+        ally.Health.SetCurrent(50f);
+        P.AimAt(ally.GlobalPosition + Vector3.Up);
+        int casts = c.CastsFired;
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(36);
+        float apart = new Vector3(P.GlobalPosition.X - ally.GlobalPosition.X, 0f, P.GlobalPosition.Z - ally.GlobalPosition.Z).Length();
+        bool glow = c.AquaGlowOn && !c.FlameActive && c.CastsFired == casts && c.AquaPull > 1f && apart < 2.2f;
+        ally.GlobalPosition = P.GlobalPosition + new Vector3(0f, 0f, 1.5f);
+        ally.Health.SetCurrent(40f);
+        await Frames(30);
+        bool healed = ally.Health.Current > 44f && !c.FlameActive && c.LastHealTarget == ally && c.CastsFired == casts;
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(8);
+        bool released = c.CastsFired == casts && c.LastComboName == "Healing water" && !c.FlameWater;
+        Check(chips && glow && healed && released,
+            "v7.4 Aqua under 100% fires nothing. The hands glow, a nearby ally is pulled, and that ally is healed while in reach",
+            $"chips={chips} glow={glow} pull={c.AquaPull:0.00} apart={apart:0.00} hp={ally.Health.Current:0.0} released={released} name={c.LastComboName}", "powers");
+
+        ally.GlobalPosition = P.GlobalPosition + new Vector3(0f, 0f, 18f);
+        var soaked = MakeProp("AquaHose", P.GlobalPosition + new Vector3(0f, 0.8f, 4f), 8f, MaterialKind.Timber);
+        soaked.Freeze = true;
+        await Frames(3);
+        P.AimAt(soaked.GlobalPosition + Vector3.Up * 0.2f);
+        var hoseHost = StatusHost.FindOn(soaked);
+        float allyHp = ally.Health.Current;
+        Input.ActionPress(InputActions.HandRight);
+        int open = 0;
+        while (!c.FlameWater && open++ < 200) await Frames(1);
+        await Frames(8);
+        bool hose = c.FlameWater && open < 160 && hoseHost.Has(StatusIds.Wet) && ally.Health.Current >= allyHp - 0.1f;
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(6);
+
+        ally.GlobalPosition = P.GlobalPosition + new Vector3(0f, 0f, 1.4f);
+        ally.Health.SetCurrent(30f);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(150);
+        bool gated = !c.FlameWater && c.SecondsSinceAllyHeal < 1.2f;
+        int wait = 0;
+        while (!c.FlameWater && wait++ < 180) await Frames(1);
+        bool later = c.FlameWater && ally.Health.Current >= 30f;
+        Input.ActionRelease(InputActions.HandRight);
+        c.AbortCast();
+        ReleaseAll();
+        soaked.QueueFree();
+        Check(hose && gated && later,
+            "v7.4 The water stream starts at 100% only after 2 s without an ally heal. It wets and does not hurt the ally",
+            $"hose={hose} frames={open} wet={hoseHost?.Has(StatusIds.Wet)} gated={gated} since={c.SecondsSinceAllyHeal:0.00} later={later} wait={wait} ally={ally.Health.Current:0.0}", "powers");
+
+        var npc = MakeDummy("AquaNpc", P.GlobalPosition + new Vector3(0.4f, 0f, 7f), 60f);
+        npc.Freeze = true;
+        ally.GlobalPosition = P.GlobalPosition + new Vector3(-1.3f, 0f, 7.2f);
+        await Frames(3);
+        P.AimAt(npc.GlobalPosition + Vector3.Up);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(3);
+        P.Lock.Release("aqua");
+        bool prefer = P.Lock.PreferAllies && P.Lock.NpcMagnet < 0.7f;
+        P.Lock.Acquire();
+        bool allyFirst = prefer && P.Lock.Target == ally;
+        ally.GlobalPosition = P.GlobalPosition + new Vector3(0f, 0f, -12f);
+        await Frames(2);
+        P.Lock.Release("aqua");
+        P.AimAt(npc.GlobalPosition + Vector3.Up);
+        await Frames(2);
+        P.Lock.Acquire();
+        bool npcSecond = P.Lock.Target == npc;
+        ally.GlobalPosition = P.GlobalPosition + new Vector3(-1.3f, 0f, 7.2f);
+        await Frames(2);
+        P.Lock.Release("aqua");
+        P.AimAt(ally.GlobalPosition + Vector3.Up);
+        await Frames(2);
+        P.Lock.Acquire();
+        Input.ActionRelease(InputActions.HandRight);
+        ReleaseAll();
+        await Frames(4);
+        await HoldDual(16);
+        var ward = AquaWard.On(ally);
+        float shield = ward != null ? ward.Shield : -1f;
+        float expect = Constants.AquaWardShield * LiveTuning.Get("power.dual_damage", Constants.DualPowerDamage);
+        bool granted = c.LastComboName == "Water shield" && ward != null && P.Lock.Target == ally
+                       && Mathf.IsEqualApprox(shield, expect, 0.6f);
+        Input.ActionRelease(InputActions.HandLeft);
+        ReleaseAll();
+        ally.Health.SetCurrent(70f);
+        float hp0 = ally.Health.Current;
+        float chip = ally.Health.Damage(30f, P);
+        bool soakedHit = ward != null && chip == 0f && ally.Health.Current == hp0 && ward.Shield < shield - 20f && !ward.Splashed;
+        float broke = ally.Health.Damage(90f, P);
+        bool splash = broke == 0f && ally.Health.Current == hp0 && ward.Broken && ward.Splashed;
+        await Frames(2);
+        bool gone = AquaWard.On(ally) == null;
+
+        P.Lock.Release("aqua");
+        await HoldDual(16);
+        var timed = AquaWard.On(ally);
+        Input.ActionRelease(InputActions.HandLeft);
+        ReleaseAll();
+        await Frames(360);
+        bool holding = timed != null && GodotObject.IsInstanceValid(timed) && !timed.Splashed && timed.Age < 7f && timed.Age > 5f;
+        await Frames(120);
+        bool ended = timed == null || !GodotObject.IsInstanceValid(timed) || timed.Splashed;
+        Check(allyFirst && npcSecond && granted && soakedHit && splash && gone && holding && ended,
+            "v7.4 Aqua lock prefers an ally, then an NPC. The water shield heals, stops at 7 s or 60 shield HP, and splashes when it ends",
+            $"allyFirst={allyFirst} npc={npcSecond} magnet={P.Lock.NpcMagnet:0.00} shield={shield:0.0}/{expect:0.0} hit={soakedHit} splash={splash} gone={gone} hold={holding} age={timed?.Age:0.00} end={ended}", "powers");
+
+        foreach (var w in AquaWard.All.ToArray()) if (GodotObject.IsInstanceValid(w)) w.QueueFree();
+        await AimFrom(new Vector3(40f, 0.05f, -110f), new Vector3(40f, 1.2f, -100f));
+        c.SetHands(Polarity.Aqua, Polarity.Aqua);
+        int walls = AquaWall.All.Count;
+        await HoldDual(130);
+        var dome = AquaDome.All.LastOrDefault();
+        Input.ActionRelease(InputActions.HandLeft);
+        ReleaseAll();
+        if (dome == null)
+        {
+            ally.QueueFree();
+            npc.QueueFree();
+            Check(false, "v7.4 The bubble dome keeps allies and the player inside, pushes enemies out, heals, clears temperature, and splashes away at 7 s", $"no dome name={c.LastComboName}", "powers");
+            return;
+        }
+        bool placed = c.LastComboName == "Bubble dome" && Mathf.IsEqualApprox(dome.Radius, 8f, 0.05f) && AquaWall.All.Count == walls;
+        ally.GlobalPosition = dome.GlobalPosition + new Vector3(2f, 0f, 0f);
+        npc.GlobalPosition = dome.GlobalPosition + new Vector3(-1.2f, 0.4f, 0f);
+        var allyHost = StatusHost.FindOn(ally);
+        var npcHost = StatusHost.FindOn(npc);
+        allyHost.Apply(StatusIds.Burn);
+        allyHost.Apply(StatusIds.Frozen);
+        allyHost.AbsorbHeat(1f, 1f);
+        npcHost.Apply(StatusIds.Chilled);
+        npcHost.AbsorbCold(1f, 1f);
+        ally.Health.SetCurrent(40f);
+        float allyAt = ally.Health.Current;
+        var allySpot = ally.GlobalPosition;
+        P.Movement.Teleport(dome.GlobalPosition, 0f);
+        await Frames(10);
+        float foeOut = npc.GlobalPosition.DistanceTo(dome.GlobalPosition);
+        float allyIn = ally.GlobalPosition.DistanceTo(allySpot);
+        float healedTo = 0f;
+        float playerIn = P.GlobalPosition.DistanceTo(dome.GlobalPosition);
+        bool blocked = placed && foeOut > dome.Radius - 0.05f && dome.Ejected > 0
+                       && allyIn < 2f && playerIn < dome.Radius - 0.5f;
+        bool calmed = !allyHost.Has(StatusIds.Burn) && !allyHost.Has(StatusIds.Frozen) && !npcHost.Has(StatusIds.Chilled)
+                      && Mathf.Abs(allyHost.Heat) < 0.05f && Mathf.Abs(npcHost.Heat) < 0.05f;
+        await Frames(40);
+        bool domeHeal = ally.Health.Current > allyAt + 2f;
+        healedTo = ally.Health.Current;
+        await Frames(300);
+        bool still = GodotObject.IsInstanceValid(dome) && !dome.Splashed;
+        await Frames(160);
+        bool domeEnd = !GodotObject.IsInstanceValid(dome) || dome.Splashed;
+        ally.QueueFree();
+        npc.QueueFree();
+        c.AbortCast();
+        ReleaseAll();
+        DebugSettings.UnlimitedPowers = false;
+        Check(blocked && calmed && domeHeal && still && domeEnd,
+            "v7.4 The bubble dome keeps allies and the player inside, pushes enemies out, heals, clears temperature, and splashes away at 7 s",
+            $"placed={placed} out={foeOut:0.00} ally={allyIn:0.00} you={playerIn:0.00} ejected={dome?.Ejected} calm={calmed} heal={healedTo:0.0} still={still} end={domeEnd}", "powers");
     }
 }

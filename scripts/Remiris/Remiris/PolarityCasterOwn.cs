@@ -128,29 +128,44 @@ public partial class PolarityCaster
         ApplyAquaHeal(c);
     }
 
-    /// <summary>One recipient. The aimed ally inside reach, unless a wall crosses that line. Otherwise the caster.</summary>
+    /// <summary>Personal bubble on the locked ally, else the nearest ally, else a locked NPC, else the caster.</summary>
     void ApplyAquaHeal(Ctx c)
     {
-        float amt = Mathf.Lerp(LiveTuning.Get("aqua.heal_min", Constants.AquaHealMin), LiveTuning.Get("aqua.heal_max", Constants.AquaHealMax), Mathf.Clamp(c.Charge, 0f, 1f));
-        float reach = LiveTuning.Get("aqua.heal_reach", Constants.AquaHealReach);
-        LastHealed.Clear();
-        LastHealAmount = 0f;
-        Node3D ally = null;
-        if (c.Host != null && c.Host.IsAlly && c.Host.Body != _owner)
+        float scale = ScalePower(1f);
+        var target = PickWardTarget();
+        LastTarget = target;
+        LastComboName = "Water shield";
+        var ward = AquaWard.Grant((Node)World, target, scale);
+        LastComboRadius = ward.Shield;
+        Say(target == _owner ? "WATER SHIELD on you" : $"WATER SHIELD on {target.Name}");
+    }
+
+    Node3D PickWardTarget()
+    {
+        if (_owner is PlayerController pc && pc.Lock.Locked)
         {
-            float d = FlatDist(_owner.GlobalPosition, c.Host.Body.GlobalPosition);
-            bool blocked = AquaWall.TryLine(_owner.GlobalPosition + Vector3.Up * 1.1f, c.Host.Body.GlobalPosition + Vector3.Up * 1.1f);
-            if (d <= reach && !blocked) ally = c.Host.Body;
+            var locked = pc.Lock.Target;
+            if (StatusHost.FindOn(locked)?.IsAlly == true) return locked;
         }
-        if (ally != null)
+        var ally = NearestBody(true, 14f);
+        if (ally != null) return ally;
+        if (_owner is PlayerController pc2 && pc2.Lock.Locked) return pc2.Lock.Target;
+        return NearestBody(false, 14f) ?? _owner;
+    }
+
+    Node3D NearestBody(bool ally, float range)
+    {
+        Node3D best = null;
+        float bestD = range;
+        foreach (var host in StatusHost.All.ToArray())
         {
-            float got = HealthComponent.FindOn(ally)?.Heal(amt) ?? 0f;
-            LastHealed[ally] = got;
-            Say($"CLOSE HEAL {amt:0} on {ally.Name} ({reach:0.0} m aim, cost {LastCost:0.0})");
-            return;
+            if (!GodotObject.IsInstanceValid(host) || host.Body == null || host.Body == _owner) continue;
+            if (host.IsAlly != ally) continue;
+            if (HealthComponent.FindOn(host.Body) is not { IsDead: false }) continue;
+            float d = FlatDist(_owner.GlobalPosition, host.Body.GlobalPosition);
+            if (d < bestD) { bestD = d; best = host.Body; }
         }
-        LastHealAmount = HealthComponent.FindOn(_owner)?.Heal(amt) ?? 0f;
-        Say($"CLOSE HEAL {amt:0} on you (no aimed ally in {reach:0.0} m, cost {LastCost:0.0})");
+        return best;
     }
 
     static float FlatDist(Vector3 a, Vector3 b) => new Vector3(a.X - b.X, 0f, a.Z - b.Z).Length();
@@ -235,11 +250,11 @@ public partial class PolarityCaster
 
     void PlaceAquaWall(Ctx c)
     {
-        var dir = new Vector3(c.Dir.X, 0f, c.Dir.Z);
-        if (dir.LengthSquared() < 0.0001f) dir = -_owner.GlobalBasis.Z;
-        var wall = AquaWall.Place((Node3D)World, _owner, dir);
-        LastComboRadius = wall.GlobalPosition.DistanceTo(_owner.GlobalPosition);
-        Say($"WATER WALL {wall.Width:0.0} m wide, {LiveTuning.Get("aqua.wall_distance", Constants.AquaWallDistance):0.0} m ahead, for {wall.Life:0.0}s (cost {c.Cost:0.0})");
+        float radius = LiveTuning.Get("aqua.dome_radius", Constants.AquaDomeRadius);
+        LastComboRadius = radius;
+        LastComboName = "Bubble dome";
+        AquaDome.Spawn(World, c.End, radius, ScalePower(1f));
+        Say($"BUBBLE DOME r {radius:0.0} m for {LiveTuning.Get("aqua.dome_life", Constants.AquaDomeLife):0.0}s (cost {c.Cost:0.0})");
     }
 
     void DrawPull(HandState h, float charge)
@@ -358,12 +373,19 @@ public partial class PolarityCaster
     public bool FlameActive => _flameOn;
     public bool FlameSpent => _flameSpent;
     public bool FlameCold => _flameCold;
+    public bool FlameWater => _flameWater;
     public float FlameTime => _flameT;
     public float PyreBallScale(Hand hand) => _pyreBall[(int)hand] != null && _pyreBall[(int)hand].Visible ? _pyreBall[(int)hand].Scale.X : 0f;
     public int LastSplashed { get; private set; }
     readonly MeshInstance3D[] _pyreBall = new MeshInstance3D[2];
     MeshInstance3D _flameBeam;
-    bool _flameOn, _flameSpent, _flameCold;
+    bool _flameOn, _flameSpent, _flameCold, _flameWater;
+    float _lastAllyHeal = -100f;
+    public Node3D LastHealTarget { get; private set; }
+    public float AquaPull { get; private set; }
+    public bool AquaGlowOn { get; private set; }
+    public float SecondsSinceAllyHeal => _clock - _lastAllyHeal;
+    readonly MeshInstance3D[] _aquaGlow = new MeshInstance3D[2];
     Hand _flameHand;
     float _flameT, _flameTick;
 
@@ -411,14 +433,27 @@ public partial class PolarityCaster
             if (_flameOn || _flameSpent || !held) return;
             var h = H(hand);
             var power = CastPower(hand);
-            if (!h.Charging || (power != Polarity.Thermal && power != Polarity.Kinetic) || h.Charge < 0.995f) return;
+            if (!h.Charging || h.Charge < 0.995f) return;
+            if (power == Polarity.Aqua)
+            {
+                if (leftHeld && rightHeld) return;
+                float gate = LiveTuning.Get("aqua.hose_gate", Constants.AquaHoseGate);
+                if (_clock - _lastAllyHeal < gate) return;
+                _flameWater = true;
+                _flameCold = false;
+            }
+            else if (power == Polarity.Thermal || power == Polarity.Kinetic)
+            {
+                _flameWater = false;
+                _flameCold = power == Polarity.Kinetic;
+            }
+            else return;
             _flameOn = true;
-            _flameCold = power == Polarity.Kinetic;
             _flameHand = hand;
             _flameT = 0f;
             _flameTick = 0f;
-            LastComboName = _flameCold ? "Frost thrower" : "Flamethrower";
-            Say(_flameCold ? "FROST THROWER" : "FLAMETHROWER");
+            LastComboName = _flameWater ? "Water stream" : _flameCold ? "Frost thrower" : "Flamethrower";
+            Say(LastComboName.ToUpperInvariant());
         }
         Arm(Hand.Left, leftHeld);
         Arm(Hand.Right, rightHeld);
@@ -427,7 +462,9 @@ public partial class PolarityCaster
     void TickFlame(float d, bool held)
     {
         string stem = _flameCold ? "hoarfrost" : "pyre";
-        float limit = LiveTuning.Get(stem + ".flame_seconds", _flameCold ? Constants.HoarfrostFlameSeconds : Constants.PyreFlameSeconds);
+        float limit = _flameWater
+            ? LiveTuning.Get("aqua.hose_seconds", Constants.AquaHoseSeconds)
+            : LiveTuning.Get(stem + ".flame_seconds", _flameCold ? Constants.HoarfrostFlameSeconds : Constants.PyreFlameSeconds);
         if (!held)
         {
             _flameSpent = false;
@@ -439,7 +476,9 @@ public partial class PolarityCaster
             StopFlame(true);
             return;
         }
-        float pct = LiveTuning.Get(stem + ".flame_pool_percent", _flameCold ? Constants.HoarfrostFlamePoolPercent : Constants.PyreFlamePoolPercent);
+        float pct = _flameWater
+            ? LiveTuning.Get("aqua.hose_pool_percent", Constants.AquaHosePoolPercent)
+            : LiveTuning.Get(stem + ".flame_pool_percent", _flameCold ? Constants.HoarfrostFlamePoolPercent : Constants.PyreFlamePoolPercent);
         if (!DebugSettings.UnlimitedPowers && !_energy.TrySpendEnergy(Constants.EnergyMax * (pct / 100f) * d))
         {
             StopFlame();
@@ -449,8 +488,13 @@ public partial class PolarityCaster
         _flameT += d;
         _flameTick -= d;
         var from = HandPos(_flameHand);
-        var dir = LookFromEye(1f, assistLock: false).Dir;
-        float range = LiveTuning.Get(stem + ".flame_range", _flameCold ? Constants.HoarfrostFlameRange : Constants.PyreFlameRange);
+        float range = _flameWater
+            ? LiveTuning.Get("aqua.hose_range", Constants.AquaHoseRange)
+            : LiveTuning.Get(stem + ".flame_range", _flameCold ? Constants.HoarfrostFlameRange : Constants.PyreFlameRange);
+        var look = LookFromEye(_flameWater ? range : 1f, assistLock: false);
+        var dir = _flameWater ? look.End - from : look.Dir;
+        if (dir.LengthSquared() < 0.0001f) dir = look.Dir;
+        dir = dir.Normalized();
         var to = from + dir * range;
         var space = _owner.GetWorld3D()?.DirectSpaceState;
         if (space != null)
@@ -461,18 +505,38 @@ public partial class PolarityCaster
             if (hit.Count > 0) to = (Vector3)hit["position"];
         }
         ShowFlameBeam(from, to);
+        if (_flameWater)
+            for (int s = 1; s <= 4; s++)
+                LastMudMade = System.Math.Max(LastMudMade, DirtPatch.SoakAt(from.Lerp(to, s / 4f), 1.8f));
         if (_flameTick > 0f) return;
-        _flameTick = LiveTuning.Get(stem + ".flame_tick", _flameCold ? Constants.HoarfrostFlameTick : Constants.PyreFlameTick);
-        float dmg = ScalePower(LiveTuning.Get(stem + ".flame_damage", _flameCold ? Constants.HoarfrostFlameDamage : Constants.PyreFlameDamage));
+        _flameTick = _flameWater ? 0.2f : LiveTuning.Get(stem + ".flame_tick", _flameCold ? Constants.HoarfrostFlameTick : Constants.PyreFlameTick);
+        float dmg = _flameWater ? 0f : ScalePower(LiveTuning.Get(stem + ".flame_damage", _flameCold ? Constants.HoarfrostFlameDamage : Constants.PyreFlameDamage));
+        float push = ScalePower(LiveTuning.Get("aqua.hose_push", Constants.AquaHosePush));
         foreach (var host in StatusHost.All.ToArray())
         {
             if (!GodotObject.IsInstanceValid(host) || host.Body == null || host.Body == _owner) continue;
             var p = host.Body.GlobalPosition + Vector3.Up * 0.4f;
-            if (DistanceToSegment(p, from, to) > 0.8f) continue;
+            if (DistanceToSegment(p, from, to) > (_flameWater ? 1.35f : 0.8f)) continue;
             if (!SegmentClear(from, p)) continue;
-            HealthComponent.FindOn(host.Body)?.Damage(dmg, _owner);
-            if (_flameCold) host.AbsorbCold(0.35f, 1f);
-            else if (host.Profile.Flammable) host.Apply(StatusIds.HeatWrite);
+            if (_flameWater)
+            {
+                AquaField.AquaWet(host);
+                LastMudMade = System.Math.Max(LastMudMade, DirtPatch.SoakAt(p, 1.6f));
+                if (!host.IsAlly)
+                {
+                    var away = host.Body.GlobalPosition - from;
+                    if (away.LengthSquared() < 0.01f) away = to - from;
+                    away = away.Normalized();
+                    if (host.Body is RigidBody3D rb && !rb.Freeze) rb.ApplyCentralImpulse(away * push * rb.Mass * 0.15f);
+                    else if (host.Body is CharacterBody3D actor) actor.Velocity += away * push;
+                }
+            }
+            else
+            {
+                HealthComponent.FindOn(host.Body)?.Damage(dmg, _owner);
+                if (_flameCold) host.AbsorbCold(0.35f, 1f);
+                else if (host.Profile.Flammable) host.Apply(StatusIds.HeatWrite);
+            }
             LastTarget = host.Body;
         }
     }
@@ -490,7 +554,8 @@ public partial class PolarityCaster
             };
             AddChild(_flameBeam);
         }
-        _flameBeam.MaterialOverride = PolarityFx.Glow(PolarityVisuals.Color(_flameCold ? Polarity.Kinetic : Polarity.Thermal), 1.6f, 1f);
+        var jet = _flameWater ? Polarity.Aqua : _flameCold ? Polarity.Kinetic : Polarity.Thermal;
+        _flameBeam.MaterialOverride = PolarityFx.Glow(PolarityVisuals.Color(jet), 1.6f, 1f);
         var delta = to - from;
         float len = Mathf.Max(0.2f, delta.Length());
         _flameBeam.Visible = true;
@@ -500,11 +565,12 @@ public partial class PolarityCaster
             _flameBeam.LookAt(_flameBeam.GlobalPosition + delta.Normalized(), Vector3.Up);
     }
 
-    void StopFlame(bool finished = false)
+    public void StopFlame(bool finished = false)
     {
         _flameOn = false;
         _flameT = 0f;
         if (finished) _flameSpent = true;
+        _flameWater = false;
         if (_flameBeam != null) _flameBeam.Visible = false;
         foreach (var ball in _pyreBall) if (ball != null) ball.Visible = false;
     }
@@ -629,6 +695,109 @@ public partial class PolarityCaster
         LastComboName = "Range cold";
         HeatWave.SpawnCold(World, c.End, radius);
         Say($"RANGE COLD r {radius:0.0} m (cost {c.Cost:0.0})");
+    }
+
+    void TickAqua(float d, bool leftHeld, bool rightHeld)
+    {
+        AquaGlowOn = false;
+        GlowHand(Hand.Left, leftHeld);
+        GlowHand(Hand.Right, rightHeld);
+        PullAndHeal(Hand.Left, leftHeld, d);
+        PullAndHeal(Hand.Right, rightHeld, d);
+        bool cling = leftHeld && rightHeld
+            && CastPower(Hand.Left) == Polarity.Aqua && CastPower(Hand.Right) == Polarity.Aqua
+            && H(Hand.Left).Charging && H(Hand.Right).Charging;
+        ShowCling(cling);
+    }
+
+    void GlowHand(Hand hand, bool held)
+    {
+        int i = (int)hand;
+        bool on = held && H(hand).Charging && CastPower(hand) == Polarity.Aqua && H(hand).Charge < 0.995f && !_flameOn;
+        if (on) AquaGlowOn = true;
+        if (!on)
+        {
+            if (_aquaGlow[i] != null) _aquaGlow[i].Visible = false;
+            return;
+        }
+        if (_aquaGlow[i] == null)
+        {
+            var warm = new Color(0.45f, 0.72f, 1f);
+            _aquaGlow[i] = new MeshInstance3D
+            {
+                Mesh = new SphereMesh { Radius = 0.16f, Height = 0.32f },
+                MaterialOverride = PolarityFx.Glow(warm, 2.8f, 0.9f, add: true),
+                TopLevel = true,
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            };
+            AddChild(_aquaGlow[i]);
+        }
+        _aquaGlow[i].Visible = true;
+        var seal = H(hand).Seal;
+        _aquaGlow[i].GlobalPosition = seal != null && GodotObject.IsInstanceValid(seal) ? seal.GlobalPosition : HandPos(hand);
+    }
+
+    void PullAndHeal(Hand hand, bool held, float d)
+    {
+        if (!held || !H(hand).Charging || CastPower(hand) != Polarity.Aqua || H(hand).Charge >= 0.995f || _flameOn) return;
+        var ally = AquaAlly();
+        if (ally == null) { AquaPull = 0f; return; }
+        float dist = FlatDist(_owner.GlobalPosition, ally.GlobalPosition);
+        float magnetR = LiveTuning.Get("aqua.magnet_range", Constants.AquaMagnetRange);
+        float reach = LiveTuning.Get("aqua.heal_reach", Constants.AquaHealReach);
+        float pull = ScalePower(LiveTuning.Get("aqua.magnet_strength", Constants.AquaMagnetStrength));
+        if (dist <= magnetR && dist > 1.15f && _owner is CharacterBody3D body)
+        {
+            var dir = ally.GlobalPosition - _owner.GlobalPosition;
+            dir.Y = 0f;
+            if (dir.LengthSquared() > 0.01f)
+            {
+                var step = dir.Normalized() * Mathf.Min(dist - 1.15f, pull * d);
+                body.GlobalPosition += step;
+                body.Velocity = new Vector3(step.X / Mathf.Max(d, 0.001f), body.Velocity.Y, step.Z / Mathf.Max(d, 0.001f));
+                AquaPull = pull;
+            }
+        }
+        else AquaPull = 0f;
+        if (dist <= reach)
+        {
+            float rate = ScalePower(LiveTuning.Get("aqua.heal_rate", Constants.AquaHealRate));
+            HealthComponent.FindOn(ally)?.Heal(rate * d);
+            _lastAllyHeal = _clock;
+            LastHealTarget = ally;
+            LastHealAmount = rate;
+        }
+    }
+
+    Node3D AquaAlly()
+    {
+        if (_owner is PlayerController pc && pc.Lock.Locked && StatusHost.FindOn(pc.Lock.Target)?.IsAlly == true)
+            return pc.Lock.Target;
+        return NearestBody(true, LiveTuning.Get("aqua.magnet_range", Constants.AquaMagnetRange));
+    }
+
+    MeshInstance3D _cling;
+
+    void ShowCling(bool on)
+    {
+        if (!on)
+        {
+            if (_cling != null) _cling.Visible = false;
+            return;
+        }
+        if (_cling == null)
+        {
+            _cling = new MeshInstance3D
+            {
+                Mesh = new SphereMesh { Radius = 0.9f, Height = 1.8f },
+                MaterialOverride = PolarityFx.Glow(PolarityVisuals.Color(Polarity.Aqua), 1.2f, 0.22f),
+                TopLevel = true,
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            };
+            AddChild(_cling);
+        }
+        _cling.Visible = true;
+        _cling.GlobalPosition = _owner.GlobalPosition + Vector3.Up * 1f;
     }
 
     void StartMiniNuke(Ctx c)

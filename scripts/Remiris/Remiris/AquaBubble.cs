@@ -11,6 +11,7 @@ public static class ShieldGate
 {
     public static bool Hit(Node source, Node victim, float amount)
     {
+        if (AquaWard.TryAbsorb(victim, amount)) return true;
         if (AquaWall.TryAbsorb(source, victim, amount)) return true;
         return AquaBubble.TryHit(source, victim, amount);
     }

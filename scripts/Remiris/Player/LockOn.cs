@@ -22,6 +22,10 @@ public partial class LockOn : Node3D
     public Node3D Target => Targets.Count > 0 ? Targets[0] : null;
     public bool Locked => Target != null;
     public int Locks { get; private set; }
+    /// <summary>While Aqua is held, allies sort ahead of other NPCs.</summary>
+    public bool PreferAllies { get; set; }
+    /// <summary>0..1. Aqua uses this on non-allies so the magnet is weaker.</summary>
+    public float NpcMagnet { get; set; } = 1f;
     public string LastDrop { get; private set; } = "";
 
     CharacterBody3D _owner;
@@ -48,7 +52,7 @@ public partial class LockOn : Node3D
     }
 
     IEnumerable<Node3D> Candidates() => StatusHost.All.ToArray()
-        .Where(h => h.IsInsideTree() && h.Body != null && h.Body != _owner && !h.IsAlly && HealthComponent.FindOn(h.Body) is { IsDead: false })
+        .Where(h => h.IsInsideTree() && h.Body != null && h.Body != _owner && (PreferAllies || !h.IsAlly) && HealthComponent.FindOn(h.Body) is { IsDead: false })
         .Select(h => h.Body);
 
     bool Visible(Vector3 eye, Node3D t)
@@ -69,8 +73,17 @@ public partial class LockOn : Node3D
         return Candidates().Where(t => t != skip)
             .Select(t => (t, to: AimPoint(t) - eye))
             .Where(x => x.to.Length() <= LiveTuning.LockRange && fwd.AngleTo(x.to) <= cone && Visible(eye, x.t))
-            .OrderBy(x => fwd.AngleTo(x.to) + x.to.Length() * 0.002f)
+            .OrderBy(x => Rank(fwd, x.t, x.to))
             .Select(x => x.t).ToList();
+    }
+
+    float Rank(Vector3 fwd, Node3D t, Vector3 to)
+    {
+        float angle = fwd.AngleTo(to);
+        bool ally = StatusHost.FindOn(t)?.IsAlly == true;
+        if (!PreferAllies) return angle + to.Length() * 0.002f;
+        if (ally) return angle;
+        return 8f + angle / Mathf.Max(0.05f, NpcMagnet);
     }
 
     public bool Toggle()

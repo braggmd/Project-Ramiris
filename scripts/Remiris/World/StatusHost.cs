@@ -158,6 +158,18 @@ public partial class StatusHost : Node
     }
 
     /// <summary>The same conductivity and capacity, toward cold. Heat and cold share one signed temperature, so they offset.</summary>
+    public void NeutralizeThermal()
+    {
+        Heat = 0f;
+        _ignited = false;
+        Remove(StatusIds.Burn);
+        Remove(StatusIds.Smolder);
+        Remove(StatusIds.Heated);
+        Remove(StatusIds.Chilled);
+        Remove(StatusIds.Frozen);
+        RefreshVisuals();
+    }
+
     public void AbsorbCold(float d, float rate)
     {
         var t = MaterialProfiles.Thermal(Material);

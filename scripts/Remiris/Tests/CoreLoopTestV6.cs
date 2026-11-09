@@ -83,18 +83,29 @@ public partial class CoreLoopTest
         c.SetHands(Polarity.Thermal, Polarity.Aqua);
         await AimFrom(new Vector3(0f, 0.05f, 30f), dummy.GlobalPosition + Vector3.Up * 0.9f);
         float hp0 = dummy.Health.Current;
-        await Cast(30);
+        Input.ActionPress(InputActions.HandRight);
+        int grew = 0;
+        while (!c.FlameWater && grew++ < 220) await Frames(1);
+        await Frames(12);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(6);
         bool wet = dh.Has(StatusIds.Wet) && !dh.Active[StatusIds.Wet].Permanent && dh.Active[StatusIds.Wet].Remaining > Constants.WetDuration * 0.5f;
         float dmg = hp0 - dummy.Health.Current;
-        Check(wheel && wet && dmg > 0f && dmg <= Constants.AquaDamageMax + 0.01f && c.CastsByPolarity[Polarity.Aqua] > 0,
-            "v6 2. Aqua is the 7th power (#245CDC, Framer's icon, 7th wedge appended): Douse sprays water - the target is Wet (timed) and takes a little damage",
-            $"wheel ok={wheel} wet={wet} ({(dh.Has(StatusIds.Wet) ? dh.Active[StatusIds.Wet].Remaining : 0):0.0} s) dmg {dmg:0.0}", "powers");
+        Check(wheel && wet && dmg <= 0.01f && grew < 200,
+            "v7.4 Aqua stays the 7th power (#245CDC, Framer's icon). At 100% the stream wets the target and does not deal damage",
+            $"wheel ok={wheel} wet={wet} ({(dh.Has(StatusIds.Wet) ? dh.Active[StatusIds.Wet].Remaining : 0):0.0} s) dmg {dmg:0.0} frames={grew}", "powers");
 
         // ---- 4. mud: Aqua on dirt = mud, slows 7.5 %, fire dries it, drying by temperature (not in rain / while wetted)
         var dirt = DirtPatch.All.First(d => d.Name == "DirtYardA");
         dirt.Dry(); await Frames(2);
-        await AimFrom(dirt.GlobalPosition + new Vector3(0f, 0.05f, 7f), dirt.GlobalPosition);
-        await Cast(30);
+        await AimFrom(dirt.GlobalPosition + new Vector3(0f, 0.05f, 6f), dirt.GlobalPosition + Vector3.Up * 0.2f);
+        c.SetHands(Polarity.Thermal, Polarity.Aqua);
+        Input.ActionPress(InputActions.HandRight);
+        int mudFrames = 0;
+        while (!c.FlameWater && mudFrames++ < 220) await Frames(1);
+        await Frames(12);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(4);
         bool mud = dirt.IsMud && c.LastMudMade >= 1;
         await Place(dirt.GlobalPosition + Vector3.Up * 0.05f, 0f, 10);
         Input.ActionPress(InputActions.MoveForward); await Frames(4);
@@ -112,7 +123,7 @@ public partial class CoreLoopTest
         await Cast(30);
         bool firedry = !dirt.IsMud;
         Check(mud && Near(mudMult, 0.925f, 0.0001f) && Near(enemyMud, 0.925f, 0.0001f) && rainHolds && rateWet == 0f && r35 > r20 && r20 > 0f && firedry && DirtPatch.All.Count >= 2,
-            "v6 4. Mud: Aqua on a dirt patch makes mud (player + enemies x0.925 = 7.5 % slow); it dries by ambient temperature, not while raining or still being wetted; Pyre dries it back to dirt",
+            "v7.4 The Aqua stream on a dirt patch makes mud (player + enemies x0.925). It dries by ambient temperature, not while raining or still wet, and Pyre dries it back to dirt",
             $"mud={mud} player x{mudMult:0.000} (speed mult {mudSpeedMult:0.000}) enemy x{enemyMud:0.000} rain holds={rainHolds} rate wet={rateWet} 20C {r20:0.000}/s 35C {r35:0.000}/s fire dried={firedry} patches={DirtPatch.All.Count}", "powers");
 
         // ---- 3. the six Aqua reactions (placeholders, WB-G11)
@@ -191,11 +202,11 @@ public partial class CoreLoopTest
         bool prismUp = (pm == null || !GodotObject.IsInstanceValid(pm)) && !c.DualChannelActive && !hs.Revealed;
         Input.ActionRelease(InputActions.HandLeft);
         await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 4);
-        bool prismDown = c.LastComboName == "Close heal" && c.LastSyncHeldPower == Polarity.Aqua && c.DualCasts == prismCasts + 1 && !hs.Revealed;
+        bool prismDown = c.LastComboName == "Water shield" && c.LastSyncHeldPower == Polarity.Aqua && c.DualCasts == prismCasts + 1 && !hs.Revealed;
         Input.ActionRelease(InputActions.HandRight);
         await Frames(4);
         Check(prismUp && prismDown,
-            "v7.3 Dawnlight + Aqua does not open Prism Mist. Held Aqua uses the close heal",
+            "v7.4 Dawnlight + Aqua does not open Prism Mist. Held Aqua grants the water shield",
             $"up={prismUp} down={prismDown} hide={hs.Revealed}", "powers");
         hs.QueueFree();
         var crate = new RigidBody3D { Name = "V6Crate", Mass = 5f };
