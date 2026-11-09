@@ -18,6 +18,8 @@ public static class ItemDatabase
     public const string ShadowNeedle = "weapon_shadow_needle";
     public const string IronMaul = "weapon_iron_maul";
     public const string CrystalKinetic = "crystal_kinetic_basic";
+    public const string RamirisMax = "crystal_ramiris_max";
+    public const string RamirisChild = "crystal_ramiris_child";
     public const string CrystalThermal = "crystal_thermal_basic";
     public const string CrystalResonant = "crystal_resonant_refined";
     public const string EchoVial = "consumable_echo_vial_harmony";
@@ -48,6 +50,10 @@ public static class ItemDatabase
         Add(new() { Id = CrystalThermal, Name = "Thermal Crystal (basic)", Short = "Therm.", Category = ItemCategory.Magazine, MagazinePolarity = Polarity.Thermal, Weight = 0.5f });
         Add(new() { Id = CrystalResonant, Name = "Resonant Crystal (refined)", Short = "Reson.", Category = ItemCategory.Magazine, MagazinePolarity = Polarity.Resonant, Weight = 0.6f,
             MagazineCapacity = Constants.MagazineCapacity * 1.5f });
+        Add(new() { Id = RamirisMax, Name = "Max Ramiris Crystal", Short = "Ramiris+", Category = ItemCategory.Magazine, Weight = 0.5f, KeepsPolarity = true, Ramiris = true,
+            MagazineCapacity = Constants.RamirisMaxCapacity });
+        Add(new() { Id = RamirisChild, Name = "Child Ramiris Crystal", Short = "Ramiris-", Category = ItemCategory.Magazine, Weight = 0.4f, KeepsPolarity = true, Ramiris = true,
+            MagazineCapacity = Constants.RamirisChildCapacity });
         // --- consumables (W2D1-05: "count drops, effect or log"; effects are PROTOTYPE)
         Add(new() { Id = EchoVial, Name = "Echo Vial (Harmony)", Short = "Echo", Category = ItemCategory.Consumable, Weight = 0.3f, MaxStack = 5,
             Effect = ConsumableEffect.RestoreEnergy, EffectAmount = 35f });

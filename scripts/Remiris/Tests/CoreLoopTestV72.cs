@@ -594,6 +594,7 @@ public partial class CoreLoopTest
         await V72PowerRestore();
         await V73Rest();
         await V74Melee();
+        await V74Manager();
     }
 
     async Task V72DummyReset()
@@ -753,9 +754,8 @@ public partial class CoreLoopTest
         var flat = new Vector3(fwd.X, 0f, fwd.Z);
         var inward = new Vector3(-P.GlobalPosition.X, 0f, -P.GlobalPosition.Z);
         float face = flat.LengthSquared() < 0.0001f || inward.LengthSquared() < 0.0001f ? 0f : flat.Normalized().Dot(inward.Normalized());
-        var kiosk = room.GetNodeOrNull<Node3D>("AreaKiosk");
-        bool kioskStill = kiosk != null && kiosk.Position.DistanceTo(Remiris.Debugging.TestRoom.KioskAt + new Vector3(0f, 0.6f, 0f)) < 0.05f;
-        bool nearPad = P.GlobalPosition.DistanceTo(Remiris.Debugging.TestRoom.KioskAt) < 3.2f;
+        bool kioskStill = room.GetNodeOrNull<Node3D>("AreaKiosk") == null;
+        bool nearPad = P.GlobalPosition.DistanceTo(Remiris.Debugging.TestRoom.SetupPad) < 0.45f;
         bool faced = P.GlobalPosition.DistanceTo(Remiris.Debugging.TestRoom.SetupPad) < 0.45f && face > 0.95f && Mathf.Abs(P.Cam.Pitch) < 0.05f
                      && Remiris.Debugging.TestRoomPanel.IsOpen && nearPad
                      && closeCourse && closeCombat && kioskStill;
@@ -773,7 +773,7 @@ public partial class CoreLoopTest
             "v7.2 The test room is a 300 m cube. One configuration at a time. Clear returns to the empty shell and does not drop Debug Godmode unlocks",
             $"shell={shell} quiet={quiet} labels={densityLabel}/{narrativeLabel}/{windLabel} course={course} combat={combat} empty={empty} range={hundred} reset={reset} denied={denied} element={element} kept={kept} back={back}", "hud");
         Check(browsed && padNav && one && faced && stillKept,
-            "v7.2 Choosing a test-room module leaves the player on the setup pad facing the nearby course. Browsing does not move, turn, or cast. The 25/50/100 m stakes stay true distances and the kiosk stays put",
+            "v7.4 Choosing a test-room module leaves the player on the setup pad facing the nearby course. Browsing does not move, turn, or cast. The physical kiosk is gone",
             $"browsed={browsed} pad={padNav} one={one} faced={faced} face={face:0.00} course={closeCourse} combat={closeCombat} kiosk={kioskStill} kept={stillKept}", "hud");
     }
 }

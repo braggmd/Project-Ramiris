@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Remiris.AI;
 using Remiris.Core;
 using Remiris.Field;
 using Remiris.Player;
@@ -58,7 +59,7 @@ public partial class TestRoom : Node3D
         if (!string.IsNullOrEmpty(CaptureShot))
             Callable.From(CaptureArrival).CallDeferred();
         if (System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--menu-boot") >= 0)
-            Callable.From(() => Remiris.Core.MenuBootReport.Write(GetTree(), GetTree().CurrentScene?.SceneFilePath ?? "", GetNodeOrNull("Shell/RoomCeiling") != null, GetNodeOrNull("AreaKiosk") != null, _player != null ? _player.GlobalPosition : Vector3.Zero)).CallDeferred();
+            Callable.From(() => Remiris.Core.MenuBootReport.Write(GetTree(), GetTree().CurrentScene?.SceneFilePath ?? "", GetNodeOrNull("Shell/RoomCeiling") != null, Panel != null, _player != null ? _player.GlobalPosition : Vector3.Zero)).CallDeferred();
     }
 
     async void CaptureArrival()
@@ -152,7 +153,40 @@ public partial class TestRoom : Node3D
 
     public bool ClearRoom() => Select("empty");
 
+    /// <summary>Empty the module and stand the roster back up. The player stays where they are.</summary>
+    public bool ResetWorld()
+    {
+        bool cleared = ClearRoom();
+        ResetBots();
+        return cleared;
+    }
+
+    /// <summary>Stand every yard fighter and training dummy back up, including the ones that read down.</summary>
+    public int ResetBots()
+    {
+        int n = 0;
+        if (YardActor.Live.Count == 0 && _player != null) YardActor.PlaceRoster(this, _player);
+        foreach (var a in YardActor.Live.ToArray())
+            if (GodotObject.IsInstanceValid(a)) { a.Restore(); n++; }
+        foreach (var d in FindDummies(GetTree().Root))
+            if (GodotObject.IsInstanceValid(d)) { d.RestoreNow(); n++; }
+        return n;
+    }
+
+    /// <summary>Full vitals, no charge, setup pad, looking at the room center.</summary>
+    public void ResetPlayer()
+    {
+        if (_player == null) return;
+        if (_player.Health.IsDead) _player.Health.Revive();
+        _player.DebugRefill();
+        _player.Caster?.CancelCharge();
+        StatusHost.FindOn(_player)?.ClearAll();
+        PlacePlayer(SetupPad, YawTowardCenter(SetupPad));
+        _player.Post("Player reset");
+    }
+
     public void OpenPanel() => Panel?.Open();
+    public void QuietInputs() => _player?.ReleaseLatchedInputs();
 
     void BuildShell(bool floor)
     {
@@ -187,12 +221,10 @@ public partial class TestRoom : Node3D
 
     void BuildKiosk()
     {
-        var mat = new StandardMaterial3D { AlbedoColor = new Color(0.85f, 0.72f, 0.4f), Roughness = 0.6f };
-        AddChild(Box("AreaKiosk", new Vector3(1.6f, 1.2f, 0.4f), KioskAt + new Vector3(0f, 0.6f, 0f), mat));
-        Mark(this, "AREA PANEL\nE  open", KioskAt + new Vector3(0f, 2.2f, 0f));
+        // The physical kiosk is retired. Select / F10 opens the manager anywhere in this room.
     }
 
-    public bool NearKiosk(Vector3 feet) => feet.DistanceTo(KioskAt) < 3.2f && !KeepLegacy;
+    public bool NearKiosk(Vector3 feet) => false;
 
     void BuildConfig(string id, Node3D root)
     {
@@ -306,6 +338,13 @@ public partial class TestRoom : Node3D
         }
     }
 
+    static IEnumerable<TrainingDummy> FindDummies(Node n)
+    {
+        if (n is TrainingDummy d) yield return d;
+        foreach (var c in n.GetChildren())
+            foreach (var found in FindDummies(c)) yield return found;
+    }
+
     static void ParkNode(Node n)
     {
         if (n is Node3D d) d.Visible = false;
@@ -400,6 +439,9 @@ public partial class TestRoomPanel : CanvasLayer
         ("narrative", "Narrative Stage", false),
         ("reset", "Reset Area", true),
         ("clear", "Clear Room", true),
+        ("reset_world", "Reset World", true),
+        ("reset_bots", "Reset Bots", true),
+        ("reset_player", "Reset Player", true),
     };
     readonly string[] _elements = { "Hoarfrost", "Pyre", "Dawnlight", "Volt", "Thrum", "Draw", "Aqua" };
     int _element = 1;
@@ -419,11 +461,11 @@ public partial class TestRoomPanel : CanvasLayer
         AddChild(_panel);
         var vb = new VBoxContainer(); vb.AddThemeConstantOverride("separation", 6);
         _panel.AddChild(vb);
-        var title = new Label { Text = "TEST ROOM" };
+        var title = new Label { Text = "TEST ROOM MANAGER" };
         title.AddThemeFontSizeOverride("font_size", 22);
         title.HorizontalAlignment = HorizontalAlignment.Center;
         vb.AddChild(title);
-        var hint = new Label { Text = "Cross/A confirm    Circle/B back" };
+        var hint = new Label { Text = "Select / F10 opens    Cross confirms    Circle or Esc closes" };
         hint.AddThemeFontSizeOverride("font_size", 14);
         hint.HorizontalAlignment = HorizontalAlignment.Center;
         hint.Modulate = new Color(0.75f, 0.78f, 0.82f);
@@ -458,6 +500,7 @@ public partial class TestRoomPanel : CanvasLayer
     {
         IsOpen = false;
         if (_panel != null) _panel.Visible = false;
+        _room.QuietInputs();
         if (_room.GetTree() != null) Input.MouseMode = Input.MouseModeEnum.Captured;
     }
 
@@ -465,7 +508,13 @@ public partial class TestRoomPanel : CanvasLayer
     {
         if (IsOpen && Input.MouseMode == Input.MouseModeEnum.Captured)
             Input.MouseMode = Input.MouseModeEnum.Visible;
+        if (!IsOpen) return;
+        float y = Input.GetJoyAxis(0, JoyAxis.LeftY);
+        if (y < -0.55f && _stick >= -0.55f) Move(-1);
+        else if (y > 0.55f && _stick <= 0.55f) Move(1);
+        _stick = y;
     }
+    float _stick;
 
     public override void _Input(InputEvent e)
     {
@@ -475,7 +524,9 @@ public partial class TestRoomPanel : CanvasLayer
         else if (e.IsActionPressed("ui_left")) { CycleElement(-1); GetViewport().SetInputAsHandled(); }
         else if (e.IsActionPressed("ui_right")) { CycleElement(1); GetViewport().SetInputAsHandled(); }
         else if (e.IsActionPressed("ui_accept") || PadMap.IsMenuConfirm(e)) { Activate(Index); GetViewport().SetInputAsHandled(); }
-        else if (e.IsActionPressed("ui_cancel") || PadMap.IsMenuBack(e)) { Close(); GetViewport().SetInputAsHandled(); }
+        else if (e.IsActionPressed("ui_cancel") || PadMap.IsMenuBack(e) || e.IsActionPressed(InputActions.ReleaseMouse)) { Close(); GetViewport().SetInputAsHandled(); }
+        else if (e is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Left && _panel != null && !_panel.GetGlobalRect().Grow(4f).HasPoint(mb.Position))
+        { Close(); GetViewport().SetInputAsHandled(); }
     }
 
     public void Move(int dir)
@@ -502,6 +553,9 @@ public partial class TestRoomPanel : CanvasLayer
         if (!row.enabled) { RefreshLabels(); return; }
         if (row.id == "reset") _room.ResetArea();
         else if (row.id == "clear") _room.ClearRoom();
+        else if (row.id == "reset_world") _room.ResetWorld();
+        else if (row.id == "reset_bots") _room.ResetBots();
+        else if (row.id == "reset_player") _room.ResetPlayer();
         else _room.Select(row.id, row.id == "elements" ? _elements[_element] : _room.ElementId);
         RefreshLabels();
     }

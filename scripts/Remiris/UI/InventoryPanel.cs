@@ -51,7 +51,7 @@ public partial class InventoryPanel : Control
         left.AddChild(Title("INVENTORY  (Tab)"));
         Grid = new InventoryGridView { Panel = this };
         left.AddChild(Grid);
-        var hint = new Label { Text = "Drag to move / equip.  Right-click: use consumable, equip weapon or crystal.  Tab closes." };
+        var hint = new Label { Text = "Mouse: drag, right-click uses.  Pad: D-pad or stick moves, Cross grabs, Square uses, R1 rotates, Circle cancels." };
         hint.AddThemeFontSizeOverride("font_size", 12); hint.Modulate = new Color(1, 1, 1, 0.7f);
         left.AddChild(hint);
 
@@ -92,16 +92,38 @@ public partial class InventoryPanel : Control
         Refresh();
     }
 
-    public int NavIndex { get; private set; } = -1;
-    public ItemInstance NavItem => Inv != null && NavIndex >= 0 && NavIndex < Inv.Items.Count ? Inv.Items[NavIndex].Item : null;
+    public bool OnEquip { get; private set; }
+    public EquipSlot EquipFocus { get; private set; } = EquipSlot.LeftHand;
+    public Vector2I Cursor { get; private set; }
+    public ItemInstance Held { get; private set; }
+    public ItemInstance FocusedItem => Inv == null ? null : OnEquip ? Inv.Equipped(EquipFocus) : Inv.At(Cursor)?.Item;
+    float _stickX, _stickY;
+
+    public void FocusCell(Vector2I cell)
+    {
+        OnEquip = false;
+        Cursor = cell;
+        ShowInfo(FocusedItem);
+        Refresh();
+    }
+
+    public void FocusEquip(EquipSlot slot)
+    {
+        OnEquip = true;
+        EquipFocus = slot;
+        ShowInfo(FocusedItem);
+        Refresh();
+    }
 
     public void Open()
     {
         Visible = true; Refresh();
-        NavIndex = Inv != null && Inv.Items.Count > 0 ? 0 : -1;
+        Held = null; OnEquip = false;
+        Cursor = Inv != null && Inv.Items.Count > 0 ? Inv.Items[0].Pos : Vector2I.Zero;
+        ShowInfo(FocusedItem);
         CallDeferred(MethodName.Center);
     }
-    public void Close() { Visible = false; Grid.Hover = null; NavIndex = -1; }
+    public void Close() { Visible = false; Grid.Hover = null; Held = null; OnEquip = false; }
 
     /// <summary>The panel sits under the HUD root, not directly under the player. Walk up until the player is found.
     /// A missed cast used to mark Circle / B / Esc handled and then do nothing.</summary>
@@ -115,31 +137,109 @@ public partial class InventoryPanel : Control
         }
     }
 
-    public override void _Input(InputEvent e)
+    public override void _Process(double _)
     {
         if (!Visible || Inv == null) return;
+        float x = Input.GetJoyAxis(0, JoyAxis.LeftX);
+        float y = Input.GetJoyAxis(0, JoyAxis.LeftY);
+        if (x > 0.55f && _stickX <= 0.55f) MoveCursor(1, 0);
+        else if (x < -0.55f && _stickX >= -0.55f) MoveCursor(-1, 0);
+        if (y > 0.55f && _stickY <= 0.55f) MoveCursor(0, 1);
+        else if (y < -0.55f && _stickY >= -0.55f) MoveCursor(0, -1);
+        _stickX = x; _stickY = y;
+    }
+
+    public override void _Input(InputEvent e)
+    {
+        if (!Visible || Inv == null || e.IsEcho()) return;
         if (PadMap.IsMenuBack(e) || e.IsActionPressed("ui_cancel"))
         {
-            OwnerPlayer?.ToggleInventory();
+            if (Held != null) { Held = null; LastAction = "Grab cancelled"; Refresh(); }
+            else OwnerPlayer?.ToggleInventory();
             GetViewport().SetInputAsHandled();
             return;
         }
-        if (Inv.Items.Count == 0) return;
-        int i = NavIndex < 0 ? 0 : NavIndex;
-        bool moved = false;
-        if (e.IsActionPressed("ui_left", true) || e.IsActionPressed("ui_up", true)) { i--; moved = true; }
-        else if (e.IsActionPressed("ui_right", true) || e.IsActionPressed("ui_down", true)) { i++; moved = true; }
-        else if (e.IsActionPressed("ui_accept") || PadMap.IsMenuConfirm(e))
+        if (e.IsActionPressed("ui_left")) { MoveCursor(-1, 0); GetViewport().SetInputAsHandled(); return; }
+        if (e.IsActionPressed("ui_right")) { MoveCursor(1, 0); GetViewport().SetInputAsHandled(); return; }
+        if (e.IsActionPressed("ui_up")) { MoveCursor(0, -1); GetViewport().SetInputAsHandled(); return; }
+        if (e.IsActionPressed("ui_down")) { MoveCursor(0, 1); GetViewport().SetInputAsHandled(); return; }
+        if (e.IsActionPressed("ui_accept") || PadMap.IsMenuConfirm(e))
         {
-            if (NavItem != null) Activate(NavItem);
-            Refresh();
+            GrabOrPlace();
             GetViewport().SetInputAsHandled();
             return;
         }
-        if (!moved) return;
-        NavIndex = (i % Inv.Items.Count + Inv.Items.Count) % Inv.Items.Count;
-        Grid?.QueueRedraw();
-        GetViewport().SetInputAsHandled();
+        bool use = e.IsActionPressed(InputActions.Use) || (e is InputEventJoypadButton sq && sq.Pressed && sq.ButtonIndex == JoyButton.X);
+        if (use) { UseFocused(); GetViewport().SetInputAsHandled(); return; }
+        bool rotate = e.IsActionPressed(InputActions.Stealth) || (e is InputEventJoypadButton r1 && r1.Pressed && r1.ButtonIndex == JoyButton.RightShoulder)
+                      || (e is InputEventKey key && key.Pressed && key.Keycode == Key.R);
+        if (rotate) { RotateFocused(); GetViewport().SetInputAsHandled(); return; }
+    }
+
+    public void MoveCursor(int dx, int dy)
+    {
+        if (Inv == null || (dx == 0 && dy == 0)) return;
+        if (OnEquip)
+        {
+            if (dx < 0) { OnEquip = false; Cursor = new Vector2I(Inv.Cols - 1, RowFor(EquipFocus)); }
+            else if (dy != 0)
+            {
+                int i = Mathf.Clamp(IndexOf(EquipFocus) + (dy > 0 ? 1 : -1), 0, 2);
+                EquipFocus = SlotAt(i);
+            }
+        }
+        else
+        {
+            int y = Mathf.Clamp(Cursor.Y + dy, 0, Inv.Rows - 1);
+            int x = Cursor.X + dx;
+            if (x >= Inv.Cols) { OnEquip = true; EquipFocus = SlotForRow(Cursor.Y); }
+            else Cursor = new Vector2I(Mathf.Max(0, x), y);
+        }
+        ShowInfo(FocusedItem);
+        Refresh();
+    }
+
+    static int IndexOf(EquipSlot s) => s == EquipSlot.RightHand ? 1 : s == EquipSlot.Magazine ? 2 : 0;
+    static EquipSlot SlotAt(int i) => i == 1 ? EquipSlot.RightHand : i == 2 ? EquipSlot.Magazine : EquipSlot.LeftHand;
+    static int RowFor(EquipSlot s) => s == EquipSlot.RightHand ? 2 : s == EquipSlot.Magazine ? 4 : 0;
+    static EquipSlot SlotForRow(int y) => y <= 1 ? EquipSlot.LeftHand : y <= 3 ? EquipSlot.RightHand : EquipSlot.Magazine;
+
+    public void GrabOrPlace()
+    {
+        if (Inv == null) return;
+        if (Held == null)
+        {
+            var item = FocusedItem;
+            if (item == null) { LastAction = "Nothing to grab"; return; }
+            Held = item;
+            LastAction = $"Holding {item.Def.Name}";
+            Refresh();
+            return;
+        }
+        bool ok = OnEquip ? Inv.EquipTo(Held, EquipFocus) : Inv.TryMove(Held, Cursor);
+        NoteResult(ok, OnEquip ? $"Equipped {Held.Def.Name}" : $"Placed {Held.Def.Name}");
+        if (ok) Held = null;
+        Refresh();
+    }
+
+    public void UseFocused()
+    {
+        if (Inv == null || Held != null) return;
+        if (OnEquip)
+        {
+            var i = Inv.Equipped(EquipFocus);
+            NoteResult(Inv.Unequip(EquipFocus), $"Stowed {i?.Def.Name}");
+        }
+        else if (FocusedItem != null) Activate(FocusedItem);
+        Refresh();
+    }
+
+    public void RotateFocused()
+    {
+        var item = Held ?? FocusedItem;
+        if (item == null) return;
+        NoteResult(Inv.Rotate(item), $"Rotated {item.Def.Name}");
+        Refresh();
     }
     public void Toggle() { if (Visible) Close(); else Open(); }
 
@@ -155,6 +255,9 @@ public partial class InventoryPanel : Control
         if (Inv == null || _weight == null) return;
         _weight.Text = $"Weight {Inv.TotalWeight:0.0} / {Inv.MaxWeight:0.0} kg";
         _weightBar.MaxValue = Inv.MaxWeight; _weightBar.Value = Inv.TotalWeight;
+        if (LeftHandSlot != null) LeftHandSlot.PadFocus = OnEquip && EquipFocus == EquipSlot.LeftHand;
+        if (RightHandSlot != null) RightHandSlot.PadFocus = OnEquip && EquipFocus == EquipSlot.RightHand;
+        if (MagazineSlot != null) MagazineSlot.PadFocus = OnEquip && EquipFocus == EquipSlot.Magazine;
         Grid.QueueRedraw(); LeftHandSlot.QueueRedraw(); RightHandSlot.QueueRedraw(); MagazineSlot.QueueRedraw();
         if (Visible) Callable.From(Center).CallDeferred();
     }
@@ -167,7 +270,14 @@ public partial class InventoryPanel : Control
         if (d.Category == ItemCategory.Weapon)
             s += $"\n{d.Class}" + (d.Faction != "" ? $" · {d.Faction}" : "") + (d.PolarityTag.HasValue ? $" · {d.PolarityTag}" : "") +
                  $"\ndmg {d.Damage:0}  swing x{d.SwingTimeMult:0.00}  reach x{d.ReachMult:0.00} (PROTOTYPE)";
-        if (d.Category == ItemCategory.Magazine) s += $"\n{Elements.Label(d.MagazinePolarity)} crystal, {d.MagazineCapacity:0} charge";
+        if (d.Category == ItemCategory.Magazine && d.Ramiris)
+        {
+            float cap = Remiris.Tuning.LiveTuning.Get(d.Id == ItemDatabase.RamirisChild ? "crystal.ramiris_child" : "crystal.ramiris_max", d.MagazineCapacity);
+            s += d.Id == ItemDatabase.RamirisChild
+                ? $"\nPROTOTYPE stand-in. Ramiris pool {cap:0}, for tuning a child's abilities later. Does not grant powers."
+                : $"\nPROTOTYPE ceiling. Ramiris pool {cap:0}. Does not grant powers.";
+        }
+        else if (d.Category == ItemCategory.Magazine) s += $"\n{Elements.Label(d.MagazinePolarity)} crystal, {d.MagazineCapacity:0} charge";
         if (d.TwoHanded) s += "\nHeavy: poor one-handed, better dual wielded, best two-handed (hold B / Q + trigger).";
         if (d.Category == ItemCategory.Consumable) s += d.Effect == ConsumableEffect.RestoreEnergy ? $"\nUse: +{d.EffectAmount:0} energy (PROTOTYPE)" : $"\nUse: +{d.EffectAmount:0} HP, +{d.EffectAmount2:0} stamina (PROTOTYPE)";
         _info.Text = s;
@@ -206,7 +316,7 @@ public partial class InventoryPanel : Control
 
     internal Control MakePreview(ItemInstance i)
     {
-        var p = new TilePreview { Item = i, Size = (Vector2)i.Def.Size * Cell };
+        var p = new TilePreview { Item = i, Size = (Vector2)i.Footprint * Cell };
         return p;
     }
 }
@@ -247,14 +357,16 @@ public partial class InventoryGridView : Control
                 DrawRect(r.Grow(-1), new Color(1, 1, 1, 0.08f), false, 1f);
             }
         foreach (var p in Inv.Items)
-            InventoryPanel.DrawTile(this, new Rect2((Vector2)p.Pos * c, (Vector2)p.Item.Def.Size * c), p.Item);
-        if (Panel?.NavItem != null)
+            InventoryPanel.DrawTile(this, new Rect2((Vector2)p.Pos * c, (Vector2)p.Item.Footprint * c), p.Item);
+        if (Panel != null && !Panel.OnEquip)
         {
-            var n = Inv.Find(Panel.NavItem);
-            if (n != null)
+            var cursor = new Rect2((Vector2)Panel.Cursor * c, new Vector2(c, c));
+            DrawRect(cursor.Grow(-2), new Color(PolarityVisuals.SealGold, 0.95f), false, 3f);
+            if (Panel.Held != null)
             {
-                var r = new Rect2((Vector2)n.Pos * c, (Vector2)n.Item.Def.Size * c);
-                DrawRect(r.Grow(-2), new Color(PolarityVisuals.SealGold, 0.95f), false, 3f);
+                bool ok = Inv.CanPlace(Panel.Held, Panel.Cursor, Panel.Held);
+                var ghost = new Rect2((Vector2)Panel.Cursor * c, (Vector2)Panel.Held.Footprint * c);
+                DrawRect(ghost, ok ? new Color(0.4f, 0.9f, 0.5f, 0.35f) : new Color(0.92f, 0.24f, 0.2f, 0.35f));
             }
         }
         if (Hover is { } hv)
@@ -283,7 +395,7 @@ public partial class InventoryGridView : Control
         bool fromGrid = Inv.Find(item) != null;
         var pos = CellAt(atPosition) - (fromGrid ? Panel.DragOffset : Vector2I.Zero);
         bool ok = Inv.CanPlace(item, pos, item);
-        Hover = (pos, item.Def.Size, ok);
+        Hover = (pos, item.Footprint, ok);
         QueueRedraw();
         return ok;
     }
@@ -323,6 +435,7 @@ public partial class EquipSlotView : Control
     public InventoryPanel Panel;
     public EquipSlot Slot;
     public bool HoverOk { get; private set; }
+    public bool PadFocus { get; set; }
     bool _hover;
     InventoryComponent Inv => Panel.Inv;
 
@@ -333,7 +446,9 @@ public partial class EquipSlotView : Control
     {
         var r = new Rect2(Vector2.Zero, Size);
         DrawRect(r, new Color(0, 0, 0, 0.35f));
-        DrawRect(r, _hover ? (HoverOk ? new Color(0.4f, 0.9f, 0.5f) : new Color(0.92f, 0.24f, 0.2f)) : new Color(PolarityVisuals.SealGold, 0.7f), false, 2f);
+        var border = PadFocus ? new Color(1f, 0.92f, 0.45f) : new Color(PolarityVisuals.SealGold, 0.7f);
+        if (_hover) border = HoverOk ? new Color(0.4f, 0.9f, 0.5f) : new Color(0.92f, 0.24f, 0.2f);
+        DrawRect(r, border, false, PadFocus ? 4f : 2f);
         var i = Inv?.Equipped(Slot);
         if (i != null)
         {

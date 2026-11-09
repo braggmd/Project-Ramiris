@@ -6,8 +6,8 @@ using Remiris.Tuning;
 namespace Remiris.Field;
 
 /// <summary>
-/// v7.0 focus. Each hand keeps its own seconds. Solo cap is 3s. Once both hands have been held
-/// past the tap window, the cap becomes 4s and the seconds already stored stay (3s of 4 is 75%).
+/// v7.0 focus. Each hand keeps its own seconds. Solo cap is 2s (was 3). Once both hands have been held
+/// past the tap window, the cap becomes 3s (was 4) and the seconds already stored stay.
 /// Nothing fires at the cap. A quick tap is its own single light cast, including both hands at once
 /// before dual focus exists. Both-release cancels only after dual focus is already established.
 /// Releasing one hand fires the power
@@ -449,6 +449,14 @@ public partial class PolarityCaster
     void ResolveSingle(HandState h, bool heavy)
     {
         var power = CastPower(h.Hand);
+        if (!MeetsPool(power))
+        {
+            h.ChargeSec = 0f;
+            h.Charge = 0f;
+            h.Charging = false;
+            h.PressAge = 0f;
+            return;
+        }
         var slot = heavy ? CastMap.Slot.SingleHeavy : CastMap.Slot.SingleLight;
         var effect = CastMap.For(power, slot);
         LastDistinctHeavyPending = heavy && effect == CastMap.Effect.ExistingSolo;
@@ -519,6 +527,7 @@ public partial class PolarityCaster
 
     void FireHeldDual(HandState held, bool heavy, float pool, bool full)
     {
+        if (!MeetsPool(CastPower(Hand.Left)) || !MeetsPool(CastPower(Hand.Right))) return;
         var power = CastPower(held.Hand);
         var slot = heavy ? CastMap.Slot.DualHeavy : CastMap.Slot.DualLight;
         var effect = CastMap.For(power, slot);
@@ -609,8 +618,8 @@ public partial class PolarityCaster
         if (heavy) PolarityFx.SplitDisc(World, c.End + c.Normal * 0.15f, c.Normal, true, 0.55f);
         if (c.Hit) StampImpactSeal(c.End, c.Normal, Polarity.Luminous);
         Say(heavy
-            ? $"CHARGED BEAM {dmg:0} + small burst (prototype numbers, {band * 100f:0}% of the 3s cap)"
-            : $"LIGHT BEAM {dmg:0} (prototype numbers, {band * 100f:0}% of the 3s cap)");
+            ? $"CHARGED BEAM {dmg:0} + small burst (prototype numbers, {band * 100f:0}% of the charge cap)"
+            : $"LIGHT BEAM {dmg:0} (prototype numbers, {band * 100f:0}% of the charge cap)");
         _energy?.NotifyCast(c.Cost * (1f + band));
     }
 

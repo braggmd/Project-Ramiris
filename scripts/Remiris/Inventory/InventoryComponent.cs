@@ -22,7 +22,7 @@ public partial class InventoryComponent : Node
     [Export] public int Rows = 6;
     [Export] public float MaxWeight = Constants.InventoryMaxWeight;
 
-    public sealed class Placed { public ItemInstance Item; public Vector2I Pos; public Rect2I Rect => new(Pos, Item.Def.Size); }
+    public sealed class Placed { public ItemInstance Item; public Vector2I Pos; public Rect2I Rect => new(Pos, Item.Footprint); }
 
     readonly List<Placed> _items = new();
     public IReadOnlyList<Placed> Items => _items;
@@ -100,7 +100,7 @@ public partial class InventoryComponent : Node
 
     public bool CanPlace(ItemInstance i, Vector2I pos, ItemInstance ignore = null)
     {
-        var r = new Rect2I(pos, i.Def.Size);
+        var r = new Rect2I(pos, i.Footprint);
         if (pos.X < 0 || pos.Y < 0 || r.End.X > Cols || r.End.Y > Rows) return false;
         return !_items.Any(p => p.Item != ignore && p.Item != i && p.Rect.Intersects(r));
     }
@@ -179,6 +179,18 @@ public partial class InventoryComponent : Node
         _items.Remove(p); Bump(); return true;
     }
 
+    /// <summary>Swap the grid footprint when the item is not square. Fails if the turned shape does not fit.</summary>
+    public bool Rotate(ItemInstance i)
+    {
+        if (i?.Def == null) return Fail("Nothing to rotate");
+        if (i.Def.Size.X == i.Def.Size.Y) return Fail("That item does not rotate");
+        i.Rotated = !i.Rotated;
+        var p = Find(i);
+        if (p != null && !CanPlace(i, p.Pos, i)) { i.Rotated = !i.Rotated; return Fail("No room to rotate"); }
+        Bump();
+        return true;
+    }
+
     /// <summary>Equip into the item's default slot (weapon -> left hand, focus -> right hand, crystal -> magazine).</summary>
     public bool Equip(ItemInstance i) => SlotFor(i) is EquipSlot s ? EquipTo(i, s) : Fail($"{i.Def.Name} can't be equipped");
 
@@ -236,7 +248,7 @@ public partial class InventoryComponent : Node
         {
             if (cur == null) continue;
             Vector2I? back = null;
-            bool Free(Vector2I pos) => CanPlace(cur, pos, incoming) && plan.All(q => !q.Rect.Intersects(new Rect2I(pos, cur.Def.Size)));
+            bool Free(Vector2I pos) => CanPlace(cur, pos, incoming) && plan.All(q => !q.Rect.Intersects(new Rect2I(pos, cur.Footprint)));
             if (freed != null && Free(freed.Pos)) back = freed.Pos;
             for (int y = 0; y < Rows && back == null; y++)
                 for (int x = 0; x < Cols && back == null; x++)

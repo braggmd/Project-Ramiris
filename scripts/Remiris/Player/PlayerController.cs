@@ -272,7 +272,13 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         };
         Inventory.MagazineChanged += m =>
         {
-            if (m == null) { Post("Crystal stowed"); return; }
+            if (m == null) { Energy.ClampToMax(); Post("Crystal stowed"); return; }
+            if (m.Def.KeepsPolarity)
+            {
+                Energy.ClampToMax();
+                Post(m.Def.Ramiris ? $"Crystal: {m.Def.Name}. Ramiris capacity {Energy.MaxEnergy:0}." : $"Crystal: {m.Def.Name}.");
+                return;
+            }
             Caster.Select(m.Def.MagazinePolarity);
             Post($"Crystal: {m.Def.Name} -> {Elements.Label(m.Def.MagazinePolarity)}");
         };
@@ -427,6 +433,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             if (SettingsOpen) ToggleSettings();
             else if (TuningOpen) { TuningUi.Close(); if (CanCapture) Input.MouseMode = Input.MouseModeEnum.Captured; }
             else if (DebugMenuOpen) ToggleDebugMenu();
+            else if (Remiris.Debugging.TestRoomPanel.IsOpen) Remiris.Debugging.TestRoom.Live?.Panel?.Close();
             else if (InventoryOpen) ToggleInventory();
             else if (TuningStation.Active != null) TuningStation.Active.Exit();
             else if (e.IsActionPressed(InputActions.ReleaseMouse) && PauseUi != null && !pickerOpen) { if (Caster.IsCharging || Caster.ChargeBanked) Caster.CancelCharge(); PauseUi.Open(); }
@@ -618,8 +625,28 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     }
 
     // ------------------------------------------------------------------ frame
+    public string LastManagerNote { get; private set; } = "";
+
+    /// <summary>Select, View, or F10. Polled, because the suite presses the action without an input event.</summary>
+    void PollManager()
+    {
+        if (!Pressed(InputActions.Manager)) return;
+        var own = GetParent()?.GetNodeOrNull<Remiris.Debugging.TestRoom>("TestRoom");
+        var live = Remiris.Debugging.TestRoom.Live;
+        var room = own != null && GodotObject.IsInstanceValid(own) && own.GetNodeOrNull("Shell") != null ? own
+            : live != null && GodotObject.IsInstanceValid(live) ? live : own;
+        var focus = GetViewport()?.GuiGetFocusOwner() as CanvasItem;
+        bool typing = focus is LineEdit or TextEdit && focus.IsVisibleInTree();
+        bool shell = room != null && GodotObject.IsInstanceValid(room) && room.GetNodeOrNull("Shell") != null;
+        LastManagerNote = $"shell={shell} debug={DebugMenuOpen} settings={SettingsOpen} pause={PauseOpen} tune={TuningOpen} typing={typing}";
+        if (!shell || DebugMenuOpen || SettingsOpen || PauseOpen || TuningOpen || typing) return;
+        if (Remiris.Debugging.TestRoomPanel.IsOpen) room.Panel?.Close();
+        else room.OpenPanel();
+    }
+
     public override void _PhysicsProcess(double delta)
     {
+        PollManager();
         InputDevice.TickRearm(_joyHeld.Count == 0);
         float d = (float)delta;
         LastMessageAge += d;
@@ -816,9 +843,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
                 : Energy.LastFail is { Length: > 0 } f ? f : "No magazine");
             usePressed = false;
         }
-        bool atRoomKiosk = usePressed && !blocked && Remiris.Debugging.TestRoom.Live != null && Remiris.Debugging.TestRoom.Live.NearKiosk(GlobalPosition);
-        if (atRoomKiosk) Remiris.Debugging.TestRoom.Live.OpenPanel();
-        else if (usePressed && !blocked && !CutsceneLock && !Grabbed && (PromptPickup != null || BladePrompt != "" || (ChildMode && !PowersAllowed))) TryPickUp();   // v5.7: E picks up rocks for everyone; no magazines as a child
+        if (usePressed && !blocked && !CutsceneLock && !Grabbed && (PromptPickup != null || BladePrompt != "" || (ChildMode && !PowersAllowed))) TryPickUp();   // v5.7: E picks up rocks for everyone; no magazines as a child
         else if (usePressed && !blocked)
             Post(Energy.InstallMagazine() ? $"Installed fresh {Elements.Name(Energy.MagazinePolarity)} magazine ({Energy.SpareMagazines} spare)" : Energy.LastFail);
         // L1 + Triangle is handled on the button event (above) so it cannot also confirm a wheel wedge.

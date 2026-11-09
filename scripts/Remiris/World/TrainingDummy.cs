@@ -110,6 +110,9 @@ public partial class TrainingDummy : RigidBody3D
         }
     }
 
+    /// <summary>Stand the dummy back up on the next physics tick, even if it still reads DOWN.</summary>
+    public void RestoreNow() { _respawnTimer = 0f; _pendingReset = true; }
+
     public override void _IntegrateForces(PhysicsDirectBodyState3D state)
     {
         if (!_pendingReset) return;

@@ -36,6 +36,8 @@ public static class PadMap
         [InputActions.Duck]           = new JoyButton[0],
         // v7.1: D-pad up is read in the player as magazine install, not this toggle. The hotkey wheel stays on Z.
         [InputActions.HotkeyWheelToggle] = new JoyButton[0],
+        // Select / Back (4) and View / Share (Misc1). Start stays pause.
+        [InputActions.Manager] = new[] { JoyButton.Back, JoyButton.Misc1 },
     };
     /// <summary>Buttons deliberately left free until Oriid assigns them.</summary>
     public static readonly JoyButton[] Unbound = { };

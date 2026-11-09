@@ -171,4 +171,229 @@ public partial class CoreLoopTest
             "v7.4 A careful fighter telegraphs before the hit. A fragile fighter commits. A guard warns, a witness only warns, a serious hit makes that guard fight, and a civilian flees without attacking. Parry windows stay 0.2 and 0.3",
             $"tell={telling} open={opened} fragile={fragileHit} warn={warned} ({guard.Standing}/{witness.Standing}/{witness.Witnessed}) fight={fighting} flee={fled} parry={parrySame}", "ai");
     }
+
+    async Task V74Manager()
+    {
+        var room = _main.GetNode<Remiris.Debugging.TestRoom>("TestRoom");
+        if (room.GetNodeOrNull("Shell") == null) room.EnsureShell();
+        await Frames(2);
+        int casts = P.Caster.CastsFired;
+        int dodges = P.Movement.Dodges;
+        if (P.DebugMenuOpen) P.ToggleDebugMenu();
+        if (P.SettingsOpen) P.ToggleSettings();
+        P.GetViewport().GuiReleaseFocus();
+        Input.ActionPress(InputActions.Manager);
+        await Frames(2);
+        Input.ActionRelease(InputActions.Manager);
+        bool opened = Remiris.Debugging.TestRoomPanel.IsOpen && P.Caster.CastsFired == casts;
+        string managerNote = P.LastManagerNote;
+        Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = Godot.JoyButton.B, Pressed = true, Device = 0 });
+        await Frames(2);
+        Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = Godot.JoyButton.B, Pressed = false, Device = 0 });
+        await Frames(2);
+        bool closed = !Remiris.Debugging.TestRoomPanel.IsOpen && P.Movement.Dodges == dodges;
+        var bot = YardActor.Spawn(_main, YardActor.Kind.Careful, P.GlobalPosition + new Vector3(3f, 0.05f, 0f), P);
+        bot.GetNode<Remiris.Characters.HealthComponent>("HealthComponent").Damage(500f, P);
+        await Frames(2);
+        bool down = bot.GetNode<Remiris.Characters.HealthComponent>("HealthComponent").IsDead;
+        int stood = room.ResetBots();
+        await Frames(2);
+        bool up = stood > 0 && !bot.GetNode<Remiris.Characters.HealthComponent>("HealthComponent").IsDead && bot.GlobalPosition.DistanceTo(bot.Home) < 1.5f;
+        P.Health.SetCurrent(30f);
+        P.Movement.Teleport(new Vector3(40f, 0.05f, 40f), 0f);
+        room.ResetPlayer();
+        await Frames(2);
+        bool player = P.Health.Current > 90f && P.GlobalPosition.DistanceTo(Remiris.Debugging.TestRoom.SetupPad) < 0.6f;
+        room.Select("combat");
+        await Frames(2);
+        bool world = room.ResetWorld() && room.CurrentId == "empty";
+        await Frames(2);
+        world = world && room.GetNodeOrNull("Config_combat") == null;
+        P.Movement.Teleport(new Vector3(12f, 0.05f, 12f), 0.4f);
+        P.DebugUi.Buttons["testroom"].EmitSignal(BaseButton.SignalName.Pressed);
+        await Frames(3);
+        bool tp = P.GlobalPosition.DistanceTo(Remiris.Debugging.TestRoom.SetupPad) < 0.6f && Remiris.UI.SettingsMenu.TabNames[^1] == "DEBUG";
+        P.ToggleSettings();
+        await Frames(1);
+        P.SettingsUi.ShowTab(5);
+        await Frames(1);
+        bool tab = P.SettingsOpen && P.SettingsUi.Tab == "DEBUG";
+        if (P.SettingsOpen) P.ToggleSettings();
+        YardActor.ClearAll();
+        await V74Crystal();
+        Check(opened && closed && down && up && player && world && tp && tab,
+            "v7.4 Select or F10 opens the test room manager and Circle closes it without a dodge. Reset bots stands a downed fighter up. Reset player returns you to the pad. Reset world clears the module. F2 teleports to the 300 m room. Settings has a Debug tab",
+            $"open={opened} close={closed} down={down} up={up} player={player} world={world} tp={tp} tab={tab} note={managerNote}", "hud");
+    }
+
+    async Task V74Crystal()
+    {
+        var inv = P.Inventory;
+        inv.LoadDefault();
+        await Frames(2);
+        var power = P.Caster.Selected;
+        float baseline = P.Energy.MaxEnergy;
+        var kinetic = inv.EquippedMagazine;
+        var max = ItemDatabase.Create(ItemDatabase.RamirisMax);
+        var child = ItemDatabase.Create(ItemDatabase.RamirisChild);
+        inv.TryAdd(max);
+        inv.TryAdd(child);
+        bool handRefused = !inv.EquipTo(max, Remiris.Inventory.EquipSlot.LeftHand);
+        bool equipped = inv.Equip(max) && inv.EquippedMagazine == max && inv.Find(kinetic) != null
+                        && Mathf.IsEqualApprox(P.Energy.MaxEnergy, Constants.RamirisMaxCapacity)
+                        && P.Caster.Selected == power;
+        P.Energy.DebugRefill();
+        bool filled = Mathf.IsEqualApprox(P.Energy.Energy, Constants.RamirisMaxCapacity, 0.1f);
+        bool childCap = inv.Equip(child) && Mathf.IsEqualApprox(P.Energy.MaxEnergy, Constants.RamirisChildCapacity)
+                        && P.Energy.Energy <= Constants.RamirisChildCapacity + 0.1f && inv.EquippedMagazine != max;
+        bool oneSlot = inv.EquippedMagazine == child && inv.Find(max) != null;
+        DebugSettings.KidHasPowers = false;
+        SaveFlags.EarlyPowers = false;
+        P.SetChildMode(true);
+        bool childStill = !P.PowersAllowed;
+        P.SetChildMode(false);
+        inv.Unequip(Remiris.Inventory.EquipSlot.LeftHand);
+        inv.Unequip(Remiris.Inventory.EquipSlot.RightHand);
+        P.Caster.AbortCast();
+        P.Caster.SetHands(Polarity.Gravitational, Polarity.Kinetic);
+        P.Energy.DebugRefill();
+        int frostCasts = P.Caster.CastsFired;
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(3);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(4);
+        bool frostOk = P.Caster.CastsFired == frostCasts + 1;
+        int wellCasts = P.Caster.CastsFired;
+        Input.ActionPress(InputActions.HandLeft);
+        await Frames(3);
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(4);
+        bool wellRefused = P.Caster.CastsFired == wellCasts && P.LastMessage.Contains("Ramiris pool") && P.LastMessage.Contains("Well");
+        bool maxMeets = inv.Equip(max) && P.Energy.MaxEnergy + 0.01f >= Constants.PoolReqWell
+                        && P.Energy.MaxEnergy + 0.01f >= Constants.PoolReqIgnite
+                        && P.Energy.MaxEnergy + 0.01f >= Constants.PoolReqRepel
+                        && Mathf.IsEqualApprox(Remiris.Field.RamirisPools.Required("grav_well"), Constants.PoolReqWell);
+        P.Energy.DebugRefill();
+        P.Caster.AbortCast();
+        int wellAgain = P.Caster.CastsFired;
+        Input.ActionPress(InputActions.HandLeft);
+        await Frames(3);
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(4);
+        bool wellCast = maxMeets && P.Caster.CastsFired == wellAgain + 1;
+        bool back = inv.Unequip(Remiris.Inventory.EquipSlot.Magazine) && inv.EquippedMagazine?.Def.Id == null
+                    && Mathf.IsEqualApprox(P.Energy.MaxEnergy, baseline);
+        if (kinetic != null) inv.Equip(kinetic);
+        Check(handRefused && equipped && filled && childCap && oneSlot && childStill && frostOk && wellRefused && wellCast && back,
+            "v7.4 A Ramiris crystal fits only the crystal slot and sets the Ramiris pool. It does not grant powers. The child crystal is the low pool, so Well refuses, and Frost does not. The Max crystal meets every requirement. Taking the crystal off restores the baseline",
+            $"hand={handRefused} max={equipped} filled={filled} child={childCap} one={oneSlot} kid={childStill} frost={frostOk} wellNo={wellRefused} msg={P.LastMessage} wellYes={wellCast} base={P.Energy.MaxEnergy:0}/{baseline:0} back={back}", "hud");
+        await V74ChargeBars();
+        await V74InventoryPad();
+    }
+
+    async Task V74ChargeBars()
+    {
+        var c = P.Caster;
+        ReleaseAll();
+        c.AbortCast();
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.LeftHand);
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.RightHand);
+        c.SetHands(Polarity.Thermal, Polarity.Aqua);
+        await Frames(2);
+        Input.ActionPress(InputActions.HandLeft);
+        await Frames(30);
+        float leftOnly = c.ChargeSecondsOf(Hand.Left);
+        float rightIdle = c.ChargeSecondsOf(Hand.Right);
+        float combinedHalf = c.CombinedCharge;
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(12);
+        float leftAhead = c.ChargeSecondsOf(Hand.Left);
+        float rightLater = c.ChargeSecondsOf(Hand.Right);
+        await Frames(1);
+        var leftCol = PolarityVisuals.Color(Polarity.Thermal);
+        var rightCol = PolarityVisuals.Color(Polarity.Aqua);
+        bool hud = P.Hud.ChargeRowNames == "Left/Right/Both"
+                   && Mathf.IsEqualApprox(P.Hud.ChargeLeftShown, c.ChargeFor(Hand.Left) * 100f, 1.5f)
+                   && Mathf.IsEqualApprox(P.Hud.ChargeRightShown, c.ChargeFor(Hand.Right) * 100f, 1.5f)
+                   && Mathf.IsEqualApprox(P.Hud.ChargeBothShown, c.CombinedCharge * 100f, 1.5f)
+                   && P.Hud.ChargeLeftFill.IsEqualApprox(leftCol)
+                   && P.Hud.ChargeRightFill.IsEqualApprox(rightCol)
+                   && P.Hud.ChargeBothFill.IsEqualApprox(leftCol.Lerp(rightCol, 0.5f));
+        ReleaseAll();
+        await Frames(3);
+        c.AbortCast();
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        int fill = 0;
+        while ((c.ChargeFor(Hand.Left) < 0.98f || c.ChargeFor(Hand.Right) < 0.98f) && fill++ < 400)
+            await Frames(1);
+        bool bothFull = c.ChargeFor(Hand.Left) > 0.98f && c.ChargeFor(Hand.Right) > 0.98f
+                        && c.CombinedCharge > 0.98f && P.Hud.ChargeBothShown > 98f
+                        && c.ChargeSecondsOf(Hand.Left) <= Constants.DualChargeCap + 0.05f;
+        ReleaseAll();
+        await Frames(2);
+        c.AbortCast();
+        bool times = Mathf.IsEqualApprox(Constants.SingleChargeCap, 2f) && Mathf.IsEqualApprox(Constants.DualChargeCap, 3f)
+                     && Mathf.IsEqualApprox(Constants.PolarityChargeTime, 1f);
+        bool independent = leftOnly > 0.35f && rightIdle < 0.02f && combinedHalf < leftOnly / Constants.SingleChargeCap
+                           && leftAhead > rightLater + 0.1f && rightLater > 0.1f;
+        Check(independent && hud && bothFull && times,
+            "v7.4 Each hand has its own charge bar, colored with that hand's power. The third bar is their average and is full only when both are full. The fill caps are 2s and 3s, one second under the old 3s and 4s. Weapon charge time stays 1.0s",
+            $"L={leftOnly:0.00}->{leftAhead:0.00} R={rightIdle:0.00}->{rightLater:0.00} both={combinedHalf:0.00} hud={hud} rows={P.Hud.ChargeRowNames} full={bothFull} cap={Constants.SingleChargeCap:0}/{Constants.DualChargeCap:0} weapon={Constants.PolarityChargeTime:0.0}", "hud");
+    }
+
+    async Task V74InventoryPad()
+    {
+        var inv = P.Inventory;
+        inv.LoadDefault();
+        var crystal = ItemDatabase.Create(ItemDatabase.RamirisMax);
+        inv.TryAdd(crystal);
+        var cell = inv.Find(crystal).Pos;
+        if (!P.InventoryOpen) P.ToggleInventory();
+        await Frames(2);
+        var ui = P.Hud.Inventory;
+        ui.FocusCell(new Vector2I(inv.Cols - 1, 4));
+        int powers = P.Caster.SelectedFor(Hand.Left) == P.Caster.SelectedFor(Hand.Left) ? P.Caster.CastsFired : 0;
+        var leftPower = P.Caster.SelectedFor(Hand.Left);
+        await JoyButton(Godot.JoyButton.DpadRight, true);
+        await JoyButton(Godot.JoyButton.DpadRight, false);
+        bool crossed = ui.OnEquip && ui.EquipFocus == Remiris.Inventory.EquipSlot.Magazine && P.Caster.SelectedFor(Hand.Left) == leftPower && P.Caster.CastsFired == powers;
+        ui.FocusCell(cell);
+        await JoyButton(Godot.JoyButton.A, true);
+        await JoyButton(Godot.JoyButton.A, false);
+        bool grabbed = ui.Held == crystal;
+        ui.FocusEquip(Remiris.Inventory.EquipSlot.Magazine);
+        ui.GrabOrPlace();
+        bool inSlot = inv.EquippedMagazine == crystal && ui.Held == null;
+        ui.FocusEquip(Remiris.Inventory.EquipSlot.Magazine);
+        ui.GrabOrPlace();
+        bool holdingOff = ui.Held == crystal;
+        Vector2I empty = new Vector2I(inv.Cols - 1, inv.Rows - 1);
+        for (int y = 0; y < inv.Rows && !inv.CanPlace(crystal, empty, crystal); y++)
+            for (int x = 0; x < inv.Cols; x++)
+                if (inv.CanPlace(crystal, new Vector2I(x, y), crystal)) empty = new Vector2I(x, y);
+        ui.FocusCell(empty);
+        ui.GrabOrPlace();
+        bool backOnGrid = ui.Held == null && inv.EquippedMagazine != crystal && inv.Find(crystal) != null;
+        var weapon = inv.LeftHand;
+        ui.FocusEquip(Remiris.Inventory.EquipSlot.LeftHand);
+        await JoyButton(Godot.JoyButton.X, true);
+        await JoyButton(Godot.JoyButton.X, false);
+        bool stowed = weapon != null && inv.LeftHand == null && inv.Find(weapon) != null;
+        var wpos = inv.Find(weapon)?.Pos ?? Vector2I.Zero;
+        ui.FocusCell(wpos);
+        ui.GrabOrPlace();
+        ui.FocusEquip(Remiris.Inventory.EquipSlot.LeftHand);
+        ui.GrabOrPlace();
+        bool rehand = inv.LeftHand == weapon;
+        ui.FocusCell(empty);
+        ui.GrabOrPlace();
+        await JoyButton(Godot.JoyButton.B, true);
+        await JoyButton(Godot.JoyButton.B, false);
+        bool cancelled = ui.Held == null && P.InventoryOpen && inv.Find(crystal) != null;
+        if (P.InventoryOpen) P.ToggleInventory();
+        Check(crossed && grabbed && inSlot && holdingOff && backOnGrid && stowed && rehand && cancelled,
+            "v7.4 The controller cursor crosses from the grid onto the crystal slot. Cross grabs and places into the crystal slot and a hand. Square stows a hand back to the grid. Circle cancels a grab and leaves the inventory open",
+            $"cross={crossed} grab={grabbed} slot={inSlot} off={holdingOff} grid={backOnGrid} stow={stowed} hand={rehand} cancel={cancelled} action={ui.LastAction}", "hud");
+    }
 }

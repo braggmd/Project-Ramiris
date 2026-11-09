@@ -31,6 +31,23 @@ public partial class YardActor : CharacterBody3D
     public Vector3 Home { get; private set; }
     public float Unseen { get; private set; }
 
+    public void Restore()
+    {
+        if (_hp != null)
+        {
+            if (_hp.IsDead) _hp.Revive();
+            else _hp.Heal(_hp.MaxHealth);
+        }
+        GlobalPosition = Home;
+        Velocity = Vector3.Zero;
+        Standing = Role is Kind.Careful or Kind.Fragile ? Relation.Hostile : Relation.Neutral;
+        Phase = Step.Idle;
+        Unseen = 0f;
+        _phaseT = 0f;
+        if (_token == this) _token = null;
+        if (_tag != null) _tag.Text = Role.ToString();
+    }
+
     HealthComponent _hp;
     PlayerController _player;
     float _phaseT, _guardDelay;

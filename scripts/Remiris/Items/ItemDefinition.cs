@@ -41,6 +41,10 @@ public sealed class ItemDefinition
     // magazines
     public Polarity MagazinePolarity;
     public float MagazineCapacity = Constants.MagazineCapacity;
+    /// <summary>Equipping this crystal does not change the hand's power.</summary>
+    public bool KeepsPolarity;
+    /// <summary>This crystal sets Remiris energy capacity instead of a polarity magazine.</summary>
+    public bool Ramiris;
     // consumables
     public ConsumableEffect Effect;
     public float EffectAmount;
@@ -55,6 +59,9 @@ public partial class ItemInstance : RefCounted
     public ItemDefinition Def { get; private set; }
     public int Count { get; set; } = 1;
     public float Charge { get; set; }   // magazines only
+    /// <summary>Grid footprint swapped. Square items ignore this.</summary>
+    public bool Rotated { get; set; }
+    public Vector2I Footprint => Rotated && Def.Size.X != Def.Size.Y ? new Vector2I(Def.Size.Y, Def.Size.X) : Def.Size;
 
     public ItemInstance() { }
     public ItemInstance(ItemDefinition def, int count = 1)

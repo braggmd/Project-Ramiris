@@ -20,10 +20,10 @@ public partial class CoreLoopTest
         c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
         await Frames(2);
 
-        c.DebugPresentCharge(3f, 1.2f, dual: true);
-        bool retained = Mathf.IsEqualApprox(c.ChargeSecondsOf(Hand.Left), 3f, 0.02f)
-                        && Mathf.IsEqualApprox(c.ChargeFor(Hand.Left), 3f / 4f, 0.03f)
-                        && Mathf.IsEqualApprox(c.ChargeCapOf(Hand.Left), 4f, 0.01f)
+        c.DebugPresentCharge(Constants.SingleChargeCap, 1.2f, dual: true);
+        bool retained = Mathf.IsEqualApprox(c.ChargeSecondsOf(Hand.Left), Constants.SingleChargeCap, 0.02f)
+                        && Mathf.IsEqualApprox(c.ChargeFor(Hand.Left), Constants.SingleChargeCap / Constants.DualChargeCap, 0.03f)
+                        && Mathf.IsEqualApprox(c.ChargeCapOf(Hand.Left), Constants.DualChargeCap, 0.01f)
                         && c.PooledSeconds > 3f
                         && c.FocusStateFor(Hand.Left) == 4
                         && c.FocusStateFor(Hand.Right) == 4;
@@ -32,7 +32,7 @@ public partial class CoreLoopTest
         bool lightState = c.PooledSeconds <= 3f && c.FocusStateFor(Hand.Left) == 3;
         c.DebugPresentCharge(0f, 0f, dual: false);
         Check(retained && lightState,
-            "v7.0 A hand already at 3s stays at 3s when the cap becomes 4s (circle reads 75%), pooled seconds over 3 are state 4 and at or under 3 are state 3",
+            "v7.4 A hand already at the 2s single cap stays there when the cap becomes 3s. Pooled seconds over 3 are state 4 and at or under 3 are state 3",
             $"retained={retained} light={lightState} capWhileDual={capWhileDual:0.00}", "powers");
 
         // Simultaneous quick taps are two single casts, not a cancelled dual.
@@ -165,7 +165,7 @@ public partial class CoreLoopTest
         Check(quiet && stillQuiet, "v7.0 Closing inventory while a trigger is held does not fire that hand",
             $"during={quiet} after release={stillQuiet}", "input");
 
-        c.DebugPresentCharge(3f, 1.2f, dual: true);
+        c.DebugPresentCharge(Constants.SingleChargeCap, 1.2f, dual: true);
         Input.ActionPress(InputActions.HandLeft);
         Input.ActionPress(InputActions.HandRight);
         await Frames(1);
@@ -230,7 +230,7 @@ public partial class CoreLoopTest
         await Frames(2);
         c.AbortCast();
         int bankCasts = c.CastsFired;
-        c.DebugPresentCharge(3f, 0f, dual: false);
+        c.DebugPresentCharge(Constants.SingleChargeCap, 0f, dual: false);
         Input.ActionPress(InputActions.HandLeft);
         await Frames(1);
         bool singleFull = c.ChargePoolFull;
@@ -240,14 +240,14 @@ public partial class CoreLoopTest
         await Frames(2);
         bool singleStored = singleFull && c.ChargeBanked && !c.IsCharging && !c.Hovering
                             && c.LeftHandSeal.Visible && c.LeftHandSeal.Stored && !c.SealOf(Hand.Right).Visible
-                            && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Left), 3f, 0.05f)
+                            && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Left), Constants.SingleChargeCap, 0.05f)
                             && c.BankedSecondsOf(Hand.Right) < 0.02f
                             && c.CastsFired == bankCasts && c.ChargeSeal.Visible && c.ChargeSeal.Stored
                             && c.ChargeSeal.ShaderFade > 0.65f;
         Input.ActionRelease(InputActions.HandLeft);
         await Frames(6);
         bool singleHeld = c.ChargeBanked && !c.IsCharging && c.CastsFired == bankCasts
-                          && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Left), 3f, 0.05f);
+                          && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Left), Constants.SingleChargeCap, 0.05f);
         c.AbortCast();
         c.DebugPresentCharge(1.5f, 0f, dual: false);
         Input.ActionPress(InputActions.HandLeft);
@@ -263,7 +263,7 @@ public partial class CoreLoopTest
         c.AbortCast();
         ReleaseAll();
         await Frames(2);
-        c.DebugPresentCharge(4f, 4f, dual: true);
+        c.DebugPresentCharge(Constants.DualChargeCap, Constants.DualChargeCap, dual: true);
         Input.ActionPress(InputActions.HandLeft);
         Input.ActionPress(InputActions.HandRight);
         await Frames(2);
@@ -273,8 +273,8 @@ public partial class CoreLoopTest
         Input.ActionRelease(InputActions.Stealth);
         await Frames(2);
         bool dualStored = dualFull && c.ChargeBanked && !c.IsCharging && !c.Hovering
-                          && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Left), 4f, 0.05f)
-                          && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Right), 4f, 0.05f)
+                          && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Left), Constants.DualChargeCap, 0.05f)
+                          && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Right), Constants.DualChargeCap, 0.05f)
                           && c.CastsFired == bankCasts && c.LeftHandSeal.Visible && c.LeftHandSeal.Stored
                           && c.SealOf(Hand.Right).Visible && c.SealOf(Hand.Right).Stored
                           && c.ChargeSeal.Stored && c.SecondaryChargeSeal.Stored;
@@ -283,8 +283,8 @@ public partial class CoreLoopTest
         Input.ActionRelease(InputActions.HandRight);
         await Frames(6);
         bool dualHeld = c.ChargeBanked && c.CastsFired == bankCasts
-                        && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Left), 4f, 0.05f)
-                        && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Right), 4f, 0.05f);
+                        && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Left), Constants.DualChargeCap, 0.05f)
+                        && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Right), Constants.DualChargeCap, 0.05f);
         if (!P.InventoryOpen) P.ToggleInventory();
         await Frames(2);
         bool menuClears = !c.ChargeBanked && c.BankedSecondsOf(Hand.Left) < 0.02f && c.BankedSecondsOf(Hand.Right) < 0.02f;
@@ -304,7 +304,7 @@ public partial class CoreLoopTest
         c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
         P.Energy.DebugRefill();
         P.CombatOverride = () => true;
-        c.DebugPresentCharge(3f, 0f, dual: false);
+        c.DebugPresentCharge(Constants.SingleChargeCap, 0f, dual: false);
         Input.ActionPress(InputActions.HandLeft);
         await Frames(2);
         int cancelsBefore = P.ChargeCancels;
@@ -337,7 +337,7 @@ public partial class CoreLoopTest
         await Frames(2);
         c.AbortCast();
         int expireCasts = c.CastsFired;
-        c.DebugPresentCharge(0f, 3f, dual: false);
+        c.DebugPresentCharge(0f, Constants.SingleChargeCap, dual: false);
         Input.ActionPress(InputActions.HandRight);
         await Frames(1);
         Input.ActionPress(InputActions.Stealth);
@@ -358,14 +358,14 @@ public partial class CoreLoopTest
         await Frames(remain);
         float drainingSec = c.BankedSecondsOf(Hand.Right);
         float fadeAtDrain = c.ChargeSeal.ShaderFade;
-        bool draining = c.ChargeBanked && c.RamiriDraining && drainingSec < storedRight - 0.05f && drainingSec > 1.5f
+        bool draining = c.ChargeBanked && c.RamiriDraining && drainingSec < storedRight - 0.05f && drainingSec > Constants.SingleChargeCap * 0.5f
                         && c.ChargeSeal.Visible && fadeAtDrain < 0.98f && c.CastsFired == expireCasts;
         await Frames(Mathf.CeilToInt(Constants.RamiriDrainSeconds * 60f) + 8);
         bool drained = !c.ChargeBanked && c.BankedSecondsOf(Hand.Right) < 0.02f && !c.ChargeSeal.Visible && c.CastsFired == expireCasts;
         Input.ActionRelease(InputActions.HandRight);
         await Frames(4);
         bool afterExpireQuiet = c.CastsFired == expireCasts && !c.ChargeBanked;
-        Check(storedRight > 2.9f && stillFull && draining && drained && afterExpireQuiet,
+        Check(storedRight > Constants.SingleChargeCap - 0.15f && stillFull && draining && drained && afterExpireQuiet,
             "v7.0 A Ramiri charge stays whole for 5s. Holding R1 does not add time. It then drains to nothing and does not cast",
             $"stored={storedRight:0.00} mid={midClock:0.00} duringHold={duringHold:0.00} draining={drainingSec:0.00} fade={fadeAtDrain:0.00} drained={drained} note={c.LastCastNote}", "powers");
 
@@ -374,7 +374,7 @@ public partial class CoreLoopTest
         c.AbortCast();
         c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
         int edgeCasts = c.CastsFired;
-        c.DebugPresentCharge(3f, 0f, dual: false);
+        c.DebugPresentCharge(Constants.SingleChargeCap, 0f, dual: false);
         Input.ActionPress(InputActions.HandLeft);
         await Frames(1);
         Input.ActionPress(InputActions.Stealth);
@@ -383,13 +383,13 @@ public partial class CoreLoopTest
         Input.ActionRelease(InputActions.HandLeft);
         await Frames(4);
         await Frames(Mathf.CeilToInt(4.5f * 60f));
-        bool atFourFive = c.ChargeBanked && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Left), 3f, 0.05f)
+        bool atFourFive = c.ChargeBanked && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Left), Constants.SingleChargeCap, 0.05f)
                           && c.BankSecondsLeft > 0.35f && c.BankSecondsLeft < 0.7f && c.CastsFired == edgeCasts;
         float plateauFade = c.ChargeSeal.ShaderFade;
         await Frames(Mathf.CeilToInt(0.8f * 60f));
         float earlyDrain = c.BankedSecondsOf(Hand.Left);
         float earlyFade = c.ChargeSeal.ShaderFade;
-        bool started = c.ChargeBanked && c.RamiriDraining && earlyDrain < 2.95f && earlyDrain > 2.4f
+        bool started = c.ChargeBanked && c.RamiriDraining && earlyDrain < Constants.SingleChargeCap - 0.05f && earlyDrain > Constants.SingleChargeCap * 0.75f
                        && earlyFade < plateauFade && c.CastsFired == edgeCasts && !c.IsCharging;
         await Frames(Mathf.CeilToInt(Constants.RamiriDrainSeconds * 60f));
         bool empty = !c.ChargeBanked && c.BankedSecondsOf(Hand.Left) < 0.02f && !c.ChargeSeal.Visible && c.CastsFired == edgeCasts;
@@ -409,7 +409,7 @@ public partial class CoreLoopTest
         c.AbortCast();
         c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
         int resumeCasts = c.CastsFired;
-        c.DebugPresentCharge(3f, 0f, dual: false);
+        c.DebugPresentCharge(Constants.SingleChargeCap, 0f, dual: false);
         Input.ActionPress(InputActions.HandLeft);
         await Frames(1);
         Input.ActionPress(InputActions.Stealth);
@@ -421,11 +421,11 @@ public partial class CoreLoopTest
         await Frames(3);
         Input.ActionRelease(InputActions.HandRight);
         await Frames(4);
-        bool otherTap = c.ChargeBanked && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Left), 3f, 0.05f) && c.CastsFired == resumeCasts + 1;
+        bool otherTap = c.ChargeBanked && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Left), Constants.SingleChargeCap, 0.05f) && c.CastsFired == resumeCasts + 1;
         Input.ActionPress(InputActions.HandLeft);
         await Frames(2);
         bool singleLive = !c.ChargeBanked && c.BankSecondsLeft <= 0f && c.IsChargingHand(Hand.Left)
-                          && Mathf.IsEqualApprox(c.ChargeSecondsOf(Hand.Left), 3f, 0.08f) && !c.DualFocusActive;
+                          && Mathf.IsEqualApprox(c.ChargeSecondsOf(Hand.Left), Constants.SingleChargeCap, 0.08f) && !c.DualFocusActive;
         Input.ActionRelease(InputActions.HandLeft);
         await Frames(3);
         bool singleFired = c.LastComboName == "Charged beam" && c.CastsFired == resumeCasts + 2 && !c.ChargeBanked;
@@ -438,7 +438,7 @@ public partial class CoreLoopTest
         c.AbortCast();
         c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
         int crossCasts = c.CastsFired;
-        c.DebugPresentCharge(3f, 0f, dual: false);
+        c.DebugPresentCharge(Constants.SingleChargeCap, 0f, dual: false);
         Input.ActionPress(InputActions.HandLeft);
         await Frames(1);
         Input.ActionPress(InputActions.Stealth);
@@ -470,7 +470,7 @@ public partial class CoreLoopTest
         c.AbortCast();
         c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
         int partCasts = c.CastsFired;
-        c.DebugPresentCharge(4f, 4f, dual: true);
+        c.DebugPresentCharge(Constants.DualChargeCap, Constants.DualChargeCap, dual: true);
         Input.ActionPress(InputActions.HandLeft);
         Input.ActionPress(InputActions.HandRight);
         await Frames(1);
@@ -483,7 +483,7 @@ public partial class CoreLoopTest
         await Frames(Mathf.CeilToInt((Constants.ChargeBankSeconds + 0.5f) * 60f));
         float partL = c.BankedSecondsOf(Hand.Left);
         float partR = c.BankedSecondsOf(Hand.Right);
-        bool proportion = c.ChargeBanked && c.RamiriDraining && partL < 3.9f && partR < 3.9f
+        bool proportion = c.ChargeBanked && c.RamiriDraining && partL < Constants.DualChargeCap - 0.05f && partR < Constants.DualChargeCap - 0.05f
                           && Mathf.Abs(partL - partR) < 0.08f && c.CastsFired == partCasts
                           && c.ChargeSeal.Visible && c.SecondaryChargeSeal.Visible && !c.IsCharging;
         Input.ActionPress(InputActions.HandLeft);
@@ -492,7 +492,7 @@ public partial class CoreLoopTest
         bool partResume = proportion && !c.ChargeBanked && !c.RamiriDraining
                           && Mathf.IsEqualApprox(c.ChargeSecondsOf(Hand.Left), partL, 0.12f)
                           && Mathf.IsEqualApprox(c.ChargeSecondsOf(Hand.Right), partR, 0.12f)
-                          && c.ChargeSecondsOf(Hand.Left) < 3.95f;
+                          && c.ChargeSecondsOf(Hand.Left) < Constants.DualChargeCap - 0.02f;
         Input.ActionRelease(InputActions.HandRight);
         await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 6);
         bool stillHeavy = partResume && c.LastComboName == "Aimed teleport" && c.LastSyncHeldPower == Polarity.Luminous && c.CastsFired == partCasts + 1;
@@ -508,7 +508,7 @@ public partial class CoreLoopTest
         c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
         await Place(new Vector3(0f, 0.05f, 40f), 0f, 6);
         int dualCasts = c.CastsFired;
-        c.DebugPresentCharge(4f, 4f, dual: true);
+        c.DebugPresentCharge(Constants.DualChargeCap, Constants.DualChargeCap, dual: true);
         Input.ActionPress(InputActions.HandLeft);
         Input.ActionPress(InputActions.HandRight);
         await Frames(1);
@@ -521,8 +521,8 @@ public partial class CoreLoopTest
         await Frames(6);
         bool parked = c.ChargeBanked && !c.IsCharging && c.LeftHandSeal.Visible && c.LeftHandSeal.Stored
                       && c.SealOf(Hand.Right).Visible && c.SealOf(Hand.Right).Stored && c.CastsFired == dualCasts
-                      && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Left), 4f, 0.05f)
-                      && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Right), 4f, 0.05f)
+                      && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Left), Constants.DualChargeCap, 0.05f)
+                      && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Right), Constants.DualChargeCap, 0.05f)
                       && c.ChargeSeal.Visible && c.SecondaryChargeSeal.Visible
                       && Flat(c.ChargeSeal.GlobalPosition - P.GlobalPosition).Length() < 0.2f
                       && Flat(c.SecondaryChargeSeal.GlobalPosition - P.GlobalPosition).Length() < 0.2f
@@ -533,8 +533,8 @@ public partial class CoreLoopTest
         Input.ActionRelease(InputActions.HandLeft);
         await Frames(4);
         bool oneHand = parked && c.ChargeBanked && c.CastsFired == dualCasts
-                       && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Left), 4f, 0.05f)
-                       && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Right), 4f, 0.05f);
+                       && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Left), Constants.DualChargeCap, 0.05f)
+                       && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Right), Constants.DualChargeCap, 0.05f);
         Input.ActionPress(InputActions.HandLeft);
         Input.ActionPress(InputActions.HandRight);
         await Frames(3);
@@ -546,8 +546,8 @@ public partial class CoreLoopTest
         Input.ActionPress(InputActions.HandRight);
         await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 4);
         bool resumed = !c.ChargeBanked && c.BankSecondsLeft <= 0f && c.DualFocusActive
-                       && Mathf.IsEqualApprox(c.ChargeSecondsOf(Hand.Left), 4f, 0.08f)
-                       && Mathf.IsEqualApprox(c.ChargeSecondsOf(Hand.Right), 4f, 0.08f)
+                       && Mathf.IsEqualApprox(c.ChargeSecondsOf(Hand.Left), Constants.DualChargeCap, 0.08f)
+                       && Mathf.IsEqualApprox(c.ChargeSecondsOf(Hand.Right), Constants.DualChargeCap, 0.08f)
                        && c.CastsFired == dualCasts;
         Input.ActionRelease(InputActions.HandRight);
         await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 6);
@@ -556,7 +556,7 @@ public partial class CoreLoopTest
         Input.ActionRelease(InputActions.HandLeft);
         await Frames(4);
         c.AbortCast();
-        c.DebugPresentCharge(3f, 0f, dual: false);
+        c.DebugPresentCharge(Constants.SingleChargeCap, 0f, dual: false);
         Input.ActionPress(InputActions.HandLeft);
         await Frames(1);
         Input.ActionPress(InputActions.Stealth);
@@ -685,7 +685,7 @@ public partial class CoreLoopTest
         ReleaseAll();
         c.AbortCast();
         c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
-        c.DebugPresentCharge(4f, 4f, dual: true);
+        c.DebugPresentCharge(Constants.DualChargeCap, Constants.DualChargeCap, dual: true);
         Input.ActionPress(InputActions.HandLeft);
         Input.ActionPress(InputActions.HandRight);
         await Frames(1);
@@ -700,7 +700,7 @@ public partial class CoreLoopTest
         await Frames(2);
         bool grabStore = hadStore && !c.ChargeBanked && c.BankedSecondsOf(Hand.Left) < 0.02f;
         P.Grabbed = false;
-        c.DebugPresentCharge(3f, 0f, dual: false);
+        c.DebugPresentCharge(Constants.SingleChargeCap, 0f, dual: false);
         Input.ActionPress(InputActions.HandLeft);
         await Frames(1);
         Input.ActionPress(InputActions.Stealth);

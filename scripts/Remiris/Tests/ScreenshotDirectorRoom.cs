@@ -227,7 +227,39 @@ public partial class ScreenshotDirector
         await Frames(25);
         DirAccess.MakeDirRecursiveAbsolute("/opt/cursor/artifacts");
         SaveShot("v74_yard_tell.png");
-        GD.Print($"[v74] build={GameTitle.Build} roster={_main.GetNodeOrNull("YardRoster") != null}");
+        var room = _main.GetNodeOrNull<Remiris.Debugging.TestRoom>("TestRoom");
+        room?.OpenPanel();
+        await Frames(3);
+        SaveShot("v74_manager.png");
+        room?.Panel?.Close();
+        P.ToggleSettings();
+        await Frames(2);
+        P.SettingsUi.ShowTab(5);
+        await Frames(2);
+        SaveShot("v74_debug_tab.png");
+        if (P.SettingsOpen) P.ToggleSettings();
+        P.HelpVisible = false;
+        P.Cam?.Camera?.MakeCurrent();
+        cam.Current = false;
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.LeftHand);
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.RightHand);
+        P.Caster.AbortCast();
+        P.Caster.SetHands(Polarity.Thermal, Polarity.Aqua);
+        Input.ActionPress(InputActions.HandLeft);
+        await Frames(50);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(18);
+        SaveShot("v74_charge_bars.png");
+        Input.ActionRelease(InputActions.HandLeft);
+        Input.ActionRelease(InputActions.HandRight);
+        P.Caster.AbortCast();
+        if (!P.InventoryOpen) P.ToggleInventory();
+        await Frames(2);
+        P.Hud.Inventory.FocusEquip(Remiris.Inventory.EquipSlot.Magazine);
+        await Frames(2);
+        SaveShot("v74_inventory_crystal.png");
+        if (P.InventoryOpen) P.ToggleInventory();
+        GD.Print($"[v74] build={GameTitle.Build} manager={Remiris.Debugging.TestRoomPanel.IsOpen} tab={P.SettingsUi.Tab} bars={P.Hud.ChargeRowNames} L={P.Hud.ChargeLeftShown:0} R={P.Hud.ChargeRightShown:0} both={P.Hud.ChargeBothShown:0}");
     }
 
     void SaveShot(string name)

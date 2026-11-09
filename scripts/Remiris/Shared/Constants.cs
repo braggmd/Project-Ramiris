@@ -124,7 +124,7 @@ public static class Constants
 
     // ---- Energy / magazine / overload (IMPLEMENTATION.md) ----
     public const float EnergyMax = 100f;
-    public const float EnergyRegen = 4f;               // per second
+    public const float EnergyRegen = 4f;               // per second at the baseline pool of 100. Live regen is this as a percent of the current pool.
     public const float OverloadThreshold = 95f;        // "overload at 95" -> Warning
     public const float MagazineCapacity = 30f;
     // PROTOTYPE overload ladder above the documented 95 threshold
@@ -138,6 +138,13 @@ public static class Constants
     public const int StartingSpareMagazines = 4;
 
     // ---- Combat (IMPLEMENTATION.md) ----
+    public const float RamirisMaxCapacity = 5000f;     // PROTOTYPE ceiling. Starting pool of the Max crystal.
+    public const float RamirisChildCapacity = 50f;     // PROTOTYPE. Starting pool of the child stand-in crystal.
+    public const float RamirisRegenPercent = 4f;       // PROTOTYPE. Percent of the pool restored per second. At 100 this is the old 4/s.
+    public const float RamirisMagazineRefillPercent = 40f; // PROTOTYPE. A spare magazine restores this percent of the pool while a Ramiris crystal is equipped.
+    public const float PoolReqIgnite = 40f;            // PROTOTYPE. Child pool 50 can cast it. Baseline 100 can too.
+    public const float PoolReqRepel = 60f;             // PROTOTYPE. Above the child pool.
+    public const float PoolReqWell = 80f;              // PROTOTYPE. Above the child pool. Max crystal (5000) still covers it.
     public const float HealCommitSeconds = 0.6f;       // PROTOTYPE s. The bandage applies at the end of this commit.
     public const float HealCommitAmount = 35f;         // PROTOTYPE HP. Not a full heal.
     public const float YardWarnDamage = 8f;            // PROTOTYPE. A lighter hit warns a neutral guard.
@@ -230,7 +237,7 @@ public static class Constants
     };
 
     // PROTOTYPE kinetic dump tuning
-    public const float PolarityChargeTime = 1.0f;      // seconds to full ChargePower (v5.1: slightly faster, was 1.2)
+    public const float PolarityChargeTime = 1.0f;      // Weapon heavy charge, and the old full-potency divisor. Not reduced: 1.0 minus 1.0 is 0, under the 0.2s floor.
     public const float KineticRange = 25f;
     public const float KineticImpulseMin = 8f;         // N*s at ChargePower 0
     public const float KineticImpulseMax = 45f;        // N*s at ChargePower 1
@@ -430,8 +437,8 @@ public static class Constants
     // ---- v7.0 universal focus. PROTOTYPE timings, not new effect canon.
     public const float CastTapWindow = 0.16f;       // PROTOTYPE s. Quick tap, and the "released together" window. Separate from the 1.5 s light gate.
     public const float SingleLightMax = 1.5f;       // PROTOTYPE s. Single focus at or under this is light. Over it is heavy.
-    public const float SingleChargeCap = 3f;        // PROTOTYPE s. Single-hand bar cap. Holding here does not fire.
-    public const float DualChargeCap = 4f;          // PROTOTYPE s. Cap once both hands are in dual focus. A hand already at 3 s stays at 3 s (75%).
+    public const float SingleChargeCap = 2f;        // PROTOTYPE s. Was 3. One hand's charge bar. Holding here does not fire.
+    public const float DualChargeCap = 3f;          // PROTOTYPE s. Was 4. Cap once both hands are in dual focus. A hand already at 2 s stays at 2 s.
     public const float DualHeavyPool = 3f;          // PROTOTYPE s. Pooled hand seconds at or under this is dual light. Over this is dual heavy.
     public const float DawnlightHoverDelay = 0.5f;  // PROTOTYPE s of air after the aimed teleport before hover.
     public const float DawnlightHoverGravity = 0.12f; // PROTOTYPE gravity scale while hovering. Not a flight model.

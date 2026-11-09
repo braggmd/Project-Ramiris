@@ -416,10 +416,10 @@ public partial class CoreLoopTest
         float at103 = P.Caster.ChargeFor(Hand.Right);
         bool holding = P.Caster.IsChargingHand(Hand.Right);
         P.Caster.CancelCharge(); Input.ActionRelease(InputActions.HandRight); await Frames(5);
-        Check(Near(Constants.PolarityChargeTime, 1.0f, 0.001f) && Near(Constants.SingleChargeCap, 3f, 0.001f)
+        Check(Near(Constants.PolarityChargeTime, 1.0f, 0.001f) && Near(Constants.SingleChargeCap, 2f, 0.001f)
               && Near(at09, 0.9f / Constants.SingleChargeCap, 0.04f) && Near(at103, 1.03f / Constants.SingleChargeCap, 0.04f)
-              && at103 < 0.5f && holding,
-            "v7.0 The hand circle fills across the 3s cap, so 0.9s is about 30% and 1.0s is not full. It does not fire while still held. Weapon charge time stays 1.0s",
+              && at103 < 0.65f && holding,
+            "v7.4 The hand circle fills across the 2s cap (was 3s), so 0.9s is under half and 1.0s is not full. It does not fire while still held. Weapon charge time stays 1.0s, because taking 1s off it would be zero",
             $"circle after 0.9s {at09:0.00}, after 1.03s {at103:0.00}, holding={holding}");
 
         // ---- 6: ranges

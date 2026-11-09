@@ -156,7 +156,6 @@ public partial class CoreLoopTest
         holder.AddChild(room); await Frames(8);
         var map = room.GetNodeOrNull<Remiris.Debugging.TestRoom>("TestRoom");
         var rp = room.GetNodeOrNull<Remiris.Player.PlayerController>("Player");
-        var kiosk = map?.GetNodeOrNull<Node3D>("AreaKiosk");
         float dist = rp != null ? rp.GlobalPosition.DistanceTo(map.GlobalPosition + Remiris.Debugging.TestRoom.SetupPad) : 99f;
         // SetupPad is local to the room's parent offset. The player is teleported in world space to the pad constant,
         // while the holder is at (400,0,400). PlacePlayer uses GlobalPosition = SetupPad, so the body is at the constant, not holder+pad.
@@ -165,14 +164,15 @@ public partial class CoreLoopTest
         P.SetPhysicsProcess(false);
         Input.ActionRelease(InputActions.Use);
         await Frames(1);
-        Input.ActionPress(InputActions.Use);
+        rp?.GetViewport().GuiReleaseFocus();
+        Input.ActionPress(InputActions.Manager);
         await Frames(2);
         bool kioskOpen = Remiris.Debugging.TestRoomPanel.IsOpen && map != null && map.CurrentId == "empty";
-        Input.ActionRelease(InputActions.Use);
+        Input.ActionRelease(InputActions.Manager);
         map?.Panel?.Close();
         await Frames(1);
         P.SetPhysicsProcess(true);
-        bool landed = dist < 1.5f && map != null && map.CurrentId == "empty" && kiosk != null && rp != null && map.NearKiosk(rp.GlobalPosition)
+        bool landed = dist < 1.5f && map != null && map.CurrentId == "empty" && map.GetNodeOrNull("AreaKiosk") == null && rp != null
                       && kioskOpen && UI.DebugMenu.PendingCheckpoint == null && shell;
         bool back = false;
         if (rp != null) { rp.PauseUi.Open(); await Frames(2); rp.PauseUi.DoQuitToTitle(); await Frames(2); back = SceneSwitcher.Instance?.LastRequested == SceneSwitcher.TitlePath && !rp.PauseUi.IsOpen; }
@@ -188,7 +188,7 @@ public partial class CoreLoopTest
         UI.TitleScreen.DryRun = false; SceneSwitcher.DryRun = false; UI.DebugMenu.PendingCheckpoint = null; GetTree().Paused = false;
         Check(others && hasEntry && titleGo && pauseEntry && pauseGo && landed && back && reentry,
             "v7.2 TEST GROUNDS on the title and pause menus opens the enclosed test room at the setup pad. Quit to Title returns. The other title entries stay",
-            $"others={others} title={hasEntry}/{titleGo} pause={pauseEntry}/{pauseGo} landed={landed} dist={dist:0.00} kiosk={kioskOpen} back={back} reentry={reentry}", "debug");
+            $"others={others} title={hasEntry}/{titleGo} pause={pauseEntry}/{pauseGo} landed={landed} dist={dist:0.00} kiosk={kioskOpen} note={rp?.LastManagerNote} back={back} reentry={reentry}", "debug");
         if (System.IO.File.Exists(Remiris.Core.MenuBootReport.Path)) System.IO.File.Delete(Remiris.Core.MenuBootReport.Path);
         var bootOut = new Godot.Collections.Array();
         int bootCode = OS.Execute(OS.GetExecutablePath(), new[] { "--headless", "--path", ProjectSettings.GlobalizePath("res://"), "--fixed-fps", "60", "--", "--menu-boot" }, bootOut, true, false);

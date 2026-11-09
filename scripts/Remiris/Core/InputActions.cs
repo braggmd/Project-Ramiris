@@ -61,4 +61,6 @@ public static class InputActions
     public const string Prologue = "Prologue";             // v5.2: F8 start / stop the powerless-child Prologue in the plaza
     public const string LoadPlaza = "LoadPlaza";           // F5
     public const string LoadTestYard = "LoadTestYard";     // F6
+    /// <summary>v7.4 test-room manager. F10, and the controller Select / Back / View buttons. Not Start (that is pause).</summary>
+    public const string Manager = "Manager";
 }

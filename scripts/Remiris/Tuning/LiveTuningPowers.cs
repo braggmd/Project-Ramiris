@@ -146,6 +146,17 @@ public static partial class LiveTuning
 
     static void RegisterV74()
     {
+        Add("crystal.ramiris_max", "Shared", "Max Ramiris pool", "", Constants.RamirisMaxCapacity, 50f, 8000f, 50f, "PROTOTYPE ceiling. Equipped Max crystal sets the Ramiris pool to this.");
+        Add("crystal.ramiris_child", "Shared", "Child Ramiris pool", "", Constants.RamirisChildCapacity, 10f, 500f, 5f, "PROTOTYPE stand-in. Low pool for tuning a child's abilities later. Not child mode.");
+        Add("ramiris.regen_percent", "Shared", "Ramiris regen", "%/s", Constants.RamirisRegenPercent, 0f, 20f, 0.5f, "PROTOTYPE. Percent of the current pool per second. 4% at a pool of 100 is the old 4/s.");
+        Add("ramiris.magazine_refill_percent", "Shared", "Magazine pool refill", "%", Constants.RamirisMagazineRefillPercent, 0f, 100f, 5f, "PROTOTYPE. Spare magazine restores this percent of the pool while a Ramiris crystal is equipped.");
+        Add("pool.req.ice_frost", "Pool", "Frost required pool", "", 0f, 0f, 300f, 5f, "PROTOTYPE. 0 = any Ramiris pool can cast it.");
+        Add("pool.req.fire_ignite", "Pool", "Ignite required pool", "", Constants.PoolReqIgnite, 0f, 300f, 5f, "PROTOTYPE. A smaller pool refuses Pyre.");
+        Add("pool.req.elec_shock", "Pool", "Shock required pool", "", 0f, 0f, 300f, 5f, "PROTOTYPE.");
+        Add("pool.req.light_mend", "Pool", "Mend required pool", "", 0f, 0f, 300f, 5f, "PROTOTYPE.");
+        Add("pool.req.grav_well", "Pool", "Well required pool", "", Constants.PoolReqWell, 0f, 300f, 5f, "PROTOTYPE. Heavier. The Max crystal still meets it.");
+        Add("pool.req.res_repel", "Pool", "Repel required pool", "", Constants.PoolReqRepel, 0f, 300f, 5f, "PROTOTYPE.");
+        Add("pool.req.aqua_douse", "Pool", "Douse required pool", "", 0f, 0f, 300f, 5f, "PROTOTYPE.");
         Add("heal.commit_seconds", "Heal", "Bandage commit", "s", Constants.HealCommitSeconds, 0.1f, 3f, 0.05f, "PROTOTYPE. Applied once at the end.");
         Add("heal.commit_amount", "Heal", "Bandage amount", "", Constants.HealCommitAmount, 1f, 100f, 1f, "PROTOTYPE. Not a full heal.");
         Add("yard.warn_damage", "AI", "Guard warn at", "", Constants.YardWarnDamage, 1f, 40f, 1f, "PROTOTYPE. Below a serious hit.");

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
@@ -19,7 +20,7 @@ namespace Remiris.UI;
 /// </summary>
 public partial class SettingsMenu : CanvasLayer
 {
-    public static readonly string[] TabNames = { "CONTROLS", "CAMERA", "AUDIO", "DISPLAY", "SAVES" };
+    public static readonly string[] TabNames = { "CONTROLS", "CAMERA", "AUDIO", "DISPLAY", "SAVES", "DEBUG" };
     public const string PadHint = "Q / E or LB / RB switch tab  ·  Cross / A confirms, Circle / B / Esc back  ·  display changes preview until you confirm";
     Control _root;
     Label _help;
@@ -74,7 +75,7 @@ public partial class SettingsMenu : CanvasLayer
             sc.AddChild(list);
             body.AddChild(sc); _pages.Add(sc);
         }
-        BuildControls(Page(0)); BuildCamera(Page(1)); BuildAudio(Page(2)); BuildDisplay(Page(3)); BuildSaves(Page(4));
+        BuildControls(Page(0)); BuildCamera(Page(1)); BuildAudio(Page(2)); BuildDisplay(Page(3)); BuildSaves(Page(4)); BuildDebug(Page(5));
         _help = UiKit.Text("", 18, UiKit.Muted); _help.AutowrapMode = TextServer.AutowrapMode.WordSmart; _help.CustomMinimumSize = new Vector2(1160, 46);
         vb.AddChild(_help);
         var foot = new HBoxContainer(); foot.AddThemeConstantOverride("separation", 20);
@@ -243,11 +244,38 @@ public partial class SettingsMenu : CanvasLayer
         Widgets["open_slots"] = open;
     }
 
+    void BuildDebug(VBoxContainer p)
+    {
+        Header(p, "Testing");
+        DebugButton(p, "Debug Godmode", "F1. God mode, unlimited powers, infinite stamina, full magazine.", () => Player()?.DebugUi.ToggleGodmode());
+        DebugButton(p, "Reset player", "Health, stamina, energy, and the setup pad.", () => Player()?.DebugUi.ResetPlayer());
+        DebugButton(p, "Reset bots", "Stand the roster and the dummies back up.", () => Player()?.DebugUi.ResetBots());
+        DebugButton(p, "Reset world", "Empty the module and stand the bots up.", () => Player()?.DebugUi.ResetWorld());
+        DebugButton(p, "Roster", "Spawn the careful, fragile, guard, and civilian set.", () => { var pl = Player(); if (pl != null) Remiris.AI.YardActor.PlaceRoster(pl.GetParent(), pl); });
+        DebugButton(p, "Bandages", "Add field bandages.", () => Player()?.GiveBandages());
+        DebugButton(p, "Max Ramiris Crystal", "PROTOTYPE. Sets the Ramiris pool to 5000. Does not grant powers.", () => Player()?.GiveRamirisCrystal());
+        DebugButton(p, "Child Ramiris Crystal", "PROTOTYPE stand-in. A small Ramiris pool for tuning a child's abilities later. Does not grant powers.", () => Player()?.GiveRamirisCrystal(true));
+        DebugButton(p, "Refill", "Health, stamina, energy, magazines.", () => Player()?.DebugRefill());
+        Header(p, "Less used");
+        DebugButton(p, "Open Tuning", "F3.", () => Player()?.ToggleTuningPowers());
+        Header(p, "Teleports");
+        DebugButton(p, "Test room 300 m", "The enclosed test map.", () => Player()?.DebugUi.TeleportTestRoom());
+    }
+
+    void DebugButton(VBoxContainer page, string label, string help, Action go)
+    {
+        var b = UiKit.MenuButton(label, new Vector2(420, 52), 18);
+        b.Pressed += () => go();
+        Row(page, label, help, b);
+    }
+
+    PlayerController Player() => GetParent() as PlayerController;
+
     public void ShowTab(int i)
     {
         TabIndex = (i + TabNames.Length) % TabNames.Length;
         for (int k = 0; k < _pages.Count; k++) { _pages[k].Visible = k == TabIndex; _tabs[k].SetPressedNoSignal(k == TabIndex); }
-        _help.Text = TabIndex switch { 0 => GameSettings.Defs[0].Help, 1 => "Camera: FOV and look sensitivity (mouse and controller are separate).", 2 => "Volumes (0-100).", 3 => "Display options.", _ => "Saves." };
+        _help.Text = TabIndex switch { 0 => GameSettings.Defs[0].Help, 1 => "Camera: FOV and look sensitivity (mouse and controller are separate).", 2 => "Volumes (0-100).", 3 => "Display options.", 4 => "Saves.", _ => "Debug: testing first. Teleports last. F2 opens the same tools as an overlay." };
         if (IsOpen) FocusFirst();
     }
 

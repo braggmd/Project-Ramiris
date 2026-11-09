@@ -47,6 +47,7 @@ public static class InputBindings
         new(InputActions.ReleaseMouse, "Pause / back", "Menus"), new(InputActions.ToggleShake, "Camera shake on/off", "Dev", false),
         new(InputActions.Prologue, "Prologue (child) start/stop", "Dev", false),
         new(InputActions.LoadPlaza, "Load plaza", "Dev", false), new(InputActions.LoadTestYard, "Load test yard", "Dev", false),
+        new(InputActions.Manager, "Test room manager (F10, Select / View)", "Dev"),
     };
 
     public static IEnumerable<string> GameplayActions => Table.Where(a => a.NeedsJoypad).Select(a => a.Action);

@@ -107,6 +107,20 @@ public partial class PolarityCaster : Node
     public bool IsChargingHand(Hand h) => H(h).Charging;
     public float ChargeFor(Hand h) => H(h).Charge;
     public float ChargePower => _right.Charging ? _right.Charge : _left.Charging ? _left.Charge : 0f;
+    /// <summary>Average of the two hand charges. Full only when both hands are full, which is max power for a dual.</summary>
+    public float CombinedCharge => (ChargeFor(Hand.Left) + ChargeFor(Hand.Right)) * 0.5f;
+
+    bool MeetsPool(Polarity p)
+    {
+        var ab = ElementAbilities.Primary(p);
+        float need = RamirisPools.Required(ab?.Id ?? "");
+        float have = _energy?.MaxEnergy ?? 0f;
+        if (have + 0.01f >= need) return true;
+        string why = $"Ramiris pool {have:0} is below {ab?.Name ?? Elements.Name(p)} (needs {need:0})";
+        Say(why);
+        OnCastRefused?.Invoke(why);
+        return false;
+    }
     public Hand ChargingHand => _right.Charging ? Hand.Right : Hand.Left;
     public int CastsFired { get; private set; }
     /// <summary>v5.7: lamps broken by powers.</summary>
