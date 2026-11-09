@@ -684,7 +684,8 @@ public partial class CoreLoopTest
         room.Panel.Close();
 
         bool course = room.Select("movement") && room.GetNodeOrNull<Node3D>("Config_movement/LowCeiling") is { } lip
-                      && lip.Position.Y - 0.3f > Constants.CrouchHeight && lip.Position.Y - 0.3f < Constants.CapsuleHeight
+                      && lip.Position.Y - 0.3f - Remiris.Debugging.TestRoom.FloorTop > Constants.CrouchHeight
+                      && lip.Position.Y - 0.3f - Remiris.Debugging.TestRoom.FloorTop < Constants.CapsuleHeight
                       && room.SpawnedBodies >= 4;
         bool combat = room.Select("combat") && room.GetNodeOrNull("Config_combat/CombatDummy") != null;
         bool cleared = room.ClearRoom();

@@ -130,11 +130,11 @@ public partial class CoreLoopTest
         await Frames(2);
         Check(cleared, "v7.2 A burn from the Pyre burst is cleared when the dummy goes down", $"cleared={cleared} left={leftStatuses}", "combat");
 
-        var pad = new Vector3(24f, 0.45f, -50f);
+        var pad = new Vector3(24f, Remiris.Debugging.TestRoom.FloorTop + 0.45f, -50f);
         var light = MakeProp("DrawLight", pad, 8f, MaterialKind.Timber);
         var actor = MakeDummy("DrawActor", pad + new Vector3(2.2f, -0.25f, 0f), 60f);
         await Frames(3);
-        await AimFrom(new Vector3(24f, 0.05f, -56f), light.GlobalPosition + Vector3.Up * 0.2f);
+        await AimFrom(new Vector3(24f, Remiris.Debugging.TestRoom.FloorTop + 0.05f, -56f), light.GlobalPosition + Vector3.Up * 0.2f);
         c.SetHands(Polarity.Gravitational, Polarity.Gravitational);
         P.Energy.DebugRefill();
         float lightY = light.GlobalPosition.Y;
@@ -149,7 +149,7 @@ public partial class CoreLoopTest
             "v7.2 Draw single heavy lifts a lightweight object and does not lift an actor. Letting go restores gravity",
             $"name={c.LastComboName} held={c.DrawHeld?.Name} lightY={light.GlobalPosition.Y - lightY:0.00} actorY={actor.GlobalPosition.Y - actorY:0.00} grav={light.GravityScale:0.00}", "powers");
 
-        await AimFrom(new Vector3(24f, 0.05f, -56f), actor.GlobalPosition + Vector3.Up * 0.9f);
+        await AimFrom(new Vector3(24f, Remiris.Debugging.TestRoom.FloorTop + 0.05f, -56f), actor.GlobalPosition + Vector3.Up * 0.9f);
         float actorY2 = actor.GlobalPosition.Y;
         await HoldDual(100);
         bool heavyLift = c.LastComboName == "Draw heavy lift" && c.DrawHeld == actor && actor.GlobalPosition.Y > actorY2 + 0.7f;
@@ -160,9 +160,9 @@ public partial class CoreLoopTest
         light.QueueFree();
         actor.QueueFree();
         await Frames(2);
-        var heavy = MakeProp("DrawHeavy", new Vector3(24f, 0.45f, -50f), 40f, MaterialKind.Timber);
+        var heavy = MakeProp("DrawHeavy", new Vector3(24f, Remiris.Debugging.TestRoom.FloorTop + 0.45f, -50f), 40f, MaterialKind.Timber);
         await Frames(3);
-        await AimFrom(new Vector3(24f, 0.05f, -56f), heavy.GlobalPosition + Vector3.Up * 0.2f);
+        await AimFrom(new Vector3(24f, Remiris.Debugging.TestRoom.FloorTop + 0.05f, -56f), heavy.GlobalPosition + Vector3.Up * 0.2f);
         float heavyY = heavy.GlobalPosition.Y;
         await HoldDual(100);
         bool heavyObject = c.LastComboName == "Draw heavy lift" && c.DrawHeld == heavy && heavy.GlobalPosition.Y > heavyY + 0.7f;

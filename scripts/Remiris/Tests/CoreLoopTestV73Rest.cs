@@ -106,7 +106,7 @@ public partial class CoreLoopTest
     async Task V73MotionAndPowers()
     {
         ReleaseAll();
-        await Place(new Vector3(2f, 0.05f, 4f), 0f, 8);
+        await Place(new Vector3(0f, 0.05f, 2f), 0f, 8);
         await Frames(8);
         bool still = P.MotionVelocity.Length() < 0.35f && P.MotionAcceleration.Length() < 40f
                      && P.Hud.MotionText.Contains("m/s") && P.Hud.MotionText.Contains("m/s²");

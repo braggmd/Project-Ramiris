@@ -112,8 +112,8 @@ public partial class ScreenshotDirector
         await Frames(12);
         var cam = new Camera3D { Current = true };
         _main.AddChild(cam);
-        cam.GlobalPosition = new Vector3(18f, 42f, -36f);
-        cam.LookAt(new Vector3(-8f, 0f, 2f), Vector3.Up);
+        cam.GlobalPosition = new Vector3(22f, 48f, -40f);
+        cam.LookAt(Vector3.Zero, Vector3.Up);
         await Frames(3);
         DirAccess.MakeDirRecursiveAbsolute("/opt/cursor/artifacts");
         SaveShot("v74_testroom_zones.png");
@@ -305,7 +305,7 @@ public partial class ScreenshotDirector
         StanceMode.ArmCombat();
         await Frames(8);
         var pad = Remiris.Debugging.TestRoom.SetupPad;
-        P.Movement.Teleport(pad + new Vector3(14.4f, 0.05f, 6f), 0f);
+        P.Movement.Teleport(new Vector3(pad.X + 14.4f, Remiris.Debugging.TestRoom.FloorTop + 0.05f, pad.Z + 6f), 0f);
         P.Rotation = new Vector3(0f, Mathf.Pi * 0.5f, 0f);
         var cam = new Camera3D { Current = true };
         _main.AddChild(cam);

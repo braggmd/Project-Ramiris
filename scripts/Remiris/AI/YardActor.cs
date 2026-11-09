@@ -81,10 +81,11 @@ public partial class YardActor : CharacterBody3D
         var root = new Node3D { Name = "YardRoster" };
         parent.AddChild(root);
         var pad = Remiris.Debugging.TestRoom.SetupPad;
-        Spawn(root, Kind.Careful, pad + new Vector3(16f, 0.05f, 6f), player);
-        Spawn(root, Kind.Fragile, pad + new Vector3(19f, 0.05f, 6f), player);
-        Spawn(root, Kind.Guard, pad + new Vector3(16f, 0.05f, 10f), player);
-        Spawn(root, Kind.Civilian, pad + new Vector3(19f, 0.05f, 10f), player);
+        float feet = Remiris.Debugging.TestRoom.FloorTop + 0.05f;
+        Spawn(root, Kind.Careful, new Vector3(pad.X + 16f, feet, pad.Z + 6f), player);
+        Spawn(root, Kind.Fragile, new Vector3(pad.X + 19f, feet, pad.Z + 6f), player);
+        Spawn(root, Kind.Guard, new Vector3(pad.X + 16f, feet, pad.Z + 10f), player);
+        Spawn(root, Kind.Civilian, new Vector3(pad.X + 19f, feet, pad.Z + 10f), player);
     }
 
     public override void _EnterTree() => Live.Add(this);

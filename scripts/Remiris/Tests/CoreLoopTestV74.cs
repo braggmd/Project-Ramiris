@@ -217,11 +217,17 @@ public partial class CoreLoopTest
         await Frames(4);
         var floor = room.GetNode<Node3D>("Shell/RoomFloor");
         var ring = room.GetNode<Node3D>("Shell/CenterRing");
+        float floorTop = Remiris.Debugging.TestRoom.FloorTop;
         bool floorOrigin = Mathf.Abs(floor.GlobalPosition.X) < 0.02f && Mathf.Abs(floor.GlobalPosition.Z) < 0.02f
-                           && Mathf.Abs(floor.GlobalPosition.Y + 0.5f) < 0.02f;
+                           && Mathf.Abs(floor.GlobalPosition.Y + 0.5f - floorTop) < 0.02f;
+        float ringTop = ring.GlobalPosition.Y + Remiris.Debugging.TestRoom.CenterRingHeight * 0.5f;
         bool ringOk = Mathf.Abs(ring.GlobalPosition.X) < 0.02f && Mathf.Abs(ring.GlobalPosition.Z) < 0.02f
-                    && Mathf.Abs(ring.GlobalPosition.Y * 2f - Remiris.Debugging.TestRoom.CenterRingHeight) < 0.03f;
-        bool pink = P.GlobalPosition.DistanceTo(Remiris.Debugging.TestRoom.SetupPad) < 0.8f && Remiris.Debugging.TestRoom.SetupPad.X < -8f;
+                    && Mathf.Abs(ringTop) < 0.03f
+                    && Mathf.Abs(ringTop - floorTop - Remiris.Debugging.TestRoom.CenterRingHeight) < 0.03f;
+        var at = P.GlobalPosition;
+        bool spawn = Mathf.Abs(at.X) < 0.2f && Mathf.Abs(at.Y) < 0.08f && Mathf.Abs(at.Z) < 0.2f;
+        var pinkPad = room.GetNode<Node3D>("Shell/TestWorldPad");
+        bool pink = pinkPad.GlobalPosition.DistanceTo(Vector3.Zero) > 8f && at.DistanceTo(pinkPad.GlobalPosition) > 5f;
         var single = room.GetNode<TrainingDummy>("Shell/PracticeSingle");
         var quiet = room.GetNode<TrainingDummy>("Shell/PracticeQuiet");
         var ally = room.GetNode<TrainingDummy>("Shell/PracticeAlly");
@@ -259,9 +265,9 @@ public partial class CoreLoopTest
         foeA.AdvancePractice(61f);
         await Frames(3);
         bool groupReset = groupArmed && foeA.Health.Current > 90f && foeB.Health.Current > 90f && !foeA.PracticeTouched && !foeB.PracticeTouched;
-        Check(floorOrigin && ringOk && pink && downReset && idleReset && untouched && allyBack && groupReset,
-            "v7.4 The test room center ring is 0.2 m. Spawn is the pink pad. Dummies and allies reset on death, and the 1 minute idle reset runs only after they are touched",
-            $"floor={floorOrigin} ring={ringOk} ({ring.GlobalPosition.Y:0.00}) pink={pink} at={P.GlobalPosition} down={downReset} dist={downDist:0.00} atDown={deadAtDown}/{hpAtDown:0}/r{resetsAtDown} idle={idleReset} quiet={untouched} ally={allyBack} group={groupReset}", "hud");
+        Check(floorOrigin && ringOk && spawn && pink && downReset && idleReset && untouched && allyBack && groupReset,
+            "v7.4 The player spawns at the origin on a ring raised 0.2 m. The pink pad is a test-world marker. Dummies and allies reset on death, and the 1 minute idle reset runs only after they are touched",
+            $"floor={floorOrigin} ring={ringOk} top={ringTop:0.00} spawn={spawn} at={at} pink={pink} down={downReset} dist={downDist:0.00} atDown={deadAtDown}/{hpAtDown:0}/r{resetsAtDown} idle={idleReset} quiet={untouched} ally={allyBack} group={groupReset}", "hud");
         P.ToggleSettings();
         await Frames(1);
         P.SettingsUi.ShowTab(5);

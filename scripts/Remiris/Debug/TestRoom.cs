@@ -22,17 +22,21 @@ public partial class TestRoom : Node3D
     public const float Half = Inner * 0.5f;
     public static bool KeepLegacy { get; set; }
 
-    /// <summary>Walkable floor center. The slab is 1 m thick and centered at y = -0.5, so this point is y = 0.</summary>
+    /// <summary>Ring center. The ring top is y = 0, so a body standing there is at the world origin.</summary>
     public static readonly Vector3 FloorCenter = Vector3.Zero;
-    public const float CenterRingRadius = 3.5f; // PROTOTYPE m. The yard motion check at (2, 4) stays outside it.
-    public const float CenterRingHeight = 0.2f; // PROTOTYPE m. Top of the yellow center platform.
+    public const float CenterRingRadius = 3.5f; // PROTOTYPE m.
+    public const float CenterRingHeight = 0.2f; // PROTOTYPE m. Raised above the surrounding floor. The top is y = 0.
+    /// <summary>Surrounding walkable surface. The ring top is this far above it, at y = 0.</summary>
+    public static float FloorTop => -CenterRingHeight;
     public const float PracticeIdleSeconds = 60f; // PROTOTYPE s. After a hit or heal, left alone.
-    /// <summary>Pink spawn pad, left of the center ring. Feet on the floor, facing +Z into the course.</summary>
-    public static readonly Vector3 SetupPad = new(-14f, 0.05f, -8f);
+    /// <summary>Player spawn on the center ring. Feet start just above the top so they settle to (0, 0, 0), facing +Z.</summary>
+    public static readonly Vector3 SetupPad = new(0f, 0.05f, 0f);
     public const float SpawnYaw = Mathf.Pi;
+    /// <summary>Pink test-world marker, left of center. Not the player spawn.</summary>
+    public static readonly Vector3 TestWorldPad = new(-14f, 0f, -8f);
     public static readonly Vector3 KioskAt = new(-14f, 0f, -12f);
-    /// <summary>A point ahead of the spawn pad. Ahead is +Z, which yaw PI looks along.</summary>
-    public static Vector3 Course(float x, float y, float ahead) => new(SetupPad.X + x, y, SetupPad.Z + ahead);
+    /// <summary>A point ahead of the player spawn. Ahead is +Z, which yaw PI looks along. Y is height above the surrounding floor.</summary>
+    public static Vector3 Course(float x, float y, float ahead) => new(SetupPad.X + x, FloorTop + y, SetupPad.Z + ahead);
 
     public string CurrentId { get; private set; } = "empty";
     public string ElementId { get; private set; } = "Pyre";
@@ -67,7 +71,7 @@ public partial class TestRoom : Node3D
         StanceMode.ArmCombat();
         Remiris.AI.YardActor.PlaceRoster(this, _player);
         if (GetNodeOrNull("ThermalBar") == null)
-            ThermalBar.Spawn(this, SetupPad + new Vector3(6f, 0.4f, 4f));
+            ThermalBar.Spawn(this, new Vector3(6f, FloorTop + 0.4f, 4f));
         if (!string.IsNullOrEmpty(CaptureShot))
             Callable.From(CaptureArrival).CallDeferred();
         if (System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--menu-boot") >= 0)
@@ -185,7 +189,7 @@ public partial class TestRoom : Node3D
         return n;
     }
 
-    /// <summary>Full vitals, no charge, setup pad, looking at the room center.</summary>
+    /// <summary>Full vitals, no charge, standing on the center ring, facing +Z.</summary>
     public void ResetPlayer()
     {
         if (_player == null) return;
@@ -217,7 +221,7 @@ public partial class TestRoom : Node3D
                 Uv1Scale = new Vector3(Inner, Inner, 1f),
                 TextureFilter = BaseMaterial3D.TextureFilterEnum.Linear,
             };
-            shell.AddChild(Box("RoomFloor", new Vector3(Inner + 2f, 1f, Inner + 2f), new Vector3(0f, -0.5f, 0f), floorMat));
+            shell.AddChild(Box("RoomFloor", new Vector3(Inner + 2f, 1f, Inner + 2f), new Vector3(0f, FloorTop - 0.5f, 0f), floorMat));
         }
         float top = Inner;
         shell.AddChild(Box("RoomCeiling", new Vector3(Inner + 2f, 1f, Inner + 2f), new Vector3(0f, top + 0.5f, 0f), ceilMat));
@@ -234,25 +238,26 @@ public partial class TestRoom : Node3D
     void BuildZones(Node3D shell)
     {
         var ringMat = new StandardMaterial3D { AlbedoColor = new Color(0.88f, 0.72f, 0.22f), Roughness = 0.55f };
-        shell.AddChild(Cylinder("CenterRing", CenterRingRadius, CenterRingHeight, new Vector3(0f, CenterRingHeight * 0.5f, 0f), ringMat));
+        shell.AddChild(Cylinder("CenterRing", CenterRingRadius, CenterRingHeight, new Vector3(0f, FloorTop + CenterRingHeight * 0.5f, 0f), ringMat));
         Mark(shell, "CENTER  0.2 m", new Vector3(0f, 1.8f, 0f));
 
         var pink = new StandardMaterial3D { AlbedoColor = new Color(0.86f, 0.38f, 0.55f), Roughness = 0.8f };
-        shell.AddChild(Box("SpawnPad", new Vector3(10f, 0.06f, 12f), new Vector3(SetupPad.X, 0.03f, SetupPad.Z), pink));
-        Mark(shell, "SPAWN", SetupPad + new Vector3(0f, 2.2f, 0f));
+        shell.AddChild(Box("TestWorldPad", new Vector3(10f, 0.06f, 12f), new Vector3(TestWorldPad.X, FloorTop + 0.03f, TestWorldPad.Z), pink));
+        Mark(shell, "TEST WORLD", TestWorldPad + new Vector3(0f, 2.2f, 0f));
 
         var green = new StandardMaterial3D { AlbedoColor = new Color(0.28f, 0.62f, 0.34f), Roughness = 0.85f };
-        var dummyPad = new Vector3(-34f, 0.03f, 4f);
+        var dummyPad = new Vector3(-34f, FloorTop + 0.03f, 4f);
         shell.AddChild(Box("DummyPad", new Vector3(16f, 0.06f, 22f), dummyPad, green));
         Mark(shell, "DUMMIES", dummyPad + new Vector3(0f, 2.6f, 0f));
-        PracticeDummy(shell, "PracticeSingle", new Vector3(-30f, 0.06f, -2f), false, "");
-        PracticeDummy(shell, "PracticeAlly", new Vector3(-30f, 0.06f, 4f), true, "", 40f);
-        PracticeDummy(shell, "PracticeQuiet", new Vector3(-30f, 0.06f, 10f), false, "");
-        PracticeDummy(shell, "FoeA", new Vector3(-38f, 0.06f, -2f), false, "foes");
-        PracticeDummy(shell, "FoeB", new Vector3(-38f, 0.06f, 1.2f), false, "foes");
-        PracticeDummy(shell, "FoeC", new Vector3(-38f, 0.06f, 4.4f), false, "foes");
-        PracticeDummy(shell, "AllyA", new Vector3(-38f, 0.06f, 9f), true, "allies", 50f);
-        PracticeDummy(shell, "AllyB", new Vector3(-38f, 0.06f, 12.2f), true, "allies", 50f);
+        float feet = FloorTop + 0.06f;
+        PracticeDummy(shell, "PracticeSingle", new Vector3(-30f, feet, -2f), false, "");
+        PracticeDummy(shell, "PracticeAlly", new Vector3(-30f, feet, 4f), true, "", 40f);
+        PracticeDummy(shell, "PracticeQuiet", new Vector3(-30f, feet, 10f), false, "");
+        PracticeDummy(shell, "FoeA", new Vector3(-38f, feet, -2f), false, "foes");
+        PracticeDummy(shell, "FoeB", new Vector3(-38f, feet, 1.2f), false, "foes");
+        PracticeDummy(shell, "FoeC", new Vector3(-38f, feet, 4.4f), false, "foes");
+        PracticeDummy(shell, "AllyA", new Vector3(-38f, feet, 9f), true, "allies", 50f);
+        PracticeDummy(shell, "AllyB", new Vector3(-38f, feet, 12.2f), true, "allies", 50f);
 
         BuildParkour(shell);
     }
@@ -279,16 +284,16 @@ public partial class TestRoom : Node3D
         {
             float z = -18f + i * 8f;
             float x = 28f + 6f * Mathf.Sin(i * 0.55f);
-            shell.AddChild(Box($"ParkourRibbon{i}", new Vector3(7f, 0.08f, 7f), new Vector3(x, 0.04f, z), ribbon));
+            shell.AddChild(Box($"ParkourRibbon{i}", new Vector3(7f, 0.08f, 7f), new Vector3(x, FloorTop + 0.04f, z), ribbon));
         }
-        shell.AddChild(Box("ParkourStep", new Vector3(4f, 0.8f, 3f), new Vector3(24f, 0.4f, -18f), block));
-        shell.AddChild(Box("ParkourGapLand", new Vector3(4f, 0.8f, 3f), new Vector3(27f, 0.4f, -11f), block));
-        shell.AddChild(Box("ParkourMantleLow", new Vector3(4f, 1.5f, 1.4f), new Vector3(30f, 0.75f, -3f), block));
-        shell.AddChild(Box("ParkourWallRun", new Vector3(0.5f, 5f, 14f), new Vector3(36f, 2.5f, 8f), block));
-        shell.AddChild(Box("ParkourKickWall", new Vector3(0.5f, 5f, 10f), new Vector3(38.6f, 2.5f, 8f), block));
-        shell.AddChild(Box("ParkourMantleHigh", new Vector3(4f, 3f, 1.4f), new Vector3(32f, 1.5f, 20f), block));
+        shell.AddChild(Box("ParkourStep", new Vector3(4f, 0.8f, 3f), new Vector3(24f, FloorTop + 0.4f, -18f), block));
+        shell.AddChild(Box("ParkourGapLand", new Vector3(4f, 0.8f, 3f), new Vector3(27f, FloorTop + 0.4f, -11f), block));
+        shell.AddChild(Box("ParkourMantleLow", new Vector3(4f, 1.5f, 1.4f), new Vector3(30f, FloorTop + 0.75f, -3f), block));
+        shell.AddChild(Box("ParkourWallRun", new Vector3(0.5f, 5f, 14f), new Vector3(36f, FloorTop + 2.5f, 8f), block));
+        shell.AddChild(Box("ParkourKickWall", new Vector3(0.5f, 5f, 10f), new Vector3(38.6f, FloorTop + 2.5f, 8f), block));
+        shell.AddChild(Box("ParkourMantleHigh", new Vector3(4f, 3f, 1.4f), new Vector3(32f, FloorTop + 1.5f, 20f), block));
         float lip = (Constants.CapsuleHeight + Constants.CrouchHeight) * 0.5f;
-        shell.AddChild(Box("ParkourCrouch", new Vector3(6f, 0.5f, 6f), new Vector3(28f, lip + 0.25f, 30f), block));
+        shell.AddChild(Box("ParkourCrouch", new Vector3(6f, 0.5f, 6f), new Vector3(28f, FloorTop + lip + 0.25f, 30f), block));
         Mark(shell, "PARKOUR", new Vector3(32f, 4.2f, 8f));
     }
 
