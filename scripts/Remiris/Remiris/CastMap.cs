@@ -24,7 +24,9 @@ public static class CastMap
         AimedTeleport,
         /// <summary>No approved dual effect. The cast does not spend and does not borrow an old pair reaction.</summary>
         Pending,
-        /// <summary>Pyre dual light. Medium fireball. The burst burns burnable hosts inside the stated radius.</summary>
+        /// <summary>Pyre single. A fireball that grows with charge and flies on release. Above 80% it splashes.</summary>
+        PyreFireball,
+        /// <summary>Pyre dual light. A heat wave. Replaces the 4.5 m fireball.</summary>
         PyreBurst,
         /// <summary>Draw single light. Pulls light objects and actors. Does not pull heavyweight props or static architecture.</summary>
         DrawPull,
@@ -34,7 +36,7 @@ public static class CastMap
         DrawField,
         /// <summary>Draw dual heavy. Lifts a heavy actor or a heavier object.</summary>
         DrawHeavyLift,
-        /// <summary>Pyre dual heavy. A larger fireball than the 4.5 m burst. Radius and blast numbers are provisional.</summary>
+        /// <summary>Pyre dual heavy at full combined charge. Explode, then implode. Replaces the 9 m fireball.</summary>
         PyreMassive,
         /// <summary>Aqua light use. Close heal. Provisional slot, not a recovered SPL-versus-DPL ruling.</summary>
         AquaHeal,
@@ -72,7 +74,7 @@ public static class CastMap
             {
                 Slot.DualLight => Effect.PyreBurst,
                 Slot.DualHeavy => Effect.PyreMassive,
-                _ => Effect.ExistingSolo,
+                _ => Effect.PyreFireball,
             };
         }
         if (power == Polarity.Gravitational)
@@ -128,12 +130,13 @@ public static class CastMap
         Effect.FlashStep => "Flash Step",
         Effect.AimedTeleport => "Aimed teleport",
         Effect.Pending => "Pending",
-        Effect.PyreBurst => "Pyre fireball",
+        Effect.PyreFireball => "Pyre fireball",
+        Effect.PyreBurst => "Range heat",
         Effect.DrawPull => "Draw light pull",
         Effect.DrawLift => "Draw lift",
         Effect.DrawField => "Draw field",
         Effect.DrawHeavyLift => "Draw heavy lift",
-        Effect.PyreMassive => "Pyre massive fireball",
+        Effect.PyreMassive => "Mininuke",
         Effect.AquaHeal => "Close heal",
         Effect.AquaWall => "Water wall",
         Effect.FrostBurst => "Frost burst",

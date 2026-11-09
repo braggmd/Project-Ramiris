@@ -56,6 +56,8 @@ public partial class TestRoom : Node3D
         PlacePlayer(SetupPad, YawTowardCenter(SetupPad));
         StanceMode.ArmCombat();
         Remiris.AI.YardActor.PlaceRoster(this, _player);
+        if (GetNodeOrNull("ThermalBar") == null)
+            ThermalBar.Spawn(this, SetupPad + new Vector3(6f, 0.4f, 4f));
         if (!string.IsNullOrEmpty(CaptureShot))
             Callable.From(CaptureArrival).CallDeferred();
         if (System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--menu-boot") >= 0)

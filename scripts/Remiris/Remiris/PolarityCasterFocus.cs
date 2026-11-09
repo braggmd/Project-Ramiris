@@ -474,6 +474,20 @@ public partial class PolarityCaster
         else if (effect == CastMap.Effect.DrawPull) DrawPull(h, potency);
         else if (effect == CastMap.Effect.DrawLift) DrawLift(h, strong: false, potency);
         else if (effect == CastMap.Effect.AquaHeal) AquaCloseHeal(h, potency);
+        else if (effect == CastMap.Effect.PyreFireball)
+        {
+            if (_flameOn || band >= 0.995f)
+            {
+                if (_flameOn)
+                {
+                    CastsFired++;
+                    CastsByPolarity[Polarity.Thermal]++;
+                    LastHand = h.Hand;
+                }
+                StopFlame();
+            }
+            else LaunchPyreFireball(h, potency, band);
+        }
         else FireSingle(h);
         LastComboName = CastMap.Name(effect);
         LastDual = "";
@@ -572,6 +586,24 @@ public partial class PolarityCaster
                 _owner.Velocity = new Vector3(_owner.Velocity.X, Constants.DawnlightHop, _owner.Velocity.Z);
             _hoverArm = LiveTuning.Get("dawnlight.hover_delay", Constants.DawnlightHoverDelay);
             Hovering = false;
+        }
+        else if (effect == CastMap.Effect.PyreBurst)
+        {
+            LastComboName = "Range heat";
+            StartHeatWave(c);
+        }
+        else if (effect == CastMap.Effect.PyreMassive)
+        {
+            if (full)
+            {
+                LastComboName = "Mininuke";
+                StartMiniNuke(c);
+            }
+            else
+            {
+                LastComboName = "Range heat";
+                StartHeatWave(c);
+            }
         }
         else
             OwnDual(effect, c, held);

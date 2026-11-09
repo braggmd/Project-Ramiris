@@ -274,7 +274,40 @@ public partial class ScreenshotDirector
         await Frames(90);
         SaveShot("v74_frost_7_5s.png");
         if (GodotObject.IsInstanceValid(mist)) mist.QueueFree();
-        GD.Print($"[v74] build={GameTitle.Build} manager={Remiris.Debugging.TestRoomPanel.IsOpen} tab={P.SettingsUi.Tab} bars={P.Hud.ChargeRowNames} L={P.Hud.ChargeLeftShown:0} R={P.Hud.ChargeRightShown:0} both={P.Hud.ChargeBothShown:0}");
+        await Frames(8);
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.LeftHand);
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.RightHand);
+        P.Caster.AbortCast();
+        P.Movement.Teleport(new Vector3(0f, 0.05f, -124f), 0f);
+        P.AimAt(new Vector3(0f, 1.2f, -114f));
+        cam.Current = true;
+        cam.GlobalPosition = new Vector3(6.2f, 2.6f, -128.5f);
+        cam.LookAt(new Vector3(0.4f, 1.05f, -116f), Vector3.Up);
+        P.Caster.SetHands(Polarity.Aqua, Polarity.Thermal);
+        DebugSettings.UnlimitedPowers = true;
+        Input.ActionPress(InputActions.HandRight);
+        int grow = 0;
+        while (P.Caster.ChargeFor(Hand.Right) < 0.7f && !P.Caster.FlameActive && grow++ < 200)
+            await Frames(1);
+        SaveShot("v74_pyre_fireball.png");
+        int guard = 0;
+        while (!P.Caster.FlameActive && guard++ < 180) await Frames(1);
+        await Frames(10);
+        SaveShot("v74_pyre_flame.png");
+        Input.ActionRelease(InputActions.HandRight);
+        P.Caster.AbortCast();
+        var heatAt = new Vector3(0f, 1f, -116f);
+        Remiris.Field.HeatWave.Spawn(_main, heatAt, Remiris.Shared.Constants.PyreHeatRadius);
+        await Frames(20);
+        SaveShot("v74_pyre_heat.png");
+        foreach (var wave in Remiris.Field.HeatWave.All.ToArray())
+            if (GodotObject.IsInstanceValid(wave)) wave.QueueFree();
+        await Frames(2);
+        var nukeAt = new Vector3(0f, 1.2f, -114f);
+        Remiris.Field.MiniNuke.Spawn(_main, nukeAt, Remiris.Shared.Constants.PyreNukeRadius, P);
+        await Frames(8);
+        SaveShot("v74_pyre_nuke.png");
+        GD.Print($"[v74] build={GameTitle.Build} manager={Remiris.Debugging.TestRoomPanel.IsOpen} tab={P.SettingsUi.Tab} bars={P.Hud.ChargeRowNames}");
     }
 
     void SaveShot(string name)

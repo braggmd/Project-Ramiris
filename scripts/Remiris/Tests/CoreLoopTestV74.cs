@@ -8,6 +8,7 @@ using Remiris.Field;
 using Remiris.Items;
 using Remiris.Player;
 using Remiris.Shared;
+using Remiris.World;
 
 namespace Remiris.Tests;
 
@@ -481,5 +482,93 @@ public partial class CoreLoopTest
         Check(helpOk && listed && ranges && reached && blocked && openLane && blind && chill && fog && stunned && extended && tail && fading && effectsOff && gone,
             "v7.4 Hoarfrost's heavy dual reaches 100 m, then the frost mist blocks sight through it and blinds anyone inside. It chills body temperature. A burst stun is 3 s and does not run out while the NPC stays in the cloud. Effects stop at 7 s. The cloud keeps fading until 8 s. Single-hand range stays 25 m. Help no longer says F6 yard or E use/reload",
             $"help={helpOk} menu={listed} range={ranges} shot={reached} dist={dist:0} name={c.LastComboName} last={c.LastRange:0} block={blocked} open={openLane} blind={blind} temp={cold:0.0} fog={fog} stun={stunned} ext={extended} tail={tail} fade={fading} off={effectsOff} gone={gone}", "powers");
+        await V74Pyre();
+    }
+
+    async Task V74Pyre()
+    {
+        var c = P.Caster;
+        DebugSettings.UnlimitedPowers = true;
+        DebugSettings.GodMode = true;
+        c.AbortCast();
+        ReleaseAll();
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.LeftHand);
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.RightHand);
+        c.SetHands(Polarity.Aqua, Polarity.Thermal);
+        await Frames(2);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(15);
+        float small = c.PyreBallScale(Hand.Right);
+        await Frames(40);
+        float bigger = c.PyreBallScale(Hand.Right);
+        bool grew = small > 0.05f && bigger > small + 0.05f && !c.FlameActive;
+        int guard = 0;
+        while (!c.FlameActive && guard++ < 260) await Frames(1);
+        bool atCap = c.FlameActive;
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(6);
+        bool earlyStop = !c.FlameActive;
+        Input.ActionPress(InputActions.HandRight);
+        guard = 0;
+        while (!c.FlameActive && guard++ < 260) await Frames(1);
+        guard = 0;
+        while (c.FlameActive && guard++ < 420) await Frames(1);
+        bool five = !c.FlameActive && guard < 400;
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(4);
+        c.AbortCast();
+
+        var aim = new Vector3(70f, 0.9f, 70f);
+        var direct = MakeProp("SplashCore", aim, 8f, MaterialKind.Timber);
+        var near = MakeProp("SplashNear", aim + new Vector3(1.4f, 0f, 0f), 8f, MaterialKind.Timber);
+        var far = MakeProp("SplashFar", aim + new Vector3(3.6f, 0f, 0f), 8f, MaterialKind.Stone);
+        foreach (var b in new[] { direct, near, far }) { b.GravityScale = 0f; b.AxisLockLinearY = true; }
+        await Frames(2);
+        await AimFrom(aim + new Vector3(0f, -0.8f, -6f), aim);
+        c.SetHands(Polarity.Aqua, Polarity.Thermal);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(110);
+        bool stillBall = !c.FlameActive && c.PyreBallScale(Hand.Right) > 0.4f;
+        Input.ActionRelease(InputActions.HandRight);
+        var shot = new PyreShot { Charge = 0.9f, Velocity = Vector3.Right, OwnerBody = P, Source = c, TopLevel = true };
+        _main.AddChild(shot);
+        shot.GlobalPosition = aim;
+        c.DeliverFireball(shot, direct, Vector3.Left);
+        shot.QueueFree();
+        var nearHost = StatusHost.FindOn(near);
+        var farHost = StatusHost.FindOn(far);
+        bool splash = c.LastSplashed > 0 && nearHost.Has(StatusIds.Heated) && !farHost.Has(StatusIds.Heated);
+
+        var spot = new Vector3(80f, 0.4f, 80f);
+        var metal = MakeProp("HeatMetal", spot, 8f, MaterialKind.Metal);
+        var stone = MakeProp("HeatStone", spot + new Vector3(1f, 0f, 0f), 8f, MaterialKind.Stone);
+        var wood = MakeProp("HeatWood", spot + new Vector3(0f, 0f, 1f), 8f, MaterialKind.Timber);
+        foreach (var b in new[] { metal, stone, wood }) { b.GravityScale = 0f; b.AxisLockLinearY = true; }
+        var bar = ThermalBar.Spawn(_main, spot + new Vector3(2f, 0.4f, 0f));
+        await Frames(2);
+        var mHost = StatusHost.FindOn(metal);
+        var sHost = StatusHost.FindOn(stone);
+        var wHost = StatusHost.FindOn(wood);
+        var barHost = StatusHost.FindOn(bar);
+        for (int i = 0; i < 80; i++)
+        {
+            mHost.AbsorbHeat(0.05f, Constants.PyreHeatRate);
+            sHost.AbsorbHeat(0.05f, Constants.PyreHeatRate);
+            wHost.AbsorbHeat(0.05f, Constants.PyreHeatRate);
+            barHost.AbsorbHeat(0.05f, Constants.PyreHeatRate);
+        }
+        bool rates = mHost.Heat > sHost.Heat + 0.25f && mHost.Expanded && bar.Tripped;
+        bool woodBurn = wHost.Has(StatusIds.Burn) && !sHost.Has(StatusIds.Burn);
+        float m0 = mHost.Heat, s0 = sHost.Heat;
+        await Frames(60);
+        bool cools = m0 - mHost.Heat > s0 - sHost.Heat + 0.05f;
+        metal.QueueFree(); stone.QueueFree(); wood.QueueFree(); bar.QueueFree(); direct.QueueFree(); near.QueueFree(); far.QueueFree();
+        DebugSettings.GodMode = false;
+        DebugSettings.UnlimitedPowers = false;
+        c.AbortCast();
+        ReleaseAll();
+        Check(grew && atCap && earlyStop && five && stillBall && splash && rates && woodBurn && cools,
+            "v7.4 A Pyre fireball grows with charge and stays a fireball under 100%. Above 80% it splashes 2 m. At 100% it becomes a flamethrower and stops at 5 s. Metal heats and cools faster than stone, wood ignites, and a metal bar expands",
+            $"grew={grew} {small:0.00}->{bigger:0.00} cap={atCap} early={earlyStop} five={five} ball={stillBall} splash={splash} near={nearHost?.Heat:0.00} far={farHost?.Heat:0.00} metal={mHost?.Heat:0.00} stone={sHost?.Heat:0.00} expand={bar.Tripped} burn={woodBurn} cool={cools}", "powers");
     }
 }

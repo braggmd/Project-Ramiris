@@ -57,7 +57,7 @@ public partial class CoreLoopTest
                 var heldPower = held == Hand.Left ? l : r;
                 string expect = heldPower switch
                 {
-                    Polarity.Thermal => "Pyre fireball",
+                    Polarity.Thermal => "Range heat",
                     Polarity.Gravitational => "Draw field",
                     Polarity.Aqua => "Close heal",
                     Polarity.Kinetic => "Frost burst",
@@ -69,7 +69,7 @@ public partial class CoreLoopTest
                 all &= ok; log += $"{Elements.Name(l)}+{Elements.Name(r)} rel {first}->{(ok ? "ok" : $"BAD casts={x.casts} by {x.by} {x.name}")}; ";
                 await Frames(20);
             }
-        Check(all, "v7.2 The hand still held picks the effect. Held Pyre is the fireball, held Draw is its field, and the other powers stay pending. The old pair reaction does not fire",
+        Check(all, "v7.4 The hand still held picks the effect. Held Pyre is the heat wave, held Draw is its field, and the other powers stay. The old pair reaction does not fire",
             log, "powers");
 
         // pad path (LT / RT triggers)

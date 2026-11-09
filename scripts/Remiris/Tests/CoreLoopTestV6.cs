@@ -154,10 +154,10 @@ public partial class CoreLoopTest
         var sv = await BeginHold(Polarity.Thermal, tgt);
         bool steamUp = !c.DualChannelActive && (sv == null || !GodotObject.IsInstanceValid(sv)) && c.CastsFired >= 0;
         await EndHold();
-        bool steamDown = c.LastComboName == "Pyre fireball" && c.LastSyncHeldPower == Polarity.Thermal
+        bool steamDown = c.LastComboName == "Range heat" && c.LastSyncHeldPower == Polarity.Thermal
                          && c.DualCasts == steamCasts + 1 && !c.LastMessage.Contains("Steam");
         Check(named && steamUp && steamDown,
-            "v7.2 Pyre held with Aqua fires the Pyre fireball. Steam Veil stays in the table and does not spawn",
+            "v7.4 Pyre held with Aqua fires the heat wave. Steam Veil stays in the table and does not spawn",
             $"named={named} up={steamUp} down={steamDown} casts {steamCasts}->{c.DualCasts} last={c.LastComboName}", "powers");
         var d2 = NewDummy(new Vector3(-20f, 0f, 22f)); await Frames(4);
         var h2 = StatusHost.FindOn(d2); AquaField.AquaWet(h2);

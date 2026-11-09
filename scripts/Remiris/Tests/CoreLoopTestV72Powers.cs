@@ -26,8 +26,8 @@ public partial class CoreLoopTest
                     && CastMap.For(Polarity.Luminous, CastMap.Slot.SingleHeavy) == CastMap.Effect.DawnlightChargedBeam
                     && CastMap.For(Polarity.Luminous, CastMap.Slot.DualLight) == CastMap.Effect.FlashStep
                     && CastMap.For(Polarity.Luminous, CastMap.Slot.DualHeavy) == CastMap.Effect.AimedTeleport;
-        bool pyreMap = CastMap.For(Polarity.Thermal, CastMap.Slot.SingleLight) == CastMap.Effect.ExistingSolo
-                       && CastMap.For(Polarity.Thermal, CastMap.Slot.SingleHeavy) == CastMap.Effect.ExistingSolo
+        bool pyreMap = CastMap.For(Polarity.Thermal, CastMap.Slot.SingleLight) == CastMap.Effect.PyreFireball
+                       && CastMap.For(Polarity.Thermal, CastMap.Slot.SingleHeavy) == CastMap.Effect.PyreFireball
                        && CastMap.For(Polarity.Thermal, CastMap.Slot.DualLight) == CastMap.Effect.PyreBurst
                        && CastMap.For(Polarity.Thermal, CastMap.Slot.DualHeavy) == CastMap.Effect.PyreMassive;
         bool drawMap = CastMap.For(Polarity.Gravitational, CastMap.Slot.SingleLight) == CastMap.Effect.DrawPull
@@ -47,13 +47,13 @@ public partial class CoreLoopTest
         bool costs = Constants.ChargeCostSingleLight == 2 && Constants.ChargeCostSingleHeavy == 3 && Constants.ChargeCostDualLight == 4
                      && Constants.ChargeCostDualHeavyMin == 6 && Constants.ChargeCostDualHeavyMax == 10;
         Check(dawn && pyreMap && drawMap && aquaPending && othersPending && costs,
-            "v7.3 Dawnlight's four casts stay. Pyre dual light is the 4.5 m fireball and dual heavy is the larger fireball. Draw has four own slots. Aqua light is the close heal and dual heavy is the water wall. Hoarfrost, Volt, and Thrum duals stay pending. Charge costs stay 2, 3, 4, and 6 to 10",
+            "v7.4 Dawnlight's four casts stay. Pyre single is the fireball. Dual light is the heat wave and a full dual heavy is the mininuke. Draw has four own slots. Aqua light is the close heal and dual heavy is the water wall. Hoarfrost, Volt, and Thrum duals stay. Charge costs stay 2, 3, 4, and 6 to 10",
             $"dawn={dawn} pyre={pyreMap} draw={drawMap} aqua={aquaPending} others={othersPending} costs={costs}", "powers");
 
         var origin = new Vector3(0f, 0.4f, -50f);
         var burner = MakeDummy("PyreBurner", origin, 60f);
         var inside = MakeProp("PyreInside", origin + new Vector3(3.2f, 0f, 0f), 8f, MaterialKind.Timber);
-        var outside = MakeProp("PyreOutside", origin + new Vector3(7.5f, 0f, 0f), 8f, MaterialKind.Timber);
+        var outside = MakeProp("PyreOutside", origin + new Vector3(14f, 0f, 0f), 8f, MaterialKind.Timber);
         var stone = MakeProp("PyreStone", origin + new Vector3(-3f, 0f, 0f), 8f, MaterialKind.Stone);
         await Frames(3);
         var burnHost = StatusHost.FindOn(burner);
@@ -78,38 +78,48 @@ public partial class CoreLoopTest
         int ticks0 = burnHost.BurnTicks;
         await HoldDual(24);
         float burstDrop = hp1 - burner.Health.Current;
-        bool burst = c.LastComboName == "Pyre fireball" && Mathf.IsEqualApprox(c.LastComboRadius, Constants.PyreBurstRadius, 0.05f)
-                     && burstDrop > 1f && Mathf.IsEqualApprox(burstDrop, c.LastImpactDamage, 0.05f)
-                     && burnHost.Has(StatusIds.Burn) && burnHost.BurnTicks == ticks0
-                     && StatusHost.FindOn(inside).Has(StatusIds.Burn)
-                     && !StatusHost.FindOn(outside).Has(StatusIds.Burn)
-                     && !StatusHost.FindOn(stone).Has(StatusIds.Burn) && !StatusHost.FindOn(stone).Has(StatusIds.Heated);
-        await Frames(70);
-        bool ticked = burnHost.BurnTicks > ticks0 && burner.Health.Current < hp1 - burstDrop - 1f;
+        await Frames(90);
+        var timberHeat = StatusHost.FindOn(inside);
+        var stoneHeat = StatusHost.FindOn(stone);
+        var farHeat = StatusHost.FindOn(outside);
+        bool burst = c.LastComboName == "Range heat" && Mathf.IsEqualApprox(c.LastComboRadius, Constants.PyreHeatRadius, 0.05f)
+                     && timberHeat.Heat > stoneHeat.Heat + 0.05f
+                     && farHeat.Heat < 0.02f;
+        await Frames(160);
+        bool ticked = timberHeat.Has(StatusIds.Burn) && !stoneHeat.Has(StatusIds.Burn);
         Input.ActionRelease(InputActions.HandLeft);
         c.AbortCast();
         ReleaseAll();
         await Frames(2);
         Check(burst && ticked,
-            "v7.2 Pyre dual light bursts at 4.5 m. The impact is immediate. Burn ticks later. Burnable hosts inside catch. A host outside and a stone host do not",
-            $"name={c.LastComboName} r={c.LastComboRadius:0.00} drop={burstDrop:0.00} burned={c.LastBurned} inside={StatusHost.FindOn(inside)?.Has(StatusIds.Burn)} outside={StatusHost.FindOn(outside)?.Has(StatusIds.Burn)} stone={St(StatusHost.FindOn(stone))} ticks={burnHost.BurnTicks}", "powers");
+            "v7.4 Pyre dual light is a heat wave, not the 4.5 m fireball. Wood inside heats faster than stone and then ignites. A host outside the wave stays cold",
+            $"name={c.LastComboName} r={c.LastComboRadius:0.00} wood={timberHeat?.Heat:0.00} stone={stoneHeat?.Heat:0.00} far={farHeat?.Heat:0.00} burn={timberHeat?.Has(StatusIds.Burn)}", "powers");
 
         var beyond = MakeProp("PyreBeyond", origin + new Vector3(12f, 0f, 0f), 8f, MaterialKind.Timber);
         await Frames(2);
         int pending = c.PendingCasts;
         await AimFrom(new Vector3(0f, 0.05f, -58f), burner.GlobalPosition + Vector3.Up * 0.9f);
-        await HoldDual(100);
-        bool pyreHeavy = c.LastComboName == "Pyre massive fireball" && c.PendingCasts == pending && c.CastsFired == casts + 2
-                         && Mathf.IsEqualApprox(c.LastComboRadius, Constants.PyreMassiveRadius, 0.05f)
-                         && StatusHost.FindOn(outside).Has(StatusIds.Burn)
-                         && !StatusHost.FindOn(beyond).Has(StatusIds.Burn)
+        var nukeProp = MakeProp("PyreNuke", origin + new Vector3(4f, 0.4f, 0f), 8f, MaterialKind.Stone);
+        nukeProp.GravityScale = 0f;
+        nukeProp.AxisLockLinearY = true;
+        await Frames(2);
+        float nukeNear = nukeProp.GlobalPosition.DistanceTo(origin);
+        await HoldDual(200);
+        await Frames(8);
+        float blown = nukeProp.GlobalPosition.DistanceTo(origin);
+        await Frames(30);
+        float pulled = nukeProp.GlobalPosition.DistanceTo(origin);
+        bool pyreHeavy = c.LastComboName == "Mininuke" && c.PendingCasts == pending && c.CastsFired >= casts + 2
+                         && Mathf.IsEqualApprox(c.LastComboRadius, Constants.PyreNukeRadius, 0.05f)
+                         && blown > nukeNear + 0.4f && pulled < blown - 0.2f
                          && !c.LastMessage.Contains("THERMAL EXPLOSION");
+        nukeProp.QueueFree();
         Input.ActionRelease(InputActions.HandLeft);
         c.AbortCast();
         ReleaseAll();
         Check(pyreHeavy,
-            "v7.3 Pyre dual heavy is a larger fireball than 4.5 m. A host at 7.5 m burns. A host at 12 m does not. The pair explosion is not used",
-            $"name={c.LastComboName} r={c.LastComboRadius:0.00} mid={StatusHost.FindOn(outside)?.Has(StatusIds.Burn)} far={StatusHost.FindOn(beyond)?.Has(StatusIds.Burn)} msg='{c.LastMessage}'", "powers");
+            "v7.4 A full Pyre dual heavy is a mininuke, not the 9 m fireball. The prop is thrown out, then pulled back in. The pair explosion is not used",
+            $"name={c.LastComboName} r={c.LastComboRadius:0.00} near={nukeNear:0.00} out={blown:0.00} back={pulled:0.00} msg='{c.LastMessage}'", "powers");
         beyond.QueueFree();
 
         burner.Health.Damage(10000f, burner);

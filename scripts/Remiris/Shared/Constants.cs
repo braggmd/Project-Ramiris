@@ -476,7 +476,25 @@ public static class Constants
     public const float DrawHeavyActorMass = 320f;   // kg. The hulk, the only actor the data marks as the heavy tank.
 
     // ---- v7.3 Aqua and the Pyre heavy fireball. PROTOTYPE baselines, not recovered rulings.
-    public const float PyreMassiveRadius = 9f;       // PROTOTYPE m. Larger than the 4.5 m dual-light burst. Not a recovered number.
+    public const float PyreMassiveRadius = 9f;       // Retired dual-heavy radius. The mininuke uses PyreNukeRadius.
+    public const float PyreFireballSpeed = 80f;     // PROTOTYPE m/s.
+    public const float PyreSplashCharge = 0.80f;    // PROTOTYPE. Above this, the fireball splashes.
+    public const float PyreSplashRadius = 2f;       // PROTOTYPE m.
+    public const float PyreSplashDamage = 6f;       // PROTOTYPE.
+    public const float PyreFlameSeconds = 5f;       // PROTOTYPE s. Stops here even if the trigger stays down.
+    public const float PyreFlameRange = 8f;         // PROTOTYPE m.
+    public const float PyreFlamePoolPercent = 8f;   // PROTOTYPE. Percent of the Ramiris pool spent per second.
+    public const float PyreFlameTick = 0.2f;        // PROTOTYPE s between ignite ticks.
+    public const float PyreFlameDamage = 4f;        // PROTOTYPE per tick.
+    public const float PyreHeatRadius = 8f;         // PROTOTYPE m. Dual-light heat wave. Replaces the 4.5 m fireball.
+    public const float PyreHeatLife = 6f;           // PROTOTYPE s.
+    public const float PyreHeatRate = 0.25f;        // PROTOTYPE. Multiplied by conductivity / capacity.
+    public const float PyreNukeRadius = 12f;        // PROTOTYPE m. Dual-heavy mininuke. Replaces the 9 m fireball.
+    public const float PyreNukeDamage = 40f;        // PROTOTYPE.
+    public const float PyreNukePush = 14f;          // PROTOTYPE. Outward, then the inward pull uses the same strength.
+    public const float PyreNukeExplode = 0.35f;     // PROTOTYPE s before the implode.
+    public const float PyreNukeImplode = 0.55f;     // PROTOTYPE s of inward pull.
+    public const float PyreNukeImplodeScale = 2.6f; // PROTOTYPE. Inward impulse over the outward push.
     public const float AquaHealMin = 12f;            // PROTOTYPE. Close heal at a tap.
     public const float AquaHealMax = 24f;            // PROTOTYPE. Close heal at a full charge.
     public const float AquaHealReach = 2f;           // PROTOTYPE m. One ally this close, not an area.

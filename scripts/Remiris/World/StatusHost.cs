@@ -26,6 +26,12 @@ public partial class StatusHost : Node
     public bool IsAlly => Body != null && Body.IsInGroup("ally");
     public bool IsStunned => Has(StatusIds.Stunned);
     public int FrostTicks { get; private set; }
+    /// <summary>0 is ambient, 1 is as hot as this material gets. PROTOTYPE.</summary>
+    public float Heat { get; private set; }
+    public bool Expanded { get; private set; }
+    public string ThermalText => $"{20f + Heat * 880f:0} C";
+    public static event Action<StatusHost> OnExpanded;
+    bool _ignited;
 
     public class Entry { public int Stacks; public float Remaining; public bool Permanent; }
     readonly Dictionary<string, Entry> _active = new();
@@ -142,9 +148,33 @@ public partial class StatusHost : Node
         foreach (var k in _active.Keys.ToList()) Remove(k);
     }
 
+    public void AbsorbHeat(float d, float rate)
+    {
+        var t = MaterialProfiles.Thermal(Material);
+        Heat = Mathf.Min(1f, Heat + (t.Conductivity / Mathf.Max(0.05f, t.Capacity)) * rate * d);
+        if (!_ignited && t.IgniteAt >= 0f && Heat >= t.IgniteAt && Profile.Flammable)
+        {
+            _ignited = true;
+            for (int i = 0; i < 6 && !Has(StatusIds.Burn); i++) Apply(StatusIds.HeatWrite);
+        }
+        if (!Expanded && t.ExpandAt >= 0f && Heat >= t.ExpandAt)
+        {
+            Expanded = true;
+            OnExpanded?.Invoke(this);
+        }
+        RefreshVisuals();
+    }
+
     public override void _PhysicsProcess(double delta)
     {
         float d = (float)delta;
+        if (Remiris.Field.HeatWave.Heating(Body.GlobalPosition)) { }
+        else if (Heat > 0f)
+        {
+            var t = MaterialProfiles.Thermal(Material);
+            Heat = Mathf.Max(0f, Heat - t.CoolPerSecond * d);
+            if (Heat <= 0.02f) _ignited = false;
+        }
         bool changed = false;
         foreach (var (id, e) in _active.ToList())
         {
@@ -192,6 +222,7 @@ public partial class StatusHost : Node
         if (_label == null) return;
         var ids = _active.Keys.ToList();
         _label.Text = string.Join(" ", ids.Select(i => _active[i].Stacks > 1 ? $"{i}x{_active[i].Stacks}" : i));
+        if (Heat > 0.02f) _label.Text = (_label.Text + " " + ThermalText).Trim();
         _label.Modulate = ids.Count > 0 ? PolarityVisuals.Status(Dominant(ids)) : Colors.White;
         if (ids.Count > 0)
         {

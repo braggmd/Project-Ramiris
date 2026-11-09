@@ -398,6 +398,7 @@ public partial class PolarityCaster : Node
         ChargeLedger.Tick(d, leftHeld, rightHeld);
         AdvanceAimRange(d);
         FocusTick(d, leftHeld, rightHeld);
+        TickPyre(d, leftHeld, rightHeld);
         TickDrawHold(d);
         RefreshCircleFill();
         UpdateSeals();
@@ -460,6 +461,7 @@ public partial class PolarityCaster : Node
         RamiriDraining = false;
         _ramiriDrainT = 0f;
         _storeOuterKnown = false;
+        StopFlame();
         ChargeSeal.Visible = SecondaryChargeSeal.Visible = _left.Seal.Visible = _right.Seal.Visible = false;
         ChargeSeal.SetStored(false);
         SecondaryChargeSeal.SetStored(false);

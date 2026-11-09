@@ -48,7 +48,25 @@ public static partial class LiveTuning
         Add("pyre.explosion_damage_max", "Pyre", "Explosion damage (full)", "", Constants.ExplosionDamageMax, 0f, 150f, 1f);
         Add("pyre.impact_min", "Pyre", "Direct hit (tap)", "", Constants.PyreImpactMin, 0f, 80f, 1f, "PROTOTYPE. No approved magnitude was recovered. Separate from burn damage/s.");
         Add("pyre.impact_max", "Pyre", "Direct hit (full)", "", Constants.PyreImpactMax, 0f, 120f, 1f, "PROTOTYPE. Not the burn tick.");
-        Add("pyre.burst_radius", "Pyre", "Dual light burst radius", "m", Constants.PyreBurstRadius, 1f, 12f, 0.1f, "Nov 8: medium fireball burns burnable hosts inside this radius.");
+        Add("pyre.burst_radius", "Pyre", "Retired burst radius", "m", Constants.PyreBurstRadius, 1f, 12f, 0.1f, "Replaced by the heat wave.");
+        Add("pyre.fireball_speed", "Pyre", "Fireball speed", "m/s", Constants.PyreFireballSpeed, 10f, 160f, 1f, "PROTOTYPE.");
+        Add("pyre.splash_charge", "Pyre", "Splash above", "", Constants.PyreSplashCharge, 0.5f, 0.99f, 0.01f, "PROTOTYPE. Charge fraction.");
+        Add("pyre.splash_radius", "Pyre", "Splash radius", "m", Constants.PyreSplashRadius, 0.5f, 6f, 0.1f, "PROTOTYPE.");
+        Add("pyre.splash_damage", "Pyre", "Splash damage", "", Constants.PyreSplashDamage, 0f, 40f, 1f, "PROTOTYPE.");
+        Add("pyre.flame_seconds", "Pyre", "Flamethrower", "s", Constants.PyreFlameSeconds, 0.5f, 12f, 0.1f, "PROTOTYPE. Stops here even if held.");
+        Add("pyre.flame_range", "Pyre", "Flamethrower range", "m", Constants.PyreFlameRange, 2f, 24f, 0.5f, "PROTOTYPE.");
+        Add("pyre.flame_pool_percent", "Pyre", "Flamethrower cost", "%/s", Constants.PyreFlamePoolPercent, 0f, 40f, 0.5f, "PROTOTYPE. Percent of the Ramiris pool per second.");
+        Add("pyre.flame_tick", "Pyre", "Flamethrower tick", "s", Constants.PyreFlameTick, 0.05f, 1f, 0.05f, "PROTOTYPE.");
+        Add("pyre.flame_damage", "Pyre", "Flamethrower damage", "", Constants.PyreFlameDamage, 0f, 30f, 0.5f, "PROTOTYPE per tick.");
+        Add("pyre.heat_radius", "Pyre", "Heat wave radius", "m", Constants.PyreHeatRadius, 2f, 24f, 0.5f, "PROTOTYPE. Replaces the 4.5 m fireball.");
+        Add("pyre.heat_life", "Pyre", "Heat wave life", "s", Constants.PyreHeatLife, 0.5f, 20f, 0.1f, "PROTOTYPE.");
+        Add("pyre.heat_rate", "Pyre", "Heat wave rate", "", Constants.PyreHeatRate, 0.05f, 2f, 0.05f, "PROTOTYPE. Times conductivity / capacity.");
+        Add("pyre.nuke_radius", "Pyre", "Mininuke radius", "m", Constants.PyreNukeRadius, 2f, 30f, 0.5f, "PROTOTYPE. Replaces the 9 m fireball.");
+        Add("pyre.nuke_damage", "Pyre", "Mininuke damage", "", Constants.PyreNukeDamage, 0f, 120f, 1f, "PROTOTYPE.");
+        Add("pyre.nuke_push", "Pyre", "Mininuke push", "", Constants.PyreNukePush, 1f, 40f, 0.5f, "PROTOTYPE. Out and then in.");
+        Add("pyre.nuke_explode", "Pyre", "Mininuke explode", "s", Constants.PyreNukeExplode, 0.05f, 2f, 0.05f, "PROTOTYPE.");
+        Add("pyre.nuke_implode", "Pyre", "Mininuke implode", "s", Constants.PyreNukeImplode, 0.05f, 2f, 0.05f, "PROTOTYPE.");
+        Add("pyre.nuke_implode_scale", "Pyre", "Mininuke inward scale", "x", Constants.PyreNukeImplodeScale, 1f, 6f, 0.1f, "PROTOTYPE. Inward impulse over the outward push.");
 
         // Volt
         Add("volt.shock_damage_min", "Volt", "Shock damage (tap)", "", Constants.ShockDamageMin, 0f, 80f, 1f);
