@@ -214,21 +214,54 @@ public partial class CoreLoopTest
         P.DebugUi.Buttons["testroom"].EmitSignal(BaseButton.SignalName.Pressed);
         await Frames(3);
         bool tp = P.GlobalPosition.DistanceTo(Remiris.Debugging.TestRoom.SetupPad) < 0.6f && Remiris.UI.SettingsMenu.TabNames[^1] == "DEBUG";
-        await Frames(8);
+        await Frames(4);
         var floor = room.GetNode<Node3D>("Shell/RoomFloor");
-        var stoodAt = P.GlobalPosition;
+        var ring = room.GetNode<Node3D>("Shell/CenterRing");
         bool floorOrigin = Mathf.Abs(floor.GlobalPosition.X) < 0.02f && Mathf.Abs(floor.GlobalPosition.Z) < 0.02f
                            && Mathf.Abs(floor.GlobalPosition.Y + 0.5f) < 0.02f;
-        bool atCenter = Mathf.Abs(stoodAt.X) < 0.4f && Mathf.Abs(stoodAt.Z) < 0.4f && stoodAt.Y > -0.05f && stoodAt.Y < 0.45f;
-        bool hudZero = P.Hud.MotionText.StartsWith("Pos") && Mathf.Abs(P.MotionPosition.X) < 0.4f && Mathf.Abs(P.MotionPosition.Z) < 0.4f && P.MotionPosition.Y < 0.45f;
-        P.Movement.Teleport(new Vector3(24f, 1f, -18f), 0.2f);
+        bool ringOk = Mathf.Abs(ring.GlobalPosition.X) < 0.02f && Mathf.Abs(ring.GlobalPosition.Z) < 0.02f
+                    && Mathf.Abs(ring.GlobalPosition.Y * 2f - Remiris.Debugging.TestRoom.CenterRingHeight) < 0.03f;
+        bool pink = P.GlobalPosition.DistanceTo(Remiris.Debugging.TestRoom.SetupPad) < 0.8f && Remiris.Debugging.TestRoom.SetupPad.X < -8f;
+        var single = room.GetNode<TrainingDummy>("Shell/PracticeSingle");
+        var quiet = room.GetNode<TrainingDummy>("Shell/PracticeQuiet");
+        var ally = room.GetNode<TrainingDummy>("Shell/PracticeAlly");
+        var foeA = room.GetNode<TrainingDummy>("Shell/FoeA");
+        var foeB = room.GetNode<TrainingDummy>("Shell/FoeB");
+        var home = single.GlobalPosition;
+        int resetsBefore = single.PracticeResets;
+        single.Health.Damage(single.Health.Current, P);
+        int guard = 0;
+        while (single.Health.IsDead && guard++ < 90) await Frames(1);
+        float downDist = single.GlobalPosition.DistanceTo(home);
+        bool deadAtDown = single.Health.IsDead;
+        float hpAtDown = single.Health.Current;
+        int resetsAtDown = single.PracticeResets;
+        bool downReset = !deadAtDown && hpAtDown > 90f && downDist < 1.5f && resetsAtDown > resetsBefore;
+        single.Health.Damage(12f, P);
+        bool touched = single.PracticeTouched && single.Health.Current < 90f;
+        single.AdvancePractice(59f);
+        bool holding = touched && single.PracticeTouched && single.Health.Current < 90f;
+        single.AdvancePractice(2f);
+        await Frames(3);
+        bool idleReset = holding && single.PracticeResets > resetsAtDown && single.Health.Current > 90f && !single.PracticeTouched;
+        int quietResets = quiet.PracticeResets;
+        quiet.AdvancePractice(180f);
         await Frames(2);
-        room.ResetPlayer();
-        await Frames(6);
-        bool resetOrigin = Mathf.Abs(P.GlobalPosition.X) < 0.4f && Mathf.Abs(P.GlobalPosition.Z) < 0.4f && P.GlobalPosition.Y > -0.05f && P.GlobalPosition.Y < 0.45f;
-        Check(floorOrigin && atCenter && hudZero && resetOrigin,
-            "v7.4 The 300 m test room floor is centered on the world origin. Spawn and Reset Player stand at that center, and the HUD position reads about 0, 0, 0",
-            $"floor={floor.GlobalPosition} at={stoodAt} hud='{P.Hud.MotionText.Replace("\n", " | ")}' reset={P.GlobalPosition}", "hud");
+        bool untouched = !quiet.PracticeTouched && quiet.PracticeResets == quietResets && quiet.Health.Current > 90f;
+        float allyHome = ally.Health.Current;
+        ally.Health.Heal(15f);
+        bool allyTouched = ally.PracticeTouched && ally.Health.Current > allyHome + 1f;
+        ally.AdvancePractice(60f);
+        await Frames(3);
+        bool allyBack = allyTouched && !ally.PracticeTouched && Mathf.Abs(ally.Health.Current - allyHome) < 1.5f;
+        foeA.Health.Damage(18f, P);
+        bool groupArmed = foeA.PracticeTouched && foeB.PracticeTouched && foeB.Health.Current > 90f;
+        foeA.AdvancePractice(61f);
+        await Frames(3);
+        bool groupReset = groupArmed && foeA.Health.Current > 90f && foeB.Health.Current > 90f && !foeA.PracticeTouched && !foeB.PracticeTouched;
+        Check(floorOrigin && ringOk && pink && downReset && idleReset && untouched && allyBack && groupReset,
+            "v7.4 The test room center ring is 0.2 m. Spawn is the pink pad. Dummies and allies reset on death, and the 1 minute idle reset runs only after they are touched",
+            $"floor={floorOrigin} ring={ringOk} ({ring.GlobalPosition.Y:0.00}) pink={pink} at={P.GlobalPosition} down={downReset} dist={downDist:0.00} atDown={deadAtDown}/{hpAtDown:0}/r{resetsAtDown} idle={idleReset} quiet={untouched} ally={allyBack} group={groupReset}", "hud");
         P.ToggleSettings();
         await Frames(1);
         P.SettingsUi.ShowTab(5);

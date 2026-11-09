@@ -112,11 +112,15 @@ public partial class ScreenshotDirector
         await Frames(12);
         var cam = new Camera3D { Current = true };
         _main.AddChild(cam);
-        cam.GlobalPosition = new Vector3(4.2f, 2.4f, -3.6f);
-        cam.LookAt(new Vector3(0f, 0.9f, 1.2f), Vector3.Up);
+        cam.GlobalPosition = new Vector3(18f, 42f, -36f);
+        cam.LookAt(new Vector3(-8f, 0f, 2f), Vector3.Up);
         await Frames(3);
         DirAccess.MakeDirRecursiveAbsolute("/opt/cursor/artifacts");
-        SaveShot("v74_testroom_origin.png");
+        SaveShot("v74_testroom_zones.png");
+        cam.GlobalPosition = new Vector3(48f, 14f, 8f);
+        cam.LookAt(new Vector3(30f, 1.5f, 6f), Vector3.Up);
+        await Frames(3);
+        SaveShot("v74_testroom_parkour.png");
         GD.Print($"[origin] pos={P.GlobalPosition} hud={P.Hud.MotionText.Replace("\n", " | ")}");
     }
 

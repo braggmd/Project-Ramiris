@@ -26,6 +26,7 @@ public partial class HealthComponent : Node
 
     public event Action<HealthComponent> OnDeath;
     public event Action<float, Node> OnDamaged;
+    public event Action<float> OnHealed;
 
     public override void _Ready() => Current = MaxHealth;
 
@@ -60,8 +61,10 @@ public partial class HealthComponent : Node
         if (IsDead || amount <= 0f) return 0f;
         float before = Current;
         Current = Mathf.Min(MaxHealth, Current + amount);
-        TotalHealed += Current - before;
-        return Current - before;
+        float gained = Current - before;
+        TotalHealed += gained;
+        if (gained > 0f) OnHealed?.Invoke(gained);
+        return gained;
     }
 
     /// <summary>Set HP directly (spawn damaged, tests). Clamped to (0, Max].</summary>

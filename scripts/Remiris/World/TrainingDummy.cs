@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using Remiris.Characters;
 using Remiris.Shared;
@@ -21,6 +23,15 @@ public partial class TrainingDummy : RigidBody3D
     public int FlashCount { get; private set; }
     public float LastDamage { get; private set; }
     public bool Flashing => _flash > 0f;
+    /// <summary>Test-room practice target. Untouched dummies never idle-reset. A hit or heal starts a 60 s clock.</summary>
+    public bool PracticeMode;
+    public float PracticeIdleLimit = TestRoomIdle;
+    public string PracticeGroup = "";
+    public bool PracticeTouched { get; private set; }
+    public float PracticeIdle { get; private set; }
+    public int PracticeResets { get; private set; }
+    public const float TestRoomIdle = 60f;
+    public static readonly List<TrainingDummy> PracticeAll = new();
 
     Label3D _label;
     StandardMaterial3D _mat;
@@ -30,6 +41,7 @@ public partial class TrainingDummy : RigidBody3D
     float _respawnTimer = -1f;
     float _flash;
     bool _pendingReset;
+    float _homeHealth;
 
     public override void _Ready()
     {
@@ -47,6 +59,10 @@ public partial class TrainingDummy : RigidBody3D
             _baseColor = PolarityVisuals.Verdigris.Lightened(0.25f);
         }
         if (StartHealth > 0f) Health.SetCurrent(StartHealth);
+        _homeHealth = Health.Current;
+        if (PracticeMode) PracticeAll.Add(this);
+        Health.OnDamaged += (_, _) => NotePracticeTouch();
+        Health.OnHealed += _ => NotePracticeTouch();
         _mat = new StandardMaterial3D { AlbedoColor = _baseColor };
         foreach (var c in GetChildren())
             if (c is MeshInstance3D mi) mi.MaterialOverride = _mat;
@@ -59,6 +75,53 @@ public partial class TrainingDummy : RigidBody3D
             Remiris.Feedback.DamageNumber.Spawn(world, GlobalPosition + Vector3.Up * 2.2f, amt, amt >= Remiris.Feedback.FeedbackCatalog.HeavyHitDamage);
         };
         Health.OnDeath += HandleDeath;
+    }
+
+    public override void _ExitTree()
+    {
+        PracticeAll.Remove(this);
+    }
+
+    public void NotePracticeTouch()
+    {
+        if (!PracticeMode) return;
+        if (!string.IsNullOrEmpty(PracticeGroup))
+        {
+            foreach (var other in PracticeAll)
+                if (other.PracticeGroup == PracticeGroup) other.MarkPracticeTouched();
+        }
+        else MarkPracticeTouched();
+    }
+
+    void MarkPracticeTouched()
+    {
+        PracticeTouched = true;
+        PracticeIdle = PracticeIdleLimit;
+    }
+
+    /// <summary>Tests skip the real minute. Untouched targets ignore the advance.</summary>
+    public void AdvancePractice(float seconds) => TickPractice(seconds);
+
+    void TickPractice(float d)
+    {
+        if (!PracticeMode || !PracticeTouched || Health == null || Health.IsDead) return;
+        var host = StatusHost.FindOn(this);
+        if (host != null && host.Active.Count > 0) MarkPracticeTouched();
+        PracticeIdle -= d;
+        if (PracticeIdle > 0f) return;
+        if (!string.IsNullOrEmpty(PracticeGroup))
+        {
+            foreach (var other in PracticeAll.ToArray())
+                if (other.PracticeGroup == PracticeGroup) other.QueuePracticeReset();
+        }
+        else QueuePracticeReset();
+    }
+
+    void QueuePracticeReset()
+    {
+        PracticeTouched = false;
+        PracticeIdle = 0f;
+        RestoreNow();
     }
 
     void HandleDeath(HealthComponent h)
@@ -92,9 +155,16 @@ public partial class TrainingDummy : RigidBody3D
         if (_respawnTimer > 0f)
         {
             _respawnTimer -= d;
-            if (_respawnTimer <= 0f) _pendingReset = true;
+            if (_respawnTimer <= 0f)
+            {
+                _pendingReset = true;
+                Sleeping = false;
+                CanSleep = false;
+                if (Health != null && Health.IsDead) Health.Revive();
+            }
         }
         if (_flash > 0f) _flash -= d;
+        TickPractice(d);
         // Hit flash: sheet white (#FFFAF0) for a beat, emissive so it reads in the dark plaza too.
         _mat.AlbedoColor = Health.IsDead ? PolarityVisuals.Basalt.Lerp(PolarityVisuals.OverloadCritical, 0.35f)
             : _flash > 0f ? Remiris.Feedback.FeedbackCatalog.HitFlash : _baseColor;
@@ -125,5 +195,9 @@ public partial class TrainingDummy : RigidBody3D
         AxisLockAngularZ = true;
         Sleeping = false;
         Health.Revive();
+        if (PracticeMode && _homeHealth > 0f && _homeHealth < Health.MaxHealth - 0.01f) Health.SetCurrent(_homeHealth);
+        PracticeTouched = false;
+        PracticeIdle = 0f;
+        PracticeResets++;
     }
 }

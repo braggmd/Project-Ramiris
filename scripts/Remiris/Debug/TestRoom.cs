@@ -24,11 +24,15 @@ public partial class TestRoom : Node3D
 
     /// <summary>Walkable floor center. The slab is 1 m thick and centered at y = -0.5, so this point is y = 0.</summary>
     public static readonly Vector3 FloorCenter = Vector3.Zero;
-    public const float SpawnLift = 0.2f; // PROTOTYPE m. Feet above the floor center. The body may then settle onto the floor.
-    public static readonly Vector3 SetupPad = new(0f, SpawnLift, 0f);
-    public static readonly Vector3 KioskAt = new(0f, 0f, -3f);
-    /// <summary>A point ahead of the spawn, along +Z. Godot forward at yaw PI is +Z, so the course stays in front of the player.</summary>
-    public static Vector3 Course(float x, float y, float ahead) => new(x, y, ahead);
+    public const float CenterRingRadius = 3.5f; // PROTOTYPE m. The yard motion check at (2, 4) stays outside it.
+    public const float CenterRingHeight = 0.2f; // PROTOTYPE m. Top of the yellow center platform.
+    public const float PracticeIdleSeconds = 60f; // PROTOTYPE s. After a hit or heal, left alone.
+    /// <summary>Pink spawn pad, left of the center ring. Feet on the floor, facing +Z into the course.</summary>
+    public static readonly Vector3 SetupPad = new(-14f, 0.05f, -8f);
+    public const float SpawnYaw = Mathf.Pi;
+    public static readonly Vector3 KioskAt = new(-14f, 0f, -12f);
+    /// <summary>A point ahead of the spawn pad. Ahead is +Z, which yaw PI looks along.</summary>
+    public static Vector3 Course(float x, float y, float ahead) => new(SetupPad.X + x, y, SetupPad.Z + ahead);
 
     public string CurrentId { get; private set; } = "empty";
     public string ElementId { get; private set; } = "Pyre";
@@ -56,9 +60,10 @@ public partial class TestRoom : Node3D
     {
         if (GetNodeOrNull("Shell") != null) return;
         BuildShell(floor: true);
+        BuildZones(GetNode<Node3D>("Shell"));
         BuildKiosk();
         ParkLegacy();
-        PlacePlayer(SetupPad, YawTowardCenter(SetupPad));
+        PlacePlayer(SetupPad, SpawnYaw);
         StanceMode.ArmCombat();
         Remiris.AI.YardActor.PlaceRoster(this, _player);
         if (GetNodeOrNull("ThermalBar") == null)
@@ -118,7 +123,7 @@ public partial class TestRoom : Node3D
         var p = _player.GlobalPosition;
         bool outside = Mathf.Abs(p.X) > Half - 1f || Mathf.Abs(p.Z) > Half - 1f || p.Y > Inner - 1f;
         bool fell = _legacyParked && p.Y < -1f;
-        if (outside || fell) PlacePlayer(SetupPad, YawTowardCenter(SetupPad));
+        if (outside || fell) PlacePlayer(SetupPad, SpawnYaw);
     }
 
     public bool Select(string id, string element = null)
@@ -133,7 +138,7 @@ public partial class TestRoom : Node3D
         {
             ParkLegacy();
             QuietPlayer();
-            PlacePlayer(SetupPad, YawTowardCenter(SetupPad));
+            PlacePlayer(SetupPad, SpawnYaw);
             Wipe();
             if (id != "empty")
             {
@@ -150,7 +155,7 @@ public partial class TestRoom : Node3D
             GD.PushWarning($"[TestRoom] {id} failed: {e.Message}");
             Wipe();
             CurrentId = "empty";
-            PlacePlayer(SetupPad, YawTowardCenter(SetupPad));
+            PlacePlayer(SetupPad, SpawnYaw);
             LastSwitchOk = false;
             return false;
         }
@@ -188,7 +193,7 @@ public partial class TestRoom : Node3D
         _player.DebugRefill();
         _player.Caster?.CancelCharge();
         StatusHost.FindOn(_player)?.ClearAll();
-        PlacePlayer(SetupPad, YawTowardCenter(SetupPad));
+        PlacePlayer(SetupPad, SpawnYaw);
         _player.Post("Player reset");
     }
 
@@ -224,6 +229,67 @@ public partial class TestRoom : Node3D
         Mark(shell, "25 m", Course(0f, 0.4f, 25f));
         Mark(shell, "50 m", Course(0f, 0.4f, 50f));
         Mark(shell, "100 m", Course(0f, 0.4f, 100f));
+    }
+
+    void BuildZones(Node3D shell)
+    {
+        var ringMat = new StandardMaterial3D { AlbedoColor = new Color(0.88f, 0.72f, 0.22f), Roughness = 0.55f };
+        shell.AddChild(Cylinder("CenterRing", CenterRingRadius, CenterRingHeight, new Vector3(0f, CenterRingHeight * 0.5f, 0f), ringMat));
+        Mark(shell, "CENTER  0.2 m", new Vector3(0f, 1.8f, 0f));
+
+        var pink = new StandardMaterial3D { AlbedoColor = new Color(0.86f, 0.38f, 0.55f), Roughness = 0.8f };
+        shell.AddChild(Box("SpawnPad", new Vector3(10f, 0.06f, 12f), new Vector3(SetupPad.X, 0.03f, SetupPad.Z), pink));
+        Mark(shell, "SPAWN", SetupPad + new Vector3(0f, 2.2f, 0f));
+
+        var green = new StandardMaterial3D { AlbedoColor = new Color(0.28f, 0.62f, 0.34f), Roughness = 0.85f };
+        var dummyPad = new Vector3(-34f, 0.03f, 4f);
+        shell.AddChild(Box("DummyPad", new Vector3(16f, 0.06f, 22f), dummyPad, green));
+        Mark(shell, "DUMMIES", dummyPad + new Vector3(0f, 2.6f, 0f));
+        PracticeDummy(shell, "PracticeSingle", new Vector3(-30f, 0.06f, -2f), false, "");
+        PracticeDummy(shell, "PracticeAlly", new Vector3(-30f, 0.06f, 4f), true, "", 40f);
+        PracticeDummy(shell, "PracticeQuiet", new Vector3(-30f, 0.06f, 10f), false, "");
+        PracticeDummy(shell, "FoeA", new Vector3(-38f, 0.06f, -2f), false, "foes");
+        PracticeDummy(shell, "FoeB", new Vector3(-38f, 0.06f, 1.2f), false, "foes");
+        PracticeDummy(shell, "FoeC", new Vector3(-38f, 0.06f, 4.4f), false, "foes");
+        PracticeDummy(shell, "AllyA", new Vector3(-38f, 0.06f, 9f), true, "allies", 50f);
+        PracticeDummy(shell, "AllyB", new Vector3(-38f, 0.06f, 12.2f), true, "allies", 50f);
+
+        BuildParkour(shell);
+    }
+
+    static void PracticeDummy(Node parent, string name, Vector3 at, bool ally, string group, float startHealth = 0f)
+    {
+        var dummy = GD.Load<PackedScene>("res://scenes/dummy.tscn").Instantiate<TrainingDummy>();
+        dummy.Name = name;
+        dummy.Position = at;
+        dummy.IsAlly = ally;
+        dummy.PracticeMode = true;
+        dummy.PracticeGroup = group;
+        dummy.RespawnDelay = 0.6f;
+        if (startHealth > 0f) dummy.StartHealth = startHealth;
+        parent.AddChild(dummy);
+    }
+
+    /// <summary>Greybox along the +X side: a step, a gap, a low mantle, a wall-run with a kick wall, a high mantle, and a crouch roof.</summary>
+    void BuildParkour(Node3D shell)
+    {
+        var ribbon = new StandardMaterial3D { AlbedoColor = new Color(0.45f, 0.62f, 0.82f), Roughness = 0.9f };
+        var block = new StandardMaterial3D { AlbedoColor = new Color(0.32f, 0.42f, 0.55f), Roughness = 0.85f };
+        for (int i = 0; i < 8; i++)
+        {
+            float z = -18f + i * 8f;
+            float x = 28f + 6f * Mathf.Sin(i * 0.55f);
+            shell.AddChild(Box($"ParkourRibbon{i}", new Vector3(7f, 0.08f, 7f), new Vector3(x, 0.04f, z), ribbon));
+        }
+        shell.AddChild(Box("ParkourStep", new Vector3(4f, 0.8f, 3f), new Vector3(24f, 0.4f, -18f), block));
+        shell.AddChild(Box("ParkourGapLand", new Vector3(4f, 0.8f, 3f), new Vector3(27f, 0.4f, -11f), block));
+        shell.AddChild(Box("ParkourMantleLow", new Vector3(4f, 1.5f, 1.4f), new Vector3(30f, 0.75f, -3f), block));
+        shell.AddChild(Box("ParkourWallRun", new Vector3(0.5f, 5f, 14f), new Vector3(36f, 2.5f, 8f), block));
+        shell.AddChild(Box("ParkourKickWall", new Vector3(0.5f, 5f, 10f), new Vector3(38.6f, 2.5f, 8f), block));
+        shell.AddChild(Box("ParkourMantleHigh", new Vector3(4f, 3f, 1.4f), new Vector3(32f, 1.5f, 20f), block));
+        float lip = (Constants.CapsuleHeight + Constants.CrouchHeight) * 0.5f;
+        shell.AddChild(Box("ParkourCrouch", new Vector3(6f, 0.5f, 6f), new Vector3(28f, lip + 0.25f, 30f), block));
+        Mark(shell, "PARKOUR", new Vector3(32f, 4.2f, 8f));
     }
 
     void BuildKiosk()
@@ -408,6 +474,18 @@ public partial class TestRoom : Node3D
         foreach (var c in root.GetChildren())
             if (c is CollisionObject3D or CsgShape3D) n++;
         SpawnedBodies = n;
+    }
+
+    static StaticBody3D Cylinder(string name, float radius, float height, Vector3 at, Material mat)
+    {
+        var body = new StaticBody3D { Name = name, Position = at };
+        body.AddChild(new CollisionShape3D { Shape = new CylinderShape3D { Radius = radius, Height = height } });
+        body.AddChild(new MeshInstance3D
+        {
+            Mesh = new CylinderMesh { TopRadius = radius, BottomRadius = radius, Height = height },
+            MaterialOverride = mat,
+        });
+        return body;
     }
 
     static StaticBody3D Box(string name, Vector3 size, Vector3 at, Material mat)
