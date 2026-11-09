@@ -26,6 +26,7 @@ public partial class DebugMenu : CanvasLayer
 
     PlayerController _p;
     PanelContainer _panel;
+    ScrollContainer _scroll;
     Label _status;
     readonly Dictionary<string, Button> _buttons = new();
     /// <summary>v6.2.10: upper middle-right (the marked F2 region on a 16:9 frame). Fractions, not a pixel lock.</summary>
@@ -40,6 +41,12 @@ public partial class DebugMenu : CanvasLayer
     public IReadOnlyDictionary<string, Button> Buttons => _buttons;
 
     public void Setup(PlayerController p) => _p = p;
+
+    public override void _Process(double delta)
+    {
+        if (!IsOpen || TuningPanel.Instance != null && TuningPanel.Instance.IsOpen) return;
+        MenuScroll.Tick(_scroll, Input.GetJoyAxis(0, JoyAxis.RightY), (float)delta);
+    }
     /// <summary>The level the player lives in (main.tscn / plaza root), also when a test harness hosts it.</summary>
     Node LevelRoot => _p?.Owner ?? _p?.GetParent() ?? GetTree().CurrentScene;
 
@@ -54,11 +61,11 @@ public partial class DebugMenu : CanvasLayer
         _panel.AnchorLeft = RegionLeft; _panel.AnchorTop = RegionTop; _panel.AnchorRight = RegionRight; _panel.AnchorBottom = RegionBottom;
         _panel.OffsetLeft = 8; _panel.OffsetTop = 8; _panel.OffsetRight = -8; _panel.OffsetBottom = -8;
         AddChild(_panel);
-        var scroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-        scroll.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        _panel.AddChild(scroll);
+        _scroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        _scroll.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        _panel.AddChild(_scroll);
         var vb = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill }; vb.AddThemeConstantOverride("separation", 6);
-        scroll.AddChild(vb);
+        _scroll.AddChild(vb);
         var title = new Label { Text = "DEBUG  (F2 / Start to close)" };
         title.AddThemeFontSizeOverride("font_size", 18); title.Modulate = PolarityVisuals.SealGold;
         vb.AddChild(title);

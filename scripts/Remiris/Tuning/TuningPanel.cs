@@ -6,6 +6,7 @@ using Godot;
 using Remiris.Core;
 using Remiris.Player;
 using Remiris.Shared;
+using Remiris.UI;
 
 namespace Remiris.Tuning;
 
@@ -33,8 +34,14 @@ public partial class TuningPanel : CanvasLayer
     Button _saveTagBtn, _saveTuningBtn, _allBtn, _clearBtn, _powersBtn;
     ScrollContainer _scroll;
     enum PadZone { Header, List }
+    enum CellKind { Slider, Number, Note, Reset }
     PadZone _zone = PadZone.Header;
+    CellKind _cell;
+    bool _engaged;
+    bool _applying;
     int _headerIndex, _rowIndex;
+    readonly List<string> _chipOrder = new();
+    readonly List<string> _groupLabels = new();
     readonly List<Control> _header = new();
     readonly List<string> _rowOrder = new();
     bool _l1Down, _l1Chord, _squareDown;
@@ -45,9 +52,7 @@ public partial class TuningPanel : CanvasLayer
     const float ValueHold = 0.28f;
     const float ValueGap = 0.12f;
     const float ValueGapMin = 0.04f;
-    const float RowHold = 0.32f;
-    const float RowGap = 0.15f;
-    HFlowContainer _tagHost;
+    VBoxContainer _tagHost;
     readonly Dictionary<string, Button> _tagButtons = new();
     readonly HashSet<string> _selectedTags = new();
     readonly Dictionary<string, RowUi> _rows = new();
@@ -75,6 +80,7 @@ public partial class TuningPanel : CanvasLayer
         public LineEdit Note;
         public Button Reset;
         public Label NameLbl;
+        public PanelContainer SliderCell, NumberCell, NoteCell, ResetCell;
     }
 
     public void Setup(PlayerController p) => _p = p;
@@ -105,13 +111,62 @@ public partial class TuningPanel : CanvasLayer
 
     public override void _Input(InputEvent e)
     {
-        if (!IsOpen || e == null) return;
-        if (PopupOpen()) return;
-        if (e.IsActionPressed("ui_up")) { Vertical(-1); GetViewport().SetInputAsHandled(); return; }
-        if (e.IsActionPressed("ui_down")) { Vertical(1); GetViewport().SetInputAsHandled(); return; }
+        if (!IsOpen || e == null || PopupOpen()) return;
+        if (_engaged && _cell == CellKind.Note)
+        {
+            if (IsBack(e) || e.IsActionPressed("ui_accept") || PadMap.IsMenuConfirm(e))
+            {
+                Disengage();
+                GetViewport().SetInputAsHandled();
+            }
+            return;
+        }
+        if (_engaged && _zone == PadZone.List)
+        {
+            if (_cell == CellKind.Slider)
+            {
+                if (e.IsActionPressed("ui_left")) { StepFocusedRow(-1); GetViewport().SetInputAsHandled(); return; }
+                if (e.IsActionPressed("ui_right")) { StepFocusedRow(1); GetViewport().SetInputAsHandled(); return; }
+                if (e.IsActionPressed("ui_up") || e.IsActionPressed("ui_down")) { GetViewport().SetInputAsHandled(); return; }
+            }
+            else if (_cell == CellKind.Number)
+            {
+                if (e.IsActionPressed("ui_up")) { StepFocusedRow(1); GetViewport().SetInputAsHandled(); return; }
+                if (e.IsActionPressed("ui_down")) { StepFocusedRow(-1); GetViewport().SetInputAsHandled(); return; }
+                if (e.IsActionPressed("ui_left") || e.IsActionPressed("ui_right")) { GetViewport().SetInputAsHandled(); return; }
+            }
+            if (e.IsActionPressed("ui_accept") || PadMap.IsMenuConfirm(e))
+            {
+                Disengage();
+                GetViewport().SetInputAsHandled();
+            }
+            return;
+        }
+        if (e.IsActionPressed("ui_accept") || PadMap.IsMenuConfirm(e))
+        {
+            if (_zone == PadZone.List)
+            {
+                Engage();
+                GetViewport().SetInputAsHandled();
+            }
+            return;
+        }
+        if (e.IsActionPressed("ui_up")) { MoveFocus(0, -1); GetViewport().SetInputAsHandled(); return; }
+        if (e.IsActionPressed("ui_down")) { MoveFocus(0, 1); GetViewport().SetInputAsHandled(); return; }
         if (Typing()) return;
-        if (e.IsActionPressed("ui_left")) { Horizontal(-1); GetViewport().SetInputAsHandled(); }
-        else if (e.IsActionPressed("ui_right")) { Horizontal(1); GetViewport().SetInputAsHandled(); }
+        if (e.IsActionPressed("ui_left")) { MoveFocus(-1, 0); GetViewport().SetInputAsHandled(); }
+        else if (e.IsActionPressed("ui_right")) { MoveFocus(1, 0); GetViewport().SetInputAsHandled(); }
+    }
+
+    static bool IsBack(InputEvent e) =>
+        PadMap.IsMenuBack(e) || e.IsActionPressed("ui_cancel") || e.IsActionPressed(InputActions.ReleaseMouse);
+
+    /// <summary>Circle, B, or Esc. A popup closes first, then an engaged cell, and only then the panel.</summary>
+    public bool HandleBack()
+    {
+        if (!IsOpen) return false;
+        if (CloseFrontPopup()) return true;
+        return Disengage();
     }
 
     void OnTuningChangedDetailed(string key, float oldV, float newV, string source)
@@ -254,13 +309,34 @@ public partial class TuningPanel : CanvasLayer
         if (_tagHost == null) return;
         foreach (var c in _tagHost.GetChildren()) c.QueueFree();
         _tagButtons.Clear();
-        foreach (var c in LiveTuning.Categories)
+        _chipOrder.Clear();
+        _groupLabels.Clear();
+        var cats = LiveTuning.Categories.ToList();
+        foreach (var kind in TagGroups.Order)
         {
-            var cat = c;
-            var b = Btn(_tagHost, cat, () => { });
-            b.ToggleMode = true;
-            b.Toggled += on => { if (!_syncing) ToggleTag(cat, on); };
-            _tagButtons[cat] = b;
+            var names = TagGroups.InGroup(kind, cats).ToList();
+            if (names.Count == 0) continue;
+            var row = new HBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+            row.AddThemeConstantOverride("separation", 6);
+            var label = new Label { Text = TagGroups.Label(kind), CustomMinimumSize = new Vector2(92, 0), VerticalAlignment = VerticalAlignment.Center };
+            label.Modulate = ColGold;
+            label.AddThemeFontSizeOverride("font_size", 13);
+            row.AddChild(label);
+            _groupLabels.Add(TagGroups.Label(kind));
+            var flow = new HFlowContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+            flow.AddThemeConstantOverride("h_separation", 6);
+            flow.AddThemeConstantOverride("v_separation", 4);
+            row.AddChild(flow);
+            foreach (var cat in names)
+            {
+                var name = cat;
+                var b = Btn(flow, name, () => { });
+                b.ToggleMode = true;
+                b.Toggled += on => { if (!_syncing) ToggleTag(name, on); };
+                _tagButtons[name] = b;
+                _chipOrder.Add(name);
+            }
+            _tagHost.AddChild(row);
         }
         SyncTagButtons();
         CollectHeader();
@@ -322,6 +398,8 @@ public partial class TuningPanel : CanvasLayer
         _zone = PadZone.Header;
         _headerIndex = 0;
         _xHeld = _yHeld = false;
+        _engaged = false;
+        _cell = CellKind.Slider;
         _l1Down = Input.IsJoyButtonPressed(0, JoyButton.LeftShoulder);
         _l1Chord = _l1Down;
         _squareDown = Input.IsJoyButtonPressed(0, PadMap.TuningRowReset);
@@ -473,15 +551,14 @@ public partial class TuningPanel : CanvasLayer
         _powersBtn = Btn(tabs, "Powers", () => OpenPowers());
         var tagScroll = new ScrollContainer
         {
-            CustomMinimumSize = new Vector2(0, 72),
+            CustomMinimumSize = new Vector2(0, 156),
             HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
             VerticalScrollMode = ScrollContainer.ScrollMode.Auto,
             SizeFlagsHorizontal = Control.SizeFlags.ExpandFill
         };
         outer.AddChild(tagScroll);
-        _tagHost = new HFlowContainer { Name = "CatBar", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-        _tagHost.AddThemeConstantOverride("h_separation", 6);
-        _tagHost.AddThemeConstantOverride("v_separation", 4);
+        _tagHost = new VBoxContainer { Name = "CatBar", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        _tagHost.AddThemeConstantOverride("separation", 4);
         tagScroll.AddChild(_tagHost);
         RebuildTagStrip();
 
@@ -592,8 +669,9 @@ public partial class TuningPanel : CanvasLayer
         name.AddThemeFontSizeOverride("font_size", 13);
         name.Modulate = ColBlue;
         title.AddChild(name);
-        var reset = new Button { Text = "Reset" };
-        title.AddChild(reset);
+        var def = new Label { Text = $"def {Fmt(e.Default)}", CustomMinimumSize = new Vector2(64, 0) };
+        def.Modulate = new Color(0.55f, 0.55f, 0.6f);
+        title.AddChild(def);
 
         var row = new HBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         row.AddThemeConstantOverride("separation", 6);
@@ -605,7 +683,8 @@ public partial class TuningPanel : CanvasLayer
             SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
             Value = LiveTuning.Get(e.Key)
         };
-        row.AddChild(slider);
+        var sliderCell = CellBox(slider, true);
+        row.AddChild(sliderCell);
 
         var spin = new SpinBox
         {
@@ -614,20 +693,25 @@ public partial class TuningPanel : CanvasLayer
             Value = LiveTuning.Get(e.Key),
             AllowGreater = false, AllowLesser = false
         };
-        row.AddChild(spin);
+        var numberCell = CellBox(spin, false);
+        row.AddChild(numberCell);
 
         var unit = new Label { Text = string.IsNullOrEmpty(e.Unit) ? "" : e.Unit, CustomMinimumSize = new Vector2(28, 0) };
         unit.Modulate = new Color(0.6f, 0.6f, 0.65f);
         row.AddChild(unit);
 
-        var def = new Label { Text = $"def {Fmt(e.Default)}", CustomMinimumSize = new Vector2(64, 0) };
-        def.Modulate = new Color(0.55f, 0.55f, 0.6f);
-        row.AddChild(def);
-
         var note = new LineEdit { PlaceholderText = "note", CustomMinimumSize = new Vector2(72, 0), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, Text = LiveTuning.Comment(e.Key) };
-        row.AddChild(note);
+        var noteCell = CellBox(note, true);
+        row.AddChild(noteCell);
+        var reset = new Button { Text = "Reset" };
+        var resetCell = CellBox(reset, false);
+        row.AddChild(resetCell);
 
-        var ui = new RowUi { Key = e.Key, Shell = shell, Row = row, Slider = slider, Spin = spin, DefaultLbl = def, Note = note, Reset = reset, NameLbl = name };
+        var ui = new RowUi
+        {
+            Key = e.Key, Shell = shell, Row = row, Slider = slider, Spin = spin, DefaultLbl = def, Note = note, Reset = reset, NameLbl = name,
+            SliderCell = sliderCell, NumberCell = numberCell, NoteCell = noteCell, ResetCell = resetCell,
+        };
         _rows[e.Key] = ui;
         _rowOrder.Add(e.Key);
         void PointAtRow()
@@ -640,11 +724,23 @@ public partial class TuningPanel : CanvasLayer
             PaintHeaderChrome();
             RevealFocused();
         }
-        shell.FocusEntered += PointAtRow;
-        slider.FocusEntered += PointAtRow;
-        spin.FocusEntered += PointAtRow;
-        reset.FocusEntered += PointAtRow;
-        note.FocusEntered += PointAtRow;
+        void Point(CellKind cell, bool engageNote = false)
+        {
+            if (_applying) return;
+            int i = _rowOrder.IndexOf(e.Key);
+            if (i < 0) return;
+            _zone = PadZone.List;
+            _rowIndex = i;
+            _cell = cell;
+            if (engageNote) _engaged = true;
+            PaintRows();
+            PaintHeaderChrome();
+            RevealFocused();
+        }
+        slider.FocusEntered += () => Point(CellKind.Slider);
+        spin.FocusEntered += () => Point(CellKind.Number);
+        reset.FocusEntered += () => Point(CellKind.Reset);
+        note.FocusEntered += () => Point(CellKind.Note, true);
 
         slider.ValueChanged += v =>
         {
@@ -689,17 +785,7 @@ public partial class TuningPanel : CanvasLayer
         bool ch = LiveTuning.IsChanged(ui.Key);
         bool focus = _zone == PadZone.List && _rowOrder.Count > 0 && _rowIndex >= 0 && _rowIndex < _rowOrder.Count && ui.Key == _rowOrder[_rowIndex];
         ui.NameLbl.Modulate = focus ? ColGold : ch ? ColAmber : ColBlue;
-        if (ui.Shell != null)
-        {
-            if (focus)
-            {
-                var box = new StyleBoxFlat { BgColor = new Color(0.55f, 0.36f, 0.04f, 0.96f), BorderColor = ColGold };
-                box.SetBorderWidthAll(3);
-                box.SetContentMarginAll(8);
-                ui.Shell.AddThemeStyleboxOverride("panel", box);
-            }
-            else ui.Shell.AddThemeStyleboxOverride("panel", ch ? _rowAmber : _rowBlue);
-        }
+        if (ui.Shell != null) ui.Shell.AddThemeStyleboxOverride("panel", ch ? _rowAmber : _rowBlue);
         if (ui.Slider != null)
         {
             var grab = new StyleBoxFlat { BgColor = ch ? ColAmber : ColBlue };
@@ -707,6 +793,36 @@ public partial class TuningPanel : CanvasLayer
             ui.Slider.AddThemeStyleboxOverride("grabber_area", grab);
             ui.Slider.AddThemeStyleboxOverride("grabber_area_highlight", grab);
         }
+        bool here = _zone == PadZone.List && _rowOrder.Count > 0 && ui.Key == _rowOrder[Mathf.Clamp(_rowIndex, 0, _rowOrder.Count - 1)];
+        PaintCell(ui.SliderCell, here && _cell == CellKind.Slider);
+        PaintCell(ui.NumberCell, here && _cell == CellKind.Number);
+        PaintCell(ui.NoteCell, here && _cell == CellKind.Note);
+        PaintCell(ui.ResetCell, here && _cell == CellKind.Reset);
+    }
+
+    static PanelContainer CellBox(Control inner, bool expand)
+    {
+        var box = new PanelContainer
+        {
+            MouseFilter = Control.MouseFilterEnum.Stop,
+            SizeFlagsHorizontal = expand ? Control.SizeFlags.ExpandFill : Control.SizeFlags.ShrinkBegin,
+        };
+        box.AddChild(inner);
+        return box;
+    }
+
+    void PaintCell(PanelContainer box, bool selected)
+    {
+        if (box == null) return;
+        bool engaged = selected && _engaged;
+        var style = new StyleBoxFlat
+        {
+            BgColor = engaged ? new Color(0.62f, 0.38f, 0.04f, 0.98f) : selected ? new Color(0.28f, 0.18f, 0.04f, 0.92f) : new Color(0f, 0f, 0f, 0.15f),
+            BorderColor = engaged || selected ? ColGold : new Color(0.25f, 0.4f, 0.5f, 0.45f),
+        };
+        style.SetBorderWidthAll(engaged ? 4 : selected ? 2 : 1);
+        style.SetContentMarginAll(3);
+        box.AddThemeStyleboxOverride("panel", style);
     }
 
     void DoSave()
@@ -733,6 +849,12 @@ public partial class TuningPanel : CanvasLayer
     public int PadRowIndex => _rowIndex;
     public int PadRowCount => _rowOrder.Count;
     public string PadRowKey => PadInList && _rowOrder.Count > 0 ? _rowOrder[Mathf.Clamp(_rowIndex, 0, _rowOrder.Count - 1)] : "";
+    public string PadCell => _cell.ToString();
+    public bool PadEngaged => IsOpen && _engaged;
+    public bool PadNoteEditing => PadEngaged && _cell == CellKind.Note && GetViewport()?.GuiGetFocusOwner() == (_rows.TryGetValue(PadRowKey, out var ui) ? ui.Note : null);
+    public string PadNoteText => _rows.TryGetValue(PadRowKey, out var row) && row.Note != null ? row.Note.Text : "";
+    public IReadOnlyList<string> TagGroupLabels => _groupLabels;
+    public IReadOnlyList<string> TagChipOrder => _chipOrder;
     public int PadListScroll => _scroll?.ScrollVertical ?? 0;
     public string PadHeaderText
     {
@@ -798,7 +920,7 @@ public partial class TuningPanel : CanvasLayer
         Add(_tagName); Add(_saveTagBtn); Add(_tagList);
         Add(_presetName); Add(_saveTuningBtn); Add(_tuningList);
         Add(_allBtn); Add(_clearBtn); Add(_powersBtn);
-        foreach (var cat in LiveTuning.Categories)
+        foreach (var cat in _chipOrder)
             if (_tagButtons.TryGetValue(cat, out var b)) Add(b);
         if (_header.Count == 0) _headerIndex = 0;
         else if (_headerIndex >= _header.Count) _headerIndex = _header.Count - 1;
@@ -815,17 +937,29 @@ public partial class TuningPanel : CanvasLayer
         _l1Down = l1;
 
         bool square = Input.IsJoyButtonPressed(0, PadMap.TuningRowReset);
-        if (square && !_squareDown && _zone == PadZone.List && !Typing()) ResetFocusedRow();
+        if (square && !_squareDown && _zone == PadZone.List && !(_engaged && _cell == CellKind.Note)) ResetFocusedRow();
         _squareDown = square;
 
         float x = Input.GetJoyAxis(0, JoyAxis.RightX);
         float y = Input.GetJoyAxis(0, JoyAxis.RightY);
-        bool xOn = Mathf.Abs(x) > StickDead;
-        bool yOn = Mathf.Abs(y) > StickDead;
-        if (xOn && yOn && Mathf.Abs(y) >= Mathf.Abs(x)) xOn = false;
-        else if (xOn && yOn) yOn = false;
-        TickAxis(xOn, x, ref _xHeld, ref _xWait, ref _xGap, d, true);
-        TickAxis(yOn, y, ref _yHeld, ref _yWait, ref _yGap, d, false);
+        if (!_engaged || _zone != PadZone.List)
+        {
+            _xHeld = _yHeld = false;
+            MenuScroll.Tick(_scroll, y, d);
+            return;
+        }
+        if (_cell == CellKind.Slider)
+        {
+            _yHeld = false;
+            TickAxis(Mathf.Abs(x) > StickDead, x, ref _xHeld, ref _xWait, ref _xGap, d, true);
+        }
+        else if (_cell == CellKind.Number)
+        {
+            _xHeld = false;
+            float up = -y;
+            TickAxis(Mathf.Abs(y) > StickDead, up, ref _yHeld, ref _yWait, ref _yGap, d, false);
+        }
+        else _xHeld = _yHeld = false;
     }
 
     void TickAxis(bool on, float v, ref bool held, ref float wait, ref float gap, float d, bool horizontal)
@@ -835,14 +969,14 @@ public partial class TuningPanel : CanvasLayer
         if (!held)
         {
             held = true;
-            if (horizontal) Horizontal(dir); else Vertical(dir);
-            wait = horizontal ? ValueHold : RowHold;
-            gap = horizontal ? ValueGap : RowGap;
+            StepFocusedRow(dir);
+            wait = ValueHold;
+            gap = ValueGap;
             return;
         }
         wait -= d;
         if (wait > 0f) return;
-        if (horizontal) Horizontal(dir); else Vertical(dir);
+        StepFocusedRow(dir);
         if (horizontal) gap = Mathf.Max(ValueGapMin, gap * 0.75f);
         wait = gap;
     }
@@ -857,6 +991,7 @@ public partial class TuningPanel : CanvasLayer
     {
         if (_header.Count == 0) return;
         _zone = PadZone.Header;
+        _engaged = false;
         _headerIndex = Mathf.Clamp(index, 0, _header.Count - 1);
         ApplyFocus();
     }
@@ -870,10 +1005,40 @@ public partial class TuningPanel : CanvasLayer
         }
         _zone = PadZone.List;
         _rowIndex = Mathf.Clamp(index, 0, _rowOrder.Count - 1);
+        _cell = CellKind.Slider;
+        _engaged = false;
         ApplyFocus();
     }
 
-    void Vertical(int dir)
+    void MoveFocus(int dCol, int dRow)
+    {
+        if (_engaged) return;
+        if (_zone == PadZone.Header)
+        {
+            if (dRow != 0) HeaderStep(dRow);
+            else if (dCol != 0) HeaderStep(dCol);
+            return;
+        }
+        if (dCol != 0)
+        {
+            int n = (int)_cell + dCol;
+            if (n < 0 || n > (int)CellKind.Reset) return;
+            _cell = (CellKind)n;
+            ApplyFocus();
+        }
+        if (dRow != 0) HeaderOrRow(dRow);
+    }
+
+    void HeaderStep(int dir)
+    {
+        if (_header.Count == 0) { EnterList(0); return; }
+        if (dir > 0 && _headerIndex >= _header.Count - 1) { EnterList(0); return; }
+        if (dir < 0 && _headerIndex <= 0) return;
+        _headerIndex += dir;
+        ApplyFocus();
+    }
+
+    void HeaderOrRow(int dir)
     {
         if (_zone == PadZone.Header)
         {
@@ -891,18 +1056,40 @@ public partial class TuningPanel : CanvasLayer
         ApplyFocus();
     }
 
-    void Horizontal(int dir)
+    void Engage()
     {
-        if (_zone == PadZone.Header)
+        if (_zone != PadZone.List || _rowOrder.Count == 0) return;
+        if (_cell == CellKind.Reset)
         {
-            if (Typing()) return;
-            int n = _headerIndex + dir;
-            if (n < 0 || n >= _header.Count) return;
-            _headerIndex = n;
-            ApplyFocus();
+            ResetFocusedRow();
             return;
         }
-        StepFocusedRow(dir);
+        _engaged = true;
+        if (_cell == CellKind.Note && _rows.TryGetValue(PadRowKey, out var ui) && ui.Note != null)
+        {
+            _applying = true;
+            ui.Note.GrabFocus();
+            ui.Note.CaretColumn = ui.Note.Text.Length;
+            _applying = false;
+        }
+        PaintRows();
+        _status.Text = _cell switch
+        {
+            CellKind.Slider => "Slider. Right stick or D-pad left and right change it. Back leaves it.",
+            CellKind.Number => "Number. Right stick or D-pad up and down change it. Back leaves it.",
+            _ => "Note. Type, then Back or Cross leaves the cursor.",
+        };
+    }
+
+    bool Disengage()
+    {
+        if (!_engaged) return false;
+        _engaged = false;
+        _xHeld = _yHeld = false;
+        if (_rows.TryGetValue(PadRowKey, out var ui) && ui.Note != null && GetViewport()?.GuiGetFocusOwner() == ui.Note)
+            ui.Note.ReleaseFocus();
+        PaintRows();
+        return true;
     }
 
     void StepFocusedRow(int dir)

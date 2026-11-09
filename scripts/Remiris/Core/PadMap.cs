@@ -47,11 +47,11 @@ public static class PadMap
     public const JoyButton MenuConfirm = JoyButton.A;   // PS Cross / Xbox A
     public const JoyButton MenuBack = JoyButton.B;       // PS Circle / Xbox B
 
-    /// <summary>v7.4 F3 only, while the tuning panel is open. These are not InputMap bindings.
-    /// Right stick up/down moves the header control or the list row. Up from the first row enters the header.
-    /// Down from the last header control enters the list. Right stick left/right steps the focused row.
-    /// L1 (LB) released alone switches the header and the list. Square (Xbox X) resets that row.
-    /// Circle still closes. L1+R1+R3 still opens and closes tuning.</summary>
+    /// <summary>v7.4 F3, while the tuning panel is open. These are not new InputMap bindings.
+    /// Right stick up/down scrolls the page until a cell is engaged. D-pad moves between cells and rows.
+    /// Cross engages the slider, the number, or the note. On a slider, stick or D-pad left/right changes the value.
+    /// On the number, stick or D-pad up/down changes it. Circle leaves the cell first, then closes the panel.
+    /// L1 released alone switches the header and the list. Square resets the row. L1+R1+R3 still opens tuning.</summary>
     public const JoyButton TuningRowReset = JoyButton.X;
 
     public static bool IsMenuConfirm(InputEvent e) =>

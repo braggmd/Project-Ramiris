@@ -320,6 +320,9 @@ public partial class SettingsMenu : CanvasLayer
 
     public override void _Process(double delta)
     {
+        if (IsOpen && (Remiris.Tuning.TuningPanel.Instance == null || !Remiris.Tuning.TuningPanel.Instance.IsOpen)
+            && TabIndex >= 0 && TabIndex < _pages.Count && _pages[TabIndex] is ScrollContainer page)
+            MenuScroll.Tick(page, Input.GetJoyAxis(0, JoyAxis.RightY), (float)delta);
         if (!IsOpen || !DisplayPreview.Active || DisplayCountdown == null) return;
         DisplayCountdown.Text = $"Reverting in {Mathf.CeilToInt(DisplayPreview.Remaining)}s";
         if (DisplayConfirmRow != null) DisplayConfirmRow.Visible = true;

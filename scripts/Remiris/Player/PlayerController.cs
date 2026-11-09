@@ -919,7 +919,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         bool cancel = e.IsActionPressed("ui_cancel");
         if (circle || esc || cancel)
         {
-            if ((f3 && TuningUi.CloseFrontPopup()) || (f2 && DebugUi.CloseFrontPopup())) return true;
+            if ((f3 && TuningUi.HandleBack()) || (f2 && DebugUi.CloseFrontPopup())) return true;
             CloseF2F3();
             return true;
         }
