@@ -261,6 +261,50 @@ public partial class TestRoom : Node3D
         PracticeDummy(shell, "AllyB", new Vector3(-38f, feet, 12.2f), true, "allies", 50f);
 
         BuildParkour(shell);
+        BuildMetal(shell);
+    }
+
+    void BuildMetal(Node3D shell)
+    {
+        var mat = new StandardMaterial3D { AlbedoColor = new Color(0.72f, 0.75f, 0.8f), Metallic = 0.88f, Roughness = 0.32f };
+        shell.AddChild(MetalProp("MetalCrate", new Vector3(18f, FloorTop + 0.45f, 8f), new Vector3(0.8f, 0.8f, 0.8f), mat));
+        shell.AddChild(MetalProp("MetalBar", new Vector3(20.4f, FloorTop + 0.18f, 8.2f), new Vector3(1.5f, 0.22f, 0.22f), mat));
+        shell.AddChild(MetalProp("MetalScrap", new Vector3(16.2f, FloorTop + 0.16f, 10.2f), new Vector3(0.5f, 0.18f, 0.7f), mat));
+        var dummy = GD.Load<PackedScene>("res://scenes/dummy.tscn").Instantiate<TrainingDummy>();
+        dummy.Name = "ArmoredDummy";
+        dummy.Position = new Vector3(18f, FloorTop + 0.06f, 14f);
+        shell.AddChild(dummy);
+        var plate = new MeshInstance3D
+        {
+            Name = "Plate",
+            Mesh = new BoxMesh { Size = new Vector3(0.72f, 0.85f, 0.28f) },
+            Position = new Vector3(0f, 1.15f, 0.22f),
+            MaterialOverride = mat,
+        };
+        var blade = new MeshInstance3D
+        {
+            Name = "Blade",
+            Mesh = new BoxMesh { Size = new Vector3(0.08f, 0.75f, 0.08f) },
+            Position = new Vector3(0.55f, 1.05f, 0.1f),
+            MaterialOverride = mat,
+        };
+        dummy.AddChild(plate);
+        dummy.AddChild(blade);
+        Magnetic.Mark(plate, armor: true);
+        Magnetic.Mark(blade, weapon: true);
+        dummy.AttachGear(armor: true);
+        dummy.AttachGear(armor: false);
+        Mark(shell, "METAL", new Vector3(18f, 2.5f, 8f));
+    }
+
+    static RigidBody3D MetalProp(string name, Vector3 at, Vector3 size, Material mat)
+    {
+        var body = new RigidBody3D { Name = name, Position = at, Mass = 6f, CanSleep = false };
+        body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size } });
+        body.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = size }, MaterialOverride = mat });
+        body.AddChild(new StatusHost { Material = MaterialKind.Metal });
+        Magnetic.Mark(body);
+        return body;
     }
 
     static void PracticeDummy(Node parent, string name, Vector3 at, bool ally, string group, float startHealth = 0f)

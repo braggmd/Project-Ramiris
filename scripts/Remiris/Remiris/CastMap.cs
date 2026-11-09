@@ -50,10 +50,12 @@ public static class CastMap
         FrostBurst,
         /// <summary>NEW provisional Hoarfrost dual heavy. A deeper own freeze. Not the pair explosion.</summary>
         DeepFreeze,
-        /// <summary>NEW provisional Volt dual light. Own short arc. Not the Dawnlight pair chain.</summary>
-        VoltArc,
-        /// <summary>NEW provisional Volt dual heavy. Heavier own surge. Not Lightning Strike.</summary>
-        VoltSurge,
+        /// <summary>Volt single. A spark that grows with charge and bursts on release. Above 80% it splashes. At 100% it is force lightning.</summary>
+        ArcFlash,
+        /// <summary>Volt dual light. Pull and store magnetic objects. Lock-on is magnetic only while this is held.</summary>
+        MagneticControl,
+        /// <summary>Volt dual heavy. Fires stored metal. No metal, no shot.</summary>
+        RailGun,
         /// <summary>NEW provisional Thrum dual light. Own outward pulse. Not the Draw pair collapse.</summary>
         ThrumPulse,
         /// <summary>NEW provisional Thrum dual heavy. Stronger own shockwave.</summary>
@@ -110,9 +112,9 @@ public static class CastMap
         if (power == Polarity.Electrostatic)
             return slot switch
             {
-                Slot.DualLight => Effect.VoltArc,
-                Slot.DualHeavy => Effect.VoltSurge,
-                _ => Effect.ExistingSolo,
+                Slot.DualLight => Effect.MagneticControl,
+                Slot.DualHeavy => Effect.RailGun,
+                _ => Effect.ArcFlash,
             };
         if (power == Polarity.Resonant)
             return slot switch
@@ -144,8 +146,9 @@ public static class CastMap
         Effect.IceShard => "Ice shard",
         Effect.FrostBurst => "Range cold",
         Effect.DeepFreeze => "Frost mist",
-        Effect.VoltArc => "Volt arc",
-        Effect.VoltSurge => "Volt surge",
+        Effect.ArcFlash => "Arc flash",
+        Effect.MagneticControl => "Magnetic control",
+        Effect.RailGun => "Rail gun",
         Effect.ThrumPulse => "Thrum pulse",
         Effect.ThrumShock => "Thrum shockwave",
         _ => "Existing cast",

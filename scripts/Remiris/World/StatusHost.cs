@@ -152,6 +152,7 @@ public partial class StatusHost : Node
 
     public void AbsorbHeat(float d, float rate)
     {
+        if (HealthComponent.FindOn(Body) is { IsDead: true }) return;
         var t = MaterialProfiles.Thermal(Material);
         Heat = Mathf.Min(1f, Heat + (t.Conductivity / Mathf.Max(0.05f, t.Capacity)) * rate * d);
         NoteThermal(t);
@@ -172,6 +173,7 @@ public partial class StatusHost : Node
 
     public void AbsorbCold(float d, float rate)
     {
+        if (HealthComponent.FindOn(Body) is { IsDead: true }) return;
         var t = MaterialProfiles.Thermal(Material);
         Heat = Mathf.Max(-1f, Heat - (t.Conductivity / Mathf.Max(0.05f, t.Capacity)) * rate * d);
         NoteThermal(t);

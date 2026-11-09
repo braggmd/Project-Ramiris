@@ -389,7 +389,10 @@ public partial class PolarityCaster : Node
         SetHands(left, right);
     }
 
-    /// <summary>1 when the hands differ. The F3 same-power multiplier when they match, including a normal equip.</summary>
+    /// <summary>
+    /// 1 when the equipped powers differ. power.dual_damage when both hands have the same power equipped,
+    /// whether that pair was set normally or by the dual-wield toggle. Embodiment does not change this.
+    /// </summary>
     public void NoteHeldShieldBroke() => _heldSpent = true;
 
     public float ScalePower(float dmg)
@@ -450,6 +453,7 @@ public partial class PolarityCaster : Node
         FocusTick(d, leftHeld, rightHeld);
         TickAqua(d, leftHeld, rightHeld);
         TickPyre(d, leftHeld, rightHeld);
+        TickVolt(d, leftHeld, rightHeld);
         TickDrawHold(d);
         RefreshCircleFill();
         UpdateSeals();

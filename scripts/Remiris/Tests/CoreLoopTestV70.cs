@@ -143,7 +143,7 @@ public partial class CoreLoopTest
         await Frames(40);
         Input.ActionRelease(InputActions.HandRight);
         await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 4);
-        bool voltPending = c.PendingCasts == pending && c.LastComboName == "Volt arc" && c.CastsFired == casts + 1 && c.LastSyncHeldPower == Polarity.Electrostatic
+        bool voltPending = c.PendingCasts == pending && c.LastComboName == "Magnetic control" && c.CastsFired == casts + 1 && c.LastSyncHeldPower == Polarity.Electrostatic
                            && !c.LastMessage.Contains("Chain lightning") && !c.LastMessage.Contains("Lightning Strike");
         Input.ActionRelease(InputActions.HandLeft);
         await Frames(4);

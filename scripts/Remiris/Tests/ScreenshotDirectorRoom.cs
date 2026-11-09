@@ -546,6 +546,104 @@ public partial class ScreenshotDirector
         GD.Print($"[v74] build={GameTitle.Build} manager={Remiris.Debugging.TestRoomPanel.IsOpen} tab={P.SettingsUi.Tab} bars={P.Hud.ChargeRowNames}");
     }
 
+    async Task VoltShots()
+    {
+        Engine.PhysicsTicksPerSecond = 60;
+        Engine.MaxPhysicsStepsPerFrame = 1;
+        DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
+        DisplayServer.WindowSetSize(new Vector2I(1280, 720));
+        GetWindow().Size = new Vector2I(1280, 720);
+        _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
+        AddChild(_main);
+        P = _main.GetNode<PlayerController>("Player");
+        P.HelpVisible = false;
+        await Frames(6);
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.LeftHand);
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.RightHand);
+        P.Caster.AbortCast();
+        P.Caster.SetHands(Polarity.Luminous, Polarity.Electrostatic);
+        DebugSettings.UnlimitedPowers = true;
+        LiveTuning.Set("cast.single_cap", Constants.SingleChargeCap, "shot");
+        LiveTuning.Set("cast.dual_cap", Constants.DualChargeCap, "shot");
+        LiveTuning.Set("cast.dual_heavy_pool", Constants.DualHeavyPool, "shot");
+        P.Movement.Teleport(new Vector3(0f, 0.05f, -70f), 0f);
+        P.AimAt(new Vector3(0f, 1.1f, -62f));
+        var cam = new Camera3D { Current = true };
+        _main.AddChild(cam);
+        cam.GlobalPosition = new Vector3(2.4f, 1.7f, -71.2f);
+        cam.LookAt(new Vector3(0.15f, 1.2f, -68.4f), Vector3.Up);
+        Input.ActionPress(InputActions.HandRight);
+        int grow = 0;
+        while (P.Caster.ChargeFor(Hand.Right) < 0.62f && !P.Caster.FlameActive && grow++ < 200)
+            await Frames(1);
+        DirAccess.MakeDirRecursiveAbsolute("/opt/cursor/artifacts");
+        await Frames(2);
+        SaveShot("v74_volt_arc.png");
+        int guard = 0;
+        while (!P.Caster.FlameVolt && guard++ < 180) await Frames(1);
+        await Frames(10);
+        SaveShot("v74_volt_lightning.png");
+        Input.ActionRelease(InputActions.HandRight);
+        P.Caster.AbortCast();
+        await Frames(4);
+        var mat = new StandardMaterial3D { AlbedoColor = new Color(0.72f, 0.75f, 0.8f), Metallic = 0.9f, Roughness = 0.3f };
+        for (int i = 0; i < 3; i++)
+        {
+            var body = new RigidBody3D { Name = "ShotMetal" + i, Mass = 4f, Position = new Vector3(-1.2f + i * 1.2f, 0.4f, -64f) };
+            body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(0.45f, 0.45f, 0.45f) } });
+            body.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.45f, 0.45f, 0.45f) }, MaterialOverride = mat });
+            _main.AddChild(body);
+            Magnetic.Mark(body);
+        }
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        int got = 0;
+        while (P.Caster.CapturedCount < 3 && got++ < 520)
+        {
+            var next = Magnetic.All.Find(m => m != null && GodotObject.IsInstanceValid(m) && !m.Captured && m.Subject != null);
+            if (next != null) P.AimAt(next.Subject.GlobalPosition + Vector3.Up * 0.2f);
+            await Frames(1);
+        }
+        cam.GlobalPosition = new Vector3(2.2f, 1.8f, -71.4f);
+        cam.LookAt(P.GlobalPosition + Vector3.Up * 1.6f, Vector3.Up);
+        await Frames(8);
+        SaveShot("v74_volt_capture.png");
+        var foe = GD.Load<PackedScene>("res://scenes/dummy.tscn").Instantiate<TrainingDummy>();
+        foe.Name = "VoltShotDummy";
+        foe.Position = new Vector3(0f, 0.1f, -60f);
+        _main.AddChild(foe);
+        await Frames(2);
+        P.AimAt(foe.GlobalPosition + Vector3.Up);
+        await Frames(2);
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(2);
+        SaveShot("v74_volt_rail.png");
+        Input.ActionRelease(InputActions.HandRight);
+        P.Caster.AbortCast();
+        ReleaseAllShots();
+        var scrap = new RigidBody3D { Position = new Vector3(0f, 0.4f, -66f), Mass = 4f };
+        scrap.AddChild(new CollisionShape3D { Shape = new SphereShape3D { Radius = 0.3f } });
+        scrap.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.3f, Height = 0.6f }, MaterialOverride = mat });
+        _main.AddChild(scrap);
+        Magnetic.Mark(scrap);
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(10);
+        cam.GlobalPosition = new Vector3(1.6f, 1.55f, -71.6f);
+        cam.LookAt(new Vector3(0f, 1.3f, -67f), Vector3.Up);
+        await Frames(2);
+        SaveShot("v74_volt_detector.png");
+        Input.ActionRelease(InputActions.HandLeft);
+        Input.ActionRelease(InputActions.HandRight);
+        GD.Print($"[volt] glow={P.Caster.PyreBallScale(Hand.Right):0.00} captured={P.Caster.CapturedCount} detector={P.Caster.DetectorText}");
+    }
+
+    void ReleaseAllShots()
+    {
+        Input.ActionRelease(InputActions.HandLeft);
+        Input.ActionRelease(InputActions.HandRight);
+    }
+
     void SaveShot(string name)
     {
         RenderingServer.ForceDraw();

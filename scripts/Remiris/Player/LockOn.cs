@@ -26,6 +26,8 @@ public partial class LockOn : Node3D
     public bool PreferAllies { get; set; }
     /// <summary>0..1. Aqua uses this on non-allies so the magnet is weaker.</summary>
     public float NpcMagnet { get; set; } = 1f;
+    /// <summary>While a Volt dual is held, only magnetic objects can be locked.</summary>
+    public bool MagneticOnly { get; set; }
     public string LastDrop { get; private set; } = "";
 
     CharacterBody3D _owner;
@@ -51,9 +53,15 @@ public partial class LockOn : Node3D
         return t.GlobalPosition + Vector3.Up * (h != null ? Mathf.Max(0.6f, h.LabelHeight * 0.5f) : 1.0f);
     }
 
-    IEnumerable<Node3D> Candidates() => StatusHost.All.ToArray()
-        .Where(h => h.IsInsideTree() && h.Body != null && h.Body != _owner && (PreferAllies || !h.IsAlly) && HealthComponent.FindOn(h.Body) is { IsDead: false })
-        .Select(h => h.Body);
+    IEnumerable<Node3D> Candidates()
+    {
+        if (MagneticOnly)
+            return Magnetic.All.Where(m => GodotObject.IsInstanceValid(m) && m.IsInsideTree() && !m.Captured && m.Subject != null && m.Subject != _owner && m.Subject.IsInsideTree())
+                .Select(m => m.Subject);
+        return StatusHost.All.ToArray()
+            .Where(h => h.IsInsideTree() && h.Body != null && h.Body != _owner && (PreferAllies || !h.IsAlly) && HealthComponent.FindOn(h.Body) is { IsDead: false })
+            .Select(h => h.Body);
+    }
 
     bool Visible(Vector3 eye, Node3D t)
     {
@@ -143,7 +151,11 @@ public partial class LockOn : Node3D
         {
             var t = Target;
             var eye = _camera().GlobalPosition;
-            if (!IsInstanceValid(t) || !t.IsInsideTree() || HealthComponent.FindOn(t) is not { IsDead: false }) Release("target down");
+            bool magnetic = Magnetic.Find(t) != null;
+            if (!IsInstanceValid(t) || !t.IsInsideTree()) Release("target down");
+            else if (MagneticOnly && !magnetic) Release("not magnetic");
+            else if (!MagneticOnly && magnetic && HealthComponent.FindOn(t) == null) Release("not a body");
+            else if (!magnetic && HealthComponent.FindOn(t) is not { IsDead: false }) Release("target down");
             else if (eye.DistanceTo(AimPoint(t)) > LiveTuning.LockRange * 1.25f) Release("out of range");
             else if (Detection.InMist(t.GlobalPosition + Vector3.Up) && eye.DistanceTo(AimPoint(t)) > LiveTuning.MistSeeThrough) Release("lost in mist");
             else

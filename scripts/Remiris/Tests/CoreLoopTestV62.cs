@@ -43,7 +43,7 @@ public partial class CoreLoopTest
         // Oriid's repro: Dawnlight LEFT + Volt RIGHT (Radiant, same family), release LEFT first
         var a = await DualRelease(Polarity.Luminous, Polarity.Electrostatic, Hand.Left);
         var b = await DualRelease(Polarity.Luminous, Polarity.Electrostatic, Hand.Right);
-        Check(a.by == Hand.Right && a.name == "Volt arc" && a.casts == 1 && b.by == Hand.Left && b.name == "Flash Step" && b.casts == 1,
+        Check(a.by == Hand.Right && a.name == "Magnetic control" && a.casts == 1 && b.by == Hand.Left && b.name == "Flash Step" && b.casts == 1,
             "v7.3 Dawnlight left + Volt right: the hand still held picks the effect. Held Volt is the provisional arc. Held Dawnlight, pooled under 3s, is Flash Step",
             $"release L: casts={a.casts} by {a.by} '{a.name}'; release R: casts={b.casts} by {b.by} '{b.name}'", "powers");
 
@@ -61,7 +61,7 @@ public partial class CoreLoopTest
                     Polarity.Gravitational => "Draw field",
                     Polarity.Aqua => "Water shield",
                     Polarity.Kinetic => "Range cold",
-                    Polarity.Electrostatic => "Volt arc",
+                    Polarity.Electrostatic => "Magnetic control",
                     Polarity.Resonant => "Thrum pulse",
                     _ => "Pending",
                 };
@@ -86,7 +86,7 @@ public partial class CoreLoopTest
         await Tap(InputActions.Stealth, 2);
         Input.ActionRelease(InputActions.HandLeft); await Frames(5); Input.ActionRelease(InputActions.HandRight); await Frames(20);
         bool cancel = c.CastsFired == cf0 && !c.IsCharging;
-        Check(pd.by == Hand.Right && pd.name == "Volt arc" && pd.casts == 1 && solo && cancel,
+        Check(pd.by == Hand.Right && pd.name == "Magnetic control" && pd.casts == 1 && solo && cancel,
             "v7.0 Pad triggers follow the same dual rule. A single-hand release still fires that hand. Cancelling a dual focus fires nothing",
             $"pad: casts={pd.casts} by {pd.by} {pd.name}; solo={solo}; cancel={cancel}", "powers");
 
@@ -100,7 +100,7 @@ public partial class CoreLoopTest
         var k = await DualRelease(Polarity.Thermal, Polarity.Electrostatic, Hand.Left);
         SaveFlags.EarlyPowers = false;
         P.DebugUi.SetChildMode(false); await Frames(4);
-        Check(kidNone && k.by == Hand.Right && k.name == "Volt arc" && k.casts == 1,
+        Check(kidNone && k.by == Hand.Right && k.name == "Magnetic control" && k.casts == 1,
             "v7.3 Kid with no powers casts nothing. With EarlyPowers the held hand still resolves. Held Volt is the provisional arc, not the pair chain",
             $"kid no powers={kidNone}; EarlyPowers: casts={k.casts} by {k.by} '{k.name}'", "powers");
         DebugSettings.UnlimitedPowers = false; inv.LoadDefault(); c.ResetSets(); await Frames(3);
@@ -128,7 +128,7 @@ public partial class CoreLoopTest
         P.AimAt(new Vector3(-12f, 0.5f, 40f)); await Frames(2);   // edge casts away from the dummies
         var e60 = await DualRelease(Polarity.Luminous, Polarity.Electrostatic, Hand.Left, hold: 40); bool e60h = c.LastSyncHeavy; float e60t = c.LastDualHold;
         var e62 = await DualRelease(Polarity.Luminous, Polarity.Electrostatic, Hand.Left, hold: 110); bool e62h = c.LastSyncHeavy;
-        bool edge = !e60h && e62h && e60.name == "Volt arc" && e62.name == "Volt surge" && e60t <= 3f && c.LastDualHold > 3f;
+        bool edge = !e60h && e62h && e60.name == "Magnetic control" && e62.name == "Rail gun" && e60t <= 3f && c.LastDualHold > 3f;
         Check(edge, "v7.3 Dual light/heavy is the pooled seconds. At or under 3s is the Volt arc. Over 3s is the Volt surge",
             $"40f pool={e60t:0.000} {e60.name}/{e60h}; 110f pool={c.LastDualHold:0.000} {e62.name}/{e62h}", "powers");
 
@@ -151,7 +151,7 @@ public partial class CoreLoopTest
                 bool heavy = hold > 90;
                 int extra = ds.Skip(1).Count(dd => c.LastStruck.Contains(dd));
                 bool ok = x.by == voltHand && c.LastSyncHeldPower == Polarity.Electrostatic && c.LastSyncHeavy == heavy
-                          && x.name == (heavy ? "Volt surge" : "Volt arc") && c.LastChainJumps == 0
+                          && x.name == (heavy ? "Rail gun" : "Magnetic control") && c.LastChainJumps == 0
                           && !c.LastMessage.Contains("Chain lightning") && !c.LastMessage.Contains("Lightning Strike");
                 fourOk &= ok; four.Add($"Volt{(voltRight ? "R" : "L")} {(heavy ? "heavy" : "light")}: {x.name} by {x.by} extra={extra} jumps={c.LastChainJumps} {(ok ? "ok" : "BAD")}");
                 foreach (var dd in ds) dd.QueueFree();
@@ -201,7 +201,7 @@ public partial class CoreLoopTest
         await Tap(InputActions.Stealth, 2);
         Input.ActionRelease(InputActions.HandLeft); await Frames(5); Input.ActionRelease(InputActions.HandRight); await Frames(20);
         bool cancel = c.CastsFired == cf0;
-        Check(pl.name == "Volt arc" && !plH && ph.name == "Volt surge" && phH && Mathf.IsEqualApprox(sh.Scale, 1.5f) && cancel
+        Check(pl.name == "Magnetic control" && !plH && ph.name == "Rail gun" && phH && Mathf.IsEqualApprox(sh.Scale, 1.5f) && cancel
               && !c.LastMessage.Contains("Plasma"),
             "v7.3 Held Volt with Pyre is the provisional arc or surge. The historical 1.5 placeholder stays in the table. Cancelling still fires nothing",
             $"light {pl.name} heavy={plH}; heavy {ph.name} heavy={phH}; table scale {sh.Scale}; cancel={cancel}", "powers");

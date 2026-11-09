@@ -485,20 +485,21 @@ public partial class PolarityCaster
             StopFlame();
             LastComboName = "Healing water";
         }
-        else if (effect == CastMap.Effect.PyreFireball || effect == CastMap.Effect.IceShard)
+        else if (effect == CastMap.Effect.PyreFireball || effect == CastMap.Effect.IceShard || effect == CastMap.Effect.ArcFlash)
         {
             bool cold = effect == CastMap.Effect.IceShard;
+            bool volt = effect == CastMap.Effect.ArcFlash;
             if (_flameOn || band >= 0.995f)
             {
                 if (_flameOn)
                 {
                     CastsFired++;
-                    CastsByPolarity[cold ? Polarity.Kinetic : Polarity.Thermal]++;
+                    CastsByPolarity[volt ? Polarity.Electrostatic : cold ? Polarity.Kinetic : Polarity.Thermal]++;
                     LastHand = h.Hand;
                 }
                 StopFlame();
             }
-            else LaunchEssence(h, potency, band, cold);
+            else LaunchEssence(h, potency, band, cold, volt);
         }
         else FireSingle(h);
         LastComboName = CastMap.Name(effect);

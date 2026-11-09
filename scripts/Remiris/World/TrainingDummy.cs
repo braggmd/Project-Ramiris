@@ -30,6 +30,10 @@ public partial class TrainingDummy : RigidBody3D
     public bool PracticeTouched { get; private set; }
     public float PracticeIdle { get; private set; }
     public int PracticeResets { get; private set; }
+    public bool HasArmor { get; private set; }
+    public bool HasWeapon { get; private set; }
+    public void AttachGear(bool armor) { if (armor) HasArmor = true; else HasWeapon = true; }
+    public void StripGear(bool armor) { if (armor) HasArmor = false; else HasWeapon = false; }
     public const float TestRoomIdle = 60f;
     public static readonly List<TrainingDummy> PracticeAll = new();
 

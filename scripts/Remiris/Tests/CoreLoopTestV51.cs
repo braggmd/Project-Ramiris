@@ -164,7 +164,7 @@ public partial class CoreLoopTest
         Input.ActionRelease(InputActions.HandLeft);
         await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 6);
         WeatherHooks.Thunderstorm = false;
-        bool voltPending = tableRadiant && c.LastComboName == "Volt arc" && c.LastSyncHeldPower == Polarity.Electrostatic
+        bool voltPending = tableRadiant && c.LastComboName == "Magnetic control" && c.LastSyncHeldPower == Polarity.Electrostatic
                            && c.PendingCasts == pending0 && c.DualCasts == dual0 + 1 && c.CastsFired == casts0 + 1
                            && WeatherHooks.SkyStrikeRequests == sky0
                            && !c.LastMessage.Contains("Chain lightning") && !c.LastMessage.Contains("Lightning Strike");
@@ -232,7 +232,7 @@ public partial class CoreLoopTest
         await AimFrom(new Vector3(12.5f, 0.05f, 21f), dD.GlobalPosition + Vector3.Up * 0.9f);
         dual0 = c.DualCasts; pending0 = c.PendingCasts; casts0 = c.CastsFired;
         await CastBoth(80, gap: 30);
-        bool staggered = c.LastComboName == "Volt arc" && c.LastSyncHeldPower == Polarity.Electrostatic
+        bool staggered = c.LastComboName == "Magnetic control" && c.LastSyncHeldPower == Polarity.Electrostatic
                          && c.PendingCasts == pending0 && c.DualCasts == dual0 + 1 && c.CastsFired == casts0 + 1
                          && !c.LastMessage.Contains("Chain lightning") && !c.LastMessage.Contains("Lightning Strike");
         Check(cancelled && staggered,

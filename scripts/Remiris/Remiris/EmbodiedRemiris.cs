@@ -75,6 +75,9 @@ public partial class EmbodiedRemiris : Node
     public bool HeatAura => Is(Polarity.Thermal);
     public bool ShockWeapon => Is(Polarity.Electrostatic);
     public bool GrabImmune => Is(Polarity.Electrostatic);
+    /// <summary>Incoming projectiles halt. Melee still lands, reduced by volt.embody_melee.</summary>
+    public bool StopsProjectiles => Is(Polarity.Electrostatic);
+    public float MeleeTakenMult => Is(Polarity.Electrostatic) ? LiveTuning.Get("volt.embody_melee", Constants.VoltEmbodyMelee) : 1f;
     public float KnockbackTakenMult => Is(Polarity.Gravitational) ? LiveTuning.HeavyKnockbackTaken : 1f;
     public float PushMult => Is(Polarity.Gravitational) ? LiveTuning.HeavyPushMult : 1f;
     public bool Intangible => Is(Polarity.Luminous);

@@ -1387,8 +1387,8 @@ public partial class CoreLoopTest : Node
         await Frames(2);
         Check(inv.LeftHand?.Def.Id == ItemDatabase.StreetCleaver && inv.RightHand == null && inv.EquippedMagazine?.Def.Id == ItemDatabase.CrystalKinetic
               && inv.CountOf(ItemDatabase.EchoVial) == 3 && inv.CountOf(ItemDatabase.FestivalSkewers) == 2 && inv.Cols == 8 && inv.Rows == 6
-              && ItemDatabase.All.Count == 14,   // v7.4: field bandage, Max Ramiris Crystal, Child Ramiris Crystal
-            "Default loadout (v5.7): cleaver (left hand) + kinetic crystal; vials and skewers carried; no Remiris focus anywhere; 8x6 grid; 11 defs",
+              && ItemDatabase.All.Count == 15,   // v7.4: field bandage, both Ramiris crystals, plate vest
+            "Default loadout (v5.7): cleaver (left hand) + kinetic crystal; vials and skewers carried; no Remiris focus anywhere; 8x6 grid; 15 defs",
             $"L={inv.LeftHand?.Def.Id} R={inv.RightHand?.Def.Id} mag={inv.EquippedMagazine?.Def.Id} vials={inv.CountOf(ItemDatabase.EchoVial)} skewers={inv.CountOf(ItemDatabase.FestivalSkewers)} items={inv.Items.Count} defs={ItemDatabase.All.Count}");
         Check(P.Gear.ShownWeaponId == ItemDatabase.StreetCleaver && P.Gear.ShownWeaponClass == WeaponClass.Slash && P.Gear.WeaponMeshCount >= 2
               && P.Gear.CrystalVisible && ColorEq(P.Gear.CrystalColor, PolarityVisuals.Color(Polarity.Kinetic)) && P.Gear.PouchCount == 2,

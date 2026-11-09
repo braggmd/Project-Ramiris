@@ -35,6 +35,8 @@ public sealed class ItemDefinition
     public float SwingTimeMult = 1f;     // × stance swing duration — PROTOTYPE
     public float ReachMult = 1f;         // × stance reach — PROTOTYPE
     public bool TwoHanded;               // v5.7: a HEAVY weapon (Iron Maul) - can be held Loose (poorly) or Tight; no longer fills both hands on its own
+    /// <summary>Metal. Volt can pull it, and a weapon or suit of armor can be stripped.</summary>
+    public bool Magnetic;
     /// <summary>v5.7: a usable item that goes in a hand slot (rocks: hold the trigger to aim, release to throw).</summary>
     public bool Usable;
     public bool Holdable => Category is ItemCategory.Weapon || Usable;

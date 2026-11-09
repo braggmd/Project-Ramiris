@@ -28,6 +28,7 @@ public static class ItemDatabase
     // v5.7 (Oriid demo notes): the Remiris Focus item is gone - powers are always equipped, not inventory items.
     public const string GuardBlade = "weapon_kingsguard_shortblade";   // v5.5: taken from the fallen King's Guard before CP1
     public const string DebrisRock = "debris_rock";   // v5.5: loose festival debris the child picks up and throws (carry 3)
+    public const string PlateVest = "plate_vest";
 
     public static ItemDefinition Get(string id) { Initialize(); return _defs[id]; }
     public static ItemInstance Create(string id, int count = 1) => new(Get(id), count);
@@ -37,13 +38,14 @@ public static class ItemDatabase
         if (_defs.Count > 0) return;
         // --- weapons (doc: class, faction, polarity tag). Street Cleaver keeps the existing 20 dmg so stance numbers don't move.
         Add(new() { Id = StreetCleaver, Name = "Street Cleaver", Short = "Cleaver", Category = ItemCategory.Weapon, Class = WeaponClass.Slash,
-            PolarityTag = Polarity.Kinetic, Size = new(1, 3), Weight = 3.0f, Damage = Constants.BaseWeaponDamage, SwingTimeMult = 1.0f, ReachMult = 1.0f });
+            PolarityTag = Polarity.Kinetic, Size = new(1, 3), Weight = 3.0f, Damage = Constants.BaseWeaponDamage, SwingTimeMult = 1.0f, ReachMult = 1.0f, Magnetic = true });
         Add(new() { Id = GuardFlechette, Name = "Guard Flechette", Short = "Flechette", Category = ItemCategory.Weapon, Class = WeaponClass.Pierce,
-            Faction = "Veiled Flame", PolarityTag = Polarity.Luminous, Size = new(1, 4), Weight = 2.2f, Damage = 17f, SwingTimeMult = 0.9f, ReachMult = 1.25f });
+            Faction = "Veiled Flame", PolarityTag = Polarity.Luminous, Size = new(1, 4), Weight = 2.2f, Damage = 17f, SwingTimeMult = 0.9f, ReachMult = 1.25f, Magnetic = true });
         Add(new() { Id = ShadowNeedle, Name = "Shadow Needle", Short = "Needle", Category = ItemCategory.Weapon, Class = WeaponClass.Jab,
-            Faction = "Syndicates", PolarityTag = Polarity.Electrostatic, Size = new(1, 2), Weight = 0.8f, Damage = 12f, SwingTimeMult = 0.7f, ReachMult = 0.85f });
+            Faction = "Syndicates", PolarityTag = Polarity.Electrostatic, Size = new(1, 2), Weight = 0.8f, Damage = 12f, SwingTimeMult = 0.7f, ReachMult = 0.85f, Magnetic = true });
         Add(new() { Id = IronMaul, Name = "Iron Maul", Short = "Maul", Category = ItemCategory.Weapon, Class = WeaponClass.Blunt,
-            PolarityTag = Polarity.Gravitational, Size = new(2, 3), Weight = 6.5f, Damage = 32f, SwingTimeMult = 1.4f, ReachMult = 1.05f, TwoHanded = true });
+            PolarityTag = Polarity.Gravitational, Size = new(2, 3), Weight = 6.5f, Damage = 32f, SwingTimeMult = 1.4f, ReachMult = 1.05f, TwoHanded = true, Magnetic = true });
+        Add(new() { Id = PlateVest, Name = "Plate vest", Short = "Plate", Category = ItemCategory.Apparel, Weight = 4f, Magnetic = true });
         // --- v5 focus: held in a hand, lets that hand cast (PROTOTYPE size / weight)
         // --- magazines (the three named crystals; no crystal item exists for Electrostatic / Gravitational / Luminous)
         Add(new() { Id = CrystalKinetic, Name = "Kinetic Crystal (basic)", Short = "Kin.", Category = ItemCategory.Magazine, MagazinePolarity = Polarity.Kinetic, Weight = 0.5f });
@@ -70,7 +72,7 @@ public static class ItemDatabase
             MaxStack = Constants.RockStackMax, Usable = true });   // v5.7 (Oriid): stack of 10, held in a hand slot (kid and adults)
         // the kid's only weapon in the Festival run (Dark Cloud 2-style: taken, then a short combat + block tutorial)
         Add(new() { Id = GuardBlade, Name = "Knight's Sword", Short = "Sword", Category = ItemCategory.Weapon, Class = WeaponClass.Slash,
-            Size = new(1, 2), Weight = 0.9f, Damage = Remiris.AI.StealthTuning.BladeDamage });
+            Size = new(1, 2), Weight = 0.9f, Damage = Remiris.AI.StealthTuning.BladeDamage, Magnetic = true });
     }
 
     static void Add(ItemDefinition d) => _defs[d.Id] = d;

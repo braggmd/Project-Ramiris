@@ -227,12 +227,12 @@ public partial class CoreLoopTest
         await Frames(20);
         Input.ActionRelease(InputActions.HandLeft);
         await Frames(4);
-        bool leftCastsVolt = embVolt && c.CastsFired == casts + 1 && c.LastComboName == "Existing cast" && c.LastSyncHeldPower == Polarity.Electrostatic;
+        bool leftCastsVolt = embVolt && c.CastsFired == casts + 1 && c.LastComboName == "Arc flash" && c.LastSyncHeldPower == Polarity.Electrostatic;
         Input.ActionPress(InputActions.HandRight);
         await Frames(20);
         Input.ActionRelease(InputActions.HandRight);
         await Frames(4);
-        bool rightCastsVolt = leftCastsVolt && c.CastsFired == casts + 2 && c.LastComboName == "Existing cast" && c.LastSyncHeldPower == Polarity.Electrostatic;
+        bool rightCastsVolt = leftCastsVolt && c.CastsFired == casts + 2 && c.LastComboName == "Arc flash" && c.LastSyncHeldPower == Polarity.Electrostatic;
         if (P.Embodied.Active) P.EndEmbodied();
         await Frames(2);
         bool restored = !P.Embodied.Active && c.EmbodimentLock == null && c.SelectedFor(Hand.Left) == Polarity.Luminous && c.SelectedFor(Hand.Right) == Polarity.Electrostatic;

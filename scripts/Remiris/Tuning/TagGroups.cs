@@ -14,11 +14,11 @@ public static class TagGroups
     {
         "Pyre", "Aqua", "Hoarfrost", "Volt", "Thrum", "Dawnlight", "Draw", "Shared", "Ranges", "Dual power",
     };
-    static readonly string[] Effects = { "Heal", "AI / Stealth", "Aqua" };
-    static readonly string[] Damage = { "Combat", "Dual power", "Hoarfrost" };
+    static readonly string[] Effects = { "Heal", "AI / Stealth", "Aqua", "Volt" };
+    static readonly string[] Damage = { "Combat", "Dual power", "Hoarfrost", "Volt" };
     static readonly string[] Mechanics =
     {
-        "Movement", "Stamina", "Lock-on", "Wall-run", "Time", "Syncs", "Environment", "Cast", "Pool", "AI", "Aqua",
+        "Movement", "Stamina", "Lock-on", "Wall-run", "Time", "Syncs", "Environment", "Cast", "Pool", "AI", "Aqua", "Volt",
     };
 
     public static Kind Of(string category)

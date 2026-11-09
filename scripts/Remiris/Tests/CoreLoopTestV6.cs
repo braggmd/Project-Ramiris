@@ -190,7 +190,7 @@ public partial class CoreLoopTest
         await Frames(5);
         foreach (var cd in chainDs) AquaField.AquaWet(StatusHost.FindOn(cd));
         await Sync(Polarity.Electrostatic, chainDs[0].GlobalPosition + Vector3.Up * 0.9f);
-        bool surge = c.LastComboName == "Volt arc" && !c.LastMessage.Contains("Conductive") && c.LastChainJumps == 0;
+        bool surge = c.LastComboName == "Magnetic control" && !c.LastMessage.Contains("Conductive") && c.LastChainJumps == 0;
         Check(surge && Constants.WetArcRangeMult > 1f,
             "v7.3 Volt held with Aqua is the provisional arc, not Conductive Surge. Wet still lengthens a solo Volt arc (x1.6)",
             $"struck {c.LastStruck.Count}, last={c.LastComboName} wet x{Constants.WetArcRangeMult}", "powers");

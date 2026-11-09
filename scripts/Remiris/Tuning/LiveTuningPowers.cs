@@ -16,7 +16,7 @@ public static partial class LiveTuning
         Add("power.embodied_cost", "Shared", "Embodied energy cost", "", Constants.EmbodiedEnergyCost, 0f, 50f, 1f);
         Add("power.overload_dump_radius", "Shared", "Overload dump radius", "m", Constants.OverloadDumpRadius, 1f, 20f, 0.5f);
         Add("power.overload_dump_damage", "Shared", "Overload dump damage", "", Constants.OverloadDumpDamage, 0f, 100f, 1f);
-        Add("power.dual_damage", "Dual power", "Same-power damage", "x", Constants.DualPowerDamage, 1f, 2f, 0.01f, "PROTOTYPE. Both hands hold the same power. A dual cast of two different powers stays at 1.");
+        Add("power.dual_damage", "Dual power", "Same-power damage", "x", Constants.DualPowerDamage, 1f, 2f, 0.01f, "PROTOTYPE. +10% when both hands have the same power equipped, including a normal equip and the dual-wield toggle. Two different powers stay at 1.");
 
         // Ranges
         Add("range.kinetic", "Ranges", "Kinetic range", "m", Constants.KineticRange, 5f, 80f, 1f);
@@ -198,10 +198,28 @@ public static partial class LiveTuning
         Add("hoarfrost.mist_fade_alpha", "Hoarfrost", "Mist fade floor", "", Constants.HoarfrostMistFadeAlpha, 0.05f, 1f, 0.05f, "PROTOTYPE. Opacity the fade eases toward.");
         Add("hoarfrost.mist_stun", "Hoarfrost", "Mist burst stun", "s", Constants.HoarfrostMistStun, 0.2f, 8f, 0.1f, "PROTOTYPE. Does not count down while the NPC stays inside.");
         Add("hoarfrost.mist_sink", "Hoarfrost", "Mist sink", "m", Constants.HoarfrostMistSink, 0f, 8f, 0.1f, "PROTOTYPE. Drop while fading.");
-        Add("volt.arc_radius", "Volt", "Dual light arc radius", "m", Constants.VoltArcRadius, 1f, 16f, 0.1f, "NEW provisional own dual. Not the Dawnlight pair chain.");
-        Add("volt.arc_damage", "Volt", "Dual light arc damage", "", Constants.VoltArcDamage, 0f, 80f, 1f, "NEW provisional.");
-        Add("volt.surge_radius", "Volt", "Dual heavy surge radius", "m", Constants.VoltSurgeRadius, 1f, 20f, 0.1f, "NEW provisional. Not Lightning Strike.");
-        Add("volt.surge_damage", "Volt", "Dual heavy surge damage", "", Constants.VoltSurgeDamage, 0f, 120f, 1f, "NEW provisional.");
+        Add("volt.arc_speed", "Volt", "Arc flash speed", "m/s", Constants.VoltArcSpeed, 10f, 160f, 1f, "PROTOTYPE.");
+        Add("volt.splash_charge", "Volt", "Arc flash splash at", "", Constants.VoltSplashCharge, 0.5f, 1f, 0.01f, "PROTOTYPE. Fraction of the single bar.");
+        Add("volt.splash_radius", "Volt", "Arc flash splash radius", "m", Constants.VoltSplashRadius, 0.2f, 8f, 0.1f, "PROTOTYPE.");
+        Add("volt.splash_damage", "Volt", "Arc flash splash damage", "", Constants.VoltSplashDamage, 0f, 40f, 1f, "PROTOTYPE.");
+        Add("volt.wet_bonus", "Volt", "Wet shock multiplier", "x", Constants.VoltWetBonus, 1f, 4f, 0.05f, "PROTOTYPE. Extra shock on a wet target.");
+        Add("volt.lightning_seconds", "Volt", "Force lightning cap", "s", Constants.VoltLightningSeconds, 0.5f, 12f, 0.1f, "PROTOTYPE.");
+        Add("volt.lightning_range", "Volt", "Force lightning range", "m", Constants.VoltLightningRange, 1f, 24f, 0.5f, "PROTOTYPE.");
+        Add("volt.lightning_damage", "Volt", "Force lightning tick", "", Constants.VoltLightningDamage, 0f, 40f, 0.5f, "PROTOTYPE.");
+        Add("volt.lightning_tick", "Volt", "Force lightning interval", "s", Constants.VoltLightningTick, 0.05f, 1f, 0.05f, "PROTOTYPE.");
+        Add("volt.lightning_pool", "Volt", "Force lightning pool", "%/s", Constants.VoltLightningPool, 0f, 40f, 0.5f, "PROTOTYPE. Percent of the Ramiris pool spent per second.");
+        Add("volt.lightning_chain", "Volt", "Force lightning chain", "m", Constants.VoltLightningChain, 0.5f, 12f, 0.1f, "PROTOTYPE. One jump to a nearby target.");
+        Add("volt.gaze_pull", "Volt", "Magnet pull after", "s", Constants.VoltGazePull, 0.1f, 6f, 0.1f, "PROTOTYPE. Faint pull while looking.");
+        Add("volt.gaze_capture", "Volt", "Magnet capture after", "s", Constants.VoltGazeCapture, 0.2f, 8f, 0.1f, "PROTOTYPE. Stored over the shoulder.");
+        Add("volt.pull_speed", "Volt", "Magnet pull speed", "m/s", Constants.VoltPullSpeed, 0.2f, 20f, 0.1f, "PROTOTYPE.");
+        Add("volt.capture_life", "Volt", "Stored metal lifetime", "s", Constants.VoltCaptureLife, 1f, 60f, 0.5f, "PROTOTYPE. Drops if it is not fired.");
+        Add("volt.capture_max", "Volt", "Stored metal cap", "", Constants.VoltCaptureMax, 1f, 6f, 1f, "PROTOTYPE. Pieces compressed into the rail ball.");
+        Add("volt.detector_range", "Volt", "Metal detector range", "m", Constants.VoltDetectorRange, 2f, 40f, 0.5f, "PROTOTYPE. Rumble and the HUD rise when closer.");
+        Add("volt.rail_damage", "Volt", "Rail damage per piece", "", Constants.VoltRailDamage, 0f, 80f, 1f, "PROTOTYPE. Multiplied by the piece count. Pierce equals the count.");
+        Add("volt.rail_speed", "Volt", "Rail speed", "m/s", Constants.VoltRailSpeed, 20f, 200f, 1f, "PROTOTYPE.");
+        Add("volt.rail_range", "Volt", "Rail range", "m", Constants.VoltRailRange, 4f, 80f, 1f, "PROTOTYPE.");
+        Add("volt.embody_melee", "Volt", "Embodiment melee taken", "x", Constants.VoltEmbodyMelee, 0.1f, 1f, 0.05f, "PROTOTYPE. Fraction of a melee hit that still lands.");
+        Add("volt.embody_radius", "Volt", "Embodiment projectile stop", "m", Constants.VoltEmbodyRadius, 0.5f, 8f, 0.1f, "PROTOTYPE. Incoming projectiles halt inside this.");
         Add("thrum.pulse_radius", "Thrum", "Dual light pulse radius", "m", Constants.ThrumPulseRadius, 1f, 16f, 0.1f, "NEW provisional own dual. Not the Draw pair collapse.");
         Add("thrum.pulse_push", "Thrum", "Dual light pulse push", "", Constants.ThrumPulsePush, 0f, 40f, 0.5f, "NEW provisional.");
         Add("thrum.shock_radius", "Thrum", "Dual heavy shock radius", "m", Constants.ThrumShockRadius, 1f, 20f, 0.1f, "NEW provisional.");

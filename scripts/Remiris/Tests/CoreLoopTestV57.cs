@@ -259,7 +259,7 @@ public partial class CoreLoopTest
         await Frames(40);
         Input.ActionRelease(InputActions.HandLeft);
         await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 6);
-        bool livePending = tablePlasma && c.LastComboName == "Volt arc" && c.LastSyncHeldPower == Polarity.Electrostatic
+        bool livePending = tablePlasma && c.LastComboName == "Magnetic control" && c.LastSyncHeldPower == Polarity.Electrostatic
                            && c.PendingCasts == pending0 && c.DualCasts == dual0 + 1 && c.CastsFired == castsBefore + 1
                            && !c.LastMessage.Contains("Plasma");
         Input.ActionRelease(InputActions.HandRight);

@@ -17,7 +17,7 @@ public partial class RemirisHud : CanvasLayer
     Label _hpV, _stamV, _energyV, _magV, _overV, _chargeLV, _chargeRV, _chargeBothV, _embV, _tempV, _motion;
     Label _prologue;
     public string PrologueText => _prologue?.Text ?? "";
-    Label _stance, _state, _msg, _help, _crosshair, _fps, _embName;
+    Label _stance, _state, _msg, _help, _crosshair, _fps, _embName, _metal;
     readonly PanelContainer[] _pairPanels = new PanelContainer[3];
     readonly StyleBoxFlat[] _pairStyles = new StyleBoxFlat[3];
     readonly Label[] _pairLabels = new Label[3];
@@ -207,6 +207,16 @@ public partial class RemirisHud : CanvasLayer
         _msg.GrowHorizontal = Control.GrowDirection.Both;
         _msg.OffsetTop = 24;
         root.AddChild(_msg);
+        _metal = new Label { Name = "MetalReadout", HorizontalAlignment = HorizontalAlignment.Center };
+        _metal.AddThemeFontSizeOverride("font_size", 20);
+        _metal.AddThemeColorOverride("font_color", new Color(0.75f, 0.88f, 1f));
+        _metal.AddThemeColorOverride("font_outline_color", Colors.Black);
+        _metal.AddThemeConstantOverride("outline_size", 6);
+        _metal.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterBottom);
+        _metal.GrowHorizontal = Control.GrowDirection.Both;
+        _metal.OffsetTop = -64;
+        _metal.OffsetBottom = -28;
+        root.AddChild(_metal);
         // ---- v5.2 Prologue status under the message ----
         _prologue = new Label { HorizontalAlignment = HorizontalAlignment.Center };
         _prologue.AddThemeFontSizeOverride("font_size", 15);
@@ -381,7 +391,7 @@ public partial class RemirisHud : CanvasLayer
                        $"\nR: {Elements.Label(c.SelectedFor(Hand.Right))}   L: {Elements.Label(c.SelectedFor(Hand.Left))}   primary {(c.PrimaryHand == Hand.Left ? "L" : "R")}   Weapon: {cb.WeaponName}";
         var m = _p.Movement;
         _state.Text = $"Move: {m.State}{(m.IsClimbing ? " climb" : "")}{(m.IsRunningUp ? " RUN-UP" : "")}{(m.IsProne ? " PRONE" : m.IsCrouching ? " crouch" : "")}{(m.IsDodging ? " DODGE" : "")}{(m.IsSprinting ? " sprint" : m.SprintBlend > 0f ? " sprint (easing)" : m.SprintLatch.Latched ? " sprint armed" : "")}{(m.JumpBoosting ? " high-jump" : "")}  {m.HorizontalSpeed:0.0} m/s" +
-                      (_p.Lock != null && _p.Lock.Locked ? $"  LOCK {_p.Lock.Target.Name} {_p.Lock.Target.GlobalPosition.DistanceTo(_p.GlobalPosition):0} m" : "") +
+                      (_p.Lock != null && _p.Lock.Locked && GodotObject.IsInstanceValid(_p.Lock.Target) ? $"  LOCK {_p.Lock.Target.Name} {_p.Lock.Target.GlobalPosition.DistanceTo(_p.GlobalPosition):0} m" : "") +
                       (_p.Concealed ? "  IN MIST (hidden)" : "") +
                       (_p.ChildMode ? $"  CHILD{(_p.Hidden ? " HIDDEN" : "")} noise {_p.NoiseRadius:0}m" : "") +
                       (m.State == MoveState.WallRun && !m.UnlimitedWallRun ? $"  wall-run {m.WallRunTimeLeft:0.0}s" : m.State == MoveState.WallRun ? "  wall-run (unlimited)" : "") +
@@ -436,6 +446,7 @@ public partial class RemirisHud : CanvasLayer
         FrostFogAlpha = fog;
         if (_frostFog != null) _frostFog.Color = new Color(0.82f, 0.92f, 1f, fog);
         _msg.Text = _p.LastMessageAge < 3f ? _p.LastMessage : "";
+        if (_metal != null) _metal.Text = _p.Caster?.DetectorText ?? "";
         var pd = Remiris.AI.PrologueDirector.Instance;
         _prologue.Text = pd != null && GodotObject.IsInstanceValid(pd) && pd.Active ? pd.StatusLine() : "";
         UpdateFestivalUi(pd, (float)GetProcessDeltaTime());

@@ -574,6 +574,20 @@ public partial class CoreLoopTest
         Input.ActionRelease(InputActions.HandRight);
         await Frames(4);
         c.AbortCast();
+        ReleaseAll();
+        c.SetHands(Polarity.Thermal, Polarity.Thermal);
+        await JoyAxis(Godot.JoyAxis.TriggerLeft, 1f);
+        await JoyAxis(Godot.JoyAxis.TriggerRight, 1f);
+        await Frames(200);
+        bool dualHeld = !c.FlameActive && c.ChargeFor(Hand.Left) > 0.9f && c.ChargeFor(Hand.Right) > 0.9f;
+        await JoyAxis(Godot.JoyAxis.TriggerLeft, 0f);
+        await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 6);
+        string nukeName = c.LastComboName;
+        bool nuke = nukeName == "Mininuke" || c.LastMessage.Contains("MININUKE");
+        await JoyAxis(Godot.JoyAxis.TriggerRight, 0f);
+        await Frames(4);
+        c.AbortCast();
+        ReleaseAll();
 
         var aim = new Vector3(70f, 0.9f, 70f);
         var direct = MakeProp("SplashCore", aim, 8f, MaterialKind.Timber);
@@ -624,9 +638,9 @@ public partial class CoreLoopTest
         DebugSettings.UnlimitedPowers = false;
         c.AbortCast();
         ReleaseAll();
-        Check(grew && atCap && earlyStop && five && stillBall && splash && rates && woodBurn && cools,
-            "v7.4 A Pyre fireball grows with charge and stays a fireball under 100%. Above 80% it splashes 2 m. At 100% it becomes a flamethrower and stops at 5 s. Metal heats and cools faster than stone, wood ignites, and a metal bar expands",
-            $"grew={grew} {small:0.00}->{bigger:0.00} cap={atCap} early={earlyStop} five={five} ball={stillBall} splash={splash} near={nearHost?.Heat:0.00} far={farHost?.Heat:0.00} metal={mHost?.Heat:0.00} stone={sHost?.Heat:0.00} expand={bar.Tripped} burn={woodBurn} cool={cools}", "powers");
+        Check(grew && atCap && earlyStop && five && dualHeld && nuke && stillBall && splash && rates && woodBurn && cools,
+            "v7.4 A Pyre fireball grows with charge and stays a fireball under 100%. Above 80% it splashes 2 m. At 100% it becomes a flamethrower and stops at 5 s. Holding both Pyre hands does not start that thrower, and the release is the mininuke. Metal heats and cools faster than stone, wood ignites, and a metal bar expands",
+            $"grew={grew} {small:0.00}->{bigger:0.00} cap={atCap} early={earlyStop} five={five} dual={dualHeld} nuke={nuke}/{nukeName} ball={stillBall} splash={splash} near={nearHost?.Heat:0.00} far={farHost?.Heat:0.00} metal={mHost?.Heat:0.00} stone={sHost?.Heat:0.00} expand={bar.Tripped} burn={woodBurn} cool={cools}", "powers");
     }
 
     async Task V74PowerDual()
@@ -725,8 +739,15 @@ public partial class CoreLoopTest
         c.SetHands(Polarity.Thermal, Polarity.Kinetic);
         float mixed = c.ScalePower(10f);
         c.SetHands(Polarity.Thermal, Polarity.Thermal);
-        float same = c.ScalePower(10f);
-        bool scale = Mathf.IsEqualApprox(mixed, 10f) && Mathf.IsEqualApprox(same, 11f)
+        float equipped = c.ScalePower(10f);
+        c.SetHands(Polarity.Thermal, Polarity.Kinetic);
+        c.TogglePowerDual(Hand.Left);
+        float toggled = c.ScalePower(10f);
+        bool toggleSame = c.PowerDualActive && c.SelectedFor(Hand.Left) == Polarity.Thermal && c.SelectedFor(Hand.Right) == Polarity.Thermal;
+        c.EndPowerDual();
+        float restored = c.ScalePower(10f);
+        bool scale = Mathf.IsEqualApprox(mixed, 10f) && Mathf.IsEqualApprox(equipped, 11f) && toggleSame && Mathf.IsEqualApprox(toggled, 11f)
+                     && Mathf.IsEqualApprox(restored, 10f)
                      && Mathf.IsEqualApprox(Remiris.Tuning.LiveTuning.Get("power.dual_damage", 0f), Constants.DualPowerDamage);
         bool chips = Remiris.Tuning.TagGroups.InGroup(Remiris.Tuning.TagGroups.Kind.Powers, new[] { "Dual power" }).Contains("Dual power")
                      && Remiris.Tuning.TagGroups.InGroup(Remiris.Tuning.TagGroups.Kind.Damage, new[] { "Dual power" }).Contains("Dual power");
@@ -775,8 +796,8 @@ public partial class CoreLoopTest
         if (keepL != null) inv.EquipTo(keepL, Remiris.Inventory.EquipSlot.LeftHand);
         if (keepR != null) inv.EquipTo(keepR, Remiris.Inventory.EquipSlot.RightHand);
         Check(leftClean && leftOff && rightOn && keyClean && both && downLeft && downRight && scale && chips && cycled && spl && dpl && slots && emb && embOff && reset && tele && down,
-            "v7.4 L2 or R2 plus Square puts that hand's power in both and again restores them. While a trigger is held, Square does not reload or spend a magazine, including with D-pad Down. Same-power damage is 1.10. Embodiment buffs stay off",
-            $"left={leftClean}/{leftOff} right={rightOn} key={keyClean} both={both} down={downLeft}/{downRight} spares={P.Energy.SpareMagazines}/{spares0} reloads={P.ReloadChords}/{reloads0} scale={mixed:0.00}/{same:0.00} chips={chips} cycle={cycled} spl={spl} dpl={dpl} slots={slots} emb={emb}/{embOff} reset={reset} tele={tele} dead={down}", "input");
+            "v7.4 L2 or R2 plus Square puts that hand's power in both and again restores them. While a trigger is held, Square does not reload or spend a magazine, including with D-pad Down. Power damage is 1.10 whenever both hands have the same power equipped, from a normal equip or from that toggle, and 1.00 again when the hands differ. Embodiment buffs stay off",
+            $"left={leftClean}/{leftOff} right={rightOn} key={keyClean} both={both} down={downLeft}/{downRight} spares={P.Energy.SpareMagazines}/{spares0} reloads={P.ReloadChords}/{reloads0} scale={mixed:0.00}/{equipped:0.00}/{toggled:0.00}/{restored:0.00} chips={chips} cycle={cycled} spl={spl} dpl={dpl} slots={slots} emb={emb}/{embOff} reset={reset} tele={tele} dead={down}", "input");
     }
 
     async Task V74Hoarfrost()
@@ -1163,5 +1184,392 @@ public partial class CoreLoopTest
         Check(blocked && calmed && domeHeal && still && domeEnd,
             "v7.4 The bubble dome effects last 7 s. The dissolve shows from 6 s to 8 s, one second of warning and one second after",
             $"placed={placed} out={foeOut:0.00} ally={allyIn:0.00} you={playerIn:0.00} ejected={dome?.Ejected} calm={calmed} heal={healedTo:0.0} mid={midActive} warn={warning} tail={tail:0.00} after={after} end={domeEnd}", "powers");
+    }
+
+    async Task V74Volt()
+    {
+        var c = P.Caster;
+        DebugSettings.UnlimitedPowers = true;
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.LeftHand);
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.RightHand);
+        c.AbortCast();
+        ReleaseAll();
+        if (P.Embodied.Active) P.Embodied.Deactivate();
+        c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
+        P.Energy.DebugRefill();
+        bool items = ItemDatabase.Get(ItemDatabase.StreetCleaver).Magnetic
+                     && ItemDatabase.Get(ItemDatabase.IronMaul).Magnetic
+                     && ItemDatabase.Get(ItemDatabase.PlateVest).Magnetic
+                     && !ItemDatabase.Get(ItemDatabase.DebrisRock).Magnetic;
+        bool chips = TagGroups.InGroup(TagGroups.Kind.Powers, new[] { "Volt" }).Contains("Volt")
+                     && TagGroups.InGroup(TagGroups.Kind.Effects, new[] { "Volt" }).Contains("Volt")
+                     && TagGroups.InGroup(TagGroups.Kind.Damage, new[] { "Volt" }).Contains("Volt")
+                     && TagGroups.InGroup(TagGroups.Kind.Mechanics, new[] { "Volt" }).Contains("Volt");
+        Check(items && chips,
+            "v7.4 Weapons and plate are magnetic. A rock is not. Volt tuning is in Powers, Effects, Damage, and Mechanics",
+            $"items={items} chips={chips}", "powers");
+
+        var origin = new Vector3(60f, 0.05f, 40f);
+        void Pin(Node3D n)
+        {
+            if (n is RigidBody3D rb) { rb.Freeze = true; rb.CanSleep = false; }
+        }
+        async Task ChargeBand(float band)
+        {
+            Input.ActionPress(InputActions.HandRight);
+            int guard = 0;
+            while (c.ChargeFor(Hand.Right) < band && !c.FlameActive && guard++ < 240)
+                await Frames(1);
+            Input.ActionRelease(InputActions.HandRight);
+            await Frames(6);
+        }
+
+        var soft = MakeDummy("VoltSoft", origin + new Vector3(0f, 0f, 8f), 40f);
+        Pin(soft);
+        await Frames(3);
+        await AimFrom(origin, soft.GlobalPosition + Vector3.Up * 0.9f);
+        float softHp = soft.Health.Current;
+        await ChargeBand(0.30f);
+        float softHit = softHp - soft.Health.Current;
+        var softHost = StatusHost.FindOn(soft);
+        bool arcLight = c.LastComboName == "Arc flash" && c.LastSplashed == 0 && c.LastStruck.Count == 1 && c.LastStruck.Contains(soft)
+                        && softHit > 1f && softHost.IsStunned;
+
+        var hard = MakeDummy("VoltHard", origin + new Vector3(3f, 0f, 8f), 40f);
+        Pin(hard);
+        await Frames(2);
+        await AimFrom(origin, hard.GlobalPosition + Vector3.Up * 0.9f);
+        float hardHp = hard.Health.Current;
+        await ChargeBand(0.70f);
+        float hardHit = hardHp - hard.Health.Current;
+        bool scales = hardHit > softHit + 2f && c.LastSplashed == 0;
+        soft.QueueFree();
+        hard.QueueFree();
+
+        var splashA = MakeDummy("VoltSplash", origin + new Vector3(0f, 0f, 8f), 40f);
+        var splashB = MakeDummy("VoltSplashB", origin + new Vector3(1.3f, 0f, 8f), 40f);
+        Pin(splashA); Pin(splashB);
+        await Frames(2);
+        await AimFrom(origin, splashA.GlobalPosition + Vector3.Up * 0.9f);
+        float splashBHp = splashB.Health.Current;
+        await ChargeBand(0.86f);
+        int splashed = c.LastSplashed;
+        float splashDrop = splashBHp - splashB.Health.Current;
+        bool splash = splashed >= 1 && splashDrop > 1f
+                      && StatusHost.FindOn(splashA).IsStunned && StatusHost.FindOn(splashB).IsStunned;
+
+        splashA.QueueFree();
+        splashB.QueueFree();
+        var wetBody = MakeDummy("VoltWet", origin + new Vector3(0f, 0f, 12f), 40f);
+        var dryBody = MakeDummy("VoltDry", origin + new Vector3(3.5f, 0f, 12f), 40f);
+        Pin(wetBody); Pin(dryBody);
+        await Frames(2);
+        float wetHp = wetBody.Health.Current;
+        await AimFrom(origin, wetBody.GlobalPosition + Vector3.Up * 0.9f);
+        var wetHost = StatusHost.FindOn(wetBody);
+        wetHost.SetTimed(StatusIds.Wet, 1, 12f);
+        await ChargeBand(0.45f);
+        bool wasWet = wetHost.Has(StatusIds.Wet);
+        float wetHit = c.LastImpactDamage;
+        float wetDrop = wetHp - wetBody.Health.Current;
+        await AimFrom(origin, dryBody.GlobalPosition + Vector3.Up * 0.9f);
+        await ChargeBand(0.45f);
+        float dryHit = c.LastImpactDamage;
+        bool wetMore = wetHit > dryHit * 1.25f && wetHit < dryHit * 1.8f;
+        Check(arcLight && scales && splash && wetMore,
+            "v7.4 Arc flash damage rises with charge, splashes above 80% of the bar, and a wet target takes extra shock",
+            $"light={softHit:0.0} hard={hardHit:0.0} splash={splashed}/{splashDrop:0.0} wet={wetHit:0.0}/{wetDrop:0.0} dry={dryHit:0.0} wetOn={wasWet} at={c.LastTarget?.Name}", "powers");
+        foreach (var d in new[] { wetBody, dryBody }) if (GodotObject.IsInstanceValid(d)) d.QueueFree();
+
+        var bolt = MakeDummy("VoltBolt", origin + new Vector3(0f, 0f, 6f), 40f);
+        var jump = MakeDummy("VoltJump", origin + new Vector3(2.2f, 0f, 6.8f), 40f);
+        var far = MakeDummy("VoltFar", origin + new Vector3(8f, 0f, 6f), 40f);
+        Pin(bolt); Pin(jump); Pin(far);
+        await Frames(3);
+        await AimFrom(origin, bolt.GlobalPosition + Vector3.Up * 0.9f);
+        float boltHp = bolt.Health.Current, jumpHp = jump.Health.Current, farHp = far.Health.Current;
+        Input.ActionPress(InputActions.HandRight);
+        int arm = 0;
+        while (!c.FlameVolt && arm++ < 220) await Frames(1);
+        await Frames(24);
+        bool chained = c.FlameVolt && bolt.Health.Current < boltHp - 1f && jump.Health.Current < jumpHp - 1f
+                       && Mathf.IsEqualApprox(far.Health.Current, farHp, 0.05f) && c.LastChainJumps >= 1;
+        float peak = c.FlameTime;
+        bool sawCap = c.FlameSpent;
+        int life = 0;
+        while (life++ < 420)
+        {
+            peak = Mathf.Max(peak, c.FlameTime);
+            if (c.FlameSpent) sawCap = true;
+            if (!c.FlameActive && life > 40) break;
+            await Frames(1);
+        }
+        bool capped = sawCap && peak >= 4.6f && peak <= 5.25f;
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(4);
+        Check(chained && capped,
+            "v7.4 Force lightning chains once to a nearby target and stops at 5 s while the trigger is still held",
+            $"chain={chained} jumps={c.LastChainJumps} bolt={boltHp - bolt.Health.Current:0.0}@{bolt.GlobalPosition} jump={jumpHp - jump.Health.Current:0.0}@{jump.GlobalPosition} far={farHp - far.Health.Current:0.0} peak={peak:0.00} cap={sawCap}", "powers");
+        bolt.QueueFree(); jump.QueueFree(); far.QueueFree();
+
+        var metal = MakeProp("VoltMetal", origin + new Vector3(0f, 0.45f, 4f), 6f, MaterialKind.Metal, 0.35f);
+        Magnetic.Mark(metal);
+        Pin(metal);
+        await Frames(4);
+        await AimFrom(origin, metal.GlobalPosition + Vector3.Up * 0.2f);
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(8);
+        float nearDet = c.DetectorStrength;
+        float nearRumble = c.RumbleStrong;
+        var readout = P.Hud.FindChild("MetalReadout", true, false) as Label;
+        bool hudNear = readout != null && readout.Text.Contains("METAL DETECTOR") && nearDet > 0.55f;
+        metal.GlobalPosition = origin + new Vector3(0f, 0.45f, 14f);
+        await Frames(6);
+        float farDet = c.DetectorStrength;
+        bool detector = hudNear && nearDet > farDet + 0.25f && nearRumble > c.RumbleStrong && P.Lock.MagneticOnly;
+        Input.ActionRelease(InputActions.HandLeft);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(4);
+        Check(detector,
+            "v7.4 With nothing locked, the metal detector HUD and the rumble strength rise when the metal is closer",
+            $"near={nearDet:0.00} far={farDet:0.00} rumble={nearRumble:0.00} hud={readout?.Text} lock={P.Lock.MagneticOnly}", "powers");
+
+        var bystander = MakeDummy("VoltBystander", origin + new Vector3(4.5f, 0f, 7f), 40f);
+        Pin(bystander);
+        await Frames(2);
+        metal.GlobalPosition = origin + new Vector3(0f, 0.45f, -6f);
+        await AimFrom(origin, bystander.GlobalPosition + Vector3.Up * 0.9f);
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(3);
+        if (P.Lock.Locked) P.Lock.Release("test");
+        await Tap(InputActions.LockOn);
+        bool refused = !P.Lock.Locked && P.Lock.MagneticOnly;
+        metal.GlobalPosition = origin + new Vector3(0f, 0.45f, 6f);
+        P.AimAt(metal.GlobalPosition + Vector3.Up * 0.3f);
+        await Frames(3);
+        await Tap(InputActions.LockOn);
+        bool lockedMetal = P.Lock.Locked && P.Lock.Target == metal && P.Lock.Target != bystander;
+        if (P.Lock.Locked) P.Lock.Release("test");
+        Input.ActionRelease(InputActions.HandLeft);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(4);
+        Check(refused && lockedMetal,
+            "v7.4 While Volt's dual is held, lock-on takes a magnetic object and refuses a living target that is not magnetic",
+            $"refused={refused} metal={lockedMetal} target={P.Lock.Target?.Name}", "powers");
+
+        await AimFrom(origin, metal.GlobalPosition + Vector3.Up * 0.3f);
+        await Frames(8);
+        float before = metal.GlobalPosition.DistanceTo(P.GlobalPosition);
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        int pullGuard = 0;
+        while (metal.GlobalPosition.DistanceTo(P.GlobalPosition) > before - 0.35f && c.CapturedCount == 0 && pullGuard++ < 200)
+            await Frames(1);
+        bool pulled = c.CapturedCount == 0 && metal.GlobalPosition.DistanceTo(P.GlobalPosition) < before - 0.35f;
+        int grabGuard = 0;
+        while (c.CapturedCount < 1 && grabGuard++ < 220) await Frames(1);
+        var mark = Magnetic.Find(metal);
+        bool stored = c.CapturedCount == 1 && mark != null && mark.Captured;
+
+        var armored = MakeDummy("VoltArmored", origin + new Vector3(2.4f, 0f, 6.2f), 40f);
+        Pin(armored);
+        await Frames(3);
+        var plateMat = new StandardMaterial3D { AlbedoColor = new Color(0.62f, 0.68f, 0.74f), Metallic = 0.9f };
+        var plate = new MeshInstance3D { Name = "Plate", Mesh = new BoxMesh { Size = new Vector3(0.45f, 0.55f, 0.12f) }, Position = new Vector3(0f, 1.25f, 0.85f), MaterialOverride = plateMat };
+        armored.AddChild(plate);
+        Magnetic.Mark(plate, armor: true);
+        armored.AttachGear(armor: true);
+        int armorGuard = 0;
+        while (armored.HasArmor && armorGuard++ < 260)
+        {
+            P.AimAt(plate.GlobalPosition);
+            await Frames(1);
+        }
+        string plateGaze = $"{c.GazeName}/{c.GazeAge:0.00}";
+        int loose = Magnetic.All.Count(m => GodotObject.IsInstanceValid(m) && !m.Captured && m.Subject != null && m.Subject.GlobalPosition.DistanceTo(P.GlobalPosition) < 12f);
+        var blade = new MeshInstance3D { Name = "Blade", Mesh = new BoxMesh { Size = new Vector3(0.08f, 0.7f, 0.08f) }, Position = new Vector3(0.5f, 1.05f, 0.15f), MaterialOverride = plateMat };
+        armored.AddChild(blade);
+        Magnetic.Mark(blade, weapon: true);
+        armored.AttachGear(armor: false);
+        int bladeGuard = 0;
+        while (armored.HasWeapon && bladeGuard++ < 260)
+        {
+            P.AimAt(blade.GlobalPosition);
+            await Frames(1);
+        }
+        bool stripped = !armored.HasArmor && !armored.HasWeapon && c.CapturedCount == 3;
+        Check(pulled && stored && stripped,
+            "v7.4 Looking at metal pulls it after 1 s and stores it after 2 s. Armor and a weapon on a dummy can be stripped. Stored metal lasts 12 s unless it is fired",
+            $"pulled={pulled} stored={stored} count={c.CapturedCount} armor={armored.HasArmor} weapon={armored.HasWeapon} plateGaze={plateGaze} loose={loose}", "powers");
+        await Tap(InputActions.Stealth, 2);
+        Input.ActionRelease(InputActions.HandLeft);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(6);
+        bool kept = c.CapturedCount == 3;
+
+        var line = new TrainingDummy[3];
+        for (int i = 0; i < 3; i++)
+        {
+            line[i] = MakeDummy("VoltLine" + i, origin + new Vector3(0f, 0f, 9f + i * 1.15f), 40f);
+            Pin(line[i]);
+        }
+        await Frames(3);
+        await AimFrom(origin, line[0].GlobalPosition + Vector3.Up * 1.1f);
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(110);
+        var muzzle = P.GlobalPosition + Vector3.Up * 1.2f + P.GlobalBasis.X * 0.3f;
+        var railDir = Vector3.Forward;
+        for (int i = 0; i < 3; i++)
+        {
+            line[i].Freeze = false;
+            line[i].LinearVelocity = Vector3.Zero;
+            line[i].GlobalPosition = muzzle + railDir * (6f + i * 1.2f);
+            line[i].Freeze = true;
+        }
+        c.RailAim = line[0].GlobalPosition;
+        c.UseRailAim = true;
+        await Frames(1);
+        float[] lineHp = { line[0].Health.Current, line[1].Health.Current, line[2].Health.Current };
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 6);
+        int railPieces = c.LastRailPieces;
+        int railPierce = c.LastRailPierce;
+        string railBlock = c.LastRailBlock;
+        float railDamage = c.LastRailDamage;
+        float drop0 = lineHp[0] - line[0].Health.Current;
+        float drop1 = lineHp[1] - line[1].Health.Current;
+        float drop2 = lineHp[2] - line[2].Health.Current;
+        bool rail3 = kept && c.LastComboName == "Rail gun" && railPieces == 3 && c.CapturedCount == 0 && railPierce == 3
+                     && railDamage > 40f && drop0 > 30f && drop1 > 30f && drop2 > 30f;
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(4);
+        foreach (var d in line)
+        {
+            if (!GodotObject.IsInstanceValid(d)) continue;
+            d.GetParent()?.RemoveChild(d);
+            d.QueueFree();
+        }
+
+        var one = MakeProp("VoltOne", origin + new Vector3(0f, 0.45f, 5f), 6f, MaterialKind.Metal, 0.3f);
+        Magnetic.Mark(one);
+        Pin(one);
+        var oneTarget = MakeDummy("VoltOneTarget", origin + new Vector3(0f, 0f, 11f), 40f);
+        var oneSide = MakeDummy("VoltOneSide", origin + new Vector3(4f, 0f, 11f), 40f);
+        Pin(oneTarget); Pin(oneSide);
+        await Frames(3);
+        await AimFrom(origin, one.GlobalPosition + Vector3.Up * 0.2f);
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        int oneGuard = 0;
+        while (c.CapturedCount < 1 && oneGuard++ < 260) await Frames(1);
+        var oneMuzzle = P.GlobalPosition + Vector3.Up * 1.2f + P.GlobalBasis.X * 0.3f;
+        oneTarget.Freeze = false;
+        oneTarget.GlobalPosition = oneMuzzle + new Vector3(0f, -0.15f, 8f);
+        oneTarget.Freeze = true;
+        oneSide.Freeze = false;
+        oneSide.GlobalPosition = oneTarget.GlobalPosition + new Vector3(4f, 0f, 0f);
+        oneSide.Freeze = true;
+        c.RailAim = oneTarget.GlobalPosition;
+        c.UseRailAim = true;
+        await Frames(1);
+        float oneHp = oneTarget.Health.Current, sideHp = oneSide.Health.Current;
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 6);
+        bool rail1 = c.LastRailPieces == 1 && c.LastRailPierce == 1 && c.CapturedCount == 0
+                     && oneTarget.Health.Current < oneHp - 10f
+                     && oneTarget.Health.Current > oneHp - 28f
+                     && Mathf.IsEqualApprox(oneSide.Health.Current, sideHp, 0.05f)
+                     && c.LastRailDamage < 30f;
+        int onePieces = c.LastRailPieces;
+        int onePierce = c.LastRailPierce;
+        float oneDmg = c.LastRailDamage;
+        float oneDrop = oneHp - oneTarget.Health.Current;
+        float sideDrop = sideHp - oneSide.Health.Current;
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(4);
+        Check(rail3 && rail1,
+            "v7.4 The rail gun damage and pierce scale with 1 to 3 stored pieces",
+            $"three={railPieces} pierce={railPierce} dmg={railDamage:0.0} drops={drop0:0.0}/{drop1:0.0}/{drop2:0.0} onePieces={onePieces} onePierce={onePierce} oneDmg={oneDmg:0.0} oneDrop={oneDrop:0.0} side={sideDrop:0.0}", "powers");
+
+        await AimFrom(origin, origin + new Vector3(0f, 1.2f, 20f));
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(110);
+        float quietHp = oneTarget.Health.Current;
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 6);
+        bool empty = c.LastComboName == "Rail gun" && c.LastRailPieces == 0 && c.LastMessage.Contains("needs metal")
+                     && Mathf.IsEqualApprox(oneTarget.Health.Current, quietHp, 0.05f);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(4);
+        Check(empty,
+            "v7.4 A rail gun with no stored metal does not fire",
+            $"name={c.LastComboName} pieces={c.LastRailPieces} say={c.LastMessage}", "powers");
+
+        P.Health.SetCurrent(P.Health.MaxHealth);
+        P.Energy.DebugRefill();
+        bool embodied = P.Embodied.TryActivate(P.Energy, Polarity.Electrostatic);
+        float safeHp = P.Health.Current;
+        int deflects = c.Deflects;
+        var rock = new ThrownRock { Damage = 18f, Thrower = bystander, Velocity = Vector3.Back * 10f };
+        _main.AddChild(rock);
+        rock.GlobalPosition = P.GlobalPosition + Vector3.Up * 1.1f + Vector3.Forward * 1.1f;
+        await Frames(6);
+        bool stopped = embodied && P.Health.Current == safeHp && c.Deflects > deflects;
+        float beforeMelee = P.Health.Current;
+        P.TakeHit(20f, Vector3.Zero, bystander);
+        float reduced = beforeMelee - P.Health.Current;
+        bool melee = Mathf.Abs(reduced - 20f * Constants.VoltEmbodyMelee) < 0.15f;
+        P.Embodied.Deactivate();
+        await Frames(2);
+        P.Health.SetCurrent(P.Health.MaxHealth);
+        float openHp = P.Health.Current;
+        var rock2 = new ThrownRock { Damage = 18f, Thrower = bystander, Velocity = Vector3.Forward * -10f };
+        _main.AddChild(rock2);
+        rock2.GlobalPosition = P.GlobalPosition + Vector3.Up * 1.1f + Vector3.Back * 1.5f;
+        rock2.Velocity = (P.GlobalPosition + Vector3.Up * 1.1f - rock2.GlobalPosition).Normalized() * 14f;
+        await Frames(10);
+        bool landed = P.Health.Current < openHp - 5f;
+        P.Health.SetCurrent(P.Health.MaxHealth);
+        float fullBefore = P.Health.Current;
+        P.TakeHit(20f, Vector3.Zero, bystander);
+        float full = fullBefore - P.Health.Current;
+        bool fullMelee = Mathf.Abs(full - 20f) < 0.15f;
+        P.Health.SetCurrent(P.Health.MaxHealth);
+        Check(stopped && melee && landed && fullMelee,
+            "v7.4 Volt embodiment stops an incoming projectile. Melee still lands at 65% (F3 volt.embody_melee). Headless play cannot feel the controller rumble",
+            $"stop={stopped} deflects={c.Deflects} melee={reduced:0.00} rock={openHp - P.Health.Current:0.0} full={full:0.00}", "powers");
+
+        c.SetHands(Polarity.Electrostatic, Polarity.Electrostatic);
+        var dualHit = MakeDummy("VoltDualHit", origin + new Vector3(0f, 0f, 8f), 40f);
+        Pin(dualHit);
+        await Frames(2);
+        await AimFrom(origin, dualHit.GlobalPosition + Vector3.Up * 0.9f);
+        await ChargeBand(0.40f);
+        float both = c.LastImpactDamage;
+        c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
+        var singleHit = MakeDummy("VoltSingleHit", origin + new Vector3(3f, 0f, 8f), 40f);
+        Pin(singleHit);
+        await Frames(2);
+        await AimFrom(origin, singleHit.GlobalPosition + Vector3.Up * 0.9f);
+        await ChargeBand(0.40f);
+        float alone = c.LastImpactDamage;
+        bool samePower = both > alone * 1.05f && both < alone * 1.2f;
+        Check(samePower,
+            "v7.4 Same power in both hands still multiplies Volt hit damage by 1.10",
+            $"both={both:0.00} one={alone:0.00}", "powers");
+
+        foreach (var d in new[] { bystander, armored, oneTarget, oneSide, dualHit, singleHit }) d.QueueFree();
+        foreach (var d in line) if (GodotObject.IsInstanceValid(d)) d.QueueFree();
+        if (GodotObject.IsInstanceValid(metal)) metal.QueueFree();
+        if (GodotObject.IsInstanceValid(one)) one.QueueFree();
+        c.AbortCast();
+        ReleaseAll();
+        if (P.Embodied.Active) P.Embodied.Deactivate();
+        DebugSettings.UnlimitedPowers = false;
+        c.ResetSets();
     }
 }

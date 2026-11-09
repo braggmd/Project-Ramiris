@@ -104,6 +104,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         if (Invulnerable) { DodgedHits++; Post("Dodged!"); return; }
         if (ParryReady && InCombat) { Parries++; SinceBlockPress = 99f; AudioHooks.Play("parry"); Post("PARRY!"); (source as EnemyAI)?.Parried(StealthTuning.ParryStagger); return; }
         if (IsBlocking) { GuardBlocks++; damage *= Constants.DefenseBlockMult; knockback *= 0.4f; AudioHooks.Play("block"); Post("Guarded"); }
+        if (Embodied.StopsProjectiles) damage *= Embodied.MeleeTakenMult;
         Health.Damage(damage, source);
         ApplyKnockback(knockback);
     }
@@ -803,6 +804,8 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             || (Held(InputActions.HandRight) && Caster.CastPower(Hand.Right) == Polarity.Aqua));
         Lock.PreferAllies = aquaHeld;
         Lock.NpcMagnet = LiveTuning.Get("aqua.npc_magnet", Constants.AquaNpcMagnet);
+        Lock.MagneticOnly = Caster != null && Held(InputActions.HandLeft) && Held(InputActions.HandRight)
+            && (Caster.CastPower(Hand.Left) == Polarity.Electrostatic || Caster.CastPower(Hand.Right) == Polarity.Electrostatic);
         Lock.Tick(d);
         LockSwitchTick(d, blocked || wheel);
         if (Lock.Locked && !menu && !wheel && !DebugSettings.Noclip) SoftFace(Lock.Target, d);

@@ -17,6 +17,7 @@ public partial class PyreShot : Node3D
     public Vector3 Point;
     public bool VisualOnly;
     public bool Cold;
+    public bool Volt;
     public Node3D OwnerBody;
     public PolarityCaster Source;
     public float Range = 40f;
@@ -24,7 +25,7 @@ public partial class PyreShot : Node3D
 
     public override void _Ready()
     {
-        var col = PolarityVisuals.Color(Cold ? Polarity.Kinetic : Polarity.Thermal);
+        var col = PolarityVisuals.Color(Volt ? Polarity.Electrostatic : Cold ? Polarity.Kinetic : Polarity.Thermal);
         float s = Mathf.Lerp(0.18f, 0.72f, Mathf.Clamp(Charge, 0f, 1f));
         AddChild(new MeshInstance3D
         {
@@ -35,6 +36,7 @@ public partial class PyreShot : Node3D
 
     public override void _PhysicsProcess(double delta)
     {
+        if (VoltField.Halt(this, GlobalPosition, OwnerBody)) { QueueFree(); return; }
         float d = (float)delta;
         var step = Velocity * d;
         var to = GlobalPosition + step;

@@ -40,14 +40,15 @@ public partial class CoreLoopTest
                            && CastMap.For(Polarity.Aqua, CastMap.Slot.DualHeavy) == CastMap.Effect.AquaWall;
         bool othersPending = CastMap.For(Polarity.Kinetic, CastMap.Slot.DualLight) == CastMap.Effect.FrostBurst
                              && CastMap.For(Polarity.Kinetic, CastMap.Slot.DualHeavy) == CastMap.Effect.DeepFreeze
-                             && CastMap.For(Polarity.Electrostatic, CastMap.Slot.DualLight) == CastMap.Effect.VoltArc
-                             && CastMap.For(Polarity.Electrostatic, CastMap.Slot.DualHeavy) == CastMap.Effect.VoltSurge
+                             && CastMap.For(Polarity.Electrostatic, CastMap.Slot.SingleLight) == CastMap.Effect.ArcFlash
+                             && CastMap.For(Polarity.Electrostatic, CastMap.Slot.DualLight) == CastMap.Effect.MagneticControl
+                             && CastMap.For(Polarity.Electrostatic, CastMap.Slot.DualHeavy) == CastMap.Effect.RailGun
                              && CastMap.For(Polarity.Resonant, CastMap.Slot.DualLight) == CastMap.Effect.ThrumPulse
                              && CastMap.For(Polarity.Resonant, CastMap.Slot.DualHeavy) == CastMap.Effect.ThrumShock;
         bool costs = Constants.ChargeCostSingleLight == 2 && Constants.ChargeCostSingleHeavy == 3 && Constants.ChargeCostDualLight == 4
                      && Constants.ChargeCostDualHeavyMin == 6 && Constants.ChargeCostDualHeavyMax == 10;
         Check(dawn && pyreMap && drawMap && aquaPending && othersPending && costs,
-            "v7.4 Dawnlight's four casts stay. Pyre single is the fireball. Dual light is the heat wave and a full dual heavy is the mininuke. Draw has four own slots. Aqua single is healing water, dual light is the water shield, and dual heavy is the bubble dome. Hoarfrost, Volt, and Thrum duals stay. Charge costs stay 2, 3, 4, and 6 to 10",
+            "v7.4 Dawnlight's four casts stay. Pyre single is the fireball. Dual light is the heat wave and a full dual heavy is the mininuke. Draw has four own slots. Aqua single is healing water, dual light is the water shield, and dual heavy is the bubble dome. Hoarfrost duals stay. Volt single is arc flash, dual light is magnetic control, and dual heavy is the rail gun. Thrum duals stay. Charge costs stay 2, 3, 4, and 6 to 10",
             $"dawn={dawn} pyre={pyreMap} draw={drawMap} aqua={aquaPending} others={othersPending} costs={costs}", "powers");
 
         var origin = new Vector3(0f, 0.4f, -50f);
