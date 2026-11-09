@@ -60,7 +60,7 @@ public partial class CoreLoopTest
                     Polarity.Thermal => "Range heat",
                     Polarity.Gravitational => "Draw field",
                     Polarity.Aqua => "Close heal",
-                    Polarity.Kinetic => "Frost burst",
+                    Polarity.Kinetic => "Range cold",
                     Polarity.Electrostatic => "Volt arc",
                     Polarity.Resonant => "Thrum pulse",
                     _ => "Pending",

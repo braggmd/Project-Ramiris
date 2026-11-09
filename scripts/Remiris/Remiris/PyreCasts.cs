@@ -16,6 +16,7 @@ public partial class PyreShot : Node3D
     /// <summary>Impact point when the shot is applied before it enters the tree.</summary>
     public Vector3 Point;
     public bool VisualOnly;
+    public bool Cold;
     public Node3D OwnerBody;
     public PolarityCaster Source;
     public float Range = 40f;
@@ -23,7 +24,7 @@ public partial class PyreShot : Node3D
 
     public override void _Ready()
     {
-        var col = PolarityVisuals.Color(Polarity.Thermal);
+        var col = PolarityVisuals.Color(Cold ? Polarity.Kinetic : Polarity.Thermal);
         float s = Mathf.Lerp(0.18f, 0.72f, Mathf.Clamp(Charge, 0f, 1f));
         AddChild(new MeshInstance3D
         {
@@ -62,14 +63,18 @@ public partial class HeatWave : Node3D
     public float Radius = Constants.PyreHeatRadius;
     public float Life = Constants.PyreHeatLife;
     public float Rate = Constants.PyreHeatRate;
+    /// <summary>1 heats. -1 chills. Same volume, opposite sign.</summary>
+    public int Sign = 1;
     float _age;
     public static readonly System.Collections.Generic.List<HeatWave> All = new();
     public override void _EnterTree() => All.Add(this);
     public override void _ExitTree() => All.Remove(this);
-    public static bool Heating(Vector3 p)
+    public static bool Heating(Vector3 p) => Covers(p, 1);
+    public static bool Chilling(Vector3 p) => Covers(p, -1);
+    static bool Covers(Vector3 p, int sign)
     {
         foreach (var w in All)
-            if (GodotObject.IsInstanceValid(w) && w.IsInsideTree() && p.DistanceTo(w.GlobalPosition) <= w.Radius) return true;
+            if (GodotObject.IsInstanceValid(w) && w.IsInsideTree() && w.Sign == sign && p.DistanceTo(w.GlobalPosition) <= w.Radius) return true;
         return false;
     }
     StandardMaterial3D _mat;
@@ -88,9 +93,24 @@ public partial class HeatWave : Node3D
         return wave;
     }
 
+    public static HeatWave SpawnCold(Node parent, Vector3 at, float radius)
+    {
+        var wave = new HeatWave
+        {
+            Name = "ColdWave",
+            Sign = -1,
+            Radius = radius,
+            Life = LiveTuning.Get("hoarfrost.cold_life", Constants.HoarfrostColdLife),
+            Rate = LiveTuning.Get("hoarfrost.cold_rate", Constants.HoarfrostColdRate),
+        };
+        parent.AddChild(wave);
+        wave.GlobalPosition = at;
+        return wave;
+    }
+
     public override void _Ready()
     {
-        var col = PolarityVisuals.Color(Polarity.Thermal);
+        var col = PolarityVisuals.Color(Sign < 0 ? Polarity.Kinetic : Polarity.Thermal);
         _mat = new StandardMaterial3D
         {
             AlbedoColor = new Color(col, 0.22f),
@@ -115,11 +135,13 @@ public partial class HeatWave : Node3D
         {
             if (!GodotObject.IsInstanceValid(host) || host.Body == null) continue;
             if (host.Body.GlobalPosition.DistanceTo(GlobalPosition) > Radius) continue;
-            host.AbsorbHeat(d, Rate);
+            if (Sign < 0) host.AbsorbCold(d, Rate);
+            else host.AbsorbHeat(d, Rate);
         }
         var player = GetTree()?.GetFirstNodeInGroup("player") as PlayerController;
         if (player != null && player.GlobalPosition.DistanceTo(GlobalPosition) <= Radius)
-            player.Temperature?.Heat(d, Constants.BodyTempZoneRate);
+            if (Sign < 0) player.Temperature?.Cool(d, Constants.BodyTempZoneRate);
+            else player.Temperature?.Heat(d, Constants.BodyTempZoneRate);
         if (_age >= Life) QueueFree();
     }
 }
@@ -209,6 +231,7 @@ public partial class MiniNuke : Node3D
 public partial class ThermalBar : RigidBody3D
 {
     public bool Tripped { get; private set; }
+    public bool Contracted { get; private set; }
 
     public static ThermalBar Spawn(Node parent, Vector3 at)
     {
@@ -232,14 +255,26 @@ public partial class ThermalBar : RigidBody3D
         });
         AddChild(new StatusHost { Material = MaterialKind.Metal });
         StatusHost.OnExpanded += OnExpanded;
+        StatusHost.OnContracted += OnContracted;
     }
 
-    public override void _ExitTree() => StatusHost.OnExpanded -= OnExpanded;
+    public override void _ExitTree()
+    {
+        StatusHost.OnExpanded -= OnExpanded;
+        StatusHost.OnContracted -= OnContracted;
+    }
 
     void OnExpanded(StatusHost host)
     {
         if (host?.Body != this || Tripped) return;
         Tripped = true;
         ApplyCentralImpulse(Vector3.Right * 30f);
+    }
+
+    void OnContracted(StatusHost host)
+    {
+        if (host?.Body != this || Contracted) return;
+        Contracted = true;
+        ApplyCentralImpulse(Vector3.Left * 30f);
     }
 }

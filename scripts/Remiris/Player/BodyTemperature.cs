@@ -28,6 +28,7 @@ public partial class BodyTemperature : Node
     public void Setup(Node3D body, StaminaComponent stamina, EmbodiedRemiris embodied) { _body = body; _stamina = stamina; _embodied = embodied; }
     public void Set(float v) => Value = Mathf.Clamp(v, Constants.BodyTempMin, Constants.BodyTempMax);
     public void Heat(float d, float rate) => Value = Mathf.MoveToward(Value, Constants.BodyTempMax, rate * d);
+    public void Cool(float d, float rate) => Value = Mathf.MoveToward(Value, Constants.BodyTempMin, rate * d);
 
     public string Status => Cold ? "COLD - slowed" : Hot ? "HOT - stamina drain" : "neutral";
 

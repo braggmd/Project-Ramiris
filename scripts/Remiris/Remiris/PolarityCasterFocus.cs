@@ -474,19 +474,20 @@ public partial class PolarityCaster
         else if (effect == CastMap.Effect.DrawPull) DrawPull(h, potency);
         else if (effect == CastMap.Effect.DrawLift) DrawLift(h, strong: false, potency);
         else if (effect == CastMap.Effect.AquaHeal) AquaCloseHeal(h, potency);
-        else if (effect == CastMap.Effect.PyreFireball)
+        else if (effect == CastMap.Effect.PyreFireball || effect == CastMap.Effect.IceShard)
         {
+            bool cold = effect == CastMap.Effect.IceShard;
             if (_flameOn || band >= 0.995f)
             {
                 if (_flameOn)
                 {
                     CastsFired++;
-                    CastsByPolarity[Polarity.Thermal]++;
+                    CastsByPolarity[cold ? Polarity.Kinetic : Polarity.Thermal]++;
                     LastHand = h.Hand;
                 }
                 StopFlame();
             }
-            else LaunchPyreFireball(h, potency, band);
+            else LaunchEssence(h, potency, band, cold);
         }
         else FireSingle(h);
         LastComboName = CastMap.Name(effect);

@@ -168,9 +168,9 @@ public partial class CoreLoopTest
         float iceMult = Ground.EnemySpeedAt(iceAt);
         bool iceUp = (bi == null || !GodotObject.IsInstanceValid(bi)) && !c.DualChannelActive;
         await EndHold();
-        bool iceDown = c.LastComboName == "Frost burst" && !AquaField.OnBlackIce(iceAt) && !c.LastMessage.Contains("BLACK");
+        bool iceDown = c.LastComboName == "Range cold" && !AquaField.OnBlackIce(iceAt) && !c.LastMessage.Contains("BLACK");
         Check(iceUp && !frozen && iceDown,
-            "v7.3 Hoarfrost held with Aqua is the provisional frost burst. It does not lay Black Ice or freeze the wet target",
+            "v7.3 Hoarfrost held with Aqua is the cold wave. It does not lay Black Ice. The wave starts when the cast releases",
             $"up={iceUp} frozen={frozen} speed x{iceMult:0.00} down={iceDown}", "powers");
         d2.QueueFree();
         // Conductive Surge: chain reach grows through Wet targets

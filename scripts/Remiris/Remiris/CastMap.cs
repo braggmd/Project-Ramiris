@@ -42,7 +42,9 @@ public static class CastMap
         AquaHeal,
         /// <summary>Aqua dual heavy. A stationary wall ahead of the aim.</summary>
         AquaWall,
-        /// <summary>NEW provisional Hoarfrost dual light. A stronger own frost burst. Not the pair mist.</summary>
+        /// <summary>Hoarfrost single. An ice shard. The polar opposite of the fireball.</summary>
+        IceShard,
+        /// <summary>Hoarfrost dual light. A cold wave. The polar opposite of Range heat.</summary>
         FrostBurst,
         /// <summary>NEW provisional Hoarfrost dual heavy. A deeper own freeze. Not the pair explosion.</summary>
         DeepFreeze,
@@ -104,7 +106,7 @@ public static class CastMap
             {
                 Slot.DualLight => Effect.FrostBurst,
                 Slot.DualHeavy => Effect.DeepFreeze,
-                _ => Effect.ExistingSolo,
+                _ => Effect.IceShard,
             };
         if (power == Polarity.Electrostatic)
             return slot switch
@@ -139,7 +141,8 @@ public static class CastMap
         Effect.PyreMassive => "Mininuke",
         Effect.AquaHeal => "Close heal",
         Effect.AquaWall => "Water wall",
-        Effect.FrostBurst => "Frost burst",
+        Effect.IceShard => "Ice shard",
+        Effect.FrostBurst => "Range cold",
         Effect.DeepFreeze => "Frost mist",
         Effect.VoltArc => "Volt arc",
         Effect.VoltSurge => "Volt surge",

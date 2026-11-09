@@ -454,6 +454,8 @@ public partial class TestRoom : Node3D
         foreach (var z in FieldZone.Active.ToArray())
             if (GodotObject.IsInstanceValid(z)) z.QueueFree();
         FrostMist.ClearAll();
+        foreach (var w in HeatWave.All.ToArray())
+            if (GodotObject.IsInstanceValid(w)) w.QueueFree();
         SpawnedBodies = 0;
     }
 

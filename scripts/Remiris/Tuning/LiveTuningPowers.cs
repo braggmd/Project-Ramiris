@@ -33,6 +33,21 @@ public static partial class LiveTuning
         Add("aqua.push_max", "Aqua", "Aqua push (full)", "m/s", Constants.AquaPushMax, 0f, 30f, 0.25f);
 
         // Hoarfrost
+        Add("hoarfrost.shard_speed", "Hoarfrost", "Ice shard speed", "m/s", Constants.HoarfrostShardSpeed, 10f, 160f, 1f, "PROTOTYPE. Mirrors the fireball.");
+        Add("hoarfrost.impact_min", "Hoarfrost", "Shard hit (tap)", "", Constants.HoarfrostImpactMin, 0f, 80f, 1f, "PROTOTYPE.");
+        Add("hoarfrost.impact_max", "Hoarfrost", "Shard hit (full)", "", Constants.HoarfrostImpactMax, 0f, 120f, 1f, "PROTOTYPE.");
+        Add("hoarfrost.splash_charge", "Hoarfrost", "Shard splash above", "", Constants.HoarfrostSplashCharge, 0.5f, 0.99f, 0.01f, "PROTOTYPE. Charge fraction.");
+        Add("hoarfrost.splash_radius", "Hoarfrost", "Shard splash radius", "m", Constants.HoarfrostSplashRadius, 0.5f, 6f, 0.1f, "PROTOTYPE.");
+        Add("hoarfrost.splash_damage", "Hoarfrost", "Shard splash damage", "", Constants.HoarfrostSplashDamage, 0f, 40f, 1f, "PROTOTYPE.");
+        Add("hoarfrost.flame_seconds", "Hoarfrost", "Frost thrower", "s", Constants.HoarfrostFlameSeconds, 0.5f, 12f, 0.1f, "PROTOTYPE. Stops here even if held.");
+        Add("hoarfrost.flame_range", "Hoarfrost", "Frost thrower range", "m", Constants.HoarfrostFlameRange, 2f, 24f, 0.5f, "PROTOTYPE.");
+        Add("hoarfrost.flame_pool_percent", "Hoarfrost", "Frost thrower cost", "%/s", Constants.HoarfrostFlamePoolPercent, 0f, 40f, 0.5f, "PROTOTYPE. Percent of the Ramiris pool per second.");
+        Add("hoarfrost.flame_tick", "Hoarfrost", "Frost thrower tick", "s", Constants.HoarfrostFlameTick, 0.05f, 1f, 0.05f, "PROTOTYPE.");
+        Add("hoarfrost.flame_damage", "Hoarfrost", "Frost thrower damage", "", Constants.HoarfrostFlameDamage, 0f, 30f, 0.5f, "PROTOTYPE per tick.");
+        Add("hoarfrost.cold_radius", "Hoarfrost", "Cold wave radius", "m", Constants.HoarfrostColdRadius, 2f, 24f, 0.5f, "PROTOTYPE. Mirrors the heat wave.");
+        Add("hoarfrost.cold_life", "Hoarfrost", "Cold wave life", "s", Constants.HoarfrostColdLife, 0.5f, 20f, 0.1f, "PROTOTYPE.");
+        Add("hoarfrost.cold_rate", "Hoarfrost", "Cold wave rate", "", Constants.HoarfrostColdRate, 0.05f, 2f, 0.05f, "PROTOTYPE. Times conductivity / capacity, toward cold.");
+        Add("hoarfrost.freeze_at", "Hoarfrost", "Freeze at", "", Constants.HoarfrostFreezeAt, 0.1f, 1f, 0.05f, "PROTOTYPE. Signed heat. Wet freezes at half of this.");
         Add("hoarfrost.frost_dps_chilled", "Hoarfrost", "Frost DPS (chilled)", "/s", Constants.FrostDpsChilled, 0f, 30f, 0.5f);
         Add("hoarfrost.frost_dps_frozen", "Hoarfrost", "Frost DPS (frozen)", "/s", Constants.FrostDpsFrozen, 0f, 40f, 0.5f);
         Add("hoarfrost.thermal_steps_min", "Hoarfrost", "Thermal steps (tap)", "", Constants.ThermalStepsMin, 1f, 5f, 1f, "int");

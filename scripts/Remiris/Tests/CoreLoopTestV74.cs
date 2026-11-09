@@ -775,4 +775,98 @@ public partial class CoreLoopTest
             "v7.4 L2 or R2 plus Square puts that hand's power in both and again restores them. While a trigger is held, Square does not reload or spend a magazine, including with D-pad Down. Same-power damage is 1.10. Embodiment buffs stay off",
             $"left={leftClean}/{leftOff} right={rightOn} key={keyClean} both={both} down={downLeft}/{downRight} spares={P.Energy.SpareMagazines}/{spares0} reloads={P.ReloadChords}/{reloads0} scale={mixed:0.00}/{same:0.00} chips={chips} cycle={cycled} spl={spl} dpl={dpl} slots={slots} emb={emb}/{embOff} reset={reset} tele={tele} dead={down}", "input");
     }
+
+    async Task V74Hoarfrost()
+    {
+        ReleaseAll();
+        if (P.Embodied.Active) P.Embodied.Deactivate();
+        var c = P.Caster;
+        var inv = P.Inventory;
+        if (inv.TwoHandedEquipped) inv.TwoHand(inv.TwoHandFrom ?? Remiris.Inventory.EquipSlot.LeftHand);
+        var keepL = inv.LeftHand;
+        var keepR = inv.RightHand;
+        if (keepL != null) inv.Unequip(Remiris.Inventory.EquipSlot.LeftHand);
+        if (keepR != null) inv.Unequip(Remiris.Inventory.EquipSlot.RightHand);
+        c.AbortCast();
+        c.SetHands(Polarity.Aqua, Polarity.Kinetic);
+        DebugSettings.UnlimitedPowers = true;
+        P.Energy.DebugRefill();
+        Input.ActionPress(InputActions.HandRight);
+        int guard = 0;
+        while (c.ChargeFor(Hand.Right) < 0.25f && guard++ < 90) await Frames(1);
+        float small = c.PyreBallScale(Hand.Right);
+        while (c.ChargeFor(Hand.Right) < 0.65f && guard++ < 180) await Frames(1);
+        float bigger = c.PyreBallScale(Hand.Right);
+        bool grew = small > 0.15f && bigger > small + 0.2f && !c.FlameActive;
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(8);
+        bool shard = c.LastComboName == "Ice shard" && c.LastSplashed == 0;
+        c.AbortCast();
+        ReleaseAll();
+        var at = new Vector3(30f, 0.6f, -40f);
+        var near = MakeProp("IceNear", at + new Vector3(1.2f, 0f, 0f), 8f, MaterialKind.Timber);
+        var far = MakeProp("IceFar", at + new Vector3(4.5f, 0f, 0f), 8f, MaterialKind.Timber);
+        await Frames(2);
+        c.DeliverFireball(new PyreShot { Cold = true, Charge = 0.4f, Bar = 0.5f, Point = at, OwnerBody = P }, null, Vector3.Up);
+        bool under = c.LastSplashed == 0;
+        c.DeliverFireball(new PyreShot { Cold = true, Charge = 1f, Bar = 0.9f, Point = at, OwnerBody = P }, null, Vector3.Up);
+        var nearHost = StatusHost.FindOn(near);
+        var farHost = StatusHost.FindOn(far);
+        bool splash = c.LastSplashed >= 1 && nearHost.Heat < -0.05f && farHost.Heat > -0.02f;
+        Input.ActionPress(InputActions.HandRight);
+        int arm = 0;
+        while (!c.FlameActive && arm++ < 200) await Frames(1);
+        bool thrower = c.FlameActive && c.FlameCold;
+        int ran = 0;
+        while (c.FlameActive && ran++ < 400) await Frames(1);
+        bool cap = thrower && !c.FlameActive && c.FlameSpent && ran > 250 && ran < 360;
+        Input.ActionRelease(InputActions.HandRight);
+        c.AbortCast();
+        ReleaseAll();
+        var metal = MakeProp("ColdMetal", at + new Vector3(0f, 0f, 6f), 8f, MaterialKind.Metal);
+        var stone = MakeProp("ColdStone", at + new Vector3(2f, 0f, 6f), 8f, MaterialKind.Stone);
+        var wood = MakeProp("ColdWood", at + new Vector3(4f, 0f, 6f), 8f, MaterialKind.Timber);
+        var bar = ThermalBar.Spawn(_main, at + new Vector3(6f, 0.4f, 6f));
+        var wet = MakeDummy("ColdWet", at + new Vector3(0f, 0f, 8f), 60f);
+        await Frames(2);
+        var m = StatusHost.FindOn(metal);
+        var s = StatusHost.FindOn(stone);
+        var w = StatusHost.FindOn(wood);
+        var barHost = StatusHost.FindOn(bar);
+        var wetHost = StatusHost.FindOn(wet);
+        AquaField.AquaWet(wetHost);
+        float rate = Constants.HoarfrostColdRate;
+        for (int i = 0; i < 50; i++)
+        {
+            m.AbsorbCold(0.05f, rate);
+            s.AbsorbCold(0.05f, rate);
+            w.AbsorbCold(0.05f, rate);
+            barHost.AbsorbCold(0.05f, rate);
+        }
+        wetHost.AbsorbCold(1.5f, 1f);
+        bool mats = m.Heat < s.Heat - 0.4f && m.Heat < -0.7f && m.Contracted && bar.Contracted;
+        bool stoneHolds = s.Heat > -0.25f && !s.Contracted;
+        bool froze = w.Has(StatusIds.Chilled) || w.Has(StatusIds.Frozen);
+        bool wetFrozen = wetHost.Has(StatusIds.Frozen) && !wetHost.Has(StatusIds.Wet);
+        float coldMetal = m.Heat;
+        for (int i = 0; i < 20; i++) m.AbsorbHeat(0.05f, Constants.PyreHeatRate);
+        bool offset = m.Heat > coldMetal + 0.4f;
+        for (int i = 0; i < 200 && !w.Has(StatusIds.Burn); i++) w.AbsorbHeat(0.05f, Constants.PyreHeatRate);
+        bool burned = w.Has(StatusIds.Burn);
+        w.AbsorbCold(2f, 1f);
+        bool quenched = burned && !w.Has(StatusIds.Burn) && w.Heat < 0.15f;
+        bool heavy = CastMap.For(Polarity.Kinetic, CastMap.Slot.DualHeavy) == CastMap.Effect.DeepFreeze
+                     && CastMap.Name(CastMap.Effect.DeepFreeze) == "Frost mist"
+                     && Mathf.IsEqualApprox(Constants.HoarfrostHeavyRange, 100f)
+                     && CastMap.For(Polarity.Kinetic, CastMap.Slot.SingleLight) == CastMap.Effect.IceShard;
+        metal.QueueFree(); stone.QueueFree(); wood.QueueFree(); bar.QueueFree(); near.QueueFree(); far.QueueFree(); wet.QueueFree();
+        DebugSettings.UnlimitedPowers = false;
+        c.AbortCast();
+        ReleaseAll();
+        if (keepL != null) inv.EquipTo(keepL, Remiris.Inventory.EquipSlot.LeftHand);
+        if (keepR != null) inv.EquipTo(keepR, Remiris.Inventory.EquipSlot.RightHand);
+        Check(grew && shard && under && splash && cap && mats && stoneHolds && froze && wetFrozen && offset && quenched && heavy,
+            "v7.4 Hoarfrost mirrors Pyre. The ice shard grows and splashes cold above 80%. The frost thrower stops at 5 s. A cold wave chills by material, freezes what is wet, and cold offsets heat",
+            $"grew={grew} {small:0.00}->{bigger:0.00} shard={shard} splash={under}/{splash} thrower={cap} ran={ran} metal={m?.Heat:0.00} stone={s?.Heat:0.00} wet={wetFrozen} offset={offset} quench={quenched} heavy={heavy}", "powers");
+    }
 }

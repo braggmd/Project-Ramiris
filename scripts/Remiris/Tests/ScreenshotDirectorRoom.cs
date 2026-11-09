@@ -93,6 +93,61 @@ public partial class ScreenshotDirector
         if (bad > 0) { GD.Print($"[f3-geom] OUTSIDE {bad}"); GetTree().Quit(1); }
     }
 
+    async Task FrostShots()
+    {
+        DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
+        DisplayServer.WindowSetSize(new Vector2I(1280, 720));
+        GetWindow().Size = new Vector2I(1280, 720);
+        _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
+        AddChild(_main);
+        P = _main.GetNode<PlayerController>("Player");
+        P.HelpVisible = false;
+        await Frames(6);
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.LeftHand);
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.RightHand);
+        P.Caster.AbortCast();
+        P.Caster.SetHands(Polarity.Aqua, Polarity.Kinetic);
+        DebugSettings.UnlimitedPowers = true;
+        P.Movement.Teleport(new Vector3(0f, 0.05f, -20f), 0f);
+        P.AimAt(new Vector3(0f, 1.1f, -12f));
+        var cam = new Camera3D { Current = true };
+        _main.AddChild(cam);
+        cam.GlobalPosition = new Vector3(2.4f, 1.7f, -21.4f);
+        cam.LookAt(new Vector3(0.2f, 1.15f, -18.6f), Vector3.Up);
+        Input.ActionPress(InputActions.HandRight);
+        int grow = 0;
+        while (P.Caster.ChargeFor(Hand.Right) < 0.72f && !P.Caster.FlameActive && grow++ < 200)
+            await Frames(1);
+        DirAccess.MakeDirRecursiveAbsolute("/opt/cursor/artifacts");
+        await Frames(2);
+        SaveShot("v74_ice_shard.png");
+        int guard = 0;
+        while (!P.Caster.FlameActive && guard++ < 180) await Frames(1);
+        await Frames(12);
+        SaveShot("v74_frost_thrower.png");
+        Input.ActionRelease(InputActions.HandRight);
+        P.Caster.AbortCast();
+        var prop = new RigidBody3D { Name = "FreezeProp", Mass = 8f, Position = new Vector3(0f, 0.5f, -14f) };
+        prop.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(0.8f, 0.8f, 0.8f) } });
+        prop.AddChild(new MeshInstance3D
+        {
+            Mesh = new BoxMesh { Size = new Vector3(0.8f, 0.8f, 0.8f) },
+            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.45f, 0.62f, 0.78f) },
+        });
+        prop.AddChild(new StatusHost { Material = MaterialKind.Metal });
+        _main.AddChild(prop);
+        var wave = HeatWave.SpawnCold(_main, prop.GlobalPosition, 3f);
+        int chill = 0;
+        var host = StatusHost.FindOn(prop);
+        while (host != null && host.Heat > -0.4f && chill++ < 180) await Frames(1);
+        cam.GlobalPosition = new Vector3(2.8f, 1.6f, -16.2f);
+        cam.LookAt(prop.GlobalPosition + Vector3.Up * 0.2f, Vector3.Up);
+        await Frames(2);
+        SaveShot("v74_cold_wave.png");
+        if (GodotObject.IsInstanceValid(wave)) wave.QueueFree();
+        GD.Print($"[frost] shard scale={P.Caster.PyreBallScale(Hand.Right):0.00} heat={host?.Heat:0.00}");
+    }
+
     async Task OriginShot()
     {
         DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);

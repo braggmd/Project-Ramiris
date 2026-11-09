@@ -102,7 +102,7 @@ public partial class PolarityCaster
         if (effect == CastMap.Effect.DrawHeavyLift) { BeginLift(c, strong: true); return; }
         if (effect == CastMap.Effect.AquaHeal) { ApplyAquaHeal(c); return; }
         if (effect == CastMap.Effect.AquaWall) { PlaceAquaWall(c); return; }
-        if (effect == CastMap.Effect.FrostBurst) { FrostArea(c, heavy: false); return; }
+        if (effect == CastMap.Effect.FrostBurst) { StartColdWave(c); return; }
         if (effect == CastMap.Effect.DeepFreeze) { FrostMist.Spawn(World, c.End, LiveTuning.Get("hoarfrost.deep_radius", Constants.HoarfrostDeepRadius), _owner); Say($"FROST MIST r {LiveTuning.Get("hoarfrost.deep_radius", Constants.HoarfrostDeepRadius):0.0} m, aim {c.From.DistanceTo(c.End):0} m (cost {c.Cost:0.0})"); LastComboRadius = LiveTuning.Get("hoarfrost.deep_radius", Constants.HoarfrostDeepRadius); return; }
         if (effect == CastMap.Effect.VoltArc) { VoltArea(c, heavy: false); return; }
         if (effect == CastMap.Effect.VoltSurge) { VoltArea(c, heavy: true); return; }
@@ -356,12 +356,14 @@ public partial class PolarityCaster
     }
 
     public bool FlameActive => _flameOn;
+    public bool FlameSpent => _flameSpent;
+    public bool FlameCold => _flameCold;
     public float FlameTime => _flameT;
     public float PyreBallScale(Hand hand) => _pyreBall[(int)hand] != null && _pyreBall[(int)hand].Visible ? _pyreBall[(int)hand].Scale.X : 0f;
     public int LastSplashed { get; private set; }
     readonly MeshInstance3D[] _pyreBall = new MeshInstance3D[2];
     MeshInstance3D _flameBeam;
-    bool _flameOn, _flameSpent;
+    bool _flameOn, _flameSpent, _flameCold;
     Hand _flameHand;
     float _flameT, _flameTick;
 
@@ -378,7 +380,9 @@ public partial class PolarityCaster
     {
         int i = (int)hand;
         var h = H(hand);
-        bool show = held && h.Charging && CastPower(hand) == Polarity.Thermal && h.Charge < 0.995f && !(_flameOn && _flameHand == hand);
+        var power = CastPower(hand);
+        bool essence = power == Polarity.Thermal || power == Polarity.Kinetic;
+        bool show = held && h.Charging && essence && h.Charge < 0.995f && !(_flameOn && _flameHand == hand);
         var ball = _pyreBall[i];
         if (!show) { if (ball != null) ball.Visible = false; return; }
         if (ball == null)
@@ -393,6 +397,7 @@ public partial class PolarityCaster
             _pyreBall[i] = ball;
         }
         ball.Visible = true;
+        ball.MaterialOverride = PolarityFx.Glow(PolarityVisuals.Color(power), 2.2f, 0.85f);
         float s = Mathf.Lerp(0.18f, 0.95f, Mathf.Clamp(h.Charge, 0f, 1f));
         ball.Scale = Vector3.One * s;
         var fwd = -_owner.GlobalBasis.Z;
@@ -405,13 +410,15 @@ public partial class PolarityCaster
         {
             if (_flameOn || _flameSpent || !held) return;
             var h = H(hand);
-            if (!h.Charging || CastPower(hand) != Polarity.Thermal || h.Charge < 0.995f) return;
+            var power = CastPower(hand);
+            if (!h.Charging || (power != Polarity.Thermal && power != Polarity.Kinetic) || h.Charge < 0.995f) return;
             _flameOn = true;
+            _flameCold = power == Polarity.Kinetic;
             _flameHand = hand;
             _flameT = 0f;
             _flameTick = 0f;
-            LastComboName = "Flamethrower";
-            Say("FLAMETHROWER");
+            LastComboName = _flameCold ? "Frost thrower" : "Flamethrower";
+            Say(_flameCold ? "FROST THROWER" : "FLAMETHROWER");
         }
         Arm(Hand.Left, leftHeld);
         Arm(Hand.Right, rightHeld);
@@ -419,7 +426,8 @@ public partial class PolarityCaster
 
     void TickFlame(float d, bool held)
     {
-        float limit = LiveTuning.Get("pyre.flame_seconds", Constants.PyreFlameSeconds);
+        string stem = _flameCold ? "hoarfrost" : "pyre";
+        float limit = LiveTuning.Get(stem + ".flame_seconds", _flameCold ? Constants.HoarfrostFlameSeconds : Constants.PyreFlameSeconds);
         if (!held)
         {
             _flameSpent = false;
@@ -431,18 +439,18 @@ public partial class PolarityCaster
             StopFlame(true);
             return;
         }
-        float pct = LiveTuning.Get("pyre.flame_pool_percent", Constants.PyreFlamePoolPercent);
+        float pct = LiveTuning.Get(stem + ".flame_pool_percent", _flameCold ? Constants.HoarfrostFlamePoolPercent : Constants.PyreFlamePoolPercent);
         if (!DebugSettings.UnlimitedPowers && !_energy.TrySpendEnergy(Constants.EnergyMax * (pct / 100f) * d))
         {
             StopFlame();
-            Say("Flamethrower stops. Not enough Ramiris.");
+            Say(_flameCold ? "Frost thrower stops. Not enough Ramiris." : "Flamethrower stops. Not enough Ramiris.");
             return;
         }
         _flameT += d;
         _flameTick -= d;
         var from = HandPos(_flameHand);
         var dir = LookFromEye(1f, assistLock: false).Dir;
-        float range = LiveTuning.Get("pyre.flame_range", Constants.PyreFlameRange);
+        float range = LiveTuning.Get(stem + ".flame_range", _flameCold ? Constants.HoarfrostFlameRange : Constants.PyreFlameRange);
         var to = from + dir * range;
         var space = _owner.GetWorld3D()?.DirectSpaceState;
         if (space != null)
@@ -454,8 +462,8 @@ public partial class PolarityCaster
         }
         ShowFlameBeam(from, to);
         if (_flameTick > 0f) return;
-        _flameTick = LiveTuning.Get("pyre.flame_tick", Constants.PyreFlameTick);
-        float dmg = ScalePower(LiveTuning.Get("pyre.flame_damage", Constants.PyreFlameDamage));
+        _flameTick = LiveTuning.Get(stem + ".flame_tick", _flameCold ? Constants.HoarfrostFlameTick : Constants.PyreFlameTick);
+        float dmg = ScalePower(LiveTuning.Get(stem + ".flame_damage", _flameCold ? Constants.HoarfrostFlameDamage : Constants.PyreFlameDamage));
         foreach (var host in StatusHost.All.ToArray())
         {
             if (!GodotObject.IsInstanceValid(host) || host.Body == null || host.Body == _owner) continue;
@@ -463,7 +471,8 @@ public partial class PolarityCaster
             if (DistanceToSegment(p, from, to) > 0.8f) continue;
             if (!SegmentClear(from, p)) continue;
             HealthComponent.FindOn(host.Body)?.Damage(dmg, _owner);
-            if (host.Profile.Flammable) host.Apply(StatusIds.HeatWrite);
+            if (_flameCold) host.AbsorbCold(0.35f, 1f);
+            else if (host.Profile.Flammable) host.Apply(StatusIds.HeatWrite);
             LastTarget = host.Body;
         }
     }
@@ -475,12 +484,13 @@ public partial class PolarityCaster
             _flameBeam = new MeshInstance3D
             {
                 Mesh = new BoxMesh { Size = Vector3.One },
-                MaterialOverride = PolarityFx.Glow(PolarityVisuals.Color(Polarity.Thermal), 1.6f, 1f),
+                MaterialOverride = PolarityFx.Glow(PolarityVisuals.Color(_flameCold ? Polarity.Kinetic : Polarity.Thermal), 1.6f, 1f),
                 TopLevel = true,
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
             };
             AddChild(_flameBeam);
         }
+        _flameBeam.MaterialOverride = PolarityFx.Glow(PolarityVisuals.Color(_flameCold ? Polarity.Kinetic : Polarity.Thermal), 1.6f, 1f);
         var delta = to - from;
         float len = Mathf.Max(0.2f, delta.Length());
         _flameBeam.Visible = true;
@@ -499,28 +509,37 @@ public partial class PolarityCaster
         foreach (var ball in _pyreBall) if (ball != null) ball.Visible = false;
     }
 
-    void LaunchPyreFireball(HandState h, float potency, float bar)
+    void LaunchEssence(HandState h, float potency, float bar, bool cold)
     {
-        if (!Spend(Polarity.Thermal, potency)) return;
+        var power = cold ? Polarity.Kinetic : Polarity.Thermal;
+        if (!Spend(power, potency)) return;
         CastsFired++;
-        CastsByPolarity[Polarity.Thermal]++;
-        var aim = Aim(potency, RangeOf(Polarity.Thermal));
-        var impact = new PyreShot { Charge = potency, Bar = bar, Point = aim.End, OwnerBody = _owner, Source = this };
+        CastsByPolarity[power]++;
+        var aim = Aim(potency, RangeOf(power));
+        if (aim.Hit && IsInsideTree())
+        {
+            if (Remiris.AI.BreakableLamp.HitCollider(aim.Collider, GetTree(), "power")) LampBreaks++;
+            else LampBreaks += Remiris.AI.BreakableLamp.HitInRadius(aim.End, Constants.PowerLampBreakRadius, GetTree(), "power");
+        }
+        var impact = new PyreShot { Charge = potency, Bar = bar, Cold = cold, Point = aim.End, OwnerBody = _owner, Source = this };
         DeliverFireball(impact, aim.Collider as Node, aim.Normal);
-        float speed = LiveTuning.Get("pyre.fireball_speed", Constants.PyreFireballSpeed);
+        OnCast?.Invoke(power, potency, aim.End, aim.Normal, aim.Hit);
+        string speedKey = cold ? "hoarfrost.shard_speed" : "pyre.fireball_speed";
+        float speed = LiveTuning.Get(speedKey, cold ? Constants.HoarfrostShardSpeed : Constants.PyreFireballSpeed);
         var visual = new PyreShot
         {
             Charge = bar,
             Bar = bar,
+            Cold = cold,
             VisualOnly = true,
             OwnerBody = _owner,
             Velocity = aim.Dir * speed,
-            Range = RangeOf(Polarity.Thermal),
+            Range = RangeOf(power),
             TopLevel = true,
         };
         World.AddChild(visual);
         visual.GlobalPosition = HandPos(h.Hand) + aim.Dir * 0.6f;
-        LastComboName = "Pyre fireball";
+        LastComboName = cold ? "Ice shard" : "Pyre fireball";
         LastHand = h.Hand;
     }
 
@@ -530,29 +549,51 @@ public partial class PolarityCaster
         LastHitPoint = at;
         LastTarget = hit as Node3D;
         var ctx = new Ctx { From = at - shot.Velocity.Normalized(), Dir = shot.Velocity.Normalized(), End = at, Normal = normal, Collider = hit, Hit = hit != null, Charge = shot.Charge };
-        float impact = ApplyPyreImpact(ctx);
+        float impact = shot.Cold ? ApplyShardImpact(ctx) : ApplyPyreImpact(ctx);
         var host = StatusHost.FindOn(hit);
-        if (host != null) host.Apply(StatusIds.HeatWrite, Steps(shot.Charge));
-        DryMud(at, LiveTuning.AquaSprayRadius);
+        if (host != null)
+        {
+            if (!shot.Cold) host.Apply(StatusIds.HeatWrite, Steps(shot.Charge));
+        }
+        if (!shot.Cold) DryMud(at, LiveTuning.AquaSprayRadius);
         LastSplashed = 0;
-        float gate = LiveTuning.Get("pyre.splash_charge", Constants.PyreSplashCharge);
-        float splashR = LiveTuning.Get("pyre.splash_radius", Constants.PyreSplashRadius);
+        string stem = shot.Cold ? "hoarfrost" : "pyre";
+        float gate = LiveTuning.Get(stem + ".splash_charge", shot.Cold ? Constants.HoarfrostSplashCharge : Constants.PyreSplashCharge);
+        float splashR = LiveTuning.Get(stem + ".splash_radius", shot.Cold ? Constants.HoarfrostSplashRadius : Constants.PyreSplashRadius);
         float splashCharge = shot.Bar > 0f ? shot.Bar : shot.Charge;
         LastComboRadius = splashCharge > gate ? splashR : 0f;
         if (splashCharge > gate)
         {
-            float splash = ScalePower(LiveTuning.Get("pyre.splash_damage", Constants.PyreSplashDamage));
+            float splash = ScalePower(LiveTuning.Get(stem + ".splash_damage", shot.Cold ? Constants.HoarfrostSplashDamage : Constants.PyreSplashDamage));
             foreach (var other in StatusHost.All.ToArray())
             {
                 if (!GodotObject.IsInstanceValid(other) || other.Body == null || other.Body == _owner || other.Body == hit) continue;
                 if (other.Body.GlobalPosition.DistanceTo(at) > splashR) continue;
                 HealthComponent.FindOn(other.Body)?.Damage(splash, _owner);
-                if (other.Profile.Flammable) other.Apply(StatusIds.HeatWrite);
+                if (shot.Cold) other.AbsorbCold(0.35f, 1f);
+                else if (other.Profile.Flammable) other.Apply(StatusIds.HeatWrite);
                 LastSplashed++;
             }
         }
-        PolarityFx.Burst(World, at, Polarity.Thermal, false, 0.8f + shot.Charge);
-        Say($"PYRE FIREBALL hit {impact:0} splash {LastSplashed}");
+        PolarityFx.Burst(World, at, shot.Cold ? Polarity.Kinetic : Polarity.Thermal, false, 0.8f + shot.Charge);
+        if (shot.Cold) Frost(ctx);
+        else Say($"PYRE FIREBALL hit {impact:0} splash {LastSplashed}");
+    }
+
+    float ApplyShardImpact(Ctx c)
+    {
+        LastImpactDamage = 0f;
+        if (c.Collider is not Node n || n == _owner) return 0f;
+        var host = c.Host;
+        if (host != null && host.IsAlly) return 0f;
+        var hp = host != null ? HealthComponent.FindOn(host.Body) : HealthComponent.FindOn(n);
+        if (hp == null || hp.IsDead) return 0f;
+        float a = LiveTuning.Get("hoarfrost.impact_min", Constants.HoarfrostImpactMin);
+        float b = LiveTuning.Get("hoarfrost.impact_max", Constants.HoarfrostImpactMax);
+        float dmg = ScalePower(Mathf.Lerp(a, b, Mathf.Clamp(c.Charge, 0f, 1f)));
+        hp.Damage(dmg, _owner);
+        LastImpactDamage = dmg;
+        return dmg;
     }
 
     static float DistanceToSegment(Vector3 p, Vector3 a, Vector3 b)
@@ -579,6 +620,15 @@ public partial class PolarityCaster
         LastComboRadius = radius;
         HeatWave.Spawn(World, c.End, radius);
         Say($"RANGE HEAT r {radius:0.0} m (cost {c.Cost:0.0})");
+    }
+
+    void StartColdWave(Ctx c)
+    {
+        float radius = LiveTuning.Get("hoarfrost.cold_radius", Constants.HoarfrostColdRadius);
+        LastComboRadius = radius;
+        LastComboName = "Range cold";
+        HeatWave.SpawnCold(World, c.End, radius);
+        Say($"RANGE COLD r {radius:0.0} m (cost {c.Cost:0.0})");
     }
 
     void StartMiniNuke(Ctx c)

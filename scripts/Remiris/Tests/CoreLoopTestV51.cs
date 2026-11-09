@@ -96,6 +96,8 @@ public partial class CoreLoopTest
             foreach (var d in new[] { dD, dE, ally }) await WaitAlive(d);
             Home(dD, homeD); Home(dE, homeE); Home(ally, homeA);
             dD.Health.Heal(1000); dE.Health.Heal(1000); hD.ClearAll(); hE.ClearAll();
+            foreach (var w in Remiris.Field.HeatWave.All.ToArray())
+                if (GodotObject.IsInstanceValid(w)) w.QueueFree();
             P.Energy.DebugRefill(); P.Health.Heal(1000);
             await Frames(3);
         }
@@ -138,14 +140,14 @@ public partial class CoreLoopTest
         await Frames(80);
         Input.ActionRelease(InputActions.HandRight);
         await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 6);
-        bool frostOwn = c.LastComboName == "Frost burst" && c.LastSyncHeldPower == Polarity.Kinetic
+        bool frostOwn = c.LastComboName == "Range cold" && c.LastSyncHeldPower == Polarity.Kinetic
                         && c.PendingCasts == pending0 && c.DualCasts == dual0 + 1
                         && c.LastZone == zoneBefore && !hD.Has(StatusIds.Shrouded)
                         && !c.LastMessage.Contains("MIST") && !c.LastMessage.Contains("THERMAL");
         Input.ActionRelease(InputActions.HandLeft);
         await Frames(4);
         Check(tableThermal && frostOwn,
-            "v7.3 Hoarfrost held with Pyre uses the provisional frost burst. Mist cloud and the thermal explosion stay in the table only",
+            "v7.3 Hoarfrost held with Pyre uses the cold wave. Mist cloud and the thermal explosion stay in the table only",
             $"table={tableThermal} name={c.LastComboName} held={c.LastSyncHeldPower} hp={dD.Health.Current:0}", "powers");
 
         await ResetYard();

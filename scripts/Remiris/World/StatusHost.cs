@@ -29,8 +29,10 @@ public partial class StatusHost : Node
     /// <summary>0 is ambient, 1 is as hot as this material gets. PROTOTYPE.</summary>
     public float Heat { get; private set; }
     public bool Expanded { get; private set; }
+    public bool Contracted { get; private set; }
     public string ThermalText => $"{20f + Heat * 880f:0} C";
     public static event Action<StatusHost> OnExpanded;
+    public static event Action<StatusHost> OnContracted;
     bool _ignited;
 
     public class Entry { public int Stacks; public float Remaining; public bool Permanent; }
@@ -152,15 +154,52 @@ public partial class StatusHost : Node
     {
         var t = MaterialProfiles.Thermal(Material);
         Heat = Mathf.Min(1f, Heat + (t.Conductivity / Mathf.Max(0.05f, t.Capacity)) * rate * d);
+        NoteThermal(t);
+    }
+
+    /// <summary>The same conductivity and capacity, toward cold. Heat and cold share one signed temperature, so they offset.</summary>
+    public void AbsorbCold(float d, float rate)
+    {
+        var t = MaterialProfiles.Thermal(Material);
+        Heat = Mathf.Max(-1f, Heat - (t.Conductivity / Mathf.Max(0.05f, t.Capacity)) * rate * d);
+        NoteThermal(t);
+    }
+
+    void NoteThermal(MaterialProfiles.ThermalTraits t)
+    {
         if (!_ignited && t.IgniteAt >= 0f && Heat >= t.IgniteAt && Profile.Flammable)
         {
             _ignited = true;
             for (int i = 0; i < 6 && !Has(StatusIds.Burn); i++) Apply(StatusIds.HeatWrite);
         }
+        if (Heat < 0f && Has(StatusIds.Burn))
+        {
+            _ignited = false;
+            Remove(StatusIds.Burn);
+        }
         if (!Expanded && t.ExpandAt >= 0f && Heat >= t.ExpandAt)
         {
             Expanded = true;
             OnExpanded?.Invoke(this);
+        }
+        float freezeAt = LiveTuning.Get("hoarfrost.freeze_at", Constants.HoarfrostFreezeAt);
+        bool wetFreeze = Has(StatusIds.Wet) && Heat <= -freezeAt * 0.5f;
+        if (Heat <= -freezeAt || wetFreeze)
+        {
+            if (Has(StatusIds.Wet)) Remove(StatusIds.Wet);
+            if (!Has(StatusIds.Frozen)) Apply(StatusIds.Frozen);
+        }
+        else if (Heat <= -0.2f && !Has(StatusIds.Frozen) && !Has(StatusIds.Chilled))
+            Apply(StatusIds.Chilled);
+        if (Heat > -0.05f)
+        {
+            Remove(StatusIds.Frozen);
+            Remove(StatusIds.Chilled);
+        }
+        if (!Contracted && t.ExpandAt >= 0f && Heat <= -t.ExpandAt)
+        {
+            Contracted = true;
+            OnContracted?.Invoke(this);
         }
         RefreshVisuals();
     }
@@ -168,12 +207,15 @@ public partial class StatusHost : Node
     public override void _PhysicsProcess(double delta)
     {
         float d = (float)delta;
-        if (Remiris.Field.HeatWave.Heating(Body.GlobalPosition)) { }
-        else if (Heat > 0f)
+        bool hot = Remiris.Field.HeatWave.Heating(Body.GlobalPosition);
+        bool cold = Remiris.Field.HeatWave.Chilling(Body.GlobalPosition);
+        if (!hot && !cold && Mathf.Abs(Heat) > 0f)
         {
             var t = MaterialProfiles.Thermal(Material);
-            Heat = Mathf.Max(0f, Heat - t.CoolPerSecond * d);
-            if (Heat <= 0.02f) _ignited = false;
+            float step = t.CoolPerSecond * d;
+            Heat = Mathf.Abs(Heat) <= step ? 0f : Heat - Mathf.Sign(Heat) * step;
+            if (Heat < 0.15f) { _ignited = false; Remove(StatusIds.Burn); }
+            if (Heat > -0.05f) { Remove(StatusIds.Frozen); Remove(StatusIds.Chilled); }
         }
         bool changed = false;
         foreach (var (id, e) in _active.ToList())
@@ -222,7 +264,7 @@ public partial class StatusHost : Node
         if (_label == null) return;
         var ids = _active.Keys.ToList();
         _label.Text = string.Join(" ", ids.Select(i => _active[i].Stacks > 1 ? $"{i}x{_active[i].Stacks}" : i));
-        if (Heat > 0.02f) _label.Text = (_label.Text + " " + ThermalText).Trim();
+        if (Mathf.Abs(Heat) > 0.02f) _label.Text = (_label.Text + " " + ThermalText).Trim();
         _label.Modulate = ids.Count > 0 ? PolarityVisuals.Status(Dominant(ids)) : Colors.White;
         if (ids.Count > 0)
         {
