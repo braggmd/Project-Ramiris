@@ -390,6 +390,8 @@ public partial class PolarityCaster : Node
     }
 
     /// <summary>1 when the hands differ. The F3 same-power multiplier when they match, including a normal equip.</summary>
+    public void NoteHeldShieldBroke() => _heldSpent = true;
+
     public float ScalePower(float dmg)
     {
         if (SelectedFor(Hand.Left) != SelectedFor(Hand.Right)) return dmg;

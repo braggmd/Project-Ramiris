@@ -168,6 +168,13 @@ public static partial class LiveTuning
         Add("aqua.hose_range", "Aqua", "Water stream range", "m", Constants.AquaHoseRange, 2f, 24f, 0.5f, "PROTOTYPE.");
         Add("aqua.hose_push", "Aqua", "Water stream push", "m/s", Constants.AquaHosePush, 0f, 30f, 0.5f, "PROTOTYPE.");
         Add("aqua.hose_pool_percent", "Aqua", "Water stream cost", "%/s", Constants.AquaHosePoolPercent, 0f, 40f, 0.5f, "PROTOTYPE.");
+        Add("aqua.ward_send_range", "Aqua", "Shield send range", "m", Constants.AquaWardSendRange, 2f, 40f, 0.5f, "PROTOTYPE. Full dual-light release.");
+        Add("aqua.ward_targets", "Aqua", "Shields per release", "", Constants.AquaWardTargets, 1f, 6f, 1f, "PROTOTYPE. One release, this many people.");
+        Add("aqua.held_shield", "Aqua", "Held shield HP", "", Constants.AquaHeldShield, 1f, 200f, 1f, "PROTOTYPE. On the caster while the dual light is held.");
+        Add("aqua.rank.spl", "Aqua", "Rank, healing water", "", Constants.AquaRankSpl, 1f, 9f, 1f, "PROTOTYPE. Greater overwrites lesser.");
+        Add("aqua.rank.sph", "Aqua", "Rank, water stream", "", Constants.AquaRankSph, 1f, 9f, 1f, "PROTOTYPE.");
+        Add("aqua.rank.dpl", "Aqua", "Rank, water shield", "", Constants.AquaRankDpl, 1f, 9f, 1f, "PROTOTYPE.");
+        Add("aqua.rank.dph", "Aqua", "Rank, bubble dome", "", Constants.AquaRankDph, 1f, 9f, 1f, "PROTOTYPE.");
         Add("aqua.ward_life", "Aqua", "Personal bubble", "s", Constants.AquaWardLife, 0.5f, 20f, 0.1f, "PROTOTYPE. Ends at this or when the shield breaks.");
         Add("aqua.ward_shield", "Aqua", "Personal bubble HP", "", Constants.AquaWardShield, 1f, 200f, 1f, "PROTOTYPE temporary shield.");
         Add("aqua.ward_heal", "Aqua", "Personal bubble heal", "/s", Constants.AquaWardHeal, 0f, 40f, 0.5f, "PROTOTYPE.");

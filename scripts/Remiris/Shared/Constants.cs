@@ -523,6 +523,13 @@ public static class Constants
     public const float AquaHoseRange = 8f;           // PROTOTYPE m.
     public const float AquaHosePush = 9f;            // PROTOTYPE m/s. Weaker than a fire hose.
     public const float AquaHosePoolPercent = 8f;     // PROTOTYPE. Percent of the pool per second.
+    public const float AquaWardSendRange = 12f;     // PROTOTYPE m. A full dual-light release can reach allies this far.
+    public const float AquaWardTargets = 3f;        // PROTOTYPE. One release shields up to this many people.
+    public const float AquaHeldShield = 60f;        // PROTOTYPE HP. The shield that stays on the caster while the dual light is held.
+    public const float AquaRankSpl = 1f;            // PROTOTYPE. Healing water. A greater rank overwrites a lesser one.
+    public const float AquaRankSph = 2f;            // PROTOTYPE. Water stream.
+    public const float AquaRankDpl = 3f;            // PROTOTYPE. Held shield and the sent healing bubble.
+    public const float AquaRankDph = 4f;            // PROTOTYPE. Bubble dome.
     public const float AquaWardLife = 7f;            // PROTOTYPE s. Personal bubble.
     public const float AquaWardShield = 60f;         // PROTOTYPE temporary HP. Ends when this breaks or the life does.
     public const float AquaWardHeal = 8f;            // PROTOTYPE HP/s inside the personal bubble.

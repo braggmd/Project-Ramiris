@@ -8,6 +8,16 @@ using Remiris.World;
 
 namespace Remiris.Field;
 
+/// <summary>Cast ranks for Aqua shields. A greater rank replaces a lesser one. F3 can retune the order.</summary>
+public static class AquaShieldRanks
+{
+    public static int Spl => Of("aqua.rank.spl", Constants.AquaRankSpl);
+    public static int Sph => Of("aqua.rank.sph", Constants.AquaRankSph);
+    public static int Dpl => Of("aqua.rank.dpl", Constants.AquaRankDpl);
+    public static int Dph => Of("aqua.rank.dph", Constants.AquaRankDph);
+    public static int Of(string key, float fallback) => Mathf.RoundToInt(LiveTuning.Get(key, fallback));
+}
+
 /// <summary>Personal Aqua bubble. Heals over time. Ends at 7 s or when the temporary shield breaks, then splashes away.</summary>
 public partial class AquaWard : Node3D
 {
@@ -16,24 +26,57 @@ public partial class AquaWard : Node3D
     public float Age { get; private set; }
     public bool Splashed { get; private set; }
     public bool Broken { get; private set; }
+    public bool Held { get; private set; }
+    public bool Sent { get; private set; }
+    public int Rank { get; private set; }
     public Node3D HostBody { get; private set; }
+    public Node3D Caster { get; private set; }
     public float HealScale { get; private set; } = 1f;
 
     public static AquaWard On(Node body)
     {
         if (body == null) return null;
         foreach (var w in All)
-            if (GodotObject.IsInstanceValid(w) && w.HostBody == body) return w;
+            if (GodotObject.IsInstanceValid(w) && !w.Splashed && w.HostBody == body) return w;
         return null;
     }
 
-    public static AquaWard Grant(Node parent, Node3D body, float scale)
+    public static int SentBy(Node3D caster)
+    {
+        int n = 0;
+        foreach (var w in All)
+            if (GodotObject.IsInstanceValid(w) && !w.Splashed && w.Sent && w.Caster == caster) n++;
+        return n;
+    }
+
+    public static bool BlocksSend(Node3D caster, int rank)
+    {
+        foreach (var w in All)
+            if (GodotObject.IsInstanceValid(w) && !w.Splashed && w.Sent && w.Caster == caster && w.Rank >= rank)
+                return true;
+        return false;
+    }
+
+    /// <summary>Returns null when a stronger shield is already on that body.</summary>
+    public static AquaWard Grant(Node parent, Node3D body, float scale, int rank, Node3D caster, bool sent, bool held = false)
     {
         var old = On(body);
-        if (old != null && GodotObject.IsInstanceValid(old)) old.QueueFree();
-        var ward = new AquaWard { Name = "AquaWard", HostBody = body };
-        ward.Shield = LiveTuning.Get("aqua.ward_shield", Constants.AquaWardShield) * scale;
-        ward.HealScale = scale;
+        if (old != null && old.Rank > rank) return null;
+        if (old != null) old.Finish(false);
+        var ward = new AquaWard
+        {
+            Name = held ? "AquaHeldShield" : "AquaWard",
+            HostBody = body,
+            Caster = caster,
+            Rank = rank,
+            Sent = sent,
+            Held = held,
+            HealScale = scale,
+        };
+        float hp = held
+            ? LiveTuning.Get("aqua.held_shield", Constants.AquaHeldShield)
+            : LiveTuning.Get("aqua.ward_shield", Constants.AquaWardShield);
+        ward.Shield = hp * scale;
         body.AddChild(ward);
         ward.Position = Vector3.Up * 1.0f;
         return ward;
@@ -68,17 +111,22 @@ public partial class AquaWard : Node3D
     {
         float d = (float)delta;
         Age += d;
-        float life = LiveTuning.Get("aqua.ward_life", Constants.AquaWardLife);
-        float rate = LiveTuning.Get("aqua.ward_heal", Constants.AquaWardHeal);
-        HealthComponent.FindOn(HostBody)?.Heal(rate * d * HealScale);
-        if (Age >= life || Shield <= 0f) Finish(Shield <= 0f);
+        if (!Held)
+        {
+            float life = LiveTuning.Get("aqua.ward_life", Constants.AquaWardLife);
+            float rate = LiveTuning.Get("aqua.ward_heal", Constants.AquaWardHeal);
+            HealthComponent.FindOn(HostBody)?.Heal(rate * d * HealScale);
+            if (Age >= life) { Finish(false); return; }
+        }
+        if (Shield <= 0f) Finish(true);
     }
 
-    void Finish(bool broken)
+    public void Finish(bool broken)
     {
         if (Splashed) return;
         Broken = broken;
         Splashed = true;
+        if (Held && broken && HostBody is PlayerController pc) pc.Caster?.NoteHeldShieldBroke();
         var at = HostBody != null && HostBody.IsInsideTree() ? HostBody.GlobalPosition : GlobalPosition;
         var parent = GetParent()?.GetParent() ?? GetTree()?.CurrentScene;
         if (parent != null) PolarityFx.Burst(parent, at, Polarity.Aqua, false, 1.3f);
@@ -146,12 +194,22 @@ public partial class AquaDome : Node3D
             if (host.Body.GlobalPosition.DistanceTo(GlobalPosition) > Radius) continue;
             host.NeutralizeThermal();
             HealthComponent.FindOn(host.Body)?.Heal(heal);
+            OverwriteLesser(host.Body);
             if (!host.IsAlly && host.Body is not PlayerController) Eject(host.Body);
         }
         var player = GetTree()?.GetFirstNodeInGroup("player") as PlayerController;
         if (player != null && player.GlobalPosition.DistanceTo(GlobalPosition) <= Radius)
+        {
             player.Health?.Heal(heal);
+            OverwriteLesser(player);
+        }
         if (_age >= life) Finish();
+    }
+
+    void OverwriteLesser(Node3D body)
+    {
+        var ward = AquaWard.On(body);
+        if (ward != null && ward.Rank < AquaShieldRanks.Dph) ward.Finish(false);
     }
 
     void Eject(Node3D body)
@@ -173,7 +231,8 @@ public partial class AquaDome : Node3D
         if (LiveTuning.Get("aqua.dome_becomes_ward", Constants.AquaDomeBecomesWard) >= 0.5f)
         {
             var player = GetTree()?.GetFirstNodeInGroup("player") as Node3D;
-            if (player != null && parent != null) AquaWard.Grant(parent, player, HealScale);
+            if (player != null && parent != null)
+                AquaWard.Grant(parent, player, HealScale, AquaShieldRanks.Dph, player, sent: false);
         }
         if (parent != null) PolarityFx.Burst(parent, at, Polarity.Aqua, false, 2f);
         QueueFree();

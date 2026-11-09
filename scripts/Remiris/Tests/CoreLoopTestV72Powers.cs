@@ -229,16 +229,20 @@ public partial class CoreLoopTest
         await Cast(30);
         bool noShot = c.CastsFired == casts && c.LastComboName == "Healing water" && !c.FlameActive && AquaWall.All.Count == walls;
         if (P.Lock.Locked) P.Lock.Toggle();
-        await HoldDual(18);
-        var self = AquaWard.On(P);
-        bool selfWard = c.LastComboName == "Water shield" && self != null && c.LastMessage.Contains("on you") && AquaWall.All.Count == walls;
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(20);
+        bool held = c.AquaHeldOn && AquaWard.On(P) is { Held: true } && AquaWard.SentBy(P) == 0;
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 6);
+        bool early = c.LastComboName == "Water shield" && c.LastMessage.Contains("ends") && !c.LastMessage.Contains("on you")
+                     && AquaWard.On(P) == null && AquaWard.SentBy(P) == 0 && AquaWall.All.Count == walls;
         Input.ActionRelease(InputActions.HandLeft);
         ReleaseAll();
-        if (self != null && GodotObject.IsInstanceValid(self)) self.QueueFree();
         await Frames(2);
-        Check(noShot && selfWard,
-            "v7.4 Aqua single releases no projectile. With nobody locked, the water shield goes on you. The cast does not build a water wall",
-            $"shot={noShot} self={selfWard} name={c.LastComboName} msg={c.LastMessage} casts={c.CastsFired}/{casts}", "powers");
+        Check(noShot && held && early,
+            "v7.4 Aqua single releases no projectile. A short dual light holds a shield on you and sends nothing when let go",
+            $"shot={noShot} held={held} early={early} name={c.LastComboName} msg={c.LastMessage} casts={c.CastsFired}/{casts}", "powers");
     }
 
     async Task HoldDual(int frames)

@@ -210,12 +210,12 @@ public partial class ScreenshotDirector
         P.Lock.Acquire();
         Input.ActionPress(InputActions.HandLeft);
         Input.ActionPress(InputActions.HandRight);
-        await Frames(16);
+        for (int i = 0; i < 24; i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+        cam.GlobalPosition = new Vector3(3.2f, 1.55f, -38.5f);
+        cam.LookAt(P.GlobalPosition + Vector3.Up * 0.9f, Vector3.Up);
+        SaveShot("v74_aqua_ward.png");
         Input.ActionRelease(InputActions.HandRight);
         await Frames(14);
-        cam.GlobalPosition = new Vector3(3.2f, 1.55f, -38.5f);
-        cam.LookAt(ally.GlobalPosition + Vector3.Up * 0.9f, Vector3.Up);
-        SaveShot("v74_aqua_ward.png");
         Input.ActionRelease(InputActions.HandLeft);
         P.Caster.AbortCast();
         await Frames(8);

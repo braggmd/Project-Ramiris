@@ -974,12 +974,31 @@ public partial class CoreLoopTest
         Input.ActionRelease(InputActions.HandRight);
         ReleaseAll();
         await Frames(4);
-        await HoldDual(16);
+        var near = MakeDummy("AquaNear", P.GlobalPosition + new Vector3(2.2f, 0f, 0.4f), 60f);
+        near.AddToGroup("ally");
+        near.Freeze = true;
+        var mid = MakeDummy("AquaMid", P.GlobalPosition + new Vector3(-2.4f, 0f, 3.2f), 60f);
+        mid.AddToGroup("ally");
+        mid.Freeze = true;
+        var far = MakeDummy("AquaFarShield", P.GlobalPosition + new Vector3(0.6f, 0f, 9.5f), 60f);
+        far.AddToGroup("ally");
+        far.Freeze = true;
+        await Frames(2);
+        LiveTuning.Set("cast.dual_heavy_pool", 6f, "test");
+        AquaWard.Grant(_main, near, 1f, AquaShieldRanks.Spl, P, sent: true);
+        await HoldDual(170);
         var ward = AquaWard.On(ally);
+        var nearWard = AquaWard.On(near);
+        var midWard = AquaWard.On(mid);
         float shield = ward != null ? ward.Shield : -1f;
         float expect = Constants.AquaWardShield * LiveTuning.Get("power.dual_damage", Constants.DualPowerDamage);
-        bool granted = c.LastComboName == "Water shield" && ward != null && P.Lock.Target == ally
-                       && Mathf.IsEqualApprox(shield, expect, 0.6f);
+        bool granted = c.LastComboName == "Water shield" && c.LastSentShields == 3 && ward != null && nearWard != null && midWard != null
+                       && AquaWard.On(far) == null && AquaWard.On(P) == null
+                       && ward.Rank == AquaShieldRanks.Dpl && nearWard.Rank == AquaShieldRanks.Dpl
+                       && P.Lock.Target == ally && Mathf.IsEqualApprox(shield, expect, 0.6f);
+        int beforeSecond = AquaWard.SentBy(P);
+        await HoldDual(170);
+        bool waiting = c.ShieldSendBlocked && c.LastSentShields == 0 && AquaWard.SentBy(P) == beforeSecond && AquaWard.On(far) == null;
         Input.ActionRelease(InputActions.HandLeft);
         ReleaseAll();
         ally.Health.SetCurrent(70f);
@@ -987,24 +1006,37 @@ public partial class CoreLoopTest
         float chip = ally.Health.Damage(30f, P);
         bool soakedHit = ward != null && chip == 0f && ally.Health.Current == hp0 && ward.Shield < shield - 20f && !ward.Splashed;
         float broke = ally.Health.Damage(90f, P);
-        bool splash = broke == 0f && ally.Health.Current == hp0 && ward.Broken && ward.Splashed;
+        bool splash = broke == 0f && ally.Health.Current == hp0 && GodotObject.IsInstanceValid(ward) && ward.Broken && ward.Splashed;
         await Frames(2);
         bool gone = AquaWard.On(ally) == null;
-
-        P.Lock.Release("aqua");
-        await HoldDual(16);
+        var greater = AquaWard.Grant(_main, ally, 1f, AquaShieldRanks.Dph, P, sent: true);
+        await HoldDual(170);
+        bool kept = c.ShieldSendBlocked && AquaWard.On(ally) == greater && greater.Rank == AquaShieldRanks.Dph;
+        greater.QueueFree();
+        await Frames(3);
+        await HoldDual(170);
         var timed = AquaWard.On(ally);
-        Input.ActionRelease(InputActions.HandLeft);
-        ReleaseAll();
-        await Frames(360);
-        bool holding = timed != null && GodotObject.IsInstanceValid(timed) && !timed.Splashed && timed.Age < 7f && timed.Age > 5f;
+        bool again = !c.ShieldSendBlocked && c.LastSentShields > 0 && timed != null && timed.Rank == AquaShieldRanks.Dpl;
+        await Frames(330);
+        bool holding = timed != null && GodotObject.IsInstanceValid(timed) && !timed.Splashed && timed.Age > 5f && timed.Age < 7.2f;
         await Frames(120);
-        bool ended = timed == null || !GodotObject.IsInstanceValid(timed) || timed.Splashed;
-        Check(allyFirst && npcSecond && granted && soakedHit && splash && gone && holding && ended,
-            "v7.4 Aqua lock prefers an ally, then an NPC. The water shield heals, stops at 7 s or 60 shield HP, and splashes when it ends",
-            $"allyFirst={allyFirst} npc={npcSecond} magnet={P.Lock.NpcMagnet:0.00} shield={shield:0.0}/{expect:0.0} hit={soakedHit} splash={splash} gone={gone} hold={holding} age={timed?.Age:0.00} end={ended}", "powers");
+        bool ended = AquaWard.SentBy(P) == 0;
+        foreach (var w in AquaWard.All.ToArray()) if (GodotObject.IsInstanceValid(w)) w.QueueFree();
+        await Frames(2);
+        AquaBubble.Sync(P, true);
+        int bubbles = AquaBubble.Live != null ? AquaBubble.Live.Impacts : -1;
+        float embHit = P.Health.Damage(12f, npc);
+        bool embodiment = AquaBubble.Live != null && AquaBubble.Live.Impacts == bubbles + 1 && embHit == 0f;
+        AquaBubble.Sync(P, false);
+        near.QueueFree();
+        mid.QueueFree();
+        far.QueueFree();
+        Check(allyFirst && npcSecond && granted && waiting && soakedHit && splash && gone && holding && ended && kept && again && embodiment,
+            "v7.4 A full dual light sends up to three shields, allies first, and waits until they finish. A short release does not. A greater shield is kept. The embodiment bubble still blocks",
+            $"allyFirst={allyFirst} npc={npcSecond} sent={c.LastSentShields} shield={shield:0.0}/{expect:0.0} name={c.LastComboName} pool={c.LastPooledSeconds:0.00} msg={c.LastMessage} wait={waiting} hit={soakedHit} splash={splash} gone={gone} hold={holding} end={ended} kept={kept} again={again} emb={embodiment}", "powers");
 
         foreach (var w in AquaWard.All.ToArray()) if (GodotObject.IsInstanceValid(w)) w.QueueFree();
+        LiveTuning.Set("cast.dual_heavy_pool", Constants.DualHeavyPool, "test");
         await AimFrom(new Vector3(40f, 0.05f, -110f), new Vector3(40f, 1.2f, -100f));
         c.SetHands(Polarity.Aqua, Polarity.Aqua);
         int walls = AquaWall.All.Count;
@@ -1020,6 +1052,7 @@ public partial class CoreLoopTest
             return;
         }
         bool placed = c.LastComboName == "Bubble dome" && Mathf.IsEqualApprox(dome.Radius, 8f, 0.05f) && AquaWall.All.Count == walls;
+        var lesser = AquaWard.Grant(_main, ally, 1f, AquaShieldRanks.Dpl, P, sent: true);
         ally.GlobalPosition = dome.GlobalPosition + new Vector3(2f, 0f, 0f);
         npc.GlobalPosition = dome.GlobalPosition + new Vector3(-1.2f, 0.4f, 0f);
         var allyHost = StatusHost.FindOn(ally);
@@ -1038,7 +1071,8 @@ public partial class CoreLoopTest
         float allyIn = ally.GlobalPosition.DistanceTo(allySpot);
         float healedTo = 0f;
         float playerIn = P.GlobalPosition.DistanceTo(dome.GlobalPosition);
-        bool blocked = placed && foeOut > dome.Radius - 0.05f && dome.Ejected > 0
+        bool overwritten = lesser == null || !GodotObject.IsInstanceValid(lesser) || lesser.Splashed || AquaWard.On(ally) == null;
+        bool blocked = placed && overwritten && foeOut > dome.Radius - 0.05f && dome.Ejected > 0
                        && allyIn < 2f && playerIn < dome.Radius - 0.5f;
         bool calmed = !allyHost.Has(StatusIds.Burn) && !allyHost.Has(StatusIds.Frozen) && !npcHost.Has(StatusIds.Chilled)
                       && Mathf.Abs(allyHost.Heat) < 0.05f && Mathf.Abs(npcHost.Heat) < 0.05f;

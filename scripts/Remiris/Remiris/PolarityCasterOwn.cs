@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 using Remiris.AI;
 using Remiris.Characters;
@@ -128,29 +129,94 @@ public partial class PolarityCaster
         ApplyAquaHeal(c);
     }
 
-    /// <summary>Personal bubble on the locked ally, else the nearest ally, else a locked NPC, else the caster.</summary>
+    public int LastSentShields { get; private set; }
+    public bool ShieldSendBlocked { get; private set; }
+
+    /// <summary>
+    /// Early release only drops the held shield. A full light dual sends bubbles.
+    /// Locked allies in range, then the nearest allies, then locked NPCs, then the nearest NPCs. Never the caster. Up to three.
+    /// </summary>
     void ApplyAquaHeal(Ctx c)
     {
-        float scale = ScalePower(1f);
-        var target = PickWardTarget();
-        LastTarget = target;
         LastComboName = "Water shield";
-        var ward = AquaWard.Grant((Node)World, target, scale);
-        LastComboRadius = ward.Shield;
-        Say(target == _owner ? "WATER SHIELD on you" : $"WATER SHIELD on {target.Name}");
+        // The next step past a full light dual is the dome, so "100%" is the top of the light pool.
+        if (c.Charge < 0.96f)
+        {
+            LastSentShields = 0;
+            ShieldSendBlocked = false;
+            Say("WATER SHIELD ends");
+            return;
+        }
+        int rank = AquaShieldRanks.Dpl;
+        if (AquaWard.BlocksSend(_owner, rank))
+        {
+            LastSentShields = 0;
+            ShieldSendBlocked = true;
+            Say("WATER SHIELD waits");
+            return;
+        }
+        ShieldSendBlocked = false;
+        float scale = ScalePower(1f);
+        int max = Mathf.Max(1, Mathf.RoundToInt(LiveTuning.Get("aqua.ward_targets", Constants.AquaWardTargets)));
+        int sent = 0;
+        Node3D first = null;
+        var named = new List<string>();
+        foreach (var target in PickWardTargets())
+        {
+            if (sent >= max) break;
+            var ward = AquaWard.Grant((Node)World, target, scale, rank, _owner, sent: true);
+            if (ward == null) continue;
+            sent++;
+            named.Add(target.Name);
+            first ??= target;
+            LastComboRadius = ward.Shield;
+        }
+        LastSentShields = sent;
+        LastTarget = first;
+        Say(sent == 0 ? "WATER SHIELD finds nobody" : "WATER SHIELD on " + string.Join(", ", named));
     }
 
-    Node3D PickWardTarget()
+    List<Node3D> PickWardTargets()
     {
-        if (_owner is PlayerController pc && pc.Lock.Locked)
+        float range = LiveTuning.Get("aqua.ward_send_range", Constants.AquaWardSendRange);
+        var picked = new List<Node3D>();
+        bool Near(Node3D body)
         {
-            var locked = pc.Lock.Target;
-            if (StatusHost.FindOn(locked)?.IsAlly == true) return locked;
+            if (body == null || body == _owner || picked.Contains(body)) return false;
+            if (FlatDist(_owner.GlobalPosition, body.GlobalPosition) > range) return false;
+            return HealthComponent.FindOn(body) is { IsDead: false };
         }
-        var ally = NearestBody(true, 14f);
-        if (ally != null) return ally;
-        if (_owner is PlayerController pc2 && pc2.Lock.Locked) return pc2.Lock.Target;
-        return NearestBody(false, 14f) ?? _owner;
+        void Take(Node3D body)
+        {
+            if (!Near(body)) return;
+            picked.Add(body);
+        }
+        if (_owner is PlayerController pc)
+            foreach (var t in pc.Lock.Targets)
+                if (StatusHost.FindOn(t)?.IsAlly == true) Take(t);
+        foreach (var body in BodiesInRange(true, range)) Take(body);
+        if (_owner is PlayerController pc2)
+            foreach (var t in pc2.Lock.Targets)
+                if (StatusHost.FindOn(t)?.IsAlly != true) Take(t);
+        foreach (var body in BodiesInRange(false, range)) Take(body);
+        return picked;
+    }
+
+    List<Node3D> BodiesInRange(bool ally, float range)
+    {
+        var found = new List<(Node3D body, float d)>();
+        foreach (var host in StatusHost.All.ToArray())
+        {
+            if (!GodotObject.IsInstanceValid(host) || host.Body == null || host.Body == _owner) continue;
+            if (host.IsAlly != ally) continue;
+            if (HealthComponent.FindOn(host.Body) is not { IsDead: false }) continue;
+            float d = FlatDist(_owner.GlobalPosition, host.Body.GlobalPosition);
+            if (d <= range) found.Add((host.Body, d));
+        }
+        found.Sort((a, b) => a.d.CompareTo(b.d));
+        var list = new List<Node3D>();
+        foreach (var item in found) list.Add(item.body);
+        return list;
     }
 
     Node3D NearestBody(bool ally, float range)
@@ -384,6 +450,8 @@ public partial class PolarityCaster
     public Node3D LastHealTarget { get; private set; }
     public float AquaPull { get; private set; }
     public bool AquaGlowOn { get; private set; }
+    public bool AquaHeldOn { get; private set; }
+    bool _heldSpent;
     public float SecondsSinceAllyHeal => _clock - _lastAllyHeal;
     readonly MeshInstance3D[] _aquaGlow = new MeshInstance3D[2];
     Hand _flameHand;
@@ -707,7 +775,23 @@ public partial class PolarityCaster
         bool cling = leftHeld && rightHeld
             && CastPower(Hand.Left) == Polarity.Aqua && CastPower(Hand.Right) == Polarity.Aqua
             && H(Hand.Left).Charging && H(Hand.Right).Charging;
-        ShowCling(cling);
+        if (!leftHeld && !rightHeld) _heldSpent = false;
+        HoldShield(cling);
+    }
+
+    void HoldShield(bool on)
+    {
+        var live = AquaWard.On(_owner);
+        if (!on)
+        {
+            if (live != null && live.Held) live.Finish(false);
+            AquaHeldOn = false;
+            return;
+        }
+        if (_heldSpent) { AquaHeldOn = false; return; }
+        if (live != null && live.Held) { AquaHeldOn = true; return; }
+        var ward = AquaWard.Grant((Node)World, _owner, ScalePower(1f), AquaShieldRanks.Dpl, _owner, sent: false, held: true);
+        AquaHeldOn = ward != null;
     }
 
     void GlowHand(Hand hand, bool held)
@@ -774,30 +858,6 @@ public partial class PolarityCaster
         if (_owner is PlayerController pc && pc.Lock.Locked && StatusHost.FindOn(pc.Lock.Target)?.IsAlly == true)
             return pc.Lock.Target;
         return NearestBody(true, LiveTuning.Get("aqua.magnet_range", Constants.AquaMagnetRange));
-    }
-
-    MeshInstance3D _cling;
-
-    void ShowCling(bool on)
-    {
-        if (!on)
-        {
-            if (_cling != null) _cling.Visible = false;
-            return;
-        }
-        if (_cling == null)
-        {
-            _cling = new MeshInstance3D
-            {
-                Mesh = new SphereMesh { Radius = 0.9f, Height = 1.8f },
-                MaterialOverride = PolarityFx.Glow(PolarityVisuals.Color(Polarity.Aqua), 1.2f, 0.22f),
-                TopLevel = true,
-                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-            };
-            AddChild(_cling);
-        }
-        _cling.Visible = true;
-        _cling.GlobalPosition = _owner.GlobalPosition + Vector3.Up * 1f;
     }
 
     void StartMiniNuke(Ctx c)
