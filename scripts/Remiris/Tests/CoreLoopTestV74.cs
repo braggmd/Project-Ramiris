@@ -639,6 +639,11 @@ public partial class CoreLoopTest
         if (keepL != null) inv.Unequip(Remiris.Inventory.EquipSlot.LeftHand);
         if (keepR != null) inv.Unequip(Remiris.Inventory.EquipSlot.RightHand);
         c.SetHands(Polarity.Thermal, Polarity.Kinetic);
+        bool godPreset = DebugSettings.GodmodePreset;
+        DebugSettings.GodmodePreset = false;
+        if (P.Energy.SpareMagazines < 1) P.Energy.DebugRefill();
+        int spares0 = P.Energy.SpareMagazines;
+        int reloads0 = P.ReloadChords;
         float energy = P.Energy.Energy;
         int casts = c.CastsFired;
         await JoyAxis(Godot.JoyAxis.TriggerLeft, 1f);
@@ -651,7 +656,8 @@ public partial class CoreLoopTest
         await JoyButton(Godot.JoyButton.X, false);
         await JoyAxis(Godot.JoyAxis.TriggerLeft, 0f);
         await Frames(6);
-        bool leftClean = leftOn && c.CastsFired == casts && !c.IsCharging;
+        bool leftClean = leftOn && c.CastsFired == casts && !c.IsCharging
+                         && P.ReloadChords == reloads0 && P.Energy.SpareMagazines == spares0;
         await JoyAxis(Godot.JoyAxis.TriggerLeft, 1f);
         await JoyButton(Godot.JoyButton.X, true);
         await Frames(2);
@@ -662,7 +668,8 @@ public partial class CoreLoopTest
         await JoyAxis(Godot.JoyAxis.TriggerRight, 1f);
         await JoyButton(Godot.JoyButton.X, true);
         await Frames(2);
-        bool rightOn = c.PowerDualActive && c.PowerDualHand == Hand.Right && c.SelectedFor(Hand.Left) == Polarity.Kinetic && c.SelectedFor(Hand.Right) == Polarity.Kinetic;
+        bool rightOn = c.PowerDualActive && c.PowerDualHand == Hand.Right && c.SelectedFor(Hand.Left) == Polarity.Kinetic && c.SelectedFor(Hand.Right) == Polarity.Kinetic
+                       && P.ReloadChords == reloads0 && P.Energy.SpareMagazines == spares0;
         await JoyButton(Godot.JoyButton.X, false);
         await JoyAxis(Godot.JoyAxis.TriggerRight, 0f);
         await Frames(4);
@@ -688,18 +695,30 @@ public partial class CoreLoopTest
         await JoyAxis(Godot.JoyAxis.TriggerRight, 0f);
         await Frames(4);
         c.EndPowerDual();
-        int reloads = P.ReloadChords;
+        c.SetHands(Polarity.Thermal, Polarity.Kinetic);
         await JoyButton(Godot.JoyButton.DpadDown, true);
         await JoyAxis(Godot.JoyAxis.TriggerLeft, 1f);
         await JoyButton(Godot.JoyButton.X, true);
         await Frames(2);
-        bool downWins = !c.PowerDualActive && P.ReloadChords == reloads + 1;
+        bool downLeft = c.PowerDualActive && c.PowerDualHand == Hand.Left
+                        && P.ReloadChords == reloads0 && P.Energy.SpareMagazines == spares0;
+        await JoyButton(Godot.JoyButton.X, false);
+        await JoyAxis(Godot.JoyAxis.TriggerLeft, 0f);
+        await Frames(3);
+        c.EndPowerDual();
+        await JoyAxis(Godot.JoyAxis.TriggerRight, 1f);
+        await JoyButton(Godot.JoyButton.X, true);
+        await Frames(2);
+        bool downRight = c.PowerDualActive && c.PowerDualHand == Hand.Right
+                         && c.SelectedFor(Hand.Left) == Polarity.Kinetic && c.SelectedFor(Hand.Right) == Polarity.Kinetic
+                         && P.ReloadChords == reloads0 && P.Energy.SpareMagazines == spares0;
         await JoyButton(Godot.JoyButton.X, false);
         await JoyButton(Godot.JoyButton.DpadDown, false);
-        await JoyAxis(Godot.JoyAxis.TriggerLeft, 0f);
+        await JoyAxis(Godot.JoyAxis.TriggerRight, 0f);
         c.AbortCast();
         ReleaseAll();
         await Frames(3);
+        DebugSettings.GodmodePreset = godPreset;
         c.SetHands(Polarity.Thermal, Polarity.Kinetic);
         float mixed = c.ScalePower(10f);
         c.SetHands(Polarity.Thermal, Polarity.Thermal);
@@ -752,8 +771,8 @@ public partial class CoreLoopTest
         ReleaseAll();
         if (keepL != null) inv.EquipTo(keepL, Remiris.Inventory.EquipSlot.LeftHand);
         if (keepR != null) inv.EquipTo(keepR, Remiris.Inventory.EquipSlot.RightHand);
-        Check(leftClean && leftOff && rightOn && keyClean && both && downWins && scale && chips && cycled && spl && dpl && slots && emb && embOff && reset && tele && down,
-            "v7.4 L2 or R2 plus Square puts that hand's power in both and again restores them. The trigger does not cast and Square does not reload. Same-power damage is 1.10. Embodiment buffs stay off",
-            $"left={leftClean}/{leftOff} right={rightOn} key={keyClean} both={both} down={downWins} scale={mixed:0.00}/{same:0.00} chips={chips} cycle={cycled} spl={spl} dpl={dpl} slots={slots} emb={emb}/{embOff} reset={reset} tele={tele} dead={down}", "input");
+        Check(leftClean && leftOff && rightOn && keyClean && both && downLeft && downRight && scale && chips && cycled && spl && dpl && slots && emb && embOff && reset && tele && down,
+            "v7.4 L2 or R2 plus Square puts that hand's power in both and again restores them. While a trigger is held, Square does not reload or spend a magazine, including with D-pad Down. Same-power damage is 1.10. Embodiment buffs stay off",
+            $"left={leftClean}/{leftOff} right={rightOn} key={keyClean} both={both} down={downLeft}/{downRight} spares={P.Energy.SpareMagazines}/{spares0} reloads={P.ReloadChords}/{reloads0} scale={mixed:0.00}/{same:0.00} chips={chips} cycle={cycled} spl={spl} dpl={dpl} slots={slots} emb={emb}/{embOff} reset={reset} tele={tele} dead={down}", "input");
     }
 }

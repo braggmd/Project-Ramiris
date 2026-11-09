@@ -14,6 +14,15 @@ public partial class PlayerController
 
     public void EndPowerDual() => Caster?.EndPowerDual();
 
+    /// <summary>A held trigger owns Square. Reload, pickup, and use do not see it, including Down plus Square.</summary>
+    public bool EatPowerSquare(InputEvent e)
+    {
+        bool square = e.IsActionPressed(InputActions.Use)
+                      || (e is InputEventJoypadButton jb && jb.Pressed && !jb.IsEcho() && jb.ButtonIndex == JoyButton.X);
+        if (!square) return false;
+        return Held(InputActions.HandLeft) || Held(InputActions.HandRight);
+    }
+
     /// <summary>Called after the dodge chord and before the hands tick. A consumed trigger does not charge or release.</summary>
     public void PowerDualTick(bool blocked, ref bool pressL, ref bool pressR, ref bool heldL, ref bool heldR)
     {
@@ -23,14 +32,14 @@ public partial class PlayerController
         if (_swallowR2) { pressR = false; heldR = false; }
         if (!l2) _swallowL2 = false;
         if (!r2) _swallowR2 = false;
-        if (blocked || DownMod || Held(InputActions.Dodge) || (!l2 && !r2) || !Pressed(InputActions.Use)) return;
+        if ((!l2 && !r2) || !Pressed(InputActions.Use)) return;
         bool both = l2 && r2;
         AteUse = true;
         if (l2) { _swallowL2 = true; pressL = false; heldL = false; }
         if (r2) { _swallowR2 = true; pressR = false; heldR = false; }
         Caster?.CancelCharge();
         Combat?.DropTrigger();
-        if (both || !PowersAllowed || (Embodied != null && Embodied.Active)) return;
+        if (blocked || both || !PowersAllowed || (Embodied != null && Embodied.Active)) return;
         var hand = l2 ? Hand.Left : Hand.Right;
         if (Caster != null && Caster.TogglePowerDual(hand))
             Post(Caster.PowerDualActive

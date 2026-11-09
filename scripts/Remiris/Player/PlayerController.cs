@@ -540,7 +540,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
                 else if (jb.ButtonIndex == JoyButton.DpadUp) _padUp++;
             }
         }
-        if (EatShoulderEvent(e)) { GetViewport().SetInputAsHandled(); return; }
+        if (EatShoulderEvent(e) || EatPowerSquare(e)) { GetViewport().SetInputAsHandled(); return; }
         if (DismissF2F3(e)) { GetViewport().SetInputAsHandled(); return; }
         if (e is InputEventMouseMotion pm && Hud?.Picker != null && Hud.Picker.IsOpen)
         {
