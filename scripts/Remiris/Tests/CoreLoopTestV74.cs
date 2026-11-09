@@ -1083,6 +1083,53 @@ public partial class CoreLoopTest
         bool still = GodotObject.IsInstanceValid(dome) && !dome.Splashed;
         await Frames(160);
         bool domeEnd = !GodotObject.IsInstanceValid(dome) || dome.Splashed;
+        LiveTuning.Set("cast.dual_heavy_pool", Constants.DualHeavyPool, "test");
+        ReleaseAll();
+        c.AbortCast();
+        await Frames(4);
+        c.SetHands(Polarity.Aqua, Polarity.Aqua);
+        P.Energy.DebugRefill();
+        await HoldDual(130);
+        AquaDome dome2 = null;
+        for (int i = AquaDome.All.Count - 1; i >= 0; i--)
+        {
+            var candidate = AquaDome.All[i];
+            if (GodotObject.IsInstanceValid(candidate) && !candidate.Splashed) { dome2 = candidate; break; }
+        }
+        if (dome2 != null) ally.GlobalPosition = dome2.GlobalPosition + new Vector3(dome2.Radius + 2.5f, 0f, 0f);
+        ally.Health.SetCurrent(80f);
+        var sent = AquaWard.Grant(_main, ally, 1f, AquaShieldRanks.Dpl, P, sent: true);
+        await Frames(4);
+        float quietHp = ally.Health.Current;
+        float leaked = ally.Health.Damage(18f, npc);
+        bool quiet = dome2 != null && leaked > 0f && ally.Health.Current < quietHp - 5f
+                     && GodotObject.IsInstanceValid(sent) && sent.Shield > 50f;
+        LiveTuning.Set("cast.dual_heavy_pool", 6f, "test");
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(20);
+        bool heldDuringDome = c.AquaHeldOn && AquaWard.On(P) is { Held: true };
+        await Frames(150);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 6);
+        bool blockedSend = c.ShieldSendBlocked && c.LastSentShields == 0 && AquaWard.SentBy(P) == 1
+                           && P.LastMessage.Contains("Ally shields blocked") && P.LastMessage.Contains("dome");
+        Input.ActionRelease(InputActions.HandLeft);
+        ReleaseAll();
+        await Frames(4);
+        P.Health.SetCurrent(80f);
+        AquaBubble.Sync(P, true);
+        int impacts = AquaBubble.Live != null ? AquaBubble.Live.Impacts : -1;
+        float domeEmbHit = P.Health.Damage(12f, npc);
+        bool embStill = AquaBubble.Live != null && AquaBubble.Live.Impacts == impacts + 1 && domeEmbHit == 0f;
+        AquaBubble.Sync(P, false);
+        LiveTuning.Set("cast.dual_heavy_pool", Constants.DualHeavyPool, "test");
+        if (dome2 != null && GodotObject.IsInstanceValid(dome2)) dome2.QueueFree();
+        if (sent != null && GodotObject.IsInstanceValid(sent)) sent.QueueFree();
+        await Frames(2);
+        Check(quiet && heldDuringDome && blockedSend && embStill,
+            "v7.4 While the dome is up, ally shields do not block or heal and a new send is refused on the HUD. The held shield and the embodiment bubble still work",
+            $"quiet={quiet} leaked={leaked:0.0} held={heldDuringDome} blocked={blockedSend} hud={P.LastMessage} emb={embStill}", "powers");
         ally.QueueFree();
         npc.QueueFree();
         c.AbortCast();

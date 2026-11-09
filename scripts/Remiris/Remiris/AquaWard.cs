@@ -32,6 +32,8 @@ public partial class AquaWard : Node3D
     public Node3D HostBody { get; private set; }
     public Node3D Caster { get; private set; }
     public float HealScale { get; private set; } = 1f;
+    /// <summary>A sent ally bubble does nothing while that caster's dome is up.</summary>
+    public bool Dormant => Sent && AquaDome.BlocksAllySend(Caster);
 
     public static AquaWard On(Node body)
     {
@@ -85,7 +87,7 @@ public partial class AquaWard : Node3D
     public static bool TryAbsorb(Node victim, float amount)
     {
         var w = On(victim);
-        if (w == null) return false;
+        if (w == null || w.Dormant) return false;
         w.Shield -= Mathf.Max(1f, amount);
         if (w.Shield <= 0f) w.Finish(broken: true);
         return true;
@@ -111,12 +113,17 @@ public partial class AquaWard : Node3D
     {
         float d = (float)delta;
         Age += d;
-        if (!Held)
+        if (!Held && !Dormant)
         {
             float life = LiveTuning.Get("aqua.ward_life", Constants.AquaWardLife);
             float rate = LiveTuning.Get("aqua.ward_heal", Constants.AquaWardHeal);
             HealthComponent.FindOn(HostBody)?.Heal(rate * d * HealScale);
             if (Age >= life) { Finish(false); return; }
+        }
+        else if (!Held && Age >= LiveTuning.Get("aqua.ward_life", Constants.AquaWardLife))
+        {
+            Finish(false);
+            return;
         }
         if (Shield <= 0f) Finish(true);
     }
@@ -144,17 +151,27 @@ public partial class AquaDome : Node3D
     public static readonly List<AquaDome> All = new();
     public float Radius = Constants.AquaDomeRadius;
     public float HealScale = 1f;
+    public Node3D CasterBody { get; private set; }
     public bool Splashed { get; private set; }
     public int Ejected { get; private set; }
     float _age;
 
-    public static AquaDome Spawn(Node parent, Vector3 at, float radius, float healScale = 1f)
+    public static bool BlocksAllySend(Node3D caster)
+    {
+        if (caster == null) return false;
+        foreach (var dome in All)
+            if (GodotObject.IsInstanceValid(dome) && !dome.Splashed && dome.CasterBody == caster) return true;
+        return false;
+    }
+
+    public static AquaDome Spawn(Node parent, Vector3 at, float radius, float healScale = 1f, Node3D owner = null)
     {
         var dome = new AquaDome
         {
             Name = "AquaDome",
             Radius = radius,
             HealScale = healScale,
+            CasterBody = owner,
         };
         parent.AddChild(dome);
         dome.GlobalPosition = at;
@@ -209,7 +226,7 @@ public partial class AquaDome : Node3D
     void OverwriteLesser(Node3D body)
     {
         var ward = AquaWard.On(body);
-        if (ward != null && ward.Rank < AquaShieldRanks.Dph) ward.Finish(false);
+        if (ward != null && !ward.Held && ward.Rank < AquaShieldRanks.Dph) ward.Finish(false);
     }
 
     void Eject(Node3D body)

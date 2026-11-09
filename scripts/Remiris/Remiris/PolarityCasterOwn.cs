@@ -148,11 +148,20 @@ public partial class PolarityCaster
             return;
         }
         int rank = AquaShieldRanks.Dpl;
+        if (AquaDome.BlocksAllySend(_owner))
+        {
+            LastSentShields = 0;
+            ShieldSendBlocked = true;
+            LastComboName = "Ally shields blocked. The dome is up.";
+            Say(LastComboName);
+            return;
+        }
         if (AquaWard.BlocksSend(_owner, rank))
         {
             LastSentShields = 0;
             ShieldSendBlocked = true;
-            Say("WATER SHIELD waits");
+            LastComboName = "Ally shields wait";
+            Say("ALLY SHIELDS WAIT. A shield is still up.");
             return;
         }
         ShieldSendBlocked = false;
@@ -319,7 +328,7 @@ public partial class PolarityCaster
         float radius = LiveTuning.Get("aqua.dome_radius", Constants.AquaDomeRadius);
         LastComboRadius = radius;
         LastComboName = "Bubble dome";
-        AquaDome.Spawn(World, c.End, radius, ScalePower(1f));
+        AquaDome.Spawn(World, c.End, radius, ScalePower(1f), _owner);
         Say($"BUBBLE DOME r {radius:0.0} m for {LiveTuning.Get("aqua.dome_life", Constants.AquaDomeLife):0.0}s (cost {c.Cost:0.0})");
     }
 
