@@ -166,7 +166,16 @@ public partial class AquaDome : Node3D
     {
         if (Splashed) return;
         Splashed = true;
-        PolarityFx.Burst(GetParent(), GlobalPosition, Polarity.Aqua, false, 2f);
+        var parent = GetParent();
+        var at = GlobalPosition;
+        // UNCONFIRMED: "after 7 s the zone acts like the personal bubble."
+        // Default is the splash. Set aqua.dome_becomes_ward to 1 to leave a personal bubble on the player instead.
+        if (LiveTuning.Get("aqua.dome_becomes_ward", Constants.AquaDomeBecomesWard) >= 0.5f)
+        {
+            var player = GetTree()?.GetFirstNodeInGroup("player") as Node3D;
+            if (player != null && parent != null) AquaWard.Grant(parent, player, HealScale);
+        }
+        if (parent != null) PolarityFx.Burst(parent, at, Polarity.Aqua, false, 2f);
         QueueFree();
     }
 }
