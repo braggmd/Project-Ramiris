@@ -22,8 +22,13 @@ public partial class TestRoom : Node3D
     public const float Half = Inner * 0.5f;
     public static bool KeepLegacy { get; set; }
 
-    public static readonly Vector3 SetupPad = new(0f, 0.05f, -132f);
-    public static readonly Vector3 KioskAt = new(0f, 0f, -135f);
+    /// <summary>Walkable floor center. The slab is 1 m thick and centered at y = -0.5, so this point is y = 0.</summary>
+    public static readonly Vector3 FloorCenter = Vector3.Zero;
+    public const float SpawnLift = 0.2f; // PROTOTYPE m. Feet above the floor center. The body may then settle onto the floor.
+    public static readonly Vector3 SetupPad = new(0f, SpawnLift, 0f);
+    public static readonly Vector3 KioskAt = new(0f, 0f, -3f);
+    /// <summary>A point ahead of the spawn, along +Z. Godot forward at yaw PI is +Z, so the course stays in front of the player.</summary>
+    public static Vector3 Course(float x, float y, float ahead) => new(x, y, ahead);
 
     public string CurrentId { get; private set; } = "empty";
     public string ElementId { get; private set; } = "Pyre";
@@ -215,10 +220,10 @@ public partial class TestRoom : Node3D
         shell.AddChild(Box("RoomWallWest", new Vector3(1f, Inner, Inner + 2f), new Vector3(-Half - 0.5f, top * 0.5f, 0f), wallMat));
         shell.AddChild(Box("RoomWallNorth", new Vector3(Inner + 2f, Inner, 1f), new Vector3(0f, top * 0.5f, Half + 0.5f), wallMat));
         shell.AddChild(Box("RoomWallSouth", new Vector3(Inner + 2f, Inner, 1f), new Vector3(0f, top * 0.5f, -Half - 0.5f), wallMat));
-        Mark(shell, "TEST ROOM  300 m", new Vector3(0f, 2.2f, -120f));
-        Mark(shell, "25 m", new Vector3(25f, 0.4f, 0f));
-        Mark(shell, "50 m", new Vector3(50f, 0.4f, 0f));
-        Mark(shell, "100 m", new Vector3(100f, 0.4f, 0f));
+        Mark(shell, "TEST ROOM  300 m", Course(0f, 2.2f, 12f));
+        Mark(shell, "25 m", Course(0f, 0.4f, 25f));
+        Mark(shell, "50 m", Course(0f, 0.4f, 50f));
+        Mark(shell, "100 m", Course(0f, 0.4f, 100f));
     }
 
     void BuildKiosk()
@@ -246,14 +251,14 @@ public partial class TestRoom : Node3D
         float stand = Constants.CapsuleHeight;
         float crouch = Constants.CrouchHeight;
         float lip = (stand + crouch) * 0.5f;
-        root.AddChild(Box("Step0", new Vector3(2f, 0.3f, 1.2f), new Vector3(-6f, 0.15f, -124f), mat));
-        root.AddChild(Box("Step1", new Vector3(2f, 0.6f, 1.2f), new Vector3(-6f, 0.3f, -122f), mat));
-        root.AddChild(Box("Step2", new Vector3(2f, 0.9f, 1.2f), new Vector3(-6f, 0.45f, -120f), mat));
-        root.AddChild(Box("LowCeiling", new Vector3(4f, 0.6f, 4f), new Vector3(0f, lip + 0.3f, -116f), mat));
-        root.AddChild(Box("FlashWall", new Vector3(4f, 2.4f, 0.4f), new Vector3(6f, 1.2f, -122f), mat));
-        Mark(root, "STAIRS", new Vector3(-6f, 2f, -124f));
-        Mark(root, "CROUCH", new Vector3(0f, 2.4f, -116f));
-        Mark(root, "5 m WALL", new Vector3(6f, 2.6f, -122f));
+        root.AddChild(Box("Step0", new Vector3(2f, 0.3f, 1.2f), Course(-6f, 0.15f, 8f), mat));
+        root.AddChild(Box("Step1", new Vector3(2f, 0.6f, 1.2f), Course(-6f, 0.3f, 10f), mat));
+        root.AddChild(Box("Step2", new Vector3(2f, 0.9f, 1.2f), Course(-6f, 0.45f, 12f), mat));
+        root.AddChild(Box("LowCeiling", new Vector3(4f, 0.6f, 4f), Course(0f, lip + 0.3f, 16f), mat));
+        root.AddChild(Box("FlashWall", new Vector3(4f, 2.4f, 0.4f), Course(6f, 1.2f, 10f), mat));
+        Mark(root, "STAIRS", Course(-6f, 2f, 8f));
+        Mark(root, "CROUCH", Course(0f, 2.4f, 16f));
+        Mark(root, "5 m WALL", Course(6f, 2.6f, 10f));
         CountBodies(root);
     }
 
@@ -262,18 +267,18 @@ public partial class TestRoom : Node3D
         var dummy = GD.Load<PackedScene>("res://scenes/dummy.tscn");
         var a = dummy.Instantiate<TrainingDummy>();
         a.Name = "CombatDummy";
-        a.Position = new Vector3(-2.5f, 0f, -120f);
+        a.Position = Course(-2.5f, 0f, 12f);
         root.AddChild(a);
         var ally = dummy.Instantiate<TrainingDummy>();
         ally.Name = "CombatAlly";
         ally.IsAlly = true;
-        ally.Position = new Vector3(2.5f, 0f, -120f);
+        ally.Position = Course(2.5f, 0f, 12f);
         root.AddChild(ally);
         var crate = GD.Load<PackedScene>("res://scenes/crate_light.tscn").Instantiate<Node3D>();
         crate.Name = "CombatCrate";
-        crate.Position = new Vector3(0f, 0.4f, -116f);
+        crate.Position = Course(0f, 0.4f, 16f);
         root.AddChild(crate);
-        Mark(root, "COMBAT", new Vector3(0f, 2.6f, -120f));
+        Mark(root, "COMBAT", Course(0f, 2.6f, 12f));
         CountBodies(root);
     }
 
@@ -283,30 +288,30 @@ public partial class TestRoom : Node3D
         foreach (var p in Elements.WheelOrder)
             if (Elements.Name(p) == ElementId) power = p;
         var mat = new StandardMaterial3D { AlbedoColor = PolarityVisuals.Color(power), Roughness = 0.7f };
-        root.AddChild(Box("ElementPad", new Vector3(6f, 0.08f, 6f), new Vector3(0f, 0.04f, -118f), mat));
+        root.AddChild(Box("ElementPad", new Vector3(6f, 0.08f, 6f), Course(0f, 0.04f, 14f), mat));
         var dummy = GD.Load<PackedScene>("res://scenes/dummy.tscn").Instantiate<TrainingDummy>();
         dummy.Name = "ElementDummy";
-        dummy.Position = new Vector3(0f, 0f, -114f);
+        dummy.Position = Course(0f, 0f, 18f);
         root.AddChild(dummy);
         if (power == Polarity.Thermal)
         {
             var timber = GD.Load<PackedScene>("res://scenes/crate_light.tscn").Instantiate<Node3D>();
             timber.Name = "ElementTimber";
-            timber.Position = new Vector3(-2f, 0.4f, -118f);
+            timber.Position = Course(-2f, 0.4f, 14f);
             root.AddChild(timber);
         }
         else if (power == Polarity.Aqua)
         {
             var wet = GD.Load<PackedScene>("res://scenes/crate_wet.tscn").Instantiate<Node3D>();
             wet.Name = "ElementWet";
-            wet.Position = new Vector3(-2f, 0.4f, -118f);
+            wet.Position = Course(-2f, 0.4f, 14f);
             root.AddChild(wet);
         }
-        Mark(root, ElementId.ToUpperInvariant(), new Vector3(0f, 2.6f, -118f));
+        Mark(root, ElementId.ToUpperInvariant(), Course(0f, 2.6f, 14f));
         CountBodies(root);
     }
 
-    static Vector3 Stake(float meters, float y) => new(0f, y, SetupPad.Z + meters);
+    static Vector3 Stake(float meters, float y) => Course(0f, y, meters);
 
     void BuildTeleport(Node3D root)
     {
@@ -314,14 +319,14 @@ public partial class TestRoom : Node3D
         root.AddChild(Box("Range25", new Vector3(0.3f, 1.6f, 0.3f), Stake(25f, 0.8f), mat));
         root.AddChild(Box("Range50", new Vector3(0.3f, 1.6f, 0.3f), Stake(50f, 0.8f), mat));
         root.AddChild(Box("Range100", new Vector3(0.4f, 2.4f, 0.4f), Stake(100f, 1.2f), mat));
-        root.AddChild(Box("AirPanel", new Vector3(1.6f, 1.6f, 0.3f), new Vector3(4f, 4.2f, -118f), mat));
+        root.AddChild(Box("AirPanel", new Vector3(1.6f, 1.6f, 0.3f), Course(4f, 4.2f, 14f), mat));
         float lip = (Constants.CapsuleHeight + Constants.CrouchHeight) * 0.5f;
-        root.AddChild(Box("LowRoof", new Vector3(4f, 0.4f, 6f), new Vector3(-4f, lip + 0.2f, -112f), mat));
+        root.AddChild(Box("LowRoof", new Vector3(4f, 0.4f, 6f), Course(-4f, lip + 0.2f, 20f), mat));
         Mark(root, "25 m", Stake(25f, 2.4f));
         Mark(root, "50 m", Stake(50f, 2.4f));
         Mark(root, "100 m", Stake(100f, 3.2f));
-        Mark(root, "AIR", new Vector3(4f, 5.4f, -118f));
-        Mark(root, "LOW ROOF", new Vector3(-4f, 3f, -112f));
+        Mark(root, "AIR", Course(4f, 5.4f, 14f));
+        Mark(root, "LOW ROOF", Course(-4f, 3f, 20f));
         CountBodies(root);
     }
 
@@ -384,7 +389,7 @@ public partial class TestRoom : Node3D
     public static float YawTowardCenter(Vector3 feet)
     {
         var to = new Vector3(-feet.X, 0f, -feet.Z);
-        if (to.LengthSquared() < 0.0001f) return 0f;
+        if (to.LengthSquared() < 0.25f) return Mathf.Pi;
         to = to.Normalized();
         return Mathf.Atan2(to.X, -to.Z);
     }

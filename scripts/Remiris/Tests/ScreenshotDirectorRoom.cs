@@ -93,6 +93,33 @@ public partial class ScreenshotDirector
         if (bad > 0) { GD.Print($"[f3-geom] OUTSIDE {bad}"); GetTree().Quit(1); }
     }
 
+    async Task OriginShot()
+    {
+        DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
+        DisplayServer.WindowSetSize(new Vector2I(1280, 720));
+        GetWindow().Size = new Vector2I(1280, 720);
+        Remiris.Debugging.TestRoom.KeepLegacy = true;
+        _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
+        AddChild(_main);
+        P = _main.GetNode<PlayerController>("Player");
+        P.HelpVisible = false;
+        await Frames(8);
+        Remiris.Debugging.TestRoom.KeepLegacy = false;
+        var room = _main.GetNode<Remiris.Debugging.TestRoom>("TestRoom");
+        room.EnsureShell();
+        await Frames(8);
+        room.ResetPlayer();
+        await Frames(12);
+        var cam = new Camera3D { Current = true };
+        _main.AddChild(cam);
+        cam.GlobalPosition = new Vector3(4.2f, 2.4f, -3.6f);
+        cam.LookAt(new Vector3(0f, 0.9f, 1.2f), Vector3.Up);
+        await Frames(3);
+        DirAccess.MakeDirRecursiveAbsolute("/opt/cursor/artifacts");
+        SaveShot("v74_testroom_origin.png");
+        GD.Print($"[origin] pos={P.GlobalPosition} hud={P.Hud.MotionText.Replace("\n", " | ")}");
+    }
+
     async Task F3NavShots()
     {
         DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);

@@ -752,8 +752,8 @@ public partial class CoreLoopTest
         bool one = room.CurrentId == "combat" && ConfigCount(room) == 1;
         Vector3 fwd = -P.GlobalTransform.Basis.Z;
         var flat = new Vector3(fwd.X, 0f, fwd.Z);
-        var inward = new Vector3(-P.GlobalPosition.X, 0f, -P.GlobalPosition.Z);
-        float face = flat.LengthSquared() < 0.0001f || inward.LengthSquared() < 0.0001f ? 0f : flat.Normalized().Dot(inward.Normalized());
+        var courseDir = new Vector3(0f, 0f, 1f);
+        float face = flat.LengthSquared() < 0.0001f ? 0f : flat.Normalized().Dot(courseDir);
         bool kioskStill = room.GetNodeOrNull<Node3D>("AreaKiosk") == null;
         bool nearPad = P.GlobalPosition.DistanceTo(Remiris.Debugging.TestRoom.SetupPad) < 0.45f;
         bool faced = P.GlobalPosition.DistanceTo(Remiris.Debugging.TestRoom.SetupPad) < 0.45f && face > 0.95f && Mathf.Abs(P.Cam.Pitch) < 0.05f
