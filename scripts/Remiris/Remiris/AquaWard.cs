@@ -142,8 +142,8 @@ public partial class AquaWard : Node3D
 }
 
 /// <summary>
-/// Heavy Aqua dome. Fully active until <c>aqua.dome_active</c> (6 s), then splashes down and fades until
-/// <c>aqua.dome_gone</c> (8 s). Effects use <c>aqua.dome_effects</c>, which defaults to the same 6 s.
+/// Heavy Aqua dome. Effects run until <c>aqua.dome_effects</c> (7 s). The shell starts dissolving at
+/// <c>aqua.dome_active</c> (6 s) and is gone at <c>aqua.dome_gone</c> (8 s).
 /// </summary>
 public partial class AquaDome : Node3D
 {
@@ -237,7 +237,7 @@ public partial class AquaDome : Node3D
                 OverwriteLesser(player);
             }
         }
-        else Fade(Mathf.Clamp((Age - active) / Mathf.Max(0.05f, gone - active), 0f, 1f));
+        if (Age >= active) Fade(Mathf.Clamp((Age - active) / Mathf.Max(0.05f, gone - active), 0f, 1f));
         if (Age >= gone) Finish();
     }
 

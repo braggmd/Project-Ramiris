@@ -891,7 +891,7 @@ public partial class CoreLoopTest
                      && LiveTuning.Get("aqua.heal_rate", -1f) > 0f
                      && Mathf.IsEqualApprox(LiveTuning.Get("aqua.dome_radius", 0f), 8f)
                      && Mathf.IsEqualApprox(LiveTuning.Get("aqua.dome_active", 0f), 6f)
-                     && Mathf.IsEqualApprox(LiveTuning.Get("aqua.dome_effects", 0f), 6f)
+                     && Mathf.IsEqualApprox(LiveTuning.Get("aqua.dome_effects", 0f), 7f)
                      && Mathf.IsEqualApprox(LiveTuning.Get("aqua.dome_gone", 0f), 8f)
                      && Mathf.IsEqualApprox(LiveTuning.Get("aqua.ward_life", 0f), 7f)
                      && Mathf.IsEqualApprox(LiveTuning.Get("aqua.ward_shield", 0f), 60f)
@@ -1051,7 +1051,7 @@ public partial class CoreLoopTest
         {
             ally.QueueFree();
             npc.QueueFree();
-            Check(false, "v7.4 The bubble dome stays active for 6 s, dissolves over the next 2 s, and is gone at 8 s. Effects stop when the dissolve starts", $"no dome name={c.LastComboName}", "powers");
+            Check(false, "v7.4 The bubble dome effects last 7 s. The dissolve shows from 6 s to 8 s, one second of warning and one second after", $"no dome name={c.LastComboName}", "powers");
             return;
         }
         bool placed = c.LastComboName == "Bubble dome" && Mathf.IsEqualApprox(dome.Radius, 8f, 0.05f) && AquaWall.All.Count == walls;
@@ -1089,16 +1089,23 @@ public partial class CoreLoopTest
         await Frames(6);
         bool midActive = GodotObject.IsInstanceValid(dome) && dome.EffectsOn && !dome.Dissolving && dome.Age < 6.05f && dome.Ejected > midEject;
         while (GodotObject.IsInstanceValid(dome) && dome.Age < 6.45f && guard++ < 800) await Frames(1);
-        float fade = GodotObject.IsInstanceValid(dome) ? dome.VisualAlpha : 1f;
+        npc.GlobalPosition = dome.GlobalPosition + new Vector3(1.1f, 0.3f, 0f);
+        int warnEject = GodotObject.IsInstanceValid(dome) ? dome.Ejected : 0;
+        await Frames(6);
+        bool warning = GodotObject.IsInstanceValid(dome) && dome.Dissolving && dome.EffectsOn
+                       && dome.VisualAlpha < 0.9f && dome.VisualAlpha > 0.4f
+                       && dome.Ejected > warnEject && AquaDome.BlocksAllySend(P);
+        while (GodotObject.IsInstanceValid(dome) && dome.Age < 7.35f && guard++ < 1000) await Frames(1);
+        float tail = GodotObject.IsInstanceValid(dome) ? dome.VisualAlpha : 1f;
         npc.GlobalPosition = dome.GlobalPosition + new Vector3(1.1f, 0.3f, 0f);
         await Frames(8);
-        bool dissolving = GodotObject.IsInstanceValid(dome) && dome.Dissolving && !dome.EffectsOn
-                          && fade < 0.9f && fade > 0.02f
-                          && npc.GlobalPosition.DistanceTo(dome.GlobalPosition) < dome.Radius - 0.4f
-                          && !AquaDome.BlocksAllySend(P);
-        while (GodotObject.IsInstanceValid(dome) && !dome.Splashed && guard++ < 1200) await Frames(1);
+        bool after = GodotObject.IsInstanceValid(dome) && dome.Dissolving && !dome.EffectsOn
+                     && tail < 0.55f && tail > 0.02f
+                     && npc.GlobalPosition.DistanceTo(dome.GlobalPosition) < dome.Radius - 0.4f
+                     && !AquaDome.BlocksAllySend(P);
+        while (GodotObject.IsInstanceValid(dome) && !dome.Splashed && guard++ < 1400) await Frames(1);
         bool domeEnd = !GodotObject.IsInstanceValid(dome) || dome.Splashed;
-        bool still = midActive && dissolving;
+        bool still = midActive && warning && after;
         LiveTuning.Set("cast.dual_heavy_pool", Constants.DualHeavyPool, "test");
         ReleaseAll();
         c.AbortCast();
@@ -1152,7 +1159,7 @@ public partial class CoreLoopTest
         ReleaseAll();
         DebugSettings.UnlimitedPowers = false;
         Check(blocked && calmed && domeHeal && still && domeEnd,
-            "v7.4 The bubble dome stays active for 6 s, dissolves over the next 2 s, and is gone at 8 s. Effects stop when the dissolve starts",
-            $"placed={placed} out={foeOut:0.00} ally={allyIn:0.00} you={playerIn:0.00} ejected={dome?.Ejected} calm={calmed} heal={healedTo:0.0} mid={midActive} fade={fade:0.00} dissolve={dissolving} end={domeEnd}", "powers");
+            "v7.4 The bubble dome effects last 7 s. The dissolve shows from 6 s to 8 s, one second of warning and one second after",
+            $"placed={placed} out={foeOut:0.00} ally={allyIn:0.00} you={playerIn:0.00} ejected={dome?.Ejected} calm={calmed} heal={healedTo:0.0} mid={midActive} warn={warning} tail={tail:0.00} after={after} end={domeEnd}", "powers");
     }
 }
