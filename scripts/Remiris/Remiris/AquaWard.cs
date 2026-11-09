@@ -142,9 +142,8 @@ public partial class AquaWard : Node3D
 }
 
 /// <summary>
-/// Heavy Aqua dome. Allies and the player pass. Enemies are pushed back out.
-/// UNCONFIRMED: after the life it splashes and disperses. It does not leave a personal bubble.
-/// Flip that by spawning an <see cref="AquaWard"/> here instead of Finish.
+/// Heavy Aqua dome. Fully active until <c>aqua.dome_active</c> (6 s), then splashes down and fades until
+/// <c>aqua.dome_gone</c> (8 s). Effects use <c>aqua.dome_effects</c>, which defaults to the same 6 s.
 /// </summary>
 public partial class AquaDome : Node3D
 {
@@ -153,14 +152,20 @@ public partial class AquaDome : Node3D
     public float HealScale = 1f;
     public Node3D CasterBody { get; private set; }
     public bool Splashed { get; private set; }
+    public bool EffectsOn { get; private set; } = true;
+    public bool Dissolving { get; private set; }
+    public float VisualAlpha { get; private set; } = 1f;
+    public float Age { get; private set; }
     public int Ejected { get; private set; }
-    float _age;
+    MeshInstance3D _shell;
+    StandardMaterial3D _water;
+    bool _burst;
 
     public static bool BlocksAllySend(Node3D caster)
     {
         if (caster == null) return false;
         foreach (var dome in All)
-            if (GodotObject.IsInstanceValid(dome) && !dome.Splashed && dome.CasterBody == caster) return true;
+            if (GodotObject.IsInstanceValid(dome) && dome.EffectsOn && dome.CasterBody == caster) return true;
         return false;
     }
 
@@ -183,7 +188,7 @@ public partial class AquaDome : Node3D
 
     public override void _Ready()
     {
-        var water = new StandardMaterial3D
+        _water = new StandardMaterial3D
         {
             AlbedoColor = new Color(PolarityVisuals.Color(Polarity.Aqua), 0.18f),
             Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
@@ -191,36 +196,72 @@ public partial class AquaDome : Node3D
             Emission = PolarityVisuals.Color(Polarity.Aqua),
             ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
         };
-        AddChild(new MeshInstance3D
+        _shell = new MeshInstance3D
         {
             Mesh = new SphereMesh { Radius = Radius, Height = Radius * 2f },
-            MaterialOverride = water,
+            MaterialOverride = _water,
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-        });
+        };
+        AddChild(_shell);
     }
+
+    static float ActiveTime() => LiveTuning.Get("aqua.dome_active", Constants.AquaDomeActive);
+    static float EffectsTime() => LiveTuning.Get("aqua.dome_effects", Constants.AquaDomeEffects);
+    static float GoneTime() => Mathf.Max(LiveTuning.Get("aqua.dome_gone", Constants.AquaDomeGone), ActiveTime() + 0.05f);
 
     public override void _PhysicsProcess(double delta)
     {
         float d = (float)delta;
-        _age += d;
-        float life = LiveTuning.Get("aqua.dome_life", Constants.AquaDomeLife);
-        float heal = LiveTuning.Get("aqua.dome_heal", Constants.AquaDomeHeal) * d * HealScale;
-        foreach (var host in StatusHost.All.ToArray())
+        Age += d;
+        float active = ActiveTime();
+        float effectsUntil = EffectsTime();
+        float gone = GoneTime();
+        EffectsOn = Age < effectsUntil;
+        Dissolving = Age >= active && Age < gone;
+        if (EffectsOn)
         {
-            if (!GodotObject.IsInstanceValid(host) || host.Body == null) continue;
-            if (host.Body.GlobalPosition.DistanceTo(GlobalPosition) > Radius) continue;
-            host.NeutralizeThermal();
-            HealthComponent.FindOn(host.Body)?.Heal(heal);
-            OverwriteLesser(host.Body);
-            if (!host.IsAlly && host.Body is not PlayerController) Eject(host.Body);
+            float heal = LiveTuning.Get("aqua.dome_heal", Constants.AquaDomeHeal) * d * HealScale;
+            foreach (var host in StatusHost.All.ToArray())
+            {
+                if (!GodotObject.IsInstanceValid(host) || host.Body == null) continue;
+                if (host.Body.GlobalPosition.DistanceTo(GlobalPosition) > Radius) continue;
+                host.NeutralizeThermal();
+                HealthComponent.FindOn(host.Body)?.Heal(heal);
+                OverwriteLesser(host.Body);
+                if (!host.IsAlly && host.Body is not PlayerController) Eject(host.Body);
+            }
+            var player = GetTree()?.GetFirstNodeInGroup("player") as PlayerController;
+            if (player != null && player.GlobalPosition.DistanceTo(GlobalPosition) <= Radius)
+            {
+                player.Health?.Heal(heal);
+                OverwriteLesser(player);
+            }
         }
-        var player = GetTree()?.GetFirstNodeInGroup("player") as PlayerController;
-        if (player != null && player.GlobalPosition.DistanceTo(GlobalPosition) <= Radius)
+        else Fade(Mathf.Clamp((Age - active) / Mathf.Max(0.05f, gone - active), 0f, 1f));
+        if (Age >= gone) Finish();
+    }
+
+    void Fade(float u)
+    {
+        VisualAlpha = 1f - u;
+        if (!_burst)
         {
-            player.Health?.Heal(heal);
-            OverwriteLesser(player);
+            _burst = true;
+            var parent = GetParent();
+            if (parent != null) PolarityFx.Burst(parent, GlobalPosition, Polarity.Aqua, false, 2f);
         }
-        if (_age >= life) Finish();
+        if (_water != null)
+        {
+            var tint = PolarityVisuals.Color(Polarity.Aqua);
+            _water.AlbedoColor = new Color(tint, 0.18f * VisualAlpha);
+            _water.Emission = new Color(tint, VisualAlpha);
+        }
+        if (_shell != null)
+        {
+            float s = Mathf.Lerp(1f, 0.2f, u);
+            _shell.Scale = new Vector3(s, Mathf.Lerp(1f, 0.05f, u), s);
+            _shell.Position = Vector3.Down * u * 0.8f;
+        }
     }
 
     void OverwriteLesser(Node3D body)
@@ -241,17 +282,8 @@ public partial class AquaDome : Node3D
     {
         if (Splashed) return;
         Splashed = true;
-        var parent = GetParent();
-        var at = GlobalPosition;
-        // UNCONFIRMED: "after 7 s the zone acts like the personal bubble."
-        // Default is the splash. Set aqua.dome_becomes_ward to 1 to leave a personal bubble on the player instead.
-        if (LiveTuning.Get("aqua.dome_becomes_ward", Constants.AquaDomeBecomesWard) >= 0.5f)
-        {
-            var player = GetTree()?.GetFirstNodeInGroup("player") as Node3D;
-            if (player != null && parent != null)
-                AquaWard.Grant(parent, player, HealScale, AquaShieldRanks.Dph, player, sent: false);
-        }
-        if (parent != null) PolarityFx.Burst(parent, at, Polarity.Aqua, false, 2f);
+        EffectsOn = false;
+        VisualAlpha = 0f;
         QueueFree();
     }
 }

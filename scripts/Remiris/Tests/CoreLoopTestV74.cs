@@ -890,6 +890,9 @@ public partial class CoreLoopTest
                      && TagGroups.InGroup(TagGroups.Kind.Mechanics, new[] { "Aqua" }).Contains("Aqua")
                      && LiveTuning.Get("aqua.heal_rate", -1f) > 0f
                      && Mathf.IsEqualApprox(LiveTuning.Get("aqua.dome_radius", 0f), 8f)
+                     && Mathf.IsEqualApprox(LiveTuning.Get("aqua.dome_active", 0f), 6f)
+                     && Mathf.IsEqualApprox(LiveTuning.Get("aqua.dome_effects", 0f), 6f)
+                     && Mathf.IsEqualApprox(LiveTuning.Get("aqua.dome_gone", 0f), 8f)
                      && Mathf.IsEqualApprox(LiveTuning.Get("aqua.ward_life", 0f), 7f)
                      && Mathf.IsEqualApprox(LiveTuning.Get("aqua.ward_shield", 0f), 60f)
                      && Mathf.IsEqualApprox(LiveTuning.Get("aqua.hose_gate", 0f), 2f);
@@ -1048,7 +1051,7 @@ public partial class CoreLoopTest
         {
             ally.QueueFree();
             npc.QueueFree();
-            Check(false, "v7.4 The bubble dome keeps allies and the player inside, pushes enemies out, heals, clears temperature, and splashes away at 7 s", $"no dome name={c.LastComboName}", "powers");
+            Check(false, "v7.4 The bubble dome stays active for 6 s, dissolves over the next 2 s, and is gone at 8 s. Effects stop when the dissolve starts", $"no dome name={c.LastComboName}", "powers");
             return;
         }
         bool placed = c.LastComboName == "Bubble dome" && Mathf.IsEqualApprox(dome.Radius, 8f, 0.05f) && AquaWall.All.Count == walls;
@@ -1079,10 +1082,23 @@ public partial class CoreLoopTest
         await Frames(40);
         bool domeHeal = ally.Health.Current > allyAt + 2f;
         healedTo = ally.Health.Current;
-        await Frames(300);
-        bool still = GodotObject.IsInstanceValid(dome) && !dome.Splashed;
-        await Frames(160);
+        int guard = 0;
+        while (GodotObject.IsInstanceValid(dome) && dome.Age < 5.3f && guard++ < 500) await Frames(1);
+        npc.GlobalPosition = dome.GlobalPosition + new Vector3(1.1f, 0.3f, 0f);
+        int midEject = dome.Ejected;
+        await Frames(6);
+        bool midActive = GodotObject.IsInstanceValid(dome) && dome.EffectsOn && !dome.Dissolving && dome.Age < 6.05f && dome.Ejected > midEject;
+        while (GodotObject.IsInstanceValid(dome) && dome.Age < 6.45f && guard++ < 800) await Frames(1);
+        float fade = GodotObject.IsInstanceValid(dome) ? dome.VisualAlpha : 1f;
+        npc.GlobalPosition = dome.GlobalPosition + new Vector3(1.1f, 0.3f, 0f);
+        await Frames(8);
+        bool dissolving = GodotObject.IsInstanceValid(dome) && dome.Dissolving && !dome.EffectsOn
+                          && fade < 0.9f && fade > 0.02f
+                          && npc.GlobalPosition.DistanceTo(dome.GlobalPosition) < dome.Radius - 0.4f
+                          && !AquaDome.BlocksAllySend(P);
+        while (GodotObject.IsInstanceValid(dome) && !dome.Splashed && guard++ < 1200) await Frames(1);
         bool domeEnd = !GodotObject.IsInstanceValid(dome) || dome.Splashed;
+        bool still = midActive && dissolving;
         LiveTuning.Set("cast.dual_heavy_pool", Constants.DualHeavyPool, "test");
         ReleaseAll();
         c.AbortCast();
@@ -1136,7 +1152,7 @@ public partial class CoreLoopTest
         ReleaseAll();
         DebugSettings.UnlimitedPowers = false;
         Check(blocked && calmed && domeHeal && still && domeEnd,
-            "v7.4 The bubble dome keeps allies and the player inside, pushes enemies out, heals, clears temperature, and splashes away at 7 s",
-            $"placed={placed} out={foeOut:0.00} ally={allyIn:0.00} you={playerIn:0.00} ejected={dome?.Ejected} calm={calmed} heal={healedTo:0.0} still={still} end={domeEnd}", "powers");
+            "v7.4 The bubble dome stays active for 6 s, dissolves over the next 2 s, and is gone at 8 s. Effects stop when the dissolve starts",
+            $"placed={placed} out={foeOut:0.00} ally={allyIn:0.00} you={playerIn:0.00} ejected={dome?.Ejected} calm={calmed} heal={healedTo:0.0} mid={midActive} fade={fade:0.00} dissolve={dissolving} end={domeEnd}", "powers");
     }
 }

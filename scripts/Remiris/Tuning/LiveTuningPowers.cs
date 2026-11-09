@@ -179,9 +179,10 @@ public static partial class LiveTuning
         Add("aqua.ward_shield", "Aqua", "Personal bubble HP", "", Constants.AquaWardShield, 1f, 200f, 1f, "PROTOTYPE temporary shield.");
         Add("aqua.ward_heal", "Aqua", "Personal bubble heal", "/s", Constants.AquaWardHeal, 0f, 40f, 0.5f, "PROTOTYPE.");
         Add("aqua.dome_radius", "Aqua", "Dome radius", "m", Constants.AquaDomeRadius, 2f, 20f, 0.5f, "PROTOTYPE.");
-        Add("aqua.dome_life", "Aqua", "Dome life", "s", Constants.AquaDomeLife, 0.5f, 20f, 0.1f, "PROTOTYPE. UNCONFIRMED: then it splashes away.");
+        Add("aqua.dome_active", "Aqua", "Dome active", "s", Constants.AquaDomeActive, 0.5f, 20f, 0.1f, "PROTOTYPE. Dissolve starts.");
+        Add("aqua.dome_effects", "Aqua", "Dome effects", "s", Constants.AquaDomeEffects, 0.5f, 20f, 0.1f, "PROTOTYPE. GW: same moment the dissolve starts.");
+        Add("aqua.dome_gone", "Aqua", "Dome gone", "s", Constants.AquaDomeGone, 0.5f, 24f, 0.1f, "PROTOTYPE. Fully removed.");
         Add("aqua.dome_heal", "Aqua", "Dome heal", "/s", Constants.AquaDomeHeal, 0f, 40f, 0.5f, "PROTOTYPE. Everyone inside.");
-        Add("aqua.dome_becomes_ward", "Aqua", "Dome leaves a bubble", "", Constants.AquaDomeBecomesWard, 0f, 1f, 1f, "PROTOTYPE. UNCONFIRMED. 0 splashes away. 1 leaves a personal bubble on you.");
         Add("aqua.wall_distance", "Aqua", "Water wall distance", "m", Constants.AquaWallDistance, 1f, 12f, 0.1f, "PROTOTYPE. Ahead of the aim, then stationary.");
         Add("aqua.wall_width", "Aqua", "Water wall width", "m", Constants.AquaWallWidth, 1f, 12f, 0.1f, "PROTOTYPE.");
         Add("aqua.wall_height", "Aqua", "Water wall height", "m", Constants.AquaWallHeight, 1f, 6f, 0.1f, "PROTOTYPE.");

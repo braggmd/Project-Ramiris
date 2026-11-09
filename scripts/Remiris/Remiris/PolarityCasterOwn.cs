@@ -329,7 +329,7 @@ public partial class PolarityCaster
         LastComboRadius = radius;
         LastComboName = "Bubble dome";
         AquaDome.Spawn(World, c.End, radius, ScalePower(1f), _owner);
-        Say($"BUBBLE DOME r {radius:0.0} m for {LiveTuning.Get("aqua.dome_life", Constants.AquaDomeLife):0.0}s (cost {c.Cost:0.0})");
+        Say($"BUBBLE DOME r {radius:0.0} m for {LiveTuning.Get("aqua.dome_active", Constants.AquaDomeActive):0.0}s, gone by {LiveTuning.Get("aqua.dome_gone", Constants.AquaDomeGone):0.0}s (cost {c.Cost:0.0})");
     }
 
     void DrawPull(HandState h, float charge)

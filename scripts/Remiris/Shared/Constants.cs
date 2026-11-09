@@ -534,9 +534,10 @@ public static class Constants
     public const float AquaWardShield = 60f;         // PROTOTYPE temporary HP. Ends when this breaks or the life does.
     public const float AquaWardHeal = 8f;            // PROTOTYPE HP/s inside the personal bubble.
     public const float AquaDomeRadius = 8f;          // PROTOTYPE m.
-    public const float AquaDomeLife = 7f;            // PROTOTYPE s. UNCONFIRMED: then it splashes away, it does not leave a personal bubble.
+    public const float AquaDomeActive = 6f;          // PROTOTYPE s. Effects run, then the dissolve starts.
+    public const float AquaDomeEffects = 6f;         // PROTOTYPE s. GW: block, heal, thermal clear, and ally-shield block stop here.
+    public const float AquaDomeGone = 8f;            // PROTOTYPE s. The dissolve finishes and the dome is removed.
     public const float AquaDomeHeal = 6f;            // PROTOTYPE HP/s for everyone inside the dome.
-    public const float AquaDomeBecomesWard = 0f;     // PROTOTYPE. UNCONFIRMED. 0: the dome splashes away. 1: it leaves a personal bubble on the player.
     public const float AquaWallDistance = 3.5f;      // PROTOTYPE m. Placed ahead of the aim.
     public const float AquaWallWidth = 4f;           // PROTOTYPE m.
     public const float AquaWallHeight = 2.5f;        // PROTOTYPE m.
