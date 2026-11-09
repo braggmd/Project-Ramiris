@@ -17,6 +17,8 @@ namespace Remiris.Core;
 ///   D-pad left = cycle the left hand's power. D-pad right = cycle the right hand's power.
 ///   D-pad down = polarity swap + reverse each hand's cycle until pressed again
 ///   D-pad up = install a spare magazine (the reload half of Use). Not pickup, and not R1.
+///   L2 + Square copies the left hand's power into both. R2 + Square does the right hand. Again restores the previous pair.
+///   Keyboard: hold LMB or RMB, then E. D-pad Down + Square stays the magazine. Hold Circle/Q + a trigger stays the weapon two-hand.
 ///   Triangle / Y alone = unbound
 ///   L1 + Triangle, only while the power wheel is held open = inventory
 ///   R1 + Triangle = embodiment toggle

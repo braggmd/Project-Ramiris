@@ -167,6 +167,7 @@ public partial class MiniNuke : Node3D
         float radius = LiveTuning.Get("pyre.nuke_radius", Radius);
         float push = LiveTuning.Get("pyre.nuke_push", Constants.PyreNukePush);
         float dmg = LiveTuning.Get("pyre.nuke_damage", Constants.PyreNukeDamage);
+        if (OwnerBody is PlayerController owner && owner.Caster != null) dmg = owner.Caster.ScalePower(dmg);
         var space = GetWorld3D()?.DirectSpaceState;
         if (space == null) return;
         var q = new PhysicsShapeQueryParameters3D

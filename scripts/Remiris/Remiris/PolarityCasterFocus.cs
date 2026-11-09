@@ -628,7 +628,7 @@ public partial class PolarityCaster
         var host = c.Host;
         if (host != null && !host.IsAlly)
         {
-            HealthComponent.FindOn(host.Body)?.Damage(dmg, _owner);
+            HealthComponent.FindOn(host.Body)?.Damage(ScalePower(dmg), _owner);
             LastStruck.Add(host.Body);
         }
         if (heavy)

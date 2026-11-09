@@ -12,10 +12,10 @@ public static class TagGroups
 
     static readonly string[] Powers =
     {
-        "Pyre", "Aqua", "Hoarfrost", "Volt", "Thrum", "Dawnlight", "Draw", "Shared", "Ranges",
+        "Pyre", "Aqua", "Hoarfrost", "Volt", "Thrum", "Dawnlight", "Draw", "Shared", "Ranges", "Dual power",
     };
     static readonly string[] Effects = { "Heal", "AI / Stealth" };
-    static readonly string[] Damage = { "Combat" };
+    static readonly string[] Damage = { "Combat", "Dual power" };
     static readonly string[] Mechanics =
     {
         "Movement", "Stamina", "Lock-on", "Wall-run", "Time", "Syncs", "Environment", "Cast", "Pool", "AI",

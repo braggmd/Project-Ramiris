@@ -16,6 +16,7 @@ public static partial class LiveTuning
         Add("power.embodied_cost", "Shared", "Embodied energy cost", "", Constants.EmbodiedEnergyCost, 0f, 50f, 1f);
         Add("power.overload_dump_radius", "Shared", "Overload dump radius", "m", Constants.OverloadDumpRadius, 1f, 20f, 0.5f);
         Add("power.overload_dump_damage", "Shared", "Overload dump damage", "", Constants.OverloadDumpDamage, 0f, 100f, 1f);
+        Add("power.dual_damage", "Dual power", "Same-power damage", "x", Constants.DualPowerDamage, 1f, 2f, 0.01f, "PROTOTYPE. Both hands hold the same power. A dual cast of two different powers stays at 1.");
 
         // Ranges
         Add("range.kinetic", "Ranges", "Kinetic range", "m", Constants.KineticRange, 5f, 80f, 1f);

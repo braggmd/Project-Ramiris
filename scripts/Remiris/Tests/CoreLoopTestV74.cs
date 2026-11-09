@@ -625,4 +625,135 @@ public partial class CoreLoopTest
             "v7.4 A Pyre fireball grows with charge and stays a fireball under 100%. Above 80% it splashes 2 m. At 100% it becomes a flamethrower and stops at 5 s. Metal heats and cools faster than stone, wood ignites, and a metal bar expands",
             $"grew={grew} {small:0.00}->{bigger:0.00} cap={atCap} early={earlyStop} five={five} ball={stillBall} splash={splash} near={nearHost?.Heat:0.00} far={farHost?.Heat:0.00} metal={mHost?.Heat:0.00} stone={sHost?.Heat:0.00} expand={bar.Tripped} burn={woodBurn} cool={cools}", "powers");
     }
+
+    async Task V74PowerDual()
+    {
+        ReleaseAll();
+        if (P.Embodied.Active) P.Embodied.Deactivate();
+        DebugSettings.GodMode = false;
+        var c = P.Caster;
+        var inv = P.Inventory;
+        if (inv.TwoHandedEquipped) inv.TwoHand(inv.TwoHandFrom ?? Remiris.Inventory.EquipSlot.LeftHand);
+        var keepL = inv.LeftHand;
+        var keepR = inv.RightHand;
+        if (keepL != null) inv.Unequip(Remiris.Inventory.EquipSlot.LeftHand);
+        if (keepR != null) inv.Unequip(Remiris.Inventory.EquipSlot.RightHand);
+        c.SetHands(Polarity.Thermal, Polarity.Kinetic);
+        float energy = P.Energy.Energy;
+        int casts = c.CastsFired;
+        await JoyAxis(Godot.JoyAxis.TriggerLeft, 1f);
+        await JoyButton(Godot.JoyButton.X, true);
+        await Frames(2);
+        bool leftOn = c.PowerDualActive && c.PowerDualHand == Hand.Left
+                      && c.SelectedFor(Hand.Left) == Polarity.Thermal && c.SelectedFor(Hand.Right) == Polarity.Thermal
+                      && !P.Embodied.Active && Mathf.IsEqualApprox(P.Embodied.SpeedMult, 1f) && Mathf.IsEqualApprox(P.Energy.Energy, energy)
+                      && !inv.TwoHandedEquipped;
+        await JoyButton(Godot.JoyButton.X, false);
+        await JoyAxis(Godot.JoyAxis.TriggerLeft, 0f);
+        await Frames(6);
+        bool leftClean = leftOn && c.CastsFired == casts && !c.IsCharging;
+        await JoyAxis(Godot.JoyAxis.TriggerLeft, 1f);
+        await JoyButton(Godot.JoyButton.X, true);
+        await Frames(2);
+        bool leftOff = !c.PowerDualActive && c.SelectedFor(Hand.Left) == Polarity.Thermal && c.SelectedFor(Hand.Right) == Polarity.Kinetic;
+        await JoyButton(Godot.JoyButton.X, false);
+        await JoyAxis(Godot.JoyAxis.TriggerLeft, 0f);
+        await Frames(4);
+        await JoyAxis(Godot.JoyAxis.TriggerRight, 1f);
+        await JoyButton(Godot.JoyButton.X, true);
+        await Frames(2);
+        bool rightOn = c.PowerDualActive && c.PowerDualHand == Hand.Right && c.SelectedFor(Hand.Left) == Polarity.Kinetic && c.SelectedFor(Hand.Right) == Polarity.Kinetic;
+        await JoyButton(Godot.JoyButton.X, false);
+        await JoyAxis(Godot.JoyAxis.TriggerRight, 0f);
+        await Frames(4);
+        c.EndPowerDual();
+        c.SetHands(Polarity.Thermal, Polarity.Kinetic);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(2);
+        Input.ActionPress(InputActions.Use);
+        await Frames(2);
+        bool keyOn = c.PowerDualActive && c.SelectedFor(Hand.Left) == Polarity.Kinetic && c.SelectedFor(Hand.Right) == Polarity.Kinetic;
+        int midCasts = c.CastsFired;
+        Input.ActionRelease(InputActions.Use);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(6);
+        bool keyClean = keyOn && c.CastsFired == midCasts && !c.IsCharging;
+        await JoyAxis(Godot.JoyAxis.TriggerLeft, 1f);
+        await JoyAxis(Godot.JoyAxis.TriggerRight, 1f);
+        await JoyButton(Godot.JoyButton.X, true);
+        await Frames(2);
+        bool both = c.PowerDualActive && c.SelectedFor(Hand.Left) == Polarity.Kinetic;
+        await JoyButton(Godot.JoyButton.X, false);
+        await JoyAxis(Godot.JoyAxis.TriggerLeft, 0f);
+        await JoyAxis(Godot.JoyAxis.TriggerRight, 0f);
+        await Frames(4);
+        c.EndPowerDual();
+        int reloads = P.ReloadChords;
+        await JoyButton(Godot.JoyButton.DpadDown, true);
+        await JoyAxis(Godot.JoyAxis.TriggerLeft, 1f);
+        await JoyButton(Godot.JoyButton.X, true);
+        await Frames(2);
+        bool downWins = !c.PowerDualActive && P.ReloadChords == reloads + 1;
+        await JoyButton(Godot.JoyButton.X, false);
+        await JoyButton(Godot.JoyButton.DpadDown, false);
+        await JoyAxis(Godot.JoyAxis.TriggerLeft, 0f);
+        c.AbortCast();
+        ReleaseAll();
+        await Frames(3);
+        c.SetHands(Polarity.Thermal, Polarity.Kinetic);
+        float mixed = c.ScalePower(10f);
+        c.SetHands(Polarity.Thermal, Polarity.Thermal);
+        float same = c.ScalePower(10f);
+        bool scale = Mathf.IsEqualApprox(mixed, 10f) && Mathf.IsEqualApprox(same, 11f)
+                     && Mathf.IsEqualApprox(Remiris.Tuning.LiveTuning.Get("power.dual_damage", 0f), Constants.DualPowerDamage);
+        bool chips = Remiris.Tuning.TagGroups.InGroup(Remiris.Tuning.TagGroups.Kind.Powers, new[] { "Dual power" }).Contains("Dual power")
+                     && Remiris.Tuning.TagGroups.InGroup(Remiris.Tuning.TagGroups.Kind.Damage, new[] { "Dual power" }).Contains("Dual power");
+        c.SetHands(Polarity.Thermal, Polarity.Thermal);
+        c.TogglePowerDual(Hand.Left);
+        P.Energy.DebugRefill();
+        int fired = c.CastsFired;
+        await Cast(8, Hand.Right);
+        bool spl = c.PowerDualActive && c.CastsFired > fired && c.LastComboName == "Pyre fireball";
+        await HoldDual(24);
+        bool dpl = c.LastComboName == "Range heat";
+        Input.ActionRelease(InputActions.HandLeft);
+        c.AbortCast();
+        ReleaseAll();
+        var before = c.SelectedFor(Hand.Left);
+        await JoyButton(Godot.JoyButton.DpadRight, true);
+        await JoyButton(Godot.JoyButton.DpadRight, false);
+        bool cycled = c.PowerDualActive && c.SelectedFor(Hand.Left) == c.SelectedFor(Hand.Right) && c.SelectedFor(Hand.Left) != before;
+        bool slots = CastMap.For(Polarity.Thermal, CastMap.Slot.SingleLight) == CastMap.Effect.PyreFireball
+                     && CastMap.For(Polarity.Thermal, CastMap.Slot.SingleHeavy) == CastMap.Effect.PyreFireball
+                     && CastMap.For(Polarity.Thermal, CastMap.Slot.DualLight) == CastMap.Effect.PyreBurst
+                     && CastMap.For(Polarity.Thermal, CastMap.Slot.DualHeavy) == CastMap.Effect.PyreMassive;
+        float embEnergy = P.Energy.Energy;
+        bool emb = P.Embodied.TryActivate(P.Energy, Polarity.Aqua) && P.Embodied.Active && P.Embodied.SpeedMult > 1.05f && P.Energy.Energy < embEnergy - 0.5f;
+        P.Embodied.Deactivate();
+        bool embOff = !P.Embodied.Active && Mathf.IsEqualApprox(P.Embodied.SpeedMult, 1f);
+        var room = _main.GetNode<Remiris.Debugging.TestRoom>("TestRoom");
+        if (room.GetNodeOrNull("Shell") == null) room.EnsureShell();
+        c.SetHands(Polarity.Thermal, Polarity.Kinetic);
+        c.TogglePowerDual(Hand.Left);
+        room.ResetPlayer();
+        bool reset = !c.PowerDualActive && c.SelectedFor(Hand.Left) == Polarity.Thermal && c.SelectedFor(Hand.Right) == Polarity.Kinetic;
+        c.TogglePowerDual(Hand.Right);
+        P.TeleportTo(P.GlobalPosition + new Vector3(1f, 0f, 0f), 0f);
+        await Frames(2);
+        bool tele = !c.PowerDualActive && c.SelectedFor(Hand.Right) == Polarity.Kinetic;
+        c.TogglePowerDual(Hand.Left);
+        P.Health.Damage(P.Health.MaxHealth * 2f, P);
+        await Frames(2);
+        bool down = !c.PowerDualActive && c.SelectedFor(Hand.Left) == Polarity.Thermal;
+        if (P.Health.IsDead || P.Health.Current < 50f) P.Respawn();
+        P.DebugRefill();
+        c.EndPowerDual();
+        c.AbortCast();
+        ReleaseAll();
+        if (keepL != null) inv.EquipTo(keepL, Remiris.Inventory.EquipSlot.LeftHand);
+        if (keepR != null) inv.EquipTo(keepR, Remiris.Inventory.EquipSlot.RightHand);
+        Check(leftClean && leftOff && rightOn && keyClean && both && downWins && scale && chips && cycled && spl && dpl && slots && emb && embOff && reset && tele && down,
+            "v7.4 L2 or R2 plus Square puts that hand's power in both and again restores them. The trigger does not cast and Square does not reload. Same-power damage is 1.10. Embodiment buffs stay off",
+            $"left={leftClean}/{leftOff} right={rightOn} key={keyClean} both={both} down={downWins} scale={mixed:0.00}/{same:0.00} chips={chips} cycle={cycled} spl={spl} dpl={dpl} slots={slots} emb={emb}/{embOff} reset={reset} tele={tele} dead={down}", "input");
+    }
 }

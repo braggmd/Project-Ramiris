@@ -322,6 +322,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         {
             // A sustained field keeps itself alive via HeldOpen. Death used to leave that running until respawn.
             if (Caster != null) Caster.CancelCharge();
+            EndPowerDual();
             if (DeathOverride != null && DeathOverride()) return;
             Post("You went down - respawning");
             _respawnTimer = 2f;
@@ -741,6 +742,9 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         bool pressL0 = Pressed(InputActions.HandLeft), pressR0 = Pressed(InputActions.HandRight);
         var moveRaw = Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack);
         DodgeTick(d, blocked || wheel, stag, ref pressL0, ref pressR0, moveRaw);
+        bool heldL0 = Held(InputActions.HandLeft) && !blocked;
+        bool heldR0 = Held(InputActions.HandRight) && !blocked;
+        PowerDualTick(blocked || wheel, ref pressL0, ref pressR0, ref heldL0, ref heldR0);
         var mi = new MoveInput
         {
             Move = blocked || stag ? Vector2.Zero : Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack),
@@ -817,7 +821,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         }
         // ---- the two hands (v5.7: each trigger drives whatever its slot holds - PlayerControllerV57.HandsTick)
         bool castL = false, castR = false;
-        HandsTick(d, blocked || wheel, pressL0 && !blocked && !wheel, pressR0 && !blocked && !wheel, Held(InputActions.HandLeft) && !blocked, Held(InputActions.HandRight) && !blocked, ctxPressed, ref castL, ref castR);
+        HandsTick(d, blocked || wheel, pressL0 && !blocked && !wheel, pressR0 && !blocked && !wheel, heldL0 && !wheel, heldR0 && !wheel, ctxPressed, ref castL, ref castR);
         Combat.Tick(d);
         Caster.Tick(d, castL, castR);
         bool falling = Velocity.Y < 0f && !IsOnFloor();
@@ -834,7 +838,8 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         }
 
         HealPadTick(blocked);
-        bool usePressed = Pressed(InputActions.Use);
+        bool usePressed = Pressed(InputActions.Use) && !AteUse;
+        AteUse = false;
         if (usePressed && DownMod)
         {
             ReloadChords++;
@@ -884,6 +889,12 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         }
         MotionAcceleration = d > 0.00001f ? (Velocity - _motionPrevVel) / d : Vector3.Zero;
         _motionPrevVel = Velocity;
+    }
+
+    void CyclePowerDualPad(int left, int right)
+    {
+        for (int i = 0; i < right; i++) Caster.CyclePair(PadCycleSign, Hand.Right);
+        for (int i = 0; i < left; i++) Caster.CyclePair(-PadCycleSign, Hand.Left);
     }
 
     void CycleEmbodimentPad(int left, int right)
@@ -958,6 +969,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         {
             if (!PowersAllowed || (left == 0 && right == 0)) return;
             if (Embodied.Active) { CycleEmbodimentPad(left, right); return; }
+            if (Caster.PowerDualActive) { CyclePowerDualPad(left, right); return; }
             int wheelStep = PadCycleSign;
             for (int i = 0; i < left; i++) Caster.CyclePair(wheelStep, Hand.Left);
             for (int i = 0; i < right; i++) Caster.CyclePair(wheelStep, Hand.Right);
@@ -965,6 +977,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         }
         if (!PowersAllowed || (left == 0 && right == 0)) return;
         if (Embodied.Active) { CycleEmbodimentPad(left, right); return; }
+        if (Caster.PowerDualActive) { CyclePowerDualPad(left, right); return; }
         int step = PadCycleSign;
         for (int i = 0; i < left; i++) Caster.CyclePair(step, Hand.Left);
         for (int i = 0; i < right; i++) Caster.CyclePair(step, Hand.Right);
@@ -1169,6 +1182,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
 
     public void Respawn()
     {
+        EndPowerDual();
         Caster?.AbortCast();
         _handSuppressed[0] = Input.IsActionPressed(InputActions.HandLeft);
         _handSuppressed[1] = Input.IsActionPressed(InputActions.HandRight);
@@ -1179,7 +1193,12 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         _respawnTimer = -1f;
     }
 
-    public void TeleportTo(Vector3 feet, float yaw) { Movement.Teleport(feet, yaw); Cam.SetPitch(0f); }
+    public void TeleportTo(Vector3 feet, float yaw)
+    {
+        EndPowerDual();
+        Movement.Teleport(feet, yaw);
+        Cam.SetPitch(0f);
+    }
 
     /// <summary>Where a fall or a test-room recovery puts the body. Does not touch powers or debug cheats.</summary>
     public void SetReturnPoint(Vector3 feet, float yaw) { _spawnPos = feet; _spawnYaw = yaw; }

@@ -196,6 +196,7 @@ public partial class TestRoom : Node3D
         if (_player.Health.IsDead) _player.Health.Revive();
         _player.DebugRefill();
         _player.Caster?.CancelCharge();
+        _player.EndPowerDual();
         StatusHost.FindOn(_player)?.ClearAll();
         PlacePlayer(SetupPad, SpawnYaw);
         _player.Post("Player reset");

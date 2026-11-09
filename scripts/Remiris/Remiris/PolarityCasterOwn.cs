@@ -88,7 +88,7 @@ public partial class PolarityCaster
         if (host != null && host.IsAlly) return 0f;
         var hp = host != null ? HealthComponent.FindOn(host.Body) : HealthComponent.FindOn(n);
         if (hp == null || hp.IsDead) return 0f;
-        float dmg = PyreImpactAmount(c.Charge);
+        float dmg = ScalePower(PyreImpactAmount(c.Charge));
         hp.Damage(dmg, _owner);
         LastImpactDamage = dmg;
         return dmg;
@@ -181,7 +181,7 @@ public partial class PolarityCaster
     {
         float radius = LiveTuning.Get(heavy ? "volt.surge_radius" : "volt.arc_radius", heavy ? Constants.VoltSurgeRadius : Constants.VoltArcRadius);
         int cap = heavy ? 5 : 2;
-        float dmg = LiveTuning.Get(heavy ? "volt.surge_damage" : "volt.arc_damage", heavy ? Constants.VoltSurgeDamage : Constants.VoltArcDamage);
+        float dmg = ScalePower(LiveTuning.Get(heavy ? "volt.surge_damage" : "volt.arc_damage", heavy ? Constants.VoltSurgeDamage : Constants.VoltArcDamage));
         LastComboRadius = radius;
         LastStruck.Clear();
         var seed = c.Host;
@@ -225,7 +225,7 @@ public partial class PolarityCaster
             n++;
             if (!heavy) continue;
             var hp = HealthComponent.FindOn(rb);
-            if (hp != null && !hp.IsDead && !(StatusHost.FindOn(rb)?.IsAlly ?? false)) hp.Damage(LiveTuning.Get("thrum.shock_damage", Constants.ThrumShockDamage), _owner);
+            if (hp != null && !hp.IsDead && !(StatusHost.FindOn(rb)?.IsAlly ?? false)) hp.Damage(ScalePower(LiveTuning.Get("thrum.shock_damage", Constants.ThrumShockDamage)), _owner);
         }
         PolarityFx.Ripples(World, c.End, PolarityVisuals.Color(Polarity.Resonant), radius, heavy ? 5 : 3, 0.08f);
         Say(heavy
@@ -337,7 +337,7 @@ public partial class PolarityCaster
             BlastRadius = blast,
             PullTime = time,
             Push = push,
-            Damage = dmg,
+            Damage = ScalePower(dmg),
             OwnerBody = _owner,
             Caster = this,
             TopLevel = true,
@@ -455,7 +455,7 @@ public partial class PolarityCaster
         ShowFlameBeam(from, to);
         if (_flameTick > 0f) return;
         _flameTick = LiveTuning.Get("pyre.flame_tick", Constants.PyreFlameTick);
-        float dmg = LiveTuning.Get("pyre.flame_damage", Constants.PyreFlameDamage);
+        float dmg = ScalePower(LiveTuning.Get("pyre.flame_damage", Constants.PyreFlameDamage));
         foreach (var host in StatusHost.All.ToArray())
         {
             if (!GodotObject.IsInstanceValid(host) || host.Body == null || host.Body == _owner) continue;
@@ -541,7 +541,7 @@ public partial class PolarityCaster
         LastComboRadius = splashCharge > gate ? splashR : 0f;
         if (splashCharge > gate)
         {
-            float splash = LiveTuning.Get("pyre.splash_damage", Constants.PyreSplashDamage);
+            float splash = ScalePower(LiveTuning.Get("pyre.splash_damage", Constants.PyreSplashDamage));
             foreach (var other in StatusHost.All.ToArray())
             {
                 if (!GodotObject.IsInstanceValid(other) || other.Body == null || other.Body == _owner || other.Body == hit) continue;

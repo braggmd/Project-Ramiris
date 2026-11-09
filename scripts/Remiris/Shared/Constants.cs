@@ -440,6 +440,7 @@ public static class Constants
     public const float SingleChargeCap = 2f;        // PROTOTYPE s. Was 3. One hand's charge bar. Holding here does not fire.
     public const float DualChargeCap = 3f;          // PROTOTYPE s. Was 4. Cap once both hands are in dual focus. A hand already at 2 s stays at 2 s.
     public const float DualHeavyPool = 3f;          // PROTOTYPE s. Pooled hand seconds at or under this is dual light. Over this is dual heavy.
+    public const float DualPowerDamage = 1.10f;     // PROTOTYPE. Both hands on the same power. Not a bonus for two different powers.
     public const float DawnlightHoverDelay = 0.5f;  // PROTOTYPE s of air after the aimed teleport before hover.
     public const float DawnlightHoverGravity = 0.12f; // PROTOTYPE gravity scale while hovering. Not a flight model.
     public const float DawnlightHoverSink = 0.45f;  // PROTOTYPE m/s downward cap while hovering.

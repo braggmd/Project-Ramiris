@@ -328,6 +328,15 @@ public partial class PolarityCaster : Node
         var s = _hands;
         var other = hand == Hand.Left ? s.Right : s.Left;
         var mine = hand == Hand.Left ? s.Left : s.Right;
+        if (PowerDualActive)
+        {
+            bool dualChanged = _hands.Left != p || _hands.Right != p;
+            _hands = new PowerSet(p, p);
+            if (dualChanged) ClearStoredCharge();
+            Changed();
+            if (!quiet) Announce();
+            return true;
+        }
         if (other == p) other = mine;   // already in the other hand: swap
         _hands = hand == Hand.Left ? new PowerSet(p, other) : new PowerSet(other, p);
         if (before.Left != _hands.Left || before.Right != _hands.Right) ClearStoredCharge();
@@ -340,12 +349,51 @@ public partial class PolarityCaster : Node
     public bool SetHands(Polarity left, Polarity right, bool quiet = true)
     {
         if (IsCharging) return false;
+        if (PowerDualActive && left != right) PowerDualActive = false;
         bool changed = _hands.Left != left || _hands.Right != right;
         _hands = new PowerSet(left, right);
         if (changed) ClearStoredCharge();
         Changed();
         if (!quiet) Announce();
         return true;
+    }
+
+    /// <summary>Both hands show one power. No embodiment buff, cost, or timer. Toggle again restores the previous pair.</summary>
+    public bool PowerDualActive { get; private set; }
+    public Hand PowerDualHand { get; private set; }
+    Polarity _powerDualLeft, _powerDualRight;
+
+    public bool TogglePowerDual(Hand hand)
+    {
+        if (IsCharging) CancelCharge();
+        if (PowerDualActive)
+        {
+            EndPowerDual();
+            return true;
+        }
+        _powerDualLeft = SelectedFor(Hand.Left);
+        _powerDualRight = SelectedFor(Hand.Right);
+        var power = SelectedFor(hand);
+        PowerDualHand = hand;
+        PowerDualActive = true;
+        SetHands(power, power);
+        return true;
+    }
+
+    public void EndPowerDual()
+    {
+        if (!PowerDualActive) return;
+        var left = _powerDualLeft;
+        var right = _powerDualRight;
+        PowerDualActive = false;
+        SetHands(left, right);
+    }
+
+    /// <summary>1 when the hands differ. The F3 same-power multiplier when they match, including a normal equip.</summary>
+    public float ScalePower(float dmg)
+    {
+        if (SelectedFor(Hand.Left) != SelectedFor(Hand.Right)) return dmg;
+        return dmg * LiveTuning.Get("power.dual_damage", Constants.DualPowerDamage);
     }
 
     /// <summary>Back to the default hands (L Pyre, R Hoarfrost) - new game / tests.</summary>
@@ -906,7 +954,8 @@ public partial class PolarityCaster : Node
     /// non-allies, knock back players. Returns the number of rigid bodies thrown.</summary>
     int Blast(Vector3 at, float r, float push, float dmg, bool heat)
     {
-        // Scale is applied by the caller (L() or an explicit multiply). Doing it again doubled placeholder explosions.
+        // Potency is applied by the caller. Same-power damage is applied once here.
+        dmg = ScalePower(dmg);
         int bodies = 0;
         var q = new PhysicsShapeQueryParameters3D { Shape = new SphereShape3D { Radius = r }, Transform = new Transform3D(Basis.Identity, at), CollideWithBodies = true };
         var seen = new HashSet<ulong>();
@@ -1625,8 +1674,8 @@ public partial class PolarityCaster : Node
         }
         PolarityFx.Arc(World, HandPos(_castHand), c.End, col, 0.5f, 12);
         PolarityFx.Burst(World, c.End, Polarity.Electrostatic, false, 1.6f);
-        float each = struck.Count > 0 ? total / struck.Count : 0f;
-        LastBoltEach = each; LastShockTotal = total;
+        float each = ScalePower(struck.Count > 0 ? total / struck.Count : 0f);
+        LastBoltEach = each; LastShockTotal = ScalePower(total);
         foreach (var s in struck)
         {
             HealthComponent.FindOn(s.Body)?.Damage(each, _owner);
@@ -1755,7 +1804,7 @@ public partial class PolarityCaster : Node
         }
         PolarityFx.Burst(World, c.End, Polarity.Electrostatic, false, 1f);
         var living = struck.Where(s => !s.IsAlly).Select(s => (s, hp: HealthComponent.FindOn(s.Body))).Where(t => t.hp != null && !t.hp.IsDead).ToList();
-        float each = living.Count > 0 ? total / living.Count : 0f;
+        float each = ScalePower(living.Count > 0 ? total / living.Count : 0f);
         foreach (var (s, hp) in living)
         {
             hp.Damage(each, _owner);

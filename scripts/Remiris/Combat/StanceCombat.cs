@@ -349,6 +349,8 @@ public partial class StanceCombat : Node
     }
 
     public void CancelMaulCharge() { MaulCharging = false; MaulCharge = 0f; LightCharging = false; LightCharge = 0f; }
+    /// <summary>The trigger was taken by another chord. Do not release it into a swing.</summary>
+    public void DropTrigger() { _lightWasHeld = false; CancelMaulCharge(); }
 
     // ---------- v5.7 (Oriid): chargeable light (Loose triggers, Tight LT) ----------
     float _pendingLightMult = 1f;
