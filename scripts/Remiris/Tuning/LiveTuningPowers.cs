@@ -192,7 +192,7 @@ public static partial class LiveTuning
         Add("hoarfrost.burst_radius", "Hoarfrost", "Dual light frost radius", "m", Constants.HoarfrostBurstRadius, 1f, 12f, 0.1f, "NEW provisional own dual. Not the pair mist.");
         Add("hoarfrost.deep_radius", "Hoarfrost", "Frost mist radius", "m", Constants.HoarfrostDeepRadius, 1f, 16f, 0.1f, "PROTOTYPE. Cloud size. Not the 100 m aim.");
         Add("hoarfrost.heavy_range", "Hoarfrost", "Dual heavy aim", "m", Constants.HoarfrostHeavyRange, 10f, 200f, 1f, "PROTOTYPE. How far the heavy dual can strike before the cloud. Single-hand range is unchanged.");
-        Add("hoarfrost.mist_fade", "Hoarfrost", "Mist fade start", "s", Constants.HoarfrostMistFade, 0.5f, 12f, 0.1f, "PROTOTYPE. Opacity starts falling and the cloud sinks.");
+        Add("hoarfrost.mist_fade", "Hoarfrost", "Mist fade start", "s", Constants.HoarfrostMistFade, 0.5f, 12f, 0.1f, "PROTOTYPE. Opacity starts falling and the cloud sinks. Effects are still on.");
         Add("hoarfrost.mist_life", "Hoarfrost", "Mist effect life", "s", Constants.HoarfrostMistLife, 0.5f, 16f, 0.1f, "PROTOTYPE. Sight, chill, and stun extension stop.");
         Add("hoarfrost.mist_gone", "Hoarfrost", "Mist removed", "s", Constants.HoarfrostMistGone, 1f, 20f, 0.1f, "PROTOTYPE. Visuals finish and the cloud is removed.");
         Add("hoarfrost.mist_fade_alpha", "Hoarfrost", "Mist fade floor", "", Constants.HoarfrostMistFadeAlpha, 0.05f, 1f, 0.05f, "PROTOTYPE. Opacity the fade eases toward.");

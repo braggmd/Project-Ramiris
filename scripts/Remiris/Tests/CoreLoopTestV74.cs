@@ -523,7 +523,9 @@ public partial class CoreLoopTest
         dummy.GlobalPosition = at + new Vector3(22f, 0f, 0f);
         await WaitMist(mist, 4.4f);
         bool tail = host != null && host.IsStunned;
-        await WaitMist(mist, 6f);
+        await WaitMist(mist, 5.5f);
+        bool solid = mist.EffectsActive && mist.VisualAlpha > 0.95f && GodotObject.IsInstanceValid(mist);
+        await WaitMist(mist, 6.5f);
         bool fading = mist.EffectsActive && mist.VisualAlpha < 0.9f && mist.VisualAlpha > 0.45f && GodotObject.IsInstanceValid(mist);
         await WaitMist(mist, 7.25f);
         bool effectsOff = !mist.EffectsActive && GodotObject.IsInstanceValid(mist) && mist.IsInsideTree() && !host.IsStunned;
@@ -534,9 +536,9 @@ public partial class CoreLoopTest
         P.TeleportTo(Remiris.Debugging.TestRoom.SetupPad, 0f);
         DebugSettings.UnlimitedPowers = false;
         Remiris.Field.FrostMist.ClearAll();
-        Check(helpOk && listed && ranges && reached && blocked && openLane && blind && chill && fog && stunned && extended && tail && fading && effectsOff && gone,
-            "v7.4 Hoarfrost's heavy dual reaches 100 m, then the frost mist blocks sight through it and blinds anyone inside. It chills body temperature. A burst stun is 3 s and does not run out while the NPC stays in the cloud. Effects stop at 7 s. The cloud keeps fading until 8 s. Single-hand range stays 25 m. Help no longer says F6 yard or E use/reload",
-            $"help={helpOk} menu={listed} range={ranges} shot={reached} dist={dist:0} name={c.LastComboName} last={c.LastRange:0} block={blocked} open={openLane} blind={blind} temp={cold:0.0} fog={fog} stun={stunned} ext={extended} tail={tail} fade={fading} off={effectsOff} gone={gone}", "powers");
+        Check(helpOk && listed && ranges && reached && blocked && openLane && blind && chill && fog && stunned && extended && tail && solid && fading && effectsOff && gone,
+            "v7.4 Hoarfrost's heavy dual reaches 100 m, then the frost mist blocks sight through it and blinds anyone inside. It chills body temperature. A burst stun is 3 s and does not run out while the NPC stays in the cloud. The fade starts at 6 s while effects are still on. Effects stop at 7 s. The cloud is removed at 8 s. Single-hand range stays 25 m. Help no longer says F6 yard or E use/reload",
+            $"help={helpOk} menu={listed} range={ranges} shot={reached} dist={dist:0} name={c.LastComboName} last={c.LastRange:0} block={blocked} open={openLane} blind={blind} temp={cold:0.0} fog={fog} stun={stunned} ext={extended} tail={tail} solid={solid} fade={fading} off={effectsOff} gone={gone}", "powers");
         await V74Pyre();
     }
 

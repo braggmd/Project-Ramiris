@@ -548,7 +548,7 @@ public static class Constants
     public const float HoarfrostBurstRadius = 3.5f;
     public const float HoarfrostDeepRadius = 6.5f;   // PROTOTYPE m. Frost-mist cloud radius. Not the aim distance.
     public const float HoarfrostHeavyRange = 100f;   // PROTOTYPE m. Dual-heavy aim only. Single-hand Hoarfrost stays KineticRange (25).
-    public const float HoarfrostMistFade = 5f;       // PROTOTYPE s. Visual fade starts.
+    public const float HoarfrostMistFade = 6f;       // PROTOTYPE s. Visual fade starts. Effects still run until mist_life.
     public const float HoarfrostMistLife = 7f;       // PROTOTYPE s. Sight, chill, and stun extension stop.
     public const float HoarfrostMistGone = 8f;       // PROTOTYPE s. The fading cloud is removed.
     public const float HoarfrostMistFadeAlpha = 0.30f; // PROTOTYPE. Opacity the fade eases toward.

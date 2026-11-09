@@ -8,8 +8,8 @@ namespace Remiris.Field;
 
 /// <summary>
 /// Hoarfrost dual-heavy. A frost cloud at the impact. Effects run until mist_life (7s).
-/// From mist_fade (5s) the cloud sinks and its opacity eases toward mist_fade_alpha (30%).
-/// At mist_life the sight block, chill, and stun extension stop. The mesh keeps fading until mist_gone (8s).
+/// From mist_fade (6s) the cloud sinks and its opacity eases toward mist_fade_alpha (30%).
+/// At mist_life (7s) the sight block, chill, and stun extension stop. The mesh keeps fading until mist_gone (8s).
 /// </summary>
 public partial class FrostMist : Node3D
 {
