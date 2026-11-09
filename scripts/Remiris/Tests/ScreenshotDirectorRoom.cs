@@ -259,6 +259,21 @@ public partial class ScreenshotDirector
         await Frames(2);
         SaveShot("v74_inventory_crystal.png");
         if (P.InventoryOpen) P.ToggleInventory();
+        P.HelpVisible = false;
+        if (!P.DebugMenuOpen) P.ToggleDebugMenu();
+        await Frames(2);
+        SaveShot("v74_f2_menu.png");
+        if (P.DebugMenuOpen) P.ToggleDebugMenu();
+        P.Cam?.Camera?.MakeCurrent();
+        var mistAt = P.GlobalPosition + (-P.GlobalBasis.Z) * 8f + Vector3.Up * 1.2f;
+        var mist = Remiris.Field.FrostMist.Spawn(_main, mistAt, Remiris.Shared.Constants.HoarfrostDeepRadius, P);
+        await Frames(60);
+        SaveShot("v74_frost_1s.png");
+        await Frames(300);
+        SaveShot("v74_frost_6s.png");
+        await Frames(90);
+        SaveShot("v74_frost_7_5s.png");
+        if (GodotObject.IsInstanceValid(mist)) mist.QueueFree();
         GD.Print($"[v74] build={GameTitle.Build} manager={Remiris.Debugging.TestRoomPanel.IsOpen} tab={P.SettingsUi.Tab} bars={P.Hud.ChargeRowNames} L={P.Hud.ChargeLeftShown:0} R={P.Hud.ChargeRightShown:0} both={P.Hud.ChargeBothShown:0}");
     }
 

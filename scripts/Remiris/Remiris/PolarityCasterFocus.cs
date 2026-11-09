@@ -550,7 +550,10 @@ public partial class PolarityCaster
         }
         LastCastNote = full ? "full dual" : "partial dual";
         if (!Spend(power, scale)) { held.Effect = false; return; }
-        var c = Aim(scale, RangeOf(power));
+        float reach = effect == CastMap.Effect.DeepFreeze
+            ? LiveTuning.Get("hoarfrost.heavy_range", Constants.HoarfrostHeavyRange)
+            : RangeOf(power);
+        var c = Aim(scale, reach);
         c.Charge = scale;
         CastsFired++;
         CastsByPolarity[power]++;

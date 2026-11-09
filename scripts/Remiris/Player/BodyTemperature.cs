@@ -39,6 +39,8 @@ public partial class BodyTemperature : Node
         float target = Zone?.Target ?? Constants.BodyTempNeutral;
         float rate = Zone != null ? Constants.BodyTempZoneRate : Constants.BodyTempDriftRate;
         Value = Mathf.MoveToward(Value, target, rate * d);
+        if (FrostMist.Containing(_body.GlobalPosition) != null)
+            Value = Mathf.MoveToward(Value, Constants.BodyTempMin, Constants.BodyTempZoneRate * d);
         Warming = _embodied != null && _embodied.HeatAura;
         if (Warming && Value < Constants.BodyTempNeutral + 1f) Value = Mathf.Min(Constants.BodyTempNeutral + 1f, Value + LiveTuning.HeatAuraWarmRate * d);
         if (Hot) _stamina?.Drain(Constants.HeatStaminaDrain * d);

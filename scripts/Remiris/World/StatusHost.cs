@@ -95,6 +95,16 @@ public partial class StatusHost : Node
     }
 
     public bool Has(string id) => _active.ContainsKey(id);
+
+    /// <summary>Keep the stun status at least this many seconds. Does not shorten a longer stun.</summary>
+    public void EnsureStun(float seconds)
+    {
+        if (seconds <= 0.02f) return;
+        float scale = Mathf.Max(0.001f, StatusRules.DurationScale);
+        if (!_active.ContainsKey(StatusIds.Stunned)) Set(StatusIds.Stunned, 1, seconds / scale);
+        else if (_active[StatusIds.Stunned].Remaining < seconds) _active[StatusIds.Stunned].Remaining = seconds;
+        RefreshVisuals();
+    }
     public int Stacks(string id) => _active.TryGetValue(id, out var e) ? e.Stacks : 0;
     public string TopThermal() => Has(StatusIds.Burn) ? StatusIds.Burn : Has(StatusIds.Smolder) ? StatusIds.Smolder : Has(StatusIds.Heated) ? StatusIds.Heated : null;
     public ApplyResult Apply(string id, int stacks = 1) { var r = StatusRules.Apply(this, id, stacks); RefreshVisuals(); return r; }

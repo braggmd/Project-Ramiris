@@ -140,10 +140,19 @@ public partial class YardActor : CharacterBody3D
     {
         float d = (float)delta;
         if (_hp.IsDead) { _tag.Text = "down"; if (_token == this) _token = null; return; }
+        if (Remiris.Field.FrostMist.Holding(this))
+        {
+            _tag.Text = "stunned";
+            Phase = Step.Idle;
+            if (_token == this) _token = null;
+            return;
+        }
         var player = _player;
         float sight = LiveTuning.Get("yard.sight", Constants.YardSight);
         float dist = player == null ? 99f : GlobalPosition.DistanceTo(player.GlobalPosition);
-        bool sees = player != null && dist <= sight && MeleeStrike.Clear(this, GlobalPosition + Vector3.Up * 1.2f, player.GlobalPosition + Vector3.Up * 1.2f, player);
+        bool sees = player != null && dist <= sight
+                    && !Remiris.Field.FrostMist.BlocksSight(GlobalPosition + Vector3.Up * 1.2f, player.GlobalPosition + Vector3.Up * 1.2f)
+                    && MeleeStrike.Clear(this, GlobalPosition + Vector3.Up * 1.2f, player.GlobalPosition + Vector3.Up * 1.2f, player);
         Unseen = sees ? 0f : Unseen + d;
         if (Standing == Relation.Hostile && !sees && Unseen > LiveTuning.Get("yard.forget", Constants.YardForget) && GlobalPosition.DistanceTo(Home) < 1.2f && Role == Kind.Guard)
             Standing = Relation.Warned;

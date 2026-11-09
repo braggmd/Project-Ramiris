@@ -103,7 +103,7 @@ public partial class PolarityCaster
         if (effect == CastMap.Effect.AquaHeal) { ApplyAquaHeal(c); return; }
         if (effect == CastMap.Effect.AquaWall) { PlaceAquaWall(c); return; }
         if (effect == CastMap.Effect.FrostBurst) { FrostArea(c, heavy: false); return; }
-        if (effect == CastMap.Effect.DeepFreeze) { FrostArea(c, heavy: true); return; }
+        if (effect == CastMap.Effect.DeepFreeze) { FrostMist.Spawn(World, c.End, LiveTuning.Get("hoarfrost.deep_radius", Constants.HoarfrostDeepRadius), _owner); Say($"FROST MIST r {LiveTuning.Get("hoarfrost.deep_radius", Constants.HoarfrostDeepRadius):0.0} m, aim {c.From.DistanceTo(c.End):0} m (cost {c.Cost:0.0})"); LastComboRadius = LiveTuning.Get("hoarfrost.deep_radius", Constants.HoarfrostDeepRadius); return; }
         if (effect == CastMap.Effect.VoltArc) { VoltArea(c, heavy: false); return; }
         if (effect == CastMap.Effect.VoltSurge) { VoltArea(c, heavy: true); return; }
         if (effect == CastMap.Effect.ThrumPulse) { ThrumArea(c, heavy: false); return; }

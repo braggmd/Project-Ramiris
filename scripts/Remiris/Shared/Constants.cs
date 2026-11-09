@@ -488,7 +488,14 @@ public static class Constants
     public const float AquaBubbleDurability = 60f;  // PROTOTYPE. Embodiment bubble. Not a new charge cost.
     // NEW provisional own-power duals. Not recovered pair effects.
     public const float HoarfrostBurstRadius = 3.5f;
-    public const float HoarfrostDeepRadius = 6.5f;
+    public const float HoarfrostDeepRadius = 6.5f;   // PROTOTYPE m. Frost-mist cloud radius. Not the aim distance.
+    public const float HoarfrostHeavyRange = 100f;   // PROTOTYPE m. Dual-heavy aim only. Single-hand Hoarfrost stays KineticRange (25).
+    public const float HoarfrostMistFade = 5f;       // PROTOTYPE s. Visual fade starts.
+    public const float HoarfrostMistLife = 7f;       // PROTOTYPE s. Sight, chill, and stun extension stop.
+    public const float HoarfrostMistGone = 8f;       // PROTOTYPE s. The fading cloud is removed.
+    public const float HoarfrostMistFadeAlpha = 0.30f; // PROTOTYPE. Opacity the fade eases toward.
+    public const float HoarfrostMistStun = 3f;       // PROTOTYPE s. Burst stun. It does not count down while inside.
+    public const float HoarfrostMistSink = 2.2f;     // PROTOTYPE m. How far the cloud drops while it fades.
     public const float VoltArcRadius = 4f;
     public const float VoltSurgeRadius = 7f;
     public const float VoltArcDamage = 12f;

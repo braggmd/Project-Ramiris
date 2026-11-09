@@ -395,5 +395,91 @@ public partial class CoreLoopTest
         Check(crossed && grabbed && inSlot && holdingOff && backOnGrid && stowed && rehand && cancelled,
             "v7.4 The controller cursor crosses from the grid onto the crystal slot. Cross grabs and places into the crystal slot and a hand. Square stows a hand back to the grid. Circle cancels a grab and leaves the inventory open",
             $"cross={crossed} grab={grabbed} slot={inSlot} off={holdingOff} grid={backOnGrid} stow={stowed} hand={rehand} cancel={cancelled} action={ui.LastAction}", "hud");
+        await V74Frost();
+    }
+
+    async Task WaitMist(Remiris.Field.FrostMist mist, float age)
+    {
+        int guard = 0;
+        while (mist != null && GodotObject.IsInstanceValid(mist) && mist.IsInsideTree() && mist.Age < age && guard++ < 900)
+            await Frames(1);
+    }
+
+    async Task V74Frost()
+    {
+        var help = Remiris.UI.RemirisHud.HelpKeyboard;
+        bool helpOk = help.Contains("F2 debug menu (refill)") && help.Contains("F3 tuning") && help.Contains("F9 debug HUD")
+                      && help.Contains("F6 test room") && help.Contains("F10 test room manager") && help.Contains("Down + Square")
+                      && !help.Contains("F6 yard") && !help.Contains("E use / reload") && !help.Contains("hold Q + LMB / RMB = two-hand");
+        bool listed = P.DebugUi.Buttons.ContainsKey("testroom") && Remiris.UI.SettingsMenu.TabNames[^1] == "DEBUG";
+        bool ranges = Mathf.IsEqualApprox(Constants.HoarfrostHeavyRange, 100f) && Mathf.IsEqualApprox(Constants.KineticRange, 25f)
+                      && Mathf.IsEqualApprox(Remiris.Field.PolarityCaster.RangeOf(Polarity.Kinetic), 25f);
+        var room = _main.GetNode<Remiris.Debugging.TestRoom>("TestRoom");
+        if (room.GetNodeOrNull("Shell") == null) room.EnsureShell();
+        Remiris.Field.FrostMist.ClearAll();
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.LeftHand);
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.RightHand);
+        var c = P.Caster;
+        c.AbortCast();
+        c.SetHands(Polarity.Kinetic, Polarity.Kinetic);
+        DebugSettings.UnlimitedPowers = true;
+        P.TeleportTo(new Vector3(0f, 0.05f, 20f), 0f);
+        P.AimAt(P.GlobalPosition + Vector3.Up * 40f);
+        await Frames(2);
+        c.DebugPresentCharge(Constants.DualChargeCap, Constants.DualChargeCap, true);
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 8);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 12);
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(4);
+        var shot = Remiris.Field.FrostMist.Active.Count > 0 ? Remiris.Field.FrostMist.Active[0] : null;
+        float dist = shot == null ? 0f : shot.GlobalPosition.DistanceTo(P.GlobalPosition);
+        bool reached = shot != null && dist > 70f && dist < 130f && c.LastComboName == "Frost mist"
+                       && Mathf.IsEqualApprox(c.LastRange, Constants.HoarfrostHeavyRange, 1.5f);
+        Remiris.Field.FrostMist.ClearAll();
+        ReleaseAll();
+        c.AbortCast();
+
+        var at = new Vector3(36f, 0.05f, 36f);
+        var dummy = NewDummy(at);
+        await Frames(2);
+        var host = Remiris.World.StatusHost.FindOn(dummy);
+        var mist = Remiris.Field.FrostMist.Spawn(_main, at + Vector3.Up * 0.4f, Constants.HoarfrostDeepRadius, P);
+        await Frames(2);
+        var throughA = at + new Vector3(0f, 1.5f, -16f);
+        var throughB = at + new Vector3(0f, 1.5f, 16f);
+        var sideA = at + new Vector3(18f, 1.5f, 0f);
+        var sideB = at + new Vector3(18f, 1.5f, 6f);
+        bool blocked = Remiris.Field.FrostMist.BlocksSight(throughA, throughB);
+        bool openLane = !Remiris.Field.FrostMist.BlocksSight(sideA, sideB);
+        bool blind = Remiris.Field.FrostMist.BlocksSight(at + Vector3.Up, throughB);
+        P.TeleportTo(at, 0f);
+        P.Temperature.Set(Constants.BodyTempNeutral);
+        await WaitMist(mist, 1.5f);
+        float cold = P.Temperature.Value;
+        bool chill = cold < Constants.BodyTempNeutral - 0.5f;
+        bool fog = P.Hud.FrostFogAlpha > 0.5f;
+        bool stunned = host != null && host.IsStunned && mist.EffectsActive && mist.VisualAlpha > 0.9f;
+        await WaitMist(mist, 4f);
+        bool extended = host != null && host.IsStunned && mist.EffectsActive;
+        dummy.GlobalPosition = at + new Vector3(22f, 0f, 0f);
+        await WaitMist(mist, 4.4f);
+        bool tail = host != null && host.IsStunned;
+        await WaitMist(mist, 6f);
+        bool fading = mist.EffectsActive && mist.VisualAlpha < 0.9f && mist.VisualAlpha > 0.45f && GodotObject.IsInstanceValid(mist);
+        await WaitMist(mist, 7.25f);
+        bool effectsOff = !mist.EffectsActive && GodotObject.IsInstanceValid(mist) && mist.IsInsideTree() && !host.IsStunned;
+        await WaitMist(mist, 8.3f);
+        bool gone = !GodotObject.IsInstanceValid(mist) || !mist.IsInsideTree();
+        dummy.QueueFree();
+        P.Temperature.Set(Constants.BodyTempNeutral);
+        P.TeleportTo(Remiris.Debugging.TestRoom.SetupPad, 0f);
+        DebugSettings.UnlimitedPowers = false;
+        Remiris.Field.FrostMist.ClearAll();
+        Check(helpOk && listed && ranges && reached && blocked && openLane && blind && chill && fog && stunned && extended && tail && fading && effectsOff && gone,
+            "v7.4 Hoarfrost's heavy dual reaches 100 m, then the frost mist blocks sight through it and blinds anyone inside. It chills body temperature. A burst stun is 3 s and does not run out while the NPC stays in the cloud. Effects stop at 7 s. The cloud keeps fading until 8 s. Single-hand range stays 25 m. Help no longer says F6 yard or E use/reload",
+            $"help={helpOk} menu={listed} range={ranges} shot={reached} dist={dist:0} name={c.LastComboName} last={c.LastRange:0} block={blocked} open={openLane} blind={blind} temp={cold:0.0} fog={fog} stun={stunned} ext={extended} tail={tail} fade={fading} off={effectsOff} gone={gone}", "powers");
     }
 }

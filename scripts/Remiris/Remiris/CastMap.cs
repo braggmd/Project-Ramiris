@@ -137,7 +137,7 @@ public static class CastMap
         Effect.AquaHeal => "Close heal",
         Effect.AquaWall => "Water wall",
         Effect.FrostBurst => "Frost burst",
-        Effect.DeepFreeze => "Deep freeze",
+        Effect.DeepFreeze => "Frost mist",
         Effect.VoltArc => "Volt arc",
         Effect.VoltSurge => "Volt surge",
         Effect.ThrumPulse => "Thrum pulse",
