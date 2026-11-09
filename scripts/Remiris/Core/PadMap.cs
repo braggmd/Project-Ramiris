@@ -47,6 +47,13 @@ public static class PadMap
     public const JoyButton MenuConfirm = JoyButton.A;   // PS Cross / Xbox A
     public const JoyButton MenuBack = JoyButton.B;       // PS Circle / Xbox B
 
+    /// <summary>v7.4 F3 only, while the tuning panel is open. These are not InputMap bindings.
+    /// Right stick up/down moves the header control or the list row. Up from the first row enters the header.
+    /// Down from the last header control enters the list. Right stick left/right steps the focused row.
+    /// L1 (LB) released alone switches the header and the list. Square (Xbox X) resets that row.
+    /// Circle still closes. L1+R1+R3 still opens and closes tuning.</summary>
+    public const JoyButton TuningRowReset = JoyButton.X;
+
     public static bool IsMenuConfirm(InputEvent e) =>
         e is InputEventJoypadButton jb && jb.Pressed && !jb.IsEcho() && jb.ButtonIndex == MenuConfirm;
 

@@ -204,4 +204,101 @@ public partial class CoreLoopTest
             "v7.2 L1+R1+L3 opens the debug menu and L1+R1+R3 opens tuning, once per press. The chord does not sprint, parry, or lock on, and a text field does not take gameplay input",
             $"f2={f2} held={held} release={released} f3={f3} quiet={quiet} parries={P.ParryTaps - parries}", "input");
     }
+
+    async Task F3PadNav()
+    {
+        ReleaseAll();
+        await Stick(Godot.JoyAxis.RightX, 0f);
+        await Stick(Godot.JoyAxis.RightY, 0f);
+        if (P.DebugMenuOpen) P.ToggleDebugMenu();
+        if (!P.TuningOpen) P.TuningUi.Open();
+        await Frames(4);
+        var ui = P.TuningUi;
+        var pos = P.GlobalPosition;
+        float yaw = P.Rotation.Y;
+        int casts = P.Caster.CastsFired;
+        bool started = ui.PadInHeader && ui.PadHeaderText == "Save" && ui.PadHeaderCount > 8 && ui.PadRowCount > 12;
+        await JoyButton(Godot.JoyButton.LeftShoulder, true);
+        await JoyButton(Godot.JoyButton.LeftShoulder, false);
+        bool toList = ui.PadInList && ui.PadRowIndex == 0 && P.TuningOpen && (P.Hud.Picker == null || !P.Hud.Picker.IsOpen);
+        await JoyButton(Godot.JoyButton.LeftShoulder, true);
+        await JoyButton(Godot.JoyButton.LeftShoulder, false);
+        bool toHeader = ui.PadInHeader && ui.PadHeaderIndex == 0;
+        await JoyButton(Godot.JoyButton.LeftShoulder, true);
+        await JoyButton(Godot.JoyButton.LeftShoulder, false);
+        await Stick(Godot.JoyAxis.RightY, -1f);
+        await Stick(Godot.JoyAxis.RightY, 0f);
+        bool upLeaves = ui.PadInHeader && ui.PadHeaderIndex == ui.PadHeaderCount - 1;
+        await Stick(Godot.JoyAxis.RightY, 1f);
+        await Stick(Godot.JoyAxis.RightY, 0f);
+        bool downEnters = ui.PadInList && ui.PadRowIndex == 0;
+        await Stick(Godot.JoyAxis.RightY, 1f);
+        await Stick(Godot.JoyAxis.RightY, 0f);
+        bool downRow = ui.PadInList && ui.PadRowIndex == 1;
+        await Stick(Godot.JoyAxis.RightY, -1f);
+        await Stick(Godot.JoyAxis.RightY, 0f);
+        bool upRow = ui.PadRowIndex == 0;
+        string key = ui.PadRowKey;
+        var meta = LiveTuning.Meta(key);
+        float start = LiveTuning.Get(key);
+        await Stick(Godot.JoyAxis.RightX, 1f);
+        await Stick(Godot.JoyAxis.RightX, 0f);
+        float steppedTo = Mathf.Clamp(start + meta.Step, meta.Min, meta.Max);
+        bool stepped = Mathf.IsEqualApprox(LiveTuning.Get(key), steppedTo);
+        LiveTuning.Set(key, meta.Max, "menu");
+        await Frames(1);
+        await Stick(Godot.JoyAxis.RightX, 1f);
+        await Stick(Godot.JoyAxis.RightX, 0f);
+        bool hi = Mathf.IsEqualApprox(LiveTuning.Get(key), meta.Max);
+        LiveTuning.Set(key, meta.Min, "menu");
+        await Frames(1);
+        await Stick(Godot.JoyAxis.RightX, -1f);
+        await Stick(Godot.JoyAxis.RightX, 0f);
+        bool lo = Mathf.IsEqualApprox(LiveTuning.Get(key), meta.Min);
+        LiveTuning.Set(key, start, "menu");
+        await Frames(1);
+        Input.ParseInputEvent(new InputEventJoypadMotion { Axis = Godot.JoyAxis.RightX, AxisValue = 1f, Device = 0 });
+        await Frames(36);
+        Input.ParseInputEvent(new InputEventJoypadMotion { Axis = Godot.JoyAxis.RightX, AxisValue = 0f, Device = 0 });
+        await Frames(2);
+        float held = LiveTuning.Get(key);
+        bool repeated = held > start + meta.Step + 0.0001f && held <= meta.Max + 0.0001f;
+        await JoyButton(Godot.JoyButton.X, true);
+        bool reset = Mathf.IsEqualApprox(LiveTuning.Get(key), meta.Default);
+        await JoyButton(Godot.JoyButton.X, false);
+        Input.ParseInputEvent(new InputEventAction { Action = "ui_down", Pressed = true });
+        await Frames(2);
+        Input.ParseInputEvent(new InputEventAction { Action = "ui_down", Pressed = false });
+        await Frames(1);
+        bool keyDown = ui.PadInList && ui.PadRowIndex == 1;
+        int before = ui.PadRowIndex;
+        int scrollBefore = ui.PadListScroll;
+        for (int i = 0; i < 18; i++)
+        {
+            await Stick(Godot.JoyAxis.RightY, 1f);
+            await Stick(Godot.JoyAxis.RightY, 0f);
+        }
+        await Frames(3);
+        bool view = ui.PadRowInView;
+        int scrollAfter = ui.PadListScroll;
+        int rowAfter = ui.PadRowIndex;
+        bool scrolled = rowAfter == before + 18 && (scrollAfter > scrollBefore || view) && view;
+        bool quiet = P.GlobalPosition.DistanceTo(pos) < 0.08f
+                     && Mathf.Abs(Mathf.AngleDifference(P.Rotation.Y, yaw)) < 0.03f
+                     && P.Caster.CastsFired == casts && !P.Caster.IsCharging
+                     && P.TuningOpen && !P.DebugMenuOpen && (P.Hud.Picker == null || !P.Hud.Picker.IsOpen);
+        LiveTuning.Reset(key, "reset");
+        if (P.TuningOpen) P.TuningUi.Close();
+        await Stick(Godot.JoyAxis.RightX, 0f);
+        await Stick(Godot.JoyAxis.RightY, 0f);
+        Check(started && toList && toHeader && upLeaves && downEnters && downRow && upRow && stepped && hi && lo && repeated && reset && keyDown && scrolled && quiet,
+            "v7.4 F3 controller: L1 switches the header and the list, right stick moves the row and steps its value, Square resets it, and gameplay stays blocked",
+            $"start={started} list={toList} header={toHeader} up={upLeaves} down={downEnters} row={downRow}/{upRow} step={stepped} clamp={hi}/{lo} hold={repeated} ({start:0.###}->{held:0.###}) reset={reset} key={keyDown} scroll={scrolled} (idx {before}->{rowAfter} scroll {scrollBefore}->{scrollAfter} view={view}) quiet={quiet}", "input");
+    }
+
+    async Task Stick(Godot.JoyAxis axis, float value)
+    {
+        Input.ParseInputEvent(new InputEventJoypadMotion { Axis = axis, AxisValue = value, Device = 0 });
+        await Frames(2);
+    }
 }

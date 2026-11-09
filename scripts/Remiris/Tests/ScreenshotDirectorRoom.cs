@@ -93,6 +93,37 @@ public partial class ScreenshotDirector
         if (bad > 0) { GD.Print($"[f3-geom] OUTSIDE {bad}"); GetTree().Quit(1); }
     }
 
+    async Task F3NavShots()
+    {
+        DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
+        DisplayServer.WindowSetSize(new Vector2I(1280, 720));
+        GetWindow().Size = new Vector2I(1280, 720);
+        Remiris.Tuning.LiveTuning.DocumentsRootOverride = "/tmp/remiris-f3-nav-shots";
+        _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
+        AddChild(_main);
+        P = _main.GetNode<PlayerController>("Player");
+        P.HelpVisible = false;
+        await Frames(4);
+        DirAccess.MakeDirRecursiveAbsolute("/opt/cursor/artifacts");
+        P.TuningUi.Open();
+        P.TuningUi.ClearAllTags();
+        P.TuningUi.ToggleTag("Combat", true);
+        P.TuningUi.ToggleTag("Movement", true);
+        await Frames(6);
+        SaveShot("v74_f3_header.png");
+        Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = Godot.JoyButton.LeftShoulder, Pressed = true, Device = 0 });
+        await Frames(2);
+        Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = Godot.JoyButton.LeftShoulder, Pressed = false, Device = 0 });
+        await Frames(2);
+        Input.ParseInputEvent(new InputEventJoypadMotion { Axis = Godot.JoyAxis.RightY, AxisValue = 1f, Device = 0 });
+        await Frames(2);
+        Input.ParseInputEvent(new InputEventJoypadMotion { Axis = Godot.JoyAxis.RightY, AxisValue = 0f, Device = 0 });
+        await Frames(4);
+        SaveShot("v74_f3_row.png");
+        GD.Print($"[f3-nav] header={P.TuningUi.PadInHeader} list={P.TuningUi.PadInList} row={P.TuningUi.PadRowKey} idx={P.TuningUi.PadRowIndex}");
+        P.TuningUi.Close();
+    }
+
     int Fit(Control c, Vector2 size, string shot, string label)
     {
         if (c == null || !c.IsVisibleInTree()) { GD.Print($"[f3-geom] {shot} hidden {label}"); return 1; }
