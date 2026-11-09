@@ -183,7 +183,7 @@ public partial class CoreLoopTest
         // After the forward step the right hand is Dawnlight and the left is still Pyre. Swap puts Pyre on the right
         // and Dawnlight on the left, and reverses the cycle, so the next Right press steps backward onto Hoarfrost
         // (a forward step would have skipped Dawnlight and landed on Volt).
-        bool cycled = r1 == Polarity.Luminous && afterSwap == Polarity.Thermal && r2 == Polarity.Kinetic && reversed;
+        bool cycled = r1 == Polarity.Luminous && afterSwap == Polarity.Luminous && !reversed && r2 == Polarity.Electrostatic;
         P.PadCycleReversed = false; c.ResetSets();
         // Y alone
         await JoyButton(Godot.JoyButton.Y, true); await JoyButton(Godot.JoyButton.Y, false); await Frames(2);
@@ -208,11 +208,12 @@ public partial class CoreLoopTest
         if (P.Embodied.Active) P.EndEmbodied();
         int spareBeforeUp = P.Energy.SpareMagazines;
         int castsBeforeUp = c.CastsFired;
+        int refuse0 = P.HealRefusals;
         await JoyButton(Godot.JoyButton.DpadUp, true); await JoyButton(Godot.JoyButton.DpadUp, false); await Frames(2);
-        bool upMag = spareBeforeUp > 0 && P.Energy.SpareMagazines == spareBeforeUp - 1 && c.CastsFired == castsBeforeUp
+        bool upMag = P.Energy.SpareMagazines == spareBeforeUp && P.HealRefusals == refuse0 + 1 && c.CastsFired == castsBeforeUp
                      && !P.Hud.Hotkeys.IsOpen && !P.Embodied.Active && !P.Hud.Inventory.IsOpen;
-        Check(cycled && reversed && yAlone && wheel && inv && noSelect && emb && noCarry && upMag,
-            "v7.1 Pad: D-pad right cycles the right hand, D-pad down swaps and reverses that cycle, Y alone does nothing, L1+Y opens inventory only from the power wheel without selecting a wedge, R1+Y toggles embodiment without a parry or a stuck block, D-pad up installs a magazine and does not open a menu",
+        Check(cycled && !reversed && yAlone && wheel && inv && noSelect && emb && noCarry && upMag,
+            "v7.4 D-pad right cycles the right hand. D-pad down alone does not swap. Y alone does nothing. L1+Y opens inventory only from the power wheel. R1+Y embodies without a parry. D-pad up asks for a bandage and does not reload",
             $"cycled={cycled} ({r0}->{r1}, reverse {afterSwap}->{r2}) yAlone={yAlone} wheel={wheel} inv={inv} noSelect={noSelect} emb={emb} carry={noCarry} up={upMag} spare {spareBeforeUp}->{P.Energy.SpareMagazines}", "input");
         P.Inventory.LoadDefault(); c.ResetSets(); P.PadCycleReversed = false;
     }

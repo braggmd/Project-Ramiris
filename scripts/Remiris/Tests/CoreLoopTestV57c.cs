@@ -196,7 +196,7 @@ public partial class CoreLoopTest
         bool noQZ = !InputMap.ActionGetEvents(InputActions.PairNext).OfType<InputEventKey>().Any() && !InputMap.ActionGetEvents(InputActions.PairPrev).OfType<InputEventKey>().Any();
         c.ResetSets(); P.PadCycleReversed = false;
         await JoyButton(Godot.JoyButton.DpadDown, true); await JoyButton(Godot.JoyButton.DpadDown, false); await Frames(2);
-        bool swapped = c.SelectedFor(Hand.Right) == Polarity.Thermal && c.SelectedFor(Hand.Left) == Polarity.Kinetic && P.PadCycleReversed;
+        bool swapped = c.SelectedFor(Hand.Right) == Polarity.Kinetic && c.SelectedFor(Hand.Left) == Polarity.Thermal && !P.PadCycleReversed;
         await JoyButton(Godot.JoyButton.DpadDown, true); await JoyButton(Godot.JoyButton.DpadDown, false); await Frames(2);
         bool cycleRestored = c.SelectedFor(Hand.Right) == Polarity.Kinetic && c.SelectedFor(Hand.Left) == Polarity.Thermal && !P.PadCycleReversed;
         P.Energy.DebugRefill();
@@ -204,7 +204,7 @@ public partial class CoreLoopTest
         bool notEmb = !P.Embodied.Active;
         bool cycled = c.SelectedFor(Hand.Right) == Polarity.Luminous;
         Check(noSets && noQZ && swapped && cycleRestored && notEmb && cycled,
-            "v5.7 W1 (v7.1). No power sets. D-pad down swaps the hands and reverses the cycle until pressed again; D-pad right cycles the right hand and does not embody",
+            "v7.4 No power sets. D-pad down alone does not swap or reverse the cycle. D-pad right still cycles the right hand and does not embody. G still swaps",
             $"no sets={noSets} Q/Z free={noQZ} swap={swapped} restored={cycleRestored} not embodied={notEmb} cycled={cycled}");
 
         // ================================================================ R1. R3 / C tap = crouch, hold = prone (+ detection)

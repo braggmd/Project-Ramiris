@@ -29,6 +29,7 @@ public partial class ScreenshotDirector : Node
         if (System.Array.IndexOf(args, "--roomnear") >= 0) { await RoomNearShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--f3panel") >= 0) { await F3PanelShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--v73") >= 0) { await V73Shots(); GetTree().Quit(); return; }
+        if (System.Array.IndexOf(args, "--v74") >= 0) { await V74Shots(); GetTree().Quit(); return; }
         _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
         AddChild(_main);
         P = _main.GetNode<PlayerController>("Player");

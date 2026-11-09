@@ -53,6 +53,8 @@ public partial class TestRoom : Node3D
         BuildKiosk();
         ParkLegacy();
         PlacePlayer(SetupPad, YawTowardCenter(SetupPad));
+        StanceMode.ArmCombat();
+        Remiris.AI.YardActor.PlaceRoster(this, _player);
         if (!string.IsNullOrEmpty(CaptureShot))
             Callable.From(CaptureArrival).CallDeferred();
         if (System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--menu-boot") >= 0)

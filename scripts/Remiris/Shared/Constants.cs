@@ -138,6 +138,22 @@ public static class Constants
     public const int StartingSpareMagazines = 4;
 
     // ---- Combat (IMPLEMENTATION.md) ----
+    public const float HealCommitSeconds = 0.6f;       // PROTOTYPE s. The bandage applies at the end of this commit.
+    public const float HealCommitAmount = 35f;         // PROTOTYPE HP. Not a full heal.
+    public const float YardWarnDamage = 8f;            // PROTOTYPE. A lighter hit warns a neutral guard.
+    public const float YardSeriousDamage = 20f;        // PROTOTYPE. At or above this the guard fights at once.
+    public const float YardSight = 7f;                 // PROTOTYPE m.
+    public const float YardLeash = 9f;                 // PROTOTYPE m from home before they walk back.
+    public const float YardForget = 2.5f;              // PROTOTYPE s unseen at home before a hostile guard drops to warned.
+    public const float CarefulWindup = 0.7f;           // PROTOTYPE s.
+    public const float CarefulActive = 0.22f;          // PROTOTYPE s.
+    public const float CarefulRecover = 0.95f;         // PROTOTYPE s. The readable opening.
+    public const float FragileWindup = 0.28f;          // PROTOTYPE s.
+    public const float FragileActive = 0.18f;          // PROTOTYPE s.
+    public const float FragileRecover = 1.35f;         // PROTOTYPE s.
+    public const float YardReach = 1.8f;               // PROTOTYPE m.
+    public const float YardDamage = 8f;                // PROTOTYPE.
+    public const float YardGuardMult = 0.4f;           // PROTOTYPE. Careful guard, damage taken while the guard is up.
     public const float AttackCooldown = 0.55f;         // full swing length in Tight stance
     public const float StanceSwitchTime = 0.35f;
     public const float SwingWatchdog = 2.5f;           // GODOT_TRANSFER.md: keep the 2.5s watchdog

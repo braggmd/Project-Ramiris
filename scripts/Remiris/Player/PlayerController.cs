@@ -529,10 +529,10 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             {
                 if (jb.ButtonIndex == JoyButton.DpadLeft) _padLeft++;
                 else if (jb.ButtonIndex == JoyButton.DpadRight) _padRight++;
-                else if (jb.ButtonIndex == JoyButton.DpadDown) _padDown++;
                 else if (jb.ButtonIndex == JoyButton.DpadUp) _padUp++;
             }
         }
+        if (EatShoulderEvent(e)) { GetViewport().SetInputAsHandled(); return; }
         if (DismissF2F3(e)) { GetViewport().SetInputAsHandled(); return; }
         if (e is InputEventMouseMotion pm && Hud?.Picker != null && Hud.Picker.IsOpen)
         {
@@ -677,8 +677,9 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         // The stick click is consumed so it does not also sprint or lock on, and R1 does not parry.
         bool completeL = l1 && r1 && l3 && !r3;
         bool completeR = l1 && r1 && r3 && !l3;
-        if (completeL && !_menuChordL && !typing) { ConsumeMenuChord(); ToggleDebugMenu(); }
-        if (completeR && !_menuChordR && !typing) { ConsumeMenuChord(); ToggleTuningPowers(); }
+        GripModTick(ref ctxPressed, ref ctxHeld, ref completeL, ref completeR);
+        if (completeL && !_menuChordL && !typing && !DownMod) { ConsumeMenuChord(); ToggleDebugMenu(); }
+        if (completeR && !_menuChordR && !typing && !DownMod) { ConsumeMenuChord(); ToggleTuningPowers(); }
         _menuChordL = completeL;
         _menuChordR = completeR;
         if (completeL || completeR) { _stealthChord = true; _padChordLeft = 0f; _lastStealthTap = -10f; }
@@ -686,8 +687,8 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         if (completeR) _ateR3 = true;
         if (!l3) _ateL3 = false;
         if (!r3) _ateR3 = false;
-        bool embChord = yDown && r1 && !l1 && !blocked && !completeL && !completeR;
-        if (r1Down && !embChord && !blocked) _padChordLeft = Constants.PadChordWindowSeconds;
+        bool embChord = yDown && r1 && !l1 && !blocked && !completeL && !completeR && !DownMod && !_swallowR1;
+        if (r1Down && !embChord && !blocked && !DownMod && !_swallowR1) _padChordLeft = Constants.PadChordWindowSeconds;
         if (embChord) { _stealthChord = true; _lastStealthTap = -10f; _padChordLeft = 0f; }
         if (!r1) _stealthChord = false;
         bool commitR1 = false;
@@ -701,8 +702,8 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
                 else { ctxPressed = false; ctxHeld = false; }
             }
         }
-        if (_stealthChord) { ctxPressed = false; ctxHeld = false; commitR1 = false; }
-        if (commitR1) ctxPressed = true;
+        if (_stealthChord || DownMod || _swallowR1) { ctxPressed = false; ctxHeld = false; commitR1 = false; }
+        if (commitR1 && !DownMod && !_swallowR1) ctxPressed = true;
         if (ctxPressed && !blocked && TryCancelCharge()) ctxPressed = false;
         else if (ctxPressed && !blocked) StealthDoubleTap();
         ContextTick(d, blocked, stag, ctxPressed && !Aiming, ctxHeld && !Aiming);
@@ -805,7 +806,16 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             Velocity = new Vector3(wish.X, Mathf.Max(Velocity.Y, -Constants.DawnlightHoverSink), wish.Z);
         }
 
+        HealPadTick(blocked);
         bool usePressed = Pressed(InputActions.Use);
+        if (usePressed && DownMod)
+        {
+            ReloadChords++;
+            Post(Energy.InstallMagazine()
+                ? $"Installed fresh {Elements.Name(Energy.MagazinePolarity)} magazine ({Energy.SpareMagazines} spare)"
+                : Energy.LastFail is { Length: > 0 } f ? f : "No magazine");
+            usePressed = false;
+        }
         bool atRoomKiosk = usePressed && !blocked && Remiris.Debugging.TestRoom.Live != null && Remiris.Debugging.TestRoom.Live.NearKiosk(GlobalPosition);
         if (atRoomKiosk) Remiris.Debugging.TestRoom.Live.OpenPanel();
         else if (usePressed && !blocked && !CutsceneLock && !Grabbed && (PromptPickup != null || BladePrompt != "" || (ChildMode && !PowersAllowed))) TryPickUp();   // v5.7: E picks up rocks for everyone; no magazines as a child
@@ -910,6 +920,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         int left = _padLeft, right = _padRight, up = _padUp;
         _padLeft = _padRight = _padUp = 0;
         if (blocked) return;
+        if (up > 0 && !DownMod) TryStartHeal();
         // The hotkey wheel still steps its highlight. The power wheel does not: D-pad left changes the left
         // hand's power and D-pad right the right hand's, the same as when the wheel is closed.
         if (hkWheel && Hud?.Hotkeys != null)
@@ -927,7 +938,6 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             for (int i = 0; i < right; i++) Caster.CyclePair(wheelStep, Hand.Right);
             return;
         }
-        if (up > 0) UseMagazineFromPad(up);
         if (!PowersAllowed || (left == 0 && right == 0)) return;
         if (Embodied.Active) { CycleEmbodimentPad(left, right); return; }
         int step = PadCycleSign;

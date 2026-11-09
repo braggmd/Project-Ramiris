@@ -16,6 +16,8 @@ public static class StanceMode
     public const string ProposedBinding = "No D-pad button and no face button. The Controls tab toggles stance until a physical key is approved.";
 
     public static void Reset() { Current = Mode.Normal; Toggles = 0; BlockedReason = ""; }
+    /// <summary>The suite and the test room start ready to swing. The Controls tab is still the only toggle.</summary>
+    public static void ArmCombat() { Current = Mode.Combat; BlockedReason = ""; }
 
     public static void Toggle()
     {

@@ -99,6 +99,9 @@ public partial class DebugMenu : CanvasLayer
         Section(vb, "Embodied duration");
         Row(vb, ("default 10s", () => SetEmbodiedDuration(0f), "emb0"), ("5s", () => SetEmbodiedDuration(5f), "emb5"),
             ("30s", () => SetEmbodiedDuration(30f), "emb30"), ("infinite", () => DebugSettings.InfiniteEmbodied = !DebugSettings.InfiniteEmbodied, "embinf"));
+        Section(vb, "v7.4");
+        Row(vb, ("v7.4 roster", () => Remiris.AI.YardActor.PlaceRoster(_p.GetParent(), _p), "yard74"),
+            ("bandages", () => _p.GiveBandages(), "bandage74"));
         Section(vb, "Element pairs (lock / unlock)");
         Row(vb, Enum.GetValues<ElementPair>().Select(pair => ($"{Elements.Family(pair)}", (Action)(() => TogglePair(pair)), $"pair{pair}")).ToArray());
         _status = new Label(); _status.AddThemeFontSizeOverride("font_size", 12); _status.Modulate = new Color(0.8f, 0.85f, 0.9f);

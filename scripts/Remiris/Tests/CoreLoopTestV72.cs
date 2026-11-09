@@ -12,7 +12,7 @@ public partial class CoreLoopTest
 {
     async Task V72Tests()
     {
-        Check(GameTitle.Build == "v7.3", "v7.3 build identity", GameTitle.Build, "debug");
+        Check(GameTitle.Build == "v7.4", "v7.3 build identity", GameTitle.Build, "debug");
 
         ChargeLedger.Reset();
         ChargeLedger.Tick(0.69f, true, false);
@@ -71,6 +71,7 @@ public partial class CoreLoopTest
         InputDevice.SetGlyphOverride(InputDevice.GlyphChoice.Auto);
         if (P.SettingsOpen) P.ToggleSettings();
         await Frames(2);
+        StanceMode.ArmCombat();
         Check(reach && combat && sheathed && psArt && !P.SettingsOpen,
             "v7.2 Stance is toggled from Controls and does not swing or cast. Glyph override changes prompts only. No pad button is assigned",
             $"reach={reach} combat={combat} sheathed={sheathed} glyphs={psArt} reason={StanceMode.BlockedReason}", "input");
@@ -592,6 +593,7 @@ public partial class CoreLoopTest
         await V72DummyReset();
         await V72PowerRestore();
         await V73Rest();
+        await V74Melee();
     }
 
     async Task V72DummyReset()

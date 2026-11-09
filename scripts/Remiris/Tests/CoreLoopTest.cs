@@ -53,6 +53,7 @@ public partial class CoreLoopTest : Node
         _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
         AddChild(_main);
         P = _main.GetNode<PlayerController>("Player");
+        StanceMode.ArmCombat();
         Remiris.Core.SaveSystem.Dir = "user://test_saves"; Remiris.Core.SaveSystem.DeleteAll();   // v5.6: tests never touch the player's saves
         bool v55Only = OS.GetCmdlineUserArgs().Contains("--v55-only") || OS.GetCmdlineUserArgs().Contains("--v52p-only") || OS.GetCmdlineUserArgs().Contains("--v56-only");   // dev fast path: only the v5.5 block (plaza)
         try
@@ -63,6 +64,7 @@ public partial class CoreLoopTest : Node
                 _main = GD.Load<PackedScene>("res://scenes/lumen_ring_plaza.tscn").Instantiate<Node3D>();
                 AddChild(_main);
                 P = _main.GetNode<PlayerController>("Player");
+                StanceMode.ArmCombat();
                 await Frames(30);
                 if (OS.GetCmdlineUserArgs().Contains("--v52p-only")) await V52PlazaTests();
                 else if (OS.GetCmdlineUserArgs().Contains("--v56-only")) await V56Tests();
@@ -1152,8 +1154,8 @@ public partial class CoreLoopTest : Node
         bool charging = P.Caster.IsChargingHand(Hand.Right);
         await JoyAxis(Godot.JoyAxis.TriggerRight, 0f);
         await Frames(5);
-        Check(sel0 == Polarity.Kinetic && sel1 == Polarity.Thermal && charging && P.Caster.CastsFired == c0 + 1,
-            "Pad (v6.2.10): D-pad down swaps the hands' polarities; RT hold/release casts the (empty) right hand", $"R {Elements.Name(sel0)} -> {Elements.Name(sel1)}, charging={charging}");
+        Check(sel0 == Polarity.Kinetic && sel1 == Polarity.Kinetic && charging && P.Caster.CastsFired == c0 + 1,
+            "v7.4 D-pad down alone does not swap polarities. RT hold/release still casts the empty right hand. G and middle-click still swap", $"R {Elements.Name(sel0)} -> {Elements.Name(sel1)}, charging={charging}");
         P.Caster.ResetSets();
         int sw0 = P.Combat.SwingsStarted;
         P.Stamina.Refill();
@@ -1385,7 +1387,7 @@ public partial class CoreLoopTest : Node
         await Frames(2);
         Check(inv.LeftHand?.Def.Id == ItemDatabase.StreetCleaver && inv.RightHand == null && inv.EquippedMagazine?.Def.Id == ItemDatabase.CrystalKinetic
               && inv.CountOf(ItemDatabase.EchoVial) == 3 && inv.CountOf(ItemDatabase.FestivalSkewers) == 2 && inv.Cols == 8 && inv.Rows == 6
-              && ItemDatabase.All.Count == 11,   // v5.5: + loose rock (debris) + King's Guard short blade; v5.7: - Remiris Focus
+              && ItemDatabase.All.Count == 12,   // v5.5: + loose rock + short blade; v5.7: - Focus; v7.4: + field bandage
             "Default loadout (v5.7): cleaver (left hand) + kinetic crystal; vials and skewers carried; no Remiris focus anywhere; 8x6 grid; 11 defs",
             $"L={inv.LeftHand?.Def.Id} R={inv.RightHand?.Def.Id} mag={inv.EquippedMagazine?.Def.Id} vials={inv.CountOf(ItemDatabase.EchoVial)} skewers={inv.CountOf(ItemDatabase.FestivalSkewers)} items={inv.Items.Count} defs={ItemDatabase.All.Count}");
         Check(P.Gear.ShownWeaponId == ItemDatabase.StreetCleaver && P.Gear.ShownWeaponClass == WeaponClass.Slash && P.Gear.WeaponMeshCount >= 2

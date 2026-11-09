@@ -3,7 +3,7 @@ config_version=5
 
 [application]
 
-config/name="Remiris Core-Loop Test v7.3"
+config/name="Remiris Core-Loop Test v7.4"
 config/description="v5.7 mechanics test (demo notes part 1: wall catch / vault, free power mixing, save menu, feel pass; title / settings / pause + saves, Calm Festival, lights, attack crowd): parkour, stance melee, Remiris element pairs and combos, lock-on, the powerless-child Prologue stealth plaza, the first melee enemy AI and the shared Festival run (child Prologue: cutscene, 3 hits, lunge / stun / grab + skill check, Thralls of the Unknown with cult handlers on the main path to the Citadel stair; v5.5 child body, difficulty, rock distraction, chase presentation, hide-spot inspection; v5.5.1 stealth hold replaces held breath)."
 run/main_scene="res://scenes/title.tscn"
 config/features=PackedStringArray("4.7", "C#", "Forward Plus")
@@ -83,7 +83,7 @@ HandRight={
 }
 PolaritySide={
 "deadzone": 0.2,
-"events": [Object(InputEventMouseButton,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"button_mask":0,"position":Vector2(0, 0),"global_position":Vector2(0, 0),"factor":1.0,"button_index":3,"canceled":false,"pressed":false,"double_click":false,"script":null), Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":71,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null), Object(InputEventJoypadButton,"resource_local_to_scene":false,"resource_name":"","device":-1,"button_index":12,"pressure":0.0,"pressed":false,"script":null)]
+"events": [Object(InputEventMouseButton,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"button_mask":0,"position":Vector2(0, 0),"global_position":Vector2(0, 0),"factor":1.0,"button_index":3,"canceled":false,"pressed":false,"double_click":false,"script":null), Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":71,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)]
 }
 PairNext={
 "deadzone": 0.2,

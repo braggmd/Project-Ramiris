@@ -58,8 +58,8 @@ public partial class PlayerController
         else SinceBlockPress += d;
         if (ctxHeld && !menu) ContextHeldFor += d; else { ContextHeldFor = 0f; _ctxToggled = false; }
         // v6 (Oriid t75u): the Offense / Defense stance toggle is GONE - holding the stealth key in combat blocks.
-        bool swinging = SwingActive || Combat.Phase is CombatPhase.Windup or CombatPhase.Active;
-        IsBlocking = ctxHeld && combat && !menu && !stag && !swinging && !Hidden && !Aiming;
+        bool committed = SwingActive || (CurrentGrip == Grip.Tight && Combat.Phase is CombatPhase.Windup or CombatPhase.Active);
+        IsBlocking = ctxHeld && combat && !menu && !stag && !committed && !Hidden && !Aiming;
         BlockHeldFor = IsBlocking ? BlockHeldFor + d : 0f;
     }
 
@@ -230,6 +230,11 @@ public partial class PlayerController
                 continue;
             }
             if (item.Def.Usable) { RockHand(h, pressed, held); continue; }
+            if (StanceMode.Sheathed)
+            {
+                if (pressed) Post("Weapons sheathed. Combat stance in Controls.");
+                continue;
+            }
             if (intangible) { if (pressed) Refuse("Intangible - you can't attack as light"); continue; }
             if (ChildMode && item.Def.Id == ItemDatabase.GuardBlade && !Inventory.TwoHandedEquipped)
             {   // the kid's knight's sword keeps its canon blade rules (Warden 52 / hit, counters) - press = swing

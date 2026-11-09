@@ -33,7 +33,7 @@ public static class InputBindings
         new(InputActions.Stealth, "Stealth key: hold = stealth / block (combat); tap = parry (combat) or cancel a charge; double tap = crouch (hold = prone)", "Combat"),
         new(InputActions.HandLeft, "Left hand slot (weapon / power / rocks)", "Hands"), new(InputActions.HandRight, "Right hand slot (weapon / power / the kid's Knight's sword)", "Hands"),
         new(InputActions.LockOn, "Lock-on (toggle)", "Combat"),
-        new(InputActions.PolaritySide, "Polarity swap (hands)", "Remiris"),
+        new(InputActions.PolaritySide, "Polarity swap (G / middle-click; not D-pad down)", "Remiris", false),
         new(InputActions.PairNext, "Next power (mouse wheel)", "Remiris", false), new(InputActions.PairPrev, "Previous power (mouse wheel)", "Remiris", false),
         new(InputActions.LeftHandMod, "Wheel acts on the left hand", "Remiris", false),
         new(InputActions.PolarityRadial, "Power wheel", "Remiris"), new(InputActions.HotkeyRadial, "Hotkey wheel (hold Z)", "Hotkeys", false), new(InputActions.HotkeyWheelToggle, "Hotkey wheel toggle (no pad button)", "Hotkeys", false),

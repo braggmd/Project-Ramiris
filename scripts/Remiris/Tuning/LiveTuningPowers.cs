@@ -95,6 +95,7 @@ public static partial class LiveTuning
         Add("sync.mist_radius_max", "Syncs", "Mist radius (full)", "m", Constants.MistRadiusMax, 1f, 30f, 0.25f);
         RegisterPowerExtras();
         RegisterCastV7();
+        RegisterV74();
     }
 
     static void RegisterCastV7()
@@ -141,5 +142,23 @@ public static partial class LiveTuning
         Add("thrum.shock_radius", "Thrum", "Dual heavy shock radius", "m", Constants.ThrumShockRadius, 1f, 20f, 0.1f, "NEW provisional.");
         Add("thrum.shock_push", "Thrum", "Dual heavy shock push", "", Constants.ThrumShockPush, 0f, 60f, 0.5f, "NEW provisional.");
         Add("thrum.shock_damage", "Thrum", "Dual heavy shock damage", "", Constants.ThrumShockDamage, 0f, 80f, 1f, "NEW provisional.");
+    }
+
+    static void RegisterV74()
+    {
+        Add("heal.commit_seconds", "Heal", "Bandage commit", "s", Constants.HealCommitSeconds, 0.1f, 3f, 0.05f, "PROTOTYPE. Applied once at the end.");
+        Add("heal.commit_amount", "Heal", "Bandage amount", "", Constants.HealCommitAmount, 1f, 100f, 1f, "PROTOTYPE. Not a full heal.");
+        Add("yard.warn_damage", "AI", "Guard warn at", "", Constants.YardWarnDamage, 1f, 40f, 1f, "PROTOTYPE. Below a serious hit.");
+        Add("yard.serious_damage", "AI", "Guard fights at", "", Constants.YardSeriousDamage, 1f, 80f, 1f, "PROTOTYPE. Immediate hostility.");
+        Add("yard.sight", "AI", "Yard sight", "m", Constants.YardSight, 2f, 20f, 0.5f, "PROTOTYPE.");
+        Add("yard.leash", "AI", "Yard leash", "m", Constants.YardLeash, 3f, 30f, 0.5f, "PROTOTYPE.");
+        Add("yard.forget", "AI", "Guard calm delay", "s", Constants.YardForget, 0.2f, 10f, 0.1f, "PROTOTYPE. Drops to warned, not to a stranger.");
+        Add("yard.careful_windup", "AI", "Careful windup", "s", Constants.CarefulWindup, 0.1f, 2f, 0.05f, "PROTOTYPE.");
+        Add("yard.careful_recover", "AI", "Careful recovery", "s", Constants.CarefulRecover, 0.2f, 3f, 0.05f, "PROTOTYPE opening.");
+        Add("yard.fragile_windup", "AI", "Fragile windup", "s", Constants.FragileWindup, 0.05f, 1.5f, 0.05f, "PROTOTYPE.");
+        Add("yard.fragile_recover", "AI", "Fragile recovery", "s", Constants.FragileRecover, 0.2f, 3f, 0.05f, "PROTOTYPE.");
+        Add("yard.reach", "AI", "Yard reach", "m", Constants.YardReach, 0.5f, 4f, 0.1f, "PROTOTYPE.");
+        Add("yard.damage", "AI", "Yard strike", "", Constants.YardDamage, 1f, 40f, 1f, "PROTOTYPE.");
+        Add("yard.guard_mult", "AI", "Careful guard taken", "x", Constants.YardGuardMult, 0.05f, 1f, 0.05f, "PROTOTYPE.");
     }
 }

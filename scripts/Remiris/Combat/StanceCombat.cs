@@ -211,6 +211,12 @@ public partial class StanceCombat : Node
                 if (to.Length() > 0.3f && Mathf.RadToDeg(fwd.AngleTo(to.Normalized())) > _arcDeg * 0.5f) continue;   // outside the swing's arc
             }
             if (!_hitThisSwing.Add(n.GetInstanceId())) continue;
+            if (n is Node3D body)
+            {
+                var chest = _owner.GlobalPosition + Vector3.Up * 1.1f;
+                var theirs = body.GlobalPosition + Vector3.Up * 1.1f;
+                if (!MeleeStrike.Clear(_owner, chest, theirs, body)) continue;
+            }
             if (_swingDmgMult <= 0f)
             {   // v5.7 maul heavy under 15% charge: the swing connects but deals 0
                 MaulZeroHits++; LastMaulHitDamage = 0f;

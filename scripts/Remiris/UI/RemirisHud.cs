@@ -57,7 +57,7 @@ public partial class RemirisHud : CanvasLayer
     };
     public const string HelpGeneric =
         "Brand not detected (XInput can hide a PlayStation pad). South button jump. East button dodge. West button use. Shoulders match the Xbox positions until a glyph override is chosen.\n" +
-        "D-pad left cycles the left hand. D-pad right cycles the right hand. D-pad down swaps hands. D-pad up installs a magazine. Menus: south confirms, east backs out.";
+        "D-pad left cycles the left hand. D-pad right cycles the right hand. Hold D-pad down, then L1 or R1, to two-hand that weapon. D-pad down alone does nothing. D-pad up uses a bandage. Menus: south confirms, east backs out.";
     public const string HelpKeyboard =
         "WASD move   Mouse look   Space jump / mantle / wall kick (jump twice at a wall = catch)   Shift sprint   C tap crouch, hold prone   T lock-on (hard mouse flick = switch)   R power wheel\n" +
         "LMB left hand   RMB right hand  (weapon: tap light, hold charged light; two-handed: LMB light combo, RMB hold heavy; power: hold, release; rock: hold aim, release throw)\n" +
@@ -70,13 +70,13 @@ public partial class RemirisHud : CanvasLayer
         "LT left hand   RT right hand  (weapon: tap light, hold charged; two-handed: LT light combo, RT hold heavy; power: hold, release; rock: hold aim, release throw)\n" +
         "RB: hold = stealth; tap while charging = cancel; IN COMBAT tap = parry, hold = block   RB + Y = embodiment toggle\n" +
         "B tap + direction = dodge   hold B + LT / RT = two-hand that weapon (again = back)   R3 lock-on (flick R stick = switch)   X use / reload / pick up\n" +
-        "LB hold: power wheel (LT = left hand, RT = right hand). D-pad left cycles the left hand and D-pad right the right hand, including while that wheel is open (D-pad down swaps hands and reverses that cycle). While embodied, D-pad left and right cycle that power only. D-pad up installs a magazine. Circle or B closes F2 and F3. LB + Y inventory, only while the wheel is open. LB + RB + L3 opens the debug menu (F2). LB + RB + R3 opens tuning (F3). Start pause";
+        "LB hold: power wheel (LT = left hand, RT = right hand). D-pad left cycles the left hand and D-pad right the right hand, including while that wheel is open. While embodied, D-pad left and right cycle that power only. Hold D-pad down, then LB or RB, to two-hand. D-pad up uses a bandage. Circle or B closes F2 and F3. LB + Y inventory, only while the wheel is open. LB + RB + L3 opens the debug menu (F2). LB + RB + R3 opens tuning (F3). Start pause";
     public const string HelpPlayStation =
         "L stick move   R stick look   Cross jump / mantle / wall kick   L3 sprint   R1 double tap crouch (prone: hold the second tap)\n" +
         "L2 left hand   R2 right hand  (weapon: tap light, hold charged; two-handed: L2 light combo, R2 hold heavy; power: hold, release; rock: hold aim, release throw)\n" +
         "R1: hold = stealth; tap while charging = cancel; IN COMBAT tap = parry, hold = block   R1 + Triangle = embodiment toggle\n" +
         "Circle tap + direction = dodge   hold Circle + L2 / R2 = two-hand that weapon (again = back)   R3 lock-on (flick R stick = switch)   Square use / reload / pick up\n" +
-        "L1 hold: power wheel (L2 = left hand, R2 = right hand). D-pad left cycles the left hand and D-pad right the right hand, including while that wheel is open (D-pad down swaps hands and reverses that cycle). While embodied, D-pad left and right cycle that power only. D-pad up installs a magazine. Circle closes F2 and F3. L1 + Triangle inventory, only while the wheel is open. L1 + R1 + L3 opens the debug menu (F2). L1 + R1 + R3 opens tuning (F3). Start pause";
+        "L1 hold: power wheel (L2 = left hand, R2 = right hand). D-pad left cycles the left hand and D-pad right the right hand, including while that wheel is open. While embodied, D-pad left and right cycle that power only. Hold D-pad down, then L1 or R1, to two-hand. D-pad up uses a bandage. Circle closes F2 and F3. L1 + Triangle inventory, only while the wheel is open. L1 + R1 + L3 opens the debug menu (F2). L1 + R1 + R3 opens tuning (F3). Start pause";
     const string HelpText = HelpKeyboard;
 
     public override void _Ready()

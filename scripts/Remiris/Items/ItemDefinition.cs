@@ -11,7 +11,7 @@ public enum ItemCategory { Weapon, Magazine, Consumable, Apparel, Accessory, Amm
 // BUILD_CONTEXT §7 starter weapons: Pierce, Jab, Slash, Blunt.
 public enum WeaponClass { None, Slash, Pierce, Jab, Blunt }
 
-public enum ConsumableEffect { None, RestoreEnergy, HealAndStamina }
+public enum ConsumableEffect { None, RestoreEnergy, HealAndStamina, DelayedHeal }
 
 /// <summary>
 /// Static item data (old Items/ItemDefinition). Ids, names, category, weapon class, faction and polarity tag come from

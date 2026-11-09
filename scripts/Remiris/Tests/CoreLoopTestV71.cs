@@ -365,9 +365,8 @@ public partial class CoreLoopTest
         await Frames(15);
         await JoyBtn(JoyButtonE.DpadUp, false);
         await Frames(2);
-        bool mag = spare > 0 && P.Energy.SpareMagazines == spare - 1 && P.Energy.MagazineCharge == Constants.MagazineCapacity
-                   && c.CastsFired == casts && P.ChargeCancels == banks && !c.ChargeBanked && P.Rocks == rocks
-                   && P.LastMessage.Contains("Installed fresh");
+        bool mag = P.Energy.SpareMagazines == spare && c.CastsFired == casts && P.ChargeCancels == banks && !c.ChargeBanked && P.Rocks == rocks
+                   && P.LastMessage.Contains("No healing item");
         Input.ActionPress(InputActions.HandLeft);
         await Frames(8);
         spare = P.Energy.SpareMagazines;
@@ -375,12 +374,12 @@ public partial class CoreLoopTest
         await JoyBtn(JoyButtonE.DpadUp, true);
         await JoyBtn(JoyButtonE.DpadUp, false);
         await Frames(2);
-        bool whileCharging = c.IsCharging && c.CastsFired == casts && P.Energy.SpareMagazines == spare - 1 && !c.ChargeBanked;
+        bool whileCharging = c.IsCharging && c.CastsFired == casts && P.Energy.SpareMagazines == spare && !c.ChargeBanked;
         c.AbortCast();
         Input.ActionRelease(InputActions.HandLeft);
         await Frames(4);
         Check(mag && whileCharging && c.CastsFired == casts,
-            "v7.1 D-pad up installs the current spare magazine once per tap. It does not cast, bank, or pick up, including while a hand is charging",
+            "v7.4 D-pad up does not install a magazine, cast, bank, or pick up, including while a hand is charging",
             $"spare {spare} mag={P.Energy.MagazineCharge:0} msg={P.LastMessage} casts+{c.CastsFired - casts} rocks={P.Rocks}", "input");
 
         ReleaseAll();

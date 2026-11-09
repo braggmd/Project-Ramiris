@@ -27,11 +27,11 @@ public partial class CoreLoopTest
                    && PadOn(InputActions.PolarityRadial, Godot.JoyButton.LeftShoulder) && !PadOn(InputActions.PolarityRadial, Godot.JoyButton.DpadUp)
                    && PadOn(InputActions.LockOn, Godot.JoyButton.RightStick) && !PadOn(InputActions.Duck, Godot.JoyButton.RightStick)
                    && !PadOn(InputActions.HotkeyWheelToggle, Godot.JoyButton.DpadUp) && !PadOn(InputActions.HotkeyRadial, Godot.JoyButton.DpadDown)
-                   && PadOn(InputActions.PolaritySide, Godot.JoyButton.DpadDown)
+                   && !PadOn(InputActions.PolaritySide, Godot.JoyButton.DpadDown)
                    && InputActions.ChargeCancel == InputActions.Stealth;
         bool kb = KeyOn(InputActions.Stealth, Key.Ctrl) && KeyOn(InputActions.LockOn, Key.T) && KeyOn(InputActions.Duck, Key.C) && KeyOn(InputActions.PolarityRadial, Key.R);
         Check(pad && kb && PadMap.Buttons.Count >= 5,
-            "v7.1 Pad remap from ONE table (Core/PadMap.cs): LB = power wheel, RB = stealth key, R3 = lock-on; D-pad up is not the hotkey wheel and D-pad down is polarity swap; keyboard Ctrl / T / C / R unchanged",
+            "v7.4 Pad remap: LB = power wheel, RB = stealth key, R3 = lock-on; D-pad up is not the hotkey wheel and D-pad down is not polarity swap; keyboard Ctrl / T / C / R unchanged",
             $"pad={pad} keyboard={kb}", "input");
 
         // ---- 5. Tight charge holds indefinitely with no stamina drain; RB / Ctrl tap cancels free
@@ -110,13 +110,13 @@ public partial class CoreLoopTest
         int castsUp = c.CastsFired;
         await JoyButton(Godot.JoyButton.DpadUp, true); await JoyButton(Godot.JoyButton.DpadUp, false); await Frames(2);
         bool dpadUpMag = c.CastsFired == castsUp && !P.Hud.Hotkeys.IsOpen && !P.Embodied.Active
-                         && (spareUp > 0 ? P.Energy.SpareMagazines == spareUp - 1 : P.LastMessage.Contains("No spare"));
+                         && P.Energy.SpareMagazines == spareUp && P.LastMessage.Contains("No healing item");
         await SendAction(InputActions.HotkeyRadial, true); await Frames(2);
         bool zOpen = P.Hud.Hotkeys.IsOpen;
         await SendAction(InputActions.HotkeyRadial, false); await Frames(2);
         bool zClosed = !P.Hud.Hotkeys.IsOpen;
         Check(dpadUpMag && zOpen && zClosed,
-            "v7.1 D-pad up installs a spare magazine and does not open the hotkey wheel or embody. Hold Z still opens that wheel",
+            "v7.4 D-pad up does not install a magazine or open the hotkey wheel. Hold Z still opens that wheel",
             $"magazine={dpadUpMag} spare {spareUp}->{P.Energy.SpareMagazines} Z open={zOpen} Z close={zClosed}", "input");
         inv.LoadDefault(); c.ResetSets(); await Place(new Vector3(0f, 0.05f, 30f), 0f, 5);
     }

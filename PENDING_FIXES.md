@@ -1,4 +1,10 @@
 
+## v7.4 melee slice (held branch, not merged, not a tag)
+
+Held for playtest of v7.3 on main. Do not merge until Oriid says so.
+
+D-pad Down alone does nothing on the controller. Hold Down, then L1 or R1, toggles two-hand for that weapon. While Down is held those shoulders do not wheel, parry, block, or embody. Down plus Square reloads and does not pick up. D-pad Up uses a field bandage and never reloads. G and middle-click still swap polarity. Q plus the mouse still two-hands. Combat stance is the Controls tab. Normal sheathes weapon swings and leaves powers. The test room has a careful fighter, a fragile fighter, a guard, and a civilian. New numbers are prototypes on F3. Enemy parry is not in this slice. The charge ledger is unchanged.
+
 ## v7.3 follow-up (same version, not a tag, not a release)
 
 F2 and F3 close on Circle / B, Esc, or a left click outside the panel. A click on a button, slider, text field, or open dropdown stays inside. Circle or Esc while typing still closes. An open dropdown closes first. The closing press does not dodge, cast, attack, or open pause.

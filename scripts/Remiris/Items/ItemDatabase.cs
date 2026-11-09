@@ -22,6 +22,7 @@ public static class ItemDatabase
     public const string CrystalResonant = "crystal_resonant_refined";
     public const string EchoVial = "consumable_echo_vial_harmony";
     public const string FestivalSkewers = "consumable_festival_skewers";
+    public const string FieldBandage = "consumable_field_bandage";
     // v5.7 (Oriid demo notes): the Remiris Focus item is gone - powers are always equipped, not inventory items.
     public const string GuardBlade = "weapon_kingsguard_shortblade";   // v5.5: taken from the fallen King's Guard before CP1
     public const string DebrisRock = "debris_rock";   // v5.5: loose festival debris the child picks up and throws (carry 3)
@@ -52,6 +53,8 @@ public static class ItemDatabase
             Effect = ConsumableEffect.RestoreEnergy, EffectAmount = 35f });
         Add(new() { Id = FestivalSkewers, Name = "Festival Skewers", Short = "Skewers", Category = ItemCategory.Consumable, Weight = 0.4f, MaxStack = 5,
             Effect = ConsumableEffect.HealAndStamina, EffectAmount = 25f, EffectAmount2 = 40f });
+        Add(new() { Id = FieldBandage, Name = "Field bandage", Short = "Bandage", Category = ItemCategory.Consumable, Weight = 0.2f, MaxStack = 5,
+            Effect = ConsumableEffect.DelayedHeal, EffectAmount = Constants.HealCommitAmount });
         AddV55();
     }
 

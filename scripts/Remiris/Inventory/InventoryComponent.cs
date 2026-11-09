@@ -287,10 +287,22 @@ public partial class InventoryComponent : Node
         if (!string.IsNullOrEmpty(why)) { LastFail = why; return false; }
         var p = Find(i);
         if (p == null || i.Def.Category != ItemCategory.Consumable) { LastFail = "Not a carried consumable"; return false; }
+        if (i.Def.Effect == ConsumableEffect.DelayedHeal) { LastFail = "That heal is a committed use"; return false; }
         i.Count--;
         if (i.Count <= 0) _items.Remove(p);
         Bump();
         ConsumableUsed?.Invoke(i, i.Def.Effect.ToString());
+        return true;
+    }
+
+    /// <summary>Drop one from a stack at the end of a committed heal. Does not fire the instant-use path.</summary>
+    public bool SpendOne(ItemInstance i)
+    {
+        var p = Find(i);
+        if (p == null || i.Count <= 0) return false;
+        i.Count--;
+        if (i.Count <= 0) _items.Remove(p);
+        Bump();
         return true;
     }
 

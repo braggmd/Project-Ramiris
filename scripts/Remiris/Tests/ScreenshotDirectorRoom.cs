@@ -205,6 +205,31 @@ public partial class ScreenshotDirector
         GD.Print($"[v73] heal={P.Health.Current:0} ally={ally.Health.Current:0} wall={(wall != null)} bubbleHits={bubbleHits} build={GameTitle.Build} hud={P.Hud.MotionText.Replace("\n", " | ")}");
     }
 
+    async Task V74Shots()
+    {
+        DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
+        DisplayServer.WindowSetSize(new Vector2I(1280, 720));
+        GetWindow().Size = new Vector2I(1280, 720);
+        Remiris.Debugging.TestRoom.KeepLegacy = false;
+        _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
+        AddChild(_main);
+        P = _main.GetNode<PlayerController>("Player");
+        P.HelpVisible = false;
+        StanceMode.ArmCombat();
+        await Frames(8);
+        var pad = Remiris.Debugging.TestRoom.SetupPad;
+        P.Movement.Teleport(pad + new Vector3(14.4f, 0.05f, 6f), 0f);
+        P.Rotation = new Vector3(0f, Mathf.Pi * 0.5f, 0f);
+        var cam = new Camera3D { Current = true };
+        _main.AddChild(cam);
+        cam.GlobalPosition = pad + new Vector3(14f, 2.6f, 11f);
+        cam.LookAt(pad + new Vector3(16.5f, 1.2f, 7f), Vector3.Up);
+        await Frames(25);
+        DirAccess.MakeDirRecursiveAbsolute("/opt/cursor/artifacts");
+        SaveShot("v74_yard_tell.png");
+        GD.Print($"[v74] build={GameTitle.Build} roster={_main.GetNodeOrNull("YardRoster") != null}");
+    }
+
     void SaveShot(string name)
     {
         RenderingServer.ForceDraw();
