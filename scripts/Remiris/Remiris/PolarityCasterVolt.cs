@@ -269,7 +269,8 @@ public partial class PolarityCaster
         float dmg = ScalePower(LiveTuning.Get("volt.rail_damage", Constants.VoltRailDamage) * pieces);
         LastRailDamage = dmg;
         ClearCaptured();
-        var from = HandPos(Hand.Right);
+        var from = CircleCenter(LastHand);
+        LastCastFrom = from;
         Vector3 dir;
         if (UseRailAim)
         {
@@ -433,21 +434,10 @@ public partial class PolarityCaster
         }
         _flameT += d;
         _flameTick -= d;
-        var from = HandPos(_flameHand);
         float range = LiveTuning.Get("volt.lightning_range", Constants.VoltLightningRange);
-        var look = LookFromEye(range, assistLock: false);
-        var dir = look.End - from;
-        if (dir.LengthSquared() < 0.0001f) dir = look.Dir;
-        dir = dir.Normalized();
-        var to = from + dir * range;
-        var space = _owner.GetWorld3D()?.DirectSpaceState;
-        if (space != null)
-        {
-            var q = PhysicsRayQueryParameters3D.Create(from, to);
-            if (_owner is CollisionObject3D body) q.Exclude = new Godot.Collections.Array<Rid> { body.GetRid() };
-            var hit = space.IntersectRay(q);
-            if (hit.Count > 0) to = (Vector3)hit["position"];
-        }
+        var line = BeamLine(_flameHand, range);
+        var from = line.From;
+        var to = line.To;
         ShowFlameBeam(from, to);
         if (_flameTick > 0f) return;
         _flameTick = LiveTuning.Get("volt.lightning_tick", Constants.VoltLightningTick);

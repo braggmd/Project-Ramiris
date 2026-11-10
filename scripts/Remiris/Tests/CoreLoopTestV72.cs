@@ -605,6 +605,7 @@ public partial class CoreLoopTest
         await V74CastClock();
         await V74Audit();
         await V74ResetCasts();
+        await V74BeamFixes();
         await V74Jumps();
     }
 

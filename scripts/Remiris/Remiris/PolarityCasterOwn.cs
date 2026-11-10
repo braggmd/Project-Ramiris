@@ -110,7 +110,7 @@ public partial class PolarityCaster
             FrostMist.Spawn(World, c.End, LiveTuning.Get("hoarfrost.deep_radius", Constants.HoarfrostDeepRadius), _owner);
             Say($"FROST MIST r {LiveTuning.Get("hoarfrost.deep_radius", Constants.HoarfrostDeepRadius):0.0} m, aim {c.From.DistanceTo(c.End):0} m (cost {c.Cost:0.0})");
             LastComboRadius = LiveTuning.Get("hoarfrost.deep_radius", Constants.HoarfrostDeepRadius);
-            ShowAimJet(HandPos(held.Hand), c.End, PolarityVisuals.Color(Polarity.Kinetic));
+            ShowHandJet(held.Hand, c.End, PolarityVisuals.Color(Polarity.Kinetic));
             return;
         }
         if (effect == CastMap.Effect.MagneticControl) { EndMagnetic(); return; }
@@ -306,7 +306,7 @@ public partial class PolarityCaster
         LastComboRadius = radius;
         LastComboName = "Bubble dome";
         AquaDome.Spawn(World, c.End, radius, ScalePower(1f), _owner);
-        ShowAimJet(HandPos(LastHand), c.End, PolarityVisuals.Color(Polarity.Aqua));
+        ShowHandJet(LastHand, c.End, PolarityVisuals.Color(Polarity.Aqua));
         Say($"BUBBLE DOME r {radius:0.0} m, effects {LiveTuning.Get("aqua.dome_effects", Constants.AquaDomeEffects):0.0}s, fades {LiveTuning.Get("aqua.dome_active", Constants.AquaDomeActive):0.0}-{LiveTuning.Get("aqua.dome_gone", Constants.AquaDomeGone):0.0}s (cost {c.Cost:0.0})");
     }
 
@@ -565,15 +565,12 @@ public partial class PolarityCaster
         }
         _flameT += d;
         _flameTick -= d;
-        var from = HandPos(_flameHand);
         float range = _flameWater
             ? LiveTuning.Get("aqua.hose_range", Constants.AquaHoseRange)
             : LiveTuning.Get(stem + ".flame_range", _flameCold ? Constants.HoarfrostFlameRange : Constants.PyreFlameRange);
-        // The eye ray is the reticle. A second ray from the offset hand clips the floor or a side wall
-        // and draws the jet off the crosshair.
-        var look = LookFromEye(range, assistLock: false);
-        var to = look.End;
-        if ((to - from).LengthSquared() < 0.04f) to = from + look.Dir * range;
+        var line = BeamLine(_flameHand, range);
+        var from = line.From;
+        var to = line.To;
         FlameEnd = to;
         ShowFlameBeam(from, to);
         if (_flameWater)
@@ -619,6 +616,7 @@ public partial class PolarityCaster
         {
             _flameBeam = new MeshInstance3D
             {
+                Name = "FlameBeam",
                 Mesh = new BoxMesh { Size = Vector3.One },
                 MaterialOverride = PolarityFx.Glow(PolarityVisuals.Color(_flameCold ? Polarity.Kinetic : Polarity.Thermal), 1.6f, 1f),
                 TopLevel = true,
@@ -628,16 +626,12 @@ public partial class PolarityCaster
         }
         var jet = _flameVolt ? Polarity.Electrostatic : _flameWater ? Polarity.Aqua : _flameCold ? Polarity.Kinetic : Polarity.Thermal;
         _flameBeam.MaterialOverride = PolarityFx.Glow(PolarityVisuals.Color(jet), 1.6f, 1f);
-        var delta = to - from;
-        float len = Mathf.Max(0.2f, delta.Length());
-        _flameBeam.Visible = true;
-        if (delta.LengthSquared() < 0.0001f) return;
-        var z = delta / delta.Length();
-        var up = Mathf.Abs(z.Dot(Vector3.Up)) > 0.92f ? Vector3.Right : Vector3.Up;
-        var x = up.Cross(z).Normalized();
-        var y = z.Cross(x);
-        // Local +Z is the jet. LookAt points -Z at the target and was laying this box sideways.
-        _flameBeam.GlobalTransform = new Transform3D(new Basis(x, y, z).Scaled(new Vector3(0.22f, 0.22f, len)), from + delta * 0.5f);
+        if (_flameBeam.GetParent() != World)
+        {
+            _flameBeam.GetParent()?.RemoveChild(_flameBeam);
+            World.AddChild(_flameBeam);
+        }
+        OrientSegment(_flameBeam, from, to, 0.16f);
     }
 
     public void StopFlame(bool finished = false)
@@ -681,7 +675,9 @@ public partial class PolarityCaster
             TopLevel = true,
         };
         World.AddChild(visual);
-        visual.GlobalPosition = HandPos(h.Hand) + aim.Dir * 0.6f;
+        var muzzle = CircleCenter(h.Hand);
+        LastCastFrom = muzzle;
+        visual.GlobalPosition = muzzle + aim.Dir * 0.35f;
         LastComboName = volt ? "Arc flash" : cold ? "Ice shard" : "Pyre fireball";
         LastHand = h.Hand;
     }
@@ -774,15 +770,20 @@ public partial class PolarityCaster
         return c;
     }
 
+    void ShowHandJet(Hand hand, Vector3 to, Color col)
+    {
+        var circle = CircleCenter(hand);
+        LastCastFrom = circle;
+        var dir = to - circle;
+        if (dir.LengthSquared() < 0.0001f) dir = -_owner.GlobalBasis.Z;
+        if (dir.LengthSquared() < 0.0001f) dir = Vector3.Forward;
+        dir = dir.Normalized();
+        ShowAimJet(circle + dir * 0.22f, to, col);
+    }
+
     void ShowAimJet(Vector3 from, Vector3 to, Color col)
     {
-        var delta = to - from;
-        float len = delta.Length();
-        if (len < 0.25f || World == null) return;
-        var z = delta / len;
-        var up = Mathf.Abs(z.Dot(Vector3.Up)) > 0.92f ? Vector3.Right : Vector3.Up;
-        var x = up.Cross(z).Normalized();
-        var y = z.Cross(x);
+        if (from.DistanceTo(to) < 0.25f || World == null) return;
         var jet = new MeshInstance3D
         {
             Name = "AimJet",
@@ -793,7 +794,7 @@ public partial class PolarityCaster
         };
         World.AddChild(jet);
         jet.AddToGroup("remiris_cast");
-        jet.GlobalTransform = new Transform3D(new Basis(x, y, z).Scaled(new Vector3(0.16f, 0.16f, len)), from + delta * 0.5f);
+        OrientSegment(jet, from, to, 0.16f);
         var kill = World.GetTree().CreateTimer(0.45);
         kill.Timeout += () => { if (GodotObject.IsInstanceValid(jet)) jet.QueueFree(); };
     }
@@ -803,9 +804,10 @@ public partial class PolarityCaster
         float radius = LiveTuning.Get("pyre.heat_radius", Constants.PyreHeatRadius);
         c = AtReticle(c, Mathf.Max(radius, RangeOf(Polarity.Thermal)));
         LastComboRadius = radius;
-        var from = HandPos(LastHand);
-        HeatWave.Spawn(World, c.End, radius, from);
-        ShowAimJet(from, c.End, PolarityVisuals.Color(Polarity.Thermal));
+        var circle = CircleCenter(LastHand);
+        LastCastFrom = circle;
+        HeatWave.Spawn(World, c.End, radius, circle);
+        ShowHandJet(LastHand, c.End, PolarityVisuals.Color(Polarity.Thermal));
         Say($"RANGE HEAT r {radius:0.0} m (cost {c.Cost:0.0})");
     }
 
@@ -815,9 +817,10 @@ public partial class PolarityCaster
         c = AtReticle(c, Mathf.Max(radius, RangeOf(Polarity.Kinetic)));
         LastComboRadius = radius;
         LastComboName = "Range cold";
-        var from = HandPos(LastHand);
-        HeatWave.SpawnCold(World, c.End, radius, from);
-        ShowAimJet(from, c.End, PolarityVisuals.Color(Polarity.Kinetic));
+        var circle = CircleCenter(LastHand);
+        LastCastFrom = circle;
+        HeatWave.SpawnCold(World, c.End, radius, circle);
+        ShowHandJet(LastHand, c.End, PolarityVisuals.Color(Polarity.Kinetic));
         Say($"RANGE COLD r {radius:0.0} m (cost {c.Cost:0.0})");
     }
 
@@ -921,9 +924,10 @@ public partial class PolarityCaster
         float radius = LiveTuning.Get("pyre.nuke_radius", Constants.PyreNukeRadius);
         c = AtReticle(c, Mathf.Max(radius, RangeOf(Polarity.Thermal)));
         LastComboRadius = radius;
-        var from = HandPos(LastHand);
-        MiniNuke.Spawn(World, c.End, radius, _owner, from);
-        ShowAimJet(from, c.End, PolarityVisuals.Color(Polarity.Thermal));
+        var circle = CircleCenter(LastHand);
+        LastCastFrom = circle;
+        MiniNuke.Spawn(World, c.End, radius, _owner, circle);
+        ShowHandJet(LastHand, c.End, PolarityVisuals.Color(Polarity.Thermal));
         Say($"MININUKE r {radius:0.0} m explode then implode (cost {c.Cost:0.0})");
     }
 }

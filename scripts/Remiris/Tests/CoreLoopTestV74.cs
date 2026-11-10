@@ -1153,6 +1153,8 @@ public partial class CoreLoopTest
         bool quiet = dome2 != null && leaked > 0f && ally.Health.Current < quietHp - 5f
                      && GodotObject.IsInstanceValid(sent) && sent.Shield > 50f;
         LiveTuning.Set("cast.dual_heavy_pool", 6f, "test");
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(4);
         Input.ActionPress(InputActions.HandLeft);
         Input.ActionPress(InputActions.HandRight);
         await Frames(20);
@@ -2101,5 +2103,113 @@ public partial class CoreLoopTest
             "v7.4 The landing blob sits under the body and shrinks as the jump rises",
             $"ground={groundSize:0.00}/{groundStrength:0.00} air={airSize:0.00}/{airStrength:0.00} drop={airDrop:0.00}", "input");
         }
+    }
+
+    static float DistToSeg(Vector3 p, Vector3 a, Vector3 b)
+    {
+        var ab = b - a;
+        float t = Mathf.Clamp((p - a).Dot(ab) / Mathf.Max(ab.LengthSquared(), 1e-4f), 0f, 1f);
+        return p.DistanceTo(a + ab * t);
+    }
+
+    async Task<bool> HoldBeam(Polarity left, Polarity right, bool useLeft, TrainingDummy dummy, Vector3 aim)
+    {
+        var c = P.Caster;
+        c.AbortCast();
+        ReleaseAll();
+        await Frames(3);
+        c.SetHands(left, right);
+        await AimFrom(new Vector3(aim.X, 0.05f, aim.Z + 8f), aim);
+        var hand = useLeft ? Hand.Left : Hand.Right;
+        Input.ActionPress(useLeft ? InputActions.HandLeft : InputActions.HandRight);
+        int guard = 0;
+        while (!c.FlameActive && guard++ < 280) await Frames(1);
+        P.Movement.Teleport(new Vector3(aim.X, 0.05f, aim.Z + 8f), 0f);
+        P.AimAt(aim);
+        await Frames(20);
+        var chest = dummy.GlobalPosition + Vector3.Up * 1.05f;
+        float gap = DistToSeg(chest, c.BeamFrom, c.BeamTo);
+        var circle = c.CircleCenter(hand);
+        float fromCircle = c.BeamFrom.DistanceTo(circle);
+        bool side = useLeft ? c.BeamFrom.X < P.GlobalPosition.X - 0.35f : c.BeamFrom.X > P.GlobalPosition.X + 0.35f;
+        var beam = _main.GetNodeOrNull<MeshInstance3D>("FlameBeam");
+        bool thin = beam != null && beam.Visible && beam.Scale.X < 0.35f && beam.Scale.Y < 0.35f && beam.Scale.Z > 1.5f;
+        bool ok = c.FlameActive && gap < 1.1f && fromCircle < 0.55f && side && thin;
+        Input.ActionRelease(useLeft ? InputActions.HandLeft : InputActions.HandRight);
+        await Frames(3);
+        c.AbortCast();
+        ReleaseAll();
+        return ok;
+    }
+
+    async Task V74BeamFixes()
+    {
+        var c = P.Caster;
+        DebugSettings.UnlimitedPowers = true;
+        DebugSettings.GodMode = true;
+        var aim = new Vector3(80f, 1.15f, 12f);
+        var dummy = MakeDummy("BeamDummy", new Vector3(80f, 0f, 12f), 400f);
+        dummy.Freeze = true;
+        await Frames(2);
+
+        float hp0 = dummy.Health.Current;
+        bool pyre = await HoldBeam(Polarity.Thermal, Polarity.Aqua, true, dummy, aim);
+        bool pyreHit = dummy.Health.Current < hp0 - 1f;
+        float hp1 = dummy.Health.Current;
+        bool volt = await HoldBeam(Polarity.Luminous, Polarity.Electrostatic, false, dummy, aim);
+        bool voltHit = dummy.Health.Current < hp1 - 1f;
+        bool aqua = await HoldBeam(Polarity.Thermal, Polarity.Aqua, false, dummy, aim);
+        bool frost = await HoldBeam(Polarity.Kinetic, Polarity.Thermal, true, dummy, aim);
+        Check(pyre && pyreHit && volt && voltHit && aqua && frost,
+            "v7.4 A charged beam runs from that hand's circle to the aim point, on either hand",
+            $"pyre={pyre}/{pyreHit} volt={volt}/{voltHit} aqua={aqua} frost={frost}", "powers");
+
+        await AimFrom(new Vector3(80f, 0.05f, 20f), aim);
+        c.SetHands(Polarity.Thermal, Polarity.Gravitational);
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        int full = 0;
+        while ((c.ChargeFor(Hand.Left) < 0.99f || c.ChargeFor(Hand.Right) < 0.99f) && full++ < 320)
+            await Frames(1);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 6);
+        bool leftOrigin = c.LastHand == Hand.Left && c.LastCastFrom.X < P.GlobalPosition.X - 0.35f
+                          && (c.LastComboName == "Mininuke" || c.LastMessage.Contains("MININUKE"));
+        int casts = c.CastsFired;
+        await Frames(36);
+        bool stayed = c.ChargeFor(Hand.Left) < 0.08f && c.CastsFired == casts && !c.FlameActive;
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(4);
+        Input.ActionPress(InputActions.HandLeft);
+        await Frames(24);
+        bool again = c.ChargeFor(Hand.Left) > 0.12f;
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(3);
+        c.AbortCast();
+        ReleaseAll();
+
+        await AimFrom(new Vector3(80f, 0.05f, 20f), aim);
+        c.SetHands(Polarity.Gravitational, Polarity.Thermal);
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        full = 0;
+        while ((c.ChargeFor(Hand.Left) < 0.99f || c.ChargeFor(Hand.Right) < 0.99f) && full++ < 320)
+            await Frames(1);
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 6);
+        bool rightOrigin = c.LastHand == Hand.Right && c.LastCastFrom.X > P.GlobalPosition.X + 0.35f
+                           && (c.LastComboName == "Mininuke" || c.LastMessage.Contains("MININUKE"));
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(3);
+        c.AbortCast();
+        ReleaseAll();
+        dummy.QueueFree();
+        DebugSettings.UnlimitedPowers = false;
+        Check(leftOrigin && rightOrigin,
+            "v7.4 A dual heavy starts at the circle of the hand that fired it, and the other hand mirrors it",
+            $"left={c.LastCastFrom} rightHand={rightOrigin} leftHand={leftOrigin}", "powers");
+        Check(stayed && again,
+            "v7.4 After a dual heavy, holding the trigger does not start another charge until it is released and pressed again",
+            $"quiet={stayed} restart={again}", "powers");
     }
 }

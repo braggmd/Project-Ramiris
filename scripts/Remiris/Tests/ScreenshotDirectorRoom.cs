@@ -854,6 +854,79 @@ public partial class ScreenshotDirector
         P.TuningUi.Close();
     }
 
+    async Task BeamShots()
+    {
+        Engine.PhysicsTicksPerSecond = 60;
+        Engine.MaxPhysicsStepsPerFrame = 1;
+        DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
+        DisplayServer.WindowSetSize(new Vector2I(1280, 720));
+        GetWindow().Size = new Vector2I(1280, 720);
+        _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
+        AddChild(_main);
+        P = _main.GetNode<PlayerController>("Player");
+        P.HelpVisible = false;
+        await Frames(8);
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.LeftHand);
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.RightHand);
+        DebugSettings.UnlimitedPowers = true;
+        var dummy = GD.Load<PackedScene>("res://scenes/dummy.tscn").Instantiate<Node3D>();
+        dummy.Name = "BeamShotDummy";
+        _main.AddChild(dummy);
+        dummy.GlobalPosition = new Vector3(0f, 0f, -58f);
+        if (dummy is RigidBody3D body) body.Freeze = true;
+        var aim = dummy.GlobalPosition + Vector3.Up * 1.15f;
+        var cam = new Camera3D { Current = true };
+        _main.AddChild(cam);
+        DirAccess.MakeDirRecursiveAbsolute("/opt/cursor/artifacts");
+
+        async Task FrameBeam(Polarity left, Polarity right, bool useLeft, string file)
+        {
+            ReleaseAllShots();
+            P.Caster.AbortCast();
+            await Frames(4);
+            P.Movement.Teleport(new Vector3(0f, 0.05f, -66f), 0f);
+            P.AimAt(aim);
+            P.Caster.SetHands(left, right);
+            Input.ActionPress(useLeft ? InputActions.HandLeft : InputActions.HandRight);
+            int guard = 0;
+            while (!P.Caster.FlameActive && guard++ < 280) await Frames(1);
+            P.Movement.Teleport(new Vector3(0f, 0.05f, -66f), 0f);
+            P.AimAt(aim);
+            await Frames(10);
+            cam.GlobalPosition = new Vector3(4.2f, 2.1f, -64.2f);
+            cam.LookAt(new Vector3(0.2f, 1.15f, -61f), Vector3.Up);
+            await Frames(2);
+            SaveShot(file);
+            GD.Print($"[beam-shot] {file} from={P.Caster.BeamFrom} to={P.Caster.BeamTo} hand={(useLeft ? "L" : "R")}");
+            Input.ActionRelease(useLeft ? InputActions.HandLeft : InputActions.HandRight);
+            P.Caster.AbortCast();
+        }
+
+        await FrameBeam(Polarity.Luminous, Polarity.Electrostatic, false, "v74_volt_sph_aim.png");
+        await FrameBeam(Polarity.Thermal, Polarity.Aqua, false, "v74_aqua_sph_aim.png");
+        await FrameBeam(Polarity.Thermal, Polarity.Aqua, true, "v74_pyre_lh_sph_aim.png");
+
+        ReleaseAllShots();
+        P.Caster.AbortCast();
+        await Frames(4);
+        P.Movement.Teleport(new Vector3(0f, 0.05f, -66f), 0f);
+        P.AimAt(aim);
+        P.Caster.SetHands(Polarity.Thermal, Polarity.Gravitational);
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        int full = 0;
+        while ((P.Caster.ChargeFor(Hand.Left) < 0.99f || P.Caster.ChargeFor(Hand.Right) < 0.99f) && full++ < 320)
+            await Frames(1);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 4);
+        cam.GlobalPosition = new Vector3(5.5f, 2.4f, -63.5f);
+        cam.LookAt(new Vector3(-0.6f, 1.3f, -60f), Vector3.Up);
+        await Frames(2);
+        SaveShot("v74_pyre_lh_dph.png");
+        GD.Print($"[beam-shot] dph from={P.Caster.LastCastFrom} hand={P.Caster.LastHand} name={P.Caster.LastComboName}");
+        ReleaseAllShots();
+    }
+
     void ReleaseAllShots()
     {
         Input.ActionRelease(InputActions.HandLeft);

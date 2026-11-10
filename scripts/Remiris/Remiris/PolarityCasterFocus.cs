@@ -377,6 +377,29 @@ public partial class PolarityCaster
             h.Charging = false;
             h.Charge = 0f;
             h.ChargeSec = 0f;
+            h.Latched = false;
+            return;
+        }
+        // After a dual heavy, the trigger that is still down must not start the next charge.
+        if (h.Latched)
+        {
+            if (!down)
+            {
+                h.Latched = false;
+                if (h.Effect) EndOwned(h);
+                h.Falling = false;
+                h.WasDown = false;
+                h.Charging = false;
+                h.Charge = 0f;
+                h.ChargeSec = 0f;
+                h.PressAge = 0f;
+                return;
+            }
+            h.Falling = false;
+            h.WasDown = true;
+            h.Charging = false;
+            h.Charge = 0f;
+            h.ChargeSec = 0f;
             return;
         }
         bool was = h.WasDown;
@@ -518,7 +541,8 @@ public partial class PolarityCaster
         bool full = _left.ChargeSec >= CapDual() - 0.02f && _right.ChargeSec >= CapDual() - 0.02f;
         var released = Other(held);
         if (released.Effect) EndOwned(released);
-        FireHeldDual(held, heavy, pool, full);
+        bool fired = FireHeldDual(held, heavy, pool, full);
+        if (heavy && fired) held.Latched = true;
         _left.ChargeSec = _right.ChargeSec = 0f;
         _left.Charge = _right.Charge = 0f;
         _dualFocus = false;
@@ -540,7 +564,8 @@ public partial class PolarityCaster
         float pool = _left.ChargeSec + _right.ChargeSec;
         bool heavy = pool > HeavyPool();
         bool full = _left.ChargeSec >= CapDual() - 0.02f && _right.ChargeSec >= CapDual() - 0.02f;
-        FireHeldDual(owner, heavy, pool, full);
+        bool fired = FireHeldDual(owner, heavy, pool, full);
+        if (heavy && fired) owner.Latched = true;
         _left.ChargeSec = _right.ChargeSec = 0f;
         _left.Charge = _right.Charge = 0f;
         LastPooledSeconds = pool;
@@ -552,9 +577,9 @@ public partial class PolarityCaster
         DualReleaseSyncs++;
     }
 
-    void FireHeldDual(HandState held, bool heavy, float pool, bool full)
+    bool FireHeldDual(HandState held, bool heavy, float pool, bool full)
     {
-        if (!MeetsPool(CastPower(Hand.Left)) || !MeetsPool(CastPower(Hand.Right))) return;
+        if (!MeetsPool(CastPower(Hand.Left)) || !MeetsPool(CastPower(Hand.Right))) return false;
         var power = CastPower(held.Hand);
         var slot = heavy ? CastMap.Slot.DualHeavy : CastMap.Slot.DualLight;
         var effect = CastMap.For(power, slot);
@@ -573,10 +598,10 @@ public partial class PolarityCaster
             LastCastNote = $"{Elements.Name(power)} dual {(heavy ? "heavy" : "light")} is pending. No pair reaction was used.";
             OnMessage?.Invoke(LastCastNote);
             Hovering = false;
-            return;
+            return true;
         }
         LastCastNote = full ? "full dual" : "partial dual";
-        if (!Spend(power, scale)) { held.Effect = false; return; }
+        if (!Spend(power, scale)) { held.Effect = false; return false; }
         float reach = effect == CastMap.Effect.DeepFreeze
             ? LiveTuning.Get("hoarfrost.heavy_range", Constants.HoarfrostHeavyRange)
             : RangeOf(power);
@@ -621,6 +646,7 @@ public partial class PolarityCaster
         else
             OwnDual(effect, c, held);
         OnMessage?.Invoke($"DUAL: {LastComboName}");
+        return true;
     }
 
     void DawnBeam(HandState h, bool heavy, float band)
@@ -653,9 +679,11 @@ public partial class PolarityCaster
         }
         var beamCol = PolarityVisuals.Color(Polarity.Luminous);
         var beamAccent = PolarityVisuals.Accent(Polarity.Luminous);
-        ShowStreak(HandPos(h.Hand), c.End, beamCol);
-        PolarityFx.Arc(World, HandPos(h.Hand), c.End, beamCol, heavy ? 0.55f : 0.38f, heavy ? 10 : 7);
-        PolarityFx.Burst(World, HandPos(h.Hand), Polarity.Luminous, false, heavy ? 1.05f : 0.65f);
+        var beamFrom = CircleCenter(h.Hand);
+        LastCastFrom = beamFrom;
+        ShowStreak(beamFrom, c.End, beamCol);
+        PolarityFx.Arc(World, beamFrom, c.End, beamCol, heavy ? 0.55f : 0.38f, heavy ? 10 : 7);
+        PolarityFx.Burst(World, beamFrom, Polarity.Luminous, false, heavy ? 1.05f : 0.65f);
         PolarityFx.Burst(World, c.End, Polarity.Luminous, false, heavy ? 1.7f : 1.05f);
         var beamFx = PolarityFx.Pulse(World, c.End, heavy ? 0.7f : 0.45f);
         beamFx.AddChild(PolarityFx.Particles(beamAccent, heavy ? 28 : 14, 0.55f, 1.3f, Vector3.Up * 1.1f, 0.3f, true, 0f, heavy ? 0.16f : 0.1f));

@@ -528,6 +528,73 @@ public partial class PolarityCaster : Node
 
     Vector3 HandPos(Hand hand) => _owner.GlobalPosition + Vector3.Up * 1.2f + _owner.GlobalBasis.X * (hand == Hand.Left ? -0.3f : 0.3f);
 
+    /// <summary>Center of this hand's magic circle. Left and right use opposite sides of the body.</summary>
+    public Vector3 CircleCenter(Hand hand)
+    {
+        var seal = H(hand).Seal;
+        if (seal != null && GodotObject.IsInstanceValid(seal) && seal.Visible)
+            return seal.GlobalPosition;
+        var cam = _camera?.Invoke();
+        var fwd = cam != null ? -cam.GlobalBasis.Z : -_owner.GlobalBasis.Z;
+        if (fwd.LengthSquared() < 0.0001f) fwd = Vector3.Forward;
+        fwd = fwd.Normalized();
+        var side = _owner.GlobalBasis.X;
+        side.Y = 0f;
+        if (side.LengthSquared() < 0.0001f) side = Vector3.Right;
+        side = side.Normalized();
+        float lateral = hand == Hand.Left ? -1.25f : 1.25f;
+        return _owner.GlobalPosition + Vector3.Up * 1.15f + fwd * 0.95f + side * lateral;
+    }
+
+    /// <summary>Last cast's hand-circle center. Left is the body's left, right is the body's right.</summary>
+    public Vector3 LastCastFrom { get; private set; }
+    /// <summary>Current beam, from just in front of the circle to the aim point.</summary>
+    public Vector3 BeamFrom { get; private set; }
+    public Vector3 BeamTo { get; private set; }
+
+    /// <summary>
+    /// Point A is just in front of this hand's circle. Point B is the teleport aim point:
+    /// the reticle, or the locked target when one is in range. The line is not re-aimed from the hand.
+    /// </summary>
+    (Vector3 From, Vector3 To) BeamLine(Hand hand, float range)
+    {
+        var look = LookFromEye(Mathf.Max(1f, range), assistLock: true);
+        var circle = CircleCenter(hand);
+        LastCastFrom = circle;
+        var aim = look.Hit ? look.End : look.Reticle;
+        var dir = aim - circle;
+        if (dir.LengthSquared() < 0.0001f) dir = look.Dir.LengthSquared() > 0.0001f ? look.Dir : Vector3.Forward;
+        dir = dir.Normalized();
+        var from = circle + dir * 0.22f;
+        var to = aim;
+        if ((to - from).Dot(dir) < 0.45f) to = from + dir * Mathf.Max(1f, range);
+        var space = _owner.GetWorld3D()?.DirectSpaceState;
+        if (space != null)
+        {
+            var q = PhysicsRayQueryParameters3D.Create(from, to);
+            if (_owner is CollisionObject3D body) q.Exclude = new Godot.Collections.Array<Rid> { body.GetRid() };
+            var hit = space.IntersectRay(q);
+            if (hit.Count > 0) to = (Vector3)hit["position"];
+        }
+        BeamFrom = from;
+        BeamTo = to;
+        return (from, to);
+    }
+
+    void OrientSegment(MeshInstance3D beam, Vector3 from, Vector3 to, float thickness)
+    {
+        var delta = to - from;
+        float len = delta.Length();
+        if (len < 0.05f) { beam.Visible = false; return; }
+        var dir = delta / len;
+        var up = Mathf.Abs(dir.Dot(Vector3.Up)) > 0.92f ? Vector3.Right : Vector3.Up;
+        beam.TopLevel = true;
+        beam.Visible = true;
+        beam.GlobalPosition = from + delta * 0.5f;
+        beam.GlobalBasis = Basis.LookingAt(dir, up, true);
+        beam.Scale = new Vector3(thickness, thickness, len);
+    }
+
     /// <summary>The hand that began charging first (ties go to the primary hand).</summary>
     HandState FirstCharged()
     {
@@ -752,7 +819,9 @@ public partial class PolarityCaster : Node
                     default: Say($"{ab.Name}: no handler yet"); break;
                 }
                 if (el == Polarity.Thermal && c.Hit) DryMud(c.End, LiveTuning.AquaSprayRadius);   // v6 (A-4): fire dries mud
-                ShowStreak(HandPos(hand), c.End, PolarityVisuals.Color(el));
+                var fromHand = CircleCenter(hand);
+                LastCastFrom = fromHand;
+                ShowStreak(fromHand, c.End, PolarityVisuals.Color(el));
                 if (c.Hit) StampImpactSeal(c.End, c.Normal, el);
                 OnCast?.Invoke(el, c.Charge, c.End, c.Normal, c.Hit);
             }
@@ -835,7 +904,9 @@ public partial class PolarityCaster : Node
         }
         finally { SpellCharge = null; SyncScale = 1f; }
         // both elements' streaks / impact seals, the second offset so both read
-        ShowStreak(HandPos(first.Hand), c.End, PolarityVisuals.Color(a));
+        var pairFrom = CircleCenter(first.Hand);
+        LastCastFrom = pairFrom;
+        ShowStreak(pairFrom, c.End, PolarityVisuals.Color(a));
         if (c.Hit)
         {
             StampImpactSeal(c.End, c.Normal, a);
@@ -1679,7 +1750,9 @@ public partial class PolarityCaster : Node
             PolarityFx.Arc(World, from, Center(next), col, 0.6f, 10);
             struck.Add(next);
         }
-        PolarityFx.Arc(World, HandPos(_castHand), c.End, col, 0.5f, 12);
+        var boltFrom = CircleCenter(_castHand);
+        LastCastFrom = boltFrom;
+        PolarityFx.Arc(World, boltFrom, c.End, col, 0.5f, 12);
         PolarityFx.Burst(World, c.End, Polarity.Electrostatic, false, 1.6f);
         float each = ScalePower(struck.Count > 0 ? total / struck.Count : 0f);
         LastBoltEach = each; LastShockTotal = ScalePower(total);
@@ -1934,14 +2007,15 @@ public partial class PolarityCaster : Node
 
     void ShowStreak(Vector3 a, Vector3 b, Color col)
     {
-        float len = a.DistanceTo(b);
-        if (len < 0.1f) return;
+        if (a.DistanceTo(b) < 0.1f) return;
+        _streak.Mesh = new BoxMesh { Size = Vector3.One };
         _streakMat.AlbedoColor = new Color(col, 0.8f); _streakMat.Emission = col;
-        var mid = (a + b) * 0.5f;
-        var up = Mathf.Abs((b - a).Normalized().Dot(Vector3.Up)) > 0.95f ? Vector3.Right : Vector3.Up;
-        _streak.GlobalTransform = new Transform3D(Basis.Identity, mid).LookingAt(b, up);
-        _streak.Scale = new Vector3(1f, 1f, len);
-        _streak.Visible = true;
+        if (_streak.GetParent() != World)
+        {
+            _streak.GetParent()?.RemoveChild(_streak);
+            World.AddChild(_streak);
+        }
+        OrientSegment(_streak, a, b, 0.08f);
         _streakTime = 0.15f;
     }
 
