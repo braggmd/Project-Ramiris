@@ -4,13 +4,23 @@ GW suggestions only. None of these are Oriid's decisions, and none of them are i
 
 ## Best possible fixes
 
-- **One cast timeline.** The charge bar, the hand star, the floor circle, and the moment a cast fires are still separate clocks that we keep patching into agreement. A single timeline per hand (seconds, cap, and "may fire") should drive the HUD, the seal shader, and the resolver. Value: the Pyre "fires before the circle" class of bug stops coming back. Effort: L.
+These are the robust versions. The reset cleanup on this branch is the small version of the cast-lifetime idea. The rest are suggestions only.
 
-- **One input context stack.** Menus, the manager, typing, pause, and tuning each swallow buttons in their own way. A stack (gameplay, then the top menu) would make Select, triggers, and Circle do one obvious thing and would stop a held trigger from firing when a menu closes. Value: input leaks become one place to test. Effort: M.
+- **Reset leaves a live cast.** Reset World and Reset Player now drop shoulder metal and free nukes, domes, shields, walls, shots, and aim jets. The long-term fix is one cast registry: every projectile, dome, wave, jet, and captured prop registers, and reset, death, and scene change call one Clear. Value: a new power cannot forget to clean itself up. Effort: M.
 
-- **One cast lifetime.** Reset World now drops shoulder metal and frees nukes, domes, shields, walls, and nodes in the `remiris_cast` group. The durable version is that every cast registers with one owner and that owner is cleared by reset, death, and scene change. Value: a new power cannot forget to clean itself up. Effort: M.
+- **Hand swap while charging is ignored.** `CyclePair` returns false for the whole charge, with no feedback. Once Oriid picks a rule, either cancel the charge and then swap, or keep the seconds and say so on the HUD. A silent no is the part that feels broken. Value: the pad does what the player just asked. Effort: S after the rule is chosen.
 
-- **Aim from the reticle, draw from the hand.** Several casts were fixed one by one after a hand-offset ray hit the floor or a side wall. New projectiles should take the camera hit point as the target and only clip that segment on static geometry. Value: direction bugs stop being per-power. Effort: M.
+- **Both reads 50% when one hand is full.** Both is the average of the two bars, and that is what the tests lock in. A "single hand" readout, or hiding Both until the second trigger is down, would stop a playtest from reading a finished charge as a half dual. Value: the HUD matches the cast that is about to fire. Effort: S. Needs Oriid, because the average is specified.
+
+- **Menus and the charge.** Opening F2, Settings, pause, or the manager aborts the charge every frame, and the triggers stay swallowed until they come up, so the cast does not fire on the way out. World effects that already spawned used to keep running. The durable fix is one input-context stack: gameplay, then the top menu, and each layer captures or releases buttons explicitly. Value: Select, triggers, and Circle do one obvious thing, and a held trigger cannot fire as a menu closes. Effort: L.
+
+- **Circle, bar, and fire.** The hand star now follows that hand's charge, and the thrower waits for a full bar and a single-hand hold. Those are patches on separate clocks. One timeline per hand (seconds, cap, and "may fire") should drive the HUD bars, the seal shader, the floor ring, and the resolver together. Value: the "fires before the circle" class of bug stops coming back. Effort: L.
+
+- **Aim from an offset hand.** Volume duals and the thrower now use the reticle point, and the rail stops on static geometry. The long-term fix is one aim function: camera hit point as the target, hand only as the visual start, and static clipping on that one segment. Value: a new projectile cannot grow a second ray that hits the floor. Effort: M.
+
+- **Retired Pyre rows still sit in F3.** `pyre.burst_radius` and `pyre.massive_radius` are labeled retired and nothing reads them. Hide or archive them so a tuning pass cannot edit a number the game ignores. The water-wall rows still feed `AquaWall`, which can still absorb a hit, so those stay until that object is retired on purpose. Value: F3 shows the live game. Effort: S. Ask before hiding rows.
+
+- **Conduction is one hop.** A struck metal or wet body shares damage once inside 1.6 m. The neighbor does not pass it on. If a line of metal should keep carrying the shock, the robust version is a short conductivity graph with a hop cap and a visited set, shared by the arc and the beam. Value: puzzles and fights can use a chain without a second shock system. Effort: M. The one-hop rule stays until Oriid says otherwise.
 
 - **Material as data.** Heat and electrical conductivity are now F3 rows, but ignite, expand, magnetic, and flammable are still split across tables. One material record, read by Pyre, Hoarfrost, and Volt, would keep the next element from growing a third table. Value: v7.5 melee and a later VR glove can ask the same object "what are you?" Effort: M.
 
