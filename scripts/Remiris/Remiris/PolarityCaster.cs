@@ -583,8 +583,8 @@ public partial class PolarityCaster : Node
             h.Seal.SetFade(stored ? pulse : 1f);
             // No focus stave on a store. That stave is the live focus. The dashed ring is the store.
             h.Seal.SetFocusMark(Remiris.UI.CastMarkArt.For(el, FocusStateFor(h.Hand)), false);
-            // The star follows this press, once, over HandCircleTraceSeconds. A banked 0.7 s fill does not rewind it.
-            float trace = stored ? 1f : Mathf.Clamp(h.VisualAge / Constants.HandCircleTraceSeconds, 0f, 1f);
+            // The star is this hand's charge. It finishes when the bar does, including a stored full ring.
+            float trace = stored ? 1f : Mathf.Clamp(frac, 0f, 1f);
             h.Seal.SetHandCircle(trace);
             float lateral = both ? (h.Hand == Hand.Left ? -DualSealSpread : DualSealSpread) : (h.Hand == Hand.Left ? -1.25f : 1.25f);
             float lift = both ? (h == first ? 0.12f : -0.12f) : 0f;

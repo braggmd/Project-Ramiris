@@ -61,6 +61,9 @@ void fragment() {
             g = texture(atlas, (cr + luv) / vec2(float(atlas_cols), float(atlas_rows))).a;
     }
     if (star_mode > 0.5 && a_static01 > star_trace) g = 0.0;
+    // The ring writes itself with the charge. A full charge closes the circle; a partial charge stays an arc.
+    float ring = reveal >= 0.999 ? 1.0 : smoothstep(reveal + 0.001, reveal - 0.04, a_static01);
+    g *= ring;
 
     // two thin rim lines (the gold seal), tinted toward the axis color
     float rim = smoothstep(0.018, 0.0, abs(r - (r_out + 0.05))) + smoothstep(0.012, 0.0, abs(r - (r_in - 0.04)));
@@ -119,13 +122,13 @@ void fragment() {
         notches = smoothstep(0.04, 0.0, tick) * smoothstep(0.03, 0.0, abs(r - 0.94));
     }
 
-    float a = (g * 0.45 + rim * 0.25 + cracks * 0.9) * fade * flick;
+    float a = (g * 0.45 + rim * ring * 0.25 + cracks * 0.9) * fade * flick;
     a += track * 0.15 * fade;
     a += arc * 0.95 * fade;
     a += edge * 0.35 * fade;
     a += starline * fade;
     a += notches * 0.8 * fade;
-    ALBEDO = col * g * 0.45 + rimc * rim * 0.25 + track_col * track * 0.15 + arc_col * arc + stage_color.rgb * cracks + col * starline;
+    ALBEDO = col * g * 0.45 + rimc * rim * ring * 0.25 + track_col * track * 0.15 + arc_col * arc + stage_color.rgb * cracks + col * starline;
     EMISSION = arc_col * arc * (0.4 + charge) + col * g * 0.15 + col * starline;
     ALPHA = clamp(a, 0.0, 1.0);
 }

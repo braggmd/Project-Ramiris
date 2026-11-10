@@ -638,6 +638,115 @@ public partial class ScreenshotDirector
         GD.Print($"[volt] glow={P.Caster.PyreBallScale(Hand.Right):0.00} captured={P.Caster.CapturedCount} detector={P.Caster.DetectorText}");
     }
 
+    async Task PyreDualShots()
+    {
+        Engine.PhysicsTicksPerSecond = 60;
+        Engine.MaxPhysicsStepsPerFrame = 1;
+        DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
+        DisplayServer.WindowSetSize(new Vector2I(1280, 720));
+        GetWindow().Size = new Vector2I(1280, 720);
+        _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
+        AddChild(_main);
+        P = _main.GetNode<PlayerController>("Player");
+        P.HelpVisible = false;
+        await Frames(6);
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.LeftHand);
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.RightHand);
+        P.Caster.AbortCast();
+        P.Caster.SetHands(Polarity.Thermal, Polarity.Thermal);
+        DebugSettings.UnlimitedPowers = true;
+        DebugSettings.GodMode = true;
+        LiveTuning.Set("cast.single_cap", Constants.SingleChargeCap, "shot");
+        LiveTuning.Set("cast.dual_cap", Constants.DualChargeCap, "shot");
+        LiveTuning.Set("cast.dual_heavy_pool", Constants.DualHeavyPool, "shot");
+        var feet = new Vector3(0f, 0.05f, -70f);
+        var aim = new Vector3(0f, 1.2f, -58f);
+        P.Movement.Teleport(feet, 0f);
+        P.AimAt(aim);
+        var mark = new MeshInstance3D
+        {
+            Name = "AimMark",
+            Mesh = new SphereMesh { Radius = 0.35f, Height = 0.7f },
+            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.95f, 0.85f, 0.2f), EmissionEnabled = true, Emission = new Color(0.95f, 0.8f, 0.2f) },
+            Position = aim,
+        };
+        var body = new StaticBody3D { Position = aim };
+        body.AddChild(new CollisionShape3D { Shape = new SphereShape3D { Radius = 0.4f } });
+        _main.AddChild(mark);
+        _main.AddChild(body);
+        var cam = new Camera3D { Current = true };
+        _main.AddChild(cam);
+        cam.GlobalPosition = new Vector3(3.4f, 5.6f, -72.4f);
+        cam.LookAt(new Vector3(0.2f, 0.4f, -66f), Vector3.Up);
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        int grow = 0;
+        while (P.Caster.ChargeFor(Hand.Right) < 0.48f && grow++ < 220) await Frames(1);
+        DirAccess.MakeDirRecursiveAbsolute("/opt/cursor/artifacts");
+        await Frames(2);
+        SaveShot("v74_pyre_dph_50.png");
+        GD.Print($"[pyre-dph] half L={P.Caster.ChargeFor(Hand.Left):0.00} R={P.Caster.ChargeFor(Hand.Right):0.00} star={P.Caster.SealOf(Hand.Right).StarTrace:0.00} flame={P.Caster.FlameActive}");
+        int full = 0;
+        while ((P.Caster.ChargeFor(Hand.Left) < 0.995f || P.Caster.ChargeFor(Hand.Right) < 0.995f) && full++ < 260)
+            await Frames(1);
+        await Frames(2);
+        SaveShot("v74_pyre_dph_100.png");
+        GD.Print($"[pyre-dph] full L={P.Caster.ChargeFor(Hand.Left):0.00} R={P.Caster.ChargeFor(Hand.Right):0.00} star={P.Caster.SealOf(Hand.Right).StarTrace:0.00} flame={P.Caster.FlameActive}");
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 8);
+        cam.GlobalPosition = new Vector3(5.5f, 3.2f, -66f);
+        cam.LookAt(new Vector3(0f, 1.1f, -62f), Vector3.Up);
+        SaveShot("v74_pyre_dph_cast.png");
+        GD.Print($"[pyre-dph] cast={P.Caster.LastComboName} hit={P.Caster.LastHitPoint} aim={aim} flame={P.Caster.FlameActive}");
+        Input.ActionRelease(InputActions.HandRight);
+        P.Caster.AbortCast();
+        await Frames(4);
+
+        P.Caster.SetHands(Polarity.Electrostatic, Polarity.Electrostatic);
+        P.Movement.Teleport(new Vector3(8f, 0.05f, -70f), 0f);
+        var scrap = new RigidBody3D { Name = "ShotScrap", Mass = 4f, Freeze = true, Position = new Vector3(9.2f, 0.45f, -68.2f) };
+        scrap.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(0.4f, 0.4f, 0.4f) } });
+        scrap.AddChild(new MeshInstance3D
+        {
+            Mesh = new BoxMesh { Size = new Vector3(0.4f, 0.4f, 0.4f) },
+            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.75f, 0.78f, 0.82f), Metallic = 0.9f },
+        });
+        _main.AddChild(scrap);
+        Magnetic.Mark(scrap);
+        var wall = new StaticBody3D { Name = "ShotWall", Position = new Vector3(8f, 1.6f, -62f) };
+        wall.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(5f, 3.2f, 0.4f) } });
+        wall.AddChild(new MeshInstance3D
+        {
+            Mesh = new BoxMesh { Size = new Vector3(5f, 3.2f, 0.4f) },
+            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.35f, 0.38f, 0.42f) },
+        });
+        _main.AddChild(wall);
+        var foe = GD.Load<PackedScene>("res://scenes/dummy.tscn").Instantiate<TrainingDummy>();
+        foe.Name = "BehindWall";
+        foe.Position = new Vector3(8f, 0.1f, -56f);
+        foe.Freeze = true;
+        _main.AddChild(foe);
+        await Frames(2);
+        P.AimAt(scrap.GlobalPosition);
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        int got = 0;
+        while (P.Caster.CapturedCount < 1 && got++ < 400)
+        {
+            P.AimAt(scrap.GlobalPosition + Vector3.Up * 0.15f);
+            await Frames(1);
+        }
+        P.AimAt(foe.GlobalPosition + Vector3.Up);
+        await Frames(2);
+        cam.GlobalPosition = new Vector3(13.5f, 2.6f, -66f);
+        cam.LookAt(new Vector3(8f, 1.3f, -62f), Vector3.Up);
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 6);
+        SaveShot("v74_rail_wall.png");
+        GD.Print($"[rail-wall] pieces={P.Caster.LastRailPieces} pierce={P.Caster.LastRailPierce} wall={P.Caster.LastRailWall:0.00} foe={foe.Health.Current:0.0}/{foe.Health.MaxHealth:0.0}");
+        Input.ActionRelease(InputActions.HandRight);
+    }
+
     void ReleaseAllShots()
     {
         Input.ActionRelease(InputActions.HandLeft);

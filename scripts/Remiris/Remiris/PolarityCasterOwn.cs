@@ -104,7 +104,15 @@ public partial class PolarityCaster
         if (effect == CastMap.Effect.AquaHeal) { ApplyAquaHeal(c); return; }
         if (effect == CastMap.Effect.AquaWall) { PlaceAquaWall(c); return; }
         if (effect == CastMap.Effect.FrostBurst) { StartColdWave(c); return; }
-        if (effect == CastMap.Effect.DeepFreeze) { FrostMist.Spawn(World, c.End, LiveTuning.Get("hoarfrost.deep_radius", Constants.HoarfrostDeepRadius), _owner); Say($"FROST MIST r {LiveTuning.Get("hoarfrost.deep_radius", Constants.HoarfrostDeepRadius):0.0} m, aim {c.From.DistanceTo(c.End):0} m (cost {c.Cost:0.0})"); LastComboRadius = LiveTuning.Get("hoarfrost.deep_radius", Constants.HoarfrostDeepRadius); return; }
+        if (effect == CastMap.Effect.DeepFreeze)
+        {
+            c = AtReticle(c, LiveTuning.Get("hoarfrost.heavy_range", Constants.HoarfrostHeavyRange));
+            FrostMist.Spawn(World, c.End, LiveTuning.Get("hoarfrost.deep_radius", Constants.HoarfrostDeepRadius), _owner);
+            Say($"FROST MIST r {LiveTuning.Get("hoarfrost.deep_radius", Constants.HoarfrostDeepRadius):0.0} m, aim {c.From.DistanceTo(c.End):0} m (cost {c.Cost:0.0})");
+            LastComboRadius = LiveTuning.Get("hoarfrost.deep_radius", Constants.HoarfrostDeepRadius);
+            ShowAimJet(HandPos(held.Hand), c.End, PolarityVisuals.Color(Polarity.Kinetic));
+            return;
+        }
         if (effect == CastMap.Effect.MagneticControl) { EndMagnetic(); return; }
         if (effect == CastMap.Effect.RailGun) { FireRail(c); return; }
         if (effect == CastMap.Effect.ThrumPulse) { ThrumArea(c, heavy: false); return; }
@@ -293,10 +301,12 @@ public partial class PolarityCaster
 
     void PlaceAquaWall(Ctx c)
     {
+        c = AtReticle(c, LiveTuning.Get("aqua.dome_radius", Constants.AquaDomeRadius) + 4f);
         float radius = LiveTuning.Get("aqua.dome_radius", Constants.AquaDomeRadius);
         LastComboRadius = radius;
         LastComboName = "Bubble dome";
         AquaDome.Spawn(World, c.End, radius, ScalePower(1f), _owner);
+        ShowAimJet(HandPos(LastHand), c.End, PolarityVisuals.Color(Polarity.Aqua));
         Say($"BUBBLE DOME r {radius:0.0} m, effects {LiveTuning.Get("aqua.dome_effects", Constants.AquaDomeEffects):0.0}s, fades {LiveTuning.Get("aqua.dome_active", Constants.AquaDomeActive):0.0}-{LiveTuning.Get("aqua.dome_gone", Constants.AquaDomeGone):0.0}s (cost {c.Cost:0.0})");
     }
 
@@ -414,6 +424,8 @@ public partial class PolarityCaster
     }
 
     public bool FlameActive => _flameOn;
+    /// <summary>World point the thrower jet is drawn toward. The reticle hit, not a side clip from the hand.</summary>
+    public Vector3 FlameEnd { get; private set; }
     public bool FlameSpent => _flameSpent;
     public bool FlameCold => _flameCold;
     public bool FlameWater => _flameWater;
@@ -437,6 +449,8 @@ public partial class PolarityCaster
     void TickPyre(float d, bool leftHeld, bool rightHeld)
     {
         if (!leftHeld && !rightHeld) _flameSpent = false;
+        // A second trigger turns a thrower back into a dual charge. The jet must not keep running.
+        if (_flameOn && leftHeld && rightHeld) StopFlame();
         ShowFireball(Hand.Left, leftHeld);
         ShowFireball(Hand.Right, rightHeld);
         if (_flameOn) TickFlame(d, _flameHand == Hand.Left ? leftHeld : rightHeld);
@@ -477,6 +491,8 @@ public partial class PolarityCaster
 
     void TryStartFlame(bool leftHeld, bool rightHeld)
     {
+        // Both triggers, and the short window after one of them lifts, are the dual. Not the thrower.
+        if (_dualFocus || _together > 0f || (leftHeld && rightHeld)) return;
         void Arm(Hand hand, bool held)
         {
             if (_flameOn || _flameSpent || !held) return;
@@ -553,19 +569,12 @@ public partial class PolarityCaster
         float range = _flameWater
             ? LiveTuning.Get("aqua.hose_range", Constants.AquaHoseRange)
             : LiveTuning.Get(stem + ".flame_range", _flameCold ? Constants.HoarfrostFlameRange : Constants.PyreFlameRange);
+        // The eye ray is the reticle. A second ray from the offset hand clips the floor or a side wall
+        // and draws the jet off the crosshair.
         var look = LookFromEye(range, assistLock: false);
-        var dir = look.End - from;
-        if (dir.LengthSquared() < 0.0001f) dir = look.Dir;
-        dir = dir.Normalized();
-        var to = from + dir * range;
-        var space = _owner.GetWorld3D()?.DirectSpaceState;
-        if (space != null)
-        {
-            var q = PhysicsRayQueryParameters3D.Create(from, to);
-            if (_owner is CollisionObject3D body) q.Exclude = new Godot.Collections.Array<Rid> { body.GetRid() };
-            var hit = space.IntersectRay(q);
-            if (hit.Count > 0) to = (Vector3)hit["position"];
-        }
+        var to = look.End;
+        if ((to - from).LengthSquared() < 0.04f) to = from + look.Dir * range;
+        FlameEnd = to;
         ShowFlameBeam(from, to);
         if (_flameWater)
             for (int s = 1; s <= 4; s++)
@@ -622,10 +631,13 @@ public partial class PolarityCaster
         var delta = to - from;
         float len = Mathf.Max(0.2f, delta.Length());
         _flameBeam.Visible = true;
-        _flameBeam.GlobalPosition = from + delta * 0.5f;
-        _flameBeam.Scale = new Vector3(0.42f, 0.42f, len);
-        if (delta.LengthSquared() > 0.001f)
-            _flameBeam.LookAt(_flameBeam.GlobalPosition + delta.Normalized(), Vector3.Up);
+        if (delta.LengthSquared() < 0.0001f) return;
+        var z = delta / delta.Length();
+        var up = Mathf.Abs(z.Dot(Vector3.Up)) > 0.92f ? Vector3.Right : Vector3.Up;
+        var x = up.Cross(z).Normalized();
+        var y = z.Cross(x);
+        // Local +Z is the jet. LookAt points -Z at the target and was laying this box sideways.
+        _flameBeam.GlobalTransform = new Transform3D(new Basis(x, y, z).Scaled(new Vector3(0.22f, 0.22f, len)), from + delta * 0.5f);
     }
 
     public void StopFlame(bool finished = false)
@@ -746,20 +758,65 @@ public partial class PolarityCaster
         return hit.Count == 0 || (hit["collider"].AsGodotObject() as Node3D)?.GlobalPosition.DistanceTo(to) < 1.2f;
     }
 
+    /// <summary>Put the cast on the head-reticle point. A lock target must not pull a dual volume off the crosshair.</summary>
+    Ctx AtReticle(Ctx c, float range)
+    {
+        var look = LookFromEye(Mathf.Max(4f, range), assistLock: false);
+        var from = HandPos(LastHand);
+        var dir = look.End - from;
+        c.From = look.Eye;
+        c.Dir = dir.LengthSquared() > 0.0001f ? dir.Normalized() : look.Dir;
+        c.End = look.End;
+        c.Normal = look.Normal;
+        c.Hit = look.Hit;
+        c.Collider = look.Collider;
+        LastHitPoint = look.End;
+        return c;
+    }
+
+    void ShowAimJet(Vector3 from, Vector3 to, Color col)
+    {
+        var delta = to - from;
+        float len = delta.Length();
+        if (len < 0.25f || World == null) return;
+        var z = delta / len;
+        var up = Mathf.Abs(z.Dot(Vector3.Up)) > 0.92f ? Vector3.Right : Vector3.Up;
+        var x = up.Cross(z).Normalized();
+        var y = z.Cross(x);
+        var jet = new MeshInstance3D
+        {
+            Name = "AimJet",
+            Mesh = new BoxMesh { Size = Vector3.One },
+            MaterialOverride = PolarityFx.Glow(col, 1.8f, 0.95f),
+            TopLevel = true,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+        };
+        World.AddChild(jet);
+        jet.GlobalTransform = new Transform3D(new Basis(x, y, z).Scaled(new Vector3(0.16f, 0.16f, len)), from + delta * 0.5f);
+        var kill = World.GetTree().CreateTimer(0.45);
+        kill.Timeout += () => { if (GodotObject.IsInstanceValid(jet)) jet.QueueFree(); };
+    }
+
     void StartHeatWave(Ctx c)
     {
         float radius = LiveTuning.Get("pyre.heat_radius", Constants.PyreHeatRadius);
+        c = AtReticle(c, Mathf.Max(radius, RangeOf(Polarity.Thermal)));
         LastComboRadius = radius;
-        HeatWave.Spawn(World, c.End, radius);
+        var from = HandPos(LastHand);
+        HeatWave.Spawn(World, c.End, radius, from);
+        ShowAimJet(from, c.End, PolarityVisuals.Color(Polarity.Thermal));
         Say($"RANGE HEAT r {radius:0.0} m (cost {c.Cost:0.0})");
     }
 
     void StartColdWave(Ctx c)
     {
         float radius = LiveTuning.Get("hoarfrost.cold_radius", Constants.HoarfrostColdRadius);
+        c = AtReticle(c, Mathf.Max(radius, RangeOf(Polarity.Kinetic)));
         LastComboRadius = radius;
         LastComboName = "Range cold";
-        HeatWave.SpawnCold(World, c.End, radius);
+        var from = HandPos(LastHand);
+        HeatWave.SpawnCold(World, c.End, radius, from);
+        ShowAimJet(from, c.End, PolarityVisuals.Color(Polarity.Kinetic));
         Say($"RANGE COLD r {radius:0.0} m (cost {c.Cost:0.0})");
     }
 
@@ -861,8 +918,11 @@ public partial class PolarityCaster
     void StartMiniNuke(Ctx c)
     {
         float radius = LiveTuning.Get("pyre.nuke_radius", Constants.PyreNukeRadius);
+        c = AtReticle(c, Mathf.Max(radius, RangeOf(Polarity.Thermal)));
         LastComboRadius = radius;
-        MiniNuke.Spawn(World, c.End, radius, _owner);
+        var from = HandPos(LastHand);
+        MiniNuke.Spawn(World, c.End, radius, _owner, from);
+        ShowAimJet(from, c.End, PolarityVisuals.Color(Polarity.Thermal));
         Say($"MININUKE r {radius:0.0} m explode then implode (cost {c.Cost:0.0})");
     }
 }

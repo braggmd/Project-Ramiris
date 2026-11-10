@@ -1572,4 +1572,150 @@ public partial class CoreLoopTest
         DebugSettings.UnlimitedPowers = false;
         c.ResetSets();
     }
+
+    async Task V74CastClock()
+    {
+        var c = P.Caster;
+        DebugSettings.UnlimitedPowers = true;
+        DebugSettings.GodMode = true;
+        c.AbortCast();
+        ReleaseAll();
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.LeftHand);
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.RightHand);
+        c.SetHands(Polarity.Thermal, Polarity.Thermal);
+        await Frames(2);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(30);
+        float halfCharge = c.ChargeFor(Hand.Right);
+        float halfStar = c.SealOf(Hand.Right).StarTrace;
+        bool half = !c.FlameActive && halfCharge > 0.15f && halfCharge < 0.4f
+                    && Mathf.IsEqualApprox(halfStar, halfCharge, 0.05f);
+        int guard = 0;
+        while (!c.FlameActive && guard++ < 200) await Frames(1);
+        bool together = c.FlameActive && c.ChargeFor(Hand.Right) > 0.98f && c.SealOf(Hand.Right).StarTrace > 0.98f;
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(4);
+        c.AbortCast();
+        ReleaseAll();
+
+        async Task<bool> HeldQuiet(Polarity left, Polarity right)
+        {
+            c.SetHands(left, right);
+            c.AbortCast();
+            ReleaseAll();
+            await Frames(2);
+            int casts = c.CastsFired;
+            Input.ActionPress(InputActions.HandLeft);
+            Input.ActionPress(InputActions.HandRight);
+            await Frames(150);
+            bool quiet = !c.FlameActive && !c.FlameVolt && !c.FlameWater && !c.FlameCold
+                         && c.CastsFired == casts
+                         && c.ChargeFor(Hand.Left) > 0.55f && c.ChargeFor(Hand.Right) > 0.55f
+                         && Mathf.IsEqualApprox(c.SealOf(Hand.Left).StarTrace, c.ChargeFor(Hand.Left), 0.06f)
+                         && Mathf.IsEqualApprox(c.SealOf(Hand.Right).StarTrace, c.ChargeFor(Hand.Right), 0.06f);
+            c.AbortCast();
+            ReleaseAll();
+            await Frames(3);
+            return quiet;
+        }
+
+        bool pyrePair = await HeldQuiet(Polarity.Thermal, Polarity.Thermal);
+        bool mixed = await HeldQuiet(Polarity.Electrostatic, Polarity.Thermal);
+        bool frost = await HeldQuiet(Polarity.Kinetic, Polarity.Kinetic);
+        bool aqua = await HeldQuiet(Polarity.Aqua, Polarity.Aqua);
+        bool volt = await HeldQuiet(Polarity.Electrostatic, Polarity.Electrostatic);
+
+        var aim = new Vector3(110f, 1.15f, 24f);
+        var mark = new StaticBody3D { Name = "PyreAimMark" };
+        mark.AddChild(new CollisionShape3D { Shape = new SphereShape3D { Radius = 0.45f } });
+        _main.AddChild(mark);
+        mark.GlobalPosition = aim;
+        await Frames(2);
+        await AimFrom(new Vector3(110f, 0.05f, 16f), aim);
+        c.SetHands(Polarity.Electrostatic, Polarity.Thermal);
+        P.Energy.DebugRefill();
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        int full = 0;
+        while ((c.ChargeFor(Hand.Left) < 0.995f || c.ChargeFor(Hand.Right) < 0.995f) && full++ < 320)
+            await Frames(1);
+        bool circles = c.SealOf(Hand.Left).StarTrace > 0.99f && c.SealOf(Hand.Right).StarTrace > 0.99f && !c.FlameActive;
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 6);
+        bool nuke = (c.LastComboName == "Mininuke" || c.LastMessage.Contains("MININUKE")) && !c.FlameActive
+                    && c.LastHitPoint.DistanceTo(aim) < 1.6f;
+        float aimGap = c.LastHitPoint.DistanceTo(aim);
+        string mixedName = c.LastComboName;
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(3);
+        c.AbortCast();
+        ReleaseAll();
+
+        await AimFrom(new Vector3(110f, 0.05f, 16f), aim);
+        c.SetHands(Polarity.Thermal, Polarity.Thermal);
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        full = 0;
+        while ((c.ChargeFor(Hand.Left) < 0.995f || c.ChargeFor(Hand.Right) < 0.995f) && full++ < 320)
+            await Frames(1);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 6);
+        bool same = (c.LastComboName == "Mininuke" || c.LastMessage.Contains("MININUKE")) && !c.FlameActive
+                    && c.LastHitPoint.DistanceTo(aim) < 1.6f;
+        float sameGap = c.LastHitPoint.DistanceTo(aim);
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(3);
+        mark.QueueFree();
+        c.AbortCast();
+        ReleaseAll();
+
+        var origin = new Vector3(96f, 0.05f, -20f);
+        var scrap = MakeProp("RailScrap", origin + new Vector3(1.4f, 0.4f, 1.2f), 4f, MaterialKind.Metal, 0.25f);
+        Magnetic.Mark(scrap);
+        scrap.Freeze = true;
+        var behind = MakeDummy("RailBehind", origin + new Vector3(0f, 0f, 14f), 40f);
+        behind.Freeze = true;
+        await Frames(2);
+        await AimFrom(origin, scrap.GlobalPosition + Vector3.Up * 0.2f);
+        c.SetHands(Polarity.Electrostatic, Polarity.Electrostatic);
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        int got = 0;
+        while (c.CapturedCount < 1 && got++ < 260) await Frames(1);
+        var muzzle = P.GlobalPosition + Vector3.Up * 1.2f + P.GlobalBasis.X * 0.3f;
+        var target = muzzle + new Vector3(0f, 0.1f, 12f);
+        behind.Freeze = false;
+        behind.GlobalPosition = target - Vector3.Up * 0.9f;
+        behind.LinearVelocity = Vector3.Zero;
+        behind.Freeze = true;
+        var wall = new StaticBody3D { Name = "RailWall", Position = muzzle + new Vector3(0f, 0.4f, 6f) };
+        wall.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(12f, 8f, 1f) } });
+        _main.AddChild(wall);
+        await Frames(3);
+        var space = P.GetWorld3D().DirectSpaceState;
+        var probe = PhysicsRayQueryParameters3D.Create(muzzle, target);
+        probe.Exclude = new Godot.Collections.Array<Rid> { P.GetRid() };
+        var probed = space.IntersectRay(probe);
+        string probeName = probed.Count > 0 && probed["collider"].AsGodotObject() is Node pn ? pn.Name.ToString() : "none";
+        c.RailAim = target;
+        c.UseRailAim = true;
+        float behindHp = behind.Health.Current;
+        Input.ActionRelease(InputActions.HandLeft);
+        await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 6);
+        bool stopped = c.LastRailPieces == 1 && c.LastRailPierce == 0
+                       && Mathf.IsEqualApprox(behind.Health.Current, behindHp, 0.05f)
+                       && c.LastRailWall > 3f && c.LastRailWall < 14f;
+        float wallAt = c.LastRailWall;
+        float behindDrop = GodotObject.IsInstanceValid(behind) ? behindHp - behind.Health.Current : -1f;
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(2);
+        c.AbortCast();
+        ReleaseAll();
+        DebugSettings.UnlimitedPowers = false;
+        c.ResetSets();
+
+        Check(half && together && pyrePair && mixed && frost && aqua && volt && circles && nuke && same && stopped,
+            "v7.4 The charge circle matches the bar, and a thrower starts only when that circle is full. A two-hand hold of Pyre, mixed Volt/Pyre, Hoarfrost, Aqua, or Volt does not start the thrower. A full dual fires at the reticle. The rail gun stops at a wall",
+            $"half={halfCharge:0.00}/{halfStar:0.00} full={together} quiet={pyrePair}/{mixed}/{frost}/{aqua}/{volt} circles={circles} mixed={mixedName} gap={aimGap:0.00} sameGap={sameGap:0.00} probe={probeName} wall={wallAt:0.00} behind={behindDrop:0.0}", "powers");
+    }
 }

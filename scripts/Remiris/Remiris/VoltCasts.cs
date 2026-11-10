@@ -64,6 +64,7 @@ public partial class RailShot : Node3D
     public float Range = Constants.VoltRailRange;
     public int Hits { get; private set; }
     float _travel;
+    readonly Godot.Collections.Array<Rid> _through = new();
 
     public override void _Ready()
     {
@@ -82,22 +83,54 @@ public partial class RailShot : Node3D
         var to = GlobalPosition + step;
         var space = GetWorld3D()?.DirectSpaceState;
         if (space == null) { QueueFree(); return; }
+        if (OwnerBody is CollisionObject3D owner && _through.Count == 0) _through.Add(owner.GetRid());
         var q = PhysicsRayQueryParameters3D.Create(GlobalPosition, to);
-        if (OwnerBody is CollisionObject3D body) q.Exclude = new Godot.Collections.Array<Rid> { body.GetRid() };
-        var hit = space.IntersectRay(q);
-        if (!VisualOnly && hit.Count > 0 && Hits < Pierce)
+        q.Exclude = _through;
+        Godot.Collections.Dictionary hit = default;
+        for (int hop = 0; hop < 4; hop++)
         {
+            q.Exclude = _through;
+            hit = space.IntersectRay(q);
+            if (hit.Count == 0) break;
             var collider = hit["collider"].AsGodotObject() as Node;
-            var hp = HealthComponent.FindOn(collider);
-            var host = StatusHost.FindOn(collider);
-            if (hp != null && !hp.IsDead && host?.IsAlly != true)
+            // Bodies are pierced. Static geometry stops the shot.
+            if (collider != null && HealthComponent.FindOn(collider) != null && collider is CollisionObject3D who)
             {
-                hp.Damage(Damage, OwnerBody);
-                Hits++;
+                _through.Add(who.GetRid());
+                if (!VisualOnly && Hits < Pierce)
+                {
+                    var host = StatusHost.FindOn(collider);
+                    var hp = HealthComponent.FindOn(collider);
+                    if (hp != null && !hp.IsDead && host?.IsAlly != true)
+                    {
+                        hp.Damage(Damage, OwnerBody);
+                        Hits++;
+                    }
+                }
+                if (!VisualOnly && Hits >= Pierce) { QueueFree(); return; }
+                continue;
             }
-            if (Hits >= Pierce) { QueueFree(); return; }
+            var stop = (Vector3)hit["position"];
+            GlobalPosition = stop;
+            var spark = new MeshInstance3D
+            {
+                Name = "RailImpact",
+                Mesh = new SphereMesh { Radius = 0.28f, Height = 0.56f },
+                MaterialOverride = PolarityFx.Glow(PolarityVisuals.Color(Polarity.Electrostatic), 2.4f, 0.95f),
+                TopLevel = true,
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            };
+            GetParent()?.AddChild(spark);
+            spark.GlobalPosition = stop;
+            var tree = GetTree();
+            if (tree != null)
+            {
+                var kill = tree.CreateTimer(0.45);
+                kill.Timeout += () => { if (GodotObject.IsInstanceValid(spark)) spark.QueueFree(); };
+            }
+            QueueFree();
+            return;
         }
-        if (VisualOnly && hit.Count > 0) { QueueFree(); return; }
         GlobalPosition = to;
         _travel += step.Length();
         if (_travel >= Range || Hits >= Pierce) QueueFree();

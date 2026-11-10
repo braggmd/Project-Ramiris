@@ -80,13 +80,23 @@ public partial class HeatWave : Node3D
         return false;
     }
     StandardMaterial3D _mat;
+    public Vector3 Origin;
+    public bool HasOrigin;
+    MeshInstance3D _ball;
 
-    public static HeatWave Spawn(Node parent, Vector3 at, float radius)
+    public static HeatWave Spawn(Node parent, Vector3 at, float radius) => Spawn(parent, at, radius, at, false);
+
+    public static HeatWave Spawn(Node parent, Vector3 at, float radius, Vector3 from)
+        => Spawn(parent, at, radius, from, true);
+
+    static HeatWave Spawn(Node parent, Vector3 at, float radius, Vector3 from, bool aimed)
     {
         var wave = new HeatWave
         {
             Name = "HeatWave",
             Radius = radius,
+            Origin = from,
+            HasOrigin = aimed,
             Life = LiveTuning.Get("pyre.heat_life", Constants.PyreHeatLife),
             Rate = LiveTuning.Get("pyre.heat_rate", Constants.PyreHeatRate),
         };
@@ -95,13 +105,20 @@ public partial class HeatWave : Node3D
         return wave;
     }
 
-    public static HeatWave SpawnCold(Node parent, Vector3 at, float radius)
+    public static HeatWave SpawnCold(Node parent, Vector3 at, float radius) => SpawnCold(parent, at, radius, at, false);
+
+    public static HeatWave SpawnCold(Node parent, Vector3 at, float radius, Vector3 from)
+        => SpawnCold(parent, at, radius, from, true);
+
+    static HeatWave SpawnCold(Node parent, Vector3 at, float radius, Vector3 from, bool aimed)
     {
         var wave = new HeatWave
         {
             Name = "ColdWave",
             Sign = -1,
             Radius = radius,
+            Origin = from,
+            HasOrigin = aimed,
             Life = LiveTuning.Get("hoarfrost.cold_life", Constants.HoarfrostColdLife),
             Rate = LiveTuning.Get("hoarfrost.cold_rate", Constants.HoarfrostColdRate),
         };
@@ -120,19 +137,24 @@ public partial class HeatWave : Node3D
             Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
             CullMode = BaseMaterial3D.CullModeEnum.Disabled,
         };
-        AddChild(new MeshInstance3D
+        _ball = new MeshInstance3D
         {
             Mesh = new SphereMesh { Radius = Radius, Height = Radius * 2f },
             MaterialOverride = _mat,
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-        });
+            Scale = Vector3.One * 0.12f,
+        };
+        AddChild(_ball);
     }
 
     public override void _PhysicsProcess(double delta)
     {
         float d = (float)delta;
         _age += d;
-        if (_mat != null) _mat.AlbedoColor = new Color(_mat.AlbedoColor, 0.22f * (1f - Mathf.Clamp(_age / Mathf.Max(0.2f, Life), 0f, 1f)));
+        // The volume grows out to its radius, then fades. It used to pop in at full size and read as a cut-off slab.
+        float grow = Mathf.Clamp(_age / 0.45f, 0f, 1f);
+        if (_ball != null) _ball.Scale = Vector3.One * Mathf.Lerp(0.12f, 1f, grow);
+        if (_mat != null) _mat.AlbedoColor = new Color(_mat.AlbedoColor, 0.22f * grow * (1f - Mathf.Clamp(_age / Mathf.Max(0.2f, Life), 0f, 1f)));
         foreach (var host in StatusHost.All.ToArray())
         {
             if (!GodotObject.IsInstanceValid(host) || host.Body == null) continue;
@@ -156,9 +178,15 @@ public partial class MiniNuke : Node3D
     float _age;
     bool _pulled;
 
+    public Vector3 Origin;
+    MeshInstance3D _core;
+
     public static MiniNuke Spawn(Node parent, Vector3 at, float radius, Node3D owner)
+        => Spawn(parent, at, radius, owner, at);
+
+    public static MiniNuke Spawn(Node parent, Vector3 at, float radius, Node3D owner, Vector3 from)
     {
-        var nuke = new MiniNuke { Name = "MiniNuke", Radius = radius, OwnerBody = owner };
+        var nuke = new MiniNuke { Name = "MiniNuke", Radius = radius, OwnerBody = owner, Origin = from };
         parent.AddChild(nuke);
         nuke.GlobalPosition = at;
         nuke.ShowBurst();
@@ -168,8 +196,16 @@ public partial class MiniNuke : Node3D
     void ShowBurst()
     {
         PolarityFx.Burst(GetParent(), GlobalPosition, Polarity.Thermal, false, 2.2f);
-        var ring = PolarityFx.Ring(GetParent(), GlobalPosition, PolarityVisuals.Color(Polarity.Thermal), Radius, 0.45f);
+        var ring = PolarityFx.Ring(GetParent(), GlobalPosition, PolarityVisuals.Color(Polarity.Thermal), Radius, 0.7f);
         ring.RotationDegrees = new Vector3(90, 0, 0);
+        _core = new MeshInstance3D
+        {
+            Mesh = new SphereMesh { Radius = Radius * 0.55f, Height = Radius * 1.1f },
+            MaterialOverride = PolarityFx.Glow(PolarityVisuals.Color(Polarity.Thermal), 1.4f, 0.55f),
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            Scale = Vector3.One * 0.08f,
+        };
+        AddChild(_core);
     }
 
     public override void _PhysicsProcess(double delta)
@@ -178,6 +214,13 @@ public partial class MiniNuke : Node3D
         _age += (float)delta;
         float explode = LiveTuning.Get("pyre.nuke_explode", Constants.PyreNukeExplode);
         float implode = LiveTuning.Get("pyre.nuke_implode", Constants.PyreNukeImplode);
+        if (_core != null)
+        {
+            float u = _age < explode
+                ? Mathf.Clamp(_age / Mathf.Max(0.05f, explode), 0f, 1f)
+                : Mathf.Clamp((_age - explode) / Mathf.Max(0.05f, implode), 0f, 1f);
+            _core.Scale = Vector3.One * (_age < explode ? Mathf.Lerp(0.08f, 1f, u) : Mathf.Lerp(1f, 0.1f, u));
+        }
         if (!_pulled && _age >= explode)
         {
             _pulled = true;

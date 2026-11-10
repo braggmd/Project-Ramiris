@@ -16,6 +16,8 @@ public partial class PolarityCaster
     public int Deflects { get; private set; }
     public int LastRailPieces { get; private set; }
     public int LastRailPierce { get; private set; }
+    /// <summary>Metres along the aim where static geometry stops the shot. Equals the range when the lane is open.</summary>
+    public float LastRailWall { get; private set; }
     public string LastRailBlock { get; private set; } = "";
     public Vector3 RailAim { get; set; }
     public bool UseRailAim { get; set; }
@@ -270,7 +272,10 @@ public partial class PolarityCaster
         }
         if (dir.LengthSquared() < 0.0001f) dir = -_owner.GlobalBasis.Z;
         dir = dir.Normalized();
-        int pierced = PierceRail(from, dir, dmg, pieces);
+        float range = LiveTuning.Get("volt.rail_range", Constants.VoltRailRange);
+        float wall = StaticAlong(from, dir, range);
+        LastRailWall = wall;
+        int pierced = PierceRail(from, dir, dmg, pieces, wall);
         LastRailPierce = pierced;
         var visual = new RailShot
         {
@@ -279,18 +284,45 @@ public partial class PolarityCaster
             Pierce = pieces,
             OwnerBody = _owner,
             VisualOnly = true,
-            Range = LiveTuning.Get("volt.rail_range", Constants.VoltRailRange),
+            Range = wall,
             TopLevel = true,
         };
         World.AddChild(visual);
         visual.GlobalPosition = from + dir * 0.8f;
         PolarityFx.Burst(World, from, Polarity.Electrostatic, false, 0.7f + 0.2f * pieces);
-        Say($"RAIL GUN x{pieces} {dmg:0} through {pierced}");
+        Say($"RAIL GUN x{pieces} {dmg:0} through {pierced} wall {wall:0.0}");
     }
 
-    int PierceRail(Vector3 from, Vector3 dir, float dmg, int pieces)
+    /// <summary>Distance along the aim to the first static body. Characters are skipped so the shot can reach the wall behind them.</summary>
+    float StaticAlong(Vector3 from, Vector3 dir, float range)
     {
-        float range = LiveTuning.Get("volt.rail_range", Constants.VoltRailRange);
+        var space = _owner.GetWorld3D()?.DirectSpaceState;
+        if (space == null) return range;
+        var exclude = new Godot.Collections.Array<Rid>();
+        if (_owner is CollisionObject3D owner) exclude.Add(owner.GetRid());
+        var cursor = from + dir * 0.35f;
+        var end = from + dir * range;
+        for (int i = 0; i < 8; i++)
+        {
+            if ((end - cursor).Dot(dir) < 0.05f) return range;
+            var q = PhysicsRayQueryParameters3D.Create(cursor, end);
+            q.Exclude = exclude;
+            var hit = space.IntersectRay(q);
+            if (hit.Count == 0) return range;
+            var col = hit["collider"].AsGodotObject() as Node;
+            var at = (Vector3)hit["position"];
+            float along = Mathf.Max(0.4f, (at - from).Dot(dir));
+            bool character = col != null && (HealthComponent.FindOn(col) != null || col is CharacterBody3D);
+            if (!character) return along;
+            if (col is CollisionObject3D body) exclude.Add(body.GetRid());
+            cursor = at + dir * 0.25f;
+        }
+        return range;
+    }
+
+    int PierceRail(Vector3 from, Vector3 dir, float dmg, int pieces, float wall)
+    {
+        float range = Mathf.Min(LiveTuning.Get("volt.rail_range", Constants.VoltRailRange), wall);
         LastStruck.Clear();
         LastRailBlock = "";
         var line = new List<(float along, StatusHost host, HealthComponent hp)>();
@@ -299,7 +331,8 @@ public partial class PolarityCaster
             if (!GodotObject.IsInstanceValid(host) || !GodotObject.IsInstanceValid(host.Body) || host.Body == _owner || host.IsAlly) continue;
             var p = host.Body.GlobalPosition;
             float along = (p - from).Dot(dir);
-            if (along < 0.6f || along > range) continue;
+            // The body center can sit just past the wall face. Keep anyone whose chest is still in front of it.
+            if (along < 0.6f || along > range - 0.05f) continue;
             if (p.DistanceTo(from + dir * along) > 1.25f) continue;
             var hp = HealthComponent.FindOn(host.Body);
             if (hp == null || hp.IsDead) continue;

@@ -115,8 +115,9 @@ public partial class CoreLoopTest
         await Frames(50);
         float later = c.SealOf(Hand.Left).StarTrace;
         int fillsLater = ChargeLedger.Completions - beforeBank;
-        bool grew = early > 0.08f && early < 0.25f && mid > early + 0.2f && later > mid + 0.15f && later < 0.9f;
-        bool noReset = fillsLater >= 2 && fillsMid >= 1 && later > 0.55f;
+        bool grew = early > 0.08f && early < 0.25f && mid > early + 0.2f && later > 0.95f
+                    && Mathf.IsEqualApprox(later, c.ChargeFor(Hand.Left), 0.04f);
+        bool noReset = fillsLater >= 2 && fillsMid >= 1 && later > 0.95f;
         int beforeRelease = c.CastsFired;
         Input.ActionRelease(InputActions.HandLeft);
         await Frames(6);
@@ -130,12 +131,14 @@ public partial class CoreLoopTest
         int beforeStagger = c.CastsFired;
         Input.ActionPress(InputActions.HandLeft);
         await Frames(40);
-        float leftHold = c.SealOf(Hand.Left).StarTrace;
         Input.ActionPress(InputActions.HandRight);
         await Frames(20);
         float rightTrace = c.SealOf(Hand.Right).StarTrace;
         float leftStill = c.SealOf(Hand.Left).StarTrace;
-        bool staggered = rightTrace > 0.05f && rightTrace < 0.2f && leftStill > leftHold && leftStill > rightTrace + 0.1f;
+        bool staggered = rightTrace > 0.04f && rightTrace < 0.4f
+                         && Mathf.IsEqualApprox(rightTrace, c.ChargeFor(Hand.Right), 0.08f)
+                         && Mathf.IsEqualApprox(leftStill, c.ChargeFor(Hand.Left), 0.08f)
+                         && leftStill > rightTrace + 0.05f;
         c.AbortCast();
         ReleaseAll();
         await Frames(4);
@@ -153,7 +156,7 @@ public partial class CoreLoopTest
         bool centreHidden = focusMark == null || !focusMark.Visible;
         ChargeLedger.Reset();
         Check(grew && noReset && staggered && staggerClean && released && repress && menuQuiet && menuClosed && centreHidden && c.ChargeSeal != null && c.CastsFired >= beforeStar,
-            "v7.2 The hand star draws once across a long hold and does not restart when a 0.7s fill banks. Each hand has its own trace. Release casts once. A menu clears the trace and does not cast",
+            "v7.2 The hand star matches that hand's charge and is complete when the bar is full. It does not restart when a 0.7s fill banks. Each hand has its own trace. Release casts once. A menu clears the trace and does not cast",
             $"early={early:0.00} mid={mid:0.00} later={later:0.00} fills={fillsLater} right={rightTrace:0.00} left={leftStill:0.00} release={released} repress={repress} stagger={staggerClean} menu={menuQuiet}/{menuClosed}", "hud");
 
         if (P.Hud.Picker.IsOpen) P.Hud.Picker.Close();
@@ -599,6 +602,7 @@ public partial class CoreLoopTest
         await V74Hoarfrost();
         await V74Aqua();
         await V74Volt();
+        await V74CastClock();
     }
 
     async Task V72DummyReset()
