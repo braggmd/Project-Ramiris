@@ -792,6 +792,7 @@ public partial class PolarityCaster
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
         };
         World.AddChild(jet);
+        jet.AddToGroup("remiris_cast");
         jet.GlobalTransform = new Transform3D(new Basis(x, y, z).Scaled(new Vector3(0.16f, 0.16f, len)), from + delta * 0.5f);
         var kill = World.GetTree().CreateTimer(0.45);
         kill.Timeout += () => { if (GodotObject.IsInstanceValid(jet)) jet.QueueFree(); };

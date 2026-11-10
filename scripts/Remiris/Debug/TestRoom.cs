@@ -197,6 +197,7 @@ public partial class TestRoom : Node3D
         _player.DebugRefill();
         _player.Caster?.CancelCharge();
         _player.EndPowerDual();
+        ClearLiveCasts();
         StatusHost.FindOn(_player)?.ClearAll();
         PlacePlayer(SetupPad, SpawnYaw);
         _player.Post("Player reset");
@@ -500,7 +501,26 @@ public partial class TestRoom : Node3D
         FrostMist.ClearAll();
         foreach (var w in HeatWave.All.ToArray())
             if (GodotObject.IsInstanceValid(w)) w.QueueFree();
+        ClearLiveCasts();
         SpawnedBodies = 0;
+    }
+
+    /// <summary>Drop shoulder metal and remove casts that are still in the world: nukes, domes, shields, shots, jets.</summary>
+    public void ClearLiveCasts()
+    {
+        _player?.Caster?.ReleaseShoulder();
+        var tree = GetTree();
+        if (tree == null) return;
+        foreach (var n in tree.GetNodesInGroup("remiris_cast"))
+            if (n is Node node && GodotObject.IsInstanceValid(node)) node.QueueFree();
+        foreach (var n in MiniNuke.All.ToArray())
+            if (GodotObject.IsInstanceValid(n)) n.QueueFree();
+        foreach (var n in AquaDome.All.ToArray())
+            if (GodotObject.IsInstanceValid(n)) n.QueueFree();
+        foreach (var n in AquaWard.All.ToArray())
+            if (GodotObject.IsInstanceValid(n)) n.QueueFree();
+        foreach (var n in AquaWall.All.ToArray())
+            if (GodotObject.IsInstanceValid(n)) n.QueueFree();
     }
 
     /// <summary>Yaw that looks from <paramref name="feet"/> toward the room origin. Godot forward is -Z.</summary>

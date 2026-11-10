@@ -68,6 +68,7 @@ public partial class RailShot : Node3D
 
     public override void _Ready()
     {
+        AddToGroup("remiris_cast");
         AddChild(new MeshInstance3D
         {
             Mesh = new SphereMesh { Radius = 0.16f + 0.05f * Pierce, Height = 0.32f + 0.1f * Pierce },
@@ -121,6 +122,7 @@ public partial class RailShot : Node3D
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
             };
             GetParent()?.AddChild(spark);
+            spark.AddToGroup("remiris_cast");
             spark.GlobalPosition = stop;
             var tree = GetTree();
             if (tree != null)

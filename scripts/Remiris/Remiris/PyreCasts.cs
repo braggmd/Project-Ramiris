@@ -27,6 +27,7 @@ public partial class PyreShot : Node3D
     {
         var col = PolarityVisuals.Color(Volt ? Polarity.Electrostatic : Cold ? Polarity.Kinetic : Polarity.Thermal);
         float s = Mathf.Lerp(0.18f, 0.72f, Mathf.Clamp(Charge, 0f, 1f));
+        AddToGroup("remiris_cast");
         AddChild(new MeshInstance3D
         {
             Mesh = new SphereMesh { Radius = s, Height = s * 2f },
@@ -177,9 +178,13 @@ public partial class MiniNuke : Node3D
     public Node3D OwnerBody;
     float _age;
     bool _pulled;
+    public static readonly System.Collections.Generic.List<MiniNuke> All = new();
 
     public Vector3 Origin;
     MeshInstance3D _core;
+
+    public override void _EnterTree() => All.Add(this);
+    public override void _ExitTree() => All.Remove(this);
 
     public static MiniNuke Spawn(Node parent, Vector3 at, float radius, Node3D owner)
         => Spawn(parent, at, radius, owner, at);

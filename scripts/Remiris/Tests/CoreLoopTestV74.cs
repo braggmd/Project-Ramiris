@@ -1872,4 +1872,30 @@ public partial class CoreLoopTest
         DebugSettings.UnlimitedPowers = false;
         c.ResetSets();
     }
+
+    async Task V74ResetCasts()
+    {
+        var room = _main.GetNode<Remiris.Debugging.TestRoom>("TestRoom");
+        if (room.GetNodeOrNull("Shell") == null) room.EnsureShell();
+        var nuke = MiniNuke.Spawn(_main, P.GlobalPosition + new Vector3(2f, 1f, 4f), 6f, P);
+        var dome = AquaDome.Spawn(_main, P.GlobalPosition + new Vector3(0f, 1f, 3f), 5f, 1f, P);
+        var shot = new PyreShot { VisualOnly = true, Velocity = Vector3.Forward * 8f, TopLevel = true, OwnerBody = P };
+        _main.AddChild(shot);
+        shot.GlobalPosition = P.GlobalPosition + Vector3.Up;
+        await Frames(2);
+        bool live = MiniNuke.All.Contains(nuke) && AquaDome.All.Contains(dome) && shot.IsInGroup("remiris_cast");
+        room.ResetWorld();
+        await Frames(3);
+        int left = 0;
+        foreach (var n in GetTree().GetNodesInGroup("remiris_cast")) left++;
+        bool cleared = live && MiniNuke.All.Count == 0 && AquaDome.All.Count == 0 && left == 0;
+        var again = MiniNuke.Spawn(_main, P.GlobalPosition + Vector3.Up * 1.2f, 4f, P);
+        await Frames(1);
+        room.ResetPlayer();
+        await Frames(3);
+        bool player = MiniNuke.All.Count == 0 && !MiniNuke.All.Contains(again);
+        Check(cleared && player,
+            "v7.4 Reset world and reset player remove a live mininuke, dome, and projectile. They do not stay in the room",
+            $"live={live} nukes={MiniNuke.All.Count} domes={AquaDome.All.Count} shots={left} player={player}", "hud");
+    }
 }

@@ -181,6 +181,16 @@ public partial class PolarityCaster
         }
     }
 
+    /// <summary>Put stored metal back in the world. Reset uses this. The rail gun deletes the pieces instead.</summary>
+    public void ReleaseShoulder()
+    {
+        foreach (var mark in _captured.ToArray())
+            if (mark != null && GodotObject.IsInstanceValid(mark)) Drop(mark);
+        _captured.Clear();
+        StopRumble();
+        DetectorText = "";
+    }
+
     static void Drop(Magnetic mark)
     {
         mark.Captured = false;
