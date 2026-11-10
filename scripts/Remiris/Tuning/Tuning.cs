@@ -195,6 +195,7 @@ public static partial class LiveTuning
         Add("jump.fall_speed_cap", "Movement", "Fall speed cap", "m/s", Constants.JumpFallSpeedCap, 8f, 60f, 0.5f, "PROTOTYPE. Long falls stop speeding up here. A normal jump lands near 12 m/s.");
         Add("jump.kid_height", "Movement", "Kid jump height", "m", Constants.KidJumpHeight, 0.6f, 2.5f, 0.05f, "PROTOTYPE. Kid feet stay within this of the takeoff, including a held jump.");
         Add("jump.double_enabled", "Movement", "Double jump", "", Constants.JumpDoubleEnabled, 0f, 1f, 1f, "PROTOTYPE. 1 = one extra mid-air jump. Resets on landing.");
+        Add("jump.double_kid_enabled", "Movement", "Kid double jump", "", Constants.JumpDoubleKidEnabled, 0f, 1f, 1f, "PROTOTYPE. 0 = the kid has no extra jump. The adult row is separate.");
         Add("jump.double_count", "Movement", "Double jump count", "", Constants.JumpDoubleCount, 0f, 3f, 1f, "PROTOTYPE. Extra jumps before the next landing.");
         Add("jump.double_velocity_mult", "Movement", "Double jump speed", "x", Constants.JumpDoubleVelocityMult, 0.2f, 1.5f, 0.05f, "PROTOTYPE. Times jump speed. The kid still cannot rise past the kid height.");
         Add("move.air_control", "Movement", "Air accel", "m/s^2", Constants.AirAccel, 0.0f, 40.0f, 0.5f);
@@ -766,6 +767,7 @@ public static partial class LiveTuning
     public static float JumpFallSpeedCap => Get("jump.fall_speed_cap", Constants.JumpFallSpeedCap);
     public static float KidJumpHeight => Get("jump.kid_height", Constants.KidJumpHeight);
     public static bool JumpDoubleEnabled => Get("jump.double_enabled", Constants.JumpDoubleEnabled) >= 0.5f;
+    public static bool JumpDoubleKidEnabled => Get("jump.double_kid_enabled", Constants.JumpDoubleKidEnabled) >= 0.5f;
     public static int JumpDoubleCount => Mathf.Max(0, Mathf.RoundToInt(Get("jump.double_count", Constants.JumpDoubleCount)));
     public static float JumpDoubleVelocityMult => Get("jump.double_velocity_mult", Constants.JumpDoubleVelocityMult);
     public static float AirAccel => Get("move.air_control", Constants.AirAccel);

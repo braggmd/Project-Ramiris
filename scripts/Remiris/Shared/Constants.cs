@@ -64,6 +64,7 @@ public static class Constants
     public const float JumpFallSpeedCap = 25f;         // PROTOTYPE m/s. A normal jump lands near 12 m/s, so this only caps a long fall.
     public const float KidJumpHeight = 1.2f;           // PROTOTYPE m. Kid feet never rise higher than this above that jump's takeoff.
     public const float JumpDoubleEnabled = 1f;         // PROTOTYPE. 1 = the extra mid-air jump is on.
+    public const float JumpDoubleKidEnabled = 0f;      // PROTOTYPE. 0 = the kid has no extra mid-air jump. The adult keeps one.
     public const float JumpDoubleCount = 1f;           // PROTOTYPE extra jumps before the next landing.
     public const float JumpDoubleVelocityMult = 0.85f; // PROTOTYPE x jump speed for each extra jump.
     // Wall kick: jump off any wall while airborne; away + up. Chains between facing walls (shaft climb).

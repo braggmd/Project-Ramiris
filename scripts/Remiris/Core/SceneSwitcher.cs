@@ -3,7 +3,7 @@ using Godot;
 namespace Remiris.Core;
 
 /// <summary>
-/// Autoload: F5 loads the Lumen Ring plaza (Alpha 0 graybox), F6 the core-loop test yard. Command line:
+/// Autoload: F6 loads the core-loop test yard. F5 is unbound. Command line:
 /// `-- --scene=plaza` or `-- --scene=yard`. (BootMenuCastTimeStreaming: "Boot can stay 'Play from plaza'"; a full
 /// menu is post-Alpha.)
 /// </summary>
@@ -28,6 +28,7 @@ public partial class SceneSwitcher : Node
         Instance = this;
         PadMap.Apply();   // v6 (t75u): the pad layout lives in PadMap
         InputBindings.LoadOverrides();
+        InputBindings.ClearPhysicalKey(InputActions.LoadPlaza, Key.F5);
         GameSettings.Load();   // v5.1 sprint / Embodiment modes, primary hand (v5.6: + GameOptions)
         ProcessMode = ProcessModeEnum.Always;
         GameOptions.Apply(GetTree());
@@ -71,8 +72,7 @@ public partial class SceneSwitcher : Node
 
     public override void _UnhandledInput(InputEvent e)
     {
-        if (e.IsActionPressed(InputActions.LoadPlaza)) Load(PlazaPath);
-        else if (e.IsActionPressed(InputActions.LoadTestYard)) Load(YardPath);
+        if (e.IsActionPressed(InputActions.LoadTestYard)) Load(YardPath);
     }
 
     public static string PathFor(string action) => action == InputActions.LoadPlaza ? PlazaPath : action == InputActions.LoadTestYard ? YardPath : null;

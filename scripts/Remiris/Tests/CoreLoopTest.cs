@@ -1628,8 +1628,10 @@ public partial class CoreLoopTest : Node
     async Task PlazaTests()
     {
         ReleaseAll();
-        Check(ResourceLoader.Exists(SceneSwitcher.PlazaPath) && SceneSwitcher.PathFor(InputActions.LoadPlaza) == SceneSwitcher.PlazaPath,
-            "F5 target lumen_ring_plaza.tscn exists", SceneSwitcher.PlazaPath);
+        bool f5Bound = InputMap.HasAction(InputActions.LoadPlaza) && InputMap.ActionGetEvents(InputActions.LoadPlaza)
+            .Any(e => e is InputEventKey k && (k.PhysicalKeycode == Key.F5 || k.Keycode == Key.F5));
+        Check(ResourceLoader.Exists(SceneSwitcher.PlazaPath) && !f5Bound,
+            "F5 does nothing. The plaza scene still exists", SceneSwitcher.PlazaPath);
         _main.QueueFree();
         await Frames(2);
         _main = GD.Load<PackedScene>("res://scenes/lumen_ring_plaza.tscn").Instantiate<Node3D>();

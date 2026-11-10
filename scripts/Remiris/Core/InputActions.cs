@@ -59,7 +59,7 @@ public static class InputActions
     public const string Inventory = "Inventory";           // Tab, or L1 + Triangle while the power wheel is held open (v6.2.10)
     public const string ToggleShake = "ToggleShake";       // F7
     public const string Prologue = "Prologue";             // v5.2: F8 start / stop the powerless-child Prologue in the plaza
-    public const string LoadPlaza = "LoadPlaza";           // F5
+    public const string LoadPlaza = "LoadPlaza";           // Unbound. F5 is reserved and does nothing.
     public const string LoadTestYard = "LoadTestYard";     // F6
     /// <summary>v7.4 test-room manager. F10, and the controller Select / Back / View buttons. Not Start (that is pause).</summary>
     public const string Manager = "Manager";

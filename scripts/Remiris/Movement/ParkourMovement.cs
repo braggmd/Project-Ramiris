@@ -152,6 +152,7 @@ public partial class ParkourMovement : Node
         }
         if (_visual != null) _visual.Scale = Vector3.One * VisualBase;
         if (on) { IsRunningUp = false; IsClimbing = false; if (State == MoveState.WallRun) EndWallRun(); }
+        if (on && !LiveTuning.JumpDoubleKidEnabled) _airJumpsLeft = 0;
     }
     /// <summary>v5.5: stand up regardless of the head check (a Thrall drags the child out of a hide spot).</summary>
     public void ForceStand()
@@ -452,7 +453,12 @@ public partial class ParkourMovement : Node
 
     void StartHold() { _holdActive = true; _holdT = 0f; _holdCounted = false; }
 
-    int AirJumpBudget() => LiveTuning.JumpDoubleEnabled ? LiveTuning.JumpDoubleCount : 0;
+    int AirJumpBudget()
+    {
+        if (!LiveTuning.JumpDoubleEnabled) return 0;
+        if (ChildBody && !LiveTuning.JumpDoubleKidEnabled) return 0;
+        return LiveTuning.JumpDoubleCount;
+    }
 
     float FallGravity(float verticalSpeed, float jumpGravity)
     {

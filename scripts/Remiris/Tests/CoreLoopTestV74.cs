@@ -468,7 +468,7 @@ public partial class CoreLoopTest
         var help = Remiris.UI.RemirisHud.HelpKeyboard;
         bool helpOk = help.Contains("F2 debug menu (refill)") && help.Contains("F3 tuning") && help.Contains("F9 debug HUD")
                       && help.Contains("F6 test room") && help.Contains("F10 test room manager") && help.Contains("Down + Square")
-                      && !help.Contains("F6 yard") && !help.Contains("E use / reload") && !help.Contains("hold Q + LMB / RMB = two-hand");
+                      && !help.Contains("F5 plaza") && !help.Contains("F6 yard") && !help.Contains("E use / reload") && !help.Contains("hold Q + LMB / RMB = two-hand");
         bool listed = P.DebugUi.Buttons.ContainsKey("testroom") && Remiris.UI.SettingsMenu.TabNames[^1] == "DEBUG";
         bool ranges = Mathf.IsEqualApprox(Constants.HoarfrostHeavyRange, 100f) && Mathf.IsEqualApprox(Constants.KineticRange, 25f)
                       && Mathf.IsEqualApprox(Remiris.Field.PolarityCaster.RangeOf(Polarity.Kinetic), 25f);
@@ -1422,6 +1422,11 @@ public partial class CoreLoopTest
         Input.ActionPress(InputActions.HandLeft);
         Input.ActionPress(InputActions.HandRight);
         await Frames(110);
+        uint railLayer = P.CollisionLayer, railMask = P.CollisionMask;
+        P.CollisionLayer = 0;
+        P.CollisionMask = 0;
+        P.Movement.Teleport(origin, 0f);
+        await Frames(1);
         var muzzle = P.GlobalPosition + Vector3.Up * 1.2f + P.GlobalBasis.X * 0.3f;
         var railDir = Vector3.Forward;
         for (int i = 0; i < 3; i++)
@@ -1446,6 +1451,8 @@ public partial class CoreLoopTest
         bool rail3 = kept && c.LastComboName == "Rail gun" && railPieces == 3 && c.CapturedCount == 0 && railPierce == 3
                      && railDamage > 40f && drop0 > 30f && drop1 > 30f && drop2 > 30f;
         Input.ActionRelease(InputActions.HandRight);
+        P.CollisionLayer = railLayer;
+        P.CollisionMask = railMask;
         await Frames(4);
         foreach (var d in line)
         {
@@ -1902,7 +1909,9 @@ public partial class CoreLoopTest
     {
         bool rows = LiveTuning.Has("jump.buffer_time") && LiveTuning.Has("jump.fall_gravity_mult")
             && LiveTuning.Has("jump.fall_speed_cap") && LiveTuning.Has("jump.kid_height")
-            && LiveTuning.Has("jump.double_enabled") && LiveTuning.Has("jump.double_count")
+            && LiveTuning.Has("jump.double_enabled") && LiveTuning.Has("jump.double_kid_enabled")
+            && Mathf.IsEqualApprox(LiveTuning.DefaultOf("jump.double_kid_enabled"), 0f)
+            && LiveTuning.Has("jump.double_count")
             && LiveTuning.Has("jump.double_velocity_mult")
             && Mathf.IsEqualApprox(LiveTuning.DefaultOf("jump.buffer_time"), 0.1f)
             && Mathf.IsEqualApprox(LiveTuning.DefaultOf("jump.fall_gravity_mult"), 1.5f)
@@ -2028,6 +2037,7 @@ public partial class CoreLoopTest
 
         if (P.ChildMode) P.SetChildMode(false);
         P.SetChildMode(true);
+        int kidDoubles = P.Movement.DoubleJumps;
         await Place(new Vector3(40f, 0.05f, 40f), 0f, 15);
         float kidBase = P.GlobalPosition.Y, kidPeak = kidBase;
         Input.ActionPress(InputActions.Jump);
@@ -2058,9 +2068,10 @@ public partial class CoreLoopTest
         await Frames(15);
         bool underCap = kidRise <= 1.22f && kidRise > 0.8f;
         bool blocked = cratePeak < 1.25f && P.GlobalPosition.Y < 1.05f;
-        Check(underCap && blocked,
-            "v7.4 The kid's jump, including the hold and the extra jump, stays at or under 1.2 m and does not clear a 1.3 m box",
-            $"rise={kidRise:0.00} cratePeak={cratePeak:0.00} endY={P.GlobalPosition.Y:0.00}", "input");
+        bool kidNoDouble = P.Movement.DoubleJumps == kidDoubles && P.Movement.AirJumpsLeft == 0;
+        Check(underCap && blocked && kidNoDouble,
+            "v7.4 The kid has no extra jump, stays at or under 1.2 m, and does not clear a 1.3 m box",
+            $"rise={kidRise:0.00} cratePeak={cratePeak:0.00} endY={P.GlobalPosition.Y:0.00} doubles+{P.Movement.DoubleJumps - kidDoubles} air={P.Movement.AirJumpsLeft}", "input");
         crate.QueueFree();
         P.SetChildMode(false);
         await Frames(5);

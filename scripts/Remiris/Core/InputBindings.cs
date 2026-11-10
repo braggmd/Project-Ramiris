@@ -88,7 +88,21 @@ public static class InputBindings
     public static bool HasRecoveryRoute(string action) =>
         InputMap.HasAction(action) && InputMap.ActionGetEvents(action).Count > 0;
 
-    public static void ResetToDefaults() { InputMap.LoadFromProjectSettings(); PadMap.Apply(); }
+    public static void ResetToDefaults()
+    {
+        InputMap.LoadFromProjectSettings();
+        PadMap.Apply();
+        ClearPhysicalKey(InputActions.LoadPlaza, Key.F5);
+    }
+
+    /// <summary>Drop one keyboard key from an action. A saved override cannot put F5 back on Load plaza.</summary>
+    public static void ClearPhysicalKey(string action, Key key)
+    {
+        if (!InputMap.HasAction(action)) return;
+        foreach (var e in InputMap.ActionGetEvents(action).ToList())
+            if (e is InputEventKey k && (k.PhysicalKeycode == key || k.Keycode == key))
+                InputMap.ActionEraseEvent(action, e);
+    }
 
     public static void Save()
     {
