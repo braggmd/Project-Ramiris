@@ -36,6 +36,7 @@ public partial class ScreenshotDirector : Node
         if (System.Array.IndexOf(args, "--aqua") >= 0) { await AquaShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--volt") >= 0) { await VoltShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--pyre-dph") >= 0) { await PyreDualShots(); GetTree().Quit(); return; }
+        if (System.Array.IndexOf(args, "--audit") >= 0) { await AuditShots(); GetTree().Quit(); return; }
         _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
         AddChild(_main);
         P = _main.GetNode<PlayerController>("Player");

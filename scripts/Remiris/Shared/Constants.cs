@@ -515,8 +515,8 @@ public static class Constants
     public const float AquaHealMax = 24f;            // PROTOTYPE. Close heal at a full charge.
     public const float AquaHealReach = 2.2f;         // PROTOTYPE m. Healing water reaches an ally this close.
     public const float AquaHealRate = 12f;           // PROTOTYPE HP/s while an ally is in that reach.
-    public const float AquaMagnetRange = 6f;         // PROTOTYPE m. Light pull toward a locked or nearby ally.
-    public const float AquaMagnetStrength = 7f;      // PROTOTYPE m/s of assist.
+    public const float AquaMagnetRange = 6f;         // PROTOTYPE m. The player is pulled toward a locked or nearby ally.
+    public const float AquaMagnetStrength = 7f;      // PROTOTYPE m/s. The ally is not moved.
     public const float AquaNpcMagnet = 0.45f;        // PROTOTYPE. Lock magnet on a non-ally while Aqua is held.
     public const float AquaHoseGate = 2f;            // PROTOTYPE s without an ally heal before the stream starts.
     public const float AquaHoseSeconds = 5f;         // PROTOTYPE s. Same cap as the flamethrower.
@@ -559,6 +559,15 @@ public static class Constants
     public const float VoltSplashRadius = 2f;        // PROTOTYPE m.
     public const float VoltSplashDamage = 6f;        // PROTOTYPE.
     public const float VoltWetBonus = 1.5f;          // PROTOTYPE. Shock damage multiplier on a wet target.
+    public const float VoltConductMin = 0.40f;       // PROTOTYPE. A material below this does not pass a shock onward.
+    public const float VoltConductRadius = 1.6f;     // PROTOTYPE m. One hop to bodies touching the struck material, or this close.
+    public const float VoltWetConduct = 0.55f;       // PROTOTYPE. Wet raises conductivity to at least this.
+    public const float ElecMetal = 1.00f;            // PROTOTYPE. High. Passes a shock.
+    public const float ElecSludge = 0.45f;           // PROTOTYPE. Medium. Just clears the conduct gate.
+    public const float ElecCrystal = 0.35f;          // PROTOTYPE. Below the gate unless wet.
+    public const float ElecDebris = 0.15f;           // PROTOTYPE.
+    public const float ElecTimber = 0.08f;           // PROTOTYPE. Wood does not pass a shock.
+    public const float ElecStone = 0.05f;            // PROTOTYPE. Stone does not pass a shock.
     public const float VoltLightningSeconds = 5f;    // PROTOTYPE s. Force lightning cap.
     public const float VoltLightningRange = 8f;      // PROTOTYPE m.
     public const float VoltLightningDamage = 5f;     // PROTOTYPE per tick.

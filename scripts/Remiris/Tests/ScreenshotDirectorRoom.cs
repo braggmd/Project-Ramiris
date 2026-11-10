@@ -638,6 +638,72 @@ public partial class ScreenshotDirector
         GD.Print($"[volt] glow={P.Caster.PyreBallScale(Hand.Right):0.00} captured={P.Caster.CapturedCount} detector={P.Caster.DetectorText}");
     }
 
+    async Task AuditShots()
+    {
+        Engine.PhysicsTicksPerSecond = 60;
+        Engine.MaxPhysicsStepsPerFrame = 1;
+        DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
+        DisplayServer.WindowSetSize(new Vector2I(1280, 720));
+        GetWindow().Size = new Vector2I(1280, 720);
+        _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
+        AddChild(_main);
+        P = _main.GetNode<PlayerController>("Player");
+        P.HelpVisible = false;
+        await Frames(6);
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.LeftHand);
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.RightHand);
+        DebugSettings.UnlimitedPowers = true;
+        DebugSettings.GodMode = true;
+        var feet = new Vector3(0f, 0.05f, -40f);
+        P.Movement.Teleport(feet, 0f);
+        var ally = GD.Load<PackedScene>("res://scenes/dummy.tscn").Instantiate<TrainingDummy>();
+        ally.Name = "PullAlly";
+        ally.AddToGroup("ally");
+        ally.Freeze = true;
+        _main.AddChild(ally);
+        ally.GlobalPosition = feet + new Vector3(0f, 0f, 4.2f);
+        P.Caster.SetHands(Polarity.Kinetic, Polarity.Aqua);
+        P.AimAt(ally.GlobalPosition + Vector3.Up);
+        await Frames(2);
+        P.Lock.Release("shot");
+        P.Lock.Acquire();
+        var cam = new Camera3D { Current = true };
+        _main.AddChild(cam);
+        cam.GlobalPosition = new Vector3(6.2f, 2.4f, -37.6f);
+        cam.LookAt(feet + new Vector3(0f, 1f, 2f), Vector3.Up);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(30);
+        DirAccess.MakeDirRecursiveAbsolute("/opt/cursor/artifacts");
+        SaveShot("v74_aqua_pull.png");
+        GD.Print($"[aqua-pull] player={P.GlobalPosition} ally={ally.GlobalPosition} pull={P.Caster.AquaPull:0.00} lock={P.Lock.Target == ally}");
+        Input.ActionRelease(InputActions.HandRight);
+        P.Caster.AbortCast();
+
+        var metalAt = new Vector3(0f, 0.55f, -28f);
+        var metal = new RigidBody3D { Name = "CondMetal", Freeze = true, Position = metalAt };
+        metal.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(0.7f, 0.7f, 0.7f) } });
+        metal.AddChild(new MeshInstance3D
+        {
+            Mesh = new BoxMesh { Size = new Vector3(0.7f, 0.7f, 0.7f) },
+            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.72f, 0.76f, 0.82f), Metallic = 1f, Roughness = 0.25f },
+        });
+        metal.AddChild(new StatusHost { Material = MaterialKind.Metal });
+        _main.AddChild(metal);
+        var foe = GD.Load<PackedScene>("res://scenes/dummy.tscn").Instantiate<TrainingDummy>();
+        foe.Name = "CondFoe";
+        foe.Freeze = true;
+        _main.AddChild(foe);
+        foe.GlobalPosition = metalAt + new Vector3(1.15f, -0.4f, 0f);
+        await Frames(2);
+        var arc = new PyreShot { Volt = true, Charge = 1f, Bar = 0.4f, Point = metal.GlobalPosition, OwnerBody = P, Source = P.Caster };
+        P.Caster.DeliverArc(arc, metal, Vector3.Up);
+        cam.GlobalPosition = new Vector3(3.4f, 2.2f, -30.2f);
+        cam.LookAt(metalAt + new Vector3(0.4f, 0.6f, 0f), Vector3.Up);
+        await Frames(2);
+        SaveShot("v74_volt_conduct.png");
+        GD.Print($"[volt-conduct] conducted={P.Caster.LastConducted} foe={foe.Health.Current:0.0}/{foe.Health.MaxHealth:0.0}");
+    }
+
     async Task PyreDualShots()
     {
         Engine.PhysicsTicksPerSecond = 60;

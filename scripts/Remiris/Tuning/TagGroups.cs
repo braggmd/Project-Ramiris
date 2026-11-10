@@ -18,7 +18,7 @@ public static class TagGroups
     static readonly string[] Damage = { "Combat", "Dual power", "Hoarfrost", "Volt" };
     static readonly string[] Mechanics =
     {
-        "Movement", "Stamina", "Lock-on", "Wall-run", "Time", "Syncs", "Environment", "Cast", "Pool", "AI", "Aqua", "Volt",
+        "Movement", "Stamina", "Lock-on", "Wall-run", "Time", "Syncs", "Environment", "Cast", "Pool", "AI", "Aqua", "Volt", "Materials",
     };
 
     public static Kind Of(string category)

@@ -1,7 +1,9 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using Remiris.AI;
+using Remiris.Characters;
 using Remiris.Combat;
 using Remiris.Core;
 using Remiris.Field;
@@ -1717,5 +1719,157 @@ public partial class CoreLoopTest
         Check(half && together && pyrePair && mixed && frost && aqua && volt && circles && nuke && same && stopped,
             "v7.4 The charge circle matches the bar, and a thrower starts only when that circle is full. A two-hand hold of Pyre, mixed Volt/Pyre, Hoarfrost, Aqua, or Volt does not start the thrower. A full dual fires at the reticle. The rail gun stops at a wall",
             $"half={halfCharge:0.00}/{halfStar:0.00} full={together} quiet={pyrePair}/{mixed}/{frost}/{aqua}/{volt} circles={circles} mixed={mixedName} gap={aimGap:0.00} sameGap={sameGap:0.00} probe={probeName} wall={wallAt:0.00} behind={behindDrop:0.0}", "powers");
+    }
+
+    async Task V74Audit()
+    {
+        var c = P.Caster;
+        DebugSettings.UnlimitedPowers = true;
+        DebugSettings.GodMode = true;
+        var room = _main.GetNode<Remiris.Debugging.TestRoom>("TestRoom");
+        if (room.GetNodeOrNull("Shell") == null) room.EnsureShell();
+        await Frames(2);
+
+        bool keys = LiveTuning.Has("power.dual_damage") && LiveTuning.Has("pyre.heat_radius") && LiveTuning.Has("pyre.heat_rate")
+                    && LiveTuning.Has("hoarfrost.cold_rate") && LiveTuning.Has("aqua.magnet_strength") && LiveTuning.Has("volt.arc_speed")
+                    && LiveTuning.Has("volt.conduct_radius") && LiveTuning.Has("mat.metal.elec") && LiveTuning.Has("mat.metal.heat_conductivity")
+                    && LiveTuning.Has("mat.stone.elec") && LiveTuning.Has("mat.timber.heat_capacity") && LiveTuning.Has("mat.wet.elec");
+        bool chips = TagGroups.Of("Materials") == TagGroups.Kind.Mechanics
+                     && TagGroups.InGroup(TagGroups.Kind.Mechanics, LiveTuning.Categories).Contains("Materials")
+                     && TagGroups.InGroup(TagGroups.Kind.Powers, LiveTuning.Categories).Contains("Volt");
+        bool ab = true;
+        float dual = LiveTuning.Get("power.dual_damage");
+        LiveTuning.CaptureAb(false);
+        LiveTuning.Set("power.dual_damage", dual + 0.05f, "test");
+        LiveTuning.CaptureAb(true);
+        ab = false;
+        for (int i = 0; i < 2 && !ab; i++)
+        {
+            LiveTuning.ToggleAb();
+            ab = Mathf.IsEqualApprox(LiveTuning.Get("power.dual_damage"), dual);
+        }
+        LiveTuning.Set("power.dual_damage", dual, "test");
+        var pink = room.GetNode<Node3D>("Shell/TestWorldPad");
+        bool pinkAt = Mathf.Abs(pink.GlobalPosition.X - (-14f)) < 0.25f && Mathf.Abs(pink.GlobalPosition.Z - (-8f)) < 0.25f;
+        bool park = room.GetNodeOrNull("Shell/ParkourStep") != null && room.GetNodeOrNull("Shell/ParkourWallRun") != null
+                    && room.GetNodeOrNull("Shell/ParkourCrouch") != null && room.GetNodeOrNull("Shell/PracticeSingle") != null
+                    && room.GetNodeOrNull("Shell/FoeA") != null && room.GetNodeOrNull("Shell/AllyA") != null;
+        room.OpenPanel();
+        await Frames(1);
+        var manager = string.Join("|", room.Panel.FindChildren("*", "Button", true, false).OfType<Button>().Select(b => b.Text));
+        bool rows = manager.Contains("Reset World") && manager.Contains("Reset Bots") && manager.Contains("Reset Player");
+        room.Panel.Close();
+        var f2 = new List<string>();
+        void Walk(Node n)
+        {
+            if (n is Label lab && lab.Text == lab.Text.ToUpperInvariant() && lab.Text.Length > 3) f2.Add("S:" + lab.Text);
+            if (n is Button btn) f2.Add("B:" + btn.Text);
+            foreach (var child in n.GetChildren()) Walk(child);
+        }
+        Walk(P.DebugUi);
+        int testing = f2.IndexOf("S:TESTING");
+        int teleports = f2.IndexOf("S:TELEPORTS");
+        int roomBtn = f2.IndexOf("B:Test room 300 m");
+        bool menuOrder = testing >= 0 && teleports > testing && roomBtn == teleports + 1;
+        if (P.SettingsOpen) P.ToggleSettings();
+        P.ToggleSettings();
+        await Frames(1);
+        P.SettingsUi.ShowTab(5);
+        await Frames(1);
+        var dbg = P.SettingsUi.FindChildren("*", "Button", true, false).OfType<Button>().Where(b => b.IsVisibleInTree()).Select(b => b.Text).ToList();
+        int god = dbg.IndexOf("Debug Godmode");
+        int resetP = dbg.IndexOf("Reset player");
+        int tune = dbg.IndexOf("Open Tuning");
+        int roomTp = dbg.IndexOf("Test room 300 m");
+        int refill = dbg.IndexOf("Refill");
+        bool debugOrder = god >= 0 && god < resetP && resetP < refill && refill < tune && tune < roomTp;
+        if (P.SettingsOpen) P.ToggleSettings();
+        await Frames(1);
+        P.GetViewport().GuiReleaseFocus();
+        Input.ActionPress(InputActions.Manager);
+        await Frames(2);
+        Input.ActionRelease(InputActions.Manager);
+        bool selectOpens = Remiris.Debugging.TestRoomPanel.IsOpen;
+        if (selectOpens) room.Panel.Close();
+        P.ToggleSettings();
+        await Frames(1);
+        Input.ActionPress(InputActions.Manager);
+        await Frames(2);
+        Input.ActionRelease(InputActions.Manager);
+        bool selectBlocked = P.SettingsOpen && !Remiris.Debugging.TestRoomPanel.IsOpen;
+        if (P.SettingsOpen) P.ToggleSettings();
+        var downed = YardActor.Spawn(_main, YardActor.Kind.Careful, new Vector3(8f, 0.05f, 8f), P);
+        downed.GetNode<HealthComponent>("HealthComponent").Damage(500f, P);
+        await Frames(20);
+        bool stays = downed.GetNode<HealthComponent>("HealthComponent").IsDead;
+        room.ResetBots();
+        await Frames(2);
+        bool stood = !downed.GetNode<HealthComponent>("HealthComponent").IsDead;
+        YardActor.ClearAll();
+        Check(keys && chips && ab && pinkAt && park && rows && menuOrder && debugOrder && selectOpens && selectBlocked && stays && stood,
+            "v7.4 F3 has the v7.4 power and material rows, including electrical conductivity, under Mechanics. The test room pink pad is at (-14, -8) and the parkour and practice dummies are present. The manager, F2, and the Settings Debug tab keep testing before teleports. Select opens the manager in the test room and does nothing while Settings is open. A downed roster bot stays down until reset",
+            $"keys={keys} chips={chips} ab={ab} pink={pink.GlobalPosition} park={park} rows={rows} f2={testing}/{teleports}/{roomBtn} debug={string.Join(",", dbg)} select={selectOpens}/{selectBlocked} down={stays}/{stood}", "powers");
+
+        c.AbortCast();
+        ReleaseAll();
+        c.SetHands(Polarity.Kinetic, Polarity.Aqua);
+        var pullAlly = MakeDummy("PullAlly", P.GlobalPosition + new Vector3(0f, 0f, 4.2f), 80f);
+        pullAlly.AddToGroup("ally");
+        pullAlly.Freeze = true;
+        var allyAt = pullAlly.GlobalPosition;
+        float startGap = new Vector3(P.GlobalPosition.X - allyAt.X, 0f, P.GlobalPosition.Z - allyAt.Z).Length();
+        await Frames(2);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(8);
+        P.AimAt(pullAlly.GlobalPosition + Vector3.Up);
+        await Frames(2);
+        P.Lock.Release("audit");
+        bool locked = P.Lock.Acquire() && P.Lock.Target == pullAlly;
+        var startPos = P.GlobalPosition;
+        startGap = new Vector3(startPos.X - allyAt.X, 0f, startPos.Z - allyAt.Z).Length();
+        await Frames(20);
+        float endGap = new Vector3(P.GlobalPosition.X - allyAt.X, 0f, P.GlobalPosition.Z - allyAt.Z).Length();
+        float allyShift = pullAlly.GlobalPosition.DistanceTo(allyAt);
+        bool pulled = locked && P.Lock.Target == pullAlly && endGap < startGap - 0.8f && endGap < 1.3f && allyShift < 0.2f;
+        Input.ActionRelease(InputActions.HandRight);
+        c.AbortCast();
+        ReleaseAll();
+        Check(pulled,
+            "v7.4 Aqua's light magnet moves the player toward the locked ally. The ally stays where they are",
+            $"gap {startGap:0.00}->{endGap:0.00} ally={allyShift:0.00} pull={c.AquaPull:0.00} lock={P.Lock.Target == pullAlly}", "powers");
+
+        var spot = new Vector3(124f, 0.4f, -36f);
+        var metal = MakeProp("CondMetal", spot, 8f, MaterialKind.Metal, 0.35f);
+        metal.Freeze = true;
+        var byMetal = MakeDummy("CondByMetal", spot + new Vector3(1.15f, -0.3f, 0f), 80f);
+        byMetal.Freeze = true;
+        var stone = MakeProp("CondStone", spot + new Vector3(0f, 0f, 8f), 8f, MaterialKind.Stone, 0.35f);
+        stone.Freeze = true;
+        var byStone = MakeDummy("CondByStone", stone.GlobalPosition + new Vector3(1.15f, -0.3f, 0f), 80f);
+        byStone.Freeze = true;
+        await Frames(2);
+        float metalHp = byMetal.Health.Current;
+        float stoneHp = byStone.Health.Current;
+        var arc = new PyreShot { Volt = true, Charge = 1f, Bar = 0.4f, Point = metal.GlobalPosition, OwnerBody = P, Source = c };
+        c.DeliverArc(arc, metal, Vector3.Up);
+        bool metalPass = c.LastConducted >= 1 && byMetal.Health.Current < metalHp - 1f && Mathf.IsEqualApprox(byStone.Health.Current, stoneHp, 0.05f);
+        float afterStone = byStone.Health.Current;
+        StatusHost.FindOn(stone).SetTimed(StatusIds.Wet, 1, 8f);
+        var wetArc = new PyreShot { Volt = true, Charge = 1f, Bar = 0.4f, Point = stone.GlobalPosition, OwnerBody = P, Source = c };
+        c.DeliverArc(wetArc, stone, Vector3.Up);
+        bool wetPass = c.LastConducted >= 1 && byStone.Health.Current < afterStone - 0.5f;
+        StatusHost.FindOn(stone).Remove(StatusIds.Wet);
+        float dryHp = byStone.Health.Current;
+        var dryArc = new PyreShot { Volt = true, Charge = 1f, Bar = 0.4f, Point = stone.GlobalPosition, OwnerBody = P, Source = c };
+        c.DeliverArc(dryArc, stone, Vector3.Up);
+        bool stoneQuiet = c.LastConducted == 0 && Mathf.IsEqualApprox(byStone.Health.Current, dryHp, 0.05f);
+        Check(metalPass && stoneQuiet && wetPass,
+            "v7.4 Volt conducts through metal and through a wet material, and does not conduct through dry stone",
+            $"metal={metalPass} drop={metalHp - byMetal.Health.Current:0.00} stone={stoneQuiet} wet={wetPass} wetDrop={afterStone - byStone.Health.Current:0.00} cond={c.LastConducted}", "powers");
+
+        c.AbortCast();
+        ReleaseAll();
+        DebugSettings.UnlimitedPowers = false;
+        c.ResetSets();
     }
 }

@@ -130,6 +130,34 @@ public static partial class LiveTuning
         RegisterPowerExtras();
         RegisterCastV7();
         RegisterV74();
+        RegisterMaterials();
+    }
+
+    static void RegisterMaterials()
+    {
+        void Heat(string id, string label, float cap, float cond, float cool)
+        {
+            Add($"mat.{id}.heat_capacity", "Materials", $"{label} heat capacity", "", cap, 0.05f, 4f, 0.05f, "PROTOTYPE. Higher capacity heats and cools more slowly.");
+            Add($"mat.{id}.heat_conductivity", "Materials", $"{label} heat conductivity", "", cond, 0.05f, 4f, 0.05f, "PROTOTYPE. Higher conductivity heats and cools faster.");
+            Add($"mat.{id}.heat_cool", "Materials", $"{label} cool rate", "/s", cool, 0f, 4f, 0.05f, "PROTOTYPE. Signed heat returns toward neutral at this rate.");
+            float elec = id switch
+            {
+                "metal" => Constants.ElecMetal,
+                "sludge" => Constants.ElecSludge,
+                "crystal" => Constants.ElecCrystal,
+                "debris" => Constants.ElecDebris,
+                "timber" => Constants.ElecTimber,
+                "stone" => Constants.ElecStone,
+                _ => 0.1f,
+            };
+            Add($"mat.{id}.elec", "Materials", $"{label} electrical conductivity", "", elec, 0f, 1f, 0.05f, "PROTOTYPE. Volt passes onward when this clears volt.conduct_min. Wet can raise it.");
+        }
+        Heat("metal", "Metal", 0.35f, 2.4f, 1.6f);
+        Heat("stone", "Stone", 1.8f, 0.30f, 0.12f);
+        Heat("timber", "Wood", 1.0f, 0.80f, 0.35f);
+        Heat("debris", "Debris", 0.9f, 0.9f, 0.4f);
+        Heat("sludge", "Sludge", 0.8f, 1.0f, 0.45f);
+        Heat("crystal", "Crystal", 1.4f, 0.4f, 0.2f);
     }
 
     static void RegisterCastV7()
@@ -160,8 +188,8 @@ public static partial class LiveTuning
         Add("aqua.heal_max", "Aqua", "Close heal (full)", "", Constants.AquaHealMax, 0f, 120f, 1f, "PROTOTYPE.");
         Add("aqua.heal_reach", "Aqua", "Healing water reach", "m", Constants.AquaHealReach, 0.5f, 8f, 0.1f, "PROTOTYPE. Heal while this close.");
         Add("aqua.heal_rate", "Aqua", "Healing water rate", "/s", Constants.AquaHealRate, 0f, 40f, 0.5f, "PROTOTYPE HP per second.");
-        Add("aqua.magnet_range", "Aqua", "Ally magnet range", "m", Constants.AquaMagnetRange, 1f, 16f, 0.1f, "PROTOTYPE.");
-        Add("aqua.magnet_strength", "Aqua", "Ally magnet", "m/s", Constants.AquaMagnetStrength, 0f, 20f, 0.5f, "PROTOTYPE assist toward the ally.");
+        Add("aqua.magnet_range", "Aqua", "Pull toward ally", "m", Constants.AquaMagnetRange, 1f, 16f, 0.1f, "PROTOTYPE. The player moves. The ally stays put.");
+        Add("aqua.magnet_strength", "Aqua", "Player pull", "m/s", Constants.AquaMagnetStrength, 0f, 20f, 0.5f, "PROTOTYPE. Light magnet on the player, toward the locked or nearest ally.");
         Add("aqua.npc_magnet", "Aqua", "NPC magnet", "x", Constants.AquaNpcMagnet, 0.05f, 1f, 0.05f, "PROTOTYPE. Weaker lock pull on non-allies.");
         Add("aqua.hose_gate", "Aqua", "Hose after no heal", "s", Constants.AquaHoseGate, 0.2f, 6f, 0.1f, "PROTOTYPE. No ally heal for this long, then the stream.");
         Add("aqua.hose_seconds", "Aqua", "Water stream", "s", Constants.AquaHoseSeconds, 0.5f, 12f, 0.1f, "PROTOTYPE. Same cap shape as the flamethrower.");
@@ -203,6 +231,9 @@ public static partial class LiveTuning
         Add("volt.splash_radius", "Volt", "Arc flash splash radius", "m", Constants.VoltSplashRadius, 0.2f, 8f, 0.1f, "PROTOTYPE.");
         Add("volt.splash_damage", "Volt", "Arc flash splash damage", "", Constants.VoltSplashDamage, 0f, 40f, 1f, "PROTOTYPE.");
         Add("volt.wet_bonus", "Volt", "Wet shock multiplier", "x", Constants.VoltWetBonus, 1f, 4f, 0.05f, "PROTOTYPE. Extra shock on a wet target.");
+        Add("volt.conduct_min", "Materials", "Conduct above", "", Constants.VoltConductMin, 0f, 1f, 0.05f, "PROTOTYPE. Materials under this do not pass Volt onward.");
+        Add("volt.conduct_radius", "Materials", "Conduct radius", "m", Constants.VoltConductRadius, 0.2f, 6f, 0.1f, "PROTOTYPE. One hop to a body this close to the struck material.");
+        Add("mat.wet.elec", "Materials", "Wet conductivity", "", Constants.VoltWetConduct, 0f, 1f, 0.05f, "PROTOTYPE. Wet raises a material to at least this.");
         Add("volt.lightning_seconds", "Volt", "Force lightning cap", "s", Constants.VoltLightningSeconds, 0.5f, 12f, 0.1f, "PROTOTYPE.");
         Add("volt.lightning_range", "Volt", "Force lightning range", "m", Constants.VoltLightningRange, 1f, 24f, 0.5f, "PROTOTYPE.");
         Add("volt.lightning_damage", "Volt", "Force lightning tick", "", Constants.VoltLightningDamage, 0f, 40f, 0.5f, "PROTOTYPE.");

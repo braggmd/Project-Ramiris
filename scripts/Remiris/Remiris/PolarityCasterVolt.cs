@@ -16,6 +16,8 @@ public partial class PolarityCaster
     public int Deflects { get; private set; }
     public int LastRailPieces { get; private set; }
     public int LastRailPierce { get; private set; }
+    /// <summary>Bodies that received a conducted shock from the last Volt hit. Not the body that was struck.</summary>
+    public int LastConducted { get; private set; }
     /// <summary>Metres along the aim where static geometry stops the shot. Equals the range when the lane is open.</summary>
     public float LastRailWall { get; private set; }
     public string LastRailBlock { get; private set; } = "";
@@ -358,7 +360,7 @@ public partial class PolarityCaster
         return pierced;
     }
 
-    void DeliverArc(PyreShot shot, Node hit, Vector3 normal)
+    public void DeliverArc(PyreShot shot, Node hit, Vector3 normal)
     {
         Vector3 at = shot.IsInsideTree() ? shot.GlobalPosition : shot.Point;
         LastHitPoint = at;
@@ -366,6 +368,7 @@ public partial class PolarityCaster
         LastStruck.Clear();
         LastSplashed = 0;
         LastImpactDamage = 0f;
+        LastConducted = 0;
         var host = StatusHost.FindOn(hit);
         float potency = Mathf.Clamp(shot.Charge, 0f, 1f);
         _pot = Potency(potency);
@@ -383,6 +386,7 @@ public partial class PolarityCaster
                 LastStruck.Add(host.Body);
             }
         }
+        if (host != null) Conduct(at, host, LastImpactDamage > 0f ? LastImpactDamage : ScalePower(raw));
         float gate = LiveTuning.Get("volt.splash_charge", Constants.VoltSplashCharge);
         float splashR = LiveTuning.Get("volt.splash_radius", Constants.VoltSplashRadius);
         float splashCharge = shot.Bar > 0f ? shot.Bar : shot.Charge;
@@ -445,7 +449,7 @@ public partial class PolarityCaster
             if (!GodotObject.IsInstanceValid(host) || !GodotObject.IsInstanceValid(host.Body) || host.Body == _owner || host.IsAlly) continue;
             var p = host.Body.GlobalPosition + Vector3.Up * 1.05f;
             if (DistanceToSegment(p, from, to) > 0.75f) continue;
-            ShockBolt(host, dmg);
+            ShockBolt(host, dmg, conduct: true);
             hitHosts.Add(host);
         }
         int jumps = 0;
@@ -469,14 +473,49 @@ public partial class PolarityCaster
         if (jumps > LastChainJumps) LastChainJumps = jumps;
     }
 
-    void ShockBolt(StatusHost host, float dmg)
+    void ShockBolt(StatusHost host, float dmg, bool conduct = false)
     {
         var hp = HealthComponent.FindOn(host.Body);
         if (hp == null || hp.IsDead) return;
-        hp.Damage(dmg * WetBonus(host), _owner);
+        float dealt = dmg * WetBonus(host);
+        hp.Damage(dealt, _owner);
         host.Apply(StatusIds.Stunned);
         LastTarget = host.Body;
         if (!LastStruck.Contains(host.Body)) LastStruck.Add(host.Body);
+        if (conduct) Conduct(host.Body.GlobalPosition, host, dealt);
+    }
+
+    /// <summary>
+    /// One hop. A conductive body, or a wet one, passes the shock to other bodies within the conduct radius.
+    /// Falloff is linear to the edge. Those neighbors do not pass it on again.
+    /// </summary>
+    void Conduct(Vector3 at, StatusHost source, float damage)
+    {
+        LastConducted = 0;
+        if (source == null || damage <= 0.5f || World == null) return;
+        float cond = MaterialProfiles.Electrical(source.Material);
+        if (source.Has(StatusIds.Wet))
+            cond = Mathf.Max(cond, LiveTuning.Get("mat.wet.elec", Constants.VoltWetConduct));
+        if (cond < LiveTuning.Get("volt.conduct_min", Constants.VoltConductMin)) return;
+        float radius = LiveTuning.Get("volt.conduct_radius", Constants.VoltConductRadius);
+        foreach (var other in StatusHost.All.ToArray())
+        {
+            if (!GodotObject.IsInstanceValid(other) || other == source || !GodotObject.IsInstanceValid(other.Body)) continue;
+            if (other.Body == _owner || other.IsAlly) continue;
+            float dist = other.Body.GlobalPosition.DistanceTo(at);
+            if (dist > radius) continue;
+            float fall = 1f - dist / Mathf.Max(0.05f, radius);
+            float share = damage * cond * fall;
+            if (share < 0.5f) continue;
+            var hp = HealthComponent.FindOn(other.Body);
+            if (hp == null || hp.IsDead) continue;
+            hp.Damage(share, _owner);
+            other.Apply(StatusIds.Stunned);
+            LastConducted++;
+            if (!LastStruck.Contains(other.Body)) LastStruck.Add(other.Body);
+            PolarityFx.Arc(World, at + Vector3.Up * 0.4f, other.Body.GlobalPosition + Vector3.Up * 0.9f,
+                PolarityVisuals.Color(Polarity.Electrostatic), 0.45f);
+        }
     }
 
     static float WetBonus(StatusHost host)
