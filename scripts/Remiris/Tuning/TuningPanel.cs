@@ -230,6 +230,13 @@ public partial class TuningPanel : CanvasLayer
     public IReadOnlyCollection<string> SelectedTags => _selectedTags;
     public bool TagHighlighted(string category) => _selectedTags.Contains(category);
     public IEnumerable<string> VisibleRowKeys => _rows.Keys;
+
+    /// <summary>Scroll a tuning row to the top of the list. Screenshots use this.</summary>
+    public void RevealRow(string key)
+    {
+        if (_scroll == null || !_rows.TryGetValue(key, out var ui) || ui.Shell == null) return;
+        _scroll.ScrollVertical = Mathf.Max(0, (int)ui.Shell.Position.Y - 8);
+    }
     public LineEdit TagNameField => _tagName;
     public LineEdit TuningNameField => _presetName;
 

@@ -1439,7 +1439,6 @@ public partial class CoreLoopTest
         await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 6);
         int railPieces = c.LastRailPieces;
         int railPierce = c.LastRailPierce;
-        string railBlock = c.LastRailBlock;
         float railDamage = c.LastRailDamage;
         float drop0 = lineHp[0] - line[0].Health.Current;
         float drop1 = lineHp[1] - line[1].Health.Current;
@@ -1897,5 +1896,199 @@ public partial class CoreLoopTest
         Check(cleared && player,
             "v7.4 Reset world and reset player remove a live mininuke, dome, and projectile. They do not stay in the room",
             $"live={live} nukes={MiniNuke.All.Count} domes={AquaDome.All.Count} shots={left} player={player}", "hud");
+    }
+
+    async Task V74Jumps()
+    {
+        bool rows = LiveTuning.Has("jump.buffer_time") && LiveTuning.Has("jump.fall_gravity_mult")
+            && LiveTuning.Has("jump.fall_speed_cap") && LiveTuning.Has("jump.kid_height")
+            && LiveTuning.Has("jump.double_enabled") && LiveTuning.Has("jump.double_count")
+            && LiveTuning.Has("jump.double_velocity_mult")
+            && Mathf.IsEqualApprox(LiveTuning.DefaultOf("jump.buffer_time"), 0.1f)
+            && Mathf.IsEqualApprox(LiveTuning.DefaultOf("jump.fall_gravity_mult"), 1.5f)
+            && Mathf.IsEqualApprox(LiveTuning.DefaultOf("jump.fall_speed_cap"), 25f)
+            && Mathf.IsEqualApprox(LiveTuning.DefaultOf("jump.kid_height"), 1.2f)
+            && Mathf.IsEqualApprox(LiveTuning.DefaultOf("jump.double_count"), 1f)
+            && Mathf.IsEqualApprox(LiveTuning.DefaultOf("jump.double_velocity_mult"), 0.85f)
+            && Mathf.IsEqualApprox(Constants.CoyoteTime, 0.12f);
+        Check(rows, "v7.4 Jump rows are on F3, and coyote time stays 0.12 s",
+            $"buffer={LiveTuning.JumpBufferTime:0.00} fall={LiveTuning.JumpFallGravityMult:0.00} cap={LiveTuning.JumpFallSpeedCap:0.0} kid={LiveTuning.KidJumpHeight:0.00} double={LiveTuning.JumpDoubleCount} x{LiveTuning.JumpDoubleVelocityMult:0.00}", "input");
+
+        await Place(new Vector3(20f, 0.05f, 40f), 0f, 15);
+        float adultBase = P.GlobalPosition.Y;
+        float tap = adultBase;
+        Input.ActionPress(InputActions.Jump);
+        for (int i = 0; i < 80; i++) { await Frame(); tap = Mathf.Max(tap, P.GlobalPosition.Y); if (i == 2) Input.ActionRelease(InputActions.Jump); }
+        await Frames(8);
+        float held = adultBase;
+        Input.ActionPress(InputActions.Jump);
+        for (int i = 0; i < 80; i++) { await Frame(); held = Mathf.Max(held, P.GlobalPosition.Y); }
+        Input.ActionRelease(InputActions.Jump);
+        await Frames(10);
+        float tapRise = tap - adultBase, holdRise = held - adultBase;
+        float expectTap = Constants.JumpSpeed * Constants.JumpSpeed / (2f * Constants.Gravity);
+        Check(Near(tapRise, expectTap, 0.2f) && holdRise > tapRise + 0.4f,
+            "v7.4 Adult jump is unchanged: a tap stays near 2.29 m and holding still goes higher",
+            $"tap={tapRise:0.00} hold={holdRise:0.00}", "input");
+
+        int doubles = P.Movement.DoubleJumps;
+        int jumps = P.Movement.JumpCount;
+        int logAt = Remiris.Debugging.Dbg.Logged.Count;
+        await Place(new Vector3(24f, 0.05f, 40f), 0f, 12);
+        Input.ActionPress(InputActions.Jump);
+        await Frames(3);
+        Input.ActionRelease(InputActions.Jump);
+        bool second = false;
+        float secondAt = 0f, secondPeak = 0f;
+        for (int i = 0; i < 90; i++)
+        {
+            if (!second && !P.IsOnFloor() && P.Velocity.Y < -0.5f)
+            {
+                secondAt = P.GlobalPosition.Y;
+                Input.ActionPress(InputActions.Jump);
+                second = true;
+            }
+            else if (second) Input.ActionRelease(InputActions.Jump);
+            await Frame();
+            if (second) secondPeak = Mathf.Max(secondPeak, P.GlobalPosition.Y);
+            if (second && P.IsOnFloor() && i > 8) break;
+        }
+        Input.ActionRelease(InputActions.Jump);
+        await Frames(8);
+        bool sawDouble = Remiris.Debugging.Dbg.Logged.Skip(logAt).Any(e => e.key == "jump.double");
+        bool sawLand = Remiris.Debugging.Dbg.Logged.Skip(logAt).Any(e => e.key == "jump.land");
+        bool oneExtra = P.Movement.DoubleJumps == doubles + 1 && P.Movement.JumpCount >= jumps + 2
+            && secondPeak > secondAt + 0.6f && P.IsOnFloor() && P.Movement.AirJumpsLeft == 1 && sawDouble && sawLand;
+        Check(oneExtra, "v7.4 One extra mid-air jump, then it resets on landing",
+            $"doubles+{P.Movement.DoubleJumps - doubles} jumps+{P.Movement.JumpCount - jumps} rise={secondPeak - secondAt:0.00} left={P.Movement.AirJumpsLeft} log={sawDouble}/{sawLand}", "input");
+
+        LiveTuning.Set("jump.double_enabled", 0f, "test");
+        int buffered = P.Movement.BufferedJumps;
+        logAt = Remiris.Debugging.Dbg.Logged.Count;
+        P.Movement.Teleport(new Vector3(28f, 2.4f, 40f), 0f);
+        bool armed = false, fired = false;
+        float pressY = 0f, after = 0f;
+        int airFrames = 0;
+        for (int i = 0; i < 180; i++)
+        {
+            if (!P.IsOnFloor()) airFrames++;
+            if (!armed && airFrames > 12 && !P.IsOnFloor() && P.GlobalPosition.Y < 0.5f && P.Velocity.Y < -2f)
+            {
+                pressY = P.GlobalPosition.Y;
+                Input.ActionPress(InputActions.Jump);
+                armed = true;
+            }
+            else if (armed) Input.ActionRelease(InputActions.Jump);
+            await Frame();
+            if (armed) after = Mathf.Max(after, P.GlobalPosition.Y);
+            if (P.Movement.BufferedJumps > buffered) fired = true;
+            if (fired && P.IsOnFloor() && after > pressY + 0.35f) break;
+        }
+        Input.ActionRelease(InputActions.Jump);
+        bool sawBuffered = Remiris.Debugging.Dbg.Logged.Skip(logAt).Any(e => e.key == "jump.buffered");
+        bool sawPress = Remiris.Debugging.Dbg.Logged.Skip(logAt).Any(e => e.key == "jump.press");
+        LiveTuning.Reset("jump.double_enabled", "test", persistUser: false);
+        Check(armed && P.Movement.BufferedJumps == buffered + 1 && after > pressY + 0.35f && sawBuffered && sawPress,
+            "v7.4 A jump press in the last 0.1 s before landing fires on landing",
+            $"armed={armed} y={pressY:0.00}->{after:0.00} buffered+{P.Movement.BufferedJumps - buffered} press={sawPress} event={sawBuffered}", "input");
+
+        var lip = MakeBox(new Vector3(34f, 2.8f, 40f), new Vector3(5f, 0.4f, 5f));
+        await Place(new Vector3(34f, 3.1f, 38.15f), 0f, 15);
+        int coyotes = P.Movement.CoyoteJumps;
+        Input.ActionPress(InputActions.MoveForward);
+        bool off = false;
+        float offY = P.GlobalPosition.Y;
+        for (int i = 0; i < 40; i++)
+        {
+            await Frame();
+            if (!P.IsOnFloor()) { off = true; offY = P.GlobalPosition.Y; break; }
+        }
+        await Frames(3);
+        Input.ActionPress(InputActions.Jump);
+        await Frames(8);
+        Input.ActionRelease(InputActions.Jump);
+        Input.ActionRelease(InputActions.MoveForward);
+        bool coyote = off && P.Movement.CoyoteJumps == coyotes + 1 && P.GlobalPosition.Y > offY + 0.4f;
+        Check(coyote, "v7.4 Coyote time still allows a jump just after leaving a ledge",
+            $"off={off} coyote+{P.Movement.CoyoteJumps - coyotes} y={offY:0.00}->{P.GlobalPosition.Y:0.00}", "input");
+        lip.QueueFree();
+
+        P.Movement.Teleport(new Vector3(20f, 36f, 48f), 0f);
+        float minFall = 0f;
+        bool capped = false;
+        for (int i = 0; i < 200 && P.GlobalPosition.Y > 2f; i++)
+        {
+            await Frame();
+            if (P.Velocity.Y < minFall) minFall = P.Velocity.Y;
+            if (P.Velocity.Y <= -24.5f) capped = true;
+        }
+        Check(capped && minFall >= -25.4f,
+            "v7.4 A long fall speeds up, then holds at the 25 m/s cap",
+            $"slowest={minFall:0.00} capped={capped}", "input");
+
+        if (P.ChildMode) P.SetChildMode(false);
+        P.SetChildMode(true);
+        await Place(new Vector3(40f, 0.05f, 40f), 0f, 15);
+        float kidBase = P.GlobalPosition.Y, kidPeak = kidBase;
+        Input.ActionPress(InputActions.Jump);
+        for (int i = 0; i < 70; i++)
+        {
+            await Frame();
+            kidPeak = Mathf.Max(kidPeak, P.GlobalPosition.Y);
+            if (i == 18) { Input.ActionRelease(InputActions.Jump); }
+            if (i == 22) Input.ActionPress(InputActions.Jump);
+        }
+        Input.ActionRelease(InputActions.Jump);
+        await Frames(20);
+        float kidRise = kidPeak - kidBase;
+        var crate = MakeBox(new Vector3(40f, 0.65f, 36.2f), new Vector3(3f, 1.3f, 1.4f));
+        await Place(new Vector3(40f, 0.05f, 38.4f), 0f, 12);
+        Input.ActionPress(InputActions.MoveForward);
+        Input.ActionPress(InputActions.Jump);
+        float cratePeak = P.GlobalPosition.Y;
+        for (int i = 0; i < 110; i++)
+        {
+            if (i == 20) { Input.ActionRelease(InputActions.Jump); }
+            if (i == 24) Input.ActionPress(InputActions.Jump);
+            await Frame();
+            cratePeak = Mathf.Max(cratePeak, P.GlobalPosition.Y);
+        }
+        Input.ActionRelease(InputActions.Jump);
+        Input.ActionRelease(InputActions.MoveForward);
+        await Frames(15);
+        bool underCap = kidRise <= 1.22f && kidRise > 0.8f;
+        bool blocked = cratePeak < 1.25f && P.GlobalPosition.Y < 1.05f;
+        Check(underCap && blocked,
+            "v7.4 The kid's jump, including the hold and the extra jump, stays at or under 1.2 m and does not clear a 1.3 m box",
+            $"rise={kidRise:0.00} cratePeak={cratePeak:0.00} endY={P.GlobalPosition.Y:0.00}", "input");
+        crate.QueueFree();
+        P.SetChildMode(false);
+        await Frames(5);
+
+        await Place(new Vector3(44f, 0.05f, 46f), 0f, 10);
+        var shadow = P.GetNodeOrNull<Remiris.Movement.LandingShadow>("LandingShadow");
+        if (shadow == null)
+        {
+            Check(false, "v7.4 The landing blob sits under the body and shrinks as the jump rises", "missing", "input");
+        }
+        else
+        {
+        await Frames(3);
+        float groundSize = shadow.BlobSize, groundStrength = shadow.Strength;
+        bool onFeet = shadow.OnGround && shadow.GroundDistance < 0.4f && groundStrength > 0.4f;
+        Input.ActionPress(InputActions.Jump);
+        await Frames(2);
+        Input.ActionRelease(InputActions.Jump);
+        float airSize = groundSize, airStrength = groundStrength, airDrop = 0f;
+        for (int i = 0; i < 50; i++)
+        {
+            await Frame();
+            if (shadow.GroundDistance > airDrop) { airDrop = shadow.GroundDistance; airSize = shadow.BlobSize; airStrength = shadow.Strength; }
+        }
+        Input.ActionRelease(InputActions.Jump);
+        Check(onFeet && airDrop > 1.4f && airSize < groundSize - 0.08f && airStrength < groundStrength && shadow.OnGround,
+            "v7.4 The landing blob sits under the body and shrinks as the jump rises",
+            $"ground={groundSize:0.00}/{groundStrength:0.00} air={airSize:0.00}/{airStrength:0.00} drop={airDrop:0.00}", "input");
+        }
     }
 }

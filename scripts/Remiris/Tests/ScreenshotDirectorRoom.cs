@@ -813,6 +813,47 @@ public partial class ScreenshotDirector
         Input.ActionRelease(InputActions.HandRight);
     }
 
+    async Task JumpShots()
+    {
+        DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
+        DisplayServer.WindowSetSize(new Vector2I(1280, 720));
+        GetWindow().Size = new Vector2I(1280, 720);
+        _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
+        AddChild(_main);
+        P = _main.GetNode<PlayerController>("Player");
+        P.HelpVisible = false;
+        await Frames(8);
+        P.Movement.Teleport(new Vector3(0f, 0.05f, 8f), 0f);
+        await Frames(10);
+        var cam = new Camera3D { Current = true };
+        _main.AddChild(cam);
+        cam.GlobalPosition = new Vector3(5.4f, 1.45f, 8.6f);
+        cam.LookAt(new Vector3(0f, 0.85f, 8f), Vector3.Up);
+        Input.ActionPress(InputActions.Jump);
+        await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+        await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+        Input.ActionRelease(InputActions.Jump);
+        for (int i = 0; i < 50; i++)
+        {
+            await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+            if (P.GlobalPosition.Y > 1.6f) break;
+        }
+        cam.LookAt(P.GlobalPosition + Vector3.Down * 0.4f, Vector3.Up);
+        await Frames(2);
+        SaveShot("v74_landing_shadow.png");
+        GD.Print($"[jump-shadow] feet={P.GlobalPosition.Y:0.00} shadow={P.GetNode<Remiris.Movement.LandingShadow>("LandingShadow").GroundDistance:0.00}");
+        Input.ActionRelease(InputActions.Jump);
+        P.TuningUi.OpenFiltered("Movement");
+        await Frames(4);
+        P.TuningUi.RevealRow("jump.buffer_time");
+        await Frames(2);
+        SaveShot("v74_f3_jump_rows.png");
+        P.TuningUi.RevealRow("jump.fall_gravity_mult");
+        await Frames(2);
+        SaveShot("v74_f3_jump_fall.png");
+        P.TuningUi.Close();
+    }
+
     void ReleaseAllShots()
     {
         Input.ActionRelease(InputActions.HandLeft);

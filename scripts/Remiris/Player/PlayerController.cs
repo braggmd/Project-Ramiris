@@ -233,6 +233,9 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         _layer = CollisionLayer; _mask = CollisionMask;
 
         Movement.Setup(this, GetNode<CollisionShape3D>("CollisionShape3D"), GetNode<Node3D>("Visual"));
+        var landingShadow = new Remiris.Movement.LandingShadow { Name = "LandingShadow" };
+        AddChild(landingShadow);
+        landingShadow.Track(this);
         Cam.Setup(this);
         Combat.Setup(this, Stamina, GetNodeOrNull<Node3D>("Visual/WeaponPivot"));
         Caster.Setup(this, Energy, () => Cam.Camera);

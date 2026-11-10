@@ -58,6 +58,14 @@ public static class Constants
     public const float JumpTapWindow = 0.12f;          // s: released before this = the base jump, unchanged
     public const float JumpHoldMax = 0.45f;            // s: hold boost ends here (or at the apex, or on release)
     public const float JumpHoldGravityScale = 0.65f;   // x gravity while the hold boost runs -> ~2.9 m apex vs 2.29 m tap
+    // v7.4 jump (Oriid Nov 10 2026). PROTOTYPE until a playtest locks the numbers.
+    public const float JumpBufferTime = 0.1f;          // PROTOTYPE s. A press this early still jumps on landing.
+    public const float JumpFallGravityMult = 1.5f;     // PROTOTYPE x gravity while descending. The hold boost and the 0.12 s coyote time stay as they are.
+    public const float JumpFallSpeedCap = 25f;         // PROTOTYPE m/s. A normal jump lands near 12 m/s, so this only caps a long fall.
+    public const float KidJumpHeight = 1.2f;           // PROTOTYPE m. Kid feet never rise higher than this above that jump's takeoff.
+    public const float JumpDoubleEnabled = 1f;         // PROTOTYPE. 1 = the extra mid-air jump is on.
+    public const float JumpDoubleCount = 1f;           // PROTOTYPE extra jumps before the next landing.
+    public const float JumpDoubleVelocityMult = 0.85f; // PROTOTYPE x jump speed for each extra jump.
     // Wall kick: jump off any wall while airborne; away + up. Chains between facing walls (shaft climb).
     public const float WallKickPush = 6.5f;            // m/s away from the wall
     public const float WallKickUpFactor = 0.95f;       // x JumpSpeed (x JumpMultiplier)

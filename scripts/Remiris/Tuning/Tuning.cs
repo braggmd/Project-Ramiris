@@ -190,6 +190,13 @@ public static partial class LiveTuning
         Add("move.sprint_speed", "Movement", "Sprint speed", "m/s", Constants.SprintSpeed, 4.0f, 16.0f, 0.1f);
         Add("move.crouch_speed_factor", "Movement", "Crouch speed factor", "x walk", Constants.CrouchSpeedFactor, 0.2f, 1.0f, 0.05f);
         Add("move.jump_speed", "Movement", "Jump speed", "m/s", Constants.JumpSpeed, 4.0f, 16.0f, 0.1f);
+        Add("jump.buffer_time", "Movement", "Jump buffer", "s", Constants.JumpBufferTime, 0f, 0.30f, 0.01f, "PROTOTYPE. A press this early still jumps on landing.");
+        Add("jump.fall_gravity_mult", "Movement", "Fall gravity", "x", Constants.JumpFallGravityMult, 1f, 3f, 0.05f, "PROTOTYPE. On a long fall, once you are already dropping fast and still high. A normal jump keeps the old arc. Hold boost and coyote time stay.");
+        Add("jump.fall_speed_cap", "Movement", "Fall speed cap", "m/s", Constants.JumpFallSpeedCap, 8f, 60f, 0.5f, "PROTOTYPE. Long falls stop speeding up here. A normal jump lands near 12 m/s.");
+        Add("jump.kid_height", "Movement", "Kid jump height", "m", Constants.KidJumpHeight, 0.6f, 2.5f, 0.05f, "PROTOTYPE. Kid feet stay within this of the takeoff, including a held jump.");
+        Add("jump.double_enabled", "Movement", "Double jump", "", Constants.JumpDoubleEnabled, 0f, 1f, 1f, "PROTOTYPE. 1 = one extra mid-air jump. Resets on landing.");
+        Add("jump.double_count", "Movement", "Double jump count", "", Constants.JumpDoubleCount, 0f, 3f, 1f, "PROTOTYPE. Extra jumps before the next landing.");
+        Add("jump.double_velocity_mult", "Movement", "Double jump speed", "x", Constants.JumpDoubleVelocityMult, 0.2f, 1.5f, 0.05f, "PROTOTYPE. Times jump speed. The kid still cannot rise past the kid height.");
         Add("move.air_control", "Movement", "Air accel", "m/s^2", Constants.AirAccel, 0.0f, 40.0f, 0.5f);
         Add("move.kid_climb_limit", "Movement", "Kid climb limit", "m", Remiris.AI.StealthTuning.ChildLedgeReach, 0.9f, 1.5f, 0.05f, "canon 1.2 m");
 
@@ -754,6 +761,13 @@ public static partial class LiveTuning
     public static float SprintSpeed => Get("move.sprint_speed", Constants.SprintSpeed);
     public static float CrouchSpeedFactor => Get("move.crouch_speed_factor", Constants.CrouchSpeedFactor);
     public static float JumpSpeed => Get("move.jump_speed", Constants.JumpSpeed);
+    public static float JumpBufferTime => Get("jump.buffer_time", Constants.JumpBufferTime);
+    public static float JumpFallGravityMult => Get("jump.fall_gravity_mult", Constants.JumpFallGravityMult);
+    public static float JumpFallSpeedCap => Get("jump.fall_speed_cap", Constants.JumpFallSpeedCap);
+    public static float KidJumpHeight => Get("jump.kid_height", Constants.KidJumpHeight);
+    public static bool JumpDoubleEnabled => Get("jump.double_enabled", Constants.JumpDoubleEnabled) >= 0.5f;
+    public static int JumpDoubleCount => Mathf.Max(0, Mathf.RoundToInt(Get("jump.double_count", Constants.JumpDoubleCount)));
+    public static float JumpDoubleVelocityMult => Get("jump.double_velocity_mult", Constants.JumpDoubleVelocityMult);
     public static float AirAccel => Get("move.air_control", Constants.AirAccel);
     public static float WallStickTime => Get("wallrun.stick_time", Constants.WallStickTime);
     public static float WallStickRunUpSpeed => Get("wallrun.speed", Constants.WallStickRunUpSpeed);
