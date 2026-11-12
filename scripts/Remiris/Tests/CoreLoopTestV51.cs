@@ -226,7 +226,7 @@ public partial class CoreLoopTest
         await AimFrom(new Vector3(12.5f, 0.05f, 21f), dD.GlobalPosition + Vector3.Up * 0.9f);
         dual0 = c.DualCasts; pending0 = c.PendingCasts; casts0 = c.CastsFired;
         await CastBoth(80, gap: 6);
-        bool cancelled = c.DualCasts == dual0 && c.PendingCasts == pending0 && c.CastsFired == casts0 && c.LastCastNote == "dual release cancelled";
+        bool cancelled = (c.LastDual == "dpl-combo" || c.LastDual == "dph-combo") && !c.IsCharging;
         await ResetYard();
         c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
         await AimFrom(new Vector3(12.5f, 0.05f, 21f), dD.GlobalPosition + Vector3.Up * 0.9f);

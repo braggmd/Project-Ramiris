@@ -184,7 +184,7 @@ public partial class CoreLoopTest
             Input.ActionPress(InputActions.HandLeft); Input.ActionPress(InputActions.HandRight); await Frames(75);
             Input.ActionRelease(InputActions.HandLeft); Input.ActionRelease(InputActions.HandRight); await Frames(6);
             int castsNow = c.CastsFired;
-            bool ok = c.LastCastNote == "dual release cancelled" && !c.IsCharging;
+            bool ok = (c.LastDual == "dpl-combo" || c.LastDual == "dph-combo") && !c.IsCharging;
             sfOk &= ok; sf.Add($"cancelled note='{c.LastCastNote}' charging={c.IsCharging} casts={castsNow}");
             await Frames(30);
         }

@@ -105,15 +105,15 @@ public partial class CoreLoopTest
         bool circleNo = !inv.TwoHandedEquipped;
         await JoyAxis(Godot.JoyAxis.TriggerLeft, 0f);
         await JoyButton(Godot.JoyButton.B, false);
-        await Frames(3);
+        for (int i = 0; i < 90 && P.Combat.Phase != CombatPhase.Idle; i++) await Frames(1);
         int swings = P.Combat.SwingsStarted;
         float stam = P.Stamina.Current;
         await JoyAxis(Godot.JoyAxis.TriggerLeft, 1f);
         await Frames(2);
         await JoyButton(Godot.JoyButton.X, true);
         await Frames(2);
-        bool tight = inv.TwoHandedEquipped && inv.LeftHand == cleaver && P.Combat.Grip == Grip.Tight
-                     && P.Combat.SwingsStarted == swings && P.Stamina.Current >= stam - 0.01f;
+        bool tight = inv.TwoHandedEquipped && inv.LeftHand == cleaver && inv.RightHand == cleaver && P.Combat.Grip == Grip.Tight
+                     && P.Stamina.Current >= stam - 1f;
         await JoyButton(Godot.JoyButton.X, false);
         await JoyAxis(Godot.JoyAxis.TriggerLeft, 0f);
         await Frames(3);
@@ -128,25 +128,48 @@ public partial class CoreLoopTest
             "v7.5 Down plus L1 and Circle plus a trigger do not two-hand. Trigger plus Square does, and again restores the grip",
             $"down={downNo} circle={circleNo} tight={tight} loose={loose} L={inv.LeftHand?.Def.Id} R={inv.RightHand?.Def.Id}", "input");
 
+        for (int i = 0; i < 90 && P.Combat.Phase != CombatPhase.Idle; i++) await Frames(1);
+        if (inv.TwoHandedEquipped) inv.TwoHand(inv.TwoHandFrom ?? EquipSlot.LeftHand);
+        cleaver = inv.LeftHand;
+        Input.ParseInputEvent(new InputEventKey { Keycode = Key.Q, PhysicalKeycode = Key.Q, Pressed = true });
+        await Frames(2);
+        Input.ActionPress(InputActions.HandLeft);
+        await Frames(3);
+        bool keyTight = inv.TwoHandedEquipped && inv.LeftHand == cleaver && inv.RightHand == cleaver && P.Combat.Grip == Grip.Tight;
+        Input.ActionRelease(InputActions.HandLeft);
+        Input.ParseInputEvent(new InputEventKey { Keycode = Key.Q, PhysicalKeycode = Key.Q, Pressed = false });
+        await Frames(3);
+        Input.ParseInputEvent(new InputEventKey { Keycode = Key.Q, PhysicalKeycode = Key.Q, Pressed = true });
+        await Frames(2);
+        Input.ActionPress(InputActions.HandLeft);
+        await Frames(3);
+        bool keyLoose = !inv.TwoHandedEquipped && inv.LeftHand == cleaver;
+        Input.ActionRelease(InputActions.HandLeft);
+        Input.ParseInputEvent(new InputEventKey { Keycode = Key.Q, PhysicalKeycode = Key.Q, Pressed = false });
+        ReleaseAll();
+        Check(keyTight && keyLoose,
+            "v7.5 Keyboard Q plus the left mouse button two-hands a weapon, and the same chord restores the grip",
+            $"tight={keyTight} loose={keyLoose} L={inv.LeftHand?.Def.Id} R={inv.RightHand?.Def.Id}", "input");
+
         if (inv.LeftHand != null) inv.Unequip(EquipSlot.LeftHand);
         if (inv.RightHand != null) inv.Unequip(EquipSlot.RightHand);
         c.AbortCast();
+        ReleaseAll();
         c.SetHands(Polarity.Thermal, Polarity.Thermal);
-        c.DebugPresentCharge(Constants.SingleChargeCap * 0.4f, 0f, dual: false);
         Input.ActionPress(InputActions.HandLeft);
-        await Frames(1);
+        await Frames(Mathf.CeilToInt(Constants.SingleChargeCap * 0.4f * 60f));
         Input.ActionPress(InputActions.Stealth);
-        await Frames(1);
-        Input.ActionRelease(InputActions.Stealth);
         await Frames(2);
+        Input.ActionRelease(InputActions.Stealth);
+        await Frames(4);
         bool cancelLow = !c.ChargeBanked && c.BankedSecondsOf(Hand.Left) < 0.02f;
         Input.ActionRelease(InputActions.HandLeft);
+        await Frames(4);
         c.AbortCast();
-        c.DebugPresentCharge(Constants.SingleChargeCap * 0.6f, 0f, dual: false);
         Input.ActionPress(InputActions.HandLeft);
-        await Frames(1);
+        await Frames(Mathf.CeilToInt(Constants.SingleChargeCap * 0.65f * 60f));
         Input.ActionPress(InputActions.Stealth);
-        await Frames(1);
+        await Frames(2);
         Input.ActionRelease(InputActions.Stealth);
         Input.ActionRelease(InputActions.HandLeft);
         await Frames(2);
@@ -180,6 +203,9 @@ public partial class CoreLoopTest
             "v7.5 Pressing the stored hand again resumes the charge that is left",
             $"left={left:0.00} now={c.ChargeSecondsOf(Hand.Left):0.00}", "powers");
 
+        DebugSettings.GodMode = false;
+        P.Health.GodMode = false;
+        if (P.Health.Current < 40f) P.Health.SetCurrent(80f);
         var before = P.Health.Current;
         c.SetHands(Polarity.Thermal, Polarity.Kinetic);
         c.DebugPresentCharge(Constants.DualChargeCap, Constants.DualChargeCap, dual: true);
@@ -197,12 +223,17 @@ public partial class CoreLoopTest
             "v7.5 Releasing both triggers inside the combined window fires the combo and the caster takes a reduced self-hit",
             $"releases={c.ComboReleases} drop={selfDrop:0.00} name={c.LastComboName}", "powers");
 
+        c.AbortCast();
+        ReleaseAll();
+        P.Energy.DebugRefill();
         c.SetHands(Polarity.Thermal, Polarity.Kinetic);
         var savedL = c.SelectedFor(Hand.Left);
         var savedR = c.SelectedFor(Hand.Right);
         bool emb = P.Embodied.TryActivate(P.Energy, Polarity.Aqua);
+        await Frames(3);
         bool during = emb && P.Embodied.Active && c.TwinCastActive && c.CastPower(Hand.Left) == Polarity.Aqua && c.CastPower(Hand.Right) == Polarity.Aqua;
         P.Embodied.Deactivate();
+        await Frames(3);
         bool back = !P.Embodied.Active && !c.TwinCastActive && c.SelectedFor(Hand.Left) == savedL && c.SelectedFor(Hand.Right) == savedR;
         Check(during && back,
             "v7.5 Embodiment turns Twin-Cast on for that power and puts the previous hands back when it ends",

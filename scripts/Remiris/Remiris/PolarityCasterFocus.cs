@@ -65,7 +65,12 @@ public partial class PolarityCaster
     bool _embSavedHands;
     public bool EmbodimentAllows(Hand h) => EmbodimentLock is not Polarity only || SelectedFor(h) == only;
     /// <summary>While embodied, both triggers cast and display this power. The hand's saved selection is left in place.</summary>
-    public Polarity CastPower(Hand h) => EmbodimentLock is Polarity only ? only : SelectedFor(h);
+    public Polarity CastPower(Hand h)
+    {
+        if (EmbodimentLock is Polarity only) return only;
+        if (PowerDualActive) return TwinCastPower;
+        return SelectedFor(h);
+    }
 
     public bool ChargeBanked { get; private set; }
     Hand _storeOuter;
@@ -521,8 +526,12 @@ public partial class PolarityCaster
         _left.Falling = _right.Falling = false;
         bool voltAqua = (CastPower(Hand.Left) == Polarity.Electrostatic && CastPower(Hand.Right) == Polarity.Aqua)
                         || (CastPower(Hand.Right) == Polarity.Electrostatic && CastPower(Hand.Left) == Polarity.Aqua);
-        ResolveSingle(_left, _left.ChargeSec > LightMax());
-        ResolveSingle(_right, _right.ChargeSec > LightMax());
+        float leftSec = _left.ChargeSec, rightSec = _right.ChargeSec;
+        ResolveSingle(_left, leftSec > LightMax());
+        ResolveSingle(_right, rightSec > LightMax());
+        LastDual = heavy ? "dph-combo" : "dpl-combo";
+        LastComboName = heavy ? "Combo heavy" : "Combo release";
+        if (PowerDualActive && TwinCastPower == Polarity.Thermal && heavy) LastComboName = "Dragon's Breath";
         if (voltAqua) LastComboName = "Combo release";
         var self = _owner?.GetNodeOrNull<Remiris.Characters.HealthComponent>("HealthComponent");
         float scale = LiveTuning.Get("reaction.self_hit_scale", Constants.SelfHitScale);

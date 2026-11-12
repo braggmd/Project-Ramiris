@@ -105,7 +105,7 @@ public partial class PlayerController
         {
             _dodgeHold += d;
             // Keyboard Q + LMB/RMB is the twin-cast / two-hand chord. Circle + trigger is only a dodge hold.
-            bool keyboard = Input.IsPhysicalKeyPressed(Key.Q) || Input.IsKeyPressed(Key.Q);
+            bool keyboard = _qDown;
             if (keyboard)
             {
                 foreach (var h in new[] { Hand.Left, Hand.Right })
@@ -213,6 +213,10 @@ public partial class PlayerController
     {
         bool intangible = Embodied.Intangible;
         Combat.SetGrip(CurrentGrip, DualWielding);
+        // A loose light remembers which hand started it. Tight grip and an empty owner hand
+        // never reach the line that clears it, so the other hand's trigger would stay ignored.
+        if (_lightOwner is Hand own && (CurrentGrip == Grip.Tight || !HandHasWeapon(own)))
+            _lightOwner = null;
         // context while aiming = cancel the throw
         if (Aiming && ctxPressed) { Aiming = false; _aimCancelled[(int)_aimHand] = true; ThrowCancels++; Post("Throw cancelled"); AudioHooks.Play("ui_close"); }
         foreach (var h in new[] { Hand.Left, Hand.Right })

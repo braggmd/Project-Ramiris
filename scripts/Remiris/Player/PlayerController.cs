@@ -193,6 +193,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     public int PadCycleSign => PadCycleReversed ? -1 : 1;
     readonly HashSet<JoyButton> _joyHeld = new();
     int _padLeft, _padRight, _padDown, _padUp;
+    bool _qDown;
     bool _embChord, _stealthChord, _uiWas, _suppressWheelSelect, _r1Was, _menuChordL, _menuChordR, _ateL3, _ateR3;
     /// <summary>v7.0: seconds left before a lone R1 press is allowed to parry, cancel, block, or stealth. Keyboard Left Ctrl never enters this.</summary>
     float _padChordLeft;
@@ -545,6 +546,8 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
                 else if (jb.ButtonIndex == JoyButton.DpadUp) _padUp++;
             }
         }
+        if (e is InputEventKey key && (key.Keycode == Key.Q || key.PhysicalKeycode == Key.Q) && !key.Echo)
+            _qDown = key.Pressed;
         if (EatShoulderEvent(e) || EatPowerSquare(e)) { GetViewport().SetInputAsHandled(); return; }
         if (DismissF2F3(e)) { GetViewport().SetInputAsHandled(); return; }
         if (e is InputEventMouseMotion pm && Hud?.Picker != null && Hud.Picker.IsOpen)
@@ -1116,9 +1119,12 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
 
     void MaintainEmbodimentHands()
     {
-        if (!_embCastGate || Embodied == null || !Embodied.Active || Caster == null) return;
-        if (Caster.EmbodimentLock == Embodied.Element) return;
-        Caster.ApplyEmbodiment(Embodied.Element, end: false);
+        if (Embodied == null || Caster == null || !Embodied.Active) return;
+        if (!_embCastGate || Caster.EmbodimentLock != Embodied.Element)
+        {
+            _embCastGate = true;
+            Caster.ApplyEmbodiment(Embodied.Element, end: false);
+        }
     }
 
     public void DebugRefill()

@@ -328,15 +328,6 @@ public partial class PolarityCaster : Node
         var s = _hands;
         var other = hand == Hand.Left ? s.Right : s.Left;
         var mine = hand == Hand.Left ? s.Left : s.Right;
-        if (PowerDualActive)
-        {
-            bool dualChanged = _hands.Left != p || _hands.Right != p;
-            _hands = new PowerSet(p, p);
-            if (dualChanged) ClearStoredCharge();
-            Changed();
-            if (!quiet) Announce();
-            return true;
-        }
         if (other == p) other = mine;   // already in the other hand: swap
         _hands = hand == Hand.Left ? new PowerSet(p, other) : new PowerSet(other, p);
         if (before.Left != _hands.Left || before.Right != _hands.Right) ClearStoredCharge();

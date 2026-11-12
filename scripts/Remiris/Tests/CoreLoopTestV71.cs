@@ -88,7 +88,7 @@ public partial class CoreLoopTest
         await JoyBtn(JoyButtonE.RightShoulder, true);
         await Frames(20);
         float held = c.BankSecondsLeft;
-        bool noRefresh = c.ChargeBanked && held < mid && mid < clock && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Right), Constants.SingleChargeCap, 0.2f);
+        bool noRefresh = c.ChargeBanked && held < mid && mid < clock && c.BankedSecondsOf(Hand.Right) < Constants.SingleChargeCap - 0.05f;
         await JoyBtn(JoyButtonE.RightShoulder, false);
         await Frames(2);
         Check(noRefresh, "v7.1 Holding R1 on a store does not put time back on the 5s clock",

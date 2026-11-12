@@ -1157,6 +1157,10 @@ public partial class CoreLoopTest : Node
         Check(sel0 == Polarity.Kinetic && sel1 == Polarity.Kinetic && charging && P.Caster.CastsFired == c0 + 1,
             "v7.4 D-pad down alone does not swap polarities. RT hold/release still casts the empty right hand. G and middle-click still swap", $"R {Elements.Name(sel0)} -> {Elements.Name(sel1)}, charging={charging}");
         P.Caster.ResetSets();
+        if (P.Inventory.LeftHand == null) P.Inventory.LoadDefault();
+        Input.ActionRelease(InputActions.HandLeft);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(2);
         int sw0 = P.Combat.SwingsStarted;
         P.Stamina.Refill();
         await JoyAxis(Godot.JoyAxis.TriggerLeft, 1f); await JoyAxis(Godot.JoyAxis.TriggerLeft, 0f);
@@ -1165,7 +1169,7 @@ public partial class CoreLoopTest : Node
         await JoyButton(Godot.JoyButton.Y, true); await JoyButton(Godot.JoyButton.Y, false);
         bool yAlone = !P.Hud.Inventory.IsOpen;
         Check(P.Combat.SwingsStarted == sw0 + 1 && inv0 == 0 && yAlone, "Pad: LT swings the left-hand weapon; Triangle / Y alone does not open the inventory (v6.2.10, L1 + Triangle does)",
-            $"swings+{P.Combat.SwingsStarted - sw0}, Y alone closed={yAlone}");
+            $"swings+{P.Combat.SwingsStarted - sw0}, Y alone closed={yAlone} L={P.Inventory.LeftHand?.Def.Id} phase={P.Combat.Phase}");
         // remap as data: rebind + reset
         var jumpKey = new InputEventKey { PhysicalKeycode = Key.K };
         InputBindings.Rebind(InputActions.Jump, jumpKey);
@@ -1476,6 +1480,9 @@ public partial class CoreLoopTest : Node
         await SendAction(InputActions.Inventory, true); await SendAction(InputActions.Inventory, false);
         var dummy = _main.GetNode<TrainingDummy>("Dummies/DummyB");
         for (int i = 0; i < 300 && dummy.Health.IsDead; i++) await Frames(1);
+        dummy.Freeze = false;
+        dummy.GlobalPosition = new Vector3(0f, 0f, -3f);
+        dummy.LinearVelocity = Vector3.Zero;
         await Place(new Vector3(0, 0.05f, -1.55f), 0f, 20);
         P.Stamina.Refill();
         float d0 = dummy.Health.Current;
@@ -1505,6 +1512,9 @@ public partial class CoreLoopTest : Node
         if (tight && inv.HandWith(weaponId) is { } slot) inv.TwoHand(slot);
         for (int i = 0; i < 300 && dummy.Health.IsDead; i++) await Frames(1);
         dummy.Health.Heal(1000f);
+        dummy.Freeze = false;
+        dummy.GlobalPosition = new Vector3(0f, 0f, -3f);
+        dummy.LinearVelocity = Vector3.Zero;
         await Place(new Vector3(0, 0.05f, -1.55f), 0f, 15);
         await Frames(25);
         P.Stamina.Refill();
