@@ -1067,7 +1067,7 @@ public partial class CoreLoopTest : Node
         P.Stamina.Refill(); P.Energy.DebugRefill();
         await Tap(InputActions.HandRight); await Frames(80);
         bool looseSwing = P.Combat.SwingsStarted == sw0 + 1 && P.Caster.CastsFired == casts0 && inv.LeftHand == null && !inv.TwoHandedEquipped;
-        Input.ActionPress(InputActions.Dodge); await Frames(3); await Tap(InputActions.HandRight, 2); await Frames(2); Input.ActionRelease(InputActions.Dodge); await Frames(30);
+        Input.ActionPress(InputActions.HandRight); await Frames(2); Input.ActionPress(InputActions.Use); await Frames(2); Input.ActionRelease(InputActions.Use); Input.ActionRelease(InputActions.HandRight); await Frames(30);
         bool tight = inv.TwoHandedEquipped && P.Combat.Grip == Grip.Tight;
         sw0 = P.Combat.SwingsStarted;
         await Tap(InputActions.HandLeft); await Frames(80);

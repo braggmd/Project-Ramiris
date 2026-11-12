@@ -434,7 +434,8 @@ public partial class RemirisHud : CanvasLayer
                 focus ? Elements.Name(el).Substring(0, 1) : item != null ? "W" : "-");
             bool two = _p.Inventory?.TwoHandedEquipped == true;
             string what = item == null ? (focus ? "power" : "(empty)") : item.Def.Name + (two && item.Def.Category == Remiris.Items.ItemCategory.Weapon ? " (2H)" : "") + (item.Count > 1 ? $" x{item.Count}" : "");
-            _handLabels[i].Text = $"{(h == Hand.Left ? "LEFT  " : "RIGHT  ")}{_p.Prompt(PlayerController.ActionOf(h))}\n{what}\n{_p.HandActionText(h)}";
+            string tc = _p.Caster != null && _p.Caster.TwinCastActive ? "  TC" : _p.Inventory.TwoHandedEquipped ? "  2H" : "";
+            _handLabels[i].Text = $"{(h == Hand.Left ? "LEFT  " : "RIGHT  ")}{_p.Prompt(PlayerController.ActionOf(h))}{tc}\n{what}\n{_p.HandActionText(h)}";
             _handLabels[i].Modulate = focus ? PolarityVisuals.Color(el).Lightened(0.35f) : Colors.White;
         }
         if (c.LastDual.Length > 0 && _p.LastMessageAge < 0.05f) { }

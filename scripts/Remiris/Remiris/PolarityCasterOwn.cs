@@ -275,6 +275,96 @@ public partial class PolarityCaster
             : $"FROST BURST r {radius:0.0} m on {n} (provisional, cost {c.Cost:0.0})");
     }
 
+    public bool LastRamWall { get; private set; }
+    public bool WellActive => _wells.Count > 0;
+    public float WellSeconds => _wells.Count == 0 ? 0f : _wells[0].Left;
+    readonly System.Collections.Generic.List<(Vector3 At, float Left, float Radius)> _wells = new();
+
+    void ThrumRam(Ctx c)
+    {
+        float reach = LiveTuning.Get("thrum.tc_ram", Constants.ThrumTcRam);
+        var from = CircleCenter(PowerDualHand);
+        var dir = c.Dir.LengthSquared() > 0.01f ? new Vector3(c.Dir.X, 0f, c.Dir.Z) : -_owner.GlobalBasis.Z;
+        if (dir.LengthSquared() < 0.01f) dir = Vector3.Forward;
+        dir = dir.Normalized();
+        var to = from + dir * reach;
+        LastRamWall = false;
+        var space = _owner.GetWorld3D()?.DirectSpaceState;
+        if (space != null)
+        {
+            var q = PhysicsRayQueryParameters3D.Create(from + Vector3.Up, to + Vector3.Up);
+            if (_owner is CollisionObject3D body) q.Exclude = new Godot.Collections.Array<Rid> { body.GetRid() };
+            var hit = space.IntersectRay(q);
+            if (hit.Count > 0 && hit["collider"].AsGodotObject() is StaticBody3D)
+            {
+                to = (Vector3)hit["position"];
+                LastRamWall = true;
+            }
+        }
+        int n = 0;
+        foreach (var host in StatusHost.All.ToArray())
+        {
+            if (!GodotObject.IsInstanceValid(host) || host.Body == null || host.Body == _owner) continue;
+            if (DistanceToSegment(host.Body.GlobalPosition, from, to) > 1.4f) continue;
+            if (host.Body is CharacterBody3D actor) actor.Velocity += dir * 14f;
+            var hp = HealthComponent.FindOn(host.Body);
+            if (hp != null && !hp.IsDead && !host.IsAlly)
+            {
+                float dmg = ScalePower(18f);
+                if (LastRamWall && host.Body.GlobalPosition.DistanceTo(to) < 1.6f) dmg *= 1.5f;
+                hp.Damage(dmg, _owner, Remiris.Characters.DamageKind.Force);
+            }
+            n++;
+        }
+        LastComboName = "Thrum ram";
+        LastComboRadius = reach;
+        Say($"THRUM RAM {reach:0.0} m wall={LastRamWall} n={n}");
+    }
+
+    void DrawTwinPull(Ctx c)
+    {
+        float reach = LiveTuning.Get("draw.tc_pull", Constants.DrawTcPull);
+        int n = 0;
+        foreach (var host in StatusHost.All.ToArray())
+        {
+            if (!GodotObject.IsInstanceValid(host) || host.Body == null || host.Body == _owner) continue;
+            var delta = c.End - host.Body.GlobalPosition;
+            if (delta.Length() > reach) continue;
+            if (host.Body is CharacterBody3D actor) actor.Velocity += delta.Normalized() * 6f;
+            n++;
+        }
+        LastComboName = "Draw pull";
+        LastComboRadius = reach;
+        Say($"DRAW TWIN PULL {reach:0.0} m on {n}");
+    }
+
+    void DrawWell(Ctx c)
+    {
+        float life = LiveTuning.Get("draw.tc_well_seconds", Constants.DrawTcWellSeconds);
+        _wells.Add((c.End, life, 6f));
+        LastComboName = "Gravity well";
+        LastComboRadius = 6f;
+        Say($"GRAVITY WELL {life:0.0} s");
+    }
+
+    void TickWells(float d)
+    {
+        for (int i = _wells.Count - 1; i >= 0; i--)
+        {
+            var w = _wells[i];
+            w.Left -= d;
+            foreach (var host in StatusHost.All.ToArray())
+            {
+                if (!GodotObject.IsInstanceValid(host) || host.Body == null || host.Body == _owner) continue;
+                var delta = w.At - host.Body.GlobalPosition;
+                if (delta.Length() > w.Radius || delta.LengthSquared() < 0.04f) continue;
+                if (host.Body is CharacterBody3D actor) actor.Velocity += delta.Normalized() * 7f;
+            }
+            if (w.Left <= 0f) _wells.RemoveAt(i);
+            else _wells[i] = w;
+        }
+    }
+
     void ThrumArea(Ctx c, bool heavy)
     {
         float radius = LiveTuning.Get(heavy ? "thrum.shock_radius" : "thrum.pulse_radius", heavy ? Constants.ThrumShockRadius : Constants.ThrumPulseRadius);
@@ -449,8 +539,6 @@ public partial class PolarityCaster
     void TickPyre(float d, bool leftHeld, bool rightHeld)
     {
         if (!leftHeld && !rightHeld) _flameSpent = false;
-        // A second trigger turns a thrower back into a dual charge. The jet must not keep running.
-        if (_flameOn && leftHeld && rightHeld) StopFlame();
         ShowFireball(Hand.Left, leftHeld);
         ShowFireball(Hand.Right, rightHeld);
         if (_flameOn) TickFlame(d, _flameHand == Hand.Left ? leftHeld : rightHeld);
@@ -607,6 +695,7 @@ public partial class PolarityCaster
                 else if (host.Profile.Flammable) host.Apply(StatusIds.HeatWrite);
             }
             LastTarget = host.Body;
+            if (FlavorActive && LastFlavor == Polarity.Kinetic) host.AbsorbCold(0.4f, 1f);
         }
     }
 

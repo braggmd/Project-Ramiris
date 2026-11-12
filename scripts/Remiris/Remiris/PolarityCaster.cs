@@ -358,35 +358,40 @@ public partial class PolarityCaster : Node
         return true;
     }
 
-    /// <summary>Both hands show one power. No embodiment buff, cost, or timer. Toggle again restores the previous pair.</summary>
+    /// <summary>Twin-Cast. The slots stay as they were. Both hands cast <see cref="TwinCastPower"/>.</summary>
     public bool PowerDualActive { get; private set; }
+    public bool TwinCastActive => PowerDualActive;
     public Hand PowerDualHand { get; private set; }
+    public Hand TwinCastHand => PowerDualHand;
+    public Polarity TwinCastPower { get; private set; }
     Polarity _powerDualLeft, _powerDualRight;
+    bool _tcBeforeEmbodiment;
+    bool _tcEmbodied;
 
     public bool TogglePowerDual(Hand hand)
     {
+        if (EmbodimentLock != null) return false;
         if (IsCharging) CancelCharge();
+        var power = SelectedFor(hand);
         if (PowerDualActive)
         {
-            EndPowerDual();
+            if (hand == PowerDualHand) { EndPowerDual(); return true; }
+            PowerDualHand = hand;
+            TwinCastPower = power;
             return true;
         }
         _powerDualLeft = SelectedFor(Hand.Left);
         _powerDualRight = SelectedFor(Hand.Right);
-        var power = SelectedFor(hand);
         PowerDualHand = hand;
+        TwinCastPower = power;
         PowerDualActive = true;
-        SetHands(power, power);
         return true;
     }
 
     public void EndPowerDual()
     {
-        if (!PowerDualActive) return;
-        var left = _powerDualLeft;
-        var right = _powerDualRight;
+        if (!PowerDualActive || _tcEmbodied) return;
         PowerDualActive = false;
-        SetHands(left, right);
     }
 
     /// <summary>
@@ -397,7 +402,7 @@ public partial class PolarityCaster : Node
 
     public float ScalePower(float dmg)
     {
-        if (SelectedFor(Hand.Left) != SelectedFor(Hand.Right)) return dmg;
+        if (!PowerDualActive && SelectedFor(Hand.Left) != SelectedFor(Hand.Right)) return dmg;
         return dmg * LiveTuning.Get("power.dual_damage", Constants.DualPowerDamage);
     }
 
@@ -453,6 +458,7 @@ public partial class PolarityCaster : Node
         FocusTick(d, leftHeld, rightHeld);
         TickAqua(d, leftHeld, rightHeld);
         TickPyre(d, leftHeld, rightHeld);
+        TickWells(d);
         TickVolt(d, leftHeld, rightHeld);
         TickDrawHold(d);
         RefreshCircleFill();
@@ -647,7 +653,7 @@ public partial class PolarityCaster : Node
                 : h.Charge;
             h.Seal.SetPolarity(el);
             h.Seal.SetState(0.08f + 0.92f * frac, frac, _energy.State);
-            h.Seal.SetFade(stored ? pulse : 1f);
+            h.Seal.SetFade(stored ? pulse * (ChargeBanked ? StoreFraction : 1f) : 1f);
             // No focus stave on a store. That stave is the live focus. The dashed ring is the store.
             h.Seal.SetFocusMark(Remiris.UI.CastMarkArt.For(el, FocusStateFor(h.Hand)), false);
             // The star is this hand's charge. It finishes when the bar does, including a stored full ring.
@@ -680,7 +686,7 @@ public partial class PolarityCaster : Node
         float cap = (l && r) ? CapDual() * 2f : CapSingle();
         float seconds = (l && r) ? secL + secR : l ? secL : r ? secR : 0f;
         float read = GroundReadability(cap <= 0f ? 0f : seconds / cap);
-        if (storedGround) read *= pulse;
+        if (storedGround) read *= pulse * (ChargeBanked ? StoreFraction : 1f);
         bool ground = (l || r) && read > 0.001f;
         ChargeSeal.Visible = ground;
         SecondaryChargeSeal.Visible = ground && l && r;

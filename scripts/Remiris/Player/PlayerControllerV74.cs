@@ -38,15 +38,13 @@ public partial class PlayerController
         => MenuOpen || PauseOpen || Remiris.Tuning.TuningStation.Active != null || Remiris.Debugging.TestRoomPanel.IsOpen
            || GetViewport()?.GuiGetFocusOwner() is LineEdit or TextEdit;
 
-    /// <summary>Physics. Down alone does nothing. A fresh single shoulder edge toggles that hand.</summary>
+    /// <summary>Physics. Down alone does nothing. Down plus a shoulder does not two-hand.</summary>
     public void GripModTick(ref bool ctxPressed, ref bool ctxHeld, ref bool completeL, ref bool completeR)
     {
         bool down = JoyDown(JoyButton.DpadDown);
         bool blocked = MenuBlocksDown();
         bool l1 = JoyDown(JoyButton.LeftShoulder);
         bool r1 = JoyDown(JoyButton.RightShoulder);
-        bool l1Edge = l1 && !_l1Was;
-        bool r1Edge = r1 && !_r1WasGrip;
         DownMod = down && !blocked;
         if (DownMod)
         {
@@ -59,9 +57,6 @@ public partial class PlayerController
             _suppressWheelSelect = true;
             if (Hud?.Picker != null && Hud.Picker.IsOpen) Hud.Picker.Close();
             if (Hud?.Hotkeys != null && Hud.Hotkeys.IsOpen) Hud.Hotkeys.Close();
-            bool both = l1 && r1;
-            if (_downWas && !both && l1Edge) TwoHandToggle(Hand.Left);
-            else if (_downWas && !both && r1Edge) TwoHandToggle(Hand.Right);
             if (l1) _swallowL1 = true;
             if (r1) _swallowR1 = true;
         }

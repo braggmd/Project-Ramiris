@@ -12,7 +12,7 @@ namespace Remiris.Field;
 /// </summary>
 public static class CastMap
 {
-    public enum Slot { SingleLight, SingleHeavy, DualLight, DualHeavy }
+    public enum Slot { SingleLight, SingleHeavy, DualLight, DualHeavy, DplCombo, DphCombo, EmbodimentUltimate }
 
     public enum Effect
     {
@@ -58,12 +58,14 @@ public static class CastMap
         RailGun,
         /// <summary>NEW provisional Thrum dual light. Own outward pulse. Not the Draw pair collapse.</summary>
         ThrumPulse,
-        /// <summary>NEW provisional Thrum dual heavy. Stronger own shockwave.</summary>
+        /// <summary>TODO v7.5: Thrum's own SPH and non-TC DPL/DPH are still open. This shockwave stays until Oriid replaces it. Twin-Cast heavy is the ram, not this.</summary>
         ThrumShock,
     }
 
     public static Effect For(Polarity power, Slot slot)
     {
+        // Combo and ultimate slots stay empty until a reaction table fills them. They must not fall through to DPH.
+        if (slot is Slot.DplCombo or Slot.DphCombo or Slot.EmbodimentUltimate) return Effect.Pending;
         if (power == Polarity.Luminous)
         {
             return slot switch

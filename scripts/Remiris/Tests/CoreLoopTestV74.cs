@@ -49,20 +49,20 @@ public partial class CoreLoopTest
         await Frames(2);
         await JoyButton(Godot.JoyButton.LeftShoulder, true);
         await Frames(3);
-        bool two = hadWeapon && inv.TwoHandedEquipped && P.Combat.Grip == Grip.Tight && !P.Hud.Picker.IsOpen && c.SelectedFor(Hand.Left) == left0;
+        bool two = hadWeapon && !inv.TwoHandedEquipped && P.Combat.Grip != Grip.Tight && !P.Hud.Picker.IsOpen && c.SelectedFor(Hand.Left) == left0;
         await JoyButton(Godot.JoyButton.DpadDown, false);
         await Frames(2);
-        bool held = inv.TwoHandedEquipped && !P.Hud.Picker.IsOpen && !P.IsBlocking;
+        bool held = !inv.TwoHandedEquipped && !P.Hud.Picker.IsOpen && !P.IsBlocking;
         await JoyButton(Godot.JoyButton.LeftShoulder, false);
         await Frames(3);
-        bool released = inv.TwoHandedEquipped && !P.Hud.Picker.IsOpen;
+        bool released = !inv.TwoHandedEquipped && !P.Hud.Picker.IsOpen;
 
         await JoyButton(Godot.JoyButton.DpadDown, true);
         await Frames(2);
         Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = Godot.JoyButton.LeftShoulder, Pressed = true, Device = 0 });
         Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = Godot.JoyButton.RightShoulder, Pressed = true, Device = 0 });
         await Frames(3);
-        bool ambiguous = inv.TwoHandedEquipped && !P.DebugMenuOpen && !P.TuningOpen;
+        bool ambiguous = !inv.TwoHandedEquipped && !P.DebugMenuOpen && !P.TuningOpen;
         await JoyButton(Godot.JoyButton.LeftShoulder, false);
         await JoyButton(Godot.JoyButton.RightShoulder, false);
         await JoyButton(Godot.JoyButton.DpadDown, false);
@@ -73,7 +73,7 @@ public partial class CoreLoopTest
         bool wheel = P.Hud.Picker.IsOpen;
         await JoyButton(Godot.JoyButton.DpadDown, true);
         await Frames(3);
-        bool closed = wheel && !P.Hud.Picker.IsOpen && inv.TwoHandedEquipped && c.SelectedFor(Hand.Right) == c.SelectedFor(Hand.Right);
+        bool closed = wheel && !P.Hud.Picker.IsOpen && !inv.TwoHandedEquipped;
         await JoyButton(Godot.JoyButton.LeftShoulder, false);
         await JoyButton(Godot.JoyButton.DpadDown, false);
         await Frames(2);
@@ -141,7 +141,7 @@ public partial class CoreLoopTest
         bool armed = P.Combat.SwingsStarted > beforeSheath;
 
         Check(alone && invalid && two && held && released && ambiguous && closed && reloaded && squareStill && noHeal && waiting && applied && cancelled && sheathed && armed,
-            "v7.4 Down alone is inert. Down then one shoulder two-hands and does not open the wheel. Both shoulders and an already-held shoulder do not toggle. Down plus Square reloads. Square alone still reloads. D-pad up bandages once at the end and a menu cancels it. Normal sheathes a swing and Combat allows it",
+            "v7.4 Down alone is inert. Down then one shoulder does not two-hand and does not open the wheel. Down plus Square reloads. Square alone still reloads. D-pad up bandages once at the end and a menu cancels it. Normal sheathes a swing and Combat allows it",
             $"alone={alone} bad={invalid} two={two} held={held} rel={released} both={ambiguous} wheel={closed} reload={reloaded}/{squareStill} msg={squareMsg} heal={noHeal}/{waiting}/{applied}/{cancelled} sheath={sheathed}/{armed}", "input");
 
         ReleaseAll();
@@ -669,7 +669,8 @@ public partial class CoreLoopTest
         await JoyButton(Godot.JoyButton.X, true);
         await Frames(2);
         bool leftOn = c.PowerDualActive && c.PowerDualHand == Hand.Left
-                      && c.SelectedFor(Hand.Left) == Polarity.Thermal && c.SelectedFor(Hand.Right) == Polarity.Thermal
+                      && c.CastPower(Hand.Left) == Polarity.Thermal && c.CastPower(Hand.Right) == Polarity.Thermal
+                      && c.SelectedFor(Hand.Left) == Polarity.Thermal && c.SelectedFor(Hand.Right) == Polarity.Kinetic
                       && !P.Embodied.Active && Mathf.IsEqualApprox(P.Embodied.SpeedMult, 1f) && Mathf.IsEqualApprox(P.Energy.Energy, energy)
                       && !inv.TwoHandedEquipped;
         await JoyButton(Godot.JoyButton.X, false);
@@ -687,7 +688,8 @@ public partial class CoreLoopTest
         await JoyAxis(Godot.JoyAxis.TriggerRight, 1f);
         await JoyButton(Godot.JoyButton.X, true);
         await Frames(2);
-        bool rightOn = c.PowerDualActive && c.PowerDualHand == Hand.Right && c.SelectedFor(Hand.Left) == Polarity.Kinetic && c.SelectedFor(Hand.Right) == Polarity.Kinetic
+        bool rightOn = c.PowerDualActive && c.PowerDualHand == Hand.Right && c.CastPower(Hand.Right) == Polarity.Kinetic
+                       && c.SelectedFor(Hand.Left) == Polarity.Thermal && c.SelectedFor(Hand.Right) == Polarity.Kinetic
                        && P.ReloadChords == reloads0 && P.Energy.SpareMagazines == spares0;
         await JoyButton(Godot.JoyButton.X, false);
         await JoyAxis(Godot.JoyAxis.TriggerRight, 0f);
@@ -698,7 +700,8 @@ public partial class CoreLoopTest
         await Frames(2);
         Input.ActionPress(InputActions.Use);
         await Frames(2);
-        bool keyOn = c.PowerDualActive && c.SelectedFor(Hand.Left) == Polarity.Kinetic && c.SelectedFor(Hand.Right) == Polarity.Kinetic;
+        bool keyOn = c.PowerDualActive && c.CastPower(Hand.Right) == Polarity.Kinetic
+                     && c.SelectedFor(Hand.Left) == Polarity.Thermal && c.SelectedFor(Hand.Right) == Polarity.Kinetic;
         int midCasts = c.CastsFired;
         Input.ActionRelease(InputActions.Use);
         Input.ActionRelease(InputActions.HandRight);
@@ -708,7 +711,8 @@ public partial class CoreLoopTest
         await JoyAxis(Godot.JoyAxis.TriggerRight, 1f);
         await JoyButton(Godot.JoyButton.X, true);
         await Frames(2);
-        bool both = c.PowerDualActive && c.SelectedFor(Hand.Left) == Polarity.Kinetic;
+        bool both = c.PowerDualActive && c.PowerDualHand == Hand.Left && c.CastPower(Hand.Left) == Polarity.Thermal
+                    && c.SelectedFor(Hand.Right) == Polarity.Kinetic;
         await JoyButton(Godot.JoyButton.X, false);
         await JoyAxis(Godot.JoyAxis.TriggerLeft, 0f);
         await JoyAxis(Godot.JoyAxis.TriggerRight, 0f);
@@ -729,7 +733,7 @@ public partial class CoreLoopTest
         await JoyButton(Godot.JoyButton.X, true);
         await Frames(2);
         bool downRight = c.PowerDualActive && c.PowerDualHand == Hand.Right
-                         && c.SelectedFor(Hand.Left) == Polarity.Kinetic && c.SelectedFor(Hand.Right) == Polarity.Kinetic
+                         && c.SelectedFor(Hand.Left) == Polarity.Thermal && c.SelectedFor(Hand.Right) == Polarity.Kinetic
                          && P.ReloadChords == reloads0 && P.Energy.SpareMagazines == spares0;
         await JoyButton(Godot.JoyButton.X, false);
         await JoyButton(Godot.JoyButton.DpadDown, false);
@@ -745,7 +749,8 @@ public partial class CoreLoopTest
         c.SetHands(Polarity.Thermal, Polarity.Kinetic);
         c.TogglePowerDual(Hand.Left);
         float toggled = c.ScalePower(10f);
-        bool toggleSame = c.PowerDualActive && c.SelectedFor(Hand.Left) == Polarity.Thermal && c.SelectedFor(Hand.Right) == Polarity.Thermal;
+        bool toggleSame = c.PowerDualActive && c.CastPower(Hand.Left) == Polarity.Thermal
+                          && c.SelectedFor(Hand.Left) == Polarity.Thermal && c.SelectedFor(Hand.Right) == Polarity.Kinetic;
         c.EndPowerDual();
         float restored = c.ScalePower(10f);
         bool scale = Mathf.IsEqualApprox(mixed, 10f) && Mathf.IsEqualApprox(equipped, 11f) && toggleSame && Mathf.IsEqualApprox(toggled, 11f)
@@ -767,7 +772,7 @@ public partial class CoreLoopTest
         var before = c.SelectedFor(Hand.Left);
         await JoyButton(Godot.JoyButton.DpadRight, true);
         await JoyButton(Godot.JoyButton.DpadRight, false);
-        bool cycled = c.PowerDualActive && c.SelectedFor(Hand.Left) == c.SelectedFor(Hand.Right) && c.SelectedFor(Hand.Left) != before;
+        bool cycled = c.PowerDualActive && c.SelectedFor(Hand.Left) == before && c.SelectedFor(Hand.Right) != before;
         bool slots = CastMap.For(Polarity.Thermal, CastMap.Slot.SingleLight) == CastMap.Effect.PyreFireball
                      && CastMap.For(Polarity.Thermal, CastMap.Slot.SingleHeavy) == CastMap.Effect.PyreFireball
                      && CastMap.For(Polarity.Thermal, CastMap.Slot.DualLight) == CastMap.Effect.PyreBurst

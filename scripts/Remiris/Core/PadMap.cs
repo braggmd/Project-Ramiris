@@ -15,11 +15,11 @@ namespace Remiris.Core;
 ///   Crouch   = double tap RB; prone = double tap RB and HOLD the second tap. No Offense / Defense toggle (hold RB = block).
 /// v6.2.10 (chords are read in the player, not as solo InputMap buttons, so a modifier does not also fire the other action):
 ///   D-pad left = cycle the left hand's power. D-pad right = cycle the right hand's power.
-///   D-pad down = polarity swap + reverse each hand's cycle until pressed again
-///   D-pad up = install a spare magazine (the reload half of Use). Not pickup, and not R1.
-///   L2 + Square copies the left hand's power into both. R2 + Square does the right hand. Again restores the previous pair.
-///   Keyboard: hold LMB or RMB, then E. While either trigger is held, Square does not reload, pick up, or use, even with D-pad Down held.
-///   D-pad Down + Square installs a magazine only when neither trigger is held. Hold Circle/Q + a trigger stays the weapon two-hand.
+///   D-pad down alone does nothing. It is not a polarity swap.
+///   D-pad up is the bandage heal. It does not install a magazine.
+///   L2 or R2 + Square twin-casts that hand's power, or two-hands that hand's weapon. The same combo undoes it. The other hand's combo switches.
+///   Keyboard: hold Q, then LMB or RMB. While either trigger is held, Square does not reload, pick up, or use.
+///   D-pad Down + Square installs a magazine only when neither trigger is held. Circle + trigger does not two-hand.
 ///   Triangle / Y alone = unbound
 ///   L1 + Triangle, only while the power wheel is held open = inventory
 ///   R1 + Triangle = embodiment toggle
@@ -37,7 +37,7 @@ public static class PadMap
         [InputActions.Stealth]        = new[] { JoyButton.RightShoulder },
         [InputActions.LockOn]         = new[] { JoyButton.RightStick },
         [InputActions.Duck]           = new JoyButton[0],
-        // v7.1: D-pad up is read in the player as magazine install, not this toggle. The hotkey wheel stays on Z.
+        // v7.5: D-pad up is the bandage heal. It does not install a magazine. The hotkey wheel stays on Z.
         [InputActions.HotkeyWheelToggle] = new JoyButton[0],
         // Select / Back (4) and View / Share (Misc1). Start stays pause.
         [InputActions.Manager] = new[] { JoyButton.Back, JoyButton.Misc1 },

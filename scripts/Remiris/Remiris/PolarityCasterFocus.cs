@@ -22,6 +22,14 @@ public partial class PolarityCaster
     CastMap.Slot _effectSlot;
     public bool Hovering { get; private set; }
     public int PendingCasts { get; private set; }
+    public int ComboReleases { get; private set; }
+    public int UltimateCasts { get; private set; }
+    public int FlavorCasts { get; private set; }
+    public Polarity LastFlavor { get; private set; }
+    public float FlavorUntil { get; private set; }
+    public Vector3 LastConverge { get; private set; }
+    public bool FlavorActive => _clock < FlavorUntil;
+    bool _ultimateFired;
     public bool LastDistinctHeavyPending { get; private set; }
     public bool LastDualFull { get; private set; }
     public float LastPooledSeconds { get; private set; }
@@ -64,9 +72,11 @@ public partial class PolarityCaster
     bool _storeOuterKnown;
     /// <summary>Seconds left in the store. Holding R1 does not put time back on this.</summary>
     public float BankSecondsLeft { get; private set; }
-    /// <summary>True after the 5s hold, while the stored Ramiri charge is decaying. Not a live focus.</summary>
+    /// <summary>True while a stored charge is on the v7.5 decay curve.</summary>
     public bool RamiriDraining { get; private set; }
     float _ramiriSnapL, _ramiriSnapR, _ramiriDrainT;
+    /// <summary>1 at the moment of the store, 0.75 after the slow drain, 0 at about 3.5 s.</summary>
+    public float StoreFraction { get; private set; } = 1f;
 
     /// <summary>Seconds kept for this hand by an R1 store. 0 if that hand was not part of a full store.</summary>
     public float BankedSecondsOf(Hand h) => H(h).BankedSec;
@@ -75,39 +85,51 @@ public partial class PolarityCaster
     /// True only for a full single (that hand at 3s, the other idle) or a full dual (both hands at 4s).
     /// A shorter charge is not stored. How the store is used is not decided. It lasts <see cref="Constants.ChargeBankSeconds"/>.
     /// </summary>
-    public bool ChargePoolFull
+    float StoreThreshold() => LiveTuning.Get("cast.store_threshold", Constants.StoreThreshold);
+
+    bool OverStore(HandState h)
     {
-        get
-        {
-            const float eps = 0.02f;
-            bool l = _left.Charging && _left.ChargeSec > eps;
-            bool r = _right.Charging && _right.ChargeSec > eps;
-            // A touch that has not crossed the recognition window is not the other half of a dual.
-            // It must not turn a full single into a failed bank (R1 would then clear it).
-            bool lIn = l && (_dualFocus || _left.PressAge > Tap());
-            bool rIn = r && (_dualFocus || _right.PressAge > Tap());
-            if (lIn && rIn)
-                return _left.ChargeSec >= CapDual() - eps && _right.ChargeSec >= CapDual() - eps;
-            if (l && !rIn && _left.ChargeSec >= CapSingle() - eps) return true;
-            if (r && !lIn && _right.ChargeSec >= CapSingle() - eps) return true;
-            return false;
-        }
+        if (h.ChargeSec <= 0.02f) return false;
+        float cap = _dualFocus ? CapDual() : CapSingle();
+        if (cap <= 0.01f) return false;
+        return h.ChargeSec / cap > StoreThreshold() + 0.001f;
+    }
+
+    /// <summary>True when a live hand is over the store threshold. At or below 50% does not store.</summary>
+    public bool ChargePoolFull => OverStore(_left) || OverStore(_right);
+
+    /// <summary>1 at the store, then the slow 25% loss, then the fast curve to 0.</summary>
+    public static float StoreRemain(float age)
+    {
+        float slow = Mathf.Max(0.05f, LiveTuning.Get("cast.store_slow_seconds", Constants.StoreSlowSeconds));
+        float fast = Mathf.Max(0.05f, LiveTuning.Get("cast.store_fast_seconds", Constants.StoreFastSeconds));
+        float loss = Mathf.Clamp(LiveTuning.Get("cast.store_slow_loss", Constants.StoreSlowLoss), 0.05f, 0.95f);
+        if (age <= 0f) return 1f;
+        if (age < slow) return 1f - loss * (age / slow);
+        float u = Mathf.Clamp((age - slow) / fast, 0f, 1f);
+        return Mathf.Lerp(1f - loss, 0f, u * u);
     }
 
     /// <summary>
-    /// Stop the live focus without casting and keep each hand's seconds.
-    /// Does nothing when the pool is not full. Menus and death still use <see cref="CancelCharge"/>, which clears the store.
+    /// Each hand over 50% is stored. A hand at or below 50% is dropped. Nothing is stored when every live hand is at or below 50%.
     /// </summary>
     public bool TryBankFullCharge()
     {
-        if (!ChargePoolFull) return false;
+        bool l = OverStore(_left), r = OverStore(_right);
+        if (!l && !r) return false;
         if (_left.ChargeStart < _right.ChargeStart - 0.0001f) { _storeOuter = Hand.Left; _storeOuterKnown = true; }
         else if (_right.ChargeStart < _left.ChargeStart - 0.0001f) { _storeOuter = Hand.Right; _storeOuterKnown = true; }
         else _storeOuterKnown = false;
-        _left.BankedSec = _left.ChargeSec;
-        _right.BankedSec = _right.ChargeSec;
-        ChargeBanked = _left.BankedSec > 0.02f || _right.BankedSec > 0.02f;
-        BankSecondsLeft = Constants.ChargeBankSeconds;
+        _ramiriSnapL = l ? _left.ChargeSec : 0f;
+        _ramiriSnapR = r ? _right.ChargeSec : 0f;
+        _left.BankedSec = _ramiriSnapL;
+        _right.BankedSec = _ramiriSnapR;
+        ChargeBanked = true;
+        RamiriDraining = true;
+        _ramiriDrainT = 0f;
+        StoreFraction = 1f;
+        BankSecondsLeft = LiveTuning.Get("cast.store_slow_seconds", Constants.StoreSlowSeconds)
+                          + LiveTuning.Get("cast.store_fast_seconds", Constants.StoreFastSeconds);
         FocusAbort();
         EndChannel();
         _sustainLatched = false;
@@ -118,7 +140,7 @@ public partial class PolarityCaster
         _left.Charge = _right.Charge = 0f;
         _left.ChargeSec = _right.ChargeSec = 0f;
         _left.PressAge = _right.PressAge = 0f;
-        LastCastNote = "full charge stored";
+        LastCastNote = "charge stored";
         LastComboName = "";
         return true;
     }
@@ -154,6 +176,11 @@ public partial class PolarityCaster
             EmbodimentLock = null;
             DropLive(_left);
             DropLive(_right);
+            if (_tcEmbodied)
+            {
+                _tcEmbodied = false;
+                PowerDualActive = _tcBeforeEmbodiment;
+            }
             if (_embSavedHands)
             {
                 _embSavedHands = false;
@@ -167,9 +194,14 @@ public partial class PolarityCaster
             _embSavedLeft = SelectedFor(Hand.Left);
             _embSavedRight = SelectedFor(Hand.Right);
             _embSavedHands = true;
+            _tcBeforeEmbodiment = PowerDualActive;
         }
         EmbodimentLock = shown;
         EmbodimentLockOnly(shown);
+        TwinCastPower = shown;
+        PowerDualHand = Hand.Right;
+        PowerDualActive = true;
+        _tcEmbodied = true;
     }
 
     /// <summary>The hand's power from before embodiment. Unchanged when the embodied power is cycled.</summary>
@@ -231,27 +263,19 @@ public partial class PolarityCaster
     void TickBank(float d)
     {
         if (!ChargeBanked) return;
-        if (!RamiriDraining)
-        {
-            BankSecondsLeft -= d;
-            if (BankSecondsLeft > 0f) return;
-            d = -BankSecondsLeft;
-            BankSecondsLeft = 0f;
-            RamiriDraining = true;
-            _ramiriSnapL = _left.BankedSec;
-            _ramiriSnapR = _right.BankedSec;
-            _ramiriDrainT = 0f;
-        }
-        float dur = Mathf.Max(0.05f, LiveTuning.Get("cast.ramiri_drain_seconds", Constants.RamiriDrainSeconds));
         _ramiriDrainT += d;
-        float remain = Mathf.Clamp(1f - _ramiriDrainT / dur, 0f, 1f);
-        _left.BankedSec = _ramiriSnapL * remain;
-        _right.BankedSec = _ramiriSnapR * remain;
-        if (remain > 0f) return;
+        StoreFraction = StoreRemain(_ramiriDrainT);
+        _left.BankedSec = _ramiriSnapL * StoreFraction;
+        _right.BankedSec = _ramiriSnapR * StoreFraction;
+        float total = LiveTuning.Get("cast.store_slow_seconds", Constants.StoreSlowSeconds)
+                      + LiveTuning.Get("cast.store_fast_seconds", Constants.StoreFastSeconds);
+        BankSecondsLeft = Mathf.Max(0f, total - _ramiriDrainT);
+        if (StoreFraction > 0.001f) return;
         _left.BankedSec = _right.BankedSec = 0f;
         ChargeBanked = false;
         RamiriDraining = false;
         _ramiriDrainT = 0f;
+        StoreFraction = 0f;
         _storeOuterKnown = false;
         LastCastNote = "Ramiri charge drained";
         Say("Charge drained");
@@ -296,7 +320,7 @@ public partial class PolarityCaster
         bool both = _left.WasDown && _right.WasDown;
         if (DualStore() && both && _left.PressAge > Tap() && _right.PressAge > Tap())
             ResumeStoredDual();
-        if (both && _left.PressAge > Tap() && _right.PressAge > Tap())
+        if (both && _left.PressAge > Tap() && _right.PressAge > Tap() && !_flameOn)
             _dualFocus = true;
 
         // The release frame does not add time. A hand let go as it crosses the recognition window
@@ -322,7 +346,7 @@ public partial class PolarityCaster
         if (_together > 0f)
         {
             var other = Other(_pendingRel);
-            if (other.Falling || !other.WasDown) { CancelNoCast(); return; }
+            if (other.Falling || !other.WasDown) { FireComboRelease(); return; }
             _together -= d;
             if (_together <= 0f) ResolveDual(other);
             ClearFalls();
@@ -332,14 +356,25 @@ public partial class PolarityCaster
 
         if (_dualFocus && _left.Falling && _right.Falling)
         {
-            CancelNoCast();
+            FireComboRelease();
             return;
+        }
+        if (EmbodimentLock != null && !_ultimateFired && _left.WasDown && _right.WasDown
+            && _left.Charge >= 0.99f && _right.Charge >= 0.99f)
+        {
+            _ultimateFired = true;
+            FireHeldDual(_right, heavy: true, PooledSeconds, full: true);
+            LastComboName = "Ultimate";
+            UltimateCasts++;
+            _left.Latched = _right.Latched = true;
+            _left.ChargeSec = _right.ChargeSec = 0f;
+            _left.Charge = _right.Charge = 0f;
         }
         if (_dualFocus && _left.Falling != _right.Falling)
         {
             _pendingRel = _left.Falling ? _left : _right;
-            if (!Other(_pendingRel).WasDown) { CancelNoCast(); return; }
-            _together = Tap();
+            if (!Other(_pendingRel).WasDown) { FireComboRelease(); return; }
+            _together = LiveTuning.Get("cast.combo_release_window", Constants.ComboReleaseWindow);
             ClearFalls();
             TickHover(d);
             return;
@@ -363,6 +398,7 @@ public partial class PolarityCaster
         }
 
         if (!_left.WasDown || !_right.WasDown) _dualFocus = false;
+        if (!_left.WasDown && !_right.WasDown) _ultimateFired = false;
         ClearFalls();
         TickHover(d);
     }
@@ -469,8 +505,52 @@ public partial class PolarityCaster
         Hovering = false;
     }
 
+    void FireComboRelease()
+    {
+        bool heavy = (_left.ChargeSec + _right.ChargeSec) > HeavyPool();
+        ComboReleases++;
+        LastDual = heavy ? "dph-combo" : "dpl-combo";
+        LastComboName = heavy ? "Combo heavy" : "Combo release";
+        if (PowerDualActive && TwinCastPower == Polarity.Thermal && heavy) LastComboName = "Dragon's Breath";
+        var leftAim = BeamLine(Hand.Left, 12f);
+        var rightAim = BeamLine(Hand.Right, 12f);
+        LastConverge = (leftAim.To + rightAim.To) * 0.5f;
+        _dualFocus = false;
+        _together = 0f;
+        _pendingRel = null;
+        _left.Falling = _right.Falling = false;
+        bool voltAqua = (CastPower(Hand.Left) == Polarity.Electrostatic && CastPower(Hand.Right) == Polarity.Aqua)
+                        || (CastPower(Hand.Right) == Polarity.Electrostatic && CastPower(Hand.Left) == Polarity.Aqua);
+        ResolveSingle(_left, _left.ChargeSec > LightMax());
+        ResolveSingle(_right, _right.ChargeSec > LightMax());
+        if (voltAqua) LastComboName = "Combo release";
+        var self = _owner?.GetNodeOrNull<Remiris.Characters.HealthComponent>("HealthComponent");
+        float scale = LiveTuning.Get("reaction.self_hit_scale", Constants.SelfHitScale);
+        self?.Damage(12f * scale, _owner, Remiris.Characters.DamageKind.Force);
+        _left.ChargeSec = _right.ChargeSec = 0f;
+        _left.Charge = _right.Charge = 0f;
+        Hovering = false;
+    }
+
     void ResolveSingle(HandState h, bool heavy)
     {
+        if (_flameOn && h.Hand != _flameHand)
+        {
+            float cap = CapSingle();
+            float frac = cap <= 0.01f ? 0f : h.ChargeSec / cap;
+            if (frac > LiveTuning.Get("cast.join_threshold", Constants.JoinThreshold))
+            {
+                LastFlavor = CastPower(h.Hand);
+                FlavorUntil = _clock + LiveTuning.Get("reaction.linger_seconds", Constants.FlavorLinger);
+                FlavorCasts++;
+                LastComboName = "Flavor";
+                h.ChargeSec = 0f;
+                h.Charge = 0f;
+                h.Charging = false;
+                h.PressAge = 0f;
+                return;
+            }
+        }
         var power = CastPower(h.Hand);
         if (!MeetsPool(power))
         {
@@ -634,7 +714,7 @@ public partial class PolarityCaster
         {
             if (full)
             {
-                LastComboName = "Mininuke";
+                LastComboName = PowerDualActive ? "Dragon's Breath" : "Mininuke";
                 StartMiniNuke(c);
             }
             else
@@ -643,6 +723,12 @@ public partial class PolarityCaster
                 StartHeatWave(c);
             }
         }
+        else if (PowerDualActive && power == Polarity.Resonant && heavy)
+            ThrumRam(c);
+        else if (PowerDualActive && power == Polarity.Gravitational && heavy)
+            DrawWell(c);
+        else if (PowerDualActive && power == Polarity.Gravitational && !heavy)
+            DrawTwinPull(c);
         else
             OwnDual(effect, c, held);
         OnMessage?.Invoke($"DUAL: {LastComboName}");

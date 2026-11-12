@@ -99,10 +99,10 @@ public partial class CoreLoopTest
         var flech = inv.Items.First(p => p.Item.Def.Id == ItemDatabase.GuardFlechette).Item;
         inv.EquipTo(flech, EquipSlot.RightHand); await Frames(3);
         bool dual = P.DualWielding && cb.DualWield;
-        Input.ActionPress(InputActions.Dodge); await Frames(3); await Tap(InputActions.HandLeft, 2); await Frames(2); Input.ActionRelease(InputActions.Dodge); await Frames(5);
+        Input.ActionPress(InputActions.HandLeft); await Frames(2); Input.ActionPress(InputActions.Use); await Frames(2); Input.ActionRelease(InputActions.Use); Input.ActionRelease(InputActions.HandLeft); await Frames(5);
         bool tight = inv.TwoHandedEquipped && inv.LeftHand == cleaver && inv.RightHand == cleaver && inv.Stashed == flech && cb.Grip == Grip.Tight && P.Movement.Dodges == P.Movement.Dodges;
         int dodgesAfter = P.Movement.Dodges;
-        Input.ActionPress(InputActions.Dodge); await Frames(3); await Tap(InputActions.HandLeft, 2); await Frames(2); Input.ActionRelease(InputActions.Dodge); await Frames(5);
+        Input.ActionPress(InputActions.HandLeft); await Frames(2); Input.ActionPress(InputActions.Use); await Frames(2); Input.ActionRelease(InputActions.Use); Input.ActionRelease(InputActions.HandLeft); await Frames(5);
         bool restored = !inv.TwoHandedEquipped && inv.LeftHand == cleaver && inv.RightHand == flech && inv.Stashed == null && cb.Grip == Grip.Loose;
         Check(dual && tight && restored && P.Movement.Dodges == dodgesAfter && cb.SwingsStarted >= 0,
             "v5.7 T1. Hold B / Q + LT: the left weapon goes two-handed (Tight), the right weapon is stashed on the player; repeat = back to dual wield (stash restored); no dodge, no swing",

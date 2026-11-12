@@ -104,14 +104,18 @@ public partial class PlayerController
         if (held && _dodgeHold >= 0f)
         {
             _dodgeHold += d;
-            // hold B / Q + a trigger: two-hand the weapon in that hand (or go back to Loose)
-            foreach (var h in new[] { Hand.Left, Hand.Right })
+            // Keyboard Q + LMB/RMB is the twin-cast / two-hand chord. Circle + trigger is only a dodge hold.
+            bool keyboard = Input.IsPhysicalKeyPressed(Key.Q) || Input.IsKeyPressed(Key.Q);
+            if (keyboard)
             {
-                bool p = h == Hand.Left ? pressL : pressR;
-                if (!p) continue;
-                _dodgeUsedTrigger = true; _handSuppressed[(int)h] = true;
-                if (h == Hand.Left) pressL = false; else pressR = false;
-                TwoHandToggle(h);
+                foreach (var h in new[] { Hand.Left, Hand.Right })
+                {
+                    bool p = h == Hand.Left ? pressL : pressR;
+                    if (!p) continue;
+                    _dodgeUsedTrigger = true; _handSuppressed[(int)h] = true;
+                    if (h == Hand.Left) pressL = false; else pressR = false;
+                    ChordHand(h);
+                }
             }
         }
         else if (!held && _dodgeHold >= 0f)
