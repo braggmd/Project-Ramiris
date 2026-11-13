@@ -368,7 +368,11 @@ public partial class PolarityCaster
             && _left.Charge >= 0.99f && _right.Charge >= 0.99f)
         {
             _ultimateFired = true;
+            _castLabel = "Ultimate";
+            _castMode = "TC";
             FireHeldDual(_right, heavy: true, PooledSeconds, full: true);
+            _castLabel = null;
+            _castMode = null;
             LastComboName = "Ultimate";
             UltimateCasts++;
             _left.Latched = _right.Latched = true;
@@ -527,8 +531,10 @@ public partial class PolarityCaster
         bool voltAqua = (CastPower(Hand.Left) == Polarity.Electrostatic && CastPower(Hand.Right) == Polarity.Aqua)
                         || (CastPower(Hand.Right) == Polarity.Electrostatic && CastPower(Hand.Left) == Polarity.Aqua);
         float leftSec = _left.ChargeSec, rightSec = _right.ChargeSec;
+        _castMode = "DC";
         ResolveSingle(_left, leftSec > LightMax());
         ResolveSingle(_right, rightSec > LightMax());
+        _castMode = null;
         LastDual = heavy ? "dph-combo" : "dpl-combo";
         LastComboName = heavy ? "Combo heavy" : "Combo release";
         if (PowerDualActive && TwinCastPower == Polarity.Thermal && heavy) LastComboName = "Dragon's Breath";
@@ -543,6 +549,8 @@ public partial class PolarityCaster
 
     void ResolveSingle(HandState h, bool heavy)
     {
+        int firedBefore = CastsFired;
+        _castLogged = false;
         if (_flameOn && h.Hand != _flameHand)
         {
             float cap = CapSingle();
@@ -553,6 +561,8 @@ public partial class PolarityCaster
                 FlavorUntil = _clock + LiveTuning.Get("reaction.linger_seconds", Constants.FlavorLinger);
                 FlavorCasts++;
                 LastComboName = "Flavor";
+                _castLogged = false;
+                LogCast(h.Hand, frac, false, "flavor");
                 h.ChargeSec = 0f;
                 h.Charge = 0f;
                 h.Charging = false;
@@ -614,6 +624,9 @@ public partial class PolarityCaster
             else LaunchEssence(h, potency, band, cold, volt);
         }
         else FireSingle(h);
+        if (!_castLogged && CastsFired > firedBefore)
+            LogCast(h.Hand, band, heavy, _castMode ?? (PowerDualActive ? "TC" : heavy ? "SPH" : "SPL"));
+        _castLogged = false;
         LastComboName = CastMap.Name(effect);
         LastDual = "";
         if (LastDistinctHeavyPending) OnMessage?.Invoke("Heavy focus: a distinct heavy effect is not approved yet. The existing cast was used.");
@@ -740,6 +753,8 @@ public partial class PolarityCaster
             DrawTwinPull(c);
         else
             OwnDual(effect, c, held);
+        _castLogged = false;
+        LogCast(held.Hand, scale, heavy, _castMode ?? (PowerDualActive ? "TC" : "DC"));
         OnMessage?.Invoke($"DUAL: {LastComboName}");
         return true;
     }

@@ -152,6 +152,7 @@ public partial class TestRoom : Node3D
             }
             CurrentId = id;
             LastSwitchOk = true;
+            SessionLog.Room(id);
             return true;
         }
         catch (Exception e)
@@ -535,7 +536,7 @@ public partial class TestRoom : Node3D
     void PlacePlayer(Vector3 feet, float yaw)
     {
         if (_player == null) return;
-        _player.Movement?.Teleport(feet, yaw);
+        _player.Movement?.Teleport(feet, yaw, cause: "room");
         _player.Cam?.SetPitch(0f);
         _player.SetReturnPoint(feet, yaw);
     }

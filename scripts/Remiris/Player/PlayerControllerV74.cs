@@ -93,6 +93,7 @@ public partial class PlayerController
         {
             Health.Heal(amt);
             HealApplies++;
+            Remiris.Debugging.SessionLog.Heal("apply", amt, Health.Current);
             Post($"Bandage {amt:0}");
         }
         _healT = -1f;
@@ -105,7 +106,7 @@ public partial class PlayerController
         ItemInstance found = null;
         foreach (var p in Inventory.Items)
             if (p.Item.Def.Effect == ConsumableEffect.DelayedHeal && p.Item.Count > 0) { found = p.Item; break; }
-        if (found == null) { HealRefusals++; Post("No healing item"); return; }
+        if (found == null) { HealRefusals++; Remiris.Debugging.SessionLog.Heal("none", 0f, Health.Current); Post("No healing item"); return; }
         _healItem = found;
         _healT = 0f;
         _healDamageMark = Health.TotalDamageTaken;

@@ -612,4 +612,8 @@ public static class Constants
     public const float ThrumPulsePush = 8f;
     public const float ThrumShockPush = 16f;
     public const float ThrumShockDamage = 10f;
+
+    public const int SessionLogMaxBytes = 4000000;   // PROTOTYPE. One log part, then the next file.
+    public const int SessionLogMaxParts = 4;         // PROTOTYPE. After this the log writes one capped line and stops.
+    public const float SessionLogPerfSeconds = 1f;   // PROTOTYPE. Seconds between fps samples.
 }

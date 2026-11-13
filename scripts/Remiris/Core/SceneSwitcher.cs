@@ -39,6 +39,13 @@ public partial class SceneSwitcher : Node
             if (a == "--scene=yard") CallDeferred(MethodName.Load, YardPath);
             if (a == "--menu-boot") _menuBoot = true;
         }
+        Remiris.Debugging.SessionLog.Boot();
+    }
+
+    public override void _ExitTree()
+    {
+        Remiris.Debugging.SessionLog.Shutdown();
+        base._ExitTree();
     }
 
     public override void _Input(InputEvent e) => InputDevice.Note(e);   // v5.6: last-used device for the HUD prompts
@@ -46,6 +53,7 @@ public partial class SceneSwitcher : Node
     public override void _Process(double delta)
     {
         DisplayPreview.Tick((float)delta);
+        Remiris.Debugging.SessionLog.Tick((float)delta);
         if (!DisplayPreview.Active) GameOptions.FollowMonitor();
         InputDevice.Tick((float)delta);
         if (_menuBoot)
@@ -93,6 +101,7 @@ public partial class SceneSwitcher : Node
         LastRequested = path;
         GetTree().Paused = false;
         Remiris.Feedback.Hitstop.Reset();
+        Remiris.Debugging.SessionLog.Scene(path);
         if (DryRun) return;
         GetTree().ChangeSceneToFile(path);
     }

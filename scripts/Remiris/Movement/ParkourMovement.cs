@@ -197,8 +197,10 @@ public partial class ParkourMovement : Node
         _body.FloorSnapLength = 0.25f;
     }
 
-    public void Teleport(Vector3 feet, float yaw, Vector3? velocity = null)
+    public void Teleport(Vector3 feet, float yaw, Vector3? velocity = null, string cause = "shift")
     {
+        var from = _body != null ? _body.GlobalPosition : feet;
+        Remiris.Debugging.SessionLog.Teleport(from, feet, cause);
         IsClimbing = false; IsRunningUp = false; _holdActive = false; _controlLock = 0f; _wallTouchT = 99f; _touchedFloorSinceKick = true; _touchedFloorSinceCatch = true;
         _jumpBuffer = 0f; _kidCeilingOn = false; _leftGround = true; _airJumpsLeft = AirJumpBudget();
         SprintLatch.Reset(); SprintBlend = 0f;

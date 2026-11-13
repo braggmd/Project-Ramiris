@@ -56,6 +56,11 @@ public partial class HealthComponent : Node
         TotalDamageTaken += applied;
         OnDamaged?.Invoke(applied, source);
         EmitSignal(SignalName.Damaged, applied, Current);
+        if (Remiris.Debugging.SessionLog.Enabled)
+        {
+            string who = body != null && body.IsInGroup("player") ? "player" : body?.Name.ToString() ?? "world";
+            Remiris.Debugging.SessionLog.Hit(who, applied, kind.ToString(), Current, Current <= 0f, source?.Name.ToString() ?? "");
+        }
         if (Current <= 0f)
         {
             IsDead = true;

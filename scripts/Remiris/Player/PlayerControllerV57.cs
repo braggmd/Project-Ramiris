@@ -133,6 +133,7 @@ public partial class PlayerController
         if (Combat.Phase is CombatPhase.Windup or CombatPhase.Active) return false;
         if (!Inventory.TwoHand(slot)) { Refuse(Inventory.LastFail); return false; }
         AudioHooks.Play("equip");
+        Remiris.Debugging.SessionLog.TwoHand(Inventory.TwoHandedEquipped, h == Hand.Left ? "left" : "right", Inventory.LeftHand?.Def.Id ?? "");
         Post(Inventory.TwoHandedEquipped
             ? $"{Inventory.LeftHand.Def.Name}: {GripNames.Describe(Grip.Tight, false)}{(Inventory.Stashed != null ? $" - {Inventory.Stashed.Def.Name} stashed" : "")}"
             : $"{GripNames.Describe(Grip.Loose, false)} - L: {HeldIn(Hand.Left)?.Def.Name ?? "power"}  R: {HeldIn(Hand.Right)?.Def.Name ?? "power"}");

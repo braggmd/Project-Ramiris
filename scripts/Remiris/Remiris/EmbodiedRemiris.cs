@@ -155,13 +155,16 @@ public partial class EmbodiedRemiris : Node
         _trailT = _auraT = 0f;
         if (_owner != null) _lastTrail = _owner.GlobalPosition;
         ApplyLook();
+        Remiris.Debugging.SessionLog.Embodiment("start", element.ToString());
         return true;
     }
 
     public void Deactivate()
     {
         bool was = Active;
+        var power = Element.ToString();
         Remaining = 0f; OverlapRemaining = 0f; Lingering = false; ApplyLook();
+        if (was) Remiris.Debugging.SessionLog.Embodiment("end", power);
         if (was) Ended?.Invoke();
     }
 

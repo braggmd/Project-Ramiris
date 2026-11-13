@@ -823,7 +823,31 @@ public partial class PolarityCaster : Node
                 OnCast?.Invoke(el, c.Charge, c.End, c.Normal, c.Hit);
             }
         }
-        finally { _pot = 1f; SpellCharge = null; }
+        finally
+        {
+            _pot = 1f; SpellCharge = null;
+            LogCast(hand, c.Charge, c.Charge >= 0.5f, PowerDualActive ? "TC" : c.Charge >= 0.5f ? "SPH" : "SPL");
+        }
+    }
+
+    string _castLabel;
+    string _castMode;
+    bool _castLogged;
+
+    /// <summary>One cast line. The first call for a cast wins so a later rename does not write a second line.</summary>
+    void LogCast(Hand hand, float charge, bool heavy, string mode)
+    {
+        if (_castLogged) return;
+        _castLogged = true;
+        if (!Remiris.Debugging.SessionLog.Enabled) return;
+        Remiris.Debugging.SessionLog.Cast(
+            Elements.Name(CastPower(hand)),
+            hand == Hand.Left ? "left" : "right",
+            heavy ? "heavy" : "light",
+            _castMode ?? mode,
+            Mathf.Clamp(charge, 0f, 1f),
+            _castLabel ?? LastComboName ?? "",
+            PowerDualActive);
     }
 
     // ------------------------------------------------------------------ v5.1 PAIR COMBOS
@@ -872,6 +896,8 @@ public partial class PolarityCaster : Node
         LastAbility = $"combo:{a}>{b}";
         _castHand = (firer ?? first).Hand;
         LastComboName = reaction.Name;
+        _castLogged = false;
+        LogCast((firer ?? first).Hand, charge, heavy, "DC");
         OnMessage?.Invoke($"SYNC: {reaction.Name}");   // v6: casting with both hands = "sync" (UI term)
         Remiris.Skills.ComboGlyphs.NotifyReaction(reaction.Name, heavy);   // v6.1: glyph popup + log (v6.2.1: + light / heavy)
         if (c.Hit && IsInsideTree())   // v5.7: a reaction is a damaging hit - lamps near the impact break

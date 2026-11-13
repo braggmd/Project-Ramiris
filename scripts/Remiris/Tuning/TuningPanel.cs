@@ -30,7 +30,7 @@ public partial class TuningPanel : CanvasLayer
     OptionButton _tagList;
     CheckButton _onlyChanged;
     Button _allTags;
-    Button _saveBtn, _exportBtn, _resetAllBtn, _abBtn, _capABtn, _capBBtn, _closeBtn;
+    Button _saveBtn, _exportBtn, _resetAllBtn, _abBtn, _capABtn, _capBBtn, _closeBtn, _logBtn;
     Button _saveTagBtn, _saveTuningBtn, _allBtn, _clearBtn, _powersBtn;
     ScrollContainer _scroll;
     enum PadZone { Header, List }
@@ -177,6 +177,23 @@ public partial class TuningPanel : CanvasLayer
 
     public void Open() => OpenFiltered("");
 
+    void RefreshLogButton()
+    {
+        if (_logBtn == null) return;
+        bool on = Remiris.Debugging.SessionLog.Enabled;
+        _logBtn.Text = on ? "Session log: on" : "Session log: off";
+        _logBtn.Modulate = on ? ColAmber : Colors.White;
+    }
+
+    void ToggleSessionLog()
+    {
+        bool on = !Remiris.Debugging.SessionLog.Enabled;
+        Remiris.Debugging.SessionLog.SetEnabled(on, persist: true);
+        RefreshLogButton();
+        if (_status != null)
+            _status.Text = on ? "Session log on. A LOG mark stays on screen. Open logs shows the folder." : "Session log off.";
+    }
+
     /// <summary>v6.2.6: open (or refocus) on the Powers tab — Shared/Ranges/elements/Syncs only.</summary>
     public void OpenPowers()
     {
@@ -193,6 +210,7 @@ public partial class TuningPanel : CanvasLayer
     {
         if (_root == null) return;
         ShowPanel();
+        RefreshLogButton();
         string mapped = WingToCategory(wingOrCategory);
         if (mapped == "Syncs" || (wingOrCategory ?? "").Equals("Powers", System.StringComparison.OrdinalIgnoreCase))
         {
@@ -526,6 +544,11 @@ public partial class TuningPanel : CanvasLayer
         _capBBtn = Btn(bar, "Capture B", () => { LiveTuning.CaptureAb(true); _status.Text = "Captured B"; });
         _capBBtn.TooltipText = "Store every current tuning value as B. Does not change the live values and does not write a file.";
         _closeBtn = Btn(bar, "Close", Close);
+        _logBtn = Btn(bar, "Session log: off", ToggleSessionLog);
+        _logBtn.TooltipText = "Write a JSONL file for this playtest. Stays on across launches until you turn it off. Off by default, and it does nothing while off.";
+        var logs = Btn(bar, "Open logs", () => Remiris.Debugging.SessionLog.RevealFolder());
+        logs.TooltipText = "Show the folder that holds session_*.jsonl.";
+        RefreshLogButton();
 
         var tagBar = new HFlowContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         tagBar.AddThemeConstantOverride("h_separation", 6);

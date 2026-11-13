@@ -244,8 +244,8 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         Caster.HandCanCast = HandCanCast;
         Combat.DominantRight = () => Caster.PrimaryHand == Hand.Right;
         Remiris.Skills.Skills.DominantHand = () => Caster.PrimaryHand;   // v6 A-5   // v5.7: maul dominant hand = the primary hand setting
-        Caster.TeleportOwner = p => { Movement.Teleport(p, Rotation.Y); };
-        Caster.TeleportOwnerEx = (p, v) => { Movement.Teleport(p, Rotation.Y, v); };
+        Caster.TeleportOwner = p => { Movement.Teleport(p, Rotation.Y, cause: "cast"); };
+        Caster.TeleportOwnerEx = (p, v) => { Movement.Teleport(p, Rotation.Y, v, "cast"); };
         Caster.MoveStick = () => Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack);
         Caster.ViewBasis = () => Cam?.Camera != null ? Cam.Camera.GlobalBasis : GlobalBasis;
         Embodied.Setup(this, GetNode<Node3D>("Visual"));
@@ -1207,7 +1207,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         _handSuppressed[0] = Input.IsActionPressed(InputActions.HandLeft);
         _handSuppressed[1] = Input.IsActionPressed(InputActions.HandRight);
         Health.Revive();
-        Movement.Teleport(_spawnPos, _spawnYaw);
+        Movement.Teleport(_spawnPos, _spawnYaw, cause: "respawn");
         Cam.SetPitch(0f);
         Lock?.Release("respawn");
         _respawnTimer = -1f;
@@ -1216,7 +1216,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     public void TeleportTo(Vector3 feet, float yaw)
     {
         EndPowerDual();
-        Movement.Teleport(feet, yaw);
+        Movement.Teleport(feet, yaw, cause: "checkpoint");
         Cam.SetPitch(0f);
     }
 
@@ -1231,7 +1231,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         Health.Heal(Health.MaxHealth);
         _respawnTimer = -1f;
         Velocity = Vector3.Zero;
-        Movement.Teleport(feet, yaw);
+        Movement.Teleport(feet, yaw, cause: "respawn");
         Cam.SetPitch(0f);
         Lock?.Release("respawn");
     }
