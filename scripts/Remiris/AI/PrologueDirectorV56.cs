@@ -375,6 +375,7 @@ public partial class PrologueDirector
             if (s.HasBlade) { Child.Inventory.TryAdd(ItemDatabase.Create(ItemDatabase.GuardBlade)); if (Corpse != null && IsInstanceValid(Corpse)) Corpse.Take(); }
         }
         Remiris.Shared.SaveFlags.EarlyPowers = s.EarlyPowers;   // v6 cult-path hook
+        PlaythroughSeed.Restore(s.SeedHex, PlaythroughSeed.ParseMap(s.SeedResolved), (s.SeedOverrides ?? "").Split(',', System.StringSplitOptions.RemoveEmptyEntries), s.SeedSource);
         Child.RespawnAt(new Vector3(s.X, s.Y, s.Z) + Vector3.Up * 0.05f, s.Yaw);
         Loads++;
         Child.Post($"Loaded {(s.Slot == SaveSystem.Checkpoint ? "the checkpoint" : s.Slot.Replace("slot", "slot "))} - {s.Location}");

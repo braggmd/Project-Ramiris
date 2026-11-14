@@ -609,6 +609,7 @@ public partial class CoreLoopTest
         await V74Jumps();
         await V75TwoHand();
         await V76SessionLog();
+        await V78Seed();
     }
 
     async Task V72DummyReset()

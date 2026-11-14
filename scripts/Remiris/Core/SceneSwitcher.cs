@@ -39,6 +39,7 @@ public partial class SceneSwitcher : Node
             if (a == "--scene=yard") CallDeferred(MethodName.Load, YardPath);
             if (a == "--menu-boot") _menuBoot = true;
         }
+        PlaythroughSeed.Boot();
         Remiris.Debugging.SessionLog.Boot();
     }
 

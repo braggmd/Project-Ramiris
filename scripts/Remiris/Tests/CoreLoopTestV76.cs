@@ -68,7 +68,7 @@ public partial class CoreLoopTest
             $"files={SessionLog.Files.Count} capped={SessionLog.Capped} partsOk={partsOk} line={cappedLine}", "debug");
 
         string script = ProjectSettings.GlobalizePath("res://tools/session_log_summary.py");
-        string sample = ProjectSettings.GlobalizePath(SessionLog.Files[0]);
+        string sample = ProjectSettings.GlobalizePath(SessionLog.Folder);
         var output = new Godot.Collections.Array();
         int code = OS.Execute("python3", new[] { script, sample }, output, true);
         string summary = string.Join("\n", output.Select(v => v.ToString()));

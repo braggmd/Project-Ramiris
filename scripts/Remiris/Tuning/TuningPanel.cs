@@ -548,6 +548,18 @@ public partial class TuningPanel : CanvasLayer
         _logBtn.TooltipText = "Write a JSONL file for this playtest. Stays on across launches until you turn it off. Off by default, and it does nothing while off.";
         var logs = Btn(bar, "Open logs", () => Remiris.Debugging.SessionLog.RevealFolder());
         logs.TooltipText = "Show the folder that holds session_*.jsonl.";
+        var seedBox = new LineEdit { CustomMinimumSize = new Vector2(150, 0), PlaceholderText = "playthrough seed" };
+        bar.AddChild(seedBox);
+        var seedBtn = Btn(bar, "Apply seed", () =>
+        {
+            if (!Remiris.Core.PlaythroughSeed.TrySetMaster(seedBox.Text, "f3"))
+            {
+                if (_status != null) _status.Text = "Seed needs 1 to 16 hex digits";
+                return;
+            }
+            if (_status != null) _status.Text = "Seed " + Remiris.Core.PlaythroughSeed.Hex;
+        });
+        seedBtn.TooltipText = "Re-pick the four authored ids from this hex seed. Saved games keep the picks they were written with.";
         RefreshLogButton();
 
         var tagBar = new HFlowContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };

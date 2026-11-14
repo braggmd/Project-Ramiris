@@ -81,6 +81,19 @@ public static class SessionLog
         _baseName = "session_" + Stamp() + "_" + Git("sha") + ".jsonl";
         OpenPart();
         ShowBadge(true);
+        Opened?.Invoke();
+    }
+
+    /// <summary>Fired after a log file is opened, so the current seed can be written.</summary>
+    public static event System.Action Opened;
+
+    public static void Seed(string hex, int schema, string resolvedObject, string overridesArray, string source)
+    {
+        if (!Enabled) return;
+        Line("seed",
+            "\"playthrough_seed\":\"" + Esc(hex) + "\",\"seed_schema_version\":" + schema
+            + ",\"resolved\":" + resolvedObject + ",\"overrides\":" + overridesArray
+            + ",\"seed_source\":\"" + Esc(source) + "\"");
     }
 
     public static void Shutdown()

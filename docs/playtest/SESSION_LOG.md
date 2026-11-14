@@ -38,3 +38,5 @@ Times (`t`) are seconds since logging turned on. No names, account names, or fol
 `perf`: `fps`, `frame_ms`. About once a second.
 
 `capped`: the part limit was reached. Earlier lines in that file are still valid.
+
+`seed`: `playthrough_seed` (16 hex digits), `seed_schema_version`, `resolved` (slot id to variant id), `overrides` (slot ids forced by F3 or the command line), `seed_source` (`generated`, `cli`, `f3`, `loaded`, or `default`). Written when a log file opens and again when the seed changes. The picks are not applied to weather, camps, or news.

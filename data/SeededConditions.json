@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "notes": "Authored variant ids only. Picks are stored. Nothing here changes combat, camps, or news.",
+  "slots": [
+    {
+      "id": "saiya_schedule",
+      "variants": ["plan_road_glade_spring", "plan_monastery_waystation_glade", "plan_rumour_road_desert"]
+    },
+    {
+      "id": "festival_weather",
+      "variants": ["clear", "rain", "fog"]
+    },
+    {
+      "id": "beastmaster_camp_site",
+      "variants": ["site_a", "site_b"]
+    },
+    {
+      "id": "news_carrier",
+      "variants": ["carrier_x", "carrier_y"]
+    }
+  ]
+}
