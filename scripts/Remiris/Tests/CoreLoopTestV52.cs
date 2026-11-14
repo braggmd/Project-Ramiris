@@ -355,9 +355,9 @@ public partial class CoreLoopTest
         P.DebugCrouch(true); await Frames(20);
         float crouch = P.NoiseRadius; bool crouched = P.Movement.IsCrouching;
         ReleaseAll(); await Frames(10);
-        Check(still == 0f && run == StealthTuning.NoiseRun && spr && sprint == StealthTuning.NoiseSprint && crouch == StealthTuning.NoiseRun && !crouched,
-            "v5.2 P7 (v5.5). Noise you make: still 0, run 8 m, sprint 16 m; no crouch-walk tier - C in the open is refused, so you stay at run noise (PROTOTYPE)",
-            $"still={still} run={run} sprint={sprint} C-while-running={crouch} crouched={crouched}");
+        Check(still == 0f && run == StealthTuning.NoiseRun && spr && sprint == StealthTuning.NoiseSprint && crouched && Near(crouch, StealthTuning.NoiseCrouch, 0.05f),
+            "v5.2 P7. Noise: still 0, run 8 m, sprint 16 m, crouch 2 m. The child can crouch in the open. Reversed by Oriid direct, Nov 14, 2026.",
+            $"still={still} run={run} sprint={sprint} crouch={crouch} crouched={crouched}");
 
         // ---- perception unit checks with a scripted target (sight cone / range / wall / hidden / hearing)
         var lab = new Vector3(30f, 0.05f, -20f);   // east-north floor, away from the loops

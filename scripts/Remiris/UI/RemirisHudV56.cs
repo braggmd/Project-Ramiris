@@ -129,7 +129,7 @@ public partial class RemirisHud
         _eyePulse.Modulate = new Color(1, 1, 1, EyePulse);
         _eyePulse.Scale = Vector2.One * (1f + 0.18f * EyePulse);
         // ---- stealth
-        StealthIcon = !(on && child) || pd.Phase == RunPhase.Cutscene ? "" : !_p.StealthHeld ? "off" : _p.NoiseRadius > 0.01f ? "noise" : "active";
+        StealthIcon = !(on && child) || pd.Phase == RunPhase.Cutscene ? "" : !_p.Movement.IsCrouching ? "off" : _p.NoiseRadius > 0.01f ? "noise" : "active";
         _stealthIcon.Visible = StealthIcon != "";
         if (_stealthIcon.Visible) _stealthIcon.Texture = UiKit.Tex($"res://textures/hud/hud_stealth_{StealthIcon}.png");
         _stealthIcon.Modulate = StealthIcon == "off" ? new Color(1, 1, 1, 0.55f) : Colors.White;

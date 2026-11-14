@@ -193,8 +193,12 @@ public static class Constants
     public const float DodgeCooldown = 0.15f;          // s after a slide ends
     // R3 / C: tap = crouch toggle, hold = prone
     public const float ProneHold = 0.4f;               // s holding crouch -> prone
-    public const float ProneHeight = 0.55f;            // m collider height when prone (crouch 1.0)
-    public const float ProneSpeedFactor = 0.30f;       // x walk speed (very slow crawl; crouch is 0.5)
+    public const float ProneHeight = 0.55f;            // PROTOTYPE m collider height when prone (crouch 1.0)
+    public const float ProneSpeedFactor = 0.30f;       // PROTOTYPE x walk speed (very slow crawl; crouch is 0.5)
+    public const float CrouchVisibility = 0.5f;        // PROTOTYPE. Sight range and rate while crouched. Reversed by Oriid direct, Nov 14, 2026.
+    public const float CrouchNoise = 2f;               // PROTOTYPE m. Quieter than the 4.5 m walk. Reversed by Oriid direct, Nov 14, 2026.
+    public const float ProneVisibility = 0.25f;        // PROTOTYPE. Sight range and rate while prone.
+    public const float ProneNoise = 1f;                // PROTOTYPE m. Quieter than crouch.
     // light charge (Loose triggers and Tight LT): tap = quick light, hold = charged light
     public const float LightChargeMin = 0.15f;         // under this charge a release is a normal quick light (x1.0)
     public const float LightChargeMaxMult = 1.5f;      // damage x at a full charged light (linear from x1.0 at 15 %)

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
+using Remiris.AI;
 using Remiris.Characters;
 using Remiris.Core;
 using Remiris.Player;
@@ -140,8 +141,9 @@ public partial class CoreLoopTest : Node
 
         Input.ActionPress(InputActions.Stealth);
         await Frames(45);
-        Check(Near(P.Movement.HorizontalSpeed, Constants.WalkSpeed, 0.25f) && P.StealthHeld && P.NoiseRadius == 0f, "Adult stealth hold (Left Ctrl+W, v5.5.1; was Walk): slowed to 180 in/s -> 4.57 m/s and silent (noise 0)",
-            $"speed={P.Movement.HorizontalSpeed:0.00} noise={P.NoiseRadius:0.0}");
+        Check(Near(P.Movement.HorizontalSpeed, Constants.RunSpeed, 0.3f) && !P.StealthHeld && Near(P.NoiseRadius, StealthTuning.NoiseRun, 0.05f) && !P.IsBlocking,
+            "Left Ctrl out of combat does not slow or silence (reversed by Oriid direct, Nov 14, 2026). Quiet movement is crouch",
+            $"speed={P.Movement.HorizontalSpeed:0.00} noise={P.NoiseRadius:0.0} stealth={P.StealthHeld}");
         Input.ActionRelease(InputActions.Stealth);
 
         float stam0 = P.Stamina.Current;
@@ -155,8 +157,13 @@ public partial class CoreLoopTest : Node
         await Tap(InputActions.Duck, 2);   // v5.7: tap C / R3 = crouch toggle (hold = prone)
         Input.ActionPress(InputActions.MoveForward);
         await Frames(40);
-        Check(P.Movement.IsCrouching && !P.Movement.IsProne && Near(P.Movement.HorizontalSpeed, Constants.WalkSpeed * Constants.CrouchSpeedFactor, 0.25f),
-            "Crouch (tap C) shrinks capsule and slows", $"crouch={P.Movement.IsCrouching} speed={P.Movement.HorizontalSpeed:0.00}");
+        bool f3 = Remiris.Tuning.LiveTuning.Has("stealth.crouch_noise") && Remiris.Tuning.LiveTuning.Has("stealth.crouch_visibility")
+                  && Remiris.Tuning.LiveTuning.Has("stealth.prone_noise") && Remiris.Tuning.LiveTuning.Has("stealth.prone_visibility")
+                  && Remiris.Tuning.LiveTuning.Has("move.prone_height") && Remiris.Tuning.LiveTuning.Has("move.prone_speed_factor");
+        Check(f3 && P.Movement.IsCrouching && !P.Movement.IsProne && Near(P.Movement.HorizontalSpeed, Constants.WalkSpeed * Constants.CrouchSpeedFactor, 0.25f)
+              && Near(P.NoiseRadius, StealthTuning.NoiseCrouch, 0.05f) && Near(((IStealthTarget)P).Visibility, StealthTuning.CrouchVisibility, 0.001f),
+            "Crouch (tap C) shrinks the capsule, slows, and is the quiet move (2 m noise, visibility 0.5). The numbers are in F3",
+            $"crouch={P.Movement.IsCrouching} speed={P.Movement.HorizontalSpeed:0.00} noise={P.NoiseRadius:0.0} f3={f3}");
         Input.ActionRelease(InputActions.MoveForward);
         await Tap(InputActions.Duck, 2);
         await Frames(10);

@@ -17,7 +17,7 @@ namespace Remiris.Player;
 /// <summary>
 /// v5.7 (Oriid's final controller + combat rework). One scheme for adults and the kid:
 ///   LT / LMB = left hand slot, RT / RMB = right hand slot (a weapon, a power, or a usable item such as rocks)
-///   LB / Left Ctrl = CONTEXT: out of combat the stealth hold; in combat (an enemy pursuing you, or locked on) tap = timed
+///   LB / Left Ctrl = CONTEXT: in combat only, tap = timed
 ///     parry (canon windows), hold = Offense / Defense toggle (Defense: holding = guard). Cancels a rock throw while aiming.
 ///   B / Q: tap + direction = slide dodge (i-frames, stamina); hold + LT / RT = two-hand that hand's weapon (Tight), again = back
 ///   R3 / C: tap = crouch toggle, hold = prone.   RB / T lock-on.   Y / Tab inventory.   X / E use.
@@ -198,7 +198,8 @@ public partial class PlayerController
     /// <summary>Tests / directors: latch the crouch on or off directly (like a tap).</summary>
     public void DebugCrouch(bool on) { _crouchLatched = on; if (!on) _prone = false; _duckHold = -1f; }
     public void ClearCrouch() { _crouchLatched = false; _prone = false; _duckHold = -1f; }
-    float IStealthTarget.Visibility => Movement.IsProne ? StealthTuning.ProneVisibility : Movement.IsCrouching ? StealthTuning.CrouchVisibility : 1f;
+    float IStealthTarget.Visibility => Movement.IsProne ? LiveTuning.Get("stealth.prone_visibility", StealthTuning.ProneVisibility)
+        : Movement.IsCrouching ? LiveTuning.Get("stealth.crouch_visibility", StealthTuning.CrouchVisibility) : 1f;
 
     // ------------------------------------------------------------------ hand slots
     /// <summary>Kid powers: off unless the F2 Child mode option is on.</summary>

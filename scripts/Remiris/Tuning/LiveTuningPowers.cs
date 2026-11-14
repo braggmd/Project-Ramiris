@@ -130,6 +130,7 @@ public static partial class LiveTuning
         RegisterPowerExtras();
         RegisterCastV7();
         RegisterV74();
+        RegisterCrouchSneak();
         RegisterMaterials();
     }
 
@@ -298,5 +299,15 @@ public static partial class LiveTuning
         Add("yard.reach", "AI", "Yard reach", "m", Constants.YardReach, 0.5f, 4f, 0.1f, "PROTOTYPE.");
         Add("yard.damage", "AI", "Yard strike", "", Constants.YardDamage, 1f, 40f, 1f, "PROTOTYPE.");
         Add("yard.guard_mult", "AI", "Careful guard taken", "x", Constants.YardGuardMult, 0.05f, 1f, 0.05f, "PROTOTYPE.");
+    }
+
+    static void RegisterCrouchSneak()
+    {
+        Add("stealth.crouch_visibility", "Stealth", "Crouch visibility", "x", Constants.CrouchVisibility, 0.05f, 1f, 0.05f, "PROTOTYPE. Sight range and rate. Reversed by Oriid direct, Nov 14, 2026.");
+        Add("stealth.crouch_noise", "Stealth", "Crouch noise", "m", Constants.CrouchNoise, 0f, 16f, 0.1f, "PROTOTYPE. Quieter than the 4.5 m walk. Reversed by Oriid direct, Nov 14, 2026.");
+        Add("stealth.prone_visibility", "Stealth", "Prone visibility", "x", Constants.ProneVisibility, 0.05f, 1f, 0.05f, "PROTOTYPE. Sight range and rate.");
+        Add("stealth.prone_noise", "Stealth", "Prone noise", "m", Constants.ProneNoise, 0f, 8f, 0.1f, "PROTOTYPE.");
+        Add("move.prone_height", "Movement", "Prone height", "m", Constants.ProneHeight, 0.3f, 1.2f, 0.05f, "PROTOTYPE.");
+        Add("move.prone_speed_factor", "Movement", "Prone speed", "x walk", Constants.ProneSpeedFactor, 0.05f, 1f, 0.05f, "PROTOTYPE.");
     }
 }

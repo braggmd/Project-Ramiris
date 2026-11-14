@@ -47,13 +47,12 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         : Movement.IsCrouching ? 0.6f : 1.25f);
     /// <summary>Hidden = crouched with the feet inside a hide spot (stall / footing / dais lip / fountain rim).</summary>
     public bool Hidden => Movement.IsCrouching && HideSpot.At(GlobalPosition) != null;
-    /// <summary>v5.5.1 stealth hold (Left Ctrl; v5.6 pad: hold LB): silent movement, MGS Delta style. Kid = normal
-    /// speed; adult = slowed to walk speed (the old Walk action). Replaces held breath.</summary>
+    /// <summary>Left over for checks. Crouch is the quiet move now, so this stays false. Reversed by Oriid direct, Nov 14, 2026.</summary>
     public bool StealthHeld { get; private set; }
     public int StealthHolds { get; private set; }
     public bool Catchable => !Health.IsDead && !DebugSettings.Noclip && !DebugSettings.GodMode;
-    /// <summary>Hearing radius this frame (PROTOTYPE): sprint 16 m, run 8, walk 4.5, landing 6, child clamber 4.5, still 0.
-    /// v5.5: no crouch tier - crouching is not a way to move quietly (moving cancels it; a forced crawl out counts as walking).</summary>
+    /// <summary>Hearing radius this frame (PROTOTYPE): sprint 16 m, run 8, walk 4.5, crouch 2, prone 1, landing 6, still 0.
+    /// Reversed by Oriid direct, Nov 14, 2026.</summary>
     public float NoiseRadius
     {
         get
@@ -61,11 +60,14 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             float n = 0f;
             float sp = Movement.HorizontalSpeed;
             if (sp > 0.4f)
-                n = Movement.IsCrouching ? StealthTuning.NoiseWalk : Movement.IsSprinting ? StealthTuning.NoiseSprint
-                  : StealthTuning.NoiseRun;
+            {
+                if (Movement.IsProne) n = LiveTuning.Get("stealth.prone_noise", StealthTuning.NoiseProne);
+                else if (Movement.IsCrouching) n = LiveTuning.Get("stealth.crouch_noise", StealthTuning.NoiseCrouch);
+                else if (Movement.IsSprinting) n = StealthTuning.NoiseSprint;
+                else n = StealthTuning.NoiseRun;
+            }
             if (_landNoise > 0f) n = Mathf.Max(n, StealthTuning.NoiseLand);
-            if (ChildMode && Movement.State == MoveState.Mantle) n = StealthTuning.ChildClimbNoise;   // v5.5 clamber (as loud as walking)
-            if (StealthHeld && !(ChildMode && Movement.IsSprinting && !StealthTuning.StealthCancelsSprintChild)) n = StealthTuning.StealthNoise;   // v5.5.1 stealth hold: silent (v5.6 B39: a sprinting kid is as loud as any sprint)
+            if (ChildMode && Movement.State == MoveState.Mantle) n = StealthTuning.ChildClimbNoise;
             return n;
         }
     }
@@ -129,7 +131,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             ApplyKidParkour();
         }
         if (Inventory?.TwoHandedEquipped == true) Inventory.TwoHand(Inventory.TwoHandFrom.Value);
-        Post(on ? "Child mode ON - no powers. Crouch (C / double tap RB) only inside hide spots; hold Left Ctrl / RB to move silently." : "Child mode OFF");
+        Post(on ? "Child mode ON - no powers. Crouch (C / double tap RB) to move quietly. Crouch inside a green ring to hide." : "Child mode OFF");
     }
     void ChildRefuse() { ChildRefusals++; Refuse("You're a child - no powers. Hide, or throw a rock."); }
 
@@ -695,8 +697,8 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         var visNode = GetNodeOrNull<Node3D>("Visual");
         if (visNode != null) visNode.Visible = BlinkT <= 0f || Mathf.PosMod(BlinkT, 0.16f) > 0.06f;
         bool stag = StaggerT > 0f || StunT > 0f || Grabbed || CutsceneLock;
-        // v5.7 (Oriid final): LB / Left Ctrl is the CONTEXT button. Out of combat = the stealth hold (adults too - the old
-        // Embodied-on-LB block is gone, Embodied moved to D-pad right / F); in combat = parry tap / guard toggle hold / guard.
+        // Left Ctrl / RB is the context button. In combat only: tap = parry, hold = block.
+        // Reversed by Oriid direct, Nov 14, 2026. Out of combat it does not quiet you. Crouch does.
         bool ctxHeld = Held(InputActions.Stealth), ctxPressed = Pressed(InputActions.Stealth);
         // v6 (t75u): the stealth key (RB / Left Ctrl) - a tap while a weapon or power charge is held cancels it at no cost
         // (and is consumed: no parry); a double tap out of combat toggles crouch.
@@ -743,9 +745,8 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         if (ctxPressed && !blocked && TryCancelCharge()) ctxPressed = false;
         else if (ctxPressed && !blocked) StealthDoubleTap();
         ContextTick(d, blocked, stag, ctxPressed && !Aiming, ctxHeld && !Aiming);
-        bool stealth = ctxHeld && !InCombat && !Aiming && !blocked && !Grabbed && !CutsceneLock;
-        if (stealth && !StealthHeld) { StealthHolds++; Remiris.Audio.AudioHooks.Play("stealth_on"); }
-        StealthHeld = stealth;
+        // Reversed by Oriid direct, Nov 14, 2026. The stealth key no longer makes you quiet. Crouch does.
+        StealthHeld = false;
         CrouchTick(d, blocked || stag);
         bool pressL0 = Pressed(InputActions.HandLeft), pressR0 = Pressed(InputActions.HandRight);
         var moveRaw = Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack);
@@ -758,8 +759,8 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             Move = blocked || stag ? Vector2.Zero : Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack),
             JumpPressed = Pressed(InputActions.Jump) && !blocked && !stag,
             JumpHeld = Held(InputActions.Jump) && !blocked,
-            Sprint = Held(InputActions.Sprint) && !_ateL3 && !completeL && !(stealth && StealthTuning.StealthCancelsSprint(ChildMode)),
-            Walk = stealth && (ChildMode ? StealthTuning.StealthSlowsChild : StealthTuning.StealthSlowsAdult),   // v5.5.1: Walk folded into the stealth hold
+            Sprint = Held(InputActions.Sprint) && !_ateL3 && !completeL,
+            Walk = false,
             Duck = _crouchLatched,
             Prone = _prone,
         };

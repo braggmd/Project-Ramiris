@@ -59,11 +59,11 @@ public partial class CoreLoopTest
         float visS = P.GetNode<Node3D>("Visual").Scale.X;
         bool childNums = Near(cap.Height, StealthTuning.ChildCapsuleHeight, 0.01f) && Near(cap.Radius, StealthTuning.ChildCapsuleRadius, 0.01f)
                          && Near(m.MantleReach, StealthTuning.ChildLedgeReach, 0.01f) && Near(m.MantleTime, StealthTuning.ChildClimbTime, 0.01f)
-                         && m.ParkourLocked && m.MoveCancelsCrouch && Near(visS, StealthTuning.ChildVisualScale, 0.01f);
+                         && m.ParkourLocked && !m.MoveCancelsCrouch && m.CrouchGate == null && Near(visS, StealthTuning.ChildVisualScale, 0.01f);
         P.DebugUi.SetChildMode(false); await Frames(2);
         bool adultBack = Near(cap.Height, Constants.CapsuleHeight, 0.01f) && Near(m.MantleReach, Constants.MantleReach, 0.01f) && !m.ParkourLocked && !m.MoveCancelsCrouch;
         Check(childNums && adultBack,
-            "v5.5 C1. Child body: 1.2 x 0.3 m capsule, 1.2 m ledge reach, 0.5 s clamber, parkour locked, crouch gated (adult values back when child mode ends)",
+            "v5.5 C1. Child body: 1.2 x 0.3 m capsule, 1.2 m ledge reach, 0.5 s clamber, parkour locked. Crouch is not gated. Reversed by Oriid direct, Nov 14, 2026. Adult values return when child mode ends",
             $"child capsule {StealthTuning.ChildCapsuleHeight} x {StealthTuning.ChildCapsuleRadius}, reach {StealthTuning.ChildLedgeReach}, clamber {StealthTuning.ChildClimbTime}s, visual {visS:0.00}; adult back={adultBack}");
 
         // 1.0 m crate: climbable as a child (Space at the crate), clamber ~0.5 s and as loud as walking
@@ -141,34 +141,33 @@ public partial class CoreLoopTest
             "v5.5 C4. Child mode: no sprint run-up, no wall kick, no wall-run - no 6 m roofs (the adult still runs up the same wall)",
             $"child run-ups {childRoof.runUps} kicks {childRoof.kicks} wall-runs {childRoof.wallRuns} max {childRoof.maxY:0.00} m | adult run-ups {adultRoof.runUps} kicks {adultRoof.kicks} wall-runs {adultRoof.wallRuns} max {adultRoof.maxY:0.00} m");
 
-        // crouch: only inside a hide spot; moving cancels it (no crouch-sneak); re-press needed
+        // child crouch-sneak anywhere. Reversed by Oriid direct, Nov 14, 2026.
         var fount = HideSpot.All.First(h => h.Kind == "fountain");
         await Place(lab + new Vector3(2.5f, 0.05f, 3f), 0f, 15);
         int cr0 = m.CrouchRefused;
         P.DebugCrouch(true); await Frames(6);
-        bool openCrouch = m.IsCrouching;
-        P.DebugCrouch(false);
+        Input.ActionPress(InputActions.MoveForward); await Frames(20);
+        bool openCrouch = m.IsCrouching && Near(P.NoiseRadius, StealthTuning.NoiseCrouch, 0.05f)
+                          && Near(((IStealthTarget)P).Visibility, StealthTuning.CrouchVisibility, 0.001f);
+        Input.ActionRelease(InputActions.MoveForward);
+        P.DebugCrouch(false); await Frames(4);
         await Place(fount.GlobalPosition + Vector3.Up * 0.05f, 0f, 10);
         P.DebugCrouch(true); await Frames(6);
         bool inCrouch = m.IsCrouching && P.Hidden;
         int mv0 = m.CrouchCancelledByMove;
-        Input.ActionPress(InputActions.MoveForward); await Frames(4);
-        bool stoodUp = !m.IsCrouching && !P.Hidden && m.CrouchCancelledByMove == mv0 + 1;
-        Input.ActionRelease(InputActions.MoveForward); await Frames(6);
-        bool stillUp = !m.IsCrouching;   // C still held: no re-crouch without a fresh press
-        P.DebugCrouch(false); await Frames(2);
-        await Place(fount.GlobalPosition + Vector3.Up * 0.05f, 0f, 10);
-        P.DebugCrouch(true); await Frames(6);
-        bool again = m.IsCrouching && P.Hidden;
+        Input.ActionPress(InputActions.MoveForward); await Frames(8);
+        bool stayed = m.IsCrouching && P.Hidden && m.CrouchCancelledByMove == mv0;
+        Input.ActionRelease(InputActions.MoveForward);
+        P.DebugCrouch(false); await Frames(4);
         ReleaseAll(); await Frames(4);
         P.DebugUi.SetChildMode(false); await Frames(2);
         await Place(lab + new Vector3(2.5f, 0.05f, 3f), 0f, 10);
         P.DebugCrouch(true); await Frames(6);
         bool adultOpen = m.IsCrouching;
         ReleaseAll(); await Frames(8);
-        Check(!openCrouch && m.CrouchRefused > cr0 && inCrouch && stoodUp && stillUp && again && adultOpen,
-            "v5.5 C5. Child crouch only inside a hide spot; moving cancels it (no crouch-walk / crouch-sneak), C must be pressed again; adults still crouch anywhere",
-            $"open={openCrouch} in spot={inCrouch} move stands={stoodUp} held C stays up={stillUp} re-press={again} adult open={adultOpen}");
+        Check(openCrouch && m.CrouchRefused == cr0 && inCrouch && stayed && adultOpen,
+            "Child crouch-sneak in the prologue: crouch anywhere, moving keeps it, 2 m noise and visibility 0.5. A green ring still hides. Reversed by Oriid direct, Nov 14, 2026.",
+            $"open sneak={openCrouch} refused={m.CrouchRefused - cr0} in spot={inCrouch} stayed={stayed} adult={adultOpen}");
         crate.QueueFree(); low.QueueFree(); tall.QueueFree();
 
         // ================================================================ 2. difficulty
@@ -446,25 +445,19 @@ public partial class CoreLoopTest
         await WaitGrace(pd);
         FreezeAllBut(pd);
         await Place(lab + new Vector3(0f, 0.05f, 8f), 0f, 6);
-        int stH0 = P.StealthHolds;
         Input.ActionPress(InputActions.MoveForward); await Frames(40);
         float runSp = P.Movement.HorizontalSpeed, runNoise = P.NoiseRadius;
-        Input.ActionPress(InputActions.Stealth); await Frames(40);
-        float stSp = P.Movement.HorizontalSpeed, stNoise = P.NoiseRadius;
-        bool stHud = P.Hud.StealthText.Contains("silent");
-        Input.ActionPress(InputActions.Sprint); await Frames(30);
-        bool stSprint = P.Sprinting && P.StealthHeld && Near(P.NoiseRadius, StealthTuning.NoiseSprint, 0.05f) && P.Movement.HorizontalSpeed > stSp + 0.5f;   // B39: sprint goes ahead, normal sprint noise
-        float stSprintNoise = P.NoiseRadius, stSprintSp = P.Movement.HorizontalSpeed;
-        Input.ActionRelease(InputActions.Sprint); await Frames(3);
-        if (P.Movement.SprintLatch.Latched || P.Sprinting) { Input.ActionPress(InputActions.Sprint); await Frames(3); Input.ActionRelease(InputActions.Sprint); }   // Toggle mode: tap again to drop out
-        await Frames(30);
-        bool silentAgain = !P.Sprinting && P.StealthHeld && P.NoiseRadius == 0f;
-        Input.ActionRelease(InputActions.Stealth); await Frames(30);
-        bool noiseBack = !P.StealthHeld && P.NoiseRadius > 0f;
+        Input.ActionPress(InputActions.Stealth); await Frames(20);
+        bool keyQuiet = !P.StealthHeld && !P.IsBlocking && Near(P.NoiseRadius, runNoise, 0.05f) && Near(P.Movement.HorizontalSpeed, runSp, 0.3f);
+        Input.ActionRelease(InputActions.Stealth);
+        P.DebugCrouch(true); await Frames(30);
+        bool sneak = P.Movement.IsCrouching && Near(P.NoiseRadius, StealthTuning.NoiseCrouch, 0.05f) && P.Hud.StealthText.Contains("CROUCH");
+        P.DebugCrouch(false); await Frames(20);
+        bool noiseBack = !P.Movement.IsCrouching && P.NoiseRadius > StealthTuning.NoiseCrouch;
         ReleaseAll(); await Frames(10);
-        Check(runNoise > 0f && P.StealthHolds == stH0 + 1 && stNoise == 0f && Near(stSp, runSp, 0.3f) && Near(stSp, Constants.RunSpeed * StealthTuning.ChildSpeedMult, 0.35f) && stHud && stSprint && silentAgain && noiseBack,
-            "v5.5.1 H1 + v5.6 B39. Stealth hold (Left Ctrl): the kid moves SILENTLY (noise 0) at normal speed; it does NOT block sprint - sprinting while holding stealth is a normal, loud sprint; dropping out of the sprint (stealth still held) is silent again; letting go brings the noise back",
-            $"run {runSp:0.00} m/s noise {runNoise:0.0} m -> stealth {stSp:0.00} m/s noise {stNoise:0.0} m hud='{P.Hud.StealthText}' stealth+sprint={stSprint} ({stSprintSp:0.00} m/s, noise {stSprintNoise:0.0}) silent again={silentAgain} noise after release={noiseBack}");
+        Check(runNoise > 0f && keyQuiet && sneak && noiseBack,
+            "Prologue crouch-sneak: Left Ctrl does not silence the kid. Crouch does, at the 2 m tier. Standing brings the noise back. Reversed by Oriid direct, Nov 14, 2026.",
+            $"run {runSp:0.00} m/s noise {runNoise:0.0}; key stays loud={keyQuiet}; crouch={sneak} hud='{P.Hud.StealthText}'; stood={noiseBack}");
         // F while hidden is no longer anything (no breath) - it's the 'no powers' refusal; no meter exists
         await Place(fount.GlobalPosition + Vector3.Up * 0.05f, 0f, 6);
         P.DebugCrouch(true); await Frames(6);
@@ -518,9 +511,9 @@ public partial class CoreLoopTest
             $"picked spot={noStealth.picked} found={noStealth.found} hit={noStealth.hit} dragged out={noStealth.dragged} cleared={noStealth.cleared} still hidden={noStealth.hidden} back to task={noStealth.backToTask} state={bt.State}");
         int sh1 = P.StealthHolds;
         var held = await Inspect(true);
-        Check(held.picked && !held.found && !held.hit && held.cleared && held.hidden && P.StealthHolds > sh1,
-            "v5.5 H3 (v5.5.1). Same with the stealth hold (Left Ctrl) held through the inspection: still safe - stealth makes no difference to a noise-only check",
-            $"picked={held.picked} found={held.found} hit={held.hit} cleared={held.cleared}");
+        Check(held.picked && !held.found && !held.hit && held.cleared && held.hidden && P.StealthHolds == sh1,
+            "v5.5 H3. Holding Left Ctrl through a noise-only check still leaves the kid safe, and it is not a silent hold",
+            $"picked={held.picked} found={held.found} hit={held.hit} cleared={held.cleared} holds={P.StealthHolds - sh1}");
         // no timer: hold it hidden for 6 s with a Thrall 2 m away - nothing runs out, no hit
         pd.DebugSetHits(3);
         for (int i = 0; i < 300 && (pd.Failing || pd.Invulnerable); i++) await Frame();
@@ -532,7 +525,7 @@ public partial class CoreLoopTest
         int ht1 = pd.HitsTaken, dr1 = P.DraggedOut;
         Input.ActionPress(InputActions.Stealth);
         await Frames((int)(6 * hz));
-        bool noTimer = pd.HitsTaken == ht1 && P.DraggedOut == dr1 && P.Hidden && P.StealthHeld && P.NoiseRadius == 0f;
+        bool noTimer = pd.HitsTaken == ht1 && P.DraggedOut == dr1 && P.Hidden && !P.StealthHeld && P.NoiseRadius == 0f;
         ReleaseAll(); bt.Freeze_(false); await Frames(3);
         Check(noTimer, "v5.5.1 H4. The stealth hold has no timer: held 6 s while hidden with a Thrall 2 m away - still hidden, silent, no hit, no pull-out",
             $"hits +{pd.HitsTaken - ht1} dragged +{P.DraggedOut - dr1} hidden={P.Hidden}");

@@ -116,7 +116,7 @@ public partial class ParkourMovement : Node
     public bool ParkourLocked;
     /// <summary>v5.5: when set, crouch only starts while this returns true (child: only inside a hide spot).</summary>
     public System.Func<bool> CrouchGate;
-    /// <summary>v5.5: moving cancels a crouch (no crouch-walking / crouch-sneak) unless the head is blocked (crawl out).</summary>
+    /// <summary>Moving used to cancel a crouch. Reversed by Oriid direct, Nov 14, 2026. Crouch-sneak is allowed.</summary>
     public bool MoveCancelsCrouch;
     public float CapHeight { get; private set; } = Constants.CapsuleHeight;
     /// <summary>v5.7: the live collider height (lower while crouched / prone).</summary>
@@ -232,7 +232,7 @@ public partial class ParkourMovement : Node
         else { _coyote -= d; _leftGround = true; }
         _jumpBuffer = Mathf.Max(0f, _jumpBuffer - d);
 
-        // v5.5 crouch rules: the gate (child: inside a hide spot) and "moving cancels it" (no crouch-sneak)
+        // Crouch gate is off for the child. Reversed by Oriid direct, Nov 14, 2026.
         bool wantDuck = input.Duck;
         if (!input.Duck) _crouchCancelled = false;
         if (wantDuck && !IsCrouching && (_crouchCancelled || (CrouchGate != null && !CrouchGate()))) { if (!_crouchCancelled) CrouchRefused++; wantDuck = false; _crouchCancelled = true; }
@@ -263,7 +263,7 @@ public partial class ParkourMovement : Node
         bool canSprint = SprintAllowed && !IsCrouching && forward;
         SprintBlend = SprintLatch.Tick(GameSettings.SprintMode, input.Sprint, canSprint, d, Constants.SprintReleaseGrace, Constants.SprintEaseTime);
         IsSprinting = SprintBlend >= 0.999f && canSprint;
-        float baseSpeed = IsProne ? LiveTuning.WalkSpeed * Constants.ProneSpeedFactor
+        float baseSpeed = IsProne ? LiveTuning.WalkSpeed * LiveTuning.Get("move.prone_speed_factor", Constants.ProneSpeedFactor)
             : IsCrouching ? LiveTuning.WalkSpeed * LiveTuning.CrouchSpeedFactor
             : input.Walk ? LiveTuning.WalkSpeed
             : LiveTuning.RunSpeed;
@@ -885,9 +885,10 @@ public partial class ParkourMovement : Node
     {
         if (want && IsCrouching && prone != IsProne)
         {   // crouch <-> prone
-            if (!prone && Ray(_body.GlobalPosition + Vector3.Up * (Constants.ProneHeight - 0.1f), _body.GlobalPosition + Vector3.Up * (CrouchH + 0.05f)).Count > 0) return;
+            float proneH = LiveTuning.Get("move.prone_height", Constants.ProneHeight);
+            if (!prone && Ray(_body.GlobalPosition + Vector3.Up * (proneH - 0.1f), _body.GlobalPosition + Vector3.Up * (CrouchH + 0.05f)).Count > 0) return;
             IsProne = prone;
-            float hp = prone ? Mathf.Min(Constants.ProneHeight, CrouchH) : CrouchH;
+            float hp = prone ? Mathf.Min(proneH, CrouchH) : CrouchH;
             _capsule.Height = Mathf.Max(hp, _capsule.Radius * 2f + 0.01f);
             _shapeNode.Position = new Vector3(0, _capsule.Height * 0.5f, 0);
             if (_visual != null) _visual.Scale = new Vector3(VisualBase, VisualBase * hp / CapHeight, VisualBase);
@@ -901,7 +902,7 @@ public partial class ParkourMovement : Node
         }
         IsCrouching = want;
         IsProne = want && prone;
-        float h = want ? (IsProne ? Mathf.Min(Constants.ProneHeight, CrouchH) : CrouchH) : CapHeight;
+        float h = want ? (IsProne ? Mathf.Min(LiveTuning.Get("move.prone_height", Constants.ProneHeight), CrouchH) : CrouchH) : CapHeight;
         _capsule.Height = Mathf.Max(h, _capsule.Radius * 2f + 0.01f);
         _shapeNode.Position = new Vector3(0, h * 0.5f, 0);
         if (_visual != null) _visual.Scale = new Vector3(VisualBase, VisualBase * h / CapHeight, VisualBase);

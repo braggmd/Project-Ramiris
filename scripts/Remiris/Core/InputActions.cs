@@ -15,8 +15,8 @@ public static class InputActions
     public const string Jump = "Jump";
     public const string Duck = "Duck";
     public const string Sprint = "Sprint";
-    /// <summary>v5.7 (Oriid final): LB / Left Ctrl = CONTEXT. Out of combat: stealth hold (silent; adults slowed). In
-    /// combat (an enemy pursuing you, or locked on): tap = timed parry, hold = Offense / Defense toggle (Defense: hold = guard).
+    /// <summary>Left Ctrl / RB, in combat only: tap = timed parry, hold = block. Out of combat it does not make you quiet.
+    /// Crouch (C, or a double tap of RB) is the quiet move. Reversed by Oriid direct, Nov 14, 2026.
     /// Also cancels a rock throw while aiming, and is the kid's grab skill check.</summary>
     public const string Stealth = "Stealth";
     public const string Context = Stealth;

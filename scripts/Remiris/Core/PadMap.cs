@@ -9,7 +9,7 @@ namespace Remiris.Core;
 /// and the game, the prompts' fallback and the tests follow (applied at startup before the user's saved overrides;
 /// project.godot carries the same defaults).
 ///   LB (L1)  = power wheel          (was D-pad up)
-///   RB (R1)  = stealth key: hold = stealth (slow) / in combat tap = parry, hold = block / tap while charging = cancel /
+///   RB (R1)  = in combat tap = parry, hold = block / tap while charging = cancel / double tap = crouch (the quiet move). Reversed by Oriid direct, Nov 14, 2026. /
 ///              double tap = crouch
 ///   R3       = lock-on (+ magnet; right-stick flick switches target)
 ///   Crouch   = double tap RB; prone = double tap RB and HOLD the second tap. No Offense / Defense toggle (hold RB = block).

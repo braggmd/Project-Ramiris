@@ -30,7 +30,7 @@ public static class InputBindings
         new(InputActions.LookUp, "Look up (stick)", "Camera"), new(InputActions.LookDown, "Look down (stick)", "Camera"),
         new(InputActions.Jump, "Jump / mantle / wall-jump", "Movement"), new(InputActions.Sprint, "Sprint", "Movement"),
         new(InputActions.Duck, "Crouch (tap) / prone (hold) - pad: double tap RB (hold = prone)", "Movement", false), new(InputActions.Dodge, "Dodge (tap + direction) / two-hand (hold + trigger)", "Movement"),
-        new(InputActions.Stealth, "Stealth key: hold = stealth / block (combat); tap = parry (combat) or cancel a charge; double tap = crouch (hold = prone)", "Combat"),
+        new(InputActions.Stealth, "In combat: hold = block, tap = parry. Also cancels a charge. Double tap = crouch (hold the second tap = prone). Quiet movement is crouch, not this key.", "Combat"),
         new(InputActions.HandLeft, "Left hand slot (weapon / power / rocks)", "Hands"), new(InputActions.HandRight, "Right hand slot (weapon / power / the kid's Knight's sword)", "Hands"),
         new(InputActions.LockOn, "Lock-on (toggle)", "Combat"),
         new(InputActions.PolaritySide, "Polarity swap (G / middle-click; not D-pad down)", "Remiris", false),

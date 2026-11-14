@@ -139,7 +139,7 @@ public partial class SettingsMenu : CanvasLayer
         Slider(p, "stick_sens", "Controller sensitivity", "Right-stick look speed (x0.25 - x3). Separate from the mouse.", GameOptions.SensMin, GameOptions.SensMax, 0.05f, () => GameOptions.StickSens, v => GameOptions.StickSens = v, v => $"{v:0.00}");
         Toggle_(p, "invert_mouse", "Invert Y (mouse)", "Mouse up looks down.", () => GameOptions.InvertYMouse, v => GameOptions.InvertYMouse = v);
         Toggle_(p, "invert_pad", "Invert Y (controller)", "Stick up looks down.", () => GameOptions.InvertYPad, v => GameOptions.InvertYPad = v);
-        ControlsNote = UiKit.Text("Stealth: hold Left Ctrl / RB (R1); double tap = crouch; tap while charging = cancel. Full prompt map: HUD kit v3.2.", 18, UiKit.Muted);
+        ControlsNote = UiKit.Text("Crouch (C, or double tap RB (R1)) is the quiet move. In combat, Left Ctrl / RB (R1): hold = block, tap = parry. Tap while charging = cancel.", 18, UiKit.Muted);
         p.AddChild(ControlsNote);
         StanceButton = UiKit.MenuButton(StanceLabel(), new Vector2(280, 50), 16);
         StanceButton.Pressed += () => { StanceMode.Toggle(); StanceButton.Text = StanceLabel(); };
