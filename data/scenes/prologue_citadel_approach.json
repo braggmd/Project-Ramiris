@@ -1,39 +1,703 @@
 {
   "schema_version": 2,
   "scene_id": "prologue_citadel_approach",
-  "purpose": "placeholder",
-  "skippable_on_first_play": true,
-  "input_lock": true,
-  "trigger": { "id": "trg.prologue.citadel_approach.enter", "status": "PLACEHOLDER" },
-  "camera": { "mode": "placeholder" },
-  "images": [
-    { "id": "shot_01", "path": "res://textures/scenes/placeholder.png", "text": "placeholder" },
-    { "id": "shot_02", "path": "res://textures/scenes/placeholder.png", "text": "placeholder" },
-    { "id": "shot_03", "path": "res://textures/scenes/placeholder.png", "text": "placeholder" },
-    { "id": "shot_04a", "path": "res://textures/scenes/placeholder.png", "text": "placeholder", "locked": true },
-    { "id": "shot_05", "path": "res://textures/scenes/placeholder.png", "text": "placeholder", "flash": false }
+  "name": "Prologue \u2014 Citadel approach",
+  "version": "v1",
+  "canon": "Path = Oriid direct, Nov 7 2026 (flee the Lumen Ring to the Citadel). Beat list, markers and timings = Luna draft. Dialogue = FINAL, Duke sign-off (Luna text; not pending Oriid). Wade silent = locked. 04a locked (Luna, Duke sign-off).",
+  "lines": "FINAL, Duke sign-off",
+  "build_target": "B",
+  "notes": "Paper v1 of the v1 JSON contract, applying Luna's A6 trial-scene reply (2026-11-18), signed off in full by Duke. Not a build, and not a finished board for Oriid's look-and-emotion review. Camera from/to/look_at values are marker names or null; exact world positions [NEEDS FRAMER]. No inline dialogue. Source beat list: /workspace/narrative/prologue_citadel_approach.json (schema_version 1). Shot split: research/pack5/report.md \u00a73.7. Luna reply: /workspace/narrative/Luna_A6_trial_scene_reply_2026-11-18.md. Archived v0: /workspace/ramiris_prep/gw_nov18/archive/scene_prologue_citadel_approach_v0.json.",
+  "actors": {
+    "child": {
+      "description": "The player as a child. Wounded mid-scene, fading consciousness. From child_fall onward the child sits at child_safe, out of the yield flow (AI-1a).",
+      "card": "RC#16 Player (Kid)"
+    },
+    "dog_beast": {
+      "description": "Thrall Pack Hunter (hyena-jackal), lone, Warden-less, black sludge coat.",
+      "card": "RC#28 Thrall Pack Hunter",
+      "note": "One lone Pack Hunter. Actor key kept as dog_beast; optional rename to pack_hunter not applied."
+    },
+    "wade": {
+      "description": "Wade Merrick, the Dog of Death. Hooded, mysterious. Never speaks in this scene (0 lines, 0 barks, 0 vocal efforts). Leaves for good after this scene [Oriid Direct - 12:19 - 11/18/2026]; brooding is inward, no visible tell (no extra idle or sigh before wade_drop)",
+      "card": "no card",
+      "as_built": "RC#34 Prologue Cutscene Cast, as Merrick"
+    },
+    "katrina": {
+      "description": "Katrina Nov\u00e1k, Wade's former fianc\u00e9e, civilian. Display spelling: Nov\u00e1k; actor id: katrina.",
+      "card": "no card",
+      "deep_card": "CANON (Duke + Moddz 12:12); lives at the Citadel (CANON \u00a73)"
+    },
+    "guard": {
+      "description": "Gate Guard at the Citadel gate. One speaking guard; extra background guards optional. Unnamed, Faceless tier, no card. Not Brin Calder or any adopted parent.",
+      "card": "no card"
+    }
+  },
+  "markers": {
+    "citadel_approach": "Last stretch of street before the Citadel, burning festival lanterns, fleeing civilians in background.",
+    "attack_point": "Mid-street where the beast cuts the child off.",
+    "wade_arrival": "Rooftop/alley mouth beside attack_point; Wade drops in from here.",
+    "katrina_arrival": "Side street behind the child.",
+    "wade_departure": "Spot a few steps back from attack_point, at the alley mouth beside `wade_arrival`, where Wade steps out of sight. Symbolic empty spot; not another lane or a Dawn Light dependency.",
+    "child_safe": "Ground beside the beast's body where the child collapses. The child sits here from child_fall onward; the beast and Wade hold attack_point.",
+    "guard_post": "Citadel gate, torches. One speaking guard; extra background guards optional."
+  },
+  "overlaps": [
+    {
+      "id": "sfx_crowd_panic_loop",
+      "from_beat": "sfx_crowd_panic",
+      "until": "normal_end_or_skip",
+      "note": "festival_panic_distant loops under the whole scene; background civilians flee past citadel_approach throughout. Not a second JSON beat."
+    },
+    {
+      "id": "vision_blur_ramp",
+      "from_beat": "katrina_lift",
+      "until": "fade_out",
+      "note": "Edge darkening, muffled audio, per NOTES."
+    }
+  ],
+  "input": {
+    "lock_move": true,
+    "lock_attack": true,
+    "lock_cast": true,
+    "hud_hidden": true,
+    "subtitles": true,
+    "skip_input": "Use"
+  },
+  "skip": {
+    "allowed_on_first_view": true,
+    "always_after_seen": true,
+    "leaves": "normal_end",
+    "input": "Use",
+    "note": "Signed off [Oriid Direct - 11:26 - 11/18/2026]. Stop temp SFX/VFX. Restore camera and input to whatever follows (NOTES: Lockdown/Act 1 transition). Skip commits the three approved story flags (katrina_saw_wade, wade_saved_player, prologue_path=citadel). Abort commits none."
+  },
+  "abort": {
+    "leaves": "pre_scene",
+    "commit_facts": false,
+    "note": "Restore the pre-scene state. Commit no story facts."
+  },
+  "trigger": {
+    "id": "trg.prologue.citadel_approach.enter",
+    "status": "PLACEHOLDER",
+    "note": "GW owns the final id and the volume. Precondition: the Thorne\u2013Wade cutscene has played. Candidate flag festival_attack_seen (CANON:494) if that is where it is set; set point checked separately (paper-defined, not set in as-built C#). Fires when the player-kid enters the start of citadel_approach while fleeing. Hand-in feel: match on action; control locks mid-run and child_run_in continues the player's own run. Festival route content waits for Oriid's greenlight."
+  },
+  "normal_end": {
+    "child": "carried by guard at guard_post, unconscious",
+    "katrina": "standing at guard_post, facing the street",
+    "wade": "gone (withdrew out of sight)",
+    "dog_beast": "dead at attack_point",
+    "temp_sfx_vfx": "off"
+  },
+  "proposed_facts": [
+    {
+      "key": "prologue_path",
+      "value": "citadel",
+      "approved": true,
+      "commit_at": "handoff"
+    },
+    {
+      "key": "katrina_saw_wade",
+      "value": true,
+      "approved": true,
+      "commit_at": "katrina_whisper"
+    },
+    {
+      "key": "wade_saved_player",
+      "value": true,
+      "approved": true,
+      "commit_at": "wade_withdraw"
+    }
+  ],
+  "saved_standing": {
+    "status": "paper only; build deferred to SEED-4",
+    "blocs": [
+      {
+        "id": "bloc.guard",
+        "who": "City Guard, including the Citadel Heads' Triumvirate",
+        "home_cell": "Citadel Spine",
+        "visible_from_start": true
+      },
+      {
+        "id": "bloc.houses",
+        "who": "Nobles / Great Houses as one bloc. Solari, Veyra and Thalor stay in the Noble Ledger, not Standing.",
+        "home_cell": "Crown Terraces",
+        "visible_from_start": true
+      },
+      {
+        "id": "bloc.syndicates",
+        "who": "Underground Syndicates, Vein Court included",
+        "home_cell": "Dustveil",
+        "visible_from_start": true
+      },
+      {
+        "id": "bloc.scholars",
+        "who": "Scholars",
+        "home_cell": "Inkward",
+        "visible_from_start": true
+      },
+      {
+        "id": "bloc.veiled_flame",
+        "who": "Order of the Veiled Flame",
+        "home_cell": "none (secretive)",
+        "visible_from_start": false,
+        "note": "hidden until first contact, then shown at the current score. Not a starting path."
+      },
+      {
+        "id": "bloc.rabbit_folk",
+        "who": "Rabbit Folk",
+        "home_cell": "Warrenrow",
+        "visible_from_start": false,
+        "note": "hidden and inert for at least the first quarter."
+      }
+    ],
+    "not_blocs": [
+      "The Cult (enemy, cell-presence only)",
+      "The Beast Tribe (combat tag, no Standing)",
+      "Outsider groups (later)"
+    ],
+    "gym_ids": [
+      "bloc.test_ochre",
+      "bloc.test_slate"
+    ],
+    "prologue_rule": "Old Guard, Syndicates and Nobles doors seed no Standing. The Prologue writes no Standing. Every bloc starts at 0 (Neutral). The three approved story flags stay flags, not Standing."
+  },
+  "shots": [
+    {
+      "shot_id": "sh.prologue_citadel_approach.01",
+      "key_image": "sb.prologue_citadel_approach.v1.p1",
+      "framing": "wide",
+      "beats": [
+        "cam_open_approach",
+        "sfx_crowd_panic",
+        "child_run_in"
+      ]
+    },
+    {
+      "shot_id": "sh.prologue_citadel_approach.02",
+      "key_image": "sb.prologue_citadel_approach.v1.p2",
+      "framing": "medium",
+      "beats": [
+        "sfx_beast_growl",
+        "beast_cut_off",
+        "child_freeze",
+        "beast_strike",
+        "child_fall",
+        "hold_wounded"
+      ]
+    },
+    {
+      "shot_id": "sh.prologue_citadel_approach.03",
+      "key_image": "sb.prologue_citadel_approach.v1.p3",
+      "framing": "medium",
+      "beats": [
+        "beast_rear",
+        "wade_drop",
+        "beast_slain",
+        "wade_kneel",
+        "wade_silent_look"
+      ]
+    },
+    {
+      "shot_id": "sh.prologue_citadel_approach.04a",
+      "key_image": "sb.prologue_citadel_approach.v1.p4",
+      "framing": "two-shot",
+      "beats": [
+        "katrina_run_in",
+        "cam_glance",
+        "wade_look_up",
+        "katrina_glance",
+        "hold_silence",
+        "katrina_whisper"
+      ],
+      "alt_unused": "sh.prologue_citadel_approach.04b",
+      "locked": true,
+      "lock_note": "04a locked: Luna, Duke sign-off. 04b stays recorded as unused."
+    },
+    {
+      "shot_id": "sh.prologue_citadel_approach.05",
+      "key_image": "sb.prologue_citadel_approach.v1.p5",
+      "framing": "wide",
+      "beats": [
+        "wade_step_back",
+        "wade_withdraw"
+      ]
+    },
+    {
+      "shot_id": "sh.prologue_citadel_approach.06",
+      "key_image": "sb.prologue_citadel_approach.v1.p6",
+      "framing": "pov",
+      "beats": [
+        "katrina_to_child",
+        "katrina_comfort",
+        "katrina_lift",
+        "vision_blur",
+        "carry_to_gate",
+        "katrina_to_guard",
+        "guard_line",
+        "handoff",
+        "katrina_look_back",
+        "fade_out"
+      ]
+    }
   ],
   "beats": [
-    { "id": "child_fall" },
-    { "id": "child_safe", "from": "child_fall", "yield": false },
-    { "id": "wade_withdraw", "event": "wade_withdraw_unseen", "flash": false },
-    { "id": "wound_child", "hit_counter": false },
-    { "id": "dog_beast", "actor": "thrall_pack", "count": 1 }
+    {
+      "id": "cam_open_approach",
+      "shot_id": "sh.prologue_citadel_approach.01",
+      "type": "camera",
+      "params": {
+        "marker": "citadel_approach",
+        "transition_seconds": 1.0,
+        "from": "citadel_approach",
+        "to": "attack_point",
+        "look_at": "attack_point",
+        "fov": 62,
+        "framing": "wide"
+      },
+      "notes": "Pack 5 proposed high-angle establishing wide, then a push toward attack_point. Exact world positions [NEEDS FRAMER]. from/to/look_at here are marker names only.",
+      "completion": {
+        "mode": "signal",
+        "timeout_seconds": 3.0
+      }
+    },
+    {
+      "id": "sfx_crowd_panic",
+      "shot_id": "sh.prologue_citadel_approach.01",
+      "type": "sfx",
+      "params": {
+        "cue": "festival_panic_distant",
+        "loops_for_scene": true
+      },
+      "completion": {
+        "mode": "immediate"
+      }
+    },
+    {
+      "id": "child_run_in",
+      "shot_id": "sh.prologue_citadel_approach.01",
+      "type": "move",
+      "params": {
+        "actor": "child",
+        "from": "citadel_approach",
+        "marker": "attack_point",
+        "animation": "run_scared"
+      },
+      "completion": {
+        "mode": "signal",
+        "timeout_seconds": 5.0
+      }
+    },
+    {
+      "id": "sfx_beast_growl",
+      "shot_id": "sh.prologue_citadel_approach.02",
+      "type": "sfx",
+      "params": {
+        "cue": "dog_beast_growl"
+      },
+      "completion": {
+        "mode": "immediate"
+      },
+      "notes": "Current cue remains dog_beast_growl. OPTION audio swap (GW and Framer): pack_hunter_giggle_pounce, the Pack Hunter tell 'short giggle, then silence' (lining up a pounce). Further OPTION: a far-off panicked yelping laugh before the giggle, telling an attentive player the Warden is already down. Audio swaps stay OPTION."
+    },
+    {
+      "id": "beast_cut_off",
+      "shot_id": "sh.prologue_citadel_approach.02",
+      "type": "move",
+      "params": {
+        "actor": "dog_beast",
+        "marker": "attack_point",
+        "animation": "lunge_block"
+      },
+      "completion": {
+        "mode": "signal",
+        "timeout_seconds": 4.0
+      }
+    },
+    {
+      "id": "child_freeze",
+      "shot_id": "sh.prologue_citadel_approach.02",
+      "type": "animate",
+      "params": {
+        "actor": "child",
+        "animation": "stumble_back"
+      },
+      "completion": {
+        "mode": "signal",
+        "timeout_seconds": 3.0
+      }
+    },
+    {
+      "id": "beast_strike",
+      "shot_id": "sh.prologue_citadel_approach.02",
+      "type": "event",
+      "params": {
+        "event": "wound_child",
+        "actor": "dog_beast",
+        "marker": "attack_point"
+      },
+      "notes": "wound_child is outside the kid's hit counter (Duke). Presentation only; does not touch RC#16's hit counter.",
+      "completion": {
+        "mode": "signal",
+        "timeout_seconds": 4.0
+      }
+    },
+    {
+      "id": "child_fall",
+      "shot_id": "sh.prologue_citadel_approach.02",
+      "type": "animate",
+      "params": {
+        "actor": "child",
+        "animation": "fall_wounded",
+        "marker": "child_safe"
+      },
+      "completion": {
+        "mode": "signal",
+        "timeout_seconds": 3.0
+      },
+      "notes": "fall_wounded ends on child_safe. From this beat onward the child sits at child_safe and is out of the yield flow (AI-1a): no cower, yield, or plead; no spare or kill prompt; Wade's look is not a choice."
+    },
+    {
+      "id": "hold_wounded",
+      "shot_id": "sh.prologue_citadel_approach.02",
+      "type": "wait",
+      "params": {},
+      "completion": {
+        "mode": "timed",
+        "seconds": 0.8
+      }
+    },
+    {
+      "id": "beast_rear",
+      "shot_id": "sh.prologue_citadel_approach.03",
+      "type": "animate",
+      "params": {
+        "actor": "dog_beast",
+        "animation": "rear_for_kill"
+      },
+      "completion": {
+        "mode": "signal",
+        "timeout_seconds": 3.0
+      }
+    },
+    {
+      "id": "wade_drop",
+      "shot_id": "sh.prologue_citadel_approach.03",
+      "type": "move",
+      "params": {
+        "actor": "wade",
+        "from": "wade_arrival",
+        "marker": "attack_point",
+        "animation": "drop_strike"
+      },
+      "notes": "schema_version 1 only named attack_point. Pack 5 flagged wade_arrival as unused; v2 records it as the from-marker.",
+      "completion": {
+        "mode": "signal",
+        "timeout_seconds": 4.0
+      }
+    },
+    {
+      "id": "beast_slain",
+      "shot_id": "sh.prologue_citadel_approach.03",
+      "type": "event",
+      "params": {
+        "event": "beast_killed",
+        "actor": "dog_beast",
+        "marker": "attack_point"
+      },
+      "completion": {
+        "mode": "signal",
+        "timeout_seconds": 4.0
+      }
+    },
+    {
+      "id": "wade_kneel",
+      "shot_id": "sh.prologue_citadel_approach.03",
+      "type": "animate",
+      "params": {
+        "actor": "wade",
+        "animation": "kneel_check_child"
+      },
+      "completion": {
+        "mode": "signal",
+        "timeout_seconds": 3.0
+      },
+      "notes": "OPTION gesture (no new beat): he takes the child's hand and presses it flat over the wound, then holds it there for a beat, so the child keeps pressure on it. Foley only (cloth, steel, boots); no vocal effort."
+    },
+    {
+      "id": "wade_silent_look",
+      "shot_id": "sh.prologue_citadel_approach.03",
+      "type": "animate",
+      "params": {
+        "actor": "wade",
+        "animation": "silent_look_at_child"
+      },
+      "completion": {
+        "mode": "signal",
+        "timeout_seconds": 3.0
+      }
+    },
+    {
+      "id": "katrina_run_in",
+      "shot_id": "sh.prologue_citadel_approach.04a",
+      "type": "move",
+      "params": {
+        "actor": "katrina",
+        "marker": "katrina_arrival",
+        "animation": "run_stop"
+      },
+      "completion": {
+        "mode": "signal",
+        "timeout_seconds": 4.0
+      }
+    },
+    {
+      "id": "cam_glance",
+      "shot_id": "sh.prologue_citadel_approach.04a",
+      "type": "camera",
+      "params": {
+        "marker": "attack_point",
+        "transition_seconds": 0.6,
+        "from": null,
+        "to": "attack_point",
+        "look_at": "wade_katrina_midpoint",
+        "fov": 62,
+        "framing": "two-shot"
+      },
+      "notes": "04a: child's-eye-height two-shot, camera on the child's side of the Wade-Katrina line. from position and exact look-at [NEEDS FRAMER]. look_at token wade_katrina_midpoint is a proposed aim, not a placed marker.",
+      "completion": {
+        "mode": "signal",
+        "timeout_seconds": 2.0
+      }
+    },
+    {
+      "id": "wade_look_up",
+      "shot_id": "sh.prologue_citadel_approach.04a",
+      "type": "animate",
+      "params": {
+        "actor": "wade",
+        "animation": "look_up_freeze"
+      },
+      "completion": {
+        "mode": "signal",
+        "timeout_seconds": 3.0
+      }
+    },
+    {
+      "id": "katrina_glance",
+      "shot_id": "sh.prologue_citadel_approach.04a",
+      "type": "animate",
+      "params": {
+        "actor": "katrina",
+        "animation": "glance_recognize"
+      },
+      "completion": {
+        "mode": "signal",
+        "timeout_seconds": 4.0
+      }
+    },
+    {
+      "id": "hold_silence",
+      "shot_id": "sh.prologue_citadel_approach.04a",
+      "type": "wait",
+      "params": {},
+      "completion": {
+        "mode": "timed",
+        "seconds": 1.5
+      }
+    },
+    {
+      "id": "katrina_whisper",
+      "shot_id": "sh.prologue_citadel_approach.04a",
+      "type": "dialogue",
+      "params": {
+        "actor": "katrina",
+        "line_id": "beat.prologue_citadel_approach.katrina.whisper_01"
+      },
+      "notes": "FINAL text lives in the scene sheet only. Luna wrote the line; Duke signed off 18 Nov 2026. Do not put spoken text in this file. Commits katrina_saw_wade.",
+      "completion": {
+        "mode": "advance"
+      }
+    },
+    {
+      "id": "wade_step_back",
+      "shot_id": "sh.prologue_citadel_approach.05",
+      "type": "move",
+      "params": {
+        "actor": "wade",
+        "from": "attack_point",
+        "marker": "wade_departure",
+        "animation": "retreat_step"
+      },
+      "completion": {
+        "mode": "signal",
+        "timeout_seconds": 3.0
+      }
+    },
+    {
+      "id": "wade_withdraw",
+      "shot_id": "sh.prologue_citadel_approach.05",
+      "type": "event",
+      "params": {
+        "event": "wade_withdraw_unseen",
+        "actor": "wade",
+        "marker": "wade_departure"
+      },
+      "notes": "Wade withdraws on foot and out of sight. No teleport, no ramiri, no flash. wade_departure is a symbolic empty spot a few steps away, at the alley mouth beside wade_arrival; not a new lane or a Dawn Light dependency. How the leave looks is Framer's call; narrative requirement: he leaves through something already in the scene. Commits wade_saved_player. His last time on screen with Katrina and in the Prologue; he returns later in the game [Oriid Direct - 12:25 - 11/18/2026].",
+      "completion": {
+        "mode": "signal",
+        "timeout_seconds": 3.0
+      }
+    },
+    {
+      "id": "katrina_to_child",
+      "shot_id": "sh.prologue_citadel_approach.06",
+      "type": "move",
+      "params": {
+        "actor": "katrina",
+        "from": "katrina_arrival",
+        "marker": "child_safe",
+        "animation": "run_kneel"
+      },
+      "completion": {
+        "mode": "signal",
+        "timeout_seconds": 4.0
+      }
+    },
+    {
+      "id": "katrina_comfort",
+      "shot_id": "sh.prologue_citadel_approach.06",
+      "type": "dialogue",
+      "params": {
+        "actor": "katrina",
+        "line_id": "beat.prologue_citadel_approach.katrina.comfort_01"
+      },
+      "notes": "FINAL text lives in the scene sheet only. Luna wrote the line; Duke signed off 18 Nov 2026. Do not put spoken text in this file.",
+      "completion": {
+        "mode": "advance"
+      }
+    },
+    {
+      "id": "katrina_lift",
+      "shot_id": "sh.prologue_citadel_approach.06",
+      "type": "event",
+      "params": {
+        "event": "pickup_carry",
+        "actor": "katrina",
+        "marker": "child_safe"
+      },
+      "notes": "Carry dimensions unassigned. vision_blur ramps from this beat through fade_out (NOTES).",
+      "completion": {
+        "mode": "signal",
+        "timeout_seconds": 4.0
+      }
+    },
+    {
+      "id": "vision_blur",
+      "shot_id": "sh.prologue_citadel_approach.06",
+      "type": "event",
+      "params": {
+        "event": "fade_consciousness_vfx",
+        "actor": "child",
+        "marker": null,
+        "ramps_until": "fade_out"
+      },
+      "completion": {
+        "mode": "immediate"
+      }
+    },
+    {
+      "id": "carry_to_gate",
+      "shot_id": "sh.prologue_citadel_approach.06",
+      "type": "move",
+      "params": {
+        "actor": "katrina",
+        "from": "child_safe",
+        "marker": "guard_post",
+        "animation": "carry_walk"
+      },
+      "completion": {
+        "mode": "signal",
+        "timeout_seconds": 8.0
+      }
+    },
+    {
+      "id": "katrina_to_guard",
+      "shot_id": "sh.prologue_citadel_approach.06",
+      "type": "dialogue",
+      "params": {
+        "actor": "katrina",
+        "line_id": "beat.prologue_citadel_approach.katrina.to_guard_01"
+      },
+      "notes": "FINAL text lives in the scene sheet only. Luna wrote the line; Duke signed off 18 Nov 2026. Do not put spoken text in this file. She says nothing about who saved the child.",
+      "completion": {
+        "mode": "advance"
+      }
+    },
+    {
+      "id": "guard_line",
+      "shot_id": "sh.prologue_citadel_approach.06",
+      "type": "dialogue",
+      "params": {
+        "actor": "guard",
+        "line_id": "beat.prologue_citadel_approach.guard.line_01"
+      },
+      "notes": "FINAL text lives in the scene sheet only. Luna wrote the line; Duke signed off 18 Nov 2026. Do not put spoken text in this file. Speaker label: Gate Guard. One speaking guard; extra background guards optional. No card.",
+      "completion": {
+        "mode": "advance"
+      }
+    },
+    {
+      "id": "handoff",
+      "shot_id": "sh.prologue_citadel_approach.06",
+      "type": "event",
+      "params": {
+        "event": "handoff_child",
+        "actor": "guard",
+        "marker": "guard_post"
+      },
+      "completion": {
+        "mode": "signal",
+        "timeout_seconds": 4.0
+      },
+      "notes": "Commits prologue_path=citadel."
+    },
+    {
+      "id": "katrina_look_back",
+      "shot_id": "sh.prologue_citadel_approach.06",
+      "type": "animate",
+      "params": {
+        "actor": "katrina",
+        "animation": "look_back_street"
+      },
+      "completion": {
+        "mode": "signal",
+        "timeout_seconds": 3.0
+      }
+    },
+    {
+      "id": "fade_out",
+      "shot_id": "sh.prologue_citadel_approach.06",
+      "type": "event",
+      "params": {
+        "event": "screen_fade_black",
+        "actor": null,
+        "marker": null
+      },
+      "completion": {
+        "mode": "signal",
+        "timeout_seconds": 3.0
+      }
+    }
   ],
-  "doors": [
-    { "id": "old_guard", "standing": 0 },
-    { "id": "syndicates", "standing": 0 },
-    { "id": "nobles", "standing": 0 }
-  ],
-  "flags": [
-    { "id": "katrina_saw_wade", "value": "true", "status": "approved" },
-    { "id": "wade_saved_player", "value": "true", "status": "approved" },
-    { "id": "prologue_path", "value": "citadel", "status": "approved" }
-  ],
-  "lines": [
-    { "id": "whisper_01", "speaker": "Katrina", "text": "...Wade?" },
-    { "id": "comfort_01", "speaker": "Katrina", "text": "Eyes on me. I've got you. See the torches? That's the gate." },
-    { "id": "to_guard_01", "speaker": "Katrina", "text": "This child's bleeding. Take them inside. Now!" },
-    { "id": "guard.line_01", "speaker": "Gate Guard", "text": "Give 'em here. Easy, easy... Medic! We've got a little one!" }
-  ]
+  "headless_test": {
+    "name": "PrologueCitadelApproachBeatLog",
+    "exists_after": "S8 build",
+    "checks": [
+      "sh.prologue_citadel_approach.01, .02, .03, .04a, .05, .06 appear in that order",
+      "all 32 beat ids appear exactly once, each under its shot_id (wade_withdraw in place of wade_teleport)",
+      "skip lands on normal_end; temp SFX/VFX off; commits the three approved story flags",
+      "abort leaves pre_scene and commits no facts",
+      "wound_child does not touch the kid's hit counter",
+      "no flash_check on wade_withdraw; event is wade_withdraw_unseen"
+    ]
+  }
 }

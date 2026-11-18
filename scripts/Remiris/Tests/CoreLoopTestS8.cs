@@ -1,4 +1,3 @@
-using System;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
@@ -13,30 +12,32 @@ public partial class CoreLoopTest
     {
         string raw = FileAccess.GetFileAsString("res://data/scenes/prologue_citadel_approach.json");
         var scene = SceneContract.Load(raw);
-        bool shape = scene.SchemaVersion == 2 && scene.SceneId == "prologue_citadel_approach"
-                     && scene.SkippableOnFirstPlay && scene.InputLock
-                     && scene.Images.Count >= 4 && scene.Images.Count <= 8
-                     && scene.TriggerStatus == "PLACEHOLDER"
-                     && scene.Images.Any(i => i.Id == "shot_04a" && i.Locked)
-                     && scene.Images.Any(i => i.Id == "shot_05" && i.Flash == false)
-                     && scene.Beats.Any(b => b.Id == "wade_withdraw" && b.Event == "wade_withdraw_unseen" && b.Flash == false)
-                     && !scene.Beats.Any(b => b.Id == "wade_teleport" || b.Event == "teleport_out")
-                     && scene.Beats.Any(b => b.Id == "wound_child" && !b.HitCounter)
-                     && scene.Beats.Any(b => b.Id == "dog_beast" && b.Count == 1 && b.Actor == "thrall_pack")
-                     && scene.Beats.Any(b => b.Id == "child_safe" && b.Yield == false)
-                     && scene.Doors.All(d => d.Standing == 0)
-                     && scene.Lines.Any(l => l.Id == "whisper_01" && l.Text == "...Wade?")
-                     && scene.Lines.Any(l => l.Id == "comfort_01" && l.Text == "Eyes on me. I've got you. See the torches? That's the gate.")
-                     && scene.Lines.Any(l => l.Id == "to_guard_01" && l.Text == "This child's bleeding. Take them inside. Now!")
-                     && scene.Lines.Any(l => l.Id == "guard.line_01" && l.Text == "Give 'em here. Easy, easy... Medic! We've got a little one!")
-                     && scene.Lines.All(l => !string.Equals(l.Status, "DRAFT", StringComparison.OrdinalIgnoreCase) || string.IsNullOrEmpty(l.Text));
+        var order = new[] { "01", "02", "03", "04a", "05", "06" };
+        bool shotOrder = scene.Shots.Count == 6
+                         && scene.Shots.Select(s => s.Id.Split('.')[^1]).SequenceEqual(order);
+        var beatIds = scene.Beats.Select(b => b.Id).ToList();
+        bool once = beatIds.Count == 32 && beatIds.Distinct().Count() == 32
+                    && scene.Shots.All(s => s.BeatIds.All(id => scene.Beats.Count(b => b.Id == id && b.ShotId == s.Id) == 1));
+        var wound = scene.Beats.First(b => b.Event == "wound_child");
+        var wade = scene.Beats.First(b => b.Id == "wade_withdraw");
+        bool rules = !wound.SpendsHit && wade.Event == "wade_withdraw_unseen" && !raw.Contains("Wade?")
+                     && scene.Shots.Any(s => s.Id.EndsWith("04a") && s.Locked)
+                     && scene.TriggerStatus == "PLACEHOLDER" && scene.SkippableOnFirstPlay && scene.InputLock;
         bool tooFew = false, tooMany = false;
-        try { SceneContract.Load("{\"schema_version\":2,\"scene_id\":\"x\",\"purpose\":\"placeholder\",\"skippable_on_first_play\":true,\"input_lock\":true,\"trigger\":{\"id\":\"t\",\"status\":\"PLACEHOLDER\"},\"camera\":{\"mode\":\"placeholder\"},\"images\":[{\"id\":\"a\"},{\"id\":\"b\"},{\"id\":\"c\"}]}"); }
-        catch (InvalidOperationException) { tooFew = true; }
-        try { SceneContract.Load("{\"schema_version\":2,\"scene_id\":\"x\",\"purpose\":\"placeholder\",\"skippable_on_first_play\":true,\"input_lock\":true,\"trigger\":{\"id\":\"t\",\"status\":\"PLACEHOLDER\"},\"camera\":{\"mode\":\"placeholder\"},\"images\":[{\"id\":\"a\"},{\"id\":\"b\"},{\"id\":\"c\"},{\"id\":\"d\"},{\"id\":\"e\"},{\"id\":\"f\"},{\"id\":\"g\"},{\"id\":\"h\"},{\"id\":\"i\"}]}"); }
-        catch (InvalidOperationException) { tooMany = true; }
+        try { SceneContract.Load("{\"schema_version\":2,\"scene_id\":\"x\",\"shots\":[{\"shot_id\":\"a\",\"beats\":[]},{\"shot_id\":\"b\",\"beats\":[]},{\"shot_id\":\"c\",\"beats\":[]}],\"beats\":[],\"trigger\":{\"id\":\"t\",\"status\":\"PLACEHOLDER\"}}"); }
+        catch (System.InvalidOperationException) { tooFew = true; }
+        try { SceneContract.Load("{\"schema_version\":2,\"scene_id\":\"x\",\"shots\":[{\"shot_id\":\"a\",\"beats\":[]},{\"shot_id\":\"b\",\"beats\":[]},{\"shot_id\":\"c\",\"beats\":[]},{\"shot_id\":\"d\",\"beats\":[]},{\"shot_id\":\"e\",\"beats\":[]},{\"shot_id\":\"f\",\"beats\":[]},{\"shot_id\":\"g\",\"beats\":[]},{\"shot_id\":\"h\",\"beats\":[]},{\"shot_id\":\"i\",\"beats\":[]}],\"beats\":[],\"trigger\":{\"id\":\"t\",\"status\":\"PLACEHOLDER\"}}"); }
+        catch (System.InvalidOperationException) { tooMany = true; }
+        var lines = SceneContract.LoadLines(FileAccess.GetFileAsString("res://data/scenes/prologue_citadel_approach.lines.json"));
+        bool linesOk = lines.Count == 4
+                       && lines.Any(l => l.Id.EndsWith("whisper_01") && l.Text == "...Wade?")
+                       && lines.Any(l => l.Id.EndsWith("comfort_01") && l.Text.StartsWith("Eyes on me"))
+                       && lines.Any(l => l.Id.EndsWith("to_guard_01") && l.Text.Contains("bleeding"))
+                       && lines.Any(l => l.Id.EndsWith("line_01") && l.Text.StartsWith("Give 'em here"));
         StoryFlags.Clear();
         int hits = 3;
+        int aborted = SceneContract.Abort(scene, hits);
+        bool noAbort = aborted == hits && !StoryFlags.Has("katrina_saw_wade");
         int afterPlay = SceneContract.Play(scene, hits);
         var played = StoryFlags.All.OrderBy(s => s).ToArray();
         StoryFlags.Clear();
@@ -44,10 +45,9 @@ public partial class CoreLoopTest
         var skipped = StoryFlags.All.OrderBy(s => s).ToArray();
         bool same = afterPlay == hits && afterSkip == hits && played.SequenceEqual(skipped)
                     && played.Contains("katrina_saw_wade") && played.Contains("wade_saved_player") && played.Contains("prologue_path=citadel");
-        bool noAttackFlag = !StoryFlags.Has("festival_attack_seen");
-        Check(shape && tooFew && tooMany && same && noAttackFlag,
-            "v7.5 S8 The citadel approach scene keeps 4 to 8 images, commits the same flags on play and on skip, and a scripted wound does not spend a hit",
-            $"shape={shape} range={tooFew}/{tooMany} flags={string.Join(",", played)} hits={afterPlay} attackFlag={noAttackFlag}", "debug");
+        Check(shotOrder && once && rules && tooFew && tooMany && linesOk && noAbort && same,
+            "v7.5 S8 The v1 citadel scene keeps six shots in order, 32 beats once, line ids only, and the same flags on play and skip",
+            $"order={shotOrder} beats={beatIds.Count} rules={rules} range={tooFew}/{tooMany} lines={linesOk} flags={string.Join(",", played)} ignored={string.Join(",", scene.IgnoredTopLevel)}", "debug");
         await Frames(1);
     }
 }
