@@ -78,7 +78,10 @@ public partial class CoreLoopTest
         var side = SpawnBox("V62SideWall", new Vector3(-60f, 2f, -10f), new Vector3(1f, 4f, 24f));   // face x = -59.5, normal +X
         await Frames(3);
         s0 = m.StickCount; int wr0 = m.WallRunCount;
-        await Place(new Vector3(-55f, 0.05f, 4f), Mathf.DegToRad(30f), 15);   // heading (-0.5, 0, -0.87): 60 deg off the wall normal
+        // The wall's long face is x = -59.5, z from -22 to 2. z = 4 is past the end, so the body
+        // met the end cap. Start inside that span. Heading (-0.5, 0, -0.87) is still 60 deg off +X,
+        // and the run meets the face near z = -10.
+        await Place(new Vector3(-55f, 0.05f, -2f), Mathf.DegToRad(30f), 15);
         Input.ActionPress(InputActions.MoveForward);
         bool jumpedA = false; float minGap = 99f;
         for (int i = 0; i < 150; i++)

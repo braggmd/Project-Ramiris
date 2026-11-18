@@ -1,11 +1,38 @@
 using System.Threading.Tasks;
 using Godot;
+using Remiris.Core;
+using Remiris.Field;
 using Remiris.Player;
+using Remiris.Shared;
 
 namespace Remiris.Tests;
 
 public partial class ScreenshotDirector
 {
+    async Task CastIndicatorShot()
+    {
+        DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
+        DisplayServer.WindowSetSize(new Vector2I(1280, 720));
+        GetWindow().Size = new Vector2I(1280, 720);
+        _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
+        AddChild(_main);
+        P = _main.GetNode<PlayerController>("Player");
+        P.HelpVisible = false;
+        if (P.Hud != null) P.Hud.Visible = false;
+        if (P.Inventory.LeftHand != null) P.Inventory.Unequip(Remiris.Inventory.EquipSlot.LeftHand);
+        if (P.Inventory.RightHand != null) P.Inventory.Unequip(Remiris.Inventory.EquipSlot.RightHand);
+        P.Caster.SetHands(Polarity.Thermal, Polarity.Electrostatic);
+        P.Energy.DebugRefill();
+        P.Movement.Teleport(Remiris.Debugging.TestRoom.SetupPad, 0f);
+        P.Cam?.Camera?.MakeCurrent();
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        for (int i = 0; i < 90; i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+        DirAccess.MakeDirRecursiveAbsolute("/opt/cursor/artifacts");
+        SaveShot("s1_casting_indicator_midcharge.png");
+        GD.Print($"[cast-shot] L={P.Caster.ChargeSecondsOf(Hand.Left):0.00}s seal={P.Caster.LeftHandSeal.Visible} R={P.Caster.ChargeSecondsOf(Hand.Right):0.00}s seal={P.Caster.SealOf(Hand.Right).Visible} {GetWindow().Size}");
+    }
+
     async Task HealthShots()
     {
         DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
