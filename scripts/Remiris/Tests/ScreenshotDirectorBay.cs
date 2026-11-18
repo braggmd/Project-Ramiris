@@ -1,0 +1,70 @@
+using System.Threading.Tasks;
+using Godot;
+using Remiris.Core;
+using Remiris.Debugging;
+using Remiris.Player;
+
+namespace Remiris.Tests;
+
+public partial class ScreenshotDirector
+{
+    async Task BayShots()
+    {
+        DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
+        DisplayServer.WindowSetSize(new Vector2I(1280, 720));
+        GetWindow().Size = new Vector2I(1280, 720);
+        _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
+        AddChild(_main);
+        P = _main.GetNode<PlayerController>("Player");
+        P.HelpVisible = false;
+        if (P.Hud != null) P.Hud.Visible = false;
+        var room = _main.GetNode<TestRoom>("TestRoom");
+        room.EnsureShell();
+        room.Select("bay");
+        var light = new DirectionalLight3D { RotationDegrees = new Vector3(-55f, 25f, 0f), LightEnergy = 1.5f };
+        _main.AddChild(light);
+        var cam = new Camera3D { Current = true };
+        _main.AddChild(cam);
+        var center = TestRoom.BayOrigin + new Vector3(TestRoom.BayLength * 0.5f, 0f, TestRoom.BayWidth * 0.5f);
+        cam.Projection = Camera3D.ProjectionType.Orthogonal;
+        cam.Size = 70f;
+        cam.GlobalPosition = center + new Vector3(0f, 80f, 0f);
+        cam.LookAt(center, Vector3.Forward);
+        await Frames(8);
+        DirAccess.MakeDirRecursiveAbsolute("/opt/cursor/artifacts");
+        SaveBay("ta1_bay_topdown.png");
+
+        cam.Projection = Camera3D.ProjectionType.Perspective;
+        cam.Fov = 68f;
+        var eye = TestRoom.BayOrigin + new Vector3(46f, 2.4f, 30f);
+        cam.GlobalPosition = eye;
+        cam.LookAt(TestRoom.BayOrigin + new Vector3(18f, 3f, 12f), Vector3.Up);
+        await Frames(4);
+        SaveBay("ta1_bay_eye.png");
+
+        P.Movement.Teleport(TestRoom.BayOrigin + new Vector3(12f, 0.2f, 4f), 0f);
+        Input.ActionPress(InputActions.MoveForward);
+        Input.ActionPress(InputActions.Sprint);
+        for (int i = 0; i < 50; i++) await Frames(1);
+        cam.GlobalPosition = P.GlobalPosition + new Vector3(6f, 2.2f, 8f);
+        cam.LookAt(P.GlobalPosition + Vector3.Up, Vector3.Up);
+        await Frames(2);
+        SaveBay("ta1_bay_boundary.png");
+        Input.ActionRelease(InputActions.MoveForward);
+        Input.ActionRelease(InputActions.Sprint);
+        GD.Print($"[bay-shot] player={P.GlobalPosition} window={GetWindow().Size}");
+    }
+
+    void SaveBay(string name)
+    {
+        RenderingServer.ForceDraw();
+        var img = GetViewport().GetTexture()?.GetImage();
+        if (img == null)
+        {
+            GD.PrintErr($"[bay-shot] no image for {name}");
+            return;
+        }
+        img.SavePng("/opt/cursor/artifacts/" + name);
+        GD.Print($"[bay-shot] saved {name} {img.GetWidth()}x{img.GetHeight()}");
+    }
+}

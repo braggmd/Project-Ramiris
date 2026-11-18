@@ -365,6 +365,7 @@ public partial class TestRoom : Node3D
             case "combat": BuildCombat(root); break;
             case "elements": BuildElements(root); break;
             case "teleport": BuildTeleport(root); break;
+            case "bay": BuildBay(root); break;
             default: throw new InvalidOperationException(id);
         }
     }
@@ -600,6 +601,7 @@ public partial class TestRoomPanel : CanvasLayer
         ("combat", "Combat + Casting", true),
         ("elements", "Elements", true),
         ("teleport", "Teleport Range", true),
+        ("bay", "Test Yard Bay", true),
         ("density", "Density Lab", false),
         ("narrative", "Narrative Stage", false),
         ("reset", "Reset Area", true),
