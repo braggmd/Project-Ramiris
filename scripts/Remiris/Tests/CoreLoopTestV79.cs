@@ -49,9 +49,19 @@ public partial class CoreLoopTest
         P.Health.SetCurrent(22f);
         await Frames(3);
         bool backToHurt = P.Condition.Stage == 1;
-        Check(fine && hurt && down && holdDown && backToHurt && !P.Condition.LimpAffectsSpeed,
-            "v7.5 S4 Posture starts at 35% and the grey edge at 15%, with hysteresis. The limp does not change speed. The capsule stoop is a placeholder hook",
-            $"fine={fine} hurt={hurt} w={P.Condition.PostureWeight:0.00} edge={P.Condition.EdgeDrain:0.00} hold={holdDown} back={backToHurt}", "combat");
+        P.Health.SetCurrent(5f);
+        await Frames(40);
+        var stoopWound = P.Condition.OpenWound(P.GlobalPosition + new Vector3(0.2f, 1.4f, 0.25f));
+        var upright = P.ToGlobal(stoopWound.LocalPoint);
+        bool woundFollows = stoopWound?.Tear != null && stoopWound.Tear.GlobalPosition.DistanceTo(upright) > 0.08f;
+        MeshInstance3D belt = null;
+        foreach (var n in P.Gear.GetChildren())
+            if (n is MeshInstance3D mi && mi.Mesh is CylinderMesh) belt = mi;
+        bool beltFollows = belt != null && belt.GlobalTransform.Basis.Y.Dot(Vector3.Up) < 0.97f;
+        P.Condition.ClearWounds();
+        Check(fine && hurt && down && holdDown && backToHurt && !P.Condition.LimpAffectsSpeed && woundFollows && beltFollows,
+            "v7.5 S4 Posture starts at 35% and the grey edge at 15%, with hysteresis. The limp does not change speed. Wounds and the belt follow the stoop",
+            $"fine={fine} hurt={hurt} w={P.Condition.PostureWeight:0.00} edge={P.Condition.EdgeDrain:0.00} wound={woundFollows} belt={beltFollows}", "combat");
 
         var far = P.GlobalPosition + new Vector3(4f, 1.1f, 3f);
         var onBody = P.Condition.OpenWound(far);

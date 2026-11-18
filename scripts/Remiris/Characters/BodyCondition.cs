@@ -30,6 +30,7 @@ public partial class BodyCondition : Node
         public MeshInstance3D Tear;
         public MeshInstance3D Stain;
         public MeshInstance3D Wrap;
+        public MeshInstance3D Rim;
     }
 
     static readonly (Slot Slot, Vector3 At)[] Slots =
@@ -46,6 +47,7 @@ public partial class BodyCondition : Node
     readonly List<Wound> _fading = new();
     Node3D _body;
     Node3D _anchor;
+    Node3D _gear;
     MeshInstance3D _mesh;
     MeshInstance3D _visor;
     MeshInstance3D _puff;
@@ -55,6 +57,7 @@ public partial class BodyCondition : Node
     HealthComponent _health;
     Camera3D _cam;
     CameraAttributesPractical _dof;
+    MeshInstance3D _blur;
     bool _ownsDof;
     bool _hurt, _down;
     float _posture, _drain, _breathT, _puffT;
@@ -83,7 +86,12 @@ public partial class BodyCondition : Node
         _visor = visual?.GetNodeOrNull<MeshInstance3D>("Visor");
         if (_mesh != null) { _meshHome = _mesh.Position; _meshRot = _mesh.Rotation; }
         if (_visor != null) _visorHome = _visor.Position;
-        _puff = Marker("BreathPuff", new SphereMesh { Radius = 0.08f, Height = 0.16f }, new Color(0.9f, 0.93f, 0.97f, 0.85f));
+        _puff = Marker("BreathPuff", new QuadMesh { Size = new Vector2(0.62f, 0.5f) }, new Color(0.94f, 0.96f, 0.98f, 0.55f));
+        if (_puff.MaterialOverride is StandardMaterial3D fog)
+        {
+            fog.AlbedoTexture = FogDisc();
+            fog.BillboardMode = BaseMaterial3D.BillboardModeEnum.Enabled;
+        }
         _puff.Visible = false;
         if (hud != null)
         {
@@ -114,13 +122,17 @@ public partial class BodyCondition : Node
             LocalPoint = local,
             HasPoint = has,
             OpenedAt = Time.GetTicksMsec() / 1000.0 + _open.Count * 0.001,
-            Tear = Marker("Tear" + slot.Slot, new BoxMesh { Size = new Vector3(0.22f, 0.08f, 0.14f) }, new Color(0.42f, 0.2f, 0.14f)),
-            Stain = Marker("Blood" + slot.Slot, new BoxMesh { Size = new Vector3(0.18f, 0.04f, 0.12f) }, new Color(0.62f, 0.04f, 0.05f)),
+            Tear = Marker("Tear" + slot.Slot, new BoxMesh { Size = new Vector3(0.16f, 0.07f, 0.10f) }, new Color(0.42f, 0.2f, 0.14f)),
+            Stain = Marker("Blood" + slot.Slot, new BoxMesh { Size = new Vector3(0.14f, 0.035f, 0.09f) }, new Color(0.62f, 0.04f, 0.05f)),
             Wrap = Marker("Wrap" + slot.Slot, new CylinderMesh { TopRadius = 0.07f, BottomRadius = 0.07f, Height = 0.16f }, new Color(0.75f, 0.08f, 0.08f)),
+            Rim = Marker("Rim" + slot.Slot, new CylinderMesh { TopRadius = 0.078f, BottomRadius = 0.078f, Height = 0.17f }, new Color(0.16f, 0.13f, 0.11f)),
         };
         Place(w);
         if (slot.Slot is Slot.Forearm or Slot.UpperArm or Slot.Sleeve)
+        {
             w.Wrap.Rotation = new Vector3(0f, 0f, Mathf.Pi / 2f);
+            w.Rim.Rotation = w.Wrap.Rotation;
+        }
         w.Stain.Visible = false;
         w.Wrap.Visible = false;
         _open.Add(w);
@@ -145,6 +157,7 @@ public partial class BodyCondition : Node
             w.Blood = Mathf.Max(w.Blood, 0.01f);
             Tint(w.Wrap, Colors.White);
             w.Wrap.Visible = w.Where is Slot.Forearm or Slot.UpperArm || w.Blood > 0.2f;
+            w.Rim.Visible = w.Wrap.Visible;
             w.Stain.Visible = false;
             if (w.Tear != null) w.Tear.Visible = true;
         }
@@ -221,9 +234,8 @@ public partial class BodyCondition : Node
         {
             _mesh.Rotation = _meshRot + new Vector3(Mathf.DegToRad(26f * _posture), 0f, Mathf.DegToRad(10f * side * LimpWeight));
             _mesh.Position = _meshHome + new Vector3(0.06f * side * LimpWeight, -0.1f * _posture, 0.1f * _posture);
+            FollowStoop();
         }
-        if (_visor != null)
-            _visor.Position = _visorHome + new Vector3(0f, -0.22f * _posture, -0.08f * _posture);
 
         float interval = Stage >= 2
             ? LiveTuning.Get("health.breath_down", Constants.HealthBreathDown)
@@ -235,8 +247,8 @@ public partial class BodyCondition : Node
             if (_breathT >= interval) { _breathT = 0f; BreathPuffs++; _puffT = 0.35f; }
             _puffT = Mathf.Max(0f, _puffT - d);
             _puff.Visible = _puffT > 0f;
-            _puff.Position = new Vector3(0f, 1.45f - 0.08f * _posture, -0.62f);
-            _puff.Scale = Vector3.One * (0.6f + _puffT);
+            _puff.Position = new Vector3(0f, 1.48f, -0.58f) - _meshHome;
+            _puff.Scale = Vector3.One * (0.85f + _puffT * 1.4f);
         }
 
         float grow = d / Mathf.Max(LiveTuning.Get("health.blood_grow", Constants.HealthBloodGrow), 0.05f);
@@ -248,6 +260,7 @@ public partial class BodyCondition : Node
             w.Stain.Scale = new Vector3(0.4f + w.Blood, 1f, 0.4f + w.Blood);
             bool showWrap = w.Bandaged || (arm && (_tie > 0.02f || (w.Blood > 0.4f && Stage > 0)));
             w.Wrap.Visible = showWrap;
+            if (w.Rim != null) w.Rim.Visible = showWrap;
             if (!w.Bandaged && _tie > 0.02f) Tint(w.Wrap, Colors.White.Lerp(new Color(0.7f, 0.12f, 0.12f), 1f - _tie));
             w.Wrap.Scale = Vector3.One * (w.Bandaged ? 1f : Mathf.Max(_tie, w.Blood > 0.4f && Stage > 0 ? 0.85f : 0f));
         }
@@ -261,31 +274,119 @@ public partial class BodyCondition : Node
             Tint(w.Tear, new Color(0.35f, 0.22f, 0.16f, a));
             Tint(w.Stain, new Color(0.55f, 0.05f, 0.06f, a));
             Tint(w.Wrap, new Color(1f, 1f, 1f, a));
+            Tint(w.Rim, new Color(0.16f, 0.13f, 0.11f, a));
             if (w.Fade >= 1f) { FreeWound(w); _fading.RemoveAt(i); }
         }
 
-        _edge?.Drive(_drain, inner, LiveTuning.Get("health.edge_sat_min", Constants.HealthEdgeSatMin));
+        _edge?.Drive(_drain, inner, LiveTuning.Get("health.edge_sat_min", Constants.HealthEdgeSatMin),
+            Constants.HealthDofDistance, Constants.HealthDofAmount);
         DriveDof();
+    }
+
+    void FollowStoop()
+    {
+        var extra = _mesh.Rotation - _meshRot;
+        var basis = Basis.FromEuler(extra);
+        _anchor.Position = _mesh.Position;
+        _anchor.Rotation = extra;
+        _gear ??= _body.GetNodeOrNull<Node3D>("Visual/Gear");
+        Pin(_gear, Vector3.Zero, basis);
+        Pin(_visor, _visorHome, basis);
+    }
+
+    void Pin(Node3D node, Vector3 home, Basis basis)
+    {
+        if (node == null) return;
+        node.Position = _mesh.Position + basis * (home - _meshHome);
+        node.Rotation = _mesh.Rotation - _meshRot;
     }
 
     void DriveDof()
     {
-        if (_cam == null) return;
+        var cam = _body?.GetViewport()?.GetCamera3D() ?? _cam;
+        if (cam == null) return;
+        if (_dof != null && _ownsDof && _cam != null && _cam != cam && _cam.Attributes == _dof)
+            _cam.Attributes = null;
+        _cam = cam;
         if (_drain <= 0.02f)
         {
-            if (_ownsDof) { _cam.Attributes = null; _ownsDof = false; _dof = null; }
+            if (_ownsDof && cam.Attributes == _dof) cam.Attributes = null;
+            _ownsDof = false;
+            _dof = null;
             return;
         }
-        if (_cam.Attributes is not CameraAttributesPractical existing)
+        if (cam.Attributes is not CameraAttributesPractical existing)
         {
             _dof = new CameraAttributesPractical();
-            _cam.Attributes = _dof;
+            cam.Attributes = _dof;
             _ownsDof = true;
         }
         else _dof = existing;
         _dof.DofBlurFarEnabled = true;
         _dof.DofBlurFarDistance = Constants.HealthDofDistance;
+        _dof.DofBlurFarTransition = 2f;
         _dof.DofBlurAmount = Constants.HealthDofAmount * _drain;
+        DriveBlur(cam);
+    }
+
+    const string BlurCode = @"shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled;
+uniform sampler2D screen_tex : hint_screen_texture, filter_linear;
+uniform sampler2D depth_tex : hint_depth_texture, filter_linear;
+uniform float drain = 0.0;
+uniform float dof_distance = 6.0;
+uniform float near_plane = 0.05;
+uniform float far_plane = 80.0;
+void fragment() {
+    float raw = texture(depth_tex, SCREEN_UV).x;
+    float dist = (near_plane * far_plane) / max(far_plane - raw * (far_plane - near_plane), 0.05);
+    float blur = smoothstep(dof_distance, dof_distance + 3.0, dist) * drain;
+    vec2 px = vec2(0.02, 0.02) * blur;
+    vec3 acc = texture(screen_tex, SCREEN_UV).rgb * 0.20;
+    acc += texture(screen_tex, SCREEN_UV + vec2(px.x, 0.0)).rgb * 0.10;
+    acc += texture(screen_tex, SCREEN_UV + vec2(-px.x, 0.0)).rgb * 0.10;
+    acc += texture(screen_tex, SCREEN_UV + vec2(0.0, px.y)).rgb * 0.10;
+    acc += texture(screen_tex, SCREEN_UV + vec2(0.0, -px.y)).rgb * 0.10;
+    acc += texture(screen_tex, SCREEN_UV + vec2(px.x, px.y)).rgb * 0.10;
+    acc += texture(screen_tex, SCREEN_UV + vec2(-px.x, px.y)).rgb * 0.10;
+    acc += texture(screen_tex, SCREEN_UV + vec2(px.x, -px.y)).rgb * 0.10;
+    acc += texture(screen_tex, SCREEN_UV + vec2(-px.x, px.y)).rgb * 0.10;
+    ALBEDO = acc;
+    ALPHA = blur;
+}
+";
+
+    void DriveBlur(Camera3D cam)
+    {
+        if (_drain <= 0.02f)
+        {
+            if (_blur != null) _blur.Visible = false;
+            return;
+        }
+        if (_blur == null || !GodotObject.IsInstanceValid(_blur))
+        {
+            _blur = new MeshInstance3D
+            {
+                Name = "HealthBlur",
+                Mesh = new QuadMesh { Size = new Vector2(2.4f, 1.5f) },
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+                MaterialOverride = new ShaderMaterial { Shader = new Shader { Code = BlurCode } },
+            };
+        }
+        if (_blur.GetParent() != cam)
+        {
+            _blur.GetParent()?.RemoveChild(_blur);
+            cam.AddChild(_blur);
+        }
+        _blur.Position = new Vector3(0f, 0f, -0.45f);
+        _blur.Visible = true;
+        if (_blur.MaterialOverride is ShaderMaterial mat)
+        {
+            mat.SetShaderParameter("drain", _drain);
+            mat.SetShaderParameter("dof_distance", Constants.HealthDofDistance);
+            mat.SetShaderParameter("near_plane", cam.Near);
+            mat.SetShaderParameter("far_plane", cam.Far);
+        }
     }
 
     Vector3 ClosestOnBody(Vector3 world)
@@ -313,13 +414,20 @@ public partial class BodyCondition : Node
 
     void Place(Wound w)
     {
-        foreach (var m in new[] { w.Tear, w.Stain, w.Wrap })
+        var at = w.LocalPoint;
+        var radial = new Vector3(at.X, 0f, at.Z);
+        // A small inset keeps a side slot inside the silhouette. The outer face still clears the capsule.
+        if (radial.LengthSquared() > 0.0001f) at -= radial.Normalized() * 0.045f;
+        var local = at - _meshHome;
+        foreach (var m in new[] { w.Tear, w.Stain, w.Wrap, w.Rim })
         {
-            m.Position = w.LocalPoint;
+            m.Position = local;
             _anchor.AddChild(m);
         }
         w.Stain.Position += Vector3.Up * 0.03f;
-        w.Wrap.Position += Vector3.Up * 0.05f;
+        w.Wrap.Position += Vector3.Up * 0.04f;
+        w.Rim.Position = w.Wrap.Position;
+        w.Rim.Visible = false;
     }
 
     MeshInstance3D Marker(string name, Mesh mesh, Color color)
@@ -341,10 +449,29 @@ public partial class BodyCondition : Node
         if (m?.MaterialOverride is StandardMaterial3D mat) mat.AlbedoColor = c;
     }
 
+    static Texture2D _fog;
+    static Texture2D FogDisc()
+    {
+        if (_fog != null && GodotObject.IsInstanceValid(_fog)) return _fog;
+        const int n = 64;
+        var img = Image.CreateEmpty(n, n, false, Image.Format.Rgba8);
+        float mid = (n - 1) * 0.5f;
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float d = new Vector2(x - mid, y - mid).Length() / mid;
+                float a = d >= 1f ? 0f : Mathf.Pow(1f - d, 3.2f) * 0.65f;
+                img.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+            }
+        _fog = ImageTexture.CreateFromImage(img);
+        return _fog;
+    }
+
     static void FreeWound(Wound w)
     {
         w.Tear?.QueueFree();
         w.Stain?.QueueFree();
         w.Wrap?.QueueFree();
+        w.Rim?.QueueFree();
     }
 }
