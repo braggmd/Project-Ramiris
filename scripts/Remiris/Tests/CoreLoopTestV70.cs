@@ -218,8 +218,8 @@ public partial class CoreLoopTest
         Input.ActionRelease(InputActions.HandRight);
         await Frames(4);
         bool cleared = !c.ChargeSeal.Visible && !c.SecondaryChargeSeal.Visible && c.ChargeSeal.ShaderFade < 0.02f && c.CastsFired >= floorCasts;
-        bool brighter = liveLow < liveMid && liveMid < liveFull && liveFull > 0.9f
-                        && livePoolLow < livePoolMid && livePoolMid < livePoolFull && livePoolFull > 0.9f;
+        bool brighter = liveLow < liveMid && liveMid < liveFull && liveFull > 0.9f * Constants.HandDialGroundDim
+                        && livePoolLow < livePoolMid && livePoolMid < livePoolFull && livePoolFull > 0.9f * Constants.HandDialGroundDim;
         Check(ease && oneCircle && brighter && bothFull && sizeSame && handUnchanged && noFire && cleared,
             "v7.0 Floor circles brighten with charge and do not grow. A single hand uses its own 3s. Both hands use the 8s pool. Letting go of a full dual cancels it, clears the floor, and does not fire",
             $"ease={ease} one={oneCircle} both={bothFull} handFade={handUnchanged} single {liveLow:0.00}<{liveMid:0.00}<{liveFull:0.00} pool {livePoolLow:0.00}<{livePoolMid:0.00}<{livePoolFull:0.00} size={sizeSame} casts={c.CastsFired - floorCasts} cleared={cleared}", "powers");
@@ -243,7 +243,7 @@ public partial class CoreLoopTest
                             && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Left), Constants.SingleChargeCap, 0.05f)
                             && c.BankedSecondsOf(Hand.Right) < 0.02f
                             && c.CastsFired == bankCasts && c.ChargeSeal.Visible && c.ChargeSeal.Stored
-                            && c.ChargeSeal.ShaderFade > 0.65f;
+                            && c.ChargeSeal.ShaderFade > 0.65f * Constants.HandDialGroundDim;
         Input.ActionRelease(InputActions.HandLeft);
         await Frames(6);
         bool singleHeld = c.ChargeBanked && !c.IsCharging && c.CastsFired == bankCasts

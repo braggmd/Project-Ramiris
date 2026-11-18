@@ -264,7 +264,10 @@ public partial class PolarityCaster : Node
         }
         BuildAimMarker();
         _energy.SwapTo(Selected);
+        HandDialOverlay.Attach(this, this);
     }
+
+    public Camera3D Camera => _camera?.Invoke();
 
     Node World => _owner.GetParent() ?? _owner;
 
@@ -656,6 +659,7 @@ public partial class PolarityCaster : Node
             var hand = _owner.GlobalPosition + Vector3.Up * (1.15f + lift) + fwd * (0.95f + depth) + side * lateral;
             var up = Mathf.Abs(fwd.Y) > 0.95f ? Vector3.Right : Vector3.Up;
             // -Z toward the player camera, so the stave is the front face and not a mirrored backface.
+            // The readable dial is the screen overlay. This seal stays where beams and the apart-check measure it.
             h.Seal.GlobalTransform = new Transform3D(Basis.Identity, hand).LookingAt(cam.GlobalPosition, up);
         }
         // Floor circles keep their original art, color, and radius. Only additive intensity follows the pool:
@@ -678,6 +682,10 @@ public partial class PolarityCaster : Node
         float seconds = (l && r) ? secL + secR : l ? secL : r ? secR : 0f;
         float read = GroundReadability(cap <= 0f ? 0f : seconds / cap);
         if (storedGround) read *= pulse * (ChargeBanked ? StoreFraction : 1f);
+        bool handsUp = showL || showR;
+        float shown = handsUp ? read * Constants.HandDialGroundDim : read;
+        ChargeSeal.SetGlyphsHidden(handsUp);
+        SecondaryChargeSeal.SetGlyphsHidden(handsUp);
         bool ground = (l || r) && read > 0.001f;
         ChargeSeal.Visible = ground;
         SecondaryChargeSeal.Visible = ground && l && r;
@@ -715,12 +723,12 @@ public partial class PolarityCaster : Node
         var center = _owner.GlobalPosition;
         ChargeSeal.SetPolarity(CastPower(outer.Hand));
         ChargeSeal.SetState(0.08f + 0.92f * OuterFrac(), OuterFrac(), _energy.State);
-        ChargeSeal.SetFade(read);
+        ChargeSeal.SetFade(shown);
         ChargeSeal.GlobalTransform = new Transform3D(flat, center + Vector3.Up * 0.04f);
         if (!SecondaryChargeSeal.Visible) { SecondaryChargeSeal.SetFade(0f); SecondaryChargeSeal.SetStored(false); return; }
         SecondaryChargeSeal.SetPolarity(CastPower(inner.Hand));
         SecondaryChargeSeal.SetState(0.08f + 0.92f * InnerFrac(), InnerFrac(), _energy.State);
-        SecondaryChargeSeal.SetFade(read);
+        SecondaryChargeSeal.SetFade(shown);
         SecondaryChargeSeal.GlobalTransform = new Transform3D(flat, center + Vector3.Up * 0.08f);
     }
 

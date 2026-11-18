@@ -207,6 +207,10 @@ public static class Constants
     public const float ParrySpamReset = 1.0f;         // PROTOTYPE s idle.
     public const float BlockStaminaPerDamage = 0.5f;  // PROTOTYPE. Uses the existing stamina pool.
     public const float GuardBreakStun = 1.0f;         // PROTOTYPE s.
+    public const float HandDialRadiusPx = 76f;       // PROTOTYPE px at 720p. [GUESS] Scales with the viewport height.
+    public const float HandDialGroundDim = 0.25f;    // PROTOTYPE. Ground ring while a hand dial is up.
+    public const float HandDialBackingCenter = 0.80f; // PROTOTYPE. #0B0E14 opacity at the centre.
+    public const float HandDialBackingEdge = 0.55f;  // PROTOTYPE. #0B0E14 opacity at the ring.
     public const float YardWarnDamage = 8f;            // PROTOTYPE. A lighter hit warns a neutral guard.
     public const float YardSeriousDamage = 20f;        // PROTOTYPE. At or above this the guard fights at once.
     public const float YardSight = 7f;                 // PROTOTYPE m.

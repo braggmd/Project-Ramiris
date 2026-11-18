@@ -52,7 +52,7 @@ void fragment() {
     int idx = int(floor(slot)) % max(glyph_count, 1);
     float local = fract(slot);
     float g = 0.0;
-    if (band >= 0.0 && band <= 1.0) {
+    if (glyph_count > 0 && band >= 0.0 && band <= 1.0) {
         int cell = glyphs[idx];
         vec2 cr = vec2(float(cell % atlas_cols), float(cell / atlas_cols));
         // a little padding inside each slot so neighbouring glyphs don't touch

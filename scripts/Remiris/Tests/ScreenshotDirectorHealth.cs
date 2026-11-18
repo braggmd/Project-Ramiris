@@ -31,6 +31,11 @@ public partial class ScreenshotDirector
         DirAccess.MakeDirRecursiveAbsolute("/opt/cursor/artifacts");
         SaveShot("s1_casting_indicator_midcharge.png");
         GD.Print($"[cast-shot] L={P.Caster.ChargeSecondsOf(Hand.Left):0.00}s seal={P.Caster.LeftHandSeal.Visible} R={P.Caster.ChargeSecondsOf(Hand.Right):0.00}s seal={P.Caster.SealOf(Hand.Right).Visible} {GetWindow().Size}");
+        DisplayServer.WindowSetSize(new Vector2I(1920, 1080));
+        GetWindow().Size = new Vector2I(1920, 1080);
+        for (int i = 0; i < 4; i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+        SaveShot("s1_casting_indicator_midcharge_1080.png");
+        GD.Print($"[cast-shot] 1080 {GetWindow().Size}");
     }
 
     async Task HealthShots()

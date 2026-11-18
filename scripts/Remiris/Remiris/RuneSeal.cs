@@ -155,6 +155,9 @@ public partial class RuneSeal : MeshInstance3D
         _mat.SetShaderParameter("stored_mark", stored ? 1f : 0f);
     }
 
+    public void SetGlyphsHidden(bool hidden) => _mat.SetShaderParameter("glyph_count", hidden ? 0 : Glyphs.Length);
+    public bool GlyphsHidden => _mat.GetShaderParameter("glyph_count").AsInt32() <= 0;
+
     public float StarTrace { get; private set; }
     public bool HandCircle { get; private set; }
 

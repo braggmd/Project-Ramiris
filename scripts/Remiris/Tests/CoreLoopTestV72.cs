@@ -625,6 +625,7 @@ public partial class CoreLoopTest
         await V6Feel();
         await V6bFeel();
         await V75Bay();
+        await V75CastRead();
     }
 
     async Task V72DummyReset()
