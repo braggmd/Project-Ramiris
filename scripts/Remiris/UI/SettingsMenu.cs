@@ -198,6 +198,15 @@ public partial class SettingsMenu : CanvasLayer
     void BuildCamera(VBoxContainer p)
     {
         Slider(p, "fov", "Field of view", "Camera field of view in degrees (60-90, default 72).", GameOptions.FovMin, GameOptions.FovMax, 1f, () => GameOptions.Fov, v => GameOptions.Fov = v, v => $"{v:0}°");
+        Slider(p, "shake_amount", "Camera shake", "Scales shake. F7 still turns it on and off. 100 is the current strength.", 0f, 1f, 0.05f, () => GameOptions.ShakeAmount, v => GameOptions.ShakeAmount = v, v => $"{v * 100f:0}");
+        Toggle_(p, "head_bob", "Head bob", "A small step bob. Off by default.", () => GameOptions.HeadBob, v => GameOptions.HeadBob = v);
+        Toggle_(p, "motion_blur", "Motion blur", "Off by default.", () => GameOptions.MotionBlur, v => GameOptions.MotionBlur = v);
+        Toggle_(p, "reduce_flashes", "Reduce flashes", "Dims the white overload flash. Off by default.", () => GameOptions.ReduceFlashes, v => GameOptions.ReduceFlashes = v);
+        Toggle_(p, "hold_block", "Hold to block", "On keeps today's hold. Off is reserved for a tap toggle.", () => GameOptions.HoldBlock, v => GameOptions.HoldBlock = v);
+        Toggle_(p, "hold_wheels", "Hold to open wheels", "On keeps today's hold.", () => GameOptions.HoldWheels, v => GameOptions.HoldWheels = v);
+        Toggle_(p, "subtitles", "Subtitles", "On by default, including Thrall and Warden lines.", () => GameOptions.Subtitles, v => GameOptions.Subtitles = v);
+        Toggle_(p, "grab_assist", "Grab-escape assist", "A separate wider escape zone. Off on Harsh and on Easier until you turn it on.", () => GameOptions.GrabAssist, v => GameOptions.GrabAssist = v);
+        p.AddChild(UiKit.Text(GameOptions.DifficultyLine, 16, UiKit.Muted));
     }
 
     void BuildAudio(VBoxContainer p)
@@ -367,10 +376,12 @@ public partial class SettingsMenu : CanvasLayer
         foreach (var (a, b) in RebindButtons) if (a != Rebinding) b.Text = InputBindings.Describe(a);
         void S(string id, float v) { if (Widgets.TryGetValue(id, out var w) && w is UiSlider s) s.SetValue(v, false); }
         void T(string id, bool v) { if (Widgets.TryGetValue(id, out var w) && w is UiToggle t && t.On != v) t.Set(v, false); }
-        S("fov", GameOptions.Fov); S("mouse_sens", GameOptions.MouseSens); S("stick_sens", GameOptions.StickSens);
+        S("fov", GameOptions.Fov); S("mouse_sens", GameOptions.MouseSens); S("stick_sens", GameOptions.StickSens); S("shake_amount", GameOptions.ShakeAmount);
         S("vol_master", GameOptions.VolMaster); S("vol_music", GameOptions.VolMusic); S("vol_effects", GameOptions.VolEffects); S("vol_ambience", GameOptions.VolAmbience);
         S("brightness", GameOptions.Brightness);
         T("invert_mouse", GameOptions.InvertYMouse); T("invert_pad", GameOptions.InvertYPad); T("vsync", GameOptions.VSync); T("autosave", GameOptions.AutoSave);
+        T("head_bob", GameOptions.HeadBob); T("motion_blur", GameOptions.MotionBlur); T("reduce_flashes", GameOptions.ReduceFlashes);
+        T("hold_block", GameOptions.HoldBlock); T("hold_wheels", GameOptions.HoldWheels); T("subtitles", GameOptions.Subtitles); T("grab_assist", GameOptions.GrabAssist);
         if (Widgets.TryGetValue("window_mode", out var wm) && wm is UiSelector ws) ws.SetIndex(GameOptions.WindowMode);
         if (Widgets.TryGetValue("resolution", out var rw) && rw is UiSelector rs) rs.SetIndex(GameOptions.ResolutionChoice);
         if (ResolutionRow != null) ResolutionRow.Visible = true;

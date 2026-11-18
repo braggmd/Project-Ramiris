@@ -14,6 +14,17 @@ public static class GameOptions
     // ---- Camera
     public const float FovMin = 60f, FovMax = 90f, FovDefault = 72f;
     public static float Fov = FovDefault;
+    /// <summary>S5. Scales camera shake. F7 still turns shake on and off. 1 is the as-built strength.</summary>
+    public static float ShakeAmount = 1f;
+    public static bool HeadBob;
+    public static bool MotionBlur;
+    public static bool ReduceFlashes;
+    /// <summary>As-built combat is hold-to-block and hold-to-wheel. These stay on.</summary>
+    public static bool HoldBlock = true, HoldWheels = true;
+    public static bool Subtitles = true;
+    /// <summary>A2b B. A separate grab-escape assist. Off by default, including on Easier.</summary>
+    public static bool GrabAssist;
+    public const string DifficultyLine = "Harsh is the intended experience. Easier widens the escape zone, adds a hit, shows the noise ring, and lengthens the parry window.";
     public const float SensMin = 0.25f, SensMax = 3f;
     public static float MouseSens = 1f, StickSens = 1f;     // separate (mouse / controller)
     public static bool InvertYMouse, InvertYPad;
@@ -49,6 +60,8 @@ public static class GameOptions
     public static void ResetDefaults()
     {
         Fov = FovDefault; MouseSens = StickSens = 1f; InvertYMouse = InvertYPad = false;
+        ShakeAmount = 1f; HeadBob = MotionBlur = ReduceFlashes = GrabAssist = false;
+        HoldBlock = HoldWheels = Subtitles = true;
         VolMaster = 0.8f; VolMusic = 0.7f; VolEffects = 0.8f; VolAmbience = 0.75f;
         WindowMode = 1; Resolution = 1; ResolutionAuto = true; VSync = true; Brightness = 0.5f; AutoSave = true;   // v6.2.4 default borderless; v6.2.10 Auto
         CommitDisplay(save: false);
@@ -58,6 +71,9 @@ public static class GameOptions
     public static void Write(ConfigFile cfg)
     {
         cfg.SetValue("options", "fov", Fov); cfg.SetValue("options", "mouse_sens", MouseSens); cfg.SetValue("options", "stick_sens", StickSens);
+        cfg.SetValue("options", "shake_amount", ShakeAmount); cfg.SetValue("options", "head_bob", HeadBob); cfg.SetValue("options", "motion_blur", MotionBlur);
+        cfg.SetValue("options", "reduce_flashes", ReduceFlashes); cfg.SetValue("options", "hold_block", HoldBlock); cfg.SetValue("options", "hold_wheels", HoldWheels);
+        cfg.SetValue("options", "subtitles", Subtitles); cfg.SetValue("options", "grab_assist", GrabAssist);
         cfg.SetValue("options", "invert_y_mouse", InvertYMouse); cfg.SetValue("options", "invert_y_pad", InvertYPad);
         cfg.SetValue("options", "vol_master", VolMaster); cfg.SetValue("options", "vol_music", VolMusic);
         cfg.SetValue("options", "vol_effects", VolEffects); cfg.SetValue("options", "vol_ambience", VolAmbience);
@@ -72,6 +88,9 @@ public static class GameOptions
         bool B(string k, bool def) => cfg.HasSectionKey("options", k) ? cfg.GetValue("options", k).AsBool() : def;
         int I(string k, int def, int max) => cfg.HasSectionKey("options", k) ? Mathf.Clamp(cfg.GetValue("options", k).AsInt32(), 0, max) : def;
         Fov = F("fov", FovDefault, FovMin, FovMax); MouseSens = F("mouse_sens", 1f, SensMin, SensMax); StickSens = F("stick_sens", 1f, SensMin, SensMax);
+        ShakeAmount = F("shake_amount", 1f, 0f, 1f); HeadBob = B("head_bob", false); MotionBlur = B("motion_blur", false);
+        ReduceFlashes = B("reduce_flashes", false); HoldBlock = B("hold_block", true); HoldWheels = B("hold_wheels", true);
+        Subtitles = B("subtitles", true); GrabAssist = B("grab_assist", false);
         InvertYMouse = B("invert_y_mouse", false); InvertYPad = B("invert_y_pad", false);
         VolMaster = F("vol_master", 0.8f, 0, 1); VolMusic = F("vol_music", 0.7f, 0, 1); VolEffects = F("vol_effects", 0.8f, 0, 1); VolAmbience = F("vol_ambience", 0.75f, 0, 1);
         WindowMode = I("window_mode", 1, WindowModes.Length - 1);

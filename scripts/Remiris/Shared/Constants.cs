@@ -189,6 +189,7 @@ public static class Constants
     public const float AiLapseStall = 0.6f;            // PROTOTYPE s. Named stall, not Frost freeze.
     public const float AiLapseLost = 3f;               // PROTOTYPE s without a controller before the stall starts.
     public const float AiWitnessSeconds = 8f;          // PROTOTYPE s. Witnessed-threat buffer.
+    public const float GrabAssistZone = 30f;           // PROTOTYPE deg. Added to the escape zone only while the assist is on.
     public const float YardWarnDamage = 8f;            // PROTOTYPE. A lighter hit warns a neutral guard.
     public const float YardSeriousDamage = 20f;        // PROTOTYPE. At or above this the guard fights at once.
     public const float YardSight = 7f;                 // PROTOTYPE m.

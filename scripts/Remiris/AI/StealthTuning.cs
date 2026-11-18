@@ -233,7 +233,7 @@ public static class GrabRules
     // ---- skill check (Dead by Daylight style): a needle sweeps once round a ring; press Embodiment (F / pad) in the zone
     public const float SkillReady = 0.35f;           // s the ring shows before the needle moves (presses ignored)
     public const float SkillNeedleDegPerSec = 240f;  // one full sweep = 1.5 s
-    public static float SkillZoneDeg => StealthTuning.Diff.SkillZoneDeg;           // success zone width -> ~0.21 s window
+    public static float SkillZoneDeg => StealthTuning.Diff.SkillZoneDeg + (Remiris.Core.GameOptions.GrabAssist ? Remiris.Shared.Constants.GrabAssistZone : 0f);
     public const float SkillZoneMinStart = 110f, SkillZoneMaxStart = 280f;   // zone start (deg clockwise from 12 o'clock)
     public const float EscapeStunsThrall = 3.0f;     // ruled: a successful check stuns the grabbing Thrall 3 s
     /// <summary>Tests / F2: null = chance, true = every connecting lunge stuns, false = never.</summary>
