@@ -46,12 +46,43 @@ public partial class CoreLoopTest
         bool zonesOff = band != null && !room.ZonesOn && !band.Visible && cfg.GetNodeOrNull<Node3D>("GateDoor")?.Visible == true;
         room.SetZones(true);
         bool zonesOn = band != null && room.ZonesOn && band.Visible;
+        var z3 = cfg?.GetNodeOrNull<MeshInstance3D>("Z3Volume");
+        var crane = cfg?.GetNodeOrNull<MeshInstance3D>("CraneZone");
+        var perch = cfg?.GetNodeOrNull<Node3D>("Perch");
+        var z3size = z3?.Mesh as BoxMesh;
+        var craneSize = crane?.Mesh as BoxMesh;
+        bool tall = z3size != null && z3size.Size.Y >= 32f;
+        bool craneHigh = craneSize != null && craneSize.Size.Y >= 14.5f && perch != null
+                         && Mathf.Abs(crane.Position.Z - perch.Position.Z) <= craneSize.Size.Z * 0.5f
+                         && crane.Position.Y + craneSize.Size.Y * 0.5f >= TestRoom.FloorTop + 14.45f;
+        var pad40 = cfg?.GetNodeOrNull<Node3D>("Pad40");
+        var pad100 = cfg?.GetNodeOrNull<Node3D>("Pad100");
+        var padOut = cfg?.GetNodeOrNull<Node3D>("PadOut");
+        float outZ = padOut == null ? -1f : padOut.GlobalPosition.Z;
+        bool pads = pad40 != null && Mathf.Abs(pad40.Position.X - (TestRoom.BayOrigin.X + 40f)) < 0.2f
+                    && pad100 != null && Mathf.Abs(pad100.Position.X - (TestRoom.BayOrigin.X + 100f)) < 0.2f
+                    && padOut != null && Mathf.Abs(outZ - (TestRoom.BayOrigin.Z + 13f)) < 0.2f;
+        BoxMesh WallSize(Node3D body)
+        {
+            if (body == null) return null;
+            foreach (var c in body.GetChildren())
+                if (c is MeshInstance3D m && m.Mesh is BoxMesh box) return box;
+            return null;
+        }
+        var run6 = WallSize(cfg?.GetNodeOrNull<Node3D>("WallRun6"));
+        var run8 = WallSize(cfg?.GetNodeOrNull<Node3D>("WallRun8"));
+        bool bayWalls = run6 != null && Mathf.IsEqualApprox(run6.Size.Y, 6f) && run8 != null && Mathf.IsEqualApprox(run8.Size.Y, 8f);
+        float z3y = z3size?.Size.Y ?? -1f, craneY = craneSize?.Size.Y ?? -1f, pad40x = pad40?.Position.X ?? -1f, pad100x = pad100?.Position.X ?? -1f;
         bool moved = room.Select("movement");
         await Frames(2);
         bool swapped = moved && room.CurrentId == "movement" && room.GetNodeOrNull("Config_bay") == null && room.GetNodeOrNull("Config_movement") != null;
         bool emptied = room.Select("empty");
         await Frames(2);
         bool cleared = emptied && room.CurrentId == "empty" && room.GetNodeOrNull("Config_bay") == null && room.GetNodeOrNull("Config_movement") == null;
+        Check(tall && craneHigh && pads && bayWalls,
+            "v7.5 TA-1 The gate volume clears 32 m, the crane zone covers the perch, and the pads sit at 40 and 100 m",
+            $"z3={z3y:0.0} crane={craneY:0.0} pad40={pad40x:0.0} pad100={pad100x:0.0} outZ={outZ:0.00} walls={bayWalls}", "debug");
+
         Check(loaded && pieces && inside && clear && z2 && z2off && zonesOff && zonesOn && swapped && cleared,
             "v7.5 TA-1 The Test Yard bay loads inside the cube, misses the parkour shell, and leaves on a module switch",
             $"loaded={loaded} pieces={pieces} inside={inside} clear={clear} z2={z2}/{z2off} zones={zonesOn}/{zonesOff} swap={swapped} clear={cleared}", "debug");

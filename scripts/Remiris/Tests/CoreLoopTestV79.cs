@@ -113,9 +113,18 @@ public partial class CoreLoopTest
                         && tearsKept
                         && P.Inventory.CountOf(Remiris.Items.ItemDatabase.FieldBandage) == stacks - 1
                         && stacks == stacks0 + 1;
+        bool wrap = P.Condition.Open.All(w => w.Wrap?.MaterialOverride is StandardMaterial3D mat
+                    && mat.AlbedoColor.R > 0.85f && mat.AlbedoColor.G > 0.8f && mat.AlbedoColor.B > 0.75f && mat.AlbedoColor.R < 0.96f);
+        P.Health.SetCurrent(25f);
+        await Frames(4);
+        int puffs0 = P.Condition.BreathPuffs;
+        P.Condition.DebugBeginExhale();
+        await Frames(4);
+        bool puff = P.Condition.LivePuffs >= 3 && P.Condition.LivePuffs <= 5 && P.Condition.BreathPuffs == puffs0 + 1;
+        bool period = Mathf.Abs(BodyCondition.BreathPeriod(0.35f) - 2.5f) < 0.06f && BodyCondition.BreathPeriod(0.01f) < 1.35f && BodyCondition.BreathPeriod(0.01f) > 1.05f;
         P.Condition.ClearWounds();
         P.Health.SetCurrent(P.Health.MaxHealth);
-        Check(tying && bandaged,
+        Check(tying && bandaged && wrap && puff && period,
             "v7.5 S4 The bandage is still the slow full route: 0.6 s, then 35 HP, bleeding stops, tears stay, wound count unchanged",
             $"tying={tying} bandaged={bandaged} hp={P.Health.Current:0.0} open={P.Condition.OpenCount} stacks={stacks}", "combat");
     }

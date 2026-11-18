@@ -39,16 +39,42 @@ public partial class HandDialOverlay : CanvasLayer
         {
             var layer = GetParent() as HandDialOverlay;
             var caster = layer?._caster;
-            var cam = caster?.Camera;
+            var cam = GetViewport()?.GetCamera3D() ?? caster?.Camera;
             if (caster == null || cam == null) return;
             var chest = caster.ChestPoint;
             if (cam.IsPositionBehind(chest)) return;
             var body = cam.UnprojectPosition(chest);
-            float scale = GetViewportRect().Size.Y / 720f;
+            var size = GetViewportRect().Size;
+            float scale = size.Y / 720f;
             float radius = Constants.HandDialRadiusPx * scale;
             float apart = Constants.HandDialOffsetPx * scale;
-            DrawHand(caster.SealOf(Hand.Left), radius, scale, body + new Vector2(-apart, 0f));
-            DrawHand(caster.SealOf(Hand.Right), radius, scale, body + new Vector2(apart, 0f));
+            float reach = radius + Constants.HandDialBackingPastPx * scale;
+            float gap = Constants.HandDialBodyGapPx * scale;
+            var axis = cam.GlobalBasis.X;
+            axis.Y = 0f;
+            if (axis.LengthSquared() < 0.0001f) axis = Vector3.Right;
+            axis = axis.Normalized();
+            float bodyR = Constants.CapsuleRadius;
+            float halfH = Constants.CapsuleHeight * 0.45f;
+            float minX = 99999f, maxX = -99999f, minY = 99999f, maxY = -99999f;
+            foreach (var p in new[] { chest + axis * bodyR, chest - axis * bodyR, chest + Vector3.Up * halfH, chest - Vector3.Up * 0.35f })
+            {
+                if (cam.IsPositionBehind(p)) continue;
+                var s = cam.UnprojectPosition(p);
+                minX = Mathf.Min(minX, s.X); maxX = Mathf.Max(maxX, s.X);
+                minY = Mathf.Min(minY, s.Y); maxY = Mathf.Max(maxY, s.Y);
+            }
+            if (minX > maxX) { minX = body.X - 8f; maxX = body.X + 8f; minY = body.Y - 20f; maxY = body.Y + 20f; }
+            float left = body.X - apart;
+            float right = body.X + apart;
+            if (left + reach > minX - gap) left = minX - gap - reach;
+            if (right - reach < maxX + gap) right = maxX + gap + reach;
+            float margin = reach + 2f;
+            left = Mathf.Clamp(left, margin, size.X - margin);
+            right = Mathf.Clamp(right, margin, size.X - margin);
+            float y = Mathf.Clamp(body.Y, margin, size.Y - margin);
+            DrawHand(caster.SealOf(Hand.Left), radius, scale, new Vector2(left, y));
+            DrawHand(caster.SealOf(Hand.Right), radius, scale, new Vector2(right, y));
         }
 
         void DrawHand(RuneSeal seal, float radius, float scale, Vector2 at)

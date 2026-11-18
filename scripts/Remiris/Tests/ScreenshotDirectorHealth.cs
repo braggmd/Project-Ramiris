@@ -42,14 +42,26 @@ public partial class ScreenshotDirector
         SaveShot("s1_casting_indicator_midcharge_1080_v3.png");
         DisplayServer.WindowSetSize(new Vector2I(1280, 720));
         GetWindow().Size = new Vector2I(1280, 720);
-        var wallCam = new Camera3D { Current = true };
-        _main.AddChild(wallCam);
-        P.Movement.Teleport(new Vector3(32f, 0.05f, 8f), Mathf.Pi);
-        wallCam.GlobalPosition = new Vector3(22f, 1.7f, 8f);
-        wallCam.LookAt(new Vector3(33f, 1.25f, 8f), Vector3.Up);
-        for (int i = 0; i < 6; i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+        var wallVisor = P.GetNodeOrNull<MeshInstance3D>("Visual/Visor");
+        if (wallVisor != null) wallVisor.Visible = false;
+        // Face the parkour wall (+X). Lift the follow camera off the spring arm so the shot and the dial overlay share one view, at chest height, with both rings on the wall.
+        P.Movement.Teleport(new Vector3(32.6f, 0.05f, 8f), -Mathf.Pi * 0.5f);
+        for (int i = 0; i < 8; i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+        var wallCam = P.Cam?.Camera;
+        var wallArm = P.Cam?.Arm;
+        P.Cam?.SetProcess(false);
+        if (wallCam != null)
+        {
+            wallCam.Reparent(_main);
+            wallCam.GlobalPosition = new Vector3(29.2f, 0.55f, 8f);
+            wallCam.LookAt(new Vector3(36f, 0.9f, 8f), Vector3.Up);
+            wallCam.MakeCurrent();
+        }
+        for (int i = 0; i < 2; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         HideCastDiscs();
-        SaveShot("s1_casting_indicator_wall_v3.png");
+        SaveShot("s1_casting_indicator_wall_v4.png");
+        if (wallCam != null && wallArm != null) wallCam.Reparent(wallArm);
+        P.Cam?.SetProcess(true);
         Input.ActionRelease(InputActions.HandLeft);
         Input.ActionRelease(InputActions.HandRight);
         P.Caster.AbortCast();
@@ -128,21 +140,9 @@ public partial class ScreenshotDirector
         await HealthFrame(75f, "s4_health_75_v4.png", wound: false, fullEdge: false);
         await HealthFrame(50f, "s4_health_50_v4.png", wound: true, fullEdge: false);
         await HealthFrame(25f, "s4_health_25_v4.png", wound: true, fullEdge: false);
-        var toCam = side.GlobalPosition - P.GlobalPosition;
-        float face = Mathf.Atan2(toCam.X, -toCam.Z);
-        P.Movement.Teleport(new Vector3(0f, 0.05f, 0f), face);
-        int puffs = P.Condition.BreathPuffs;
-        for (int i = 0; i < 180 && P.Condition.BreathPuffs == puffs; i++)
-        {
-            P.GlobalPosition = new Vector3(0f, P.GlobalPosition.Y, 0f);
-            P.Rotation = new Vector3(0f, face, 0f);
-            await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
-        }
-        P.GlobalPosition = new Vector3(0f, 0.05f, 0f);
-        P.Rotation = new Vector3(0f, face, 0f);
-        SaveShot("s4_health_breath_v4.png");
-        GD.Print($"[health-shot] breath puffs={P.Condition.BreathPuffs} stage={P.Condition.Stage} pos={P.GlobalPosition}");
+        await BreathSet(25f, "s4_health_breath_25");
         await HealthFrame(1f, "s4_health_near0_v4.png", wound: true, fullEdge: true);
+        await BreathSet(1f, "s4_health_breath_1");
         P.Movement.Teleport(new Vector3(0f, 0.05f, 0f), 0.4f);
         P.Condition.ClearWounds();
         P.Health.SetCurrent(40f);
@@ -150,10 +150,10 @@ public partial class ScreenshotDirector
             await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
         PlaceCameraWounds();
         await Frames(8);
-        SaveShot("s4_health_heal_before_v4.png");
+        SaveShot("s4_health_heal_before_v5.png");
         P.ApplyRamiriHeal(P.GlobalPosition + new Vector3(0.28f, 1.05f, 0.2f));
-        await Frames(80);
-        SaveShot("s4_health_heal_after_v4.png");
+        await Frames(8);
+        SaveShot("s4_health_heal_after_v5.png");
         GD.Print($"[health-shot] heal open={P.Condition.OpenCount} hp={P.Health.Current:0}");
         P.Movement.Teleport(new Vector3(0f, 0.05f, 0f), 0.4f);
         P.Condition.ClearWounds();
@@ -168,7 +168,7 @@ public partial class ScreenshotDirector
         for (int i = 0; i < 50 && P.HealCommitting; i++)
             await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
         await Frames(6);
-        SaveShot("s4_health_bandage_after_v4.png");
+        SaveShot("s4_health_bandage_after_v5.png");
         GD.Print($"[health-shot] bandage commit={P.HealCommitting} tears={P.Condition.Open.Count(w => w.Tear != null && w.Tear.Visible)} stains={P.Condition.Open.Count(w => w.Stain != null && w.Stain.Visible)} hp={P.Health.Current:0}");
     }
 
@@ -186,6 +186,24 @@ public partial class ScreenshotDirector
         else await Frames(36);
         SaveShot(file);
         GD.Print($"[health-shot] {file} hp={P.Health.Current:0} stage={P.Condition.Stage} posture={P.Condition.PostureWeight:0.00} edge={P.Condition.EdgeDrain:0.00}");
+    }
+
+    async Task BreathSet(float hp, string stem)
+    {
+        P.Movement.Teleport(new Vector3(0f, 0.05f, 0f), 0.4f);
+        P.Health.SetCurrent(hp);
+        for (int i = 0; i < 20; i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+        P.Condition.DebugBeginExhale();
+        await BreathStill(stem, 0.15f, 9);
+        await BreathStill(stem, 0.40f, 15);
+        await BreathStill(stem, 0.80f, 24);
+        GD.Print($"[health-shot] {stem} live={P.Condition.LivePuffs} puffs={P.Condition.BreathPuffs}");
+    }
+
+    async Task BreathStill(string stem, float at, int frames)
+    {
+        for (int i = 0; i < frames; i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+        SaveShot($"{stem}_{Mathf.RoundToInt(at * 100f):000}.png");
     }
 
     void PlaceCameraWounds()

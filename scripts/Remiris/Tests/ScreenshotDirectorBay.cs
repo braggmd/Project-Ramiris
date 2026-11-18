@@ -51,22 +51,23 @@ public partial class ScreenshotDirector
         SaveBay("ta1_bay_eye_zones_off_v3.png");
         room.SetZones(true);
 
-        P.Movement.Teleport(TestRoom.BayOrigin + new Vector3(12f, 0.2f, 4f), 0f);
-        Input.ActionPress(InputActions.MoveForward);
-        Input.ActionPress(InputActions.Sprint);
-        for (int i = 0; i < 50; i++) await Frames(1);
-        cam.GlobalPosition = P.GlobalPosition + new Vector3(8f, 2.4f, 10f);
-        cam.LookAt(TestRoom.BayOrigin + new Vector3(12f, 3f, 1f), Vector3.Up);
+        var vis = P.GetNodeOrNull<Node3D>("Visual");
+        if (vis != null) vis.Visible = false;
+        cam.GlobalPosition = TestRoom.BayOrigin + new Vector3(28f, 5f, 18f);
+        cam.LookAt(TestRoom.BayOrigin + new Vector3(12f, 8f, 1f), Vector3.Up);
         await Frames(2);
-        SaveBay("ta1_bay_boundary_v3.png");
-        Input.ActionRelease(InputActions.MoveForward);
-        Input.ActionRelease(InputActions.Sprint);
+        SaveBay("ta1_bay_boundary_v4.png");
+        if (vis != null) vis.Visible = true;
         cam.Projection = Camera3D.ProjectionType.Orthogonal;
         cam.Size = 52f;
         cam.GlobalPosition = TestRoom.BayOrigin + new Vector3(118f, 18f, 26f);
         cam.LookAt(TestRoom.BayOrigin + new Vector3(50f, 12f, 26f), Vector3.Up);
+        var bay = room.GetNodeOrNull<Node3D>("Config_bay");
+        if (bay != null)
+            foreach (var n in bay.FindChildren("*", "Label3D", true, false))
+                if (n is Label3D label && label.IsInGroup("bay_floor_label")) label.Visible = false;
         await Frames(4);
-        SaveBay("ta1_bay_side_v3.png");
+        SaveBay("ta1_bay_side_v4.png");
         GD.Print($"[bay-shot] origin={TestRoom.BayOrigin} floor={TestRoom.FloorTop} player={P.GlobalPosition} window={GetWindow().Size}");
     }
 

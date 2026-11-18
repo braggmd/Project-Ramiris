@@ -208,8 +208,13 @@ public static partial class LiveTuning
         Add("health.down_exit", "Health", "Colour drain lets go", "frac", Constants.HealthDownExit, 0.05f, 0.6f, 0.01f, "PROTOTYPE. Hysteresis.");
         Add("health.posture_blend", "Health", "Posture blend", "s", Constants.HealthPostureBlend, 0.05f, 2f, 0.05f, "PROTOTYPE. Stoop eases back.");
         Add("health.colour_restore", "Health", "Colour restore", "s", Constants.HealthColourRestore, 0.05f, 3f, 0.05f, "PROTOTYPE. Colour returns from the centre.");
-        Add("health.breath_hurt", "Health", "Breath while hurt", "s", Constants.HealthBreathHurt, 0.4f, 6f, 0.1f, "PROTOTYPE.");
-        Add("health.breath_down", "Health", "Breath near down", "s", Constants.HealthBreathDown, 0.3f, 6f, 0.1f, "PROTOTYPE.");
+        Add("health.breath_hurt", "Health", "Breath at 35%", "s", Constants.HealthBreathHurt, 0.4f, 6f, 0.1f, "PROTOTYPE. Period at the hurt gate.");
+        Add("health.breath_mid", "Health", "Breath at 15%", "s", Constants.HealthBreathMid, 0.3f, 6f, 0.1f, "PROTOTYPE.");
+        Add("health.breath_down", "Health", "Breath at 1 HP", "s", Constants.HealthBreathDown, 0.3f, 6f, 0.1f, "PROTOTYPE.");
+        Add("health.breath_start", "Health", "Puff start size", "m", Constants.HealthBreathStart, 0.02f, 0.3f, 0.01f, "PROTOTYPE.");
+        Add("health.breath_end", "Health", "Puff end size", "m", Constants.HealthBreathEnd, 0.05f, 0.8f, 0.01f, "PROTOTYPE. At 35% HP.");
+        Add("health.breath_peak", "Health", "Puff peak opacity", "", Constants.HealthBreathPeak, 0.05f, 0.5f, 0.01f, "PROTOTYPE. At 35% HP.");
+        Add("health.breath_forward", "Health", "Puff drift", "m/s", Constants.HealthBreathForward, 0f, 2f, 0.05f, "PROTOTYPE. At 35% HP.");
         Add("health.edge_sat_min", "Health", "Edge saturation at empty", "", Constants.HealthEdgeSatMin, 0f, 1f, 0.05f, "PROTOTYPE.");
         Add("health.edge_inner_full", "Health", "Grey edge inner at gate", "", Constants.HealthEdgeInnerFull, 0.2f, 0.9f, 0.01f, "PROTOTYPE.");
         Add("health.edge_inner_empty", "Health", "Grey edge inner at empty", "", Constants.HealthEdgeInnerEmpty, 0.1f, 0.8f, 0.01f, "PROTOTYPE.");

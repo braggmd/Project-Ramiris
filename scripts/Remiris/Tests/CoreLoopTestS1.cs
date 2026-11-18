@@ -30,6 +30,8 @@ public partial class CoreLoopTest
                     && P.Caster.ChargeSeal.WorldDrawn
                     && Mathf.IsEqualApprox(Constants.HandDialRadiusPx, 76f)
                     && Mathf.IsEqualApprox(Constants.HandDialOffsetPx, 161f)
+                    && Mathf.IsEqualApprox(Constants.HandDialBackingEdge, 0.70f)
+                    && Mathf.IsEqualApprox(Constants.HandDialBodyGapPx, 12f)
                     && P.Caster.ChargeSeal.GlyphsHidden
                     && fade <= bare * Constants.HandDialGroundDim + 0.08f;
         ReleaseAll();
