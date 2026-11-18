@@ -1,0 +1,39 @@
+{
+  "schema_version": 2,
+  "scene_id": "prologue_citadel_approach",
+  "purpose": "placeholder",
+  "skippable_on_first_play": true,
+  "input_lock": true,
+  "trigger": { "id": "trg.prologue.citadel_approach.enter", "status": "PLACEHOLDER" },
+  "camera": { "mode": "placeholder" },
+  "images": [
+    { "id": "shot_01", "path": "res://textures/scenes/placeholder.png", "text": "placeholder" },
+    { "id": "shot_02", "path": "res://textures/scenes/placeholder.png", "text": "placeholder" },
+    { "id": "shot_03", "path": "res://textures/scenes/placeholder.png", "text": "placeholder" },
+    { "id": "shot_04a", "path": "res://textures/scenes/placeholder.png", "text": "placeholder", "locked": true },
+    { "id": "shot_05", "path": "res://textures/scenes/placeholder.png", "text": "placeholder", "flash": false }
+  ],
+  "beats": [
+    { "id": "child_fall" },
+    { "id": "child_safe", "from": "child_fall", "yield": false },
+    { "id": "wade_withdraw", "event": "wade_withdraw_unseen", "flash": false },
+    { "id": "wound_child", "hit_counter": false },
+    { "id": "dog_beast", "actor": "thrall_pack", "count": 1 }
+  ],
+  "doors": [
+    { "id": "old_guard", "standing": 0 },
+    { "id": "syndicates", "standing": 0 },
+    { "id": "nobles", "standing": 0 }
+  ],
+  "flags": [
+    { "id": "katrina_saw_wade", "value": "true", "status": "approved" },
+    { "id": "wade_saved_player", "value": "true", "status": "approved" },
+    { "id": "prologue_path", "value": "citadel", "status": "approved" }
+  ],
+  "lines": [
+    { "id": "whisper_01", "speaker": "Katrina", "text": "...Wade?" },
+    { "id": "comfort_01", "speaker": "Katrina", "text": "Eyes on me. I've got you. See the torches? That's the gate." },
+    { "id": "to_guard_01", "speaker": "Katrina", "text": "This child's bleeding. Take them inside. Now!" },
+    { "id": "guard.line_01", "speaker": "Gate Guard", "text": "Give 'em here. Easy, easy... Medic! We've got a little one!" }
+  ]
+}
