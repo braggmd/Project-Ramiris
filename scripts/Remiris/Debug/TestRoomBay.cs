@@ -58,16 +58,26 @@ public partial class TestRoom
         Tag("4 m", At(48f, BayTier4 + 1.2f, 34f));
         Tag("8 m", At(56f, BayTier8 + 1.2f, 34f));
         Tag("12 m", At(64f, BayTier12 + 1.2f, 34f));
-        var run6 = Box("WallRun6", new Vector3(0.6f, BayWallRun6, 16f), At(36f, BayWallRun6 * 0.5f, 22f), stone);
-        var run8 = Box("WallRun8", new Vector3(0.6f, BayWallRun8, 16f), At(42f, BayWallRun8 * 0.5f, 22f), stone);
-        run6.AddToGroup(Remiris.Movement.WallRunSurface.City);
-        run6.AddToGroup(Remiris.Movement.WallRunSurface.Mark);
-        run8.AddToGroup(Remiris.Movement.WallRunSurface.City);
-        run8.AddToGroup(Remiris.Movement.WallRunSurface.Mark);
-        root.AddChild(run6);
-        root.AddChild(run8);
-        Tag("RUN 6", At(36f, BayWallRun6 + 1.2f, 28f));
-        Tag("RUN 8", At(42f, BayWallRun8 + 1.2f, 28f));
+        // One row, spaced on Z, so a side view looking along X shows every wall and its label.
+        // The top sits the named height above the bay floor plate (plate top is 0.04 m above FloorTop).
+        void RunWall(string name, float h, float z, string label, bool probe)
+        {
+            var body = Box(name, new Vector3(0.6f, h, 3.2f), At(36f, 0.04f + h * 0.5f, z), probe ? mark : stone);
+            body.AddToGroup(Remiris.Movement.WallRunSurface.City);
+            body.AddToGroup(Remiris.Movement.WallRunSurface.Mark);
+            root.AddChild(body);
+            var tag = BayLabel(label, At(36.6f, 0.04f + h + 0.45f, z));
+            tag.PixelSize = 0.012f;
+            tag.FontSize = 48;
+            tag.OutlineSize = 8;
+            root.AddChild(tag);
+        }
+        RunWall("Probe55", 5.5f, 5f, "PROBE 5.5", true);
+        RunWall("Probe59", 5.9f, 12f, "PROBE 5.9", true);
+        RunWall("WallRun6", BayWallRun6, 19f, "RUN 6.0", false);
+        RunWall("Probe61", 6.1f, 26f, "PROBE 6.1", true);
+        RunWall("Probe75", 7.5f, 33f, "PROBE 7.5", true);
+        RunWall("WallRun8", BayWallRun8, 40f, "RUN 8.0", false);
         root.AddChild(Box("Ledge4", new Vector3(4f, 0.4f, 3f), At(50f, BayLedge4, 22f), stone));
         root.AddChild(Box("Ledge8", new Vector3(4f, 0.4f, 3f), At(58f, BayLedge8, 22f), stone));
         Tag("LEDGE 4", At(50f, BayLedge4 + 1.4f, 24f));

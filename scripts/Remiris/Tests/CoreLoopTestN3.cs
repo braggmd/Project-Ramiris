@@ -223,6 +223,33 @@ public partial class CoreLoopTest
             "v7.5 N3 A4c Sprint, jump, and dodge stay on the move floor. Wall-run is the child lock. Dash is the Lightstep power",
             $"floor={floor} sprint={sprinted} jump={jumped} locked={P.Movement.ParkourLocked}", "movement");
 
+        await Place(new Vector3(-62f, 0.05f, 21f), 0f, 20);
+        float groundY = P.GlobalPosition.Y;
+        float[] probeH = { 5.5f, 5.9f, 6.0f, 6.1f, 7.5f, 8.0f };
+        var outcome = new System.Text.StringBuilder();
+        outcome.Append($"feet={groundY:0.00} ");
+        bool measured = true;
+        for (int i = 0; i < probeH.Length; i++)
+        {
+            float h = probeH[i];
+            var wall = SpawnBox($"WrMeasure{h:0.0}", new Vector3(-62f, groundY + h * 0.5f, 14f), new Vector3(3f, h, 2f));
+            await Frames(3);
+            int r0 = P.Movement.StickRunUps, v0 = P.Movement.StickVaults;
+            bool expectClimb = h <= 6f;
+            var run = await StickRun(-62f, frames: expectClimb ? 280 : 400);
+            bool ranUp = run.stuck && P.Movement.StickRunUps == r0 + 1 && P.Movement.StickVaults >= v0 + 1 && !run.slid;
+            bool slide = run.stuck && run.slid && P.Movement.StickRunUps == r0;
+            string kind = ranUp ? "climb" : slide ? "stick-and-slide" : "other";
+            if (expectClimb != ranUp || (!expectClimb && !slide)) measured = false;
+            if (outcome.Length > 0) outcome.Append(" | ");
+            outcome.Append($"{h:0.0} {kind} top={P.Movement.LastStickTopAbove:0.00} maxY={run.maxY:0.00}");
+            wall.QueueFree();
+            await Frames(2);
+        }
+        Check(measured,
+            "v7.5 WR-1 Measured from the feet: 6.0 m climbs, 6.1 m and taller stick and slide. The cap ray was not changed",
+            outcome.ToString(), "movement");
+
         w6.QueueFree(); w8.QueueFree(); ledge.QueueFree(); pad.QueueFree(); climb.QueueFree();
         bare.Free(); marked.Free();
         await Frames(2);

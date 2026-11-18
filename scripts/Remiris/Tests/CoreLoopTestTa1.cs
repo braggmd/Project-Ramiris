@@ -71,7 +71,32 @@ public partial class CoreLoopTest
         }
         var run6 = WallSize(cfg?.GetNodeOrNull<Node3D>("WallRun6"));
         var run8 = WallSize(cfg?.GetNodeOrNull<Node3D>("WallRun8"));
-        bool bayWalls = run6 != null && Mathf.IsEqualApprox(run6.Size.Y, 6f) && run8 != null && Mathf.IsEqualApprox(run8.Size.Y, 8f);
+        var p55 = WallSize(cfg?.GetNodeOrNull<Node3D>("Probe55"));
+        var p59 = WallSize(cfg?.GetNodeOrNull<Node3D>("Probe59"));
+        var p61 = WallSize(cfg?.GetNodeOrNull<Node3D>("Probe61"));
+        var p75 = WallSize(cfg?.GetNodeOrNull<Node3D>("Probe75"));
+        bool labelled = false;
+        if (cfg != null)
+        {
+            bool run60 = false, run80 = false, a = false, b = false, c = false, d = false;
+            foreach (var n in cfg.GetChildren())
+                if (n is Label3D lab)
+                {
+                    if (lab.Text == "RUN 6.0") run60 = true;
+                    if (lab.Text == "RUN 8.0") run80 = true;
+                    if (lab.Text == "PROBE 5.5") a = true;
+                    if (lab.Text == "PROBE 5.9") b = true;
+                    if (lab.Text == "PROBE 6.1") c = true;
+                    if (lab.Text == "PROBE 7.5") d = true;
+                }
+            labelled = run60 && run80 && a && b && c && d;
+        }
+        bool bayWalls = run6 != null && Mathf.IsEqualApprox(run6.Size.Y, 6f) && run8 != null && Mathf.IsEqualApprox(run8.Size.Y, 8f)
+                        && p55 != null && Mathf.IsEqualApprox(p55.Size.Y, 5.5f)
+                        && p59 != null && Mathf.IsEqualApprox(p59.Size.Y, 5.9f)
+                        && p61 != null && Mathf.IsEqualApprox(p61.Size.Y, 6.1f)
+                        && p75 != null && Mathf.IsEqualApprox(p75.Size.Y, 7.5f)
+                        && labelled;
         float z3y = z3size?.Size.Y ?? -1f, craneY = craneSize?.Size.Y ?? -1f, pad40x = pad40?.Position.X ?? -1f, pad100x = pad100?.Position.X ?? -1f;
         bool moved = room.Select("movement");
         await Frames(2);

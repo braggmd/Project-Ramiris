@@ -68,6 +68,26 @@ public partial class ScreenshotDirector
                 if (n is Label3D label && label.IsInGroup("bay_floor_label")) label.Visible = false;
         await Frames(4);
         SaveBay("ta1_bay_side_v4.png");
+        if (bay != null)
+        {
+            var hidden = new System.Collections.Generic.List<Node3D>();
+            foreach (var n in bay.GetChildren())
+            {
+                if (n is not Node3D d || !d.Visible) continue;
+                string name = d.Name.ToString();
+                if (name is "Probe55" or "Probe59" or "WallRun6" or "Probe61" or "Probe75" or "WallRun8") continue;
+                if (n is Label3D lab && lab.Text is "PROBE 5.5" or "PROBE 5.9" or "RUN 6.0" or "PROBE 6.1" or "PROBE 7.5" or "RUN 8.0") continue;
+                d.Visible = false;
+                hidden.Add(d);
+            }
+            cam.Projection = Camera3D.ProjectionType.Orthogonal;
+            cam.Size = 22f;
+            cam.GlobalPosition = TestRoom.BayOrigin + new Vector3(24f, 6f, 22.5f);
+            cam.LookAt(TestRoom.BayOrigin + new Vector3(36f, 6f, 22.5f), Vector3.Up);
+            await Frames(3);
+            SaveBay("ta1_wallruns_side.png");
+            foreach (var d in hidden) if (GodotObject.IsInstanceValid(d)) d.Visible = true;
+        }
         GD.Print($"[bay-shot] origin={TestRoom.BayOrigin} floor={TestRoom.FloorTop} player={P.GlobalPosition} window={GetWindow().Size}");
     }
 
