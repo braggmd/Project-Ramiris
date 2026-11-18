@@ -97,7 +97,7 @@ public partial class BodyCondition : Node
     {
         if (amount <= 0.01f) return;
         Vector3? point = source is Node3D n && GodotObject.IsInstanceValid(n) ? n.GlobalPosition : null;
-        OpenWound(point);
+        OpenWound(point == null ? null : ClosestOnBody(point.Value));
     }
 
     public Wound OpenWound(Vector3? worldPoint)
@@ -107,7 +107,7 @@ public partial class BodyCondition : Node
         var slot = Slots.First(s => !used.Contains(s.Slot));
         var local = slot.At;
         bool has = worldPoint.HasValue;
-        if (has) local = _body.ToLocal(worldPoint.Value);
+        if (has) local = _body.ToLocal(ClosestOnBody(worldPoint.Value));
         var w = new Wound
         {
             Where = slot.Slot,
@@ -116,9 +116,11 @@ public partial class BodyCondition : Node
             OpenedAt = Time.GetTicksMsec() / 1000.0 + _open.Count * 0.001,
             Tear = Marker("Tear" + slot.Slot, new BoxMesh { Size = new Vector3(0.22f, 0.08f, 0.14f) }, new Color(0.42f, 0.2f, 0.14f)),
             Stain = Marker("Blood" + slot.Slot, new BoxMesh { Size = new Vector3(0.18f, 0.04f, 0.12f) }, new Color(0.62f, 0.04f, 0.05f)),
-            Wrap = Marker("Wrap" + slot.Slot, new CylinderMesh { TopRadius = 0.46f, BottomRadius = 0.46f, Height = 0.1f }, new Color(0.75f, 0.08f, 0.08f)),
+            Wrap = Marker("Wrap" + slot.Slot, new CylinderMesh { TopRadius = 0.07f, BottomRadius = 0.07f, Height = 0.16f }, new Color(0.75f, 0.08f, 0.08f)),
         };
         Place(w);
+        if (slot.Slot is Slot.Forearm or Slot.UpperArm or Slot.Sleeve)
+            w.Wrap.Rotation = new Vector3(0f, 0f, Mathf.Pi / 2f);
         w.Stain.Visible = false;
         w.Wrap.Visible = false;
         _open.Add(w);
@@ -144,6 +146,7 @@ public partial class BodyCondition : Node
             Tint(w.Wrap, Colors.White);
             w.Wrap.Visible = w.Where is Slot.Forearm or Slot.UpperArm || w.Blood > 0.2f;
             w.Stain.Visible = false;
+            if (w.Tear != null) w.Tear.Visible = true;
         }
         _tie = 1f;
     }
@@ -232,7 +235,7 @@ public partial class BodyCondition : Node
             if (_breathT >= interval) { _breathT = 0f; BreathPuffs++; _puffT = 0.35f; }
             _puffT = Mathf.Max(0f, _puffT - d);
             _puff.Visible = _puffT > 0f;
-            _puff.Position = new Vector3(0f, 1.45f - 0.08f * _posture, -0.4f);
+            _puff.Position = new Vector3(0f, 1.45f - 0.08f * _posture, -0.62f);
             _puff.Scale = Vector3.One * (0.6f + _puffT);
         }
 
@@ -281,8 +284,31 @@ public partial class BodyCondition : Node
         }
         else _dof = existing;
         _dof.DofBlurFarEnabled = true;
-        _dof.DofBlurFarDistance = 6f;
-        _dof.DofBlurAmount = 0.04f * _drain;
+        _dof.DofBlurFarDistance = Constants.HealthDofDistance;
+        _dof.DofBlurAmount = Constants.HealthDofAmount * _drain;
+    }
+
+    Vector3 ClosestOnBody(Vector3 world)
+    {
+        var local = _body.ToLocal(world);
+        float r = Constants.CapsuleRadius;
+        float y0 = r;
+        float y1 = Mathf.Max(y0 + 0.05f, Constants.CapsuleHeight - r);
+        if (local.Y >= y1)
+        {
+            var cap = new Vector3(0f, y1, 0f);
+            var d = local - cap;
+            return _body.ToGlobal(cap + (d.LengthSquared() < 0.0001f ? Vector3.Forward : d.Normalized()) * r);
+        }
+        if (local.Y <= y0)
+        {
+            var cap = new Vector3(0f, y0, 0f);
+            var d = local - cap;
+            return _body.ToGlobal(cap + (d.LengthSquared() < 0.0001f ? Vector3.Forward : d.Normalized()) * r);
+        }
+        var side = new Vector3(local.X, 0f, local.Z);
+        if (side.LengthSquared() < 0.0001f) side = Vector3.Forward;
+        return _body.ToGlobal(new Vector3(0f, local.Y, 0f) + side.Normalized() * r);
     }
 
     void Place(Wound w)

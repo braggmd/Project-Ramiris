@@ -16,7 +16,7 @@ uniform float sat_min = 0.2;
 void fragment() {
     vec2 d = (UV - 0.5) * vec2(1.0, 0.75) * 2.0;
     float r = length(d);
-    float edge = smoothstep(inner, 1.15, r) * drain;
+    float edge = smoothstep(inner, 0.70, r) * drain;
     vec3 src = texture(screen_tex, SCREEN_UV).rgb;
     float luma = dot(src, vec3(0.299, 0.587, 0.114));
     float keep = mix(1.0, sat_min, edge);

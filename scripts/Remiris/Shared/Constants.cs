@@ -165,7 +165,9 @@ public static class Constants
     public const float HealthColourRestore = 0.8f;     // PROTOTYPE s. Colour returns from the centre outward.
     public const float HealthBreathHurt = 2.5f;        // PROTOTYPE s between breath puffs while hurt.
     public const float HealthBreathDown = 1.5f;        // PROTOTYPE s between breath puffs near 0.
-    public const float HealthEdgeSatMin = 0.2f;        // PROTOTYPE. Edge saturation at empty.
+    public const float HealthEdgeSatMin = 0.2f;        // PROTOTYPE. Outer-edge saturation at empty. About 20 percent of the colour remains.
+    public const float HealthDofDistance = 6f;         // PROTOTYPE m. Stage-2 softening starts past this.
+    public const float HealthDofAmount = 0.55f;        // PROTOTYPE. Full grey-edge blur. Strong enough to read in a still.
     public const float HealthEdgeInnerFull = 0.55f;    // PROTOTYPE. Inner radius of the grey edge at the 15% gate.
     public const float HealthEdgeInnerEmpty = 0.35f;   // PROTOTYPE. Inner radius as HP reaches 0.
     public const float HealthBloodGrow = 0.5f;         // PROTOTYPE s. Blood on a tear grows, then stops when bandaged.

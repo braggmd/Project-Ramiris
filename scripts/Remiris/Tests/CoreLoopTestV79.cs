@@ -53,6 +53,15 @@ public partial class CoreLoopTest
             "v7.5 S4 Posture starts at 35% and the grey edge at 15%, with hysteresis. The limp does not change speed. The capsule stoop is a placeholder hook",
             $"fine={fine} hurt={hurt} w={P.Condition.PostureWeight:0.00} edge={P.Condition.EdgeDrain:0.00} hold={holdDown} back={backToHurt}", "combat");
 
+        var far = P.GlobalPosition + new Vector3(4f, 1.1f, 3f);
+        var onBody = P.Condition.OpenWound(far);
+        float radial = new Vector2(onBody.LocalPoint.X, onBody.LocalPoint.Z).Length();
+        bool onSurface = onBody != null && Mathf.Abs(radial - Constants.CapsuleRadius) < 0.08f;
+        P.Condition.ClearWounds();
+        Check(onSurface && Mathf.IsEqualApprox(Constants.HealthEdgeSatMin, 0.2f),
+            "v7.5 S4 A wound sits on the body surface, and the grey edge keeps about 20 percent saturation at empty",
+            $"radial={radial:0.00} radius={Constants.CapsuleRadius:0.00} sat={Constants.HealthEdgeSatMin:0.00}", "combat");
+
         var p1 = P.GlobalPosition + new Vector3(0.3f, 1.05f, -0.1f);
         var p2 = P.GlobalPosition + new Vector3(-0.3f, 1.4f, 0.2f);
         var p3 = P.GlobalPosition + new Vector3(0f, 1.2f, 0.45f);
@@ -88,8 +97,10 @@ public partial class CoreLoopTest
         await Frames(6);
         bool tying = P.HealCommitting && Mathf.IsEqualApprox(P.Health.Current, hp0, 0.1f) && P.Condition.OpenCount == 3;
         await Frames(40);
+        bool tearsKept = P.Condition.Open.All(w => w.Tear != null && GodotObject.IsInstanceValid(w.Tear) && w.Tear.Visible && !w.Stain.Visible);
         bool bandaged = !P.HealCommitting && P.Health.Current > hp0 + 34f && P.Condition.OpenCount == 3
                         && P.Condition.Open.All(w => w.Bandaged) && P.Condition.BandageApplies >= 1
+                        && tearsKept
                         && P.Inventory.CountOf(Remiris.Items.ItemDatabase.FieldBandage) == stacks - 1
                         && stacks == stacks0 + 1;
         P.Condition.ClearWounds();
