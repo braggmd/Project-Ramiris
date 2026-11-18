@@ -623,6 +623,7 @@ public partial class CoreLoopTest
         await V41AiGym();
         await V5Comfort();
         await V6Feel();
+        await V6bFeel();
     }
 
     async Task V72DummyReset()

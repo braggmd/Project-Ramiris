@@ -174,6 +174,12 @@ public static class SessionLog
         Line("tuning", "\"key\":\"" + Esc(key) + "\",\"from\":" + Num(from) + ",\"to\":" + Num(to) + ",\"source\":\"" + Esc(source) + "\"");
     }
 
+    public static void Motion(string action, string phase)
+    {
+        if (!Enabled) return;
+        Line("motion", "\"action\":\"" + Esc(action) + "\",\"phase\":\"" + Esc(phase) + "\"");
+    }
+
     public static void Scene(string path)
     {
         if (!Enabled) return;

@@ -214,6 +214,7 @@ public partial class ParkourMovement : Node
 
     public void Tick(float d, MoveInput input)
     {
+        if (Remiris.Combat.HitStop.Left > 0f) { Remiris.Combat.HitStop.Tick(d); return; }
         if (State == MoveState.Mantle) { UpdateMantle(d); return; }
         if (State == MoveState.WallCatch) { UpdateCatch(d, input); return; }
         if (State == MoveState.WallStick) { UpdateStick(d, input); return; }
@@ -431,6 +432,7 @@ public partial class ParkourMovement : Node
             {
                 if (IsCrouching) UpdateCrouch(false);
                 vel.Y = LiveTuning.JumpSpeed * JumpMultiplier;
+                Remiris.Combat.FeelTrace.Motion("jump");
                 _coyote = 0f;
                 _jumpBuffer = 0f;
                 JumpCount++;

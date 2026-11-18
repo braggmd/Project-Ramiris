@@ -48,19 +48,64 @@ public partial class PlayerController
     public int GuardBlocks { get; private set; }
     public float ContextHeldFor { get; private set; }
     /// <summary>Inside the canon parry window after a context tap in combat.</summary>
-    public bool ParryReady => SinceBlockPress <= StealthTuning.ParryWindow;
+    public bool ParryReady => SinceBlockPress <= ParryWindowNow;
+    public float GuardBrokenT { get; private set; }
+    public int ParryWhiffs { get; private set; }
+    public float AttackBuffer { get; private set; }
+    public float DodgeBuffer { get; private set; }
+    int _parryAtPress;
+    bool _parryArmed;
+    float _parryIdle = 99f;
     bool _ctxToggled, _ctxWasCombat;
+
+    public float ParryWindowNow
+    {
+        get
+        {
+            float basis = StealthTuning.ParryWindow;
+            float shrink = ParryWhiffs * LiveTuning.Get("combat.parry_spam_shrink", Constants.ParrySpamShrink);
+            float floor = basis * LiveTuning.Get("combat.parry_spam_floor_frac", Constants.ParrySpamFloor);
+            return Mathf.Max(floor, basis - shrink);
+        }
+    }
+
+    public void NoteParryLanded() { _parryArmed = false; ParryWhiffs = 0; }
 
     void ContextTick(float d, bool menu, bool stag, bool ctxPressed, bool ctxHeld)
     {
         bool combat = InCombat;
-        if (ctxPressed && !menu && combat && !stag) { SinceBlockPress = 0f; ParryTaps++; AudioHooks.Play("guard_up"); }
+        if (GuardBrokenT > 0f) GuardBrokenT = Mathf.Max(0f, GuardBrokenT - d);
+        if (_parryIdle < 50f) _parryIdle += d;
+        if (_parryIdle >= LiveTuning.Get("combat.parry_spam_reset", Constants.ParrySpamReset)) ParryWhiffs = 0;
+        if (ctxPressed && !menu && combat && !stag)
+        {
+            SinceBlockPress = 0f; ParryTaps++; _parryArmed = true; _parryAtPress = Parries; _parryIdle = 0f;
+            AudioHooks.Play("guard_up");
+            if (Combat.Phase == CombatPhase.Windup) Combat.TryCancelWindupForDefence();
+        }
         else SinceBlockPress += d;
+        if (_parryArmed && SinceBlockPress > ParryWindowNow && Parries == _parryAtPress)
+        {
+            _parryArmed = false;
+            ParryWhiffs++;
+            _parryIdle = 0f;
+        }
         if (ctxHeld && !menu) ContextHeldFor += d; else { ContextHeldFor = 0f; _ctxToggled = false; }
-        // v6 (Oriid t75u): the Offense / Defense stance toggle is GONE - holding the stealth key in combat blocks.
         bool committed = SwingActive || (CurrentGrip == Grip.Tight && Combat.Phase is CombatPhase.Windup or CombatPhase.Active);
-        IsBlocking = ctxHeld && combat && !menu && !stag && !committed && !Hidden && !Aiming;
+        IsBlocking = GuardBrokenT <= 0f && ctxHeld && combat && !menu && !stag && !committed && !Hidden && !Aiming;
         BlockHeldFor = IsBlocking ? BlockHeldFor + d : 0f;
+        float buffer = LiveTuning.Get("combat.input_buffer", Constants.CombatInputBuffer);
+        if (AttackBuffer > 0f)
+        {
+            AttackBuffer -= d;
+            if (Combat.Phase == CombatPhase.Idle && AttackBuffer > 0f && Combat.TryAttack()) AttackBuffer = 0f;
+        }
+        if (DodgeBuffer > 0f)
+        {
+            DodgeBuffer -= d;
+            if (DodgeBuffer > 0f && IsOnFloor() && HitStop.Left <= 0f && TryDodge(Vector2.Zero)) DodgeBuffer = 0f;
+        }
+        _ = buffer;
     }
 
     // ------------------------------------------------------------------ v6 charge-and-cancel (Oriid A-9, t74u)
@@ -141,14 +186,20 @@ public partial class PlayerController
         return true;
     }
 
+    public void QueueAttack() => AttackBuffer = LiveTuning.Get("combat.input_buffer", Constants.CombatInputBuffer);
+    public void QueueDodge() => DodgeBuffer = LiveTuning.Get("combat.input_buffer", Constants.CombatInputBuffer);
+
     public bool TryDodge(Vector2 move)
     {
+        FeelTrace.Input("dodge");
+        Combat.TryCancelWindupForDefence();
         if (_dodgeCd > 0f || Movement.IsDodging) return false;
         if (!IsOnFloor()) { DodgeRefusals++; return false; }
         if (!DebugSettings.InfiniteStamina && Stamina.Current < Constants.DodgeStamina) { DodgeRefusals++; Refuse("Too tired to dodge"); return false; }
         var local = move.LengthSquared() > 0.04f ? new Vector3(move.X, 0f, move.Y) : new Vector3(0f, 0f, 1f);   // no direction = backstep
         var world = GlobalBasis * local; world.Y = 0f;
         if (!Movement.StartDodge(world)) return false;
+        FeelTrace.Motion("dodge");
         if (!DebugSettings.InfiniteStamina) Stamina.Drain(Constants.DodgeStamina);
         IFrameT = LiveTuning.DodgeIFrames; _dodgeCd = Constants.DodgeCooldown;
         if (IsCrouching) { _crouchLatched = false; _prone = false; }

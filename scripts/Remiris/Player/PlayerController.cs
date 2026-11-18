@@ -11,8 +11,8 @@ using Remiris.Inventory;
 using Remiris.Items;
 using Remiris.Movement;
 using Remiris.Shared;
-using Remiris.UI;
 using Remiris.Tuning;
+using Remiris.UI;
 using Remiris.World;
 
 namespace Remiris.Player;
@@ -104,8 +104,19 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         if (HitOverride != null && HitOverride(damage, knockback, source)) return;
         // v5.7: dodge i-frames, the timed parry (context tap in combat) and the Defense guard
         if (Invulnerable) { DodgedHits++; Post("Dodged!"); return; }
-        if (ParryReady && InCombat) { Parries++; SinceBlockPress = 99f; AudioHooks.Play("parry"); Post("PARRY!"); (source as EnemyAI)?.Parried(StealthTuning.ParryStagger); return; }
-        if (IsBlocking) { GuardBlocks++; damage *= Constants.DefenseBlockMult; knockback *= 0.4f; AudioHooks.Play("block"); Post("Guarded"); }
+        if (ParryReady && InCombat) { Parries++; SinceBlockPress = 99f; NoteParryLanded(); AudioHooks.Play("parry"); Post("PARRY!"); HitStop.BeginKind("parry"); (source as EnemyAI)?.Parried(StealthTuning.ParryStagger); return; }
+        if (IsBlocking)
+        {
+            GuardBlocks++;
+            Stamina.Drain(damage * LiveTuning.Get("combat.block_stamina_per_damage", Constants.BlockStaminaPerDamage));
+            if (Stamina.Current <= 0.01f)
+            {
+                GuardBrokenT = LiveTuning.Get("combat.guard_break_stun", Constants.GuardBreakStun);
+                IsBlocking = false;
+            }
+            damage *= Constants.DefenseBlockMult; knockback *= 0.4f; AudioHooks.Play("block"); Post("Guarded");
+            HitStop.BeginKind("light");
+        }
         if (Embodied.StopsProjectiles) damage *= Embodied.MeleeTakenMult;
         Health.Damage(damage, source);
         ApplyKnockback(knockback);
@@ -769,6 +780,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             Duck = _crouchLatched,
             Prone = _prone,
         };
+        if (mi.JumpPressed) FeelTrace.Input("jump");
 
         ApplyNoclip();
         if (DebugSettings.Noclip) Fly(d, mi);

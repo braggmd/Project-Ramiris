@@ -30,6 +30,7 @@ public partial class RemirisCamera : Node3D
     {
         if (Camera == null) return;
         Camera.Fov = Remiris.Core.GameOptions.Fov;   // v5.6 Settings > Camera > Field of view (default 72)
+        if (Remiris.Combat.HitStop.Left > 0f) return;
         TickChildView((float)delta);
         if (!Remiris.Feedback.FeedbackSettings.ShakeEnabled) Trauma = 0f;
         Trauma = Mathf.Max(0f, Trauma - Remiris.Feedback.FeedbackCatalog.TraumaDecay * (float)delta);

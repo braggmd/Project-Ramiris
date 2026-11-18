@@ -172,7 +172,19 @@ public static partial class LiveTuning
 
     static void RegisterBuiltins()
     {
-        Add("combat.parry_window", "Combat", "Parry window (Harsh)", "s", Remiris.AI.StealthTuning.HarshParryWindow, 0.05f, 0.40f, 0.01f, "Harsh base", "Fighting");
+        Add("combat.parry_window", "Combat", "Parry window (Harsh)", "s", Remiris.AI.StealthTuning.HarshParryWindow, 0.05f, 0.40f, 0.01f, "READ-ONLY owner ruling. Harsh 0.2, Easier 0.3.", "Fighting");
+        Add("combat.windup_cancel_frac", "Combat", "Windup cancel fraction", "", Constants.WindupCancelFrac, 0.1f, 0.9f, 0.05f, "PROTOTYPE. Defence only. No stamina refund.");
+        Add("combat.input_buffer", "Combat", "Input buffer", "s", Constants.CombatInputBuffer, 0f, 0.4f, 0.01f, "PROTOTYPE. Attack and dodge. Never parry.");
+        Add("combat.hitstop_light", "Combat", "Hit-stop light", "s", Constants.HitStopLight, 0f, 0.3f, 0.01f, "PROTOTYPE. Local. Not time scale.");
+        Add("combat.hitstop_heavy", "Combat", "Hit-stop heavy", "s", Constants.HitStopHeavy, 0f, 0.3f, 0.01f, "PROTOTYPE.");
+        Add("combat.hitstop_parry", "Combat", "Hit-stop parry", "s", Constants.HitStopParry, 0f, 0.3f, 0.01f, "PROTOTYPE.");
+        Add("combat.parry_spam_shrink", "Combat", "Parry shrink per whiff", "s", Constants.ParrySpamShrink, 0f, 0.1f, 0.005f, "PROTOTYPE.");
+        Add("combat.parry_spam_floor_frac", "Combat", "Parry floor", "", Constants.ParrySpamFloor, 0.3f, 1f, 0.05f, "PROTOTYPE fraction of the base window.");
+        Add("combat.parry_spam_reset", "Combat", "Parry spam reset", "s", Constants.ParrySpamReset, 0.2f, 3f, 0.1f, "PROTOTYPE.");
+        Add("combat.block_stamina_per_damage", "Combat", "Block stamina per damage", "", Constants.BlockStaminaPerDamage, 0f, 2f, 0.05f, "PROTOTYPE. Existing stamina. No new bar.");
+        Add("combat.guard_break_stun", "Combat", "Guard break", "s", Constants.GuardBreakStun, 0.1f, 3f, 0.05f, "PROTOTYPE.");
+        Add("feel.budget_input_to_motion_ms.adult", "Combat", "Feel budget adult", "ms", Constants.FeelBudgetAdultMs, 16f, 200f, 1f, "PROTOTYPE.");
+        Add("feel.budget_input_to_motion_ms.kid", "Combat", "Feel budget kid", "ms", Constants.FeelBudgetKidMs, 16f, 200f, 1f, "PROTOTYPE.");
         Add("combat.dodge_speed", "Combat", "Dodge speed", "m/s", Constants.DodgeSpeed, 1.0f, 20.0f, 0.1f);
         Add("combat.dodge_iframes", "Combat", "Dodge i-frames", "s", Constants.DodgeIFrames, 0.00f, 0.50f, 0.01f);
         Add("combat.dualwield_unskilled_factor", "Combat", "Unskilled dual-wield factor", "x", 1.0f, 0.30f, 1.00f, 0.05f);

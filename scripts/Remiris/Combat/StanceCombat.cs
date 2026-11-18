@@ -115,13 +115,28 @@ public partial class StanceCombat : Node
             if (InCancelWindow) { RecoverCancels++; return StartSwing(); }
             // pressed a moment early: buffer it until the cancel window opens
             float untilWindow = _phaseLen * (1f - StanceProfiles.RecoverCancelFraction) - _phaseTime;
-            if (untilWindow <= StanceProfiles.AttackBuffer) { _bufferT = StanceProfiles.AttackBuffer; return false; }
+            float buffer = LiveTuning.Get("combat.input_buffer", Constants.CombatInputBuffer);
+            if (untilWindow <= buffer) { _bufferT = buffer; return false; }
         }
         if (Phase != CombatPhase.Idle || SwitchLock > 0f) return false;
         return StartSwing();
     }
 
     /// <summary>S2. A two-hand chord during the opening of a windup cancels the swing and refunds its stamina. Active is not cancelled.</summary>
+    public float PhaseFraction => _phaseLen <= 0.0001f ? 0f : _phaseTime / _phaseLen;
+
+    /// <summary>S6b. Parry, block, or dodge in the first half of a windup drops the swing. The stamina stays spent.</summary>
+    public bool TryCancelWindupForDefence()
+    {
+        if (Phase != CombatPhase.Windup) return false;
+        if (PhaseFraction > LiveTuning.Get("combat.windup_cancel_frac", Constants.WindupCancelFrac)) return false;
+        Enter(CombatPhase.Idle, 0f);
+        DefenceCancels++;
+        return true;
+    }
+
+    public int DefenceCancels { get; private set; }
+
     public bool TryCancelWindupForChord()
     {
         if (Phase != CombatPhase.Windup) return false;
@@ -147,6 +162,7 @@ public partial class StanceCombat : Node
         _watchdog = 0f;
         _hitThisSwing.Clear();
         SwingsStarted++;
+        FeelTrace.Motion("swing");
         OnSwing?.Invoke();
         Enter(CombatPhase.Windup, _swingTotal * StanceProfiles.WindupFraction);
         return true;
