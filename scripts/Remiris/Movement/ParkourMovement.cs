@@ -844,6 +844,14 @@ public partial class ParkourMovement : Node
         if (((Vector3)down["normal"]).Y < 0.7f) return false;
         float rise = top.Y - baseY;
         if (top.Y - feet.Y < 0.25f || rise > MantleReach) return false;
+        // A tap's discrete arc sits a little above v^2/2g. Without a hold boost or a climb verb, that must not
+        // pull a 4 m top into the 1.63 m reach. Run-up, stick and wall-run still mantle from the body.
+        bool climbing = IsRunningUp || State is MoveState.WallStick or MoveState.WallRun or MoveState.WallCatch;
+        if (!climbing && !ChildBody && !_holdCounted)
+        {
+            float apex = LiveTuning.JumpSpeed * LiveTuning.JumpSpeed / (2f * Constants.Gravity);
+            if (top.Y > _floorY + apex + MantleReach + 0.02f) return false;
+        }
         // clearance for the standing capsule on the ledge
         var q = new PhysicsShapeQueryParameters3D
         {
