@@ -43,7 +43,16 @@ public static class StealthTuning
     // Oriid: Hulks stay instantly deadly on every difficulty (kids can't fight them; they're tanky) - no setting changes that.
     public const float HarshParryWindow = 0.2f, EasierParryWindow = 0.3f;   // v5.5.1 Oriid canon: blade parry window per difficulty
     public const bool EasierNoiseRing = true;         // the kid's noise radius is drawn as a ring on Easier (Settings can force it)
-    public static Difficulty Mode = Difficulty.Harsh;
+    static Difficulty _mode = Difficulty.Harsh;
+    public static Difficulty Mode
+    {
+        get => _mode;
+        set
+        {
+            _mode = value;
+            Remiris.Core.GameOptions.GrabAssist = value == Difficulty.Easier ? Remiris.Shared.Constants.GrabAssistOnEasier : Remiris.Shared.Constants.GrabAssistOnHarsh;
+        }
+    }
     /// <summary>The difficulty table (Oriid: Harsh + Easier for now). To add a third: add an enum value and one row here -
     /// Settings, F2, the HUD tag, hits, the skill-check zone and the noise-ring default all read this table.
     /// Hulks are instantly deadly on every difficulty (not a row field on purpose).</summary>

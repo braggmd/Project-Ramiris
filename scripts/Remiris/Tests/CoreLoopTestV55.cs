@@ -176,8 +176,9 @@ public partial class CoreLoopTest
         bool harsh = StealthTuning.Mode == Difficulty.Harsh && StealthTuning.ChildMaxHits == 3 && GrabRules.SkillZoneDeg == 50f;
         sm.Rows["difficulty"][1].EmitSignal(BaseButton.SignalName.Pressed);
         await Frames(2);
-        bool easier = StealthTuning.Mode == Difficulty.Easier && StealthTuning.ChildMaxHits == 4 && GrabRules.SkillZoneDeg == 80f
-                      && Near(GrabRules.SkillZoneDeg / GrabRules.SkillNeedleDegPerSec, 0.333f, 0.01f) && sm.Highlighted("difficulty") == 1;
+        float easierZone = StealthTuning.EasierSkillZoneDeg + (Constants.GrabAssistOnEasier ? Constants.GrabAssistZone : 0f);
+        bool easier = StealthTuning.Mode == Difficulty.Easier && StealthTuning.ChildMaxHits == 4 && Near(GrabRules.SkillZoneDeg, easierZone, 0.01f)
+                      && Near(GrabRules.SkillZoneDeg / GrabRules.SkillNeedleDegPerSec, easierZone / GrabRules.SkillNeedleDegPerSec, 0.01f) && sm.Highlighted("difficulty") == 1;
         PrologueDirector.SpawnPathGroups = true;
         pd.Start(intro: false);
         await Frames(4);
@@ -192,7 +193,7 @@ public partial class CoreLoopTest
         await Frames(2);
         bool f2Back = StealthTuning.Mode == Difficulty.Harsh && pd.HitsLeft == 3 && P.DebugUi.Buttons["difficulty"].Text.Contains("Harsh");
         Check(row && harsh && easier && fourHits && hulkKills && f2Back,
-            "v5.5 D1. Difficulty (Settings + F2): Harsh default = 3 hits, 50 deg zone; Easier = 4 hits, 80 deg zone (~0.33 s); Hulks stay instantly deadly on every difficulty (Oriid)",
+            "v5.5 D1. Difficulty (Settings + F2): Harsh default = 3 hits, 50 deg zone; Easier = 4 hits, 80 deg zone plus the grab-assist default; Hulks stay instantly deadly on every difficulty (Oriid)",
             $"row={row} harsh={harsh} easier={easier} pips={P.Hud.PipText} tag ok={fourHits} hulk on Easier -> game over={hulkKills} F2 back to Harsh (hits clamp 3)={f2Back}");
 
         // noise ring: Auto = only on Easier; On / Off override

@@ -22,7 +22,7 @@ public static class GameOptions
     /// <summary>As-built combat is hold-to-block and hold-to-wheel. These stay on.</summary>
     public static bool HoldBlock = true, HoldWheels = true;
     public static bool Subtitles = true;
-    /// <summary>A2b B. A separate grab-escape assist. Off by default, including on Easier.</summary>
+    /// <summary>Grab-escape assist. The defaults live in Constants.GrabAssistOnHarsh and GrabAssistOnEasier.</summary>
     public static bool GrabAssist;
     public const string DifficultyLine = "Harsh is the intended experience. Easier widens the escape zone, adds a hit, shows the noise ring, and lengthens the parry window.";
     public const float SensMin = 0.25f, SensMax = 3f;
@@ -60,7 +60,8 @@ public static class GameOptions
     public static void ResetDefaults()
     {
         Fov = FovDefault; MouseSens = StickSens = 1f; InvertYMouse = InvertYPad = false;
-        ShakeAmount = 1f; HeadBob = MotionBlur = ReduceFlashes = GrabAssist = false;
+        ShakeAmount = 1f; HeadBob = MotionBlur = ReduceFlashes = false;
+        GrabAssist = Remiris.AI.StealthTuning.Mode == Remiris.AI.Difficulty.Easier ? Constants.GrabAssistOnEasier : Constants.GrabAssistOnHarsh;
         HoldBlock = HoldWheels = Subtitles = true;
         VolMaster = 0.8f; VolMusic = 0.7f; VolEffects = 0.8f; VolAmbience = 0.75f;
         WindowMode = 1; Resolution = 1; ResolutionAuto = true; VSync = true; Brightness = 0.5f; AutoSave = true;   // v6.2.4 default borderless; v6.2.10 Auto
@@ -90,7 +91,8 @@ public static class GameOptions
         Fov = F("fov", FovDefault, FovMin, FovMax); MouseSens = F("mouse_sens", 1f, SensMin, SensMax); StickSens = F("stick_sens", 1f, SensMin, SensMax);
         ShakeAmount = F("shake_amount", 1f, 0f, 1f); HeadBob = B("head_bob", false); MotionBlur = B("motion_blur", false);
         ReduceFlashes = B("reduce_flashes", false); HoldBlock = B("hold_block", true); HoldWheels = B("hold_wheels", true);
-        Subtitles = B("subtitles", true); GrabAssist = B("grab_assist", false);
+        Subtitles = B("subtitles", true);
+        GrabAssist = B("grab_assist", Remiris.AI.StealthTuning.Mode == Remiris.AI.Difficulty.Easier ? Constants.GrabAssistOnEasier : Constants.GrabAssistOnHarsh);
         InvertYMouse = B("invert_y_mouse", false); InvertYPad = B("invert_y_pad", false);
         VolMaster = F("vol_master", 0.8f, 0, 1); VolMusic = F("vol_music", 0.7f, 0, 1); VolEffects = F("vol_effects", 0.8f, 0, 1); VolAmbience = F("vol_ambience", 0.75f, 0, 1);
         WindowMode = I("window_mode", 1, WindowModes.Length - 1);
