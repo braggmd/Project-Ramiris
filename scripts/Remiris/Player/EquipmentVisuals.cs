@@ -90,7 +90,14 @@ public partial class EquipmentVisuals : Node3D
         {
             var h = (Remiris.Field.Hand)i;
             bool on = HandPower?.Invoke(h) ?? false;
-            _orbs[i].Visible = on;
+            bool dial = false;
+            for (Node n = this; n != null && !dial; n = n.GetParent())
+            {
+                var caster = n.GetNodeOrNull<Remiris.Field.PolarityCaster>("PolarityCaster");
+                var seal = caster?.SealOf(h);
+                dial = seal != null && seal.Visible;
+            }
+            _orbs[i].Visible = on && !dial;
             if (!on) continue;
             var c = FocusColor?.Invoke(h) ?? Colors.White;
             var m = (StandardMaterial3D)_orbs[i].MaterialOverride;

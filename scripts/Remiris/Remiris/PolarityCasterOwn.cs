@@ -551,7 +551,8 @@ public partial class PolarityCaster
         var h = H(hand);
         var power = CastPower(hand);
         bool essence = power == Polarity.Thermal || power == Polarity.Kinetic || power == Polarity.Electrostatic;
-        bool show = held && h.Charging && essence && h.Charge < 0.995f && !(_flameOn && _flameHand == hand);
+        bool dial = h.Seal != null && h.Seal.Visible && h.Seal.HandCircle;
+        bool show = held && h.Charging && essence && h.Charge < 0.995f && !(_flameOn && _flameHand == hand) && !dial;
         var ball = _pyreBall[i];
         if (!show) { if (ball != null) ball.Visible = false; return; }
         if (ball == null)

@@ -66,7 +66,7 @@ public partial class HandDialOverlay : CanvasLayer
                 float a0 = -Mathf.Pi / 2f;
                 float a1 = a0 + sweep * Mathf.Tau;
                 DrawArc(at, radius, a0, a1, 72, key, Constants.HandDialKeyPx * scale, true);
-                DrawArc(at, radius, a0, a1, 72, PolarityVisuals.Color(seal.Polarity), Constants.HandDialKeyPx * scale * 0.55f, true);
+                DrawArc(at, radius, a0, a1, 72, PolarityVisuals.Color(seal.Polarity), Constants.HandDialSweepPx * scale, true);
             }
             DrawStar(at, radius * 0.38f, sweep, PolarityVisuals.Color(seal.Polarity));
         }

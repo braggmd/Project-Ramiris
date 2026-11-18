@@ -662,6 +662,7 @@ public partial class PolarityCaster : Node
             // -Z toward the player camera, so the stave is the front face and not a mirrored backface.
             // The readable dial is the screen overlay. This seal stays where beams and the apart-check measure it.
             h.Seal.GlobalTransform = new Transform3D(Basis.Identity, hand).LookingAt(cam.GlobalPosition, up);
+            h.Seal.Scale = new Vector3(0.001f, 0.001f, 0.001f);
         }
         // Floor circles keep their original art, color, and radius. Only additive intensity follows the pool:
         // one hand uses its own seconds over the 3s cap; both hands use the pooled seconds over 8s (4s + 4s).

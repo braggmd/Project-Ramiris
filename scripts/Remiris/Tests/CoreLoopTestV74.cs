@@ -557,10 +557,10 @@ public partial class CoreLoopTest
         await Frames(2);
         Input.ActionPress(InputActions.HandRight);
         await Frames(15);
-        float small = c.PyreBallScale(Hand.Right);
+        float small = c.ChargeFor(Hand.Right);
         await Frames(40);
-        float bigger = c.PyreBallScale(Hand.Right);
-        bool grew = small > 0.05f && bigger > small + 0.05f && !c.FlameActive;
+        float bigger = c.ChargeFor(Hand.Right);
+        bool grew = small > 0.05f && bigger > small + 0.05f && c.PyreBallScale(Hand.Right) == 0f && !c.FlameActive;
         int guard = 0;
         while (!c.FlameActive && guard++ < 260) await Frames(1);
         bool atCap = c.FlameActive;
@@ -601,7 +601,7 @@ public partial class CoreLoopTest
         c.SetHands(Polarity.Aqua, Polarity.Thermal);
         Input.ActionPress(InputActions.HandRight);
         await Frames(110);
-        bool stillBall = !c.FlameActive && c.PyreBallScale(Hand.Right) > 0.4f;
+        bool stillBall = !c.FlameActive && c.ChargeFor(Hand.Right) > 0.5f && c.PyreBallScale(Hand.Right) == 0f;
         Input.ActionRelease(InputActions.HandRight);
         var shot = new PyreShot { Charge = 0.9f, Velocity = Vector3.Right, OwnerBody = P, Source = c, TopLevel = true };
         _main.AddChild(shot);
@@ -641,7 +641,7 @@ public partial class CoreLoopTest
         c.AbortCast();
         ReleaseAll();
         Check(grew && atCap && earlyStop && five && dualHeld && nuke && stillBall && splash && rates && woodBurn && cools,
-            "v7.4 A Pyre fireball grows with charge and stays a fireball under 100%. Above 80% it splashes 2 m. At 100% it becomes a flamethrower and stops at 5 s. Holding both Pyre hands does not start that thrower, and the release is the mininuke. Metal heats and cools faster than stone, wood ignites, and a metal bar expands",
+            "v7.4 A Pyre charge grows and the filled hand disc stays hidden while the dial is up. Above 80% it splashes 2 m. At 100% it becomes a flamethrower and stops at 5 s. Holding both Pyre hands does not start that thrower, and the release is the mininuke. Metal heats and cools faster than stone, wood ignites, and a metal bar expands",
             $"grew={grew} {small:0.00}->{bigger:0.00} cap={atCap} early={earlyStop} five={five} dual={dualHeld} nuke={nuke}/{nukeName} ball={stillBall} splash={splash} near={nearHost?.Heat:0.00} far={farHost?.Heat:0.00} metal={mHost?.Heat:0.00} stone={sHost?.Heat:0.00} expand={bar.Tripped} burn={woodBurn} cool={cools}", "powers");
     }
 
@@ -825,10 +825,10 @@ public partial class CoreLoopTest
         Input.ActionPress(InputActions.HandRight);
         int guard = 0;
         while (c.ChargeFor(Hand.Right) < 0.25f && guard++ < 90) await Frames(1);
-        float small = c.PyreBallScale(Hand.Right);
+        float small = c.ChargeFor(Hand.Right);
         while (c.ChargeFor(Hand.Right) < 0.65f && guard++ < 180) await Frames(1);
-        float bigger = c.PyreBallScale(Hand.Right);
-        bool grew = small > 0.15f && bigger > small + 0.2f && !c.FlameActive;
+        float bigger = c.ChargeFor(Hand.Right);
+        bool grew = small > 0.15f && bigger > small + 0.2f && c.PyreBallScale(Hand.Right) == 0f && !c.FlameActive;
         Input.ActionRelease(InputActions.HandRight);
         await Frames(8);
         bool shard = c.LastComboName == "Ice shard" && c.LastSplashed == 0;
@@ -897,7 +897,7 @@ public partial class CoreLoopTest
         if (keepL != null) inv.EquipTo(keepL, Remiris.Inventory.EquipSlot.LeftHand);
         if (keepR != null) inv.EquipTo(keepR, Remiris.Inventory.EquipSlot.RightHand);
         Check(grew && shard && under && splash && cap && mats && stoneHolds && froze && wetFrozen && offset && quenched && heavy,
-            "v7.4 Hoarfrost mirrors Pyre. The ice shard grows and splashes cold above 80%. The frost thrower stops at 5 s. A cold wave chills by material, freezes what is wet, and cold offsets heat",
+            "v7.4 Hoarfrost mirrors Pyre. The charge grows, the filled disc stays hidden, and it splashes cold above 80%. The frost thrower stops at 5 s. A cold wave chills by material, freezes what is wet, and cold offsets heat",
             $"grew={grew} {small:0.00}->{bigger:0.00} shard={shard} splash={under}/{splash} thrower={cap} ran={ran} metal={m?.Heat:0.00} stone={s?.Heat:0.00} wet={wetFrozen} offset={offset} quench={quenched} heavy={heavy}", "powers");
     }
 

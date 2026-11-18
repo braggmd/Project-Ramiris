@@ -32,12 +32,14 @@ public partial class ScreenshotDirector
         foreach (var n in _main.FindChildren("*", "Label3D", true, false))
             if (n is Node3D label) label.Visible = false;
         DirAccess.MakeDirRecursiveAbsolute("/opt/cursor/artifacts");
-        SaveShot("s1_casting_indicator_midcharge_v2.png");
+        HideCastDiscs();
+        SaveShot("s1_casting_indicator_midcharge_v3.png");
         GD.Print($"[cast-shot] L={P.Caster.ChargeSecondsOf(Hand.Left):0.00}s world={P.Caster.LeftHandSeal.WorldDrawn} R={P.Caster.ChargeSecondsOf(Hand.Right):0.00}s {GetWindow().Size}");
         DisplayServer.WindowSetSize(new Vector2I(1920, 1080));
         GetWindow().Size = new Vector2I(1920, 1080);
         for (int i = 0; i < 4; i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
-        SaveShot("s1_casting_indicator_midcharge_1080_v2.png");
+        HideCastDiscs();
+        SaveShot("s1_casting_indicator_midcharge_1080_v3.png");
         DisplayServer.WindowSetSize(new Vector2I(1280, 720));
         GetWindow().Size = new Vector2I(1280, 720);
         var wallCam = new Camera3D { Current = true };
@@ -46,7 +48,8 @@ public partial class ScreenshotDirector
         wallCam.GlobalPosition = new Vector3(22f, 1.7f, 8f);
         wallCam.LookAt(new Vector3(33f, 1.25f, 8f), Vector3.Up);
         for (int i = 0; i < 6; i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
-        SaveShot("s1_casting_indicator_wall_v2.png");
+        HideCastDiscs();
+        SaveShot("s1_casting_indicator_wall_v3.png");
         Input.ActionRelease(InputActions.HandLeft);
         Input.ActionRelease(InputActions.HandRight);
         P.Caster.AbortCast();
@@ -58,8 +61,21 @@ public partial class ScreenshotDirector
         Input.ActionPress(InputActions.HandLeft);
         Input.ActionPress(InputActions.HandRight);
         for (int i = 0; i < 90; i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+        HideCastDiscs();
         SaveShot("s1_casting_indicator_draw_aqua_v2.png");
         GD.Print($"[cast-shot] wall and draw/aqua {GetWindow().Size}");
+    }
+
+    void HideCastDiscs()
+    {
+        if (_main == null) return;
+        foreach (var n in _main.FindChildren("*", "MeshInstance3D", true, false))
+            if (n is MeshInstance3D mesh && (mesh.Name == "FocusLeft" || mesh.Name == "FocusRight")) mesh.Visible = false;
+        if (P?.Caster?.LeftHandSeal != null) P.Caster.LeftHandSeal.Scale = new Vector3(0.001f, 0.001f, 0.001f);
+        if (P?.Caster?.HandSeal != null) P.Caster.HandSeal.Scale = new Vector3(0.001f, 0.001f, 0.001f);
+        if (P?.Caster != null)
+            foreach (var n in P.Caster.GetChildren())
+                if (n is MeshInstance3D ball && ball.Mesh is SphereMesh) ball.Visible = false;
     }
 
     async Task HealthShots()
@@ -71,6 +87,13 @@ public partial class ScreenshotDirector
         AddChild(_main);
         P = _main.GetNode<PlayerController>("Player");
         P.HelpVisible = false;
+        if (P.Hud != null)
+            foreach (var n in P.Hud.FindChildren("*", "Label", true, false))
+                if (n is Label plus && plus.Text == "+") plus.Visible = false;
+        var visorHide = P.GetNodeOrNull<MeshInstance3D>("Visual/Visor");
+        if (visorHide != null) visorHide.Visible = false;
+        var weaponHide = P.GetNodeOrNull<Node3D>("Visual/WeaponPivot");
+        if (weaponHide != null) weaponHide.Visible = false;
         var light = new DirectionalLight3D { RotationDegrees = new Vector3(-50f, 30f, 0f), LightEnergy = 1.4f };
         _main.AddChild(light);
         var fill = new OmniLight3D { LightEnergy = 1.2f, OmniRange = 12f };
@@ -101,36 +124,38 @@ public partial class ScreenshotDirector
         }
         await Frames(8);
         DirAccess.MakeDirRecursiveAbsolute("/opt/cursor/artifacts");
-        await HealthFrame(100f, "s4_health_100_v2.png", wound: false, fullEdge: false);
-        await HealthFrame(75f, "s4_health_75_v2.png", wound: false, fullEdge: false);
-        await HealthFrame(50f, "s4_health_50_v2.png", wound: true, fullEdge: false);
-        await HealthFrame(25f, "s4_health_25_v2.png", wound: true, fullEdge: false);
-        var weapon = P.GetNodeOrNull<Node3D>("Visual/WeaponPivot");
-        if (weapon != null) weapon.Visible = false;
-        var visor = P.GetNodeOrNull<MeshInstance3D>("Visual/Visor");
-        if (visor != null) visor.Visible = false;
+        await HealthFrame(100f, "s4_health_100_v4.png", wound: false, fullEdge: false);
+        await HealthFrame(75f, "s4_health_75_v4.png", wound: false, fullEdge: false);
+        await HealthFrame(50f, "s4_health_50_v4.png", wound: true, fullEdge: false);
+        await HealthFrame(25f, "s4_health_25_v4.png", wound: true, fullEdge: false);
         var toCam = side.GlobalPosition - P.GlobalPosition;
-        P.Movement.Teleport(P.GlobalPosition, Mathf.Atan2(-toCam.X, -toCam.Z));
+        float face = Mathf.Atan2(toCam.X, -toCam.Z);
+        P.Movement.Teleport(new Vector3(0f, 0.05f, 0f), face);
         int puffs = P.Condition.BreathPuffs;
         for (int i = 0; i < 180 && P.Condition.BreathPuffs == puffs; i++)
+        {
+            P.GlobalPosition = new Vector3(0f, P.GlobalPosition.Y, 0f);
+            P.Rotation = new Vector3(0f, face, 0f);
             await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
-        SaveShot("s4_health_breath_v2.png");
-        GD.Print($"[health-shot] breath puffs={P.Condition.BreathPuffs} stage={P.Condition.Stage}");
-        if (weapon != null) weapon.Visible = true;
-        if (visor != null) visor.Visible = true;
+        }
+        P.GlobalPosition = new Vector3(0f, 0.05f, 0f);
+        P.Rotation = new Vector3(0f, face, 0f);
+        SaveShot("s4_health_breath_v4.png");
+        GD.Print($"[health-shot] breath puffs={P.Condition.BreathPuffs} stage={P.Condition.Stage} pos={P.GlobalPosition}");
+        await HealthFrame(1f, "s4_health_near0_v4.png", wound: true, fullEdge: true);
         P.Movement.Teleport(new Vector3(0f, 0.05f, 0f), 0.4f);
-        await HealthFrame(1f, "s4_health_near0_v2.png", wound: true, fullEdge: true);
         P.Condition.ClearWounds();
         P.Health.SetCurrent(40f);
         for (int i = 0; i < 50 && (P.Condition.Stage != 0 || P.Condition.PostureWeight > 0.05f); i++)
             await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
         PlaceCameraWounds();
         await Frames(8);
-        SaveShot("s4_health_heal_before_v2.png");
+        SaveShot("s4_health_heal_before_v4.png");
         P.ApplyRamiriHeal(P.GlobalPosition + new Vector3(0.28f, 1.05f, 0.2f));
         await Frames(80);
-        SaveShot("s4_health_heal_after_v2.png");
+        SaveShot("s4_health_heal_after_v4.png");
         GD.Print($"[health-shot] heal open={P.Condition.OpenCount} hp={P.Health.Current:0}");
+        P.Movement.Teleport(new Vector3(0f, 0.05f, 0f), 0.4f);
         P.Condition.ClearWounds();
         P.Health.SetCurrent(40f);
         PlaceCameraWounds();
@@ -139,16 +164,17 @@ public partial class ScreenshotDirector
         P.DebugBeginBandage();
         for (int i = 0; i < 20 && P.HealCommitting; i++)
             await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
-        SaveShot("s4_health_bandage_v2.png");
+        SaveShot("s4_health_bandage_v4.png");
         for (int i = 0; i < 50 && P.HealCommitting; i++)
             await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
         await Frames(6);
-        SaveShot("s4_health_bandage_after_v2.png");
+        SaveShot("s4_health_bandage_after_v4.png");
         GD.Print($"[health-shot] bandage commit={P.HealCommitting} tears={P.Condition.Open.Count(w => w.Tear != null && w.Tear.Visible)} stains={P.Condition.Open.Count(w => w.Stain != null && w.Stain.Visible)} hp={P.Health.Current:0}");
     }
 
     async Task HealthFrame(float hp, string file, bool wound, bool fullEdge)
     {
+        P.Movement.Teleport(new Vector3(0f, 0.05f, 0f), 0.4f);
         P.Condition.ClearWounds();
         P.Health.SetCurrent(hp);
         if (wound) PlaceCameraWounds();
