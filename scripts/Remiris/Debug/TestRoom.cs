@@ -342,7 +342,10 @@ public partial class TestRoom : Node3D
         shell.AddChild(Box("ParkourStep", new Vector3(4f, 0.8f, 3f), new Vector3(24f, FloorTop + 0.4f, -18f), block));
         shell.AddChild(Box("ParkourGapLand", new Vector3(4f, 0.8f, 3f), new Vector3(27f, FloorTop + 0.4f, -11f), block));
         shell.AddChild(Box("ParkourMantleLow", new Vector3(4f, 1.5f, 1.4f), new Vector3(30f, FloorTop + 0.75f, -3f), block));
-        shell.AddChild(Box("ParkourWallRun", new Vector3(0.5f, 5f, 14f), new Vector3(36f, FloorTop + 2.5f, 8f), block));
+        var run = Box("ParkourWallRun", new Vector3(0.5f, 5f, 14f), new Vector3(36f, FloorTop + 2.5f, 8f), block);
+        run.AddToGroup(Remiris.Movement.WallRunSurface.City);
+        run.AddToGroup(Remiris.Movement.WallRunSurface.Mark);
+        shell.AddChild(run);
         shell.AddChild(Box("ParkourKickWall", new Vector3(0.5f, 5f, 10f), new Vector3(38.6f, FloorTop + 2.5f, 8f), block));
         shell.AddChild(Box("ParkourMantleHigh", new Vector3(4f, 3f, 1.4f), new Vector3(32f, FloorTop + 1.5f, 20f), block));
         float lip = (Constants.CapsuleHeight + Constants.CrouchHeight) * 0.5f;

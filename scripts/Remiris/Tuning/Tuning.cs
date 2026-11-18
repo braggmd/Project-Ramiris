@@ -62,6 +62,7 @@ public static partial class LiveTuning
     {
         Ensure();
         if (!_meta.TryGetValue(key, out var e)) return;
+        if (key.Contains("apex_preview")) return;
         float v = Mathf.Clamp(Snap(value, e.Step), e.Min, e.Max);
         // T5 / Powers: heavy threshold must stay above light
         if (key == "sync.heavy_threshold")
@@ -81,6 +82,7 @@ public static partial class LiveTuning
         if (comment != null) _comments[key] = comment;
         Sets++;
         ApplySideEffects(key, v);
+        RefreshApexPreviews();
         Changed?.Invoke(key, old, v, _sources[key]);
     }
 
@@ -132,6 +134,7 @@ public static partial class LiveTuning
         ApplyJsonFile(OverridePath, bake: false, source: "file");
         StampMtimes();
         _ready = true;
+        RefreshApexPreviews();
         return _meta;
     }
 
@@ -249,9 +252,12 @@ public static partial class LiveTuning
         Add("move.ground_accel", "Movement", "Ground accel", "m/s^2", Constants.GroundAccel, 10f, 160f, 1f, "PROTOTYPE. Adult base. The kid still uses the speed multiplier.");
         Add("move.ground_decel", "Movement", "Ground stop", "m/s^2", Constants.GroundDecel, 10f, 200f, 1f, "PROTOTYPE.");
         Add("jump.hold_max", "Movement", "Jump hang", "s", Constants.JumpHoldMax, 0.05f, 1.2f, 0.01f, "PROTOTYPE. Hold boost ends here.");
-        Add("move.ledge_magnet", "Movement", "Ledge magnet", "m", 0f, 0f, 1.5f, 0.05f, "PROTOTYPE. Extra mantle reach. 0 is off.");
-        Add("move.wall_forgive", "Movement", "Wall-run angle forgive", "", 0f, 0f, 0.4f, 0.05f, "PROTOTYPE. Added to the side-on dot limit. 0 is off.");
-        Add("move.momentum_carry", "Movement", "Adult momentum carry", "", 0f, 0f, 1f, 1f, "PROTOTYPE. 1 keeps speed through a mantle. Off for the kid.");
+        Add("move.turn_accel", "Movement", "Turn accel", "m/s^2", Constants.GroundTurnAccel, 20f, 240f, 1f, "PROTOTYPE. As-built GroundTurnAccel.");
+        Add("jump.coyote_time", "Movement", "Coyote time", "s", Constants.CoyoteTime, 0f, 0.30f, 0.01f, "PROTOTYPE. As-built coyote.");
+        Add("jump.hold_gravity_scale", "Movement", "Hold gravity", "x g", Constants.JumpHoldGravityScale, 0.30f, 1f, 0.05f, "PROTOTYPE. As-built hold gravity.");
+        Add("move.ledge_magnet", "Movement", "Ledge magnet", "m", Constants.LedgeMagnet, 0f, 1.5f, 0.05f, "PROTOTYPE. Extra mantle reach. 0 is off.");
+        Add("move.wall_forgive", "Movement", "Wall-run angle forgive", "", Constants.WallForgive, 0f, 0.4f, 0.05f, "PROTOTYPE. Added to the side-on dot limit. 0 is off.");
+        Add("move.momentum_carry", "Movement", "Adult momentum carry", "", Constants.MomentumCarry, 0f, 1f, 0.05f, "PROTOTYPE. Fraction of entry speed kept. The kid is forced to 0.");
         Add("boundary.push_band", "Movement", "Boundary band", "m", Constants.BoundaryPushBand, 0.5f, 12f, 0.1f, "PROTOTYPE. Soft push, not a wall.");
         Add("boundary.push_max", "Movement", "Boundary push", "m/s^2", Constants.BoundaryPushMax, 10f, 160f, 1f, "PROTOTYPE.");
         Add("boundary.cover_height", "Movement", "Boundary cover", "m", Constants.BoundaryCoverHeight, 8f, 80f, 1f, "PROTOTYPE. Local height. Not a jump cap.");
@@ -262,6 +268,12 @@ public static partial class LiveTuning
         Add("wallrun.slide_speed", "Wall-run", "Slide-down speed", "m/s", Constants.WallStickSlideSpeed, 0.5f, 6.0f, 0.1f);
         Add("wallrun.min_entry_speed", "Wall-run", "Min entry speed", "m/s", Constants.WallStickMinSpeed, 2.0f, 10.0f, 0.1f);
         Add("wallrun.max_height", "Wall-run", "Max run-up height", "m", Constants.WallRunUpMaxHeight, 2.0f, 10.0f, 0.5f);
+        Add("wallrun.vertical_height_cap", "Wall-run", "Vertical climb cap", "m", Constants.WallRunVerticalCap, 0f, 36f, 0.5f, "PROTOTYPE. 0 is off.");
+        Add("wallrun.surface_rule", "Wall-run", "Surface rule", "", Constants.WallRunSurfaceRule, 0f, 2f, 1f, "PROTOTYPE. 0 any wall, 1 rule C, 2 marked only.");
+        Add("jump.apex_preview", "Movement", "Tap apex preview", "m", 2.29f, 0f, 80f, 0f, "Read-only. v^2 / 2g.");
+        Add("dawnlight.apex_preview_tap", "Dawnlight", "Dawn tap apex preview", "m", 28.08f, 0f, 80f, 0f, "Read-only. (jump speed x light mult)^2 / 2g.");
+        Add("dawnlight.apex_preview_held", "Dawnlight", "Dawn held apex preview", "m", 32.9f, 0f, 80f, 0f, "Read-only. Hold gravity for the hang, then full gravity.");
+        Add("ai.despawn_delay", "AI", "Despawn delay", "s", Constants.AiDespawnDelay, 0f, 30f, 0.5f, "PROTOTYPE. No bystander despawn in this run.");
 
         Add("env.mud_slow", "Environment", "Mud slow", "%", (1f - Constants.MudSlowMult) * 100f, 0f, 25f, 0.5f, "canon 5-10%", "Annex");
         Add("env.mud_dry_rate", "Environment", "Mud dry rate per 10 C", "/s", Constants.MudDryRatePer10C, 0.005f, 0.2f, 0.005f);
@@ -834,6 +846,34 @@ public static partial class LiveTuning
     public static float WallStickSlideSpeed => Get("wallrun.slide_speed", Constants.WallStickSlideSpeed);
     public static float WallStickMinSpeed => Get("wallrun.min_entry_speed", Constants.WallStickMinSpeed);
     public static float WallRunUpMaxHeight => Get("wallrun.max_height", Constants.WallRunUpMaxHeight);
+    public static float TurnAccel => Get("move.turn_accel", Constants.GroundTurnAccel);
+    public static float CoyoteTime => Get("jump.coyote_time", Constants.CoyoteTime);
+    public static float HoldGravityScale => Get("jump.hold_gravity_scale", Constants.JumpHoldGravityScale);
+    public static float MomentumCarry => Get("move.momentum_carry", Constants.MomentumCarry);
+
+    public static void RefreshApexPreviews()
+    {
+        Ensure();
+        float v = JumpSpeed;
+        float g = Mathf.Max(1f, Constants.Gravity);
+        float tap = v * v / (2f * g);
+        float dawnV = v * LightJumpMult;
+        float dawnTap = dawnV * dawnV / (2f * g);
+        float holdT = Get("jump.hold_max", Constants.JumpHoldMax);
+        float gHold = g * Mathf.Clamp(HoldGravityScale, 0.05f, 1f);
+        float vy = Mathf.Max(0f, dawnV - gHold * holdT);
+        float held = dawnV * holdT - 0.5f * gHold * holdT * holdT + vy * vy / (2f * g);
+        SetPreview("jump.apex_preview", tap);
+        SetPreview("dawnlight.apex_preview_tap", dawnTap);
+        SetPreview("dawnlight.apex_preview_held", held);
+    }
+
+    static void SetPreview(string key, float value)
+    {
+        if (!_values.ContainsKey(key)) return;
+        _values[key] = value;
+        _baked[key] = value;
+    }
     public static float MudSlowMult => 1f - Get("env.mud_slow", (1f - Constants.MudSlowMult) * 100f) / 100f;
     public static float LightSyncMaxDualHold => Get("sync.light_dual_hold", Constants.LightSyncMaxDualHold);
     public static float DualWindow => Get("sync.both_hands_window", Remiris.Field.PolarityCaster.DualWindow);

@@ -14,10 +14,10 @@ public partial class CoreLoopTest
         bool rows = Mathf.IsEqualApprox(LiveTuning.Get("move.ground_accel"), Constants.GroundAccel)
                     && Mathf.IsEqualApprox(LiveTuning.Get("move.ground_decel"), Constants.GroundDecel)
                     && Mathf.IsEqualApprox(LiveTuning.Get("jump.hold_max"), Constants.JumpHoldMax)
-                    && Mathf.IsEqualApprox(LiveTuning.Get("move.ledge_magnet"), 0f)
-                    && Mathf.IsEqualApprox(LiveTuning.Get("move.wall_forgive"), 0f)
-                    && Mathf.IsEqualApprox(LiveTuning.Get("move.momentum_carry"), 0f);
-        Check(rows, "v7.5 S6 Accel, stop, and hang are the as-built numbers. The assists start off",
+                    && Mathf.IsEqualApprox(LiveTuning.Get("move.ledge_magnet"), Constants.LedgeMagnet)
+                    && Mathf.IsEqualApprox(LiveTuning.Get("move.wall_forgive"), Constants.WallForgive)
+                    && Mathf.IsEqualApprox(LiveTuning.Get("move.momentum_carry"), Constants.MomentumCarry);
+        Check(rows, "v7.5 S6 Accel, stop, and hang are the as-built numbers. The assists are on",
             $"accel={LiveTuning.Get("move.ground_accel"):0} stop={LiveTuning.Get("move.ground_decel"):0}", "movement");
 
         ReleaseAll();

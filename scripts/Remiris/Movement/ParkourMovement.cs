@@ -228,7 +228,7 @@ public partial class ParkourMovement : Node
         if (onFloor)
         {
             if (_leftGround) { _leftGround = false; Landings++; _kidCeilingOn = false; Dbg.Log("jump.land", $"{_body.GlobalPosition.Y:0.00}"); }
-            _floorY = _body.GlobalPosition.Y; _coyote = Constants.CoyoteTime; _touchedFloorSinceWallRun = true; _touchedFloorSinceKick = true; _touchedFloorSinceCatch = true;
+            _floorY = _body.GlobalPosition.Y; _coyote = LiveTuning.CoyoteTime; _touchedFloorSinceWallRun = true; _touchedFloorSinceKick = true; _touchedFloorSinceCatch = true;
             _airJumpsLeft = AirJumpBudget();
         }
         else { _coyote -= d; _leftGround = true; }
@@ -285,7 +285,7 @@ public partial class ParkourMovement : Node
             if (!input.JumpHeld || vel.Y <= 0f || _holdT >= LiveTuning.Get("jump.hold_max", Constants.JumpHoldMax)) _holdActive = false;
             else if (_holdT > Constants.JumpTapWindow && !_holdCounted) { _holdCounted = true; BoostedJumps++; }
         }
-        float jumpGravity = _holdActive && _holdT > Constants.JumpTapWindow ? Constants.JumpHoldGravityScale : 1f;
+        float jumpGravity = _holdActive && _holdT > Constants.JumpTapWindow ? LiveTuning.HoldGravityScale : 1f;
 
         // v5.1 wall contact memory for wall kicks (any direction, airborne only)
         if (!onFloor && State != MoveState.WallRun && FindKickWall(out var kn)) { _wallTouchN = kn; _wallTouchT = 0f; }
@@ -352,6 +352,12 @@ public partial class ParkourMovement : Node
             }
             float y0 = _body.GlobalPosition.Y;
             vel = -cn * 0.8f + Vector3.Up * ClimbSpeed(speed);
+            float cap = LiveTuning.Get("wallrun.vertical_height_cap", 0f);
+            if (cap > 0.05f)
+            {
+                float room = _floorY + cap - y0;
+                vel.Y = room <= 0f ? Mathf.Min(vel.Y, 0f) : Mathf.Min(vel.Y, room / Mathf.Max(d, 0.001f));
+            }
             if (input.JumpPressed)
             {
                 vel = cn * Constants.WallJumpPush + Vector3.Up * LiveTuning.JumpSpeed * Constants.WallJumpUpFactor * JumpMultiplier;
@@ -402,6 +408,8 @@ public partial class ParkourMovement : Node
             }
         }
 
+        if (onFloor && PushOffNoLanding(ref vel)) { Apply(vel); return; }
+
         // Ground / air locomotion
         // v5.7 feel pass: separate accel / decel / turn on the ground (was one GroundAccel for everything)
         float accel = LiveTuning.AirAccel;
@@ -410,7 +418,7 @@ public partial class ParkourMovement : Node
             var target = wish * speed;
             bool stopping = target.LengthSquared() < 0.01f || target.LengthSquared() < horiz.LengthSquared() - 0.01f;
             bool turning = !stopping && horiz.LengthSquared() > 1f && horiz.Normalized().Dot(wish.Normalized()) < Constants.GroundTurnDot;
-            accel = turning ? Constants.GroundTurnAccel
+            accel = turning ? LiveTuning.TurnAccel
                 : stopping ? LiveTuning.Get("move.ground_decel", Constants.GroundDecel)
                 : LiveTuning.Get("move.ground_accel", Constants.GroundAccel);
         }
@@ -457,6 +465,26 @@ public partial class ParkourMovement : Node
     }
 
     float ClimbSpeed(float speed) => NoWallSpeedLoss ? Mathf.Max(LiveTuning.WallClimbSpeed, speed) : LiveTuning.WallClimbSpeed;
+
+    bool PushOffNoLanding(ref Vector3 vel)
+    {
+        for (int i = 0; i < _body.GetSlideCollisionCount(); i++)
+        {
+            var col = _body.GetSlideCollision(i);
+            if (col.GetNormal().Y < 0.55f) continue;
+            if (col.GetCollider() is not Node node || !WallRunSurface.Has(node, WallRunSurface.NoLanding)) continue;
+            var away = _body.GlobalPosition;
+            if (node is Node3D body) away -= body.GlobalPosition;
+            away.Y = 0f;
+            if (away.LengthSquared() < 0.01f) away = Vector3.Right;
+            away = away.Normalized();
+            vel.X = away.X * 8f;
+            vel.Z = away.Z * 8f;
+            vel.Y = 3f;
+            return true;
+        }
+        return false;
+    }
 
     void StartHold() { _holdActive = true; _holdT = 0f; _holdCounted = false; }
 
@@ -783,7 +811,7 @@ public partial class ParkourMovement : Node
         if (!CastWall(right, out n) && !CastWall(-right, out n)) return false;
         if (!_touchedFloorSinceWallRun && n.Dot(_lastWallNormal) > 0.9f) return false; // no re-grab of the same wall mid-air
         // must be running roughly along the wall, not into it
-        if (Mathf.Abs(horiz.Normalized().Dot(n)) > 0.6f + LiveTuning.Get("move.wall_forgive", 0f)) return false;
+        if (!WallRunSurface.AngleOk(horiz.Normalized().Dot(n), LiveTuning.Get("move.wall_forgive", Constants.WallForgive))) return false;
         State = MoveState.WallRun;
         WallRunTimeLeft = Constants.WallRunDuration;
         WallRunCount++;
@@ -817,10 +845,19 @@ public partial class ParkourMovement : Node
         normal = Vector3.Zero;
         var from = _body.GlobalPosition + Vector3.Up * 1.0f;
         var hit = Ray(from, from + dir * (CapRadius + 0.55f));
-        if (hit.Count == 0) return false;
+        if (hit.Count == 0 || !SurfaceOk(hit)) return false;
         normal = (Vector3)hit["normal"];
         return Mathf.Abs(normal.Y) < 0.3f;
     }
+
+    static bool SurfaceOk(Godot.Collections.Dictionary hit)
+    {
+        var body = hit.ContainsKey("collider") ? hit["collider"].AsGodotObject() as Node : null;
+        return WallRunSurface.Allows(body);
+    }
+
+    /// <summary>Adult fraction of entry speed kept through a mantle. The kid is forced to 0.</summary>
+    public float CarryFraction => ChildBody ? 0f : Mathf.Clamp(LiveTuning.MomentumCarry, 0f, 1f);
 
     // ---------- Mantle ----------
     bool TryStartMantle()
@@ -841,13 +878,13 @@ public partial class ParkourMovement : Node
         // v5.5 child: the ledge is measured from the ground it last stood on, so a jump can't stretch the reach
         float baseY = ChildBody ? Mathf.Min(feet.Y, _floorY) : feet.Y;
         if (ChildBody && feet.Y - _floorY > MantleReach) baseY = feet.Y - 0.01f;   // fell / stepped off something higher
-        probe.Y = baseY + MantleReach + 0.05f;
+        float magnet = ChildBody ? 0f : LiveTuning.Get("move.ledge_magnet", Constants.LedgeMagnet);
+        probe.Y = baseY + MantleReach + magnet + 0.05f;
         if (probe.Y - feet.Y < 0.3f) return false;   // already above anything within reach of the ground
         var down = Ray(probe, probe - Vector3.Up * (probe.Y - feet.Y - 0.25f));
         if (down.Count == 0) return false;
         var top = (Vector3)down["position"];
         if (((Vector3)down["normal"]).Y < 0.7f) return false;
-        float magnet = LiveTuning.Get("move.ledge_magnet", 0f);
         float reach = MantleReach + magnet;
         float rise = top.Y - baseY;
         if (top.Y - feet.Y < 0.25f || rise > reach) return false;
@@ -857,7 +894,8 @@ public partial class ParkourMovement : Node
         if (!climbing && !ChildBody && !_holdCounted)
         {
             float apex = LiveTuning.JumpSpeed * LiveTuning.JumpSpeed / (2f * Constants.Gravity);
-            if (top.Y > _floorY + apex + reach + 0.02f) return false;
+            // The magnet adds a short reach. It does not turn a tap into a 4 m mantle.
+            if (top.Y > _floorY + apex + MantleReach + 0.02f) return false;
         }
         // clearance for the standing capsule on the ledge
         var q = new PhysicsShapeQueryParameters3D
@@ -874,7 +912,7 @@ public partial class ParkourMovement : Node
         LastMantleRise = top.Y - feet.Y;
         State = MoveState.Mantle;
         var flat = new Vector3(_body.Velocity.X, 0f, _body.Velocity.Z);
-        _carry = !ChildBody && LiveTuning.Get("move.momentum_carry", 0f) > 0.5f ? flat : Vector3.Zero;
+        _carry = flat * CarryFraction;
         _body.Velocity = Vector3.Zero;
         MantleCount++;
         return true;

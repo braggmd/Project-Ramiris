@@ -234,6 +234,8 @@ public static class MusterYard
         // A long wall along +z so a sprinting adult can wall-run beside it (side-on), facing north.
         Block(g, "WallRunStrip", new Vector3(-14f, 0f, 32f), new Vector3(0.6f, WallRunStripHeight, WallRunStripLength),
             new Color(0.41f, 0.77f, 0.70f), $"wall-run strip\n{WallRunStripHeight:0.0} m x {WallRunStripLength:0} m\n(adult only)", 22);
+        g.GetNodeOrNull<Node>("WallRunStrip")?.AddToGroup(Remiris.Movement.WallRunSurface.City);
+        g.GetNodeOrNull<Node>("WallRunStrip")?.AddToGroup(Remiris.Movement.WallRunSurface.Mark);
         Label(g, "ADULT WALL-RUN  (kid: no run-up)", new Vector3(-14f, WallRunStripHeight + 1.2f, 32f), 28, new Color(0.41f, 0.77f, 0.70f));
 
         // timed-loop gate marker at hub door

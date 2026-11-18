@@ -58,6 +58,9 @@ public static class Constants
     public const float JumpTapWindow = 0.12f;          // s: released before this = the base jump, unchanged
     public const float JumpHoldMax = 0.45f;            // s: hold boost ends here (or at the apex, or on release)
     public const float JumpHoldGravityScale = 0.65f;   // x gravity while the hold boost runs -> ~2.9 m apex vs 2.29 m tap
+    public const float LedgeMagnet = 0.35f;            // PROTOTYPE m. Extra mantle reach. Duke turned the assist on.
+    public const float WallForgive = 0.25f;            // PROTOTYPE. Added to the side-on dot limit. Duke turned the assist on.
+    public const float MomentumCarry = 0.5f;           // PROTOTYPE fraction of entry speed kept through a mantle. Kid is forced to 0.
     // v7.4 jump (Oriid Nov 10 2026). PROTOTYPE until a playtest locks the numbers.
     public const float JumpBufferTime = 0.1f;          // PROTOTYPE s. A press this early still jumps on landing.
     public const float JumpFallGravityMult = 1.5f;     // PROTOTYPE x gravity while descending. The hold boost and the 0.12 s coyote time stay as they are.
@@ -76,6 +79,8 @@ public static class Constants
     // Sprint run-up: sprint head-on into a wall + jump = run up it and vault onto the top.
     // ---- v6.2.1 (Oriid via Duke): head-on wall stick + hold-jump run-up
     public const float WallRunUpMaxHeight = 6.0f;      // PROTOTYPE (Oriid canon): ledge at most this far above the feet = run up + mantle
+    public const float WallRunVerticalCap = 0f;       // PROTOTYPE m. 0 is off. A positive value stops a vertical climb.
+    public const float WallRunSurfaceRule = 1f;       // PROTOTYPE. 0 any wall, 1 rule C, 2 marked only.
     public const float WallStickTime = 0.35f;          // PROTOTYPE s held on the wall at contact
     public const float WallStickMinSpeed = 5.0f;       // PROTOTYPE m/s ground speed into the wall (walk ~4.57, run ~8.13)
     public const float WallStickMaxAngle = 30f;        // PROTOTYPE deg off the wall normal
@@ -188,6 +193,7 @@ public static class Constants
     public const float AiRallySeconds = 2f;            // PROTOTYPE s together before a rally joins.
     public const float AiRallyLeave = 15f;             // PROTOTYPE m. Farther than this starts leaving a rally.
     public const float AiRallyLeaveTime = 5f;          // PROTOTYPE s.
+    public const float AiDespawnDelay = 5f;           // PROTOTYPE s. Exposed for later. No bystander despawn in this run.
     public const float AiLapseStall = 0.6f;            // PROTOTYPE s. Named stall, not Frost freeze.
     public const float AiLapseLost = 3f;               // PROTOTYPE s without a controller before the stall starts.
     public const float AiWitnessSeconds = 8f;          // PROTOTYPE s. Witnessed-threat buffer.
@@ -213,6 +219,7 @@ public static class Constants
     public const float HandDialOffsetPx = 161f;      // PROTOTYPE px at 720p. Each dial sits this far from the body centre.
     public const float HandDialBackingPastPx = 24f;  // PROTOTYPE px at 720p. The backing fades out across this past the ring.
     public const float HandDialKeyPx = 7f;           // PROTOTYPE px at 720p. Neutral keyline under the colour sweep.
+    public const float HandDialSweepPx = 5f;         // PROTOTYPE px at 720p. Colour stroke drawn on the keyline.
     public const float HandDialTrackPx = 2f;         // PROTOTYPE px at 720p. The unfilled track, dimmer than the keyline.
     public const float HandDialGroundDim = 0.25f;    // PROTOTYPE. Ground ring while a hand dial is up.
     public const float HandDialBackingCenter = 0.80f; // PROTOTYPE. #0B0E14 opacity at the centre.
