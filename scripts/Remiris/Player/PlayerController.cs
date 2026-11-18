@@ -711,7 +711,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         if (StunT > 0f && !Grabbed) StunT -= d;
         if (BlinkT > 0f) BlinkT -= d;
         var visNode = GetNodeOrNull<Node3D>("Visual");
-        if (visNode != null) visNode.Visible = BlinkT <= 0f || Mathf.PosMod(BlinkT, 0.16f) > 0.06f;
+        if (visNode != null) visNode.Visible = true;
         bool stag = StaggerT > 0f || StunT > 0f || Grabbed || CutsceneLock;
         // Left Ctrl / RB is the context button. In combat only: tap = parry, hold = block.
         // Reversed by Oriid direct, Nov 14, 2026. Out of combat it does not quiet you. Crouch does.

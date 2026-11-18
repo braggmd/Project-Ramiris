@@ -199,7 +199,7 @@ public partial class EnemyAI
             _blockFlash = new MeshInstance3D { Name = "SpellBlockFlash", Mesh = new SphereMesh { Radius = 0.9f, Height = 1.8f },
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
                 MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.75f, 0.9f, 1f, 0.4f), EmissionEnabled = true, Emission = new Color(0.7f, 0.9f, 1f),
-                    EmissionEnergyMultiplier = 3f, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded } };
+                    EmissionEnergyMultiplier = 1.2f, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded } };
             _blockFlash.Position = new Vector3(0, 1.0f, -0.3f);
             AddChild(_blockFlash);
         }

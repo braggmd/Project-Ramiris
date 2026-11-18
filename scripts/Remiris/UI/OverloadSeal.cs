@@ -12,6 +12,9 @@ namespace Remiris.UI;
 /// </summary>
 public partial class OverloadSeal : Control
 {
+    /// <summary>Full-screen overload flash stays at this fraction. It does not read a settings toggle.</summary>
+    public const float SafeFlashScale = 0.25f;
+    public static float FlashAlpha(float flash) => flash * 0.6f * SafeFlashScale;
     public RemirisEnergy Energy;
     public ColorRect ScreenFlash;
     float _t, _flash;
@@ -28,7 +31,7 @@ public partial class OverloadSeal : Control
             _last = Energy.State;
         }
         _flash = Mathf.Max(0f, _flash - (float)delta * 2.5f);
-        if (ScreenFlash != null) ScreenFlash.Color = new Color(PolarityVisuals.OverloadExploding, _flash * 0.6f * (Remiris.Core.GameOptions.ReduceFlashes ? 0.25f : 1f));
+        if (ScreenFlash != null) ScreenFlash.Color = new Color(PolarityVisuals.OverloadExploding, FlashAlpha(_flash));
         QueueRedraw();
     }
 
