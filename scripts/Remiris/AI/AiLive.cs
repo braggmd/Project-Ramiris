@@ -59,7 +59,7 @@ public sealed class GymMind
         string was = Lapse;
         Lapse = ControlLapse.Phase(Type, LostFor);
         if (Lapse != was && Lapse is "stall" or "scatter" or "rampage")
-            Remiris.Audio.AudioHooks.Placeholder("ai_lapse");
+            Remiris.Audio.AiSfx.Play(Type, "lapse");
         if (Lapse == "stall") { Attacking = false; Posture = 0.2f; }
         else if (Lapse == "scatter") { Attacking = false; Posture = 0.45f; Position += Vector3.Forward * dt * 2f; }
         else if (Lapse == "rampage") { Attacking = true; Posture = 0.25f; Position += Vector3.Back * dt * 2f; }
@@ -78,7 +78,7 @@ public sealed class GymMind
         }
         Yielded = true;
         Choice = choice;
-        Remiris.Audio.AudioHooks.Placeholder("ai_yield");
+        Remiris.Audio.AiSfx.Play(Type, "yield");
         Attacking = false;
         Posture = 1f;
         Disarmed = choice == YieldChoice.Disarm;

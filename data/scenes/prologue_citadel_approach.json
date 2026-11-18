@@ -421,7 +421,7 @@
         "mode": "signal",
         "timeout_seconds": 3.0
       },
-      "notes": "OPTION gesture (no new beat): he takes the child's hand and presses it flat over the wound, then holds it there for a beat, so the child keeps pressure on it. Foley only (cloth, steel, boots); no vocal effort."
+      "notes": "Wade kneels at arm's length, annoyed, avoids the kid's face; curt hand-press (grabs the kid's hand, pushes it onto the wound, lets go); stands and leaves without looking back [Oriid Direct - 15:43 - 11/18/2026]. Foley only (cloth, steel, boots); no vocal effort."
     },
     {
       "id": "wade_silent_look",
@@ -542,7 +542,7 @@
         "actor": "wade",
         "marker": "wade_departure"
       },
-      "notes": "Wade withdraws on foot and out of sight. No teleport, no ramiri, no flash. wade_departure is a symbolic empty spot a few steps away, at the alley mouth beside wade_arrival; not a new lane or a Dawn Light dependency. How the leave looks is Framer's call; narrative requirement: he leaves through something already in the scene. Commits wade_saved_player. His last time on screen with Katrina and in the Prologue; he returns later in the game [Oriid Direct - 12:25 - 11/18/2026].",
+      "notes": "Wade stands and leaves without looking back at the kid [Oriid Direct - 15:43 - 11/18/2026]. Wade withdraws on foot and out of sight. No teleport, no ramiri, no flash. wade_departure is a symbolic empty spot a few steps away, at the alley mouth beside wade_arrival; not a new lane or a Dawn Light dependency. How the leave looks is Framer's call; narrative requirement: he leaves through something already in the scene. Commits wade_saved_player. His last time on screen with Katrina and in the Prologue; he returns later in the game [Oriid Direct - 12:25 - 11/18/2026].",
       "completion": {
         "mode": "signal",
         "timeout_seconds": 3.0

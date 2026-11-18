@@ -95,7 +95,9 @@ public static class LiveBrain
         b.Own = own;
         b.Witness = witness;
         b.ScareSet = true;
-        b.Band = HumanMorale.Band(seen, own, witness);
+        var next = HumanMorale.Band(seen, own, witness);
+        if (next != b.Band) Remiris.Audio.AiSfx.Play(b.Type, "morale");
+        b.Band = next;
         Paint(b);
     }
 
@@ -121,7 +123,7 @@ public static class LiveBrain
         b.Choice = choice;
         b.Disarmed = choice == YieldChoice.Disarm;
         b.Dead = choice == YieldChoice.Kill;
-        Remiris.Audio.AudioHooks.Placeholder("ai_yield");
+        Remiris.Audio.AiSfx.Play(b.Type, "yield");
         if (choice == YieldChoice.Kill) Kill(body);
         Paint(b);
         return true;
@@ -141,13 +143,19 @@ public static class LiveBrain
         b.Healing = false;
         b.ExtraSlots = 0;
         b.Origin = body is Node3D n ? n.GlobalPosition : Vector3.Zero;
+        if (order == "duel") Remiris.Audio.AiSfx.Play(b.Type, "tell");
         if (order == "flank")
         {
             if (Flankers >= 1) { b.Order = ""; return; }
             Flankers = 1;
+            Remiris.Audio.AiSfx.Play(b.Type, "flank");
         }
         if (order == "burst" && harsh && adult && !vsKid && !b.Kid) b.ExtraSlots = 1;
-        if (order == "retreat") b.Healing = b.Human && !b.Kid;
+        if (order == "retreat")
+        {
+            b.Healing = b.Human && !b.Kid;
+            Remiris.Audio.AiSfx.Play(b.Type, "retreat");
+        }
         Paint(b);
     }
 
@@ -161,9 +169,14 @@ public static class LiveBrain
         if (b.ControllerGone && b.Type is "pack" or "hulk") b.LostFor += dt;
         b.Lapse = ControlLapse.Phase(b.Type, b.LostFor);
         if (b.Lapse != b.WasLapse && b.Lapse is "stall" or "scatter" or "rampage")
-            Remiris.Audio.AudioHooks.Placeholder("ai_lapse");
+            Remiris.Audio.AiSfx.Play(b.Type, "lapse");
         b.WasLapse = b.Lapse;
-        if (b.ScareSet) b.Band = HumanMorale.Band(b.Seen, b.Own, b.Witness);
+        if (b.ScareSet)
+        {
+            var band = HumanMorale.Band(b.Seen, b.Own, b.Witness);
+            if (band != b.Band) Remiris.Audio.AiSfx.Play(b.Type, "morale");
+            b.Band = band;
+        }
         Score(b);
         NoteSquad(b);
         if (b.Order != "") b.Since += dt;

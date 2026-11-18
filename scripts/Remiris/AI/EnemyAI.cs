@@ -361,6 +361,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         {
             Alerts++; _alertCd = StealthTuning.HandlerAlertCooldown;
             Enter(AiState.Chase);
+            Remiris.Audio.AiSfx.Play(Remiris.Audio.AiSfx.Archetype(this), "alert");
             OnAlert?.Invoke(this, Sense.LastKnown);
         }
         float sp = Def.PatrolSpeed;
@@ -385,6 +386,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         if (Dormant || Blind || _frozenByDirector || Holding || State is AiState.Dead or AiState.Stunned or AiState.Windup or AiState.Strike or AiState.Recover) return false;
         Sense.LastKnown = p; Sense.HasLastKnown = true; Sense.Awareness = 1f; Sense.SinceSeen = 0f;
         Alerted++;
+        Remiris.Audio.AiSfx.Play(Remiris.Audio.AiSfx.Archetype(this), "alert");
         if (State != AiState.Chase) Enter(AiState.Chase);
         return true;
     }
@@ -412,7 +414,8 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
 
     public override void _Ready()
     {
-        Health.OnDeath += _ => Enter(AiState.Dead);
+        Health.OnDeath += _ => { Remiris.Audio.AiSfx.Play(Remiris.Audio.AiSfx.Archetype(this), "death"); Enter(AiState.Dead); };
+        Health.OnDamaged += (amt, _) => { if (amt > 0f && !Health.IsDead) Remiris.Audio.AiSfx.Play(Remiris.Audio.AiSfx.Archetype(this), "hurt"); };
         if (Kind == ThrallKind.Warden)
         {   // Defense stance takes reduced damage; taking damage drops it into Defense for a beat
             Health.IncomingMultiplier = WardenIncoming;   // v5.5: Defense also blocks quick casts (see EnemyAIV55)

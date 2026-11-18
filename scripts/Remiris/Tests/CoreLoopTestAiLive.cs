@@ -14,8 +14,9 @@ public partial class CoreLoopTest
     async Task V75AiLive()
     {
         GymMind.Clear();
-        int yields0 = AudioHooks.Count("ai_yield");
-        int lapse0 = AudioHooks.Count("ai_lapse");
+        int yields0 = AudioHooks.Count("ai.sfx.guard.yield");
+        int lapsePack = AudioHooks.Count("ai.sfx.pack.lapse");
+        int lapseHulk = AudioHooks.Count("ai.sfx.hulk.lapse");
         int missing0 = AudioHooks.Missing;
         var guard = GymMind.Spawn(AiFaction.GymA, "guard");
         var kid = GymMind.Spawn(AiFaction.GymB, "guard", kid: true);
@@ -103,7 +104,10 @@ public partial class CoreLoopTest
                     && !AiRelations.MayHuntCivilian(AiFaction.GymB)
                     && AiRelations.Between(AiFaction.GymA, AiFaction.GymB) == AiStanding.Enemy;
         bool delay = Mathf.IsEqualApprox(Remiris.Tuning.LiveTuning.Get("ai.despawn_delay"), Constants.AiDespawnDelay);
-        bool silent = AudioHooks.Count("ai_yield") >= yields0 + 3 && AudioHooks.Count("ai_lapse") >= lapse0 + 2 && AudioHooks.Missing == missing0;
+        bool silent = AudioHooks.Count("ai.sfx.guard.yield") >= yields0 + 3
+                      && AudioHooks.Count("ai.sfx.pack.lapse") >= lapsePack + 1
+                      && AudioHooks.Count("ai.sfx.hulk.lapse") >= lapseHulk + 1
+                      && AudioHooks.Missing == missing0;
         Check(bands && hunt && delay && silent,
             "v7.5 N1 Morale is Reckless, Steady, Defensive, Broken. Only Gym-Wild hunts civilians. Despawn delay is 5 s. Audio stays a silent hook",
             $"bands={bands} hunt={hunt} delay={Remiris.Tuning.LiveTuning.Get("ai.despawn_delay"):0.0} silent={silent}", "ai");
