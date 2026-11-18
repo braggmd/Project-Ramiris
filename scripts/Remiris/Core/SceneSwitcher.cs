@@ -111,7 +111,7 @@ public partial class SceneSwitcher : Node
 /// <summary>Used by <c>--menu-boot</c>. The project starts on the title, the real TEST GROUNDS button runs, and the loaded scene records what was built.</summary>
 public static class MenuBootReport
 {
-    public const string Path = "/tmp/remiris-menu-boot.txt";
+    public static string Path => System.IO.Path.Combine(OS.GetUserDataDir(), "menu-boot.txt");
     public static bool Reported { get; private set; }
 
     public static void Write(SceneTree tree, string scene, bool shell, bool kiosk, Vector3 pos)
@@ -123,7 +123,8 @@ public static class MenuBootReport
         bool ceiling = tree.Root.FindChild("RoomCeiling", true, false) != null;
         bool ok = !muster && !hub && shell && ceiling && kiosk && scene != null && scene.EndsWith("main.tscn");
         var text = $"scene={scene}\nmuster={muster}\nhub={hub}\nshell={shell && ceiling}\nkiosk={kiosk}\npos={pos.X:0.00},{pos.Y:0.00},{pos.Z:0.00}\nok={ok}\n";
-        System.IO.File.WriteAllText(Path, text);
+        try { System.IO.File.WriteAllText(Path, text); }
+        catch (System.Exception ex) { GD.PushWarning($"[menu-boot] could not write {Path}: {ex.Message}"); }
         GD.Print("[menu-boot] " + text.Replace("\n", " | "));
         tree.Quit(ok ? 0 : 1);
     }
