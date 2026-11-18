@@ -183,6 +183,8 @@ public static partial class LiveTuning
         Add("combat.parry_spam_reset", "Combat", "Parry spam reset", "s", Constants.ParrySpamReset, 0.2f, 3f, 0.1f, "PROTOTYPE.");
         Add("combat.block_stamina_per_damage", "Combat", "Block stamina per damage", "", Constants.BlockStaminaPerDamage, 0f, 2f, 0.05f, "PROTOTYPE. Existing stamina. No new bar.");
         Add("combat.guard_break_stun", "Combat", "Guard break", "s", Constants.GuardBreakStun, 0.1f, 3f, 0.05f, "PROTOTYPE.");
+        Add("spirit.radius", "Powers", "Spirit radius", "m", Constants.SpiritRadius, 5f, 80f, 1f, "PROTOTYPE. [GUESS] Silent ranged gate. No attribute scaling.");
+        Add("weight.overlimit_regen_mult", "Inventory", "Over-limit regen", "", Constants.WeightOverlimitRegenMult, 0f, 1f, 0.05f, "PROTOTYPE. [GUESS] Stamina regen scale at 50 kg.");
         Add("feel.budget_input_to_motion_ms.adult", "Combat", "Feel budget adult", "ms", Constants.FeelBudgetAdultMs, 16f, 200f, 1f, "PROTOTYPE.");
         Add("feel.budget_input_to_motion_ms.kid", "Combat", "Feel budget kid", "ms", Constants.FeelBudgetKidMs, 16f, 200f, 1f, "PROTOTYPE.");
         Add("combat.dodge_speed", "Combat", "Dodge speed", "m/s", Constants.DodgeSpeed, 1.0f, 20.0f, 0.1f);

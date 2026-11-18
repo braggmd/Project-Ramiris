@@ -581,6 +581,16 @@ public partial class PolarityCaster
         }
         var slot = heavy ? CastMap.Slot.SingleHeavy : CastMap.Slot.SingleLight;
         var effect = CastMap.For(power, slot);
+        float potency = Mathf.Clamp(h.ChargeSec / Constants.PolarityChargeTime, 0f, 1f);
+        float band = Mathf.Clamp(h.ChargeSec / CapSingle(), 0f, 1f);
+        if (QuietSpirit(effect, potency, power))
+        {
+            h.ChargeSec = 0f;
+            h.Charge = 0f;
+            h.Charging = false;
+            h.PressAge = 0f;
+            return;
+        }
         LastDistinctHeavyPending = heavy && effect == CastMap.Effect.ExistingSolo;
         LastCastNote = LastDistinctHeavyPending ? "distinct heavy effect pending; existing cast used" : "";
         LastDual = "";
@@ -588,8 +598,6 @@ public partial class PolarityCaster
         LastSyncHeavy = heavy;
         LastSyncHeldPower = power;
         LastHand = h.Hand;
-        float potency = Mathf.Clamp(h.ChargeSec / Constants.PolarityChargeTime, 0f, 1f);
-        float band = Mathf.Clamp(h.ChargeSec / CapSingle(), 0f, 1f);
         h.Charge = potency;
         if (effect == CastMap.Effect.DawnlightBeam) DawnBeam(h, heavy: false, band);
         else if (effect == CastMap.Effect.DawnlightChargedBeam) DawnBeam(h, heavy: true, band);

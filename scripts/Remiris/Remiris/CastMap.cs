@@ -156,6 +156,17 @@ public static class CastMap
         _ => "Existing cast",
     };
 
+    /// <summary>B16. Ranged powers stop at spirit.radius. Movement and personal casts do not.</summary>
+    public static bool IsRanged(Effect effect) => effect is
+        Effect.PyreFireball or Effect.PyreBurst or Effect.PyreMassive
+        or Effect.IceShard or Effect.FrostBurst or Effect.DeepFreeze
+        or Effect.ArcFlash or Effect.MagneticControl or Effect.RailGun
+        or Effect.DrawPull or Effect.DrawLift or Effect.DrawField or Effect.DrawHeavyLift
+        or Effect.DawnlightBeam or Effect.DawnlightChargedBeam
+        or Effect.AquaStream or Effect.AquaWall
+        or Effect.ThrumPulse or Effect.ThrumShock
+        or Effect.ExistingSolo;
+
     /// <summary>Player-facing line. Does not advertise an old pair reaction as what will fire.</summary>
     public static string Summary(Polarity left, Polarity right)
         => $"{Elements.Name(left)} / {Elements.Name(right)}";

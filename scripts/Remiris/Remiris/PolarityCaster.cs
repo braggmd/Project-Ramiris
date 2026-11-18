@@ -774,11 +774,30 @@ public partial class PolarityCaster : Node
     /// block quick casts (EnemyAI.WardenIncoming).</summary>
     public static float? SpellCharge { get; private set; }
 
+    public int SpiritFizzles { get; private set; }
+
+    /// <summary>B16. A ranged cast that would land past spirit.radius does nothing. No line, no HUD, no spend.</summary>
+    public bool WouldFizzle(CastMap.Effect effect, Vector3 point)
+    {
+        if (!CastMap.IsRanged(effect) || _owner == null) return false;
+        float radius = LiveTuning.Get("spirit.radius", Constants.SpiritRadius);
+        return _owner.GlobalPosition.DistanceTo(point) > radius;
+    }
+
+    bool QuietSpirit(CastMap.Effect effect, float charge, Polarity power)
+    {
+        var aim = Aim(charge, RangeOf(power));
+        if (!aim.Hit || !WouldFizzle(effect, aim.End)) return false;
+        SpiritFizzles++;
+        return true;
+    }
+
     void FireSingle(HandState h)
     {
         var el = CastPower(h.Hand);
         var ability = CastAbility(el);
         if (ability == null) { Say($"{Elements.Label(el)} has no cast unlocked"); OnCastRefused?.Invoke("no ability"); return; }
+        if (QuietSpirit(CastMap.Effect.ExistingSolo, h.Charge, el)) return;
         var c = Aim(h.Charge, RangeOf(el));
         c.Cost = BaseCost(el, h.Charge);
         if (!_energy.TrySpend(el, c.Cost)) { Say(_energy.LastFail); OnCastRefused?.Invoke(_energy.LastFail); return; }

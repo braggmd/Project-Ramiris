@@ -428,7 +428,11 @@ public static class Constants
     public const float NoclipSpeed = 12f;              // m/s debug fly
 
     // ---- Inventory (ALPHA_SPRINT W2D1: 8x6 grid; weight + max weight labeled; refuse past max)
-    public const float InventoryMaxWeight = 25f;       // PROTOTYPE: kg (not in docs)
+    public const float InventoryMaxWeight = 25f;       // PROTOTYPE: kg (not in docs). Soft line. Regen slows above this.
+    public const float InventoryHardWeight = 50f;     // PROTOTYPE kg. Hard ceiling. The 8x6 grid stays the item cap.
+    public const float WeightOverlimitRegenMult = 0.25f; // PROTOTYPE. [GUESS] Stamina regen scale at the 50 kg ceiling.
+    public const float SoulXpPerLevel = 25f;          // PROTOTYPE. [GUESS] Soul XP for one level. Not the old attribute formula.
+    public const float SpiritRadius = 25f;             // PROTOTYPE m. [GUESS] Silent cap for ranged casts. No attribute scaling.
     public const float UnarmedDamage = 5f;             // PROTOTYPE
 
     // ---- v6 - every number PROTOTYPE

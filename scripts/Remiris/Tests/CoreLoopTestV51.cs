@@ -434,14 +434,18 @@ public partial class CoreLoopTest
         Check(rT > Constants.PolarityRange && rT < rG && rG < rR && rR >= 3f * Constants.PolarityRange && Near(seen[Polarity.Thermal], rT, 0.01f)
               && Near(seen[Polarity.Gravitational], rG, 0.01f) && Near(seen[Polarity.Electrostatic], rR, 0.01f),
             "6. Ranges (v5: 25 m all): Thermal a bit more, Gravitic more, Radiant extreme", $"Thermal {rT} m, Gravitic {rG} m, Radiant {rR} m (casts used {string.Join(", ", seen.Select(kv => $"{kv.Key} {kv.Value}"))})");
-        // a real long shot: Volt shock on a dummy 60 m away
+        // Radiant range is still 80 m. The spirit radius stops the hit at 25 m, quietly.
         var dB = _main.GetNode<TrainingDummy>("Dummies/DummyB");
         await WaitAlive(dB);
         P.Caster.Select(Polarity.Electrostatic); P.Energy.DebugRefill();
         await AimFrom(dB.GlobalPosition + new Vector3(0, 0.05f, 60f), dB.GlobalPosition + Vector3.Up);
         float bHp = dB.Health.Current;
+        int farFizz = P.Caster.SpiritFizzles;
+        string farMsg = P.Caster.LastMessage;
         await Cast(70);
-        Check(P.Caster.LastTarget == dB && dB.Health.Current < bHp, "6. Radiant reaches far: Volt shock hits a dummy 60 m away", $"target={P.Caster.LastTarget?.Name} dmg={bHp - dB.Health.Current:0.0}");
+        Check(P.Caster.SpiritFizzles > farFizz && Mathf.IsEqualApprox(dB.Health.Current, bHp, 0.01f) && P.Caster.LastMessage == farMsg && P.Caster.LastRange >= 60f,
+            "6. Radiant range is still extreme, and a Volt shock 60 m away fizzles at the spirit radius",
+            $"fizzles={P.Caster.SpiritFizzles - farFizz} dmg={bHp - dB.Health.Current:0.0} range={P.Caster.LastRange:0}");
         await WaitAlive(dB); dB.Health.Heal(1000);
 
         // ---- 7: quick tap = weaker, full charge = stronger
