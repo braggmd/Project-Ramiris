@@ -248,7 +248,7 @@ public partial class TestRoom : Node3D
     {
         var ringMat = new StandardMaterial3D { AlbedoColor = new Color(0.88f, 0.72f, 0.22f), Roughness = 0.55f };
         shell.AddChild(Cylinder("CenterRing", CenterRingRadius, CenterRingHeight, new Vector3(0f, FloorTop + CenterRingHeight * 0.5f, 0f), ringMat));
-        Mark(shell, "CENTER  0.2 m", new Vector3(0f, 1.8f, 0f));
+        Mark(shell, "CENTER  0.2 m", new Vector3(4.4f, 0.55f, 0f));
 
         var pink = new StandardMaterial3D { AlbedoColor = new Color(0.86f, 0.38f, 0.55f), Roughness = 0.8f };
         shell.AddChild(Box("TestWorldPad", new Vector3(10f, 0.06f, 12f), new Vector3(TestWorldPad.X, FloorTop + 0.03f, TestWorldPad.Z), pink));

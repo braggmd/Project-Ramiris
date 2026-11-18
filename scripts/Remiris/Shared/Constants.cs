@@ -165,9 +165,9 @@ public static class Constants
     public const float HealthColourRestore = 0.8f;     // PROTOTYPE s. Colour returns from the centre outward.
     public const float HealthBreathHurt = 2.5f;        // PROTOTYPE s between breath puffs while hurt.
     public const float HealthBreathDown = 1.5f;        // PROTOTYPE s between breath puffs near 0.
-    public const float HealthEdgeSatMin = 0.2f;        // PROTOTYPE. Outer-edge saturation at empty. About 20 percent of the colour remains.
+    public const float HealthEdgeSatMin = 0.2f;        // PROTOTYPE. Absolute outer saturation at empty, not a fraction of the source colour.
     public const float HealthDofDistance = 6f;         // PROTOTYPE m. Stage-2 softening starts past this.
-    public const float HealthDofAmount = 0.55f;        // PROTOTYPE. Full grey-edge blur. Strong enough to read in a still.
+    public const float HealthDofAmount = 1f;           // PROTOTYPE. Full grey-edge blur. 1 is the camera depth-of-field ceiling.
     public const float HealthEdgeInnerFull = 0.55f;    // PROTOTYPE. Inner radius of the grey edge at the 15% gate.
     public const float HealthEdgeInnerEmpty = 0.35f;   // PROTOTYPE. Inner radius as HP reaches 0.
     public const float HealthBloodGrow = 0.5f;         // PROTOTYPE s. Blood on a tear grows, then stops when bandaged.
@@ -209,7 +209,11 @@ public static class Constants
     public const float ParrySpamReset = 1.0f;         // PROTOTYPE s idle.
     public const float BlockStaminaPerDamage = 0.5f;  // PROTOTYPE. Uses the existing stamina pool.
     public const float GuardBreakStun = 1.0f;         // PROTOTYPE s.
-    public const float HandDialRadiusPx = 76f;       // PROTOTYPE px at 720p. [GUESS] Scales with the viewport height.
+    public const float HandDialRadiusPx = 76f;       // PROTOTYPE px at 720p. [GUESS] The keyline radius. Scales with the viewport height.
+    public const float HandDialOffsetPx = 161f;      // PROTOTYPE px at 720p. Each dial sits this far from the body centre.
+    public const float HandDialBackingPastPx = 24f;  // PROTOTYPE px at 720p. The backing fades out across this past the ring.
+    public const float HandDialKeyPx = 7f;           // PROTOTYPE px at 720p. Neutral keyline under the colour sweep.
+    public const float HandDialTrackPx = 2f;         // PROTOTYPE px at 720p. The unfilled track, dimmer than the keyline.
     public const float HandDialGroundDim = 0.25f;    // PROTOTYPE. Ground ring while a hand dial is up.
     public const float HandDialBackingCenter = 0.80f; // PROTOTYPE. #0B0E14 opacity at the centre.
     public const float HandDialBackingEdge = 0.55f;  // PROTOTYPE. #0B0E14 opacity at the ring.

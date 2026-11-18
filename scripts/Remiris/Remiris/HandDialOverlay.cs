@@ -41,24 +41,32 @@ public partial class HandDialOverlay : CanvasLayer
             var caster = layer?._caster;
             var cam = caster?.Camera;
             if (caster == null || cam == null) return;
-            float radius = Constants.HandDialRadiusPx * GetViewportRect().Size.Y / 720f;
-            DrawHand(caster, caster.SealOf(Hand.Left), radius, new Vector2(0.28f, 0.62f));
-            DrawHand(caster, caster.SealOf(Hand.Right), radius, new Vector2(0.72f, 0.62f));
-            _ = cam;
+            var chest = caster.ChestPoint;
+            if (cam.IsPositionBehind(chest)) return;
+            var body = cam.UnprojectPosition(chest);
+            float scale = GetViewportRect().Size.Y / 720f;
+            float radius = Constants.HandDialRadiusPx * scale;
+            float apart = Constants.HandDialOffsetPx * scale;
+            DrawHand(caster.SealOf(Hand.Left), radius, scale, body + new Vector2(-apart, 0f));
+            DrawHand(caster.SealOf(Hand.Right), radius, scale, body + new Vector2(apart, 0f));
         }
 
-        void DrawHand(PolarityCaster caster, RuneSeal seal, float radius, Vector2 slot)
+        void DrawHand(RuneSeal seal, float radius, float scale, Vector2 at)
         {
             if (seal == null || !seal.Visible) return;
-            var at = GetViewportRect().Size * slot;
-            DrawTextureRect(Disc(), new Rect2(at - Vector2.One * radius, Vector2.One * radius * 2f), false);
-            float ringR = radius * 0.90f;
-            DrawArc(at, ringR, 0f, Mathf.Tau, 64, new Color(RingHex), radius * 0.045f, true);
+            float past = Constants.HandDialBackingPastPx * scale;
+            float outer = radius + past;
+            DrawTextureRect(Disc(), new Rect2(at - Vector2.One * outer, Vector2.One * outer * 2f), false);
+            var track = new Color(RingHex) { A = 0.35f };
+            var key = new Color(RingHex) { A = 0.85f };
+            DrawArc(at, radius, 0f, Mathf.Tau, 72, track, Constants.HandDialTrackPx * scale, true);
             float sweep = Mathf.Clamp(seal.StarTrace, 0f, 1f);
             if (sweep > 0.001f)
             {
-                var color = PolarityVisuals.Color(seal.Polarity);
-                DrawArc(at, ringR, -Mathf.Pi / 2f, -Mathf.Pi / 2f + sweep * Mathf.Tau, 64, color, radius * 0.07f, true);
+                float a0 = -Mathf.Pi / 2f;
+                float a1 = a0 + sweep * Mathf.Tau;
+                DrawArc(at, radius, a0, a1, 72, key, Constants.HandDialKeyPx * scale, true);
+                DrawArc(at, radius, a0, a1, 72, PolarityVisuals.Color(seal.Polarity), Constants.HandDialKeyPx * scale * 0.55f, true);
             }
             DrawStar(at, radius * 0.38f, sweep, PolarityVisuals.Color(seal.Polarity));
         }
@@ -91,7 +99,10 @@ public partial class HandDialOverlay : CanvasLayer
                 for (int x = 0; x < n; x++)
                 {
                     float d = new Vector2(x - mid, y - mid).Length() / mid;
-                    float a = d >= 1f ? 0f : Mathf.Lerp(Constants.HandDialBackingCenter, Constants.HandDialBackingEdge, Mathf.Clamp(d / 0.90f, 0f, 1f));
+                    float ring = Constants.HandDialRadiusPx / (Constants.HandDialRadiusPx + Constants.HandDialBackingPastPx);
+                    float a = d >= 1f ? 0f
+                        : d <= ring ? Mathf.Lerp(Constants.HandDialBackingCenter, Constants.HandDialBackingEdge, d / ring)
+                        : Mathf.Lerp(Constants.HandDialBackingEdge, 0f, (d - ring) / (1f - ring));
                     img.SetPixel(x, y, new Color(rgb.R, rgb.G, rgb.B, a));
                 }
             _disc = ImageTexture.CreateFromImage(img);

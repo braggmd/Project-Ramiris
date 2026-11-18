@@ -268,6 +268,7 @@ public partial class PolarityCaster : Node
     }
 
     public Camera3D Camera => _camera?.Invoke();
+    public Vector3 ChestPoint => _owner == null ? Vector3.Zero : _owner.GlobalPosition + Vector3.Up * 1.05f;
 
     Node World => _owner.GetParent() ?? _owner;
 

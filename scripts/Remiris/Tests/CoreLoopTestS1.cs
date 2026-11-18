@@ -26,7 +26,10 @@ public partial class CoreLoopTest
         float bare = PolarityCaster.GroundReadability(Mathf.Max(P.Caster.SealOf(Hand.Left).StarTrace, P.Caster.SealOf(Hand.Right).StarTrace));
         bool volt = PolarityVisuals.Color(Polarity.Electrostatic).IsEqualApprox(new Color("#C77DFF"));
         bool dial = overlay != null && P.Caster.SealOf(Hand.Left).Visible && P.Caster.SealOf(Hand.Right).Visible
+                    && !P.Caster.SealOf(Hand.Left).WorldDrawn && !P.Caster.SealOf(Hand.Right).WorldDrawn
+                    && P.Caster.ChargeSeal.WorldDrawn
                     && Mathf.IsEqualApprox(Constants.HandDialRadiusPx, 76f)
+                    && Mathf.IsEqualApprox(Constants.HandDialOffsetPx, 161f)
                     && P.Caster.ChargeSeal.GlyphsHidden
                     && fade <= bare * Constants.HandDialGroundDim + 0.08f;
         ReleaseAll();
@@ -34,6 +37,6 @@ public partial class CoreLoopTest
         DebugSettings.UnlimitedPowers = false;
         Check(dial && volt,
             "v7.5 S1 Hand dials keep a 76 px radius, dim the ground ring, and Volt stays #C77DFF",
-            $"overlay={overlay != null} fade={fade:0.00} bare={bare:0.00} glyphs={P.Caster.ChargeSeal.GlyphsHidden} volt={volt}", "hud");
+            $"overlay={overlay != null} fade={fade:0.00} bare={bare:0.00} world={P.Caster.SealOf(Hand.Left).WorldDrawn} glyphs={P.Caster.ChargeSeal.GlyphsHidden} volt={volt}", "hud");
     }
 }

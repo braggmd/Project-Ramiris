@@ -28,6 +28,7 @@ uniform float star_mode = 0.0;      // v7.2: >0.5 draws the progressive star and
 uniform float star_trace : hint_range(0.0, 1.0) = 0.0;
 uniform int star_points = 5;        // Geometric star. Not a charge count.
 uniform float show_notches = 0.0;   // Review proposal. Gameplay leaves this at 0.
+uniform float draw_world = 1.0;     // Hand circles are drawn by the screen dial. 0 hides this quad.
 
 const float TAU_ = 6.28318530718;
 
@@ -130,5 +131,5 @@ void fragment() {
     a += notches * 0.8 * fade;
     ALBEDO = col * g * 0.45 + rimc * rim * ring * 0.25 + track_col * track * 0.15 + arc_col * arc + stage_color.rgb * cracks + col * starline;
     EMISSION = arc_col * arc * (0.4 + charge) + col * g * 0.15 + col * starline;
-    ALPHA = clamp(a, 0.0, 1.0);
+    ALPHA = clamp(a, 0.0, 1.0) * draw_world;
 }
