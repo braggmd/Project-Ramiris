@@ -185,6 +185,22 @@ public static partial class LiveTuning
         Add("stamina.regen", "Stamina", "Regen per second", "/s", Constants.StaminaRegen, 5f, 60f, 1f, "", "Hub");
         Add("stamina.regen_delay", "Stamina", "Regen delay after use", "s", Constants.StaminaRegenDelay, 0.0f, 3.0f, 0.1f);
 
+        Add("health.hurt_enter", "Health", "Hurt stoop starts", "frac", Constants.HealthHurtEnter, 0.1f, 0.8f, 0.01f, "PROTOTYPE. Posture weight begins. No health regen.");
+        Add("health.hurt_exit", "Health", "Hurt stoop lets go", "frac", Constants.HealthHurtExit, 0.1f, 0.9f, 0.01f, "PROTOTYPE. Hysteresis above the enter line.");
+        Add("health.down_enter", "Health", "Colour drain starts", "frac", Constants.HealthDownEnter, 0.02f, 0.5f, 0.01f, "PROTOTYPE. Grey edge. Not a flash.");
+        Add("health.down_exit", "Health", "Colour drain lets go", "frac", Constants.HealthDownExit, 0.05f, 0.6f, 0.01f, "PROTOTYPE. Hysteresis.");
+        Add("health.posture_blend", "Health", "Posture blend", "s", Constants.HealthPostureBlend, 0.05f, 2f, 0.05f, "PROTOTYPE. Stoop eases back.");
+        Add("health.colour_restore", "Health", "Colour restore", "s", Constants.HealthColourRestore, 0.05f, 3f, 0.05f, "PROTOTYPE. Colour returns from the centre.");
+        Add("health.breath_hurt", "Health", "Breath while hurt", "s", Constants.HealthBreathHurt, 0.4f, 6f, 0.1f, "PROTOTYPE.");
+        Add("health.breath_down", "Health", "Breath near down", "s", Constants.HealthBreathDown, 0.3f, 6f, 0.1f, "PROTOTYPE.");
+        Add("health.edge_sat_min", "Health", "Edge saturation at empty", "", Constants.HealthEdgeSatMin, 0f, 1f, 0.05f, "PROTOTYPE.");
+        Add("health.edge_inner_full", "Health", "Grey edge inner at gate", "", Constants.HealthEdgeInnerFull, 0.2f, 0.9f, 0.01f, "PROTOTYPE.");
+        Add("health.edge_inner_empty", "Health", "Grey edge inner at empty", "", Constants.HealthEdgeInnerEmpty, 0.1f, 0.8f, 0.01f, "PROTOTYPE.");
+        Add("health.blood_grow", "Health", "Blood grow", "s", Constants.HealthBloodGrow, 0.05f, 3f, 0.05f, "PROTOTYPE. Stops when bandaged.");
+        Add("health.tear_fade", "Health", "Closed wound fade", "s", Constants.HealthTearFade, 0.1f, 4f, 0.05f, "PROTOTYPE. One wound, the nearest.");
+        Add("health.limp_side", "Health", "Limp side", "", Constants.HealthLimpSide, -1f, 1f, 1f, "PROTOTYPE. Look only. -1 left. Does not change speed.");
+        Add("ramiri_heal.hp", "Health", "Ramiri heal", "HP", Constants.RamiriHealHp, 1f, 100f, 1f, "PROTOTYPE. One heal closes the nearest wound only.");
+
         Add("move.walk_speed", "Movement", "Walk speed", "m/s", Constants.WalkSpeed, 1.0f, 8.0f, 0.1f);
         Add("move.run_speed", "Movement", "Run speed", "m/s", Constants.RunSpeed, 2.5f, 14.0f, 0.1f);
         Add("move.sprint_speed", "Movement", "Sprint speed", "m/s", Constants.SprintSpeed, 4.0f, 16.0f, 0.1f);

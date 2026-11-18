@@ -138,6 +138,8 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     [Export] public float MouseSensitivity = 0.0025f;
 
     public HealthComponent Health { get; private set; }
+    /// <summary>S4 body read. The capsule has no rig, so posture and the limp are hooks plus a placeholder mesh.</summary>
+    public BodyCondition Condition { get; private set; }
     public StaminaComponent Stamina { get; private set; }
     public RemirisEnergy Energy { get; private set; }
     public PolarityCaster Caster { get; private set; }
@@ -225,6 +227,9 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         Input.JoyConnectionChanged += (device, connected) => { if (!connected) { _joyHeld.Clear(); InputDevice.NoteDisconnect(); } };
         Health = GetNode<HealthComponent>("HealthComponent");
         HealthComponent.Intercept = ShieldGate.Hit;
+        Condition = new BodyCondition { Name = "BodyCondition" };
+        AddChild(Condition);
+        Condition.Setup(this, Health, GetNode<Node3D>("Visual"), GetNodeOrNull<CanvasLayer>("Hud"));
         Stamina = GetNode<StaminaComponent>("StaminaComponent");
         Energy = GetNode<RemirisEnergy>("RemirisEnergy");
         Caster = GetNode<PolarityCaster>("PolarityCaster");

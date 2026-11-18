@@ -82,23 +82,33 @@ public partial class PlayerController
         {
             _healT = -1f;
             _healItem = null;
+            Condition?.SetBandageTie(0f);
             Post("Heal cancelled");
             return;
         }
         _healT += (float)GetPhysicsProcessDeltaTime();
         float need = Remiris.Tuning.LiveTuning.Get("heal.commit_seconds", Constants.HealCommitSeconds);
+        Condition?.SetBandageTie(Mathf.Clamp(_healT / Mathf.Max(need, 0.05f), 0f, 1f));
         if (_healT < need) return;
         float amt = Remiris.Tuning.LiveTuning.Get("heal.commit_amount", Constants.HealCommitAmount);
         if (_healItem != null && Inventory.SpendOne(_healItem) && !Health.IsDead)
         {
             Health.Heal(amt);
             HealApplies++;
+            Condition?.OnBandageCommitted();
             Remiris.Debugging.SessionLog.Heal("apply", amt, Health.Current);
             Post($"Bandage {amt:0}");
         }
+        else Condition?.SetBandageTie(0f);
         _healT = -1f;
         _healItem = null;
     }
+
+    /// <summary>One ramiri heal. Restores ramiri_heal.hp and closes the nearest open wound only. Not the bandage, and not regen.</summary>
+    public float ApplyRamiriHeal(Vector3? bodyPoint = null) => Condition?.ApplyRamiriHeal(bodyPoint) ?? 0f;
+
+    /// <summary>Screenshot and tests. Starts the same bandage commit D-pad up starts.</summary>
+    public void DebugBeginBandage() => TryStartHeal();
 
     void TryStartHeal()
     {

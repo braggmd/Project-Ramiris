@@ -1,0 +1,101 @@
+using System.Linq;
+using System.Threading.Tasks;
+using Godot;
+using Remiris.Characters;
+using Remiris.Core;
+using Remiris.Player;
+using Remiris.Shared;
+using Remiris.Tuning;
+
+namespace Remiris.Tests;
+
+public partial class CoreLoopTest
+{
+    async Task V79Health()
+    {
+        ReleaseAll();
+        if (P.Health.IsDead) P.Health.Revive();
+        if (P.ChildMode) P.DebugUi.SetChildMode(false);
+        await Place(new Vector3(70f, 0.05f, 70f), 0f, 8);
+        P.Condition.ClearWounds();
+        P.Health.SetCurrent(P.Health.MaxHealth);
+        bool pool = Mathf.IsEqualApprox(P.Health.MaxHealth, 100f)
+                    && Mathf.IsEqualApprox(Constants.HealCommitAmount, 35f)
+                    && Mathf.IsEqualApprox(Constants.HealCommitSeconds, 0.6f)
+                    && Mathf.IsEqualApprox(LiveTuning.Get("ramiri_heal.hp"), Constants.RamiriHealHp)
+                    && Mathf.IsEqualApprox(Constants.RamiriHealHp, 20f)
+                    && Mathf.IsEqualApprox(LiveTuning.Get("health.hurt_enter"), 0.35f)
+                    && Mathf.IsEqualApprox(LiveTuning.Get("health.down_enter"), 0.15f);
+        P.Health.SetCurrent(50f);
+        float held = P.Health.Current;
+        await Frames(60);
+        bool noRegen = Mathf.IsEqualApprox(P.Health.Current, held, 0.05f);
+        Check(pool && noRegen,
+            "v7.5 S4 Health stays 100 HP with no regen. The bandage is still 35 HP after 0.6 s. Ramiri heal is 20 HP",
+            $"max={P.Health.MaxHealth:0} hp={P.Health.Current:0.0} ramiri={LiveTuning.Get("ramiri_heal.hp"):0}", "combat");
+
+        P.Health.SetCurrent(100f);
+        await Frames(50);
+        bool fine = P.Condition.Stage == 0 && P.Condition.PostureWeight < 0.08f && P.Condition.EdgeDrain < 0.08f;
+        P.Health.SetCurrent(25f);
+        await Frames(40);
+        bool hurt = P.Condition.Stage == 1 && P.Condition.PostureWeight > 0.45f && P.Condition.EdgeDrain < 0.15f;
+        P.Health.SetCurrent(5f);
+        await Frames(50);
+        bool down = P.Condition.Stage == 2 && P.Condition.EdgeDrain > 0.5f && P.Condition.PostureWeight > 0.8f;
+        P.Health.SetCurrent(16f);
+        await Frames(3);
+        bool holdDown = P.Condition.Stage == 2;
+        P.Health.SetCurrent(22f);
+        await Frames(3);
+        bool backToHurt = P.Condition.Stage == 1;
+        Check(fine && hurt && down && holdDown && backToHurt && !P.Condition.LimpAffectsSpeed,
+            "v7.5 S4 Posture starts at 35% and the grey edge at 15%, with hysteresis. The limp does not change speed. The capsule stoop is a placeholder hook",
+            $"fine={fine} hurt={hurt} w={P.Condition.PostureWeight:0.00} edge={P.Condition.EdgeDrain:0.00} hold={holdDown} back={backToHurt}", "combat");
+
+        var p1 = P.GlobalPosition + new Vector3(0.3f, 1.05f, -0.1f);
+        var p2 = P.GlobalPosition + new Vector3(-0.3f, 1.4f, 0.2f);
+        var p3 = P.GlobalPosition + new Vector3(0f, 1.2f, 0.45f);
+        P.Condition.ClearWounds();
+        var w1 = P.Condition.OpenWound(p1);
+        var w2 = P.Condition.OpenWound(p2);
+        var w3 = P.Condition.OpenWound(p3);
+        float before = P.Health.Current;
+        float gained = P.ApplyRamiriHeal(p1);
+        bool nearest = P.Condition.OpenCount == 2 && !P.Condition.Open.Contains(w1) && P.Condition.Open.Contains(w2) && P.Condition.Open.Contains(w3)
+                       && gained > 19f && P.Health.Current > before + 19f;
+        P.Condition.ClearWounds();
+        w1 = P.Condition.OpenWound(p1);
+        w2 = P.Condition.OpenWound(p2);
+        w3 = P.Condition.OpenWound(p3);
+        P.ApplyRamiriHeal(null);
+        bool recent = P.Condition.OpenCount == 2 && !P.Condition.Open.Contains(w3) && P.Condition.Open.Contains(w1);
+        Check(nearest && recent,
+            "v7.5 S4 One ramiri heal closes the nearest wound only, or the most recent when there is no hit point. Three wounds become two",
+            $"nearest={nearest} recent={recent} open={P.Condition.OpenCount} gained={gained:0.0}", "combat");
+
+        P.Condition.ClearWounds();
+        P.Health.SetCurrent(40f);
+        w1 = P.Condition.OpenWound(p1);
+        w2 = P.Condition.OpenWound(p2);
+        w3 = P.Condition.OpenWound(p3);
+        int stacks0 = P.Inventory.CountOf(Remiris.Items.ItemDatabase.FieldBandage);
+        P.GiveBandages(1);
+        int stacks = P.Inventory.CountOf(Remiris.Items.ItemDatabase.FieldBandage);
+        float hp0 = P.Health.Current;
+        await JoyButton(Godot.JoyButton.DpadUp, true);
+        await JoyButton(Godot.JoyButton.DpadUp, false);
+        await Frames(6);
+        bool tying = P.HealCommitting && Mathf.IsEqualApprox(P.Health.Current, hp0, 0.1f) && P.Condition.OpenCount == 3;
+        await Frames(40);
+        bool bandaged = !P.HealCommitting && P.Health.Current > hp0 + 34f && P.Condition.OpenCount == 3
+                        && P.Condition.Open.All(w => w.Bandaged) && P.Condition.BandageApplies >= 1
+                        && P.Inventory.CountOf(Remiris.Items.ItemDatabase.FieldBandage) == stacks - 1
+                        && stacks == stacks0 + 1;
+        P.Condition.ClearWounds();
+        P.Health.SetCurrent(P.Health.MaxHealth);
+        Check(tying && bandaged,
+            "v7.5 S4 The bandage is still the slow full route: 0.6 s, then 35 HP, bleeding stops, tears stay, wound count unchanged",
+            $"tying={tying} bandaged={bandaged} hp={P.Health.Current:0.0} open={P.Condition.OpenCount} stacks={stacks}", "combat");
+    }
+}

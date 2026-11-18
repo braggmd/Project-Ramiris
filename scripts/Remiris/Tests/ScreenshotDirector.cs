@@ -31,6 +31,7 @@ public partial class ScreenshotDirector : Node
         if (System.Array.IndexOf(args, "--f3nav") >= 0) { await F3NavShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--v73") >= 0) { await V73Shots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--v74") >= 0) { await V74Shots(); GetTree().Quit(); return; }
+        if (System.Array.IndexOf(args, "--health") >= 0) { await HealthShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--origin") >= 0) { await OriginShot(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--frost") >= 0) { await FrostShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--aqua") >= 0) { await AquaShots(); GetTree().Quit(); return; }

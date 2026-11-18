@@ -156,6 +156,22 @@ public static class Constants
     public const float PoolReqWell = 80f;              // PROTOTYPE. Above the child pool. Max crystal (5000) still covers it.
     public const float HealCommitSeconds = 0.6f;       // PROTOTYPE s. The bandage applies at the end of this commit.
     public const float HealCommitAmount = 35f;         // PROTOTYPE HP. Not a full heal.
+    // S4 health look, Oriid lock D plus wounds. PROTOTYPE guesses from the health spec. There is no health regen.
+    public const float HealthHurtEnter = 0.35f;        // PROTOTYPE. At or under this fraction the stoop starts.
+    public const float HealthHurtExit = 0.38f;         // PROTOTYPE. Hysteresis. The stoop lets go only above this.
+    public const float HealthDownEnter = 0.15f;        // PROTOTYPE. Below this the colour drains from the screen edge.
+    public const float HealthDownExit = 0.18f;         // PROTOTYPE. Hysteresis for the colour drain.
+    public const float HealthPostureBlend = 0.5f;      // PROTOTYPE s. The stoop eases back up.
+    public const float HealthColourRestore = 0.8f;     // PROTOTYPE s. Colour returns from the centre outward.
+    public const float HealthBreathHurt = 2.5f;        // PROTOTYPE s between breath puffs while hurt.
+    public const float HealthBreathDown = 1.5f;        // PROTOTYPE s between breath puffs near 0.
+    public const float HealthEdgeSatMin = 0.2f;        // PROTOTYPE. Edge saturation at empty.
+    public const float HealthEdgeInnerFull = 0.55f;    // PROTOTYPE. Inner radius of the grey edge at the 15% gate.
+    public const float HealthEdgeInnerEmpty = 0.35f;   // PROTOTYPE. Inner radius as HP reaches 0.
+    public const float HealthBloodGrow = 0.5f;         // PROTOTYPE s. Blood on a tear grows, then stops when bandaged.
+    public const float HealthTearFade = 1.2f;          // PROTOTYPE s. The one wound a ramiri heal closes fades out.
+    public const float HealthLimpSide = -1f;           // PROTOTYPE. Look only. Negative favours the left leg. No speed change.
+    public const float RamiriHealHp = 20f;             // PROTOTYPE HP. One ramiri heal. Closes the nearest wound only.
     public const float YardWarnDamage = 8f;            // PROTOTYPE. A lighter hit warns a neutral guard.
     public const float YardSeriousDamage = 20f;        // PROTOTYPE. At or above this the guard fights at once.
     public const float YardSight = 7f;                 // PROTOTYPE m.
