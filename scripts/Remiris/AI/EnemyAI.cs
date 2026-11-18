@@ -499,6 +499,14 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     // ------------------------------------------------------------------ brain
     public override void _PhysicsProcess(double delta)
     {
+        if (LiveBrain.Enabled && LiveBrain.TryOwn(this, (float)delta))
+            return;
+        LegacyPhysics(delta);
+    }
+
+    /// <summary>LEGACY decision path. ai.live_brain off uses only this. The live brain calls it when no yield, lapse, or leader order owns the frame.</summary>
+    void LegacyPhysics(double delta)
+    {
         float d = (float)delta;
         StateTime += d;
         _desired = Vector3.Zero; _drive = true;
@@ -936,7 +944,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         _mat.EmissionEnabled = tele || State == AiState.Strike;
         _mat.Emission = new Color(1f, 0.1f, 0.05f);
         _mat.EmissionEnergyMultiplier = tele ? 1.5f + 1.5f * Mathf.Sin(StateTime * 25f) : 2.5f;
-        float dropped = State == AiState.Staggered ? 1.15f : 0f;
+        float dropped = State == AiState.Staggered || LiveBrain.Yielded(this) ? 1.15f : 0f;
         _claw.Rotation = new Vector3(State == AiState.Windup ? -1.1f : State == AiState.Strike || GuardSwingT > 0f ? 0.9f : dropped, 0, 0);
         string icon = State switch
         {
@@ -948,4 +956,20 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         _label.Modulate = c with { A = 1f };
         _label.Visible = Remiris.Shared.DebugSettings.DebugHud;   // v5.6: enemy name / state labels are debug HUD (F3)
     }
+
+    /// <summary>Live brain motor. Sets the wish the legacy integrator still applies.</summary>
+    public void BrainWish(Vector3 worldDir, float speed)
+    {
+        var dir = new Vector3(worldDir.X, 0f, worldDir.Z);
+        if (dir.LengthSquared() < 0.0001f) { _desired = Vector3.Zero; _drive = true; return; }
+        dir = dir.Normalized();
+        _desired = dir * speed;
+        _drive = true;
+        float want = Mathf.Atan2(-dir.X, -dir.Z);
+        _yaw += Mathf.Clamp(Mathf.Wrap(want - _yaw, -Mathf.Pi, Mathf.Pi), -0.2f, 0.2f);
+    }
+
+    public void BrainLook() => UpdateLook();
+
+    public void BrainUnleash() => Unleash();
 }

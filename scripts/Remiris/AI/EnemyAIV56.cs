@@ -63,7 +63,7 @@ public partial class EnemyAI
         if (s == AiState.Search && Def.IsThrall) SearchStarted?.Invoke(this);
     }
 
-    public override void _ExitTree() { AttackToken.Release(this); if (EngagedGuard != null) EngagedGuard = null; }
+    public override void _ExitTree() { AttackToken.Release(this); LiveBrain.Forget(this); if (EngagedGuard != null) EngagedGuard = null; }
 
     // ---------------------------------------------------------------- v5.6 attack crowd: guard duty
     /// <summary>A King's Guard this enemy is fighting (AttackCrowd). While set it ignores the kid, walks to the guard and

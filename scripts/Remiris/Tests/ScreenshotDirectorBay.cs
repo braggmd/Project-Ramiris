@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using Godot;
+using Remiris.AI;
 using Remiris.Core;
 using Remiris.Debugging;
 using Remiris.Player;
@@ -80,5 +81,39 @@ public partial class ScreenshotDirector
         }
         img.SavePng("/opt/cursor/artifacts/" + name);
         GD.Print($"[bay-shot] saved {name} {img.GetWidth()}x{img.GetHeight()}");
+    }
+
+    async Task FightShot()
+    {
+        DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
+        DisplayServer.WindowSetSize(new Vector2I(1280, 720));
+        GetWindow().Size = new Vector2I(1280, 720);
+        _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
+        AddChild(_main);
+        P = _main.GetNode<PlayerController>("Player");
+        P.HelpVisible = false;
+        if (P.Hud != null) P.Hud.Visible = false;
+        var room = _main.GetNode<TestRoom>("TestRoom");
+        room.EnsureShell();
+        room.Select("bay");
+        var feet = TestRoom.BayOrigin + new Vector3(62f, 0.4f, 24f);
+        P.Movement.Teleport(feet + new Vector3(0f, 0f, 6f), Mathf.Pi);
+        var group = EnemyAI.Spawn(_main, "handler", feet + new Vector3(-1.6f, 0f, 0f), 0f);
+        var yielder = EnemyAI.Spawn(_main, "handler", feet, 0f);
+        var leader = EnemyAI.Spawn(_main, "handler", feet + new Vector3(1.6f, 0f, 0f), 0f);
+        for (int i = 0; i < 5; i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+        LiveBrain.SetScare(group, 0.7f, 1f, 0f);
+        LiveBrain.SetScare(yielder, 0.7f, 1f, 0f);
+        LiveBrain.Offer(yielder, YieldChoice.Spare);
+        LiveBrain.Command(leader, "duel");
+        for (int i = 0; i < 8; i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+        var cam = new Camera3D { Current = true, Fov = 50f };
+        _main.AddChild(cam);
+        cam.GlobalPosition = feet + new Vector3(0f, 2.2f, 7f);
+        cam.LookAt(feet + new Vector3(0f, 1.3f, 0f), Vector3.Up);
+        for (int i = 0; i < 4; i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+        DirAccess.MakeDirRecursiveAbsolute("/opt/cursor/artifacts");
+        SaveBay("n6_bay_fight.png");
+        GD.Print($"[fight] band={LiveBrain.TagOf(group)} yield={LiveBrain.TagOf(yielder)} tell={LiveBrain.TagOf(leader)}");
     }
 }

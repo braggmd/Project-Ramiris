@@ -91,6 +91,7 @@ public partial class YardActor : CharacterBody3D
     {
         Live.Remove(this);
         TokenGrid.Release(this);
+        LiveBrain.Forget(this);
     }
 
     void Build()
@@ -137,6 +138,14 @@ public partial class YardActor : CharacterBody3D
 
     public override void _PhysicsProcess(double delta)
     {
+        if (LiveBrain.Enabled && LiveBrain.TryOwn(this, (float)delta))
+            return;
+        LegacyPhysics(delta);
+    }
+
+    /// <summary>LEGACY decision path. ai.live_brain off uses only this. TickFight is the old hostile choice.</summary>
+    void LegacyPhysics(double delta)
+    {
         float d = (float)delta;
         if (_hp.IsDead) { _tag.Text = "down"; TokenGrid.Release(this); return; }
         if (Remiris.Field.FrostMist.Holding(this))
@@ -162,6 +171,7 @@ public partial class YardActor : CharacterBody3D
         _tag.Text = Phase == Step.Recover ? "open" : Phase == Step.Guard ? "guard" : Phase == Step.Windup ? "tell" : Role.ToString();
     }
 
+    /// <summary>LEGACY hostile choice. Bypassed while the live brain owns the frame.</summary>
     void TickFight(PlayerController player, float dist, bool sees, float d)
     {
         float reach = LiveTuning.Get("yard.reach", Constants.YardReach);

@@ -622,6 +622,7 @@ public partial class CoreLoopTest
         await V79Health();
         await V41AiGym();
         await V75AiLive();
+        await V75LiveBrain();
         await V5Comfort();
         await V6Feel();
         await V75MoveGym();
