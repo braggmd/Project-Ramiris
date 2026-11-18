@@ -77,7 +77,8 @@
   },
   "trigger": {
     "id": "trg.prologue.citadel_approach.enter",
-    "status": "PLACEHOLDER",
+    "status": "GATED",
+    "requires": ["festival_attack_seen"],
     "note": "GW owns the final id and the volume. Precondition: the Thorne\u2013Wade cutscene has played. Candidate flag festival_attack_seen (CANON:494) if that is where it is set; set point checked separately (paper-defined, not set in as-built C#). Fires when the player-kid enters the start of citadel_approach while fleeing. Hand-in feel: match on action; control locks mid-run and child_run_in continues the player's own run. Festival route content waits for Oriid's greenlight."
   },
   "normal_end": {

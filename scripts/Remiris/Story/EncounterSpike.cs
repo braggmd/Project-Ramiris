@@ -19,4 +19,13 @@ public static class EncounterSpike
         if (!StoryFlags.Has(Done)) { StoryFlags.Set(Done); return true; }
         return false;
     }
+
+    /// <summary>The festival attack, through the encounter steps, then the seen flag.</summary>
+    public static void ResolveFestival()
+    {
+        if (!StoryFlags.Has(Seen)) StoryFlags.Set(Seen);
+        if (!StoryFlags.Has(Fought)) StoryFlags.Set(Fought);
+        if (!StoryFlags.Has(Done)) StoryFlags.Set(Done);
+        StoryFlags.SeeFestivalAttack();
+    }
 }

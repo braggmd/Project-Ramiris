@@ -14,6 +14,7 @@ public sealed class SceneDoc
     public bool InputLock { get; init; }
     public string TriggerId { get; init; }
     public string TriggerStatus { get; init; }
+    public IReadOnlyList<string> Requires { get; init; }
     public IReadOnlyList<SceneShot> Shots { get; init; }
     public IReadOnlyList<SceneBeat> Beats { get; init; }
     public IReadOnlyList<SceneFlag> Flags { get; init; }
@@ -122,6 +123,9 @@ public static class SceneContract
         if (root.TryGetProperty("input", out var input))
             inputLock = Truth(input, "lock_move") || Truth(input, "lock_attack") || Truth(input, "lock_cast");
         var trig = root.GetProperty("trigger");
+        var requires = new List<string>();
+        if (trig.TryGetProperty("requires", out var req) && req.ValueKind == JsonValueKind.Array)
+            foreach (var item in req.EnumerateArray()) requires.Add(item.GetString());
         var ignored = root.EnumerateObject().Select(o => o.Name).Where(n => !ReadKeys.Contains(n)).OrderBy(n => n).ToList();
         return new SceneDoc
         {
@@ -131,6 +135,7 @@ public static class SceneContract
             InputLock = inputLock,
             TriggerId = trig.GetProperty("id").GetString(),
             TriggerStatus = trig.GetProperty("status").GetString(),
+            Requires = requires,
             Shots = shots,
             Beats = beats,
             Flags = flags,
@@ -177,4 +182,12 @@ public static class SceneContract
     }
 
     public static int Abort(SceneDoc doc, int hits) => hits;
+
+    public static bool CanEnter(SceneDoc doc)
+    {
+        if (doc.Requires == null) return true;
+        foreach (var flag in doc.Requires)
+            if (!StoryFlags.Has(flag)) return false;
+        return true;
+    }
 }

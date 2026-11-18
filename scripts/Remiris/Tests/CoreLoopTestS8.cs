@@ -22,7 +22,13 @@ public partial class CoreLoopTest
         var wade = scene.Beats.First(b => b.Id == "wade_withdraw");
         bool rules = !wound.SpendsHit && wade.Event == "wade_withdraw_unseen" && !raw.Contains("Wade?")
                      && scene.Shots.Any(s => s.Id.EndsWith("04a") && s.Locked)
-                     && scene.TriggerStatus == "PLACEHOLDER" && scene.SkippableOnFirstPlay && scene.InputLock;
+                     && scene.TriggerStatus == "GATED" && scene.Requires.Contains(StoryFlags.FestivalAttackSeen)
+                     && scene.SkippableOnFirstPlay && scene.InputLock;
+        StoryFlags.Clear();
+        bool gated = !SceneContract.CanEnter(scene);
+        StoryFlags.SeeFestivalAttack();
+        bool open = SceneContract.CanEnter(scene);
+        StoryFlags.Clear();
         bool tooFew = false, tooMany = false;
         try { SceneContract.Load("{\"schema_version\":2,\"scene_id\":\"x\",\"shots\":[{\"shot_id\":\"a\",\"beats\":[]},{\"shot_id\":\"b\",\"beats\":[]},{\"shot_id\":\"c\",\"beats\":[]}],\"beats\":[],\"trigger\":{\"id\":\"t\",\"status\":\"PLACEHOLDER\"}}"); }
         catch (System.InvalidOperationException) { tooFew = true; }
@@ -45,9 +51,9 @@ public partial class CoreLoopTest
         var skipped = StoryFlags.All.OrderBy(s => s).ToArray();
         bool same = afterPlay == hits && afterSkip == hits && played.SequenceEqual(skipped)
                     && played.Contains("katrina_saw_wade") && played.Contains("wade_saved_player") && played.Contains("prologue_path=citadel");
-        Check(shotOrder && once && rules && tooFew && tooMany && linesOk && noAbort && same,
+        Check(shotOrder && once && rules && gated && open && tooFew && tooMany && linesOk && noAbort && same,
             "v7.5 S8 The v1 citadel scene keeps six shots in order, 32 beats once, line ids only, and the same flags on play and skip",
-            $"order={shotOrder} beats={beatIds.Count} rules={rules} range={tooFew}/{tooMany} lines={linesOk} flags={string.Join(",", played)} ignored={string.Join(",", scene.IgnoredTopLevel)}", "debug");
+            $"order={shotOrder} beats={beatIds.Count} rules={rules} gate={gated}/{open} range={tooFew}/{tooMany} lines={linesOk} flags={string.Join(",", played)} ignored={string.Join(",", scene.IgnoredTopLevel)}", "debug");
         await Frames(1);
     }
 }

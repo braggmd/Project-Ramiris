@@ -481,6 +481,7 @@ public partial class PrologueDirector : Node3D
         if (card) Card("RUN. HIDE.", $"Reach {GoalLabel} - the Citadel Spine stair gap. Crouch (C, or double tap RB) to move quietly, and crouch inside a green ring to hide. Stay still when a Thrall checks your spot.\nE picks up rocks - hold the rock hand's trigger to aim, release to throw. You can take {StealthTuning.ChildMaxHits} hits ({StealthTuning.Mode}).", StealthTuning.FleeCard);
         else CardT = 0f;
         V56FleeStart(fromCutscene);
+        StoryFlags.SeeFestivalAttack();
         FleeStarted?.Invoke(this);
         Child.Post($"FESTIVAL RUN: no powers. Hide (crouch in green rings) and reach {GoalLabel}. F8 to stop.");
     }

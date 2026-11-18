@@ -8,8 +8,11 @@ public static class StoryFlags
 {
     static readonly HashSet<string> _set = new();
     public static event System.Action<string> FlagSet;
+    public const string FestivalAttackSeen = "festival_attack_seen";
     public static bool Has(string f) => _set.Contains(f);
     public static void Set(string f) { if (_set.Add(f)) { FlagSet?.Invoke(f); Remiris.Skills.SoulProgress.NoteFlag(f); } }
+    /// <summary>The festival attack has resolved. The citadel-approach hand-in reads this.</summary>
+    public static void SeeFestivalAttack() => Set(FestivalAttackSeen);
     public static void Clear() => _set.Clear();
     public static void ClearPrefix(string p) => _set.RemoveWhere(x => x.StartsWith(p));
     public static IReadOnlyCollection<string> All => _set.OrderBy(x => x).ToList();
