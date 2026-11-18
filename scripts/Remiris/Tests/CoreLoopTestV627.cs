@@ -83,9 +83,12 @@ public partial class CoreLoopTest
         string defaultsAbs = ProjectSettings.GlobalizePath(LiveTuning.DefaultsPath);
         string backup = File.ReadAllText(defaultsAbs);
         float bakedBefore = LiveTuning.DefaultOf("stamina.regen");
+        bool editorBake = Engine.IsEditorHint();
         string bakeMsg = LiveTuning.BakeExportToDefaults(exportBake);
         float bakedAfter = LiveTuning.DefaultOf("stamina.regen");
-        bool baked = bakeMsg.Contains("baked") && Mathf.IsEqualApprox(bakedAfter, 41f);
+        bool baked = editorBake
+            ? bakeMsg.Contains("baked") && Mathf.IsEqualApprox(bakedAfter, 41f)
+            : bakeMsg.Contains("editor only") && Mathf.IsEqualApprox(bakedAfter, bakedBefore) && File.ReadAllText(defaultsAbs) == backup;
         // restore defaults file + live baked values so the suite stays green
         File.WriteAllText(defaultsAbs, backup);
         // re-apply original defaults into LiveTuning

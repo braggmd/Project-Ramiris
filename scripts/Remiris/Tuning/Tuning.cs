@@ -404,9 +404,11 @@ public static partial class LiveTuning
         catch { /* ignore migrate failures */ }
     }
 
-    /// <summary>Dev-only bake helper: apply an Export changes JSON onto res://tuning/tuning_defaults.json. Not in shipped UI.</summary>
+    /// <summary>Editor-only bake helper: apply an Export changes JSON onto res://tuning/tuning_defaults.json. A running game does not write the project.</summary>
     public static string BakeExportToDefaults(string exportPath)
     {
+        if (!Engine.IsEditorHint())
+            return "bake skipped: editor only";
         Ensure();
         if (string.IsNullOrEmpty(exportPath) || !System.IO.File.Exists(exportPath))
             return $"bake failed: missing export '{exportPath}'";
