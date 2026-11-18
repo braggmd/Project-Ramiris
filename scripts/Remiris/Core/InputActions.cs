@@ -59,8 +59,8 @@ public static class InputActions
     public const string Inventory = "Inventory";           // Tab, or L1 + Triangle while the power wheel is held open (v6.2.10)
     public const string ToggleShake = "ToggleShake";       // F7
     public const string Prologue = "Prologue";             // v5.2: F8 start / stop the powerless-child Prologue in the plaza
-    public const string LoadPlaza = "LoadPlaza";           // Unbound at runtime. The project file still lists F5; startup erases it.
-    /// <summary>v7.5 AI debug view. Defaults to F5 in name only. Not bound, because F5 is still listed on Load plaza in the project file.</summary>
+    public const string LoadPlaza = "LoadPlaza";           // No key. F5 is the AI debug view.
+    /// <summary>v7.5 AI debug view. F5. Pressing it does not load a scene.</summary>
     public const string AiDebugView = "AiDebugView";
     public const string LoadTestYard = "LoadTestYard";     // F6
     /// <summary>v7.4 test-room manager. F10, and the controller Select / Back / View buttons. Not Start (that is pause).</summary>

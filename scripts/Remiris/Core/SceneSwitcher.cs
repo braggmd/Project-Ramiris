@@ -3,7 +3,7 @@ using Godot;
 namespace Remiris.Core;
 
 /// <summary>
-/// Autoload: F6 loads the core-loop test yard. F5 is unbound. Command line:
+/// Autoload: F6 loads the core-loop test yard. F5 opens the AI debug view and does not load the plaza. Command line:
 /// `-- --scene=plaza` or `-- --scene=yard`. (BootMenuCastTimeStreaming: "Boot can stay 'Play from plaza'"; a full
 /// menu is post-Alpha.)
 /// </summary>

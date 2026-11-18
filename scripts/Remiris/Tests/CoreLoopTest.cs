@@ -1645,10 +1645,12 @@ public partial class CoreLoopTest : Node
     async Task PlazaTests()
     {
         ReleaseAll();
-        bool f5Bound = InputMap.HasAction(InputActions.LoadPlaza) && InputMap.ActionGetEvents(InputActions.LoadPlaza)
+        bool f5OnPlaza = InputMap.HasAction(InputActions.LoadPlaza) && InputMap.ActionGetEvents(InputActions.LoadPlaza)
             .Any(e => e is InputEventKey k && (k.PhysicalKeycode == Key.F5 || k.Keycode == Key.F5));
-        Check(ResourceLoader.Exists(SceneSwitcher.PlazaPath) && !f5Bound,
-            "F5 does nothing. The plaza scene still exists", SceneSwitcher.PlazaPath);
+        bool f5OnDebug = InputMap.HasAction(InputActions.AiDebugView) && InputMap.ActionGetEvents(InputActions.AiDebugView)
+            .Any(e => e is InputEventKey k && (k.PhysicalKeycode == Key.F5 || k.Keycode == Key.F5));
+        Check(ResourceLoader.Exists(SceneSwitcher.PlazaPath) && !f5OnPlaza && f5OnDebug,
+            "F5 opens the AI debug view. It does not load the plaza. The plaza scene still exists", SceneSwitcher.PlazaPath);
         _main.QueueFree();
         await Frames(2);
         _main = GD.Load<PackedScene>("res://scenes/lumen_ring_plaza.tscn").Instantiate<Node3D>();

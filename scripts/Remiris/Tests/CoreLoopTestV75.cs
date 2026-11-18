@@ -1,5 +1,7 @@
+using System.Linq;
 using System.Threading.Tasks;
 using Godot;
+using Remiris.AI;
 using Remiris.Characters;
 using Remiris.Combat;
 using Remiris.Core;
@@ -239,9 +241,10 @@ public partial class CoreLoopTest
             "v7.5 Embodiment turns Twin-Cast on for that power and puts the previous hands back when it ends",
             $"during={during} back={back} L={c.SelectedFor(Hand.Left)} R={c.SelectedFor(Hand.Right)}", "powers");
 
-        bool f5Named = InputActions.AiDebugView == "AiDebugView" && !InputMap.HasAction(InputActions.AiDebugView);
+        bool f5Named = InputActions.AiDebugView == "AiDebugView" && InputMap.HasAction(InputActions.AiDebugView)
+                       && InputMap.ActionGetEvents(InputActions.AiDebugView).OfType<InputEventKey>().Any(k => k.PhysicalKeycode == Key.F5);
         Check(f5Named,
-            "v7.5 The AI debug view is a named constant and is not bound",
+            "v7.5 The AI debug view is bound to F5",
             InputActions.AiDebugView, "debug");
 
         P.Health.SetResistance(DamageKind.Fire, 0f);
@@ -255,5 +258,42 @@ public partial class CoreLoopTest
         DebugSettings.UnlimitedPowers = false;
         c.AbortCast();
         ReleaseAll();
+    }
+
+    async Task V75Hygiene()
+    {
+        bool hidden = LiveTuning.Meta("power.energy_regen").Hidden && !LiveTuning.All.Any(e => e.Key == "power.energy_regen")
+                      && LiveTuning.Has("ramiris.regen_percent");
+        P.Energy.DebugRestoreHeld(P.Energy.MaxEnergy * 0.4f, P.Energy.MagazineCharge, P.Energy.SpareMagazines);
+        LiveTuning.Set("ramiris.regen_percent", 0f, "menu");
+        LiveTuning.Set("power.energy_regen", 30f, "menu");
+        float dead0 = P.Energy.Energy;
+        await Frames(30);
+        float dead1 = P.Energy.Energy;
+        LiveTuning.Reset("power.energy_regen", "menu");
+        LiveTuning.Set("ramiris.regen_percent", 20f, "menu");
+        float on0 = P.Energy.Energy;
+        await Frames(30);
+        float on1 = P.Energy.Energy;
+        LiveTuning.Reset("ramiris.regen_percent", "menu");
+        bool regen = hidden && dead1 <= dead0 + 0.2f && on1 > on0 + 1f;
+
+        P.DebugCrouch(true);
+        await Frames(4);
+        LiveTuning.Set("stealth.crouch_visibility", 0.2f, "menu");
+        LiveTuning.Set("stealth.prone_visibility", 0.1f, "menu");
+        await Frames(2);
+        bool crouchVis = P.Movement.IsCrouching && Near(((IStealthTarget)P).Visibility, 0.2f, 0.001f);
+        Input.ActionPress(InputActions.Duck);
+        await Frames((int)(Constants.ProneHold * 60) + 6);
+        bool proneVis = P.Movement.IsProne && Near(((IStealthTarget)P).Visibility, 0.1f, 0.001f);
+        Input.ActionRelease(InputActions.Duck);
+        P.DebugCrouch(false);
+        LiveTuning.Reset("stealth.crouch_visibility", "menu");
+        LiveTuning.Reset("stealth.prone_visibility", "menu");
+        await Frames(4);
+        Check(regen && crouchVis && proneVis,
+            "The dead Energy regen slider stays hidden. Live regen follows ramiris.regen_percent. Crouch and prone visibility sliders still apply",
+            $"hidden={hidden} dead {dead0:0.0}->{dead1:0.0} live {on0:0.0}->{on1:0.0} crouch={crouchVis} prone={proneVis}", "debug");
     }
 }

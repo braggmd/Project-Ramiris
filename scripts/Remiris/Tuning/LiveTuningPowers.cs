@@ -12,7 +12,7 @@ public static partial class LiveTuning
         Add("power.tap_potency", "Shared", "Tap potency", "x", Constants.TapPotency, 0.1f, 1.0f, 0.05f);
         Add("power.full_potency", "Shared", "Full-charge potency", "x", Constants.FullPotency, 0.5f, 2.5f, 0.05f);
         Add("power.energy_max", "Shared", "Energy max", "", Constants.EnergyMax, 20f, 300f, 5f);
-        Add("power.energy_regen", "Shared", "Energy regen", "/s", Constants.EnergyRegen, 0f, 30f, 0.5f);
+        Add("power.energy_regen", "Shared", "Energy regen", "/s", Constants.EnergyRegen, 0f, 30f, 0.5f, "Dead slider. Live regen is ramiris.regen_percent.", hidden: true);
         Add("power.embodied_cost", "Shared", "Embodied energy cost", "", Constants.EmbodiedEnergyCost, 0f, 50f, 1f);
         Add("power.overload_dump_radius", "Shared", "Overload dump radius", "m", Constants.OverloadDumpRadius, 1f, 20f, 0.5f);
         Add("power.overload_dump_damage", "Shared", "Overload dump damage", "", Constants.OverloadDumpDamage, 0f, 100f, 1f);

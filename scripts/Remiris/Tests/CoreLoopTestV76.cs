@@ -47,6 +47,8 @@ public partial class CoreLoopTest
         Check(header && cast && hit && allParse,
             "v7.6 Session log on writes a header and parseable lines",
             $"header={header} cast={cast} hit={hit} parse={allParse} lines={lines.Length} dealt={dealt:0.0}", "debug");
+        string sampleFile = ProjectSettings.GlobalizePath("user://test_session_logs/sample.jsonl");
+        System.IO.File.Copy(ProjectSettings.GlobalizePath(SessionLog.CurrentPath), sampleFile, true);
 
         SessionLog.SetEnabled(false, persist: false);
         SessionLog.MaxBytes = 480;
@@ -68,11 +70,11 @@ public partial class CoreLoopTest
             $"files={SessionLog.Files.Count} capped={SessionLog.Capped} partsOk={partsOk} line={cappedLine}", "debug");
 
         string script = ProjectSettings.GlobalizePath("res://tools/session_log_summary.py");
-        string sample = ProjectSettings.GlobalizePath(SessionLog.Folder);
+        string sample = sampleFile;
         var output = new Godot.Collections.Array();
         int code = OS.Execute("python3", new[] { script, sample }, output, true);
         string summary = string.Join("\n", output.Select(v => v.ToString()));
-        bool helper = code == 0 && summary.Contains("casts:") && summary.Contains("Thrum:") && summary.Contains("events:");
+        bool helper = code == 0 && summary.Contains("casts:") && summary.Contains("Pyre:") && summary.Contains("events:");
         Check(helper,
             "v7.6 The session log summary reads a sample file",
             $"code={code} {summary.Replace("\n", " | ")}", "debug");

@@ -21,7 +21,7 @@ public static partial class LiveTuning
     /// <summary>v6.2.7 user overrides (loads on start). Legacy user://tuning/override.json is migrated once.</summary>
     public const string OverridePath = "user://tuning_user.json";
     public const string LegacyOverridePath = "user://tuning/override.json";
-    public readonly record struct Entry(string Key, string Category, string Label, string Unit, float Default, float Min, float Max, float Step, string Note = "", string WorldWing = "");
+    public readonly record struct Entry(string Key, string Category, string Label, string Unit, float Default, float Min, float Max, float Step, string Note = "", string WorldWing = "", bool Hidden = false);
 
     static readonly Dictionary<string, Entry> _meta = new();
     static readonly Dictionary<string, float> _baked = new();
@@ -46,7 +46,7 @@ public static partial class LiveTuning
     /// <summary>Easy gate for Test Grounds visibility (Oriid WS-2). Default true so the sample is playable there.</summary>
     public static bool StationsVisibleInTestGrounds = true;
 
-    public static IEnumerable<Entry> All => Ensure().Values.OrderBy(e => e.Category).ThenBy(e => e.Key);
+    public static IEnumerable<Entry> All => Ensure().Values.Where(e => !e.Hidden).OrderBy(e => e.Category).ThenBy(e => e.Key);
     public static IEnumerable<string> Categories => All.Select(e => e.Category).Distinct();
     public static bool Has(string key) => Ensure().ContainsKey(key);
     public static Entry Meta(string key) => Ensure()[key];
@@ -164,10 +164,10 @@ public static partial class LiveTuning
         catch { return 0; }
     }
 
-    static void Add(string key, string cat, string label, string unit, float def, float min, float max, float step, string note = "", string wing = "")
+    static void Add(string key, string cat, string label, string unit, float def, float min, float max, float step, string note = "", string wing = "", bool hidden = false)
     {
         def = Mathf.Clamp(def, min, max);
-        _meta[key] = new Entry(key, cat, label, unit, def, min, max, step, note, wing);
+        _meta[key] = new Entry(key, cat, label, unit, def, min, max, step, note, wing, hidden);
     }
 
     static void RegisterBuiltins()

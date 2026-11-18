@@ -46,7 +46,7 @@ public static class InputBindings
         new(InputActions.TuningPowers, "Tuning Powers tab", "Dev", false), new(InputActions.Debug, "Debug HUD on/off", "Dev", false), new(InputActions.DebugGodmode, "Debug Godmode (F1)", "Dev", false), new(InputActions.ToggleHelp, "Controls hint", "Dev", false),
         new(InputActions.ReleaseMouse, "Pause / back", "Menus"), new(InputActions.ToggleShake, "Camera shake on/off", "Dev", false),
         new(InputActions.Prologue, "Prologue (child) start/stop", "Dev", false),
-        new(InputActions.LoadPlaza, "Load plaza", "Dev", false), new(InputActions.LoadTestYard, "Load test yard", "Dev", false),
+        new(InputActions.LoadPlaza, "Load plaza (no key)", "Dev", false), new(InputActions.AiDebugView, "AI debug view", "Dev", false), new(InputActions.LoadTestYard, "Load test yard", "Dev", false),
         new(InputActions.Manager, "Test room manager (F10, Select / View)", "Dev"),
     };
 
