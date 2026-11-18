@@ -232,6 +232,15 @@ public static partial class LiveTuning
         Add("jump.double_count", "Movement", "Double jump count", "", Constants.JumpDoubleCount, 0f, 3f, 1f, "PROTOTYPE. Extra jumps before the next landing.");
         Add("jump.double_velocity_mult", "Movement", "Double jump speed", "x", Constants.JumpDoubleVelocityMult, 0.2f, 1.5f, 0.05f, "PROTOTYPE. Times jump speed. The kid still cannot rise past the kid height.");
         Add("move.air_control", "Movement", "Air accel", "m/s^2", Constants.AirAccel, 0.0f, 40.0f, 0.5f);
+        Add("move.ground_accel", "Movement", "Ground accel", "m/s^2", Constants.GroundAccel, 10f, 160f, 1f, "PROTOTYPE. Adult base. The kid still uses the speed multiplier.");
+        Add("move.ground_decel", "Movement", "Ground stop", "m/s^2", Constants.GroundDecel, 10f, 200f, 1f, "PROTOTYPE.");
+        Add("jump.hold_max", "Movement", "Jump hang", "s", Constants.JumpHoldMax, 0.05f, 1.2f, 0.01f, "PROTOTYPE. Hold boost ends here.");
+        Add("move.ledge_magnet", "Movement", "Ledge magnet", "m", 0f, 0f, 1.5f, 0.05f, "PROTOTYPE. Extra mantle reach. 0 is off.");
+        Add("move.wall_forgive", "Movement", "Wall-run angle forgive", "", 0f, 0f, 0.4f, 0.05f, "PROTOTYPE. Added to the side-on dot limit. 0 is off.");
+        Add("move.momentum_carry", "Movement", "Adult momentum carry", "", 0f, 0f, 1f, 1f, "PROTOTYPE. 1 keeps speed through a mantle. Off for the kid.");
+        Add("boundary.push_band", "Movement", "Boundary band", "m", Constants.BoundaryPushBand, 0.5f, 12f, 0.1f, "PROTOTYPE. Soft push, not a wall.");
+        Add("boundary.push_max", "Movement", "Boundary push", "m/s^2", Constants.BoundaryPushMax, 10f, 160f, 1f, "PROTOTYPE.");
+        Add("boundary.cover_height", "Movement", "Boundary cover", "m", Constants.BoundaryCoverHeight, 8f, 80f, 1f, "PROTOTYPE. Local height. Not a jump cap.");
         Add("move.kid_climb_limit", "Movement", "Kid climb limit", "m", Remiris.AI.StealthTuning.ChildLedgeReach, 0.9f, 1.5f, 0.05f, "canon 1.2 m");
 
         Add("wallrun.stick_time", "Wall-run", "Wall stick time", "s", Constants.WallStickTime, 0.3f, 3.0f, 0.05f, "", "Parkour");

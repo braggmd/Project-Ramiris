@@ -170,6 +170,7 @@ public partial class ParkourMovement : Node
     CapsuleShape3D _capsule;
     Node3D _visual;
     float _coyote, _wallRunCooldown, _mantleT;
+    Vector3 _carry;
     Vector3 _wallNormal, _lastWallNormal, _mantleFrom, _mantleTo;
     bool _touchedFloorSinceWallRun = true;
     // v5.1
@@ -280,7 +281,7 @@ public partial class ParkourMovement : Node
         if (_holdActive)
         {
             _holdT += d;
-            if (!input.JumpHeld || vel.Y <= 0f || _holdT >= Constants.JumpHoldMax) _holdActive = false;
+            if (!input.JumpHeld || vel.Y <= 0f || _holdT >= LiveTuning.Get("jump.hold_max", Constants.JumpHoldMax)) _holdActive = false;
             else if (_holdT > Constants.JumpTapWindow && !_holdCounted) { _holdCounted = true; BoostedJumps++; }
         }
         float jumpGravity = _holdActive && _holdT > Constants.JumpTapWindow ? Constants.JumpHoldGravityScale : 1f;
@@ -408,7 +409,9 @@ public partial class ParkourMovement : Node
             var target = wish * speed;
             bool stopping = target.LengthSquared() < 0.01f || target.LengthSquared() < horiz.LengthSquared() - 0.01f;
             bool turning = !stopping && horiz.LengthSquared() > 1f && horiz.Normalized().Dot(wish.Normalized()) < Constants.GroundTurnDot;
-            accel = turning ? Constants.GroundTurnAccel : stopping ? Constants.GroundDecel : Constants.GroundAccel;
+            accel = turning ? Constants.GroundTurnAccel
+                : stopping ? LiveTuning.Get("move.ground_decel", Constants.GroundDecel)
+                : LiveTuning.Get("move.ground_accel", Constants.GroundAccel);
         }
         if ((onFloor || wish.LengthSquared() > 0.01f) && (onFloor || _controlLock <= 0f))
             horiz = horiz.MoveToward(wish * speed, accel * d);
@@ -778,7 +781,7 @@ public partial class ParkourMovement : Node
         if (!CastWall(right, out n) && !CastWall(-right, out n)) return false;
         if (!_touchedFloorSinceWallRun && n.Dot(_lastWallNormal) > 0.9f) return false; // no re-grab of the same wall mid-air
         // must be running roughly along the wall, not into it
-        if (Mathf.Abs(horiz.Normalized().Dot(n)) > 0.6f) return false;
+        if (Mathf.Abs(horiz.Normalized().Dot(n)) > 0.6f + LiveTuning.Get("move.wall_forgive", 0f)) return false;
         State = MoveState.WallRun;
         WallRunTimeLeft = Constants.WallRunDuration;
         WallRunCount++;
@@ -842,15 +845,17 @@ public partial class ParkourMovement : Node
         if (down.Count == 0) return false;
         var top = (Vector3)down["position"];
         if (((Vector3)down["normal"]).Y < 0.7f) return false;
+        float magnet = LiveTuning.Get("move.ledge_magnet", 0f);
+        float reach = MantleReach + magnet;
         float rise = top.Y - baseY;
-        if (top.Y - feet.Y < 0.25f || rise > MantleReach) return false;
+        if (top.Y - feet.Y < 0.25f || rise > reach) return false;
         // A tap's discrete arc sits a little above v^2/2g. Without a hold boost or a climb verb, that must not
         // pull a 4 m top into the 1.63 m reach. Run-up, stick and wall-run still mantle from the body.
         bool climbing = IsRunningUp || State is MoveState.WallStick or MoveState.WallRun or MoveState.WallCatch;
         if (!climbing && !ChildBody && !_holdCounted)
         {
             float apex = LiveTuning.JumpSpeed * LiveTuning.JumpSpeed / (2f * Constants.Gravity);
-            if (top.Y > _floorY + apex + MantleReach + 0.02f) return false;
+            if (top.Y > _floorY + apex + reach + 0.02f) return false;
         }
         // clearance for the standing capsule on the ledge
         var q = new PhysicsShapeQueryParameters3D
@@ -866,6 +871,8 @@ public partial class ParkourMovement : Node
         _mantleT = 0f;
         LastMantleRise = top.Y - feet.Y;
         State = MoveState.Mantle;
+        var flat = new Vector3(_body.Velocity.X, 0f, _body.Velocity.Z);
+        _carry = !ChildBody && LiveTuning.Get("move.momentum_carry", 0f) > 0.5f ? flat : Vector3.Zero;
         _body.Velocity = Vector3.Zero;
         MantleCount++;
         return true;
@@ -882,7 +889,8 @@ public partial class ParkourMovement : Node
         if (t >= 1f)
         {
             var fwd = -_body.GlobalBasis.Z; fwd.Y = 0;
-            _body.Velocity = fwd.Normalized() * 2f;
+            _body.Velocity = _carry.LengthSquared() > 1f ? _carry : fwd.Normalized() * 2f;
+            _carry = Vector3.Zero;
             State = MoveState.Grounded;
             _body.MoveAndSlide();
         }

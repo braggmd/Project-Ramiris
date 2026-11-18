@@ -190,6 +190,9 @@ public static class Constants
     public const float AiLapseLost = 3f;               // PROTOTYPE s without a controller before the stall starts.
     public const float AiWitnessSeconds = 8f;          // PROTOTYPE s. Witnessed-threat buffer.
     public const float GrabAssistZone = 30f;           // PROTOTYPE deg. Added to the escape zone only while the assist is on.
+    public const float BoundaryPushBand = 4f;         // PROTOTYPE m. Soft push ramps across this band.
+    public const float BoundaryPushMax = 80f;         // PROTOTYPE m/s^2. Cancels a sprint and a dodge across the band.
+    public const float BoundaryCoverHeight = 40f;     // PROTOTYPE m. Local curtain. Above a held Dawn Light jump from the ground.
     public const float YardWarnDamage = 8f;            // PROTOTYPE. A lighter hit warns a neutral guard.
     public const float YardSeriousDamage = 20f;        // PROTOTYPE. At or above this the guard fights at once.
     public const float YardSight = 7f;                 // PROTOTYPE m.
