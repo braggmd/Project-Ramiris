@@ -59,15 +59,16 @@ public partial class ScreenshotDirector
         SaveBay("ta1_bay_boundary_v4.png");
         if (vis != null) vis.Visible = true;
         cam.Projection = Camera3D.ProjectionType.Orthogonal;
-        cam.Size = 52f;
-        cam.GlobalPosition = TestRoom.BayOrigin + new Vector3(118f, 18f, 26f);
-        cam.LookAt(TestRoom.BayOrigin + new Vector3(50f, 12f, 26f), Vector3.Up);
+        cam.Size = 48f;
+        cam.GlobalPosition = TestRoom.BayOrigin + new Vector3(118f, 22f, 24f);
+        cam.LookAt(TestRoom.BayOrigin + new Vector3(50f, 22f, 24f), Vector3.Up);
         var bay = room.GetNodeOrNull<Node3D>("Config_bay");
         if (bay != null)
             foreach (var n in bay.FindChildren("*", "Label3D", true, false))
                 if (n is Label3D label && label.IsInGroup("bay_floor_label")) label.Visible = false;
         await Frames(4);
         SaveBay("ta1_bay_side_v4.png");
+        SaveBay("ta1_bay_side_n6b.png");
         if (bay != null)
         {
             var hidden = new System.Collections.Generic.List<Node3D>();

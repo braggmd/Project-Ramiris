@@ -1,4 +1,5 @@
 using Godot;
+using Remiris.Movement;
 using Remiris.Shared;
 using Remiris.World;
 
@@ -112,23 +113,26 @@ public partial class TestRoom
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
         };
         root.AddChild(door);
-        var gate = new Area3D { Name = "Z3Gate", Position = At(12f, 16f, 1f), Monitoring = true, Monitorable = false };
-        gate.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(12f, 32f, 3f) } });
+        var gate = new Area3D { Name = "Z3Gate", Position = At(12f, 18f, 1f), Monitoring = true, Monitorable = false };
+        gate.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(12f, 36f, 3f) } });
         root.AddChild(gate);
-        root.AddChild(ZoneBox("Z3Volume", new Vector3(12f, 32f, 3f), At(12f, 16f, 1.2f), new Color(0.2f, 0.75f, 0.35f, 0.28f)));
+        root.AddChild(ZoneBox("Z3Volume", new Vector3(12f, 36f, 3f), At(12f, 18f, 1.2f), new Color(0.2f, 0.75f, 0.35f, 0.28f)));
         root.AddChild(ZoneBox("Z3Line", new Vector3(12f, 0.06f, 0.18f), At(12f, 0.06f, 2.2f), new Color(0.25f, 0.9f, 0.4f, 0.95f)));
         Tag("Z3 GATE", At(12f, BayWall + 2.4f, 8f), true);
+        Tag("Z3 36", At(6f, 36.6f, 4f));
         Tag("DOOR 2x3", At(2f, 4f, 8f), true);
+        // 12 m wide: the gate strip only. The plain wall on either side stays landable.
         var boundary = new SoftBoundary
         {
             Name = "BayBoundary",
-            Size = new Vector3(BayWall, Constants.BoundaryCoverHeight, Constants.BoundaryPushBand + 2f),
+            Size = new Vector3(12f, Constants.BoundaryCoverHeight, Constants.BoundaryPushBand + 2f),
             Position = At(12f, Constants.BoundaryCoverHeight * 0.5f, -1f),
             Rotation = new Vector3(0f, Mathf.Pi, 0f),
         };
         root.AddChild(boundary);
         root.AddChild(ZoneBox("BoundaryBand", new Vector3(8f, 0.08f, Constants.BoundaryPushBand), At(12f, 0.08f, 4f), new Color(0.9f, 0.35f, 0.15f, 0.55f)));
         Tag("PUSH 4 m", At(22f, 2f, 8f), true);
+        Tag("COVER 40", At(18f, Constants.BoundaryCoverHeight + 0.6f, 6f));
 
         root.AddChild(Box("Tower", new Vector3(2f, BayTower, 2f), At(70f, BayTower * 0.5f, 20f), stone));
         for (int h = 4; h <= (int)BayTower; h += 4)
@@ -138,23 +142,31 @@ public partial class TestRoom
         }
 
         // Crane mock. Dimensions from gen_plaza.py lines 64-66. Z2 toggles the hook.
-        root.AddChild(Box("CranePost", new Vector3(1.2f, 10f, 1.2f), At(80f, 5f, 30f), brass));
+        var post = Box("CranePost", new Vector3(1.2f, 10f, 1.2f), At(80f, 5f, 30f), brass);
         var arm = Box("CraneArm", new Vector3(0.6f, 0.6f, 14f), At(80f, 10.2f, 24f), brass);
         arm.Rotation = new Vector3(Mathf.DegToRad(17f), 0f, 0f);
-        root.AddChild(arm);
         var hook = Box("CraneHook", new Vector3(0.3f, 3.5f, 0.3f), At(80f, 8.2f, 18f), brass);
         hook.Name = "CraneHook";
+        var perch = Box("Perch", new Vector3(3f, 0.4f, 3f), At(80f, 12f, 18f), stone);
+        foreach (var piece in new[] { post, arm, hook, perch })
+            piece.AddToGroup(WallRunSurface.NoLanding);
+        root.AddChild(post);
+        root.AddChild(arm);
         root.AddChild(hook);
-        root.AddChild(Box("Perch", new Vector3(3f, 0.4f, 3f), At(80f, 12f, 18f), stone));
+        root.AddChild(perch);
         root.AddChild(ZoneBox("CraneZone", new Vector3(10f, 14.5f, 18f), At(80f, 7.25f, 24.5f), new Color(0.85f, 0.55f, 0.15f, 0.28f)));
         Tag("Z2", At(86f, 14f, 34f));
         Tag("PERCH 12", At(86f, 14f, 18f));
+        Tag("CRANE 14.5", At(86f, 15.2f, 28f));
 
-        AddPad(root, "PadA", At(27f, 0.08f, 36f), padMat);
+        AddPad(root, "PadA", At(25f, 0.08f, 36f), padMat);
         AddPad(root, "PadB", At(80f, 0.08f, 28f), padMat);
+        var padIn = Box("PadIn", new Vector3(2.4f, 0.35f, 2.4f), At(80f, 0.18f, 28f), padMat);
+        padIn.AddToGroup(WallRunSurface.NoLanding);
+        root.AddChild(padIn);
         AddPad(root, "Pad40", At(40f, 0.08f, 36f), padMat);
         AddPad(root, "PadOut", At(80f, 0.08f, 13f), padMat);
-        AddPad(root, "Pad80", At(82f, 0.08f, 40f), padMat);
+        AddPad(root, "Pad80", At(80f, 0.08f, 40f), padMat);
         AddPad(root, "Pad100", At(100f, 0.08f, 36f), padMat);
         Tag("PAD 25", At(27f, 2f, 38f), true);
         Tag("PAD 40", At(40f, 2f, 38f), true);

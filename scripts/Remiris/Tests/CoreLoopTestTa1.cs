@@ -51,17 +51,31 @@ public partial class CoreLoopTest
         var perch = cfg?.GetNodeOrNull<Node3D>("Perch");
         var z3size = z3?.Mesh as BoxMesh;
         var craneSize = crane?.Mesh as BoxMesh;
-        bool tall = z3size != null && z3size.Size.Y >= 32f;
+        bool tall = z3size != null && z3size.Size.Y >= 36f && z3 != null && z3.Position.Y - z3size.Size.Y * 0.5f <= TestRoom.FloorTop + 0.05f;
         bool craneHigh = craneSize != null && craneSize.Size.Y >= 14.5f && perch != null
                          && Mathf.Abs(crane.Position.Z - perch.Position.Z) <= craneSize.Size.Z * 0.5f
                          && crane.Position.Y + craneSize.Size.Y * 0.5f >= TestRoom.FloorTop + 14.45f;
+        var pad25 = cfg?.GetNodeOrNull<Node3D>("PadA");
         var pad40 = cfg?.GetNodeOrNull<Node3D>("Pad40");
+        var pad80 = cfg?.GetNodeOrNull<Node3D>("Pad80");
         var pad100 = cfg?.GetNodeOrNull<Node3D>("Pad100");
         var padOut = cfg?.GetNodeOrNull<Node3D>("PadOut");
+        var padIn = cfg?.GetNodeOrNull<Node3D>("PadIn");
         float outZ = padOut == null ? -1f : padOut.GlobalPosition.Z;
-        bool pads = pad40 != null && Mathf.Abs(pad40.Position.X - (TestRoom.BayOrigin.X + 40f)) < 0.2f
+        bool pads = pad25 != null && Mathf.Abs(pad25.Position.X - (TestRoom.BayOrigin.X + 25f)) < 0.2f
+                    && pad40 != null && Mathf.Abs(pad40.Position.X - (TestRoom.BayOrigin.X + 40f)) < 0.2f
+                    && pad80 != null && Mathf.Abs(pad80.Position.X - (TestRoom.BayOrigin.X + 80f)) < 0.2f
                     && pad100 != null && Mathf.Abs(pad100.Position.X - (TestRoom.BayOrigin.X + 100f)) < 0.2f
-                    && padOut != null && Mathf.Abs(outZ - (TestRoom.BayOrigin.Z + 13f)) < 0.2f;
+                    && padOut != null && Mathf.Abs(outZ - (TestRoom.BayOrigin.Z + 13f)) < 0.2f
+                    && padIn != null && padIn.IsInGroup("no_landing");
+        float strip = -1f;
+        var edge = cfg?.GetNodeOrNull<Area3D>("BayBoundary");
+        if (edge != null)
+            foreach (var c in edge.GetChildren())
+                if (c is CollisionShape3D shape && shape.Shape is BoxShape3D box) strip = box.Size.X;
+        var cranePost = cfg?.GetNodeOrNull<Node3D>("CranePost");
+        bool craneOff = cranePost != null && cranePost.IsInGroup("no_landing") && !cranePost.IsInGroup("wallrun_ok")
+                        && cfg.GetNodeOrNull<Node3D>("Perch")?.IsInGroup("no_landing") == true;
         BoxMesh WallSize(Node3D body)
         {
             if (body == null) return null;
@@ -98,15 +112,16 @@ public partial class CoreLoopTest
                         && p75 != null && Mathf.IsEqualApprox(p75.Size.Y, 7.5f)
                         && labelled;
         float z3y = z3size?.Size.Y ?? -1f, craneY = craneSize?.Size.Y ?? -1f, pad40x = pad40?.Position.X ?? -1f, pad100x = pad100?.Position.X ?? -1f;
+        float pad25x = pad25?.Position.X ?? -1f, pad80x = pad80?.Position.X ?? -1f;
         bool moved = room.Select("movement");
         await Frames(2);
         bool swapped = moved && room.CurrentId == "movement" && room.GetNodeOrNull("Config_bay") == null && room.GetNodeOrNull("Config_movement") != null;
         bool emptied = room.Select("empty");
         await Frames(2);
         bool cleared = emptied && room.CurrentId == "empty" && room.GetNodeOrNull("Config_bay") == null && room.GetNodeOrNull("Config_movement") == null;
-        Check(tall && craneHigh && pads && bayWalls,
-            "v7.5 TA-1 The gate volume clears 32 m, the crane zone covers the perch, and the pads sit at 40 and 100 m",
-            $"z3={z3y:0.0} crane={craneY:0.0} pad40={pad40x:0.0} pad100={pad100x:0.0} outZ={outZ:0.00} walls={bayWalls}", "debug");
+        Check(tall && craneHigh && pads && bayWalls && Mathf.IsEqualApprox(strip, 12f) && craneOff && Constants.BoundaryCoverHeight >= 36f,
+            "v7.5 TA-1 Z3 clears 36 m from the ground, the boundary is the 12 m gate strip, and the crane refuses a landing",
+            $"z3={z3y:0.0} strip={strip:0.0} cover={Constants.BoundaryCoverHeight:0} crane={craneY:0.0} off={craneOff} pad25={pad25x:0.0} pad40={pad40x:0.0} pad80={pad80x:0.0} pad100={pad100x:0.0}", "debug");
 
         Check(loaded && pieces && inside && clear && z2 && z2off && zonesOff && zonesOn && swapped && cleared,
             "v7.5 TA-1 The Test Yard bay loads inside the cube, misses the parkour shell, and leaves on a module switch",
@@ -149,6 +164,21 @@ public partial class CoreLoopTest
         }
         ReleaseAll();
         bool heldBack = minZ > TestRoom.BayOrigin.Z - 1f && Mathf.Abs(P.Health.Current - hp) < 0.01f;
+        var plain = TestRoom.BayOrigin + new Vector3(21f, TestRoom.BayWall + 0.15f, 1f);
+        await Place(plain, 0f, 8);
+        for (int i = 0; i < 40; i++) await Frames(1);
+        var stood = P.GlobalPosition;
+        bool onPlain = Mathf.Abs(stood.X - plain.X) < 2.5f
+                       && Mathf.Abs(stood.Z - plain.Z) < 2.5f
+                       && stood.Y > TestRoom.FloorTop + TestRoom.BayWall - 0.8f;
+        var perchTop = TestRoom.BayOrigin + new Vector3(80f, 12.7f, 18f);
+        await Place(perchTop, 0f, 6);
+        for (int i = 0; i < 40; i++) await Frames(1);
+        bool shoved = P.GlobalPosition.Y < TestRoom.FloorTop + 11f
+                      || new Vector2(P.GlobalPosition.X - perchTop.X, P.GlobalPosition.Z - perchTop.Z).Length() > 1.4f;
+        Check(onPlain && shoved,
+            "v7.5 TA-1 The plain wall stretch can be landed on, and the crane perch cannot",
+            $"plain=({stood.X:0.00},{stood.Y:0.00},{stood.Z:0.00}) on={onPlain} perch=({P.GlobalPosition.X:0.00},{P.GlobalPosition.Y:0.00},{P.GlobalPosition.Z:0.00}) shoved={shoved}", "debug");
         room.Select("empty");
         Check(heldBack,
             "v7.5 TA-1 The soft boundary on the 24 m gate holds a sprint and does not change health",
