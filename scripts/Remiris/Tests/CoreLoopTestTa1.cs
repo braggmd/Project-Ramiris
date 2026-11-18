@@ -20,7 +20,9 @@ public partial class CoreLoopTest
             && cfg.GetNodeOrNull("WallRun6") != null && cfg.GetNodeOrNull("WallRun8") != null
             && cfg.GetNodeOrNull("Ledge4") != null && cfg.GetNodeOrNull("Ledge8") != null
             && cfg.GetNodeOrNull("GateWallWest") != null && cfg.GetNodeOrNull("GateWallEast") != null
-            && cfg.GetNodeOrNull("Z3Gate") != null && cfg.GetNodeOrNull("BayBoundary") != null
+            && cfg.GetNodeOrNull("Z3Gate") != null && cfg.GetNodeOrNull("GateDoor") != null
+            && cfg.GetNodeOrNull("Z3Volume") != null && cfg.GetNodeOrNull("BoundaryBand") != null
+            && cfg.GetNodeOrNull("BayBoundary") != null
             && cfg.GetNodeOrNull("Tower") != null && cfg.GetNodeOrNull("TowerMark4") != null && cfg.GetNodeOrNull("TowerMark36") != null
             && cfg.GetNodeOrNull("CranePost") != null && cfg.GetNodeOrNull("CraneArm") != null && cfg.GetNodeOrNull("CraneHook") != null
             && cfg.GetNodeOrNull("PadA") != null && cfg.GetNodeOrNull("PadB") != null
@@ -39,15 +41,20 @@ public partial class CoreLoopTest
         room.ToggleZ2();
         bool z2off = !room.Z2On && hook != null && !hook.Visible;
         room.ToggleZ2();
+        var band = cfg?.GetNodeOrNull<Node3D>("BoundaryBand");
+        room.SetZones(false);
+        bool zonesOff = band != null && !room.ZonesOn && !band.Visible && cfg.GetNodeOrNull<Node3D>("GateDoor")?.Visible == true;
+        room.SetZones(true);
+        bool zonesOn = band != null && room.ZonesOn && band.Visible;
         bool moved = room.Select("movement");
         await Frames(2);
         bool swapped = moved && room.CurrentId == "movement" && room.GetNodeOrNull("Config_bay") == null && room.GetNodeOrNull("Config_movement") != null;
         bool emptied = room.Select("empty");
         await Frames(2);
         bool cleared = emptied && room.CurrentId == "empty" && room.GetNodeOrNull("Config_bay") == null && room.GetNodeOrNull("Config_movement") == null;
-        Check(loaded && pieces && inside && clear && z2 && z2off && swapped && cleared,
+        Check(loaded && pieces && inside && clear && z2 && z2off && zonesOff && zonesOn && swapped && cleared,
             "v7.5 TA-1 The Test Yard bay loads inside the cube, misses the parkour shell, and leaves on a module switch",
-            $"loaded={loaded} pieces={pieces} inside={inside} clear={clear} z2={z2}/{z2off} swap={swapped} clear={cleared}", "debug");
+            $"loaded={loaded} pieces={pieces} inside={inside} clear={clear} z2={z2}/{z2off} zones={zonesOn}/{zonesOff} swap={swapped} clear={cleared}", "debug");
 
         if (P.ChildMode) P.DebugUi.SetChildMode(false);
         if (P.Embodied.Active) P.EndEmbodied();
