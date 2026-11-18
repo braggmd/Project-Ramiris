@@ -13,7 +13,7 @@ public enum EquipSlot { LeftHand, RightHand, Magazine }
 /// <summary>
 /// Grid + weight + equip weapon/magazine (BUILD_CONTEXT §7; IMPLEMENTATION "InventoryComponent.cs Grid + weight + equip").
 /// The original component's source is not on disk, so this rebuilds the described model:
-///   8×6 cells (ALPHA_SPRINT W2D1-01), items occupy w×h rectangles, adding past max weight is refused (W2D1-04),
+///   8×6 cells (ALPHA_SPRINT W2D1-01), items occupy w×h rectangles. Above 25 kg stamina regen slows. 50 kg is refused.
 ///   Weapon + Magazine equip slots (W2D1-02). Equipped items count toward weight. Max weight is PROTOTYPE.
 /// </summary>
 public partial class InventoryComponent : Node
@@ -92,6 +92,17 @@ public partial class InventoryComponent : Node
 
     public float TotalWeight => _items.Sum(p => p.Item.Weight) + (LeftHand?.Weight ?? 0f) + (RightHand != LeftHand ? RightHand?.Weight ?? 0f : 0f) + (EquippedMagazine?.Weight ?? 0f) + (Stashed?.Weight ?? 0f);
 
+    /// <summary>1 at or under 25 kg. The tunable floor at 50 kg. Linear between them.</summary>
+    public static float RegenScale(float weight)
+    {
+        float soft = Constants.InventoryMaxWeight;
+        float hard = Constants.InventoryHardWeight;
+        if (weight <= soft + 0.0001f) return 1f;
+        float t = Mathf.Clamp((weight - soft) / Mathf.Max(0.01f, hard - soft), 0f, 1f);
+        float floor = Remiris.Tuning.LiveTuning.Get("weight.overlimit_regen_mult", Constants.WeightOverlimitRegenMult);
+        return Mathf.Lerp(1f, floor, t);
+    }
+
     public ItemInstance Equipped(EquipSlot s) => s switch { EquipSlot.LeftHand => LeftHand, EquipSlot.RightHand => RightHand, _ => EquippedMagazine };
     public static EquipSlot? SlotFor(ItemInstance i) => i.Def.Category switch
     {
@@ -127,8 +138,8 @@ public partial class InventoryComponent : Node
     /// <summary>Pick up a new item. Refused past max weight or with no room. Stacks merge first.</summary>
     public bool TryAdd(ItemInstance i, Vector2I? at = null)
     {
-        if (TotalWeight + i.Weight > MaxWeight + 0.0001f)
-        { LastFail = $"Too heavy: {TotalWeight:0.0} + {i.Weight:0.0} > {MaxWeight:0.0} kg"; return false; }
+        if (TotalWeight + i.Weight > Constants.InventoryHardWeight + 0.0001f)
+        { LastFail = $"Too heavy: {TotalWeight:0.0} + {i.Weight:0.0} > {Constants.InventoryHardWeight:0.0} kg"; return false; }
         if (i.Def.Stackable && at == null)
         {
             foreach (var p in _items.Where(p => p.Item.Def == i.Def && p.Item.Count < i.Def.MaxStack))

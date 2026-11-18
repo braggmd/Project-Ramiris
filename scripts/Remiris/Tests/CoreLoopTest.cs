@@ -1460,15 +1460,23 @@ public partial class CoreLoopTest : Node
         bool crystalInHand = panel.RightHandSlot._CanDropData(Vector2.Zero, kin);
         Check(!wrongSlot && !crystalInHand && inv.EquippedMagazine == thermal, "Equip slots only accept their category (needle refused by Magazine, crystal refused by a hand)", $"canDrop={wrongSlot}/{crystalInHand}");
 
-        // --- weight limit: refuse past max
+        // --- weight: 25 kg slows regen, 50 kg is refused, the grid stays 8x6
         float w0 = inv.TotalWeight;
         var extra1 = ItemDatabase.Create(ItemDatabase.IronMaul);
         var extra2 = ItemDatabase.Create(ItemDatabase.IronMaul);
         bool add1 = inv.TryAdd(extra1), add2 = inv.TryAdd(extra2);
+        var ingot = new ItemInstance(new ItemDefinition { Id = "b4_ingot", Name = "Ingot", Weight = 30f, Size = Vector2I.One });
+        bool over = inv.TryAdd(ingot);
         await Frames(2);
-        Check(add1 && !add2 && inv.LastFail.StartsWith("Too heavy") && panel.WeightText.Contains($"{w0 + 6.5f:0.0}"),
-            "Adding past max weight is refused (25 kg PROTOTYPE)", $"{w0:0.0} + maul -> {add1}, + another -> {add2} ('{inv.LastFail}') label='{panel.WeightText}'");
+        bool carried = add1 && add2 && !over && inv.LastFail.StartsWith("Too heavy")
+                       && inv.TotalWeight > Constants.InventoryMaxWeight && inv.TotalWeight <= Constants.InventoryHardWeight
+                       && inv.Cols == 8 && inv.Rows == 6
+                       && panel.WeightText.Contains($"{inv.MaxWeight:0.0}");
+        Check(carried,
+            "Above 25 kg is carried. 50 kg is refused. The grid stays 8 by 6",
+            $"{w0:0.0} + maul -> {add1}, + another -> {add2}, + 30 kg -> {over} ('{inv.LastFail}') now={inv.TotalWeight:0.0}");
         inv.Remove(extra1);
+        inv.Remove(extra2);
 
         // --- use consumables from the panel (right-click): count drops, effect applies
         P.Energy.TrySpendEnergy(50f);

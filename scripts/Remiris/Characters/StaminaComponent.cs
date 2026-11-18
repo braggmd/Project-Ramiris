@@ -36,6 +36,8 @@ public partial class StaminaComponent : Node
         if (DebugSettings.InfiniteStamina) { Current = Max; return; }
         if (_regenDelay > 0f) { _regenDelay -= (float)delta; return; }
         Max = LiveTuning.StaminaMax;
-        Current = Mathf.Min(Max, Current + LiveTuning.StaminaRegen * (float)delta);
+        var inv = GetParent()?.GetNodeOrNull<Remiris.Inventory.InventoryComponent>("InventoryComponent");
+        float carry = inv == null ? 1f : Remiris.Inventory.InventoryComponent.RegenScale(inv.TotalWeight);
+        Current = Mathf.Min(Max, Current + LiveTuning.StaminaRegen * carry * (float)delta);
     }
 }
