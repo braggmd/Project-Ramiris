@@ -130,7 +130,8 @@ public partial class PlayerController
         var slot = SlotOf(h);
         bool was = Inventory.TwoHandedEquipped;
         if (!was && !HandHasWeapon(h)) { Refuse($"Nothing to two-hand in the {(h == Hand.Left ? "left" : "right")} hand"); return false; }
-        if (Combat.Phase is CombatPhase.Windup or CombatPhase.Active) return false;
+        if (Combat.Phase == CombatPhase.Active) return false;
+        if (Combat.Phase == CombatPhase.Windup && !Combat.TryCancelWindupForChord()) return false;
         if (!Inventory.TwoHand(slot)) { Refuse(Inventory.LastFail); return false; }
         AudioHooks.Play("equip");
         Remiris.Debugging.SessionLog.TwoHand(Inventory.TwoHandedEquipped, h == Hand.Left ? "left" : "right", Inventory.LeftHand?.Def.Id ?? "");

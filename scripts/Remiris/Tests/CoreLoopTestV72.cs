@@ -608,6 +608,14 @@ public partial class CoreLoopTest
         await V74BeamFixes();
         await V74Jumps();
         await V75TwoHand();
+        await V75S2Gaps();
+        bool shots = Remiris.Debugging.TestRoom.ShotDirectory().Contains("screenshots");
+        Remiris.Debugging.TestRoom.WriteArtifactShots = true;
+        bool flagged = Remiris.Debugging.TestRoom.ShotDirectory() == "/opt/cursor/artifacts";
+        Remiris.Debugging.TestRoom.WriteArtifactShots = false;
+        Check(shots && flagged,
+            "v7.6 Test room screenshots default to user://screenshots and use the artifact folder only when asked",
+            $"dir={Remiris.Debugging.TestRoom.ShotDirectory()} flagged={flagged}", "debug");
         await V76SessionLog();
         await V78Seed();
         await V75Hygiene();

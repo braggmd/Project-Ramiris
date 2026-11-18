@@ -58,7 +58,7 @@ public static class CastMap
         RailGun,
         /// <summary>NEW provisional Thrum dual light. Own outward pulse. Not the Draw pair collapse.</summary>
         ThrumPulse,
-        /// <summary>TODO v7.5: Thrum's own SPH and non-TC DPL/DPH are still open. This shockwave stays until Oriid replaces it. Twin-Cast heavy is the ram, not this.</summary>
+        /// <summary>Locked v7.5. Non-TC dual heavy stays ThrumShock. Non-TC dual light stays ThrumPulse. Single heavy stays the solo. Twin-Cast heavy is the ram, not this.</summary>
         ThrumShock,
     }
 

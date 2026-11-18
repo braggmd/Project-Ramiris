@@ -44,9 +44,20 @@ public partial class InventoryComponent : Node
         var other = hand == EquipSlot.LeftHand ? EquipSlot.RightHand : EquipSlot.LeftHand;
         var w0 = EquippedWeapon;
         if (TwoHandedEquipped)
-        {   // back to Loose: the weapon returns to the hand it came from, the stash to the other hand
-            var w = LeftHand;
+        {
             var from = TwoHandFrom ?? hand;
+            // The other hand's chord switches to the stashed weapon. The same hand's chord goes Loose.
+            if (hand != from && IsWeapon(Stashed))
+            {
+                var previous = LeftHand;
+                var next = Stashed;
+                Stashed = previous;
+                TwoHandFrom = hand;
+                LeftHand = RightHand = next;
+                TwoHandToggles++;
+                Bump(); FireHands(w0); return true;
+            }
+            var w = LeftHand;
             SetHand(from, w);
             SetHand(from == EquipSlot.LeftHand ? EquipSlot.RightHand : EquipSlot.LeftHand, Stashed);
             Stashed = null; TwoHandFrom = null; TwoHandToggles++;

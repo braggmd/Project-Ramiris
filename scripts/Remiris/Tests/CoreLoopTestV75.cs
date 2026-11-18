@@ -260,6 +260,75 @@ public partial class CoreLoopTest
         ReleaseAll();
     }
 
+    async Task V75S2Gaps()
+    {
+        ReleaseAll();
+        var inv = P.Inventory;
+        var c = P.Caster;
+        if (inv.TwoHandedEquipped) inv.TwoHand(inv.TwoHandFrom ?? EquipSlot.LeftHand);
+        inv.LoadDefault();
+        await Frames(2);
+        var cleaver = inv.LeftHand;
+        var maul = ItemDatabase.Create(ItemDatabase.IronMaul);
+        bool added = inv.TryAdd(maul) && inv.EquipTo(maul, EquipSlot.RightHand);
+        bool entered = added && inv.TwoHand(EquipSlot.LeftHand) && inv.TwoHandedEquipped && inv.LeftHand == cleaver && inv.Stashed == maul;
+        bool switched = entered && inv.TwoHand(EquipSlot.RightHand) && inv.LeftHand == maul && inv.RightHand == maul && inv.Stashed == cleaver && inv.TwoHandFrom == EquipSlot.RightHand;
+        bool undone = switched && inv.TwoHand(EquipSlot.RightHand) && !inv.TwoHandedEquipped && inv.RightHand == maul && inv.LeftHand == cleaver;
+        if (inv.TwoHandedEquipped) inv.TwoHand(inv.TwoHandFrom ?? EquipSlot.LeftHand);
+        Check(undone,
+            "v7.5 Tight switches to the other hand's weapon, and the same hand's chord goes Loose",
+            $"added={added} enter={entered} switch={switched} undo={undone} L={inv.LeftHand?.Def.Id} R={inv.RightHand?.Def.Id}", "input");
+
+        DebugSettings.InfiniteStamina = false;
+        P.Stamina.Refill();
+        if (inv.TwoHandedEquipped) inv.TwoHand(inv.TwoHandFrom ?? EquipSlot.LeftHand);
+        for (int i = 0; i < 30 && P.Combat.Phase != CombatPhase.Idle; i++) await Frames(1);
+        P.Combat.SetGrip(Grip.Loose, false);
+        float before = P.Stamina.Current;
+        bool swung = P.Combat.TryAttack() && P.Combat.Phase == CombatPhase.Windup;
+        float spent = before - P.Stamina.Current;
+        bool cancelled = swung && P.TwoHandToggle(Hand.Left) && P.Combat.Phase == CombatPhase.Idle && P.Combat.ChordCancels >= 1
+                         && P.Stamina.Current >= before - 0.2f && inv.TwoHandedEquipped;
+        if (inv.TwoHandedEquipped) inv.TwoHand(inv.TwoHandFrom ?? EquipSlot.LeftHand);
+        for (int i = 0; i < 40 && P.Combat.Phase != CombatPhase.Idle; i++) await Frames(1);
+        P.Stamina.Refill();
+        LiveTuning.Set("twohand.chord_window", 0.02f, "menu");
+        bool lateSwing = P.Combat.TryAttack();
+        await Frames(3);
+        bool late = lateSwing && P.Combat.Phase == CombatPhase.Windup && !P.TwoHandToggle(Hand.Left) && P.Combat.Phase == CombatPhase.Windup;
+        LiveTuning.Reset("twohand.chord_window", "menu");
+        for (int i = 0; i < 90 && P.Combat.Phase != CombatPhase.Idle; i++) await Frames(1);
+        Check(cancelled && late && spent > 1f,
+            "v7.5 A two-hand chord inside twohand.chord_window cancels a windup and refunds its stamina. Later in the windup it does not",
+            $"spent={spent:0.0} cancel={cancelled} late={late} phase={P.Combat.Phase}", "combat");
+
+        c.AbortCast();
+        ReleaseAll();
+        if (P.Embodied.Active) P.EndEmbodied();
+        if (inv.LeftHand != null) inv.Unequip(EquipSlot.LeftHand);
+        if (inv.RightHand != null) inv.Unequip(EquipSlot.RightHand);
+        c.SetHands(Polarity.Luminous, Polarity.Luminous);
+        P.Energy.DebugRefill();
+        DebugSettings.UnlimitedPowers = true;
+        bool embodied = P.ActivateEmbodied();
+        int u0 = c.UltimateCasts;
+        c.DebugPresentCharge(Constants.DualChargeCap, Constants.DualChargeCap, true);
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(1);
+        bool ultimate = embodied && P.Embodied.Active && c.EmbodimentLock != null && c.UltimateCasts == u0 + 1 && c.LastComboName == "Ultimate";
+        ReleaseAll();
+        if (P.Embodied.Active) P.EndEmbodied();
+        c.AbortCast();
+        DebugSettings.UnlimitedPowers = false;
+        bool thrum = CastMap.For(Polarity.Resonant, CastMap.Slot.DualLight) == CastMap.Effect.ThrumPulse
+                     && CastMap.For(Polarity.Resonant, CastMap.Slot.DualHeavy) == CastMap.Effect.ThrumShock
+                     && CastMap.For(Polarity.Resonant, CastMap.Slot.SingleHeavy) == CastMap.Effect.ExistingSolo;
+        Check(ultimate && thrum && P.Hud.HandsLine.Length >= 0,
+            "v7.5 Both triggers at full charge while embodied fire the Ultimate. Non-TC Thrum duals stay pulse and shock",
+            $"ultimate={ultimate} casts={c.UltimateCasts} name={c.LastComboName} thrum={thrum}", "powers");
+    }
+
     async Task V75Hygiene()
     {
         bool hidden = LiveTuning.Meta("power.energy_regen").Hidden && !LiveTuning.All.Any(e => e.Key == "power.energy_regen")

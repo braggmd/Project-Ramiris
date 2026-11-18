@@ -102,6 +102,7 @@ public partial class StanceCombat : Node
 
     /// <summary>v5.7 feel pass: swings started from the recovery cancel window / from the input buffer.</summary>
     public int RecoverCancels { get; private set; }
+    public int ChordCancels { get; private set; }
     public int BufferedSwings { get; private set; }
     float _bufferT;
     bool InCancelWindow => Phase == CombatPhase.Recover && _phaseTime >= _phaseLen * (1f - StanceProfiles.RecoverCancelFraction);
@@ -118,6 +119,20 @@ public partial class StanceCombat : Node
         }
         if (Phase != CombatPhase.Idle || SwitchLock > 0f) return false;
         return StartSwing();
+    }
+
+    /// <summary>S2. A two-hand chord during the opening of a windup cancels the swing and refunds its stamina. Active is not cancelled.</summary>
+    public bool TryCancelWindupForChord()
+    {
+        if (Phase != CombatPhase.Windup) return false;
+        float window = LiveTuning.Get("twohand.chord_window", Constants.TwoHandChordWindow);
+        if (_phaseTime > window) return false;
+        float cost = _swingProfile.StaminaCost;
+        _stamina?.Restore(cost);
+        Enter(CombatPhase.Idle, 0f);
+        ChordCancels++;
+        Say("Swing cancelled");
+        return true;
     }
 
     bool StartSwing()
