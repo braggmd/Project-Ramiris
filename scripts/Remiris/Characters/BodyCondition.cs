@@ -57,7 +57,6 @@ public partial class BodyCondition : Node
     HealthComponent _health;
     Camera3D _cam;
     CameraAttributesPractical _dof;
-    MeshInstance3D _blur;
     bool _ownsDof;
     bool _hurt, _down;
     float _posture, _drain, _breathT, _puffT;
@@ -86,7 +85,7 @@ public partial class BodyCondition : Node
         _visor = visual?.GetNodeOrNull<MeshInstance3D>("Visor");
         if (_mesh != null) { _meshHome = _mesh.Position; _meshRot = _mesh.Rotation; }
         if (_visor != null) _visorHome = _visor.Position;
-        _puff = Marker("BreathPuff", new QuadMesh { Size = new Vector2(0.62f, 0.5f) }, new Color(0.94f, 0.96f, 0.98f, 0.55f));
+        _puff = Marker("BreathPuff", new QuadMesh { Size = new Vector2(1.15f, 0.9f) }, new Color(0.93f, 0.95f, 0.98f, 0.45f));
         if (_puff.MaterialOverride is StandardMaterial3D fog)
         {
             fog.AlbedoTexture = FogDisc();
@@ -304,89 +303,9 @@ public partial class BodyCondition : Node
     void DriveDof()
     {
         var cam = _body?.GetViewport()?.GetCamera3D() ?? _cam;
-        if (cam == null) return;
-        if (_dof != null && _ownsDof && _cam != null && _cam != cam && _cam.Attributes == _dof)
-            _cam.Attributes = null;
-        _cam = cam;
-        if (_drain <= 0.02f)
-        {
-            if (_ownsDof && cam.Attributes == _dof) cam.Attributes = null;
-            _ownsDof = false;
-            _dof = null;
-            return;
-        }
-        if (cam.Attributes is not CameraAttributesPractical existing)
-        {
-            _dof = new CameraAttributesPractical();
-            cam.Attributes = _dof;
-            _ownsDof = true;
-        }
-        else _dof = existing;
-        _dof.DofBlurFarEnabled = true;
-        _dof.DofBlurFarDistance = Constants.HealthDofDistance;
-        _dof.DofBlurFarTransition = 2f;
-        _dof.DofBlurAmount = Constants.HealthDofAmount * _drain;
-        DriveBlur(cam);
-    }
-
-    const string BlurCode = @"shader_type spatial;
-render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled;
-uniform sampler2D screen_tex : hint_screen_texture, filter_linear;
-uniform sampler2D depth_tex : hint_depth_texture, filter_linear;
-uniform float drain = 0.0;
-uniform float dof_distance = 6.0;
-uniform float near_plane = 0.05;
-uniform float far_plane = 80.0;
-void fragment() {
-    float raw = texture(depth_tex, SCREEN_UV).x;
-    float dist = (near_plane * far_plane) / max(far_plane - raw * (far_plane - near_plane), 0.05);
-    float blur = smoothstep(dof_distance, dof_distance + 3.0, dist) * drain;
-    vec2 px = vec2(0.02, 0.02) * blur;
-    vec3 acc = texture(screen_tex, SCREEN_UV).rgb * 0.20;
-    acc += texture(screen_tex, SCREEN_UV + vec2(px.x, 0.0)).rgb * 0.10;
-    acc += texture(screen_tex, SCREEN_UV + vec2(-px.x, 0.0)).rgb * 0.10;
-    acc += texture(screen_tex, SCREEN_UV + vec2(0.0, px.y)).rgb * 0.10;
-    acc += texture(screen_tex, SCREEN_UV + vec2(0.0, -px.y)).rgb * 0.10;
-    acc += texture(screen_tex, SCREEN_UV + vec2(px.x, px.y)).rgb * 0.10;
-    acc += texture(screen_tex, SCREEN_UV + vec2(-px.x, px.y)).rgb * 0.10;
-    acc += texture(screen_tex, SCREEN_UV + vec2(px.x, -px.y)).rgb * 0.10;
-    acc += texture(screen_tex, SCREEN_UV + vec2(-px.x, px.y)).rgb * 0.10;
-    ALBEDO = acc;
-    ALPHA = blur;
-}
-";
-
-    void DriveBlur(Camera3D cam)
-    {
-        if (_drain <= 0.02f)
-        {
-            if (_blur != null) _blur.Visible = false;
-            return;
-        }
-        if (_blur == null || !GodotObject.IsInstanceValid(_blur))
-        {
-            _blur = new MeshInstance3D
-            {
-                Name = "HealthBlur",
-                Mesh = new QuadMesh { Size = new Vector2(2.4f, 1.5f) },
-                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-                MaterialOverride = new ShaderMaterial { Shader = new Shader { Code = BlurCode } },
-            };
-        }
-        if (_blur.GetParent() != cam)
-        {
-            _blur.GetParent()?.RemoveChild(_blur);
-            cam.AddChild(_blur);
-        }
-        _blur.Position = new Vector3(0f, 0f, -0.45f);
-        _blur.Visible = true;
-        if (_blur.MaterialOverride is ShaderMaterial mat)
-        {
-            mat.SetShaderParameter("drain", _drain);
-            mat.SetShaderParameter("dof_distance", Constants.HealthDofDistance);
-            mat.SetShaderParameter("near_plane", cam.Near);
-            mat.SetShaderParameter("far_plane", cam.Far);
-        }
+        if (cam != null && _ownsDof && cam.Attributes == _dof) cam.Attributes = null;
+        _ownsDof = false;
+        _dof = null;
     }
 
     Vector3 ClosestOnBody(Vector3 world)
@@ -460,7 +379,7 @@ void fragment() {
             for (int x = 0; x < n; x++)
             {
                 float d = new Vector2(x - mid, y - mid).Length() / mid;
-                float a = d >= 1f ? 0f : Mathf.Pow(1f - d, 3.2f) * 0.65f;
+                float a = d >= 1f ? 0f : Mathf.Pow(1f - d, 2.4f) * 0.42f;
                 img.SetPixel(x, y, new Color(1f, 1f, 1f, a));
             }
         _fog = ImageTexture.CreateFromImage(img);
