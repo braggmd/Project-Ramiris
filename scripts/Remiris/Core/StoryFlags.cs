@@ -9,7 +9,7 @@ public static class StoryFlags
     static readonly HashSet<string> _set = new();
     public static event System.Action<string> FlagSet;
     public static bool Has(string f) => _set.Contains(f);
-    public static void Set(string f) { if (_set.Add(f)) FlagSet?.Invoke(f); }
+    public static void Set(string f) { if (_set.Add(f)) { FlagSet?.Invoke(f); Remiris.Skills.SoulProgress.NoteFlag(f); } }
     public static void Clear() => _set.Clear();
     public static void ClearPrefix(string p) => _set.RemoveWhere(x => x.StartsWith(p));
     public static IReadOnlyCollection<string> All => _set.OrderBy(x => x).ToList();

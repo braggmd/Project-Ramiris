@@ -108,7 +108,7 @@ public partial class SkillsPage : Control
             ComboIcons[cd.Id].Modulate = on ? Colors.White : new Color(0.35f, 0.35f, 0.35f);
         }
         var at = Remiris.Skills.Skills.Attrs;
-        SoulLabel.Text = $"Soul Level {at.SoulLevel}";
+        SoulLabel.Text = $"Soul Level {Remiris.Skills.SoulProgress.Level}";
         foreach (var (a, l) in AttrLabels)
         {
             int c = at.Combined(a), b = at.Buff(a);

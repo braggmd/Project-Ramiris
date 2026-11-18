@@ -629,6 +629,7 @@ public partial class CoreLoopTest
         await V75Scene();
         await V75Spirit();
         await V75Weight();
+        await V75Soul();
     }
 
     async Task V72DummyReset()
