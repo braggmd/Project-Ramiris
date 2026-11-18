@@ -93,10 +93,9 @@ public partial class TestRoom : Node3D
         _player?.Cam?.Camera?.MakeCurrent();
         RenderingServer.ForceDraw();
         var img = GetViewport().GetTexture().GetImage();
-        DirAccess.MakeDirRecursiveAbsolute("/opt/cursor/artifacts");
-        DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath("res://screenshots"));
-        img.SavePng("/opt/cursor/artifacts/" + name);
-        img.SavePng(ProjectSettings.GlobalizePath("res://screenshots/" + name));
+        string shots = ShotDirectory();
+        DirAccess.MakeDirRecursiveAbsolute(shots);
+        img.SavePng(shots + "/" + name);
         GD.Print($"[v72-shot] arrived id={CurrentId} pos={_player?.GlobalPosition} near={(_player != null && NearKiosk(_player.GlobalPosition))} ceiling={GetNodeOrNull("Shell/RoomCeiling") != null}");
         if (_player != null && NearKiosk(_player.GlobalPosition))
         {
@@ -111,11 +110,18 @@ public partial class TestRoom : Node3D
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             RenderingServer.ForceDraw();
             var panel = GetViewport().GetTexture().GetImage();
-            panel.SavePng("/opt/cursor/artifacts/v72_main_playercam_menu_room_panel.png");
-            panel.SavePng(ProjectSettings.GlobalizePath("res://screenshots/v72_main_playercam_menu_room_panel.png"));
+            panel.SavePng(ShotDirectory() + "/v72_main_playercam_menu_room_panel.png");
             GD.Print($"[v72-shot] kiosk panel={TestRoomPanel.IsOpen}");
         }
         GetTree().Quit();
+    }
+
+    /// <summary>Cloud artifact captures are opt-in. The default folder is user://screenshots.</summary>
+    public static bool WriteArtifactShots;
+    public static string ShotDirectory()
+    {
+        bool artifacts = WriteArtifactShots || OS.GetEnvironment("REMIRIS_ARTIFACTS") == "1";
+        return artifacts ? "/opt/cursor/artifacts" : ProjectSettings.GlobalizePath("user://screenshots");
     }
 
     public override void _ExitTree() { if (Live == this) Live = null; }
