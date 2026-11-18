@@ -39,6 +39,15 @@ public partial class AudioHooks : Node
 
     public static int Count(string id) => PlayCount.TryGetValue(id, out var n) ? n : 0;
 
+    /// <summary>Silent placeholder. Counts the event and plays nothing, so a missing tone does not warn.</summary>
+    public static void Placeholder(string id)
+    {
+        PlayCount[id] = Count(id) + 1;
+        LastId = id;
+        TotalPlays++;
+        Played?.Invoke(id);
+    }
+
     public static void Play(string id, Vector3? at = null)
     {
         if (!AudioCatalog.Tones.TryGetValue(id, out var spec)) { Missing++; GD.PushWarning($"AudioHooks: no catalog entry '{id}'"); return; }

@@ -81,6 +81,8 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     StandardMaterial3D _mat, _coneMat;
     Label3D _label;
     MeshInstance3D _claw, _cone;
+    /// <summary>M4. A parry drops the weapon on the body. 0 is ready.</summary>
+    public float PostureShown => _claw == null ? 0f : _claw.Rotation.X;
     float _deathT = -1f;
     AiState _resume = AiState.Chase;
 
@@ -934,7 +936,8 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         _mat.EmissionEnabled = tele || State == AiState.Strike;
         _mat.Emission = new Color(1f, 0.1f, 0.05f);
         _mat.EmissionEnergyMultiplier = tele ? 1.5f + 1.5f * Mathf.Sin(StateTime * 25f) : 2.5f;
-        _claw.Rotation = new Vector3(State == AiState.Windup ? -1.1f : State == AiState.Strike || GuardSwingT > 0f ? 0.9f : 0f, 0, 0);
+        float dropped = State == AiState.Staggered ? 1.15f : 0f;
+        _claw.Rotation = new Vector3(State == AiState.Windup ? -1.1f : State == AiState.Strike || GuardSwingT > 0f ? 0.9f : dropped, 0, 0);
         string icon = State switch
         {
             AiState.Suspicious => "?", AiState.Search => "??", AiState.Chase => "!", AiState.GiveUp => "...",

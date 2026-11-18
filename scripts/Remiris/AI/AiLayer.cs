@@ -11,7 +11,7 @@ namespace Remiris.AI;
 public enum AiFaction { GymA, GymB, GymWild }
 public enum AiStanding { Ally, Friend, Neutral, Fear, Enemy, AllHostile }
 public enum LapseKind { None, Scatter, Rampage }
-public enum MoraleBand { Calm, Steady, Wavering, Broken }
+public enum MoraleBand { Reckless, Steady, Defensive, Broken }
 public enum YieldChoice { Spare, Disarm, Kill }
 
 /// <summary>One row of the archetype table. Scare, token shape, hearing, lapse, and threat. No HP edits.</summary>
@@ -249,6 +249,9 @@ public static class AiRelations
         if (a == AiFaction.GymWild || b == AiFaction.GymWild) return AiStanding.Enemy;
         return AiStanding.Enemy;
     }
+
+    /// <summary>Only Gym-Wild hunts civilians. GymA and GymB do not.</summary>
+    public static bool MayHuntCivilian(AiFaction faction) => faction == AiFaction.GymWild;
 }
 
 public sealed class AiSquad
@@ -301,9 +304,9 @@ public static class HumanMorale
     {
         float odds = scareOwn <= 0.1f ? 0f : scareSeen / scareOwn - witness;
         if (odds < 0.6f) return MoraleBand.Broken;
-        if (odds < 1f) return MoraleBand.Wavering;
-        if (odds < 1.6f) return MoraleBand.Steady;
-        return MoraleBand.Calm;
+        if (odds < 0.9f) return MoraleBand.Defensive;
+        if (odds < 1.3f) return MoraleBand.Steady;
+        return MoraleBand.Reckless;
     }
 }
 

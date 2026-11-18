@@ -621,8 +621,10 @@ public partial class CoreLoopTest
         await V75Hygiene();
         await V79Health();
         await V41AiGym();
+        await V75AiLive();
         await V5Comfort();
         await V6Feel();
+        await V75MoveGym();
         await V6bFeel();
         await V75Bay();
         await V75CastRead();

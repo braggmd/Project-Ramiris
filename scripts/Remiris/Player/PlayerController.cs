@@ -676,6 +676,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         PollManager();
         InputDevice.TickRearm(_joyHeld.Count == 0);
         float d = (float)delta;
+        GymMind.TickAll(d);
         LastMessageAge += d;
         if (!Mathf.IsEqualApprox((float)Engine.TimeScale, DebugSettings.TimeScale) && !Remiris.Feedback.Hitstop.Active)
             Engine.TimeScale = DebugSettings.TimeScale;
