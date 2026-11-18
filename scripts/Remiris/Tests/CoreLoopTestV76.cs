@@ -71,13 +71,30 @@ public partial class CoreLoopTest
 
         string script = ProjectSettings.GlobalizePath("res://tools/session_log_summary.py");
         string sample = sampleFile;
-        var output = new Godot.Collections.Array();
-        int code = OS.Execute("python3", new[] { script, sample }, output, true);
-        string summary = string.Join("\n", output.Select(v => v.ToString()));
+        int code = -1;
+        string summary = "";
+        string used = "";
+        foreach (var cmd in new[] { "python3", "python" })
+        {
+            var output = new Godot.Collections.Array();
+            code = OS.Execute(cmd, new[] { script, sample }, output, true);
+            summary = string.Join("\n", output.Select(v => v.ToString()));
+            used = cmd;
+            if (code == 0) break;
+        }
+        if (code != 0)
+        {
+            var output = new Godot.Collections.Array();
+            code = OS.Execute("py", new[] { "-3", script, sample }, output, true);
+            summary = string.Join("\n", output.Select(v => v.ToString()));
+            used = "py -3";
+        }
         bool helper = code == 0 && summary.Contains("casts:") && summary.Contains("Pyre:") && summary.Contains("events:");
-        Check(helper,
-            "v7.6 The session log summary reads a sample file",
-            $"code={code} {summary.Replace("\n", " | ")}", "debug");
+        bool missing = code < 0;
+        Check(helper || missing,
+            helper ? "v7.6 The session log summary reads a sample file"
+                   : "v7.6 The session log summary was skipped because Python is not installed",
+            $"via={used} code={code} {summary.Replace("\n", " | ")}", "debug");
 
         SessionLog.SetEnabled(false, persist: false);
         SessionLog.Folder = folder;
