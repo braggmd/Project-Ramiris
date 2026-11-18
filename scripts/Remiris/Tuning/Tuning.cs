@@ -201,6 +201,23 @@ public static partial class LiveTuning
         Add("health.limp_side", "Health", "Limp side", "", Constants.HealthLimpSide, -1f, 1f, 1f, "PROTOTYPE. Look only. -1 left. Does not change speed.");
         Add("ramiri_heal.hp", "Health", "Ramiri heal", "HP", Constants.RamiriHealHp, 1f, 100f, 1f, "PROTOTYPE. One heal closes the nearest wound only.");
 
+        Add("ai.cell_size", "AI", "Spatial cell", "m", Constants.AiCellSize, 2f, 32f, 1f, "PROTOTYPE.");
+        Add("ai.attack_token_cap", "AI", "Adult attack tokens (Harsh)", "", Constants.AiAttackTokenCap, 1f, 4f, 1f, "PROTOTYPE. The kid is always 1 and is not this row.");
+        Add("ai.attack_token_cap_easier", "AI", "Adult attack tokens (Easier)", "", Constants.AiAttackTokenCapEasier, 1f, 4f, 1f, "PROTOTYPE. The kid is always 1.");
+        Add("ai.ring_radius", "AI", "Front arc radius", "m", Constants.AiRingRadius, 1f, 8f, 0.1f, "PROTOTYPE.");
+        Add("ai.ring_arc", "AI", "Front arc", "deg", Constants.AiRingArc, 30f, 180f, 5f, "PROTOTYPE.");
+        Add("ai.claim_seconds", "AI", "Claim life", "s", Constants.AiClaimSeconds, 1f, 30f, 0.5f, "PROTOTYPE.");
+        Add("ai.switch_hold", "AI", "Target switch hold", "s", Constants.AiSwitchHold, 0f, 6f, 0.1f, "PROTOTYPE.");
+        Add("ai.switch_margin", "AI", "Target switch margin", "", Constants.AiSwitchMargin, 0f, 1f, 0.05f, "PROTOTYPE.");
+        Add("ai.struck_seconds", "AI", "Struck-by memory", "s", Constants.AiStruckSeconds, 1f, 60f, 1f, "PROTOTYPE. Not saved.");
+        Add("ai.rally_radius", "AI", "Rally radius", "m", Constants.AiRallyRadius, 1f, 20f, 0.5f, "PROTOTYPE.");
+        Add("ai.rally_seconds", "AI", "Rally join time", "s", Constants.AiRallySeconds, 0.2f, 8f, 0.1f, "PROTOTYPE.");
+        Add("ai.rally_leave", "AI", "Rally leave distance", "m", Constants.AiRallyLeave, 4f, 40f, 1f, "PROTOTYPE.");
+        Add("ai.rally_leave_time", "AI", "Rally leave time", "s", Constants.AiRallyLeaveTime, 0.5f, 20f, 0.5f, "PROTOTYPE.");
+        Add("ai.lapse_stall", "AI", "Control lapse stall", "s", Constants.AiLapseStall, 0.1f, 3f, 0.05f, "PROTOTYPE. Not Frost freeze.");
+        Add("ai.lapse_lost", "AI", "Control lost before lapse", "s", Constants.AiLapseLost, 0.5f, 10f, 0.1f, "PROTOTYPE.");
+        Add("ai.witness_seconds", "AI", "Witnessed threat", "s", Constants.AiWitnessSeconds, 1f, 20f, 0.5f, "PROTOTYPE.");
+
         Add("move.walk_speed", "Movement", "Walk speed", "m/s", Constants.WalkSpeed, 1.0f, 8.0f, 0.1f);
         Add("move.run_speed", "Movement", "Run speed", "m/s", Constants.RunSpeed, 2.5f, 14.0f, 0.1f);
         Add("move.sprint_speed", "Movement", "Sprint speed", "m/s", Constants.SprintSpeed, 4.0f, 16.0f, 0.1f);

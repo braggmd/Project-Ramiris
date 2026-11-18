@@ -20,12 +20,20 @@ public static class AttackToken
     public static bool TryTake(EnemyAI e)
     {
         if (!Enabled) return true;
+        if (e?.Target?.Body != null)
+        {
+            bool kid = e.Target is Remiris.Player.PlayerController p && p.ChildMode;
+            bool ok = TokenGrid.TryTake(e, (ulong)e.Target.Body.GetInstanceId(), kid);
+            if (ok) { if (Holder != e) Taken++; Holder = e; }
+            else Refused++;
+            return ok;
+        }
         if (Holder == e || !Busy(Holder)) { if (Holder != e) Taken++; Holder = e; return true; }
         Refused++; return false;
     }
-    public static void Release(EnemyAI e) { if (Holder == e) Holder = null; }
+    public static void Release(EnemyAI e) { TokenGrid.Release(e); if (Holder == e) Holder = null; }
     internal static void NoteBite() => ExemptBites++;
-    public static void Reset() { Holder = null; MaxConcurrent = 0; }
+    public static void Reset() { Holder = null; MaxConcurrent = 0; TokenGrid.Reset(); }
 }
 
 public partial class EnemyAI
@@ -33,7 +41,7 @@ public partial class EnemyAI
     /// <summary>v5.6 threat audio: fired when this enemy starts a Search (for the "searched" sting).</summary>
     public static event Action<EnemyAI> SearchStarted;
     public int TokenWaits { get; private set; }
-    public bool HasToken => AttackToken.Holder == this;
+    public bool HasToken => TokenGrid.Holds(this) || AttackToken.Holder == this;
     /// <summary>Tests: put this Thrall into its attack windup (holding the token).</summary>
     public void DebugForceWindup() => Enter(AiState.Windup);
     /// <summary>True when the next attack on the kid would be a Pack Hunter bite-and-hold (exempt from the token).</summary>

@@ -53,6 +53,7 @@ public partial class SceneSwitcher : Node
 
     public override void _Process(double delta)
     {
+        if (Input.IsActionJustPressed(InputActions.AiDebugView)) Remiris.AI.AiDebugOverlay.Toggle();
         DisplayPreview.Tick((float)delta);
         Remiris.Debugging.SessionLog.Tick((float)delta);
         if (!DisplayPreview.Active) GameOptions.FollowMonitor();

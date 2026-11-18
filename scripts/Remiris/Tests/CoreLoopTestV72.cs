@@ -620,6 +620,7 @@ public partial class CoreLoopTest
         await V78Seed();
         await V75Hygiene();
         await V79Health();
+        await V41AiGym();
     }
 
     async Task V72DummyReset()

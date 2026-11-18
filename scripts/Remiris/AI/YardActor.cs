@@ -19,8 +19,6 @@ public partial class YardActor : CharacterBody3D
     public enum Step { Idle, Windup, Active, Recover, Guard }
 
     public static readonly List<YardActor> Live = new();
-    static YardActor _token;
-
     public Kind Role { get; private set; }
     public Relation Standing { get; private set; }
     public Step Phase { get; private set; } = Step.Idle;
@@ -44,7 +42,7 @@ public partial class YardActor : CharacterBody3D
         Phase = Step.Idle;
         Unseen = 0f;
         _phaseT = 0f;
-        if (_token == this) _token = null;
+        TokenGrid.Release(this);
         if (_tag != null) _tag.Text = Role.ToString();
     }
 
@@ -59,7 +57,7 @@ public partial class YardActor : CharacterBody3D
         foreach (var a in Live.ToArray())
             if (GodotObject.IsInstanceValid(a)) a.QueueFree();
         Live.Clear();
-        _token = null;
+        TokenGrid.Reset();
     }
 
     public static YardActor Spawn(Node parent, Kind kind, Vector3 at, PlayerController player)
@@ -92,7 +90,7 @@ public partial class YardActor : CharacterBody3D
     public override void _ExitTree()
     {
         Live.Remove(this);
-        if (_token == this) _token = null;
+        TokenGrid.Release(this);
     }
 
     void Build()
@@ -140,12 +138,12 @@ public partial class YardActor : CharacterBody3D
     public override void _PhysicsProcess(double delta)
     {
         float d = (float)delta;
-        if (_hp.IsDead) { _tag.Text = "down"; if (_token == this) _token = null; return; }
+        if (_hp.IsDead) { _tag.Text = "down"; TokenGrid.Release(this); return; }
         if (Remiris.Field.FrostMist.Holding(this))
         {
             _tag.Text = "stunned";
             Phase = Step.Idle;
-            if (_token == this) _token = null;
+            TokenGrid.Release(this);
             return;
         }
         var player = _player;
@@ -180,7 +178,7 @@ public partial class YardActor : CharacterBody3D
                     ? LiveTuning.Get(careful ? "yard.careful_recover" : "yard.fragile_recover", careful ? Constants.CarefulRecover : Constants.FragileRecover)
                     : 0f;
             _hitDone = Phase != Step.Active ? _hitDone : false;
-            if (Phase == Step.Idle && _token == this) _token = null;
+            if (Phase == Step.Idle) TokenGrid.Release(this);
             return;
         }
         Face(player.GlobalPosition);
@@ -194,8 +192,7 @@ public partial class YardActor : CharacterBody3D
         }
         _guardDelay = 0f;
         Phase = Step.Idle;
-        if (_token != null && _token != this && GodotObject.IsInstanceValid(_token) && _token.Phase is Step.Windup or Step.Active or Step.Recover) return;
-        _token = this;
+        if (!TokenGrid.TryTake(this, _player == null ? 0UL : (ulong)_player.GetInstanceId(), _player != null && _player.ChildMode)) return;
         Phase = Step.Windup;
         _phaseT = LiveTuning.Get(careful ? "yard.careful_windup" : "yard.fragile_windup", careful ? Constants.CarefulWindup : Constants.FragileWindup);
         _hitDone = false;

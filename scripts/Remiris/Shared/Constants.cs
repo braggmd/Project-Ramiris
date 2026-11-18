@@ -172,6 +172,23 @@ public static class Constants
     public const float HealthTearFade = 1.2f;          // PROTOTYPE s. The one wound a ramiri heal closes fades out.
     public const float HealthLimpSide = -1f;           // PROTOTYPE. Look only. Negative favours the left leg. No speed change.
     public const float RamiriHealHp = 20f;             // PROTOTYPE HP. One ramiri heal. Closes the nearest wound only.
+    // AI v4.1 P0-P3. PROTOTYPE guesses. The kid's attack token cap is always 1 and is not a slider.
+    public const float AiCellSize = 8f;                // PROTOTYPE m. Spatial hash cell.
+    public const float AiAttackTokenCap = 1f;          // PROTOTYPE. Adult Harsh. As-built one attacker. Easier reads the other row.
+    public const float AiAttackTokenCapEasier = 2f;    // PROTOTYPE. Adult Easier.
+    public const float AiRingRadius = 2.6f;            // PROTOTYPE m. Front-arc wait.
+    public const float AiRingArc = 120f;               // PROTOTYPE deg.
+    public const float AiClaimSeconds = 10f;           // PROTOTYPE s. A noise claim then expires.
+    public const float AiSwitchHold = 2f;              // PROTOTYPE s. No target flip inside this.
+    public const float AiSwitchMargin = 0.25f;         // PROTOTYPE. A new target must score this much better.
+    public const float AiStruckSeconds = 20f;          // PROTOTYPE s. Struck-by memory. Not saved.
+    public const float AiRallyRadius = 6f;             // PROTOTYPE m.
+    public const float AiRallySeconds = 2f;            // PROTOTYPE s together before a rally joins.
+    public const float AiRallyLeave = 15f;             // PROTOTYPE m. Farther than this starts leaving a rally.
+    public const float AiRallyLeaveTime = 5f;          // PROTOTYPE s.
+    public const float AiLapseStall = 0.6f;            // PROTOTYPE s. Named stall, not Frost freeze.
+    public const float AiLapseLost = 3f;               // PROTOTYPE s without a controller before the stall starts.
+    public const float AiWitnessSeconds = 8f;          // PROTOTYPE s. Witnessed-threat buffer.
     public const float YardWarnDamage = 8f;            // PROTOTYPE. A lighter hit warns a neutral guard.
     public const float YardSeriousDamage = 20f;        // PROTOTYPE. At or above this the guard fights at once.
     public const float YardSight = 7f;                 // PROTOTYPE m.
