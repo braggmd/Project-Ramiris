@@ -47,24 +47,32 @@ public partial class TestRoom
         root.AddChild(Plate("BayFloor", new Vector3(BayLength, 0.04f, BayWidth), At(BayLength * 0.5f, 0.02f, BayWidth * 0.5f),
             new StandardMaterial3D { AlbedoColor = new Color(0.38f, 0.40f, 0.43f), Roughness = 1f }));
 
-        root.AddChild(Box("Tier4", new Vector3(4f, BayTier4, 4f), At(8f, BayTier4 * 0.5f, 8f), stone));
-        root.AddChild(Box("Tier8", new Vector3(4f, BayTier8, 4f), At(16f, BayTier8 * 0.5f, 8f), stone));
-        root.AddChild(Box("Tier12", new Vector3(4f, BayTier12, 4f), At(24f, BayTier12 * 0.5f, 8f), stone));
-        Tag("4 m", At(8f, BayTier4 + 0.6f, 8f));
-        Tag("8 m", At(16f, BayTier8 + 0.6f, 8f));
-        Tag("12 m", At(24f, BayTier12 + 0.6f, 8f));
-        root.AddChild(Box("WallRun6", new Vector3(0.6f, BayWallRun6, 16f), At(36f, BayWallRun6 * 0.5f, 14f), stone));
-        root.AddChild(Box("WallRun8", new Vector3(0.6f, BayWallRun8, 16f), At(42f, BayWallRun8 * 0.5f, 14f), stone));
-        Tag("RUN 6", At(36f, BayWallRun6 + 0.6f, 14f));
-        Tag("RUN 8", At(42f, BayWallRun8 + 0.6f, 14f));
-        root.AddChild(Box("Ledge4", new Vector3(4f, 0.4f, 3f), At(50f, BayLedge4, 10f), stone));
-        root.AddChild(Box("Ledge8", new Vector3(4f, 0.4f, 3f), At(58f, BayLedge8, 10f), stone));
-        root.AddChild(Box("Exit8b", new Vector3(4f, 0.4f, 3f), At(58f, BayLedge8, 18f), stone));
-        root.AddChild(Box("ExitHigh", new Vector3(4f, 0.4f, 3f), At(66f, 12f, 10f), stone));
-        Tag("EXIT 4", At(50f, BayLedge4 + 0.8f, 10f));
-        Tag("EXIT 8", At(58f, BayLedge8 + 0.8f, 10f));
-        Tag("EXIT 8b", At(58f, BayLedge8 + 0.8f, 18f));
-        Tag("HIGH EXIT", At(66f, 13f, 10f));
+        root.AddChild(Box("Tier4", new Vector3(4f, BayTier4, 4f), At(48f, BayTier4 * 0.5f, 32f), stone));
+        root.AddChild(Box("Tier8", new Vector3(4f, BayTier8, 4f), At(56f, BayTier8 * 0.5f, 32f), stone));
+        root.AddChild(Box("Tier12", new Vector3(4f, BayTier12, 4f), At(64f, BayTier12 * 0.5f, 32f), stone));
+        Tag("4 m", At(48f, BayTier4 + 1.2f, 34f));
+        Tag("8 m", At(56f, BayTier8 + 1.2f, 34f));
+        Tag("12 m", At(64f, BayTier12 + 1.2f, 34f));
+        var run6 = Box("WallRun6", new Vector3(0.6f, BayWallRun6, 16f), At(36f, BayWallRun6 * 0.5f, 22f), stone);
+        var run8 = Box("WallRun8", new Vector3(0.6f, BayWallRun8, 16f), At(42f, BayWallRun8 * 0.5f, 22f), stone);
+        run6.AddToGroup(Remiris.Movement.WallRunSurface.City);
+        run6.AddToGroup(Remiris.Movement.WallRunSurface.Mark);
+        run8.AddToGroup(Remiris.Movement.WallRunSurface.City);
+        run8.AddToGroup(Remiris.Movement.WallRunSurface.Mark);
+        root.AddChild(run6);
+        root.AddChild(run8);
+        Tag("RUN 6", At(36f, BayWallRun6 + 1.2f, 28f));
+        Tag("RUN 8", At(42f, BayWallRun8 + 1.2f, 28f));
+        root.AddChild(Box("Ledge4", new Vector3(4f, 0.4f, 3f), At(50f, BayLedge4, 22f), stone));
+        root.AddChild(Box("Ledge8", new Vector3(4f, 0.4f, 3f), At(58f, BayLedge8, 22f), stone));
+        Tag("LEDGE 4", At(50f, BayLedge4 + 1.4f, 24f));
+        Tag("LEDGE 8", At(58f, BayLedge8 + 1.4f, 24f));
+        Stair(root, "Exit8West", 2f, 24f, 8, 1f, stone);
+        Stair(root, "Exit8East", 102f, 24f, 8, -1f, stone);
+        Stair(root, "ExitHigh", 40f, 46f, 12, 0f, stone);
+        Tag("EXIT 8 WEST", At(2f, 10f, 20f));
+        Tag("EXIT 8 EAST", At(98f, 10f, 20f));
+        Tag("HIGH EXIT", At(40f, 14f, 42f));
 
         root.AddChild(Box("KidStep06", new Vector3(3f, 0.6f, 2f), At(8f, 0.3f, 44f), stone));
         root.AddChild(Box("KidStep11", new Vector3(3f, 1.1f, 2f), At(13f, 0.55f, 44f), stone));
@@ -94,8 +102,8 @@ public partial class TestRoom
         root.AddChild(gate);
         root.AddChild(ZoneBox("Z3Volume", new Vector3(12f, 8f, 3f), At(12f, 4f, 1.2f), new Color(0.2f, 0.75f, 0.35f, 0.28f)));
         root.AddChild(ZoneBox("Z3Line", new Vector3(12f, 0.06f, 0.18f), At(12f, 0.06f, 2.2f), new Color(0.25f, 0.9f, 0.4f, 0.95f)));
-        Tag("Z3 GATE", At(12f, BayWall + 1.2f, 1f));
-        Tag("DOOR 2x3", At(10.4f, 4.2f, 2.4f));
+        Tag("Z3 GATE", At(12f, BayWall + 2.4f, 8f));
+        Tag("DOOR 2x3", At(2f, 4f, 8f));
         var boundary = new SoftBoundary
         {
             Name = "BayBoundary",
@@ -105,13 +113,13 @@ public partial class TestRoom
         };
         root.AddChild(boundary);
         root.AddChild(ZoneBox("BoundaryBand", new Vector3(8f, 0.08f, Constants.BoundaryPushBand), At(12f, 0.08f, 4f), new Color(0.9f, 0.35f, 0.15f, 0.55f)));
-        Tag("PUSH 4 m", At(12f, 1.2f, 4f));
+        Tag("PUSH 4 m", At(22f, 2f, 8f));
 
         root.AddChild(Box("Tower", new Vector3(2f, BayTower, 2f), At(70f, BayTower * 0.5f, 20f), stone));
         for (int h = 4; h <= (int)BayTower; h += 4)
         {
             root.AddChild(Box($"TowerMark{h}", new Vector3(2.6f, 0.45f, 2.6f), At(70f, h, 20f), mark));
-            Tag($"{h} m", At(72.4f, h, 20f));
+            Tag($"{h} m", At(76f, h + 0.6f, 23f));
         }
 
         // Crane mock. Dimensions from gen_plaza.py lines 64-66. Z2 toggles the hook.
@@ -123,18 +131,20 @@ public partial class TestRoom
         hook.Name = "CraneHook";
         root.AddChild(hook);
         root.AddChild(Box("Perch", new Vector3(3f, 0.4f, 3f), At(80f, 12f, 18f), stone));
-        Tag("Z2", At(82f, 12.5f, 30f));
-        Tag("PERCH 12", At(80f, 13f, 18f));
+        root.AddChild(ZoneBox("CraneZone", new Vector3(10f, 8f, 10f), At(80f, 4f, 28f), new Color(0.85f, 0.55f, 0.15f, 0.28f)));
+        Tag("Z2", At(86f, 14f, 34f));
+        Tag("PERCH 12", At(86f, 14f, 18f));
 
         AddPad(root, "PadA", At(27f, 0.08f, 36f), padMat);
-        AddPad(root, "PadB", At(42f, 0.08f, 36f), padMat);
-        AddPad(root, "Pad80", At(82f, 0.08f, 36f), padMat);
-        AddPad(root, "Pad100", At(102f, 0.08f, 36f), padMat);
-        root.AddChild(ZoneBox("PadZone", new Vector3(6f, 2.5f, 6f), At(42f, 1.2f, 36f), new Color(0.2f, 0.55f, 0.95f, 0.22f)));
-        Tag("PAD 25", At(27f, 1.4f, 36f));
-        Tag("PAD 40", At(42f, 1.4f, 36f));
-        Tag("PAD 80", At(82f, 1.4f, 36f));
-        Tag("PAD 100", At(102f, 1.4f, 36f));
+        AddPad(root, "PadB", At(80f, 0.08f, 28f), padMat);
+        AddPad(root, "PadOut", At(80f, 0.08f, 22f), padMat);
+        AddPad(root, "Pad80", At(82f, 0.08f, 40f), padMat);
+        AddPad(root, "Pad100", At(98f, 0.08f, 36f), padMat);
+        Tag("PAD 25", At(27f, 2f, 38f));
+        Tag("PAD IN", At(74f, 2f, 28f));
+        Tag("PAD OUT", At(74f, 2f, 22f));
+        Tag("PAD 80", At(82f, 2f, 42f));
+        Tag("PAD 100", At(92f, 2f, 36f));
 
         for (int m = 0; m <= 100; m += 10)
         {
@@ -143,12 +153,33 @@ public partial class TestRoom
         }
         root.AddChild(Plate("ScaleBar", new Vector3(10f, 0.08f, 0.35f), At(8f, 0.08f, 46.5f),
             new StandardMaterial3D { AlbedoColor = new Color(0.08f, 0.08f, 0.1f) }));
-        root.AddChild(Box("ScaleTick0", new Vector3(0.12f, 0.25f, 0.7f), At(3f, 0.16f, 46.5f), mark));
-        root.AddChild(Box("ScaleTick4", new Vector3(0.12f, 0.25f, 0.7f), At(7f, 0.16f, 46.5f), mark));
-        root.AddChild(Box("ScaleTick8", new Vector3(0.12f, 0.25f, 0.7f), At(11f, 0.16f, 46.5f), mark));
-        Tag("10 m", At(8f, 0.9f, 46.5f));
-        Tag("TEST YARD  104 x 48", At(52f, 2.2f, 24f));
-        root.AddChild(ZoneBox("TierZone", new Vector3(22f, 0.05f, 8f), At(16f, 0.05f, 8f), new Color(0.95f, 0.85f, 0.2f, 0.35f)));
+        root.AddChild(Box("ScaleTick0", new Vector3(0.35f, 1.4f, 0.35f), At(3f, 0.7f, 46.2f), mark));
+        root.AddChild(Box("ScaleTick4", new Vector3(0.35f, 1.4f, 0.35f), At(7f, 0.7f, 46.2f), mark));
+        root.AddChild(Box("ScaleTick8", new Vector3(0.35f, 1.4f, 0.35f), At(11f, 0.7f, 46.2f), mark));
+        Tag("0", At(3f, 2.2f, 46.2f));
+        Tag("4", At(7f, 2.2f, 46.2f));
+        Tag("8", At(11f, 2.2f, 46.2f));
+        Tag("10 m", At(8f, 3.2f, 46.2f));
+        Tag("TEST YARD  104 x 48", At(52f, 3f, 16f));
+    }
+
+    static void Stair(Node3D root, string name, float x, float z, int rise, float stepX, Material mat)
+    {
+        float depth = stepX == 0f ? 1f : 1.2f;
+        float width = stepX == 0f ? 2f : 1.6f;
+        for (int i = 1; i <= rise; i++)
+        {
+            float along = stepX == 0f ? z - i * 1f : x + stepX * i;
+            var size = stepX == 0f ? new Vector3(width, 0.28f, depth) : new Vector3(depth, 0.28f, width);
+            var at = stepX == 0f
+                ? TestRoom.BayOrigin + new Vector3(x, TestRoom.FloorTop + i - 0.14f, along)
+                : TestRoom.BayOrigin + new Vector3(along, TestRoom.FloorTop + i - 0.14f, z);
+            root.AddChild(Box($"{name}Step{i}", size, at, mat));
+        }
+        var deck = stepX == 0f
+            ? TestRoom.BayOrigin + new Vector3(x, TestRoom.FloorTop + rise, z)
+            : TestRoom.BayOrigin + new Vector3(x, TestRoom.FloorTop + rise, z);
+        root.AddChild(Box(name, new Vector3(3f, 0.3f, 3f), deck, mat));
     }
 
     static void AddPad(Node3D root, string name, Vector3 at, Material mat)

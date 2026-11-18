@@ -33,10 +33,10 @@ public partial class ScreenshotDirector
         await Frames(8);
         DirAccess.MakeDirRecursiveAbsolute("/opt/cursor/artifacts");
         room.SetZones(true);
-        SaveBay("ta1_bay_topdown_v2.png");
+        SaveBay("ta1_bay_topdown_v3.png");
         room.SetZones(false);
         await Frames(2);
-        SaveBay("ta1_bay_topdown_zones_off.png");
+        SaveBay("ta1_bay_topdown_zones_off_v3.png");
         room.SetZones(true);
 
         cam.Projection = Camera3D.ProjectionType.Perspective;
@@ -44,10 +44,10 @@ public partial class ScreenshotDirector
         cam.GlobalPosition = TestRoom.BayOrigin + new Vector3(12f, 2.4f, 18f);
         cam.LookAt(TestRoom.BayOrigin + new Vector3(12f, 6f, 1f), Vector3.Up);
         await Frames(4);
-        SaveBay("ta1_bay_eye_v2.png");
+        SaveBay("ta1_bay_eye_v3.png");
         room.SetZones(false);
         await Frames(2);
-        SaveBay("ta1_bay_eye_zones_off.png");
+        SaveBay("ta1_bay_eye_zones_off_v3.png");
         room.SetZones(true);
 
         P.Movement.Teleport(TestRoom.BayOrigin + new Vector3(12f, 0.2f, 4f), 0f);
@@ -57,10 +57,16 @@ public partial class ScreenshotDirector
         cam.GlobalPosition = P.GlobalPosition + new Vector3(8f, 2.4f, 10f);
         cam.LookAt(TestRoom.BayOrigin + new Vector3(12f, 3f, 1f), Vector3.Up);
         await Frames(2);
-        SaveBay("ta1_bay_boundary_v2.png");
+        SaveBay("ta1_bay_boundary_v3.png");
         Input.ActionRelease(InputActions.MoveForward);
         Input.ActionRelease(InputActions.Sprint);
-        GD.Print($"[bay-shot] player={P.GlobalPosition} window={GetWindow().Size}");
+        cam.Projection = Camera3D.ProjectionType.Orthogonal;
+        cam.Size = 52f;
+        cam.GlobalPosition = TestRoom.BayOrigin + new Vector3(118f, 18f, 26f);
+        cam.LookAt(TestRoom.BayOrigin + new Vector3(50f, 12f, 26f), Vector3.Up);
+        await Frames(4);
+        SaveBay("ta1_bay_side_v3.png");
+        GD.Print($"[bay-shot] origin={TestRoom.BayOrigin} floor={TestRoom.FloorTop} player={P.GlobalPosition} window={GetWindow().Size}");
     }
 
     void SaveBay(string name)
