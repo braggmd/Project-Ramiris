@@ -113,6 +113,50 @@ public partial class CoreLoopTest
                         && labelled;
         float z3y = z3size?.Size.Y ?? -1f, craneY = craneSize?.Size.Y ?? -1f, pad40x = pad40?.Position.X ?? -1f, pad100x = pad100?.Position.X ?? -1f;
         float pad25x = pad25?.Position.X ?? -1f, pad80x = pad80?.Position.X ?? -1f;
+        Label3D FindLab(string text)
+        {
+            if (cfg == null) return null;
+            foreach (var n in cfg.GetChildren())
+                if (n is Label3D lab && lab.Text == text) return lab;
+            return null;
+        }
+        var metres = new System.Collections.Generic.List<Label3D>();
+        if (cfg != null)
+            foreach (var n in cfg.GetChildren())
+                if (n is Label3D lab && (lab.Text == "4 m" || lab.Text == "8 m" || lab.Text == "12 m")) metres.Add(lab);
+        bool Apart(Label3D a, Label3D b)
+        {
+            if (a == null || b == null) return false;
+            return Mathf.Abs(a.Position.Z - b.Position.Z) > 7.5f || Mathf.Abs(a.Position.Y - b.Position.Y) > 2.6f;
+        }
+        var east = FindLab("EXIT 8 EAST");
+        var west = FindLab("EXIT 8 WEST");
+        var crowded = new[] { FindLab("Z2"), FindLab("PERCH 12"), east, west, FindLab("LEDGE 4") };
+        bool labelsClear = metres.Count >= 6 && east != null && west != null && Apart(east, west);
+        if (labelsClear)
+            foreach (var m in metres)
+                foreach (var extra in crowded)
+                    if (!Apart(m, extra)) labelsClear = false;
+        var zone = crane;
+        var runRow = cfg?.GetNodeOrNull<Node3D>("WallRun6");
+        var probeRow = cfg?.GetNodeOrNull<Node3D>("Probe61");
+        bool rowClear = false;
+        if (zone != null && craneSize != null && runRow != null && probeRow != null)
+        {
+            bool Outside(Node3D wall)
+            {
+                float dx = Mathf.Abs(wall.Position.X - zone.Position.X);
+                float dz = Mathf.Abs(wall.Position.Z - zone.Position.Z);
+                return dx > craneSize.Size.X * 0.5f + 0.3f || dz > craneSize.Size.Z * 0.5f + 0.3f;
+            }
+            rowClear = Outside(runRow) && Outside(probeRow)
+                       && run6 != null && Mathf.IsEqualApprox(run6.Size.Y, 6f)
+                       && p61 != null && Mathf.IsEqualApprox(p61.Size.Y, 6.1f);
+        }
+        Check(labelsClear && rowClear,
+            "v7.5 TA-1 Side labels at 12, 8 and 4 m stay apart, and the wall-run row is outside the crane zone",
+            $"labels={labelsClear} metres={metres.Count} row={rowClear}", "debug");
+
         bool moved = room.Select("movement");
         await Frames(2);
         bool swapped = moved && room.CurrentId == "movement" && room.GetNodeOrNull("Config_bay") == null && room.GetNodeOrNull("Config_movement") != null;

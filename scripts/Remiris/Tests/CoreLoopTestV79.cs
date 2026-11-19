@@ -115,6 +115,9 @@ public partial class CoreLoopTest
                         && stacks == stacks0 + 1;
         bool wrap = P.Condition.Open.All(w => w.Wrap?.MaterialOverride is StandardMaterial3D mat
                     && mat.AlbedoColor.R > 0.85f && mat.AlbedoColor.G > 0.8f && mat.AlbedoColor.B > 0.75f && mat.AlbedoColor.R < 0.96f);
+        bool outline = P.Condition.Open.Any(w => w.Rim != null && w.Rim.Visible && w.Rim.Mesh is QuadMesh card
+                    && card.Size.X > 0.14f && card.Size.Y > 0.16f
+                    && w.Rim.MaterialOverride is StandardMaterial3D rim && rim.AlbedoColor.R < 0.2f && rim.AlbedoColor.G < 0.15f);
         P.Health.SetCurrent(25f);
         await Frames(4);
         int puffs0 = P.Condition.BreathPuffs;
@@ -124,8 +127,41 @@ public partial class CoreLoopTest
         bool period = Mathf.Abs(BodyCondition.BreathPeriod(0.35f) - 2.5f) < 0.06f && BodyCondition.BreathPeriod(0.01f) < 1.35f && BodyCondition.BreathPeriod(0.01f) > 1.05f;
         P.Condition.ClearWounds();
         P.Health.SetCurrent(P.Health.MaxHealth);
-        Check(tying && bandaged && wrap && puff && period,
+        Check(tying && bandaged && wrap && outline && puff && period,
             "v7.5 S4 The bandage is still the slow full route: 0.6 s, then 35 HP, bleeding stops, tears stay, wound count unchanged",
-            $"tying={tying} bandaged={bandaged} hp={P.Health.Current:0.0} open={P.Condition.OpenCount} stacks={stacks}", "combat");
+            $"tying={tying} bandaged={bandaged} outline={outline} hp={P.Health.Current:0.0} open={P.Condition.OpenCount} stacks={stacks}", "combat");
+
+        Remiris.Tuning.LiveTuning.Reset("health.breath_peak");
+        Remiris.Tuning.LiveTuning.Reset("health.breath_end");
+        P.Condition.ClearWounds();
+        P.Health.SetCurrent(25f);
+        await Frames(2);
+        P.Condition.DebugBeginExhale();
+        bool breath25 = P.Condition.LastPuffCount == 3
+                        && Mathf.Abs(P.Condition.LastPuffPeak - 0.42f) < 0.021f
+                        && P.Condition.LastPuffEnd >= 0.31f
+                        && P.Condition.LastPuffRise >= 0.11f
+                        && P.Condition.LastPuffHeight > Constants.CapsuleHeight
+                        && P.Condition.LastPuffForward > Constants.CapsuleRadius
+                        && P.Condition.LastPuffGap >= 0.04f
+                        && Mathf.IsEqualApprox(Constants.HealthBreathLift, 0.30f)
+                        && Mathf.IsEqualApprox(Constants.HealthBreathRiseCap, 0.30f);
+        P.Health.SetCurrent(15f);
+        P.Condition.DebugBeginExhale();
+        bool breath15 = Mathf.Abs(P.Condition.LastPuffPeak - 0.45f) < 0.021f && P.Condition.LastPuffCount == 3;
+        P.Health.SetCurrent(1f);
+        P.Condition.DebugBeginExhale();
+        bool breath1 = Mathf.Abs(P.Condition.LastPuffPeak - 0.45f) < 0.021f && P.Condition.LastPuffCount == 3;
+        P.Condition.ClearWounds();
+        P.Health.SetCurrent(40f);
+        var closed = P.Condition.OpenWound(P.GlobalPosition + new Vector3(0.28f, 1.05f, 0.2f));
+        var spare = P.Condition.OpenWound(P.GlobalPosition + new Vector3(-0.32f, 1.1f, -0.1f));
+        P.ApplyRamiriHeal(P.GlobalPosition + new Vector3(0.28f, 1.05f, 0.2f));
+        bool closing = P.Condition.FadingCount == 1 && P.Condition.Open.Contains(spare) && !P.Condition.Open.Contains(closed);
+        await Frames(36);
+        bool bare = P.Condition.FadingCount == 0 && P.Condition.Open.Contains(spare) && spare.Tear != null && spare.Tear.Visible;
+        Check(breath25 && breath15 && breath1 && closing && bare,
+            "v7.5 S4 Breath rises in front of the face as three soft sprites, and a ramiri heal leaves bare coat",
+            $"p25={breath25} peak={P.Condition.LastPuffPeak:0.00} h={P.Condition.LastPuffHeight:0.00} fwd={P.Condition.LastPuffForward:0.00} gap={P.Condition.LastPuffGap:0.00} p15={breath15} p1={breath1} fade={closing}/{bare}", "combat");
     }
 }

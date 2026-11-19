@@ -35,6 +35,7 @@ public partial class ScreenshotDirector
         DirAccess.MakeDirRecursiveAbsolute("/opt/cursor/artifacts");
         room.SetZones(true);
         SaveBay("ta1_bay_topdown_v3.png");
+        SaveBay("ta1_bay_topdown_v5.png");
         room.SetZones(false);
         await Frames(2);
         SaveBay("ta1_bay_topdown_zones_off_v3.png");
@@ -57,6 +58,7 @@ public partial class ScreenshotDirector
         cam.LookAt(TestRoom.BayOrigin + new Vector3(12f, 8f, 1f), Vector3.Up);
         await Frames(2);
         SaveBay("ta1_bay_boundary_v4.png");
+        SaveBay("ta1_bay_boundary_v5.png");
         if (vis != null) vis.Visible = true;
         cam.Projection = Camera3D.ProjectionType.Orthogonal;
         cam.Size = 48f;
@@ -69,6 +71,7 @@ public partial class ScreenshotDirector
         await Frames(4);
         SaveBay("ta1_bay_side_v4.png");
         SaveBay("ta1_bay_side_n6b.png");
+        SaveBay("ta1_bay_side_v5.png");
         if (bay != null)
         {
             var hidden = new System.Collections.Generic.List<Node3D>();

@@ -73,6 +73,14 @@ public partial class BodyCondition : Node
     public int OpenCount => _open.Count;
     public int BreathPuffs { get; private set; }
     public int LivePuffs => _puffs.Count;
+    public int FadingCount => _fading.Count;
+    public int LastPuffCount { get; private set; }
+    public float LastPuffPeak { get; private set; }
+    public float LastPuffEnd { get; private set; }
+    public float LastPuffRise { get; private set; }
+    public float LastPuffHeight { get; private set; }
+    public float LastPuffForward { get; private set; }
+    public float LastPuffGap { get; private set; }
     public float BreathClock => _breathT;
     public int RamiriHeals { get; private set; }
     public int BandageApplies { get; private set; }
@@ -121,14 +129,14 @@ public partial class BodyCondition : Node
             Tear = Marker("Tear" + slot.Slot, new BoxMesh { Size = new Vector3(0.16f, 0.07f, 0.10f) }, new Color(0.42f, 0.2f, 0.14f)),
             Stain = Marker("Blood" + slot.Slot, new BoxMesh { Size = new Vector3(0.14f, 0.035f, 0.09f) }, new Color(0.62f, 0.04f, 0.05f)),
             Wrap = Marker("Wrap" + slot.Slot, new CylinderMesh { TopRadius = 0.062f, BottomRadius = 0.062f, Height = 0.15f }, new Color(0.91f, 0.886f, 0.831f)),
-            Rim = Marker("Rim" + slot.Slot, new TorusMesh { InnerRadius = 0.058f, OuterRadius = 0.078f, Rings = 6, RingSegments = 10 }, new Color(0.16f, 0.12f, 0.09f)),
+            Rim = Marker("Rim" + slot.Slot, new BoxMesh { Size = new Vector3(0.148f, 0.008f, 0.016f) }, new Color(0.08f, 0.05f, 0.04f)),
         };
+        if (w.Wrap.MaterialOverride is StandardMaterial3D wrapMat)
+            wrapMat.Transparency = BaseMaterial3D.TransparencyEnum.Disabled;
         Place(w);
         if (slot.Slot is Slot.Forearm or Slot.UpperArm or Slot.Sleeve)
-        {
             w.Wrap.Rotation = new Vector3(0f, 0f, Mathf.Pi / 2f);
-            w.Rim.Rotation = w.Wrap.Rotation;
-        }
+        BuildOutline(w);
         w.Stain.Visible = false;
         w.Wrap.Visible = false;
         _open.Add(w);
@@ -256,10 +264,15 @@ public partial class BodyCondition : Node
             var w = _fading[i];
             w.Fade += fadeStep;
             float a = 1f - Mathf.Clamp(w.Fade, 0f, 1f);
+            float s = Mathf.Max(0.001f, a);
             Tint(w.Tear, new Color(0.35f, 0.22f, 0.16f, a));
             Tint(w.Stain, new Color(0.55f, 0.05f, 0.06f, a));
             Tint(w.Wrap, new Color(0.91f, 0.886f, 0.831f, a));
-            Tint(w.Rim, new Color(0.16f, 0.13f, 0.11f, a));
+            Tint(w.Rim, new Color(0.10f, 0.07f, 0.05f, a));
+            if (w.Tear != null) w.Tear.Scale = Vector3.One * s;
+            if (w.Stain != null) w.Stain.Scale = Vector3.One * s;
+            if (w.Wrap != null) w.Wrap.Scale = Vector3.One * s;
+            if (w.Rim != null) w.Rim.Scale = Vector3.One * s;
             if (w.Fade >= 1f) { FreeWound(w); _fading.RemoveAt(i); }
         }
 
@@ -333,8 +346,23 @@ public partial class BodyCondition : Node
         w.Tear.Position += outDir * 0.04f;
         w.Stain.Position += Vector3.Up * 0.03f;
         w.Wrap.Position += Vector3.Up * 0.04f;
-        w.Rim.Position = w.Wrap.Position;
         w.Rim.Visible = false;
+    }
+
+    void BuildOutline(Wound w)
+    {
+        if (w.Rim == null || w.Wrap == null) return;
+        var radial = new Vector3(w.LocalPoint.X, 0f, w.LocalPoint.Z);
+        var outDir = radial.LengthSquared() > 0.0001f ? radial.Normalized() : Vector3.Forward;
+        w.Rim.Mesh = new QuadMesh { Size = new Vector2(0.15f, 0.17f) };
+        w.Rim.Position = w.Wrap.Position + outDir * 0.07f;
+        w.Rim.Basis = Basis.LookingAt(outDir, Vector3.Up);
+        w.Wrap.Position += outDir * 0.12f;
+        if (w.Rim.MaterialOverride is StandardMaterial3D rim)
+        {
+            rim.CullMode = BaseMaterial3D.CullModeEnum.Disabled;
+            rim.Transparency = BaseMaterial3D.TransparencyEnum.Alpha;
+        }
     }
 
     MeshInstance3D Marker(string name, Mesh mesh, Color color)
@@ -446,40 +474,65 @@ public partial class BodyCondition : Node
     {
         if (_body == null) return;
         BreathPuffs++;
-        float t = Mathf.Clamp((0.35f - frac) / 0.34f, 0f, 1f);
-        int count = Mathf.RoundToInt(Mathf.Lerp(Constants.HealthBreathSprites, Constants.HealthBreathSpritesDown, t));
-        float end = Mathf.Lerp(LiveTuning.Get("health.breath_end", Constants.HealthBreathEnd), Constants.HealthBreathEndDown, t);
-        float peak = Mathf.Lerp(LiveTuning.Get("health.breath_peak", Constants.HealthBreathPeak), Constants.HealthBreathPeakDown, t);
-        float life = Mathf.Lerp(Constants.HealthBreathLife, Constants.HealthBreathLifeDown, t);
-        float forward = Mathf.Lerp(LiveTuning.Get("health.breath_forward", Constants.HealthBreathForward), Constants.HealthBreathForwardDown, t);
+        float end = Mathf.Lerp(LiveTuning.Get("health.breath_end", Constants.HealthBreathEnd), Constants.HealthBreathEndDown, 0f);
+        float peak = BreathPeak(frac);
+        float life = Mathf.Lerp(Constants.HealthBreathLife, Constants.HealthBreathLifeDown, Mathf.Clamp((0.35f - frac) / 0.34f, 0f, 1f));
+        float forward = Mathf.Lerp(LiveTuning.Get("health.breath_forward", Constants.HealthBreathForward), Constants.HealthBreathForwardDown, Mathf.Clamp((0.35f - frac) / 0.34f, 0f, 1f));
         float start = LiveTuning.Get("health.breath_start", Constants.HealthBreathStart);
+        int count = Mathf.RoundToInt(Constants.HealthBreathSprites);
         var fwd = -_body.GlobalBasis.Z; fwd.Y = 0f;
         if (fwd.LengthSquared() < 0.0001f) fwd = Vector3.Forward;
         fwd = fwd.Normalized();
         var side = fwd.Cross(Vector3.Up);
-        float up = Constants.HealthBreathHeadUp * (Constants.CapsuleHeight / 1.2f);
+        float up = Constants.HealthBreathHeadUp * (Constants.CapsuleHeight / 1.2f) + Constants.HealthBreathAbove;
         var mouth = _body.GlobalPosition + Vector3.Up * up + fwd * (Constants.CapsuleRadius + Constants.HealthBreathMouth);
         var inherit = _body is CharacterBody3D body ? body.Velocity * Constants.HealthBreathInherit : Vector3.Zero;
         var host = _body.GetParent() ?? _body;
         var rng = new RandomNumberGenerator();
         rng.Randomize();
         float span = 0.25f;
+        float gap = 99f;
+        var placed = new System.Collections.Generic.List<Vector3>();
         for (int i = 0; i < count; i++)
         {
-            var jitter = new Vector3(rng.RandfRange(-1f, 1f), rng.RandfRange(-1f, 1f), rng.RandfRange(-1f, 1f));
-            if (jitter.LengthSquared() > 0.0001f) jitter = jitter.Normalized() * rng.RandfRange(0f, Constants.HealthBreathJitter);
+            float lane = (i - (count - 1) * 0.5f) * Constants.HealthBreathLane;
+            float lateral = rng.RandfRange(-Constants.HealthBreathSpread, Constants.HealthBreathSpread);
+            float wide = rng.RandfRange(0.72f, 1.15f);
+            float tall = rng.RandfRange(0.68f, 1.25f);
             var mesh = new MeshInstance3D
             {
                 Name = "BreathSprite",
-                Mesh = new QuadMesh { Size = Vector2.One },
+                Mesh = new QuadMesh { Size = new Vector2(wide, tall) },
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
                 MaterialOverride = PuffMaterial(rng.Randi() % 4, peak),
+                RotationDegrees = new Vector3(0f, rng.RandfRange(-40f, 40f), rng.RandfRange(-35f, 35f)),
             };
             host.AddChild(mesh);
-            mesh.GlobalPosition = mouth + jitter;
-            var vel = fwd * forward + Vector3.Up * Constants.HealthBreathDrop + side * rng.RandfRange(-0.04f, 0.04f) + inherit;
+            mesh.GlobalPosition = mouth + side * (lane + lateral) + Vector3.Up * rng.RandfRange(-0.01f, 0.02f);
+            var vel = fwd * forward + Vector3.Up * Constants.HealthBreathRise + side * lateral * 0.35f + inherit;
             _puffs.Add(new Puff { Mesh = mesh, Vel = vel, Life = life, Start = start, End = end, Peak = peak, Spin = Mathf.DegToRad(rng.RandfRange(-25f, 25f)), Age = -i * (span / Mathf.Max(1, count)) });
+            foreach (var prev in placed)
+                gap = Mathf.Min(gap, mesh.GlobalPosition.DistanceTo(prev));
+            placed.Add(mesh.GlobalPosition);
         }
+        var fromBody = mouth - _body.GlobalPosition;
+        LastPuffCount = count;
+        LastPuffPeak = peak;
+        LastPuffEnd = end;
+        LastPuffRise = Constants.HealthBreathRise;
+        LastPuffHeight = fromBody.Y;
+        LastPuffForward = fromBody.Dot(fwd);
+        LastPuffGap = count < 2 ? Constants.HealthBreathLane : gap;
+    }
+
+    /// <summary>0.42 from 35% through 25% HP, then 0.45 at 15% and at 1 HP.</summary>
+    public static float BreathPeak(float frac)
+    {
+        float hi = LiveTuning.Get("health.breath_peak", Constants.HealthBreathPeak);
+        float lo = Constants.HealthBreathPeakDown;
+        if (frac >= 0.25f) return hi;
+        if (frac <= 0.15f) return lo;
+        return Mathf.Lerp(lo, hi, (frac - 0.15f) / 0.10f);
     }
 
     bool CastingOverHead()

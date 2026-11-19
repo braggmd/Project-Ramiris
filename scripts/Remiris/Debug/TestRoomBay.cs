@@ -81,13 +81,13 @@ public partial class TestRoom
         RunWall("WallRun8", BayWallRun8, 40f, "RUN 8.0", false);
         root.AddChild(Box("Ledge4", new Vector3(4f, 0.4f, 3f), At(50f, BayLedge4, 22f), stone));
         root.AddChild(Box("Ledge8", new Vector3(4f, 0.4f, 3f), At(58f, BayLedge8, 22f), stone));
-        Tag("LEDGE 4", At(50f, BayLedge4 + 1.4f, 24f));
-        Tag("LEDGE 8", At(58f, BayLedge8 + 1.4f, 24f));
+        Tag("LEDGE 4", At(50f, 1.2f, 46f));
+        Tag("LEDGE 8", At(58f, 6.2f, 46f));
         Stair(root, "Exit8West", 2f, 24f, 8, 1f, stone);
         Stair(root, "Exit8East", 102f, 24f, 8, -1f, stone);
         Stair(root, "ExitHigh", 40f, 46f, 12, 0f, stone);
-        Tag("EXIT 8 WEST", At(2f, 10f, 20f));
-        Tag("EXIT 8 EAST", At(98f, 10f, 20f));
+        Tag("EXIT 8 WEST", At(2f, 20f, 4f));
+        Tag("EXIT 8 EAST", At(98f, 10f, 46f));
         Tag("HIGH EXIT", At(40f, 14f, 42f));
 
         root.AddChild(Box("KidStep06", new Vector3(3f, 0.6f, 2f), At(8f, 0.3f, 44f), stone));
@@ -155,9 +155,11 @@ public partial class TestRoom
         root.AddChild(hook);
         root.AddChild(perch);
         root.AddChild(ZoneBox("CraneZone", new Vector3(10f, 14.5f, 18f), At(80f, 7.25f, 24.5f), new Color(0.85f, 0.55f, 0.15f, 0.28f)));
-        Tag("Z2", At(86f, 14f, 34f));
-        Tag("PERCH 12", At(86f, 14f, 18f));
+        Tag("Z2", At(86f, 18f, 46f));
+        Tag("PERCH 12", At(86f, 11f, 4f));
         Tag("CRANE 14.5", At(86f, 15.2f, 28f));
+        Tag("NO LANDING", At(80f, 0.6f, 24.5f), true);
+        Tag("TOWER", At(70f, BayTower + 2f, 4f));
 
         AddPad(root, "PadA", At(25f, 0.08f, 36f), padMat);
         AddPad(root, "PadB", At(80f, 0.08f, 28f), padMat);

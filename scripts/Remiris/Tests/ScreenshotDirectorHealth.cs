@@ -141,6 +141,18 @@ public partial class ScreenshotDirector
         await HealthFrame(50f, "s4_health_50_v4.png", wound: true, fullEdge: false);
         await HealthFrame(25f, "s4_health_25_v4.png", wound: true, fullEdge: false);
         await BreathSet(25f, "s4_health_breath_25");
+        var sideHome = side.GlobalPosition;
+        var sideRot = side.GlobalRotation;
+        side.GlobalPosition = new Vector3(2.6f, 1.75f, 0.05f);
+        side.LookAt(new Vector3(0f, 1.6f, 0.15f), Vector3.Up);
+        P.Movement.Teleport(new Vector3(0f, 0.05f, 0f), 0.4f);
+        P.Health.SetCurrent(25f);
+        for (int i = 0; i < 8; i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+        P.Condition.DebugBeginExhale();
+        for (int i = 0; i < 24; i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+        SaveShot("s4_health_breath_25_side.png");
+        side.GlobalPosition = sideHome;
+        side.GlobalRotation = sideRot;
         await HealthFrame(1f, "s4_health_near0_v4.png", wound: true, fullEdge: true);
         await BreathSet(1f, "s4_health_breath_1");
         P.Movement.Teleport(new Vector3(0f, 0.05f, 0f), 0.4f);
@@ -152,7 +164,7 @@ public partial class ScreenshotDirector
         await Frames(8);
         SaveShot("s4_health_heal_before_v5.png");
         P.ApplyRamiriHeal(P.GlobalPosition + new Vector3(0.28f, 1.05f, 0.2f));
-        await Frames(8);
+        await Frames(70);
         SaveShot("s4_health_heal_after_v5.png");
         GD.Print($"[health-shot] heal open={P.Condition.OpenCount} hp={P.Health.Current:0}");
         P.Movement.Teleport(new Vector3(0f, 0.05f, 0f), 0.4f);
