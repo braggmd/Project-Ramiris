@@ -456,7 +456,11 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
                 Sense.Awareness = Mathf.Max(Sense.Awareness, 0.5f); break;
             case AiState.Circle: _cooldown = _cooldown > 0f ? _cooldown : _rng.RandfRange(Def.CooldownMin, Def.CooldownMax) * 0.6f; _circleDir = _rng.Randf() < 0.5f ? -1 : 1; break;
             case AiState.Approach: _t = 2.0f; break;
-            case AiState.Windup: _t = Def.WindupTime; Windups++; break;
+            case AiState.Windup:
+                _t = Def.WindupTime; Windups++;
+                if (from != AiState.Windup && Kind == ThrallKind.PackHunter)
+                    Remiris.Audio.AiSfx.Play("pack", "tell");
+                break;
             case AiState.Strike: _t = Def.StrikeTime; _hitDone = false; Attacks++; break;
             case AiState.Recover: _t = Def.RecoverTime; _cooldown = _rng.RandfRange(Def.CooldownMin, Def.CooldownMax); break;
             case AiState.GiveUp: _wp = NearestWp(); Sense.Awareness = 0f; break;

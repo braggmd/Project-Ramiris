@@ -111,6 +111,26 @@ public partial class CoreLoopTest
         Check(bands && hunt && delay && silent,
             "v7.5 N1 Morale is Reckless, Steady, Defensive, Broken. Only Gym-Wild hunts civilians. Despawn delay is 5 s. Audio stays a silent hook",
             $"bands={bands} hunt={hunt} delay={Remiris.Tuning.LiveTuning.Get("ai.despawn_delay"):0.0} silent={silent}", "ai");
+
+        var hunter = EnemyAI.Spawn(_main, "thrall_pack", P.GlobalPosition + new Vector3(5f, 0.05f, 3f), 0f);
+        await Frames(2);
+        int tell0 = AudioHooks.Count("ai.sfx.pack.tell");
+        LiveBrain.Command(hunter, "duel");
+        bool toldPack = AudioHooks.Count("ai.sfx.pack.tell") == tell0 + 1;
+        int tell1 = AudioHooks.Count("ai.sfx.pack.tell");
+        hunter.Enter(AiState.Windup);
+        bool pounce = hunter.Kind == EnemyAI.ThrallKind.PackHunter && hunter.State == AiState.Windup
+                      && AudioHooks.Count("ai.sfx.pack.tell") == tell1 + 1;
+        var basic = EnemyAI.Spawn(_main, "thrall", P.GlobalPosition + new Vector3(7f, 0.05f, 3f), 0f);
+        await Frames(1);
+        int tell2 = AudioHooks.Count("ai.sfx.pack.tell");
+        basic.Enter(AiState.Windup);
+        bool notBasic = AudioHooks.Count("ai.sfx.pack.tell") == tell2;
+        hunter.QueueFree();
+        basic.QueueFree();
+        Check(toldPack && pounce && notBasic,
+            "v7.5 N6 ai.sfx.pack.tell fires on a Pack Hunter duel order and on the pounce windup",
+            $"duel={toldPack} pounce={pounce} basic={notBasic} count={AudioHooks.Count("ai.sfx.pack.tell")}", "ai");
         await Frames(1);
     }
 
