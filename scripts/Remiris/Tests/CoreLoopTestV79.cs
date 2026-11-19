@@ -132,26 +132,31 @@ public partial class CoreLoopTest
             $"tying={tying} bandaged={bandaged} outline={outline} hp={P.Health.Current:0.0} open={P.Condition.OpenCount} stacks={stacks}", "combat");
 
         Remiris.Tuning.LiveTuning.Reset("health.breath_peak");
+        Remiris.Tuning.LiveTuning.Reset("health.breath_peak_down");
         Remiris.Tuning.LiveTuning.Reset("health.breath_end");
         P.Condition.ClearWounds();
         P.Health.SetCurrent(25f);
         await Frames(2);
         P.Condition.DebugBeginExhale();
+        float ahead = P.Condition.LastPuffForward - Constants.CapsuleRadius;
         bool breath25 = P.Condition.LastPuffCount == 3
                         && Mathf.Abs(P.Condition.LastPuffPeak - 0.42f) < 0.021f
                         && P.Condition.LastPuffEnd >= 0.31f
                         && P.Condition.LastPuffRise >= 0.11f
-                        && P.Condition.LastPuffHeight > Constants.CapsuleHeight
-                        && P.Condition.LastPuffForward > Constants.CapsuleRadius
+                        && P.Condition.LastPuffHeight < Constants.CapsuleHeight
+                        && P.Condition.LastPuffHeight > Constants.CapsuleHeight - 0.16f
+                        && ahead >= 0.10f && ahead <= 0.15f
                         && P.Condition.LastPuffGap >= 0.04f
+                        && P.Condition.LastPuffStretch >= 1.8f
                         && Mathf.IsEqualApprox(Constants.HealthBreathLift, 0.30f)
                         && Mathf.IsEqualApprox(Constants.HealthBreathRiseCap, 0.30f);
         P.Health.SetCurrent(15f);
         P.Condition.DebugBeginExhale();
-        bool breath15 = Mathf.Abs(P.Condition.LastPuffPeak - 0.45f) < 0.021f && P.Condition.LastPuffCount == 3;
+        float midPeak = P.Condition.LastPuffPeak;
+        bool breath15 = midPeak > 0.50f && P.Condition.LastPuffCount == 3;
         P.Health.SetCurrent(1f);
         P.Condition.DebugBeginExhale();
-        bool breath1 = Mathf.Abs(P.Condition.LastPuffPeak - 0.45f) < 0.021f && P.Condition.LastPuffCount == 3;
+        bool breath1 = P.Condition.LastPuffPeak > 0.50f && P.Condition.LastPuffPeak > 0.42f && P.Condition.LastPuffCount == 3;
         P.Condition.ClearWounds();
         P.Health.SetCurrent(40f);
         var closed = P.Condition.OpenWound(P.GlobalPosition + new Vector3(0.28f, 1.05f, 0.2f));
@@ -162,6 +167,59 @@ public partial class CoreLoopTest
         bool bare = P.Condition.FadingCount == 0 && P.Condition.Open.Contains(spare) && spare.Tear != null && spare.Tear.Visible;
         Check(breath25 && breath15 && breath1 && closing && bare,
             "v7.5 S4 Breath rises in front of the face as three soft sprites, and a ramiri heal leaves bare coat",
-            $"p25={breath25} peak={P.Condition.LastPuffPeak:0.00} h={P.Condition.LastPuffHeight:0.00} fwd={P.Condition.LastPuffForward:0.00} gap={P.Condition.LastPuffGap:0.00} p15={breath15} p1={breath1} fade={closing}/{bare}", "combat");
+            $"p25={breath25} peak={P.Condition.LastPuffPeak:0.00} h={P.Condition.LastPuffHeight:0.00} ahead={ahead:0.00} gap={P.Condition.LastPuffGap:0.00} stretch={P.Condition.LastPuffStretch:0.00} p15={breath15} p1={breath1} fade={closing}/{bare}", "combat");
+    }
+
+    async Task V79BreathContrast()
+    {
+        var sky = new Color(0.93f, 0.94f, 0.95f);
+        var floor = new Color(1f, 1f, 1f);
+        var sideSky = await BreathRead(new Vector3(2.7f, 1.55f, 0.05f), new Vector3(0f, 1.4f, 0f), 25f, sky);
+        var sideFloor = await BreathRead(new Vector3(2.7f, 1.55f, 0.05f), new Vector3(0f, 1.4f, 0f), 25f, floor);
+        var front25Sky = await BreathRead(new Vector3(0f, 1.55f, -2.7f), new Vector3(0f, 1.4f, 0f), 25f, sky);
+        var front25Floor = await BreathRead(new Vector3(0f, 1.55f, -2.7f), new Vector3(0f, 1.4f, 0f), 25f, floor);
+        var front1Sky = await BreathRead(new Vector3(0f, 1.55f, -2.7f), new Vector3(0f, 1.4f, 0f), 1f, sky);
+        var front1Floor = await BreathRead(new Vector3(0f, 1.55f, -2.7f), new Vector3(0f, 1.4f, 0f), 1f, floor);
+        bool Pass(BreathContrast.Score s, bool wantOverlap) =>
+            s.ClearancePx >= 15 && s.Outside >= 0.40f && s.MaxContrast >= BreathContrast.MinContrast && s.Pixels >= 15
+            && (!wantOverlap || s.Overlap >= 0.10f);
+        bool ok = Pass(sideSky, false) && Pass(sideFloor, false)
+                  && Pass(front25Sky, true) && Pass(front25Floor, true)
+                  && Pass(front1Sky, true) && Pass(front1Floor, true);
+        string Line(string name, BreathContrast.Score s) =>
+            $"{name} c={s.MaxContrast:0.00} clear={s.ClearancePx}px out={s.Outside:0.00} over={s.Overlap:0.00} n={s.Pixels}";
+        Check(ok,
+            "v7.5 S4 The breath clears the crown by 15 px with 40 percent outside the body, on sky and on white",
+            Line("side25-sky", sideSky) + " | " + Line("side25-floor", sideFloor) + " | "
+            + Line("front25-sky", front25Sky) + " | " + Line("front25-floor", front25Floor) + " | "
+            + Line("front1-sky", front1Sky) + " | " + Line("front1-floor", front1Floor), "combat");
+        await RestoreAfterBreathRead();
+    }
+
+    async Task<BreathContrast.Score> BreathRead(Vector3 at, Vector3 look, float hp, Color background)
+    {
+        var cam = new Camera3D { Current = true, Fov = 70f };
+        _main.AddChild(cam);
+        cam.GlobalPosition = at;
+        cam.LookAt(look, Vector3.Up);
+        P.Movement.Teleport(new Vector3(0f, 0.05f, 0f), 0f);
+        P.Health.SetCurrent(hp);
+        await Frames(2);
+        cam.MakeCurrent();
+        P.Condition.DebugBeginExhale();
+        await Frames(24);
+        cam.MakeCurrent();
+        var score = BreathContrast.Measure(cam, P, background, P.Condition.BreathBits(), BodyCondition.BreathMask());
+        cam.QueueFree();
+        return score;
+    }
+
+    async Task RestoreAfterBreathRead()
+    {
+        P.RespawnAt(new Vector3(0f, 0.05f, 20f), 0f);
+        P.Condition.ClearWounds();
+        P.Cam?.Camera?.MakeCurrent();
+        ReleaseAll();
+        await Frames(10);
     }
 }

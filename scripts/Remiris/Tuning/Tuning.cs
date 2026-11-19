@@ -213,7 +213,8 @@ public static partial class LiveTuning
         Add("health.breath_down", "Health", "Breath at 1 HP", "s", Constants.HealthBreathDown, 0.3f, 6f, 0.1f, "PROTOTYPE.");
         Add("health.breath_start", "Health", "Puff start size", "m", Constants.HealthBreathStart, 0.02f, 0.3f, 0.01f, "PROTOTYPE.");
         Add("health.breath_end", "Health", "Puff end size", "m", Constants.HealthBreathEnd, 0.05f, 0.8f, 0.01f, "PROTOTYPE. At 35% HP.");
-        Add("health.breath_peak", "Health", "Puff peak opacity", "", Constants.HealthBreathPeak, 0.05f, 0.5f, 0.01f, "PROTOTYPE. At 35% HP.");
+        Add("health.breath_peak", "Health", "Puff peak opacity", "", Constants.HealthBreathPeak, 0.05f, 0.7f, 0.01f, "PROTOTYPE. At 35% HP. Stays under the 1 HP peak.");
+        Add("health.breath_peak_down", "Health", "Puff peak at 1 HP", "", Constants.HealthBreathPeakDown, 0.05f, 0.7f, 0.01f, "PROTOTYPE. At 15% and at 1 HP. Cool tint may need this nearer 0.6.");
         Add("health.breath_forward", "Health", "Puff drift", "m/s", Constants.HealthBreathForward, 0f, 2f, 0.05f, "PROTOTYPE. At 35% HP.");
         Add("health.edge_sat_min", "Health", "Edge saturation at empty", "", Constants.HealthEdgeSatMin, 0f, 1f, 0.05f, "PROTOTYPE.");
         Add("health.edge_inner_full", "Health", "Grey edge inner at gate", "", Constants.HealthEdgeInnerFull, 0.2f, 0.9f, 0.01f, "PROTOTYPE.");

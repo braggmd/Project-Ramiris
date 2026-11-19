@@ -23,7 +23,11 @@ public partial class CoreLoopTest
                     && menu.Buttons.ContainsKey("aiyieldspare") && menu.Buttons.ContainsKey("aiduel")
                     && menu.Buttons.ContainsKey("airally") && menu.Buttons.ContainsKey("aiburst");
         bool stubs = menu.Buttons["aip5"].Disabled && menu.Buttons["aip6"].Disabled && menu.Buttons["aip7"].Disabled
-                     && menu.Buttons["airecord"].Disabled && menu.Buttons["aiscrub"].Disabled;
+                     && menu.Buttons["airecord"].Disabled && menu.Buttons["aiscrub"].Disabled
+                     && menu.Buttons["airally"].Disabled && menu.Buttons["aiencircle"].Disabled
+                     && menu.Buttons["aifocus"].Disabled && menu.Buttons["airegroup"].Disabled
+                     && !menu.Buttons["aiduel"].Disabled && !menu.Buttons["aiflank"].Disabled
+                     && !menu.Buttons["aiburst"].Disabled && !menu.Buttons["airetreat"].Disabled;
         var foe = menu.SpawnEnemy("handler");
         YardActor.PlaceRoster(P.GetParent(), P);
         await Frames(3);

@@ -153,9 +153,23 @@ public partial class CoreLoopTest
                        && run6 != null && Mathf.IsEqualApprox(run6.Size.Y, 6f)
                        && p61 != null && Mathf.IsEqualApprox(p61.Size.Y, 6.1f);
         }
-        Check(labelsClear && rowClear,
+        bool FlatApart(Label3D a, Label3D b, float min)
+        {
+            if (a == null || b == null) return false;
+            return new Vector2(a.Position.X - b.Position.X, a.Position.Z - b.Position.Z).Length() > min;
+        }
+        var cover = FindLab("COVER 40");
+        var padLabel = FindLab("PAD 40");
+        var highExit = FindLab("HIGH EXIT");
+        var title = FindLab("TEST YARD  104 x 48");
+        bool titleClear = title != null;
+        if (titleClear && cfg != null)
+            foreach (var n in cfg.GetChildren())
+                if (n is Label3D other && other != title && !FlatApart(title, other, 5f)) titleClear = false;
+        bool topClear = FlatApart(west, cover, 8f) && FlatApart(padLabel, highExit, 8f) && titleClear;
+        Check(labelsClear && rowClear && topClear,
             "v7.5 TA-1 Side labels at 12, 8 and 4 m stay apart, and the wall-run row is outside the crane zone",
-            $"labels={labelsClear} metres={metres.Count} row={rowClear}", "debug");
+            $"labels={labelsClear} metres={metres.Count} row={rowClear} top={topClear}", "debug");
 
         bool moved = room.Select("movement");
         await Frames(2);

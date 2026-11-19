@@ -86,7 +86,7 @@ public partial class TestRoom
         Stair(root, "Exit8West", 2f, 24f, 8, 1f, stone);
         Stair(root, "Exit8East", 102f, 24f, 8, -1f, stone);
         Stair(root, "ExitHigh", 40f, 46f, 12, 0f, stone);
-        Tag("EXIT 8 WEST", At(2f, 20f, 4f));
+        Tag("EXIT 8 WEST", At(2f, 20f, 32f));
         Tag("EXIT 8 EAST", At(98f, 10f, 46f));
         Tag("HIGH EXIT", At(40f, 14f, 42f));
 
@@ -171,7 +171,7 @@ public partial class TestRoom
         AddPad(root, "Pad80", At(80f, 0.08f, 40f), padMat);
         AddPad(root, "Pad100", At(100f, 0.08f, 36f), padMat);
         Tag("PAD 25", At(27f, 2f, 38f), true);
-        Tag("PAD 40", At(40f, 2f, 38f), true);
+        Tag("PAD 40", At(46f, 2f, 20f), true);
         Tag("PAD IN", At(74f, 2f, 28f), true);
         Tag("PAD OUT", At(74f, 2f, 13f), true);
         Tag("PAD 80", At(82f, 2f, 42f), true);
@@ -191,7 +191,7 @@ public partial class TestRoom
         Tag("4", At(7f, 1.6f, 45.2f), true);
         Tag("8", At(11f, 1.6f, 45.2f), true);
         Tag("10 m", At(14.5f, 2.4f, 47.2f), true);
-        Tag("TEST YARD  104 x 48", At(52f, 3f, 16f), true);
+        Tag("TEST YARD  104 x 48", At(8f, 3f, 18f), true);
     }
 
     static void Stair(Node3D root, string name, float x, float z, int rise, float stepX, Material mat)

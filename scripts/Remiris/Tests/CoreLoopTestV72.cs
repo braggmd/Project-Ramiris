@@ -635,6 +635,7 @@ public partial class CoreLoopTest
         await V75Weight();
         await V75Soul();
         await V75Encounter();
+        await V79BreathContrast();
     }
 
     async Task V72DummyReset()

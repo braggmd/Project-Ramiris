@@ -229,4 +229,46 @@ public partial class ScreenshotDirector
         P.Condition.OpenWound(P.GlobalPosition + to * 0.7f + Vector3.Up * 1.15f + sideDir * 0.16f);
         P.Condition.OpenWound(P.GlobalPosition + to * 0.65f + Vector3.Up * 1.42f - sideDir * 0.1f);
     }
+
+    async Task BreathFramerShots()
+    {
+        DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
+        DisplayServer.WindowSetSize(new Vector2I(1280, 720));
+        GetWindow().Size = new Vector2I(1280, 720);
+        _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
+        AddChild(_main);
+        P = _main.GetNode<PlayerController>("Player");
+        P.HelpVisible = false;
+        if (P.Hud != null) P.Hud.Visible = false;
+        var light = new DirectionalLight3D { RotationDegrees = new Vector3(-50f, 30f, 0f), LightEnergy = 1.4f };
+        _main.AddChild(light);
+        _main.AddChild(new OmniLight3D { LightEnergy = 1.2f, OmniRange = 12f, Position = new Vector3(1.2f, 2.2f, 2.4f) });
+        var cam = new Camera3D { Current = true, Near = 0.05f, Far = 40f, Fov = 70f };
+        _main.AddChild(cam);
+        DirAccess.MakeDirRecursiveAbsolute("/opt/cursor/artifacts");
+        await BreathView(cam, new Vector3(2.7f, 1.55f, 0.05f), new Vector3(0f, 1.4f, 0f), 25f, "s4_health_breath_side_040.png");
+        await BreathView(cam, new Vector3(0f, 1.55f, -2.7f), new Vector3(0f, 1.4f, 0f), 25f, "s4_health_breath_front_25_040.png");
+        await BreathView(cam, new Vector3(0f, 1.55f, -2.7f), new Vector3(0f, 1.4f, 0f), 1f, "s4_health_breath_front_1_040.png");
+    }
+
+    async Task BreathView(Camera3D cam, Vector3 at, Vector3 look, float hp, string file)
+    {
+        cam.GlobalPosition = at;
+        cam.LookAt(look, Vector3.Up);
+        cam.MakeCurrent();
+        foreach (var n in _main.FindChildren("BreathSprite", "", true, false))
+            n.QueueFree();
+        foreach (var n in P.FindChildren("*", "MeshInstance3D", true, false))
+            if (n is MeshInstance3D ball && ball.Mesh is SphereMesh) ball.Visible = false;
+        P.Movement.Teleport(new Vector3(0f, 0.05f, 0f), 0f);
+        P.Health.SetCurrent(hp);
+        for (int i = 0; i < 8; i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+        cam.MakeCurrent();
+        P.Condition.DebugBeginExhale();
+        for (int i = 0; i < 24; i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+        foreach (var n in P.FindChildren("*", "", true, false))
+            if (n is MeshInstance3D ball && ball.Mesh is SphereMesh) ball.Visible = false;
+        SaveShot(file);
+        GD.Print($"[breath-shot] {file} live={P.Condition.LivePuffs}");
+    }
 }

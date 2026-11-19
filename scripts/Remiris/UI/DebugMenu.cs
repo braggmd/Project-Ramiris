@@ -29,6 +29,8 @@ public partial class DebugMenu : CanvasLayer
     ScrollContainer _scroll;
     Label _status;
     readonly Dictionary<string, Button> _buttons = new();
+    readonly List<Label3D> _hiddenWorldLabels = new();
+    bool _worldLabelsHidden;
     /// <summary>v6.2.10: upper middle-right (the marked F2 region on a 16:9 frame). Fractions, not a pixel lock.</summary>
     public const float RegionLeft = 0.45f, RegionTop = 0.11f, RegionRight = 0.72f, RegionBottom = 0.60f;
     public bool IsOpen => _panel != null && _panel.Visible;
@@ -44,8 +46,33 @@ public partial class DebugMenu : CanvasLayer
 
     public override void _Process(double delta)
     {
+        HideWorldLabels(IsOpen);
         if (!IsOpen || TuningPanel.Instance != null && TuningPanel.Instance.IsOpen) return;
         MenuScroll.Tick(_scroll, Input.GetJoyAxis(0, JoyAxis.RightY), (float)delta);
+    }
+
+    /// <summary>World labels draw through a menu. Hide them while F2 is open, then put back the ones that were showing.</summary>
+    void HideWorldLabels(bool hide)
+    {
+        if (hide == _worldLabelsHidden) return;
+        _worldLabelsHidden = hide;
+        if (hide)
+        {
+            var root = GetTree()?.Root;
+            if (root == null) return;
+            foreach (var n in root.FindChildren("*", "Label3D", true, false))
+                if (n is Label3D lab && lab.Visible)
+                {
+                    lab.Visible = false;
+                    _hiddenWorldLabels.Add(lab);
+                }
+        }
+        else
+        {
+            foreach (var lab in _hiddenWorldLabels)
+                if (GodotObject.IsInstanceValid(lab)) lab.Visible = true;
+            _hiddenWorldLabels.Clear();
+        }
     }
     /// <summary>The level the player lives in (main.tscn / plaza root), also when a test harness hosts it.</summary>
     Node LevelRoot => _p?.Owner ?? _p?.GetParent() ?? GetTree().CurrentScene;
@@ -55,7 +82,7 @@ public partial class DebugMenu : CanvasLayer
         Layer = 30;
         ProcessMode = ProcessModeEnum.Always;
         _panel = new PanelContainer { Visible = false, MouseFilter = Control.MouseFilterEnum.Stop, ClipContents = true };
-        var sb = new StyleBoxFlat { BgColor = new Color(0.04f, 0.04f, 0.07f, 0.9f), BorderColor = PolarityVisuals.SealGold };
+        var sb = new StyleBoxFlat { BgColor = new Color(0.04f, 0.04f, 0.07f, 1f), BorderColor = PolarityVisuals.SealGold };
         sb.SetBorderWidthAll(2); sb.SetContentMarginAll(10);
         _panel.AddThemeStyleboxOverride("panel", sb);
         _panel.AnchorLeft = RegionLeft; _panel.AnchorTop = RegionTop; _panel.AnchorRight = RegionRight; _panel.AnchorBottom = RegionBottom;
@@ -99,8 +126,12 @@ public partial class DebugMenu : CanvasLayer
             ("Retreat heal", () => ForceOrder("retreat"), "airetreat"));
         Row(vb, ("P5 (later)", () => { }, "aip5"), ("P6 (later)", () => { }, "aip6"), ("P7 (later)", () => { }, "aip7"),
             ("Record (after P6)", () => { }, "airecord"), ("Scrub (after P6)", () => { }, "aiscrub"));
-        foreach (var key in new[] { "aip5", "aip6", "aip7", "airecord", "aiscrub" })
-            if (_buttons.TryGetValue(key, out var stub)) stub.Disabled = true;
+        foreach (var key in new[] { "airally", "aiencircle", "aifocus", "airegroup", "aip5", "aip6", "aip7", "airecord", "aiscrub" })
+            if (_buttons.TryGetValue(key, out var stub))
+            {
+                stub.Disabled = true;
+                stub.Modulate = new Color(0.42f, 0.42f, 0.46f);
+            }
 
         Section(vb, "Testing");
         Row(vb, ("Debug Godmode", () => ToggleGodmode(), "godmode"), ("Refill", () => _p?.DebugRefill(), "refill"),
