@@ -141,6 +141,14 @@ public static class DebugSettings
     public static bool ZoneDebugDraw;
     /// <summary>v7.1 F2 option. World lines for the reticle, player look, movement, teleport landing, and the AI's last sight result. Off by default. Not a proof of AI behavior.</summary>
     public static bool SightLines;
+    /// <summary>v7.5 N7. Sight cones, live-brain tags, and yard tags stay off until F2 or the F5 overlay asks for them.</summary>
+    public static bool AiCones;
+    public static bool AiBrainLabels;
+    public static bool AiYardLabels;
+    public static bool AiAllCompact;
+    public static bool AiOff;
+    public static bool AiIgnorePlayer;
+    public static ulong AiFocusId;
     public static float TimeScale = 1f;
     /// <summary>v5.7 (Oriid) F2 > Child mode options: the kid casts powers (and reloads magazines). Off by default.</summary>
     public static bool KidHasPowers;
@@ -152,6 +160,8 @@ public static class DebugSettings
     public static void Reset()
     {
         GodMode = UnlimitedPowers = InfiniteStamina = InfiniteEmbodied = Noclip = ShowFps = ZoneDebugDraw = DebugHud = SightLines = false;
+        AiCones = AiBrainLabels = AiYardLabels = AiAllCompact = AiOff = AiIgnorePlayer = false;
+        AiFocusId = 0;
         KidHasPowers = KidAdultParkour = GodmodePreset = false;
         EmbodiedDurationOverride = 0f; TimeScale = 1f;
         Godot.Engine.TimeScale = 1.0;

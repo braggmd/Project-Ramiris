@@ -35,6 +35,7 @@ public partial class ScreenshotDirector : Node
         if (System.Array.IndexOf(args, "--cast") >= 0) { await CastIndicatorShot(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--bay") >= 0) { await BayShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--fight") >= 0) { await FightShot(); GetTree().Quit(); return; }
+        if (System.Array.IndexOf(args, "--ai") >= 0) { await AiMenuShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--origin") >= 0) { await OriginShot(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--frost") >= 0) { await FrostShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--aqua") >= 0) { await AquaShots(); GetTree().Quit(); return; }

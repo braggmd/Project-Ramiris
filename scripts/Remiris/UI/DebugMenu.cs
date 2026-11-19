@@ -70,6 +70,38 @@ public partial class DebugMenu : CanvasLayer
         title.AddThemeFontSizeOverride("font_size", 18); title.Modulate = PolarityVisuals.SealGold;
         vb.AddChild(title);
 
+        Section(vb, "AI");
+        Row(vb, ("AI overlay (F5)", () => Remiris.AI.AiDebugOverlay.Toggle(), "aioverlay"),
+            ("Cones: off", () => { DebugSettings.AiCones = !DebugSettings.AiCones; }, "aiconess"),
+            ("Brain labels: off", () => { DebugSettings.AiBrainLabels = !DebugSettings.AiBrainLabels; }, "aibrain"),
+            ("Yard labels: off", () => { DebugSettings.AiYardLabels = !DebugSettings.AiYardLabels; }, "aiyard"),
+            ("All compact: off", () => { DebugSettings.AiAllCompact = !DebugSettings.AiAllCompact; }, "aicompact"));
+        Row(vb, ("Live brain: on", () => SetLiveBrain(!Remiris.AI.LiveBrain.Enabled), "ailive"),
+            ("AI off", () => { DebugSettings.AiOff = !DebugSettings.AiOff; }, "aioff"),
+            ("Ignore player", () => { DebugSettings.AiIgnorePlayer = !DebugSettings.AiIgnorePlayer; }, "aiignore"),
+            ("Select nearest", () => SelectNearestEnemy(), "aiselect"));
+        Row(vb, ("Spawn Thrall", () => SpawnEnemy("thrall"), "thrall"),
+            ("Spawn Warden", () => SpawnEnemy("thrall_warden"), "warden"),
+            ("Spawn Pack Hunter", () => SpawnEnemy("thrall_pack"), "pack"),
+            ("Spawn Hulk", () => SpawnEnemy("thrall_hulk"), "hulk"));
+        Row(vb, ("Force morale", () => ForceMorale(), "aimorale"),
+            ("Force lapse", () => ForceLapse(), "ailapse"),
+            ("Yield spare", () => ForceYield(Remiris.AI.YieldChoice.Spare), "aiyieldspare"),
+            ("Yield disarm", () => ForceYield(Remiris.AI.YieldChoice.Disarm), "aiyielddisarm"),
+            ("Yield kill", () => ForceYield(Remiris.AI.YieldChoice.Kill), "aiyieldkill"));
+        Row(vb, ("Duel tell", () => ForceOrder("duel"), "aiduel"),
+            ("Flank", () => ForceOrder("flank"), "aiflank"),
+            ("Rally", () => ForceOrder("rally"), "airally"),
+            ("Encircle", () => ForceOrder("encircle"), "aiencircle"),
+            ("Focus", () => ForceOrder("focus"), "aifocus"),
+            ("Regroup", () => ForceOrder("regroup"), "airegroup"),
+            ("Harsh burst", () => ForceOrder("burst"), "aiburst"),
+            ("Retreat heal", () => ForceOrder("retreat"), "airetreat"));
+        Row(vb, ("P5 (later)", () => { }, "aip5"), ("P6 (later)", () => { }, "aip6"), ("P7 (later)", () => { }, "aip7"),
+            ("Record (after P6)", () => { }, "airecord"), ("Scrub (after P6)", () => { }, "aiscrub"));
+        foreach (var key in new[] { "aip5", "aip6", "aip7", "airecord", "aiscrub" })
+            if (_buttons.TryGetValue(key, out var stub)) stub.Disabled = true;
+
         Section(vb, "Testing");
         Row(vb, ("Debug Godmode", () => ToggleGodmode(), "godmode"), ("Refill", () => _p?.DebugRefill(), "refill"),
             ("Reset player", () => ResetPlayer(), "resetplayer"), ("Reset bots", () => ResetBots(), "resetbots"), ("Reset world", () => ResetWorld(), "resetworld"));
@@ -145,6 +177,16 @@ public partial class DebugMenu : CanvasLayer
         Mark("god", DebugSettings.GodMode); Mark("powers", DebugSettings.UnlimitedPowers); Mark("stamina", DebugSettings.InfiniteStamina);
         Mark("draw", DebugSettings.ZoneDebugDraw); Mark("sightlines", DebugSettings.SightLines); Mark("fps", DebugSettings.ShowFps); Mark("debughud", DebugSettings.DebugHud); Mark("noclip", DebugSettings.Noclip);
         if (_buttons.TryGetValue("sightlines", out var sl)) sl.Text = $"Sight lines: {(DebugSettings.SightLines ? "ON" : "off")}";
+        if (_buttons.TryGetValue("aiconess", out var cones)) cones.Text = $"Cones: {(DebugSettings.AiCones ? "ON" : "off")}";
+        if (_buttons.TryGetValue("aibrain", out var brain)) brain.Text = $"Brain labels: {(DebugSettings.AiBrainLabels ? "ON" : "off")}";
+        if (_buttons.TryGetValue("aiyard", out var yard)) yard.Text = $"Yard labels: {(DebugSettings.AiYardLabels ? "ON" : "off")}";
+        if (_buttons.TryGetValue("aicompact", out var compact)) compact.Text = $"All compact: {(DebugSettings.AiAllCompact ? "ON" : "off")}";
+        if (_buttons.TryGetValue("ailive", out var live)) live.Text = $"Live brain: {(Remiris.AI.LiveBrain.Enabled ? "on" : "off")}";
+        if (_buttons.TryGetValue("aioff", out var aioff)) aioff.Text = $"AI off: {(DebugSettings.AiOff ? "ON" : "off")}";
+        if (_buttons.TryGetValue("aiignore", out var ignore)) ignore.Text = $"Ignore player: {(DebugSettings.AiIgnorePlayer ? "ON" : "off")}";
+        Mark("aiconess", DebugSettings.AiCones); Mark("aibrain", DebugSettings.AiBrainLabels); Mark("aiyard", DebugSettings.AiYardLabels);
+        Mark("aicompact", DebugSettings.AiAllCompact); Mark("aioff", DebugSettings.AiOff); Mark("aiignore", DebugSettings.AiIgnorePlayer);
+        Mark("ailive", Remiris.AI.LiveBrain.Enabled); Mark("aioverlay", Remiris.AI.AiDebugOverlay.IsShown);
         Mark("embinf", DebugSettings.InfiniteEmbodied); Mark("hud", _p?.Hud != null && !_p.Hud.Visible);
         Mark("child", _p?.ChildMode ?? false); Mark("prologue", PrologueDirector.Instance?.Active ?? false);
         Mark("emb0", DebugSettings.EmbodiedDurationOverride <= 0f); Mark("emb5", DebugSettings.EmbodiedDurationOverride == 5f); Mark("emb30", DebugSettings.EmbodiedDurationOverride == 30f);
@@ -326,9 +368,76 @@ public partial class DebugMenu : CanvasLayer
         }
         var e = EnemyAI.Spawn(scene, defId, at, yaw);
         e.Target = _p;
+        DebugSettings.AiFocusId = (ulong)e.GetInstanceId();
         EnemiesSpawned++;
         _p.Post($"Spawned {e.Def.Name} ({(spawns.Count > 0 ? "spawn marker" : "in front of you")})");
         return e;
+    }
+
+    public EnemyAI FocusedEnemy()
+    {
+        if (DebugSettings.AiFocusId == 0) return null;
+        foreach (var n in GetTree().GetNodesInGroup("enemy"))
+            if (n is EnemyAI e && (ulong)e.GetInstanceId() == DebugSettings.AiFocusId) return e;
+        return null;
+    }
+
+    public void SelectNearestEnemy()
+    {
+        if (_p == null) return;
+        EnemyAI best = null;
+        float bd = 1e9f;
+        foreach (var n in GetTree().GetNodesInGroup("enemy"))
+            if (n is EnemyAI e && e.State != AiState.Dead)
+            {
+                float d = e.GlobalPosition.DistanceTo(_p.GlobalPosition);
+                if (d < bd) { bd = d; best = e; }
+            }
+        if (best != null) DebugSettings.AiFocusId = (ulong)best.GetInstanceId();
+    }
+
+    int _moraleStep;
+
+    public void ForceMorale()
+    {
+        var e = FocusedEnemy();
+        if (e == null || !Remiris.AI.LiveBrain.Enabled) return;
+        _moraleStep = (_moraleStep + 1) % 4;
+        (float seen, float own) = _moraleStep switch
+        {
+            0 => (1.4f, 1f),
+            1 => (1.0f, 1f),
+            2 => (0.7f, 1f),
+            _ => (0.2f, 1f),
+        };
+        Remiris.AI.LiveBrain.SetScare(e, seen, own, 0f);
+    }
+
+    public bool ForceLapse()
+    {
+        var e = FocusedEnemy();
+        if (e == null || !Remiris.AI.LiveBrain.Enabled) return false;
+        return Remiris.AI.LiveBrain.ForceLapse(e);
+    }
+
+    public bool ForceYield(Remiris.AI.YieldChoice choice)
+    {
+        var e = FocusedEnemy();
+        if (e == null || !Remiris.AI.LiveBrain.Enabled) return false;
+        return Remiris.AI.LiveBrain.Offer(e, choice);
+    }
+
+    public void SetLiveBrain(bool on)
+    {
+        Remiris.Tuning.LiveTuning.Set("ai.live_brain", on ? 1f : 0f, "menu");
+        _p?.Post($"Live brain {(on ? "on" : "off")}");
+    }
+
+    public void ForceOrder(string order)
+    {
+        var e = FocusedEnemy();
+        if (e == null || !Remiris.AI.LiveBrain.Enabled) return;
+        Remiris.AI.LiveBrain.Command(e, order);
     }
 
     public int ClearEnemies()

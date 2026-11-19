@@ -77,6 +77,8 @@ public static class LiveBrain
     public static bool Healing(Node body) => Of(body)?.Healing == true;
     public static float LostOf(Node body) => Of(body)?.LostFor ?? 0f;
     public static string TagOf(Node body) => Of(body)?.Tag?.Text ?? "";
+    public static bool TagDrawn(Node body) => Of(body)?.Tag?.Visible == true;
+    public static string OrderOf(Node body) => Of(body)?.Order ?? "";
     public static int Registered => _by.Count;
 
     public static void SetKid(Node body, bool kid)
@@ -99,6 +101,23 @@ public static class LiveBrain
         if (next != b.Band) Remiris.Audio.AiSfx.Play(b.Type, "morale");
         b.Band = next;
         Paint(b);
+        AiDecisionLog.Note(b.Type, "morale " + next);
+    }
+
+    public static bool ForceLapse(Node body)
+    {
+        if (!Enabled || body == null) return false;
+        var b = Bind(body);
+        string next = ControlLapse.Phase(b.Type, 99f);
+        if (next is not ("stall" or "scatter" or "rampage")) return false;
+        if (next != b.Lapse) Remiris.Audio.AiSfx.Play(b.Type, "lapse");
+        b.Lapse = next;
+        b.WasLapse = next;
+        b.LostFor = 99f;
+        b.ControllerGone = true;
+        Paint(b);
+        AiDecisionLog.Note(b.Type, "lapse " + next);
+        return true;
     }
 
     public static void DropController(Node body)
@@ -126,6 +145,7 @@ public static class LiveBrain
         Remiris.Audio.AiSfx.Play(b.Type, "yield");
         if (choice == YieldChoice.Kill) Kill(body);
         Paint(b);
+        AiDecisionLog.Note(b.Type, "yield " + choice);
         return true;
     }
 
@@ -151,6 +171,7 @@ public static class LiveBrain
             Remiris.Audio.AiSfx.Play(b.Type, "flank");
         }
         if (order == "burst" && harsh && adult && !vsKid && !b.Kid) b.ExtraSlots = 1;
+        AiDecisionLog.Note(b.Type, "order " + b.Order);
         if (order == "retreat")
         {
             b.Healing = b.Human && !b.Kid;
@@ -381,6 +402,7 @@ public static class LiveBrain
                 Modulate = new Color(0.95f, 0.9f, 0.7f),
             };
             n.AddChild(b.Tag);
+            b.Tag.Visible = false;
         }
         string text = b.Band.ToString().ToUpperInvariant();
         if (b.Yielded) text = "YIELD " + (b.Choice?.ToString().ToUpperInvariant() ?? "");
@@ -388,6 +410,12 @@ public static class LiveBrain
         else if (b.Order == "flank") text = "FLANK";
         else if (b.Lapse == "scatter") text = "SCATTER";
         else if (b.Lapse == "rampage") text = "RAMPAGE";
+        else if (b.Order is "rally" or "encircle" or "focus" or "regroup") text = b.Order.ToUpperInvariant();
+        bool focus = b.Body != null && Remiris.Shared.DebugSettings.AiFocusId == (ulong)b.Body.GetInstanceId();
+        bool shown = AiDebugOverlay.IsShown;
+        bool compact = shown && Remiris.Shared.DebugSettings.AiAllCompact && !focus;
+        if (compact) text = b.Type + " " + text;
         b.Tag.Text = text;
+        b.Tag.Visible = Remiris.Shared.DebugSettings.AiBrainLabels || shown && (focus || Remiris.Shared.DebugSettings.AiAllCompact);
     }
 }

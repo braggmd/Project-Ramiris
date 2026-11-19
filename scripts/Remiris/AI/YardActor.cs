@@ -108,7 +108,7 @@ public partial class YardActor : CharacterBody3D
             Position = new Vector3(0f, 0.9f, 0f),
             MaterialOverride = new StandardMaterial3D { AlbedoColor = col, Roughness = 0.7f },
         });
-        _tag = new Label3D { Position = new Vector3(0f, 2.1f, 0f), FontSize = 28, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, Text = Role.ToString() };
+        _tag = new Label3D { Position = new Vector3(0f, 2.1f, 0f), FontSize = 28, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, Text = Role.ToString(), Visible = false };
         AddChild(_tag);
     }
 
@@ -136,11 +136,22 @@ public partial class YardActor : CharacterBody3D
         }
     }
 
+    public bool TagDrawn => _tag != null && _tag.Visible;
+
     public override void _PhysicsProcess(double delta)
     {
+        ShowTag();
+        if (Remiris.Shared.DebugSettings.AiOff) { Velocity = Vector3.Zero; return; }
         if (LiveBrain.Enabled && LiveBrain.TryOwn(this, (float)delta))
             return;
         LegacyPhysics(delta);
+    }
+
+    void ShowTag()
+    {
+        if (_tag == null) return;
+        bool focus = Remiris.Shared.DebugSettings.AiFocusId == (ulong)GetInstanceId();
+        _tag.Visible = Remiris.Shared.DebugSettings.AiYardLabels || AiDebugOverlay.IsShown && focus;
     }
 
     /// <summary>LEGACY decision path. ai.live_brain off uses only this. TickFight is the old hostile choice.</summary>
@@ -155,7 +166,7 @@ public partial class YardActor : CharacterBody3D
             TokenGrid.Release(this);
             return;
         }
-        var player = _player;
+        var player = Remiris.Shared.DebugSettings.AiIgnorePlayer ? null : _player;
         float sight = LiveTuning.Get("yard.sight", Constants.YardSight);
         float dist = player == null ? 99f : GlobalPosition.DistanceTo(player.GlobalPosition);
         bool sees = player != null && dist <= sight

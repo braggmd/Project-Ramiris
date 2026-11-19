@@ -70,6 +70,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     public Vector3 Forward => new(-Mathf.Sin(_yaw), 0, -Mathf.Cos(_yaw));
     public Vector3 Eye => GlobalPosition + Vector3.Up * (Def.Height * 0.85f);
     public bool Telegraphing => State == AiState.Windup;
+    public bool ConeDrawn => _cone != null && _cone.Visible;
     public float Yaw => _yaw;
 
     float _yaw, _t, _cooldown, _staggerT, _searchLook;
@@ -145,7 +146,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         AddChild(_claw);
         _coneMat = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
             AlbedoColor = new Color(1f, 0.85f, 0.3f, 0.10f), CullMode = BaseMaterial3D.CullModeEnum.Disabled, NoDepthTest = false };
-        _cone = new MeshInstance3D { Mesh = BuildCone(def), MaterialOverride = _coneMat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+        _cone = new MeshInstance3D { Name = "SightCone", Mesh = BuildCone(def), MaterialOverride = _coneMat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Visible = false };
         _cone.Position = Vector3.Up * 0.07f;
         AddChild(_cone);
         _label = new Label3D { FontSize = 44, OutlineSize = 10, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, NoDepthTest = true, Position = Vector3.Up * (def.Height + 0.7f) };
@@ -506,8 +507,25 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     // ------------------------------------------------------------------ brain
     public override void _PhysicsProcess(double delta)
     {
-        if (LiveBrain.Enabled && LiveBrain.TryOwn(this, (float)delta))
+        if (Remiris.Shared.DebugSettings.AiOff)
+        {
+            _desired = Vector3.Zero;
+            _drive = true;
+            UpdateLook();
             return;
+        }
+        if (Remiris.Shared.DebugSettings.AiIgnorePlayer && Sense != null)
+        {
+            Sense.Sees = false;
+            Sense.Awareness = 0f;
+            if (State is AiState.Chase or AiState.Approach or AiState.Circle or AiState.Windup or AiState.Strike)
+                Enter(AiState.Idle);
+        }
+        if (LiveBrain.Enabled && LiveBrain.TryOwn(this, (float)delta))
+        {
+            UpdateLook();
+            return;
+        }
         LegacyPhysics(delta);
     }
 
@@ -946,7 +964,8 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
             _ => new Color(1f, 0.9f, 0.35f, 0.10f),
         };
         _coneMat.AlbedoColor = c;
-        _cone.Visible = State != AiState.Dead;
+        bool focus = Remiris.Shared.DebugSettings.AiFocusId == (ulong)GetInstanceId();
+        _cone.Visible = State != AiState.Dead && (Remiris.Shared.DebugSettings.AiCones || AiDebugOverlay.IsShown && focus);
         bool tele = State == AiState.Windup;
         _mat.EmissionEnabled = tele || State == AiState.Strike;
         _mat.Emission = new Color(1f, 0.1f, 0.05f);
