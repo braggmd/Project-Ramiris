@@ -189,7 +189,7 @@ public static class Constants
     public const float HealthBreathBelowCrown = 0.08f; // PROTOTYPE m. Mouth height, just under the crown.
     public const float HealthBreathSpread = 0.025f;    // PROTOTYPE m. Lateral scatter either side of the mouth.
     public const float HealthBreathLane = 0.11f;       // PROTOTYPE m. Center gap. Sprites stay apart without becoming one disc.
-    public const float HealthBreathStretch = 2.2f;     // PROTOTYPE. Long axis over the short axis, along the drift.
+    public const float HealthBreathStretch = 2.8f;     // PROTOTYPE. Long axis over the short axis, along the drift.
     public const float HealthBreathComposite = 0.70f;  // PROTOTYPE. Combined read. Spacing holds this; sprites are not one solid card.
     public const float HealthBreathDrag = 1.6f;        // PROTOTYPE /s.
     public const float HealthBreathInherit = 0.30f;    // PROTOTYPE. Fraction of the body velocity.

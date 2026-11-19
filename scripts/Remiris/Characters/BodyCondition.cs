@@ -466,7 +466,7 @@ public partial class BodyCondition : Node
             if (p.Mesh.MaterialOverride is StandardMaterial3D mat)
             {
                 var c = BreathTint;
-                mat.AlbedoColor = new Color(c.R, c.G, c.B, alpha);
+                mat.AlbedoColor = new Color(c.R, c.G, c.B, alpha * p.FadeMul);
             }
         }
     }
@@ -503,14 +503,14 @@ public partial class BodyCondition : Node
                 Name = "BreathSprite",
                 Mesh = new QuadMesh { Size = Vector2.One },
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-                MaterialOverride = PuffMaterial(rng.Randi() % 4, peak),
+                MaterialOverride = PuffMaterial(rng.Randi() % 4, peak * (i == 0 ? 1f : i == 1 ? 0.55f : 0.32f)),
             };
             host.AddChild(mesh);
             mesh.GlobalPosition = mouth + side * (lane + lateral) + Vector3.Up * rng.RandfRange(-0.01f, 0.015f);
             var vel = toCam * forward + Vector3.Up * Constants.HealthBreathRise + side * lateral + inherit;
             mesh.Scale = new Vector3(start, start * Constants.HealthBreathStretch, 1f);
             FacePuff(mesh, vel);
-            _puffs.Add(new Puff { Mesh = mesh, Vel = vel, Life = life, Start = start, End = end, Peak = peak, Spin = Mathf.DegToRad(rng.RandfRange(-25f, 25f)), Age = -i * (span / Mathf.Max(1, count)) });
+            _puffs.Add(new Puff { Mesh = mesh, Vel = vel, Life = life, Start = start, End = end, Peak = peak, FadeMul = i == 0 ? 1f : i == 1 ? 0.55f : 0.32f, Spin = Mathf.DegToRad(rng.RandfRange(-25f, 25f)), Age = -i * (span / Mathf.Max(1, count)) });
             foreach (var prev in placed)
                 gap = Mathf.Min(gap, mesh.GlobalPosition.DistanceTo(prev));
             placed.Add(mesh.GlobalPosition);
@@ -619,7 +619,7 @@ public partial class BodyCondition : Node
     {
         public MeshInstance3D Mesh;
         public Vector3 Vel;
-        public float Age, Life, Start, End, Peak, Spin;
+        public float Age, Life, Start, End, Peak, FadeMul, Spin;
     }
 
     static readonly Texture2D[] _puffTex = new Texture2D[4];

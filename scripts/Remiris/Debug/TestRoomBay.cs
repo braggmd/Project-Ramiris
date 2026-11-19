@@ -56,9 +56,9 @@ public partial class TestRoom
         root.AddChild(Box("Tier4", new Vector3(4f, BayTier4, 4f), At(48f, BayTier4 * 0.5f, 32f), stone));
         root.AddChild(Box("Tier8", new Vector3(4f, BayTier8, 4f), At(56f, BayTier8 * 0.5f, 32f), stone));
         root.AddChild(Box("Tier12", new Vector3(4f, BayTier12, 4f), At(64f, BayTier12 * 0.5f, 32f), stone));
-        Tag("4 m", At(48f, BayTier4 + 1.2f, 34f));
-        Tag("8 m", At(56f, BayTier8 + 1.2f, 34f));
-        Tag("12 m", At(64f, BayTier12 + 1.2f, 34f));
+        Tag("4 m", At(54f, BayTier4 + 1.2f, 22f));
+        Tag("8 m", At(56f, BayTier8 + 1.2f, 30f));
+        Tag("12 m", At(64f, BayTier12 + 1.2f, 36f));
         // One row, spaced on Z, so a side view looking along X shows every wall and its label.
         // The top sits the named height above the bay floor plate (plate top is 0.04 m above FloorTop).
         void RunWall(string name, float h, float z, string label, bool probe)
@@ -88,16 +88,16 @@ public partial class TestRoom
         Stair(root, "ExitHigh", 40f, 46f, 12, 0f, stone);
         Tag("EXIT 8 WEST", At(2f, 20f, 32f));
         Tag("EXIT 8 EAST", At(98f, 10f, 46f));
-        Tag("HIGH EXIT", At(40f, 14f, 42f));
+        Tag("HIGH EXIT", At(24f, 14f, 50f));
 
         root.AddChild(Box("KidStep06", new Vector3(3f, 0.6f, 2f), At(8f, 0.3f, 44f), stone));
         root.AddChild(Box("KidStep11", new Vector3(3f, 1.1f, 2f), At(13f, 0.55f, 44f), stone));
         root.AddChild(Box("KidStep12", new Vector3(3f, 1.2f, 2f), At(18f, 0.6f, 44f), stone));
         root.AddChild(Box("KidFail13", new Vector3(3f, 1.3f, 2f), At(23f, 0.65f, 44f), mark));
-        Tag("KID 0.6", At(8f, 1.2f, 44f), true);
-        Tag("1.1", At(13f, 1.7f, 44f), true);
-        Tag("1.2", At(18f, 1.8f, 44f), true);
-        Tag("1.3 FAIL", At(23f, 2f, 44f), true);
+        Tag("KID 0.6", At(6f, 1.2f, 44f), true);
+        Tag("1.1", At(18f, 1.7f, 44f), true);
+        Tag("1.2", At(30f, 1.8f, 44f), true);
+        Tag("1.3 FAIL", At(44f, 2f, 44f), true);
 
         // 24 m city wall. The walk gap stays 4 m so the soft boundary still meets a sprint.
         // The door is a 2 x 3 m panel in that gap and does not collide.
@@ -119,7 +119,7 @@ public partial class TestRoom
         root.AddChild(ZoneBox("Z3Volume", new Vector3(12f, 36f, 3f), At(12f, 18f, 1.2f), new Color(0.2f, 0.75f, 0.35f, 0.28f)));
         root.AddChild(ZoneBox("Z3Line", new Vector3(12f, 0.06f, 0.18f), At(12f, 0.06f, 2.2f), new Color(0.25f, 0.9f, 0.4f, 0.95f)));
         Tag("Z3 GATE", At(12f, BayWall + 2.4f, 8f), true);
-        Tag("Z3 36", At(6f, 36.6f, 4f));
+        Tag("Z3 36", At(28f, 36.6f, 12f));
         Tag("DOOR 2x3", At(2f, 4f, 8f), true);
         // 12 m wide: the gate strip only. The plain wall on either side stays landable.
         var boundary = new SoftBoundary
@@ -132,13 +132,16 @@ public partial class TestRoom
         root.AddChild(boundary);
         root.AddChild(ZoneBox("BoundaryBand", new Vector3(8f, 0.08f, Constants.BoundaryPushBand), At(12f, 0.08f, 4f), new Color(0.9f, 0.35f, 0.15f, 0.55f)));
         Tag("PUSH 4 m", At(22f, 2f, 8f), true);
-        Tag("COVER 40", At(18f, Constants.BoundaryCoverHeight + 0.6f, 6f));
+        Tag("COVER 40", At(36f, Constants.BoundaryCoverHeight + 0.6f, 3f));
 
         root.AddChild(Box("Tower", new Vector3(2f, BayTower, 2f), At(70f, BayTower * 0.5f, 20f), stone));
+        float[] towerZ = { 6f, 14f, 18f, 26f, 10f, 30f, 34f, 38f, 42f };
+        int towerStep = 0;
         for (int h = 4; h <= (int)BayTower; h += 4)
         {
             root.AddChild(Box($"TowerMark{h}", new Vector3(2.6f, 0.45f, 2.6f), At(70f, h, 20f), mark));
-            Tag($"{h} m", At(63f + h * 0.15f, h + 0.6f, 16f));
+            Tag($"{h} m", At(42f, h + 0.6f, towerZ[towerStep]));
+            towerStep++;
         }
 
         // Crane mock. Dimensions from gen_plaza.py lines 64-66. Z2 toggles the hook.
@@ -157,7 +160,7 @@ public partial class TestRoom
         root.AddChild(ZoneBox("CraneZone", new Vector3(10f, 14.5f, 18f), At(80f, 7.25f, 24.5f), new Color(0.85f, 0.55f, 0.15f, 0.28f)));
         Tag("Z2", At(86f, 18f, 46f));
         Tag("PERCH 12", At(86f, 11f, 4f));
-        Tag("CRANE 14.5", At(86f, 15.2f, 28f));
+        Tag("CRANE 14.5", At(96f, 15.2f, 20f));
         Tag("NO LANDING", At(80f, 0.6f, 24.5f), true);
         Tag("TOWER", At(70f, BayTower + 2f, 4f));
 
@@ -171,11 +174,11 @@ public partial class TestRoom
         AddPad(root, "Pad80", At(80f, 0.08f, 40f), padMat);
         AddPad(root, "Pad100", At(100f, 0.08f, 36f), padMat);
         Tag("PAD 25", At(27f, 2f, 38f), true);
-        Tag("PAD 40", At(46f, 2f, 20f), true);
+        Tag("PAD 40", At(30f, 2f, 16f), true);
         Tag("PAD IN", At(74f, 2f, 28f), true);
         Tag("PAD OUT", At(74f, 2f, 13f), true);
         Tag("PAD 80", At(82f, 2f, 42f), true);
-        Tag("PAD 100", At(100f, 2f, 39f), true);
+        Tag("PAD 100", At(100f, 2f, 33f), true);
 
         for (int m = 0; m <= 100; m += 10)
         {
@@ -187,10 +190,10 @@ public partial class TestRoom
         root.AddChild(Box("ScaleTick0", new Vector3(0.35f, 1.4f, 0.35f), At(3f, 0.7f, 46.2f), mark));
         root.AddChild(Box("ScaleTick4", new Vector3(0.35f, 1.4f, 0.35f), At(7f, 0.7f, 46.2f), mark));
         root.AddChild(Box("ScaleTick8", new Vector3(0.35f, 1.4f, 0.35f), At(11f, 0.7f, 46.2f), mark));
-        Tag("0", At(3f, 1.6f, 45.2f), true);
-        Tag("4", At(7f, 1.6f, 45.2f), true);
-        Tag("8", At(11f, 1.6f, 45.2f), true);
-        Tag("10 m", At(14.5f, 2.4f, 47.2f), true);
+        Tag("0", At(3f, 1.6f, 52.2f), true);
+        Tag("4", At(7f, 1.6f, 52.2f), true);
+        Tag("8", At(11f, 1.6f, 52.2f), true);
+        Tag("10 m", At(18f, 2.4f, 52.2f), true);
         Tag("TEST YARD  104 x 48", At(8f, 3f, 18f), true);
     }
 

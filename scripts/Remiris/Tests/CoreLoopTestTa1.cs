@@ -167,9 +167,78 @@ public partial class CoreLoopTest
             foreach (var n in cfg.GetChildren())
                 if (n is Label3D other && other != title && !FlatApart(title, other, 5f)) titleClear = false;
         bool topClear = FlatApart(west, cover, 8f) && FlatApart(padLabel, highExit, 8f) && titleClear;
-        Check(labelsClear && rowClear && topClear,
+        Label3D Tier(float x)
+        {
+            Label3D best = null;
+            float bd = 4f;
+            if (cfg == null) return null;
+            foreach (var n in cfg.GetChildren())
+                if (n is Label3D lab && (lab.Text == "4 m" || lab.Text == "8 m" || lab.Text == "12 m"))
+                {
+                    float d = Mathf.Abs(lab.Position.X - (TestRoom.BayOrigin.X + x));
+                    if (d < bd) { bd = d; best = lab; }
+                }
+            return best;
+        }
+        var tier4 = Tier(54f);
+        var tier8 = Tier(56f);
+        var tier12 = Tier(64f);
+        int hundredTicks = 0;
+        Label3D tick100 = null;
+        Label3D pad100Lab = null;
+        Label3D padInLab = null;
+        Label3D craneLab = null;
+        var kids = new System.Collections.Generic.List<Label3D>();
+        if (cfg != null)
+            foreach (var n in cfg.GetChildren())
+                if (n is Label3D lab)
+                {
+                    if (lab.Text == "100") { hundredTicks++; tick100 = lab; }
+                    if (lab.Text == "PAD 100") pad100Lab = lab;
+                    if (lab.Text == "PAD IN") padInLab = lab;
+                    if (lab.Text == "CRANE 14.5") craneLab = lab;
+                    if (lab.Text is "KID 0.6" or "1.1" or "1.2" or "1.3 FAIL") kids.Add(lab);
+                }
+        bool kidRow = kids.Count == 4;
+        if (kidRow)
+            for (int i = 0; i < kids.Count; i++)
+                for (int j = i + 1; j < kids.Count; j++)
+                    if (!FlatApart(kids[i], kids[j], 7f)) kidRow = false;
+        Label3D ClosestZ(string text, float localZ)
+        {
+            Label3D best = null;
+            float bd = 99f;
+            if (cfg == null) return null;
+            foreach (var n in cfg.GetChildren())
+                if (n is Label3D lab && lab.Text == text)
+                {
+                    float d = Mathf.Abs(lab.Position.Z - (TestRoom.BayOrigin.Z + localZ));
+                    if (d < bd) { bd = d; best = lab; }
+                }
+            return bd < 0.6f ? best : null;
+        }
+        var scale0 = ClosestZ("0", 52.2f);
+        var scale4 = FindLab("4");
+        var scale8 = FindLab("8");
+        var ten = FindLab("10 m");
+        var gateLab = FindLab("Z3 GATE");
+        var pushLab = FindLab("PUSH 4 m");
+        var doorLab = FindLab("DOOR 2x3");
+        var z336 = FindLab("Z3 36");
+        var orange = cfg?.GetNodeOrNull<Node3D>("BoundaryBand");
+        bool scaleClear = scale0 != null && scale4 != null && scale8 != null && ten != null
+                          && Mathf.Abs(scale0.Position.Z - (TestRoom.BayOrigin.Z + 46.2f)) > 2.5f
+                          && Mathf.Abs(ten.Position.Z - (TestRoom.BayOrigin.Z + 46.5f)) > 2.5f;
+        bool coverClear = FlatApart(cover, gateLab, 6f) && FlatApart(cover, pushLab, 6f) && FlatApart(cover, doorLab, 6f)
+                          && z336 != null && orange != null
+                          && new Vector2(z336.Position.X - orange.Position.X, z336.Position.Z - orange.Position.Z).Length() > 6f;
+        bool read = FlatApart(tier4, tier8, 6f) && FlatApart(tier8, tier12, 6f)
+                    && FlatApart(padInLab, craneLab, 8f)
+                    && hundredTicks == 1 && FlatApart(pad100Lab, tick100, 6f)
+                    && kidRow && scaleClear && coverClear;
+        Check(labelsClear && rowClear && topClear && read,
             "v7.5 TA-1 Side labels at 12, 8 and 4 m stay apart, and the wall-run row is outside the crane zone",
-            $"labels={labelsClear} metres={metres.Count} row={rowClear} top={topClear}", "debug");
+            $"labels={labelsClear} metres={metres.Count} row={rowClear} top={topClear} read={read} ticks={hundredTicks}", "debug");
 
         bool moved = room.Select("movement");
         await Frames(2);
