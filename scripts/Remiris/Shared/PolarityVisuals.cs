@@ -90,6 +90,7 @@ public static class PolarityVisuals
         { "smolder",  H("#C2471E") },   // ember flecks, thin smoke
         { "burn",     H("#FF6A1A") },   // open flame
         { "charred",  H("#1E1A18") },   // matte black, ash
+        { "scorch",   H("#C45A18") },   // dry heat on something that will not catch
         { "chilled",  H("#CFEFFF") },   // frost rim
         { "frozen",   H("#8FD0F0") },   // ice skin, slows
         { "wet",      H("#4A6E8A") },   // darker, glossy
@@ -105,7 +106,7 @@ public static class PolarityVisuals
     };
 
     /// <summary>States whose tint also emits light (glow); the rest are matte surface tints.</summary>
-    public static readonly HashSet<string> GlowingStates = new() { "heated", "smolder", "burn", "charged", "bound", "revealed", "dazzled", "stunned" };
+    public static readonly HashSet<string> GlowingStates = new() { "heated", "smolder", "burn", "scorch", "charged", "bound", "revealed", "dazzled", "stunned" };
 
     public static Color Status(string id) => StatusColors.TryGetValue(id, out var c) ? c : Colors.White;
 

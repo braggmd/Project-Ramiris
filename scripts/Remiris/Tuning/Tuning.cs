@@ -932,6 +932,11 @@ public static partial class LiveTuning
 
     public static float BurnDuration => Get("pyre.burn_duration", Constants.BurnDuration);
     public static float BurnDamagePerSecond => Get("pyre.burn_dps", Constants.BurnDamagePerSecond);
+    public static float PyreDirectShare => Get("pyre.direct_share", Constants.PyreDirectShare);
+    public static float PyreBurnShare => Get("pyre.burn_share", Constants.PyreBurnShare);
+    public static int BurnMaxStacks => Mathf.RoundToInt(Get("pyre.burn_max_stacks", Constants.BurnMaxStacks));
+    public static float CharredCooldown => Get("pyre.charred_cooldown", Constants.CharredCooldown);
+    public static float ScorchRatio => Get("pyre.scorch_ratio", Constants.ScorchRatio);
     public static float BurnSpreadRadius => Get("pyre.burn_spread_radius", Constants.BurnSpreadRadius);
     public static float HeatAuraRadius => Get("pyre.heat_aura_radius", Constants.HeatAuraRadius);
     public static float ExplosionRadiusMin => Get("pyre.explosion_radius_min", Constants.ExplosionRadiusMin);

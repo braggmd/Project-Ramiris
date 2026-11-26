@@ -379,6 +379,11 @@ public static class Constants
     public const float BurnDamagePerSecond = 5f;       // PROTOTYPE DOT on hosts with a HealthComponent
     public const float BurnSpreadRadius = 1.2f;        // PROTOTYPE: "Spread on burn ticks" (BUILD_CONTEXT §7)
     public const float StatusTickInterval = 1f;        // PROTOTYPE
+    public const float PyreDirectShare = 0.40f;        // PROTOTYPE. Direct portion of a burning hit.
+    public const float PyreBurnShare = 0.60f;          // PROTOTYPE. Burn portion, dealt over the burn duration.
+    public const int BurnMaxStacks = 3;                // PROTOTYPE. A new hit adds one and refreshes the timer.
+    public const float CharredCooldown = 4f;           // PROTOTYPE s. Re-ignite wait. Not a permanent cap.
+    public const float ScorchRatio = 0.50f;            // PROTOTYPE. Non-flammable Scorch DPS over burn DPS.
 
     // Electrostatic ("Load, spark, walk it down wet metal")
     public const int ChargeMaxStacks = 3;              // PROTOTYPE
@@ -704,6 +709,7 @@ public static class Constants
     public const float VoltGazePull = 1f;            // PROTOTYPE s. Faint pull starts.
     public const float VoltGazeCapture = 2f;         // PROTOTYPE s. The object is stored over the shoulder.
     public const float VoltPullSpeed = 4f;           // PROTOTYPE m/s.
+    public const float VoltHoldGap = 0.15f;          // PROTOTYPE m. Stand-off past the capsule and the piece.
     public const float VoltCaptureLife = 12f;        // PROTOTYPE s. Stored metal drops if it is not fired.
     public const float VoltCaptureMax = 3f;          // PROTOTYPE pieces.
     public const float VoltDetectorRange = 18f;      // PROTOTYPE m.

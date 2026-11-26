@@ -1230,7 +1230,7 @@ public partial class CoreLoopTest
             while (c.ChargeFor(Hand.Right) < band && !c.FlameActive && guard++ < 240)
                 await Frames(1);
             Input.ActionRelease(InputActions.HandRight);
-            await Frames(6);
+            await Frames(20);
         }
 
         var soft = MakeDummy("VoltSoft", origin + new Vector3(0f, 0f, 8f), 40f);

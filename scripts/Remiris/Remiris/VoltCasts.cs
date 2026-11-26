@@ -16,6 +16,9 @@ public partial class Magnetic : Node3D
     public bool Weapon;
     public TrainingDummy GearBody;
     public float CapturedAge;
+    public uint SavedLayer;
+    public uint SavedMask;
+    public bool SavedCollision;
     public Node3D Subject => GetParent() as Node3D;
     public override void _EnterTree() => All.Add(this);
     public override void _ExitTree() => All.Remove(this);

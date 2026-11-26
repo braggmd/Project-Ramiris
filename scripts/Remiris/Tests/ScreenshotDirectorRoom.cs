@@ -933,6 +933,74 @@ public partial class ScreenshotDirector
         Input.ActionRelease(InputActions.HandRight);
     }
 
+    async Task StageAShots()
+    {
+        Engine.PhysicsTicksPerSecond = 60;
+        Engine.MaxPhysicsStepsPerFrame = 1;
+        DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
+        DisplayServer.WindowSetSize(new Vector2I(1280, 720));
+        GetWindow().Size = new Vector2I(1280, 720);
+        _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
+        AddChild(_main);
+        P = _main.GetNode<PlayerController>("Player");
+        P.HelpVisible = false;
+        await Frames(6);
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.LeftHand);
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.RightHand);
+        DebugSettings.UnlimitedPowers = true;
+        P.Caster.AbortCast();
+        P.Caster.SetHands(Polarity.Electrostatic, Polarity.Electrostatic);
+        var feet = new Vector3(0f, 0.05f, -40f);
+        P.Movement.Teleport(feet, 0f);
+        var mat = new StandardMaterial3D { AlbedoColor = new Color(0.72f, 0.75f, 0.8f), Metallic = 0.95f, Roughness = 0.25f };
+        var body = new RigidBody3D { Name = "HoldShot", Mass = 4f, Position = feet + new Vector3(0f, 0.4f, 3f) };
+        body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(0.55f, 0.55f, 0.55f) } });
+        body.AddChild(new MeshInstance3D { Name = "Crate", Mesh = new BoxMesh { Size = new Vector3(0.55f, 0.55f, 0.55f) }, MaterialOverride = mat });
+        _main.AddChild(body);
+        Magnetic.Mark(body);
+        var cam = new Camera3D { Current = true };
+        _main.AddChild(cam);
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        int got = 0;
+        while (P.Caster.CapturedCount < 1 && got++ < 360)
+        {
+            P.AimAt(body.GlobalPosition + Vector3.Up * 0.2f);
+            await Frames(1);
+        }
+        await Frames(6);
+        cam.GlobalPosition = feet + new Vector3(-2.6f, 1.45f, 0.6f);
+        cam.LookAt(feet + new Vector3(-0.45f, 1.1f, 0.15f), Vector3.Up);
+        foreach (var child in P.Hud.GetChildren())
+            if (child is CanvasItem item) item.Visible = false;
+        DirAccess.MakeDirRecursiveAbsolute("/opt/cursor/artifacts");
+        await Frames(2);
+        SaveShot("v74_magnet_hold.png");
+        foreach (var child in P.Hud.GetChildren())
+            if (child is CanvasItem item) item.Visible = true;
+        Input.ActionRelease(InputActions.HandLeft);
+        Input.ActionRelease(InputActions.HandRight);
+        P.Caster.ReleaseShoulder();
+        P.Caster.AbortCast();
+
+        P.Caster.SetHands(Polarity.Thermal, Polarity.Thermal);
+        var stone = GD.Load<PackedScene>("res://scenes/dummy.tscn").Instantiate<TrainingDummy>();
+        stone.Name = "ScorchShot";
+        stone.Freeze = true;
+        _main.AddChild(stone);
+        stone.GlobalPosition = feet + new Vector3(0f, 0f, 3.2f);
+        await Frames(2);
+        var host = StatusHost.FindOn(stone);
+        host.Material = MaterialKind.Stone;
+        for (int i = 0; i < 3; i++) host.Apply(StatusIds.HeatWrite, 1);
+        await Frames(3);
+        cam.GlobalPosition = stone.GlobalPosition + new Vector3(2.2f, 1.6f, 2.4f);
+        cam.LookAt(stone.GlobalPosition + Vector3.Up * 1.1f, Vector3.Up);
+        await Frames(2);
+        SaveShot("v74_pyre_scorch.png");
+        GD.Print($"[stage-a] held={body.GlobalPosition} player={P.GlobalPosition} scorch={host.Stacks(StatusIds.Scorch)} burn={host.Has(StatusIds.Burn)}");
+    }
+
     void SaveShot(string name)
     {
         RenderingServer.ForceDraw();

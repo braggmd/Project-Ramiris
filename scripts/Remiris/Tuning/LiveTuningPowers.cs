@@ -54,8 +54,13 @@ public static partial class LiveTuning
         Add("hoarfrost.thermal_steps_max", "Hoarfrost", "Thermal steps (full)", "", Constants.ThermalStepsMax, 1f, 8f, 1f, "int");
 
         // Pyre
-        Add("pyre.burn_duration", "Pyre", "Burn duration", "s", Constants.BurnDuration, 1f, 30f, 0.5f);
+        Add("pyre.burn_duration", "Pyre", "Burn duration", "s", Constants.BurnDuration, 0.1f, 30f, 0.1f);
         Add("pyre.burn_dps", "Pyre", "Burn damage/s", "/s", Constants.BurnDamagePerSecond, 0f, 40f, 0.5f);
+        Add("pyre.direct_share", "Pyre", "Direct share", "", Constants.PyreDirectShare, 0.1f, 0.9f, 0.05f, "PROTOTYPE. Direct portion of a burning hit.");
+        Add("pyre.burn_share", "Pyre", "Burn share", "", Constants.PyreBurnShare, 0.1f, 0.9f, 0.05f, "PROTOTYPE. Burn portion over the burn duration.");
+        Add("pyre.burn_max_stacks", "Pyre", "Burn stacks", "", Constants.BurnMaxStacks, 1f, 6f, 1f, "PROTOTYPE. Each hit adds one and refreshes.");
+        Add("pyre.charred_cooldown", "Pyre", "Charred cooldown", "s", Constants.CharredCooldown, 0.1f, 20f, 0.1f, "PROTOTYPE. Re-ignite wait. Not permanent.");
+        Add("pyre.scorch_ratio", "Pyre", "Scorch ratio", "", Constants.ScorchRatio, 0.1f, 1f, 0.05f, "PROTOTYPE. Non-flammable Scorch DPS over burn DPS.");
         Add("pyre.burn_spread_radius", "Pyre", "Burn spread radius", "m", Constants.BurnSpreadRadius, 0.2f, 6f, 0.1f);
         Add("pyre.heat_aura_radius", "Pyre", "Heat aura radius", "m", Constants.HeatAuraRadius, 0.4f, 8f, 0.1f);
         Add("pyre.explosion_radius_min", "Pyre", "Explosion radius (tap)", "m", Constants.ExplosionRadiusMin, 0.5f, 12f, 0.1f);
@@ -257,6 +262,7 @@ public static partial class LiveTuning
         Add("volt.gaze_pull", "Volt", "Magnet pull after", "s", Constants.VoltGazePull, 0.1f, 6f, 0.1f, "PROTOTYPE. Faint pull while looking.");
         Add("volt.gaze_capture", "Volt", "Magnet capture after", "s", Constants.VoltGazeCapture, 0.2f, 8f, 0.1f, "PROTOTYPE. Stored over the shoulder.");
         Add("volt.pull_speed", "Volt", "Magnet pull speed", "m/s", Constants.VoltPullSpeed, 0.2f, 20f, 0.1f, "PROTOTYPE.");
+        Add("volt.hold_gap", "Volt", "Magnet hold gap", "m", Constants.VoltHoldGap, 0.05f, 1f, 0.05f, "PROTOTYPE. Stand-off past the capsule and the piece.");
         Add("volt.capture_life", "Volt", "Stored metal lifetime", "s", Constants.VoltCaptureLife, 1f, 60f, 0.5f, "PROTOTYPE. Drops if it is not fired.");
         Add("volt.capture_max", "Volt", "Stored metal cap", "", Constants.VoltCaptureMax, 1f, 6f, 1f, "PROTOTYPE. Pieces compressed into the rail ball.");
         Add("volt.detector_range", "Volt", "Metal detector range", "m", Constants.VoltDetectorRange, 2f, 40f, 0.5f, "PROTOTYPE. Rumble and the HUD rise when closer.");

@@ -8,7 +8,7 @@ namespace Remiris.World;
 public static class StatusIds
 {
     // Thermal ladder + residue (BUILD_CONTEXT.md §7: heated -> smolder -> burn -> charred; wet fire -> steam)
-    public const string Heated = "heated", Smolder = "smolder", Burn = "burn", Charred = "charred";
+    public const string Heated = "heated", Smolder = "smolder", Burn = "burn", Charred = "charred", Scorch = "scorch";
     public const string Chilled = "chilled";     // PROTOTYPE: what Thermal- leaves once no heat is left to strip
     public const string Frozen = "frozen";       // bottom of the cold ladder: ice skin that slows (art sheet v2; PROTOTYPE numbers)
     public const string Wet = "wet", Steam = "steam", Oil = "oil";
@@ -45,7 +45,9 @@ public static class StatusRules
         // v6.2.8: all timed status durations (and Charge stacks) read live Tuning
         return id switch
         {
-            StatusIds.Burn => def with { Duration = LiveTuning.BurnDuration },
+            StatusIds.Burn => new Def(LiveTuning.BurnDuration, LiveTuning.BurnMaxStacks),
+            StatusIds.Charred => new Def(LiveTuning.CharredCooldown, 1),
+            StatusIds.Scorch => new Def(LiveTuning.BurnDuration, LiveTuning.BurnMaxStacks),
             StatusIds.Charged => new Def(LiveTuning.ChargedDuration, LiveTuning.ChargeMaxStacks),
             StatusIds.Heated => def with { Duration = LiveTuning.HeatedDuration },
             StatusIds.Smolder => def with { Duration = LiveTuning.SmolderDuration },
@@ -66,8 +68,9 @@ public static class StatusRules
     {
         { StatusIds.Heated,   new(LiveTuning.HeatedDuration, 1) },
         { StatusIds.Smolder,  new(LiveTuning.SmolderDuration, 1) },
-        { StatusIds.Burn,     new(Constants.BurnDuration, 1) },  // live via Lookup
-        { StatusIds.Charred,  new(0f, 1) },
+        { StatusIds.Burn,     new(Constants.BurnDuration, Constants.BurnMaxStacks) },  // live via Lookup
+        { StatusIds.Charred,  new(Constants.CharredCooldown, 1) },  // live via Lookup. A cooldown, not permanent.
+        { StatusIds.Scorch,   new(Constants.BurnDuration, Constants.BurnMaxStacks) },  // live via Lookup
         { StatusIds.Chilled,  new(LiveTuning.ChilledDuration, 1) },
         { StatusIds.Frozen,   new(LiveTuning.FrozenDuration, 1) },
         { StatusIds.Wet,      new(0f, 1) },
@@ -130,7 +133,7 @@ public static class StatusRules
             if (h.Has(StatusIds.Frozen)) { h.Remove(StatusIds.Frozen); h.Set(StatusIds.Chilled, 1, LiveTuning.ChilledDuration); note = "ice thawed -> chilled"; continue; }
             if (h.Has(StatusIds.Chilled)) { h.Remove(StatusIds.Chilled); note = "chill cancelled"; continue; }
             int rung = LadderRung(h);
-            int cap = mat.Flammable && !h.Has(StatusIds.Charred) ? 2 : 0; // non-flammable (or already charred) tops out at heated
+            int cap = mat.Flammable && !h.Has(StatusIds.Charred) ? 2 : 0; // non-flammable, or charred during its cooldown, tops out at heated
             int next = Mathf.Min(rung + 1, cap);
             SetLadder(h, HeatLadder[next]);
             note = HeatLadder[next];
@@ -172,6 +175,13 @@ public static class StatusRules
     static void SetLadder(StatusHost h, string id)
     {
         foreach (var s in HeatLadder) if (s != id) h.Remove(s);
-        h.Set(id, 1, Lookup(id).Duration);
+        var def = Lookup(id);
+        int stacks = id == StatusIds.Burn ? Mathf.Min(def.MaxStacks, h.Stacks(id) + 1) : 1;
+        h.Set(id, stacks, def.Duration);
+        if (id == StatusIds.Heated && !h.Profile.Flammable)
+        {
+            var scorch = Lookup(StatusIds.Scorch);
+            h.Set(StatusIds.Scorch, Mathf.Min(scorch.MaxStacks, h.Stacks(StatusIds.Scorch) + 1), scorch.Duration);
+        }
     }
 }

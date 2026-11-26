@@ -748,26 +748,34 @@ public partial class PolarityCaster
             else LampBreaks += Remiris.AI.BreakableLamp.HitInRadius(aim.End, Constants.PowerLampBreakRadius, GetTree(), "power");
         }
         var impact = new PyreShot { Charge = potency, Bar = bar, Cold = cold && !volt, Volt = volt, Point = aim.End, OwnerBody = _owner, Source = this };
-        DeliverFireball(impact, aim.Collider as Node, aim.Normal);
+        if (!volt) DeliverFireball(impact, aim.Collider as Node, aim.Normal);
         OnCast?.Invoke(power, potency, aim.End, aim.Normal, aim.Hit);
         string speedKey = volt ? "volt.arc_speed" : cold ? "hoarfrost.shard_speed" : "pyre.fireball_speed";
         float speed = LiveTuning.Get(speedKey, volt ? Constants.VoltArcSpeed : cold ? Constants.HoarfrostShardSpeed : Constants.PyreFireballSpeed);
         var visual = new PyreShot
         {
-            Charge = bar,
+            Charge = volt ? potency : bar,
             Bar = bar,
             Cold = cold && !volt,
             Volt = volt,
-            VisualOnly = true,
+            VisualOnly = !volt,
             OwnerBody = _owner,
+            Source = volt ? this : null,
             Velocity = aim.Dir * speed,
             Range = RangeOf(power),
             TopLevel = true,
+            Point = aim.End,
         };
         World.AddChild(visual);
         var muzzle = CircleCenter(h.Hand);
         LastCastFrom = muzzle;
-        visual.GlobalPosition = muzzle + aim.Dir * 0.35f;
+        var from = muzzle + aim.Dir * 0.35f;
+        if (volt && aim.Hit)
+        {
+            var toTarget = aim.End - from;
+            if (toTarget.LengthSquared() > 0.04f) visual.Velocity = toTarget.Normalized() * speed;
+        }
+        visual.GlobalPosition = from;
         LastComboName = volt ? "Arc flash" : cold ? "Ice shard" : "Pyre fireball";
         LastHand = h.Hand;
     }

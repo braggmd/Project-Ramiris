@@ -1873,8 +1873,8 @@ public partial class PolarityCaster : Node
     }
 
     // ------------------------------------------------------------------ Pair A side 1 - Thermal: FIRE (ignite)
-    /// <summary>Heat ladder heated -> smolder -> burn. Only flammable hosts reach burn (burn = damage over time + spread);
-    /// non-flammables top out at heated and take no damage. Wet -> steam, oil flashes, frozen thaws first.</summary>
+    /// <summary>Heat ladder heated -> smolder -> burn. Only flammable hosts reach burn. Non-flammables stop at heated and take Scorch.
+    /// Charred is a re-ignite cooldown. Wet -> steam, oil flashes, frozen thaws first.</summary>
     void Ignite(Ctx c)
     {
         int steps = Steps(c.Charge);
@@ -1890,6 +1890,7 @@ public partial class PolarityCaster : Node
         var h = c.Host;
         if (h == null) { Say($"Ignite {c.Name}: hit {hit:0}, no host to hold the heat (cost {c.Cost:0.0})"); return; }
         var r = h.Apply(StatusIds.HeatWrite, steps);
+        if (h.Has(StatusIds.Burn)) h.NoteBurnHit(hit > 0.1f ? hit : PyreImpactAmount(c.Charge));
         Say($"Ignite x{steps} on {c.Name} ({h.Material}{(h.Profile.Flammable ? ", flammable" : ", won't burn")}): hit {hit:0}, {r.Note} -> {r.FinalId} (cost {c.Cost:0.0})");
     }
 
