@@ -3,7 +3,7 @@ using Godot;
 namespace Remiris.Core;
 
 /// <summary>
-/// Autoload: F5 loads the Lumen Ring plaza (Alpha 0 graybox), F6 the core-loop test yard. Command line:
+/// Autoload: F6 loads the core-loop test yard. F5 opens the AI debug view and does not load the plaza. Command line:
 /// `-- --scene=plaza` or `-- --scene=yard`. (BootMenuCastTimeStreaming: "Boot can stay 'Play from plaza'"; a full
 /// menu is post-Alpha.)
 /// </summary>
@@ -28,6 +28,7 @@ public partial class SceneSwitcher : Node
         Instance = this;
         PadMap.Apply();   // v6 (t75u): the pad layout lives in PadMap
         InputBindings.LoadOverrides();
+        InputBindings.ClearPhysicalKey(InputActions.LoadPlaza, Key.F5);
         GameSettings.Load();   // v5.1 sprint / Embodiment modes, primary hand (v5.6: + GameOptions)
         ProcessMode = ProcessModeEnum.Always;
         GameOptions.Apply(GetTree());
@@ -38,13 +39,23 @@ public partial class SceneSwitcher : Node
             if (a == "--scene=yard") CallDeferred(MethodName.Load, YardPath);
             if (a == "--menu-boot") _menuBoot = true;
         }
+        PlaythroughSeed.Boot();
+        Remiris.Debugging.SessionLog.Boot();
+    }
+
+    public override void _ExitTree()
+    {
+        Remiris.Debugging.SessionLog.Shutdown();
+        base._ExitTree();
     }
 
     public override void _Input(InputEvent e) => InputDevice.Note(e);   // v5.6: last-used device for the HUD prompts
 
     public override void _Process(double delta)
     {
+        if (Input.IsActionJustPressed(InputActions.AiDebugView)) Remiris.AI.AiDebugOverlay.Toggle();
         DisplayPreview.Tick((float)delta);
+        Remiris.Debugging.SessionLog.Tick((float)delta);
         if (!DisplayPreview.Active) GameOptions.FollowMonitor();
         InputDevice.Tick((float)delta);
         if (_menuBoot)
@@ -71,8 +82,7 @@ public partial class SceneSwitcher : Node
 
     public override void _UnhandledInput(InputEvent e)
     {
-        if (e.IsActionPressed(InputActions.LoadPlaza)) Load(PlazaPath);
-        else if (e.IsActionPressed(InputActions.LoadTestYard)) Load(YardPath);
+        if (e.IsActionPressed(InputActions.LoadTestYard)) Load(YardPath);
     }
 
     public static string PathFor(string action) => action == InputActions.LoadPlaza ? PlazaPath : action == InputActions.LoadTestYard ? YardPath : null;
@@ -93,6 +103,7 @@ public partial class SceneSwitcher : Node
         LastRequested = path;
         GetTree().Paused = false;
         Remiris.Feedback.Hitstop.Reset();
+        Remiris.Debugging.SessionLog.Scene(path);
         if (DryRun) return;
         GetTree().ChangeSceneToFile(path);
     }
@@ -101,7 +112,7 @@ public partial class SceneSwitcher : Node
 /// <summary>Used by <c>--menu-boot</c>. The project starts on the title, the real TEST GROUNDS button runs, and the loaded scene records what was built.</summary>
 public static class MenuBootReport
 {
-    public const string Path = "/tmp/remiris-menu-boot.txt";
+    public static string Path => System.IO.Path.Combine(OS.GetUserDataDir(), "menu-boot.txt");
     public static bool Reported { get; private set; }
 
     public static void Write(SceneTree tree, string scene, bool shell, bool kiosk, Vector3 pos)
@@ -113,7 +124,8 @@ public static class MenuBootReport
         bool ceiling = tree.Root.FindChild("RoomCeiling", true, false) != null;
         bool ok = !muster && !hub && shell && ceiling && kiosk && scene != null && scene.EndsWith("main.tscn");
         var text = $"scene={scene}\nmuster={muster}\nhub={hub}\nshell={shell && ceiling}\nkiosk={kiosk}\npos={pos.X:0.00},{pos.Y:0.00},{pos.Z:0.00}\nok={ok}\n";
-        System.IO.File.WriteAllText(Path, text);
+        try { System.IO.File.WriteAllText(Path, text); }
+        catch (System.Exception ex) { GD.PushWarning($"[menu-boot] could not write {Path}: {ex.Message}"); }
         GD.Print("[menu-boot] " + text.Replace("\n", " | "));
         tree.Quit(ok ? 0 : 1);
     }

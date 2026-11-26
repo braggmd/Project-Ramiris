@@ -12,7 +12,7 @@ public partial class CoreLoopTest
 {
     async Task V72Tests()
     {
-        Check(GameTitle.Build == "v7.3", "v7.3 build identity", GameTitle.Build, "debug");
+        Check(GameTitle.Build == "v7.4", "v7.3 build identity", GameTitle.Build, "debug");
 
         ChargeLedger.Reset();
         ChargeLedger.Tick(0.69f, true, false);
@@ -71,6 +71,7 @@ public partial class CoreLoopTest
         InputDevice.SetGlyphOverride(InputDevice.GlyphChoice.Auto);
         if (P.SettingsOpen) P.ToggleSettings();
         await Frames(2);
+        StanceMode.ArmCombat();
         Check(reach && combat && sheathed && psArt && !P.SettingsOpen,
             "v7.2 Stance is toggled from Controls and does not swing or cast. Glyph override changes prompts only. No pad button is assigned",
             $"reach={reach} combat={combat} sheathed={sheathed} glyphs={psArt} reason={StanceMode.BlockedReason}", "input");
@@ -114,8 +115,9 @@ public partial class CoreLoopTest
         await Frames(50);
         float later = c.SealOf(Hand.Left).StarTrace;
         int fillsLater = ChargeLedger.Completions - beforeBank;
-        bool grew = early > 0.08f && early < 0.25f && mid > early + 0.2f && later > mid + 0.15f && later < 0.9f;
-        bool noReset = fillsLater >= 2 && fillsMid >= 1 && later > 0.55f;
+        bool grew = early > 0.08f && early < 0.25f && mid > early + 0.2f && later > 0.95f
+                    && Mathf.IsEqualApprox(later, c.ChargeFor(Hand.Left), 0.04f);
+        bool noReset = fillsLater >= 2 && fillsMid >= 1 && later > 0.95f;
         int beforeRelease = c.CastsFired;
         Input.ActionRelease(InputActions.HandLeft);
         await Frames(6);
@@ -129,12 +131,14 @@ public partial class CoreLoopTest
         int beforeStagger = c.CastsFired;
         Input.ActionPress(InputActions.HandLeft);
         await Frames(40);
-        float leftHold = c.SealOf(Hand.Left).StarTrace;
         Input.ActionPress(InputActions.HandRight);
         await Frames(20);
         float rightTrace = c.SealOf(Hand.Right).StarTrace;
         float leftStill = c.SealOf(Hand.Left).StarTrace;
-        bool staggered = rightTrace > 0.05f && rightTrace < 0.2f && leftStill > leftHold && leftStill > rightTrace + 0.1f;
+        bool staggered = rightTrace > 0.04f && rightTrace < 0.4f
+                         && Mathf.IsEqualApprox(rightTrace, c.ChargeFor(Hand.Right), 0.08f)
+                         && Mathf.IsEqualApprox(leftStill, c.ChargeFor(Hand.Left), 0.08f)
+                         && leftStill > rightTrace + 0.05f;
         c.AbortCast();
         ReleaseAll();
         await Frames(4);
@@ -152,7 +156,7 @@ public partial class CoreLoopTest
         bool centreHidden = focusMark == null || !focusMark.Visible;
         ChargeLedger.Reset();
         Check(grew && noReset && staggered && staggerClean && released && repress && menuQuiet && menuClosed && centreHidden && c.ChargeSeal != null && c.CastsFired >= beforeStar,
-            "v7.2 The hand star draws once across a long hold and does not restart when a 0.7s fill banks. Each hand has its own trace. Release casts once. A menu clears the trace and does not cast",
+            "v7.2 The hand star matches that hand's charge and is complete when the bar is full. It does not restart when a 0.7s fill banks. Each hand has its own trace. Release casts once. A menu clears the trace and does not cast",
             $"early={early:0.00} mid={mid:0.00} later={later:0.00} fills={fillsLater} right={rightTrace:0.00} left={leftStill:0.00} release={released} repress={repress} stagger={staggerClean} menu={menuQuiet}/{menuClosed}", "hud");
 
         if (P.Hud.Picker.IsOpen) P.Hud.Picker.Close();
@@ -592,6 +596,46 @@ public partial class CoreLoopTest
         await V72DummyReset();
         await V72PowerRestore();
         await V73Rest();
+        await V74Melee();
+        await V74Manager();
+        await V74PowerDual();
+        await V74Hoarfrost();
+        await V74Aqua();
+        await V74Volt();
+        await V74CastClock();
+        await V74Audit();
+        await V74ResetCasts();
+        await V74BeamFixes();
+        await V74Jumps();
+        await V75TwoHand();
+        await V75S2Gaps();
+        bool shots = Remiris.Debugging.TestRoom.ShotDirectory().Contains("screenshots");
+        Remiris.Debugging.TestRoom.WriteArtifactShots = true;
+        bool flagged = Remiris.Debugging.TestRoom.ShotDirectory() == "/opt/cursor/artifacts";
+        Remiris.Debugging.TestRoom.WriteArtifactShots = false;
+        Check(shots && flagged,
+            "v7.6 Test room screenshots default to user://screenshots and use the artifact folder only when asked",
+            $"dir={Remiris.Debugging.TestRoom.ShotDirectory()} flagged={flagged}", "debug");
+        await V76SessionLog();
+        await V78Seed();
+        await V75Hygiene();
+        await V79Health();
+        await V41AiGym();
+        await V75AiLive();
+        await V75AiMenu();
+        await V75LiveBrain();
+        await V5Comfort();
+        await V6Feel();
+        await V75MoveGym();
+        await V6bFeel();
+        await V75Bay();
+        await V75CastRead();
+        await V75Scene();
+        await V75Spirit();
+        await V75Weight();
+        await V75Soul();
+        await V75Encounter();
+        await V79BreathContrast();
     }
 
     async Task V72DummyReset()
@@ -681,7 +725,8 @@ public partial class CoreLoopTest
         room.Panel.Close();
 
         bool course = room.Select("movement") && room.GetNodeOrNull<Node3D>("Config_movement/LowCeiling") is { } lip
-                      && lip.Position.Y - 0.3f > Constants.CrouchHeight && lip.Position.Y - 0.3f < Constants.CapsuleHeight
+                      && lip.Position.Y - 0.3f - Remiris.Debugging.TestRoom.FloorTop > Constants.CrouchHeight
+                      && lip.Position.Y - 0.3f - Remiris.Debugging.TestRoom.FloorTop < Constants.CapsuleHeight
                       && room.SpawnedBodies >= 4;
         bool combat = room.Select("combat") && room.GetNodeOrNull("Config_combat/CombatDummy") != null;
         bool cleared = room.ClearRoom();
@@ -749,11 +794,10 @@ public partial class CoreLoopTest
         bool one = room.CurrentId == "combat" && ConfigCount(room) == 1;
         Vector3 fwd = -P.GlobalTransform.Basis.Z;
         var flat = new Vector3(fwd.X, 0f, fwd.Z);
-        var inward = new Vector3(-P.GlobalPosition.X, 0f, -P.GlobalPosition.Z);
-        float face = flat.LengthSquared() < 0.0001f || inward.LengthSquared() < 0.0001f ? 0f : flat.Normalized().Dot(inward.Normalized());
-        var kiosk = room.GetNodeOrNull<Node3D>("AreaKiosk");
-        bool kioskStill = kiosk != null && kiosk.Position.DistanceTo(Remiris.Debugging.TestRoom.KioskAt + new Vector3(0f, 0.6f, 0f)) < 0.05f;
-        bool nearPad = P.GlobalPosition.DistanceTo(Remiris.Debugging.TestRoom.KioskAt) < 3.2f;
+        var courseDir = new Vector3(0f, 0f, 1f);
+        float face = flat.LengthSquared() < 0.0001f ? 0f : flat.Normalized().Dot(courseDir);
+        bool kioskStill = room.GetNodeOrNull<Node3D>("AreaKiosk") == null;
+        bool nearPad = P.GlobalPosition.DistanceTo(Remiris.Debugging.TestRoom.SetupPad) < 0.45f;
         bool faced = P.GlobalPosition.DistanceTo(Remiris.Debugging.TestRoom.SetupPad) < 0.45f && face > 0.95f && Mathf.Abs(P.Cam.Pitch) < 0.05f
                      && Remiris.Debugging.TestRoomPanel.IsOpen && nearPad
                      && closeCourse && closeCombat && kioskStill;
@@ -771,7 +815,7 @@ public partial class CoreLoopTest
             "v7.2 The test room is a 300 m cube. One configuration at a time. Clear returns to the empty shell and does not drop Debug Godmode unlocks",
             $"shell={shell} quiet={quiet} labels={densityLabel}/{narrativeLabel}/{windLabel} course={course} combat={combat} empty={empty} range={hundred} reset={reset} denied={denied} element={element} kept={kept} back={back}", "hud");
         Check(browsed && padNav && one && faced && stillKept,
-            "v7.2 Choosing a test-room module leaves the player on the setup pad facing the nearby course. Browsing does not move, turn, or cast. The 25/50/100 m stakes stay true distances and the kiosk stays put",
+            "v7.4 Choosing a test-room module leaves the player on the setup pad facing the nearby course. Browsing does not move, turn, or cast. The physical kiosk is gone",
             $"browsed={browsed} pad={padNav} one={one} faced={faced} face={face:0.00} course={closeCourse} combat={closeCombat} kiosk={kioskStill} kept={stillKept}", "hud");
     }
 }

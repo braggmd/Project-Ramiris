@@ -30,10 +30,10 @@ public static class InputBindings
         new(InputActions.LookUp, "Look up (stick)", "Camera"), new(InputActions.LookDown, "Look down (stick)", "Camera"),
         new(InputActions.Jump, "Jump / mantle / wall-jump", "Movement"), new(InputActions.Sprint, "Sprint", "Movement"),
         new(InputActions.Duck, "Crouch (tap) / prone (hold) - pad: double tap RB (hold = prone)", "Movement", false), new(InputActions.Dodge, "Dodge (tap + direction) / two-hand (hold + trigger)", "Movement"),
-        new(InputActions.Stealth, "Stealth key: hold = stealth / block (combat); tap = parry (combat) or cancel a charge; double tap = crouch (hold = prone)", "Combat"),
+        new(InputActions.Stealth, "In combat: hold = block, tap = parry. Also cancels a charge. Double tap = crouch (hold the second tap = prone). Quiet movement is crouch, not this key.", "Combat"),
         new(InputActions.HandLeft, "Left hand slot (weapon / power / rocks)", "Hands"), new(InputActions.HandRight, "Right hand slot (weapon / power / the kid's Knight's sword)", "Hands"),
         new(InputActions.LockOn, "Lock-on (toggle)", "Combat"),
-        new(InputActions.PolaritySide, "Polarity swap (hands)", "Remiris"),
+        new(InputActions.PolaritySide, "Polarity swap (G / middle-click; not D-pad down)", "Remiris", false),
         new(InputActions.PairNext, "Next power (mouse wheel)", "Remiris", false), new(InputActions.PairPrev, "Previous power (mouse wheel)", "Remiris", false),
         new(InputActions.LeftHandMod, "Wheel acts on the left hand", "Remiris", false),
         new(InputActions.PolarityRadial, "Power wheel", "Remiris"), new(InputActions.HotkeyRadial, "Hotkey wheel (hold Z)", "Hotkeys", false), new(InputActions.HotkeyWheelToggle, "Hotkey wheel toggle (no pad button)", "Hotkeys", false),
@@ -46,7 +46,8 @@ public static class InputBindings
         new(InputActions.TuningPowers, "Tuning Powers tab", "Dev", false), new(InputActions.Debug, "Debug HUD on/off", "Dev", false), new(InputActions.DebugGodmode, "Debug Godmode (F1)", "Dev", false), new(InputActions.ToggleHelp, "Controls hint", "Dev", false),
         new(InputActions.ReleaseMouse, "Pause / back", "Menus"), new(InputActions.ToggleShake, "Camera shake on/off", "Dev", false),
         new(InputActions.Prologue, "Prologue (child) start/stop", "Dev", false),
-        new(InputActions.LoadPlaza, "Load plaza", "Dev", false), new(InputActions.LoadTestYard, "Load test yard", "Dev", false),
+        new(InputActions.LoadPlaza, "Load plaza (no key)", "Dev", false), new(InputActions.AiDebugView, "AI debug view", "Dev", false), new(InputActions.LoadTestYard, "Load test yard", "Dev", false),
+        new(InputActions.Manager, "Test room manager (F10, Select / View)", "Dev"),
     };
 
     public static IEnumerable<string> GameplayActions => Table.Where(a => a.NeedsJoypad).Select(a => a.Action);
@@ -87,7 +88,21 @@ public static class InputBindings
     public static bool HasRecoveryRoute(string action) =>
         InputMap.HasAction(action) && InputMap.ActionGetEvents(action).Count > 0;
 
-    public static void ResetToDefaults() { InputMap.LoadFromProjectSettings(); PadMap.Apply(); }
+    public static void ResetToDefaults()
+    {
+        InputMap.LoadFromProjectSettings();
+        PadMap.Apply();
+        ClearPhysicalKey(InputActions.LoadPlaza, Key.F5);
+    }
+
+    /// <summary>Drop one keyboard key from an action. A saved override cannot put F5 back on Load plaza.</summary>
+    public static void ClearPhysicalKey(string action, Key key)
+    {
+        if (!InputMap.HasAction(action)) return;
+        foreach (var e in InputMap.ActionGetEvents(action).ToList())
+            if (e is InputEventKey k && (k.PhysicalKeycode == key || k.Keycode == key))
+                InputMap.ActionEraseEvent(action, e);
+    }
 
     public static void Save()
     {

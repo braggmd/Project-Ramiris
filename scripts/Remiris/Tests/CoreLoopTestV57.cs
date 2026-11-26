@@ -27,11 +27,16 @@ public partial class CoreLoopTest
     const float VaultWallH = 4.0f, VaultFaceZ = 15f;
     StaticBody3D _vaultWall;
 
-    StaticBody3D SpawnBox(string name, Vector3 center, Vector3 size)
+    StaticBody3D SpawnBox(string name, Vector3 center, Vector3 size, bool wall = true)
     {
         var b = new StaticBody3D { Name = name };
         b.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size } });
         b.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = size }, MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.42f, 0.45f, 0.5f) } });
+        if (wall)
+        {
+            b.AddToGroup(Remiris.Movement.WallRunSurface.City);
+            b.AddToGroup(Remiris.Movement.WallRunSurface.Mark);
+        }
         _main.AddChild(b);
         b.GlobalPosition = center;
         return b;
@@ -259,7 +264,7 @@ public partial class CoreLoopTest
         await Frames(40);
         Input.ActionRelease(InputActions.HandLeft);
         await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 6);
-        bool livePending = tablePlasma && c.LastComboName == "Volt arc" && c.LastSyncHeldPower == Polarity.Electrostatic
+        bool livePending = tablePlasma && c.LastComboName == "Magnetic control" && c.LastSyncHeldPower == Polarity.Electrostatic
                            && c.PendingCasts == pending0 && c.DualCasts == dual0 + 1 && c.CastsFired == castsBefore + 1
                            && !c.LastMessage.Contains("Plasma");
         Input.ActionRelease(InputActions.HandRight);

@@ -21,7 +21,7 @@ public static partial class LiveTuning
     /// <summary>v6.2.7 user overrides (loads on start). Legacy user://tuning/override.json is migrated once.</summary>
     public const string OverridePath = "user://tuning_user.json";
     public const string LegacyOverridePath = "user://tuning/override.json";
-    public readonly record struct Entry(string Key, string Category, string Label, string Unit, float Default, float Min, float Max, float Step, string Note = "", string WorldWing = "");
+    public readonly record struct Entry(string Key, string Category, string Label, string Unit, float Default, float Min, float Max, float Step, string Note = "", string WorldWing = "", bool Hidden = false);
 
     static readonly Dictionary<string, Entry> _meta = new();
     static readonly Dictionary<string, float> _baked = new();
@@ -46,7 +46,7 @@ public static partial class LiveTuning
     /// <summary>Easy gate for Test Grounds visibility (Oriid WS-2). Default true so the sample is playable there.</summary>
     public static bool StationsVisibleInTestGrounds = true;
 
-    public static IEnumerable<Entry> All => Ensure().Values.OrderBy(e => e.Category).ThenBy(e => e.Key);
+    public static IEnumerable<Entry> All => Ensure().Values.Where(e => !e.Hidden).OrderBy(e => e.Category).ThenBy(e => e.Key);
     public static IEnumerable<string> Categories => All.Select(e => e.Category).Distinct();
     public static bool Has(string key) => Ensure().ContainsKey(key);
     public static Entry Meta(string key) => Ensure()[key];
@@ -62,6 +62,7 @@ public static partial class LiveTuning
     {
         Ensure();
         if (!_meta.TryGetValue(key, out var e)) return;
+        if (key.Contains("apex_preview")) return;
         float v = Mathf.Clamp(Snap(value, e.Step), e.Min, e.Max);
         // T5 / Powers: heavy threshold must stay above light
         if (key == "sync.heavy_threshold")
@@ -81,6 +82,7 @@ public static partial class LiveTuning
         if (comment != null) _comments[key] = comment;
         Sets++;
         ApplySideEffects(key, v);
+        RefreshApexPreviews();
         Changed?.Invoke(key, old, v, _sources[key]);
     }
 
@@ -132,6 +134,7 @@ public static partial class LiveTuning
         ApplyJsonFile(OverridePath, bake: false, source: "file");
         StampMtimes();
         _ready = true;
+        RefreshApexPreviews();
         return _meta;
     }
 
@@ -164,15 +167,29 @@ public static partial class LiveTuning
         catch { return 0; }
     }
 
-    static void Add(string key, string cat, string label, string unit, float def, float min, float max, float step, string note = "", string wing = "")
+    static void Add(string key, string cat, string label, string unit, float def, float min, float max, float step, string note = "", string wing = "", bool hidden = false)
     {
         def = Mathf.Clamp(def, min, max);
-        _meta[key] = new Entry(key, cat, label, unit, def, min, max, step, note, wing);
+        _meta[key] = new Entry(key, cat, label, unit, def, min, max, step, note, wing, hidden);
     }
 
     static void RegisterBuiltins()
     {
-        Add("combat.parry_window", "Combat", "Parry window (Harsh)", "s", Remiris.AI.StealthTuning.HarshParryWindow, 0.05f, 0.40f, 0.01f, "Harsh base", "Fighting");
+        Add("combat.parry_window", "Combat", "Parry window (Harsh)", "s", Remiris.AI.StealthTuning.HarshParryWindow, 0.05f, 0.40f, 0.01f, "READ-ONLY owner ruling. Harsh 0.2, Easier 0.3.", "Fighting");
+        Add("combat.windup_cancel_frac", "Combat", "Windup cancel fraction", "", Constants.WindupCancelFrac, 0.1f, 0.9f, 0.05f, "PROTOTYPE. Defence only. No stamina refund.");
+        Add("combat.input_buffer", "Combat", "Input buffer", "s", Constants.CombatInputBuffer, 0f, 0.4f, 0.01f, "PROTOTYPE. Attack and dodge. Never parry.");
+        Add("combat.hitstop_light", "Combat", "Hit-stop light", "s", Constants.HitStopLight, 0f, 0.3f, 0.01f, "PROTOTYPE. Local. Not time scale.");
+        Add("combat.hitstop_heavy", "Combat", "Hit-stop heavy", "s", Constants.HitStopHeavy, 0f, 0.3f, 0.01f, "PROTOTYPE.");
+        Add("combat.hitstop_parry", "Combat", "Hit-stop parry", "s", Constants.HitStopParry, 0f, 0.3f, 0.01f, "PROTOTYPE.");
+        Add("combat.parry_spam_shrink", "Combat", "Parry shrink per whiff", "s", Constants.ParrySpamShrink, 0f, 0.1f, 0.005f, "PROTOTYPE.");
+        Add("combat.parry_spam_floor_frac", "Combat", "Parry floor", "", Constants.ParrySpamFloor, 0.3f, 1f, 0.05f, "PROTOTYPE fraction of the base window.");
+        Add("combat.parry_spam_reset", "Combat", "Parry spam reset", "s", Constants.ParrySpamReset, 0.2f, 3f, 0.1f, "PROTOTYPE.");
+        Add("combat.block_stamina_per_damage", "Combat", "Block stamina per damage", "", Constants.BlockStaminaPerDamage, 0f, 2f, 0.05f, "PROTOTYPE. Existing stamina. No new bar.");
+        Add("combat.guard_break_stun", "Combat", "Guard break", "s", Constants.GuardBreakStun, 0.1f, 3f, 0.05f, "PROTOTYPE.");
+        Add("spirit.radius", "Powers", "Spirit radius", "m", Constants.SpiritRadius, 5f, 80f, 1f, "PROTOTYPE. [GUESS] Silent ranged gate. No attribute scaling.");
+        Add("weight.overlimit_regen_mult", "Inventory", "Over-limit regen", "", Constants.WeightOverlimitRegenMult, 0f, 1f, 0.05f, "PROTOTYPE. [GUESS] Stamina regen scale at 50 kg.");
+        Add("feel.budget_input_to_motion_ms.adult", "Combat", "Feel budget adult", "ms", Constants.FeelBudgetAdultMs, 16f, 200f, 1f, "PROTOTYPE.");
+        Add("feel.budget_input_to_motion_ms.kid", "Combat", "Feel budget kid", "ms", Constants.FeelBudgetKidMs, 16f, 200f, 1f, "PROTOTYPE.");
         Add("combat.dodge_speed", "Combat", "Dodge speed", "m/s", Constants.DodgeSpeed, 1.0f, 20.0f, 0.1f);
         Add("combat.dodge_iframes", "Combat", "Dodge i-frames", "s", Constants.DodgeIFrames, 0.00f, 0.50f, 0.01f);
         Add("combat.dualwield_unskilled_factor", "Combat", "Unskilled dual-wield factor", "x", 1.0f, 0.30f, 1.00f, 0.05f);
@@ -185,12 +202,71 @@ public static partial class LiveTuning
         Add("stamina.regen", "Stamina", "Regen per second", "/s", Constants.StaminaRegen, 5f, 60f, 1f, "", "Hub");
         Add("stamina.regen_delay", "Stamina", "Regen delay after use", "s", Constants.StaminaRegenDelay, 0.0f, 3.0f, 0.1f);
 
+        Add("health.hurt_enter", "Health", "Hurt stoop starts", "frac", Constants.HealthHurtEnter, 0.1f, 0.8f, 0.01f, "PROTOTYPE. Posture weight begins. No health regen.");
+        Add("health.hurt_exit", "Health", "Hurt stoop lets go", "frac", Constants.HealthHurtExit, 0.1f, 0.9f, 0.01f, "PROTOTYPE. Hysteresis above the enter line.");
+        Add("health.down_enter", "Health", "Colour drain starts", "frac", Constants.HealthDownEnter, 0.02f, 0.5f, 0.01f, "PROTOTYPE. Grey edge. Not a flash.");
+        Add("health.down_exit", "Health", "Colour drain lets go", "frac", Constants.HealthDownExit, 0.05f, 0.6f, 0.01f, "PROTOTYPE. Hysteresis.");
+        Add("health.posture_blend", "Health", "Posture blend", "s", Constants.HealthPostureBlend, 0.05f, 2f, 0.05f, "PROTOTYPE. Stoop eases back.");
+        Add("health.colour_restore", "Health", "Colour restore", "s", Constants.HealthColourRestore, 0.05f, 3f, 0.05f, "PROTOTYPE. Colour returns from the centre.");
+        Add("health.breath_hurt", "Health", "Breath at 35%", "s", Constants.HealthBreathHurt, 0.4f, 6f, 0.1f, "PROTOTYPE. Period at the hurt gate.");
+        Add("health.breath_mid", "Health", "Breath at 15%", "s", Constants.HealthBreathMid, 0.3f, 6f, 0.1f, "PROTOTYPE.");
+        Add("health.breath_down", "Health", "Breath at 1 HP", "s", Constants.HealthBreathDown, 0.3f, 6f, 0.1f, "PROTOTYPE.");
+        Add("health.breath_start", "Health", "Puff start size", "m", Constants.HealthBreathStart, 0.02f, 0.3f, 0.01f, "PROTOTYPE.");
+        Add("health.breath_end", "Health", "Puff end size", "m", Constants.HealthBreathEnd, 0.05f, 0.8f, 0.01f, "PROTOTYPE. At 35% HP.");
+        Add("health.breath_peak", "Health", "Puff peak opacity", "", Constants.HealthBreathPeak, 0.05f, 0.7f, 0.01f, "PROTOTYPE. At 35% HP. Stays under the 1 HP peak.");
+        Add("health.breath_peak_down", "Health", "Puff peak at 1 HP", "", Constants.HealthBreathPeakDown, 0.05f, 0.7f, 0.01f, "PROTOTYPE. At 15% and at 1 HP. Cool tint may need this nearer 0.6.");
+        Add("health.breath_forward", "Health", "Puff drift", "m/s", Constants.HealthBreathForward, 0f, 2f, 0.05f, "PROTOTYPE. At 35% HP.");
+        Add("health.edge_sat_min", "Health", "Edge saturation at empty", "", Constants.HealthEdgeSatMin, 0f, 1f, 0.05f, "PROTOTYPE.");
+        Add("health.edge_inner_full", "Health", "Grey edge inner at gate", "", Constants.HealthEdgeInnerFull, 0.2f, 0.9f, 0.01f, "PROTOTYPE.");
+        Add("health.edge_inner_empty", "Health", "Grey edge inner at empty", "", Constants.HealthEdgeInnerEmpty, 0.1f, 0.8f, 0.01f, "PROTOTYPE.");
+        Add("health.blood_grow", "Health", "Blood grow", "s", Constants.HealthBloodGrow, 0.05f, 3f, 0.05f, "PROTOTYPE. Stops when bandaged.");
+        Add("health.tear_fade", "Health", "Closed wound fade", "s", Constants.HealthTearFade, 0.1f, 4f, 0.05f, "PROTOTYPE. One wound, the nearest.");
+        Add("health.limp_side", "Health", "Limp side", "", Constants.HealthLimpSide, -1f, 1f, 1f, "PROTOTYPE. Look only. -1 left. Does not change speed.");
+        Add("ramiri_heal.hp", "Health", "Ramiri heal", "HP", Constants.RamiriHealHp, 1f, 100f, 1f, "PROTOTYPE. One heal closes the nearest wound only.");
+
+        Add("ai.cell_size", "AI", "Spatial cell", "m", Constants.AiCellSize, 2f, 32f, 1f, "PROTOTYPE.");
+        Add("ai.attack_token_cap", "AI", "Adult attack tokens (Harsh)", "", Constants.AiAttackTokenCap, 1f, 4f, 1f, "PROTOTYPE. The kid is always 1 and is not this row.");
+        Add("ai.attack_token_cap_easier", "AI", "Adult attack tokens (Easier)", "", Constants.AiAttackTokenCapEasier, 1f, 4f, 1f, "PROTOTYPE. The kid is always 1.");
+        Add("ai.ring_radius", "AI", "Front arc radius", "m", Constants.AiRingRadius, 1f, 8f, 0.1f, "PROTOTYPE.");
+        Add("ai.ring_arc", "AI", "Front arc", "deg", Constants.AiRingArc, 30f, 180f, 5f, "PROTOTYPE.");
+        Add("ai.claim_seconds", "AI", "Claim life", "s", Constants.AiClaimSeconds, 1f, 30f, 0.5f, "PROTOTYPE.");
+        Add("ai.switch_hold", "AI", "Target switch hold", "s", Constants.AiSwitchHold, 0f, 6f, 0.1f, "PROTOTYPE.");
+        Add("ai.switch_margin", "AI", "Target switch margin", "", Constants.AiSwitchMargin, 0f, 1f, 0.05f, "PROTOTYPE.");
+        Add("ai.struck_seconds", "AI", "Struck-by memory", "s", Constants.AiStruckSeconds, 1f, 60f, 1f, "PROTOTYPE. Not saved.");
+        Add("ai.rally_radius", "AI", "Rally radius", "m", Constants.AiRallyRadius, 1f, 20f, 0.5f, "PROTOTYPE.");
+        Add("ai.rally_seconds", "AI", "Rally join time", "s", Constants.AiRallySeconds, 0.2f, 8f, 0.1f, "PROTOTYPE.");
+        Add("ai.rally_leave", "AI", "Rally leave distance", "m", Constants.AiRallyLeave, 4f, 40f, 1f, "PROTOTYPE.");
+        Add("ai.rally_leave_time", "AI", "Rally leave time", "s", Constants.AiRallyLeaveTime, 0.5f, 20f, 0.5f, "PROTOTYPE.");
+        Add("ai.lapse_stall", "AI", "Control lapse stall", "s", Constants.AiLapseStall, 0.1f, 3f, 0.05f, "PROTOTYPE. Not Frost freeze.");
+        Add("ai.lapse_lost", "AI", "Control lost before lapse", "s", Constants.AiLapseLost, 0.5f, 10f, 0.1f, "PROTOTYPE.");
+        Add("ai.witness_seconds", "AI", "Witnessed threat", "s", Constants.AiWitnessSeconds, 1f, 20f, 0.5f, "PROTOTYPE.");
+
         Add("move.walk_speed", "Movement", "Walk speed", "m/s", Constants.WalkSpeed, 1.0f, 8.0f, 0.1f);
         Add("move.run_speed", "Movement", "Run speed", "m/s", Constants.RunSpeed, 2.5f, 14.0f, 0.1f);
         Add("move.sprint_speed", "Movement", "Sprint speed", "m/s", Constants.SprintSpeed, 4.0f, 16.0f, 0.1f);
         Add("move.crouch_speed_factor", "Movement", "Crouch speed factor", "x walk", Constants.CrouchSpeedFactor, 0.2f, 1.0f, 0.05f);
         Add("move.jump_speed", "Movement", "Jump speed", "m/s", Constants.JumpSpeed, 4.0f, 16.0f, 0.1f);
+        Add("jump.buffer_time", "Movement", "Jump buffer", "s", Constants.JumpBufferTime, 0f, 0.30f, 0.01f, "PROTOTYPE. A press this early still jumps on landing.");
+        Add("jump.fall_gravity_mult", "Movement", "Fall gravity", "x", Constants.JumpFallGravityMult, 1f, 3f, 0.05f, "PROTOTYPE. On a long fall, once you are already dropping fast and still high. A normal jump keeps the old arc. Hold boost and coyote time stay.");
+        Add("jump.fall_speed_cap", "Movement", "Fall speed cap", "m/s", Constants.JumpFallSpeedCap, 8f, 60f, 0.5f, "PROTOTYPE. Long falls stop speeding up here. A normal jump lands near 12 m/s.");
+        Add("jump.kid_height", "Movement", "Kid jump height", "m", Constants.KidJumpHeight, 0.6f, 2.5f, 0.05f, "PROTOTYPE. Kid feet stay within this of the takeoff, including a held jump.");
+        Add("jump.double_enabled", "Movement", "Double jump", "", Constants.JumpDoubleEnabled, 0f, 1f, 1f, "PROTOTYPE. 1 = one extra mid-air jump. Resets on landing.");
+        Add("jump.double_kid_enabled", "Movement", "Kid double jump", "", Constants.JumpDoubleKidEnabled, 0f, 1f, 1f, "PROTOTYPE. 0 = the kid has no extra jump. The adult row is separate.");
+        Add("jump.double_count", "Movement", "Double jump count", "", Constants.JumpDoubleCount, 0f, 3f, 1f, "PROTOTYPE. Extra jumps before the next landing.");
+        Add("jump.double_velocity_mult", "Movement", "Double jump speed", "x", Constants.JumpDoubleVelocityMult, 0.2f, 1.5f, 0.05f, "PROTOTYPE. Times jump speed. The kid still cannot rise past the kid height.");
         Add("move.air_control", "Movement", "Air accel", "m/s^2", Constants.AirAccel, 0.0f, 40.0f, 0.5f);
+        Add("move.ground_accel", "Movement", "Ground accel", "m/s^2", Constants.GroundAccel, 10f, 160f, 1f, "PROTOTYPE. Adult base. The kid still uses the speed multiplier.");
+        Add("move.ground_decel", "Movement", "Ground stop", "m/s^2", Constants.GroundDecel, 10f, 200f, 1f, "PROTOTYPE.");
+        Add("jump.hold_max", "Movement", "Jump hang", "s", Constants.JumpHoldMax, 0.05f, 1.2f, 0.01f, "PROTOTYPE. Hold boost ends here.");
+        Add("move.turn_accel", "Movement", "Turn accel", "m/s^2", Constants.GroundTurnAccel, 20f, 240f, 1f, "PROTOTYPE. As-built GroundTurnAccel.");
+        Add("jump.coyote_time", "Movement", "Coyote time", "s", Constants.CoyoteTime, 0f, 0.30f, 0.01f, "PROTOTYPE. As-built coyote.");
+        Add("jump.hold_gravity_scale", "Movement", "Hold gravity", "x g", Constants.JumpHoldGravityScale, 0.30f, 1f, 0.05f, "PROTOTYPE. As-built hold gravity.");
+        Add("move.ledge_magnet", "Movement", "Ledge magnet", "m", Constants.LedgeMagnet, 0f, 1.5f, 0.05f, "PROTOTYPE. Extra mantle reach. 0 is off.");
+        Add("move.wall_forgive", "Movement", "Wall-run angle forgive", "", Constants.WallForgive, 0f, 0.4f, 0.05f, "PROTOTYPE. Added to the side-on dot limit. 0 is off.");
+        Add("move.momentum_carry", "Movement", "Adult momentum carry", "", Constants.MomentumCarry, 0f, 1f, 0.05f, "PROTOTYPE. Fraction of entry speed kept. The kid is forced to 0.");
+        Add("boundary.push_band", "Movement", "Boundary band", "m", Constants.BoundaryPushBand, 0.5f, 12f, 0.1f, "PROTOTYPE. Soft push, not a wall.");
+        Add("boundary.push_max", "Movement", "Boundary push", "m/s^2", Constants.BoundaryPushMax, 10f, 160f, 1f, "PROTOTYPE.");
+        Add("boundary.cover_height", "Movement", "Boundary cover", "m", Constants.BoundaryCoverHeight, 8f, 80f, 1f, "PROTOTYPE. Local height. Not a jump cap.");
         Add("move.kid_climb_limit", "Movement", "Kid climb limit", "m", Remiris.AI.StealthTuning.ChildLedgeReach, 0.9f, 1.5f, 0.05f, "canon 1.2 m");
 
         Add("wallrun.stick_time", "Wall-run", "Wall stick time", "s", Constants.WallStickTime, 0.3f, 3.0f, 0.05f, "", "Parkour");
@@ -198,6 +274,13 @@ public static partial class LiveTuning
         Add("wallrun.slide_speed", "Wall-run", "Slide-down speed", "m/s", Constants.WallStickSlideSpeed, 0.5f, 6.0f, 0.1f);
         Add("wallrun.min_entry_speed", "Wall-run", "Min entry speed", "m/s", Constants.WallStickMinSpeed, 2.0f, 10.0f, 0.1f);
         Add("wallrun.max_height", "Wall-run", "Max run-up height", "m", Constants.WallRunUpMaxHeight, 2.0f, 10.0f, 0.5f);
+        Add("wallrun.vertical_height_cap", "Wall-run", "Vertical climb cap", "m", Constants.WallRunVerticalCap, 0f, 36f, 0.5f, "PROTOTYPE. 0 is off.");
+        Add("wallrun.surface_rule", "Wall-run", "Surface rule", "", Constants.WallRunSurfaceRule, 0f, 2f, 1f, "PROTOTYPE. 0 any wall, 1 rule C, 2 marked only.");
+        Add("jump.apex_preview", "Movement", "Tap apex preview", "m", 2.29f, 0f, 80f, 0f, "Read-only. v^2 / 2g.");
+        Add("dawnlight.apex_preview_tap", "Dawnlight", "Dawn tap apex preview", "m", 28.08f, 0f, 80f, 0f, "Read-only. (jump speed x light mult)^2 / 2g.");
+        Add("dawnlight.apex_preview_held", "Dawnlight", "Dawn held apex preview", "m", 32.9f, 0f, 80f, 0f, "Read-only. Hold gravity for the hang, then full gravity.");
+        Add("ai.despawn_delay", "AI", "Despawn delay", "s", Constants.AiDespawnDelay, 0f, 30f, 0.5f, "PROTOTYPE. No bystander despawn in this run.");
+        Add("ai.live_brain", "AI", "Live brain", "", Constants.AiLiveBrain, 0f, 1f, 1f, "PROTOTYPE. 1 runs P0-P3 and leader orders on live enemies. 0 restores the legacy tick.");
 
         Add("env.mud_slow", "Environment", "Mud slow", "%", (1f - Constants.MudSlowMult) * 100f, 0f, 25f, 0.5f, "canon 5-10%", "Annex");
         Add("env.mud_dry_rate", "Environment", "Mud dry rate per 10 C", "/s", Constants.MudDryRatePer10C, 0.005f, 0.2f, 0.005f);
@@ -380,9 +463,11 @@ public static partial class LiveTuning
         catch { /* ignore migrate failures */ }
     }
 
-    /// <summary>Dev-only bake helper: apply an Export changes JSON onto res://tuning/tuning_defaults.json. Not in shipped UI.</summary>
+    /// <summary>Editor-only bake helper: apply an Export changes JSON onto res://tuning/tuning_defaults.json. A running game does not write the project.</summary>
     public static string BakeExportToDefaults(string exportPath)
     {
+        if (!Engine.IsEditorHint())
+            return "bake skipped: editor only";
         Ensure();
         if (string.IsNullOrEmpty(exportPath) || !System.IO.File.Exists(exportPath))
             return $"bake failed: missing export '{exportPath}'";
@@ -754,12 +839,48 @@ public static partial class LiveTuning
     public static float SprintSpeed => Get("move.sprint_speed", Constants.SprintSpeed);
     public static float CrouchSpeedFactor => Get("move.crouch_speed_factor", Constants.CrouchSpeedFactor);
     public static float JumpSpeed => Get("move.jump_speed", Constants.JumpSpeed);
+    public static float JumpBufferTime => Get("jump.buffer_time", Constants.JumpBufferTime);
+    public static float JumpFallGravityMult => Get("jump.fall_gravity_mult", Constants.JumpFallGravityMult);
+    public static float JumpFallSpeedCap => Get("jump.fall_speed_cap", Constants.JumpFallSpeedCap);
+    public static float KidJumpHeight => Get("jump.kid_height", Constants.KidJumpHeight);
+    public static bool JumpDoubleEnabled => Get("jump.double_enabled", Constants.JumpDoubleEnabled) >= 0.5f;
+    public static bool JumpDoubleKidEnabled => Get("jump.double_kid_enabled", Constants.JumpDoubleKidEnabled) >= 0.5f;
+    public static int JumpDoubleCount => Mathf.Max(0, Mathf.RoundToInt(Get("jump.double_count", Constants.JumpDoubleCount)));
+    public static float JumpDoubleVelocityMult => Get("jump.double_velocity_mult", Constants.JumpDoubleVelocityMult);
     public static float AirAccel => Get("move.air_control", Constants.AirAccel);
     public static float WallStickTime => Get("wallrun.stick_time", Constants.WallStickTime);
     public static float WallStickRunUpSpeed => Get("wallrun.speed", Constants.WallStickRunUpSpeed);
     public static float WallStickSlideSpeed => Get("wallrun.slide_speed", Constants.WallStickSlideSpeed);
     public static float WallStickMinSpeed => Get("wallrun.min_entry_speed", Constants.WallStickMinSpeed);
     public static float WallRunUpMaxHeight => Get("wallrun.max_height", Constants.WallRunUpMaxHeight);
+    public static float TurnAccel => Get("move.turn_accel", Constants.GroundTurnAccel);
+    public static float CoyoteTime => Get("jump.coyote_time", Constants.CoyoteTime);
+    public static float HoldGravityScale => Get("jump.hold_gravity_scale", Constants.JumpHoldGravityScale);
+    public static float MomentumCarry => Get("move.momentum_carry", Constants.MomentumCarry);
+
+    public static void RefreshApexPreviews()
+    {
+        Ensure();
+        float v = JumpSpeed;
+        float g = Mathf.Max(1f, Constants.Gravity);
+        float tap = v * v / (2f * g);
+        float dawnV = v * LightJumpMult;
+        float dawnTap = dawnV * dawnV / (2f * g);
+        float holdT = Get("jump.hold_max", Constants.JumpHoldMax);
+        float gHold = g * Mathf.Clamp(HoldGravityScale, 0.05f, 1f);
+        float vy = Mathf.Max(0f, dawnV - gHold * holdT);
+        float held = dawnV * holdT - 0.5f * gHold * holdT * holdT + vy * vy / (2f * g);
+        SetPreview("jump.apex_preview", tap);
+        SetPreview("dawnlight.apex_preview_tap", dawnTap);
+        SetPreview("dawnlight.apex_preview_held", held);
+    }
+
+    static void SetPreview(string key, float value)
+    {
+        if (!_values.ContainsKey(key)) return;
+        _values[key] = value;
+        _baked[key] = value;
+    }
     public static float MudSlowMult => 1f - Get("env.mud_slow", (1f - Constants.MudSlowMult) * 100f) / 100f;
     public static float LightSyncMaxDualHold => Get("sync.light_dual_hold", Constants.LightSyncMaxDualHold);
     public static float DualWindow => Get("sync.both_hands_window", Remiris.Field.PolarityCaster.DualWindow);

@@ -30,7 +30,7 @@ public partial class CoreLoopTest
 
         // ================================================================ C1. context LB / Ctrl
         Input.ActionPress(InputActions.Stealth); await Frames(40);
-        bool outStealth = !P.InCombat && P.StealthHeld && cb.Guard == Guard.Offense && cb.GuardToggles == cb.GuardToggles;
+        bool outStealth = !P.InCombat && !P.StealthHeld && !P.IsBlocking && cb.Guard == Guard.Offense;
         int gt0 = cb.GuardToggles;
         Input.ActionRelease(InputActions.Stealth); await Frames(3);
         bool noToggleOut = cb.Guard == Guard.Offense;
@@ -47,8 +47,8 @@ public partial class CoreLoopTest
         Input.ActionRelease(InputActions.Stealth); await Frames(3);
         bool persists = cb.Guard == Guard.Offense && !P.IsBlocking;
         Check(outStealth && noToggleOut && parryOpen && tapKeepsGuard && toDefense && guarding && persists,
-            "v5.7 C1 (v6 t75u). Stealth key RB / Ctrl: out of combat = stealth hold; in combat a tap = timed parry (canon window), a hold = block (no Offense / Defense toggle any more); release = no block",
-            $"out stealth={outStealth} parry window={parryOpen} tap no guard change={tapKeepsGuard} hold blocks in Offense={toDefense} guarding={guarding} released={persists}");
+            "Stealth key RB / Ctrl: out of combat it does not quiet you or block. In combat a tap = parry and a hold = block. Reversed by Oriid direct, Nov 14, 2026.",
+            $"out quiet={outStealth} parry window={parryOpen} tap no guard change={tapKeepsGuard} hold blocks in Offense={toDefense} guarding={guarding} released={persists}");
         // adult hits: parry tap = no damage; block = x DefenseBlockMult; open = full
         P.Health.SetCurrent(P.Health.MaxHealth);
         await Tap(InputActions.Stealth, 1);
@@ -99,10 +99,10 @@ public partial class CoreLoopTest
         var flech = inv.Items.First(p => p.Item.Def.Id == ItemDatabase.GuardFlechette).Item;
         inv.EquipTo(flech, EquipSlot.RightHand); await Frames(3);
         bool dual = P.DualWielding && cb.DualWield;
-        Input.ActionPress(InputActions.Dodge); await Frames(3); await Tap(InputActions.HandLeft, 2); await Frames(2); Input.ActionRelease(InputActions.Dodge); await Frames(5);
+        Input.ActionPress(InputActions.HandLeft); await Frames(2); Input.ActionPress(InputActions.Use); await Frames(2); Input.ActionRelease(InputActions.Use); Input.ActionRelease(InputActions.HandLeft); await Frames(5);
         bool tight = inv.TwoHandedEquipped && inv.LeftHand == cleaver && inv.RightHand == cleaver && inv.Stashed == flech && cb.Grip == Grip.Tight && P.Movement.Dodges == P.Movement.Dodges;
         int dodgesAfter = P.Movement.Dodges;
-        Input.ActionPress(InputActions.Dodge); await Frames(3); await Tap(InputActions.HandLeft, 2); await Frames(2); Input.ActionRelease(InputActions.Dodge); await Frames(5);
+        Input.ActionPress(InputActions.HandLeft); await Frames(2); Input.ActionPress(InputActions.Use); await Frames(2); Input.ActionRelease(InputActions.Use); Input.ActionRelease(InputActions.HandLeft); await Frames(5);
         bool restored = !inv.TwoHandedEquipped && inv.LeftHand == cleaver && inv.RightHand == flech && inv.Stashed == null && cb.Grip == Grip.Loose;
         Check(dual && tight && restored && P.Movement.Dodges == dodgesAfter && cb.SwingsStarted >= 0,
             "v5.7 T1. Hold B / Q + LT: the left weapon goes two-handed (Tight), the right weapon is stashed on the player; repeat = back to dual wield (stash restored); no dodge, no swing",
@@ -196,7 +196,7 @@ public partial class CoreLoopTest
         bool noQZ = !InputMap.ActionGetEvents(InputActions.PairNext).OfType<InputEventKey>().Any() && !InputMap.ActionGetEvents(InputActions.PairPrev).OfType<InputEventKey>().Any();
         c.ResetSets(); P.PadCycleReversed = false;
         await JoyButton(Godot.JoyButton.DpadDown, true); await JoyButton(Godot.JoyButton.DpadDown, false); await Frames(2);
-        bool swapped = c.SelectedFor(Hand.Right) == Polarity.Thermal && c.SelectedFor(Hand.Left) == Polarity.Kinetic && P.PadCycleReversed;
+        bool swapped = c.SelectedFor(Hand.Right) == Polarity.Kinetic && c.SelectedFor(Hand.Left) == Polarity.Thermal && !P.PadCycleReversed;
         await JoyButton(Godot.JoyButton.DpadDown, true); await JoyButton(Godot.JoyButton.DpadDown, false); await Frames(2);
         bool cycleRestored = c.SelectedFor(Hand.Right) == Polarity.Kinetic && c.SelectedFor(Hand.Left) == Polarity.Thermal && !P.PadCycleReversed;
         P.Energy.DebugRefill();
@@ -204,7 +204,7 @@ public partial class CoreLoopTest
         bool notEmb = !P.Embodied.Active;
         bool cycled = c.SelectedFor(Hand.Right) == Polarity.Luminous;
         Check(noSets && noQZ && swapped && cycleRestored && notEmb && cycled,
-            "v5.7 W1 (v7.1). No power sets. D-pad down swaps the hands and reverses the cycle until pressed again; D-pad right cycles the right hand and does not embody",
+            "v7.4 No power sets. D-pad down alone does not swap or reverse the cycle. D-pad right still cycles the right hand and does not embody. G still swaps",
             $"no sets={noSets} Q/Z free={noQZ} swap={swapped} restored={cycleRestored} not embodied={notEmb} cycled={cycled}");
 
         // ================================================================ R1. R3 / C tap = crouch, hold = prone (+ detection)
@@ -220,13 +220,14 @@ public partial class CoreLoopTest
         bool prone = P.Movement.IsProne;
         float proneH = P.Movement.ColliderHeight, proneSense = P.SensePoint.Y - P.GlobalPosition.Y;
         float vis = ((IStealthTarget)P).Visibility;
-        Input.ActionPress(InputActions.MoveForward); await Frames(30); float proneSpeed = P.Movement.HorizontalSpeed; Input.ActionRelease(InputActions.MoveForward);
+        Input.ActionPress(InputActions.MoveForward); await Frames(30); float proneSpeed = P.Movement.HorizontalSpeed; float proneNoise = P.NoiseRadius; Input.ActionRelease(InputActions.MoveForward);
         await Tap(InputActions.Duck, 3); await Frames(10);
         bool proneUp = !P.Movement.IsCrouching && !P.Movement.IsProne;
         Check(crouched && stoodUp && prone && proneUp && proneH < crouchH && crouchH < standH && proneSpeed < crouchSpeed && proneSpeed > 0.1f
-              && Near(vis, StealthTuning.ProneVisibility, 0.001f) && vis < StealthTuning.CrouchVisibility && proneSense < standSense,
-            "v5.7 R1. R3 / C: tap = crouch toggle, hold 0.4 s = prone (very slow crawl, lower collider, harder to spot: x0.5 sight range / rate, lower sense point); tap again stands",
-            $"heights stand {standH:0.00} / crouch {crouchH:0.00} / prone {proneH:0.00}; speed crouch {crouchSpeed:0.00} prone {proneSpeed:0.00}; visibility {vis:0.00}; sense pt {standSense:0.00}->{proneSense:0.00}");
+              && Near(vis, StealthTuning.ProneVisibility, 0.001f) && vis < StealthTuning.CrouchVisibility && proneSense < standSense
+              && Near(proneNoise, StealthTuning.NoiseProne, 0.05f),
+            "v5.7 R1. R3 / C: tap = crouch, hold = prone (0.55 m, 30% speed, visibility 0.25, noise 1 m); tap again stands",
+            $"heights stand {standH:0.00} / crouch {crouchH:0.00} / prone {proneH:0.00}; speed crouch {crouchSpeed:0.00} prone {proneSpeed:0.00}; visibility {vis:0.00} noise {proneNoise:0.00}");
 
         // ================================================================ K1. rocks: stack of 10, aim arc, cancel, throw
         await Place(open, 0f, 10);

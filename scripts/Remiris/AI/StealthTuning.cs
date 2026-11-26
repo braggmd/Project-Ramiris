@@ -18,13 +18,17 @@ public static class StealthTuning
     public const float ChildClimbTime = 0.5f;         // simple climb-up (clamber) duration (adult mantle 0.3 s)
     public const float ChildClimbNoise = 4.5f;        // m: a clamber is as loud as walking
     public const bool ChildParkourLocked = true;      // no wall-run, wall kick, sprint run-up or vertical climb as a child
-    public const bool ChildCrouchOnlyInHideSpot = true;   // crouch only starts inside a hide spot; moving cancels it
+    /// <summary>False so the child can crouch-sneak anywhere. Reversed by Oriid direct, Nov 14, 2026.
+    /// Hide spots still mark Hidden. Moving no longer cancels the crouch.</summary>
+    public const bool ChildCrouchOnlyInHideSpot = false;
     public const float ChildSensePointHeight = 0.8f, ChildCrouchSensePoint = 0.45f;
-    // v5.7 (Oriid): prone = harder to spot than crouching (crouch stays x1.0 so the v5.2-v5.6 sight rules are unchanged)
-    public const float CrouchVisibility = 1.0f, ProneVisibility = 0.5f;   // x sight range and x sight awareness rate
+    public const float CrouchVisibility = Remiris.Shared.Constants.CrouchVisibility;
+    public const float ProneVisibility = Remiris.Shared.Constants.ProneVisibility;
     public const float ProneSensePoint = 0.3f, ChildProneSensePoint = 0.25f; // m: chest height seen while prone
     // noise radii (m) the player makes by moving - heard if inside radius x the listener's HearingMult
-    public const float NoiseSprint = 16f, NoiseRun = 8f, NoiseWalk = 4.5f, NoiseLand = 6f;   // v5.5: no crouch tier (no crouch-walking)
+    public const float NoiseSprint = 16f, NoiseRun = 8f, NoiseWalk = 4.5f, NoiseLand = 6f;
+    public const float NoiseCrouch = Remiris.Shared.Constants.CrouchNoise;   // reversed by Oriid direct, Nov 14, 2026
+    public const float NoiseProne = Remiris.Shared.Constants.ProneNoise;
     public const float HideRadius = 1.25f;
     // prologue flow
     public const float CatchRadius = 1.3f;            // Thrall reaches a visible child -> caught
@@ -39,7 +43,16 @@ public static class StealthTuning
     // Oriid: Hulks stay instantly deadly on every difficulty (kids can't fight them; they're tanky) - no setting changes that.
     public const float HarshParryWindow = 0.2f, EasierParryWindow = 0.3f;   // v5.5.1 Oriid canon: blade parry window per difficulty
     public const bool EasierNoiseRing = true;         // the kid's noise radius is drawn as a ring on Easier (Settings can force it)
-    public static Difficulty Mode = Difficulty.Harsh;
+    static Difficulty _mode = Difficulty.Harsh;
+    public static Difficulty Mode
+    {
+        get => _mode;
+        set
+        {
+            _mode = value;
+            Remiris.Core.GameOptions.GrabAssist = value == Difficulty.Easier ? Remiris.Shared.Constants.GrabAssistOnEasier : Remiris.Shared.Constants.GrabAssistOnHarsh;
+        }
+    }
     /// <summary>The difficulty table (Oriid: Harsh + Easier for now). To add a third: add an enum value and one row here -
     /// Settings, F2, the HUD tag, hits, the skill-check zone and the noise-ring default all read this table.
     /// Hulks are instantly deadly on every difficulty (not a row field on purpose).</summary>
@@ -229,7 +242,7 @@ public static class GrabRules
     // ---- skill check (Dead by Daylight style): a needle sweeps once round a ring; press Embodiment (F / pad) in the zone
     public const float SkillReady = 0.35f;           // s the ring shows before the needle moves (presses ignored)
     public const float SkillNeedleDegPerSec = 240f;  // one full sweep = 1.5 s
-    public static float SkillZoneDeg => StealthTuning.Diff.SkillZoneDeg;           // success zone width -> ~0.21 s window
+    public static float SkillZoneDeg => StealthTuning.Diff.SkillZoneDeg + (Remiris.Core.GameOptions.GrabAssist ? Remiris.Shared.Constants.GrabAssistZone : 0f);
     public const float SkillZoneMinStart = 110f, SkillZoneMaxStart = 280f;   // zone start (deg clockwise from 12 o'clock)
     public const float EscapeStunsThrall = 3.0f;     // ruled: a successful check stuns the grabbing Thrall 3 s
     /// <summary>Tests / F2: null = chance, true = every connecting lunge stuns, false = never.</summary>

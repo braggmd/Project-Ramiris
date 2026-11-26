@@ -133,7 +133,7 @@ public static class Skills
         if (d == null || !s.Learned) { LastAward = 0f; return 0f; }
         int before = s.Level;
         float xp = Constants.XpPerUse * uses * SourceMult(src) * StatMult(d.MainStat) * HandMult(hand);
-        s.Xp += xp; LastAward = xp;
+        s.Xp += xp; LastAward = xp; SoulProgress.NoteUse(xp);
         if (s.Level != before) { SyncHooks(); LevelUp?.Invoke(id, s.Level); }
         return xp;
     }
@@ -176,7 +176,7 @@ public static class Skills
 
     public static void Reset()
     {
-        Attrs.Reset(); State.Clear(); StoryUnlocked.Clear(); LastAward = 0f;
+        Attrs.Reset(); State.Clear(); StoryUnlocked.Clear(); LastAward = 0f; SoulProgress.Reset();
         WeaponEfficiency.SkillLevels.Clear(); WeaponEfficiency.Skill = new NoSkillFactor();
     }
 }

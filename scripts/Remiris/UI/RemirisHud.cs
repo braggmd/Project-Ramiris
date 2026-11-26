@@ -13,11 +13,11 @@ namespace Remiris.UI;
 public partial class RemirisHud : CanvasLayer
 {
     PlayerController _p;
-    ProgressBar _hp, _stam, _energy, _mag, _over, _charge, _emb, _temp;
-    Label _hpV, _stamV, _energyV, _magV, _overV, _chargeV, _embV, _tempV, _motion;
+    ProgressBar _hp, _stam, _energy, _mag, _over, _chargeL, _chargeR, _chargeBoth, _emb, _temp;
+    Label _hpV, _stamV, _energyV, _magV, _overV, _chargeLV, _chargeRV, _chargeBothV, _embV, _tempV, _motion;
     Label _prologue;
     public string PrologueText => _prologue?.Text ?? "";
-    Label _stance, _state, _msg, _help, _crosshair, _fps, _embName;
+    Label _stance, _state, _msg, _help, _crosshair, _fps, _embName, _metal;
     readonly PanelContainer[] _pairPanels = new PanelContainer[3];
     readonly StyleBoxFlat[] _pairStyles = new StyleBoxFlat[3];
     readonly Label[] _pairLabels = new Label[3];
@@ -25,7 +25,7 @@ public partial class RemirisHud : CanvasLayer
     readonly HBoxContainer[] _pairStrips = new HBoxContainer[3];
     readonly HandSealIcon[] _handSeals = new HandSealIcon[2];
     readonly Label[] _handLabels = new Label[2];
-    ColorRect _sightDim, _whiteFlash;
+    ColorRect _sightDim, _whiteFlash, _frostFog;
     OverloadSeal _seal;
     Label _sealLabel;
     public PolarityPicker Picker { get; private set; }
@@ -57,26 +57,26 @@ public partial class RemirisHud : CanvasLayer
     };
     public const string HelpGeneric =
         "Brand not detected (XInput can hide a PlayStation pad). South button jump. East button dodge. West button use. Shoulders match the Xbox positions until a glyph override is chosen.\n" +
-        "D-pad left cycles the left hand. D-pad right cycles the right hand. D-pad down swaps hands. D-pad up installs a magazine. Menus: south confirms, east backs out.";
+        "D-pad left cycles the left hand. D-pad right cycles the right hand. Hold D-pad down, then L1 or R1, to two-hand that weapon. D-pad down alone does nothing. D-pad up uses a bandage. Menus: south confirms, east backs out.";
     public const string HelpKeyboard =
         "WASD move   Mouse look   Space jump / mantle / wall kick (jump twice at a wall = catch)   Shift sprint   C tap crouch, hold prone   T lock-on (hard mouse flick = switch)   R power wheel\n" +
         "LMB left hand   RMB right hand  (weapon: tap light, hold charged light; two-handed: LMB light combo, RMB hold heavy; power: hold, release; rock: hold aim, release throw)\n" +
-        "Left Ctrl: hold = stealth; double tap = crouch (hold 2nd = prone); tap while charging = cancel; IN COMBAT tap = parry, hold = block   field sync stays while both hands are held, release ends it; a one-shot sync fires on release\n" +
-        "Q tap + direction = dodge   hold Q + LMB / RMB = two-hand that weapon (again = back)   T lock-on   E use / reload / pick up   F Embodied\n" +
+        "C tap crouch (the quiet move), hold prone. Left Ctrl, in combat: tap = parry, hold = block; double tap = crouch; tap while charging = cancel. Field sync stays while both hands are held, release ends it; a one-shot sync fires on release\n" +
+        "Q tap + direction = dodge   Hold Q with LMB or RMB to two-hand that weapon (again = back)   Hold LMB or RMB, then E, to put that hand's power in both (again = back). While a mouse button is held, E does not reload or pick up   T lock-on   E use / pick up   D-pad Down + Square installs a magazine   F Embodied\n" +
         "R hold: power wheel (LMB = left hand, RMB = right hand, 1-9 = hotkey)   Z hold: hotkey wheel   1-9 hotkeys (hover in inventory / wheel + number to set)   MMB or G polarity swap   Wheel: next power (Alt: left)\n" +
-        "Tab inventory   F4 settings   F2 debug menu (refill)   F3 tuning   F9 debug HUD   H hide help   Esc closes F2 or F3, otherwise pause   a click outside those panels closes them   F5 plaza   F6 yard   F7 shake   F8 Festival run (kid: same controls, no powers)";
+        "Tab inventory   F4 settings (Debug tab)   F2 debug menu (refill)   F3 tuning   F9 debug HUD   F10 test room manager   H hide help   Esc closes F2, F3, or the manager, otherwise pause   a click outside those panels closes them   F6 test room   F7 shake   F8 Festival run (kid: same controls, no powers)";
     public const string HelpPad =
         "L stick move   R stick look   A jump / mantle / wall kick   L3 sprint   RB double tap crouch (prone: hold the second tap)\n" +
         "LT left hand   RT right hand  (weapon: tap light, hold charged; two-handed: LT light combo, RT hold heavy; power: hold, release; rock: hold aim, release throw)\n" +
-        "RB: hold = stealth; tap while charging = cancel; IN COMBAT tap = parry, hold = block   RB + Y = embodiment toggle\n" +
-        "B tap + direction = dodge   hold B + LT / RT = two-hand that weapon (again = back)   R3 lock-on (flick R stick = switch)   X use / reload / pick up\n" +
-        "LB hold: power wheel (LT = left hand, RT = right hand). D-pad left cycles the left hand and D-pad right the right hand, including while that wheel is open (D-pad down swaps hands and reverses that cycle). While embodied, D-pad left and right cycle that power only. D-pad up installs a magazine. Circle or B closes F2 and F3. LB + Y inventory, only while the wheel is open. LB + RB + L3 opens the debug menu (F2). LB + RB + R3 opens tuning (F3). Start pause";
+        "RB, in combat: hold = block, tap = parry. Double tap RB = crouch (the quiet move); hold the second tap = prone. Tap while charging = cancel. RB + Y = embodiment toggle\n" +
+        "B tap + direction = dodge   hold B + LT / RT = two-hand that weapon (again = back)   Hold LT or RT, then X, to put that hand's power in both (again = back). While LT or RT is held, X does not reload or pick up   R3 lock-on (flick R stick = switch)   X use / pick up   D-pad Down + X installs a magazine\n" +
+        "LB hold: power wheel (LT = left hand, RT = right hand). D-pad left cycles the left hand and D-pad right the right hand, including while that wheel is open. While embodied, D-pad left and right cycle that power only. Hold D-pad down, then LB or RB, to two-hand. D-pad up uses a bandage. Select opens the test room manager. Circle or B closes F2, F3, and that manager. LB + Y inventory, only while the wheel is open. LB + RB + L3 opens the debug menu (F2). LB + RB + R3 opens tuning (F3). Start pause";
     public const string HelpPlayStation =
         "L stick move   R stick look   Cross jump / mantle / wall kick   L3 sprint   R1 double tap crouch (prone: hold the second tap)\n" +
         "L2 left hand   R2 right hand  (weapon: tap light, hold charged; two-handed: L2 light combo, R2 hold heavy; power: hold, release; rock: hold aim, release throw)\n" +
-        "R1: hold = stealth; tap while charging = cancel; IN COMBAT tap = parry, hold = block   R1 + Triangle = embodiment toggle\n" +
-        "Circle tap + direction = dodge   hold Circle + L2 / R2 = two-hand that weapon (again = back)   R3 lock-on (flick R stick = switch)   Square use / reload / pick up\n" +
-        "L1 hold: power wheel (L2 = left hand, R2 = right hand). D-pad left cycles the left hand and D-pad right the right hand, including while that wheel is open (D-pad down swaps hands and reverses that cycle). While embodied, D-pad left and right cycle that power only. D-pad up installs a magazine. Circle closes F2 and F3. L1 + Triangle inventory, only while the wheel is open. L1 + R1 + L3 opens the debug menu (F2). L1 + R1 + R3 opens tuning (F3). Start pause";
+        "R1, in combat: hold = block, tap = parry. Double tap R1 = crouch (the quiet move); hold the second tap = prone. Tap while charging = cancel. R1 + Triangle = embodiment toggle\n" +
+        "Circle tap + direction = dodge   hold Circle + L2 / R2 = two-hand that weapon (again = back)   Hold L2 or R2, then Square, to put that hand's power in both (again = back). While L2 or R2 is held, Square does not reload or pick up   R3 lock-on (flick R stick = switch)   Square use / pick up   D-pad Down + Square installs a magazine\n" +
+        "L1 hold: power wheel (L2 = left hand, R2 = right hand). D-pad left cycles the left hand and D-pad right the right hand, including while that wheel is open. While embodied, D-pad left and right cycle that power only. Hold D-pad down, then L1 or R1, to two-hand. D-pad up uses a bandage. Select opens the test room manager. Circle closes F2, F3, and that manager. L1 + Triangle inventory, only while the wheel is open. L1 + R1 + L3 opens the debug menu (F2). L1 + R1 + R3 opens tuning (F3). Start pause";
     const string HelpText = HelpKeyboard;
 
     public override void _Ready()
@@ -98,10 +98,12 @@ public partial class RemirisHud : CanvasLayer
         _titleLabel = Title(VersionTitle); vb.AddChild(_titleLabel);
         (_hp, _hpV) = Bar(vb, "Health", new Color(0.85f, 0.2f, 0.2f));
         (_stam, _stamV) = Bar(vb, "Stamina", new Color(0.3f, 0.8f, 0.3f));
-        (_energy, _energyV) = Bar(vb, "Energy", new Color(0.3f, 0.6f, 1f));
+        (_energy, _energyV) = Bar(vb, "Ramiris", new Color(0.3f, 0.6f, 1f));
         (_mag, _magV) = Bar(vb, "Magazine", new Color(0.55f, 0.9f, 1f));
         (_over, _overV) = Bar(vb, "Overload", PolarityVisuals.OverloadSafe);
-        (_charge, _chargeV) = Bar(vb, "Charge", new Color(0.9f, 0.9f, 0.4f));
+        (_chargeL, _chargeLV) = Bar(vb, "Left", new Color(0.9f, 0.9f, 0.4f));
+        (_chargeR, _chargeRV) = Bar(vb, "Right", new Color(0.9f, 0.9f, 0.4f));
+        (_chargeBoth, _chargeBothV) = Bar(vb, "Both", new Color(0.75f, 0.75f, 0.8f));
         (_emb, _embV) = Bar(vb, "Embodied", PolarityVisuals.SealGold);
         _embName = new Label(); _embName.AddThemeFontSizeOverride("font_size", 13); vb.AddChild(_embName);
         (_temp, _tempV) = Bar(vb, "Body temp", new Color(0.9f, 0.6f, 0.3f));
@@ -118,7 +120,7 @@ public partial class RemirisHud : CanvasLayer
         vb.AddChild(sealRow);
         _stance = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart }; vb.AddChild(_stance);
         // v5.5: the adult test gear readouts are hidden on the kid (Festival run / child mode)
-        foreach (var b in new Control[] { _hp, _energy, _mag, _over, _charge, _emb, _temp }) _adultOnly.Add((Control)b.GetParent());
+        foreach (var b in new Control[] { _hp, _energy, _mag, _over, _chargeL, _chargeR, _chargeBoth, _emb, _temp }) _adultOnly.Add((Control)b.GetParent());
         _adultOnly.Add(_embName); _adultOnly.Add(sealRow); _adultOnly.Add(_stance);
         _state = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart }; _state.AddThemeFontSizeOverride("font_size", 13); vb.AddChild(_state);
 
@@ -205,6 +207,16 @@ public partial class RemirisHud : CanvasLayer
         _msg.GrowHorizontal = Control.GrowDirection.Both;
         _msg.OffsetTop = 24;
         root.AddChild(_msg);
+        _metal = new Label { Name = "MetalReadout", HorizontalAlignment = HorizontalAlignment.Center };
+        _metal.AddThemeFontSizeOverride("font_size", 20);
+        _metal.AddThemeColorOverride("font_color", new Color(0.75f, 0.88f, 1f));
+        _metal.AddThemeColorOverride("font_outline_color", Colors.Black);
+        _metal.AddThemeConstantOverride("outline_size", 6);
+        _metal.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterBottom);
+        _metal.GrowHorizontal = Control.GrowDirection.Both;
+        _metal.OffsetTop = -64;
+        _metal.OffsetBottom = -28;
+        root.AddChild(_metal);
         // ---- v5.2 Prologue status under the message ----
         _prologue = new Label { HorizontalAlignment = HorizontalAlignment.Center };
         _prologue.AddThemeFontSizeOverride("font_size", 15);
@@ -234,6 +246,9 @@ public partial class RemirisHud : CanvasLayer
         root.AddChild(Vignette);
 
         // ---- Luminous careless-flare price: the caster's own sight dims ----
+        _frostFog = new ColorRect { Color = new Color(0.82f, 0.92f, 1f, 0f), MouseFilter = Control.MouseFilterEnum.Ignore };
+        _frostFog.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        root.AddChild(_frostFog);
         _sightDim = new ColorRect { Color = new Color(0, 0, 0, 0), MouseFilter = Control.MouseFilterEnum.Ignore };
         _sightDim.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         root.AddChild(_sightDim);
@@ -267,6 +282,12 @@ public partial class RemirisHud : CanvasLayer
         return l;
     }
 
+    static void PaintCharge(ProgressBar bar, Label value, float fraction, string caption, Color fill)
+    {
+        SetBar(bar, value, fraction * 100f, 100f, caption);
+        ((StyleBoxFlat)bar.GetThemeStylebox("fill")).BgColor = fill;
+    }
+
     static (ProgressBar, Label) Bar(Container parent, string name, Color c)
     {
         var row = new HBoxContainer();
@@ -286,6 +307,15 @@ public partial class RemirisHud : CanvasLayer
     readonly System.Collections.Generic.List<Control> _adultOnly = new();
     /// <summary>v5.5: false while the kid plays (adult vitals, pairs, hands, stance hidden).</summary>
     public bool AdultGearVisible => _adultOnly.Count > 0 && _adultOnly[0].Visible;
+    public float ChargeLeftShown => (float)_chargeL.Value;
+    public float ChargeRightShown => (float)_chargeR.Value;
+    public float ChargeBothShown => (float)_chargeBoth.Value;
+    public float FrostFogAlpha { get; private set; }
+    public Color ChargeLeftFill => ((StyleBoxFlat)_chargeL.GetThemeStylebox("fill")).BgColor;
+    public Color ChargeRightFill => ((StyleBoxFlat)_chargeR.GetThemeStylebox("fill")).BgColor;
+    public Color ChargeBothFill => ((StyleBoxFlat)_chargeBoth.GetThemeStylebox("fill")).BgColor;
+    public string ChargeRowNames => $"{RowName(_chargeL)}/{RowName(_chargeR)}/{RowName(_chargeBoth)}";
+    static string RowName(ProgressBar bar) => bar?.GetParent()?.GetChild(0) is Label l ? l.Text : "";
     /// <summary>v6: the seal / overload rows are shown (only with FeatureFlags.OverloadSeal).</summary>
     public bool OverloadRowsVisible => (_seal?.GetParent() as Control)?.Visible == true || (_over?.GetParent() as Control)?.Visible == true;
 
@@ -302,7 +332,8 @@ public partial class RemirisHud : CanvasLayer
         var e = _p.Energy;
         SetBar(_hp, _hpV, _p.Health.Current, _p.Health.MaxHealth, $"{_p.Health.Current:0}/{_p.Health.MaxHealth:0}");
         SetBar(_stam, _stamV, _p.Stamina.Current, _p.Stamina.Max, $"{_p.Stamina.Current:0}/{_p.Stamina.Max:0}");
-        SetBar(_energy, _energyV, e.Energy, e.MaxEnergy, $"{e.Energy:0}/{e.MaxEnergy:0} (+4/s)");
+        float regenPct = Remiris.Tuning.LiveTuning.Get("ramiris.regen_percent", Constants.RamirisRegenPercent);
+        SetBar(_energy, _energyV, e.Energy, e.MaxEnergy, $"{e.Energy:0}/{e.MaxEnergy:0}  +{regenPct:0}%/s");
         SetBar(_mag, _magV, e.MagazineInstalled ? e.MagazineCharge : 0, e.MagazineCapacity,
             e.MagazineInstalled ? $"{e.MagazinePolarity} {e.MagazineCharge:0}/{e.MagazineCapacity:0}  x{e.SpareMagazines} spare" : "none installed");
         SetBar(_over, _overV, e.Overload, Constants.OverloadExploding, $"{e.Overload:0}  {e.State}");
@@ -319,10 +350,14 @@ public partial class RemirisHud : CanvasLayer
         };
         _sealLabel.Modulate = PolarityVisuals.Overload(e.State);
         var c = _p.Caster;
-        var ch = c.ChargingHand;
-        var chEl = c.SelectedFor(ch);
-        SetBar(_charge, _chargeV, c.ChargePower * 100f, 100f, c.IsCharging ? $"{(ch == Hand.Left ? "L" : "R")} {Elements.Verb(chEl).ToUpperInvariant()} {c.ChargePower * 100f:0}%" : "-");
-        ((StyleBoxFlat)_charge.GetThemeStylebox("fill")).BgColor = PolarityVisuals.Color(chEl);
+        float left = c.ChargeFor(Hand.Left);
+        float right = c.ChargeFor(Hand.Right);
+        float both = (left + right) * 0.5f;
+        var leftCol = PolarityVisuals.Color(c.CastPower(Hand.Left));
+        var rightCol = PolarityVisuals.Color(c.CastPower(Hand.Right));
+        PaintCharge(_chargeL, _chargeLV, left, c.IsChargingHand(Hand.Left) ? $"L {Elements.Verb(c.CastPower(Hand.Left)).ToUpperInvariant()} {left * 100f:0}%" : "-", leftCol);
+        PaintCharge(_chargeR, _chargeRV, right, c.IsChargingHand(Hand.Right) ? $"R {Elements.Verb(c.CastPower(Hand.Right)).ToUpperInvariant()} {right * 100f:0}%" : "-", rightCol);
+        PaintCharge(_chargeBoth, _chargeBothV, both, c.IsCharging ? $"BOTH {both * 100f:0}%" : "-", leftCol.Lerp(rightCol, 0.5f));
         ((StyleBoxFlat)_mag.GetThemeStylebox("fill")).BgColor = PolarityVisuals.Color(e.MagazinePolarity);
         if (e.MagazineInstalled) _magV.Text = $"{Elements.Name(e.MagazinePolarity)} {e.MagazineCharge:0}/{e.MagazineCapacity:0}  x{e.SpareMagazines} spare";
 
@@ -356,7 +391,7 @@ public partial class RemirisHud : CanvasLayer
                        $"\nR: {Elements.Label(c.SelectedFor(Hand.Right))}   L: {Elements.Label(c.SelectedFor(Hand.Left))}   primary {(c.PrimaryHand == Hand.Left ? "L" : "R")}   Weapon: {cb.WeaponName}";
         var m = _p.Movement;
         _state.Text = $"Move: {m.State}{(m.IsClimbing ? " climb" : "")}{(m.IsRunningUp ? " RUN-UP" : "")}{(m.IsProne ? " PRONE" : m.IsCrouching ? " crouch" : "")}{(m.IsDodging ? " DODGE" : "")}{(m.IsSprinting ? " sprint" : m.SprintBlend > 0f ? " sprint (easing)" : m.SprintLatch.Latched ? " sprint armed" : "")}{(m.JumpBoosting ? " high-jump" : "")}  {m.HorizontalSpeed:0.0} m/s" +
-                      (_p.Lock != null && _p.Lock.Locked ? $"  LOCK {_p.Lock.Target.Name} {_p.Lock.Target.GlobalPosition.DistanceTo(_p.GlobalPosition):0} m" : "") +
+                      (_p.Lock != null && _p.Lock.Locked && GodotObject.IsInstanceValid(_p.Lock.Target) ? $"  LOCK {_p.Lock.Target.Name} {_p.Lock.Target.GlobalPosition.DistanceTo(_p.GlobalPosition):0} m" : "") +
                       (_p.Concealed ? "  IN MIST (hidden)" : "") +
                       (_p.ChildMode ? $"  CHILD{(_p.Hidden ? " HIDDEN" : "")} noise {_p.NoiseRadius:0}m" : "") +
                       (m.State == MoveState.WallRun && !m.UnlimitedWallRun ? $"  wall-run {m.WallRunTimeLeft:0.0}s" : m.State == MoveState.WallRun ? "  wall-run (unlimited)" : "") +
@@ -399,7 +434,8 @@ public partial class RemirisHud : CanvasLayer
                 focus ? Elements.Name(el).Substring(0, 1) : item != null ? "W" : "-");
             bool two = _p.Inventory?.TwoHandedEquipped == true;
             string what = item == null ? (focus ? "power" : "(empty)") : item.Def.Name + (two && item.Def.Category == Remiris.Items.ItemCategory.Weapon ? " (2H)" : "") + (item.Count > 1 ? $" x{item.Count}" : "");
-            _handLabels[i].Text = $"{(h == Hand.Left ? "LEFT  " : "RIGHT  ")}{_p.Prompt(PlayerController.ActionOf(h))}\n{what}\n{_p.HandActionText(h)}";
+            string tc = _p.Caster != null && _p.Caster.TwinCastActive ? "  TC" : _p.Inventory.TwoHandedEquipped ? "  2H" : "";
+            _handLabels[i].Text = $"{(h == Hand.Left ? "LEFT  " : "RIGHT  ")}{_p.Prompt(PlayerController.ActionOf(h))}{tc}\n{what}\n{_p.HandActionText(h)}";
             _handLabels[i].Modulate = focus ? PolarityVisuals.Color(el).Lightened(0.35f) : Colors.White;
         }
         if (c.LastDual.Length > 0 && _p.LastMessageAge < 0.05f) { }
@@ -407,12 +443,17 @@ public partial class RemirisHud : CanvasLayer
         _fps.Visible = DebugSettings.ShowFps;
         if (_fps.Visible) _fps.Text = $"{Engine.GetFramesPerSecond():0} FPS";
         _sightDim.Color = new Color(0, 0, 0, Mathf.Clamp(c.SightPenalty / LiveTuning.CarelessSightPenalty, 0f, 1f) * 0.75f);
+        float fog = Remiris.Field.FrostMist.FogAlpha(_p.GlobalPosition + Vector3.Up * 1.4f);
+        FrostFogAlpha = fog;
+        if (_frostFog != null) _frostFog.Color = new Color(0.82f, 0.92f, 1f, fog);
         _msg.Text = _p.LastMessageAge < 3f ? _p.LastMessage : "";
+        if (_metal != null) _metal.Text = _p.Caster?.DetectorText ?? "";
         var pd = Remiris.AI.PrologueDirector.Instance;
         _prologue.Text = pd != null && GodotObject.IsInstanceValid(pd) && pd.Active ? pd.StatusLine() : "";
         UpdateFestivalUi(pd, (float)GetProcessDeltaTime());
         _help.Visible = _p.HelpVisible; if (_help.Visible) _help.Text = Help;   // v5.7: per device
-        _crosshair.Modulate = c.IsCharging ? PolarityVisuals.Color(chEl) : Colors.White;
+        var aimHand = c.IsChargingHand(Hand.Right) ? Hand.Right : Hand.Left;
+        _crosshair.Modulate = c.IsCharging ? PolarityVisuals.Color(c.CastPower(aimHand)) : Colors.White;
     }
 
     // ---------------------------------------------------------------- v5.3 Festival run: hit pips, text cards, hit flash

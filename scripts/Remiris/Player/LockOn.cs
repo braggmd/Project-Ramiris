@@ -22,6 +22,12 @@ public partial class LockOn : Node3D
     public Node3D Target => Targets.Count > 0 ? Targets[0] : null;
     public bool Locked => Target != null;
     public int Locks { get; private set; }
+    /// <summary>While Aqua is held, allies sort ahead of other NPCs.</summary>
+    public bool PreferAllies { get; set; }
+    /// <summary>0..1. Aqua uses this on non-allies so the magnet is weaker.</summary>
+    public float NpcMagnet { get; set; } = 1f;
+    /// <summary>While a Volt dual is held, only magnetic objects can be locked.</summary>
+    public bool MagneticOnly { get; set; }
     public string LastDrop { get; private set; } = "";
 
     CharacterBody3D _owner;
@@ -47,9 +53,15 @@ public partial class LockOn : Node3D
         return t.GlobalPosition + Vector3.Up * (h != null ? Mathf.Max(0.6f, h.LabelHeight * 0.5f) : 1.0f);
     }
 
-    IEnumerable<Node3D> Candidates() => StatusHost.All.ToArray()
-        .Where(h => h.IsInsideTree() && h.Body != null && h.Body != _owner && !h.IsAlly && HealthComponent.FindOn(h.Body) is { IsDead: false })
-        .Select(h => h.Body);
+    IEnumerable<Node3D> Candidates()
+    {
+        if (MagneticOnly)
+            return Magnetic.All.Where(m => GodotObject.IsInstanceValid(m) && m.IsInsideTree() && !m.Captured && m.Subject != null && m.Subject != _owner && m.Subject.IsInsideTree())
+                .Select(m => m.Subject);
+        return StatusHost.All.ToArray()
+            .Where(h => h.IsInsideTree() && h.Body != null && h.Body != _owner && (PreferAllies || !h.IsAlly) && HealthComponent.FindOn(h.Body) is { IsDead: false })
+            .Select(h => h.Body);
+    }
 
     bool Visible(Vector3 eye, Node3D t)
     {
@@ -69,8 +81,17 @@ public partial class LockOn : Node3D
         return Candidates().Where(t => t != skip)
             .Select(t => (t, to: AimPoint(t) - eye))
             .Where(x => x.to.Length() <= LiveTuning.LockRange && fwd.AngleTo(x.to) <= cone && Visible(eye, x.t))
-            .OrderBy(x => fwd.AngleTo(x.to) + x.to.Length() * 0.002f)
+            .OrderBy(x => Rank(fwd, x.t, x.to))
             .Select(x => x.t).ToList();
+    }
+
+    float Rank(Vector3 fwd, Node3D t, Vector3 to)
+    {
+        float angle = fwd.AngleTo(to);
+        bool ally = StatusHost.FindOn(t)?.IsAlly == true;
+        if (!PreferAllies) return angle + to.Length() * 0.002f;
+        if (ally) return angle;
+        return 8f + angle / Mathf.Max(0.05f, NpcMagnet);
     }
 
     public bool Toggle()
@@ -130,7 +151,11 @@ public partial class LockOn : Node3D
         {
             var t = Target;
             var eye = _camera().GlobalPosition;
-            if (!IsInstanceValid(t) || !t.IsInsideTree() || HealthComponent.FindOn(t) is not { IsDead: false }) Release("target down");
+            bool magnetic = Magnetic.Find(t) != null;
+            if (!IsInstanceValid(t) || !t.IsInsideTree()) Release("target down");
+            else if (MagneticOnly && !magnetic) Release("not magnetic");
+            else if (!MagneticOnly && magnetic && HealthComponent.FindOn(t) == null) Release("not a body");
+            else if (!magnetic && HealthComponent.FindOn(t) is not { IsDead: false }) Release("target down");
             else if (eye.DistanceTo(AimPoint(t)) > LiveTuning.LockRange * 1.25f) Release("out of range");
             else if (Detection.InMist(t.GlobalPosition + Vector3.Up) && eye.DistanceTo(AimPoint(t)) > LiveTuning.MistSeeThrough) Release("lost in mist");
             else

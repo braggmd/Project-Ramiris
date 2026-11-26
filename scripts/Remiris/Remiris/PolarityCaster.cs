@@ -107,6 +107,20 @@ public partial class PolarityCaster : Node
     public bool IsChargingHand(Hand h) => H(h).Charging;
     public float ChargeFor(Hand h) => H(h).Charge;
     public float ChargePower => _right.Charging ? _right.Charge : _left.Charging ? _left.Charge : 0f;
+    /// <summary>Average of the two hand charges. Full only when both hands are full, which is max power for a dual.</summary>
+    public float CombinedCharge => (ChargeFor(Hand.Left) + ChargeFor(Hand.Right)) * 0.5f;
+
+    bool MeetsPool(Polarity p)
+    {
+        var ab = ElementAbilities.Primary(p);
+        float need = RamirisPools.Required(ab?.Id ?? "");
+        float have = _energy?.MaxEnergy ?? 0f;
+        if (have + 0.01f >= need) return true;
+        string why = $"Ramiris pool {have:0} is below {ab?.Name ?? Elements.Name(p)} (needs {need:0})";
+        Say(why);
+        OnCastRefused?.Invoke(why);
+        return false;
+    }
     public Hand ChargingHand => _right.Charging ? Hand.Right : Hand.Left;
     public int CastsFired { get; private set; }
     /// <summary>v5.7: lamps broken by powers.</summary>
@@ -250,7 +264,11 @@ public partial class PolarityCaster : Node
         }
         BuildAimMarker();
         _energy.SwapTo(Selected);
+        HandDialOverlay.Attach(this, this);
     }
+
+    public Camera3D Camera => _camera?.Invoke();
+    public Vector3 ChestPoint => _owner == null ? Vector3.Zero : _owner.GlobalPosition + Vector3.Up * 1.05f;
 
     Node World => _owner.GetParent() ?? _owner;
 
@@ -326,12 +344,61 @@ public partial class PolarityCaster : Node
     public bool SetHands(Polarity left, Polarity right, bool quiet = true)
     {
         if (IsCharging) return false;
+        if (PowerDualActive && left != right) PowerDualActive = false;
         bool changed = _hands.Left != left || _hands.Right != right;
         _hands = new PowerSet(left, right);
         if (changed) ClearStoredCharge();
         Changed();
         if (!quiet) Announce();
         return true;
+    }
+
+    /// <summary>Twin-Cast. The slots stay as they were. Both hands cast <see cref="TwinCastPower"/>.</summary>
+    public bool PowerDualActive { get; private set; }
+    public bool TwinCastActive => PowerDualActive;
+    public Hand PowerDualHand { get; private set; }
+    public Hand TwinCastHand => PowerDualHand;
+    public Polarity TwinCastPower { get; private set; }
+    Polarity _powerDualLeft, _powerDualRight;
+    bool _tcBeforeEmbodiment;
+    bool _tcEmbodied;
+
+    public bool TogglePowerDual(Hand hand)
+    {
+        if (EmbodimentLock != null) return false;
+        if (IsCharging) CancelCharge();
+        var power = SelectedFor(hand);
+        if (PowerDualActive)
+        {
+            if (hand == PowerDualHand) { EndPowerDual(); return true; }
+            PowerDualHand = hand;
+            TwinCastPower = power;
+            return true;
+        }
+        _powerDualLeft = SelectedFor(Hand.Left);
+        _powerDualRight = SelectedFor(Hand.Right);
+        PowerDualHand = hand;
+        TwinCastPower = power;
+        PowerDualActive = true;
+        return true;
+    }
+
+    public void EndPowerDual()
+    {
+        if (!PowerDualActive || _tcEmbodied) return;
+        PowerDualActive = false;
+    }
+
+    /// <summary>
+    /// 1 when the equipped powers differ. power.dual_damage when both hands have the same power equipped,
+    /// whether that pair was set normally or by the dual-wield toggle. Embodiment does not change this.
+    /// </summary>
+    public void NoteHeldShieldBroke() => _heldSpent = true;
+
+    public float ScalePower(float dmg)
+    {
+        if (!PowerDualActive && SelectedFor(Hand.Left) != SelectedFor(Hand.Right)) return dmg;
+        return dmg * LiveTuning.Get("power.dual_damage", Constants.DualPowerDamage);
     }
 
     /// <summary>Back to the default hands (L Pyre, R Hoarfrost) - new game / tests.</summary>
@@ -384,6 +451,10 @@ public partial class PolarityCaster : Node
         ChargeLedger.Tick(d, leftHeld, rightHeld);
         AdvanceAimRange(d);
         FocusTick(d, leftHeld, rightHeld);
+        TickAqua(d, leftHeld, rightHeld);
+        TickPyre(d, leftHeld, rightHeld);
+        TickWells(d);
+        TickVolt(d, leftHeld, rightHeld);
         TickDrawHold(d);
         RefreshCircleFill();
         UpdateSeals();
@@ -446,6 +517,7 @@ public partial class PolarityCaster : Node
         RamiriDraining = false;
         _ramiriDrainT = 0f;
         _storeOuterKnown = false;
+        StopFlame();
         ChargeSeal.Visible = SecondaryChargeSeal.Visible = _left.Seal.Visible = _right.Seal.Visible = false;
         ChargeSeal.SetStored(false);
         SecondaryChargeSeal.SetStored(false);
@@ -456,6 +528,73 @@ public partial class PolarityCaster : Node
     }
 
     Vector3 HandPos(Hand hand) => _owner.GlobalPosition + Vector3.Up * 1.2f + _owner.GlobalBasis.X * (hand == Hand.Left ? -0.3f : 0.3f);
+
+    /// <summary>Center of this hand's magic circle. Left and right use opposite sides of the body.</summary>
+    public Vector3 CircleCenter(Hand hand)
+    {
+        var seal = H(hand).Seal;
+        if (seal != null && GodotObject.IsInstanceValid(seal) && seal.Visible)
+            return seal.GlobalPosition;
+        var cam = _camera?.Invoke();
+        var fwd = cam != null ? -cam.GlobalBasis.Z : -_owner.GlobalBasis.Z;
+        if (fwd.LengthSquared() < 0.0001f) fwd = Vector3.Forward;
+        fwd = fwd.Normalized();
+        var side = _owner.GlobalBasis.X;
+        side.Y = 0f;
+        if (side.LengthSquared() < 0.0001f) side = Vector3.Right;
+        side = side.Normalized();
+        float lateral = hand == Hand.Left ? -1.25f : 1.25f;
+        return _owner.GlobalPosition + Vector3.Up * 1.15f + fwd * 0.95f + side * lateral;
+    }
+
+    /// <summary>Last cast's hand-circle center. Left is the body's left, right is the body's right.</summary>
+    public Vector3 LastCastFrom { get; private set; }
+    /// <summary>Current beam, from just in front of the circle to the aim point.</summary>
+    public Vector3 BeamFrom { get; private set; }
+    public Vector3 BeamTo { get; private set; }
+
+    /// <summary>
+    /// Point A is just in front of this hand's circle. Point B is the teleport aim point:
+    /// the reticle, or the locked target when one is in range. The line is not re-aimed from the hand.
+    /// </summary>
+    (Vector3 From, Vector3 To) BeamLine(Hand hand, float range)
+    {
+        var look = LookFromEye(Mathf.Max(1f, range), assistLock: true);
+        var circle = CircleCenter(hand);
+        LastCastFrom = circle;
+        var aim = look.Hit ? look.End : look.Reticle;
+        var dir = aim - circle;
+        if (dir.LengthSquared() < 0.0001f) dir = look.Dir.LengthSquared() > 0.0001f ? look.Dir : Vector3.Forward;
+        dir = dir.Normalized();
+        var from = circle + dir * 0.22f;
+        var to = aim;
+        if ((to - from).Dot(dir) < 0.45f) to = from + dir * Mathf.Max(1f, range);
+        var space = _owner.GetWorld3D()?.DirectSpaceState;
+        if (space != null)
+        {
+            var q = PhysicsRayQueryParameters3D.Create(from, to);
+            if (_owner is CollisionObject3D body) q.Exclude = new Godot.Collections.Array<Rid> { body.GetRid() };
+            var hit = space.IntersectRay(q);
+            if (hit.Count > 0) to = (Vector3)hit["position"];
+        }
+        BeamFrom = from;
+        BeamTo = to;
+        return (from, to);
+    }
+
+    void OrientSegment(MeshInstance3D beam, Vector3 from, Vector3 to, float thickness)
+    {
+        var delta = to - from;
+        float len = delta.Length();
+        if (len < 0.05f) { beam.Visible = false; return; }
+        var dir = delta / len;
+        var up = Mathf.Abs(dir.Dot(Vector3.Up)) > 0.92f ? Vector3.Right : Vector3.Up;
+        beam.TopLevel = true;
+        beam.Visible = true;
+        beam.GlobalPosition = from + delta * 0.5f;
+        beam.GlobalBasis = Basis.LookingAt(dir, up, true);
+        beam.Scale = new Vector3(thickness, thickness, len);
+    }
 
     /// <summary>The hand that began charging first (ties go to the primary hand).</summary>
     HandState FirstCharged()
@@ -509,11 +648,11 @@ public partial class PolarityCaster : Node
                 : h.Charge;
             h.Seal.SetPolarity(el);
             h.Seal.SetState(0.08f + 0.92f * frac, frac, _energy.State);
-            h.Seal.SetFade(stored ? pulse : 1f);
+            h.Seal.SetFade(stored ? pulse * (ChargeBanked ? StoreFraction : 1f) : 1f);
             // No focus stave on a store. That stave is the live focus. The dashed ring is the store.
             h.Seal.SetFocusMark(Remiris.UI.CastMarkArt.For(el, FocusStateFor(h.Hand)), false);
-            // The star follows this press, once, over HandCircleTraceSeconds. A banked 0.7 s fill does not rewind it.
-            float trace = stored ? 1f : Mathf.Clamp(h.VisualAge / Constants.HandCircleTraceSeconds, 0f, 1f);
+            // The star is this hand's charge. It finishes when the bar does, including a stored full ring.
+            float trace = stored ? 1f : Mathf.Clamp(frac, 0f, 1f);
             h.Seal.SetHandCircle(trace);
             float lateral = both ? (h.Hand == Hand.Left ? -DualSealSpread : DualSealSpread) : (h.Hand == Hand.Left ? -1.25f : 1.25f);
             float lift = both ? (h == first ? 0.12f : -0.12f) : 0f;
@@ -521,7 +660,9 @@ public partial class PolarityCaster : Node
             var hand = _owner.GlobalPosition + Vector3.Up * (1.15f + lift) + fwd * (0.95f + depth) + side * lateral;
             var up = Mathf.Abs(fwd.Y) > 0.95f ? Vector3.Right : Vector3.Up;
             // -Z toward the player camera, so the stave is the front face and not a mirrored backface.
+            // The readable dial is the screen overlay. This seal stays where beams and the apart-check measure it.
             h.Seal.GlobalTransform = new Transform3D(Basis.Identity, hand).LookingAt(cam.GlobalPosition, up);
+            h.Seal.Scale = new Vector3(0.001f, 0.001f, 0.001f);
         }
         // Floor circles keep their original art, color, and radius. Only additive intensity follows the pool:
         // one hand uses its own seconds over the 3s cap; both hands use the pooled seconds over 8s (4s + 4s).
@@ -542,7 +683,11 @@ public partial class PolarityCaster : Node
         float cap = (l && r) ? CapDual() * 2f : CapSingle();
         float seconds = (l && r) ? secL + secR : l ? secL : r ? secR : 0f;
         float read = GroundReadability(cap <= 0f ? 0f : seconds / cap);
-        if (storedGround) read *= pulse;
+        if (storedGround) read *= pulse * (ChargeBanked ? StoreFraction : 1f);
+        bool handsUp = showL || showR;
+        float shown = handsUp ? read * Constants.HandDialGroundDim : read;
+        ChargeSeal.SetGlyphsHidden(handsUp);
+        SecondaryChargeSeal.SetGlyphsHidden(handsUp);
         bool ground = (l || r) && read > 0.001f;
         ChargeSeal.Visible = ground;
         SecondaryChargeSeal.Visible = ground && l && r;
@@ -580,12 +725,12 @@ public partial class PolarityCaster : Node
         var center = _owner.GlobalPosition;
         ChargeSeal.SetPolarity(CastPower(outer.Hand));
         ChargeSeal.SetState(0.08f + 0.92f * OuterFrac(), OuterFrac(), _energy.State);
-        ChargeSeal.SetFade(read);
+        ChargeSeal.SetFade(shown);
         ChargeSeal.GlobalTransform = new Transform3D(flat, center + Vector3.Up * 0.04f);
         if (!SecondaryChargeSeal.Visible) { SecondaryChargeSeal.SetFade(0f); SecondaryChargeSeal.SetStored(false); return; }
         SecondaryChargeSeal.SetPolarity(CastPower(inner.Hand));
         SecondaryChargeSeal.SetState(0.08f + 0.92f * InnerFrac(), InnerFrac(), _energy.State);
-        SecondaryChargeSeal.SetFade(read);
+        SecondaryChargeSeal.SetFade(shown);
         SecondaryChargeSeal.GlobalTransform = new Transform3D(flat, center + Vector3.Up * 0.08f);
     }
 
@@ -631,11 +776,30 @@ public partial class PolarityCaster : Node
     /// block quick casts (EnemyAI.WardenIncoming).</summary>
     public static float? SpellCharge { get; private set; }
 
+    public int SpiritFizzles { get; private set; }
+
+    /// <summary>B16. A ranged cast that would land past spirit.radius does nothing. No line, no HUD, no spend.</summary>
+    public bool WouldFizzle(CastMap.Effect effect, Vector3 point)
+    {
+        if (!CastMap.IsRanged(effect) || _owner == null) return false;
+        float radius = LiveTuning.Get("spirit.radius", Constants.SpiritRadius);
+        return _owner.GlobalPosition.DistanceTo(point) > radius;
+    }
+
+    bool QuietSpirit(CastMap.Effect effect, float charge, Polarity power)
+    {
+        var aim = Aim(charge, RangeOf(power));
+        if (!aim.Hit || !WouldFizzle(effect, aim.End)) return false;
+        SpiritFizzles++;
+        return true;
+    }
+
     void FireSingle(HandState h)
     {
         var el = CastPower(h.Hand);
         var ability = CastAbility(el);
         if (ability == null) { Say($"{Elements.Label(el)} has no cast unlocked"); OnCastRefused?.Invoke("no ability"); return; }
+        if (QuietSpirit(CastMap.Effect.ExistingSolo, h.Charge, el)) return;
         var c = Aim(h.Charge, RangeOf(el));
         c.Cost = BaseCost(el, h.Charge);
         if (!_energy.TrySpend(el, c.Cost)) { Say(_energy.LastFail); OnCastRefused?.Invoke(_energy.LastFail); return; }
@@ -681,12 +845,38 @@ public partial class PolarityCaster : Node
                     default: Say($"{ab.Name}: no handler yet"); break;
                 }
                 if (el == Polarity.Thermal && c.Hit) DryMud(c.End, LiveTuning.AquaSprayRadius);   // v6 (A-4): fire dries mud
-                ShowStreak(HandPos(hand), c.End, PolarityVisuals.Color(el));
+                var fromHand = CircleCenter(hand);
+                LastCastFrom = fromHand;
+                ShowStreak(fromHand, c.End, PolarityVisuals.Color(el));
                 if (c.Hit) StampImpactSeal(c.End, c.Normal, el);
                 OnCast?.Invoke(el, c.Charge, c.End, c.Normal, c.Hit);
             }
         }
-        finally { _pot = 1f; SpellCharge = null; }
+        finally
+        {
+            _pot = 1f; SpellCharge = null;
+            LogCast(hand, c.Charge, c.Charge >= 0.5f, PowerDualActive ? "TC" : c.Charge >= 0.5f ? "SPH" : "SPL");
+        }
+    }
+
+    string _castLabel;
+    string _castMode;
+    bool _castLogged;
+
+    /// <summary>One cast line. The first call for a cast wins so a later rename does not write a second line.</summary>
+    void LogCast(Hand hand, float charge, bool heavy, string mode)
+    {
+        if (_castLogged) return;
+        _castLogged = true;
+        if (!Remiris.Debugging.SessionLog.Enabled) return;
+        Remiris.Debugging.SessionLog.Cast(
+            Elements.Name(CastPower(hand)),
+            hand == Hand.Left ? "left" : "right",
+            heavy ? "heavy" : "light",
+            _castMode ?? mode,
+            Mathf.Clamp(charge, 0f, 1f),
+            _castLabel ?? LastComboName ?? "",
+            PowerDualActive);
     }
 
     // ------------------------------------------------------------------ v5.1 PAIR COMBOS
@@ -735,6 +925,8 @@ public partial class PolarityCaster : Node
         LastAbility = $"combo:{a}>{b}";
         _castHand = (firer ?? first).Hand;
         LastComboName = reaction.Name;
+        _castLogged = false;
+        LogCast((firer ?? first).Hand, charge, heavy, "DC");
         OnMessage?.Invoke($"SYNC: {reaction.Name}");   // v6: casting with both hands = "sync" (UI term)
         Remiris.Skills.ComboGlyphs.NotifyReaction(reaction.Name, heavy);   // v6.1: glyph popup + log (v6.2.1: + light / heavy)
         if (c.Hit && IsInsideTree())   // v5.7: a reaction is a damaging hit - lamps near the impact break
@@ -764,7 +956,9 @@ public partial class PolarityCaster : Node
         }
         finally { SpellCharge = null; SyncScale = 1f; }
         // both elements' streaks / impact seals, the second offset so both read
-        ShowStreak(HandPos(first.Hand), c.End, PolarityVisuals.Color(a));
+        var pairFrom = CircleCenter(first.Hand);
+        LastCastFrom = pairFrom;
+        ShowStreak(pairFrom, c.End, PolarityVisuals.Color(a));
         if (c.Hit)
         {
             StampImpactSeal(c.End, c.Normal, a);
@@ -890,7 +1084,8 @@ public partial class PolarityCaster : Node
     /// non-allies, knock back players. Returns the number of rigid bodies thrown.</summary>
     int Blast(Vector3 at, float r, float push, float dmg, bool heat)
     {
-        // Scale is applied by the caller (L() or an explicit multiply). Doing it again doubled placeholder explosions.
+        // Potency is applied by the caller. Same-power damage is applied once here.
+        dmg = ScalePower(dmg);
         int bodies = 0;
         var q = new PhysicsShapeQueryParameters3D { Shape = new SphereShape3D { Radius = r }, Transform = new Transform3D(Basis.Identity, at), CollideWithBodies = true };
         var seen = new HashSet<ulong>();
@@ -1607,10 +1802,12 @@ public partial class PolarityCaster : Node
             PolarityFx.Arc(World, from, Center(next), col, 0.6f, 10);
             struck.Add(next);
         }
-        PolarityFx.Arc(World, HandPos(_castHand), c.End, col, 0.5f, 12);
+        var boltFrom = CircleCenter(_castHand);
+        LastCastFrom = boltFrom;
+        PolarityFx.Arc(World, boltFrom, c.End, col, 0.5f, 12);
         PolarityFx.Burst(World, c.End, Polarity.Electrostatic, false, 1.6f);
-        float each = struck.Count > 0 ? total / struck.Count : 0f;
-        LastBoltEach = each; LastShockTotal = total;
+        float each = ScalePower(struck.Count > 0 ? total / struck.Count : 0f);
+        LastBoltEach = each; LastShockTotal = ScalePower(total);
         foreach (var s in struck)
         {
             HealthComponent.FindOn(s.Body)?.Damage(each, _owner);
@@ -1739,7 +1936,7 @@ public partial class PolarityCaster : Node
         }
         PolarityFx.Burst(World, c.End, Polarity.Electrostatic, false, 1f);
         var living = struck.Where(s => !s.IsAlly).Select(s => (s, hp: HealthComponent.FindOn(s.Body))).Where(t => t.hp != null && !t.hp.IsDead).ToList();
-        float each = living.Count > 0 ? total / living.Count : 0f;
+        float each = ScalePower(living.Count > 0 ? total / living.Count : 0f);
         foreach (var (s, hp) in living)
         {
             hp.Damage(each, _owner);
@@ -1862,14 +2059,15 @@ public partial class PolarityCaster : Node
 
     void ShowStreak(Vector3 a, Vector3 b, Color col)
     {
-        float len = a.DistanceTo(b);
-        if (len < 0.1f) return;
+        if (a.DistanceTo(b) < 0.1f) return;
+        _streak.Mesh = new BoxMesh { Size = Vector3.One };
         _streakMat.AlbedoColor = new Color(col, 0.8f); _streakMat.Emission = col;
-        var mid = (a + b) * 0.5f;
-        var up = Mathf.Abs((b - a).Normalized().Dot(Vector3.Up)) > 0.95f ? Vector3.Right : Vector3.Up;
-        _streak.GlobalTransform = new Transform3D(Basis.Identity, mid).LookingAt(b, up);
-        _streak.Scale = new Vector3(1f, 1f, len);
-        _streak.Visible = true;
+        if (_streak.GetParent() != World)
+        {
+            _streak.GetParent()?.RemoveChild(_streak);
+            World.AddChild(_streak);
+        }
+        OrientSegment(_streak, a, b, 0.08f);
         _streakTime = 0.15f;
     }
 

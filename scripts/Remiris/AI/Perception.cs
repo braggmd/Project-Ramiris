@@ -68,6 +68,7 @@ public sealed class Perception
         bool inCone = dist <= def.NearSense || (flatTo.LengthSquared() > 1e-4f && Mathf.RadToDeg(flatF.AngleTo(flatTo)) <= def.SightHalfAngleDeg);
         if (!inCone) { Blocked = "cone"; return false; }
         if (t.Hidden) { Blocked = "hidden"; return false; }
+        if (FrostMist.BlocksSight(eye, at)) { Blocked = "frost"; return false; }
         if (Detection.MistBlocks(eye, at)) { Blocked = "mist"; return false; }
         var q = PhysicsRayQueryParameters3D.Create(eye, at);
         q.Exclude = new Godot.Collections.Array<Rid> { ((CollisionObject3D)self).GetRid() };
@@ -83,7 +84,7 @@ public sealed class Perception
         float dist = 99f;
         Sees = t != null && CanSee(def, self, eye, fwd, t, out dist);
         if (!Sees) dist = t == null ? 99f : eye.DistanceTo(t.SensePoint);
-        if (was && !Sees && (Blocked == "hidden" || Blocked == "mist")) SightBreaks++;
+        if (was && !Sees && (Blocked == "hidden" || Blocked == "mist" || Blocked == "frost")) SightBreaks++;
         // v5.3: seen crawling into a hide spot while alert -> remembered (the Thrall can pull the child out)
         if (was && !Sees && Blocked == "hidden" && Awareness >= 0.5f)
         {

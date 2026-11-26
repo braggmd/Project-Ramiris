@@ -6,8 +6,8 @@ using Remiris.Tuning;
 namespace Remiris.Field;
 
 /// <summary>
-/// v7.0 focus. Each hand keeps its own seconds. Solo cap is 3s. Once both hands have been held
-/// past the tap window, the cap becomes 4s and the seconds already stored stay (3s of 4 is 75%).
+/// v7.0 focus. Each hand keeps its own seconds. Solo cap is 2s (was 3). Once both hands have been held
+/// past the tap window, the cap becomes 3s (was 4) and the seconds already stored stay.
 /// Nothing fires at the cap. A quick tap is its own single light cast, including both hands at once
 /// before dual focus exists. Both-release cancels only after dual focus is already established.
 /// Releasing one hand fires the power
@@ -22,6 +22,14 @@ public partial class PolarityCaster
     CastMap.Slot _effectSlot;
     public bool Hovering { get; private set; }
     public int PendingCasts { get; private set; }
+    public int ComboReleases { get; private set; }
+    public int UltimateCasts { get; private set; }
+    public int FlavorCasts { get; private set; }
+    public Polarity LastFlavor { get; private set; }
+    public float FlavorUntil { get; private set; }
+    public Vector3 LastConverge { get; private set; }
+    public bool FlavorActive => _clock < FlavorUntil;
+    bool _ultimateFired;
     public bool LastDistinctHeavyPending { get; private set; }
     public bool LastDualFull { get; private set; }
     public float LastPooledSeconds { get; private set; }
@@ -57,16 +65,23 @@ public partial class PolarityCaster
     bool _embSavedHands;
     public bool EmbodimentAllows(Hand h) => EmbodimentLock is not Polarity only || SelectedFor(h) == only;
     /// <summary>While embodied, both triggers cast and display this power. The hand's saved selection is left in place.</summary>
-    public Polarity CastPower(Hand h) => EmbodimentLock is Polarity only ? only : SelectedFor(h);
+    public Polarity CastPower(Hand h)
+    {
+        if (EmbodimentLock is Polarity only) return only;
+        if (PowerDualActive) return TwinCastPower;
+        return SelectedFor(h);
+    }
 
     public bool ChargeBanked { get; private set; }
     Hand _storeOuter;
     bool _storeOuterKnown;
     /// <summary>Seconds left in the store. Holding R1 does not put time back on this.</summary>
     public float BankSecondsLeft { get; private set; }
-    /// <summary>True after the 5s hold, while the stored Ramiri charge is decaying. Not a live focus.</summary>
+    /// <summary>True while a stored charge is on the v7.5 decay curve.</summary>
     public bool RamiriDraining { get; private set; }
     float _ramiriSnapL, _ramiriSnapR, _ramiriDrainT;
+    /// <summary>1 at the moment of the store, 0.75 after the slow drain, 0 at about 3.5 s.</summary>
+    public float StoreFraction { get; private set; } = 1f;
 
     /// <summary>Seconds kept for this hand by an R1 store. 0 if that hand was not part of a full store.</summary>
     public float BankedSecondsOf(Hand h) => H(h).BankedSec;
@@ -75,39 +90,51 @@ public partial class PolarityCaster
     /// True only for a full single (that hand at 3s, the other idle) or a full dual (both hands at 4s).
     /// A shorter charge is not stored. How the store is used is not decided. It lasts <see cref="Constants.ChargeBankSeconds"/>.
     /// </summary>
-    public bool ChargePoolFull
+    float StoreThreshold() => LiveTuning.Get("cast.store_threshold", Constants.StoreThreshold);
+
+    bool OverStore(HandState h)
     {
-        get
-        {
-            const float eps = 0.02f;
-            bool l = _left.Charging && _left.ChargeSec > eps;
-            bool r = _right.Charging && _right.ChargeSec > eps;
-            // A touch that has not crossed the recognition window is not the other half of a dual.
-            // It must not turn a full single into a failed bank (R1 would then clear it).
-            bool lIn = l && (_dualFocus || _left.PressAge > Tap());
-            bool rIn = r && (_dualFocus || _right.PressAge > Tap());
-            if (lIn && rIn)
-                return _left.ChargeSec >= CapDual() - eps && _right.ChargeSec >= CapDual() - eps;
-            if (l && !rIn && _left.ChargeSec >= CapSingle() - eps) return true;
-            if (r && !lIn && _right.ChargeSec >= CapSingle() - eps) return true;
-            return false;
-        }
+        if (h.ChargeSec <= 0.02f) return false;
+        float cap = _dualFocus ? CapDual() : CapSingle();
+        if (cap <= 0.01f) return false;
+        return h.ChargeSec / cap > StoreThreshold() + 0.001f;
+    }
+
+    /// <summary>True when a live hand is over the store threshold. At or below 50% does not store.</summary>
+    public bool ChargePoolFull => OverStore(_left) || OverStore(_right);
+
+    /// <summary>1 at the store, then the slow 25% loss, then the fast curve to 0.</summary>
+    public static float StoreRemain(float age)
+    {
+        float slow = Mathf.Max(0.05f, LiveTuning.Get("cast.store_slow_seconds", Constants.StoreSlowSeconds));
+        float fast = Mathf.Max(0.05f, LiveTuning.Get("cast.store_fast_seconds", Constants.StoreFastSeconds));
+        float loss = Mathf.Clamp(LiveTuning.Get("cast.store_slow_loss", Constants.StoreSlowLoss), 0.05f, 0.95f);
+        if (age <= 0f) return 1f;
+        if (age < slow) return 1f - loss * (age / slow);
+        float u = Mathf.Clamp((age - slow) / fast, 0f, 1f);
+        return Mathf.Lerp(1f - loss, 0f, u * u);
     }
 
     /// <summary>
-    /// Stop the live focus without casting and keep each hand's seconds.
-    /// Does nothing when the pool is not full. Menus and death still use <see cref="CancelCharge"/>, which clears the store.
+    /// Each hand over 50% is stored. A hand at or below 50% is dropped. Nothing is stored when every live hand is at or below 50%.
     /// </summary>
     public bool TryBankFullCharge()
     {
-        if (!ChargePoolFull) return false;
+        bool l = OverStore(_left), r = OverStore(_right);
+        if (!l && !r) return false;
         if (_left.ChargeStart < _right.ChargeStart - 0.0001f) { _storeOuter = Hand.Left; _storeOuterKnown = true; }
         else if (_right.ChargeStart < _left.ChargeStart - 0.0001f) { _storeOuter = Hand.Right; _storeOuterKnown = true; }
         else _storeOuterKnown = false;
-        _left.BankedSec = _left.ChargeSec;
-        _right.BankedSec = _right.ChargeSec;
-        ChargeBanked = _left.BankedSec > 0.02f || _right.BankedSec > 0.02f;
-        BankSecondsLeft = Constants.ChargeBankSeconds;
+        _ramiriSnapL = l ? _left.ChargeSec : 0f;
+        _ramiriSnapR = r ? _right.ChargeSec : 0f;
+        _left.BankedSec = _ramiriSnapL;
+        _right.BankedSec = _ramiriSnapR;
+        ChargeBanked = true;
+        RamiriDraining = true;
+        _ramiriDrainT = 0f;
+        StoreFraction = 1f;
+        BankSecondsLeft = LiveTuning.Get("cast.store_slow_seconds", Constants.StoreSlowSeconds)
+                          + LiveTuning.Get("cast.store_fast_seconds", Constants.StoreFastSeconds);
         FocusAbort();
         EndChannel();
         _sustainLatched = false;
@@ -118,7 +145,7 @@ public partial class PolarityCaster
         _left.Charge = _right.Charge = 0f;
         _left.ChargeSec = _right.ChargeSec = 0f;
         _left.PressAge = _right.PressAge = 0f;
-        LastCastNote = "full charge stored";
+        LastCastNote = "charge stored";
         LastComboName = "";
         return true;
     }
@@ -154,6 +181,11 @@ public partial class PolarityCaster
             EmbodimentLock = null;
             DropLive(_left);
             DropLive(_right);
+            if (_tcEmbodied)
+            {
+                _tcEmbodied = false;
+                PowerDualActive = _tcBeforeEmbodiment;
+            }
             if (_embSavedHands)
             {
                 _embSavedHands = false;
@@ -167,9 +199,14 @@ public partial class PolarityCaster
             _embSavedLeft = SelectedFor(Hand.Left);
             _embSavedRight = SelectedFor(Hand.Right);
             _embSavedHands = true;
+            _tcBeforeEmbodiment = PowerDualActive;
         }
         EmbodimentLock = shown;
         EmbodimentLockOnly(shown);
+        TwinCastPower = shown;
+        PowerDualHand = Hand.Right;
+        PowerDualActive = true;
+        _tcEmbodied = true;
     }
 
     /// <summary>The hand's power from before embodiment. Unchanged when the embodied power is cycled.</summary>
@@ -231,27 +268,19 @@ public partial class PolarityCaster
     void TickBank(float d)
     {
         if (!ChargeBanked) return;
-        if (!RamiriDraining)
-        {
-            BankSecondsLeft -= d;
-            if (BankSecondsLeft > 0f) return;
-            d = -BankSecondsLeft;
-            BankSecondsLeft = 0f;
-            RamiriDraining = true;
-            _ramiriSnapL = _left.BankedSec;
-            _ramiriSnapR = _right.BankedSec;
-            _ramiriDrainT = 0f;
-        }
-        float dur = Mathf.Max(0.05f, LiveTuning.Get("cast.ramiri_drain_seconds", Constants.RamiriDrainSeconds));
         _ramiriDrainT += d;
-        float remain = Mathf.Clamp(1f - _ramiriDrainT / dur, 0f, 1f);
-        _left.BankedSec = _ramiriSnapL * remain;
-        _right.BankedSec = _ramiriSnapR * remain;
-        if (remain > 0f) return;
+        StoreFraction = StoreRemain(_ramiriDrainT);
+        _left.BankedSec = _ramiriSnapL * StoreFraction;
+        _right.BankedSec = _ramiriSnapR * StoreFraction;
+        float total = LiveTuning.Get("cast.store_slow_seconds", Constants.StoreSlowSeconds)
+                      + LiveTuning.Get("cast.store_fast_seconds", Constants.StoreFastSeconds);
+        BankSecondsLeft = Mathf.Max(0f, total - _ramiriDrainT);
+        if (StoreFraction > 0.001f) return;
         _left.BankedSec = _right.BankedSec = 0f;
         ChargeBanked = false;
         RamiriDraining = false;
         _ramiriDrainT = 0f;
+        StoreFraction = 0f;
         _storeOuterKnown = false;
         LastCastNote = "Ramiri charge drained";
         Say("Charge drained");
@@ -296,7 +325,7 @@ public partial class PolarityCaster
         bool both = _left.WasDown && _right.WasDown;
         if (DualStore() && both && _left.PressAge > Tap() && _right.PressAge > Tap())
             ResumeStoredDual();
-        if (both && _left.PressAge > Tap() && _right.PressAge > Tap())
+        if (both && _left.PressAge > Tap() && _right.PressAge > Tap() && !_flameOn)
             _dualFocus = true;
 
         // The release frame does not add time. A hand let go as it crosses the recognition window
@@ -322,7 +351,7 @@ public partial class PolarityCaster
         if (_together > 0f)
         {
             var other = Other(_pendingRel);
-            if (other.Falling || !other.WasDown) { CancelNoCast(); return; }
+            if (other.Falling || !other.WasDown) { FireComboRelease(); return; }
             _together -= d;
             if (_together <= 0f) ResolveDual(other);
             ClearFalls();
@@ -332,14 +361,29 @@ public partial class PolarityCaster
 
         if (_dualFocus && _left.Falling && _right.Falling)
         {
-            CancelNoCast();
+            FireComboRelease();
             return;
+        }
+        if (EmbodimentLock != null && !_ultimateFired && _left.WasDown && _right.WasDown
+            && _left.Charge >= 0.99f && _right.Charge >= 0.99f)
+        {
+            _ultimateFired = true;
+            _castLabel = "Ultimate";
+            _castMode = "TC";
+            FireHeldDual(_right, heavy: true, PooledSeconds, full: true);
+            _castLabel = null;
+            _castMode = null;
+            LastComboName = "Ultimate";
+            UltimateCasts++;
+            _left.Latched = _right.Latched = true;
+            _left.ChargeSec = _right.ChargeSec = 0f;
+            _left.Charge = _right.Charge = 0f;
         }
         if (_dualFocus && _left.Falling != _right.Falling)
         {
             _pendingRel = _left.Falling ? _left : _right;
-            if (!Other(_pendingRel).WasDown) { CancelNoCast(); return; }
-            _together = Tap();
+            if (!Other(_pendingRel).WasDown) { FireComboRelease(); return; }
+            _together = LiveTuning.Get("cast.combo_release_window", Constants.ComboReleaseWindow);
             ClearFalls();
             TickHover(d);
             return;
@@ -363,6 +407,7 @@ public partial class PolarityCaster
         }
 
         if (!_left.WasDown || !_right.WasDown) _dualFocus = false;
+        if (!_left.WasDown && !_right.WasDown) _ultimateFired = false;
         ClearFalls();
         TickHover(d);
     }
@@ -374,6 +419,29 @@ public partial class PolarityCaster
             if (h.Effect) EndOwned(h);
             h.Falling = false;
             h.WasDown = false;
+            h.Charging = false;
+            h.Charge = 0f;
+            h.ChargeSec = 0f;
+            h.Latched = false;
+            return;
+        }
+        // After a dual heavy, the trigger that is still down must not start the next charge.
+        if (h.Latched)
+        {
+            if (!down)
+            {
+                h.Latched = false;
+                if (h.Effect) EndOwned(h);
+                h.Falling = false;
+                h.WasDown = false;
+                h.Charging = false;
+                h.Charge = 0f;
+                h.ChargeSec = 0f;
+                h.PressAge = 0f;
+                return;
+            }
+            h.Falling = false;
+            h.WasDown = true;
             h.Charging = false;
             h.Charge = 0f;
             h.ChargeSec = 0f;
@@ -446,11 +514,83 @@ public partial class PolarityCaster
         Hovering = false;
     }
 
+    void FireComboRelease()
+    {
+        bool heavy = (_left.ChargeSec + _right.ChargeSec) > HeavyPool();
+        ComboReleases++;
+        LastDual = heavy ? "dph-combo" : "dpl-combo";
+        LastComboName = heavy ? "Combo heavy" : "Combo release";
+        if (PowerDualActive && TwinCastPower == Polarity.Thermal && heavy) LastComboName = "Dragon's Breath";
+        var leftAim = BeamLine(Hand.Left, 12f);
+        var rightAim = BeamLine(Hand.Right, 12f);
+        LastConverge = (leftAim.To + rightAim.To) * 0.5f;
+        _dualFocus = false;
+        _together = 0f;
+        _pendingRel = null;
+        _left.Falling = _right.Falling = false;
+        bool voltAqua = (CastPower(Hand.Left) == Polarity.Electrostatic && CastPower(Hand.Right) == Polarity.Aqua)
+                        || (CastPower(Hand.Right) == Polarity.Electrostatic && CastPower(Hand.Left) == Polarity.Aqua);
+        float leftSec = _left.ChargeSec, rightSec = _right.ChargeSec;
+        _castMode = "DC";
+        ResolveSingle(_left, leftSec > LightMax());
+        ResolveSingle(_right, rightSec > LightMax());
+        _castMode = null;
+        LastDual = heavy ? "dph-combo" : "dpl-combo";
+        LastComboName = heavy ? "Combo heavy" : "Combo release";
+        if (PowerDualActive && TwinCastPower == Polarity.Thermal && heavy) LastComboName = "Dragon's Breath";
+        if (voltAqua) LastComboName = "Combo release";
+        var self = _owner?.GetNodeOrNull<Remiris.Characters.HealthComponent>("HealthComponent");
+        float scale = LiveTuning.Get("reaction.self_hit_scale", Constants.SelfHitScale);
+        self?.Damage(12f * scale, _owner, Remiris.Characters.DamageKind.Force);
+        _left.ChargeSec = _right.ChargeSec = 0f;
+        _left.Charge = _right.Charge = 0f;
+        Hovering = false;
+    }
+
     void ResolveSingle(HandState h, bool heavy)
     {
+        int firedBefore = CastsFired;
+        _castLogged = false;
+        if (_flameOn && h.Hand != _flameHand)
+        {
+            float cap = CapSingle();
+            float frac = cap <= 0.01f ? 0f : h.ChargeSec / cap;
+            if (frac > LiveTuning.Get("cast.join_threshold", Constants.JoinThreshold))
+            {
+                LastFlavor = CastPower(h.Hand);
+                FlavorUntil = _clock + LiveTuning.Get("reaction.linger_seconds", Constants.FlavorLinger);
+                FlavorCasts++;
+                LastComboName = "Flavor";
+                _castLogged = false;
+                LogCast(h.Hand, frac, false, "flavor");
+                h.ChargeSec = 0f;
+                h.Charge = 0f;
+                h.Charging = false;
+                h.PressAge = 0f;
+                return;
+            }
+        }
         var power = CastPower(h.Hand);
+        if (!MeetsPool(power))
+        {
+            h.ChargeSec = 0f;
+            h.Charge = 0f;
+            h.Charging = false;
+            h.PressAge = 0f;
+            return;
+        }
         var slot = heavy ? CastMap.Slot.SingleHeavy : CastMap.Slot.SingleLight;
         var effect = CastMap.For(power, slot);
+        float potency = Mathf.Clamp(h.ChargeSec / Constants.PolarityChargeTime, 0f, 1f);
+        float band = Mathf.Clamp(h.ChargeSec / CapSingle(), 0f, 1f);
+        if (QuietSpirit(effect, potency, power))
+        {
+            h.ChargeSec = 0f;
+            h.Charge = 0f;
+            h.Charging = false;
+            h.PressAge = 0f;
+            return;
+        }
         LastDistinctHeavyPending = heavy && effect == CastMap.Effect.ExistingSolo;
         LastCastNote = LastDistinctHeavyPending ? "distinct heavy effect pending; existing cast used" : "";
         LastDual = "";
@@ -458,15 +598,43 @@ public partial class PolarityCaster
         LastSyncHeavy = heavy;
         LastSyncHeldPower = power;
         LastHand = h.Hand;
-        float potency = Mathf.Clamp(h.ChargeSec / Constants.PolarityChargeTime, 0f, 1f);
-        float band = Mathf.Clamp(h.ChargeSec / CapSingle(), 0f, 1f);
         h.Charge = potency;
         if (effect == CastMap.Effect.DawnlightBeam) DawnBeam(h, heavy: false, band);
         else if (effect == CastMap.Effect.DawnlightChargedBeam) DawnBeam(h, heavy: true, band);
         else if (effect == CastMap.Effect.DrawPull) DrawPull(h, potency);
         else if (effect == CastMap.Effect.DrawLift) DrawLift(h, strong: false, potency);
         else if (effect == CastMap.Effect.AquaHeal) AquaCloseHeal(h, potency);
+        else if (effect == CastMap.Effect.AquaStream)
+        {
+            if (_flameOn && _flameWater)
+            {
+                CastsFired++;
+                CastsByPolarity[Polarity.Aqua]++;
+                LastHand = h.Hand;
+            }
+            StopFlame();
+            LastComboName = "Healing water";
+        }
+        else if (effect == CastMap.Effect.PyreFireball || effect == CastMap.Effect.IceShard || effect == CastMap.Effect.ArcFlash)
+        {
+            bool cold = effect == CastMap.Effect.IceShard;
+            bool volt = effect == CastMap.Effect.ArcFlash;
+            if (_flameOn || band >= 0.995f)
+            {
+                if (_flameOn)
+                {
+                    CastsFired++;
+                    CastsByPolarity[volt ? Polarity.Electrostatic : cold ? Polarity.Kinetic : Polarity.Thermal]++;
+                    LastHand = h.Hand;
+                }
+                StopFlame();
+            }
+            else LaunchEssence(h, potency, band, cold, volt);
+        }
         else FireSingle(h);
+        if (!_castLogged && CastsFired > firedBefore)
+            LogCast(h.Hand, band, heavy, _castMode ?? (PowerDualActive ? "TC" : heavy ? "SPH" : "SPL"));
+        _castLogged = false;
         LastComboName = CastMap.Name(effect);
         LastDual = "";
         if (LastDistinctHeavyPending) OnMessage?.Invoke("Heavy focus: a distinct heavy effect is not approved yet. The existing cast was used.");
@@ -483,7 +651,8 @@ public partial class PolarityCaster
         bool full = _left.ChargeSec >= CapDual() - 0.02f && _right.ChargeSec >= CapDual() - 0.02f;
         var released = Other(held);
         if (released.Effect) EndOwned(released);
-        FireHeldDual(held, heavy, pool, full);
+        bool fired = FireHeldDual(held, heavy, pool, full);
+        if (heavy && fired) held.Latched = true;
         _left.ChargeSec = _right.ChargeSec = 0f;
         _left.Charge = _right.Charge = 0f;
         _dualFocus = false;
@@ -505,7 +674,8 @@ public partial class PolarityCaster
         float pool = _left.ChargeSec + _right.ChargeSec;
         bool heavy = pool > HeavyPool();
         bool full = _left.ChargeSec >= CapDual() - 0.02f && _right.ChargeSec >= CapDual() - 0.02f;
-        FireHeldDual(owner, heavy, pool, full);
+        bool fired = FireHeldDual(owner, heavy, pool, full);
+        if (heavy && fired) owner.Latched = true;
         _left.ChargeSec = _right.ChargeSec = 0f;
         _left.Charge = _right.Charge = 0f;
         LastPooledSeconds = pool;
@@ -517,8 +687,9 @@ public partial class PolarityCaster
         DualReleaseSyncs++;
     }
 
-    void FireHeldDual(HandState held, bool heavy, float pool, bool full)
+    bool FireHeldDual(HandState held, bool heavy, float pool, bool full)
     {
+        if (!MeetsPool(CastPower(Hand.Left)) || !MeetsPool(CastPower(Hand.Right))) return false;
         var power = CastPower(held.Hand);
         var slot = heavy ? CastMap.Slot.DualHeavy : CastMap.Slot.DualLight;
         var effect = CastMap.For(power, slot);
@@ -537,11 +708,14 @@ public partial class PolarityCaster
             LastCastNote = $"{Elements.Name(power)} dual {(heavy ? "heavy" : "light")} is pending. No pair reaction was used.";
             OnMessage?.Invoke(LastCastNote);
             Hovering = false;
-            return;
+            return true;
         }
         LastCastNote = full ? "full dual" : "partial dual";
-        if (!Spend(power, scale)) { held.Effect = false; return; }
-        var c = Aim(scale, RangeOf(power));
+        if (!Spend(power, scale)) { held.Effect = false; return false; }
+        float reach = effect == CastMap.Effect.DeepFreeze
+            ? LiveTuning.Get("hoarfrost.heavy_range", Constants.HoarfrostHeavyRange)
+            : RangeOf(power);
+        var c = Aim(scale, reach);
         c.Charge = scale;
         CastsFired++;
         CastsByPolarity[power]++;
@@ -561,9 +735,36 @@ public partial class PolarityCaster
             _hoverArm = LiveTuning.Get("dawnlight.hover_delay", Constants.DawnlightHoverDelay);
             Hovering = false;
         }
+        else if (effect == CastMap.Effect.PyreBurst)
+        {
+            LastComboName = "Range heat";
+            StartHeatWave(c);
+        }
+        else if (effect == CastMap.Effect.PyreMassive)
+        {
+            if (full)
+            {
+                LastComboName = PowerDualActive ? "Dragon's Breath" : "Mininuke";
+                StartMiniNuke(c);
+            }
+            else
+            {
+                LastComboName = "Range heat";
+                StartHeatWave(c);
+            }
+        }
+        else if (PowerDualActive && power == Polarity.Resonant && heavy)
+            ThrumRam(c);
+        else if (PowerDualActive && power == Polarity.Gravitational && heavy)
+            DrawWell(c);
+        else if (PowerDualActive && power == Polarity.Gravitational && !heavy)
+            DrawTwinPull(c);
         else
             OwnDual(effect, c, held);
+        _castLogged = false;
+        LogCast(held.Hand, scale, heavy, _castMode ?? (PowerDualActive ? "TC" : "DC"));
         OnMessage?.Invoke($"DUAL: {LastComboName}");
+        return true;
     }
 
     void DawnBeam(HandState h, bool heavy, float band)
@@ -584,7 +785,7 @@ public partial class PolarityCaster
         var host = c.Host;
         if (host != null && !host.IsAlly)
         {
-            HealthComponent.FindOn(host.Body)?.Damage(dmg, _owner);
+            HealthComponent.FindOn(host.Body)?.Damage(ScalePower(dmg), _owner);
             LastStruck.Add(host.Body);
         }
         if (heavy)
@@ -596,9 +797,11 @@ public partial class PolarityCaster
         }
         var beamCol = PolarityVisuals.Color(Polarity.Luminous);
         var beamAccent = PolarityVisuals.Accent(Polarity.Luminous);
-        ShowStreak(HandPos(h.Hand), c.End, beamCol);
-        PolarityFx.Arc(World, HandPos(h.Hand), c.End, beamCol, heavy ? 0.55f : 0.38f, heavy ? 10 : 7);
-        PolarityFx.Burst(World, HandPos(h.Hand), Polarity.Luminous, false, heavy ? 1.05f : 0.65f);
+        var beamFrom = CircleCenter(h.Hand);
+        LastCastFrom = beamFrom;
+        ShowStreak(beamFrom, c.End, beamCol);
+        PolarityFx.Arc(World, beamFrom, c.End, beamCol, heavy ? 0.55f : 0.38f, heavy ? 10 : 7);
+        PolarityFx.Burst(World, beamFrom, Polarity.Luminous, false, heavy ? 1.05f : 0.65f);
         PolarityFx.Burst(World, c.End, Polarity.Luminous, false, heavy ? 1.7f : 1.05f);
         var beamFx = PolarityFx.Pulse(World, c.End, heavy ? 0.7f : 0.45f);
         beamFx.AddChild(PolarityFx.Particles(beamAccent, heavy ? 28 : 14, 0.55f, 1.3f, Vector3.Up * 1.1f, 0.3f, true, 0f, heavy ? 0.16f : 0.1f));
@@ -609,8 +812,8 @@ public partial class PolarityCaster
         if (heavy) PolarityFx.SplitDisc(World, c.End + c.Normal * 0.15f, c.Normal, true, 0.55f);
         if (c.Hit) StampImpactSeal(c.End, c.Normal, Polarity.Luminous);
         Say(heavy
-            ? $"CHARGED BEAM {dmg:0} + small burst (prototype numbers, {band * 100f:0}% of the 3s cap)"
-            : $"LIGHT BEAM {dmg:0} (prototype numbers, {band * 100f:0}% of the 3s cap)");
+            ? $"CHARGED BEAM {dmg:0} + small burst (prototype numbers, {band * 100f:0}% of the charge cap)"
+            : $"LIGHT BEAM {dmg:0} (prototype numbers, {band * 100f:0}% of the charge cap)");
         _energy?.NotifyCast(c.Cost * (1f + band));
     }
 

@@ -110,7 +110,7 @@ public partial class CoreLoopTest
             $"pillar={pillar!=null} board={board!=null} lbl={goldLbl?.Text} col={goldLbl?.Modulate.ToHtml(false)}", "debug");
 
         // T7 — build string bumped
-        Check(GameTitle.Build == "v7.3", "v7.3 GameTitle.Build is v7.3", GameTitle.Build, "debug");
+        Check(GameTitle.Build == "v7.4", "v7.3 GameTitle.Build is v7.3", GameTitle.Build, "debug");
 
         LiveTuning.ResetToDefaults("reset");
         holder.QueueFree();

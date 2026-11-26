@@ -21,6 +21,7 @@ public static class WorldNoise
         if (tree != null)
             foreach (var e in tree.GetNodesInGroup("enemy").OfType<EnemyAI>().ToList())
                 if (GodotObject.IsInstanceValid(e) && e.IsInsideTree() && e.HearNoise(at, radius, kind)) n++;
+        if (n > 0) AiClaims.Post(at, kind, 1);
         var ev = new NoiseEvent(at, radius, kind, n);
         Log.Add(ev); if (Log.Count > 64) Log.RemoveAt(0);
         Emitted?.Invoke(ev);

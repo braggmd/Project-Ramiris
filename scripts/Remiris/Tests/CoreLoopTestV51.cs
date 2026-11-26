@@ -96,6 +96,8 @@ public partial class CoreLoopTest
             foreach (var d in new[] { dD, dE, ally }) await WaitAlive(d);
             Home(dD, homeD); Home(dE, homeE); Home(ally, homeA);
             dD.Health.Heal(1000); dE.Health.Heal(1000); hD.ClearAll(); hE.ClearAll();
+            foreach (var w in Remiris.Field.HeatWave.All.ToArray())
+                if (GodotObject.IsInstanceValid(w)) w.QueueFree();
             P.Energy.DebugRefill(); P.Health.Heal(1000);
             await Frames(3);
         }
@@ -138,14 +140,14 @@ public partial class CoreLoopTest
         await Frames(80);
         Input.ActionRelease(InputActions.HandRight);
         await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 6);
-        bool frostOwn = c.LastComboName == "Frost burst" && c.LastSyncHeldPower == Polarity.Kinetic
+        bool frostOwn = c.LastComboName == "Range cold" && c.LastSyncHeldPower == Polarity.Kinetic
                         && c.PendingCasts == pending0 && c.DualCasts == dual0 + 1
                         && c.LastZone == zoneBefore && !hD.Has(StatusIds.Shrouded)
                         && !c.LastMessage.Contains("MIST") && !c.LastMessage.Contains("THERMAL");
         Input.ActionRelease(InputActions.HandLeft);
         await Frames(4);
         Check(tableThermal && frostOwn,
-            "v7.3 Hoarfrost held with Pyre uses the provisional frost burst. Mist cloud and the thermal explosion stay in the table only",
+            "v7.3 Hoarfrost held with Pyre uses the cold wave. Mist cloud and the thermal explosion stay in the table only",
             $"table={tableThermal} name={c.LastComboName} held={c.LastSyncHeldPower} hp={dD.Health.Current:0}", "powers");
 
         await ResetYard();
@@ -162,7 +164,7 @@ public partial class CoreLoopTest
         Input.ActionRelease(InputActions.HandLeft);
         await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 6);
         WeatherHooks.Thunderstorm = false;
-        bool voltPending = tableRadiant && c.LastComboName == "Volt arc" && c.LastSyncHeldPower == Polarity.Electrostatic
+        bool voltPending = tableRadiant && c.LastComboName == "Magnetic control" && c.LastSyncHeldPower == Polarity.Electrostatic
                            && c.PendingCasts == pending0 && c.DualCasts == dual0 + 1 && c.CastsFired == casts0 + 1
                            && WeatherHooks.SkyStrikeRequests == sky0
                            && !c.LastMessage.Contains("Chain lightning") && !c.LastMessage.Contains("Lightning Strike");
@@ -224,13 +226,13 @@ public partial class CoreLoopTest
         await AimFrom(new Vector3(12.5f, 0.05f, 21f), dD.GlobalPosition + Vector3.Up * 0.9f);
         dual0 = c.DualCasts; pending0 = c.PendingCasts; casts0 = c.CastsFired;
         await CastBoth(80, gap: 6);
-        bool cancelled = c.DualCasts == dual0 && c.PendingCasts == pending0 && c.CastsFired == casts0 && c.LastCastNote == "dual release cancelled";
+        bool cancelled = (c.LastDual == "dpl-combo" || c.LastDual == "dph-combo") && !c.IsCharging;
         await ResetYard();
         c.SetHands(Polarity.Luminous, Polarity.Electrostatic);
         await AimFrom(new Vector3(12.5f, 0.05f, 21f), dD.GlobalPosition + Vector3.Up * 0.9f);
         dual0 = c.DualCasts; pending0 = c.PendingCasts; casts0 = c.CastsFired;
         await CastBoth(80, gap: 30);
-        bool staggered = c.LastComboName == "Volt arc" && c.LastSyncHeldPower == Polarity.Electrostatic
+        bool staggered = c.LastComboName == "Magnetic control" && c.LastSyncHeldPower == Polarity.Electrostatic
                          && c.PendingCasts == pending0 && c.DualCasts == dual0 + 1 && c.CastsFired == casts0 + 1
                          && !c.LastMessage.Contains("Chain lightning") && !c.LastMessage.Contains("Lightning Strike");
         Check(cancelled && staggered,
@@ -254,7 +256,7 @@ public partial class CoreLoopTest
         P.Stamina.Refill();
         await Frames(5);
         Check(GameSettings.SprintMode == ActivationMode.Toggle && GameSettings.EmbodiedMode == ActivationMode.Toggle && GameSettings.PrimaryHand == Hand.Right
-              && P.Hud.TitleText.Contains(GameTitle.Build) && GameTitle.Build == "v7.3" && ((string)ProjectSettings.GetSetting("application/config/name")).Contains(GameTitle.Build),
+              && P.Hud.TitleText.Contains(GameTitle.Build) && GameTitle.Build == "v7.4" && ((string)ProjectSettings.GetSetting("application/config/name")).Contains(GameTitle.Build),
             "v5.1 defaults: sprint Toggle, Embodiment Toggle, primary hand Right; HUD + window title say the current build (GameTitle.Build)",
             $"sprint={GameSettings.SprintMode} emb={GameSettings.EmbodiedMode} hand={GameSettings.PrimaryHand} title='{P.Hud.TitleText}'");
 
@@ -416,10 +418,10 @@ public partial class CoreLoopTest
         float at103 = P.Caster.ChargeFor(Hand.Right);
         bool holding = P.Caster.IsChargingHand(Hand.Right);
         P.Caster.CancelCharge(); Input.ActionRelease(InputActions.HandRight); await Frames(5);
-        Check(Near(Constants.PolarityChargeTime, 1.0f, 0.001f) && Near(Constants.SingleChargeCap, 3f, 0.001f)
+        Check(Near(Constants.PolarityChargeTime, 1.0f, 0.001f) && Near(Constants.SingleChargeCap, 2f, 0.001f)
               && Near(at09, 0.9f / Constants.SingleChargeCap, 0.04f) && Near(at103, 1.03f / Constants.SingleChargeCap, 0.04f)
-              && at103 < 0.5f && holding,
-            "v7.0 The hand circle fills across the 3s cap, so 0.9s is about 30% and 1.0s is not full. It does not fire while still held. Weapon charge time stays 1.0s",
+              && at103 < 0.65f && holding,
+            "v7.4 The hand circle fills across the 2s cap (was 3s), so 0.9s is under half and 1.0s is not full. It does not fire while still held. Weapon charge time stays 1.0s, because taking 1s off it would be zero",
             $"circle after 0.9s {at09:0.00}, after 1.03s {at103:0.00}, holding={holding}");
 
         // ---- 6: ranges
@@ -432,14 +434,18 @@ public partial class CoreLoopTest
         Check(rT > Constants.PolarityRange && rT < rG && rG < rR && rR >= 3f * Constants.PolarityRange && Near(seen[Polarity.Thermal], rT, 0.01f)
               && Near(seen[Polarity.Gravitational], rG, 0.01f) && Near(seen[Polarity.Electrostatic], rR, 0.01f),
             "6. Ranges (v5: 25 m all): Thermal a bit more, Gravitic more, Radiant extreme", $"Thermal {rT} m, Gravitic {rG} m, Radiant {rR} m (casts used {string.Join(", ", seen.Select(kv => $"{kv.Key} {kv.Value}"))})");
-        // a real long shot: Volt shock on a dummy 60 m away
+        // Radiant range is still 80 m. The spirit radius stops the hit at 25 m, quietly.
         var dB = _main.GetNode<TrainingDummy>("Dummies/DummyB");
         await WaitAlive(dB);
         P.Caster.Select(Polarity.Electrostatic); P.Energy.DebugRefill();
         await AimFrom(dB.GlobalPosition + new Vector3(0, 0.05f, 60f), dB.GlobalPosition + Vector3.Up);
         float bHp = dB.Health.Current;
+        int farFizz = P.Caster.SpiritFizzles;
+        string farMsg = P.Caster.LastMessage;
         await Cast(70);
-        Check(P.Caster.LastTarget == dB && dB.Health.Current < bHp, "6. Radiant reaches far: Volt shock hits a dummy 60 m away", $"target={P.Caster.LastTarget?.Name} dmg={bHp - dB.Health.Current:0.0}");
+        Check(P.Caster.SpiritFizzles > farFizz && Mathf.IsEqualApprox(dB.Health.Current, bHp, 0.01f) && P.Caster.LastMessage == farMsg && P.Caster.LastRange >= 60f,
+            "6. Radiant range is still extreme, and a Volt shock 60 m away fizzles at the spirit radius",
+            $"fizzles={P.Caster.SpiritFizzles - farFizz} dmg={bHp - dB.Health.Current:0.0} range={P.Caster.LastRange:0}");
         await WaitAlive(dB); dB.Health.Heal(1000);
 
         // ---- 7: quick tap = weaker, full charge = stronger

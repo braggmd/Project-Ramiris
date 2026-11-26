@@ -204,4 +204,172 @@ public partial class CoreLoopTest
             "v7.2 L1+R1+L3 opens the debug menu and L1+R1+R3 opens tuning, once per press. The chord does not sprint, parry, or lock on, and a text field does not take gameplay input",
             $"f2={f2} held={held} release={released} f3={f3} quiet={quiet} parries={P.ParryTaps - parries}", "input");
     }
+
+    async Task F3PadNav()
+    {
+        ReleaseAll();
+        await Stick(Godot.JoyAxis.RightX, 0f);
+        await Stick(Godot.JoyAxis.RightY, 0f);
+        if (P.DebugMenuOpen) P.ToggleDebugMenu();
+        if (!P.TuningOpen) P.TuningUi.Open();
+        await Frames(4);
+        var ui = P.TuningUi;
+        var pos = P.GlobalPosition;
+        float yaw = P.Rotation.Y;
+        int casts = P.Caster.CastsFired;
+        var labels = string.Join("/", ui.TagGroupLabels);
+        int pyre = ui.TagChipOrder.ToList().IndexOf("Pyre");
+        int move = ui.TagChipOrder.ToList().IndexOf("Movement");
+        bool groups = labels == "Powers/Effects/Damage/Mechanics"
+                      && TagGroups.Of("Pyre") == TagGroups.Kind.Powers
+                      && TagGroups.Of("Heal") == TagGroups.Kind.Effects
+                      && TagGroups.Of("Combat") == TagGroups.Kind.Damage
+                      && TagGroups.Of("Movement") == TagGroups.Kind.Mechanics
+                      && TagGroups.Of("Syncs") == TagGroups.Kind.Mechanics
+                      && pyre >= 0 && move > pyre;
+        Check(groups, "v7.4 F3 tags are grouped Powers, Effects, Damage, then Mechanics",
+            $"labels={labels} pyre={pyre} move={move}", "input");
+
+        await JoyButton(Godot.JoyButton.LeftShoulder, true);
+        await JoyButton(Godot.JoyButton.LeftShoulder, false);
+        bool list = ui.PadInList && ui.PadCell == "Slider" && !ui.PadEngaged && ui.PadRowIndex == 0;
+        await Ui("ui_right");
+        bool number = ui.PadCell == "Number" && ui.PadRowIndex == 0;
+        await Ui("ui_right");
+        bool note = ui.PadCell == "Note";
+        await Ui("ui_right");
+        bool resetCell = ui.PadCell == "Reset";
+        await Ui("ui_down");
+        bool nextRow = ui.PadRowIndex == 1 && ui.PadCell == "Reset";
+        await Ui("ui_up");
+        await Ui("ui_left");
+        await Ui("ui_left");
+        await Ui("ui_left");
+        bool backSlider = ui.PadRowIndex == 0 && ui.PadCell == "Slider";
+        Check(list && number && note && resetCell && nextRow && backSlider,
+            "v7.4 F3 D-pad moves between the slider, number, note, and Reset, and between rows",
+            $"list={list} cells={number}/{note}/{resetCell} row={nextRow} back={backSlider}", "input");
+
+        string key = ui.PadRowKey;
+        var meta = LiveTuning.Meta(key);
+        float start = LiveTuning.Get(key);
+        int scroll0 = ui.PadListScroll;
+        int row0 = ui.PadRowIndex;
+        Input.ParseInputEvent(new InputEventJoypadMotion { Axis = Godot.JoyAxis.RightY, AxisValue = 1f, Device = 0 });
+        await Frames(20);
+        Input.ParseInputEvent(new InputEventJoypadMotion { Axis = Godot.JoyAxis.RightY, AxisValue = 0f, Device = 0 });
+        await Frames(2);
+        bool scrolled = ui.PadListScroll > scroll0 && ui.PadRowIndex == row0 && Mathf.IsEqualApprox(LiveTuning.Get(key), start) && !ui.PadEngaged;
+        Check(scrolled, "v7.4 F3 right stick up and down scrolls the page until a cell is engaged",
+            $"scroll {scroll0}->{ui.PadListScroll} row={ui.PadRowIndex} value={LiveTuning.Get(key):0.###}", "input");
+
+        await JoyButton(Godot.JoyButton.A, true);
+        await JoyButton(Godot.JoyButton.A, false);
+        bool engaged = ui.PadEngaged && ui.PadCell == "Slider";
+        await Stick(Godot.JoyAxis.RightX, 1f);
+        await Stick(Godot.JoyAxis.RightX, 0f);
+        float steppedTo = Mathf.Clamp(start + meta.Step, meta.Min, meta.Max);
+        bool stepped = engaged && Mathf.IsEqualApprox(LiveTuning.Get(key), steppedTo);
+        LiveTuning.Set(key, meta.Max, "menu");
+        await Frames(1);
+        await Stick(Godot.JoyAxis.RightX, 1f);
+        await Stick(Godot.JoyAxis.RightX, 0f);
+        bool hi = Mathf.IsEqualApprox(LiveTuning.Get(key), meta.Max);
+        LiveTuning.Set(key, meta.Min, "menu");
+        await Frames(1);
+        await Stick(Godot.JoyAxis.RightX, -1f);
+        await Stick(Godot.JoyAxis.RightX, 0f);
+        bool lo = Mathf.IsEqualApprox(LiveTuning.Get(key), meta.Min);
+        LiveTuning.Set(key, start, "menu");
+        await Frames(1);
+        int scrollHeld = ui.PadListScroll;
+        Input.ParseInputEvent(new InputEventJoypadMotion { Axis = Godot.JoyAxis.RightX, AxisValue = 1f, Device = 0 });
+        await Frames(36);
+        Input.ParseInputEvent(new InputEventJoypadMotion { Axis = Godot.JoyAxis.RightX, AxisValue = 0f, Device = 0 });
+        await Frames(2);
+        float heldVal = LiveTuning.Get(key);
+        bool repeated = heldVal > start + meta.Step + 0.0001f && heldVal <= meta.Max + 0.0001f;
+        Input.ParseInputEvent(new InputEventJoypadMotion { Axis = Godot.JoyAxis.RightY, AxisValue = 1f, Device = 0 });
+        await Frames(12);
+        Input.ParseInputEvent(new InputEventJoypadMotion { Axis = Godot.JoyAxis.RightY, AxisValue = 0f, Device = 0 });
+        await Frames(2);
+        float afterY = LiveTuning.Get(key);
+        bool noScroll = ui.PadEngaged && ui.PadListScroll == scrollHeld && Mathf.IsEqualApprox(afterY, heldVal) && ui.PadRowIndex == row0;
+        await JoyButton(Godot.JoyButton.B, true);
+        await JoyButton(Godot.JoyButton.B, false);
+        bool leftSlider = !ui.PadEngaged && P.TuningOpen;
+        Check(stepped && hi && lo && repeated && noScroll && leftSlider,
+            "v7.4 F3 an engaged slider changes on stick or D-pad left and right, clamps, and does not scroll",
+            $"step={stepped} clamp={hi}/{lo} hold={repeated} ({start:0.###}->{heldVal:0.###}) still={noScroll} out={leftSlider}", "input");
+
+        await Ui("ui_right");
+        float beforeNum = LiveTuning.Get(key);
+        await JoyButton(Godot.JoyButton.A, true);
+        await JoyButton(Godot.JoyButton.A, false);
+        bool numOn = ui.PadEngaged && ui.PadCell == "Number";
+        await Stick(Godot.JoyAxis.RightY, -1f);
+        await Stick(Godot.JoyAxis.RightY, 0f);
+        float upTo = Mathf.Clamp(beforeNum + meta.Step, meta.Min, meta.Max);
+        bool numUp = numOn && Mathf.IsEqualApprox(LiveTuning.Get(key), upTo);
+        float mid = LiveTuning.Get(key);
+        await Stick(Godot.JoyAxis.RightX, 1f);
+        await Stick(Godot.JoyAxis.RightX, 0f);
+        bool numSide = Mathf.IsEqualApprox(LiveTuning.Get(key), mid);
+        await Ui("ui_down");
+        bool numDown = Mathf.IsEqualApprox(LiveTuning.Get(key), Mathf.Clamp(mid - meta.Step, meta.Min, meta.Max));
+        int scrollNum = ui.PadListScroll;
+        await Stick(Godot.JoyAxis.RightX, 1f);
+        await Stick(Godot.JoyAxis.RightX, 0f);
+        bool numNoScroll = ui.PadListScroll == scrollNum && ui.PadEngaged;
+        await JoyButton(Godot.JoyButton.B, true);
+        await JoyButton(Godot.JoyButton.B, false);
+        Check(numUp && numSide && numDown && numNoScroll && !ui.PadEngaged && P.TuningOpen,
+            "v7.4 F3 an engaged number changes on stick or D-pad up and down, and left and right do nothing",
+            $"up={numUp} side={numSide} down={numDown} scroll={numNoScroll} out={!ui.PadEngaged}", "input");
+
+        await Ui("ui_right");
+        await JoyButton(Godot.JoyButton.A, true);
+        await JoyButton(Godot.JoyButton.A, false);
+        bool editing = ui.PadEngaged && ui.PadCell == "Note" && ui.PadNoteEditing;
+        Input.ParseInputEvent(new InputEventKey { Pressed = true, Keycode = Key.H, Unicode = 'h' });
+        await Frames(2);
+        Input.ParseInputEvent(new InputEventKey { Pressed = false, Keycode = Key.H, Unicode = 'h' });
+        await Frames(1);
+        bool typed = ui.PadNoteText.Contains("h");
+        var notePos = P.GlobalPosition;
+        await JoyButton(Godot.JoyButton.B, true);
+        await JoyButton(Godot.JoyButton.B, false);
+        bool noteLeft = !ui.PadEngaged && P.TuningOpen && ui.PadNoteText.Contains("h") && P.GlobalPosition.DistanceTo(notePos) < 0.05f && !P.Caster.IsCharging;
+        Check(editing && typed && noteLeft,
+            "v7.4 F3 the note takes a text cursor, typing stays in the note, and Back leaves it",
+            $"edit={editing} text='{ui.PadNoteText}' left={noteLeft}", "input");
+
+        await JoyButton(Godot.JoyButton.B, true);
+        await JoyButton(Godot.JoyButton.B, false);
+        bool closed = !P.TuningOpen;
+        bool quiet = P.GlobalPosition.DistanceTo(pos) < 0.08f
+                     && Mathf.Abs(Mathf.AngleDifference(P.Rotation.Y, yaw)) < 0.03f
+                     && P.Caster.CastsFired == casts && !P.DebugMenuOpen
+                     && (P.Hud.Picker == null || !P.Hud.Picker.IsOpen);
+        LiveTuning.Reset(key, "reset");
+        if (P.TuningOpen) P.TuningUi.Close();
+        await Stick(Godot.JoyAxis.RightX, 0f);
+        await Stick(Godot.JoyAxis.RightY, 0f);
+        Check(closed && quiet, "v7.4 F3 Back closes only after a cell is released, and the stick does not leak into gameplay",
+            $"closed={closed} quiet={quiet}", "input");
+    }
+
+    async Task Ui(string action)
+    {
+        Input.ParseInputEvent(new InputEventAction { Action = action, Pressed = true });
+        await Frames(1);
+        Input.ParseInputEvent(new InputEventAction { Action = action, Pressed = false });
+        await Frames(1);
+    }
+
+    async Task Stick(Godot.JoyAxis axis, float value)
+    {
+        Input.ParseInputEvent(new InputEventJoypadMotion { Axis = axis, AxisValue = value, Device = 0 });
+        await Frames(2);
+    }
 }

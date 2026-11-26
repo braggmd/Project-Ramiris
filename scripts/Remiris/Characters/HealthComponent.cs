@@ -3,6 +3,9 @@ using Godot;
 
 namespace Remiris.Characters;
 
+/// <summary>v7.5 resistance is a multiplier per kind. 0 is immune.</summary>
+public enum DamageKind { Generic, Fire, Cold, Shock, Force, Water }
+
 /// <summary>Damage / heal / death. Node on the body (GODOT_TRANSFER.md: signals instead of component events if needed — both are provided).</summary>
 public partial class HealthComponent : Node
 {
@@ -19,6 +22,10 @@ public partial class HealthComponent : Node
 
     /// <summary>Optional incoming-damage multiplier (e.g. Defensive stance).</summary>
     public Func<float> IncomingMultiplier;
+    /// <summary>v7.5. Per-type multiplier. Missing types are 1. Zero is immune.</summary>
+    public readonly System.Collections.Generic.Dictionary<DamageKind, float> Resistance = new();
+    public float ResistanceOf(DamageKind kind) => Resistance.TryGetValue(kind, out var v) ? v : 1f;
+    public void SetResistance(DamageKind kind, float multiplier) => Resistance[kind] = multiplier;
     /// <summary>When true, damage is ignored entirely (debug god mode, Luminous Embodied intangible).</summary>
     public Func<bool> Invulnerable;
     public float TotalHealed { get; private set; }
@@ -26,24 +33,34 @@ public partial class HealthComponent : Node
 
     public event Action<HealthComponent> OnDeath;
     public event Action<float, Node> OnDamaged;
+    public event Action<float> OnHealed;
 
     public override void _Ready() => Current = MaxHealth;
 
     /// <summary>When set, a true result swallows this hit. Used by the Aqua wall so a crossing attack is blocked once.</summary>
     public static System.Func<Node, Node, float, bool> Intercept;
 
-    public float Damage(float amount, Node source = null)
+    public float Damage(float amount, Node source = null) => Damage(amount, source, DamageKind.Generic);
+
+    public float Damage(float amount, Node source, DamageKind kind)
     {
         if (IsDead || amount <= 0f) return 0f;
         var body = GetParent();
         if (source != null && body != null && (Intercept?.Invoke(source, body, amount) ?? false)) { DamageIgnored++; return 0f; }
         if (GodMode || (Invulnerable?.Invoke() ?? false)) { DamageIgnored++; return 0f; }
-        float mult = IncomingMultiplier?.Invoke() ?? 1f;
+        float resist = ResistanceOf(kind);
+        if (resist <= 0f) { DamageIgnored++; return 0f; }
+        float mult = (IncomingMultiplier?.Invoke() ?? 1f) * resist;
         float applied = Mathf.Min(Current, amount * mult);
         Current -= applied;
         TotalDamageTaken += applied;
         OnDamaged?.Invoke(applied, source);
         EmitSignal(SignalName.Damaged, applied, Current);
+        if (Remiris.Debugging.SessionLog.Enabled)
+        {
+            string who = body != null && body.IsInGroup("player") ? "player" : body?.Name.ToString() ?? "world";
+            Remiris.Debugging.SessionLog.Hit(who, applied, kind.ToString(), Current, Current <= 0f, source?.Name.ToString() ?? "");
+        }
         if (Current <= 0f)
         {
             IsDead = true;
@@ -60,8 +77,10 @@ public partial class HealthComponent : Node
         if (IsDead || amount <= 0f) return 0f;
         float before = Current;
         Current = Mathf.Min(MaxHealth, Current + amount);
-        TotalHealed += Current - before;
-        return Current - before;
+        float gained = Current - before;
+        TotalHealed += gained;
+        if (gained > 0f) OnHealed?.Invoke(gained);
+        return gained;
     }
 
     /// <summary>Set HP directly (spawn damaged, tests). Clamped to (0, Max].</summary>

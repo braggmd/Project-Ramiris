@@ -26,8 +26,11 @@ public partial class DebugMenu : CanvasLayer
 
     PlayerController _p;
     PanelContainer _panel;
+    ScrollContainer _scroll;
     Label _status;
     readonly Dictionary<string, Button> _buttons = new();
+    readonly List<Label3D> _hiddenWorldLabels = new();
+    bool _worldLabelsHidden;
     /// <summary>v6.2.10: upper middle-right (the marked F2 region on a 16:9 frame). Fractions, not a pixel lock.</summary>
     public const float RegionLeft = 0.45f, RegionTop = 0.11f, RegionRight = 0.72f, RegionBottom = 0.60f;
     public bool IsOpen => _panel != null && _panel.Visible;
@@ -40,6 +43,37 @@ public partial class DebugMenu : CanvasLayer
     public IReadOnlyDictionary<string, Button> Buttons => _buttons;
 
     public void Setup(PlayerController p) => _p = p;
+
+    public override void _Process(double delta)
+    {
+        HideWorldLabels(IsOpen);
+        if (!IsOpen || TuningPanel.Instance != null && TuningPanel.Instance.IsOpen) return;
+        MenuScroll.Tick(_scroll, Input.GetJoyAxis(0, JoyAxis.RightY), (float)delta);
+    }
+
+    /// <summary>World labels draw through a menu. Hide them while F2 is open, then put back the ones that were showing.</summary>
+    void HideWorldLabels(bool hide)
+    {
+        if (hide == _worldLabelsHidden) return;
+        _worldLabelsHidden = hide;
+        if (hide)
+        {
+            var root = GetTree()?.Root;
+            if (root == null) return;
+            foreach (var n in root.FindChildren("*", "Label3D", true, false))
+                if (n is Label3D lab && lab.Visible)
+                {
+                    lab.Visible = false;
+                    _hiddenWorldLabels.Add(lab);
+                }
+        }
+        else
+        {
+            foreach (var lab in _hiddenWorldLabels)
+                if (GodotObject.IsInstanceValid(lab)) lab.Visible = true;
+            _hiddenWorldLabels.Clear();
+        }
+    }
     /// <summary>The level the player lives in (main.tscn / plaza root), also when a test harness hosts it.</summary>
     Node LevelRoot => _p?.Owner ?? _p?.GetParent() ?? GetTree().CurrentScene;
 
@@ -48,59 +82,91 @@ public partial class DebugMenu : CanvasLayer
         Layer = 30;
         ProcessMode = ProcessModeEnum.Always;
         _panel = new PanelContainer { Visible = false, MouseFilter = Control.MouseFilterEnum.Stop, ClipContents = true };
-        var sb = new StyleBoxFlat { BgColor = new Color(0.04f, 0.04f, 0.07f, 0.9f), BorderColor = PolarityVisuals.SealGold };
+        var sb = new StyleBoxFlat { BgColor = new Color(0.04f, 0.04f, 0.07f, 1f), BorderColor = PolarityVisuals.SealGold };
         sb.SetBorderWidthAll(2); sb.SetContentMarginAll(10);
         _panel.AddThemeStyleboxOverride("panel", sb);
         _panel.AnchorLeft = RegionLeft; _panel.AnchorTop = RegionTop; _panel.AnchorRight = RegionRight; _panel.AnchorBottom = RegionBottom;
         _panel.OffsetLeft = 8; _panel.OffsetTop = 8; _panel.OffsetRight = -8; _panel.OffsetBottom = -8;
         AddChild(_panel);
-        var scroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-        scroll.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        _panel.AddChild(scroll);
+        _scroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        _scroll.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        _panel.AddChild(_scroll);
         var vb = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill }; vb.AddThemeConstantOverride("separation", 6);
-        scroll.AddChild(vb);
-        var title = new Label { Text = "DEBUG v5.5.1  (F2 / Start to close)" };
+        _scroll.AddChild(vb);
+        var title = new Label { Text = "DEBUG  (F2 / Start to close)" };
         title.AddThemeFontSizeOverride("font_size", 18); title.Modulate = PolarityVisuals.SealGold;
         vb.AddChild(title);
 
-        Section(vb, "Settings");
-        Row(vb, ("Settings... (F4)", () => OpenSettings(), "settings"));
-        Section(vb, "Tuning (v6.2.4)");
-        Row(vb, ("Open Tuning panel", () => OpenTuning(), "tuning"));
-        Section(vb, "Cheats");
-        Row(vb, ("Debug Godmode", () => ToggleGodmode(), "godmode"));
-        Row(vb, ("God mode", () => SetGod(!DebugSettings.GodMode), "god"), ("Unlimited powers", () => SetUnlimited(!DebugSettings.UnlimitedPowers), "powers"),
-            ("Infinite stamina", () => SetInfiniteStamina(!DebugSettings.InfiniteStamina), "stamina"), ("Refill", () => _p?.DebugRefill(), "refill"));
-        Section(vb, "Teleport");
-        Row(vb, PlazaCheckpoints.Select(n => (n.Replace("Checkpoint_", "Plaza: "), (Action)(() => Teleport(n)), n)).ToArray());
-        Row(vb, YardCheckpoints.Select(n => (n.Replace("Checkpoint_Yard", "Yard: "), (Action)(() => Teleport(n)), n)).ToArray());
-        Section(vb, "Time scale");
-        Row(vb, TimeScales.Select(t => ($"x{t}", (Action)(() => SetTimeScale(t)), $"time{t}")).ToArray());
-        Section(vb, "World / view");
-        Row(vb, ("Spawn dummy", () => SpawnDummy(), "dummy"), ("HUD on/off", () => ToggleHud(), "hud"),
-            ("Zone + collision draw", () => SetDebugDraw(!DebugSettings.ZoneDebugDraw), "draw"), ("Sight lines: off", () => SetSightLines(!DebugSettings.SightLines), "sightlines"), ("FPS", () => DebugSettings.ShowFps = !DebugSettings.ShowFps, "fps"), ("Debug HUD (F9)", () => DebugSettings.DebugHud = !DebugSettings.DebugHud, "debughud"),
-            ("Noclip / fly", () => SetNoclip(!DebugSettings.Noclip), "noclip"));
-        Row(vb, ("Debug Room (v6)", () => GoDebugRoom(), "debugroom"), ("Room: hub", () => Teleport("Checkpoint_DbgHub"), "Checkpoint_DbgHub"), ("Room: duel ring", () => Teleport("Checkpoint_DbgDuel"), "Checkpoint_DbgDuel"),
-            ("Spawn teacher", () => Remiris.Debugging.Dbg.Spawn("teacher", (_p?.GlobalPosition ?? Vector3.Zero) + (-(_p?.GlobalBasis.Z ?? Vector3.Forward)) * 3f), "teacher"), ("Reset arena", () => Remiris.Debugging.Dbg.Reset("arena"), "resetarena"));
-        Row(vb, Remiris.Debugging.ScenarioRunner.AllIds().Select(id => ($"Scenario: {id}", (Action)(() => RunScenario(id)), $"scn_{id}")).ToArray());
-        Section(vb, "Prologue / enemies (v5.2) + Festival run (v5.4: Thralls, handlers)");
-        Row(vb, ("Child mode", () => SetChildMode(!(_p?.ChildMode ?? false)), "child"), ("Festival run (F8)", () => StartPrologue(), "prologue"),
-            ("Spawn cultist", () => SpawnEnemy("cultist"), "cultist"), ("Spawn beast", () => SpawnEnemy("beast"), "beast"),
-            ("Clear enemies", () => ClearEnemies(), "clearenemies"));
-        Row(vb, ("Lunge stun: chance", () => CycleStun(), "stunmode"), ("Spawn handler", () => SpawnEnemy("handler"), "handler"),
-            ("Skip cutscene", () => PrologueDirector.Instance?.SkipIntro(), "skipintro"), ("Hits back to full", () => PrologueDirector.Instance?.DebugSetHits(StealthTuning.ChildMaxHits), "hits3"),
-            ("Kill nearest Warden", () => KillNearestWarden(), "killwarden"));
-        Section(vb, "v5.5 child refinement");
-        Row(vb, ("Difficulty: Harsh", () => CycleDifficulty(), "difficulty"), ("Noise ring: Auto", () => CycleNoiseRing(), "noisering"),
-            ($"Give rocks ({StealthTuning.RockCarryMax})", () => GiveRocks(), "rocks3"), ("Inspect: chance", () => CycleInspect(), "inspect"));
-        Section(vb, "Child mode options (v5.7)");
+        Section(vb, "AI");
+        Row(vb, ("AI overlay (F5)", () => Remiris.AI.AiDebugOverlay.Toggle(), "aioverlay"),
+            ("Cones: off", () => { DebugSettings.AiCones = !DebugSettings.AiCones; }, "aiconess"),
+            ("Brain labels: off", () => { DebugSettings.AiBrainLabels = !DebugSettings.AiBrainLabels; }, "aibrain"),
+            ("Yard labels: off", () => { DebugSettings.AiYardLabels = !DebugSettings.AiYardLabels; }, "aiyard"),
+            ("All compact: off", () => { DebugSettings.AiAllCompact = !DebugSettings.AiAllCompact; }, "aicompact"));
+        Row(vb, ("Live brain: on", () => SetLiveBrain(!Remiris.AI.LiveBrain.Enabled), "ailive"),
+            ("AI off", () => { DebugSettings.AiOff = !DebugSettings.AiOff; }, "aioff"),
+            ("Ignore player", () => { DebugSettings.AiIgnorePlayer = !DebugSettings.AiIgnorePlayer; }, "aiignore"),
+            ("Select nearest", () => SelectNearestEnemy(), "aiselect"));
+        Row(vb, ("Spawn Thrall", () => SpawnEnemy("thrall"), "thrall"),
+            ("Spawn Warden", () => SpawnEnemy("thrall_warden"), "warden"),
+            ("Spawn Pack Hunter", () => SpawnEnemy("thrall_pack"), "pack"),
+            ("Spawn Hulk", () => SpawnEnemy("thrall_hulk"), "hulk"));
+        Row(vb, ("Force morale", () => ForceMorale(), "aimorale"),
+            ("Force lapse", () => ForceLapse(), "ailapse"),
+            ("Yield spare", () => ForceYield(Remiris.AI.YieldChoice.Spare), "aiyieldspare"),
+            ("Yield disarm", () => ForceYield(Remiris.AI.YieldChoice.Disarm), "aiyielddisarm"),
+            ("Yield kill", () => ForceYield(Remiris.AI.YieldChoice.Kill), "aiyieldkill"));
+        Row(vb, ("Duel tell", () => ForceOrder("duel"), "aiduel"),
+            ("Flank", () => ForceOrder("flank"), "aiflank"),
+            ("Rally", () => ForceOrder("rally"), "airally"),
+            ("Encircle", () => ForceOrder("encircle"), "aiencircle"),
+            ("Focus", () => ForceOrder("focus"), "aifocus"),
+            ("Regroup", () => ForceOrder("regroup"), "airegroup"),
+            ("Harsh burst", () => ForceOrder("burst"), "aiburst"),
+            ("Retreat heal", () => ForceOrder("retreat"), "airetreat"));
+        Row(vb, ("P5 (later)", () => { }, "aip5"), ("P6 (later)", () => { }, "aip6"), ("P7 (later)", () => { }, "aip7"),
+            ("Record (after P6)", () => { }, "airecord"), ("Scrub (after P6)", () => { }, "aiscrub"));
+        foreach (var key in new[] { "airally", "aiencircle", "aifocus", "airegroup", "aip5", "aip6", "aip7", "airecord", "aiscrub" })
+            if (_buttons.TryGetValue(key, out var stub))
+            {
+                stub.Disabled = true;
+                stub.Modulate = new Color(0.42f, 0.42f, 0.46f);
+            }
+
+        Section(vb, "Testing");
+        Row(vb, ("Debug Godmode", () => ToggleGodmode(), "godmode"), ("Refill", () => _p?.DebugRefill(), "refill"),
+            ("Reset player", () => ResetPlayer(), "resetplayer"), ("Reset bots", () => ResetBots(), "resetbots"), ("Reset world", () => ResetWorld(), "resetworld"));
+        Row(vb, ("Roster", () => Remiris.AI.YardActor.PlaceRoster(LevelRoot, _p), "yard74"), ("Bandages", () => _p?.GiveBandages(), "bandage74"),
+            ("Max Ramiris Crystal", () => _p?.GiveRamirisCrystal(), "ramiris"),
+            ("Child Ramiris Crystal", () => _p?.GiveRamirisCrystal(true), "ramiris_child"),
+            ("God mode", () => SetGod(!DebugSettings.GodMode), "god"), ("Unlimited powers", () => SetUnlimited(!DebugSettings.UnlimitedPowers), "powers"),
+            ("Infinite stamina", () => SetInfiniteStamina(!DebugSettings.InfiniteStamina), "stamina"), ("Noclip / fly", () => SetNoclip(!DebugSettings.Noclip), "noclip"));
+        Row(vb, ("Child mode", () => SetChildMode(!(_p?.ChildMode ?? false)), "child"), ("Difficulty: Harsh", () => CycleDifficulty(), "difficulty"),
+            ("HUD on/off", () => ToggleHud(), "hud"), ("Debug HUD (F9)", () => DebugSettings.DebugHud = !DebugSettings.DebugHud, "debughud"));
+        Section(vb, "Less used");
+        Row(vb, ("Settings... (F4)", () => OpenSettings(), "settings"), ("Open Tuning panel", () => OpenTuning(), "tuning"), ("Spawn dummy", () => SpawnDummy(), "dummy"));
+        Row(vb, ("Zone + collision draw", () => SetDebugDraw(!DebugSettings.ZoneDebugDraw), "draw"), ("Sight lines: off", () => SetSightLines(!DebugSettings.SightLines), "sightlines"), ("FPS", () => DebugSettings.ShowFps = !DebugSettings.ShowFps, "fps"));
+        Row(vb, ("Spawn cultist", () => SpawnEnemy("cultist"), "cultist"), ("Spawn beast", () => SpawnEnemy("beast"), "beast"),
+            ("Spawn handler", () => SpawnEnemy("handler"), "handler"), ("Clear enemies", () => ClearEnemies(), "clearenemies"),
+            ("Spawn teacher", () => Remiris.Debugging.Dbg.Spawn("teacher", (_p?.GlobalPosition ?? Vector3.Zero) + (-(_p?.GlobalBasis.Z ?? Vector3.Forward)) * 3f), "teacher"),
+            ("Reset arena", () => Remiris.Debugging.Dbg.Reset("arena"), "resetarena"));
         Row(vb, ("Kid has powers: off", () => SetKidPowers(!DebugSettings.KidHasPowers), "kidpowers"),
             ("Kid adult parkour: off", () => SetKidParkour(!DebugSettings.KidAdultParkour), "kidparkour"));
-        Section(vb, "Embodied duration");
         Row(vb, ("default 10s", () => SetEmbodiedDuration(0f), "emb0"), ("5s", () => SetEmbodiedDuration(5f), "emb5"),
             ("30s", () => SetEmbodiedDuration(30f), "emb30"), ("infinite", () => DebugSettings.InfiniteEmbodied = !DebugSettings.InfiniteEmbodied, "embinf"));
+        Row(vb, TimeScales.Select(t => ($"x{t}", (Action)(() => SetTimeScale(t)), $"time{t}")).ToArray());
+        Row(vb, ("Festival run (F8)", () => StartPrologue(), "prologue"), ("Lunge stun: chance", () => CycleStun(), "stunmode"),
+            ("Skip cutscene", () => PrologueDirector.Instance?.SkipIntro(), "skipintro"), ("Hits back to full", () => PrologueDirector.Instance?.DebugSetHits(StealthTuning.ChildMaxHits), "hits3"),
+            ("Kill nearest Warden", () => KillNearestWarden(), "killwarden"), ("Noise ring: Auto", () => CycleNoiseRing(), "noisering"),
+            ($"Give rocks ({StealthTuning.RockCarryMax})", () => GiveRocks(), "rocks3"), ("Inspect: chance", () => CycleInspect(), "inspect"));
+        Row(vb, Remiris.Debugging.ScenarioRunner.AllIds().Select(id => ($"Scenario: {id}", (Action)(() => RunScenario(id)), $"scn_{id}")).ToArray());
         Section(vb, "Element pairs (lock / unlock)");
         Row(vb, Enum.GetValues<ElementPair>().Select(pair => ($"{Elements.Family(pair)}", (Action)(() => TogglePair(pair)), $"pair{pair}")).ToArray());
+        Section(vb, "Teleports");
+        Row(vb, ("Test room 300 m", () => TeleportTestRoom(), "testroom"));
+        Row(vb, PlazaCheckpoints.Select(n => (n.Replace("Checkpoint_", "Plaza: "), (Action)(() => Teleport(n)), n)).ToArray());
+        Row(vb, YardCheckpoints.Select(n => (n.Replace("Checkpoint_Yard", "Yard: "), (Action)(() => Teleport(n)), n)).ToArray());
+        Row(vb, ("40 m debug room", () => GoDebugRoom(), "debugroom"), ("Room: hub", () => Teleport("Checkpoint_DbgHub"), "Checkpoint_DbgHub"), ("Room: duel ring", () => Teleport("Checkpoint_DbgDuel"), "Checkpoint_DbgDuel"));
         _status = new Label(); _status.AddThemeFontSizeOverride("font_size", 12); _status.Modulate = new Color(0.8f, 0.85f, 0.9f);
         vb.AddChild(_status);
 
@@ -142,6 +208,16 @@ public partial class DebugMenu : CanvasLayer
         Mark("god", DebugSettings.GodMode); Mark("powers", DebugSettings.UnlimitedPowers); Mark("stamina", DebugSettings.InfiniteStamina);
         Mark("draw", DebugSettings.ZoneDebugDraw); Mark("sightlines", DebugSettings.SightLines); Mark("fps", DebugSettings.ShowFps); Mark("debughud", DebugSettings.DebugHud); Mark("noclip", DebugSettings.Noclip);
         if (_buttons.TryGetValue("sightlines", out var sl)) sl.Text = $"Sight lines: {(DebugSettings.SightLines ? "ON" : "off")}";
+        if (_buttons.TryGetValue("aiconess", out var cones)) cones.Text = $"Cones: {(DebugSettings.AiCones ? "ON" : "off")}";
+        if (_buttons.TryGetValue("aibrain", out var brain)) brain.Text = $"Brain labels: {(DebugSettings.AiBrainLabels ? "ON" : "off")}";
+        if (_buttons.TryGetValue("aiyard", out var yard)) yard.Text = $"Yard labels: {(DebugSettings.AiYardLabels ? "ON" : "off")}";
+        if (_buttons.TryGetValue("aicompact", out var compact)) compact.Text = $"All compact: {(DebugSettings.AiAllCompact ? "ON" : "off")}";
+        if (_buttons.TryGetValue("ailive", out var live)) live.Text = $"Live brain: {(Remiris.AI.LiveBrain.Enabled ? "on" : "off")}";
+        if (_buttons.TryGetValue("aioff", out var aioff)) aioff.Text = $"AI off: {(DebugSettings.AiOff ? "ON" : "off")}";
+        if (_buttons.TryGetValue("aiignore", out var ignore)) ignore.Text = $"Ignore player: {(DebugSettings.AiIgnorePlayer ? "ON" : "off")}";
+        Mark("aiconess", DebugSettings.AiCones); Mark("aibrain", DebugSettings.AiBrainLabels); Mark("aiyard", DebugSettings.AiYardLabels);
+        Mark("aicompact", DebugSettings.AiAllCompact); Mark("aioff", DebugSettings.AiOff); Mark("aiignore", DebugSettings.AiIgnorePlayer);
+        Mark("ailive", Remiris.AI.LiveBrain.Enabled); Mark("aioverlay", Remiris.AI.AiDebugOverlay.IsShown);
         Mark("embinf", DebugSettings.InfiniteEmbodied); Mark("hud", _p?.Hud != null && !_p.Hud.Visible);
         Mark("child", _p?.ChildMode ?? false); Mark("prologue", PrologueDirector.Instance?.Active ?? false);
         Mark("emb0", DebugSettings.EmbodiedDurationOverride <= 0f); Mark("emb5", DebugSettings.EmbodiedDurationOverride == 5f); Mark("emb30", DebugSettings.EmbodiedDurationOverride == 30f);
@@ -323,9 +399,76 @@ public partial class DebugMenu : CanvasLayer
         }
         var e = EnemyAI.Spawn(scene, defId, at, yaw);
         e.Target = _p;
+        DebugSettings.AiFocusId = (ulong)e.GetInstanceId();
         EnemiesSpawned++;
         _p.Post($"Spawned {e.Def.Name} ({(spawns.Count > 0 ? "spawn marker" : "in front of you")})");
         return e;
+    }
+
+    public EnemyAI FocusedEnemy()
+    {
+        if (DebugSettings.AiFocusId == 0) return null;
+        foreach (var n in GetTree().GetNodesInGroup("enemy"))
+            if (n is EnemyAI e && (ulong)e.GetInstanceId() == DebugSettings.AiFocusId) return e;
+        return null;
+    }
+
+    public void SelectNearestEnemy()
+    {
+        if (_p == null) return;
+        EnemyAI best = null;
+        float bd = 1e9f;
+        foreach (var n in GetTree().GetNodesInGroup("enemy"))
+            if (n is EnemyAI e && e.State != AiState.Dead)
+            {
+                float d = e.GlobalPosition.DistanceTo(_p.GlobalPosition);
+                if (d < bd) { bd = d; best = e; }
+            }
+        if (best != null) DebugSettings.AiFocusId = (ulong)best.GetInstanceId();
+    }
+
+    int _moraleStep;
+
+    public void ForceMorale()
+    {
+        var e = FocusedEnemy();
+        if (e == null || !Remiris.AI.LiveBrain.Enabled) return;
+        _moraleStep = (_moraleStep + 1) % 4;
+        (float seen, float own) = _moraleStep switch
+        {
+            0 => (1.4f, 1f),
+            1 => (1.0f, 1f),
+            2 => (0.7f, 1f),
+            _ => (0.2f, 1f),
+        };
+        Remiris.AI.LiveBrain.SetScare(e, seen, own, 0f);
+    }
+
+    public bool ForceLapse()
+    {
+        var e = FocusedEnemy();
+        if (e == null || !Remiris.AI.LiveBrain.Enabled) return false;
+        return Remiris.AI.LiveBrain.ForceLapse(e);
+    }
+
+    public bool ForceYield(Remiris.AI.YieldChoice choice)
+    {
+        var e = FocusedEnemy();
+        if (e == null || !Remiris.AI.LiveBrain.Enabled) return false;
+        return Remiris.AI.LiveBrain.Offer(e, choice);
+    }
+
+    public void SetLiveBrain(bool on)
+    {
+        Remiris.Tuning.LiveTuning.Set("ai.live_brain", on ? 1f : 0f, "menu");
+        _p?.Post($"Live brain {(on ? "on" : "off")}");
+    }
+
+    public void ForceOrder(string order)
+    {
+        var e = FocusedEnemy();
+        if (e == null || !Remiris.AI.LiveBrain.Enabled) return;
+        Remiris.AI.LiveBrain.Command(e, order);
     }
 
     public int ClearEnemies()
@@ -348,15 +491,40 @@ public partial class DebugMenu : CanvasLayer
             _p.Post($"Teleported to {checkpoint.Replace("Checkpoint_", "")}");
             return true;
         }
-        var path = PlazaCheckpoints.Contains(checkpoint) ? SceneSwitcher.PlazaPath : checkpoint.StartsWith("Checkpoint_Dbg") ? Remiris.Debugging.DebugRoom.ScenePath : SceneSwitcher.YardPath;
+        var path = checkpoint == "TestRoomPad" ? SceneSwitcher.TestGroundsPath
+            : PlazaCheckpoints.Contains(checkpoint) ? SceneSwitcher.PlazaPath
+            : checkpoint.StartsWith("Checkpoint_Dbg") ? Remiris.Debugging.DebugRoom.ScenePath
+            : SceneSwitcher.YardPath;
         PendingCheckpoint = checkpoint;
         if (SceneSwitcher.Instance != null) SceneSwitcher.Instance.Load(path); else GetTree().ChangeSceneToFile(path);
         return false;
     }
 
+    /// <summary>Load the enclosed 300 m test room and stand on its setup pad.</summary>
+    public bool TeleportTestRoom()
+    {
+        var room = LevelRoot?.GetNodeOrNull<Remiris.Debugging.TestRoom>("TestRoom");
+        if (room != null && room.GetNodeOrNull("Shell") != null)
+        {
+            PendingCheckpoint = null;
+            room.ResetPlayer();
+            _p?.Post("Test room");
+            return true;
+        }
+        PendingCheckpoint = "TestRoomPad";
+        if (SceneSwitcher.Instance != null) SceneSwitcher.Instance.Load(SceneSwitcher.TestGroundsPath);
+        else GetTree().ChangeSceneToFile(SceneSwitcher.TestGroundsPath);
+        return false;
+    }
+
+    public void ResetPlayer() => (LevelRoot?.GetNodeOrNull<Remiris.Debugging.TestRoom>("TestRoom") ?? Remiris.Debugging.TestRoom.Live)?.ResetPlayer();
+    public int ResetBots() => (LevelRoot?.GetNodeOrNull<Remiris.Debugging.TestRoom>("TestRoom") ?? Remiris.Debugging.TestRoom.Live)?.ResetBots() ?? 0;
+    public bool ResetWorld() => (LevelRoot?.GetNodeOrNull<Remiris.Debugging.TestRoom>("TestRoom") ?? Remiris.Debugging.TestRoom.Live)?.ResetWorld() ?? false;
+
     void ConsumePending()
     {
         var c = PendingCheckpoint; PendingCheckpoint = null;
+        if (c == "TestRoomPad") { TeleportTestRoom(); return; }
         if (c != null) Teleport(c);
     }
 }

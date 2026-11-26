@@ -58,6 +58,18 @@ public static class Constants
     public const float JumpTapWindow = 0.12f;          // s: released before this = the base jump, unchanged
     public const float JumpHoldMax = 0.45f;            // s: hold boost ends here (or at the apex, or on release)
     public const float JumpHoldGravityScale = 0.65f;   // x gravity while the hold boost runs -> ~2.9 m apex vs 2.29 m tap
+    public const float LedgeMagnet = 0.35f;            // PROTOTYPE m. Extra mantle reach. Duke turned the assist on.
+    public const float WallForgive = 0.25f;            // PROTOTYPE. Added to the side-on dot limit. Duke turned the assist on.
+    public const float MomentumCarry = 0.5f;           // PROTOTYPE fraction of entry speed kept through a mantle. Kid is forced to 0.
+    // v7.4 jump (Oriid Nov 10 2026). PROTOTYPE until a playtest locks the numbers.
+    public const float JumpBufferTime = 0.1f;          // PROTOTYPE s. A press this early still jumps on landing.
+    public const float JumpFallGravityMult = 1.5f;     // PROTOTYPE x gravity while descending. The hold boost and the 0.12 s coyote time stay as they are.
+    public const float JumpFallSpeedCap = 25f;         // PROTOTYPE m/s. A normal jump lands near 12 m/s, so this only caps a long fall.
+    public const float KidJumpHeight = 1.2f;           // PROTOTYPE m. Kid feet never rise higher than this above that jump's takeoff.
+    public const float JumpDoubleEnabled = 1f;         // PROTOTYPE. 1 = the extra mid-air jump is on.
+    public const float JumpDoubleKidEnabled = 0f;      // PROTOTYPE. 0 = the kid has no extra mid-air jump. The adult keeps one.
+    public const float JumpDoubleCount = 1f;           // PROTOTYPE extra jumps before the next landing.
+    public const float JumpDoubleVelocityMult = 0.85f; // PROTOTYPE x jump speed for each extra jump.
     // Wall kick: jump off any wall while airborne; away + up. Chains between facing walls (shaft climb).
     public const float WallKickPush = 6.5f;            // m/s away from the wall
     public const float WallKickUpFactor = 0.95f;       // x JumpSpeed (x JumpMultiplier)
@@ -67,6 +79,8 @@ public static class Constants
     // Sprint run-up: sprint head-on into a wall + jump = run up it and vault onto the top.
     // ---- v6.2.1 (Oriid via Duke): head-on wall stick + hold-jump run-up
     public const float WallRunUpMaxHeight = 6.0f;      // PROTOTYPE (Oriid canon): ledge at most this far above the feet = run up + mantle
+    public const float WallRunVerticalCap = 0f;       // PROTOTYPE m. 0 is off. A positive value stops a vertical climb.
+    public const float WallRunSurfaceRule = 1f;       // PROTOTYPE. 0 any wall, 1 rule C, 2 marked only.
     public const float WallStickTime = 0.35f;          // PROTOTYPE s held on the wall at contact
     public const float WallStickMinSpeed = 5.0f;       // PROTOTYPE m/s ground speed into the wall (walk ~4.57, run ~8.13)
     public const float WallStickMaxAngle = 30f;        // PROTOTYPE deg off the wall normal
@@ -124,7 +138,7 @@ public static class Constants
 
     // ---- Energy / magazine / overload (IMPLEMENTATION.md) ----
     public const float EnergyMax = 100f;
-    public const float EnergyRegen = 4f;               // per second
+    public const float EnergyRegen = 4f;               // per second at the baseline pool of 100. Live regen is this as a percent of the current pool.
     public const float OverloadThreshold = 95f;        // "overload at 95" -> Warning
     public const float MagazineCapacity = 30f;
     // PROTOTYPE overload ladder above the documented 95 threshold
@@ -138,6 +152,121 @@ public static class Constants
     public const int StartingSpareMagazines = 4;
 
     // ---- Combat (IMPLEMENTATION.md) ----
+    public const float RamirisMaxCapacity = 5000f;     // PROTOTYPE ceiling. Starting pool of the Max crystal.
+    public const float RamirisChildCapacity = 50f;     // PROTOTYPE. Starting pool of the child stand-in crystal.
+    public const float RamirisRegenPercent = 4f;       // PROTOTYPE. Percent of the pool restored per second. At 100 this is the old 4/s.
+    public const float RamirisMagazineRefillPercent = 40f; // PROTOTYPE. A spare magazine restores this percent of the pool while a Ramiris crystal is equipped.
+    public const float PoolReqIgnite = 40f;            // PROTOTYPE. Child pool 50 can cast it. Baseline 100 can too.
+    public const float PoolReqRepel = 60f;             // PROTOTYPE. Above the child pool.
+    public const float PoolReqWell = 80f;              // PROTOTYPE. Above the child pool. Max crystal (5000) still covers it.
+    public const float HealCommitSeconds = 0.6f;       // PROTOTYPE s. The bandage applies at the end of this commit.
+    public const float HealCommitAmount = 35f;         // PROTOTYPE HP. Not a full heal.
+    // S4 health look, Oriid lock D plus wounds. PROTOTYPE guesses from the health spec. There is no health regen.
+    public const float HealthHurtEnter = 0.35f;        // PROTOTYPE. At or under this fraction the stoop starts.
+    public const float HealthHurtExit = 0.38f;         // PROTOTYPE. Hysteresis. The stoop lets go only above this.
+    public const float HealthDownEnter = 0.15f;        // PROTOTYPE. Below this the colour drains from the screen edge.
+    public const float HealthDownExit = 0.18f;         // PROTOTYPE. Hysteresis for the colour drain.
+    public const float HealthPostureBlend = 0.5f;      // PROTOTYPE s. The stoop eases back up.
+    public const float HealthColourRestore = 0.8f;     // PROTOTYPE s. Colour returns from the centre outward.
+    public const float HealthBreathHurt = 2.5f;        // PROTOTYPE s. Breath period at 35% HP.
+    public const float HealthBreathMid = 1.5f;         // PROTOTYPE s. Breath period at 15% HP.
+    public const float HealthBreathDown = 1.2f;        // PROTOTYPE s. Breath period at 1 HP.
+    public const float HealthBreathExhale = 0.40f;     // PROTOTYPE. Exhale is this fraction of the cycle.
+    public const float HealthBreathSprites = 3f;       // PROTOTYPE. Three irregular sprites. A stack reads as one ball.
+    public const float HealthBreathSpritesDown = 3f;   // PROTOTYPE. Same count at 1 HP, spread so they do not merge.
+    public const float HealthBreathStart = 0.07f;      // PROTOTYPE m. Sprite size at birth.
+    public const float HealthBreathEnd = 0.32f;        // PROTOTYPE m. End size from 35% down through 25% HP.
+    public const float HealthBreathEndDown = 0.32f;    // PROTOTYPE m. End size at 1 HP.
+    public const float HealthBreathPeak = 0.42f;       // PROTOTYPE. Per-sprite peak from 35% through 25% HP. Stays under the 1 HP peak.
+    public const float HealthBreathPeakDown = 0.58f;   // PROTOTYPE. Per-sprite peak at 15% and at 1 HP. Raised toward 0.6 so the cool tint still reads.
+    public const float HealthBreathLife = 1.1f;        // PROTOTYPE s. Sprite life at 35% HP.
+    public const float HealthBreathLifeDown = 0.9f;    // PROTOTYPE s. Sprite life at 1 HP.
+    public const float HealthBreathForward = 0.40f;    // PROTOTYPE m/s. Forward drift at 35% HP.
+    public const float HealthBreathForwardDown = 0.28f;// PROTOTYPE m/s. Forward drift at 1 HP.
+    public const float HealthBreathRise = 0.12f;       // PROTOTYPE m/s. Initial rise. The puff leaves the face upward.
+    public const float HealthBreathLift = 0.30f;       // PROTOTYPE m/s^2. Buoyancy.
+    public const float HealthBreathRiseCap = 0.30f;    // PROTOTYPE m/s. Rise speed cap.
+    public const float HealthBreathBelowCrown = 0.08f; // PROTOTYPE m. Mouth height, just under the crown.
+    public const float HealthBreathSpread = 0.025f;    // PROTOTYPE m. Lateral scatter either side of the mouth.
+    public const float HealthBreathLane = 0.11f;       // PROTOTYPE m. Center gap. Sprites stay apart without becoming one disc.
+    public const float HealthBreathStretch = 2.8f;     // PROTOTYPE. Long axis over the short axis, along the drift.
+    public const float HealthBreathComposite = 0.70f;  // PROTOTYPE. Combined read. Spacing holds this; sprites are not one solid card.
+    public const float HealthBreathDrag = 1.6f;        // PROTOTYPE /s.
+    public const float HealthBreathInherit = 0.30f;    // PROTOTYPE. Fraction of the body velocity.
+    public const float HealthBreathHeadUp = 0.98f;     // PROTOTYPE m. Mouth height on a 1.2 m body.
+    public const float HealthBreathMouth = 0.12f;      // PROTOTYPE m past the capsule surface. In front of the body, between 0.10 and 0.15.
+    public const float HealthBreathJitter = 0.02f;     // PROTOTYPE m. Spawn sphere.
+    public const float HealthBreathFade = 0.10f;       // PROTOTYPE m. Soft depth fade.
+    public const float HealthEdgeSatMin = 0.2f;        // PROTOTYPE. Absolute outer saturation at empty, not a fraction of the source colour.
+    public const float HealthDofDistance = 6f;         // PROTOTYPE m. Stage-2 softening starts past this.
+    public const float HealthDofAmount = 1f;           // PROTOTYPE. Full grey-edge blur. 1 is the camera depth-of-field ceiling.
+    public const float HealthEdgeInnerFull = 0.55f;    // PROTOTYPE. Inner radius of the grey edge at the 15% gate.
+    public const float HealthEdgeInnerEmpty = 0.35f;   // PROTOTYPE. Inner radius as HP reaches 0.
+    public const float HealthBloodGrow = 0.5f;         // PROTOTYPE s. Blood on a tear grows, then stops when bandaged.
+    public const float HealthTearFade = 0.4f;          // PROTOTYPE s. The healed wound fades to bare coat. Settled by about half a second.
+    public const float HealthLimpSide = -1f;           // PROTOTYPE. Look only. Negative favours the left leg. No speed change.
+    public const float RamiriHealHp = 20f;             // PROTOTYPE HP. One ramiri heal. Closes the nearest wound only.
+    // AI v4.1 P0-P3. PROTOTYPE guesses. The kid's attack token cap is always 1 and is not a slider.
+    public const float AiCellSize = 8f;                // PROTOTYPE m. Spatial hash cell.
+    public const float AiAttackTokenCap = 1f;          // PROTOTYPE. Adult Harsh. As-built one attacker. Easier reads the other row.
+    public const float AiAttackTokenCapEasier = 2f;    // PROTOTYPE. Adult Easier.
+    public const float AiRingRadius = 2.6f;            // PROTOTYPE m. Front-arc wait.
+    public const float AiRingArc = 120f;               // PROTOTYPE deg.
+    public const float AiClaimSeconds = 10f;           // PROTOTYPE s. A noise claim then expires.
+    public const float AiSwitchHold = 2f;              // PROTOTYPE s. No target flip inside this.
+    public const float AiSwitchMargin = 0.25f;         // PROTOTYPE. A new target must score this much better.
+    public const float AiStruckSeconds = 20f;          // PROTOTYPE s. Struck-by memory. Not saved.
+    public const float AiRallyRadius = 6f;             // PROTOTYPE m.
+    public const float AiRallySeconds = 2f;            // PROTOTYPE s together before a rally joins.
+    public const float AiRallyLeave = 15f;             // PROTOTYPE m. Farther than this starts leaving a rally.
+    public const float AiRallyLeaveTime = 5f;          // PROTOTYPE s.
+    public const float AiDespawnDelay = 5f;           // PROTOTYPE s. Exposed for later. No bystander despawn in this run.
+    public const float AiLiveBrain = 1f;             // PROTOTYPE. 1 runs the live brain. 0 is the legacy enemy tick.
+    public const float AiLapseStall = 0.6f;            // PROTOTYPE s. Named stall, not Frost freeze.
+    public const float AiLapseLost = 3f;               // PROTOTYPE s without a controller before the stall starts.
+    public const float AiWitnessSeconds = 8f;          // PROTOTYPE s. Witnessed-threat buffer.
+    public const float GrabAssistZone = 30f;           // PROTOTYPE deg. Added to the escape zone only while the assist is on.
+    public const bool GrabAssistOnHarsh = false;      // PROTOTYPE. One-line flip. Off on Harsh.
+    public const bool GrabAssistOnEasier = true;      // PROTOTYPE. One-line flip. On on Easier.
+    public const float BoundaryPushBand = 4f;         // PROTOTYPE m. Soft push ramps across this band.
+    public const float BoundaryPushMax = 80f;         // PROTOTYPE m/s^2. Cancels a sprint and a dodge across the band.
+    public const float BoundaryCoverHeight = 40f;     // PROTOTYPE m. Local curtain. Above a held Dawn Light jump from the ground.
+    public const float FeelBudgetAdultMs = 83f;       // PROTOTYPE ms. Input to first motion, adult.
+    public const float FeelBudgetKidMs = 100f;        // PROTOTYPE ms. Input to first motion, kid.
+    public const float WindupCancelFrac = 0.5f;       // PROTOTYPE. Defence cancels a swing only before this fraction. No refund.
+    public const float CombatInputBuffer = 0.15f;     // PROTOTYPE s. Attack and dodge. Never parry.
+    public const float HitStopLight = 0.04f;          // PROTOTYPE s.
+    public const float HitStopHeavy = 0.08f;          // PROTOTYPE s.
+    public const float HitStopParry = 0.10f;          // PROTOTYPE s.
+    public const float ParrySpamShrink = 0.03f;       // PROTOTYPE s per whiff.
+    public const float ParrySpamFloor = 0.6f;         // PROTOTYPE fraction of the base window.
+    public const float ParrySpamReset = 1.0f;         // PROTOTYPE s idle.
+    public const float BlockStaminaPerDamage = 0.5f;  // PROTOTYPE. Uses the existing stamina pool.
+    public const float GuardBreakStun = 1.0f;         // PROTOTYPE s.
+    public const float HandDialRadiusPx = 76f;       // PROTOTYPE px at 720p. [GUESS] The keyline radius. Scales with the viewport height.
+    public const float HandDialOffsetPx = 161f;      // PROTOTYPE px at 720p. Each dial sits this far from the body centre.
+    public const float HandDialBackingPastPx = 24f;  // PROTOTYPE px at 720p. The backing fades out across this past the ring.
+    public const float HandDialKeyPx = 7f;           // PROTOTYPE px at 720p. Neutral keyline under the colour sweep.
+    public const float HandDialSweepPx = 5f;         // PROTOTYPE px at 720p. Colour stroke drawn on the keyline.
+    public const float HandDialTrackPx = 2f;         // PROTOTYPE px at 720p. The unfilled track, dimmer than the keyline.
+    public const float HandDialGroundDim = 0.25f;    // PROTOTYPE. Ground ring while a hand dial is up.
+    public const float HandDialBackingCenter = 0.80f; // PROTOTYPE. #0B0E14 opacity at the centre.
+    public const float HandDialBackingEdge = 0.70f;  // PROTOTYPE. #0B0E14 opacity at the ring.
+    public const float HandDialBodyGapPx = 12f;      // PROTOTYPE px at 720p. Clearance from the silhouette. 18 px at 1080p.
+    public const float YardWarnDamage = 8f;            // PROTOTYPE. A lighter hit warns a neutral guard.
+    public const float YardSeriousDamage = 20f;        // PROTOTYPE. At or above this the guard fights at once.
+    public const float YardSight = 7f;                 // PROTOTYPE m.
+    public const float YardLeash = 9f;                 // PROTOTYPE m from home before they walk back.
+    public const float YardForget = 2.5f;              // PROTOTYPE s unseen at home before a hostile guard drops to warned.
+    public const float CarefulWindup = 0.7f;           // PROTOTYPE s.
+    public const float CarefulActive = 0.22f;          // PROTOTYPE s.
+    public const float CarefulRecover = 0.95f;         // PROTOTYPE s. The readable opening.
+    public const float FragileWindup = 0.28f;          // PROTOTYPE s.
+    public const float FragileActive = 0.18f;          // PROTOTYPE s.
+    public const float FragileRecover = 1.35f;         // PROTOTYPE s.
+    public const float YardReach = 1.8f;               // PROTOTYPE m.
+    public const float YardDamage = 8f;                // PROTOTYPE.
+    public const float YardGuardMult = 0.4f;           // PROTOTYPE. Careful guard, damage taken while the guard is up.
     public const float AttackCooldown = 0.55f;         // full swing length in Tight stance
     public const float StanceSwitchTime = 0.35f;
     public const float SwingWatchdog = 2.5f;           // GODOT_TRANSFER.md: keep the 2.5s watchdog
@@ -161,8 +290,12 @@ public static class Constants
     public const float DodgeCooldown = 0.15f;          // s after a slide ends
     // R3 / C: tap = crouch toggle, hold = prone
     public const float ProneHold = 0.4f;               // s holding crouch -> prone
-    public const float ProneHeight = 0.55f;            // m collider height when prone (crouch 1.0)
-    public const float ProneSpeedFactor = 0.30f;       // x walk speed (very slow crawl; crouch is 0.5)
+    public const float ProneHeight = 0.55f;            // PROTOTYPE m collider height when prone (crouch 1.0)
+    public const float ProneSpeedFactor = 0.30f;       // PROTOTYPE x walk speed (very slow crawl; crouch is 0.5)
+    public const float CrouchVisibility = 0.5f;        // PROTOTYPE. Sight range and rate while crouched. Reversed by Oriid direct, Nov 14, 2026.
+    public const float CrouchNoise = 2f;               // PROTOTYPE m. Quieter than the 4.5 m walk. Reversed by Oriid direct, Nov 14, 2026.
+    public const float ProneVisibility = 0.25f;        // PROTOTYPE. Sight range and rate while prone.
+    public const float ProneNoise = 1f;                // PROTOTYPE m. Quieter than crouch.
     // light charge (Loose triggers and Tight LT): tap = quick light, hold = charged light
     public const float LightChargeMin = 0.15f;         // under this charge a release is a normal quick light (x1.0)
     public const float LightChargeMaxMult = 1.5f;      // damage x at a full charged light (linear from x1.0 at 15 %)
@@ -214,7 +347,7 @@ public static class Constants
     };
 
     // PROTOTYPE kinetic dump tuning
-    public const float PolarityChargeTime = 1.0f;      // seconds to full ChargePower (v5.1: slightly faster, was 1.2)
+    public const float PolarityChargeTime = 1.0f;      // Weapon heavy charge, and the old full-potency divisor. Not reduced: 1.0 minus 1.0 is 0, under the 0.2s floor.
     public const float KineticRange = 25f;
     public const float KineticImpulseMin = 8f;         // N*s at ChargePower 0
     public const float KineticImpulseMax = 45f;        // N*s at ChargePower 1
@@ -335,7 +468,11 @@ public static class Constants
     public const float NoclipSpeed = 12f;              // m/s debug fly
 
     // ---- Inventory (ALPHA_SPRINT W2D1: 8x6 grid; weight + max weight labeled; refuse past max)
-    public const float InventoryMaxWeight = 25f;       // PROTOTYPE: kg (not in docs)
+    public const float InventoryMaxWeight = 25f;       // PROTOTYPE: kg (not in docs). Soft line. Regen slows above this.
+    public const float InventoryHardWeight = 50f;     // PROTOTYPE kg. Hard ceiling. The 8x6 grid stays the item cap.
+    public const float WeightOverlimitRegenMult = 0.25f; // PROTOTYPE. [GUESS] Stamina regen scale at the 50 kg ceiling.
+    public const float SoulXpPerLevel = 25f;          // PROTOTYPE. [GUESS] Soul XP for one level. Not the old attribute formula.
+    public const float SpiritRadius = 25f;             // PROTOTYPE m. [GUESS] Silent cap for ranged casts. No attribute scaling.
     public const float UnarmedDamage = 5f;             // PROTOTYPE
 
     // ---- v6 - every number PROTOTYPE
@@ -414,9 +551,10 @@ public static class Constants
     // ---- v7.0 universal focus. PROTOTYPE timings, not new effect canon.
     public const float CastTapWindow = 0.16f;       // PROTOTYPE s. Quick tap, and the "released together" window. Separate from the 1.5 s light gate.
     public const float SingleLightMax = 1.5f;       // PROTOTYPE s. Single focus at or under this is light. Over it is heavy.
-    public const float SingleChargeCap = 3f;        // PROTOTYPE s. Single-hand bar cap. Holding here does not fire.
-    public const float DualChargeCap = 4f;          // PROTOTYPE s. Cap once both hands are in dual focus. A hand already at 3 s stays at 3 s (75%).
+    public const float SingleChargeCap = 2f;        // PROTOTYPE s. Was 3. One hand's charge bar. Holding here does not fire.
+    public const float DualChargeCap = 3f;          // PROTOTYPE s. Was 4. Cap once both hands are in dual focus. A hand already at 2 s stays at 2 s.
     public const float DualHeavyPool = 3f;          // PROTOTYPE s. Pooled hand seconds at or under this is dual light. Over this is dual heavy.
+    public const float DualPowerDamage = 1.10f;     // PROTOTYPE. Both hands have the same power equipped, by a normal equip or the dual-wield toggle.
     public const float DawnlightHoverDelay = 0.5f;  // PROTOTYPE s of air after the aimed teleport before hover.
     public const float DawnlightHoverGravity = 0.12f; // PROTOTYPE gravity scale while hovering. Not a flight model.
     public const float DawnlightHoverSink = 0.45f;  // PROTOTYPE m/s downward cap while hovering.
@@ -426,8 +564,21 @@ public static class Constants
     public const float DawnlightBeamHeavy = 32f;    // PROTOTYPE damage for the charged beam.
     public const float DawnlightExplosionRadius = 1.6f; // PROTOTYPE m. Small impact burst on the heavy beam only.
     public const float DawnlightExplosionDamage = 10f;  // PROTOTYPE. Not canon.
-    public const float ChargeBankSeconds = 5f;      // PROTOTYPE s. The v7.1 store clock. The v7.2 ledger uses ChargeStoreHold instead.
-    public const float RamiriDrainSeconds = 4f;     // PROTOTYPE s. The v7.1 drain. The v7.2 ledger uses ChargeStoreDrain.
+    public const float ChargeBankSeconds = 5f;      // PROTOTYPE s. Retired hold. v7.5 store decays at once. Kept so older reads still compile.
+    public const float RamiriDrainSeconds = 4f;     // PROTOTYPE s. Retired linear drain. v7.5 uses the two-stage curve.
+    public const float StoreThreshold = 0.50f;      // PROTOTYPE. Above this, R1 stores. At or below, R1 cancels.
+    public const float StoreSlowSeconds = 2f;       // PROTOTYPE s. Slow drain.
+    public const float StoreSlowLoss = 0.25f;       // PROTOTYPE fraction lost during the slow drain.
+    public const float StoreFastSeconds = 1.5f;     // PROTOTYPE s. Fast curve down to empty. Total about 3.5 s.
+    public const float ComboReleaseWindow = 0.15f;  // PROTOTYPE s. Both triggers released inside this fire the combo slot.
+    public const float JoinThreshold = 0.25f;       // PROTOTYPE. At or below, the other hand fires its own light. Above, it flavors the heavy.
+    public const float FlavorLinger = 0.5f;         // PROTOTYPE s. A flavor mist stays up this long.
+    public const float SelfHitScale = 0.35f;        // PROTOTYPE. Combined casts also hit the caster, at this fraction.
+    public const float SynergyBonus = 0.25f;        // PROTOTYPE extra damage for a flagged pair. Immune targets skip it.
+    public const float TwoHandChordWindow = 0.12f;  // PROTOTYPE s. Square after the trigger still counts as the chord.
+    public const float ThrumTcRam = 10f;            // PROTOTYPE m. Twin-Cast Thrum heavy. Not the 7 m shockwave.
+    public const float DrawTcPull = 7f;             // PROTOTYPE m. Twin-Cast Draw light.
+    public const float DrawTcWellSeconds = 2f;      // PROTOTYPE s. Twin-Cast Draw heavy. Not the 9 m blast.
     public const float ChargeFillSeconds = 0.7f;    // PROTOTYPE s. One completed fill. Old 8 s dual pool × 0.70 / 8. No extra 15% cut.
     public const float HandCircleTraceSeconds = 3f; // PROTOTYPE s. How long the hand star takes to draw once. The old single-hand ring pace. Not a fill and not a light/heavy gate.
     public const float AimedTeleportStart = 25f;    // PROTOTYPE m. Aimed-teleport range when a dual-heavy aim begins. Not a Flash Step distance.
@@ -453,10 +604,67 @@ public static class Constants
     public const float DrawHeavyActorMass = 320f;   // kg. The hulk, the only actor the data marks as the heavy tank.
 
     // ---- v7.3 Aqua and the Pyre heavy fireball. PROTOTYPE baselines, not recovered rulings.
-    public const float PyreMassiveRadius = 9f;       // PROTOTYPE m. Larger than the 4.5 m dual-light burst. Not a recovered number.
+    public const float PyreMassiveRadius = 9f;       // Retired dual-heavy radius. The mininuke uses PyreNukeRadius.
+    public const float PyreFireballSpeed = 80f;     // PROTOTYPE m/s.
+    public const float PyreSplashCharge = 0.80f;    // PROTOTYPE. Above this, the fireball splashes.
+    public const float PyreSplashRadius = 2f;       // PROTOTYPE m.
+    public const float PyreSplashDamage = 6f;       // PROTOTYPE.
+    public const float PyreFlameSeconds = 5f;       // PROTOTYPE s. Stops here even if the trigger stays down.
+    public const float PyreFlameRange = 8f;         // PROTOTYPE m.
+    public const float PyreFlamePoolPercent = 8f;   // PROTOTYPE. Percent of the Ramiris pool spent per second.
+    public const float PyreFlameTick = 0.2f;        // PROTOTYPE s between ignite ticks.
+    public const float PyreFlameDamage = 4f;        // PROTOTYPE per tick.
+    public const float PyreHeatRadius = 8f;         // PROTOTYPE m. Dual-light heat wave. Replaces the 4.5 m fireball.
+    public const float PyreHeatLife = 6f;           // PROTOTYPE s.
+    public const float PyreHeatRate = 0.25f;        // PROTOTYPE. Multiplied by conductivity / capacity.
+    public const float HoarfrostShardSpeed = 80f;   // PROTOTYPE m/s. Same flight as the fireball.
+    public const float HoarfrostSplashCharge = 0.80f; // PROTOTYPE. Above this, the shard splashes.
+    public const float HoarfrostSplashRadius = 2f;  // PROTOTYPE m.
+    public const float HoarfrostSplashDamage = 6f;  // PROTOTYPE.
+    public const float HoarfrostImpactMin = 8f;     // PROTOTYPE. Direct hit at a tap.
+    public const float HoarfrostImpactMax = 18f;    // PROTOTYPE. Direct hit at full potency.
+    public const float HoarfrostFlameSeconds = 5f;  // PROTOTYPE s. Frost thrower cap.
+    public const float HoarfrostFlameRange = 8f;    // PROTOTYPE m.
+    public const float HoarfrostFlamePoolPercent = 8f; // PROTOTYPE. Percent of the pool per second.
+    public const float HoarfrostFlameTick = 0.2f;   // PROTOTYPE s.
+    public const float HoarfrostFlameDamage = 4f;   // PROTOTYPE per tick.
+    public const float HoarfrostColdRadius = 8f;    // PROTOTYPE m. Dual-light cold wave.
+    public const float HoarfrostColdLife = 6f;      // PROTOTYPE s.
+    public const float HoarfrostColdRate = 0.25f;   // PROTOTYPE. Times conductivity / capacity, toward cold.
+    public const float HoarfrostFreezeAt = 0.55f;   // PROTOTYPE. Signed heat at or below this freezes. Wet freezes sooner.
+    public const float PyreNukeRadius = 12f;        // PROTOTYPE m. Dual-heavy mininuke. Replaces the 9 m fireball.
+    public const float PyreNukeDamage = 40f;        // PROTOTYPE.
+    public const float PyreNukePush = 14f;          // PROTOTYPE. Outward, then the inward pull uses the same strength.
+    public const float PyreNukeExplode = 0.35f;     // PROTOTYPE s before the implode.
+    public const float PyreNukeImplode = 0.55f;     // PROTOTYPE s of inward pull.
+    public const float PyreNukeImplodeScale = 2.6f; // PROTOTYPE. Inward impulse over the outward push.
     public const float AquaHealMin = 12f;            // PROTOTYPE. Close heal at a tap.
     public const float AquaHealMax = 24f;            // PROTOTYPE. Close heal at a full charge.
-    public const float AquaHealReach = 2f;           // PROTOTYPE m. One ally this close, not an area.
+    public const float AquaHealReach = 2.2f;         // PROTOTYPE m. Healing water reaches an ally this close.
+    public const float AquaHealRate = 12f;           // PROTOTYPE HP/s while an ally is in that reach.
+    public const float AquaMagnetRange = 6f;         // PROTOTYPE m. The player is pulled toward a locked or nearby ally.
+    public const float AquaMagnetStrength = 7f;      // PROTOTYPE m/s. The ally is not moved.
+    public const float AquaNpcMagnet = 0.45f;        // PROTOTYPE. Lock magnet on a non-ally while Aqua is held.
+    public const float AquaHoseGate = 2f;            // PROTOTYPE s without an ally heal before the stream starts.
+    public const float AquaHoseSeconds = 5f;         // PROTOTYPE s. Same cap as the flamethrower.
+    public const float AquaHoseRange = 8f;           // PROTOTYPE m.
+    public const float AquaHosePush = 9f;            // PROTOTYPE m/s. Weaker than a fire hose.
+    public const float AquaHosePoolPercent = 8f;     // PROTOTYPE. Percent of the pool per second.
+    public const float AquaWardSendRange = 12f;     // PROTOTYPE m. A full dual-light release can reach allies this far.
+    public const float AquaWardTargets = 3f;        // PROTOTYPE. One release shields up to this many people.
+    public const float AquaHeldShield = 60f;        // PROTOTYPE HP. The shield that stays on the caster while the dual light is held.
+    public const float AquaRankSpl = 1f;            // PROTOTYPE. Healing water. A greater rank overwrites a lesser one.
+    public const float AquaRankSph = 2f;            // PROTOTYPE. Water stream.
+    public const float AquaRankDpl = 3f;            // PROTOTYPE. Held shield and the sent healing bubble.
+    public const float AquaRankDph = 4f;            // PROTOTYPE. Bubble dome.
+    public const float AquaWardLife = 7f;            // PROTOTYPE s. Personal bubble.
+    public const float AquaWardShield = 60f;         // PROTOTYPE temporary HP. Ends when this breaks or the life does.
+    public const float AquaWardHeal = 8f;            // PROTOTYPE HP/s inside the personal bubble.
+    public const float AquaDomeRadius = 8f;          // PROTOTYPE m.
+    public const float AquaDomeActive = 6f;          // PROTOTYPE s. The visual dissolve starts. Effects are still on.
+    public const float AquaDomeEffects = 7f;         // PROTOTYPE s. Block, heal, thermal clear, and ally-shield block stop here.
+    public const float AquaDomeGone = 8f;            // PROTOTYPE s. The dissolve finishes and the dome is removed.
+    public const float AquaDomeHeal = 6f;            // PROTOTYPE HP/s for everyone inside the dome.
     public const float AquaWallDistance = 3.5f;      // PROTOTYPE m. Placed ahead of the aim.
     public const float AquaWallWidth = 4f;           // PROTOTYPE m.
     public const float AquaWallHeight = 2.5f;        // PROTOTYPE m.
@@ -465,14 +673,52 @@ public static class Constants
     public const float AquaBubbleDurability = 60f;  // PROTOTYPE. Embodiment bubble. Not a new charge cost.
     // NEW provisional own-power duals. Not recovered pair effects.
     public const float HoarfrostBurstRadius = 3.5f;
-    public const float HoarfrostDeepRadius = 6.5f;
-    public const float VoltArcRadius = 4f;
-    public const float VoltSurgeRadius = 7f;
-    public const float VoltArcDamage = 12f;
-    public const float VoltSurgeDamage = 28f;
+    public const float HoarfrostDeepRadius = 6.5f;   // PROTOTYPE m. Frost-mist cloud radius. Not the aim distance.
+    public const float HoarfrostHeavyRange = 100f;   // PROTOTYPE m. Dual-heavy aim only. Single-hand Hoarfrost stays KineticRange (25).
+    public const float HoarfrostMistFade = 6f;       // PROTOTYPE s. Visual fade starts. Effects still run until mist_life.
+    public const float HoarfrostMistLife = 7f;       // PROTOTYPE s. Sight, chill, and stun extension stop.
+    public const float HoarfrostMistGone = 8f;       // PROTOTYPE s. The fading cloud is removed.
+    public const float HoarfrostMistFadeAlpha = 0.30f; // PROTOTYPE. Opacity the fade eases toward.
+    public const float HoarfrostMistStun = 3f;       // PROTOTYPE s. Burst stun. It does not count down while inside.
+    public const float HoarfrostMistSink = 2.2f;     // PROTOTYPE m. How far the cloud drops while it fades.
+    public const float VoltArcSpeed = 80f;          // PROTOTYPE m/s. Arc flash, same flight as the fireball.
+    public const float VoltSplashCharge = 0.80f;     // PROTOTYPE. Splash starts above this fraction of the single bar.
+    public const float VoltSplashRadius = 2f;        // PROTOTYPE m.
+    public const float VoltSplashDamage = 6f;        // PROTOTYPE.
+    public const float VoltWetBonus = 1.5f;          // PROTOTYPE. Shock damage multiplier on a wet target.
+    public const float VoltConductMin = 0.40f;       // PROTOTYPE. A material below this does not pass a shock onward.
+    public const float VoltConductRadius = 1.6f;     // PROTOTYPE m. One hop to bodies touching the struck material, or this close.
+    public const float VoltWetConduct = 0.55f;       // PROTOTYPE. Wet raises conductivity to at least this.
+    public const float ElecMetal = 1.00f;            // PROTOTYPE. High. Passes a shock.
+    public const float ElecSludge = 0.45f;           // PROTOTYPE. Medium. Just clears the conduct gate.
+    public const float ElecCrystal = 0.35f;          // PROTOTYPE. Below the gate unless wet.
+    public const float ElecDebris = 0.15f;           // PROTOTYPE.
+    public const float ElecTimber = 0.08f;           // PROTOTYPE. Wood does not pass a shock.
+    public const float ElecStone = 0.05f;            // PROTOTYPE. Stone does not pass a shock.
+    public const float VoltLightningSeconds = 5f;    // PROTOTYPE s. Force lightning cap.
+    public const float VoltLightningRange = 8f;      // PROTOTYPE m.
+    public const float VoltLightningDamage = 5f;     // PROTOTYPE per tick.
+    public const float VoltLightningTick = 0.2f;     // PROTOTYPE s.
+    public const float VoltLightningPool = 8f;       // PROTOTYPE percent of the Ramiris pool per second.
+    public const float VoltLightningChain = 3.5f;    // PROTOTYPE m. One extra jump to a nearby target.
+    public const float VoltGazePull = 1f;            // PROTOTYPE s. Faint pull starts.
+    public const float VoltGazeCapture = 2f;         // PROTOTYPE s. The object is stored over the shoulder.
+    public const float VoltPullSpeed = 4f;           // PROTOTYPE m/s.
+    public const float VoltCaptureLife = 12f;        // PROTOTYPE s. Stored metal drops if it is not fired.
+    public const float VoltCaptureMax = 3f;          // PROTOTYPE pieces.
+    public const float VoltDetectorRange = 18f;      // PROTOTYPE m.
+    public const float VoltRailDamage = 16f;         // PROTOTYPE per captured piece.
+    public const float VoltRailSpeed = 90f;          // PROTOTYPE m/s.
+    public const float VoltRailRange = 40f;          // PROTOTYPE m.
+    public const float VoltEmbodyMelee = 0.65f;      // PROTOTYPE. Fraction of melee damage that still lands.
+    public const float VoltEmbodyRadius = 2.4f;      // PROTOTYPE m. Incoming projectiles stop inside this.
     public const float ThrumPulseRadius = 4f;
     public const float ThrumShockRadius = 7f;
     public const float ThrumPulsePush = 8f;
     public const float ThrumShockPush = 16f;
     public const float ThrumShockDamage = 10f;
+
+    public const int SessionLogMaxBytes = 4000000;   // PROTOTYPE. One log part, then the next file.
+    public const int SessionLogMaxParts = 4;         // PROTOTYPE. After this the log writes one capped line and stops.
+    public const float SessionLogPerfSeconds = 1f;   // PROTOTYPE. Seconds between fps samples.
 }

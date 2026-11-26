@@ -15,8 +15,8 @@ public static class InputActions
     public const string Jump = "Jump";
     public const string Duck = "Duck";
     public const string Sprint = "Sprint";
-    /// <summary>v5.7 (Oriid final): LB / Left Ctrl = CONTEXT. Out of combat: stealth hold (silent; adults slowed). In
-    /// combat (an enemy pursuing you, or locked on): tap = timed parry, hold = Offense / Defense toggle (Defense: hold = guard).
+    /// <summary>Left Ctrl / RB, in combat only: tap = timed parry, hold = block. Out of combat it does not make you quiet.
+    /// Crouch (C, or a double tap of RB) is the quiet move. Reversed by Oriid direct, Nov 14, 2026.
     /// Also cancels a rock throw while aiming, and is the kid's grab skill check.</summary>
     public const string Stealth = "Stealth";
     public const string Context = Stealth;
@@ -59,6 +59,10 @@ public static class InputActions
     public const string Inventory = "Inventory";           // Tab, or L1 + Triangle while the power wheel is held open (v6.2.10)
     public const string ToggleShake = "ToggleShake";       // F7
     public const string Prologue = "Prologue";             // v5.2: F8 start / stop the powerless-child Prologue in the plaza
-    public const string LoadPlaza = "LoadPlaza";           // F5
+    public const string LoadPlaza = "LoadPlaza";           // No key. F5 is the AI debug view.
+    /// <summary>v7.5 AI debug view. F5. Pressing it does not load a scene.</summary>
+    public const string AiDebugView = "AiDebugView";
     public const string LoadTestYard = "LoadTestYard";     // F6
+    /// <summary>v7.4 test-room manager. F10, and the controller Select / Back / View buttons. Not Start (that is pause).</summary>
+    public const string Manager = "Manager";
 }

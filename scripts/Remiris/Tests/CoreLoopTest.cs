@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
+using Remiris.AI;
 using Remiris.Characters;
 using Remiris.Core;
 using Remiris.Player;
@@ -53,6 +54,7 @@ public partial class CoreLoopTest : Node
         _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
         AddChild(_main);
         P = _main.GetNode<PlayerController>("Player");
+        StanceMode.ArmCombat();
         Remiris.Core.SaveSystem.Dir = "user://test_saves"; Remiris.Core.SaveSystem.DeleteAll();   // v5.6: tests never touch the player's saves
         bool v55Only = OS.GetCmdlineUserArgs().Contains("--v55-only") || OS.GetCmdlineUserArgs().Contains("--v52p-only") || OS.GetCmdlineUserArgs().Contains("--v56-only");   // dev fast path: only the v5.5 block (plaza)
         try
@@ -63,6 +65,7 @@ public partial class CoreLoopTest : Node
                 _main = GD.Load<PackedScene>("res://scenes/lumen_ring_plaza.tscn").Instantiate<Node3D>();
                 AddChild(_main);
                 P = _main.GetNode<PlayerController>("Player");
+                StanceMode.ArmCombat();
                 await Frames(30);
                 if (OS.GetCmdlineUserArgs().Contains("--v52p-only")) await V52PlazaTests();
                 else if (OS.GetCmdlineUserArgs().Contains("--v56-only")) await V56Tests();
@@ -138,8 +141,9 @@ public partial class CoreLoopTest : Node
 
         Input.ActionPress(InputActions.Stealth);
         await Frames(45);
-        Check(Near(P.Movement.HorizontalSpeed, Constants.WalkSpeed, 0.25f) && P.StealthHeld && P.NoiseRadius == 0f, "Adult stealth hold (Left Ctrl+W, v5.5.1; was Walk): slowed to 180 in/s -> 4.57 m/s and silent (noise 0)",
-            $"speed={P.Movement.HorizontalSpeed:0.00} noise={P.NoiseRadius:0.0}");
+        Check(Near(P.Movement.HorizontalSpeed, Constants.RunSpeed, 0.3f) && !P.StealthHeld && Near(P.NoiseRadius, StealthTuning.NoiseRun, 0.05f) && !P.IsBlocking,
+            "Left Ctrl out of combat does not slow or silence (reversed by Oriid direct, Nov 14, 2026). Quiet movement is crouch",
+            $"speed={P.Movement.HorizontalSpeed:0.00} noise={P.NoiseRadius:0.0} stealth={P.StealthHeld}");
         Input.ActionRelease(InputActions.Stealth);
 
         float stam0 = P.Stamina.Current;
@@ -153,8 +157,13 @@ public partial class CoreLoopTest : Node
         await Tap(InputActions.Duck, 2);   // v5.7: tap C / R3 = crouch toggle (hold = prone)
         Input.ActionPress(InputActions.MoveForward);
         await Frames(40);
-        Check(P.Movement.IsCrouching && !P.Movement.IsProne && Near(P.Movement.HorizontalSpeed, Constants.WalkSpeed * Constants.CrouchSpeedFactor, 0.25f),
-            "Crouch (tap C) shrinks capsule and slows", $"crouch={P.Movement.IsCrouching} speed={P.Movement.HorizontalSpeed:0.00}");
+        bool f3 = Remiris.Tuning.LiveTuning.Has("stealth.crouch_noise") && Remiris.Tuning.LiveTuning.Has("stealth.crouch_visibility")
+                  && Remiris.Tuning.LiveTuning.Has("stealth.prone_noise") && Remiris.Tuning.LiveTuning.Has("stealth.prone_visibility")
+                  && Remiris.Tuning.LiveTuning.Has("move.prone_height") && Remiris.Tuning.LiveTuning.Has("move.prone_speed_factor");
+        Check(f3 && P.Movement.IsCrouching && !P.Movement.IsProne && Near(P.Movement.HorizontalSpeed, Constants.WalkSpeed * Constants.CrouchSpeedFactor, 0.25f)
+              && Near(P.NoiseRadius, StealthTuning.NoiseCrouch, 0.05f) && Near(((IStealthTarget)P).Visibility, StealthTuning.CrouchVisibility, 0.001f),
+            "Crouch (tap C) shrinks the capsule, slows, and is the quiet move (2 m noise, visibility 0.5). The numbers are in F3",
+            $"crouch={P.Movement.IsCrouching} speed={P.Movement.HorizontalSpeed:0.00} noise={P.NoiseRadius:0.0} f3={f3}");
         Input.ActionRelease(InputActions.MoveForward);
         await Tap(InputActions.Duck, 2);
         await Frames(10);
@@ -1065,7 +1074,7 @@ public partial class CoreLoopTest : Node
         P.Stamina.Refill(); P.Energy.DebugRefill();
         await Tap(InputActions.HandRight); await Frames(80);
         bool looseSwing = P.Combat.SwingsStarted == sw0 + 1 && P.Caster.CastsFired == casts0 && inv.LeftHand == null && !inv.TwoHandedEquipped;
-        Input.ActionPress(InputActions.Dodge); await Frames(3); await Tap(InputActions.HandRight, 2); await Frames(2); Input.ActionRelease(InputActions.Dodge); await Frames(30);
+        Input.ActionPress(InputActions.HandRight); await Frames(2); Input.ActionPress(InputActions.Use); await Frames(2); Input.ActionRelease(InputActions.Use); Input.ActionRelease(InputActions.HandRight); await Frames(30);
         bool tight = inv.TwoHandedEquipped && P.Combat.Grip == Grip.Tight;
         sw0 = P.Combat.SwingsStarted;
         await Tap(InputActions.HandLeft); await Frames(80);
@@ -1152,9 +1161,13 @@ public partial class CoreLoopTest : Node
         bool charging = P.Caster.IsChargingHand(Hand.Right);
         await JoyAxis(Godot.JoyAxis.TriggerRight, 0f);
         await Frames(5);
-        Check(sel0 == Polarity.Kinetic && sel1 == Polarity.Thermal && charging && P.Caster.CastsFired == c0 + 1,
-            "Pad (v6.2.10): D-pad down swaps the hands' polarities; RT hold/release casts the (empty) right hand", $"R {Elements.Name(sel0)} -> {Elements.Name(sel1)}, charging={charging}");
+        Check(sel0 == Polarity.Kinetic && sel1 == Polarity.Kinetic && charging && P.Caster.CastsFired == c0 + 1,
+            "v7.4 D-pad down alone does not swap polarities. RT hold/release still casts the empty right hand. G and middle-click still swap", $"R {Elements.Name(sel0)} -> {Elements.Name(sel1)}, charging={charging}");
         P.Caster.ResetSets();
+        if (P.Inventory.LeftHand == null) P.Inventory.LoadDefault();
+        Input.ActionRelease(InputActions.HandLeft);
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(2);
         int sw0 = P.Combat.SwingsStarted;
         P.Stamina.Refill();
         await JoyAxis(Godot.JoyAxis.TriggerLeft, 1f); await JoyAxis(Godot.JoyAxis.TriggerLeft, 0f);
@@ -1163,7 +1176,7 @@ public partial class CoreLoopTest : Node
         await JoyButton(Godot.JoyButton.Y, true); await JoyButton(Godot.JoyButton.Y, false);
         bool yAlone = !P.Hud.Inventory.IsOpen;
         Check(P.Combat.SwingsStarted == sw0 + 1 && inv0 == 0 && yAlone, "Pad: LT swings the left-hand weapon; Triangle / Y alone does not open the inventory (v6.2.10, L1 + Triangle does)",
-            $"swings+{P.Combat.SwingsStarted - sw0}, Y alone closed={yAlone}");
+            $"swings+{P.Combat.SwingsStarted - sw0}, Y alone closed={yAlone} L={P.Inventory.LeftHand?.Def.Id} phase={P.Combat.Phase}");
         // remap as data: rebind + reset
         var jumpKey = new InputEventKey { PhysicalKeycode = Key.K };
         InputBindings.Rebind(InputActions.Jump, jumpKey);
@@ -1385,8 +1398,8 @@ public partial class CoreLoopTest : Node
         await Frames(2);
         Check(inv.LeftHand?.Def.Id == ItemDatabase.StreetCleaver && inv.RightHand == null && inv.EquippedMagazine?.Def.Id == ItemDatabase.CrystalKinetic
               && inv.CountOf(ItemDatabase.EchoVial) == 3 && inv.CountOf(ItemDatabase.FestivalSkewers) == 2 && inv.Cols == 8 && inv.Rows == 6
-              && ItemDatabase.All.Count == 11,   // v5.5: + loose rock (debris) + King's Guard short blade; v5.7: - Remiris Focus
-            "Default loadout (v5.7): cleaver (left hand) + kinetic crystal; vials and skewers carried; no Remiris focus anywhere; 8x6 grid; 11 defs",
+              && ItemDatabase.All.Count == 15,   // v7.4: field bandage, both Ramiris crystals, plate vest
+            "Default loadout (v5.7): cleaver (left hand) + kinetic crystal; vials and skewers carried; no Remiris focus anywhere; 8x6 grid; 15 defs",
             $"L={inv.LeftHand?.Def.Id} R={inv.RightHand?.Def.Id} mag={inv.EquippedMagazine?.Def.Id} vials={inv.CountOf(ItemDatabase.EchoVial)} skewers={inv.CountOf(ItemDatabase.FestivalSkewers)} items={inv.Items.Count} defs={ItemDatabase.All.Count}");
         Check(P.Gear.ShownWeaponId == ItemDatabase.StreetCleaver && P.Gear.ShownWeaponClass == WeaponClass.Slash && P.Gear.WeaponMeshCount >= 2
               && P.Gear.CrystalVisible && ColorEq(P.Gear.CrystalColor, PolarityVisuals.Color(Polarity.Kinetic)) && P.Gear.PouchCount == 2,
@@ -1447,15 +1460,23 @@ public partial class CoreLoopTest : Node
         bool crystalInHand = panel.RightHandSlot._CanDropData(Vector2.Zero, kin);
         Check(!wrongSlot && !crystalInHand && inv.EquippedMagazine == thermal, "Equip slots only accept their category (needle refused by Magazine, crystal refused by a hand)", $"canDrop={wrongSlot}/{crystalInHand}");
 
-        // --- weight limit: refuse past max
+        // --- weight: 25 kg slows regen, 50 kg is refused, the grid stays 8x6
         float w0 = inv.TotalWeight;
         var extra1 = ItemDatabase.Create(ItemDatabase.IronMaul);
         var extra2 = ItemDatabase.Create(ItemDatabase.IronMaul);
         bool add1 = inv.TryAdd(extra1), add2 = inv.TryAdd(extra2);
+        var ingot = new ItemInstance(new ItemDefinition { Id = "b4_ingot", Name = "Ingot", Weight = 30f, Size = Vector2I.One });
+        bool over = inv.TryAdd(ingot);
         await Frames(2);
-        Check(add1 && !add2 && inv.LastFail.StartsWith("Too heavy") && panel.WeightText.Contains($"{w0 + 6.5f:0.0}"),
-            "Adding past max weight is refused (25 kg PROTOTYPE)", $"{w0:0.0} + maul -> {add1}, + another -> {add2} ('{inv.LastFail}') label='{panel.WeightText}'");
+        bool carried = add1 && add2 && !over && inv.LastFail.StartsWith("Too heavy")
+                       && inv.TotalWeight > Constants.InventoryMaxWeight && inv.TotalWeight <= Constants.InventoryHardWeight
+                       && inv.Cols == 8 && inv.Rows == 6
+                       && panel.WeightText.Contains($"{inv.MaxWeight:0.0}");
+        Check(carried,
+            "Above 25 kg is carried. 50 kg is refused. The grid stays 8 by 6",
+            $"{w0:0.0} + maul -> {add1}, + another -> {add2}, + 30 kg -> {over} ('{inv.LastFail}') now={inv.TotalWeight:0.0}");
         inv.Remove(extra1);
+        inv.Remove(extra2);
 
         // --- use consumables from the panel (right-click): count drops, effect applies
         P.Energy.TrySpendEnergy(50f);
@@ -1474,6 +1495,9 @@ public partial class CoreLoopTest : Node
         await SendAction(InputActions.Inventory, true); await SendAction(InputActions.Inventory, false);
         var dummy = _main.GetNode<TrainingDummy>("Dummies/DummyB");
         for (int i = 0; i < 300 && dummy.Health.IsDead; i++) await Frames(1);
+        dummy.Freeze = false;
+        dummy.GlobalPosition = new Vector3(0f, 0f, -3f);
+        dummy.LinearVelocity = Vector3.Zero;
         await Place(new Vector3(0, 0.05f, -1.55f), 0f, 20);
         P.Stamina.Refill();
         float d0 = dummy.Health.Current;
@@ -1503,6 +1527,9 @@ public partial class CoreLoopTest : Node
         if (tight && inv.HandWith(weaponId) is { } slot) inv.TwoHand(slot);
         for (int i = 0; i < 300 && dummy.Health.IsDead; i++) await Frames(1);
         dummy.Health.Heal(1000f);
+        dummy.Freeze = false;
+        dummy.GlobalPosition = new Vector3(0f, 0f, -3f);
+        dummy.LinearVelocity = Vector3.Zero;
         await Place(new Vector3(0, 0.05f, -1.55f), 0f, 15);
         await Frames(25);
         P.Stamina.Refill();
@@ -1626,8 +1653,12 @@ public partial class CoreLoopTest : Node
     async Task PlazaTests()
     {
         ReleaseAll();
-        Check(ResourceLoader.Exists(SceneSwitcher.PlazaPath) && SceneSwitcher.PathFor(InputActions.LoadPlaza) == SceneSwitcher.PlazaPath,
-            "F5 target lumen_ring_plaza.tscn exists", SceneSwitcher.PlazaPath);
+        bool f5OnPlaza = InputMap.HasAction(InputActions.LoadPlaza) && InputMap.ActionGetEvents(InputActions.LoadPlaza)
+            .Any(e => e is InputEventKey k && (k.PhysicalKeycode == Key.F5 || k.Keycode == Key.F5));
+        bool f5OnDebug = InputMap.HasAction(InputActions.AiDebugView) && InputMap.ActionGetEvents(InputActions.AiDebugView)
+            .Any(e => e is InputEventKey k && (k.PhysicalKeycode == Key.F5 || k.Keycode == Key.F5));
+        Check(ResourceLoader.Exists(SceneSwitcher.PlazaPath) && !f5OnPlaza && f5OnDebug,
+            "F5 opens the AI debug view. It does not load the plaza. The plaza scene still exists", SceneSwitcher.PlazaPath);
         _main.QueueFree();
         await Frames(2);
         _main = GD.Load<PackedScene>("res://scenes/lumen_ring_plaza.tscn").Instantiate<Node3D>();

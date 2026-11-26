@@ -40,7 +40,7 @@ public partial class CoreLoopTest
         await JoyBtn(JoyButtonE.RightShoulder, false);
         await Frames(4);
         bool leftBank = c.ChargeBanked && !c.IsCharging && c.CastsFired == casts
-                        && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Left), 3f, 0.15f)
+                        && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Left), Constants.SingleChargeCap, 0.15f)
                         && c.BankedSecondsOf(Hand.Right) < 0.02f
                         && c.SealOf(Hand.Left).Visible && c.SealOf(Hand.Left).Stored && !c.SealOf(Hand.Right).Visible
                         && c.ChargeSeal.Visible && c.ChargeSeal.Stored && !c.SecondaryChargeSeal.Visible
@@ -54,7 +54,7 @@ public partial class CoreLoopTest
 
         await HoldAxis(JoyAxisE.TriggerLeft, 1);
         await Frames(2);
-        bool resumed = c.IsChargingHand(Hand.Left) && c.ChargeSecondsOf(Hand.Left) > 2.4f && !c.SealOf(Hand.Left).Stored && c.CastsFired == casts;
+        bool resumed = c.IsChargingHand(Hand.Left) && c.ChargeSecondsOf(Hand.Left) > Constants.SingleChargeCap - 0.2f && !c.SealOf(Hand.Left).Stored && c.CastsFired == casts;
         await HoldAxis(JoyAxisE.TriggerLeft, 0);
         await Frames(6);
         bool recast = resumed && c.CastsFired == casts + 1 && !c.ChargeBanked && c.LastComboName == "Charged beam";
@@ -72,7 +72,7 @@ public partial class CoreLoopTest
         await JoyBtn(JoyButtonE.RightShoulder, false);
         await Frames(4);
         bool rightBank = c.ChargeBanked && c.CastsFired == casts
-                         && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Right), 3f, 0.15f)
+                         && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Right), Constants.SingleChargeCap, 0.15f)
                          && c.BankedSecondsOf(Hand.Left) < 0.02f
                          && c.SealOf(Hand.Right).Visible && c.SealOf(Hand.Right).Stored && !c.SealOf(Hand.Left).Visible
                          && c.ChargeSeal.Stored && SelectedPower(c, Hand.Right) == Polarity.Electrostatic;
@@ -88,7 +88,7 @@ public partial class CoreLoopTest
         await JoyBtn(JoyButtonE.RightShoulder, true);
         await Frames(20);
         float held = c.BankSecondsLeft;
-        bool noRefresh = c.ChargeBanked && held < mid && mid < clock && Mathf.IsEqualApprox(c.BankedSecondsOf(Hand.Right), 3f, 0.2f);
+        bool noRefresh = c.ChargeBanked && held < mid && mid < clock && c.BankedSecondsOf(Hand.Right) < Constants.SingleChargeCap - 0.05f;
         await JoyBtn(JoyButtonE.RightShoulder, false);
         await Frames(2);
         Check(noRefresh, "v7.1 Holding R1 on a store does not put time back on the 5s clock",
@@ -227,12 +227,12 @@ public partial class CoreLoopTest
         await Frames(20);
         Input.ActionRelease(InputActions.HandLeft);
         await Frames(4);
-        bool leftCastsVolt = embVolt && c.CastsFired == casts + 1 && c.LastComboName == "Existing cast" && c.LastSyncHeldPower == Polarity.Electrostatic;
+        bool leftCastsVolt = embVolt && c.CastsFired == casts + 1 && c.LastComboName == "Arc flash" && c.LastSyncHeldPower == Polarity.Electrostatic;
         Input.ActionPress(InputActions.HandRight);
         await Frames(20);
         Input.ActionRelease(InputActions.HandRight);
         await Frames(4);
-        bool rightCastsVolt = leftCastsVolt && c.CastsFired == casts + 2 && c.LastComboName == "Existing cast" && c.LastSyncHeldPower == Polarity.Electrostatic;
+        bool rightCastsVolt = leftCastsVolt && c.CastsFired == casts + 2 && c.LastComboName == "Arc flash" && c.LastSyncHeldPower == Polarity.Electrostatic;
         if (P.Embodied.Active) P.EndEmbodied();
         await Frames(2);
         bool restored = !P.Embodied.Active && c.EmbodimentLock == null && c.SelectedFor(Hand.Left) == Polarity.Luminous && c.SelectedFor(Hand.Right) == Polarity.Electrostatic;
@@ -365,9 +365,8 @@ public partial class CoreLoopTest
         await Frames(15);
         await JoyBtn(JoyButtonE.DpadUp, false);
         await Frames(2);
-        bool mag = spare > 0 && P.Energy.SpareMagazines == spare - 1 && P.Energy.MagazineCharge == Constants.MagazineCapacity
-                   && c.CastsFired == casts && P.ChargeCancels == banks && !c.ChargeBanked && P.Rocks == rocks
-                   && P.LastMessage.Contains("Installed fresh");
+        bool mag = P.Energy.SpareMagazines == spare && c.CastsFired == casts && P.ChargeCancels == banks && !c.ChargeBanked && P.Rocks == rocks
+                   && P.LastMessage.Contains("No healing item");
         Input.ActionPress(InputActions.HandLeft);
         await Frames(8);
         spare = P.Energy.SpareMagazines;
@@ -375,12 +374,12 @@ public partial class CoreLoopTest
         await JoyBtn(JoyButtonE.DpadUp, true);
         await JoyBtn(JoyButtonE.DpadUp, false);
         await Frames(2);
-        bool whileCharging = c.IsCharging && c.CastsFired == casts && P.Energy.SpareMagazines == spare - 1 && !c.ChargeBanked;
+        bool whileCharging = c.IsCharging && c.CastsFired == casts && P.Energy.SpareMagazines == spare && !c.ChargeBanked;
         c.AbortCast();
         Input.ActionRelease(InputActions.HandLeft);
         await Frames(4);
         Check(mag && whileCharging && c.CastsFired == casts,
-            "v7.1 D-pad up installs the current spare magazine once per tap. It does not cast, bank, or pick up, including while a hand is charging",
+            "v7.4 D-pad up does not install a magazine, cast, bank, or pick up, including while a hand is charging",
             $"spare {spare} mag={P.Energy.MagazineCharge:0} msg={P.LastMessage} casts+{c.CastsFired - casts} rocks={P.Rocks}", "input");
 
         ReleaseAll();

@@ -87,7 +87,7 @@ public partial class CoreLoopTest
         // ================================================================ settings
         var sm = P.SettingsUi;
         sm.Open(); await Frames(2);
-        bool tabs = SettingsMenu.TabNames.SequenceEqual(new[] { "CONTROLS", "CAMERA", "AUDIO", "DISPLAY", "SAVES" }) && sm.Tab == "CONTROLS";
+        bool tabs = SettingsMenu.TabNames.SequenceEqual(new[] { "CONTROLS", "CAMERA", "AUDIO", "DISPLAY", "SAVES", "DEBUG" }) && sm.Tab == "CONTROLS";
         var fov = sm.Widgets.TryGetValue("fov", out var fw) ? fw as UiSlider : null;
         bool fovOk = fov != null && Near(fov.Min, 60f, 0.01f) && Near(fov.Max, 90f, 0.01f) && Near(GameOptions.Fov, 72f, 0.01f);
         GameOptions.Set(() => GameOptions.Fov = 84f); await Frames(3);
@@ -128,20 +128,20 @@ public partial class CoreLoopTest
         await CalmKid(pd);
         int ref0 = P.ChildRefusals;
         Input.ActionPress(InputActions.Stealth); await Frames(6);
-        bool kidLB = P.StealthHeld && P.ChildRefusals == ref0;
+        bool kidLB = !P.StealthHeld && !P.IsBlocking && P.ChildRefusals == ref0;
         Input.ActionRelease(InputActions.Stealth); await Frames(3);
         pd.Stop(); await Frames(3);
         P.DebugUi.SetChildMode(false); await Frames(2);
         await JoyBtn(Godot.JoyButton.RightShoulder, true); await Frames(Constants.PadChordWindowFrames + 2);
-        bool adultLB = P.StealthHeld && !P.Embodied.Active;
+        bool adultLB = !P.StealthHeld && !P.IsBlocking && !P.Embodied.Active;
         await JoyBtn(Godot.JoyButton.RightShoulder, false); await Frames(4);
         Input.ActionPress(InputActions.Stealth); Input.ActionPress(InputActions.Embodied); await Frames(4);
-        bool adultBoth = P.StealthHeld;
+        bool adultBoth = !P.StealthHeld && P.Embodied.Active;
         Input.ActionRelease(InputActions.Stealth); Input.ActionRelease(InputActions.Embodied); await Frames(4);
         if (P.Embodied.Active) { await Tap(InputActions.Embodied, 1); await Frames(3); }
         Check(kidLB && adultLB && adultBoth,
-            "v5.6 K2 (v6: RB). Kid holding the stealth key = silent stealth hold; an ADULT's pad RB is the stealth hold too (no longer blocked by Embodied, which moved to D-pad right / F)",
-            $"kid LB stealth={kidLB} adult pad LB stealth={adultLB} adult stealth with Embodied held={adultBoth}");
+            "v5.6 K2. Holding RB / Left Ctrl does not start a silent hold and does not embody. Quiet movement is crouch. Reversed by Oriid direct, Nov 14, 2026.",
+            $"kid key quiet={kidLB} adult pad={adultLB} adult with Embodied held={adultBoth}");
 
         // ================================================================ HUD kit v3.2: last-used device prompts + skill-check key layer
         var kinds = new[] { InputDevice.Kind.Keyboard, InputDevice.Kind.Xbox, InputDevice.Kind.PlayStation };

@@ -13,7 +13,7 @@ public enum EquipSlot { LeftHand, RightHand, Magazine }
 /// <summary>
 /// Grid + weight + equip weapon/magazine (BUILD_CONTEXT §7; IMPLEMENTATION "InventoryComponent.cs Grid + weight + equip").
 /// The original component's source is not on disk, so this rebuilds the described model:
-///   8×6 cells (ALPHA_SPRINT W2D1-01), items occupy w×h rectangles, adding past max weight is refused (W2D1-04),
+///   8×6 cells (ALPHA_SPRINT W2D1-01), items occupy w×h rectangles. Above 25 kg stamina regen slows. 50 kg is refused.
 ///   Weapon + Magazine equip slots (W2D1-02). Equipped items count toward weight. Max weight is PROTOTYPE.
 /// </summary>
 public partial class InventoryComponent : Node
@@ -22,7 +22,7 @@ public partial class InventoryComponent : Node
     [Export] public int Rows = 6;
     [Export] public float MaxWeight = Constants.InventoryMaxWeight;
 
-    public sealed class Placed { public ItemInstance Item; public Vector2I Pos; public Rect2I Rect => new(Pos, Item.Def.Size); }
+    public sealed class Placed { public ItemInstance Item; public Vector2I Pos; public Rect2I Rect => new(Pos, Item.Footprint); }
 
     readonly List<Placed> _items = new();
     public IReadOnlyList<Placed> Items => _items;
@@ -44,9 +44,20 @@ public partial class InventoryComponent : Node
         var other = hand == EquipSlot.LeftHand ? EquipSlot.RightHand : EquipSlot.LeftHand;
         var w0 = EquippedWeapon;
         if (TwoHandedEquipped)
-        {   // back to Loose: the weapon returns to the hand it came from, the stash to the other hand
-            var w = LeftHand;
+        {
             var from = TwoHandFrom ?? hand;
+            // The other hand's chord switches to the stashed weapon. The same hand's chord goes Loose.
+            if (hand != from && IsWeapon(Stashed))
+            {
+                var previous = LeftHand;
+                var next = Stashed;
+                Stashed = previous;
+                TwoHandFrom = hand;
+                LeftHand = RightHand = next;
+                TwoHandToggles++;
+                Bump(); FireHands(w0); return true;
+            }
+            var w = LeftHand;
             SetHand(from, w);
             SetHand(from == EquipSlot.LeftHand ? EquipSlot.RightHand : EquipSlot.LeftHand, Stashed);
             Stashed = null; TwoHandFrom = null; TwoHandToggles++;
@@ -81,6 +92,17 @@ public partial class InventoryComponent : Node
 
     public float TotalWeight => _items.Sum(p => p.Item.Weight) + (LeftHand?.Weight ?? 0f) + (RightHand != LeftHand ? RightHand?.Weight ?? 0f : 0f) + (EquippedMagazine?.Weight ?? 0f) + (Stashed?.Weight ?? 0f);
 
+    /// <summary>1 at or under 25 kg. The tunable floor at 50 kg. Linear between them.</summary>
+    public static float RegenScale(float weight)
+    {
+        float soft = Constants.InventoryMaxWeight;
+        float hard = Constants.InventoryHardWeight;
+        if (weight <= soft + 0.0001f) return 1f;
+        float t = Mathf.Clamp((weight - soft) / Mathf.Max(0.01f, hard - soft), 0f, 1f);
+        float floor = Remiris.Tuning.LiveTuning.Get("weight.overlimit_regen_mult", Constants.WeightOverlimitRegenMult);
+        return Mathf.Lerp(1f, floor, t);
+    }
+
     public ItemInstance Equipped(EquipSlot s) => s switch { EquipSlot.LeftHand => LeftHand, EquipSlot.RightHand => RightHand, _ => EquippedMagazine };
     public static EquipSlot? SlotFor(ItemInstance i) => i.Def.Category switch
     {
@@ -100,7 +122,7 @@ public partial class InventoryComponent : Node
 
     public bool CanPlace(ItemInstance i, Vector2I pos, ItemInstance ignore = null)
     {
-        var r = new Rect2I(pos, i.Def.Size);
+        var r = new Rect2I(pos, i.Footprint);
         if (pos.X < 0 || pos.Y < 0 || r.End.X > Cols || r.End.Y > Rows) return false;
         return !_items.Any(p => p.Item != ignore && p.Item != i && p.Rect.Intersects(r));
     }
@@ -116,8 +138,8 @@ public partial class InventoryComponent : Node
     /// <summary>Pick up a new item. Refused past max weight or with no room. Stacks merge first.</summary>
     public bool TryAdd(ItemInstance i, Vector2I? at = null)
     {
-        if (TotalWeight + i.Weight > MaxWeight + 0.0001f)
-        { LastFail = $"Too heavy: {TotalWeight:0.0} + {i.Weight:0.0} > {MaxWeight:0.0} kg"; return false; }
+        if (TotalWeight + i.Weight > Constants.InventoryHardWeight + 0.0001f)
+        { LastFail = $"Too heavy: {TotalWeight:0.0} + {i.Weight:0.0} > {Constants.InventoryHardWeight:0.0} kg"; return false; }
         if (i.Def.Stackable && at == null)
         {
             foreach (var p in _items.Where(p => p.Item.Def == i.Def && p.Item.Count < i.Def.MaxStack))
@@ -179,6 +201,18 @@ public partial class InventoryComponent : Node
         _items.Remove(p); Bump(); return true;
     }
 
+    /// <summary>Swap the grid footprint when the item is not square. Fails if the turned shape does not fit.</summary>
+    public bool Rotate(ItemInstance i)
+    {
+        if (i?.Def == null) return Fail("Nothing to rotate");
+        if (i.Def.Size.X == i.Def.Size.Y) return Fail("That item does not rotate");
+        i.Rotated = !i.Rotated;
+        var p = Find(i);
+        if (p != null && !CanPlace(i, p.Pos, i)) { i.Rotated = !i.Rotated; return Fail("No room to rotate"); }
+        Bump();
+        return true;
+    }
+
     /// <summary>Equip into the item's default slot (weapon -> left hand, focus -> right hand, crystal -> magazine).</summary>
     public bool Equip(ItemInstance i) => SlotFor(i) is EquipSlot s ? EquipTo(i, s) : Fail($"{i.Def.Name} can't be equipped");
 
@@ -236,7 +270,7 @@ public partial class InventoryComponent : Node
         {
             if (cur == null) continue;
             Vector2I? back = null;
-            bool Free(Vector2I pos) => CanPlace(cur, pos, incoming) && plan.All(q => !q.Rect.Intersects(new Rect2I(pos, cur.Def.Size)));
+            bool Free(Vector2I pos) => CanPlace(cur, pos, incoming) && plan.All(q => !q.Rect.Intersects(new Rect2I(pos, cur.Footprint)));
             if (freed != null && Free(freed.Pos)) back = freed.Pos;
             for (int y = 0; y < Rows && back == null; y++)
                 for (int x = 0; x < Cols && back == null; x++)
@@ -287,10 +321,22 @@ public partial class InventoryComponent : Node
         if (!string.IsNullOrEmpty(why)) { LastFail = why; return false; }
         var p = Find(i);
         if (p == null || i.Def.Category != ItemCategory.Consumable) { LastFail = "Not a carried consumable"; return false; }
+        if (i.Def.Effect == ConsumableEffect.DelayedHeal) { LastFail = "That heal is a committed use"; return false; }
         i.Count--;
         if (i.Count <= 0) _items.Remove(p);
         Bump();
         ConsumableUsed?.Invoke(i, i.Def.Effect.ToString());
+        return true;
+    }
+
+    /// <summary>Drop one from a stack at the end of a committed heal. Does not fire the instant-use path.</summary>
+    public bool SpendOne(ItemInstance i)
+    {
+        var p = Find(i);
+        if (p == null || i.Count <= 0) return false;
+        i.Count--;
+        if (i.Count <= 0) _items.Remove(p);
+        Bump();
         return true;
     }
 

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
@@ -19,7 +20,7 @@ namespace Remiris.UI;
 /// </summary>
 public partial class SettingsMenu : CanvasLayer
 {
-    public static readonly string[] TabNames = { "CONTROLS", "CAMERA", "AUDIO", "DISPLAY", "SAVES" };
+    public static readonly string[] TabNames = { "CONTROLS", "CAMERA", "AUDIO", "DISPLAY", "SAVES", "DEBUG" };
     public const string PadHint = "Q / E or LB / RB switch tab  ·  Cross / A confirms, Circle / B / Esc back  ·  display changes preview until you confirm";
     Control _root;
     Label _help;
@@ -74,7 +75,7 @@ public partial class SettingsMenu : CanvasLayer
             sc.AddChild(list);
             body.AddChild(sc); _pages.Add(sc);
         }
-        BuildControls(Page(0)); BuildCamera(Page(1)); BuildAudio(Page(2)); BuildDisplay(Page(3)); BuildSaves(Page(4));
+        BuildControls(Page(0)); BuildCamera(Page(1)); BuildAudio(Page(2)); BuildDisplay(Page(3)); BuildSaves(Page(4)); BuildDebug(Page(5));
         _help = UiKit.Text("", 18, UiKit.Muted); _help.AutowrapMode = TextServer.AutowrapMode.WordSmart; _help.CustomMinimumSize = new Vector2(1160, 46);
         vb.AddChild(_help);
         var foot = new HBoxContainer(); foot.AddThemeConstantOverride("separation", 20);
@@ -138,7 +139,7 @@ public partial class SettingsMenu : CanvasLayer
         Slider(p, "stick_sens", "Controller sensitivity", "Right-stick look speed (x0.25 - x3). Separate from the mouse.", GameOptions.SensMin, GameOptions.SensMax, 0.05f, () => GameOptions.StickSens, v => GameOptions.StickSens = v, v => $"{v:0.00}");
         Toggle_(p, "invert_mouse", "Invert Y (mouse)", "Mouse up looks down.", () => GameOptions.InvertYMouse, v => GameOptions.InvertYMouse = v);
         Toggle_(p, "invert_pad", "Invert Y (controller)", "Stick up looks down.", () => GameOptions.InvertYPad, v => GameOptions.InvertYPad = v);
-        ControlsNote = UiKit.Text("Stealth: hold Left Ctrl / RB (R1); double tap = crouch; tap while charging = cancel. Full prompt map: HUD kit v3.2.", 18, UiKit.Muted);
+        ControlsNote = UiKit.Text("Crouch (C, or double tap RB (R1)) is the quiet move. In combat, Left Ctrl / RB (R1): hold = block, tap = parry. Tap while charging = cancel.", 18, UiKit.Muted);
         p.AddChild(ControlsNote);
         StanceButton = UiKit.MenuButton(StanceLabel(), new Vector2(280, 50), 16);
         StanceButton.Pressed += () => { StanceMode.Toggle(); StanceButton.Text = StanceLabel(); };
@@ -197,6 +198,12 @@ public partial class SettingsMenu : CanvasLayer
     void BuildCamera(VBoxContainer p)
     {
         Slider(p, "fov", "Field of view", "Camera field of view in degrees (60-90, default 72).", GameOptions.FovMin, GameOptions.FovMax, 1f, () => GameOptions.Fov, v => GameOptions.Fov = v, v => $"{v:0}°");
+        Slider(p, "shake_amount", "Camera shake", "Scales shake. F7 still turns it on and off. 100 is the current strength.", 0f, 1f, 0.05f, () => GameOptions.ShakeAmount, v => GameOptions.ShakeAmount = v, v => $"{v * 100f:0}");
+        Toggle_(p, "motion_blur", "Motion blur", "Off by default.", () => GameOptions.MotionBlur, v => GameOptions.MotionBlur = v);
+        Toggle_(p, "hold_wheels", "Hold to open wheels", "On keeps today's hold.", () => GameOptions.HoldWheels, v => GameOptions.HoldWheels = v);
+        Toggle_(p, "subtitles", "Subtitles", "On by default, including Thrall and Warden lines.", () => GameOptions.Subtitles, v => GameOptions.Subtitles = v);
+        Toggle_(p, "grab_assist", "Grab-escape assist", "A separate wider escape zone. Off on Harsh and on Easier until you turn it on.", () => GameOptions.GrabAssist, v => GameOptions.GrabAssist = v);
+        p.AddChild(UiKit.Text(GameOptions.DifficultyLine, 16, UiKit.Muted));
     }
 
     void BuildAudio(VBoxContainer p)
@@ -243,11 +250,38 @@ public partial class SettingsMenu : CanvasLayer
         Widgets["open_slots"] = open;
     }
 
+    void BuildDebug(VBoxContainer p)
+    {
+        Header(p, "Testing");
+        DebugButton(p, "Debug Godmode", "F1. God mode, unlimited powers, infinite stamina, full magazine.", () => Player()?.DebugUi.ToggleGodmode());
+        DebugButton(p, "Reset player", "Health, stamina, energy, and the setup pad.", () => Player()?.DebugUi.ResetPlayer());
+        DebugButton(p, "Reset bots", "Stand the roster and the dummies back up.", () => Player()?.DebugUi.ResetBots());
+        DebugButton(p, "Reset world", "Empty the module and stand the bots up.", () => Player()?.DebugUi.ResetWorld());
+        DebugButton(p, "Roster", "Spawn the careful, fragile, guard, and civilian set.", () => { var pl = Player(); if (pl != null) Remiris.AI.YardActor.PlaceRoster(pl.GetParent(), pl); });
+        DebugButton(p, "Bandages", "Add field bandages.", () => Player()?.GiveBandages());
+        DebugButton(p, "Max Ramiris Crystal", "PROTOTYPE. Sets the Ramiris pool to 5000. Does not grant powers.", () => Player()?.GiveRamirisCrystal());
+        DebugButton(p, "Child Ramiris Crystal", "PROTOTYPE stand-in. A small Ramiris pool for tuning a child's abilities later. Does not grant powers.", () => Player()?.GiveRamirisCrystal(true));
+        DebugButton(p, "Refill", "Health, stamina, energy, magazines.", () => Player()?.DebugRefill());
+        Header(p, "Less used");
+        DebugButton(p, "Open Tuning", "F3.", () => Player()?.ToggleTuningPowers());
+        Header(p, "Teleports");
+        DebugButton(p, "Test room 300 m", "The enclosed test map.", () => Player()?.DebugUi.TeleportTestRoom());
+    }
+
+    void DebugButton(VBoxContainer page, string label, string help, Action go)
+    {
+        var b = UiKit.MenuButton(label, new Vector2(420, 52), 18);
+        b.Pressed += () => go();
+        Row(page, label, help, b);
+    }
+
+    PlayerController Player() => GetParent() as PlayerController;
+
     public void ShowTab(int i)
     {
         TabIndex = (i + TabNames.Length) % TabNames.Length;
         for (int k = 0; k < _pages.Count; k++) { _pages[k].Visible = k == TabIndex; _tabs[k].SetPressedNoSignal(k == TabIndex); }
-        _help.Text = TabIndex switch { 0 => GameSettings.Defs[0].Help, 1 => "Camera: FOV and look sensitivity (mouse and controller are separate).", 2 => "Volumes (0-100).", 3 => "Display options.", _ => "Saves." };
+        _help.Text = TabIndex switch { 0 => GameSettings.Defs[0].Help, 1 => "Camera: FOV and look sensitivity (mouse and controller are separate).", 2 => "Volumes (0-100).", 3 => "Display options.", 4 => "Saves.", _ => "Debug: testing first. Teleports last. F2 opens the same tools as an overlay." };
         if (IsOpen) FocusFirst();
     }
 
@@ -292,6 +326,9 @@ public partial class SettingsMenu : CanvasLayer
 
     public override void _Process(double delta)
     {
+        if (IsOpen && (Remiris.Tuning.TuningPanel.Instance == null || !Remiris.Tuning.TuningPanel.Instance.IsOpen)
+            && TabIndex >= 0 && TabIndex < _pages.Count && _pages[TabIndex] is ScrollContainer page)
+            MenuScroll.Tick(page, Input.GetJoyAxis(0, JoyAxis.RightY), (float)delta);
         if (!IsOpen || !DisplayPreview.Active || DisplayCountdown == null) return;
         DisplayCountdown.Text = $"Reverting in {Mathf.CeilToInt(DisplayPreview.Remaining)}s";
         if (DisplayConfirmRow != null) DisplayConfirmRow.Visible = true;
@@ -336,10 +373,12 @@ public partial class SettingsMenu : CanvasLayer
         foreach (var (a, b) in RebindButtons) if (a != Rebinding) b.Text = InputBindings.Describe(a);
         void S(string id, float v) { if (Widgets.TryGetValue(id, out var w) && w is UiSlider s) s.SetValue(v, false); }
         void T(string id, bool v) { if (Widgets.TryGetValue(id, out var w) && w is UiToggle t && t.On != v) t.Set(v, false); }
-        S("fov", GameOptions.Fov); S("mouse_sens", GameOptions.MouseSens); S("stick_sens", GameOptions.StickSens);
+        S("fov", GameOptions.Fov); S("mouse_sens", GameOptions.MouseSens); S("stick_sens", GameOptions.StickSens); S("shake_amount", GameOptions.ShakeAmount);
         S("vol_master", GameOptions.VolMaster); S("vol_music", GameOptions.VolMusic); S("vol_effects", GameOptions.VolEffects); S("vol_ambience", GameOptions.VolAmbience);
         S("brightness", GameOptions.Brightness);
         T("invert_mouse", GameOptions.InvertYMouse); T("invert_pad", GameOptions.InvertYPad); T("vsync", GameOptions.VSync); T("autosave", GameOptions.AutoSave);
+        T("motion_blur", GameOptions.MotionBlur);
+        T("hold_wheels", GameOptions.HoldWheels); T("subtitles", GameOptions.Subtitles); T("grab_assist", GameOptions.GrabAssist);
         if (Widgets.TryGetValue("window_mode", out var wm) && wm is UiSelector ws) ws.SetIndex(GameOptions.WindowMode);
         if (Widgets.TryGetValue("resolution", out var rw) && rw is UiSelector rs) rs.SetIndex(GameOptions.ResolutionChoice);
         if (ResolutionRow != null) ResolutionRow.Visible = true;

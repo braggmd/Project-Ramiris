@@ -30,6 +30,13 @@ public partial class ThrownRock : Node3D
     public override void _PhysicsProcess(double delta)
     {
         if (Landed) return;
+        if (Remiris.Field.VoltField.Halt(this, GlobalPosition, Thrower))
+        {
+            Damage = 0f;
+            Velocity = Vector3.Zero;
+            Land(GlobalPosition, Vector3.Up);
+            return;
+        }
         float d = (float)delta;
         Life += d;
         var from = GlobalPosition;

@@ -30,11 +30,12 @@ public partial class RemirisCamera : Node3D
     {
         if (Camera == null) return;
         Camera.Fov = Remiris.Core.GameOptions.Fov;   // v5.6 Settings > Camera > Field of view (default 72)
+        if (Remiris.Combat.HitStop.Left > 0f) return;
         TickChildView((float)delta);
         if (!Remiris.Feedback.FeedbackSettings.ShakeEnabled) Trauma = 0f;
         Trauma = Mathf.Max(0f, Trauma - Remiris.Feedback.FeedbackCatalog.TraumaDecay * (float)delta);
         _shakeT += (float)delta * Remiris.Feedback.FeedbackCatalog.ShakeFrequency;
-        float s = Trauma * Trauma * Remiris.Feedback.FeedbackSettings.ShakeIntensity;
+        float s = Trauma * Trauma * Remiris.Feedback.FeedbackSettings.ShakeIntensity * Remiris.Core.GameOptions.ShakeAmount;
         Camera.HOffset = Remiris.Feedback.FeedbackCatalog.ShakeMaxOffset * s * Mathf.Sin(_shakeT * 1.13f + 0.4f);
         Camera.VOffset = Remiris.Feedback.FeedbackCatalog.ShakeMaxOffset * s * Mathf.Sin(_shakeT * 0.87f + 2.1f);
         Camera.Rotation = new Vector3(0f, 0f, Remiris.Feedback.FeedbackCatalog.ShakeMaxRoll * s * Mathf.Sin(_shakeT * 0.71f + 1.3f));
@@ -46,6 +47,7 @@ public partial class RemirisCamera : Node3D
         Camera = Arm.GetNode<Camera3D>("Camera3D");
         Arm.SpringLength = Constants.CameraBoomLength;
         Arm.AddExcludedObject(body.GetRid());
+        _owner = body;
         _adultHeight = Position.Y; _adultArm = Arm.Position;
     }
 
@@ -76,7 +78,11 @@ public partial class RemirisCamera : Node3D
         Position = new Vector3(Position.X, Mathf.Lerp(Position.Y, wantH, k), Position.Z);
         Arm.SpringLength = Mathf.Lerp(Arm.SpringLength, wantB, k);
         Arm.Position = Arm.Position.Lerp(wantArm, k);
+        float speed = _owner is CharacterBody3D body ? new Vector3(body.Velocity.X, 0f, body.Velocity.Z).Length() : 0f;
+        if (Remiris.Core.GameOptions.HeadBob && speed > 0.4f)
+            Position += new Vector3(0f, Mathf.Sin(Time.GetTicksMsec() / 1000f * 8f) * 0.03f, 0f);
     }
+    CollisionObject3D _owner;
 
     public void AddPitch(float dp) => SetPitch(Pitch + dp);
 

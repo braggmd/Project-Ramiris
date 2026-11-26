@@ -41,6 +41,7 @@ public partial class RuneSeal : MeshInstance3D
         s._mat.SetShaderParameter("atlas_rows", RuneScript.Rows);
         s._mat.SetShaderParameter("rim_color", PolarityVisuals.SealGold);
         s.MaterialOverride = s._mat;
+        s._mat.SetShaderParameter("draw_world", 1f);
         s.SetPolarity(p, negative);
         return s;
     }
@@ -155,6 +156,9 @@ public partial class RuneSeal : MeshInstance3D
         _mat.SetShaderParameter("stored_mark", stored ? 1f : 0f);
     }
 
+    public void SetGlyphsHidden(bool hidden) => _mat.SetShaderParameter("glyph_count", hidden ? 0 : Glyphs.Length);
+    public bool GlyphsHidden => _mat.GetShaderParameter("glyph_count").AsInt32() <= 0;
+
     public float StarTrace { get; private set; }
     public bool HandCircle { get; private set; }
 
@@ -169,7 +173,11 @@ public partial class RuneSeal : MeshInstance3D
         _mat.SetShaderParameter("star_trace", StarTrace);
         _mat.SetShaderParameter("star_points", 5);
         _mat.SetShaderParameter("show_notches", 0f);
+        // The screen overlay is the dial the player sees. This quad stays in the world for beam origins.
+        _mat.SetShaderParameter("draw_world", 0f);
     }
+
+    public bool WorldDrawn => _mat.GetShaderParameter("draw_world").AsSingle() > 0.5f;
 
     public float ShaderReveal => _mat.GetShaderParameter("reveal").AsSingle();
     public float ShaderFade => _mat.GetShaderParameter("fade").AsSingle();

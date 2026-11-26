@@ -11,7 +11,7 @@ public enum ItemCategory { Weapon, Magazine, Consumable, Apparel, Accessory, Amm
 // BUILD_CONTEXT §7 starter weapons: Pierce, Jab, Slash, Blunt.
 public enum WeaponClass { None, Slash, Pierce, Jab, Blunt }
 
-public enum ConsumableEffect { None, RestoreEnergy, HealAndStamina }
+public enum ConsumableEffect { None, RestoreEnergy, HealAndStamina, DelayedHeal }
 
 /// <summary>
 /// Static item data (old Items/ItemDefinition). Ids, names, category, weapon class, faction and polarity tag come from
@@ -35,12 +35,18 @@ public sealed class ItemDefinition
     public float SwingTimeMult = 1f;     // × stance swing duration — PROTOTYPE
     public float ReachMult = 1f;         // × stance reach — PROTOTYPE
     public bool TwoHanded;               // v5.7: a HEAVY weapon (Iron Maul) - can be held Loose (poorly) or Tight; no longer fills both hands on its own
+    /// <summary>Metal. Volt can pull it, and a weapon or suit of armor can be stripped.</summary>
+    public bool Magnetic;
     /// <summary>v5.7: a usable item that goes in a hand slot (rocks: hold the trigger to aim, release to throw).</summary>
     public bool Usable;
     public bool Holdable => Category is ItemCategory.Weapon || Usable;
     // magazines
     public Polarity MagazinePolarity;
     public float MagazineCapacity = Constants.MagazineCapacity;
+    /// <summary>Equipping this crystal does not change the hand's power.</summary>
+    public bool KeepsPolarity;
+    /// <summary>This crystal sets Remiris energy capacity instead of a polarity magazine.</summary>
+    public bool Ramiris;
     // consumables
     public ConsumableEffect Effect;
     public float EffectAmount;
@@ -55,6 +61,9 @@ public partial class ItemInstance : RefCounted
     public ItemDefinition Def { get; private set; }
     public int Count { get; set; } = 1;
     public float Charge { get; set; }   // magazines only
+    /// <summary>Grid footprint swapped. Square items ignore this.</summary>
+    public bool Rotated { get; set; }
+    public Vector2I Footprint => Rotated && Def.Size.X != Def.Size.Y ? new Vector2I(Def.Size.Y, Def.Size.X) : Def.Size;
 
     public ItemInstance() { }
     public ItemInstance(ItemDefinition def, int count = 1)

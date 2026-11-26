@@ -72,7 +72,7 @@ public enum AbilityKind { Cast, Passive, Embodied }
 
 /// <summary>One ability an element has (or will have). Oriid: every power grows and gains abilities over the game, so
 /// each element owns a list. Only entries with UnlockedAtStart are live in this build; the rest are parked ideas.</summary>
-public sealed record AbilityDef(string Id, string Name, AbilityKind Kind, string Summary, bool UnlockedAtStart = true);
+public sealed record AbilityDef(string Id, string Name, AbilityKind Kind, string Summary, bool UnlockedAtStart = true, bool Ranged = false);
 
 /// <summary>
 /// Per-element ability lists (early versions). The caster dispatches the first unlocked Cast ability; passives are
@@ -83,40 +83,40 @@ public static class ElementAbilities
     public static readonly Dictionary<Polarity, List<AbilityDef>> Table = new()
     {
         { Polarity.Kinetic, new() {
-            new("ice_frost", "Frost", AbilityKind.Cast, "Chill -> freeze organics; frost damage over time (organics only)"),
+            new("ice_frost", "Frost", AbilityKind.Cast, "Chill -> freeze organics; frost damage over time (organics only)", Ranged: true),
             new("ice_quench", "Quench", AbilityKind.Passive, "Frost cools burning objects down the heat ladder and freezes surface water"),
             new("ice_embodied", "Momentum", AbilityKind.Embodied, "Swings knock back, sprint barges NPCs/props aside, weapon +25%"),
         } },
         { Polarity.Thermal, new() {
-            new("fire_ignite", "Ignite", AbilityKind.Cast, "Heat ladder heated -> smolder -> burn; burn damage only on things that can catch fire"),
+            new("fire_ignite", "Ignite", AbilityKind.Cast, "Heat ladder heated -> smolder -> burn; burn damage only on things that can catch fire", Ranged: true),
             new("fire_spread", "Spread", AbilityKind.Passive, "Burning hosts spread heat to flammable neighbours; wet -> steam, oil flashes"),
             new("fire_embodied", "Pyre", AbilityKind.Embodied, "Heat trail, flammable aura (ignites flammables, oil flashes), flame weapon"),
         } },
         { Polarity.Electrostatic, new() {
-            new("elec_shock", "Shock", AbilityKind.Cast, "Damage + stun living targets; consumes loaded charge for bonus damage"),
+            new("elec_shock", "Shock", AbilityKind.Cast, "Damage + stun living targets; consumes loaded charge for bonus damage", Ranged: true),
             new("elec_arc_walk", "Arc walk", AbilityKind.Passive, "The shock walks through metal and wet hosts to their neighbours"),
             new("elec_embodied", "Static skin", AbilityKind.Embodied, "Unlimited wall-run, shock weapon (stuns), grab immunity"),
             new("elec_load", "Load", AbilityKind.Cast, "v4 'load charge' write (parked: one cast per element in v5)", false),
         } },
         { Polarity.Luminous, new() {
-            new("light_mend", "Mend", AbilityKind.Cast, "Heal yourself and allies in an area at the aim point"),
+            new("light_mend", "Mend", AbilityKind.Cast, "Heal yourself and allies in an area at the aim point", Ranged: true),
             new("light_reveal", "Reveal", AbilityKind.Passive, "Minor side effect: the light pulse reveals (and dazzles non-allies) in line of sight"),
             new("light_embodied", "Become light", AbilityKind.Embodied, "x2.5 speed, x3 jump, intangible, scale walls"),
             new("light_shroud", "Shroud", AbilityKind.Cast, "v4 darkness volume (parked: light is the healing side in v5)", false),
             new("light_careless", "Careless flare", AbilityKind.Passive, "v4 full-charge self-dim (parked; reads badly on a heal)", false),
         } },
         { Polarity.Gravitational, new() {
-            new("grav_well", "Well", AbilityKind.Cast, "Pull loose bodies toward the aim point; a conduit hit is welded quiet"),
+            new("grav_well", "Well", AbilityKind.Cast, "Pull loose bodies toward the aim point; a conduit hit is welded quiet", Ranged: true),
             new("grav_embodied", "Anchor", AbilityKind.Embodied, "Heavy: knockback on you x0.2, you shove props harder"),
         } },
         { Polarity.Resonant, new() {
-            new("res_repel", "Repel", AbilityKind.Cast, "Push the hit body away; on open ground a hill repels everything around"),
+            new("res_repel", "Repel", AbilityKind.Cast, "Push the hit body away; on open ground a hill repels everything around", Ranged: true),
             new("res_unbind", "Unbind", AbilityKind.Passive, "A conduit hit is unbound (rings pulses); a crystal is detuned; a welded prop is released"),
             new("res_embodied", "Float", AbilityKind.Embodied, "Low gravity: jump higher and further, drift in free fall"),
             new("res_weld_prop", "Weld prop", AbilityKind.Cast, "v4 freeze-a-prop weld (parked)", false),
         } },
         { Polarity.Aqua, new() {   // v6 (Oriid A-1): water - Framer's glyph skills Douse / Tide
-            new("aqua_douse", "Douse", AbilityKind.Cast, "Spray water: Wet (Volt conducts further, Hoarfrost freezes at once), mud on dirt, puts out fire"),
+            new("aqua_douse", "Douse", AbilityKind.Cast, "Spray water: Wet (Volt conducts further, Hoarfrost freezes at once), mud on dirt, puts out fire", Ranged: true),
             new("aqua_tide", "Tide", AbilityKind.Embodied, "Water body (kind TBD - placeholder: Embodied with the generic shell)"),
         } },
     };
@@ -141,6 +141,14 @@ public static class DebugSettings
     public static bool ZoneDebugDraw;
     /// <summary>v7.1 F2 option. World lines for the reticle, player look, movement, teleport landing, and the AI's last sight result. Off by default. Not a proof of AI behavior.</summary>
     public static bool SightLines;
+    /// <summary>v7.5 N7. Sight cones, live-brain tags, and yard tags stay off until F2 or the F5 overlay asks for them.</summary>
+    public static bool AiCones;
+    public static bool AiBrainLabels;
+    public static bool AiYardLabels;
+    public static bool AiAllCompact;
+    public static bool AiOff;
+    public static bool AiIgnorePlayer;
+    public static ulong AiFocusId;
     public static float TimeScale = 1f;
     /// <summary>v5.7 (Oriid) F2 > Child mode options: the kid casts powers (and reloads magazines). Off by default.</summary>
     public static bool KidHasPowers;
@@ -152,6 +160,8 @@ public static class DebugSettings
     public static void Reset()
     {
         GodMode = UnlimitedPowers = InfiniteStamina = InfiniteEmbodied = Noclip = ShowFps = ZoneDebugDraw = DebugHud = SightLines = false;
+        AiCones = AiBrainLabels = AiYardLabels = AiAllCompact = AiOff = AiIgnorePlayer = false;
+        AiFocusId = 0;
         KidHasPowers = KidAdultParkour = GodmodePreset = false;
         EmbodiedDurationOverride = 0f; TimeScale = 1f;
         Godot.Engine.TimeScale = 1.0;

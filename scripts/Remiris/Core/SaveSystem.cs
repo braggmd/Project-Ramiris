@@ -43,12 +43,19 @@ public sealed class SaveData
     /// debug KidHasPowers; the kid can cast if either is set.</summary>
     public bool EarlyPowers;
     public List<string> Flags = new();
+    public string SeedHex = "";
+    public int SeedSchema;
+    public string SeedResolved = "";
+    public string SeedOverrides = "";
+    public string SeedSource = "";
 
     public Godot.Collections.Dictionary ToDict() => new()
     {
         ["slot"] = Slot, ["version"] = Version, ["phase"] = Phase, ["checkpoint"] = Checkpoint, ["location"] = Location, ["difficulty"] = Difficulty,
         ["saved_unix"] = SavedUnix, ["playtime"] = PlayTime, ["x"] = X, ["y"] = Y, ["z"] = Z, ["yaw"] = Yaw, ["hits"] = HitsLeft, ["rocks"] = Rocks,
         ["blade"] = HasBlade, ["early_powers"] = EarlyPowers, ["flags"] = new Godot.Collections.Array(Flags.Select(f => Variant.From(f))),
+        ["playthrough_seed"] = SeedHex, ["seed_schema_version"] = SeedSchema,
+        ["seed_resolved"] = SeedResolved, ["seed_overrides"] = SeedOverrides, ["seed_source"] = SeedSource,
     };
     public static SaveData FromDict(Godot.Collections.Dictionary d)
     {
@@ -62,6 +69,9 @@ public sealed class SaveData
             HitsLeft = d.ContainsKey("hits") ? d["hits"].AsInt32() : 3, Rocks = d.ContainsKey("rocks") ? d["rocks"].AsInt32() : 0,
             HasBlade = d.ContainsKey("blade") && d["blade"].AsBool(),
             EarlyPowers = d.ContainsKey("early_powers") && d["early_powers"].AsBool(),
+            SeedHex = S("playthrough_seed"),
+            SeedSchema = d.ContainsKey("seed_schema_version") ? d["seed_schema_version"].AsInt32() : 0,
+            SeedResolved = S("seed_resolved"), SeedOverrides = S("seed_overrides"), SeedSource = S("seed_source"),
         };
         if (d.ContainsKey("flags")) foreach (var f in d["flags"].AsGodotArray()) s.Flags.Add(f.AsString());
         return s;
@@ -123,6 +133,8 @@ public static class SaveSystem
             Location = pd.LocationLine, Difficulty = StealthTuning.Mode.ToString(), SavedUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
             PlayTime = pd.PlayTime, X = c.GlobalPosition.X, Y = c.GlobalPosition.Y, Z = c.GlobalPosition.Z, Yaw = c.Rotation.Y,
             HitsLeft = pd.HitsLeft, Rocks = c.Rocks, HasBlade = c.HasBlade, EarlyPowers = Remiris.Shared.SaveFlags.EarlyPowers, Flags = StoryFlags.All.ToList(),
+            SeedHex = PlaythroughSeed.Hex, SeedSchema = PlaythroughSeed.Schema, SeedResolved = PlaythroughSeed.ResolvedJson(),
+            SeedOverrides = string.Join(",", PlaythroughSeed.Overrides), SeedSource = PlaythroughSeed.Source,
         };
     }
 

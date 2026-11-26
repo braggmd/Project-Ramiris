@@ -11,8 +11,9 @@ using Remiris.Inventory;
 using Remiris.Items;
 using Remiris.Movement;
 using Remiris.Shared;
-using Remiris.UI;
 using Remiris.Tuning;
+using Remiris.UI;
+using Remiris.World;
 
 namespace Remiris.Player;
 
@@ -46,13 +47,12 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         : Movement.IsCrouching ? 0.6f : 1.25f);
     /// <summary>Hidden = crouched with the feet inside a hide spot (stall / footing / dais lip / fountain rim).</summary>
     public bool Hidden => Movement.IsCrouching && HideSpot.At(GlobalPosition) != null;
-    /// <summary>v5.5.1 stealth hold (Left Ctrl; v5.6 pad: hold LB): silent movement, MGS Delta style. Kid = normal
-    /// speed; adult = slowed to walk speed (the old Walk action). Replaces held breath.</summary>
+    /// <summary>Left over for checks. Crouch is the quiet move now, so this stays false. Reversed by Oriid direct, Nov 14, 2026.</summary>
     public bool StealthHeld { get; private set; }
     public int StealthHolds { get; private set; }
     public bool Catchable => !Health.IsDead && !DebugSettings.Noclip && !DebugSettings.GodMode;
-    /// <summary>Hearing radius this frame (PROTOTYPE): sprint 16 m, run 8, walk 4.5, landing 6, child clamber 4.5, still 0.
-    /// v5.5: no crouch tier - crouching is not a way to move quietly (moving cancels it; a forced crawl out counts as walking).</summary>
+    /// <summary>Hearing radius this frame (PROTOTYPE): sprint 16 m, run 8, walk 4.5, crouch 2, prone 1, landing 6, still 0.
+    /// Reversed by Oriid direct, Nov 14, 2026.</summary>
     public float NoiseRadius
     {
         get
@@ -60,11 +60,14 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             float n = 0f;
             float sp = Movement.HorizontalSpeed;
             if (sp > 0.4f)
-                n = Movement.IsCrouching ? StealthTuning.NoiseWalk : Movement.IsSprinting ? StealthTuning.NoiseSprint
-                  : StealthTuning.NoiseRun;
+            {
+                if (Movement.IsProne) n = LiveTuning.Get("stealth.prone_noise", StealthTuning.NoiseProne);
+                else if (Movement.IsCrouching) n = LiveTuning.Get("stealth.crouch_noise", StealthTuning.NoiseCrouch);
+                else if (Movement.IsSprinting) n = StealthTuning.NoiseSprint;
+                else n = StealthTuning.NoiseRun;
+            }
             if (_landNoise > 0f) n = Mathf.Max(n, StealthTuning.NoiseLand);
-            if (ChildMode && Movement.State == MoveState.Mantle) n = StealthTuning.ChildClimbNoise;   // v5.5 clamber (as loud as walking)
-            if (StealthHeld && !(ChildMode && Movement.IsSprinting && !StealthTuning.StealthCancelsSprintChild)) n = StealthTuning.StealthNoise;   // v5.5.1 stealth hold: silent (v5.6 B39: a sprinting kid is as loud as any sprint)
+            if (ChildMode && Movement.State == MoveState.Mantle) n = StealthTuning.ChildClimbNoise;
             return n;
         }
     }
@@ -101,8 +104,20 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         if (HitOverride != null && HitOverride(damage, knockback, source)) return;
         // v5.7: dodge i-frames, the timed parry (context tap in combat) and the Defense guard
         if (Invulnerable) { DodgedHits++; Post("Dodged!"); return; }
-        if (ParryReady && InCombat) { Parries++; SinceBlockPress = 99f; AudioHooks.Play("parry"); Post("PARRY!"); (source as EnemyAI)?.Parried(StealthTuning.ParryStagger); return; }
-        if (IsBlocking) { GuardBlocks++; damage *= Constants.DefenseBlockMult; knockback *= 0.4f; AudioHooks.Play("block"); Post("Guarded"); }
+        if (ParryReady && InCombat) { Parries++; SinceBlockPress = 99f; NoteParryLanded(); AudioHooks.Play("parry"); Post("PARRY!"); HitStop.BeginKind("parry"); (source as EnemyAI)?.Parried(StealthTuning.ParryStagger); return; }
+        if (IsBlocking)
+        {
+            GuardBlocks++;
+            Stamina.Drain(damage * LiveTuning.Get("combat.block_stamina_per_damage", Constants.BlockStaminaPerDamage));
+            if (Stamina.Current <= 0.01f)
+            {
+                GuardBrokenT = LiveTuning.Get("combat.guard_break_stun", Constants.GuardBreakStun);
+                IsBlocking = false;
+            }
+            damage *= Constants.DefenseBlockMult; knockback *= 0.4f; AudioHooks.Play("block"); Post("Guarded");
+            HitStop.BeginKind("light");
+        }
+        if (Embodied.StopsProjectiles) damage *= Embodied.MeleeTakenMult;
         Health.Damage(damage, source);
         ApplyKnockback(knockback);
     }
@@ -127,13 +142,15 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             ApplyKidParkour();
         }
         if (Inventory?.TwoHandedEquipped == true) Inventory.TwoHand(Inventory.TwoHandFrom.Value);
-        Post(on ? "Child mode ON - no powers. Crouch (C / double tap RB) only inside hide spots; hold Left Ctrl / RB to move silently." : "Child mode OFF");
+        Post(on ? "Child mode ON - no powers. Crouch (C / double tap RB) to move quietly. Crouch inside a green ring to hide." : "Child mode OFF");
     }
     void ChildRefuse() { ChildRefusals++; Refuse("You're a child - no powers. Hide, or throw a rock."); }
 
     [Export] public float MouseSensitivity = 0.0025f;
 
     public HealthComponent Health { get; private set; }
+    /// <summary>S4 body read. The capsule has no rig, so posture and the limp are hooks plus a placeholder mesh.</summary>
+    public BodyCondition Condition { get; private set; }
     public StaminaComponent Stamina { get; private set; }
     public RemirisEnergy Energy { get; private set; }
     public PolarityCaster Caster { get; private set; }
@@ -191,6 +208,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     public int PadCycleSign => PadCycleReversed ? -1 : 1;
     readonly HashSet<JoyButton> _joyHeld = new();
     int _padLeft, _padRight, _padDown, _padUp;
+    bool _qDown;
     bool _embChord, _stealthChord, _uiWas, _suppressWheelSelect, _r1Was, _menuChordL, _menuChordR, _ateL3, _ateR3;
     /// <summary>v7.0: seconds left before a lone R1 press is allowed to parry, cancel, block, or stealth. Keyboard Left Ctrl never enters this.</summary>
     float _padChordLeft;
@@ -220,6 +238,9 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         Input.JoyConnectionChanged += (device, connected) => { if (!connected) { _joyHeld.Clear(); InputDevice.NoteDisconnect(); } };
         Health = GetNode<HealthComponent>("HealthComponent");
         HealthComponent.Intercept = ShieldGate.Hit;
+        Condition = new BodyCondition { Name = "BodyCondition" };
+        AddChild(Condition);
+        Condition.Setup(this, Health, GetNode<Node3D>("Visual"), GetNodeOrNull<CanvasLayer>("Hud"));
         Stamina = GetNode<StaminaComponent>("StaminaComponent");
         Energy = GetNode<RemirisEnergy>("RemirisEnergy");
         Caster = GetNode<PolarityCaster>("PolarityCaster");
@@ -231,6 +252,9 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         _layer = CollisionLayer; _mask = CollisionMask;
 
         Movement.Setup(this, GetNode<CollisionShape3D>("CollisionShape3D"), GetNode<Node3D>("Visual"));
+        var landingShadow = new Remiris.Movement.LandingShadow { Name = "LandingShadow" };
+        AddChild(landingShadow);
+        landingShadow.Track(this);
         Cam.Setup(this);
         Combat.Setup(this, Stamina, GetNodeOrNull<Node3D>("Visual/WeaponPivot"));
         Caster.Setup(this, Energy, () => Cam.Camera);
@@ -238,8 +262,8 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         Caster.HandCanCast = HandCanCast;
         Combat.DominantRight = () => Caster.PrimaryHand == Hand.Right;
         Remiris.Skills.Skills.DominantHand = () => Caster.PrimaryHand;   // v6 A-5   // v5.7: maul dominant hand = the primary hand setting
-        Caster.TeleportOwner = p => { Movement.Teleport(p, Rotation.Y); };
-        Caster.TeleportOwnerEx = (p, v) => { Movement.Teleport(p, Rotation.Y, v); };
+        Caster.TeleportOwner = p => { Movement.Teleport(p, Rotation.Y, cause: "cast"); };
+        Caster.TeleportOwnerEx = (p, v) => { Movement.Teleport(p, Rotation.Y, v, "cast"); };
         Caster.MoveStick = () => Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack);
         Caster.ViewBasis = () => Cam?.Camera != null ? Cam.Camera.GlobalBasis : GlobalBasis;
         Embodied.Setup(this, GetNode<Node3D>("Visual"));
@@ -272,7 +296,13 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         };
         Inventory.MagazineChanged += m =>
         {
-            if (m == null) { Post("Crystal stowed"); return; }
+            if (m == null) { Energy.ClampToMax(); Post("Crystal stowed"); return; }
+            if (m.Def.KeepsPolarity)
+            {
+                Energy.ClampToMax();
+                Post(m.Def.Ramiris ? $"Crystal: {m.Def.Name}. Ramiris capacity {Energy.MaxEnergy:0}." : $"Crystal: {m.Def.Name}.");
+                return;
+            }
             Caster.Select(m.Def.MagazinePolarity);
             Post($"Crystal: {m.Def.Name} -> {Elements.Label(m.Def.MagazinePolarity)}");
         };
@@ -316,6 +346,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         {
             // A sustained field keeps itself alive via HeldOpen. Death used to leave that running until respawn.
             if (Caster != null) Caster.CancelCharge();
+            EndPowerDual();
             if (DeathOverride != null && DeathOverride()) return;
             Post("You went down - respawning");
             _respawnTimer = 2f;
@@ -427,6 +458,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             if (SettingsOpen) ToggleSettings();
             else if (TuningOpen) { TuningUi.Close(); if (CanCapture) Input.MouseMode = Input.MouseModeEnum.Captured; }
             else if (DebugMenuOpen) ToggleDebugMenu();
+            else if (Remiris.Debugging.TestRoomPanel.IsOpen) Remiris.Debugging.TestRoom.Live?.Panel?.Close();
             else if (InventoryOpen) ToggleInventory();
             else if (TuningStation.Active != null) TuningStation.Active.Exit();
             else if (e.IsActionPressed(InputActions.ReleaseMouse) && PauseUi != null && !pickerOpen) { if (Caster.IsCharging || Caster.ChargeBanked) Caster.CancelCharge(); PauseUi.Open(); }
@@ -529,10 +561,12 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             {
                 if (jb.ButtonIndex == JoyButton.DpadLeft) _padLeft++;
                 else if (jb.ButtonIndex == JoyButton.DpadRight) _padRight++;
-                else if (jb.ButtonIndex == JoyButton.DpadDown) _padDown++;
                 else if (jb.ButtonIndex == JoyButton.DpadUp) _padUp++;
             }
         }
+        if (e is InputEventKey key && (key.Keycode == Key.Q || key.PhysicalKeycode == Key.Q) && !key.Echo)
+            _qDown = key.Pressed;
+        if (EatShoulderEvent(e) || EatPowerSquare(e)) { GetViewport().SetInputAsHandled(); return; }
         if (DismissF2F3(e)) { GetViewport().SetInputAsHandled(); return; }
         if (e is InputEventMouseMotion pm && Hud?.Picker != null && Hud.Picker.IsOpen)
         {
@@ -618,10 +652,31 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     }
 
     // ------------------------------------------------------------------ frame
+    public string LastManagerNote { get; private set; } = "";
+
+    /// <summary>Select, View, or F10. Polled, because the suite presses the action without an input event.</summary>
+    void PollManager()
+    {
+        if (!Pressed(InputActions.Manager)) return;
+        var own = GetParent()?.GetNodeOrNull<Remiris.Debugging.TestRoom>("TestRoom");
+        var live = Remiris.Debugging.TestRoom.Live;
+        var room = own != null && GodotObject.IsInstanceValid(own) && own.GetNodeOrNull("Shell") != null ? own
+            : live != null && GodotObject.IsInstanceValid(live) ? live : own;
+        var focus = GetViewport()?.GuiGetFocusOwner() as CanvasItem;
+        bool typing = focus is LineEdit or TextEdit && focus.IsVisibleInTree();
+        bool shell = room != null && GodotObject.IsInstanceValid(room) && room.GetNodeOrNull("Shell") != null;
+        LastManagerNote = $"shell={shell} debug={DebugMenuOpen} settings={SettingsOpen} pause={PauseOpen} tune={TuningOpen} typing={typing}";
+        if (!shell || DebugMenuOpen || SettingsOpen || PauseOpen || TuningOpen || typing) return;
+        if (Remiris.Debugging.TestRoomPanel.IsOpen) room.Panel?.Close();
+        else room.OpenPanel();
+    }
+
     public override void _PhysicsProcess(double delta)
     {
+        PollManager();
         InputDevice.TickRearm(_joyHeld.Count == 0);
         float d = (float)delta;
+        GymMind.TickAll(d);
         LastMessageAge += d;
         if (!Mathf.IsEqualApprox((float)Engine.TimeScale, DebugSettings.TimeScale) && !Remiris.Feedback.Hitstop.Active)
             Engine.TimeScale = DebugSettings.TimeScale;
@@ -657,10 +712,10 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         if (StunT > 0f && !Grabbed) StunT -= d;
         if (BlinkT > 0f) BlinkT -= d;
         var visNode = GetNodeOrNull<Node3D>("Visual");
-        if (visNode != null) visNode.Visible = BlinkT <= 0f || Mathf.PosMod(BlinkT, 0.16f) > 0.06f;
+        if (visNode != null) visNode.Visible = true;
         bool stag = StaggerT > 0f || StunT > 0f || Grabbed || CutsceneLock;
-        // v5.7 (Oriid final): LB / Left Ctrl is the CONTEXT button. Out of combat = the stealth hold (adults too - the old
-        // Embodied-on-LB block is gone, Embodied moved to D-pad right / F); in combat = parry tap / guard toggle hold / guard.
+        // Left Ctrl / RB is the context button. In combat only: tap = parry, hold = block.
+        // Reversed by Oriid direct, Nov 14, 2026. Out of combat it does not quiet you. Crouch does.
         bool ctxHeld = Held(InputActions.Stealth), ctxPressed = Pressed(InputActions.Stealth);
         // v6 (t75u): the stealth key (RB / Left Ctrl) - a tap while a weapon or power charge is held cancels it at no cost
         // (and is consumed: no parry); a double tap out of combat toggles crouch.
@@ -677,8 +732,9 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         // The stick click is consumed so it does not also sprint or lock on, and R1 does not parry.
         bool completeL = l1 && r1 && l3 && !r3;
         bool completeR = l1 && r1 && r3 && !l3;
-        if (completeL && !_menuChordL && !typing) { ConsumeMenuChord(); ToggleDebugMenu(); }
-        if (completeR && !_menuChordR && !typing) { ConsumeMenuChord(); ToggleTuningPowers(); }
+        GripModTick(ref ctxPressed, ref ctxHeld, ref completeL, ref completeR);
+        if (completeL && !_menuChordL && !typing && !DownMod) { ConsumeMenuChord(); ToggleDebugMenu(); }
+        if (completeR && !_menuChordR && !typing && !DownMod) { ConsumeMenuChord(); ToggleTuningPowers(); }
         _menuChordL = completeL;
         _menuChordR = completeR;
         if (completeL || completeR) { _stealthChord = true; _padChordLeft = 0f; _lastStealthTap = -10f; }
@@ -686,8 +742,8 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         if (completeR) _ateR3 = true;
         if (!l3) _ateL3 = false;
         if (!r3) _ateR3 = false;
-        bool embChord = yDown && r1 && !l1 && !blocked && !completeL && !completeR;
-        if (r1Down && !embChord && !blocked) _padChordLeft = Constants.PadChordWindowSeconds;
+        bool embChord = yDown && r1 && !l1 && !blocked && !completeL && !completeR && !DownMod && !_swallowR1;
+        if (r1Down && !embChord && !blocked && !DownMod && !_swallowR1) _padChordLeft = Constants.PadChordWindowSeconds;
         if (embChord) { _stealthChord = true; _lastStealthTap = -10f; _padChordLeft = 0f; }
         if (!r1) _stealthChord = false;
         bool commitR1 = false;
@@ -701,28 +757,31 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
                 else { ctxPressed = false; ctxHeld = false; }
             }
         }
-        if (_stealthChord) { ctxPressed = false; ctxHeld = false; commitR1 = false; }
-        if (commitR1) ctxPressed = true;
+        if (_stealthChord || DownMod || _swallowR1) { ctxPressed = false; ctxHeld = false; commitR1 = false; }
+        if (commitR1 && !DownMod && !_swallowR1) ctxPressed = true;
         if (ctxPressed && !blocked && TryCancelCharge()) ctxPressed = false;
         else if (ctxPressed && !blocked) StealthDoubleTap();
         ContextTick(d, blocked, stag, ctxPressed && !Aiming, ctxHeld && !Aiming);
-        bool stealth = ctxHeld && !InCombat && !Aiming && !blocked && !Grabbed && !CutsceneLock;
-        if (stealth && !StealthHeld) { StealthHolds++; Remiris.Audio.AudioHooks.Play("stealth_on"); }
-        StealthHeld = stealth;
+        // Reversed by Oriid direct, Nov 14, 2026. The stealth key no longer makes you quiet. Crouch does.
+        StealthHeld = false;
         CrouchTick(d, blocked || stag);
         bool pressL0 = Pressed(InputActions.HandLeft), pressR0 = Pressed(InputActions.HandRight);
         var moveRaw = Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack);
         DodgeTick(d, blocked || wheel, stag, ref pressL0, ref pressR0, moveRaw);
+        bool heldL0 = Held(InputActions.HandLeft) && !blocked;
+        bool heldR0 = Held(InputActions.HandRight) && !blocked;
+        PowerDualTick(blocked || wheel, ref pressL0, ref pressR0, ref heldL0, ref heldR0);
         var mi = new MoveInput
         {
             Move = blocked || stag ? Vector2.Zero : Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack),
             JumpPressed = Pressed(InputActions.Jump) && !blocked && !stag,
             JumpHeld = Held(InputActions.Jump) && !blocked,
-            Sprint = Held(InputActions.Sprint) && !_ateL3 && !completeL && !(stealth && StealthTuning.StealthCancelsSprint(ChildMode)),
-            Walk = stealth && (ChildMode ? StealthTuning.StealthSlowsChild : StealthTuning.StealthSlowsAdult),   // v5.5.1: Walk folded into the stealth hold
+            Sprint = Held(InputActions.Sprint) && !_ateL3 && !completeL,
+            Walk = false,
             Duck = _crouchLatched,
             Prone = _prone,
         };
+        if (mi.JumpPressed) FeelTrace.Input("jump");
 
         ApplyNoclip();
         if (DebugSettings.Noclip) Fly(d, mi);
@@ -765,6 +824,13 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             bool on = Lock.Toggle();   // v5.7: the kid can lock on too (same scheme)
             Post(on ? $"Locked on {Lock.Target.Name}" : was ? "Lock released" : "No target in view to lock");
         }
+        bool aquaHeld = Caster != null && (
+            (Held(InputActions.HandLeft) && Caster.CastPower(Hand.Left) == Polarity.Aqua)
+            || (Held(InputActions.HandRight) && Caster.CastPower(Hand.Right) == Polarity.Aqua));
+        Lock.PreferAllies = aquaHeld;
+        Lock.NpcMagnet = LiveTuning.Get("aqua.npc_magnet", Constants.AquaNpcMagnet);
+        Lock.MagneticOnly = Caster != null && Held(InputActions.HandLeft) && Held(InputActions.HandRight)
+            && (Caster.CastPower(Hand.Left) == Polarity.Electrostatic || Caster.CastPower(Hand.Right) == Polarity.Electrostatic);
         Lock.Tick(d);
         LockSwitchTick(d, blocked || wheel);
         if (Lock.Locked && !menu && !wheel && !DebugSettings.Noclip) SoftFace(Lock.Target, d);
@@ -789,7 +855,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         }
         // ---- the two hands (v5.7: each trigger drives whatever its slot holds - PlayerControllerV57.HandsTick)
         bool castL = false, castR = false;
-        HandsTick(d, blocked || wheel, pressL0 && !blocked && !wheel, pressR0 && !blocked && !wheel, Held(InputActions.HandLeft) && !blocked, Held(InputActions.HandRight) && !blocked, ctxPressed, ref castL, ref castR);
+        HandsTick(d, blocked || wheel, pressL0 && !blocked && !wheel, pressR0 && !blocked && !wheel, heldL0 && !wheel, heldR0 && !wheel, ctxPressed, ref castL, ref castR);
         Combat.Tick(d);
         Caster.Tick(d, castL, castR);
         bool falling = Velocity.Y < 0f && !IsOnFloor();
@@ -805,10 +871,18 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             Velocity = new Vector3(wish.X, Mathf.Max(Velocity.Y, -Constants.DawnlightHoverSink), wish.Z);
         }
 
-        bool usePressed = Pressed(InputActions.Use);
-        bool atRoomKiosk = usePressed && !blocked && Remiris.Debugging.TestRoom.Live != null && Remiris.Debugging.TestRoom.Live.NearKiosk(GlobalPosition);
-        if (atRoomKiosk) Remiris.Debugging.TestRoom.Live.OpenPanel();
-        else if (usePressed && !blocked && !CutsceneLock && !Grabbed && (PromptPickup != null || BladePrompt != "" || (ChildMode && !PowersAllowed))) TryPickUp();   // v5.7: E picks up rocks for everyone; no magazines as a child
+        HealPadTick(blocked);
+        bool usePressed = Pressed(InputActions.Use) && !AteUse;
+        AteUse = false;
+        if (usePressed && DownMod)
+        {
+            ReloadChords++;
+            Post(Energy.InstallMagazine()
+                ? $"Installed fresh {Elements.Name(Energy.MagazinePolarity)} magazine ({Energy.SpareMagazines} spare)"
+                : Energy.LastFail is { Length: > 0 } f ? f : "No magazine");
+            usePressed = false;
+        }
+        if (usePressed && !blocked && !CutsceneLock && !Grabbed && (PromptPickup != null || BladePrompt != "" || (ChildMode && !PowersAllowed))) TryPickUp();   // v5.7: E picks up rocks for everyone; no magazines as a child
         else if (usePressed && !blocked)
             Post(Energy.InstallMagazine() ? $"Installed fresh {Elements.Name(Energy.MagazinePolarity)} magazine ({Energy.SpareMagazines} spare)" : Energy.LastFail);
         // L1 + Triangle is handled on the button event (above) so it cannot also confirm a wheel wedge.
@@ -851,6 +925,12 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         _motionPrevVel = Velocity;
     }
 
+    void CyclePowerDualPad(int left, int right)
+    {
+        for (int i = 0; i < right; i++) Caster.CyclePair(PadCycleSign, Hand.Right);
+        for (int i = 0; i < left; i++) Caster.CyclePair(-PadCycleSign, Hand.Left);
+    }
+
     void CycleEmbodimentPad(int left, int right)
     {
         for (int i = 0; i < right; i++) CycleEmbodiment(+1);
@@ -884,7 +964,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         bool cancel = e.IsActionPressed("ui_cancel");
         if (circle || esc || cancel)
         {
-            if ((f3 && TuningUi.CloseFrontPopup()) || (f2 && DebugUi.CloseFrontPopup())) return true;
+            if ((f3 && TuningUi.HandleBack()) || (f2 && DebugUi.CloseFrontPopup())) return true;
             CloseF2F3();
             return true;
         }
@@ -910,6 +990,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         int left = _padLeft, right = _padRight, up = _padUp;
         _padLeft = _padRight = _padUp = 0;
         if (blocked) return;
+        if (up > 0 && !DownMod) TryStartHeal();
         // The hotkey wheel still steps its highlight. The power wheel does not: D-pad left changes the left
         // hand's power and D-pad right the right hand's, the same as when the wheel is closed.
         if (hkWheel && Hud?.Hotkeys != null)
@@ -922,14 +1003,15 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         {
             if (!PowersAllowed || (left == 0 && right == 0)) return;
             if (Embodied.Active) { CycleEmbodimentPad(left, right); return; }
+            if (Caster.PowerDualActive) { CyclePowerDualPad(left, right); return; }
             int wheelStep = PadCycleSign;
             for (int i = 0; i < left; i++) Caster.CyclePair(wheelStep, Hand.Left);
             for (int i = 0; i < right; i++) Caster.CyclePair(wheelStep, Hand.Right);
             return;
         }
-        if (up > 0) UseMagazineFromPad(up);
         if (!PowersAllowed || (left == 0 && right == 0)) return;
         if (Embodied.Active) { CycleEmbodimentPad(left, right); return; }
+        if (Caster.PowerDualActive) { CyclePowerDualPad(left, right); return; }
         int step = PadCycleSign;
         for (int i = 0; i < left; i++) Caster.CyclePair(step, Hand.Left);
         for (int i = 0; i < right; i++) Caster.CyclePair(step, Hand.Right);
@@ -1007,7 +1089,9 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         dir = dir.Normalized();
         float yaw = Mathf.Atan2(-dir.X, -dir.Z);
         float dy = Mathf.Wrap(yaw - Rotation.Y, -Mathf.Pi, Mathf.Pi);
-        float step = Constants.LockTurnRate * LiveTuning.LockMagnet * d;   // v6 magnet (PROTOTYPE strength)
+        float magnet = LiveTuning.LockMagnet;
+        if (Lock.PreferAllies && StatusHost.FindOn(t)?.IsAlly != true) magnet *= Lock.NpcMagnet;
+        float step = Constants.LockTurnRate * magnet * d;   // v6 magnet (PROTOTYPE strength). Aqua weakens it on non-allies.
         RotateY(Mathf.Clamp(dy, -step, step));
         float pitch = Mathf.Asin(Mathf.Clamp(dir.Y, -1f, 1f));
         Cam.AddPitch(Mathf.Clamp(pitch - Cam.Pitch, -step, step));
@@ -1054,9 +1138,12 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
 
     void MaintainEmbodimentHands()
     {
-        if (!_embCastGate || Embodied == null || !Embodied.Active || Caster == null) return;
-        if (Caster.EmbodimentLock == Embodied.Element) return;
-        Caster.ApplyEmbodiment(Embodied.Element, end: false);
+        if (Embodied == null || Caster == null || !Embodied.Active) return;
+        if (!_embCastGate || Caster.EmbodimentLock != Embodied.Element)
+        {
+            _embCastGate = true;
+            Caster.ApplyEmbodiment(Embodied.Element, end: false);
+        }
     }
 
     public void DebugRefill()
@@ -1134,17 +1221,23 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
 
     public void Respawn()
     {
+        EndPowerDual();
         Caster?.AbortCast();
         _handSuppressed[0] = Input.IsActionPressed(InputActions.HandLeft);
         _handSuppressed[1] = Input.IsActionPressed(InputActions.HandRight);
         Health.Revive();
-        Movement.Teleport(_spawnPos, _spawnYaw);
+        Movement.Teleport(_spawnPos, _spawnYaw, cause: "respawn");
         Cam.SetPitch(0f);
         Lock?.Release("respawn");
         _respawnTimer = -1f;
     }
 
-    public void TeleportTo(Vector3 feet, float yaw) { Movement.Teleport(feet, yaw); Cam.SetPitch(0f); }
+    public void TeleportTo(Vector3 feet, float yaw)
+    {
+        EndPowerDual();
+        Movement.Teleport(feet, yaw, cause: "checkpoint");
+        Cam.SetPitch(0f);
+    }
 
     /// <summary>Where a fall or a test-room recovery puts the body. Does not touch powers or debug cheats.</summary>
     public void SetReturnPoint(Vector3 feet, float yaw) { _spawnPos = feet; _spawnYaw = yaw; }
@@ -1157,7 +1250,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         Health.Heal(Health.MaxHealth);
         _respawnTimer = -1f;
         Velocity = Vector3.Zero;
-        Movement.Teleport(feet, yaw);
+        Movement.Teleport(feet, yaw, cause: "respawn");
         Cam.SetPitch(0f);
         Lock?.Release("respawn");
     }

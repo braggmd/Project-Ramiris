@@ -159,7 +159,7 @@ public partial class CoreLoopTest
         bool radiant = x.name == "Aimed teleport" && !c.LastLightstepAirborne
                        && Flat(c.LastTeleportTo - from).Length() > 3f
                        && c.LastTeleportTo.X < from.X - 2f
-                       && GameTitle.Build == "v7.3";
+                       && GameTitle.Build == "v7.4";
         Check(radiant, "v6.2.9 T7 aimed teleport stays aimed (ignores stick dash); version v7.2",
             $"name={x.name} from={from} to={c.LastTeleportTo} stickWouldBe+X airborne={c.LastLightstepAirborne} build={GameTitle.Build}", "powers");
 

@@ -9,14 +9,17 @@ namespace Remiris.Core;
 /// and the game, the prompts' fallback and the tests follow (applied at startup before the user's saved overrides;
 /// project.godot carries the same defaults).
 ///   LB (L1)  = power wheel          (was D-pad up)
-///   RB (R1)  = stealth key: hold = stealth (slow) / in combat tap = parry, hold = block / tap while charging = cancel /
+///   RB (R1)  = in combat tap = parry, hold = block / tap while charging = cancel / double tap = crouch (the quiet move). Reversed by Oriid direct, Nov 14, 2026. /
 ///              double tap = crouch
 ///   R3       = lock-on (+ magnet; right-stick flick switches target)
 ///   Crouch   = double tap RB; prone = double tap RB and HOLD the second tap. No Offense / Defense toggle (hold RB = block).
 /// v6.2.10 (chords are read in the player, not as solo InputMap buttons, so a modifier does not also fire the other action):
 ///   D-pad left = cycle the left hand's power. D-pad right = cycle the right hand's power.
-///   D-pad down = polarity swap + reverse each hand's cycle until pressed again
-///   D-pad up = install a spare magazine (the reload half of Use). Not pickup, and not R1.
+///   D-pad down alone does nothing. It is not a polarity swap.
+///   D-pad up is the bandage heal. It does not install a magazine.
+///   L2 or R2 + Square twin-casts that hand's power, or two-hands that hand's weapon. The same combo undoes it. The other hand's combo switches.
+///   Keyboard: hold Q, then LMB or RMB. While either trigger is held, Square does not reload, pick up, or use.
+///   D-pad Down + Square installs a magazine only when neither trigger is held. Circle + trigger does not two-hand.
 ///   Triangle / Y alone = unbound
 ///   L1 + Triangle, only while the power wheel is held open = inventory
 ///   R1 + Triangle = embodiment toggle
@@ -34,8 +37,10 @@ public static class PadMap
         [InputActions.Stealth]        = new[] { JoyButton.RightShoulder },
         [InputActions.LockOn]         = new[] { JoyButton.RightStick },
         [InputActions.Duck]           = new JoyButton[0],
-        // v7.1: D-pad up is read in the player as magazine install, not this toggle. The hotkey wheel stays on Z.
+        // v7.5: D-pad up is the bandage heal. It does not install a magazine. The hotkey wheel stays on Z.
         [InputActions.HotkeyWheelToggle] = new JoyButton[0],
+        // Select / Back (4) and View / Share (Misc1). Start stays pause.
+        [InputActions.Manager] = new[] { JoyButton.Back, JoyButton.Misc1 },
     };
     /// <summary>Buttons deliberately left free until Oriid assigns them.</summary>
     public static readonly JoyButton[] Unbound = { };
@@ -44,6 +49,13 @@ public static class PadMap
     /// Cross is JoyButton.A, the same south button as jump. It is not JoyButton.X (Xbox X / PlayStation Square).</summary>
     public const JoyButton MenuConfirm = JoyButton.A;   // PS Cross / Xbox A
     public const JoyButton MenuBack = JoyButton.B;       // PS Circle / Xbox B
+
+    /// <summary>v7.4 F3, while the tuning panel is open. These are not new InputMap bindings.
+    /// Right stick up/down scrolls the page until a cell is engaged. D-pad moves between cells and rows.
+    /// Cross engages the slider, the number, or the note. On a slider, stick or D-pad left/right changes the value.
+    /// On the number, stick or D-pad up/down changes it. Circle leaves the cell first, then closes the panel.
+    /// L1 released alone switches the header and the list. Square resets the row. L1+R1+R3 still opens tuning.</summary>
+    public const JoyButton TuningRowReset = JoyButton.X;
 
     public static bool IsMenuConfirm(InputEvent e) =>
         e is InputEventJoypadButton jb && jb.Pressed && !jb.IsEcho() && jb.ButtonIndex == MenuConfirm;

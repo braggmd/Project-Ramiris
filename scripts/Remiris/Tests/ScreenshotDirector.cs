@@ -28,7 +28,23 @@ public partial class ScreenshotDirector : Node
         if (System.Array.IndexOf(args, "--v72") >= 0) { await V72Shots(); if (string.IsNullOrEmpty(Remiris.Debugging.TestRoom.CaptureShot)) GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--roomnear") >= 0) { await RoomNearShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--f3panel") >= 0) { await F3PanelShots(); GetTree().Quit(); return; }
+        if (System.Array.IndexOf(args, "--f3nav") >= 0) { await F3NavShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--v73") >= 0) { await V73Shots(); GetTree().Quit(); return; }
+        if (System.Array.IndexOf(args, "--v74") >= 0) { await V74Shots(); GetTree().Quit(); return; }
+        if (System.Array.IndexOf(args, "--health") >= 0) { await HealthShots(); GetTree().Quit(); return; }
+        if (System.Array.IndexOf(args, "--breath") >= 0) { await BreathFramerShots(); GetTree().Quit(); return; }
+        if (System.Array.IndexOf(args, "--cast") >= 0) { await CastIndicatorShot(); GetTree().Quit(); return; }
+        if (System.Array.IndexOf(args, "--bay") >= 0) { await BayShots(); GetTree().Quit(); return; }
+        if (System.Array.IndexOf(args, "--fight") >= 0) { await FightShot(); GetTree().Quit(); return; }
+        if (System.Array.IndexOf(args, "--ai") >= 0) { await AiMenuShots(); GetTree().Quit(); return; }
+        if (System.Array.IndexOf(args, "--origin") >= 0) { await OriginShot(); GetTree().Quit(); return; }
+        if (System.Array.IndexOf(args, "--frost") >= 0) { await FrostShots(); GetTree().Quit(); return; }
+        if (System.Array.IndexOf(args, "--aqua") >= 0) { await AquaShots(); GetTree().Quit(); return; }
+        if (System.Array.IndexOf(args, "--volt") >= 0) { await VoltShots(); GetTree().Quit(); return; }
+        if (System.Array.IndexOf(args, "--pyre-dph") >= 0) { await PyreDualShots(); GetTree().Quit(); return; }
+        if (System.Array.IndexOf(args, "--audit") >= 0) { await AuditShots(); GetTree().Quit(); return; }
+        if (System.Array.IndexOf(args, "--jump") >= 0) { await JumpShots(); GetTree().Quit(); return; }
+        if (System.Array.IndexOf(args, "--beams") >= 0) { await BeamShots(); GetTree().Quit(); return; }
         _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
         AddChild(_main);
         P = _main.GetNode<PlayerController>("Player");

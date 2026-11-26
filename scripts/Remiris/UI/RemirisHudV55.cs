@@ -63,8 +63,8 @@ public partial class RemirisHud
         _edges.Visible = on && pd.RedEdges;
         if (_edges.Visible) _edges.Tick(d, pd.HeartbeatIntensity);
         bool hidden = child && _p.Hidden;
-        _stealth.Visible = _p != null && _p.StealthHeld;
-        if (_stealth.Visible) _stealth.Text = _p.NoiseRadius > 0.01f ? $"STEALTH  (noise {_p.NoiseRadius:0} m)" : "STEALTH  (silent)";
+        _stealth.Visible = _p != null && _p.Movement.IsCrouching;
+        if (_stealth.Visible) _stealth.Text = _p.Movement.IsProne ? $"PRONE  (noise {_p.NoiseRadius:0} m)" : $"CROUCH  (noise {_p.NoiseRadius:0} m)";
         _prompt.Visible = child && !string.IsNullOrEmpty(_p.PickupPrompt) && !(pd?.Grabbed ?? false);
         if (_prompt.Visible) _prompt.Text = _p.PickupPrompt;
         _rocks.Visible = on && child && _p.Rocks > 0;

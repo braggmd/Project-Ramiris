@@ -17,7 +17,7 @@ namespace Remiris.Player;
 /// <summary>
 /// v5.7 (Oriid's final controller + combat rework). One scheme for adults and the kid:
 ///   LT / LMB = left hand slot, RT / RMB = right hand slot (a weapon, a power, or a usable item such as rocks)
-///   LB / Left Ctrl = CONTEXT: out of combat the stealth hold; in combat (an enemy pursuing you, or locked on) tap = timed
+///   LB / Left Ctrl = CONTEXT: in combat only, tap = timed
 ///     parry (canon windows), hold = Offense / Defense toggle (Defense: holding = guard). Cancels a rock throw while aiming.
 ///   B / Q: tap + direction = slide dodge (i-frames, stamina); hold + LT / RT = two-hand that hand's weapon (Tight), again = back
 ///   R3 / C: tap = crouch toggle, hold = prone.   RB / T lock-on.   Y / Tab inventory.   X / E use.
@@ -48,19 +48,64 @@ public partial class PlayerController
     public int GuardBlocks { get; private set; }
     public float ContextHeldFor { get; private set; }
     /// <summary>Inside the canon parry window after a context tap in combat.</summary>
-    public bool ParryReady => SinceBlockPress <= StealthTuning.ParryWindow;
+    public bool ParryReady => SinceBlockPress <= ParryWindowNow;
+    public float GuardBrokenT { get; private set; }
+    public int ParryWhiffs { get; private set; }
+    public float AttackBuffer { get; private set; }
+    public float DodgeBuffer { get; private set; }
+    int _parryAtPress;
+    bool _parryArmed;
+    float _parryIdle = 99f;
     bool _ctxToggled, _ctxWasCombat;
+
+    public float ParryWindowNow
+    {
+        get
+        {
+            float basis = StealthTuning.ParryWindow;
+            float shrink = ParryWhiffs * LiveTuning.Get("combat.parry_spam_shrink", Constants.ParrySpamShrink);
+            float floor = basis * LiveTuning.Get("combat.parry_spam_floor_frac", Constants.ParrySpamFloor);
+            return Mathf.Max(floor, basis - shrink);
+        }
+    }
+
+    public void NoteParryLanded() { _parryArmed = false; ParryWhiffs = 0; }
 
     void ContextTick(float d, bool menu, bool stag, bool ctxPressed, bool ctxHeld)
     {
         bool combat = InCombat;
-        if (ctxPressed && !menu && combat && !stag) { SinceBlockPress = 0f; ParryTaps++; AudioHooks.Play("guard_up"); }
+        if (GuardBrokenT > 0f) GuardBrokenT = Mathf.Max(0f, GuardBrokenT - d);
+        if (_parryIdle < 50f) _parryIdle += d;
+        if (_parryIdle >= LiveTuning.Get("combat.parry_spam_reset", Constants.ParrySpamReset)) ParryWhiffs = 0;
+        if (ctxPressed && !menu && combat && !stag)
+        {
+            SinceBlockPress = 0f; ParryTaps++; _parryArmed = true; _parryAtPress = Parries; _parryIdle = 0f;
+            AudioHooks.Play("guard_up");
+            if (Combat.Phase == CombatPhase.Windup) Combat.TryCancelWindupForDefence();
+        }
         else SinceBlockPress += d;
+        if (_parryArmed && SinceBlockPress > ParryWindowNow && Parries == _parryAtPress)
+        {
+            _parryArmed = false;
+            ParryWhiffs++;
+            _parryIdle = 0f;
+        }
         if (ctxHeld && !menu) ContextHeldFor += d; else { ContextHeldFor = 0f; _ctxToggled = false; }
-        // v6 (Oriid t75u): the Offense / Defense stance toggle is GONE - holding the stealth key in combat blocks.
-        bool swinging = SwingActive || Combat.Phase is CombatPhase.Windup or CombatPhase.Active;
-        IsBlocking = ctxHeld && combat && !menu && !stag && !swinging && !Hidden && !Aiming;
+        bool committed = SwingActive || (CurrentGrip == Grip.Tight && Combat.Phase is CombatPhase.Windup or CombatPhase.Active);
+        IsBlocking = GuardBrokenT <= 0f && ctxHeld && combat && !menu && !stag && !committed && !Hidden && !Aiming;
         BlockHeldFor = IsBlocking ? BlockHeldFor + d : 0f;
+        float buffer = LiveTuning.Get("combat.input_buffer", Constants.CombatInputBuffer);
+        if (AttackBuffer > 0f)
+        {
+            AttackBuffer -= d;
+            if (Combat.Phase == CombatPhase.Idle && AttackBuffer > 0f && Combat.TryAttack()) AttackBuffer = 0f;
+        }
+        if (DodgeBuffer > 0f)
+        {
+            DodgeBuffer -= d;
+            if (DodgeBuffer > 0f && IsOnFloor() && HitStop.Left <= 0f && TryDodge(Vector2.Zero)) DodgeBuffer = 0f;
+        }
+        _ = buffer;
     }
 
     // ------------------------------------------------------------------ v6 charge-and-cancel (Oriid A-9, t74u)
@@ -104,14 +149,18 @@ public partial class PlayerController
         if (held && _dodgeHold >= 0f)
         {
             _dodgeHold += d;
-            // hold B / Q + a trigger: two-hand the weapon in that hand (or go back to Loose)
-            foreach (var h in new[] { Hand.Left, Hand.Right })
+            // Keyboard Q + LMB/RMB is the twin-cast / two-hand chord. Circle + trigger is only a dodge hold.
+            bool keyboard = _qDown;
+            if (keyboard)
             {
-                bool p = h == Hand.Left ? pressL : pressR;
-                if (!p) continue;
-                _dodgeUsedTrigger = true; _handSuppressed[(int)h] = true;
-                if (h == Hand.Left) pressL = false; else pressR = false;
-                TwoHandToggle(h);
+                foreach (var h in new[] { Hand.Left, Hand.Right })
+                {
+                    bool p = h == Hand.Left ? pressL : pressR;
+                    if (!p) continue;
+                    _dodgeUsedTrigger = true; _handSuppressed[(int)h] = true;
+                    if (h == Hand.Left) pressL = false; else pressR = false;
+                    ChordHand(h);
+                }
             }
         }
         else if (!held && _dodgeHold >= 0f)
@@ -126,23 +175,31 @@ public partial class PlayerController
         var slot = SlotOf(h);
         bool was = Inventory.TwoHandedEquipped;
         if (!was && !HandHasWeapon(h)) { Refuse($"Nothing to two-hand in the {(h == Hand.Left ? "left" : "right")} hand"); return false; }
-        if (Combat.Phase is CombatPhase.Windup or CombatPhase.Active) return false;
+        if (Combat.Phase == CombatPhase.Active) return false;
+        if (Combat.Phase == CombatPhase.Windup && !Combat.TryCancelWindupForChord()) return false;
         if (!Inventory.TwoHand(slot)) { Refuse(Inventory.LastFail); return false; }
         AudioHooks.Play("equip");
+        Remiris.Debugging.SessionLog.TwoHand(Inventory.TwoHandedEquipped, h == Hand.Left ? "left" : "right", Inventory.LeftHand?.Def.Id ?? "");
         Post(Inventory.TwoHandedEquipped
             ? $"{Inventory.LeftHand.Def.Name}: {GripNames.Describe(Grip.Tight, false)}{(Inventory.Stashed != null ? $" - {Inventory.Stashed.Def.Name} stashed" : "")}"
             : $"{GripNames.Describe(Grip.Loose, false)} - L: {HeldIn(Hand.Left)?.Def.Name ?? "power"}  R: {HeldIn(Hand.Right)?.Def.Name ?? "power"}");
         return true;
     }
 
+    public void QueueAttack() => AttackBuffer = LiveTuning.Get("combat.input_buffer", Constants.CombatInputBuffer);
+    public void QueueDodge() => DodgeBuffer = LiveTuning.Get("combat.input_buffer", Constants.CombatInputBuffer);
+
     public bool TryDodge(Vector2 move)
     {
+        FeelTrace.Input("dodge");
+        Combat.TryCancelWindupForDefence();
         if (_dodgeCd > 0f || Movement.IsDodging) return false;
         if (!IsOnFloor()) { DodgeRefusals++; return false; }
         if (!DebugSettings.InfiniteStamina && Stamina.Current < Constants.DodgeStamina) { DodgeRefusals++; Refuse("Too tired to dodge"); return false; }
         var local = move.LengthSquared() > 0.04f ? new Vector3(move.X, 0f, move.Y) : new Vector3(0f, 0f, 1f);   // no direction = backstep
         var world = GlobalBasis * local; world.Y = 0f;
         if (!Movement.StartDodge(world)) return false;
+        FeelTrace.Motion("dodge");
         if (!DebugSettings.InfiniteStamina) Stamina.Drain(Constants.DodgeStamina);
         IFrameT = LiveTuning.DodgeIFrames; _dodgeCd = Constants.DodgeCooldown;
         if (IsCrouching) { _crouchLatched = false; _prone = false; }
@@ -193,7 +250,8 @@ public partial class PlayerController
     /// <summary>Tests / directors: latch the crouch on or off directly (like a tap).</summary>
     public void DebugCrouch(bool on) { _crouchLatched = on; if (!on) _prone = false; _duckHold = -1f; }
     public void ClearCrouch() { _crouchLatched = false; _prone = false; _duckHold = -1f; }
-    float IStealthTarget.Visibility => Movement.IsProne ? StealthTuning.ProneVisibility : Movement.IsCrouching ? StealthTuning.CrouchVisibility : 1f;
+    float IStealthTarget.Visibility => Movement.IsProne ? LiveTuning.Get("stealth.prone_visibility", StealthTuning.ProneVisibility)
+        : Movement.IsCrouching ? LiveTuning.Get("stealth.crouch_visibility", StealthTuning.CrouchVisibility) : 1f;
 
     // ------------------------------------------------------------------ hand slots
     /// <summary>Kid powers: off unless the F2 Child mode option is on.</summary>
@@ -209,6 +267,10 @@ public partial class PlayerController
     {
         bool intangible = Embodied.Intangible;
         Combat.SetGrip(CurrentGrip, DualWielding);
+        // A loose light remembers which hand started it. Tight grip and an empty owner hand
+        // never reach the line that clears it, so the other hand's trigger would stay ignored.
+        if (_lightOwner is Hand own && (CurrentGrip == Grip.Tight || !HandHasWeapon(own)))
+            _lightOwner = null;
         // context while aiming = cancel the throw
         if (Aiming && ctxPressed) { Aiming = false; _aimCancelled[(int)_aimHand] = true; ThrowCancels++; Post("Throw cancelled"); AudioHooks.Play("ui_close"); }
         foreach (var h in new[] { Hand.Left, Hand.Right })
@@ -230,6 +292,11 @@ public partial class PlayerController
                 continue;
             }
             if (item.Def.Usable) { RockHand(h, pressed, held); continue; }
+            if (StanceMode.Sheathed)
+            {
+                if (pressed) Post("Weapons sheathed. Combat stance in Controls.");
+                continue;
+            }
             if (intangible) { if (pressed) Refuse("Intangible - you can't attack as light"); continue; }
             if (ChildMode && item.Def.Id == ItemDatabase.GuardBlade && !Inventory.TwoHandedEquipped)
             {   // the kid's knight's sword keeps its canon blade rules (Warden 52 / hit, counters) - press = swing

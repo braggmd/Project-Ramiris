@@ -26,34 +26,35 @@ public partial class CoreLoopTest
                     && CastMap.For(Polarity.Luminous, CastMap.Slot.SingleHeavy) == CastMap.Effect.DawnlightChargedBeam
                     && CastMap.For(Polarity.Luminous, CastMap.Slot.DualLight) == CastMap.Effect.FlashStep
                     && CastMap.For(Polarity.Luminous, CastMap.Slot.DualHeavy) == CastMap.Effect.AimedTeleport;
-        bool pyreMap = CastMap.For(Polarity.Thermal, CastMap.Slot.SingleLight) == CastMap.Effect.ExistingSolo
-                       && CastMap.For(Polarity.Thermal, CastMap.Slot.SingleHeavy) == CastMap.Effect.ExistingSolo
+        bool pyreMap = CastMap.For(Polarity.Thermal, CastMap.Slot.SingleLight) == CastMap.Effect.PyreFireball
+                       && CastMap.For(Polarity.Thermal, CastMap.Slot.SingleHeavy) == CastMap.Effect.PyreFireball
                        && CastMap.For(Polarity.Thermal, CastMap.Slot.DualLight) == CastMap.Effect.PyreBurst
                        && CastMap.For(Polarity.Thermal, CastMap.Slot.DualHeavy) == CastMap.Effect.PyreMassive;
         bool drawMap = CastMap.For(Polarity.Gravitational, CastMap.Slot.SingleLight) == CastMap.Effect.DrawPull
                        && CastMap.For(Polarity.Gravitational, CastMap.Slot.SingleHeavy) == CastMap.Effect.DrawLift
                        && CastMap.For(Polarity.Gravitational, CastMap.Slot.DualLight) == CastMap.Effect.DrawField
                        && CastMap.For(Polarity.Gravitational, CastMap.Slot.DualHeavy) == CastMap.Effect.DrawHeavyLift;
-        bool aquaPending = CastMap.For(Polarity.Aqua, CastMap.Slot.SingleLight) == CastMap.Effect.ExistingSolo
-                           && CastMap.For(Polarity.Aqua, CastMap.Slot.SingleHeavy) == CastMap.Effect.ExistingSolo
+        bool aquaPending = CastMap.For(Polarity.Aqua, CastMap.Slot.SingleLight) == CastMap.Effect.AquaStream
+                           && CastMap.For(Polarity.Aqua, CastMap.Slot.SingleHeavy) == CastMap.Effect.AquaStream
                            && CastMap.For(Polarity.Aqua, CastMap.Slot.DualLight) == CastMap.Effect.AquaHeal
                            && CastMap.For(Polarity.Aqua, CastMap.Slot.DualHeavy) == CastMap.Effect.AquaWall;
         bool othersPending = CastMap.For(Polarity.Kinetic, CastMap.Slot.DualLight) == CastMap.Effect.FrostBurst
                              && CastMap.For(Polarity.Kinetic, CastMap.Slot.DualHeavy) == CastMap.Effect.DeepFreeze
-                             && CastMap.For(Polarity.Electrostatic, CastMap.Slot.DualLight) == CastMap.Effect.VoltArc
-                             && CastMap.For(Polarity.Electrostatic, CastMap.Slot.DualHeavy) == CastMap.Effect.VoltSurge
+                             && CastMap.For(Polarity.Electrostatic, CastMap.Slot.SingleLight) == CastMap.Effect.ArcFlash
+                             && CastMap.For(Polarity.Electrostatic, CastMap.Slot.DualLight) == CastMap.Effect.MagneticControl
+                             && CastMap.For(Polarity.Electrostatic, CastMap.Slot.DualHeavy) == CastMap.Effect.RailGun
                              && CastMap.For(Polarity.Resonant, CastMap.Slot.DualLight) == CastMap.Effect.ThrumPulse
                              && CastMap.For(Polarity.Resonant, CastMap.Slot.DualHeavy) == CastMap.Effect.ThrumShock;
         bool costs = Constants.ChargeCostSingleLight == 2 && Constants.ChargeCostSingleHeavy == 3 && Constants.ChargeCostDualLight == 4
                      && Constants.ChargeCostDualHeavyMin == 6 && Constants.ChargeCostDualHeavyMax == 10;
         Check(dawn && pyreMap && drawMap && aquaPending && othersPending && costs,
-            "v7.3 Dawnlight's four casts stay. Pyre dual light is the 4.5 m fireball and dual heavy is the larger fireball. Draw has four own slots. Aqua light is the close heal and dual heavy is the water wall. Hoarfrost, Volt, and Thrum duals stay pending. Charge costs stay 2, 3, 4, and 6 to 10",
+            "v7.4 Dawnlight's four casts stay. Pyre single is the fireball. Dual light is the heat wave and a full dual heavy is the mininuke. Draw has four own slots. Aqua single is healing water, dual light is the water shield, and dual heavy is the bubble dome. Hoarfrost duals stay. Volt single is arc flash, dual light is magnetic control, and dual heavy is the rail gun. Thrum duals stay. Charge costs stay 2, 3, 4, and 6 to 10",
             $"dawn={dawn} pyre={pyreMap} draw={drawMap} aqua={aquaPending} others={othersPending} costs={costs}", "powers");
 
         var origin = new Vector3(0f, 0.4f, -50f);
         var burner = MakeDummy("PyreBurner", origin, 60f);
         var inside = MakeProp("PyreInside", origin + new Vector3(3.2f, 0f, 0f), 8f, MaterialKind.Timber);
-        var outside = MakeProp("PyreOutside", origin + new Vector3(7.5f, 0f, 0f), 8f, MaterialKind.Timber);
+        var outside = MakeProp("PyreOutside", origin + new Vector3(14f, 0f, 0f), 8f, MaterialKind.Timber);
         var stone = MakeProp("PyreStone", origin + new Vector3(-3f, 0f, 0f), 8f, MaterialKind.Stone);
         await Frames(3);
         var burnHost = StatusHost.FindOn(burner);
@@ -78,38 +79,48 @@ public partial class CoreLoopTest
         int ticks0 = burnHost.BurnTicks;
         await HoldDual(24);
         float burstDrop = hp1 - burner.Health.Current;
-        bool burst = c.LastComboName == "Pyre fireball" && Mathf.IsEqualApprox(c.LastComboRadius, Constants.PyreBurstRadius, 0.05f)
-                     && burstDrop > 1f && Mathf.IsEqualApprox(burstDrop, c.LastImpactDamage, 0.05f)
-                     && burnHost.Has(StatusIds.Burn) && burnHost.BurnTicks == ticks0
-                     && StatusHost.FindOn(inside).Has(StatusIds.Burn)
-                     && !StatusHost.FindOn(outside).Has(StatusIds.Burn)
-                     && !StatusHost.FindOn(stone).Has(StatusIds.Burn) && !StatusHost.FindOn(stone).Has(StatusIds.Heated);
-        await Frames(70);
-        bool ticked = burnHost.BurnTicks > ticks0 && burner.Health.Current < hp1 - burstDrop - 1f;
+        await Frames(90);
+        var timberHeat = StatusHost.FindOn(inside);
+        var stoneHeat = StatusHost.FindOn(stone);
+        var farHeat = StatusHost.FindOn(outside);
+        bool burst = c.LastComboName == "Range heat" && Mathf.IsEqualApprox(c.LastComboRadius, Constants.PyreHeatRadius, 0.05f)
+                     && timberHeat.Heat > stoneHeat.Heat + 0.05f
+                     && farHeat.Heat < 0.02f;
+        await Frames(160);
+        bool ticked = timberHeat.Has(StatusIds.Burn) && !stoneHeat.Has(StatusIds.Burn);
         Input.ActionRelease(InputActions.HandLeft);
         c.AbortCast();
         ReleaseAll();
         await Frames(2);
         Check(burst && ticked,
-            "v7.2 Pyre dual light bursts at 4.5 m. The impact is immediate. Burn ticks later. Burnable hosts inside catch. A host outside and a stone host do not",
-            $"name={c.LastComboName} r={c.LastComboRadius:0.00} drop={burstDrop:0.00} burned={c.LastBurned} inside={StatusHost.FindOn(inside)?.Has(StatusIds.Burn)} outside={StatusHost.FindOn(outside)?.Has(StatusIds.Burn)} stone={St(StatusHost.FindOn(stone))} ticks={burnHost.BurnTicks}", "powers");
+            "v7.4 Pyre dual light is a heat wave, not the 4.5 m fireball. Wood inside heats faster than stone and then ignites. A host outside the wave stays cold",
+            $"name={c.LastComboName} r={c.LastComboRadius:0.00} wood={timberHeat?.Heat:0.00} stone={stoneHeat?.Heat:0.00} far={farHeat?.Heat:0.00} burn={timberHeat?.Has(StatusIds.Burn)}", "powers");
 
         var beyond = MakeProp("PyreBeyond", origin + new Vector3(12f, 0f, 0f), 8f, MaterialKind.Timber);
         await Frames(2);
         int pending = c.PendingCasts;
         await AimFrom(new Vector3(0f, 0.05f, -58f), burner.GlobalPosition + Vector3.Up * 0.9f);
-        await HoldDual(100);
-        bool pyreHeavy = c.LastComboName == "Pyre massive fireball" && c.PendingCasts == pending && c.CastsFired == casts + 2
-                         && Mathf.IsEqualApprox(c.LastComboRadius, Constants.PyreMassiveRadius, 0.05f)
-                         && StatusHost.FindOn(outside).Has(StatusIds.Burn)
-                         && !StatusHost.FindOn(beyond).Has(StatusIds.Burn)
+        var nukeProp = MakeProp("PyreNuke", origin + new Vector3(4f, 0.4f, 0f), 8f, MaterialKind.Stone);
+        nukeProp.GravityScale = 0f;
+        nukeProp.AxisLockLinearY = true;
+        await Frames(2);
+        float nukeNear = nukeProp.GlobalPosition.DistanceTo(origin);
+        await HoldDual(200);
+        await Frames(8);
+        float blown = nukeProp.GlobalPosition.DistanceTo(origin);
+        await Frames(30);
+        float pulled = nukeProp.GlobalPosition.DistanceTo(origin);
+        bool pyreHeavy = c.LastComboName == "Mininuke" && c.PendingCasts == pending && c.CastsFired >= casts + 2
+                         && Mathf.IsEqualApprox(c.LastComboRadius, Constants.PyreNukeRadius, 0.05f)
+                         && blown > nukeNear + 0.4f && pulled < blown - 0.2f
                          && !c.LastMessage.Contains("THERMAL EXPLOSION");
+        nukeProp.QueueFree();
         Input.ActionRelease(InputActions.HandLeft);
         c.AbortCast();
         ReleaseAll();
         Check(pyreHeavy,
-            "v7.3 Pyre dual heavy is a larger fireball than 4.5 m. A host at 7.5 m burns. A host at 12 m does not. The pair explosion is not used",
-            $"name={c.LastComboName} r={c.LastComboRadius:0.00} mid={StatusHost.FindOn(outside)?.Has(StatusIds.Burn)} far={StatusHost.FindOn(beyond)?.Has(StatusIds.Burn)} msg='{c.LastMessage}'", "powers");
+            "v7.4 A full Pyre dual heavy is a mininuke, not the 9 m fireball. The prop is thrown out, then pulled back in. The pair explosion is not used",
+            $"name={c.LastComboName} r={c.LastComboRadius:0.00} near={nukeNear:0.00} out={blown:0.00} back={pulled:0.00} msg='{c.LastMessage}'", "powers");
         beyond.QueueFree();
 
         burner.Health.Damage(10000f, burner);
@@ -120,11 +131,11 @@ public partial class CoreLoopTest
         await Frames(2);
         Check(cleared, "v7.2 A burn from the Pyre burst is cleared when the dummy goes down", $"cleared={cleared} left={leftStatuses}", "combat");
 
-        var pad = new Vector3(24f, 0.45f, -50f);
+        var pad = new Vector3(24f, Remiris.Debugging.TestRoom.FloorTop + 0.45f, -50f);
         var light = MakeProp("DrawLight", pad, 8f, MaterialKind.Timber);
         var actor = MakeDummy("DrawActor", pad + new Vector3(2.2f, -0.25f, 0f), 60f);
         await Frames(3);
-        await AimFrom(new Vector3(24f, 0.05f, -56f), light.GlobalPosition + Vector3.Up * 0.2f);
+        await AimFrom(new Vector3(24f, Remiris.Debugging.TestRoom.FloorTop + 0.05f, -56f), light.GlobalPosition + Vector3.Up * 0.2f);
         c.SetHands(Polarity.Gravitational, Polarity.Gravitational);
         P.Energy.DebugRefill();
         float lightY = light.GlobalPosition.Y;
@@ -139,7 +150,7 @@ public partial class CoreLoopTest
             "v7.2 Draw single heavy lifts a lightweight object and does not lift an actor. Letting go restores gravity",
             $"name={c.LastComboName} held={c.DrawHeld?.Name} lightY={light.GlobalPosition.Y - lightY:0.00} actorY={actor.GlobalPosition.Y - actorY:0.00} grav={light.GravityScale:0.00}", "powers");
 
-        await AimFrom(new Vector3(24f, 0.05f, -56f), actor.GlobalPosition + Vector3.Up * 0.9f);
+        await AimFrom(new Vector3(24f, Remiris.Debugging.TestRoom.FloorTop + 0.05f, -56f), actor.GlobalPosition + Vector3.Up * 0.9f);
         float actorY2 = actor.GlobalPosition.Y;
         await HoldDual(100);
         bool heavyLift = c.LastComboName == "Draw heavy lift" && c.DrawHeld == actor && actor.GlobalPosition.Y > actorY2 + 0.7f;
@@ -150,9 +161,9 @@ public partial class CoreLoopTest
         light.QueueFree();
         actor.QueueFree();
         await Frames(2);
-        var heavy = MakeProp("DrawHeavy", new Vector3(24f, 0.45f, -50f), 40f, MaterialKind.Timber);
+        var heavy = MakeProp("DrawHeavy", new Vector3(24f, Remiris.Debugging.TestRoom.FloorTop + 0.45f, -50f), 40f, MaterialKind.Timber);
         await Frames(3);
-        await AimFrom(new Vector3(24f, 0.05f, -56f), heavy.GlobalPosition + Vector3.Up * 0.2f);
+        await AimFrom(new Vector3(24f, Remiris.Debugging.TestRoom.FloorTop + 0.05f, -56f), heavy.GlobalPosition + Vector3.Up * 0.2f);
         float heavyY = heavy.GlobalPosition.Y;
         await HoldDual(100);
         bool heavyObject = c.LastComboName == "Draw heavy lift" && c.DrawHeld == heavy && heavy.GlobalPosition.Y > heavyY + 0.7f;
@@ -211,102 +222,28 @@ public partial class CoreLoopTest
 
     async Task V73Aqua(Remiris.Field.PolarityCaster c)
     {
+        await Place(new Vector3(0f, 0.05f, -90f), 0f, 4);
         c.SetHands(Polarity.Aqua, Polarity.Aqua);
         P.Energy.DebugRefill();
-        P.Health.SetCurrent(40f);
-        var nearAlly = MakeDummy("AquaNear", P.GlobalPosition + new Vector3(1.2f, 0f, 0f), 60f);
-        nearAlly.IsAlly = true;
-        nearAlly.AddToGroup("ally");
-        var farAlly = MakeDummy("AquaFar", P.GlobalPosition + new Vector3(8f, 0f, 0f), 60f);
-        farAlly.IsAlly = true;
-        farAlly.AddToGroup("ally");
-        await Frames(3);
-        nearAlly.Health.SetCurrent(40f);
-        farAlly.Health.SetCurrent(40f);
-        float self0 = P.Health.Current, near0hp = nearAlly.Health.Current, far0 = farAlly.Health.Current;
-        P.AimAt(P.GlobalPosition + new Vector3(0f, 0.2f, 6f));
-        await Frames(2);
-        await HoldDual(20);
-        bool selfOnly = c.LastComboName == "Close heal" && P.Health.Current > self0 + 5f
-                        && Mathf.IsEqualApprox(nearAlly.Health.Current, near0hp, 0.1f)
-                        && Mathf.IsEqualApprox(farAlly.Health.Current, far0, 0.1f);
+        int casts = c.CastsFired;
+        int walls = AquaWall.All.Count;
+        await Cast(30);
+        bool noShot = c.CastsFired == casts && c.LastComboName == "Healing water" && !c.FlameActive && AquaWall.All.Count == walls;
+        if (P.Lock.Locked) P.Lock.Toggle();
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        await Frames(20);
+        bool held = c.AquaHeldOn && AquaWard.On(P) is { Held: true } && AquaWard.SentBy(P) == 0;
+        Input.ActionRelease(InputActions.HandRight);
+        await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 6);
+        bool early = c.LastComboName == "Water shield" && c.LastMessage.Contains("ends") && !c.LastMessage.Contains("on you")
+                     && AquaWard.On(P) == null && AquaWard.SentBy(P) == 0 && AquaWall.All.Count == walls;
         Input.ActionRelease(InputActions.HandLeft);
         ReleaseAll();
         await Frames(2);
-        P.Health.SetCurrent(55f);
-        nearAlly.Health.SetCurrent(40f);
-        P.AimAt(nearAlly.GlobalPosition + Vector3.Up * 0.9f);
-        await Frames(2);
-        await HoldDual(20);
-        bool oneAlly = c.LastComboName == "Close heal" && Mathf.IsEqualApprox(P.Health.Current, 55f, 0.1f)
-                       && nearAlly.Health.Current > 50f && Mathf.IsEqualApprox(farAlly.Health.Current, far0, 0.1f)
-                       && !c.LastMessage.Contains("WAVE");
-        Input.ActionRelease(InputActions.HandLeft);
-        ReleaseAll();
-        await AimFrom(P.GlobalPosition + new Vector3(0f, 0f, -6f), P.GlobalPosition + new Vector3(0f, 0.4f, 4f));
-        var wet = MakeProp("AquaWet", P.GlobalPosition + new Vector3(0f, 0.4f, 4f), 8f, MaterialKind.Timber);
-        await Frames(2);
-        await Cast(100);
-        bool douse = c.LastAbility == "aqua_douse" && c.LastComboName == "Existing cast";
-        Check(selfOnly && oneAlly && douse,
-            "v7.3 Aqua dual light heals one recipient: you, unless the aim is on a close ally. A second nearby ally is not healed. A single cast stays Douse",
-            $"self={selfOnly} ally={oneAlly} you={P.Health.Current:0} near={nearAlly.Health.Current:0} far={farAlly.Health.Current:0} douse={douse} ab={c.LastAbility}", "powers");
-
-        int before = AquaWall.All.Count;
-        await HoldDual(100);
-        var first = AquaWall.ForOwner(P);
-        if (first == null)
-        {
-            Check(false, "v7.3 The water wall sits ahead of the aim, blocks a hit that crosses it, lets a same-side hit through, replaces itself on recast, breaks when its durability is spent, and expires", "no wall", "powers");
-            return;
-        }
-        bool placed = first != null && AquaWall.All.Count == before + 1
-                      && first.GlobalPosition.DistanceTo(P.GlobalPosition) > 2f
-                      && first.GlobalPosition.DistanceTo(P.GlobalPosition) < Constants.AquaWallDistance + 1.5f;
-        var ahead = -first.GlobalBasis.Z; ahead.Y = 0f; ahead = ahead.LengthSquared() < 0.0001f ? Vector3.Forward : ahead.Normalized();
-        var foe = MakeDummy("AquaFoe", first.GlobalPosition + ahead * 1.6f + new Vector3(0f, -first.Height * 0.5f, 0f), 60f);
-        var beside = MakeDummy("AquaBeside", P.GlobalPosition + P.GlobalBasis.X * 1.2f, 60f);
-        await Frames(3);
-        float foeHp = foe.Health.Current, sideHp = beside.Health.Current, dura = first.Durability;
-        float blocked = foe.Health.Damage(25f, P);
-        float sameSide = beside.Health.Damage(25f, P);
-        bool gate = placed && blocked == 0f && foe.Health.Current == foeHp && first.Durability < dura - 10f
-                    && sameSide > 0f && beside.Health.Current < sideHp;
-        var oldId = first.GetInstanceId();
-        Input.ActionRelease(InputActions.HandLeft);
-        c.AbortCast();
-        ReleaseAll();
-        await Frames(2);
-        await HoldDual(100);
-        var second = AquaWall.ForOwner(P);
-        bool replaced = second != null && !GodotObject.IsInstanceValid(first) && second.GetInstanceId() != oldId && AquaWall.All.Count(w => w.Caster == P) == 1;
-        Input.ActionRelease(InputActions.HandLeft);
-        ReleaseAll();
-        LiveTuning.Set("aqua.wall_life", 0.4f, "test");
-        LiveTuning.Set("aqua.wall_durability", 10f, "test");
-        await HoldDual(100);
-        var brief = AquaWall.ForOwner(P);
-        if (brief != null)
-        {
-            var face = -brief.GlobalBasis.Z; face.Y = 0f; face = face.LengthSquared() < 0.0001f ? ahead : face.Normalized();
-            foe.GlobalPosition = brief.GlobalPosition + face * 1.6f + new Vector3(0f, -brief.Height * 0.5f, 0f);
-            await Frames(2);
-        }
-        float brokeHp = foe.Health.Current;
-        float brokeDura = brief != null && GodotObject.IsInstanceValid(brief) ? brief.Durability : -1f;
-        float broke = foe.Health.Damage(30f, P);
-        bool spent = brief == null || !GodotObject.IsInstanceValid(brief) || brief.Broken;
-        bool noLeak = broke == 0f && Mathf.IsEqualApprox(foe.Health.Current, brokeHp, 0.01f);
-        await Frames(40);
-        bool expired = AquaWall.ForOwner(P) == null;
-        float after = foe.Health.Damage(15f, P);
-        LiveTuning.Set("aqua.wall_life", Constants.AquaWallLife, "test");
-        LiveTuning.Set("aqua.wall_durability", Constants.AquaWallDurability, "test");
-        foreach (var w in AquaWall.All.ToArray()) if (GodotObject.IsInstanceValid(w)) w.QueueFree();
-        nearAlly.QueueFree(); farAlly.QueueFree(); wet.QueueFree(); foe.QueueFree(); beside.QueueFree();
-        Check(gate && replaced && spent && noLeak && expired && after > 0f,
-            "v7.3 The water wall sits ahead of the aim, blocks a hit that crosses it, lets a same-side hit through, replaces itself on recast, breaks when its durability is spent, and expires",
-            $"placed={placed} block={blocked:0} side={sameSide:0} replaced={replaced} dura={brokeDura:0} break={spent}/{noLeak} expired={expired} later={after:0}", "powers");
+        Check(noShot && held && early,
+            "v7.4 Aqua single releases no projectile. A short dual light holds a shield on you and sends nothing when let go",
+            $"shot={noShot} held={held} early={early} name={c.LastComboName} msg={c.LastMessage} casts={c.CastsFired}/{casts}", "powers");
     }
 
     async Task HoldDual(int frames)

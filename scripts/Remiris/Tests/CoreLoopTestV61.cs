@@ -98,7 +98,7 @@ public partial class CoreLoopTest
         Input.ActionRelease(InputActions.HandLeft);
         await Frames(Mathf.CeilToInt(Constants.CastTapWindow * 60f) + 6);
         var last = Remiris.Skills.ComboGlyphs.LastFired;
-        bool noPlasma = P.Caster.LastComboName == "Volt arc" && P.Caster.LastSyncHeldPower == Polarity.Electrostatic
+        bool noPlasma = P.Caster.LastComboName == "Magnetic control" && P.Caster.LastSyncHeldPower == Polarity.Electrostatic
                         && last?.Id != "plasma_burst" && !P.Hud.ReactionPopup.Visible
                         && !Remiris.Skills.ComboGlyphs.Log.Any(l => l.StartsWith("Plasma burst"));
         Input.ActionRelease(InputActions.HandRight);

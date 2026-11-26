@@ -27,6 +27,8 @@ public partial class BodyTemperature : Node
 
     public void Setup(Node3D body, StaminaComponent stamina, EmbodiedRemiris embodied) { _body = body; _stamina = stamina; _embodied = embodied; }
     public void Set(float v) => Value = Mathf.Clamp(v, Constants.BodyTempMin, Constants.BodyTempMax);
+    public void Heat(float d, float rate) => Value = Mathf.MoveToward(Value, Constants.BodyTempMax, rate * d);
+    public void Cool(float d, float rate) => Value = Mathf.MoveToward(Value, Constants.BodyTempMin, rate * d);
 
     public string Status => Cold ? "COLD - slowed" : Hot ? "HOT - stamina drain" : "neutral";
 
@@ -39,6 +41,8 @@ public partial class BodyTemperature : Node
         float target = Zone?.Target ?? Constants.BodyTempNeutral;
         float rate = Zone != null ? Constants.BodyTempZoneRate : Constants.BodyTempDriftRate;
         Value = Mathf.MoveToward(Value, target, rate * d);
+        if (FrostMist.Containing(_body.GlobalPosition) != null)
+            Value = Mathf.MoveToward(Value, Constants.BodyTempMin, Constants.BodyTempZoneRate * d);
         Warming = _embodied != null && _embodied.HeatAura;
         if (Warming && Value < Constants.BodyTempNeutral + 1f) Value = Mathf.Min(Constants.BodyTempNeutral + 1f, Value + LiveTuning.HeatAuraWarmRate * d);
         if (Hot) _stamina?.Drain(Constants.HeatStaminaDrain * d);

@@ -17,7 +17,20 @@ namespace Remiris.Field;
 public partial class RemirisEnergy : Node
 {
     public float Energy { get; private set; } = Constants.EnergyMax;
-    public float MaxEnergy => LiveTuning.EnergyMax;
+    /// <summary>No Ramiris crystal: the tuned energy max (baseline 100). A Ramiris crystal replaces that with its capacity.</summary>
+    public float MaxEnergy
+    {
+        get
+        {
+            var mag = GetParent()?.GetNodeOrNull<Remiris.Inventory.InventoryComponent>("InventoryComponent")?.EquippedMagazine;
+            if (mag?.Def == null || !mag.Def.Ramiris) return LiveTuning.EnergyMax;
+            bool child = mag.Def.Id == Remiris.Items.ItemDatabase.RamirisChild;
+            return LiveTuning.Get(child ? "crystal.ramiris_child" : "crystal.ramiris_max",
+                child ? Constants.RamirisChildCapacity : Constants.RamirisMaxCapacity);
+        }
+    }
+
+    public void ClampToMax() { if (Energy > MaxEnergy) Energy = MaxEnergy; }
 
     public bool MagazineInstalled { get; private set; } = true;
     public Polarity MagazinePolarity { get; private set; } = Polarity.Kinetic;
@@ -43,12 +56,22 @@ public partial class RemirisEnergy : Node
 
     /// <summary>v5: each hand can hold a different element, so a cast spends from that element's magazine in the rack
     /// (the installed one is the right hand's, shown on the HUD). Same failure rules as v4.</summary>
+    /// <summary>Casts spend this multiple of the baseline cost. At a pool of 100 it is 1, so today's numbers stay.</summary>
+    public float PoolScale => MaxEnergy / Constants.EnergyMax;
+    public float PoolCost(float baseCost) => baseCost * PoolScale;
+    bool RamirisCrystalEquipped()
+    {
+        var mag = GetParent()?.GetNodeOrNull<Remiris.Inventory.InventoryComponent>("InventoryComponent")?.EquippedMagazine;
+        return mag?.Def != null && mag.Def.Ramiris;
+    }
+
     public bool CanSpend(Polarity p, float cost)
     {
         if (DebugSettings.UnlimitedPowers) { LastFail = ""; return true; }
         if (!MagazineInstalled) { LastFail = "No crystal magazine installed (E)"; return false; }
-        if (RackCharge(p) < cost) { LastFail = $"{Elements.Name(p)} magazine empty - press E to install a fresh one"; return false; }
-        if (Energy < cost) { LastFail = "Not enough Remiris energy"; return false; }
+        if (!RamirisCrystalEquipped() && RackCharge(p) < cost) { LastFail = $"{Elements.Name(p)} magazine empty - press E to install a fresh one"; return false; }
+        float pool = PoolCost(cost);
+        if (Energy < pool) { LastFail = RamirisCrystalEquipped() ? $"Not enough Ramiris. Pool {Energy:0}/{MaxEnergy:0}, this cast needs {pool:0}." : "Not enough Remiris energy"; return false; }
         LastFail = "";
         return true;
     }
@@ -57,8 +80,11 @@ public partial class RemirisEnergy : Node
     {
         if (!CanSpend(p, cost)) return false;
         if (DebugSettings.UnlimitedPowers) return true;   // F2: no energy / magazine cost
-        if (p == MagazinePolarity) MagazineCharge -= cost; else _rack[p] = RackCharge(p) - cost;
-        Energy -= cost;
+        if (!RamirisCrystalEquipped())
+        {
+            if (p == MagazinePolarity) MagazineCharge -= cost; else _rack[p] = RackCharge(p) - cost;
+        }
+        Energy -= PoolCost(cost);
         return true;
     }
 
@@ -67,12 +93,17 @@ public partial class RemirisEnergy : Node
     {
         if (DebugSettings.UnlimitedPowers) { LastFail = ""; return true; }
         if (!MagazineInstalled) { LastFail = "No crystal magazine installed (E)"; return false; }
-        if (RackCharge(a) < ca) { LastFail = $"{Elements.Name(a)} magazine empty - press E to install a fresh one"; return false; }
-        if (RackCharge(b) < cb) { LastFail = $"{Elements.Name(b)} magazine empty - press E to install a fresh one"; return false; }
-        if (Energy < ca + cb) { LastFail = "Not enough Remiris energy"; return false; }
-        if (a == MagazinePolarity) MagazineCharge -= ca; else _rack[a] = RackCharge(a) - ca;
-        if (b == MagazinePolarity) MagazineCharge -= cb; else _rack[b] = RackCharge(b) - cb;
-        Energy -= ca + cb;
+        bool ramiris = RamirisCrystalEquipped();
+        if (!ramiris && RackCharge(a) < ca) { LastFail = $"{Elements.Name(a)} magazine empty - press E to install a fresh one"; return false; }
+        if (!ramiris && RackCharge(b) < cb) { LastFail = $"{Elements.Name(b)} magazine empty - press E to install a fresh one"; return false; }
+        float pool = PoolCost(ca + cb);
+        if (Energy < pool) { LastFail = ramiris ? $"Not enough Ramiris. Pool {Energy:0}/{MaxEnergy:0}, this cast needs {pool:0}." : "Not enough Remiris energy"; return false; }
+        if (!ramiris)
+        {
+            if (a == MagazinePolarity) MagazineCharge -= ca; else _rack[a] = RackCharge(a) - ca;
+            if (b == MagazinePolarity) MagazineCharge -= cb; else _rack[b] = RackCharge(b) - cb;
+        }
+        Energy -= pool;
         LastFail = "";
         return true;
     }
@@ -80,8 +111,9 @@ public partial class RemirisEnergy : Node
     public bool TrySpendEnergy(float cost)
     {
         if (DebugSettings.UnlimitedPowers) return true;
-        if (Energy < cost) { LastFail = "Not enough Remiris energy"; return false; }
-        Energy -= cost;
+        float pool = PoolCost(cost);
+        if (Energy < pool) { LastFail = "Not enough Remiris energy"; return false; }
+        Energy -= pool;
         return true;
     }
 
@@ -113,18 +145,31 @@ public partial class RemirisEnergy : Node
         {
             MagazineInstalled = true;
             MagazineCharge = Constants.MagazineCapacity;
-            LastFail = "";
-            return true;
+        RefillPoolFromMagazine();
+        LastFail = "";
+        Remiris.Debugging.SessionLog.Reload(true, MagazinePolarity.ToString());
+        return true;
         }
-        if (SpareMagazines <= 0) { LastFail = "No spare magazines"; return false; }
+        if (SpareMagazines <= 0) { LastFail = "No spare magazines"; Remiris.Debugging.SessionLog.Reload(false, MagazinePolarity.ToString()); return false; }
         SpareMagazines--;
         MagazineInstalled = true;
         MagazineCharge = Constants.MagazineCapacity;
+        RefillPoolFromMagazine();
+        Remiris.Debugging.SessionLog.Reload(true, MagazinePolarity.ToString());
         return true;
     }
 
     /// <summary>Consumable refill (echo vial — PROTOTYPE effect).</summary>
     public void Restore(float amount) => Energy = Mathf.Min(MaxEnergy, Energy + amount);
+
+    /// <summary>A spare magazine quickly restores a percent of the Ramiris pool. Only while a Ramiris crystal sets that pool.
+    /// With no crystal, install still only refreshes the element magazine, which is the baseline.</summary>
+    void RefillPoolFromMagazine()
+    {
+        if (!RamirisCrystalEquipped()) return;
+        float pct = LiveTuning.Get("ramiris.magazine_refill_percent", Constants.RamirisMagazineRefillPercent);
+        Energy = Mathf.Min(MaxEnergy, Energy + MaxEnergy * (pct / 100f));
+    }
 
     public void DebugRefill()
     {
@@ -156,7 +201,8 @@ public partial class RemirisEnergy : Node
     public override void _PhysicsProcess(double delta)
     {
         float d = (float)delta;
-        Energy = Mathf.Min(MaxEnergy, Energy + LiveTuning.EnergyRegen * d);
+        float pct = LiveTuning.Get("ramiris.regen_percent", Constants.RamirisRegenPercent);
+        Energy = Mathf.Min(MaxEnergy, Energy + MaxEnergy * (pct / 100f) * d);
         if (State == OverloadState.Exploding)
         {
             _explodingHold -= d;
@@ -224,4 +270,20 @@ public partial class RemirisEnergy : Node
         GD.Print("[RemirisEnergy] OVERLOAD EXPLODING - field dumped into local volume");
         OnOverloadDump?.Invoke();
     }
+}
+
+/// <summary>How large a Ramiris pool a power needs. The crystal sets the pool. It does not grant the power.</summary>
+public static class RamirisPools
+{
+    public static float Required(string abilityId) => abilityId switch
+    {
+        "ice_frost" => LiveTuning.Get("pool.req.ice_frost", 0f),
+        "fire_ignite" => LiveTuning.Get("pool.req.fire_ignite", Constants.PoolReqIgnite),
+        "elec_shock" => LiveTuning.Get("pool.req.elec_shock", 0f),
+        "light_mend" => LiveTuning.Get("pool.req.light_mend", 0f),
+        "grav_well" => LiveTuning.Get("pool.req.grav_well", Constants.PoolReqWell),
+        "res_repel" => LiveTuning.Get("pool.req.res_repel", Constants.PoolReqRepel),
+        "aqua_douse" => LiveTuning.Get("pool.req.aqua_douse", 0f),
+        _ => 0f,
+    };
 }

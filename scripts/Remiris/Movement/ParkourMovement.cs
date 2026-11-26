@@ -1,5 +1,6 @@
 using Godot;
 using Remiris.Core;
+using Remiris.Debugging;
 using Remiris.Shared;
 using Remiris.Tuning;
 
@@ -94,6 +95,11 @@ public partial class ParkourMovement : Node
     public float LastCatchTopAbove { get; private set; }
     public bool JumpBoosting => _holdActive && _holdT > Constants.JumpTapWindow;
     public int BoostedJumps { get; private set; }
+    public int BufferedJumps { get; private set; }
+    public int CoyoteJumps { get; private set; }
+    public int DoubleJumps { get; private set; }
+    public int Landings { get; private set; }
+    public int AirJumpsLeft => _airJumpsLeft;
 
     // Telemetry (HUD + tests)
     public float WallRunTimeLeft { get; private set; }
@@ -110,7 +116,7 @@ public partial class ParkourMovement : Node
     public bool ParkourLocked;
     /// <summary>v5.5: when set, crouch only starts while this returns true (child: only inside a hide spot).</summary>
     public System.Func<bool> CrouchGate;
-    /// <summary>v5.5: moving cancels a crouch (no crouch-walking / crouch-sneak) unless the head is blocked (crawl out).</summary>
+    /// <summary>Moving used to cancel a crouch. Reversed by Oriid direct, Nov 14, 2026. Crouch-sneak is allowed.</summary>
     public bool MoveCancelsCrouch;
     public float CapHeight { get; private set; } = Constants.CapsuleHeight;
     /// <summary>v5.7: the live collider height (lower while crouched / prone).</summary>
@@ -146,6 +152,7 @@ public partial class ParkourMovement : Node
         }
         if (_visual != null) _visual.Scale = Vector3.One * VisualBase;
         if (on) { IsRunningUp = false; IsClimbing = false; if (State == MoveState.WallRun) EndWallRun(); }
+        if (on && !LiveTuning.JumpDoubleKidEnabled) _airJumpsLeft = 0;
     }
     /// <summary>v5.5: stand up regardless of the head check (a Thrall drags the child out of a hide spot).</summary>
     public void ForceStand()
@@ -163,11 +170,16 @@ public partial class ParkourMovement : Node
     CapsuleShape3D _capsule;
     Node3D _visual;
     float _coyote, _wallRunCooldown, _mantleT;
+    Vector3 _carry;
     Vector3 _wallNormal, _lastWallNormal, _mantleFrom, _mantleTo;
     bool _touchedFloorSinceWallRun = true;
     // v5.1
     bool _holdActive, _holdCounted;
     float _holdT, _controlLock, _wallTouchT = 99f, _runUpStartY;
+    float _jumpBuffer;
+    int _airJumpsLeft;
+    bool _kidCeilingOn, _leftGround;
+    float _kidCeilingY;
     Vector3 _wallTouchN;
     bool _touchedFloorSinceKick = true;
     // v5.7 wall catch
@@ -186,9 +198,12 @@ public partial class ParkourMovement : Node
         _body.FloorSnapLength = 0.25f;
     }
 
-    public void Teleport(Vector3 feet, float yaw, Vector3? velocity = null)
+    public void Teleport(Vector3 feet, float yaw, Vector3? velocity = null, string cause = "shift")
     {
+        var from = _body != null ? _body.GlobalPosition : feet;
+        Remiris.Debugging.SessionLog.Teleport(from, feet, cause);
         IsClimbing = false; IsRunningUp = false; _holdActive = false; _controlLock = 0f; _wallTouchT = 99f; _touchedFloorSinceKick = true; _touchedFloorSinceCatch = true;
+        _jumpBuffer = 0f; _kidCeilingOn = false; _leftGround = true; _airJumpsLeft = AirJumpBudget();
         SprintLatch.Reset(); SprintBlend = 0f;
         _body.GlobalPosition = feet;
         _body.Rotation = new Vector3(0, yaw, 0);
@@ -199,6 +214,7 @@ public partial class ParkourMovement : Node
 
     public void Tick(float d, MoveInput input)
     {
+        if (Remiris.Combat.HitStop.Left > 0f) { Remiris.Combat.HitStop.Tick(d); return; }
         if (State == MoveState.Mantle) { UpdateMantle(d); return; }
         if (State == MoveState.WallCatch) { UpdateCatch(d, input); return; }
         if (State == MoveState.WallStick) { UpdateStick(d, input); return; }
@@ -209,10 +225,16 @@ public partial class ParkourMovement : Node
         _controlLock = Mathf.Max(0f, _controlLock - d);
         if (onFloor) { _stickLastN = Vector3.Zero; }
         if (!onFloor) _airHoriz = new Vector3(vel.X, 0f, vel.Z).Length() > 0.1f ? new Vector3(vel.X, 0f, vel.Z) : _airHoriz; else _airHoriz = new Vector3(vel.X, 0f, vel.Z);
-        if (onFloor) { _floorY = _body.GlobalPosition.Y; _coyote = Constants.CoyoteTime; _touchedFloorSinceWallRun = true; _touchedFloorSinceKick = true; _touchedFloorSinceCatch = true; }
-        else _coyote -= d;
+        if (onFloor)
+        {
+            if (_leftGround) { _leftGround = false; Landings++; _kidCeilingOn = false; Dbg.Log("jump.land", $"{_body.GlobalPosition.Y:0.00}"); }
+            _floorY = _body.GlobalPosition.Y; _coyote = LiveTuning.CoyoteTime; _touchedFloorSinceWallRun = true; _touchedFloorSinceKick = true; _touchedFloorSinceCatch = true;
+            _airJumpsLeft = AirJumpBudget();
+        }
+        else { _coyote -= d; _leftGround = true; }
+        _jumpBuffer = Mathf.Max(0f, _jumpBuffer - d);
 
-        // v5.5 crouch rules: the gate (child: inside a hide spot) and "moving cancels it" (no crouch-sneak)
+        // Crouch gate is off for the child. Reversed by Oriid direct, Nov 14, 2026.
         bool wantDuck = input.Duck;
         if (!input.Duck) _crouchCancelled = false;
         if (wantDuck && !IsCrouching && (_crouchCancelled || (CrouchGate != null && !CrouchGate()))) { if (!_crouchCancelled) CrouchRefused++; wantDuck = false; _crouchCancelled = true; }
@@ -243,7 +265,7 @@ public partial class ParkourMovement : Node
         bool canSprint = SprintAllowed && !IsCrouching && forward;
         SprintBlend = SprintLatch.Tick(GameSettings.SprintMode, input.Sprint, canSprint, d, Constants.SprintReleaseGrace, Constants.SprintEaseTime);
         IsSprinting = SprintBlend >= 0.999f && canSprint;
-        float baseSpeed = IsProne ? LiveTuning.WalkSpeed * Constants.ProneSpeedFactor
+        float baseSpeed = IsProne ? LiveTuning.WalkSpeed * LiveTuning.Get("move.prone_speed_factor", Constants.ProneSpeedFactor)
             : IsCrouching ? LiveTuning.WalkSpeed * LiveTuning.CrouchSpeedFactor
             : input.Walk ? LiveTuning.WalkSpeed
             : LiveTuning.RunSpeed;
@@ -260,10 +282,10 @@ public partial class ParkourMovement : Node
         if (_holdActive)
         {
             _holdT += d;
-            if (!input.JumpHeld || vel.Y <= 0f || _holdT >= Constants.JumpHoldMax) _holdActive = false;
+            if (!input.JumpHeld || vel.Y <= 0f || _holdT >= LiveTuning.Get("jump.hold_max", Constants.JumpHoldMax)) _holdActive = false;
             else if (_holdT > Constants.JumpTapWindow && !_holdCounted) { _holdCounted = true; BoostedJumps++; }
         }
-        float jumpGravity = _holdActive && _holdT > Constants.JumpTapWindow ? Constants.JumpHoldGravityScale : 1f;
+        float jumpGravity = _holdActive && _holdT > Constants.JumpTapWindow ? LiveTuning.HoldGravityScale : 1f;
 
         // v5.1 wall contact memory for wall kicks (any direction, airborne only)
         if (!onFloor && State != MoveState.WallRun && FindKickWall(out var kn)) { _wallTouchN = kn; _wallTouchT = 0f; }
@@ -330,6 +352,12 @@ public partial class ParkourMovement : Node
             }
             float y0 = _body.GlobalPosition.Y;
             vel = -cn * 0.8f + Vector3.Up * ClimbSpeed(speed);
+            float cap = LiveTuning.Get("wallrun.vertical_height_cap", 0f);
+            if (cap > 0.05f)
+            {
+                float room = _floorY + cap - y0;
+                vel.Y = room <= 0f ? Mathf.Min(vel.Y, 0f) : Mathf.Min(vel.Y, room / Mathf.Max(d, 0.001f));
+            }
             if (input.JumpPressed)
             {
                 vel = cn * Constants.WallJumpPush + Vector3.Up * LiveTuning.JumpSpeed * Constants.WallJumpUpFactor * JumpMultiplier;
@@ -380,6 +408,8 @@ public partial class ParkourMovement : Node
             }
         }
 
+        if (onFloor && PushOffNoLanding(ref vel)) { Apply(vel); return; }
+
         // Ground / air locomotion
         // v5.7 feel pass: separate accel / decel / turn on the ground (was one GroundAccel for everything)
         float accel = LiveTuning.AirAccel;
@@ -388,27 +418,40 @@ public partial class ParkourMovement : Node
             var target = wish * speed;
             bool stopping = target.LengthSquared() < 0.01f || target.LengthSquared() < horiz.LengthSquared() - 0.01f;
             bool turning = !stopping && horiz.LengthSquared() > 1f && horiz.Normalized().Dot(wish.Normalized()) < Constants.GroundTurnDot;
-            accel = turning ? Constants.GroundTurnAccel : stopping ? Constants.GroundDecel : Constants.GroundAccel;
+            accel = turning ? LiveTuning.TurnAccel
+                : stopping ? LiveTuning.Get("move.ground_decel", Constants.GroundDecel)
+                : LiveTuning.Get("move.ground_accel", Constants.GroundAccel);
         }
         if ((onFloor || wish.LengthSquared() > 0.01f) && (onFloor || _controlLock <= 0f))
             horiz = horiz.MoveToward(wish * speed, accel * d);
         vel.X = horiz.X; vel.Z = horiz.Z;
-        if (!onFloor) vel.Y -= Constants.Gravity * GravityMultiplier * jumpGravity * d;
+        if (!onFloor) vel.Y -= FallGravity(vel.Y, jumpGravity) * d;
+        if (!onFloor && vel.Y < -LiveTuning.JumpFallSpeedCap) vel.Y = -LiveTuning.JumpFallSpeedCap;
 
-        if (input.JumpPressed)
+        bool jumpEdge = input.JumpPressed;
+        bool fromBuffer = _jumpBuffer > 0f && onFloor && !jumpEdge;
+        if (jumpEdge) Dbg.Log("jump.press", $"{_body.GlobalPosition.Y:0.00}");
+        if (jumpEdge || fromBuffer)
         {
-            if (TryStartMantle()) return;            // Jump = jump / mantle / wall exit (IMPLEMENTATION.md)
-            if (!ParkourLocked && !onFloor && _coyote <= 0f && forward && TryStartCatch(fwdFlat)) return;   // v5.7 vault catch
-            if (!ParkourLocked && TryStartRunUp(fwdFlat, onFloor)) return;
+            if (jumpEdge && TryStartMantle()) return;            // Jump = jump / mantle / wall exit (IMPLEMENTATION.md)
+            if (jumpEdge && !ParkourLocked && !onFloor && _coyote <= 0f && forward && TryStartCatch(fwdFlat)) return;   // v5.7 vault catch
+            if (jumpEdge && !ParkourLocked && TryStartRunUp(fwdFlat, onFloor)) return;
             if (_coyote > 0f)
             {
                 if (IsCrouching) UpdateCrouch(false);
                 vel.Y = LiveTuning.JumpSpeed * JumpMultiplier;
+                Remiris.Combat.FeelTrace.Motion("jump");
                 _coyote = 0f;
+                _jumpBuffer = 0f;
                 JumpCount++;
                 StartHold();
+                ArmKidCeiling();
+                if (!onFloor) { CoyoteJumps++; Dbg.Log("jump.coyote", $"{_body.GlobalPosition.Y:0.00}"); }
+                if (fromBuffer) { BufferedJumps++; Dbg.Log("jump.buffered", $"{_body.GlobalPosition.Y:0.00}"); }
             }
-            else if (!ParkourLocked && TryWallKick(ref vel)) { Apply(vel); return; }
+            else if (jumpEdge && !ParkourLocked && TryWallKick(ref vel)) { _jumpBuffer = 0f; Apply(vel); return; }
+            else if (jumpEdge && TryDoubleJump(ref vel)) { }
+            else if (jumpEdge) _jumpBuffer = LiveTuning.JumpBufferTime;
         }
 
         if (!onFloor)
@@ -417,12 +460,82 @@ public partial class ParkourMovement : Node
             if (!ParkourLocked && input.JumpHeld && !IsRunningUp && TryStartStick()) return;   // v6.2.1 head-on wall stick
             if (!ParkourLocked && TryStartWallRun(ref vel, horiz, forward)) { Apply(vel); return; }
         }
+        ClampKidJump(ref vel, d);
         Apply(vel);
     }
 
     float ClimbSpeed(float speed) => NoWallSpeedLoss ? Mathf.Max(LiveTuning.WallClimbSpeed, speed) : LiveTuning.WallClimbSpeed;
 
+    bool PushOffNoLanding(ref Vector3 vel)
+    {
+        for (int i = 0; i < _body.GetSlideCollisionCount(); i++)
+        {
+            var col = _body.GetSlideCollision(i);
+            if (col.GetNormal().Y < 0.55f) continue;
+            if (col.GetCollider() is not Node node || !WallRunSurface.Has(node, WallRunSurface.NoLanding)) continue;
+            var away = _body.GlobalPosition;
+            if (node is Node3D body) away -= body.GlobalPosition;
+            away.Y = 0f;
+            if (away.LengthSquared() < 0.01f) away = Vector3.Right;
+            away = away.Normalized();
+            vel.X = away.X * 8f;
+            vel.Z = away.Z * 8f;
+            vel.Y = 3f;
+            return true;
+        }
+        return false;
+    }
+
     void StartHold() { _holdActive = true; _holdT = 0f; _holdCounted = false; }
+
+    int AirJumpBudget()
+    {
+        if (!LiveTuning.JumpDoubleEnabled) return 0;
+        if (ChildBody && !LiveTuning.JumpDoubleKidEnabled) return 0;
+        return LiveTuning.JumpDoubleCount;
+    }
+
+    float FallGravity(float verticalSpeed, float jumpGravity)
+    {
+        float g = Constants.Gravity * GravityMultiplier * jumpGravity;
+        // A normal jump lands near 10 m/s. Extra gravity starts past that, while still well above the floor,
+        // so existing jumps keep their old arc. A long fall still comes down harder, then the speed cap holds it.
+        if (verticalSpeed < -10f && _body.GlobalPosition.Y > _floorY + 1.5f && jumpGravity >= 0.999f)
+            g *= LiveTuning.JumpFallGravityMult;
+        return g;
+    }
+
+    void ArmKidCeiling()
+    {
+        if (!ChildBody) return;
+        _kidCeilingOn = true;
+        _kidCeilingY = _body.GlobalPosition.Y + LiveTuning.KidJumpHeight;
+    }
+
+    bool TryDoubleJump(ref Vector3 vel)
+    {
+        if (_airJumpsLeft <= 0 || _coyote > 0f) return false;
+        if (IsCrouching) UpdateCrouch(false);
+        vel.Y = LiveTuning.JumpSpeed * JumpMultiplier * LiveTuning.JumpDoubleVelocityMult;
+        _coyote = 0f;
+        _jumpBuffer = 0f;
+        _airJumpsLeft = Mathf.Max(0, _airJumpsLeft - 1);
+        JumpCount++;
+        DoubleJumps++;
+        StartHold();
+        if (ChildBody && !_kidCeilingOn) ArmKidCeiling();
+        Dbg.Log("jump.double", $"{_body.GlobalPosition.Y:0.00}");
+        return true;
+    }
+
+    void ClampKidJump(ref Vector3 vel, float d)
+    {
+        if (!_kidCeilingOn || !ChildBody || vel.Y <= 0f) return;
+        float y = _body.GlobalPosition.Y;
+        float step = Mathf.Max(0.0001f, d);
+        if (y >= _kidCeilingY) vel.Y = 0f;
+        else if (y + vel.Y * step > _kidCeilingY) vel.Y = (_kidCeilingY - y) / step;
+    }
 
     // ---------- v5.1 wall kick ----------
     /// <summary>Nearest wall within reach in any of 8 horizontal directions (chest and knee height).</summary>
@@ -698,7 +811,7 @@ public partial class ParkourMovement : Node
         if (!CastWall(right, out n) && !CastWall(-right, out n)) return false;
         if (!_touchedFloorSinceWallRun && n.Dot(_lastWallNormal) > 0.9f) return false; // no re-grab of the same wall mid-air
         // must be running roughly along the wall, not into it
-        if (Mathf.Abs(horiz.Normalized().Dot(n)) > 0.6f) return false;
+        if (!WallRunSurface.AngleOk(horiz.Normalized().Dot(n), LiveTuning.Get("move.wall_forgive", Constants.WallForgive))) return false;
         State = MoveState.WallRun;
         WallRunTimeLeft = Constants.WallRunDuration;
         WallRunCount++;
@@ -732,10 +845,19 @@ public partial class ParkourMovement : Node
         normal = Vector3.Zero;
         var from = _body.GlobalPosition + Vector3.Up * 1.0f;
         var hit = Ray(from, from + dir * (CapRadius + 0.55f));
-        if (hit.Count == 0) return false;
+        if (hit.Count == 0 || !SurfaceOk(hit)) return false;
         normal = (Vector3)hit["normal"];
         return Mathf.Abs(normal.Y) < 0.3f;
     }
+
+    static bool SurfaceOk(Godot.Collections.Dictionary hit)
+    {
+        var body = hit.ContainsKey("collider") ? hit["collider"].AsGodotObject() as Node : null;
+        return WallRunSurface.Allows(body);
+    }
+
+    /// <summary>Adult fraction of entry speed kept through a mantle. The kid is forced to 0.</summary>
+    public float CarryFraction => ChildBody ? 0f : Mathf.Clamp(LiveTuning.MomentumCarry, 0f, 1f);
 
     // ---------- Mantle ----------
     bool TryStartMantle()
@@ -756,14 +878,25 @@ public partial class ParkourMovement : Node
         // v5.5 child: the ledge is measured from the ground it last stood on, so a jump can't stretch the reach
         float baseY = ChildBody ? Mathf.Min(feet.Y, _floorY) : feet.Y;
         if (ChildBody && feet.Y - _floorY > MantleReach) baseY = feet.Y - 0.01f;   // fell / stepped off something higher
-        probe.Y = baseY + MantleReach + 0.05f;
+        float magnet = ChildBody ? 0f : LiveTuning.Get("move.ledge_magnet", Constants.LedgeMagnet);
+        probe.Y = baseY + MantleReach + magnet + 0.05f;
         if (probe.Y - feet.Y < 0.3f) return false;   // already above anything within reach of the ground
         var down = Ray(probe, probe - Vector3.Up * (probe.Y - feet.Y - 0.25f));
         if (down.Count == 0) return false;
         var top = (Vector3)down["position"];
         if (((Vector3)down["normal"]).Y < 0.7f) return false;
+        float reach = MantleReach + magnet;
         float rise = top.Y - baseY;
-        if (top.Y - feet.Y < 0.25f || rise > MantleReach) return false;
+        if (top.Y - feet.Y < 0.25f || rise > reach) return false;
+        // A tap's discrete arc sits a little above v^2/2g. Without a hold boost or a climb verb, that must not
+        // pull a 4 m top into the 1.63 m reach. Run-up, stick and wall-run still mantle from the body.
+        bool climbing = IsRunningUp || State is MoveState.WallStick or MoveState.WallRun or MoveState.WallCatch;
+        if (!climbing && !ChildBody && !_holdCounted)
+        {
+            float apex = LiveTuning.JumpSpeed * LiveTuning.JumpSpeed / (2f * Constants.Gravity);
+            // The magnet adds a short reach. It does not turn a tap into a 4 m mantle.
+            if (top.Y > _floorY + apex + MantleReach + 0.02f) return false;
+        }
         // clearance for the standing capsule on the ledge
         var q = new PhysicsShapeQueryParameters3D
         {
@@ -778,6 +911,8 @@ public partial class ParkourMovement : Node
         _mantleT = 0f;
         LastMantleRise = top.Y - feet.Y;
         State = MoveState.Mantle;
+        var flat = new Vector3(_body.Velocity.X, 0f, _body.Velocity.Z);
+        _carry = flat * CarryFraction;
         _body.Velocity = Vector3.Zero;
         MantleCount++;
         return true;
@@ -794,7 +929,8 @@ public partial class ParkourMovement : Node
         if (t >= 1f)
         {
             var fwd = -_body.GlobalBasis.Z; fwd.Y = 0;
-            _body.Velocity = fwd.Normalized() * 2f;
+            _body.Velocity = _carry.LengthSquared() > 1f ? _carry : fwd.Normalized() * 2f;
+            _carry = Vector3.Zero;
             State = MoveState.Grounded;
             _body.MoveAndSlide();
         }
@@ -805,9 +941,10 @@ public partial class ParkourMovement : Node
     {
         if (want && IsCrouching && prone != IsProne)
         {   // crouch <-> prone
-            if (!prone && Ray(_body.GlobalPosition + Vector3.Up * (Constants.ProneHeight - 0.1f), _body.GlobalPosition + Vector3.Up * (CrouchH + 0.05f)).Count > 0) return;
+            float proneH = LiveTuning.Get("move.prone_height", Constants.ProneHeight);
+            if (!prone && Ray(_body.GlobalPosition + Vector3.Up * (proneH - 0.1f), _body.GlobalPosition + Vector3.Up * (CrouchH + 0.05f)).Count > 0) return;
             IsProne = prone;
-            float hp = prone ? Mathf.Min(Constants.ProneHeight, CrouchH) : CrouchH;
+            float hp = prone ? Mathf.Min(proneH, CrouchH) : CrouchH;
             _capsule.Height = Mathf.Max(hp, _capsule.Radius * 2f + 0.01f);
             _shapeNode.Position = new Vector3(0, _capsule.Height * 0.5f, 0);
             if (_visual != null) _visual.Scale = new Vector3(VisualBase, VisualBase * hp / CapHeight, VisualBase);
@@ -821,7 +958,7 @@ public partial class ParkourMovement : Node
         }
         IsCrouching = want;
         IsProne = want && prone;
-        float h = want ? (IsProne ? Mathf.Min(Constants.ProneHeight, CrouchH) : CrouchH) : CapHeight;
+        float h = want ? (IsProne ? Mathf.Min(LiveTuning.Get("move.prone_height", Constants.ProneHeight), CrouchH) : CrouchH) : CapHeight;
         _capsule.Height = Mathf.Max(h, _capsule.Radius * 2f + 0.01f);
         _shapeNode.Position = new Vector3(0, h * 0.5f, 0);
         if (_visual != null) _visual.Scale = new Vector3(VisualBase, VisualBase * h / CapHeight, VisualBase);

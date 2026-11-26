@@ -70,6 +70,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     public Vector3 Forward => new(-Mathf.Sin(_yaw), 0, -Mathf.Cos(_yaw));
     public Vector3 Eye => GlobalPosition + Vector3.Up * (Def.Height * 0.85f);
     public bool Telegraphing => State == AiState.Windup;
+    public bool ConeDrawn => _cone != null && _cone.Visible;
     public float Yaw => _yaw;
 
     float _yaw, _t, _cooldown, _staggerT, _searchLook;
@@ -81,6 +82,8 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     StandardMaterial3D _mat, _coneMat;
     Label3D _label;
     MeshInstance3D _claw, _cone;
+    /// <summary>M4. A parry drops the weapon on the body. 0 is ready.</summary>
+    public float PostureShown => _claw == null ? 0f : _claw.Rotation.X;
     float _deathT = -1f;
     AiState _resume = AiState.Chase;
 
@@ -143,7 +146,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         AddChild(_claw);
         _coneMat = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
             AlbedoColor = new Color(1f, 0.85f, 0.3f, 0.10f), CullMode = BaseMaterial3D.CullModeEnum.Disabled, NoDepthTest = false };
-        _cone = new MeshInstance3D { Mesh = BuildCone(def), MaterialOverride = _coneMat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+        _cone = new MeshInstance3D { Name = "SightCone", Mesh = BuildCone(def), MaterialOverride = _coneMat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Visible = false };
         _cone.Position = Vector3.Up * 0.07f;
         AddChild(_cone);
         _label = new Label3D { FontSize = 44, OutlineSize = 10, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, NoDepthTest = true, Position = Vector3.Up * (def.Height + 0.7f) };
@@ -359,6 +362,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         {
             Alerts++; _alertCd = StealthTuning.HandlerAlertCooldown;
             Enter(AiState.Chase);
+            Remiris.Audio.AiSfx.Play(Remiris.Audio.AiSfx.Archetype(this), "alert");
             OnAlert?.Invoke(this, Sense.LastKnown);
         }
         float sp = Def.PatrolSpeed;
@@ -383,6 +387,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         if (Dormant || Blind || _frozenByDirector || Holding || State is AiState.Dead or AiState.Stunned or AiState.Windup or AiState.Strike or AiState.Recover) return false;
         Sense.LastKnown = p; Sense.HasLastKnown = true; Sense.Awareness = 1f; Sense.SinceSeen = 0f;
         Alerted++;
+        Remiris.Audio.AiSfx.Play(Remiris.Audio.AiSfx.Archetype(this), "alert");
         if (State != AiState.Chase) Enter(AiState.Chase);
         return true;
     }
@@ -410,7 +415,8 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
 
     public override void _Ready()
     {
-        Health.OnDeath += _ => Enter(AiState.Dead);
+        Health.OnDeath += _ => { Remiris.Audio.AiSfx.Play(Remiris.Audio.AiSfx.Archetype(this), "death"); Enter(AiState.Dead); };
+        Health.OnDamaged += (amt, _) => { if (amt > 0f && !Health.IsDead) Remiris.Audio.AiSfx.Play(Remiris.Audio.AiSfx.Archetype(this), "hurt"); };
         if (Kind == ThrallKind.Warden)
         {   // Defense stance takes reduced damage; taking damage drops it into Defense for a beat
             Health.IncomingMultiplier = WardenIncoming;   // v5.5: Defense also blocks quick casts (see EnemyAIV55)
@@ -451,7 +457,11 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
                 Sense.Awareness = Mathf.Max(Sense.Awareness, 0.5f); break;
             case AiState.Circle: _cooldown = _cooldown > 0f ? _cooldown : _rng.RandfRange(Def.CooldownMin, Def.CooldownMax) * 0.6f; _circleDir = _rng.Randf() < 0.5f ? -1 : 1; break;
             case AiState.Approach: _t = 2.0f; break;
-            case AiState.Windup: _t = Def.WindupTime; Windups++; break;
+            case AiState.Windup:
+                _t = Def.WindupTime; Windups++;
+                if (from != AiState.Windup && Kind == ThrallKind.PackHunter)
+                    Remiris.Audio.AiSfx.Play("pack", "tell");
+                break;
             case AiState.Strike: _t = Def.StrikeTime; _hitDone = false; Attacks++; break;
             case AiState.Recover: _t = Def.RecoverTime; _cooldown = _rng.RandfRange(Def.CooldownMin, Def.CooldownMax); break;
             case AiState.GiveUp: _wp = NearestWp(); Sense.Awareness = 0f; break;
@@ -496,6 +506,31 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
 
     // ------------------------------------------------------------------ brain
     public override void _PhysicsProcess(double delta)
+    {
+        if (Remiris.Shared.DebugSettings.AiOff)
+        {
+            _desired = Vector3.Zero;
+            _drive = true;
+            UpdateLook();
+            return;
+        }
+        if (Remiris.Shared.DebugSettings.AiIgnorePlayer && Sense != null)
+        {
+            Sense.Sees = false;
+            Sense.Awareness = 0f;
+            if (State is AiState.Chase or AiState.Approach or AiState.Circle or AiState.Windup or AiState.Strike)
+                Enter(AiState.Idle);
+        }
+        if (LiveBrain.Enabled && LiveBrain.TryOwn(this, (float)delta))
+        {
+            UpdateLook();
+            return;
+        }
+        LegacyPhysics(delta);
+    }
+
+    /// <summary>LEGACY decision path. ai.live_brain off uses only this. The live brain calls it when no yield, lapse, or leader order owns the frame.</summary>
+    void LegacyPhysics(double delta)
     {
         float d = (float)delta;
         StateTime += d;
@@ -929,12 +964,14 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
             _ => new Color(1f, 0.9f, 0.35f, 0.10f),
         };
         _coneMat.AlbedoColor = c;
-        _cone.Visible = State != AiState.Dead;
+        bool focus = Remiris.Shared.DebugSettings.AiFocusId == (ulong)GetInstanceId();
+        _cone.Visible = State != AiState.Dead && (Remiris.Shared.DebugSettings.AiCones || AiDebugOverlay.IsShown && focus);
         bool tele = State == AiState.Windup;
         _mat.EmissionEnabled = tele || State == AiState.Strike;
         _mat.Emission = new Color(1f, 0.1f, 0.05f);
         _mat.EmissionEnergyMultiplier = tele ? 1.5f + 1.5f * Mathf.Sin(StateTime * 25f) : 2.5f;
-        _claw.Rotation = new Vector3(State == AiState.Windup ? -1.1f : State == AiState.Strike || GuardSwingT > 0f ? 0.9f : 0f, 0, 0);
+        float dropped = State == AiState.Staggered || LiveBrain.Yielded(this) ? 1.15f : 0f;
+        _claw.Rotation = new Vector3(State == AiState.Windup ? -1.1f : State == AiState.Strike || GuardSwingT > 0f ? 0.9f : dropped, 0, 0);
         string icon = State switch
         {
             AiState.Suspicious => "?", AiState.Search => "??", AiState.Chase => "!", AiState.GiveUp => "...",
@@ -945,4 +982,20 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         _label.Modulate = c with { A = 1f };
         _label.Visible = Remiris.Shared.DebugSettings.DebugHud;   // v5.6: enemy name / state labels are debug HUD (F3)
     }
+
+    /// <summary>Live brain motor. Sets the wish the legacy integrator still applies.</summary>
+    public void BrainWish(Vector3 worldDir, float speed)
+    {
+        var dir = new Vector3(worldDir.X, 0f, worldDir.Z);
+        if (dir.LengthSquared() < 0.0001f) { _desired = Vector3.Zero; _drive = true; return; }
+        dir = dir.Normalized();
+        _desired = dir * speed;
+        _drive = true;
+        float want = Mathf.Atan2(-dir.X, -dir.Z);
+        _yaw += Mathf.Clamp(Mathf.Wrap(want - _yaw, -Mathf.Pi, Mathf.Pi), -0.2f, 0.2f);
+    }
+
+    public void BrainLook() => UpdateLook();
+
+    public void BrainUnleash() => Unleash();
 }

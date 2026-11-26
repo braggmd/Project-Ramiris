@@ -102,6 +102,7 @@ public partial class StanceCombat : Node
 
     /// <summary>v5.7 feel pass: swings started from the recovery cancel window / from the input buffer.</summary>
     public int RecoverCancels { get; private set; }
+    public int ChordCancels { get; private set; }
     public int BufferedSwings { get; private set; }
     float _bufferT;
     bool InCancelWindow => Phase == CombatPhase.Recover && _phaseTime >= _phaseLen * (1f - StanceProfiles.RecoverCancelFraction);
@@ -114,10 +115,39 @@ public partial class StanceCombat : Node
             if (InCancelWindow) { RecoverCancels++; return StartSwing(); }
             // pressed a moment early: buffer it until the cancel window opens
             float untilWindow = _phaseLen * (1f - StanceProfiles.RecoverCancelFraction) - _phaseTime;
-            if (untilWindow <= StanceProfiles.AttackBuffer) { _bufferT = StanceProfiles.AttackBuffer; return false; }
+            float buffer = LiveTuning.Get("combat.input_buffer", Constants.CombatInputBuffer);
+            if (untilWindow <= buffer) { _bufferT = buffer; return false; }
         }
         if (Phase != CombatPhase.Idle || SwitchLock > 0f) return false;
         return StartSwing();
+    }
+
+    /// <summary>S2. A two-hand chord during the opening of a windup cancels the swing and refunds its stamina. Active is not cancelled.</summary>
+    public float PhaseFraction => _phaseLen <= 0.0001f ? 0f : _phaseTime / _phaseLen;
+
+    /// <summary>S6b. Parry, block, or dodge in the first half of a windup drops the swing. The stamina stays spent.</summary>
+    public bool TryCancelWindupForDefence()
+    {
+        if (Phase != CombatPhase.Windup) return false;
+        if (PhaseFraction > LiveTuning.Get("combat.windup_cancel_frac", Constants.WindupCancelFrac)) return false;
+        Enter(CombatPhase.Idle, 0f);
+        DefenceCancels++;
+        return true;
+    }
+
+    public int DefenceCancels { get; private set; }
+
+    public bool TryCancelWindupForChord()
+    {
+        if (Phase != CombatPhase.Windup) return false;
+        float window = LiveTuning.Get("twohand.chord_window", Constants.TwoHandChordWindow);
+        if (_phaseTime > window) return false;
+        float cost = _swingProfile.StaminaCost;
+        _stamina?.Restore(cost);
+        Enter(CombatPhase.Idle, 0f);
+        ChordCancels++;
+        Say("Swing cancelled");
+        return true;
     }
 
     bool StartSwing()
@@ -132,6 +162,7 @@ public partial class StanceCombat : Node
         _watchdog = 0f;
         _hitThisSwing.Clear();
         SwingsStarted++;
+        FeelTrace.Motion("swing");
         OnSwing?.Invoke();
         Enter(CombatPhase.Windup, _swingTotal * StanceProfiles.WindupFraction);
         return true;
@@ -211,6 +242,12 @@ public partial class StanceCombat : Node
                 if (to.Length() > 0.3f && Mathf.RadToDeg(fwd.AngleTo(to.Normalized())) > _arcDeg * 0.5f) continue;   // outside the swing's arc
             }
             if (!_hitThisSwing.Add(n.GetInstanceId())) continue;
+            if (n is Node3D body)
+            {
+                var chest = _owner.GlobalPosition + Vector3.Up * 1.1f;
+                var theirs = body.GlobalPosition + Vector3.Up * 1.1f;
+                if (!MeleeStrike.Clear(_owner, chest, theirs, body)) continue;
+            }
             if (_swingDmgMult <= 0f)
             {   // v5.7 maul heavy under 15% charge: the swing connects but deals 0
                 MaulZeroHits++; LastMaulHitDamage = 0f;
@@ -343,6 +380,8 @@ public partial class StanceCombat : Node
     }
 
     public void CancelMaulCharge() { MaulCharging = false; MaulCharge = 0f; LightCharging = false; LightCharge = 0f; }
+    /// <summary>The trigger was taken by another chord. Do not release it into a swing.</summary>
+    public void DropTrigger() { _lightWasHeld = false; CancelMaulCharge(); }
 
     // ---------- v5.7 (Oriid): chargeable light (Loose triggers, Tight LT) ----------
     float _pendingLightMult = 1f;

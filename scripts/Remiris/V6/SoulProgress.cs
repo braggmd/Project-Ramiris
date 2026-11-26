@@ -1,0 +1,48 @@
+using System.Collections.Generic;
+using Remiris.Shared;
+
+namespace Remiris.Skills;
+
+/// <summary>
+/// B17 stub. Soul XP comes from skill use and from story-flag milestones.
+/// A milestone is not also quest XP. Attributes.SoulLevel stays the old attribute formula.
+/// </summary>
+public static class SoulProgress
+{
+    public static float Xp { get; private set; }
+    public static int Level => System.Math.Clamp(1 + (int)(Xp / Constants.SoulXpPerLevel), 1, 99);
+    static readonly HashSet<string> _fromFlags = new();
+
+    /// <summary>Flag id to soul XP. Not quest XP. Each flag pays once.</summary>
+    public static readonly Dictionary<string, float> Milestones = new()
+    {
+        ["katrina_saw_wade"] = 5f,
+        ["wade_saved_player"] = 5f,
+        ["prologue_path=citadel"] = 10f,
+    };
+
+    public static void NoteUse(float xp)
+    {
+        if (xp > 0f) Xp += xp;
+    }
+
+    public static void NoteFlag(string flag)
+    {
+        if (string.IsNullOrEmpty(flag) || !_fromFlags.Add(flag)) return;
+        if (Milestones.TryGetValue(flag, out float bonus)) Xp += bonus;
+    }
+
+    /// <summary>Quest XP. A flag that already paid as a milestone pays nothing here.</summary>
+    public static float GrantQuest(string id, float xp)
+    {
+        if (xp <= 0f || _fromFlags.Contains(id) || Milestones.ContainsKey(id)) return 0f;
+        Xp += xp;
+        return xp;
+    }
+
+    public static void Reset()
+    {
+        Xp = 0f;
+        _fromFlags.Clear();
+    }
+}

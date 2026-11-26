@@ -44,7 +44,7 @@ public partial class PolarityCaster
             AquaField.AquaWet(h); LastSoaked++;
             if (h.IsAlly) continue;
             var hp = HealthComponent.FindOn(h.Body);
-            if (hp != null && !hp.IsDead) { hp.Damage(Mathf.Lerp(LiveTuning.AquaDamageMin, LiveTuning.AquaDamageMax, c.Charge) * _pot, _owner); LastStruck.Add(h.Body); }
+            if (hp != null && !hp.IsDead) { hp.Damage(ScalePower(Mathf.Lerp(LiveTuning.AquaDamageMin, LiveTuning.AquaDamageMax, c.Charge) * _pot), _owner); LastStruck.Add(h.Body); }
             if (h.Body is RigidBody3D rb && !rb.Freeze) { rb.Sleeping = false; rb.ApplyCentralImpulse(c.Dir * Mathf.Lerp(LiveTuning.AquaPushMin, LiveTuning.AquaPushMax, c.Charge) * rb.Mass * 0.5f); }
         }
         LastMudMade = DirtPatch.SoakAt(at, r);
@@ -123,7 +123,7 @@ public partial class PolarityCaster
             struck.Add(next);
         }
         LastChainReach = maxReach;
-        float each = struck.Count > 0 ? total / struck.Count : 0f;
+        float each = ScalePower(struck.Count > 0 ? total / struck.Count : 0f);
         LastBoltEach = each; LastShockTotal = total;
         foreach (var s in struck)
         {
@@ -180,7 +180,7 @@ public partial class PolarityCaster
             bool isMain = h == c.Host;
             if (!isMain && Center(h).DistanceTo(at) > LiveTuning.LightningStrikeSplash) continue;
             var hp = HealthComponent.FindOn(h.Body);
-            float dmg = isMain ? main : main * LiveTuning.LightningStrikeSplashMult;
+            float dmg = ScalePower(isMain ? main : main * LiveTuning.LightningStrikeSplashMult);
             hp.Damage(dmg, _owner); h.Apply(StatusIds.Stunned);
             LastStruck.Add(h.Body); LastComboDamage[h.Body] = dmg;
         }
