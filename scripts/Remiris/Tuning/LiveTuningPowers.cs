@@ -305,6 +305,12 @@ public static partial class LiveTuning
         Add("yard.reach", "AI", "Yard reach", "m", Constants.YardReach, 0.5f, 4f, 0.1f, "PROTOTYPE.");
         Add("yard.damage", "AI", "Yard strike", "", Constants.YardDamage, 1f, 40f, 1f, "PROTOTYPE.");
         Add("yard.guard_mult", "AI", "Careful guard taken", "x", Constants.YardGuardMult, 0.05f, 1f, 0.05f, "PROTOTYPE.");
+        Add("feel.gap", "Feel", "Sprint jump gap", "m", Constants.FeelGap, 1f, 8f, 0.5f, "PROTOTYPE [GUESS].");
+        Add("feel.rail", "Feel", "Vault rail", "m", Constants.FeelRail, 0.5f, 2f, 0.5f, "PROTOTYPE [GUESS]. Waist.");
+        Add("feel.ledge", "Feel", "Mantle ledge", "m", Constants.FeelLedge, 0.5f, 2f, 0.5f, "PROTOTYPE [GUESS]. Chest.");
+        Add("feel.beam", "Feel", "Duck beam", "m", Constants.FeelBeam, 1f, 1.8f, 0.1f, "PROTOTYPE [GUESS]. Underside.");
+        Add("feel.wall_ledge", "Feel", "Wall-run shelf", "m", Constants.FeelWallLedge, 1f, 2.5f, 0.5f, "PROTOTYPE [GUESS].");
+        Add("feel.drop", "Feel", "Dummy pit drop", "m", Constants.FeelDrop, 1f, 6f, 0.5f, "PROTOTYPE [GUESS].");
     }
 
     static void RegisterCrouchSneak()

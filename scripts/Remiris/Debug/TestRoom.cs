@@ -72,6 +72,8 @@ public partial class TestRoom : Node3D
         Remiris.AI.YardActor.PlaceRoster(this, _player);
         if (GetNodeOrNull("ThermalBar") == null)
             ThermalBar.Spawn(this, new Vector3(6f, FloorTop + 0.4f, 4f));
+        if (GetNodeOrNull("DayOneDoor") == null)
+            DayOneDoor.Spawn(this, new Vector3(24f, FloorTop, 20f));
         if (!string.IsNullOrEmpty(CaptureShot))
             Callable.From(CaptureArrival).CallDeferred();
         if (System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--menu-boot") >= 0)

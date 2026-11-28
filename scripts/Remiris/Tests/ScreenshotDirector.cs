@@ -43,6 +43,7 @@ public partial class ScreenshotDirector : Node
         if (System.Array.IndexOf(args, "--volt") >= 0) { await VoltShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--stage-a") >= 0) { await StageAShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--ws0") >= 0) { await Ws0Shots(); GetTree().Quit(); return; }
+        if (System.Array.IndexOf(args, "--ws0b") >= 0) { await Ws0bShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--pyre-dph") >= 0) { await PyreDualShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--audit") >= 0) { await AuditShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--jump") >= 0) { await JumpShots(); GetTree().Quit(); return; }

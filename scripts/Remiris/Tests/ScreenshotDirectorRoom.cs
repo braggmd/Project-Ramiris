@@ -1001,6 +1001,53 @@ public partial class ScreenshotDirector
         GD.Print($"[stage-a] held={body.GlobalPosition} player={P.GlobalPosition} scorch={host.Stacks(StatusIds.Scorch)} burn={host.Has(StatusIds.Burn)}");
     }
 
+    async Task Ws0bShots()
+    {
+        Engine.PhysicsTicksPerSecond = 60;
+        Engine.MaxPhysicsStepsPerFrame = 1;
+        DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
+        _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
+        AddChild(_main);
+        P = _main.GetNode<PlayerController>("Player");
+        P.HelpVisible = false;
+        await Frames(6);
+        var door = DayOneDoor.Spawn(_main, P.GlobalPosition + new Vector3(3f, 0f, 2f));
+        door.Card.Open();
+        await Frames(2);
+        DisplayServer.WindowSetSize(new Vector2I(1280, 720));
+        GetWindow().Size = new Vector2I(1280, 720);
+        DirAccess.MakeDirRecursiveAbsolute("/opt/cursor/artifacts");
+        SaveShot("ws0b_door_card.png");
+        door.Card.Confirm();
+        await Frames(4);
+        var yard = FeelYard.Live;
+        void Frame(Vector3 at, Vector3 look)
+        {
+            P.Cam.Camera.GlobalPosition = at;
+            P.Cam.Camera.LookAt(look, Vector3.Up);
+        }
+        Frame(yard.GlobalPosition + new Vector3(18f, 14f, -8f), yard.GlobalPosition + new Vector3(0f, 0f, 16f));
+        await Frames(2);
+        SaveShot("ws0b_course.png");
+        for (int i = 0; i < yard.Starts.Length; i++)
+        {
+            var s = yard.Starts[i];
+            Frame(s + new Vector3(6f, 3f, -4f), s + Vector3.Up);
+            await Frames(1);
+            SaveShot("ws0b_beat_" + i + ".png");
+        }
+        Frame(yard.GlobalPosition + new Vector3(10f, 6f, 8f), yard.GlobalPosition + new Vector3(0f, 1f, 12f));
+        DisplayServer.WindowSetSize(new Vector2I(640, 720));
+        GetWindow().Size = new Vector2I(640, 720);
+        await Frames(2);
+        SaveShot("ws0b_yard_640x720.png");
+        DisplayServer.WindowSetSize(new Vector2I(1280, 360));
+        GetWindow().Size = new Vector2I(1280, 360);
+        await Frames(2);
+        SaveShot("ws0b_yard_1280x360.png");
+        GD.Print($"[ws0b] beats={yard.Starts.Length} dummy={yard.Dummy.GlobalPosition} gap={FeelYard.Gap}");
+    }
+
     async Task Ws0Shots()
     {
         Engine.PhysicsTicksPerSecond = 60;

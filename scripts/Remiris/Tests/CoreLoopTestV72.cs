@@ -604,6 +604,7 @@ public partial class CoreLoopTest
         await V74Volt();
         await V74StageA();
         await Ws0Tests();
+        await Ws0bTests();
         await V74CastClock();
         await V74Audit();
         await V74ResetCasts();

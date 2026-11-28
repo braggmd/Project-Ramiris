@@ -724,6 +724,13 @@ public static class Constants
     public const float ThrumShockPush = 16f;
     public const float ThrumShockDamage = 10f;
 
+    public const float FeelGap = 3f;                 // PROTOTYPE [GUESS] m. Sprint jump across the first beat.
+    public const float FeelRail = 1f;                // PROTOTYPE [GUESS] m. Waist-high rail for the run-up vault.
+    public const float FeelLedge = 1.5f;             // PROTOTYPE [GUESS] m. Chest-high mantle. Under the 1.63 m reach.
+    public const float FeelBeam = 1.5f;              // PROTOTYPE [GUESS] m. Underside of the duck beam. Between crouch and stand.
+    public const float FeelWallLedge = 2f;           // PROTOTYPE [GUESS] m. Wall-run shelf. Inside the 2.5 m catch.
+    public const float FeelDrop = 2.5f;              // PROTOTYPE [GUESS] m. Drop into the dummy pit.
+
     public const int SessionLogMaxBytes = 4000000;   // PROTOTYPE. One log part, then the next file.
     public const int SessionLogMaxParts = 4;         // PROTOTYPE. After this the log writes one capped line and stops.
     public const float SessionLogPerfSeconds = 1f;   // PROTOTYPE. Seconds between fps samples.
