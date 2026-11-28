@@ -115,7 +115,7 @@ public partial class RemirisHud
         // ---- debug HUD (F3)
         bool dbg = DebugSettings.DebugHud;
         _prologue.Visible = dbg;
-        if (_vitals != null) _vitals.Visible = dbg || !child;
+        if (_vitals != null && !_leftPanelHold) _vitals.Visible = dbg || !child;
         if (dbg && !_fps.Visible) { _fps.Visible = true; _fps.Text = $"{Engine.GetFramesPerSecond():0} FPS"; }
         // ---- the festival has no threat HUD
         if (fest) { Pips.Visible = false; if (_diffTag != null) _diffTag.Visible = false; }

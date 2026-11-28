@@ -1006,46 +1006,102 @@ public partial class ScreenshotDirector
         Engine.PhysicsTicksPerSecond = 60;
         Engine.MaxPhysicsStepsPerFrame = 1;
         DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
+        DisplayServer.WindowSetSize(new Vector2I(1280, 720));
+        GetWindow().Size = new Vector2I(1280, 720);
         _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
         AddChild(_main);
         P = _main.GetNode<PlayerController>("Player");
         P.HelpVisible = false;
         await Frames(6);
         var door = DayOneDoor.Spawn(_main, P.GlobalPosition + new Vector3(3f, 0f, 2f));
+        DirAccess.MakeDirRecursiveAbsolute("/opt/cursor/artifacts");
+        var shot = new Camera3D { Name = "Ws0bShot", Current = true, Fov = 42f, Far = 250f };
+        _main.AddChild(shot);
+        P.Hud.LeftPanelVisible = false;
+        shot.GlobalPosition = door.GlobalPosition + new Vector3(2.4f, 1.1f, 3.6f);
+        shot.LookAt(door.GlobalPosition + Vector3.Up * 0.2f, Vector3.Up);
+        await Frames(2);
+        SaveShot("ws0b_door_outline.png");
+        shot.Current = false;
+        P.Cam.Camera.MakeCurrent();
+        P.Hud.LeftPanelVisible = true;
         door.Card.Open();
         await Frames(2);
-        DisplayServer.WindowSetSize(new Vector2I(1280, 720));
-        GetWindow().Size = new Vector2I(1280, 720);
-        DirAccess.MakeDirRecursiveAbsolute("/opt/cursor/artifacts");
         SaveShot("ws0b_door_card.png");
         door.Card.Confirm();
-        await Frames(4);
+        await Frames(6);
         var yard = FeelYard.Live;
-        void Frame(Vector3 at, Vector3 look)
+        P.Hud.LeftPanelVisible = false;
+        shot.Current = true;
+        void Aim(Vector3 from, Vector3 look, float fov)
         {
-            P.Cam.Camera.GlobalPosition = at;
-            P.Cam.Camera.LookAt(look, Vector3.Up);
+            shot.Fov = fov;
+            shot.GlobalPosition = from;
+            shot.LookAt(look, Vector3.Up);
         }
-        Frame(yard.GlobalPosition + new Vector3(18f, 14f, -8f), yard.GlobalPosition + new Vector3(0f, 0f, 16f));
-        await Frames(2);
+        var start = yard.Starts[0];
+        var dummyAt = yard.Dummy.GlobalPosition;
+        var mid = new Vector3(100f, start.Y + 1f, (start.Z + dummyAt.Z) * 0.5f);
+        yard.PlaceMannequin(start + new Vector3(-1.2f, 0f, 0.7f));
+        Aim(mid + new Vector3(-26f, 26f, -4f), mid, 50f);
+        await Frames(3);
         SaveShot("ws0b_course.png");
-        for (int i = 0; i < yard.Starts.Length; i++)
+        GD.Print($"[ws0b] overview cam={shot.GlobalPosition} look={mid} playerCam={P.Cam.Camera.GlobalPosition} panel={P.Hud.LeftPanelVisible}");
+
+        void Stand(int startIndex, Vector3 nudge)
         {
-            var s = yard.Starts[i];
-            Frame(s + new Vector3(6f, 3f, -4f), s + Vector3.Up);
-            await Frames(1);
-            SaveShot("ws0b_beat_" + i + ".png");
+            yard.PlaceMannequin(yard.Starts[startIndex] + nudge);
         }
-        Frame(yard.GlobalPosition + new Vector3(10f, 6f, 8f), yard.GlobalPosition + new Vector3(0f, 1f, 12f));
+        Stand(0, new Vector3(0.15f, 0f, 0.15f));
+        Aim(start + new Vector3(-6.5f, 2.2f, 3.6f), start + new Vector3(-0.6f, 1.2f, 0.8f), 42f);
+        await Frames(2);
+        SaveShot("ws0b_beat_0.png");
+        Stand(0, new Vector3(-0.85f, 0f, 0.15f));
+        var pit = yard.GetNode<Node3D>("Pit1");
+        Aim(pit.GlobalPosition + new Vector3(-7.5f, 3.4f, -2.2f), pit.GlobalPosition + new Vector3(0f, 1.1f, 0f), 38f);
+        await Frames(2);
+        SaveShot("ws0b_beat_1.png");
+        Stand(2, new Vector3(-0.9f, 0f, -0.4f));
+        Aim(yard.GetNode<Node3D>("Rail").GlobalPosition + new Vector3(-7f, 2.4f, -2.4f), yard.GetNode<Node3D>("Rail").GlobalPosition + Vector3.Up * 0.4f, 36f);
+        await Frames(2);
+        SaveShot("ws0b_beat_2.png");
+        Stand(3, new Vector3(-0.9f, 0f, -0.3f));
+        Aim(yard.GetNode<Node3D>("Ledge").GlobalPosition + new Vector3(-7.2f, 2.2f, -2.6f), yard.GetNode<Node3D>("Ledge").GlobalPosition + new Vector3(0f, 0.5f, -0.3f), 36f);
+        await Frames(2);
+        SaveShot("ws0b_beat_3.png");
+        Stand(4, new Vector3(-0.9f, 0f, -0.2f));
+        Aim(yard.GetNode<Node3D>("Beam").GlobalPosition + new Vector3(-7f, 2.2f, -2.2f), yard.GetNode<Node3D>("Beam").GlobalPosition, 36f);
+        await Frames(2);
+        SaveShot("ws0b_beat_4.png");
+        Stand(5, new Vector3(-0.7f, 0f, 0.2f));
+        Aim(yard.GetNode<Node3D>("RunWall").GlobalPosition + new Vector3(-7.4f, 1.8f, -2.4f), yard.GetNode<Node3D>("RunWall").GlobalPosition + new Vector3(-0.3f, 0.2f, -0.6f), 34f);
+        await Frames(2);
+        SaveShot("ws0b_beat_5.png");
+        Stand(6, new Vector3(-0.9f, 0f, -1.2f));
+        var pitFloor = yard.GetNode<Node3D>("PitFloor");
+        Aim(pitFloor.GlobalPosition + new Vector3(-9f, 7.5f, -8f), pitFloor.GlobalPosition + new Vector3(0f, 2.4f, -1.5f), 46f);
+        await Frames(2);
+        SaveShot("ws0b_beat_6.png");
+        yard.PlaceMannequin(dummyAt + new Vector3(-1.3f, 0f, -0.8f));
+        Aim(dummyAt + new Vector3(-4.2f, 2.2f, -3.6f), dummyAt + Vector3.Up * 1.05f, 34f);
+        await Frames(2);
+        SaveShot("ws0b_beat_7.png");
+        shot.Current = false;
+        P.Cam.Camera.MakeCurrent();
+        P.Hud.LeftPanelVisible = true;
+        P.Movement.Teleport(yard.Starts[0], Mathf.Pi);
+        P.Cam.SetPitch(0.08f);
+        await Frames(8);
         DisplayServer.WindowSetSize(new Vector2I(640, 720));
         GetWindow().Size = new Vector2I(640, 720);
-        await Frames(2);
+        await Frames(4);
         SaveShot("ws0b_yard_640x720.png");
+        GD.Print($"[ws0b] 640x720 view={GetViewport().GetVisibleRect().Size} scale={P.Hud.HudScale:0.00} pos={P.GlobalPosition}");
         DisplayServer.WindowSetSize(new Vector2I(1280, 360));
         GetWindow().Size = new Vector2I(1280, 360);
-        await Frames(2);
+        await Frames(4);
         SaveShot("ws0b_yard_1280x360.png");
-        GD.Print($"[ws0b] beats={yard.Starts.Length} dummy={yard.Dummy.GlobalPosition} gap={FeelYard.Gap}");
+        GD.Print($"[ws0b] 1280x360 view={GetViewport().GetVisibleRect().Size} scale={P.Hud.HudScale:0.00} cam={shot.GlobalPosition} current={shot.Current}");
     }
 
     async Task Ws0Shots()

@@ -472,6 +472,18 @@ public partial class RemirisHud : CanvasLayer
     PanelContainer _hands;
     public float HudScale { get; private set; } = 1f;
 
+    /// <summary>The top-left vitals panel (position readout and bars). Screenshot passes hide this panel only.</summary>
+    bool _leftPanelHold;
+    public bool LeftPanelVisible
+    {
+        get => _vitals == null || _vitals.Visible;
+        set
+        {
+            _leftPanelHold = !value;
+            if (_vitals != null) _vitals.Visible = value;
+        }
+    }
+
     /// <summary>Scale that keeps the corner HUD a similar fraction of the screen. Narrow widths shrink it so the power cards are not clipped.</summary>
     public static float ScaleFor(Vector2 viewport)
     {

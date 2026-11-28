@@ -13,11 +13,12 @@ namespace Remiris.Debugging;
 public partial class FeelYard : Node3D
 {
     public static FeelYard Live { get; private set; }
-    public static readonly Vector3 Origin = new(100f, 0f, -120f);
+    public static readonly Vector3 Origin = new(100f, 3f, -120f);
     public int Beat { get; private set; }
     public int Respawns { get; private set; }
     public int Popups { get; private set; }
     public TrainingDummy Dummy { get; private set; }
+    public MeshInstance3D Mannequin { get; private set; }
     public Vector3[] Starts { get; private set; } = System.Array.Empty<Vector3>();
     PlayerController _player;
 
@@ -79,7 +80,7 @@ public partial class FeelYard : Node3D
 
         z = 2f;
         float gap = Snap(Gap);
-        Box("Pit1", new Vector3(4f, 2f, gap), At(z + gap * 0.5f, -1.5f), Greybox.Hazard(new Vector3(4f, 2f, gap)));
+        Box("Pit1", new Vector3(4f, 1.2f, gap), At(z + gap * 0.5f, -0.68f), Greybox.Hazard());
         z += gap;
         starts.Add(At(z + 0.5f, 0.05f));
         Box("Walk2", new Vector3(4f, 0.5f, 3f), At(z + 1.5f, -0.25f), Greybox.Walk);
@@ -87,13 +88,13 @@ public partial class FeelYard : Node3D
         z += 4f;
         float rail = Snap(Rail);
         starts.Add(At(z - 1f, 0.05f));
-        Box("Rail", new Vector3(3f, rail, 0.2f), At(z, rail * 0.5f), Greybox.Vault(new Vector3(3f, rail, 0.2f)));
+        Box("Rail", new Vector3(3f, rail, 0.2f), At(z, rail * 0.5f), Greybox.Vault());
         Box("Walk3", new Vector3(4f, 0.5f, 3f), At(z + 2f, -0.25f), Greybox.Walk);
 
         z += 4f;
         float ledge = Snap(Ledge);
         starts.Add(At(z - 1.5f, 0.05f));
-        Box("Ledge", new Vector3(3f, ledge, 2f), At(z + 1f, ledge * 0.5f), Greybox.Climb(new Vector3(3f, ledge, 2f)));
+        Box("Ledge", new Vector3(3f, ledge, 2f), At(z + 1f, ledge * 0.5f), Greybox.Climb());
         Box("LedgeLip", new Vector3(3f, 0.1f, 0.1f), At(z, ledge + 0.05f), Greybox.Edge);
         Box("Walk4", new Vector3(4f, 0.5f, 2f), At(z + 3f, -0.25f), Greybox.Walk);
 
@@ -101,18 +102,20 @@ public partial class FeelYard : Node3D
         float beam = Snap(Beam);
         starts.Add(At(z - 0.5f, 0.05f));
         Box("Walk5", new Vector3(4f, 0.5f, 5f), At(z + 2f, -0.25f), Greybox.Walk);
-        Box("Beam", new Vector3(3f, 0.4f, 4f), At(z + 2f, beam + 0.2f), Greybox.Vault(new Vector3(3f, 0.4f, 4f)));
+        Box("Beam", new Vector3(3f, 0.4f, 4f), At(z + 2f, beam + 0.2f), Greybox.Vault());
 
         z += 6f;
         float shelf = Snap(WallLedge);
         starts.Add(At(z - 0.5f, 0.05f));
         Box("Walk6", new Vector3(3f, 0.5f, 4f), At(z + 1.5f, -0.25f), Greybox.Walk);
-        var wall = Box("RunWall", new Vector3(0.5f, 3f, 6f), At(z + 3f, 1.5f) + Vector3.Right * 1.2f, Greybox.Climb(new Vector3(0.5f, 3f, 6f)));
+        var wall = Box("RunWall", new Vector3(0.5f, 3f, 6f), At(z + 3f, 1.5f) + Vector3.Right * 1.2f, Greybox.Climb());
         wall.AddToGroup(WallRunSurface.Mark);
         wall.AddToGroup(WallRunSurface.City);
         wall.AddToGroup(WallRunSurface.SetPiece);
-        Box("Shelf", new Vector3(1.2f, 0.2f, 1.5f), At(z + 5.5f, shelf) + Vector3.Right * 0.4f, Greybox.Climb(new Vector3(1.2f, 0.2f, 1.5f)));
-        Box("MissPit", new Vector3(3f, 3f, 2f), At(z + 5.5f, -1.6f), Greybox.Hazard(new Vector3(3f, 3f, 2f)));
+        Box("WallLip", new Vector3(0.5f, 0.1f, 6f), At(z + 3f, 3.05f) + Vector3.Right * 1.2f, Greybox.Edge);
+        Box("Shelf", new Vector3(1.2f, 0.2f, 1.5f), At(z + 5.5f, shelf) + Vector3.Right * 0.4f, Greybox.Climb());
+        Box("ShelfLip", new Vector3(1.2f, 0.1f, 0.1f), At(z + 4.75f, shelf + 0.15f) + Vector3.Right * 0.4f, Greybox.Edge);
+        Box("MissPit", new Vector3(3f, 3f, 2f), At(z + 5.5f, -1.6f), Greybox.Hazard());
 
         z += 8f;
         float drop = Snap(Drop);
@@ -131,21 +134,40 @@ public partial class FeelYard : Node3D
 
     void Dressing()
     {
-        var man = new MeshInstance3D
+        Mannequin = new MeshInstance3D
         {
             Name = "Mannequin",
             Mesh = new CapsuleMesh { Height = Constants.CapsuleHeight, Radius = Constants.CapsuleRadius },
-            MaterialOverride = Greybox.Flat(new Color("808080")),
-            Position = new Vector3(-3f, Constants.CapsuleHeight * 0.5f, 1f),
+            MaterialOverride = Greybox.Walk,
         };
-        AddChild(man);
+        AddChild(Mannequin);
+        Mannequin.AddChild(new MeshInstance3D
+        {
+            Mesh = new SphereMesh { Radius = Constants.CapsuleRadius * 0.92f, Height = Constants.CapsuleRadius * 1.84f },
+            Position = new Vector3(0f, Constants.CapsuleHeight * 0.5f - Constants.CapsuleRadius, 0f),
+            MaterialOverride = Greybox.Edge,
+        });
+        PlaceMannequin(GlobalPosition + new Vector3(-1.15f, 0f, 0.6f));
         float[] rulers = { 0.5f, 1f, 2f, 3f };
         for (int i = 0; i < rulers.Length; i++)
         {
             float h = rulers[i];
-            Box("Ruler" + i, new Vector3(0.5f, h, 0.5f), GlobalPosition + new Vector3(-2f + i * 0.6f, h * 0.5f, -1.5f), Greybox.Walk);
-            var label = new Label3D { Text = h.ToString("0.0") + " m", FontSize = 32, Position = new Vector3(0f, h * 0.5f + 0.3f, 0f), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled };
-            GetNode<Node3D>("Ruler" + i).AddChild(label);
+            var ruler = Box("Ruler" + i, new Vector3(0.4f, h, 0.4f), GlobalPosition + new Vector3(-1.55f, h * 0.5f, 0.35f + i * 0.5f), Greybox.Walk);
+            ruler.AddChild(new MeshInstance3D
+            {
+                Mesh = new BoxMesh { Size = new Vector3(0.42f, 0.08f, 0.42f) },
+                Position = new Vector3(0f, h * 0.5f - 0.04f, 0f),
+                MaterialOverride = Greybox.Edge,
+            });
+            ruler.AddChild(new Label3D
+            {
+                Text = h.ToString("0.0") + " m",
+                FontSize = 48,
+                OutlineSize = 8,
+                Position = new Vector3(0f, h * 0.5f + 0.25f, 0f),
+                Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+                Modulate = Colors.White,
+            });
         }
     }
 
@@ -159,42 +181,59 @@ public partial class FeelYard : Node3D
         return body;
     }
 
+    public void PlaceMannequin(Vector3 feet)
+    {
+        if (Mannequin == null) return;
+        Mannequin.GlobalPosition = feet + Vector3.Up * (Constants.CapsuleHeight * 0.5f);
+    }
+
     static float Snap(float v) => Mathf.Round(v * 2f) * 0.5f;
 }
 
+/// <summary>Framer greybox. Unshaded so the hex reads on screen.
+/// Walk #808080. Climb #A8896A with a 10 cm #1C1C1C edge mesh.
+/// Vault/slide: generated 45° stripes, 20 cm, #7C8A2E on #808080.
+/// Hazard: generated 45° hatch, 25 cm, #D0209A on #1C1C1C.
+/// The interactable rim is a white mesh shell, not a 2 px screen outline.</summary>
 public static class Greybox
 {
     public static StandardMaterial3D Walk => Flat(new Color("808080"));
     public static StandardMaterial3D Edge => Flat(new Color("1C1C1C"));
-    public static StandardMaterial3D Climb(Vector3 size)
-    {
-        var mat = Flat(new Color("A8896A"));
-        return mat;
-    }
-    public static StandardMaterial3D Vault(Vector3 size) => Hatch(new Color("7C8A2E"), new Color("808080"), 0.20f, size);
-    public static StandardMaterial3D Hazard(Vector3 size) => Hatch(new Color("D0209A"), new Color("1C1C1C"), 0.25f, size);
+    public static StandardMaterial3D Climb() => Flat(new Color("A8896A"));
+    public static StandardMaterial3D Vault() => Hatch(new Color("7C8A2E"), new Color("808080"), 0.20f);
+    public static StandardMaterial3D Hazard() => Hatch(new Color("D0209A"), new Color("1C1C1C"), 0.25f);
 
     public static StandardMaterial3D Flat(Color color) => new()
     {
         AlbedoColor = color,
         Roughness = 1f,
+        ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
     };
 
-    public static StandardMaterial3D Hatch(Color a, Color b, float metres, Vector3 size)
+    /// <summary>One texture repeat is 1 m. Diagonal bands are <paramref name="metres"/> wide. Triplanar, so every face keeps that pitch.</summary>
+    public static StandardMaterial3D Hatch(Color a, Color b, float metres)
     {
-        int n = 16;
+        const int n = 64;
         var img = Image.CreateEmpty(n, n, false, Image.Format.Rgb8);
-        int band = System.Math.Max(1, (int)(n * (metres / System.Math.Max(size.X, 0.2f))));
+        float stripePx = Mathf.Max(1f, metres * n);
         for (int y = 0; y < n; y++)
             for (int x = 0; x < n; x++)
-                img.SetPixel(x, y, ((x + y) / band) % 2 == 0 ? a : b);
+            {
+                float diag = (x + y) * 0.70710678f;
+                bool on = ((int)(diag / stripePx)) % 2 == 0;
+                img.SetPixel(x, y, on ? a : b);
+            }
         var tex = ImageTexture.CreateFromImage(img);
         return new StandardMaterial3D
         {
             AlbedoTexture = tex,
             AlbedoColor = Colors.White,
             Roughness = 1f,
-            Uv1Scale = new Vector3(size.X / metres, size.Y / metres, 1f),
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+            TextureFilter = BaseMaterial3D.TextureFilterEnum.Nearest,
+            Uv1Triplanar = true,
+            Uv1WorldTriplanar = true,
+            Uv1Scale = Vector3.One,
         };
     }
 }
@@ -215,16 +254,18 @@ public partial class DayOneDoor : StaticBody3D
         door.GlobalPosition = at;
         var size = new Vector3(1.5f, 2.5f, 0.2f);
         door.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size } });
+        // White shell. About 2 cm per side: a mesh stand-in for the 2 px outline.
         door.AddChild(new MeshInstance3D
         {
-            Mesh = new BoxMesh { Size = size + new Vector3(0.08f, 0.08f, 0.04f) },
+            Mesh = new BoxMesh { Size = size + new Vector3(0.04f, 0.04f, 0.02f) },
             MaterialOverride = Greybox.Flat(Colors.White),
-            Position = new Vector3(0f, 0f, 0.02f),
+            Position = new Vector3(0f, 0f, -0.012f),
         });
         door.AddChild(new MeshInstance3D
         {
             Mesh = new BoxMesh { Size = size },
             MaterialOverride = Greybox.Flat(new Color("808080")),
+            Position = new Vector3(0f, 0f, 0.01f),
         });
         door.Card = new DayOneCard { Name = "DayOneCard" };
         door.AddChild(door.Card);
