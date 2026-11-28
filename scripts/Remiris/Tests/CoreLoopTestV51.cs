@@ -256,7 +256,7 @@ public partial class CoreLoopTest
         P.Stamina.Refill();
         await Frames(5);
         Check(GameSettings.SprintMode == ActivationMode.Toggle && GameSettings.EmbodiedMode == ActivationMode.Toggle && GameSettings.PrimaryHand == Hand.Right
-              && P.Hud.TitleText.Contains(GameTitle.Build) && GameTitle.Build == "v7.4" && ((string)ProjectSettings.GetSetting("application/config/name")).Contains(GameTitle.Build),
+              && P.Hud.TitleText.Contains(GameTitle.Build) && GameTitle.Build.StartsWith("WS0+") && GameTitle.Window.Contains(GameTitle.Build),
             "v5.1 defaults: sprint Toggle, Embodiment Toggle, primary hand Right; HUD + window title say the current build (GameTitle.Build)",
             $"sprint={GameSettings.SprintMode} emb={GameSettings.EmbodiedMode} hand={GameSettings.PrimaryHand} title='{P.Hud.TitleText}'");
 

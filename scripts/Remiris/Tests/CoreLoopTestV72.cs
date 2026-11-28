@@ -12,7 +12,7 @@ public partial class CoreLoopTest
 {
     async Task V72Tests()
     {
-        Check(GameTitle.Build == "v7.4", "v7.3 build identity", GameTitle.Build, "debug");
+        Check(GameTitle.Build.StartsWith("WS0+") && GameTitle.Build.Length == 11, "v7.3 build identity", GameTitle.Build, "debug");
 
         ChargeLedger.Reset();
         ChargeLedger.Tick(0.69f, true, false);
@@ -603,6 +603,7 @@ public partial class CoreLoopTest
         await V74Aqua();
         await V74Volt();
         await V74StageA();
+        await Ws0Tests();
         await V74CastClock();
         await V74Audit();
         await V74ResetCasts();

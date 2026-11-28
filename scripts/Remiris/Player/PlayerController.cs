@@ -256,6 +256,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         AddChild(landingShadow);
         landingShadow.Track(this);
         Cam.Setup(this);
+        Remiris.Coop.PlayerSlots.AttachLocal(this, Cam.Camera, Hud);
         Combat.Setup(this, Stamina, GetNodeOrNull<Node3D>("Visual/WeaponPivot"));
         Caster.Setup(this, Energy, () => Cam.Camera);
         Caster.EyeAnchor = HeadAimAnchor;
@@ -1256,6 +1257,18 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     }
 
     /// <summary>Standing head for spells and teleport aim. Crouch and the child body use a lower point. Not a tracked VR headset.</summary>
+    public override void _EnterTree()
+    {
+        if (Cam != null) Remiris.Coop.PlayerSlots.AttachLocal(this, Cam.Camera, Hud);
+        base._EnterTree();
+    }
+
+    public override void _ExitTree()
+    {
+        Remiris.Coop.PlayerSlots.ClearLocal(this);
+        base._ExitTree();
+    }
+
     Vector3 HeadAimAnchor()
     {
         bool low = Movement != null && (Movement.IsCrouching || Movement.IsProne);

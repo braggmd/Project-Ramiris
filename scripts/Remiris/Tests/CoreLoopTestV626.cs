@@ -142,7 +142,7 @@ public partial class CoreLoopTest
             $"open={open} powersMode={P.TuningUi?.PowersMode} action={action}", "debug");
 
         // T6 — build string
-        Check(GameTitle.Build == "v7.4", "v7.3 GameTitle.Build is v7.3", GameTitle.Build, "debug");
+        Check(GameTitle.Build.StartsWith("WS0+") && GameTitle.Build.Length == 11, "v7.3 GameTitle.Build is v7.3", GameTitle.Build, "debug");
 
         // T7 — Burn / Charged Lookup live
         LiveTuning.Set("pyre.burn_duration", 3f, "menu");

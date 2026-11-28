@@ -97,6 +97,15 @@ public partial class DebugMenu : CanvasLayer
         title.AddThemeFontSizeOverride("font_size", 18); title.Modulate = PolarityVisuals.SealGold;
         vb.AddChild(title);
 
+        Section(vb, "Players");
+        Row(vb, ("P1: you", () => { }, "coop_p1"), ("P2: empty (AI stand-in)", () => { }, "coop_p2"),
+            ("Swap: needs a second body (WS1)", () => { }, "coop_swap"));
+        if (_buttons.TryGetValue("coop_swap", out var swap))
+        {
+            swap.Disabled = true;
+            swap.Modulate = new Color(0.42f, 0.42f, 0.46f);
+        }
+
         Section(vb, "AI");
         Row(vb, ("AI overlay (F5)", () => Remiris.AI.AiDebugOverlay.Toggle(), "aioverlay"),
             ("Cones: off", () => { DebugSettings.AiCones = !DebugSettings.AiCones; }, "aiconess"),

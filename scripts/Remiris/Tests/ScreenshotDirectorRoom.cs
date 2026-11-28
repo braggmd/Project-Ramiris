@@ -1001,6 +1001,26 @@ public partial class ScreenshotDirector
         GD.Print($"[stage-a] held={body.GlobalPosition} player={P.GlobalPosition} scorch={host.Stacks(StatusIds.Scorch)} burn={host.Has(StatusIds.Burn)}");
     }
 
+    async Task Ws0Shots()
+    {
+        Engine.PhysicsTicksPerSecond = 60;
+        Engine.MaxPhysicsStepsPerFrame = 1;
+        DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
+        DisplayServer.WindowSetSize(new Vector2I(1280, 720));
+        GetWindow().Size = new Vector2I(1280, 720);
+        _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
+        AddChild(_main);
+        P = _main.GetNode<PlayerController>("Player");
+        P.HelpVisible = false;
+        await Frames(8);
+        DirAccess.MakeDirRecursiveAbsolute("/opt/cursor/artifacts");
+        SaveShot("ws0_build_stamp.png");
+        P.DebugUi.Toggle();
+        await Frames(3);
+        SaveShot("ws0_f2_players.png");
+        GD.Print($"[ws0] build={GameTitle.Build} hud={P.Hud.TitleText.Replace("\n", " | ")} open={P.DebugUi.IsOpen} swap={P.DebugUi.Buttons["coop_swap"].Text}");
+    }
+
     void SaveShot(string name)
     {
         RenderingServer.ForceDraw();

@@ -5,4 +5,7 @@
     <RootNamespace>Remiris</RootNamespace>
     <LangVersion>latest</LangVersion>
   </PropertyGroup>
+  <Target Name="WriteBuildStamp" BeforeTargets="CoreCompile">
+    <Exec Command="bash &quot;$(MSBuildProjectDirectory)/tools/write_build_stamp.sh&quot;" />
+  </Target>
 </Project>
