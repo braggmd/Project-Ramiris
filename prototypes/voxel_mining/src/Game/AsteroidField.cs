@@ -16,6 +16,10 @@ public partial class AsteroidField : Node3D
     int _cz;
     bool _anyDirty;
     StandardMaterial3D _material = null!;
+    Inventory? _inventory;
+    readonly List<DebrisBody> _live = new();
+    readonly List<(VoxelGrid grid, Vector3 world)> _pending = new();
+    int _nextId = 1;
 
     public override void _Ready()
     {
@@ -50,10 +54,16 @@ public partial class AsteroidField : Node3D
         RebuildDirty();
     }
 
+    public void Bind(Inventory inventory) => _inventory = inventory;
+
+    public int LiveDebris => _live.Count;
+
     public override void _Process(double delta)
     {
         if (_anyDirty)
             RebuildDirty();
+        FlushDebris();
+        SalvageSleeping();
     }
 
     public void Mark(Int3 cell)
@@ -188,8 +198,190 @@ public partial class AsteroidField : Node3D
         inventory.TryAdd(id, 1);
         Grid.Set(c, VoxelId.Air);
         Anchors.Remove(c);
-        Mark(c);
+        AfterRemoved(c);
         return true;
+    }
+
+    public void AfterRemoved(Int3 cell)
+    {
+        List<List<Int3>> islands = Connectivity.FindDetached(Grid, cell, Anchors);
+        for (int i = 0; i < islands.Count; i++)
+            Release(islands[i]);
+        Mark(cell);
+    }
+
+    public int SplitDemo()
+    {
+        if (_inventory == null)
+            return 0;
+        int x = Grid.SizeX / 2 + 5;
+        int removed = 0;
+        for (int y = 0; y < Grid.SizeY; y++)
+        {
+            for (int z = 0; z < Grid.SizeZ; z++)
+            {
+                if (RemoveCell(new Int3(x, y, z), _inventory))
+                    removed++;
+            }
+        }
+        return removed;
+    }
+
+    public void EnqueueDebris(VoxelGrid grid, Vector3 worldOrigin) => _pending.Add((grid, worldOrigin));
+
+    void Release(List<Int3> island)
+    {
+        if (island.Count == 0)
+            return;
+        if (DebrisPolicy.IsGravel(island.Count))
+        {
+            for (int i = 0; i < island.Count; i++)
+            {
+                Int3 p = island[i];
+                VoxelId id = Grid.Get(p);
+                if (id == VoxelId.Air)
+                    continue;
+                _inventory?.TryAdd(id, 1);
+                Grid.Set(p, VoxelId.Air);
+                Anchors.Remove(p);
+                Mark(p);
+            }
+            return;
+        }
+
+        int minX = island[0].X, minY = island[0].Y, minZ = island[0].Z;
+        int maxX = minX, maxY = minY, maxZ = minZ;
+        for (int i = 1; i < island.Count; i++)
+        {
+            Int3 p = island[i];
+            if (p.X < minX) minX = p.X;
+            if (p.Y < minY) minY = p.Y;
+            if (p.Z < minZ) minZ = p.Z;
+            if (p.X > maxX) maxX = p.X;
+            if (p.Y > maxY) maxY = p.Y;
+            if (p.Z > maxZ) maxZ = p.Z;
+        }
+        var local = new VoxelGrid(maxX - minX + 1, maxY - minY + 1, maxZ - minZ + 1);
+        for (int i = 0; i < island.Count; i++)
+        {
+            Int3 p = island[i];
+            local.Set(p.X - minX, p.Y - minY, p.Z - minZ, Grid.Get(p));
+            Grid.Set(p, VoxelId.Air);
+            Anchors.Remove(p);
+            Mark(p);
+        }
+        Vector3 world = ToGlobal(CellCornerLocal(minX, minY, minZ));
+        _pending.Add((local, world));
+    }
+
+    void FlushDebris()
+    {
+        if (_pending.Count == 0)
+            return;
+        var batch = new List<(VoxelGrid grid, Vector3 world)>(_pending);
+        _pending.Clear();
+        for (int i = 0; i < batch.Count; i++)
+        {
+            VoxelGrid grid = batch[i].grid;
+            if (grid.SolidCount == 0)
+                continue;
+            if (DebrisPolicy.IsGravel(grid.SolidCount))
+            {
+                SalvageGrid(grid);
+                continue;
+            }
+            while (_live.Count >= Tuning.MaxDebris)
+            {
+                if (!DespawnOne())
+                    break;
+            }
+            if (_live.Count >= Tuning.MaxDebris)
+            {
+                SalvageGrid(grid);
+                continue;
+            }
+            Vector3 origin = batch[i].world;
+            Vector3 center = origin + new Vector3(grid.SizeX, grid.SizeY, grid.SizeZ) * (Tuning.VoxelSize * 0.5f);
+            Vector3 dir = center - GlobalPosition;
+            if (dir.LengthSquared() < 0.01f)
+                dir = Vector3.Up;
+            dir = dir.Normalized();
+            var body = new DebrisBody { Name = "Debris" + _nextId };
+            AddChild(body);
+            // Start just clear of the parent mesh so the first contact does not fling the piece off camera.
+            body.GlobalPosition = origin + dir * 1.35f;
+            body.Setup(grid, _nextId, this);
+            _nextId++;
+            body.ApplyCentralImpulse(dir * body.Mass * Tuning.DebrisImpulse);
+            body.ApplyTorqueImpulse(new Vector3(0.15f, 0.4f, 0.05f) * body.Mass);
+            _live.Add(body);
+        }
+    }
+
+    void SalvageSleeping()
+    {
+        for (int i = _live.Count - 1; i >= 0; i--)
+        {
+            DebrisBody body = _live[i];
+            if (!GodotObject.IsInstanceValid(body))
+            {
+                _live.RemoveAt(i);
+                continue;
+            }
+            if (body.Sleeping && body.Age >= Tuning.SalvageSeconds)
+                Despawn(body, true);
+        }
+    }
+
+    bool DespawnOne()
+    {
+        var snapshot = new List<DebrisLive>(_live.Count);
+        for (int i = 0; i < _live.Count; i++)
+        {
+            DebrisBody body = _live[i];
+            if (!GodotObject.IsInstanceValid(body))
+                continue;
+            snapshot.Add(new DebrisLive(body.Id, body.Grid.SolidCount, body.Sleeping, body.Age));
+        }
+        int id = DebrisPolicy.ChooseDespawn(snapshot);
+        if (id < 0 && snapshot.Count > 0)
+            id = snapshot[0].Id;
+        for (int i = 0; i < _live.Count; i++)
+        {
+            if (_live[i].Id == id)
+            {
+                Despawn(_live[i], true);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    void Despawn(DebrisBody body, bool salvage)
+    {
+        if (salvage && GodotObject.IsInstanceValid(body))
+            SalvageGrid(body.Grid);
+        _live.Remove(body);
+        if (GodotObject.IsInstanceValid(body))
+            body.QueueFree();
+    }
+
+    void SalvageGrid(VoxelGrid grid)
+    {
+        if (_inventory == null)
+            return;
+        for (int z = 0; z < grid.SizeZ; z++)
+        {
+            for (int y = 0; y < grid.SizeY; y++)
+            {
+                for (int x = 0; x < grid.SizeX; x++)
+                {
+                    VoxelId id = grid.Get(x, y, z);
+                    if (id != VoxelId.Air)
+                        _inventory.TryAdd(id, 1);
+                }
+            }
+        }
     }
 
     int TopSolid(int x, int z)

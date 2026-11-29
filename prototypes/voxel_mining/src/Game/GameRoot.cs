@@ -18,6 +18,7 @@ public partial class GameRoot : Node3D
         Field = new AsteroidField { Name = "Asteroid" };
         AddChild(Field);
         Field.Generate(Tuning.GenSeed);
+        Field.Bind(Inventory);
 
         Player = GD.Load<PackedScene>("res://scenes/player.tscn").Instantiate<PlayerController>();
         Player.Automation = Automation;
@@ -37,6 +38,16 @@ public partial class GameRoot : Node3D
         mining.Configure(Player, Field, Inventory, Tool, Hud);
         AddStars();
     }
+
+    public void FrameFractureView()
+    {
+        var cam = new Camera3D { Name = "FractureCam", Current = true, Fov = 55f };
+        AddChild(cam);
+        cam.GlobalPosition = new Vector3(13.5f, 5.5f, 9.5f);
+        cam.LookAt(new Vector3(2.2f, 0.6f, 0f), Vector3.Up);
+    }
+
+    public int SplitDemo() => Field.SplitDemo();
 
     public int DigInView(int radius)
     {

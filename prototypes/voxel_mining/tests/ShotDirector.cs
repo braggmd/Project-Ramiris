@@ -29,16 +29,30 @@ public partial class ShotDirector : Node
     public override void _Process(double delta)
     {
         _frame++;
-        if (_phase != "m1")
-            return;
-        if (_frame == 40)
-            Save("voxel_m1_fp.png");
-        if (_frame == 41)
-            _game.DigInView(5);
-        if (_frame == 55)
+        if (_phase == "m1")
         {
-            Save("voxel_m1_mining.png");
-            GetTree().Quit();
+            if (_frame == 40)
+                Save("voxel_m1_fp.png");
+            if (_frame == 41)
+                _game.DigInView(5);
+            if (_frame == 55)
+            {
+                Save("voxel_m1_mining.png");
+                GetTree().Quit();
+            }
+            return;
+        }
+        if (_phase == "m2")
+        {
+            if (_frame == 8)
+                _game.FrameFractureView();
+            if (_frame == 20)
+                _game.SplitDemo();
+            if (_frame == 48)
+            {
+                Save("voxel_m2_fracture.png");
+                GetTree().Quit();
+            }
         }
     }
 

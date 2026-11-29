@@ -35,11 +35,22 @@ public partial class MiningTool : Node3D
         var hit = space.IntersectRay(query);
 
         Int3? aim = null;
+        VoxelGrid grid = _field.Grid;
+        DebrisBody? debris = null;
         if (hit.Count > 0)
         {
             Vector3 point = (Vector3)hit["position"] - (Vector3)hit["normal"] * 0.04f;
-            if (_field.WorldToCell(point, out Int3 cell))
+            var collider = hit["collider"].As<CollisionObject3D>();
+            if (collider is DebrisBody hitDebris && hitDebris.WorldToCell(point, out Int3 local))
+            {
+                debris = hitDebris;
+                grid = hitDebris.Grid;
+                aim = local;
+            }
+            else if (_field.WorldToCell(point, out Int3 cell))
+            {
                 aim = cell;
+            }
         }
 
         bool holding = !_player.MenuOpen && !_player.Automation
@@ -47,14 +58,19 @@ public partial class MiningTool : Node3D
             && (Input.IsMouseButtonPressed(MouseButton.Left) || Input.IsActionPressed("mine"));
 
         MineTick tick = holding
-            ? _session.Tick(_field.Grid, aim, _tool, _inventory, (float)delta)
+            ? _session.Tick(grid, aim, _tool, _inventory, (float)delta)
             : ClearSession();
         if (tick.Broke)
-            _field.Mark(tick.Cell);
+        {
+            if (debris != null)
+                debris.AfterRemoved(tick.Cell);
+            else
+                _field.AfterRemoved(tick.Cell);
+        }
 
         if (aim is Int3 aimed)
         {
-            VoxelId id = _field.Grid.Get(aimed);
+            VoxelId id = grid.Get(aimed);
             bool tooHard = Materials.Hardness(id) > _tool.HardnessTier;
             float progress = _session.HasCell && _session.Cell == aimed ? _session.Progress : 0f;
             if (tick.Broke)

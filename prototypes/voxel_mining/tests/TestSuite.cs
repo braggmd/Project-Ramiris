@@ -30,6 +30,8 @@ public static class TestSuite
         Boxes(Check);
         Mining(Check);
         Generation(Check);
+        ConnectivityChecks(Check);
+        DebrisChecks(Check);
 
         output.WriteLine("Results: " + pass + " passed, " + fail + " failed");
         return fail;
@@ -212,6 +214,78 @@ public static class TestSuite
         MeshData mesh = GreedyMesher.Build(a);
         check(mesh.QuadCount > 100 && mesh.QuadCount < a.SolidCount * 6, "mesh_asteroid_produces_faces",
             "quads " + mesh.QuadCount + " solids " + a.SolidCount);
+    }
+
+    static void ConnectivityChecks(Action<bool, string, string> check)
+    {
+        var bar = new VoxelGrid(5, 1, 1);
+        for (int x = 0; x < 5; x++)
+            bar.Set(x, 0, 0, VoxelId.Rock);
+        var anchors = new HashSet<Int3> { new(0, 0, 0) };
+        bar.Set(2, 0, 0, VoxelId.Air);
+        List<List<Int3>> islands = Connectivity.FindDetached(bar, new Int3(2, 0, 0), anchors);
+        bool islandOk = islands.Count == 1 && Has(islands[0], 3, 0, 0) && Has(islands[0], 4, 0, 0) && !Has(islands[0], 1, 0, 0);
+        check(islandOk, "connectivity_cut_detects_island", "islands " + islands.Count);
+
+        var loop = new VoxelGrid(3, 3, 1);
+        for (int y = 0; y < 3; y++)
+        {
+            for (int x = 0; x < 3; x++)
+            {
+                if (x == 1 && y == 1)
+                    continue;
+                loop.Set(x, y, 0, VoxelId.Rock);
+            }
+        }
+        var loopAnchors = new HashSet<Int3> { new(0, 0, 0) };
+        loop.Set(1, 0, 0, VoxelId.Air);
+        List<List<Int3>> still = Connectivity.FindDetached(loop, new Int3(1, 0, 0), loopAnchors);
+        check(still.Count == 0, "connectivity_loop_stays_anchored", "detached " + still.Count);
+
+        var plus = new VoxelGrid(3, 3, 1);
+        plus.Set(1, 0, 0, VoxelId.Rock);
+        plus.Set(0, 1, 0, VoxelId.Rock);
+        plus.Set(1, 1, 0, VoxelId.Rock);
+        plus.Set(2, 1, 0, VoxelId.Rock);
+        plus.Set(1, 2, 0, VoxelId.Rock);
+        var plusAnchors = new HashSet<Int3> { new(1, 0, 0) };
+        plus.Set(1, 1, 0, VoxelId.Air);
+        List<List<Int3>> many = Connectivity.FindDetached(plus, new Int3(1, 1, 0), plusAnchors);
+        check(many.Count == 3, "connectivity_split_yields_multiple_islands", "islands " + many.Count);
+
+        var two = new VoxelGrid(3, 1, 1);
+        two.Set(0, 0, 0, VoxelId.Iron);
+        two.Set(2, 0, 0, VoxelId.Gold);
+        check(Connectivity.AllComponents(two).Count == 2, "connectivity_all_components", "expected two separate components");
+    }
+
+    static bool Has(List<Int3> cells, int x, int y, int z)
+    {
+        for (int i = 0; i < cells.Count; i++)
+        {
+            if (cells[i].X == x && cells[i].Y == y && cells[i].Z == z)
+                return true;
+        }
+        return false;
+    }
+
+    static void DebrisChecks(Action<bool, string, string> check)
+    {
+        check(DebrisPolicy.IsGravel(1) && DebrisPolicy.IsGravel(Tuning.GravelBelow - 1) && !DebrisPolicy.IsGravel(Tuning.GravelBelow),
+            "debris_gravel_threshold", "gravel cutoff mismatch");
+
+        var under = new List<DebrisLive>();
+        for (int i = 0; i < Tuning.MaxDebris - 1; i++)
+            under.Add(new DebrisLive(i, 8, false, i));
+        check(DebrisPolicy.ChooseDespawn(under) == -1, "debris_policy_under_cap_keeps_all", "despawned while under the cap");
+
+        var full = new List<DebrisLive>();
+        for (int i = 0; i < Tuning.MaxDebris; i++)
+            full.Add(new DebrisLive(i, 12, false, i));
+        full[4] = new DebrisLive(4, 12, true, 2f);
+        full[9] = new DebrisLive(9, 4, true, 30f);
+        check(DebrisPolicy.ChooseDespawn(full) == 9, "debris_policy_despawns_oldest_sleeper_at_cap",
+            "chose " + DebrisPolicy.ChooseDespawn(full));
     }
 
     static int CountId(VoxelGrid grid, VoxelId id)

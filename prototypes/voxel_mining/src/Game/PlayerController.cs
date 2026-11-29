@@ -47,6 +47,22 @@ public partial class PlayerController : CharacterBody3D
 
     public void SetPitch(float radians) => _pitch = Mathf.Clamp(radians, -1.35f, 1.35f);
 
+    public void Place(Vector3 feet, Vector3 lookAt, float pitch)
+    {
+        GlobalPosition = feet;
+        Vector3 up = feet - _gravityOrigin;
+        if (up.LengthSquared() < 0.01f)
+            up = Vector3.Up;
+        up = up.Normalized();
+        Vector3 to = lookAt - (feet + up);
+        Vector3 flat = to - up * to.Dot(up);
+        if (flat.LengthSquared() < 1e-4f)
+            flat = Vector3.Forward;
+        _flatForward = flat.Normalized();
+        _pitch = Mathf.Clamp(pitch, -1.35f, 1.35f);
+        RememberHome();
+    }
+
     public override void _UnhandledInput(InputEvent e)
     {
         if (e is InputEventMouseMotion motion && Input.MouseMode == Input.MouseModeEnum.Captured && !MenuOpen)

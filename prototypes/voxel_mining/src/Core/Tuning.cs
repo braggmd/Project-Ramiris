@@ -25,7 +25,7 @@ public static class Tuning
 
     public const int MaxDebris = 24; // PROTOTYPE
     public const int GravelBelow = 3; // PROTOTYPE
-    public const float DebrisImpulse = 2.2f; // PROTOTYPE
+    public const float DebrisImpulse = 5.5f; // PROTOTYPE
     public const float SalvageSeconds = 45f; // PROTOTYPE
     public const float WorldGravity = 2.2f; // PROTOTYPE
 }
