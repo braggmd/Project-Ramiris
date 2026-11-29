@@ -54,6 +54,24 @@ public sealed class VoxelGrid
 
     public bool Set(Int3 c, VoxelId id) => Set(c.X, c.Y, c.Z, id);
 
+    public VoxelGrid Clone()
+    {
+        var copy = new VoxelGrid(SizeX, SizeY, SizeZ);
+        for (int z = 0; z < SizeZ; z++)
+        {
+            for (int y = 0; y < SizeY; y++)
+            {
+                for (int x = 0; x < SizeX; x++)
+                {
+                    VoxelId id = Get(x, y, z);
+                    if (id != VoxelId.Air)
+                        copy.Set(x, y, z, id);
+                }
+            }
+        }
+        return copy;
+    }
+
     public int Checksum()
     {
         int h = 17;

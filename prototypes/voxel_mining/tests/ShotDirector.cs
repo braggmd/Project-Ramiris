@@ -99,6 +99,35 @@ public partial class ShotDirector : Node
                 if (_frame == 20)
                     Finish("voxel_asteroid2.png");
                 break;
+            case "hang":
+                if (_frame == 6)
+                    _game.FrameFractureView();
+                if (_frame == 10)
+                    _game.SplitDemo();
+                if (_frame == 22)
+                    Finish("voxel_fracture_hang.png");
+                break;
+            case "f9":
+                if (_frame == 6)
+                    _game.FrameFractureView();
+                if (_frame == 10)
+                    _game.SplitDemo();
+                if (_frame == 48)
+                {
+                    Save("voxel_f9_before.png");
+                    _game.SaveNow();
+                    _game.LoadNow();
+                }
+                if (_frame == 56)
+                    Finish("voxel_f9_after.png");
+                break;
+            case "hud":
+                if (_frame == 16)
+                {
+                    Vector2 size = GetViewport().GetVisibleRect().Size;
+                    Finish("voxel_hud_" + (int)size.X + "x" + (int)size.Y + ".png");
+                }
+                break;
             case "perf":
                 if (_frame == 180)
                 {

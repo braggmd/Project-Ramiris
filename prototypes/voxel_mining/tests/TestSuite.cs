@@ -357,6 +357,33 @@ public static class TestSuite
         check(ok && loadedCleared.Count == 2 && loadedCleared[0] == new Int3(4, 5, 6),
             "save_roundtrip_cleared_voxels", "count " + loadedCleared.Count);
         check(!SaveGame.TryRead("nope", out _, out _, out _), "save_rejects_bad_header", "accepted junk");
+        string v1 = "v1\n2.4 4.5 2 0 0 0 36\n1 0 0 0 0\n3 4 5\n";
+        check(SaveGame.TryRead(v1, out Inventory v1Inv, out _, out List<Int3> v1Cleared, out List<SavedDebris> v1Debris)
+            && v1Inv.Count(VoxelId.Rock) == 1 && v1Cleared.Count == 1 && v1Cleared[0] == new Int3(3, 4, 5) && v1Debris.Count == 0,
+            "save_v1_loads_without_debris", "cleared " + v1Cleared.Count);
+
+        var piece = new SavedDebris
+        {
+            Px = 1.5f, Py = 2.25f, Pz = -3f,
+            Basis = SavedDebris.Identity(),
+            Lx = 0.4f, Ly = 0.1f, Lz = -1.2f,
+            Ax = 0f, Ay = 0.35f, Az = -0.1f,
+            Sleeping = false,
+            Frozen = true,
+            Grid = new VoxelGrid(2, 2, 1),
+        };
+        piece.Grid.Set(0, 0, 0, VoxelId.Copper);
+        piece.Grid.Set(1, 1, 0, VoxelId.Gold);
+        string withAir = SaveGame.Write(inv, tool, cleared, new List<SavedDebris> { piece });
+        bool airOk = SaveGame.TryRead(withAir, out _, out ToolStats airTool, out List<Int3> airCleared, out List<SavedDebris> air);
+        SavedDebris back = airOk && air.Count == 1 ? air[0] : new SavedDebris();
+        check(airOk && air.Count == 1 && back.Frozen && !back.Sleeping
+            && back.Px == 1.5f && back.Lz == -1.2f && back.Ay == 0.35f
+            && back.Grid.Get(0, 0, 0) == VoxelId.Copper && back.Grid.Get(1, 1, 0) == VoxelId.Gold
+            && back.Grid.Get(1, 0, 0) == VoxelId.Air
+            && airCleared.Count == 2 && airTool.HardnessTier == 3,
+            "save_roundtrip_airborne_debris",
+            "count " + air.Count + " copper " + back.Grid.Get(0, 0, 0));
     }
 
     static void Round2Checks(Action<bool, string, string> check)
@@ -410,11 +437,26 @@ public static class TestSuite
         check(HudLayout.ScaleFor(1280, 800) > 1f && HudLayout.ScaleFor(1280, 800) < 1.2f, "hud_scale_deck", "scale " + HudLayout.ScaleFor(1280, 800));
         check(Math.Abs(HudLayout.ScaleFor(1920, 1080) - 1.5f) < 0.001f, "hud_scale_1080p", "scale");
         check(HudLayout.CountsHeight(1f) >= (int)(HudLayout.CountRows * HudLayout.RowPx), "hud_counts_fit_six_rows", "height " + HudLayout.CountsHeight(1f));
+        check(HudFits(1280, 720) && HudFits(1280, 800) && HudFits(1920, 1080),
+            "hud_labels_inside_margin", HudFitDetail());
 
         var rich = new VoxelGrid(32, 32, 32);
         var anchors = new HashSet<Int3>();
         AsteroidGen.Fill(rich, 11, anchors, 10f, 0.9f);
         check(CountId(rich, VoxelId.Crystal) > 30, "rich_core_is_crystal", "crystal " + CountId(rich, VoxelId.Crystal));
+    }
+
+    static bool HudFits(int width, int height) => HudLayout.Fits(width, height, out _);
+
+    static string HudFitDetail()
+    {
+        if (!HudLayout.Fits(1280, 720, out string a))
+            return "720 " + a;
+        if (!HudLayout.Fits(1280, 800, out string b))
+            return "800 " + b;
+        if (!HudLayout.Fits(1920, 1080, out string c))
+            return "1080 " + c;
+        return "";
     }
 
     static bool BlockHas(string text, string action, string needle)

@@ -214,7 +214,41 @@ public partial class AsteroidField : Node3D
         return ToGlobal(CellCornerLocal(cell.X, cell.Y, cell.Z) + Vector3.One * (Tuning.VoxelSize * 0.5f));
     }
 
-    public void Reload(IReadOnlyList<Int3> cleared)
+    public List<SavedDebris> CaptureDebris()
+    {
+        var list = new List<SavedDebris>();
+        for (int i = 0; i < _live.Count; i++)
+        {
+            if (GodotObject.IsInstanceValid(_live[i]))
+                list.Add(_live[i].Capture());
+        }
+        return list;
+    }
+
+    public void RestoreDebris(IReadOnlyList<SavedDebris> debris)
+    {
+        for (int i = 0; i < debris.Count; i++)
+            RestoreOne(debris[i]);
+    }
+
+    void RestoreOne(SavedDebris saved)
+    {
+        var body = new DebrisBody { Name = "Debris" + _nextId };
+        AddChild(body);
+        body.GlobalPosition = new Vector3(saved.Px, saved.Py, saved.Pz);
+        body.GlobalBasis = new Basis(
+            new Vector3(saved.Basis[0], saved.Basis[1], saved.Basis[2]),
+            new Vector3(saved.Basis[3], saved.Basis[4], saved.Basis[5]),
+            new Vector3(saved.Basis[6], saved.Basis[7], saved.Basis[8]));
+        body.Setup(saved.Grid, _nextId, this);
+        _nextId++;
+        body.ApplyMotion(saved);
+        _live.Add(body);
+    }
+
+    public void Reload(IReadOnlyList<Int3> cleared) => Reload(cleared, System.Array.Empty<SavedDebris>());
+
+    public void Reload(IReadOnlyList<Int3> cleared, IReadOnlyList<SavedDebris> debris)
     {
         DespawnAll();
         Generate(Tuning.GenSeed);
@@ -229,6 +263,7 @@ public partial class AsteroidField : Node3D
             Mark(c);
         }
         RebuildDirty();
+        RestoreDebris(debris);
     }
 
     public void AfterRemoved(Int3 cell)
@@ -344,8 +379,7 @@ public partial class AsteroidField : Node3D
             body.GlobalPosition = origin + dir * 2.6f;
             body.Setup(grid, _nextId, this);
             _nextId++;
-            body.ApplyCentralImpulse(dir * body.Mass * Tuning.DebrisImpulse);
-            body.ApplyTorqueImpulse(new Vector3(0.9f, 1.6f, 0.45f) * body.Mass);
+            body.BeginHang(dir * body.Mass * Tuning.DebrisImpulse, new Vector3(0.9f, 1.6f, 0.45f) * body.Mass);
             body.Puff();
             _live.Add(body);
         }

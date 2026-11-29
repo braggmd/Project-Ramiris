@@ -229,20 +229,12 @@ public partial class GameRoot : Node3D
         SaveKeys:
         if (code == Key.F5)
         {
-            System.IO.File.WriteAllText(SavePath(), SaveGame.Write(Inventory, Tool, Field.Cleared));
+            SaveNow();
             GetViewport().SetInputAsHandled();
         }
-        else if (code == Key.F9 && System.IO.File.Exists(SavePath()) &&
-                 SaveGame.TryRead(System.IO.File.ReadAllText(SavePath()), out Inventory loaded, out ToolStats loadedTool, out System.Collections.Generic.List<Int3> cleared))
+        else if (code == Key.F9)
         {
-            Tool.MineRate = loadedTool.MineRate;
-            Tool.Range = loadedTool.Range;
-            Tool.HardnessTier = loadedTool.HardnessTier;
-            Tool.SpeedLevel = loadedTool.SpeedLevel;
-            Tool.RangeLevel = loadedTool.RangeLevel;
-            Tool.CapacityLevel = loadedTool.CapacityLevel;
-            Inventory.CopyFrom(loaded);
-            Field.Reload(cleared);
+            LoadNow();
             GetViewport().SetInputAsHandled();
         }
     }
@@ -283,6 +275,26 @@ public partial class GameRoot : Node3D
         Player.MenuOpen = _paused || Hud.InventoryOpen || Hud.UpgradesOpen;
         if (!_paused && !Player.MenuOpen)
             Input.MouseMode = Input.MouseModeEnum.Captured;
+    }
+
+    public void SaveNow() =>
+        System.IO.File.WriteAllText(SavePath(), SaveGame.Write(Inventory, Tool, Field.Cleared, Field.CaptureDebris()));
+
+    public bool LoadNow()
+    {
+        if (!System.IO.File.Exists(SavePath()))
+            return false;
+        if (!SaveGame.TryRead(System.IO.File.ReadAllText(SavePath()), out Inventory loaded, out ToolStats loadedTool, out System.Collections.Generic.List<Int3> cleared, out System.Collections.Generic.List<SavedDebris> debris))
+            return false;
+        Tool.MineRate = loadedTool.MineRate;
+        Tool.Range = loadedTool.Range;
+        Tool.HardnessTier = loadedTool.HardnessTier;
+        Tool.SpeedLevel = loadedTool.SpeedLevel;
+        Tool.RangeLevel = loadedTool.RangeLevel;
+        Tool.CapacityLevel = loadedTool.CapacityLevel;
+        Inventory.CopyFrom(loaded);
+        Field.Reload(cleared, debris);
+        return true;
     }
 
     static string SavePath() => ProjectSettings.GlobalizePath("user://voxel_save.txt");

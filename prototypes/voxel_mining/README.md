@@ -23,7 +23,7 @@ Keyboard and mouse:
 - Tab is the pack. F opens the station menu. E beside the gold buoy opens it, and E again deposits ore for credits.
 - 1–4 buy speed, range, hardness, and pack size. Credits are spent first. Ore is spent if you are short.
 - P pauses. F3 shows frame time, the last chunk remesh, and the debris count.
-- F5 saves the home asteroid cuts, the pack, and the tool. F9 loads them. Floating debris is not restored.
+- F5 saves the home asteroid cuts, the pack, the tool, and every piece still in the air. F9 puts those pieces back with their position and velocity.
 
 Pad (Steam Deck layout):
 

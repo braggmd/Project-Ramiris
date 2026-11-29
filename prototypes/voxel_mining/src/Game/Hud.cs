@@ -11,6 +11,7 @@ public partial class Hud : CanvasLayer
     ColorRect _barBg = null!;
     ColorRect _bar = null!;
     ColorRect _fuel = null!;
+    ColorRect _fuelBg = null!;
     PanelContainer _pack = null!;
     Label _packText = null!;
     PanelContainer _upgrades = null!;
@@ -77,7 +78,8 @@ public partial class Hud : CanvasLayer
         _bar.AnchorRight = 0f;
         _barBg.AddChild(_bar);
 
-        var fuelBg = new ColorRect { Color = new Color(0, 0, 0, 0.45f), MouseFilter = Control.MouseFilterEnum.Ignore };
+        _fuelBg = new ColorRect { Color = new Color(0, 0, 0, 0.45f), MouseFilter = Control.MouseFilterEnum.Ignore };
+        ColorRect fuelBg = _fuelBg;
         fuelBg.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomRight);
         fuelBg.OffsetLeft = -28;
         fuelBg.OffsetRight = -16;
@@ -125,14 +127,37 @@ public partial class Hud : CanvasLayer
         _goal.AddThemeFontSizeOverride("font_size", small);
         _target.AddThemeFontSizeOverride("font_size", body);
         _debug.AddThemeFontSizeOverride("font_size", small);
-        float margin = 16f * scale;
-        int block = HudLayout.CountsHeight(scale);
-        _counts.OffsetLeft = margin;
-        _counts.OffsetRight = 460f * scale;
-        _counts.OffsetBottom = -12f * scale;
-        _counts.OffsetTop = _counts.OffsetBottom - block;
-        _hint.Position = new Vector2(margin, 12f * scale);
-        _goal.Position = new Vector2(margin, 64f * scale);
+        foreach (ScreenRect rect in HudLayout.Labels(_scaleW, _scaleH))
+        {
+            Label? label = rect.Name switch
+            {
+                "hint" => _hint,
+                "goal" => _goal,
+                "counts" => _counts,
+                "target" => _target,
+                "debug" => _debug,
+                _ => null,
+            };
+            if (label != null)
+                Place(label, rect);
+        }
+        float margin = HudLayout.SafeMargin(_scaleH);
+        _fuelBg.SetAnchorsPreset(Control.LayoutPreset.TopLeft);
+        _fuelBg.OffsetLeft = _scaleW - margin - 18f * scale;
+        _fuelBg.OffsetRight = _scaleW - margin;
+        _fuelBg.OffsetBottom = _scaleH - margin;
+        _fuelBg.OffsetTop = _scaleH - margin - 120f * scale;
+    }
+
+    static void Place(Label label, ScreenRect rect)
+    {
+        label.SetAnchorsPreset(Control.LayoutPreset.TopLeft);
+        label.OffsetLeft = rect.X;
+        label.OffsetTop = rect.Y;
+        label.OffsetRight = rect.Right;
+        label.OffsetBottom = rect.Bottom;
+        label.ClipText = true;
+        label.VerticalAlignment = VerticalAlignment.Top;
     }
 
     void BuildPack(Control root)

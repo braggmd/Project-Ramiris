@@ -12,8 +12,13 @@ public partial class DebrisBody : RigidBody3D
 
     MeshInstance3D _mesh = null!;
     AsteroidField _field = null!;
+    StandardMaterial3D? _flash;
     bool _dirty;
     bool _dead;
+    float _hang;
+    float _fade;
+    Vector3 _impulse;
+    Vector3 _torque;
 
     public void Setup(VoxelGrid grid, int id, AsteroidField field)
     {
@@ -37,6 +42,58 @@ public partial class DebrisBody : RigidBody3D
         };
         AddChild(_mesh);
         Rebuild();
+    }
+
+    public void BeginHang(Vector3 impulse, Vector3 torque)
+    {
+        _impulse = impulse;
+        _torque = torque;
+        _hang = Tuning.DetachHang;
+        GravityScale = 0f;
+        Freeze = true;
+        LinearVelocity = Vector3.Zero;
+        AngularVelocity = Vector3.Zero;
+        _flash = (StandardMaterial3D)VoxelLook.Shared().Duplicate();
+        _flash.EmissionEnabled = true;
+        _flash.Emission = new Color(1f, 0.72f, 0.22f);
+        _flash.EmissionEnergyMultiplier = 3.2f;
+        _mesh.MaterialOverride = _flash;
+    }
+
+    public SavedDebris Capture()
+    {
+        Basis basis = GlobalBasis;
+        return new SavedDebris
+        {
+            Px = GlobalPosition.X,
+            Py = GlobalPosition.Y,
+            Pz = GlobalPosition.Z,
+            Basis = new[]
+            {
+                basis.X.X, basis.X.Y, basis.X.Z,
+                basis.Y.X, basis.Y.Y, basis.Y.Z,
+                basis.Z.X, basis.Z.Y, basis.Z.Z,
+            },
+            Lx = LinearVelocity.X,
+            Ly = LinearVelocity.Y,
+            Lz = LinearVelocity.Z,
+            Ax = AngularVelocity.X,
+            Ay = AngularVelocity.Y,
+            Az = AngularVelocity.Z,
+            Sleeping = Sleeping,
+            Frozen = Freeze && _hang <= 0f,
+            Grid = Grid.Clone(),
+        };
+    }
+
+    public void ApplyMotion(SavedDebris saved)
+    {
+        LinearVelocity = new Vector3(saved.Lx, saved.Ly, saved.Lz);
+        AngularVelocity = new Vector3(saved.Ax, saved.Ay, saved.Az);
+        if (saved.Frozen)
+            Freeze = true;
+        else if (saved.Sleeping)
+            Sleeping = true;
     }
 
     public void Puff()
@@ -69,7 +126,31 @@ public partial class DebrisBody : RigidBody3D
 
     public override void _PhysicsProcess(double delta)
     {
-        Age += (float)delta;
+        float dt = (float)delta;
+        Age += dt;
+        if (_hang > 0f)
+        {
+            _hang -= dt;
+            if (_flash != null)
+                _flash.EmissionEnergyMultiplier = 2.2f + 2.4f * Mathf.Sin(Age * 28f);
+            if (_hang <= 0f)
+            {
+                _hang = 0f;
+                _fade = 0.4f;
+                Freeze = false;
+                GravityScale = 1f;
+                ApplyCentralImpulse(_impulse);
+                ApplyTorqueImpulse(_torque);
+            }
+            return;
+        }
+        if (_fade > 0f && _flash != null)
+        {
+            _fade -= dt;
+            _flash.EmissionEnergyMultiplier = Mathf.Max(0f, _fade / 0.4f) * 2.2f;
+            if (_fade <= 0f)
+                _mesh.MaterialOverride = VoxelLook.Shared();
+        }
     }
 
     public override void _Process(double delta)
