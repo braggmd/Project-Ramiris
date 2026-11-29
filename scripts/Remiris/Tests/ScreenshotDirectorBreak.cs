@@ -69,22 +69,45 @@ public partial class ScreenshotDirector
         BreakPiece.Offer(bay.Left, BreakKind.HeavyMelee, bay.Left.GlobalPosition, Vector3.Up);
         for (int i = 0; i < 120 && !bay.Left.Crumbled; i++) await Frames(1);
         for (int i = 0; i < 180 && bay.GetChildren().OfType<RigidBody3D>().Any(r => r.Name == "Rubble" && !r.Freeze); i++) await Frames(1);
-        Aim(closeEye, bay.GlobalPosition + new Vector3(-0.8f, 1.45f, 0.05f), 48f);
+        Aim(bay.GlobalPosition + new Vector3(-4.4f, 1.65f, 6.4f), bay.GlobalPosition + new Vector3(-1.1f, 0.85f, 0.8f), 50f);
         await Frames(2);
         SaveShot("breakbay_crumble.png");
 
+        float homeY = bay.Span.Home.Y;
         BreakPiece.Offer(bay.Right, BreakKind.Force, bay.Right.GlobalPosition, Vector3.Up);
-        for (int i = 0; i < 240 && (bay.Span.Body == null || !bay.Span.Body.Freeze); i++) await Frames(1);
-        Aim(closeEye, bay.GlobalPosition + new Vector3(0.4f, 0.7f, 0.05f), 40f);
-        await Frames(2);
+        var falling = bay.Span.GlobalPosition;
+        bool midFall = false;
+        for (int i = 0; i < 240; i++)
+        {
+            await Frames(1);
+            var body = bay.Span.Body;
+            if (body == null || body.Freeze) continue;
+            if (body.GlobalPosition.Y < homeY - 0.45f && body.GlobalPosition.Y > bay.FloorTop + 0.55f)
+            {
+                falling = body.GlobalPosition;
+                midFall = true;
+                break;
+            }
+        }
+        var fallEye = new Vector3(bay.GlobalPosition.X - 3.6f, bay.FloorTop + 1.65f, bay.GlobalPosition.Z + 3.4f);
+        Aim(fallEye, falling + new Vector3(0.4f, -0.15f, 0f), 46f);
         SaveShot("breakbay_fall.png");
-        GD.Print($"[breakbay] fall eye={closeEye} span={bay.Span.Body?.GlobalPosition} floor={bay.FloorTop:0.00} plane={yard.GetNode<Node3D>("YardGround").GlobalPosition.Y:0.00} stumps={bay.LeftStump != null}/{bay.RightStump != null} crushed={bay.LeftStump?.Crushed}/{bay.RightStump?.Crushed}");
+        var shown = bay.Span.GetChildren().OfType<MeshInstance3D>().FirstOrDefault(m => m.Visible);
+        var albedo = (shown?.MaterialOverride as StandardMaterial3D)?.AlbedoColor.ToHtml(false);
+        GD.Print($"[breakbay] fall mid={midFall} freeze={bay.Span.Body?.Freeze} span={falling} albedo={albedo} floor={bay.FloorTop:0.00}");
+
+        for (int i = 0; i < 180 && (bay.Span.Body == null || !bay.Span.Body.Freeze); i++) await Frames(1);
+        var settled = bay.Span.GlobalPosition;
+        Aim(new Vector3(settled.X - 1.6f, bay.FloorTop + 1.65f, settled.Z + 1.75f), settled + new Vector3(0.5f, 0f, 0f), 34f);
+        await Frames(2);
+        SaveShot("breakbay_shards.png");
+        GD.Print($"[breakbay] settled span={settled} freeze={bay.Span.Body?.Freeze} albedo={albedo} stump={bay.LeftStump != null}/{bay.RightStump != null}");
 
         BreakPiece.Offer(bay.Crate, BreakKind.HeavyMelee, bay.Crate.GlobalPosition, Vector3.Forward);
         for (int i = 0; i < 180 && bay.GetChildren().OfType<RigidBody3D>().Any(r => r.Name == "Shard" && !r.Freeze); i++) await Frames(1);
-        Aim(closeEye, bay.Crate.GlobalPosition + new Vector3(-0.2f, 0.2f, -0.4f), 42f);
+        Aim(closeEye, bay.Crate.GlobalPosition + new Vector3(-0.4f, 0.15f, -0.6f), 42f);
         await Frames(2);
-        SaveShot("breakbay_shards.png");
-        GD.Print($"[breakbay] shards eye={closeEye} crate={bay.Crate.GlobalPosition} broken={bay.Crate.Broken}");
+        SaveShot("breakbay_crate.png");
+        GD.Print($"[breakbay] crate eye={closeEye} broken={bay.Crate.Broken}");
     }
 }

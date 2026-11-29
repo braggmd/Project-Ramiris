@@ -204,6 +204,20 @@ public partial class CoreLoopTest
             "Both pillars gone: the span warns for 0.5–1.0 s, then falls onto the pad and freezes. The player on it is knocked down and kept alive",
             $"warn={warned} hold={stillUp} fell={fell} air={spanAir} bases={bases} onYard={onYard} shards={shardsUp} spanY={bay.Span.Body?.GlobalPosition.Y:0.00} floor={bay.FloorTop:0.00} plane={plane:0.00} hp={hp0:0}->{P.Health.Current:0} player={playerCrush} creak={bay.Span.CreakCount}", "combat");
 
+        var shown = bay.Span.GetChildren().OfType<MeshInstance3D>().Where(m => m.Visible).ToList();
+        var walkGrey = new Color("808080");
+        bool spanWalk = shown.Count >= 1 && bay.Span.Body != null
+                        && shown.All(m => m.MaterialOverride is StandardMaterial3D s
+                            && s.ShadingMode == BaseMaterial3D.ShadingModeEnum.Unshaded
+                            && s.AlbedoColor.IsEqualApprox(walkGrey)
+                            && !ReferenceEquals(s, BreakTell.Shard))
+                        && !bay.Span.Body.GetChildren().OfType<MeshInstance3D>().Any(m => m.MaterialOverride == BreakTell.Shard)
+                        && shown[0].GlobalPosition.DistanceTo(bay.Span.Body.GlobalPosition) < 0.3f;
+        var face = shown.FirstOrDefault()?.MaterialOverride as StandardMaterial3D;
+        Check(spanWalk,
+            "The fallen, frozen span is still the Walk-grey beam, not a crate shard",
+            $"albedo={face?.AlbedoColor.ToHtml(false)} shade={face?.ShadingMode} faces={shown.Count} sharedShard={shown.Any(m => ReferenceEquals(m.MaterialOverride, BreakTell.Shard))} bodyY={bay.Span.Body?.GlobalPosition.Y:0.00}", "combat");
+
         var shard = loose.FirstOrDefault(b => b.Name == "Shard" && b.Freeze) ?? loose.FirstOrDefault(b => b.Freeze);
         var shardPos = shard?.GlobalPosition ?? Vector3.Zero;
         var spanPos = bay.Span.Body.GlobalPosition;
