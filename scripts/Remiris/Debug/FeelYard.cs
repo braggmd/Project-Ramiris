@@ -129,7 +129,19 @@ public partial class FeelYard : Node3D
 
         starts.Add(Dummy.GlobalPosition);
         Starts = starts.ToArray();
+        Ground();
         Dressing();
+    }
+
+    void Ground()
+    {
+        var mat = Greybox.Ground();
+        var upper = new MeshInstance3D { Name = "YardGround", Mesh = new PlaneMesh { Size = new Vector2(80f, 70f) }, MaterialOverride = mat };
+        AddChild(upper);
+        upper.GlobalPosition = GlobalPosition + new Vector3(0f, -0.51f, 16f);
+        var lower = new MeshInstance3D { Name = "YardGroundPit", Mesh = new PlaneMesh { Size = new Vector2(18f, 16f) }, MaterialOverride = mat };
+        AddChild(lower);
+        lower.GlobalPosition = GlobalPosition + new Vector3(0f, -Drop - 0.55f, 36f);
     }
 
     void Dressing()
@@ -138,14 +150,14 @@ public partial class FeelYard : Node3D
         {
             Name = "Mannequin",
             Mesh = new CapsuleMesh { Height = Constants.CapsuleHeight, Radius = Constants.CapsuleRadius },
-            MaterialOverride = Greybox.Walk,
+            MaterialOverride = Greybox.Mannequin(),
         };
         AddChild(Mannequin);
         Mannequin.AddChild(new MeshInstance3D
         {
             Mesh = new SphereMesh { Radius = Constants.CapsuleRadius * 0.92f, Height = Constants.CapsuleRadius * 1.84f },
             Position = new Vector3(0f, Constants.CapsuleHeight * 0.5f - Constants.CapsuleRadius, 0f),
-            MaterialOverride = Greybox.Edge,
+            MaterialOverride = Greybox.Mannequin(),
         });
         PlaceMannequin(GlobalPosition + new Vector3(-1.15f, 0f, 0.6f));
         float[] rulers = { 0.5f, 1f, 2f, 3f };
@@ -190,18 +202,20 @@ public partial class FeelYard : Node3D
     static float Snap(float v) => Mathf.Round(v * 2f) * 0.5f;
 }
 
-/// <summary>Framer greybox. Unshaded so the hex reads on screen.
+/// <summary>Framer greybox. Unshaded so a linear screenshot tonemap keeps the hex.
 /// Walk #808080. Climb #A8896A with a 10 cm #1C1C1C edge mesh.
-/// Vault/slide: generated 45° stripes, 20 cm, #7C8A2E on #808080.
-/// Hazard: generated 45° hatch, 25 cm, #D0209A on #1C1C1C.
-/// The interactable rim is a white mesh shell, not a 2 px screen outline.</summary>
+/// Vault/slide: straight 45° stripes, 20 cm, #7C8A2E on #808080.
+/// Hazard: straight 45° hatch, 25 cm, #D0209A on #1C1C1C.
+/// Ground #5A5A5A, grid #6E6E6E. Mannequin #5B4A8C.
+/// The door outline is a 2 px screen-space hull.</summary>
 public static class Greybox
 {
     public static StandardMaterial3D Walk => Flat(new Color("808080"));
     public static StandardMaterial3D Edge => Flat(new Color("1C1C1C"));
     public static StandardMaterial3D Climb() => Flat(new Color("A8896A"));
-    public static StandardMaterial3D Vault() => Hatch(new Color("7C8A2E"), new Color("808080"), 0.20f);
-    public static StandardMaterial3D Hazard() => Hatch(new Color("D0209A"), new Color("1C1C1C"), 0.25f);
+    public static StandardMaterial3D Mannequin() => Flat(new Color("5B4A8C"));
+    public static Material Vault() => Hatch(new Color("7C8A2E"), new Color("808080"), 0.20f);
+    public static Material Hazard() => Hatch(new Color("D0209A"), new Color("1C1C1C"), 0.25f);
 
     public static StandardMaterial3D Flat(Color color) => new()
     {
@@ -210,32 +224,69 @@ public static class Greybox
         ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
     };
 
-    /// <summary>One texture repeat is 1 m. Diagonal bands are <paramref name="metres"/> wide. Triplanar, so every face keeps that pitch.</summary>
-    public static StandardMaterial3D Hatch(Color a, Color b, float metres)
+    const string HatchCode = """
+        shader_type spatial;
+        render_mode unshaded;
+        varying vec3 wpos;
+        uniform sampler2D colors : filter_nearest, repeat_disable;
+        uniform float stripe_m = 0.25;
+        void vertex() {
+            wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+        }
+        void fragment() {
+            float along = (wpos.x + wpos.z) * 0.70710678;
+            float on = mod(floor(along / max(stripe_m, 0.01)), 2.0);
+            ALBEDO = texture(colors, vec2(on * 0.5 + 0.25, 0.5)).rgb;
+        }
+        """;
+
+    const string GroundCode = """
+        shader_type spatial;
+        render_mode unshaded;
+        varying vec3 wpos;
+        uniform sampler2D colors : filter_nearest, repeat_disable;
+        uniform vec4 hole;
+        void vertex() {
+            wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+        }
+        void fragment() {
+            if (wpos.x > hole.x && wpos.x < hole.y && wpos.z > hole.z && wpos.z < hole.w) discard;
+            vec2 f = fract(wpos.xz);
+            float on = step(f.x, 0.02) + step(f.y, 0.02);
+            ALBEDO = texture(colors, vec2(on > 0.0 ? 0.75 : 0.25, 0.5)).rgb;
+        }
+        """;
+
+    static Shader _hatch, _ground;
+
+    static Texture2D Pair(Color a, Color b)
     {
-        const int n = 64;
-        var img = Image.CreateEmpty(n, n, false, Image.Format.Rgb8);
-        float stripePx = Mathf.Max(1f, metres * n);
-        for (int y = 0; y < n; y++)
-            for (int x = 0; x < n; x++)
-            {
-                float diag = (x + y) * 0.70710678f;
-                bool on = ((int)(diag / stripePx)) % 2 == 0;
-                img.SetPixel(x, y, on ? a : b);
-            }
-        var tex = ImageTexture.CreateFromImage(img);
-        return new StandardMaterial3D
-        {
-            AlbedoTexture = tex,
-            AlbedoColor = Colors.White,
-            Roughness = 1f,
-            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-            TextureFilter = BaseMaterial3D.TextureFilterEnum.Nearest,
-            Uv1Triplanar = true,
-            Uv1WorldTriplanar = true,
-            Uv1Scale = Vector3.One,
-        };
+        var img = Image.CreateEmpty(2, 1, false, Image.Format.Rgb8);
+        img.SetPixel(0, 0, a);
+        img.SetPixel(1, 0, b);
+        return ImageTexture.CreateFromImage(img);
     }
+
+    /// <summary>Straight 45° bands in world XZ. Width is <paramref name="metres"/>. Pixel 0 is the ground colour.</summary>
+    public static ShaderMaterial Hatch(Color a, Color b, float metres)
+    {
+        _hatch ??= new Shader { Code = HatchCode };
+        var mat = new ShaderMaterial { Shader = _hatch };
+        mat.SetShaderParameter("colors", Pair(b, a));
+        mat.SetShaderParameter("stripe_m", metres);
+        return mat;
+    }
+
+    public static ShaderMaterial Ground()
+    {
+        _ground ??= new Shader { Code = GroundCode };
+        var mat = new ShaderMaterial { Shader = _ground };
+        mat.SetShaderParameter("colors", Pair(new Color("5A5A5A"), new Color("6E6E6E")));
+        var o = FeelYard.Origin;
+        mat.SetShaderParameter("hole", new Vector4(o.X - 6f, o.X + 6f, o.Z + 30f, o.Z + 44f));
+        return mat;
+    }
+
 }
 
 /// <summary>Day 1 door. Use opens the placeholder card. Enter on the card is the only way in.</summary>
@@ -246,31 +297,57 @@ public partial class DayOneDoor : StaticBody3D
     public const string Tag = "[PLACEHOLDER — Luna]";
     public DayOneCard Card { get; private set; }
     PlayerController _player;
+    readonly MeshInstance3D[] _rim = new MeshInstance3D[4];
+    readonly Vector3 _doorSize = new(1.5f, 2.5f, 0.2f);
 
     public static DayOneDoor Spawn(Node parent, Vector3 at)
     {
         var door = new DayOneDoor { Name = "DayOneDoor" };
         parent.AddChild(door);
         door.GlobalPosition = at;
-        var size = new Vector3(1.5f, 2.5f, 0.2f);
+        var size = door._doorSize;
         door.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size } });
-        // White shell. About 2 cm per side: a mesh stand-in for the 2 px outline.
-        door.AddChild(new MeshInstance3D
+        var white = Greybox.Flat(Colors.White);
+        for (int i = 0; i < 4; i++)
         {
-            Mesh = new BoxMesh { Size = size + new Vector3(0.04f, 0.04f, 0.02f) },
-            MaterialOverride = Greybox.Flat(Colors.White),
-            Position = new Vector3(0f, 0f, -0.012f),
-        });
+            var bar = new MeshInstance3D
+            {
+                Name = "Outline" + i,
+                Mesh = new BoxMesh { Size = Vector3.One },
+                MaterialOverride = white,
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            };
+            door.AddChild(bar);
+            door._rim[i] = bar;
+        }
         door.AddChild(new MeshInstance3D
         {
             Mesh = new BoxMesh { Size = size },
             MaterialOverride = Greybox.Flat(new Color("808080")),
-            Position = new Vector3(0f, 0f, 0.01f),
         });
         door.Card = new DayOneCard { Name = "DayOneCard" };
         door.AddChild(door.Card);
         door.Card.Entered += door.Pass;
         return door;
+    }
+
+    public override void _Process(double _)
+    {
+        var cam = GetViewport()?.GetCamera3D();
+        if (cam == null || _rim[0] == null) return;
+        float dist = Mathf.Max(0.4f, cam.GlobalPosition.DistanceTo(GlobalPosition));
+        float h = Mathf.Max(2f, GetViewport().GetVisibleRect().Size.Y);
+        float px = 2f * dist * Mathf.Tan(Mathf.DegToRad(cam.Fov) * 0.5f) / h * 2f;
+        float x = _doorSize.X, y = _doorSize.Y, z = _doorSize.Z;
+        float front = z * 0.5f;
+        _rim[0].Scale = new Vector3(px, y + px * 2f, px);
+        _rim[0].Position = new Vector3(-x * 0.5f - px * 0.5f, 0f, front);
+        _rim[1].Scale = new Vector3(px, y + px * 2f, px);
+        _rim[1].Position = new Vector3(x * 0.5f + px * 0.5f, 0f, front);
+        _rim[2].Scale = new Vector3(x + px * 2f, px, px);
+        _rim[2].Position = new Vector3(0f, y * 0.5f + px * 0.5f, front);
+        _rim[3].Scale = new Vector3(x + px * 2f, px, px);
+        _rim[3].Position = new Vector3(0f, -y * 0.5f - px * 0.5f, front);
     }
 
     public override void _PhysicsProcess(double _)

@@ -9,6 +9,8 @@ public static class GameTitle
     public const string Name = "Dawn of Romance";
     /// <summary>WS0 plus the short git SHA. Live git wins. An export uses the SHA written at compile time.</summary>
     static string _build;
+    /// <summary>Drop the cached SHA so the next read follows the current git head.</summary>
+    public static void Refresh() => _build = null;
     public static string Build => _build ??= "WS0+" + (LiveSha() ?? BuildStampGenerated.Sha);
     /// <summary>Window title, e.g. "Dawn of Romance - core-loop test WS0+8461a0a".</summary>
     public static string Window => Name + " - core-loop test " + Build;

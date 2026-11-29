@@ -36,7 +36,9 @@ public partial class CoreLoopTest
         bool scale = s1080 > s720 && s4k <= Constants.HudScaleMax + 0.001f && sShort < 1f && sShort >= Constants.HudScaleMin - 0.001f
                      && sNarrow * 780f <= 1100f * 0.93f;
         await Frames(2);
-        bool live = P.Hud.HudScale >= Constants.HudScaleMin && P.Hud.HudScale <= Constants.HudScaleMax;
+        var liveVp = GetViewport().GetVisibleRect().Size;
+        float liveFloor = RemirisHud.IsSplitLayout(liveVp) ? Constants.HudSplitScaleFloor : Constants.HudScaleMin;
+        bool live = P.Hud.HudScale >= liveFloor - 0.001f && P.Hud.HudScale <= Constants.HudScaleMax;
         InputDevice.Reset();
         InputDevice.Force = InputDevice.Kind.Keyboard;
         await Frames(1);

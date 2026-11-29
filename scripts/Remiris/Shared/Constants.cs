@@ -546,6 +546,13 @@ public static class Constants
     public const float HudRefHeight = 900f;           // PROTOTYPE px: HUD scale 1 at the 1600×900 design height
     public const float HudScaleMin = 0.62f;           // PROTOTYPE
     public const float HudScaleMax = 1.85f;           // PROTOTYPE
+    public const float HudSplitScaleFloor = 0.5f;     // PROTOTYPE. Short-side scale floor while a viewport is split.
+    public const float HudSplitHeight = 500f;         // PROTOTYPE px. Shorter than this counts as a split viewport.
+    public const float HudSplitWidth = 1000f;         // PROTOTYPE px. Narrower than this counts as a split viewport.
+    public const float HudSplitCardFraction = 0.15f;  // PROTOTYPE. Bottom cards stay under this share of the height.
+    public const float HudSplitRowPx = 14f;           // PROTOTYPE. Unscaled height of one thin vitals row.
+    public const float HudSplitMarginPx = 8f;         // PROTOTYPE. Vertical padding of the thin vitals block.
+    public const float HudSplitSepPx = 2f;            // PROTOTYPE. Gap between the three thin bars.
     public const float DisplayConfirmSeconds = 12f;   // PROTOTYPE s before an unconfirmed display change reverts
     public const float InputDeviceQuiet = 0.45f;      // PROTOTYPE s: ignore the other device's noisy look/stick after a switch
     // v6.2.11 kept the frame count so older tests can wait past the window at 60 fps.

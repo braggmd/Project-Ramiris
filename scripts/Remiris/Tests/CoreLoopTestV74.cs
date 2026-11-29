@@ -269,7 +269,7 @@ public partial class CoreLoopTest
         await Frames(3);
         bool groupReset = groupArmed && foeA.Health.Current > 90f && foeB.Health.Current > 90f && !foeA.PracticeTouched && !foeB.PracticeTouched;
         Check(floorOrigin && ringOk && spawn && pink && downReset && idleReset && untouched && allyBack && groupReset,
-            "v7.4 The player spawns at the origin on a ring raised 0.2 m. The pink pad is a test-world marker. Dummies and allies reset on death, and the 1 minute idle reset runs only after they are touched",
+            "v7.4 The player spawns at the origin on a ring raised 0.2 m. The grey marker pad is a test-world marker. Dummies and allies reset on death, and the 1 minute idle reset runs only after they are touched",
             $"floor={floorOrigin} ring={ringOk} top={ringTop:0.00} spawn={spawn} at={at} pink={pink} down={downReset} dist={downDist:0.00} atDown={deadAtDown}/{hpAtDown:0}/r{resetsAtDown} idle={idleReset} quiet={untouched} ally={allyBack} group={groupReset}", "hud");
         P.ToggleSettings();
         await Frames(1);
@@ -1820,7 +1820,7 @@ public partial class CoreLoopTest
         bool stood = !downed.GetNode<HealthComponent>("HealthComponent").IsDead;
         YardActor.ClearAll();
         Check(keys && chips && ab && pinkAt && park && rows && menuOrder && debugOrder && selectOpens && selectBlocked && stays && stood,
-            "v7.4 F3 has the v7.4 power and material rows, including electrical conductivity, under Mechanics. The test room pink pad is at (-14, -8) and the parkour and practice dummies are present. The manager, F2, and the Settings Debug tab keep testing before teleports. Select opens the manager in the test room and does nothing while Settings is open. A downed roster bot stays down until reset",
+            "v7.4 F3 has the v7.4 power and material rows, including electrical conductivity, under Mechanics. The test room marker pad is at (-14, -8) and the parkour and practice dummies are present. The manager, F2, and the Settings Debug tab keep testing before teleports. Select opens the manager in the test room and does nothing while Settings is open. A downed roster bot stays down until reset",
             $"keys={keys} chips={chips} ab={ab} pink={pink.GlobalPosition} park={park} rows={rows} f2={testing}/{teleports}/{roomBtn} debug={string.Join(",", dbg)} select={selectOpens}/{selectBlocked} down={stays}/{stood}", "powers");
 
         c.AbortCast();

@@ -2,6 +2,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using Remiris.Combat;
+using Remiris.Core;
 using Remiris.Debugging;
 using Remiris.Movement;
 using Remiris.Shared;
@@ -60,5 +61,32 @@ public partial class CoreLoopTest
         Check(card && entered && gap && rail && mantle && duck && run && dummyLast && back && locked && swapped && light && heavy,
             "WS0b The Day 1 card matches, each Feel Yard beat fits the current moves, and a fall returns to that beat",
             $"card={card} enter={entered} gap={FeelYard.Gap:0.0}/{reach:0.0} rail={rail} mantle={mantle} duck={duck} wall={run} dummy={dummyLast} respawn={back} lock={locked} stance={swapped} swing={light}/{heavy} popups={yard?.Popups}", "movement");
+
+        var full = new Vector2(1280, 720);
+        var tall = new Vector2(640, 720);
+        var wide = new Vector2(1280, 360);
+        float fullScale = Remiris.UI.RemirisHud.ScaleFor(full);
+        float tallScale = Remiris.UI.RemirisHud.ScaleFor(tall);
+        float wideScale = Remiris.UI.RemirisHud.ScaleFor(wide);
+        bool layout = !Remiris.UI.RemirisHud.IsSplitLayout(full)
+                      && Mathf.Abs(fullScale - 0.8f) < 0.02f
+                      && Remiris.UI.RemirisHud.IsSplitLayout(tall)
+                      && Remiris.UI.RemirisHud.IsSplitLayout(wide)
+                      && Mathf.Abs(tallScale - 640f / Constants.HudRefHeight) < 0.02f
+                      && Mathf.Abs(wideScale - Constants.HudSplitScaleFloor) < 0.02f
+                      && Remiris.UI.RemirisHud.SplitVitalsFraction(tall) <= 0.25f
+                      && Remiris.UI.RemirisHud.SplitVitalsFraction(wide) <= 0.30f
+                      && Remiris.UI.RemirisHud.CardsScale(wide, 80f) * 80f / wide.Y < Constants.HudSplitCardFraction
+                      && Remiris.UI.RemirisHud.CardsScale(tall, 80f) * 80f / tall.Y < Constants.HudSplitCardFraction
+                      && Remiris.UI.RemirisHud.DebugLinesShown(full, false)
+                      && !Remiris.UI.RemirisHud.DebugLinesShown(tall, false)
+                      && !Remiris.UI.RemirisHud.DebugLinesShown(wide, false)
+                      && Remiris.UI.RemirisHud.DebugLinesShown(wide, true);
+        GameTitle.Refresh();
+        string sha = GameTitle.Build;
+        bool stamp = P.Hud.TitleText.Contains(sha) && GameTitle.Window.Contains(sha) && GameTitle.Hud.Contains(sha);
+        Check(layout && stamp,
+            "WS0b Split viewports use a short-side scale with a 0.5 floor and three thin bars. 1280x720 stays the full HUD. The title and the window share the current build",
+            $"full={fullScale:0.00} tall={tallScale:0.00}/{Remiris.UI.RemirisHud.SplitVitalsFraction(tall):0.00} wide={wideScale:0.00}/{Remiris.UI.RemirisHud.SplitVitalsFraction(wide):0.00} build={sha} hud={P.Hud.TitleText.Contains(sha)} window={GameTitle.Window.Contains(sha)}", "hud");
     }
 }

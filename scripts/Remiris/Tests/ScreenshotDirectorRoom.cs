@@ -1012,8 +1012,20 @@ public partial class ScreenshotDirector
         AddChild(_main);
         P = _main.GetNode<PlayerController>("Player");
         P.HelpVisible = false;
+        GameTitle.Refresh();
         await Frames(6);
         var door = DayOneDoor.Spawn(_main, P.GlobalPosition + new Vector3(3f, 0f, 2f));
+        var world = _main.GetNodeOrNull<WorldEnvironment>("WorldEnvironment");
+        var env = world?.Environment;
+        var oldTone = env?.TonemapMode ?? Environment.ToneMapper.Linear;
+        float oldExp = env?.TonemapExposure ?? 1f;
+        bool oldSsao = env?.SsaoEnabled ?? false;
+        if (env != null)
+        {
+            env.TonemapMode = Environment.ToneMapper.Linear;
+            env.TonemapExposure = 1f;
+            env.SsaoEnabled = false;
+        }
         DirAccess.MakeDirRecursiveAbsolute("/opt/cursor/artifacts");
         var shot = new Camera3D { Name = "Ws0bShot", Current = true, Fov = 42f, Far = 250f };
         _main.AddChild(shot);
@@ -1086,22 +1098,28 @@ public partial class ScreenshotDirector
         Aim(dummyAt + new Vector3(-4.2f, 2.2f, -3.6f), dummyAt + Vector3.Up * 1.05f, 34f);
         await Frames(2);
         SaveShot("ws0b_beat_7.png");
-        shot.Current = false;
-        P.Cam.Camera.MakeCurrent();
         P.Hud.LeftPanelVisible = true;
-        P.Movement.Teleport(yard.Starts[0], Mathf.Pi);
-        P.Cam.SetPitch(0.08f);
-        await Frames(8);
+        GameTitle.Refresh();
+        Aim(start + new Vector3(-9f, 5.5f, -3f), start + new Vector3(1f, 1.2f, 8f), 48f);
+        await Frames(3);
+        SaveShot("ws0b_yard_1280x720.png");
+        GD.Print($"[ws0b] 1280x720 split={P.Hud.SplitLayout} scale={P.Hud.HudScale:0.00} debug={P.Hud.DebugLinesVisible} title={P.Hud.TitleText} build={GameTitle.Build}");
         DisplayServer.WindowSetSize(new Vector2I(640, 720));
         GetWindow().Size = new Vector2I(640, 720);
         await Frames(4);
         SaveShot("ws0b_yard_640x720.png");
-        GD.Print($"[ws0b] 640x720 view={GetViewport().GetVisibleRect().Size} scale={P.Hud.HudScale:0.00} pos={P.GlobalPosition}");
+        GD.Print($"[ws0b] 640x720 view={GetViewport().GetVisibleRect().Size} split={P.Hud.SplitLayout} scale={P.Hud.HudScale:0.00} vitals={P.Hud.VitalsOnScreenFraction:0.00} cards={P.Hud.CardsOnScreenFraction:0.00} debug={P.Hud.DebugLinesVisible}");
         DisplayServer.WindowSetSize(new Vector2I(1280, 360));
         GetWindow().Size = new Vector2I(1280, 360);
         await Frames(4);
         SaveShot("ws0b_yard_1280x360.png");
-        GD.Print($"[ws0b] 1280x360 view={GetViewport().GetVisibleRect().Size} scale={P.Hud.HudScale:0.00} cam={shot.GlobalPosition} current={shot.Current}");
+        GD.Print($"[ws0b] 1280x360 view={GetViewport().GetVisibleRect().Size} split={P.Hud.SplitLayout} scale={P.Hud.HudScale:0.00} vitals={P.Hud.VitalsOnScreenFraction:0.00} cards={P.Hud.CardsOnScreenFraction:0.00} debug={P.Hud.DebugLinesVisible} build={GameTitle.Build}");
+        if (env != null)
+        {
+            env.TonemapMode = oldTone;
+            env.TonemapExposure = oldExp;
+            env.SsaoEnabled = oldSsao;
+        }
     }
 
     async Task Ws0Shots()
