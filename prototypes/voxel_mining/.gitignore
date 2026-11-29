@@ -1,0 +1,5 @@
+tests/last_results.txt
+tests/last_*.txt
+.godot/
+.build/
+*.log

@@ -1,0 +1,227 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.IO;
+
+namespace VoxelMining;
+
+public static class TestSuite
+{
+    public static int Run(TextWriter output)
+    {
+        int pass = 0;
+        int fail = 0;
+        void Check(bool ok, string name, string detail)
+        {
+            if (ok)
+            {
+                pass++;
+                output.WriteLine("PASS " + name);
+            }
+            else
+            {
+                fail++;
+                output.WriteLine("FAIL " + name + " — " + detail);
+            }
+        }
+
+        VoxelSetGet(Check);
+        Meshing(Check);
+        Boxes(Check);
+        Mining(Check);
+        Generation(Check);
+
+        output.WriteLine("Results: " + pass + " passed, " + fail + " failed");
+        return fail;
+    }
+
+    static void VoxelSetGet(Action<bool, string, string> check)
+    {
+        var grid = new VoxelGrid(4, 4, 4);
+        check(grid.Get(1, 2, 3) == VoxelId.Air, "voxel_default_air", "expected air");
+        check(grid.Set(1, 2, 3, VoxelId.Iron), "voxel_set_in_bounds", "set returned false");
+        check(grid.Get(1, 2, 3) == VoxelId.Iron, "voxel_get_roundtrip", "got " + grid.Get(1, 2, 3));
+        check(grid.SolidCount == 1, "voxel_solid_count", "count " + grid.SolidCount);
+        grid.Set(1, 2, 3, VoxelId.Air);
+        check(grid.SolidCount == 0 && grid.Get(1, 2, 3) == VoxelId.Air, "voxel_clear_count", "count " + grid.SolidCount);
+        check(!grid.Set(-1, 0, 0, VoxelId.Rock), "voxel_reject_oob", "oob set succeeded");
+        check(grid.Get(-1, 0, 0) == VoxelId.Air, "voxel_oob_reads_air", "oob was not air");
+        check(ChunkMath.Index(0) == 0 && ChunkMath.Index(15) == 0 && ChunkMath.Index(16) == 1 && ChunkMath.Index(31) == 1,
+            "chunk_index_edges", "chunk edges did not map");
+        check(ChunkMath.Count(32) == 2 && ChunkMath.Count(16) == 1, "chunk_count", "unexpected chunk count");
+    }
+
+    static void Meshing(Action<bool, string, string> check)
+    {
+        var one = new VoxelGrid(1, 1, 1);
+        one.Set(0, 0, 0, VoxelId.Rock);
+        MeshData single = GreedyMesher.Build(one);
+        check(single.QuadCount == 6, "mesh_single_voxel_six_faces", "quads " + single.QuadCount);
+        check(single.Indices.Count / 3 == 12, "mesh_single_voxel_triangles", "triangles " + (single.Indices.Count / 3));
+        check(NormalsPointOut(single, 0.5f, 0.5f, 0.5f), "mesh_normals_point_out", "a normal faced inward");
+
+        var row = new VoxelGrid(4, 1, 1);
+        for (int x = 0; x < 4; x++)
+            row.Set(x, 0, 0, VoxelId.Rock);
+        MeshData merged = GreedyMesher.Build(row);
+        check(merged.QuadCount == 6, "mesh_greedy_merges_row", "quads " + merged.QuadCount + " (naive would be 24, culled 16)");
+
+        var pair = new VoxelGrid(2, 1, 1);
+        pair.Set(0, 0, 0, VoxelId.Rock);
+        pair.Set(1, 0, 0, VoxelId.Gold);
+        MeshData ores = GreedyMesher.Build(pair);
+        check(ores.QuadCount == 10, "mesh_different_materials_do_not_merge", "quads " + ores.QuadCount);
+
+        var rod = new VoxelGrid(32, 1, 1);
+        for (int x = 0; x < 32; x++)
+            rod.Set(x, 0, 0, VoxelId.Rock);
+        MeshData left = GreedyMesher.Build(rod, 0, 0, 0, 16, 1, 1);
+        MeshData right = GreedyMesher.Build(rod, 16, 0, 0, 16, 1, 1);
+        MeshData whole = GreedyMesher.Build(rod);
+        check(whole.QuadCount == 6, "mesh_full_rod_six_faces", "quads " + whole.QuadCount);
+        check(left.QuadCount == 5 && right.QuadCount == 5, "mesh_chunk_boundary_culled",
+            "left " + left.QuadCount + " right " + right.QuadCount);
+
+        var cube = new VoxelGrid(2, 2, 2);
+        for (int z = 0; z < 2; z++)
+            for (int y = 0; y < 2; y++)
+                for (int x = 0; x < 2; x++)
+                    cube.Set(x, y, z, VoxelId.Copper);
+        check(GreedyMesher.Build(cube).QuadCount == 6, "mesh_solid_cube_outer_faces", "cube was not one quad per side");
+    }
+
+    static bool NormalsPointOut(MeshData mesh, float cx, float cy, float cz)
+    {
+        for (int t = 0; t < mesh.Indices.Count; t += 3)
+        {
+            int i0 = mesh.Indices[t];
+            int i1 = mesh.Indices[t + 1];
+            int i2 = mesh.Indices[t + 2];
+            float ax = mesh.Positions[i0 * 3] - cx;
+            float ay = mesh.Positions[i0 * 3 + 1] - cy;
+            float az = mesh.Positions[i0 * 3 + 2] - cz;
+            float nx = mesh.Normals[i0 * 3];
+            float ny = mesh.Normals[i0 * 3 + 1];
+            float nz = mesh.Normals[i0 * 3 + 2];
+            if (ax * nx + ay * ny + az * nz <= 0.01f)
+                return false;
+            float ex = mesh.Positions[i1 * 3] - mesh.Positions[i0 * 3];
+            float ey = mesh.Positions[i1 * 3 + 1] - mesh.Positions[i0 * 3 + 1];
+            float ez = mesh.Positions[i1 * 3 + 2] - mesh.Positions[i0 * 3 + 2];
+            float fx = mesh.Positions[i2 * 3] - mesh.Positions[i0 * 3];
+            float fy = mesh.Positions[i2 * 3 + 1] - mesh.Positions[i0 * 3 + 1];
+            float fz = mesh.Positions[i2 * 3 + 2] - mesh.Positions[i0 * 3 + 2];
+            float gx = ey * fz - ez * fy;
+            float gy = ez * fx - ex * fz;
+            float gz = ex * fy - ey * fx;
+            if (gx * nx + gy * ny + gz * nz <= 0f)
+                return false;
+        }
+        return mesh.QuadCount > 0;
+    }
+
+    static void Boxes(Action<bool, string, string> check)
+    {
+        var one = new VoxelGrid(1, 1, 1);
+        one.Set(0, 0, 0, VoxelId.Rock);
+        List<VoxelBox> single = BoxBuilder.Build(one);
+        check(single.Count == 1 && single[0].SizeX == 1, "boxes_single_voxel", "count " + single.Count);
+
+        var cube = new VoxelGrid(3, 2, 2);
+        for (int z = 0; z < 2; z++)
+            for (int y = 0; y < 2; y++)
+                for (int x = 0; x < 3; x++)
+                    cube.Set(x, y, z, VoxelId.Rock);
+        List<VoxelBox> merged = BoxBuilder.Build(cube);
+        check(merged.Count == 1 && merged[0].SizeX == 3 && merged[0].SizeY == 2 && merged[0].SizeZ == 2,
+            "boxes_solid_block_is_one", "count " + merged.Count);
+
+        var ell = new VoxelGrid(2, 2, 1);
+        ell.Set(0, 0, 0, VoxelId.Rock);
+        ell.Set(1, 0, 0, VoxelId.Rock);
+        ell.Set(0, 1, 0, VoxelId.Rock);
+        check(BoxBuilder.Build(ell).Count == 2, "boxes_ell_is_two", "L should be two boxes");
+    }
+
+    static void Mining(Action<bool, string, string> check)
+    {
+        var grid = new VoxelGrid(3, 3, 3);
+        grid.Set(1, 1, 1, VoxelId.Rock);
+        var inv = new Inventory(Tuning.InventoryCapacity);
+        var tool = ToolStats.Starter();
+        var session = new MineSession();
+        var cell = new Int3(1, 1, 1);
+        MineTick partial = session.Tick(grid, cell, tool, inv, 0.1f);
+        check(!partial.Broke && partial.Progress > 0f && partial.Progress < 1f && grid.Get(cell) == VoxelId.Rock,
+            "mine_progress_is_partial", "progress " + partial.Progress);
+
+        bool broke = false;
+        VoxelId mined = VoxelId.Air;
+        for (int i = 0; i < 30; i++)
+        {
+            MineTick tick = session.Tick(grid, cell, tool, inv, 0.1f);
+            if (!tick.Broke)
+                continue;
+            broke = true;
+            mined = tick.Mined;
+        }
+        check(broke && mined == VoxelId.Rock, "mine_breaks_rock", "broke " + broke + " mined " + mined);
+        check(grid.Get(cell) == VoxelId.Air, "mine_removes_voxel", "cell " + grid.Get(cell));
+        check(inv.Count(VoxelId.Rock) == 1 && inv.Total == 1, "mine_adds_inventory", "rock " + inv.Count(VoxelId.Rock));
+
+        grid.Set(0, 0, 0, VoxelId.Crystal);
+        var hard = new MineSession();
+        MineTick denied = MineTick.Idle;
+        for (int i = 0; i < 40; i++)
+            denied = hard.Tick(grid, new Int3(0, 0, 0), tool, inv, 0.2f);
+        check(denied.TooHard && grid.Get(0, 0, 0) == VoxelId.Crystal && inv.Count(VoxelId.Crystal) == 0,
+            "mine_respects_hardness", "tooHard " + denied.TooHard + " cell " + grid.Get(0, 0, 0));
+
+        var fullGrid = new VoxelGrid(2, 1, 1);
+        fullGrid.Set(0, 0, 0, VoxelId.Copper);
+        var full = new Inventory(1);
+        full.TryAdd(VoxelId.Rock, 1);
+        var blocked = new MineSession();
+        MineTick stuck = MineTick.Idle;
+        for (int i = 0; i < 20; i++)
+            stuck = blocked.Tick(fullGrid, new Int3(0, 0, 0), tool, full, 0.2f);
+        check(stuck.InventoryFull && fullGrid.Get(0, 0, 0) == VoxelId.Copper && full.Count(VoxelId.Copper) == 0,
+            "mine_blocked_when_inventory_full", "full " + stuck.InventoryFull);
+    }
+
+    static void Generation(Action<bool, string, string> check)
+    {
+        var a = new VoxelGrid(Tuning.WorldSize, Tuning.WorldSize, Tuning.WorldSize);
+        var b = new VoxelGrid(Tuning.WorldSize, Tuning.WorldSize, Tuning.WorldSize);
+        var aa = new HashSet<Int3>();
+        var bb = new HashSet<Int3>();
+        AsteroidGen.Fill(a, Tuning.GenSeed, aa);
+        AsteroidGen.Fill(b, Tuning.GenSeed, bb);
+        check(a.Checksum() == b.Checksum() && a.SolidCount == b.SolidCount, "asteroid_gen_deterministic",
+            a.Checksum() + " vs " + b.Checksum());
+        check(a.SolidCount > 2000 && a.SolidCount < 20000, "asteroid_gen_solid_count", "solids " + a.SolidCount);
+        check(aa.Count > 10, "asteroid_gen_has_core_anchors", "anchors " + aa.Count);
+
+        int kinds = 0;
+        for (int id = 1; id <= 5; id++)
+        {
+            if (CountId(a, (VoxelId)id) > 0)
+                kinds++;
+        }
+        check(kinds >= 4, "asteroid_gen_mixed_materials", "kinds " + kinds);
+        MeshData mesh = GreedyMesher.Build(a);
+        check(mesh.QuadCount > 100 && mesh.QuadCount < a.SolidCount * 6, "mesh_asteroid_produces_faces",
+            "quads " + mesh.QuadCount + " solids " + a.SolidCount);
+    }
+
+    static int CountId(VoxelGrid grid, VoxelId id)
+    {
+        int n = 0;
+        for (int z = 0; z < grid.SizeZ; z++)
+            for (int y = 0; y < grid.SizeY; y++)
+                for (int x = 0; x < grid.SizeX; x++)
+                    if (grid.Get(x, y, z) == id)
+                        n++;
+        return n;
+    }
+}
