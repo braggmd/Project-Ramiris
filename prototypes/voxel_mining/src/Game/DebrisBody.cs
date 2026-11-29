@@ -57,6 +57,11 @@ public partial class DebrisBody : RigidBody3D
         Rebuild();
     }
 
+    public Vector3 CellCenterWorld(Int3 cell)
+    {
+        return ToGlobal((new Vector3(cell.X, cell.Y, cell.Z) + Vector3.One * 0.5f) * Tuning.VoxelSize);
+    }
+
     public bool WorldToCell(Vector3 world, out Int3 cell)
     {
         Vector3 local = ToLocal(world);

@@ -118,8 +118,29 @@ public partial class GameRoot : Node3D
             UpgradeShop.TryBuy(id, Inventory, Tool);
             Hud.RefreshUpgrades(Inventory, Tool);
             GetViewport().SetInputAsHandled();
+            return;
+        }
+        if (code == Key.F5)
+        {
+            System.IO.File.WriteAllText(SavePath(), SaveGame.Write(Inventory, Tool, Field.Cleared));
+            GetViewport().SetInputAsHandled();
+        }
+        else if (code == Key.F9 && System.IO.File.Exists(SavePath()) &&
+                 SaveGame.TryRead(System.IO.File.ReadAllText(SavePath()), out Inventory loaded, out ToolStats loadedTool, out System.Collections.Generic.List<Int3> cleared))
+        {
+            Tool.MineRate = loadedTool.MineRate;
+            Tool.Range = loadedTool.Range;
+            Tool.HardnessTier = loadedTool.HardnessTier;
+            Tool.SpeedLevel = loadedTool.SpeedLevel;
+            Tool.RangeLevel = loadedTool.RangeLevel;
+            Tool.CapacityLevel = loadedTool.CapacityLevel;
+            Inventory.CopyFrom(loaded);
+            Field.Reload(cleared);
+            GetViewport().SetInputAsHandled();
         }
     }
+
+    static string SavePath() => ProjectSettings.GlobalizePath("user://voxel_save.txt");
 
     public int DigInView(int radius)
     {

@@ -33,6 +33,7 @@ public static class TestSuite
         ConnectivityChecks(Check);
         DebrisChecks(Check);
         UpgradeChecks(Check);
+        SaveChecks(Check);
 
         output.WriteLine("Results: " + pass + " passed, " + fail + " failed");
         return fail;
@@ -334,6 +335,27 @@ public static class TestSuite
         }
         check(buys == UpgradeShop.MaxLevel(UpgradeId.Speed) && !UpgradeShop.TryBuy(UpgradeId.Speed, rich, maxed),
             "upgrade_rejects_at_max_level", "buys " + buys);
+    }
+
+    static void SaveChecks(Action<bool, string, string> check)
+    {
+        var inv = new Inventory(50);
+        inv.TryAdd(VoxelId.Iron, 4);
+        inv.TryAdd(VoxelId.Gold, 1);
+        var tool = ToolStats.Starter();
+        tool.MineRate = 3.25f;
+        tool.HardnessTier = 3;
+        tool.SpeedLevel = 1;
+        var cleared = new List<Int3> { new(4, 5, 6), new(1, 1, 1) };
+        string text = SaveGame.Write(inv, tool, cleared);
+        bool ok = SaveGame.TryRead(text, out Inventory loaded, out ToolStats loadedTool, out List<Int3> loadedCleared);
+        check(ok && loaded.Count(VoxelId.Iron) == 4 && loaded.Count(VoxelId.Gold) == 1 && loaded.Capacity == 50,
+            "save_roundtrip_inventory", "iron " + loaded.Count(VoxelId.Iron));
+        check(ok && loadedTool.MineRate == 3.25f && loadedTool.HardnessTier == 3 && loadedTool.SpeedLevel == 1,
+            "save_roundtrip_tool", "rate " + loadedTool.MineRate);
+        check(ok && loadedCleared.Count == 2 && loadedCleared[0] == new Int3(4, 5, 6),
+            "save_roundtrip_cleared_voxels", "count " + loadedCleared.Count);
+        check(!SaveGame.TryRead("nope", out _, out _, out _), "save_rejects_bad_header", "accepted junk");
     }
 
     static int CountId(VoxelGrid grid, VoxelId id)

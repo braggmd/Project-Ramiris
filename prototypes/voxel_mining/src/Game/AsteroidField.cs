@@ -18,6 +18,7 @@ public partial class AsteroidField : Node3D
     StandardMaterial3D _material = null!;
     Inventory? _inventory;
     readonly List<DebrisBody> _live = new();
+    readonly HashSet<Int3> _cleared = new();
     readonly List<(VoxelGrid grid, Vector3 world)> _pending = new();
     int _nextId = 1;
 
@@ -43,10 +44,13 @@ public partial class AsteroidField : Node3D
         }
     }
 
+    public IReadOnlyCollection<Int3> Cleared => _cleared;
+
     public void Generate(int seed)
     {
         Grid = new VoxelGrid(Tuning.WorldSize, Tuning.WorldSize, Tuning.WorldSize);
         Anchors.Clear();
+        _cleared.Clear();
         AsteroidGen.Fill(Grid, seed, Anchors);
         for (int i = 0; i < _dirty.Length; i++)
             _dirty[i] = true;
@@ -202,8 +206,31 @@ public partial class AsteroidField : Node3D
         return true;
     }
 
+    public Vector3 CellCenterWorld(Int3 cell)
+    {
+        return ToGlobal(CellCornerLocal(cell.X, cell.Y, cell.Z) + Vector3.One * (Tuning.VoxelSize * 0.5f));
+    }
+
+    public void Reload(IReadOnlyList<Int3> cleared)
+    {
+        DespawnAll();
+        Generate(Tuning.GenSeed);
+        for (int i = 0; i < cleared.Count; i++)
+        {
+            Int3 c = cleared[i];
+            if (!Grid.InBounds(c) || Grid.Get(c) == VoxelId.Air)
+                continue;
+            Grid.Set(c, VoxelId.Air);
+            Anchors.Remove(c);
+            _cleared.Add(c);
+            Mark(c);
+        }
+        RebuildDirty();
+    }
+
     public void AfterRemoved(Int3 cell)
     {
+        _cleared.Add(cell);
         List<List<Int3>> islands = Connectivity.FindDetached(Grid, cell, Anchors);
         for (int i = 0; i < islands.Count; i++)
             Release(islands[i]);
@@ -244,6 +271,7 @@ public partial class AsteroidField : Node3D
                 _inventory?.TryAdd(id, 1);
                 Grid.Set(p, VoxelId.Air);
                 Anchors.Remove(p);
+                _cleared.Add(p);
                 Mark(p);
             }
             return;
@@ -268,6 +296,7 @@ public partial class AsteroidField : Node3D
             local.Set(p.X - minX, p.Y - minY, p.Z - minZ, Grid.Get(p));
             Grid.Set(p, VoxelId.Air);
             Anchors.Remove(p);
+            _cleared.Add(p);
             Mark(p);
         }
         Vector3 world = ToGlobal(CellCornerLocal(minX, minY, minZ));
@@ -355,6 +384,13 @@ public partial class AsteroidField : Node3D
             }
         }
         return false;
+    }
+
+    void DespawnAll()
+    {
+        for (int i = _live.Count - 1; i >= 0; i--)
+            Despawn(_live[i], false);
+        _pending.Clear();
     }
 
     void Despawn(DebrisBody body, bool salvage)

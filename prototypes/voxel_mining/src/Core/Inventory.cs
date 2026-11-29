@@ -40,6 +40,19 @@ public sealed class Inventory
         return true;
     }
 
+    public void CopyFrom(Inventory other)
+    {
+        Capacity = other.Capacity;
+        System.Array.Clear(_counts);
+        Total = 0;
+        for (int id = 1; id <= 5; id++)
+        {
+            int n = other.Count((VoxelId)id);
+            if (n > 0)
+                TryAdd((VoxelId)id, n);
+        }
+    }
+
     public bool CanAfford(IReadOnlyList<(VoxelId id, int n)> cost)
     {
         for (int i = 0; i < cost.Count; i++)
