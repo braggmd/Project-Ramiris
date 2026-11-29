@@ -53,6 +53,23 @@ public partial class ShotDirector : Node
                 Save("voxel_m2_fracture.png");
                 GetTree().Quit();
             }
+            return;
+        }
+        if (_phase == "m3")
+        {
+            if (_frame == 12)
+            {
+                _game.Inventory.TryAdd(VoxelId.Rock, 14);
+                _game.Inventory.TryAdd(VoxelId.Copper, 6);
+                _game.Inventory.TryAdd(VoxelId.Iron, 3);
+                _game.Inventory.TryAdd(VoxelId.Gold, 2);
+                _game.ShowInventory(true);
+            }
+            if (_frame == 24)
+            {
+                Save("voxel_m3_inventory.png");
+                GetTree().Quit();
+            }
         }
     }
 

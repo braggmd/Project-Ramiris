@@ -11,6 +11,10 @@ public partial class Hud : CanvasLayer
     ColorRect _barBg = null!;
     ColorRect _bar = null!;
     ColorRect _fuel = null!;
+    PanelContainer _pack = null!;
+    Label _packText = null!;
+
+    public bool InventoryOpen => _pack.Visible;
 
     public override void _Ready()
     {
@@ -38,7 +42,7 @@ public partial class Hud : CanvasLayer
 
         _hint = LabelAt(root, 16, 12, 14);
         _hint.Modulate = new Color(1, 1, 1, 0.78f);
-        _hint.Text = "WASD move    Mouse look    Space jump / hold to jet\nHold LMB mine    Esc frees the mouse";
+        _hint.Text = "WASD move    Mouse look    Space jump / hold to jet\nHold LMB mine    Tab pack    Esc frees the mouse";
 
         _target = LabelAt(root, 0, 0, 18);
         _target.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterBottom);
@@ -72,6 +76,36 @@ public partial class Hud : CanvasLayer
         _fuel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _fuel.AnchorTop = 0f;
         fuelBg.AddChild(_fuel);
+        BuildPack(root);
+    }
+
+    void BuildPack(Control root)
+    {
+        _pack = new PanelContainer { Visible = false, MouseFilter = Control.MouseFilterEnum.Stop };
+        _pack.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.Center);
+        _pack.OffsetLeft = -230;
+        _pack.OffsetRight = 230;
+        _pack.OffsetTop = -200;
+        _pack.OffsetBottom = 200;
+        var style = new StyleBoxFlat
+        {
+            BgColor = new Color(0.07f, 0.08f, 0.11f, 0.94f),
+            BorderColor = new Color(0.86f, 0.72f, 0.38f),
+        };
+        style.SetBorderWidthAll(2);
+        style.SetContentMarginAll(20);
+        _pack.AddThemeStyleboxOverride("panel", style);
+        _packText = new Label();
+        _packText.AddThemeFontSizeOverride("font_size", 22);
+        _pack.AddChild(_packText);
+        root.AddChild(_pack);
+    }
+
+    public void SetInventoryOpen(bool open, Inventory inventory)
+    {
+        _pack.Visible = open;
+        if (open)
+            _packText.Text = PackText(inventory);
     }
 
     public void SetCounts(Inventory inventory)
@@ -83,6 +117,20 @@ public partial class Hud : CanvasLayer
             "Gold  " + inventory.Count(VoxelId.Gold) + "\n" +
             "Crystal  " + inventory.Count(VoxelId.Crystal) + "\n" +
             inventory.Total + " / " + inventory.Capacity;
+        if (_pack.Visible)
+            _packText.Text = PackText(inventory);
+    }
+
+    static string PackText(Inventory inventory)
+    {
+        return "PACK\n\n" +
+            "Rock      " + inventory.Count(VoxelId.Rock) + "\n" +
+            "Copper    " + inventory.Count(VoxelId.Copper) + "\n" +
+            "Iron      " + inventory.Count(VoxelId.Iron) + "\n" +
+            "Gold      " + inventory.Count(VoxelId.Gold) + "\n" +
+            "Crystal   " + inventory.Count(VoxelId.Crystal) + "\n\n" +
+            inventory.Total + " / " + inventory.Capacity + "  carried\n\n" +
+            "Tab closes the pack";
     }
 
     public void SetMine(string name, float progress, bool tooHard, bool inventoryFull)

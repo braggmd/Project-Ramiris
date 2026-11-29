@@ -49,6 +49,25 @@ public partial class GameRoot : Node3D
 
     public int SplitDemo() => Field.SplitDemo();
 
+    public void ShowInventory(bool open)
+    {
+        Hud.SetInventoryOpen(open, Inventory);
+        Player.MenuOpen = open;
+    }
+
+    public override void _UnhandledInput(InputEvent e)
+    {
+        bool tab = e.IsActionPressed("inventory");
+        if (!tab && e is InputEventKey key && key.Pressed && !key.Echo && key.PhysicalKeycode == Key.Tab)
+            tab = true;
+        if (!tab || Automation)
+            return;
+        ShowInventory(!Hud.InventoryOpen);
+        if (!Automation)
+            Input.MouseMode = Hud.InventoryOpen ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured;
+        GetViewport().SetInputAsHandled();
+    }
+
     public int DigInView(int radius)
     {
         Camera3D cam = Player.Camera;
