@@ -27,6 +27,7 @@ public static class AudioCatalog
         ["hit_blunt"]      = new(Wave.Sine, 140, 60, 0.24f, -10f, Decay: 9f, NoiseMix: 0.45f, Positional: true),
         ["hit_unarmed"]    = new(Wave.Sine, 220, 160, 0.08f, -16f, Decay: 20f, NoiseMix: 0.3f, Positional: true),
         ["hit_heavy"]      = new(Wave.Sine, 70, 38, 0.32f, -8f, Decay: 6f, NoiseMix: 0.2f, Note: "layered under heavy hits"),
+        ["break_creak"]    = new(Wave.Sine, 90, 48, 0.45f, -8f, Decay: 4f, NoiseMix: 0.55f, Positional: true, Note: "PROTOTYPE span telegraph. A low strain, not a recorded creak."),
         ["player_hurt"]    = new(Wave.Saw, 180, 120, 0.15f, -14f, Decay: 10f),
         // polarity casts (pitch/colour per axis)
         ["cast_kinetic"]       = new(Wave.Sine, 300, 620, 0.16f, -14f, Decay: 10f, NoiseMix: 0.25f),

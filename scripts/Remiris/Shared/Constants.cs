@@ -738,6 +738,21 @@ public static class Constants
     public const float FeelWallLedge = 2f;           // PROTOTYPE [GUESS] m. Wall-run shelf. Inside the 2.5 m catch.
     public const float FeelDrop = 2.5f;              // PROTOTYPE [GUESS] m. Drop into the dummy pit.
 
+    public const float BreakBayOffset = 14f;        // PROTOTYPE m. Side bay, +X from the dummy, off the locked course line.
+    public const float BreakTelegraph = 0.75f;      // PROTOTYPE s. Sag and dust before a span with no supports falls. Inside 0.5–1.0.
+    public const float BreakSag = 0.35f;            // PROTOTYPE m. One pillar left. The top stays a standing surface.
+    public const float BreakTelegraphSag = 0.2f;    // PROTOTYPE m. Extra sag during the warning.
+    public const int BreakShardCap = 12;            // PROTOTYPE live colliding shards. Sleep or skip the rest. Do not raise this to save frame time.
+    public const float BreakPlayerCrush = 25f;      // PROTOTYPE. Moderate. A crush never spends the last HP.
+    public const float BreakCrushStagger = 0.6f;    // PROTOTYPE s. Knockdown.
+    public const float BreakCrushLight = 8f;        // PROTOTYPE
+    public const float BreakCrushMedium = 25f;      // PROTOTYPE. Knockdown, not a kill.
+    public const float BreakCrushHeavy = 80f;       // PROTOTYPE. Likely kill on a dummy or crate.
+    public const float BreakNoiseRadius = 18f;      // PROTOTYPE m. Loud collapse. Enemies already hear WorldNoise.
+    public const float BreakThrownHeavyDamage = 20f;// PROTOTYPE. A festival rock is 5, so a rock does not break a prop.
+    public const int BreakCrateShards = 8;          // PROTOTYPE prepared pieces on the swap-break crate.
+    public const int BreakPillarShards = 4;         // PROTOTYPE prepared pieces when a pillar support fails.
+
     public const int SessionLogMaxBytes = 4000000;   // PROTOTYPE. One log part, then the next file.
     public const int SessionLogMaxParts = 4;         // PROTOTYPE. After this the log writes one capped line and stops.
     public const float SessionLogPerfSeconds = 1f;   // PROTOTYPE. Seconds between fps samples.

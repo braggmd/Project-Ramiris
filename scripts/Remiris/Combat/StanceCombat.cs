@@ -4,6 +4,7 @@ using Godot;
 using Remiris.Characters;
 using Remiris.Shared;
 using Remiris.Tuning;
+using Remiris.World;
 
 namespace Remiris.Combat;
 
@@ -234,6 +235,7 @@ public partial class StanceCombat : Node
         {
             if (hit["collider"].AsGodotObject() is not Node n) continue;
             if (_swingDmgMult > 0f && Remiris.AI.BreakableLamp.HitCollider(n, _owner.GetTree(), "weapon")) { LampHits++; continue; }   // v5.7: weapons break lamps
+            if (BreakPiece.Offer(n, BreakRules.FromMelee(CurrentMaulSwing, _swingDmgMult), center, fwd)) continue;
             var hp = HealthComponent.FindOn(n);
             if (hp == null || hp.IsDead) continue;
             if (_arcDeg > 0f && n is Node3D a3)

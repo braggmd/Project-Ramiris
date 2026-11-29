@@ -131,6 +131,7 @@ public partial class FeelYard : Node3D
         Starts = starts.ToArray();
         Ground();
         Dressing();
+        Remiris.World.BreakBay.Build(this, Dummy.GlobalPosition + new Vector3(Constants.BreakBayOffset, 0f, 0f));
     }
 
     void Ground()

@@ -1076,13 +1076,13 @@ public partial class PolarityCaster : Node
         PolarityFx.Ring(World, at, PolarityVisuals.Color(Polarity.Kinetic), r * 0.7f, 0.5f).RotationDegrees = new Vector3(90, 0, 0);
         var fx = PolarityFx.Pulse(World, at, 1.0f);
         var l = PolarityFx.Light(PolarityVisuals.Status(StatusIds.Burn), 10f, r + 4f); fx.AddChild(l); fx.FadeLight = l;
-        int bodies = Blast(at, r, push, dmg, heat: true);
+        int bodies = Blast(at, r, push, dmg, heat: true, heavyImpact: true);
         Say($"THERMAL EXPLOSION r {r:0.0} m: {LastComboDamage.Count} hurt ({string.Join(", ", LastComboDamage.Select(kv => $"{kv.Key.Name} -{kv.Value:0}"))}), {bodies} bodies thrown ({t * 100f:0}% charge, cost {c.Cost:0.0})");
     }
 
     /// <summary>Shared radial blast: push loose bodies out (velocity change, so heavy crates move too), damage living
     /// non-allies, knock back players. Returns the number of rigid bodies thrown.</summary>
-    int Blast(Vector3 at, float r, float push, float dmg, bool heat)
+    int Blast(Vector3 at, float r, float push, float dmg, bool heat, bool heavyImpact = false)
     {
         // Potency is applied by the caller. Same-power damage is applied once here.
         dmg = ScalePower(dmg);
@@ -1106,6 +1106,7 @@ public partial class PolarityCaster : Node
                 bodies++;
             }
             else if (n is IKnockbackable kb) kb.ApplyKnockback(dir * push * fall);
+            if (heavyImpact) BreakPiece.Offer(n, BreakKind.Force, at, dir * push);
             if (n == _owner || host == null || host.IsAlly) continue;
             if (heat && host.Profile.Flammable) host.Apply(StatusIds.HeatWrite);
             var hp = HealthComponent.FindOn(n);
@@ -1845,7 +1846,7 @@ public partial class PolarityCaster : Node
     }
 
     /// <summary>Called by ComboField when its blast fires.</summary>
-    internal int ComboBlast(Vector3 at, float r, float push, float dmg) => Blast(at, r, push, dmg, heat: false);
+    internal int ComboBlast(Vector3 at, float r, float push, float dmg) => Blast(at, r, push, dmg, heat: false, heavyImpact: true);
     internal CharacterBody3D OwnerBody => _owner;
 
     // ------------------------------------------------------------------ Pair A side 0 - Kinetic: ICE (frost)

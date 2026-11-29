@@ -11,6 +11,8 @@ public partial class ThrownRock : Node3D
     public Rid Ignore;
     /// <summary>v5.7: damage on a direct hit (Constants.RockDamage); 0 = noise only.</summary>
     public float Damage;
+    /// <summary>A thrown heavy object. A festival rock leaves this false and stays under BreakThrownHeavyDamage.</summary>
+    public bool Heavy;
     public Node Thrower;
     public Remiris.Characters.HealthComponent HitHealth { get; private set; }
     public float Life { get; private set; }
@@ -52,6 +54,8 @@ public partial class ThrownRock : Node3D
                 HitLamp = lamp;
                 lamp.BreakFromHit(GetTree(), "rock");
             }
+            else if (hit.Count > 0 && Remiris.World.BreakPiece.Offer(hit["collider"].AsGodotObject() as Node, Remiris.World.BreakRules.FromThrow(Damage, Heavy), p, Velocity))
+            { }
             else if (hit.Count > 0 && Damage > 0f)
             {   // v5.7: rocks are a usable item for adults too - a small hit on whatever they strike
                 var hc = Remiris.Characters.HealthComponent.FindOn(hit["collider"].AsGodotObject() as Node);
