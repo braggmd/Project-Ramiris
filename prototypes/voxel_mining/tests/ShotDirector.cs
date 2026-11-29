@@ -70,6 +70,22 @@ public partial class ShotDirector : Node
                 Save("voxel_m3_inventory.png");
                 GetTree().Quit();
             }
+            return;
+        }
+        if (_phase == "m4")
+        {
+            if (_frame == 12)
+            {
+                _game.Inventory.TryAdd(VoxelId.Rock, 18);
+                _game.Inventory.TryAdd(VoxelId.Copper, 8);
+                _game.Inventory.TryAdd(VoxelId.Iron, 4);
+                _game.ShowUpgrades(true);
+            }
+            if (_frame == 24)
+            {
+                Save("voxel_m4_upgrades.png");
+                GetTree().Quit();
+            }
         }
     }
 

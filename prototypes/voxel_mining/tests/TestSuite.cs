@@ -32,6 +32,7 @@ public static class TestSuite
         Generation(Check);
         ConnectivityChecks(Check);
         DebrisChecks(Check);
+        UpgradeChecks(Check);
 
         output.WriteLine("Results: " + pass + " passed, " + fail + " failed");
         return fail;
@@ -286,6 +287,53 @@ public static class TestSuite
         full[9] = new DebrisLive(9, 4, true, 30f);
         check(DebrisPolicy.ChooseDespawn(full) == 9, "debris_policy_despawns_oldest_sleeper_at_cap",
             "chose " + DebrisPolicy.ChooseDespawn(full));
+    }
+
+    static void UpgradeChecks(Action<bool, string, string> check)
+    {
+        var inv = new Inventory(40);
+        inv.TryAdd(VoxelId.Rock, 10);
+        var tool = ToolStats.Starter();
+        float before = tool.MineRate;
+        int cost = UpgradeShop.Cost(UpgradeId.Speed, 1)[0].n;
+        bool bought = UpgradeShop.TryBuy(UpgradeId.Speed, inv, tool);
+        check(bought && tool.MineRate > before && tool.SpeedLevel == 1 && inv.Count(VoxelId.Rock) == 10 - cost,
+            "upgrade_speed_consumes_and_raises_rate",
+            "rate " + tool.MineRate + " rock " + inv.Count(VoxelId.Rock));
+
+        var poor = new Inventory(40);
+        poor.TryAdd(VoxelId.Rock, 1);
+        var poorTool = ToolStats.Starter();
+        float poorRate = poorTool.MineRate;
+        check(!UpgradeShop.TryBuy(UpgradeId.Speed, poor, poorTool) && poorTool.MineRate == poorRate && poor.Count(VoxelId.Rock) == 1,
+            "upgrade_rejects_when_poor", "rock " + poor.Count(VoxelId.Rock));
+
+        var hard = new Inventory(40);
+        hard.TryAdd(VoxelId.Copper, 6);
+        var hardTool = ToolStats.Starter();
+        bool tier = UpgradeShop.TryBuy(UpgradeId.Hardness, hard, hardTool);
+        check(tier && hardTool.HardnessTier == Tuning.StartHardness + 1 && hard.Count(VoxelId.Copper) == 0,
+            "upgrade_hardness_unlocks_tier", "tier " + hardTool.HardnessTier);
+
+        var pack = new Inventory(Tuning.InventoryCapacity);
+        pack.TryAdd(VoxelId.Rock, 8);
+        var packTool = ToolStats.Starter();
+        int capBefore = pack.Capacity;
+        bool bigger = UpgradeShop.TryBuy(UpgradeId.Capacity, pack, packTool);
+        check(bigger && pack.Capacity == capBefore + 12 && pack.Count(VoxelId.Rock) == 0,
+            "upgrade_capacity_raises_limit", "capacity " + pack.Capacity);
+
+        var rich = new Inventory(400);
+        rich.TryAdd(VoxelId.Rock, 400);
+        var maxed = ToolStats.Starter();
+        int buys = 0;
+        for (int i = 0; i < 8; i++)
+        {
+            if (UpgradeShop.TryBuy(UpgradeId.Speed, rich, maxed))
+                buys++;
+        }
+        check(buys == UpgradeShop.MaxLevel(UpgradeId.Speed) && !UpgradeShop.TryBuy(UpgradeId.Speed, rich, maxed),
+            "upgrade_rejects_at_max_level", "buys " + buys);
     }
 
     static int CountId(VoxelGrid grid, VoxelId id)

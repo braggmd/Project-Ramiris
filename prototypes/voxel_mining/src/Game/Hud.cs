@@ -13,8 +13,11 @@ public partial class Hud : CanvasLayer
     ColorRect _fuel = null!;
     PanelContainer _pack = null!;
     Label _packText = null!;
+    PanelContainer _upgrades = null!;
+    Label _upgradeText = null!;
 
     public bool InventoryOpen => _pack.Visible;
+    public bool UpgradesOpen => _upgrades.Visible;
 
     public override void _Ready()
     {
@@ -42,7 +45,7 @@ public partial class Hud : CanvasLayer
 
         _hint = LabelAt(root, 16, 12, 14);
         _hint.Modulate = new Color(1, 1, 1, 0.78f);
-        _hint.Text = "WASD move    Mouse look    Space jump / hold to jet\nHold LMB mine    Tab pack    Esc frees the mouse";
+        _hint.Text = "WASD move    Mouse look    Space jump / hold to jet\nHold LMB mine    Tab pack    F upgrades    E at the buoy";
 
         _target = LabelAt(root, 0, 0, 18);
         _target.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterBottom);
@@ -99,6 +102,62 @@ public partial class Hud : CanvasLayer
         _packText.AddThemeFontSizeOverride("font_size", 22);
         _pack.AddChild(_packText);
         root.AddChild(_pack);
+        BuildUpgrades(root);
+    }
+
+    void BuildUpgrades(Control root)
+    {
+        _upgrades = new PanelContainer { Visible = false, MouseFilter = Control.MouseFilterEnum.Stop };
+        _upgrades.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.Center);
+        _upgrades.OffsetLeft = -280;
+        _upgrades.OffsetRight = 280;
+        _upgrades.OffsetTop = -210;
+        _upgrades.OffsetBottom = 220;
+        var style = new StyleBoxFlat
+        {
+            BgColor = new Color(0.07f, 0.09f, 0.08f, 0.94f),
+            BorderColor = new Color(0.45f, 0.82f, 0.72f),
+        };
+        style.SetBorderWidthAll(2);
+        style.SetContentMarginAll(20);
+        _upgrades.AddThemeStyleboxOverride("panel", style);
+        _upgradeText = new Label();
+        _upgradeText.AddThemeFontSizeOverride("font_size", 20);
+        _upgrades.AddChild(_upgradeText);
+        root.AddChild(_upgrades);
+    }
+
+    public void SetUpgradesOpen(bool open, Inventory inventory, ToolStats tool)
+    {
+        _upgrades.Visible = open;
+        if (open)
+            _upgradeText.Text = UpgradeText(inventory, tool);
+    }
+
+    public void RefreshUpgrades(Inventory inventory, ToolStats tool)
+    {
+        if (_upgrades.Visible)
+            _upgradeText.Text = UpgradeText(inventory, tool);
+    }
+
+    static string UpgradeText(Inventory inventory, ToolStats tool)
+    {
+        string body = "UPGRADES\n\n";
+        body += Line(UpgradeId.Speed, "1", tool);
+        body += Line(UpgradeId.Range, "2", tool);
+        body += Line(UpgradeId.Hardness, "3", tool);
+        body += Line(UpgradeId.Capacity, "4", tool);
+        body += "\nTier " + tool.HardnessTier + "    rate " + tool.MineRate.ToString("0.0") + "    range " + tool.Range.ToString("0.0") + "m";
+        body += "\nPack " + inventory.Total + " / " + inventory.Capacity;
+        body += "\n\n1-4 buys    F closes";
+        return body;
+    }
+
+    static string Line(UpgradeId id, string key, ToolStats tool)
+    {
+        int level = UpgradeShop.Level(id, tool);
+        return key + "  " + UpgradeShop.Name(id) + "  " + level + "/" + UpgradeShop.MaxLevel(id) +
+            "    " + UpgradeShop.CostLabel(id, tool) + "\n";
     }
 
     public void SetInventoryOpen(bool open, Inventory inventory)

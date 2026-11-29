@@ -11,6 +11,7 @@ public partial class GameRoot : Node3D
     public PlayerController Player { get; private set; } = null!;
     public Hud Hud { get; private set; } = null!;
     public bool Automation { get; set; }
+    Vector3 _stationAt;
 
     public override void _Ready()
     {
@@ -37,7 +38,28 @@ public partial class GameRoot : Node3D
         Player.Camera.AddChild(mining);
         mining.Configure(Player, Field, Inventory, Tool, Hud);
         AddStars();
+        BuildStation();
     }
+
+    void BuildStation()
+    {
+        var mesh = new CylinderMesh { TopRadius = 0.22f, BottomRadius = 0.34f, Height = 1.15f, RadialSegments = 8 };
+        var mat = new StandardMaterial3D
+        {
+            AlbedoColor = new Color(0.95f, 0.78f, 0.32f),
+            EmissionEnabled = true,
+            Emission = new Color(0.95f, 0.62f, 0.18f),
+            EmissionEnergyMultiplier = 0.9f,
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+        };
+        var station = new MeshInstance3D { Name = "UpgradeStation", Mesh = mesh, MaterialOverride = mat };
+        AddChild(station);
+        Vector3 feet = Field.ToGlobal(Field.SpawnFeetLocal());
+        _stationAt = feet + new Vector3(2.3f, 0.9f, 0.6f);
+        station.GlobalPosition = _stationAt;
+    }
+
+    public bool NearStation() => Player.GlobalPosition.DistanceTo(_stationAt) < 3.6f;
 
     public void FrameFractureView()
     {
@@ -49,23 +71,54 @@ public partial class GameRoot : Node3D
 
     public int SplitDemo() => Field.SplitDemo();
 
-    public void ShowInventory(bool open)
+    public void ShowInventory(bool open) => SetMenus(open, false);
+
+    public void ShowUpgrades(bool open) => SetMenus(false, open);
+
+    void SetMenus(bool pack, bool upgrades)
     {
-        Hud.SetInventoryOpen(open, Inventory);
-        Player.MenuOpen = open;
+        Hud.SetInventoryOpen(pack, Inventory);
+        Hud.SetUpgradesOpen(upgrades, Inventory, Tool);
+        Player.MenuOpen = pack || upgrades;
+        if (!Automation)
+            Input.MouseMode = Player.MenuOpen ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured;
     }
 
     public override void _UnhandledInput(InputEvent e)
     {
-        bool tab = e.IsActionPressed("inventory");
-        if (!tab && e is InputEventKey key && key.Pressed && !key.Echo && key.PhysicalKeycode == Key.Tab)
-            tab = true;
-        if (!tab || Automation)
+        if (Automation || e is not InputEventKey key || !key.Pressed || key.Echo)
             return;
-        ShowInventory(!Hud.InventoryOpen);
-        if (!Automation)
-            Input.MouseMode = Hud.InventoryOpen ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured;
-        GetViewport().SetInputAsHandled();
+        Key code = key.PhysicalKeycode;
+        if (code == Key.Tab || e.IsActionPressed("inventory"))
+        {
+            ShowInventory(!Hud.InventoryOpen);
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+        bool upgradeKey = code == Key.F || e.IsActionPressed("upgrade");
+        bool stationKey = (code == Key.E || e.IsActionPressed("interact")) && NearStation();
+        if (upgradeKey || stationKey)
+        {
+            ShowUpgrades(!Hud.UpgradesOpen);
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+        if (!Hud.UpgradesOpen)
+            return;
+        UpgradeId? buy = code switch
+        {
+            Key.Key1 => UpgradeId.Speed,
+            Key.Key2 => UpgradeId.Range,
+            Key.Key3 => UpgradeId.Hardness,
+            Key.Key4 => UpgradeId.Capacity,
+            _ => null,
+        };
+        if (buy is UpgradeId id)
+        {
+            UpgradeShop.TryBuy(id, Inventory, Tool);
+            Hud.RefreshUpgrades(Inventory, Tool);
+            GetViewport().SetInputAsHandled();
+        }
     }
 
     public int DigInView(int radius)
