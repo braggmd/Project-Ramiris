@@ -43,7 +43,11 @@ public partial class GuardCorpse : Node3D
         return c;
     }
 
-    public void SetHighlight(bool on) { if (_glint != null) _glint.Visible = on && !BladeTaken; }
+    public void SetHighlight(bool on)
+    {
+        if (_glint != null) _glint.Visible = on && !BladeTaken;
+        Remiris.World.InteractableOutline.Set(this, on && !BladeTaken);
+    }
     public bool InReach(Vector3 feet) => !BladeTaken && new Vector3(feet.X - BladePos.X, 0, feet.Z - BladePos.Z).Length() <= StealthTuning.BladePickupRadius && Mathf.Abs(feet.Y - BladePos.Y) < 1.2f;
     public void Take() { BladeTaken = true; if (_blade != null) _blade.Visible = false; SetHighlight(false); }
 }

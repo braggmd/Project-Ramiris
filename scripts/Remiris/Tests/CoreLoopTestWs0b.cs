@@ -14,6 +14,13 @@ public partial class CoreLoopTest
     async Task Ws0bTests()
     {
         var door = DayOneDoor.Spawn(_main, P.GlobalPosition + new Vector3(6f, 0f, 2f));
+        door.SetHighlight(true);
+        bool hullOn = door.Outline != null && door.Outline.Highlighted && door.Outline.HullCount >= 1
+                      && door.Outline.HullMaterial is StandardMaterial3D hullMat
+                      && hullMat.ShadingMode == BaseMaterial3D.ShadingModeEnum.Unshaded
+                      && hullMat.AlbedoColor == Colors.White;
+        door.SetHighlight(false);
+        bool hullOff = door.Outline != null && !door.Outline.Highlighted;
         door.Card.Open();
         await Frames(1);
         bool card = door.Card.IsOpen
@@ -58,9 +65,12 @@ public partial class CoreLoopTest
         P.Movement.Teleport(new Vector3(0f, 0.05f, 0f), Mathf.Pi);
         door.QueueFree();
         yard.QueueFree();
+        Check(hullOn && hullOff,
+            "WS0b The interactable outline hull is attached while the door is highlighted and drops when it is not",
+            $"on={hullOn} off={hullOff} hulls={door.Outline?.HullCount}", "movement");
         Check(card && entered && gap && rail && mantle && duck && run && dummyLast && back && locked && swapped && light && heavy,
-            "WS0b The Day 1 card matches, each Feel Yard beat fits the current moves, and a fall returns to that beat",
-            $"card={card} enter={entered} gap={FeelYard.Gap:0.0}/{reach:0.0} rail={rail} mantle={mantle} duck={duck} wall={run} dummy={dummyLast} respawn={back} lock={locked} stance={swapped} swing={light}/{heavy} popups={yard?.Popups}", "movement");
+            "WS0b The Day 1 card matches, each Feel Yard beat fits the current moves, and a fall returns to that beat. The interactable hull is attached while highlighted",
+            $"card={card} enter={entered} gap={FeelYard.Gap:0.0}/{reach:0.0} rail={rail} mantle={mantle} duck={duck} wall={run} dummy={dummyLast} respawn={back} lock={locked} stance={swapped} swing={light}/{heavy} popups={yard?.Popups} hull={hullOn}/{hullOff}", "movement");
 
         var full = new Vector2(1280, 720);
         var tall = new Vector2(640, 720);
@@ -78,7 +88,8 @@ public partial class CoreLoopTest
                       && Remiris.UI.RemirisHud.SplitVitalsFraction(wide) <= 0.30f
                       && Remiris.UI.RemirisHud.CardsScale(wide, 80f) * 80f / wide.Y < Constants.HudSplitCardFraction
                       && Remiris.UI.RemirisHud.CardsScale(tall, 80f) * 80f / tall.Y < Constants.HudSplitCardFraction
-                      && Remiris.UI.RemirisHud.DebugLinesShown(full, false)
+                      && !Remiris.UI.RemirisHud.DebugLinesShown(full, false)
+                      && Remiris.UI.RemirisHud.DebugLinesShown(full, true)
                       && !Remiris.UI.RemirisHud.DebugLinesShown(tall, false)
                       && !Remiris.UI.RemirisHud.DebugLinesShown(wide, false)
                       && Remiris.UI.RemirisHud.DebugLinesShown(wide, true);
@@ -86,7 +97,7 @@ public partial class CoreLoopTest
         string sha = GameTitle.Build;
         bool stamp = P.Hud.TitleText.Contains(sha) && GameTitle.Window.Contains(sha) && GameTitle.Hud.Contains(sha);
         Check(layout && stamp,
-            "WS0b Split viewports use a short-side scale with a 0.5 floor and three thin bars. 1280x720 stays the full HUD. The title and the window share the current build",
+            "WS0b Split viewports use a short-side scale with a 0.5 floor and three thin bars. Debug lines stay off until the debug toggle. The title and the window share the current build",
             $"full={fullScale:0.00} tall={tallScale:0.00}/{Remiris.UI.RemirisHud.SplitVitalsFraction(tall):0.00} wide={wideScale:0.00}/{Remiris.UI.RemirisHud.SplitVitalsFraction(wide):0.00} build={sha} hud={P.Hud.TitleText.Contains(sha)} window={GameTitle.Window.Contains(sha)}", "hud");
     }
 }

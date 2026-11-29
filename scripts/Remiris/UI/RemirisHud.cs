@@ -488,9 +488,8 @@ public partial class RemirisHud : CanvasLayer
         return viewport.Y < Constants.HudSplitHeight || viewport.X < Constants.HudSplitWidth;
     }
 
-    /// <summary>In a split viewport the debug lines follow F9. Full screen keeps them on.</summary>
-    public static bool DebugLinesShown(Vector2 viewport, bool debugHud)
-        => !IsSplitLayout(viewport) || debugHud;
+    /// <summary>Debug lines (build, motion, grip, embodied, temperature) follow F9 in every layout.</summary>
+    public static bool DebugLinesShown(Vector2 viewport, bool debugHud) => debugHud;
 
     /// <summary>On-screen height of the three thin bars, as a fraction of the viewport.</summary>
     public static float SplitVitalsFraction(Vector2 viewport)

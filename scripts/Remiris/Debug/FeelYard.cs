@@ -296,66 +296,48 @@ public partial class DayOneDoor : StaticBody3D
     public const string Subline = "Player 2 can join here.";
     public const string Tag = "[PLACEHOLDER — Luna]";
     public DayOneCard Card { get; private set; }
+    public InteractableOutline Outline { get; private set; }
+    public bool OutlineHeld { get; private set; }
     PlayerController _player;
-    readonly MeshInstance3D[] _rim = new MeshInstance3D[4];
-    readonly Vector3 _doorSize = new(1.5f, 2.5f, 0.2f);
 
     public static DayOneDoor Spawn(Node parent, Vector3 at)
     {
         var door = new DayOneDoor { Name = "DayOneDoor" };
         parent.AddChild(door);
         door.GlobalPosition = at;
-        var size = door._doorSize;
+        var size = new Vector3(1.5f, 2.5f, 0.2f);
         door.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size } });
-        var white = Greybox.Flat(Colors.White);
-        for (int i = 0; i < 4; i++)
-        {
-            var bar = new MeshInstance3D
-            {
-                Name = "Outline" + i,
-                Mesh = new BoxMesh { Size = Vector3.One },
-                MaterialOverride = white,
-                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-            };
-            door.AddChild(bar);
-            door._rim[i] = bar;
-        }
         door.AddChild(new MeshInstance3D
         {
             Mesh = new BoxMesh { Size = size },
             MaterialOverride = Greybox.Flat(new Color("808080")),
         });
+        door.Outline = InteractableOutline.Attach(door);
         door.Card = new DayOneCard { Name = "DayOneCard" };
         door.AddChild(door.Card);
         door.Card.Entered += door.Pass;
         return door;
     }
 
-    public override void _Process(double _)
+    public void SetHighlight(bool on)
     {
-        var cam = GetViewport()?.GetCamera3D();
-        if (cam == null || _rim[0] == null) return;
-        float dist = Mathf.Max(0.4f, cam.GlobalPosition.DistanceTo(GlobalPosition));
-        float h = Mathf.Max(2f, GetViewport().GetVisibleRect().Size.Y);
-        float px = 2f * dist * Mathf.Tan(Mathf.DegToRad(cam.Fov) * 0.5f) / h * 2f;
-        float x = _doorSize.X, y = _doorSize.Y, z = _doorSize.Z;
-        float front = z * 0.5f;
-        _rim[0].Scale = new Vector3(px, y + px * 2f, px);
-        _rim[0].Position = new Vector3(-x * 0.5f - px * 0.5f, 0f, front);
-        _rim[1].Scale = new Vector3(px, y + px * 2f, px);
-        _rim[1].Position = new Vector3(x * 0.5f + px * 0.5f, 0f, front);
-        _rim[2].Scale = new Vector3(x + px * 2f, px, px);
-        _rim[2].Position = new Vector3(0f, y * 0.5f + px * 0.5f, front);
-        _rim[3].Scale = new Vector3(x + px * 2f, px, px);
-        _rim[3].Position = new Vector3(0f, -y * 0.5f - px * 0.5f, front);
+        OutlineHeld = on;
+        RefreshOutline();
     }
 
     public override void _PhysicsProcess(double _)
     {
         _player ??= GetTree()?.GetFirstNodeInGroup("player") as PlayerController;
-        if (_player == null || Card.IsOpen) return;
+        RefreshOutline();
+        if (_player == null || Card.IsOpen || OutlineHeld) return;
         if (_player.GlobalPosition.DistanceTo(GlobalPosition) > 2.2f) return;
         if (Input.IsActionJustPressed(InputActions.Use)) Card.Open();
+    }
+
+    void RefreshOutline()
+    {
+        bool near = _player != null && _player.GlobalPosition.DistanceTo(GlobalPosition) <= 2.2f;
+        Outline?.SetHighlighted(OutlineHeld || near);
     }
 
     void Pass()

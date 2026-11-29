@@ -36,7 +36,11 @@ public partial class RockPickup : Node3D
     }
 
     /// <summary>Highlight while it is the pickup the E prompt points at.</summary>
-    public void SetHighlight(bool on) { if (_ring != null) _ring.Visible = on; }
+    public void SetHighlight(bool on)
+    {
+        if (_ring != null) _ring.Visible = on;
+        Remiris.World.InteractableOutline.Set(this, on);
+    }
 
     public void Take() { Taken = true; QueueFree(); }
 
