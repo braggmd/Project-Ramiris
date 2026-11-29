@@ -45,6 +45,7 @@ public partial class ScreenshotDirector : Node
         if (System.Array.IndexOf(args, "--ws0") >= 0) { await Ws0Shots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--ws0b") >= 0) { await Ws0bShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--breakbay") >= 0) { await BreakBayShots(); GetTree().Quit(); return; }
+        if (System.Array.IndexOf(args, "--breakbay-retake") >= 0) { await BreakBayRetake(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--pyre-dph") >= 0) { await PyreDualShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--audit") >= 0) { await AuditShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--jump") >= 0) { await JumpShots(); GetTree().Quit(); return; }
