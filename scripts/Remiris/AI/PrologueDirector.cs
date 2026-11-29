@@ -122,14 +122,25 @@ public partial class PrologueDirector : Node3D
     public IEnumerable<EnemyAI> AllEnemies => Thralls.Concat(Handlers);
     public int HandlerAlerts { get; private set; }
 
-    // ---- v5.4 top cult members (Oriid): the two introduced in the Prologue opening. Placeholder hook only (names + ids);
-    // CultLeaderIntroduced fires when the cutscene shows each of them.
-    public static readonly string[] CultLeaderSlots = { "cassius_thorne", "wade_merrick" };
-    public static readonly Dictionary<string, (string name, string title)> CultLeaders = new()
+    // ---- Cult leaders (locked canon): six priests. Slot 0 is the head priest. The other five stay unnamed
+    // (no invented names). Wade Merrick leads the Cult's forces and holds no priest rank, so he is not a slot.
+    // CultLeaderIntroduced fires when the cutscene shows a priest who is actually in these slots.
+    /// <summary>One of the six Cult leaders. Every leader is a priest. Unnamed slots keep an empty name.</summary>
+    public readonly record struct CultPriestSlot(string Id, string Name, string Title, bool IsHeadPriest);
+    public static readonly CultPriestSlot[] CultLeaderSlots =
     {
-        ["cassius_thorne"] = ("Cassius Thorne", "Archon of the Unknown, the head priest"),
-        ["wade_merrick"]   = ("Wade Merrick", "Polemarch, right hand of the Archon"),
+        new("cassius_thorne", "Cassius Thorne", "Archon of the Unknown, the head priest", true),
+        new("cult_priest_2", "", "", false),
+        new("cult_priest_3", "", "", false),
+        new("cult_priest_4", "", "", false),
+        new("cult_priest_5", "", "", false),
+        new("cult_priest_6", "", "", false),
     };
+    /// <summary>Names and titles for <see cref="CultLeaderSlots"/>. Wade Merrick is not an entry.</summary>
+    public static IReadOnlyDictionary<string, (string name, string title)> CultLeaders { get; } =
+        CultLeaderSlots.ToDictionary(s => s.Id, s => (s.Name, s.Title));
+    /// <summary>Leads the Cult's forces. Not a priest and not one of <see cref="CultLeaderSlots"/>.</summary>
+    public const string CultForcesLead = "wade_merrick";
     public event Action<PrologueDirector, string> CultLeaderIntroduced;
     public readonly List<string> CultLeadersIntroduced = new();
     // King's Guard commander (Oriid): Commander Aldric Rowland Sterling, a royal cousin of the First King's bloodline.
@@ -178,7 +189,7 @@ public partial class PrologueDirector : Node3D
     static readonly (float t, CutsceneBeat beat, Vector3 p0, Vector3 p1, Vector3 l0, Vector3 l1, string caption)[] Shots =
     {
         (0f,    CutsceneBeat.ChildHiding,        S + new Vector3(-1.9f, 1.15f, 9.4f), S + new Vector3(-1.7f, 1.05f, 8.7f), S + new Vector3(0, 1.0f, -1f), S + new Vector3(0.3f, 1.0f, -1.5f), "The Equinox Festival, the city centre. You hide behind the crates."),
-        (3.5f,  CutsceneBeat.MerrickKillsGuards, S + new Vector3(8f, 2.6f, 3f), S + new Vector3(6f, 2.0f, 0.5f), S + new Vector3(0, 1f, -1.5f), S + new Vector3(-0.5f, 1f, -1.5f), "WADE MERRICK - Polemarch, the Archon's right hand."),
+        (3.5f,  CutsceneBeat.MerrickKillsGuards, S + new Vector3(8f, 2.6f, 3f), S + new Vector3(6f, 2.0f, 0.5f), S + new Vector3(0, 1f, -1.5f), S + new Vector3(-0.5f, 1f, -1.5f), "WADE MERRICK - Polemarch. He leads the Cult's forces."),
         (9f,    CutsceneBeat.ThorneOverheard,    S + new Vector3(-1.8f, 1.1f, 8.6f), S + new Vector3(-1.5f, 1.05f, 7.9f), S + new Vector3(0, 1.4f, -3.5f), S + new Vector3(0, 1.4f, -3.5f), ThorneLine),
         (13.5f, CutsceneBeat.CommanderArrives,   S + new Vector3(-4f, 3.2f, 9f), S + new Vector3(-7f, 2.8f, 5f), S + new Vector3(-2f, 1f, -1f), S + new Vector3(-1f, 1f, -2f), "COMMANDER ALDRIC ROWLAND STERLING: \"Stand down!\" - the rite fails."),
         (15.5f, CutsceneBeat.MerrickDuelsSterling, S + new Vector3(-1.9f, 1.8f, 5.5f), S + new Vector3(1.2f, 1.7f, 5.0f), S + new Vector3(-1.7f, 1.1f, -0.2f), S + new Vector3(-1.7f, 1.1f, -0.2f), "Merrick meets Sterling - blade for blade, equals."),
@@ -986,14 +997,14 @@ public partial class PrologueDirector : Node3D
             f.Scale = Vector3.One * (0.2f + 2.6f * Mathf.Sin(k * Mathf.Pi));
             if (k >= 1f) { f.Visible = false; }
         }
-        // cult leaders introduced (placeholder hook)
-        if (t >= 3.6f) Introduce("wade_merrick");
+        // the head priest is shown here; Wade is on screen as forces lead and does not fill a leader slot
         if (t >= 9.2f) Introduce("cassius_thorne");
     }
     public static int ShotCount => Shots.Length;
     static float CutsceneBeatStart(CutsceneBeat b) => Shots.First(x => x.beat == b).t;
     void Introduce(string id)
     {
+        if (System.Array.FindIndex(CultLeaderSlots, s => s.Id == id) < 0) return;
         if (CultLeadersIntroduced.Contains(id)) return;
         CultLeadersIntroduced.Add(id);
         CultLeaderIntroduced?.Invoke(this, id);

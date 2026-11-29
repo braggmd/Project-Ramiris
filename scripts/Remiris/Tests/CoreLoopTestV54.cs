@@ -114,10 +114,20 @@ public partial class CoreLoopTest
         Check(groups.Count >= 4 && withHandlers >= 3 && nearPath && pd.Handlers.Count >= 4 && pd.Thralls.Count(x => x.Group == "") == 4 && pathEnds && worstHide <= 10.5f && hidesOff,
             "v5.4 D1. Main path danger (hub -> Citadel Spine stair): 4 Thrall groups on the main path, each escorted by a cult handler, the 4 hub loops kept; extra path hide spots, a hide spot within ~10 m of every point of the path",
             $"groups={groups.Count} ({string.Join(",", groups.Select(g => $"{g.Key}:{g.Count()}"))}) handlers={pd.Handlers.Count} hub={pd.Thralls.Count(x => x.Group == "")} pathHides={pathHides.Count} worst gap to a hide={worstHide:0.0} m over {samples} samples");
-        bool hook = System.Enum.GetNames(typeof(RunPath)).Contains("Main") && PrologueDirector.PathGroups.ContainsKey(RunPath.Main) && pd.Path == RunPath.Main
-                    && PrologueDirector.CultLeaderSlots.Length == 2 && PrologueDirector.CultLeaderSlots.All(s => PrologueDirector.CultLeaders.ContainsKey(s));
-        Check(hook, "v5.4 D2. Hooks only: RunPath (Main built, alternates later via PathGroups + Prologue/Paths); the two top cult-leader slots filled with names + ids (Cassius Thorne, Wade Merrick)",
-            $"paths={string.Join(",", pd.Paths.Keys)} leaders={string.Join(",", PrologueDirector.CultLeaderSlots)}");
+        bool hook = System.Enum.GetNames(typeof(RunPath)).Contains("Main") && PrologueDirector.PathGroups.ContainsKey(RunPath.Main) && pd.Path == RunPath.Main;
+        Check(hook, "v5.4 D2. Hooks only: RunPath (Main built, alternates later via PathGroups + Prologue/Paths)",
+            $"paths={string.Join(",", pd.Paths.Keys)}");
+        var priests = PrologueDirector.CultLeaderSlots;
+        bool sixPriests = priests.Length == 6
+            && priests[0].Id == "cassius_thorne" && priests[0].IsHeadPriest && priests[0].Name == "Cassius Thorne"
+            && priests.Count(s => s.IsHeadPriest) == 1
+            && priests.Skip(1).Select(s => s.Id).SequenceEqual(new[] { "cult_priest_2", "cult_priest_3", "cult_priest_4", "cult_priest_5", "cult_priest_6" })
+            && priests.Skip(1).All(s => s.Name == "" && !s.IsHeadPriest)
+            && priests.All(s => s.Id != "wade_merrick" && PrologueDirector.CultLeaders.ContainsKey(s.Id))
+            && !PrologueDirector.CultLeaders.ContainsKey("wade_merrick")
+            && PrologueDirector.CultForcesLead == "wade_merrick";
+        Check(sixPriests, "v5.4 D2b. Six Cult leaders, all priests: head priest is cassius_thorne (slot 0); cult_priest_2..6 unnamed; wade_merrick is not a leader slot; forces lead is wade_merrick",
+            $"slots={string.Join(",", priests.Select(s => $"{s.Id}{(s.IsHeadPriest ? ":head" : "")}"))} forces={PrologueDirector.CultForcesLead}");
 
         // ---- handlers: slower, follow their group, spot the kid and alert their Thralls
         var hd = EnemyDefs.Get("handler");
@@ -227,7 +237,7 @@ public partial class CoreLoopTest
         var firstCrowd = crowdNode?.GetChildren().OfType<Node3D>().FirstOrDefault();
         var crowdStart = firstCrowd?.GlobalPosition ?? Vector3.Zero;
         var startPos = P.GlobalPosition;
-        int leaders = 0; pd.CultLeaderIntroduced += (_, id) => leaders++;
+        var introduced = new List<string>(); int leaders = 0; pd.CultLeaderIntroduced += (_, id) => { leaders++; introduced.Add(id); };
         var beatSeq = new List<PrologueDirector.CutsceneBeat>(); var beatCaptions = new Dictionary<PrologueDirector.CutsceneBeat, List<string>>();
         int fallenAtThorne = -1; bool emergedEarly = false, cmdEarly = false, cmdShown = false, merrickStruck = false;
         bool duelUpright = true, sterlingStruck = false, cultSeenBeforeTeleport = true, goneAfter = false, flashSeen = false; int duelM = 0, duelS = 0;
@@ -292,12 +302,13 @@ public partial class CoreLoopTest
                       && Cap(PrologueDirector.CutsceneBeat.WarningToSterling).Contains("The end is near") && Cap(PrologueDirector.CutsceneBeat.WarningToSterling).Contains("Sterling")
                       && Cap(PrologueDirector.CutsceneBeat.CultTeleportsOut).Contains("gone")
                       && beatCaptions.GetValueOrDefault(PrologueDirector.CutsceneBeat.BreachChaos, new()).Any(c => c.Contains("Citadel"));
-        bool hooks = PrologueDirector.CultLeaderSlots.SequenceEqual(new[] { "cassius_thorne", "wade_merrick" }) && PrologueDirector.CultLeaders["cassius_thorne"].name == "Cassius Thorne"
-                     && PrologueDirector.CultLeaders["wade_merrick"].name == "Wade Merrick" && leaders == 2 && PrologueDirector.CommanderName == "Commander Aldric Rowland Sterling"
+        bool hooks = leaders == 1 && introduced.SequenceEqual(new[] { "cassius_thorne" }) && pd.CultLeadersIntroduced.SequenceEqual(new[] { "cassius_thorne" })
+                     && !introduced.Contains(PrologueDirector.CultForcesLead) && PrologueDirector.CultLeaders["cassius_thorne"].name == "Cassius Thorne"
+                     && PrologueDirector.CommanderName == "Commander Aldric Rowland Sterling"
                      && PrologueDirector.CommanderCaption == "Commander Aldric Rowland Sterling" && PrologueDirector.CommanderTitle.Contains("First King") && PrologueDirector.CommanderId == "kings_guard_commander";
         bool draw = duelM == 4 && duelS == 4 && duelUpright && sterlingStruck;
         Check(beatSeq.SequenceEqual(allBeats) && fallenAtThorne == 3 && merrickStruck && !emergedEarly && !cmdEarly && cmdShown && capsOk && hooks && draw && cultSeenBeforeTeleport && goneAfter && flashSeen,
-            "v5.4 S3. Opening beats run in order: the child hiding (over the shoulder) -> Wade Merrick strikes down 3 King's Guards -> Cassius Thorne overheard, cut off mid-line -> Commander Aldric Rowland Sterling arrives -> Merrick and Sterling trade strikes to a draw (4 each, both standing) -> Thorne, behind schedule, calls the retreat -> they warn Sterling the end is near -> Thorne + Merrick teleport out (flash) -> Thralls pour from the Cascade breach -> flee; Thorne + Merrick fill the cult-leader hook, Sterling the commander hook",
+            "v5.4 S3. Opening beats run in order: the child hiding (over the shoulder) -> Wade Merrick strikes down 3 King's Guards -> Cassius Thorne overheard, cut off mid-line -> Commander Aldric Rowland Sterling arrives -> Merrick and Sterling trade strikes to a draw (4 each, both standing) -> Thorne, behind schedule, calls the retreat -> they warn Sterling the end is near -> Thorne + Merrick teleport out (flash) -> Thralls pour from the Cascade breach -> flee; only Thorne (head priest) fills the cult-leader hook, Sterling the commander hook",
             $"beats=[{string.Join(" > ", beatSeq)}] guards fallen before Thorne={fallenAtThorne} strike={merrickStruck} duel M{duelM}/S{duelS} upright={duelUpright} thralls early={emergedEarly} commander early={cmdEarly}/shown={cmdShown} teleport: before={cultSeenBeforeTeleport} gone={goneAfter} flashes={flashSeen} captions ok={capsOk} [{string.Join(" | ", allBeats.Select(Cap))}] leaders={leaders} hooks={hooks}");
         pd.Stop(); await Frames(2);
         pd.Start(); await Frames(30);
