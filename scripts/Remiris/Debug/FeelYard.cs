@@ -131,7 +131,25 @@ public partial class FeelYard : Node3D
         Starts = starts.ToArray();
         Ground();
         Dressing();
-        Remiris.World.BreakBay.Build(this, Dummy.GlobalPosition + new Vector3(Constants.BreakBayOffset, 0f, 0f));
+        var walk = GetNode<Node3D>("Walk6");
+        var at = new Vector3(Dummy.GlobalPosition.X + Constants.BreakBayOffset, Origin.Y, walk.GlobalPosition.Z);
+        var bay = Remiris.World.BreakBay.Build(this, at);
+        JoinBay(walk, bay);
+    }
+
+    /// <summary>Anchored pad from the last upper walk to the bay. The course boxes are not moved.</summary>
+    void JoinBay(Node3D walk, Remiris.World.BreakBay bay)
+    {
+        float top = walk.GlobalPosition.Y + 0.25f;
+        float x0 = walk.GlobalPosition.X + 1.5f - 0.4f;
+        float x1 = bay.GlobalPosition.X - 6f + 0.4f;
+        float len = Mathf.Max(0.8f, x1 - x0);
+        var body = new StaticBody3D { Name = "BayReach" };
+        AddChild(body);
+        body.GlobalPosition = new Vector3((x0 + x1) * 0.5f, top - 0.25f, walk.GlobalPosition.Z);
+        var size = new Vector3(len, 0.5f, 2.4f);
+        body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size } });
+        body.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = size }, MaterialOverride = Greybox.Walk });
     }
 
     void Ground()

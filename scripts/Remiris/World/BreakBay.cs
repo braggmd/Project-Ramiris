@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Godot;
 using Remiris.AI;
@@ -13,6 +14,8 @@ namespace Remiris.World;
 public enum BreakKind { None, Light, Bump, HeavyMelee, ChargedMelee, ThrownHeavy, Force }
 
 public enum MassClass { Light, Medium, Heavy }
+
+public enum DebrisKind { Crate, Pillar }
 
 /// <summary>What may break an authored prop. Light hits and bumps never do. The span is not in this list:
 /// it fails only when its support graph runs out of pillars.</summary>
@@ -49,13 +52,17 @@ public static class BreakRules
     }
 }
 
-/// <summary>Hard cap on colliding shards. Extra pieces are not given a body. Sleeping rubble stays a box, then freezes.</summary>
+/// <summary>Cap on live falling bodies. A piece that has settled on the pad freezes static and leaves this count.
+/// Sleeping alone does not count: a sleeping body can still wake. Nothing settled is despawned here.</summary>
 public static class BreakDebris
 {
     public static int LiveColliding { get; private set; }
     public static int Spawned { get; private set; }
     public static int Rejected { get; private set; }
     static readonly List<RigidBody3D> Live = new();
+
+    public static int PillarLive { get; private set; }
+    public static int CrateLive { get; private set; }
 
     public static void Clear()
     {
@@ -65,38 +72,144 @@ public static class BreakDebris
         LiveColliding = 0;
         Spawned = 0;
         Rejected = 0;
+        PillarLive = 0;
+        CrateLive = 0;
     }
 
-    public static RigidBody3D Spawn(Node parent, Vector3 size, Vector3 at, Vector3 impulse, Material mat)
+    /// <summary>Pillar slots stay open. A crate piece is refused before those slots are spent.</summary>
+    public static bool Room(DebrisKind kind)
+    {
+        if (LiveColliding >= Constants.BreakShardCap) return false;
+        if (kind == DebrisKind.Pillar) return PillarLive < Constants.BreakPillarReserve;
+        int held = Math.Max(0, Constants.BreakPillarReserve - PillarLive);
+        return CrateLive < Constants.BreakCrateShards && LiveColliding + held < Constants.BreakShardCap;
+    }
+
+    public static RigidBody3D Spawn(Node parent, Vector3 size, Vector3 at, Vector3 impulse, Material mat, DebrisKind kind = DebrisKind.Crate, Vector3 exterior = default)
     {
         Spawned++;
-        if (LiveColliding >= Constants.BreakShardCap) { Rejected++; return null; }
+        if (!Room(kind)) { Rejected++; return null; }
         var body = new RigidBody3D
         {
-            Name = "Shard",
+            Name = kind == DebrisKind.Pillar ? "Rubble" : "Shard",
             Mass = 8f,
             CanSleep = true,
             ContinuousCd = true,
-            LinearDamp = 0.4f,
-            AngularDamp = 0.6f,
+            LinearDamp = 1.6f,
+            AngularDamp = 2f,
+            PhysicsMaterialOverride = new PhysicsMaterial { Friction = 1f, Bounce = 0f },
         };
         parent.AddChild(body);
         body.GlobalPosition = at;
+        body.SetMeta("break_kind", (int)kind);
         body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size } });
-        body.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = size }, MaterialOverride = mat });
+        if (kind == DebrisKind.Pillar && exterior.LengthSquared() > 0.01f)
+        {
+            body.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = size }, MaterialOverride = BreakTell.Fill });
+            var n = exterior.Normalized();
+            var face = new Vector3(
+                Mathf.Abs(n.X) > 0.5f ? 0.04f : size.X,
+                Mathf.Abs(n.Y) > 0.5f ? 0.04f : size.Y,
+                Mathf.Abs(n.Z) > 0.5f ? 0.04f : size.Z);
+            float along = Mathf.Abs(n.X) * size.X + Mathf.Abs(n.Y) * size.Y + Mathf.Abs(n.Z) * size.Z;
+            body.AddChild(new MeshInstance3D
+            {
+                Mesh = new BoxMesh { Size = face },
+                MaterialOverride = BreakTell.Mark,
+                Position = n * (along * 0.5f),
+            });
+        }
+        else body.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = size }, MaterialOverride = mat });
         if (impulse.LengthSquared() > 0.01f) body.ApplyCentralImpulse(impulse);
+        TagPad(body, parent);
+        if (kind == DebrisKind.Pillar) PillarLive++; else CrateLive++;
         Live.Add(body);
         LiveColliding = Live.Count;
-        body.TreeExiting += () => { Live.Remove(body); LiveColliding = Live.Count; };
+        body.TreeExiting += () =>
+        {
+            if (!Live.Remove(body)) return;
+            if ((int)body.GetMeta("break_kind") == (int)DebrisKind.Pillar) PillarLive = Math.Max(0, PillarLive - 1);
+            else CrateLive = Math.Max(0, CrateLive - 1);
+            LiveColliding = Live.Count;
+        };
         return body;
+    }
+
+    public static bool IsLive(RigidBody3D b) => b != null && Live.Contains(b);
+
+    public static void TagPad(RigidBody3D body, Node parent)
+    {
+        if (parent is not BreakBay bay) return;
+        body.SetMeta("pad_y", bay.FloorTop);
+        float plane = bay.GetParent()?.GetNodeOrNull<Node3D>("YardGround")?.GlobalPosition.Y ?? bay.FloorTop - 1f;
+        body.SetMeta("plane_y", plane);
+    }
+
+    /// <summary>True when the body is at rest and supported on the pad. Mid-air and under the yard plane stay live.</summary>
+    public static bool ReadyToFreeze(RigidBody3D b)
+    {
+        if (!GodotObject.IsInstanceValid(b) || b.Freeze) return false;
+        if (!b.HasMeta("pad_y") || !b.HasMeta("plane_y")) return false;
+        float plane = b.GetMeta("plane_y").AsSingle();
+        if (b.GlobalPosition.Y < plane + 0.25f) return false;
+        float speed = Constants.BreakSettleSpeed;
+        bool slow = b.LinearVelocity.LengthSquared() < speed * speed
+                    && b.AngularVelocity.LengthSquared() < 0.08f;
+        if (!slow && !b.Sleeping) return false;
+        return Supported(b, plane);
+    }
+
+    static bool Supported(RigidBody3D b, float plane)
+    {
+        var space = b.GetWorld3D()?.DirectSpaceState;
+        if (space == null) return false;
+        float halfY = 0.2f;
+        if (b.GetChildCount() > 0 && b.GetChild(0) is CollisionShape3D cs && cs.Shape is BoxShape3D box)
+            halfY = box.Size.Y * 0.5f;
+        var basis = b.GlobalTransform.Basis;
+        var samples = new List<Vector3> { Vector3.Zero };
+        if (b.Name == "SpanBody")
+        {
+            samples.Add(new Vector3(-2.4f, 0f, 0f));
+            samples.Add(new Vector3(2.4f, 0f, 0f));
+        }
+        foreach (var local in samples)
+        {
+            var origin = b.GlobalPosition + basis * new Vector3(local.X, 0.05f, local.Z);
+            var q = PhysicsRayQueryParameters3D.Create(origin, origin + Vector3.Down * (halfY + Constants.BreakSettleGap));
+            q.Exclude = new Godot.Collections.Array<Rid> { b.GetRid() };
+            var hit = space.IntersectRay(q);
+            if (hit.Count == 0) continue;
+            if (hit["position"].AsVector3().Y < plane + 0.05f) continue;
+            var col = hit["collider"].AsGodotObject();
+            if (col is RigidBody3D other && !other.Freeze) continue;
+            if (col is StaticBody3D or RigidBody3D) return true;
+        }
+        return false;
+    }
+
+    /// <summary>Static from here on. A bump or a footstep does not wake it, and it no longer spends the live cap.</summary>
+    public static void FreezeNow(RigidBody3D b)
+    {
+        if (!GodotObject.IsInstanceValid(b) || b.Freeze) return;
+        b.LinearVelocity = Vector3.Zero;
+        b.AngularVelocity = Vector3.Zero;
+        b.FreezeMode = RigidBody3D.FreezeModeEnum.Static;
+        b.Freeze = true;
+        if (!Live.Remove(b)) return;
+        if (b.HasMeta("break_kind") && (int)b.GetMeta("break_kind") == (int)DebrisKind.Pillar)
+            PillarLive = Math.Max(0, PillarLive - 1);
+        else if (b.HasMeta("break_kind"))
+            CrateLive = Math.Max(0, CrateLive - 1);
+        LiveColliding = Live.Count;
     }
 
     public static void Settle()
     {
-        foreach (var b in Live)
+        foreach (var b in Live.ToArray())
         {
             if (!GodotObject.IsInstanceValid(b) || b.Freeze) continue;
-            if (b.Sleeping) b.Freeze = true;
+            if (ReadyToFreeze(b)) FreezeNow(b);
         }
     }
 }
@@ -105,9 +218,13 @@ public static class BreakDebris
 public partial class BreakPiece : StaticBody3D
 {
     public bool Broken { get; private set; }
+    public bool Crumbled { get; private set; }
+    public float CrackLeft { get; private set; }
+    public bool DustOn { get; private set; }
     public BreakBay Bay;
     public int ShardCount = Constants.BreakCrateShards;
     public Vector3 PieceSize = Vector3.One;
+    CpuParticles3D _dust;
 
     public static BreakPiece Find(Node n)
     {
@@ -130,21 +247,100 @@ public partial class BreakPiece : StaticBody3D
     {
         if (Broken) return;
         Broken = true;
+        bool pillar = Bay != null && (this == Bay.Left || this == Bay.Right);
+        if (pillar) BeginCrack();
+        else
+        {
+            CollisionLayer = 0;
+            CollisionMask = 0;
+            foreach (var c in GetChildren())
+                if (c is Node3D d) d.Visible = false;
+            var parent = GetParent() ?? this;
+            var step = Vector3.One * Constants.BreakRubble;
+            int n = Mathf.Max(1, ShardCount);
+            for (int i = 0; i < n; i++)
+            {
+                float x = (i - (n - 1) * 0.5f) * 0.55f;
+                var offset = new Vector3(x, 0f, -0.35f);
+                BreakDebris.Spawn(parent, step, GlobalPosition + offset + Vector3.Up * 0.2f, Vector3.Down * 0.1f, BreakTell.Shard, DebrisKind.Crate);
+            }
+            Bay?.SupportFailed(this);
+        }
+    }
+
+    /// <summary>Default failure is a short crack, then a stump and walkable rubble. A shear cut is not this path.</summary>
+    void BeginCrack()
+    {
+        CrackLeft = Constants.BreakCrack;
+        DustOn = true;
+        _dust = new CpuParticles3D
+        {
+            Name = "CrackDust",
+            Emitting = true,
+            Amount = 12,
+            Lifetime = Constants.BreakCrack,
+            OneShot = true,
+            Explosiveness = 0.6f,
+            Direction = Vector3.Up,
+            Spread = 40f,
+            InitialVelocityMin = 0.2f,
+            InitialVelocityMax = 0.8f,
+            Gravity = new Vector3(0f, -1.2f, 0f),
+            Color = new Color("D9D3C8"),
+            Mesh = new SphereMesh { Radius = 0.05f, Height = 0.1f, RadialSegments = 6, Rings = 2 },
+        };
+        AddChild(_dust);
+        for (int i = 0; i < 3; i++)
+        {
+            AddChild(new MeshInstance3D
+            {
+                Name = "Crack",
+                Mesh = new BoxMesh { Size = new Vector3(PieceSize.X + 0.05f, 0.045f, PieceSize.Z + 0.05f) },
+                MaterialOverride = BreakTell.Fill,
+                Position = new Vector3(0f, -0.55f + i * 0.5f, 0f),
+            });
+        }
+        SetPhysicsProcess(true);
+        Bay?.SupportFailed(this);
+    }
+
+    public override void _PhysicsProcess(double delta)
+    {
+        if (CrackLeft <= 0f) { SetPhysicsProcess(false); return; }
+        CrackLeft -= (float)delta;
+        if (CrackLeft > 0f) return;
+        FinishCrumble();
+    }
+
+    void FinishCrumble()
+    {
+        if (Crumbled) return;
+        Crumbled = true;
+        CrackLeft = 0f;
+        DustOn = false;
+        if (_dust != null) _dust.Emitting = false;
         CollisionLayer = 0;
         CollisionMask = 0;
         foreach (var c in GetChildren())
             if (c is Node3D d) d.Visible = false;
-        var parent = GetParent() ?? this;
-        var mat = BreakTell.Shard;
-        var step = PieceSize / 2f;
-        int n = Mathf.Max(1, ShardCount);
+        DropRubble(GetParent() ?? this);
+        Bay?.LeaveStump(this);
+        SetPhysicsProcess(false);
+    }
+
+    /// <summary>A few boxes fall onto the pad. The count is a prototype, not a locked number.
+    /// They are live while they fall, then freeze once they rest. The player on the span is above them.</summary>
+    void DropRubble(Node parent)
+    {
+        int n = Mathf.Clamp(ShardCount, 1, Constants.BreakPillarReserve);
+        var size = Vector3.One * Constants.BreakRubble;
+        float floor = Bay?.FloorTop ?? GlobalPosition.Y;
         for (int i = 0; i < n; i++)
         {
-            var jitter = new Vector3((i % 3 - 1) * step.X * 0.45f, (i % 2) * 0.15f, ((i / 3) - 1) * step.Z * 0.45f);
-            var kick = push.LengthSquared() > 0.01f ? push.Normalized() * (40f + i * 6f) : new Vector3((i - n / 2) * 12f, 30f, 8f);
-            BreakDebris.Spawn(parent, step, GlobalPosition + jitter, kick + Vector3.Up * 20f, mat);
+            var offset = new Vector3((i - (n - 1) * 0.5f) * 0.5f, 0f, 1.2f);
+            var at = new Vector3(GlobalPosition.X, floor + 0.95f, GlobalPosition.Z) + offset;
+            BreakDebris.Spawn(parent, size, at, offset.Normalized() * 0.45f, BreakTell.Fill, DebrisKind.Pillar, offset);
         }
-        Bay?.SupportFailed(this);
     }
 }
 
@@ -169,13 +365,16 @@ public partial class CrushStand : StaticBody3D
         };
         Knocked = Class != MassClass.Light;
         Dead = Class == MassClass.Heavy;
+        if (KeepTell) return;
         foreach (var c in GetChildren())
             if (c is MeshInstance3D m) m.MaterialOverride = Greybox.Flat(new Color("2A2A2A"));
         if (Knocked) RotateZ(0.4f);
     }
+    /// <summary>A failed-pillar stump keeps the breakable tell. It does not turn into another prop.</summary>
+    public bool KeepTell;
 }
 
-/// <summary>The beam. Hits do not break it. One support: sag, still static. None: telegraph, then one dynamic body.</summary>
+/// <summary>The beam. Hits do not break it. One support: it stays level and standable. None: telegraph, then one dynamic body.</summary>
 public partial class SupportSpan : StaticBody3D
 {
     public int Supports { get; private set; } = 2;
@@ -188,6 +387,7 @@ public partial class SupportSpan : StaticBody3D
     public bool DustOn { get; private set; }
     public int CreakCount { get; private set; }
     public Vector3 Size { get; private set; }
+    public Vector3 Home => _home;
     Vector3 _home;
     bool _crushPlayer;
     bool _homeSet;
@@ -217,18 +417,22 @@ public partial class SupportSpan : StaticBody3D
         Dust.Position = new Vector3(0f, -size.Y * 0.5f, 0f);
     }
 
-    public void SetSupports(int n)
+    public void SetSupports(int n, float tilt = 0f)
     {
         Supports = n;
         if (!_homeSet) _home = GlobalPosition;
         if (n >= 2 || Released) return;
-        Sagging = true;
         if (n == 1)
         {
-            SagTo(Constants.BreakSag);
+            float drop = Constants.BreakSpanSettle;
+            float lean = Constants.BreakSpanLean;
+            if (drop > 0.001f) SagTo(drop);
+            if (lean > 0.001f) Rotation = new Vector3(0f, 0f, tilt >= 0f ? lean : -lean);
+            Sagging = drop > 0.001f || lean > 0.001f;
             Standable = true;
             return;
         }
+        Sagging = true;
         if (Telegraph <= 0f && Body == null)
         {
             Telegraph = Constants.BreakTelegraph;
@@ -253,7 +457,8 @@ public partial class SupportSpan : StaticBody3D
         {
             GlobalPosition = Body.GlobalPosition;
             GlobalRotation = Body.GlobalRotation;
-            CrushScan();
+            if (!Body.Freeze) CrushScan();
+            if (BreakDebris.ReadyToFreeze(Body)) BreakDebris.FreezeNow(Body);
         }
         BreakDebris.Settle();
     }
@@ -273,20 +478,22 @@ public partial class SupportSpan : StaticBody3D
         CollisionLayer = 0;
         CollisionMask = 0;
         foreach (var c in GetChildren())
-        {
             if (c is CollisionShape3D col) col.Disabled = true;
-            if (c is MeshInstance3D mesh) mesh.MaterialOverride = Greybox.Climb();
-        }
         var body = new RigidBody3D
         {
             Name = "SpanBody",
             Mass = 180f,
             ContinuousCd = true,
             CanSleep = true,
+            LinearDamp = 1.2f,
+            AngularDamp = 1.5f,
         };
         GetParent().AddChild(body);
         body.GlobalPosition = pos;
+        body.Sleeping = false;
+        body.LinearVelocity = Vector3.Down * 0.4f;
         body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = Size } });
+        BreakDebris.TagPad(body, GetParent());
         Body = body;
     }
 
@@ -319,6 +526,7 @@ public partial class SupportSpan : StaticBody3D
 public static class BreakTell
 {
     public static Material Mark { get; } = Make(new Color("F3E6D0"), new Color("3E3A34"), 0.22f);
+    public static Material Fill { get; } = Greybox.Flat(new Color("3E3A34"));
     public static Material Shard { get; } = Greybox.Flat(new Color("8A8174"));
 
     static Material Make(Color line, Color fill, float cell)
@@ -352,7 +560,12 @@ public static class BreakTell
         """;
 }
 
-/// <summary>Side bay off the Feel Yard dummy. Two pillars, a span, a crush stand-in, and one swap-break crate.
+/// <summary>A short static remnant in the pillar's footprint. It keeps the striped tell. It is not a stand-in prop.</summary>
+public partial class PillarStump : CrushStand
+{
+}
+
+/// <summary>Side bay on the Feel Yard walk. Two pillars, a span, stumps where pillars fail, and one swap-break crate.
 /// The course line is not a child of this node.</summary>
 public partial class BreakBay : Node3D
 {
@@ -361,8 +574,10 @@ public partial class BreakBay : Node3D
     public BreakPiece Right { get; private set; }
     public BreakPiece Crate { get; private set; }
     public SupportSpan Span { get; private set; }
-    public CrushStand Stand { get; private set; }
+    public PillarStump LeftStump { get; private set; }
+    public PillarStump RightStump { get; private set; }
     public StaticBody3D Floor { get; private set; }
+    public float FloorTop => Floor == null ? GlobalPosition.Y : Floor.GlobalPosition.Y + 0.2f;
 
     public static BreakBay Build(Node parent, Vector3 at)
     {
@@ -380,7 +595,30 @@ public partial class BreakBay : Node3D
     public void SupportFailed(BreakPiece piece)
     {
         int n = (Left != null && !Left.Broken ? 1 : 0) + (Right != null && !Right.Broken ? 1 : 0);
-        Span?.SetSupports(n);
+        float tilt = piece == Left ? 1f : -1f;
+        Span?.SetSupports(n, tilt);
+    }
+
+    public PillarStump LeaveStump(BreakPiece pillar)
+    {
+        if (pillar != Left && pillar != Right) return null;
+        if ((pillar == Left ? LeftStump : RightStump) != null) return pillar == Left ? LeftStump : RightStump;
+        var stump = new PillarStump { Name = pillar.Name + "Stump", Class = MassClass.Heavy, KeepTell = true };
+        AddChild(stump);
+        float h = Constants.BreakStump;
+        stump.GlobalPosition = new Vector3(pillar.GlobalPosition.X, FloorTop + h * 0.5f, pillar.GlobalPosition.Z);
+        var size = new Vector3(0.7f, h, 0.7f);
+        stump.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size } });
+        stump.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = size }, MaterialOverride = BreakTell.Mark });
+        stump.AddChild(new MeshInstance3D
+        {
+            Name = "Cut",
+            Mesh = new BoxMesh { Size = new Vector3(size.X, 0.04f, size.Z) },
+            MaterialOverride = BreakTell.Fill,
+            Position = new Vector3(0f, h * 0.5f, 0f),
+        });
+        if (pillar == Left) LeftStump = stump; else RightStump = stump;
+        return stump;
     }
 
     void Lay()
@@ -396,17 +634,10 @@ public partial class BreakBay : Node3D
         Span.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = spanSize }, MaterialOverride = Greybox.Walk });
         Span.Arm(spanSize);
 
-        Stand = new CrushStand { Name = "CrushStand", Class = MassClass.Heavy };
-        AddChild(Stand);
-        var standSize = new Vector3(0.9f, 0.9f, 0.9f);
-        Stand.Position = new Vector3(0f, standSize.Y * 0.5f, 0.55f);
-        Stand.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = standSize } });
-        Stand.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = standSize }, MaterialOverride = Greybox.Flat(new Color("C4B49A")) });
-
         var crateSize = new Vector3(1.15f, 1.15f, 1.15f);
         Crate = new BreakPiece { Name = "BreakCrate", Bay = this, ShardCount = Constants.BreakCrateShards, PieceSize = crateSize };
         AddChild(Crate);
-        Crate.Position = new Vector3(0f, crateSize.Y * 0.5f, 2.6f);
+        Crate.Position = new Vector3(0f, crateSize.Y * 0.5f, 2.2f);
         Crate.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = crateSize } });
         Crate.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = crateSize }, MaterialOverride = BreakTell.Mark });
     }
@@ -419,6 +650,7 @@ public partial class BreakBay : Node3D
         p.Position = at;
         p.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size } });
         p.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = size }, MaterialOverride = BreakTell.Mark });
+        p.SetPhysicsProcess(false);
         return p;
     }
 
