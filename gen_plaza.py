@@ -282,6 +282,18 @@ for name, (x, z), kind in PATH_HIDES:
     glow.append((f"{name}Ring", (x, 0.035, z), 1.25, 0.02, "#78EBAA", 0.9))
     prologue_nodes.append(("PathHideSpots", name, "hide", (x, 0, z), 0, kind))
 labels.append(("MainPathSign", (-24.0, 3.6, 26.0), "MAIN PATH -> CITADEL STAIR", 40))
+# The flee line is the existing main-path points. Short chevrons in the exit colour, no collision.
+for i in range(len(ROUTE_REN) - 1):
+    (x0, z0), (x1, z1) = ROUTE_REN[i], ROUTE_REN[i + 1]
+    yaw = math.atan2(x1 - x0, z1 - z0)
+    glow.append((f"MainPathChevron{i:02d}", (x0, 0.06, z0), (yaw, 0.28, 1.1), "#7CFFB0", 1.1))
+# The attack hook is the existing dais trigger, north of the dais mesh. A floor ring marks that volume.
+DAIS_X, DAIS_Z, DAIS_R = 0.0, 7.4, 2.8
+for i in range(16):
+    a0 = i * math.tau / 16
+    x, z = DAIS_X + DAIS_R * math.cos(a0), DAIS_Z + DAIS_R * math.sin(a0)
+    glow.append((f"DaisTriggerDash{i:02d}", (x, 0.045, z), (math.atan2(-math.sin(a0), math.cos(a0)), 0.16, 0.85), "#E6DCC0", 0.9))
+labels.append(("DaisTriggerSign", (DAIS_X, 2.3, DAIS_Z), "THE RITE", 48))
 print("v5.4:", len(GROUPS), "Thrall groups,", len(PATH_HIDES), "path hide spots")
 
 # ---------------------------------------------------------------- v5.4 world theme: fantasy Western / 1800s industrial

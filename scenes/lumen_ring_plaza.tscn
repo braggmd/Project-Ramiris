@@ -228,12 +228,24 @@ emission = Color(0.690, 0.188, 0.290, 1.0)
 emission_energy_multiplier = 0.6
 
 [sub_resource type="StandardMaterial3D" id="g19"]
+albedo_color = Color(0.486, 1.000, 0.690, 1.0)
+emission_enabled = true
+emission = Color(0.486, 1.000, 0.690, 1.0)
+emission_energy_multiplier = 1.1
+
+[sub_resource type="StandardMaterial3D" id="g20"]
+albedo_color = Color(0.902, 0.863, 0.753, 1.0)
+emission_enabled = true
+emission = Color(0.902, 0.863, 0.753, 1.0)
+emission_energy_multiplier = 0.9
+
+[sub_resource type="StandardMaterial3D" id="g21"]
 albedo_color = Color(1.000, 0.824, 0.478, 1.0)
 emission_enabled = true
 emission = Color(1.000, 0.824, 0.478, 1.0)
 emission_energy_multiplier = 3.0
 
-[sub_resource type="StandardMaterial3D" id="g20"]
+[sub_resource type="StandardMaterial3D" id="g22"]
 albedo_color = Color(1.000, 0.478, 0.165, 1.0)
 emission_enabled = true
 emission = Color(1.000, 0.478, 0.165, 1.0)
@@ -3331,94 +3343,229 @@ height = 0.02
 sides = 24
 material = SubResource("g5")
 
+[node name="MainPathChevron00" type="CSGBox3D" parent="Glow"]
+transform = Transform3D(-0.435169, 0, -0.900349, 0, 1, 0, 0.900349, 0, -0.435169, 0, 0.06, 41.5)
+size = Vector3(0.280, 0.04, 1.100)
+material = SubResource("g19")
+
+[node name="MainPathChevron01" type="CSGBox3D" parent="Glow"]
+transform = Transform3D(-0.617287, 0, -0.786738, 0, 1, 0, 0.786738, 0, -0.617287, -6, 0.06, 38.6)
+size = Vector3(0.280, 0.04, 1.100)
+material = SubResource("g19")
+
+[node name="MainPathChevron02" type="CSGBox3D" parent="Glow"]
+transform = Transform3D(-0.588172, 0, -0.808736, 0, 1, 0, 0.808736, 0, -0.588172, -12.5, 0.06, 33.5)
+size = Vector3(0.280, 0.04, 1.100)
+material = SubResource("g19")
+
+[node name="MainPathChevron03" type="CSGBox3D" parent="Glow"]
+transform = Transform3D(-0.883788, 0, -0.467888, 0, 1, 0, 0.467888, 0, -0.883788, -18, 0.06, 29.5)
+size = Vector3(0.280, 0.04, 1.100)
+material = SubResource("g19")
+
+[node name="MainPathChevron04" type="CSGBox3D" parent="Glow"]
+transform = Transform3D(-0.83205, 0, -0.5547, 0, 1, 0, 0.5547, 0, -0.83205, -22.5, 0.06, 21)
+size = Vector3(0.280, 0.04, 1.100)
+material = SubResource("g19")
+
+[node name="MainPathChevron05" type="CSGBox3D" parent="Glow"]
+transform = Transform3D(-0.977016, 0, -0.213167, 0, 1, 0, 0.213167, 0, -0.977016, -26.5, 0.06, 15)
+size = Vector3(0.280, 0.04, 1.100)
+material = SubResource("g19")
+
+[node name="MainPathChevron06" type="CSGBox3D" parent="Glow"]
+transform = Transform3D(-0.964205, 0, -0.265156, 0, 1, 0, 0.265156, 0, -0.964205, -28.9, 0.06, 4)
+size = Vector3(0.280, 0.04, 1.100)
+material = SubResource("g19")
+
+[node name="MainPathChevron07" type="CSGBox3D" parent="Glow"]
+transform = Transform3D(-0.911922, 0, -0.410365, 0, 1, 0, 0.410365, 0, -0.911922, -30, 0.06, 0)
+size = Vector3(0.280, 0.04, 1.100)
+material = SubResource("g19")
+
+[node name="MainPathChevron08" type="CSGBox3D" parent="Glow"]
+transform = Transform3D(-0.724138, 0, -0.689655, 0, 1, 0, 0.689655, 0, -0.724138, -33.6, 0.06, -8)
+size = Vector3(0.280, 0.04, 1.100)
+material = SubResource("g19")
+
+[node name="MainPathChevron09" type="CSGBox3D" parent="Glow"]
+transform = Transform3D(-0.629583, 0, -0.776933, 0, 1, 0, 0.776933, 0, -0.629583, -39.6, 0.06, -14.3)
+size = Vector3(0.280, 0.04, 1.100)
+material = SubResource("g19")
+
+[node name="MainPathChevron10" type="CSGBox3D" parent="Glow"]
+transform = Transform3D(0.324324, 0, -0.945946, 0, 1, 0, 0.945946, 0, 0.324324, -45.4, 0.06, -19)
+size = Vector3(0.280, 0.04, 1.100)
+material = SubResource("g19")
+
+[node name="DaisTriggerDash00" type="CSGBox3D" parent="Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0.045, 7.4)
+size = Vector3(0.160, 0.04, 0.850)
+material = SubResource("g20")
+
+[node name="DaisTriggerDash01" type="CSGBox3D" parent="Glow"]
+transform = Transform3D(0.92388, 0, -0.382683, 0, 1, 0, 0.382683, 0, 0.92388, 2.58686, 0.045, 8.47151)
+size = Vector3(0.160, 0.04, 0.850)
+material = SubResource("g20")
+
+[node name="DaisTriggerDash02" type="CSGBox3D" parent="Glow"]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 1.9799, 0.045, 9.3799)
+size = Vector3(0.160, 0.04, 0.850)
+material = SubResource("g20")
+
+[node name="DaisTriggerDash03" type="CSGBox3D" parent="Glow"]
+transform = Transform3D(0.382683, 0, -0.92388, 0, 1, 0, 0.92388, 0, 0.382683, 1.07151, 0.045, 9.98686)
+size = Vector3(0.160, 0.04, 0.850)
+material = SubResource("g20")
+
+[node name="DaisTriggerDash04" type="CSGBox3D" parent="Glow"]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, 1.71451e-16, 0.045, 10.2)
+size = Vector3(0.160, 0.04, 0.850)
+material = SubResource("g20")
+
+[node name="DaisTriggerDash05" type="CSGBox3D" parent="Glow"]
+transform = Transform3D(-0.382683, 0, -0.92388, 0, 1, 0, 0.92388, 0, -0.382683, -1.07151, 0.045, 9.98686)
+size = Vector3(0.160, 0.04, 0.850)
+material = SubResource("g20")
+
+[node name="DaisTriggerDash06" type="CSGBox3D" parent="Glow"]
+transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107, -1.9799, 0.045, 9.3799)
+size = Vector3(0.160, 0.04, 0.850)
+material = SubResource("g20")
+
+[node name="DaisTriggerDash07" type="CSGBox3D" parent="Glow"]
+transform = Transform3D(-0.92388, 0, -0.382683, 0, 1, 0, 0.382683, 0, -0.92388, -2.58686, 0.045, 8.47151)
+size = Vector3(0.160, 0.04, 0.850)
+material = SubResource("g20")
+
+[node name="DaisTriggerDash08" type="CSGBox3D" parent="Glow"]
+transform = Transform3D(-1, 0, -1.22465e-16, 0, 1, 0, 1.22465e-16, 0, -1, -2.8, 0.045, 7.4)
+size = Vector3(0.160, 0.04, 0.850)
+material = SubResource("g20")
+
+[node name="DaisTriggerDash09" type="CSGBox3D" parent="Glow"]
+transform = Transform3D(-0.92388, 0, 0.382683, 0, 1, 0, -0.382683, 0, -0.92388, -2.58686, 0.045, 6.32849)
+size = Vector3(0.160, 0.04, 0.850)
+material = SubResource("g20")
+
+[node name="DaisTriggerDash10" type="CSGBox3D" parent="Glow"]
+transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107, -1.9799, 0.045, 5.4201)
+size = Vector3(0.160, 0.04, 0.850)
+material = SubResource("g20")
+
+[node name="DaisTriggerDash11" type="CSGBox3D" parent="Glow"]
+transform = Transform3D(-0.382683, 0, 0.92388, 0, 1, 0, -0.92388, 0, -0.382683, -1.07151, 0.045, 4.81314)
+size = Vector3(0.160, 0.04, 0.850)
+material = SubResource("g20")
+
+[node name="DaisTriggerDash12" type="CSGBox3D" parent="Glow"]
+transform = Transform3D(-1.60812e-16, 0, 1, 0, 1, 0, -1, 0, -1.60812e-16, -5.14352e-16, 0.045, 4.6)
+size = Vector3(0.160, 0.04, 0.850)
+material = SubResource("g20")
+
+[node name="DaisTriggerDash13" type="CSGBox3D" parent="Glow"]
+transform = Transform3D(0.382683, 0, 0.92388, 0, 1, 0, -0.92388, 0, 0.382683, 1.07151, 0.045, 4.81314)
+size = Vector3(0.160, 0.04, 0.850)
+material = SubResource("g20")
+
+[node name="DaisTriggerDash14" type="CSGBox3D" parent="Glow"]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 1.9799, 0.045, 5.4201)
+size = Vector3(0.160, 0.04, 0.850)
+material = SubResource("g20")
+
+[node name="DaisTriggerDash15" type="CSGBox3D" parent="Glow"]
+transform = Transform3D(0.92388, 0, 0.382683, 0, 1, 0, -0.382683, 0, 0.92388, 2.58686, 0.045, 6.32849)
+size = Vector3(0.160, 0.04, 0.850)
+material = SubResource("g20")
+
 [node name="GasLamp00Head" type="CSGCylinder3D" parent="Glow"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 3.2, 42.7)
 radius = 0.16
 height = 0.36
 sides = 24
-material = SubResource("g19")
+material = SubResource("g21")
 
 [node name="GasLamp01Head" type="CSGCylinder3D" parent="Glow"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 3.2, 37.5)
 radius = 0.16
 height = 0.36
 sides = 24
-material = SubResource("g19")
+material = SubResource("g21")
 
 [node name="GasLamp02Head" type="CSGCylinder3D" parent="Glow"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.5, 3.2, 26)
 radius = 0.16
 height = 0.36
 sides = 24
-material = SubResource("g19")
+material = SubResource("g21")
 
 [node name="GasLamp03Head" type="CSGCylinder3D" parent="Glow"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.6, 3.2, 13)
 radius = 0.16
 height = 0.36
 sides = 24
-material = SubResource("g19")
+material = SubResource("g21")
 
 [node name="GasLamp04Head" type="CSGCylinder3D" parent="Glow"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.8, 3.2, -0.3)
 radius = 0.16
 height = 0.36
 sides = 24
-material = SubResource("g19")
+material = SubResource("g21")
 
 [node name="GasLamp05Head" type="CSGCylinder3D" parent="Glow"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 3.2, -9)
 radius = 0.16
 height = 0.36
 sides = 24
-material = SubResource("g19")
+material = SubResource("g21")
 
 [node name="GasLamp06Head" type="CSGCylinder3D" parent="Glow"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 3.2, -12.5)
 radius = 0.16
 height = 0.36
 sides = 24
-material = SubResource("g19")
+material = SubResource("g21")
 
 [node name="GasLamp07Head" type="CSGCylinder3D" parent="Glow"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 3.2, 30.5)
 radius = 0.16
 height = 0.36
 sides = 24
-material = SubResource("g19")
+material = SubResource("g21")
 
 [node name="GasLamp08Head" type="CSGCylinder3D" parent="Glow"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 3.2, 14.5)
 radius = 0.16
 height = 0.36
 sides = 24
-material = SubResource("g19")
+material = SubResource("g21")
 
 [node name="GasLamp09Head" type="CSGCylinder3D" parent="Glow"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 3.2, -13.5)
 radius = 0.16
 height = 0.36
 sides = 24
-material = SubResource("g19")
+material = SubResource("g21")
 
 [node name="GasLamp10Head" type="CSGCylinder3D" parent="Glow"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 3.2, -25.5)
 radius = 0.16
 height = 0.36
 sides = 24
-material = SubResource("g19")
+material = SubResource("g21")
 
 [node name="GasLamp11Head" type="CSGCylinder3D" parent="Glow"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 3.2, -26.5)
 radius = 0.16
 height = 0.36
 sides = 24
-material = SubResource("g19")
+material = SubResource("g21")
 
 [node name="BoilerFirebox" type="CSGBox3D" parent="Glow"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.7441, 0.55, 23.0544)
 size = Vector3(0.700, 0.04, 0.050)
-material = SubResource("g20")
+material = SubResource("g22")
 
 [node name="Lanterns" type="Node3D" parent="."]
 
@@ -3677,6 +3824,14 @@ font_size = 40
 outline_size = 12
 modulate = Color(0.910, 0.847, 0.690, 1.0)
 text = "MAIN PATH -> CITADEL STAIR"
+
+[node name="DaisTriggerSign" type="Label3D" parent="Signs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 7.4)
+billboard = 1
+font_size = 48
+outline_size = 12
+modulate = Color(0.910, 0.847, 0.690, 1.0)
+text = "THE RITE"
 
 [node name="DaisSign" type="Label3D" parent="Signs"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
