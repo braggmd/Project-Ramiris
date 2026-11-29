@@ -9,7 +9,7 @@ public partial class ShotDirector : Node
     GameRoot _game = null!;
     int _frame;
     string _out = "/opt/cursor/artifacts";
-    string _phase = "m1";
+    string _phase = "fp";
 
     public override void _Ready()
     {
@@ -23,70 +23,97 @@ public partial class ShotDirector : Node
         Directory.CreateDirectory(_out);
         _game = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<GameRoot>();
         _game.Automation = true;
+        _game.ShowTitle = _phase == "title";
         AddChild(_game);
     }
 
     public override void _Process(double delta)
     {
         _frame++;
-        if (_phase == "m1")
+        switch (_phase)
         {
-            if (_frame == 40)
-                Save("voxel_m1_fp.png");
-            if (_frame == 41)
-                _game.DigInView(5);
-            if (_frame == 55)
-            {
-                Save("voxel_m1_mining.png");
-                GetTree().Quit();
-            }
-            return;
+            case "title":
+                if (_frame == 8)
+                    Finish("voxel_title.png");
+                break;
+            case "fp":
+            case "m1":
+                if (_frame == 30)
+                    Finish(_phase == "m1" ? "voxel_m1_fp.png" : "voxel_fp_lit.png");
+                break;
+            case "mine":
+                if (_frame == 12)
+                    _game.DigInView(4);
+                if (_frame == 28)
+                    Finish("voxel_mining.png");
+                break;
+            case "fracture":
+            case "m2":
+                if (_frame == 6)
+                    _game.FrameFractureView();
+                if (_frame == 12)
+                    _game.SplitDemo();
+                if (_frame == 32)
+                    Finish(_phase == "m2" ? "voxel_m2_fracture.png" : "voxel_fracture.png");
+                break;
+            case "pack":
+            case "m3":
+                if (_frame == 8)
+                {
+                    _game.Inventory.TryAdd(VoxelId.Rock, 14);
+                    _game.Inventory.TryAdd(VoxelId.Copper, 6);
+                    _game.Inventory.TryAdd(VoxelId.Iron, 3);
+                    _game.Inventory.TryAdd(VoxelId.Gold, 2);
+                    _game.ShowInventory(true);
+                }
+                if (_frame == 16)
+                    Finish(_phase == "m3" ? "voxel_m3_inventory.png" : "voxel_pack.png");
+                break;
+            case "upgrades":
+            case "m4":
+                if (_frame == 8)
+                {
+                    _game.Inventory.TryAdd(VoxelId.Rock, 18);
+                    _game.Inventory.TryAdd(VoxelId.Copper, 8);
+                    _game.Inventory.TryAdd(VoxelId.Iron, 4);
+                    _game.ShowUpgrades(true);
+                }
+                if (_frame == 16)
+                    Finish(_phase == "m4" ? "voxel_m4_upgrades.png" : "voxel_upgrades.png");
+                break;
+            case "deposit":
+                if (_frame == 8)
+                {
+                    _game.Inventory.TryAdd(VoxelId.Rock, 10);
+                    _game.Inventory.TryAdd(VoxelId.Copper, 4);
+                    _game.Inventory.TryAdd(VoxelId.Gold, 1);
+                    _game.DepositOre();
+                    _game.ShowUpgrades(true);
+                }
+                if (_frame == 16)
+                    Finish("voxel_deposit.png");
+                break;
+            case "asteroid2":
+                if (_frame == 8)
+                    _game.FrameRichAsteroid();
+                if (_frame == 20)
+                    Finish("voxel_asteroid2.png");
+                break;
+            case "perf":
+                if (_frame == 180)
+                {
+                    GD.Print("perf_avg_ms ", _game.AverageFrameMs.ToString("0.00"),
+                        " debris_cap ", Tuning.MaxDebris);
+                    GetTree().Quit();
+                }
+                break;
         }
-        if (_phase == "m2")
-        {
-            if (_frame == 8)
-                _game.FrameFractureView();
-            if (_frame == 20)
-                _game.SplitDemo();
-            if (_frame == 48)
-            {
-                Save("voxel_m2_fracture.png");
-                GetTree().Quit();
-            }
-            return;
-        }
-        if (_phase == "m3")
-        {
-            if (_frame == 12)
-            {
-                _game.Inventory.TryAdd(VoxelId.Rock, 14);
-                _game.Inventory.TryAdd(VoxelId.Copper, 6);
-                _game.Inventory.TryAdd(VoxelId.Iron, 3);
-                _game.Inventory.TryAdd(VoxelId.Gold, 2);
-                _game.ShowInventory(true);
-            }
-            if (_frame == 24)
-            {
-                Save("voxel_m3_inventory.png");
-                GetTree().Quit();
-            }
-            return;
-        }
-        if (_phase == "m4")
-        {
-            if (_frame == 12)
-            {
-                _game.Inventory.TryAdd(VoxelId.Rock, 18);
-                _game.Inventory.TryAdd(VoxelId.Copper, 8);
-                _game.Inventory.TryAdd(VoxelId.Iron, 4);
-                _game.ShowUpgrades(true);
-            }
-            if (_frame == 24)
-            {
-                Save("voxel_m4_upgrades.png");
-                GetTree().Quit();
-            }
-        }
+    }
+
+    void Finish(string name)
+    {
+        Save(name);
+        GetTree().Quit();
     }
 
     void Save(string name)

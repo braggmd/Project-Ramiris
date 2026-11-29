@@ -54,6 +54,35 @@ public static class UpgradeShop
         _ => System.Array.Empty<(VoxelId, int)>(),
     };
 
+    public static int MaxToolTier => Tuning.StartHardness + MaxLevel(UpgradeId.Hardness);
+
+    public static int CreditCost(UpgradeId id, int nextLevel) => id switch
+    {
+        UpgradeId.Speed => 6 + nextLevel * 4,
+        UpgradeId.Range => 8 + nextLevel * 4,
+        UpgradeId.Hardness => 12 + nextLevel * 10,
+        UpgradeId.Capacity => 8 + nextLevel * 4,
+        _ => 0,
+    };
+
+    public static string HardnessSummary(ToolStats tool) =>
+        "upgrades " + Level(UpgradeId.Hardness, tool) + "/" + MaxLevel(UpgradeId.Hardness) +
+        "  tool tier " + tool.HardnessTier + "/" + MaxToolTier;
+
+    public static bool TrySpendCredits(UpgradeId id, int credits, out int remaining, ToolStats tool, Inventory inventory)
+    {
+        remaining = credits;
+        int level = Level(id, tool);
+        if (level >= MaxLevel(id))
+            return false;
+        int cost = CreditCost(id, level + 1);
+        if (credits < cost)
+            return false;
+        remaining = credits - cost;
+        Apply(id, tool, inventory);
+        return true;
+    }
+
     public static string CostLabel(UpgradeId id, ToolStats tool)
     {
         int level = Level(id, tool);
@@ -83,6 +112,12 @@ public static class UpgradeShop
             if (!inventory.TryConsume(cost[i].id, cost[i].n))
                 return false;
         }
+        Apply(id, tool, inventory);
+        return true;
+    }
+
+    static void Apply(UpgradeId id, ToolStats tool, Inventory inventory)
+    {
         switch (id)
         {
             case UpgradeId.Speed:
@@ -101,6 +136,5 @@ public static class UpgradeShop
                 inventory.Capacity += 12;
                 break;
         }
-        return true;
     }
 }

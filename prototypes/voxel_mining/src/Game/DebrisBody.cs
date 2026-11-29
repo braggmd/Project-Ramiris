@@ -39,6 +39,34 @@ public partial class DebrisBody : RigidBody3D
         Rebuild();
     }
 
+    public void Puff()
+    {
+        var process = new ParticleProcessMaterial
+        {
+            Direction = new Vector3(0f, 1f, 0f),
+            Spread = 70f,
+            InitialVelocityMin = 0.4f,
+            InitialVelocityMax = 1.8f,
+            Gravity = new Vector3(0f, -0.4f, 0f),
+            ScaleMin = 0.08f,
+            ScaleMax = 0.22f,
+            Color = new Color(0.75f, 0.7f, 0.62f, 0.7f),
+        };
+        var puff = new GpuParticles3D
+        {
+            Amount = 28,
+            Lifetime = 0.7f,
+            OneShot = true,
+            Explosiveness = 0.95f,
+            VisibilityAabb = new Aabb(new Vector3(-3, -3, -3), new Vector3(6, 6, 6)),
+            ProcessMaterial = process,
+            DrawPass1 = new QuadMesh { Size = new Vector2(0.12f, 0.12f) },
+        };
+        AddChild(puff);
+        puff.Restart();
+        puff.Emitting = true;
+    }
+
     public override void _PhysicsProcess(double delta)
     {
         Age += (float)delta;

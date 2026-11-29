@@ -159,12 +159,12 @@ public static class GreedyMesher
             nz = axis == 2 ? desired : 0f;
         }
 
-        Rgb col = Materials.Color((VoxelId)material);
+        Rgb baseCol = Materials.Color((VoxelId)material);
         int start = mesh.VertexCount;
-        mesh.AddVertex(c0[0], c0[1], c0[2], nx, ny, nz, col.R, col.G, col.B);
-        mesh.AddVertex(c1[0], c1[1], c1[2], nx, ny, nz, col.R, col.G, col.B);
-        mesh.AddVertex(c2[0], c2[1], c2[2], nx, ny, nz, col.R, col.G, col.B);
-        mesh.AddVertex(c3[0], c3[1], c3[2], nx, ny, nz, col.R, col.G, col.B);
+        AddShaded(mesh, c0, nx, ny, nz, baseCol, material);
+        AddShaded(mesh, c1, nx, ny, nz, baseCol, material);
+        AddShaded(mesh, c2, nx, ny, nz, baseCol, material);
+        AddShaded(mesh, c3, nx, ny, nz, baseCol, material);
         mesh.Indices.Add(start);
         mesh.Indices.Add(start + 1);
         mesh.Indices.Add(start + 2);
@@ -172,6 +172,30 @@ public static class GreedyMesher
         mesh.Indices.Add(start + 2);
         mesh.Indices.Add(start + 3);
         mesh.QuadCount++;
+    }
+
+    static void AddShaded(MeshData mesh, float[] p, float nx, float ny, float nz, Rgb color, int material)
+    {
+        int vx = (int)MathF.Floor(p[0]);
+        int vy = (int)MathF.Floor(p[1]);
+        int vz = (int)MathF.Floor(p[2]);
+        float sun = nx * 0.35f + ny * 0.86f + nz * 0.28f;
+        if (sun < 0f)
+            sun = 0f;
+        float light = 0.62f + 0.38f * sun;
+        float noise = AsteroidGen.Hash(vx, vy, vz, 19);
+        float jitter = 0.90f + noise * 0.16f;
+        float r = color.R * light * jitter;
+        float g = color.G * light * jitter;
+        float b = color.B * light * jitter;
+        if ((material == (int)VoxelId.Gold || material == (int)VoxelId.Crystal) &&
+            AsteroidGen.Hash(vx, vy, vz, 91) > 0.72f)
+        {
+            r = MathF.Min(1f, r + 0.55f);
+            g = MathF.Min(1f, g + 0.5f);
+            b = MathF.Min(1f, b + 0.65f);
+        }
+        mesh.AddVertex(p[0], p[1], p[2], nx, ny, nz, r, g, b);
     }
 
     static float[] Corner(int[] origin, int[] p, int[]? du, int[]? dv)

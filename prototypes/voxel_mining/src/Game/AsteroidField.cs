@@ -46,12 +46,14 @@ public partial class AsteroidField : Node3D
 
     public IReadOnlyCollection<Int3> Cleared => _cleared;
 
-    public void Generate(int seed)
+    public void Generate(int seed) => Generate(seed, Tuning.AsteroidRadius, 0f);
+
+    public void Generate(int seed, float radius, float richness)
     {
         Grid = new VoxelGrid(Tuning.WorldSize, Tuning.WorldSize, Tuning.WorldSize);
         Anchors.Clear();
         _cleared.Clear();
-        AsteroidGen.Fill(Grid, seed, Anchors);
+        AsteroidGen.Fill(Grid, seed, Anchors, radius, richness);
         for (int i = 0; i < _dirty.Length; i++)
             _dirty[i] = true;
         _anyDirty = true;
@@ -61,6 +63,7 @@ public partial class AsteroidField : Node3D
     public void Bind(Inventory inventory) => _inventory = inventory;
 
     public int LiveDebris => _live.Count;
+    public double LastRemeshMs { get; private set; }
 
     public override void _Process(double delta)
     {
@@ -338,11 +341,12 @@ public partial class AsteroidField : Node3D
             var body = new DebrisBody { Name = "Debris" + _nextId };
             AddChild(body);
             // Start just clear of the parent mesh so the first contact does not fling the piece off camera.
-            body.GlobalPosition = origin + dir * 1.35f;
+            body.GlobalPosition = origin + dir * 2.6f;
             body.Setup(grid, _nextId, this);
             _nextId++;
             body.ApplyCentralImpulse(dir * body.Mass * Tuning.DebrisImpulse);
-            body.ApplyTorqueImpulse(new Vector3(0.15f, 0.4f, 0.05f) * body.Mass);
+            body.ApplyTorqueImpulse(new Vector3(0.9f, 1.6f, 0.45f) * body.Mass);
+            body.Puff();
             _live.Add(body);
         }
     }
@@ -357,7 +361,9 @@ public partial class AsteroidField : Node3D
                 _live.RemoveAt(i);
                 continue;
             }
-            if (body.Sleeping && body.Age >= Tuning.SalvageSeconds)
+            if (body.Sleeping && !body.Freeze && body.Age > 1.5f)
+                body.Freeze = true;
+            if ((body.Sleeping || body.Freeze) && body.Age >= Tuning.SalvageSeconds)
                 Despawn(body, true);
         }
     }
@@ -370,7 +376,7 @@ public partial class AsteroidField : Node3D
             DebrisBody body = _live[i];
             if (!GodotObject.IsInstanceValid(body))
                 continue;
-            snapshot.Add(new DebrisLive(body.Id, body.Grid.SolidCount, body.Sleeping, body.Age));
+            snapshot.Add(new DebrisLive(body.Id, body.Grid.SolidCount, body.Sleeping || body.Freeze, body.Age));
         }
         int id = DebrisPolicy.ChooseDespawn(snapshot);
         if (id < 0 && snapshot.Count > 0)
@@ -440,6 +446,7 @@ public partial class AsteroidField : Node3D
 
     void RebuildDirty()
     {
+        var clock = System.Diagnostics.Stopwatch.StartNew();
         _anyDirty = false;
         Vector3 bias = new Vector3(-Grid.SizeX, -Grid.SizeY, -Grid.SizeZ) * (0.5f * Tuning.VoxelSize);
         for (int cz = 0; cz < _cz; cz++)
@@ -466,6 +473,8 @@ public partial class AsteroidField : Node3D
                 }
             }
         }
+        clock.Stop();
+        LastRemeshMs = clock.Elapsed.TotalMilliseconds;
     }
 
     int Index(int x, int y, int z) => (x * _cy + y) * _cz + z;

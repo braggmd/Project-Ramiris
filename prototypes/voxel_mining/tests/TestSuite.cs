@@ -34,6 +34,7 @@ public static class TestSuite
         DebrisChecks(Check);
         UpgradeChecks(Check);
         SaveChecks(Check);
+        Round2Checks(Check);
 
         output.WriteLine("Results: " + pass + " passed, " + fail + " failed");
         return fail;
@@ -356,6 +357,101 @@ public static class TestSuite
         check(ok && loadedCleared.Count == 2 && loadedCleared[0] == new Int3(4, 5, 6),
             "save_roundtrip_cleared_voxels", "count " + loadedCleared.Count);
         check(!SaveGame.TryRead("nope", out _, out _, out _), "save_rejects_bad_header", "accepted junk");
+    }
+
+    static void Round2Checks(Action<bool, string, string> check)
+    {
+        var pack = new Inventory(40);
+        pack.TryAdd(VoxelId.Rock, 4);
+        pack.TryAdd(VoxelId.Copper, 2);
+        int credits = Market.DepositAll(pack);
+        check(credits == 4 * 1 + 2 * 3 && pack.Count(VoxelId.Rock) == 0 && pack.Count(VoxelId.Copper) == 0 && pack.Total == 0,
+            "deposit_converts_ore_to_credits", "credits " + credits + " left " + pack.Total);
+        check(Market.DepositAll(pack) == 0, "deposit_empty_pack_is_zero", "got credits from nothing");
+
+        check(PadMap.Mine(0.8f) && !PadMap.Mine(0.2f), "pad_rt_mines", "trigger threshold");
+        check(PadMap.ActionForButton(PadMap.ButtonA) == PadAction.Jump, "pad_a_jumps", "A");
+        check(PadMap.ActionForButton(PadMap.ButtonY) == PadAction.Pack, "pad_y_opens_pack", "Y");
+        check(PadMap.ActionForButton(PadMap.ButtonX) == PadAction.Upgrades, "pad_x_opens_upgrades", "X");
+        check(PadMap.ActionForButton(PadMap.ButtonStart) == PadAction.Pause, "pad_start_pauses", "Start");
+        check(PadMap.Buy(PadMap.ActionForButton(PadMap.ButtonDpadUp)) == UpgradeId.Speed
+            && PadMap.Buy(PadMap.ActionForButton(PadMap.ButtonDpadRight)) == UpgradeId.Range
+            && PadMap.Buy(PadMap.ActionForButton(PadMap.ButtonDpadDown)) == UpgradeId.Hardness
+            && PadMap.Buy(PadMap.ActionForButton(PadMap.ButtonDpadLeft)) == UpgradeId.Capacity,
+            "pad_dpad_buys_four_upgrades", "dpad map");
+        float yaw = PadMap.LookYaw(1f, 0.5f);
+        check(Math.Abs(yaw - (-PadMap.LookSpeed * 0.5f)) < 0.0001f && PadMap.LookYaw(0.05f, 0.5f) == 0f,
+            "pad_look_uses_sensitivity", "yaw " + yaw);
+
+        string project = FindProjectGodot();
+        bool found = project.Length > 0 && File.Exists(project);
+        string text = found ? File.ReadAllText(project) : "";
+        check(found && BlockHas(text, "mine=", "\"axis\":5"), "project_rt_bound_to_mine", found ? "mine action" : "no project.godot");
+        check(found && BlockHas(text, "inventory=", "\"button_index\":3"), "project_y_bound_to_pack", "inventory");
+        check(found && BlockHas(text, "upgrade=", "\"button_index\":2"), "project_x_bound_to_upgrades", "upgrade");
+        check(found && BlockHas(text, "jump=", "\"button_index\":0"), "project_a_bound_to_jump", "jump");
+        check(found && BlockHas(text, "pause=", "\"button_index\":6"), "project_start_bound_to_pause", "pause");
+
+        var tool = ToolStats.Starter();
+        var inv = new Inventory(10);
+        check(!Goal.TierReached(tool) && !Goal.CrystalMined(inv) && !Goal.Complete(tool, inv),
+            "objective_starts_open", Goal.Line(tool, inv));
+        tool.HardnessTier = Goal.IronTier;
+        check(Goal.TierReached(tool) && !Goal.Complete(tool, inv), "objective_tier_step", "tier " + tool.HardnessTier);
+        tool.HardnessTier = Goal.CrystalTier;
+        inv.TryAdd(VoxelId.Crystal, 1);
+        check(Goal.Complete(tool, inv), "objective_complete_on_crystal", Goal.Line(tool, inv));
+
+        string summary = UpgradeShop.HardnessSummary(ToolStats.Starter());
+        check(summary.Contains("upgrades 0/3") && summary.Contains("tool tier 2/5"),
+            "upgrade_label_separates_rank_and_tool_tier", summary);
+
+        check(Math.Abs(HudLayout.ScaleFor(1280, 720) - 1f) < 0.001f, "hud_scale_720p", "scale");
+        check(HudLayout.ScaleFor(1280, 800) > 1f && HudLayout.ScaleFor(1280, 800) < 1.2f, "hud_scale_deck", "scale " + HudLayout.ScaleFor(1280, 800));
+        check(Math.Abs(HudLayout.ScaleFor(1920, 1080) - 1.5f) < 0.001f, "hud_scale_1080p", "scale");
+        check(HudLayout.CountsHeight(1f) >= (int)(HudLayout.CountRows * HudLayout.RowPx), "hud_counts_fit_six_rows", "height " + HudLayout.CountsHeight(1f));
+
+        var rich = new VoxelGrid(32, 32, 32);
+        var anchors = new HashSet<Int3>();
+        AsteroidGen.Fill(rich, 11, anchors, 10f, 0.9f);
+        check(CountId(rich, VoxelId.Crystal) > 30, "rich_core_is_crystal", "crystal " + CountId(rich, VoxelId.Crystal));
+    }
+
+    static bool BlockHas(string text, string action, string needle)
+    {
+        int at = text.IndexOf(action, StringComparison.Ordinal);
+        if (at < 0)
+            return false;
+        int end = text.IndexOf("\n}", at, StringComparison.Ordinal);
+        if (end < 0)
+            return false;
+        return text.Substring(at, end - at).Contains(needle, StringComparison.Ordinal);
+    }
+
+    static string FindProjectGodot()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir != null)
+        {
+            string candidate = Path.Combine(dir.FullName, "project.godot");
+            if (File.Exists(candidate))
+            {
+                string head = File.ReadAllText(candidate);
+                if (head.Contains("Voxel Mining", StringComparison.Ordinal))
+                    return candidate;
+            }
+            dir = dir.Parent;
+        }
+        string walk = Directory.GetCurrentDirectory();
+        var cwd = new DirectoryInfo(walk);
+        while (cwd != null)
+        {
+            string candidate = Path.Combine(cwd.FullName, "project.godot");
+            if (File.Exists(candidate) && File.ReadAllText(candidate).Contains("Voxel Mining", StringComparison.Ordinal))
+                return candidate;
+            cwd = cwd.Parent;
+        }
+        return "";
     }
 
     static int CountId(VoxelGrid grid, VoxelId id)

@@ -10,6 +10,7 @@ public partial class PlayerController : CharacterBody3D
     Vector3 _flatForward = Vector3.Forward;
     Vector3 _gravityOrigin;
     Vector3 _home;
+    System.Collections.Generic.List<Vector3> _attractors = new();
     Vector2 _look;
     float _pitch = -0.55f;
     float _fuel = Tuning.JetFuelMax;
@@ -42,6 +43,11 @@ public partial class PlayerController : CharacterBody3D
     }
 
     public void SetGravityOrigin(Vector3 worldPoint) => _gravityOrigin = worldPoint;
+
+    public void SetAttractors(System.Collections.Generic.IReadOnlyList<Vector3> points)
+    {
+        _attractors = new System.Collections.Generic.List<Vector3>(points);
+    }
 
     public void RememberHome() => _home = GlobalPosition;
 
@@ -165,6 +171,19 @@ public partial class PlayerController : CharacterBody3D
 
     Vector3 RadialUp()
     {
+        if (_attractors.Count > 0)
+        {
+            float best = float.MaxValue;
+            for (int i = 0; i < _attractors.Count; i++)
+            {
+                float d = GlobalPosition.DistanceSquaredTo(_attractors[i]);
+                if (d < best)
+                {
+                    best = d;
+                    _gravityOrigin = _attractors[i];
+                }
+            }
+        }
         Vector3 from = GlobalPosition - _gravityOrigin;
         if (from.LengthSquared() < 0.25f)
             return Vector3.Up;
@@ -175,15 +194,12 @@ public partial class PlayerController : CharacterBody3D
     {
         float joyX = Input.GetJoyAxis(0, JoyAxis.RightX);
         float joyY = Input.GetJoyAxis(0, JoyAxis.RightY);
-        if (Mathf.Abs(joyX) < 0.18f)
-            joyX = 0f;
-        if (Mathf.Abs(joyY) < 0.18f)
-            joyY = 0f;
+        float dtLook = (float)GetPhysicsProcessDeltaTime();
 
         if (!MenuOpen && !Automation)
         {
-            float yaw = -_look.X * Tuning.MouseSensitivity - joyX * 2.4f * (float)GetPhysicsProcessDeltaTime();
-            _pitch = Mathf.Clamp(_pitch - _look.Y * Tuning.MouseSensitivity - joyY * 2.0f * (float)GetPhysicsProcessDeltaTime(), -1.35f, 1.35f);
+            float yaw = -_look.X * Tuning.MouseSensitivity + PadMap.LookYaw(joyX, dtLook);
+            _pitch = Mathf.Clamp(_pitch - _look.Y * Tuning.MouseSensitivity - PadMap.LookPitch(joyY, dtLook), -1.35f, 1.35f);
             if (Mathf.Abs(yaw) > 0f)
                 _flatForward = _flatForward.Rotated(up, yaw);
         }

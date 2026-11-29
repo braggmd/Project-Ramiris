@@ -11,34 +11,83 @@ public partial class GameRoot : Node3D
     public PlayerController Player { get; private set; } = null!;
     public Hud Hud { get; private set; } = null!;
     public bool Automation { get; set; }
+    public bool ShowTitle { get; set; } = true;
+    public int Credits { get; private set; }
+    public float AverageFrameMs { get; private set; }
     Vector3 _stationAt;
+    readonly System.Collections.Generic.List<AsteroidField> _fields = new();
+    readonly System.Collections.Generic.List<Vector3> _attractors = new();
+    bool _paused;
+    bool _debug;
+    AsteroidField _rich = null!;
 
     public override void _Ready()
     {
+        ProcessMode = ProcessModeEnum.Always;
         BuildSky();
-        Field = new AsteroidField { Name = "Asteroid" };
-        AddChild(Field);
-        Field.Generate(Tuning.GenSeed);
-        Field.Bind(Inventory);
+        Field = SpawnField("Asteroid", Vector3.Zero, Tuning.GenSeed, Tuning.AsteroidRadius, 0f);
+        _rich = SpawnField("RichAsteroid", new Vector3(16f, 2f, -8f), 9101, 9.5f, 0.9f);
+        SpawnField("FarAsteroid", new Vector3(34f, -3f, 18f), 4421, 11f, 0.65f);
 
         Player = GD.Load<PackedScene>("res://scenes/player.tscn").Instantiate<PlayerController>();
         Player.Automation = Automation;
         AddChild(Player);
+        Player.SetAttractors(_attractors);
         Player.SetGravityOrigin(Field.GlobalPosition);
         Player.GlobalPosition = Field.ToGlobal(Field.SpawnFeetLocal());
-        Player.SetPitch(-0.72f);
+        Player.SetPitch(-0.55f);
         Player.RememberHome();
-        if (!Automation)
-            Input.MouseMode = Input.MouseModeEnum.Captured;
 
         Hud = GD.Load<PackedScene>("res://scenes/hud.tscn").Instantiate<Hud>();
+        Hud.ProcessMode = ProcessModeEnum.Always;
         AddChild(Hud);
+        if (!ShowTitle)
+            Hud.DismissTitle();
+        else
+            Player.MenuOpen = true;
 
         var mining = new MiningTool { Name = "Mining" };
         Player.Camera.AddChild(mining);
-        mining.Configure(Player, Field, Inventory, Tool, Hud);
+        mining.Configure(Player, _fields, Inventory, Tool, Hud);
         AddStars();
         BuildStation();
+        if (!Automation && !ShowTitle)
+            Input.MouseMode = Input.MouseModeEnum.Captured;
+    }
+
+    AsteroidField SpawnField(string name, Vector3 at, int seed, float radius, float richness)
+    {
+        var field = new AsteroidField { Name = name, Position = at };
+        AddChild(field);
+        field.Generate(seed, radius, richness);
+        field.Bind(Inventory);
+        _fields.Add(field);
+        _attractors.Add(field.GlobalPosition);
+        return field;
+    }
+
+    public override void _Process(double delta)
+    {
+        float ms = (float)(delta * 1000.0);
+        AverageFrameMs = AverageFrameMs <= 0f ? ms : AverageFrameMs * 0.9f + ms * 0.1f;
+        if (Hud == null)
+            return;
+        Hud.SetGoal(Goal.Line(Tool, Inventory));
+        if (_debug)
+        {
+            int debris = 0;
+            double remesh = 0;
+            for (int i = 0; i < _fields.Count; i++)
+            {
+                debris += _fields[i].LiveDebris;
+                if (_fields[i].LastRemeshMs > remesh)
+                    remesh = _fields[i].LastRemeshMs;
+            }
+            Hud.SetDebug(
+                ms.ToString("0.0") + " ms   " + Engine.GetFramesPerSecond() + " fps\n" +
+                "remesh " + remesh.ToString("0.00") + " ms\n" +
+                "debris " + debris + " / " + Tuning.MaxDebris);
+        }
     }
 
     void BuildStation()
@@ -63,10 +112,25 @@ public partial class GameRoot : Node3D
 
     public void FrameFractureView()
     {
-        var cam = new Camera3D { Name = "FractureCam", Current = true, Fov = 55f };
+        var cam = new Camera3D { Name = "FractureCam", Current = true, Fov = 50f };
         AddChild(cam);
-        cam.GlobalPosition = new Vector3(13.5f, 5.5f, 9.5f);
-        cam.LookAt(new Vector3(2.2f, 0.6f, 0f), Vector3.Up);
+        cam.GlobalPosition = new Vector3(5.5f, 3.2f, 13.5f);
+        cam.LookAt(new Vector3(3.2f, 0.4f, 0.2f), Vector3.Up);
+    }
+
+    public void FrameRichAsteroid()
+    {
+        var cam = new Camera3D { Name = "RichCam", Current = true, Fov = 55f };
+        AddChild(cam);
+        cam.GlobalPosition = _rich.GlobalPosition + new Vector3(9f, 3.5f, 7f);
+        cam.LookAt(_rich.GlobalPosition, Vector3.Up);
+    }
+
+    public int DepositOre()
+    {
+        int gained = Market.DepositAll(Inventory);
+        Credits += gained;
+        return gained;
     }
 
     public int SplitDemo() => Field.SplitDemo();
@@ -78,17 +142,53 @@ public partial class GameRoot : Node3D
     void SetMenus(bool pack, bool upgrades)
     {
         Hud.SetInventoryOpen(pack, Inventory);
-        Hud.SetUpgradesOpen(upgrades, Inventory, Tool);
-        Player.MenuOpen = pack || upgrades;
+        Hud.SetUpgradesOpen(upgrades, Inventory, Tool, Credits);
+        Player.MenuOpen = pack || upgrades || _paused || Hud.TitleOpen;
         if (!Automation)
             Input.MouseMode = Player.MenuOpen ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured;
     }
 
     public override void _UnhandledInput(InputEvent e)
     {
-        if (Automation || e is not InputEventKey key || !key.Pressed || key.Echo)
+        if (Automation)
+            return;
+        if (Hud.TitleOpen)
+        {
+            bool start = e.IsActionPressed("ui_accept") || (e is InputEventJoypadButton startPad && startPad.Pressed && startPad.ButtonIndex == PadMap.ButtonA);
+            if (e is InputEventKey enter && enter.Pressed && !enter.Echo && (enter.PhysicalKeycode == Key.Enter || enter.PhysicalKeycode == Key.Space))
+                start = true;
+            if (start)
+            {
+                Hud.DismissTitle();
+                Player.MenuOpen = false;
+                Input.MouseMode = Input.MouseModeEnum.Captured;
+                GetViewport().SetInputAsHandled();
+            }
+            return;
+        }
+        if (e is InputEventJoypadButton pad && pad.Pressed)
+        {
+            HandlePad(PadMap.ActionForButton((int)pad.ButtonIndex));
+            return;
+        }
+        if (e is not InputEventKey key || !key.Pressed || key.Echo)
             return;
         Key code = key.PhysicalKeycode;
+        if (code == Key.P || e.IsActionPressed("pause"))
+        {
+            TogglePause();
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+        if (_paused)
+            return;
+        if (code == Key.F3)
+        {
+            _debug = !_debug;
+            Hud.SetDebugVisible(_debug);
+            GetViewport().SetInputAsHandled();
+            return;
+        }
         if (code == Key.Tab || e.IsActionPressed("inventory"))
         {
             ShowInventory(!Hud.InventoryOpen);
@@ -96,15 +196,22 @@ public partial class GameRoot : Node3D
             return;
         }
         bool upgradeKey = code == Key.F || e.IsActionPressed("upgrade");
-        bool stationKey = (code == Key.E || e.IsActionPressed("interact")) && NearStation();
+        bool stationKey = (code == Key.E || e.IsActionPressed("interact")) && NearStation() && !Hud.UpgradesOpen;
         if (upgradeKey || stationKey)
         {
             ShowUpgrades(!Hud.UpgradesOpen);
             GetViewport().SetInputAsHandled();
             return;
         }
-        if (!Hud.UpgradesOpen)
+        if (Hud.UpgradesOpen && (code == Key.E || e.IsActionPressed("interact")))
+        {
+            DepositOre();
+            Hud.RefreshUpgrades(Inventory, Tool, Credits);
+            GetViewport().SetInputAsHandled();
             return;
+        }
+        if (!Hud.UpgradesOpen)
+            goto SaveKeys;
         UpgradeId? buy = code switch
         {
             Key.Key1 => UpgradeId.Speed,
@@ -115,11 +222,11 @@ public partial class GameRoot : Node3D
         };
         if (buy is UpgradeId id)
         {
-            UpgradeShop.TryBuy(id, Inventory, Tool);
-            Hud.RefreshUpgrades(Inventory, Tool);
+            Buy(id);
             GetViewport().SetInputAsHandled();
             return;
         }
+        SaveKeys:
         if (code == Key.F5)
         {
             System.IO.File.WriteAllText(SavePath(), SaveGame.Write(Inventory, Tool, Field.Cleared));
@@ -138,6 +245,44 @@ public partial class GameRoot : Node3D
             Field.Reload(cleared);
             GetViewport().SetInputAsHandled();
         }
+    }
+
+    void HandlePad(PadAction action)
+    {
+        if (action == PadAction.Pause)
+        {
+            TogglePause();
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+        if (_paused || action == PadAction.None || action == PadAction.Jump || action == PadAction.Mine)
+            return;
+        if (action == PadAction.Pack)
+            ShowInventory(!Hud.InventoryOpen);
+        else if (action == PadAction.Upgrades)
+            ShowUpgrades(!Hud.UpgradesOpen);
+        else if (PadMap.Buy(action) is UpgradeId id && Hud.UpgradesOpen)
+            Buy(id);
+        GetViewport().SetInputAsHandled();
+    }
+
+    void Buy(UpgradeId id)
+    {
+        if (UpgradeShop.TrySpendCredits(id, Credits, out int left, Tool, Inventory))
+            Credits = left;
+        else
+            UpgradeShop.TryBuy(id, Inventory, Tool);
+        Hud.RefreshUpgrades(Inventory, Tool, Credits);
+    }
+
+    void TogglePause()
+    {
+        _paused = !_paused;
+        Hud.SetPaused(_paused);
+        GetTree().Paused = _paused;
+        Player.MenuOpen = _paused || Hud.InventoryOpen || Hud.UpgradesOpen;
+        if (!_paused && !Player.MenuOpen)
+            Input.MouseMode = Input.MouseModeEnum.Captured;
     }
 
     static string SavePath() => ProjectSettings.GlobalizePath("user://voxel_save.txt");
@@ -162,21 +307,31 @@ public partial class GameRoot : Node3D
 
     void BuildSky()
     {
+        var skyMat = new ProceduralSkyMaterial
+        {
+            SkyTopColor = new Color(0.01f, 0.015f, 0.04f),
+            SkyHorizonColor = new Color(0.08f, 0.05f, 0.07f),
+            GroundBottomColor = new Color(0.005f, 0.006f, 0.01f),
+            GroundHorizonColor = new Color(0.05f, 0.04f, 0.05f),
+            SunAngleMax = 12f,
+            EnergyMultiplier = 0.55f,
+        };
         var env = new Godot.Environment
         {
-            BackgroundMode = Godot.Environment.BGMode.Color,
-            BackgroundColor = new Color(0.015f, 0.02f, 0.035f),
+            BackgroundMode = Godot.Environment.BGMode.Sky,
+            Sky = new Sky { SkyMaterial = skyMat },
             AmbientLightSource = Godot.Environment.AmbientSource.Color,
-            AmbientLightColor = new Color(0.55f, 0.58f, 0.66f),
-            AmbientLightEnergy = 0.7f,
+            AmbientLightColor = new Color(0.45f, 0.5f, 0.62f),
+            AmbientLightEnergy = 0.28f,
         };
         AddChild(new WorldEnvironment { Environment = env });
 
         var sun = new DirectionalLight3D
         {
-            LightEnergy = 1.5f,
+            LightEnergy = 2.6f,
+            LightColor = new Color(1f, 0.96f, 0.88f),
             ShadowEnabled = false,
-            RotationDegrees = new Vector3(-42f, 48f, 0f),
+            RotationDegrees = new Vector3(-48f, 36f, 0f),
         };
         AddChild(sun);
         var fill = new DirectionalLight3D
@@ -198,7 +353,7 @@ public partial class GameRoot : Node3D
             AlbedoColor = new Color(0.9f, 0.93f, 1f),
         };
         var rng = new System.Random(11);
-        for (int i = 0; i < 48; i++)
+        for (int i = 0; i < 140; i++)
         {
             float theta = (float)(rng.NextDouble() * System.Math.PI * 2.0);
             float phi = (float)(rng.NextDouble() * System.Math.PI - System.Math.PI * 0.5);

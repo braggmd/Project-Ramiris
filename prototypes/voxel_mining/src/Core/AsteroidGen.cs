@@ -6,12 +6,14 @@ namespace VoxelMining;
 
 public static class AsteroidGen
 {
-    public static void Fill(VoxelGrid grid, int seed, HashSet<Int3> anchors)
+    public static void Fill(VoxelGrid grid, int seed, HashSet<Int3> anchors) =>
+        Fill(grid, seed, anchors, Tuning.AsteroidRadius, 0f);
+
+    public static void Fill(VoxelGrid grid, int seed, HashSet<Int3> anchors, float radius, float richness)
     {
         float cx = grid.SizeX * 0.5f;
         float cy = grid.SizeY * 0.5f;
         float cz = grid.SizeZ * 0.5f;
-        float radius = Tuning.AsteroidRadius;
         float core = Tuning.CoreRadius;
         for (int z = 0; z < grid.SizeZ; z++)
         {
@@ -30,7 +32,9 @@ public static class AsteroidGen
                     if (dist > radius + 2.4f)
                         continue;
 
-                    VoxelId id = Pick(x, y, z, seed, dist, radius);
+                    VoxelId id = richness >= 0.5f && dist <= core + 0.4f
+                        ? VoxelId.Crystal
+                        : Pick(x, y, z, seed, dist, radius, richness);
                     grid.Set(x, y, z, id);
                     if (dist <= core)
                         anchors.Add(new Int3(x, y, z));
@@ -39,20 +43,24 @@ public static class AsteroidGen
         }
     }
 
-    public static VoxelId Pick(int x, int y, int z, int seed, float dist, float radius)
+    public static VoxelId Pick(int x, int y, int z, int seed, float dist, float radius) =>
+        Pick(x, y, z, seed, dist, radius, 0f);
+
+    public static VoxelId Pick(int x, int y, int z, int seed, float dist, float radius, float richness)
     {
+        float bias = richness * 0.16f;
         float shell = dist / MathF.Max(0.001f, radius);
         float crystal = Vein(x, y, z, seed, 11);
         float gold = Vein(x, y, z, seed, 7);
         float iron = Vein(x, y, z, seed, 3);
         float copper = Vein(x, y, z, seed, 5);
-        if (shell > 0.42f && crystal > 0.84f)
+        if (shell > 0.42f - bias && crystal > 0.84f - bias)
             return VoxelId.Crystal;
-        if (shell > 0.28f && gold > 0.78f)
+        if (shell > 0.28f && gold > 0.78f - bias)
             return VoxelId.Gold;
-        if (iron > 0.70f)
+        if (iron > 0.70f - bias)
             return VoxelId.Iron;
-        if (copper > 0.56f)
+        if (copper > 0.56f - bias)
             return VoxelId.Copper;
         return VoxelId.Rock;
     }

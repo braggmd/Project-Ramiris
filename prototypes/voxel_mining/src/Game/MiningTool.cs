@@ -6,7 +6,7 @@ namespace VoxelMining;
 public partial class MiningTool : Node3D
 {
     PlayerController _player = null!;
-    AsteroidField _field = null!;
+    readonly System.Collections.Generic.List<AsteroidField> _fields = new();
     Inventory _inventory = null!;
     ToolStats _tool = null!;
     Hud _hud = null!;
@@ -64,10 +64,12 @@ public partial class MiningTool : Node3D
         AddChild(_audio);
     }
 
-    public void Configure(PlayerController player, AsteroidField field, Inventory inventory, ToolStats tool, Hud hud)
+    public void Configure(PlayerController player, System.Collections.Generic.IReadOnlyList<AsteroidField> fields, Inventory inventory, ToolStats tool, Hud hud)
     {
         _player = player;
-        _field = field;
+        _fields.Clear();
+        for (int i = 0; i < fields.Count; i++)
+            _fields.Add(fields[i]);
         _inventory = inventory;
         _tool = tool;
         _hud = hud;
@@ -87,7 +89,8 @@ public partial class MiningTool : Node3D
         var hit = space.IntersectRay(query);
 
         Int3? aim = null;
-        VoxelGrid grid = _field.Grid;
+        AsteroidField? aimedField = _fields.Count > 0 ? _fields[0] : null;
+        VoxelGrid grid = aimedField != null ? aimedField.Grid : new VoxelGrid(1, 1, 1);
         DebrisBody? debris = null;
         if (hit.Count > 0)
         {
@@ -99,9 +102,15 @@ public partial class MiningTool : Node3D
                 grid = hitDebris.Grid;
                 aim = local;
             }
-            else if (_field.WorldToCell(point, out Int3 cell))
+            else
             {
-                aim = cell;
+                AsteroidField? host = FieldOf(collider);
+                if (host != null && host.WorldToCell(point, out Int3 cell))
+                {
+                    aimedField = host;
+                    grid = host.Grid;
+                    aim = cell;
+                }
             }
         }
 
@@ -117,8 +126,8 @@ public partial class MiningTool : Node3D
             if (debris != null)
                 debris.AfterRemoved(tick.Cell);
             else
-                _field.AfterRemoved(tick.Cell);
-            Burst(aimCenter(debris, tick.Cell));
+                aimedField?.AfterRemoved(tick.Cell);
+            Burst(aimCenter(debris, aimedField, tick.Cell));
             Play();
         }
         else if (holding && tick.Progress > 0f)
@@ -140,7 +149,7 @@ public partial class MiningTool : Node3D
                 progress = 0f;
             _hud.SetMine(Materials.Name(id), progress, tooHard, tick.InventoryFull);
             _highlight.Visible = true;
-            _highlight.GlobalPosition = aimCenter(debris, aimed);
+            _highlight.GlobalPosition = aimCenter(debris, aimedField, aimed);
             _highlight.GlobalBasis = Basis.Identity;
             _highlightMat.AlbedoColor = tooHard
                 ? new Color(0.9f, 0.25f, 0.2f, 0.45f)
@@ -162,8 +171,24 @@ public partial class MiningTool : Node3D
         return MineTick.Idle;
     }
 
-    Vector3 aimCenter(DebrisBody? debris, Int3 cell) =>
-        debris != null ? debris.CellCenterWorld(cell) : _field.CellCenterWorld(cell);
+    static AsteroidField? FieldOf(Node node)
+    {
+        Node? cursor = node;
+        while (cursor != null)
+        {
+            if (cursor is AsteroidField field)
+                return field;
+            cursor = cursor.GetParent();
+        }
+        return null;
+    }
+
+    static Vector3 aimCenter(DebrisBody? debris, AsteroidField? field, Int3 cell)
+    {
+        if (debris != null)
+            return debris.CellCenterWorld(cell);
+        return field != null ? field.CellCenterWorld(cell) : Vector3.Zero;
+    }
 
     void Burst(Vector3 world)
     {
