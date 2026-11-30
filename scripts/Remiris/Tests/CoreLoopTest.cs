@@ -1647,6 +1647,7 @@ public partial class CoreLoopTest : Node
         await V55Tests();
         await V56Tests();
         await SqueezeTests();
+        await LightPocketTests();
         await V57Tests();   // v5.7 part 1 (Oriid's demo notes) - back in the core yard
     }
 
