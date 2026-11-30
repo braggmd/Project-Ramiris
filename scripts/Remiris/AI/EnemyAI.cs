@@ -423,7 +423,13 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
 
     public override void _Ready()
     {
-        Health.OnDeath += _ => { Remiris.Audio.AiSfx.Play(Remiris.Audio.AiSfx.Archetype(this), "death"); Enter(AiState.Dead); };
+        Health.OnDeath += _ =>
+        {
+            Remiris.Audio.AiSfx.Play(Remiris.Audio.AiSfx.Archetype(this), "death");
+            if (Kind == ThrallKind.Warden) Morale.WardenDied(this);
+            Enter(AiState.Dead);
+        };
+        Morale.Of(this);
         Health.OnDamaged += (amt, _) => { if (amt > 0f && !Health.IsDead) Remiris.Audio.AiSfx.Play(Remiris.Audio.AiSfx.Archetype(this), "hurt"); };
         if (Kind == ThrallKind.Warden)
         {   // Defense stance takes reduced damage; taking damage drops it into Defense for a beat
@@ -517,6 +523,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     // ------------------------------------------------------------------ brain
     public override void _PhysicsProcess(double delta)
     {
+        Morale.Of(this).Pump((float)delta);
         if (Remiris.Shared.DebugSettings.AiOff)
         {
             _desired = Vector3.Zero;
@@ -703,6 +710,8 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
 
     /// <summary>Screenshots: show a stance on a frozen Warden.</summary>
     public void DebugSetStance(WardenStance st) { Stance = st; UpdateLook(); }
+
+    public void SnapLeash() => Unleash();
 
     void Unleash()
     {   // its Warden is dead: the chain snaps and the Hulk rampages

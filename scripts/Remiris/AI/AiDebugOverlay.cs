@@ -67,6 +67,7 @@ public partial class AiDebugOverlay : CanvasLayer
             sb.Append($"\nstate {e.State}");
             sb.Append($"\nband {LiveBrain.TagOf(e)}");
             sb.Append($"\norder {LiveBrain.OrderOf(e)}");
+            sb.Append("\n").Append(Morale.Of(e).Readout);
         }
         else if (focus != null)
             sb.Append($"\nSELECTED {focus.Name}");

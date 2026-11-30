@@ -373,6 +373,9 @@ public partial class PrologueDirector : Node3D
             var warden = members.FirstOrDefault(m => m.Kind == EnemyAI.ThrallKind.Warden);
             foreach (var m in members)
                 if (m.Kind == EnemyAI.ThrallKind.Hulk && warden != null) { m.ChainedTo = warden; m.Lead = warden; m.FollowSide = 0; m.GlobalPosition = warden.GlobalPosition - warden.Forward * StealthTuning.PackFollowGap; }
+            if (warden != null)
+                foreach (var m in members)
+                    if (m.Kind is EnemyAI.ThrallKind.PackHunter or EnemyAI.ThrallKind.Hulk) Morale.Link(m, warden);
             for (int i = 0; i < nHandlers; i++)
             {
                 var hl = members.Count > 0 ? members[i % members.Count] : null;
