@@ -244,6 +244,28 @@ public partial class TestRoom : Node3D
         Mark(shell, "25 m", Course(0f, 0.4f, 25f));
         Mark(shell, "50 m", Course(0f, 0.4f, 50f));
         Mark(shell, "100 m", Course(0f, 0.4f, 100f));
+        BuildChemistry(shell);
+    }
+
+    void BuildChemistry(Node3D shell)
+    {
+        var at = Course(40f, 0.02f, -30f);
+        var waterMat = new StandardMaterial3D { AlbedoColor = new Color(0.25f, 0.45f, 0.62f), Roughness = 0.15f, Transparency = BaseMaterial3D.TransparencyEnum.Alpha };
+        var water = new WaterPatch { Name = "ChemistryWater", Radius = 3f };
+        shell.AddChild(water);
+        water.GlobalPosition = at;
+        water.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 3f, BottomRadius = 3f, Height = 0.05f }, MaterialOverride = waterMat });
+        var lampRoot = new Node3D { Name = "ChemistryLamp" };
+        shell.AddChild(lampRoot);
+        var head = new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.22f, Height = 0.44f } };
+        var light = new OmniLight3D();
+        lampRoot.AddChild(head);
+        lampRoot.AddChild(light);
+        head.GlobalPosition = at + new Vector3(6f, 3f, 0f);
+        light.GlobalPosition = head.GlobalPosition;
+        var lamp = new BreakableLamp { Name = "Breakable", LampName = "Chemistry", Head = head, Light = light };
+        head.AddChild(lamp);
+        lamp.Setup(LampKind.Gas);
     }
 
     void BuildZones(Node3D shell)

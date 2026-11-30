@@ -295,6 +295,7 @@ public static partial class LiveTuning
         Add("ai.rock_noise_radius", "AI / Stealth", "Rock noise radius", "m", Remiris.AI.StealthTuning.RockNoiseRadius, 2f, 20f, 1f);
         Add("time.scale", "Time", "Time scale", "x", 1.0f, 0.1f, 2.0f, 0.05f);
         RegisterPowerBuiltins();
+        RegisterTier1();
     }
 
     static void ApplyJsonFile(string path, bool bake, string source)

@@ -105,6 +105,16 @@ public static class StatusRules
             case StatusIds.StripWrite: return Strip(h, stacks);
         }
 
+        // Tier 1. Burning is put out by wet. A full charge meeting wet stuns. Charged plus burning is not a pair.
+        if (id == StatusIds.Wet && (h.Has(StatusIds.Burn) || h.Stacks(StatusIds.Charged) >= Lookup(StatusIds.Charged).MaxStacks))
+            return FieldChemistry.Douse(h);
+        if (id == StatusIds.Charged && h.Has(StatusIds.Wet))
+        {
+            var poured = ApplyCharged(h, stacks);
+            FieldChemistry.Conduct(h);
+            return poured;
+        }
+
         // CanApply gates
         if (id == StatusIds.Detuned && !mat.Crystal) return new(ApplyOutcome.Refused, id, "only crystal detunes");
         if (id == StatusIds.Stunned && !h.Living) return new(ApplyOutcome.Refused, id, "only living hosts are stunned");
@@ -112,6 +122,12 @@ public static class StatusRules
             return new(ApplyOutcome.Cancelled, id, "shroud swallows the light");   // oppose pair
         if (id == StatusIds.Shrouded) { h.Remove(StatusIds.Revealed); h.Remove(StatusIds.Dazzled); }
 
+        return ApplyCharged(h, id == StatusIds.Charged ? stacks : stacks, id);
+    }
+
+    static ApplyResult ApplyCharged(StatusHost h, int stacks, string id = null)
+    {
+        id ??= StatusIds.Charged;
         var def = Lookup(id);
         int now = Mathf.Min(def.MaxStacks, h.Stacks(id) + stacks);
         bool had = h.Has(id);

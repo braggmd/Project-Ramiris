@@ -71,6 +71,8 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             }
             if (_landNoise > 0f) n = Mathf.Max(n, StealthTuning.NoiseLand);
             if (ChildMode && Movement.State == MoveState.Mantle) n = StealthTuning.ChildClimbNoise;
+            if (n > 0f && Remiris.World.StatusHost.FindOn(this) is { } wet && wet.Has(Remiris.World.StatusIds.Wet))
+                n *= Remiris.Tuning.LiveTuning.Get("status.wet_noise", 1.2f);
             return n;
         }
     }

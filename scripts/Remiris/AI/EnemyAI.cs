@@ -433,6 +433,8 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         Health.OnDamaged += (amt, src) =>
         {
             if (State is AiState.Idle or AiState.Patrol or AiState.Suspicious or AiState.Search or AiState.GiveUp) { Target ??= ChooseTarget(); Sense.Awareness = 1f; if (Target != null) { Sense.LastKnown = Target.Body.GlobalPosition; Sense.HasLastKnown = true; } Enter(AiState.Chase); }
+            float bonus = Remiris.World.FieldChemistry.ShatterFrozen(Host, amt);
+            if (bonus > 0f) Health.Damage(bonus, src);
             DamageNumberSafe(amt);
         };
         Host.OnStatusChanged += (h, id, added) =>
@@ -466,7 +468,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
             case AiState.Circle: _cooldown = _cooldown > 0f ? _cooldown : _rng.RandfRange(Def.CooldownMin, Def.CooldownMax) * 0.6f; _circleDir = _rng.Randf() < 0.5f ? -1 : 1; break;
             case AiState.Approach: _t = 2.0f; break;
             case AiState.Windup:
-                _t = Def.WindupTime; Windups++;
+                _t = Def.WindupTime * Remiris.World.FieldChemistry.WindupMult(Host); Windups++;
                 if (from != AiState.Windup && Kind == ThrallKind.PackHunter)
                     Remiris.Audio.AiSfx.Play("pack", "tell");
                 break;
