@@ -14,11 +14,12 @@ EXITS = [("CROWN TERRACES", 90, "appointed lifts, gated", 1), ("WARRENROW", 30, 
          ("DUSTVEIL", -150, "service stair, unlit", -1), ("CITADEL SPINE", 160, "stair to Guard shaft", 1)]
 GAP = 7.0  # half-width of an exit gap in degrees
 
-mats = {"floor": col(DC["sintered_stone"], mul=0.95), "basalt": col(DC["basalt"], mul=1.2), "ring": col(DC["slate"], mul=0.9),
-        "dais": col("#E6DCC0"), "brass": col(DC["old_brass"]), "timber": col(DC["timber"]), "guild": col("#5A5048"),
-        "stone": col(DC["sintered_stone"], mul=0.8),
-        # v5.4 world theme: fantasy Western, 1800s industrial revolution
-        "iron": col("#34353A"), "copper": col("#9A5A32"), "rust": col("#6E3B22"), "barrel": col("#7A5530")}
+# Era v2 look on the existing blocks: brick and dressed stone, painted wood, dark iron, brass.
+# Mid paving #6A5847 and lamp glow #F1D0A0 are eyedrops, matched by eye, not a locked hex.
+mats = {"floor": col("#6A5847"), "basalt": col("#3A4048"), "ring": col("#A15A46"),
+        "dais": col("#C8BBA4"), "brass": col("#C6A15A"), "timber": col("#8A6246"), "guild": col("#8E4E40"),
+        "stone": col("#A39E92"),
+        "iron": col("#2A2E34"), "copper": col("#9A5A32"), "rust": col("#6E3B22"), "barrel": col("#6E4E38")}
 boxes, cyls, lights, labels, markers, glow = [], [], [], [], [], []
 
 cyls.append(("Floor", (0, -0.5, 0), RING_OUT + 1, 1.0, 64, "basalt"))
@@ -50,7 +51,7 @@ for i, deg in enumerate([100, 175, -160, 15, -35, -110]):
     x, z = P(RING_IN - 0.8, deg); boxes.append((f"BasaltFooting{i}", (x, 0.35, z), (yaw_to_center(deg), 0), (5, 0.7, 1.6), "basalt"))
 # Equinox dais: octagonal, raised 1.5 m (inside mantle reach), conduit on top.
 cyls.append(("EquinoxDais", (0, 0.75, 0), 6.5, 1.5, 8, "dais"))
-cyls.append(("EquinoxDaisStep", (0, 0.3, 0), 8.0, 0.6, 8, "stone"))
+cyls.append(("EquinoxDaisStep", (0, 0.3, 0), 8.0, 0.6, 8, "brass"))
 markers.append(("Checkpoint_Dais", (0, 1.55, 3.0)))
 # Twin fountain rings, rims are seating.
 # v5.2: moved out to Framer's plaza v2 positions (x +-19.5, z 2.5), rim radius 4.8.
@@ -81,7 +82,7 @@ for i, deg in enumerate(stall_angles):
     x, z = P(36, deg); y = yaw_to_center(deg)
     boxes.append((f"Stall{i:02d}Counter", (x, 0.55, z), (y, 0), (2.6, 1.1, 1.0), "timber"))
     ox, oz = P(37.2, deg)
-    boxes.append((f"Stall{i:02d}Canopy", (ox, 2.5, oz), (y, -0.25), (3.0, 0.12, 2.0), "brass"))
+    boxes.append((f"Stall{i:02d}Canopy", (ox, 2.5, oz), (y, -0.25), (3.0, 0.12, 2.0), "iron"))
     cx, cz = P(34.8, deg + 2.2); stalls.append((f"Stall{i:02d}Crate", (cx, 0.3, cz)))
     lights.append((f"Stall{i:02d}Lantern", (ox, 2.2, oz)))
 # Guard posts in dress harness (markers + small cyan pillars).
@@ -311,10 +312,21 @@ def path_dist(x, z):
 lamp_spots = [(-4.5, 42.2), (-14.8, 37.0), (-24.5, 25.5), (-31.6, 12.5), (-33.8, -0.8), (-38.0, -9.5), (-44.0, -13.0),
               (12, 30), (26, 14), (24, -14), (-10, -26), (10, -27)]
 for i, (x, z) in enumerate(lamp_spots):
-    decor.append((f"GasLamp{i:02d}Post", "cyl", (x, 1.7, z), (0, 0), (0.08, 3.4), "iron"))
-    decor.append((f"GasLamp{i:02d}Arm", "box", (x, 3.35, z + 0.25), (0, 0), (0.06, 0.06, 0.55), "iron"))
-    glow.append((f"GasLamp{i:02d}Head", (x, 3.2, z + 0.5), 0.16, 0.36, "#FFD27A", 3.0))
-    if i < 7: lights.append((f"GasLamp{i:02d}Light", (x, 3.0, z + 0.5)))
+    decor.append((f"GasLamp{i:02d}Post", "cyl", (x, 1.65, z), (0, 0), (0.09, 3.3), "iron"))
+    decor.append((f"GasLamp{i:02d}Arm", "box", (x, 3.28, z + 0.22), (0, 0), (0.05, 0.05, 0.5), "iron"))
+    glow.append((f"GasLamp{i:02d}Head", (x, 3.22, z + 0.48), ("sphere", 0.22), "#F1D0A0", 2.2))
+    if i < 7: lights.append((f"GasLamp{i:02d}Light", (x, 3.0, z + 0.48)))
+# Bulb strings on iron wire between gas lamps that already stand near each other. Not a new mast.
+for i in range(len(lamp_spots) - 1):
+    (x0, z0), (x1, z1) = lamp_spots[i], lamp_spots[i + 1]
+    span = math.hypot(x1 - x0, z1 - z0)
+    if span > 16.0 or span < 0.5: continue
+    yaw = math.atan2(x1 - x0, z1 - z0)
+    decor.append((f"GasWire{i:02d}", "box", ((x0 + x1) / 2, 3.42, (z0 + z1) / 2), (yaw, 0), (0.025, 0.025, span), "iron"))
+    for k in range(1, 5):
+        t = k / 5.0
+        sag = 0.16 * math.sin(math.pi * t)
+        glow.append((f"GasBulb{i:02d}_{k}", (x0 + (x1 - x0) * t, 3.28 - sag, z0 + (z1 - z0) * t), 0.055, 0.09, "#F1D0A0", 1.8))
 # Rail spur in through the Veinworks freight-road exit (-25 deg): two iron rails on timber sleepers + an ore wagon.
 rail_deg = -25
 ux, uz = math.cos(math.radians(rail_deg)), -math.sin(math.radians(rail_deg))
@@ -382,10 +394,10 @@ out = f"""[gd_scene format=3]
 [ext_resource type="Script" path="res://scripts/Remiris/AI/HideSpot.cs" id="21"]
 
 [sub_resource type="ProceduralSkyMaterial" id="skymat"]
-sky_top_color = Color(0.08, 0.09, 0.16, 1)
-sky_horizon_color = Color({col(DC["lamp_amber"], mul=0.55)})
-ground_bottom_color = Color({col(DC["basalt"])})
-ground_horizon_color = Color({col(DC["lamp_amber"], mul=0.45)})
+sky_top_color = Color(0.04, 0.07, 0.16, 1)
+sky_horizon_color = Color(0.10, 0.14, 0.26, 1)
+ground_bottom_color = Color(0.05, 0.06, 0.09, 1)
+ground_horizon_color = Color(0.12, 0.16, 0.24, 1)
 
 [sub_resource type="Sky" id="sky"]
 sky_material = SubResource("skymat")
@@ -394,16 +406,20 @@ sky_material = SubResource("skymat")
 background_mode = 2
 sky = SubResource("sky")
 ambient_light_source = 3
-ambient_light_energy = 0.55
+ambient_light_color = Color(0.10, 0.14, 0.24, 1)
+ambient_light_energy = 0.36
 tonemap_mode = 2
 ssao_enabled = true
 glow_enabled = true
 fog_enabled = true
-fog_light_color = Color({col(DC["slate"], mul=0.8)})
-fog_density = 0.004
+fog_light_color = Color(0.11, 0.15, 0.24, 1)
+fog_density = 0.0035
 """
 for k, c in mats.items():
-    out += f'\n[sub_resource type="StandardMaterial3D" id="m_{k}"]\nalbedo_color = Color({c})\nalbedo_texture = ExtResource("5")\nuv1_triplanar = true\nuv1_world_triplanar = true\nroughness = 0.9\n'
+    metal = 0.7 if k == "iron" else 0.5 if k == "brass" else 0.0
+    rough = 0.4 if k in ("iron", "brass") else 0.86
+    grid = "" if k in ("iron", "brass", "ring", "guild", "timber") else "\nalbedo_texture = ExtResource(\"5\")\nuv1_triplanar = true\nuv1_world_triplanar = true"
+    out += f'\n[sub_resource type="StandardMaterial3D" id="m_{k}"]\nalbedo_color = Color({c}){grid}\nroughness = {rough}\nmetallic = {metal}\n'
 gm = {}
 for g in glow:
     key = (g[-2], g[-1])
@@ -418,8 +434,8 @@ environment = SubResource("env")
 
 [node name="DuskSun" type="DirectionalLight3D" parent="."]
 transform = {T(0, 30, 0, yaw=math.radians(-120), pitch=math.radians(-28))}
-light_energy = 0.55
-light_color = Color({col(DC["lamp_amber"], mul=1.1)})
+light_energy = 0.18
+light_color = Color(0.61, 0.70, 0.82, 1)
 shadow_enabled = true
 
 [node name="Level" type="Node3D" parent="."]
@@ -432,14 +448,16 @@ out += '\n[node name="Glow" type="Node3D" parent="."]\n'
 for g in glow:
     name, (x, y, z), shape = g[0], g[1], g[2]
     mat = gm[(g[-2], g[-1])]
-    if isinstance(shape, tuple):
+    if isinstance(shape, tuple) and len(shape) == 2 and shape[0] == "sphere":
+        out += f'\n[node name="{name}" type="CSGSphere3D" parent="Glow"]\ntransform = {T(x, y, z)}\nradius = {shape[1]}\nmaterial = SubResource("{mat}")\n'
+    elif isinstance(shape, tuple):
         yw, sx, sz = shape
         out += f'\n[node name="{name}" type="CSGBox3D" parent="Glow"]\ntransform = {T(x, y, z, yaw=yw)}\nsize = Vector3({sx:.3f}, 0.04, {sz:.3f})\nmaterial = SubResource("{mat}")\n'
     else:
         out += f'\n[node name="{name}" type="CSGCylinder3D" parent="Glow"]\ntransform = {T(x, y, z)}\nradius = {shape}\nheight = {g[3]}\nsides = 24\nmaterial = SubResource("{mat}")\n'
 out += '\n[node name="Lanterns" type="Node3D" parent="."]\n'
 for name, (x, y, z) in lights:
-    out += f'\n[node name="{name}" type="OmniLight3D" parent="Lanterns"]\ntransform = {T(x, y, z)}\nlight_color = Color({col(DC["lamp_amber"])})\nlight_energy = 2.2\nomni_range = 9.0\n'
+    out += f'\n[node name="{name}" type="OmniLight3D" parent="Lanterns"]\ntransform = {T(x, y, z)}\nlight_color = Color({col("#F1D0A0")})\nlight_energy = 2.2\nomni_range = 9.0\n'
 out += f'\n[node name="DaisLight" type="OmniLight3D" parent="Lanterns"]\ntransform = {T(0, 6, 0)}\nlight_color = Color({col("#FFFAF0")})\nlight_energy = 3.0\nomni_range = 18.0\n'
 out += '\n[node name="Markers" type="Node3D" parent="."]\n'
 for name, (x, y, z) in markers:

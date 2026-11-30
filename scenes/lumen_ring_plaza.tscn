@@ -9,10 +9,10 @@
 [ext_resource type="Script" path="res://scripts/Remiris/AI/HideSpot.cs" id="21"]
 
 [sub_resource type="ProceduralSkyMaterial" id="skymat"]
-sky_top_color = Color(0.08, 0.09, 0.16, 1)
-sky_horizon_color = Color(0.500, 0.380, 0.207, 1.0)
-ground_bottom_color = Color(0.169, 0.176, 0.227, 1.0)
-ground_horizon_color = Color(0.409, 0.311, 0.169, 1.0)
+sky_top_color = Color(0.04, 0.07, 0.16, 1)
+sky_horizon_color = Color(0.10, 0.14, 0.26, 1)
+ground_bottom_color = Color(0.05, 0.06, 0.09, 1)
+ground_horizon_color = Color(0.12, 0.16, 0.24, 1)
 
 [sub_resource type="Sky" id="sky"]
 sky_material = SubResource("skymat")
@@ -21,97 +21,95 @@ sky_material = SubResource("skymat")
 background_mode = 2
 sky = SubResource("sky")
 ambient_light_source = 3
-ambient_light_energy = 0.55
+ambient_light_color = Color(0.10, 0.14, 0.24, 1)
+ambient_light_energy = 0.36
 tonemap_mode = 2
 ssao_enabled = true
 glow_enabled = true
 fog_enabled = true
-fog_light_color = Color(0.232, 0.245, 0.311, 1.0)
-fog_density = 0.004
+fog_light_color = Color(0.11, 0.15, 0.24, 1)
+fog_density = 0.0035
 
 [sub_resource type="StandardMaterial3D" id="m_floor"]
-albedo_color = Color(0.749, 0.689, 0.574, 1.0)
+albedo_color = Color(0.416, 0.345, 0.278, 1.0)
 albedo_texture = ExtResource("5")
 uv1_triplanar = true
 uv1_world_triplanar = true
-roughness = 0.9
+roughness = 0.86
+metallic = 0.0
 
 [sub_resource type="StandardMaterial3D" id="m_basalt"]
-albedo_color = Color(0.202, 0.212, 0.273, 1.0)
+albedo_color = Color(0.227, 0.251, 0.282, 1.0)
 albedo_texture = ExtResource("5")
 uv1_triplanar = true
 uv1_world_triplanar = true
-roughness = 0.9
+roughness = 0.86
+metallic = 0.0
 
 [sub_resource type="StandardMaterial3D" id="m_ring"]
-albedo_color = Color(0.261, 0.275, 0.349, 1.0)
-albedo_texture = ExtResource("5")
-uv1_triplanar = true
-uv1_world_triplanar = true
-roughness = 0.9
+albedo_color = Color(0.631, 0.353, 0.275, 1.0)
+roughness = 0.86
+metallic = 0.0
 
 [sub_resource type="StandardMaterial3D" id="m_dais"]
-albedo_color = Color(0.902, 0.863, 0.753, 1.0)
+albedo_color = Color(0.784, 0.733, 0.643, 1.0)
 albedo_texture = ExtResource("5")
 uv1_triplanar = true
 uv1_world_triplanar = true
-roughness = 0.9
+roughness = 0.86
+metallic = 0.0
 
 [sub_resource type="StandardMaterial3D" id="m_brass"]
-albedo_color = Color(0.588, 0.471, 0.282, 1.0)
-albedo_texture = ExtResource("5")
-uv1_triplanar = true
-uv1_world_triplanar = true
-roughness = 0.9
+albedo_color = Color(0.776, 0.631, 0.353, 1.0)
+roughness = 0.4
+metallic = 0.5
 
 [sub_resource type="StandardMaterial3D" id="m_timber"]
-albedo_color = Color(0.431, 0.353, 0.282, 1.0)
-albedo_texture = ExtResource("5")
-uv1_triplanar = true
-uv1_world_triplanar = true
-roughness = 0.9
+albedo_color = Color(0.541, 0.384, 0.275, 1.0)
+roughness = 0.86
+metallic = 0.0
 
 [sub_resource type="StandardMaterial3D" id="m_guild"]
-albedo_color = Color(0.353, 0.314, 0.282, 1.0)
-albedo_texture = ExtResource("5")
-uv1_triplanar = true
-uv1_world_triplanar = true
-roughness = 0.9
+albedo_color = Color(0.557, 0.306, 0.251, 1.0)
+roughness = 0.86
+metallic = 0.0
 
 [sub_resource type="StandardMaterial3D" id="m_stone"]
-albedo_color = Color(0.631, 0.580, 0.483, 1.0)
+albedo_color = Color(0.639, 0.620, 0.573, 1.0)
 albedo_texture = ExtResource("5")
 uv1_triplanar = true
 uv1_world_triplanar = true
-roughness = 0.9
+roughness = 0.86
+metallic = 0.0
 
 [sub_resource type="StandardMaterial3D" id="m_iron"]
-albedo_color = Color(0.204, 0.208, 0.227, 1.0)
-albedo_texture = ExtResource("5")
-uv1_triplanar = true
-uv1_world_triplanar = true
-roughness = 0.9
+albedo_color = Color(0.165, 0.180, 0.204, 1.0)
+roughness = 0.4
+metallic = 0.7
 
 [sub_resource type="StandardMaterial3D" id="m_copper"]
 albedo_color = Color(0.604, 0.353, 0.196, 1.0)
 albedo_texture = ExtResource("5")
 uv1_triplanar = true
 uv1_world_triplanar = true
-roughness = 0.9
+roughness = 0.86
+metallic = 0.0
 
 [sub_resource type="StandardMaterial3D" id="m_rust"]
 albedo_color = Color(0.431, 0.231, 0.133, 1.0)
 albedo_texture = ExtResource("5")
 uv1_triplanar = true
 uv1_world_triplanar = true
-roughness = 0.9
+roughness = 0.86
+metallic = 0.0
 
 [sub_resource type="StandardMaterial3D" id="m_barrel"]
-albedo_color = Color(0.478, 0.333, 0.188, 1.0)
+albedo_color = Color(0.431, 0.306, 0.220, 1.0)
 albedo_texture = ExtResource("5")
 uv1_triplanar = true
 uv1_world_triplanar = true
-roughness = 0.9
+roughness = 0.86
+metallic = 0.0
 
 [sub_resource type="StandardMaterial3D" id="g0"]
 albedo_color = Color(0.310, 0.494, 0.592, 1.0)
@@ -240,12 +238,18 @@ emission = Color(0.902, 0.863, 0.753, 1.0)
 emission_energy_multiplier = 0.9
 
 [sub_resource type="StandardMaterial3D" id="g21"]
-albedo_color = Color(1.000, 0.824, 0.478, 1.0)
+albedo_color = Color(0.945, 0.816, 0.627, 1.0)
 emission_enabled = true
-emission = Color(1.000, 0.824, 0.478, 1.0)
-emission_energy_multiplier = 3.0
+emission = Color(0.945, 0.816, 0.627, 1.0)
+emission_energy_multiplier = 2.2
 
 [sub_resource type="StandardMaterial3D" id="g22"]
+albedo_color = Color(0.945, 0.816, 0.627, 1.0)
+emission_enabled = true
+emission = Color(0.945, 0.816, 0.627, 1.0)
+emission_energy_multiplier = 1.8
+
+[sub_resource type="StandardMaterial3D" id="g23"]
 albedo_color = Color(1.000, 0.478, 0.165, 1.0)
 emission_enabled = true
 emission = Color(1.000, 0.478, 0.165, 1.0)
@@ -258,8 +262,8 @@ environment = SubResource("env")
 
 [node name="DuskSun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(-0.5, 0.406574, -0.764655, 0, 0.882948, 0.469472, 0.866025, 0.234736, -0.441474, 0, 30, 0)
-light_energy = 0.55
-light_color = Color(1.000, 0.759, 0.414, 1.0)
+light_energy = 0.18
+light_color = Color(0.61, 0.70, 0.82, 1)
 shadow_enabled = true
 
 [node name="Level" type="Node3D" parent="."]
@@ -748,7 +752,7 @@ material = SubResource("m_timber")
 transform = Transform3D(0.139173, 0.244996, -0.959483, 0, 0.968912, 0.247404, 0.990268, -0.034432, 0.134847, -36.838, 2.5, 5.17724)
 use_collision = true
 size = Vector3(3.000, 0.120, 2.000)
-material = SubResource("m_brass")
+material = SubResource("m_iron")
 
 [node name="Stall01Counter" type="CSGBox3D" parent="Level"]
 transform = Transform3D(0.829038, 0, -0.559193, 0, 1, 0, 0.559193, 0, 0.829038, -20.1309, 0.55, 29.8454)
@@ -760,7 +764,7 @@ material = SubResource("m_timber")
 transform = Transform3D(0.829038, 0.138347, -0.541809, 0, 0.968912, 0.247404, 0.559193, -0.205107, 0.803265, -20.802, 2.5, 30.8402)
 use_collision = true
 size = Vector3(3.000, 0.120, 2.000)
-material = SubResource("m_brass")
+material = SubResource("m_iron")
 
 [node name="Stall02Counter" type="CSGBox3D" parent="Level"]
 transform = Transform3D(0.951057, 0, -0.309017, 0, 1, 0, 0.309017, 0, 0.951057, -11.1246, 0.55, 34.238)
@@ -772,7 +776,7 @@ material = SubResource("m_timber")
 transform = Transform3D(0.951057, 0.076452, -0.29941, 0, 0.968912, 0.247404, 0.309017, -0.235295, 0.92149, -11.4954, 2.5, 35.3793)
 use_collision = true
 size = Vector3(3.000, 0.120, 2.000)
-material = SubResource("m_brass")
+material = SubResource("m_iron")
 
 [node name="Stall03Counter" type="CSGBox3D" parent="Level"]
 transform = Transform3D(0.970296, 0, 0.241922, 0, 1, 0, -0.241922, 0, 0.970296, 8.70919, 0.55, 34.9306)
@@ -784,7 +788,7 @@ material = SubResource("m_timber")
 transform = Transform3D(0.970296, -0.0598524, 0.234401, 0, 0.968912, 0.247404, -0.241922, -0.240055, 0.940132, 8.99949, 2.5, 36.095)
 use_collision = true
 size = Vector3(3.000, 0.120, 2.000)
-material = SubResource("m_brass")
+material = SubResource("m_iron")
 
 [node name="Stall04Counter" type="CSGBox3D" parent="Level"]
 transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, 18, 0.55, 31.1769)
@@ -796,7 +800,7 @@ material = SubResource("m_timber")
 transform = Transform3D(0.866025, -0.123702, 0.484456, 0, 0.968912, 0.247404, -0.5, -0.214258, 0.839103, 18.6, 2.5, 32.2161)
 use_collision = true
 size = Vector3(3.000, 0.120, 2.000)
-material = SubResource("m_brass")
+material = SubResource("m_iron")
 
 [node name="Stall05Counter" type="CSGBox3D" parent="Level"]
 transform = Transform3D(0.694658, 0, 0.71934, 0, 1, 0, -0.71934, 0, 0.694658, 25.8962, 0.55, 25.0077)
@@ -808,7 +812,7 @@ material = SubResource("m_timber")
 transform = Transform3D(0.694658, -0.177968, 0.696977, 0, 0.968912, 0.247404, -0.71934, -0.171861, 0.673063, 26.7594, 2.5, 25.8413)
 use_collision = true
 size = Vector3(3.000, 0.120, 2.000)
-material = SubResource("m_brass")
+material = SubResource("m_iron")
 
 [node name="Stall06Counter" type="CSGBox3D" parent="Level"]
 transform = Transform3D(0.207912, 0, 0.978148, 0, 1, 0, -0.978148, 0, 0.207912, 35.2133, 0.55, 7.48482)
@@ -820,7 +824,7 @@ material = SubResource("m_timber")
 transform = Transform3D(0.207912, -0.241998, 0.947739, 0, 0.968912, 0.247404, -0.978148, -0.0514382, 0.201448, 36.3871, 2.5, 7.73431)
 use_collision = true
 size = Vector3(3.000, 0.120, 2.000)
-material = SubResource("m_brass")
+material = SubResource("m_iron")
 
 [node name="Stall07Counter" type="CSGBox3D" parent="Level"]
 transform = Transform3D(-0.0697565, 0, 0.997564, 0, 1, 0, -0.997564, 0, -0.0697565, 35.9123, 0.55, -2.51123)
@@ -832,7 +836,7 @@ material = SubResource("m_timber")
 transform = Transform3D(-0.0697565, -0.246801, 0.966552, 0, 0.968912, 0.247404, -0.997564, 0.017258, -0.0675879, 37.1094, 2.5, -2.59494)
 use_collision = true
 size = Vector3(3.000, 0.120, 2.000)
-material = SubResource("m_brass")
+material = SubResource("m_iron")
 
 [node name="Stall08Counter" type="CSGBox3D" parent="Level"]
 transform = Transform3D(-0.529919, 0, -0.848048, 0, 1, 0, 0.848048, 0, -0.529919, -30.5297, 0.55, -19.0771)
@@ -844,7 +848,7 @@ material = SubResource("m_timber")
 transform = Transform3D(-0.529919, 0.20981, -0.821684, 0, 0.968912, 0.247404, 0.848048, 0.131104, -0.513445, -31.5474, 2.5, -19.713)
 use_collision = true
 size = Vector3(3.000, 0.120, 2.000)
-material = SubResource("m_brass")
+material = SubResource("m_iron")
 
 [node name="HideNorthFootingOverhang" type="CSGBox3D" parent="Level"]
 transform = Transform3D(-0.938382, 0, -0.345599, 0, 1, 0, 0.345599, 0, -0.938382, -15.1, 1.5, -41)
@@ -996,7 +1000,7 @@ use_collision = true
 radius = 8.0
 height = 0.6
 sides = 8
-material = SubResource("m_stone")
+material = SubResource("m_brass")
 
 [node name="FountainWestRim" type="CSGCylinder3D" parent="Level"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.5, 0.25, 2.5)
@@ -3478,190 +3482,334 @@ transform = Transform3D(0.92388, 0, 0.382683, 0, 1, 0, -0.382683, 0, 0.92388, 2.
 size = Vector3(0.160, 0.04, 0.850)
 material = SubResource("g20")
 
-[node name="GasLamp00Head" type="CSGCylinder3D" parent="Glow"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 3.2, 42.7)
-radius = 0.16
-height = 0.36
-sides = 24
+[node name="GasLamp00Head" type="CSGSphere3D" parent="Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 3.22, 42.68)
+radius = 0.22
 material = SubResource("g21")
 
-[node name="GasLamp01Head" type="CSGCylinder3D" parent="Glow"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 3.2, 37.5)
-radius = 0.16
-height = 0.36
-sides = 24
+[node name="GasLamp01Head" type="CSGSphere3D" parent="Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 3.22, 37.48)
+radius = 0.22
 material = SubResource("g21")
 
-[node name="GasLamp02Head" type="CSGCylinder3D" parent="Glow"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.5, 3.2, 26)
-radius = 0.16
-height = 0.36
-sides = 24
+[node name="GasLamp02Head" type="CSGSphere3D" parent="Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.5, 3.22, 25.98)
+radius = 0.22
 material = SubResource("g21")
 
-[node name="GasLamp03Head" type="CSGCylinder3D" parent="Glow"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.6, 3.2, 13)
-radius = 0.16
-height = 0.36
-sides = 24
+[node name="GasLamp03Head" type="CSGSphere3D" parent="Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.6, 3.22, 12.98)
+radius = 0.22
 material = SubResource("g21")
 
-[node name="GasLamp04Head" type="CSGCylinder3D" parent="Glow"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.8, 3.2, -0.3)
-radius = 0.16
-height = 0.36
-sides = 24
+[node name="GasLamp04Head" type="CSGSphere3D" parent="Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.8, 3.22, -0.32)
+radius = 0.22
 material = SubResource("g21")
 
-[node name="GasLamp05Head" type="CSGCylinder3D" parent="Glow"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 3.2, -9)
-radius = 0.16
-height = 0.36
-sides = 24
+[node name="GasLamp05Head" type="CSGSphere3D" parent="Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 3.22, -9.02)
+radius = 0.22
 material = SubResource("g21")
 
-[node name="GasLamp06Head" type="CSGCylinder3D" parent="Glow"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 3.2, -12.5)
-radius = 0.16
-height = 0.36
-sides = 24
+[node name="GasLamp06Head" type="CSGSphere3D" parent="Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 3.22, -12.52)
+radius = 0.22
 material = SubResource("g21")
 
-[node name="GasLamp07Head" type="CSGCylinder3D" parent="Glow"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 3.2, 30.5)
-radius = 0.16
-height = 0.36
-sides = 24
+[node name="GasLamp07Head" type="CSGSphere3D" parent="Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 3.22, 30.48)
+radius = 0.22
 material = SubResource("g21")
 
-[node name="GasLamp08Head" type="CSGCylinder3D" parent="Glow"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 3.2, 14.5)
-radius = 0.16
-height = 0.36
-sides = 24
+[node name="GasLamp08Head" type="CSGSphere3D" parent="Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 3.22, 14.48)
+radius = 0.22
 material = SubResource("g21")
 
-[node name="GasLamp09Head" type="CSGCylinder3D" parent="Glow"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 3.2, -13.5)
-radius = 0.16
-height = 0.36
-sides = 24
+[node name="GasLamp09Head" type="CSGSphere3D" parent="Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 3.22, -13.52)
+radius = 0.22
 material = SubResource("g21")
 
-[node name="GasLamp10Head" type="CSGCylinder3D" parent="Glow"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 3.2, -25.5)
-radius = 0.16
-height = 0.36
-sides = 24
+[node name="GasLamp10Head" type="CSGSphere3D" parent="Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 3.22, -25.52)
+radius = 0.22
 material = SubResource("g21")
 
-[node name="GasLamp11Head" type="CSGCylinder3D" parent="Glow"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 3.2, -26.5)
-radius = 0.16
-height = 0.36
-sides = 24
+[node name="GasLamp11Head" type="CSGSphere3D" parent="Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 3.22, -26.52)
+radius = 0.22
 material = SubResource("g21")
+
+[node name="GasBulb00_1" type="CSGCylinder3D" parent="Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.56, 3.18595, 41.16)
+radius = 0.055
+height = 0.09
+sides = 24
+material = SubResource("g22")
+
+[node name="GasBulb00_2" type="CSGCylinder3D" parent="Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.62, 3.12783, 40.12)
+radius = 0.055
+height = 0.09
+sides = 24
+material = SubResource("g22")
+
+[node name="GasBulb00_3" type="CSGCylinder3D" parent="Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.68, 3.12783, 39.08)
+radius = 0.055
+height = 0.09
+sides = 24
+material = SubResource("g22")
+
+[node name="GasBulb00_4" type="CSGCylinder3D" parent="Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.74, 3.18595, 38.04)
+radius = 0.055
+height = 0.09
+sides = 24
+material = SubResource("g22")
+
+[node name="GasBulb01_1" type="CSGCylinder3D" parent="Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.74, 3.18595, 34.7)
+radius = 0.055
+height = 0.09
+sides = 24
+material = SubResource("g22")
+
+[node name="GasBulb01_2" type="CSGCylinder3D" parent="Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.68, 3.12783, 32.4)
+radius = 0.055
+height = 0.09
+sides = 24
+material = SubResource("g22")
+
+[node name="GasBulb01_3" type="CSGCylinder3D" parent="Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.62, 3.12783, 30.1)
+radius = 0.055
+height = 0.09
+sides = 24
+material = SubResource("g22")
+
+[node name="GasBulb01_4" type="CSGCylinder3D" parent="Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.56, 3.18595, 27.8)
+radius = 0.055
+height = 0.09
+sides = 24
+material = SubResource("g22")
+
+[node name="GasBulb02_1" type="CSGCylinder3D" parent="Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.92, 3.18595, 22.9)
+radius = 0.055
+height = 0.09
+sides = 24
+material = SubResource("g22")
+
+[node name="GasBulb02_2" type="CSGCylinder3D" parent="Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.34, 3.12783, 20.3)
+radius = 0.055
+height = 0.09
+sides = 24
+material = SubResource("g22")
+
+[node name="GasBulb02_3" type="CSGCylinder3D" parent="Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.76, 3.12783, 17.7)
+radius = 0.055
+height = 0.09
+sides = 24
+material = SubResource("g22")
+
+[node name="GasBulb02_4" type="CSGCylinder3D" parent="Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.18, 3.18595, 15.1)
+radius = 0.055
+height = 0.09
+sides = 24
+material = SubResource("g22")
+
+[node name="GasBulb03_1" type="CSGCylinder3D" parent="Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.04, 3.18595, 9.84)
+radius = 0.055
+height = 0.09
+sides = 24
+material = SubResource("g22")
+
+[node name="GasBulb03_2" type="CSGCylinder3D" parent="Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.48, 3.12783, 7.18)
+radius = 0.055
+height = 0.09
+sides = 24
+material = SubResource("g22")
+
+[node name="GasBulb03_3" type="CSGCylinder3D" parent="Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.92, 3.12783, 4.52)
+radius = 0.055
+height = 0.09
+sides = 24
+material = SubResource("g22")
+
+[node name="GasBulb03_4" type="CSGCylinder3D" parent="Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.36, 3.18595, 1.86)
+radius = 0.055
+height = 0.09
+sides = 24
+material = SubResource("g22")
+
+[node name="GasBulb04_1" type="CSGCylinder3D" parent="Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.64, 3.18595, -2.54)
+radius = 0.055
+height = 0.09
+sides = 24
+material = SubResource("g22")
+
+[node name="GasBulb04_2" type="CSGCylinder3D" parent="Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.48, 3.12783, -4.28)
+radius = 0.055
+height = 0.09
+sides = 24
+material = SubResource("g22")
+
+[node name="GasBulb04_3" type="CSGCylinder3D" parent="Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.32, 3.12783, -6.02)
+radius = 0.055
+height = 0.09
+sides = 24
+material = SubResource("g22")
+
+[node name="GasBulb04_4" type="CSGCylinder3D" parent="Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.16, 3.18595, -7.76)
+radius = 0.055
+height = 0.09
+sides = 24
+material = SubResource("g22")
+
+[node name="GasBulb05_1" type="CSGCylinder3D" parent="Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.2, 3.18595, -10.2)
+radius = 0.055
+height = 0.09
+sides = 24
+material = SubResource("g22")
+
+[node name="GasBulb05_2" type="CSGCylinder3D" parent="Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.4, 3.12783, -10.9)
+radius = 0.055
+height = 0.09
+sides = 24
+material = SubResource("g22")
+
+[node name="GasBulb05_3" type="CSGCylinder3D" parent="Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.6, 3.12783, -11.6)
+radius = 0.055
+height = 0.09
+sides = 24
+material = SubResource("g22")
+
+[node name="GasBulb05_4" type="CSGCylinder3D" parent="Glow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.8, 3.18595, -12.3)
+radius = 0.055
+height = 0.09
+sides = 24
+material = SubResource("g22")
 
 [node name="BoilerFirebox" type="CSGBox3D" parent="Glow"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.7441, 0.55, 23.0544)
 size = Vector3(0.700, 0.04, 0.050)
-material = SubResource("g22")
+material = SubResource("g23")
 
 [node name="Lanterns" type="Node3D" parent="."]
 
 [node name="Stall00Lantern" type="OmniLight3D" parent="Lanterns"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.838, 2.2, 5.17724)
-light_color = Color(0.910, 0.690, 0.376, 1.0)
+light_color = Color(0.945, 0.816, 0.627, 1.0)
 light_energy = 2.2
 omni_range = 9.0
 
 [node name="Stall01Lantern" type="OmniLight3D" parent="Lanterns"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.802, 2.2, 30.8402)
-light_color = Color(0.910, 0.690, 0.376, 1.0)
+light_color = Color(0.945, 0.816, 0.627, 1.0)
 light_energy = 2.2
 omni_range = 9.0
 
 [node name="Stall02Lantern" type="OmniLight3D" parent="Lanterns"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.4954, 2.2, 35.3793)
-light_color = Color(0.910, 0.690, 0.376, 1.0)
+light_color = Color(0.945, 0.816, 0.627, 1.0)
 light_energy = 2.2
 omni_range = 9.0
 
 [node name="Stall03Lantern" type="OmniLight3D" parent="Lanterns"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.99949, 2.2, 36.095)
-light_color = Color(0.910, 0.690, 0.376, 1.0)
+light_color = Color(0.945, 0.816, 0.627, 1.0)
 light_energy = 2.2
 omni_range = 9.0
 
 [node name="Stall04Lantern" type="OmniLight3D" parent="Lanterns"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.6, 2.2, 32.2161)
-light_color = Color(0.910, 0.690, 0.376, 1.0)
+light_color = Color(0.945, 0.816, 0.627, 1.0)
 light_energy = 2.2
 omni_range = 9.0
 
 [node name="Stall05Lantern" type="OmniLight3D" parent="Lanterns"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.7594, 2.2, 25.8413)
-light_color = Color(0.910, 0.690, 0.376, 1.0)
+light_color = Color(0.945, 0.816, 0.627, 1.0)
 light_energy = 2.2
 omni_range = 9.0
 
 [node name="Stall06Lantern" type="OmniLight3D" parent="Lanterns"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.3871, 2.2, 7.73431)
-light_color = Color(0.910, 0.690, 0.376, 1.0)
+light_color = Color(0.945, 0.816, 0.627, 1.0)
 light_energy = 2.2
 omni_range = 9.0
 
 [node name="Stall07Lantern" type="OmniLight3D" parent="Lanterns"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.1094, 2.2, -2.59494)
-light_color = Color(0.910, 0.690, 0.376, 1.0)
+light_color = Color(0.945, 0.816, 0.627, 1.0)
 light_energy = 2.2
 omni_range = 9.0
 
 [node name="Stall08Lantern" type="OmniLight3D" parent="Lanterns"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.5474, 2.2, -19.713)
-light_color = Color(0.910, 0.690, 0.376, 1.0)
+light_color = Color(0.945, 0.816, 0.627, 1.0)
 light_energy = 2.2
 omni_range = 9.0
 
 [node name="GasLamp00Light" type="OmniLight3D" parent="Lanterns"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 3, 42.7)
-light_color = Color(0.910, 0.690, 0.376, 1.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 3, 42.68)
+light_color = Color(0.945, 0.816, 0.627, 1.0)
 light_energy = 2.2
 omni_range = 9.0
 
 [node name="GasLamp01Light" type="OmniLight3D" parent="Lanterns"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 3, 37.5)
-light_color = Color(0.910, 0.690, 0.376, 1.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 3, 37.48)
+light_color = Color(0.945, 0.816, 0.627, 1.0)
 light_energy = 2.2
 omni_range = 9.0
 
 [node name="GasLamp02Light" type="OmniLight3D" parent="Lanterns"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.5, 3, 26)
-light_color = Color(0.910, 0.690, 0.376, 1.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.5, 3, 25.98)
+light_color = Color(0.945, 0.816, 0.627, 1.0)
 light_energy = 2.2
 omni_range = 9.0
 
 [node name="GasLamp03Light" type="OmniLight3D" parent="Lanterns"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.6, 3, 13)
-light_color = Color(0.910, 0.690, 0.376, 1.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.6, 3, 12.98)
+light_color = Color(0.945, 0.816, 0.627, 1.0)
 light_energy = 2.2
 omni_range = 9.0
 
 [node name="GasLamp04Light" type="OmniLight3D" parent="Lanterns"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.8, 3, -0.3)
-light_color = Color(0.910, 0.690, 0.376, 1.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.8, 3, -0.32)
+light_color = Color(0.945, 0.816, 0.627, 1.0)
 light_energy = 2.2
 omni_range = 9.0
 
 [node name="GasLamp05Light" type="OmniLight3D" parent="Lanterns"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 3, -9)
-light_color = Color(0.910, 0.690, 0.376, 1.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 3, -9.02)
+light_color = Color(0.945, 0.816, 0.627, 1.0)
 light_energy = 2.2
 omni_range = 9.0
 
 [node name="GasLamp06Light" type="OmniLight3D" parent="Lanterns"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 3, -12.5)
-light_color = Color(0.910, 0.690, 0.376, 1.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 3, -12.52)
+light_color = Color(0.945, 0.816, 0.627, 1.0)
 light_energy = 2.2
 omni_range = 9.0
 
@@ -4701,147 +4849,177 @@ Kind = "crates"
 [node name="Theme" type="Node3D" parent="."]
 
 [node name="GasLamp00Post" type="CSGCylinder3D" parent="Theme"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 1.7, 42.2)
-radius = 0.08
-height = 3.4
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 1.65, 42.2)
+radius = 0.09
+height = 3.3
 sides = 12
 material = SubResource("m_iron")
 
 [node name="GasLamp00Arm" type="CSGBox3D" parent="Theme"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 3.35, 42.45)
-size = Vector3(0.060, 0.060, 0.550)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 3.28, 42.42)
+size = Vector3(0.050, 0.050, 0.500)
 material = SubResource("m_iron")
 
 [node name="GasLamp01Post" type="CSGCylinder3D" parent="Theme"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 1.7, 37)
-radius = 0.08
-height = 3.4
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 1.65, 37)
+radius = 0.09
+height = 3.3
 sides = 12
 material = SubResource("m_iron")
 
 [node name="GasLamp01Arm" type="CSGBox3D" parent="Theme"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 3.35, 37.25)
-size = Vector3(0.060, 0.060, 0.550)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 3.28, 37.22)
+size = Vector3(0.050, 0.050, 0.500)
 material = SubResource("m_iron")
 
 [node name="GasLamp02Post" type="CSGCylinder3D" parent="Theme"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.5, 1.7, 25.5)
-radius = 0.08
-height = 3.4
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.5, 1.65, 25.5)
+radius = 0.09
+height = 3.3
 sides = 12
 material = SubResource("m_iron")
 
 [node name="GasLamp02Arm" type="CSGBox3D" parent="Theme"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.5, 3.35, 25.75)
-size = Vector3(0.060, 0.060, 0.550)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.5, 3.28, 25.72)
+size = Vector3(0.050, 0.050, 0.500)
 material = SubResource("m_iron")
 
 [node name="GasLamp03Post" type="CSGCylinder3D" parent="Theme"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.6, 1.7, 12.5)
-radius = 0.08
-height = 3.4
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.6, 1.65, 12.5)
+radius = 0.09
+height = 3.3
 sides = 12
 material = SubResource("m_iron")
 
 [node name="GasLamp03Arm" type="CSGBox3D" parent="Theme"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.6, 3.35, 12.75)
-size = Vector3(0.060, 0.060, 0.550)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.6, 3.28, 12.72)
+size = Vector3(0.050, 0.050, 0.500)
 material = SubResource("m_iron")
 
 [node name="GasLamp04Post" type="CSGCylinder3D" parent="Theme"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.8, 1.7, -0.8)
-radius = 0.08
-height = 3.4
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.8, 1.65, -0.8)
+radius = 0.09
+height = 3.3
 sides = 12
 material = SubResource("m_iron")
 
 [node name="GasLamp04Arm" type="CSGBox3D" parent="Theme"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.8, 3.35, -0.55)
-size = Vector3(0.060, 0.060, 0.550)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.8, 3.28, -0.58)
+size = Vector3(0.050, 0.050, 0.500)
 material = SubResource("m_iron")
 
 [node name="GasLamp05Post" type="CSGCylinder3D" parent="Theme"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 1.7, -9.5)
-radius = 0.08
-height = 3.4
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 1.65, -9.5)
+radius = 0.09
+height = 3.3
 sides = 12
 material = SubResource("m_iron")
 
 [node name="GasLamp05Arm" type="CSGBox3D" parent="Theme"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 3.35, -9.25)
-size = Vector3(0.060, 0.060, 0.550)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 3.28, -9.28)
+size = Vector3(0.050, 0.050, 0.500)
 material = SubResource("m_iron")
 
 [node name="GasLamp06Post" type="CSGCylinder3D" parent="Theme"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 1.7, -13)
-radius = 0.08
-height = 3.4
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 1.65, -13)
+radius = 0.09
+height = 3.3
 sides = 12
 material = SubResource("m_iron")
 
 [node name="GasLamp06Arm" type="CSGBox3D" parent="Theme"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 3.35, -12.75)
-size = Vector3(0.060, 0.060, 0.550)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 3.28, -12.78)
+size = Vector3(0.050, 0.050, 0.500)
 material = SubResource("m_iron")
 
 [node name="GasLamp07Post" type="CSGCylinder3D" parent="Theme"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 1.7, 30)
-radius = 0.08
-height = 3.4
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 1.65, 30)
+radius = 0.09
+height = 3.3
 sides = 12
 material = SubResource("m_iron")
 
 [node name="GasLamp07Arm" type="CSGBox3D" parent="Theme"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 3.35, 30.25)
-size = Vector3(0.060, 0.060, 0.550)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 3.28, 30.22)
+size = Vector3(0.050, 0.050, 0.500)
 material = SubResource("m_iron")
 
 [node name="GasLamp08Post" type="CSGCylinder3D" parent="Theme"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 1.7, 14)
-radius = 0.08
-height = 3.4
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 1.65, 14)
+radius = 0.09
+height = 3.3
 sides = 12
 material = SubResource("m_iron")
 
 [node name="GasLamp08Arm" type="CSGBox3D" parent="Theme"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 3.35, 14.25)
-size = Vector3(0.060, 0.060, 0.550)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 3.28, 14.22)
+size = Vector3(0.050, 0.050, 0.500)
 material = SubResource("m_iron")
 
 [node name="GasLamp09Post" type="CSGCylinder3D" parent="Theme"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 1.7, -14)
-radius = 0.08
-height = 3.4
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 1.65, -14)
+radius = 0.09
+height = 3.3
 sides = 12
 material = SubResource("m_iron")
 
 [node name="GasLamp09Arm" type="CSGBox3D" parent="Theme"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 3.35, -13.75)
-size = Vector3(0.060, 0.060, 0.550)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 3.28, -13.78)
+size = Vector3(0.050, 0.050, 0.500)
 material = SubResource("m_iron")
 
 [node name="GasLamp10Post" type="CSGCylinder3D" parent="Theme"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 1.7, -26)
-radius = 0.08
-height = 3.4
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 1.65, -26)
+radius = 0.09
+height = 3.3
 sides = 12
 material = SubResource("m_iron")
 
 [node name="GasLamp10Arm" type="CSGBox3D" parent="Theme"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 3.35, -25.75)
-size = Vector3(0.060, 0.060, 0.550)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 3.28, -25.78)
+size = Vector3(0.050, 0.050, 0.500)
 material = SubResource("m_iron")
 
 [node name="GasLamp11Post" type="CSGCylinder3D" parent="Theme"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1.7, -27)
-radius = 0.08
-height = 3.4
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1.65, -27)
+radius = 0.09
+height = 3.3
 sides = 12
 material = SubResource("m_iron")
 
 [node name="GasLamp11Arm" type="CSGBox3D" parent="Theme"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 3.35, -26.75)
-size = Vector3(0.060, 0.060, 0.550)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 3.28, -26.78)
+size = Vector3(0.050, 0.050, 0.500)
+material = SubResource("m_iron")
+
+[node name="GasWire00" type="CSGBox3D" parent="Theme"]
+transform = Transform3D(-0.450677, 0, -0.892687, 0, 1, 0, 0.892687, 0, -0.450677, -9.65, 3.42, 39.6)
+size = Vector3(0.025, 0.025, 11.538)
+material = SubResource("m_iron")
+
+[node name="GasWire01" type="CSGBox3D" parent="Theme"]
+transform = Transform3D(-0.764394, 0, -0.64475, 0, 1, 0, 0.64475, 0, -0.764394, -19.65, 3.42, 31.25)
+size = Vector3(0.025, 0.025, 15.045)
+material = SubResource("m_iron")
+
+[node name="GasWire02" type="CSGBox3D" parent="Theme"]
+transform = Transform3D(-0.877637, 0, -0.479325, 0, 1, 0, 0.479325, 0, -0.877637, -28.05, 3.42, 19)
+size = Vector3(0.025, 0.025, 14.812)
+material = SubResource("m_iron")
+
+[node name="GasWire03" type="CSGBox3D" parent="Theme"]
+transform = Transform3D(-0.986594, 0, -0.163196, 0, 1, 0, 0.163196, 0, -0.986594, -32.7, 3.42, 5.85)
+size = Vector3(0.025, 0.025, 13.481)
+material = SubResource("m_iron")
+
+[node name="GasWire04" type="CSGBox3D" parent="Theme"]
+transform = Transform3D(-0.900552, 0, -0.434749, 0, 1, 0, 0.434749, 0, -0.900552, -35.9, 3.42, -5.15)
+size = Vector3(0.025, 0.025, 9.661)
+material = SubResource("m_iron")
+
+[node name="GasWire05" type="CSGBox3D" parent="Theme"]
+transform = Transform3D(-0.503871, 0, -0.863779, 0, 1, 0, 0.863779, 0, -0.503871, -41, 3.42, -11.25)
+size = Vector3(0.025, 0.025, 6.946)
 material = SubResource("m_iron")
 
 [node name="Rail0" type="CSGBox3D" parent="Theme"]

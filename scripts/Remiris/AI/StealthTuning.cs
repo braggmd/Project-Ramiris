@@ -169,7 +169,7 @@ public static class StealthTuning
     // ---- lamp light values (v5.6: Framer's lamp set + LIGHTING_NOTE_for_GW, Nov 3 2026). Gas street lamps (the plaza's 12) and
     // Luminous conduit lamps (crystal, no flame - added round the dais / stalls in v5.6).
     public const string LampLuminousColor = "#FFE296"; public const float LampLuminousEnergy = 1.6f, LampLuminousRange = 7f, LampLuminousAttenuation = 1.5f;
-    public const string LampGasColor = "#FFB866"; public const float LampGasEnergy = 1.2f, LampGasRange = 5f, LampGasAttenuation = 2.0f;
+    public const string LampGasColor = "#F1D0A0"; public const float LampGasEnergy = 1.2f, LampGasRange = 5f, LampGasAttenuation = 2.0f;
     public const float LampGasFlicker = 0.05f, LampGasFlickerRate = 1.5f;   // idle flicker: +-5 % at 1-2 Hz (gas only)
     public const float LampCrackedMin = 0.3f, LampCrackedMax = 0.9f, LampCrackedJitterHz = 11f;   // cracked: random 30-90 % at 8-14 Hz
     public const float LampCrackedDropoutMin = 0.05f, LampCrackedDropoutMax = 0.1f, LampCrackedDropoutChance = 0.08f;   // ... with 0.05-0.1 s dropouts to 0
@@ -186,8 +186,8 @@ public static class StealthTuning
     public const float ShadowPoolRadius = 3.2f;
     /// <summary>Tests / dev: false = darkness never shortens sight (isolates the older sight tests). Default true.</summary>
     public static bool DarknessAffectsSight = true;
-    /// <summary>Night ambient (Framer: low and cool, slate #2B2D3A sky fill) - applied to the plaza environment.</summary>
-    public const string NightAmbientColor = "#2B2D3A"; public const float NightAmbientEnergy = 0.42f, NightSunEnergy = 0.32f;
+    /// <summary>Night ambient for the locked era-v2 mood: deep blue fill, warm lamps doing the pools. Applied by LightSystem.</summary>
+    public const string NightAmbientColor = "#243656"; public const float NightAmbientEnergy = 0.55f, NightSunEnergy = 0.24f;
     public const float PackHunterChaseSpeed = 8.2f;
     // ---- v5.5 (Oriid): Wardens block low-level spells in Defense stance - casts below 50 % charge (quick casts) are negated
     // with a block flash; charged casts get through at reduced damage.
