@@ -50,6 +50,7 @@ public partial class PrologueDirector
         Child.DropAllRocks();
         LayRouteRocks();
         LayRouteClimbables();
+        LaySqueezeSlots();
         BladeStart();
         BreakableLamp.Wire(GetParent());
         foreach (var l in BreakableLamp.All.ToList()) if (IsInstanceValid(l)) l.Repair();
@@ -60,6 +61,7 @@ public partial class PrologueDirector
         ClearRouteRocks();
         foreach (var c in RouteClimbables) if (IsInstanceValid(c)) c.QueueFree();
         RouteClimbables.Clear();
+        ClearSqueezeSlots();
         if (Child != null && IsInstanceValid(Child)) { Child.DropAllRocks(); Child.ClearCorruption(); }
         BladeStop();
     }
