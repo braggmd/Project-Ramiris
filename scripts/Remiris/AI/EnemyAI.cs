@@ -413,6 +413,14 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         return st.Commit();
     }
 
+    /// <summary>Nearest registered player, or the single player in the group when the roster is empty.</summary>
+    public IStealthTarget ChooseTarget()
+    {
+        var near = Remiris.Coop.PlayableRoster.Nearest(GlobalPosition);
+        if (near != null) return near;
+        return GetTree()?.GetFirstNodeInGroup("player") as IStealthTarget;
+    }
+
     public override void _Ready()
     {
         Health.OnDeath += _ => { Remiris.Audio.AiSfx.Play(Remiris.Audio.AiSfx.Archetype(this), "death"); Enter(AiState.Dead); };
@@ -424,7 +432,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         }
         Health.OnDamaged += (amt, src) =>
         {
-            if (State is AiState.Idle or AiState.Patrol or AiState.Suspicious or AiState.Search or AiState.GiveUp) { Target ??= GetTree().GetFirstNodeInGroup("player") as IStealthTarget; Sense.Awareness = 1f; if (Target != null) { Sense.LastKnown = Target.Body.GlobalPosition; Sense.HasLastKnown = true; } Enter(AiState.Chase); }
+            if (State is AiState.Idle or AiState.Patrol or AiState.Suspicious or AiState.Search or AiState.GiveUp) { Target ??= ChooseTarget(); Sense.Awareness = 1f; if (Target != null) { Sense.LastKnown = Target.Body.GlobalPosition; Sense.HasLastKnown = true; } Enter(AiState.Chase); }
             DamageNumberSafe(amt);
         };
         Host.OnStatusChanged += (h, id, added) =>
@@ -432,7 +440,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
             if (!added || State == AiState.Dead) return;
             if (id == StatusIds.Burn) React("burn", 0.45f);
         };
-        Target ??= GetTree().GetFirstNodeInGroup("player") as IStealthTarget;
+        Target ??= ChooseTarget();
         if (Loop.Count == 0) Loop.Add(GlobalPosition);
         _wp = 0;
         Enter(Def.IsThrall || Loop.Count > 1 ? AiState.Patrol : AiState.Idle);

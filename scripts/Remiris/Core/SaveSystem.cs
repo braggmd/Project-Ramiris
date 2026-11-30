@@ -50,15 +50,28 @@ public sealed class SaveData
     public string SeedSource = "";
     /// <summary>0 means a save written before the co-op split. <see cref="Remiris.Coop.SaveSchema.Migrate"/> lifts it.</summary>
     public int Schema;
+    /// <summary>Per-slot records. Null on a single-player save, so an old file still loads.</summary>
+    public List<SlotRecord> SlotRecords;
 
-    public Godot.Collections.Dictionary ToDict() => new()
+    public Godot.Collections.Dictionary ToDict()
     {
-        ["slot"] = Slot, ["version"] = Version, ["phase"] = Phase, ["checkpoint"] = Checkpoint, ["location"] = Location, ["difficulty"] = Difficulty,
-        ["saved_unix"] = SavedUnix, ["playtime"] = PlayTime, ["x"] = X, ["y"] = Y, ["z"] = Z, ["yaw"] = Yaw, ["hits"] = HitsLeft, ["rocks"] = Rocks,
-        ["blade"] = HasBlade, ["early_powers"] = EarlyPowers, ["flags"] = new Godot.Collections.Array(Flags.Select(f => Variant.From(f))),
-        ["save_schema"] = Schema, ["playthrough_seed"] = SeedHex, ["seed_schema_version"] = SeedSchema,
-        ["seed_resolved"] = SeedResolved, ["seed_overrides"] = SeedOverrides, ["seed_source"] = SeedSource,
-    };
+        var d = new Godot.Collections.Dictionary
+        {
+            ["slot"] = Slot, ["version"] = Version, ["phase"] = Phase, ["checkpoint"] = Checkpoint, ["location"] = Location, ["difficulty"] = Difficulty,
+            ["saved_unix"] = SavedUnix, ["playtime"] = PlayTime, ["x"] = X, ["y"] = Y, ["z"] = Z, ["yaw"] = Yaw, ["hits"] = HitsLeft, ["rocks"] = Rocks,
+            ["blade"] = HasBlade, ["early_powers"] = EarlyPowers, ["flags"] = new Godot.Collections.Array(Flags.Select(f => Variant.From(f))),
+            ["save_schema"] = Schema, ["playthrough_seed"] = SeedHex, ["seed_schema_version"] = SeedSchema,
+            ["seed_resolved"] = SeedResolved, ["seed_overrides"] = SeedOverrides, ["seed_source"] = SeedSource,
+        };
+        if (SlotRecords != null && SlotRecords.Count > 0)
+        {
+            var rows = new Godot.Collections.Array();
+            foreach (var r in SlotRecords)
+                rows.Add(new Godot.Collections.Dictionary { ["id"] = r.Id, ["profile"] = r.Profile, ["xp"] = r.Xp, ["romance_locked"] = r.RomanceLocked });
+            d["players"] = rows;
+        }
+        return d;
+    }
     public static SaveData FromDict(Godot.Collections.Dictionary d)
     {
         string S(string k, string def = "") => d.ContainsKey(k) ? d[k].AsString() : def;
@@ -77,10 +90,34 @@ public sealed class SaveData
             Schema = d.ContainsKey("save_schema") ? d["save_schema"].AsInt32() : 0,
         };
         if (d.ContainsKey("flags")) foreach (var f in d["flags"].AsGodotArray()) s.Flags.Add(f.AsString());
+        if (d.ContainsKey("players"))
+        {
+            s.SlotRecords = new List<SlotRecord>();
+            foreach (var row in d["players"].AsGodotArray())
+            {
+                var rd = row.AsGodotDictionary();
+                s.SlotRecords.Add(new SlotRecord
+                {
+                    Id = rd.ContainsKey("id") ? rd["id"].AsString() : "",
+                    Profile = rd.ContainsKey("profile") ? rd["profile"].AsString() : "",
+                    Xp = rd.ContainsKey("xp") ? rd["xp"].AsInt32() : 0,
+                    RomanceLocked = rd.ContainsKey("romance_locked") && rd["romance_locked"].AsBool(),
+                });
+            }
+        }
         return s;
     }
     public string DateLine => SavedUnix <= 0 ? "" : DateTimeOffset.FromUnixTimeSeconds(SavedUnix).ToLocalTime().ToString("d MMM yyyy  HH:mm");
     public string PlayLine { get { var t = TimeSpan.FromSeconds(PlayTime); return t.TotalHours >= 1 ? $"{(int)t.TotalHours}h {t.Minutes:00}m" : $"{t.Minutes}m {t.Seconds:00}s"; } }
+}
+
+/// <summary>One player's slice of a save, keyed by slot id. Absent from single-player files.</summary>
+public sealed class SlotRecord
+{
+    public string Id = "";
+    public string Profile = "";
+    public int Xp;
+    public bool RomanceLocked;
 }
 
 /// <summary>v5.6 save slots: 1 checkpoint (auto save, load only) + 3 manual slots, each with a thumbnail.</summary>

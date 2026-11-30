@@ -30,6 +30,7 @@ public partial class CoreLoopTest
         await Frames(3);
         if (string.IsNullOrEmpty(Remiris.Tuning.LiveTuning.DocumentsRootOverride))
             Remiris.Tuning.LiveTuning.DocumentsRootOverride = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "remiris-f3-suite");
+        await ActorContractTests();
         if (TagOn("powers")) await V6Powers();
         if (TagOn("powers")) await V62Tests();
         if (TagOn("powers")) await V62bTests();
