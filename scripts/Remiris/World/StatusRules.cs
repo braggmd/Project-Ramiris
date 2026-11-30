@@ -110,7 +110,7 @@ public static class StatusRules
             return FieldChemistry.Douse(h);
         if (id == StatusIds.Charged && h.Has(StatusIds.Wet))
         {
-            var poured = ApplyCharged(h, stacks);
+            var poured = ApplyStacked(h, stacks, StatusIds.Charged);
             FieldChemistry.Conduct(h);
             return poured;
         }
@@ -122,12 +122,11 @@ public static class StatusRules
             return new(ApplyOutcome.Cancelled, id, "shroud swallows the light");   // oppose pair
         if (id == StatusIds.Shrouded) { h.Remove(StatusIds.Revealed); h.Remove(StatusIds.Dazzled); }
 
-        return ApplyCharged(h, id == StatusIds.Charged ? stacks : stacks, id);
+        return ApplyStacked(h, stacks, id);
     }
 
-    static ApplyResult ApplyCharged(StatusHost h, int stacks, string id = null)
+    static ApplyResult ApplyStacked(StatusHost h, int stacks, string id)
     {
-        id ??= StatusIds.Charged;
         var def = Lookup(id);
         int now = Mathf.Min(def.MaxStacks, h.Stacks(id) + stacks);
         bool had = h.Has(id);

@@ -32,8 +32,10 @@ public partial class CoreLoopTest
 
         host.ClearAll();
         host.Apply(StatusIds.Charged, StatusRules.Lookup(StatusIds.Charged).MaxStacks);
-        host.Apply(StatusIds.Wet);
-        bool stunned = host.Has(StatusIds.Stunned) && !host.Has(StatusIds.Charged) && host.Has(StatusIds.Wet);
+        var chargeWet = host.Apply(StatusIds.Wet);
+        float stunLeft = host.Active.TryGetValue(StatusIds.Stunned, out var stun) ? stun.Remaining : 0f;
+        bool stunned = !chargeWet.Note.Contains("doused") && host.Has(StatusIds.Stunned) && !host.Has(StatusIds.Charged)
+                       && host.Has(StatusIds.Wet) && stunLeft >= 1.4f && stunLeft <= 1.6f;
 
         host.ClearAll(); host2.ClearAll();
         host.Apply(StatusIds.Wet);
