@@ -45,7 +45,7 @@ public static class SessionLog
         _booted = true;
         HookTuning();
         bool? force = Forced();
-        bool on = force ?? LoadFlag();
+        bool on = force ?? SavedOrDebugDefault();
         if (on) SetEnabled(true, persist: false);
     }
 
@@ -180,6 +180,26 @@ public static class SessionLog
         Line("motion", "\"action\":\"" + Esc(action) + "\",\"phase\":\"" + Esc(phase) + "\"");
     }
 
+    public static void Detection(string who, Vector3 where, float visibility)
+    {
+        if (!Enabled) return;
+        Line("detection",
+            "\"who\":\"" + Esc(who) + "\",\"where\":[" + Num(where.X) + "," + Num(where.Y) + "," + Num(where.Z)
+            + "],\"visibility\":" + Num(visibility));
+    }
+
+    public static void Beat(string id, float seconds)
+    {
+        if (!Enabled) return;
+        Line("beat", "\"id\":\"" + Esc(id) + "\",\"seconds\":" + Num(seconds));
+    }
+
+    public static void Checkpoint(string id, float seconds)
+    {
+        if (!Enabled) return;
+        Line("checkpoint", "\"id\":\"" + Esc(id) + "\",\"seconds\":" + Num(seconds));
+    }
+
     public static void Scene(string path)
     {
         if (!Enabled) return;
@@ -243,7 +263,7 @@ public static class SessionLog
         string osVer = "";
         try { osVer = OS.GetVersion(); } catch { osVer = ""; }
         Line("session",
-            "\"sha\":\"" + Esc(Git("sha")) + "\",\"branch\":\"" + Esc(Git("branch")) + "\",\"version\":\"" + Esc(GameTitle.Build)
+            "\"sha\":\"" + Esc(Git("sha")) + "\",\"date\":\"" + Esc(Stamp()) + "\",\"branch\":\"" + Esc(Git("branch")) + "\",\"version\":\"" + Esc(GameTitle.Build)
             + "\",\"godot\":\"" + Esc(godot) + "\",\"os\":\"" + Esc(OS.GetName()) + "\",\"os_version\":\"" + Esc(osVer)
             + "\",\"device\":\"" + Esc(InputDevice.Current.ToString()) + "\",\"screen\":[" + screen.X + "," + screen.Y
             + "],\"difficulty\":\"" + Esc(Remiris.AI.StealthTuning.Mode.ToString()) + "\"");
@@ -346,6 +366,13 @@ public static class SessionLog
         label.AddThemeColorOverride("font_color", new Color(1f, 0.69f, 0.19f));
         _badge.AddChild(label);
         tree.Root.AddChild(_badge);
+    }
+
+    /// <summary>A saved F3 choice wins. With no saved choice, a debug build logs and a release build stays quiet.</summary>
+    static bool SavedOrDebugDefault()
+    {
+        if (Godot.FileAccess.FileExists(FlagPath)) return LoadFlag();
+        return OS.IsDebugBuild();
     }
 
     static bool LoadFlag()

@@ -435,7 +435,11 @@ public partial class PrologueDirector : Node3D
         int shot = 0;
         for (int i = 0; i < Shots.Length; i++) if (CutsceneT >= Shots[i].t) shot = i;
         Shot = shot; Caption = Shots[shot].caption;
-        if (BeatLog.Count == 0 || BeatLog[^1] != Shots[shot].beat) { BeatLog.Add(Shots[shot].beat); }
+        if (BeatLog.Count == 0 || BeatLog[^1] != Shots[shot].beat)
+        {
+            BeatLog.Add(Shots[shot].beat);
+            Remiris.Debugging.SessionLog.Beat(Shots[shot].beat.ToString(), CutsceneT);
+        }
         Beat = Shots[shot].beat;
         if (Beat == CutsceneBeat.WarningToSterling) Caption = WarningLine;
         if (Beat == CutsceneBeat.CommanderArrives) Caption = $"{CommanderCaption.ToUpperInvariant()}: \"Stand down!\" - the rite fails.";
@@ -1059,6 +1063,7 @@ public partial class PrologueDirector : Node3D
             if (Flat(feet - p).Length() <= StealthTuning.CheckpointRadius)
             {
                 LastCheckpoint = name; CheckpointsReached++;
+                Remiris.Debugging.SessionLog.Checkpoint(name, RunTime);
                 Card("CHECKPOINT", $"{Pretty(name)} saved - hits stay at {HitsLeft}", 1.8f);
                 Child.Post($"Reached {Pretty(name)} - you restart here (hits stay at {HitsLeft})");
                 CheckpointSaved?.Invoke(this);

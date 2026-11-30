@@ -83,6 +83,8 @@ public sealed class Perception
         bool was = Sees;
         float dist = 99f;
         Sees = t != null && CanSee(def, self, eye, fwd, t, out dist);
+        if (!was && Sees && t?.Body != null)
+            Remiris.Debugging.SessionLog.Detection(self.Name, t.Body.GlobalPosition, t.Visibility);
         if (!Sees) dist = t == null ? 99f : eye.DistanceTo(t.SensePoint);
         if (was && !Sees && (Blocked == "hidden" || Blocked == "mist" || Blocked == "frost")) SightBreaks++;
         // v5.3: seen crawling into a hide spot while alert -> remembered (the Thrall can pull the child out)
