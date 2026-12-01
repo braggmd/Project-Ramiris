@@ -39,7 +39,7 @@ public partial class PolarityCaster : Node
         public bool Charging, Pending;
         /// <summary>v6.2.1: this hand just fired a dual-release sync; ignore it until its button is released.</summary>
         public bool Latched;
-        public float Charge, PendingT, ChargeStart;
+        public float Charge, ChargeStart;
         /// <summary>v7.0 seconds accumulated on this press. Cap is 3s solo and 4s in dual focus. Not rescaled when the cap grows.</summary>
         public float ChargeSec, PressAge;
         public bool WasDown, Falling, Effect;

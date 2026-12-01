@@ -232,7 +232,7 @@ public partial class CoreLoopTest
         bool locked = P.CutsceneLock && pd.CutCam != null && pd.CutCam.Current && !P.Hud.MainHudVisible && P.Hud.LetterboxVisible;
         var cam0 = pd.CutCam.GlobalPosition; float camTravel = 0f; var lastCam = cam0;
         var breach = _main.GetNode<Node3D>("Markers/Cascade1Breach").GlobalPosition;
-        float crowd0 = 0f; bool emergedAllFours = false, crowdMoved = false;
+        bool emergedAllFours = false, crowdMoved = false;
         var crowdNode = pd.GetNodeOrNull<Node3D>("Crowd");
         var firstCrowd = crowdNode?.GetChildren().OfType<Node3D>().FirstOrDefault();
         var crowdStart = firstCrowd?.GlobalPosition ?? Vector3.Zero;

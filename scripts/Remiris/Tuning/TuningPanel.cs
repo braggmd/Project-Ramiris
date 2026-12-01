@@ -756,16 +756,6 @@ public partial class TuningPanel : CanvasLayer
         };
         _rows[e.Key] = ui;
         _rowOrder.Add(e.Key);
-        void PointAtRow()
-        {
-            int i = _rowOrder.IndexOf(e.Key);
-            if (i < 0) return;
-            _zone = PadZone.List;
-            _rowIndex = i;
-            PaintRows();
-            PaintHeaderChrome();
-            RevealFocused();
-        }
         void Point(CellKind cell, bool engageNote = false)
         {
             if (_applying) return;
