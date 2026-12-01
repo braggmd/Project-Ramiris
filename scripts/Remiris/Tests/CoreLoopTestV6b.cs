@@ -263,7 +263,17 @@ public partial class CoreLoopTest
         // the room
         var room = GD.Load<PackedScene>(DebugRoom.ScenePath).Instantiate<Node3D>();
         var holder = new Node3D(); AddChild(holder); holder.Position = new Vector3(400f, 0f, 400f);
-        room.RemoveChild(room.GetNode("Player")); room.GetNode("Player")?.Free();
+        var roomPlayer = room.GetNodeOrNull("Player");
+        bool hadPlayer = roomPlayer != null;
+        if (roomPlayer != null)
+        {
+            room.RemoveChild(roomPlayer);
+            roomPlayer.Free();
+        }
+        bool playerFreed = hadPlayer && room.GetNodeOrNull("Player") == null && !GodotObject.IsInstanceValid(roomPlayer);
+        Check(playerFreed,
+            "v6 8. The DebugRoom player is removed and freed before the room is parked",
+            $"had={hadPlayer} freed={playerFreed}", "debug");
         holder.AddChild(room); await Frames(3);
         bool roomOk = room is DebugRoom dr && dr.Built && room.FindChild("Floor", true, false) is CsgBox3D fl && Near(fl.Size.X, 40f, 0.01f)
                       && room.FindChild("HubPad", true, false) != null && room.FindChild("DuelRing", true, false) != null && room.FindChild("Checkpoint_DbgHub", true, false) != null
