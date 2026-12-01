@@ -104,8 +104,11 @@ public partial class PrologueDirector
                     var body = new StaticBody3D { Name = crate ? "RouteCrate" : "RouteLowWall" };
                     body.AddToGroup("climbable");
                     body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size } });
-                    body.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = size },
-                        MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(crate ? "#7A5A3A" : "#6E6A66"), Roughness = 0.9f } });
+                    body.AddChild(new MeshInstance3D
+                    {
+                        Mesh = new BoxMesh { Size = size },
+                        MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(crate ? "#7A5A3A" : "#6E6A66"), Roughness = 0.9f }
+                    });
                     AddChild(body);
                     body.GlobalPosition = floor + Vector3.Up * (h * 0.5f);
                     RouteClimbables.Add(body);

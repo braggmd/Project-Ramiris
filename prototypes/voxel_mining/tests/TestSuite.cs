@@ -364,10 +364,16 @@ public static class TestSuite
 
         var piece = new SavedDebris
         {
-            Px = 1.5f, Py = 2.25f, Pz = -3f,
+            Px = 1.5f,
+            Py = 2.25f,
+            Pz = -3f,
             Basis = SavedDebris.Identity(),
-            Lx = 0.4f, Ly = 0.1f, Lz = -1.2f,
-            Ax = 0f, Ay = 0.35f, Az = -0.1f,
+            Lx = 0.4f,
+            Ly = 0.1f,
+            Lz = -1.2f,
+            Ax = 0f,
+            Ay = 0.35f,
+            Az = -0.1f,
             Sleeping = false,
             Frozen = true,
             Grid = new VoxelGrid(2, 2, 1),

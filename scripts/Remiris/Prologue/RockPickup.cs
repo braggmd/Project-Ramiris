@@ -21,8 +21,13 @@ public partial class RockPickup : Node3D
         var r = new RockPickup { Name = "Rock" };
         r.Position = at;
         _mat ??= new StandardMaterial3D { AlbedoColor = new Color(0.46f, 0.43f, 0.40f), Roughness = 0.95f };
-        _hl ??= new StandardMaterial3D { AlbedoColor = new Color(1f, 0.95f, 0.75f, 0.5f), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-            Transparency = BaseMaterial3D.TransparencyEnum.Alpha, CullMode = BaseMaterial3D.CullModeEnum.Disabled };
+        _hl ??= new StandardMaterial3D
+        {
+            AlbedoColor = new Color(1f, 0.95f, 0.75f, 0.5f),
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+            CullMode = BaseMaterial3D.CullModeEnum.Disabled
+        };
         var rng = new RandomNumberGenerator { Seed = (ulong)(1000 + seed) };
         r._mesh = new MeshInstance3D { Name = "Stone", Mesh = new SphereMesh { Radius = 0.11f, Height = 0.16f, RadialSegments = 7, Rings = 4 }, MaterialOverride = _mat };
         r._mesh.Position = Vector3.Up * 0.07f;

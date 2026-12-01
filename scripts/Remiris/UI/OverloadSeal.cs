@@ -50,26 +50,26 @@ public partial class OverloadSeal : Control
                 DrawArc(c, r - 6f, -Mathf.Pi / 2f, -Mathf.Pi / 2f + Mathf.Tau * fill, 32, new Color(col, 0.6f), 3f, true);
                 break;
             case OverloadState.Warning:
-            {
-                float flick = 0.6f + 0.4f * Mathf.Abs(Mathf.Sin(_t * 14f));
-                DrawArc(c, r, 0, Mathf.Tau, 48, new Color(col, flick), 3f, true);
-                DrawLine(c + new Vector2(-8, -4), c + new Vector2(6, 2), col, 1.5f);   // hairline crack
-                break;
-            }
-            case OverloadState.Critical:
-            {
-                float rot = _t * 4f, wob = Mathf.Sin(_t * 11f) * 3f;
-                var cc = c + new Vector2(wob, -wob * 0.5f);
-                DrawArc(cc, r + Mathf.Sin(_t * 9f) * 1.5f, rot, rot + Mathf.Tau, 48, col, 3f, true);
-                for (int i = 0; i < 5; i++)
                 {
-                    float a = rot + i * Mathf.Tau / 5f;
-                    var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-                    DrawLine(cc + dir * 4f, cc + dir * (r + 6f), col, 1.5f);          // cracks spread
+                    float flick = 0.6f + 0.4f * Mathf.Abs(Mathf.Sin(_t * 14f));
+                    DrawArc(c, r, 0, Mathf.Tau, 48, new Color(col, flick), 3f, true);
+                    DrawLine(c + new Vector2(-8, -4), c + new Vector2(6, 2), col, 1.5f);   // hairline crack
+                    break;
                 }
-                DrawCircle(cc, r * 0.6f, new Color(col, 0.25f));                         // colour bleeds out
-                break;
-            }
+            case OverloadState.Critical:
+                {
+                    float rot = _t * 4f, wob = Mathf.Sin(_t * 11f) * 3f;
+                    var cc = c + new Vector2(wob, -wob * 0.5f);
+                    DrawArc(cc, r + Mathf.Sin(_t * 9f) * 1.5f, rot, rot + Mathf.Tau, 48, col, 3f, true);
+                    for (int i = 0; i < 5; i++)
+                    {
+                        float a = rot + i * Mathf.Tau / 5f;
+                        var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                        DrawLine(cc + dir * 4f, cc + dir * (r + 6f), col, 1.5f);          // cracks spread
+                    }
+                    DrawCircle(cc, r * 0.6f, new Color(col, 0.25f));                         // colour bleeds out
+                    break;
+                }
             default:
                 for (int i = 0; i < 12; i++)
                 {

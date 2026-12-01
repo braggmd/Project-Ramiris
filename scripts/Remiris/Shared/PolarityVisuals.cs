@@ -67,8 +67,10 @@ public static class PolarityVisuals
     public static readonly Color OilSheen = H("#7A5CA0");
     public static Color Overload(OverloadState s) => s switch
     {
-        OverloadState.Safe => OverloadSafe, OverloadState.Warning => OverloadWarning,
-        OverloadState.Critical => OverloadCritical, _ => OverloadExploding,
+        OverloadState.Safe => OverloadSafe,
+        OverloadState.Warning => OverloadWarning,
+        OverloadState.Critical => OverloadCritical,
+        _ => OverloadExploding,
     };
 
     // ---- "Dark Cloud" world palette: muted, warm, low-poly world so Remiris color is the loudest thing on screen. [sheet]

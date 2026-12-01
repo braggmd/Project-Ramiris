@@ -106,7 +106,9 @@ public partial class InventoryComponent : Node
     public ItemInstance Equipped(EquipSlot s) => s switch { EquipSlot.LeftHand => LeftHand, EquipSlot.RightHand => RightHand, _ => EquippedMagazine };
     public static EquipSlot? SlotFor(ItemInstance i) => i.Def.Category switch
     {
-        ItemCategory.Weapon => EquipSlot.LeftHand, ItemCategory.Magazine => EquipSlot.Magazine, _ => i.Def.Usable ? EquipSlot.LeftHand : null
+        ItemCategory.Weapon => EquipSlot.LeftHand,
+        ItemCategory.Magazine => EquipSlot.Magazine,
+        _ => i.Def.Usable ? EquipSlot.LeftHand : null
     };
 
     public Placed At(Vector2I cell) => _items.FirstOrDefault(p => p.Rect.HasPoint(cell));

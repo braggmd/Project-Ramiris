@@ -46,9 +46,18 @@ public partial class RemirisHud
         _v6.AddChild(EffPipsL); _v6.AddChild(EffPipsR);
         DodgeRadial = new TextureProgressBar
         {
-            Name = "DodgeCooldown", FillMode = (int)TextureProgressBar.FillModeEnum.Clockwise, MinValue = 0, MaxValue = 1, Step = 0.001,
-            TextureUnder = UiKit.Tex("res://textures/v6/grip/hud_wheel_slot_empty_128.png"), TextureProgress = UiKit.Tex("res://textures/v6/grip/hud_wheel_slot_cooldown_128.png"),
-            NinePatchStretch = false, Visible = false, Size = new Vector2(64, 64), MouseFilter = Control.MouseFilterEnum.Ignore, Scale = new Vector2(0.5f, 0.5f),
+            Name = "DodgeCooldown",
+            FillMode = (int)TextureProgressBar.FillModeEnum.Clockwise,
+            MinValue = 0,
+            MaxValue = 1,
+            Step = 0.001,
+            TextureUnder = UiKit.Tex("res://textures/v6/grip/hud_wheel_slot_empty_128.png"),
+            TextureProgress = UiKit.Tex("res://textures/v6/grip/hud_wheel_slot_cooldown_128.png"),
+            NinePatchStretch = false,
+            Visible = false,
+            Size = new Vector2(64, 64),
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+            Scale = new Vector2(0.5f, 0.5f),
         };
         DodgeRadial.SetAnchorsPreset(Control.LayoutPreset.CenterBottom); DodgeRadial.Position = new Vector2(-32, -260);
         _v6.AddChild(DodgeRadial);
@@ -96,7 +105,7 @@ public partial class RemirisHud
         if (_p.ChargeHeld) w.Add(("cancel", "Cancel charge"));
         if (_p.Lock.Locked) w.Add(("switch", "Switch target"));
         if (_p.InCombat && !_p.ChargeHeld && !_p.Hidden) w.Add(("block", "Parry (tap) / Block (hold)"));
-        if (_p.Hud?.Hotkeys != null && _p.Hud.Hotkeys.IsOpen && _p.HotkeyToggleOpen) w.Add(("pick", "Pick")); 
+        if (_p.Hud?.Hotkeys != null && _p.Hud.Hotkeys.IsOpen && _p.HotkeyToggleOpen) w.Add(("pick", "Pick"));
         return w;
     }
 

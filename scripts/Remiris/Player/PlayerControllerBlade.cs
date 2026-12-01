@@ -38,10 +38,22 @@ public partial class PlayerController
         if (_burn == null)
         {
             var vis = GetNodeOrNull<Node3D>("Visual"); if (vis == null) return;
-            _burn = new MeshInstance3D { Name = "SludgeBurn", Mesh = new CapsuleMesh { Radius = 0.48f, Height = 1.95f }, Visible = false,
+            _burn = new MeshInstance3D
+            {
+                Name = "SludgeBurn",
+                Mesh = new CapsuleMesh { Radius = 0.48f, Height = 1.95f },
+                Visible = false,
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-                MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.55f, 0.2f, 0.9f, 0.32f), EmissionEnabled = true, Emission = new Color(0.6f, 0.2f, 1f),
-                    EmissionEnergyMultiplier = 1.6f, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded } };
+                MaterialOverride = new StandardMaterial3D
+                {
+                    AlbedoColor = new Color(0.55f, 0.2f, 0.9f, 0.32f),
+                    EmissionEnabled = true,
+                    Emission = new Color(0.6f, 0.2f, 1f),
+                    EmissionEnergyMultiplier = 1.6f,
+                    Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+                    ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded
+                }
+            };
             _burn.Position = new Vector3(0, 0.95f, 0);
             vis.AddChild(_burn);
         }
@@ -93,8 +105,13 @@ public partial class PlayerController
             var vis = GetNodeOrNull<Node3D>("Visual");
             if (vis != null)
             {
-                _bladeMesh = new MeshInstance3D { Name = "ChildBlade", Mesh = new BoxMesh { Size = new Vector3(0.05f, 0.02f, 0.55f) },
-                    MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.78f, 0.8f, 0.84f), Metallic = 0.9f, Roughness = 0.25f }, Visible = false };
+                _bladeMesh = new MeshInstance3D
+                {
+                    Name = "ChildBlade",
+                    Mesh = new BoxMesh { Size = new Vector3(0.05f, 0.02f, 0.55f) },
+                    MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.78f, 0.8f, 0.84f), Metallic = 0.9f, Roughness = 0.25f },
+                    Visible = false
+                };
                 vis.AddChild(_bladeMesh);
             }
         }

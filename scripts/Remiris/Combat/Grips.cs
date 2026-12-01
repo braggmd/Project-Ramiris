@@ -47,11 +47,11 @@ public static class WeaponEfficiency
     /// one-handed, and a dual-wielded hammer still beats a single one-handed hammer.</summary>
     public static readonly Dictionary<string, GripEfficiency> Table = new()
     {
-        [ItemDatabase.StreetCleaver]  = new(1.00f, 1.10f, 0.75f),
+        [ItemDatabase.StreetCleaver] = new(1.00f, 1.10f, 0.75f),
         [ItemDatabase.GuardFlechette] = new(1.00f, 1.05f, 0.70f),
-        [ItemDatabase.ShadowNeedle]   = new(1.00f, 0.90f, 0.80f),
-        [ItemDatabase.IronMaul]       = new(0.55f, 1.00f, 0.70f),
-        [ItemDatabase.GuardBlade]     = new(1.00f, 1.10f, 0.75f),
+        [ItemDatabase.ShadowNeedle] = new(1.00f, 0.90f, 0.80f),
+        [ItemDatabase.IronMaul] = new(0.55f, 1.00f, 0.70f),
+        [ItemDatabase.GuardBlade] = new(1.00f, 1.10f, 0.75f),
     };
     /// <summary>Weapons not in the table: by class (heavy blunt like the maul, the rest like the cleaver).</summary>
     public static GripEfficiency Default(ItemDefinition w) => w?.Class == WeaponClass.Blunt ? new(0.55f, 1.00f, 0.70f) : new(1.00f, 1.10f, 0.75f);

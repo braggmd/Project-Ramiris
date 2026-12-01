@@ -22,16 +22,16 @@ public static class FestivalTuning
     public static readonly Dictionary<string, NpcLook> Looks = new()
     {
         ["stallholder"] = new("stallholder", "Lumen Ring stallholder", 1.62f, "#D9C9A8", "#6B4A33", "#B23A2E", "#C9A27A", "scarf", Skirt: true, Prop: "basket"),
-        ["sweets"]      = new("sweets", "Sweets-cart vendor", 1.72f, "#5A3B2A", "#8E2E2A", "#E6D7BC", "#4A3A2C", "flatcap"),
-        ["father"]      = new("father", "Festival-goer (father)", 1.78f, "#5E4632", "#4E3B2C", "#A8303A", "#2E2620", "bowler"),
-        ["son"]         = new("son", "Festival-goer (son)", 1.05f, "#4E5A6A", "#3F3328", "#D9CFBF", "", "none"),
-        ["mother"]      = new("mother", "Festival-goer (mother)", 1.66f, "#2C3550", "#2C3550", "#F2C26B", "#3A3F5A", "bonnet", Skirt: true, Prop: "lantern"),
-        ["girl"]        = new("girl", "Child (girl)", 1.12f, "#D8CDB8", "#7A4F3A", "#B98A5A", "", "none", Skirt: true),
-        ["boy"]         = new("boy", "Child (boy)", 1.14f, "#D9CFBF", "#4E3D2E", "#E0C070", "#5C4A3A", "flatcap", Prop: "pinwheel"),
-        ["clerk"]       = new("clerk", "House clerk", 1.76f, "#2E2E33", "#4A4A55", "#C9A44A", "", "none", Prop: "ledger"),
-        ["runner"]      = new("runner", "Dustveil runner", 1.6f, "#6B5640", "#4A3E34", "#3C3A36", "#4D4236", "flatcap", Prop: "satchel"),
-        ["chimes"]      = new("chimes", "Chime-seller", 1.74f, "#4F5A4E", "#4A4038", "#B8A36A", "#6A6052", "knit", Prop: "chimes"),
-        ["brin"]        = new("brin", "Watch-Sergeant Brin Calder", 1.82f, "#1F2B4A", "#1F2B4A", "#C9A44A", "#1A2236", "peaked", Prop: "baton"),
+        ["sweets"] = new("sweets", "Sweets-cart vendor", 1.72f, "#5A3B2A", "#8E2E2A", "#E6D7BC", "#4A3A2C", "flatcap"),
+        ["father"] = new("father", "Festival-goer (father)", 1.78f, "#5E4632", "#4E3B2C", "#A8303A", "#2E2620", "bowler"),
+        ["son"] = new("son", "Festival-goer (son)", 1.05f, "#4E5A6A", "#3F3328", "#D9CFBF", "", "none"),
+        ["mother"] = new("mother", "Festival-goer (mother)", 1.66f, "#2C3550", "#2C3550", "#F2C26B", "#3A3F5A", "bonnet", Skirt: true, Prop: "lantern"),
+        ["girl"] = new("girl", "Child (girl)", 1.12f, "#D8CDB8", "#7A4F3A", "#B98A5A", "", "none", Skirt: true),
+        ["boy"] = new("boy", "Child (boy)", 1.14f, "#D9CFBF", "#4E3D2E", "#E0C070", "#5C4A3A", "flatcap", Prop: "pinwheel"),
+        ["clerk"] = new("clerk", "House clerk", 1.76f, "#2E2E33", "#4A4A55", "#C9A44A", "", "none", Prop: "ledger"),
+        ["runner"] = new("runner", "Dustveil runner", 1.6f, "#6B5640", "#4A3E34", "#3C3A36", "#4D4236", "flatcap", Prop: "satchel"),
+        ["chimes"] = new("chimes", "Chime-seller", 1.74f, "#4F5A4E", "#4A4038", "#B8A36A", "#6A6052", "knit", Prop: "chimes"),
+        ["brin"] = new("brin", "Watch-Sergeant Brin Calder", 1.82f, "#1F2B4A", "#1F2B4A", "#C9A44A", "#1A2236", "peaked", Prop: "baton"),
         ["lamplighter"] = new("lamplighter", "Festival lamplighter", 1.75f, "#5A4636", "#3E342A", "#E6B860", "#4A3E32", "flatcap", Prop: "pole"),
     };
 

@@ -41,8 +41,13 @@ public partial class LockOn : Node3D
         TopLevel = true;
         _marker = new Label3D
         {
-            Text = "[ LOCK ]", FontSize = 40, OutlineSize = 10, Modulate = PolarityVisuals.SealGold,
-            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, NoDepthTest = true, Visible = false,
+            Text = "[ LOCK ]",
+            FontSize = 40,
+            OutlineSize = 10,
+            Modulate = PolarityVisuals.SealGold,
+            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+            NoDepthTest = true,
+            Visible = false,
         };
         AddChild(_marker);
     }

@@ -16,7 +16,10 @@ public partial class CoreLoopTest
         float w0 = P.Inventory.TotalWeight;
         var pile = new Remiris.Items.ItemInstance(new Remiris.Items.ItemDefinition
         {
-            Id = "b4_plates", Name = "Plates", Weight = 20f, Size = Vector2I.One,
+            Id = "b4_plates",
+            Name = "Plates",
+            Weight = 20f,
+            Size = Vector2I.One,
         });
         bool added = P.Inventory.TryAdd(pile);
         P.Stamina.DebugSet(20f);

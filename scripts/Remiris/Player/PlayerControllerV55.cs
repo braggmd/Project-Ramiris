@@ -41,18 +41,42 @@ public partial class PlayerController
 
     void BuildV55Visuals()
     {
-        var lineMat = new StandardMaterial3D { AlbedoColor = new Color(1f, 0.93f, 0.6f, 0.9f), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-            Transparency = BaseMaterial3D.TransparencyEnum.Alpha, NoDepthTest = true };
+        var lineMat = new StandardMaterial3D
+        {
+            AlbedoColor = new Color(1f, 0.93f, 0.6f, 0.9f),
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+            NoDepthTest = true
+        };
         _arcMesh = new ImmediateMesh();
         _arc = new MeshInstance3D { Name = "ThrowArc", Mesh = _arcMesh, MaterialOverride = lineMat, TopLevel = true, Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
         AddChild(_arc);
-        _arcRing = new MeshInstance3D { Name = "ThrowLanding", Mesh = new TorusMesh { InnerRadius = 0.42f, OuterRadius = 0.55f, Rings = 24, RingSegments = 4 },
-            MaterialOverride = lineMat, TopLevel = true, Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+        _arcRing = new MeshInstance3D
+        {
+            Name = "ThrowLanding",
+            Mesh = new TorusMesh { InnerRadius = 0.42f, OuterRadius = 0.55f, Rings = 24, RingSegments = 4 },
+            MaterialOverride = lineMat,
+            TopLevel = true,
+            Visible = false,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
+        };
         AddChild(_arcRing);
-        var ringMat = new StandardMaterial3D { AlbedoColor = new Color(0.55f, 0.85f, 1f, 0.45f), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-            Transparency = BaseMaterial3D.TransparencyEnum.Alpha, CullMode = BaseMaterial3D.CullModeEnum.Disabled };
-        _noiseRing = new MeshInstance3D { Name = "NoiseRing", Mesh = new TorusMesh { InnerRadius = 0.97f, OuterRadius = 1.0f, Rings = 64, RingSegments = 3 },
-            MaterialOverride = ringMat, TopLevel = true, Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+        var ringMat = new StandardMaterial3D
+        {
+            AlbedoColor = new Color(0.55f, 0.85f, 1f, 0.45f),
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+            CullMode = BaseMaterial3D.CullModeEnum.Disabled
+        };
+        _noiseRing = new MeshInstance3D
+        {
+            Name = "NoiseRing",
+            Mesh = new TorusMesh { InnerRadius = 0.97f, OuterRadius = 1.0f, Rings = 64, RingSegments = 3 },
+            MaterialOverride = ringMat,
+            TopLevel = true,
+            Visible = false,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
+        };
         AddChild(_noiseRing);
     }
 

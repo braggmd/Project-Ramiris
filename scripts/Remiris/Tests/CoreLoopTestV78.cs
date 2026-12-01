@@ -38,8 +38,11 @@ public partial class CoreLoopTest
                    && PlaythroughSeed.Overrides.Contains("festival_weather") && PlaythroughSeed.Source == "cli";
         var saved = new SaveData
         {
-            SeedHex = PlaythroughSeed.Hex, SeedSchema = PlaythroughSeed.Schema, SeedResolved = PlaythroughSeed.ResolvedJson(),
-            SeedOverrides = string.Join(",", PlaythroughSeed.Overrides), SeedSource = PlaythroughSeed.Source,
+            SeedHex = PlaythroughSeed.Hex,
+            SeedSchema = PlaythroughSeed.Schema,
+            SeedResolved = PlaythroughSeed.ResolvedJson(),
+            SeedOverrides = string.Join(",", PlaythroughSeed.Overrides),
+            SeedSource = PlaythroughSeed.Source,
         };
         var loaded = SaveData.FromDict(saved.ToDict());
         PlaythroughSeed.TrySetMaster("0123456789abcdef", "f3");

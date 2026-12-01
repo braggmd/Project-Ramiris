@@ -226,7 +226,7 @@ public partial class GameRoot : Node3D
             GetViewport().SetInputAsHandled();
             return;
         }
-        SaveKeys:
+    SaveKeys:
         if (code == Key.F5)
         {
             SaveNow();

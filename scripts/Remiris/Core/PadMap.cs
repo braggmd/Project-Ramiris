@@ -34,9 +34,9 @@ public static class PadMap
     public static readonly Dictionary<string, JoyButton[]> Buttons = new()
     {
         [InputActions.PolarityRadial] = new[] { JoyButton.LeftShoulder },
-        [InputActions.Stealth]        = new[] { JoyButton.RightShoulder },
-        [InputActions.LockOn]         = new[] { JoyButton.RightStick },
-        [InputActions.Duck]           = new JoyButton[0],
+        [InputActions.Stealth] = new[] { JoyButton.RightShoulder },
+        [InputActions.LockOn] = new[] { JoyButton.RightStick },
+        [InputActions.Duck] = new JoyButton[0],
         // v7.5: D-pad up is the bandage heal. It does not install a magazine. The hotkey wheel stays on Z.
         [InputActions.HotkeyWheelToggle] = new JoyButton[0],
         // Select / Back (4) and View / Share (Misc1). Start stays pause.

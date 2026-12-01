@@ -2091,22 +2091,22 @@ public partial class CoreLoopTest
         }
         else
         {
-        await Frames(3);
-        float groundSize = shadow.BlobSize, groundStrength = shadow.Strength;
-        bool onFeet = shadow.OnGround && shadow.GroundDistance < 0.4f && groundStrength > 0.4f;
-        Input.ActionPress(InputActions.Jump);
-        await Frames(2);
-        Input.ActionRelease(InputActions.Jump);
-        float airSize = groundSize, airStrength = groundStrength, airDrop = 0f;
-        for (int i = 0; i < 50; i++)
-        {
-            await Frame();
-            if (shadow.GroundDistance > airDrop) { airDrop = shadow.GroundDistance; airSize = shadow.BlobSize; airStrength = shadow.Strength; }
-        }
-        Input.ActionRelease(InputActions.Jump);
-        Check(onFeet && airDrop > 1.4f && airSize < groundSize - 0.08f && airStrength < groundStrength && shadow.OnGround,
-            "v7.4 The landing blob sits under the body and shrinks as the jump rises",
-            $"ground={groundSize:0.00}/{groundStrength:0.00} air={airSize:0.00}/{airStrength:0.00} drop={airDrop:0.00}", "input");
+            await Frames(3);
+            float groundSize = shadow.BlobSize, groundStrength = shadow.Strength;
+            bool onFeet = shadow.OnGround && shadow.GroundDistance < 0.4f && groundStrength > 0.4f;
+            Input.ActionPress(InputActions.Jump);
+            await Frames(2);
+            Input.ActionRelease(InputActions.Jump);
+            float airSize = groundSize, airStrength = groundStrength, airDrop = 0f;
+            for (int i = 0; i < 50; i++)
+            {
+                await Frame();
+                if (shadow.GroundDistance > airDrop) { airDrop = shadow.GroundDistance; airSize = shadow.BlobSize; airStrength = shadow.Strength; }
+            }
+            Input.ActionRelease(InputActions.Jump);
+            Check(onFeet && airDrop > 1.4f && airSize < groundSize - 0.08f && airStrength < groundStrength && shadow.OnGround,
+                "v7.4 The landing blob sits under the body and shrinks as the jump rises",
+                $"ground={groundSize:0.00}/{groundStrength:0.00} air={airSize:0.00}/{airStrength:0.00} drop={airDrop:0.00}", "input");
         }
     }
 

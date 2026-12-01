@@ -77,8 +77,10 @@ public partial class FieldZone : Node3D
             case FieldZoneKind.LuminousShroud:
                 _shell = new StandardMaterial3D
                 {
-                    AlbedoColor = new Color(c, 0.78f), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-                    Transparency = BaseMaterial3D.TransparencyEnum.Alpha, CullMode = BaseMaterial3D.CullModeEnum.Disabled,
+                    AlbedoColor = new Color(c, 0.78f),
+                    ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+                    Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+                    CullMode = BaseMaterial3D.CullModeEnum.Disabled,
                 };
                 AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = Radius, Height = Radius * 2f }, MaterialOverride = _shell });
                 // Art sheet v2: "Shroud #2E2A3F with a faint gold rim" (gold at 25 %): back-face shell reads as a rim.
@@ -96,8 +98,10 @@ public partial class FieldZone : Node3D
             var mc = PolarityVisuals.Status(StatusIds.Steam);
             _shell = new StandardMaterial3D
             {
-                AlbedoColor = new Color(mc, 0.55f), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-                Transparency = BaseMaterial3D.TransparencyEnum.Alpha, CullMode = BaseMaterial3D.CullModeEnum.Disabled,
+                AlbedoColor = new Color(mc, 0.55f),
+                ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+                Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+                CullMode = BaseMaterial3D.CullModeEnum.Disabled,
             };
             AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = Radius, Height = Radius * 1.4f }, MaterialOverride = _shell, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
             AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = Radius * 0.7f, Height = Radius * 1.0f }, MaterialOverride = _shell, Position = new Vector3(Radius * 0.35f, 0.2f, 0f), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });

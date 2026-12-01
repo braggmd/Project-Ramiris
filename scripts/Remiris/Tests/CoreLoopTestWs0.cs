@@ -30,8 +30,12 @@ public partial class CoreLoopTest
 
         var old = new Godot.Collections.Dictionary
         {
-            ["slot"] = "slot1", ["version"] = "v7.4", ["checkpoint"] = "Checkpoint_PlazaStart", ["hits"] = 2,
-            ["flags"] = new Godot.Collections.Array { "fest.brin", "guest.helped" }, ["blade"] = true,
+            ["slot"] = "slot1",
+            ["version"] = "v7.4",
+            ["checkpoint"] = "Checkpoint_PlazaStart",
+            ["hits"] = 2,
+            ["flags"] = new Godot.Collections.Array { "fest.brin", "guest.helped" },
+            ["blade"] = true,
         };
         var loaded = SaveData.FromDict(old);
         var migrated = SaveSchema.Migrate(loaded);

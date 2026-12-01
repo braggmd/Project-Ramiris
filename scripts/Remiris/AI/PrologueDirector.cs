@@ -822,7 +822,10 @@ public partial class PrologueDirector : Node3D
 
     public static string Pretty(string cp) => cp switch
     {
-        "Checkpoint_PlazaStart" => "the start", "Checkpoint_PrologueCP1" => "checkpoint 1", "Checkpoint_PrologueCP2" => "checkpoint 2", _ => cp,
+        "Checkpoint_PlazaStart" => "the start",
+        "Checkpoint_PrologueCP1" => "checkpoint 1",
+        "Checkpoint_PrologueCP2" => "checkpoint 2",
+        _ => cp,
     };
 
     /// <summary>Tests / F2: set the hit count directly.</summary>
@@ -839,8 +842,11 @@ public partial class PrologueDirector : Node3D
         foreach (var at in CrowdSpots)
         {
             float h = i % 5 == 0 ? 1.15f : 1.65f + (i % 3) * 0.08f;   // a few children in the crowd
-            var m = new MeshInstance3D { Mesh = new CapsuleMesh { Radius = 0.26f, Height = h },
-                MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(cols[i % cols.Length]), Roughness = 0.9f } };
+            var m = new MeshInstance3D
+            {
+                Mesh = new CapsuleMesh { Radius = 0.26f, Height = h },
+                MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(cols[i % cols.Length]), Roughness = 0.9f }
+            };
             _crowdRoot.AddChild(m);
             m.GlobalPosition = at + Vector3.Up * (h * 0.5f);
             var flat = new Vector3(at.X, 0, at.Z);
@@ -856,8 +862,13 @@ public partial class PrologueDirector : Node3D
         var root = new Node3D { Name = id };
         _actorRoot.AddChild(root);
         root.GlobalPosition = at; root.Rotation = new Vector3(0, yaw, 0);
-        var body = new MeshInstance3D { Name = "Body", Mesh = new CapsuleMesh { Radius = r, Height = h }, Position = new Vector3(0, h * 0.5f, 0),
-            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(hex), Roughness = 0.7f } };
+        var body = new MeshInstance3D
+        {
+            Name = "Body",
+            Mesh = new CapsuleMesh { Radius = r, Height = h },
+            Position = new Vector3(0, h * 0.5f, 0),
+            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(hex), Roughness = 0.7f }
+        };
         root.AddChild(body);
         if (label != "") root.AddChild(new Label3D { Text = label, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 30, PixelSize = 0.006f, Position = new Vector3(0, h + 0.35f, 0), Modulate = new Color(1f, 0.95f, 0.85f), OutlineSize = 8 });
         Actors[id] = root;
@@ -871,8 +882,12 @@ public partial class PrologueDirector : Node3D
     readonly List<(Node3D f, float born)> _flashes = new();
     void Flash(Vector3 at)
     {
-        var f = new MeshInstance3D { Name = "TeleportFlash", Mesh = new SphereMesh { Radius = 0.5f, Height = 1f },
-            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.8f, 0.6f, 1f, 0.7f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, EmissionEnabled = true, Emission = new Color(0.7f, 0.4f, 1f), EmissionEnergyMultiplier = 4f } };
+        var f = new MeshInstance3D
+        {
+            Name = "TeleportFlash",
+            Mesh = new SphereMesh { Radius = 0.5f, Height = 1f },
+            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.8f, 0.6f, 1f, 0.7f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, EmissionEnabled = true, Emission = new Color(0.7f, 0.4f, 1f), EmissionEnergyMultiplier = 4f }
+        };
         _actorRoot.AddChild(f); f.GlobalPosition = at;
         _flashes.Add((f, CutsceneT)); TeleportFlashes++;
     }
@@ -968,7 +983,7 @@ public partial class PrologueDirector : Node3D
                 if (k % 2 == 0) { swing = sw; cSwing = -0.6f * Mathf.Sin(u * Mathf.Pi); rock = 0.25f * Mathf.Sin(u * Mathf.Pi); }   // Merrick strikes, Sterling parries
                 else { cSwing = sw; swing = -0.6f * Mathf.Sin(u * Mathf.Pi); rock = -0.25f * Mathf.Sin(u * Mathf.Pi); }          // Sterling strikes, Merrick parries
             }
-            m.GlobalPosition = duelM + axis * rock; 
+            m.GlobalPosition = duelM + axis * rock;
             for (int k = 0; k < DuelTimes.Length; k++)
                 if (t >= DuelTimes[k] && (k % 2 == 0 ? DuelStrikesMerrick : DuelStrikesSterling) <= k / 2)
                 { if (k % 2 == 0) DuelStrikesMerrick++; else DuelStrikesSterling++; }

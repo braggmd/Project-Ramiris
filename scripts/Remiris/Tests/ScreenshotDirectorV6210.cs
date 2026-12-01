@@ -26,18 +26,18 @@ public partial class ScreenshotDirector
             DisplayServer.WindowSetFlag(DisplayServer.WindowFlags.Borderless, false);
             DisplayServer.WindowSetSize(new Vector2I(w, h));
             await Frames(12);
-                if (P.TuningOpen) P.TuningUi.Close();
-                if (P.DebugMenuOpen) P.ToggleDebugMenu();
-                await Frames(4);
-                Save(await View(), $"v6.2.11_hud_{tag}.png");
-                P.ToggleDebugMenu();
-                await Frames(8);
-                Save(await View(), $"v6.2.11_f2_{tag}.png");
-                P.ToggleTuningPowers();
-                await Frames(10);
-                Save(await View(), $"v6.2.11_f3_{tag}.png");
-                if (P.TuningOpen) P.TuningUi.Close();
-            }
+            if (P.TuningOpen) P.TuningUi.Close();
+            if (P.DebugMenuOpen) P.ToggleDebugMenu();
+            await Frames(4);
+            Save(await View(), $"v6.2.11_hud_{tag}.png");
+            P.ToggleDebugMenu();
+            await Frames(8);
+            Save(await View(), $"v6.2.11_f2_{tag}.png");
+            P.ToggleTuningPowers();
+            await Frames(10);
+            Save(await View(), $"v6.2.11_f3_{tag}.png");
+            if (P.TuningOpen) P.TuningUi.Close();
+        }
         InputDevice.Force = null;
     }
 }

@@ -120,7 +120,9 @@ public partial class EmbodiedRemiris : Node
         {
             Name = "EmbodiedAura",
             Mesh = new CapsuleMesh { Radius = Constants.CapsuleRadius * 1.45f, Height = Constants.CapsuleHeight * 1.12f },
-            MaterialOverride = _shellMat, Position = new Vector3(0, Constants.CapsuleHeight * 0.5f, 0), Visible = false,
+            MaterialOverride = _shellMat,
+            Position = new Vector3(0, Constants.CapsuleHeight * 0.5f, 0),
+            Visible = false,
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
         };
         visual.AddChild(AuraShell);
@@ -129,7 +131,9 @@ public partial class EmbodiedRemiris : Node
         {
             Name = "EmbodiedAuraOld",
             Mesh = new CapsuleMesh { Radius = Constants.CapsuleRadius * 1.7f, Height = Constants.CapsuleHeight * 1.2f },
-            MaterialOverride = _oldShellMat, Position = new Vector3(0, Constants.CapsuleHeight * 0.5f, 0), Visible = false,
+            MaterialOverride = _oldShellMat,
+            Position = new Vector3(0, Constants.CapsuleHeight * 0.5f, 0),
+            Visible = false,
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
         };
         visual.AddChild(OldAuraShell);

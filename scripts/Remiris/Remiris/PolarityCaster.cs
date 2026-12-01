@@ -1833,9 +1833,13 @@ public partial class PolarityCaster : Node
         LastComboRadius = r;
         var f = new ComboField
         {
-            DrawFirst = drawFirst, Radius = r, PullTime = L(LiveTuning.CollapsePhaseMin, LiveTuning.CollapsePhaseMax, t),
-            Push = L(LiveTuning.BlastPushMin, LiveTuning.BlastPushMax, t), Damage = L(LiveTuning.BlastDamageMin, LiveTuning.BlastDamageMax, t),
-            Caster = this, TopLevel = true,
+            DrawFirst = drawFirst,
+            Radius = r,
+            PullTime = L(LiveTuning.CollapsePhaseMin, LiveTuning.CollapsePhaseMax, t),
+            Push = L(LiveTuning.BlastPushMin, LiveTuning.BlastPushMax, t),
+            Damage = L(LiveTuning.BlastDamageMin, LiveTuning.BlastDamageMax, t),
+            Caster = this,
+            TopLevel = true,
         };
         f.Position = c.End + c.Normal * 0.5f;
         World.AddChild(f);

@@ -162,9 +162,19 @@ public partial class BreakableLamp : StaticBody3D
         State = LampState.Cracked;
         if (Kind == LampKind.Luminous)
         {
-            _crackSparks ??= new CpuParticles3D { Name = "CrackSparks", Amount = 8, Lifetime = 0.6f, Direction = Vector3.Down, Spread = 50f,
-                InitialVelocityMin = 0.4f, InitialVelocityMax = 1.2f, Gravity = new Vector3(0, -6f, 0), Mesh = new SphereMesh { Radius = 0.012f, Height = 0.024f },
-                MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color("#FFE296"), EmissionEnabled = true, Emission = new Color("#FFE296"), EmissionEnergyMultiplier = 4f, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded } };
+            _crackSparks ??= new CpuParticles3D
+            {
+                Name = "CrackSparks",
+                Amount = 8,
+                Lifetime = 0.6f,
+                Direction = Vector3.Down,
+                Spread = 50f,
+                InitialVelocityMin = 0.4f,
+                InitialVelocityMax = 1.2f,
+                Gravity = new Vector3(0, -6f, 0),
+                Mesh = new SphereMesh { Radius = 0.012f, Height = 0.024f },
+                MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color("#FFE296"), EmissionEnabled = true, Emission = new Color("#FFE296"), EmissionEnergyMultiplier = 4f, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded }
+            };
             if (_crackSparks.GetParent() == null) AddChild(_crackSparks);
             _crackSparks.Emitting = true;
         }
@@ -206,10 +216,22 @@ public partial class BreakableLamp : StaticBody3D
         _darkMat ??= new StandardMaterial3D { AlbedoColor = new Color(0.12f, 0.11f, 0.1f), Roughness = 0.9f };
         if (Head != null) Head.MaterialOverride = _darkMat;
         var at = GlobalPosition;
-        _sparks ??= new CpuParticles3D { Name = "Sparks", Emitting = false, OneShot = true, Amount = 24, Lifetime = 0.5f, Explosiveness = 1f,
-            Direction = Vector3.Down, Spread = 70f, InitialVelocityMin = 1.5f, InitialVelocityMax = 3.5f, Gravity = new Vector3(0, -9.8f, 0),
+        _sparks ??= new CpuParticles3D
+        {
+            Name = "Sparks",
+            Emitting = false,
+            OneShot = true,
+            Amount = 24,
+            Lifetime = 0.5f,
+            Explosiveness = 1f,
+            Direction = Vector3.Down,
+            Spread = 70f,
+            InitialVelocityMin = 1.5f,
+            InitialVelocityMax = 3.5f,
+            Gravity = new Vector3(0, -9.8f, 0),
             Mesh = new SphereMesh { Radius = 0.02f, Height = 0.04f },
-            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(1f, 0.8f, 0.4f), EmissionEnabled = true, Emission = new Color(1f, 0.7f, 0.3f), EmissionEnergyMultiplier = 4f, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded } };
+            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(1f, 0.8f, 0.4f), EmissionEnabled = true, Emission = new Color(1f, 0.7f, 0.3f), EmissionEnergyMultiplier = 4f, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded }
+        };
         if (_sparks.GetParent() == null) AddChild(_sparks);
         _sparks.Restart(); _sparks.Emitting = true;
         AudioHooks.Play("lamp_shatter", at);

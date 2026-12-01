@@ -234,7 +234,7 @@ public partial class TuningPanel : CanvasLayer
     void ShowPanel()
     {
         LiveTuning.EnsurePresetFolders();
-        var (tuning, tags) = ( "", (List<string>)null );
+        var (tuning, tags) = ("", (List<string>)null);
         LiveTuning.RestoreSavedChoices(out tuning, out tags);
         _root.Visible = true;
         Opens++;
@@ -501,7 +501,10 @@ public partial class TuningPanel : CanvasLayer
         var sb = new StyleBoxTexture
         {
             Texture = panelTex,
-            TextureMarginLeft = 32, TextureMarginRight = 32, TextureMarginTop = 32, TextureMarginBottom = 32
+            TextureMarginLeft = 32,
+            TextureMarginRight = 32,
+            TextureMarginTop = 32,
+            TextureMarginBottom = 32
         };
         sb.SetContentMarginAll(18);
         // hologram 9-slice plate (transparent PNG)
@@ -720,7 +723,9 @@ public partial class TuningPanel : CanvasLayer
         col.AddChild(row);
         var slider = new HSlider
         {
-            MinValue = e.Min, MaxValue = e.Max, Step = e.Step,
+            MinValue = e.Min,
+            MaxValue = e.Max,
+            Step = e.Step,
             CustomMinimumSize = new Vector2(80, 0),
             SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
             Value = LiveTuning.Get(e.Key)
@@ -730,10 +735,13 @@ public partial class TuningPanel : CanvasLayer
 
         var spin = new SpinBox
         {
-            MinValue = e.Min, MaxValue = e.Max, Step = e.Step,
+            MinValue = e.Min,
+            MaxValue = e.Max,
+            Step = e.Step,
             CustomMinimumSize = new Vector2(78, 0),
             Value = LiveTuning.Get(e.Key),
-            AllowGreater = false, AllowLesser = false
+            AllowGreater = false,
+            AllowLesser = false
         };
         var numberCell = CellBox(spin, false);
         row.AddChild(numberCell);
@@ -751,8 +759,19 @@ public partial class TuningPanel : CanvasLayer
 
         var ui = new RowUi
         {
-            Key = e.Key, Shell = shell, Row = row, Slider = slider, Spin = spin, DefaultLbl = def, Note = note, Reset = reset, NameLbl = name,
-            SliderCell = sliderCell, NumberCell = numberCell, NoteCell = noteCell, ResetCell = resetCell,
+            Key = e.Key,
+            Shell = shell,
+            Row = row,
+            Slider = slider,
+            Spin = spin,
+            DefaultLbl = def,
+            Note = note,
+            Reset = reset,
+            NameLbl = name,
+            SliderCell = sliderCell,
+            NumberCell = numberCell,
+            NoteCell = noteCell,
+            ResetCell = resetCell,
         };
         _rows[e.Key] = ui;
         _rowOrder.Add(e.Key);

@@ -275,8 +275,13 @@ public partial class PolarityPicker : Control
     /// <summary>v6.1: Framer's Elder Futhark option-A icons (Hoarfrost / Aqua / Volt / Draw recoloured, Pyre / Dawnlight / Thrum pass 2).</summary>
     public static string IconPath(Polarity p) => Dir + "hud_item_icon_" + p switch
     {
-        Polarity.Kinetic => "hoarfrost", Polarity.Thermal => "pyre", Polarity.Electrostatic => "volt", Polarity.Luminous => "dawnlight",
-        Polarity.Gravitational => "draw", Polarity.Resonant => "thrum", _ => "aqua",
+        Polarity.Kinetic => "hoarfrost",
+        Polarity.Thermal => "pyre",
+        Polarity.Electrostatic => "volt",
+        Polarity.Luminous => "dawnlight",
+        Polarity.Gravitational => "draw",
+        Polarity.Resonant => "thrum",
+        _ => "aqua",
     } + "_futhark_128.png";
     static Texture2D IconFor(Polarity p) => ResourceLoader.Exists(IconPath(p)) ? UiKit.Tex(IconPath(p)) : null;
 

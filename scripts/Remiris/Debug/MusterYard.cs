@@ -113,9 +113,11 @@ public static class MusterYard
         var s = SizeOf(r);
         parent.AddChild(new CsgBox3D
         {
-            Name = name, Size = new Vector3(s.X, 0.2f, s.Z),
+            Name = name,
+            Size = new Vector3(s.X, 0.2f, s.Z),
             Position = Mid(r) + new Vector3(0, -0.1f, 0),
-            UseCollision = true, Material = Mat(tint),
+            UseCollision = true,
+            Material = Mat(tint),
         });
     }
 
@@ -124,8 +126,10 @@ public static class MusterYard
         var s = SizeOf(r);
         parent.AddChild(new MeshInstance3D
         {
-            Name = name, Mesh = new BoxMesh { Size = new Vector3(s.X, 0.04f, s.Z) },
-            Position = Mid(r) + new Vector3(0, 0.02f, 0), MaterialOverride = Mat(c),
+            Name = name,
+            Mesh = new BoxMesh { Size = new Vector3(s.X, 0.04f, s.Z) },
+            Position = Mid(r) + new Vector3(0, 0.02f, 0),
+            MaterialOverride = Mat(c),
         });
     }
 
@@ -150,7 +154,8 @@ public static class MusterYard
         {
             Name = "DoorMark",
             Mesh = new BoxMesh { Size = new Vector3(Mathf.Abs(x1 - x0) + 0.2f, 0.05f, Mathf.Abs(z1 - z0) + 0.2f) },
-            Position = new Vector3(cx, 0.03f, cz), MaterialOverride = Mat(Gold),
+            Position = new Vector3(cx, 0.03f, cz),
+            MaterialOverride = Mat(Gold),
         });
     }
 
@@ -163,8 +168,11 @@ public static class MusterYard
     static void Label(Node parent, string text, Vector3 at, int size, Color? col = null) =>
         parent.AddChild(new Label3D
         {
-            Text = text, FontSize = size, OutlineSize = 10,
-            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, Position = at,
+            Text = text,
+            FontSize = size,
+            OutlineSize = 10,
+            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+            Position = at,
             Modulate = col ?? new Color(1f, 0.95f, 0.8f),
         });
 
@@ -255,7 +263,8 @@ public static class MusterYard
             s.AddChild(new MeshInstance3D
             {
                 Mesh = new BoxMesh { Size = new Vector3(0.08f, 0.02f, L) },
-                Position = new Vector3(x, 0.03f, 13f), MaterialOverride = Mat(Colors.White),
+                Position = new Vector3(x, 0.03f, 13f),
+                MaterialOverride = Mat(Colors.White),
             });
             if (k % 10 == 0) Label(s, $"{k}", new Vector3(x, 0.5f, 14.2f), 20);
         }
@@ -339,8 +348,10 @@ public static class MusterYard
         {
             p.AddChild(new MeshInstance3D
             {
-                Name = name, Mesh = new CylinderMesh { TopRadius = r, BottomRadius = r, Height = 0.04f },
-                Position = new Vector3(cx, 0.03f, cz), MaterialOverride = Mat(new Color(col.R, col.G, col.B, 0.35f)),
+                Name = name,
+                Mesh = new CylinderMesh { TopRadius = r, BottomRadius = r, Height = 0.04f },
+                Position = new Vector3(cx, 0.03f, cz),
+                MaterialOverride = Mat(new Color(col.R, col.G, col.B, 0.35f)),
             });
             Label(p, name, new Vector3(cx, 0.8f, cz), 22);
         }
@@ -362,7 +373,8 @@ public static class MusterYard
         Label(a, "mud", new Vector3(26f, 0.8f, -45f), 22);
         a.AddChild(new MeshInstance3D
         {
-            Name = "WetPad", Mesh = new BoxMesh { Size = new Vector3(4f, 0.04f, 4f) },
+            Name = "WetPad",
+            Mesh = new BoxMesh { Size = new Vector3(4f, 0.04f, 4f) },
             Position = new Vector3(34f, 0.02f, -45f),
             MaterialOverride = Mat(new Color(0.24f, 0.43f, 0.75f, 0.7f)),
         });

@@ -371,7 +371,7 @@ public partial class RemirisHud : CanvasLayer
         SetBar(_emb, _embV, em.Active ? em.Remaining : 0f, Mathf.Max(0.01f, em.Duration),
             em.Active ? (DebugSettings.InfiniteEmbodied ? "infinite" : $"{em.Remaining:0.0}s / {em.Duration:0}s") : $"F: {LiveTuning.EmbodiedEnergyCost:0} energy");
         ((StyleBoxFlat)_emb.GetThemeStylebox("fill")).BgColor = em.Active ? em.AuraColor : PolarityVisuals.SealGold;
- _embName.Text = em.Active ? $"EMBODIED {em.BuffName}{(em.Overlapping ? $"  + {Elements.Name(em.Previous)} fading {em.OverlapRemaining:0.0}s" : "")}{(em.Lingering ? "  (fading)" : "")}: {em.BuffSummary}" : $"Embodied ready: {Elements.Name(c.Selected)} - {ElementAbilities.EmbodiedOf(c.Selected)?.Name}";
+        _embName.Text = em.Active ? $"EMBODIED {em.BuffName}{(em.Overlapping ? $"  + {Elements.Name(em.Previous)} fading {em.OverlapRemaining:0.0}s" : "")}{(em.Lingering ? "  (fading)" : "")}: {em.BuffSummary}" : $"Embodied ready: {Elements.Name(c.Selected)} - {ElementAbilities.EmbodiedOf(c.Selected)?.Name}";
         _embName.Modulate = em.Active ? em.AuraColor.Lightened(0.3f) : new Color(0.75f, 0.75f, 0.75f);
 
         var bt = _p.Temperature;
@@ -763,8 +763,10 @@ public partial class RemirisHud : CanvasLayer
             if (_card.Visible) { _cardTitle.Text = pd.CardTitle; _cardBody.Text = pd.CardBody; }
             _cardTitle.Modulate = pd.CardTitle switch
             {
-                "GAME OVER" => new Color(1f, 0.35f, 0.3f), "GRABBED!" => new Color(1f, 0.55f, 0.2f),
-                "YOU REACHED SAFETY AT THE CITADEL SPINE" or "BROKE FREE!" or "CHECKPOINT" => new Color(0.55f, 1f, 0.7f), _ => new Color(1f, 0.88f, 0.6f),
+                "GAME OVER" => new Color(1f, 0.35f, 0.3f),
+                "GRABBED!" => new Color(1f, 0.55f, 0.2f),
+                "YOU REACHED SAFETY AT THE CITADEL SPINE" or "BROKE FREE!" or "CHECKPOINT" => new Color(0.55f, 1f, 0.7f),
+                _ => new Color(1f, 0.88f, 0.6f),
             };
         }
         else { _card.Visible = false; _lastHits = -1; }

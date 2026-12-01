@@ -11,8 +11,12 @@ public readonly record struct MaterialProfile(
 {
     public float Mul(Polarity p) => p switch
     {
-        Polarity.Kinetic => Kinetic, Polarity.Thermal => Thermal, Polarity.Electrostatic => Electrostatic,
-        Polarity.Gravitational => Gravitational, Polarity.Luminous => Luminous, _ => Resonant,
+        Polarity.Kinetic => Kinetic,
+        Polarity.Thermal => Thermal,
+        Polarity.Electrostatic => Electrostatic,
+        Polarity.Gravitational => Gravitational,
+        Polarity.Luminous => Luminous,
+        _ => Resonant,
     };
 }
 
