@@ -146,8 +146,14 @@ public static class Skills
     }
     public static string SkillForPower(Polarity p) => p switch
     {
-        Polarity.Thermal => "ignite", Polarity.Kinetic => "frost", Polarity.Electrostatic => "shock", Polarity.Luminous => "mend",
-        Polarity.Gravitational => "well", Polarity.Resonant => "repel", Polarity.Aqua => "douse", _ => null,
+        Polarity.Thermal => "ignite",
+        Polarity.Kinetic => "frost",
+        Polarity.Electrostatic => "shock",
+        Polarity.Luminous => "mend",
+        Polarity.Gravitational => "well",
+        Polarity.Resonant => "repel",
+        Polarity.Aqua => "douse",
+        _ => null,
     };
 
     /// <summary>Push skill levels into the v5.7 weapon-efficiency hook. Unlearned Dual Wield = level 0 = the v5.7

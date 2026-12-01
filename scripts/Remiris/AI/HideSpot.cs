@@ -38,8 +38,12 @@ public partial class HideSpot : Node3D
         RevealedT = Mathf.Max(RevealedT, s);
         if (_revealRing == null)
         {
-            _revealRing = new MeshInstance3D { Mesh = new TorusMesh { InnerRadius = Radius - 0.08f, OuterRadius = Radius }, Position = new Vector3(0, 0.05f, 0),
-                MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(1f, 0.92f, 0.6f), EmissionEnabled = true, Emission = new Color(1f, 0.9f, 0.5f), EmissionEnergyMultiplier = 3f, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded } };
+            _revealRing = new MeshInstance3D
+            {
+                Mesh = new TorusMesh { InnerRadius = Radius - 0.08f, OuterRadius = Radius },
+                Position = new Vector3(0, 0.05f, 0),
+                MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(1f, 0.92f, 0.6f), EmissionEnabled = true, Emission = new Color(1f, 0.9f, 0.5f), EmissionEnergyMultiplier = 3f, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded }
+            };
             AddChild(_revealRing);
         }
         _revealRing.Visible = true;

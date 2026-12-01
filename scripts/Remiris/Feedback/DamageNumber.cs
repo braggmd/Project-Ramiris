@@ -18,10 +18,13 @@ public partial class DamageNumber : Label3D
         {
             Text = Mathf.RoundToInt(amount).ToString(),
             Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-            FontSize = heavy ? 64 : 46, OutlineSize = 10,
+            FontSize = heavy ? 64 : 46,
+            OutlineSize = 10,
             Modulate = heavy ? FeedbackCatalog.DamageHeavy : FeedbackCatalog.DamageNormal,
             OutlineModulate = new Color(Remiris.Shared.PolarityVisuals.Basalt, 0.9f),
-            NoDepthTest = true, TopLevel = true, PixelSize = 0.006f,
+            NoDepthTest = true,
+            TopLevel = true,
+            PixelSize = 0.006f,
         };
         world.AddChild(n);
         n.GlobalPosition = pos + new Vector3((float)GD.RandRange(-0.25, 0.25), 0, 0);
@@ -36,9 +39,15 @@ public partial class DamageNumber : Label3D
         if (!FeedbackSettings.DamageNumbers || world == null) return null;
         var n = new DamageNumber
         {
-            Text = text, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 46, OutlineSize = 10,
-            Modulate = color, OutlineModulate = new Color(Remiris.Shared.PolarityVisuals.Basalt, 0.9f),
-            NoDepthTest = true, TopLevel = true, PixelSize = 0.006f,
+            Text = text,
+            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+            FontSize = 46,
+            OutlineSize = 10,
+            Modulate = color,
+            OutlineModulate = new Color(Remiris.Shared.PolarityVisuals.Basalt, 0.9f),
+            NoDepthTest = true,
+            TopLevel = true,
+            PixelSize = 0.006f,
         };
         world.AddChild(n);
         n.GlobalPosition = pos;

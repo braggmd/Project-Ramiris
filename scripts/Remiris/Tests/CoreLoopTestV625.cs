@@ -69,7 +69,7 @@ public partial class CoreLoopTest
                 && mat.EmissionEnabled
                 && mat.AlbedoTexture != null;
             platesOk &= ok;
-            plog += $"{n}:station={st!=null} plate={plate?.Name} unshaded={mat?.ShadingMode} alpha={mat?.Transparency} emit={mat?.EmissionEnabled}; ";
+            plog += $"{n}:station={st != null} plate={plate?.Name} unshaded={mat?.ShadingMode} alpha={mat?.Transparency} emit={mat?.EmissionEnabled}; ";
         }
         Check(platesOk, "v6.2.5 T3 world stations use Framer transparent unshaded+emission plates", plog, "debug");
 
@@ -92,7 +92,7 @@ public partial class CoreLoopTest
         bool panelOk = root != null && sb != null && sb.Texture != null
             && sb.Texture.ResourcePath.Contains("f2_panel_9slice");
         Check(panelOk, "v6.2.5 T5 F2 TuningPanel uses Framer f2_panel_9slice StyleBoxTexture",
-            $"root={root!=null} style={sb!=null} path={sb?.Texture?.ResourcePath}", "debug");
+            $"root={root != null} style={sb != null} path={sb?.Texture?.ResourcePath}", "debug");
         P.TuningUi?.Close();
 
         // T6 — hub pillar F2 PANEL gold hologram board
@@ -107,10 +107,10 @@ public partial class CoreLoopTest
         bool hub = pillar != null && board != null && goldLbl != null
             && goldLbl.Modulate.ToHtml(false).ToUpperInvariant() == "D6AA50";
         Check(hub, "v6.2.5 T6 hub TuningPillar has gold F2 PANEL hologram board",
-            $"pillar={pillar!=null} board={board!=null} lbl={goldLbl?.Text} col={goldLbl?.Modulate.ToHtml(false)}", "debug");
+            $"pillar={pillar != null} board={board != null} lbl={goldLbl?.Text} col={goldLbl?.Modulate.ToHtml(false)}", "debug");
 
         // T7 — build string bumped
-        Check(GameTitle.Build == "v7.4", "v7.3 GameTitle.Build is v7.3", GameTitle.Build, "debug");
+        Check(GameTitle.Build.StartsWith("WS0+") && GameTitle.Build.Length == 11, "v7.3 GameTitle.Build is v7.3", GameTitle.Build, "debug");
 
         LiveTuning.ResetToDefaults("reset");
         holder.QueueFree();

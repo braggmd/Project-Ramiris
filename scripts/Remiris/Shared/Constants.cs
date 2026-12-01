@@ -379,6 +379,11 @@ public static class Constants
     public const float BurnDamagePerSecond = 5f;       // PROTOTYPE DOT on hosts with a HealthComponent
     public const float BurnSpreadRadius = 1.2f;        // PROTOTYPE: "Spread on burn ticks" (BUILD_CONTEXT §7)
     public const float StatusTickInterval = 1f;        // PROTOTYPE
+    public const float PyreDirectShare = 0.40f;        // PROTOTYPE. Direct portion of a burning hit.
+    public const float PyreBurnShare = 0.60f;          // PROTOTYPE. Burn portion, dealt over the burn duration.
+    public const int BurnMaxStacks = 3;                // PROTOTYPE. A new hit adds one and refreshes the timer.
+    public const float CharredCooldown = 4f;           // PROTOTYPE s. Re-ignite wait. Not a permanent cap.
+    public const float ScorchRatio = 0.50f;            // PROTOTYPE. Non-flammable Scorch DPS over burn DPS.
 
     // Electrostatic ("Load, spark, walk it down wet metal")
     public const int ChargeMaxStacks = 3;              // PROTOTYPE
@@ -541,6 +546,13 @@ public static class Constants
     public const float HudRefHeight = 900f;           // PROTOTYPE px: HUD scale 1 at the 1600×900 design height
     public const float HudScaleMin = 0.62f;           // PROTOTYPE
     public const float HudScaleMax = 1.85f;           // PROTOTYPE
+    public const float HudSplitScaleFloor = 0.5f;     // PROTOTYPE. Short-side scale floor while a viewport is split.
+    public const float HudSplitHeight = 500f;         // PROTOTYPE px. Shorter than this counts as a split viewport.
+    public const float HudSplitWidth = 1000f;         // PROTOTYPE px. Narrower than this counts as a split viewport.
+    public const float HudSplitCardFraction = 0.15f;  // PROTOTYPE. Bottom cards stay under this share of the height.
+    public const float HudSplitRowPx = 14f;           // PROTOTYPE. Unscaled height of one thin vitals row.
+    public const float HudSplitMarginPx = 8f;         // PROTOTYPE. Vertical padding of the thin vitals block.
+    public const float HudSplitSepPx = 2f;            // PROTOTYPE. Gap between the three thin bars.
     public const float DisplayConfirmSeconds = 12f;   // PROTOTYPE s before an unconfirmed display change reverts
     public const float InputDeviceQuiet = 0.45f;      // PROTOTYPE s: ignore the other device's noisy look/stick after a switch
     // v6.2.11 kept the frame count so older tests can wait past the window at 60 fps.
@@ -704,6 +716,7 @@ public static class Constants
     public const float VoltGazePull = 1f;            // PROTOTYPE s. Faint pull starts.
     public const float VoltGazeCapture = 2f;         // PROTOTYPE s. The object is stored over the shoulder.
     public const float VoltPullSpeed = 4f;           // PROTOTYPE m/s.
+    public const float VoltHoldGap = 0.15f;          // PROTOTYPE m. Stand-off past the capsule and the piece.
     public const float VoltCaptureLife = 12f;        // PROTOTYPE s. Stored metal drops if it is not fired.
     public const float VoltCaptureMax = 3f;          // PROTOTYPE pieces.
     public const float VoltDetectorRange = 18f;      // PROTOTYPE m.
@@ -717,6 +730,36 @@ public static class Constants
     public const float ThrumPulsePush = 8f;
     public const float ThrumShockPush = 16f;
     public const float ThrumShockDamage = 10f;
+
+    public const float FeelGap = 3f;                 // PROTOTYPE [GUESS] m. Sprint jump across the first beat.
+    public const float FeelRail = 1f;                // PROTOTYPE [GUESS] m. Waist-high rail for the run-up vault.
+    public const float FeelLedge = 1.5f;             // PROTOTYPE [GUESS] m. Chest-high mantle. Under the 1.63 m reach.
+    public const float FeelBeam = 1.5f;              // PROTOTYPE [GUESS] m. Underside of the duck beam. Between crouch and stand.
+    public const float FeelWallLedge = 2f;           // PROTOTYPE [GUESS] m. Wall-run shelf. Inside the 2.5 m catch.
+    public const float FeelDrop = 2.5f;              // PROTOTYPE [GUESS] m. Drop into the dummy pit.
+
+    public const float BreakBayOffset = 14f;        // PROTOTYPE m. Side bay, +X from the dummy, off the locked course line.
+    public const float BreakTelegraph = 0.75f;      // PROTOTYPE s. Dust before a span with no supports falls. Inside 0.5–1.0.
+    public const float BreakCrack = 0.35f;          // PROTOTYPE s. Crack and dust, then the pillar crumbles. Inside 0.3–0.4. Not a dodge window.
+    public const float BreakSpanSettle = 0f;       // PROTOTYPE m. One support left. 0 = the span stays level. Not locked.
+    public const float BreakSpanLean = 0f;         // PROTOTYPE rad. One support left. 0 = no lean. Not locked.
+    public const float BreakSag = 0.35f;            // PROTOTYPE m. Both supports gone: the warning drop before the span falls.
+    public const float BreakTelegraphSag = 0.2f;    // PROTOTYPE m. Extra drop during that warning.
+    public const int BreakShardCap = 12;            // PROTOTYPE live colliding shards. Sleep or skip the rest. Do not raise this to save frame time.
+    public const float BreakPlayerCrush = 25f;      // PROTOTYPE. Moderate. A crush never spends the last HP.
+    public const float BreakCrushStagger = 0.6f;    // PROTOTYPE s. Knockdown.
+    public const float BreakCrushLight = 8f;        // PROTOTYPE
+    public const float BreakCrushMedium = 25f;      // PROTOTYPE. Knockdown, not a kill.
+    public const float BreakCrushHeavy = 80f;       // PROTOTYPE. Likely kill on a dummy or crate.
+    public const float BreakNoiseRadius = 18f;      // PROTOTYPE m. Loud collapse. Enemies already hear WorldNoise.
+    public const float BreakThrownHeavyDamage = 20f;// PROTOTYPE. A festival rock is 5, so a rock does not break a prop.
+    public const int BreakCrateShards = 8;          // PROTOTYPE prepared pieces on the swap-break crate. Cut these before pillar slots.
+    public const int BreakPillarReserve = 4;        // PROTOTYPE live slots held for pillar rubble. Not a locked piece count.
+    public const int BreakPillarShards = 3;         // PROTOTYPE pieces asked for when a pillar crumbles. Not a locked count.
+    public const float BreakStump = 0.5f;           // PROTOTYPE m. Static remnant. Inside 0.4–0.6, under the 1 m rail.
+    public const float BreakRubble = 0.44f;         // PROTOTYPE m. Colliding piece. At least one 0.22 m tell cell.
+    public const float BreakSettleSpeed = 0.22f;    // PROTOTYPE m/s. Supported on the pad and slower than this, a piece freezes.
+    public const float BreakSettleGap = 0.2f;       // PROTOTYPE m. Support ray. Longer than this is still in the air.
 
     public const int SessionLogMaxBytes = 4000000;   // PROTOTYPE. One log part, then the next file.
     public const int SessionLogMaxParts = 4;         // PROTOTYPE. After this the log writes one capped line and stops.

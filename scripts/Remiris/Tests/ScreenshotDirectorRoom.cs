@@ -933,6 +933,223 @@ public partial class ScreenshotDirector
         Input.ActionRelease(InputActions.HandRight);
     }
 
+    async Task StageAShots()
+    {
+        Engine.PhysicsTicksPerSecond = 60;
+        Engine.MaxPhysicsStepsPerFrame = 1;
+        DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
+        DisplayServer.WindowSetSize(new Vector2I(1280, 720));
+        GetWindow().Size = new Vector2I(1280, 720);
+        _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
+        AddChild(_main);
+        P = _main.GetNode<PlayerController>("Player");
+        P.HelpVisible = false;
+        await Frames(6);
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.LeftHand);
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.RightHand);
+        DebugSettings.UnlimitedPowers = true;
+        P.Caster.AbortCast();
+        P.Caster.SetHands(Polarity.Electrostatic, Polarity.Electrostatic);
+        var feet = new Vector3(0f, 0.05f, -40f);
+        P.Movement.Teleport(feet, 0f);
+        var mat = new StandardMaterial3D { AlbedoColor = new Color(0.72f, 0.75f, 0.8f), Metallic = 0.95f, Roughness = 0.25f };
+        var body = new RigidBody3D { Name = "HoldShot", Mass = 4f, Position = feet + new Vector3(0f, 0.4f, 3f) };
+        body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(0.55f, 0.55f, 0.55f) } });
+        body.AddChild(new MeshInstance3D { Name = "Crate", Mesh = new BoxMesh { Size = new Vector3(0.55f, 0.55f, 0.55f) }, MaterialOverride = mat });
+        _main.AddChild(body);
+        Magnetic.Mark(body);
+        var cam = new Camera3D { Current = true };
+        _main.AddChild(cam);
+        Input.ActionPress(InputActions.HandLeft);
+        Input.ActionPress(InputActions.HandRight);
+        int got = 0;
+        while (P.Caster.CapturedCount < 1 && got++ < 360)
+        {
+            P.AimAt(body.GlobalPosition + Vector3.Up * 0.2f);
+            await Frames(1);
+        }
+        await Frames(6);
+        cam.GlobalPosition = feet + new Vector3(-2.6f, 1.45f, 0.6f);
+        cam.LookAt(feet + new Vector3(-0.45f, 1.1f, 0.15f), Vector3.Up);
+        foreach (var child in P.Hud.GetChildren())
+            if (child is CanvasItem item) item.Visible = false;
+        DirAccess.MakeDirRecursiveAbsolute("/opt/cursor/artifacts");
+        await Frames(2);
+        SaveShot("v74_magnet_hold.png");
+        foreach (var child in P.Hud.GetChildren())
+            if (child is CanvasItem item) item.Visible = true;
+        Input.ActionRelease(InputActions.HandLeft);
+        Input.ActionRelease(InputActions.HandRight);
+        P.Caster.ReleaseShoulder();
+        P.Caster.AbortCast();
+
+        P.Caster.SetHands(Polarity.Thermal, Polarity.Thermal);
+        var stone = GD.Load<PackedScene>("res://scenes/dummy.tscn").Instantiate<TrainingDummy>();
+        stone.Name = "ScorchShot";
+        stone.Freeze = true;
+        _main.AddChild(stone);
+        stone.GlobalPosition = feet + new Vector3(0f, 0f, 3.2f);
+        await Frames(2);
+        var host = StatusHost.FindOn(stone);
+        host.Material = MaterialKind.Stone;
+        for (int i = 0; i < 3; i++) host.Apply(StatusIds.HeatWrite, 1);
+        await Frames(3);
+        cam.GlobalPosition = stone.GlobalPosition + new Vector3(2.2f, 1.6f, 2.4f);
+        cam.LookAt(stone.GlobalPosition + Vector3.Up * 1.1f, Vector3.Up);
+        await Frames(2);
+        SaveShot("v74_pyre_scorch.png");
+        GD.Print($"[stage-a] held={body.GlobalPosition} player={P.GlobalPosition} scorch={host.Stacks(StatusIds.Scorch)} burn={host.Has(StatusIds.Burn)}");
+    }
+
+    async Task Ws0bShots()
+    {
+        Engine.PhysicsTicksPerSecond = 60;
+        Engine.MaxPhysicsStepsPerFrame = 1;
+        DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
+        DisplayServer.WindowSetSize(new Vector2I(1280, 720));
+        GetWindow().Size = new Vector2I(1280, 720);
+        _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
+        AddChild(_main);
+        P = _main.GetNode<PlayerController>("Player");
+        P.HelpVisible = false;
+        GameTitle.Refresh();
+        await Frames(6);
+        var door = DayOneDoor.Spawn(_main, P.GlobalPosition + new Vector3(3f, 0f, 2f));
+        var world = _main.GetNodeOrNull<WorldEnvironment>("WorldEnvironment");
+        var env = world?.Environment;
+        var oldTone = env?.TonemapMode ?? Environment.ToneMapper.Linear;
+        float oldExp = env?.TonemapExposure ?? 1f;
+        bool oldSsao = env?.SsaoEnabled ?? false;
+        if (env != null)
+        {
+            env.TonemapMode = Environment.ToneMapper.Linear;
+            env.TonemapExposure = 1f;
+            env.SsaoEnabled = false;
+        }
+        DirAccess.MakeDirRecursiveAbsolute("/opt/cursor/artifacts");
+        var shot = new Camera3D { Name = "Ws0bShot", Current = true, Fov = 42f, Far = 250f };
+        _main.AddChild(shot);
+        P.Hud.LeftPanelVisible = false;
+        door.GlobalPosition += Vector3.Up * 1.4f;
+        door.SetHighlight(true);
+        shot.Fov = 40f;
+        shot.GlobalPosition = door.GlobalPosition + new Vector3(0f, 0.15f, 4.4f);
+        shot.LookAt(door.GlobalPosition, Vector3.Up);
+        await Frames(3);
+        SaveShot("ws0b_door_front.png");
+        shot.GlobalPosition = door.GlobalPosition + new Vector3(2.4f, 1.15f, 3.4f);
+        shot.LookAt(door.GlobalPosition + Vector3.Up * 0.15f, Vector3.Up);
+        await Frames(2);
+        SaveShot("ws0b_door_three_quarter.png");
+        SaveShot("ws0b_door_outline.png");
+        shot.Current = false;
+        P.Cam.Camera.MakeCurrent();
+        P.Hud.LeftPanelVisible = true;
+        door.Card.Open();
+        await Frames(2);
+        SaveShot("ws0b_door_card.png");
+        door.Card.Confirm();
+        await Frames(6);
+        var yard = FeelYard.Live;
+        P.Hud.LeftPanelVisible = false;
+        shot.Current = true;
+        void Aim(Vector3 from, Vector3 look, float fov)
+        {
+            shot.Fov = fov;
+            shot.GlobalPosition = from;
+            shot.LookAt(look, Vector3.Up);
+        }
+        var start = yard.Starts[0];
+        var dummyAt = yard.Dummy.GlobalPosition;
+        var mid = new Vector3(100f, start.Y + 1f, (start.Z + dummyAt.Z) * 0.5f);
+        yard.PlaceMannequin(start + new Vector3(-1.2f, 0f, 0.7f));
+        Aim(mid + new Vector3(-26f, 26f, -4f), mid, 50f);
+        await Frames(3);
+        SaveShot("ws0b_course.png");
+        GD.Print($"[ws0b] overview cam={shot.GlobalPosition} look={mid} playerCam={P.Cam.Camera.GlobalPosition} panel={P.Hud.LeftPanelVisible}");
+
+        void Stand(int startIndex, Vector3 nudge)
+        {
+            yard.PlaceMannequin(yard.Starts[startIndex] + nudge);
+        }
+        Stand(0, new Vector3(0.15f, 0f, 0.15f));
+        Aim(start + new Vector3(-6.5f, 2.2f, 3.6f), start + new Vector3(-0.6f, 1.2f, 0.8f), 42f);
+        await Frames(2);
+        SaveShot("ws0b_beat_0.png");
+        Stand(0, new Vector3(-0.85f, 0f, 0.15f));
+        var pit = yard.GetNode<Node3D>("Pit1");
+        Aim(pit.GlobalPosition + new Vector3(-7.5f, 3.4f, -2.2f), pit.GlobalPosition + new Vector3(0f, 1.1f, 0f), 38f);
+        await Frames(2);
+        SaveShot("ws0b_beat_1.png");
+        Stand(2, new Vector3(-0.9f, 0f, -0.4f));
+        Aim(yard.GetNode<Node3D>("Rail").GlobalPosition + new Vector3(-7f, 2.4f, -2.4f), yard.GetNode<Node3D>("Rail").GlobalPosition + Vector3.Up * 0.4f, 36f);
+        await Frames(2);
+        SaveShot("ws0b_beat_2.png");
+        Stand(3, new Vector3(-0.9f, 0f, -0.3f));
+        Aim(yard.GetNode<Node3D>("Ledge").GlobalPosition + new Vector3(-7.2f, 2.2f, -2.6f), yard.GetNode<Node3D>("Ledge").GlobalPosition + new Vector3(0f, 0.5f, -0.3f), 36f);
+        await Frames(2);
+        SaveShot("ws0b_beat_3.png");
+        Stand(4, new Vector3(-0.9f, 0f, -0.2f));
+        Aim(yard.GetNode<Node3D>("Beam").GlobalPosition + new Vector3(-7f, 2.2f, -2.2f), yard.GetNode<Node3D>("Beam").GlobalPosition, 36f);
+        await Frames(2);
+        SaveShot("ws0b_beat_4.png");
+        Stand(5, new Vector3(-0.7f, 0f, 0.2f));
+        Aim(yard.GetNode<Node3D>("RunWall").GlobalPosition + new Vector3(-7.4f, 1.8f, -2.4f), yard.GetNode<Node3D>("RunWall").GlobalPosition + new Vector3(-0.3f, 0.2f, -0.6f), 34f);
+        await Frames(2);
+        SaveShot("ws0b_beat_5.png");
+        Stand(6, new Vector3(-0.9f, 0f, -1.2f));
+        var pitFloor = yard.GetNode<Node3D>("PitFloor");
+        Aim(pitFloor.GlobalPosition + new Vector3(-9f, 7.5f, -8f), pitFloor.GlobalPosition + new Vector3(0f, 2.4f, -1.5f), 46f);
+        await Frames(2);
+        SaveShot("ws0b_beat_6.png");
+        yard.PlaceMannequin(dummyAt + new Vector3(-1.3f, 0f, -0.8f));
+        Aim(dummyAt + new Vector3(-4.2f, 2.2f, -3.6f), dummyAt + Vector3.Up * 1.05f, 34f);
+        await Frames(2);
+        SaveShot("ws0b_beat_7.png");
+        P.Hud.LeftPanelVisible = true;
+        GameTitle.Refresh();
+        Aim(start + new Vector3(-9f, 5.5f, -3f), start + new Vector3(1f, 1.2f, 8f), 48f);
+        await Frames(3);
+        SaveShot("ws0b_yard_1280x720.png");
+        GD.Print($"[ws0b] 1280x720 split={P.Hud.SplitLayout} scale={P.Hud.HudScale:0.00} debug={P.Hud.DebugLinesVisible} title={P.Hud.TitleText} build={GameTitle.Build}");
+        DisplayServer.WindowSetSize(new Vector2I(640, 720));
+        GetWindow().Size = new Vector2I(640, 720);
+        await Frames(4);
+        SaveShot("ws0b_yard_640x720.png");
+        GD.Print($"[ws0b] 640x720 view={GetViewport().GetVisibleRect().Size} split={P.Hud.SplitLayout} scale={P.Hud.HudScale:0.00} vitals={P.Hud.VitalsOnScreenFraction:0.00} cards={P.Hud.CardsOnScreenFraction:0.00} debug={P.Hud.DebugLinesVisible}");
+        DisplayServer.WindowSetSize(new Vector2I(1280, 360));
+        GetWindow().Size = new Vector2I(1280, 360);
+        await Frames(4);
+        SaveShot("ws0b_yard_1280x360.png");
+        GD.Print($"[ws0b] 1280x360 view={GetViewport().GetVisibleRect().Size} split={P.Hud.SplitLayout} scale={P.Hud.HudScale:0.00} vitals={P.Hud.VitalsOnScreenFraction:0.00} cards={P.Hud.CardsOnScreenFraction:0.00} debug={P.Hud.DebugLinesVisible} build={GameTitle.Build}");
+        if (env != null)
+        {
+            env.TonemapMode = oldTone;
+            env.TonemapExposure = oldExp;
+            env.SsaoEnabled = oldSsao;
+        }
+    }
+
+    async Task Ws0Shots()
+    {
+        Engine.PhysicsTicksPerSecond = 60;
+        Engine.MaxPhysicsStepsPerFrame = 1;
+        DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
+        DisplayServer.WindowSetSize(new Vector2I(1280, 720));
+        GetWindow().Size = new Vector2I(1280, 720);
+        _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
+        AddChild(_main);
+        P = _main.GetNode<PlayerController>("Player");
+        P.HelpVisible = false;
+        await Frames(8);
+        DirAccess.MakeDirRecursiveAbsolute("/opt/cursor/artifacts");
+        SaveShot("ws0_build_stamp.png");
+        P.DebugUi.Toggle();
+        await Frames(3);
+        SaveShot("ws0_f2_players.png");
+        GD.Print($"[ws0] build={GameTitle.Build} hud={P.Hud.TitleText.Replace("\n", " | ")} open={P.DebugUi.IsOpen} swap={P.DebugUi.Buttons["coop_swap"].Text}");
+    }
+
     void SaveShot(string name)
     {
         RenderingServer.ForceDraw();

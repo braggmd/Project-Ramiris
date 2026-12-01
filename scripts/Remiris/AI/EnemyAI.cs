@@ -117,9 +117,13 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         if (def.IsThrall) BuildThrallBody(def);
         else
         {
-            var body = new MeshInstance3D { Mesh = def.Height < 1.5f
+            var body = new MeshInstance3D
+            {
+                Mesh = def.Height < 1.5f
                 ? new BoxMesh { Size = new Vector3(def.Radius * 1.7f, def.Height * 0.8f, def.Radius * 3.2f) }
-                : new CapsuleMesh { Radius = def.Radius, Height = def.Height }, MaterialOverride = _mat };
+                : new CapsuleMesh { Radius = def.Radius, Height = def.Height },
+                MaterialOverride = _mat
+            };
             body.Position = Vector3.Up * def.Height * 0.5f;
             AddChild(body);
             var head = new MeshInstance3D { Mesh = new SphereMesh { Radius = def.Radius * 0.6f, Height = def.Radius * 1.2f }, MaterialOverride = _mat };
@@ -136,16 +140,25 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
             {   // hood + a small hand lantern (the cult's low ranks)
                 var hood = new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.02f, BottomRadius = 0.26f, Height = 0.45f }, MaterialOverride = _mat };
                 hood.Position = new Vector3(0, def.Height + 0.08f, 0); AddChild(hood);
-                var lantern = new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.09f, Height = 0.18f },
-                    MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(1f, 0.7f, 0.3f), EmissionEnabled = true, Emission = new Color(1f, 0.6f, 0.2f), EmissionEnergyMultiplier = 3f } };
+                var lantern = new MeshInstance3D
+                {
+                    Mesh = new SphereMesh { Radius = 0.09f, Height = 0.18f },
+                    MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(1f, 0.7f, 0.3f), EmissionEnabled = true, Emission = new Color(1f, 0.6f, 0.2f), EmissionEnergyMultiplier = 3f }
+                };
                 lantern.Position = new Vector3(0.42f, 0.95f, -0.2f); AddChild(lantern);
             }
         }
         _claw = new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.14f, 0.14f, 0.9f) }, MaterialOverride = _mat };
         _claw.Position = new Vector3(def.Radius + 0.1f, def.Height * 0.6f, -0.3f);
         AddChild(_claw);
-        _coneMat = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
-            AlbedoColor = new Color(1f, 0.85f, 0.3f, 0.10f), CullMode = BaseMaterial3D.CullModeEnum.Disabled, NoDepthTest = false };
+        _coneMat = new StandardMaterial3D
+        {
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+            AlbedoColor = new Color(1f, 0.85f, 0.3f, 0.10f),
+            CullMode = BaseMaterial3D.CullModeEnum.Disabled,
+            NoDepthTest = false
+        };
         _cone = new MeshInstance3D { Name = "SightCone", Mesh = BuildCone(def), MaterialOverride = _coneMat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Visible = false };
         _cone.Position = Vector3.Up * 0.07f;
         AddChild(_cone);
@@ -163,7 +176,11 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     public enum ThrallKind { None, Basic, Warden, PackHunter, Hulk }
     public ThrallKind Kind => Def.Id switch
     {
-        "thrall" => ThrallKind.Basic, "thrall_warden" => ThrallKind.Warden, "thrall_pack" => ThrallKind.PackHunter, "thrall_hulk" => ThrallKind.Hulk, _ => ThrallKind.None,
+        "thrall" => ThrallKind.Basic,
+        "thrall_warden" => ThrallKind.Warden,
+        "thrall_pack" => ThrallKind.PackHunter,
+        "thrall_hulk" => ThrallKind.Hulk,
+        _ => ThrallKind.None,
     };
     /// <summary>Warden: times it was provoked by the kid inside its provoke radius (10 m sprinting, 4 m otherwise).</summary>
     public int Provoked { get; private set; }
@@ -256,8 +273,12 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
             }
             if (kind == ThrallKind.Warden)
             {   // placeholder sword / spear: a stick carried at the side, levelled forward when it charges
-                var spear = new MeshInstance3D { Name = "Spear", Mesh = new BoxMesh { Size = new Vector3(0.06f, 0.06f, 2.1f) },
-                    MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.45f, 0.36f, 0.25f), Roughness = 0.8f } };
+                var spear = new MeshInstance3D
+                {
+                    Name = "Spear",
+                    Mesh = new BoxMesh { Size = new Vector3(0.06f, 0.06f, 2.1f) },
+                    MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.45f, 0.36f, 0.25f), Roughness = 0.8f }
+                };
                 spear.Position = four ? new Vector3(0.38f, yFour + 0.15f, -0.6f) : new Vector3(0.42f, 1.05f, -0.1f);
                 spear.Rotation = four ? Vector3.Zero : new Vector3(Mathf.Pi / 2f - 0.12f, 0, 0);
                 root.AddChild(spear);
@@ -413,9 +434,23 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         return st.Commit();
     }
 
+    /// <summary>Nearest registered player, or the single player in the group when the roster is empty.</summary>
+    public IStealthTarget ChooseTarget()
+    {
+        var near = Remiris.Coop.PlayableRoster.Nearest(GlobalPosition);
+        if (near != null) return near;
+        return GetTree()?.GetFirstNodeInGroup("player") as IStealthTarget;
+    }
+
     public override void _Ready()
     {
-        Health.OnDeath += _ => { Remiris.Audio.AiSfx.Play(Remiris.Audio.AiSfx.Archetype(this), "death"); Enter(AiState.Dead); };
+        Health.OnDeath += _ =>
+        {
+            Remiris.Audio.AiSfx.Play(Remiris.Audio.AiSfx.Archetype(this), "death");
+            if (Kind == ThrallKind.Warden) Morale.WardenDied(this);
+            Enter(AiState.Dead);
+        };
+        Morale.Of(this);
         Health.OnDamaged += (amt, _) => { if (amt > 0f && !Health.IsDead) Remiris.Audio.AiSfx.Play(Remiris.Audio.AiSfx.Archetype(this), "hurt"); };
         if (Kind == ThrallKind.Warden)
         {   // Defense stance takes reduced damage; taking damage drops it into Defense for a beat
@@ -424,7 +459,9 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         }
         Health.OnDamaged += (amt, src) =>
         {
-            if (State is AiState.Idle or AiState.Patrol or AiState.Suspicious or AiState.Search or AiState.GiveUp) { Target ??= GetTree().GetFirstNodeInGroup("player") as IStealthTarget; Sense.Awareness = 1f; if (Target != null) { Sense.LastKnown = Target.Body.GlobalPosition; Sense.HasLastKnown = true; } Enter(AiState.Chase); }
+            if (State is AiState.Idle or AiState.Patrol or AiState.Suspicious or AiState.Search or AiState.GiveUp) { Target ??= ChooseTarget(); Sense.Awareness = 1f; if (Target != null) { Sense.LastKnown = Target.Body.GlobalPosition; Sense.HasLastKnown = true; } Enter(AiState.Chase); }
+            float bonus = Remiris.World.FieldChemistry.ShatterFrozen(Host, amt);
+            if (bonus > 0f) Health.Damage(bonus, src);
             DamageNumberSafe(amt);
         };
         Host.OnStatusChanged += (h, id, added) =>
@@ -432,7 +469,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
             if (!added || State == AiState.Dead) return;
             if (id == StatusIds.Burn) React("burn", 0.45f);
         };
-        Target ??= GetTree().GetFirstNodeInGroup("player") as IStealthTarget;
+        Target ??= ChooseTarget();
         if (Loop.Count == 0) Loop.Add(GlobalPosition);
         _wp = 0;
         Enter(Def.IsThrall || Loop.Count > 1 ? AiState.Patrol : AiState.Idle);
@@ -453,12 +490,13 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         State = s; StateTime = 0f; Visited.Add(s);
         switch (s)
         {
-            case AiState.Search: _t = Def.SearchTime; _searchLook = 0f; _moveTarget = Sense.HasLastKnown ? Sense.LastKnown : GlobalPosition;
+            case AiState.Search:
+                _t = Def.SearchTime; _searchLook = 0f; _moveTarget = Sense.HasLastKnown ? Sense.LastKnown : GlobalPosition;
                 Sense.Awareness = Mathf.Max(Sense.Awareness, 0.5f); break;
             case AiState.Circle: _cooldown = _cooldown > 0f ? _cooldown : _rng.RandfRange(Def.CooldownMin, Def.CooldownMax) * 0.6f; _circleDir = _rng.Randf() < 0.5f ? -1 : 1; break;
             case AiState.Approach: _t = 2.0f; break;
             case AiState.Windup:
-                _t = Def.WindupTime; Windups++;
+                _t = Def.WindupTime * Remiris.World.FieldChemistry.WindupMult(Host); Windups++;
                 if (from != AiState.Windup && Kind == ThrallKind.PackHunter)
                     Remiris.Audio.AiSfx.Play("pack", "tell");
                 break;
@@ -507,6 +545,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     // ------------------------------------------------------------------ brain
     public override void _PhysicsProcess(double delta)
     {
+        Morale.Of(this).Pump((float)delta);
         if (Remiris.Shared.DebugSettings.AiOff)
         {
             _desired = Vector3.Zero;
@@ -632,26 +671,26 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
                 else if (Sense.Awareness >= Def.SuspiciousAt) Enter(AiState.Suspicious);
                 break;
             case AiState.Circle:
-            {
-                var tp = Target.Body.GlobalPosition; var to = Flat(tp - GlobalPosition); float r = to.Length();
-                FaceTo(tp, d);
-                var tangent = new Vector3(-to.Z, 0, to.X).Normalized() * _circleDir;
-                var radial = r > 0.01f ? to / r * (r - Def.CircleRadius) : Vector3.Zero;
-                _desired = (tangent * Def.CircleSpeed + radial * 2.0f).LimitLength(Def.ChaseSpeed) * sf;
-                _cooldown -= d;
-                if (Sense.SinceSeen > Def.LoseSightTime) Enter(AiState.Search);
-                else if (r > Def.EngageRange + 3f) Enter(AiState.Chase);
-                else if (_cooldown <= 0f) Enter(AiState.Approach);
-                break;
-            }
+                {
+                    var tp = Target.Body.GlobalPosition; var to = Flat(tp - GlobalPosition); float r = to.Length();
+                    FaceTo(tp, d);
+                    var tangent = new Vector3(-to.Z, 0, to.X).Normalized() * _circleDir;
+                    var radial = r > 0.01f ? to / r * (r - Def.CircleRadius) : Vector3.Zero;
+                    _desired = (tangent * Def.CircleSpeed + radial * 2.0f).LimitLength(Def.ChaseSpeed) * sf;
+                    _cooldown -= d;
+                    if (Sense.SinceSeen > Def.LoseSightTime) Enter(AiState.Search);
+                    else if (r > Def.EngageRange + 3f) Enter(AiState.Chase);
+                    else if (_cooldown <= 0f) Enter(AiState.Approach);
+                    break;
+                }
             case AiState.Approach:
-            {
-                var tp = Target.Body.GlobalPosition; float r = Flat(tp - GlobalPosition).Length();
-                MoveTo(tp, Def.ChaseSpeed * sf); _t -= d;
-                if (r <= Def.AttackReach) Enter(AiState.Windup);
-                else if (_t <= 0f) Enter(AiState.Circle);
-                break;
-            }
+                {
+                    var tp = Target.Body.GlobalPosition; float r = Flat(tp - GlobalPosition).Length();
+                    MoveTo(tp, Def.ChaseSpeed * sf); _t -= d;
+                    if (r <= Def.AttackReach) Enter(AiState.Windup);
+                    else if (_t <= 0f) Enter(AiState.Circle);
+                    break;
+                }
             case AiState.Windup:
                 FaceTo(Target.Body.GlobalPosition, d);
                 _t -= d * SpeedFactor;   // a rampaging Hulk still telegraphs at the readable pace
@@ -693,6 +732,8 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
 
     /// <summary>Screenshots: show a stance on a frozen Warden.</summary>
     public void DebugSetStance(WardenStance st) { Stance = st; UpdateLook(); }
+
+    public void SnapLeash() => Unleash();
 
     void Unleash()
     {   // its Warden is dead: the chain snaps and the Hulk rampages
@@ -974,8 +1015,15 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         _claw.Rotation = new Vector3(State == AiState.Windup ? -1.1f : State == AiState.Strike || GuardSwingT > 0f ? 0.9f : dropped, 0, 0);
         string icon = State switch
         {
-            AiState.Suspicious => "?", AiState.Search => "??", AiState.Chase => "!", AiState.GiveUp => "...",
-            AiState.Windup => "!!", AiState.Stunned => "~stunned~", AiState.Staggered => "*", AiState.Dead => "", _ => "",
+            AiState.Suspicious => "?",
+            AiState.Search => "??",
+            AiState.Chase => "!",
+            AiState.GiveUp => "...",
+            AiState.Windup => "!!",
+            AiState.Stunned => "~stunned~",
+            AiState.Staggered => "*",
+            AiState.Dead => "",
+            _ => "",
         };
         if (IsHandler && State == AiState.Chase) icon = "\"THERE!\"";
         _label.Text = State == AiState.Dead ? "" : $"{Def.Name}\n{icon} {State}  {Health.Current:0}";

@@ -14,8 +14,11 @@ public static class FeedbackCatalog
     /// <summary>Camera trauma per weapon class at 20 damage; scales linearly with damage (hit weight), capped at 1.</summary>
     public static readonly Dictionary<WeaponClass, float> MeleeTrauma = new()
     {
-        [WeaponClass.None] = 0.08f, [WeaponClass.Jab] = 0.10f, [WeaponClass.Pierce] = 0.16f,
-        [WeaponClass.Slash] = 0.22f, [WeaponClass.Blunt] = 0.38f,
+        [WeaponClass.None] = 0.08f,
+        [WeaponClass.Jab] = 0.10f,
+        [WeaponClass.Pierce] = 0.16f,
+        [WeaponClass.Slash] = 0.22f,
+        [WeaponClass.Blunt] = 0.38f,
     };
     public const float ReferenceDamage = 20f;
 
@@ -31,8 +34,13 @@ public static class FeedbackCatalog
     public const float CastTraumaBase = 0.05f, CastTraumaCharge = 0.15f;
     public static readonly Dictionary<Polarity, float> CastWeight = new()
     {
-        [Polarity.Kinetic] = 1.2f, [Polarity.Thermal] = 0.8f, [Polarity.Electrostatic] = 1.0f,
-        [Polarity.Gravitational] = 1.4f, [Polarity.Luminous] = 0.5f, [Polarity.Resonant] = 0.9f, [Polarity.Aqua] = 0.7f,
+        [Polarity.Kinetic] = 1.2f,
+        [Polarity.Thermal] = 0.8f,
+        [Polarity.Electrostatic] = 1.0f,
+        [Polarity.Gravitational] = 1.4f,
+        [Polarity.Luminous] = 0.5f,
+        [Polarity.Resonant] = 0.9f,
+        [Polarity.Aqua] = 0.7f,
     };
     public const float OverloadDumpTrauma = 0.85f;
     public const float PlayerHurtTrauma = 0.3f;

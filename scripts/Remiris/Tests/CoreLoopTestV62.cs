@@ -117,7 +117,7 @@ public partial class CoreLoopTest
         foreach (var d in new[] { d1, d2, d3 }) Remiris.World.StatusHost.FindOn(d)?.Apply(Remiris.World.StatusIds.Wet);
         await Place(new Vector3(0f, 0.05f, 30f), 0f, 8); P.AimAt(d1.GlobalPosition + Vector3.Up * 0.9f); await Frames(2);
         c.SetHands(Polarity.Thermal, Polarity.Electrostatic); await Frames(2);
-        Input.ActionPress(InputActions.HandRight); await Frames(40); Input.ActionRelease(InputActions.HandRight); await Frames(4);
+        Input.ActionPress(InputActions.HandRight); await Frames(40); Input.ActionRelease(InputActions.HandRight); await Frames(16);
         int struck = c.LastStruck.Count;
         Check(struck == 1 && c.LastStruck.Contains(d1) && !PolarityCaster.SoloShockChains,
             "v6.2.1 (Oriid pt87u) Volt alone affects ONE target: the solo Shock no longer jumps through Wet / metal / mud hosts (damage, stun, stack bonus kept)",

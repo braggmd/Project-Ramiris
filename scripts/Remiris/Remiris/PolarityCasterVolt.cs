@@ -65,8 +65,8 @@ public partial class PolarityCaster
         {
             _gazeTime += d;
             float grabAt = LiveTuning.Get("volt.gaze_capture", Constants.VoltGazeCapture);
-            if (_gazeTime >= pullAt && _gazeTime < grabAt) Nudge(_gaze, d);
-            if (_gazeTime >= grabAt && Capture(_gaze))
+            if (_gazeTime >= pullAt && !_gaze.Captured) Nudge(_gaze, d);
+            if (_gazeTime >= grabAt && NearHold(_gaze) && Capture(_gaze))
             {
                 _gaze = null;
                 _gazeTime = 0f;
@@ -119,16 +119,22 @@ public partial class PolarityCaster
         Detach(mark);
         var body = mark.Subject;
         if (body == null) return;
-        var to = _owner.GlobalPosition + Vector3.Up * 1.45f - body.GlobalPosition;
-        if (to.LengthSquared() < 0.05f) return;
+        float piece = PieceRadius(body);
+        var hold = HoldPoint(piece);
+        var to = hold - body.GlobalPosition;
+        if (to.LengthSquared() < 0.0004f) return;
         float speed = ScalePower(LiveTuning.Get("volt.pull_speed", Constants.VoltPullSpeed));
-        var dir = to.Normalized();
+        float step = speed * d;
+        var next = to.Length() <= step ? hold : body.GlobalPosition + to.Normalized() * step;
+        next = OutsideCapsule(next, piece);
+        next = StopShort(body, body.GlobalPosition, next, piece, mark.GearBody);
+        next = OutsideCapsule(next, piece);
         if (body is RigidBody3D rb && !rb.Freeze)
         {
             rb.Sleeping = false;
-            rb.LinearVelocity = dir * speed;
+            rb.LinearVelocity = (next - body.GlobalPosition) / Mathf.Max(d, 0.001f);
         }
-        else body.GlobalPosition += dir * speed * d;
+        else body.GlobalPosition = next;
     }
 
     bool Capture(Magnetic mark)
@@ -152,15 +158,96 @@ public partial class PolarityCaster
         }
         mark.Captured = true;
         mark.CapturedAge = 0f;
+        Compress(mark);
         _captured.Add(mark);
         return true;
+    }
+
+    Vector3 HoldPoint(float pieceRadius)
+    {
+        float gap = LiveTuning.Get("volt.hold_gap", Constants.VoltHoldGap);
+        float stand = Constants.CapsuleRadius + pieceRadius + gap;
+        return _owner.GlobalPosition + Vector3.Up * 1.15f + _owner.GlobalBasis.X * stand;
+    }
+
+    static float PieceRadius(Node3D body)
+    {
+        float r = 0.2f;
+        if (body == null) return r;
+        foreach (var child in body.GetChildren())
+            if (child is CollisionShape3D shape)
+            {
+                if (shape.Shape is SphereShape3D sphere) r = Mathf.Max(r, sphere.Radius);
+                else if (shape.Shape is BoxShape3D box) r = Mathf.Max(r, box.Size.Length() * 0.5f);
+            }
+        return r;
+    }
+
+    bool NearHold(Magnetic mark)
+    {
+        var body = mark?.Subject;
+        if (body == null) return false;
+        return body.GlobalPosition.DistanceTo(HoldPoint(PieceRadius(body))) <= 0.45f;
+    }
+
+    Vector3 OutsideCapsule(Vector3 next, float pieceRadius)
+    {
+        float gap = LiveTuning.Get("volt.hold_gap", Constants.VoltHoldGap);
+        float stand = Constants.CapsuleRadius + pieceRadius + gap;
+        var flat = new Vector2(next.X - _owner.GlobalPosition.X, next.Z - _owner.GlobalPosition.Z);
+        if (flat.Length() >= stand) return next;
+        if (flat.LengthSquared() < 0.0001f) flat = new Vector2(_owner.GlobalBasis.X.X, _owner.GlobalBasis.X.Z);
+        if (flat.LengthSquared() < 0.0001f) flat = Vector2.Right;
+        flat = flat.Normalized() * stand;
+        return new Vector3(_owner.GlobalPosition.X + flat.X, next.Y, _owner.GlobalPosition.Z + flat.Y);
+    }
+
+    Vector3 StopShort(Node3D body, Vector3 from, Vector3 to, float radius, Node3D ignore)
+    {
+        var space = _owner.GetWorld3D()?.DirectSpaceState;
+        if (space == null || from.DistanceSquaredTo(to) < 0.00001f) return to;
+        var query = new PhysicsShapeQueryParameters3D
+        {
+            Shape = new SphereShape3D { Radius = Mathf.Max(0.05f, radius) },
+            Transform = new Transform3D(Basis.Identity, from),
+            Motion = to - from,
+            CollisionMask = uint.MaxValue,
+        };
+        var exclude = new Godot.Collections.Array<Rid>();
+        if (body is CollisionObject3D piece) exclude.Add(piece.GetRid());
+        if (ignore is CollisionObject3D other) exclude.Add(other.GetRid());
+        if (exclude.Count > 0) query.Exclude = exclude;
+        float safe = space.CastMotion(query)[0];
+        if (safe <= 0.05f || safe >= 0.98f) return to;
+        return from + (to - from) * Mathf.Max(0f, safe - 0.08f);
+    }
+
+    void Compress(Magnetic mark)
+    {
+        var sub = mark.Subject;
+        if (sub == null || sub.GetNodeOrNull("RailBall") != null) return;
+        foreach (var child in sub.GetChildren())
+            if (child is MeshInstance3D mesh) mesh.Visible = false;
+        sub.AddChild(new MeshInstance3D
+        {
+            Name = "RailBall",
+            Mesh = new SphereMesh { Radius = 0.11f, Height = 0.22f },
+            MaterialOverride = PolarityFx.Glow(PolarityVisuals.Color(Polarity.Electrostatic), 1.6f, 0.9f),
+        });
+        if (sub is PhysicsBody3D co && _owner is PhysicsBody3D player)
+        {
+            co.AddCollisionExceptionWith(player);
+            mark.SavedLayer = co.CollisionLayer;
+            mark.SavedMask = co.CollisionMask;
+            mark.SavedCollision = true;
+            co.CollisionLayer = 0;
+            co.CollisionMask = 0;
+        }
     }
 
     void TickCaptured(float d)
     {
         float life = LiveTuning.Get("volt.capture_life", Constants.VoltCaptureLife);
-        var shoulder = _owner.GlobalPosition + Vector3.Up * 1.62f + _owner.GlobalBasis.X * 0.32f;
-        float rad = _captured.Count >= 3 ? 0.22f : _captured.Count == 2 ? 0.38f : 0.26f;
         for (int i = _captured.Count - 1; i >= 0; i--)
         {
             var mark = _captured[i];
@@ -176,8 +263,8 @@ public partial class PolarityCaster
                 _captured.RemoveAt(i);
                 continue;
             }
-            float ang = _clock * 2.6f + i * Mathf.Tau / Mathf.Max(1, _captured.Count);
-            mark.Subject.GlobalPosition = shoulder + new Vector3(Mathf.Cos(ang) * rad, 0.06f * Mathf.Sin(ang * 2f), Mathf.Sin(ang) * rad);
+            var hold = HoldPoint(PieceRadius(mark.Subject)) + Vector3.Up * (i * 0.26f);
+            mark.Subject.GlobalPosition = hold;
         }
     }
 
@@ -191,11 +278,29 @@ public partial class PolarityCaster
         DetectorText = "";
     }
 
-    static void Drop(Magnetic mark)
+    void Drop(Magnetic mark)
     {
         mark.Captured = false;
         mark.CapturedAge = 0f;
-        if (mark.Subject is RigidBody3D rb) rb.Freeze = false;
+        var sub = mark.Subject;
+        if (sub != null)
+        {
+            if (sub.GetNodeOrNull("RailBall") is Node ball)
+            {
+                sub.RemoveChild(ball);
+                ball.QueueFree();
+            }
+            foreach (var child in sub.GetChildren())
+                if (child is MeshInstance3D mesh) mesh.Visible = true;
+            if (mark.SavedCollision && sub is PhysicsBody3D co)
+            {
+                co.CollisionLayer = mark.SavedLayer;
+                co.CollisionMask = mark.SavedMask;
+                if (_owner is PhysicsBody3D player) co.RemoveCollisionExceptionWith(player);
+            }
+        }
+        mark.SavedCollision = false;
+        if (sub is RigidBody3D rb) rb.Freeze = false;
     }
 
     void UpdateDetector()
@@ -385,7 +490,8 @@ public partial class PolarityCaster
         _pot = Potency(potency);
         LastPotency = _pot;
         float raw = Mathf.Lerp(LiveTuning.ShockDamageMin, LiveTuning.ShockDamageMax, potency) * _pot;
-        if (host != null && !host.IsAlly)
+        bool metalOrLiving = host != null && (host.Living || host.Material == MaterialKind.Metal || host.Profile.Conductive);
+        if (host != null && !host.IsAlly && metalOrLiving)
         {
             var hp = HealthComponent.FindOn(host.Body);
             if (hp != null && !hp.IsDead)
@@ -408,6 +514,7 @@ public partial class PolarityCaster
             foreach (var other in StatusHost.All.ToArray())
             {
                 if (!GodotObject.IsInstanceValid(other) || other.Body == null || other.Body == _owner || other.Body == hit || other.IsAlly) continue;
+                if (!other.Living && other.Material != MaterialKind.Metal && !other.Profile.Conductive) continue;
                 if (other.Body.GlobalPosition.DistanceTo(at) > splashR) continue;
                 var hp = HealthComponent.FindOn(other.Body);
                 if (hp == null || hp.IsDead) continue;

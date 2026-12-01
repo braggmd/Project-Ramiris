@@ -39,7 +39,7 @@ public partial class PolarityCaster : Node
         public bool Charging, Pending;
         /// <summary>v6.2.1: this hand just fired a dual-release sync; ignore it until its button is released.</summary>
         public bool Latched;
-        public float Charge, PendingT, ChargeStart;
+        public float Charge, ChargeStart;
         /// <summary>v7.0 seconds accumulated on this press. Cap is 3s solo and 4s in dual focus. Not rescaled when the cap grows.</summary>
         public float ChargeSec, PressAge;
         public bool WasDown, Falling, Effect;
@@ -1076,13 +1076,13 @@ public partial class PolarityCaster : Node
         PolarityFx.Ring(World, at, PolarityVisuals.Color(Polarity.Kinetic), r * 0.7f, 0.5f).RotationDegrees = new Vector3(90, 0, 0);
         var fx = PolarityFx.Pulse(World, at, 1.0f);
         var l = PolarityFx.Light(PolarityVisuals.Status(StatusIds.Burn), 10f, r + 4f); fx.AddChild(l); fx.FadeLight = l;
-        int bodies = Blast(at, r, push, dmg, heat: true);
+        int bodies = Blast(at, r, push, dmg, heat: true, heavyImpact: true);
         Say($"THERMAL EXPLOSION r {r:0.0} m: {LastComboDamage.Count} hurt ({string.Join(", ", LastComboDamage.Select(kv => $"{kv.Key.Name} -{kv.Value:0}"))}), {bodies} bodies thrown ({t * 100f:0}% charge, cost {c.Cost:0.0})");
     }
 
     /// <summary>Shared radial blast: push loose bodies out (velocity change, so heavy crates move too), damage living
     /// non-allies, knock back players. Returns the number of rigid bodies thrown.</summary>
-    int Blast(Vector3 at, float r, float push, float dmg, bool heat)
+    int Blast(Vector3 at, float r, float push, float dmg, bool heat, bool heavyImpact = false)
     {
         // Potency is applied by the caller. Same-power damage is applied once here.
         dmg = ScalePower(dmg);
@@ -1106,6 +1106,7 @@ public partial class PolarityCaster : Node
                 bodies++;
             }
             else if (n is IKnockbackable kb) kb.ApplyKnockback(dir * push * fall);
+            if (heavyImpact) BreakPiece.Offer(n, BreakKind.Force, at, dir * push);
             if (n == _owner || host == null || host.IsAlly) continue;
             if (heat && host.Profile.Flammable) host.Apply(StatusIds.HeatWrite);
             var hp = HealthComponent.FindOn(n);
@@ -1832,9 +1833,13 @@ public partial class PolarityCaster : Node
         LastComboRadius = r;
         var f = new ComboField
         {
-            DrawFirst = drawFirst, Radius = r, PullTime = L(LiveTuning.CollapsePhaseMin, LiveTuning.CollapsePhaseMax, t),
-            Push = L(LiveTuning.BlastPushMin, LiveTuning.BlastPushMax, t), Damage = L(LiveTuning.BlastDamageMin, LiveTuning.BlastDamageMax, t),
-            Caster = this, TopLevel = true,
+            DrawFirst = drawFirst,
+            Radius = r,
+            PullTime = L(LiveTuning.CollapsePhaseMin, LiveTuning.CollapsePhaseMax, t),
+            Push = L(LiveTuning.BlastPushMin, LiveTuning.BlastPushMax, t),
+            Damage = L(LiveTuning.BlastDamageMin, LiveTuning.BlastDamageMax, t),
+            Caster = this,
+            TopLevel = true,
         };
         f.Position = c.End + c.Normal * 0.5f;
         World.AddChild(f);
@@ -1845,7 +1850,7 @@ public partial class PolarityCaster : Node
     }
 
     /// <summary>Called by ComboField when its blast fires.</summary>
-    internal int ComboBlast(Vector3 at, float r, float push, float dmg) => Blast(at, r, push, dmg, heat: false);
+    internal int ComboBlast(Vector3 at, float r, float push, float dmg) => Blast(at, r, push, dmg, heat: false, heavyImpact: true);
     internal CharacterBody3D OwnerBody => _owner;
 
     // ------------------------------------------------------------------ Pair A side 0 - Kinetic: ICE (frost)
@@ -1873,8 +1878,8 @@ public partial class PolarityCaster : Node
     }
 
     // ------------------------------------------------------------------ Pair A side 1 - Thermal: FIRE (ignite)
-    /// <summary>Heat ladder heated -> smolder -> burn. Only flammable hosts reach burn (burn = damage over time + spread);
-    /// non-flammables top out at heated and take no damage. Wet -> steam, oil flashes, frozen thaws first.</summary>
+    /// <summary>Heat ladder heated -> smolder -> burn. Only flammable hosts reach burn. Non-flammables stop at heated and take Scorch.
+    /// Charred is a re-ignite cooldown. Wet -> steam, oil flashes, frozen thaws first.</summary>
     void Ignite(Ctx c)
     {
         int steps = Steps(c.Charge);
@@ -1890,6 +1895,7 @@ public partial class PolarityCaster : Node
         var h = c.Host;
         if (h == null) { Say($"Ignite {c.Name}: hit {hit:0}, no host to hold the heat (cost {c.Cost:0.0})"); return; }
         var r = h.Apply(StatusIds.HeatWrite, steps);
+        if (h.Has(StatusIds.Burn)) h.NoteBurnHit(hit > 0.1f ? hit : PyreImpactAmount(c.Charge));
         Say($"Ignite x{steps} on {c.Name} ({h.Material}{(h.Profile.Flammable ? ", flammable" : ", won't burn")}): hit {hit:0}, {r.Note} -> {r.FinalId} (cost {c.Cost:0.0})");
     }
 

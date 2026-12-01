@@ -90,8 +90,20 @@ public partial class FestivalNpc : Node3D
         if (Look.Prop == "chimes")
             for (int i = 0; i < 4; i++)
                 _body.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.015f, BottomRadius = 0.015f, Height = 0.22f + 0.06f * i }, MaterialOverride = Mat("#B8A36A", 0.25f), Position = new Vector3(0.34f * s + 0.07f * (i - 1.5f), 2.1f - 0.05f * i, -0.12f) });
-        _say = new Label3D { Name = "Say", Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 34, PixelSize = 0.0045f, OutlineSize = 10,
-            Modulate = new Color(1f, 0.96f, 0.86f), Position = new Vector3(0, h + 0.45f, 0), Visible = false, Width = 420f, AutowrapMode = TextServer.AutowrapMode.WordSmart, NoDepthTest = false };
+        _say = new Label3D
+        {
+            Name = "Say",
+            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+            FontSize = 34,
+            PixelSize = 0.0045f,
+            OutlineSize = 10,
+            Modulate = new Color(1f, 0.96f, 0.86f),
+            Position = new Vector3(0, h + 0.45f, 0),
+            Visible = false,
+            Width = 420f,
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            NoDepthTest = false
+        };
         AddChild(_say);
     }
 

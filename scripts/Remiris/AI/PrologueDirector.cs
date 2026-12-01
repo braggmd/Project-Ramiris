@@ -122,14 +122,25 @@ public partial class PrologueDirector : Node3D
     public IEnumerable<EnemyAI> AllEnemies => Thralls.Concat(Handlers);
     public int HandlerAlerts { get; private set; }
 
-    // ---- v5.4 top cult members (Oriid): the two introduced in the Prologue opening. Placeholder hook only (names + ids);
-    // CultLeaderIntroduced fires when the cutscene shows each of them.
-    public static readonly string[] CultLeaderSlots = { "cassius_thorne", "wade_merrick" };
-    public static readonly Dictionary<string, (string name, string title)> CultLeaders = new()
+    // ---- Cult leaders (locked canon): six priests. Slot 0 is the head priest. The other five stay unnamed
+    // (no invented names). Wade Merrick leads the Cult's forces and holds no priest rank, so he is not a slot.
+    // CultLeaderIntroduced fires when the cutscene shows a priest who is actually in these slots.
+    /// <summary>One of the six Cult leaders. Every leader is a priest. Unnamed slots keep an empty name.</summary>
+    public readonly record struct CultPriestSlot(string Id, string Name, string Title, bool IsHeadPriest);
+    public static readonly CultPriestSlot[] CultLeaderSlots =
     {
-        ["cassius_thorne"] = ("Cassius Thorne", "Archon of the Unknown, the head priest"),
-        ["wade_merrick"]   = ("Wade Merrick", "Polemarch, right hand of the Archon"),
+        new("cassius_thorne", "Cassius Thorne", "Archon of the Unknown, the head priest", true),
+        new("cult_priest_2", "", "", false),
+        new("cult_priest_3", "", "", false),
+        new("cult_priest_4", "", "", false),
+        new("cult_priest_5", "", "", false),
+        new("cult_priest_6", "", "", false),
     };
+    /// <summary>Names and titles for <see cref="CultLeaderSlots"/>. Wade Merrick is not an entry.</summary>
+    public static IReadOnlyDictionary<string, (string name, string title)> CultLeaders { get; } =
+        CultLeaderSlots.ToDictionary(s => s.Id, s => (s.Name, s.Title));
+    /// <summary>Leads the Cult's forces. Not a priest and not one of <see cref="CultLeaderSlots"/>.</summary>
+    public const string CultForcesLead = "wade_merrick";
     public event Action<PrologueDirector, string> CultLeaderIntroduced;
     public readonly List<string> CultLeadersIntroduced = new();
     // King's Guard commander (Oriid): Commander Aldric Rowland Sterling, a royal cousin of the First King's bloodline.
@@ -178,7 +189,7 @@ public partial class PrologueDirector : Node3D
     static readonly (float t, CutsceneBeat beat, Vector3 p0, Vector3 p1, Vector3 l0, Vector3 l1, string caption)[] Shots =
     {
         (0f,    CutsceneBeat.ChildHiding,        S + new Vector3(-1.9f, 1.15f, 9.4f), S + new Vector3(-1.7f, 1.05f, 8.7f), S + new Vector3(0, 1.0f, -1f), S + new Vector3(0.3f, 1.0f, -1.5f), "The Equinox Festival, the city centre. You hide behind the crates."),
-        (3.5f,  CutsceneBeat.MerrickKillsGuards, S + new Vector3(8f, 2.6f, 3f), S + new Vector3(6f, 2.0f, 0.5f), S + new Vector3(0, 1f, -1.5f), S + new Vector3(-0.5f, 1f, -1.5f), "WADE MERRICK - Polemarch, the Archon's right hand."),
+        (3.5f,  CutsceneBeat.MerrickKillsGuards, S + new Vector3(8f, 2.6f, 3f), S + new Vector3(6f, 2.0f, 0.5f), S + new Vector3(0, 1f, -1.5f), S + new Vector3(-0.5f, 1f, -1.5f), "WADE MERRICK - Polemarch. He leads the Cult's forces."),
         (9f,    CutsceneBeat.ThorneOverheard,    S + new Vector3(-1.8f, 1.1f, 8.6f), S + new Vector3(-1.5f, 1.05f, 7.9f), S + new Vector3(0, 1.4f, -3.5f), S + new Vector3(0, 1.4f, -3.5f), ThorneLine),
         (13.5f, CutsceneBeat.CommanderArrives,   S + new Vector3(-4f, 3.2f, 9f), S + new Vector3(-7f, 2.8f, 5f), S + new Vector3(-2f, 1f, -1f), S + new Vector3(-1f, 1f, -2f), "COMMANDER ALDRIC ROWLAND STERLING: \"Stand down!\" - the rite fails."),
         (15.5f, CutsceneBeat.MerrickDuelsSterling, S + new Vector3(-1.9f, 1.8f, 5.5f), S + new Vector3(1.2f, 1.7f, 5.0f), S + new Vector3(-1.7f, 1.1f, -0.2f), S + new Vector3(-1.7f, 1.1f, -0.2f), "Merrick meets Sterling - blade for blade, equals."),
@@ -362,6 +373,9 @@ public partial class PrologueDirector : Node3D
             var warden = members.FirstOrDefault(m => m.Kind == EnemyAI.ThrallKind.Warden);
             foreach (var m in members)
                 if (m.Kind == EnemyAI.ThrallKind.Hulk && warden != null) { m.ChainedTo = warden; m.Lead = warden; m.FollowSide = 0; m.GlobalPosition = warden.GlobalPosition - warden.Forward * StealthTuning.PackFollowGap; }
+            if (warden != null)
+                foreach (var m in members)
+                    if (m.Kind is EnemyAI.ThrallKind.PackHunter or EnemyAI.ThrallKind.Hulk) Morale.Link(m, warden);
             for (int i = 0; i < nHandlers; i++)
             {
                 var hl = members.Count > 0 ? members[i % members.Count] : null;
@@ -421,7 +435,11 @@ public partial class PrologueDirector : Node3D
         int shot = 0;
         for (int i = 0; i < Shots.Length; i++) if (CutsceneT >= Shots[i].t) shot = i;
         Shot = shot; Caption = Shots[shot].caption;
-        if (BeatLog.Count == 0 || BeatLog[^1] != Shots[shot].beat) { BeatLog.Add(Shots[shot].beat); }
+        if (BeatLog.Count == 0 || BeatLog[^1] != Shots[shot].beat)
+        {
+            BeatLog.Add(Shots[shot].beat);
+            Remiris.Debugging.SessionLog.Beat(Shots[shot].beat.ToString(), CutsceneT);
+        }
         Beat = Shots[shot].beat;
         if (Beat == CutsceneBeat.WarningToSterling) Caption = WarningLine;
         if (Beat == CutsceneBeat.CommanderArrives) Caption = $"{CommanderCaption.ToUpperInvariant()}: \"Stand down!\" - the rite fails.";
@@ -804,7 +822,10 @@ public partial class PrologueDirector : Node3D
 
     public static string Pretty(string cp) => cp switch
     {
-        "Checkpoint_PlazaStart" => "the start", "Checkpoint_PrologueCP1" => "checkpoint 1", "Checkpoint_PrologueCP2" => "checkpoint 2", _ => cp,
+        "Checkpoint_PlazaStart" => "the start",
+        "Checkpoint_PrologueCP1" => "checkpoint 1",
+        "Checkpoint_PrologueCP2" => "checkpoint 2",
+        _ => cp,
     };
 
     /// <summary>Tests / F2: set the hit count directly.</summary>
@@ -821,8 +842,11 @@ public partial class PrologueDirector : Node3D
         foreach (var at in CrowdSpots)
         {
             float h = i % 5 == 0 ? 1.15f : 1.65f + (i % 3) * 0.08f;   // a few children in the crowd
-            var m = new MeshInstance3D { Mesh = new CapsuleMesh { Radius = 0.26f, Height = h },
-                MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(cols[i % cols.Length]), Roughness = 0.9f } };
+            var m = new MeshInstance3D
+            {
+                Mesh = new CapsuleMesh { Radius = 0.26f, Height = h },
+                MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(cols[i % cols.Length]), Roughness = 0.9f }
+            };
             _crowdRoot.AddChild(m);
             m.GlobalPosition = at + Vector3.Up * (h * 0.5f);
             var flat = new Vector3(at.X, 0, at.Z);
@@ -838,8 +862,13 @@ public partial class PrologueDirector : Node3D
         var root = new Node3D { Name = id };
         _actorRoot.AddChild(root);
         root.GlobalPosition = at; root.Rotation = new Vector3(0, yaw, 0);
-        var body = new MeshInstance3D { Name = "Body", Mesh = new CapsuleMesh { Radius = r, Height = h }, Position = new Vector3(0, h * 0.5f, 0),
-            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(hex), Roughness = 0.7f } };
+        var body = new MeshInstance3D
+        {
+            Name = "Body",
+            Mesh = new CapsuleMesh { Radius = r, Height = h },
+            Position = new Vector3(0, h * 0.5f, 0),
+            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(hex), Roughness = 0.7f }
+        };
         root.AddChild(body);
         if (label != "") root.AddChild(new Label3D { Text = label, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 30, PixelSize = 0.006f, Position = new Vector3(0, h + 0.35f, 0), Modulate = new Color(1f, 0.95f, 0.85f), OutlineSize = 8 });
         Actors[id] = root;
@@ -853,8 +882,12 @@ public partial class PrologueDirector : Node3D
     readonly List<(Node3D f, float born)> _flashes = new();
     void Flash(Vector3 at)
     {
-        var f = new MeshInstance3D { Name = "TeleportFlash", Mesh = new SphereMesh { Radius = 0.5f, Height = 1f },
-            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.8f, 0.6f, 1f, 0.7f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, EmissionEnabled = true, Emission = new Color(0.7f, 0.4f, 1f), EmissionEnergyMultiplier = 4f } };
+        var f = new MeshInstance3D
+        {
+            Name = "TeleportFlash",
+            Mesh = new SphereMesh { Radius = 0.5f, Height = 1f },
+            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.8f, 0.6f, 1f, 0.7f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, EmissionEnabled = true, Emission = new Color(0.7f, 0.4f, 1f), EmissionEnergyMultiplier = 4f }
+        };
         _actorRoot.AddChild(f); f.GlobalPosition = at;
         _flashes.Add((f, CutsceneT)); TeleportFlashes++;
     }
@@ -950,7 +983,7 @@ public partial class PrologueDirector : Node3D
                 if (k % 2 == 0) { swing = sw; cSwing = -0.6f * Mathf.Sin(u * Mathf.Pi); rock = 0.25f * Mathf.Sin(u * Mathf.Pi); }   // Merrick strikes, Sterling parries
                 else { cSwing = sw; swing = -0.6f * Mathf.Sin(u * Mathf.Pi); rock = -0.25f * Mathf.Sin(u * Mathf.Pi); }          // Sterling strikes, Merrick parries
             }
-            m.GlobalPosition = duelM + axis * rock; 
+            m.GlobalPosition = duelM + axis * rock;
             for (int k = 0; k < DuelTimes.Length; k++)
                 if (t >= DuelTimes[k] && (k % 2 == 0 ? DuelStrikesMerrick : DuelStrikesSterling) <= k / 2)
                 { if (k % 2 == 0) DuelStrikesMerrick++; else DuelStrikesSterling++; }
@@ -986,14 +1019,14 @@ public partial class PrologueDirector : Node3D
             f.Scale = Vector3.One * (0.2f + 2.6f * Mathf.Sin(k * Mathf.Pi));
             if (k >= 1f) { f.Visible = false; }
         }
-        // cult leaders introduced (placeholder hook)
-        if (t >= 3.6f) Introduce("wade_merrick");
+        // the head priest is shown here; Wade is on screen as forces lead and does not fill a leader slot
         if (t >= 9.2f) Introduce("cassius_thorne");
     }
     public static int ShotCount => Shots.Length;
     static float CutsceneBeatStart(CutsceneBeat b) => Shots.First(x => x.beat == b).t;
     void Introduce(string id)
     {
+        if (System.Array.FindIndex(CultLeaderSlots, s => s.Id == id) < 0) return;
         if (CultLeadersIntroduced.Contains(id)) return;
         CultLeadersIntroduced.Add(id);
         CultLeaderIntroduced?.Invoke(this, id);
@@ -1045,6 +1078,7 @@ public partial class PrologueDirector : Node3D
             if (Flat(feet - p).Length() <= StealthTuning.CheckpointRadius)
             {
                 LastCheckpoint = name; CheckpointsReached++;
+                Remiris.Debugging.SessionLog.Checkpoint(name, RunTime);
                 Card("CHECKPOINT", $"{Pretty(name)} saved - hits stay at {HitsLeft}", 1.8f);
                 Child.Post($"Reached {Pretty(name)} - you restart here (hits stay at {HitsLeft})");
                 CheckpointSaved?.Invoke(this);

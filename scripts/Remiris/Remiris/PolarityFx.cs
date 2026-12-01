@@ -18,7 +18,9 @@ public static class PolarityFx
         var m = new StandardMaterial3D
         {
             AlbedoColor = new Color(c, alpha),
-            EmissionEnabled = true, Emission = c, EmissionEnergyMultiplier = energy,
+            EmissionEnabled = true,
+            Emission = c,
+            EmissionEnergyMultiplier = energy,
             ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
             Transparency = alpha < 1f ? BaseMaterial3D.TransparencyEnum.Alpha : BaseMaterial3D.TransparencyEnum.Disabled,
             NoDepthTest = noDepth,
@@ -42,9 +44,12 @@ public static class PolarityFx
             InitialVelocityMin = speed * 0.5f,
             InitialVelocityMax = speed,
             Gravity = gravity,
-            RadialAccelMin = radialAccel, RadialAccelMax = radialAccel,
-            TangentialAccelMin = tangential, TangentialAccelMax = tangential,
-            ScaleMin = 0.6f, ScaleMax = 1.2f,
+            RadialAccelMin = radialAccel,
+            RadialAccelMax = radialAccel,
+            TangentialAccelMin = tangential,
+            TangentialAccelMax = tangential,
+            ScaleMin = 0.6f,
+            ScaleMax = 1.2f,
             Color = c,
         };
         var ramp = new Gradient();
@@ -62,9 +67,13 @@ public static class PolarityFx
         };
         var p = new GpuParticles3D
         {
-            Amount = Math.Max(1, amount), Lifetime = lifetime, OneShot = oneShot,
+            Amount = Math.Max(1, amount),
+            Lifetime = lifetime,
+            OneShot = oneShot,
             Explosiveness = oneShot ? 0.85f : 0f,
-            ProcessMaterial = pm, DrawPass1 = quad, Emitting = true,
+            ProcessMaterial = pm,
+            DrawPass1 = quad,
+            Emitting = true,
             VisibilityAabb = new Aabb(new Vector3(-8, -8, -8), new Vector3(16, 16, 16)),
             LocalCoords = false,
         };

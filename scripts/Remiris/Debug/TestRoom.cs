@@ -32,7 +32,7 @@ public partial class TestRoom : Node3D
     /// <summary>Player spawn on the center ring. Feet start just above the top so they settle to (0, 0, 0), facing +Z.</summary>
     public static readonly Vector3 SetupPad = new(0f, 0.05f, 0f);
     public const float SpawnYaw = Mathf.Pi;
-    /// <summary>Pink test-world marker, left of center. Not the player spawn.</summary>
+    /// <summary>Neutral-grey test-world marker, left of center. Not the player spawn. Not hazard magenta.</summary>
     public static readonly Vector3 TestWorldPad = new(-14f, 0f, -8f);
     public static readonly Vector3 KioskAt = new(-14f, 0f, -12f);
     /// <summary>A point ahead of the player spawn. Ahead is +Z, which yaw PI looks along. Y is height above the surrounding floor.</summary>
@@ -72,6 +72,8 @@ public partial class TestRoom : Node3D
         Remiris.AI.YardActor.PlaceRoster(this, _player);
         if (GetNodeOrNull("ThermalBar") == null)
             ThermalBar.Spawn(this, new Vector3(6f, FloorTop + 0.4f, 4f));
+        if (GetNodeOrNull("DayOneDoor") == null)
+            DayOneDoor.Spawn(this, new Vector3(24f, FloorTop, 20f));
         if (!string.IsNullOrEmpty(CaptureShot))
             Callable.From(CaptureArrival).CallDeferred();
         if (System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--menu-boot") >= 0)
@@ -242,6 +244,28 @@ public partial class TestRoom : Node3D
         Mark(shell, "25 m", Course(0f, 0.4f, 25f));
         Mark(shell, "50 m", Course(0f, 0.4f, 50f));
         Mark(shell, "100 m", Course(0f, 0.4f, 100f));
+        BuildChemistry(shell);
+    }
+
+    void BuildChemistry(Node3D shell)
+    {
+        var at = Course(40f, 0.02f, -30f);
+        var waterMat = new StandardMaterial3D { AlbedoColor = new Color(0.25f, 0.45f, 0.62f), Roughness = 0.15f, Transparency = BaseMaterial3D.TransparencyEnum.Alpha };
+        var water = new WaterPatch { Name = "ChemistryWater", Radius = 3f };
+        shell.AddChild(water);
+        water.GlobalPosition = at;
+        water.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 3f, BottomRadius = 3f, Height = 0.05f }, MaterialOverride = waterMat });
+        var lampRoot = new Node3D { Name = "ChemistryLamp" };
+        shell.AddChild(lampRoot);
+        var head = new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.22f, Height = 0.44f } };
+        var light = new OmniLight3D();
+        lampRoot.AddChild(head);
+        lampRoot.AddChild(light);
+        head.GlobalPosition = at + new Vector3(6f, 3f, 0f);
+        light.GlobalPosition = head.GlobalPosition;
+        var lamp = new BreakableLamp { Name = "Breakable", LampName = "Chemistry", Head = head, Light = light };
+        head.AddChild(lamp);
+        lamp.Setup(LampKind.Gas);
     }
 
     void BuildZones(Node3D shell)
@@ -250,7 +274,7 @@ public partial class TestRoom : Node3D
         shell.AddChild(Cylinder("CenterRing", CenterRingRadius, CenterRingHeight, new Vector3(0f, FloorTop + CenterRingHeight * 0.5f, 0f), ringMat));
         Mark(shell, "CENTER  0.2 m", new Vector3(4.4f, 0.55f, 0f));
 
-        var pink = new StandardMaterial3D { AlbedoColor = new Color(0.86f, 0.38f, 0.55f), Roughness = 0.8f };
+        var pink = new StandardMaterial3D { AlbedoColor = new Color("6A6A6A"), Roughness = 1f, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
         shell.AddChild(Box("TestWorldPad", new Vector3(10f, 0.06f, 12f), new Vector3(TestWorldPad.X, FloorTop + 0.03f, TestWorldPad.Z), pink));
         Mark(shell, "TEST WORLD", TestWorldPad + new Vector3(0f, 2.2f, 0f));
 

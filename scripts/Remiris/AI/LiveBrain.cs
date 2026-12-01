@@ -270,7 +270,8 @@ public static class LiveBrain
     static void Score(Binding b)
     {
         if (b.Body is not Node3D n) return;
-        var player = n.GetTree()?.GetFirstNodeInGroup("player") as Node3D;
+        var player = Remiris.Coop.PlayableRoster.Nearest(n.GlobalPosition)?.Body
+            ?? n.GetTree()?.GetFirstNodeInGroup("player") as Node3D;
         if (player == null) return;
         AiScore.Score(n.GlobalPosition, player.GlobalPosition, b.Human ? 2f : 1f, b.Body is EnemyAI e && e.State == AiState.Strike, 1);
     }
@@ -370,7 +371,8 @@ public static class LiveBrain
     static Vector3 Away(Node body)
     {
         if (body is not Node3D n) return Vector3.Right;
-        var player = n.GetTree()?.GetFirstNodeInGroup("player") as Node3D;
+        var player = Remiris.Coop.PlayableRoster.Nearest(n.GlobalPosition)?.Body
+            ?? n.GetTree()?.GetFirstNodeInGroup("player") as Node3D;
         var away = player == null ? Vector3.Right : n.GlobalPosition - player.GlobalPosition;
         away.Y = 0f;
         return away.LengthSquared() < 0.01f ? Vector3.Right : away.Normalized();

@@ -1,0 +1,37 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/Game/PlayerController.cs" id="1_player"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.32
+height = 1.6
+
+[sub_resource type="BoxMesh" id="BoxMesh_tool"]
+size = Vector3(0.08, 0.08, 0.42)
+
+[node name="Player" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 1
+floor_snap_length = 0.35
+script = ExtResource("1_player")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Head" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+
+[node name="Camera" type="Camera3D" parent="Head"]
+current = true
+fov = 75.0
+
+[node name="Lamp" type="OmniLight3D" parent="Head"]
+light_color = Color(1, 0.95, 0.86, 1)
+light_energy = 1.6
+omni_range = 16.0
+shadow_enabled = false
+
+[node name="Tool" type="MeshInstance3D" parent="Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.26, -0.22, -0.55)
+mesh = SubResource("BoxMesh_tool")

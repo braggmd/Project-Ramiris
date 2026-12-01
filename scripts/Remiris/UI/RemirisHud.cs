@@ -82,6 +82,7 @@ public partial class RemirisHud : CanvasLayer
     public override void _Ready()
     {
         _p = GetParent<PlayerController>();
+        Remiris.Core.GameTitle.Refresh();
         if (GetWindow() is Window w) w.Title = Remiris.Core.GameTitle.Window;   // window title = the working title
         var root = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
         root.SetAnchorsPreset(Control.LayoutPreset.FullRect);
@@ -95,6 +96,7 @@ public partial class RemirisHud : CanvasLayer
         var vb = new VBoxContainer();
         vb.AddThemeConstantOverride("separation", 4);
         vitals.AddChild(vb);
+        _vitalsBox = vb;
         _titleLabel = Title(VersionTitle); vb.AddChild(_titleLabel);
         (_hp, _hpV) = Bar(vb, "Health", new Color(0.85f, 0.2f, 0.2f));
         (_stam, _stamV) = Bar(vb, "Stamina", new Color(0.3f, 0.8f, 0.3f));
@@ -322,6 +324,9 @@ public partial class RemirisHud : CanvasLayer
     public override void _Process(double delta)
     {
         if (_p == null) return;
+        var title = Remiris.Core.GameTitle.Hud;
+        if (_titleLabel != null && _titleLabel.Text != title) _titleLabel.Text = title;
+        if (GetWindow() is Window win && win.Title != Remiris.Core.GameTitle.Window) win.Title = Remiris.Core.GameTitle.Window;
         ApplyHudScale();
         UpdateV6Ui((float)delta);   // v6 HUD v3.3.1 layer
         foreach (var ao in _adultOnly)
@@ -329,6 +334,7 @@ public partial class RemirisHud : CanvasLayer
             bool want = !_p.ChildMode && (FeatureFlags.OverloadSeal || (ao != _seal.GetParent() && ao != _over.GetParent()));   // v6: overload seal OFF (WB-G4b)
             if (ao.Visible != want) ao.Visible = want;
         }
+        ApplySplitRows();
         var e = _p.Energy;
         SetBar(_hp, _hpV, _p.Health.Current, _p.Health.MaxHealth, $"{_p.Health.Current:0}/{_p.Health.MaxHealth:0}");
         SetBar(_stam, _stamV, _p.Stamina.Current, _p.Stamina.Max, $"{_p.Stamina.Current:0}/{_p.Stamina.Max:0}");
@@ -365,7 +371,7 @@ public partial class RemirisHud : CanvasLayer
         SetBar(_emb, _embV, em.Active ? em.Remaining : 0f, Mathf.Max(0.01f, em.Duration),
             em.Active ? (DebugSettings.InfiniteEmbodied ? "infinite" : $"{em.Remaining:0.0}s / {em.Duration:0}s") : $"F: {LiveTuning.EmbodiedEnergyCost:0} energy");
         ((StyleBoxFlat)_emb.GetThemeStylebox("fill")).BgColor = em.Active ? em.AuraColor : PolarityVisuals.SealGold;
- _embName.Text = em.Active ? $"EMBODIED {em.BuffName}{(em.Overlapping ? $"  + {Elements.Name(em.Previous)} fading {em.OverlapRemaining:0.0}s" : "")}{(em.Lingering ? "  (fading)" : "")}: {em.BuffSummary}" : $"Embodied ready: {Elements.Name(c.Selected)} - {ElementAbilities.EmbodiedOf(c.Selected)?.Name}";
+        _embName.Text = em.Active ? $"EMBODIED {em.BuffName}{(em.Overlapping ? $"  + {Elements.Name(em.Previous)} fading {em.OverlapRemaining:0.0}s" : "")}{(em.Lingering ? "  (fading)" : "")}: {em.BuffSummary}" : $"Embodied ready: {Elements.Name(c.Selected)} - {ElementAbilities.EmbodiedOf(c.Selected)?.Name}";
         _embName.Modulate = em.Active ? em.AuraColor.Lightened(0.3f) : new Color(0.75f, 0.75f, 0.75f);
 
         var bt = _p.Temperature;
@@ -468,29 +474,104 @@ public partial class RemirisHud : CanvasLayer
 
     // ---- v5.4: skill check ring + cutscene letterbox / captions
     Control _root, _cine, _vitals;
+    VBoxContainer _vitalsBox;
     HBoxContainer _polRow;
     PanelContainer _hands;
     public float HudScale { get; private set; } = 1f;
+    public bool SplitLayout { get; private set; }
+    public bool DebugLinesVisible { get; private set; } = true;
 
-    /// <summary>Scale that keeps the corner HUD a similar fraction of the screen. Narrow widths shrink it so the power cards are not clipped.</summary>
+    /// <summary>A short or narrow viewport. 1280×720 stays full.</summary>
+    public static bool IsSplitLayout(Vector2 viewport)
+    {
+        if (viewport.X < 2f || viewport.Y < 2f) return false;
+        return viewport.Y < Constants.HudSplitHeight || viewport.X < Constants.HudSplitWidth;
+    }
+
+    /// <summary>Debug lines (build, motion, grip, embodied, temperature) follow F9 in every layout.</summary>
+    public static bool DebugLinesShown(Vector2 viewport, bool debugHud) => debugHud;
+
+    /// <summary>On-screen height of the three thin bars, as a fraction of the viewport.</summary>
+    public static float SplitVitalsFraction(Vector2 viewport)
+    {
+        float s = ScaleFor(viewport);
+        float px = Constants.HudSplitMarginPx + 3f * Constants.HudSplitRowPx + 2f * Constants.HudSplitSepPx;
+        return px * s / Mathf.Max(1f, viewport.Y);
+    }
+
+    /// <summary>Scale for the bottom cards. Split viewports stay under <see cref="Constants.HudSplitCardFraction"/>.</summary>
+    public static float CardsScale(Vector2 viewport, float unscaledHeight)
+    {
+        float s = ScaleFor(viewport);
+        if (!IsSplitLayout(viewport) || unscaledHeight < 1f) return s;
+        float cap = viewport.Y * (Constants.HudSplitCardFraction - 0.01f) / unscaledHeight;
+        return Mathf.Min(s, cap);
+    }
+
+    public float VitalsOnScreenFraction
+    {
+        get
+        {
+            var vp = GetViewport()?.GetVisibleRect().Size ?? Vector2.Zero;
+            if (_vitals == null || vp.Y < 2f) return 0f;
+            return _vitals.GetGlobalRect().Size.Y / vp.Y;
+        }
+    }
+
+    public float CardsOnScreenFraction
+    {
+        get
+        {
+            var vp = GetViewport()?.GetVisibleRect().Size ?? Vector2.Zero;
+            if (_polRow == null || vp.Y < 2f) return 0f;
+            return _polRow.GetGlobalRect().Size.Y / vp.Y;
+        }
+    }
+
+    /// <summary>The top-left vitals panel (position readout and bars). Screenshot passes hide this panel only.</summary>
+    bool _leftPanelHold;
+    public bool LeftPanelVisible
+    {
+        get => _vitals == null || _vitals.Visible;
+        set
+        {
+            _leftPanelHold = !value;
+            if (_vitals != null) _vitals.Visible = value;
+        }
+    }
+
+    /// <summary>Scale from the short side. Full-screen sizes keep the 0.62 floor and the card-width clamp. A split viewport uses a 0.5 floor.</summary>
     public static float ScaleFor(Vector2 viewport)
     {
         float h = viewport.Y < 2f ? Constants.HudRefHeight : viewport.Y;
-        float s = h / Constants.HudRefHeight;
-        float cards = 780f * s;
-        if (viewport.X > 2f && cards > viewport.X * 0.92f) s *= viewport.X * 0.92f / cards;
-        return Mathf.Clamp(s, Constants.HudScaleMin, Constants.HudScaleMax);
+        float w = viewport.X < 2f ? 1600f : viewport.X;
+        float s = Mathf.Min(w, h) / Constants.HudRefHeight;
+        if (!IsSplitLayout(viewport))
+        {
+            float cards = 780f * s;
+            if (viewport.X > 2f && cards > viewport.X * 0.92f) s *= viewport.X * 0.92f / cards;
+            return Mathf.Clamp(s, Constants.HudScaleMin, Constants.HudScaleMax);
+        }
+        return Mathf.Clamp(s, Constants.HudSplitScaleFloor, Constants.HudScaleMax);
     }
 
     void ApplyHudScale()
     {
         if (_root == null || _vitals == null) return;
         var vp = GetViewport().GetVisibleRect().Size;
+        bool split = IsSplitLayout(vp);
         float s = ScaleFor(vp);
         HudScale = s;
+        SplitLayout = split;
         _vitals.PivotOffset = Vector2.Zero;
         _vitals.Scale = Vector2.One * s;
         _vitals.Position = new Vector2(16, 16) * s;
+        if (_vitalsBox != null) _vitalsBox.AddThemeConstantOverride("separation", split ? (int)Constants.HudSplitSepPx : 4);
+        if (_vitals.GetThemeStylebox("panel") is StyleBoxFlat panel)
+            panel.SetContentMarginAll(split ? 4 : 10);
+        SetRowThin(_hp, _hpV, split);
+        SetRowThin(_stam, _stamV, split);
+        SetRowThin(_energy, _energyV, split);
         if (_help != null)
         {
             _help.CustomMinimumSize = new Vector2(Mathf.Max(200f, vp.X * 0.56f / s), 0);
@@ -499,24 +580,101 @@ public partial class RemirisHud : CanvasLayer
             _help.OffsetLeft = 16f * s;
             _help.OffsetBottom = -150f * s;
         }
-        if (_polRow != null)
+        if (!split)
         {
-            _polRow.PivotOffset = new Vector2(_polRow.Size.X * 0.5f, _polRow.Size.Y);
-            _polRow.Scale = Vector2.One * s;
-            _polRow.OffsetBottom = -12f * s;
+            if (_polRow != null)
+            {
+                _polRow.PivotOffset = new Vector2(_polRow.Size.X * 0.5f, _polRow.Size.Y);
+                _polRow.Scale = Vector2.One * s;
+                _polRow.OffsetBottom = -12f * s;
+            }
+            if (_hands != null)
+            {
+                _hands.PivotOffset = _hands.Size;
+                _hands.Scale = Vector2.One * s;
+                _hands.OffsetRight = -(vp.X < 1100f ? 36f : 12f) * s;
+                float lift = vp.Y <= 760f ? 120f : 20f;
+                _hands.OffsetBottom = -(16f * s + lift);
+            }
+            float card = vp.X < 1100f ? Mathf.Clamp((vp.X / Mathf.Max(0.01f, s) - 40f) / 3f, 120f, 250f) : 250f;
+            foreach (var pc in _pairPanels) if (pc != null) pc.CustomMinimumSize = new Vector2(card, 0);
+            if (_msg != null)
+            {
+                _msg.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterTop);
+                _msg.GrowHorizontal = Control.GrowDirection.Both;
+                _msg.OffsetLeft = 0f;
+                _msg.OffsetRight = 0f;
+                _msg.OffsetTop = 24f;
+            }
         }
-        if (_hands != null)
+        else
         {
-            _hands.PivotOffset = _hands.Size;
-            _hands.Scale = Vector2.One * s;
-            _hands.OffsetRight = -(vp.X < 1100f ? 36f : 12f) * s;
-            float lift = vp.Y <= 760f ? 120f : 20f;
-            _hands.OffsetBottom = -(16f * s + lift);
+            float raw = Mathf.Max(48f, _polRow?.Size.Y ?? 70f);
+            float cs = CardsScale(vp, raw);
+            if (_polRow != null)
+            {
+                _polRow.PivotOffset = new Vector2(_polRow.Size.X * 0.5f, _polRow.Size.Y);
+                _polRow.Scale = Vector2.One * cs;
+                _polRow.OffsetBottom = -8f;
+            }
+            if (_hands != null)
+            {
+                _hands.PivotOffset = _hands.Size;
+                _hands.Scale = Vector2.One * s;
+                _hands.OffsetRight = -12f * s;
+                _hands.OffsetBottom = -(8f * s + vp.Y * Constants.HudSplitCardFraction);
+            }
+            if (_msg != null)
+            {
+                _msg.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopRight);
+                _msg.GrowHorizontal = Control.GrowDirection.Begin;
+                _msg.OffsetLeft = -420f;
+                _msg.OffsetRight = -12f;
+                _msg.OffsetTop = 6f;
+            }
+            float card = Mathf.Clamp((vp.X / Mathf.Max(0.01f, cs) - 24f) / 3f, 90f, 220f);
+            foreach (var pc in _pairPanels) if (pc != null) pc.CustomMinimumSize = new Vector2(card, 0);
         }
         if (_stance != null) _stance.CustomMinimumSize = new Vector2(Mathf.Clamp(vp.X / s - 48f, 220f, 640f), 0);
         if (_state != null) _state.CustomMinimumSize = new Vector2(Mathf.Clamp(vp.X / s - 48f, 220f, 640f), 0);
-        float card = vp.X < 1100f ? Mathf.Clamp((vp.X / Mathf.Max(0.01f, s) - 40f) / 3f, 120f, 250f) : 250f;
-        foreach (var pc in _pairPanels) if (pc != null) pc.CustomMinimumSize = new Vector2(card, 0);
+    }
+
+    static void SetRowThin(ProgressBar bar, Label value, bool thin)
+    {
+        if (bar == null) return;
+        bar.CustomMinimumSize = thin ? new Vector2(110, 6) : new Vector2(200, 16);
+        if (bar.GetParent() is HBoxContainer row && row.GetChild(0) is Label name)
+        {
+            if (thin) name.AddThemeFontSizeOverride("font_size", 11);
+            else name.RemoveThemeFontSizeOverride("font_size");
+        }
+        if (value != null) value.Visible = !thin;
+    }
+
+    void ApplySplitRows()
+    {
+        var vp = GetViewport().GetVisibleRect().Size;
+        bool show = DebugLinesShown(vp, DebugSettings.DebugHud);
+        DebugLinesVisible = show;
+        void Row(Control c, bool on)
+        {
+            if (c != null && c.Visible != on) c.Visible = on;
+        }
+        Row(_titleLabel, show);
+        Row(_motion, show);
+        Row(_state, show);
+        bool adult = _p != null && !_p.ChildMode;
+        Row(_stance, show && adult);
+        Row(_embName, show && adult);
+        Row(_mag?.GetParent() as Control, show && adult);
+        Row(_over?.GetParent() as Control, show && adult && FeatureFlags.OverloadSeal);
+        Row(_chargeL?.GetParent() as Control, show && adult);
+        Row(_chargeR?.GetParent() as Control, show && adult);
+        Row(_chargeBoth?.GetParent() as Control, show && adult);
+        Row(_emb?.GetParent() as Control, show && adult);
+        Row(_temp?.GetParent() as Control, show && adult);
+        Row(_seal?.GetParent() as Control, show && adult && FeatureFlags.OverloadSeal);
+        _vitals.ResetSize();
     }
     ColorRect _barTop, _barBottom;
     Label _caption, _skipHint;
@@ -605,8 +763,10 @@ public partial class RemirisHud : CanvasLayer
             if (_card.Visible) { _cardTitle.Text = pd.CardTitle; _cardBody.Text = pd.CardBody; }
             _cardTitle.Modulate = pd.CardTitle switch
             {
-                "GAME OVER" => new Color(1f, 0.35f, 0.3f), "GRABBED!" => new Color(1f, 0.55f, 0.2f),
-                "YOU REACHED SAFETY AT THE CITADEL SPINE" or "BROKE FREE!" or "CHECKPOINT" => new Color(0.55f, 1f, 0.7f), _ => new Color(1f, 0.88f, 0.6f),
+                "GAME OVER" => new Color(1f, 0.35f, 0.3f),
+                "GRABBED!" => new Color(1f, 0.55f, 0.2f),
+                "YOU REACHED SAFETY AT THE CITADEL SPINE" or "BROKE FREE!" or "CHECKPOINT" => new Color(0.55f, 1f, 0.7f),
+                _ => new Color(1f, 0.88f, 0.6f),
             };
         }
         else { _card.Visible = false; _lastHits = -1; }

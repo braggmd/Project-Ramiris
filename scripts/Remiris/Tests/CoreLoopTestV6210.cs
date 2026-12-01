@@ -36,7 +36,9 @@ public partial class CoreLoopTest
         bool scale = s1080 > s720 && s4k <= Constants.HudScaleMax + 0.001f && sShort < 1f && sShort >= Constants.HudScaleMin - 0.001f
                      && sNarrow * 780f <= 1100f * 0.93f;
         await Frames(2);
-        bool live = P.Hud.HudScale >= Constants.HudScaleMin && P.Hud.HudScale <= Constants.HudScaleMax;
+        var liveVp = GetViewport().GetVisibleRect().Size;
+        float liveFloor = RemirisHud.IsSplitLayout(liveVp) ? Constants.HudSplitScaleFloor : Constants.HudScaleMin;
+        bool live = P.Hud.HudScale >= liveFloor - 0.001f && P.Hud.HudScale <= Constants.HudScaleMax;
         InputDevice.Reset();
         InputDevice.Force = InputDevice.Kind.Keyboard;
         await Frames(1);
@@ -81,7 +83,7 @@ public partial class CoreLoopTest
             $"f2={f2box} f3open={closedF2} f3box={f3box} f2 closes f3={f2closesF3}", "debug");
     }
 
-    async Task V6210Display()
+    Task V6210Display()
     {
         GameOptions.MonitorOverride = new Vector2I(1920, 1080);
         GameOptions.ResolutionAuto = true; GameOptions.WindowMode = 1;
@@ -124,6 +126,7 @@ public partial class CoreLoopTest
             "v6.2.11 Display: Auto uses the current monitor, an unsupported size falls back and counts once on apply (not on every read), a dead monitor report is 1280×720, and a preview reverts unless confirmed (only the confirm is what would be saved)",
             $"autoFull={autoFull} autoWin={autoWin} fallback={fallback} dead={dead} preview={previewing} unsaved={unsaved} kept={kept} reverted={reverted}", "debug");
         _ = cfg;
+        return Task.CompletedTask;
     }
 
     async Task V6210Sustain()

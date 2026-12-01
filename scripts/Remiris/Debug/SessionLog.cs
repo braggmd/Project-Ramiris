@@ -45,7 +45,7 @@ public static class SessionLog
         _booted = true;
         HookTuning();
         bool? force = Forced();
-        bool on = force ?? LoadFlag();
+        bool on = force ?? SavedOrDebugDefault();
         if (on) SetEnabled(true, persist: false);
     }
 
@@ -180,6 +180,26 @@ public static class SessionLog
         Line("motion", "\"action\":\"" + Esc(action) + "\",\"phase\":\"" + Esc(phase) + "\"");
     }
 
+    public static void Detection(string who, Vector3 where, float visibility)
+    {
+        if (!Enabled) return;
+        Line("detection",
+            "\"who\":\"" + Esc(who) + "\",\"where\":[" + Num(where.X) + "," + Num(where.Y) + "," + Num(where.Z)
+            + "],\"visibility\":" + Num(visibility));
+    }
+
+    public static void Beat(string id, float seconds)
+    {
+        if (!Enabled) return;
+        Line("beat", "\"id\":\"" + Esc(id) + "\",\"seconds\":" + Num(seconds));
+    }
+
+    public static void Checkpoint(string id, float seconds)
+    {
+        if (!Enabled) return;
+        Line("checkpoint", "\"id\":\"" + Esc(id) + "\",\"seconds\":" + Num(seconds));
+    }
+
     public static void Scene(string path)
     {
         if (!Enabled) return;
@@ -243,7 +263,7 @@ public static class SessionLog
         string osVer = "";
         try { osVer = OS.GetVersion(); } catch { osVer = ""; }
         Line("session",
-            "\"sha\":\"" + Esc(Git("sha")) + "\",\"branch\":\"" + Esc(Git("branch")) + "\",\"version\":\"" + Esc(GameTitle.Build)
+            "\"sha\":\"" + Esc(Git("sha")) + "\",\"date\":\"" + Esc(Stamp()) + "\",\"branch\":\"" + Esc(Git("branch")) + "\",\"version\":\"" + Esc(GameTitle.Build)
             + "\",\"godot\":\"" + Esc(godot) + "\",\"os\":\"" + Esc(OS.GetName()) + "\",\"os_version\":\"" + Esc(osVer)
             + "\",\"device\":\"" + Esc(InputDevice.Current.ToString()) + "\",\"screen\":[" + screen.X + "," + screen.Y
             + "],\"difficulty\":\"" + Esc(Remiris.AI.StealthTuning.Mode.ToString()) + "\"");
@@ -327,25 +347,43 @@ public static class SessionLog
             _badge = null;
             return;
         }
-        if (_badge != null && GodotObject.IsInstanceValid(_badge)) return;
+        if (_badge != null && GodotObject.IsInstanceValid(_badge) && _badge.IsInsideTree()) return;
         var tree = Engine.GetMainLoop() as SceneTree;
-        if (tree == null) return;
-        _badge = new CanvasLayer { Layer = 120, Name = "SessionLogBadge" };
-        var label = new Label
+        if (tree?.Root == null) return;
+        if (_badge == null || !GodotObject.IsInstanceValid(_badge))
         {
-            Text = "LOG",
-            MouseFilter = Control.MouseFilterEnum.Ignore,
-            HorizontalAlignment = HorizontalAlignment.Right,
-        };
-        label.SetAnchorsPreset(Control.LayoutPreset.TopRight);
-        label.OffsetLeft = -64;
-        label.OffsetTop = 6;
-        label.OffsetRight = -10;
-        label.OffsetBottom = 28;
-        label.AddThemeFontSizeOverride("font_size", 16);
-        label.AddThemeColorOverride("font_color", new Color(1f, 0.69f, 0.19f));
-        _badge.AddChild(label);
-        tree.Root.AddChild(_badge);
+            _badge = new CanvasLayer { Layer = 120, Name = "SessionLogBadge" };
+            var label = new Label
+            {
+                Text = "LOG",
+                MouseFilter = Control.MouseFilterEnum.Ignore,
+                HorizontalAlignment = HorizontalAlignment.Right,
+            };
+            label.SetAnchorsPreset(Control.LayoutPreset.TopRight);
+            label.OffsetLeft = -64;
+            label.OffsetTop = 6;
+            label.OffsetRight = -10;
+            label.OffsetBottom = 28;
+            label.AddThemeFontSizeOverride("font_size", 16);
+            label.AddThemeColorOverride("font_color", new Color(1f, 0.69f, 0.19f));
+            _badge.AddChild(label);
+        }
+        // Boot runs from the autoload while root is still adding children. A direct AddChild fails then.
+        var badge = _badge;
+        var root = tree.Root;
+        Callable.From(() =>
+        {
+            if (_badge != badge || !GodotObject.IsInstanceValid(badge) || badge.GetParent() != null) return;
+            if (!GodotObject.IsInstanceValid(root)) return;
+            root.AddChild(badge);
+        }).CallDeferred();
+    }
+
+    /// <summary>A saved F3 choice wins. With no saved choice, a debug build logs and a release build stays quiet.</summary>
+    static bool SavedOrDebugDefault()
+    {
+        if (Godot.FileAccess.FileExists(FlagPath)) return LoadFlag();
+        return OS.IsDebugBuild();
     }
 
     static bool LoadFlag()

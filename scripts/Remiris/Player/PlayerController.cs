@@ -30,7 +30,7 @@ namespace Remiris.Player;
 ///   Selection (wheel / Q / Z, MMB / G, radial R) always changes the primary. Dual release = the pair's combo.
 ///   Sprint and Embodiment follow the Toggle / Hold / Release-slow settings. T / R3 = lock-on. F4 = settings.
 /// </summary>
-public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealthTarget
+public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealthTarget, Remiris.Coop.IPlayableActor
 {
     // ------------------------------------------------------------------ v5.2 Prologue: child mode + stealth target
     /// <summary>v5.2 powerless child (Prologue): no powers, no fighting, x0.7 speed, x0.75 jump, smaller body (PROTOTYPE).</summary>
@@ -43,6 +43,9 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     bool _wasAirborne;
     float _airTime;
     Node3D IStealthTarget.Body => this;
+    public Remiris.Coop.ActorSlot Slot => Remiris.Coop.ActorSlot.P1;
+    public Remiris.Coop.ControllerKind Control => Remiris.Coop.ControllerKind.Human;
+    public bool ValidTarget => IsInsideTree() && (Health == null || !Health.IsDead);
     public Vector3 SensePoint => GlobalPosition + Vector3.Up * (ChildMode ? (Movement.IsCrouching ? StealthTuning.ChildCrouchSensePoint : StealthTuning.ChildSensePointHeight)
         : Movement.IsCrouching ? 0.6f : 1.25f);
     /// <summary>Hidden = crouched with the feet inside a hide spot (stall / footing / dais lip / fountain rim).</summary>
@@ -68,6 +71,8 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             }
             if (_landNoise > 0f) n = Mathf.Max(n, StealthTuning.NoiseLand);
             if (ChildMode && Movement.State == MoveState.Mantle) n = StealthTuning.ChildClimbNoise;
+            if (n > 0f && Remiris.World.StatusHost.FindOn(this) is { } wet && wet.Has(Remiris.World.StatusIds.Wet))
+                n *= Remiris.Tuning.LiveTuning.Get("status.wet_noise", 1.2f);
             return n;
         }
     }
@@ -256,6 +261,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         AddChild(landingShadow);
         landingShadow.Track(this);
         Cam.Setup(this);
+        Remiris.Coop.PlayerSlots.AttachLocal(this, Cam.Camera, Hud);
         Combat.Setup(this, Stamina, GetNodeOrNull<Node3D>("Visual/WeaponPivot"));
         Caster.Setup(this, Energy, () => Cam.Camera);
         Caster.EyeAnchor = HeadAimAnchor;
@@ -1256,6 +1262,20 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     }
 
     /// <summary>Standing head for spells and teleport aim. Crouch and the child body use a lower point. Not a tracked VR headset.</summary>
+    public override void _EnterTree()
+    {
+        if (Cam != null) Remiris.Coop.PlayerSlots.AttachLocal(this, Cam.Camera, Hud);
+        Remiris.Coop.PlayableRoster.Register(this);
+        base._EnterTree();
+    }
+
+    public override void _ExitTree()
+    {
+        Remiris.Coop.PlayerSlots.ClearLocal(this);
+        Remiris.Coop.PlayableRoster.Unregister(this);
+        base._ExitTree();
+    }
+
     Vector3 HeadAimAnchor()
     {
         bool low = Movement != null && (Movement.IsCrouching || Movement.IsProne);

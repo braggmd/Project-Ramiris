@@ -37,42 +37,169 @@ public static class ItemDatabase
     {
         if (_defs.Count > 0) return;
         // --- weapons (doc: class, faction, polarity tag). Street Cleaver keeps the existing 20 dmg so stance numbers don't move.
-        Add(new() { Id = StreetCleaver, Name = "Street Cleaver", Short = "Cleaver", Category = ItemCategory.Weapon, Class = WeaponClass.Slash,
-            PolarityTag = Polarity.Kinetic, Size = new(1, 3), Weight = 3.0f, Damage = Constants.BaseWeaponDamage, SwingTimeMult = 1.0f, ReachMult = 1.0f, Magnetic = true });
-        Add(new() { Id = GuardFlechette, Name = "Guard Flechette", Short = "Flechette", Category = ItemCategory.Weapon, Class = WeaponClass.Pierce,
-            Faction = "Veiled Flame", PolarityTag = Polarity.Luminous, Size = new(1, 4), Weight = 2.2f, Damage = 17f, SwingTimeMult = 0.9f, ReachMult = 1.25f, Magnetic = true });
-        Add(new() { Id = ShadowNeedle, Name = "Shadow Needle", Short = "Needle", Category = ItemCategory.Weapon, Class = WeaponClass.Jab,
-            Faction = "Syndicates", PolarityTag = Polarity.Electrostatic, Size = new(1, 2), Weight = 0.8f, Damage = 12f, SwingTimeMult = 0.7f, ReachMult = 0.85f, Magnetic = true });
-        Add(new() { Id = IronMaul, Name = "Iron Maul", Short = "Maul", Category = ItemCategory.Weapon, Class = WeaponClass.Blunt,
-            PolarityTag = Polarity.Gravitational, Size = new(2, 3), Weight = 6.5f, Damage = 32f, SwingTimeMult = 1.4f, ReachMult = 1.05f, TwoHanded = true, Magnetic = true });
+        Add(new()
+        {
+            Id = StreetCleaver,
+            Name = "Street Cleaver",
+            Short = "Cleaver",
+            Category = ItemCategory.Weapon,
+            Class = WeaponClass.Slash,
+            PolarityTag = Polarity.Kinetic,
+            Size = new(1, 3),
+            Weight = 3.0f,
+            Damage = Constants.BaseWeaponDamage,
+            SwingTimeMult = 1.0f,
+            ReachMult = 1.0f,
+            Magnetic = true
+        });
+        Add(new()
+        {
+            Id = GuardFlechette,
+            Name = "Guard Flechette",
+            Short = "Flechette",
+            Category = ItemCategory.Weapon,
+            Class = WeaponClass.Pierce,
+            Faction = "Veiled Flame",
+            PolarityTag = Polarity.Luminous,
+            Size = new(1, 4),
+            Weight = 2.2f,
+            Damage = 17f,
+            SwingTimeMult = 0.9f,
+            ReachMult = 1.25f,
+            Magnetic = true
+        });
+        Add(new()
+        {
+            Id = ShadowNeedle,
+            Name = "Shadow Needle",
+            Short = "Needle",
+            Category = ItemCategory.Weapon,
+            Class = WeaponClass.Jab,
+            Faction = "Syndicates",
+            PolarityTag = Polarity.Electrostatic,
+            Size = new(1, 2),
+            Weight = 0.8f,
+            Damage = 12f,
+            SwingTimeMult = 0.7f,
+            ReachMult = 0.85f,
+            Magnetic = true
+        });
+        Add(new()
+        {
+            Id = IronMaul,
+            Name = "Iron Maul",
+            Short = "Maul",
+            Category = ItemCategory.Weapon,
+            Class = WeaponClass.Blunt,
+            PolarityTag = Polarity.Gravitational,
+            Size = new(2, 3),
+            Weight = 6.5f,
+            Damage = 32f,
+            SwingTimeMult = 1.4f,
+            ReachMult = 1.05f,
+            TwoHanded = true,
+            Magnetic = true
+        });
         Add(new() { Id = PlateVest, Name = "Plate vest", Short = "Plate", Category = ItemCategory.Apparel, Weight = 4f, Magnetic = true });
         // --- v5 focus: held in a hand, lets that hand cast (PROTOTYPE size / weight)
         // --- magazines (the three named crystals; no crystal item exists for Electrostatic / Gravitational / Luminous)
         Add(new() { Id = CrystalKinetic, Name = "Kinetic Crystal (basic)", Short = "Kin.", Category = ItemCategory.Magazine, MagazinePolarity = Polarity.Kinetic, Weight = 0.5f });
         Add(new() { Id = CrystalThermal, Name = "Thermal Crystal (basic)", Short = "Therm.", Category = ItemCategory.Magazine, MagazinePolarity = Polarity.Thermal, Weight = 0.5f });
-        Add(new() { Id = CrystalResonant, Name = "Resonant Crystal (refined)", Short = "Reson.", Category = ItemCategory.Magazine, MagazinePolarity = Polarity.Resonant, Weight = 0.6f,
-            MagazineCapacity = Constants.MagazineCapacity * 1.5f });
-        Add(new() { Id = RamirisMax, Name = "Max Ramiris Crystal", Short = "Ramiris+", Category = ItemCategory.Magazine, Weight = 0.5f, KeepsPolarity = true, Ramiris = true,
-            MagazineCapacity = Constants.RamirisMaxCapacity });
-        Add(new() { Id = RamirisChild, Name = "Child Ramiris Crystal", Short = "Ramiris-", Category = ItemCategory.Magazine, Weight = 0.4f, KeepsPolarity = true, Ramiris = true,
-            MagazineCapacity = Constants.RamirisChildCapacity });
+        Add(new()
+        {
+            Id = CrystalResonant,
+            Name = "Resonant Crystal (refined)",
+            Short = "Reson.",
+            Category = ItemCategory.Magazine,
+            MagazinePolarity = Polarity.Resonant,
+            Weight = 0.6f,
+            MagazineCapacity = Constants.MagazineCapacity * 1.5f
+        });
+        Add(new()
+        {
+            Id = RamirisMax,
+            Name = "Max Ramiris Crystal",
+            Short = "Ramiris+",
+            Category = ItemCategory.Magazine,
+            Weight = 0.5f,
+            KeepsPolarity = true,
+            Ramiris = true,
+            MagazineCapacity = Constants.RamirisMaxCapacity
+        });
+        Add(new()
+        {
+            Id = RamirisChild,
+            Name = "Child Ramiris Crystal",
+            Short = "Ramiris-",
+            Category = ItemCategory.Magazine,
+            Weight = 0.4f,
+            KeepsPolarity = true,
+            Ramiris = true,
+            MagazineCapacity = Constants.RamirisChildCapacity
+        });
         // --- consumables (W2D1-05: "count drops, effect or log"; effects are PROTOTYPE)
-        Add(new() { Id = EchoVial, Name = "Echo Vial (Harmony)", Short = "Echo", Category = ItemCategory.Consumable, Weight = 0.3f, MaxStack = 5,
-            Effect = ConsumableEffect.RestoreEnergy, EffectAmount = 35f });
-        Add(new() { Id = FestivalSkewers, Name = "Festival Skewers", Short = "Skewers", Category = ItemCategory.Consumable, Weight = 0.4f, MaxStack = 5,
-            Effect = ConsumableEffect.HealAndStamina, EffectAmount = 25f, EffectAmount2 = 40f });
-        Add(new() { Id = FieldBandage, Name = "Field bandage", Short = "Bandage", Category = ItemCategory.Consumable, Weight = 0.2f, MaxStack = 5,
-            Effect = ConsumableEffect.DelayedHeal, EffectAmount = Constants.HealCommitAmount });
+        Add(new()
+        {
+            Id = EchoVial,
+            Name = "Echo Vial (Harmony)",
+            Short = "Echo",
+            Category = ItemCategory.Consumable,
+            Weight = 0.3f,
+            MaxStack = 5,
+            Effect = ConsumableEffect.RestoreEnergy,
+            EffectAmount = 35f
+        });
+        Add(new()
+        {
+            Id = FestivalSkewers,
+            Name = "Festival Skewers",
+            Short = "Skewers",
+            Category = ItemCategory.Consumable,
+            Weight = 0.4f,
+            MaxStack = 5,
+            Effect = ConsumableEffect.HealAndStamina,
+            EffectAmount = 25f,
+            EffectAmount2 = 40f
+        });
+        Add(new()
+        {
+            Id = FieldBandage,
+            Name = "Field bandage",
+            Short = "Bandage",
+            Category = ItemCategory.Consumable,
+            Weight = 0.2f,
+            MaxStack = 5,
+            Effect = ConsumableEffect.DelayedHeal,
+            EffectAmount = Constants.HealCommitAmount
+        });
         AddV55();
     }
 
     static void AddV55()
     {   // v5.5 Prologue distraction: existing rubble from the plaza, never created by a power
-        Add(new() { Id = DebrisRock, Name = "Loose Rock (debris)", Short = "Rock", Category = ItemCategory.Ammunition, Weight = 0.3f,
-            MaxStack = Constants.RockStackMax, Usable = true });   // v5.7 (Oriid): stack of 10, held in a hand slot (kid and adults)
+        Add(new()
+        {
+            Id = DebrisRock,
+            Name = "Loose Rock (debris)",
+            Short = "Rock",
+            Category = ItemCategory.Ammunition,
+            Weight = 0.3f,
+            MaxStack = Constants.RockStackMax,
+            Usable = true
+        });   // v5.7 (Oriid): stack of 10, held in a hand slot (kid and adults)
         // the kid's only weapon in the Festival run (Dark Cloud 2-style: taken, then a short combat + block tutorial)
-        Add(new() { Id = GuardBlade, Name = "Knight's Sword", Short = "Sword", Category = ItemCategory.Weapon, Class = WeaponClass.Slash,
-            Size = new(1, 2), Weight = 0.9f, Damage = Remiris.AI.StealthTuning.BladeDamage, Magnetic = true });
+        Add(new()
+        {
+            Id = GuardBlade,
+            Name = "Knight's Sword",
+            Short = "Sword",
+            Category = ItemCategory.Weapon,
+            Class = WeaponClass.Slash,
+            Size = new(1, 2),
+            Weight = 0.9f,
+            Damage = Remiris.AI.StealthTuning.BladeDamage,
+            Magnetic = true
+        });
     }
 
     static void Add(ItemDefinition d) => _defs[d.Id] = d;

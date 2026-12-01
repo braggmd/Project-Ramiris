@@ -5,7 +5,7 @@ Branch `cursor/v75-two-hand-0396`. Play from the Godot 4.7.2 .NET editor on Wind
 ## Before you start
 
 1. Pull this branch. In the editor, confirm the title still says the v7.4 build label. That label has not moved yet. The log records the git commit on its own.
-2. Press F3. Press **Session log: off** so it reads **Session log: on**. An amber **LOG** mark stays in the top-right. That choice is saved, so a restart keeps logging until you turn it off here.
+2. A debug build starts logging when F3 has no saved choice. Press F3 and check **Session log**. An amber **LOG** mark stays in the top-right while it is on. That choice is saved, so a restart keeps whatever you last set.
 3. Press **Open logs** once, so you know where the file will be. Then close F3.
 
 Other ways, this launch only (they do not change the saved choice):

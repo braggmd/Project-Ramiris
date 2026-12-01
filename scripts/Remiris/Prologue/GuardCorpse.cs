@@ -37,13 +37,22 @@ public partial class GuardCorpse : Node3D
         c._blade.Position = new Vector3(0.2f, 0.03f, 0.75f); c._blade.Rotation = new Vector3(0, 0.6f, 0); c.AddChild(c._blade);
         var hilt = new MeshInstance3D { Name = "Hilt", Mesh = new BoxMesh { Size = new Vector3(0.22f, 0.04f, 0.04f) }, MaterialOverride = gold };
         c._blade.AddChild(hilt); hilt.Position = new Vector3(0, 0, 0.3f);
-        c._glint = new MeshInstance3D { Name = "Glint", Mesh = new TorusMesh { InnerRadius = 0.38f, OuterRadius = 0.44f, Rings = 20, RingSegments = 4 }, Visible = false,
-            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(1f, 0.92f, 0.6f, 0.6f), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha } };
+        c._glint = new MeshInstance3D
+        {
+            Name = "Glint",
+            Mesh = new TorusMesh { InnerRadius = 0.38f, OuterRadius = 0.44f, Rings = 20, RingSegments = 4 },
+            Visible = false,
+            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(1f, 0.92f, 0.6f, 0.6f), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha }
+        };
         c._glint.Position = c._blade.Position + Vector3.Up * 0.01f; c.AddChild(c._glint);
         return c;
     }
 
-    public void SetHighlight(bool on) { if (_glint != null) _glint.Visible = on && !BladeTaken; }
+    public void SetHighlight(bool on)
+    {
+        if (_glint != null) _glint.Visible = on && !BladeTaken;
+        Remiris.World.InteractableOutline.Set(this, on && !BladeTaken);
+    }
     public bool InReach(Vector3 feet) => !BladeTaken && new Vector3(feet.X - BladePos.X, 0, feet.Z - BladePos.Z).Length() <= StealthTuning.BladePickupRadius && Mathf.Abs(feet.Y - BladePos.Y) < 1.2f;
     public void Take() { BladeTaken = true; if (_blade != null) _blade.Visible = false; SetHighlight(false); }
 }

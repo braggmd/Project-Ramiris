@@ -787,10 +787,22 @@ public partial class CoreLoopTest : Node
         th.ClearAll();
 
         // --- status tints are the sheet v2 hexes, one table (+ v5 stunned)
-        var expect = new Dictionary<string, string> {
-            ["heated"] = "#FF9E5A", ["smolder"] = "#C2471E", ["burn"] = "#FF6A1A", ["charred"] = "#1E1A18", ["chilled"] = "#CFEFFF",
-            ["frozen"] = "#8FD0F0", ["wet"] = "#4A6E8A", ["steam"] = "#D8E2E8", ["oil"] = "#2A2418", ["charged"] = "#C77DFF",
-            ["bound"] = "#3FE0B0", ["shrouded"] = "#2E2A3F", ["stunned"] = "#F2E6FF" };
+        var expect = new Dictionary<string, string>
+        {
+            ["heated"] = "#FF9E5A",
+            ["smolder"] = "#C2471E",
+            ["burn"] = "#FF6A1A",
+            ["charred"] = "#1E1A18",
+            ["chilled"] = "#CFEFFF",
+            ["frozen"] = "#8FD0F0",
+            ["wet"] = "#4A6E8A",
+            ["steam"] = "#D8E2E8",
+            ["oil"] = "#2A2418",
+            ["charged"] = "#C77DFF",
+            ["bound"] = "#3FE0B0",
+            ["shrouded"] = "#2E2A3F",
+            ["stunned"] = "#F2E6FF"
+        };
         var bad = expect.Where(kv => !ColorEq(PolarityVisuals.Status(kv.Key), new Color(kv.Value))).Select(kv => $"{kv.Key}={Hex(PolarityVisuals.Status(kv.Key))}").ToList();
         bool ovOk = Hex(PolarityVisuals.Overload(OverloadState.Warning)) == "#FFBE46" && Hex(PolarityVisuals.Overload(OverloadState.Critical)) == "#EB3C32"
                     && Hex(PolarityVisuals.Overload(OverloadState.Exploding)) == "#FFFAF0" && Hex(PolarityVisuals.Color(Polarity.Luminous, true)) == "#2E2A3F";
@@ -1346,8 +1358,14 @@ public partial class CoreLoopTest : Node
     // ---------------------------------------------------------------- Build step 2: inventory
     async Task MouseButton(Vector2 at, bool pressed, MouseButton b = Godot.MouseButton.Left)
     {
-        Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = b, Pressed = pressed, Position = at, GlobalPosition = at,
-            ButtonMask = pressed ? (b == Godot.MouseButton.Left ? MouseButtonMask.Left : MouseButtonMask.Right) : 0 });
+        Input.ParseInputEvent(new InputEventMouseButton
+        {
+            ButtonIndex = b,
+            Pressed = pressed,
+            Position = at,
+            GlobalPosition = at,
+            ButtonMask = pressed ? (b == Godot.MouseButton.Left ? MouseButtonMask.Left : MouseButtonMask.Right) : 0
+        });
         await Frames(2);
     }
 
@@ -1646,6 +1664,8 @@ public partial class CoreLoopTest : Node
         await V54TypesTests();
         await V55Tests();
         await V56Tests();
+        await SqueezeTests();
+        await LightPocketTests();
         await V57Tests();   // v5.7 part 1 (Oriid's demo notes) - back in the core yard
     }
 

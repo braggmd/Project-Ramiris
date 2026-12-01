@@ -40,6 +40,9 @@ public partial class StatusHost : Node
     public IReadOnlyDictionary<string, Entry> Active => _active;
     public event Action<StatusHost, string, bool> OnStatusChanged;   // (host, id, added)
     public int BurnTicks { get; private set; }
+    public int ScorchTicks { get; private set; }
+    /// <summary>Per-stack burn rate from the last direct hit. 0 uses the flat burn DPS.</summary>
+    public float BurnPerStack { get; private set; }
 
     public Node3D Body => GetParent<Node3D>();
     /// <summary>Movement multiplier from statuses (frozen = ice skin slows). Read by anything that moves itself.</summary>
@@ -228,7 +231,15 @@ public partial class StatusHost : Node
             var t = MaterialProfiles.Thermal(Material);
             float step = t.CoolPerSecond * d;
             Heat = Mathf.Abs(Heat) <= step ? 0f : Heat - Mathf.Sign(Heat) * step;
-            if (Heat < 0.15f) { _ignited = false; Remove(StatusIds.Burn); }
+            if (Heat < 0.15f)
+            {
+                _ignited = false;
+                if (Has(StatusIds.Burn))
+                {
+                    Remove(StatusIds.Burn);
+                    if (!Has(StatusIds.Charred)) Apply(StatusIds.Charred);
+                }
+            }
             if (Heat > -0.05f) { Remove(StatusIds.Frozen); Remove(StatusIds.Chilled); }
         }
         bool changed = false;
@@ -247,16 +258,25 @@ public partial class StatusHost : Node
         {
             _tick = 0f;
             if (Has(StatusIds.Burn)) BurnTick();
+            if (Has(StatusIds.Scorch)) ScorchTick();
             if (Organic && (Has(StatusIds.Chilled) || Has(StatusIds.Frozen))) FrostTick();
         }
         if (changed) RefreshVisuals();
     }
 
     /// <summary>Burn: damage over time + spread heat to flammable neighbours (BUILD_CONTEXT §7 "Spread on burn ticks").</summary>
+    public void NoteBurnHit(float direct)
+    {
+        float share = LiveTuning.PyreBurnShare / Mathf.Max(0.05f, LiveTuning.PyreDirectShare);
+        BurnPerStack = Mathf.Max(0f, direct) * share / Mathf.Max(0.25f, LiveTuning.BurnDuration);
+    }
+
     void BurnTick()
     {
         BurnTicks++;
-        HealthComponent.FindOn(Body)?.Damage(LiveTuning.BurnDamagePerSecond, Body);
+        if (IsAlly) return;
+        float dps = BurnPerStack > 0.01f ? BurnPerStack : LiveTuning.BurnDamagePerSecond;
+        HealthComponent.FindOn(Body)?.Damage(dps * Mathf.Max(1, Stacks(StatusIds.Burn)) * LiveTuning.StatusTickInterval, Body);
         var pos = Body.GlobalPosition;
         foreach (var other in All.ToList())
         {
@@ -264,6 +284,14 @@ public partial class StatusHost : Node
             if (other.Body.GlobalPosition.DistanceTo(pos) <= LiveTuning.BurnSpreadRadius && other.TopThermal() == null)
                 other.Apply(StatusIds.HeatWrite);
         }
+    }
+
+    void ScorchTick()
+    {
+        ScorchTicks++;
+        if (IsAlly || Profile.Flammable) return;
+        float dps = LiveTuning.BurnDamagePerSecond * LiveTuning.ScorchRatio;
+        HealthComponent.FindOn(Body)?.Damage(dps * Mathf.Max(1, Stacks(StatusIds.Scorch)) * LiveTuning.StatusTickInterval, Body);
     }
 
     /// <summary>v5 Ice: frost damage over time on organics while chilled / frozen (PROTOTYPE numbers).</summary>
@@ -314,7 +342,7 @@ public partial class StatusHost : Node
     static readonly string[] Priority =
     {
         StatusIds.Burn, StatusIds.Stunned, StatusIds.Smolder, StatusIds.Frozen, StatusIds.Charged, StatusIds.Bound, StatusIds.Shrouded, StatusIds.Revealed, StatusIds.Dazzled,
-        StatusIds.Heated, StatusIds.Steam, StatusIds.Chilled, StatusIds.Detuned, StatusIds.Wet, StatusIds.Oil, StatusIds.Charred,
+        StatusIds.Scorch, StatusIds.Heated, StatusIds.Steam, StatusIds.Chilled, StatusIds.Detuned, StatusIds.Wet, StatusIds.Oil, StatusIds.Charred,
     };
     static string Dominant(List<string> ids) => Priority.FirstOrDefault(ids.Contains) ?? ids[0];
 

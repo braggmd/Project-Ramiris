@@ -39,14 +39,27 @@ public partial class CoreLoopTest
         await Frames(2);
         var text = SessionLog.ReadFile(SessionLog.CurrentPath);
         var lines = text.Split('\n').Select(s => s.Trim()).Where(s => s.Length > 0).ToArray();
+        SessionLog.Hit("dummy", 10f, "Generic", 0f, true, "test");
+        SessionLog.Detection("Thrall", new Vector3(1f, 2f, 3f), 0.5f);
+        SessionLog.Beat("ChildHiding", 3.5f);
+        SessionLog.Checkpoint("Checkpoint_PlazaStart", 12f);
+        text = SessionLog.ReadFile(SessionLog.CurrentPath);
+        lines = text.Split('\n').Select(s => s.Trim()).Where(s => s.Length > 0).ToArray();
         bool header = lines.Length > 0 && IsType(lines[0], "session") && lines[0].Contains("\"sha\":\"")
-                      && !lines[0].Contains("\"sha\":\"unknown\"") && lines[0].Contains("\"version\"");
+                      && !lines[0].Contains("\"sha\":\"unknown\"") && lines[0].Contains("\"date\":\"") && lines[0].Contains("\"version\"");
         bool cast = lines.Any(l => IsType(l, "cast") && l.Contains("\"mode\":\"SPL\"") && l.Contains("\"charge_pct\":42"));
         bool hit = dealt > 0f && lines.Any(l => IsType(l, "hit") && l.Contains("\"who\":\"player\""));
+        bool death = lines.Any(l => IsType(l, "death") && l.Contains("\"who\":\"dummy\""));
+        bool detection = lines.Any(l => IsType(l, "detection") && l.Contains("\"who\":\"Thrall\"") && l.Contains("\"visibility\":0.5"));
+        bool beat = lines.Any(l => IsType(l, "beat") && l.Contains("\"id\":\"ChildHiding\"") && l.Contains("\"seconds\":3.5"));
+        bool checkpoint = lines.Any(l => IsType(l, "checkpoint") && l.Contains("\"id\":\"Checkpoint_PlazaStart\"") && l.Contains("\"seconds\":12"));
         bool allParse = lines.All(l => IsType(l, null));
         Check(header && cast && hit && allParse,
             "v7.6 Session log on writes a header and parseable lines",
             $"header={header} cast={cast} hit={hit} parse={allParse} lines={lines.Length} dealt={dealt:0.0}", "debug");
+        Check(death && detection && beat && checkpoint,
+            "Playtest log serializes a death, a detection, a beat, and a checkpoint",
+            $"death={death} detection={detection} beat={beat} checkpoint={checkpoint}", "debug");
         string sampleFile = ProjectSettings.GlobalizePath("user://test_session_logs/sample.jsonl");
         System.IO.File.Copy(ProjectSettings.GlobalizePath(SessionLog.CurrentPath), sampleFile, true);
 

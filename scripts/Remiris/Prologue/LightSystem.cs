@@ -33,10 +33,16 @@ public static class LightSystem
         if (plazaRoot.GetNodeOrNull<WorldEnvironment>("WorldEnvironment")?.Environment is Environment env)
         {
             env.AmbientLightSource = Environment.AmbientSource.Color;
-            env.AmbientLightColor = new Color(StealthTuning.NightAmbientColor).Lightened(0.25f);
-            env.AmbientLightEnergy = StealthTuning.NightAmbientEnergy * 2.2f;
+            env.AmbientLightColor = new Color(StealthTuning.NightAmbientColor);
+            env.AmbientLightEnergy = StealthTuning.NightAmbientEnergy;
+            env.FogLightColor = new Color("#1C2A40");
+            env.FogDensity = 0.0035f;
         }
-        if (plazaRoot.GetNodeOrNull<DirectionalLight3D>("DuskSun") is { } sun) sun.LightEnergy = StealthTuning.NightSunEnergy;
+        if (plazaRoot.GetNodeOrNull<DirectionalLight3D>("DuskSun") is { } sun)
+        {
+            sun.LightEnergy = StealthTuning.NightSunEnergy;
+            sun.LightColor = new Color("#9BB4D0");
+        }
         // luminous lamps
         var root = new Node3D { Name = "LuminousLamps" };
         plazaRoot.AddChild(root);

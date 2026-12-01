@@ -41,8 +41,13 @@ public partial class LockOn : Node3D
         TopLevel = true;
         _marker = new Label3D
         {
-            Text = "[ LOCK ]", FontSize = 40, OutlineSize = 10, Modulate = PolarityVisuals.SealGold,
-            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, NoDepthTest = true, Visible = false,
+            Text = "[ LOCK ]",
+            FontSize = 40,
+            OutlineSize = 10,
+            Modulate = PolarityVisuals.SealGold,
+            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+            NoDepthTest = true,
+            Visible = false,
         };
         AddChild(_marker);
     }
@@ -63,7 +68,7 @@ public partial class LockOn : Node3D
             .Select(h => h.Body);
     }
 
-    bool Visible(Vector3 eye, Node3D t)
+    bool HasLineOfSight(Vector3 eye, Node3D t)
     {
         if (!Detection.CanSee(eye, t)) return false;
         var q = PhysicsRayQueryParameters3D.Create(eye, AimPoint(t));
@@ -80,7 +85,7 @@ public partial class LockOn : Node3D
         float cone = Mathf.DegToRad(Constants.LockConeDeg);
         return Candidates().Where(t => t != skip)
             .Select(t => (t, to: AimPoint(t) - eye))
-            .Where(x => x.to.Length() <= LiveTuning.LockRange && fwd.AngleTo(x.to) <= cone && Visible(eye, x.t))
+            .Where(x => x.to.Length() <= LiveTuning.LockRange && fwd.AngleTo(x.to) <= cone && HasLineOfSight(eye, x.t))
             .OrderBy(x => Rank(fwd, x.t, x.to))
             .Select(x => x.t).ToList();
     }
@@ -133,7 +138,7 @@ public partial class LockOn : Node3D
         {
             if (t == Target) continue;
             var ap = AimPoint(t);
-            if (cam.IsPositionBehind(ap) || eye.DistanceTo(ap) > LiveTuning.LockRange || !Visible(eye, t)) continue;
+            if (cam.IsPositionBehind(ap) || eye.DistanceTo(ap) > LiveTuning.LockRange || !HasLineOfSight(eye, t)) continue;
             var off = cam.UnprojectPosition(ap) - from;
             if (off.Length() < 1f || Mathf.RadToDeg(off.AngleTo(dir) is var a ? Mathf.Abs(a) : 0f) > 60f) continue;
             if (off.Length() < bestD) { bestD = off.Length(); best = t; }
@@ -160,7 +165,7 @@ public partial class LockOn : Node3D
             else if (Detection.InMist(t.GlobalPosition + Vector3.Up) && eye.DistanceTo(AimPoint(t)) > LiveTuning.MistSeeThrough) Release("lost in mist");
             else
             {
-                _losLost = Visible(eye, t) ? 0f : _losLost + d;
+                _losLost = HasLineOfSight(eye, t) ? 0f : _losLost + d;
                 if (_losLost > Constants.LockLoseLosTime) Release("out of sight");
             }
         }

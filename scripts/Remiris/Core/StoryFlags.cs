@@ -9,6 +9,9 @@ public static class StoryFlags
     static readonly HashSet<string> _set = new();
     public static event System.Action<string> FlagSet;
     public const string FestivalAttackSeen = "festival_attack_seen";
+    /// <summary>Reserved for a guest's own record. Host story flags do not use this prefix. WS0 does not store them on the host.</summary>
+    public const string GuestPrefix = "guest.";
+    public static bool IsGuest(string flag) => flag != null && flag.StartsWith(GuestPrefix);
     public static bool Has(string f) => _set.Contains(f);
     public static void Set(string f) { if (_set.Add(f)) { FlagSet?.Invoke(f); Remiris.Skills.SoulProgress.NoteFlag(f); } }
     /// <summary>The festival attack has resolved. The citadel-approach hand-in reads this.</summary>

@@ -97,6 +97,7 @@ public partial class CoreLoopTest
         File.WriteAllText(Path.Combine(LiveTuning.TuningPresetFolder, "Broken.json"), "{{{{");
         float beforeBad = LiveTuning.Get("combat.parry_window");
         bool skipped = !LiveTuning.ListTuningPresets().Contains("Broken") && !LiveTuning.LoadTuningPreset("Broken")
+                       && LiveTuning.LastPresetError == "That file is not a preset."
                        && Mathf.IsEqualApprox(LiveTuning.Get("combat.parry_window"), beforeBad);
         P.TuningUi.RefreshPresetLists();
         await Frames(1);

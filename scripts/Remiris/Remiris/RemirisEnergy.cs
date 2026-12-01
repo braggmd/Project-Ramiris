@@ -145,10 +145,10 @@ public partial class RemirisEnergy : Node
         {
             MagazineInstalled = true;
             MagazineCharge = Constants.MagazineCapacity;
-        RefillPoolFromMagazine();
-        LastFail = "";
-        Remiris.Debugging.SessionLog.Reload(true, MagazinePolarity.ToString());
-        return true;
+            RefillPoolFromMagazine();
+            LastFail = "";
+            Remiris.Debugging.SessionLog.Reload(true, MagazinePolarity.ToString());
+            return true;
         }
         if (SpareMagazines <= 0) { LastFail = "No spare magazines"; Remiris.Debugging.SessionLog.Reload(false, MagazinePolarity.ToString()); return false; }
         SpareMagazines--;

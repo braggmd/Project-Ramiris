@@ -173,8 +173,10 @@ public partial class ScenarioRunner : Node
 
     Dictionary<string, float> Counters() => new()
     {
-        ["parries"] = Pd?.Parries ?? 0, ["hits_taken"] = Pd?.HitsTaken ?? 0,
-        ["skill_hit"] = AudioHooks.Count("skill_hit"), ["skill_miss"] = AudioHooks.Count("skill_miss"),
+        ["parries"] = Pd?.Parries ?? 0,
+        ["hits_taken"] = Pd?.HitsTaken ?? 0,
+        ["skill_hit"] = AudioHooks.Count("skill_hit"),
+        ["skill_miss"] = AudioHooks.Count("skill_miss"),
         ["rocks_thrown"] = P.RocksThrown,
     };
 

@@ -167,7 +167,8 @@ public partial class EquipmentVisuals : Node3D
 
     static MeshInstance3D Mesh(Mesh m, Color c, Vector3 pos, float metal = 0.4f) => new()
     {
-        Mesh = m, Position = pos,
+        Mesh = m,
+        Position = pos,
         MaterialOverride = new StandardMaterial3D { AlbedoColor = c, Metallic = metal, Roughness = 0.45f },
     };
 }
