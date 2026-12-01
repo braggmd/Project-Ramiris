@@ -1,0 +1,32 @@
+{
+  "proposed": "PROPOSED Luna dialogue v3. Not locked. fsp_variant A is a dev default, not Oriid's pick. C1-C3 are dev-only.",
+  "fsp_variant": "A",
+  "lines": {
+    "FSP_A_RUNNER_DOWN": "Go on. They said you'd all be like this.",
+    "FSP_A_CLOSE_SPARE": "Leave him, kid. Leave him be. My plate's live, I can't run and I won't watch.",
+    "FSP_A_CARRIED": "That one let a Cult man up. In front of half the Ring.",
+    "FSP_A_RUNNER_LEAVE": "They told me nobody here would stop.",
+    "FSP_A_DENIED_CLOSE": "Did you see that? The kid didn't even look.",
+    "FSP_B_RUNNER_DOWN": "Finish it. The city ends either way.",
+    "FSP_B_CLOSE_SPARE": "Don't. Don't make my girl watch another.",
+    "FSP_B_CARRIED": "That kid with the cleaver just stood over him and walked off.",
+    "FSP_B_RUNNER_LEAVE": "You'll wish you'd done it when the sky opens.",
+    "FSP_B_DENIED_CLOSE": "Good. Good. Do the next one.",
+    "FSP_C1_RUNNER_DOWN": "Wait. Wait, I rigged the crane line. I'm Ring-born.",
+    "FSP_C1_CLOSE_SPARE": "I know you. Dorn's lad, off the line. What did they promise you?",
+    "FSP_C1_CARRIED": "Someone spared one of them. A crane lad. Dorn's boy, they're saying.",
+    "FSP_C1_RUNNER_LEAVE": "",
+    "FSP_C1_DENIED_CLOSE": "That was Dorn's lad.",
+    "FSP_C2_RUNNER_DOWN": "Wait. That was our pitch. They took it on a chip.",
+    "FSP_C2_CLOSE_SPARE": "Ebner's boy. I saw them take your father's pitch. You came back for this?",
+    "FSP_C2_CARRIED": "Spared one of them. The Ebner boy, whose pitch got taken.",
+    "FSP_C2_RUNNER_LEAVE": "",
+    "FSP_C2_DENIED_CLOSE": "That was the Ebner boy.",
+    "FSP_C3_RUNNER_DOWN": "Wait. I copied the lists. I wrote my own mother out.",
+    "FSP_C3_CLOSE_SPARE": "Falk's lad, from the copy-yards. Oh, lad. Was it her list they used on you?",
+    "FSP_C3_CARRIED": "Spared one. The Falk boy, the clerk. Copied his own mum onto a sick list.",
+    "FSP_C3_RUNNER_LEAVE": "",
+    "FSP_C3_DENIED_CLOSE": "That was the Falk boy. The clerk.",
+    "FSP_ANY_IGNORE_MUTTER": "Someone get him off the stones before they trample him."
+  }
+}

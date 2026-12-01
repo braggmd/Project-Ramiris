@@ -38,6 +38,12 @@ public partial class SceneSwitcher : Node
             if (a == "--scene=plaza") CallDeferred(MethodName.Load, PlazaPath);
             if (a == "--scene=yard") CallDeferred(MethodName.Load, YardPath);
             if (a == "--menu-boot") _menuBoot = true;
+            if (a == "--festival-spare")
+            {
+                Remiris.AI.PublicSpareBeat.JumpIn = true;
+                Remiris.AI.PrologueDirector.PendingStart = true;
+                CallDeferred(MethodName.Load, PlazaPath);
+            }
         }
         PlaythroughSeed.Boot();
         Remiris.Debugging.SessionLog.Boot();

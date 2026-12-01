@@ -4,6 +4,7 @@ using Godot;
 using Remiris.Audio;
 using Remiris.Core;
 using Remiris.Items;
+using Remiris.Player;
 using Remiris.UI;
 
 namespace Remiris.AI;
@@ -110,6 +111,18 @@ public partial class PrologueDirector
         SetDummies(false);
         Card("THE EQUINOX FESTIVAL", "The Lumen Ring, the night of the rite. Walk, look around, talk to people (E). The rite begins at the dais.", 5f);
         Child.Post("The Equinox Festival - walk around, E to talk. The rite starts at the dais.");
+    }
+
+    /// <summary>Tests: open the Calm Festival, including the fest.* clear, without a full plaza boot.</summary>
+    public void DebugBeginFestival(PlayerController child)
+    {
+        Child = child;
+        BeginFestival();
+    }
+
+    public static void DebugKeep(PrologueDirector prev)
+    {
+        if (prev != null && GodotObject.IsInstanceValid(prev)) Instance = prev;
     }
 
     /// <summary>The plaza's training dummies (dev props by the dais) are out of the Festival.</summary>
@@ -366,6 +379,7 @@ public partial class PrologueDirector
         Start(intro: s.Phase == "cutscene", festival: fest);   // a save made mid-cutscene replays the cutscene
         if (!Active) return;
         StoryFlags.Load(s.Flags);
+        PublicSpareBeat.SyncLoaded(this);
         PlayTime = s.PlayTime;
         if (s.Phase == "flee")
         {

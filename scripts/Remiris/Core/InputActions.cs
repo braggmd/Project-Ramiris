@@ -65,4 +65,8 @@ public static class InputActions
     public const string LoadTestYard = "LoadTestYard";     // F6
     /// <summary>v7.4 test-room manager. F10, and the controller Select / Back / View buttons. Not Start (that is pause).</summary>
     public const string Manager = "Manager";
+    /// <summary>Festival public spare. Y. Not E (E stays pickup).</summary>
+    public const string Spare = "Spare";
+    /// <summary>Festival public spare, on screen as Finish. K.</summary>
+    public const string MercyKill = "MercyKill";
 }

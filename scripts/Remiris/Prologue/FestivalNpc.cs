@@ -15,6 +15,8 @@ public partial class FestivalNpc : Node3D
     public int BarksSaid { get; private set; }
     public string LastBark { get; private set; } = "";
     public bool Fallen { get; private set; }
+    /// <summary>Held on the stones. Not <see cref="Fallen"/>, so <see cref="Say"/> still plays. Pose matches <see cref="ScriptedCultist"/>.</summary>
+    public bool Downed { get; private set; }
     Label3D _say;
     float _sayT, _barkCd, _bob;
     Node3D _body;
@@ -119,7 +121,7 @@ public partial class FestivalNpc : Node3D
     /// <summary>Bark if the kid is close and the cooldown is over. Returns true if it barked.</summary>
     public bool TryBark(Vector3 kid, bool allowed)
     {
-        if (!allowed || _barkCd > 0f || Fallen || !FestivalTuning.Barks.TryGetValue(Look.Id, out var pool)) return false;
+        if (!allowed || _barkCd > 0f || Fallen || Downed || !FestivalTuning.Barks.TryGetValue(Look.Id, out var pool)) return false;
         if (Flat(kid - GlobalPosition).Length() > FestivalTuning.BarkRadius) return false;
         LastBark = pool[BarksSaid % pool.Length]; BarksSaid++;
         Say(LastBark, FestivalTuning.BarkTime);
@@ -133,11 +135,18 @@ public partial class FestivalNpc : Node3D
         if (_body != null) _body.Rotation = new Vector3(Mathf.Pi * 0.48f, 0, 0);
     }
 
+    /// <summary>Same tilt as <see cref="ScriptedCultist"/> when it drops. Does not set <see cref="Fallen"/>.</summary>
+    public void Down()
+    {
+        Downed = true;
+        if (_body != null) _body.Rotation = new Vector3(-Mathf.Pi * 0.48f, 0, 0);
+    }
+
     public void Tick(float d)
     {
         if (_sayT > 0f) { _sayT -= d; if (_sayT <= 0f) Hush(); }
         if (_barkCd > 0f) _barkCd -= d;
-        if (Fallen || Loop.Count < 2) return;
+        if (Fallen || Downed || Loop.Count < 2) return;
         var target = Loop[Wp];
         var to = Flat(target - GlobalPosition);
         if (to.Length() < 0.25f) { Wp = (Wp + 1) % Loop.Count; return; }
@@ -151,13 +160,24 @@ public partial class FestivalNpc : Node3D
     /// <summary>Run straight at a point (attack crowd); true when there.</summary>
     public bool RunTo(Vector3 p, float speed, float d)
     {
-        if (Fallen) return false;
+        if (Fallen || Downed) return false;
         var to = Flat(p - GlobalPosition);
         if (to.Length() < 0.6f) return true;
         GlobalPosition += to.Normalized() * Mathf.Min(speed * d, to.Length());
         Rotation = new Vector3(0, Mathf.Atan2(-to.X, -to.Z), 0);
         _bob += d * speed * 4f;
         if (_body != null) _body.Position = new Vector3(0, Mathf.Abs(Mathf.Sin(_bob)) * 0.06f, 0);
+        return false;
+    }
+
+    /// <summary>Slow leave while downed. Not a run.</summary>
+    public bool CrawlTo(Vector3 p, float speed, float d)
+    {
+        var to = new Vector3(p.X - GlobalPosition.X, 0f, p.Z - GlobalPosition.Z);
+        if (to.Length() < 0.35f) return true;
+        GlobalPosition += to.Normalized() * Mathf.Min(speed * d, to.Length());
+        Rotation = new Vector3(0f, Mathf.Atan2(-to.X, -to.Z), 0f);
+        if (_body != null) _body.Rotation = new Vector3(-Mathf.Pi * 0.48f, 0f, 0f);
         return false;
     }
 

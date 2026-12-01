@@ -45,6 +45,8 @@ public partial class PrologueDirector : Node3D
     public static bool PendingStart;
 
     public bool Active { get; private set; }
+    /// <summary>Tests open BeginFestival on a throwaway director. Skip the plaza boot so lights and steer circles stay as they were.</summary>
+    public bool DebugFestivalOnly;
     public RunPhase Phase { get; private set; } = RunPhase.Off;
     public bool Failing => _failT > 0f;
     public bool Completed => Phase == RunPhase.Complete;
@@ -237,10 +239,16 @@ public partial class PrologueDirector : Node3D
     Vector3 _breach = new(8.5f, 0f, 1.5f);
 
     public override void _EnterTree() { Instance = this; V55Hook(true); V56Hook(true); }
-    public override void _ExitTree() { if (Instance == this) Instance = null; EnemyAI.SteerCircles.Clear(); V55Hook(false); V56Hook(false); }
+    public override void _ExitTree()
+    {
+        if (Instance == this) Instance = null;
+        if (!DebugFestivalOnly) EnemyAI.SteerCircles.Clear();
+        V55Hook(false); V56Hook(false);
+    }
 
     public override void _Ready()
     {
+        if (DebugFestivalOnly) return;
         foreach (var loop in GetNodeOrNull("Patrols")?.GetChildren().OfType<Node3D>() ?? Enumerable.Empty<Node3D>())
             Loops[loop.Name] = loop.GetChildren().OfType<Node3D>().Select(m => m.GlobalPosition).ToList();
         foreach (var r in GetNodeOrNull("Routes")?.GetChildren().OfType<Node3D>() ?? Enumerable.Empty<Node3D>())
@@ -280,7 +288,17 @@ public partial class PrologueDirector : Node3D
         if (PendingStart) { PendingStart = false; CallDeferred(MethodName.StartDeferred); }
     }
 
-    void StartDeferred() { bool f = PendingFestival; PendingFestival = true; Start(festival: f); }
+    void StartDeferred()
+    {
+        if (PublicSpareBeat.JumpIn)
+        {
+            PublicSpareBeat.JumpIn = false;
+            Start(intro: false);
+            PublicSpareBeat.PlaceKid(Child);
+            return;
+        }
+        bool f = PendingFestival; PendingFestival = true; Start(festival: f);
+    }
 
     /// <summary>F8 / F2 button: toggle in the plaza, or load the plaza and start there.</summary>
     public static void Request(PlayerController p)
@@ -502,6 +520,7 @@ public partial class PrologueDirector : Node3D
         StoryFlags.SeeFestivalAttack();
         FleeStarted?.Invoke(this);
         Child.Post($"FESTIVAL RUN: no powers. Hide (crouch in green rings) and reach {GoalLabel}. F8 to stop.");
+        PublicSpareBeat.Ensure(this);
     }
 
     /// <summary>E during the cutscene (or tests): straight to the flee.</summary>
