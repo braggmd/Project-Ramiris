@@ -683,6 +683,23 @@ public static partial class LiveTuning
         return true;
     }
 
+    /// <summary>Accepts only a JSON object. Invalid text returns false and does not ask Godot to parse it (that prints an error).</summary>
+    static bool TryParseJsonObject(string text, out Godot.Collections.Dictionary root)
+    {
+        root = null;
+        if (string.IsNullOrWhiteSpace(text)) return false;
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(text);
+            if (doc.RootElement.ValueKind != System.Text.Json.JsonValueKind.Object) return false;
+        }
+        catch (System.Text.Json.JsonException) { return false; }
+        var parsed = Json.ParseString(text);
+        if (parsed.VariantType != Variant.Type.Dictionary) return false;
+        root = parsed.AsGodotDictionary();
+        return true;
+    }
+
     static bool TryReadPreset(string folder, string name, string expectedType, out Godot.Collections.Dictionary root)
     {
         root = null;
@@ -691,9 +708,8 @@ public static partial class LiveTuning
         if (!System.IO.File.Exists(path)) { LastPresetError = "Preset not found."; return false; }
         try
         {
-            var parsed = Json.ParseString(System.IO.File.ReadAllText(path));
-            if (parsed.VariantType != Variant.Type.Dictionary) { LastPresetError = "That file is not a preset."; return false; }
-            root = parsed.AsGodotDictionary();
+            // System.Text.Json rejects garbage without the engine error Godot's parser prints.
+            if (!TryParseJsonObject(System.IO.File.ReadAllText(path), out root)) { LastPresetError = "That file is not a preset."; return false; }
             string type = root.ContainsKey("type") ? root["type"].AsString() : "";
             if (type != expectedType) { LastPresetError = "That file is a different preset type."; root = null; return false; }
             return true;
@@ -716,9 +732,7 @@ public static partial class LiveTuning
             {
                 try
                 {
-                    var parsed = Json.ParseString(System.IO.File.ReadAllText(file));
-                    if (parsed.VariantType != Variant.Type.Dictionary) continue;
-                    var root = parsed.AsGodotDictionary();
+                    if (!TryParseJsonObject(System.IO.File.ReadAllText(file), out var root)) continue;
                     if (!root.ContainsKey("type") || root["type"].AsString() != expectedType) continue;
                     string name = root.ContainsKey("name") ? root["name"].AsString() : System.IO.Path.GetFileNameWithoutExtension(file);
                     if (!string.IsNullOrWhiteSpace(name)) list.Add(name);
@@ -741,11 +755,9 @@ public static partial class LiveTuning
         {
             DirAccess.MakeDirRecursiveAbsolute(ResolveGameFolder());
             var root = new Godot.Collections.Dictionary();
-            if (System.IO.File.Exists(LastChoicePath))
-            {
-                var parsed = Json.ParseString(System.IO.File.ReadAllText(LastChoicePath));
-                if (parsed.VariantType == Variant.Type.Dictionary) root = parsed.AsGodotDictionary();
-            }
+            if (System.IO.File.Exists(LastChoicePath)
+                && TryParseJsonObject(System.IO.File.ReadAllText(LastChoicePath), out var parsed))
+                root = parsed;
             if (tuning != null) root["tuningPreset"] = tuning;
             if (tags != null) root["tagGroup"] = tags;
             System.IO.File.WriteAllText(LastChoicePath, Json.Stringify(root, "\t"));
@@ -762,9 +774,7 @@ public static partial class LiveTuning
         try
         {
             if (!System.IO.File.Exists(LastChoicePath)) return;
-            var parsed = Json.ParseString(System.IO.File.ReadAllText(LastChoicePath));
-            if (parsed.VariantType != Variant.Type.Dictionary) return;
-            var root = parsed.AsGodotDictionary();
+            if (!TryParseJsonObject(System.IO.File.ReadAllText(LastChoicePath), out var root)) return;
             if (root.ContainsKey("tuningPreset")) tuningPreset = root["tuningPreset"].AsString();
             if (root.ContainsKey("tagGroup"))
             {
