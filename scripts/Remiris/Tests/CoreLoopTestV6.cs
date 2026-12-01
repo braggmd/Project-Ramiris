@@ -31,6 +31,7 @@ public partial class CoreLoopTest
         if (string.IsNullOrEmpty(Remiris.Tuning.LiveTuning.DocumentsRootOverride))
             Remiris.Tuning.LiveTuning.DocumentsRootOverride = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "remiris-f3-suite");
         if (TagOn("sessionlog")) await SessionLogBadgeTest();
+        if (TagOn("locklos")) await LockLineOfSightTest();
         await ActorContractTests();
         await Tier1Tests();
         await MoraleTests();
