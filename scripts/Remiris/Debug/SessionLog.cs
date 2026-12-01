@@ -347,25 +347,36 @@ public static class SessionLog
             _badge = null;
             return;
         }
-        if (_badge != null && GodotObject.IsInstanceValid(_badge)) return;
+        if (_badge != null && GodotObject.IsInstanceValid(_badge) && _badge.IsInsideTree()) return;
         var tree = Engine.GetMainLoop() as SceneTree;
-        if (tree == null) return;
-        _badge = new CanvasLayer { Layer = 120, Name = "SessionLogBadge" };
-        var label = new Label
+        if (tree?.Root == null) return;
+        if (_badge == null || !GodotObject.IsInstanceValid(_badge))
         {
-            Text = "LOG",
-            MouseFilter = Control.MouseFilterEnum.Ignore,
-            HorizontalAlignment = HorizontalAlignment.Right,
-        };
-        label.SetAnchorsPreset(Control.LayoutPreset.TopRight);
-        label.OffsetLeft = -64;
-        label.OffsetTop = 6;
-        label.OffsetRight = -10;
-        label.OffsetBottom = 28;
-        label.AddThemeFontSizeOverride("font_size", 16);
-        label.AddThemeColorOverride("font_color", new Color(1f, 0.69f, 0.19f));
-        _badge.AddChild(label);
-        tree.Root.AddChild(_badge);
+            _badge = new CanvasLayer { Layer = 120, Name = "SessionLogBadge" };
+            var label = new Label
+            {
+                Text = "LOG",
+                MouseFilter = Control.MouseFilterEnum.Ignore,
+                HorizontalAlignment = HorizontalAlignment.Right,
+            };
+            label.SetAnchorsPreset(Control.LayoutPreset.TopRight);
+            label.OffsetLeft = -64;
+            label.OffsetTop = 6;
+            label.OffsetRight = -10;
+            label.OffsetBottom = 28;
+            label.AddThemeFontSizeOverride("font_size", 16);
+            label.AddThemeColorOverride("font_color", new Color(1f, 0.69f, 0.19f));
+            _badge.AddChild(label);
+        }
+        // Boot runs from the autoload while root is still adding children. A direct AddChild fails then.
+        var badge = _badge;
+        var root = tree.Root;
+        Callable.From(() =>
+        {
+            if (_badge != badge || !GodotObject.IsInstanceValid(badge) || badge.GetParent() != null) return;
+            if (!GodotObject.IsInstanceValid(root)) return;
+            root.AddChild(badge);
+        }).CallDeferred();
     }
 
     /// <summary>A saved F3 choice wins. With no saved choice, a debug build logs and a release build stays quiet.</summary>
