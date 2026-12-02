@@ -86,6 +86,22 @@ public partial class CoreLoopTest
             "coop split views with different headings stay split until the headings agree; the split line follows the players' on-screen direction",
             $"held={held} joined={joined} E={dirE} N={dirN} turned={dirTurned}", "coop");
 
+        // ---- partner cue (Oriid 12/02): each half's arrow sits inside that half, on its edge, pointing at the partner
+        var scr = new Vector2(1280f, 720f);
+        var pa = SplitCamState.PointerPos(new Vector2(300f, 400f), Vector2.Right, scr, Vector2.Right, -1f, Constants.CoopPointerInset);
+        var pb = SplitCamState.PointerPos(new Vector2(980f, 300f), Vector2.Left, scr, Vector2.Right, +1f, Constants.CoopPointerInset);
+        var diag = new Vector2(1f, -1f).Normalized();
+        var pd = SplitCamState.PointerPos(new Vector2(200f, 650f), diag, scr, diag, -1f, Constants.CoopPointerInset);
+        bool inHalf = Mathf.IsEqualApprox(pa.X, 640f - Constants.CoopPointerInset) && Mathf.IsEqualApprox(pb.X, 640f + Constants.CoopPointerInset)
+                      && Mathf.IsEqualApprox((pd - scr * 0.5f).Dot(diag), -Constants.CoopPointerInset, 0.5f);
+        var top = SplitCamState.PointerPos(new Vector2(300f, 400f), Vector2.Up, scr, Vector2.Right, -1f, Constants.CoopPointerInset);   // partner straight up: stops at the top border
+        bool border = Mathf.IsEqualApprox(top.Y, Constants.CoopPointerInset) && top.X < 640f;
+        string words = SplitCamState.PointerText("P2", o, new Vector3(30f, 6f, 0f));
+        bool text = words == "P2 30 m, above" && SplitCamState.PointerText("P1", o, East(12f)) == "P1 12 m";
+        Check(inHalf && border && text,
+            "coop the partner arrow sits on the edge of its own half (split line or screen border) and points at the partner; range words name metres and above or below",
+            $"inHalf={inHalf} a={pa} b={pb} diag={pd} border={top} text='{words}'", "coop");
+
         // ---- cost: P2's viewport renders only while split, and both views drop their render scale then
         var a = new Node3D { Name = "CoopTestA" }; var b = new Node3D { Name = "CoopTestB" };
         AddChild(a); AddChild(b);
@@ -102,6 +118,16 @@ public partial class CoreLoopTest
         bool splitOn = rig.ViewB.RenderTargetUpdateMode == SubViewport.UpdateMode.Always && rig.Overlay.Visible
                        && Mathf.IsEqualApprox(GetViewport().Scaling3DScale, baseScale * Constants.CoopSplitRenderScale)
                        && Mathf.IsEqualApprox(rig.ViewB.Scaling3DScale, baseScale * Constants.CoopSplitRenderScale);
+        bool arrowsOn = rig.PointerA.Visible && rig.PointerB.Visible && !rig.PointerTextA.Visible && !rig.RingA.Visible;
+        rig.Cue = DynamicSplitCamera.PartnerCue.Ring;
+        await Frames(2);
+        bool ringOn = rig.RingA.Visible && rig.RingB.Visible && !rig.PointerA.Visible;
+        b.GlobalPosition = a.GlobalPosition + East(3f);
+        await Frames(50);
+        bool cueOffShared = !rig.RingA.Visible && !rig.PointerA.Visible && !rig.Last.Split;
+        Check(arrowsOn && ringOn && cueOffShared,
+            "coop while split each half shows a partner arrow (default) or a ground ring (option); while shared no cue shows",
+            $"arrowsOn={arrowsOn} ringOn={ringOn} cueOffShared={cueOffShared}", "coop");
         rig.CamA.Current = false;
         rig.QueueFree(); a.QueueFree(); b.QueueFree();
         await Frames(2);

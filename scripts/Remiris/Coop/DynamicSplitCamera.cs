@@ -14,6 +14,16 @@ namespace Remiris.Coop;
 /// </summary>
 public partial class DynamicSplitCamera : Node
 {
+    /// <summary>How each player sees where the other is while split (Oriid 12/02: direction first, distance to try).</summary>
+    public enum PartnerCue { Arrow, ArrowWithRange, Ring }
+    public PartnerCue Cue = PartnerCue.Arrow;
+    public Node2D PointerA { get; private set; }
+    public Node2D PointerB { get; private set; }
+    public Label PointerTextA { get; private set; }
+    public Label PointerTextB { get; private set; }
+    public Node3D RingA { get; private set; }
+    public Node3D RingB { get; private set; }
+    static readonly Color ColA = new("#E8C27A"), ColB = new("#8FC3E0");
     public Node3D A { get; private set; }
     public Node3D B { get; private set; }
     public readonly SplitCamState State = new();
@@ -56,8 +66,12 @@ public partial class DynamicSplitCamera : Node
             StretchMode = TextureRect.StretchModeEnum.Scale, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, MouseFilter = Control.MouseFilterEnum.Ignore };
         Overlay.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         layer.AddChild(Overlay);
-        TagA = MakeTag(layer, "P1", new Color("#E8C27A"));
-        TagB = MakeTag(layer, "P2", new Color("#8FC3E0"));
+        TagA = MakeTag(layer, "P1", ColA);
+        TagB = MakeTag(layer, "P2", ColB);
+        // P1's half shows an arrow toward P2 in P2's colour, and the other way round.
+        (PointerA, PointerTextA) = MakePointer(layer, "PointerToP2", ColB);
+        (PointerB, PointerTextB) = MakePointer(layer, "PointerToP1", ColA);
+        RingA = MakeRing(A, ColB); RingB = MakeRing(B, ColA);
         Status = new Label { Name = "CoopStatus", Position = new Vector2(16, 12) };
         Status.AddThemeFontSizeOverride("font_size", 16);
         Status.AddThemeColorOverride("font_outline_color", Colors.Black);
@@ -75,6 +89,65 @@ public partial class DynamicSplitCamera : Node
         l.AddThemeConstantOverride("outline_size", 6);
         layer.AddChild(l);
         return l;
+    }
+
+    static (Node2D, Label) MakePointer(CanvasLayer layer, string name, Color c)
+    {
+        var root = new Node2D { Name = name, Visible = false, Scale = Vector2.One * 1.5f };
+        var pts = new[] { new Vector2(22, 0), new Vector2(-12, -15), new Vector2(-5, 0), new Vector2(-12, 15) };   // chevron pointing +x
+        root.AddChild(new Polygon2D { Polygon = pts, Color = c });
+        root.AddChild(new Line2D { Points = new[] { pts[0], pts[1], pts[2], pts[3], pts[0] }, Width = 2.5f, DefaultColor = new Color(0.05f, 0.05f, 0.06f, 0.9f) });
+        layer.AddChild(root);
+        var l = new Label { Name = name + "Text", Visible = false, Size = new Vector2(140, 26), HorizontalAlignment = HorizontalAlignment.Center };
+        l.AddThemeFontSizeOverride("font_size", 17);
+        l.AddThemeColorOverride("font_color", c);
+        l.AddThemeColorOverride("font_outline_color", Colors.Black);
+        l.AddThemeConstantOverride("outline_size", 5);
+        layer.AddChild(l);
+        return (root, l);
+    }
+
+    /// <summary>Ground ring around a player with a pip on the side the partner is on. The pip sits farther out the farther the partner is.</summary>
+    static Node3D MakeRing(Node3D body, Color partner)
+    {
+        var ring = new Node3D { Name = "PartnerRing", Visible = false, TopLevel = true };
+        var mat = new StandardMaterial3D { AlbedoColor = partner with { A = 0.8f }, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, NoDepthTest = true };
+        ring.AddChild(new MeshInstance3D { Name = "Band", Mesh = new TorusMesh { InnerRadius = 0.95f, OuterRadius = 1.05f, Rings = 32, RingSegments = 6 }, MaterialOverride = mat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+        var pip = new MeshInstance3D { Name = "Pip", Mesh = new PrismMesh { Size = new Vector3(0.45f, 0.6f, 0.06f) }, MaterialOverride = mat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+        pip.RotationDegrees = new Vector3(-90f, 0f, 0f);   // lies flat, tip toward -Z (forward)
+        var arm = new Node3D { Name = "Arm" };
+        arm.AddChild(pip);
+        ring.AddChild(arm);
+        body.AddChild(ring);
+        return ring;
+    }
+
+    void TickRing(Node3D ring, Vector3 self, Vector3 partner, bool on)
+    {
+        ring.Visible = on;
+        if (!on) return;
+        ring.GlobalPosition = self + Vector3.Up * 0.06f;
+        var flat = new Vector3(partner.X - self.X, 0f, partner.Z - self.Z);
+        var arm = ring.GetNode<Node3D>("Arm");
+        if (flat.LengthSquared() > 1e-4f) arm.Rotation = new Vector3(0f, Mathf.Atan2(-flat.X, -flat.Z), 0f);
+        // range: the pip moves from the band (at the split distance) out to 2 m from it (at 3x the split distance)
+        float k = Mathf.Clamp((flat.Length() - Constants.CoopSplitDistance) / (2f * Constants.CoopSplitDistance), 0f, 1f);
+        arm.GetNode<Node3D>("Pip").Position = new Vector3(0f, 0f, -(1.35f + 2f * k));
+    }
+
+    void TickPointer(Node2D arrow, Label text, Camera3D cam, Vector3 self, Vector3 partner, float yaw, Vector2 size, Vector2 dir, float side, string who, bool on)
+    {
+        arrow.Visible = on; text.Visible = on && Cue == PartnerCue.ArrowWithRange;
+        if (!on) return;
+        var from = cam.UnprojectPosition(self + Vector3.Up * 1f);
+        var v = SplitCamState.ScreenDir(self, partner, yaw);
+        arrow.Position = SplitCamState.PointerPos(from, v, size, dir, side, Constants.CoopPointerInset);
+        arrow.Rotation = v.Angle();
+        if (text.Visible)
+        {
+            text.Text = SplitCamState.PointerText(who, self, partner);
+            text.Position = (arrow.Position - v * 46f - text.Size * 0.5f).Clamp(Vector2.Zero, size - text.Size);
+        }
     }
 
     /// <summary>Turn input for each player (radians this frame). While shared, either player turns the one view.</summary>
@@ -120,10 +193,16 @@ public partial class DynamicSplitCamera : Node
         TagA.Position = (CamA.UnprojectPosition(a + Vector3.Up * 2.3f) - TagA.Size * 0.5f).Clamp(Vector2.Zero, size - TagA.Size);
         var camForB = f.Split ? CamB : CamA;
         TagB.Position = (camForB.UnprojectPosition(b + Vector3.Up * 2.3f) - TagB.Size * 0.5f).Clamp(Vector2.Zero, size - TagB.Size);
+        // Partner cue: only while split; while shared both players are already on the one screen.
+        bool arrows = f.Split && Cue != PartnerCue.Ring;
+        TickPointer(PointerA, PointerTextA, CamA, a, b, YawA, size, dir, -1f, "P2", arrows);
+        TickPointer(PointerB, PointerTextB, CamB, b, a, YawB, size, dir, +1f, "P1", arrows);
+        TickRing(RingA, a, b, f.Split && Cue == PartnerCue.Ring);
+        TickRing(RingB, b, a, f.Split && Cue == PartnerCue.Ring);
         Status.Visible = ShowStatus;
         if (ShowStatus)
             Status.Text = $"CO-OP PROTOTYPE   {(f.Split ? "SPLIT (" + f.Reason + ")" : "SHARED")}   apart {f.FlatDistance:0.0} m   height gap {f.HeightGap:0.0} m   render scale {scale:0.00}\n"
-                        + "P1: WASD move, Space jump, Q/E turn, pad 1     P2: IJKL move, Enter jump, U/O turn, pad 2     F7 force split";
+                        + $"P1: WASD move, Space jump, Q/E turn, pad 1     P2: IJKL move, Enter jump, U/O turn, pad 2     F7 force split     F8 partner cue: {Cue}";
     }
 
     public override void _ExitTree()

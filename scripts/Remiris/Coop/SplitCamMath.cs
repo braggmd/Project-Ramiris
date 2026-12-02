@@ -111,4 +111,35 @@ public sealed class SplitCamState
 
     /// <summary>Shortest signed turn from one yaw to another.</summary>
     public static float YawGap(float from, float to) => Mathf.Wrap(to - from + Mathf.Pi, 0f, Mathf.Tau) - Mathf.Pi;
+
+    /// <summary>
+    /// Where the partner arrow sits in one half while split (Oriid 12/02: each player needs to see where the other is).
+    /// From the player's spot on screen, walk toward the partner and stop at the edge of this half: the screen border
+    /// (inset) or the split line, whichever comes first. side is -1 for P1's half, +1 for P2's.
+    /// </summary>
+    public static Vector2 PointerPos(Vector2 from, Vector2 v, Vector2 size, Vector2 dir, float side, float inset)
+    {
+        var c = size * 0.5f;
+        inset = Mathf.Min(inset, Mathf.Min(size.X, size.Y) * 0.25f);   // tiny windows (headless runs) still get a legal box
+        from = from.Clamp(new Vector2(inset, inset), size - new Vector2(inset, inset));
+        float h0 = side * (from - c).Dot(dir);
+        if (h0 < inset) from += dir * side * (inset - h0);   // pull the start back inside this half
+        float t = 1e6f;
+        if (v.X > 1e-4f) t = Mathf.Min(t, (size.X - inset - from.X) / v.X);
+        if (v.X < -1e-4f) t = Mathf.Min(t, (inset - from.X) / v.X);
+        if (v.Y > 1e-4f) t = Mathf.Min(t, (size.Y - inset - from.Y) / v.Y);
+        if (v.Y < -1e-4f) t = Mathf.Min(t, (inset - from.Y) / v.Y);
+        float toward = side * v.Dot(dir);
+        if (toward < -1e-4f) t = Mathf.Min(t, (side * (from - c).Dot(dir) - inset) / -toward);
+        return from + v * Mathf.Max(0f, t);
+    }
+
+    /// <summary>The words beside the arrow: who, how far on the ground, and above or below when it matters.</summary>
+    public static string PointerText(string who, Vector3 self, Vector3 partner)
+    {
+        float m = new Vector2(partner.X - self.X, partner.Z - self.Z).Length();
+        float dy = partner.Y - self.Y;
+        string h = dy > Constants.CoopMergeHeight ? ", above" : dy < -Constants.CoopMergeHeight ? ", below" : "";
+        return $"{who} {Mathf.RoundToInt(m)} m{h}";
+    }
 }

@@ -1125,5 +1125,6 @@ public static class Constants
     public const float CoopTurnSpeed = 2.2f;           // PROTOTYPE [GUESS]. Radians a second for the camera turn keys or right stick.
     public const float CoopYawAlignRate = 5f;          // PROTOTYPE [GUESS]. Split views ease to one heading before they may join.
     public const float CoopYawJoinGap = 0.12f;         // PROTOTYPE [GUESS]. Radians apart the two headings may be when the views join.
+    public const float CoopPointerInset = 44f;         // PROTOTYPE [GUESS]. Pixels the partner arrow keeps from the screen edge and the split line.
     public const float CoopStandInSpeed = 5.5f;        // PROTOTYPE [GUESS]. Stand-in body run speed in the co-op yard.
 }

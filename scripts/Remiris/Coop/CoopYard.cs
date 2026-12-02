@@ -139,6 +139,12 @@ public partial class CoopYard : Node3D
         await Shot("4_split_side", Spawn + new Vector3(-16f, 0f, 0f), Spawn + new Vector3(16f, 0f, 0f), 0f);
         await Shot("5_roof_vs_street", Roof + new Vector3(0f, 0.1f, 0f), Roof + new Vector3(5f, -5.9f, 3f), 0f);
         await Shot("6_forced_close", Spawn, Spawn + new Vector3(4f, 0f, 0f), 0f, "a labyrinth door");
+        Rig.Cue = DynamicSplitCamera.PartnerCue.ArrowWithRange;
+        await Shot("7_cue_arrow_range", Spawn + new Vector3(-12f, 0f, 8f), Spawn + new Vector3(14f, 0f, -16f), 0.3f);
+        await Shot("8_cue_arrow_range_roof", Roof + new Vector3(0f, 0.1f, 0f), Roof + new Vector3(5f, -5.9f, 3f), 0f);
+        Rig.Cue = DynamicSplitCamera.PartnerCue.Ring;
+        await Shot("9_cue_ring", Spawn + new Vector3(-12f, 0f, 8f), Spawn + new Vector3(14f, 0f, -16f), 0.3f);
+        Rig.Cue = DynamicSplitCamera.PartnerCue.Arrow;
         tree.Quit();
     }
 
@@ -153,5 +159,7 @@ public partial class CoopYard : Node3D
     {
         if (e is InputEventKey k && k.Pressed && !k.Echo && k.PhysicalKeycode == Key.F7)
             Rig.ForcedReason = Rig.ForcedReason == null ? "F7 test" : null;
+        if (e is InputEventKey k8 && k8.Pressed && !k8.Echo && k8.PhysicalKeycode == Key.F8)
+            Rig.Cue = (DynamicSplitCamera.PartnerCue)(((int)Rig.Cue + 1) % 3);
     }
 }
