@@ -1,0 +1,205 @@
+{
+  "schemaVersion": 2,
+  "status": "DRAFT",
+  "source": "Claude/story/Labyrinth_stories_v2_OPTION.md (story thread); numbers systems thread 12/02 DRAFT",
+  "id": "trial_volt",
+  "name": "The Linesman, full ring",
+  "kind": "trial",
+  "body": "thrall_warden",
+  "health": 2300,
+  "tier": 3,
+  "startWard": "Aqua",
+  "reformMax": 4,
+  "staggerSeconds": 3.5,
+  "phases": [
+    {
+      "stage": 0,
+      "addMove": "line_whip"
+    },
+    {
+      "stage": 1,
+      "addMove": "arc_jump"
+    },
+    {
+      "stage": 2,
+      "addMove": "switch_flip"
+    },
+    {
+      "stage": 3,
+      "addMove": "ring_surge"
+    }
+  ],
+  "music": {
+    "intro": "mus_trial_volt_in",
+    "firstBreak": "mus_trial_volt_full",
+    "reform": "stg_ward_turn",
+    "finisher": "stg_finisher"
+  },
+  "onWin": [
+    "labyrinth.volt.trial"
+  ],
+  "rewards": [],
+  "retry": {
+    "shrine": "volt_trial_door",
+    "hintAfter": 2,
+    "assistAfter": 4
+  },
+  "rewardMarks": 375,
+  "virtue": "Diligence",
+  "story": "He tested the last switch a third time and left it. Finish the whole line.",
+  "fight": {
+    "rules": "King's Trial: the Keeper's fight a notch harder (health x1.15, damage x1.15, windups x0.9 but never under 0.3 s, cooldowns x0.9), a full adapting ward (4 re-forms), and one Trial rule from the story",
+    "arena": {
+      "scene": "lab_volt_unfinished_line",
+      "shape": "the Unfinished Line: the circuit that feeds the seal's weakest point, 12 nodes on a full ring of rails"
+    },
+    "moves": [
+      {
+        "id": "line_whip",
+        "name": "Line whip",
+        "kind": "ranged",
+        "windup": 0.54,
+        "active": 0.3,
+        "recover": 0.7,
+        "damage": 16,
+        "range": 9,
+        "tell": {
+          "sight": "a cable lifts off the floor",
+          "sound": "a rising whine"
+        },
+        "defend": "parry or jump the cable",
+        "fromStage": 0,
+        "does": "A lashing live cable",
+        "cooldown": 2.7
+      },
+      {
+        "id": "arc_jump",
+        "name": "Arc jump",
+        "kind": "teleport",
+        "windup": 0.36,
+        "active": 0.2,
+        "recover": 0.5,
+        "damage": 21,
+        "range": 20,
+        "tell": {
+          "sight": "two nodes spark together",
+          "sound": "crack"
+        },
+        "defend": "watch which node sparks: he lands there",
+        "fromStage": 1,
+        "does": "He jumps node to node and strikes on landing",
+        "cooldown": 5.4
+      },
+      {
+        "id": "switch_flip",
+        "name": "Switch flip",
+        "kind": "arena",
+        "windup": 1.0,
+        "active": 0.5,
+        "recover": 0.5,
+        "damage": 0,
+        "range": 30,
+        "tell": {
+          "sight": "he reaches for a post",
+          "sound": "a heavy clunk"
+        },
+        "defend": "break the node he's mending (any hit) before the flip finishes",
+        "fromStage": 2,
+        "does": "Re-lights up to 3 broken nodes",
+        "cooldown": 9.0
+      },
+      {
+        "id": "ring_surge",
+        "name": "Ring surge",
+        "kind": "area",
+        "windup": 1.44,
+        "active": 1.0,
+        "recover": 1.0,
+        "damage": 30,
+        "range": 30,
+        "tell": {
+          "sight": "every live node glows white",
+          "sound": "the whine stops"
+        },
+        "defend": "stand on dry ground away from rails, or break a node in your path",
+        "fromStage": 3,
+        "does": "Every live node arcs to its neighbours; damage only along the rails",
+        "cooldown": 12.6,
+        "unblockable": true
+      },
+      {
+        "id": "full_ring",
+        "name": "The full ring",
+        "kind": "area",
+        "windup": 1.5,
+        "active": 1.0,
+        "recover": 1.0,
+        "damage": 22,
+        "range": 30,
+        "tell": {
+          "sight": "every node on the line lights at once",
+          "sound": "a rising hum"
+        },
+        "defend": "finish the line before it closes",
+        "fromStage": 3,
+        "does": "All live nodes fire together; the Unfinished Line must be finished in one go, no rest (the Trial)",
+        "cooldown": 12
+      }
+    ],
+    "phases": [
+      {
+        "stage": 0,
+        "trigger": "start",
+        "ward": "Aqua",
+        "addMove": "line_whip"
+      },
+      {
+        "stage": 1,
+        "trigger": "ward_break_1",
+        "ward": "reform_rule",
+        "addMove": "arc_jump",
+        "wardIf": {
+          "afterVolt": "Thermal",
+          "afterHoarfrost": "Kinetic"
+        }
+      },
+      {
+        "stage": 2,
+        "trigger": "ward_break_2",
+        "ward": "reform_rule",
+        "addMove": "switch_flip"
+      },
+      {
+        "stage": 3,
+        "trigger": "ward_break_3",
+        "ward": "none",
+        "addMove": "ring_surge",
+        "also": [
+          "full_ring"
+        ]
+      }
+    ],
+    "ai": {
+      "preferredRange": [
+        2,
+        6
+      ],
+      "aggression": 0.65,
+      "attackTokens": 2,
+      "duringReform": "mends two nodes"
+    },
+    "hooks": [
+      {
+        "id": "node",
+        "count": 12,
+        "does": "while 4 or more nodes are live his ward re-forms 3 s faster and his strikes chain along the rails"
+      },
+      {
+        "id": "water_channel",
+        "count": 2,
+        "does": "wet floor carries his line_whip 4 m further; freezing it (Hoarfrost) stops that"
+      }
+    ]
+  },
+  "fightSource": "Trial beasts v1 (systems thread 12/02). Claude/story/Labyrinth_stories_v2_OPTION.md (story thread); numbers systems thread 12/02 DRAFT"
+}

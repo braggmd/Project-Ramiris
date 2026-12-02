@@ -1,0 +1,199 @@
+{
+  "schemaVersion": 2,
+  "status": "DRAFT",
+  "source": "Claude/story/Labyrinth_stories_v2_OPTION.md (story thread); numbers systems thread 12/02 DRAFT",
+  "id": "trial_hoarfrost",
+  "name": "The Rime Bride, returned",
+  "kind": "trial",
+  "body": "thrall_warden",
+  "health": 1950,
+  "tier": 3,
+  "startWard": "Aqua",
+  "reformMax": 4,
+  "staggerSeconds": 3.5,
+  "phases": [
+    {
+      "stage": 0,
+      "addMove": "mirror_step"
+    },
+    {
+      "stage": 1,
+      "addMove": "ice_lance"
+    },
+    {
+      "stage": 2,
+      "addMove": "copy_cast"
+    },
+    {
+      "stage": 3,
+      "addMove": "frost_veil"
+    }
+  ],
+  "music": {
+    "intro": "mus_trial_hoarfrost_in",
+    "firstBreak": "mus_trial_hoarfrost_full",
+    "reform": "stg_ward_turn",
+    "finisher": "stg_finisher"
+  },
+  "onWin": [
+    "labyrinth.hoarfrost.trial"
+  ],
+  "rewards": [],
+  "retry": {
+    "shrine": "hoarfrost_trial_door",
+    "hintAfter": 2,
+    "assistAfter": 4
+  },
+  "rewardMarks": 225,
+  "virtue": "Chastity",
+  "story": "He stood at the edge for years, alone. Cross with someone.",
+  "fight": {
+    "rules": "King's Trial: the Keeper's fight a notch harder (health x1.15, damage x1.15, windups x0.9 but never under 0.3 s, cooldowns x0.9), a full adapting ward (4 re-forms), and one Trial rule from the story",
+    "arena": {
+      "scene": "lab_hoarfrost_bridal_hall",
+      "shape": "the Bridal Hall: one long bridge over a chasm that holds only while two cross it in step"
+    },
+    "moves": [
+      {
+        "id": "mirror_step",
+        "name": "Mirror step",
+        "kind": "teleport",
+        "windup": 0.5,
+        "active": 0.1,
+        "recover": 0.5,
+        "damage": 14,
+        "range": 6,
+        "tell": {
+          "sight": "her outline doubles",
+          "sound": "a pane of ice cracking"
+        },
+        "defend": "watch which outline moves first",
+        "fromStage": 0,
+        "does": "She steps to the player's mirror point across the bridge",
+        "cooldown": 4
+      },
+      {
+        "id": "ice_lance",
+        "name": "Ice lance",
+        "kind": "ranged",
+        "windup": 0.9,
+        "active": 0.3,
+        "recover": 0.8,
+        "damage": 20,
+        "range": 18,
+        "tell": {
+          "sight": "a lance grows from her palm",
+          "sound": "a high whine"
+        },
+        "defend": "dodge or break it with Pyre",
+        "fromStage": 1,
+        "does": "A straight lance along the bridge",
+        "cooldown": 5
+      },
+      {
+        "id": "copy_cast",
+        "name": "Your last two",
+        "kind": "copy",
+        "windup": 1.0,
+        "active": 0.6,
+        "recover": 0.8,
+        "damage": 18,
+        "range": 12,
+        "tell": {
+          "sight": "she raises the hand the player last cast with",
+          "sound": "the player's own cast, slowed"
+        },
+        "defend": "do not repeat yourself",
+        "fromStage": 2,
+        "does": "Copies the player's last TWO casts, one beat late (the Trial: one more than the Keeper)",
+        "cooldown": 7
+      },
+      {
+        "id": "frost_veil",
+        "name": "Frost veil",
+        "kind": "area",
+        "windup": 1.3,
+        "active": 3.0,
+        "recover": 0.8,
+        "damage": 10,
+        "range": 7,
+        "tell": {
+          "sight": "mist pours off her veil",
+          "sound": "breath freezing"
+        },
+        "defend": "step out of the mist or burn it away",
+        "fromStage": 3,
+        "does": "A freezing mist that slows the player 40%",
+        "cooldown": 12
+      },
+      {
+        "id": "bridge_break",
+        "name": "Out of step",
+        "kind": "arena",
+        "windup": 1.8,
+        "active": 0.5,
+        "recover": 1.0,
+        "damage": 0,
+        "range": 0,
+        "tell": {
+          "sight": "the bridge planks frost white under one walker",
+          "sound": "boards groaning"
+        },
+        "defend": "cross in step with your partner",
+        "fromStage": 3,
+        "does": "While the player and their companion are out of step the bridge stops holding under the one ahead",
+        "cooldown": 16
+      }
+    ],
+    "phases": [
+      {
+        "stage": 0,
+        "trigger": "start",
+        "ward": "Aqua",
+        "addMove": "mirror_step"
+      },
+      {
+        "stage": 1,
+        "trigger": "ward_break_1",
+        "ward": "reform_rule",
+        "addMove": "ice_lance",
+        "wardIf": {
+          "afterPyre": "Kinetic",
+          "afterVolt": "Thermal"
+        }
+      },
+      {
+        "stage": 2,
+        "trigger": "ward_break_2",
+        "ward": "reform_rule",
+        "addMove": "copy_cast"
+      },
+      {
+        "stage": 3,
+        "trigger": "ward_break_3",
+        "ward": "none",
+        "addMove": "frost_veil",
+        "also": [
+          "bridge_break"
+        ]
+      }
+    ],
+    "ai": {
+      "preferredRange": [
+        2,
+        6
+      ],
+      "aggression": 0.65,
+      "attackTokens": 2,
+      "duringReform": "walks back to the far end of the bridge and waits"
+    },
+    "hooks": [
+      {
+        "id": "partner",
+        "count": 1,
+        "does": "a companion or the freed guide spirit crosses beside the player; in step, the bridge holds"
+      }
+    ]
+  },
+  "fightSource": "Trial beasts v1 (systems thread 12/02). Claude/story/Labyrinth_stories_v2_OPTION.md (story thread); numbers systems thread 12/02 DRAFT"
+}

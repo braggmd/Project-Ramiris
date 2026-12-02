@@ -177,6 +177,7 @@ public partial class EnemyWard : Node
     {
         if (!Up) return;
         Up = false; Integrity = 0f; BrokenBy = by; BrokenTotal++; LastBreaker = breaker; ReformT = ReformSeconds;
+        Remiris.Systems.Achievements.WardBroken(by, breaker is Polarity b && Answered(b) || by == "a clean parry");   // systems 12/02: achievement hook
         if (_shell != null && IsInstanceValid(_shell)) { _shell.Name = "WardShellGone"; _shell.QueueFree(); }
         if (_label != null && IsInstanceValid(_label)) { _label.Name = "WardLabelGone"; _label.QueueFree(); }
         if (_e.IsInsideTree() && _e.State != AiState.Dead)

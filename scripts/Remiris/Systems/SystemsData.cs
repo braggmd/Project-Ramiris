@@ -23,6 +23,10 @@ public static class SystemsData
         errs.AddRange(SaveSafety.Validate());
         errs.AddRange(EmbodimentSurge.Validate());
         errs.AddRange(QuestCampaign.Validate());
+        errs.AddRange(FightDriver.Validate());
+        errs.AddRange(RaidCycle.Validate());
+        errs.AddRange(EcologySpawner.Validate());
+        errs.AddRange(Achievements.Validate());
         return errs;
     }
 }

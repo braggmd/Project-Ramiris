@@ -907,6 +907,7 @@ public static class Constants
     public const float BrazierReach = 2.0f;              // PROTOTYPE [GUESS] a blade swing this close puts a brazier out
     public const float BrazierRing = 8f;                 // PROTOTYPE [GUESS] metres from the Keeper
     public const float BrazierHealPerSecond = 0.04f;     // PROTOTYPE [GUESS] ward restored per lit brazier per second
+    public const float FirstSurgeHealthFraction = 0.3f;  // PROTOTYPE (story thread: the first Embodiment comes under 30% health)
     public const float BossMoveMinRange = 2f;            // PROTOTYPE [GUESS] a fight-block move reaches at least this far
     public const float BossMoveKnockback = 4f;           // PROTOTYPE [GUESS] push from a fight-block hit
     public const float BossMoveLift = 2f;                // PROTOTYPE [GUESS] upward part of that push

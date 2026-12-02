@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
@@ -159,6 +160,36 @@ public partial class CoreLoopTest
             $"inside={inside} power={powerInside} keeper={keeperThere} home={backHome} rooms={c3.RoomsWalked} objective=\"{c3.Objective}\" fought={c3.KeepersFought}", "campaign");
         Campaign.LabyrinthRooms = false;
         c3.Shutdown();
+        AgeStage.Set(Age.Adult);
+        await Frames(3);
+
+        // OPTION: the campaign run from quest files (systems QuestCampaign, route slice_v1: the Prologue to Pyre cleared)
+        StoryFlags.Clear(); QuestLog.Reset();
+        Campaign.QuestRoute = "slice_v1";
+        var c4 = Campaign.Begin(root, P, "1.1");
+        bool childAtStart = false;
+        for (int i = 0; i < 9000 && !c4.QuestRunDone; i++)
+        {
+            if (i == 5) childAtStart = P.ChildMode && AgeStage.Current == Age.Child;
+            if (c4.Ui != null && c4.Ui.CardOpen) c4.Ui.Choice = 0;
+            else if (i % 20 == 19) c4.DebugComplete();
+            await Frames(1);
+        }
+        var route = QuestData.LoadRoute("slice_v1", new List<string>());
+        bool inOrder = route != null && c4.QuestOrder.SequenceEqual(route.Quests);
+        bool talked = c4.QuestTalksPlayed >= 20 && c4.StoryScenesPlayed >= 20 && c4.QuestChoicesOffered >= 2;
+        bool pyreWon = Labyrinths.Cleared("pyre") && StoryFlags.Has("labyrinth.pyre.cleared") && StoryFlags.Has("power.pyre") && StoryFlags.Has("labyrinth.pyre.walk")
+            && StoryFlags.Has("labyrinth.pyre.keeper") && c4.KeepersFought == 1;
+        bool grown = AgeStage.Current == Age.Adult && !P.ChildMode;
+        bool honest = c4.QuestForced.Count <= 6 && c4.QuestForced.All(f => !f.Contains("has no file"));
+        for (int i = 0; i < 60 && c4.Ui != null && c4.Ui.CardOpen; i++) { c4.Ui.Choice = 0; await Frames(2); }
+        Check(c4.QuestRunDone && childAtStart && inOrder && talked && pyreWon && grown && honest,
+            "campaign (option) run from quest files: the slice route plays its quests in order from origin night to Pyre cleared; each step's talks play as scenes, the player chooses where a step gives a choice, the child grows to teen and adult from the story's own flags, the Pyre quest runs its rooms and Keeper, and anything set by force is listed",
+            $"done={c4.QuestRunDone} child={childAtStart} order={inOrder} ({c4.QuestOrder.Count} quests, last {c4.QuestOrder.LastOrDefault()}) talks={c4.QuestTalksPlayed} choices={c4.QuestChoicesOffered} pyre={pyreWon} grown={grown} forced=[{string.Join("; ", c4.QuestForced)}]", "campaign");
+        Campaign.QuestRoute = "";
+        Remiris.Systems.QuestCampaign.Stop();
+        c4.Shutdown();
+        StoryFlags.Clear(); QuestLog.Reset();
         AgeStage.Set(Age.Adult);
         await Frames(3);
         foe.QueueFree();

@@ -102,6 +102,8 @@ public static class StoryDraft
         ["companion.returned"] = new("The Oath Holds", "The light folds itself into a shape you know. Kaelin opens her eyes mid-breath, as if she had only blinked. \"You came,\" she says. Behind you the white stone she left is already dust."),
         ["folk.marn_paid"] = new("Old Marn", "You set the coins on her board. She counts them twice and pushes one back. \"For coming when you said.\""),
         ["labyrinth.scripted"] = new("The Labyrinth", "The way down was always here. Someone showed you where to look. Each labyrinth keeps one power, and it gives that power to whoever walks it to the end."),
+        ["quest.choose"] = new("Your Choice", "Which way does this go?"),
+        ["quest.route_end"] = new("End of This Build", "The story so far ends here. More of the Ring is being built."),
         ["labyrinth.power"] = new("A Power Wakes", "The crown mark cools. Something that was shut in the stone is in your hands now."),
         ["3.rabbit_way"] = new("A Rumour of Burrows", "A trader with long ears under her hood leaves a scratched tile on your table and says nothing. The scratches are a map. No one in the Ring has seen this labyrinth."),
         ["5.tomb"] = new("The First King's Tomb", "Below the core a stair runs down into older stone. The last labyrinth has waited here the whole time, and the gate above will not open without what it keeps."),
@@ -245,6 +247,19 @@ public static class StoryDraft
 
     public static (string, string) Bark(string key) { Ensure(); return BarkOverrides.TryGetValue(key, out var o) ? o : Barks.TryGetValue(key, out var b) ? b : ("", ""); }
     public static bool HasBark(string key) => Barks.ContainsKey(key);
+
+    /// <summary>Short name for a talk offered as one of several (origin night, a household door). [DRAFT - Claude]</summary>
+    public static readonly Dictionary<string, string> TalkChoiceNames = new()
+    {
+        ["pro_origin_family"] = "A family flat above the Ring",
+        ["pro_origin_orphan"] = "A Dustveil stair, on your own",
+        ["pro_origin_escaped"] = "A Warrenrow debt-shelter you ran from",
+        ["a1_door_brin"] = "Brin Calder's door",
+        ["a1_door_pell"] = "Esen Pell's door",
+        ["a1_door_rook"] = "Rook Vane's door",
+        ["a1_door_tovik"] = "Tovik's door",
+    };
+    public static string TalkChoiceName(string talk) => TalkChoiceNames.TryGetValue(talk, out var n) ? n : talk.Replace('_', ' ');
 
     public static Card Get(string key)
     {

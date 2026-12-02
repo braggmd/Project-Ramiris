@@ -270,9 +270,9 @@
     },
     {
       "id": "freed_cast_out",
-      "needs": "heart.major.20=good",
+      "needs": "campaign.priest.spared.almoner",
       "brings": "infirmary",
-      "note": "Vestal hunt, freed side"
+      "note": "the Almoner spared: the cast-outs she kept are freed and one stays to run the infirmary (re-pointed 12/02: major 20 was the cut Vestal)"
     },
     {
       "id": "scholar_lost_pages",

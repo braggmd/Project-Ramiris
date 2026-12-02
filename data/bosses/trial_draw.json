@@ -1,0 +1,203 @@
+{
+  "schemaVersion": 2,
+  "status": "DRAFT",
+  "source": "Claude/story/Labyrinth_stories_v2_OPTION.md (story thread); numbers systems thread 12/02 DRAFT",
+  "id": "trial_draw",
+  "name": "The Strung Warden-king",
+  "kind": "trial",
+  "body": "thrall_warden",
+  "health": 3000,
+  "tier": 3,
+  "startWard": "Gravitational",
+  "reformMax": 4,
+  "staggerSeconds": 3.5,
+  "phases": [
+    {
+      "stage": 0,
+      "addMove": "strung_lunge"
+    },
+    {
+      "stage": 1,
+      "addMove": "pull_down"
+    },
+    {
+      "stage": 2,
+      "addMove": "hear_you"
+    },
+    {
+      "stage": 3,
+      "addMove": "cut_strings"
+    }
+  ],
+  "music": {
+    "intro": "mus_trial_draw_in",
+    "firstBreak": "mus_trial_draw_full",
+    "reform": "stg_ward_turn",
+    "finisher": "stg_finisher"
+  },
+  "onWin": [
+    "labyrinth.draw.trial"
+  ],
+  "rewards": [],
+  "retry": {
+    "shrine": "draw_trial_door",
+    "hintAfter": 2,
+    "assistAfter": 4
+  },
+  "rewardMarks": 450,
+  "virtue": "Humility",
+  "story": "The First King would not let the Corps carry him and never reached the bottom.",
+  "fight": {
+    "rules": "King's Trial: the Keeper's fight a notch harder (health x1.15, damage x1.15, windups x0.9 but never under 0.3 s, cooldowns x0.9), a full adapting ward (4 re-forms), and one Trial rule from the story",
+    "arena": {
+      "scene": "lab_draw_well_bottom",
+      "shape": "the Bottom of the Well: total dark, 20 m, a Listener waiting at the edge"
+    },
+    "moves": [
+      {
+        "id": "strung_lunge",
+        "name": "Strung lunge",
+        "kind": "gap_close",
+        "windup": 0.8,
+        "active": 0.4,
+        "recover": 0.9,
+        "damage": 22,
+        "range": 10,
+        "tell": {
+          "sight": "the strings over him go taut",
+          "sound": "rope creak above"
+        },
+        "defend": "dodge sideways; the strings pull him straight",
+        "fromStage": 0,
+        "does": "The Shepherd's strings throw him at the last sound the player made",
+        "cooldown": 4
+      },
+      {
+        "id": "warden_maul",
+        "name": "Warden maul",
+        "kind": "melee",
+        "windup": 0.9,
+        "active": 0.3,
+        "recover": 1.0,
+        "damage": 26,
+        "range": 3.2,
+        "tell": {
+          "sight": "his arms rise, strings slack",
+          "sound": "a groan from the dark"
+        },
+        "defend": "parry",
+        "fromStage": 0,
+        "does": "A two-armed crush",
+        "cooldown": 3
+      },
+      {
+        "id": "pull_down",
+        "name": "Down the well",
+        "kind": "pull",
+        "windup": 1.2,
+        "active": 1.5,
+        "recover": 0.8,
+        "damage": 10,
+        "range": 12,
+        "tell": {
+          "sight": "pebbles roll toward him",
+          "sound": "a deep thrum"
+        },
+        "defend": "hold still: moving makes noise he hears",
+        "fromStage": 1,
+        "does": "His Draw: a 12 m well that pulls toward him for 1.5 s",
+        "cooldown": 9
+      },
+      {
+        "id": "hear_you",
+        "name": "He hears you",
+        "kind": "area",
+        "windup": 1.0,
+        "active": 0.4,
+        "recover": 0.8,
+        "damage": 18,
+        "range": 6,
+        "tell": {
+          "sight": "nothing: it is dark",
+          "sound": "his breath stops"
+        },
+        "defend": "stop moving; let the Listener carry you",
+        "fromStage": 2,
+        "does": "In total dark he strikes where he last heard the player",
+        "cooldown": 7
+      },
+      {
+        "id": "cut_strings",
+        "name": "Strings cut",
+        "kind": "buff",
+        "windup": 1.5,
+        "active": 0.5,
+        "recover": 0.5,
+        "damage": 0,
+        "range": 0,
+        "tell": {
+          "sight": "the strings above go slack and fall",
+          "sound": "a long snap"
+        },
+        "defend": "-",
+        "fromStage": 3,
+        "does": "Free of the Shepherd he slows but hits 20% harder",
+        "cooldown": 30
+      }
+    ],
+    "phases": [
+      {
+        "stage": 0,
+        "trigger": "start",
+        "ward": "Gravitational",
+        "addMove": "strung_lunge",
+        "also": [
+          "warden_maul"
+        ]
+      },
+      {
+        "stage": 1,
+        "trigger": "ward_break_1",
+        "ward": "reform_rule",
+        "addMove": "pull_down",
+        "wardIf": {
+          "afterThrum": "Luminous",
+          "afterVolt": "Resonant"
+        }
+      },
+      {
+        "stage": 2,
+        "trigger": "ward_break_2",
+        "ward": "reform_rule",
+        "addMove": "hear_you"
+      },
+      {
+        "stage": 3,
+        "trigger": "ward_break_3",
+        "ward": "none",
+        "addMove": "cut_strings"
+      }
+    ],
+    "ai": {
+      "preferredRange": [
+        2,
+        6
+      ],
+      "aggression": 0.65,
+      "attackTokens": 2,
+      "duringReform": "the strings pull him back to the middle"
+    },
+    "hooks": [
+      {
+        "id": "listener",
+        "count": 1,
+        "does": "a Listener of the Corps; hold interact beside them to be carried (silent) for 6 s"
+      }
+    ],
+    "dark": {
+      "rule": "fought in total dark: the player sees only what a Listener's touch or their own light shows; letting a Listener carry them the last stretch is the Trial (Humility). He hunts by sound",
+      "carry": "while carried the player cannot attack and he cannot hear them"
+    }
+  },
+  "fightSource": "Trial beasts v1 (systems thread 12/02). Claude/story/Labyrinth_stories_v2_OPTION.md (story thread); numbers systems thread 12/02 DRAFT"
+}

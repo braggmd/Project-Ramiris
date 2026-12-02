@@ -113,6 +113,7 @@ public partial class Campaign : Node3D
         CatchUpLabyrinths(chapter);
         int g = ++_gen;
         await Frame();
+        if (QuestRoute.Length > 0) { await QuestRun(g); return; }
         for (int i = System.Array.IndexOf(Order, chapter); i >= 0 && i < Order.Length; i++)
         {
             if (!Alive(g)) return;
@@ -125,6 +126,109 @@ public partial class Campaign : Node3D
             ClearSpeakers();
         }
         if (Alive(g)) Finished = true;
+    }
+
+    // ------------------------------------------------------------------ the campaign from quest files (v9 slice)
+    /// <summary>--quest-campaign[=route]: the campaign follows a quest route (systems QuestCampaign) instead of the chapter
+    /// code. Each step's talks play as story scenes; a labyrinth quest runs its rooms; anything no scene or level can
+    /// meet yet is set by force and listed in <see cref="QuestForced"/>, so the gaps stay visible. Off by default.</summary>
+    public static string QuestRoute = "";
+    public int QuestTalksPlayed { get; private set; }
+    public int QuestChoicesOffered { get; private set; }
+    public bool QuestRunDone { get; private set; }
+    public readonly List<string> QuestForced = new();
+    public readonly List<string> QuestOrder = new();
+    static readonly string[] OriginNames = { "family", "orphan", "escaped" };
+
+    async Task QuestRun(int g)
+    {
+        SetChild(true); AgeStage.Set(Age.Child);
+        void Quest(string q) { if (q.Length > 0) QuestOrder.Add(q); }
+        Remiris.Systems.QuestCampaign.QuestChanged += Quest;
+        foreach (var e in Remiris.Systems.QuestCampaign.Start(QuestRoute)) GD.PushWarning("[quest campaign] " + e);
+        if (Remiris.Systems.QuestCampaign.Current.Length > 0 && QuestOrder.Count == 0) QuestOrder.Add(Remiris.Systems.QuestCampaign.Current);
+        var labsRun = new HashSet<int>();
+        int stuck = 0;
+        for (int guard = 0; guard < 4000 && Alive(g) && Remiris.Systems.QuestCampaign.Enabled && !Remiris.Systems.QuestCampaign.Finished; guard++)
+        {
+            string quest = Remiris.Systems.QuestCampaign.Current;
+            Chapter = "quest:" + quest;
+            Objective = Remiris.Systems.QuestCampaign.Step?.Goal ?? "";
+            SyncAge();
+            var talks = Remiris.Systems.QuestCampaign.NextTalks().Where(Remiris.Systems.QuestCampaign.ForThisPlayer).ToList();
+            if (talks.Count > 0)
+            {
+                string pick = talks[0];
+                var either = Alternatives(pick);
+                if (either.Count > 1)
+                {   // one check, several talks: the player's own choice (origin night, which door to knock on)
+                    QuestChoicesOffered++;
+                    int c = await CardText(g, "quest.choose", "", either.Select(StoryDraft.TalkChoiceName).ToArray());
+                    if (!Alive(g)) break;
+                    pick = either[Mathf.Clamp(c, 0, either.Count - 1)];
+                    foreach (var o in OriginNames) if (pick.EndsWith("_" + o)) WorldState.Set("origin", o);
+                }
+                await Scene(g, pick, "");
+                if (!Alive(g)) break;
+                QuestTalksPlayed++;
+                if (!StoryFlags.Has("scene." + pick)) { StoryFlags.Set("scene." + pick); QuestForced.Add($"{quest}: talk {pick} has no file"); }
+                Remiris.Systems.QuestCampaign.Poke();
+                stuck = 0;
+                continue;
+            }
+            var open = Remiris.Systems.QuestCampaign.NonTalkChecks();
+            if (open.Count == 0 && QuestLog.State(quest) != "active" && QuestLog.All.TryGetValue(quest, out var qd))
+                open = qd.Heard.Concat(qd.Start).Where(c => !QuestCheck.Holds(c)).ToList();
+            int lab = quest.StartsWith("q_lab_") ? System.Array.FindIndex(Labyrinths.All, l => "q_lab_" + l.Id == quest) : -1;
+            if (lab >= 0 && QuestLog.State(quest) == "active" && labsRun.Add(lab))
+            {
+                await RoomsLabyrinth(g, lab);
+                if (!Alive(g)) break;
+                Remiris.Systems.QuestCampaign.Poke();
+                continue;
+            }
+            if (open.Count > 0)
+            {
+                foreach (var c in open) { QuestCheck.Force(c); QuestForced.Add($"{quest}: {c}"); }
+                Remiris.Systems.QuestCampaign.Poke();
+                continue;
+            }
+            Remiris.Systems.QuestCampaign.Poke();
+            await Frame();
+            if (Remiris.Systems.QuestCampaign.Current == quest && ++stuck > 3)
+            {   // nothing left to play or set, yet the quest will not close: close it and say so
+                QuestLog.ForceDone(quest); QuestForced.Add($"{quest}: closed by force");
+                Remiris.Systems.QuestCampaign.Poke(); stuck = 0;
+            }
+        }
+        Remiris.Systems.QuestCampaign.QuestChanged -= Quest;
+        if (!Alive(g)) return;
+        SyncAge();
+        QuestRunDone = Remiris.Systems.QuestCampaign.Finished;
+        Objective = "";
+        if (QuestRunDone) { await Card(g, "quest.route_end", QuestForced.Count > 0 ? $"\n\n[color=#b08a3a]{QuestForced.Count} step(s) were set by the game because their scene is not built yet.[/color]" : ""); Finished = true; }
+    }
+
+    /// <summary>The talks that share one either-or check with this talk, limited to those meant for this player.</summary>
+    static List<string> Alternatives(string talk)
+    {
+        var step = Remiris.Systems.QuestCampaign.Step;
+        if (step == null) return new() { talk };
+        foreach (var check in step.Done)
+        {
+            var sides = check.Split('|').Select(x => x.Trim()).Where(x => x.StartsWith("scene:") || x.StartsWith("talked:")).Select(x => x[(x.IndexOf(':') + 1)..]).ToList();
+            if (sides.Count > 1 && sides.Contains(talk)) return sides.Where(Remiris.Systems.QuestCampaign.ForThisPlayer).ToList();
+        }
+        return new() { talk };
+    }
+
+    /// <summary>The body follows the story's age flags (the time skip and the Awakening set them in their talks).</summary>
+    void SyncAge()
+    {
+        if (StoryFlags.Has("aging.adult") && AgeStage.Current != Age.Adult) AgeStage.Set(Age.Adult);
+        else if (StoryFlags.Has("aging.teen") && AgeStage.Current == Age.Child) AgeStage.Set(Age.Teen);
+        bool child = AgeStage.Current == Age.Child;
+        if (_kid != null && IsInstanceValid(_kid) && _kid.ChildMode != child) SetChild(child);
     }
 
     async Task Play(string ch, int g)
@@ -587,6 +691,7 @@ public partial class Campaign : Node3D
             if (StoryFlags.Has(FlagTrial + i) && Flat(keeperAt - _kid.GlobalPosition) <= 14f && Mathf.Abs(keeperAt.Y - _kid.GlobalPosition.Y) < 6f) break;
             await Frame();
         }
+        if (Alive(g)) StoryFlags.Set($"labyrinth.{lab.Id}.walk");   // the rooms are walked once the Keeper's hall is reached
         if (Alive(g)) await KeeperFight(g, i, keeperAt);
         if (!Alive(g)) return;
         _kid.GlobalPosition = home; _kid.Velocity = Vector3.Zero;
@@ -615,12 +720,41 @@ public partial class Campaign : Node3D
         {
             var e = Boss(data.Body, at, data.Name, 1f, data.Id);
             Keeper = BossRunner.Attach(e, data, _kid, Labyrinths.Holds);
+            if (i == 0) FirstSurgeWatch(g, Keeper);
             return new[] { e };
         });
         if (!Alive(g)) return;
         KeepersFought++;
         StoryFlags.Set("keeper." + data.Id);
         foreach (var f in data.OnWin) StoryFlags.Set(f);
+        await Scene(g, "bs_" + k.Boss + "_defeat", k.Speaker);
+        if (StoryFlags.Has("scene." + FirstSurgeTalk)) await Scene(g, "emb_first_after", "");
+        await Scene(g, $"lf_{Labyrinths.All[i].Id}_keeper_after", k.Speaker);
+    }
+
+    /// <summary>The first Embodiment happens to the player before they choose it (story thread, emb_first_surge): at the
+    /// Cinder Warden, when its ward first turns or the player drops under 30% health, whichever comes first, once per save.
+    /// The power floods in at no cost and the talk plays with the fight held still.</summary>
+    public const string FirstSurgeTalk = "emb_first_surge";
+    public int FirstSurges { get; private set; }
+    async void FirstSurgeWatch(int g, BossRunner keeper)
+    {
+        while (Alive(g) && IsInstanceValid(keeper) && IsInstanceValid(keeper.Body) && !keeper.Body.Health.IsDead && !StoryFlags.Has("scene." + FirstSurgeTalk))
+        {
+            bool turned = keeper.Ward != null && keeper.Ward.Reforms >= 1;
+            bool hurt = _kid.Health.Current > 0f && _kid.Health.Current < _kid.Health.MaxHealth * Constants.FirstSurgeHealthFraction;
+            if (turned || hurt)
+            {
+                FirstSurges++;
+                var held = Enemies.Where(IsInstanceValid).ToList();
+                foreach (var e in held) e.Freeze_(true);
+                if (!_kid.Embodied.Active) { _kid.Energy.Restore(Remiris.Tuning.LiveTuning.EmbodiedEnergyCost); _kid.Embodied.TryActivate(_kid.Energy, Labyrinths.All[0].Power); }
+                await Scene(g, FirstSurgeTalk, "");
+                foreach (var e in held) if (IsInstanceValid(e)) e.Freeze_(false);
+                return;
+            }
+            await Frame();
+        }
     }
 
     public int PowerCardsShown { get; private set; }

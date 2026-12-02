@@ -338,7 +338,7 @@
             "name": "The First King's spare pin",
             "slot": "trinket",
             "where": "The Old Castle archive, beside Field Grammar page .7",
-            "does": "Lamp shrines heal fully and clear a second recent-layer half each day"
+            "does": "Crystal shrines heal fully and clear a second recent-layer half each day"
           }
         ],
         "flagOnSeen": "ngplus.fresh.6"

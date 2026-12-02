@@ -311,6 +311,18 @@
    "type": "value",
    "setBy": "Systems/EmbodimentSurge.cs",
    "note": "Embodiment (systems + story): world values emb.<power>.use (use points), emb.<power>.depth (spill/run/flood/brim), emb.<power>.day (day cap); story flags emb.first, emb.first_public, emb.<element>.known, emb.overspent_once, emb.brim_seen, emb.seen_by.<companion>"
+  },
+  {
+   "prefix": "achievement.",
+   "type": "flag",
+   "setBy": "Systems/Achievements.cs",
+   "note": "Achievement event flags (achievement.<event>)"
+  },
+  {
+   "prefix": "ngplus.seen.",
+   "type": "flag",
+   "setBy": "story talk / code",
+   "note": "ngplus.seen.<ending>: the rb_unlock_<ending> card plays once at the first wake after that ending"
   }
  ],
  "renames": [
@@ -11182,6 +11194,114 @@
    "set_by": "rf_road: guest|errand (story)",
    "read_by": "story region chains",
    "from": "story thread 12/02"
+  },
+  {
+   "name": "awakening.full",
+   "type": "flag",
+   "set_by": [
+    "code"
+   ],
+   "read_by": [],
+   "from": [
+    "systems 12/02"
+   ],
+   "note": "Systems/Ascension (code): the second Awakening"
+  },
+  {
+   "name": "ngplus.body",
+   "type": "value",
+   "set_by": [
+    "code"
+   ],
+   "read_by": [],
+   "from": [
+    "systems 12/02"
+   ],
+   "note": "value new or same; NG+ body editor (code) sets it so sense and companion lines pick their version"
+  },
+  {
+   "name": "ngplus.fresh.7",
+   "type": "flag",
+   "set_by": [
+    "talk/data"
+   ],
+   "read_by": [],
+   "from": [
+    "systems 12/02"
+   ],
+   "note": "NG+ talk: took the child's wooden sword"
+  },
+  {
+   "name": "ngplus.seventh.walked",
+   "type": "flag",
+   "set_by": [
+    "talk/data"
+   ],
+   "read_by": [],
+   "from": [
+    "systems 12/02"
+   ],
+   "note": "NG+ talk: a hint only; the ending gate reads major choices alone"
+  },
+  {
+   "name": "region.<id>.discovered",
+   "type": "flag",
+   "set_by": [
+    "code"
+   ],
+   "read_by": [],
+   "from": [
+    "systems 12/02"
+   ],
+   "note": "Systems/Achievements.RegionEntered (code)"
+  },
+  {
+   "name": "edge.storm.survived",
+   "type": "flag",
+   "set_by": [
+    "code"
+   ],
+   "read_by": [],
+   "from": [
+    "systems 12/02"
+   ],
+   "note": "Systems/Achievements.EdgeBand (code)"
+  },
+  {
+   "name": "raid.<party>.ended",
+   "type": "flag",
+   "set_by": [
+    "code"
+   ],
+   "read_by": [],
+   "from": [
+    "systems 12/02"
+   ],
+   "note": "Systems/RaidCycle.Wipe (code)"
+  },
+  {
+   "name": "labyrinth.<power>.trial",
+   "type": "flag",
+   "set_by": [
+    "talk/data"
+   ],
+   "read_by": [],
+   "from": [
+    "systems 12/02"
+   ],
+   "note": "boss onWin (trial_<power>.json)"
+  },
+  {
+   "name": "labyrinth.aqua.trial_failed",
+   "type": "flag",
+   "set_by": [
+    "talk/data"
+   ],
+   "read_by": [],
+   "from": [
+    "systems 12/02"
+   ],
+   "note": "boss onKill (trial_aqua.json): the Sludge Mercy was killed"
   }
  ]
 }
