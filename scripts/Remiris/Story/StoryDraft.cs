@@ -129,6 +129,30 @@ public static class StoryDraft
         ["credits"] = new("Project Ramiris", "Thank you for playing this draft build. Story text marked [DRAFT - Claude] is a stand-in for Oriid and Luna's writing."),
     };
 
+    /// <summary>[DRAFT - Claude] What rank-and-file cultists say when first hurt. They are idealists (vault: no cultist
+    /// surrenders), so every line is a conviction and none is a plea.</summary>
+    public static readonly string[] CultistBarks =
+    {
+        "\"The lamps were bought with our dead.\"",
+        "\"The core is a cage. Ask who is in it.\"",
+        "\"We kneel to nothing in the Ring.\"",
+        "\"The Archon has waited longer than your kings.\"",
+        "\"You will thank us when it wakes.\"",
+        "\"I was fed by the Almoner. Who fed you?\"",
+        "\"Every light you carry was taken from someone.\"",
+    };
+
+    /// <summary>[DRAFT - Claude] Hint ladder step 2, the companion line: a voice near the stuck player. {goal} is the
+    /// goal's own label. During the Festival the child has no companion, so these are voices from the crowd.</summary>
+    public static readonly string[] HintVoices =
+    {
+        "A voice from the stalls: \"This way, little one. Make for {goal}.\"",
+        "Someone hisses from a doorway: \"Keep low. {goal} is close.\"",
+    };
+
+    /// <summary>[DRAFT - Claude] Hint ladder step 3, the journal sketch: a line the journal shows as a child's drawing.</summary>
+    public const string HintSketch = "A scrawl in the margin: an arrow, and under it \"{goal}\".";
+
     /// <summary>Boss barks at phase 2 and phase 3 (shown as a subtitle over the fight). DRAFT.</summary>
     public static readonly Dictionary<string, (string, string)> Barks = new()
     {

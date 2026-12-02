@@ -19,6 +19,8 @@ public static class StoryLint
         var errors = new List<string>();
         foreach (var k in StoryDraft.Keys) { var c = StoryDraft.Get(k); Line(errors, "card " + k, c.Title + ". " + c.Body); }
         foreach (var k in StoryDraft.Barks.Keys) { var b = StoryDraft.Bark(k); Line(errors, "bark " + k, b.Item1); Line(errors, "bark " + k, b.Item2); }
+        for (int i = 0; i < StoryDraft.CultistBarks.Length; i++) Line(errors, $"cultist bark {i + 1}", StoryDraft.CultistBarks[i]);
+        for (int i = 0; i < StoryDraft.HintVoices.Length; i++) Line(errors, $"hint voice {i + 1}", StoryDraft.HintVoices[i]);
         foreach (var id in Cutscene.Ids())
         {
             var data = Cutscene.Load(id, new List<string>());

@@ -1,0 +1,90 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Godot;
+using Remiris.AI;
+using Remiris.Core;
+using Remiris.Shared;
+using Remiris.Story;
+
+namespace Remiris.Tests;
+
+/// <summary>v9 M1, canon alignment: age stages, the Q01 to Q51 journal, the hint ladder, seven Cult leaders. Tag: m1.</summary>
+public partial class CoreLoopTest
+{
+    async Task M1Tests()
+    {
+        var keep = StoryFlags.All.ToList();
+        StoryFlags.Clear();
+
+        // ---- age stages, and the romance gate fails closed
+        bool unset = AgeStage.Current == Age.Child && !AgeStage.RomanceAllowed();
+        AgeStage.Set(Age.Teen);
+        bool teen = AgeStage.Current == Age.Teen && !AgeStage.RomanceAllowed() && AgeStage.Label == "teen";
+        AgeStage.Set(Age.Adult);
+        bool adult = AgeStage.Current == Age.Adult && AgeStage.RomanceAllowed() && StoryFlags.All.Count(f => f.StartsWith(AgeStage.Prefix)) == 1;
+        StoryFlags.Set(AgeStage.Prefix + "teen");   // a muddled save with two stages must not open the gate
+        bool muddled = !AgeStage.RomanceAllowed();
+        StoryFlags.ClearPrefix(AgeStage.Prefix);
+        Check(unset && teen && adult && muddled && !AgeStage.RomanceAllowed(),
+            "m1 the age stage is child, teen or adult, and romance is allowed only for a clean adult stage (unset, teen or muddled saves all say no)",
+            $"unset={unset} teen={teen} adult={adult} muddled={muddled}", "m1");
+
+        // ---- the quest list is the vault's Q01 to Q51, and the journal shows only what has been reached
+        bool list = Quests.All.Count == 51 && Quests.All.Select(q => q.Id).Distinct().Count() == 51 && Quests.All[0].Title == "The Morning After"
+                    && Quests.All.Single(q => q.Hidden).Id == "Q51" && Quests.All.Single(q => q.Id == "Q28").Title == "Six Faces";
+        StoryFlags.Set("household.brin");
+        var early = Quests.Visible("lockdown").Select(x => x.Q.Id).ToList();
+        bool start = early.SequenceEqual(new[] { "Q01", "Q02" }) && Quests.StateOf("Q01", "lockdown") == Quests.State.Active;
+        StoryFlags.Set(LockdownDay1.FlagNomad);
+        bool whistle = Quests.Visible("lockdown").Any(x => x.Q.Id == "Q51");
+        StoryFlags.Clear(LockdownDay1.FlagNomad);
+        foreach (var ch in new[] { "lockdown", "1.1", "1.2", "1.3", "2.1", "2.2" }) StoryFlags.Set(Campaign.FlagChapter + ch);
+        var mid = Quests.Visible("3").ToList();
+        bool later = mid.Any(x => x.Q.Id == "Q01" && x.S == Quests.State.Done) && mid.Any(x => x.Q.Id == "Q28" && x.S == Quests.State.Active)
+                     && mid.All(x => x.Q.Id != "Q03") && mid.All(x => x.Q.Id != "Q51") && mid.All(x => x.Q.Id != "Q42");
+        string journal = StoryJournal.Build("3");
+        bool shown = journal.Contains("Q01 The Morning After") && journal.Contains("Q28 Six Faces") && !journal.Contains("The Fourth Parent") && !journal.Contains("Q45");
+        Check(list && start && whistle && later && shown,
+            "m1 the journal lists quests by their Q01 to Q51 titles, only once reached, by household, with the hidden Q51 shown only after the whistle",
+            $"list={list} start={string.Join(",", early)} whistle={whistle} later={later} journal={shown} wired={Quests.WiredCount}/51", "m1");
+
+        // ---- seven leaders: Cassius plus six priests; old save flags carry over; the ending counts the six
+        StoryFlags.Clear();
+        StoryFlags.Set(Campaign.FlagPriestDead + "veyl"); StoryFlags.Set(Campaign.FlagPriestSpared + "maud"); StoryFlags.Set(Campaign.FlagPriestDead + "cassius");
+        Campaign.MigratePriestFlags();
+        bool moved = StoryFlags.Has(Campaign.FlagPriestDead + "kessel") && StoryFlags.Has(Campaign.FlagPriestSpared + "ondrak")
+                     && !StoryFlags.Has(Campaign.FlagPriestDead + "veyl") && Campaign.PriestsDown() == 1;
+        bool seven = StoryDraft.Priests.Length == 7 && StoryDraft.Priests.Count(p => p.Id != "cassius") == 6
+                     && StoryDraft.Priests.All(p => StoryDraft.PriestPowers.ContainsKey(p.Id) && StoryDraft.HasBark(p.Id))
+                     && StoryDraft.Priests.All(p => p.Id != "merrick") && !StoryDraft.Bark("merrick").Item1.Contains('"');
+        string[] yield = { "mercy", "surrender", "spare me", "please", "don't" };
+        bool idealists = StoryDraft.CultistBarks.Length >= 5 && StoryDraft.CultistBarks.All(b => !yield.Any(w => b.ToLowerInvariant().Contains(w)));
+        Check(moved && seven && idealists,
+            "m1 the Cult has seven leaders (Cassius and six priests, each with a power and lines), Wade is silent and not a priest, old saves keep priest progress, and no cultist line is a plea",
+            $"migrated={moved} seven={seven} idealists={idealists} barks={StoryDraft.CultistBarks.Length}", "m1");
+
+        // ---- the hint ladder climbs: world tell, then a voice, then a journal sketch
+        StoryFlags.Clear();
+        var h = new StuckHints();
+        _main.AddChild(h);
+        await Frames(1);
+        h.SetProcess(false);
+        for (int i = 0; i < (int)Constants.StuckHintFails; i++) h.NoteFail();
+        h.Step(0.1f);
+        bool t1 = h.Tier == 1 && h.BeaconShown && h.VoiceLine == "";
+        h.Step(Constants.StuckHintVoiceAfter);
+        bool t2 = h.Tier == 2 && h.VoiceLine.Contains("the way out") && StuckHints.Sketch == "";
+        h.Step(Constants.StuckHintSketchAfter);
+        bool t3 = h.Tier == 3 && StuckHints.Sketch != "" && StoryFlags.Has(StuckHints.FlagPrefix + "goal.3") && StoryJournal.Build("lockdown").Contains("scrawl");
+        h.Reset();
+        bool cleared = h.Tier == 0 && StuckHints.Sketch == "" && !h.Stuck;
+        h.QueueFree();
+        Check(t1 && t2 && t3 && cleared,
+            "m1 the hint ladder climbs from the world tell to a voice naming the goal to a journal sketch, records each step, and a checkpoint clears it",
+            $"tell={t1} voice={t2} sketch={t3} cleared={cleared}", "m1");
+
+        StoryFlags.Load(keep);
+        await Frames(1);
+    }
+}

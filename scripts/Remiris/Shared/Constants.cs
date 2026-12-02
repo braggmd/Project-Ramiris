@@ -893,5 +893,7 @@ public static class Constants
 
     // ---- v9 M1 ----
     public const float PriestWithdrawAt = 0.25f;       // PROTOTYPE [GUESS]: health share at which a priest breaks off
+    public const float StuckHintVoiceAfter = 20f;      // PROTOTYPE [GUESS]: seconds stuck before a voice names the goal
+    public const float StuckHintSketchAfter = 25f;     // PROTOTYPE [GUESS]: seconds after the voice before the journal sketch
     public const float PriestWithdrawWindow = 12f;     // PROTOTYPE [GUESS]: seconds to run a withdrawing priest down
 }

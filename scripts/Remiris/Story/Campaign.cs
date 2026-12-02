@@ -143,6 +143,7 @@ public partial class Campaign : Node3D
     async Task Lockdown(int g)
     {
         SetChild(true);
+        AgeStage.Set(Age.Child);
         var ld = LockdownDay1.Begin(_root, _kid);
         ld.CampaignOwned = true;
         while (Alive(g) && IsInstanceValid(ld) && !(ld.Phase == LockdownDay1.DayPhase.Ended && !ld.CardOpen))
@@ -172,6 +173,7 @@ public partial class Campaign : Node3D
         if (!Alive(g)) return;
         await Card(g, "1.1.seasons");
         SetChild(false);
+        AgeStage.Set(Age.Teen);   // v9 M1: teen from the time skip
     }
 
     async Task Act1Awakening(int g)
@@ -182,6 +184,7 @@ public partial class Campaign : Node3D
         await Reach(g, Center + Vector3.Up * DaisTop, DaisTop > 0f ? 8.5f : 4f, StoryDraft.Get("1.2.objective_core").Body, new Color("#9FD8FF"));
         if (!Alive(g)) return;
         StoryFlags.Set("campaign.awakened");
+        AgeStage.Set(Age.Adult);   // v9 M1: adult from the Awakening
         await Card(g, "1.2.awaken");
         await Card(g, "1.2.objective_fight");
         await Fight(g, "Threads of Power: put down the Thralls", () => new[]
@@ -792,6 +795,10 @@ public partial class Campaign : Node3D
         Input.MouseMode = on || !_kid.CanCapture ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured;
     }
 
+    int _cultistsSpawned;
+    public int CultistBarks { get; private set; }
+    public string LastCultistBark { get; private set; } = "";
+
     EnemyAI Spawn(string def, Vector3 at)
     {
         var e = EnemyAI.Spawn(_root, def, at.Y > 0.5f ? at : Clear(at), 0f, tag: "campaign");
@@ -805,6 +812,17 @@ public partial class Campaign : Node3D
                 _kid.TakeHit(dmg, to.Normalized() * 6f + Vector3.Up * 2f, en);
             };
         if (_kid != null) Callable.From(() => { if (IsInstanceValid(e) && IsInstanceValid(_kid)) e.DebugGoTo(_kid.GlobalPosition); }).CallDeferred();
+        if (def == "cultist" && ++_cultistsSpawned % 2 == 1)
+        {   // v9 M1: every other cultist says why they are here, once, when first hurt. Idealists; none of them yield.
+            bool said = false;
+            e.Health.OnDamaged += (amt, _) =>
+            {
+                if (said || amt <= 0f || !IsInstanceValid(e) || e.Health.IsDead || !e.IsInsideTree()) return;
+                said = true; CultistBarks++;
+                LastCultistBark = StoryDraft.CultistBarks[(CultistBarks - 1) % StoryDraft.CultistBarks.Length];
+                Remiris.Feedback.DamageNumber.SpawnText(_root, e.GlobalPosition + Vector3.Up * (e.Def.Height + 1.9f), LastCultistBark, new Color("#E8D9C0"));
+            };
+        }
         return e;
     }
 
