@@ -1,0 +1,55 @@
+{
+  // [DRAFT - Claude] Step 3. The handover at the Inkward foot. The buyer is one of the Reader's copyists.
+  "id": "ch_stacks_3",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Copyist",
+      "line": "You're not the girl. Never mind. Pages are pages.",
+      "options": [
+        {
+          "text": "Hand him blank pages and follow him.",
+          "goto": "follow",
+          "set": [
+            "chain.stacks.followed"
+          ]
+        },
+        {
+          "text": "Hand him the real pages for his silver.",
+          "goto": "sell",
+          "need": [
+            "chain.stacks.copies"
+          ],
+          "set": [
+            "chain.stacks.sold"
+          ],
+          "heart": "evil"
+        },
+        {
+          "text": "Grab him.",
+          "goto": "grab",
+          "set": [
+            "chain.stacks.grabbed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "follow",
+      "who": "Narration",
+      "line": "He walks a long way without looking back, down into the old cisterns, to a door with a reading lens painted on it."
+    },
+    {
+      "id": "sell",
+      "who": "Copyist",
+      "line": "Six silver. The Reader thanks you. He thanks everyone, eventually."
+    },
+    {
+      "id": "grab",
+      "who": "Copyist",
+      "line": "He doesn't fight. He just keeps mouthing the words on the page, even while the Guard drags him off."
+    }
+  ]
+}

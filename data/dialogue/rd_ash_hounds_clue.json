@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Priest-hunt clue on the ash_hounds leader: Kennel tally.
+  "id": "rd_ash_hounds_clue",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "A tally of Thralls handed on, signed with a crook where a name should be. Delivery: the shearing pens below the quarry road, every new moon. (The Shepherd)"
+    }
+  ]
+}

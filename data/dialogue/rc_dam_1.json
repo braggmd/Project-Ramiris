@@ -1,0 +1,27 @@
+{
+  // [DRAFT - Claude] Step 1. The dam on the great lake feeds the city. Its keepers say someone is opening the sluices at night.
+  "id": "rc_dam_1",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Dam keeper Hanne",
+      "line": "Somebody's letting the lake out at night. A hand's width at a time. Another month and the city's cisterns run dry before harvest.",
+      "options": [
+        {
+          "text": "I'll watch the sluices tonight.",
+          "goto": "r0",
+          "set": [
+            "rc.dam.on"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Dam keeper Hanne",
+      "line": "Take the lantern. Don't light it unless you have to."
+    }
+  ]
+}

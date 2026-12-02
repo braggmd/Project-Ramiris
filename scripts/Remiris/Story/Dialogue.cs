@@ -38,7 +38,7 @@ public static class Dialogue
     /// <summary>Things that happen when a conversation ends, by its id (v9: systems hooks such as the Overtime loss).</summary>
     public static readonly Dictionary<string, System.Action> OnEnd = new()
     {
-        ["a4_overtime_lost"] = () => Remiris.Systems.DistrictPrice.Begin(),
+        ["a4_overtime_lost"] = () => { WorldState.Set(Remiris.Systems.DistrictPrice.OvertimeLostKey, 1); Remiris.Systems.DistrictPrice.Begin(); },
     };
     /// <summary>Raised with the conversation id when any session reaches its end.</summary>
     public static event System.Action<string> Ended;

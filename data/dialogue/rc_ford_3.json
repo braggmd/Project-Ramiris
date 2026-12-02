@@ -1,0 +1,57 @@
+{
+  // [DRAFT - Claude] Step 3. The end of the Ford.
+  "id": "rc_ford_3",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Headwoman Oda",
+      "line": "Well? Do we pack?",
+      "options": [
+        {
+          "text": "Corran's band will work the Ford's fields for a share. No more burning.",
+          "goto": "r0",
+          "set": [
+            "rc.ford.end=peace",
+            "raid.redcaps.ended"
+          ],
+          "heart": "good",
+          "road": "lantern"
+        },
+        {
+          "text": "The Redcaps are gone. All of them.",
+          "goto": "r1",
+          "set": [
+            "rc.ford.end=cleared",
+            "raid.redcaps.ended"
+          ],
+          "road": "iron"
+        },
+        {
+          "text": "Pay the Redcaps to burn someone else's ford.",
+          "goto": "r2",
+          "set": [
+            "rc.ford.end=moved"
+          ],
+          "heart": "evil"
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Headwoman Oda",
+      "line": "My brother-in-law, farming. Gods help us. ...Fine. We stay."
+    },
+    {
+      "id": "r1",
+      "who": "Headwoman Oda",
+      "line": "Gone. Good. Don't tell me how."
+    },
+    {
+      "id": "r2",
+      "who": "Corran Red",
+      "line": "Ashby Cross it is. Nothing personal. Pleasure doing business."
+    }
+  ]
+}

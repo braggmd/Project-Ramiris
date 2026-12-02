@@ -1,0 +1,27 @@
+{
+  // [DRAFT - Claude] Step 1. A colony-era shrine in the western foothills is being stripped for scrap by quarry crews.
+  "id": "rc_shrine_1",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Pilgrim",
+      "line": "They're pulling the old shrine apart for the metal. Nobody knows who built it. Doesn't that matter to anyone?",
+      "options": [
+        {
+          "text": "It matters to me.",
+          "goto": "r0",
+          "set": [
+            "rc.shrine.on"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Pilgrim",
+      "line": "Then come and look before there's nothing left to look at."
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  // [DRAFT - Claude] Step 1. The canopy village healer, Wenn, has stopped saying the coughing is better, because every time she says it, it comes back worse.
+  "id": "rc_heal_1",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Healer Sorrel",
+      "line": "Don't say it's getting better. Don't. Something's listening for it. I've stopped saying anything at all.",
+      "options": [
+        {
+          "text": "Show me who's sick.",
+          "goto": "r0",
+          "set": [
+            "rc.heal.on"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Healer Sorrel",
+      "line": "Everyone, a little. The children most."
+    }
+  ]
+}

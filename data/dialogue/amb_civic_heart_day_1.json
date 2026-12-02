@@ -7,7 +7,7 @@
     {
       "id": "a",
       "who": "Clerk",
-      "line": "Permit. Permit again. Then a hearing, then one more permit.",
+      "line": "Permits all morning, and a hearing after lunch.",
       "next": "b"
     },
     {

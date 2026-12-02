@@ -1,0 +1,53 @@
+{
+  // [DRAFT - Claude] Step 2. The Stormcaller captain, Vasha Gale, on her ship in the Veils.
+  "id": "rc_storm_2",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Vasha Gale",
+      "line": "Forty Blooms, or the boy dives for us. He's good. Better than anyone I've got.",
+      "options": [
+        {
+          "text": "Pay the ransom.",
+          "goto": "r0",
+          "set": [
+            "rc.storm.end=paid"
+          ]
+        },
+        {
+          "text": "Fight for him.",
+          "goto": "r1",
+          "set": [
+            "rc.storm.end=fought"
+          ],
+          "road": "iron"
+        },
+        {
+          "text": "Offer to dive for her instead.",
+          "goto": "r2",
+          "set": [
+            "rc.storm.end=traded"
+          ],
+          "heart": "good"
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Vasha Gale",
+      "line": "Forty. Exactly forty. You must have stripped the reef bare. Here's your boy."
+    },
+    {
+      "id": "r1",
+      "who": "Vasha Gale",
+      "line": "Ha! All right, landwalker. If you win, he walks. If I win, so do you. Off the plank."
+    },
+    {
+      "id": "r2",
+      "who": "Vasha Gale",
+      "line": "You? ...Oh, I like you. One dive, to the Graveyard's edge. Then he goes home."
+    }
+  ]
+}

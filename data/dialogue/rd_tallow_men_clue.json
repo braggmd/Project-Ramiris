@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Priest-hunt clue on the tallow_men leader: Ration slip.
+  "id": "rd_tallow_men_clue",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "A slip ruling how much crystal power each Reach farm may draw this month, stamped by a substation under the Veinworks. Every number is a little lower than last month. (The Chandler)"
+    }
+  ]
+}

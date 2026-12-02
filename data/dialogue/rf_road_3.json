@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Step 3. The valley. Rabbit Folk children see the player first, and vanish.
+  "id": "rf_road_3",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "Terraced fields on the valley walls. Doors in the hillside, round as wells. Three children with long ears look up from a stream, and then there are no children, only the stream."
+    }
+  ]
+}

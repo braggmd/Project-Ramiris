@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Raider leader of the Ash Hounds, before the fight.
+  "id": "rd_ash_hounds_pre",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Kennel-master Brisk",
+      "line": "Good dogs. Good dogs. The Shepherd says even dogs can be saved. I think he's wrong about the dogs."
+    }
+  ]
+}

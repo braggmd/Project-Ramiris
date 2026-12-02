@@ -1,0 +1,27 @@
+{
+  // [DRAFT - Claude] Step 1. A Grove Warden apprentice, Fen, has stopped answering the chimes and won't say why.
+  "id": "rc_appr_1",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Matron Silverwhisper",
+      "line": "Fen hasn't rung a single tree in a month. He hears them, I know he does. He just won't answer.",
+      "options": [
+        {
+          "text": "I'll talk to him.",
+          "goto": "r0",
+          "set": [
+            "rc.appr.on"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Matron Silverwhisper",
+      "line": "Gently. He's sixteen and thinks he's the first person who ever felt anything."
+    }
+  ]
+}

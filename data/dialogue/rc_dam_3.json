@@ -1,0 +1,27 @@
+{
+  // [DRAFT - Claude] Step 3. Hanne's thanks, and what the dam remembers.
+  "id": "rc_dam_3",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Dam keeper Hanne",
+      "line": "The First King built this dam, you know. The plaque says so. He wrote: water first, then walls. People forget the order.",
+      "options": [
+        {
+          "text": "Take her reward.",
+          "goto": "r0",
+          "set": [
+            "rc.dam.end=done"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Dam keeper Hanne",
+      "line": "Fresh fish every week you're in the city. It's the only currency a dam keeper has."
+    }
+  ]
+}

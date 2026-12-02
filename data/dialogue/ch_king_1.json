@@ -1,0 +1,40 @@
+{
+  // [DRAFT - Claude] Old Castle chain, step 1. A pilgrim girl, Wenna, has walked from the Reach with a petition for the King himself.
+  "id": "ch_king_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Wenna",
+      "line": "Is the King in? I've got this for him. From my whole village. Raiders burned us three times this year.",
+      "options": [
+        {
+          "text": "Nobody sees the King. Give it here, I'll try.",
+          "goto": "b",
+          "set": [
+            "chain.king.on",
+            "chain.king.petition"
+          ]
+        },
+        {
+          "text": "Take it to the Council Hall. That's where things get done.",
+          "goto": "c",
+          "set": [
+            "chain.king.on"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Wenna",
+      "line": "You'll give it to him? To him, yourself? Swear."
+    },
+    {
+      "id": "c",
+      "who": "Wenna",
+      "line": "The Council lost the last one. I want the King."
+    }
+  ]
+}

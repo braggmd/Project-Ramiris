@@ -1,0 +1,39 @@
+{
+  // [DRAFT - Claude] Inkward chain, step 1. The librarian says someone gets into the closed stacks at night.
+  "id": "ch_stacks_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Librarian",
+      "line": "Someone's been in the closed stacks. Pages moved, candle wax on the Field Grammar shelf. The doors are still locked.",
+      "options": [
+        {
+          "text": "I'll sit up tonight and watch.",
+          "goto": "b",
+          "set": [
+            "chain.stacks.on"
+          ]
+        },
+        {
+          "text": "Locked doors don't stop much.",
+          "goto": "c",
+          "set": [
+            "chain.stacks.on"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Librarian",
+      "line": "Bring something warm. The stacks are cold, and the ghosts are mostly students."
+    },
+    {
+      "id": "c",
+      "who": "Librarian",
+      "line": "Then you're already more use than the night porter."
+    }
+  ]
+}

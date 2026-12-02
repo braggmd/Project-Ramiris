@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The rockfall. The map shows the old colony road ending at a rockfall behind the Observatory. A goat path goes over it.
+  "id": "gap_pass_1",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "The map says the road ends here, at a wall of fallen stone. A goat path says otherwise.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Narration",
+      "line": "On the far side the road carries on, paved in something that isn't stone, straight as a ruler into mountains your map has never drawn."
+    }
+  ]
+}

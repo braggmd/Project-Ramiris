@@ -1,0 +1,60 @@
+{
+  // [DRAFT - Claude] Step 4. What becomes of Tessaly.
+  "id": "ch_stacks_4",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Librarian",
+      "line": "So. Who's been in my stacks?",
+      "options": [
+        {
+          "text": "A student who needed money. Let me pay her debt and she'll stop.",
+          "goto": "pay",
+          "set": [
+            "chain.stacks.end=paid"
+          ],
+          "heart": "good",
+          "road": "lantern"
+        },
+        {
+          "text": "Tessaly Moor. She was selling pages to the Cult.",
+          "goto": "tell",
+          "set": [
+            "chain.stacks.end=told"
+          ],
+          "road": "iron"
+        },
+        {
+          "text": "Nobody. It's handled.",
+          "goto": "quiet",
+          "set": [
+            "chain.stacks.end=quiet"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pay",
+      "who": "Librarian",
+      "line": "Thirty silver and she keeps her place. You're either very kind or very odd. Inkward has room for both.",
+      "next": "pay2"
+    },
+    {
+      "id": "pay2",
+      "who": "Tessaly Moor",
+      "line": "I'll pay you back. Every coin. In pages, if you want them. Clean ones."
+    },
+    {
+      "id": "tell",
+      "who": "Librarian",
+      "line": "She'll lose her place. It's the rule. Her mother will have to buy another loom, I suppose."
+    },
+    {
+      "id": "quiet",
+      "who": "Librarian",
+      "line": "Handled. I hate that word. Fine. Keep your secrets, they're cheaper than mine."
+    }
+  ]
+}

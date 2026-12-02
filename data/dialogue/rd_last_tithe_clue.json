@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Priest-hunt clue on the last_tithe leader: Bread-stamp.
+  "id": "rd_last_tithe_clue",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "A bread-stamp with a sheaf, warm in the hand. A name list wrapped round it, every name crossed through but one. (The Almoner)"
+    }
+  ]
+}

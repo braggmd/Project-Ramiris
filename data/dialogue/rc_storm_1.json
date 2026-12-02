@@ -1,0 +1,27 @@
+{
+  // [DRAFT - Claude] Step 1. Stormcaller pirates have taken a Reefborn diver and want a ransom in Focusing Blooms.
+  "id": "rc_storm_1",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Diver's mother",
+      "line": "They took Jory off the reef. They want forty Blooms. There aren't forty Blooms in the whole Shallows this season.",
+      "options": [
+        {
+          "text": "I'll bring him back.",
+          "goto": "r0",
+          "set": [
+            "rc.storm.on"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Diver's mother",
+      "line": "With or without the Blooms. Please."
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  // [DRAFT - Claude] Step 2. The gate of the Old Castle. A Flame knight in plain clothes turns the petition away.
+  "id": "ch_king_2",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Gate knight",
+      "line": "The King takes no petitions. The King has taken no petitions for eleven years.",
+      "options": [
+        {
+          "text": "Then who reads them?",
+          "goto": "b"
+        },
+        {
+          "text": "Let me in, or I'll find another way.",
+          "goto": "c",
+          "set": [
+            "chain.king.pushed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Gate knight",
+      "line": "Nobody. They're kept. All of them. Ask Brother Wren, if you're the sort the back door knows.",
+      "next": "d"
+    },
+    {
+      "id": "c",
+      "who": "Gate knight",
+      "line": "People who say that usually do. Try the back door. Don't tell anyone I said so.",
+      "next": "d"
+    },
+    {
+      "id": "d",
+      "who": "Gate knight",
+      "line": "Now go away. Politely, if you can."
+    }
+  ]
+}

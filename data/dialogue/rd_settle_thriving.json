@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] A thriving NE settlement. Bark.
+  "id": "rd_settle_thriving",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Farmer",
+      "line": "Good harvest. Don't say it too loud. Somebody out there's always listening for good news."
+    }
+  ]
+}

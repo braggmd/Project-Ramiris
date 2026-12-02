@@ -1,0 +1,33 @@
+{
+  // [DRAFT - Claude] The way-station. A colony way-station in the high pass, its last log still on the desk (found documents, colony group).
+  "id": "gap_pass_2",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "A building of smooth grey panels, half buried in snow. Inside, a desk, a chair, and a cup frozen solid with something still in it.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Narration",
+      "line": "On the desk a log is open at its last page. Past the window the pass goes on, into the edge storm's white. This is as far as anyone went.",
+      "options": [
+        {
+          "text": "Read the last page.",
+          "goto": "r0",
+          "set": [
+            "gap.pass.read"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Station log",
+      "line": "Day 1. Orders from the Council: all engines to full for the Jubilee. Strange weather in the east. Day 2. The sky is doing a thing. Day 3. "
+    }
+  ]
+}

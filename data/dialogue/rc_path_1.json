@@ -1,0 +1,27 @@
+{
+  // [DRAFT - Claude] Step 1. A Kin scout, Ash, is lost: the trees moved and the bark-letters lie.
+  "id": "rc_path_1",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Kin scout",
+      "line": "Ash went out three days ago. The trees moved twice since. The bark says she's this way. The bark says that every time, and it's wrong every time.",
+      "options": [
+        {
+          "text": "I'll find her.",
+          "goto": "r0",
+          "set": [
+            "rc.path.on"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Kin scout",
+      "line": "Read the moss. Moss can't lie, it's too slow."
+    }
+  ]
+}

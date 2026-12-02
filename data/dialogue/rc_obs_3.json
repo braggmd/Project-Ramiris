@@ -1,0 +1,55 @@
+{
+  // [DRAFT - Claude] Step 3. Corvin Dask, the agent. The end of the chain.
+  "id": "rc_obs_3",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Corvin Dask",
+      "line": "I didn't steal it. I borrowed it from people who weren't using it. Astronomers. What do they need money for, the moon's free.",
+      "options": [
+        {
+          "text": "Pay it back, all of it, and I'll keep quiet.",
+          "goto": "r0",
+          "set": [
+            "rc.obs.end=repaid"
+          ],
+          "heart": "good",
+          "road": "lantern"
+        },
+        {
+          "text": "Tell the House. Let them deal with you.",
+          "goto": "r1",
+          "set": [
+            "rc.obs.end=house"
+          ],
+          "road": "iron"
+        },
+        {
+          "text": "Split it with me and the hill goes to the quarry.",
+          "goto": "r2",
+          "set": [
+            "rc.obs.end=split"
+          ],
+          "heart": "evil"
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Corvin Dask",
+      "line": "All of it? ...Fine. Fine! You're a terrible person to owe."
+    },
+    {
+      "id": "r1",
+      "who": "Quarry foreman",
+      "line": "The House takes him away on a cart. The hill stays where it is. For now."
+    },
+    {
+      "id": "r2",
+      "who": "Corvin Dask",
+      "line": "Now you're talking. The cat'll have to find another dome."
+    }
+  ]
+}

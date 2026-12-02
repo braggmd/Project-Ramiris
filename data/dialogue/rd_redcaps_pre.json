@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Raider leader of the Redcaps, before the fight.
+  "id": "rd_redcaps_pre",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Corran Red",
+      "line": "Nothing holy about it, friend. Grain's grain. Your boots look about my size."
+    }
+  ]
+}

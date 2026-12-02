@@ -296,7 +296,7 @@
         "raided": {
           "when": "that night",
           "next": "burned",
-          "live": "if the player is within 300 m the raid plays live: 6-10 raiders, the leader stays back until half are down",
+          "live": "if the player is within 300 m the raid plays live: 6-10 raiders in two waves (at most 6 live at once, budget check in ecology.json), the leader stays back until half are down; settlers hide indoors, 3 visible",
           "defended": "drive the raid off (half dead or the leader wounded) and the settlement skips 'burned' and goes to 'thriving'; Kindness +1",
           "offscreen": "resolves alone: always burned"
         },
@@ -345,7 +345,8 @@
           14
         ],
         "leader": {
-          "name": "the Ash Hound (DRAFT)",
+          "name": "Kennel-master Brisk",
+          "clue": "the Shepherd",
           "tier": 2,
           "ward": "fixed (ward tiers)",
           "carries": "a priest-hunt clue (story)"
@@ -366,7 +367,8 @@
           16
         ],
         "leader": {
-          "name": "the Choirmaster (DRAFT)",
+          "name": "Cantor Ilm",
+          "clue": "the Reader",
           "tier": 2,
           "ward": "fixed",
           "carries": "a priest-hunt clue (story)"
@@ -386,7 +388,8 @@
           12
         ],
         "leader": {
-          "name": "the Tallow Saint (DRAFT)",
+          "name": "Wick-boss Harl",
+          "clue": "the Chandler",
           "tier": 2,
           "ward": "fixed",
           "carries": "a priest-hunt clue (story)"
@@ -406,7 +409,7 @@
           10
         ],
         "leader": {
-          "name": "Bram Redcap (DRAFT)",
+          "name": "Corran Red",
           "tier": 1,
           "ward": null
         },
@@ -475,12 +478,13 @@
         "raid.<party>=wiped",
         "settle.<target>.state=safe for each target"
       ],
-      "act4": "the Clock: one new Cult war band (the Last Tithe, DRAFT) rises in Act 4 and targets only settlements whose party still lives; a wiped party's settlements stay safe"
+      "act4": "the Clock: one new Cult war band (the Last Tithe, led by Tithe-sister Mabry, clue: the Almoner) rises in Act 4 and targets only settlements whose party still lives; a wiped party's settlements stay safe"
     },
     "paths": {
       "evilJoinsCult": {
         "rule": "a player on the evil route may be offered a place in a Cult raider band [Oriid Direct - 17:36 - 12/02/2026]",
-        "needs": "the Cult-side story flags (story thread; the Shadow path uses them)",
+        "needs": "heart.evil_run",
+        "talk": "rd_cult_offer: accepting sets raid.joined_cult, refusing sets raid.refused_cult",
         "then": "Cult bands never attack the player; the player can ride with a raid (deed: wrath, large) or keep apart; human bands still fight",
         "notOffered": "never offered on the dark-hero path"
       },
@@ -497,7 +501,20 @@
       "4": "+ the Last Tithe"
     },
     "beastTribes": "canon's Beast Tribes raid caravans on the roads; separate from this cycle",
-    "director": "the director's refugees nudge reads settle.*.state=burned (DRAFT)"
+    "director": "the director's refugees nudge reads settle.*.state=burned (DRAFT)",
+    "lines": {
+      "_from": "story Claude/scripts/raiders/ (commit 0c36d34)",
+      "settlement": {
+        "thriving": "rd_settle_thriving",
+        "raided": "rd_settle_raided",
+        "burned": "rd_settle_burned (sets raid.vowed)",
+        "rebuilding": "rd_settle_rebuilding",
+        "safe": "rd_settle_freed"
+      },
+      "leaderOpener": "rd_<party>_pre",
+      "clue": "rd_<party>_clue (none for redcaps)",
+      "cultOffer": "rd_cult_offer"
+    }
   },
   "travel": {
     "roads": [

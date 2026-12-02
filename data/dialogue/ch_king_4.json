@@ -1,0 +1,64 @@
+{
+  // [DRAFT - Claude] Step 4. What the player brings back to Wenna.
+  "id": "ch_king_4",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Wenna",
+      "line": "Well? Did he read it? What did he say?",
+      "options": [
+        {
+          "text": "I read it to him myself. He held your village's name in his hand. Then I asked the Guard to ride out.",
+          "goto": "read",
+          "need": [
+            "chain.king.petition"
+          ],
+          "set": [
+            "chain.king.end=read"
+          ],
+          "heart": "good",
+          "road": "lantern"
+        },
+        {
+          "text": "The King is too old to help. Take it to the Council Hall, and I'll come with you.",
+          "goto": "council",
+          "set": [
+            "chain.king.end=council"
+          ],
+          "road": "iron"
+        },
+        {
+          "text": "He said yes. Pay me for the seal and I'll fetch his answer in writing.",
+          "goto": "forge",
+          "set": [
+            "chain.king.end=forged"
+          ],
+          "heart": "evil"
+        }
+      ]
+    },
+    {
+      "id": "read",
+      "who": "Wenna",
+      "line": "He held it? Himself? ...Then I don't care if it helps. I walked here for that.",
+      "next": "read2"
+    },
+    {
+      "id": "read2",
+      "who": "Narration",
+      "line": "A week later, a Guard patrol rides out toward the Reach. Sela Brand leads it, if she lives."
+    },
+    {
+      "id": "council",
+      "who": "Wenna",
+      "line": "The Council, then. If you come, maybe they won't lose it this time."
+    },
+    {
+      "id": "forge",
+      "who": "Wenna",
+      "line": "She pays everything she has for a forged seal and walks home happy. The raiders come again in spring."
+    }
+  ]
+}

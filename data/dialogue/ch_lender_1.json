@@ -1,0 +1,46 @@
+{
+  // [DRAFT - Claude] Lumen Ring chain, step 1. The arcade stall-keepers all owe Osric Penhallow, who never presses for payment.
+  "id": "ch_lender_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Arcade stall-keeper",
+      "line": "He never asks for it back. Not once in six years. He just smiles and writes it down.",
+      "options": [
+        {
+          "text": "What does he want, then?",
+          "goto": "b",
+          "set": [
+            "chain.lender.on"
+          ]
+        },
+        {
+          "text": "Sounds like a kind man.",
+          "goto": "c",
+          "set": [
+            "chain.lender.on"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Arcade stall-keeper",
+      "line": "That's the question, isn't it. Nobody's patient for six years for nothing.",
+      "next": "d"
+    },
+    {
+      "id": "c",
+      "who": "Arcade stall-keeper",
+      "line": "Kind men don't keep ledgers that thick.",
+      "next": "d"
+    },
+    {
+      "id": "d",
+      "who": "Arcade stall-keeper",
+      "line": "He keeps a back room behind the cloth stall. Nobody's been in it."
+    }
+  ]
+}

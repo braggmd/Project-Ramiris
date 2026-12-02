@@ -1,0 +1,57 @@
+{
+  // [DRAFT - Claude] Step 2. At night: Tessaly Moor, a scholarship student, copying Field Grammar pages by candle.
+  "id": "ch_stacks_2",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Tessaly Moor",
+      "line": "Don't. Please. If they find me here they'll take my place, and my mother sold her loom for it.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Tessaly Moor",
+      "line": "A man pays me a silver a page. He's very polite. He says the pages want to be read by someone who'll finish them.",
+      "options": [
+        {
+          "text": "Who is he?",
+          "goto": "c"
+        },
+        {
+          "text": "Give me the copies.",
+          "goto": "d",
+          "set": [
+            "chain.stacks.copies"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "who": "Tessaly Moor",
+      "line": "He reads with his lips moving. He has ink on every fingertip. That's all I know.",
+      "next": "d0"
+    },
+    {
+      "id": "d0",
+      "who": "Tessaly Moor",
+      "line": "Are you going to tell?",
+      "options": [
+        {
+          "text": "Give me the copies.",
+          "goto": "d",
+          "set": [
+            "chain.stacks.copies"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "who": "Tessaly Moor",
+      "line": "Here. All of them. He meets me at the Inkward foot on the first bell, every third night."
+    }
+  ]
+}

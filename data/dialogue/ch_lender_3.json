@@ -1,0 +1,46 @@
+{
+  // [DRAFT - Claude] Step 3. Osric explains: the Crown Terraces want the arcade for a promenade, and he's the one who sells it to them.
+  "id": "ch_lender_3",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Osric Penhallow",
+      "line": "Ah. You've been in my room. Sit down, I'm not angry. I'm never angry, it's very bad for business.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Osric Penhallow",
+      "line": "The Solari want a promenade where the arcade stands. When the stalls are mine, the stalls are theirs. Everyone's paid. Nobody's hurt, exactly.",
+      "options": [
+        {
+          "text": "Those people built that arcade.",
+          "goto": "c"
+        },
+        {
+          "text": "What's my share?",
+          "goto": "d"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "who": "Osric Penhallow",
+      "line": "And they'll be paid for it. In debt forgiven. It's more than most people get.",
+      "next": "e"
+    },
+    {
+      "id": "d",
+      "who": "Osric Penhallow",
+      "line": "Now there's a sensible question. A tenth, for discretion.",
+      "next": "e"
+    },
+    {
+      "id": "e",
+      "who": "Osric Penhallow",
+      "line": "Think about it. I'm patient. You may have heard."
+    }
+  ]
+}

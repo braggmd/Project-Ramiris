@@ -30,13 +30,13 @@
     {
       "id": "c",
       "who": "Narration",
-      "line": "Ramiris takes it from your hand the way you'd take a coin from a child, gently. Then it says it to the thing in front of you.",
+      "line": "Ramiris takes it from your hand as gently as you'd take a coin from a child. Then she says it to the thing in front of you.",
       "next": "d"
     },
     {
       "id": "d",
       "who": "Narration",
-      "line": "It doesn't scream. It just stops everywhere at once, the way a song stops. Then time comes back, and it's raining."
+      "line": "It doesn't scream. It stops everywhere at once, the way a song stops. Then time comes back, and it's raining."
     }
   ]
 }

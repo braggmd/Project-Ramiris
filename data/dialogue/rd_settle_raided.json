@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] A settlement under raid. The player arrives mid-raid.
+  "id": "rd_settle_raided",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Farmer",
+      "line": "They're in the barns! Get the children to the well house, the well house!"
+    }
+  ]
+}

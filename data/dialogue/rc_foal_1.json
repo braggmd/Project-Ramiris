@@ -1,0 +1,27 @@
+{
+  // [DRAFT - Claude] Step 1. A Windborne foal was born in a Thunderstep storm and sparks when it runs. The Clan wants it gone; the Tallow Men want it.
+  "id": "rc_foal_1",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Khaness Stormrider",
+      "line": "A storm-born foal is bad luck. Every Clan knows it. But the Tallow Men are offering grain for it, and grain is good luck.",
+      "options": [
+        {
+          "text": "Let me see the foal.",
+          "goto": "r0",
+          "set": [
+            "rc.foal.on"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Khaness Stormrider",
+      "line": "She bites. Mind your fingers, and your hair. Especially your hair."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] A rebuilding settlement. Bark.
+  "id": "rd_settle_rebuilding",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Carpenter",
+      "line": "New roof by the solstice. If they leave us alone that long."
+    }
+  ]
+}

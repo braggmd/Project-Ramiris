@@ -1,0 +1,45 @@
+{
+  // [DRAFT - Claude] Step 3. The end. What Fen becomes.
+  "id": "rc_appr_3",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Matron Silverwhisper",
+      "line": "Well. Let's see what you did with my apprentice.",
+      "options": [
+        {
+          "text": "He rang the low tree this morning.",
+          "goto": "w",
+          "need": [
+            "rc.appr.held"
+          ],
+          "set": [
+            "rc.appr.end=warden"
+          ]
+        },
+        {
+          "text": "He doesn't ring anything now.",
+          "goto": "l",
+          "need": [
+            "rc.appr.answered"
+          ],
+          "set": [
+            "rc.appr.end=lost"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w",
+      "who": "Matron Silverwhisper",
+      "line": "He did. Everyone heard it. He'll make a Warden."
+    },
+    {
+      "id": "l",
+      "who": "Matron Silverwhisper",
+      "line": "No. He listens to it instead. We'll keep him close. The Groves have room for the lost, too."
+    }
+  ]
+}

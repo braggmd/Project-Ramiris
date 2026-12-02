@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Priest-hunt clue on the grey_choir leader: Hymn sheet.
+  "id": "rd_grey_choir_clue",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "A hymn with a line of Field Grammar written under the tune in a cramped, inky hand. In the margin: 'cisterns, the painted lens door'. (The Reader)"
+    }
+  ]
+}

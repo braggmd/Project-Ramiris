@@ -1,0 +1,39 @@
+{
+  // [DRAFT - Claude] Step 1. Hesper says her people's real home is past the edge of the map, far to the southeast, where the storm breaks on the Peaks.
+  "id": "rf_road_1",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Hesper",
+      "line": "The well under your city is only our door. Our house is where your maps stop. Past the Peaks, where the storm breaks on the stone and leaves a gap.",
+      "options": [
+        {
+          "text": "Show me.",
+          "goto": "r0",
+          "set": [
+            "rf.road.on"
+          ]
+        },
+        {
+          "text": "Why tell me at all?",
+          "goto": "r1",
+          "set": [
+            "rf.road.on"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Hesper",
+      "line": "No. Find it. That's the only way we'll know you can."
+    },
+    {
+      "id": "r1",
+      "who": "Hesper",
+      "line": "Because one of ours owes you a breath. Or you owe us one. I forget which. It's the same thing."
+    }
+  ]
+}

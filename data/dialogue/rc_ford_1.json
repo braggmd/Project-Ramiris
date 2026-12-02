@@ -1,0 +1,41 @@
+{
+  // [DRAFT - Claude] Step 1. Kettle Ford has burned three times (raider cycle). Its headwoman wants to stop rebuilding and leave.
+  "id": "rc_ford_1",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Headwoman Oda",
+      "line": "Three times we've built it. Three times the Redcaps burned it. I'm tired. We're all tired. We're going to the city.",
+      "options": [
+        {
+          "text": "Give me a week. I'll find the Redcaps.",
+          "goto": "r0",
+          "set": [
+            "rc.ford.on",
+            "raid.redcaps.known"
+          ]
+        },
+        {
+          "text": "Go. The city will take you.",
+          "goto": "r1",
+          "set": [
+            "rc.ford.on",
+            "rc.ford.leaving"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Headwoman Oda",
+      "line": "A week. Then we pack."
+    },
+    {
+      "id": "r1",
+      "who": "Headwoman Oda",
+      "line": "Will it? I hear it's full of people who went to the city."
+    }
+  ]
+}

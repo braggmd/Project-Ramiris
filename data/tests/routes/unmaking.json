@@ -111,6 +111,18 @@
   "bs_hunt_shepherd_caught": {
    "l": "go"
   },
+  "ch_king_4": {
+   "a": "read"
+  },
+  "ch_lender_4": {
+   "a": "burn"
+  },
+  "ch_stacks_3": {
+   "a": "follow"
+  },
+  "ch_stacks_4": {
+   "a": "pay"
+  },
   "cb_saiya_test": {
    "n1": "lantern"
   },
@@ -227,6 +239,45 @@
   },
   "rf_smuggler": {
    "offer": "paid"
+  },
+  "rd_cult_offer": {
+   "a": "join"
+  },
+  "gap_fleet_2": {
+   "l2": "r0"
+  },
+  "rc_appr_2": {
+   "l1": "r0"
+  },
+  "rc_dam_2": {
+   "l1": "r0"
+  },
+  "rc_foal_2": {
+   "l1": "r0"
+  },
+  "rc_ford_3": {
+   "l1": "r0"
+  },
+  "rc_heal_2": {
+   "l1": "r0"
+  },
+  "rc_mouth_2": {
+   "l1": "r0"
+  },
+  "rc_obs_3": {
+   "l1": "r0"
+  },
+  "rc_path_2": {
+   "l1": "r0"
+  },
+  "rc_shrine_2": {
+   "l1": "r0"
+  },
+  "rc_storm_2": {
+   "l1": "r2"
+  },
+  "rf_road_4": {
+   "l2": "r0"
   },
   "rq_crowns_kids": {
    "n1": "carry"

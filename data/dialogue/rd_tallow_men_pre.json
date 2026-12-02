@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Raider leader of the Tallow Men, before the fight.
+  "id": "rd_tallow_men_pre",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Wick-boss Harl",
+      "line": "We take what burns and leave the rest in the dark. The Chandler keeps the count. Everything's counted."
+    }
+  ]
+}

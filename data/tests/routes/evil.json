@@ -110,6 +110,18 @@
   "bs_hunt_shepherd_caught": {
    "l": "kill"
   },
+  "ch_king_4": {
+   "a": "forge"
+  },
+  "ch_lender_4": {
+   "a": "share"
+  },
+  "ch_stacks_3": {
+   "a": "sell"
+  },
+  "ch_stacks_4": {
+   "a": "tell"
+  },
   "cb_saiya_test": {
    "n1": "iron"
   },
@@ -227,6 +239,45 @@
   "rf_smuggler": {
    "offer": "threat"
   },
+  "rd_cult_offer": {
+   "a": "join"
+  },
+  "gap_fleet_2": {
+   "l2": "r1"
+  },
+  "rc_appr_2": {
+   "l1": "r1"
+  },
+  "rc_dam_2": {
+   "l1": "r1"
+  },
+  "rc_foal_2": {
+   "l1": "r2"
+  },
+  "rc_ford_3": {
+   "l1": "r2"
+  },
+  "rc_heal_2": {
+   "l1": "r1"
+  },
+  "rc_mouth_2": {
+   "l1": "r0"
+  },
+  "rc_obs_3": {
+   "l1": "r2"
+  },
+  "rc_path_2": {
+   "l1": "r1"
+  },
+  "rc_shrine_2": {
+   "l1": "r1"
+  },
+  "rc_storm_2": {
+   "l1": "r1"
+  },
+  "rf_road_4": {
+   "l2": "r0"
+  },
   "rq_crowns_kids": {
    "n1": "carry"
   },
@@ -252,7 +303,7 @@
    "n1": "clean"
   },
   "a5_shadow_lamp": {
-   "feel": "take"
+   "feel": "close"
   },
   "sq_card_shark_won": {
    "b": "keep"

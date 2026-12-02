@@ -1,0 +1,41 @@
+{
+  // [DRAFT - Claude] Step 2. A Mender's outflow pipe hidden in the riverbank: hybrid lab runoff.
+  "id": "rc_mouth_2",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "A pipe as wide as a barrel comes out of the bank, half hidden by reeds. Black runs out of it in slow coughs, and you can hear humming somewhere inside.",
+      "options": [
+        {
+          "text": "Block it and follow the humming.",
+          "goto": "r0",
+          "set": [
+            "rc.mouth.blocked",
+            "hunt.mender.clue_river"
+          ],
+          "heart": "good"
+        },
+        {
+          "text": "Block it and walk away.",
+          "goto": "r1",
+          "set": [
+            "rc.mouth.blocked"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Narration",
+      "line": "Behind the pipe, a lab. The Mender's. (Adds a priest-hunt clue.)"
+    },
+    {
+      "id": "r1",
+      "who": "Narration",
+      "line": "The river runs clear by evening. Whatever was humming stops too."
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  // [DRAFT - Claude] Step 2. The Redcaps are human. Their leader, Corran Red, has a sister in Kettle Ford.
+  "id": "rc_ford_2",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Corran Red",
+      "line": "My sister lives in the Ford. Course I know. Why do you think I only burn the barns?",
+      "options": [
+        {
+          "text": "Then stop burning them.",
+          "goto": "r0",
+          "set": [
+            "rc.ford.talked"
+          ]
+        },
+        {
+          "text": "Fight him.",
+          "goto": "r1",
+          "set": [
+            "rc.ford.fought"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Corran Red",
+      "line": "And eat what? Grass? The Clans won't trade with men like us."
+    },
+    {
+      "id": "r1",
+      "who": "Corran Red",
+      "line": "Ha! Fine. Fine, you've earned it."
+    }
+  ]
+}

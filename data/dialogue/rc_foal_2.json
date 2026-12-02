@@ -1,0 +1,53 @@
+{
+  // [DRAFT - Claude] Step 2. The foal, Spark. Calm with the player. The Tallow Men want her to power a substation.
+  "id": "rc_foal_2",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "The foal sniffs your hand, and a small blue spark jumps between you. She doesn't seem to mind.",
+      "options": [
+        {
+          "text": "Ride her out to Thunder's Crown and set her free.",
+          "goto": "r0",
+          "set": [
+            "rc.foal.end=free"
+          ],
+          "heart": "good"
+        },
+        {
+          "text": "Keep her. She's yours now.",
+          "goto": "r1",
+          "set": [
+            "rc.foal.end=kept"
+          ]
+        },
+        {
+          "text": "Sell her to the Tallow Men.",
+          "goto": "r2",
+          "set": [
+            "rc.foal.end=sold"
+          ],
+          "heart": "evil"
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Narration",
+      "line": "She runs into the storm and doesn't look back. The lightning seems to like her."
+    },
+    {
+      "id": "r1",
+      "who": "Narration",
+      "line": "She follows you home. The city's stables are going to have opinions."
+    },
+    {
+      "id": "r2",
+      "who": "Wick-boss Harl",
+      "line": "Lovely. She'll light a street for a year. Then we'll need another."
+    }
+  ]
+}

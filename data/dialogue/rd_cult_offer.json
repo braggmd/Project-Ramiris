@@ -1,0 +1,43 @@
+{
+  // [DRAFT - Claude] The evil route only: a Cult raider leader offers the player a place in the band. Gated on heart.evil_run; never on the dark-hero (Iron road, neither) path.
+  "id": "rd_cult_offer",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Cantor Ilm",
+      "line": "You've done things the farms whisper about. We've been listening. You'd sing well with us.",
+      "options": [
+        {
+          "text": "Take the robe.",
+          "goto": "join",
+          "need": [
+            "heart.evil_run"
+          ],
+          "set": [
+            "raid.joined_cult"
+          ],
+          "heart": "evil"
+        },
+        {
+          "text": "I don't sing for anyone.",
+          "goto": "no",
+          "set": [
+            "raid.refused_cult"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "join",
+      "who": "Cantor Ilm",
+      "line": "Then the farms are yours too. Take what you like. Bring us the people."
+    },
+    {
+      "id": "no",
+      "who": "Cantor Ilm",
+      "line": "No. You hum, though. We'll wait. We're good at it."
+    }
+  ]
+}

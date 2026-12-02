@@ -1,0 +1,58 @@
+{
+  // [DRAFT - Claude] Step 4. The end of the lender.
+  "id": "ch_lender_4",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "The arcade's lamps are being lit for the evening. Forty stalls, and forty people who don't know what's in Osric's box.",
+      "options": [
+        {
+          "text": "Burn the deeds in the arcade fountain, in front of everyone.",
+          "goto": "burn",
+          "need": [
+            "chain.lender.deeds"
+          ],
+          "set": [
+            "chain.lender.end=burned"
+          ],
+          "heart": "good",
+          "road": "lantern"
+        },
+        {
+          "text": "Take the copies to the Council Hall and let the hearing sort it out.",
+          "goto": "council",
+          "set": [
+            "chain.lender.end=council"
+          ],
+          "road": "iron"
+        },
+        {
+          "text": "Take your tenth. The stall-keepers will manage.",
+          "goto": "share",
+          "set": [
+            "chain.lender.end=share"
+          ],
+          "heart": "evil"
+        }
+      ]
+    },
+    {
+      "id": "burn",
+      "who": "Arcade stall-keeper",
+      "line": "The whole arcade watches the paper go up. Somebody starts clapping, and then nobody can stop. The Guard will want a word with you. They can wait."
+    },
+    {
+      "id": "council",
+      "who": "Clerk",
+      "line": "The hearing takes four months. Osric's clerk is dismissed. Osric isn't. Half the stalls are still standing when it's done."
+    },
+    {
+      "id": "share",
+      "who": "Osric Penhallow",
+      "line": "Splendid. The promenade opens in spring. You must come, I'll save you a bench."
+    }
+  ]
+}

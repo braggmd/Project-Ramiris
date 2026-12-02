@@ -1,0 +1,42 @@
+{
+  // [DRAFT - Claude] Step 2. Ash, found, refusing to come back: the moving trees showed her the Veil's Wound spreading.
+  "id": "rc_path_2",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Ash",
+      "line": "I saw it. The Wound. It's three times the size the elders say. If I go back, they'll tell me I'm wrong and I'll have to pretend.",
+      "options": [
+        {
+          "text": "Come back and tell them. I'll stand with you.",
+          "goto": "r0",
+          "set": [
+            "rc.path.end=told"
+          ],
+          "heart": "good",
+          "road": "lantern"
+        },
+        {
+          "text": "Show me where. We'll mark it ourselves.",
+          "goto": "r1",
+          "set": [
+            "rc.path.end=mapped"
+          ],
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Ash",
+      "line": "...You'd stand in front of Elder Thornwhisper? Nobody stands in front of Thornwhisper."
+    },
+    {
+      "id": "r1",
+      "who": "Ash",
+      "line": "Then the map'll be right, at least. Elders can catch up."
+    }
+  ]
+}

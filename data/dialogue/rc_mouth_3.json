@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Step 3. The koi come back.
+  "id": "rc_mouth_3",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Net-mender Isa",
+      "line": "They're back. Not many. Enough. My grandmother says the bell rang last night. Once, which is the good one."
+    }
+  ]
+}

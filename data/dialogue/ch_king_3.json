@@ -1,0 +1,42 @@
+{
+  // [DRAFT - Claude] Step 3. Brother Wren shows the petition room: eleven years of petitions, kept and unread. The King is very old.
+  "id": "ch_king_3",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Brother Wren",
+      "line": "Eleven years. Every one kept, none read. He can't read them now. His eyes went, and then rather more than his eyes.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Brother Wren",
+      "line": "He's old. That's all. He was the kindest young man this castle ever had, and now he sits in the high rooms and listens to the trees ring in his head.",
+      "options": [
+        {
+          "text": "Can I see him?",
+          "goto": "c",
+          "need": [
+            "veiled_flame.test_passed"
+          ]
+        },
+        {
+          "text": "Then who governs?",
+          "goto": "d"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "who": "Brother Wren",
+      "line": "For a minute. Read it to him slowly. He'll like the sound of a voice that isn't mine."
+    },
+    {
+      "id": "d",
+      "who": "Brother Wren",
+      "line": "The Council, mostly. The Flame, quietly. And the habit of nine hundred years, which does more than both."
+    }
+  ]
+}

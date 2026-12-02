@@ -29,12 +29,12 @@
     {
       "id": "lead",
       "who": "Pilgrim",
-      "line": "She lets you take her arm. At the road she speaks low. It said my name the way Mother did."
+      "line": "She lets you take her arm. At the road she says quietly that it said her name the way Mother did."
     },
     {
       "id": "hear",
       "who": "Pilgrim",
-      "line": "She comes back an hour later, soaked through and holding the Shard in both hands. She says she's done listening now. She looks lighter."
+      "line": "An hour later she comes back soaked, the Shard in both hands. She says she's done listening now, and she looks lighter."
     }
   ]
 }

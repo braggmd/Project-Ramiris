@@ -1,0 +1,40 @@
+{
+  // [DRAFT - Claude] Step 1. The Aetherium astronomers are behind on their rent to a quarry House, which wants the hill for stone.
+  "id": "rc_obs_1",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Astronomer Pell Oakes",
+      "line": "They want to quarry the hill out from under the telescope. Three hundred years of watching the second moon, and they want gravel.",
+      "options": [
+        {
+          "text": "I'll look at the ledgers.",
+          "goto": "r0",
+          "set": [
+            "rc.obs.on"
+          ]
+        },
+        {
+          "text": "What would you pay me?",
+          "goto": "r1",
+          "set": [
+            "rc.obs.on",
+            "rc.obs.paid"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Astronomer Pell Oakes",
+      "line": "Bless you. They're in the dome. Mind the cat, she bites accountants."
+    },
+    {
+      "id": "r1",
+      "who": "Astronomer Pell Oakes",
+      "line": "A star named after you. It's all we've got. Several of us have stars."
+    }
+  ]
+}

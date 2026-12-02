@@ -1,0 +1,2055 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Wildlife, ecology and overworld budget v1 (systems thread 12/02)",
+  "decisionsNoted": {
+    "ECO-Q5": "read as B (DRAFT, minor): living wolves and boar exist and look plainly different from Wardens and Hulks; hyena-jackal stays enemy-only",
+    "ECO-Q2": "read as A (DRAFT): mostly Earth-type stock, only canon's named fauna are charged",
+    "ECO-Q6": "food harvest works in the healing band; the animal is simply back the next day"
+  },
+  "creatures": [
+    {
+      "id": "rabbit",
+      "kind": "wildlife",
+      "temper": "skittish",
+      "tier": null,
+      "size": "small",
+      "yields": [
+        "meat_small",
+        "hide_small"
+      ],
+      "notes": "not Rabbit Folk"
+    },
+    {
+      "id": "fox",
+      "kind": "wildlife",
+      "temper": "skittish",
+      "tier": null,
+      "size": "small",
+      "yields": [
+        "hide_small"
+      ]
+    },
+    {
+      "id": "marmot",
+      "kind": "wildlife",
+      "temper": "skittish",
+      "tier": null,
+      "size": "small",
+      "yields": [
+        "meat_small"
+      ],
+      "notes": "whistles a warning: nearby herds bolt"
+    },
+    {
+      "id": "red_deer",
+      "kind": "wildlife",
+      "temper": "herd",
+      "tier": null,
+      "size": "medium",
+      "yields": [
+        "meat",
+        "hide",
+        "antler"
+      ]
+    },
+    {
+      "id": "elk",
+      "kind": "wildlife",
+      "temper": "herd",
+      "tier": null,
+      "size": "large",
+      "yields": [
+        "meat",
+        "hide",
+        "antler"
+      ]
+    },
+    {
+      "id": "moose",
+      "kind": "wildlife",
+      "temper": "territorial",
+      "tier": null,
+      "size": "large",
+      "yields": [
+        "meat",
+        "hide",
+        "antler"
+      ],
+      "notes": "dangerous in water and willow",
+      "radius": 14
+    },
+    {
+      "id": "pronghorn",
+      "kind": "wildlife",
+      "temper": "herd",
+      "tier": null,
+      "size": "medium",
+      "yields": [
+        "meat",
+        "hide",
+        "horn"
+      ],
+      "notes": "fastest thing on the grass; a mount cannot catch it"
+    },
+    {
+      "id": "bison",
+      "kind": "wildlife",
+      "temper": "herd",
+      "tier": null,
+      "size": "large",
+      "yields": [
+        "meat",
+        "hide_heavy",
+        "horn",
+        "tallow"
+      ]
+    },
+    {
+      "id": "wild_boar",
+      "kind": "wildlife",
+      "temper": "defensive",
+      "tier": null,
+      "size": "medium",
+      "yields": [
+        "meat",
+        "hide",
+        "tusk"
+      ],
+      "notes": "must not read as a Hulk"
+    },
+    {
+      "id": "gray_wolf",
+      "kind": "wildlife",
+      "temper": "predator",
+      "tier": null,
+      "size": "medium",
+      "yields": [
+        "hide",
+        "fang"
+      ],
+      "notes": "must not read as a Warden; avoids people by day, follows at night",
+      "pack": [
+        3,
+        6
+      ]
+    },
+    {
+      "id": "coyote",
+      "kind": "wildlife",
+      "temper": "skittish",
+      "tier": null,
+      "size": "small",
+      "yields": [
+        "hide_small"
+      ],
+      "notes": "the farm-night sound; scavenges carcasses"
+    },
+    {
+      "id": "brown_bear",
+      "kind": "wildlife",
+      "temper": "territorial",
+      "tier": null,
+      "size": "large",
+      "yields": [
+        "meat",
+        "hide_heavy",
+        "fat",
+        "claw"
+      ],
+      "radius": 20
+    },
+    {
+      "id": "lynx",
+      "kind": "wildlife",
+      "temper": "skittish",
+      "tier": null,
+      "size": "small",
+      "yields": [
+        "hide_fine"
+      ]
+    },
+    {
+      "id": "wolverine",
+      "kind": "wildlife",
+      "temper": "defensive",
+      "tier": null,
+      "size": "small",
+      "yields": [
+        "hide_fine"
+      ],
+      "notes": "will drive a lone player off a carcass"
+    },
+    {
+      "id": "muskox",
+      "kind": "wildlife",
+      "temper": "herd",
+      "tier": null,
+      "size": "large",
+      "yields": [
+        "meat",
+        "hide_heavy",
+        "horn"
+      ],
+      "notes": "ring defence: adults face out"
+    },
+    {
+      "id": "caribou",
+      "kind": "wildlife",
+      "temper": "herd",
+      "tier": null,
+      "size": "medium",
+      "yields": [
+        "meat",
+        "hide",
+        "antler"
+      ]
+    },
+    {
+      "id": "beaver",
+      "kind": "wildlife",
+      "temper": "skittish",
+      "tier": null,
+      "size": "small",
+      "yields": [
+        "hide_fine"
+      ],
+      "notes": "dams change stream paths"
+    },
+    {
+      "id": "otter",
+      "kind": "wildlife",
+      "temper": "skittish",
+      "tier": null,
+      "size": "small",
+      "yields": [],
+      "notes": "never hunted: no yield, and killing one is a small Wrath deed"
+    },
+    {
+      "id": "heron",
+      "kind": "wildlife",
+      "temper": "skittish",
+      "tier": null,
+      "size": "small",
+      "yields": [
+        "feather"
+      ]
+    },
+    {
+      "id": "eagle",
+      "kind": "wildlife",
+      "temper": "skittish",
+      "tier": null,
+      "size": "small",
+      "yields": [
+        "feather_fine"
+      ],
+      "notes": "flyer; rare"
+    },
+    {
+      "id": "condor",
+      "kind": "wildlife",
+      "temper": "skittish",
+      "tier": null,
+      "size": "medium",
+      "yields": [
+        "feather_fine"
+      ],
+      "notes": "scavenger at the rotting edge"
+    },
+    {
+      "id": "cave_bat",
+      "kind": "wildlife",
+      "temper": "skittish",
+      "tier": null,
+      "size": "small",
+      "yields": [],
+      "notes": "flock; flushes from caves when a power is used"
+    },
+    {
+      "id": "thunderhoof_bison",
+      "kind": "charged",
+      "temper": "herd",
+      "tier": null,
+      "size": "large",
+      "yields": [
+        "meat",
+        "hide_heavy",
+        "storm_horn",
+        "tallow"
+      ],
+      "notes": "canon (Endless Reach). Stampedes toward lightning in a Thunderstep storm; Volt calms a herd",
+      "answer": "volt"
+    },
+    {
+      "id": "thunderbird",
+      "kind": "charged",
+      "temper": "territorial",
+      "tier": null,
+      "size": "medium",
+      "yields": [
+        "feather_storm"
+      ],
+      "notes": "canon. Nests on Thunder's Crown; dives at anyone near a nest in a storm",
+      "radius": 40
+    },
+    {
+      "id": "windstrider",
+      "kind": "charged",
+      "temper": "herd",
+      "tier": null,
+      "size": "medium",
+      "yields": [],
+      "notes": "canon. Clan mounts; never hunted (Windborne law: killing one costs Standing)"
+    },
+    {
+      "id": "luminous_koi",
+      "kind": "charged",
+      "temper": "skittish",
+      "tier": null,
+      "size": "small",
+      "yields": [
+        "fish_glow"
+      ],
+      "notes": "canon. Shallows; the fishing data's glow fish"
+    },
+    {
+      "id": "reef_warden",
+      "kind": "charged",
+      "temper": "territorial",
+      "tier": null,
+      "size": "large",
+      "yields": [
+        "shell"
+      ],
+      "notes": "canon. Guards reef breaks; Aqua answer calms it",
+      "radius": 25,
+      "answer": "aqua"
+    },
+    {
+      "id": "azure_drake",
+      "kind": "charged",
+      "temper": "predator",
+      "tier": null,
+      "size": "medium",
+      "yields": [
+        "drake_scale"
+      ],
+      "notes": "canon. Flies low over the Veils at dusk"
+    },
+    {
+      "id": "barnacle_hulk",
+      "kind": "charged",
+      "temper": "defensive",
+      "tier": null,
+      "size": "large",
+      "yields": [
+        "shell",
+        "pearl"
+      ],
+      "notes": "canon. Looks like a rock until struck"
+    },
+    {
+      "id": "sky_whale",
+      "kind": "charged",
+      "temper": "skittish",
+      "tier": null,
+      "size": "huge",
+      "yields": [],
+      "notes": "canon. Never hunted; passes overhead on calm days (a sight, not a target)"
+    },
+    {
+      "id": "veil_phantom",
+      "kind": "charged",
+      "temper": "predator",
+      "tier": 2,
+      "size": "medium",
+      "yields": [
+        "veilshard"
+      ],
+      "notes": "canon. Deeps at night; a fixed ward (luminous)"
+    },
+    {
+      "id": "abyssal_siren",
+      "kind": "charged",
+      "temper": "predator",
+      "tier": 2,
+      "size": "medium",
+      "yields": [],
+      "notes": "canon. Abyssal Graveyard only (graveyard gap)"
+    },
+    {
+      "id": "trench_behemoth",
+      "kind": "charged",
+      "temper": "territorial",
+      "tier": 3,
+      "size": "huge",
+      "yields": [],
+      "notes": "canon. One, in the Abyssal Graveyard; a set piece, not a spawn"
+    },
+    {
+      "id": "thrall_pack_hunter",
+      "kind": "thrall",
+      "temper": "hostile",
+      "tier": 1,
+      "size": "medium",
+      "yields": [
+        "sludge"
+      ],
+      "pack": [
+        3,
+        5
+      ]
+    },
+    {
+      "id": "thrall_warden",
+      "kind": "thrall",
+      "temper": "hostile",
+      "tier": 1,
+      "size": "medium",
+      "yields": [
+        "sludge"
+      ],
+      "notes": "chained to a Hulk"
+    },
+    {
+      "id": "thrall_hulk",
+      "kind": "thrall",
+      "temper": "hostile",
+      "tier": 2,
+      "size": "large",
+      "yields": [
+        "sludge",
+        "hybrid_part"
+      ]
+    },
+    {
+      "id": "thrall_skirler",
+      "kind": "thrall",
+      "temper": "hostile",
+      "tier": 1,
+      "size": "small",
+      "yields": [
+        "sludge"
+      ],
+      "pack": [
+        4,
+        8
+      ]
+    },
+    {
+      "id": "thrall_binder",
+      "kind": "thrall",
+      "temper": "hostile",
+      "tier": 2,
+      "size": "medium",
+      "yields": [
+        "sludge",
+        "hybrid_part"
+      ]
+    },
+    {
+      "id": "beast_hollowhorn",
+      "kind": "beast_tribe",
+      "temper": "hostile",
+      "tier": 1,
+      "size": "large",
+      "yields": [
+        "beast_trophy",
+        "sludge"
+      ],
+      "notes": "made from bison and cattle; plains and roads; trophies sell only on the Noble black market (canon)"
+    },
+    {
+      "id": "beast_stiltwing",
+      "kind": "beast_tribe",
+      "temper": "hostile",
+      "tier": 1,
+      "size": "medium",
+      "yields": [
+        "beast_trophy",
+        "sludge"
+      ],
+      "notes": "made from heron and crane; lake and marsh; trophies sell only on the Noble black market (canon)"
+    },
+    {
+      "id": "beast_rimeback",
+      "kind": "beast_tribe",
+      "temper": "hostile",
+      "tier": 2,
+      "size": "large",
+      "yields": [
+        "beast_trophy",
+        "sludge"
+      ],
+      "notes": "made from bear and elk; cold hills; trophies sell only on the Noble black market (canon)"
+    },
+    {
+      "id": "beast_brinejaw",
+      "kind": "beast_tribe",
+      "temper": "hostile",
+      "tier": 1,
+      "size": "medium",
+      "yields": [
+        "beast_trophy",
+        "sludge"
+      ],
+      "notes": "made from seal and eel; coast; trophies sell only on the Noble black market (canon)"
+    },
+    {
+      "id": "cultist",
+      "kind": "cultist",
+      "temper": "hostile",
+      "tier": 1,
+      "size": "medium",
+      "yields": [
+        "marks_small"
+      ],
+      "notes": "corrupted humans; never surrender"
+    },
+    {
+      "id": "cult_adept",
+      "kind": "cultist",
+      "temper": "hostile",
+      "tier": 2,
+      "size": "medium",
+      "yields": [
+        "marks",
+        "cult_token"
+      ],
+      "notes": "fixed power ward (ward tiers)"
+    },
+    {
+      "id": "raider_human",
+      "kind": "raider_human",
+      "temper": "hostile",
+      "tier": 1,
+      "size": "medium",
+      "yields": [
+        "marks_small"
+      ],
+      "notes": "may surrender below 30%"
+    }
+  ],
+  "regions": {
+    "east_farms": {
+      "band": "healing",
+      "cap": 10,
+      "rows": [
+        {
+          "creature": "rabbit",
+          "weight": 3,
+          "group": [
+            1,
+            3
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk",
+            "night"
+          ]
+        },
+        {
+          "creature": "fox",
+          "weight": 1,
+          "group": [
+            1,
+            1
+          ],
+          "parts": [
+            "dawn",
+            "dusk",
+            "night"
+          ]
+        },
+        {
+          "creature": "coyote",
+          "weight": 1,
+          "group": [
+            1,
+            2
+          ],
+          "parts": [
+            "dusk",
+            "night"
+          ]
+        },
+        {
+          "creature": "red_deer",
+          "weight": 1,
+          "group": [
+            2,
+            4
+          ],
+          "parts": [
+            "dawn",
+            "dusk"
+          ]
+        },
+        {
+          "creature": "heron",
+          "weight": 1,
+          "group": [
+            1,
+            1
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk",
+            "night"
+          ],
+          "near": "water"
+        },
+        {
+          "creature": "cultist",
+          "weight": 0.4,
+          "group": [
+            2,
+            3
+          ],
+          "parts": [
+            "night"
+          ],
+          "fromAct": 1
+        }
+      ]
+    },
+    "verdant_crowns": {
+      "band": "healing near the city, calcification above the tree line",
+      "cap": 12,
+      "rows": [
+        {
+          "creature": "red_deer",
+          "weight": 2,
+          "group": [
+            2,
+            5
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk",
+            "night"
+          ]
+        },
+        {
+          "creature": "marmot",
+          "weight": 2,
+          "group": [
+            1,
+            3
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk"
+          ]
+        },
+        {
+          "creature": "fox",
+          "weight": 1,
+          "group": [
+            1,
+            1
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk",
+            "night"
+          ]
+        },
+        {
+          "creature": "wild_boar",
+          "weight": 1,
+          "group": [
+            1,
+            4
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk",
+            "night"
+          ]
+        },
+        {
+          "creature": "eagle",
+          "weight": 1,
+          "group": [
+            1,
+            1
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk"
+          ]
+        },
+        {
+          "creature": "brown_bear",
+          "weight": 0.4,
+          "group": [
+            1,
+            1
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk"
+          ],
+          "weather": {
+            "rain": 0.5
+          }
+        },
+        {
+          "creature": "gray_wolf",
+          "weight": 0.5,
+          "group": [
+            3,
+            5
+          ],
+          "parts": [
+            "dusk",
+            "night"
+          ],
+          "weather": {
+            "fog": 1.5
+          }
+        },
+        {
+          "creature": "cave_bat",
+          "weight": 1,
+          "group": [
+            6,
+            12
+          ],
+          "parts": [
+            "dusk"
+          ],
+          "near": "caves"
+        },
+        {
+          "creature": "thrall_pack_hunter",
+          "weight": 0.4,
+          "group": [
+            3,
+            4
+          ],
+          "parts": [
+            "night"
+          ],
+          "fromAct": 2
+        },
+        {
+          "creature": "cultist",
+          "weight": 0.5,
+          "group": [
+            2,
+            4
+          ],
+          "parts": [
+            "dusk",
+            "night"
+          ],
+          "fromAct": 1
+        }
+      ]
+    },
+    "ice_range": {
+      "band": "calcification",
+      "cap": 8,
+      "rows": [
+        {
+          "creature": "caribou",
+          "weight": 2,
+          "group": [
+            3,
+            8
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk"
+          ]
+        },
+        {
+          "creature": "wolverine",
+          "weight": 0.8,
+          "group": [
+            1,
+            1
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk",
+            "night"
+          ]
+        },
+        {
+          "creature": "lynx",
+          "weight": 0.6,
+          "group": [
+            1,
+            1
+          ],
+          "parts": [
+            "dusk",
+            "night"
+          ]
+        },
+        {
+          "creature": "gray_wolf",
+          "weight": 1,
+          "group": [
+            3,
+            6
+          ],
+          "parts": [
+            "dusk",
+            "night"
+          ],
+          "weather": {
+            "blizzard": 1.5
+          }
+        },
+        {
+          "creature": "beast_rimeback",
+          "weight": 0.5,
+          "group": [
+            1,
+            2
+          ],
+          "parts": [
+            "dusk",
+            "night"
+          ],
+          "weather": {
+            "blizzard": 2.0
+          },
+          "fromAct": 2
+        }
+      ]
+    },
+    "whispering_groves": {
+      "band": "healing at the edge, calcification inside",
+      "cap": 12,
+      "rows": [
+        {
+          "creature": "red_deer",
+          "weight": 2,
+          "group": [
+            2,
+            5
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk",
+            "night"
+          ]
+        },
+        {
+          "creature": "elk",
+          "weight": 1,
+          "group": [
+            2,
+            4
+          ],
+          "parts": [
+            "dawn",
+            "dusk"
+          ]
+        },
+        {
+          "creature": "wild_boar",
+          "weight": 1.5,
+          "group": [
+            1,
+            4
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk",
+            "night"
+          ]
+        },
+        {
+          "creature": "fox",
+          "weight": 1,
+          "group": [
+            1,
+            1
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk",
+            "night"
+          ]
+        },
+        {
+          "creature": "rabbit",
+          "weight": 2,
+          "group": [
+            1,
+            3
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk",
+            "night"
+          ]
+        },
+        {
+          "creature": "beaver",
+          "weight": 1,
+          "group": [
+            1,
+            1
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk",
+            "night"
+          ],
+          "near": "streams"
+        },
+        {
+          "creature": "gray_wolf",
+          "weight": 0.8,
+          "group": [
+            3,
+            6
+          ],
+          "parts": [
+            "dusk",
+            "night"
+          ]
+        },
+        {
+          "creature": "brown_bear",
+          "weight": 0.4,
+          "group": [
+            1,
+            1
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk"
+          ]
+        },
+        {
+          "creature": "thrall_skirler",
+          "weight": 0.4,
+          "group": [
+            4,
+            6
+          ],
+          "parts": [
+            "dusk",
+            "night"
+          ],
+          "weather": {
+            "chime_storm": 0.3
+          },
+          "fromAct": 2
+        },
+        {
+          "creature": "cultist",
+          "weight": 0.4,
+          "group": [
+            2,
+            3
+          ],
+          "parts": [
+            "night"
+          ],
+          "fromAct": 1
+        }
+      ],
+      "weatherNote": "Chime Storms quiet the Thralls (x0.3): the Grove Wardens' sound"
+    },
+    "twin_mirrors": {
+      "band": "calcification",
+      "cap": 10,
+      "rows": [
+        {
+          "creature": "heron",
+          "weight": 2,
+          "group": [
+            1,
+            3
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk",
+            "night"
+          ],
+          "near": "shore"
+        },
+        {
+          "creature": "moose",
+          "weight": 0.8,
+          "group": [
+            1,
+            1
+          ],
+          "parts": [
+            "dawn",
+            "dusk"
+          ],
+          "near": "willow"
+        },
+        {
+          "creature": "otter",
+          "weight": 1,
+          "group": [
+            1,
+            2
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk",
+            "night"
+          ],
+          "near": "water"
+        },
+        {
+          "creature": "beaver",
+          "weight": 1,
+          "group": [
+            1,
+            1
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk",
+            "night"
+          ],
+          "near": "inlets"
+        },
+        {
+          "creature": "beast_stiltwing",
+          "weight": 0.6,
+          "group": [
+            2,
+            4
+          ],
+          "parts": [
+            "dusk",
+            "night"
+          ],
+          "weather": {
+            "fog": 1.8
+          },
+          "fromAct": 2
+        },
+        {
+          "creature": "thrall_binder",
+          "weight": 0.2,
+          "group": [
+            1,
+            1
+          ],
+          "parts": [
+            "night"
+          ],
+          "fromAct": 3,
+          "near": "the lake-shore cliffs"
+        }
+      ]
+    },
+    "endless_reach": {
+      "band": "calcification",
+      "cap": 14,
+      "herdsFar": 3,
+      "rows": [
+        {
+          "creature": "pronghorn",
+          "weight": 3,
+          "group": [
+            4,
+            10
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk"
+          ]
+        },
+        {
+          "creature": "bison",
+          "weight": 2,
+          "group": [
+            6,
+            20
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk"
+          ]
+        },
+        {
+          "creature": "thunderhoof_bison",
+          "weight": 2,
+          "group": [
+            8,
+            30
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk",
+            "night"
+          ],
+          "weather": {
+            "thunderstep": 3.0
+          }
+        },
+        {
+          "creature": "windstrider",
+          "weight": 1,
+          "group": [
+            3,
+            8
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk"
+          ]
+        },
+        {
+          "creature": "marmot",
+          "weight": 2,
+          "group": [
+            2,
+            5
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk"
+          ]
+        },
+        {
+          "creature": "coyote",
+          "weight": 1.5,
+          "group": [
+            1,
+            3
+          ],
+          "parts": [
+            "dusk",
+            "night"
+          ]
+        },
+        {
+          "creature": "gray_wolf",
+          "weight": 1,
+          "group": [
+            4,
+            6
+          ],
+          "parts": [
+            "dusk",
+            "night"
+          ]
+        },
+        {
+          "creature": "thunderbird",
+          "weight": 0.6,
+          "group": [
+            1,
+            1
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk"
+          ],
+          "weather": {
+            "thunderstep": 2.5
+          },
+          "near": "Thunder's Crown"
+        },
+        {
+          "creature": "beast_hollowhorn",
+          "weight": 0.8,
+          "group": [
+            2,
+            4
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk",
+            "night"
+          ],
+          "fromAct": 2,
+          "near": "roads and caravans"
+        },
+        {
+          "creature": "thrall_pack_hunter",
+          "weight": 0.6,
+          "group": [
+            3,
+            5
+          ],
+          "parts": [
+            "dusk",
+            "night"
+          ],
+          "fromAct": 2
+        },
+        {
+          "creature": "raider_human",
+          "weight": 0.3,
+          "group": [
+            3,
+            5
+          ],
+          "parts": [
+            "dusk",
+            "night"
+          ],
+          "fromAct": 2,
+          "near": "away from settlements (stragglers; parties live in overworld.json)"
+        },
+        {
+          "creature": "cultist",
+          "weight": 0.6,
+          "group": [
+            2,
+            4
+          ],
+          "parts": [
+            "dusk",
+            "night"
+          ],
+          "fromAct": 2
+        }
+      ],
+      "weatherNote": "Thunderstep: Thunderhoof herds triple and run toward lightning; get off the low ground"
+    },
+    "verdant_veil": {
+      "band": "calcification, deeper is darker",
+      "cap": 12,
+      "rows": [
+        {
+          "creature": "elk",
+          "weight": 2,
+          "group": [
+            2,
+            4
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk",
+            "night"
+          ]
+        },
+        {
+          "creature": "wild_boar",
+          "weight": 2,
+          "group": [
+            2,
+            5
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk",
+            "night"
+          ]
+        },
+        {
+          "creature": "brown_bear",
+          "weight": 1,
+          "group": [
+            1,
+            1
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk"
+          ]
+        },
+        {
+          "creature": "lynx",
+          "weight": 1,
+          "group": [
+            1,
+            1
+          ],
+          "parts": [
+            "dusk",
+            "night"
+          ]
+        },
+        {
+          "creature": "gray_wolf",
+          "weight": 1.2,
+          "group": [
+            4,
+            7
+          ],
+          "parts": [
+            "dusk",
+            "night"
+          ],
+          "weather": {
+            "veil_storm": 1.5
+          }
+        },
+        {
+          "creature": "wolverine",
+          "weight": 0.6,
+          "group": [
+            1,
+            1
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk",
+            "night"
+          ]
+        },
+        {
+          "creature": "thrall_warden",
+          "weight": 0.5,
+          "group": [
+            1,
+            1
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk",
+            "night"
+          ],
+          "fromAct": 3,
+          "near": "paired with thrall_hulk"
+        },
+        {
+          "creature": "thrall_hulk",
+          "weight": 0.5,
+          "group": [
+            1,
+            1
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk",
+            "night"
+          ],
+          "fromAct": 3
+        },
+        {
+          "creature": "thrall_binder",
+          "weight": 0.6,
+          "group": [
+            1,
+            1
+          ],
+          "parts": [
+            "dusk",
+            "night"
+          ],
+          "fromAct": 3
+        },
+        {
+          "creature": "cult_adept",
+          "weight": 0.3,
+          "group": [
+            1,
+            1
+          ],
+          "parts": [
+            "dusk",
+            "night"
+          ],
+          "fromAct": 3
+        }
+      ]
+    },
+    "azure_expanse": {
+      "band": "calcification ashore and in the Shallows; rotting in the deeps",
+      "cap": 12,
+      "rows": [
+        {
+          "creature": "luminous_koi",
+          "weight": 3,
+          "group": [
+            4,
+            12
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk",
+            "night"
+          ],
+          "near": "Shallows"
+        },
+        {
+          "creature": "otter",
+          "weight": 1,
+          "group": [
+            1,
+            2
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk",
+            "night"
+          ],
+          "near": "river mouth"
+        },
+        {
+          "creature": "heron",
+          "weight": 1,
+          "group": [
+            1,
+            1
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk",
+            "night"
+          ],
+          "near": "shore"
+        },
+        {
+          "creature": "barnacle_hulk",
+          "weight": 1,
+          "group": [
+            1,
+            1
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk",
+            "night"
+          ],
+          "near": "rocks"
+        },
+        {
+          "creature": "reef_warden",
+          "weight": 0.8,
+          "group": [
+            1,
+            1
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk",
+            "night"
+          ],
+          "near": "reef breaks"
+        },
+        {
+          "creature": "azure_drake",
+          "weight": 0.6,
+          "group": [
+            "dusk"
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk",
+            "night"
+          ],
+          "near": "the Veils"
+        },
+        {
+          "creature": "sky_whale",
+          "weight": 0.2,
+          "group": [
+            1,
+            1
+          ],
+          "parts": [
+            "day"
+          ],
+          "weather": {
+            "clear": 2.0,
+            "storm": 0.0
+          }
+        },
+        {
+          "creature": "veil_phantom",
+          "weight": 0.5,
+          "group": [
+            1,
+            2
+          ],
+          "parts": [
+            "night"
+          ],
+          "near": "the Veils"
+        },
+        {
+          "creature": "beast_brinejaw",
+          "weight": 0.6,
+          "group": [
+            2,
+            3
+          ],
+          "parts": [
+            "dusk",
+            "night"
+          ],
+          "fromAct": 2,
+          "near": "coast"
+        }
+      ],
+      "weatherNote": "War-Currents: no boats past the Veils; drakes fly lower"
+    },
+    "frostshatter_peaks": {
+      "band": "calcification in the valleys, rotting at the far edge",
+      "cap": 8,
+      "offMap": true,
+      "rows": [
+        {
+          "creature": "muskox",
+          "weight": 2,
+          "group": [
+            4,
+            10
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk"
+          ]
+        },
+        {
+          "creature": "caribou",
+          "weight": 2,
+          "group": [
+            4,
+            12
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk",
+            "night"
+          ]
+        },
+        {
+          "creature": "wolverine",
+          "weight": 1,
+          "group": [
+            1,
+            1
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk",
+            "night"
+          ]
+        },
+        {
+          "creature": "lynx",
+          "weight": 1,
+          "group": [
+            1,
+            1
+          ],
+          "parts": [
+            "dusk",
+            "night"
+          ]
+        },
+        {
+          "creature": "eagle",
+          "weight": 1,
+          "group": [
+            1,
+            1
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk"
+          ]
+        },
+        {
+          "creature": "beast_rimeback",
+          "weight": 0.8,
+          "group": [
+            1,
+            3
+          ],
+          "parts": [
+            "dusk",
+            "night"
+          ]
+        }
+      ],
+      "note": "no Cult here: the Warrenkin are hidden from it"
+    },
+    "rotting_edge": {
+      "band": "rotting",
+      "cap": 8,
+      "rows": [
+        {
+          "creature": "condor",
+          "weight": 2,
+          "group": [
+            1,
+            3
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk"
+          ]
+        },
+        {
+          "creature": "coyote",
+          "weight": 2,
+          "group": [
+            2,
+            4
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk",
+            "night"
+          ]
+        },
+        {
+          "creature": "gray_wolf",
+          "weight": 1,
+          "group": [
+            4,
+            8
+          ],
+          "parts": [
+            "dusk",
+            "night"
+          ]
+        },
+        {
+          "creature": "wolverine",
+          "weight": 1,
+          "group": [
+            1,
+            1
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk",
+            "night"
+          ]
+        },
+        {
+          "creature": "thrall_pack_hunter",
+          "weight": 1,
+          "group": [
+            4,
+            6
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk",
+            "night"
+          ],
+          "fromAct": 2
+        },
+        {
+          "creature": "beast_hollowhorn",
+          "weight": 0.5,
+          "group": [
+            2,
+            3
+          ],
+          "parts": [
+            "dawn",
+            "day",
+            "dusk",
+            "night"
+          ],
+          "fromAct": 2
+        }
+      ],
+      "note": "strays: the hardest fixed foes (regions doc); no living settlements"
+    },
+    "kings_tomb": {
+      "band": "story-gated",
+      "cap": 0,
+      "rows": [],
+      "note": "no spawns; the labyrinth owns its foes"
+    }
+  },
+  "spawnRules": {
+    "pick": "every 20 s per player: if the region is under its cap, pick a row by weight among rows that match the day part, act and 'near' tag, times the weather multiplier",
+    "where": "spawn 90-160 m from the player, outside the view cone, never within 60 m of a waystone, a road shrine or a settlement wall",
+    "despawn": "beyond 220 m and out of view for 30 s; a herd despawns as one",
+    "fixedDanger": "a region's rows never scale with player level (Oriid: fixed danger). Difficulty changes damage, not spawns",
+    "actChanges": {
+      "2": "Beast Tribes and Thralls open; caravans raided on the Reach road",
+      "3": "Cult sites spread if ignored: +25% Cult rows in a region with an uncleared Cult site",
+      "4": "the Clock: Thralls x1.5 at night everywhere; the rotting edge band widens with the Hem (overworld)",
+      "5+": "best ending: Thralls fall slack (Hybrid lines v1), Thrall rows go to 0; Seal: Thralls x0.3; Iron Seal: Wardens only"
+    },
+    "night": "Cult and Thrall rows are mostly night rows (regions doc: night brings different beasts and Cult activity)",
+    "raids": "the raider cycle (overworld.json) spawns its own parties; while a raid runs within 300 m the region pauses its hostile rows",
+    "coop": "one table, shared cap +50%; each player gets their own 20 s tick"
+  },
+  "hunting": {
+    "bands": {
+      "healing": {
+        "rule": "anything that dies here revives overnight (canon)",
+        "harvest": "the body stays until dawn; it can be dressed for full yield; the animal is back the next day",
+        "law": "killing farm stock is theft (crimes.json theft, value = the animal's price); wild game is free"
+      },
+      "calcification": {
+        "rule": "anything that dies turns to stone, faster nearer the city (canon)",
+        "window": {
+          "nearCitySeconds": 45,
+          "farSeconds": 480,
+          "how": "the harvest window grows linearly with distance through the band"
+        },
+        "afterStone": "only calcified bone and white-stone dust (crafting, the Collector's book)",
+        "hoarfrost": "freezing the body (Hoarfrost) pauses calcification for 3 minutes, once per body"
+      },
+      "rotting": {
+        "rule": "no calcification of the soft body (canon); bones still calcify",
+        "scavengers": "coyotes or condors arrive in 60-90 s unless the player stands guard",
+        "harvest": "no window, but the yield drops 25% a minute once scavengers feed"
+      }
+    },
+    "dressing": {
+      "seconds": {
+        "small": 2,
+        "medium": 4,
+        "large": 6,
+        "huge": null
+      },
+      "interruptible": true,
+      "noise": "dressing is loud at 8 m (stealth doc)"
+    },
+    "quality": {
+      "clean": "one hit from a bow, a thrown knife or a power answer gives fine grade",
+      "burned": "Pyre kills burn the hide: rough grade, meat cooked (eat now)",
+      "volt": "Volt stun then a blade: clean",
+      "draw": "Draw can pull a small body to the player",
+      "messy": "more than three hits: rough grade"
+    },
+    "yieldsToItems": {
+      "hide_small": "cloth_and_hide_rough",
+      "hide": "cloth_and_hide_rough",
+      "hide_fine": "cloth_and_hide_woven",
+      "hide_heavy": "cloth_and_hide_oiled (after tanning at a tanner)",
+      "storm_horn": "electrostatic_shard_chip (and a storm horn trophy)",
+      "drake_scale": "aqua_shard_chip",
+      "veilshard": "veilshard",
+      "meat": "cooking (side_activities: fish_* rows gain meat_* rows)",
+      "beast_trophy": "trade good, Noble black market only (canon)",
+      "sludge": "Thrall sludge (exotic trade good, items doc); also evidence for the priest hunts"
+    },
+    "restraint": {
+      "rule": "killing more than 3 of one herd in a day, or leaving a body unharvested, is a Gluttony deed (small)",
+      "spared": "letting a hurt animal go: nothing (no reward for mercy to game)",
+      "neverHunted": [
+        "otter",
+        "windstrider",
+        "sky_whale"
+      ],
+      "neverHuntedWhy": "killing one is a small Wrath deed, or costs Windborne Standing (windstrider)"
+    },
+    "beasts": "Thralls and Beast Tribes are corpse puppets: they leave sludge, not meat. They calcify like anything else",
+    "bait": "the fishing bait list doubles as lure: meat draws predators, festival sugar draws boar and bears"
+  },
+  "gathering": {
+    "nodes": [
+      {
+        "id": "herb_patch",
+        "gives": [
+          "herb"
+        ],
+        "regions": [
+          "east_farms",
+          "verdant_crowns",
+          "whispering_groves",
+          "verdant_veil"
+        ],
+        "respawnDays": 2
+      },
+      {
+        "id": "root_patch",
+        "gives": [
+          "root"
+        ],
+        "regions": [
+          "east_farms",
+          "whispering_groves",
+          "twin_mirrors"
+        ],
+        "respawnDays": 2
+      },
+      {
+        "id": "berry_bush",
+        "gives": [
+          "berry"
+        ],
+        "regions": [
+          "whispering_groves",
+          "verdant_veil",
+          "verdant_crowns"
+        ],
+        "respawnDays": 3,
+        "season": "summer, autumn"
+      },
+      {
+        "id": "mushroom_ring",
+        "gives": [
+          "mushroom"
+        ],
+        "regions": [
+          "whispering_groves",
+          "verdant_veil"
+        ],
+        "respawnDays": 2,
+        "parts": [
+          "dawn",
+          "night"
+        ]
+      },
+      {
+        "id": "glow_moss",
+        "gives": [
+          "glow_moss"
+        ],
+        "regions": [
+          "verdant_veil",
+          "ice_range",
+          "azure_expanse"
+        ],
+        "respawnDays": 4,
+        "parts": [
+          "night"
+        ]
+      },
+      {
+        "id": "honey_hive",
+        "gives": [
+          "honey"
+        ],
+        "regions": [
+          "verdant_crowns",
+          "east_farms"
+        ],
+        "respawnDays": 5,
+        "risk": "bees: 2 damage/s for 4 s unless Pyre smoke"
+      },
+      {
+        "id": "deadfall",
+        "gives": [
+          "timber_green"
+        ],
+        "regions": [
+          "whispering_groves",
+          "verdant_veil",
+          "verdant_crowns"
+        ],
+        "respawnDays": 3
+      },
+      {
+        "id": "heartwood_tree",
+        "gives": [
+          "timber_heartwood"
+        ],
+        "regions": [
+          "verdant_veil"
+        ],
+        "respawnDays": 14,
+        "note": "Verdant Kin forbid felling living ones: Standing"
+      },
+      {
+        "id": "ore_seam",
+        "gives": [
+          "ore_iron",
+          "ore_scrap"
+        ],
+        "regions": [
+          "verdant_crowns",
+          "ice_range"
+        ],
+        "respawnDays": 5,
+        "tool": "pick or Draw"
+      },
+      {
+        "id": "fine_seam",
+        "gives": [
+          "ore_fine"
+        ],
+        "regions": [
+          "ice_range",
+          "frostshatter_peaks"
+        ],
+        "respawnDays": 10,
+        "tool": "pick or Draw"
+      },
+      {
+        "id": "ramiri_crystal",
+        "gives": [
+          "<polarity>_shard_chip"
+        ],
+        "regions": "each labyrinth region gives its own polarity",
+        "respawnDays": 7,
+        "note": "energy is Ramiri crystals (decided 12/02); cut and flawless grades come from labyrinths and Keepers, never from nodes"
+      },
+      {
+        "id": "salt_pan",
+        "gives": [
+          "salt"
+        ],
+        "regions": [
+          "azure_expanse"
+        ],
+        "respawnDays": 3
+      },
+      {
+        "id": "calcified_bone",
+        "gives": [
+          "calcified_bone"
+        ],
+        "regions": "anywhere a body turned to stone",
+        "respawnDays": null
+      }
+    ],
+    "rules": "nodes respawn at dawn on the city clock; 3 to 8 per region per square km (DRAFT); powers help: Pyre clears bramble, Aqua lifts water-lilies, Draw pulls ore",
+    "virtue": "stripping a whole patch (every node in 30 m) in one go is a Gluttony deed (small)"
+  },
+  "budgetCheck": {
+    "against": "Performance and platform budget v1 (Claude/systems/Performance_and_platform_budget_v1_OPTION.md): open world region 500 draws PC, 350 Deck, 1 sun + 2 shadowed lights, 16 animated people; CPU logic+AI+director 4.0 ms",
+    "chunks": {
+      "terrainChunkM": 256,
+      "mapChunks": 1024,
+      "fullDetailRing": 3,
+      "fullDetailChunks": 49,
+      "lowDetailRing": 6,
+      "lowDetailChunks": 120,
+      "beyond": "one horizon mesh of the whole marked map at low resolution (64 tiles of 1 km, about half culled), plus the storm wall card",
+      "cityHandOff": "the city keeps its 48 m cells; the overworld chunk under the city is a hole"
+    },
+    "streamLead": {
+      "gallopMps": 14,
+      "secondsToCrossChunk": 18.3,
+      "leadSeconds": 54.9,
+      "rule": "each chunk must load in under 2 s on the Deck (SSD 1 s); at a gallop the full ring gives about 55 s of lead",
+      "flight": "Dawnlight light flight at peak: cap the speed at 30 m/s over the open map (26 s of lead) or the ring grows to 4"
+    },
+    "drawCalls": {
+      "pc": {
+        "estimate": 407,
+        "budget": 500,
+        "ok": true,
+        "rows": {
+          "terrain clipmap": 20,
+          "trees near (multimesh per chunk x 3 species, half culled)": 75,
+          "trees far (impostor multimesh per mid chunk, half culled)": 40,
+          "grass (multimesh per near chunk, no shadow)": 25,
+          "rocks and props (merged per chunk)": 60,
+          "one settlement in view (merged like the city batcher)": 80,
+          "water": 5,
+          "sky, clouds, edge storm wall": 6,
+          "16 animated actors x 2.5": 40,
+          "far herds (vertex-animated multimesh, up to 3)": 6,
+          "effects": 30,
+          "HUD": 20
+        }
+      },
+      "deck": {
+        "estimate": 298,
+        "budget": 350,
+        "ok": true,
+        "rows": {
+          "terrain clipmap": 16,
+          "trees near": 50,
+          "trees far": 30,
+          "grass (60% radius)": 15,
+          "rocks and props": 45,
+          "one settlement in view": 60,
+          "water": 4,
+          "sky, clouds, edge storm wall": 4,
+          "12 animated actors x 2.5": 30,
+          "far herds (up to 2)": 4,
+          "effects": 20,
+          "HUD": 20
+        }
+      },
+      "rule": "settlements at least 600 m apart, so no more than one is inside the full-detail ring at a time"
+    },
+    "actors": {
+      "budget": 16,
+      "wildlifeAndFoes": 10,
+      "people": 6,
+      "regionCaps": "the region caps above count every animated creature; far herds are not actors",
+      "aiLod": {
+        "full": "within 60 m: full AI and animation",
+        "simple": "60-150 m: 4 Hz AI, half-rate animation",
+        "frozen": "beyond 150 m: no AI, despawn at 220 m"
+      },
+      "wildlifeCpuMs": 1.0,
+      "herds": "herd boids run at 10 Hz on a worker thread; the leader alone gets pathfinding"
+    },
+    "findings": [
+      {
+        "id": "raid_size",
+        "problem": "a live raid (6-10 raiders + leader + settlers) is up to 17 animated people, over the 16 budget",
+        "fix": "raids arrive in two waves (at most 6 raiders live), settlers hide indoors with 3 visible, and the region pauses its hostile rows during a raid",
+        "changes": "overworld.json raided.live keeps 6-10 raiders in total, in waves"
+      },
+      {
+        "id": "edge_storm_overdraw",
+        "problem": "a full-screen transparent storm wall is costly overdraw, worst on the Deck",
+        "fix": "a fog volume only within 120 m of the player plus one far wall card; storm particles inside the particle budget (60% split, 50% Deck)"
+      },
+      {
+        "id": "split_far_apart",
+        "problem": "two players far apart double the full-detail ring (98 chunks), doubling streaming and video memory",
+        "fix": "in split screen on the open map, a soft tether at 400 m (the co-op thread decides); within 768 m the rings merge"
+      },
+      {
+        "id": "thunderhoof_herds",
+        "problem": "a 30-head Thunderhoof stampede in a storm is the worst actor case",
+        "fix": "only the nearest 6 are full actors; the rest are a vertex-animated herd mesh with one shared collider that pushes the player"
+      },
+      {
+        "id": "texture_sets",
+        "problem": "eleven regions with their own ground and foliage textures will not fit the texture budget at once",
+        "fix": "keep two biome texture sets resident (here and the nearest neighbour), about 300 MB each on PC and 200 MB on the Deck"
+      }
+    ]
+  }
+}

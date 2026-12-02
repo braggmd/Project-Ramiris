@@ -20,7 +20,7 @@
   "steps": [
     {
       "id": "scene",
-      "goal": "The player goes through the final gate as through any labyrinth gate. Nothing tells them it leads to the false moon. Two or three rooms let them settle into a labyrinth like no other [Oriid Direct - 16:15 - 12/02/2026].",
+      "goal": "The player goes through the final gate as through any labyrinth gate, unaware that it leads to the false moon. Two or three rooms let them settle into a labyrinth like no other [Oriid Direct - 16:15 - 12/02/2026].",
       "done": [
         "scene:a5c_wade_gate",
         "scene:a5c_saiya_hall",

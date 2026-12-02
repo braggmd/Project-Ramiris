@@ -1,0 +1,60 @@
+{
+  // [DRAFT - Claude] A burned settlement. A survivor in the ashes.
+  "id": "rd_settle_burned",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Survivor",
+      "line": "Third time. They come, they take, they burn, they go. We build it again. What else is there to do with a farm?",
+      "options": [
+        {
+          "text": "Who did this?",
+          "goto": "b"
+        },
+        {
+          "text": "I'll find them.",
+          "goto": "c",
+          "set": [
+            "raid.vowed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Survivor",
+      "line": "Grey robes. Singing, some of them. They don't even want the grain. They want the people.",
+      "next": "c0"
+    },
+    {
+      "id": "c0",
+      "who": "Survivor",
+      "line": "Are you going after them?",
+      "options": [
+        {
+          "text": "I'll find them.",
+          "goto": "c",
+          "set": [
+            "raid.vowed"
+          ]
+        },
+        {
+          "text": "Not today.",
+          "goto": "d"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "who": "Survivor",
+      "line": "Their camp's in the gully past the old mill. You'll smell it before you see it."
+    },
+    {
+      "id": "d",
+      "who": "Survivor",
+      "line": "No. Nobody does."
+    }
+  ]
+}

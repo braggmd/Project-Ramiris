@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] A settlement whose raider party is gone for good. Plays once, the first visit after.
+  "id": "rd_settle_freed",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Farmer",
+      "line": "They say you're the one. The gully's quiet. We've never had a quiet gully.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Farmer",
+      "line": "Stay for supper. Don't argue, everybody here's already cooking."
+    }
+  ]
+}

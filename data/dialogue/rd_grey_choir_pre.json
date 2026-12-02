@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Raider leader of the Grey Choir, before the fight.
+  "id": "rd_grey_choir_pre",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Cantor Ilm",
+      "line": "Sing with us. Everyone sings eventually. It's only the last line people argue about."
+    }
+  ]
+}

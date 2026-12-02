@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Raider leader of the the Last Tithe, before the fight.
+  "id": "rd_last_tithe_pre",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Tithe-sister Mabry",
+      "line": "She fed them first. That was the kindness. Now we collect."
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  // [DRAFT - Claude] Step 2. Fen: a voice in the chimes calls him by his dead brother's name. Lesson three says never answer.
+  "id": "rc_appr_2",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Fen",
+      "line": "It says Tobyn. That's my brother's name. He drowned in the lake. It says it every night, and every night I don't answer, and it's killing me.",
+      "options": [
+        {
+          "text": "It isn't him. Don't answer it.",
+          "goto": "r0",
+          "set": [
+            "rc.appr.held"
+          ],
+          "heart": "good"
+        },
+        {
+          "text": "Answer it once. See what it wants.",
+          "goto": "r1",
+          "set": [
+            "rc.appr.answered"
+          ],
+          "heart": "evil"
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Fen",
+      "line": "...I know. I know it isn't. I just needed someone else to say it."
+    },
+    {
+      "id": "r1",
+      "who": "Fen",
+      "line": "He goes into the trees at dusk. He comes back at dawn very quiet, with white dust on his hands."
+    }
+  ]
+}

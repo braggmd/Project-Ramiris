@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The diver's bell. Following the old fleet's bell past the reef line, where the map's sea ends.
+  "id": "gap_fleet_1",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "The bell under the water rings twice. It's coming from past the reef line, where your map's blue simply stops.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Narration",
+      "line": "You dive past the last of the coral. The water goes from green to blue to something darker, and your map draws nothing at all."
+    }
+  ]
+}

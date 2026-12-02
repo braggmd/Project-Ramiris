@@ -1,0 +1,42 @@
+{
+  // [DRAFT - Claude] Step 2. At night: Grey Choir cultists opening the sluice, singing low.
+  "id": "rc_dam_2",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Grey Choir singer",
+      "line": "Thirsty city. Thirsty, thirsty. Let it learn what wanting feels like.",
+      "options": [
+        {
+          "text": "Drive them off and close the sluice.",
+          "goto": "r0",
+          "set": [
+            "rc.dam.closed"
+          ],
+          "heart": "good"
+        },
+        {
+          "text": "Follow them to their camp.",
+          "goto": "r1",
+          "set": [
+            "rc.dam.followed",
+            "raid.grey_choir.known"
+          ],
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Narration",
+      "line": "The last of them runs singing into the trees. The sluice groans shut."
+    },
+    {
+      "id": "r1",
+      "who": "Narration",
+      "line": "They lead you to a gully in the plains to the northeast. The Grey Choir's camp. (Sets the raider camp known.)"
+    }
+  ]
+}

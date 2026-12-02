@@ -1,0 +1,27 @@
+{
+  // [DRAFT - Claude] Step 1. The city's river meets the sea at the Reefborn village. Something upriver is poisoning the koi.
+  "id": "rc_mouth_1",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Net-mender Isa",
+      "line": "The water comes down black some mornings. Black as the sludge in the stories. The koi go belly up by noon.",
+      "options": [
+        {
+          "text": "I'll walk the river up.",
+          "goto": "r0",
+          "set": [
+            "rc.mouth.on"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Net-mender Isa",
+      "line": "Follow the dead fish. They know where it started."
+    }
+  ]
+}

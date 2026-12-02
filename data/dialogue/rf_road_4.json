@@ -1,0 +1,46 @@
+{
+  // [DRAFT - Claude] Step 4. Elder Irena Havel, at home for the first time in the player's sight.
+  "id": "rf_road_4",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Elder Irena Havel",
+      "line": "You walked past the end of the world to knock on our door. Most people think the world ends where their maps do.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Elder Irena Havel",
+      "line": "Sit. Eat. Tomorrow someone will show you the burrow mouth. Today you're a guest, and guests are allowed to be tired.",
+      "options": [
+        {
+          "text": "Thank you.",
+          "goto": "r0",
+          "set": [
+            "rf.road.end=guest"
+          ],
+          "heart": "good"
+        },
+        {
+          "text": "I came for the labyrinth.",
+          "goto": "r1",
+          "set": [
+            "rf.road.end=errand"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "who": "Elder Irena Havel",
+      "line": "Thank Hesper. She bet two jars of honey you'd come. I bet one that you wouldn't. I'm glad to lose."
+    },
+    {
+      "id": "r1",
+      "who": "Elder Irena Havel",
+      "line": "I know. Everyone does. Eat anyway."
+    }
+  ]
+}
