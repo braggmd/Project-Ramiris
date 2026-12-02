@@ -14,9 +14,10 @@ namespace Remiris.Levels;
 ///   h2 sludge: two pools (radius 3) slow the player by half and drain stamina while they stand in them; Aqua cleanses a
 ///      pool for good. The crack down the wall cannot be cleansed: its seep at the foot of the wall slows the same, and Aqua
 ///      only pushes it back for 10 s. The slow goes through Ground.Slows, so foes walking the sludge slow too.
-/// The lighter gravity (jump x1.3, g_gravity) is the player controller's (game thread).</summary>
+/// The lighter gravity (g_gravity, jump x1.3) is Ground.GravityScale, which the player controller applies.</summary>
 public partial class MoonKit : SiteKit
 {
+    public EndingSpots Endings { get; private set; }
     public const string Hint = "The stone is waiting for the light you came in with.";
     public float LightHeld { get; private set; }
     public bool WallOpen { get; private set; }
@@ -62,9 +63,17 @@ public partial class MoonKit : SiteKit
         }
         _slow = p => InSludge(p) ? LevelTuning.SludgeSlow : 1f;
         Ground.Slows.Add(_slow);
+        // the window room's five ending places, playable
+        if (Level.Data.AllRooms.Any(r => r.Objects.Any(o => o.Kind == "ending_place"))) Endings = Attach<EndingSpots>(Level);
+        // g_gravity: from the gate on, gravity is lighter (jump height x1.3). Nothing says why.
+        if (Obj("g_gravity") != null) Ground.GravityScale = 1f / LevelTuning.MoonJump;
     }
 
-    public override void _ExitTree() { if (_slow != null) Ground.Slows.Remove(_slow); }
+    public override void _ExitTree()
+    {
+        if (_slow != null) Ground.Slows.Remove(_slow);
+        Ground.GravityScale = 1f;
+    }
 
     /// <summary>True when a point stands in live sludge.</summary>
     public bool InSludge(Vector3 world) => Pools.Any(p => p.Active && (p.At with { Y = 0 }).DistanceTo(world with { Y = 0 }) <= p.Node.Radius && Mathf.Abs(world.Y - p.At.Y) < 1.2f);

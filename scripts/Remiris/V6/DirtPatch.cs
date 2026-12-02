@@ -111,5 +111,8 @@ public static class Ground
     }
     /// <summary>Movement multiplier at a point for enemies (mud and Black Ice).</summary>
     public static float EnemySpeedAt(Vector3 p) => PlayerSpeedAt(p) * (Remiris.Field.AquaField.OnBlackIce(p) ? LiveTuning.BlackIceSlowMult : 1f);
+    /// <summary>v9 M5: the player's gravity scale for the level they are in (the moon prison is lighter: jump x1.3 means
+    /// gravity / 1.3). 1 = normal.</summary>
+    public static float GravityScale = 1f;
     public static void Reset() { AmbientC = Constants.DefaultAmbientC; }
 }

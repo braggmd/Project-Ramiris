@@ -171,6 +171,8 @@ public partial class Blockout : Node3D
     public Node Kit { get; private set; }
     /// <summary>The Keeper arena's pieces and hooks (null when the file has no Keeper).</summary>
     public KeeperArena Arena { get; private set; }
+    /// <summary>The King's Trial and the Awakening step, where the file has them built (Draw, Dawnlight).</summary>
+    public SidesKit Sides { get; private set; }
     /// <summary>One Echo walker per room that has an Echo.</summary>
     public List<EchoWalker> Echoes { get; private set; } = new();
 
@@ -178,6 +180,7 @@ public partial class Blockout : Node3D
     {
         if (Kits.TryGetValue(Data.Labyrinth != "" ? Data.Labyrinth : Data.Name, out var kit)) Kit = kit(this);
         Arena = KeeperArena.Attach(this);
+        if (SidesKit.For.TryGetValue(Data.Labyrinth, out var sides)) Sides = sides(this);
         if (SpawnFoes && Course == null) CallDeferred(MethodName.Spawn);
         if (Course == null) Echoes = EchoWalker.AttachAll(this);
     }
@@ -424,7 +427,7 @@ public partial class Blockout : Node3D
                     break;
                 case "ladder" or "chain_climb":
                     {
-                        // climbs as a column of mantle ledges 1 m apart (the player mantles; there is no ladder state yet)
+                        // a ladder the player climbs (Climb, below); the rungs are the look only
                         var n = Marker(o.Id, o.Kind, r.Id, at, Vector3.Zero, null, false);
                         var tops = new List<Vector3>();
                         if (o.To != null) tops.Add(o.To.Value);
@@ -434,11 +437,12 @@ public partial class Blockout : Node3D
                         for (int k = 0; k < starts.Count; k++)
                         {
                             var a = starts[k]; var b = tops[Mathf.Min(k, tops.Count - 1)];
+                            Ladders.Add(new Ladder { Id = o.Id + (k > 0 ? "_" + k : ""), Kind = o.Kind, Bottom = Local(r, a), Top = Local(r, b) });
                             int steps = Mathf.Max(1, Mathf.CeilToInt((b.Y - a.Y) / LevelTuning.LadderRung));
                             for (int i = 1; i <= steps; i++)
                             {
                                 var p = a.Lerp(b, i / (float)steps);
-                                Box(n, $"Rung{k}_{i}", Local(r, p) - at - Vector3.Up * 0.15f, new Vector3(1.2f, 0.3f, 0.8f), _prop);
+                                Box(n, $"Rung{k}_{i}", Local(r, p) - at - Vector3.Up * 0.15f, new Vector3(1.2f, 0.3f, 0.8f), _prop, false);
                             }
                         }
                         break;
@@ -711,7 +715,60 @@ public partial class Blockout : Node3D
 
     public override void _PhysicsProcess(double delta)
     {
-        if (Player != null && IsInstanceValid(Player)) Track(Player.GlobalPosition, (float)delta);
+        if (Player == null || !IsInstanceValid(Player)) return;
+        Track(Player.GlobalPosition, (float)delta);
+        if (Ladders.Count == 0 || Player.CutsceneLock) return;
+        bool up = InputMap.HasAction(InputActions.MoveForward) && Input.IsActionPressed(InputActions.MoveForward)
+                  || InputMap.HasAction(InputActions.Jump) && Input.IsActionPressed(InputActions.Jump);
+        bool down = InputMap.HasAction(InputActions.MoveBack) && Input.IsActionPressed(InputActions.MoveBack);
+        var fwd = -Player.GlobalBasis.Z with { Y = 0 };
+        if (Climb(Player.GlobalPosition, up ? 1 : down ? -1 : 0, fwd, (float)delta) is { } feet)
+        {
+            Player.Velocity = Vector3.Zero;
+            Player.GlobalPosition = feet;
+        }
+    }
+
+    // ------------------------------------------------------------------ ladders
+    public sealed class Ladder
+    {
+        public string Id = "", Kind = "";
+        public Vector3 Bottom, Top;   // level frame
+    }
+    public readonly List<Ladder> Ladders = new();
+    /// <summary>The ladder the player is on (null when not climbing).</summary>
+    public Ladder OnLadder { get; private set; }
+    public event Action<string> LadderTopped;
+
+    /// <summary>One climb step: on a ladder (feet within reach of its line), up or down moves along it at ClimbSpeed and
+    /// holds the player there (no gravity); at the top they step off forward, at the bottom they let go. Returns the new
+    /// feet (world), or null when not on a ladder. Chain climbs work the same along their slope.</summary>
+    public Vector3? Climb(Vector3 feetWorld, int dir, Vector3 forward, float d)
+    {
+        var p = ToLocal(feetWorld);
+        Ladder best = null; float bt = 0f, bd = LevelTuning.LadderReach;
+        foreach (var l in Ladders)
+        {
+            var seg = l.Top - l.Bottom;
+            float t = Mathf.Clamp((p - l.Bottom).Dot(seg) / seg.LengthSquared(), 0f, 1f);
+            var on = l.Bottom + seg * t;
+            float dist = (on with { Y = 0 }).DistanceTo(p with { Y = 0 });
+            if (dist <= bd && p.Y >= l.Bottom.Y - 0.3f && p.Y <= l.Top.Y + 0.3f) { best = l; bt = t; bd = dist; }
+        }
+        if (best == null || (dir == 0 && OnLadder != best)) { OnLadder = null; return null; }
+        OnLadder = best;
+        var line = best.Top - best.Bottom;
+        float t2 = bt + dir * LevelTuning.ClimbSpeed * d / line.Length();
+        var keep = p - (best.Bottom + line * bt);   // the player's offset from the line stays (they hang in front of it)
+        if (t2 >= 1f)
+        {
+            OnLadder = null;
+            LadderTopped?.Invoke(best.Id);
+            var step = forward.LengthSquared() > 0.01f ? ToLocal(GlobalPosition + forward.Normalized()) - ToLocal(GlobalPosition) : (line with { Y = 0 }).Normalized();
+            return ToGlobal(best.Top + step.Normalized() * LevelTuning.LadderStepOff + Vector3.Up * 0.05f);
+        }
+        if (t2 <= 0f) { OnLadder = null; return ToGlobal(best.Bottom + (keep with { Y = 0 })); }
+        return ToGlobal(best.Bottom + line * t2 + (keep with { Y = 0 }));
     }
 }
 
@@ -728,6 +785,32 @@ public static class LevelTuning
     public const float SiteRampWidth = 6f;         // PROTOTYPE [GUESS].
     public const float LadderHeight = 8f;          // moon_prison hall 2: ladders climb one catwalk level (8 m).
     public const float LadderRung = 1f;
+    public const float WellOffset = 40f;           // PROTOTYPE [GUESS]. The Throne Well's pocket, beside the listening chamber.
+    public const float WellDepth = 60f;            // draw awakening: a round shaft 60 deep,
+    public const float WellRadius = 6f;            // 12 m across.
+    public const float ThroneTapSeconds = 1f;      // PROTOTYPE [GUESS]. A pull shorter than this lifts the player to the throne.
+    public const float ThroneHoldSeconds = 6f;     // draw awakening: Draw on the throne 6 s brings it down.
+    public const float DrawIronSeconds = 480f;     // draw trial: iron finish under 8 minutes.
+    public const float FootfallReach = 8f;         // PROTOTYPE [GUESS]. Farther than this from the Listener is leaving her footfalls,
+    public const float FootfallGrace = 5f;         // PROTOTYPE [GUESS]. for longer than this.
+    public const float SocketGlow = 4f;            // PROTOTYPE [GUESS]. A lit socket's light reaches this far.
+    public const float DarkGrace = 10f;            // PROTOTYPE [GUESS]. Lantern finish: no more than this in the dark.
+    public const float DawnIronSeconds = 1200f;    // dawnlight trial: iron finish, all seven under 20 minutes.
+    public const float HallOffset = 40f;           // PROTOTYPE [GUESS]. The Unanswered Hall, behind the tomb.
+    public const float HallCycle = 60f;            // dawnlight awakening: guard a full 60 s cycle.
+    public const float StairTopReach = 3f;         // PROTOTYPE [GUESS]. Standing this close to the top socket is "at the top".
+    public const float SealSeconds = 12f;          // ending_places seal_stone: the powers go out over about twelve seconds.
+    public const float SealReach = 1.8f;           // PROTOTYPE [GUESS]. Hands on the stone (or the anchor) from this close.
+    public const float SealRing = 6f;              // moon lr_seal_stone ringRadius.
+    public const float RingReach = 3f;             // PROTOTYPE [GUESS]. The iron ring takes tokens from this close.
+    public const int TetherStones = 12;            // moon lr_tether_line: twelve tether stones, one per Ring district.
+    public const int TetherCommit = 6;             // ending_places: holding past the sixth district commits.
+    public const float DistrictSeconds = 2f;       // ending_places: about two seconds a district.
+    public const float SeamWidth = 2f;             // moon lr_black_seam width.
+    public const float MoonJump = 1.3f;            // moon_prison g_gravity: jump height x1.3 (gravity / 1.3).
+    public const float LadderReach = 1f;           // PROTOTYPE [GUESS]. Within this of a ladder's line, forward climbs it.
+    public const float ClimbSpeed = 2.5f;          // PROTOTYPE [GUESS]. m/s up or down a ladder or chain.
+    public const float LadderStepOff = 1.2f;       // PROTOTYPE [GUESS]. At the top the player steps this far forward.
     public const float EddaTalkReach = 2.4f;       // as FestivalTuning.ChatRadius: walk up within this.
     public const float EddaAutoTalk = 1f;          // as FestivalTuning.ChatAutoStart: standing close this long starts the talk.
     public const float EddaWalkSeconds = 20f;      // PROTOTYPE [GUESS]. Thawed, she walks out for this long.

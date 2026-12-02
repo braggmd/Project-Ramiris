@@ -1,0 +1,301 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Story thread Claude/scripts/kings_hands/kings_hands.json; [Oriid via coordinator - 17:03 - 12/02/2026]: ten fingers, each weaker than a priest, 3 to 4 at priest level",
+  "notes": "Fight stats if an evil route turns the player on the King's guard. Priest-level fingers (4) are tier 3 with an adapting ward that re-forms twice and 2000-2600 health, below the Cult priests (2200-2800) except Sterling, the thumb, who matches a mid priest. Lesser fingers are tier 2. Co-op x1.6 and New Game+ steps apply. Rook, Arden and Fane die in the Prologue and are never fought.",
+  "fingers": [
+    {
+      "id": "king_finger_sterling",
+      "flag": "king_finger.sterling",
+      "name": "Aldric Sterling",
+      "hand": "right",
+      "finger": "thumb",
+      "kind": "king_finger",
+      "tier": 3,
+      "health": 2600,
+      "startWard": "Kinetic",
+      "reformMax": 2,
+      "staggerSeconds": 4,
+      "style": "shield_wall",
+      "moves": [
+        "shield_bash",
+        "stair_hold",
+        "shield_turn"
+      ],
+      "weakTo": [
+        "Draw",
+        "Thrum"
+      ],
+      "rewardMarks": 250,
+      "fought": "evil route only",
+      "onWin": [
+        "king_finger.sterling.dead"
+      ],
+      "onLetGo": [
+        "king_finger.sterling.spared"
+      ]
+    },
+    {
+      "id": "king_finger_brand",
+      "flag": "king_finger.brand",
+      "name": "Sela Brand",
+      "hand": "right",
+      "finger": "index",
+      "kind": "king_finger",
+      "tier": 3,
+      "health": 2200,
+      "startWard": "Electrostatic",
+      "reformMax": 2,
+      "staggerSeconds": 4,
+      "style": "lance",
+      "moves": [
+        "volt_lunge",
+        "storm_line",
+        "sweep"
+      ],
+      "weakTo": [
+        "Aqua",
+        "Draw"
+      ],
+      "rewardMarks": 250,
+      "fought": "evil route only",
+      "onWin": [
+        "king_finger.brand.dead"
+      ],
+      "onLetGo": [
+        "king_finger.brand.spared"
+      ]
+    },
+    {
+      "id": "king_finger_holt",
+      "flag": "king_finger.holt",
+      "name": "Garran Holt",
+      "hand": "right",
+      "finger": "middle",
+      "kind": "king_finger",
+      "tier": 2,
+      "health": 1500,
+      "startWard": "Kinetic",
+      "reformMax": 0,
+      "staggerSeconds": 3,
+      "style": "mace",
+      "moves": [
+        "overhead",
+        "whistle_call"
+      ],
+      "weakTo": [
+        "Draw"
+      ],
+      "rewardMarks": 150,
+      "fought": "evil route only",
+      "onWin": [
+        "king_finger.holt.dead"
+      ],
+      "onLetGo": [
+        "king_finger.holt.spared"
+      ]
+    },
+    {
+      "id": "king_finger_rook",
+      "flag": "king_finger.rook",
+      "name": "Tamsin Rook",
+      "hand": "right",
+      "finger": "ring",
+      "kind": "king_finger",
+      "tier": 2,
+      "health": 1400,
+      "startWard": "Kinetic",
+      "reformMax": 0,
+      "staggerSeconds": 3,
+      "style": "halberd",
+      "moves": [
+        "halberd_sweep",
+        "horn_call"
+      ],
+      "weakTo": [
+        "Draw"
+      ],
+      "rewardMarks": 150,
+      "fought": "never (dies in the Prologue)",
+      "onWin": [
+        "king_finger.rook.dead"
+      ],
+      "onLetGo": [
+        "king_finger.rook.spared"
+      ]
+    },
+    {
+      "id": "king_finger_arden",
+      "flag": "king_finger.arden",
+      "name": "Pip Arden",
+      "hand": "right",
+      "finger": "little",
+      "kind": "king_finger",
+      "tier": 2,
+      "health": 900,
+      "startWard": "none",
+      "reformMax": 0,
+      "staggerSeconds": 3,
+      "style": "knife",
+      "moves": [
+        "dash_cut"
+      ],
+      "weakTo": [],
+      "rewardMarks": 150,
+      "fought": "never (dies in the Prologue)",
+      "onWin": [
+        "king_finger.arden.dead"
+      ],
+      "onLetGo": [
+        "king_finger.arden.spared"
+      ]
+    },
+    {
+      "id": "king_finger_vale",
+      "flag": "king_finger.vale",
+      "name": "Dame Ysra Vale",
+      "hand": "left",
+      "finger": "thumb",
+      "kind": "king_finger",
+      "tier": 3,
+      "health": 2200,
+      "startWard": "Thermal",
+      "reformMax": 2,
+      "staggerSeconds": 4,
+      "style": "flechette_blink",
+      "moves": [
+        "knife_mark",
+        "blink_strike",
+        "frost_pin"
+      ],
+      "weakTo": [
+        "Pyre",
+        "Thrum"
+      ],
+      "rewardMarks": 250,
+      "fought": "evil route only",
+      "onWin": [
+        "king_finger.vale.dead"
+      ],
+      "onLetGo": [
+        "king_finger.vale.spared"
+      ]
+    },
+    {
+      "id": "king_finger_mask",
+      "flag": "king_finger.mask",
+      "name": "Orren Mask",
+      "hand": "left",
+      "finger": "index",
+      "kind": "king_finger",
+      "tier": 3,
+      "health": 2000,
+      "startWard": "Resonant",
+      "reformMax": 2,
+      "staggerSeconds": 4,
+      "style": "smoke_hunter",
+      "moves": [
+        "smoke_vial",
+        "flechette_volley",
+        "vanish"
+      ],
+      "weakTo": [
+        "Thrum",
+        "Dawnlight"
+      ],
+      "rewardMarks": 250,
+      "fought": "evil route only",
+      "onWin": [
+        "king_finger.mask.dead"
+      ],
+      "onLetGo": [
+        "king_finger.mask.spared"
+      ]
+    },
+    {
+      "id": "king_finger_wren",
+      "flag": "king_finger.wren",
+      "name": "Brother Callum Wren",
+      "hand": "left",
+      "finger": "middle",
+      "kind": "king_finger",
+      "tier": 2,
+      "health": 1100,
+      "startWard": "none",
+      "reformMax": 0,
+      "staggerSeconds": 3,
+      "style": "staff",
+      "moves": [
+        "staff_sweep",
+        "read_the_room"
+      ],
+      "weakTo": [],
+      "rewardMarks": 150,
+      "fought": "evil route only",
+      "onWin": [
+        "king_finger.wren.dead"
+      ],
+      "onLetGo": [
+        "king_finger.wren.spared"
+      ],
+      "note": "No power, no ward: the scholar of the left hand. Spared by default on every route but Damnation"
+    },
+    {
+      "id": "king_finger_hesk",
+      "flag": "king_finger.hesk",
+      "name": "Hesk",
+      "hand": "left",
+      "finger": "ring",
+      "kind": "king_finger",
+      "tier": 2,
+      "health": 1400,
+      "startWard": "Kinetic",
+      "reformMax": 0,
+      "staggerSeconds": 3,
+      "style": "chain",
+      "moves": [
+        "chain_bind",
+        "key_toss"
+      ],
+      "weakTo": [
+        "Pyre"
+      ],
+      "rewardMarks": 150,
+      "fought": "evil route only",
+      "onWin": [
+        "king_finger.hesk.dead"
+      ],
+      "onLetGo": [
+        "king_finger.hesk.spared"
+      ]
+    },
+    {
+      "id": "king_finger_fane",
+      "flag": "king_finger.fane",
+      "name": "Nell Fane",
+      "hand": "left",
+      "finger": "little",
+      "kind": "king_finger",
+      "tier": 2,
+      "health": 1000,
+      "startWard": "Thermal",
+      "reformMax": 0,
+      "staggerSeconds": 3,
+      "style": "flechette_one",
+      "moves": [
+        "single_blink"
+      ],
+      "weakTo": [
+        "Pyre"
+      ],
+      "rewardMarks": 150,
+      "fought": "never (dies in the Prologue)",
+      "onWin": [
+        "king_finger.fane.dead"
+      ],
+      "onLetGo": [
+        "king_finger.fane.spared"
+      ]
+    }
+  ]
+}

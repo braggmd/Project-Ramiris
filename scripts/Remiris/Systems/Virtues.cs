@@ -226,7 +226,7 @@ public static class Virtues
     public const string FlagEvilRun = "heart.evil_run", FlagBestReady = "ending.best_ready";
     public const string FlagShadow = "power.shadow", FlagDawnSacrificed = "dawn.sacrificed";
 
-    /// <summary>The Seventh Lamp's Shadow option shows only on the dark path ([Oriid Direct - 16:45 - 12/02/2026]).</summary>
+    /// <summary>The Open Hand's Shadow option (the room was the Seventh Lamp) shows only on the dark path ([Oriid Direct - 16:45 - 12/02/2026]).</summary>
     public static bool ShadowOffered => EvilRun && !StoryFlags.Has(FlagDawnSacrificed);
 
     /// <summary>Writes heart.evil_run from the gate (call where Campaign sets it today, before the moon). Returns it.</summary>
@@ -253,7 +253,7 @@ public static class Virtues
     {
         bool evil = EvilRun;
         bool best = StoryFlags.Has(FlagBestReady);
-        // A Shadow wielder (Dawnlight sacrificed at the Seventh Lamp) gets the evil places only
+        // A Shadow wielder (Dawnlight sacrificed at the Open Hand, once the Seventh Lamp) gets the evil places only
         // [Oriid via card - 16:51 - 12/02/2026]. The sacrifice needs an evil run, so this mostly guards a run that later swung back.
         if (StoryFlags.Has(FlagShadow) || StoryFlags.Has(FlagDawnSacrificed)) return endingId is "redemption" or "iron_seal" or "damnation";
         int fg = GrammarPct();

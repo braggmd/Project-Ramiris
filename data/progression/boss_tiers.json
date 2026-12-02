@@ -37,7 +37,7 @@
         3
       ],
       "count": 10,
-      "rule": "The King's guard, the mirror of Cassius's hand (Oriid's ten fingers for two hands). Player's side; fought only on an evil route. 6 at knight level (tier 2, fixed ward, 1400 health) and 4 at priest level (tier 3, adapting ward, 2200 health). Ids king_finger.<id>; no roster yet (story thread)",
+      "rule": "The King's guard (story thread Kings_hands_v1): right hand Sterling*, Brand*, Holt, Rook, Arden; left hand Vale*, Mask*, Wren, Hesk, Fane (* priest level). Rook, Arden and Fane die in the Prologue. Fought only on an evil route. Per-finger stats: data/progression/king_fingers.json",
       "knight": {
         "tier": 2,
         "health": 1400,

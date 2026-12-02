@@ -6,12 +6,13 @@ namespace Remiris.Levels;
 
 /// <summary>v9.0 M5 (OPTION): a bare scene for walking a block-out. `-- --level=hoarfrost` (SceneSwitcher loads this
 /// scene), or run res://scenes/blockout.tscn directly. Sky, a low dusk sun, the player at the first room's entry.
-/// `--level-labels` names every object; `--level-nofoes` leaves the foes out.</summary>
+/// `--level-labels` names every object; `--level-nofoes` leaves the foes out; `--rebirth` starts a New Game+ with the
+/// rebirth screen and the soul file (Rebirth).</summary>
 public partial class BlockoutScene : Node3D
 {
     public const string ScenePath = "res://scenes/blockout.tscn";
     public static string Requested =>
-        OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--level="))?.Substring("--level=".Length) ?? "hoarfrost";
+        OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--level="))?.Substring("--level=".Length) ?? (OS.GetCmdlineUserArgs().Contains("--rebirth") ? "festival" : "hoarfrost");
     public Blockout Level { get; private set; }
     public PlayerController Player { get; private set; }
 
@@ -27,6 +28,23 @@ public partial class BlockoutScene : Node3D
         Player = GD.Load<PackedScene>("res://scenes/player.tscn").Instantiate<PlayerController>();
         Player.Name = "Player";
         AddChild(Player);
+        // --rebirth: a New Game+ start. The rebirth screen first (keep the body or change it), the soul applied, then the level
+        if (OS.GetCmdlineUserArgs().Contains("--rebirth"))
+        {
+            var screen = new RebirthScreen { Name = "Rebirth", Carry = Rebirth.Read() ?? Rebirth.Gather("") };
+            screen.Chosen += _ => CallDeferred(MethodName.BuildLevel);
+            AddChild(screen);
+            Player.CutsceneLock = true;
+            Input.MouseMode = Input.MouseModeEnum.Visible;
+            return;
+        }
+        BuildLevel();
+    }
+
+    void BuildLevel()
+    {
+        Player.CutsceneLock = false;
+        if (DisplayServer.GetName() != "headless") Input.MouseMode = Input.MouseModeEnum.Captured;
         Level = Blockout.Build(this, Requested, Vector3.Up * 80f, Player,   // high: the player resets below y -30, and Hoarfrost goes 42 m down
             !OS.GetCmdlineUserArgs().Contains("--level-nofoes"));
         Player.TeleportTo(Level.Start, Level.Course != null ? Level.Course.StartYaw : Mathf.Pi);

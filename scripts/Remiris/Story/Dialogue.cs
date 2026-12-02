@@ -35,6 +35,19 @@ public static class Dialogue
         public readonly Dictionary<string, Node_> Nodes = new();
     }
 
+    /// <summary>Things that happen when a conversation ends, by its id (v9: systems hooks such as the Overtime loss).</summary>
+    public static readonly Dictionary<string, System.Action> OnEnd = new()
+    {
+        ["a4_overtime_lost"] = () => Remiris.Systems.DistrictPrice.Begin(),
+    };
+    /// <summary>Raised with the conversation id when any session reaches its end.</summary>
+    public static event System.Action<string> Ended;
+    internal static void RaiseEnded(string id)
+    {
+        if (OnEnd.TryGetValue(id, out var act)) act();
+        Ended?.Invoke(id);
+    }
+
     public static IEnumerable<string> Ids()
     {
         using var d = DirAccess.Open(Folder);
@@ -162,6 +175,7 @@ public static class Dialogue
             Steps++;
             Current = to.Length > 0 && Data.Nodes.TryGetValue(to, out var n) && Steps < 200 ? n : null;
             if (Current != null) Path.Add(Current.Id);
+            else RaiseEnded(Data.Id);
         }
     }
 }

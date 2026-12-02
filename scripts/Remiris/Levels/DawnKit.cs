@@ -13,8 +13,9 @@ namespace Remiris.Levels;
 ///      pushes the player back toward the gate (never damage). Cultists suffer the same push (their AI's to read: PushAt).
 ///   d2 The Waiting Room: stand still in the light by the door for one full cycle; any move resets the count. A sand-glass
 ///      on the door shows it.
-///   d3 The Seventh Lamp: walk up and Dawnlight is yours (dawn.full too after Saiya's rite). On the dark path
-///      (heart.evil_run) a card offers the sacrifice: smother the lamp and take the Shadow (power.shadow, dawn.sacrificed;
+///   d3 The Open Hand: the First King's Echo holds the light out in his palm; walk up and Dawnlight is yours (dawn.full too
+///      after Saiya's rite). On the dark path (heart.evil_run) a second card offers it up: Dawnlight is gone and its lack is
+///      the Shadow (power.shadow, dawn.sacrificed, major choice shadow_lamp; Cult_and_the_Shadow_v2,
 ///      Oriid 16:45). This is a story choice the player makes; the words are [DRAFT], Luna owns them.
 ///   d4 Making Light: four stretches of full dark between light pools. Dark pushes back; a Dawnlight cast makes a 4 m pool
 ///      of light for 8 s, so the player chains them across.
@@ -66,9 +67,10 @@ public partial class DawnKit : SiteKit
         }
         if (Room("dawn_r3") is not null)
         {
-            var lamp = ObjAt("d3_lamp");
-            Block("SeventhLamp", lamp, new Vector3(0.6f, 0.9f, 0.6f), Lit, false);
-            Add("d3_lamp", "source", lamp, 3f, null);
+            var hand = ObjAt("d3_lamp");
+            Block("OpenHandLight", hand, new Vector3(0.4f, 0.4f, 0.4f), Lit, false);
+            Block("FirstKingEcho", hand + new Vector3(0, -1.5f, 0.6f), new Vector3(0.6f, 1.8f, 0.5f), Glow, false);
+            Add("d3_lamp", "source", hand, 3f, null);
         }
         if (Room("dawn_r4") is { } r4)
             for (int i = 0; i < LevelTuning.DarkGaps; i++)
@@ -113,9 +115,13 @@ public partial class DawnKit : SiteKit
         return true;
     }
 
-    /// <summary>The push at a point (foes read it too): toward the way back, where the wrong kind of light (or dark) falls.</summary>
+    public bool PoolAt(Vector3 world) => _pools.Any(p => (p.at with { Y = 0 }).DistanceTo(world with { Y = 0 }) <= LevelTuning.LightPoolRadius);
+
+    /// <summary>The push at a point (foes read it too): toward the way back, where the wrong kind of light (or dark) falls.
+    /// At night (the Trial) the day's band is gone; DawnSides pushes instead.</summary>
     public Vector3 PushAt(Vector3 world)
     {
+        if (Level.Sides is DawnSides { Night: true }) return Vector3.Zero;
         foreach (var id in new[] { "dawn_r1", "dawn_r4" })
         {
             if (!InSite(id, world)) continue;
@@ -128,11 +134,12 @@ public partial class DawnKit : SiteKit
         return Vector3.Zero;
     }
 
-    void MakePool(Vector3 at)
+    /// <summary>A pool of light where a Dawnlight cast landed (d4 by day; anywhere on the Waste in the night Trial).</summary>
+    public void MakePool(Vector3 at)
     {
         var c = new CsgCylinder3D { Name = "LightPool", Radius = LevelTuning.LightPoolRadius, Height = 0.05f, Material = Lit, UseCollision = false };
         AddChild(c);
-        c.GlobalPosition = at with { Y = At("dawn_r4", Vector3.Zero).Y + 0.05f };
+        c.GlobalPosition = at + Vector3.Up * 0.05f;
         _pools.Add((c.GlobalPosition, LevelTuning.LightPoolSeconds, c));
     }
 
@@ -187,7 +194,7 @@ public partial class DawnKit : SiteKit
         }
     }
 
-    // ------------------------------------------------------------------ the Seventh Lamp
+    // ------------------------------------------------------------------ the Open Hand
     StoryUi Card()
     {
         if (Campaign.Instance != null && IsInstanceValid(Campaign.Instance) && Campaign.Instance.Ui != null) return Campaign.Instance.Ui;
@@ -195,7 +202,9 @@ public partial class DawnKit : SiteKit
         return Ui;
     }
 
-    void TickLamp()
+    public const string OfferLine = "The last man who gave something up to that killed the world.";
+
+    void TickHand()
     {
         if (Room("dawn_r3") is null) return;
         if (Offering)
@@ -203,39 +212,52 @@ public partial class DawnKit : SiteKit
             if (Card().Choice < 0) return;
             int pick = Card().Choice;
             Card().Close();
-            Choose(pick == 1);
+            Offer(pick == 1);
             return;
         }
-        if (StoryFlags.Has("power.dawnlight") || StoryFlags.Has("power.shadow") || !Near(ObjAt("d3_lamp"), LevelTuning.SourceReach)) return;
-        if (StoryFlags.Has("heart.evil_run"))
+        if (StoryFlags.Has("power.shadow") || !Near(ObjAt("d3_lamp"), LevelTuning.SourceReach)) return;
+        if (!StoryFlags.Has("power.dawnlight")) Take();
+        // the dark path: a second prompt, once, while the light is still in the hand
+        if (StoryFlags.Has("heart.evil_run") && !_asked)
         {
+            _asked = true;
             Offering = true;
             if (P != null && IsInstanceValid(P)) P.CutsceneLock = true;
-            Card().Open("THE SEVENTH LAMP", "The light leans toward your hands. You could take it. Or you could close your hand over it, and keep what is left when it goes out.\n\n[color=#b08a3a]" + StoryDraft.Tag + "[/color]",
-                new[] { "Take the light", "Smother the lamp" });
+            Card().Open("THE OPEN HAND", "The light sits in your palm the way it sat in his. You could keep it. Or you could offer it up, and let whatever is listening fill the place where it was.\n\n[color=#b08a3a]" + StoryDraft.Tag + "[/color]",
+                new[] { "Keep it", "Offer it up." });
         }
-        else Choose(false);
     }
+    bool _asked;
 
-    /// <summary>The lamp's choice (the card calls it; tests call it). Smothering needs the dark path.</summary>
-    public void Choose(bool smother)
+    /// <summary>Take the light from the Echo's open palm (walking up does it; tests call it).</summary>
+    public void Take()
     {
-        Offering = false;
-        if (P != null && IsInstanceValid(P)) P.CutsceneLock = false;
-        if (smother && StoryFlags.Has("heart.evil_run"))
-        {
-            StoryFlags.Set("power.shadow");
-            StoryFlags.Set("dawn.sacrificed");
-            Level.SetState("d3_smother.done");
-            Say("The lamp goes out in your hand. What is left is yours: the Shadow.");
-            SourceTaken?.Invoke("power.shadow");
-            return;
-        }
+        if (StoryFlags.Has("power.dawnlight") || StoryFlags.Has("power.shadow")) return;
         StoryFlags.Set("power.dawnlight");
         if (StoryFlags.Has("saiya.rite_done")) StoryFlags.Set("dawn.full");
         Level.SetState("d3_lamp.taken");
-        Say(StoryFlags.Has("dawn.full") ? "The Seventh Lamp's light comes to you whole. Saiya's rite made room for it." : "The Seventh Lamp's light comes to your hands. Dawnlight is yours.");
+        Say(StoryFlags.Has("dawn.full") ? "The First King's open hand gives you the light whole. Saiya's rite made room for it." : "The First King's echo holds the light out in his open palm. Dawnlight is yours.");
         SourceTaken?.Invoke("power.dawnlight");
+    }
+
+    /// <summary>The dark path's offering (the card calls it; tests call it). Offered, Dawnlight is gone and its lack is the
+    /// Shadow: the Unknown's attention fills the empty place (Cult_and_the_Shadow_v2). Records the major choice shadow_lamp.</summary>
+    public void Offer(bool offer)
+    {
+        Offering = false;
+        if (P != null && IsInstanceValid(P)) P.CutsceneLock = false;
+        if (!StoryFlags.Has("heart.evil_run")) return;
+        WorldState.Set("heart.major.shadow_lamp", offer ? "offered" : "kept");
+        if (!offer) { Say("You close your hand on it and keep it."); return; }
+        StoryFlags.Clear("power.dawnlight");
+        StoryFlags.Clear("dawn.full");
+        StoryFlags.Set("power.shadow");
+        StoryFlags.Set("dawn.sacrificed");
+        StoryFlags.Set("shadow_lamp");
+        Level.SetState("d3_offer.done");
+        Say("You offer it up. The light goes, and something vast turns its attention to the empty place. That is the Shadow.");
+        Say("\"" + OfferLine + "\"");
+        SourceTaken?.Invoke("power.shadow");
     }
 
     // ------------------------------------------------------------------
@@ -254,6 +276,6 @@ public partial class DawnKit : SiteKit
         if (Push != Vector3.Zero && Feet == null && P != null && IsInstanceValid(P)) P.GlobalPosition += Push * d;
         TickWait(d);
         TickEdge(d);
-        TickLamp();
+        TickHand();
     }
 }

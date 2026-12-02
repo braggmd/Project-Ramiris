@@ -86,15 +86,6 @@
    },
    "defeat": "The herd moves again."
   },
-  "hunt_vestal": {
-   "name": "The Vestal",
-   "card": {
-    "title": "THE VESTAL",
-    "subtitle": "the Vestal",
-    "line": "Show me your hands."
-   },
-   "defeat": "Her gloves are marked at last."
-  },
   "keeper_bellwright": {
    "name": "The Bellwright",
    "card": {

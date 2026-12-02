@@ -200,7 +200,7 @@
       "pocketWorld": "The Ice Dungeon",
       "pocketDesc": "blue glacier chasms and frozen halls, a sky of slow snow",
       "feel": "Vast, vertical",
-      "gate": "A frost-sealed arch in the hills west of the city",
+      "gate": "A frost-sealed arch in the hills beyond the city",
       "firstPass": {
         "rooms": [
           {

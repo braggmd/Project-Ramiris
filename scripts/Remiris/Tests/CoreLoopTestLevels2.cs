@@ -5,6 +5,7 @@ using Godot;
 using Remiris.Core;
 using Remiris.Levels;
 using Remiris.Shared;
+using Remiris.Story;
 using Remiris.World;
 
 namespace Remiris.Tests;
@@ -44,8 +45,13 @@ public partial class CoreLoopTest
             bool fork = k.Loops == 1 && k.AskedWay;
             int turns = 0; k.FaceChanged += (_, _) => turns++;
             bool early = !k.Pull(Polarity.Gravitational, "ceiling") && !k.Pull(Polarity.Thermal, "east");
-            bool order = k.Pull(Polarity.Gravitational, "east") && k.Pull(Polarity.Gravitational, "ceiling") && k.Pull(Polarity.Gravitational, "west");
-            bool eastLedge = FloorY(lv.World(r4, new Vector3(r4.W * 0.5f - 1.25f, 7f, r4.L * 0.5f))) is { } el && Mathf.Abs(el - (origin.Y - 20f + 5.15f)) < 0.3f;
+            var wallR = k.Pivot.GetNode<Node3D>("Room_draw_r4/WallR");
+            bool east = k.Pull(Polarity.Gravitational, "east");
+            await Frames(2);
+            // the hall turned round the player: the old east wall is under them now, at the old floor's height
+            bool eastLedge = east && Mathf.IsEqualApprox(k.Turn, -90f) && wallR.GlobalPosition.Y < origin.Y - 20f + 0.2f
+                             && FloorY(lv.World(r4, new Vector3(0, 4f, r4.L * 0.5f))) is { } el && Mathf.Abs(el - (origin.Y - 20f)) < 0.3f;
+            bool order = east && k.Pull(Polarity.Gravitational, "ceiling") && Mathf.IsEqualApprox(Mathf.Abs(k.Turn), 180f) && k.Pull(Polarity.Gravitational, "west");
             k.Hit(Polarity.Gravitational, lv.World(r4, new Vector3(0, 6f, r4.L - 0.2f)));
             bool cube = early && order && k.FaceName == "far" && lv.States.Contains("r4_faces.done") && turns == 4;
             k.StepInDrop(1);
@@ -67,7 +73,7 @@ public partial class CoreLoopTest
             for (int i = 0; i < 60 && !StoryFlags.Has("labyrinth.draw.keeper"); i++) a.Pick(0);
             bool heard = StoryFlags.Has("labyrinth.draw.keeper") && a.Story.Done;
             Check(holds && gives && moss && retry && seam && ledge && bump && fork && cube && eastLedge && dark && stair && alone && great && asked && left && heard,
-                "levels (Draw kit): the Fall's floor gives after 2 s, a miss lands in moss and climbs back, a held pull at the seam lands on its ledge and grants Draw; a cast in the crawl bumps the head; the left fork loops; Bent Hall's faces turn in order floor, east, ceiling, west, far; side drops are never deaths; eight stones build the stair and the great stone needs two pullers; the Last Listener's story plays to the end and keeps its place",
+                "levels (Draw kit): the Fall's floor gives after 2 s, a miss lands in moss and climbs back, a held pull at the seam lands on its ledge and grants Draw; a cast in the crawl bumps the head; the left fork loops; Bent Hall turns round the player so each face is the floor in order (east, ceiling, west), and the far face stands them at the exit; side drops are never deaths; eight stones build the stair and the great stone needs two pullers; the Last Listener's story plays to the end and keeps its place",
                 $"fall={holds}/{gives}/{moss}/{retry}/{seam} ledge={ledge} bump={bump} fork={fork} cube={early}/{order}/{eastLedge}/{k.FaceName}/{turns} dark={dark} stair={stair} great={alone}/{great} listener={asked}/{left}/{heard}", "levels");
             lv.QueueFree(); await Frames(2);
         }
@@ -94,11 +100,14 @@ public partial class CoreLoopTest
             StoryFlags.Set("heart.evil_run");
             k.Feet = ObjWorld(lv, "d3_lamp") with { Y = lv.World(lv.Data.RoomById("dawn_r3"), Vector3.Zero).Y + 0.1f }; k.Step(0.1f);
             bool offered = k.Offering && k.Ui != null && k.Ui.CardOpen;
-            k.Choose(true);
-            bool shadow = StoryFlags.Has("power.shadow") && StoryFlags.Has("dawn.sacrificed") && !StoryFlags.Has("power.dawnlight");
-            StoryFlags.Clear("power.shadow"); StoryFlags.Clear("dawn.sacrificed"); StoryFlags.Clear("heart.evil_run");
+            bool tookFirst = StoryFlags.Has("power.dawnlight");
+            k.Offer(true);
+            bool shadow = tookFirst && StoryFlags.Has("power.shadow") && StoryFlags.Has("dawn.sacrificed") && !StoryFlags.Has("power.dawnlight")
+                          && WorldState.Get("heart.major.shadow_lamp") == "offered" && k.Log.Contains("\"" + DawnKit.OfferLine + "\"");
+            StoryFlags.Clear("power.shadow"); StoryFlags.Clear("dawn.sacrificed"); StoryFlags.Clear("heart.evil_run"); StoryFlags.Clear("shadow_lamp");
+            WorldState.Set("heart.major.shadow_lamp", "");
             StoryFlags.Set("saiya.rite_done"); k.Step(0.1f);
-            bool light = StoryFlags.Has("power.dawnlight") && StoryFlags.Has("dawn.full");
+            bool light = StoryFlags.Has("power.dawnlight") && StoryFlags.Has("dawn.full") && !k.Offering;
             StoryFlags.Clear("saiya.rite_done");
             var gap = lv.World(d4, new Vector3(5f, 0.1f, -d4.Radius * 0.6f));
             k.Feet = gap; k.Step(0.01f); bool gapPush = k.Push != Vector3.Zero;
@@ -138,7 +147,7 @@ public partial class CoreLoopTest
             bool unhooked = Ground.Slows.Count == slowsBefore - 1;
             Check(pushed && band && flipIn && flipOut && reset && waited && offered && shadow && light && gapPush && pool && poolGone && half && every && notYet && edge && cycle
                   && hint && marked && lapsed && opened && slow && clean && crackOn && back && returns && unhooked,
-                "levels (Dawnlight and moon kits): the band of light crosses and the dark pushes back toward the gate (for a Shadow, the light does); the Waiting Room wants a still full cycle; the Seventh Lamp grants Dawnlight (whole after Saiya's rite) or, on the dark path, offers the Shadow; light pools carry across the dark gaps for 8 s; every held power's room answers; the Last Step waits a cycle; the Keeper's sun shaft marks where breaks count. Moon: the hint after 45 s, other powers mark the far wall, Dawnlight held 3 s opens it; sludge slows by half until Aqua cleanses it, and the crack's seep only goes back for 10 s",
+                "levels (Dawnlight and moon kits): the band of light crosses and the dark pushes back toward the gate (for a Shadow, the light does); the Waiting Room wants a still full cycle; the Open Hand gives Dawnlight (whole after Saiya's rite) and, on the dark path, a second card offers it up for the Shadow; light pools carry across the dark gaps for 8 s; every held power's room answers; the Last Step waits a cycle; the Keeper's sun shaft marks where breaks count. Moon: the hint after 45 s, other powers mark the far wall, Dawnlight held 3 s opens it; sludge slows by half until Aqua cleanses it, and the crack's seep only goes back for 10 s",
                 $"band={pushed}/{band} shadow={flipIn}/{flipOut} wait={reset}/{waited} lamp={offered}/{shadow}/{light} gaps={gapPush}/{pool}/{poolGone} rooms={half}/{every} edge={notYet}/{edge} cycle={cycle} | moon hint={hint} mark={marked} lapse={lapsed} open={opened} sludge={slow}/{clean} crack={crackOn}/{back}/{returns} unhooked={unhooked}", "levels");
         }
 

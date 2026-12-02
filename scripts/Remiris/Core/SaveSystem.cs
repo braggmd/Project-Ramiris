@@ -174,9 +174,27 @@ public static class SaveSystem
     public static SaveData Read(string slot)
     {
         if (!Exists(slot)) return null;
-        using var f = FileAccess.Open(JsonPath(slot), FileAccess.ModeFlags.Read);
+        var s = ReadFile(JsonPath(slot));
+        if (s != null) { FellBackToBackup = false; return s; }
+        // systems 12/02 (settings and saves audit): a damaged file falls back to the copy kept at the last good write.
+        s = ReadFile(BackupPath(slot));
+        FellBackToBackup = s != null;
+        if (s != null) GD.PushWarning($"[save] {slot} could not be read; loaded the backup from the save before it");
+        return s;
+    }
+
+    /// <summary>True when the last Read had to use the .bak copy (the menu can say "restored from the save before").</summary>
+    public static bool FellBackToBackup { get; private set; }
+    public static string BackupPath(string slot) => JsonPath(slot) + ".bak";
+
+    static SaveData ReadFile(string path)
+    {
+        if (!FileAccess.FileExists(path)) return null;
+        using var f = FileAccess.Open(path, FileAccess.ModeFlags.Read);
         if (f == null) return null;
-        var v = Json.ParseString(f.GetAsText());
+        var json = new Json();   // instance parse: a damaged file is reported quietly, not as an engine error
+        if (json.Parse(f.GetAsText()) != Error.Ok) return null;
+        var v = json.Data;
         return v.VariantType == Variant.Type.Dictionary ? SaveData.FromDict(v.AsGodotDictionary()) : null;
     }
     public static Texture2D Thumb(string slot)
@@ -244,11 +262,29 @@ public static class SaveSystem
         return true;
     }
 
+    /// <summary>systems 12/02: write to a .tmp file, keep the old file as .bak, then move the .tmp into place, so a crash or
+    /// power cut mid-write never leaves a half-written save. Returns false (old save untouched) if the .tmp can't be written.</summary>
+    public static bool WriteSafely(string path, string text)
+    {
+        string tmp = path + ".tmp", bak = path + ".bak";
+        using (var f = FileAccess.Open(tmp, FileAccess.ModeFlags.Write))
+        {
+            if (f == null) { GD.PushWarning($"[save] could not open {tmp}: {FileAccess.GetOpenError()}"); return false; }
+            f.StoreString(text);
+            f.Flush();
+        }
+        string G(string p) => ProjectSettings.GlobalizePath(p);
+        if (FileAccess.FileExists(path)) DirAccess.CopyAbsolute(G(path), G(bak));
+        var err = DirAccess.RenameAbsolute(G(tmp), G(path));
+        if (err != Error.Ok) { GD.PushWarning($"[save] could not move {tmp} into place: {err}"); return false; }
+        return true;
+    }
+
     static void Write(SaveData s, Image thumb)
     {
         Saving?.Invoke(s.Slot);
         DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath(Dir));
-        using (var f = FileAccess.Open(JsonPath(s.Slot), FileAccess.ModeFlags.Write)) f?.StoreString(Json.Stringify(s.ToDict(), "  "));
+        WriteSafely(JsonPath(s.Slot), Json.Stringify(s.ToDict(), "  "));
         var img = thumb ?? GrabThumb();
         img.SavePng(ProjectSettings.GlobalizePath(ThumbPath(s.Slot)));
         Saves++;

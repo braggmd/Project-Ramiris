@@ -281,6 +281,7 @@ public partial class CoreLoopTest
             await Frames(2);
         }
         await GravityLightTests(origin);
+        await SidesEndingsRebirthTests(origin);
     }
 
     bool _openKitsOk;

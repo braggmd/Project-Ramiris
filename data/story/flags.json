@@ -228,6 +228,35 @@
    "prefix": "save.",
    "type": "flag",
    "note": "reserved for the save format (save.v=<n>)"
+  },
+  {
+   "prefix": "king_finger.",
+   "type": "flag",
+   "note": "king_finger.<id> (story kings_hands.json), .dead/.spared (evil-route fights, data/progression/king_fingers.json); story talk (Claude/scripts/kings_fingers, 3aadb44) also sets fane.knife_taken, names_heard, holt.sparred, sterling.met, mask.ring_seen, mask.told, mask.ring_used, mask.dead, hesk.jail_opened, and .dead for brand, sterling and wren"
+  },
+  {
+   "prefix": "sq.fish_order.",
+   "note": "side activity: fishmonger rare-fish order (story d2f9913)",
+   "type": "flag",
+   "setBy": "story thread side_activities talks"
+  },
+  {
+   "prefix": "sq.card_shark.",
+   "note": "side activity: card shark, burned|guard|kept (story d2f9913)",
+   "type": "value",
+   "setBy": "story thread side_activities talks"
+  },
+  {
+   "prefix": "sq.rabbit_garden.",
+   "note": "side activity: garden gift to the Rabbit Folk (story d2f9913)",
+   "type": "flag",
+   "setBy": "story thread side_activities talks"
+  },
+  {
+   "prefix": "side.",
+   "note": "side activities data (data/world/side_activities.json): side.fish.<id>, side.recipe.<id>, side.card.<id>, side.pits.rank=<n>, side.roof.<route>=<medal>",
+   "type": "value",
+   "setBy": "side activities (not built yet)"
   }
  ],
  "renames": [
@@ -605,7 +634,9 @@
   {
    "name": "campaign.priest.dead.almoner",
    "type": "flag",
-   "set_by": [],
+   "set_by": [
+    "bs_hunt_almoner_caught"
+   ],
    "read_by": [
     "q_hunt_almoner",
     "data/bosses/archon_cassius.json",
@@ -619,7 +650,9 @@
   {
    "name": "campaign.priest.dead.chandler",
    "type": "flag",
-   "set_by": [],
+   "set_by": [
+    "bs_hunt_chandler_caught"
+   ],
    "read_by": [
     "q_hunt_chandler",
     "data/bosses/archon_cassius.json",
@@ -633,7 +666,9 @@
   {
    "name": "campaign.priest.dead.mender",
    "type": "flag",
-   "set_by": [],
+   "set_by": [
+    "bs_hunt_mender_caught"
+   ],
    "read_by": [
     "q_hunt_mender",
     "data/bosses/archon_cassius.json",
@@ -647,7 +682,9 @@
   {
    "name": "campaign.priest.dead.reader",
    "type": "flag",
-   "set_by": [],
+   "set_by": [
+    "bs_hunt_reader_caught"
+   ],
    "read_by": [
     "q_hunt_reader",
     "data/bosses/archon_cassius.json",
@@ -661,7 +698,9 @@
   {
    "name": "campaign.priest.dead.shepherd",
    "type": "flag",
-   "set_by": [],
+   "set_by": [
+    "bs_hunt_shepherd_caught"
+   ],
    "read_by": [
     "q_hunt_shepherd",
     "data/bosses/archon_cassius.json",
@@ -673,22 +712,11 @@
    ]
   },
   {
-   "name": "campaign.priest.dead.vestal",
-   "type": "flag",
-   "set_by": [],
-   "read_by": [
-    "q_hunt_vestal",
-    "data/_archive/bosses/hunt_vestal.json"
-   ],
-   "from": [
-    "quests",
-    "data"
-   ]
-  },
-  {
    "name": "campaign.priest.spared.almoner",
    "type": "flag",
-   "set_by": [],
+   "set_by": [
+    "bs_hunt_almoner_caught"
+   ],
    "read_by": [
     "q_hunt_almoner",
     "data/bosses/hunt_almoner.json"
@@ -701,7 +729,9 @@
   {
    "name": "campaign.priest.spared.chandler",
    "type": "flag",
-   "set_by": [],
+   "set_by": [
+    "bs_hunt_chandler_caught"
+   ],
    "read_by": [
     "q_hunt_chandler",
     "data/bosses/hunt_chandler.json"
@@ -714,7 +744,9 @@
   {
    "name": "campaign.priest.spared.mender",
    "type": "flag",
-   "set_by": [],
+   "set_by": [
+    "bs_hunt_mender_caught"
+   ],
    "read_by": [
     "q_hunt_mender",
     "data/bosses/hunt_mender.json"
@@ -727,7 +759,9 @@
   {
    "name": "campaign.priest.spared.reader",
    "type": "flag",
-   "set_by": [],
+   "set_by": [
+    "bs_hunt_reader_caught"
+   ],
    "read_by": [
     "q_hunt_reader",
     "data/bosses/hunt_reader.json"
@@ -740,23 +774,12 @@
   {
    "name": "campaign.priest.spared.shepherd",
    "type": "flag",
-   "set_by": [],
+   "set_by": [
+    "bs_hunt_shepherd_caught"
+   ],
    "read_by": [
     "q_hunt_shepherd",
     "data/bosses/hunt_shepherd.json"
-   ],
-   "from": [
-    "quests",
-    "data"
-   ]
-  },
-  {
-   "name": "campaign.priest.spared.vestal",
-   "type": "flag",
-   "set_by": [],
-   "read_by": [
-    "q_hunt_vestal",
-    "data/_archive/bosses/hunt_vestal.json"
    ],
    "from": [
     "quests",
@@ -772,6 +795,17 @@
    ],
    "from": [
     "data"
+   ]
+  },
+  {
+   "name": "cassius.heard",
+   "type": "flag",
+   "set_by": [
+    "story thread d2f9913"
+   ],
+   "read_by": [],
+   "from": [
+    "story thread d2f9913"
    ]
   },
   {
@@ -1451,39 +1485,6 @@
    ]
   },
   {
-   "name": "cult.krenn.stand_dark",
-   "type": "flag",
-   "set_by": [
-    "a3_stand_krenn"
-   ],
-   "read_by": [],
-   "from": [
-    "quests"
-   ]
-  },
-  {
-   "name": "cult.krenn.stand_iron",
-   "type": "flag",
-   "set_by": [
-    "a3_stand_krenn"
-   ],
-   "read_by": [],
-   "from": [
-    "quests"
-   ]
-  },
-  {
-   "name": "cult.krenn.stand_lantern",
-   "type": "flag",
-   "set_by": [
-    "a3_stand_krenn"
-   ],
-   "read_by": [],
-   "from": [
-    "quests"
-   ]
-  },
-  {
    "name": "cult.mender_lab",
    "type": "flag",
    "set_by": [
@@ -2036,6 +2037,17 @@
    ]
   },
   {
+   "name": "fest.bell_rung",
+   "type": "flag",
+   "set_by": [
+    "festival course"
+   ],
+   "read_by": [],
+   "from": [
+    "story thread bd7b4dc / systems 12/02"
+   ]
+  },
+  {
    "name": "fest.heard_speech",
    "type": "flag",
    "set_by": [
@@ -2087,6 +2099,28 @@
    "from": [
     "quests",
     "data"
+   ]
+  },
+  {
+   "name": "fest.played_tag",
+   "type": "flag",
+   "set_by": [
+    "festival course"
+   ],
+   "read_by": [],
+   "from": [
+    "story thread bd7b4dc / systems 12/02"
+   ]
+  },
+  {
+   "name": "fest.raced",
+   "type": "flag",
+   "set_by": [
+    "festival course"
+   ],
+   "read_by": [],
+   "from": [
+    "story thread bd7b4dc / systems 12/02"
    ]
   },
   {
@@ -2348,6 +2382,17 @@
    ]
   },
   {
+   "name": "fl_tappers.door",
+   "type": "flag",
+   "set_by": [
+    "fl_tappers_door"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
    "name": "fl_verdant.door",
    "type": "flag",
    "set_by": [
@@ -2380,6 +2425,17 @@
    ],
    "from": [
     "quests"
+   ]
+  },
+  {
+   "name": "garden.moonbell.bloomed",
+   "type": "flag",
+   "set_by": [
+    "story thread d2f9913"
+   ],
+   "read_by": [],
+   "from": [
+    "story thread d2f9913"
    ]
   },
   {
@@ -4033,6 +4089,39 @@
    ]
   },
   {
+   "name": "moon.entered",
+   "type": "flag",
+   "set_by": [
+    "story thread d2f9913"
+   ],
+   "read_by": [],
+   "from": [
+    "story thread d2f9913"
+   ]
+  },
+  {
+   "name": "moon.gate_opened",
+   "type": "flag",
+   "set_by": [
+    "story thread d2f9913"
+   ],
+   "read_by": [],
+   "from": [
+    "story thread d2f9913"
+   ]
+  },
+  {
+   "name": "moon.summit_watched",
+   "type": "flag",
+   "set_by": [
+    "story thread d2f9913"
+   ],
+   "read_by": [],
+   "from": [
+    "story thread d2f9913"
+   ]
+  },
+  {
    "name": "ngplus.fast_path",
    "type": "flag",
    "set_by": [],
@@ -5124,17 +5213,6 @@
    "type": "flag",
    "set_by": [
     "q_hunt_shepherd"
-   ],
-   "read_by": [],
-   "from": [
-    "quests"
-   ]
-  },
-  {
-   "name": "quest.hunt_vestal.done",
-   "type": "flag",
-   "set_by": [
-    "q_hunt_vestal"
    ],
    "read_by": [],
    "from": [
@@ -6948,6 +7026,28 @@
    ]
   },
   {
+   "name": "rf.garden_gift",
+   "type": "flag",
+   "set_by": [
+    "story thread d2f9913"
+   ],
+   "read_by": [],
+   "from": [
+    "story thread d2f9913"
+   ]
+  },
+  {
+   "name": "rf.garden_gift_small",
+   "type": "flag",
+   "set_by": [
+    "story thread d2f9913"
+   ],
+   "read_by": [],
+   "from": [
+    "story thread d2f9913"
+   ]
+  },
+  {
    "name": "rf.prologue_child",
    "type": "flag",
    "set_by": [
@@ -7359,6 +7459,28 @@
   },
   {
    "name": "rq.crowns.3",
+   "type": "flag",
+   "set_by": [
+    "rq_crowns_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rq.crowns.censer_followed",
+   "type": "flag",
+   "set_by": [
+    "rq_crowns_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rq.crowns.censer_out",
    "type": "flag",
    "set_by": [
     "rq_crowns_3"
@@ -8246,6 +8368,28 @@
    ]
   },
   {
+   "name": "veiled_flame.book",
+   "type": "value",
+   "set_by": [
+    "story thread d2f9913"
+   ],
+   "read_by": [],
+   "from": [
+    "story thread d2f9913"
+   ]
+  },
+  {
+   "name": "veiled_flame.book_read",
+   "type": "flag",
+   "set_by": [
+    "story thread d2f9913"
+   ],
+   "read_by": [],
+   "from": [
+    "story thread d2f9913"
+   ]
+  },
+  {
    "name": "veiled_flame.invited",
    "type": "flag",
    "set_by": [
@@ -8257,6 +8401,28 @@
    ],
    "from": [
     "quests"
+   ]
+  },
+  {
+   "name": "veiled_flame.test_on",
+   "type": "flag",
+   "set_by": [
+    "story thread d2f9913"
+   ],
+   "read_by": [],
+   "from": [
+    "story thread d2f9913"
+   ]
+  },
+  {
+   "name": "veiled_flame.test_passed",
+   "type": "flag",
+   "set_by": [
+    "story thread d2f9913"
+   ],
+   "read_by": [],
+   "from": [
+    "story thread d2f9913"
    ]
   },
   {
@@ -8503,6 +8669,17 @@
    ],
    "from": [
     "quests"
+   ]
+  },
+  {
+   "name": "ws.district_price.overtime_applied",
+   "type": "value",
+   "set_by": [
+    "Systems.DistrictPrice.Begin"
+   ],
+   "read_by": [],
+   "from": [
+    "story thread bd7b4dc / systems 12/02"
    ]
   },
   {
@@ -8922,17 +9099,6 @@
    ]
   },
   {
-   "name": "ws.hunt.vestal.step",
-   "type": "value",
-   "set_by": [],
-   "read_by": [
-    "q_hunt_vestal"
-   ],
-   "from": [
-    "quests"
-   ]
-  },
-  {
    "name": "ws.ice_toll",
    "type": "value",
    "set_by": [
@@ -8986,7 +9152,8 @@
    "name": "ws.lt.take",
    "type": "value",
    "set_by": [
-    "fl_lampthieves_take"
+    "fl_lampthieves_take",
+    "fl_tappers_take"
    ],
    "read_by": [],
    "from": [
@@ -9027,6 +9194,19 @@
    "read_by": [],
    "from": [
     "code"
+   ]
+  },
+  {
+   "name": "ws.overtime_lost",
+   "type": "value",
+   "set_by": [
+    "a4_overtime_lost"
+   ],
+   "read_by": [
+    "Systems.DistrictPrice.Begin"
+   ],
+   "from": [
+    "story thread bd7b4dc / systems 12/02"
    ]
   },
   {
@@ -9350,17 +9530,6 @@
   },
   {
    "name": "ws.quest.q_hunt_shepherd",
-   "type": "value",
-   "set_by": [
-    "quest runner"
-   ],
-   "read_by": [],
-   "from": [
-    "quests"
-   ]
-  },
-  {
-   "name": "ws.quest.q_hunt_vestal",
    "type": "value",
    "set_by": [
     "quest runner"

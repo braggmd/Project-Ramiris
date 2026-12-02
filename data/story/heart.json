@@ -609,6 +609,19 @@
       },
       "pair": "volt",
       "main": false
+    },
+    {
+      "id": "major.47",
+      "act": 4,
+      "source": "Kings_hands_v1 (story thread 12/02)",
+      "choice": "Orren Mask's signet ring is one of Cassius's eyes",
+      "options": {
+        "good": "Tell Mask the truth about his ring",
+        "neither": "Keep quiet and feed the Cult false moves through it (Iron road)"
+      },
+      "pair": "draw",
+      "main": false,
+      "note": "Doing nothing is no pick: Mask dies at the Seal Break. Light good tag (story thread). Pair is a systems guess: telling a proud hunter he was the leak is Humility. DRAFT"
     }
   ],
   "archived": [

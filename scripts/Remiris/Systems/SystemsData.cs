@@ -17,6 +17,8 @@ public static class SystemsData
         errs.AddRange(Purse.Validate());
         errs.AddRange(DifficultyRows.Validate());
         errs.AddRange(SoulSave.Validate());
+        errs.AddRange(Remiris.Core.AccessOptions.Validate());
+        errs.AddRange(SaveSafety.Validate());
         return errs;
     }
 }

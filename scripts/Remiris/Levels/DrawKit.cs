@@ -17,8 +17,8 @@ namespace Remiris.Levels;
 ///   r3 the fork: the left way is a loop that brings the player back to the fork (a 90 s walk in the finished level; the
 ///      block-out puts them straight back). The guide points right when asked (Use near her).
 ///   r4 Bent Hall: a Draw cast pulls the player to the face it lands on, in the order floor, east, ceiling, west, far.
-///      The block-out has no wall walking, so each face is a ledge on that face; FaceChanged(face, up) is the hook for the
-///      real gravity turn (game thread / player controller). The six loose stones fall to each new floor (the room's tell).
+///      The room turns around the player so that face is the floor (the player stays upright and walks it); the far face
+///      turns the room back and stands the player at the exit. FaceChanged(face, up) is raised for camera and sound.
 ///   r5 The Dark: three side drops; stepping in one drops the player into spoil and they climb back (never a death). The
 ///      Listener walks ahead (a marker the audio thread can hang footfalls on); without a guide, drip markers instead.
 ///   r6 The Weight: eight stones lift (one Draw cast each) into a stair halfway up; the great stone needs two pullers (the
@@ -244,56 +244,60 @@ public partial class DrawKit : SiteKit
     }
 
     // ------------------------------------------------------------------ r4 Bent Hall
+    /// <summary>Bent Hall's pivot at the cube's centre. The room turns around the player: the face pulled to rotates to the
+    /// bottom (about the hall's long axis for east, ceiling and west), so the player stays upright and walks the new floor.
+    /// The far face is the last: the room turns back and the player stands at the exit, high on the far wall.</summary>
+    public Node3D Pivot { get; private set; }
+    public float Turn => Pivot == null ? 0f : Mathf.RadToDeg(Pivot.Rotation.Z);
+    static readonly Dictionary<string, Vector3> FaceLocal = new()
+    {
+        ["east"] = new(6f, 0, 0),
+        ["ceiling"] = new(0, 6f, 0),
+        ["west"] = new(-6f, 0, 0),
+        ["far"] = new(0, 0, 6f),
+    };
+
     void BuildCube()
     {
         var r = Room("draw_r4");
         if (r == null) return;
-        float s = r.W, h = 0.3f;
-        // a ledge on each face that is a floor in turn (the block-out stand-in for walking on it), and the ceiling
-        Block("FaceEast", At("draw_r4", new Vector3(s * 0.5f - 1.25f, 5f, s * 0.5f)), new Vector3(2.5f, h, 3f), Copper);
-        Block("FaceCeiling", At("draw_r4", new Vector3(0, 9.4f, s * 0.5f)), new Vector3(3f, h, 3f), Copper);
-        Block("Ceiling", At("draw_r4", new Vector3(0, r.H, s * 0.5f)), new Vector3(s, 0.4f, s), Dead);
-        Block("FaceWest", At("draw_r4", new Vector3(-s * 0.5f + 1.25f, 5f, s * 0.5f)), new Vector3(2.5f, h, 3f), Copper);
-        _ledge["floor"] = At("draw_r4", new Vector3(0, 0, 2f));
-        _ledge["east"] = At("draw_r4", new Vector3(s * 0.5f - 1.25f, 5.3f, s * 0.5f));
-        _ledge["ceiling"] = At("draw_r4", new Vector3(0, 9.7f, s * 0.5f));
-        _ledge["west"] = At("draw_r4", new Vector3(-s * 0.5f + 1.25f, 5.3f, s * 0.5f));
+        float s = r.W;
+        var centre = At("draw_r4", new Vector3(0, s * 0.5f, s * 0.5f));
+        Pivot = new Node3D { Name = "BentHallPivot" };
+        AddChild(Pivot);
+        Pivot.GlobalTransform = new Transform3D(Level.GlobalBasis, centre);
+        var ceiling = Block("Ceiling", At("draw_r4", new Vector3(0, r.H, s * 0.5f)), new Vector3(s + 1f, 0.4f, s + 1f), Dead);
+        ceiling.Reparent(Pivot, true);
+        Level.Geometry.GetNodeOrNull<Node3D>("Room_draw_r4")?.Reparent(Pivot, true);
         _ledge["far"] = At("draw_r4", new Vector3(0, Level.ExitY("draw_r4"), r.L - 1.25f));
-        Add("r4_east", "face", At("draw_r4", new Vector3(s * 0.5f, 6f, s * 0.5f)), 6f, (pol, _) => Pull(pol, "east"));
-        Add("r4_west", "face", At("draw_r4", new Vector3(-s * 0.5f, 6f, s * 0.5f)), 6f, (pol, _) => Pull(pol, "west"));
-        Add("r4_ceiling", "face", At("draw_r4", new Vector3(0, r.H - 1f, s * 0.5f)), 5f, (pol, _) => Pull(pol, "ceiling"));
-        Add("r4_far", "face", At("draw_r4", new Vector3(0, 6f, r.L)), 5f, (pol, _) => Pull(pol, "far"));
-        for (int i = 0; i < 6; i++)
+        foreach (var (face, local) in FaceLocal)
+        {
+            string f = face;
+            Add("r4_" + face, "face", Pivot.ToGlobal(local), face == "far" ? 5f : 6f, (pol, _) => Pull(pol, f));
+        }
+        for (int i = 0; i < 6; i++)   // loose stones lie on whatever is the floor (the room's tell when it turns)
             _stones.Add(Block($"LooseStone_{i}", At("draw_r4", new Vector3(-3f + (i % 3) * 3f, 0, 4f + (i / 3) * 4f)), new Vector3(0.6f, 0.5f, 0.6f), Mat("#7A6A58"), false));
     }
 
     /// <summary>A Draw cast landed on a face (Hit routes here; tests call it with the face's name).</summary>
     public bool Pull(Polarity pol, string face)
     {
-        if (pol != Polarity.Gravitational || Face >= FaceOrder.Length - 1) return false;
-        // the nearest face piece can catch a cast meant for another; the far face only counts last, the rest in order
+        if (pol != Polarity.Gravitational || Face >= FaceOrder.Length - 1 || Pivot == null) return false;
         if (FaceOrder[Face + 1] != face) { if (face != FaceName) Say("The pull slides off. That face isn't ready to be a floor yet."); return false; }
         Face++;
-        Move(_ledge[face]);
+        // the face pulled to turns to the bottom: east -90, ceiling 180, west +90 about the long axis; the far face turns back
+        float deg = face switch { "east" => -90f, "ceiling" => 180f, "west" => 90f, _ => 0f };
+        Pivot.Rotation = new Vector3(0, 0, Mathf.DegToRad(deg));
+        foreach (var pc in Pieces.Where(p => p.Kind == "face")) pc.At = Pivot.ToGlobal(FaceLocal[pc.Id[3..]]);
+        var r = Room("draw_r4");
+        Move(face == "far" ? _ledge["far"] : At("draw_r4", new Vector3(0, 0.1f, r.L * 0.5f)));
+        // up for the player, in the hall's original frame (for a controller that turns its own gravity instead)
         var up = face switch { "east" => -Level.GlobalBasis.X, "west" => Level.GlobalBasis.X, "ceiling" => -Level.GlobalBasis.Y, "far" => -Level.GlobalBasis.Z, _ => Level.GlobalBasis.Y };
         FaceChanged?.Invoke(face, up);
-        var r = Room("draw_r4");
-        foreach (var (st, i) in _stones.Select((st, i) => (st, i)))
-        {
-            var off = new Vector3(-3f + (i % 3) * 3f, 0, 4f + (i / 3) * 4f);
-            var local = face switch
-            {
-                "east" => new Vector3(r.W * 0.5f - 0.3f, 2f + (i % 3) * 3f, off.Z),
-                "ceiling" => off with { Y = r.H - 0.5f },
-                "west" => new Vector3(-r.W * 0.5f + 0.3f, 2f + (i % 3) * 3f, off.Z),
-                "far" => new Vector3(off.X, 2f + (i / 3) * 4f, r.L - 0.3f),
-                _ => off,
-            };
-            st.GlobalPosition = At("draw_r4", local);
-        }
+        foreach (var st in _stones) st.Rotation = new Vector3(0, Face * 0.7f, 0);   // they tumble to the new floor
         Level.SetState($"r4_faces.{face}");
         if (face == "far") { Level.SetState("r4_faces.done"); Say("The far face is down. The way on is under your feet."); }
-        else Say($"The {face} is the floor now.");
+        else Say($"The hall turns. The {face} is the floor now.");
         return true;
     }
 

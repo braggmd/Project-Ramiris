@@ -873,7 +873,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         Caster.Tick(d, castL, castR);
         bool falling = Velocity.Y < 0f && !IsOnFloor();
         float hoverG = Caster.Hovering ? Constants.DawnlightHoverGravity : 1f;
-        Movement.GravityMultiplier = Caster.OperatorGravityMult * Embodied.GravityMult(falling) * hoverG;
+        Movement.GravityMultiplier = Caster.OperatorGravityMult * Embodied.GravityMult(falling) * hoverG * Remiris.World.Ground.GravityScale;   // v9 M5: moon prison
         if (Caster.Hovering && !IsOnFloor())
         {
             var stick = Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack);

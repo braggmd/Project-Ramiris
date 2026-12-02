@@ -40,6 +40,9 @@ public static class SoulProgress
         return xp;
     }
 
+    /// <summary>v9 NG+ rebirth: the soul comes back whole (Levels/Rebirth).</summary>
+    public static void Restore(float xp) => Xp = System.Math.Max(0f, xp);
+
     public static void Reset()
     {
         Xp = 0f;

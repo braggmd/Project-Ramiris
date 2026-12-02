@@ -846,6 +846,25 @@ public partial class CoreLoopTest
             "m1 wards trial: off by default; a warded foe takes a fifth of the damage, a power that is no answer leaves the ward up, an answering power breaks it, a clean parry breaks wards close by and pays for one cast, the blade wears a ward down, and a foe only gets a ward the player can answer",
             $"off={wardsOff} cuts={cuts} wrong={wrongHolds} answered={answered} ({ward.BrokenBy}) full={full} parry={parryBreaks} free={freeOnce} wears={wears} pick={pick}", "m1");
 
+        // Overtime loss (Oriid card 17:20): when the talk a4_overtime_lost ends with the loss set, the route-end district goes dark once
+        StoryFlags.Clear();
+        var otErr = new List<string>();
+        var otScript = Dialogue.Parse("a4_overtime_lost", "{\"id\":\"a4_overtime_lost\",\"start\":\"a\",\"nodes\":[{\"id\":\"a\",\"who\":\"Saiya\",\"line\":\"Gone.\",\"options\":[{\"text\":\"Go.\",\"set\":[\"ws.overtime_lost=1\"]}]}]}", otErr);
+        string otKey = Remiris.Systems.DistrictPrice.StateKey(Remiris.Systems.DistrictPrice.OvertimeEndDistrict);
+        string endedId = "";
+        void OnEnded(string id) => endedId = id;
+        Dialogue.Ended += OnEnded;
+        var otRun = new Dialogue.Session(otScript);
+        bool otBefore = WorldState.Get(otKey) != "lost";
+        otRun.Choose(0);
+        Dialogue.Ended -= OnEnded;
+        bool otDark = otRun.Done && WorldState.Get(otKey) == "lost" && endedId == "a4_overtime_lost";
+        WorldState.Set(otKey, "tense"); otRun = new Dialogue.Session(otScript); otRun.Choose(0);
+        bool otOnce = WorldState.Get(otKey) == "tense";
+        Check(otErr.Count == 0 && otBefore && otDark && otOnce,
+            "m1 Overtime loss: when the talk a4_overtime_lost ends with the loss set, the district at the end of the race route is lost, and ending the talk again changes nothing",
+            $"errs={otErr.Count} before={otBefore} dark={otDark} once={otOnce} ended={endedId}", "m1");
+
         StoryFlags.Load(keep);
         await Frames(1);
     }
