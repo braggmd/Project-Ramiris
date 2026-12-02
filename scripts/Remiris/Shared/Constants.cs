@@ -1126,5 +1126,8 @@ public static class Constants
     public const float CoopYawAlignRate = 5f;          // PROTOTYPE [GUESS]. Split views ease to one heading before they may join.
     public const float CoopYawJoinGap = 0.12f;         // PROTOTYPE [GUESS]. Radians apart the two headings may be when the views join.
     public const float CoopPointerInset = 44f;         // PROTOTYPE [GUESS]. Pixels the partner arrow keeps from the screen edge and the split line.
+    public const float CoopPointerScale = 0.9f;        // PROTOTYPE [GUESS]. Partner arrow size (Oriid 12/02: smaller than the first pass's 1.5).
+    public const float CoopPointerAlpha = 0.45f;       // PROTOTYPE [GUESS]. Partner arrow at rest: see-through, never in the way.
+    public const float CoopPointerAlphaHud = 0.9f;     // PROTOTYPE [GUESS]. While the HUD button is held.
     public const float CoopStandInSpeed = 5.5f;        // PROTOTYPE [GUESS]. Stand-in body run speed in the co-op yard.
 }

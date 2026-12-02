@@ -11,12 +11,15 @@ namespace Remiris.Coop;
 public sealed class CoopDevices
 {
     public readonly int Pad;
-    readonly Key _f, _b, _l, _r, _jump, _turnL, _turnR;
-    public CoopDevices(int pad, Key f, Key b, Key l, Key r, Key jump, Key turnL, Key turnR)
-    { Pad = pad; _f = f; _b = b; _l = l; _r = r; _jump = jump; _turnL = turnL; _turnR = turnR; }
+    readonly Key _f, _b, _l, _r, _jump, _turnL, _turnR, _hud;
+    public CoopDevices(int pad, Key f, Key b, Key l, Key r, Key jump, Key turnL, Key turnR, Key hud)
+    { Pad = pad; _f = f; _b = b; _l = l; _r = r; _jump = jump; _turnL = turnL; _turnR = turnR; _hud = hud; }
 
-    public static readonly CoopDevices P1 = new(0, Key.W, Key.S, Key.A, Key.D, Key.Space, Key.Q, Key.E);
-    public static readonly CoopDevices P2 = new(1, Key.I, Key.K, Key.J, Key.L, Key.Enter, Key.U, Key.O);
+    public static readonly CoopDevices P1 = new(0, Key.W, Key.S, Key.A, Key.D, Key.Space, Key.Q, Key.E, Key.H);
+    public static readonly CoopDevices P2 = new(1, Key.I, Key.K, Key.J, Key.L, Key.Enter, Key.U, Key.O, Key.N);
+    /// <summary>Hold to show the full co-op HUD. Pad: the PS5 touchpad press, free in PadMap today [my pick; Xbox has no
+    /// touchpad, so it needs a second home when the real binding moves to PadMap in C1].</summary>
+    public bool Hud() => Input.IsPhysicalKeyPressed(_hud) || Input.IsJoyButtonPressed(Pad, JoyButton.Touchpad);
 
     static float K(Key k) => Input.IsPhysicalKeyPressed(k) ? 1f : 0f;
     static float Dz(float v) => Mathf.Abs(v) < 0.2f ? 0f : v;
@@ -81,6 +84,7 @@ public partial class CoopYard : Node3D
     public CoopStandIn P1 { get; private set; }
     public CoopStandIn P2 { get; private set; }
     public DynamicSplitCamera Rig { get; private set; }
+    public bool ScriptedHudA, ScriptedHudB;
     Node3D _plaza;
     const float RoofSize = 6f;
     /// <summary>Top centre of the rooftop stand-in block.</summary>
@@ -109,6 +113,8 @@ public partial class CoopYard : Node3D
         Rig = new DynamicSplitCamera { Name = "CoopCamera" };
         AddChild(Rig);
         Rig.Bind(P1, P2, 0f);
+        Rig.HudHeldA = () => ScriptedHudA || P1.Devices.Hud();
+        Rig.HudHeldB = () => ScriptedHudB || P2.Devices.Hud();
         foreach (var arg in OS.GetCmdlineUserArgs())
             if (arg.StartsWith("--coop-shots=")) Shots(arg.Substring("--coop-shots=".Length));
     }
@@ -139,12 +145,11 @@ public partial class CoopYard : Node3D
         await Shot("4_split_side", Spawn + new Vector3(-16f, 0f, 0f), Spawn + new Vector3(16f, 0f, 0f), 0f);
         await Shot("5_roof_vs_street", Roof + new Vector3(0f, 0.1f, 0f), Roof + new Vector3(5f, -5.9f, 3f), 0f);
         await Shot("6_forced_close", Spawn, Spawn + new Vector3(4f, 0f, 0f), 0f, "a labyrinth door");
-        Rig.Cue = DynamicSplitCamera.PartnerCue.ArrowWithRange;
-        await Shot("7_cue_arrow_range", Spawn + new Vector3(-12f, 0f, 8f), Spawn + new Vector3(14f, 0f, -16f), 0.3f);
-        await Shot("8_cue_arrow_range_roof", Roof + new Vector3(0f, 0.1f, 0f), Roof + new Vector3(5f, -5.9f, 3f), 0f);
-        Rig.Cue = DynamicSplitCamera.PartnerCue.Ring;
-        await Shot("9_cue_ring", Spawn + new Vector3(-12f, 0f, 8f), Spawn + new Vector3(14f, 0f, -16f), 0.3f);
-        Rig.Cue = DynamicSplitCamera.PartnerCue.Arrow;
+        ScriptedHudA = true;   // P1 holds the HUD button, P2 does not
+        await Shot("7_hud_held_p1", Spawn + new Vector3(-12f, 0f, 8f), Spawn + new Vector3(14f, 0f, -16f), 0.3f);
+        ScriptedHudB = true;
+        await Shot("8_hud_held_both_roof", Roof + new Vector3(0f, 0.1f, 0f), Roof + new Vector3(5f, -5.9f, 3f), 0f);
+        ScriptedHudA = ScriptedHudB = false;
         tree.Quit();
     }
 
@@ -159,7 +164,5 @@ public partial class CoopYard : Node3D
     {
         if (e is InputEventKey k && k.Pressed && !k.Echo && k.PhysicalKeycode == Key.F7)
             Rig.ForcedReason = Rig.ForcedReason == null ? "F7 test" : null;
-        if (e is InputEventKey k8 && k8.Pressed && !k8.Echo && k8.PhysicalKeycode == Key.F8)
-            Rig.Cue = (DynamicSplitCamera.PartnerCue)(((int)Rig.Cue + 1) % 3);
     }
 }

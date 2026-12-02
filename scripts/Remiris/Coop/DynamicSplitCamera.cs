@@ -14,9 +14,14 @@ namespace Remiris.Coop;
 /// </summary>
 public partial class DynamicSplitCamera : Node
 {
-    /// <summary>How each player sees where the other is while split (Oriid 12/02: direction first, distance to try).</summary>
-    public enum PartnerCue { Arrow, ArrowWithRange, Ring }
-    public PartnerCue Cue = PartnerCue.Arrow;
+    /// <summary>
+    /// Partner cue while split (Oriid 12/02, second pass): a small see-through arrow is always there and shows direction only.
+    /// Holding the HUD button shows the rest for that player: the arrow at full strength, the range and above / below words,
+    /// and the ground ring. Each player holds their own button; their half and their ring answer.
+    /// </summary>
+    public System.Func<bool> HudHeldA = () => false, HudHeldB = () => false;
+    public bool HudA { get; private set; }
+    public bool HudB { get; private set; }
     public Node2D PointerA { get; private set; }
     public Node2D PointerB { get; private set; }
     public Label PointerTextA { get; private set; }
@@ -93,13 +98,13 @@ public partial class DynamicSplitCamera : Node
 
     static (Node2D, Label) MakePointer(CanvasLayer layer, string name, Color c)
     {
-        var root = new Node2D { Name = name, Visible = false, Scale = Vector2.One * 1.5f };
+        var root = new Node2D { Name = name, Visible = false, Scale = Vector2.One * Constants.CoopPointerScale, Modulate = new Color(1f, 1f, 1f, Constants.CoopPointerAlpha) };
         var pts = new[] { new Vector2(22, 0), new Vector2(-12, -15), new Vector2(-5, 0), new Vector2(-12, 15) };   // chevron pointing +x
         root.AddChild(new Polygon2D { Polygon = pts, Color = c });
         root.AddChild(new Line2D { Points = new[] { pts[0], pts[1], pts[2], pts[3], pts[0] }, Width = 2.5f, DefaultColor = new Color(0.05f, 0.05f, 0.06f, 0.9f) });
         layer.AddChild(root);
         var l = new Label { Name = name + "Text", Visible = false, Size = new Vector2(140, 26), HorizontalAlignment = HorizontalAlignment.Center };
-        l.AddThemeFontSizeOverride("font_size", 17);
+        l.AddThemeFontSizeOverride("font_size", 15);
         l.AddThemeColorOverride("font_color", c);
         l.AddThemeColorOverride("font_outline_color", Colors.Black);
         l.AddThemeConstantOverride("outline_size", 5);
@@ -124,7 +129,7 @@ public partial class DynamicSplitCamera : Node
 
     void TickRing(Node3D ring, Vector3 self, Vector3 partner, bool on)
     {
-        ring.Visible = on;
+        ring.Visible = on;   // only while that player holds the HUD button
         if (!on) return;
         ring.GlobalPosition = self + Vector3.Up * 0.06f;
         var flat = new Vector3(partner.X - self.X, 0f, partner.Z - self.Z);
@@ -135,10 +140,14 @@ public partial class DynamicSplitCamera : Node
         arm.GetNode<Node3D>("Pip").Position = new Vector3(0f, 0f, -(1.35f + 2f * k));
     }
 
-    void TickPointer(Node2D arrow, Label text, Camera3D cam, Vector3 self, Vector3 partner, float yaw, Vector2 size, Vector2 dir, float side, string who, bool on)
+    void TickPointer(Node2D arrow, Label text, Camera3D cam, Vector3 self, Vector3 partner, float yaw, Vector2 size, Vector2 dir, float side, string who, bool on, bool hud)
     {
-        arrow.Visible = on; text.Visible = on && Cue == PartnerCue.ArrowWithRange;
+        arrow.Visible = on; text.Visible = on && hud;
         if (!on) return;
+        // Faint and small by default so it never blocks the view; full strength while the HUD button is held.
+        float wantA = hud ? Constants.CoopPointerAlphaHud : Constants.CoopPointerAlpha;
+        arrow.Modulate = arrow.Modulate with { A = Mathf.MoveToward(arrow.Modulate.A, wantA, 6f * (float)GetProcessDeltaTime()) };
+        if (arrow.Modulate.A <= 0f) arrow.Modulate = arrow.Modulate with { A = wantA };
         var from = cam.UnprojectPosition(self + Vector3.Up * 1f);
         var v = SplitCamState.ScreenDir(self, partner, yaw);
         arrow.Position = SplitCamState.PointerPos(from, v, size, dir, side, Constants.CoopPointerInset);
@@ -146,7 +155,7 @@ public partial class DynamicSplitCamera : Node
         if (text.Visible)
         {
             text.Text = SplitCamState.PointerText(who, self, partner);
-            text.Position = (arrow.Position - v * 46f - text.Size * 0.5f).Clamp(Vector2.Zero, size - text.Size);
+            text.Position = (arrow.Position - v * 46f - text.Size * 0.5f).Clamp(Vector2.Zero, (size - text.Size).Max(Vector2.Zero));
         }
     }
 
@@ -194,15 +203,15 @@ public partial class DynamicSplitCamera : Node
         var camForB = f.Split ? CamB : CamA;
         TagB.Position = (camForB.UnprojectPosition(b + Vector3.Up * 2.3f) - TagB.Size * 0.5f).Clamp(Vector2.Zero, size - TagB.Size);
         // Partner cue: only while split; while shared both players are already on the one screen.
-        bool arrows = f.Split && Cue != PartnerCue.Ring;
-        TickPointer(PointerA, PointerTextA, CamA, a, b, YawA, size, dir, -1f, "P2", arrows);
-        TickPointer(PointerB, PointerTextB, CamB, b, a, YawB, size, dir, +1f, "P1", arrows);
-        TickRing(RingA, a, b, f.Split && Cue == PartnerCue.Ring);
-        TickRing(RingB, b, a, f.Split && Cue == PartnerCue.Ring);
+        HudA = HudHeldA(); HudB = HudHeldB();
+        TickPointer(PointerA, PointerTextA, CamA, a, b, YawA, size, dir, -1f, "P2", f.Split, HudA);
+        TickPointer(PointerB, PointerTextB, CamB, b, a, YawB, size, dir, +1f, "P1", f.Split, HudB);
+        TickRing(RingA, a, b, f.Split && HudA);
+        TickRing(RingB, b, a, f.Split && HudB);
         Status.Visible = ShowStatus;
         if (ShowStatus)
             Status.Text = $"CO-OP PROTOTYPE   {(f.Split ? "SPLIT (" + f.Reason + ")" : "SHARED")}   apart {f.FlatDistance:0.0} m   height gap {f.HeightGap:0.0} m   render scale {scale:0.00}\n"
-                        + $"P1: WASD move, Space jump, Q/E turn, pad 1     P2: IJKL move, Enter jump, U/O turn, pad 2     F7 force split     F8 partner cue: {Cue}";
+                        + $"P1: WASD move, Space jump, Q/E turn, pad 1     P2: IJKL move, Enter jump, U/O turn, pad 2     hold H (P1) / N (P2) / touchpad: HUD     F7 force split";
     }
 
     public override void _ExitTree()

@@ -118,16 +118,24 @@ public partial class CoreLoopTest
         bool splitOn = rig.ViewB.RenderTargetUpdateMode == SubViewport.UpdateMode.Always && rig.Overlay.Visible
                        && Mathf.IsEqualApprox(GetViewport().Scaling3DScale, baseScale * Constants.CoopSplitRenderScale)
                        && Mathf.IsEqualApprox(rig.ViewB.Scaling3DScale, baseScale * Constants.CoopSplitRenderScale);
-        bool arrowsOn = rig.PointerA.Visible && rig.PointerB.Visible && !rig.PointerTextA.Visible && !rig.RingA.Visible;
-        rig.Cue = DynamicSplitCamera.PartnerCue.Ring;
-        await Frames(2);
-        bool ringOn = rig.RingA.Visible && rig.RingB.Visible && !rig.PointerA.Visible;
+        bool faint = rig.PointerA.Visible && rig.PointerB.Visible && !rig.PointerTextA.Visible && !rig.RingA.Visible
+                     && rig.PointerA.Scale.X < 1.01f && rig.PointerA.Modulate.A <= Constants.CoopPointerAlpha + 0.01f;
+        bool heldA = false;
+        rig.HudHeldA = () => heldA;
+        heldA = true;
+        await Frames(20);
+        bool hudShows = rig.PointerTextA.Visible && rig.RingA.Visible && rig.PointerA.Modulate.A > 0.8f
+                        && !rig.PointerTextB.Visible && !rig.RingB.Visible;   // only the player holding it
+        heldA = false;
+        await Frames(20);
+        bool hudHides = !rig.PointerTextA.Visible && !rig.RingA.Visible && rig.PointerA.Visible;
+        heldA = true;
         b.GlobalPosition = a.GlobalPosition + East(3f);
         await Frames(50);
         bool cueOffShared = !rig.RingA.Visible && !rig.PointerA.Visible && !rig.Last.Split;
-        Check(arrowsOn && ringOn && cueOffShared,
-            "coop while split each half shows a partner arrow (default) or a ground ring (option); while shared no cue shows",
-            $"arrowsOn={arrowsOn} ringOn={ringOn} cueOffShared={cueOffShared}", "coop");
+        Check(faint && hudShows && hudHides && cueOffShared,
+            "coop while split a small see-through arrow points to the partner; holding the HUD button adds range words and the ring for that player only; shared shows none",
+            $"faint={faint} (scale {rig.PointerA.Scale.X:0.00}) hudShows={hudShows} hudHides={hudHides} cueOffShared={cueOffShared}", "coop");
         rig.CamA.Current = false;
         rig.QueueFree(); a.QueueFree(); b.QueueFree();
         await Frames(2);
