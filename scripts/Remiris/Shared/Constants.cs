@@ -1137,4 +1137,15 @@ public static class Constants
     public const float CoopGuestXpRateHarsh = 0.4f;   // PROTOTYPE [GUESS]. The same on Harsh.
     public const float CoopKillXp = 4f;               // PROTOTYPE [GUESS]. Base soul XP for a foe the guest finishes (no kill XP exists in solo yet).
     public const float CoopAssistRange = 20f;         // PROTOTYPE [GUESS]. A guest this close when a foe falls gets half the kill share.
+    public const float CoopFoeHealthMult = 1.6f;      // PROTOTYPE [GUESS]. Foe health while two players are in (no level scaling; attack turns are already per player).
+    public const float CoopAssistHold = 0.25f;        // PROTOTYPE [GUESS]. Hold Use this long near your partner to start an assist (a tap stays pick-up).
+    public const float CoopSteadyHold = 0.6f;         // Moddz v0 [GUESS]. Total hold to Steady a staggered or grabbed partner.
+    public const float CoopSteadyRange = 1.5f;        // Moddz v0 [GUESS].
+    public const float CoopCoverRange = 2.0f;         // Moddz v0 [GUESS].
+    public const float CoopCoverTime = 2.0f;          // Moddz v0 [GUESS].
+    public const float CoopCoverRangedMult = 0.5f;    // Moddz v0 [GUESS]. Ranged damage the covered partner takes.
+    public const float CoopBoostRange = 1.2f;         // Moddz v0 [GUESS].
+    public const float CoopBoostWindow = 1.5f;        // Moddz v0 [GUESS].
+    public const float CoopBoostVelocity = 9.5f;      // PROTOTYPE [GUESS]. Upward speed of a boost (about a 2.4 m ledge).
+    public const float CoopLeaveHold = 1.0f;          // PROTOTYPE [GUESS]. Hold Start this long on pad 2 to leave.
 }

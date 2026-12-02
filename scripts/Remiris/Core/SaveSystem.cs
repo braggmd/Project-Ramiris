@@ -240,6 +240,7 @@ public static class SaveSystem
             SeedResolved = PlaythroughSeed.ResolvedJson(),
             SeedOverrides = string.Join(",", PlaythroughSeed.Overrides),
             SeedSource = PlaythroughSeed.Source,
+            SlotRecords = Remiris.Coop.GuestSaves.RecordsForSave(),   // v9 co-op: both players while a guest is in; null solo
         };
     }
 
@@ -288,6 +289,7 @@ public static class SaveSystem
         var img = thumb ?? GrabThumb();
         img.SavePng(ProjectSettings.GlobalizePath(ThumbPath(s.Slot)));
         Saves++;
+        Remiris.Coop.GuestSaves.WriteLive();   // v9 co-op: the guest's own file stays current
         Saved?.Invoke(s.Slot);
     }
 

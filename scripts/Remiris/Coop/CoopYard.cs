@@ -83,15 +83,18 @@ public partial class CoopYard : Node3D
     public static bool Pending;
     /// <summary>C1: the real player controller, once per seat. `--coop-standins` brings back the plain C0 bodies.</summary>
     public CharacterBody3D P1 { get; private set; }
-    public CharacterBody3D P2 { get; private set; }
+    public CharacterBody3D P2 => Session != null ? Session.P2 : _stand2;
+    CharacterBody3D _stand2;
+    /// <summary>C2: join / leave, assists, guest ledger, tougher foes. Null with --coop-standins.</summary>
+    public CoopSession Session { get; private set; }
     public Remiris.Player.PlayerController Real1 => P1 as Remiris.Player.PlayerController;
     public Remiris.Player.PlayerController Real2 => P2 as Remiris.Player.PlayerController;
     public bool StandIns { get; private set; }
-    public CoopSeatHud SeatHud { get; private set; }
+    public CoopSeatHud SeatHud => Session?.SeatHud;
     /// <summary>Seat 2 plays as a guest in this world: reduced XP, loot kept, no story (C3).</summary>
-    public GuestSession Guest { get; private set; }
-    public const string GuestSavePath = "user://coop/guest_local.json";
-    public DynamicSplitCamera Rig { get; private set; }
+    public GuestSession Guest => Session?.Guest;
+    public DynamicSplitCamera Rig => Session != null ? Session.Rig : _standRig;
+    DynamicSplitCamera _standRig;
     public bool ScriptedHudA, ScriptedHudB;
     Node3D _plaza;
     const float RoofSize = 6f;
@@ -120,31 +123,27 @@ public partial class CoopYard : Node3D
             var s1 = CoopStandIn.Make("CoopP1", CoopDevices.P1, new HumanRig.Look { Shirt = new Color("#8A5A2B"), Pants = new Color("#3A3028") });
             var s2 = CoopStandIn.Make("CoopP2", CoopDevices.P2, new HumanRig.Look { Shirt = new Color("#2E4A6B"), Pants = new Color("#2A2A30") });
             AddChild(s1); AddChild(s2);
-            P1 = s1; P2 = s2;
+            P1 = s1; _stand2 = s2;
+            P1.GlobalPosition = Spawn; s2.GlobalPosition = Spawn + new Vector3(2f, 0f, 0f);
+            _standRig = new DynamicSplitCamera { Name = "CoopCamera" };
+            AddChild(_standRig);
+            _standRig.Bind(P1, s2, 0f);
+            _standRig.HudHeldA = () => ScriptedHudA || CoopDevices.P1.Hud();
+            _standRig.HudHeldB = () => ScriptedHudB || CoopDevices.P2.Hud();
         }
         else
         {
             // Seat 1 is the plaza's own player, so everything the plaza wires to it still works. Seat 2 is a second copy
             // of the same scene with Seat = 1: its own pad, its own copy of the InputMap (CoopInput), same powers and moves.
-            CoopInput.Begin();
-            P1 = _plaza.GetNode<Remiris.Player.PlayerController>("Player");
-            var p2 = GD.Load<PackedScene>(PlayerScenePath).Instantiate<Remiris.Player.PlayerController>();
-            p2.Name = "Player2"; p2.Seat = 1;
-            AddChild(p2);
-            P2 = p2;
+            var p1 = _plaza.GetNode<Remiris.Player.PlayerController>("Player");
+            P1 = p1;
+            p1.GlobalPosition = Spawn;
+            p1.HelpVisible = false;
+            Session = CoopSession.Make(p1);
+            Session.ScriptedHudA = () => ScriptedHudA; Session.ScriptedHudB = () => ScriptedHudB;
+            AddChild(Session);
+            Session.JoinNow();   // the yard starts with both players in; pad 2 Start held 1 s (or F11) leaves, tap rejoins
         }
-        P1.GlobalPosition = Spawn; P2.GlobalPosition = Spawn + new Vector3(2f, 0f, 0f);
-        Rig = new DynamicSplitCamera { Name = "CoopCamera" };
-        AddChild(Rig);
-        Rig.Bind(P1, P2, 0f);
-        if (Real1 != null)
-        {
-            Real1.CoopYaw = () => Rig.YawA; Real2.CoopYaw = () => Rig.YawB; Real1.HelpVisible = false;
-            SeatHud = CoopSeatHud.Attach(this, Real1, Real2, Rig);   // seat 2's own vitals card and wheels
-            Guest = new GuestSession(Real2, GuestProfile.Read(GuestSavePath), Remiris.AI.StealthTuning.Mode.ToString());
-        }
-        Rig.HudHeldA = () => ScriptedHudA || (Real1?.CoopHudHeld ?? CoopDevices.P1.Hud());
-        Rig.HudHeldB = () => ScriptedHudB || (Real2?.CoopHudHeld ?? CoopDevices.P2.Hud());
         foreach (var arg in OS.GetCmdlineUserArgs())
             if (arg.StartsWith("--coop-shots=")) Shots(arg.Substring("--coop-shots=".Length));
     }
@@ -185,12 +184,7 @@ public partial class CoopYard : Node3D
 
     public const string PlayerScenePath = "res://scenes/player.tscn";
 
-    public override void _ExitTree()
-    {
-        if (StandIns) return;
-        if (Guest != null) { Guest.End(); Guest.Profile.Write(GuestSavePath); }
-        CoopInput.End();
-    }
+
 
     public override void _Process(double delta)
     {
@@ -200,12 +194,11 @@ public partial class CoopYard : Node3D
             Rig.Turn(s1.Devices.Turn() * Constants.CoopTurnSpeed * d, s2.Devices.Turn() * Constants.CoopTurnSpeed * d);
             s1.Yaw = Rig.YawA; s2.Yaw = Rig.YawB;
         }
-        else Rig.Turn(Real1.TakeCoopTurn() * Constants.CoopTurnSpeed, Real2.TakeCoopTurn() * Constants.CoopTurnSpeed);
     }
 
     public override void _UnhandledKeyInput(InputEvent e)
     {
         if (e is InputEventKey k && k.Pressed && !k.Echo && k.PhysicalKeycode == Key.F7)
-            Rig.ForcedReason = Rig.ForcedReason == null ? "F7 test" : null;
+            { if (Rig != null) Rig.ForcedReason = Rig.ForcedReason == null ? "F7 test" : null; }
     }
 }

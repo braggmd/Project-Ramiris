@@ -215,7 +215,7 @@ public partial class DynamicSplitCamera : Node
         Status.Visible = ShowStatus;
         if (ShowStatus)
             Status.Text = $"CO-OP PROTOTYPE   {(f.Split ? "SPLIT (" + f.Reason + ")" : "SHARED")}   apart {f.FlatDistance:0.0} m   height gap {f.HeightGap:0.0} m   render scale {scale:0.00}\n"
-                        + $"P1: WASD move, Space jump, mouse or right stick turn, pad 1     P2: IJKL move, Enter jump, U/O turn, pad 2     hold V (P1) / N (P2) / touchpad or Xbox Share: HUD     F7 force split";
+                        + $"P1: WASD move, Space jump, mouse or right stick turn, pad 1     P2: IJKL move, Enter jump, U/O turn, pad 2     hold V (P1) / N (P2) / touchpad or Xbox Share: HUD     F7 force split     pad 2 Start: join, hold to leave (F11)";
     }
 
     public override void _ExitTree()

@@ -20,6 +20,9 @@ public partial class PlayerController
     public float CoopTurn { get; private set; }
     public float TakeCoopTurn() { float t = CoopTurn; CoopTurn = 0f; return t; }
 
+    /// <summary>C2 Steady: a partner clears this player's stagger, stun or grab. No revive (there is no downed state).</summary>
+    public void Steadied() { StaggerT = 0f; ClearStun(); Grabbed = false; }
+
     /// <summary>The InputMap action this seat reads.</summary>
     string A(string action) => CoopInput.Act(Seat, action);
 

@@ -39,6 +39,15 @@ public partial class HealthComponent : Node
 
     public override void _Ready() => Current = MaxHealth;
 
+    /// <summary>v9 co-op: change the maximum and keep the same fraction left (foes toughen when a second player joins).</summary>
+    public void Rescale(float newMax)
+    {
+        if (newMax <= 0f) return;
+        float frac = MaxHealth > 0f ? Current / MaxHealth : 1f;
+        MaxHealth = newMax;
+        if (!IsDead) Current = Mathf.Max(0.01f, newMax * frac);
+    }
+
     /// <summary>When set, a true result swallows this hit. Used by the Aqua wall so a crossing attack is blocked once.</summary>
     public static System.Func<Node, Node, float, bool> Intercept;
 

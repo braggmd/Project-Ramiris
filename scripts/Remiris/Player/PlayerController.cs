@@ -498,6 +498,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             else if (Remiris.Debugging.TestRoomPanel.IsOpen) Remiris.Debugging.TestRoom.Live?.Panel?.Close();
             else if (InventoryOpen) ToggleInventory();
             else if (TuningStation.Active != null) TuningStation.Active.Exit();
+            else if (!IsSeat1) { }   // C2: seat 2's Start is join / leave (CoopSession), not a second pause menu
             else if (e.IsActionPressed(A(InputActions.ReleaseMouse)) && PauseUi != null && !pickerOpen) { if (Caster.IsCharging || Caster.ChargeBanked) Caster.CancelCharge(); PauseUi.Open(); }
             else if (!e.IsActionPressed(A(InputActions.ReleaseMouse))) { GetViewport().SetInputAsHandled(); return; }
             else Input.MouseMode = Input.MouseModeEnum.Visible;

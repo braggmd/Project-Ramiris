@@ -20,6 +20,7 @@ public partial class CoopSeatHud : CanvasLayer
     /// <summary>Which corner the card sits in: "TR", "BR" or "BL".</summary>
     public string Corner { get; private set; } = "TR";
     ProgressBar _hp, _st, _en;
+    readonly System.Collections.Generic.List<(Control c, Node home)> _moved = new();
     Label _hands;
 
     public static CoopSeatHud Attach(Node parent, PlayerController seat1, PlayerController seat2, DynamicSplitCamera rig)
@@ -38,7 +39,7 @@ public partial class CoopSeatHud : CanvasLayer
         AddChild(Wheels2);
         if (hud2 != null)
             foreach (Control c in new Control[] { hud2.Picker, hud2.Hotkeys, hud2.Inventory })
-                if (c != null) c.Reparent(Wheels2, false);
+                if (c != null) { _moved.Add((c, c.GetParent())); c.Reparent(Wheels2, false); }
 
         Card = new PanelContainer { Name = "Seat2Card", MouseFilter = Control.MouseFilterEnum.Ignore, CustomMinimumSize = new Vector2(230, 0) };
         var sb = new StyleBoxFlat { BgColor = new Color(0.05f, 0.06f, 0.08f, 0.62f), BorderColor = DynamicSplitCamera.ColB };
@@ -109,6 +110,11 @@ public partial class CoopSeatHud : CanvasLayer
 
     public override void _ExitTree()
     {
+        // hand seat 2's wheels back to its own HUD, so they live and die with seat 2
+        foreach (var (c, home) in _moved)
+            if (IsInstanceValid(c) && IsInstanceValid(home) && c.GetParent() != home) c.Reparent(home, false);
+        _moved.Clear();
+        if (Seat2 != null && IsInstanceValid(Seat2) && Seat2.Hud != null) Seat2.Hud.Visible = true;
         if (Seat1?.Hud != null && IsInstanceValid(Seat1.Hud)) { SetShift(Seat1.Hud.Picker, Vector2.Zero); SetShift(Seat1.Hud.Hotkeys, Vector2.Zero); }
     }
 }

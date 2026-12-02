@@ -67,6 +67,23 @@ public sealed class GuestSession
         Profile.Deeds.Append(SaveSchema.GuestPrefix + "witnessed." + flag);
     }
 
+    /// <summary>The guest's save as it would be if they left now. Does not close the session or change the profile.</summary>
+    public CharacterSave Snapshot()
+    {
+        var c = Profile.ExportUnchanged();
+        if (!Open) return c;
+        c.Xp += (int)Award;
+        if (GodotObject.IsInstanceValid(Guest) && Guest.Inventory != null) c.Loot = LootNow();
+        return c;
+    }
+
+    System.Collections.Generic.List<string> LootNow()
+    {
+        var inv = Guest.Inventory;
+        return inv.Items.Select(p => p.Item).Concat(new[] { inv.LeftHand, inv.RightHand, inv.EquippedMagazine })
+            .Where(i => i != null).Distinct().Select(i => i.Def.Id).ToList();   // a two-handed weapon sits in both hands once
+    }
+
     /// <summary>Closes the session: adds the XP and copies the loot. Safe to call twice.</summary>
     public CharacterSave End()
     {
@@ -77,13 +94,7 @@ public sealed class GuestSession
             Remiris.Skills.SoulProgress.WorldPaid -= OnWorldPaid;
             StoryFlags.FlagSet -= OnFlag;
             Profile.Xp += (int)Award;
-            if (GodotObject.IsInstanceValid(Guest) && Guest.Inventory != null)
-            {
-                var inv = Guest.Inventory;
-                var all = inv.Items.Select(p => p.Item).Concat(new[] { inv.LeftHand, inv.RightHand, inv.EquippedMagazine })
-                    .Where(i => i != null).Distinct();   // a two-handed weapon sits in both hands once
-                Profile.Loot.Items = all.Select(i => i.Def.Id).ToList();
-            }
+            if (GodotObject.IsInstanceValid(Guest) && Guest.Inventory != null) Profile.Loot.Items = LootNow();
         }
         return Profile.ExportUnchanged();
     }
