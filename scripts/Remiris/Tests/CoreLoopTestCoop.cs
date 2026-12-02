@@ -118,6 +118,7 @@ public partial class CoreLoopTest
         bool splitOn = rig.ViewB.RenderTargetUpdateMode == SubViewport.UpdateMode.Always && rig.Overlay.Visible
                        && Mathf.IsEqualApprox(GetViewport().Scaling3DScale, baseScale * Constants.CoopSplitRenderScale)
                        && Mathf.IsEqualApprox(rig.ViewB.Scaling3DScale, baseScale * Constants.CoopSplitRenderScale);
+        bool tagsHidden = !rig.TagA.Visible && !rig.TagB.Visible;
         bool faint = rig.PointerA.Visible && rig.PointerB.Visible && !rig.PointerTextA.Visible && !rig.RingA.Visible
                      && rig.PointerA.Scale.X < 1.01f && rig.PointerA.Modulate.A <= Constants.CoopPointerAlpha + 0.01f;
         bool heldA = false;
@@ -125,17 +126,21 @@ public partial class CoreLoopTest
         heldA = true;
         await Frames(20);
         bool hudShows = rig.PointerTextA.Visible && rig.RingA.Visible && rig.PointerA.Modulate.A > 0.8f
-                        && !rig.PointerTextB.Visible && !rig.RingB.Visible;   // only the player holding it
+                        && !rig.PointerTextB.Visible && !rig.RingB.Visible   // only the player holding it
+                        && rig.TagA.Visible && !rig.TagB.Visible;
         heldA = false;
         await Frames(20);
-        bool hudHides = !rig.PointerTextA.Visible && !rig.RingA.Visible && rig.PointerA.Visible;
+        bool hudHides = !rig.PointerTextA.Visible && !rig.RingA.Visible && rig.PointerA.Visible && !rig.TagA.Visible;
         heldA = true;
         b.GlobalPosition = a.GlobalPosition + East(3f);
         await Frames(50);
-        bool cueOffShared = !rig.RingA.Visible && !rig.PointerA.Visible && !rig.Last.Split;
-        Check(faint && hudShows && hudHides && cueOffShared,
-            "coop while split a small see-through arrow points to the partner; holding the HUD button adds range words and the ring for that player only; shared shows none",
-            $"faint={faint} (scale {rig.PointerA.Scale.X:0.00}) hudShows={hudShows} hudHides={hudHides} cueOffShared={cueOffShared}", "coop");
+        bool cueOffShared = !rig.RingA.Visible && !rig.PointerA.Visible && !rig.Last.Split && rig.TagA.Visible && rig.TagB.Visible;
+        heldA = false;
+        await Frames(2);
+        bool tagsOffShared = !rig.TagA.Visible && !rig.TagB.Visible;
+        Check(tagsHidden && tagsOffShared && faint && hudShows && hudHides && cueOffShared,
+            "coop while split a small see-through arrow points to the partner; holding the HUD button adds range words and the ring and P1/P2 tags for that player only; shared shows tags only while held",
+            $"tagsHidden={tagsHidden} tagsOffShared={tagsOffShared} faint={faint} (scale {rig.PointerA.Scale.X:0.00}) hudShows={hudShows} hudHides={hudHides} cueOffShared={cueOffShared}", "coop");
         rig.CamA.Current = false;
         rig.QueueFree(); a.QueueFree(); b.QueueFree();
         await Frames(2);

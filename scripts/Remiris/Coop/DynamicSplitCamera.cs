@@ -199,11 +199,15 @@ public partial class DynamicSplitCamera : Node
         _mat.SetShaderParameter("line_px", f.LineWidth);
 
         // P1 / P2 tags over each body, projected through the view that shows that body (Framer's tag rule).
+        // Oriid 12/02 14:33 ET: hidden unless the HUD button is held. Split: your own tag in your half. Shared: either
+        // player holding shows both, since both bodies are on the one screen.
+        HudA = HudHeldA(); HudB = HudHeldB();
+        TagA.Visible = f.Split ? HudA : HudA || HudB;
+        TagB.Visible = f.Split ? HudB : HudA || HudB;
         TagA.Position = (CamA.UnprojectPosition(a + Vector3.Up * 2.3f) - TagA.Size * 0.5f).Clamp(Vector2.Zero, size - TagA.Size);
         var camForB = f.Split ? CamB : CamA;
         TagB.Position = (camForB.UnprojectPosition(b + Vector3.Up * 2.3f) - TagB.Size * 0.5f).Clamp(Vector2.Zero, size - TagB.Size);
         // Partner cue: only while split; while shared both players are already on the one screen.
-        HudA = HudHeldA(); HudB = HudHeldB();
         TickPointer(PointerA, PointerTextA, CamA, a, b, YawA, size, dir, -1f, "P2", f.Split, HudA);
         TickPointer(PointerB, PointerTextB, CamB, b, a, YawB, size, dir, +1f, "P1", f.Split, HudB);
         TickRing(RingA, a, b, f.Split && HudA);
