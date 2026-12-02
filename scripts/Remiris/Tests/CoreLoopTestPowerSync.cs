@@ -215,7 +215,7 @@ public partial class CoreLoopTest
         Remiris.Story.Affinity.Reset();
         foe.Host.SetTimed(StatusIds.Dazzled, 1, 5f);
         PowerSync.Strike(P, foe, 20f);
-        float plain = PowerSync.LastBonus;
+        float syncPlain = PowerSync.LastBonus;
         bool fedBySync = Remiris.Story.Affinity.Points(Polarity.Luminous) == Constants.AffinityPerSync;
         Clean();
         int castsBefore = Remiris.Story.Affinity.Points(Polarity.Thermal);
@@ -229,7 +229,7 @@ public partial class CoreLoopTest
         foe.Host.SetTimed(StatusIds.Dazzled, 1, 5f);
         PowerSync.Strike(P, foe, 20f);
         DebugSettings.UnlimitedPowers = true;
-        bool stronger = Mathf.IsEqualApprox(PowerSync.LastBonus, plain * (1f + Constants.AffinitySyncBonusPerRank), 0.05f)
+        bool stronger = Mathf.IsEqualApprox(PowerSync.LastBonus, syncPlain * (1f + Constants.AffinitySyncBonusPerRank), 0.05f)
                         && Mathf.IsEqualApprox(P.Energy.Energy - e0, Constants.SyncStrikeRefund + Constants.AffinityRefundPerRank, 0.5f);
         var (crowned, _) = Remiris.Story.Affinity.Crown(P);
         bool leans = crowned == "Dawnlight" && Remiris.Story.StoryJournal.Build("3").Contains("Affinity") && Remiris.Story.StoryJournal.Build("3").Contains("Dawnlight I");
@@ -238,7 +238,7 @@ public partial class CoreLoopTest
         bool saved = Remiris.Story.Affinity.Points(Polarity.Luminous) == ptsKept && ptsKept > 0;
         Check(fedBySync && fedByCast && rankUp && stronger && leans && saved,
             "affinity each power's affinity grows with casts and sync strikes, a rank makes its sync strike hit harder and hand back more energy, a crown feeds the power the player leans on, the journal shows it, and it survives a save",
-            $"sync feeds={fedBySync} cast feeds={fedByCast} rank={rankUp} stronger={stronger} (bonus {plain:0.0} -> {PowerSync.LastBonus:0.0}) leans={leans} ({crowned}) saved={saved}", "powersync");
+            $"sync feeds={fedBySync} cast feeds={fedByCast} rank={rankUp} stronger={stronger} (bonus {syncPlain:0.0} -> {PowerSync.LastBonus:0.0}) leans={leans} ({crowned}) saved={saved}", "powersync");
         Remiris.Story.Affinity.Reset();
         Clean();
 

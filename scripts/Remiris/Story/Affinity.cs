@@ -19,8 +19,13 @@ public static class Affinity
 
     public static string Name(Polarity p) => p switch
     {
-        Polarity.Thermal => "Pyre", Polarity.Kinetic => "Hoarfrost", Polarity.Electrostatic => "Volt", Polarity.Luminous => "Dawnlight",
-        Polarity.Gravitational => "Draw", Polarity.Resonant => "Thrum", _ => "Aqua",
+        Polarity.Thermal => "Pyre",
+        Polarity.Kinetic => "Hoarfrost",
+        Polarity.Electrostatic => "Volt",
+        Polarity.Luminous => "Dawnlight",
+        Polarity.Gravitational => "Draw",
+        Polarity.Resonant => "Thrum",
+        _ => "Aqua",
     };
     static string Key(Polarity p) => "aff." + Name(p).ToLowerInvariant();
 
