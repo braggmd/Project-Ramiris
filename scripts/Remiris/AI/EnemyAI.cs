@@ -541,7 +541,9 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     public bool Blind;
     bool _frozenByDirector;
 
-    float SpeedFactor => (Host.Has(StatusIds.Chilled) ? 0.7f : 1f) * Host.SlowMultiplier * Remiris.World.Ground.EnemySpeedAt(GlobalPosition);   // v6 mud / Black Ice
+    /// <summary>Campaign boss phases raise this (1 = normal).</summary>
+    public float BossSpeed = 1f;
+    float SpeedFactor => BossSpeed * (Host.Has(StatusIds.Chilled) ? 0.7f : 1f) * Host.SlowMultiplier * Remiris.World.Ground.EnemySpeedAt(GlobalPosition);   // v6 mud / Black Ice
 
     // ------------------------------------------------------------------ brain
     public override void _PhysicsProcess(double delta)
@@ -1020,6 +1022,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     void UpdateLook()
     {
         UpdatePose();
+        FeelTick((float)GetPhysicsProcessDeltaTime());
         var c = State switch
         {
             AiState.Chase or AiState.Circle or AiState.Approach => new Color(1f, 0.2f, 0.2f, 0.16f),

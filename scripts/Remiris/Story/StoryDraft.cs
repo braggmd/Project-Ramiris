@@ -74,7 +74,7 @@ public static class StoryDraft
         ["3.priest.bram"] = new("Bram Ostrow", "Bram Ostrow has been digging under Warrenrow toward the core. His diggers carry blades."),
         ["3.priest_down"] = new("Priest Down", "Another face on the Cult wall gets a line through it."),
         ["3.priest_spared"] = new("Priest Spared", "You let the priest crawl away. The Archon will find a use for that one."),
-        ["3.trial"] = new("King's Trial", "Run the gold rings before the light dies. The Trial only opens for someone who keeps moving."),
+        ["3.trial"] = new("King's Trial", "The door opens onto a drop and a line of old stones hanging in the air. Touch every gold ring and reach the crown before the light dies. Fall and you start again from the last ring."),
         ["3.trial_done"] = new("King's Trial", "A crown mark burns into the stone behind you. One more seal on the old King's record."),
         ["3.trial_fail"] = new("King's Trial", "The light dies. The door stays shut until you try again."),
         ["3.grammar"] = new("Field Grammar", "The fragment unfolds into a line of rules you can almost read. Your Remiris sits steadier for it."),
@@ -96,8 +96,22 @@ public static class StoryDraft
         ["end.temp"] = new("The Unstable Seal", "The seal closes, but priests still live and their rites still pull at it. The city has years, maybe less. Someone will have to finish this."),
         ["end.bad"] = new("The Celestial Wins", "The light comes down. The core opens. The city does not wake the next day."),
         ["epilogue"] = new("Epilogue", "The houses argue for a month over who should hold the city. In the end they ask you to choose a council. The Ring rebuilds its bunks with real roofs."),
+        ["upgrade.pick"] = new("Something Settles", "What you learned stays with you. Choose what it becomes."),
         ["retry.down"] = new("You Went Down", "Someone drags you clear and pours water on your face. Get up and try again."),
         ["credits"] = new("Project Ramiris", "Thank you for playing this draft build. Story text marked [DRAFT - Claude] is a stand-in for Oriid and Luna's writing."),
+    };
+
+    /// <summary>Boss barks at phase 2 and phase 3 (shown as a subtitle over the fight). DRAFT.</summary>
+    public static readonly Dictionary<string, (string, string)> Barks = new()
+    {
+        ["warden"] = ("The Warden plants its spear and howls. The pack answers.", "The Warden drops to all fours and charges."),
+        ["veyl"] = ("Veyl: \"Carry the jars, children. Carry them.\"", "Veyl smashes a jar at her feet. Thralls crawl out of the smoke."),
+        ["orrin"] = ("Orrin: \"I know what you told the Guard. Every word.\"", "Orrin: \"Confess, then. Out loud.\""),
+        ["maud"] = ("Maud tears a page from her book. Two Thralls wake.", "Maud: \"The rite is finished. You are only late.\""),
+        ["ilse"] = ("Ilse: \"Three houses owe me. Guards!\"", "Ilse throws her rings aside and draws a knife."),
+        ["bram"] = ("Bram: \"Dig! Dig faster!\"", "Bram swings his pick at the floor. The ground shakes."),
+        ["merrick"] = ("Merrick: \"Hold the line. Spend the dead first.\"", "Merrick tosses his helmet away and comes for you himself."),
+        ["cassius"] = ("Cassius: \"It is listening now. Can you feel it?\"", "Cassius bares the scars on his neck. The moon light bends toward him."),
     };
 
     public static Card Get(string key) => Cards.TryGetValue(key, out var c) ? c : new Card(key, "(missing draft text: " + key + ")");

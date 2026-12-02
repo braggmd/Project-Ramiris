@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using Remiris.AI;
+using Remiris.Characters;
 using Remiris.Core;
 using Remiris.Player;
 using Remiris.Shared;
@@ -28,6 +29,8 @@ public partial class Campaign : Node3D
 
     public static Campaign Instance { get; private set; }
     public static string PendingChapter;
+    /// <summary>--trial=N: open the Act 3 board and go straight into King's Trial N (0-6).</summary>
+    public static int PendingTrial = -1;
     public string Chapter { get; private set; } = "";
     public string Objective { get; private set; } = "";
     public string Ending { get; private set; } = "";
@@ -37,6 +40,8 @@ public partial class Campaign : Node3D
     public float DefendGate { get; private set; }
     public readonly List<EnemyAI> Enemies = new();
     public StoryUi Ui { get; private set; }
+    public StoryJournal Journal { get; private set; }
+    public readonly List<Node3D> Speakers = new();
 
     PlayerController _kid;
     Node _root;
@@ -82,7 +87,9 @@ public partial class Campaign : Node3D
     {
         Ui = new StoryUi();
         AddChild(Ui);
-        if (_kid != null) _kid.DeathOverride = OnKidDied;
+        Journal = new StoryJournal { Owner = this };
+        AddChild(Journal);
+        if (_kid != null) { _kid.DeathOverride = OnKidDied; Upgrades.Apply(_kid); }
     }
 
     bool OnKidDied()
@@ -109,6 +116,7 @@ public partial class Campaign : Node3D
             StoryFlags.Set(FlagChapter + Chapter);
             Autosave();
             await Play(Chapter, g);
+            ClearSpeakers();
         }
         if (Alive(g)) Finished = true;
     }
@@ -155,7 +163,8 @@ public partial class Campaign : Node3D
     {
         SetChild(true);
         Place(Center + new Vector3(2f, 0f, 30f));
-        await Card(g, "1.1." + Household());
+        var (who, look) = HouseholdSpeaker();
+        await Talk(g, who, "1.1." + Household(), Center + new Vector3(4f, 0f, 26f), look);
         await Card(g, "1.1.objective");
         var drops = new[] { GatePoint("Sign_Citadel", 9f), GatePoint("Sign_Crown", 9f), GatePoint("Sign_Dustveil", 9f) };
         await Collect(g, drops, "Errands: deliver the parcels", new Color("#F2C26B"));
@@ -179,7 +188,7 @@ public partial class Campaign : Node3D
             Spawn("thrall", Center + new Vector3(8f, 0, -6f)), Spawn("thrall", Center + new Vector3(-8f, 0, -6f)),
             Spawn("thrall", Center + new Vector3(0f, 0, -10f)),
         });
-        await Card(g, "1.2.done");
+        await Talk(g, "Ring sergeant", "1.2.done", _kid.GlobalPosition + new Vector3(3f, 0f, 3f), new HumanRig.Look { Shirt = new Color("#2E4A6B"), Pants = new Color("#2A2A30") });
     }
 
     async Task Act1Cascade(int g)
@@ -192,7 +201,7 @@ public partial class Campaign : Node3D
         if (!Alive(g)) return;
         await Fight(g, "The Second Cascade: bring down the Warden", () => new[]
         {
-            Boss("thrall_warden", Ring(0.5f, 14f), "Warden", 1f), Spawn("thrall_pack", Ring(0.9f, 16f)), Spawn("thrall_pack", Ring(0.1f, 16f)),
+            Boss("thrall_warden", Ring(0.5f, 14f), "Warden", 1f, "warden"), Spawn("thrall_pack", Ring(0.9f, 16f)), Spawn("thrall_pack", Ring(0.1f, 16f)),
         });
         await Card(g, "1.3.done");
     }
@@ -200,12 +209,16 @@ public partial class Campaign : Node3D
     async Task Act2Crane(int g)
     {
         SetChild(false);
-        await Card(g, "2.1.intro");
+        await Talk(g, "Dockhand", "2.1.intro", Center + new Vector3(4f, 0f, 26f), new HumanRig.Look { Shirt = new Color("#6B5A3A"), Pants = new Color("#3A3A3A") });
         await Card(g, "2.1.objective");
-        var gate = GatePoint("Sign_Veinworks", 6f);
-        await Reach(g, gate + (Center - gate).Normalized() * 10f, 4f, "Smoke on the Crane Line: go to the Veinworks gate", new Color("#E05050"));
-        await PriestFight(g, "veyl", gate, allowSpare: false);
+        var a = GoTo("crane_yard");
+        await Fight(g, "Smoke on the Crane Line: clear the yard", () => new[]
+        {
+            Spawn("cultist", a.W(new Vector3(-8f, 0.05f, 4f))), Spawn("cultist", a.W(new Vector3(8f, 0.05f, 2f))), Spawn("thrall", a.W(new Vector3(0f, 0.05f, -4f))),
+        });
+        await PriestFight(g, "veyl", a.W(a.Goal), allowSpare: false);
         await Card(g, "2.1.priest_down");
+        GoHome();
     }
 
     async Task Act2Assault(int g)
@@ -213,21 +226,28 @@ public partial class Campaign : Node3D
         SetChild(false);
         await Card(g, "2.2.intro");
         await Card(g, "2.2.objective");
-        var gate = GatePoint("Sign_Citadel", 6f);
+        var a = GoTo("citadel_gate", Mathf.Pi);
         while (Alive(g))
         {
-            bool held = await Defend(g, gate, "The Assault: hold the Citadel gate");
+            bool held = await Defend(g, a.W(a.Goal), a.W(a.EnemyGate), "The Assault: hold the Citadel gate");
             if (held || !Alive(g)) break;
             await Card(g, "2.2.fail");
         }
         await Card(g, "2.2.done");
+        GoHome();
     }
 
     async Task Act3Board(int g)
     {
         SetChild(false);
-        if (!StoryFlags.Has("campaign.board.seen")) { await Card(g, "3.intro"); StoryFlags.Set("campaign.board.seen"); }
+        if (!StoryFlags.Has("campaign.board.seen"))
+        {
+            GoHome();
+            await Talk(g, "Guard archivist", "3.intro", Center + new Vector3(4f, 0f, 26f), new HumanRig.Look { Shirt = new Color("#4A3A5A"), Pants = new Color("#2A2A30"), Hair = new Color("#C8C8C8") });
+            StoryFlags.Set("campaign.board.seen");
+        }
         await Card(g, "3.board");
+        if (PendingTrial >= 0) { int t0 = PendingTrial; PendingTrial = -1; await Trial(g, t0); }
         var hunts = new (string id, string sign)[] { ("orrin", "Sign_Dustveil"), ("maud", "Sign_Warrenrow"), ("ilse", "Sign_Crown"), ("bram", "Sign_Processional") };
         var bell = GatePoint("Sign_Citadel", 14f);
         while (Alive(g))
@@ -267,12 +287,20 @@ public partial class Campaign : Node3D
                     _kid.Post($"Field Grammar {GrammarPct()}%");
                     Remiris.Audio.AudioHooks.Play("pickup");
                     if (GrammarPct() == 10) await Card(g, "3.grammar");
+                    if (GrammarPct() % 30 == 0) await PickUpgrade(g);
                     break;
-                case "trial": await Trial(g, hit.idx); break;
+                case "trial":
+                    bool had = StoryFlags.Has(FlagTrial + hit.idx);
+                    await Trial(g, hit.idx);
+                    if (!had && StoryFlags.Has(FlagTrial + hit.idx)) await PickUpgrade(g);
+                    break;
                 case "hunt":
                     var (id, sign) = hunts[hit.idx];
                     await Card(g, "3.priest." + id);
-                    await PriestFight(g, id, GatePoint(sign, 4f), allowSpare: true);
+                    string where = id switch { "orrin" => "cistern", "bram" => "cistern", "maud" => "crane_yard", _ => "" };
+                    var back = _kid.GlobalPosition;
+                    if (where == "") await PriestFight(g, id, GatePoint(sign, 4f), allowSpare: true);
+                    else { var ar = GoTo(where); await PriestFight(g, id, ar.W(ar.Goal), allowSpare: true); Place(back + new Vector3(0, 0, 2f)); }
                     break;
                 case "bell":
                     int pick = await Card(g, "3.lever", "Ring it (start Act 4)", "Not yet");
@@ -295,11 +323,12 @@ public partial class Campaign : Node3D
             await Card(g, "4.spared_die");
         }
         await Card(g, "4.objective");
+        var a = GoTo("citadel_gate", Mathf.Pi);
         await Fight(g, "The Seal Clock: break Wade Merrick's line", () =>
         {
-            var list = new List<EnemyAI> { Boss("thrall_hulk", Ring(0.2f, 12f), "Wade Merrick", Constants.CampaignMerrickHealthMult) };
-            for (int i = 0; i < 3; i++) list.Add(Spawn("cultist", Ring(1f + i * 1.9f, 16f)));
-            for (int i = 0; i < 2; i++) list.Add(Spawn("beast", Ring(2.5f + i * 2.1f, 18f)));
+            var list = new List<EnemyAI> { Boss("thrall_hulk", a.W(new Vector3(0f, 0.05f, 18f)), "Wade Merrick", Constants.CampaignMerrickHealthMult, "merrick") };
+            for (int i = 0; i < 3; i++) list.Add(Spawn("cultist", a.W(new Vector3(-8f + i * 8f, 0.05f, 10f))));
+            for (int i = 0; i < 2; i++) list.Add(Spawn("beast", a.W(new Vector3(-6f + i * 12f, 0.05f, 22f))));
             return list.ToArray();
         });
         StoryFlags.Set("campaign.merrick.down");
@@ -311,7 +340,8 @@ public partial class Campaign : Node3D
         SetChild(false);
         await Card(g, "5.intro");
         await Card(g, "5.objective");
-        await PriestFight(g, "cassius", Center + new Vector3(0, DaisTop, -3f), allowSpare: false);
+        var a = GoTo("core");
+        await PriestFight(g, "cassius", a.W(a.Goal), allowSpare: false);
     }
 
     async Task EndingCards(int g)
@@ -442,24 +472,24 @@ public partial class Campaign : Node3D
     }
 
     /// <summary>Beasts walk at the gate; each one that touches it chips the gate. True if the gate held.</summary>
-    async Task<bool> Defend(int g, Vector3 gate, string objective)
+    async Task<bool> Defend(int g, Vector3 gate, Vector3 source, string objective)
     {
         ClearEnemies(); ClearMarkers();
         Marker(gate, new Color("#FFFFFF"), "Citadel gate");
         DefendGate = 100f; _gatePos = gate;
         Fighting = true; _died = false;
         float t = 0f, next = 0f; int n = 0; bool held = true;
-        var outward = (gate - Center).Normalized();
+        var outward = (gate - source).Normalized();
         var right = outward.Cross(Vector3.Up);
         while (Alive(g) && t < Constants.CampaignDefendSeconds)
         {
             if (_skip) { _skip = false; break; }
-            if (_died) { _died = false; _kid.RespawnAt(gate - outward * 4f + Vector3.Up * 0.05f, 0f); }
+            if (_died) { _died = false; _kid.RespawnAt(gate + (source - gate).Normalized() * 4f + Vector3.Up * 0.05f, Mathf.Pi); }
             float d = (float)GetProcessDeltaTime();
             t += d; next -= d;
             if (next <= 0f && Enemies.Count(e => IsInstanceValid(e) && !e.Health.IsDead) < Constants.CampaignWaveCap)
             {
-                var from = Center - outward * 30f + right * ((n % 5) - 2) * 4f;
+                var from = source + right * ((n % 5) - 2) * 2.5f;
                 var e = Spawn(n % 4 == 3 ? "cultist" : "beast", from);
                 if (n % 4 != 3) { e.Tag = "gate"; Callable.From(() => { if (IsInstanceValid(e)) e.DebugGoTo(gate); }).CallDeferred(); }
                 n++; next = Constants.CampaignWaveEvery;
@@ -482,7 +512,7 @@ public partial class Campaign : Node3D
         while (Alive(g))
         {
             ClearEnemies();
-            var boss = Boss("cultist", at, p.Name, id == "cassius" ? Constants.CampaignCassiusHealthMult : Constants.CampaignPriestHealthMult);
+            var boss = Boss("cultist", at, p.Name, id == "cassius" ? Constants.CampaignCassiusHealthMult : Constants.CampaignPriestHealthMult, id);
             for (int i = 0; i < (id == "cassius" ? 3 : 2); i++) Spawn(i == 2 ? "beast" : "cultist", at + new Vector3(i * 3f - 1.5f, 0f, 2.5f));
             Fighting = true; _died = false;
             bool spareOffered = false;
@@ -512,28 +542,120 @@ public partial class Campaign : Node3D
     async Task Trial(int g, int i)
     {
         await Card(g, "3.trial");
-        var course = TrialCourse(i);
+        var back = _kid.GlobalPosition;
+        var a = Arena.Trial(_root, i);
+        _kid.RespawnAt(a.W(a.Spawn) + Vector3.Up * 0.05f, 0f);
+        var course = a.Points.Select(a.W).ToArray();
         float limit = Constants.CampaignTrialSeconds;
-        float t = 0f; int idx = 0;
+        float t = 0f; int idx = 0; int falls = 0;
+        var lastSafe = a.W(a.Spawn);
         ClearMarkers();
-        var ring = Marker(course[0], new Color("#F2C94C"), "1");
+        var ring = TrialRing(course[0], 1);
         while (Alive(g) && idx < course.Length && t < limit)
         {
             if (_skip) { _skip = false; idx = course.Length; break; }
             t += (float)GetProcessDeltaTime();
-            if (Flat(course[idx] - _kid.GlobalPosition) < 2.4f)
+            if (_kid.GlobalPosition.Y < a.W(a.Spawn).Y - 4f)
+            {   // fell: back to the last ring you touched, the clock keeps running
+                falls++;
+                _kid.RespawnAt(lastSafe + Vector3.Up * 0.05f, 0f);
+            }
+            if ((course[idx] - _kid.GlobalPosition - Vector3.Up * 0.9f).Length() < Constants.CampaignTrialRingRadius)
             {
+                lastSafe = course[idx] - Vector3.Up * 1.2f;
                 idx++;
                 Remiris.Audio.AudioHooks.Play("pickup");
                 ring.QueueFree(); _markers.Remove(ring);
-                if (idx < course.Length) ring = Marker(course[idx], new Color("#F2C94C"), (idx + 1).ToString());
+                if (idx < course.Length) ring = TrialRing(course[idx], idx + 1);
             }
             Objective = $"{StoryDraft.Trials[i]}: ring {Mathf.Min(idx + 1, course.Length)}/{course.Length} · {Mathf.Max(0f, limit - t):0.0} s";
             await Frame();
         }
         ClearMarkers();
-        if (idx >= course.Length) { StoryFlags.Set(FlagTrial + i); await Card(g, "3.trial_done"); }
+        if (idx >= course.Length) { StoryFlags.Set(FlagTrial + i); Remiris.Audio.AudioHooks.Play("objective_done"); await Card(g, "3.trial_done"); }
         else await Card(g, "3.trial_fail");
+        Place(back + new Vector3(0, 0, 2f));
+    }
+
+    /// <summary>A gold hoop standing in the air (trials).</summary>
+    Node3D TrialRing(Vector3 at, int n)
+    {
+        var m = new Node3D { Name = "TrialRing" };
+        AddChild(m);
+        m.GlobalPosition = at;
+        var mat = new StandardMaterial3D { AlbedoColor = new Color("#F2C94C"), EmissionEnabled = true, Emission = new Color("#F2C94C"), EmissionEnergyMultiplier = 2f };
+        m.AddChild(new MeshInstance3D { Mesh = new TorusMesh { InnerRadius = 0.85f, OuterRadius = 1.05f }, MaterialOverride = mat, RotationDegrees = new Vector3(90, 0, 0) });
+        m.AddChild(new OmniLight3D { LightColor = new Color("#F2C94C"), LightEnergy = 1.5f, OmniRange = 5f });
+        m.AddChild(new Label3D { Text = n.ToString(), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 48, PixelSize = 0.006f, OutlineSize = 8, Position = new Vector3(0, 1.4f, 0) });
+        _markers.Add(m);
+        return m;
+    }
+
+    /// <summary>Pick one of two upgrades (a card with two options).</summary>
+    async Task PickUpgrade(int g)
+    {
+        var offer = Upgrades.Offer();
+        if (offer.Length == 0) return;
+        int pick = await Card(g, "upgrade.pick", offer.Select(o => $"{o.Name} (rank {Upgrades.Rank(o.Id) + 1}): {o.Text}").ToArray());
+        if (pick >= 0 && pick < offer.Length) Upgrades.Take(offer[pick].Id, _kid);
+    }
+
+    (string, HumanRig.Look) HouseholdSpeaker() => Household() switch
+    {
+        "household.brin" => ("Brin Calder", new HumanRig.Look { Shirt = new Color("#2E4A6B"), Pants = new Color("#2A2A30"), Hair = new Color("#5A3A22") }),
+        "household.pell" => ("Pell's clerk", new HumanRig.Look { Shirt = new Color("#6B2E4A"), Pants = new Color("#30282A"), Hair = new Color("#1A1A1A") }),
+        "household.rook" => ("Rook Vane", new HumanRig.Look { Shirt = new Color("#3A3A2A"), Pants = new Color("#1E1E1E"), Hair = new Color("#2A2A2A") }),
+        "path_nomad" => ("Tovik Reed", new HumanRig.Look { Shirt = new Color("#5A4A30"), Pants = new Color("#3A3020"), Hair = new Color("#8A7A60") }),
+        _ => ("Shelter warden", new HumanRig.Look { Shirt = new Color("#6A6A60"), Pants = new Color("#3A3A3A"), Hair = new Color("#9A9A9A") }),
+    };
+
+    /// <summary>A speaker stands in the world; walk up and press E to hear them (the card). They stay until the chapter ends.</summary>
+    async Task Talk(int g, string who, string cardKey, Vector3 at, HumanRig.Look look)
+    {
+        if (!Alive(g)) return;
+        var npc = new Node3D { Name = "Speaker" };
+        AddChild(npc);
+        if (Flat(at - _kid.GlobalPosition) > 12f)
+        {   // a speaker far off is easy to miss: they come to you instead
+            var fwd = -_kid.GlobalBasis.Z; fwd.Y = 0f;
+            at = _kid.GlobalPosition + (fwd.LengthSquared() > 0.01f ? fwd.Normalized() : Vector3.Forward) * 4f;
+        }
+        npc.GlobalPosition = Clear(at);
+        var to = _kid.GlobalPosition - npc.GlobalPosition; to.Y = 0f;
+        if (to.LengthSquared() > 0.01f) npc.LookAt(npc.GlobalPosition + to, Vector3.Up);   // the rig faces -Z: turn it to the player
+        HumanRig.MakeNpc(npc, 1.76f, look);
+        npc.AddChild(new Label3D
+        {
+            Text = who,
+            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+            FontSize = 36,
+            PixelSize = 0.004f,
+            OutlineSize = 8,
+            Position = new Vector3(0, 2.15f, 0),
+            Modulate = new Color(0.95f, 0.95f, 1f),
+        });
+        var bang = new Label3D { Text = "...", Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 64, PixelSize = 0.004f, OutlineSize = 10, Position = new Vector3(0, 2.45f, 0), Modulate = new Color(1f, 0.85f, 0.4f) };
+        npc.AddChild(bang);
+        Speakers.Add(npc);
+        Objective = $"Talk to {who}";
+        while (Alive(g))
+        {
+            if (_skip) { _skip = false; break; }
+            bool near = Flat(npc.GlobalPosition - _kid.GlobalPosition) < 2.6f;
+            Ui.Prompt = near ? $"[E] Talk to {who}" : "";
+            if (near && Input.IsActionJustPressed(InputActions.Use)) break;
+            await Frame();
+        }
+        Ui.Prompt = "";
+        if (IsInstanceValid(bang)) bang.QueueFree();
+        Objective = "";
+        await Card(g, cardKey);
+    }
+
+    void ClearSpeakers()
+    {
+        foreach (var n in Speakers) if (IsInstanceValid(n)) n.QueueFree();
+        Speakers.Clear();
     }
 
     async Task Retry(int g, Vector3 at)
@@ -594,6 +716,24 @@ public partial class Campaign : Node3D
         return p;
     }
 
+    /// <summary>Travel to a code-built arena (a short fade card is the "journey").</summary>
+    public Arena GoTo(string kind, float yaw = 0f)
+    {
+        var a = Arena.Get(_root, kind);
+        if (_kid != null && IsInstanceValid(_kid)) _kid.RespawnAt(a.W(a.Spawn) + Vector3.Up * 0.05f, yaw);
+        Location = Arena.Title(kind);
+        _kid?.Post(Location);
+        return a;
+    }
+
+    public void GoHome()
+    {
+        Location = "Lumen Ring";
+        Place(Center + new Vector3(2f, 0f, 30f));
+    }
+
+    public string Location { get; private set; } = "Lumen Ring";
+
     void Place(Vector3 feet) { if (_kid != null && IsInstanceValid(_kid)) _kid.RespawnAt(feet + Vector3.Up * 0.05f, 0f); }
 
     void SetChild(bool on)
@@ -625,9 +765,11 @@ public partial class Campaign : Node3D
         return e;
     }
 
-    EnemyAI Boss(string def, Vector3 at, string name, float healthMult)
+    /// <summary>A named boss: more health, a look of its own, a health bar and two phases (barks, speed, reinforcements).</summary>
+    EnemyAI Boss(string def, Vector3 at, string name, float healthMult, string key)
     {
         var e = Spawn(def, at);
+        var d = EnemyDefs.Get(def);
         e.AddChild(new Label3D
         {
             Text = name,
@@ -635,20 +777,90 @@ public partial class Campaign : Node3D
             FontSize = 44,
             PixelSize = 0.004f,
             OutlineSize = 10,
-            Position = new Vector3(0, EnemyDefs.Get(def).Height + 0.7f, 0),
+            Position = new Vector3(0, d.Height * BossScale(key) + 0.8f, 0),
             Modulate = new Color(1f, 0.75f, 0.6f),
         });
+        Dress(e, key, d.Height);
         Callable.From(() =>
         {
             if (!IsInstanceValid(e)) return;
             e.Health.MaxHealth *= healthMult;
             e.Health.Heal(e.Health.MaxHealth);
         }).CallDeferred();
+        Bosses.Add(new BossState { Enemy = e, Key = key, Name = name });
         return e;
+    }
+
+    public sealed class BossState { public EnemyAI Enemy; public string Key, Name; public int Phase; }
+    public readonly List<BossState> Bosses = new();
+
+    static float BossScale(string key) => key switch { "cassius" => 1.08f, "merrick" => 1.15f, "warden" => 1.1f, _ => 1f };
+
+    /// <summary>Boss looks from primitives (placeholders until real models): Cassius's scarlet eyes (canon) and dark mantle,
+    /// Merrick's plates and banner pole, a coloured hood per priest, a spiked crown on the Warden.</summary>
+    static void Dress(EnemyAI e, string key, float h)
+    {
+        float sc = BossScale(key);
+        foreach (var c in e.GetChildren())
+            if (c is Node3D n && n is not (Label3D or Light3D or CollisionShape3D) && !n.Name.ToString().StartsWith("Feel")) n.Scale *= sc;
+        StandardMaterial3D M(string hex, float emit = 0f) => new() { AlbedoColor = new Color(hex), EmissionEnabled = emit > 0f, Emission = new Color(hex), EmissionEnergyMultiplier = emit };
+        void Add(Mesh mesh, Material mat, Vector3 pos, Vector3 rot = default) => e.AddChild(new MeshInstance3D { Mesh = mesh, MaterialOverride = mat, Position = pos, Rotation = rot });
+        float top = h * sc;
+        switch (key)
+        {
+            case "cassius":
+                Add(new SphereMesh { Radius = 0.035f, Height = 0.07f }, M("#FF2020", 4f), new Vector3(-0.06f, top - 0.2f, -0.17f));
+                Add(new SphereMesh { Radius = 0.035f, Height = 0.07f }, M("#FF2020", 4f), new Vector3(0.06f, top - 0.2f, -0.17f));
+                Add(new CylinderMesh { TopRadius = 0.25f, BottomRadius = 0.55f, Height = top * 0.7f }, M("#1A1016"), new Vector3(0, top * 0.4f, 0.08f));
+                e.AddChild(new OmniLight3D { LightColor = new Color("#FF3030"), LightEnergy = 1.2f, OmniRange = 3f, Position = new Vector3(0, top, 0) });
+                break;
+            case "merrick":
+                Add(new BoxMesh { Size = new Vector3(1.1f, 0.5f, 0.15f) }, M("#5A5A62"), new Vector3(0, top * 0.75f, 0.45f));
+                Add(new BoxMesh { Size = new Vector3(0.9f, 0.12f, 0.9f) }, M("#5A5A62"), new Vector3(0, top * 0.95f, 0));
+                Add(new CylinderMesh { TopRadius = 0.03f, BottomRadius = 0.03f, Height = 2.6f }, M("#3A2A1A"), new Vector3(0.4f, top + 0.6f, 0.4f));
+                Add(new BoxMesh { Size = new Vector3(0.7f, 0.5f, 0.02f) }, M("#7A1010", 0.6f), new Vector3(0.78f, top + 1.6f, 0.4f));
+                break;
+            case "warden":
+                for (int i = 0; i < 5; i++)
+                {
+                    float a = i * Mathf.Tau / 5f;
+                    Add(new CylinderMesh { TopRadius = 0f, BottomRadius = 0.05f, Height = 0.3f }, M("#D8C890", 1f), new Vector3(Mathf.Cos(a) * 0.16f, top + 0.12f, Mathf.Sin(a) * 0.16f));
+                }
+                break;
+            default:   // priests: a tall hood in a colour of their own
+                string hex = key switch { "veyl" => "#8A8A92", "orrin" => "#4A3A6A", "maud" => "#7A2A2A", "ilse" => "#2A5A4A", "bram" => "#6A5030", _ => "#444" };
+                Add(new CylinderMesh { TopRadius = 0.02f, BottomRadius = 0.2f, Height = 0.55f }, M(hex), new Vector3(0, top + 0.1f, 0.02f));
+                Add(new CylinderMesh { TopRadius = 0.22f, BottomRadius = 0.42f, Height = top * 0.55f }, M(hex), new Vector3(0, top * 0.3f, 0));
+                break;
+        }
+    }
+
+    void BossTick()
+    {
+        BossState shown = null;
+        foreach (var b in Bosses)
+        {
+            if (!IsInstanceValid(b.Enemy) || b.Enemy.Health.IsDead) continue;
+            shown ??= b;
+            float f = b.Enemy.Health.Current / Mathf.Max(1f, b.Enemy.Health.MaxHealth);
+            int want = f <= Constants.BossPhaseAt2 ? 2 : f <= Constants.BossPhaseAt1 ? 1 : 0;
+            if (want <= b.Phase) continue;
+            b.Phase = want;
+            b.Enemy.BossSpeed = Mathf.Pow(Constants.BossPhaseSpeed, want);
+            Remiris.Audio.AudioHooks.Play("boss_phase");
+            Remiris.Feedback.Hitstop.Trigger(GetTree(), 0.18f);
+            _kid?.Cam?.AddTrauma(0.5f);
+            if (StoryDraft.Barks.TryGetValue(b.Key, out var bark)) { Ui.Subtitle(want == 1 ? bark.Item1 : bark.Item2); }
+            var at = b.Enemy.GlobalPosition;
+            string add = b.Key is "warden" or "veyl" or "maud" ? "thrall" : b.Key == "merrick" ? "beast" : "cultist";
+            for (int i = 0; i < want; i++) Spawn(add, at + new Vector3(i * 2.5f - 1.25f, 0f, 3f));
+        }
+        Ui.Boss(shown?.Name ?? "", shown == null ? 0f : shown.Enemy.Health.Current / Mathf.Max(1f, shown.Enemy.Health.MaxHealth), shown?.Phase ?? 0);
     }
 
     void ClearEnemies()
     {
+        Bosses.Clear();
         foreach (var e in Enemies) if (IsInstanceValid(e)) e.QueueFree();
         Enemies.Clear();
     }
@@ -701,6 +913,7 @@ public partial class Campaign : Node3D
 
     public override void _Process(double delta)
     {
+        if (Ui != null && IsInstanceValid(Ui)) BossTick();
         // campaign enemies are an army on the hunt: they always know roughly where the player is (stealth is the Festival's)
         _huntT -= (float)delta;
         if (Fighting && _huntT <= 0f && _kid != null && IsInstanceValid(_kid))
@@ -738,7 +951,11 @@ public partial class StoryUi : CanvasLayer
     public string ObjectiveText { get => _objective.Text; set => _objective.Text = value; }
     public string Prompt { get => _prompt.Text; set => _prompt.Text = value; }
     PanelContainer _panel;
-    Label _title, _body, _objective, _prompt;
+    Label _title, _body, _objective, _prompt, _subtitle, _bossName;
+    ProgressBar _bossBar;
+    float _subT;
+    public string SubtitleText => _subtitle.Text;
+    public bool BossShown => _bossBar.Visible;
     VBoxContainer _buttons;
 
     public override void _Ready()
@@ -773,6 +990,42 @@ public partial class StoryUi : CanvasLayer
         _prompt.OffsetTop = -170; _prompt.OffsetBottom = -140; _prompt.OffsetLeft = -400; _prompt.OffsetRight = 400;
         _prompt.HorizontalAlignment = HorizontalAlignment.Center;
         AddChild(_prompt);
+        _subtitle = L(22, new Color(1f, 1f, 0.95f));
+        _subtitle.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterBottom);
+        _subtitle.OffsetTop = -230; _subtitle.OffsetBottom = -196; _subtitle.OffsetLeft = -520; _subtitle.OffsetRight = 520;
+        _subtitle.HorizontalAlignment = HorizontalAlignment.Center;
+        _subtitle.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        AddChild(_subtitle);
+        _bossName = L(18, new Color(1f, 0.8f, 0.65f));
+        _bossName.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterTop);
+        _bossName.OffsetLeft = -300; _bossName.OffsetRight = 300; _bossName.OffsetTop = 86; _bossName.OffsetBottom = 110;
+        _bossName.HorizontalAlignment = HorizontalAlignment.Center;
+        AddChild(_bossName);
+        _bossBar = new ProgressBar { MinValue = 0, MaxValue = 1, Step = 0.001, ShowPercentage = false, Visible = false };
+        var fill = new StyleBoxFlat { BgColor = new Color("#C0392B") };
+        var bg = new StyleBoxFlat { BgColor = new Color(0, 0, 0, 0.6f), BorderColor = new Color("#C9A44A") };
+        bg.SetBorderWidthAll(1);
+        _bossBar.AddThemeStyleboxOverride("fill", fill);
+        _bossBar.AddThemeStyleboxOverride("background", bg);
+        _bossBar.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterTop);
+        _bossBar.OffsetLeft = -300; _bossBar.OffsetRight = 300; _bossBar.OffsetTop = 112; _bossBar.OffsetBottom = 126;
+        AddChild(_bossBar);
+    }
+
+    public void Boss(string name, float frac, int phase)
+    {
+        bool on = name != "";
+        _bossBar.Visible = on; _bossName.Visible = on;
+        if (!on) return;
+        _bossName.Text = phase == 0 ? name : $"{name}  ·  phase {phase + 1}";
+        _bossBar.Value = frac;
+    }
+
+    public void Subtitle(string line) { _subtitle.Text = line; _subT = Remiris.Shared.Constants.SubtitleSeconds; }
+
+    public override void _Process(double delta)
+    {
+        if (_subT > 0f) { _subT -= (float)delta; if (_subT <= 0f) _subtitle.Text = ""; }
     }
 
     static Label L(int size, Color c)

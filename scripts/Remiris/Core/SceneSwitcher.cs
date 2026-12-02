@@ -38,6 +38,12 @@ public partial class SceneSwitcher : Node
             if (a == "--scene=plaza") CallDeferred(MethodName.Load, PlazaPath);
             if (a == "--scene=yard") CallDeferred(MethodName.Load, YardPath);
             if (a == "--menu-boot") _menuBoot = true;
+            if (a.StartsWith("--trial=") && int.TryParse(a.Substring(8), out int trial))
+            {
+                Remiris.Story.Campaign.PendingTrial = trial;
+                Remiris.Story.Campaign.PendingChapter = "3";
+                CallDeferred(MethodName.Load, PlazaPath);
+            }
             if (a.StartsWith("--chapter="))
             {
                 Remiris.Story.Campaign.PendingChapter = a.Substring("--chapter=".Length);

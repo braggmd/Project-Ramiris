@@ -53,7 +53,63 @@ public partial class CoreLoopTest
         Check(saved, "campaign autosaves at each chapter start so Continue resumes at that chapter",
             $"phase={save?.Phase} chapter={save?.Checkpoint}", "campaign");
 
-        c.Shutdown();
+        // ---- the "make it better" pass: arenas, trials, journal, upgrades, bosses, attack warnings
+        var root = GetTree().CurrentScene;
+        var arenas = new[] { "crane_yard", "citadel_gate", "cistern", "core" }.Select(k => Arena.Get(root, k)).ToList();
+        bool built = arenas.All(ar => ar.GetChildren().OfType<CsgShape3D>().Count() >= 6 && ar.Spawn != ar.Goal);
+        var tr = Arena.Trial(root, 3);
+        bool course = tr.Points.Count >= 6 && tr.GetChildren().OfType<CsgShape3D>().Any(n => n.IsInGroup(Remiris.Movement.WallRunSurface.Mark))
+                      && tr.Points.Zip(tr.Points.Skip(1)).All(pr => pr.Item1.Y - 0.05f <= pr.Item2.Y);
+        Check(built && course, "campaign arenas (crane yard, Citadel gate, cistern, core) and a King's Trial climbing course with a marked wall-run wall exist",
+            $"arenas={built} course rings={tr.Points.Count} course ok={course}", "campaign");
+
+        string journal = StoryJournal.Build("2.1");
+        bool jr = journal.Contains("Cassius Thorne") && journal.Contains("Smoke on the Crane Line") && journal.Contains("King's Trials");
+        StoryFlags.ClearPrefix(Upgrades.Prefix);
+        float hp0 = P.Health.MaxHealth;
+        Upgrades.Apply(P);
+        Upgrades.Take("heart", P); Upgrades.Take("heart", P); Upgrades.Take("heart", P); Upgrades.Take("heart", P);
+        bool ups = Upgrades.Rank("heart") == 3 && Mathf.IsEqualApprox(P.Health.MaxHealth, hp0 + 3 * Remiris.Shared.Constants.UpgradeHealth)
+                   && Upgrades.Offer().All(o => o.Id != "heart") && Upgrades.Offer().Length == 2;
+        StoryFlags.ClearPrefix(Upgrades.Prefix);
+        Upgrades.Apply(P);
+        bool reset = Mathf.IsEqualApprox(P.Health.MaxHealth, hp0);
+        Check(jr && ups && reset, "campaign the J journal lists chapters and the six-priest board; upgrades stack to rank 3, leave the offer when maxed, and come off cleanly",
+            $"journal={jr} upgrades={ups} reset={reset} hp {hp0}->{P.Health.MaxHealth}", "campaign");
+
+        var c2 = Campaign.Begin(root, P, "5");
+        for (int i = 0; i < 40 && c2.Bosses.Count == 0; i++) { if (c2.Ui != null && c2.Ui.CardOpen) c2.Ui.Choice = 0; await Frames(2); }
+        var boss = c2.Bosses.FirstOrDefault();
+        bool bossOk = boss != null && boss.Key == "cassius" && c2.Location == "The Ramiri core";
+        if (boss != null)
+        {
+            await Frames(3);
+            boss.Enemy.Health.Damage(boss.Enemy.Health.MaxHealth * 0.5f);
+            await Frames(3);
+            bossOk = bossOk && boss.Phase == 1 && boss.Enemy.BossSpeed > 1f && c2.Ui.BossShown && c2.Ui.SubtitleText.Contains("listening");
+        }
+        Check(bossOk, "campaign Cassius fights at the core with a boss bar; at two-thirds health he enters phase 2 (faster, a bark, reinforcements)",
+            $"boss={boss?.Key} location={c2.Location} phase={boss?.Phase} speed={boss?.Enemy.BossSpeed} bar={c2.Ui?.BossShown} line={c2.Ui?.SubtitleText}", "campaign");
+        c2.Shutdown();
+        await Frames(3);
+
+        var foe = Remiris.AI.EnemyAI.Spawn(_main, "cultist", P.GlobalPosition + new Vector3(2.5f, 0f, 0f), 0f);
+        int tells = 0;
+        for (int i = 0; i < 240 && tells == 0; i++)
+        {
+            foe.Sense.Awareness = 1f; foe.Sense.LastKnown = P.GlobalPosition; foe.Sense.HasLastKnown = true;
+            if (i == 0) foe.DebugGoTo(P.GlobalPosition);
+            tells = foe.TellsShown;
+            await Frame();
+        }
+        foe.Health.Damage(5f, P);
+        await Frames(2);
+        bool feel = tells > 0 && foe.HurtFlashes > 0;
+        Check(feel, "combat every attacker shows a windup warning (ring, ! and a tone) and flashes when hurt",
+            $"tells={tells} hurt flashes={foe.HurtFlashes}", "campaign");
+        foe.QueueFree();
+
+        if (IsInstanceValid(c)) c.Shutdown();
         await Frames(3);
         StoryFlags.ClearPrefix("campaign."); StoryFlags.ClearPrefix("household."); StoryFlags.ClearPrefix("lockdown.");
         P.SetChildMode(false); P.CutsceneLock = false; P.DeathOverride = null;

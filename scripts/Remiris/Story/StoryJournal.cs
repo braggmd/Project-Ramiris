@@ -1,0 +1,93 @@
+using System.Linq;
+using System.Text;
+using Godot;
+using Remiris.Core;
+
+namespace Remiris.Story;
+
+/// <summary>
+/// J opens the journal while the campaign runs: the chapter list (done, current, ahead), the six-face priest-hunt board
+/// (offload §6: "the leader hunt is a visible six-face journal track"), the King's Trials and Field Grammar.
+/// Keyboard J only for now (no pad binding: a new action needs Oriid's say on PadMap). Chapter titles are [DRAFT - Claude].
+/// </summary>
+public partial class StoryJournal : CanvasLayer
+{
+    public Campaign Owner;
+    public bool IsOpen => _panel != null && _panel.Visible;
+    public string Text => _text?.Text ?? "";
+    PanelContainer _panel;
+    RichTextLabel _text;
+
+    public static readonly (string Id, string Title)[] Chapters =
+    {
+        ("lockdown", "Lockdown, Day 1"), ("1.1", "Q01 The Morning After"), ("1.2", "Threads of Power"), ("1.3", "The Second Cascade"),
+        ("2.1", "Smoke on the Crane Line"), ("2.2", "The Assault"), ("3", "The Open Board"), ("4", "The Seal Clock"),
+        ("5", "The Celestial Door"), ("end", "Ending"),
+    };
+
+    public override void _Ready()
+    {
+        Layer = 43;
+        _panel = new PanelContainer { Visible = false };
+        var box = new StyleBoxFlat { BgColor = new Color(0.09f, 0.08f, 0.07f, 0.96f), BorderColor = new Color("#C9A44A") };
+        box.SetBorderWidthAll(2); box.SetContentMarginAll(22); box.SetCornerRadiusAll(6);
+        _panel.AddThemeStyleboxOverride("panel", box);
+        _panel.SetAnchorsPreset(Control.LayoutPreset.Center);
+        _panel.OffsetLeft = -420; _panel.OffsetRight = 420; _panel.OffsetTop = -300; _panel.OffsetBottom = 300;
+        AddChild(_panel);
+        _text = new RichTextLabel { BbcodeEnabled = true, FitContent = false, ScrollActive = true, CustomMinimumSize = new Vector2(780, 540) };
+        _text.AddThemeFontSizeOverride("normal_font_size", 17);
+        _text.AddThemeFontSizeOverride("bold_font_size", 19);
+        _panel.AddChild(_text);
+    }
+
+    public void Toggle() { if (IsOpen) Close(); else Open(); }
+
+    public void Open()
+    {
+        _text.Text = Build(Owner?.Chapter ?? "");
+        _panel.Visible = true;
+        Input.MouseMode = Input.MouseModeEnum.Visible;
+    }
+
+    public void Close()
+    {
+        _panel.Visible = false;
+        if (Owner != null && !(Owner.Ui?.CardOpen ?? false)) Input.MouseMode = DisplayServer.GetName() == "headless" ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured;
+    }
+
+    public static string Build(string current)
+    {
+        var sb = new StringBuilder();
+        sb.Append("[b]JOURNAL[/b]   [color=#b08a3a]" + StoryDraft.Tag + "[/color]   (J to close)\n\n[b]Story[/b]\n");
+        int cur = System.Array.FindIndex(Chapters, c => c.Id == current);
+        for (int i = 0; i < Chapters.Length; i++)
+        {
+            var (id, title) = Chapters[i];
+            bool done = StoryFlags.Has(Campaign.FlagChapter + id) && i < cur || cur < 0 && StoryFlags.Has(Campaign.FlagChapter + id);
+            string mark = i == cur ? "[color=#ffd27a]>[/color]" : done ? "[color=#7fbf7f]x[/color]" : " ";
+            sb.Append($" {mark}  {(i == cur ? "[b]" + title + "[/b]" : title)}\n");
+        }
+        sb.Append("\n[b]The Cult's six[/b]  (down " + Campaign.PriestsDown() + "/6)\n");
+        foreach (var p in StoryDraft.Priests)
+        {
+            string st = StoryFlags.Has(Campaign.FlagPriestDead + p.Id) ? "[color=#e07070]DOWN[/color]"
+                : StoryFlags.Has(Campaign.FlagPriestSpared + p.Id) ? "[color=#d0b070]SPARED[/color]" : "at large";
+            sb.Append($"  {p.Name}, {p.Post}  -  {st}\n");
+        }
+        sb.Append("\n[b]King's Trials[/b]  (" + Campaign.TrialsDone() + "/7)\n");
+        for (int i = 0; i < StoryDraft.Trials.Length; i++)
+            sb.Append($"  {(StoryFlags.Has(Campaign.FlagTrial + i) ? "[color=#f2c94c]crown[/color]" : "sealed")}  {StoryDraft.Trials[i]}\n");
+        sb.Append($"\n[b]Field Grammar[/b]  {Campaign.GrammarPct()}%\n");
+        var ups = Upgrades.Owned().ToList();
+        if (ups.Count > 0) sb.Append("\n[b]Upgrades[/b]\n" + string.Join("\n", ups.Select(u => "  " + u.Name + " - " + u.Text)) + "\n");
+        return sb.ToString();
+    }
+
+    public override void _UnhandledInput(InputEvent e)
+    {
+        if (e is InputEventKey { Pressed: true, Echo: false } k && k.PhysicalKeycode == Key.J && Owner != null && !(Owner.Ui?.CardOpen ?? false))
+        { Toggle(); GetViewport().SetInputAsHandled(); }
+        else if (IsOpen && e is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Escape }) { Close(); GetViewport().SetInputAsHandled(); }
+    }
+}

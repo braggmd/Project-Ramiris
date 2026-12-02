@@ -817,5 +817,19 @@ public static class Constants
     public const float CampaignMerrickHealthMult = 1.5f; // PROTOTYPE [GUESS]. Wade Merrick (a Hulk stand-in).
     public const int CampaignSealPerSpared = 15;        // PROTOTYPE [GUESS]. Seal integrity lost per spared priest in Act 4.
     public const int CampaignSealPerAlive = 10;         // PROTOTYPE [GUESS]. Seal integrity lost per unhunted priest.
-    public const float CampaignTrialSeconds = 30f;      // PROTOTYPE [GUESS]. Time to run a King's Trial ring course.
+    public const float CampaignTrialSeconds = 75f;      // PROTOTYPE [GUESS]. Time to run a King's Trial climbing course.
+    public const float CampaignTrialRingRadius = 1.6f;  // PROTOTYPE [GUESS]. How close the player's chest must pass to a ring.
+
+    // Combat feel (Oriid 12/02 "make the game better")
+    public const float EnemyHurtFlash = 0.12f;          // PROTOTYPE [GUESS]. Seconds an enemy glows white when hurt.
+    public const float EnemyHurtShove = 2.2f;           // PROTOTYPE [GUESS]. Impulse (per 75 kg) pushing a hurt enemy back.
+    public const float BossPhaseAt1 = 0.66f;            // PROTOTYPE [GUESS]. Boss health fraction for phase 2.
+    public const float BossPhaseAt2 = 0.33f;            // PROTOTYPE [GUESS]. Boss health fraction for phase 3.
+    public const float BossPhaseSpeed = 1.25f;          // PROTOTYPE [GUESS]. Boss speed multiplier per phase.
+    public const float SubtitleSeconds = 4.5f;          // PROTOTYPE [GUESS]. How long a world line or boss bark stays up.
+    // Campaign upgrades [DRAFT - Claude] (one pick per King's Trial crown and per 3 Field Grammar fragments; rank 3 max)
+    public const float UpgradeHealth = 25f;             // PROTOTYPE [GUESS]. Max health per Steady Heart rank.
+    public const float UpgradeStamina = 25f;            // PROTOTYPE [GUESS]. Max stamina per Long Breath rank.
+    public const float UpgradeDamage = 0.12f;           // PROTOTYPE [GUESS]. Weapon damage per Keen Edge rank.
+    public const float UpgradeArmor = 0.1f;             // PROTOTYPE [GUESS]. Damage taken cut per Iron Skin rank.
 }

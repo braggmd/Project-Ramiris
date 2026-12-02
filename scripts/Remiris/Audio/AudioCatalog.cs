@@ -90,6 +90,14 @@ public static class AudioCatalog
         ["ui_back"] = new(Wave.Sine, 660, 440, 0.08f, -22f, 0.0f, 18f, Note: "menu back"),
         ["save_done"] = new(Wave.Sine, 523, 784, 0.25f, -18f, 0.01f, 8f, Note: "game saved"),
         ["spell_block"] = new(Wave.Sine, 520, 300, 0.2f, -12f, Decay: 10f, NoiseMix: 0.3f, Positional: true, Note: "Warden negates a quick cast"),
+        // claude/festival-spare-polish: campaign and combat-feel hooks (PROTOTYPE tones)
+        ["lockdown_horn"] = new(Wave.Saw, 110, 104, 1.6f, -14f, 0.15f, 1.2f, NoiseMix: 0.1f, Note: "Lockdown, Day 1: the horn"),
+        ["nomad_whistle"] = new(Wave.Sine, 1700, 2100, 0.35f, -20f, 0.02f, 6f, Positional: true, Note: "Tovik's night whistle"),
+        ["enemy_tell"] = new(Wave.Square, 330, 660, 0.12f, -18f, 0.0f, 16f, Positional: true, Note: "an enemy winds up to attack"),
+        ["boss_phase"] = new(Wave.Saw, 90, 45, 0.7f, -10f, 0.02f, 4f, NoiseMix: 0.4f, Note: "a boss enters its next phase"),
+        ["objective_done"] = new(Wave.Sine, 523, 1046, 0.35f, -16f, 0.01f, 6f, Note: "objective complete"),
+        ["story_card"] = new(Wave.Sine, 392, 392, 0.3f, -24f, 0.05f, 6f, Note: "a story card opens"),
+        ["upgrade"] = new(Wave.Sine, 660, 1320, 0.5f, -16f, 0.02f, 5f, Note: "an upgrade is chosen"),
     };
 
     public static string CastId(Remiris.Shared.Polarity p) => "cast_" + p.ToString().ToLowerInvariant();
