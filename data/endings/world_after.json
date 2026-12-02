@@ -1,0 +1,634 @@
+{
+ "draft": true,
+ "schemaVersion": 1,
+ "about": "The world after each ending, keyed to the ending place and variant. The game applies 'sky', 'edgeStorm', 'land', 'city' and the world values once the Epilogue ends, then opens post-game play if allowed. Flags follow the systems registry.",
+ "rules": [
+  "Every ending except Damnation returns the player to the world after the credits (Oriid).",
+  "Endings with world.celestial_crater are only those where tiers 2 and 3 were fought and the world survived (Best).",
+  "A companion who is dead stays dead; a sworn companion's soul claim stays open in the post-game unless the ending sacrificed them.",
+  "The post-game clock resumes at dawn the morning after the Epilogue's last scene."
+ ],
+ "endings": [
+  {
+   "place": "stair_of_seven",
+   "ending": "best",
+   "variant": "player",
+   "when": "ws.ending=best and ending.ascender=player",
+   "celestial": {
+    "state": "pending",
+    "note": "Waits on Oriid's card: what happens to the Celestial after Remiris steps in",
+    "tiersPlayed": [
+     1,
+     2,
+     3
+    ]
+   },
+   "sky": {
+    "falseMoon": "gone (it goes clear, then fades)",
+    "realMoon": "alone",
+    "skyScar": "a long pale tear across the sky over the Endless Reach, fading over the post-game (world.sky_scar)"
+   },
+   "edgeStorm": {
+    "state": "thinned",
+    "note": "A curtain. On clear days the ruins of the old war can be seen past it (Oriid, 12/02). The green's edge grows a little each in-game week"
+   },
+   "land": [
+    "world.celestial_crater: a crater about 400 m across on the Endless Reach, made in stopped time; Windborne riders camp at its rim",
+    "world.reach_watchtower_cracked: the old watchtower on the Reach road, split top to bottom"
+   ],
+   "city": {
+    "lamps": "every district relit",
+    "rule": "Crown or Council (ep_crown_council, Major choice 34)",
+    "mood": "festival every evening for a week, then ordinary life"
+   },
+   "player": {
+    "powers": "five of seven (two given up at the top step, each leaving a smaller passive; CANON cost)",
+    "seen": "The Epilogue is seen through people who knew them; the player appears once, in the last scene, changed",
+    "postGame": "returns to the world after the credits, changed: an outline of white at dusk"
+   },
+   "rabbitFolk": "The ascender understands the King's change in them: an answer, no cure (Oriid). ep_charter plays unless rf.blood",
+   "cult": "Cassius and any living priests faded where they knelt. Thralls in the regions calcify to white stone over three days; remaining hybrids flee past the edge storm",
+   "epilogue": [
+    "ep_afterlight",
+    "ep_crown_council",
+    "ep_wade_home (if ws.wade_branch=good)",
+    "ep_evening",
+    "ep_charter",
+    "ep_nomad"
+   ],
+   "companions": {
+    "sworn_alive": "stays in the world at their home ground with a post-game talk and their soul rest closed",
+    "dead": "their soul rest becomes a grave with a single lamp",
+    "left": "seen once in the Epilogue, alone and older"
+   },
+   "postGame": {
+    "allowed": true,
+    "open": [
+     "all labyrinths for replay (Echo runs)",
+     "regional hunts",
+     "the crater as a new site",
+     "guarded places at their last state",
+     "homes"
+    ],
+    "closed": [
+     "the moon gate (sealed by the ending)",
+     "Cult hunts"
+    ],
+    "new": [
+     "Windborne crater camp quest line (stub)",
+     "ruins past the thinned storm visible but unreachable (next game)"
+    ]
+   },
+   "music": "mus_epilogue_best",
+   "ngplus": {
+    "echo": "At the next Festival the false moon shows a hairline crack only this player has seen before"
+   }
+  },
+  {
+   "place": "stair_of_seven",
+   "ending": "best",
+   "variant": "saiya",
+   "when": "ws.ending=best and ending.ascender=saiya",
+   "celestial": {
+    "state": "pending",
+    "note": "Waits on Oriid's card: what happens to the Celestial after Remiris steps in",
+    "tiersPlayed": [
+     1,
+     "2 and 3 fought by Saiya; the player sees one blink (a5c_saiya_ascend_after)"
+    ]
+   },
+   "sky": {
+    "falseMoon": "gone",
+    "realMoon": "alone",
+    "skyScar": "world.sky_scar"
+   },
+   "edgeStorm": {
+    "state": "thinned"
+   },
+   "land": [
+    "world.celestial_crater",
+    "world.reach_watchtower_cracked"
+   ],
+   "city": {
+    "lamps": "every district relit",
+    "rule": "Crown or Council"
+   },
+   "player": {
+    "powers": "all seven (Saiya's two old sacrifices paid the cost)",
+    "items": [
+     "item.saiya_pin (always warm)"
+    ],
+    "postGame": "keeps playing as themself"
+   },
+   "saiya": "Gone from the world. She visits the player once in the last scene and does not stay. Her cart stands at the Ring with no one to sell from it; the player can open it",
+   "rabbitFolk": "As player Best",
+   "cult": "As player Best",
+   "epilogue": [
+    "ep_afterlight",
+    "ep_crown_council",
+    "ep_wade_home (if good)",
+    "ep_evening",
+    "ep_charter",
+    "ep_nomad",
+    "ep_saiya_visit (to write)"
+   ],
+   "companions": {
+    "sworn_alive": "stays in the world at their home ground with a post-game talk and their soul rest closed",
+    "dead": "their soul rest becomes a grave with a single lamp",
+    "left": "seen once in the Epilogue, alone and older"
+   },
+   "postGame": {
+    "allowed": true,
+    "open": [
+     "as player Best",
+     "Saiya's cart: her stock, at fair prices for once"
+    ],
+    "closed": [
+     "the moon gate"
+    ]
+   },
+   "music": "mus_epilogue_best_saiya",
+   "ngplus": {
+    "echo": "Saiya's cart at the Festival is already open, and she looks at the player a moment too long"
+   }
+  },
+  {
+   "place": "seal_stone",
+   "ending": "good",
+   "variant": "player_vessel",
+   "when": "ws.ending=good and ending.vessel=player",
+   "celestial": {
+    "state": "sealed",
+    "note": "Pinned while still playing: it never got serious",
+    "tiersPlayed": [
+     1
+    ]
+   },
+   "sky": {
+    "falseMoon": "back in the sky with a fine white seam, closed",
+    "realMoon": "as before"
+   },
+   "edgeStorm": {
+    "state": "unchanged"
+   },
+   "land": [],
+   "city": {
+    "lamps": "every district relit",
+    "rule": "Crown or Council"
+   },
+   "player": {
+    "powers": "none: their Remiris burned for good. Keeps the sword, gear and skills",
+    "postGame": "keeps playing powerless. Labyrinths open as plain caves (no power gates); light comes from lamps they carry"
+   },
+   "rabbitFolk": "Unchanged from the run",
+   "cult": "Cassius dead at the door. No living priests (else Temp)",
+   "epilogue": [
+    "ep_afterlight",
+    "ep_crown_council",
+    "ep_wade_home (if good)",
+    "ep_evening"
+   ],
+   "companions": {
+    "sworn_alive": "stays in the world at their home ground with a post-game talk and their soul rest closed",
+    "dead": "their soul rest becomes a grave with a single lamp",
+    "left": "seen once in the Epilogue, alone and older"
+   },
+   "postGame": {
+    "allowed": true,
+    "open": [
+     "every region",
+     "hunts at tier 1 and 2 only (no powers)",
+     "homes",
+     "the vessel's quiet scene repeats at home each evening"
+    ],
+    "closed": [
+     "the moon gate",
+     "King's Trials",
+     "power crystals"
+    ]
+   },
+   "music": "mus_epilogue_good"
+  },
+  {
+   "place": "seal_stone",
+   "ending": "good",
+   "variant": "companion_vessel",
+   "when": "ws.ending=good and ending.vessel=<companion id>",
+   "celestial": {
+    "state": "sealed",
+    "tiersPlayed": [
+     1
+    ]
+   },
+   "sky": {
+    "falseMoon": "back with a fine white seam, closed"
+   },
+   "edgeStorm": {
+    "state": "unchanged"
+   },
+   "land": [],
+   "city": {
+    "lamps": "every district relit",
+    "rule": "Crown or Council"
+   },
+   "player": {
+    "powers": "all they earned",
+    "postGame": "keeps playing"
+   },
+   "vessel": "Lives, without powers, and stays: learning to live without it is the quietest Epilogue scene. Rhen can't ride storms; Kaelin can't hear shards; Lirael can't hold the Veil (the Veil holds itself, thinner); Saiya keeps her cart",
+   "rabbitFolk": "Unchanged",
+   "cult": "Cassius dead",
+   "epilogue": [
+    "ep_afterlight",
+    "ep_crown_council",
+    "ep_vessel_<id> (to write)",
+    "ep_wade_home (if good)",
+    "ep_evening"
+   ],
+   "companions": {
+    "sworn_alive": "stays in the world at their home ground with a post-game talk and their soul rest closed",
+    "dead": "their soul rest becomes a grave with a single lamp",
+    "left": "seen once in the Epilogue, alone and older"
+   },
+   "postGame": {
+    "allowed": true,
+    "closed": [
+     "the moon gate"
+    ]
+   },
+   "music": "mus_epilogue_good"
+  },
+  {
+   "place": "seal_stone",
+   "ending": "temp",
+   "variant": "priests_alive",
+   "when": "ws.ending=temp (seal stone act while any campaign.priest.dead.<id> is unset)",
+   "celestial": {
+    "state": "sealed, unstable",
+    "tiersPlayed": [
+     1
+    ]
+   },
+   "sky": {
+    "falseMoon": "back with a white seam that flickers once per living priest at dusk"
+   },
+   "edgeStorm": {
+    "state": "unchanged"
+   },
+   "land": [],
+   "city": {
+    "lamps": "Ring lamps go out one per in-game day (ending.temp_timer)",
+    "rule": "Crown or Council, interrupted by a priest sighting"
+   },
+   "player": {
+    "powers": "as the vessel case (player or companion)",
+    "postGame": "Epilogue hunts: catch every living priest before the lamps are gone"
+   },
+   "upgrade": {
+    "to": "good",
+    "when": "every living priest caught before ending.temp_timer runs out"
+   },
+   "fail": {
+    "state": "the seal holds, barely; the false moon's seam will not stay closed. A future threat"
+   },
+   "epilogue": [
+    "ep_afterlight",
+    "ep_crown_council (interrupted)",
+    "priest epilogue hunts",
+    "ep_evening"
+   ],
+   "companions": {
+    "sworn_alive": "stays in the world at their home ground with a post-game talk and their soul rest closed",
+    "dead": "their soul rest becomes a grave with a single lamp",
+    "left": "seen once in the Epilogue, alone and older"
+   },
+   "postGame": {
+    "allowed": true
+   },
+   "music": "mus_epilogue_temp"
+  },
+  {
+   "place": "iron_ring",
+   "ending": "iron_seal",
+   "variant": "companions",
+   "when": "ws.ending=iron and ending.sacrificed=companions",
+   "celestial": {
+    "state": "sealed black",
+    "tiersPlayed": [
+     1
+    ],
+    "note": "It enjoyed the evil player more"
+   },
+   "sky": {
+    "falseMoon": "black, a hole in the stars"
+   },
+   "edgeStorm": {
+    "state": "narrowed",
+    "note": "Calcification creeps toward the wall a little each in-game week"
+   },
+   "land": [
+    "world.calcification_creep"
+   ],
+   "city": {
+    "lamps": "lit, cold",
+    "rule": "The player rules what is left through the Veiled Flame",
+    "gone": "their sworn companions"
+   },
+   "player": {
+    "powers": "all they earned",
+    "postGame": "keeps playing as the ruler: guards salute, crowds go quiet when they pass"
+   },
+   "rabbitFolk": "The Warrens close for good (ws.rf_state=refused, permanent)",
+   "cult": "The player killed Cassius and took his place at the rite",
+   "epilogue": [
+    "ep_afterlight (cold variant)",
+    "ep_evening (iron variant)"
+   ],
+   "companions": {
+    "sacrificed": "gone, with an iron token where their soul rest was",
+    "others": {
+     "sworn_alive": "stays in the world at their home ground with a post-game talk and their soul rest closed",
+     "dead": "their soul rest becomes a grave with a single lamp",
+     "left": "seen once in the Epilogue, alone and older"
+    }
+   },
+   "postGame": {
+    "allowed": true,
+    "closed": [
+     "the moon gate",
+     "the Warrens",
+     "any faction whose people were taken"
+    ],
+    "open": [
+     "the rest of the world, wary"
+    ]
+   },
+   "music": "mus_epilogue_iron"
+  },
+  {
+   "place": "iron_ring",
+   "ending": "iron_seal",
+   "variant": "council",
+   "when": "ws.ending=iron and ending.sacrificed=council",
+   "celestial": {
+    "state": "sealed black",
+    "tiersPlayed": [
+     1
+    ],
+    "note": "It enjoyed the evil player more"
+   },
+   "sky": {
+    "falseMoon": "black, a hole in the stars"
+   },
+   "edgeStorm": {
+    "state": "narrowed",
+    "note": "Calcification creeps toward the wall a little each in-game week"
+   },
+   "land": [
+    "world.calcification_creep"
+   ],
+   "city": {
+    "lamps": "lit, cold",
+    "rule": "The player rules what is left through the Veiled Flame",
+    "gone": "the Council in the Council Hall"
+   },
+   "player": {
+    "powers": "all they earned",
+    "postGame": "keeps playing as the ruler: guards salute, crowds go quiet when they pass"
+   },
+   "rabbitFolk": "The Warrens close for good (ws.rf_state=refused, permanent)",
+   "cult": "The player killed Cassius and took his place at the rite",
+   "epilogue": [
+    "ep_afterlight (cold variant)",
+    "ep_evening (iron variant)"
+   ],
+   "companions": {
+    "sacrificed": "stay, and leave the player one by one over the post-game",
+    "others": {
+     "sworn_alive": "stays in the world at their home ground with a post-game talk and their soul rest closed",
+     "dead": "their soul rest becomes a grave with a single lamp",
+     "left": "seen once in the Epilogue, alone and older"
+    }
+   },
+   "postGame": {
+    "allowed": true,
+    "closed": [
+     "the moon gate",
+     "the Warrens",
+     "any faction whose people were taken"
+    ],
+    "open": [
+     "the rest of the world, wary"
+    ]
+   },
+   "music": "mus_epilogue_iron"
+  },
+  {
+   "place": "iron_ring",
+   "ending": "iron_seal",
+   "variant": "veiled_flame",
+   "when": "ws.ending=iron and ending.sacrificed=veiled_flame",
+   "celestial": {
+    "state": "sealed black",
+    "tiersPlayed": [
+     1
+    ],
+    "note": "It enjoyed the evil player more"
+   },
+   "sky": {
+    "falseMoon": "black, a hole in the stars"
+   },
+   "edgeStorm": {
+    "state": "narrowed",
+    "note": "Calcification creeps toward the wall a little each in-game week"
+   },
+   "land": [
+    "world.calcification_creep"
+   ],
+   "city": {
+    "lamps": "lit, cold",
+    "rule": "The player rules what is left through the Veiled Flame",
+    "gone": "the Veiled Flame's knights"
+   },
+   "player": {
+    "powers": "all they earned",
+    "postGame": "keeps playing as the ruler: guards salute, crowds go quiet when they pass"
+   },
+   "rabbitFolk": "The Warrens close for good (ws.rf_state=refused, permanent)",
+   "cult": "The player killed Cassius and took his place at the rite",
+   "epilogue": [
+    "ep_afterlight (cold variant)",
+    "ep_evening (iron variant)"
+   ],
+   "companions": {
+    "sacrificed": "stay, and leave the player one by one over the post-game",
+    "others": {
+     "sworn_alive": "stays in the world at their home ground with a post-game talk and their soul rest closed",
+     "dead": "their soul rest becomes a grave with a single lamp",
+     "left": "seen once in the Epilogue, alone and older"
+    }
+   },
+   "postGame": {
+    "allowed": true,
+    "closed": [
+     "the moon gate",
+     "the Warrens",
+     "any faction whose people were taken"
+    ],
+    "open": [
+     "the rest of the world, wary"
+    ]
+   },
+   "music": "mus_epilogue_iron"
+  },
+  {
+   "place": "iron_ring",
+   "ending": "iron_seal",
+   "variant": "officers",
+   "when": "ws.ending=iron and ending.sacrificed=officers",
+   "celestial": {
+    "state": "sealed black",
+    "tiersPlayed": [
+     1
+    ],
+    "note": "It enjoyed the evil player more"
+   },
+   "sky": {
+    "falseMoon": "black, a hole in the stars"
+   },
+   "edgeStorm": {
+    "state": "narrowed",
+    "note": "Calcification creeps toward the wall a little each in-game week"
+   },
+   "land": [
+    "world.calcification_creep"
+   ],
+   "city": {
+    "lamps": "lit, cold",
+    "rule": "The player rules what is left through the Veiled Flame",
+    "gone": "the Guard's officers"
+   },
+   "player": {
+    "powers": "all they earned",
+    "postGame": "keeps playing as the ruler: guards salute, crowds go quiet when they pass"
+   },
+   "rabbitFolk": "The Warrens close for good (ws.rf_state=refused, permanent)",
+   "cult": "The player killed Cassius and took his place at the rite",
+   "epilogue": [
+    "ep_afterlight (cold variant)",
+    "ep_evening (iron variant)"
+   ],
+   "companions": {
+    "sacrificed": "stay, and leave the player one by one over the post-game",
+    "others": {
+     "sworn_alive": "stays in the world at their home ground with a post-game talk and their soul rest closed",
+     "dead": "their soul rest becomes a grave with a single lamp",
+     "left": "seen once in the Epilogue, alone and older"
+    }
+   },
+   "postGame": {
+    "allowed": true,
+    "closed": [
+     "the moon gate",
+     "the Warrens",
+     "any faction whose people were taken"
+    ],
+    "open": [
+     "the rest of the world, wary"
+    ]
+   },
+   "music": "mus_epilogue_iron"
+  },
+  {
+   "place": "lamp_line",
+   "ending": "damnation",
+   "variant": "innocents",
+   "when": "ws.ending=damnation",
+   "celestial": {
+    "state": "pending",
+    "tiersPlayed": [
+     1,
+     2,
+     3
+    ],
+    "note": "The bloody route (Oriid 16:23): the sacrificed buy the power to fight it outside time. Those deaths are permanent in every dimension. No Remiris; the dead tip the stalemate"
+   },
+   "sky": {
+    "falseMoon": "black"
+   },
+   "edgeStorm": {
+    "state": "closes in"
+   },
+   "city": {
+    "lamps": "about half the Ring's districts dark for ever",
+    "rule": "none"
+   },
+   "player": {
+    "fate": "dies after the fight. The save is over (Oriid): the only ending with no world after it",
+    "postGame": "none"
+   },
+   "epilogue": [
+    "a5_lamp_line ends the game: no Epilogue scenes"
+   ],
+   "save": {
+    "cleared": false,
+    "locked": true,
+    "note": "The player can reload an earlier save or start a new one. New Game+ may start from it"
+   },
+   "postGame": {
+    "allowed": false
+   },
+   "music": "none"
+  },
+  {
+   "place": "black_seam",
+   "ending": "redemption",
+   "variant": "self",
+   "when": "ws.ending=redemption",
+   "celestial": {
+    "state": "sealed grey",
+    "tiersPlayed": [
+     1
+    ]
+   },
+   "sky": {
+    "falseMoon": "back with a grey seam, neither black nor white"
+   },
+   "edgeStorm": {
+    "state": "unchanged"
+   },
+   "land": [],
+   "city": {
+    "lamps": "relit slowly, district by district, over the post-game",
+    "rule": "Crown or Council"
+   },
+   "player": {
+    "powers": "none: their Remiris burned for good, and their corruption with it",
+    "postGame": "keeps playing powerless in a world that remembers. Heart reads as neutral from here (the slate is cleared, the Records are not)"
+   },
+   "rabbitFolk": "Whatever the run left. A Listener comes to the Ring once, listens to the player's heart, and leaves without a word",
+   "cult": "Cassius killed at the door",
+   "epilogue": [
+    "ep_afterlight (late variant)",
+    "ep_crown_council",
+    "ep_evening"
+   ],
+   "companions": {
+    "sworn_alive": "stays in the world at their home ground with a post-game talk and their soul rest closed",
+    "dead": "their soul rest becomes a grave with a single lamp",
+    "left": "seen once in the Epilogue, alone and older"
+   },
+   "postGame": {
+    "allowed": true,
+    "closed": [
+     "the moon gate",
+     "factions the player locked stay locked"
+    ],
+    "new": [
+     "forgiveness errands: one per locked faction, each slow (stub)"
+    ]
+   },
+   "music": "mus_epilogue_redemption"
+  }
+ ]
+}

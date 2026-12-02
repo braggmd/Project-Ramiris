@@ -22,7 +22,7 @@
   "steps": [
     {
       "id": "way",
-      "goal": "Get in another way: pay Odo or find a back way in.",
+      "goal": "Get in another way: pay Odo or slip past. Forcing it also works.",
       "done": [
         "gate.reefborn.paid|gate.reefborn.heard|gate.reefborn.forced|at:reefborn_village"
       ]

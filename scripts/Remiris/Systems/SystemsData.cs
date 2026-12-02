@@ -1,0 +1,17 @@
+using System.Collections.Generic;
+
+namespace Remiris.Systems;
+
+/// <summary>One entry point for DevTools.ValidateData: every systems-thread check (flag registry and save v2, the
+/// shelter, the Heart bands). Empty = all good.</summary>
+public static class SystemsData
+{
+    public static List<string> Validate()
+    {
+        var errs = new List<string>();
+        errs.AddRange(FlagRegistry.ValidateData());
+        errs.AddRange(Shelter.Validate());
+        errs.AddRange(HeartBands.Validate());
+        return errs;
+    }
+}

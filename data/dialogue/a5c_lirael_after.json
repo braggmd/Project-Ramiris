@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Best only, the player ascended: back in the window room after tier 3 and Remiris. Lirael Mossvein was in stopped time and saw only a blink.
+  "id": "a5c_lirael_after",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Lirael Mossvein",
+      "line": "Something touched every root on the planet at once. Something that loves them."
+    }
+  ]
+}

@@ -18,7 +18,7 @@
   "steps": [
     {
       "id": "s1",
-      "goal": "A Warden named Sorrel tracks the wrong chime. She asks the player to stand in the next storm and point where it comes from",
+      "goal": "A Warden called Sorrel tracks the wrong chime. She asks the player to stand in the next storm and point where it comes from",
       "done": [
         "scene:rq_groves_1"
       ]

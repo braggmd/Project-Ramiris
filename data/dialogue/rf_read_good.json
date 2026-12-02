@@ -7,7 +7,7 @@
     {
       "id": "smell",
       "who": "Elder Irena Havel",
-      "line": "She leans close and takes a slow breath, the way you'd smell bread.",
+      "line": "She leans close and breathes in slowly, the way you'd smell bread.",
       "next": "say"
     },
     {

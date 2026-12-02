@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] The Cult's scaffold, first sight of the sludge. Kaelin Windreed, if with the player.
+  "id": "a5c_kaelin_hall",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Kaelin Windreed",
+      "line": "There are voices in the iron. Cult voices. They worked here for centuries and they were happy."
+    }
+  ]
+}

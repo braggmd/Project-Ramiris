@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "status": "DRAFT",
+  "status": "DRAFT (systems thread confirmed shape 12/02; story thread arena and priest patterns)",
   "source": "Boss_data_spec_v1_OPTION.md",
   "id": "archon_cassius",
   "name": "Cassius",
@@ -45,5 +45,67 @@
     "shrine": "core_door",
     "hintAfter": 2,
     "assistAfter": 4
+  },
+  "arena": [
+    {
+      "piece": "cover_pillar",
+      "count": 3,
+      "effect": "blocks_binding_crook"
+    },
+    {
+      "piece": "kneel_ring",
+      "count": 1,
+      "effect": "spared_priests_kneel"
+    },
+    {
+      "piece": "door_light",
+      "count": 1,
+      "effect": "seal_pull_drags_player"
+    }
+  ],
+  "priestPatterns": {
+    "almoner": {
+      "move": "hostage_ring",
+      "priest": "Ysolde Varn",
+      "note": "Two sludge figures hold a ring of light around the player. Break either figure and the ring opens",
+      "goneIf": "campaign.priest.dead.almoner"
+    },
+    "shepherd": {
+      "move": "binding_crook",
+      "priest": "Radomir Kessel",
+      "note": "A hooked chain of black iron that pulls the player toward Cassius. Parry it or cut it in the air",
+      "goneIf": "campaign.priest.dead.shepherd"
+    },
+    "mender": {
+      "move": "sludge_tide",
+      "priest": "Baltasar Ondrák",
+      "note": "Sludge floods a third of the landing for 8 s and slows anyone in it. Aqua clears it at once",
+      "goneIf": "campaign.priest.dead.mender"
+    },
+    "reader": {
+      "move": "stolen_clause",
+      "priest": "Konstantin Ruhl",
+      "note": "He casts the player's most used power back at them for one phase. Answering it with the same power cancels it",
+      "goneIf": "campaign.priest.dead.reader"
+    },
+    "chandler": {
+      "move": "dimmed_arena",
+      "priest": "Mathilde Saur",
+      "note": "The landing goes dark for 10 s. Pyre or Dawnlight lights a 6 m circle around the player",
+      "goneIf": "campaign.priest.dead.chandler"
+    },
+    "vestal": {
+      "move": "cutting_circle",
+      "priest": "Ottilie Krenn",
+      "note": "A ring of blades closes on the player. Standing still and parrying the beat wins; rushing is punished",
+      "goneIf": "campaign.priest.dead.vestal"
+    }
+  },
+  "spendKneeling": {
+    "when": "campaign.priest.spared.<id>: the priest kneels in the kneel_ring",
+    "effect": "At each ward break, Cassius lays a hand on one kneeling priest, says their name (a5_cassius 'names'), and the priest fades. His ward re-forms at once with no wait. Each spent priest's pattern leaves the fight",
+    "note": "CANON lock: he spends kneeling spared priests",
+    "state": "fight only, no save flag: a retry brings every spared priest back to the ring",
+    "wardReform": "instant (reformSeconds 0 for that re-form); a spent re-form still counts toward reformMax 3"
   }
 }

@@ -1,0 +1,39 @@
+{
+ "draft": true,
+ "schemaVersion": 1,
+ "about": "New Game+ rules. Design note: Claude/story/World_after_and_New_Game_plus_v1_OPTION.md",
+ "frame": "The next regression. The player wakes on the Festival night again and remembers (the regressor rule: death never breaks the cycle, Oriid 12/02). No one else remembers",
+ "unlock": "Any ending, Damnation included. Starts a new save slot from a finished save; the finished save stays as it was",
+ "carries": {
+  "skills": "every skill.* learned",
+  "gear": "weapons and armour, at their upgrade level, minus the three late materials (aetherium, veilshard, teraforge)",
+  "marks": "up to 1000",
+  "codex": "lore, bestiary and map knowledge: regions show as remembered (outlined) until visited",
+  "endingsSeen": "ngplus.seen.<ending> for every ending ever reached on this profile",
+  "memory": "ngplus.memory.<key> for each major choice made last run, with how it went"
+ },
+ "resets": [
+  "story flags",
+  "powers (the labyrinths must be walked again)",
+  "Field Grammar",
+  "the Heart and every standing",
+  "homes",
+  "companion trust (they don't remember; the player does)"
+ ],
+ "new": {
+  "memoryOptions": "Dialogue options that need ngplus.memory.<key> or ngplus.seen.<ending>: the player acts on what they know (warn the lamp-tender, name the runner before he speaks, tell Saiya where the lab is before she says). Each is marked with a small dusk-coloured glyph",
+  "foes": "Regressor difficulty tier: tier 2 foes gain an adapting ward with one re-form; tier 3 foes gain one extra re-form (reformMax +1); Keepers start with the player's last finishing power warded",
+  "celestial": "Tier 1 opens with the game it used most on the player last run, and on the stair it speaks once (the only time): it remembers",
+  "echoes": {
+   "best": "a hairline crack in the false moon at the Festival",
+   "best_saiya": "Saiya's cart already open at the Festival",
+   "good": "the white seam visible on the false moon from the Prologue",
+   "temp": "one Ring lamp already dark at the Festival",
+   "iron_seal": "the Rabbit Folk hooded child flinches from the player",
+   "damnation": "the Festival lamps flicker as the player walks past, district by district",
+   "redemption": "a grey thread on the false moon"
+  }
+ },
+ "endingsInNgplus": "All the same endings. Reaching an ending not yet seen on the profile gives its full Epilogue; a repeat can skip it",
+ "coop": "The host's NG+ state rules the world; a guest keeps their own carries and memory options for their own talks"
+}

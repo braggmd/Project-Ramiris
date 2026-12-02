@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] The Cult's scaffold, first sight of the sludge. Lirael Mossvein, if with the player.
+  "id": "a5c_lirael_hall",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Lirael Mossvein",
+      "line": "The sludge in the walls is the same as the Wound in the Veil. This is where it starts."
+    }
+  ]
+}

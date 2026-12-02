@@ -38,6 +38,7 @@ public partial class SceneSwitcher : Node
             if (a == "--scene=plaza") CallDeferred(MethodName.Load, PlazaPath);
             if (a == "--scene=yard") CallDeferred(MethodName.Load, YardPath);
             if (a == "--menu-boot") _menuBoot = true;
+            if (a.StartsWith("--level=")) CallDeferred(MethodName.Load, Remiris.Levels.BlockoutScene.ScenePath);   // v9.0 M5 block-outs (OPTION)
             if (a.StartsWith("--trial=") && int.TryParse(a.Substring(8), out int trial))
             {
                 Remiris.Story.Campaign.PendingTrial = trial;

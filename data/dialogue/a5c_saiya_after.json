@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Best only, the player ascended: back in the window room after tier 3 and Remiris. Saiya was in stopped time and saw only a blink.
+  "id": "a5c_saiya_after",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Saiya",
+      "line": "You blinked. You were standing there and then you were somewhere else for a breath, and you came back old. What did you do?"
+    }
+  ]
+}

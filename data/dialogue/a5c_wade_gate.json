@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The gate. Wade, Good branch only. He never speaks (canon). Narration card.
+  "id": "a5c_wade_gate",
+  "draft": true,
+  "start": "stand",
+  "nodes": [
+    {
+      "id": "stand",
+      "who": "The gate",
+      "line": "Wade is already at the gate when you arrive. He has cleaned his sword. He does not go through.",
+      "next": "turn"
+    },
+    {
+      "id": "turn",
+      "who": "The gate",
+      "line": "He sets his back to the arch and faces the city. Whatever comes up the road behind you will have to pass him first."
+    }
+  ]
+}

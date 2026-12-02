@@ -1,0 +1,461 @@
+{
+ "scene": "lab_volt_stormheart",
+ "name": "Stormheart",
+ "world": {
+  "size": [
+   700,
+   700
+  ],
+  "sky": "a thunderhead that never moves, centred over the Keeper's ring",
+  "ground": "open highland, copper-root fields, dead pylons to the horizon",
+  "landmark": "the Keeper's ring of six pylons on a rise at z=520, always visible under the storm's eye"
+ },
+ "holds": "Pyre and Hoarfrost; gets Volt in s1. Aqua possibly.",
+ "sites": [
+  {
+   "id": "volt_r1",
+   "name": "The Dead Pylon",
+   "centre": [
+    0,
+    0,
+    30
+   ],
+   "radius": 15,
+   "ascii": [
+    "   pylon P (20 m tall, dead) at centre",
+    "   door: a copper arch at +z 12, shut",
+    "   arrival ring of small pylons behind the player"
+   ],
+   "objects": [
+    {
+     "id": "v1_pylon",
+     "kind": "volt_source_pylon",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "note": "Touch: Volt jumps to the hands (power.volt). Cast at it to charge: the arch opens"
+    },
+    {
+     "id": "v1_arch",
+     "kind": "door_charge",
+     "pos": [
+      0,
+      0,
+      12
+     ],
+     "opensWhen": "v1_pylon.charged"
+    }
+   ],
+   "foes": [],
+   "echo": {
+    "after": "first cast or 60 s",
+    "beat": "the young Fifth King touches the pylon twice before casting, then walks on. Rhen's grandmother rides a small echo beside him"
+   },
+   "minutes": 3,
+   "notes": []
+  },
+  {
+   "id": "volt_r2",
+   "name": "Copper Roots",
+   "centre": [
+    0,
+    0,
+    110
+   ],
+   "radius": 35,
+   "ascii": [
+    "   root-wires (copper) run across a 70 m field",
+    "   far switch S on a stone at +z 30, beyond a crevasse 8 m wide",
+    "   the wire crosses the crevasse; the player cannot"
+   ],
+   "objects": [
+    {
+     "id": "v2_wire",
+     "kind": "conductor_line",
+     "pos": [
+      -30,
+      0,
+      -25
+     ],
+     "to": [
+      0,
+      0,
+      30
+     ],
+     "note": "Volt cast on any part of the wire runs to the switch in 1 s"
+    },
+    {
+     "id": "v2_switch",
+     "kind": "switch",
+     "pos": [
+      0,
+      0,
+      30
+     ],
+     "opens": "v2_bridge"
+    },
+    {
+     "id": "v2_bridge",
+     "kind": "bridge_rising",
+     "pos": [
+      0,
+      0,
+      20
+     ],
+     "note": "A copper bridge rises over the crevasse when the switch closes"
+    },
+    {
+     "id": "v2_break",
+     "kind": "conductor_gap",
+     "pos": [
+      -10,
+      0,
+      0
+     ],
+     "width": 2,
+     "note": "One break in the wire. The player bridges it by casting while standing in the gap (preview of r6), or with Hoarfrost ice which does not carry, so it fails: teaches metal carries, ice doesn't"
+    }
+   ],
+   "foes": [
+    {
+     "id": "v2_t1",
+     "body": "thrall",
+     "tier": 1,
+     "pos": [
+      15,
+      0,
+      -5
+     ],
+     "behaviour": "idle"
+    },
+    {
+     "id": "v2_t2",
+     "body": "thrall",
+     "tier": 1,
+     "pos": [
+      -20,
+      0,
+      10
+     ],
+     "behaviour": "idle"
+    }
+   ],
+   "echo": {
+    "after": "first cast or 60 s",
+    "beat": "he tests the wire twice at the break, then casts"
+   },
+   "minutes": 5,
+   "notes": [],
+   "walkIn": "80 m of open copper-root field from r1, the r2 switch-stone visible"
+  },
+  {
+   "id": "volt_r3",
+   "name": "The Order Board",
+   "centre": [
+    60,
+    4,
+    200
+   ],
+   "radius": 20,
+   "ascii": [
+    "   five switches on a curved stone board, 3 m apart",
+    "   a plaque on a cairn 15 m to the left, half buried, shows the order"
+   ],
+   "objects": [
+    {
+     "id": "v3_board",
+     "kind": "switch_sequence",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "count": 5,
+     "order": [
+      3,
+      1,
+      4,
+      2,
+      5
+     ],
+     "wrong": "all five reset with a crack",
+     "note": "Order is read from the plaque in the Fifth King's hand"
+    },
+    {
+     "id": "v3_plaque",
+     "kind": "plaque_readable",
+     "pos": [
+      -15,
+      0,
+      -4
+     ],
+     "text": "Third, first, fourth, second, last. Test each twice."
+    }
+   ],
+   "foes": [],
+   "echo": {
+    "after": "on arrival",
+    "beat": "he walks to the plaque first and reads it. Diligence: read first"
+   },
+   "minutes": 4,
+   "notes": [],
+   "virtueRoom": true,
+   "walkIn": "90 m diagonal up a low ridge; the board's five posts on the skyline"
+  },
+  {
+   "id": "volt_r4",
+   "name": "Wet Floor",
+   "centre": [
+    20,
+    0,
+    290
+   ],
+   "radius": 25,
+   "ascii": [
+    "   a basin of shallow pools between stones",
+    "   thralls stand in the pools; the adept on a dry rock in the middle"
+   ],
+   "objects": [
+    {
+     "id": "v4_pools",
+     "kind": "water_pools",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "count": 5,
+     "radius": 4,
+     "note": "Volt into a pool shocks everyone standing in it, the player too. Hoarfrost freezes a pool (no longer carries) for 15 s"
+    }
+   ],
+   "foes": [
+    {
+     "id": "v4_t1",
+     "body": "thrall",
+     "tier": 1,
+     "pos": [
+      -6,
+      0,
+      -4
+     ],
+     "behaviour": "idle"
+    },
+    {
+     "id": "v4_t2",
+     "body": "thrall",
+     "tier": 1,
+     "pos": [
+      5,
+      0,
+      -2
+     ],
+     "behaviour": "idle"
+    },
+    {
+     "id": "v4_t3",
+     "body": "thrall",
+     "tier": 1,
+     "pos": [
+      0,
+      0,
+      6
+     ],
+     "behaviour": "idle"
+    },
+    {
+     "id": "v4_adept",
+     "body": "cult_adept",
+     "tier": 2,
+     "pos": [
+      0,
+      1,
+      0
+     ],
+     "behaviour": "sentry",
+     "ward": "Aqua",
+     "wake": "sight"
+    }
+   ],
+   "echo": {
+    "after": "first cast or 60 s",
+    "beat": "he freezes his own pool before he shocks the others"
+   },
+   "minutes": 5,
+   "notes": [
+    "The adept's Aqua ward is answered by Volt: the third ward, broken by the new power."
+   ],
+   "walkIn": "90 m down into a shallow bowl"
+  },
+  {
+   "id": "volt_r5",
+   "name": "Storm Gallery",
+   "centre": [
+    0,
+    10,
+    380
+   ],
+   "radius": 30,
+   "ascii": [
+    "   a ridge walk 60 m long under the thunderhead's edge",
+    "   lightning strikes marked spots on a 4-beat (every 2 s)",
+    "   three switches along the ridge, each beside a strike spot"
+   ],
+   "objects": [
+    {
+     "id": "v5_strikes",
+     "kind": "lightning_beat",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "beatSeconds": 2,
+     "spots": 8,
+     "note": "A spot glows half a beat before a strike. A strike on a switch charges it"
+    },
+    {
+     "id": "v5_switches",
+     "kind": "switch",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "count": 3,
+     "note": "Stand clear and let the strike charge each one, or cast Volt yourself. All three open the ridge gate"
+    }
+   ],
+   "foes": [
+    {
+     "id": "v5_sk1",
+     "body": "skirler",
+     "tier": 1,
+     "pos": [
+      -5,
+      6,
+      -10
+     ],
+     "behaviour": "flock"
+    },
+    {
+     "id": "v5_sk2",
+     "body": "skirler",
+     "tier": 1,
+     "pos": [
+      0,
+      6,
+      -12
+     ],
+     "behaviour": "flock"
+    },
+    {
+     "id": "v5_sk3",
+     "body": "skirler",
+     "tier": 1,
+     "pos": [
+      5,
+      6,
+      -10
+     ],
+     "behaviour": "flock"
+    }
+   ],
+   "echo": {
+    "after": "on arrival",
+    "beat": "he walks the ridge between strikes without hurrying"
+   },
+   "minutes": 5,
+   "notes": [],
+   "walkIn": "90 m up to the ridge"
+  },
+  {
+   "id": "volt_r6",
+   "name": "The Long Circuit",
+   "centre": [
+    0,
+    6,
+    460
+   ],
+   "radius": 35,
+   "ascii": [
+    "   one circuit loops round a hill: 6 pylons, 3 breaks",
+    "   stand in each break and cast to hold it; leaving drops the chain"
+   ],
+   "objects": [
+    {
+     "id": "v6_circuit",
+     "kind": "circuit_hold",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "pylons": 6,
+     "breaks": 3,
+     "holdSeconds": 4,
+     "note": "Each break must be held 4 s while the charge passes. The charge travels the loop; a break left early drops it back to the start. Hoarfrost cannot help (ice doesn't carry). Aqua, if held, makes a wet bridge that carries for 6 s"
+    }
+   ],
+   "foes": [],
+   "echo": {
+    "after": "on arrival",
+    "beat": "at the last switch he tests it a third time; it fails; he walks away and leaves it broken. Plaque: the seal's weakest point",
+    "sets": "labyrinth.volt.echo"
+   },
+   "minutes": 6,
+   "notes": [],
+   "walkIn": "80 m; the Keeper's ring is right behind this hill"
+  }
+ ],
+ "keeper": {
+  "id": "volt_keeper",
+  "boss": "keeper_linesman",
+  "centre": [
+   0,
+   12,
+   540
+  ],
+  "radius": 24,
+  "ascii": [
+   "   six pylon-switches on a ring of radius 18 (every 60 deg)",
+   "   the Linesman starts at the centre; the storm's eye overhead"
+  ],
+  "objects": [
+   {
+    "id": "vk_switches",
+    "kind": "switch",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "count": 6,
+    "radius": 18,
+    "effect": "heal_ward",
+    "note": "Every switch the Linesman holds heals its ward. It runs to re-close any the player breaks. Close all six in order while it is stunned to finish it"
+   }
+  ],
+  "flow": [
+   "Phase 1 Aqua ward: Volt or Hoarfrost",
+   "Phase 2 returns against the breaking power",
+   "Phase 3 leans against the most-used power",
+   "Win: all six switches closed in order during a stun, then a finisher"
+  ],
+  "minutes": 7
+ },
+ "draft": true,
+ "schemaVersion": 1,
+ "labyrinth": "volt",
+ "minutesFirstRun": 41,
+ "about": "Open-scale block-out: sites in one pocket world, joined by open ground with the next site or the Keeper's landmark in view. Sites are placed in metres from the gate arrival (centre); each site's objects are local to its centre. Each site has a reset stone at its edge; failure resets the site, never the labyrinth.",
+ "flags": [
+  "power.volt",
+  "labyrinth.volt.walk",
+  "labyrinth.volt.echo",
+  "labyrinth.volt.keeper",
+  "labyrinth.volt.cleared"
+ ]
+}

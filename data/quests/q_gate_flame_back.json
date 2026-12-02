@@ -22,7 +22,7 @@
   "steps": [
     {
       "id": "way",
-      "goal": "Get in another way: pay Bram or find a back way in.",
+      "goal": "Get in another way: pay Bram or slip past. Forcing it also works.",
       "done": [
         "gate.flame.paid|gate.flame.heard|gate.flame.forced|at:old_castle_halls"
       ]

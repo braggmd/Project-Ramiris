@@ -1,0 +1,244 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Remiris.Core;
+using Remiris.Player;
+using Remiris.Shared;
+using Remiris.World;
+
+namespace Remiris.Levels;
+
+/// <summary>v9.0 M5 (OPTION): the Hoarfrost labyrinth's puzzle pieces on top of the block-out, from
+/// hoarfrost_blockout.json. Powers act through the game's own statuses (StatusHost), so any Hoarfrost or Pyre cast
+/// that reaches a piece works, and tests can apply the status directly.
+/// - Frost lips at every gap: chilling one grows an ice bridge 4 m across that lasts 5 s (half over a warm draft);
+///   each bridge piece has its own lip at the far end, so chained casts cross a long gap.
+/// - Frost veins (freeze_spots): chilling one makes a ledge that lasts 10 s.
+/// - The frozen door: Pyre on it for 4 s (heat statuses) melts it open.
+/// - Statues (statue_mover): move toward the player only while out of the camera's view; frozen by Hoarfrost for 8 s;
+///   one that reaches the player shoves them back 6 m and never hurts.
+/// - Edda's lantern (carry_item): Use near it picks it up (sets hoar_lantern_carried), Use again sets it down; set down
+///   in the lantern niche it sets hoar_lantern_delivered. The left squeeze in r4 is too narrow while carrying it.
+/// Talks, the power grant and the Keeper stay with the game thread. Numbers come from the file where it gives them.</summary>
+public partial class HoarfrostKit : Node3D
+{
+    public Blockout Level;
+    PlayerController P => Level?.Player;
+
+    public sealed class Lip { public StaticBody3D Body; public StatusHost Host; public BlockoutData.Room Room; public Vector3 At; public Vector3 Dir; public float LeftOfGap; public bool Warm; public int Depth; public bool Grown; }
+    public sealed class Bridge { public StaticBody3D Body; public float Left; public Lip Next; }
+    public sealed class Vein { public StaticBody3D Body; public StatusHost Host; public CollisionShape3D Ledge; public MeshInstance3D Mesh; public float Left; }
+    public sealed class Statue { public Node3D Body; public StatusHost Host; public float Speed, FrozenFor, Frozen; public Vector3 Home; }
+
+    public readonly List<Lip> Lips = new();
+    public readonly List<Bridge> Bridges = new();
+    public readonly List<Vein> Veins = new();
+    public readonly List<Statue> Statues = new();
+    public float BridgeLength = 4f, BridgeSeconds = 5f;
+    public Node3D Lantern { get; private set; }
+    public bool Carrying { get; private set; }
+    public int Shoves { get; private set; }
+    public float DoorHeat { get; private set; }
+    /// <summary>Tests: what the camera sees (default: the player's camera frustum).</summary>
+    public System.Func<Vector3, bool> Seen;
+    StatusHost _doorHost;
+    bool _useWas;
+
+    static readonly StandardMaterial3D Ice = new() { AlbedoColor = new Color(0.78f, 0.9f, 1f, 0.8f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, Roughness = 0.1f };
+    static readonly StandardMaterial3D Frost = new() { AlbedoColor = new Color(0.85f, 0.95f, 1f, 0.5f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
+    static readonly StandardMaterial3D Brass = new() { AlbedoColor = new Color("#C9A24A"), EmissionEnabled = true, Emission = new Color("#FFB24A"), EmissionEnergyMultiplier = 0.8f };
+
+    public static HoarfrostKit Attach(Blockout b)
+    {
+        var k = new HoarfrostKit { Name = "HoarfrostKit", Level = b };
+        b.AddChild(k);
+        return k;
+    }
+
+    static StaticBody3D Solid(Node parent, string name, Vector3 levelPos, Vector3 size, Material mat, bool collide, out MeshInstance3D mesh, out CollisionShape3D shape)
+    {
+        var body = new StaticBody3D { Name = name };
+        parent.AddChild(body);
+        body.Position = levelPos;
+        mesh = new MeshInstance3D { Mesh = new BoxMesh { Size = size }, MaterialOverride = mat };
+        body.AddChild(mesh);
+        shape = new CollisionShape3D { Shape = new BoxShape3D { Size = size }, Disabled = !collide };
+        body.AddChild(shape);
+        return body;
+    }
+
+    public override void _Ready()
+    {
+        if (Level.Data.Ice is { } ice) { BridgeLength = ice.length; BridgeSeconds = ice.seconds; }
+        foreach (var r in Level.Data.Rooms)
+        {
+            bool warm = r.Objects.Any(o => o.Kind == "warm_draft");
+            foreach (var o in r.Objects)
+            {
+                switch (o.Kind)
+                {
+                    case "gap":
+                        MakeLip(r, Blockout.Local(r, o.Pos + new Vector3(0, 0, -0.2f)), o.Num("width", 3f) + 0.4f, warm, 0);
+                        break;
+                    case "freeze_spots" when o.Points.TryGetValue("spots", out var spots):
+                        foreach (var p in spots)
+                        {
+                            var body = Solid(this, $"Vein_{Veins.Count}", Blockout.Local(r, p) + Vector3.Down * 0.15f, new Vector3(2.2f, 0.3f, 1.4f), Frost, false, out var mesh, out var shape);
+                            var host = new StatusHost { Name = "StatusHost", Material = MaterialKind.Stone };
+                            body.AddChild(host);
+                            shape.Disabled = true;
+                            Veins.Add(new Vein { Body = body, Host = host, Ledge = shape, Mesh = mesh });
+                            // the vein itself must be hittable: a thin always-on strip against the wall
+                            body.AddChild(new CollisionShape3D { Name = "VeinHit", Shape = new BoxShape3D { Size = new Vector3(2.2f, 0.3f, 0.05f) }, Position = new Vector3(0, 0, 0.7f) });
+                        }
+                        break;
+                    case "statue_mover":
+                        if (Level.Markers.TryGetValue(o.Id, out var st))
+                        {
+                            var host = new StatusHost { Name = "StatusHost", Material = MaterialKind.Stone };
+                            st.GetNodeOrNull("Shape")?.AddChild(host);
+                            Statues.Add(new Statue { Body = st, Host = host, Speed = o.Num("speed", 1.5f), FrozenFor = o.Num("frozenByHoarfrost", 8f), Home = st.Position });
+                        }
+                        break;
+                    case "carry_item":
+                        if (Level.Markers.TryGetValue(o.Id, out var lantern))
+                        {
+                            Lantern = lantern;
+                            if (lantern.GetNodeOrNull<CsgBox3D>("Shape") is { } s) s.Material = Brass;
+                            lantern.AddChild(new OmniLight3D { Name = "Glow", LightColor = new Color("#FFB070"), OmniRange = 6f, LightEnergy = 1.2f, Position = Vector3.Up * 0.3f });
+                        }
+                        break;
+                }
+            }
+        }
+        var frozen = Level.Doors.Values.FirstOrDefault(d => d.Kind == "door_frozen");
+        if (frozen?.Body != null)
+        {
+            _doorHost = new StatusHost { Name = "StatusHost", Material = MaterialKind.Stone };
+            frozen.Body.AddChild(_doorHost);
+        }
+    }
+
+    Lip MakeLip(BlockoutData.Room r, Vector3 at, float gapLeft, bool warm, int depth)
+    {
+        var body = Solid(this, $"FrostLip_{Lips.Count}", at + new Vector3(0, -0.1f, 0), new Vector3(Mathf.Min(r.W, 3f), 0.2f, 0.4f), Frost, true, out _, out _);
+        var host = new StatusHost { Name = "StatusHost", Material = MaterialKind.Stone };
+        body.AddChild(host);
+        var lip = new Lip { Body = body, Host = host, Room = r, At = at, Dir = Vector3.Back, LeftOfGap = gapLeft, Warm = warm, Depth = depth };
+        Lips.Add(lip);
+        return lip;
+    }
+
+    static bool Cold(StatusHost h) => h != null && (h.Has(StatusIds.Chilled) || h.Has(StatusIds.Frozen));
+    static bool Hot(StatusHost h) => h != null && (h.Has(StatusIds.Heated) || h.Has(StatusIds.Smolder) || h.Has(StatusIds.Burn));
+    static void Clear(StatusHost h) { foreach (var id in h.Active.Keys.ToList()) h.Remove(id); }
+
+    public override void _PhysicsProcess(double delta) => Step((float)delta);
+
+    /// <summary>One slice of puzzle time (tests call it).</summary>
+    public void Step(float d)
+    {
+        // ice bridges
+        foreach (var lip in Lips.ToList())
+        {
+            if (!IsInstanceValid(lip.Host) || !Cold(lip.Host)) continue;
+            Clear(lip.Host);
+            if (lip.Grown) continue;   // its bridge is still standing
+            lip.Grown = true;
+            float len = Mathf.Min(BridgeLength, lip.LeftOfGap);
+            var body = Solid(this, $"IceBridge_{Bridges.Count}", lip.At + lip.Dir * (len * 0.5f) + Vector3.Down * 0.25f, new Vector3(2f, 0.5f, len), Ice, true, out _, out _);
+            var b = new Bridge { Body = body, Left = BridgeSeconds * (lip.Warm ? 0.5f : 1f) };
+            if (lip.LeftOfGap - len > 0.3f) b.Next = MakeLip(lip.Room, lip.At + lip.Dir * len, lip.LeftOfGap - len, lip.Warm, lip.Depth + 1);
+            Bridges.Add(b);
+        }
+        foreach (var b in Bridges.ToList())
+        {
+            b.Left -= d;
+            if (b.Left > 0f) continue;
+            if (IsInstanceValid(b.Body)) b.Body.QueueFree();
+            foreach (var l in Lips) if (l.Grown && (l.At + l.Dir * 0.1f).DistanceTo(b.Body.Position) <= BridgeLength * 0.5f + 0.2f) l.Grown = false;
+            if (b.Next != null) { Lips.Remove(b.Next); if (IsInstanceValid(b.Next.Body)) b.Next.Body.QueueFree(); }
+            Bridges.Remove(b);
+        }
+        // frost veins
+        foreach (var v in Veins)
+        {
+            if (Cold(v.Host)) { Clear(v.Host); v.Left = LevelTuning.VeinLedgeSeconds; }
+            if (v.Left > 0f) v.Left -= d;
+            bool on = v.Left > 0f;
+            v.Ledge.Disabled = !on;
+            v.Mesh.MaterialOverride = on ? Ice : Frost;
+        }
+        // the frozen door
+        if (_doorHost != null && IsInstanceValid(_doorHost))
+        {
+            DoorHeat = Hot(_doorHost) ? DoorHeat + d : Mathf.Max(0f, DoorHeat - d * 0.5f);
+            var door = Level.Doors.Values.FirstOrDefault(x => x.Kind == "door_frozen");
+            if (door != null && !door.Open && DoorHeat >= LevelTuning.FrozenDoorSeconds) Level.OpenDoor(door.Id);
+        }
+        // statues
+        var player = P != null && IsInstanceValid(P) ? P.GlobalPosition : (Vector3?)null;
+        foreach (var s in Statues)
+        {
+            if (Cold(s.Host)) { Clear(s.Host); s.Frozen = s.FrozenFor; }
+            if (s.Frozen > 0f) { s.Frozen -= d; continue; }
+            if (player == null) continue;
+            var at = s.Body.GlobalPosition;
+            if (Level.RoomAt(Level.ToLocal(player.Value)) != (string)s.Body.GetMeta("room")) continue;
+            if (IsSeen(at)) continue;
+            var to = player.Value - at; to.Y = 0f;
+            if (to.Length() <= LevelTuning.StatueReach)
+            {
+                var back = (P.GlobalPosition - at) with { Y = 0f };
+                back = back.LengthSquared() > 0.01f ? back.Normalized() : Vector3.Back;
+                var room = Level.Data.RoomById((string)s.Body.GetMeta("room"));
+                // shoved back toward the room's entry, never damage
+                var entry = Level.World(room, new Vector3(0, 0.1f, 1.2f));
+                var dir = (entry - P.GlobalPosition) with { Y = 0f };
+                var dest = P.GlobalPosition + (dir.LengthSquared() > 0.01f ? dir.Normalized() : back) * Mathf.Min(LevelTuning.StatueShove, dir.Length());
+                P.TeleportTo(dest, P.Rotation.Y);
+                Shoves++;
+                continue;
+            }
+            s.Body.GlobalPosition += to.Normalized() * Mathf.Min(to.Length(), s.Speed * d);
+        }
+        // the lantern
+        if (P != null && IsInstanceValid(P) && Lantern != null)
+        {
+            bool use = InputMap.HasAction(InputActions.Use) && Input.IsActionPressed(InputActions.Use);
+            if (use && !_useWas) ToggleLantern();
+            _useWas = use;
+            if (Carrying) Lantern.GlobalPosition = P.GlobalPosition + P.GlobalBasis.X * 0.45f + Vector3.Up * 1.0f;
+        }
+    }
+
+    bool IsSeen(Vector3 at)
+    {
+        if (Seen != null) return Seen(at);
+        var cam = GetViewport()?.GetCamera3D();
+        if (cam == null) return false;
+        return !cam.IsPositionBehind(at) && GetViewport().GetVisibleRect().HasPoint(cam.UnprojectPosition(at));
+    }
+
+    /// <summary>Pick the lantern up if near it, or set it down. Returns true when something changed.</summary>
+    public bool ToggleLantern()
+    {
+        if (Lantern == null || P == null) return false;
+        if (!Carrying)
+        {
+            if (P.GlobalPosition.DistanceTo(Lantern.GlobalPosition) > LevelTuning.LanternReach) return false;
+            Carrying = true;
+            StoryFlags.Set("hoar_lantern_carried");
+            return true;
+        }
+        Carrying = false;
+        Lantern.GlobalPosition = P.GlobalPosition + P.GlobalBasis.X * 0.6f;
+        var niche = Level.Markers.Values.FirstOrDefault(m => (string)m.GetMeta("kind") == "lantern_niche");
+        if (niche != null && niche.GlobalPosition.DistanceTo(Lantern.GlobalPosition) <= LevelTuning.LanternReach)
+        {
+            Lantern.GlobalPosition = niche.GlobalPosition + Vector3.Up * 1.1f;
+            StoryFlags.Set("hoar_lantern_delivered");
+        }
+        return true;
+    }
+}

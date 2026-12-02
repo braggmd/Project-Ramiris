@@ -1,0 +1,58 @@
+{
+  // [DRAFT - Claude] The eve. Lirael, if sworn. She brought seed from the grove.
+  "id": "a5c_lirael_eve",
+  "draft": true,
+  "start": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "who": "Lirael Mossvein",
+      "line": "I brought seed from the grove. I don't know why. Nothing grows where we're going.",
+      "next": "ask"
+    },
+    {
+      "id": "ask",
+      "who": "Lirael Mossvein",
+      "line": "Hold some? If one of us doesn't come back, the other plants it.",
+      "options": [
+        {
+          "text": "Take the seed.",
+          "goto": "take",
+          "set": [
+            "companion.lirael.last_word=seed",
+            "item.grove_seed"
+          ]
+        },
+        {
+          "text": "You hold it. You're the one who knows how.",
+          "goto": "hold",
+          "set": [
+            "companion.lirael.last_word=hers"
+          ]
+        },
+        {
+          "text": "Seeds won't help up there.",
+          "goto": "cold",
+          "set": [
+            "companion.lirael.last_word=cold"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "take",
+      "who": "Lirael Mossvein",
+      "line": "Not too deep. A finger's length. And talk to it, the first week."
+    },
+    {
+      "id": "hold",
+      "who": "Lirael Mossvein",
+      "line": "Then I'll come back. That's the deal now."
+    },
+    {
+      "id": "cold",
+      "who": "Lirael Mossvein",
+      "line": "No. They help after."
+    }
+  ]
+}

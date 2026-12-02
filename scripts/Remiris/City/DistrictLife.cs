@@ -191,6 +191,7 @@ public partial class DistrictLife : Node3D
         if (wk != "" && CityData.CrowdRules.WeatherDensity.TryGetValue(wk, out var wd)) k *= wd;
         k *= CityCalendar.CrowdMult(DistrictId, act);
         k *= CrowdAlarm.DensityAt(Alarm?.Level ?? 0);
+        k *= CityLife.CrowdCut();
         return Mathf.Clamp(Mathf.RoundToInt(CityTuning.CityPassersBase * k), 0, CityTuning.CityPassersMax);
     }
 

@@ -7,7 +7,7 @@
     {
       "id": "snuff",
       "who": "The lamp line",
-      "line": "Overhead, the Ring goes dark one district at a time. You can still let go.",
+      "line": "Through the window, the green goes dark one district at a time. You can still let go.",
       "next": "half"
     },
     {

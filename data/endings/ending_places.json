@@ -1,7 +1,7 @@
 {
  "draft": true,
  "schemaVersion": 1,
- "about": "The moon prison after Cassius falls. Every ending has a place and an act. Progress decides which places answer; a place that does not answer still exists and says so with one line (a5_stair_dark, a5_refused). No menu, no button prompt beyond the normal interact, cast and hold inputs. Setting any ending sets ending.chosen and ws.ending.",
+ "about": "The prison's last room inside the false moon, after Cassius falls [Oriid Direct - 16:15 - 12/02/2026]: one great hall with a giant window onto the dead planet. Every ending has a place and an act. Progress decides which places answer; a place that does not answer still exists and says so with one line (a5_stair_dark, a5_refused). No menu, no button prompt beyond the normal interact, cast and hold inputs. Setting any ending sets ending.chosen and ws.ending.",
  "scene": "sc_5_05",
  "arrival": "a5_moon",
  "rules": [
@@ -104,12 +104,12 @@
   {
    "id": "lamp_line",
    "ending": "damnation",
-   "where": "The prison's south edge, where the lamp line rises toward Lucendra hanging overhead. The Ring's lamps are tied to the seal through it, the way the First King tied them.",
+   "where": "A chain of lamps that runs from an anchor lamp up the great window toward the green spot below. The haven's lamps are tied to the seal through it, the way the First King tied them. The Ring's lamps are tied to the seal through it, the way the First King tied them.",
    "answers": [
     "heart.evil_run"
    ],
    "refusal": "a5_refused",
-   "act": "Take hold of the anchor lamp and keep holding. The Ring goes dark overhead, one district at a time, about two seconds each. Letting go before half the districts are dark stops it, and those districts relight in the Epilogue with a scar.",
+   "act": "Take hold of the anchor lamp and keep holding. Through the window, the green haven goes dark one district at a time, about two seconds each. Letting go before half the districts are dark stops it, and those districts relight in the Epilogue with a scar.",
    "commit": "Holding past the sixth district.",
    "talk": [
     "a5_lamp_line"

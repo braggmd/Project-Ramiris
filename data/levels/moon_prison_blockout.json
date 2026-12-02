@@ -1,0 +1,862 @@
+{
+ "draft": true,
+ "schemaVersion": 1,
+ "scene": "moon_prison",
+ "labyrinth": "moon",
+ "order": 8,
+ "about": "Block-out for the false moon [Oriid Direct - 16:15 - 12/02/2026]: the gate, three halls built by no King, Cassius at the door landing, and the window room with the five ending places. Positions are metres in each room's local frame; 'at' places the room in the scene. The player does not know this is the moon until the window.",
+ "sceneOrder": [
+  "sc_5_04: moon_gate, moon_hall1, moon_hall2, moon_hall3",
+  "sc_5_02: moon_door_landing (Cassius; moved here from 'the core', the retry id core_door kept)",
+  "sc_5_03: the accounts cut plays as the sealed door opens",
+  "sc_5_05: moon_last_room (a5_moon, then the places)"
+ ],
+ "player": {
+  "assumes": "All seven powers on the Best route, at least Pyre, Hoarfrost and Dawnlight on any route (Dawnlight opens the gate). Gravity: jump height times 1.3 from the gate on",
+  "enters": "Full kit"
+ },
+ "corridor": {
+  "width": 6,
+  "height": 6,
+  "length": 4,
+  "note": "Short joins of pale stone between rooms. No reset stones in the prison: hall rooms have no puzzle that can lock"
+ },
+ "rooms": [
+  {
+   "id": "moon_gate",
+   "name": "The final gate",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "size": {
+    "w": 12,
+    "l": 14,
+    "h": 8
+   },
+   "ascii": [
+    "        +-----[ seamless wall ]-----+  z=14  the way on: a doorway with no door, into hall 1",
+    "        |                           |",
+    "        |      ( gate save )        |  z=6",
+    "        |                           |",
+    "        +---------[ GATE ]----------+  z=0  the Dawnlight gate, the same frame as the other seven"
+   ],
+   "objects": [
+    {
+     "id": "g_gate",
+     "kind": "door_labyrinth",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "opensWhen": "power.dawnlight",
+     "note": "Looks like every other labyrinth gate from the ground side. From inside it is a plain arch in pale stone. Behind the player it closes softly. Never a trap: the gate save sits right there"
+    },
+    {
+     "id": "g_save",
+     "kind": "save_point",
+     "pos": [
+      0,
+      0,
+      6
+     ],
+     "id2": "moon_gate_save",
+     "note": "Save 1 of 2 (brief). Death anywhere before the last room returns the player here (regressor rule)"
+    },
+    {
+     "id": "g_gravity",
+     "kind": "rule",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "note": "From this room on, gravity is lighter: jump height times 1.3 (brief). The first jump is the first physical hint. Nothing says why"
+    }
+   ],
+   "foes": [],
+   "echo": {
+    "appears": false,
+    "note": "No Echo anywhere in the prison. It is the one labyrinth no King built"
+   },
+   "minutes": 1
+  },
+  {
+   "id": "moon_hall1",
+   "name": "The cold door",
+   "at": [
+    0,
+    0,
+    14
+   ],
+   "size": {
+    "w": 20,
+    "l": 40,
+    "h": 10
+   },
+   "ascii": [
+    "   +-------[ far wall: no door ]-------+  z=40  opens where Dawnlight is held on it for 3 s",
+    "   |                                   |",
+    "   |   warm patch       warm patch     |  z=28  walls faintly warm, as if something breathes behind",
+    "   |                                   |",
+    "   |   (no lamps, no sky, no seams)    |",
+    "   |                                   |",
+    "   +----------------[  ]---------------+  z=0"
+   ],
+   "objects": [
+    {
+     "id": "h1_dark",
+     "kind": "rule",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "note": "No light source in the hall. The player's Dawnlight glow (power idle light, 8 m) is the only light. Other powers' casts light briefly and die"
+    },
+    {
+     "id": "h1_breath",
+     "kind": "sound",
+     "pos": [
+      0,
+      5,
+      20
+     ],
+     "note": "The deep slow breathing sound (audio doc: amb_moon_breath). It stops whenever the player stands still for 2 s and starts again when they move"
+    },
+    {
+     "id": "h1_warm_l",
+     "kind": "wall_warm",
+     "pos": [
+      -10,
+      3,
+      28
+     ],
+     "size": [
+      0,
+      4,
+      6
+     ],
+     "note": "Touch: the stone is warm. One line from any companion present (bark moon_warm, Luna to word)"
+    },
+    {
+     "id": "h1_warm_r",
+     "kind": "wall_warm",
+     "pos": [
+      10,
+      3,
+      28
+     ],
+     "size": [
+      0,
+      4,
+      6
+     ]
+    },
+    {
+     "id": "h1_far_wall",
+     "kind": "door_light_held",
+     "pos": [
+      0,
+      0,
+      40
+     ],
+     "width": 6,
+     "holdSeconds": 3,
+     "power": "dawnlight",
+     "note": "A seamless wall. Holding Dawnlight on it for 3 s draws a doorway in light and the stone folds back. Any other power leaves a mark that fades. The first-room hint after 45 s: 'The stone is waiting for the light you came in with.'"
+    }
+   ],
+   "foes": [],
+   "minutes": 2
+  },
+  {
+   "id": "moon_hall2",
+   "name": "The Cult's scaffold",
+   "at": [
+    0,
+    0,
+    58
+   ],
+   "size": {
+    "w": 30,
+    "l": 60,
+    "h": 24,
+    "levels": "floor y=0, catwalk L1 y=8, catwalk L2 y=16"
+   },
+   "ascii": [
+    "   +--------------[ exit, L2 y=16 ]--------------+  z=60",
+    "   |  L2 ======================== tool bench (L2)   |  z=50",
+    "   |       ladder           ladder                |",
+    "   |  L1 ========================== thrall post    |  z=34",
+    "   |   ~~sludge crack~~        ~~sludge crack~~   |  z=24  black sludge seeps down the pale stone",
+    "   |  floor: priest's dropped tools, 4 thralls     |",
+    "   +--------------------[  ]---------------------+  z=0  entry from hall 1"
+   ],
+   "objects": [
+    {
+     "id": "h2_cw1",
+     "kind": "catwalk",
+     "pos": [
+      -12,
+      8,
+      10
+     ],
+     "to": [
+      12,
+      8,
+      38
+     ],
+     "width": 2,
+     "note": "Black Cult iron bolted into the pale stone. Zig-zags up the east wall"
+    },
+    {
+     "id": "h2_cw2",
+     "kind": "catwalk",
+     "pos": [
+      12,
+      16,
+      38
+     ],
+     "to": [
+      -12,
+      16,
+      58
+     ],
+     "width": 2,
+     "note": "The upper walk to the exit"
+    },
+    {
+     "id": "h2_ladders",
+     "kind": "ladder",
+     "pos": [
+      -12,
+      0,
+      20
+     ],
+     "also": [
+      [
+       10,
+       8,
+       38
+      ]
+     ],
+     "note": "Two ladders, floor to L1 and L1 to L2. A third way: mantle the hanging chains (h2_chains) for players who fight up"
+    },
+    {
+     "id": "h2_chains",
+     "kind": "chain_climb",
+     "pos": [
+      0,
+      0,
+      30
+     ],
+     "to": [
+      0,
+      16,
+      44
+     ],
+     "note": "Hanging chains in jump reach (lighter gravity makes the gaps reachable). Faster than the ladders"
+    },
+    {
+     "id": "h2_sludge_a",
+     "kind": "sludge_pool",
+     "pos": [
+      -8,
+      0,
+      24
+     ],
+     "radius": 3,
+     "effect": "slow 50 percent, drains stamina",
+     "cleanse": "aqua"
+    },
+    {
+     "id": "h2_sludge_b",
+     "kind": "sludge_pool",
+     "pos": [
+      8,
+      0,
+      26
+     ],
+     "radius": 3,
+     "effect": "slow 50 percent, drains stamina",
+     "cleanse": "aqua"
+    },
+    {
+     "id": "h2_sludge_crack",
+     "kind": "sludge_seep",
+     "pos": [
+      0,
+      12,
+      24
+     ],
+     "note": "A crack down the full wall. Cannot be cleansed: Aqua pushes it back for 10 s. The corruption is in the prison too (brief)"
+    },
+    {
+     "id": "h2_tools",
+     "kind": "lore_pickup",
+     "pos": [
+      4,
+      0,
+      12
+     ],
+     "item": "priest_seal_tools",
+     "note": "A priest's dropped tools: chisels worn to stubs, a ledger of shifts going back centuries. Text: items.json. No reward beyond the read"
+    },
+    {
+     "id": "h2_bench",
+     "kind": "lore_pickup",
+     "pos": [
+      -6,
+      16,
+      50
+     ],
+     "item": "cult_work_log",
+     "note": "The last page of the scaffold log. The final line is in Cassius's hand (Luna to word)"
+    }
+   ],
+   "foes": [
+    {
+     "id": "h2_t1",
+     "body": "thrall",
+     "tier": 1,
+     "pos": [
+      -4,
+      0,
+      14
+     ],
+     "behaviour": "idle",
+     "wake": "on_sight"
+    },
+    {
+     "id": "h2_t2",
+     "body": "thrall",
+     "tier": 1,
+     "pos": [
+      4,
+      0,
+      16
+     ],
+     "behaviour": "idle",
+     "wake": "on_sight"
+    },
+    {
+     "id": "h2_t3",
+     "body": "thrall",
+     "tier": 1,
+     "pos": [
+      0,
+      0,
+      20
+     ],
+     "behaviour": "idle",
+     "wake": "on_sight"
+    },
+    {
+     "id": "h2_t4",
+     "body": "thrall",
+     "tier": 1,
+     "pos": [
+      -2,
+      0,
+      22
+     ],
+     "behaviour": "idle",
+     "wake": "on_sight"
+    },
+    {
+     "id": "h2_warden",
+     "body": "thrall_warden",
+     "tier": 2,
+     "pos": [
+      10,
+      8,
+      34
+     ],
+     "behaviour": "guard_post",
+     "ward": "Gravitational",
+     "wake": "player_on_L1"
+    },
+    {
+     "id": "h2_skirler_1",
+     "body": "skirler",
+     "tier": 1,
+     "pos": [
+      -10,
+      16,
+      46
+     ],
+     "behaviour": "idle",
+     "wake": "player_on_L2"
+    },
+    {
+     "id": "h2_skirler_2",
+     "body": "skirler",
+     "tier": 1,
+     "pos": [
+      -8,
+      16,
+      52
+     ],
+     "behaviour": "idle",
+     "wake": "player_on_L2"
+    }
+   ],
+   "notes": [
+    "A short fight and a climb (brief). Seven foes, under the 12-foe labyrinth budget.",
+    "The Warden's fixed ward is Draw (code Gravitational). On a run without Draw, the blade and the parry still break it: tier 2 wards are fixed but a clean parry breaks any ward (built rule).",
+    "Thralls here are older than any in the city: pale grey cloth, Cult iron rings. They are the people who worked the seal (art thread)."
+   ],
+   "minutes": 4
+  },
+  {
+   "id": "moon_hall3",
+   "name": "The long ramp",
+   "at": [
+    0,
+    16,
+    118
+   ],
+   "size": {
+    "w": 8,
+    "l": 120,
+    "h": "10, rising with the floor",
+    "rise": 24
+   },
+   "ascii": [
+    "          +--[ the door landing: Cassius ]--+  z=120  y=+24",
+    "          |   glow grows white              |",
+    "          |   sludge thins: last seep z=60  |",
+    "          |   (no foes)                     |",
+    "          +----------[  ]-------------------+  z=0  y=0 (scene y=16)"
+   ],
+   "objects": [
+    {
+     "id": "h3_ramp",
+     "kind": "ramp",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "to": [
+      0,
+      24,
+      120
+     ],
+     "width": 8,
+     "note": "1 in 5. A walk of about 80 s, a run of about 30 s. No foes, no puzzle. This is the breath before the door"
+    },
+    {
+     "id": "h3_glow",
+     "kind": "light_gradient",
+     "pos": [
+      0,
+      24,
+      120
+     ],
+     "note": "White glow from the top. Lerp from the player's own light (z=0) to full white at z=110. The breath sound slows"
+    },
+    {
+     "id": "h3_seep",
+     "kind": "sludge_seep",
+     "pos": [
+      3.5,
+      6,
+      40
+     ],
+     "to": [
+      3.5,
+      10,
+      60
+     ],
+     "note": "The last sludge, thinning. Above z=60 the walls are clean white stone where the First King's light hardened"
+    },
+    {
+     "id": "h3_names",
+     "kind": "wall_marks",
+     "pos": [
+      -4,
+      14,
+      80
+     ],
+     "note": "Seven hand marks pressed into the white stone at shoulder height, one per labyrinth, in order. A player who has done all seven Trials sees all seven glow faintly. Pure flavour: it sets nothing"
+    }
+   ],
+   "foes": [],
+   "minutes": 1.5
+  }
+ ],
+ "cassius": {
+  "id": "moon_door_landing",
+  "name": "The door landing",
+  "at": [
+   0,
+   40,
+   238
+  ],
+  "size": {
+   "w": 36,
+   "l": 30,
+   "h": 14
+  },
+  "ascii": [
+   "   +------[ THE DOOR: sealed with light ]------+  z=30  the last room's doorway, white light leaking",
+   "   |   p   p   p     (kneel ring, r=9)   p   p   |  kneel marks for spared priests, on an arc near the door",
+   "   |                                           |",
+   "   |              Cassius (z=18)               |",
+   "   |                                           |",
+   "   |  pillar        pillar         pillar      |  z=8   three low pillars of hardened light (cover)",
+   "   +-------------------[  ]--------------------+  z=0  top of the long ramp; retry stone 'core_door'"
+  ],
+  "boss": "archon_cassius",
+  "bossData": "data/bosses/archon_cassius.json (proposed arena: bosses/archon_cassius_arena_patch.json)",
+  "objects": [
+   {
+    "id": "c_retry",
+    "kind": "reset_stone",
+    "pos": [
+     0,
+     0,
+     -1
+    ],
+    "id2": "core_door",
+    "note": "The retry shrine keeps its systems id. A defeat returns the player here with the fight reset, never to the gate"
+   },
+   {
+    "id": "c_door",
+    "kind": "door_sealed_light",
+    "pos": [
+     0,
+     0,
+     30
+    ],
+    "width": 10,
+    "opensWhen": "campaign.cassius.dead",
+    "leadsTo": "moon_last_room"
+   },
+   {
+    "id": "c_kneel",
+    "kind": "kneel_ring",
+    "pos": [
+     0,
+     0,
+     24
+    ],
+    "radius": 9,
+    "slots": 6,
+    "note": "One mark per priest. A spared priest (campaign.priest.spared.<id>) kneels on their mark when the fight starts. Dead priests' marks stay empty"
+   },
+   {
+    "id": "c_pillar_w",
+    "kind": "cover_pillar",
+    "pos": [
+     -10,
+     0,
+     8
+    ],
+    "size": [
+     2,
+     3,
+     2
+    ]
+   },
+   {
+    "id": "c_pillar_c",
+    "kind": "cover_pillar",
+    "pos": [
+     0,
+     0,
+     10
+    ],
+    "size": [
+     2,
+     3,
+     2
+    ]
+   },
+   {
+    "id": "c_pillar_e",
+    "kind": "cover_pillar",
+    "pos": [
+     10,
+     0,
+     8
+    ],
+    "size": [
+     2,
+     3,
+     2
+    ]
+   },
+   {
+    "id": "c_seal_glow",
+    "kind": "light_source",
+    "pos": [
+     0,
+     6,
+     30
+    ],
+    "note": "Light leaking round the sealed door. Seal_pull draws it across the floor in phase 3"
+   }
+  ],
+  "foes": [],
+  "minutes": 7
+ },
+ "lastRoom": {
+  "id": "moon_last_room",
+  "name": "The window room",
+  "at": [
+   0,
+   40,
+   268
+  ],
+  "size": {
+   "w": 140,
+   "l": 100,
+   "h": "ceiling lost in the dark (about 80)"
+  },
+  "shape": "A dome of black stone ribs whose whole far (north) side is the window, with stone mullions and a sill (art thread v2). The floor plan below stays a 140 x 100 rectangle for blocking; the dome wall curves in toward the window at the sides",
+  "window": {
+   "wall": "north (z=100), curving with the dome",
+   "w": 140,
+   "h": 60,
+   "bottom_y": 4,
+   "view": "The dead planet fills most of it: black, marbled with sludge. One small bright green spot, the haven, with the Ring's lamps on its night side. The real moon at the window's east edge (brief). The art thread's most important image"
+  },
+  "ascii": [
+   "   z=100 =========================== WINDOW (140 x 60) ===========================",
+   "         |     black planet, one green spot      lamp line runs up the glass  :  |",
+   "         |                                                    anchor (x+34) o     |",
+   "   z=85  |                                                     seal stone [] (x+60)|",
+   "         |   black seam  ~~~~  (x-42, z 40..60)     /\\  stair of seven (x0, z 50..70)|",
+   "         |                                         membrane at the top (z 72)   |",
+   "   z=12  |  iron ring O (x-30, z 12)                                            |",
+   "   z=0   +-------------------------------[ DOOR ]-------------------------------+",
+   "         x=-70                              x=0                              x=+70"
+  ],
+  "objects": [
+   {
+    "id": "lr_door_save",
+    "kind": "save_point",
+    "pos": [
+     0,
+     0,
+     2
+    ],
+    "id2": "moon_door_save",
+    "note": "Save 2 of 2. Death in this room returns here (regressor rule). Never an ending"
+   },
+   {
+    "id": "lr_reveal",
+    "kind": "camera_hold",
+    "pos": [
+     0,
+     1.7,
+     2
+    ],
+    "lookAt": [
+     0,
+     30,
+     100
+    ],
+    "seconds": 6,
+    "note": "The window shot. Unskippable the first time. Then one slow pan over the five places (skippable). a5_moon plays as the pan ends"
+   },
+   {
+    "id": "lr_stair",
+    "kind": "ending_place",
+    "pos": [
+     0,
+     0,
+     50
+    ],
+    "place": "stair_of_seven",
+    "size": [
+     16,
+     12,
+     22
+    ],
+    "sockets": [
+     {
+      "power": "pyre",
+      "step": 1,
+      "pos": [
+       0,
+       1.71,
+       52.9
+      ]
+     },
+     {
+      "power": "hoarfrost",
+      "step": 2,
+      "pos": [
+       0,
+       3.43,
+       55.7
+      ]
+     },
+     {
+      "power": "volt",
+      "step": 3,
+      "pos": [
+       0,
+       5.14,
+       58.6
+      ]
+     },
+     {
+      "power": "aqua",
+      "step": 4,
+      "pos": [
+       0,
+       6.86,
+       61.4
+      ]
+     },
+     {
+      "power": "thrum",
+      "step": 5,
+      "pos": [
+       0,
+       8.57,
+       64.3
+      ]
+     },
+     {
+      "power": "draw",
+      "step": 6,
+      "pos": [
+       0,
+       10.29,
+       67.1
+      ]
+     },
+     {
+      "power": "dawnlight",
+      "step": 7,
+      "pos": [
+       0,
+       12.0,
+       70.0
+      ]
+     }
+    ],
+    "note": "Seven broad steps rising 12 m to the membrane at z=72. One cold socket per step, Pyre at the bottom. Silhouette: a vertical line"
+   },
+   {
+    "id": "lr_membrane",
+    "kind": "celestial_membrane",
+    "pos": [
+     0,
+     12,
+     72
+    ],
+    "radius": 9,
+    "note": "A round membrane of white light about 18 m across (art thread v2, matching the gates' round motifs). Behind it the Celestial is half seen: a vast, many-limbed dark violet bulk with a row of pale eyes (Oriid: closer to Cthulhu than Lucifer). It never speaks. Its limbs move slowly while nobody commits; it does not notice the player"
+   },
+   {
+    "id": "lr_seal_stone",
+    "kind": "ending_place",
+    "pos": [
+     60,
+     0,
+     85
+    ],
+    "place": "seal_stone",
+    "size": [
+     2,
+     1.1,
+     1.4
+    ],
+    "ringRadius": 6,
+    "light": "pale warm white",
+    "note": "Waist-high, cracked, worn smooth where hands rested. Silhouette: a low block in a circle"
+   },
+   {
+    "id": "lr_iron_ring",
+    "kind": "ending_place",
+    "pos": [
+     -30,
+     0,
+     12
+    ],
+    "place": "iron_ring",
+    "radius": 2.5,
+    "sockets": 6,
+    "socketHeight": 1.0,
+    "light": "ember red, pulsing",
+    "note": "Near where Cassius fell at the door. Black iron with token sockets at hip height. Silhouette: a flat circle with teeth"
+   },
+   {
+    "id": "lr_black_seam",
+    "kind": "ending_place",
+    "pos": [
+     -42,
+     0,
+     40
+    ],
+    "to": [
+     -38,
+     0,
+     60
+    ],
+    "place": "black_seam",
+    "width": 2,
+    "light": "none",
+    "note": "A crack 20 m long that swallows light; the sludge's source. Three marked steps inside it (the commit is the third). Silhouette: a horizontal black gash"
+   },
+   {
+    "id": "lr_lamp_line",
+    "kind": "ending_place",
+    "pos": [
+     34,
+     0,
+     98
+    ],
+    "place": "lamp_line",
+    "to": [
+     34,
+     60,
+     100
+    ],
+    "lamps": 12,
+    "note": "An anchor lamp at the foot of the glass, then a chain of lamps up the window toward the green spot, one per Ring district. Holding the anchor puts districts out one by one (a5_lamp_line); the commit is past the sixth. Silhouette: a dotted line going up"
+   },
+   {
+    "id": "lr_paths",
+    "kind": "rule",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "note": "Walking distances from the doorway: iron ring 32 m, stair foot 50 m, seam 58 m, seal stone 104 m, lamp anchor 103 m. Between places 30 to 60 m, so 20 to 40 s on foot (brief). No foes, no hazard and no clock until a commit begins"
+   },
+   {
+    "id": "lr_breath",
+    "kind": "sound",
+    "pos": [
+     0,
+     40,
+     80
+    ],
+    "note": "amb_moon_breath, loudest here. Stops when the player stands still. During pressure it quickens"
+   }
+  ],
+  "boss": "celestial",
+  "bossData": "bosses/celestial.json (proposed for data/bosses/; three tiers, Final_boss_Celestial_v1_OPTION.md)",
+  "minutes": "5 to 15, the player's own pace"
+ },
+ "minutesToTheWindow": 15.5,
+ "flags": [
+  "labyrinth.moon.entered (gate)",
+  "labyrinth.moon.hall2 (leaving the scaffold)",
+  "campaign.cassius.dead",
+  "labyrinth.moon.window (reveal shot ends)",
+  "ending.chosen, ws.ending (ending_places.json)"
+ ],
+ "art": "Pale seamless stone, black Cult iron, and white glassy stone where the First King's light hardened (brief). The halls give no hint of sky. The only warm light before the window room is the player's own."
+}

@@ -1,0 +1,64 @@
+{
+  // [DRAFT - Claude] The window room. Rhen Windmane answers questions about the places. Advice only: no option here starts or sets an ending.
+  "id": "a5c_rhen_window",
+  "draft": true,
+  "start": "ask",
+  "nodes": [
+    {
+      "id": "ask",
+      "who": "Rhen Windmane",
+      "line": "Say it. I'm listening.",
+      "options": [
+        {
+          "text": "The stair?",
+          "goto": "stair"
+        },
+        {
+          "text": "The white stone?",
+          "goto": "stone"
+        },
+        {
+          "text": "That iron ring?",
+          "goto": "ring"
+        },
+        {
+          "text": "The thing behind the light?",
+          "goto": "it"
+        },
+        {
+          "text": "Nothing. Just stay close.",
+          "goto": "close"
+        }
+      ]
+    },
+    {
+      "id": "stair",
+      "who": "Rhen Windmane",
+      "line": "Looks like a ride you only make once. My grandmother would have liked it.",
+      "next": "ask"
+    },
+    {
+      "id": "stone",
+      "who": "Rhen Windmane",
+      "line": "A post to tie yourself to. Good for a storm. Bad if the storm never ends.",
+      "next": "ask"
+    },
+    {
+      "id": "ring",
+      "who": "Rhen Windmane",
+      "line": "Iron and teeth. The Clans had a word for a ring like that. It meant a pen.",
+      "next": "ask"
+    },
+    {
+      "id": "it",
+      "who": "Rhen Windmane",
+      "line": "I've seen a Thunderhoof bull look at a man like that. Right before it decided he was a game.",
+      "next": "ask"
+    },
+    {
+      "id": "close",
+      "who": "Rhen Windmane",
+      "line": "I'm here."
+    }
+  ]
+}

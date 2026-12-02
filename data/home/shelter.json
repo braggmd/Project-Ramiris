@@ -1,0 +1,330 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Claude/systems/Home_base_v1_OPTION.md",
+  "decided": "Shape: both, shelter first [Oriid Direct - 15:45 - 12/02/2026]. Homes in every decent-sized settlement across the open world, gated by trust and Heart [Oriid Direct - 15:50 - 12/02/2026]. Every number is draft.",
+  "id": "lockdown_shelter",
+  "district": "warrenrow",
+  "neverBoughtNeverLost": true,
+  "residentCap": 12,
+  "stages": [
+    {
+      "id": "cots",
+      "opens": {
+        "act": 1,
+        "at": "lockdown_day1"
+      },
+      "rooms": [
+        "bunk",
+        "stash",
+        "households_corner"
+      ],
+      "cost": 0
+    },
+    {
+      "id": "kitchen_bench",
+      "opens": {
+        "flag": "labyrinth.pyre.keeper"
+      },
+      "rooms": [
+        "kitchen",
+        "workbench"
+      ],
+      "cost": 200,
+      "needs": [
+        [
+          "timber_seasoned",
+          4
+        ],
+        [
+          "ore_iron",
+          2
+        ]
+      ]
+    },
+    {
+      "id": "yard",
+      "opens": {
+        "act": 2
+      },
+      "rooms": [
+        "training_yard"
+      ],
+      "cost": 500,
+      "needs": [
+        [
+          "timber_seasoned",
+          6
+        ]
+      ]
+    },
+    {
+      "id": "rooms_by_people",
+      "opens": {
+        "act": 2
+      },
+      "rooms": "per_resident",
+      "cost": "per_room"
+    },
+    {
+      "id": "refuge",
+      "opens": {
+        "act": 4,
+        "flag": "ws.vow=shelter"
+      },
+      "rooms": [
+        "refuge_wall"
+      ],
+      "cost": 1500,
+      "effect": {
+        "districtDarkDelayDays": 1
+      }
+    }
+  ],
+  "rooms": [
+    {
+      "id": "bunk",
+      "does": [
+        "rest",
+        "save",
+        "change_clothes"
+      ],
+      "power": null
+    },
+    {
+      "id": "households_corner",
+      "does": [
+        "talk_to_household",
+        "household_jobs"
+      ],
+      "power": null
+    },
+    {
+      "id": "refuge_wall",
+      "does": [
+        "shelter_neighbours_in_act4"
+      ],
+      "power": null,
+      "effect": {
+        "districtDarkDelayDays": 1
+      }
+    },
+    {
+      "id": "stash",
+      "does": [
+        "store"
+      ],
+      "power": null,
+      "linkedToOwnedHomes": true
+    },
+    {
+      "id": "kitchen",
+      "does": [
+        "cook_buff_meals"
+      ],
+      "power": "Thermal",
+      "powerJob": "light_the_stove",
+      "withPower": {
+        "mealBuffMult": 1.25
+      },
+      "resident": "lockdown_household"
+    },
+    {
+      "id": "workbench",
+      "does": [
+        "field_kit",
+        "repair"
+      ],
+      "power": "Gravitational",
+      "powerJob": "work_the_hoist",
+      "withPower": {
+        "repairCostMult": 0.9
+      }
+    },
+    {
+      "id": "cold_store",
+      "does": [
+        "food_keeps"
+      ],
+      "power": "Kinetic",
+      "powerJob": "keep_it_cold",
+      "cost": 300,
+      "withPower": {
+        "foodSpoilDays": 7
+      }
+    },
+    {
+      "id": "lamps_and_lift",
+      "does": [
+        "light",
+        "lift_to_roof"
+      ],
+      "power": "Electrostatic",
+      "powerJob": "run_the_lamps",
+      "cost": 400
+    },
+    {
+      "id": "cistern",
+      "does": [
+        "water",
+        "wash_off_status"
+      ],
+      "power": "Aqua",
+      "powerJob": "fill_the_cistern",
+      "cost": 300
+    },
+    {
+      "id": "alarm_bell",
+      "does": [
+        "raid_warning"
+      ],
+      "power": "Resonant",
+      "powerJob": "ring_the_bell",
+      "cost": 250,
+      "withPower": {
+        "raidWarningSeconds": 60
+      }
+    },
+    {
+      "id": "glasshouse",
+      "does": [
+        "grow_herbs"
+      ],
+      "power": "Luminous",
+      "powerJob": "light_the_glasshouse",
+      "cost": 800,
+      "withPower": {
+        "herbsPerDay": 3
+      },
+      "withoutPower": {
+        "herbsPerDay": 1
+      }
+    },
+    {
+      "id": "training_yard",
+      "does": [
+        "ward_dummy_any_seen_ward",
+        "parry_drill",
+        "field_notes_board"
+      ],
+      "power": null
+    },
+    {
+      "id": "tunnel",
+      "does": [
+        "quiet_exit_to_warrenrow_digs"
+      ],
+      "resident": "rabbit_folk_digger",
+      "cost": 600
+    },
+    {
+      "id": "infirmary",
+      "does": [
+        "aqua_salves",
+        "faster_downed_recovery"
+      ],
+      "resident": "freed_cast_out",
+      "cost": 700
+    },
+    {
+      "id": "map_table",
+      "does": [
+        "read_field_grammar_fragments"
+      ],
+      "resident": "scholar_lost_pages",
+      "cost": 500
+    },
+    {
+      "id": "smithy_corner",
+      "does": [
+        "repair_discount",
+        "free_resonant_set_weekly"
+      ],
+      "resident": "smith_apprentice",
+      "cost": 900,
+      "effect": {
+        "repairCostMult": 0.8
+      }
+    },
+    {
+      "id": "companion_room",
+      "does": [
+        "banter",
+        "personal_quest_board"
+      ],
+      "resident": "companion",
+      "cost": 0
+    }
+  ],
+  "residents": [
+    {
+      "id": "lockdown_household",
+      "from": "household.<id> (rook, tovik, pell)",
+      "brings": "kitchen",
+      "then": "house_delicacy_recipes"
+    },
+    {
+      "id": "rabbit_folk_digger",
+      "needs": "ws.rf_state=open",
+      "brings": "tunnel"
+    },
+    {
+      "id": "freed_cast_out",
+      "needs": "heart.major.20=good",
+      "brings": "infirmary",
+      "note": "Vestal hunt, freed side"
+    },
+    {
+      "id": "scholar_lost_pages",
+      "needs": "campaign.priest.dead.reader|campaign.priest.spared.reader",
+      "brings": "map_table"
+    },
+    {
+      "id": "smith_apprentice",
+      "needs": "quest.sq_vein_shift.done",
+      "brings": "smithy_corner",
+      "note": "a worker saved in The Short Shift"
+    },
+    {
+      "id": "companion",
+      "needs": "companion.<id>.recruited",
+      "brings": "companion_room",
+      "count": 5
+    }
+  ],
+  "sanctuary": {
+    "belowWarrant": 4,
+    "atWarrant4": "searched_once",
+    "bountyHuntersEnter": false
+  },
+  "act4Raid": {
+    "times": 1,
+    "kind": "defence_fight",
+    "foes": [
+      [
+        "cultist",
+        4
+      ],
+      [
+        "cult_adept",
+        1
+      ],
+      [
+        "thrall_pack",
+        3
+      ]
+    ],
+    "ifLost": "residents_move_to_owned_home_or_digs_until_act5",
+    "destroyedForGood": false
+  },
+  "coop": {
+    "sharedStash": true,
+    "bothRest": true
+  },
+  "flags": {
+    "stage": "ws.home.stage",
+    "room": "home.<room>",
+    "resident": "home.resident.<id>",
+    "residents": "ws.home.residents"
+  }
+}

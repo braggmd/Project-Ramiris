@@ -1,0 +1,60 @@
+{
+  // [DRAFT - Claude] The eve. Rhen, if sworn. The rider's custom before a long ride.
+  "id": "a5c_rhen_eve",
+  "draft": true,
+  "start": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "who": "Rhen Windmane",
+      "line": "On the Reach, the night before a long ride, you tell someone where to leave your saddle.",
+      "next": "ask"
+    },
+    {
+      "id": "ask",
+      "who": "Rhen Windmane",
+      "line": "Mine goes to my sister's boy. Where does yours go?",
+      "options": [
+        {
+          "text": "My family's door.",
+          "goto": "home",
+          "set": [
+            "companion.rhen.last_word=home"
+          ]
+        },
+        {
+          "text": "I'm coming back for it.",
+          "goto": "back",
+          "set": [
+            "companion.rhen.last_word=back"
+          ]
+        },
+        {
+          "text": "Burn it. Nobody should carry what I've done.",
+          "goto": "burn",
+          "need": [
+            "heart.evil_run"
+          ],
+          "set": [
+            "companion.rhen.last_word=burn"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "who": "Rhen Windmane",
+      "line": "Good answer. A saddle should go where someone will oil it."
+    },
+    {
+      "id": "back",
+      "who": "Rhen Windmane",
+      "line": "That's what my grandmother said. She came back too. Took her forty years."
+    },
+    {
+      "id": "burn",
+      "who": "Rhen Windmane",
+      "line": "He's quiet a long time. Then I'll carry it. Somebody should know what it weighed."
+    }
+  ]
+}

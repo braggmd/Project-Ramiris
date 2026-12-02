@@ -45,6 +45,18 @@ public partial class CityLife : Node
         return c != null && GodotObject.IsInstanceValid(c) && c.Enemies.Any(e => GodotObject.IsInstanceValid(e) && e.Health != null && !e.Health.IsDead);
     }
 
+    /// <summary>True while the screen is split in two (the co-op session sets this; solo it stays false).</summary>
+    public static Func<bool> SplitView = () => false;
+    /// <summary>Running on a Steam Deck: the SteamDeck environment variable, or a 1280 x 800 screen. Tests may force it.</summary>
+    public static bool? DeckOverride;
+    public static bool OnDeck => DeckOverride ?? (OS.GetEnvironment("SteamDeck") == "1" || DisplayServer.ScreenGetSize() == new Vector2I(1280, 800));
+    /// <summary>How much of the crowd the platform and the split allow (performance budget v1).</summary>
+    public static float CrowdCut()
+    {
+        bool split = SplitView();
+        return OnDeck ? (split ? CityTuning.CityDeckSplitCrowd : CityTuning.CityDeckCrowd) : (split ? CityTuning.CitySplitCrowd : 1f);
+    }
+
     public static string PartName(DayPart p) => p switch { DayPart.Dawn => "dawn", DayPart.Day => "day", DayPart.Dusk => "dusk", _ => "night" };
 
     public static CityLife AttachIfEnabled(Node root, PlayerController player, Vector3 center, string district = "lumen_ring", Func<bool> busy = null)

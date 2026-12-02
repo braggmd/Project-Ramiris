@@ -1,0 +1,64 @@
+{
+  // [DRAFT - Claude] The eve. Saiya, if sworn. Her last word before the gate. Sets the colour of her window line.
+  "id": "a5c_saiya_eve",
+  "draft": true,
+  "start": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "who": "Saiya",
+      "line": "I priced everything I owned tonight. It came to a cart and two old powers I don't have anymore.",
+      "next": "ask"
+    },
+    {
+      "id": "ask",
+      "who": "Saiya",
+      "line": "If you get to the top of whatever's up there, and I can climb it for you, will you let me?",
+      "options": [
+        {
+          "text": "If it comes to that, it's yours.",
+          "goto": "yes",
+          "set": [
+            "companion.saiya.last_word=offered"
+          ],
+          "heart": "good"
+        },
+        {
+          "text": "No. I'm not trading you for anything.",
+          "goto": "no",
+          "set": [
+            "companion.saiya.last_word=kept"
+          ]
+        },
+        {
+          "text": "We'll see who's standing.",
+          "goto": "see",
+          "set": [
+            "companion.saiya.last_word=open"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yes",
+      "who": "Saiya",
+      "line": "Good. Then I can sleep. Don't tell Rhen I said that."
+    },
+    {
+      "id": "no",
+      "who": "Saiya",
+      "line": "That's a very bad price. You'd make an awful merchant.",
+      "next": "no2"
+    },
+    {
+      "id": "no2",
+      "who": "Saiya",
+      "line": "Thank you."
+    },
+    {
+      "id": "see",
+      "who": "Saiya",
+      "line": "Fair. I never close a deal the night before either."
+    }
+  ]
+}

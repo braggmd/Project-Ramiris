@@ -45,7 +45,7 @@
     },
     {
       "id": "turn",
-      "goal": "During Overtime, the outskirts run. Khaness has time to save the Clan camps or the city's outer farms, only one.",
+      "goal": "During Overtime, the outskirts run. Khaness has time to save the Clan camps or the city's outer farms, and only one of them.",
       "done": [
         "quest.faction_windborne.turn"
       ]

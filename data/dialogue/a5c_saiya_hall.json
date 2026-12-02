@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] The Cult's scaffold, first sight of the sludge. Saiya, if with the player.
+  "id": "a5c_saiya_hall",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Saiya",
+      "line": "These walls are breathing. I'd like to go back to overpricing things."
+    }
+  ]
+}

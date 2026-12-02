@@ -1,19 +1,31 @@
 {
-  // [DRAFT - Claude] The moon prison, after Cassius falls. Companions name the places; nothing is chosen here. Major choice row 33 is made by the act the player does next.
+  // [DRAFT - Claude] The prison's last room, after Cassius falls. The window reveals that the prison is the false moon and shows the dead planet [Oriid Direct - 16:15 - 12/02/2026]. Companions name the places; nothing is chosen here. Major choice row 33 is made by the act the player does next.
   "id": "a5_moon",
   "draft": true,
-  "start": "land",
+  "start": "window",
   "nodes": [
     {
-      "id": "land",
-      "who": "The moon",
-      "line": "Grey dust, no wind, and the city hanging overhead like a lamp somebody forgot.",
+      "id": "window",
+      "who": "The window",
+      "line": "The far wall is glass, or something like it. Through it hangs a world, black from edge to edge, except for one small green spot.",
       "next": "saiya"
     },
     {
       "id": "saiya",
       "who": "Saiya",
-      "line": "That white stone on the rim is the First King's. He put his hands on it and never took them off.",
+      "line": "That's us. That green. That's everything.",
+      "next": "where"
+    },
+    {
+      "id": "where",
+      "who": "Rhen Windmane",
+      "line": "Then we're standing on the second moon. All my life I thought it was the real one.",
+      "next": "stone"
+    },
+    {
+      "id": "stone",
+      "who": "Saiya",
+      "line": "The white stone by the window is the First King's. He put his hands on it and never took them off.",
       "next": "stair"
     },
     {
@@ -30,7 +42,7 @@
     },
     {
       "id": "end",
-      "who": "The moon",
+      "who": "The window",
       "line": "Take as long as you need. It has waited this long."
     }
   ]

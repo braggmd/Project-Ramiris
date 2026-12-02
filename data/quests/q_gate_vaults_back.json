@@ -22,7 +22,7 @@
   "steps": [
     {
       "id": "way",
-      "goal": "Get in another way: pay Wen or find a back way in.",
+      "goal": "Get in another way: pay Wen or slip past. Forcing it also works.",
       "done": [
         "gate.vaults.paid|gate.vaults.heard|gate.vaults.forced|at:council_vaults"
       ]

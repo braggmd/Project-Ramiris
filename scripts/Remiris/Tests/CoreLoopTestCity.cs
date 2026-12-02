@@ -25,6 +25,7 @@ public partial class CoreLoopTest
         StoryFlags.ClearPrefix(WorldState.ValuePrefix + "act=");
         StoryFlags.ClearPrefix(AgeStage.Prefix);
         CityLife.ActNow = CityLife.DefaultAct;
+        CityLife.SplitView = () => false; CityLife.DeckOverride = false;
     }
 
     async Task CityLifeTests()
@@ -77,6 +78,14 @@ public partial class CoreLoopTest
         int fest = life.Wanted(0);
         bool wrongAct = !CityCalendar.Start("ledger_fair", 1);
         CityCalendar.Stop();
+        CityLife.DeckOverride = false; CityLife.SplitView = () => true; int split = life.Wanted(1);
+        CityLife.DeckOverride = true; int deckSplit = life.Wanted(1);
+        CityLife.SplitView = () => false; int deck = life.Wanted(1);
+        CityLife.DeckOverride = false;
+        bool cuts = split == Mathf.RoundToInt(day * CityTuning.CitySplitCrowd) && deck == Mathf.RoundToInt(day * CityTuning.CityDeckCrowd) && deckSplit == Mathf.RoundToInt(day * CityTuning.CityDeckSplitCrowd);
+        Check(cuts, "city crowd cut (performance budget v1): split screen keeps 60% of the crowd, the Steam Deck 60% solo and 50% split",
+            $"solo={day} split={split} deck={deck} deckSplit={deckSplit}", "city");
+        CityLife.DeckOverride = false;
         CityClock.SkipTo(23f); int night = life.Wanted(1);
         CityClock.SkipTo(12f); life.Settle(1, 45f);
         int walking = life.PassersOut;
@@ -187,7 +196,7 @@ public partial class CoreLoopTest
         dealer.QueueFree();
         await Frames(2);
 
-        CityClean();
+        CityClean(); CityLife.DeckOverride = null;
         foreach (var f in stamp) if (!StoryFlags.Has(f)) StoryFlags.Set(f);
     }
 

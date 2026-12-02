@@ -1,0 +1,358 @@
+{
+ "scene": "lab_thrum_ironroot",
+ "name": "Ironroot",
+ "world": {
+  "size": [
+   600,
+   600
+  ],
+  "sky": "none: the horizon curves up on every side into more forest (a small inverted world; the far side hangs overhead)",
+  "ground": "a forest-cathedral of ringing iron-barked trees, mossy floor, light in shafts",
+  "landmark": "the Bellwright, a giant tree at the world's centre, visible overhead from anywhere"
+ },
+ "holds": "Pyre and Hoarfrost, often Volt and Aqua; gets Thrum in s1.",
+ "sites": [
+  {
+   "id": "thrum_r1",
+   "name": "The Ringing Tree",
+   "centre": [
+    0,
+    0,
+    30
+   ],
+   "radius": 12,
+   "ascii": [
+    "   a tree split down the middle, the gate tree's twin",
+    "   touch: it rings one note; the path behind it is closed"
+   ],
+   "objects": [
+    {
+     "id": "t1_tree",
+     "kind": "thrum_source_tree",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "note": "Touch: it rings. Hum back (hold cast) to answer: Thrum enters the hands (power.thrum) and the trees ahead lean apart"
+    }
+   ],
+   "foes": [],
+   "echo": {
+    "after": "first cast or 60 s",
+    "beat": "the young Sixth King answers the tree and bows to it"
+   },
+   "minutes": 3,
+   "notes": []
+  },
+  {
+   "id": "thrum_r2",
+   "name": "Sound Paths",
+   "centre": [
+    0,
+    0,
+    120
+   ],
+   "radius": 40,
+   "ascii": [
+    "   a ring of moving trees 70 m across",
+    "   a Thrum pulse shows hidden paths for 6 s as rings of light on the moss"
+   ],
+   "objects": [
+    {
+     "id": "t2_trees",
+     "kind": "moving_trees",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "note": "The trees shift every 20 s. A pulse shows the current open path for 6 s. Paths change, so the player pulses, walks, pulses again"
+    }
+   ],
+   "foes": [
+    {
+     "id": "t2_p1",
+     "body": "thrall_pack",
+     "tier": 1,
+     "pos": [
+      20,
+      0,
+      10
+     ],
+     "behaviour": "patrol"
+    },
+    {
+     "id": "t2_p2",
+     "body": "thrall_pack",
+     "tier": 1,
+     "pos": [
+      -20,
+      0,
+      -10
+     ],
+     "behaviour": "patrol"
+    }
+   ],
+   "echo": {
+    "after": "first cast or 60 s",
+    "beat": "he walks the path without pulsing; he has done this all his life"
+   },
+   "minutes": 5,
+   "notes": [],
+   "walkIn": "70 m under the canopy"
+  },
+  {
+   "id": "thrum_r3",
+   "name": "The First Door",
+   "centre": [
+    0,
+    0,
+    220
+   ],
+   "radius": 12,
+   "ascii": [
+    "   a door of living wood with a bowl; it asks for an item",
+    "   the long way round: 250 m loop through the trees"
+   ],
+   "objects": [
+    {
+     "id": "t3_door",
+     "kind": "door_asks",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "asks": "item",
+     "note": "Any item from the inventory. Given items come back at the end (Thrum r6 / Keeper). Refuse: the long loop (about 3 min, 2 Pack Hunters)"
+    },
+    {
+     "id": "t3_loop",
+     "kind": "path",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "length": 250
+    }
+   ],
+   "foes": [],
+   "echo": {
+    "after": "on arrival",
+    "beat": "he gives at once"
+   },
+   "minutes": 3,
+   "notes": [],
+   "virtueRoom": true,
+   "walkIn": "80 m"
+  },
+  {
+   "id": "thrum_r4",
+   "name": "The Hollow Wall",
+   "centre": [
+    30,
+    0,
+    300
+   ],
+   "radius": 20,
+   "ascii": [
+    "   a wall of roots with a hollow behind it",
+    "   the adept guards the clearing in front"
+   ],
+   "objects": [
+    {
+     "id": "t4_wall",
+     "kind": "hollow_wall",
+     "pos": [
+      0,
+      0,
+      10
+     ],
+     "reveal": "thrum",
+     "open": [
+      "pyre",
+      "volt"
+     ],
+     "note": "Thrum finds it (the wall hums). Pyre burns it open, Volt blasts it open"
+    }
+   ],
+   "foes": [
+    {
+     "id": "t4_adept",
+     "body": "cult_adept",
+     "tier": 2,
+     "pos": [
+      0,
+      0,
+      4
+     ],
+     "behaviour": "sentry",
+     "ward": "Kinetic",
+     "wake": "sight"
+    },
+    {
+     "id": "t4_t1",
+     "body": "thrall",
+     "tier": 1,
+     "pos": [
+      -5,
+      0,
+      0
+     ],
+     "behaviour": "idle"
+    },
+    {
+     "id": "t4_t2",
+     "body": "thrall",
+     "tier": 1,
+     "pos": [
+      5,
+      0,
+      0
+     ],
+     "behaviour": "idle"
+    }
+   ],
+   "echo": {
+    "after": "first cast or 60 s",
+    "beat": "he finds the hollow by ear"
+   },
+   "minutes": 5,
+   "notes": [
+    "The adept's Hoarfrost ward is answered by Thrum or Pyre."
+   ],
+   "walkIn": "90 m"
+  },
+  {
+   "id": "thrum_r5",
+   "name": "The Second Door",
+   "centre": [
+    0,
+    0,
+    380
+   ],
+   "radius": 12,
+   "ascii": [
+    "   a door that asks for a power charge"
+   ],
+   "objects": [
+    {
+     "id": "t5_door",
+     "kind": "door_asks",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "asks": "power_charge",
+     "note": "Cast one power into it: that power is weaker (half strength) until the labyrinth ends. Refuse: the long way (the canopy climb, 3 min)"
+    }
+   ],
+   "foes": [],
+   "echo": {
+    "after": "on arrival",
+    "beat": "he gives his strongest"
+   },
+   "minutes": 2,
+   "notes": [],
+   "virtueRoom": true,
+   "walkIn": "80 m"
+  },
+  {
+   "id": "thrum_r6",
+   "name": "The Third Door",
+   "centre": [
+    0,
+    0,
+    450
+   ],
+   "radius": 12,
+   "ascii": [
+    "   a door that asks for health"
+   ],
+   "objects": [
+    {
+     "id": "t6_door",
+     "kind": "door_asks",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "asks": "health",
+     "amount": "half of current",
+     "note": "Give it and walk on hurt. The Keeper's door gives back half. Refuse: the longest way (5 min, a Pack Hunter pair)"
+    }
+   ],
+   "foes": [],
+   "echo": {
+    "after": "on arrival",
+    "beat": "his gifts come back to him here and he looks at them a long time. Plaque, newer than the rest: 'He is old now.'",
+    "sets": "labyrinth.thrum.echo"
+   },
+   "minutes": 2,
+   "notes": [],
+   "virtueRoom": true,
+   "walkIn": "70 m"
+  }
+ ],
+ "keeper": {
+  "id": "thrum_keeper",
+  "boss": "keeper_bellwright",
+  "centre": [
+   0,
+   0,
+   540
+  ],
+  "radius": 30,
+  "ascii": [
+   "   the Bellwright: a giant ringing tree at the world's centre",
+   "   three hanging bells on its lower branches set the rhythm"
+  ],
+  "objects": [
+   {
+    "id": "tk_bells",
+    "kind": "bell",
+    "pos": [
+     0,
+     6,
+     0
+    ],
+    "count": 3,
+    "effect": "rhythm_pattern",
+    "note": "It rings a pattern. Answer each ring with Thrum on the beat: stagger, ward open to any power. Miss: the ring hits. Kaelin hums the next ring a beat early if present. Accessibility: bellwright_beat_ring"
+   },
+   {
+    "id": "tk_return",
+    "kind": "rule",
+    "pos": [
+     0,
+     0,
+     -20
+    ],
+    "note": "The Keeper's door returns the given item, half the given health, and the given power charge"
+   }
+  ],
+  "flow": [
+   "Phase 1 Hoarfrost ward: Thrum or Pyre",
+   "Phase 2 against the breaking power",
+   "Phase 3 leans against the most-used power",
+   "Win: three patterns answered in a row, then a finisher"
+  ],
+  "minutes": 7
+ },
+ "draft": true,
+ "schemaVersion": 1,
+ "labyrinth": "thrum",
+ "minutesFirstRun": 33,
+ "about": "Open-scale block-out: sites in one pocket world, joined by open ground with the next site or the Keeper's landmark in view. Sites are placed in metres from the gate arrival (centre); each site's objects are local to its centre. Each site has a reset stone at its edge; failure resets the site, never the labyrinth.",
+ "flags": [
+  "power.thrum",
+  "labyrinth.thrum.walk",
+  "labyrinth.thrum.echo",
+  "labyrinth.thrum.keeper",
+  "labyrinth.thrum.cleared"
+ ]
+}

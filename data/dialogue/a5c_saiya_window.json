@@ -1,0 +1,64 @@
+{
+  // [DRAFT - Claude] The window room. Saiya answers questions about the places. Advice only: no option here starts or sets an ending.
+  "id": "a5c_saiya_window",
+  "draft": true,
+  "start": "ask",
+  "nodes": [
+    {
+      "id": "ask",
+      "who": "Saiya",
+      "line": "Say it. I'm listening.",
+      "options": [
+        {
+          "text": "The stair?",
+          "goto": "stair"
+        },
+        {
+          "text": "The white stone?",
+          "goto": "stone"
+        },
+        {
+          "text": "That iron ring?",
+          "goto": "ring"
+        },
+        {
+          "text": "The thing behind the light?",
+          "goto": "it"
+        },
+        {
+          "text": "Nothing. Just stay close.",
+          "goto": "close"
+        }
+      ]
+    },
+    {
+      "id": "stair",
+      "who": "Saiya",
+      "line": "Seven sockets. Seven prices. Somebody has to be able to pay all of them, and then two more.",
+      "next": "ask"
+    },
+    {
+      "id": "stone",
+      "who": "Saiya",
+      "line": "The First King's hands wore that smooth. That's what a seal costs. Somebody stands still for ever.",
+      "next": "ask"
+    },
+    {
+      "id": "ring",
+      "who": "Saiya",
+      "line": "Cassius made that. Don't go near it. I mean it.",
+      "next": "ask"
+    },
+    {
+      "id": "it",
+      "who": "Saiya",
+      "line": "It's watching me. It made me, a little. Through them. It wants to know if I'm still its.",
+      "next": "ask"
+    },
+    {
+      "id": "close",
+      "who": "Saiya",
+      "line": "I'm here."
+    }
+  ]
+}

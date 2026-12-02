@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Best, Saiya ascended: the player in stopped time sees nothing. One blink, then she is gone and the sky is torn.
+  "id": "a5c_saiya_ascend_after",
+  "draft": true,
+  "start": "blink",
+  "nodes": [
+    {
+      "id": "blink",
+      "who": "The window",
+      "line": "You blink. The membrane is dark. Saiya's cart pin lies on the top step.",
+      "next": "sky"
+    },
+    {
+      "id": "sky",
+      "who": "The window",
+      "line": "Through the glass, a long tear runs across the planet's sky, and far below, at the edge of the green, a new scar on the Endless Reach is still settling.",
+      "next": "pin"
+    },
+    {
+      "id": "pin",
+      "who": "The window",
+      "line": "The pin is warm. It stays warm for the rest of your life."
+    }
+  ]
+}

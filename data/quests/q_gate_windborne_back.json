@@ -22,7 +22,7 @@
   "steps": [
     {
       "id": "way",
-      "goal": "Get in another way: pay Arlo or find a back way in.",
+      "goal": "Get in another way: pay Arlo or slip past. Forcing it also works.",
       "done": [
         "gate.windborne.paid|gate.windborne.heard|gate.windborne.forced|at:windborne_camp"
       ]

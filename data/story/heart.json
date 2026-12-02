@@ -1,0 +1,521 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Systems_audit_v2_OPTION.md (the Heart) + Claude/story/Major_choices_v1_OPTION.md",
+  "notes": "Private Heart: only major choices count. Small deeds, tone and crimes never touch it (they feed the public Compass). Each pick writes heart.<choiceId>=good|evil|neither.",
+  "actWeight": {
+    "0": 1.0,
+    "1": 1.0,
+    "2": 1.0,
+    "3": 1.2,
+    "4": 1.4,
+    "5": 1.5,
+    "6": 1.5
+  },
+  "absoluteShare": 0.75,
+  "absoluteOpens": "last_10_percent_of_side_content",
+  "neverLocksDialogue": true,
+  "runs": {
+    "radiant": {
+      "goodShareAtLeast": 0.75
+    },
+    "hollow": {
+      "evilShareAtLeast": 0.75
+    }
+  },
+  "choices": [
+    {
+      "id": "major.01",
+      "act": 0,
+      "source": "Festival spare",
+      "choice": "The pinned cult runner",
+      "options": {
+        "good": "Help them up in public",
+        "neither": "Walk past; take the satchel"
+      }
+    },
+    {
+      "id": "major.02",
+      "act": 1,
+      "source": "Lockdown",
+      "choice": "A word given in the plaza",
+      "options": {
+        "good": "Keep it",
+        "evil": "Break it to profit when it costs someone else",
+        "neither": "Break it when it costs only you"
+      }
+    },
+    {
+      "id": "major.03",
+      "act": 1,
+      "source": "M1, Choke 2",
+      "choice": "How the Second Cascade is held",
+      "options": {
+        "evil": "Use the fleeing crowd as a shield",
+        "neither": "Shield the bunks (Lantern) or break the pack (Iron)"
+      }
+    },
+    {
+      "id": "major.04",
+      "act": 1,
+      "source": "Hoarfrost",
+      "choice": "The guide spirit's lantern",
+      "options": {
+        "good": "Carry it down",
+        "neither": "Drop it"
+      }
+    },
+    {
+      "id": "major.05",
+      "act": 2,
+      "source": "M2, Handler",
+      "choice": "The handler who believes",
+      "options": {
+        "good": "Talk him down",
+        "evil": "Break him and hand his sister to the Guard as leverage",
+        "neither": "Break him in public (Iron)"
+      }
+    },
+    {
+      "id": "major.06",
+      "act": 2,
+      "source": "Who You House",
+      "choice": "The ransom note",
+      "options": {
+        "good": "Rescue or pay, and save everyone in the house",
+        "evil": "Trade another family's location to the Cult",
+        "neither": "Trade a Cult lead (Deal)"
+      }
+    },
+    {
+      "id": "major.07",
+      "act": 2,
+      "source": "Aqua labyrinth",
+      "choice": "The Drowned Mercy",
+      "options": {
+        "good": "Cleanse it",
+        "neither": "Fight it down"
+      }
+    },
+    {
+      "id": "major.08",
+      "act": 2,
+      "source": "Listening Well",
+      "choice": "The Rabbit Folk secret",
+      "options": {
+        "good": "Keep it (Open)",
+        "evil": "Sell it to the Shepherd's buyers",
+        "neither": "Report it to the Guard (Closed); leave it (Still Hidden)"
+      }
+    },
+    {
+      "id": "major.09",
+      "act": 2,
+      "source": "M3, Choke 3",
+      "choice": "The Spine gate",
+      "options": {
+        "evil": "Close the gate on civilians to save the ground",
+        "neither": "Cover the evacuation (Lantern) or counter-charge (Iron)"
+      }
+    },
+    {
+      "id": "major.10",
+      "act": 2,
+      "source": "Rhen's test",
+      "choice": "Herd rights",
+      "options": {
+        "good": "Share them with the Clans",
+        "evil": "Take them and pay the Clans nothing",
+        "neither": "Take them and pay in credit (Iron)"
+      }
+    },
+    {
+      "id": "major.11",
+      "act": 3,
+      "source": "Kaelin's test",
+      "choice": "The Whisper Shard memory",
+      "options": {
+        "good": "Let it play through",
+        "evil": "Sell the shard to the Reader",
+        "neither": "Cut it short (Iron)"
+      }
+    },
+    {
+      "id": "major.12",
+      "act": 3,
+      "source": "Lirael's test",
+      "choice": "The Veil's Wound",
+      "options": {
+        "good": "Heal it slowly",
+        "evil": "Burn it with the Grove's people still inside",
+        "neither": "Burn it after warning them (Iron)"
+      }
+    },
+    {
+      "id": "major.13",
+      "act": 3,
+      "source": "Saiya's clock",
+      "choice": "The monastery",
+      "options": {
+        "good": "Go early",
+        "evil": "Sell the monastery's location to the Cult",
+        "neither": "Take the loot first"
+      }
+    },
+    {
+      "id": "major.14",
+      "act": 3,
+      "source": "Wade's thread",
+      "choice": "What Katrina is told",
+      "options": {
+        "good": "Finish and tell her",
+        "evil": "Use the name the Cult held him with against him",
+        "neither": "Keep his name from her (Ugly)"
+      }
+    },
+    {
+      "id": "major.15",
+      "act": 3,
+      "source": "Priest hunt",
+      "choice": "The Almoner's Stand",
+      "options": {
+        "good": "Pay her debts and break her ranks",
+        "evil": "Keep her ledger to own her people",
+        "neither": "Use the ledger under new leadership (Iron)"
+      }
+    },
+    {
+      "id": "major.16",
+      "act": 3,
+      "source": "Priest hunt",
+      "choice": "The Shepherd's Stand",
+      "options": {
+        "good": "Free the penned lines",
+        "evil": "Sell the pens back to the Cult",
+        "neither": "Take the pens as a convoy asset (Iron)"
+      }
+    },
+    {
+      "id": "major.17",
+      "act": 3,
+      "source": "Priest hunt",
+      "choice": "The Mender's Stand",
+      "options": {
+        "good": "Cleanse the sludge",
+        "evil": "Field his hybrids",
+        "neither": "Take the formula and lock it away (Iron)"
+      }
+    },
+    {
+      "id": "major.18",
+      "act": 3,
+      "source": "Priest hunt",
+      "choice": "The Reader's Stand",
+      "options": {
+        "good": "Return the clauses",
+        "evil": "Keep the clauses to break seals yourself",
+        "neither": "Keep them sealed in the Scholars' vault (Iron)"
+      }
+    },
+    {
+      "id": "major.19",
+      "act": 3,
+      "source": "Priest hunt",
+      "choice": "The Chandler's Stand",
+      "options": {
+        "good": "Relight the true lamps",
+        "evil": "Keep the lamps burning people's light",
+        "neither": "Seize the network (Iron)"
+      }
+    },
+    {
+      "id": "major.20",
+      "act": 3,
+      "source": "Priest hunt",
+      "choice": "The Vestal's Stand",
+      "options": {
+        "good": "Free her cast-out",
+        "evil": "Use her rolls to purge your rivals",
+        "neither": "Take the rolls and hand them to the Guard (Iron)"
+      }
+    },
+    {
+      "id": "major.21",
+      "act": 3,
+      "source": "Faction, Guard",
+      "choice": "The Syndicate fence",
+      "options": {
+        "good": "Turn him in honestly",
+        "evil": "Take his ledger and frame a rival"
+      }
+    },
+    {
+      "id": "major.22",
+      "act": 3,
+      "source": "Faction, Lamp-Thieves",
+      "choice": "The last job",
+      "options": {
+        "good": "Give the light back to the lower city",
+        "evil": "Sell the ledger to the Cult's buyers"
+      }
+    },
+    {
+      "id": "major.23",
+      "act": 3,
+      "source": "Faction, Scholars",
+      "choice": "The seal fragment",
+      "options": {
+        "good": "Burn it",
+        "evil": "Keep it"
+      }
+    },
+    {
+      "id": "major.24",
+      "act": 3,
+      "source": "Companion oaths",
+      "choice": "Swearing back",
+      "options": {
+        "good": "Swear and keep it",
+        "evil": "Swear and break it later",
+        "neither": "Do not swear"
+      }
+    },
+    {
+      "id": "major.25",
+      "act": 3,
+      "source": "M4, the Vow",
+      "choice": "Shelter or Strike",
+      "options": {
+        "neither": "Both. The Vow is never good or evil"
+      }
+    },
+    {
+      "id": "major.26",
+      "act": 4,
+      "source": "Faction, Veiled Flame",
+      "choice": "The surrendered cultist",
+      "options": {
+        "good": "Refuse",
+        "evil": "Kill him"
+      }
+    },
+    {
+      "id": "major.27",
+      "act": 4,
+      "source": "Faction, Houses",
+      "choice": "The dark districts",
+      "options": {
+        "good": "Spend the House's credit on the poor",
+        "evil": "Keep only the House's districts lit"
+      }
+    },
+    {
+      "id": "major.28",
+      "act": 4,
+      "source": "M5, District Price",
+      "choice": "Which district to shield first",
+      "options": {
+        "good": "Shield the poor",
+        "evil": "Sell the shield to the highest bidder",
+        "neither": "Shield the key route (Iron)"
+      }
+    },
+    {
+      "id": "major.29",
+      "act": 4,
+      "source": "M6, Unknown Pressure",
+      "choice": "The infected district",
+      "options": {
+        "good": "Cleanse it",
+        "evil": "Burn it with people inside",
+        "neither": "Burn it after it is cleared (Iron)"
+      }
+    },
+    {
+      "id": "major.30",
+      "act": 4,
+      "source": "The edge Moment",
+      "choice": "The point of no return",
+      "options": {
+        "good": "Refuse the Cult prisoner's death wish",
+        "evil": "Trade one innocent for the Almoner's ledger",
+        "neither": "Walk away"
+      }
+    },
+    {
+      "id": "major.31",
+      "act": 4,
+      "source": "Choke 4, the door",
+      "choice": "Wade",
+      "options": {
+        "good": "Bring him home (Good branch)",
+        "evil": "Kill him after he yields",
+        "neither": "Duel him (Bad branch); let him go (Ugly)"
+      }
+    },
+    {
+      "id": "major.32",
+      "act": 5,
+      "source": "Tomb",
+      "choice": "Saiya's rite",
+      "options": {
+        "good": "Let her finish it",
+        "evil": "Take her Remiris for your own Dawnlight",
+        "neither": "Take Dawnlight as it is"
+      }
+    },
+    {
+      "id": "major.33",
+      "act": 5,
+      "source": "M7, the moon prison",
+      "choice": "Ascend or Seal, made by an act at a place (no menu) [Oriid Direct - 15:50 - 12/02/2026]",
+      "options": {
+        "good": "Light the seven-socket stair and climb (or hand Saiya the lamp); or hold the seal stone, or leave a sworn companion kneeling at it",
+        "evil": "Evil run: set a group's tokens in Cassius's iron ring (Iron Seal), or hold the lamp line until half the city is dark (Damnation)",
+        "neither": "Evil run: walk into the black seam with empty hands (Redemption)"
+      }
+    },
+    {
+      "id": "major.34",
+      "act": 6,
+      "source": "M8",
+      "choice": "Crown or Council",
+      "options": {
+        "evil": "Crown, keeping the Veiled Flame's knives for your enemies",
+        "neither": "Crown or Council"
+      }
+    },
+    {
+      "id": "major.35",
+      "act": 3,
+      "source": "Faction, sea groups",
+      "choice": "The shared wreck",
+      "options": {
+        "good": "Broker a truce that shares it",
+        "evil": "Sell the other two to the Legion's guns",
+        "neither": "Take one side fairly"
+      }
+    },
+    {
+      "id": "major.36",
+      "act": 4,
+      "source": "Faction, Grove Wardens",
+      "choice": "The Shards",
+      "options": {
+        "good": "Carry them to the Inkward archive for all to hear",
+        "evil": "Sell them to the Reader",
+        "neither": "Keep them hidden in the groves"
+      }
+    },
+    {
+      "id": "major.37",
+      "act": 4,
+      "source": "Faction, Windborne",
+      "choice": "The outskirts run",
+      "options": {
+        "good": "Ride for whoever is in more danger",
+        "evil": "Sell the Clans' route to the highest House",
+        "neither": "Pick either side honestly"
+      }
+    },
+    {
+      "id": "major.38",
+      "act": 1,
+      "source": "Region, ice range",
+      "choice": "The ice toll",
+      "options": {
+        "good": "Pay Brannoch's toll from your own goods",
+        "evil": "Take the cutters' ice and sell it",
+        "neither": "Let the cutters argue it out"
+      }
+    },
+    {
+      "id": "major.39",
+      "act": 2,
+      "source": "Region, Endless Reach",
+      "choice": "The deserter",
+      "options": {
+        "good": "Keep his secret",
+        "evil": "Sell his name to the bounty board",
+        "neither": "Report him to the Guard"
+      }
+    },
+    {
+      "id": "major.40",
+      "act": 2,
+      "source": "Region, Azure Expanse",
+      "choice": "The drowned bell",
+      "options": {
+        "good": "Give it to the Legion to call their dead",
+        "evil": "Sell it to the Chandler's buyers",
+        "neither": "Give it to the Stormcallers to silence"
+      }
+    },
+    {
+      "id": "major.41",
+      "act": 3,
+      "source": "Region, Frostshatter",
+      "choice": "The Warrenkin runner",
+      "options": {
+        "good": "Take him to the city and keep him hidden",
+        "evil": "Show him in the Daymarket for coin",
+        "neither": "Leave him"
+      }
+    },
+    {
+      "id": "major.42",
+      "act": 3,
+      "source": "Region, Frostshatter",
+      "choice": "The Warren's reckoning, after reaching the Draw gate by sneaking (heard) or by Nim's run",
+      "options": {
+        "good": "Hear the Warren out and serve the sentence, or take the blame and free Nim",
+        "evil": "Leave Nim to them, or fight the Warren",
+        "neither": "Run"
+      }
+    },
+    {
+      "id": "major.43",
+      "act": 2,
+      "source": "Region, Endless Reach",
+      "choice": "The Windborne riders' reckoning, after a back way into the camp",
+      "options": {
+        "good": "Fight Hadda one to one, or take the debt and spare Arlo",
+        "evil": "Leave Arlo to the Clan",
+        "neither": "Pay the blood-price, or ride off"
+      }
+    },
+    {
+      "id": "major.44",
+      "act": 2,
+      "source": "Region, Azure Shallows",
+      "choice": "Mother Sela's reckoning in the nets at low tide",
+      "options": {
+        "good": "Mend the nets by hand, or take Odo's month of rowing",
+        "evil": "Leave Odo to be put ashore",
+        "neither": "Pay for the nets, or swim for it"
+      }
+    },
+    {
+      "id": "major.45",
+      "act": 2,
+      "source": "City, Old Castle Town",
+      "choice": "The Veiled Flame's reckoning, after walking their halls uninvited",
+      "options": {
+        "good": "Swear their silence, or take Bram's debt",
+        "evil": "Leave Bram to them",
+        "neither": "Owe them a favour, or run"
+      }
+    },
+    {
+      "id": "major.46",
+      "act": 2,
+      "source": "City, Civic Heart",
+      "choice": "The vault sergeant's reckoning, after coming up out of the Council vaults",
+      "options": {
+        "good": "Go to the hearing, or take the warrant and clear the clerk",
+        "evil": "Leave the clerk to be charged",
+        "neither": "Bribe the sergeant, or run"
+      }
+    }
+  ]
+}

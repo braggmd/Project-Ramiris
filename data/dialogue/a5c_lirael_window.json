@@ -1,0 +1,64 @@
+{
+  // [DRAFT - Claude] The window room. Lirael Mossvein answers questions about the places. Advice only: no option here starts or sets an ending.
+  "id": "a5c_lirael_window",
+  "draft": true,
+  "start": "ask",
+  "nodes": [
+    {
+      "id": "ask",
+      "who": "Lirael Mossvein",
+      "line": "Say it. I'm listening.",
+      "options": [
+        {
+          "text": "The stair?",
+          "goto": "stair"
+        },
+        {
+          "text": "The white stone?",
+          "goto": "stone"
+        },
+        {
+          "text": "That iron ring?",
+          "goto": "ring"
+        },
+        {
+          "text": "The thing behind the light?",
+          "goto": "it"
+        },
+        {
+          "text": "Nothing. Just stay close.",
+          "goto": "close"
+        }
+      ]
+    },
+    {
+      "id": "stair",
+      "who": "Lirael Mossvein",
+      "line": "Every step is a different ground. Somebody planted those.",
+      "next": "ask"
+    },
+    {
+      "id": "stone",
+      "who": "Lirael Mossvein",
+      "line": "I could hold it. I hold the Veil every day. It's only longer.",
+      "next": "ask"
+    },
+    {
+      "id": "ring",
+      "who": "Lirael Mossvein",
+      "line": "That's a root that eats. I burn those out in the Veil.",
+      "next": "ask"
+    },
+    {
+      "id": "it",
+      "who": "Lirael Mossvein",
+      "line": "It's bored. That's the frightening part. It's bored, and we're the only thing here.",
+      "next": "ask"
+    },
+    {
+      "id": "close",
+      "who": "Lirael Mossvein",
+      "line": "I'm here."
+    }
+  ]
+}

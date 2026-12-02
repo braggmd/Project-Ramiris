@@ -1,0 +1,54 @@
+{
+  // [DRAFT - Claude] Kaelin's Turn at the First King's tomb: why he stopped writing. Pride is his own sin (Oriid, card 16:25 ET); he could not pass his own trial (Oriid 16:23).
+  "id": "a5c_kaelin_tomb",
+  "draft": true,
+  "start": "hear",
+  "nodes": [
+    {
+      "id": "hear",
+      "who": "Kaelin Windreed",
+      "line": "There's a voice under his. Quieter. He's saying it to himself.",
+      "next": "what"
+    },
+    {
+      "id": "what",
+      "who": "Kaelin Windreed",
+      "line": "He knew the seal wouldn't hold forever. He knew someone would have to go further than he could.",
+      "next": "why"
+    },
+    {
+      "id": "why",
+      "who": "Kaelin Windreed",
+      "line": "He stopped writing because every page he wrote said he was the last King anyone would need. He couldn't make himself write anything else.",
+      "options": [
+        {
+          "text": "He was proud.",
+          "goto": "proud"
+        },
+        {
+          "text": "He was afraid.",
+          "goto": "afraid"
+        },
+        {
+          "text": "Is he still listening?",
+          "goto": "listen"
+        }
+      ]
+    },
+    {
+      "id": "proud",
+      "who": "Kaelin Windreed",
+      "line": "He knew it, too. That's the Draw labyrinth. He built himself a place where pride doesn't fit through the door."
+    },
+    {
+      "id": "afraid",
+      "who": "Kaelin Windreed",
+      "line": "Of being only a man. Yes. I think that's the same thing, for a King."
+    },
+    {
+      "id": "listen",
+      "who": "Kaelin Windreed",
+      "line": "No. He's waiting for the end of his sentence. That part's ours."
+    }
+  ]
+}

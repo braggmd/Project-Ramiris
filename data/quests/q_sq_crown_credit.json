@@ -26,7 +26,7 @@
     },
     {
       "id": "do",
-      "goal": "The three Houses trade rumours about each other's lamp credit.",
+      "goal": "The three Great Houses trade rumours about each other's lamp credit.",
       "done": [
         "quest.sq_crown_credit.do"
       ]

@@ -1,0 +1,58 @@
+{
+  // [DRAFT - Claude] The eve. Kaelin, if sworn. She has stopped hearing the shards since the tomb.
+  "id": "a5c_kaelin_eve",
+  "draft": true,
+  "start": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "who": "Kaelin Windreed",
+      "line": "Since the tomb the shards have gone quiet. All of them at once. I think they're listening for something.",
+      "next": "ask"
+    },
+    {
+      "id": "ask",
+      "who": "Kaelin Windreed",
+      "line": "If I hear it first, up there, do you want me to tell you? Even if it's bad?",
+      "options": [
+        {
+          "text": "Tell me everything.",
+          "goto": "all",
+          "set": [
+            "companion.kaelin.last_word=all"
+          ]
+        },
+        {
+          "text": "Only if it helps.",
+          "goto": "help",
+          "set": [
+            "companion.kaelin.last_word=help"
+          ]
+        },
+        {
+          "text": "Keep it. You've carried enough of other people's voices.",
+          "goto": "keep",
+          "set": [
+            "companion.kaelin.last_word=keep"
+          ],
+          "heart": "good"
+        }
+      ]
+    },
+    {
+      "id": "all",
+      "who": "Kaelin Windreed",
+      "line": "All right. I'll say it plain. You won't like how plain."
+    },
+    {
+      "id": "help",
+      "who": "Kaelin Windreed",
+      "line": "That's what the First King said to his scribes. Then he stopped letting them write."
+    },
+    {
+      "id": "keep",
+      "who": "Kaelin Windreed",
+      "line": "She laughs, surprised. Nobody's ever offered me that."
+    }
+  ]
+}

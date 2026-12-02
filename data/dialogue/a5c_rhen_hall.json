@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] The Cult's scaffold, first sight of the sludge. Rhen Windmane, if with the player.
+  "id": "a5c_rhen_hall",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Rhen Windmane",
+      "line": "No wind. Not even a draught. I don't trust a place with no weather."
+    }
+  ]
+}

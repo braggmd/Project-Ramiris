@@ -59,6 +59,7 @@ public static class DevTools
             if (a == "--director") StreetDirector.Enabled = true;
             if (a == "--law") Law.Enabled = true;
             if (a == "--toon") Toon = true;
+            if (a == "--ending-places") Campaign.EndingsAtPlaces = true;
             if (a == "--music") Remiris.Audio.MusicDirector.Enabled = true;
             if (a == "--wards") Remiris.AI.EnemyWard.Enabled = true;
             if (a.StartsWith("--clock=") && float.TryParse(a.Substring(8), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float hr)) Remiris.World.CityClock.StartOverride = (int)(hr * 60f);
@@ -86,7 +87,9 @@ public static class DevTools
         foreach (var id in Dialogue.Ids()) Dialogue.Load(id, errors);
         foreach (var id in BossData.Ids()) BossData.Load(id, errors);
         LawData.Load(errors);
+        errors.AddRange(Remiris.Systems.SystemsData.Validate());
         QuestLog.Load(errors);
+        EndingPlaces.Load(errors);
         var questIds = new HashSet<string>(QuestLog.All.Keys); var talkIds = new HashSet<string>(Dialogue.Ids());
         foreach (var route in QuestData.Ids(QuestData.RouteFolder)) QuestData.LoadRoute(route, errors, questIds, talkIds);
         errors.AddRange(StoryDraft.LoadOverrides());

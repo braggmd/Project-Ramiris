@@ -1,0 +1,359 @@
+{
+ "scene": "lab_aqua_shallows",
+ "name": "The Azure Shallows",
+ "world": {
+  "size": [
+   900,
+   400
+  ],
+  "sky": "green, low sun",
+  "ground": "an endless tidal flat, ankle-deep water, coral halls rising like ribs, warm pools",
+  "landmark": "the coral spire over the Drowned Mercy's lagoon at z=700, always on the horizon",
+  "tide": "a slow 4-minute tide: the flat floods knee-deep and drains. Never deep enough to drown"
+ },
+ "holds": "Pyre and Hoarfrost; gets Aqua in s1. Volt possibly.",
+ "sites": [
+  {
+   "id": "aqua_r1",
+   "name": "The Tide Pool",
+   "centre": [
+    0,
+    0,
+    30
+   ],
+   "radius": 12,
+   "ascii": [
+    "   a round pool 8 m across, 3 m deep",
+    "   the wounded crab-thing at the bottom, glowing faintly"
+   ],
+   "objects": [
+    {
+     "id": "a1_crab",
+     "kind": "aqua_source_creature",
+     "pos": [
+      0,
+      -3,
+      0
+     ],
+     "note": "Dive or reach: touching it grants Aqua (power.aqua). Heal it: it climbs out and the coral ahead parts"
+    }
+   ],
+   "foes": [],
+   "echo": {
+    "after": "first cast or 60 s",
+    "beat": "the Second King heals a wounded rival here and walks on beside him"
+   },
+   "minutes": 3,
+   "notes": []
+  },
+  {
+   "id": "aqua_r2",
+   "name": "Rising Water",
+   "centre": [
+    0,
+    0,
+    140
+   ],
+   "radius": 40,
+   "ascii": [
+    "   two coral halls side by side, joined by a sluice",
+    "   hall A (left) flooded, hall B (right) dry; the exit is high in A",
+    "   the adept stands in B"
+   ],
+   "objects": [
+    {
+     "id": "a2_halls",
+     "kind": "water_level_pair",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "note": "Aqua pulls water from one hall into the other. Lower A to walk its floor and reach a lever; raise A to swim up to the high exit. Three steps: lower A, pull the lever (opens the high ledge), raise A, swim up"
+    }
+   ],
+   "foes": [
+    {
+     "id": "a2_adept",
+     "body": "cult_adept",
+     "tier": 2,
+     "pos": [
+      15,
+      0,
+      5
+     ],
+     "behaviour": "sentry",
+     "ward": "Pyre",
+     "wake": "sight"
+    },
+    {
+     "id": "a2_t1",
+     "body": "thrall",
+     "tier": 1,
+     "pos": [
+      12,
+      0,
+      -5
+     ],
+     "behaviour": "idle"
+    }
+   ],
+   "echo": {
+    "after": "first cast or 60 s",
+    "beat": "the two kings work the water together"
+   },
+   "minutes": 6,
+   "notes": [
+    "The adept's Pyre ward is answered by Aqua."
+   ],
+   "walkIn": "110 m of tidal flat; the halls' coral ribs on the horizon"
+  },
+  {
+   "id": "aqua_r3",
+   "name": "The Wounded Door",
+   "centre": [
+    -40,
+    0,
+    230
+   ],
+   "radius": 10,
+   "ascii": [
+    "   a stone door with a cracked face, weeping light"
+   ],
+   "objects": [
+    {
+     "id": "a3_face",
+     "kind": "heal_target",
+     "pos": [
+      0,
+      2,
+      0
+     ],
+     "healSeconds": 4,
+     "note": "Heal it and it opens. Hitting it does nothing"
+    }
+   ],
+   "foes": [],
+   "echo": {
+    "after": "on arrival",
+    "beat": "he lays a hand on it as he heals it"
+   },
+   "minutes": 2,
+   "notes": [],
+   "walkIn": "90 m along a coral reef wall"
+  },
+  {
+   "id": "aqua_r4",
+   "name": "Sludge Channel",
+   "centre": [
+    0,
+    0,
+    330
+   ],
+   "radius": 35,
+   "ascii": [
+    "   a channel 60 m long choked with black sludge",
+    "   cleansed water carries the player along the channel as a current",
+    "   Binders hide in the sludge banks"
+   ],
+   "objects": [
+    {
+     "id": "a4_sludge",
+     "kind": "sludge_block",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "segments": 6,
+     "cleanseSeconds": 3,
+     "note": "Aqua cleanses one segment at a time. Each cleansed segment becomes current that carries the player 10 m"
+    }
+   ],
+   "foes": [
+    {
+     "id": "a4_b1",
+     "body": "binder",
+     "tier": 1,
+     "pos": [
+      -4,
+      0,
+      -10
+     ],
+     "behaviour": "ambush"
+    },
+    {
+     "id": "a4_b2",
+     "body": "binder",
+     "tier": 1,
+     "pos": [
+      4,
+      0,
+      15
+     ],
+     "behaviour": "ambush"
+    },
+    {
+     "id": "a4_t1",
+     "body": "thrall",
+     "tier": 1,
+     "pos": [
+      0,
+      0,
+      25
+     ],
+     "behaviour": "idle"
+    }
+   ],
+   "echo": {
+    "after": "first cast or 60 s",
+    "beat": "he cleanses only what he needs to pass"
+   },
+   "minutes": 6,
+   "notes": [
+    "Binders seize first and squeeze until struck hard (built). The Mender tie."
+   ],
+   "walkIn": "100 m; smell of the sludge before it's in sight"
+  },
+  {
+   "id": "aqua_r5",
+   "name": "The Wounded Hall",
+   "centre": [
+    0,
+    0,
+    440
+   ],
+   "radius": 25,
+   "ascii": [
+    "   a coral hall where the thralls the player wounded on the way in now lie",
+    "   the last door shows a count of the wounded"
+   ],
+   "objects": [
+    {
+     "id": "a5_count",
+     "kind": "door_count",
+     "pos": [
+      0,
+      0,
+      20
+     ],
+     "note": "Opens with the count at zero. Each wounded thrall can be healed (it gets up and fights: corpse puppets) or finished. Healing then beating them counts the same; the door only asks that nobody is left wounded"
+    },
+    {
+     "id": "a5_rule",
+     "kind": "rule",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "note": "The hall spawns one wounded thrall per thrall the player left wounded in r2 and r4, minimum 2, maximum 5"
+    }
+   ],
+   "foes": [
+    {
+     "id": "a5_wounded",
+     "body": "thrall",
+     "tier": 1,
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "behaviour": "wounded",
+     "wake": "healed"
+    }
+   ],
+   "echo": {
+    "after": "on arrival",
+    "beat": "he heals the rival's men too"
+   },
+   "minutes": 4,
+   "notes": [],
+   "virtueRoom": true,
+   "walkIn": "90 m"
+  },
+  {
+   "id": "aqua_r6",
+   "name": "Tide Gate",
+   "centre": [
+    0,
+    0,
+    560
+   ],
+   "radius": 30,
+   "ascii": [
+    "   a gap in a reef wall where the tide pours through",
+    "   hold it back with Aqua and cross 25 m; or freeze the wave with Hoarfrost"
+   ],
+   "objects": [
+    {
+     "id": "a6_wave",
+     "kind": "tide_push",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "width": 25,
+     "note": "Aqua held pushes the water aside for as long as held (energy drains). Hoarfrost freezes the standing wave for 6 s into a wall to walk under. Both together: a frozen arch that lasts 20 s"
+    }
+   ],
+   "foes": [],
+   "echo": {
+    "after": "on arrival",
+    "beat": "at the gate he stops and looks back at a wounded Rabbit Folk figure behind them, and walks out without healing it. Plaque: the Charter was ignored in his reign",
+    "sets": "labyrinth.aqua.echo"
+   },
+   "minutes": 5,
+   "notes": [],
+   "walkIn": "120 m"
+  }
+ ],
+ "keeper": {
+  "id": "aqua_keeper",
+  "boss": "keeper_drowned_mercy",
+  "centre": [
+   0,
+   0,
+   700
+  ],
+  "radius": 35,
+  "ascii": [
+   "   a lagoon 60 m across under the coral spire, waist-deep",
+   "   the Drowned Mercy rises in the middle; five sludge sores on its body"
+  ],
+  "objects": [
+   {
+    "id": "ak_sores",
+    "kind": "heal_target",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "count": 5,
+    "note": "Healing a sore ignores the ward (healing is not an attack). Five cleansed: it sinks and rests (sets labyrinth.aqua.mercy_cleansed). Or fight it through the ward"
+   }
+  ],
+  "flow": [
+   "Phase 1 Pyre ward: Aqua or Hoarfrost",
+   "Phase 2 against the breaking power",
+   "Phase 3 leans against the most-used power",
+   "Two wins: the cleanse or the fight. Both clear the labyrinth"
+  ],
+  "minutes": 7
+ },
+ "draft": true,
+ "schemaVersion": 1,
+ "labyrinth": "aqua",
+ "minutesFirstRun": 39,
+ "about": "Open-scale block-out: sites in one pocket world, joined by open ground with the next site or the Keeper's landmark in view. Sites are placed in metres from the gate arrival (centre); each site's objects are local to its centre. Each site has a reset stone at its edge; failure resets the site, never the labyrinth.",
+ "flags": [
+  "power.aqua",
+  "labyrinth.aqua.walk",
+  "labyrinth.aqua.echo",
+  "labyrinth.aqua.keeper",
+  "labyrinth.aqua.cleared"
+ ]
+}

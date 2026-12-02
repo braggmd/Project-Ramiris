@@ -1,0 +1,64 @@
+{
+  // [DRAFT - Claude] The window room. Kaelin Windreed answers questions about the places. Advice only: no option here starts or sets an ending.
+  "id": "a5c_kaelin_window",
+  "draft": true,
+  "start": "ask",
+  "nodes": [
+    {
+      "id": "ask",
+      "who": "Kaelin Windreed",
+      "line": "Say it. I'm listening.",
+      "options": [
+        {
+          "text": "The stair?",
+          "goto": "stair"
+        },
+        {
+          "text": "The white stone?",
+          "goto": "stone"
+        },
+        {
+          "text": "That iron ring?",
+          "goto": "ring"
+        },
+        {
+          "text": "The thing behind the light?",
+          "goto": "it"
+        },
+        {
+          "text": "Nothing. Just stay close.",
+          "goto": "close"
+        }
+      ]
+    },
+    {
+      "id": "stair",
+      "who": "Kaelin Windreed",
+      "line": "The shards are humming. All seven notes. They want you up there.",
+      "next": "ask"
+    },
+    {
+      "id": "stone",
+      "who": "Kaelin Windreed",
+      "line": "It's the loudest thing in the room. Not the voice. The waiting.",
+      "next": "ask"
+    },
+    {
+      "id": "ring",
+      "who": "Kaelin Windreed",
+      "line": "I can hear what it was made to hold. Please don't make me say it.",
+      "next": "ask"
+    },
+    {
+      "id": "it",
+      "who": "Kaelin Windreed",
+      "line": "It isn't one voice. It's thousands, and they all agree. That's what's wrong with it.",
+      "next": "ask"
+    },
+    {
+      "id": "close",
+      "who": "Kaelin Windreed",
+      "line": "I'm here."
+    }
+  ]
+}

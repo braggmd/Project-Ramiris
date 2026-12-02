@@ -402,6 +402,7 @@ public partial class PrologueDirector
         var s = SaveSystem.Pending;
         SaveSystem.Pending = null;
         if (s == null) return;
+        Remiris.Systems.SaveV2.AfterRead(s);   // lifts an older save to v2 before its flags load
         if (System.Enum.TryParse<Difficulty>(s.Difficulty, out var diff)) StealthTuning.Mode = diff;
         if (s.Phase == "campaign")
         {   // [DRAFT - Claude] campaign: resume at the saved chapter start

@@ -1,0 +1,191 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT (systems thread: shape confirmed, numbers mine 12/02)",
+  "source": "Claude/story/Final_boss_Celestial_v1_OPTION.md",
+  "canon": "[Oriid Direct - 16:15 - 12/02/2026] and [Oriid Direct - 16:23 - 12/02/2026]",
+  "id": "celestial",
+  "name": "The Celestial",
+  "kind": "celestial",
+  "body": "none",
+  "health": 0,
+  "tier": 0,
+  "reformMax": 0,
+  "staggerSeconds": 0,
+  "extraPatternPerLivingPriest": false,
+  "tiers": [
+    {
+      "tier": 1,
+      "id": "it_plays",
+      "scene": "moon_prison/moon_last_room",
+      "lethal": false,
+      "startsOn": [
+        "socket_lit (stair_of_seven)",
+        "token_set (iron_ring)",
+        "anchor_held (lamp_line)",
+        "hands_on_stone (seal_stone)",
+        "seam_step (black_seam)"
+      ],
+      "calmsAfterSeconds": 4,
+      "onCaught": {
+        "knockbackMetres": 6,
+        "undo": "the current step: a socket goes dark, a token pops out, the lamp line relights one district, the stone hold cancels and gives powers back, the seam pushes the player out one step"
+      },
+      "pressureByPlace": {
+        "seal_stone": 0.3,
+        "iron_ring": 0.6,
+        "lamp_line": 0.7,
+        "black_seam": 0.8,
+        "stair_of_seven": 1.0
+      },
+      "games": [
+        {
+          "id": "sweep",
+          "sin": "wrath",
+          "what": "Bands of light cross the room with one gap, shown by a dark line on the floor 2 s ahead"
+        },
+        {
+          "id": "mirror",
+          "sin": "envy",
+          "what": "Copies the player's last cast and throws it back. Answer with a different power"
+        },
+        {
+          "id": "gather",
+          "sin": "greed",
+          "what": "Pulls lit sockets, tokens or lamps toward itself. Stand on them to hold them"
+        },
+        {
+          "id": "lull",
+          "sin": "sloth",
+          "what": "Time thickens in a 6 m circle: half speed inside. Dash out"
+        },
+        {
+          "id": "swallow",
+          "sin": "gluttony",
+          "what": "Drinks every light in a cone. Stand in a lit socket's glow"
+        },
+        {
+          "id": "lure",
+          "sin": "desire",
+          "what": "Speaks in a companion's voice from the wrong place. Follow the real one"
+        },
+        {
+          "id": "fold",
+          "sin": "pride",
+          "what": "Folds the floor like paper; two places swap sides of the room. Stair only, last. Pride/Humility is the First King's pair (Oriid, card 16:25 ET): the trial he failed"
+        }
+      ],
+      "phases": "One game added per step of the act (stair: per socket; ring: per token; lamp line: per district; stone: every 2 s held; seam: per step). Fold only on the stair",
+      "endsWhen": {
+        "seal routes": "the act commits: it is sealed again while still playing",
+        "stair_of_seven": "socket 7 lit and the player on the top step: it is satisfied, goes still and looks at the player",
+        "lamp_line": "district 6 put out: the sacrifices carry the player through"
+      },
+      "assist": "After 4 catches every gap widens by 1 m and the sweep slows by a fifth",
+      "body": "none"
+    },
+    {
+      "tier": 2,
+      "id": "outside_time",
+      "scene": "celestial_sky (a stopped low-detail copy of the world)",
+      "routes": [
+        "best (awakened player or Saiya)",
+        "damnation (bloody route)"
+      ],
+      "playerForm": "ultra_embodiment: free flight (Dawnlight light flight), dash any direction, lock-on, step_through_time on a perfect dodge (the attack stops in the air), undo one hit per phase, power ultimates chain without the Embodiment meter",
+      "health": 9000,
+      "phases": [
+        {
+          "stage": 0,
+          "addMove": "sky_tear"
+        },
+        {
+          "stage": 1,
+          "addMove": "horizon_fold"
+        },
+        {
+          "stage": 2,
+          "addMove": "pull_down"
+        }
+      ],
+      "arena": [
+        {
+          "piece": "frozen_rain",
+          "effect": "shatters into light, no gameplay"
+        },
+        {
+          "piece": "stopped_lightning",
+          "effect": "grab and throw (Volt)"
+        },
+        {
+          "piece": "frozen_wave",
+          "effect": "cover (Aqua)"
+        },
+        {
+          "piece": "stopped_birds_clouds",
+          "effect": "perch: land and recover"
+        }
+      ],
+      "endsWhen": "pull_down finishes: both crash into the Endless Reach",
+      "body": "celestial_sky",
+      "wardTier": 0,
+      "healthNote": "GUESS: the ultra kit deals about twice ground damage, so this is about a Cassius-length fight (~4500 ground-equivalent)"
+    },
+    {
+      "tier": 3,
+      "id": "the_land",
+      "scene": "celestial_crater (Endless Reach, edge of the green)",
+      "playerForm": "full ground kit, ultra outline kept",
+      "health": 5000,
+      "phases": [
+        {
+          "stage": 0,
+          "addMove": "paper_ground"
+        },
+        {
+          "stage": 1,
+          "addMove": "sin_storm"
+        }
+      ],
+      "frozenPeople": "Anyone still in time is cover and is never harmed: player hits pass through them",
+      "worldChange": [
+        "world.celestial_crater",
+        "world.reach_watchtower_cracked",
+        "world.sky_scar"
+      ],
+      "endsWhen": "both health bars low and locked: the stalemate",
+      "body": "celestial_ground",
+      "wardTier": 0,
+      "stalemateAtPct": 0.15,
+      "playerStalemateAtPct": 0.15,
+      "healthNote": "GUESS: the fight ends at the stalemate, both bars locked at 15%, so ~4250 is dealt, a little under Cassius"
+    }
+  ],
+  "ending": {
+    "best": "Remiris steps in at the stalemate (no body shown; every healing light and lamp turns toward it). What happens to the Celestial after: Oriid's card",
+    "damnation": "No Remiris. The sacrifices tip the stalemate; the dead stay dead in every dimension"
+  },
+  "music": {
+    "intro": "mus_celestial_in",
+    "firstBreak": "none (music stops at the shift to tier 2)",
+    "reform": "stg_celestial_turn",
+    "finisher": "stg_ending_commit"
+  },
+  "onWin": [
+    "ending.chosen",
+    "campaign.celestial.faced"
+  ],
+  "rewards": [],
+  "retry": {
+    "shrine": "moon_door_save",
+    "hintAfter": 2,
+    "assistAfter": 4,
+    "tier2and3": "a defeat restarts the current tier, never the walk"
+  },
+  "notes": [
+    "NEW kind: celestial, with tiers in place of wards. Systems thread to confirm the shape.",
+    "Tier 1 has nothing to hit. Tiers 2 and 3 have health and use the normal sync strike, parry and finisher rules.",
+    "Flight combat and the ultra embodiment are new systems and need their own spec and prototype.",
+    "Bodies celestial_sky and celestial_ground are new enemy kinds the game thread adds with the flight and ultra embodiment prototype; until then tiers 2 and 3 cannot load as fights."
+  ],
+  "note_toplevel": "The file itself is a no-fight shell (body none) so the boss loader accepts it; each fighting tier carries its own body and health"
+}

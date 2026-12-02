@@ -129,6 +129,10 @@ public static class StoryDraft
         ["end.good"] = new("Sealing", "With the Cult gone and the trials behind you, you close the seal with your own hands. The moon heals to a thin scar. Lucendra wakes to an ordinary morning."),
         ["end.temp"] = new("The Unstable Seal", "The seal closes, but priests still live and their rites still pull at it. The city has years, maybe less. Someone will have to finish this."),
         ["end.bad"] = new("The Celestial Wins", "The light comes down. The core opens. The city does not wake the next day."),
+        // endings reached by acting at a place on the false moon (story thread's endings; words are [DRAFT - Claude])
+        ["end.iron_seal"] = new("The Iron Seal", "You set them into Cassius's ring and the seal takes them. It holds. The city never learns what it cost, and you never say."),
+        ["end.damnation"] = new("The Dark Ring", "You hold the lamp until the last district goes out. The seal drinks the light of a whole city and closes over the dark."),
+        ["end.redemption"] = new("The Black Seam", "You walk in with empty hands. The seam closes behind you, and the lamps of the Ring burn a little steadier that night."),
         ["epilogue"] = new("Epilogue", "The houses argue for a month over who should hold the city. In the end they ask you to choose a council. The Ring rebuilds its bunks with real roofs."),
         ["affinity.crown"] = new("Something Settles", "What you practised most has worn a groove in you. The power you lean on leans back."),
         ["upgrade.pick"] = new("Something Settles", "What you learned stays with you. Choose what it becomes."),

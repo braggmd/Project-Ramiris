@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Claude] sc_5_05, Boss, The moon prison. From the Act scene breakdown.
+  // [DRAFT - Claude] sc_5_05, Boss, The prison's last room. From the Act scene breakdown.
   "id": "q_main_sc_5_05",
   "draft": true,
   "kind": "main",
@@ -27,7 +27,7 @@
   "steps": [
     {
       "id": "scene",
-      "goal": "The Celestial is a pattern fight. It does not notice the player until they matter",
+      "goal": "A giant window shows the planet: black and dead, with one green spot, the play zone [Oriid Direct - 16:15 - 12/02/2026]. The Celestial is a pattern fight.",
       "done": [
         "ending.chosen"
       ]

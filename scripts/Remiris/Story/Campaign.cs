@@ -462,9 +462,59 @@ public partial class Campaign : Node3D
         await PriestFight(g, "cassius", a.W(a.Goal), allowSpare: false);
     }
 
+    /// <summary>OPTION (story thread, from Oriid's 12/02/2026 ruling: no ending menu): after Cassius the player walks to one of
+    /// the five places and acts there. Off by default until the moon prison is built; --ending-places turns it on.</summary>
+    public static bool EndingsAtPlaces;
+    public string DebugEndingPlace = "", DebugEndingGroup = "";
+    public int EndingRefusals { get; private set; }
+    async Task MoonPlaces(int g)
+    {
+        var errs = new List<string>();
+        if (!EndingPlaces.Loaded) EndingPlaces.Load(errs);
+        if (!EndingPlaces.Loaded || EndingPlaces.Chosen.Length > 0) return;
+        await Scene(g, "a5_moon", "Companion");
+        ClearMarkers();
+        var home = _kid.GlobalPosition;
+        var spots = new List<(EndingPlaces.Place place, Vector3 at)>();
+        for (int i = 0; i < EndingPlaces.All.Count; i++)
+        {
+            float ang = Mathf.Tau * i / EndingPlaces.All.Count;
+            var at = home + new Vector3(Mathf.Sin(ang), 0f, -Mathf.Cos(ang)) * 12f;
+            spots.Add((EndingPlaces.All[i], at));
+            Marker(at, new Color("#F2E9C8"), EndingPlaces.All[i].Id.Replace('_', ' '));
+        }
+        Objective = "Five places answer to what you have become. Walk to one and act.";
+        while (Alive(g) && EndingPlaces.Chosen.Length == 0)
+        {
+            (EndingPlaces.Place place, Vector3 at)? near = null;
+            foreach (var s in spots) if (Flat(s.at - _kid.GlobalPosition) <= 2.5f) near = s;
+            if (DebugEndingPlace.Length > 0) { near = spots.FirstOrDefault(s => s.place.Id == DebugEndingPlace); }
+            else if (_skip) { _skip = false; near = spots.FirstOrDefault(s => EndingPlaces.Answers(s.place) && s.place.Groups.Length == 0); DebugEndingPlace = near?.place?.Id ?? ""; }
+            Ui.Prompt = near?.place != null ? $"E: {near.Value.place.Id.Replace('_', ' ')}" : "";
+            if (near?.place != null && (Input.IsActionJustPressed(InputActions.Use) || DebugEndingPlace.Length > 0))
+            {
+                var place = near.Value.place;
+                string got = EndingPlaces.Act(place.Id, DebugEndingGroup);
+                DebugEndingPlace = "";
+                if (got == null)
+                {
+                    EndingRefusals++;
+                    if (EndingPlaces.RefusalIsTalk(place)) await Converse(g, place.Refusal, "");
+                    else Ui.Subtitle(EndingPlaces.LastRefusal);
+                }
+                else foreach (var t in place.Talk) await Scene(g, t, "");
+            }
+            await Frame();
+        }
+        Ui.Prompt = "";
+        ClearMarkers();
+    }
+
     async Task EndingCards(int g)
     {
-        Ending = EndingFor(PriestsDown(), TrialsDone(), GrammarPct());
+        if (EndingsAtPlaces) await MoonPlaces(g);
+        if (!Alive(g)) return;
+        Ending = EndingPlaces.Chosen.Length > 0 ? EndingPlaces.Chosen : EndingFor(PriestsDown(), TrialsDone(), GrammarPct());
         StoryFlags.Set(FlagEnding + Ending);
         var tally = $"\n\nCult leaders down {PriestsDown()}/6   King's Trials {TrialsDone()}/7   Field Grammar {GrammarPct()}%";
         await Card(g, "end." + Ending, tally);
@@ -1270,6 +1320,7 @@ public partial class Campaign : Node3D
     void Autosave()
     {
         if (_kid == null || !IsInstanceValid(_kid)) return;
+        Remiris.Systems.SaveV2.BeforeWrite();   // systems thread: save format v2 stamps the version and registry
         if (SaveSystem.SaveCampaign(Chapter, _kid)) Remiris.UI.Toasts.Show(Remiris.UI.Toasts.Kind.Saving);
     }
 }

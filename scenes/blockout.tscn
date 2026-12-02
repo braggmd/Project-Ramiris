@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Remiris/Levels/BlockoutScene.cs" id="1"]
+
+[node name="BlockoutScene" type="Node3D"]
+script = ExtResource("1")

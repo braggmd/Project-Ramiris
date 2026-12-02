@@ -16,7 +16,7 @@
   "steps": [
     {
       "id": "scene",
-      "goal": "Each district has one of four states, from open to lost. Open Rabbit Folk slow the Cult in the tunnels",
+      "goal": "Each district is in one of four states, from open to lost. Open Rabbit Folk slow the Cult in the tunnels",
       "done": [
         "scene:a4_district_warden",
         "scene:a4_district_price"

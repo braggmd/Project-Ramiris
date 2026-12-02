@@ -667,6 +667,27 @@ public partial class CoreLoopTest
             $"load={questsLoad} quests={QuestLog.All.Count} errs={questErrs.Count + routeErrs.Count} [{string.Join("; ", questErrs.Concat(routeErrs).Take(3))}] syntax={checkTalk} holds={checkHolds} wrongAct={wrongAct} heard={questHeard} active={questActive} done={questDone} route={routeWalks} (done {routeDone}/{mainRoute?.Quests.Length}, forced {QuestLog.Forced.Count}, expected flags not set by quests: {notSet.Count})", "m1");
         StoryFlags.Clear(); QuestLog.Reset();
 
+        // endings as acts at places (OPTION): progress decides which places answer
+        StoryFlags.Clear(); EndingPlaces.Reset();
+        var endErrs = new List<string>();
+        EndingPlaces.Load(endErrs);
+        bool endLoad = endErrs.Count == 0 && EndingPlaces.All.Count == 5 && !Campaign.EndingsAtPlaces;
+        bool endRefuse = EndingPlaces.Act("stair_of_seven") == null && EndingPlaces.Act("iron_ring", "council") == null && EndingPlaces.Refusals == 2 && EndingPlaces.Chosen == "";
+        bool endTemp = EndingPlaces.Act("seal_stone") == "temp" && StoryFlags.Has("ending.chosen") && Remiris.Story.WorldState.Get("seal.vessel") == "player";
+        bool endOnce = EndingPlaces.Act("black_seam") == null && EndingPlaces.Chosen == "temp";
+        StoryFlags.Clear();
+        foreach (var pr in StoryDraft.Priests.Where(x => x.Id != "cassius")) StoryFlags.Set(Campaign.FlagPriestDead + pr.Id);
+        bool endGood = EndingPlaces.Act("seal_stone", "", "kaelin") == "good" && Remiris.Story.WorldState.Get("seal.vessel") == "kaelin";
+        StoryFlags.Clear(); StoryFlags.Set("heart.evil_run");
+        bool endEvilGate = EndingPlaces.Act("seal_stone") == null && EndingPlaces.Act("iron_ring") == null;
+        bool endIron = EndingPlaces.Act("iron_ring", "council") == "iron_seal" && StoryFlags.Has("ending.sacrificed.council");
+        StoryFlags.Clear(); StoryFlags.Set("ending.best_ready");
+        bool endBest = EndingPlaces.Act("stair_of_seven") == "best" && StoryFlags.Has("ending.ascender.player");
+        StoryFlags.Clear();
+        Check(endLoad && endRefuse && endTemp && endOnce && endGood && endEvilGate && endIron && endBest,
+            "m1 ending places (off by default): five places load; the stair and the iron ring refuse a run that has not earned them; the seal stone gives the unstable seal while priests live and the good ending once all six are dead, with the chosen vessel; an evil run is refused at the stone and needs tokens for the ring; only one ending can be chosen",
+            $"load={endLoad} [{string.Join("; ", endErrs.Take(2))}] refuse={endRefuse} temp={endTemp} once={endOnce} good={endGood} evilGate={endEvilGate} iron={endIron} best={endBest}", "m1");
+
         // second pass flags and the Best ending rule
         StoryFlags.Clear();
         foreach (var labRow in Labyrinths.All) Labyrinths.Clear(labRow.Id);

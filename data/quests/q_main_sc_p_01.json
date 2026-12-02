@@ -19,9 +19,7 @@
       "id": "scene",
       "goal": "One short vignette per origin sets the voice and the run goal",
       "done": [
-        "scene:pro_origin_family",
-        "scene:pro_origin_orphan",
-        "scene:pro_origin_escaped"
+        "scene:pro_origin_family|scene:pro_origin_orphan|scene:pro_origin_escaped"
       ]
     }
   ],
