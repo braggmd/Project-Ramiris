@@ -96,6 +96,7 @@ public partial class StoryJournal : CanvasLayer
         sb.Append("\n[b]King's Trials[/b]  (" + Campaign.TrialsDone() + "/7)\n");
         for (int i = 0; i < StoryDraft.Trials.Length; i++)
             sb.Append($"  {(StoryFlags.Has(Campaign.FlagTrial + i) ? "[color=#f2c94c]crown[/color]" : "sealed")}  {StoryDraft.Trials[i]}\n");
+        sb.Append("\n[b]Labyrinths[/b]  (" + Labyrinths.ClearedCount + "/7)  [color=#b08a3a]" + StoryDraft.Tag + "[/color]\n" + string.Join("\n", Labyrinths.Lines().Select(x => "  " + x)) + "\n");
         sb.Append($"\n[b]Field Grammar[/b]  {Campaign.GrammarPct()}%\n");
         var aff = Affinity.Lines().ToList();
         if (aff.Count > 0) sb.Append("\n[b]Affinity[/b]  (grows as you cast and land sync strikes)\n" + string.Join("\n", aff.Select(a => "  " + a)) + "\n");

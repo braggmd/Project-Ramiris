@@ -200,6 +200,23 @@ public partial class CoreLoopTest
             "m1 no blood: a clean body lets out pale light when hit, a Cult body runs black, and a death gives a flash of light and leaves a white stone body where it fell after the foe is gone",
             $"glow={glow} black={black} flash={flash} stone={stone} stays={stays} kind={EnemyAI.LastWoundKind}", "m1");
 
+        // ---- labyrinths: seven, one per power; gating is off unless asked for
+        StoryFlags.Clear();
+        bool labSeven = Labyrinths.All.Length == 7 && Labyrinths.All.Select(d => d.Power).Distinct().Count() == 7 && StoryDraft.Trials.Length == 7;
+        bool open = !Labyrinths.Gating && Labyrinths.Holds(Polarity.Gravitational);
+        Labyrinths.Gating = true;
+        bool sealedNow = !Labyrinths.Allow(Polarity.Thermal, out string why) && why.Contains("Pyre") && Labyrinths.Refusals >= 1;
+        bool known2 = Labyrinths.All.Count(Labyrinths.Known) == 2;
+        Labyrinths.ClearTrial(0); Labyrinths.ClearTrial(1);
+        bool held = Labyrinths.Holds(Polarity.Thermal) && Labyrinths.Holds(Polarity.Kinetic) && !Labyrinths.Holds(Polarity.Electrostatic);
+        bool known5 = Labyrinths.All.Count(Labyrinths.Known) == 5 && !Labyrinths.Known(Labyrinths.Of(Polarity.Resonant)) && !Labyrinths.Known(Labyrinths.Of(Polarity.Gravitational));
+        string lab = StoryJournal.Build("3");
+        bool labJournal = lab.Contains("Labyrinths[/b]  (2/7)") && lab.Contains("nobody has told you of") && lab.Contains("sealed in the Volt labyrinth");
+        Labyrinths.Gating = false;
+        Check(labSeven && open && sealedNow && known2 && held && known5 && labJournal,
+            "m1 seven labyrinths, one per power: with gating on a power is sealed until its Trial is cleared, the two story ones are known from the start, three more after the second, the hidden two stay unknown, and the journal shows it",
+            $"seven={labSeven} open by default={open} sealed={sealedNow} known2={known2} held={held} known5={known5} journal={labJournal}", "m1");
+
         StoryFlags.Load(keep);
         await Frames(1);
     }

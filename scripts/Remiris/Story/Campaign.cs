@@ -649,7 +649,7 @@ public partial class Campaign : Node3D
             await Frame();
         }
         ClearMarkers();
-        if (idx >= course.Length) { StoryFlags.Set(FlagTrial + i); Remiris.Audio.AudioHooks.Play("objective_done"); await Card(g, "3.trial_done"); }
+        if (idx >= course.Length) { StoryFlags.Set(FlagTrial + i); Labyrinths.ClearTrial(i); Remiris.Audio.AudioHooks.Play("objective_done"); await Card(g, "3.trial_done"); }
         else await Card(g, "3.trial_fail");
         Place(back + new Vector3(0, 0, 2f));
     }

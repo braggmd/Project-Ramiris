@@ -820,6 +820,7 @@ public partial class PolarityCaster
     bool Spend(Polarity p, float frac)
     {
         if (_energy == null) return false;
+        if (!Remiris.Story.Labyrinths.Allow(p, out string sealedWhy)) { Say(sealedWhy); OnCastRefused?.Invoke(sealedWhy); return false; }
         float cost = BaseCost(p, Mathf.Clamp(frac, 0f, 1f));
         if (!_energy.TrySpend(p, cost))
         {
