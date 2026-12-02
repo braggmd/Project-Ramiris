@@ -57,7 +57,7 @@ public static class PowerSync
         foreach (var (status, candidate) in Table) if (host.Has(status)) { pay = candidate; break; }
         if (pay == null) return null;
         float bonus = 0f; int spread = 0;
-        float radius = Constants.SyncStrikeRadius;
+        float radius = Constants.SyncStrikeRadius + Remiris.Story.Affinity.SyncRadiusAdd(pay.Power);
         switch (pay.Id)
         {
             case "discharge":
@@ -82,8 +82,10 @@ public static class PowerSync
                 foreach (var f in FoesNear(host, radius)) { f.Apply(StatusIds.Wet); spread++; }
                 break;
         }
+        bonus *= Remiris.Story.Affinity.SyncBonusMult(pay.Power);
         if (bonus > 0f) hp.Damage(bonus, p);
-        p?.Energy?.Restore(Constants.SyncStrikeRefund);
+        p?.Energy?.Restore(Constants.SyncStrikeRefund + Remiris.Story.Affinity.SyncRefundAdd(pay.Power));
+        Remiris.Story.Affinity.NoteSync(pay.Power, p);
         Strikes++; Last = pay.Id; LastBonus = bonus; LastSpread = spread;
         Counts[pay.Id] = Counts.TryGetValue(pay.Id, out var n) ? n + 1 : 1;
         if (host.Body != null && host.Body.IsInsideTree())

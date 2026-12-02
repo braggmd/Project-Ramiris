@@ -107,7 +107,7 @@ public partial class Campaign : Node3D
 
     async void RunFrom(string chapter)
     {
-        MigratePriestFlags();
+        WorldState.Hook(); MigratePriestFlags();
         int g = ++_gen;
         await Frame();
         for (int i = System.Array.IndexOf(Order, chapter); i >= 0 && i < Order.Length; i++)
@@ -637,13 +637,13 @@ public partial class Campaign : Node3D
         return m;
     }
 
-    /// <summary>Pick one of two upgrades (a card with two options).</summary>
+    /// <summary>v9 M2: the upgrade pick is gone (Oriid card 12/02/2026). A crown, or a run of Field Grammar pages, feeds
+    /// the power the player leans on most. Old saves keep the upgrade ranks they already hold.</summary>
     async Task PickUpgrade(int g)
     {
-        var offer = Upgrades.Offer();
-        if (offer.Length == 0) return;
-        int pick = await Card(g, "upgrade.pick", offer.Select(o => $"{o.Name} (rank {Upgrades.Rank(o.Id) + 1}): {o.Text}").ToArray());
-        if (pick >= 0 && pick < offer.Length) Upgrades.Take(offer[pick].Id, _kid);
+        var (fed, rankUp) = Affinity.Crown(_kid);
+        if (fed.Length == 0) return;
+        await Card(g, "affinity.crown", $"\n\n{fed} answers." + (rankUp.Length > 0 ? $" {rankUp}." : ""));
     }
 
     (string, HumanRig.Look) HouseholdSpeaker() => Household() switch
@@ -803,6 +803,7 @@ public partial class Campaign : Node3D
     {
         var e = EnemyAI.Spawn(_root, def, at.Y > 0.5f ? at : Clear(at), 0f, tag: "campaign");
         Enemies.Add(e);
+        e.TakesTurns = !EnemyDefs.Get(def).IsThrall;   // thralls already share the attack token
         if (EnemyDefs.Get(def).IsThrall)
             e.OnAttackLanded += (en, _) =>
             {
@@ -830,6 +831,7 @@ public partial class Campaign : Node3D
     EnemyAI Boss(string def, Vector3 at, string name, float healthMult, string key)
     {
         var e = Spawn(def, at);
+        e.TakesTurns = false;   // a boss never waits its turn
         var d = EnemyDefs.Get(def);
         e.AddChild(new Label3D
         {

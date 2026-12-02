@@ -685,7 +685,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
                     _cooldown -= d;
                     if (Sense.SinceSeen > Def.LoseSightTime) Enter(AiState.Search);
                     else if (r > Def.EngageRange + 3f) Enter(AiState.Chase);
-                    else if (_cooldown <= 0f) Enter(AiState.Approach);
+                    else if (_cooldown <= 0f && TurnFree()) Enter(AiState.Approach);
                     break;
                 }
             case AiState.Approach:

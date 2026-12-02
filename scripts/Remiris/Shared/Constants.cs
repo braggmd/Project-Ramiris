@@ -890,6 +890,18 @@ public static class Constants
     public const float FoeAdeptStrength = 0.6f;        // PROTOTYPE [GUESS]: a rank-and-file caster next to a priest
 
     // ---- v9 M1 ----
+    public const int AffinityRank1 = 20;               // PROTOTYPE [GUESS]. Affinity points for rank I of a power.
+    public const int AffinityRank2 = 60;               // PROTOTYPE [GUESS].
+    public const int AffinityRank3 = 140;              // PROTOTYPE [GUESS].
+    public const int AffinityPerCast = 1;              // PROTOTYPE [GUESS]. Points per cast of that power.
+    public const int AffinityPerSync = 3;              // PROTOTYPE [GUESS]. Points per sync strike of that power.
+    public const int AffinityPerCrown = 20;            // PROTOTYPE [GUESS]. A King's Trial crown feeds the power the player leans on.
+    public const float AffinitySyncBonusPerRank = 0.2f; // PROTOTYPE [GUESS]. Sync strike bonus damage grows by this share per rank.
+    public const float AffinityRefundPerRank = 2f;     // PROTOTYPE [GUESS]. Extra energy handed back per rank.
+    public const float AffinityRadiusPerRank = 0.5f;   // PROTOTYPE [GUESS]. Extra spread reach per rank, metres.
+    public const int CultFightAttackers = 2;           // PROTOTYPE [GUESS]. Cult fights: this many foes may come in or swing at once; the rest keep circling.
+    public const float CultFightWaitMin = 0.5f;        // PROTOTYPE [GUESS]. A foe refused a turn circles this long before asking again.
+    public const float CultFightWaitMax = 1.1f;        // PROTOTYPE [GUESS].
     public const float PriestWithdrawAt = 0.25f;       // PROTOTYPE [GUESS]: health share at which a priest breaks off
     public const float StuckHintVoiceAfter = 20f;      // PROTOTYPE [GUESS]: seconds stuck before a voice names the goal
     public const float StuckHintSketchAfter = 25f;     // PROTOTYPE [GUESS]: seconds after the voice before the journal sketch

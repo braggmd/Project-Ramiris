@@ -84,6 +84,60 @@ public partial class CoreLoopTest
             "m1 the hint ladder climbs from the world tell to a voice naming the goal to a journal sketch, records each step, and a checkpoint clears it",
             $"tell={t1} voice={t2} sketch={t3} cleared={cleared}", "m1");
 
+        // ---- world state: values, one change event, and records read out of the flags the game already sets
+        StoryFlags.Clear();
+        WorldState.Hook();
+        var heard = new List<string>();
+        System.Action<string, string> listen = (k, v) => heard.Add(k + "=" + v);
+        WorldState.Changed += listen;
+        WorldState.Set("days", 2); WorldState.Add("days"); WorldState.Set("days", 3);   // the repeat is silent
+        StoryFlags.Set(PublicSpareBeat.Ledger);
+        StoryFlags.Set(Campaign.FlagPriestSpared + "varn");
+        StoryFlags.Set(Campaign.FlagPriestSpared + "krenn");
+        StoryFlags.Set(Campaign.FlagPriestDead + "krenn");
+        Records.Promise("pell_home", "walk Pell home"); Records.Keep("pell_home"); Records.Break("pell_home");
+        Records.Promise("tovik_lamp", "bring Tovik a lamp"); Records.Break("tovik_lamp");
+        WorldState.Changed -= listen;
+        var rec = Records.All.ToList();
+        bool values = WorldState.GetInt("days") == 3 && heard.Count(x => x.StartsWith("days=")) == 2 && heard.Contains(PublicSpareBeat.Ledger + "=1");
+        bool records = Records.Count(Records.Kind.Spared) == 1 && Records.Count(Records.Kind.LetGo) == 1 && Records.Count(Records.Kind.Killed) == 1
+            && Records.Count(Records.Kind.Kept) == 1 && Records.Count(Records.Kind.Broke) == 1
+            && rec.Any(e => e.Kind == Records.Kind.LetGo && e.Who.Contains("Varn"));
+        var save = StoryFlags.All.ToList(); StoryFlags.Clear(); StoryFlags.Load(save);
+        bool survives = WorldState.GetInt("days") == 3 && Records.All.Count() == rec.Count;
+        string page = StoryJournal.Build("act3");
+        bool listed = page.Contains("What you did") && page.Contains("Spared the Cult runner") && page.Contains("Kept a promise: walk Pell home");
+        Check(values && records && survives && listed,
+            "m1 the world state keeps named values and one change event, records every spare, kill, escape and promise from the flags the game already sets, survives a save, and the journal lists it",
+            $"values={values} records={records} ({string.Join("; ", rec.Select(Records.Line))}) save={survives} journal={listed}", "m1");
+
+        // ---- Cult fights take turns: four cultists ring the player, no more than two come in at once
+        ReleaseAll();
+        await Place(new Vector3(0f, 0.05f, 30f), 0f, 8);
+        P.Health.Heal(999f); P.DebugIFrames(60f);
+        EnemyAI.ResetTurns();
+        var ringFoes = new List<EnemyAI>();
+        for (int i = 0; i < 4; i++)
+        {
+            var e = EnemyAI.Spawn(_main, "cultist", P.GlobalPosition + new Vector3(Mathf.Cos(i * 1.57f), 0.02f, Mathf.Sin(i * 1.57f)) * 4f, 0f);
+            e.TakesTurns = true; ringFoes.Add(e);
+        }
+        await Frames(4);
+        foreach (var e in ringFoes) e.DebugGoTo(P.GlobalPosition);
+        int peak = 0, frames = 0;
+        for (; frames < 1200 && ringFoes.Sum(e => e.Windups) < 4; frames++)
+        {
+            await Frame();
+            peak = Mathf.Max(peak, ringFoes.Count(e => e.Attacking));
+        }
+        int waits = ringFoes.Sum(e => e.TurnWaits), swings = ringFoes.Sum(e => e.Windups), took = ringFoes.Count(e => e.Windups > 0);
+        foreach (var e in ringFoes) e.QueueFree();
+        P.DebugIFrames(0f);
+        await Frames(2);
+        Check(peak >= 1 && peak <= Constants.CultFightAttackers && waits > 0 && swings >= 4 && took >= 2,
+            "m1 Cult fights take turns: with four cultists around the player no more than two come in at once, the others keep circling, and more than one of them gets a turn",
+            $"peak={peak} cap={Constants.CultFightAttackers} waits={waits} swings={swings} foes that swung={took} frames={frames}", "m1");
+
         StoryFlags.Load(keep);
         await Frames(1);
     }

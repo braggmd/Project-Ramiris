@@ -539,7 +539,7 @@ public partial class HumanRig : Node3D
         foreach (var kv in c.CastsByPolarity)
         {
             _castSeen.TryGetValue(kv.Key, out int had);
-            if (kv.Value > had) BeginRelease(kv.Key);
+            if (kv.Value > had) { BeginRelease(kv.Key); Remiris.Story.Affinity.NoteCast(kv.Key, _p); }
             _castSeen[kv.Key] = kv.Value;
         }
     }

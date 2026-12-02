@@ -84,10 +84,19 @@ public partial class StoryJournal : CanvasLayer
             sb.Append($"  {p.Name}, {p.Post}  -  {st}\n");
         }
         sb.Append("  Cassius Thorne, the Archon  -  " + (StoryFlags.Has(Campaign.FlagPriestDead + "cassius") ? "[color=#e07070]DOWN[/color]" : "waiting at the last door") + "\n");
+        WorldState.Hook();
+        var recs = Records.All.ToList();
+        if (recs.Count > 0)
+        {
+            sb.Append("\n[b]What you did[/b]\n");
+            foreach (var r in recs) sb.Append("  " + Records.Line(r) + "\n");
+        }
         sb.Append("\n[b]King's Trials[/b]  (" + Campaign.TrialsDone() + "/7)\n");
         for (int i = 0; i < StoryDraft.Trials.Length; i++)
             sb.Append($"  {(StoryFlags.Has(Campaign.FlagTrial + i) ? "[color=#f2c94c]crown[/color]" : "sealed")}  {StoryDraft.Trials[i]}\n");
         sb.Append($"\n[b]Field Grammar[/b]  {Campaign.GrammarPct()}%\n");
+        var aff = Affinity.Lines().ToList();
+        if (aff.Count > 0) sb.Append("\n[b]Affinity[/b]  (grows as you cast and land sync strikes)\n" + string.Join("\n", aff.Select(a => "  " + a)) + "\n");
         var ups = Upgrades.Owned().ToList();
         if (ups.Count > 0) sb.Append("\n[b]Upgrades[/b]\n" + string.Join("\n", ups.Select(u => "  " + u.Name + " - " + u.Text)) + "\n");
         return sb.ToString();

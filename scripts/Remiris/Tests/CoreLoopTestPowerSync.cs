@@ -17,6 +17,7 @@ public partial class CoreLoopTest
     async Task PowerSyncTests()
     {
         ReleaseAll();
+        Remiris.Story.Affinity.Reset();
         var c = P.Caster;
         var rig = P.Rig;
         bool unlimited = DebugSettings.UnlimitedPowers;
@@ -209,6 +210,37 @@ public partial class CoreLoopTest
             $"plain hit={none} refund={refund} {string.Join(" ", results)} strikes={PowerSync.Strikes}", "powersync");
         Check(PowerSync.Table.All(t => !StoryLintHit(t.Pay.Name) && !StoryLintHit(t.Pay.Does)),
             "powersync sync strike names and descriptions follow the writing rule", $"rows={PowerSync.Table.Count}", "powersync");
+
+        // ---- element affinity: grows with use, and each rank makes that power's sync strike hit harder and pay back more
+        Remiris.Story.Affinity.Reset();
+        foe.Host.SetTimed(StatusIds.Dazzled, 1, 5f);
+        PowerSync.Strike(P, foe, 20f);
+        float plain = PowerSync.LastBonus;
+        bool fedBySync = Remiris.Story.Affinity.Points(Polarity.Luminous) == Constants.AffinityPerSync;
+        Clean();
+        int castsBefore = Remiris.Story.Affinity.Points(Polarity.Thermal);
+        c.CastsByPolarity[Polarity.Thermal]++;
+        await Frames(3);
+        bool fedByCast = Remiris.Story.Affinity.Points(Polarity.Thermal) == castsBefore + Constants.AffinityPerCast;
+        bool rankUp = Remiris.Story.Affinity.Add(Polarity.Luminous, Constants.AffinityRank1, P) && Remiris.Story.Affinity.Rank(Polarity.Luminous) == 1;
+        DebugSettings.UnlimitedPowers = false;
+        P.Energy.DebugRefill(); P.Energy.TrySpendEnergy(40f);
+        e0 = P.Energy.Energy;
+        foe.Host.SetTimed(StatusIds.Dazzled, 1, 5f);
+        PowerSync.Strike(P, foe, 20f);
+        DebugSettings.UnlimitedPowers = true;
+        bool stronger = Mathf.IsEqualApprox(PowerSync.LastBonus, plain * (1f + Constants.AffinitySyncBonusPerRank), 0.05f)
+                        && Mathf.IsEqualApprox(P.Energy.Energy - e0, Constants.SyncStrikeRefund + Constants.AffinityRefundPerRank, 0.5f);
+        var (crowned, _) = Remiris.Story.Affinity.Crown(P);
+        bool leans = crowned == "Dawnlight" && Remiris.Story.StoryJournal.Build("3").Contains("Affinity") && Remiris.Story.StoryJournal.Build("3").Contains("Dawnlight I");
+        var kept = StoryFlags.All.ToList(); int ptsKept = Remiris.Story.Affinity.Points(Polarity.Luminous);
+        StoryFlags.Clear(); StoryFlags.Load(kept);
+        bool saved = Remiris.Story.Affinity.Points(Polarity.Luminous) == ptsKept && ptsKept > 0;
+        Check(fedBySync && fedByCast && rankUp && stronger && leans && saved,
+            "affinity each power's affinity grows with casts and sync strikes, a rank makes its sync strike hit harder and hand back more energy, a crown feeds the power the player leans on, the journal shows it, and it survives a save",
+            $"sync feeds={fedBySync} cast feeds={fedByCast} rank={rankUp} stronger={stronger} (bonus {plain:0.0} -> {PowerSync.LastBonus:0.0}) leans={leans} ({crowned}) saved={saved}", "powersync");
+        Remiris.Story.Affinity.Reset();
+        Clean();
 
         foe.QueueFree(); near.QueueFree(); far.QueueFree();
         DebugSettings.UnlimitedPowers = unlimited;
