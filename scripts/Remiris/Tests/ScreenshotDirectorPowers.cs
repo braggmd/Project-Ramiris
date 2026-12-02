@@ -68,5 +68,33 @@ public partial class ScreenshotDirector
             await Frames(2);
         }
         Remiris.Field.FxPulse.DebugHoldK = null;
+
+        // a foe winding up a cast at the player: ring on the ground, the power's shape overhead
+        DisplayServer.WindowSetSize(new Vector2I(1280, 720));
+        GetWindow().Size = new Vector2I(1280, 720);
+        await Frames(4);
+        var here = P.GlobalPosition;
+        int n = 0;
+        foreach (var p in new[] { Polarity.Thermal, Polarity.Resonant })
+        {
+            var foe = Remiris.AI.EnemyAI.Spawn(_main, "cultist", here + P.GlobalBasis * new Vector3(n == 0 ? 0f : 0.5f, 0.05f, -7f), 0f);
+            await Frames(6);
+            foe.Freeze_(true);
+            var cast = Remiris.AI.EnemyCaster.Attach(foe, p);
+            cast.Manual = true; cast.DebugHoldAt = 0.7f;
+            cast.Begin();
+            for (int i = 0; i < 16; i++)
+            {
+                cam.GlobalPosition = here + P.GlobalBasis * new Vector3(4.5f, 3.4f, 4.2f);
+                cam.LookAt(here + P.GlobalBasis * new Vector3(0f, 0.9f, -3.2f), Vector3.Up);
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            }
+            RenderingServer.ForceDraw();
+            GetViewport().GetTexture().GetImage().SavePng($"{dir}/foe_cast_{CastPoses.For(p).Id}.png");
+            GD.Print($"[power-shot] foe cast {CastPoses.For(p).Id} casting={cast.Casting}");
+            foe.QueueFree();
+            await Frames(4);
+            n++;
+        }
     }
 }

@@ -26,6 +26,18 @@ public static class StoryDraft
         ("bram", "Bram Ostrow", "the Warrenrow digger", false),
     };
 
+    /// <summary>[DRAFT - Claude] Which power each priest casts in a fight. Phase 2 is used once the priest is badly hurt.
+    /// Nothing in the vault fixes these yet; swap freely.</summary>
+    public static readonly System.Collections.Generic.Dictionary<string, (Remiris.Shared.Polarity First, Remiris.Shared.Polarity Hurt)> PriestPowers = new()
+    {
+        ["veyl"] = (Remiris.Shared.Polarity.Thermal, Remiris.Shared.Polarity.Thermal),             // the jars on the Crane Line smell of the Festival fire
+        ["orrin"] = (Remiris.Shared.Polarity.Resonant, Remiris.Shared.Polarity.Resonant),          // the confessor's voice carries
+        ["maud"] = (Remiris.Shared.Polarity.Aqua, Remiris.Shared.Polarity.Kinetic),                // tends her Thralls, turns cold when cornered
+        ["ilse"] = (Remiris.Shared.Polarity.Luminous, Remiris.Shared.Polarity.Luminous),           // the whisperer blinds
+        ["bram"] = (Remiris.Shared.Polarity.Kinetic, Remiris.Shared.Polarity.Kinetic),             // the digger, cold stone
+        ["cassius"] = (Remiris.Shared.Polarity.Electrostatic, Remiris.Shared.Polarity.Gravitational), // Draw arrives at the fall
+    };
+
     /// <summary>The seven King's Trials (labyrinths are canon, these trial names are DRAFT).</summary>
     public static readonly string[] Trials =
     {

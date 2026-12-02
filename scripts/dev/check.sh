@@ -38,6 +38,7 @@ case "$mode" in
     grep -qE 'Story/|data/(cutscenes|story)/|Debug/DevTools' <<<"$changed" && tags+=(campaign devtools lockdown)
     grep -qE 'AI/'      <<<"$changed" && tags+=(ai)
     grep -qE 'PowerSync|CastPoses|EnemyAIPowers|HumanRig' <<<"$changed" && tags+=(powersync)
+    grep -qE 'EnemyCaster|PlayerAfflictions' <<<"$changed" && tags+=(foecast)
     grep -qE 'Combat/'  <<<"$changed" && tags+=(combat)
     grep -qE 'UI/'      <<<"$changed" && tags+=(hud debug)
     grep -qE 'Core/Save' <<<"$changed" && tags+=(saves)

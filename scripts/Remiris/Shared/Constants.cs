@@ -857,4 +857,37 @@ public static class Constants
     public const float SyncFlareBonus = 0.4f;          // PROTOTYPE [GUESS]
     public const float SyncBlindsideBonus = 0.75f;     // PROTOTYPE [GUESS]
     public const float SyncCrackBonus = 0.3f;          // PROTOTYPE [GUESS]
+
+    // ---- v9 powers pass step 3: foes cast at the player (Claude's design, not signed off) ----
+    public const float FoeCastWindup = 1.5f;           // PROTOTYPE [GUESS]: seconds of warning before a foe's cast lands
+    public const float FoeCastCooldown = 7f;           // PROTOTYPE [GUESS]
+    public const float FoeCastFirstDelay = 3f;         // PROTOTYPE [GUESS]: no cast in the first seconds of a fight
+    public const float FoeCastMinRange = 3f;           // PROTOTYPE [GUESS]
+    public const float FoeCastMaxRange = 16f;          // PROTOTYPE [GUESS]
+    public const float FoeCastRadius = 2.4f;           // PROTOTYPE [GUESS]: ring on the ground for aimed casts
+    public const float FoeThrumRadius = 4.5f;          // PROTOTYPE [GUESS]
+    public const float FoeDrawRadius = 9f;             // PROTOTYPE [GUESS]
+    public const float FoeAquaRadius = 6f;             // PROTOTYPE [GUESS]
+    public const float FoeCastGuardMult = 0.5f;        // PROTOTYPE [GUESS]: a raised guard halves how long a mark lasts
+    public const float FoePyreDamage = 12f;            // PROTOTYPE [GUESS]
+    public const float FoeBurnTime = 4f;               // PROTOTYPE [GUESS]
+    public const float FoeBurnPerSecond = 4f;          // PROTOTYPE [GUESS]
+    public const float FoeFrostDamage = 8f;            // PROTOTYPE [GUESS]
+    public const float FoeChillTime = 3.5f;            // PROTOTYPE [GUESS]
+    public const float FoeChillSpeedMult = 0.6f;       // PROTOTYPE [GUESS]
+    public const float FoeWetChillMult = 1.6f;         // PROTOTYPE [GUESS]: wet makes a chill last longer
+    public const float FoeVoltDamage = 10f;            // PROTOTYPE [GUESS]
+    public const float FoeVoltStagger = 0.35f;         // PROTOTYPE [GUESS]
+    public const float FoeVoltDrain = 15f;             // PROTOTYPE [GUESS]: energy taken
+    public const float FoeWetVoltMult = 2.2f;          // PROTOTYPE [GUESS]: wet makes a jolt hold longer
+    public const float FoeDawnDamage = 5f;             // PROTOTYPE [GUESS]
+    public const float FoeDazzleTime = 2.5f;           // PROTOTYPE [GUESS]
+    public const float FoeDazzleWhiteout = 0.85f;      // PROTOTYPE [GUESS]: how white the screen goes at the start
+    public const float FoeDrawPull = 11f;              // PROTOTYPE [GUESS]
+    public const float FoeThrumDamage = 8f;            // PROTOTYPE [GUESS]
+    public const float FoeThrumShove = 12f;            // PROTOTYPE [GUESS]
+    public const float FoeThrumStaminaHit = 35f;       // PROTOTYPE [GUESS]
+    public const float FoeWetTime = 8f;                // PROTOTYPE [GUESS]
+    public const float FoeAquaHealShare = 0.12f;       // PROTOTYPE [GUESS]: share of max health an Aqua cast gives back to each ally
+    public const float FoeAdeptStrength = 0.6f;        // PROTOTYPE [GUESS]: a rank-and-file caster next to a priest
 }

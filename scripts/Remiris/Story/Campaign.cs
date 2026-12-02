@@ -513,7 +513,11 @@ public partial class Campaign : Node3D
         {
             ClearEnemies();
             var boss = Boss("cultist", at, p.Name, id == "cassius" ? Constants.CampaignCassiusHealthMult : Constants.CampaignPriestHealthMult, id);
-            for (int i = 0; i < (id == "cassius" ? 3 : 2); i++) Spawn(i == 2 ? "beast" : "cultist", at + new Vector3(i * 3f - 1.5f, 0f, 2.5f));
+            for (int i = 0; i < (id == "cassius" ? 3 : 2); i++)
+            {
+                var escort = Spawn(i == 2 ? "beast" : "cultist", at + new Vector3(i * 3f - 1.5f, 0f, 2.5f));
+                if (i == 0 && StoryDraft.PriestPowers.TryGetValue(id, out var ep)) EnemyCaster.Attach(escort, ep.First, Constants.FoeAdeptStrength).Cooldown = Constants.FoeCastCooldown;   // one adept echoes the priest
+            }
             Fighting = true; _died = false;
             bool spareOffered = false;
             while (Alive(g) && !_died && IsInstanceValid(boss) && !boss.Health.IsDead)
@@ -788,6 +792,7 @@ public partial class Campaign : Node3D
             e.Health.Heal(e.Health.MaxHealth);
         }).CallDeferred();
         Bosses.Add(new BossState { Enemy = e, Key = key, Name = name });
+        if (StoryDraft.PriestPowers.TryGetValue(key, out var pw)) EnemyCaster.Attach(e, pw.First);   // v9: priests cast
         return e;
     }
 
@@ -847,6 +852,7 @@ public partial class Campaign : Node3D
             if (want <= b.Phase) continue;
             b.Phase = want;
             b.Enemy.BossSpeed = Mathf.Pow(Constants.BossPhaseSpeed, want);
+            if (want == 2 && StoryDraft.PriestPowers.TryGetValue(b.Key, out var pw2)) EnemyCaster.Attach(b.Enemy, pw2.Hurt);
             Remiris.Audio.AudioHooks.Play("boss_phase");
             Remiris.Feedback.Hitstop.Trigger(GetTree(), 0.18f);
             _kid?.Cam?.AddTrauma(0.5f);
