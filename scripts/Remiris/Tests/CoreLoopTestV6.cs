@@ -64,6 +64,7 @@ public partial class CoreLoopTest
         if (TagOn("foecast")) await FoeCastTests();
         if (TagOn("m1")) await M1Tests();
         if (TagOn("chem")) await WorldChemistryTests();
+        if (TagOn("coop")) await CoopSplitTests();
         if (TagOn("stamp")) await StampTests();
         await ActorContractTests();
         await Tier1Tests();

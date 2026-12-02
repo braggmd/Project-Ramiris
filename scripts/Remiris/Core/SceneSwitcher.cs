@@ -11,6 +11,7 @@ public partial class SceneSwitcher : Node
 {
     public const string PlazaPath = "res://scenes/lumen_ring_plaza.tscn";
     public const string YardPath = "res://scenes/main.tscn";
+    public const string CoopYardPath = "res://scenes/coop_yard.tscn";   // v9 co-op prototype: shared view that splits
     public const string TitlePath = "res://scenes/title.tscn";   // v5.6 main scene: title screen (Dawn of Romance)
     /// <summary>Title and pause "TEST GROUNDS". The enclosed 300 m room on the yard scene. The 40 m Muster Yard stays at DebugRoom.ScenePath for its own checks.</summary>
     public const string TestGroundsPath = YardPath;
@@ -56,6 +57,7 @@ public partial class SceneSwitcher : Node
                 Remiris.Story.LockdownDay1.Pending = true;
                 CallDeferred(MethodName.Load, PlazaPath);
             }
+            if (a == "--coop-yard") CallDeferred(MethodName.Load, CoopYardPath);   // v9 co-op prototype (OPTION)
             if (a == "--festival-spare")
             {
                 Remiris.AI.PublicSpareBeat.JumpIn = true;

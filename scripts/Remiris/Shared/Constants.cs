@@ -1109,4 +1109,21 @@ public static class Constants
     public const float SealPullSpeed = 3.5f;         // PROTOTYPE [GUESS] m/s
     public const float AnchorCastWindow = 2f;        // PROTOTYPE [GUESS]: a Hoarfrost or Draw cast this recent anchors
     public const float CassiusCraftDamage = 12f;     // PROTOTYPE [GUESS]
+    // ---- v9 co-op prototype (OPTION): shared overhead view that splits when the players part ----
+    public const float CoopSplitDistance = 18f;        // PROTOTYPE [GUESS]. Flat metres apart before the view splits. Godot's demo uses 20.
+    public const float CoopMergeDistance = 13f;        // PROTOTYPE [GUESS]. Must close to this before the views join again (the hysteresis gap).
+    public const float CoopSplitHeight = 4.5f;         // PROTOTYPE [GUESS]. A floor and a half: rooftop vs street splits even when close (BG3 patch 8 rule).
+    public const float CoopMergeHeight = 3f;           // PROTOTYPE [GUESS].
+    public const float CoopMergeDwell = 0.6f;          // PROTOTYPE [GUESS]. Seconds inside the merge band before the views join.
+    public const float CoopHeightBlendRate = 6f;       // PROTOTYPE [GUESS]. How fast a floor split recentres each view on its own player.
+    public const float CoopBoomNear = 9f;              // PROTOTYPE [GUESS]. Shared view distance when side by side ("a little wider" than the 3.5 m solo boom).
+    public const float CoopBoomFar = 14f;              // PROTOTYPE [GUESS]. Shared view distance at the split point, and each split view's distance.
+    public const float CoopPitch = -0.78f;             // PROTOTYPE [GUESS]. About 45 degrees down: overhead, still reads rooftops.
+    public const float CoopLookHeight = 1.1f;          // PROTOTYPE [GUESS]. The view aims at chest height.
+    public const float CoopDividerPx = 4f;             // PROTOTYPE [GUESS]. Framer's thin neutral divider, fades in with distance.
+    public const float CoopSplitRenderScale = 0.72f;   // PROTOTYPE [GUESS]. 3D render scale per view while split: two views at 0.72 is about one view's pixels.
+    public const float CoopTurnSpeed = 2.2f;           // PROTOTYPE [GUESS]. Radians a second for the camera turn keys or right stick.
+    public const float CoopYawAlignRate = 5f;          // PROTOTYPE [GUESS]. Split views ease to one heading before they may join.
+    public const float CoopYawJoinGap = 0.12f;         // PROTOTYPE [GUESS]. Radians apart the two headings may be when the views join.
+    public const float CoopStandInSpeed = 5.5f;        // PROTOTYPE [GUESS]. Stand-in body run speed in the co-op yard.
 }
