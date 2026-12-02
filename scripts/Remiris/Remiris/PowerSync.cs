@@ -28,12 +28,26 @@ public static class PowerSync
         (StatusIds.Wet,     new("splash",    "Splash",    Polarity.Aqua,          "soaks foes close by, ready for Volt or Hoarfrost")),
     };
 
+    /// <summary>v9 powers depth pass: the two powers that had no sync strike. Draw's mark is its grip (a foe caught in a
+    /// pull or a field); Thrum's is the rattle. Checked after the marks above.</summary>
+    public static readonly Payoff Slam = new("slam", "Slam", Polarity.Gravitational, "a foe caught in Draw's grip is driven into the ground: heavy extra damage and it is knocked down");
+    public static readonly Payoff Ring = new("ring", "Ring", Polarity.Resonant, "a rattled foe rings like a bell: extra damage and the rattle passes to foes close by");
+
+    static readonly Dictionary<ulong, ulong> GripUntil = new();
+    /// <summary>Draw has hold of this foe for a moment (called while a pull or field is moving it).</summary>
+    public static void Grip(StatusHost h)
+    {
+        if (h == null || !h.Living || h.IsAlly) return;
+        GripUntil[h.GetInstanceId()] = Time.GetTicksMsec() + (ulong)(Constants.DrawGripSeconds * 1000f);
+    }
+    public static bool Gripped(StatusHost h) => h != null && GripUntil.TryGetValue(h.GetInstanceId(), out var t) && Time.GetTicksMsec() < t;
+
     public static int Strikes { get; private set; }
     public static string Last { get; private set; } = "";
     public static float LastBonus { get; private set; }
     public static int LastSpread { get; private set; }
     public static readonly Dictionary<string, int> Counts = new();
-    public static void Reset() { Strikes = 0; Last = ""; LastBonus = 0f; LastSpread = 0; Counts.Clear(); }
+    public static void Reset() { GripUntil.Clear(); Strikes = 0; Last = ""; LastBonus = 0f; LastSpread = 0; Counts.Clear(); }
 
     static IEnumerable<StatusHost> FoesNear(StatusHost host, float radius) =>
         StatusHost.All.Where(h => h != host && GodotObject.IsInstanceValid(h) && h.IsInsideTree() && h.Living && !h.IsAlly
@@ -55,6 +69,8 @@ public static class PowerSync
         if (host == null || hp == null || hp.IsDead || !host.Living || host.IsAlly || host.Has(StatusIds.Frozen)) return null;
         Payoff pay = null;
         foreach (var (status, candidate) in Table) if (host.Has(status)) { pay = candidate; break; }
+        if (pay == null && Gripped(host)) pay = Slam;
+        if (pay == null && host.Has(StatusIds.Detuned)) pay = Ring;
         if (pay == null) return null;
         float bonus = 0f; int spread = 0;
         float radius = Constants.SyncStrikeRadius + Remiris.Story.Affinity.SyncRadiusAdd(pay.Power);
@@ -77,6 +93,16 @@ public static class PowerSync
             case "crack":
                 bonus = dmg * Constants.SyncCrackBonus;
                 host.SetTimed(StatusIds.Chilled, 1, StatusRules.Lookup(StatusIds.Chilled).Duration);
+                break;
+            case "slam":
+                GripUntil.Remove(host.GetInstanceId());
+                bonus = dmg * Constants.SyncSlamBonus;
+                host.SetTimed(StatusIds.Stunned, 1, Constants.SyncSlamDown);
+                if (host.Body is RigidBody3D rb) rb.ApplyCentralImpulse(Vector3.Down * rb.Mass * 6f);
+                break;
+            case "ring":
+                bonus = dmg * Constants.SyncRingBonus;
+                foreach (var f in FoesNear(host, radius)) { if (!f.Has(StatusIds.Detuned) && Rattle(f)) spread++; }
                 break;
             case "splash":
                 foreach (var f in FoesNear(host, radius)) { f.Apply(StatusIds.Wet); spread++; }

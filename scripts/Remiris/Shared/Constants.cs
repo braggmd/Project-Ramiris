@@ -855,6 +855,10 @@ public static class Constants
     public const float SyncDischargePerStack = 0.35f;  // PROTOTYPE [GUESS]: bonus damage share per charge stack spent
     public const float SyncFlareBonus = 0.4f;          // PROTOTYPE [GUESS]
     public const float SyncBlindsideBonus = 0.75f;     // PROTOTYPE [GUESS]
+    public const float DrawGripSeconds = 1.5f;         // PROTOTYPE [GUESS]: how long after Draw last moved a foe it still counts as gripped
+    public const float SyncSlamBonus = 0.6f;           // PROTOTYPE [GUESS]: Draw's sync strike
+    public const float SyncSlamDown = 0.8f;            // PROTOTYPE [GUESS]: seconds a slammed foe stays down
+    public const float SyncRingBonus = 0.25f;          // PROTOTYPE [GUESS]: Thrum's sync strike; the rattle also spreads
     public const float SyncCrackBonus = 0.3f;          // PROTOTYPE [GUESS]
 
     // ---- v9 powers pass step 3: foes cast at the player (Claude's design, not signed off) ----

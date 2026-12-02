@@ -211,6 +211,28 @@ public partial class CoreLoopTest
         Check(PowerSync.Table.All(t => !StoryLintHit(t.Pay.Name) && !StoryLintHit(t.Pay.Does)),
             "powersync sync strike names and descriptions follow the writing rule", $"rows={PowerSync.Table.Count}", "powersync");
 
+        // ---- depth pass: Draw and Thrum get their own sync strikes
+        Remiris.Story.Affinity.Reset();
+        PowerSync.Grip(foe.Host);
+        hp0 = foe.Health.Current;
+        bool slamOk = PowerSync.Gripped(foe.Host) && PowerSync.Strike(P, foe, 20f) == "slam" && foe.Health.Current < hp0 - 10f
+                      && foe.Host.Has(StatusIds.Stunned) && !PowerSync.Gripped(foe.Host) && Remiris.Story.Affinity.Points(Polarity.Gravitational) == Constants.AffinityPerSync;
+        Clean();
+        PowerSync.Rattle(foe.Host);
+        bool ringOk = PowerSync.Strike(P, foe, 20f) == "ring" && near.Host.Has(StatusIds.Detuned) && !far.Host.Has(StatusIds.Detuned) && foe.Host.Has(StatusIds.Detuned);
+        Clean();
+        var tug = new DrawTug { PullRadius = 8f, Life = 1f, Charge = 0.5f, OwnerBody = P, TopLevel = true };
+        _main.AddChild(tug);
+        tug.GlobalPosition = foe.GlobalPosition + new Vector3(3f, 0.5f, 0f);
+        for (int i = 0; i < 20 && !PowerSync.Gripped(foe.Host); i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+        bool gripByPull = PowerSync.Gripped(foe.Host);
+        if (IsInstanceValid(tug)) tug.QueueFree();
+        PowerSync.Reset();
+        Check(slamOk && ringOk && gripByPull,
+            "powersync Draw and Thrum have sync strikes: a foe in Draw's grip is slammed down, a rattled foe rings and passes the rattle on, and a real pull puts a foe in the grip",
+            $"slam={slamOk} ring={ringOk} pull grips={gripByPull}", "powersync");
+        Clean();
+
         // ---- element affinity: grows with use, and each rank makes that power's sync strike hit harder and pay back more
         Remiris.Story.Affinity.Reset();
         foe.Host.SetTimed(StatusIds.Dazzled, 1, 5f);

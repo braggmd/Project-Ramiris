@@ -34,6 +34,7 @@ public partial class DrawTug : Node3D
             }
             float mag = rb.Mass * LiveTuning.GravG * mu * mul / Mathf.Max(r, 1f);
             rb.ApplyCentralForce(to.Normalized() * mag);
+            PowerSync.Grip(Remiris.World.StatusHost.FindOn(rb));
         }
     }
 
@@ -67,6 +68,7 @@ public partial class DrawSingularity : Node3D
                 if (r < 0.2f) { rb.LinearVelocity *= 0.85f; continue; }
                 rb.Sleeping = false;
                 rb.ApplyCentralForce(to.Normalized() * rb.Mass * LiveTuning.GravG * 0.9f / Mathf.Max(r, 1f));
+                PowerSync.Grip(Remiris.World.StatusHost.FindOn(rb));
             }
             Pulled = _pulled.Count;
             if (Age >= PullTime) BlastNow();
