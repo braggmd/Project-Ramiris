@@ -75,6 +75,28 @@ public sealed class Morale
 
     public void Add(float delta) => Value = Mathf.Clamp(Value + delta, 0f, 100f);
 
+    /// <summary>Not a Warden (that is its own event): every agent within range of the body loses morale; Broken ones run.</summary>
+    public static int AllyDied(EnemyAI dead)
+    {
+        if (dead == null || dead.Kind == EnemyAI.ThrallKind.Warden) return 0;
+        float r = LiveTuning.Get("morale.ally_death_radius", Remiris.Shared.Constants.MoraleAllyDeathRadius);
+        float pen = LiveTuning.Get("morale.ally_death", Remiris.Shared.Constants.MoraleAllyDeathPenalty);
+        int n = 0;
+        foreach (var m in All.Where(x => x.Owner != null && x.Owner != dead && GodotObject.IsInstanceValid(x.Owner) && !x.Owner.Health.IsDead
+                     && x.Owner.GlobalPosition.DistanceTo(dead.GlobalPosition) <= r))
+        {
+            m.Add(-pen);
+            m._calmT = 0f;
+            if (m.Band == PackBand.Broken && m.Owner.Kind != EnemyAI.ThrallKind.Hulk) { m.Fleeing = true; m.BrokenLeft = Mathf.Max(m.BrokenLeft, 4f); }
+            n++;
+        }
+        return n;
+    }
+
+    /// <summary>Shaken agents leave longer gaps between attacks (Steady and Broken are unchanged: Broken ones flee).</summary>
+    public float AttackSpacing => Band == PackBand.Shaken && UnleashedLeft <= 0f
+        ? Mathf.Max(1f, LiveTuning.Get("morale.shaken_spacing", Remiris.Shared.Constants.MoraleShakenSpacing)) : 1f;
+
     public static bool BeginRally(EnemyAI leader)
     {
         var m = Of(leader);
@@ -113,7 +135,7 @@ public sealed class Morale
         return n;
     }
 
-    float _tick;
+    float _tick, _calmT;
     public void Pump(float dt)
     {
         _tick += dt;
@@ -137,6 +159,18 @@ public sealed class Morale
             RatioTerm = Mathf.Clamp((ratio - 1f) * step, -20f, 20f);
             Bias = ratio > 1f ? MoraleBias.Reckless : ratio < 1f ? MoraleBias.Defensive : MoraleBias.Even;
         }
+        // burning hurts nerve; a calm spell with nobody near drifts back toward the base value
+        if (Owner.Host != null && GodotObject.IsInstanceValid(Owner.Host) && Owner.Host.Has(Remiris.World.StatusIds.Burn))
+        { Add(-LiveTuning.Get("morale.burn_per_s", Remiris.Shared.Constants.MoraleBurnPerSecond) * dt); _calmT = 0f; }
+        else if (people > 0 || BrokenLeft > 0f) _calmT = 0f;
+        else
+        {
+            _calmT += dt;
+            float baseV = Base(Owner);
+            if (_calmT >= LiveTuning.Get("morale.recover_delay", Remiris.Shared.Constants.MoraleRecoverDelay) && Value < baseV)
+                Value = Mathf.Min(baseV, Value + LiveTuning.Get("morale.recover_per_s", Remiris.Shared.Constants.MoraleRecoverPerSecond) * dt);
+        }
+        if (Fleeing && BrokenLeft <= 0f && Band != PackBand.Broken) Fleeing = false;
         if (BrokenLeft > 0f) BrokenLeft = Mathf.Max(0f, BrokenLeft - dt);
         if (UnleashedLeft > 0f) UnleashedLeft = Mathf.Max(0f, UnleashedLeft - dt);
         if (RallyCooldown > 0f) RallyCooldown = Mathf.Max(0f, RallyCooldown - dt);

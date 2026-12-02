@@ -75,5 +75,47 @@ public partial class CoreLoopTest
             if (e != null && GodotObject.IsInstanceValid(e)) e.QueueFree();
         if (GodotObject.IsInstanceValid(guest)) guest.QueueFree();
         await Frames(2);
+        await MoraleGapTests();
+    }
+
+    /// <summary>Offload §8.5 gaps: Shaken spacing, ally-death and burning penalties, recovery (claude/festival-spare-polish).</summary>
+    async System.Threading.Tasks.Task MoraleGapTests()
+    {
+        var at = new Vector3(520f, 1f, 420f);
+        var a = EnemyAI.Spawn(_main, "thrall_pack", at, 0f);
+        var b = EnemyAI.Spawn(_main, "thrall_pack", at + new Vector3(2f, 0f, 0f), 0f);
+        var far = EnemyAI.Spawn(_main, "thrall_pack", at + new Vector3(30f, 0f, 0f), 0f);
+        await Frames(2);
+        var bm = Morale.Of(b);
+        bm.Value = 50f;
+        float farBefore = Morale.Of(far).Value;
+        a.Health.Damage(a.Health.MaxHealth * 2f, null);
+        await Frames(2);
+        bool penalty = Mathf.IsEqualApprox(bm.Value, 50f - Remiris.Shared.Constants.MoraleAllyDeathPenalty, 0.5f)
+                       && Mathf.IsEqualApprox(Morale.Of(far).Value, farBefore, 0.1f);
+        Check(penalty, "morale a nearby ally's death costs morale; agents out of range are untouched",
+            $"near={bm.Value:0.0} far={Morale.Of(far).Value:0.0} (was {farBefore:0.0})", "morale");
+
+        bm.Value = 45f;
+        float shaken = bm.AttackSpacing;
+        bm.Value = 80f;
+        float steady = bm.AttackSpacing;
+        Check(shaken > 1.01f && Mathf.IsEqualApprox(steady, 1f), "morale Shaken agents space their attacks out; Steady ones do not",
+            $"shaken x{shaken:0.00} steady x{steady:0.00}", "morale");
+
+        bm.Value = 10f; bm.Fleeing = true; bm.BrokenLeft = 0f;
+        float baseV = Morale.Base(b);
+        for (int i = 0; i < 60; i++) bm.Tick(0.5f);
+        float rec = bm.Value;
+        bool recovered = Mathf.IsEqualApprox(rec, baseV, 0.01f) && !bm.Fleeing;
+        bm.Value = 50f; bm.Fleeing = false;
+        b.Host.Apply(Remiris.World.StatusIds.Burn, 1);
+        for (int i = 0; i < 4; i++) bm.Tick(0.25f);
+        bool burned = !b.Host.Has(Remiris.World.StatusIds.Burn) || bm.Value < 49f;
+        Check(recovered && burned, "morale recovers to base after a calm spell with nobody near (and a broken agent stops fleeing); burning drains it",
+            $"recovered to {rec:0.0}/{baseV:0} fleeing={bm.Fleeing} burn drained={burned} ({bm.Value:0.0})", "morale");
+
+        foreach (var e in new[] { a, b, far }) if (e != null && GodotObject.IsInstanceValid(e)) e.QueueFree();
+        await Frames(2);
     }
 }

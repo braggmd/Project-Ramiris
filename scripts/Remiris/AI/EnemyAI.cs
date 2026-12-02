@@ -448,6 +448,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         {
             Remiris.Audio.AiSfx.Play(Remiris.Audio.AiSfx.Archetype(this), "death");
             if (Kind == ThrallKind.Warden) Morale.WardenDied(this);
+            else Morale.AllyDied(this);
             Enter(AiState.Dead);
         };
         Morale.Of(this);
@@ -493,7 +494,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
             case AiState.Search:
                 _t = Def.SearchTime; _searchLook = 0f; _moveTarget = Sense.HasLastKnown ? Sense.LastKnown : GlobalPosition;
                 Sense.Awareness = Mathf.Max(Sense.Awareness, 0.5f); break;
-            case AiState.Circle: _cooldown = _cooldown > 0f ? _cooldown : _rng.RandfRange(Def.CooldownMin, Def.CooldownMax) * 0.6f; _circleDir = _rng.Randf() < 0.5f ? -1 : 1; break;
+            case AiState.Circle: _cooldown = _cooldown > 0f ? _cooldown : _rng.RandfRange(Def.CooldownMin, Def.CooldownMax) * 0.6f * Morale.Of(this).AttackSpacing; _circleDir = _rng.Randf() < 0.5f ? -1 : 1; break;
             case AiState.Approach: _t = 2.0f; break;
             case AiState.Windup:
                 _t = Def.WindupTime * Remiris.World.FieldChemistry.WindupMult(Host); Windups++;
@@ -501,7 +502,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
                     Remiris.Audio.AiSfx.Play("pack", "tell");
                 break;
             case AiState.Strike: _t = Def.StrikeTime; _hitDone = false; Attacks++; break;
-            case AiState.Recover: _t = Def.RecoverTime; _cooldown = _rng.RandfRange(Def.CooldownMin, Def.CooldownMax); break;
+            case AiState.Recover: _t = Def.RecoverTime; _cooldown = _rng.RandfRange(Def.CooldownMin, Def.CooldownMax) * Morale.Of(this).AttackSpacing; break;
             case AiState.GiveUp: _wp = NearestWp(); Sense.Awareness = 0f; break;
             case AiState.Dead: _deathT = 0f; Sleeping = false; break;
         }

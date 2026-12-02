@@ -790,4 +790,12 @@ public static class Constants
     public const float LockdownDoorInset = 4f;          // PROTOTYPE [GUESS]. Each parent's door sits this far inside its plaza gate sign.
     public const float LockdownReach = 2.6f;            // PROTOTYPE [GUESS]. Knock / rest prompt radius (flat metres).
     public const float LockdownWhistleEvery = 9f;       // PROTOTYPE [GUESS]. Seconds between the nomad's night whistles ("same interval twice").
+
+    // Morale gaps from offload §8.5 ("not wired yet"). Every number is unsourced.
+    public const float MoraleShakenSpacing = 1.4f;      // PROTOTYPE [GUESS]. Shaken agents' attack cooldowns are this many times longer (F3 morale.shaken_spacing).
+    public const float MoraleAllyDeathPenalty = 15f;    // PROTOTYPE [GUESS]. Morale lost when a non-Warden ally dies nearby (F3 morale.ally_death).
+    public const float MoraleAllyDeathRadius = 12f;     // PROTOTYPE [GUESS]. Same 12 m as the numbers term.
+    public const float MoraleBurnPerSecond = 6f;        // PROTOTYPE [GUESS]. Morale lost per second while burning (F3 morale.burn_per_s).
+    public const float MoraleRecoverDelay = 5f;         // PROTOTYPE [GUESS]. Seconds with nobody within 12 m before morale recovers.
+    public const float MoraleRecoverPerSecond = 3f;     // PROTOTYPE [GUESS]. Recovery toward the agent's base value.
 }
