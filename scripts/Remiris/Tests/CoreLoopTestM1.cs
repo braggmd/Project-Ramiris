@@ -226,6 +226,59 @@ public partial class CoreLoopTest
             "m1 seven labyrinths, one per power: with gating on a power is sealed until its Trial is cleared, the two story ones are known from the start, three more after the second, the hidden two stay unknown, and the journal shows it",
             $"seven={labSeven} open by default={open} sealed={sealedNow} known2={known2} held={held} known5={known5} journal={labJournal}", "m1");
 
+        // ---- the city clock, weather and people who keep hours
+        StoryFlags.Clear();
+        Remiris.World.CityClock.Reset(); Remiris.World.Weather.Reset();
+        var parts = new List<Remiris.World.DayPart>();
+        System.Action<Remiris.World.DayPart> onPart = parts.Add;
+        Remiris.World.CityClock.PartChanged += onPart;
+        bool starts = Remiris.World.CityClock.Day == 1 && Remiris.World.CityClock.Part == Remiris.World.DayPart.Day && Remiris.World.CityClock.Label == "Day 1, 09:00";
+        Remiris.World.CityClock.Tick(30f / Constants.ClockMinutesPerSecond);
+        bool ticks = Remiris.World.CityClock.Minutes == Constants.ClockStartMinute + 30;
+        Remiris.World.CityClock.SkipTo(19f); Remiris.World.CityClock.SkipTo(22f); Remiris.World.CityClock.SkipTo(6f);
+        bool cycles = parts.SequenceEqual(new[] { Remiris.World.DayPart.Dusk, Remiris.World.DayPart.Night, Remiris.World.DayPart.Dawn }) && Remiris.World.CityClock.Day == 2;
+        var saveC = StoryFlags.All.ToList(); int minsC = Remiris.World.CityClock.Minutes; StoryFlags.Clear(); StoryFlags.Load(saveC);
+        bool clockSaved = Remiris.World.CityClock.Minutes == minsC;
+        var kinds = Enumerable.Range(1, 30).SelectMany(dy => Enumerable.Range(0, 6).Select(b => Remiris.World.Weather.At(dy, b * 4f))).ToList();
+        bool mix = kinds.Distinct().Count() == 4 && kinds.Count(k => k == Remiris.World.WeatherKind.Clear) > kinds.Count / 3
+            && Remiris.World.Weather.At(3, 9f) == Remiris.World.Weather.At(3, 10f);
+        // rain soaks, a storm arms the sky strike, fog shortens sight; none of it happens while weather is off
+        await Place(new Vector3(0f, 0.05f, 30f), 0f, 4);
+        var wetFoe = EnemyAI.Spawn(_main, "cultist", P.GlobalPosition + new Vector3(0f, 0.02f, 6f), 0f);
+        await Frames(3);
+        wetFoe.Freeze_(true);
+        Remiris.World.Weather.Forced = Remiris.World.WeatherKind.Storm;
+        Remiris.World.Weather.Tick(Constants.WeatherSoakEvery + 0.1f);
+        bool offQuiet = !wetFoe.Host.Has(Remiris.World.StatusIds.Wet) && !Remiris.Field.WeatherHooks.Raining && Mathf.IsEqualApprox(Remiris.World.Weather.SightMult, 1f);
+        Remiris.World.Weather.Active = true;
+        Remiris.World.Weather.Tick(Constants.WeatherSoakEvery + 0.1f);
+        bool storm = wetFoe.Host.Has(Remiris.World.StatusIds.Wet) && Remiris.Field.WeatherHooks.Raining && Remiris.Field.WeatherHooks.Thunderstorm;
+        Remiris.World.Weather.Forced = Remiris.World.WeatherKind.Fog;
+        Remiris.World.Weather.Tick(0.1f);
+        bool fog = Mathf.IsEqualApprox(Remiris.World.Weather.SightMult, Constants.WeatherFogSight) && !Remiris.Field.WeatherHooks.Raining;
+        // the sky follows, and the Ring folk keep hours
+        Remiris.World.Weather.Forced = Remiris.World.WeatherKind.Rain;
+        Remiris.World.CityClock.SkipTo(12f);
+        var skyD = Remiris.World.SkyDriver.Attach(_main, P);
+        var folk = RingFolk.Build(_main, P.GlobalPosition);
+        await Frames(3);
+        skyD.Apply(1f);
+        float noon = skyD.SunEnergy; bool raining = skyD.RainFalling; int outNoon = folk.OutNow;
+        Remiris.World.Weather.Forced = Remiris.World.WeatherKind.Clear;
+        Remiris.World.CityClock.SkipTo(23f);
+        await Frames(3);
+        skyD.Apply(1f);
+        bool sky = raining && !skyD.RainFalling && skyD.SunEnergy < noon;
+        bool hours = outNoon >= 6 && folk.OutNow < outNoon && folk.OutNow >= 2 && folk.NamesOut.Contains("Dace") && !folk.NamesOut.Contains("Old Marn");
+        int outNight = folk.OutNow;
+        skyD.QueueFree(); folk.QueueFree(); wetFoe.QueueFree();
+        Remiris.World.CityClock.PartChanged -= onPart;
+        Remiris.World.Weather.Reset(); Remiris.World.CityClock.Reset();
+        await Frames(2);
+        Check(starts && ticks && cycles && clockSaved && mix && offQuiet && storm && fog && sky && hours,
+            "m1 the city clock runs through dawn, day, dusk and night and survives a save; weather is a repeatable mix, rain soaks foes, a storm arms the sky strike, fog shortens sight, and none of it happens while weather is off; the sky dims at night and rain falls; the Ring folk keep hours with the Guard out at night",
+            $"starts={starts} ticks={ticks} cycles={cycles} saved={clockSaved} mix={mix} off={offQuiet} storm={storm} fog={fog} sky={sky} (noon {noon:0.00}) hours={hours} (noon {outNoon}, night {outNight})", "m1");
+
         StoryFlags.Load(keep);
         await Frames(1);
     }

@@ -59,7 +59,7 @@ public partial class StoryJournal : CanvasLayer
     public static string Build(string current)
     {
         var sb = new StringBuilder();
-        sb.Append("[b]JOURNAL[/b]   [color=#b08a3a]" + StoryDraft.Tag + "[/color]   (J to close)\n\n[b]Story[/b]\n");
+        sb.Append("[b]JOURNAL[/b]   [color=#b08a3a]" + StoryDraft.Tag + "[/color]   (J to close)\n" + (Remiris.World.Weather.Active ? Remiris.World.CityClock.Label + ", " + Remiris.World.Weather.Label + "\n" : "") + "\n[b]Story[/b]\n");
         int cur = System.Array.FindIndex(Chapters, c => c.Id == current);
         for (int i = 0; i < Chapters.Length; i++)
         {

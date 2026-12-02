@@ -1,0 +1,94 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Remiris.Characters;
+using Remiris.World;
+
+namespace Remiris.Story;
+
+/// <summary>v9 (audit Phase D): people who keep hours. A small cast in the Ring during open play, each with a place
+/// to be for each part of the day, and home (out of sight) at night apart from the Guard. Who they are and where
+/// they stand is [DRAFT - Claude], kept in one table.</summary>
+public partial class RingFolk : Node3D
+{
+    public sealed record Person(string Name, string Role, Color Shirt, Vector3? Dawn, Vector3? Day, Vector3? Dusk, Vector3? Night);
+
+    /// <summary>Offsets from the plaza centre. Null = at home, not in the street.</summary>
+    public static readonly Person[] Cast =
+    {
+        new("Hesper", "lamp trimmer", new Color("#C9A24A"), new(-10, 0, 14), null, new(8, 0, 12), new(0, 0, 20)),
+        new("Old Marn", "bread seller", new Color("#B5754A"), new(12, 0, 20), new(12, 0, 20), new(12, 0, 20), null),
+        new("Ysolde", "letter runner", new Color("#5A7FA8"), new(-4, 0, 26), new(14, 0, 8), new(-14, 0, 10), null),
+        new("Dace", "Ring Guard", new Color("#2E4A6B"), new(0, 0, 30), new(-12, 0, 22), new(0, 0, 30), new(6, 0, 28)),
+        new("Perrin", "Ring Guard", new Color("#2E4A6B"), null, new(10, 0, 28), new(-8, 0, 30), new(-6, 0, 28)),
+        new("Tam", "street sweeper", new Color("#6E6A5A"), new(4, 0, 16), new(-6, 0, 12), null, null),
+        new("Widow Ansel", "stall keeper", new Color("#7A4A6B"), null, new(-14, 0, 18), new(-14, 0, 18), null),
+        new("Kip", "errand child", new Color("#8FA85A"), null, new(2, 0, 22), new(6, 0, 18), null),
+    };
+
+    public static RingFolk Instance { get; private set; }
+    readonly List<(Person who, Node3D body, HumanRig rig)> _people = new();
+    Vector3 _center;
+    public int OutNow => _people.Count(p => p.body.Visible);
+    public IEnumerable<string> NamesOut => _people.Where(p => p.body.Visible).Select(p => p.who.Name);
+
+    public static RingFolk Build(Node root, Vector3 center)
+    {
+        if (Instance != null && IsInstanceValid(Instance)) return Instance;
+        var f = new RingFolk { Name = "RingFolk", _center = center };
+        root.AddChild(f);
+        return f;
+    }
+
+    static Vector3? Spot(Person p, DayPart part) => part switch { DayPart.Dawn => p.Dawn, DayPart.Day => p.Day, DayPart.Dusk => p.Dusk, _ => p.Night };
+
+    public override void _EnterTree() => Instance = this;
+    public override void _ExitTree() { if (Instance == this) Instance = null; CityClock.PartChanged -= OnPart; }
+
+    public override void _Ready()
+    {
+        foreach (var p in Cast)
+        {
+            var body = new Node3D { Name = "Folk_" + p.Name.Replace(" ", "") };
+            AddChild(body);
+            var rig = HumanRig.MakeNpc(body, p.Role == "errand child" ? 1.3f : 1.72f, new HumanRig.Look { Shirt = p.Shirt, Pants = new Color("#2A2A30") });
+            body.AddChild(new Label3D
+            {
+                Text = $"{p.Name}\n{p.Role}",
+                Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+                FontSize = 28,
+                PixelSize = 0.005f,
+                OutlineSize = 8,
+                Position = new Vector3(0, 2.1f, 0),
+                Modulate = new Color(1, 1, 1, 0.8f),
+            });
+            _people.Add((p, body, rig));
+            var at = Spot(p, CityClock.Part);
+            body.Visible = at != null;
+            body.Position = _center + (at ?? p.Day ?? p.Dawn ?? Vector3.Zero);
+        }
+        CityClock.PartChanged += OnPart;
+    }
+
+    void OnPart(DayPart part)
+    {
+        foreach (var (who, body, _) in _people)
+            if (Spot(who, part) != null && !body.Visible) body.Visible = true;   // steps out of the door; _Process walks them to their place
+    }
+
+    public override void _Process(double delta)
+    {
+        var part = CityClock.Part;
+        foreach (var (who, body, _) in _people)
+        {
+            var at = Spot(who, part);
+            if (at == null) { body.Visible = false; continue; }
+            var goal = _center + at.Value;
+            var to = goal - body.GlobalPosition; to.Y = 0f;
+            if (to.Length() < 0.15f) continue;
+            var step = to.Normalized() * Mathf.Min(to.Length(), Remiris.Shared.Constants.RingFolkWalkSpeed * (float)delta);
+            body.GlobalPosition += step;
+            body.LookAt(body.GlobalPosition + to.Normalized(), Vector3.Up);
+        }
+    }
+}

@@ -76,7 +76,7 @@ public partial class Campaign : Node3D
     public override void _EnterTree() => Instance = this;
     public override void _ExitTree()
     {
-        if (Instance == this) { Instance = null; Labyrinths.Gating = false; }
+        if (Instance == this) { Instance = null; Labyrinths.Gating = false; Remiris.World.Weather.Reset(); }
         _gen++;
         if (_kid != null && IsInstanceValid(_kid)) { _kid.DeathOverride = null; _kid.CutsceneLock = false; }
     }
@@ -257,6 +257,10 @@ public partial class Campaign : Node3D
             StoryFlags.Set("campaign.board.seen");
         }
         await Card(g, "3.board");
+        // open play: the city clock runs, weather comes and goes, people keep hours
+        Remiris.World.Weather.Active = true;
+        Remiris.World.SkyDriver.Attach(_root, _kid);
+        RingFolk.Build(_root, Center);
         if (PendingTrial >= 0) { int t0 = PendingTrial; PendingTrial = -1; await Trial(g, t0); }
         var hunts = new (string id, string sign)[] { ("varn", "Sign_Dustveil"), ("ondrak", "Sign_Warrenrow"), ("saur", "Sign_Crown"), ("ruhl", "Sign_Processional"), ("krenn", "Sign_Veinworks") };
         var bell = GatePoint("Sign_Citadel", 14f);
@@ -271,7 +275,8 @@ public partial class Campaign : Node3D
             for (int i = 0; i < GrammarFragments; i++)
                 if (!StoryFlags.Has(FlagGrammar + i)) spots.Add((Marker(GrammarPoint(i), new Color("#7FB8FF"), "", 0.35f), "grammar", i));
             spots.Add((Marker(bell, new Color("#FFFFFF"), "Citadel bell"), "bell", 0));
-            Objective = $"The Open Board: priests {PriestsDown()}/6 · trials {TrialsDone()}/7 · Field Grammar {GrammarPct()}%";
+            string board = $"The Open Board: priests {PriestsDown()}/6 · trials {TrialsDone()}/7 · Field Grammar {GrammarPct()}%";
+            Objective = board;
             // free roam until the player walks into something
             (Node3D m, string kind, int idx) hit = default;
             while (Alive(g) && hit.m == null)
@@ -286,6 +291,9 @@ public partial class Campaign : Node3D
                     if (Input.IsActionJustPressed(InputActions.Use)) { hit = s; break; }
                 }
                 if (hit.m == null && spots.All(s => Flat(s.m.GlobalPosition - _kid.GlobalPosition) > 2.4f)) Ui.Prompt = "";
+                if (Remiris.World.CityClock.Tick((float)GetProcessDeltaTime()))
+                    Objective = $"{board}\n{Remiris.World.CityClock.Label} · {Remiris.World.Weather.Label}";
+                Remiris.World.Weather.Tick((float)GetProcessDeltaTime());
                 await Frame();
             }
             Ui.Prompt = "";

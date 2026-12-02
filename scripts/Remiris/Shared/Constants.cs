@@ -894,6 +894,13 @@ public static class Constants
     public const float FoeAdeptStrength = 0.6f;        // PROTOTYPE [GUESS]: a rank-and-file caster next to a priest
 
     // ---- v9 M1 ----
+    public const float RingFolkWalkSpeed = 1.5f;       // PROTOTYPE [GUESS]. How fast the Ring folk walk between their places, m/s.
+    public const int ClockStartMinute = 9 * 60;        // PROTOTYPE [GUESS]. The city clock starts at nine in the morning of day 1.
+    public const float ClockMinutesPerSecond = 1f;     // PROTOTYPE [GUESS]. One real second is one city minute: a full day is 24 real minutes.
+    public const float WeatherBlockHours = 4f;         // PROTOTYPE [GUESS]. Weather holds for this many city hours.
+    public const float WeatherSoakEvery = 4f;          // PROTOTYPE [GUESS]. In rain, everyone out in it is soaked again this often (seconds).
+    public const float WeatherFogSight = 0.6f;         // PROTOTYPE [GUESS]. Foes see this share of their normal range in fog.
+    public const float WeatherFogDensity = 3f;         // PROTOTYPE [GUESS]. Fog thickens the scene's own fog by this factor.
     public const float WoundMotePerDamage = 8f;        // PROTOTYPE [GUESS]. One mote of light (or black drop) per this much damage.
     public const int WoundMoteMax = 7;                 // PROTOTYPE [GUESS].
     public const float WoundMoteTime = 0.55f;          // PROTOTYPE [GUESS]. Seconds a wound mote lasts.
