@@ -49,6 +49,7 @@ public partial class Blockout : Node3D
     Node3D _geo;
     readonly Dictionary<string, (Vector3 min, Vector3 max)> _bounds = new();
     readonly Dictionary<string, float> _exitY = new();
+    float _groundY;
     float _lowT;
 
     public static Blockout Build(Node root, string name, Vector3 origin, PlayerController player, bool spawnFoes = true)
@@ -56,6 +57,7 @@ public partial class Blockout : Node3D
         var data = BlockoutData.Load(name);
         var b = new Blockout { Name = "Blockout_" + name, Data = data, Player = player, SpawnFoes = spawnFoes };
         b.Make();   // before entering the tree, so the kit and anything else in _Ready see the whole level
+        b.Position = root is Node3D r3 && r3.IsInsideTree() ? r3.GlobalTransform.AffineInverse() * origin : origin;   // kits read world points in _Ready
         root.AddChild(b);
         b.GlobalPosition = origin;
         return b;
@@ -157,6 +159,9 @@ public partial class Blockout : Node3D
     public static readonly Dictionary<string, Func<Blockout, Node>> Kits = new()
     {
         ["hoarfrost"] = b => HoarfrostKit.Attach(b),
+        ["volt"] = b => SiteKit.Attach<VoltKit>(b),
+        ["aqua"] = b => SiteKit.Attach<AquaKit>(b),
+        ["thrum"] = b => SiteKit.Attach<ThrumKit>(b),
     };
     public Node Kit { get; private set; }
     /// <summary>One Echo walker per room that has an Echo.</summary>
@@ -273,7 +278,8 @@ public partial class Blockout : Node3D
         if (Data.WorldSize.X > x1 - x0) { float c = (x0 + x1) * 0.5f; x0 = c - Data.WorldSize.X * 0.5f; x1 = c + Data.WorldSize.X * 0.5f; }
         if (Data.WorldSize.Y > z1 - z0) { float c = (z0 + z1) * 0.5f; z0 = c - Data.WorldSize.Y * 0.5f; z1 = c + Data.WorldSize.Y * 0.5f; }
         OpenGround = new Rect2(x0, z0, x1 - x0, z1 - z0);
-        Box(_geo, "Ground", new Vector3((x0 + x1) * 0.5f, -0.25f, (z0 + z1) * 0.5f), new Vector3(x1 - x0, 0.5f, z1 - z0), _floor);
+        _groundY = Mathf.Min(0f, all.Min(r => r.At.Y));   // Dawnlight's Waste steps down: the ground is the lowest site
+        Box(_geo, "Ground", new Vector3((x0 + x1) * 0.5f, _groundY - 0.25f, (z0 + z1) * 0.5f), new Vector3(x1 - x0, 0.5f, z1 - z0), _floor);
         var k = Data.Keeper ?? all[^1];
         float h = Data.Labyrinth switch { "thrum" => 140f, "aqua" => 70f, _ => 40f };
         var mark = new CsgCylinder3D { Name = "Landmark", Radius = Data.Labyrinth == "thrum" ? 9f : 2.5f, Height = h, Sides = 12, Material = _prop, UseCollision = false };
@@ -297,7 +303,7 @@ public partial class Blockout : Node3D
         var node = new Node3D { Name = "Site_" + r.Id };
         _geo.AddChild(node);
         node.Position = r.At;
-        float rad = r.Radius, y = r.At.Y;
+        float rad = r.Radius, y = r.At.Y - _groundY;   // height above the ground
         var from = prev != null ? (prev.At - r.At) with { Y = 0 } : Vector3.Back * -1f;
         var dir = from.LengthSquared() > 0.01f ? from.Normalized() : Vector3.Forward;
         if (y > 0.05f)
@@ -717,6 +723,24 @@ public static class LevelTuning
     public const float EddaTalkReach = 2.4f;       // as FestivalTuning.ChatRadius: walk up within this.
     public const float EddaAutoTalk = 1f;          // as FestivalTuning.ChatAutoStart: standing close this long starts the talk.
     public const float EddaWalkSeconds = 20f;      // PROTOTYPE [GUESS]. Thawed, she walks out for this long.
+    public const float HoldWindow = 0.75f;         // PROTOTYPE [GUESS]. A "held" cast: casts of that power keep landing this often.
+    public const float SourceReach = 2.5f;         // PROTOTYPE [GUESS]. Walk this close to a power's source to take it.
+    public const float HealPerCast = 1f;           // PROTOTYPE [GUESS]. Each landed heal, hum or cleanse cast counts as 1 s of it.
+    public const float WireSeconds = 1f;           // volt r2: the charge runs to the switch in 1 s.
+    public const float PoolFreezeSeconds = 15f;    // volt r4: Hoarfrost freezes a pool for 15 s.
+    public const float WetBridgeSeconds = 6f;      // volt r6: an Aqua wet bridge carries for 6 s.
+    public const float HallFlooded = 6f;           // PROTOTYPE [GUESS]. aqua r2: hall A's water when full (the high exit's height).
+    public const float WaveFreezeSeconds = 6f;     // aqua r6: Hoarfrost freezes the wave for 6 s.
+    public const float ArchSeconds = 20f;          // aqua r6: held and frozen together, an arch for 20 s.
+    public const float ComboWindow = 1f;           // PROTOTYPE [GUESS]. Aqua and Hoarfrost this close together make the arch.
+    public const int WoundedMin = 2, WoundedMax = 5; // aqua r5: one wounded thrall per one left wounded, 2 to 5.
+    public const float CurrentCarry = 10f;         // aqua r4: a cleansed segment carries the player 10 m.
+    public const float TideLow = 0.1f, TideHigh = 0.5f; // aqua world: ankle-deep to knee-deep. PROTOTYPE [GUESS] heights.
+    public const float TideSeconds = 240f;         // aqua world: a slow 4-minute tide.
+    public const int TreeRing = 12, TreeGaps = 3;  // PROTOTYPE [GUESS]. thrum r2: twelve trees round the ring, three ways open.
+    public const float TreeShiftSeconds = 20f;     // thrum r2: the trees shift every 20 s.
+    public const float PulseSeconds = 6f;          // thrum r2: a pulse shows the open path for 6 s.
+    public const float HumSeconds = 2f;            // PROTOTYPE [GUESS]. thrum r1: hum back this long to answer the tree.
     public const float EchoWalkSpeed = 1.4f;       // PROTOTYPE [GUESS]. Walking pace.
     public const float EchoFadeSeconds = 1.5f;     // PROTOTYPE [GUESS].
     public const float EchoOnEntryDelay = 1f;      // PROTOTYPE [GUESS]. "on entry": a beat after the player steps in.            // PROTOTYPE [GUESS]. Mantle ledges this far apart.          // PROTOTYPE [GUESS]. Use within this of the lantern or the niche.

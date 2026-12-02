@@ -1,0 +1,471 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "[Oriid Direct - 16:38 - 12/02/2026]; story Claude/scripts/endings/new_game_plus.json (schema 2); Claude/scripts/labyrinths/personal_steps.json",
+  "notes": "Systems numbers for New Game+. The story file keeps the frame, echoes and memory options; this file holds what code reads: the body editor, scaling, the fresh foes and items, what the soul keeps, and the fast path.",
+  "rebirthAppearance": {
+    "rule": "At each rebirth the player may change the whole body and keep the whole soul [Oriid Direct - 16:38 - 12/02/2026]. The editor is the character-creation editor; every slot is open, nothing about the soul is shown or changed here.",
+    "store": "ws.player.body.<slot>=<value>; the story thread's a5_ramiris_player shape reads these (player.body)",
+    "slots": [
+      {
+        "id": "frame",
+        "kind": "pick",
+        "options": [
+          "slight",
+          "lean",
+          "average",
+          "broad",
+          "heavy"
+        ],
+        "default": "average"
+      },
+      {
+        "id": "height",
+        "kind": "slider",
+        "min": 0.9,
+        "max": 1.1,
+        "step": 0.01,
+        "default": 1.0,
+        "note": "x of the base adult height; the child body scales from it"
+      },
+      {
+        "id": "build",
+        "kind": "slider",
+        "min": 0.0,
+        "max": 1.0,
+        "step": 0.05,
+        "default": 0.5,
+        "note": "soft to hard; maquette-to-grounded blend per the art direction"
+      },
+      {
+        "id": "face",
+        "kind": "pick",
+        "count": 16,
+        "default": 0,
+        "note": "presets, each with brow, jaw and nose sliders below"
+      },
+      {
+        "id": "brow",
+        "kind": "slider",
+        "min": 0.0,
+        "max": 1.0,
+        "step": 0.05,
+        "default": 0.6,
+        "note": "hard brows are the house look"
+      },
+      {
+        "id": "jaw",
+        "kind": "slider",
+        "min": 0.0,
+        "max": 1.0,
+        "step": 0.05,
+        "default": 0.5
+      },
+      {
+        "id": "nose",
+        "kind": "slider",
+        "min": 0.0,
+        "max": 1.0,
+        "step": 0.05,
+        "default": 0.5
+      },
+      {
+        "id": "skin",
+        "kind": "pick",
+        "count": 12,
+        "default": 4
+      },
+      {
+        "id": "hair",
+        "kind": "pick",
+        "count": 18,
+        "default": 2
+      },
+      {
+        "id": "hairColour",
+        "kind": "pick",
+        "count": 14,
+        "default": 3
+      },
+      {
+        "id": "eyes",
+        "kind": "pick",
+        "count": 10,
+        "default": 1
+      },
+      {
+        "id": "marks",
+        "kind": "multi",
+        "options": [
+          "freckles",
+          "scar_brow",
+          "scar_cheek",
+          "scar_lip",
+          "burn_hand",
+          "tattoo_wrist",
+          "none"
+        ],
+        "max": 3,
+        "default": [
+          "none"
+        ]
+      },
+      {
+        "id": "voice",
+        "kind": "pick",
+        "count": 6,
+        "default": 0,
+        "note": "6 voice sets (pitch shared by child and adult lines)"
+      }
+    ],
+    "rebirthOnly": [
+      {
+        "id": "keepSame",
+        "desc": "One press: keep last life's body. The default selection"
+      },
+      {
+        "id": "soulMark",
+        "kind": "pick",
+        "options": "one of the carried powers' colours, or none",
+        "default": "none",
+        "desc": "A faint mark in the eyes or the light-mark, in a carried power's colour. Cosmetic only. Only shows if at least one power is carried"
+      },
+      {
+        "id": "lastBody",
+        "desc": "The last life's body is kept as an Echo-thrall model (run 2 bonus enemy), so the editor saves it before the change"
+      }
+    ],
+    "child": "The Prologue child body is derived from the same slots (height x0.62, build softened). There is no separate child editor",
+    "coop": "A guest's body is their own; the host's rebirth changes only the host"
+  },
+  "scaling": {
+    "rule": "Foe health +8% and damage +6% per New Game+ run, capped at +40% and +30% (run 5). The kept soul grows faster than this on purpose, so later runs still feel quicker and easier, as Oriid asked. Difficulty choice (Harsh/Easier) applies on top. Ward rules, puzzles and endings never scale",
+    "replaces": "the story thread's +10% steps to +60% (too steep for 'slightly'); its per-run foe rules are kept as written",
+    "runs": [
+      {
+        "run": 1,
+        "enemyHealthPct": 8,
+        "enemyDamagePct": 6,
+        "rules": "Regressor tier: tier 2 foes get an adapting ward with 1 re-form; tier 3 get reformMax +1; Keepers start warded against the last finishing power"
+      },
+      {
+        "run": 2,
+        "enemyHealthPct": 16,
+        "enemyDamagePct": 12,
+        "rules": ""
+      },
+      {
+        "run": 3,
+        "enemyHealthPct": 24,
+        "enemyDamagePct": 18,
+        "rules": "tier 1 Cult foes warded"
+      },
+      {
+        "run": 4,
+        "enemyHealthPct": 32,
+        "enemyDamagePct": 24,
+        "rules": "priests start their Stands with one extra pattern"
+      },
+      {
+        "run": 5,
+        "enemyHealthPct": 40,
+        "enemyDamagePct": 30,
+        "rules": "Keepers gain one extra phase move"
+      },
+      {
+        "run": 6,
+        "enemyHealthPct": 40,
+        "enemyDamagePct": 30,
+        "rules": "Cassius starts with every priest pattern"
+      },
+      {
+        "run": 7,
+        "enemyHealthPct": 40,
+        "enemyDamagePct": 30,
+        "rules": "the Celestial's tier 1 plays every game at once"
+      }
+    ],
+    "after7": "Run 8 and later repeat run 7's numbers. The Final King ends New Game+",
+    "regressor": "Run 1 and later use the Regressor tier (story thread): tier 2 gets an adapting ward with 1 re-form, tier 3 reformMax +1, Keepers ward against the last finishing power. With 4 or more carried powers, tier 1 Cult foes start warded",
+    "counterCarry": "Regressor foes also start with the counter for the last run's most used power (virtue doc)"
+  },
+  "freshPerRun": {
+    "rule": "Each run adds its row to the world for good: run 3 also has runs 1 and 2's foes and items. Health is base (before scaling). Items are added to data/items/items.json with these ids. Run 7 adds no foe: the world feels the player coming",
+    "runs": [
+      {
+        "run": 1,
+        "enemies": [
+          {
+            "id": "lamp_eater",
+            "name": "The Lamp-eater",
+            "kind": "hybrid",
+            "where": "Festival ruins, night only, Act 1 on",
+            "tier": 2,
+            "does": "Snuffs lamps in a 15 m ring, then hunts in the dark it made. Weak to Pyre and Dawnlight (light relights the ring)",
+            "health": 1400
+          }
+        ],
+        "items": [
+          {
+            "id": "regressors_locket",
+            "name": "Regressor's Locket",
+            "slot": "trinket",
+            "where": "In the player's pocket at the start of the run",
+            "does": "Shows last run's death places on the map, and the cause on hover"
+          }
+        ],
+        "flagOnSeen": "ngplus.fresh.1"
+      },
+      {
+        "run": 2,
+        "enemies": [
+          {
+            "id": "echo_thrall",
+            "name": "Echo-thrall",
+            "kind": "thrall",
+            "where": "Any district at dusk, 1 to 3 per night, Act 2 on",
+            "tier": 2,
+            "does": "A grey copy of the player's last body. Fights with last run's most used power at tier 2",
+            "health": 600
+          }
+        ],
+        "items": [
+          {
+            "id": "second_life_lantern",
+            "name": "Second-life Lantern",
+            "slot": "tool",
+            "where": "Sold by the Festival lamp-seller from Act 1",
+            "does": "A hand lantern in the carried powers' colours. Lit, it counts as daylight for Dawnlight and breaks Shroud in 6 m"
+          }
+        ],
+        "flagOnSeen": "ngplus.fresh.2"
+      },
+      {
+        "run": 3,
+        "enemies": [
+          {
+            "id": "thunderhoof_bull_2",
+            "name": "Thunderhoof herd bull (second herd)",
+            "kind": "beast",
+            "where": "The Reach, a second herd east of the first",
+            "tier": 3,
+            "does": "Adapting ward like a labyrinth beast; calming it counts like the first bull",
+            "health": 3200
+          }
+        ],
+        "items": [
+          {
+            "id": "brides_ring",
+            "name": "The Bride's Ring",
+            "slot": "trinket",
+            "where": "Hoarfrost labyrinth, behind the King's Trial door",
+            "does": "Hoarfrost casts on a Spared target freeze without harm (Chastity deeds +1 instead of 0)"
+          },
+          {
+            "id": "tide_reader_charm",
+            "name": "Tide-reader charm",
+            "slot": "trinket",
+            "where": "Aqua labyrinth, the Wounded Tide room",
+            "does": "Shows wet ground and dark water through walls in 20 m; Aqua heals +10%"
+          }
+        ],
+        "flagOnSeen": "ngplus.fresh.3"
+      },
+      {
+        "run": 4,
+        "enemies": [
+          {
+            "id": "cinder_king",
+            "name": "The Cinder King",
+            "kind": "keeper",
+            "where": "Walks one Ring district once a season (the calendar's first day of each season)",
+            "tier": 3,
+            "does": "A roaming Keeper with Pyre's adapting ward; leaves burned streets the player can put out (Temperance +2 per fire)",
+            "health": 7000
+          }
+        ],
+        "items": [
+          {
+            "id": "warden_hide_coat",
+            "name": "Warden-hide coat",
+            "slot": "apparel",
+            "where": "Drop from the Cinder King",
+            "does": "Chest armour: fire damage x0.6, Wet lasts twice as long on the wearer"
+          }
+        ],
+        "flagOnSeen": "ngplus.fresh.4"
+      },
+      {
+        "run": 5,
+        "enemies": [
+          {
+            "id": "celestial_shard",
+            "name": "Celestial shard",
+            "kind": "shard",
+            "where": "Hunts the player in the regions, never in the city, from Act 3",
+            "tier": 3,
+            "does": "A fragment that copies one of the Celestial's tier-1 games for 30 s at a time; dies to any finished King's Trial power",
+            "health": 4500
+          }
+        ],
+        "items": [
+          {
+            "id": "shard_glass_blade",
+            "name": "Shard-glass blade",
+            "slot": "weapon",
+            "where": "Drop from the Celestial shard",
+            "does": "One-hand blade; hits break one ward layer every third strike"
+          }
+        ],
+        "flagOnSeen": "ngplus.fresh.5"
+      },
+      {
+        "run": 6,
+        "enemies": [
+          {
+            "id": "kings_shadow_roaming",
+            "name": "The King's Shadow (roaming)",
+            "kind": "keeper",
+            "where": "Outside the Dawnlight labyrinth at dusk, Act 3 on",
+            "tier": 3,
+            "does": "Taunts with the player's Wrath record; a Shadow wielder meets it as an equal (no ward)",
+            "health": 8000
+          }
+        ],
+        "items": [
+          {
+            "id": "first_kings_spare_pin",
+            "name": "The First King's spare pin",
+            "slot": "trinket",
+            "where": "The Old Castle archive, beside Field Grammar page .7",
+            "does": "Lamp shrines heal fully and clear a second recent-layer half each day"
+          }
+        ],
+        "flagOnSeen": "ngplus.fresh.6"
+      },
+      {
+        "run": 7,
+        "enemies": [],
+        "items": [
+          {
+            "id": "childs_wooden_sword",
+            "name": "A child's wooden sword",
+            "slot": "weapon",
+            "where": "In the child's bedroom in the Prologue",
+            "does": "Usable by the child body; hits like the Knight's Sword. Oriid: by the seventh ending you could finish as a child"
+          }
+        ],
+        "flagOnSeen": "ngplus.fresh.7"
+      }
+    ]
+  },
+  "soul": {
+    "keeps": [
+      "soulLevel",
+      "attributes",
+      "skills (stack, every grade)",
+      "skillEvolutions",
+      "powerAffinity",
+      "carriedPowers (one per real ending seen, at the highest tier reached)",
+      "codex",
+      "mapKnowledge (remembered outlines)",
+      "endingsSeen (ngplus.seen.<id>)",
+      "memory (ngplus.memory.<major id>=<road>)",
+      "settled virtue habits at 50%"
+    ],
+    "gear": "Weapons and armour keep their upgrade level, minus the three late materials (story thread)",
+    "marks": "Up to 1000 marks carry",
+    "resets": [
+      "story flags",
+      "Field Grammar (pages must be found again, but every page the player has ever read is marked on the map)",
+      "the Heart and every standing",
+      "homes",
+      "companion trust (they don't remember; the player does)",
+      "King's Trials and Awakenings (earned again each life)",
+      "recent virtue layers",
+      "wanted and fines",
+      "Field Grammar steps (pages are remembered on the map)"
+    ],
+    "keepsake": "One item of the player's choice from last life's pack, any kind, carried in the child's pocket",
+    "saveKey": "user://soul.json beside the run saves (soul save, SaveV2 next step); a new run reads it once at rebirth"
+  },
+  "labyrinthSides": [
+    {
+      "power": "pyre",
+      "kingsTrial": "labyrinth.pyre.trial",
+      "virtue": "Temperance",
+      "awakening": "labyrinth.pyre.own_step",
+      "sin": "Gluttony",
+      "room": "The Kept Room"
+    },
+    {
+      "power": "hoarfrost",
+      "kingsTrial": "labyrinth.hoarfrost.trial",
+      "virtue": "Chastity",
+      "awakening": "labyrinth.hoarfrost.own_step",
+      "sin": "Lust",
+      "room": "The Promise Bridge"
+    },
+    {
+      "power": "volt",
+      "kingsTrial": "labyrinth.volt.trial",
+      "virtue": "Diligence",
+      "awakening": "labyrinth.volt.own_step",
+      "sin": "Sloth",
+      "room": "The Long Line"
+    },
+    {
+      "power": "aqua",
+      "kingsTrial": "labyrinth.aqua.trial",
+      "virtue": "Kindness",
+      "awakening": "labyrinth.aqua.own_step",
+      "sin": "Envy",
+      "room": "The Wounded Tide"
+    },
+    {
+      "power": "thrum",
+      "kingsTrial": "labyrinth.thrum.trial",
+      "virtue": "Charity",
+      "awakening": "labyrinth.thrum.own_step",
+      "sin": "Greed",
+      "room": "The Thirteenth Door"
+    },
+    {
+      "power": "draw",
+      "kingsTrial": "labyrinth.draw.trial",
+      "virtue": "Humility",
+      "awakening": "labyrinth.draw.own_step",
+      "sin": "Pride",
+      "room": "The Returned Moment"
+    },
+    {
+      "power": "dawnlight",
+      "kingsTrial": "labyrinth.dawnlight.trial",
+      "virtue": "Patience",
+      "awakening": "labyrinth.dawnlight.own_step",
+      "sin": "Wrath",
+      "room": "The Long Wait"
+    }
+  ],
+  "fastPath": {
+    "rule": "On a run where all seven King's Trials and all seven Awakenings are done, the final gate opens at once, whatever the act. The player can reach the end as a child (Oriid: by the seventh ending the Celestial has no chance; it has lost six lifetimes)",
+    "needs": [
+      "labyrinth.pyre.trial",
+      "labyrinth.hoarfrost.trial",
+      "labyrinth.volt.trial",
+      "labyrinth.aqua.trial",
+      "labyrinth.thrum.trial",
+      "labyrinth.draw.trial",
+      "labyrinth.dawnlight.trial",
+      "labyrinth.pyre.own_step",
+      "labyrinth.hoarfrost.own_step",
+      "labyrinth.volt.own_step",
+      "labyrinth.aqua.own_step",
+      "labyrinth.thrum.own_step",
+      "labyrinth.draw.own_step",
+      "labyrinth.dawnlight.own_step"
+    ],
+    "flag": "ngplus.fast_path",
+    "carriedOpensBoth": "A power carried at tier 5 opens both sides in one visit (personal_steps.json rule)"
+  }
+}

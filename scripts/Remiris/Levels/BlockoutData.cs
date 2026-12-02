@@ -171,6 +171,8 @@ public sealed class BlockoutData
             if (Has(r, "flags", out var fl) && fl.ValueKind == JsonValueKind.Array)
                 d.Flags.AddRange(fl.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.String).Select(x => x.GetString()));
         }
+        // an open-scale file whose Keeper is written as a round room (Dawnlight's tomb hall) gets an open Keeper site
+        if (d.Rooms.Any(x => x.Open) && d.Keeper is { Open: false } kr && kr.Radius > 0f) { kr.Open = true; kr.W = kr.L = kr.Radius * 2f; }
         var ids = new HashSet<string>();
         foreach (var b in d.Beats) if (!ids.Add(b.Id)) d.Errors.Add($"{name}: beat \"{b.Id}\" twice");
         foreach (var room in d.AllRooms)

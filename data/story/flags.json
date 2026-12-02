@@ -169,6 +169,42 @@
    "note": "co-op guest record, never on the host"
   },
   {
+   "prefix": "ws.virtue.",
+   "type": "value",
+   "setBy": "Systems/Virtues.cs",
+   "note": "ws.virtue.<power>.recent/.settled (tenths), .hits (3-day window), shrine.day, dawn.day"
+  },
+  {
+   "prefix": "ws.player.body.",
+   "type": "value",
+   "note": "rebirth and character creation body slots (data/progression/ngplus.json)"
+  },
+  {
+   "prefix": "romance.",
+   "type": "flag",
+   "note": "romance.<id>, .spark, .closed (story thread; one romance at a time)"
+  },
+  {
+   "prefix": "pq.",
+   "type": "flag",
+   "note": "pq.<companion>.<choice> (companion personal quests)"
+  },
+  {
+   "prefix": "rq.",
+   "type": "flag",
+   "note": "rq.<region>.<n>/.done and word flags (region quests)"
+  },
+  {
+   "prefix": "rf.",
+   "type": "flag",
+   "note": "Rabbit Folk (rf.read.seen ...)"
+  },
+  {
+   "prefix": "standing.",
+   "type": "flag",
+   "note": "standing.<faction>.<level> gates"
+  },
+  {
    "prefix": "ngplus.",
    "type": "flag",
    "note": "ngplus.seen.<ending>, ngplus.memory.<key> (story thread new_game_plus.json); kept across New Game+"
@@ -391,11 +427,14 @@
   {
    "name": "campaign.cassius.dead",
    "type": "flag",
-   "set_by": [],
+   "set_by": [
+    "q_main_sc_5_02"
+   ],
    "read_by": [
     "data/bosses/archon_cassius.json"
    ],
    "from": [
+    "quests",
     "data"
    ]
   },
@@ -569,8 +608,8 @@
    "set_by": [],
    "read_by": [
     "q_hunt_almoner",
-    "data/bosses/archon_cassius.json",
-    "data/bosses/hunt_almoner.json"
+    "data/bosses/hunt_almoner.json",
+    "data/bosses/archon_cassius.json"
    ],
    "from": [
     "quests",
@@ -583,8 +622,8 @@
    "set_by": [],
    "read_by": [
     "q_hunt_chandler",
-    "data/bosses/archon_cassius.json",
-    "data/bosses/hunt_chandler.json"
+    "data/bosses/hunt_chandler.json",
+    "data/bosses/archon_cassius.json"
    ],
    "from": [
     "quests",
@@ -597,8 +636,8 @@
    "set_by": [],
    "read_by": [
     "q_hunt_mender",
-    "data/bosses/archon_cassius.json",
-    "data/bosses/hunt_mender.json"
+    "data/bosses/hunt_mender.json",
+    "data/bosses/archon_cassius.json"
    ],
    "from": [
     "quests",
@@ -611,8 +650,8 @@
    "set_by": [],
    "read_by": [
     "q_hunt_reader",
-    "data/bosses/archon_cassius.json",
-    "data/bosses/hunt_reader.json"
+    "data/bosses/hunt_reader.json",
+    "data/bosses/archon_cassius.json"
    ],
    "from": [
     "quests",
@@ -625,8 +664,8 @@
    "set_by": [],
    "read_by": [
     "q_hunt_shepherd",
-    "data/bosses/archon_cassius.json",
-    "data/bosses/hunt_shepherd.json"
+    "data/bosses/hunt_shepherd.json",
+    "data/bosses/archon_cassius.json"
    ],
    "from": [
     "quests",
@@ -639,8 +678,8 @@
    "set_by": [],
    "read_by": [
     "q_hunt_vestal",
-    "data/bosses/archon_cassius.json",
-    "data/bosses/hunt_vestal.json"
+    "data/bosses/hunt_vestal.json",
+    "data/bosses/archon_cassius.json"
    ],
    "from": [
     "quests",
@@ -841,6 +880,28 @@
    ]
   },
   {
+   "name": "companion.kaelin.last_word",
+   "type": "flag",
+   "set_by": [
+    "a5c_kaelin_eve"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "companion.kaelin.loyal",
+   "type": "flag",
+   "set_by": [
+    "pq_kaelin_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
    "name": "companion.kaelin.met",
    "type": "flag",
    "set_by": [
@@ -909,6 +970,28 @@
    ]
   },
   {
+   "name": "companion.lirael.last_word",
+   "type": "flag",
+   "set_by": [
+    "a5c_lirael_eve"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "companion.lirael.loyal",
+   "type": "flag",
+   "set_by": [
+    "pq_lirael_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
    "name": "companion.lirael.met",
    "type": "flag",
    "set_by": [
@@ -945,6 +1028,28 @@
    "read_by": [
     "ep_evening"
    ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "companion.rhen.last_word",
+   "type": "flag",
+   "set_by": [
+    "a5c_rhen_eve"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "companion.rhen.loyal",
+   "type": "flag",
+   "set_by": [
+    "pq_rhen_3"
+   ],
+   "read_by": [],
    "from": [
     "quests"
    ]
@@ -992,6 +1097,28 @@
    ]
   },
   {
+   "name": "companion.saiya.last_word",
+   "type": "flag",
+   "set_by": [
+    "a5c_saiya_eve"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "companion.saiya.loyal",
+   "type": "flag",
+   "set_by": [
+    "pq_saiya_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
    "name": "companion.saiya.met",
    "type": "flag",
    "set_by": [
@@ -1012,6 +1139,7 @@
     "a3_oath_saiya"
    ],
    "read_by": [
+    "scripts/Remiris/Systems/Virtues.cs",
     "data/items/items.json",
     "data/story/ascension.json",
     "data/dialogue/a5_choice.json",
@@ -1019,7 +1147,19 @@
    ],
    "from": [
     "quests",
+    "code",
     "data"
+   ]
+  },
+  {
+   "name": "companion.wade.loyal",
+   "type": "flag",
+   "set_by": [
+    "pq_wade_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
    ]
   },
   {
@@ -1524,6 +1664,21 @@
    ]
   },
   {
+   "name": "dawn.sacrificed",
+   "type": "flag",
+   "set_by": [
+    "a5_shadow_lamp",
+    "shadow_lamp"
+   ],
+   "read_by": [
+    "Systems/Virtues.cs"
+   ],
+   "from": [
+    "quests",
+    "systems"
+   ]
+  },
+  {
    "name": "district.hold_started",
    "type": "flag",
    "set_by": [
@@ -1583,11 +1738,16 @@
    "name": "ending.best_ready",
    "type": "flag",
    "set_by": [
-    "scripts/Remiris/Story/Campaign.cs"
+    "scripts/Remiris/Story/Campaign.cs",
+    "Systems/Virtues.cs",
+    "Story/Campaign.cs"
    ],
-   "read_by": [],
+   "read_by": [
+    "Systems/Virtues.cs"
+   ],
    "from": [
-    "code"
+    "code",
+    "systems"
    ]
   },
   {
@@ -2512,11 +2672,19 @@
    "name": "heart.evil_run",
    "type": "flag",
    "set_by": [
-    "scripts/Remiris/Story/Campaign.cs"
+    "scripts/Remiris/Story/Campaign.cs",
+    "Systems/Virtues.cs",
+    "Story/Campaign.cs"
    ],
-   "read_by": [],
+   "read_by": [
+    "a5_shadow_lamp",
+    "a5c_rhen_eve",
+    "Systems/Virtues.cs"
+   ],
    "from": [
-    "code"
+    "quests",
+    "code",
+    "systems"
    ]
   },
   {
@@ -2537,6 +2705,94 @@
    "type": "flag",
    "set_by": [
     "a1_frost_bottom"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "home.owned.crowns_quarry_cottage.quarry_village",
+   "type": "flag",
+   "set_by": [
+    "hm_crowns_quarry_cottage"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "home.owned.estate.crown_terraces",
+   "type": "flag",
+   "set_by": [
+    "hm_estate"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "home.owned.groves_warden_lodge.warden_village",
+   "type": "flag",
+   "set_by": [
+    "hm_groves_warden_lodge"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "home.owned.ice_cutters_hut.cutters_hamlet",
+   "type": "flag",
+   "set_by": [
+    "hm_ice_cutters_hut"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "home.owned.outskirts_city_house.outskirts_city",
+   "type": "flag",
+   "set_by": [
+    "hm_outskirts_city_house"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "home.owned.reach_clan_tent.windborne_camp",
+   "type": "flag",
+   "set_by": [
+    "hm_reach_clan_tent"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "home.owned.shallows_stilt_house.reefborn_village",
+   "type": "flag",
+   "set_by": [
+    "hm_shallows_stilt_house"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "home.owned.veil_canopy_room.canopy_village",
+   "type": "flag",
+   "set_by": [
+    "hm_veil_canopy_room"
    ],
    "read_by": [],
    "from": [
@@ -2804,6 +3060,17 @@
    ]
   },
   {
+   "name": "item.grove_seed",
+   "type": "flag",
+   "set_by": [
+    "a5c_lirael_eve"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
    "name": "kaelin.shard_cut",
    "type": "flag",
    "set_by": [
@@ -2920,6 +3187,7 @@
    "read_by": [
     "q_own_aqua",
     "data/labyrinths/labyrinths.json",
+    "data/progression/ngplus.json",
     "data/story/ascension.json"
    ],
    "from": [
@@ -2938,6 +3206,7 @@
     "q_own_aqua",
     "q_trial_aqua",
     "data/labyrinths/labyrinths.json",
+    "data/progression/ngplus.json",
     "data/story/ascension.json"
    ],
    "from": [
@@ -3031,6 +3300,7 @@
    "read_by": [
     "q_own_dawnlight",
     "data/labyrinths/labyrinths.json",
+    "data/progression/ngplus.json",
     "data/story/ascension.json"
    ],
    "from": [
@@ -3049,6 +3319,7 @@
     "q_own_dawnlight",
     "q_trial_dawnlight",
     "data/labyrinths/labyrinths.json",
+    "data/progression/ngplus.json",
     "data/story/ascension.json"
    ],
    "from": [
@@ -3154,6 +3425,7 @@
    "read_by": [
     "q_own_draw",
     "data/labyrinths/labyrinths.json",
+    "data/progression/ngplus.json",
     "data/story/ascension.json"
    ],
    "from": [
@@ -3172,6 +3444,7 @@
     "q_own_draw",
     "q_trial_draw",
     "data/labyrinths/labyrinths.json",
+    "data/progression/ngplus.json",
     "data/story/ascension.json"
    ],
    "from": [
@@ -3272,6 +3545,7 @@
    "read_by": [
     "q_own_hoarfrost",
     "data/labyrinths/labyrinths.json",
+    "data/progression/ngplus.json",
     "data/story/ascension.json"
    ],
    "from": [
@@ -3290,6 +3564,7 @@
     "q_own_hoarfrost",
     "q_trial_hoarfrost",
     "data/labyrinths/labyrinths.json",
+    "data/progression/ngplus.json",
     "data/story/ascension.json"
    ],
    "from": [
@@ -3391,6 +3666,7 @@
    "read_by": [
     "q_own_pyre",
     "data/labyrinths/labyrinths.json",
+    "data/progression/ngplus.json",
     "data/story/ascension.json"
    ],
    "from": [
@@ -3409,6 +3685,7 @@
     "q_own_pyre",
     "q_trial_pyre",
     "data/labyrinths/labyrinths.json",
+    "data/progression/ngplus.json",
     "data/story/ascension.json"
    ],
    "from": [
@@ -3502,6 +3779,7 @@
    "read_by": [
     "q_own_thrum",
     "data/labyrinths/labyrinths.json",
+    "data/progression/ngplus.json",
     "data/story/ascension.json"
    ],
    "from": [
@@ -3520,6 +3798,7 @@
     "q_own_thrum",
     "q_trial_thrum",
     "data/labyrinths/labyrinths.json",
+    "data/progression/ngplus.json",
     "data/story/ascension.json"
    ],
    "from": [
@@ -3624,6 +3903,7 @@
    "read_by": [
     "q_own_volt",
     "data/labyrinths/labyrinths.json",
+    "data/progression/ngplus.json",
     "data/story/ascension.json"
    ],
    "from": [
@@ -3642,6 +3922,7 @@
     "q_own_volt",
     "q_trial_volt",
     "data/labyrinths/labyrinths.json",
+    "data/progression/ngplus.json",
     "data/story/ascension.json"
    ],
    "from": [
@@ -3753,6 +4034,15 @@
    ]
   },
   {
+   "name": "ngplus.fast_path",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [],
+   "from": [
+    "systems"
+   ]
+  },
+  {
    "name": "origin.goal_parents",
    "type": "flag",
    "set_by": [
@@ -3813,7 +4103,9 @@
    "set_by": [
     "q_lab_aqua"
    ],
-   "read_by": [],
+   "read_by": [
+    "rq_sea_5"
+   ],
    "from": [
     "quests"
    ]
@@ -3822,6 +4114,7 @@
    "name": "power.dawnlight",
    "type": "flag",
    "set_by": [
+    "a5_shadow_lamp",
     "q_lab_dawnlight"
    ],
    "read_by": [],
@@ -3863,12 +4156,29 @@
    ]
   },
   {
+   "name": "power.shadow",
+   "type": "flag",
+   "set_by": [
+    "a5_shadow_lamp",
+    "shadow_lamp"
+   ],
+   "read_by": [
+    "Systems/Virtues.cs"
+   ],
+   "from": [
+    "quests",
+    "systems"
+   ]
+  },
+  {
    "name": "power.thrum",
    "type": "flag",
    "set_by": [
     "q_lab_thrum"
    ],
-   "read_by": [],
+   "read_by": [
+    "rq_peaks_anchor"
+   ],
    "from": [
     "quests"
    ]
@@ -3878,6 +4188,127 @@
    "type": "flag",
    "set_by": [
     "q_lab_volt"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "pq.kaelin.faced",
+   "type": "flag",
+   "set_by": [
+    "pq_kaelin_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "pq.kaelin.kept",
+   "type": "flag",
+   "set_by": [
+    "pq_kaelin_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "pq.lirael.asked",
+   "type": "flag",
+   "set_by": [
+    "pq_lirael_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "pq.lirael.season",
+   "type": "flag",
+   "set_by": [
+    "pq_lirael_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "pq.rhen.leave",
+   "type": "flag",
+   "set_by": [
+    "pq_rhen_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "pq.rhen.pole",
+   "type": "flag",
+   "set_by": [
+    "pq_rhen_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "pq.saiya.guard",
+   "type": "flag",
+   "set_by": [
+    "pq_saiya_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "pq.saiya.hers",
+   "type": "flag",
+   "set_by": [
+    "pq_saiya_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "pq.saiya.name",
+   "type": "flag",
+   "set_by": [
+    "pq_saiya_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "pq.wade.show",
+   "type": "flag",
+   "set_by": [
+    "pq_wade_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "pq.wade.stair",
+   "type": "flag",
+   "set_by": [
+    "pq_wade_3"
    ],
    "read_by": [],
    "from": [
@@ -4611,6 +5042,17 @@
    ]
   },
   {
+   "name": "quest.house_buyback.on",
+   "type": "flag",
+   "set_by": [
+    "hm_seized"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
    "name": "quest.hunt_almoner.done",
    "type": "flag",
    "set_by": [
@@ -5163,9 +5605,7 @@
    "set_by": [
     "q_main_sc_5_04"
    ],
-   "read_by": [
-    "q_main_sc_5_04"
-   ],
+   "read_by": [],
    "from": [
     "quests"
    ]
@@ -5410,58 +5850,12 @@
    ]
   },
   {
-   "name": "quest.rq_crowns_2.done",
-   "type": "flag",
-   "set_by": [],
-   "read_by": [
-    "q_region_crowns"
-   ],
-   "from": [
-    "quests"
-   ]
-  },
-  {
-   "name": "quest.rq_crowns_3.done",
-   "type": "flag",
-   "set_by": [],
-   "read_by": [
-    "q_region_crowns"
-   ],
-   "from": [
-    "quests"
-   ]
-  },
-  {
-   "name": "quest.rq_crowns_4.done",
-   "type": "flag",
-   "set_by": [],
-   "read_by": [
-    "q_region_crowns"
-   ],
-   "from": [
-    "quests"
-   ]
-  },
-  {
-   "name": "quest.rq_crowns_5.done",
-   "type": "flag",
-   "set_by": [],
-   "read_by": [
-    "q_region_crowns"
-   ],
-   "from": [
-    "quests"
-   ]
-  },
-  {
    "name": "quest.rq_crowns_kids.done",
    "type": "flag",
    "set_by": [
     "q_rq_crowns_kids"
    ],
-   "read_by": [
-    "q_rq_crowns_kids"
-   ],
+   "read_by": [],
    "from": [
     "quests"
    ]
@@ -5472,53 +5866,7 @@
    "set_by": [
     "q_rq_crowns_quarry"
    ],
-   "read_by": [
-    "q_rq_crowns_quarry"
-   ],
-   "from": [
-    "quests"
-   ]
-  },
-  {
-   "name": "quest.rq_groves_2.done",
-   "type": "flag",
-   "set_by": [],
-   "read_by": [
-    "q_region_groves"
-   ],
-   "from": [
-    "quests"
-   ]
-  },
-  {
-   "name": "quest.rq_groves_3.done",
-   "type": "flag",
-   "set_by": [],
-   "read_by": [
-    "q_region_groves"
-   ],
-   "from": [
-    "quests"
-   ]
-  },
-  {
-   "name": "quest.rq_groves_4.done",
-   "type": "flag",
-   "set_by": [],
-   "read_by": [
-    "q_region_groves"
-   ],
-   "from": [
-    "quests"
-   ]
-  },
-  {
-   "name": "quest.rq_groves_5.done",
-   "type": "flag",
-   "set_by": [],
-   "read_by": [
-    "q_region_groves"
-   ],
+   "read_by": [],
    "from": [
     "quests"
    ]
@@ -5529,9 +5877,7 @@
    "set_by": [
     "q_rq_groves_blight"
    ],
-   "read_by": [
-    "q_rq_groves_blight"
-   ],
+   "read_by": [],
    "from": [
     "quests"
    ]
@@ -5542,42 +5888,7 @@
    "set_by": [
     "q_rq_groves_lost"
    ],
-   "read_by": [
-    "q_rq_groves_lost"
-   ],
-   "from": [
-    "quests"
-   ]
-  },
-  {
-   "name": "quest.rq_ice_2.done",
-   "type": "flag",
-   "set_by": [],
-   "read_by": [
-    "q_region_ice"
-   ],
-   "from": [
-    "quests"
-   ]
-  },
-  {
-   "name": "quest.rq_ice_3.done",
-   "type": "flag",
-   "set_by": [],
-   "read_by": [
-    "q_region_ice"
-   ],
-   "from": [
-    "quests"
-   ]
-  },
-  {
-   "name": "quest.rq_ice_4.done",
-   "type": "flag",
-   "set_by": [],
-   "read_by": [
-    "q_region_ice"
-   ],
+   "read_by": [],
    "from": [
     "quests"
    ]
@@ -5588,9 +5899,7 @@
    "set_by": [
     "q_rq_ice_springs"
    ],
-   "read_by": [
-    "q_rq_ice_springs"
-   ],
+   "read_by": [],
    "from": [
     "quests"
    ]
@@ -5601,9 +5910,7 @@
    "set_by": [
     "q_rq_ice_statue"
    ],
-   "read_by": [
-    "q_rq_ice_statue"
-   ],
+   "read_by": [],
    "from": [
     "quests"
    ]
@@ -5615,8 +5922,7 @@
     "q_rq_peaks_anchor"
    ],
    "read_by": [
-    "q_rf_earn",
-    "q_rq_peaks_anchor"
+    "q_rf_earn"
    ],
    "from": [
     "quests"
@@ -5634,69 +5940,12 @@
    ]
   },
   {
-   "name": "quest.rq_reach_2.done",
-   "type": "flag",
-   "set_by": [],
-   "read_by": [
-    "q_region_reach"
-   ],
-   "from": [
-    "quests"
-   ]
-  },
-  {
-   "name": "quest.rq_reach_3.done",
-   "type": "flag",
-   "set_by": [],
-   "read_by": [
-    "q_region_reach"
-   ],
-   "from": [
-    "quests"
-   ]
-  },
-  {
-   "name": "quest.rq_reach_4.done",
-   "type": "flag",
-   "set_by": [],
-   "read_by": [
-    "q_region_reach"
-   ],
-   "from": [
-    "quests"
-   ]
-  },
-  {
-   "name": "quest.rq_reach_5.done",
-   "type": "flag",
-   "set_by": [],
-   "read_by": [
-    "q_region_reach"
-   ],
-   "from": [
-    "quests"
-   ]
-  },
-  {
-   "name": "quest.rq_reach_6.done",
-   "type": "flag",
-   "set_by": [],
-   "read_by": [
-    "q_region_reach"
-   ],
-   "from": [
-    "quests"
-   ]
-  },
-  {
    "name": "quest.rq_reach_birds.done",
    "type": "flag",
    "set_by": [
     "q_rq_reach_birds"
    ],
-   "read_by": [
-    "q_rq_reach_birds"
-   ],
+   "read_by": [],
    "from": [
     "quests"
    ]
@@ -5804,28 +6053,6 @@
    ]
   },
   {
-   "name": "quest.rq_sea_2.done",
-   "type": "flag",
-   "set_by": [],
-   "read_by": [
-    "q_region_sea"
-   ],
-   "from": [
-    "quests"
-   ]
-  },
-  {
-   "name": "quest.rq_sea_3.done",
-   "type": "flag",
-   "set_by": [],
-   "read_by": [
-    "q_region_sea"
-   ],
-   "from": [
-    "quests"
-   ]
-  },
-  {
    "name": "quest.rq_sea_4.done",
    "type": "flag",
    "set_by": [],
@@ -5837,25 +6064,12 @@
    ]
   },
   {
-   "name": "quest.rq_sea_5.done",
-   "type": "flag",
-   "set_by": [],
-   "read_by": [
-    "q_region_sea"
-   ],
-   "from": [
-    "quests"
-   ]
-  },
-  {
    "name": "quest.rq_sea_koi.done",
    "type": "flag",
    "set_by": [
     "q_rq_sea_koi"
    ],
-   "read_by": [
-    "q_rq_sea_koi"
-   ],
+   "read_by": [],
    "from": [
     "quests"
    ]
@@ -5866,53 +6080,7 @@
    "set_by": [
     "q_rq_sea_whale"
    ],
-   "read_by": [
-    "q_rq_sea_whale"
-   ],
-   "from": [
-    "quests"
-   ]
-  },
-  {
-   "name": "quest.rq_veil_2.done",
-   "type": "flag",
-   "set_by": [],
-   "read_by": [
-    "q_region_veil"
-   ],
-   "from": [
-    "quests"
-   ]
-  },
-  {
-   "name": "quest.rq_veil_3.done",
-   "type": "flag",
-   "set_by": [],
-   "read_by": [
-    "q_region_veil"
-   ],
-   "from": [
-    "quests"
-   ]
-  },
-  {
-   "name": "quest.rq_veil_4.done",
-   "type": "flag",
-   "set_by": [],
-   "read_by": [
-    "q_region_veil"
-   ],
-   "from": [
-    "quests"
-   ]
-  },
-  {
-   "name": "quest.rq_veil_5.done",
-   "type": "flag",
-   "set_by": [],
-   "read_by": [
-    "q_region_veil"
-   ],
+   "read_by": [],
    "from": [
     "quests"
    ]
@@ -5923,9 +6091,7 @@
    "set_by": [
     "q_rq_veil_seed"
    ],
-   "read_by": [
-    "q_rq_veil_seed"
-   ],
+   "read_by": [],
    "from": [
     "quests"
    ]
@@ -5936,9 +6102,7 @@
    "set_by": [
     "q_rq_veil_stone"
    ],
-   "read_by": [
-    "q_rq_veil_stone"
-   ],
+   "read_by": [],
    "from": [
     "quests"
    ]
@@ -6986,6 +7150,235 @@
    ]
   },
   {
+   "name": "romance.kaelin",
+   "type": "flag",
+   "set_by": [
+    "rm_kaelin_commit",
+    "rm_lirael_commit",
+    "rm_rhen_commit",
+    "rm_saiya_commit",
+    "rm_wade_commit"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "romance.kaelin.closed",
+   "type": "flag",
+   "set_by": [
+    "rm_kaelin_commit"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "romance.kaelin.spark",
+   "type": "flag",
+   "set_by": [
+    "rm_kaelin_spark"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "romance.lirael",
+   "type": "flag",
+   "set_by": [
+    "rm_kaelin_commit",
+    "rm_lirael_commit",
+    "rm_rhen_commit",
+    "rm_saiya_commit",
+    "rm_wade_commit"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "romance.lirael.closed",
+   "type": "flag",
+   "set_by": [
+    "rm_lirael_commit"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "romance.lirael.spark",
+   "type": "flag",
+   "set_by": [
+    "rm_lirael_spark"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "romance.rhen",
+   "type": "flag",
+   "set_by": [
+    "rm_kaelin_commit",
+    "rm_lirael_commit",
+    "rm_rhen_commit",
+    "rm_saiya_commit",
+    "rm_wade_commit"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "romance.rhen.closed",
+   "type": "flag",
+   "set_by": [
+    "rm_rhen_commit"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "romance.rhen.spark",
+   "type": "flag",
+   "set_by": [
+    "rm_rhen_spark"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "romance.saiya",
+   "type": "flag",
+   "set_by": [
+    "rm_kaelin_commit",
+    "rm_lirael_commit",
+    "rm_rhen_commit",
+    "rm_saiya_commit",
+    "rm_wade_commit"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "romance.saiya.closed",
+   "type": "flag",
+   "set_by": [
+    "rm_saiya_commit"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "romance.saiya.spark",
+   "type": "flag",
+   "set_by": [
+    "rm_saiya_spark"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "romance.wade",
+   "type": "flag",
+   "set_by": [
+    "rm_kaelin_commit",
+    "rm_lirael_commit",
+    "rm_rhen_commit",
+    "rm_saiya_commit",
+    "rm_wade_commit"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "romance.wade.closed",
+   "type": "flag",
+   "set_by": [
+    "rm_wade_commit"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "romance.wade.spark",
+   "type": "flag",
+   "set_by": [
+    "rm_wade_spark"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rq.crowns.3",
+   "type": "flag",
+   "set_by": [
+    "rq_crowns_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rq.crowns.kids",
+   "type": "flag",
+   "set_by": [
+    "rq_crowns_kids"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rq.crowns.lamp_followed",
+   "type": "flag",
+   "set_by": [
+    "rq_crowns_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rq.crowns.lamp_out",
+   "type": "flag",
+   "set_by": [
+    "rq_crowns_3"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
    "name": "rq.crowns.on",
    "type": "flag",
    "set_by": [
@@ -6997,10 +7390,54 @@
    ]
   },
   {
+   "name": "rq.groves.4",
+   "type": "flag",
+   "set_by": [
+    "rq_groves_4"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rq.groves.lost",
+   "type": "flag",
+   "set_by": [
+    "rq_groves_lost"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
    "name": "rq.groves.on",
    "type": "flag",
    "set_by": [
     "rq_groves_1"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rq.groves.thieves_followed",
+   "type": "flag",
+   "set_by": [
+    "rq_groves_4"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rq.groves.thieves_off",
+   "type": "flag",
+   "set_by": [
+    "rq_groves_4"
    ],
    "read_by": [],
    "from": [
@@ -7030,6 +7467,50 @@
    ]
   },
   {
+   "name": "rq.peaks.anchor",
+   "type": "flag",
+   "set_by": [
+    "rq_peaks_anchor"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rq.reach.5",
+   "type": "flag",
+   "set_by": [
+    "rq_reach_5"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rq.reach.bull_calmed",
+   "type": "flag",
+   "set_by": [
+    "rq_reach_5"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rq.reach.bull_down",
+   "type": "flag",
+   "set_by": [
+    "rq_reach_5"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
    "name": "rq.reach.on",
    "type": "flag",
    "set_by": [
@@ -7045,6 +7526,39 @@
    "type": "flag",
    "set_by": [
     "rq_sea_4"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rq.sea.5",
+   "type": "flag",
+   "set_by": [
+    "rq_sea_5"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rq.sea.drake_clean",
+   "type": "flag",
+   "set_by": [
+    "rq_sea_5"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
+   "name": "rq.sea.drake_off",
+   "type": "flag",
+   "set_by": [
+    "rq_sea_5"
    ],
    "read_by": [],
    "from": [
@@ -7071,6 +7585,17 @@
    "read_by": [],
    "from": [
     "quests"
+   ]
+  },
+  {
+   "name": "saiya.mastered",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "scripts/Remiris/Systems/Virtues.cs"
+   ],
+   "from": [
+    "code"
    ]
   },
   {
@@ -7542,6 +8067,18 @@
    ]
   },
   {
+   "name": "standing.house.trusted",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "hm_estate",
+    "quests"
+   ],
+   "from": [
+    "quests"
+   ]
+  },
+  {
    "name": "thrum.gift_given",
    "type": "flag",
    "set_by": [
@@ -7640,7 +8177,10 @@
    "name": "tut.shop.done",
    "type": "flag",
    "set_by": [
-    "a1_job_brin_pay"
+    "a1_job_brin_pay",
+    "a1_job_pell_pay",
+    "a1_job_rook_pay",
+    "a1_job_tovik_pay"
    ],
    "read_by": [],
    "from": [
@@ -7820,6 +8360,17 @@
    ]
   },
   {
+   "name": "ws.clock.minutes",
+   "type": "value",
+   "set_by": [
+    "scripts/Remiris/Systems/Virtues.cs"
+   ],
+   "read_by": [],
+   "from": [
+    "code"
+   ]
+  },
+  {
    "name": "ws.days",
    "type": "value",
    "set_by": [],
@@ -7829,6 +8380,17 @@
    ],
    "kind": "int",
    "default": "0"
+  },
+  {
+   "name": "ws.debt.house",
+   "type": "value",
+   "set_by": [
+    "hm_estate"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
   },
   {
    "name": "ws.district.citadel_spine.state",
@@ -7911,13 +8473,20 @@
    "name": "ws.ending",
    "type": "value",
    "set_by": [
-    "data/endings/ending_places.json"
+    "Story/EndingPlaces.cs"
    ],
-   "read_by": [
-    "data/tests/routes"
-   ],
+   "read_by": [],
    "from": [
-    "endings"
+    "systems"
+   ],
+   "values": [
+    "best",
+    "good",
+    "temp",
+    "redemption",
+    "iron",
+    "damnation",
+    "unmaking"
    ]
   },
   {
@@ -10044,12 +10613,17 @@
   {
    "name": "ws.ramiris.shape",
    "type": "value",
-   "set_by": [
-    "data/endings/ending_places.json"
-   ],
+   "set_by": [],
    "read_by": [],
    "from": [
-    "endings"
+    "systems"
+   ],
+   "values": [
+    "saiya",
+    "kaelin",
+    "lirael",
+    "player",
+    "default"
    ]
   },
   {
@@ -10108,18 +10682,11 @@
   {
    "name": "ws.rf.warren",
    "type": "value",
-   "set_by": [
-    "rf_read_absolute_evil",
-    "rf_reckoning"
-   ],
+   "set_by": [],
    "read_by": [
-    "q_rf_reckoning",
-    "q_rf_smuggle",
-    "q_rf_sneak",
     "data/home/property.json"
    ],
    "from": [
-    "quests",
     "data",
     "systems"
    ],
@@ -10135,13 +10702,20 @@
   {
    "name": "ws.rf_state",
    "type": "value",
-   "set_by": [],
+   "set_by": [
+    "rf_read_absolute_evil",
+    "rf_reckoning"
+   ],
    "read_by": [
+    "q_rf_reckoning",
+    "q_rf_smuggle",
+    "q_rf_sneak",
     "data/home/shelter.json",
     "data/dialogue/a2_listening_well.json",
     "data/dialogue/a3_warrenkin.json"
    ],
    "from": [
+    "quests",
     "data",
     "systems"
    ],
@@ -10168,13 +10742,11 @@
    "name": "ws.seal.vessel",
    "type": "value",
    "set_by": [
-    "data/endings/ending_places.json"
+    "Story/EndingPlaces.cs"
    ],
-   "read_by": [
-    "data/tests/routes"
-   ],
+   "read_by": [],
    "from": [
-    "endings"
+    "systems"
    ]
   },
   {

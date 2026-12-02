@@ -117,7 +117,44 @@
           "labyrinth.draw.own_step"
         ],
         "fieldGrammarPct": 100,
-        "virtues": "PENDING Oriid card (seventh pair answered: pride/humility is the First King's; seven meters open). Until then the seven own steps stand for the seven virtues"
+        "virtues": "Answered: each labyrinth's King's Trial is its virtue side and its own step is the Awakening, anti-virtue side [Oriid Direct - 16:38 - 12/02/2026]. The seven virtue meters are read by the director, not the Awakening",
+        "ownStepSides": [
+          {
+            "flag": "labyrinth.pyre.own_step",
+            "sin": "Gluttony",
+            "room": "The Kept Room"
+          },
+          {
+            "flag": "labyrinth.hoarfrost.own_step",
+            "sin": "Lust",
+            "room": "The Promise Bridge"
+          },
+          {
+            "flag": "labyrinth.volt.own_step",
+            "sin": "Sloth",
+            "room": "The Long Line"
+          },
+          {
+            "flag": "labyrinth.aqua.own_step",
+            "sin": "Envy",
+            "room": "The Wounded Tide"
+          },
+          {
+            "flag": "labyrinth.thrum.own_step",
+            "sin": "Greed",
+            "room": "The Thirteenth Door"
+          },
+          {
+            "flag": "labyrinth.draw.own_step",
+            "sin": "Pride",
+            "room": "The Returned Moment"
+          },
+          {
+            "flag": "labyrinth.dawnlight.own_step",
+            "sin": "Wrath",
+            "room": "The Long Wait"
+          }
+        ]
       },
       "sceneSeconds": 20,
       "missingSeedHint": "echo_first_king"

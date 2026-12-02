@@ -26,7 +26,8 @@ namespace Remiris.Levels;
 ///   past on a fixed path.
 /// - lamp_row: ten south lamps go out one by one as the player enters; the north side stays lit. Darkness is real:
 ///   the course feeds the game's Perception.LightLevelAt while it is loaded. Two Thralls walk the lit side.
-/// - bell_alley: a 2 m alley, the bell on the far wall; a rock on it calls the Thrall at the mouth (WorldNoise "bell").
+/// - bell_alley: a 2 m alley; the bell in a side niche on the lamp row (x=103, z=-3, story ruling); a rock on it walks
+///   the Thrall at the alley mouth out and away from the route (WorldNoise "bell").
 /// - grab_corner: the blind corner; one Thrall waits behind it and ScriptedGrab is raised for the built grab assist.
 /// - the_spare: the pinned runner; hold Use 2 s on the frame (lift), Use on the satchel (take), or walk on (past).
 ///   Sets WorldState "heart.major.01" and StoryFlags fest.spare.&lt;choice&gt;.
@@ -326,7 +327,10 @@ public partial class FestivalCourse : Node3D
         Span(geo, "BellAlleyWallE", 96f, 96.3f, -26f, -5f, 0f, 4f, Wall);
         Span(geo, "BellAlleyEnd", 93.7f, 96.3f, -31.8f, -31.5f, 0f, 4f, Wall);
         Span(geo, "CornerBlock", 96.3f, 99f, -26f, -25.7f, 0f, 4f, Wall);   // the corner the camera cannot see round
-        Bell("alley_bell", "bell_alley", 95f, -31.2f, 2.2f);
+        // story thread ruling (12/02/2026): the bell is in a side niche on the lamp row, 8 m past the alley mouth, off the
+        // player's line; ringing it walks the Thrall out of the alley and away from the route
+        Span(geo, "BellNiche", 102f, 104f, -5.6f, -5.3f, 0f, 3.2f, Wall);
+        Bell("alley_bell", "bell_alley", 103f, -3f, 2.2f);
         Piece("grab_corner", "scripted_grab", F(97.5f, -29f), "grab_corner");
     }
 

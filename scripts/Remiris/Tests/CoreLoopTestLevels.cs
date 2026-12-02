@@ -5,6 +5,7 @@ using Remiris.AI;
 using Remiris.Core;
 using Remiris.Levels;
 using Remiris.Story;
+using Remiris.Shared;
 using Remiris.World;
 
 namespace Remiris.Tests;
@@ -252,6 +253,8 @@ public partial class CoreLoopTest
             lv.QueueFree();
             await Frames(2);
         }
+        report += await OpenKitTests(origin);
+        ok &= _openKitsOk;
         Check(ok, "levels (open scale): Volt, Aqua and Thrum build as one pocket world each: open ground at least the file's size, a pad at every site's height and the Keeper's, site events, the charge arch opening on its state, ringed switches, sludge segments, the Aqua tide and Thrum's asking doors",
             report, "levels");
 
@@ -277,6 +280,127 @@ public partial class CoreLoopTest
             mp.QueueFree();
             await Frames(2);
         }
+    }
+
+    bool _openKitsOk;
+
+    /// <summary>The open sites' puzzle pieces, through Hit (a cast landing) and Step, with the player's feet set by hand.</summary>
+    async Task<string> OpenKitTests(Vector3 origin)
+    {
+        string rep = "";
+        StoryFlags.ClearPrefix("power."); StoryFlags.ClearPrefix("labyrinth.");
+        // ---- Volt
+        var v = Blockout.Build(this, "volt", origin, null, spawnFoes: false);
+        await Frames(3);
+        var vk = (VoltKit)v.Kit;
+        Vector3 Obj(Blockout b, string id) { var r = b.Data.AllRooms.First(x => x.Objects.Any(o => o.Id == id)); return b.World(r, r.Objects.First(o => o.Id == id).Pos); }
+        vk.Feet = Obj(v, "v1_pylon") + Vector3.Back; vk.Step(0.1f);
+        bool vSource = StoryFlags.Has("power.volt");
+        vk.Hit(Polarity.Electrostatic, Obj(v, "v1_pylon")); vk.Step(0.1f);
+        bool arch = v.Doors["v1_arch"].Open;
+        vk.Feet = Obj(v, "v2_wire"); vk.Hit(Polarity.Electrostatic, Obj(v, "v2_wire")); vk.Step(1.2f);
+        bool stops = !vk.WireLive;
+        vk.Feet = Obj(v, "v2_break"); vk.Hit(Polarity.Kinetic, Obj(v, "v2_break")); vk.Step(1.2f);
+        bool ice = vk.IceFails == 1 && !vk.WireLive;
+        vk.Hit(Polarity.Electrostatic, Obj(v, "v2_wire") + (Obj(v, "v2_break") - Obj(v, "v2_wire")) * 0.0f); vk.Hit(Polarity.Electrostatic, Obj(v, "v2_break")); vk.Step(0.5f); vk.Step(0.6f);
+        bool wire = vk.WireLive && v.States.Contains("v2_switch.closed");
+        vk.Throw(2);
+        bool wrong = vk.BoardResets == 1 && vk.Board.All(b => !b);
+        foreach (var k in vk.Order) vk.Throw(k);
+        bool board = v.States.Contains("v3_board.done");
+        vk.Feet = v.World(v.Data.RoomById("volt_r5"), Vector3.Zero); v.Track(vk.Feet.Value + Vector3.Up, 0.1f);
+        for (int i = 0; i < 40 && !v.States.Contains("v5_switches.done"); i++) vk.Step(0.5f);
+        bool ridge = v.States.Contains("v5_switches.done");
+        // the circuit: hold break 0 with Volt for 4 s, leave break 1 early (drops), then Aqua's wet bridge carries it
+        var r6 = v.Data.RoomById("volt_r6");
+        var breaks = vk.Pieces.Where(p => p.Kind == "circuit_break").Select(p => p.At).ToList();
+        vk.Feet = breaks[0];
+        for (int i = 0; i < 10 && vk.CircuitAt == 0; i++) { vk.Hit(Polarity.Electrostatic, breaks[0]); vk.Step(0.5f); }
+        bool held = vk.CircuitAt == 1;
+        vk.Feet = breaks[1]; vk.Hit(Polarity.Electrostatic, breaks[1]); vk.Step(0.5f); vk.Feet = v.World(r6, Vector3.Zero); vk.Step(1f);
+        bool drop = vk.CircuitDrops == 1 && vk.CircuitAt == 0;
+        for (int b = 0; b < 3; b++) { vk.Hit(Polarity.Aqua, breaks[b]); for (int i = 0; i < 10 && vk.CircuitAt == b; i++) vk.Step(0.5f); }
+        bool circuit = v.States.Contains("v6_circuit.done");
+        bool vOk = vSource && arch && stops && ice && wire && wrong && board && ridge && held && drop && circuit;
+        rep += $"VOLT source={vSource} arch={arch} wire={stops}/{ice}/{wire} board={wrong}/{board} ridge={ridge} circuit={held}/{drop}/{circuit}; ";
+        v.QueueFree(); await Frames(2);
+        // ---- Aqua
+        var a = Blockout.Build(this, "aqua", origin, null, spawnFoes: false);
+        await Frames(3);
+        var ak = (AquaKit)a.Kit;
+        ak.Feet = Obj(a, "a1_crab"); ak.Step(0.1f);
+        ak.Hit(Polarity.Aqua, Obj(a, "a1_crab"));
+        bool crab = StoryFlags.Has("power.aqua") && ak.CrabHealed && a.States.Contains("a1_crab.healed");
+        bool lever0 = !ak.PullLever();
+        var r2 = a.Data.RoomById("aqua_r2");
+        ak.Hit(Polarity.Aqua, a.World(r2, new Vector3(-10, 0, 0))); bool lowered = ak.Halls == AquaKit.HallStep.Lowered;
+        bool lever = ak.PullLever();
+        ak.Hit(Polarity.Aqua, a.World(r2, new Vector3(-10, 0, 0)));
+        bool halls = ak.Halls == AquaKit.HallStep.Raised && a.States.Contains("a2_halls.done");
+        ak.Hit(Polarity.Thermal, Obj(a, "a3_face")); ak.Step(0.1f);
+        bool hitNothing = ak.FaceHeal == 0f;
+        for (int i = 0; i < 4; i++) ak.Hit(Polarity.Aqua, Obj(a, "a3_face"));
+        ak.Step(0.1f);
+        bool face = a.States.Contains("a3_face.healed");
+        var segs = ak.Pieces.Where(p => p.Kind == "sludge_block").ToList();
+        foreach (var s in segs) for (int i = 0; i < 3; i++) ak.Hit(Polarity.Aqua, s.At);
+        ak.Step(0.1f);
+        bool sludge = segs.Count == 6 && a.States.Contains("a4_sludge.clean");
+        ak.Feet = Obj(a, "a5_count") + Vector3.Back * 2f; a.Track(ak.Feet.Value + Vector3.Up, 0.1f); ak.Step(0.1f);
+        bool count2 = ak.Wounded == 2 && !a.Doors["a5_count"].Open;
+        ak.Settle(0, healed: false); ak.Settle(1, healed: false);
+        bool count = ak.Wounded == 0 && a.Doors["a5_count"].Open;
+        var wave = a.World(a.Data.RoomById("aqua_r6"), Vector3.Zero);
+        ak.Hit(Polarity.Kinetic, wave); ak.Step(0.1f);
+        bool frozen = ak.WaveOpen > 5f && ak.WaveHow == "frozen";
+        ak.Step(7f); bool shut = ak.WaveOpen <= 0f;
+        ak.Hit(Polarity.Aqua, wave); ak.Hit(Polarity.Kinetic, wave); ak.Step(0.1f);
+        bool archW = ak.WaveHow == "arch" && ak.WaveOpen > 19f;
+        ak.TideT = LevelTuning.TideSeconds * 0.5f - 0.1f; ak.Step(0.1f);
+        float high = ak.TideLevel; ak.Step(LevelTuning.TideSeconds * 0.5f);
+        bool tide = Mathf.Abs(high - LevelTuning.TideHigh) < 0.02f && Mathf.Abs(ak.TideLevel - LevelTuning.TideLow) < 0.02f && a.Markers["tide"].Position.Y < 0.15f;
+        bool aOk = crab && lever0 && lowered && lever && halls && hitNothing && face && sludge && count2 && count && frozen && shut && archW && tide;
+        rep += $"AQUA crab={crab} halls={lever0}/{lowered}/{lever}/{halls} face={hitNothing}/{face} sludge={sludge} wounded={count2}/{count} wave={frozen}/{shut}/{archW} tide={tide} ({high:0.00}/{ak.TideLevel:0.00}); ";
+        a.QueueFree(); await Frames(2);
+        // ---- Thrum
+        var t = Blockout.Build(this, "thrum", origin, null, spawnFoes: false);
+        await Frames(3);
+        var tk = (ThrumKit)t.Kit;
+        tk.Feet = Obj(t, "t1_tree") + Vector3.Back;
+        tk.Hit(Polarity.Resonant, Obj(t, "t1_tree")); tk.Step(0.3f);
+        bool half = !tk.Answered;
+        tk.Hit(Polarity.Resonant, Obj(t, "t1_tree")); tk.Step(0.3f);
+        bool answered = tk.Answered && StoryFlags.Has("power.thrum");
+        int rot = tk.Rotation; tk.Step(LevelTuning.TreeShiftSeconds + 0.1f);
+        bool shifts = tk.Rotation == rot + 1;
+        tk.Hit(Polarity.Resonant, t.World(t.Data.RoomById("thrum_r2"), Vector3.Zero)); tk.Step(0.1f);
+        bool pulse = tk.Shown > 5f;
+        bool item = tk.Give("t3_door") && t.Doors["t3_door"].Open;
+        tk.Hit(Polarity.Thermal, Obj(t, "t5_door"));
+        bool charge = t.Doors["t5_door"].Open && WorldState.GetInt("thrum.weak.thermal") == 1;
+        bool health = tk.Give("t6_door") && t.Doors["t6_door"].Open;
+        tk.Hit(Polarity.Resonant, Obj(t, "t4_wall")); bool found = tk.WallFound && !tk.WallOpen;
+        tk.Hit(Polarity.Electrostatic, Obj(t, "t4_wall")); bool wall = tk.WallOpen && t.States.Contains("t4_wall.open");
+        bool tOk = half && answered && shifts && pulse && item && charge && health && found && wall;
+        rep += $"THRUM tree={half}/{answered} trees={shifts}/{pulse} doors={item}/{charge}/{health} wall={found}/{wall}; ";
+        t.QueueFree(); await Frames(2);
+        WorldState.Set("thrum.weak.thermal", 0);
+        StoryFlags.ClearPrefix("power."); StoryFlags.ClearPrefix("labyrinth.");
+        // ---- Dawnlight and Draw load and build
+        string more = "";
+        bool built = true;
+        foreach (var name in new[] { "dawnlight", "draw" })
+        {
+            var lv = Blockout.Build(this, name, origin, null, spawnFoes: false);
+            await Frames(3);
+            bool floor = lv.Data.Rooms.Take(3).All(r => FloorY(lv.World(r, r.Open ? new Vector3(r.Radius * 0.5f, 6, 0) : new Vector3(0, 2, Mathf.Min(2f, r.L * 0.5f)))) is { } y && Mathf.Abs(y - (origin.Y + r.At.Y)) < 0.8f);
+            built &= lv.Data.Errors.Count == 0 && floor && lv.Data.Keeper != null;
+            more += $"{name}: rooms={lv.Data.Rooms.Count} errors={lv.Data.Errors.Count} floor={floor}; ";
+            lv.QueueFree(); await Frames(2);
+        }
+        rep += more;
+        _openKitsOk = vOk && aOk && tOk && built;
+        return rep;
     }
 
     async Task FestivalCourseTests(Vector3 origin)

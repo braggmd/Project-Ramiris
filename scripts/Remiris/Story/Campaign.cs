@@ -544,9 +544,52 @@ public partial class Campaign : Node3D
     {
         if (StoryFlags.Has(FlagTrial + i)) return;
         await Card(g, "labyrinth.scripted", $"\n\n{StoryDraft.Trials[i]}.");
+        if (LabyrinthRooms && Remiris.Levels.BlockoutData.Names().Contains(Labyrinths.All[i].Id)) { await RoomsLabyrinth(g, i); return; }
         while (Alive(g) && !StoryFlags.Has(FlagTrial + i)) await Trial(g, i);
         if (Alive(g)) await PowerCard(g, i);
         if (Alive(g)) await KeeperFight(g, i);
+    }
+
+    /// <summary>OPTION: walk the labyrinth's rooms from its block-out file (story thread's level design, co-op thread's loader)
+    /// in place of the ring course. The power comes inside (Pyre: the source lamp; others: the level's own grant flag), the
+    /// Keeper waits at the level's Keeper spot. Off by default; --labyrinth-rooms turns it on.</summary>
+    public static bool LabyrinthRooms;
+    public Remiris.Levels.Blockout Level { get; private set; }
+    public int RoomsWalked { get; private set; }
+    async Task RoomsLabyrinth(int g, int i)
+    {
+        var lab = Labyrinths.All[i];
+        Remiris.Levels.PyreKit.Register();
+        var home = _kid.GlobalPosition;
+        var level = Remiris.Levels.Blockout.Build(_root, lab.Id, Center + new Vector3(0f, 60f, 3000f + 800f * i), _kid);
+        Level = level;
+        level.RoomEntered += _ => RoomsWalked++;
+        await Frame(); await Frame();
+        var first = level.Data.Rooms.FirstOrDefault();
+        if (first != null) _kid.GlobalPosition = level.Entry(first.Id);
+        _kid.Velocity = Vector3.Zero;
+        bool granted = false;
+        if (level.Kit is Remiris.Levels.PyreKit pyre) pyre.SourceTook += () => granted = true;
+        var (keeperAt, _) = level.KeeperSpot;
+        Objective = $"{StoryDraft.Trials[i]}: find the flame, then the way through";
+        while (Alive(g) && IsInstanceValid(level))
+        {
+            if (_skip) { _skip = false; granted = true; _kid.GlobalPosition = keeperAt + new Vector3(0f, 0.5f, 10f); _kid.Velocity = Vector3.Zero; }
+            if (!StoryFlags.Has(FlagTrial + i) && (granted || StoryFlags.Has("power." + lab.Id)))
+            {   // the power is taken inside the labyrinth
+                StoryFlags.Set(FlagTrial + i);
+                Labyrinths.ClearTrial(i);
+                await PowerCard(g, i);
+                Objective = $"{StoryDraft.Trials[i]}: find the way through";
+            }
+            if (StoryFlags.Has(FlagTrial + i) && Flat(keeperAt - _kid.GlobalPosition) <= 14f && Mathf.Abs(keeperAt.Y - _kid.GlobalPosition.Y) < 6f) break;
+            await Frame();
+        }
+        if (Alive(g)) await KeeperFight(g, i, keeperAt);
+        if (!Alive(g)) return;
+        _kid.GlobalPosition = home; _kid.Velocity = Vector3.Zero;
+        if (IsInstanceValid(level)) level.QueueFree();
+        Level = null;
     }
 
     /// <summary>The labyrinth's Keeper, a tier 3 beast run from data/bosses. Fought with the power just won.</summary>
@@ -558,14 +601,14 @@ public partial class Campaign : Node3D
     public BossRunner Keeper { get; private set; }
     public int KeepersFought { get; private set; }
     public Task DebugKeeperFight(int i) => KeeperFight(_gen, i);
-    async Task KeeperFight(int g, int i)
+    async Task KeeperFight(int g, int i, Vector3? spot = null)
     {
         if (!EnemyWard.Enabled || !Keepers.TryGetValue(Labyrinths.All[i].Id, out var k)) return;
         var errs = new List<string>();
         var data = BossData.Load(k.Boss, errs);
         if (data == null || errs.Count > 0 || data.NoFight || StoryFlags.Has("keeper." + data.Id)) return;
         await Scene(g, k.Scene, k.Speaker);
-        var at = _kid.GlobalPosition + _kid.GlobalBasis * new Vector3(0f, 0f, -12f);
+        var at = spot ?? _kid.GlobalPosition + _kid.GlobalBasis * new Vector3(0f, 0f, -12f);
         await Fight(g, $"{data.Name}: break its ward, then bring it down", () =>
         {
             var e = Boss(data.Body, at, data.Name, 1f, data.Id);

@@ -61,6 +61,7 @@ public static class DevTools
             if (a == "--law") Law.Enabled = true;
             if (a == "--toon") Toon = true;
             if (a == "--ending-places") Campaign.EndingsAtPlaces = true;
+            if (a == "--labyrinth-rooms") Campaign.LabyrinthRooms = true;
             if (a == "--music") Remiris.Audio.MusicDirector.Enabled = true;
             if (a == "--wards") Remiris.AI.EnemyWard.Enabled = true;
             if (a.StartsWith("--clock=") && float.TryParse(a.Substring(8), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float hr)) Remiris.World.CityClock.StartOverride = (int)(hr * 60f);

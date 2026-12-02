@@ -116,6 +116,7 @@ public partial class CoreLoopTest
         c2.Shutdown();
         await Frames(3);
 
+
         var foe = Remiris.AI.EnemyAI.Spawn(_main, "cultist", P.GlobalPosition + new Vector3(2.5f, 0f, 0f), 0f);
         int tells = 0;
         for (int i = 0; i < 240 && tells == 0; i++)
@@ -130,6 +131,35 @@ public partial class CoreLoopTest
         bool feel = tells > 0 && foe.HurtFlashes > 0;
         Check(feel, "combat every attacker shows a windup warning (ring, ! and a tone) and flashes when hurt",
             $"tells={tells} hurt flashes={foe.HurtFlashes}", "campaign");
+
+        // OPTION: the Pyre labyrinth walked as rooms from its block-out, power taken inside, Keeper at the furnace hall
+        StoryFlags.Clear();
+        Campaign.LabyrinthRooms = true;
+        var c3 = Campaign.Begin(root, P, "1.2");
+        for (int i = 0; i < 600 && c3.Level == null; i++) { if (c3.Ui != null && c3.Ui.CardOpen) c3.Ui.Choice = 0; else if (i % 20 == 19) c3.DebugComplete(); await Frames(2); }
+        await Frames(6);
+        var lvl = c3.Level;
+        var pyreKit = lvl?.Kit as Remiris.Levels.PyreKit;
+        bool inside = lvl != null && pyreKit != null && P.GlobalPosition.DistanceTo(lvl.Entry(lvl.Data.Rooms[0].Id)) < 6f && !Labyrinths.Cleared("pyre") && c3.Objective.Contains("flame");
+        pyreKit?.TakeSource();
+        for (int i = 0; i < 200 && !Labyrinths.Cleared("pyre"); i++) { if (c3.Ui != null && c3.Ui.CardOpen) c3.Ui.Choice = 0; await Frames(2); }
+        for (int i = 0; i < 60 && c3.Ui != null && c3.Ui.CardOpen; i++) { c3.Ui.Choice = 0; await Frames(2); }
+        bool powerInside = Labyrinths.Cleared("pyre") && c3.PowerCardsShown >= 1 && c3.Level != null;
+        c3.DebugComplete();
+        for (int i = 0; i < 400 && (c3.Bosses.Count == 0 || c3.Bosses[0].Key != "keeper_cinder_warden"); i++) { if (c3.Ui != null && c3.Ui.CardOpen) c3.Ui.Choice = 0; await Frames(2); }
+        await Frames(3);
+        var hall = lvl != null ? lvl.KeeperSpot.pos : Vector3.Zero;
+        bool keeperThere = c3.Bosses.Count > 0 && c3.Bosses[0].Key == "keeper_cinder_warden" && c3.Bosses[0].Enemy.GlobalPosition.DistanceTo(hall) < 6f && c3.Keeper?.Ward != null;
+        c3.DebugComplete();
+        for (int i = 0; i < 300 && c3.Level != null; i++) { if (c3.Ui != null && c3.Ui.CardOpen) c3.Ui.Choice = 0; await Frames(2); }
+        bool backHome = c3.Level == null && c3.KeepersFought == 1 && StoryFlags.Has("labyrinth.pyre.keeper") && P.GlobalPosition.DistanceTo(hall) > 500f;
+        Check(inside && powerInside && keeperThere && backHome,
+            "campaign (option) the Pyre labyrinth is walked as rooms: the player starts at the stair, taking the source lamp's flame grants Pyre inside, the Cinder Warden waits in the furnace hall, and winning returns the player to the city",
+            $"inside={inside} power={powerInside} keeper={keeperThere} home={backHome} rooms={c3.RoomsWalked} objective=\"{c3.Objective}\" fought={c3.KeepersFought}", "campaign");
+        Campaign.LabyrinthRooms = false;
+        c3.Shutdown();
+        AgeStage.Set(Age.Adult);
+        await Frames(3);
         foe.QueueFree();
 
         if (IsInstanceValid(c)) c.Shutdown();

@@ -224,6 +224,10 @@ public static class Virtues
     public static bool EvilRun => Gate().Score < 0;
 
     public const string FlagEvilRun = "heart.evil_run", FlagBestReady = "ending.best_ready";
+    public const string FlagShadow = "power.shadow", FlagDawnSacrificed = "dawn.sacrificed";
+
+    /// <summary>The Seventh Lamp's Shadow option shows only on the dark path ([Oriid Direct - 16:45 - 12/02/2026]).</summary>
+    public static bool ShadowOffered => EvilRun && !StoryFlags.Has(FlagDawnSacrificed);
 
     /// <summary>Writes heart.evil_run from the gate (call where Campaign sets it today, before the moon). Returns it.</summary>
     public static bool StampEvilRun()
@@ -249,6 +253,9 @@ public static class Virtues
     {
         bool evil = EvilRun;
         bool best = StoryFlags.Has(FlagBestReady);
+        // A Shadow wielder (Dawnlight sacrificed at the Seventh Lamp) gets the evil places only
+        // [Oriid via card - 16:51 - 12/02/2026]. The sacrifice needs an evil run, so this mostly guards a run that later swung back.
+        if (StoryFlags.Has(FlagShadow) || StoryFlags.Has(FlagDawnSacrificed)) return endingId is "redemption" or "iron_seal" or "damnation";
         int fg = GrammarPct();
         switch (endingId)
         {
@@ -335,6 +342,8 @@ public static class Virtues
             if (!EndingOpen("ascension") || EndingOpen("the_final_king")) errs.Add("virtue self-test: Best ready should open Ascension, not the Final King");
             foreach (var id in Real) StoryFlags.Set("ngplus.seen." + id);
             if (!EndingOpen("the_final_king")) errs.Add("virtue self-test: all seven seen plus Best should open the Final King");
+            StoryFlags.Set(FlagDawnSacrificed);
+            if (EndingOpen("ascension") || EndingOpen("the_final_king") || !EndingOpen("redemption")) errs.Add("virtue self-test: a Shadow wielder should get the evil places only");
         }
         finally
         {
