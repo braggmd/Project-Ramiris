@@ -87,4 +87,25 @@ public partial class CoreLoopTest
         StoryFlags.Load(keep);
         await Frames(1);
     }
+
+    /// <summary>Runs inside the plaza block (the yard scene has no Prologue director), right after the dais check has started the lead-in.</summary>
+    async Task FestivalSpeechCheck(PrologueDirector pd)
+    {
+        PrologueDirector.SpeechLeadIn = true;
+        for (int i = 0; i < 400 && !pd.SpeechRunning; i++) await Frame();
+        await Frames(3);
+        var cs = Cutscene.Instance;
+        bool speechOk = pd.SpeechRunning && pd.SpeechPlayed && cs != null && cs.Playing && cs.Data.Id == "festival_speech"
+            && pd.Phase == RunPhase.Festival && P.CutsceneLock && !pd.FestivalNpcs.Any();
+        cs?.DebugSkip();
+        for (int i = 0; i < 200 && pd.Phase == RunPhase.Festival; i++) await Frame();
+        bool onward = pd.Phase == RunPhase.Cutscene && !pd.SpeechRunning && Cutscene.Instance == null && P.CutsceneLock;
+        PrologueDirector.SpeechLeadIn = false;
+        Check(speechOk && onward,
+            "m1 the Festival speech plays after the lamps gutter with the crowd cleared and the child held, and the attack follows when it ends or is skipped",
+            $"speech={speechOk} then attack={onward} phase={pd.Phase} lock={P.CutsceneLock}", "m1");
+        // leave the Festival as the dais check left it (lead-in just begun)
+        pd.Start(intro: false, festival: true); await Frames(4);
+        await Place(FestivalTuning.DaisTriggerCenter + new Vector3(0f, 0.1f, -1f), 0f, 6);
+    }
 }

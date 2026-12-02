@@ -92,6 +92,7 @@ public partial class PrologueDirector
 
     void V56Stop()
     {
+        if (_speechRunning && Remiris.Story.Cutscene.Instance is { } cs && IsInstanceValid(cs)) cs.DebugSkip();
         ClearFestival();
         ClearAttackCrowd();
         AttackToken.Reset();
@@ -102,6 +103,7 @@ public partial class PrologueDirector
     void BeginFestival()
     {
         Phase = RunPhase.Festival; FestivalsPlayed++;
+        SpeechPlayed = false;
         AttackLeadT = -1f; AttackCause = ""; AllStopsT = -1f; ChatStop = null; FestLine = ""; ChatterOn = true;
         Barks = 0; PairLines = 0; Murmurs = 0; ChatsFinished = 0; _nearT = 0f; _pairT = 0f; _pairIdx = 0;
         _murmurT = 0f; _tuneT = 0.5f; _chimeT = 1f;
@@ -287,11 +289,35 @@ public partial class PrologueDirector
             if (IsInstanceValid(l)) l.FlickerOverride = _flickRng.Randf() < 0.25f ? 0.05f : _flickRng.RandfRange(0.3f, 1f);
         foreach (var n in FestivalNpcs) n.Tick(0f);   // everyone freezes (no walking, no barks)
         if (AttackLeadT < FestivalTuning.AttackLeadIn) return;
+        if (_speechRunning) return;
+        if (SpeechLeadIn && !SpeechPlayed) { PlaySpeech(); return; }
+        EndAttackLead();
+    }
+
+    void EndAttackLead()
+    {
         ClearFestival();
         SetRunPickupsVisible(true);
         Child.PickupsLocked = false;
         AttackLeadT = -1f;
         BeginCutscene();
+    }
+
+    /// <summary>v9 M1: the Festival speech (data/cutscenes/festival_speech.json, [DRAFT - Claude]) plays between the lamps guttering
+    /// and the attack. The automated suite turns it off so the older Festival checks keep their timing.</summary>
+    public static bool SpeechLeadIn = true;
+    public bool SpeechPlayed { get; private set; }
+    public bool SpeechRunning => _speechRunning;
+    bool _speechRunning;
+    async void PlaySpeech()
+    {
+        _speechRunning = true; SpeechPlayed = true;
+        ClearFestival();   // the crowd in the scene is the cutscene's own cast
+        await Remiris.Story.Cutscene.Play(GetParent(), Child, "festival_speech");
+        _speechRunning = false;
+        if (!IsInsideTree() || Phase != RunPhase.Festival || AttackLeadT < 0f) return;
+        Child.CutsceneLock = true;
+        EndAttackLead();
     }
 
     string FestivalStatus()

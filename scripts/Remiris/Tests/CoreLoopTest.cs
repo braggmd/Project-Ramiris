@@ -47,6 +47,7 @@ public partial class CoreLoopTest : Node
     public override async void _Ready()
     {
         DebugSettings.Reset();
+        PrologueDirector.SpeechLeadIn = false;   // v9 M1: the speech has its own check (tag m1); older Festival checks keep their timing
         Remiris.Shared.FeatureFlags.OverloadSeal = true;   // v6: the seal ships OFF; the legacy v5.x checks exercise it ON (V6 checks it OFF)
         Remiris.Skills.Skills.Reset(); Remiris.Shared.SaveFlags.Reset();
         GameSettings.ResetDefaults(); WeatherHooks.Reset();   // v5.1: tests run on default settings (Toggle / Toggle / Right)

@@ -12,6 +12,7 @@ public partial class PlazaShots : Node
 {
     public override async void _Ready()
     {
+        PrologueDirector.SpeechLeadIn = false;
         var plaza = GD.Load<PackedScene>("res://scenes/lumen_ring_plaza.tscn").Instantiate<Node3D>();
         AddChild(plaza);
         var p = plaza.GetNode<PlayerController>("Player");

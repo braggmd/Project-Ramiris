@@ -70,7 +70,7 @@ public partial class Cutscene : Node3D
     bool _skipNow;
     readonly Dictionary<string, List<Node3D>> _actors = new();
     readonly List<Node3D> _hidden = new();
-    bool _hudWas;
+    bool _hudWas, _lockWas, _restored;
 
     // ------------------------------------------------------------------ data
     public static IEnumerable<string> Ids()
@@ -209,7 +209,7 @@ public partial class Cutscene : Node3D
         _cam = new Camera3D { Name = "CutsceneCam" };
         AddChild(_cam);
         _cam.MakeCurrent();
-        if (_player != null) { _player.CutsceneLock = true; if (_player.Hud != null) { _hudWas = _player.Hud.Visible; _player.Hud.Visible = false; } }
+        if (_player != null) { _lockWas = _player.CutsceneLock; _player.CutsceneLock = true; if (_player.Hud != null) { _hudWas = _player.Hud.Visible; _player.Hud.Visible = false; } }
         HideWorldLabels();
         Remiris.Debugging.SessionLog.Beat("cutscene." + Data.Id + ".start", 0f);
         float total = 0f;
@@ -262,7 +262,9 @@ public partial class Cutscene : Node3D
 
     void Restore()
     {
-        if (_player != null && IsInstanceValid(_player)) { _player.CutsceneLock = false; if (_player.Hud != null && _hudWas) _player.Hud.Visible = true; _hudWas = false; }
+        if (_restored) return;
+        _restored = true;
+        if (_player != null && IsInstanceValid(_player)) { _player.CutsceneLock = _lockWas; if (_player.Hud != null && _hudWas) _player.Hud.Visible = true; _hudWas = false; }
         foreach (var n in _hidden) if (IsInstanceValid(n)) n.Visible = true;
         _hidden.Clear();
         if (_prev != null && IsInstanceValid(_prev) && _prev.IsInsideTree()) _prev.MakeCurrent();

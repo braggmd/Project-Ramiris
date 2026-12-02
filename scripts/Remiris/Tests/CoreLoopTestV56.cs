@@ -211,6 +211,7 @@ public partial class CoreLoopTest
         await Place(FestivalTuning.DaisTriggerCenter + new Vector3(0f, 0.1f, -1f), 0f, 6);
         Check(pd.AttackLeadIn && pd.AttackCause == "dais",
             "v5.6 F5. Reaching the dais area starts the attack early (no task goal needed)", $"lead-in={pd.AttackLeadIn} cause={pd.AttackCause} stops visited={pd.StopsVisited}");
+        await FestivalSpeechCheck(pd);
 
         // ================================================================ lights
         bool lum = LightSystem.Luminous.Count == LightSystem.LuminousSpots.Length && LightSystem.Luminous.All(l => l.Kind == LampKind.Luminous);
