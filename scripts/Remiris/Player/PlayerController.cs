@@ -157,6 +157,8 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     /// <summary>S4 body read. The capsule has no rig, so posture and the limp are hooks plus a placeholder mesh.</summary>
     public BodyCondition Condition { get; private set; }
     public StaminaComponent Stamina { get; private set; }
+    /// <summary>The placeholder low-poly human (Constants.HumanPlayerModel). Null on the old capsule read.</summary>
+    public Remiris.Characters.HumanRig Rig { get; private set; }
     public RemirisEnergy Energy { get; private set; }
     public PolarityCaster Caster { get; private set; }
     public StanceCombat Combat { get; private set; }
@@ -325,6 +327,15 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         Gear.FocusColor = h => PolarityVisuals.Color(Caster.SelectedFor(h));
         Gear.HandPower = h => HandCanCast(h) && Inventory?.Equipped(SlotOf(h)) == null;   // v5.7: power orb in a free, live hand
         Gear.Setup(GetNode<Node3D>("Visual/WeaponPivot"), Inventory);
+        if (Constants.HumanPlayerModel)
+        {
+            Rig = Remiris.Characters.HumanRig.Attach(this);
+            if (Rig != null)
+            {
+                Gear.HandAnchor = h => h == Remiris.Field.Hand.Left ? Rig.HandL : Rig.HandR;
+                Gear.FitBody(0.165f, 0.98f);
+            }
+        }
         Inventory.LoadDefault();
         Feedback = new Remiris.Feedback.CombatFeedback { Name = "CombatFeedback" };
         AddChild(Feedback);

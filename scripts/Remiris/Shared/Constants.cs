@@ -770,4 +770,16 @@ public static class Constants
     public static readonly bool SpareHidesCheckpointSigns = true; // PROTOTYPE. Hide the debug Checkpoint_* signs while the spare prompt is up, so they do not sit under it.
     public const float SparePromptPixelSize = 0.0007f;  // PROTOTYPE [GUESS]. Fixed screen size now (was 0.005 world size): up close the 3D Spare / Finish filled the screen. Flat read top-left is unchanged.
     public const float SpareWalkPixelSize = 0.0007f;    // PROTOTYPE [GUESS]. Fixed screen size, same scale as the prompt (was 0.0045 world size).
+
+    // ---- Low-poly human player (placeholder body until Framer's rig; Oriid 12/01 picked the built-in human) ----
+    public static readonly bool HumanPlayerModel = true;  // PROTOTYPE. false = the old capsule + visor read.
+    public const float HumanPoseBlend = 18f;            // PROTOTYPE [GUESS] 1/s. How fast joints ease toward the target pose.
+    public const float HumanStrideWalk = 1.05f;         // PROTOTYPE [GUESS] m per step at walk speed.
+    public const float HumanStrideSprint = 1.7f;        // PROTOTYPE [GUESS] m per step at full sprint.
+    public const float HumanSwingWalk = 0.5f;           // PROTOTYPE [GUESS] rad thigh / arm swing at walk.
+    public const float HumanSwingSprint = 0.95f;        // PROTOTYPE [GUESS] rad thigh / arm swing at full sprint.
+    public const float HumanLeanRun = 0.06f;            // PROTOTYPE [GUESS] rad forward lean at run.
+    public const float HumanLeanSprint = 0.22f;         // PROTOTYPE [GUESS] rad extra forward lean at full sprint.
+    public const float HumanCrouchDrop = 0.36f;         // PROTOTYPE [GUESS] m the hips drop in a crouch (pose, not a squash).
+    public const float HumanChildHeadScale = 1.2f;      // PROTOTYPE [GUESS]. The kid's head reads bigger than a scaled adult's.
 }

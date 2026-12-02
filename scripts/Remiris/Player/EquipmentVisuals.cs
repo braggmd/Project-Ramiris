@@ -36,11 +36,18 @@ public partial class EquipmentVisuals : Node3D
     public bool FocusVisible(Remiris.Field.Hand h) => _orbs[(int)h] != null && _orbs[(int)h].Visible;
     public Color FocusShown(Remiris.Field.Hand h) => _orbs[(int)h] != null ? ((StandardMaterial3D)_orbs[(int)h].MaterialOverride).Emission : Colors.Black;
 
+    MeshInstance3D _beltRing;
+    float _pouchR = 0.45f, _pouchY = 0.86f;
+    /// <summary>Set by <see cref="Remiris.Characters.HumanRig"/>: the hand joints the weapon and power orbs follow. Null = the old fixed spots.</summary>
+    public System.Func<Remiris.Field.Hand, Node3D> HandAnchor;
+    public bool FollowsHands => HandAnchor != null;
+
     public void Setup(Node3D hand, InventoryComponent inv)
     {
         _hand = hand; _inv = inv;
         // belt + holster are permanent; the crystal and pouches change
-        AddChild(Mesh(new CylinderMesh { TopRadius = 0.415f, BottomRadius = 0.415f, Height = 0.07f }, Leather, new Vector3(0, 0.93f, 0)));
+        _beltRing = Mesh(new CylinderMesh { TopRadius = 0.415f, BottomRadius = 0.415f, Height = 0.07f }, Leather, new Vector3(0, 0.93f, 0));
+        AddChild(_beltRing);
         _holster = new Node3D { Position = new Vector3(-0.47f, 0.86f, -0.05f) };
         AddChild(_holster);
         _holster.AddChild(Mesh(new BoxMesh { Size = new Vector3(0.1f, 0.14f, 0.1f) }, PolarityVisuals.Basalt, new Vector3(0, -0.04f, 0)));
@@ -81,7 +88,36 @@ public partial class EquipmentVisuals : Node3D
         RefreshPouches();
     }
 
-    public override void _Process(double delta) => UpdateOrbs();
+    /// <summary>Refit the belt, holster and pouches to a slimmer body (the human rig's waist) instead of the 0.41 m capsule.</summary>
+    public void FitBody(float waistRadius, float beltY)
+    {
+        if (_beltRing?.Mesh is CylinderMesh cm) { cm.TopRadius = waistRadius; cm.BottomRadius = waistRadius; }
+        if (_beltRing != null) { _beltRing.Position = new Vector3(0, beltY, 0); _beltRing.Scale = new Vector3(1f, 1f, 0.72f); }
+        if (_holster != null) _holster.Position = new Vector3(-(waistRadius + 0.05f), beltY - 0.07f, -0.02f);
+        _pouchR = waistRadius * 0.85f + 0.04f; _pouchY = beltY - 0.07f;
+        if (_inv != null) RefreshPouches();
+    }
+
+    public override void _Process(double delta)
+    {
+        UpdateOrbs();
+        FollowHands();
+    }
+
+    /// <summary>The weapon rides in its hand and each power orb sits just in front of its palm.</summary>
+    void FollowHands()
+    {
+        if (HandAnchor == null || _inv == null) return;
+        var wh = _inv.WeaponHand == EquipSlot.RightHand && !_inv.TwoHandedEquipped ? Remiris.Field.Hand.Right : Remiris.Field.Hand.Left;
+        var a = HandAnchor(wh);
+        if (_hand != null && a != null && GodotObject.IsInstanceValid(a)) _hand.GlobalTransform = a.GlobalTransform;
+        for (int i = 0; i < 2; i++)
+        {
+            var h = HandAnchor((Remiris.Field.Hand)i);
+            if (h == null || !GodotObject.IsInstanceValid(h) || _orbs[i] == null) continue;
+            _orbs[i].GlobalPosition = h.GlobalTransform * new Vector3(0, -0.1f, -0.09f);
+        }
+    }
 
     void UpdateOrbs()
     {
@@ -114,7 +150,7 @@ public partial class EquipmentVisuals : Node3D
         for (int i = 0; i < PouchCount; i++)
         {
             float a = Mathf.DegToRad(55f + i * 30f);   // along the right hip of the belt
-            var pos = new Vector3(Mathf.Sin(a) * 0.45f, 0.86f, -Mathf.Cos(a) * 0.45f);
+            var pos = new Vector3(Mathf.Sin(a) * _pouchR, _pouchY, -Mathf.Cos(a) * _pouchR);
             bool vial = stacks[i].Def.Id == ItemDatabase.EchoVial;
             var mesh = vial ? (Mesh)new CylinderMesh { TopRadius = 0.035f, BottomRadius = 0.035f, Height = 0.14f }
                             : new BoxMesh { Size = new Vector3(0.12f, 0.12f, 0.07f) };
