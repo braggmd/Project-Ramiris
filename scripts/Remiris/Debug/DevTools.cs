@@ -20,6 +20,8 @@ namespace Remiris.Debugging;
 ///   --cutscene=ID          play data/cutscenes/ID.json in the plaza
 ///   --export-story=PATH    write every story card and bark as an editable override file, then quit
 ///   --cutscene-hold=N      with --cutscene: jump to shot N and freeze there (for staging and pictures)
+///   --clock=HOUR           start the city clock at this hour (0-24), e.g. --chapter=3 --clock=22
+///   --weather=KIND         hold the weather: clear, rain, fog or storm
 ///   --labyrinth-gating     a power cannot be cast until its labyrinth (King's Trial) is cleared
 ///   --validate-data        check every cutscene and story override file, print the problems, quit with 0 or 1
 ///   --stay                 with --shot or --dump-state: do not quit afterwards
@@ -48,6 +50,8 @@ public static class DevTools
             if (a == "--stay") Stay = true;
             if (a == "--validate-data") _validate = true;
             if (a == "--labyrinth-gating") Labyrinths.Gating = true;
+            if (a.StartsWith("--clock=") && float.TryParse(a.Substring(8), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float hr)) Remiris.World.CityClock.StartOverride = (int)(hr * 60f);
+            if (a.StartsWith("--weather=") && System.Enum.TryParse<Remiris.World.WeatherKind>(a.Substring(10), true, out var wk)) Remiris.World.Weather.Forced = wk;
             if (a.StartsWith("--export-story=")) { bool ok = ExportStory(a.Substring(15)); GD.Print(ok ? "[story] exported" : "[story] export FAILED"); tree.Quit(ok ? 0 : 1); }
             if (a.StartsWith("--cutscene-hold=") && int.TryParse(a.Substring(16), out var hs)) Cutscene.HoldShot = hs;
             if (a.StartsWith("--cutscene=")) { Cutscene.Pending = a.Substring(11); SceneSwitcher_LoadPlaza(); }

@@ -250,6 +250,10 @@ public partial class Campaign : Node3D
     async Task Act3Board(int g)
     {
         SetChild(false);
+        // open play: the city clock runs, weather comes and goes, people keep hours
+        Remiris.World.Weather.Active = true;
+        Remiris.World.SkyDriver.Attach(_root, _kid);
+        RingFolk.Build(_root, Center);
         if (!StoryFlags.Has("campaign.board.seen"))
         {
             GoHome();
@@ -257,10 +261,6 @@ public partial class Campaign : Node3D
             StoryFlags.Set("campaign.board.seen");
         }
         await Card(g, "3.board");
-        // open play: the city clock runs, weather comes and goes, people keep hours
-        Remiris.World.Weather.Active = true;
-        Remiris.World.SkyDriver.Attach(_root, _kid);
-        RingFolk.Build(_root, Center);
         if (PendingTrial >= 0) { int t0 = PendingTrial; PendingTrial = -1; await Trial(g, t0); }
         var hunts = new (string id, string sign)[] { ("varn", "Sign_Dustveil"), ("ondrak", "Sign_Warrenrow"), ("saur", "Sign_Crown"), ("ruhl", "Sign_Processional"), ("krenn", "Sign_Veinworks") };
         var bell = GatePoint("Sign_Citadel", 14f);

@@ -17,7 +17,9 @@ public static class CityClock
 {
     const string Key = "clock.minutes";
     public static event Action<DayPart> PartChanged;
-    public static int Minutes => WorldState.GetInt(Key, Constants.ClockStartMinute);
+    /// <summary>--clock=HOUR: where a fresh clock starts (staging and screenshots).</summary>
+    public static int? StartOverride;
+    public static int Minutes => WorldState.GetInt(Key, StartOverride ?? Constants.ClockStartMinute);
     public static int Day => Minutes / 1440 + 1;
     public static float Hour => Minutes % 1440 / 60f;
     public static DayPart Part => PartAt(Hour);
@@ -175,7 +177,7 @@ public partial class SkyDriver : Node3D
     {
         DayPart.Dawn => (0.7f, new Color("#FFD9B0"), new Color(0.30f, 0.40f, 0.62f), new Color(0.90f, 0.66f, 0.52f), 0.6f),
         DayPart.Day => (1.2f, new Color("#FFF6E8"), new Color(0.30f, 0.52f, 0.90f), new Color(0.78f, 0.84f, 0.92f), 1.0f),
-        DayPart.Dusk => (0.55f, new Color("#F09A60"), new Color(0.22f, 0.24f, 0.45f), new Color(0.95f, 0.50f, 0.30f), 0.5f),
+        DayPart.Dusk => (0.55f, new Color("#F0A070"), new Color(0.24f, 0.27f, 0.48f), new Color(0.84f, 0.58f, 0.44f), 0.5f),
         _ => (0.18f, new Color(0.61f, 0.70f, 0.82f), new Color(0.04f, 0.07f, 0.16f), new Color(0.10f, 0.14f, 0.26f), 0.36f),
     };
 
