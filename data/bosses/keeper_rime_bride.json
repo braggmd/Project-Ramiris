@@ -1,0 +1,14 @@
+{
+  "id": "keeper_rime_bride",
+  "name": "The Rime Bride",
+  "kind": "keeper",
+  "body": "cultist",
+  "health": 1000,
+  "tier": 3,
+  "startWard": "Aqua",
+  "reformMax": 3,
+  "staggerSeconds": 4,
+  "arena": [],
+  "onWin": [ "lab_hoarfrost_ice.keeper_done" ],
+  "rewards": [ "hoarfrost_tier_1" ]
+}

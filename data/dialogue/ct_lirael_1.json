@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] Camp talk 1 with Lirael Mossvein. Unlocked by bond; talk 4 is the late romance hook, after the Oath.
+  "id": "ct_lirael_1",
+  "draft": true,
+  "start": "ask",
+  "nodes": [
+    {
+      "id": "ask",
+      "who": "Lirael Mossvein",
+      "line": "The fire's low.",
+      "options": [
+        {
+          "text": "The Verdant Heart.",
+          "goto": "a",
+          "set": [
+            "ct.lirael.1"
+          ]
+        },
+        {
+          "text": "Just sit.",
+          "goto": "sit"
+        }
+      ]
+    },
+    {
+      "id": "a",
+      "who": "Lirael Mossvein",
+      "line": "It beats once a season. You'll hear it if you're still."
+    },
+    {
+      "id": "sit",
+      "who": "Lirael Mossvein",
+      "line": "You sit together until the fire's out."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Bark, Kaelin Windreed. One line.
+  "id": "bk_kaelin_ironroot",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "Kaelin Windreed",
+      "line": "They're telling the Sixth King's story. Listen."
+    }
+  ]
+}

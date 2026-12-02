@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] King's Trial, aqua: the Warren Pool, The Second King's final step. Second pass, layer 1.
+  "id": "kt_aqua_enter",
+  "draft": true,
+  "start": "s1",
+  "nodes": [
+    {
+      "id": "s1",
+      "who": "Echo",
+      "line": "A small hurt figure with long ears stands at the last door.",
+      "next": "s2"
+    },
+    {
+      "id": "s2",
+      "who": "Echo",
+      "line": "An old King of light walks past her, and out.",
+      "next": "s3"
+    },
+    {
+      "id": "s3",
+      "who": "First King",
+      "line": "Heal everything here, including the thing attacking you."
+    }
+  ]
+}

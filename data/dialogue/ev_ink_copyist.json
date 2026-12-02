@@ -1,0 +1,27 @@
+{
+  // [DRAFT - Claude] Street event for the AI director (give; leads to sq_ink_copyist). Never moves the Heart.
+  "id": "ev_ink_copyist",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Old copyist",
+      "line": "Would you sign for me? My hand won't.",
+      "options": [
+        {
+          "text": "Sign for her.",
+          "goto": "r1",
+          "set": [
+            "ev.ink_copyist"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Old copyist",
+      "line": "Thank you. Come back. I have work."
+    }
+  ]
+}

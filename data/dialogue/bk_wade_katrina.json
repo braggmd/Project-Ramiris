@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Wade gesture card. He does not speak.
+  "id": "bk_wade_katrina",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "Wade Merrick",
+      "line": "At Katrina's name his head turns, once."
+    }
+  ]
+}

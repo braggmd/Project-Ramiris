@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] Camp talk 3 with Lirael Mossvein. Unlocked by bond; talk 4 is the late romance hook, after the Oath.
+  "id": "ct_lirael_3",
+  "draft": true,
+  "start": "ask",
+  "nodes": [
+    {
+      "id": "ask",
+      "who": "Lirael Mossvein",
+      "line": "The fire's low.",
+      "options": [
+        {
+          "text": "Your sick.",
+          "goto": "a",
+          "set": [
+            "ct.lirael.3"
+          ]
+        },
+        {
+          "text": "Just sit.",
+          "goto": "sit"
+        }
+      ]
+    },
+    {
+      "id": "a",
+      "who": "Lirael Mossvein",
+      "line": "Eleven in the healing houses. Four I can't help."
+    },
+    {
+      "id": "sit",
+      "who": "Lirael Mossvein",
+      "line": "You sit together until the fire's out."
+    }
+  ]
+}

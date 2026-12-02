@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Bark, Kaelin Windreed. One line.
+  "id": "bk_kaelin_inkward",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "Kaelin Windreed",
+      "line": "So many voices, and none of them true."
+    }
+  ]
+}

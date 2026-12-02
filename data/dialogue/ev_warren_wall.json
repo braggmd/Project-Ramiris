@@ -1,0 +1,24 @@
+{
+  // [DRAFT - Claude] Street event for the AI director (plain; leads to sq_warren_walls). Never moves the Heart.
+  "id": "ev_warren_wall",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Warrenrow neighbor",
+      "line": "There. Hear it? Scratching.",
+      "options": [
+        {
+          "text": "Put your ear to the wall.",
+          "goto": "r1"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Warrenrow neighbor",
+      "line": "It stops when you stop."
+    }
+  ]
+}

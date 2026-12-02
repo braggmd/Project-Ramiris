@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Bark, Rhen Windmane. One line.
+  "id": "bk_rhen_evil",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "Rhen Windmane",
+      "line": "The Reach remembers that kind of thing."
+    }
+  ]
+}

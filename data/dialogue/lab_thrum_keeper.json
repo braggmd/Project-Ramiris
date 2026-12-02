@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Bellwright. It speaks in rings.
+  "id": "lab_thrum_keeper",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Bellwright",
+      "line": "A ring, low. Another, higher. It's waiting for an answer.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Bellwright",
+      "line": "The last ring dies away, and the tree is quiet for the first time in nine hundred years."
+    }
+  ]
+}

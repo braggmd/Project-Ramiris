@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] Street event for the AI director (give; leads to sq_warren_bread). Never moves the Heart.
+  "id": "ev_warren_bread",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Man in the bread line",
+      "line": "I was here first. I was.",
+      "options": [
+        {
+          "text": "Give him your place.",
+          "goto": "r1",
+          "standing": {
+            "shelter": 1
+          }
+        },
+        {
+          "text": "Stay in line.",
+          "goto": "r2"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Man in the bread line",
+      "line": "He gets the last roll."
+    },
+    {
+      "id": "r2",
+      "who": "Man in the bread line",
+      "line": "He walks off without bread."
+    }
+  ]
+}

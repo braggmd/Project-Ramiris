@@ -1,0 +1,33 @@
+{
+  // [DRAFT - Claude] Street event for the AI director (plain; Almoner trail). Never moves the Heart.
+  "id": "ev_lumen_preacher",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Grey-robed speaker",
+      "line": "Bread for anyone. Patience for everyone. It's coming, friends. Wait with us.",
+      "options": [
+        {
+          "text": "Take the bread.",
+          "goto": "r1"
+        },
+        {
+          "text": "Walk on.",
+          "goto": "r2"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Grey-robed speaker",
+      "line": "It's good bread. That's the trouble."
+    },
+    {
+      "id": "r2",
+      "who": "Grey-robed speaker",
+      "line": "She smiles after you."
+    }
+  ]
+}

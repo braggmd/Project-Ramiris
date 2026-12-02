@@ -1,0 +1,27 @@
+{
+  // [DRAFT - Claude] Street event for the AI director (plain; Windborne Errand). Never moves the Heart.
+  "id": "ev_reach_herd",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Herder",
+      "line": "They scattered at the laughing. Help me round them up?",
+      "options": [
+        {
+          "text": "Help.",
+          "goto": "r1",
+          "standing": {
+            "nomads": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Herder",
+      "line": "Twelve of fourteen. Good enough."
+    }
+  ]
+}

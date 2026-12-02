@@ -1,0 +1,27 @@
+{
+  // [DRAFT - Claude] Street event for the AI director (give). Never moves the Heart.
+  "id": "ev_dark_child",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Lost child",
+      "line": "One long, two short, one long. Nobody answers.",
+      "options": [
+        {
+          "text": "Take them to the right door.",
+          "goto": "r1",
+          "standing": {
+            "shelter": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Lost child",
+      "line": "The shelter door opens."
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  // [DRAFT - Claude] Street event for the AI director (plain; leads to sq_dust_fence). Never moves the Heart.
+  "id": "ev_dust_crews",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Crew boss",
+      "line": "You took him! No, YOU took him!",
+      "options": [
+        {
+          "text": "Who's missing?",
+          "goto": "r1"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Crew boss",
+      "line": "Their fence. Nobody's seen him in four days."
+    }
+  ]
+}

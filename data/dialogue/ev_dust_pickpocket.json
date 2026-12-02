@@ -1,0 +1,24 @@
+{
+  // [DRAFT - Claude] Street event for the AI director (take; leads to fl_syndicate_door). Never moves the Heart.
+  "id": "ev_dust_pickpocket",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Pickpocket",
+      "line": "You felt that. Nobody feels that.",
+      "options": [
+        {
+          "text": "Hand it back.",
+          "goto": "r1"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Pickpocket",
+      "line": "She does. With a card."
+    }
+  ]
+}

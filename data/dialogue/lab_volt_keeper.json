@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Linesman. No voice.
+  "id": "lab_volt_keeper",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Linesman",
+      "line": "Long arms reach for the broken switch you just opened, and close it again."
+    }
+  ]
+}

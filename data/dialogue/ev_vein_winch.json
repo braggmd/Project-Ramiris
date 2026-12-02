@@ -1,0 +1,24 @@
+{
+  // [DRAFT - Claude] Street event for the AI director (give; leads to sq_vein_gate). Never moves the Heart.
+  "id": "ev_vein_winch",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Gatekeeper",
+      "line": "Move, you rust-eaten pile of bolts.",
+      "options": [
+        {
+          "text": "Lend a hand.",
+          "goto": "r1"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Gatekeeper",
+      "line": "Together you get it half a turn."
+    }
+  ]
+}

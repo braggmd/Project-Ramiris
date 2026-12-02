@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Pair banter while walking. Exchanges unlock in order.
+  "id": "bt_kaelin_lirael_1",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Lirael Mossvein",
+      "line": "What do trees remember?",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Kaelin Windreed",
+      "line": "Rain, mostly. And who touched them."
+    }
+  ]
+}

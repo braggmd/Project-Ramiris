@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] Camp talk 2 with Lirael Mossvein. Unlocked by bond; talk 4 is the late romance hook, after the Oath.
+  "id": "ct_lirael_2",
+  "draft": true,
+  "start": "ask",
+  "nodes": [
+    {
+      "id": "ask",
+      "who": "Lirael Mossvein",
+      "line": "The fire's low.",
+      "options": [
+        {
+          "text": "What was Focusing meant to be?",
+          "goto": "a",
+          "set": [
+            "ct.lirael.2"
+          ]
+        },
+        {
+          "text": "Just sit.",
+          "goto": "sit"
+        }
+      ]
+    },
+    {
+      "id": "a",
+      "who": "Lirael Mossvein",
+      "line": "Growing. You took it and made it burning."
+    },
+    {
+      "id": "sit",
+      "who": "Lirael Mossvein",
+      "line": "You sit together until the fire's out."
+    }
+  ]
+}

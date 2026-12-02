@@ -1,0 +1,24 @@
+{
+  // [DRAFT - Claude] Street event for the AI director (plain). Never moves the Heart.
+  "id": "ev_ink_scholars",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Scholar",
+      "line": "He lied! The seal was never finished and he knew it.",
+      "options": [
+        {
+          "text": "Listen.",
+          "goto": "r1"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Scholar",
+      "line": "The other Scholar says he didn't lie. He stopped."
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] Street event for the AI director (take). Never moves the Heart.
+  "id": "ev_crown_duel",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Bettor",
+      "line": "Five on Solari's boy. You in?",
+      "options": [
+        {
+          "text": "Bet on Solari.",
+          "goto": "r1"
+        },
+        {
+          "text": "Stop the duel.",
+          "goto": "r2",
+          "standing": {
+            "court": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Bettor",
+      "line": "He wins. You're a little richer."
+    },
+    {
+      "id": "r2",
+      "who": "Bettor",
+      "line": "Both sons glare at you and stalk off."
+    }
+  ]
+}

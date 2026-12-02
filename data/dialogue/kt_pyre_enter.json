@@ -1,0 +1,31 @@
+{
+  // [DRAFT - Claude] King's Trial, pyre: the Store Below, The Fourth King's final step. Second pass, layer 1.
+  "id": "kt_pyre_enter",
+  "draft": true,
+  "start": "s1",
+  "nodes": [
+    {
+      "id": "s1",
+      "who": "Echo",
+      "line": "A cellar under the sealed store, full of every lamp he lit as King.",
+      "next": "s2"
+    },
+    {
+      "id": "s2",
+      "who": "Echo",
+      "line": "An old man of light stands at the last lamp. If it's lit, the whole cellar lights.",
+      "next": "s3"
+    },
+    {
+      "id": "s3",
+      "who": "Echo",
+      "line": "He lights it. The roof comes down. He walks out of the rubble, and doesn't look back.",
+      "next": "s4"
+    },
+    {
+      "id": "s4",
+      "who": "First King",
+      "line": "Light only the last lamp. The cellar is begging for more."
+    }
+  ]
+}

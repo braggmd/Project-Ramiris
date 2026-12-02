@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] King's Trial door, volt. One line in the First King's voice.
+  "id": "lab_volt_trial_door",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "First King",
+      "line": "All of it. No shortcuts."
+    }
+  ]
+}

@@ -340,6 +340,11 @@ public partial class Campaign : Node3D
                         if (Input.IsActionJustPressed(InputActions.Use) || DebugTalkTo == talker.Name) { DebugTalkTo = ""; Ui.Prompt = ""; await FolkTalk(g, talker.Name); }
                     }
                 }
+                if (StreetDirector.Instance != null && IsInstanceValid(StreetDirector.Instance) && StreetDirector.Instance.TakeTalk())
+                {   // a street moment the player walked into: the next unseen Lumen Ring scene from the story's library
+                    var ev = StreetEvents.FirstOrDefault(e => !StoryFlags.Has("scene." + e.Id) && (!e.NightOnly || Remiris.World.CityClock.Part == Remiris.World.DayPart.Night));
+                    if (ev.Id != null) await Scene(g, ev.Id, ev.Speaker);
+                }
                 if (Remiris.World.CityClock.Tick((float)GetProcessDeltaTime()))
                     Objective = $"{board}\n{Remiris.World.CityClock.Label} · {Remiris.World.Weather.Label}";
                 Remiris.World.Weather.Tick((float)GetProcessDeltaTime());
@@ -485,6 +490,36 @@ public partial class Campaign : Node3D
         await Card(g, "labyrinth.scripted", $"\n\n{StoryDraft.Trials[i]}.");
         while (Alive(g) && !StoryFlags.Has(FlagTrial + i)) await Trial(g, i);
         if (Alive(g)) await PowerCard(g, i);
+        if (Alive(g)) await KeeperFight(g, i);
+    }
+
+    /// <summary>The labyrinth's Keeper, a tier 3 beast run from data/bosses. Fought with the power just won.</summary>
+    public static readonly Dictionary<string, (string Boss, string Scene, string Speaker)> Keepers = new()
+    {
+        ["pyre"] = ("keeper_cinder_warden", "lab_pyre_keeper", "The Cinder Warden"),
+        ["hoarfrost"] = ("keeper_rime_bride", "lab_hoar_keeper", "The Rime Bride"),
+    };
+    public BossRunner Keeper { get; private set; }
+    public int KeepersFought { get; private set; }
+    public Task DebugKeeperFight(int i) => KeeperFight(_gen, i);
+    async Task KeeperFight(int g, int i)
+    {
+        if (!EnemyWard.Enabled || !Keepers.TryGetValue(Labyrinths.All[i].Id, out var k)) return;
+        var errs = new List<string>();
+        var data = BossData.Load(k.Boss, errs);
+        if (data == null || errs.Count > 0 || StoryFlags.Has("keeper." + data.Id)) return;
+        await Scene(g, k.Scene, k.Speaker);
+        var at = _kid.GlobalPosition + _kid.GlobalBasis * new Vector3(0f, 0f, -12f);
+        await Fight(g, $"{data.Name}: break its ward, then bring it down", () =>
+        {
+            var e = Boss(data.Body, at, data.Name, 1f, data.Id);
+            Keeper = BossRunner.Attach(e, data, _kid, Labyrinths.Holds);
+            return new[] { e };
+        });
+        if (!Alive(g)) return;
+        KeepersFought++;
+        StoryFlags.Set("keeper." + data.Id);
+        foreach (var f in data.OnWin) StoryFlags.Set(f);
     }
 
     public int PowerCardsShown { get; private set; }
@@ -580,6 +615,12 @@ public partial class Campaign : Node3D
     async Task<int> Card(int g, string key, params string[] options) => await CardText(g, key, "", options);
     async Task<int> Card(int g, string key, string extra) => await CardText(g, key, extra);
 
+    /// <summary>Lumen Ring street scenes the director can lead into on the Act 3 plaza ([DRAFT - Claude], vault Claude/scripts/street_events).</summary>
+    public static readonly (string Id, string Speaker, bool NightOnly)[] StreetEvents =
+    {
+        ("ev_lumen_race", "Ring child", false), ("ev_lumen_horn", "Stall-keeper", false),
+        ("ev_lumen_preacher", "Grey-robed speaker", false), ("ev_lumen_lamp", "Lamplighter", true),
+    };
     public bool Talking { get; private set; }
     public int StoryScenesPlayed { get; private set; }
     public string LastStoryScene { get; private set; } = "";

@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Bark, Kaelin Windreed. One line.
+  "id": "bk_kaelin_good",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "Kaelin Windreed",
+      "line": "I'll keep that one."
+    }
+  ]
+}

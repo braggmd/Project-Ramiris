@@ -1,0 +1,27 @@
+{
+  // [DRAFT - Claude] Street event for the AI director (plain; leads to sq_crown_son). Never moves the Heart.
+  "id": "ev_crown_letter",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "House son",
+      "line": "Take this. Don't read it. Run.",
+      "options": [
+        {
+          "text": "Take the letter.",
+          "goto": "r1",
+          "set": [
+            "ev.crown_letter"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "House son",
+      "line": "He's gone before you can ask where to."
+    }
+  ]
+}

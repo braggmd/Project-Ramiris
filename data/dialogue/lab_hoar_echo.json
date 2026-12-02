@@ -1,0 +1,31 @@
+{
+  // [DRAFT - Claude] Hoarfrost Echo. The Third King and the one he swore to.
+  "id": "lab_hoar_echo",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Echo",
+      "line": "Two figures of light walk in step from the entrance.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Echo",
+      "line": "At the fork, she takes the long path. He takes the short one, alone.",
+      "next": "l3"
+    },
+    {
+      "id": "l3",
+      "who": "Echo",
+      "line": "At the bottom, only he arrives.",
+      "next": "l4"
+    },
+    {
+      "id": "l4",
+      "who": "Wall plaque",
+      "line": "He came back for no one."
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] Camp talk 3 with Rhen Windmane. Unlocked by bond; talk 4 is the late romance hook, after the Oath.
+  "id": "ct_rhen_3",
+  "draft": true,
+  "start": "ask",
+  "nodes": [
+    {
+      "id": "ask",
+      "who": "Rhen Windmane",
+      "line": "The fire's low.",
+      "options": [
+        {
+          "text": "The riders past the storm.",
+          "goto": "a",
+          "set": [
+            "ct.rhen.3"
+          ]
+        },
+        {
+          "text": "Just sit.",
+          "goto": "sit"
+        }
+      ]
+    },
+    {
+      "id": "a",
+      "who": "Rhen Windmane",
+      "line": "My great-great-grandmother waved them off. She waited forty years."
+    },
+    {
+      "id": "sit",
+      "who": "Rhen Windmane",
+      "line": "You sit together until the fire's out."
+    }
+  ]
+}

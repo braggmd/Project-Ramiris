@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] King's Trial, hoarfrost: the Bridal Hall, The Third King's final step. Second pass, layer 1.
+  "id": "kt_hoarfrost_enter",
+  "draft": true,
+  "start": "s1",
+  "nodes": [
+    {
+      "id": "s1",
+      "who": "Echo",
+      "line": "A bridge across a chasm that holds only while two cross it in step.",
+      "next": "s2"
+    },
+    {
+      "id": "s2",
+      "who": "Echo",
+      "line": "An old man of light stands at the edge, alone. He has been standing there for years.",
+      "next": "s3"
+    },
+    {
+      "id": "s3",
+      "who": "First King",
+      "line": "Cross in step with someone. A companion, or the guide, if you freed her."
+    }
+  ]
+}

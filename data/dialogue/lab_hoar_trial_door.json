@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] King's Trial door, hoar. One line in the First King's voice.
+  "id": "lab_hoar_trial_door",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "First King",
+      "line": "Keep the promise all the way down."
+    }
+  ]
+}

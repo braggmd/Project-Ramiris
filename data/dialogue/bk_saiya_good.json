@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Bark, Saiya. One line.
+  "id": "bk_saiya_good",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "Saiya",
+      "line": "Thank you."
+    }
+  ]
+}

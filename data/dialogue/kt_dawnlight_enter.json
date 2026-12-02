@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] King's Trial, dawnlight: the tomb, The First King's final step. Second pass, layer 1.
+  "id": "kt_dawnlight_enter",
+  "draft": true,
+  "start": "s1",
+  "nodes": [
+    {
+      "id": "s1",
+      "who": "Echo",
+      "line": "The First King writes the seal, then stops and waits.",
+      "next": "s2"
+    },
+    {
+      "id": "s2",
+      "who": "Echo",
+      "line": "He was the first to fail the last step.",
+      "next": "s3"
+    },
+    {
+      "id": "s3",
+      "who": "First King",
+      "line": "Wait in the light. Fight the King's shadow only where the light is."
+    }
+  ]
+}

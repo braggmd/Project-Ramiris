@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Rime Bride. She repeats the player.
+  "id": "lab_hoar_keeper",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Rime Bride",
+      "line": "She raises her hand when you raise yours. A beat late.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Rime Bride",
+      "line": "When the pattern breaks, she cracks from the hand that couldn't follow."
+    }
+  ]
+}

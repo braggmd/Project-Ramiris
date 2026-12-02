@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Bark, Lirael Mossvein. One line.
+  "id": "bk_lirael_good",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "Lirael Mossvein",
+      "line": "Keep one green thing alive for me. You just did."
+    }
+  ]
+}

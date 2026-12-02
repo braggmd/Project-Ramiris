@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] King's Trial door, pyre. One line in the First King's voice.
+  "id": "lab_pyre_trial_door",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "First King",
+      "line": "Light them all. Let nothing fall."
+    }
+  ]
+}

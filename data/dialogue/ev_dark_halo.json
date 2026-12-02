@@ -1,0 +1,24 @@
+{
+  // [DRAFT - Claude] Street event for the AI director (give). Never moves the Heart.
+  "id": "ev_dark_halo",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Lamplighter",
+      "line": "The halo's going. Help me keep it lit.",
+      "options": [
+        {
+          "text": "Light the next lamp.",
+          "goto": "r1"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Lamplighter",
+      "line": "It catches. The Skirlers wheel off."
+    }
+  ]
+}

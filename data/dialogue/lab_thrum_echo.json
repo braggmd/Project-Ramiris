@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Thrum Echo. The Sixth King, the living King, young.
+  "id": "lab_thrum_echo",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Echo",
+      "line": "A young man gives at every door. Everything they ask.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Echo",
+      "line": "At the end his gifts come back, and he looks at them for a long time.",
+      "next": "l3"
+    },
+    {
+      "id": "l3",
+      "who": "Wall plaque",
+      "line": "He is old now."
+    }
+  ]
+}

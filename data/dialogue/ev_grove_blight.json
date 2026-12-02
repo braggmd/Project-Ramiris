@@ -1,0 +1,27 @@
+{
+  // [DRAFT - Claude] Street event for the AI director (give; Grove Wardens Door). Never moves the Heart.
+  "id": "ev_grove_blight",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Grove Warden",
+      "line": "Grey blight across the road. We can't burn it. You can.",
+      "options": [
+        {
+          "text": "Burn a path.",
+          "goto": "r1",
+          "set": [
+            "fl_grove.door"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Grove Warden",
+      "line": "She plants a seed where the blight was."
+    }
+  ]
+}

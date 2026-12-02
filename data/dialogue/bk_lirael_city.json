@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Bark, Lirael Mossvein. One line.
+  "id": "bk_lirael_city",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "Lirael Mossvein",
+      "line": "Not one tree. How do you breathe?"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  // [DRAFT - Claude] Street event for the AI director (give; leads to sq_spine_kit). Never moves the Heart.
+  "id": "ev_spine_helmet",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Guard recruit",
+      "line": "My helmet! Stop it, stop it!",
+      "options": [
+        {
+          "text": "Catch it.",
+          "goto": "r1",
+          "set": [
+            "ev.spine_helmet"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Guard recruit",
+      "line": "He jams it on backwards. Thanks!"
+    }
+  ]
+}

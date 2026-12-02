@@ -1,0 +1,27 @@
+{
+  // [DRAFT - Claude] Street event for the AI director (give; leads to sq_spine_names). Never moves the Heart.
+  "id": "ev_spine_carver",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Guard widow",
+      "line": "My hand won't do the last letter.",
+      "options": [
+        {
+          "text": "Sit with her.",
+          "goto": "r1",
+          "set": [
+            "ev.spine_carver"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Guard widow",
+      "line": "You sit. After a while she finishes it herself."
+    }
+  ]
+}

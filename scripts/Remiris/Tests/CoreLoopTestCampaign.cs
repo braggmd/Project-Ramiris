@@ -100,6 +100,19 @@ public partial class CoreLoopTest
         }
         Check(bossOk, "campaign Cassius fights at the core with a boss bar; at two-thirds health he enters phase 2 (faster, a bark, reinforcements)",
             $"boss={boss?.Key} location={c2.Location} phase={boss?.Phase} speed={boss?.Enemy.BossSpeed} bar={c2.Ui?.BossShown} line={c2.Ui?.SubtitleText}", "campaign");
+        // the Pyre labyrinth's Keeper, run from its boss file
+        StoryFlags.Clear("keeper.keeper_cinder_warden"); StoryFlags.Clear("lab_pyre_cellars.keeper_done");
+        var keeperTask = c2.DebugKeeperFight(0);
+        for (int i = 0; i < 400 && (c2.Keeper == null || c2.Bosses.Count == 0 || c2.Bosses[0].Key != "keeper_cinder_warden"); i++) { if (c2.Ui != null && c2.Ui.CardOpen) c2.Ui.Choice = 0; await Frames(2); }
+        await Frames(3);
+        var kp = c2.Keeper;
+        bool keeperIn = kp != null && kp.Ward != null && kp.Ward.Tier == 3 && kp.Ward.Up && kp.Braziers.Count == 6 && StoryFlags.Has("scene.lab_pyre_keeper")
+            && c2.Objective.Contains("Cinder Warden");
+        c2.DebugComplete();
+        for (int i = 0; i < 200 && c2.KeepersFought == 0; i++) { if (c2.Ui != null && c2.Ui.CardOpen) c2.Ui.Choice = 0; await Frames(2); }
+        bool keeperWon = c2.KeepersFought == 1 && StoryFlags.Has("keeper.keeper_cinder_warden") && StoryFlags.Has("lab_pyre_cellars.keeper_done");
+        Check(keeperIn && keeperWon, "campaign the Pyre labyrinth ends on its Keeper: the Cinder Warden's scene plays, it stands with a tier 3 ward and six braziers, and winning sets its flags so it never repeats",
+            $"in={keeperIn} (ward {kp?.Ward?.Power} tier {kp?.Ward?.Tier}, braziers {kp?.Braziers.Count}, objective \"{c2.Objective}\") won={keeperWon} fought={c2.KeepersFought}", "campaign");
         c2.Shutdown();
         await Frames(3);
 

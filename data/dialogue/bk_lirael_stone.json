@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Bark, Lirael Mossvein. One line.
+  "id": "bk_lirael_stone",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "Lirael Mossvein",
+      "line": "Stone. Like the trees at the edge."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Bark, Kaelin Windreed. One line.
+  "id": "bk_kaelin_shard",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "Kaelin Windreed",
+      "line": "Do you hear it? No. Of course not."
+    }
+  ]
+}

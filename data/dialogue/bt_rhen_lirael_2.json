@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Pair banter while walking. Exchanges unlock in order.
+  "id": "bt_rhen_lirael_2",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Rhen Windmane",
+      "line": "Your trees kept my beasts dry. I owe you.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Lirael Mossvein",
+      "line": "You owe the trees."
+    }
+  ]
+}

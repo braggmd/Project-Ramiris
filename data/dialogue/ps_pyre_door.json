@@ -1,0 +1,39 @@
+{
+  // [DRAFT - Claude] The player's own step, pyre. The room itself is filled from personal_steps.json. This file is the door only.
+  "id": "ps_pyre_door",
+  "draft": true,
+  "start": "door",
+  "nodes": [
+    {
+      "id": "door",
+      "who": "Second door",
+      "line": "Where the old King stood, there is a second door. It has your shape.",
+      "options": [
+        {
+          "text": "Open it.",
+          "goto": "open",
+          "need": [
+            "tree.pyre.tier5"
+          ]
+        },
+        {
+          "text": "Touch it.",
+          "goto": "locked",
+          "need": [
+            "!tree.pyre.tier5"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "who": "Second door",
+      "line": "Your own light walks through ahead of you."
+    },
+    {
+      "id": "locked",
+      "who": "Second door",
+      "line": "The seal doesn't answer you yet."
+    }
+  ]
+}

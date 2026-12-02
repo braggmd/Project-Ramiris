@@ -1,0 +1,55 @@
+{
+  // [DRAFT - Claude] The Last Listener. Not a fight. The player hears her to the end; leaving resumes it; sets lab.6.clear when done in code.
+  "id": "lab_draw_listener",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Last Listener",
+      "line": "Sit. It's a long one. I'm the last who remembers his voice, so I'll do it properly.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Last Listener",
+      "line": "He came down the mountain in winter. He was taller than anyone. He knelt anyway.",
+      "next": "l3"
+    },
+    {
+      "id": "l3",
+      "who": "Last Listener",
+      "line": "He said: I need people who can hear the seal breathe. It will change you, and I can't change you back.",
+      "next": "l4"
+    },
+    {
+      "id": "l4",
+      "who": "Last Listener",
+      "line": "A hundred said yes. Their ears grew. Their children were born hearing.",
+      "next": "l5"
+    },
+    {
+      "id": "l5",
+      "who": "Last Listener",
+      "line": "He wrote a Charter. Half of it is in your city. The other half is here, in me.",
+      "next": "l6"
+    },
+    {
+      "id": "l6",
+      "who": "Last Listener",
+      "line": "He promised to come back and make us whole. He never came.",
+      "next": "l7"
+    },
+    {
+      "id": "l7",
+      "who": "Last Listener",
+      "line": "For a long time we were angry. Then we weren't. We can hear the whole world breathing. Who'd give that back?",
+      "next": "l8"
+    },
+    {
+      "id": "l8",
+      "who": "Last Listener",
+      "line": "There. That's the second half. Carry it carefully."
+    }
+  ]
+}

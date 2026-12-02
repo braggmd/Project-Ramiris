@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Bark, Kaelin Windreed. One line.
+  "id": "bk_kaelin_iron",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "Kaelin Windreed",
+      "line": "Shorter isn't always kinder."
+    }
+  ]
+}

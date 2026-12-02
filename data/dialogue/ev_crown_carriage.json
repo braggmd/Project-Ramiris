@@ -1,0 +1,39 @@
+{
+  // [DRAFT - Claude] Street event for the AI director (give). Never moves the Heart.
+  "id": "ev_crown_carriage",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Lady in a carriage",
+      "line": "The wheel's gone. Escort me home and I'll make it worth your while.",
+      "options": [
+        {
+          "text": "Escort her.",
+          "goto": "r1",
+          "set": [
+            "ev.crown_carriage"
+          ],
+          "standing": {
+            "court": 1
+          }
+        },
+        {
+          "text": "Not my problem.",
+          "goto": "r2"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Lady in a carriage",
+      "line": "She pays in coin and in a name you'll need later."
+    },
+    {
+      "id": "r2",
+      "who": "Lady in a carriage",
+      "line": "She closes the curtain."
+    }
+  ]
+}

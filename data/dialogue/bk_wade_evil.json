@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Wade gesture card. He does not speak.
+  "id": "bk_wade_evil",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "Wade Merrick",
+      "line": "Wade steps back half a pace and stays there."
+    }
+  ]
+}

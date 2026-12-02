@@ -1,0 +1,27 @@
+{
+  // [DRAFT - Claude] Street event for the AI director (give; leads to sq_lumen_hours). Never moves the Heart.
+  "id": "ev_lumen_glasses",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Pillar keeper",
+      "line": "My glasses. I had them a moment ago.",
+      "options": [
+        {
+          "text": "Help her look.",
+          "goto": "r1",
+          "set": [
+            "ev.lumen_glasses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Pillar keeper",
+      "line": "Found, on her own head. She laughs until she coughs."
+    }
+  ]
+}

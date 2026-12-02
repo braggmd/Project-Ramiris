@@ -1,0 +1,42 @@
+{
+  // [DRAFT - Claude] Street event for the AI director (give or take). Never moves the Heart.
+  "id": "ev_warren_debt",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Debt collector",
+      "line": "Out of the way. This furniture belongs to the Almoner's ledger now.",
+      "options": [
+        {
+          "text": "Pay the debt.",
+          "goto": "r1",
+          "set": [
+            "ev.warren_debt_paid"
+          ],
+          "standing": {
+            "shelter": 1
+          }
+        },
+        {
+          "text": "Buy the furniture cheap.",
+          "goto": "r2",
+          "set": [
+            "ev.warren_debt_bought"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Debt collector",
+      "line": "The family stares at you, then carries the chairs back in."
+    },
+    {
+      "id": "r2",
+      "who": "Debt collector",
+      "line": "He takes your coin with a wink."
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  // [DRAFT - Claude] Street event for the AI director (give or take; Windborne Door). Never moves the Heart.
+  "id": "ev_reach_rider",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Wounded rider",
+      "line": "Water. And my beast. Don't let it run.",
+      "options": [
+        {
+          "text": "Help the rider.",
+          "goto": "r1",
+          "set": [
+            "fl_windborne.door"
+          ],
+          "standing": {
+            "nomads": 1
+          }
+        },
+        {
+          "text": "Take the beast.",
+          "goto": "r2",
+          "set": [
+            "ev.reach_beast_taken"
+          ],
+          "standing": {
+            "nomads": -2
+          }
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Wounded rider",
+      "line": "She tells you where the nearest Clan camp is."
+    },
+    {
+      "id": "r2",
+      "who": "Wounded rider",
+      "line": "It's a good beast. The rider shouts after you until you're out of earshot."
+    }
+  ]
+}

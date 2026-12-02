@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Cinder Warden. A construct with no voice.
+  "id": "lab_pyre_keeper",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Cinder Warden",
+      "line": "The lamp-head turns toward the braziers, and every one of them flares."
+    }
+  ]
+}

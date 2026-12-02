@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] Camp talk 1 with Kaelin Windreed. Unlocked by bond; talk 4 is the late romance hook, after the Oath.
+  "id": "ct_kaelin_1",
+  "draft": true,
+  "start": "ask",
+  "nodes": [
+    {
+      "id": "ask",
+      "who": "Kaelin Windreed",
+      "line": "The fire's low.",
+      "options": [
+        {
+          "text": "What does a memory sound like?",
+          "goto": "a",
+          "set": [
+            "ct.kaelin.1"
+          ]
+        },
+        {
+          "text": "Just sit.",
+          "goto": "sit"
+        }
+      ]
+    },
+    {
+      "id": "a",
+      "who": "Kaelin Windreed",
+      "line": "Like a bell rung in another room."
+    },
+    {
+      "id": "sit",
+      "who": "Kaelin Windreed",
+      "line": "You sit together until the fire's out."
+    }
+  ]
+}

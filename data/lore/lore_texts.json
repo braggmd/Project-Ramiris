@@ -1,0 +1,278 @@
+{
+ "draft": true,
+ "status": "OPTION, DRAFT placeholder texts",
+ "texts": [
+  {
+   "id": "cx_city",
+   "kind": "codex",
+   "title": "Lucendra",
+   "found": "Start of Act 1",
+   "teaches": "The city as its people see it",
+   "text": "A city of nine hundred years, built around the Lumen pillar and kept by the King's Dome. Its people say the light in the stones was here before the first house, and that the King keeps it lit."
+  },
+  {
+   "id": "cx_dome",
+   "kind": "codex",
+   "title": "The King's Dome",
+   "found": "Act 1, Citadel Spine",
+   "teaches": "The barrier exists and protects",
+   "text": "Nobody living has seen the Dome. Scholars say it is everywhere above the city, thinner than a thought. The Guard says it is there because the King is there."
+  },
+  {
+   "id": "cx_edge",
+   "kind": "codex",
+   "title": "The White Wall",
+   "found": "Act 2, first sight of the edge storm",
+   "teaches": "The edge storm is the dead outer barrier",
+   "text": "Riders call it the White Wall and sailors call it the Hem. It does not move and it does not end. Things that go into it do not come out."
+  },
+  {
+   "id": "cx_stone",
+   "kind": "codex",
+   "title": "White stone",
+   "found": "Act 2, the open map",
+   "teaches": "Calcification outside the city",
+   "text": "Outside the city the dead do not rot. They whiten, from the skin inward, until they are stone. Inside the walls a body is only a body. No one agrees why."
+  },
+  {
+   "id": "cx_kings",
+   "kind": "codex",
+   "title": "The Kings",
+   "found": "Act 1, the time skip",
+   "teaches": "The Crown is chosen by trial",
+   "text": "Six Kings since the First. No King's child has ever been crowned. The Crown is given by a trial at the temple, and the trial does not explain itself."
+  },
+  {
+   "id": "cx_eras",
+   "kind": "codex",
+   "title": "The Eras",
+   "found": "Act 2, Inkward",
+   "teaches": "Each reign is named for a failure",
+   "text": "The Scholars name each reign for what went wrong in it: Wrath, Ash, Lust, Gluttony, Sloth. The present reign is not named yet. Most people already call it Greed, quietly."
+  },
+  {
+   "id": "cx_cult",
+   "kind": "codex",
+   "title": "The Cult of the Unknown",
+   "found": "Act 1, after the Festival",
+   "teaches": "The Cult is old and patient",
+   "text": "A faith of the grey robe. It has been crushed in every reign and has come back in every reign. Its prayers are about waiting."
+  },
+  {
+   "id": "cx_ramiri",
+   "kind": "codex",
+   "title": "Ramiri",
+   "found": "Act 1, the Awakening",
+   "teaches": "Powers bend what exists",
+   "text": "Ramiri does not make anything new. It bends what is already there: heat, cold, current, water, sound, weight, light. Those who can do it are rare, and most factions have none."
+  },
+  {
+   "id": "cx_remiris",
+   "kind": "codex",
+   "title": "Remiris",
+   "found": "Act 3, Inkward",
+   "teaches": "A soul-core the seal is paid with",
+   "text": "The Scholars' word for the part of a person that Ramiri passes through. Old texts say a King paid with his. The texts do not say what that cost him."
+  },
+  {
+   "id": "cx_rabbit",
+   "kind": "codex",
+   "title": "The Rabbit Folk",
+   "found": "Act 2, the Listening Well",
+   "teaches": "They were changed on purpose, by choice",
+   "text": "A people of long ears and quiet feet under Warrenrow and in the high peaks. They say they were not born this way. They say they chose it."
+  },
+  {
+   "id": "cx_thralls",
+   "kind": "codex",
+   "title": "Thralls",
+   "found": "Act 2, the Mender's lab",
+   "teaches": "Hybrids are corpse puppets of the old frozen stock",
+   "text": "The Cult's beasts are not alive. They are the colony's frozen animals, dead a thousand years, strung into human shapes with black sludge and stolen grammar. Cut one and no light comes out."
+  },
+  {
+   "id": "cx_labyrinths",
+   "kind": "codex",
+   "title": "The King's Labyrinths",
+   "found": "Act 1, after Pyre",
+   "teaches": "Pocket worlds built by Kings",
+   "text": "Every King before the present one walked a path the First King laid. Each one built a world behind a door, shaped like what they were proudest of. Each one hid a last room they never passed."
+  },
+  {
+   "id": "ws_01",
+   "kind": "shard",
+   "title": "A song in the square",
+   "found": "Act 3, the Whispering Groves",
+   "teaches": "The Descent began with sacrifice",
+   "text": "[a crowd, singing] ...and it said the gift would make us whole. My brother went up the steps first. When the light came down it had his face for a moment. Then it had no face."
+  },
+  {
+   "id": "ws_02",
+   "kind": "shard",
+   "title": "The thing above",
+   "found": "Act 3",
+   "teaches": "The Celestial is a fallen angel that hates humanity",
+   "text": "It did not want worship. We thought it did. It wanted us to stop. Every one of us, every child. It said so in a voice that was nothing but weight."
+  },
+  {
+   "id": "ws_03",
+   "kind": "shard",
+   "title": "The young priest",
+   "found": "Act 3",
+   "teaches": "Cassius was there at the start",
+   "text": "There was a priest on the steps, young, with a high collar. He thanked each of us by name before we went up. He knew every name. I still hear him thanking me."
+  },
+  {
+   "id": "ws_04",
+   "kind": "shard",
+   "title": "The army",
+   "found": "Act 3",
+   "teaches": "The army of the Unknown",
+   "text": "They came out of the cracks after the light. Men we knew, with black running out of them. They did not stop when they were cut. They only stopped when they were broken."
+  },
+  {
+   "id": "ws_05",
+   "kind": "shard",
+   "title": "The man who understood",
+   "found": "Act 3",
+   "teaches": "The First King understood the bending of fate",
+   "text": "He drew on the ground with a stick and the ground listened. He said: everything is already written. I can only change the grammar."
+  },
+  {
+   "id": "ws_06",
+   "kind": "shard",
+   "title": "The volunteers",
+   "found": "Act 3, near the Frostshatter Peaks",
+   "teaches": "The Rabbit Folk began as volunteers",
+   "text": "He asked who could listen for it, all the time, forever. He said it would change us and he could not change us back. My mother put her hand up first."
+  },
+  {
+   "id": "ws_07",
+   "kind": "shard",
+   "title": "The night of the seal",
+   "found": "Act 3",
+   "teaches": "The seal cost the First King his Remiris",
+   "text": "He went up the tower alone. The moon came down close enough to touch. When he came back down he was smaller somehow, and he did not laugh again."
+  },
+  {
+   "id": "ws_08",
+   "kind": "shard",
+   "title": "The ones who hid",
+   "found": "Act 3",
+   "teaches": "The army split; part became the Cult",
+   "text": "Not all of them were caught. The young priest walked out of the city with forty of them in grey cloaks. He said: we will wait. He said it kindly."
+  },
+  {
+   "id": "fk_01",
+   "kind": "scrap",
+   "title": "First King Scrap I",
+   "found": "Act 1, the Pyre labyrinth, first room",
+   "teaches": "He starts the player with fire",
+   "text": "For whoever comes after: start with fire. It teaches you what you can burn and what you must not."
+  },
+  {
+   "id": "fk_02",
+   "kind": "scrap",
+   "title": "First King Scrap II",
+   "found": "Act 2, Stormheart",
+   "teaches": "The oath has seven steps",
+   "text": "Seven steps. I have written the first and the last. The ones who come after me will write the rest with their own lives. I am sorry for that."
+  },
+  {
+   "id": "fk_03",
+   "kind": "scrap",
+   "title": "First King Scrap III",
+   "found": "Act 2, the Azure Shallows",
+   "teaches": "He knew Kings would fail",
+   "text": "Each of them will pass every room but one. I built the last room so that it would wait for them. I hope it waits long enough."
+  },
+  {
+   "id": "fk_04",
+   "kind": "scrap",
+   "title": "First King Scrap IV",
+   "found": "Act 3, the Deep Warren",
+   "teaches": "He asked the Rabbit Folk to forgive him",
+   "text": "To the hundred: I promised to make you whole and I cannot. I am leaving you this place instead. It is the only thing I built that he will never find."
+  },
+  {
+   "id": "fk_05",
+   "kind": "scrap",
+   "title": "First King Scrap V",
+   "found": "Act 3, the Inkward archive",
+   "teaches": "Why the seal stopped",
+   "text": "I have done what I could and I have stopped. [The signature is crossed out.]"
+  },
+  {
+   "id": "fk_06",
+   "kind": "scrap",
+   "title": "First King Scrap VI",
+   "found": "Act 5, the tomb",
+   "teaches": "He ends by granting light",
+   "text": "If you are reading this, you walked all of it. I could not. Take the light. It was always meant for the one who finished."
+  },
+  {
+   "id": "is_01",
+   "kind": "sentence",
+   "title": "The Sentence, page 3",
+   "found": "Act 3, the deep stacks",
+   "teaches": "The seal is written in grammar",
+   "text": "The seal is a sentence. A sentence binds what it names. This one names a thing in the sky and says: stay."
+  },
+  {
+   "id": "is_02",
+   "kind": "sentence",
+   "title": "The Sentence, page 11",
+   "found": "Act 3",
+   "teaches": "The seal is incomplete",
+   "text": "The verb is missing. Without the verb the sentence holds, but it does not end. Something that does not end can be argued with."
+  },
+  {
+   "id": "is_03",
+   "kind": "sentence",
+   "title": "The Sentence, page 17",
+   "found": "Act 3",
+   "teaches": "Living Cult leaders weaken the seal",
+   "text": "Each who serves the named thing is a voice against the sentence. The more voices, the weaker the stay."
+  },
+  {
+   "id": "is_04",
+   "kind": "sentence",
+   "title": "The Sentence, page 22",
+   "found": "Act 3",
+   "teaches": "A re-seal needs a willing payment",
+   "text": "The sentence was paid in a Remiris given. A taken payment is a weaker word. A given one holds."
+  },
+  {
+   "id": "is_05",
+   "kind": "sentence",
+   "title": "The Sentence, page 29 (cut)",
+   "found": "Act 3, recovered from the Reader",
+   "teaches": "The Reader steals clauses",
+   "text": "[The page is cut out. A note in a neat hand on the stub:] Taken for study. K.R."
+  },
+  {
+   "id": "is_06",
+   "kind": "sentence",
+   "title": "The Sentence, page 31",
+   "found": "Act 3",
+   "teaches": "The moon gate opens with light",
+   "text": "What was written in light is unwritten in light. The door upward answers to the seventh."
+  },
+  {
+   "id": "is_07",
+   "kind": "sentence",
+   "title": "The Sentence, marginal note",
+   "found": "Act 3",
+   "teaches": "Cassius through the eras",
+   "text": "[A margin note, the same hand in ink of five different ages:] Patience."
+  },
+  {
+   "id": "is_08",
+   "kind": "sentence",
+   "title": "The Sentence, last page",
+   "found": "Act 5, after the tomb",
+   "teaches": "The player finishes the sentence",
+   "text": "[Blank, except for one word in the First King's hand at the top. The rest of the page is waiting.]"
+  }
+ ]
+}

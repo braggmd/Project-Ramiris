@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] The Drowned Mercy. Sick, not evil.
+  "id": "lab_aqua_keeper",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Drowned Mercy",
+      "line": "A huge pale shape rises. Black runs from five sores along its side. It isn't angry. It's hurting."
+    }
+  ]
+}

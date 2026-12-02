@@ -1,0 +1,39 @@
+{
+  // [DRAFT - Claude] Street event for the AI director (take). Never moves the Heart.
+  "id": "ev_crown_servant",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Servant",
+      "line": "The silver! Please, help me pick it up before they see.",
+      "options": [
+        {
+          "text": "Help him.",
+          "goto": "r1",
+          "standing": {
+            "court": 1
+          }
+        },
+        {
+          "text": "Pocket a spoon.",
+          "goto": "r2",
+          "set": [
+            "ev.crown_spoon"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Servant",
+      "line": "Every spoon back on the tray."
+    },
+    {
+      "id": "r2",
+      "who": "Servant",
+      "line": "Nobody saw. Probably."
+    }
+  ]
+}

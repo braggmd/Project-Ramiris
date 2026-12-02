@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Bark, Lirael Mossvein. One line.
+  "id": "bk_lirael_aqua",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "Lirael Mossvein",
+      "line": "Heal it. Don't argue, heal it."
+    }
+  ]
+}

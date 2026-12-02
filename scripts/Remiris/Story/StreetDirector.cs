@@ -187,6 +187,7 @@ public partial class StreetDirector : Node
         if (Active == null) return;
         Last = $"{Active} ({(engaged ? "engaged" : "ignored")})";
         IgnoredRun = engaged ? 0 : IgnoredRun + 1;
+        if (engaged && Active is Nudge.Help or Nudge.Argument) _talkOwed = true;   // the campaign answers with a written street scene
         if (engaged) { Engaged++; Interest = 100f; } else { Ignored++; Interest = Mathf.Min(100f, Interest + Constants.DirectorIgnoredBack); }
         if (text != "" && _p != null && IsInstanceValid(_p)) _p.Post(text);
         if (_prop != null && IsInstanceValid(_prop)) _prop.QueueFree();
@@ -195,6 +196,10 @@ public partial class StreetDirector : Node
         Active = null; ActiveName = ""; _npc = null;
         Why = "nudge over";
     }
+
+    bool _talkOwed;
+    /// <summary>True once after the player walked up to a help call or an argument: time for a written street scene.</summary>
+    public bool TakeTalk() { bool t = _talkOwed; _talkOwed = false; return t; }
 
     /// <summary>Tests: finish the running nudge as ignored.</summary>
     public void DebugTimeOut() => End(false, "");

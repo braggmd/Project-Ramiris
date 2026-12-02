@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] King's Trial, thrum: the Twelfth Door, The Sixth King's final step. Second pass, layer 1.
+  "id": "kt_thrum_enter",
+  "draft": true,
+  "start": "s1",
+  "nodes": [
+    {
+      "id": "s1",
+      "who": "Echo",
+      "line": "A door that asks for the crown.",
+      "next": "s2"
+    },
+    {
+      "id": "s2",
+      "who": "Echo",
+      "line": "An old man of light stands in front of it, very still. He is still standing there because he is still alive.",
+      "next": "s3"
+    },
+    {
+      "id": "s3",
+      "who": "First King",
+      "line": "Give something real at the door: one power tier, until the trial ends."
+    }
+  ]
+}

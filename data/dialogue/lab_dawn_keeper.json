@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The King's shadow, Cassius's First War shape.
+  "id": "lab_dawn_keeper",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "King's shadow",
+      "line": "You've been waiting all your life. So did he. Look where it got him.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "King's shadow",
+      "line": "Stop. Let it open. Everything rests, after.",
+      "next": "l3"
+    },
+    {
+      "id": "l3",
+      "who": "King's shadow",
+      "line": "Patience is only surrender with better manners."
+    }
+  ]
+}

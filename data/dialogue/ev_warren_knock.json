@@ -1,0 +1,27 @@
+{
+  // [DRAFT - Claude] Street event for the AI director (plain; leads to sq_warren_shelter). Never moves the Heart.
+  "id": "ev_warren_knock",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Warrenrow child",
+      "line": "One long, two short, one long. The door shuts in your face.",
+      "options": [
+        {
+          "text": "Try the knock.",
+          "goto": "r1",
+          "set": [
+            "sq.warren_shelter.known"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Warrenrow child",
+      "line": "It opens a crack."
+    }
+  ]
+}

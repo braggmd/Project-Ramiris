@@ -1,0 +1,39 @@
+{
+  // [DRAFT - Claude] Street event for the AI director (give or take; leads to sq_dust_lamps). Never moves the Heart.
+  "id": "ev_dust_lamp",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Lamp-Thief",
+      "line": "Light for the stalls. Free. Don't ask from where.",
+      "options": [
+        {
+          "text": "Take a chit for a stall.",
+          "goto": "r1",
+          "standing": {
+            "shelter": 1
+          }
+        },
+        {
+          "text": "Take one for yourself.",
+          "goto": "r2",
+          "standing": {
+            "undercroft": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Lamp-Thief",
+      "line": "You give it to the nearest stall. Their lamp comes on."
+    },
+    {
+      "id": "r2",
+      "who": "Lamp-Thief",
+      "line": "It spends well."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Pyre Echo variant if the player burned the store.
+  "id": "lab_pyre_echo_burned",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Echo",
+      "line": "At the blown ledge the echo stops, and looks at it for a long time, before walking on."
+    }
+  ]
+}

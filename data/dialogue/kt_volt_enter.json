@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] King's Trial, volt: the Unfinished Line, The Fifth King's final step. Second pass, layer 1.
+  "id": "kt_volt_enter",
+  "draft": true,
+  "start": "s1",
+  "nodes": [
+    {
+      "id": "s1",
+      "who": "Echo",
+      "line": "The circuit that feeds the seal's weakest point.",
+      "next": "s2"
+    },
+    {
+      "id": "s2",
+      "who": "Echo",
+      "line": "An old King tests the last switch a third time. It fails. He leaves it.",
+      "next": "s3"
+    },
+    {
+      "id": "s3",
+      "who": "First King",
+      "line": "Finish the whole line in one go, with no rest."
+    }
+  ]
+}

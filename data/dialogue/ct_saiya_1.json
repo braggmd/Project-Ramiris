@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] Camp talk 1 with Saiya. Unlocked by bond; talk 4 is the late romance hook, after the Oath.
+  "id": "ct_saiya_1",
+  "draft": true,
+  "start": "ask",
+  "nodes": [
+    {
+      "id": "ask",
+      "who": "Saiya",
+      "line": "The fire's low.",
+      "options": [
+        {
+          "text": "What will you never sell?",
+          "goto": "a",
+          "set": [
+            "ct.saiya.1"
+          ]
+        },
+        {
+          "text": "Just sit.",
+          "goto": "sit"
+        }
+      ]
+    },
+    {
+      "id": "a",
+      "who": "Saiya",
+      "line": "My name. The real one. Nobody's offered enough."
+    },
+    {
+      "id": "sit",
+      "who": "Saiya",
+      "line": "You sit together until the fire's out."
+    }
+  ]
+}

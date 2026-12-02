@@ -77,6 +77,7 @@ public static class DevTools
         var errors = new List<string>();
         foreach (var id in Cutscene.Ids()) Cutscene.Load(id, errors);
         foreach (var id in Dialogue.Ids()) Dialogue.Load(id, errors);
+        foreach (var id in BossData.Ids()) BossData.Load(id, errors);
         errors.AddRange(StoryDraft.LoadOverrides());
         errors.AddRange(StoryLint.Check());
         return errors;

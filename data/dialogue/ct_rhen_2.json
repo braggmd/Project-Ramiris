@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] Camp talk 2 with Rhen Windmane. Unlocked by bond; talk 4 is the late romance hook, after the Oath.
+  "id": "ct_rhen_2",
+  "draft": true,
+  "start": "ask",
+  "nodes": [
+    {
+      "id": "ask",
+      "who": "Rhen Windmane",
+      "line": "The fire's low.",
+      "options": [
+        {
+          "text": "The herd rights.",
+          "goto": "a",
+          "set": [
+            "ct.rhen.2"
+          ]
+        },
+        {
+          "text": "Just sit.",
+          "goto": "sit"
+        }
+      ]
+    },
+    {
+      "id": "a",
+      "who": "Rhen Windmane",
+      "line": "Grass is the only thing we own. Owning it is the only thing we argue about."
+    },
+    {
+      "id": "sit",
+      "who": "Rhen Windmane",
+      "line": "You sit together until the fire's out."
+    }
+  ]
+}

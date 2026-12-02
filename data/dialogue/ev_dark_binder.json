@@ -1,0 +1,27 @@
+{
+  // [DRAFT - Claude] Street event for the AI director (give). Never moves the Heart.
+  "id": "ev_dark_binder",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Woman, carried",
+      "line": "Help! It won't let go!",
+      "options": [
+        {
+          "text": "Go after it.",
+          "goto": "r1",
+          "set": [
+            "ev.dark_binder_chased"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Woman, carried",
+      "line": "The Binder turns down an unlit street."
+    }
+  ]
+}

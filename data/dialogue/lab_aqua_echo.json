@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Aqua Echo. The Second King.
+  "id": "lab_aqua_echo",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Echo",
+      "line": "A King kneels in the shallows and heals a wounded rival, and they walk on together.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Echo",
+      "line": "At the last door he looks back at a small hurt figure with long ears. He walks out.",
+      "next": "l3"
+    },
+    {
+      "id": "l3",
+      "who": "Wall plaque",
+      "line": "In his reign the Charter was ignored."
+    }
+  ]
+}

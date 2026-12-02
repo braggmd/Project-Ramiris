@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Pair banter while walking. Exchanges unlock in order.
+  "id": "bt_rhen_kaelin_3",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Rhen Windmane",
+      "line": "The riders past the storm are alive. Somewhere.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Kaelin Windreed",
+      "line": "Then why don't the shards ever hear them?"
+    }
+  ]
+}

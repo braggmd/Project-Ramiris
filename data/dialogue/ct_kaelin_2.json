@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] Camp talk 2 with Kaelin Windreed. Unlocked by bond; talk 4 is the late romance hook, after the Oath.
+  "id": "ct_kaelin_2",
+  "draft": true,
+  "start": "ask",
+  "nodes": [
+    {
+      "id": "ask",
+      "who": "Kaelin Windreed",
+      "line": "The fire's low.",
+      "options": [
+        {
+          "text": "The First King.",
+          "goto": "a",
+          "set": [
+            "ct.kaelin.2"
+          ]
+        },
+        {
+          "text": "Just sit.",
+          "goto": "sit"
+        }
+      ]
+    },
+    {
+      "id": "a",
+      "who": "Kaelin Windreed",
+      "line": "If he lied, I want the whole lie. I'm afraid it's worse than a lie."
+    },
+    {
+      "id": "sit",
+      "who": "Kaelin Windreed",
+      "line": "You sit together until the fire's out."
+    }
+  ]
+}

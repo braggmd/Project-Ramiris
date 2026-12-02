@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] King's Trial, draw: the Bottom of the Well, The First King's final step. Second pass, layer 1.
+  "id": "kt_draw_enter",
+  "draft": true,
+  "start": "s1",
+  "nodes": [
+    {
+      "id": "s1",
+      "who": "Echo",
+      "line": "Total dark. A long way down.",
+      "next": "s2"
+    },
+    {
+      "id": "s2",
+      "who": "Echo",
+      "line": "A tall man of light walks down alone and will not let anyone carry him. He never reaches the bottom.",
+      "next": "s3"
+    },
+    {
+      "id": "s3",
+      "who": "First King",
+      "line": "Let a Listener carry you the last stretch."
+    }
+  ]
+}

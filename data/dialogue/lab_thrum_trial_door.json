@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] King's Trial door, thrum. One line in the First King's voice.
+  "id": "lab_thrum_trial_door",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "First King",
+      "line": "Give first. Wait for the rest."
+    }
+  ]
+}

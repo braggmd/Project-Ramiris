@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Pair banter while walking. Exchanges unlock in order.
+  "id": "bt_rhen_kaelin_1",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Rhen Windmane",
+      "line": "You never look at the sky.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Kaelin Windreed",
+      "line": "The sky never says anything."
+    }
+  ]
+}

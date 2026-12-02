@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Bark, Saiya. One line.
+  "id": "bk_saiya_lantern",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "Saiya",
+      "line": "Kind. It will cost you. Do it anyway."
+    }
+  ]
+}

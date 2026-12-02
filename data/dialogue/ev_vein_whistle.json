@@ -1,0 +1,27 @@
+{
+  // [DRAFT - Claude] Street event for the AI director (plain; leads to sq_vein_whistle). Never moves the Heart.
+  "id": "ev_vein_whistle",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Crane foreman",
+      "line": "Two short! Move!",
+      "options": [
+        {
+          "text": "Dive.",
+          "goto": "r1",
+          "set": [
+            "ev.vein_whistle"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Crane foreman",
+      "line": "The load swings past where you were."
+    }
+  ]
+}

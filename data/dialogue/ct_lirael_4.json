@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] Camp talk 4 with Lirael Mossvein. Unlocked by bond; talk 4 is the late romance hook, after the Oath.
+  "id": "ct_lirael_4",
+  "draft": true,
+  "start": "ask",
+  "nodes": [
+    {
+      "id": "ask",
+      "who": "Lirael Mossvein",
+      "line": "The fire's low.",
+      "options": [
+        {
+          "text": "A grove of our own?",
+          "goto": "a",
+          "set": [
+            "ct.lirael.4"
+          ]
+        },
+        {
+          "text": "Just sit.",
+          "goto": "sit"
+        }
+      ]
+    },
+    {
+      "id": "a",
+      "who": "Lirael Mossvein",
+      "line": "Somewhere nobody's ever burned. I'd like to plant it with you."
+    },
+    {
+      "id": "sit",
+      "who": "Lirael Mossvein",
+      "line": "You sit together until the fire's out."
+    }
+  ]
+}

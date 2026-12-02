@@ -1,0 +1,51 @@
+{
+  // [DRAFT - Claude] Street event for the AI director (plain; sea groups Door). Never moves the Heart.
+  "id": "ev_shore_wreck",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Reefborn diver",
+      "line": "Wreck! Before the Legion gets here!",
+      "options": [
+        {
+          "text": "Help the divers.",
+          "goto": "r1",
+          "set": [
+            "fl_sea.door=reefborn"
+          ]
+        },
+        {
+          "text": "Wait for the Legion.",
+          "goto": "r2",
+          "set": [
+            "fl_sea.door=legion"
+          ]
+        },
+        {
+          "text": "Help the Stormcallers bless the dead.",
+          "goto": "r3",
+          "set": [
+            "fl_sea.door=stormcallers"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Reefborn diver",
+      "line": "They pull up crates."
+    },
+    {
+      "id": "r2",
+      "who": "Reefborn diver",
+      "line": "They arrive with hooks and cannon."
+    },
+    {
+      "id": "r3",
+      "who": "Reefborn diver",
+      "line": "They sing over the water."
+    }
+  ]
+}

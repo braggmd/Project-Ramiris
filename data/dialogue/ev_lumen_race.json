@@ -1,0 +1,33 @@
+{
+  // [DRAFT - Claude] Street event for the AI director (plain). Never moves the Heart.
+  "id": "ev_lumen_race",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Ring child",
+      "line": "Round the halo and back. Last one's a Thrall.",
+      "options": [
+        {
+          "text": "Race.",
+          "goto": "r1"
+        },
+        {
+          "text": "Not now.",
+          "goto": "r2"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Ring child",
+      "line": "You're not last."
+    },
+    {
+      "id": "r2",
+      "who": "Ring child",
+      "line": "Thrall, then!"
+    }
+  ]
+}

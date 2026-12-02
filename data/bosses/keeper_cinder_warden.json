@@ -1,0 +1,23 @@
+{
+  "id": "keeper_cinder_warden",
+  "name": "The Cinder Warden",
+  "kind": "keeper",
+  "body": "thrall_warden",
+  "health": 900,
+  "tier": 3,
+  "startWard": "Kinetic",
+  "reformMax": 3,
+  "bladeOnlyWard": true,
+  "staggerSeconds": 4,
+  "phases": [
+    { "stage": 0, "addMove": "lamp_slam" },
+    { "stage": 1, "addMove": "drink_fire" },
+    { "stage": 2, "addMove": "brazier_relight" },
+    { "stage": 3, "addMove": "cinder_rush" }
+  ],
+  "arena": [ { "piece": "brazier", "count": 6, "effect": "heal_ward" } ],
+  "music": { "intro": "mus_keeper_pyre_in", "firstBreak": "mus_keeper_pyre_full", "reform": "stg_ward_turn", "finisher": "stg_finisher" },
+  "onWin": [ "lab_pyre_cellars.keeper_done" ],
+  "rewards": [ "pyre_tier_1", "cult_flame_sight" ],
+  "retry": { "shrine": "pyre_keeper_door", "hintAfter": 2, "assistAfter": 4 }
+}

@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] Camp talk 2 with Saiya. Unlocked by bond; talk 4 is the late romance hook, after the Oath.
+  "id": "ct_saiya_2",
+  "draft": true,
+  "start": "ask",
+  "nodes": [
+    {
+      "id": "ask",
+      "who": "Saiya",
+      "line": "The fire's low.",
+      "options": [
+        {
+          "text": "Tell me about the lab.",
+          "goto": "a",
+          "set": [
+            "ct.saiya.2"
+          ]
+        },
+        {
+          "text": "Just sit.",
+          "goto": "sit"
+        }
+      ]
+    },
+    {
+      "id": "a",
+      "who": "Saiya",
+      "line": "Black tanks. A man who hummed. I was the one that worked."
+    },
+    {
+      "id": "sit",
+      "who": "Saiya",
+      "line": "You sit together until the fire's out."
+    }
+  ]
+}

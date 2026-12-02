@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Pair banter while walking. Exchanges unlock in order.
+  "id": "bt_kaelin_lirael_3",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Kaelin Windreed",
+      "line": "Here. The first tree in the Veil. Listen.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Lirael Mossvein",
+      "line": "She listens for a long time, with her hand on the shard."
+    }
+  ]
+}

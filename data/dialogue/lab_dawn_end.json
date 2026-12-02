@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Dawnlight. The echo finishes one line.
+  "id": "lab_dawn_end",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Echo",
+      "line": "The old man writes one more word, and fades.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Wall plaque",
+      "line": "The moon gate is open."
+    }
+  ]
+}

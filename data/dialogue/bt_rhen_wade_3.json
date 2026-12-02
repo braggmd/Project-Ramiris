@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Pair banter while walking. Exchanges unlock in order.
+  "id": "bt_rhen_wade_3",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Rhen Windmane",
+      "line": "...and the beast pays.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Wade Merrick",
+      "line": "The corner of Wade's mouth moves. Almost."
+    }
+  ]
+}

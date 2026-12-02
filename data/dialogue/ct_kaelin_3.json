@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] Camp talk 3 with Kaelin Windreed. Unlocked by bond; talk 4 is the late romance hook, after the Oath.
+  "id": "ct_kaelin_3",
+  "draft": true,
+  "start": "ask",
+  "nodes": [
+    {
+      "id": "ask",
+      "who": "Kaelin Windreed",
+      "line": "The fire's low.",
+      "options": [
+        {
+          "text": "The Matron.",
+          "goto": "a",
+          "set": [
+            "ct.kaelin.3"
+          ]
+        },
+        {
+          "text": "Just sit.",
+          "goto": "sit"
+        }
+      ]
+    },
+    {
+      "id": "a",
+      "who": "Kaelin Windreed",
+      "line": "She raised me. She never once asked what I heard."
+    },
+    {
+      "id": "sit",
+      "who": "Kaelin Windreed",
+      "line": "You sit together until the fire's out."
+    }
+  ]
+}

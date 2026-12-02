@@ -1,0 +1,27 @@
+{
+  // [DRAFT - Claude] Street event for the AI director (plain; Kaelin's meet). Never moves the Heart.
+  "id": "ev_grove_shard",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Whisper Shard",
+      "line": "A crystal in the grass chimes on its own.",
+      "options": [
+        {
+          "text": "Pick it up.",
+          "goto": "r1",
+          "set": [
+            "ev.grove_shard"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Whisper Shard",
+      "line": "It goes quiet in your hand. Someone will want to hear it."
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Pair banter while walking. Exchanges unlock in order.
+  "id": "bt_kaelin_lirael_2",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Lirael Mossvein",
+      "line": "Some memories should be burned.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Kaelin Windreed",
+      "line": "Then nobody learns from them."
+    }
+  ]
+}

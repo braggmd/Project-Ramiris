@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Bark, Rhen Windmane. One line.
+  "id": "bk_rhen_road",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "Rhen Windmane",
+      "line": "Good wind. Ride faster."
+    }
+  ]
+}

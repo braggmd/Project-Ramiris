@@ -48,6 +48,20 @@ public partial class EnemyWard : Node
     public int Reforms { get; private set; }
     public float ReformT { get; private set; }
     public Polarity? LastBreaker { get; private set; }
+    // per-boss rules (data/bosses): the defaults are the global constants
+    public int ReformMax = Constants.WardAdaptMax;
+    public float ReformSeconds = Constants.WardReformSeconds, BreakStun = Constants.WardBreakStun;
+    /// <summary>An early Keeper may raise a ward none of the player's powers answer; only the blade or a clean parry breaks it.</summary>
+    public bool BladeOnlyAllowed;
+    /// <summary>The ward standing now takes no answer from any power.</summary>
+    public bool BladeOnlyNow { get; private set; }
+    /// <summary>Overrides the last re-form. Celestial: only Dawnlight answers it.</summary>
+    public Polarity? FinalWard;
+    public bool FinalCelestial;
+    public bool CelestialNow { get; private set; }
+    public bool Answered(Polarity by) => !BladeOnlyNow && (CelestialNow ? by == Polarity.Luminous : Answers[Power].Contains(by));
+    /// <summary>Arena pieces feed a standing ward.</summary>
+    public void Feed(float amount) { if (Up) Integrity = Mathf.Clamp(Integrity + amount, 0.05f, 1f); }
     /// <summary>What the player holds and leans on; the campaign points these at the labyrinths and affinity.</summary>
     public static System.Func<Polarity, bool> Holds = _ => true;
     public static System.Func<Polarity?> Favoured = () => null;
@@ -106,7 +120,7 @@ public partial class EnemyWard : Node
         float h = _e.Def.Height;
         _shell = new MeshInstance3D { Name = "WardShell", Mesh = new SphereMesh { Radius = h * 0.62f, Height = h * 1.3f }, MaterialOverride = mat, Position = new Vector3(0, h * 0.55f, 0) };
         _e.AddChild(_shell);
-        _label = new Label3D { Name = "WardLabel", Text = $"{PowerName(Power)} ward\nbreak with {string.Join(" or ", Answers[Power].Select(PowerName))}", Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 24, PixelSize = 0.005f, OutlineSize = 8, Position = new Vector3(0, h + 1.5f, 0), Modulate = col, NoDepthTest = true };
+        _label = new Label3D { Name = "WardLabel", Text = $"{(CelestialNow ? "Celestial" : PowerName(Power))} ward\nbreak with {(BladeOnlyNow ? "the blade or a clean parry" : CelestialNow ? PowerName(Polarity.Luminous) : string.Join(" or ", Answers[Power].Select(PowerName)))}", Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 24, PixelSize = 0.005f, OutlineSize = 8, Position = new Vector3(0, h + 1.5f, 0), Modulate = col, NoDepthTest = true };
         _e.AddChild(_label);
         Up = true; Integrity = 1f;
     }
@@ -126,7 +140,7 @@ public partial class EnemyWard : Node
         {
             if (!added || !Up) return;
             var p = PowerOfMark(id);
-            if (p != null && Answers[Power].Contains(p.Value)) Break(PowerName(p.Value), p);
+            if (p != null && Answered(p.Value)) Break(PowerName(p.Value), p);
         };
     }
 
@@ -135,17 +149,25 @@ public partial class EnemyWard : Node
         if (_e == null || !IsInstanceValid(_e) || _e.Health.IsDead) return;
         if (!Up)
         {
-            if (!Adaptive || Reforms >= Constants.WardAdaptMax) return;
+            if (!Adaptive || Reforms >= ReformMax) return;
             ReformT -= (float)delta;
             if (ReformT > 0f) return;
             Reforms++;
-            Power = Adapt(Power, LastBreaker, Favoured(), Holds);
+            BladeOnlyNow = false; CelestialNow = false;
+            bool last = Reforms == ReformMax;
+            if (last && FinalCelestial) { Power = Polarity.Luminous; CelestialNow = true; }
+            else if (last && FinalWard != null) Power = FinalWard.Value;
+            else if (BladeOnlyAllowed && LastBreaker is Polarity lb && !Answers.Keys.Any(w => w != Power && !Answers[w].Contains(lb) && Answers[w].Any(Holds)))
+            {   // nothing the player holds would work except what they just used: the Keeper drinks that power instead
+                Power = lb; BladeOnlyNow = true;
+            }
+            else Power = Adapt(Power, LastBreaker, Favoured(), Holds);
             Raise();
             if (_e.IsInsideTree())
                 Remiris.Feedback.DamageNumber.SpawnText(_e.GetTree().CurrentScene ?? _e.GetParent(), _e.GlobalPosition + Vector3.Up * (_e.Def.Height + 1.4f), $"WARD TURNS: {PowerName(Power).ToUpperInvariant()}", PolarityVisuals.Color(Power));
             return;
         }
-        if (Answers[Power].Contains(Polarity.Gravitational) && PowerSync.Gripped(_e.Host)) Break(PowerName(Polarity.Gravitational), Polarity.Gravitational);
+        if (Answered(Polarity.Gravitational) && PowerSync.Gripped(_e.Host)) Break(PowerName(Polarity.Gravitational), Polarity.Gravitational);
     }
 
     /// <summary>Tests: the wait before a tier 3 ward comes back is over.</summary>
@@ -154,13 +176,13 @@ public partial class EnemyWard : Node
     public void Break(string by, Polarity? breaker = null)
     {
         if (!Up) return;
-        Up = false; Integrity = 0f; BrokenBy = by; BrokenTotal++; LastBreaker = breaker; ReformT = Constants.WardReformSeconds;
+        Up = false; Integrity = 0f; BrokenBy = by; BrokenTotal++; LastBreaker = breaker; ReformT = ReformSeconds;
         if (_shell != null && IsInstanceValid(_shell)) { _shell.Name = "WardShellGone"; _shell.QueueFree(); }
         if (_label != null && IsInstanceValid(_label)) { _label.Name = "WardLabelGone"; _label.QueueFree(); }
         if (_e.IsInsideTree() && _e.State != AiState.Dead)
         {
             Remiris.Feedback.DamageNumber.SpawnText(_e.GetTree().CurrentScene ?? _e.GetParent(), _e.GlobalPosition + Vector3.Up * (_e.Def.Height + 1.4f), "WARD BROKEN", PolarityVisuals.Color(Power));
-            _e.StunFor(Constants.WardBreakStun);
+            _e.StunFor(BreakStun);
         }
     }
 

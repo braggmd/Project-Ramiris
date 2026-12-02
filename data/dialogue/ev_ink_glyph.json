@@ -1,0 +1,27 @@
+{
+  // [DRAFT - Claude] Street event for the AI director (plain; leads to fl_scholars_door). Never moves the Heart.
+  "id": "ev_ink_glyph",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Door glyph",
+      "line": "A glyph on the door glows as you pass. Nobody else looks.",
+      "options": [
+        {
+          "text": "Read it.",
+          "goto": "r1",
+          "set": [
+            "ev.ink_glyph"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Door glyph",
+      "line": "It says: open. The door does."
+    }
+  ]
+}

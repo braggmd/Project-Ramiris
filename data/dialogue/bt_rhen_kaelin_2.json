@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Pair banter while walking. Exchanges unlock in order.
+  "id": "bt_rhen_kaelin_2",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Kaelin Windreed",
+      "line": "There's a rider in this shard. A woman. She laughs like you.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Rhen Windmane",
+      "line": "Stop it. ...No. Go on."
+    }
+  ]
+}

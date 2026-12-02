@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] Camp talk 4 with Saiya. Unlocked by bond; talk 4 is the late romance hook, after the Oath.
+  "id": "ct_saiya_4",
+  "draft": true,
+  "start": "ask",
+  "nodes": [
+    {
+      "id": "ask",
+      "who": "Saiya",
+      "line": "The fire's low.",
+      "options": [
+        {
+          "text": "Why the pin?",
+          "goto": "a",
+          "set": [
+            "ct.saiya.4"
+          ]
+        },
+        {
+          "text": "Just sit.",
+          "goto": "sit"
+        }
+      ]
+    },
+    {
+      "id": "a",
+      "who": "Saiya",
+      "line": "My mother's. I turn it when I lie. You knew that. I let you."
+    },
+    {
+      "id": "sit",
+      "who": "Saiya",
+      "line": "You sit together until the fire's out."
+    }
+  ]
+}

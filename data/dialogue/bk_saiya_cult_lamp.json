@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Bark, Saiya. One line.
+  "id": "bk_saiya_cult_lamp",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "Saiya",
+      "line": "That flame is wrong. Don't stand under it."
+    }
+  ]
+}

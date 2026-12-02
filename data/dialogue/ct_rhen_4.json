@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] Camp talk 4 with Rhen Windmane. Unlocked by bond; talk 4 is the late romance hook, after the Oath.
+  "id": "ct_rhen_4",
+  "draft": true,
+  "start": "ask",
+  "nodes": [
+    {
+      "id": "ask",
+      "who": "Rhen Windmane",
+      "line": "The fire's low.",
+      "options": [
+        {
+          "text": "What would you build?",
+          "goto": "a",
+          "set": [
+            "ct.rhen.4"
+          ]
+        },
+        {
+          "text": "Just sit.",
+          "goto": "sit"
+        }
+      ]
+    },
+    {
+      "id": "a",
+      "who": "Rhen Windmane",
+      "line": "A road the Clans could ride all the way into the Ring, and be cheered."
+    },
+    {
+      "id": "sit",
+      "who": "Rhen Windmane",
+      "line": "You sit together until the fire's out."
+    }
+  ]
+}

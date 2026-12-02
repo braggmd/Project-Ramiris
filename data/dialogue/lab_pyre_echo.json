@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Pyre Echo. The Fourth King, nineteen.
+  "id": "lab_pyre_echo",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Echo",
+      "line": "A young man made of light lights one lamp, exactly one, and laughs at how easy it is.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Echo",
+      "line": "At the sealed oil store he stops, laughs again, and walks past it.",
+      "next": "l3"
+    },
+    {
+      "id": "l3",
+      "who": "Wall plaque",
+      "line": "He came back for it later."
+    }
+  ]
+}

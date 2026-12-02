@@ -458,6 +458,8 @@ public partial class CoreLoopTest
                 dir.Step(0.01f, walk + new Vector3(Constants.DirectorTeleport + 1f, 0f, 0f)); dir.Step(0.01f, walk);
                 dir.Step(0.1f, walk);
             }
+            bool owes = dir.TakeTalk();
+            if (owes != (kind is StreetDirector.Nudge.Help or StreetDirector.Nudge.Argument)) engagedKinds = -99;   // only a help call or an argument leads to a written scene
             if (dir.Engaged == before + 1 && dir.Interest == 100f && dir.Active == null) engagedKinds++;
             else if (dir.Active != null) dir.DebugTimeOut();
         }
@@ -546,6 +548,52 @@ public partial class CoreLoopTest
         Check(tier2Stays && openGap && adapts && oldTrickFails && runsOut && fair,
             "m1 ward tiers: a tier 2 ward stays broken; a tier 3 ward leaves an opening, then comes back as one neither the power that broke it nor the player's favoured power can answer, a set number of times, and is always one the player can still break",
             $"tier2={tier2Stays} gap={openGap} adapts={adapts} (turned to {turned}) oldTrick={oldTrickFails} runsOut={runsOut} (reforms {ward4.Reforms}) fair={fair} (early {earlyWard})", "m1");
+
+        // Keeper from data/bosses: the Cinder Warden against a player who holds only Pyre
+        var bossErrs = new List<string>();
+        var cinder = BossData.Load("keeper_cinder_warden", bossErrs);
+        var badBoss = new List<string>();
+        BossData.Parse("x", "{\"id\":\"x\",\"name\":\"\",\"body\":\"nobody\",\"health\":0,\"tier\":1,\"startWard\":\"Mud\",\"finalWard\":\"soup\"}", badBoss);
+        bool pyreOnly(Polarity p) => p == Polarity.Thermal;
+        EnemyWard.Holds = pyreOnly; EnemyWard.Favoured = () => Polarity.Thermal;
+        var wardenBody = EnemyAI.Spawn(_main, cinder.Body, P.GlobalPosition + new Vector3(-3f, 0.02f, -3f), 0f);
+        await Frames(3);
+        wardenBody.Freeze_(true);
+        var keeperRun = BossRunner.Attach(wardenBody, cinder, P, pyreOnly);
+        await Frames(3);
+        var kw = keeperRun.Ward;
+        bool keeperUp = bossErrs.Count == 0 && kw != null && kw.Up && kw.Power == Polarity.Kinetic && kw.Tier == 3 && kw.ReformMax == 3
+            && Mathf.IsEqualApprox(wardenBody.Health.MaxHealth, 900f) && keeperRun.Braziers.Count == 6 && keeperRun.Lit == 6;
+        // lit braziers mend the ward; putting them out stops it
+        kw.Feed(-0.5f);
+        float worn = kw.Integrity;
+        await Frames(20);
+        bool mends = kw.Integrity > worn;
+        foreach (var bz in keeperRun.Braziers) bz.Set(false);
+        float dark = kw.Integrity;
+        await Frames(10);
+        bool starved = Mathf.IsEqualApprox(kw.Integrity, dark) && keeperRun.Lit == 0;
+        wardenBody.Host.Apply(Remiris.World.StatusIds.Burn);   // Pyre answers the frost ward
+        await Frames(2);
+        bool firstBreak = !kw.Up && kw.LastBreaker == Polarity.Thermal;
+        kw.DebugReformNow(); await Frames(3);
+        bool drinks = kw.Up && kw.BladeOnlyNow && kw.Power == Polarity.Thermal && keeperRun.Relights == 1 && keeperRun.Lit == 1;
+        wardenBody.Host.Apply(Remiris.World.StatusIds.Burn);
+        await Frames(2);
+        bool fireFails = kw.Up;
+        P.NoteParryLanded();
+        bool parryOpens = !kw.Up && kw.BrokenBy == "a clean parry";
+        // final ward from the file: celestial takes Dawnlight only
+        kw.FinalCelestial = true; kw.ReformMax = 2;
+        kw.DebugReformNow(); await Frames(3);
+        bool celestial = kw.Up && kw.CelestialNow && !kw.Answered(Polarity.Gravitational) && !kw.Answered(Polarity.Thermal) && kw.Answered(Polarity.Luminous);
+        EnemyWard.Holds = _ => true; EnemyWard.Favoured = () => null; EnemyWard.TakeFreeCast();
+        wardenBody.QueueFree();
+        await Frames(2);
+        bool tidy = keeperRun.Braziers.All(bz => !IsInstanceValid(bz) || bz.IsQueuedForDeletion());
+        Check(keeperUp && mends && starved && firstBreak && drinks && fireFails && parryOpens && celestial && tidy && badBoss.Count >= 6 && BossData.Ids().Count() >= 2,
+            "m1 keeper from a boss file: the Cinder Warden loads with its health, tier 3 frost ward and six braziers; lit braziers mend the ward and dark ones do nothing; with only Pyre held the ward comes back as one only the blade or a clean parry opens and one brazier relights; a celestial final ward takes Dawnlight alone; a bad file is reported",
+            $"up={keeperUp} errs=[{string.Join("; ", bossErrs)}] mends={mends} starved={starved} first={firstBreak} drinks={drinks} (power {kw.Power}, bladeOnly {kw.BladeOnlyNow}, relit {keeperRun.Relights}, lit {keeperRun.Lit}) fireFails={fireFails} parry={parryOpens} celestial={celestial} tidy={tidy} badFileErrors={badBoss.Count}", "m1");
 
         foreach (var w in new[] { warded, warded2, warded3 }) if (IsInstanceValid(w)) w.QueueFree();
         EnemyWard.Enabled = false; EnemyWard.ResetTrial();

@@ -1,0 +1,24 @@
+{
+  // [DRAFT - Claude] Street event for the AI director (plain). Never moves the Heart.
+  "id": "ev_reach_storm",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Storm-caller",
+      "line": "White first. Then it's on you.",
+      "options": [
+        {
+          "text": "How do you know?",
+          "goto": "r1"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Storm-caller",
+      "line": "I watch it. It's the only thing out here that never sleeps."
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  // [DRAFT - Claude] Street event for the AI director (plain; leads to sq_ink_pages). Never moves the Heart.
+  "id": "ev_ink_pages",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Scholar",
+      "line": "Cut. Look at the edge. Somebody knew what they were doing.",
+      "options": [
+        {
+          "text": "Pick up the pages.",
+          "goto": "r1",
+          "set": [
+            "ev.ink_pages"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Scholar",
+      "line": "Three pages, all from the same book."
+    }
+  ]
+}

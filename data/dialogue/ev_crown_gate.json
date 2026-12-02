@@ -1,0 +1,24 @@
+{
+  // [DRAFT - Claude] Street event for the AI director (plain; leads to sq_crown_garden). Never moves the Heart.
+  "id": "ev_crown_gate",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Gardener",
+      "line": "I don't see any children on my gate.",
+      "options": [
+        {
+          "text": "Climb it.",
+          "goto": "r1"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Gardener",
+      "line": "The garden is very green from the top."
+    }
+  ]
+}

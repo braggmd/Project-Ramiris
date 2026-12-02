@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Volt Echo. The Fifth King and his rider.
+  "id": "lab_volt_echo",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Echo",
+      "line": "A young King tests every switch twice. A Windborne rider walks beside him.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Echo",
+      "line": "At the last switch he tests it a third time. It fails. He walks away and leaves it broken.",
+      "next": "l3"
+    },
+    {
+      "id": "l3",
+      "who": "Wall plaque",
+      "line": "The seal is thinnest here. It has been since his reign."
+    }
+  ]
+}

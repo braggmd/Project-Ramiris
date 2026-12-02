@@ -1,0 +1,24 @@
+{
+  // [DRAFT - Claude] Street event for the AI director (plain; leads to sq_dust_stair). Never moves the Heart.
+  "id": "ev_dust_cat",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "The cat",
+      "line": "The cat watches from behind a stall.",
+      "options": [
+        {
+          "text": "Sit and wait.",
+          "goto": "r1"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "The cat",
+      "line": "It comes to you, eventually."
+    }
+  ]
+}

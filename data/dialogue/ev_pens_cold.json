@@ -1,0 +1,27 @@
+{
+  // [DRAFT - Claude] Street event for the AI director (plain; the Shepherd's pens). Never moves the Heart.
+  "id": "ev_pens_cold",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Cold door",
+      "line": "Cold breath from a door in the hill. Chains, inside.",
+      "options": [
+        {
+          "text": "Look closer.",
+          "goto": "r1",
+          "set": [
+            "cult.shepherd_trace"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Cold door",
+      "line": "Frost on the chains. Old frost. Very old."
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  // [DRAFT - Claude] Street event for the AI director (plain; leads to sq_spine_bell). Never moves the Heart.
+  "id": "ev_spine_bell",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Passer-by",
+      "line": "Did the bell just ring once too many?",
+      "options": [
+        {
+          "text": "I counted it too.",
+          "goto": "r1"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Passer-by",
+      "line": "Probably nothing. Probably."
+    }
+  ]
+}

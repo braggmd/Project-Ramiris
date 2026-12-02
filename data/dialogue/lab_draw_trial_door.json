@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] King's Trial door, draw. One line in the First King's voice.
+  "id": "lab_draw_trial_door",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "First King",
+      "line": "Walk in the dark. Listen."
+    }
+  ]
+}

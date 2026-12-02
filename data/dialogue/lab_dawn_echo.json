@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Dawnlight Echo. The First King writing the seal.
+  "id": "lab_dawn_echo",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Echo",
+      "line": "An old man writes, very slowly, in light.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Echo",
+      "line": "He stops mid-word. He waits and listens for something that doesn't come.",
+      "next": "l3"
+    },
+    {
+      "id": "l3",
+      "who": "Echo",
+      "line": "He doesn't finish. He stays, still waiting, for the whole fight."
+    }
+  ]
+}

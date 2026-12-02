@@ -904,6 +904,9 @@ public static class Constants
     public const float WardReformSeconds = 7f;           // PROTOTYPE [GUESS] the opening after a tier 3 ward breaks
     public const int HeartMinChoices = 8;                // PROTOTYPE [GUESS] tagged choices before a route can count as absolute
     public const float HeartAbsoluteShare = 0.75f;       // PROTOTYPE from the systems audit (Oriid: about 75%)
+    public const float BrazierReach = 2.0f;              // PROTOTYPE [GUESS] a blade swing this close puts a brazier out
+    public const float BrazierRing = 8f;                 // PROTOTYPE [GUESS] metres from the Keeper
+    public const float BrazierHealPerSecond = 0.04f;     // PROTOTYPE [GUESS] ward restored per lit brazier per second
     public const float TideSpeedMult = 1.6f;           // PROTOTYPE [GUESS]: Aqua's water body moves this much faster
     public const float TideRadius = 1.8f;              // PROTOTYPE [GUESS]: it soaks and douses whatever is this close
     public const float TideTick = 0.3f;                // PROTOTYPE [GUESS]: how often it does so (seconds)

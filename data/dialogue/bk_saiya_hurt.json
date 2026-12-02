@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Bark, Saiya. One line.
+  "id": "bk_saiya_hurt",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "Saiya",
+      "line": "Sit down before you fall down."
+    }
+  ]
+}

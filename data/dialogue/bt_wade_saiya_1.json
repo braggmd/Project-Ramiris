@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Pair banter while walking. Exchanges unlock in order.
+  "id": "bt_wade_saiya_1",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Saiya",
+      "line": "They made both of us, in a way. I'll talk for both of us. You can listen.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Wade Merrick",
+      "line": "Wade listens to all of it."
+    }
+  ]
+}

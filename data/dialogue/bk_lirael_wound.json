@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Bark, Lirael Mossvein. One line.
+  "id": "bk_lirael_wound",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "Lirael Mossvein",
+      "line": "It's spreading. Faster than last time."
+    }
+  ]
+}

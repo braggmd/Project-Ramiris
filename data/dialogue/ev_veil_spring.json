@@ -1,0 +1,27 @@
+{
+  // [DRAFT - Claude] Street event for the AI director (give; Verdant Kin Door). Never moves the Heart.
+  "id": "ev_veil_spring",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Kin healer",
+      "line": "Clean water, from the spring above. My hands are too full.",
+      "options": [
+        {
+          "text": "Fetch it.",
+          "goto": "r1",
+          "set": [
+            "fl_verdant.door"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Kin healer",
+      "line": "She gives you a pouch of dried leaves. For later."
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  // [DRAFT - Claude] Street event for the AI director (plain; leads to sq_lumen_halo). Never moves the Heart.
+  "id": "ev_lumen_lamp",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Lamplighter",
+      "line": "There goes another. Third this week on the halo.",
+      "options": [
+        {
+          "text": "Who's putting them out?",
+          "goto": "r1"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Lamplighter",
+      "line": "Wings, at night. Nobody sees more than that."
+    }
+  ]
+}

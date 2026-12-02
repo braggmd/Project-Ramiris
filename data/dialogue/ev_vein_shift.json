@@ -1,0 +1,24 @@
+{
+  // [DRAFT - Claude] Street event for the AI director (plain; leads to sq_vein_shift). Never moves the Heart.
+  "id": "ev_vein_shift",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Shift foreman",
+      "line": "Okafor. Okafor? Hessel. Brant. Nobody?",
+      "options": [
+        {
+          "text": "Ask about them.",
+          "goto": "r1"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Shift foreman",
+      "line": "All three owed the Almoner."
+    }
+  ]
+}

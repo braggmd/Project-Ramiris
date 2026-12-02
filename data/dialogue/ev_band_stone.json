@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] Street event for the AI director (take). Never moves the Heart.
+  "id": "ev_band_stone",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "White-stone figure",
+      "line": "A figure of white stone on the road, still holding its bag.",
+      "options": [
+        {
+          "text": "Take the bag.",
+          "goto": "r1",
+          "set": [
+            "ev.band_looted"
+          ]
+        },
+        {
+          "text": "Leave it.",
+          "goto": "r2"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "White-stone figure",
+      "line": "It comes away easily. Inside: coins, bread gone to stone."
+    },
+    {
+      "id": "r2",
+      "who": "White-stone figure",
+      "line": "You walk on. It watches the road."
+    }
+  ]
+}

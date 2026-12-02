@@ -1,0 +1,54 @@
+{
+  // [DRAFT - Claude] King's Trial, thrum, passed. Sets trial_done in code. A short word to the old Echo, no Heart tag.
+  "id": "kt_thrum_passed",
+  "draft": true,
+  "start": "p",
+  "nodes": [
+    {
+      "id": "p",
+      "who": "Echo",
+      "line": "The door opens. The old man doesn't move. Maybe one day.",
+      "options": [
+        {
+          "text": "Say nothing.",
+          "goto": "quiet",
+          "set": [
+            "kt.thrum.passed"
+          ]
+        },
+        {
+          "text": "You got close.",
+          "goto": "close",
+          "set": [
+            "kt.thrum.passed",
+            "kt.thrum.spoke"
+          ],
+          "road": "lantern"
+        },
+        {
+          "text": "Walk past him.",
+          "goto": "past",
+          "set": [
+            "kt.thrum.passed"
+          ],
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "quiet",
+      "who": "Echo",
+      "line": "The light settles."
+    },
+    {
+      "id": "close",
+      "who": "Echo",
+      "line": "For a moment the old face turns toward you."
+    },
+    {
+      "id": "past",
+      "who": "Echo",
+      "line": "Behind you, the light dims."
+    }
+  ]
+}
