@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] First use of the dialogue runner: the adult who hands you the Act 1 errands asks for your word.
+  // Edit freely. "goto" names the next node; leave it out to end the talk. See docs/dev/DIALOGUE.md.
+  "id": "morning_errand",
+  "draft": true,
+  "start": "ask",
+  "nodes": [
+    {
+      "id": "ask",
+      "who": "{speaker}",
+      "line": "Three drops, then back here. Can I count on that?",
+      "options": [
+        { "text": "Straight there and straight back. You have my word.", "goto": "word", "promise": { "id": "errand_back", "text": "come straight back from the errands" }, "standing": { "{household}": 1 } },
+        { "text": "I'll get them there. When I'm back is my business.", "goto": "cold", "standing": { "{household}": -1 } },
+        { "text": "(Say nothing. Take the parcels.)", "goto": "quiet" }
+      ]
+    },
+    { "id": "word", "who": "{speaker}", "line": "Then I'll keep a plate warm. Go on." },
+    { "id": "cold", "who": "{speaker}", "line": "A mouth on you already. The parcels had better arrive quieter than you do." },
+    { "id": "quiet", "who": "{speaker}", "line": "Not a talker. Fine. The drops are marked." }
+  ]
+}

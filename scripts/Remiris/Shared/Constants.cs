@@ -890,6 +890,8 @@ public static class Constants
     public const float FoeAdeptStrength = 0.6f;        // PROTOTYPE [GUESS]: a rank-and-file caster next to a priest
 
     // ---- v9 M1 ----
+    public const int StandingCap = 5;                  // PROTOTYPE [GUESS]. A group's standing runs from -cap to +cap.
+    public const int StandingTrusted = 3;              // PROTOTYPE [GUESS]. At or past this a group trusts (or shuts out) the player.
     public const int AffinityRank1 = 20;               // PROTOTYPE [GUESS]. Affinity points for rank I of a power.
     public const int AffinityRank2 = 60;               // PROTOTYPE [GUESS].
     public const int AffinityRank3 = 140;              // PROTOTYPE [GUESS].

@@ -138,6 +138,37 @@ public partial class CoreLoopTest
             "m1 Cult fights take turns: with four cultists around the player no more than two come in at once, the others keep circling, and more than one of them gets a turn",
             $"peak={peak} cap={Constants.CultFightAttackers} waits={waits} swings={swings} foes that swung={took} frames={frames}", "m1");
 
+        // ---- dialogue runner and standing
+        StoryFlags.Clear();
+        var dErr = new List<string>();
+        foreach (var id in Dialogue.Ids()) Dialogue.Load(id, dErr);
+        var talk = Dialogue.Parse("t", """
+            { "id": "t", "start": "a", "nodes": [
+              { "id": "a", "who": "{speaker}", "line": "Will you carry it?", "options": [
+                { "text": "I will.", "goto": "b", "promise": { "id": "carry", "text": "carry the lamp" }, "standing": { "{household}": 2, "guard": 1 }, "set": ["t.said_yes"] },
+                { "text": "Later, when we are grown.", "goto": "b", "adult": true },
+                { "text": "Only for the Guard.", "goto": "b", "need": ["t.guard_friend"] } ] },
+              { "id": "b", "who": "{speaker}", "line": "Then go.", "next": "c" },
+              { "id": "c", "who": "{speaker}", "line": "Quickly." } ] }
+            """, dErr);
+        var sess = new Dialogue.Session(talk, new Dictionary<string, string> { ["speaker"] = "Brin", ["household"] = "shelter" });
+        bool gated = sess.Who == "Brin" && sess.Options.Count == 1;   // child: no adult line; flag not set: no Guard line
+        AgeStage.Set(Age.Adult); StoryFlags.Set("t.guard_friend");
+        bool opened = sess.Options.Count == 3;
+        sess.Choose(0);
+        bool effects = StoryFlags.Has("t.said_yes") && Standing.Of("shelter") == 2 && Standing.Of("guard") == 1 && Records.Count(Records.Kind.Promised) == 1;
+        sess.Choose(0); sess.Choose(0);
+        bool walked = sess.Done && string.Join(">", sess.Path) == "a>b>c";
+        var bad = new List<string>();
+        Dialogue.Parse("x", """{ "id": "x", "start": "nope", "nodes": [ { "id": "a", "line": "Hi.", "options": [ { "text": "Go", "goto": "zz", "standing": { "pirates": 1 } } ] } ] }""", bad);
+        bool caught = bad.Count == 3;
+        Standing.Add("guard", 99);
+        bool capped = Standing.Of("guard") == Constants.StandingCap && Standing.Word(Standing.Of("guard")) == "trusted" && Standing.Compass() == 0
+            && StoryJournal.Build("1.1").Contains("The Ring Guard: trusted");
+        Check(dErr.Count == 0 && gated && opened && effects && walked && caught && capped,
+            "m1 dialogue files load clean, options hide behind flags and the adult stage, a choice sets flags, moves standing and records a promise, bad files are reported in plain words, and standing is capped and shown in the journal",
+            $"errors={dErr.Count} ({string.Join(" | ", dErr.Take(2))}) gated={gated} opened={opened} effects={effects} walked={walked} caught={caught} ({bad.Count}) capped={capped}", "m1");
+
         StoryFlags.Load(keep);
         await Frames(1);
     }

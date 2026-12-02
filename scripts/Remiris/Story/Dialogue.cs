@@ -1,0 +1,159 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using Godot;
+using Remiris.Core;
+
+namespace Remiris.Story;
+
+/// <summary>v9 (audit Phase C): branching talk read from data/dialogue/*.json, so writers can add and change
+/// conversations without touching code. A <see cref="Session"/> is the plain state machine (tests drive it directly);
+/// the campaign shows each node on its story card. An option can need flags, set flags, move a group's standing,
+/// make a promise, and be marked adult-only (hidden unless the adult age stage is set).</summary>
+public static class Dialogue
+{
+    public const string Folder = "res://data/dialogue/";
+
+    public sealed class Option
+    {
+        public string Text = "", Goto = "", PromiseId = "", PromiseText = "";
+        public bool Adult;
+        public readonly List<string> Need = new(), Set = new();
+        public readonly Dictionary<string, int> Standing = new();
+    }
+    public sealed class Node_
+    {
+        public string Id = "", Who = "", Line = "", Next = "";
+        public readonly List<Option> Options = new();
+    }
+    public sealed class Script
+    {
+        public string Id = "", Start = "";
+        public bool Draft = true;
+        public readonly Dictionary<string, Node_> Nodes = new();
+    }
+
+    public static IEnumerable<string> Ids()
+    {
+        using var d = DirAccess.Open(Folder);
+        if (d == null) yield break;
+        foreach (var f in d.GetFiles().OrderBy(x => x))
+        {
+            var n = f.EndsWith(".remap") ? f[..^6] : f;
+            if (n.EndsWith(".json")) yield return n[..^5];
+        }
+    }
+
+    public static Script Load(string id, List<string> errors)
+    {
+        var path = Folder + id + ".json";
+        if (!FileAccess.FileExists(path)) { errors.Add($"{id}: no file at {path}"); return null; }
+        using var f = FileAccess.Open(path, FileAccess.ModeFlags.Read);
+        return Parse(id, f?.GetAsText() ?? "", errors);
+    }
+
+    static string Str(JsonElement e, string k) => e.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : "";
+
+    /// <summary>Read and check one conversation. Every problem goes into <paramref name="errors"/> in plain words.</summary>
+    public static Script Parse(string id, string text, List<string> errors)
+    {
+        JsonDocument doc;
+        try { doc = JsonDocument.Parse(text, new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true }); }
+        catch (JsonException e) { errors.Add($"{id}: not valid JSON ({e.Message})"); return null; }
+        using (doc)
+        {
+            var r = doc.RootElement;
+            var s = new Script { Id = Str(r, "id"), Start = Str(r, "start") };
+            if (r.TryGetProperty("draft", out var dr) && dr.ValueKind == JsonValueKind.False) s.Draft = false;
+            if (s.Id != id) errors.Add($"{id}: \"id\" says \"{s.Id}\" but the file is named {id}.json");
+            if (!r.TryGetProperty("nodes", out var nodes) || nodes.ValueKind != JsonValueKind.Array || nodes.GetArrayLength() == 0)
+            { errors.Add($"{id}: needs a non-empty \"nodes\" list"); return s; }
+            foreach (var n in nodes.EnumerateArray())
+            {
+                var x = new Node_ { Id = Str(n, "id"), Who = Str(n, "who"), Line = Str(n, "line"), Next = Str(n, "next") };
+                if (x.Id.Length == 0) { errors.Add($"{id}: a node has no \"id\""); continue; }
+                if (s.Nodes.ContainsKey(x.Id)) { errors.Add($"{id}: node id \"{x.Id}\" is used twice"); continue; }
+                if (x.Line.Length == 0) errors.Add($"{id}: node \"{x.Id}\" has no \"line\"");
+                StoryLint.Line(errors, $"{id}: node \"{x.Id}\"", x.Line);
+                if (n.TryGetProperty("options", out var opts) && opts.ValueKind == JsonValueKind.Array)
+                    foreach (var o in opts.EnumerateArray())
+                    {
+                        var y = new Option { Text = Str(o, "text"), Goto = Str(o, "goto") };
+                        if (y.Text.Length == 0) errors.Add($"{id}: node \"{x.Id}\" has an option with no \"text\"");
+                        StoryLint.Line(errors, $"{id}: node \"{x.Id}\" option", y.Text);
+                        y.Adult = o.TryGetProperty("adult", out var ad) && ad.ValueKind == JsonValueKind.True;
+                        foreach (var (key, list) in new[] { ("need", y.Need), ("set", y.Set) })
+                            if (o.TryGetProperty(key, out var arr) && arr.ValueKind == JsonValueKind.Array)
+                                foreach (var v in arr.EnumerateArray()) if (v.ValueKind == JsonValueKind.String) list.Add(v.GetString());
+                        if (o.TryGetProperty("standing", out var st) && st.ValueKind == JsonValueKind.Object)
+                            foreach (var p in st.EnumerateObject())
+                            {
+                                if (p.Value.ValueKind != JsonValueKind.Number) { errors.Add($"{id}: node \"{x.Id}\" standing for \"{p.Name}\" is not a number"); continue; }
+                                if (p.Name != "{household}" && !Standing.Known(p.Name)) errors.Add($"{id}: node \"{x.Id}\" names group \"{p.Name}\", which is not in Standing.Groups");
+                                y.Standing[p.Name] = p.Value.GetInt32();
+                            }
+                        if (o.TryGetProperty("promise", out var pr) && pr.ValueKind == JsonValueKind.Object)
+                        {
+                            y.PromiseId = Str(pr, "id"); y.PromiseText = Str(pr, "text");
+                            if (y.PromiseId.Length == 0 || y.PromiseText.Length == 0) errors.Add($"{id}: node \"{x.Id}\" has a promise without \"id\" and \"text\"");
+                        }
+                        x.Options.Add(y);
+                    }
+                s.Nodes[x.Id] = x;
+            }
+            if (!s.Nodes.ContainsKey(s.Start)) errors.Add($"{id}: \"start\" is \"{s.Start}\", which is not a node");
+            foreach (var n in s.Nodes.Values)
+            {
+                if (n.Next.Length > 0 && !s.Nodes.ContainsKey(n.Next)) errors.Add($"{id}: node \"{n.Id}\" goes to \"{n.Next}\", which is not a node");
+                foreach (var o in n.Options.Where(o => o.Goto.Length > 0 && !s.Nodes.ContainsKey(o.Goto)))
+                    errors.Add($"{id}: node \"{n.Id}\" option \"{o.Text}\" goes to \"{o.Goto}\", which is not a node");
+            }
+            return s;
+        }
+    }
+
+    /// <summary>One run through a conversation. No UI in here.</summary>
+    public sealed class Session
+    {
+        public readonly Script Data;
+        readonly Dictionary<string, string> _vars;
+        public Node_ Current { get; private set; }
+        public bool Done => Current == null;
+        public int Steps { get; private set; }
+        public readonly List<string> Path = new();
+
+        public Session(Script data, Dictionary<string, string> vars = null)
+        {
+            Data = data; _vars = vars ?? new();
+            Current = data != null && data.Nodes.TryGetValue(data.Start, out var n) ? n : null;
+            if (Current != null) Path.Add(Current.Id);
+        }
+
+        string Fill(string s) { foreach (var kv in _vars) s = s.Replace("{" + kv.Key + "}", kv.Value); return s; }
+        public string Who => Current == null ? "" : Fill(Current.Who);
+        public string Line => Current == null ? "" : Fill(Current.Line);
+
+        /// <summary>The options the player may pick now: needs met, and adult-only ones hidden unless the adult stage is set.</summary>
+        public List<Option> Options => Current == null ? new() : Current.Options
+            .Where(o => o.Need.All(StoryFlags.Has) && (!o.Adult || AgeStage.RomanceAllowed())).ToList();
+
+        /// <summary>Pick option <paramref name="i"/> of <see cref="Options"/>. A node with no options moves on to "next" (or ends).</summary>
+        public void Choose(int i)
+        {
+            if (Current == null) return;
+            var opts = Options;
+            string to = Current.Next;
+            if (opts.Count > 0)
+            {
+                var o = opts[System.Math.Clamp(i, 0, opts.Count - 1)];
+                foreach (var f in o.Set) StoryFlags.Set(f);
+                foreach (var kv in o.Standing) Standing.Add(Fill(kv.Key), kv.Value);
+                if (o.PromiseId.Length > 0) Records.Promise(o.PromiseId, o.PromiseText);
+                to = o.Goto;
+            }
+            Steps++;
+            Current = to.Length > 0 && Data.Nodes.TryGetValue(to, out var n) && Steps < 200 ? n : null;
+            if (Current != null) Path.Add(Current.Id);
+        }
+    }
+}

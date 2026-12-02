@@ -167,9 +167,11 @@ public partial class Campaign : Node3D
         Place(Center + new Vector3(2f, 0f, 30f));
         var (who, look) = HouseholdSpeaker();
         await Talk(g, who, "1.1." + Household(), Center + new Vector3(4f, 0f, 26f), look);
+        await Converse(g, "morning_errand", who);
         await Card(g, "1.1.objective");
         var drops = new[] { GatePoint("Sign_Citadel", 9f), GatePoint("Sign_Crown", 9f), GatePoint("Sign_Dustveil", 9f) };
         await Collect(g, drops, "Errands: deliver the parcels", new Color("#F2C26B"));
+        Records.Keep("errand_back");   // no-op unless the player gave their word
         if (!Alive(g)) return;
         await Card(g, "1.1.seasons");
         SetChild(false);
@@ -386,6 +388,35 @@ public partial class Campaign : Node3D
     static bool PriestResolved(string id) => StoryFlags.Has(FlagPriestDead + id) || StoryFlags.Has(FlagPriestSpared + id);
 
     // ------------------------------------------------------------------ objective helpers
+    public int ConversationsHeld { get; private set; }
+    public string LastConversationPath { get; private set; } = "";
+    /// <summary>Run a data/dialogue conversation on the story card. {speaker} and {household} are filled in.</summary>
+    async Task Converse(int g, string id, string speaker)
+    {
+        if (!Alive(g)) return;
+        var errors = new List<string>();
+        var data = Dialogue.Load(id, errors);
+        if (data == null || errors.Count > 0) { foreach (var e in errors) GD.PushWarning("[dialogue] " + e); return; }
+        var s = new Dialogue.Session(data, new Dictionary<string, string> { ["speaker"] = speaker, ["household"] = Standing.HouseholdGroup() });
+        while (Alive(g) && !s.Done)
+        {
+            var opts = s.Options;
+            Ui.Open(s.Who, "\"" + s.Line + "\"" + (data.Draft ? "\n\n[color=#b08a3a]" + StoryDraft.Tag + "[/color]" : ""), opts.Count == 0 ? new[] { "Continue" } : opts.Select(o => o.Text).ToArray());
+            Lock(true);
+            while (Alive(g) && Ui.Choice < 0)
+            {
+                if (_skip) { _skip = false; Ui.Choice = 0; }
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            }
+            if (!Alive(g)) return;
+            int pick = Ui.Choice;
+            Ui.Close();
+            s.Choose(pick);
+        }
+        Lock(false);
+        ConversationsHeld++; LastConversationPath = string.Join(">", s.Path);
+    }
+
     async Task<int> Card(int g, string key, params string[] options) => await CardText(g, key, "", options);
     async Task<int> Card(int g, string key, string extra) => await CardText(g, key, extra);
 
