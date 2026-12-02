@@ -212,7 +212,16 @@ public partial class CoreLoopTest
         bool known5 = Labyrinths.All.Count(Labyrinths.Known) == 5 && !Labyrinths.Known(Labyrinths.Of(Polarity.Luminous)) && !Labyrinths.Known(Labyrinths.Of(Polarity.Gravitational));
         string lab = StoryJournal.Build("3");
         bool labJournal = lab.Contains("Labyrinths[/b]  (2/7)") && lab.Contains("nobody has told you of") && lab.Contains("sealed in the Volt labyrinth");
+        StoryFlags.Clear();
+        Campaign.CatchUpLabyrinths("1.1");
+        bool fresh = Labyrinths.ClearedCount == 0;
+        Campaign.CatchUpLabyrinths("3");
+        bool caughtUp = Labyrinths.ClearedCount == 2 && Labyrinths.Holds(Polarity.Thermal) && Labyrinths.Holds(Polarity.Kinetic) && !Labyrinths.Holds(Polarity.Luminous)
+            && Labyrinths.Of(Polarity.Luminous).How == Labyrinths.Found.FirstKingsTomb && Labyrinths.Of(Polarity.Gravitational).How == Labyrinths.Found.RabbitFolk;
         Labyrinths.Gating = false;
+        Check(fresh && caughtUp,
+            "m1 a campaign started fresh holds no powers, one joined at Act 3 holds the two story powers, Dawnlight waits in the First King's tomb and Draw with the Rabbit Folk",
+            $"fresh={fresh} caught up={caughtUp} cleared={Labyrinths.ClearedCount}", "m1");
         Check(labSeven && open && sealedNow && known2 && held && known5 && labJournal,
             "m1 seven labyrinths, one per power: with gating on a power is sealed until its Trial is cleared, the two story ones are known from the start, three more after the second, the hidden two stay unknown, and the journal shows it",
             $"seven={labSeven} open by default={open} sealed={sealedNow} known2={known2} held={held} known5={known5} journal={labJournal}", "m1");

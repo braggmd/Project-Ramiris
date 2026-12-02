@@ -76,7 +76,7 @@ public partial class Campaign : Node3D
     public override void _EnterTree() => Instance = this;
     public override void _ExitTree()
     {
-        if (Instance == this) Instance = null;
+        if (Instance == this) { Instance = null; Labyrinths.Gating = false; }
         _gen++;
         if (_kid != null && IsInstanceValid(_kid)) { _kid.DeathOverride = null; _kid.CutsceneLock = false; }
     }
@@ -108,6 +108,8 @@ public partial class Campaign : Node3D
     async void RunFrom(string chapter)
     {
         WorldState.Hook(); MigratePriestFlags();
+        Labyrinths.Gating = true;   // in the campaign a power arrives with its labyrinth
+        CatchUpLabyrinths(chapter);
         int g = ++_gen;
         await Frame();
         for (int i = System.Array.IndexOf(Order, chapter); i >= 0 && i < Order.Length; i++)
@@ -188,6 +190,7 @@ public partial class Campaign : Node3D
         StoryFlags.Set("campaign.awakened");
         AgeStage.Set(Age.Adult);   // v9 M1: adult from the Awakening
         await Card(g, "1.2.awaken");
+        await ScriptedLabyrinth(g, 0);   // Pyre: the first labyrinth the story leads to
         await Card(g, "1.2.objective_fight");
         await Fight(g, "Threads of Power: put down the Thralls", () => new[]
         {
@@ -216,6 +219,7 @@ public partial class Campaign : Node3D
     {
         SetChild(false);
         await Talk(g, "Dockhand", "2.1.intro", Center + new Vector3(4f, 0f, 26f), new HumanRig.Look { Shirt = new Color("#6B5A3A"), Pants = new Color("#3A3A3A") });
+        await ScriptedLabyrinth(g, 1);   // Hoarfrost: the second; clearing it puts three more on the map
         await Card(g, "2.1.objective");
         var a = GoTo("crane_yard");
         await Fight(g, "Pens on the Crane Line: clear the yard", () => new[]
@@ -263,7 +267,7 @@ public partial class Campaign : Node3D
             for (int i = 0; i < hunts.Length; i++)
                 if (!PriestResolved(hunts[i].id)) spots.Add((Marker(GatePoint(hunts[i].sign, 10f), new Color("#E05050"), StoryDraft.Priests.First(p => p.Id == hunts[i].id).Name), "hunt", i));
             for (int i = 0; i < StoryDraft.Trials.Length; i++)
-                if (!StoryFlags.Has(FlagTrial + i)) spots.Add((Marker(TrialStart(i), new Color("#F2C94C"), StoryDraft.Trials[i]), "trial", i));
+                if (!StoryFlags.Has(FlagTrial + i) && Labyrinths.Known(Labyrinths.All[i])) spots.Add((Marker(TrialStart(i), new Color("#F2C94C"), StoryDraft.Trials[i]), "trial", i));
             for (int i = 0; i < GrammarFragments; i++)
                 if (!StoryFlags.Has(FlagGrammar + i)) spots.Add((Marker(GrammarPoint(i), new Color("#7FB8FF"), "", 0.35f), "grammar", i));
             spots.Add((Marker(bell, new Color("#FFFFFF"), "Citadel bell"), "bell", 0));
@@ -298,7 +302,16 @@ public partial class Campaign : Node3D
                 case "trial":
                     bool had = StoryFlags.Has(FlagTrial + hit.idx);
                     await Trial(g, hit.idx);
-                    if (!had && StoryFlags.Has(FlagTrial + hit.idx)) await PickUpgrade(g);
+                    if (!had && StoryFlags.Has(FlagTrial + hit.idx))
+                    {
+                        await PowerCard(g, hit.idx);
+                        await PickUpgrade(g);
+                        if (!StoryFlags.Has(Labyrinths.Prefix + "rabbit_way") && Labyrinths.All.Where(d => d.How == Labyrinths.Found.MapAfterSecond).All(d => Labyrinths.Cleared(d.Id)))
+                        {   // placeholder until the Rabbit Folk exist in the build: word of the hidden one reaches the player
+                            StoryFlags.Set(Labyrinths.Prefix + "rabbit_way");
+                            await Card(g, "3.rabbit_way");
+                        }
+                    }
                     break;
                 case "hunt":
                     var (id, sign) = hunts[hit.idx];
@@ -345,6 +358,10 @@ public partial class Campaign : Node3D
     {
         SetChild(false);
         await Card(g, "5.intro");
+        StoryFlags.Set(Labyrinths.Prefix + "tomb_open");
+        // story thread, 12/02/2026: Dawnlight opens the moon gate, so the tomb is on the road to the end (Draw stays optional)
+        int tomb = System.Array.FindIndex(Labyrinths.All, d => d.How == Labyrinths.Found.FirstKingsTomb);
+        if (tomb >= 0 && !StoryFlags.Has(FlagTrial + tomb)) { await Card(g, "5.tomb"); await ScriptedLabyrinth(g, tomb); }
         await Card(g, "5.objective");
         var a = GoTo("core");
         await PriestFight(g, "cassius", a.W(a.Goal), allowSpare: false);
@@ -377,6 +394,32 @@ public partial class Campaign : Node3D
     public static int PriestsDown() => StoryDraft.Priests.Count(p => p.Id != "cassius" && StoryFlags.Has(FlagPriestDead + p.Id));
 
     /// <summary>v9 M1: carry priest progress from the old five draft ids to the priests who took those slots.</summary>
+    /// <summary>A labyrinth the story walks the player into. It repeats until it is cleared.</summary>
+    async Task ScriptedLabyrinth(int g, int i)
+    {
+        if (StoryFlags.Has(FlagTrial + i)) return;
+        await Card(g, "labyrinth.scripted", $"\n\n{StoryDraft.Trials[i]}.");
+        while (Alive(g) && !StoryFlags.Has(FlagTrial + i)) await Trial(g, i);
+        if (Alive(g)) await PowerCard(g, i);
+    }
+
+    public int PowerCardsShown { get; private set; }
+    async Task PowerCard(int g, int i)
+    {
+        PowerCardsShown++;
+        await Card(g, "labyrinth.power", $"\n\n{Affinity.Name(Labyrinths.All[i].Power)} is yours. ({Labyrinths.ClearedCount}/7 labyrinths)");
+    }
+
+    /// <summary>Starting part way through (a chapter jump or an older save): the labyrinths the story would already
+    /// have walked the player through count as cleared, and so does any Trial the save already holds.</summary>
+    public static void CatchUpLabyrinths(string chapter)
+    {
+        for (int i = 0; i < Labyrinths.All.Length; i++) if (StoryFlags.Has(FlagTrial + i)) Labyrinths.ClearTrial(i);
+        int at = System.Array.IndexOf(Order, chapter);
+        if (at > System.Array.IndexOf(Order, "1.2")) { StoryFlags.Set(FlagTrial + 0); Labyrinths.ClearTrial(0); }
+        if (at > System.Array.IndexOf(Order, "2.1")) { StoryFlags.Set(FlagTrial + 1); Labyrinths.ClearTrial(1); }
+    }
+
     public static void MigratePriestFlags()
     {
         foreach (var (old, now) in StoryDraft.OldPriestIds)
