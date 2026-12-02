@@ -1,0 +1,21 @@
+{
+  // [DRAFT - Claude] Old Marn the bread seller. A small promise the player can keep or break.
+  "id": "ring_marn",
+  "draft": true,
+  "start": "hello",
+  "nodes": [
+    {
+      "id": "hello",
+      "who": "Old Marn",
+      "line": "Still warm. I bake with a Pyre stone my mother left me, and it has never once gone cold. You look like you skipped a meal.",
+      "options": [
+        { "text": "I have nothing to pay with today. I will bring it tomorrow.", "goto": "credit", "promise": { "id": "pay_marn", "text": "pay Old Marn for the bread" }, "standing": { "shelter": 1 } },
+        { "text": "Tell me about the stone.", "goto": "stone" },
+        { "text": "Not today.", "goto": "bye" }
+      ]
+    },
+    { "id": "credit", "who": "Old Marn", "line": "Tomorrow, then. I remember faces better than sums, so mind you come back with yours." },
+    { "id": "stone", "who": "Old Marn", "line": "Every oven on this row has one. No wood, no smoke, no ash to carry out. My grandmother said the city was built around them the way a village is built around a well.", "next": "bye" },
+    { "id": "bye", "who": "Old Marn", "line": "Mind the lamps when the weather turns." }
+  ]
+}

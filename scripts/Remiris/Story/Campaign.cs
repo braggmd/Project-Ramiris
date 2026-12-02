@@ -258,6 +258,7 @@ public partial class Campaign : Node3D
         {
             GoHome();
             await Talk(g, "Guard archivist", "3.intro", Center + new Vector3(4f, 0f, 26f), new HumanRig.Look { Shirt = new Color("#4A3A5A"), Pants = new Color("#2A2A30"), Hair = new Color("#C8C8C8") });
+            await Converse(g, "board_archivist", "Guard archivist");
             StoryFlags.Set("campaign.board.seen");
         }
         await Card(g, "3.board");
@@ -290,7 +291,16 @@ public partial class Campaign : Node3D
                     Ui.Prompt = s.kind == "bell" ? "[E] Ring the bell" : s.kind == "trial" ? "[E] Start the trial" : "[E] Confront the priest";
                     if (Input.IsActionJustPressed(InputActions.Use)) { hit = s; break; }
                 }
-                if (hit.m == null && spots.All(s => Flat(s.m.GlobalPosition - _kid.GlobalPosition) > 2.4f)) Ui.Prompt = "";
+                if (hit.m == null && spots.All(s => Flat(s.m.GlobalPosition - _kid.GlobalPosition) > 2.4f))
+                {
+                    Ui.Prompt = "";
+                    var talker = RingFolk.Instance?.NearestTalker(_kid.GlobalPosition, 2.2f);
+                    if (talker != null)
+                    {
+                        Ui.Prompt = $"[E] Talk to {talker.Name}";
+                        if (Input.IsActionJustPressed(InputActions.Use) || DebugTalkTo == talker.Name) { DebugTalkTo = ""; Ui.Prompt = ""; await FolkTalk(g, talker.Name); }
+                    }
+                }
                 if (Remiris.World.CityClock.Tick((float)GetProcessDeltaTime()))
                     Objective = $"{board}\n{Remiris.World.CityClock.Label} · {Remiris.World.Weather.Label}";
                 Remiris.World.Weather.Tick((float)GetProcessDeltaTime());
@@ -439,6 +449,22 @@ public partial class Campaign : Node3D
     static bool PriestResolved(string id) => StoryFlags.Has(FlagPriestDead + id) || StoryFlags.Has(FlagPriestSpared + id);
 
     // ------------------------------------------------------------------ objective helpers
+    /// <summary>Tests: talk to this Ring person as soon as the player is beside them.</summary>
+    public string DebugTalkTo = "";
+    async Task FolkTalk(int g, string name)
+    {
+        if (name == "Old Marn" && StoryFlags.Has(Records.PromisePrefix + "pay_marn.made") && !StoryFlags.Has(Records.PromisePrefix + "pay_marn.kept")
+            && Remiris.World.CityClock.Day > WorldState.GetInt("marn.day", int.MaxValue))
+        {   // came back another day: the debt is paid
+            Records.Keep("pay_marn"); Standing.Add("shelter", 1);
+            await Card(g, "folk.marn_paid");
+            return;
+        }
+        bool owed = StoryFlags.Has(Records.PromisePrefix + "pay_marn.made");
+        await Converse(g, RingFolk.Talks[name], name);
+        if (name == "Old Marn" && !owed && StoryFlags.Has(Records.PromisePrefix + "pay_marn.made")) WorldState.Set("marn.day", Remiris.World.CityClock.Day);
+    }
+
     public int ConversationsHeld { get; private set; }
     public string LastConversationPath { get; private set; } = "";
     /// <summary>Run a data/dialogue conversation on the story card. {speaker} and {household} are filled in.</summary>

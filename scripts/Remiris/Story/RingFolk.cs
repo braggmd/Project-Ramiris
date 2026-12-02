@@ -26,6 +26,22 @@ public partial class RingFolk : Node3D
         new("Kip", "errand child", new Color("#8FA85A"), null, new(2, 0, 22), new(6, 0, 18), null),
     };
 
+    /// <summary>Who has something to say (data/dialogue file per name).</summary>
+    public static readonly Dictionary<string, string> Talks = new() { ["Old Marn"] = "ring_marn", ["Dace"] = "ring_dace" };
+
+    /// <summary>The nearest person out in the street within reach who has something to say, or null.</summary>
+    public Person NearestTalker(Vector3 at, float reach)
+    {
+        Person best = null; float bestD = reach;
+        foreach (var (who, body, _) in _people)
+        {
+            if (!body.Visible || !Talks.ContainsKey(who.Name)) continue;
+            var to = body.GlobalPosition - at; to.Y = 0f;
+            if (to.Length() <= bestD) { bestD = to.Length(); best = who; }
+        }
+        return best;
+    }
+
     public static RingFolk Instance { get; private set; }
     readonly List<(Person who, Node3D body, HumanRig rig)> _people = new();
     Vector3 _center;

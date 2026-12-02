@@ -102,6 +102,7 @@ public static class StoryDraft
         ["3.priest_down"] = new("Priest Down", "Another face on the Cult wall gets a line through it."),
         ["3.priest_withdraws"] = new("Withdrawing", "{name} breaks off and runs for the cells."),
         ["3.priest_spared"] = new("Priest Gone", "You let the priest go. The Archon will find a use for that one."),
+        ["folk.marn_paid"] = new("Old Marn", "You set the coins on her board. She counts them twice and pushes one back. \"For coming when you said.\""),
         ["labyrinth.scripted"] = new("The Labyrinth", "The way down was always here. Someone showed you where to look. Each labyrinth keeps one power, and it gives that power to whoever walks it to the end."),
         ["labyrinth.power"] = new("A Power Wakes", "The crown mark cools. Something that was shut in the stone is in your hands now."),
         ["3.rabbit_way"] = new("A Rumour of Burrows", "A trader with long ears under her hood leaves a scratched tile on your table and says nothing. The scratches are a map. No one in the Ring has seen this labyrinth."),

@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Act 3 opens: the Guard archivist asks what the player means to do with the six names.
+  "id": "board_archivist",
+  "draft": true,
+  "start": "ask",
+  "nodes": [
+    {
+      "id": "ask",
+      "who": "{speaker}",
+      "line": "Six names on the board, and every one of them was somebody's neighbour once. Before I hand you the ledger, tell me what you mean to do when you find them.",
+      "options": [
+        { "text": "Stop them. If one of them lays the knife down, I will let them walk.", "goto": "mercy", "set": ["board.answer.mercy"], "standing": { "guard": 1 } },
+        { "text": "End them. The Ring has buried enough.", "goto": "blade", "set": ["board.answer.blade"], "standing": { "undercroft": 1 } },
+        { "text": "I will know when I am standing in front of them.", "goto": "open", "set": ["board.answer.open"] }
+      ]
+    },
+    { "id": "mercy", "who": "{speaker}", "line": "Then write down who walks. Someone will ask you for that list one day.", "next": "ledger" },
+    { "id": "blade", "who": "{speaker}", "line": "The Guard will thank you in public. I would keep count all the same.", "next": "ledger" },
+    { "id": "open", "who": "{speaker}", "line": "An answer I can file under nothing. Fair enough.", "next": "ledger" },
+    { "id": "ledger", "who": "{speaker}", "line": "The ledger is yours. The lights on the board show where each of them was last seen." }
+  ]
+}

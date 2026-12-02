@@ -1,0 +1,21 @@
+{
+  // [DRAFT - Claude] Dace of the Ring Guard, on night watch. Tells the player what the Guard knows about the labyrinths.
+  "id": "ring_dace",
+  "draft": true,
+  "start": "hello",
+  "nodes": [
+    {
+      "id": "hello",
+      "who": "Dace",
+      "line": "Quiet watch so far. You are the one who came back up out of the old stair.",
+      "options": [
+        { "text": "What does the Guard know about the labyrinths?", "goto": "labs" },
+        { "text": "Anything moving out there tonight?", "goto": "night" },
+        { "text": "Keep well, Dace.", "goto": "bye" }
+      ]
+    },
+    { "id": "labs", "who": "Dace", "line": "Less than we pretend. Two are on our maps because people walked into them and came back. The archivist swears there are more past the walls, and that walking the second one shows you where.", "next": "bye" },
+    { "id": "night", "who": "Dace", "line": "Fog brings them closer than rain does. In rain everything out there is soaked through, and a soaked Thrall does not like a spark.", "next": "bye" },
+    { "id": "bye", "who": "Dace", "line": "Walk in the light where you can." }
+  ]
+}
