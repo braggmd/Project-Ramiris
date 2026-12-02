@@ -293,11 +293,19 @@ public partial class PrologueDirector : Node3D
         if (PublicSpareBeat.JumpIn)
         {
             PublicSpareBeat.JumpIn = false;
-            Start(intro: false);
-            PublicSpareBeat.PlaceKid(Child);
+            StartSpareJump(PublicSpareBeat.JumpCrowdWanted());
             return;
         }
         bool f = PendingFestival; PendingFestival = true; Start(festival: f);
+    }
+
+    /// <summary>The Festival spare debug jump: straight to the flee at the spare spot. <paramref name="crowd"/> spawns the attack crowd like the full flow.</summary>
+    public void StartSpareJump(bool crowd)
+    {
+        SpareJumpCrowd = crowd;
+        Start(intro: false);
+        SpareJumpCrowd = false;
+        PublicSpareBeat.PlaceKid(Child);
     }
 
     /// <summary>F8 / F2 button: toggle in the plaza, or load the plaza and start there.</summary>

@@ -22,6 +22,12 @@ public partial class CoreLoopTest
         StoryFlags.Clear();
         SeedKept("11100");
         string spareKept = "", killKept = "", walkKept = "";
+        var signRoot = GetTree().CurrentScene.GetNodeOrNull("Signs");
+        bool ownSigns = signRoot == null;
+        if (ownSigns) { signRoot = new Node3D { Name = "Signs" }; GetTree().CurrentScene.AddChild(signRoot); }
+        var fakeSign = new Label3D { Name = "Checkpoint_SpareTestSign", Text = "PROPOSED CHECKPOINT" };
+        var otherSign = new Label3D { Name = "Sign_SpareTestOther", Text = "DUSTVEIL" };
+        signRoot.AddChild(fakeSign); signRoot.AddChild(otherSign);
         var beat = await Arm(true, null);
         bool tune = Mathf.IsEqualApprox(beat.VolumeRadiusM, 7f) && Mathf.IsEqualApprox(beat.ChoiceRadiusM, 3f)
                     && Mathf.IsEqualApprox(beat.ArmDelayS, 1f) && Mathf.IsEqualApprox(beat.WitnessRadiusM, 10f)
@@ -36,6 +42,12 @@ public partial class CoreLoopTest
         await Inside(beat, 2f);
         beat.Tick(0.2f);
         bool prompt = beat.PromptText.Contains("Spare") && beat.PromptText.Contains("Finish") && beat.PromptText.Contains("Walk away") && !beat.PromptText.Contains("Kill");
+        string yKey = PublicSpareBeat.KeyName(InputActions.Spare), kKey = PublicSpareBeat.KeyName(InputActions.MercyKill);
+        bool keys = yKey == "Y" && kKey == "K" && beat.PromptText.Contains("[Y] Spare") && beat.PromptText.Contains("[K] Finish")
+                    && beat.GetNodeOrNull<Label3D>("DownedRunner/SpareChoices")?.Text == "[Y] Spare\n[K] Finish";
+        Check(keys, "mercy the spare prompt shows its keys from the input map: [Y] Spare, [K] Finish (on the 3D prompt and the flat read)",
+            $"spare key='{yKey}' finish key='{kKey}' prompt='{beat.PromptText.Replace("\n", " | ")}'", "mercy");
+        bool signsHidden = fakeSign.Visible == false && beat.HiddenSigns >= 1 && otherSign.Visible;
         var hold = beat.Runner.GlobalPosition;
         beat.Tick(0.05f);
         bool still = beat.Runner.GlobalPosition.DistanceTo(hold) < 0.05f && beat.Runner.Downed && !beat.Runner.Fallen
@@ -63,6 +75,11 @@ public partial class CoreLoopTest
                       && prompt;
         Check(spared, "mercy spare writes fest.mercy.public and the cult-runner ledger, then he limps out",
             $"earlyBlocked={early} flags={string.Join(",", StoryFlags.All)} heard={string.Join(",", beat.Heard)} moved={beat.Runner.GlobalPosition.DistanceTo(hold):0.00}", "mercy");
+        bool signsBack = fakeSign.Visible && otherSign.Visible && beat.HiddenSigns == 0;
+        Check(signsHidden && signsBack, "mercy while the spare prompt is up the debug Checkpoint_* signs are hidden (other signs stay); they come back when it closes",
+            $"hidden while up={signsHidden} back after={signsBack} other sign visible={otherSign.Visible}", "mercy");
+        fakeSign.QueueFree(); otherSign.QueueFree();
+        if (ownSigns) signRoot.QueueFree();
 
         Input.ActionPress(InputActions.MercyKill);
         beat.Tick(0.2f);

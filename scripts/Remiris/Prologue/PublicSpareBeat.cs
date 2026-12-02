@@ -65,8 +65,40 @@ public partial class PublicSpareBeat : Node3D
         SceneSwitcher.Instance?.Load(SceneSwitcher.PlazaPath);
     }
 
+    /// <summary>The debug jump spawns the attack crowd unless the tunable is off or <c>--spare-quiet</c> is passed.</summary>
+    public static bool JumpCrowdWanted()
+    {
+        if (!Remiris.Shared.Constants.SpareJumpAttackCrowd) return false;
+        foreach (var a in OS.GetCmdlineUserArgs()) if (a == "--spare-quiet") return false;
+        return true;
+    }
+
+    /// <summary>The first keyboard key bound to <paramref name="action"/>, as Godot names it ("Y"), or "" if none.</summary>
+    public static string KeyName(string action)
+    {
+        if (!InputMap.HasAction(action)) return "";
+        foreach (var e in InputMap.ActionGetEvents(action))
+            if (e is InputEventKey k)
+            {
+                var code = k.PhysicalKeycode != Key.None ? k.PhysicalKeycode : k.Keycode;
+                if (code != Key.None) return OS.GetKeycodeString(code);
+            }
+        return "";
+    }
+
+    /// <summary>"[Y] Spare". Falls back to the bare word when the action has no key.</summary>
+    public static string WithKey(string action, string word)
+    {
+        var k = KeyName(action);
+        return k.Length > 0 ? $"[{k}] {word}" : word;
+    }
+
+    /// <summary>Read once per <see cref="Build"/>, not per frame: the input map hands back new event wrappers on every call.</summary>
+    string _spareLabel = "Spare", _finishLabel = "Finish";
+
+    /// <summary>2 m south of the runner, facing him (yaw 0 looks down -Z), camera level, so the jump opens on the beat.</summary>
     public static void PlaceKid(PlayerController kid) =>
-        kid?.Movement?.Teleport(DownedSpotGuess + new Vector3(0f, 0.05f, 2f), Mathf.Pi);
+        kid?.TeleportTo(DownedSpotGuess + new Vector3(0f, 0.05f, 2f), 0f);
 
     public static void Ensure(PrologueDirector pd)
     {
@@ -96,6 +128,8 @@ public partial class PublicSpareBeat : Node3D
         PublicSpareLines.TrySet(fsp_variant);
         PublicSpareLines.ReadArgs();
         fsp_variant = PublicSpareLines.Current;
+        _spareLabel = WithKey(InputActions.Spare, "Spare");
+        _finishLabel = WithKey(InputActions.MercyKill, "Finish");
         foreach (var c in GetChildren()) c.QueueFree();
         Runner = FestivalNpc.Make(this, "runner", DownedAt, Mathf.Pi * 0.5f);
         Runner.Name = "DownedRunner";
@@ -109,10 +143,11 @@ public partial class PublicSpareBeat : Node3D
         _choices = new Label3D
         {
             Name = "SpareChoices",
-            Text = "Spare\nFinish",
+            Text = _spareLabel + "\n" + _finishLabel,
             Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
             FontSize = 48,
-            PixelSize = 0.005f,
+            PixelSize = Remiris.Shared.Constants.SparePromptPixelSize,
+            FixedSize = true,
             OutlineSize = 10,
             Modulate = new Color(1f, 0.95f, 0.8f),
             Position = new Vector3(0f, 1.85f, 0f),
@@ -124,7 +159,8 @@ public partial class PublicSpareBeat : Node3D
             Text = "Walk away",
             Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
             FontSize = 28,
-            PixelSize = 0.0045f,
+            PixelSize = Remiris.Shared.Constants.SpareWalkPixelSize,
+            FixedSize = true,
             OutlineSize = 8,
             Modulate = new Color(0.75f, 0.75f, 0.72f),
             Position = new Vector3(0f, 1.35f, 0f),
@@ -301,8 +337,9 @@ public partial class PublicSpareBeat : Node3D
 
     void ShowPrompt(bool on)
     {
-        PromptText = on ? "Spare\nFinish\nWalk away" : "";
+        PromptText = on ? $"{_spareLabel}\n{_finishLabel}\nWalk away" : "";
         if (_choices != null && GodotObject.IsInstanceValid(_choices)) _choices.Visible = on;
+        HideDebugSigns(on);
         if (_hint != null && GodotObject.IsInstanceValid(_hint)) _hint.Visible = on;
         Paint();
     }
@@ -318,10 +355,36 @@ public partial class PublicSpareBeat : Node3D
             return;
         }
         bool on = PromptText.Length > 0;
-        _ui.Text = on ? "Spare\nFinish" : "";
+        _ui.Text = on ? _spareLabel + "\n" + _finishLabel : "";
         _ui.Visible = on;
         if (hint) { _hintUi.Text = "Walk away"; _hintUi.Visible = on; }
     }
+
+    readonly System.Collections.Generic.List<Label3D> _hiddenSigns = new();
+    public int HiddenSigns => _hiddenSigns.Count;
+
+    /// <summary>While the prompt is up, hide the debug Checkpoint_* signs so they never sit under it. Restored when it closes.</summary>
+    void HideDebugSigns(bool hide)
+    {
+        if (!hide)
+        {
+            foreach (var l in _hiddenSigns) if (GodotObject.IsInstanceValid(l)) l.Visible = true;
+            _hiddenSigns.Clear();
+            return;
+        }
+        if (!Remiris.Shared.Constants.SpareHidesCheckpointSigns || _hiddenSigns.Count > 0 || !IsInsideTree()) return;
+        var scene = GetTree().CurrentScene;
+        var signs = scene?.GetNodeOrNull("Signs") ?? scene?.FindChild("Signs", true, false);
+        if (signs == null) return;
+        foreach (var c in signs.GetChildren())
+            if (c is Label3D l && l.Visible && c.Name.ToString().StartsWith("Checkpoint_"))
+            {
+                l.Visible = false;
+                _hiddenSigns.Add(l);
+            }
+    }
+
+    public override void _ExitTree() => HideDebugSigns(false);
 
     public static void EnsureInputs()
     {

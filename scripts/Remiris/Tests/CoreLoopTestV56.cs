@@ -413,6 +413,18 @@ public partial class CoreLoopTest
         if (IsInstanceValid(hu)) hu.QueueFree();
         P.CombatOverride = null;
 
+        // ================================================================ Festival spare debug jump spawns the attack crowd (claude/festival-spare-polish)
+        bool crowdFlag = Remiris.Shared.Constants.SpareJumpAttackCrowd && PrologueDirector.AttackCrowdEnabled;
+        pd.StartSpareJump(true); await Frames(30);
+        var jc = pd.Crowd;
+        bool jumpCrowd = jc != null && IsInstanceValid(jc) && jc.Guards.Count > 0 && jc.Civilians.Count > 0 && pd.Phase == RunPhase.Flee && !pd.SpareJumpCrowd
+                         && Flat(P.GlobalPosition - PublicSpareBeat.DownedSpotGuess).Length() < 4f;
+        pd.StartSpareJump(false); await Frames(5);
+        bool quietJump = (pd.Crowd == null || !IsInstanceValid(pd.Crowd)) && pd.Phase == RunPhase.Flee;
+        Check(crowdFlag && jumpCrowd && quietJump,
+            "spare jump: the F2 / --festival-spare jump spawns the attack crowd like the full flow (guards + civilians), the kid lands at the spare spot; --spare-quiet keeps the quiet plaza",
+            $"tunable={crowdFlag} crowd={jumpCrowd} guards={jc?.Guards.Count} civilians={jc?.Civilians.Count} kid->spot={Flat(P.GlobalPosition - PublicSpareBeat.DownedSpotGuess).Length():0.0} quiet={quietJump}", "mercy");
+
         // ================================================================ debug HUD hidden by default (F3)
         bool dbgOff = !DebugSettings.DebugHud;
         pd.Stop(); await Frames(3);

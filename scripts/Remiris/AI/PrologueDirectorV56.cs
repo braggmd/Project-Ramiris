@@ -20,6 +20,8 @@ public partial class PrologueDirector
     public static bool PendingFestival = true;
     /// <summary>Spawn the attack crowd when the flee starts after the cutscene (tests may switch it off).</summary>
     public static bool AttackCrowdEnabled = true;
+    /// <summary>Set only around the <see cref="PublicSpareBeat"/> debug jump's Start, so its flee spawns the attack crowd too.</summary>
+    public bool SpareJumpCrowd;
     public float PlayTime { get; set; }
 
     // ---- festival state
@@ -313,12 +315,12 @@ public partial class PrologueDirector
     void V56FleeStart(bool fromCutscene)
     {
         ClearAttackCrowd();
-        if (fromCutscene && AttackCrowdEnabled)
+        if ((fromCutscene || SpareJumpCrowd) && AttackCrowdEnabled)
         {
             Crowd = new AttackCrowd { Name = "AttackCrowd" };
             AddChild(Crowd);
             var posts = GetParent().GetNodeOrNull("Markers")?.GetChildren().OfType<Node3D>().Where(m => m.Name.ToString().StartsWith("GuardPost")).Select(m => m.GlobalPosition).ToList() ?? new();
-            var kid = Child.GlobalPosition;
+            var kid = SpareJumpCrowd ? PublicSpareBeat.DownedSpotGuess : Child.GlobalPosition;   // the spare jump moves the kid after this
             posts = posts.OrderByDescending(p => Flat(p - kid).Length()).ToList();   // the duels happen away from the kid's start
             Crowd.Begin(this, posts, CrowdSpots);
         }

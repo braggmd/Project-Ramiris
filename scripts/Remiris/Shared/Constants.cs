@@ -764,4 +764,10 @@ public static class Constants
     public const int SessionLogMaxBytes = 4000000;   // PROTOTYPE. One log part, then the next file.
     public const int SessionLogMaxParts = 4;         // PROTOTYPE. After this the log writes one capped line and stops.
     public const float SessionLogPerfSeconds = 1f;   // PROTOTYPE. Seconds between fps samples.
+
+    // ---- Festival public spare polish (claude/festival-spare-polish) ----
+    public static readonly bool SpareJumpAttackCrowd = true;  // PROTOTYPE [GUESS]. The F2 / --festival-spare jump spawns the attack crowd like the full flow. --spare-quiet turns it off.
+    public static readonly bool SpareHidesCheckpointSigns = true; // PROTOTYPE. Hide the debug Checkpoint_* signs while the spare prompt is up, so they do not sit under it.
+    public const float SparePromptPixelSize = 0.0007f;  // PROTOTYPE [GUESS]. Fixed screen size now (was 0.005 world size): up close the 3D Spare / Finish filled the screen. Flat read top-left is unchanged.
+    public const float SpareWalkPixelSize = 0.0007f;    // PROTOTYPE [GUESS]. Fixed screen size, same scale as the prompt (was 0.0045 world size).
 }
