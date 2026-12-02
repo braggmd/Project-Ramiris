@@ -279,6 +279,41 @@ public partial class CoreLoopTest
             "m1 the city clock runs through dawn, day, dusk and night and survives a save; weather is a repeatable mix, rain soaks foes, a storm arms the sky strike, fog shortens sight, and none of it happens while weather is off; the sky dims at night and rain falls; the Ring folk keep hours with the Guard out at night",
             $"starts={starts} ticks={ticks} cycles={cycles} saved={clockSaved} mix={mix} off={offQuiet} storm={storm} fog={fog} sky={sky} (noon {noon:0.00}) hours={hours} (noon {outNoon}, night {outNight})", "m1");
 
+        // ---- companion: follows, fights, dies for good without the oath, and can be claimed back with it
+        StoryFlags.Clear();
+        await Place(new Vector3(0f, 0.05f, 30f), 0f, 4);
+        bool noneYet = Companion.SpawnBeside(_main, P) == null;
+        StoryFlags.Set(Companion.FlagRecruited);
+        var wren = Companion.SpawnBeside(_main, P);
+        await Frames(3);
+        var cFoe = EnemyAI.Spawn(_main, "cultist", P.GlobalPosition + new Vector3(0f, 0.02f, 7f), 0f);
+        await Frames(3);
+        cFoe.DebugGoTo(P.GlobalPosition);
+        float foeHp = cFoe.Health.Current;
+        for (int i = 0; i < 400 && wren.Strikes < 2; i++) await Frame();
+        bool fights = wren.Strikes >= 2 && cFoe.Health.Current < foeHp && wren.Foe == cFoe && wren.IsInGroup("ally");
+        cFoe.QueueFree(); await Frames(2);
+        await Place(P.GlobalPosition + new Vector3(12f, 0f, 0f), 0f, 2);
+        for (int i = 0; i < 300 && Flat(wren.GlobalPosition - P.GlobalPosition).Length() > Constants.CompanionFollow + 0.5f; i++) await Frame();
+        bool follows = Flat(wren.GlobalPosition - P.GlobalPosition).Length() <= Constants.CompanionFollow + 0.5f;
+        wren.DebugKill();
+        bool final = !wren.Alive && Companion.LostForGood && !Companion.SoulWaiting && !Companion.CanWalkBeside && Records.Count(Records.Kind.Lost) == 1
+            && Companion.SpawnBeside(_main, P) == wren && wren.IsInGroup("calcified");
+        wren.QueueFree(); await Frames(2);
+        StoryFlags.Clear();
+        StoryFlags.Set(Companion.FlagRecruited); StoryFlags.Set(Companion.FlagOath);
+        var wren2 = Companion.SpawnBeside(_main, P);
+        await Frames(2);
+        wren2.DebugKill();
+        bool soul = Companion.SoulWaiting && !Companion.LostForGood && StoryJournal.Build("3").Contains("Her soul waits");
+        var back = Companion.ClaimSoul(_main, P);
+        await Frames(2);
+        bool returned = back != null && back != wren2 && back.Alive && !Companion.SoulWaiting && Companion.CanWalkBeside && WorldState.GetInt("companion.wren.returns") == 1;
+        back?.QueueFree(); await Frames(2);
+        Check(noneYet && fights && follows && final && soul && returned,
+            "m1 the companion follows and fights beside the player; without the oath a death is final and turns to stone; with the oath the soul waits, the journal says so, and claiming it brings the companion back",
+            $"none before recruit={noneYet} fights={fights} (strikes {wren.Strikes}) follows={follows} final={final} soul={soul} returned={returned}", "m1");
+
         StoryFlags.Load(keep);
         await Frames(1);
     }

@@ -85,6 +85,7 @@ public partial class StoryJournal : CanvasLayer
         }
         sb.Append("  Cassius Thorne, the Archon  -  " + (StoryFlags.Has(Campaign.FlagPriestDead + "cassius") ? "[color=#e07070]DOWN[/color]" : "waiting at the last door") + "\n");
         WorldState.Hook();
+        if (Companion.JournalLine.Length > 0) sb.Append("\n[b]Companion[/b]  [color=#b08a3a]" + StoryDraft.Tag + "[/color]\n  " + Companion.JournalLine + "\n");
         var stand = Standing.Lines().ToList();
         if (stand.Count > 0) sb.Append("\n[b]Standing[/b]\n" + string.Join("\n", stand.Select(x => "  " + x)) + "\n");
         var recs = Records.All.ToList();

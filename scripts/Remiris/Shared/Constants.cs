@@ -855,6 +855,17 @@ public static class Constants
     public const float SyncDischargePerStack = 0.35f;  // PROTOTYPE [GUESS]: bonus damage share per charge stack spent
     public const float SyncFlareBonus = 0.4f;          // PROTOTYPE [GUESS]
     public const float SyncBlindsideBonus = 0.75f;     // PROTOTYPE [GUESS]
+    public const float CompanionHealth = 140f;         // PROTOTYPE [GUESS]
+    public const float CompanionSpeed = 5.2f;          // PROTOTYPE [GUESS] m/s
+    public const float CompanionFollow = 2.6f;         // PROTOTYPE [GUESS] how close the companion stands to the player
+    public const float CompanionReach = 1.8f;          // PROTOTYPE [GUESS] how close it stands to a foe it is fighting
+    public const float CompanionSight = 14f;           // PROTOTYPE [GUESS] it joins fights this near
+    public const float CompanionLeash = 25f;           // PROTOTYPE [GUESS] further than this from the player, it steps out beside them
+    public const float CompanionSwingEvery = 1.3f;     // PROTOTYPE [GUESS] seconds between its strikes
+    public const float CompanionDamage = 12f;          // PROTOTYPE [GUESS]
+    public const float CompanionHitBackChance = 0.3f;  // PROTOTYPE [GUESS] a struck foe swings back at it this often
+    public const float CompanionHitBackShare = 0.5f;   // PROTOTYPE [GUESS] share of that foe's attack damage it takes
+    public const float SoulClaimRadius = 2.4f;         // PROTOTYPE [GUESS] how close the player must stand to claim a soul
     public const float TideSpeedMult = 1.6f;           // PROTOTYPE [GUESS]: Aqua's water body moves this much faster
     public const float TideRadius = 1.8f;              // PROTOTYPE [GUESS]: it soaks and douses whatever is this close
     public const float TideTick = 0.3f;                // PROTOTYPE [GUESS]: how often it does so (seconds)

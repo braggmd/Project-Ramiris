@@ -102,6 +102,7 @@ public static class StoryDraft
         ["3.priest_down"] = new("Priest Down", "Another face on the Cult wall gets a line through it."),
         ["3.priest_withdraws"] = new("Withdrawing", "{name} breaks off and runs for the cells."),
         ["3.priest_spared"] = new("Priest Gone", "You let the priest go. The Archon will find a use for that one."),
+        ["companion.returned"] = new("The Oath Holds", "The light folds itself into a shape you know. Wren opens her eyes mid-breath, as if she had only blinked. \"You came,\" she says. Behind you the white stone she left is already dust."),
         ["folk.marn_paid"] = new("Old Marn", "You set the coins on her board. She counts them twice and pushes one back. \"For coming when you said.\""),
         ["labyrinth.scripted"] = new("The Labyrinth", "The way down was always here. Someone showed you where to look. Each labyrinth keeps one power, and it gives that power to whoever walks it to the end."),
         ["labyrinth.power"] = new("A Power Wakes", "The crown mark cools. Something that was shut in the stone is in your hands now."),

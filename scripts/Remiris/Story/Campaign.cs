@@ -81,7 +81,7 @@ public partial class Campaign : Node3D
         if (_kid != null && IsInstanceValid(_kid)) { _kid.DeathOverride = null; _kid.CutsceneLock = false; }
     }
 
-    public void Shutdown() { _gen++; ClearEnemies(); ClearMarkers(); LockdownDay1.Instance?.QueueFree(); QueueFree(); }
+    public void Shutdown() { _gen++; if (Companion.Instance != null && IsInstanceValid(Companion.Instance)) Companion.Instance.QueueFree(); ClearEnemies(); ClearMarkers(); LockdownDay1.Instance?.QueueFree(); QueueFree(); }
 
     public override void _Ready()
     {
@@ -262,6 +262,12 @@ public partial class Campaign : Node3D
             StoryFlags.Set("campaign.board.seen");
         }
         await Card(g, "3.board");
+        if (!StoryFlags.Has("companion.wren.asked") && !Companion.Recruited)
+        {
+            StoryFlags.Set("companion.wren.asked");
+            await Converse(g, "companion_recruit", Companion.DisplayName);
+        }
+        Companion.SpawnBeside(_root, _kid);
         if (PendingTrial >= 0) { int t0 = PendingTrial; PendingTrial = -1; await Trial(g, t0); }
         var hunts = new (string id, string sign)[] { ("varn", "Sign_Dustveil"), ("ondrak", "Sign_Warrenrow"), ("saur", "Sign_Crown"), ("ruhl", "Sign_Processional"), ("krenn", "Sign_Veinworks") };
         var bell = GatePoint("Sign_Citadel", 14f);
@@ -294,6 +300,23 @@ public partial class Campaign : Node3D
                 if (hit.m == null && spots.All(s => Flat(s.m.GlobalPosition - _kid.GlobalPosition) > 2.4f))
                 {
                     Ui.Prompt = "";
+                    if (Companion.SoulWaiting)
+                    {   // the oath-bound soul gathers where the Ring's light does; the player can see it from anywhere on the plaza
+                        var soulAt = Center + Vector3.Up * (DaisTop + 1.2f);
+                        if (_soul == null || !IsInstanceValid(_soul)) _soul = SoulMarker(soulAt);
+                        if (Flat(soulAt - _kid.GlobalPosition) <= Constants.SoulClaimRadius)
+                        {
+                            Ui.Prompt = $"[E] Claim {Companion.DisplayName}'s soul";
+                            if (Input.IsActionJustPressed(InputActions.Use) || DebugClaimSoul)
+                            {
+                                DebugClaimSoul = false; Ui.Prompt = "";
+                                Companion.ClaimSoul(_root, _kid);
+                                StoryFlags.Set("companion.wren.returned"); Records.Keep("oath_wren");
+                                _soul.QueueFree(); _soul = null; SoulsClaimed++;
+                                await Card(g, "companion.returned");
+                            }
+                        }
+                    }
                     var talker = RingFolk.Instance?.NearestTalker(_kid.GlobalPosition, 2.2f);
                     if (talker != null)
                     {
@@ -338,6 +361,11 @@ public partial class Campaign : Node3D
                     var back = _kid.GlobalPosition;
                     if (where == "") await PriestFight(g, id, GatePoint(sign, 4f), allowSpare: true);
                     else { var ar = GoTo(where); await PriestFight(g, id, ar.W(ar.Goal), allowSpare: true); Place(back + new Vector3(0, 0, 2f)); }
+                    if (Companion.CanWalkBeside && !Companion.OathSworn && !StoryFlags.Has("companion.wren.oath_asked"))
+                    {   // after the first hunt together
+                        StoryFlags.Set("companion.wren.oath_asked");
+                        await Converse(g, "companion_oath", Companion.DisplayName);
+                    }
                     break;
                 case "bell":
                     int pick = await Card(g, "3.lever", "Ring it (start Act 4)", "Not yet");
@@ -350,6 +378,7 @@ public partial class Campaign : Node3D
     async Task Act4Seal(int g)
     {
         SetChild(false);
+        Companion.SpawnBeside(_root, _kid);
         int spared = StoryDraft.Priests.Count(p => StoryFlags.Has(FlagPriestSpared + p.Id));
         int alive = StoryDraft.Priests.Count(p => p.Id != "cassius" && !PriestResolved(p.Id));
         SealIntegrity = Mathf.Clamp(100 - spared * Constants.CampaignSealPerSpared - alive * Constants.CampaignSealPerAlive, 0, 100);
@@ -375,6 +404,7 @@ public partial class Campaign : Node3D
     async Task Act5Door(int g)
     {
         SetChild(false);
+        Companion.SpawnBeside(_root, _kid);
         await Card(g, "5.intro");
         StoryFlags.Set(Labyrinths.Prefix + "tomb_open");
         // story thread, 12/02/2026: Dawnlight opens the moon gate, so the tomb is on the road to the end (Draw stays optional)
@@ -449,6 +479,21 @@ public partial class Campaign : Node3D
     static bool PriestResolved(string id) => StoryFlags.Has(FlagPriestDead + id) || StoryFlags.Has(FlagPriestSpared + id);
 
     // ------------------------------------------------------------------ objective helpers
+    Node3D _soul;
+    public bool DebugClaimSoul;
+    public int SoulsClaimed { get; private set; }
+    Node3D SoulMarker(Vector3 at)
+    {
+        var m = new Node3D { Name = "CompanionSoul" };
+        _root.AddChild(m);
+        m.GlobalPosition = at;
+        var glow = new StandardMaterial3D { AlbedoColor = new Color(1f, 0.95f, 0.8f, 0.8f), EmissionEnabled = true, Emission = new Color("#FFF1C9"), EmissionEnergyMultiplier = 2.5f, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
+        m.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.28f, Height = 0.56f }, MaterialOverride = glow });
+        m.AddChild(new OmniLight3D { LightColor = new Color("#FFF1C9"), LightEnergy = 2.5f, OmniRange = 7f });
+        m.AddChild(new Label3D { Text = Companion.DisplayName + "'s soul", Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 30, PixelSize = 0.006f, OutlineSize = 8, Position = new Vector3(0, 0.7f, 0), NoDepthTest = true });
+        return m;
+    }
+
     /// <summary>Tests: talk to this Ring person as soon as the player is beside them.</summary>
     public string DebugTalkTo = "";
     async Task FolkTalk(int g, string name)

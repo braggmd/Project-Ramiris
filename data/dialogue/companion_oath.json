@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The companion oath. After it, the companion's soul is tied to the player's and can be claimed back after a death.
+  "id": "companion_oath",
+  "draft": true,
+  "start": "ask",
+  "nodes": [
+    {
+      "id": "ask",
+      "who": "Wren",
+      "line": "People say the ones who walk with you come back. I do not know what you are. I would like to find out the slow way.",
+      "options": [
+        { "text": "Give me your hand. Where I go, you go, and where you fall, I will come for you.", "goto": "sworn", "set": ["companion.wren.oath"], "promise": { "id": "oath_wren", "text": "come for Wren wherever she falls" } },
+        { "text": "Not yet. An oath like that should cost me something to say.", "goto": "later" }
+      ]
+    },
+    { "id": "sworn", "who": "Wren", "line": "It is warm. I thought it would feel like a rope. It feels like a lamp somebody else is holding." },
+    { "id": "later", "who": "Wren", "line": "Then say it when it does." }
+  ]
+}

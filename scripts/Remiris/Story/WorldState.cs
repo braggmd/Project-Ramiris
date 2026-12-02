@@ -59,7 +59,7 @@ public static class WorldState
 /// sets it. Promises are new: Promise / Keep / Break.</summary>
 public static class Records
 {
-    public enum Kind { Spared, Killed, LetGo, Promised, Kept, Broke }
+    public enum Kind { Spared, Killed, LetGo, Promised, Kept, Broke, Lost, Returned }
     public readonly record struct Entry(Kind Kind, string Who, string Where, string Flag);
 
     public const string PromisePrefix = "promise.";
@@ -74,6 +74,8 @@ public static class Records
         (Campaign.FlagPriestSpared, Kind.LetGo, "", "the hunts"),
         (Campaign.FlagPriestDead, Kind.Killed, "", "the hunts"),
         ("campaign.merrick.down", Kind.Killed, "Wade Merrick", "the citadel gate"),
+        (Companion.FlagDead, Kind.Lost, Companion.DisplayName, ""),
+        ("companion." + Companion.Id + ".returned", Kind.Returned, Companion.DisplayName, ""),
     };
 
     public static IEnumerable<Entry> All
@@ -114,6 +116,8 @@ public static class Records
         Kind.Spared => $"Spared {e.Who} at {e.Where}",
         Kind.Killed => $"Killed {e.Who} at {e.Where}",
         Kind.LetGo => $"Let {e.Who} go",
+        Kind.Lost => $"Lost {e.Who}, with no oath to hold her",
+        Kind.Returned => $"Brought {e.Who} back",
         Kind.Promised => $"Promised: {e.Who}",
         Kind.Kept => $"Kept a promise: {e.Who}",
         _ => $"Broke a promise: {e.Who}",
