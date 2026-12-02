@@ -156,7 +156,7 @@ public partial class DebugMenu : CanvasLayer
         Row(vb, ("Settings... (F4)", () => OpenSettings(), "settings"), ("Open Tuning panel", () => OpenTuning(), "tuning"), ("Spawn dummy", () => SpawnDummy(), "dummy"));
         Row(vb, ("Zone + collision draw", () => SetDebugDraw(!DebugSettings.ZoneDebugDraw), "draw"), ("Sight lines: off", () => SetSightLines(!DebugSettings.SightLines), "sightlines"), ("FPS", () => DebugSettings.ShowFps = !DebugSettings.ShowFps, "fps"));
         Row(vb, ("Spawn cultist", () => SpawnEnemy("cultist"), "cultist"), ("Spawn beast", () => SpawnEnemy("beast"), "beast"),
-            ("Spawn handler", () => SpawnEnemy("handler"), "handler"), ("Clear enemies", () => ClearEnemies(), "clearenemies"),
+            ("Spawn handler", () => SpawnEnemy("handler"), "handler"), ("Spawn skirler", () => SpawnEnemy("skirler"), "skirler"), ("Spawn binder", () => SpawnEnemy("binder"), "binder"), ("Clear enemies", () => ClearEnemies(), "clearenemies"),
             ("Spawn teacher", () => Remiris.Debugging.Dbg.Spawn("teacher", (_p?.GlobalPosition ?? Vector3.Zero) + (-(_p?.GlobalBasis.Z ?? Vector3.Forward)) * 3f), "teacher"),
             ("Reset arena", () => Remiris.Debugging.Dbg.Reset("arena"), "resetarena"));
         Row(vb, ("Kid has powers: off", () => SetKidPowers(!DebugSettings.KidHasPowers), "kidpowers"),

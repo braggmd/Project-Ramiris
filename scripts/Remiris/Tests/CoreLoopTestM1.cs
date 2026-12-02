@@ -308,11 +308,145 @@ public partial class CoreLoopTest
         bool soul = Companion.SoulWaiting && !Companion.LostForGood && StoryJournal.Build("3").Contains("Her soul waits");
         var back = Companion.ClaimSoul(_main, P);
         await Frames(2);
-        bool returned = back != null && back != wren2 && back.Alive && !Companion.SoulWaiting && Companion.CanWalkBeside && WorldState.GetInt("companion.wren.returns") == 1;
+        bool returned = back != null && back != wren2 && back.Alive && !Companion.SoulWaiting && Companion.CanWalkBeside && WorldState.GetInt("companion.kaelin.returns") == 1;
         back?.QueueFree(); await Frames(2);
         Check(noneYet && fights && follows && final && soul && returned,
             "m1 the companion follows and fights beside the player; without the oath a death is final and turns to stone; with the oath the soul waits, the journal says so, and claiming it brings the companion back",
             $"none before recruit={noneYet} fights={fights} (strikes {wren.Strikes}) follows={follows} final={final} soul={soul} returned={returned}", "m1");
+
+        // ---- hybrid lines: a Skirler flock loses its nerve when thinned; a Binder seizes the companion until it is struck
+        StoryFlags.Clear();
+        await Place(new Vector3(0f, 0.05f, 30f), 0f, 4);
+        var birds = new List<EnemyAI>();
+        for (int i = 0; i < 3; i++) birds.Add(EnemyAI.Spawn(_main, "skirler", P.GlobalPosition + new Vector3(i * 2f - 2f, 0.02f, 9f), 0f));
+        await Frames(4);
+        var r0 = EnemyRole.Of(birds[0]);
+        bool flock = r0 != null && r0.Flock == 3 && r0.Brave && birds[0].Corrupted && birds[0].GetNodeOrNull("WingL") != null;
+        birds[2].Health.Damage(9999f, P);
+        await Frames(4);
+        bool scatter = !r0.Brave && r0.Scatters == 1 && r0.ScatterT > 0f && Morale.Of(birds[0]).Fleeing;
+        foreach (var b in birds) if (IsInstanceValid(b)) b.QueueFree();
+        await Frames(2);
+        StoryFlags.Set(Companion.FlagRecruited);
+        var wrenH = Companion.SpawnBeside(_main, P);
+        await Frames(2);
+        var binder = EnemyAI.Spawn(_main, "binder", wrenH.GlobalPosition + new Vector3(0f, 0.02f, 1.5f), 0f);
+        await Frames(2);
+        binder.Target = P;
+        var br = EnemyRole.Of(binder);
+        for (int i = 0; i < 60 && br.Holding == null; i++) await Frame();
+        float wrenHp = wrenH.Health; int wrenStrikes = wrenH.Strikes;
+        bool seized = br.Holding == wrenH && wrenH.Held && br.Prey() == wrenH;
+        for (int i = 0; i < 70; i++) await Frame();
+        bool squeezed = wrenH.Health < wrenHp && wrenH.Strikes == wrenStrikes;
+        binder.Health.Damage(Constants.BinderBreakDamage + 1f, P);
+        await Frames(2);
+        bool freed = br.Holding == null && !wrenH.Held && br.Broken == 1 && br.HoldCooldown > 0f;
+        wrenH.QueueFree(); await Frames(2);
+        for (int i = 0; i < 400 && br.Holding == null; i++) { binder.GlobalPosition = P.GlobalPosition + new Vector3(0f, 0f, 1.5f); await Frame(); }
+        bool grips = br.Holding == P && P.HoldSpeedMult < 1f;
+        binder.Health.Damage(99999f, P);
+        await Frames(3);
+        bool letGo = P.HoldSpeedMult == 1f;
+        binder.QueueFree(); await Frames(2);
+        Check(flock && scatter && seized && squeezed && freed && grips && letGo,
+            "m1 hybrid lines: three Skirlers are a brave flock and scatter when one falls; a Binder seizes the companion, squeezes her and stops her fighting until it is struck hard, then grips the player and lets go when it dies",
+            $"flock={flock} scatter={scatter} (scatters {r0.Scatters}) seized={seized} squeezed={squeezed} freed={freed} grips={grips} letGo={letGo}", "m1");
+
+        // ---- street director trial: off by default; walking drains interest, standing does not; one nudge at a time, spaced out
+        StoryFlags.Clear();
+        Remiris.World.CityClock.Reset(); Remiris.World.CityClock.StartOverride = 12 * 60;
+        await Place(new Vector3(0f, 0.05f, 30f), 0f, 4);
+        var ringD = RingFolk.Build(_main, P.GlobalPosition);
+        await Frames(3);
+        bool dirBusy = false;
+        var dir = StreetDirector.Attach(_main, P, () => dirBusy);
+        dir.Manual = true;
+        await Frames(2);
+        var walk = P.GlobalPosition; int pace = 0;
+        void Walk(float seconds, bool moving)
+        {   // quarter-second slices at a walking pace
+            for (float t = 0f; t < seconds; t += 0.25f) { if (moving) walk += new Vector3((pace++ / 8) % 2 == 0 ? 0.5f : -0.5f, 0f, 0f); dir.Step(0.25f, walk); }
+        }
+        StreetDirector.Enabled = false;
+        Walk(30f, true);
+        bool offIdle = dir.Interest == 100f && dir.Ticks == 0 && dir.Offered == 0;
+        StreetDirector.Enabled = true;
+        Walk(15f, false);
+        bool stillKept = dir.Interest == 100f && dir.Ticks == 3;
+        walk = P.GlobalPosition;
+        Walk(10f, true);
+        bool drains = dir.Interest == 100f - 2f * Constants.DirectorDrop && dir.Active == null;
+        dirBusy = true; Walk(5f, true); dirBusy = false;
+        bool busyRefills = dir.Interest == 100f;
+        Check(offIdle && stillKept && drains && busyRefills,
+            "m1 street director: does nothing while off; once on, standing still costs no interest, walking with nothing happening drains it, and a fight or talk refills it",
+            $"off={offIdle} still={stillKept} drains={drains} (interest {dir.Interest:0}) busy={busyRefills}", "m1");
+
+        walk = P.GlobalPosition;
+        WorldState.Set("wanted", 1);
+        dir.DebugDrain(Constants.DirectorLow + 1f);
+        Walk(10f, true);
+        bool notWanted = dir.Active == null && dir.Offered == 0 && dir.Why.Contains("wanted");
+        WorldState.Set("wanted", 0);
+        walk = P.GlobalPosition;
+        Walk(5f, true);
+        bool fired = dir.Active == StreetDirector.Nudge.Thief && dir.Offered == 1 && dir.ActiveName != "" && ringD.Directed.Contains(dir.ActiveName);
+        string firstNpc = dir.ActiveName;
+        Walk(10f, true);
+        bool oneAtATime = dir.Offered == 1;
+        dir.DebugTimeOut();
+        bool ignored = dir.Active == null && dir.Ignored == 1 && !ringD.Directed.Contains(firstNpc);
+        dir.DebugDrain(0f);
+        walk = P.GlobalPosition;
+        Walk(30f, true);
+        bool gapHeld = dir.Offered == 1 && dir.Why.Contains("gap");
+        Walk(Constants.DirectorGapSeconds, true);
+        bool second = dir.Offered == 2;
+        Check(notWanted && fired && oneAtATime && ignored && gapHeld && second,
+            "m1 street director: no nudge while wanted; at low interest one nudge goes to a person already near the player, only one runs at a time, and the next waits out the gap",
+            $"wanted={notWanted} fired={fired} ({firstNpc}) one={oneAtATime} ignored={ignored} gap={gapHeld} second={second} (offered {dir.Offered}, why {dir.Why})", "m1");
+
+        // two ignored in a row: the gap doubles
+        if (dir.Active != null) dir.DebugTimeOut();
+        bool doubled = dir.IgnoredRun == 2 && dir.Gap == Constants.DirectorGapSeconds * 2f;
+        dir.DebugDrain(0f); walk = P.GlobalPosition;
+        Walk(Constants.DirectorGapSeconds + 20f, true);
+        doubled &= dir.Offered == 2;
+        Check(doubled, "m1 street director: after two ignored nudges in a row the wait before the next one doubles", $"run={dir.IgnoredRun} gap={dir.Gap:0} offered={dir.Offered}", "m1");
+
+        // drive each of the five to an engaged end
+        int engagedKinds = 0; var seenKinds = new HashSet<StreetDirector.Nudge>();
+        for (int k = 0; k < 5; k++)
+        {
+            dir.DebugDrain(0f);
+            walk = P.GlobalPosition + new Vector3(0f, 0f, k);
+            for (int i = 0; i < 480 && dir.Active == null; i++) Walk(0.25f, true);
+            if (dir.Active == null) break;
+            var kind = dir.Active.Value; seenKinds.Add(kind);
+            int before = dir.Engaged;
+            var body = ringD.NearestOut(walk, 200f);
+            var who = ringD.GetNodeOrNull<Node3D>("Folk_" + dir.ActiveName.Replace(" ", ""));
+            var parcel = _main.GetNodeOrNull<Node3D>("DroppedParcel");
+            if (kind == StreetDirector.Nudge.Pickpocket) { walk += new Vector3(Constants.DirectorShake + 1f, 0f, 0f); dir.Step(0.1f, walk); }
+            else
+            {
+                walk = kind == StreetDirector.Nudge.Parcel && parcel != null ? parcel.GlobalPosition : who.GlobalPosition;
+                dir.Step(0.01f, walk + new Vector3(Constants.DirectorTeleport + 1f, 0f, 0f)); dir.Step(0.01f, walk);
+                dir.Step(0.1f, walk);
+            }
+            if (dir.Engaged == before + 1 && dir.Interest == 100f && dir.Active == null) engagedKinds++;
+            else if (dir.Active != null) dir.DebugTimeOut();
+        }
+        bool note = true;
+        dir.DebugDrain(10f); StreetDirector.Note("quest"); note = dir.Interest == 100f && dir.Refills >= 1;
+        Check(engagedKinds == 5 && seenKinds.Count == 5 && note && Standing.Of("guard") >= 1 && WorldState.GetInt("director.parcels") == 1 && dir.OverlayText().Contains("DIRECTOR"),
+            "m1 street director: all five nudges (thief, argument, parcel, help, pickpocket) can be taken up, each refills interest, and a quest step refills it too",
+            $"engaged kinds={engagedKinds} seen={seenKinds.Count} note={note} guard={Standing.Of("guard")} parcels={WorldState.GetInt("director.parcels")} last={dir.Last}", "m1");
+        StreetDirector.Enabled = false;
+        dir.QueueFree(); ringD.QueueFree();
+        Remiris.World.CityClock.StartOverride = null; Remiris.World.CityClock.Reset();
+        await Frames(2);
 
         StoryFlags.Load(keep);
         await Frames(1);

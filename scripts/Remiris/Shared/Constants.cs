@@ -866,6 +866,34 @@ public static class Constants
     public const float CompanionHitBackChance = 0.3f;  // PROTOTYPE [GUESS] a struck foe swings back at it this often
     public const float CompanionHitBackShare = 0.5f;   // PROTOTYPE [GUESS] share of that foe's attack damage it takes
     public const float SoulClaimRadius = 2.4f;         // PROTOTYPE [GUESS] how close the player must stand to claim a soul
+    // v9 hybrid lines (AI/EnemyRoles.cs)
+    public const int SkirlerFlockNerve = 3;              // PROTOTYPE [GUESS] a Skirler is brave with this many in the flock
+    public const float SkirlerFlockRadius = 12f;         // PROTOTYPE [GUESS]
+    public const float SkirlerScatterSeconds = 3f;       // PROTOTYPE [GUESS] how long the rest scatter when the flock breaks
+    public const float BinderReach = 2.2f;               // PROTOTYPE [GUESS]
+    public const float BinderPreyRange = 10f;            // PROTOTYPE [GUESS] goes for the companion inside this range
+    public const float BinderHoldSeconds = 4f;           // PROTOTYPE [GUESS]
+    public const float BinderHoldCooldown = 5f;          // PROTOTYPE [GUESS]
+    public const float BinderSqueeze = 9f;               // PROTOTYPE [GUESS] damage per squeeze
+    public const float BinderSqueezeEvery = 0.8f;        // PROTOTYPE [GUESS]
+    public const float BinderPlayerShare = 0.5f;         // PROTOTYPE [GUESS] the player takes this share of a squeeze
+    public const float BinderPlayerSpeedMult = 0.15f;    // PROTOTYPE [GUESS]
+    public const float BinderBreakDamage = 30f;          // PROTOTYPE [GUESS] damage to the Binder that breaks its hold
+    public const float BinderReelSeconds = 1.6f;         // PROTOTYPE [GUESS]
+    // v9 street director trial (Story/StreetDirector.cs)
+    public const float DirectorTickSeconds = 5f;         // PROTOTYPE from the systems audit v0 spec
+    public const float DirectorGapSeconds = 90f;         // PROTOTYPE from the systems audit v0 spec
+    public const float DirectorMoveMin = 4f;             // PROTOTYPE [GUESS] metres walked in a tick to count as moving
+    public const float DirectorTeleport = 8f;            // PROTOTYPE [GUESS] a single step longer than this is a jump, not a walk
+    public const float DirectorDrop = 12f;               // PROTOTYPE [GUESS] interest lost per idle walking tick
+    public const float DirectorLow = 40f;                // PROTOTYPE [GUESS] nudges start at or below this
+    public const float DirectorIgnoredBack = 30f;        // PROTOTYPE [GUESS] interest returned after an ignored nudge
+    public const float DirectorNpcRange = 18f;           // PROTOTYPE [GUESS]
+    public const float DirectorNudgeSeconds = 20f;       // PROTOTYPE [GUESS]
+    public const float DirectorRunSpeed = 6.5f;          // PROTOTYPE [GUESS]
+    public const float DirectorTouch = 1.8f;             // PROTOTYPE [GUESS]
+    public const float DirectorNear = 3f;                // PROTOTYPE [GUESS]
+    public const float DirectorShake = 7f;               // PROTOTYPE [GUESS] metres walked to lose a pickpocket
     public const float TideSpeedMult = 1.6f;           // PROTOTYPE [GUESS]: Aqua's water body moves this much faster
     public const float TideRadius = 1.8f;              // PROTOTYPE [GUESS]: it soaks and douses whatever is this close
     public const float TideTick = 0.3f;                // PROTOTYPE [GUESS]: how often it does so (seconds)

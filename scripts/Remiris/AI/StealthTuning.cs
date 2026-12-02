@@ -312,6 +312,15 @@ public static class EnemyDefs
             20f, 50f, 2.0f, 2.2f, 0.5f, 1.2f, 1.0f, 0.25f, 0.3f, 2.0f, 5f,
             2.6f, 3.6f, 6.4f, 24f,
             6f, 3.8f, 2.8f, 1.9f, 16f, 6f, 0.85f, 0.18f, 1.0f, 1.5f, 2.6f),
+        // v9 hybrid lines [DRAFT - Claude] (behaviour in AI/EnemyRoles.cs). PROTOTYPE [GUESS] numbers.
+        ["skirler"] = new("skirler", "Skirler", false, 45f, 30f, 0.3f, 1.0f, "#1E1A26", Remiris.Shared.MaterialKind.Sludge, true,
+            26f, 60f, 2.5f, 2.5f, 0.6f, 1.1f, 1.0f, 0.25f, 0.3f, 2.5f, 6f,
+            3.0f, 4.5f, 8.2f, 30f,
+            7f, 5.5f, 4.2f, 1.6f, 6f, 3f, 0.45f, 0.12f, 0.7f, 1.6f, 2.8f),
+        ["binder"] = new("binder", "Binder", false, 240f, 180f, 0.5f, 1.6f, "#231D2B", Remiris.Shared.MaterialKind.Sludge, true,
+            22f, 55f, 2.2f, 2.2f, 0.5f, 1.0f, 1.0f, 0.25f, 0.3f, 2.5f, 6f,
+            2.0f, 3.0f, 4.6f, 14f,
+            5f, 2.6f, 1.8f, 1.9f, 8f, 2f, 0.9f, 0.2f, 1.1f, 2.4f, 3.6f),
     };
     public static EnemyDef Get(string id) => Table[id];
 }

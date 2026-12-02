@@ -799,7 +799,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         if (DebugSettings.Noclip) Fly(d, mi);
         else
         {
-            Movement.SpeedMultiplier = AfflictionSpeedMult * Embodied.SpeedMult * Combat.Profile.MobilityMult * Temperature.SpeedMult * (ChildMode ? StealthTuning.ChildSpeedMult : 1f)
+            Movement.SpeedMultiplier = AfflictionSpeedMult * HoldSpeedMult * Embodied.SpeedMult * Combat.Profile.MobilityMult * Temperature.SpeedMult * (ChildMode ? StealthTuning.ChildSpeedMult : 1f)
                 * (ChildMode && IsBlocking ? StealthTuning.BlockMoveMult : 1f) * (CorruptedT > 0f ? StealthTuning.CorruptedSlowMult : 1f) * Remiris.World.Ground.PlayerSpeedAt(GlobalPosition);   // v6 mud
             // v5.7 Defense: forward x0.90, backward / sideways x1.20 (Constants)
             Movement.DirectionalSpeed = InCombat && Combat.Guard == Guard.Defense

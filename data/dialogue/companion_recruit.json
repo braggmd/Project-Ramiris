@@ -6,14 +6,14 @@
   "nodes": [
     {
       "id": "offer",
-      "who": "Wren",
+      "who": "Kaelin",
       "line": "You are going after the six with a ledger and a blade. I ran letters past their pens for two years. I know which doors they use, and I am tired of knowing it from the outside.",
       "options": [
-        { "text": "Walk with me, then.", "goto": "yes", "set": ["companion.wren.recruited"] },
+        { "text": "Walk with me, then.", "goto": "yes", "set": ["companion.kaelin.recruited"] },
         { "text": "I go alone.", "goto": "no" }
       ]
     },
-    { "id": "yes", "who": "Wren", "line": "I will keep to your left. If it goes badly, do not look back for me." },
-    { "id": "no", "who": "Wren", "line": "Then I will be at the bread stall when you change your mind." }
+    { "id": "yes", "who": "Kaelin", "line": "I will keep to your left. If it goes badly, do not look back for me." },
+    { "id": "no", "who": "Kaelin", "line": "Then I will be at the bread stall when you change your mind." }
   ]
 }

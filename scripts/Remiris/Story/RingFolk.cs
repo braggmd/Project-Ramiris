@@ -48,6 +48,20 @@ public partial class RingFolk : Node3D
     public int OutNow => _people.Count(p => p.body.Visible);
     public IEnumerable<string> NamesOut => _people.Where(p => p.body.Visible).Select(p => p.who.Name);
 
+    /// <summary>People the street director is steering; their daily walk waits.</summary>
+    public readonly HashSet<string> Directed = new();
+    public (Person who, Node3D body)? NearestOut(Vector3 at, float range)
+    {
+        (Person who, Node3D body)? best = null; float bestD = range;
+        foreach (var (who, body, _) in _people)
+        {
+            if (!body.Visible) continue;
+            var to = body.GlobalPosition - at; to.Y = 0f;
+            if (to.Length() <= bestD) { bestD = to.Length(); best = (who, body); }
+        }
+        return best;
+    }
+
     public static RingFolk Build(Node root, Vector3 center)
     {
         if (Instance != null && IsInstanceValid(Instance)) return Instance;
@@ -97,6 +111,7 @@ public partial class RingFolk : Node3D
         var part = CityClock.Part;
         foreach (var (who, body, _) in _people)
         {
+            if (Directed.Contains(who.Name)) continue;
             var at = Spot(who, part);
             if (at == null) { body.Visible = false; continue; }
             var goal = _center + at.Value;

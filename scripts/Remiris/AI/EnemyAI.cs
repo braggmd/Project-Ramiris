@@ -472,6 +472,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         };
         SetupPowerReactions();
         SetupWounds();
+        EnemyRole.AttachFor(this);
         Target ??= ChooseTarget();
         if (Loop.Count == 0) Loop.Add(GlobalPosition);
         _wp = 0;

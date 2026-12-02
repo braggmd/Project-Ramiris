@@ -254,6 +254,7 @@ public partial class Campaign : Node3D
         Remiris.World.Weather.Active = true;
         Remiris.World.SkyDriver.Attach(_root, _kid);
         RingFolk.Build(_root, Center);
+        StreetDirector.Attach(_root, _kid, () => Fighting || Talking);
         if (!StoryFlags.Has("campaign.board.seen"))
         {
             GoHome();
@@ -262,9 +263,9 @@ public partial class Campaign : Node3D
             StoryFlags.Set("campaign.board.seen");
         }
         await Card(g, "3.board");
-        if (!StoryFlags.Has("companion.wren.asked") && !Companion.Recruited)
+        if (!StoryFlags.Has("companion.kaelin.asked") && !Companion.Recruited)
         {
-            StoryFlags.Set("companion.wren.asked");
+            StoryFlags.Set("companion.kaelin.asked");
             await Converse(g, "companion_recruit", Companion.DisplayName);
         }
         Companion.SpawnBeside(_root, _kid);
@@ -311,7 +312,7 @@ public partial class Campaign : Node3D
                             {
                                 DebugClaimSoul = false; Ui.Prompt = "";
                                 Companion.ClaimSoul(_root, _kid);
-                                StoryFlags.Set("companion.wren.returned"); Records.Keep("oath_wren");
+                                StoryFlags.Set("companion.kaelin.returned"); Records.Keep("oath_kaelin");
                                 _soul.QueueFree(); _soul = null; SoulsClaimed++;
                                 await Card(g, "companion.returned");
                             }
@@ -361,9 +362,9 @@ public partial class Campaign : Node3D
                     var back = _kid.GlobalPosition;
                     if (where == "") await PriestFight(g, id, GatePoint(sign, 4f), allowSpare: true);
                     else { var ar = GoTo(where); await PriestFight(g, id, ar.W(ar.Goal), allowSpare: true); Place(back + new Vector3(0, 0, 2f)); }
-                    if (Companion.CanWalkBeside && !Companion.OathSworn && !StoryFlags.Has("companion.wren.oath_asked"))
+                    if (Companion.CanWalkBeside && !Companion.OathSworn && !StoryFlags.Has("companion.kaelin.oath_asked"))
                     {   // after the first hunt together
-                        StoryFlags.Set("companion.wren.oath_asked");
+                        StoryFlags.Set("companion.kaelin.oath_asked");
                         await Converse(g, "companion_oath", Companion.DisplayName);
                     }
                     break;
@@ -395,6 +396,8 @@ public partial class Campaign : Node3D
             var list = new List<EnemyAI> { Boss("thrall_hulk", a.W(new Vector3(0f, 0.05f, 18f)), "Wade Merrick", Constants.CampaignMerrickHealthMult, "merrick") };
             for (int i = 0; i < 3; i++) list.Add(Spawn("cultist", a.W(new Vector3(-8f + i * 8f, 0.05f, 10f))));
             for (int i = 0; i < 2; i++) list.Add(Spawn("beast", a.W(new Vector3(-6f + i * 12f, 0.05f, 22f))));
+            for (int i = 0; i < 4; i++) list.Add(Spawn("skirler", a.W(new Vector3(-6f + i * 4f, 0.05f, 14f))));
+            list.Add(Spawn("binder", a.W(new Vector3(0f, 0.05f, 12f))));
             return list.ToArray();
         });
         StoryFlags.Set("campaign.merrick.down");
@@ -520,6 +523,7 @@ public partial class Campaign : Node3D
         var data = Dialogue.Load(id, errors);
         if (data == null || errors.Count > 0) { foreach (var e in errors) GD.PushWarning("[dialogue] " + e); return; }
         var s = new Dialogue.Session(data, new Dictionary<string, string> { ["speaker"] = speaker, ["household"] = Standing.HouseholdGroup() });
+        Talking = true;
         while (Alive(g) && !s.Done)
         {
             var opts = s.Options;
@@ -530,17 +534,20 @@ public partial class Campaign : Node3D
                 if (_skip) { _skip = false; Ui.Choice = 0; }
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             }
-            if (!Alive(g)) return;
+            if (!Alive(g)) { Talking = false; return; }
             int pick = Ui.Choice;
             Ui.Close();
             s.Choose(pick);
         }
+        Talking = false; StreetDirector.Note("talk");
         Lock(false);
         ConversationsHeld++; LastConversationPath = string.Join(">", s.Path);
     }
 
     async Task<int> Card(int g, string key, params string[] options) => await CardText(g, key, "", options);
     async Task<int> Card(int g, string key, string extra) => await CardText(g, key, extra);
+
+    public bool Talking { get; private set; }
 
     async Task<int> CardText(int g, string key, string extra, params string[] options)
     {
@@ -690,9 +697,10 @@ public partial class Campaign : Node3D
             var boss = Boss("cultist", at, p.Name, id == "cassius" ? Constants.CampaignCassiusHealthMult : Constants.CampaignPriestHealthMult, id);
             for (int i = 0; i < (id == "cassius" ? 3 : 2); i++)
             {
-                var escort = Spawn(i == 2 ? "beast" : "cultist", at + new Vector3(i * 3f - 1.5f, 0f, 2.5f));
+                var escort = Spawn(i == 2 ? "beast" : id == "ondrak" && i == 1 ? "binder" : "cultist", at + new Vector3(i * 3f - 1.5f, 0f, 2.5f));
                 if (i == 0 && StoryDraft.PriestPowers.TryGetValue(id, out var ep)) EnemyCaster.Attach(escort, ep.First, Constants.FoeAdeptStrength).Cooldown = Constants.FoeCastCooldown;   // one adept echoes the priest
             }
+            if (id == "ondrak") for (int i = 0; i < 3; i++) Spawn("skirler", at + new Vector3(i * 2.5f - 2.5f, 0f, 6f));   // the Mender fields his own lines
             Fighting = true; _died = false;
             bool spareOffered = false;
             while (Alive(g) && !_died && IsInstanceValid(boss) && !boss.Health.IsDead)

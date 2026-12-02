@@ -10,6 +10,8 @@ public partial class PlayerController
 {
     /// <summary>v9: movement multiplier from marks foes put on the player (chilled). 1 = none.</summary>
     public float AfflictionSpeedMult = 1f;
+    /// <summary>A Binder's grip: the player can still turn and strike, but barely move.</summary>
+    public float HoldSpeedMult = 1f;
     public PlayerAfflictions Afflictions => GetNodeOrNull<PlayerAfflictions>("PlayerAfflictions") ?? PlayerAfflictions.Attach(this);
 }
 

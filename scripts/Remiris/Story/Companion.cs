@@ -17,8 +17,8 @@ namespace Remiris.Story;
 /// Everything here is [DRAFT - Claude]; numbers are PROTOTYPE [GUESS].</summary>
 public partial class Companion : CompanionActor
 {
-    public const string Id = "wren";
-    public const string DisplayName = "Wren";   // placeholder until Oriid picks who ships
+    public const string Id = "kaelin";
+    public const string DisplayName = "Kaelin";   // Kaelin Windreed from the story notes [DRAFT - Claude]; she favours Thrum
     public const string FlagRecruited = "companion." + Id + ".recruited";
     public const string FlagOath = "companion." + Id + ".oath";
     public const string FlagDead = "companion." + Id + ".dead";     // died before the oath: gone for good
@@ -32,6 +32,8 @@ public partial class Companion : CompanionActor
     public static bool CanWalkBeside => Recruited && !LostForGood && !SoulWaiting;
 
     public float Health { get; private set; } = Constants.CompanionHealth;
+    /// <summary>Seized by a Binder: she cannot move or strike until the hold is broken.</summary>
+    public bool Held;
     public int Strikes { get; private set; }
     public int HitsTaken { get; private set; }
     public EnemyAI Foe { get; private set; }
@@ -69,7 +71,7 @@ public partial class Companion : CompanionActor
 
     public override void _Process(double delta)
     {
-        if (!Alive || _p == null || !IsInstanceValid(_p)) return;
+        if (!Alive || _p == null || !IsInstanceValid(_p) || Held) return;
         float d = (float)delta;
         // the player was moved a long way (an arena, a respawn): step out beside them
         if (GlobalPosition.DistanceTo(_p.GlobalPosition) > Constants.CompanionLeash) GlobalPosition = _p.GlobalPosition + _p.GlobalBasis * new Vector3(1.6f, 0f, 1.2f);

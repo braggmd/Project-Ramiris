@@ -23,6 +23,7 @@ namespace Remiris.Debugging;
 ///   --clock=HOUR           start the city clock at this hour (0-24), e.g. --chapter=3 --clock=22
 ///   --weather=KIND         hold the weather: clear, rain, fog or storm
 ///   --labyrinth-gating     a power cannot be cast until its labyrinth (King's Trial) is cleared
+///   --director             turns on the street director trial and its overlay on the Ring (Act 3 board)
 ///   --validate-data        check every cutscene and story override file, print the problems, quit with 0 or 1
 ///   --stay                 with --shot or --dump-state: do not quit afterwards
 /// All of them go after "--" on the godot command line, next to --chapter=, --trial= and --lockdown.
@@ -50,6 +51,7 @@ public static class DevTools
             if (a == "--stay") Stay = true;
             if (a == "--validate-data") _validate = true;
             if (a == "--labyrinth-gating") Labyrinths.Gating = true;
+            if (a == "--director") StreetDirector.Enabled = true;
             if (a.StartsWith("--clock=") && float.TryParse(a.Substring(8), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float hr)) Remiris.World.CityClock.StartOverride = (int)(hr * 60f);
             if (a.StartsWith("--weather=") && System.Enum.TryParse<Remiris.World.WeatherKind>(a.Substring(10), true, out var wk)) Remiris.World.Weather.Forced = wk;
             if (a.StartsWith("--export-story=")) { bool ok = ExportStory(a.Substring(15)); GD.Print(ok ? "[story] exported" : "[story] export FAILED"); tree.Quit(ok ? 0 : 1); }
