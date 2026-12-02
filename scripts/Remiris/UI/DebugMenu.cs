@@ -166,6 +166,9 @@ public partial class DebugMenu : CanvasLayer
         Row(vb, TimeScales.Select(t => ($"x{t}", (Action)(() => SetTimeScale(t)), $"time{t}")).ToArray());
         Row(vb, ("Festival spare", () => Remiris.AI.PublicSpareBeat.RequestJump(_p), "festspare"));
         Row(vb, ("Lockdown, Day 1", () => Remiris.Story.LockdownDay1.Request(_p), "lockdown"));
+        Row(vb, ("Act 1", () => Remiris.Story.Campaign.Request(_p, "1.1"), "act1"), ("Act 2", () => Remiris.Story.Campaign.Request(_p, "2.1"), "act2"),
+            ("Act 3", () => Remiris.Story.Campaign.Request(_p, "3"), "act3"), ("Act 4", () => Remiris.Story.Campaign.Request(_p, "4"), "act4"),
+            ("Act 5", () => Remiris.Story.Campaign.Request(_p, "5"), "act5"), ("Skip objective", () => Remiris.Story.Campaign.Instance?.DebugComplete(), "skipobj"));
         Row(vb, ("Festival run (F8)", () => StartPrologue(), "prologue"), ("Lunge stun: chance", () => CycleStun(), "stunmode"),
             ("Skip cutscene", () => PrologueDirector.Instance?.SkipIntro(), "skipintro"), ("Hits back to full", () => PrologueDirector.Instance?.DebugSetHits(StealthTuning.ChildMaxHits), "hits3"),
             ("Kill nearest Warden", () => KillNearestWarden(), "killwarden"), ("Noise ring: Auto", () => CycleNoiseRing(), "noisering"),

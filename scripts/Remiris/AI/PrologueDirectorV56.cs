@@ -377,6 +377,15 @@ public partial class PrologueDirector
         SaveSystem.Pending = null;
         if (s == null) return;
         if (System.Enum.TryParse<Difficulty>(s.Difficulty, out var diff)) StealthTuning.Mode = diff;
+        if (s.Phase == "campaign")
+        {   // [DRAFT - Claude] campaign: resume at the saved chapter start
+            StoryFlags.Load(s.Flags);
+            var kid = FindChild();
+            if (kid == null) return;
+            Remiris.Story.Campaign.Begin(GetParent(), kid, s.Checkpoint);
+            Loads++;
+            return;
+        }
         bool fest = s.Phase == "festival";
         Start(intro: s.Phase == "cutscene", festival: fest);   // a save made mid-cutscene replays the cutscene
         if (!Active) return;

@@ -289,7 +289,14 @@ public partial class PrologueDirector : Node3D
         Hints = new StuckHints { Director = this };
         AddChild(Hints);
         if (PendingStart) { PendingStart = false; CallDeferred(MethodName.StartDeferred); }
+        else if (Remiris.Story.Campaign.PendingChapter != null) { CallDeferred(MethodName.StartCampaign); }
         else if (Remiris.Story.LockdownDay1.Pending) { Remiris.Story.LockdownDay1.Pending = false; CallDeferred(MethodName.StartLockdown); }
+    }
+
+    void StartCampaign()
+    {
+        var ch = Remiris.Story.Campaign.PendingChapter; Remiris.Story.Campaign.PendingChapter = null;
+        var kid = FindChild(); if (kid != null && ch != null) Remiris.Story.Campaign.Begin(GetParent(), kid, ch);
     }
 
     void StartLockdown() { var kid = FindChild(); if (kid != null) Remiris.Story.LockdownDay1.Begin(GetParent(), kid); }
@@ -835,7 +842,7 @@ public partial class PrologueDirector : Node3D
         Phase = RunPhase.Complete;
         ReleaseGrab();
         foreach (var b in AllEnemies) if (IsInstanceValid(b)) { b.Blind = true; b.Sense.Reset(); b.Freeze_(true); }
-        Card(WinCardTitle, $"You survived and reached safety through the stair gap ({GoalLabel}).\nTime {RunTime:0}s   hits taken {HitsTaken}   game overs {Fails}   escapes {Escapes}\nF8: stop  /  F8 again: replay\nE: continue to Lockdown, Day 1", 8f);
+        Card(WinCardTitle, $"You survived and reached safety through the stair gap ({GoalLabel}).\nTime {RunTime:0}s   hits taken {HitsTaken}   game overs {Fails}   escapes {Escapes}\nF8: stop  /  F8 again: replay\nE: continue the story (Lockdown, Day 1)", 8f);
         Child.Post("Festival run won - safe at the Citadel Spine");
         RunCompleted?.Invoke(this);
     }
@@ -1089,7 +1096,7 @@ public partial class PrologueDirector : Node3D
         }
         if (Phase == RunPhase.Complete)
         {   // claude/lockdown-day1: the win card hands off to Act 1's first door
-            if (Input.IsActionJustPressed(InputActions.Use) && Child != null) Remiris.Story.LockdownDay1.Begin(GetParent(), Child);
+            if (Input.IsActionJustPressed(InputActions.Use) && Child != null) Remiris.Story.Campaign.Begin(GetParent(), Child, "lockdown");
             return;
         }
         RunTime += d;

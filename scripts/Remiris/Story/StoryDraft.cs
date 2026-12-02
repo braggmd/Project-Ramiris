@@ -1,0 +1,106 @@
+using System.Collections.Generic;
+
+namespace Remiris.Story;
+
+/// <summary>
+/// [DRAFT - Claude] Every name, line and beat in this file was written by Claude on 2026-12-02 after Oriid chose
+/// "Yes, marked as drafts" (Claude may draft story and dialogue for Acts 1-5). None of it is canon. Oriid or Luna can
+/// replace any string here without touching the campaign code; the keys are what the code reads.
+/// Built on the LOCKED frame (offload §2, §4, §6): Prologue + five Acts, the five choke points, Cassius Thorne (Archon,
+/// head of six priests), Wade Merrick (leads the Cult's forces, not a priest), the ending matrix, "spared priests die in the
+/// Act 4 seal-break", Beast Tribes as corpse-puppets, Q01 "The Morning After".
+/// Writing rule kept (Oriid 11/19): no "X, not Y" lines, no tidy closers, no stock triads; concrete actions.
+/// </summary>
+public static class StoryDraft
+{
+    public const string Tag = "[DRAFT - Claude]";
+
+    /// <summary>The six Cult priests. Cassius Thorne is canon; the other five names and their posts are DRAFT.</summary>
+    public static readonly (string Id, string Name, string Post, bool Canon)[] Priests =
+    {
+        ("cassius", "Cassius Thorne", "Archon, head of the six", true),
+        ("veyl", "Mother Ansel Veyl", "keeper of the Crane Line cells", false),
+        ("orrin", "Orrin Hask", "the Dustveil confessor", false),
+        ("maud", "Sister Maud Callow", "who writes the Thrall rites", false),
+        ("ilse", "Ilse Varga", "the Terrace whisperer", false),
+        ("bram", "Bram Ostrow", "the Warrenrow digger", false),
+    };
+
+    /// <summary>The seven King's Trials (labyrinths are canon, these trial names are DRAFT).</summary>
+    public static readonly string[] Trials =
+    {
+        "Trial of the Fallen Lamp", "Trial of the Long Stair", "Trial of Still Water", "Trial of the Iron Bell",
+        "Trial of the Narrow Road", "Trial of the Crown Root", "Trial of the Last Door",
+    };
+
+    public sealed record Card(string Title, string Body);
+
+    static readonly Dictionary<string, Card> Cards = new()
+    {
+        // ---------------------------------------------------------------- Act 1: From Witness to Agent
+        ["1.1.household.brin"] = new("The Morning After", "Brin Calder hands you a Guard tunic three sizes too big and rolls the sleeves herself. \"Runners eat first. Take these to the posts and come straight back.\""),
+        ["1.1.household.pell"] = new("The Morning After", "Lady Pell's clerk sets three sealed letters on the table and a slice of bread on top of them. \"Her ladyship's debts don't wait for a lockdown. Mind the wax.\""),
+        ["1.1.household.rook"] = new("The Morning After", "Rook Vane flips a debt chip across the table. It has your name scratched on the back now. \"Three pickups. Don't open them. Don't run.\""),
+        ["1.1.household.none"] = new("The Morning After", "The shelter warden shakes you awake before dawn. \"Beds are for workers. Carry these to the gates and you'll eat tonight.\""),
+        ["1.1.path_nomad"] = new("The Morning After", "Tovik Reed's camp is a tarp under the crane legs. He points at three caches he hid before the lockdown. \"Bring them in before the Guard finds them.\""),
+        ["1.1.objective"] = new("Errands", "Carry three parcels around the Ring. The lights mark each drop."),
+        ["1.1.seasons"] = new("Seasons", "The lockdown lifts in spring. Your errands turn into a job, the job into a routine. Five years go by in the Lumen Ring. Your sleeves fit now."),
+
+        ["1.2.intro"] = new("Threads of Power", "Something hums under the plaza at night. Every lamp in the Ring dims toward the centre at the same moment, as if the light were being breathed in. Go and look."),
+        ["1.2.objective_core"] = new("Threads of Power", "Reach the light at the centre of the plaza."),
+        ["1.2.awaken"] = new("Awakening", "The air folds around your hands. Heat runs one way, cold the other, and for the first time you can feel both. You hold the Remiris and it holds still for you."),
+        ["1.2.objective_fight"] = new("Threads of Power", "Thralls crawled out of the drain grates when the lamps dimmed. Put them down before they reach the bunks."),
+        ["1.2.done"] = new("Threads of Power", "The Ring Guard arrives after it is over. A sergeant looks at the scorch marks, then at you, and writes something down."),
+
+        ["1.3.intro"] = new("The Second Cascade", "The horn again, three long notes. Thralls pour out of every cell at once, far more than the Festival. A Warden walks behind them like a herder."),
+        ["1.3.objective"] = new("The Second Cascade", "Hold the plaza until the wave breaks, then bring down the Warden."),
+        ["1.3.done"] = new("The Second Cascade", "By morning the city counts its dead. Your name is on a Guard list now, on a Vein Court ledger, and on a Cult wall in red chalk."),
+
+        // ---------------------------------------------------------------- Act 2: Pressure
+        ["2.1.intro"] = new("Smoke on the Crane Line", "Dockhands say a woman in grey has been paying children to carry sealed jars down to the crane cells. The jars smell of the Festival."),
+        ["2.1.objective"] = new("Smoke on the Crane Line", "Find Mother Ansel Veyl at the Veinworks gate and stop her."),
+        ["2.1.priest_down"] = new("Smoke on the Crane Line", "Veyl laughs while she bleeds. \"The Archon has five of us left to spend. Count them.\" Her ledger lists jars delivered to every cell."),
+        ["2.2.intro"] = new("The Assault", "The Beast Tribes come over the Citadel wall at dusk, stitched together from Festival dead. Wade Merrick's banner flies behind them. They want the Spine gate."),
+        ["2.2.objective"] = new("The Assault", "Hold the Citadel gate. Don't let the beasts break it."),
+        ["2.2.done"] = new("The Assault", "The gate holds. Merrick pulls back without losing a single cultist; he only spent the dead. The Guard calls it a victory anyway."),
+        ["2.2.fail"] = new("The Gate Falls", "The beasts reach the gate and it splits. You fall back to the Spine stair and try again."),
+
+        // ---------------------------------------------------------------- Act 3: Open Board
+        ["3.intro"] = new("The Open Board", "The cells are open again. Veyl's ledger names four more priests. Old Guard maps mark seven sealed doors under the city: the King's Trials. Fragments of something older glow in the gutters when you hold the Remiris. Hunt, climb, gather. When you are ready, ring the Citadel bell and the Cult will move."),
+        ["3.board"] = new("The Open Board", "Hunt the priests (red lights), run the King's Trials (gold lights), collect Field Grammar fragments (blue sparks). Ring the Citadel bell to start Act 4."),
+        ["3.priest.orrin"] = new("Orrin Hask", "Orrin Hask hears confessions in a Dustveil cistern and sells them to the Archon. He brought guards."),
+        ["3.priest.maud"] = new("Maud Callow", "Sister Maud Callow writes the rites that wake Thralls. Her pages are still wet. Her Thralls are already awake."),
+        ["3.priest.ilse"] = new("Ilse Varga", "Ilse Varga has a seat at three noble tables on the Terraces. Tonight she meets her cultists in the open."),
+        ["3.priest.bram"] = new("Bram Ostrow", "Bram Ostrow has been digging under Warrenrow toward the core. His diggers carry blades."),
+        ["3.priest_down"] = new("Priest Down", "Another face on the Cult wall gets a line through it."),
+        ["3.priest_spared"] = new("Priest Spared", "You let the priest crawl away. The Archon will find a use for that one."),
+        ["3.trial"] = new("King's Trial", "Run the gold rings before the light dies. The Trial only opens for someone who keeps moving."),
+        ["3.trial_done"] = new("King's Trial", "A crown mark burns into the stone behind you. One more seal on the old King's record."),
+        ["3.trial_fail"] = new("King's Trial", "The light dies. The door stays shut until you try again."),
+        ["3.grammar"] = new("Field Grammar", "The fragment unfolds into a line of rules you can almost read. Your Remiris sits steadier for it."),
+        ["3.lever"] = new("The Citadel Bell", "Ringing the bell tells the city you are ready. The Cult will hear it too. Everything you left undone stays undone."),
+
+        // ---------------------------------------------------------------- Act 4: The Seal Clock
+        ["4.intro"] = new("The Seal Clock", "Cassius Thorne begins the rite. Every action you take before you reach him costs the seal. Each priest still alive feeds it. Each one you spared walks in willing."),
+        ["4.objective"] = new("The Seal Clock", "Break through Wade Merrick's line in the plaza."),
+        ["4.spared_die"] = new("The Seal Breaks", "The spared priests kneel in a ring around the core. Cassius opens their throats one by one and the seal cracks with each."),
+        ["4.done"] = new("The Seal Breaks", "Merrick falls. Above the city the moon splits along a line of white light. Something on the other side notices you."),
+
+        // ---------------------------------------------------------------- Act 5: The Celestial Door
+        ["5.intro"] = new("The Celestial Door", "Cassius waits at the core with his scarred neck bared to the sky. \"You came to ask it a question. It doesn't hear questions.\""),
+        ["5.objective"] = new("The Celestial Door", "Bring down Cassius Thorne at the core."),
+
+        // ---------------------------------------------------------------- Endings (matrix is canon; the words are DRAFT)
+        ["end.best"] = new("Ascension", "You climb into the light the old King left. The Celestial looks at a human who can read its grammar and, for the first time in a thousand years, it has to answer. The Dome brightens over Lucendra."),
+        ["end.good"] = new("Sealing", "With the Cult gone and the trials behind you, you close the seal with your own hands. The moon heals to a thin scar. Lucendra wakes to an ordinary morning."),
+        ["end.temp"] = new("The Unstable Seal", "The seal closes, but priests still live and their rites still pull at it. The city has years, maybe less. Someone will have to finish this."),
+        ["end.bad"] = new("The Celestial Wins", "The light comes down. The core opens. The city does not wake the next day."),
+        ["epilogue"] = new("Epilogue", "The houses argue for a month over who should hold the city. In the end they ask you to choose a council. The Ring rebuilds its bunks with real roofs."),
+        ["retry.down"] = new("You Went Down", "Someone drags you clear and pours water on your face. Get up and try again."),
+        ["credits"] = new("Project Ramiris", "Thank you for playing this draft build. Story text marked [DRAFT - Claude] is a stand-in for Oriid and Luna's writing."),
+    };
+
+    public static Card Get(string key) => Cards.TryGetValue(key, out var c) ? c : new Card(key, "(missing draft text: " + key + ")");
+    public static bool Has(string key) => Cards.ContainsKey(key);
+    public static IEnumerable<string> Keys => Cards.Keys;
+}

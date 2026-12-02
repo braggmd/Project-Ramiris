@@ -468,7 +468,24 @@ public partial class LockdownDay1 : Node3D
         StoryFlags.Set(FlagEnded);
         Outcome = flag;
         SetPhase(DayPhase.Ended);
-        OpenCard("The lockdown period ends", line + "\nAct 1 continues from here - not built yet.", ("Close", () => CloseCard()));
+        OpenCard("The lockdown period ends", line, ("Continue to Act 1", () =>
+        {
+            CloseCard();
+            if (!CampaignOwned && _kid != null && IsInstanceValid(_kid)) { Campaign.Begin(GetParent(), _kid, "1.1"); QueueFree(); }
+        }
+        ));
+    }
+
+    /// <summary>True when the campaign runs this day; the campaign moves on by itself when the end card closes.</summary>
+    public bool CampaignOwned;
+
+    /// <summary>Tests / F2 skip: end the day with an outcome flag.</summary>
+    public void ForceEnd(string flag)
+    {
+        CloseCard();
+        var p = Parents.FirstOrDefault(x => x.Flag == flag);
+        if (p != null) Commit(p); else EndDay(FlagNone, "No household: you slept in the Ring shelter.");
+        CloseCard();
     }
 
     // ------------------------------------------------------------------ card

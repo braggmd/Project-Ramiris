@@ -273,6 +273,30 @@ public static class SaveSystem
         return img;
     }
 
+    /// <summary>Campaign autosave at a chapter start (Phase "campaign", Checkpoint = the chapter id).</summary>
+    public static bool SaveCampaign(string chapter, Remiris.Player.PlayerController p)
+    {
+        if (!GameOptions.AutoSave || p == null) return false;
+        Write(new SaveData
+        {
+            Slot = Checkpoint,
+            Version = GameTitle.Build,
+            Phase = "campaign",
+            Checkpoint = chapter,
+            Location = "Campaign: " + chapter,
+            Difficulty = StealthTuning.Mode.ToString(),
+            SavedUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+            X = p.GlobalPosition.X,
+            Y = p.GlobalPosition.Y,
+            Z = p.GlobalPosition.Z,
+            Yaw = p.Rotation.Y,
+            Flags = StoryFlags.All.ToList(),
+            Schema = Remiris.Coop.SaveSchema.Current,
+        }, null);
+        AutoSaves++;
+        return true;
+    }
+
     /// <summary>Load a slot: the plaza scene is (re)loaded and the run resumes from the save.</summary>
     public static bool Load(string slot, SceneTree tree)
     {

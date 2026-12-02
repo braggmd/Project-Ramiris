@@ -803,4 +803,19 @@ public static class Constants
     public const float StuckHintFails = 3f;             // PROTOTYPE [GUESS]. F3 hints.fails.
     public const float StuckHintMinutes = 4f;           // PROTOTYPE [GUESS]. F3 hints.minutes.
     public const float StuckBeaconHeight = 14f;         // PROTOTYPE [GUESS]. The world tell: a light column over the goal.
+
+    // Campaign Acts 1-5 [DRAFT - Claude] (Oriid 12/02: drafts allowed). Every number is unsourced.
+    public const float CampaignCascadeSeconds = 75f;    // PROTOTYPE [GUESS]. Act 1 Second Cascade: hold the plaza this long.
+    public const float CampaignWaveEvery = 2.5f;        // PROTOTYPE [GUESS]. Seconds between spawns in a wave.
+    public const int CampaignWaveCap = 8;               // PROTOTYPE [GUESS]. Most enemies alive at once in a wave.
+    public const float CampaignDefendSeconds = 90f;     // PROTOTYPE [GUESS]. Act 2 assault: hold the gate this long.
+    public const float CampaignGateHitPerBeast = 12f;   // PROTOTYPE [GUESS]. Gate % lost per beast that reaches it.
+    public const float CampaignThrallHit = 14f;         // PROTOTYPE [GUESS]. A Thrall lunge on the adult player (Thralls were kid-only).
+    public const float CampaignHulkHit = 45f;           // PROTOTYPE [GUESS]. A Hulk slam on the adult player.
+    public const float CampaignPriestHealthMult = 3f;   // PROTOTYPE [GUESS]. Priests are cultists with this much more health.
+    public const float CampaignCassiusHealthMult = 6f;  // PROTOTYPE [GUESS].
+    public const float CampaignMerrickHealthMult = 1.5f; // PROTOTYPE [GUESS]. Wade Merrick (a Hulk stand-in).
+    public const int CampaignSealPerSpared = 15;        // PROTOTYPE [GUESS]. Seal integrity lost per spared priest in Act 4.
+    public const int CampaignSealPerAlive = 10;         // PROTOTYPE [GUESS]. Seal integrity lost per unhunted priest.
+    public const float CampaignTrialSeconds = 30f;      // PROTOTYPE [GUESS]. Time to run a King's Trial ring course.
 }
