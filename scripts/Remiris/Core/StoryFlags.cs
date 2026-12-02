@@ -17,6 +17,7 @@ public static class StoryFlags
     /// <summary>The festival attack has resolved. The citadel-approach hand-in reads this.</summary>
     public static void SeeFestivalAttack() => Set(FestivalAttackSeen);
     public static void Clear() => _set.Clear();
+    public static void Clear(string f) => _set.Remove(f);
     public static void ClearPrefix(string p) => _set.RemoveWhere(x => x.StartsWith(p));
     public static IReadOnlyCollection<string> All => _set.OrderBy(x => x).ToList();
     public static void Load(IEnumerable<string> flags) { _set.Clear(); foreach (var f in flags) _set.Add(f); }

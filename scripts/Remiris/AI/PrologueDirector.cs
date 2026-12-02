@@ -286,7 +286,10 @@ public partial class PrologueDirector : Node3D
         AddChild(_thrallRoot);
         V56Ready();
         if (PendingStart) { PendingStart = false; CallDeferred(MethodName.StartDeferred); }
+        else if (Remiris.Story.LockdownDay1.Pending) { Remiris.Story.LockdownDay1.Pending = false; CallDeferred(MethodName.StartLockdown); }
     }
+
+    void StartLockdown() { var kid = FindChild(); if (kid != null) Remiris.Story.LockdownDay1.Begin(GetParent(), kid); }
 
     void StartDeferred()
     {
@@ -829,7 +832,7 @@ public partial class PrologueDirector : Node3D
         Phase = RunPhase.Complete;
         ReleaseGrab();
         foreach (var b in AllEnemies) if (IsInstanceValid(b)) { b.Blind = true; b.Sense.Reset(); b.Freeze_(true); }
-        Card(WinCardTitle, $"You survived and reached safety through the stair gap ({GoalLabel}).\nTime {RunTime:0}s   hits taken {HitsTaken}   game overs {Fails}   escapes {Escapes}\nF8: stop  /  F8 again: replay", 8f);
+        Card(WinCardTitle, $"You survived and reached safety through the stair gap ({GoalLabel}).\nTime {RunTime:0}s   hits taken {HitsTaken}   game overs {Fails}   escapes {Escapes}\nF8: stop  /  F8 again: replay\nE: continue to Lockdown, Day 1", 8f);
         Child.Post("Festival run won - safe at the Citadel Spine");
         RunCompleted?.Invoke(this);
     }
@@ -1081,7 +1084,11 @@ public partial class PrologueDirector : Node3D
             CutsceneTick(d);
             return;
         }
-        if (Phase == RunPhase.Complete) return;
+        if (Phase == RunPhase.Complete)
+        {   // claude/lockdown-day1: the win card hands off to Act 1's first door
+            if (Input.IsActionJustPressed(InputActions.Use) && Child != null) Remiris.Story.LockdownDay1.Begin(GetParent(), Child);
+            return;
+        }
         RunTime += d;
         if (InvulnT > 0f) InvulnT -= d;
         V55Tick(d);

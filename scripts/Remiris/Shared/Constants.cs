@@ -785,4 +785,9 @@ public static class Constants
     public const float HumanChildHeadScale = 1.2f;      // PROTOTYPE [GUESS]. The kid's head reads bigger than a scaled adult's.
 
     public const float HelpPanelWidthFrac = 0.4f;       // PROTOTYPE [GUESS]. Controls cheat-sheet width (was 0.56 with no backing; it ran across the player).
+
+    // Lockdown, Day 1 scaffold (design pass 09-24 §12-14). Layout numbers only; no design numbers exist yet.
+    public const float LockdownDoorInset = 4f;          // PROTOTYPE [GUESS]. Each parent's door sits this far inside its plaza gate sign.
+    public const float LockdownReach = 2.6f;            // PROTOTYPE [GUESS]. Knock / rest prompt radius (flat metres).
+    public const float LockdownWhistleEvery = 9f;       // PROTOTYPE [GUESS]. Seconds between the nomad's night whistles ("same interval twice").
 }

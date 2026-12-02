@@ -597,7 +597,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         }
     }
 
-    bool CanCapture => DisplayServer.GetName() != "headless" && System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--no-capture") < 0;
+    public bool CanCapture => DisplayServer.GetName() != "headless" && System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--no-capture") < 0;
     bool CanCaptureNow => DisplayServer.GetName() != "headless";
 
     void ConsumeMenuChord()
