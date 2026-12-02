@@ -612,6 +612,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         }
         if (State is not (AiState.Stunned or AiState.Staggered) && NoiseTick(d, sf)) { UpdateLook(); return; }   // v5.5 rock noise
         if (IsHandler && State != AiState.Stunned && State != AiState.Staggered) { HandlerTick(d); UpdateLook(); return; }
+        if (FleeTick(d, sf)) { UpdateLook(); return; }
         switch (State)
         {
             case AiState.Idle:
@@ -887,6 +888,29 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     }
 
     /// <summary>v5.3 debug / tests: walk to a point (Search state toward it).</summary>
+    /// <summary>Broken morale: run from the nearest player instead of fighting (offload 8.5 "flee below 30").
+    /// Wardens hold and Hulks rampage; mid-swing states finish first. Morale.Tick clears Fleeing once the agent recovers.</summary>
+    public bool FleeingNow { get; private set; }
+    public int FleeFrames { get; private set; }
+    bool FleeTick(float d, float sf)
+    {
+        var m = Morale.Of(this);
+        bool can = m.Fleeing && Kind is not (ThrallKind.Warden or ThrallKind.Hulk) && !Blind
+                   && State is AiState.Chase or AiState.Circle or AiState.Approach or AiState.Search or AiState.Suspicious or AiState.Recover
+                   && Target?.Body != null && IsInstanceValid(Target.Body);
+        if (!can)
+        {
+            if (FleeingNow) { FleeingNow = false; if (HasToken) AttackToken.Release(this); }
+            return false;
+        }
+        FleeingNow = true; FleeFrames++;
+        if (HasToken) AttackToken.Release(this);
+        var away = Flat(GlobalPosition - Target.Body.GlobalPosition);
+        if (away.LengthSquared() < 0.01f) away = -Forward;
+        MoveTo(GlobalPosition + away.Normalized() * 6f, Def.ChaseSpeed * sf);
+        return true;
+    }
+
     public void DebugGoTo(Vector3 p) { Sense.LastKnown = p; Sense.HasLastKnown = true; Enter(AiState.Search); _moveTarget = p; }
 
     /// <summary>v5.3 Festival intro: dormant = invisible, no collision, no brain (until the Thrall attack beat).</summary>

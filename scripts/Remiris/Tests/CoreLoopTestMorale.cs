@@ -115,6 +115,19 @@ public partial class CoreLoopTest
         Check(recovered && burned, "morale recovers to base after a calm spell with nobody near (and a broken agent stops fleeing); burning drains it",
             $"recovered to {rec:0.0}/{baseV:0} fleeing={bm.Fleeing} burn drained={burned} ({bm.Value:0.0})", "morale");
 
+        // broken morale actually runs: a chasing cultist with Fleeing set backs away from the player
+        var runner = EnemyAI.Spawn(_main, "cultist", P.GlobalPosition + new Vector3(4f, 0f, 0f), 0f);
+        await Frames(2);
+        runner.Sense.Awareness = 1f; runner.Sense.LastKnown = P.GlobalPosition; runner.Sense.HasLastKnown = true;
+        runner.DebugGoTo(P.GlobalPosition);
+        var rm = Morale.Of(runner);
+        rm.Value = 10f; rm.Fleeing = true; rm.BrokenLeft = 5f;
+        float d0 = new Vector2(runner.GlobalPosition.X - P.GlobalPosition.X, runner.GlobalPosition.Z - P.GlobalPosition.Z).Length();
+        await Frames(45);
+        float d1 = new Vector2(runner.GlobalPosition.X - P.GlobalPosition.X, runner.GlobalPosition.Z - P.GlobalPosition.Z).Length();
+        bool ran = runner.FleeingNow && runner.FleeFrames > 10 && d1 > d0 + 0.5f;
+        Check(ran, "morale a broken (fleeing) enemy runs from the player instead of closing in", $"flee frames={runner.FleeFrames} dist {d0:0.0} -> {d1:0.0} m", "morale");
+        runner.QueueFree();
         foreach (var e in new[] { a, b, far }) if (e != null && GodotObject.IsInstanceValid(e)) e.QueueFree();
         await Frames(2);
     }
