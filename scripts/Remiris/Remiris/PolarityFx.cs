@@ -101,6 +101,7 @@ public static class PolarityFx
         fx.AddChild(Particles(c, (int)(40 * scale), 0.8f, 4f * scale, Vector3.Zero, 0.15f));
         var l = Light(c, 4f * scale, 5f * scale);
         fx.AddChild(l); fx.FadeLight = l;
+        PowerLook.Impact(fx, p, negative, scale);   // v9: each power's own silhouette on top of the shared sparks
         return fx;
     }
 
@@ -264,6 +265,14 @@ public partial class FxPulse : Node3D
     public float ScaleFrom = 1f, ScaleTo = 1f;
     public StandardMaterial3D FadeMaterial;
     public OmniLight3D FadeLight;
+    /// <summary>Dev pictures: hold every pulse at this point of its life (0..1) so a screenshot can catch it.</summary>
+    public static float? DebugHoldK;
+    /// <summary>v9: parts that grow, shrink or travel over the pulse's life. Snap = done in the first sixth, then held.</summary>
+    public readonly record struct Anim(Node3D Node, Vector3 ScaleFrom, Vector3 ScaleTo, Vector3 PosFrom, Vector3 PosTo, bool Snap);
+    public readonly System.Collections.Generic.List<Anim> Anims = new();
+    /// <summary>v9: extra materials that fade out over the last half of the pulse.</summary>
+    public readonly System.Collections.Generic.List<StandardMaterial3D> FadeMaterials = new();
+    readonly System.Collections.Generic.List<float> _fadeAlpha = new();
     float _t, _alpha0 = -1f, _light0 = -1f;
 
     public override void _Process(double delta)
@@ -271,6 +280,7 @@ public partial class FxPulse : Node3D
         if (Delay > 0f) { Delay -= (float)delta; Visible = false; return; }
         Visible = true;
         _t += (float)delta;
+        if (DebugHoldK is { } hold) _t = Lifetime * hold;
         float k = Mathf.Clamp(_t / Lifetime, 0f, 1f);
         if (ScaleMesh != null) ScaleMesh.Scale = Vector3.One * Mathf.Lerp(ScaleFrom, ScaleTo, k);
         if (FadeMaterial != null)
@@ -279,6 +289,20 @@ public partial class FxPulse : Node3D
             var c = FadeMaterial.AlbedoColor; c.A = _alpha0 * (1f - k);
             FadeMaterial.AlbedoColor = c;
             FadeMaterial.Transparency = BaseMaterial3D.TransparencyEnum.Alpha;
+        }
+        foreach (var a in Anims)
+        {
+            if (!IsInstanceValid(a.Node)) continue;
+            float e = a.Snap ? Mathf.Min(1f, k * 6f) : 1f - (1f - k) * (1f - k);
+            a.Node.Scale = a.ScaleFrom.Lerp(a.ScaleTo, e);
+            a.Node.Position = a.PosFrom.Lerp(a.PosTo, e);
+        }
+        for (int i = 0; i < FadeMaterials.Count; i++)
+        {
+            if (_fadeAlpha.Count <= i) _fadeAlpha.Add(FadeMaterials[i].AlbedoColor.A);
+            var fc = FadeMaterials[i].AlbedoColor; fc.A = _fadeAlpha[i] * Mathf.Clamp(2f - 2f * k, 0f, 1f);
+            FadeMaterials[i].AlbedoColor = fc;
+            FadeMaterials[i].Transparency = BaseMaterial3D.TransparencyEnum.Alpha;
         }
         if (FadeLight != null)
         {

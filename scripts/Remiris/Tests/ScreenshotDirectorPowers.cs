@@ -28,7 +28,7 @@ public partial class ScreenshotDirector
         _main.AddChild(cam);
         cam.MakeCurrent();
         P.Cam?.SetProcess(false);
-        var offset = new Vector3(-2.3f, 0.35f, -2.6f);
+        var offset = new Vector3(-2.6f, 0.3f, -2.9f);
         foreach (var p in System.Enum.GetValues<Polarity>())
         {
             string id = CastPoses.For(p).Id;
@@ -37,7 +37,7 @@ public partial class ScreenshotDirector
                 P.Rig.DebugCastPose = p; P.Rig.DebugCastRelease = release;
                 for (int i = 0; i < 24; i++)
                 {
-                    var at = P.GlobalPosition + new Vector3(0, 1.0f, 0);
+                    var at = P.GlobalPosition + new Vector3(0, 1.25f, 0);
                     cam.GlobalPosition = at + P.GlobalBasis * offset;
                     cam.LookAt(at, Vector3.Up);
                     await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
@@ -48,5 +48,25 @@ public partial class ScreenshotDirector
             }
         }
         P.Rig.DebugCastPose = null;
+
+        // impacts: each power's burst held a third of the way through its life, on open floor
+        Remiris.Field.FxPulse.DebugHoldK = 0.3f;
+        var spot = P.GlobalPosition + P.GlobalBasis * new Vector3(0f, 0.05f, -9f);
+        foreach (var p in System.Enum.GetValues<Polarity>())
+        {
+            var fx = Remiris.Field.PolarityFx.Burst(_main, spot, p, false, 1.3f);
+            for (int i = 0; i < 14; i++)
+            {
+                cam.GlobalPosition = spot + new Vector3(2.4f, 1.5f, 3.2f);
+                cam.LookAt(spot + Vector3.Up * 0.8f, Vector3.Up);
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            }
+            RenderingServer.ForceDraw();
+            GetViewport().GetTexture().GetImage().SavePng($"{dir}/{CastPoses.For(p).Id}_3_impact.png");
+            GD.Print($"[power-shot] {CastPoses.For(p).Id} impact parts={Remiris.Field.PowerLook.LastImpactParts}");
+            fx.QueueFree();
+            await Frames(2);
+        }
+        Remiris.Field.FxPulse.DebugHoldK = null;
     }
 }

@@ -476,6 +476,7 @@ public partial class HumanRig : Node3D
         _lastPhase = phase;
         float f = cb?.PhaseFraction ?? 0f;
         bool armed = cb != null && !cb.Unarmed;
+        if (phase != CombatPhase.Idle || _p.IsBlocking) { HandShape(true, null, 0f); HandShape(false, null, 0f); }
         if (phase != CombatPhase.Idle)
         {
             Pose = "attack-" + phase.ToString().ToLowerInvariant();
@@ -556,6 +557,35 @@ public partial class HumanRig : Node3D
         ReleaseLeft = _relTime; ReleasesPlayed++;
     }
 
+    // the power's own shape at the casting hand (see Field.PowerLook)
+    readonly Node3D[] _handFx = new Node3D[2];
+    readonly Polarity?[] _handFxPol = new Polarity?[2];
+    public string HandShapeLeft => _handFxPol[0] is { } p ? CastPoses.For(p).Id : "";
+    public string HandShapeRight => _handFxPol[1] is { } p ? CastPoses.For(p).Id : "";
+
+    void HandShape(bool left, Polarity? pol, float charge)
+    {
+        int i = left ? 0 : 1;
+        if (_handFxPol[i] != pol)
+        {
+            if (_handFx[i] != null && IsInstanceValid(_handFx[i])) _handFx[i].QueueFree();
+            _handFx[i] = null; _handFxPol[i] = pol;
+            var hand = left ? HandL : HandR;
+            if (pol is { } np && hand != null)
+            {
+                _handFx[i] = Remiris.Field.PowerLook.Hand(np);
+                hand.AddChild(_handFx[i]);
+                _handFx[i].Position = new Vector3(0f, -0.26f, 0f);
+            }
+        }
+        if (_handFx[i] == null || pol is not { } p2) return;
+        var (spin, wobble) = Remiris.Field.PowerLook.HandMotion(p2);
+        float size = Mathf.Lerp(0.7f, 1.9f, Mathf.Clamp(charge, 0f, 1f));   // PROTOTYPE [GUESS]
+        float w = 1f + Mathf.Sin(_t * 11f) * wobble * 0.3f;
+        _handFx[i].Scale = new Vector3(size / w, size * w, size / w);
+        _handFx[i].GlobalRotation = new Vector3(0f, _t * spin, 0f);   // shapes stay upright in the world whatever the arm does
+    }
+
     void CastArm(bool left, CastPoses.Arm a, float shake)
     {
         Set(left ? Joint.ShLX : Joint.ShRX, a.ShX + shake);
@@ -587,6 +617,7 @@ public partial class HumanRig : Node3D
             CastRight = ds.Id; CastLeft = "";
             CastArm(false, da, 0f); CastArm(true, ds.Spare, 0f);
             CastBody(da.Lean, da.Twist, da.Drop);
+            HandShape(false, DebugCastRelease ? null : dp, DebugCastCharge); HandShape(true, null, 0f);
             return true;
         }
         WatchCasts();
@@ -607,9 +638,10 @@ public partial class HumanRig : Node3D
             if (_relR) CastArm(false, a, 0f);
             if (_relL != _relR) CastArm(!_relL, s.Spare, 0f);
             CastBody(a.Lean, a.Twist * (_relL && _relR ? 0f : _relR ? 1f : -1f), a.Drop);
+            HandShape(true, null, 0f); HandShape(false, null, 0f);
             return true;
         }
-        if (!cl && !cr) { CastLeft = CastRight = ""; return false; }
+        if (!cl && !cr) { CastLeft = CastRight = ""; HandShape(true, null, 0f); HandShape(false, null, 0f); return false; }
         float lean = 0f, twist = 0f, drop = 0f; int n = 0;
         foreach (bool left in new[] { true, false })
         {
@@ -621,10 +653,12 @@ public partial class HumanRig : Node3D
             var a = CastPoses.Charge(pol, ch);
             CastArm(left, a, Mathf.Sin(_t * s.ShakeHz) * s.Shake * (0.4f + 0.6f * ch));
             if (left) CastLeft = s.Id; else CastRight = s.Id;
+            HandShape(left, pol, ch);
             if (cl != cr) CastArm(!left, s.Spare, 0f);
             lean += a.Lean; twist += a.Twist * (left ? -1f : 1f); drop += a.Drop; n++;
         }
-        if (!cl) CastLeft = ""; if (!cr) CastRight = "";
+        if (!cl) { CastLeft = ""; HandShape(true, null, 0f); }
+        if (!cr) { CastRight = ""; HandShape(false, null, 0f); }
         Pose = cl && cr ? $"cast-{CastLeft}+{CastRight}" : "cast-" + (cl ? CastLeft : CastRight);
         CastBody(lean / n, twist, drop / n);
         return true;

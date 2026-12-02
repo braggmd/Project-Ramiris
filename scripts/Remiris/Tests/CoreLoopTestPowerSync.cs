@@ -65,6 +65,26 @@ public partial class CoreLoopTest
             "powersync the player's body shows which power is charging and plays that power's release when the cast fires",
             $"charge poses={string.Join(",", seen)} releases={string.Join(",", released)} from real casts={fired}", "powersync");
 
+        // ---- step 2: each power has its own shape at the hand and at the point of impact
+        var parts = new List<string>(); bool shapesOk = true; int built0 = PowerLook.ImpactsBuilt;
+        foreach (var p in all)
+        {
+            var burst = PolarityFx.Burst(_main, P.GlobalPosition + new Vector3(0f, 1f, -6f), p, false);
+            shapesOk &= PowerLook.LastImpact == p && PowerLook.LastImpactParts >= 3 && burst.Anims.Count == PowerLook.LastImpactParts && PowerLook.Rule.ContainsKey(p);
+            parts.Add($"{CastPoses.For(p).Id}={PowerLook.LastImpactParts}");
+            burst.QueueFree();
+            var hand = PowerLook.Hand(p);
+            shapesOk &= hand.GetChildCount() >= 2;
+            hand.Free();
+        }
+        c.CancelCharge(); c.Assign(Polarity.Thermal, Hand.Right, true); await Frames(3);
+        Input.ActionPress(InputActions.HandRight); await Frames(25);
+        string held = rig.HandShapeRight, other = rig.HandShapeLeft;
+        c.CancelCharge(); ReleaseAll(); await Frames(30);
+        Check(shapesOk && PowerLook.ImpactsBuilt - built0 == 7 && PowerLook.Rule.Values.Distinct().Count() == 7 && held == "pyre" && other == "" && rig.HandShapeRight == "",
+            "powersync every power has its own impact shape and its own shape at the hand while it charges, and the hand shape goes when the charge ends",
+            $"impact parts {string.Join(" ", parts)}; hand while charging={held}, after={rig.HandShapeRight}", "powersync");
+
         // ---- two hands: each arm shows its own power
         P.Energy.DebugRefill();
         c.CancelCharge(); c.SetHands(Polarity.Electrostatic, Polarity.Gravitational); await Frames(3);
