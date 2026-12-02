@@ -133,7 +133,7 @@ public partial class SettingsMenu : CanvasLayer
     public Button StanceButton { get; private set; }
     public Button GlyphButton { get; private set; }
     public Label BindingNotice { get; private set; }
-    static string StanceLabel() => StanceMode.Current == StanceMode.Mode.Combat ? "Stance: Combat" : "Stance: Normal";
+    string StanceLabel() => StanceMode.For(Player()?.Seat ?? 0) == StanceMode.Mode.Combat ? "Stance: Combat" : "Stance: Normal";
     static string GlyphLabel() => "Glyphs: " + InputDevice.GlyphOverride;
     void BuildControls(VBoxContainer p)
     {
@@ -144,7 +144,7 @@ public partial class SettingsMenu : CanvasLayer
         ControlsNote = UiKit.Text("Crouch (C, or double tap RB (R1)) is the quiet move. In combat, Left Ctrl / RB (R1): hold = block, tap = parry. Tap while charging = cancel.", 18, UiKit.Muted);
         p.AddChild(ControlsNote);
         StanceButton = UiKit.MenuButton(StanceLabel(), new Vector2(280, 50), 16);
-        StanceButton.Pressed += () => { StanceMode.Toggle(); StanceButton.Text = StanceLabel(); };
+        StanceButton.Pressed += () => { StanceMode.Toggle(Player()?.Seat ?? 0); StanceButton.Text = StanceLabel(); };
         Row(p, "Stance", StanceMode.ProposedBinding + " Normal sheaths. Combat readies the melee prototype and does not swing.", StanceButton);
         GlyphButton = UiKit.MenuButton(GlyphLabel(), new Vector2(280, 50), 16);
         GlyphButton.Pressed += () =>

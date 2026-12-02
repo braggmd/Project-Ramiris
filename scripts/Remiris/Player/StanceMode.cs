@@ -1,3 +1,4 @@
+using Godot;
 namespace Remiris.Player;
 
 /// <summary>
@@ -8,20 +9,27 @@ namespace Remiris.Player;
 public static class StanceMode
 {
     public enum Mode { Normal, Combat }
-    public static Mode Current { get; private set; } = Mode.Normal;
+    /// <summary>C1 co-op: one stance per seat. The seat-less members below are seat 1 (the solo game, the Controls tab).</summary>
+    static readonly Mode[] _seat = { Mode.Normal, Mode.Normal };
+    public static Mode Current { get => _seat[0]; private set => _seat[0] = value; }
+    public static Mode For(int seat) => _seat[Mathf.Clamp(seat, 0, _seat.Length - 1)];
+    public static bool SheathedFor(int seat) => For(seat) == Mode.Normal;
     public static int Toggles { get; private set; }
     public static bool Sheathed => Current == Mode.Normal;
     public static bool MeleeReady => Current == Mode.Combat;
     public static string BlockedReason { get; private set; } = "";
     public const string ProposedBinding = "No D-pad button and no face button. The Controls tab toggles stance until a physical key is approved.";
 
-    public static void Reset() { Current = Mode.Normal; Toggles = 0; BlockedReason = ""; }
-    /// <summary>The suite and the test room start ready to swing. The Controls tab is still the only toggle.</summary>
-    public static void ArmCombat() { Current = Mode.Combat; BlockedReason = ""; }
+    public static void Reset() { for (int i = 0; i < _seat.Length; i++) _seat[i] = Mode.Normal; Toggles = 0; BlockedReason = ""; }
+    /// <summary>The suite and the test room start ready to swing (every seat). The Controls tab is still the only toggle.</summary>
+    public static void ArmCombat() { for (int i = 0; i < _seat.Length; i++) _seat[i] = Mode.Combat; BlockedReason = ""; }
 
-    public static void Toggle()
+    public static void Toggle() => Toggle(0);
+    /// <summary>Flips one seat's stance only. Each player's own Controls tab passes its seat.</summary>
+    public static void Toggle(int seat)
     {
-        Current = Current == Mode.Normal ? Mode.Combat : Mode.Normal;
+        int i = Mathf.Clamp(seat, 0, _seat.Length - 1);
+        _seat[i] = _seat[i] == Mode.Normal ? Mode.Combat : Mode.Normal;
         Toggles++;
         BlockedReason = "";
     }

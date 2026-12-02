@@ -66,6 +66,7 @@ public partial class CoreLoopTest
         if (TagOn("chem")) await WorldChemistryTests();
         if (TagOn("coop")) await CoopSplitTests();
         if (TagOn("coop")) { await CoopSplitTests(); await CoopSeatTests(); await BatchBenchTests(); }
+        if (TagOn("coop")) { await CoopSplitTests(); await CoopSeatTests(); await CoopGuestTests(); await BatchBenchTests(); }
         if (TagOn("stamp")) await StampTests();
         await ActorContractTests();
         await Tier1Tests();

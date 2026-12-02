@@ -32,6 +32,8 @@ public partial class HealthComponent : Node
     public int DamageIgnored { get; private set; }
 
     public event Action<HealthComponent> OnDeath;
+    /// <summary>v9 co-op C3: any death anywhere, with the node that landed the last hit (null for the world).</summary>
+    public static event Action<HealthComponent, Node> AnyDeath;
     public event Action<float, Node> OnDamaged;
     public event Action<float> OnHealed;
 
@@ -66,6 +68,7 @@ public partial class HealthComponent : Node
             IsDead = true;
             DeathCount++;
             OnDeath?.Invoke(this);
+            AnyDeath?.Invoke(this, source);
             EmitSignal(SignalName.Died);
         }
         return applied;

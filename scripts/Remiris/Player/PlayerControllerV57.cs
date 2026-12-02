@@ -302,7 +302,7 @@ public partial class PlayerController
                 continue;
             }
             if (item.Def.Usable) { RockHand(h, pressed, held); continue; }
-            if (StanceMode.Sheathed)
+            if (StanceMode.SheathedFor(Seat))
             {
                 if (pressed) Post("Weapons sheathed. Combat stance in Controls.");
                 continue;

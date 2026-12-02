@@ -121,13 +121,15 @@ public static class CoopInput
         _padButtons.Clear(); _padAxes.Clear(); _removed.Clear(); _added.Clear();
     }
 
-    /// <summary>The hold-to-show co-op HUD action (Oriid 12/02 14:18 ET). PS5 touchpad on the pad, V on the keyboard.</summary>
+    /// <summary>The hold-to-show co-op HUD action (Oriid 12/02 14:18 ET). PS5 touchpad or Xbox Share on the pad (PadMap), V on the keyboard.</summary>
     public static void EnsureHudAction()
     {
         string a = Constants.CoopHudAction;
-        if (InputMap.HasAction(a)) return;
-        InputMap.AddAction(a, 0.2f);
-        foreach (var k in P1HudKeys) InputMap.ActionAddEvent(a, new InputEventKey { PhysicalKeycode = k, Device = -1 });
-        InputMap.ActionAddEvent(a, new InputEventJoypadButton { ButtonIndex = JoyButton.Touchpad, Device = -1 });
+        if (!InputMap.HasAction(a)) InputMap.AddAction(a, 0.2f);
+        var evs = InputMap.ActionGetEvents(a);
+        if (!evs.OfType<InputEventKey>().Any())
+            foreach (var k in P1HudKeys) InputMap.ActionAddEvent(a, new InputEventKey { PhysicalKeycode = k, Device = -1 });
+        if (!evs.OfType<InputEventJoypadButton>().Any())
+            foreach (var b in PadMap.Buttons[a]) InputMap.ActionAddEvent(a, new InputEventJoypadButton { ButtonIndex = b, Device = -1 });
     }
 }

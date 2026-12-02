@@ -26,10 +26,13 @@ public static class SoulProgress
         if (xp > 0f) Xp += xp;
     }
 
+    /// <summary>v9 co-op C3: XP the world paid out for a milestone or a quest (not skill use). A guest takes a share.</summary>
+    public static event System.Action<string, float> WorldPaid;
+
     public static void NoteFlag(string flag)
     {
         if (string.IsNullOrEmpty(flag) || !_fromFlags.Add(flag)) return;
-        if (Milestones.TryGetValue(flag, out float bonus)) Xp += bonus;
+        if (Milestones.TryGetValue(flag, out float bonus)) { Xp += bonus; WorldPaid?.Invoke(flag, bonus); }
     }
 
     /// <summary>Quest XP. A flag that already paid as a milestone pays nothing here.</summary>
@@ -37,6 +40,7 @@ public static class SoulProgress
     {
         if (xp <= 0f || _fromFlags.Contains(id) || Milestones.ContainsKey(id)) return 0f;
         Xp += xp;
+        WorldPaid?.Invoke(id, xp);
         return xp;
     }
 

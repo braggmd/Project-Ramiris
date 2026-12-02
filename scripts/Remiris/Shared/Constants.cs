@@ -1133,4 +1133,8 @@ public static class Constants
     public const string CoopHudAction = "CoopHud";   // C1: hold-to-show co-op HUD (PS5 touchpad, V; seat 2 N)
     public const float BatchCellSize = 48f;   // PROTOTYPE [GUESS]. Ground cell (m) for merged static city meshes; smaller culls better, larger draws fewer.
     public static bool BatchCity = true;   // v9 speed track: merge the plaza's still CSG into a few meshes at load (StaticBatcher).
+    public const float CoopGuestXpRate = 0.5f;        // PROTOTYPE [GUESS]. A guest's XP rate in a friend's world (Souls style; Oriid 12/02 asked for a reduced rate).
+    public const float CoopGuestXpRateHarsh = 0.4f;   // PROTOTYPE [GUESS]. The same on Harsh.
+    public const float CoopKillXp = 4f;               // PROTOTYPE [GUESS]. Base soul XP for a foe the guest finishes (no kill XP exists in solo yet).
+    public const float CoopAssistRange = 20f;         // PROTOTYPE [GUESS]. A guest this close when a foe falls gets half the kill share.
 }

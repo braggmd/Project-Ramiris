@@ -19,7 +19,7 @@ public sealed class CoopDevices
     public static readonly CoopDevices P2 = new(1, Key.I, Key.K, Key.J, Key.L, Key.Enter, Key.U, Key.O, Key.N);
     /// <summary>Hold to show the full co-op HUD. Pad: the PS5 touchpad press, free in PadMap today [my pick; Xbox has no
     /// touchpad, so it needs a second home when the real binding moves to PadMap in C1].</summary>
-    public bool Hud() => Input.IsPhysicalKeyPressed(_hud) || Input.IsJoyButtonPressed(Pad, JoyButton.Touchpad);
+    public bool Hud() => Input.IsPhysicalKeyPressed(_hud) || Input.IsJoyButtonPressed(Pad, JoyButton.Touchpad) || Input.IsJoyButtonPressed(Pad, JoyButton.Misc1);
 
     static float K(Key k) => Input.IsPhysicalKeyPressed(k) ? 1f : 0f;
     static float Dz(float v) => Mathf.Abs(v) < 0.2f ? 0f : v;
@@ -87,6 +87,10 @@ public partial class CoopYard : Node3D
     public Remiris.Player.PlayerController Real1 => P1 as Remiris.Player.PlayerController;
     public Remiris.Player.PlayerController Real2 => P2 as Remiris.Player.PlayerController;
     public bool StandIns { get; private set; }
+    public CoopSeatHud SeatHud { get; private set; }
+    /// <summary>Seat 2 plays as a guest in this world: reduced XP, loot kept, no story (C3).</summary>
+    public GuestSession Guest { get; private set; }
+    public const string GuestSavePath = "user://coop/guest_local.json";
     public DynamicSplitCamera Rig { get; private set; }
     public bool ScriptedHudA, ScriptedHudB;
     Node3D _plaza;
@@ -128,14 +132,17 @@ public partial class CoopYard : Node3D
             p2.Name = "Player2"; p2.Seat = 1;
             AddChild(p2);
             P2 = p2;
-            var hud2 = p2.GetNodeOrNull<CanvasLayer>("Hud");
-            if (hud2 != null) hud2.Visible = false;   // C1: one HUD for now; a HUD per half is the next step
         }
         P1.GlobalPosition = Spawn; P2.GlobalPosition = Spawn + new Vector3(2f, 0f, 0f);
         Rig = new DynamicSplitCamera { Name = "CoopCamera" };
         AddChild(Rig);
         Rig.Bind(P1, P2, 0f);
-        if (Real1 != null) { Real1.CoopYaw = () => Rig.YawA; Real2.CoopYaw = () => Rig.YawB; Real1.HelpVisible = false; }
+        if (Real1 != null)
+        {
+            Real1.CoopYaw = () => Rig.YawA; Real2.CoopYaw = () => Rig.YawB; Real1.HelpVisible = false;
+            SeatHud = CoopSeatHud.Attach(this, Real1, Real2, Rig);   // seat 2's own vitals card and wheels
+            Guest = new GuestSession(Real2, GuestProfile.Read(GuestSavePath), Remiris.AI.StealthTuning.Mode.ToString());
+        }
         Rig.HudHeldA = () => ScriptedHudA || (Real1?.CoopHudHeld ?? CoopDevices.P1.Hud());
         Rig.HudHeldB = () => ScriptedHudB || (Real2?.CoopHudHeld ?? CoopDevices.P2.Hud());
         foreach (var arg in OS.GetCmdlineUserArgs())
@@ -178,7 +185,12 @@ public partial class CoopYard : Node3D
 
     public const string PlayerScenePath = "res://scenes/player.tscn";
 
-    public override void _ExitTree() { if (!StandIns) CoopInput.End(); }
+    public override void _ExitTree()
+    {
+        if (StandIns) return;
+        if (Guest != null) { Guest.End(); Guest.Profile.Write(GuestSavePath); }
+        CoopInput.End();
+    }
 
     public override void _Process(double delta)
     {

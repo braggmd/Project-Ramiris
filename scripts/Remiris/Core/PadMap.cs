@@ -45,6 +45,11 @@ public static class PadMap
         // Square / X finishes; both are read only while that prompt is up (PublicSpareBeat), so Y alone stays free elsewhere.
         [InputActions.Spare] = new[] { JoyButton.Y },
         [InputActions.MercyKill] = new[] { JoyButton.X },
+        // Select / View (Back, 4). Start stays pause. v9 co-op C1: Share (Misc1) moved to the co-op HUD.
+        [InputActions.Manager] = new[] { JoyButton.Back },
+        // v9 co-op (Oriid 12/02 14:18 ET asked for a designated hold-to-show HUD button). PS5: touchpad press.
+        // Xbox has no touchpad, so the Share button (Misc1) is the Xbox home [Claude's pick, easy to change].
+        [Remiris.Shared.Constants.CoopHudAction] = new[] { JoyButton.Touchpad, JoyButton.Misc1 },
     };
     /// <summary>Buttons deliberately left free until Oriid assigns them.</summary>
     public static readonly JoyButton[] Unbound = { };
