@@ -66,6 +66,23 @@ public partial class TitleScreen : Control
         SettingsUi.OpenSaveSlots += () => { SettingsUi.Close(); Slots.Open(SaveSlotsScreen.Mode.Load); };
         RefreshButtons();
         NewGame.GrabFocus();
+        _logo = logo;
+        GetViewport().SizeChanged += FitToScreen;
+        FitToScreen();
+    }
+
+    TextureRect _logo;
+
+    /// <summary>The menu is laid out for 1600 x 900. On a smaller window (Steam Deck 1280 x 800, a 720p window) the
+    /// buttons ran off the bottom and the footer sat on TEST GROUNDS. Scale the logo and menu down to fit, never up.</summary>
+    void FitToScreen()
+    {
+        if (!IsInsideTree() || Menu == null) return;
+        var vp = GetViewportRect().Size;
+        float s = Mathf.Min(1f, Mathf.Min(vp.X / 1600f, (vp.Y - 70f) / (900f - 70f)));
+        if (_logo != null) _logo.Scale = Vector2.One * s;
+        Menu.Scale = Vector2.One * s;
+        Menu.Position = new Vector2(150f * s, 380f * s);
     }
 
     Button Add(VBoxContainer vb, string text, System.Action a)

@@ -239,6 +239,20 @@ public partial class RemirisHud : CanvasLayer
         _help.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomLeft);
         _help.GrowVertical = Control.GrowDirection.Begin;
         _help.OffsetLeft = 16; _help.OffsetBottom = -150;
+        // a dim backing panel so the cheat-sheet reads as a panel at the side, not text across the play view
+        _help.AddThemeStyleboxOverride("normal", new StyleBoxFlat
+        {
+            BgColor = new Color(0.04f, 0.05f, 0.08f, 0.62f),
+            CornerRadiusTopLeft = 6,
+            CornerRadiusTopRight = 6,
+            CornerRadiusBottomLeft = 6,
+            CornerRadiusBottomRight = 6,
+            ContentMarginLeft = 10,
+            ContentMarginRight = 10,
+            ContentMarginTop = 6,
+            ContentMarginBottom = 6,
+        });
+        _help.AddThemeColorOverride("font_color", new Color(0.92f, 0.92f, 0.88f));
         root.AddChild(_help);
         GetViewport().SizeChanged += ApplyHudScale;
         Callable.From(ApplyHudScale).CallDeferred();
@@ -457,7 +471,7 @@ public partial class RemirisHud : CanvasLayer
         var pd = Remiris.AI.PrologueDirector.Instance;
         _prologue.Text = pd != null && GodotObject.IsInstanceValid(pd) && pd.Active ? pd.StatusLine() : "";
         UpdateFestivalUi(pd, (float)GetProcessDeltaTime());
-        _help.Visible = _p.HelpVisible; if (_help.Visible) _help.Text = Help;   // v5.7: per device
+        _help.Visible = _p.HelpVisible && !(_p.TuningOpen || _p.DebugMenuOpen || _p.InventoryOpen || _p.SettingsOpen); if (_help.Visible) _help.Text = Help;   // v5.7: per device. Hidden under the F2 / F3 / F4 / inventory panels.
         var aimHand = c.IsChargingHand(Hand.Right) ? Hand.Right : Hand.Left;
         _crosshair.Modulate = c.IsCharging ? PolarityVisuals.Color(c.CastPower(aimHand)) : Colors.White;
     }
@@ -574,7 +588,7 @@ public partial class RemirisHud : CanvasLayer
         SetRowThin(_energy, _energyV, split);
         if (_help != null)
         {
-            _help.CustomMinimumSize = new Vector2(Mathf.Max(200f, vp.X * 0.56f / s), 0);
+            _help.CustomMinimumSize = new Vector2(Mathf.Max(200f, vp.X * Constants.HelpPanelWidthFrac / s), 0);
             _help.PivotOffset = new Vector2(0, _help.Size.Y);
             _help.Scale = Vector2.One * s;
             _help.OffsetLeft = 16f * s;
