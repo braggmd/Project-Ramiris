@@ -27,6 +27,9 @@ public static class SystemsData
         errs.AddRange(RaidCycle.Validate());
         errs.AddRange(EcologySpawner.Validate());
         errs.AddRange(Achievements.Validate());
+        errs.AddRange(LawDriver.Validate());
+        errs.AddRange(CompanionRules.Validate());
+        errs.AddRange(WorldTime.Validate());
         return errs;
     }
 }

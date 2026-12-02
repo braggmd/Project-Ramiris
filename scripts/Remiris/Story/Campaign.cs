@@ -78,6 +78,7 @@ public partial class Campaign : Node3D
     {
         if (Instance == this) { Instance = null; Labyrinths.Gating = false; Remiris.World.Weather.Reset(); EnemyWard.Enabled = false; EnemyWard.Holds = _ => true; EnemyWard.Favoured = () => null; }
         _gen++;
+        if (SliceLevel != null && IsInstanceValid(SliceLevel)) SliceLevel.QueueFree();
         if (_kid != null && IsInstanceValid(_kid)) { _kid.DeathOverride = null; _kid.CutsceneLock = false; }
     }
 
@@ -155,11 +156,22 @@ public partial class Campaign : Node3D
             Chapter = "quest:" + quest;
             Objective = Remiris.Systems.QuestCampaign.Step?.Goal ?? "";
             SyncAge();
+            await EnterSliceRooms(g, quest);
+            if (!Alive(g)) break;
             var talks = Remiris.Systems.QuestCampaign.NextTalks().Where(Remiris.Systems.QuestCampaign.ForThisPlayer).ToList();
             if (talks.Count > 0)
             {
                 string pick = talks[0];
                 var either = Alternatives(pick);
+                if (await WalkToTalk(g, either))
+                {   // the talk has a place in the slice rooms: the player walked there and the room played it
+                    if (!Alive(g)) break;
+                    QuestTalksPlayed++; QuestTalksWalked++;
+                    Remiris.Systems.QuestCampaign.Poke();
+                    stuck = 0;
+                    continue;
+                }
+                if (!Alive(g)) break;
                 if (either.Count > 1)
                 {   // one check, several talks: the player's own choice (origin night, which door to knock on)
                     QuestChoicesOffered++;
@@ -182,6 +194,8 @@ public partial class Campaign : Node3D
             int lab = quest.StartsWith("q_lab_") ? System.Array.FindIndex(Labyrinths.All, l => "q_lab_" + l.Id == quest) : -1;
             if (lab >= 0 && QuestLog.State(quest) == "active" && labsRun.Add(lab))
             {
+                await LeaveSliceRooms(g);
+                if (!Alive(g)) break;
                 await RoomsLabyrinth(g, lab);
                 if (!Alive(g)) break;
                 Remiris.Systems.QuestCampaign.Poke();
@@ -207,6 +221,66 @@ public partial class Campaign : Node3D
         QuestRunDone = Remiris.Systems.QuestCampaign.Finished;
         Objective = "";
         if (QuestRunDone) { await Card(g, "quest.route_end", QuestForced.Count > 0 ? $"\n\n[color=#b08a3a]{QuestForced.Count} step(s) were set by the game because their scene is not built yet.[/color]" : ""); Finished = true; }
+    }
+
+    /// <summary>With the quest campaign, Act 1 is walked in the levels thread's slice rooms (shelter, Muster Stair, relief
+    /// hall, shrine, temple, Observatory). Off means every talk plays where the player stands.</summary>
+    public static bool QuestRooms = true;
+    public Remiris.Levels.Blockout SliceLevel { get; private set; }
+    public int QuestTalksWalked { get; private set; }
+    Remiris.Levels.SliceKit _sliceKit;
+    Vector3 _sliceHome;
+    bool _toPyre;
+
+    async Task EnterSliceRooms(int g, string quest)
+    {
+        if (!QuestRooms || SliceLevel != null || !quest.StartsWith("q_main_sc_1_")) return;
+        _sliceHome = _kid.GlobalPosition;
+        SliceLevel = Remiris.Levels.Blockout.Build(_root, "slice_spaces", Center + new Vector3(0f, 60f, -3000f), _kid, false);
+        await Frame(); await Frame();
+        if (!Alive(g) || !IsInstanceValid(SliceLevel)) return;
+        _sliceKit = SliceLevel.Kit as Remiris.Levels.SliceKit;
+        if (_sliceKit != null) _sliceKit.ToPyre += () => _toPyre = true;
+        var first = SliceLevel.Data.Rooms.FirstOrDefault();
+        if (first != null) { _kid.GlobalPosition = SliceLevel.Entry(first.Id); _kid.Velocity = Vector3.Zero; }
+    }
+
+    /// <summary>Leaving for the labyrinth: the player goes through the Observatory's oven door (or a skip stands in).</summary>
+    async Task LeaveSliceRooms(int g)
+    {
+        if (SliceLevel == null) return;
+        Objective = StoryDraft.Get("quest.to_pyre").Body;
+        while (Alive(g) && IsInstanceValid(SliceLevel) && !_toPyre)
+        {
+            if (_skip) { _skip = false; _toPyre = true; }
+            await Frame();
+        }
+        if (IsInstanceValid(SliceLevel)) SliceLevel.QueueFree();
+        SliceLevel = null; _sliceKit = null;
+        if (Alive(g)) { _kid.GlobalPosition = _sliceHome; _kid.Velocity = Vector3.Zero; }
+        await Frame();
+    }
+
+    /// <summary>True when one of these talks has a speaker standing in the slice rooms and it has now been played there.</summary>
+    async Task<bool> WalkToTalk(int g, List<string> either)
+    {
+        if (_sliceKit == null || !IsInstanceValid(_sliceKit)) return false;
+        bool Open(Remiris.Levels.SliceKit.Spot s) => either.Contains(s.Talk) && !s.Done && (s.Need.Length == 0 || Dialogue.Session.Met(s.Need)) && (s.When != "night" || _sliceKit.IsNight());
+        bool stone = either.Contains("a1_awaken") && _sliceKit.StoneAt != Vector3.Zero;
+        if (!stone && !_sliceKit.Spots.Any(Open)) return false;
+        while (Alive(g) && IsInstanceValid(_sliceKit) && !either.Any(t => StoryFlags.Has("scene." + t)))
+        {
+            if (_skip)
+            {
+                _skip = false;
+                if (_sliceKit.Talk.Running) _sliceKit.Talk.Through();
+                else if (stone) { _kid.GlobalPosition = _sliceKit.StoneAt + new Vector3(0f, 0.3f, -1.5f); _kid.Velocity = Vector3.Zero; _sliceKit.Talk.Start("a1_awaken"); }
+                else if (_sliceKit.Spots.FirstOrDefault(Open) is { } s) { _kid.GlobalPosition = s.At + new Vector3(0f, 0.3f, -1.2f); _kid.Velocity = Vector3.Zero; }
+                else return false;
+            }
+            await Frame();
+        }
+        return Alive(g) && either.Any(t => StoryFlags.Has("scene." + t));
     }
 
     /// <summary>The talks that share one either-or check with this talk, limited to those meant for this player.</summary>

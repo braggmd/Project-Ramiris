@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Remiris.Player;
@@ -12,7 +13,10 @@ public partial class BlockoutScene : Node3D
 {
     public const string ScenePath = "res://scenes/blockout.tscn";
     public static string Requested =>
-        OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--level="))?.Substring("--level=".Length) ?? (OS.GetCmdlineUserArgs().Contains("--rebirth") ? "festival" : "hoarfrost");
+        OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--level="))?.Substring("--level=".Length) ?? (OS.GetCmdlineUserArgs().Contains("--rebirth") || Slice ? "festival" : "hoarfrost");
+    /// <summary>`--slice`: the vertical slice's levels in order, each going on to the next when it ends.</summary>
+    public static bool Slice => OS.GetCmdlineUserArgs().Contains("--slice");
+    public static readonly Dictionary<string, string> SliceNext = new() { ["festival"] = "slice_spaces", ["slice_spaces"] = "pyre" };
     public Blockout Level { get; private set; }
     public PlayerController Player { get; private set; }
 
@@ -44,10 +48,42 @@ public partial class BlockoutScene : Node3D
     string _next = "";
 
     /// <summary>Act 5: stepping through the ring tower's gate builds the moon prison in its place.</summary>
-    void ToMoon()
+    void ToMoon() => Swap("moon_prison");
+    /// <summary>The overworld's ring tower door builds the tower's climb in its place.</summary>
+    void ToTower() => Swap("ring_tower");
+
+    /// <summary>`--level-aerial=&lt;file.png&gt;`: a high camera over the level's start looking north, saved after a moment.</summary>
+    async void Aerial(string file)
+    {
+        var cam = new Camera3D { Name = "AerialCam", Far = 12000f, Near = 2f, Fov = 60f, Current = true };
+        AddChild(cam);
+        var c = Level.Start;
+        // `--aerial-from=x,y,z` and `--aerial-at=x,z` (metres from the start); default: high in the north, looking south
+        Vector3 Arg(string key, Vector3 or)
+        {
+            var a = OS.GetCmdlineUserArgs().FirstOrDefault(x => x.StartsWith(key));
+            if (a == null) return or;
+            var p = a[key.Length..].Split(',').Select(v => float.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+            return p.Length == 3 ? new Vector3(p[0], p[1], p[2]) : new Vector3(p[0], 0, p[1]);
+        }
+        cam.GlobalPosition = c + Arg("--aerial-from=", new Vector3(-900f, 2200f, -3600f));
+        cam.LookAt(c + Arg("--aerial-at=", new Vector3(-300f, 0, 600f)), Vector3.Up);
+        foreach (var layer in GetTree().Root.FindChildren("*", "CanvasLayer", true, false).OfType<CanvasLayer>()) layer.Visible = false;
+        for (int i = 0; i < 30; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        GetViewport().GetTexture().GetImage().SavePng(file);
+        GetTree().Quit();
+    }
+
+    /// <summary>The slice's next level after this one.</summary>
+    void Next()
+    {
+        if (SliceNext.TryGetValue(Level.Data.Name, out var next)) Swap(next);
+    }
+
+    void Swap(string level)
     {
         Level?.QueueFree();
-        _next = "moon_prison";
+        _next = level;
         BuildLevel();
     }
 
@@ -60,5 +96,9 @@ public partial class BlockoutScene : Node3D
         Player.TeleportTo(Level.Start, Level.Course != null ? Level.Course.StartYaw : Mathf.Pi);
         foreach (var e in Level.Data.Errors) GD.PushWarning("[blockout] " + e);
         if (Level.Kit is RingTowerKit tower) tower.ToMoon += () => CallDeferred(MethodName.ToMoon);
+        if (Level.Kit is OverworldKit world) world.ToTower += () => CallDeferred(MethodName.ToTower);
+        if (Level.Kit is SliceKit slice) slice.ToPyre += () => CallDeferred(MethodName.Next);
+        if (Slice && Level.Course != null) Level.Course.Completed += () => CallDeferred(MethodName.Next);
+        if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--level-aerial=")) is { } shot) Aerial(shot["--level-aerial=".Length..]);
     }
 }

@@ -102,6 +102,7 @@ public static class StoryDraft
         ["companion.returned"] = new("The Oath Holds", "The light folds itself into a shape you know. Kaelin opens her eyes mid-breath, as if she had only blinked. \"You came,\" she says. Behind you the white stone she left is already dust."),
         ["folk.marn_paid"] = new("Old Marn", "You set the coins on her board. She counts them twice and pushes one back. \"For coming when you said.\""),
         ["labyrinth.scripted"] = new("The Labyrinth", "The way down was always here. Someone showed you where to look. Each labyrinth keeps one power, and it gives that power to whoever walks it to the end."),
+        ["quest.to_pyre"] = new("The Oven Door", "Go to the Observatory. The iron oven door is warm now."),
         ["quest.choose"] = new("Your Choice", "Which way does this go?"),
         ["quest.route_end"] = new("End of This Build", "The story so far ends here. More of the Ring is being built."),
         ["labyrinth.power"] = new("A Power Wakes", "The crown mark cools. Something that was shut in the stone is in your hands now."),

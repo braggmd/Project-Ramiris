@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Claude/systems/Companion_systems_v1_OPTION.md + story Companions_and_recurring_NPCs_v1 / Companion_arcs_v2 (DRAFT)",
+  "id": "lirael",
+  "name": "Lirael Mossvein",
+  "combat": {
+    "health": 140,
+    "damage": 11,
+    "speed": 5.0,
+    "power": "aqua",
+    "powerTier": 2,
+    "healer": true
+  },
+  "virtuePower": "pyre",
+  "trust": {
+    "weights": {
+      "lantern": 0.75,
+      "iron": 0.25
+    },
+    "start": {
+      "lantern": 20,
+      "iron": 20
+    }
+  },
+  "gifts": {
+    "likes": [
+      "grove_berries",
+      "cooling_salve",
+      "menders_poultice"
+    ],
+    "loved": "oath_token_lirael",
+    "dislikes": "sunfire_peppers"
+  },
+  "soulRest": "ironroot_cathedral",
+  "silent": false,
+  "notes": "Keeps the Verdant Veil alive; Aqua (story DRAFT: Draw is reserved late). Virtue pair Temperance/Gluttony, her theme against burning",
+  "talks": {
+    "spark": "rm_lirael_spark",
+    "commit": "rm_lirael_commit",
+    "night": "rm_lirael_night",
+    "strain": "rm_lirael_strain",
+    "virtue": "rx_lirael_virtue",
+    "sin": "rx_lirael_sin",
+    "bandUp": "rx_lirael_band_up",
+    "bandDown": "rx_lirael_band_down",
+    "dying": "fw_lirael_dying",
+    "claimed": "fw_lirael_claimed",
+    "taken": "fw_lirael_taken",
+    "leave": "fw_lirael_leave"
+  },
+  "rules": {
+    "trust": {
+      "start": {
+        "lantern": 20,
+        "iron": 20
+      },
+      "words": {
+        "Wary": 0,
+        "Steady": 30,
+        "Close": 60,
+        "Sworn": 85
+      },
+      "choiceSeen": 5,
+      "bigChoiceSeen": 10,
+      "againstValues": -5,
+      "crimeSeenPerAct": -3,
+      "crimeSeenPerActCap": -9,
+      "killInCity": -10,
+      "testPassed": 15,
+      "heardLaterShare": 0.5,
+      "floor": 0,
+      "cap": 100
+    },
+    "gifts": {
+      "liked": 4,
+      "loved": 6,
+      "neutral": 2,
+      "disliked": -2,
+      "perDay": 1,
+      "totalCap": 30
+    },
+    "oath": {
+      "needsTest": true,
+      "trackAtLeast": 60
+    },
+    "death": {
+      "insideCity": "wakes at home next morning",
+      "outsideUnsworn": "dead for good, white stone",
+      "outsideSworn": "soul to its rest, claim trial ~5 min",
+      "cult": "soul taken: 3 in-game days to win the rescue at the rest, then a late prison rescue"
+    },
+    "barks": {
+      "minGapSeconds": 90,
+      "priority": [
+        "arc",
+        "danger",
+        "choice",
+        "place"
+      ],
+      "inCombat": "one short call-out only"
+    },
+    "assist": {
+      "followMeters": [
+        2.5,
+        6
+      ],
+      "leashMeters": 18,
+      "strikeEverySeconds": 1.6,
+      "powerCooldown": 9,
+      "powerRange": 12,
+      "comboWindowSeconds": 2.5,
+      "healBelow": 0.35,
+      "healAmount": 0.25,
+      "healCooldown": 20,
+      "reviveSeconds": 3.0,
+      "reviveTo": 0.3,
+      "revivesPerFight": 1,
+      "reviveRange": 25,
+      "orders": [
+        "follow",
+        "hold",
+        "target",
+        "power_here"
+      ],
+      "rule": "they pick a power use that sets off a reaction with the power the player just cast (PolarityCaster.ReactionFor); otherwise power on cooldown at the player's target; otherwise strike. Revive beats everything; a heal beats a combo"
+    },
+    "partySlots": {
+      "1": 1,
+      "4": 2,
+      "note": "one companion at a time; a second slot after Act 4 (GUESS, GW sets)"
+    },
+    "romance": {
+      "oneAtATime": true,
+      "flag": "romance.<id>",
+      "spark": "rm_<id>_spark",
+      "commit": "rm_<id>_commit",
+      "night": "rm_<id>_night",
+      "strain": "rm_<id>_strain on the first drop of heart.band to evil while romanced",
+      "bandTalks": "rx_<id>_band_up / rx_<id>_band_down at the first rest after heart.band rises or falls, companion in party",
+      "pairTalks": "rx_<id>_virtue / rx_<id>_sin after a major choice whose pair is the companion's own, companion present",
+      "romancedBandShift": {
+        "up": 3,
+        "down": -5,
+        "note": "a romanced companion's care track moves on a Heart band shift; others only talk"
+      }
+    }
+  },
+  "leavesBelow": 15
+}

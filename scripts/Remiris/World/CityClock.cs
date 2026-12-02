@@ -44,6 +44,7 @@ public static class CityClock
         var before = Part;
         WorldState.Set(Key, Minutes + minutes);
         if (Part != before) PartChanged?.Invoke(Part);
+        Remiris.Systems.WorldTime.Advanced(minutes);
     }
 
     /// <summary>Jump forward to the next time the clock reads this hour (rest, wait, tests).</summary>

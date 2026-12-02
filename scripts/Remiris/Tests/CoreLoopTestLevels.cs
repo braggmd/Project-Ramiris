@@ -285,6 +285,8 @@ public partial class CoreLoopTest
         await FiveSidesTests(origin);
         await HoarfrostPolishTests(origin);
         await TowerAndOvertimeTests(origin);
+        await OverworldTests(origin);
+        await SliceTests(origin);
     }
 
     bool _openKitsOk;

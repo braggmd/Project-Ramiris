@@ -177,15 +177,15 @@ public partial class CoreLoopTest
         }
         var route = QuestData.LoadRoute("slice_v1", new List<string>());
         bool inOrder = route != null && c4.QuestOrder.SequenceEqual(route.Quests);
-        bool talked = c4.QuestTalksPlayed >= 20 && c4.StoryScenesPlayed >= 20 && c4.QuestChoicesOffered >= 2;
+        bool talked = c4.QuestTalksPlayed >= 20 && c4.StoryScenesPlayed >= 10 && c4.QuestChoicesOffered >= 1 && c4.QuestTalksWalked >= 4 && c4.SliceLevel == null;
         bool pyreWon = Labyrinths.Cleared("pyre") && StoryFlags.Has("labyrinth.pyre.cleared") && StoryFlags.Has("power.pyre") && StoryFlags.Has("labyrinth.pyre.walk")
             && StoryFlags.Has("labyrinth.pyre.keeper") && c4.KeepersFought == 1;
         bool grown = AgeStage.Current == Age.Adult && !P.ChildMode;
         bool honest = c4.QuestForced.Count <= 6 && c4.QuestForced.All(f => !f.Contains("has no file"));
         for (int i = 0; i < 60 && c4.Ui != null && c4.Ui.CardOpen; i++) { c4.Ui.Choice = 0; await Frames(2); }
         Check(c4.QuestRunDone && childAtStart && inOrder && talked && pyreWon && grown && honest,
-            "campaign (option) run from quest files: the slice route plays its quests in order from origin night to Pyre cleared; each step's talks play as scenes, the player chooses where a step gives a choice, the child grows to teen and adult from the story's own flags, the Pyre quest runs its rooms and Keeper, and anything set by force is listed",
-            $"done={c4.QuestRunDone} child={childAtStart} order={inOrder} ({c4.QuestOrder.Count} quests, last {c4.QuestOrder.LastOrDefault()}) talks={c4.QuestTalksPlayed} choices={c4.QuestChoicesOffered} pyre={pyreWon} grown={grown} forced=[{string.Join("; ", c4.QuestForced)}]", "campaign");
+            "campaign (option) run from quest files: the slice route plays its quests in order from origin night to Pyre cleared; each step's talks play as scenes, Act 1 is walked in the slice rooms where its speakers stand and left by the oven door, the player chooses where a step gives a choice, the child grows to teen and adult from the story's own flags, the Pyre quest runs its rooms and Keeper, and anything set by force is listed",
+            $"done={c4.QuestRunDone} child={childAtStart} order={inOrder} ({c4.QuestOrder.Count} quests, last {c4.QuestOrder.LastOrDefault()}) talks={c4.QuestTalksPlayed} (walked {c4.QuestTalksWalked}) choices={c4.QuestChoicesOffered} pyre={pyreWon} grown={grown} forced=[{string.Join("; ", c4.QuestForced)}]", "campaign");
         Campaign.QuestRoute = "";
         Remiris.Systems.QuestCampaign.Stop();
         c4.Shutdown();

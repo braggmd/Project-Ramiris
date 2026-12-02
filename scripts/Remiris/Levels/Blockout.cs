@@ -169,6 +169,8 @@ public partial class Blockout : Node3D
         ["moon"] = b => SiteKit.Attach<MoonKit>(b),
         ["ring_tower"] = b => SiteKit.Attach<RingTowerKit>(b),
         ["overtime"] = b => SiteKit.Attach<OvertimeKit>(b),
+        ["overworld_central"] = b => SiteKit.Attach<OverworldKit>(b),
+        ["slice_spaces"] = b => SiteKit.Attach<SliceKit>(b),
     };
     public Node Kit { get; private set; }
     /// <summary>The Keeper arena's pieces and hooks (null when the file has no Keeper).</summary>
@@ -182,7 +184,7 @@ public partial class Blockout : Node3D
     {
         if (Kits.TryGetValue(Data.Labyrinth != "" ? Data.Labyrinth : Data.Name, out var kit)) Kit = kit(this);
         Arena = KeeperArena.Attach(this);
-        if (SidesKit.For.TryGetValue(Data.Labyrinth, out var sides)) Sides = sides(this);
+        if (SidesKit.For.TryGetValue(Data.Labyrinth, out var sides)) { Sides = sides(this); Sides.Beasts = TrialBeasts.Attach(Sides); }
         if (SpawnFoes && Course == null) CallDeferred(MethodName.Spawn);
         if (Course == null) Echoes = EchoWalker.AttachAll(this);
     }
@@ -689,7 +691,12 @@ public partial class Blockout : Node3D
         if (room != "" && room != CurrentRoom)
         {
             CurrentRoom = room;
-            if (Entered.Add(room)) RoomEntered?.Invoke(room);
+            if (Entered.Add(room))
+            {
+                // reaching the Keeper's room finishes the walk (labyrinth.<power>.walk, the quest's first step)
+                if (Data.Keeper != null && room == Data.Keeper.Id && Data.Labyrinth != "") StoryFlags.Set($"labyrinth.{Data.Labyrinth}.walk");
+                RoomEntered?.Invoke(room);
+            }
         }
         CheckDoors();
         foreach (var id in Entered.ToList())
@@ -783,6 +790,7 @@ public static class LevelTuning
     public const float StatueShove = 6f;           // hoarfrost_blockout r5: a shove back 6 m, never damage.
     public const float LanternReach = 2f;
     public const float WarmBurn = 5f;
+    public const int BeastHealCasts = 6;            // PROTOTYPE [GUESS]. Aqua's Trial beast is calmed by this many Aqua casts landing on it.
     // Act 5's ring tower (PROTOTYPE [GUESS])
     public const float StairInner = 3f, StairOuter = 8.5f;   // the ramp runs between the column and the wall (radius 9)
     public const int StairSegmentsPerTurn = 24;

@@ -45,7 +45,7 @@
    "prefix": "companion.",
    "type": "flag",
    "setBy": "Story/Companion.cs",
-   "note": "companion.<id>.met/.recruited/.oath/.dead/.soul/.soul_rest"
+   "note": "companion.<id>.met/.recruited/.oath/.dead/.soul/.soul_rest; systems CompanionRules: .test/.left/.loved_given/.strained/.soul_taken; companion.due.<talk> (talks queued for the next rest)"
   },
   {
    "prefix": "labyrinth.",
@@ -132,7 +132,7 @@
   {
    "prefix": "ws.companion.",
    "type": "value",
-   "note": "ws.companion.<id>.loyalty"
+   "note": "ws.companion.<id>.loyalty; systems CompanionRules: .lantern/.iron (0-100), .oath_track, .gift_day, .gifts, .crime_act<n>, .home_until, .taken_day; ws.companion.band_seen"
   },
   {
    "prefix": "ws.hunt.",
@@ -323,6 +323,30 @@
    "type": "flag",
    "setBy": "story talk / code",
    "note": "ngplus.seen.<ending>: the rb_unlock_<ending> card plays once at the first wake after that ending"
+  },
+  {
+   "prefix": "ws.party.",
+   "type": "value",
+   "setBy": "Systems/CompanionRules.cs",
+   "note": "ws.party.slot1/.slot2: who walks with the player (one at a time; a second slot from Act 4, GUESS)"
+  },
+  {
+   "prefix": "law.",
+   "type": "flag",
+   "setBy": "Systems/LawDriver.cs",
+   "note": "law.remember.<person>: killed in the city, walked again at dawn and remembers the player"
+  },
+  {
+   "prefix": "ws.law.",
+   "type": "value",
+   "setBy": "Systems/LawDriver.cs",
+   "note": "ws.law.heat (x10), .bounty, .manhunt_min, .hot.<crime>, .service_orders, .fines_owed, .dead.<person>=<day>"
+  },
+  {
+   "prefix": "ws.time.",
+   "type": "value",
+   "setBy": "Systems/WorldTime.cs",
+   "note": "ws.time.dawn_day, .weather, .raids_tonight"
   }
  ],
  "renames": [

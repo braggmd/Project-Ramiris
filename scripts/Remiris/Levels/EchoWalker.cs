@@ -130,7 +130,7 @@ public partial class EchoWalker : Node3D
     {
         Now = State.Done;
         foreach (var f in Figures) f.Visible = false;
-        if (Room.EchoSets != "") StoryFlags.Set(Room.EchoSets);
+        if (Room.EchoSets.Split(' ', System.StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() is { } flag) StoryFlags.Set(flag);   // "labyrinth.pyre.echo when he fades..." sets the first word
         if (Level.Echoes.All(e => e.Now == State.Done) && Level.Data.Labyrinth != "") StoryFlags.Set($"labyrinth.{Level.Data.Labyrinth}.echo.seen");
         Ended?.Invoke(this);
     }

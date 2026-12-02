@@ -22,6 +22,8 @@ public abstract partial class SidesKit : SiteKit
     public bool BeastIsDown { get; protected set; }
     public float TrialTime { get; protected set; }
     public Vector3 BeastSpot { get; protected set; }
+    /// <summary>The Trial's beast spawner (Blockout attaches it with the sides).</summary>
+    public TrialBeasts Beasts { get; set; }
     /// <summary>"lantern", "iron" or "plain": how the Trial was passed (WorldState trial.&lt;power&gt;.finish).</summary>
     public string Finish { get; protected set; } = "";
     public event Action TrialStarted, TrialPassed, StepPassed;

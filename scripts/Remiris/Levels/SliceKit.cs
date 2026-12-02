@@ -1,0 +1,110 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Remiris.Core;
+using Remiris.Shared;
+using Remiris.Story;
+using Remiris.World;
+
+namespace Remiris.Levels;
+
+/// <summary>v9.0 slice (OPTION): the small spaces of the vertical slice, slice_spaces_blockout.json.
+///   Talk spots: walk up and the talk plays (once each), if its "need" flag is set and, for "when": "night", it is night
+///     on the city clock (Tovik's door is only there at night). Raises Talked(id) when one ends.
+///   The cots: Use beside them to sleep to 07:00 (Slept).
+///   The Muster Stair: a short flight of steps up to the post.
+///   The temple's stone: Use plays a1_awaken (it sets labyrinth.pyre.known); the oven door then opens.
+///   The iron oven door: walking through it raises ToPyre (the scene goes on to pyre_blockout).
+/// The campaign can drop the player at any room's entry (Blockout.Entry) and listen to these events.</summary>
+public partial class SliceKit : ActKit
+{
+    public sealed class Spot { public string Id = "", Talk = "", Need = "", When = "", Speaker = ""; public Vector3 At; public Node3D Body; public bool Done; }
+    public readonly List<Spot> Spots = new();
+    public Vector3 CotsAt { get; private set; }
+    public Vector3 StoneAt { get; private set; }
+    public Vector3 OvenDoorAt { get; private set; }
+    public int Sleeps { get; private set; }
+    public event Action<string> Talked;
+    public event Action Slept, ToPyre;
+    /// <summary>Night on the city clock (tests can replace it).</summary>
+    public Func<bool> IsNight = () => CityClock.Part == DayPart.Night;
+    bool _toPyre;
+
+    protected override void Build()
+    {
+        MakeTalk();
+        foreach (var r in Level.Data.Rooms)
+            foreach (var o in r.Objects)
+            {
+                var at = Level.World(r, o.Pos);
+                switch (o.Kind)
+                {
+                    case "talk_spot":
+                        var s = new Spot { Id = o.Id, Talk = o.Str("talk"), Need = o.Str("need"), When = o.Str("when"), Speaker = o.Str("speaker"), At = at };
+                        s.Body = Block("Speaker_" + o.Id, at, new Vector3(0.6f, 1.8f, 0.6f), Mat(s.When == "night" ? "#4A4A6A" : "#C8A070", 0.2f), false);
+                        Spots.Add(s);
+                        break;
+                    case "cot_row":
+                        CotsAt = at;
+                        int n = (int)o.Num("count", 8f);
+                        for (int i = 0; i < n; i++) Block($"Cot_{i}", at + Level.GlobalBasis * new Vector3(-6f + i % 4 * 4f, 0, i / 4 * 3f - 1.5f), new Vector3(1f, 0.5f, 2.2f), Bark);
+                        break;
+                    case "stair_steps":
+                        float rise = o.Num("rise", 4f);
+                        int steps = Mathf.CeilToInt(rise / 0.25f);
+                        for (int i = 0; i < steps; i++) Block($"Step_{o.Id}_{i}", at + Level.GlobalBasis * new Vector3(0, 0, i * 0.4f), new Vector3(3f, (i + 1) * 0.25f, 0.42f), Mat("#9A8A74"));
+                        Block($"Post_{o.Id}", at + Level.GlobalBasis * new Vector3(0, 0, steps * 0.4f + 1.5f), new Vector3(3f, rise, 3f), Mat("#9A8A74"));
+                        break;
+                    case "obstacle":
+                        Block("Obstacle_" + o.Id, at, o.Size ?? new Vector3(2, 1, 2), Bark);
+                        break;
+                    case "awaken_stone":
+                        StoneAt = at;
+                        Block("AwakenStone", at, new Vector3(1.2f, 1.1f, 1.2f), Mat("#E8E0C8", 0.5f));
+                        break;
+                    case "door" when o.Id == "sl_oven_door":
+                        OvenDoorAt = at;
+                        break;
+                }
+            }
+    }
+
+    bool Ready(Spot s) => !s.Done && (s.Need == "" || Dialogue.Session.Met(s.Need)) && (s.When != "night" || IsNight());
+
+    protected override void Tick(float d)
+    {
+        Talk.Tick();
+        foreach (var s in Spots.Where(s => s.When == "night")) s.Body.Visible = IsNight() && !s.Done;
+        if (Talk.Running) return;
+        foreach (var s in Spots)
+            if (Ready(s) && Near(s.At, LevelTuning.TalkReach)) { Talk.Start(s.Talk, s.Speaker); _spot = s; return; }
+        if (UsePressed && CotsAt != Vector3.Zero && Near(CotsAt, 7f)) Sleep();
+        if (UsePressed && StoneAt != Vector3.Zero && Near(StoneAt, 2.5f) && !StoryFlags.Has("labyrinth.pyre.known")) { _spot = null; Talk.Start("a1_awaken"); }
+        if (!_toPyre && OvenDoorAt != Vector3.Zero && Level.Doors.TryGetValue("sl_oven_door", out var door) && door.Open
+            && Near(OvenDoorAt, 2f) && (Level.GlobalBasis.Inverse() * (PlayerAt - OvenDoorAt)).Z > -0.5f)
+        {
+            _toPyre = true;
+            Say("The oven door is warm. Beyond it, stairs go down into the dark.");
+            ToPyre?.Invoke();
+        }
+    }
+    Spot _spot;
+
+    /// <summary>Sleep on a cot until morning.</summary>
+    public void Sleep()
+    {
+        if (CityClock.Hour > 7f) CityClock.Advance((int)((24f - CityClock.Hour + 7f) * 60f));
+        else CityClock.SkipTo(7f);
+        Sleeps++;
+        Say("You sleep on the cot. Morning comes in grey through the shelter's high windows.");
+        Slept?.Invoke();
+    }
+
+    protected override void OnTalkEnded(string id)
+    {
+        if (_spot != null && _spot.Talk == id) _spot.Done = true;
+        if (id == "a1_awaken") Level.SetState("awakened");   // the oven door opens on labyrinth.pyre.known
+        Talked?.Invoke(id);
+    }
+}
