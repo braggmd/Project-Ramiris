@@ -7,7 +7,7 @@ namespace Remiris.Story;
 
 /// <summary>Oriid, 12/02/2026: each power comes from its own labyrinth, seven in all. Two the story leads to, three
 /// that show on the map once the second is cleared, one hidden with the Rabbit Folk, and the last inside the First
-/// King's tomb. Which power sits where is the story thread's draft ([DRAFT], not confirmed by Oriid), so it lives in
+/// King's tomb. Which power sits where follows the story thread's mapping (Oriid via coordinator, 12/02/2026) and lives in
 /// this one table. In this build each King's Trial course stands in for the inside of one labyrinth (Claude's reading).
 /// Gating is OFF by default: with it on, a power cannot be cast until its labyrinth is cleared.</summary>
 public static class Labyrinths
@@ -20,10 +20,10 @@ public static class Labyrinths
     {
         new("pyre", "the labyrinth near the city", Polarity.Thermal, Found.Story),
         new("hoarfrost", "the Ice Dungeon", Polarity.Kinetic, Found.Story),
-        new("volt", "the Volt labyrinth", Polarity.Electrostatic, Found.MapAfterSecond),
         new("aqua", "the Aqua labyrinth", Polarity.Aqua, Found.MapAfterSecond),
-        new("dawnlight", "the Dawnlight labyrinth", Polarity.Luminous, Found.MapAfterSecond),
-        new("thrum", "the Rabbit Folk's labyrinth", Polarity.Resonant, Found.RabbitFolk),
+        new("volt", "the Volt labyrinth", Polarity.Electrostatic, Found.MapAfterSecond),
+        new("thrum", "Ironroot Cathedral in the Verdant Veil", Polarity.Resonant, Found.MapAfterSecond),
+        new("dawnlight", "the deepest warren of the Warrenkin, under the Frostshatter Peaks", Polarity.Luminous, Found.RabbitFolk),
         new("draw", "the First King's tomb", Polarity.Gravitational, Found.FirstKingsTomb),
     };
 

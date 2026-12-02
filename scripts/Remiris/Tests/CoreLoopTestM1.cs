@@ -209,7 +209,7 @@ public partial class CoreLoopTest
         bool known2 = Labyrinths.All.Count(Labyrinths.Known) == 2;
         Labyrinths.ClearTrial(0); Labyrinths.ClearTrial(1);
         bool held = Labyrinths.Holds(Polarity.Thermal) && Labyrinths.Holds(Polarity.Kinetic) && !Labyrinths.Holds(Polarity.Electrostatic);
-        bool known5 = Labyrinths.All.Count(Labyrinths.Known) == 5 && !Labyrinths.Known(Labyrinths.Of(Polarity.Resonant)) && !Labyrinths.Known(Labyrinths.Of(Polarity.Gravitational));
+        bool known5 = Labyrinths.All.Count(Labyrinths.Known) == 5 && !Labyrinths.Known(Labyrinths.Of(Polarity.Luminous)) && !Labyrinths.Known(Labyrinths.Of(Polarity.Gravitational));
         string lab = StoryJournal.Build("3");
         bool labJournal = lab.Contains("Labyrinths[/b]  (2/7)") && lab.Contains("nobody has told you of") && lab.Contains("sealed in the Volt labyrinth");
         Labyrinths.Gating = false;
