@@ -471,6 +471,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
             if (id == StatusIds.Burn) React("burn", 0.45f);
         };
         SetupPowerReactions();
+        SetupWounds();
         Target ??= ChooseTarget();
         if (Loop.Count == 0) Loop.Add(GlobalPosition);
         _wp = 0;
@@ -814,6 +815,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     {
         _deathT += d;
         _drive = false;
+        DeathLook();
         if (_deathT > 2.5f) QueueFree();
     }
 

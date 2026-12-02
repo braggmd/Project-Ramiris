@@ -169,6 +169,37 @@ public partial class CoreLoopTest
             "m1 dialogue files load clean, options hide behind flags and the adult stage, a choice sets flags, moves standing and records a promise, bad files are reported in plain words, and standing is capped and shown in the journal",
             $"errors={dErr.Count} ({string.Join(" | ", dErr.Take(2))}) gated={gated} opened={opened} effects={effects} walked={walked} caught={caught} ({bad.Count}) capped={capped}", "m1");
 
+        // ---- no blood: a clean body lets out pale light, the Cult's runs black, and the dead turn to white stone
+        await Place(new Vector3(0f, 0.05f, 30f), 0f, 4);
+        var clean = EnemyAI.Spawn(_main, "cultist", P.GlobalPosition + new Vector3(3f, 0.02f, 3f), 0f);
+        var cult = EnemyAI.Spawn(_main, "cultist", P.GlobalPosition + new Vector3(-3f, 0.02f, 3f), 0f);
+        clean.CorruptedOverride = false;
+        await Frames(3);
+        clean.Freeze_(true); cult.Freeze_(true);
+        clean.Health.Damage(20f, P); await Frames(1);
+        bool glow = EnemyAI.LastWoundKind == "glow" && clean.WoundsShown == 1 && _main.GetNodeOrNull("WoundGlow") != null;
+        cult.Health.Damage(20f, P); await Frames(1);
+        bool black = EnemyAI.LastWoundKind == "black" && cult.Corrupted && _main.FindChildren("WoundBlack*", "Node3D", false, false).Count > 0;
+        int stoneBefore = GetTree().GetNodesInGroup("calcified").Count;
+        var fellAt = cult.GlobalPosition;
+        cult.Freeze_(false);
+        cult.Health.Damage(9999f, P);
+        for (int i = 0; i < 90 && !cult.Calcified; i++) await Frame();
+        bool flash = cult.GetNodeOrNull("SoulFlash") != null;
+        var stones = GetTree().GetNodesInGroup("calcified").OfType<Node3D>().ToList();
+        var statue = stones.LastOrDefault();
+        bool stone = cult.Calcified && stones.Count == stoneBefore + 1 && statue != null && statue.GetChildCount() > 0
+            && statue.GetChildren().OfType<MeshInstance3D>().All(m => m.MaterialOverride is StandardMaterial3D sm && sm.AlbedoColor.R > 0.85f && sm.AlbedoColor.B > 0.8f);
+        for (int i = 0; i < 200 && IsInstanceValid(cult); i++) await Frame();
+        bool stays = !IsInstanceValid(cult) && statue != null && IsInstanceValid(statue)
+            && statue.GetChildren().OfType<MeshInstance3D>().Any(m => m.GlobalPosition.DistanceTo(fellAt) < 3f);
+        clean.QueueFree();
+        foreach (var st in stones) if (IsInstanceValid(st)) st.QueueFree();
+        await Frames(2);
+        Check(glow && black && flash && stone && stays,
+            "m1 no blood: a clean body lets out pale light when hit, a Cult body runs black, and a death gives a flash of light and leaves a white stone body where it fell after the foe is gone",
+            $"glow={glow} black={black} flash={flash} stone={stone} stays={stays} kind={EnemyAI.LastWoundKind}", "m1");
+
         StoryFlags.Load(keep);
         await Frames(1);
     }

@@ -890,6 +890,16 @@ public static class Constants
     public const float FoeAdeptStrength = 0.6f;        // PROTOTYPE [GUESS]: a rank-and-file caster next to a priest
 
     // ---- v9 M1 ----
+    public const float WoundMotePerDamage = 8f;        // PROTOTYPE [GUESS]. One mote of light (or black drop) per this much damage.
+    public const int WoundMoteMax = 7;                 // PROTOTYPE [GUESS].
+    public const float WoundMoteTime = 0.55f;          // PROTOTYPE [GUESS]. Seconds a wound mote lasts.
+    public const float WoundGlowAlpha = 0.7f;          // PROTOTYPE [GUESS]. Oriid: a faint glow, just enough to see.
+    public const float WoundGlowEnergy = 0.9f;         // PROTOTYPE [GUESS].
+    public const float SoulFlashEnergy = 5f;           // PROTOTYPE [GUESS]. The flash where a body dies.
+    public const float SoulFlashTime = 0.5f;           // PROTOTYPE [GUESS].
+    public const float CalcifyAfter = 0.6f;            // PROTOTYPE [GUESS]. Seconds after death before the body is stone (the fall finishes first).
+    public const float CalcifyStay = 45f;              // PROTOTYPE [GUESS]. Seconds a stone body stays.
+    public const int CalcifyMaxStatues = 16;           // PROTOTYPE [GUESS]. Oldest stone bodies go first past this many.
     public const int StandingCap = 5;                  // PROTOTYPE [GUESS]. A group's standing runs from -cap to +cap.
     public const int StandingTrusted = 3;              // PROTOTYPE [GUESS]. At or past this a group trusts (or shuts out) the player.
     public const int AffinityRank1 = 20;               // PROTOTYPE [GUESS]. Affinity points for rank I of a power.
