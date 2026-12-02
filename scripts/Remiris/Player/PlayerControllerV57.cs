@@ -221,6 +221,17 @@ public partial class PlayerController
 
     void CrouchTick(float d, bool menu)
     {
+        if (AccessOptions.ToggleCrouch)
+        {   // systems 12/02 accessibility: no holds; each tap steps stand -> crouch -> prone -> stand
+            if (Pressed(InputActions.Duck) && !menu)
+            {
+                if (!_crouchLatched) _crouchLatched = true;
+                else if (!_prone) GoProne();
+                else { _crouchLatched = false; _prone = false; }
+            }
+            _duckHold = -1f;
+            return;
+        }
         bool held = Held(InputActions.Duck) && !menu;
         if (Pressed(InputActions.Duck) && !menu)
         {
@@ -272,7 +283,7 @@ public partial class PlayerController
         if (_lightOwner is Hand own && (CurrentGrip == Grip.Tight || !HandHasWeapon(own)))
             _lightOwner = null;
         // context while aiming = cancel the throw
-        if (Aiming && ctxPressed) { Aiming = false; _aimCancelled[(int)_aimHand] = true; ThrowCancels++; Post("Throw cancelled"); AudioHooks.Play("ui_close"); }
+        if (Aiming && ctxPressed) { Aiming = false; _aimCancelled[(int)_aimHand] = true; HoldToggle.Clear("aim." + (int)_aimHand); ThrowCancels++; Post("Throw cancelled"); AudioHooks.Play("ui_close"); }
         foreach (var h in new[] { Hand.Left, Hand.Right })
         {
             bool pressed = (h == Hand.Left ? pressL : pressR) && !blocked;
@@ -334,6 +345,7 @@ public partial class PlayerController
     void RockHand(Hand h, bool pressed, bool held)
     {
         int i = (int)h;
+        held = HoldToggle.Resolve("aim." + i, AccessOptions.ToggleAim, pressed, held);   // systems 12/02: toggle aim = tap to aim, tap again to throw
         if (held && !_aimCancelled[i])
         {
             Aiming = true; _aimHand = h;

@@ -18,6 +18,8 @@ public static class SystemsData
         errs.AddRange(DifficultyRows.Validate());
         errs.AddRange(SoulSave.Validate());
         errs.AddRange(Remiris.Core.AccessOptions.Validate());
+        errs.AddRange(Remiris.Core.HoldToggle.Validate());
+        errs.AddRange(Remiris.Core.InputBindings.Validate());
         errs.AddRange(SaveSafety.Validate());
         errs.AddRange(EmbodimentSurge.Validate());
         errs.AddRange(QuestCampaign.Validate());

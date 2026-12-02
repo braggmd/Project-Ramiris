@@ -32,7 +32,7 @@ public static class GameOptions
     public static bool InvertYMouse, InvertYPad;
     // ---- Audio (0..1 linear)
     public static float VolMaster = 0.8f, VolMusic = 0.7f, VolEffects = 0.8f, VolAmbience = 0.75f;
-    public static readonly string[] Buses = { "Music", "Effects", "Ambience" };
+    public static readonly string[] Buses = { "Music", "Effects", "Ambience", "Voice", "Interface" };   // Voice / Interface: systems 12/02 (AccessOptions.VolVoice / VolInterface)
     // ---- Display
     public static readonly string[] WindowModes = { "Windowed", "Borderless", "Fullscreen" };
     public static int WindowMode = 1;   // v6.2.4 Oriid: default borderless fullscreen
@@ -232,6 +232,8 @@ public static class GameOptions
         AudioServer.SetBusVolumeDb(AudioServer.GetBusIndex("Music"), Db(VolMusic));
         AudioServer.SetBusVolumeDb(AudioServer.GetBusIndex("Effects"), Db(VolEffects));
         AudioServer.SetBusVolumeDb(AudioServer.GetBusIndex("Ambience"), Db(VolAmbience));
+        AudioServer.SetBusVolumeDb(AudioServer.GetBusIndex("Voice"), Db(AccessOptions.VolVoice));
+        AudioServer.SetBusVolumeDb(AudioServer.GetBusIndex("Interface"), Db(AccessOptions.VolInterface));
         if (DisplayServer.GetName() != "headless")
         {
             var size = TargetSize();

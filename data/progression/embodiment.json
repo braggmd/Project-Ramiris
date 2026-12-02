@@ -20,16 +20,7 @@
   },
   "growth": {
     "measure": "use points per power, saved as world value emb.<power>.use; the depth is world value emb.<power>.depth (spill, run, flood, brim; story flag names)",
-    "deepen": "when the use track reaches the next depth, the deepen talk (emb_deepen_<depth>) plays at a lamp shrine; paying the crystals sets the depth. Story: Every step deeper costs more of you",
-    "polarityOf": {
-      "pyre": "thermal",
-      "hoarfrost": "kinetic",
-      "volt": "electrostatic",
-      "aqua": "aqua",
-      "thrum": "resonant",
-      "draw": "gravitational",
-      "dawnlight": "luminous"
-    },
+    "deepen": "when the use track reaches the next depth, the deepen talk (emb_deepen_<depth>) plays at a crystal shrine and sets the depth. No price: the cost of going deeper is the higher energy drain (coordinator ruling 12/02, default; Oriid can change). Story: Every step deeper costs more of you",
     "earn": {
       "perSecondHeld": 1,
       "perSecondHeldInFight": 2,
@@ -51,7 +42,6 @@
       "level": 1,
       "depth": "spill",
       "useNeeded": 0,
-      "deepenCost": null,
       "boostMult": 1.0,
       "openCost": 10,
       "drainPerSecond": 2.0,
@@ -61,10 +51,6 @@
       "level": 2,
       "depth": "run",
       "useNeeded": 150,
-      "deepenCost": {
-        "item": "<polarity>_shard_chip",
-        "count": 3
-      },
       "boostMult": 1.1,
       "openCost": 13,
       "drainPerSecond": 2.6,
@@ -74,10 +60,6 @@
       "level": 3,
       "depth": "flood",
       "useNeeded": 500,
-      "deepenCost": {
-        "item": "<polarity>_shard_cut",
-        "count": 2
-      },
       "boostMult": 1.2,
       "openCost": 16,
       "drainPerSecond": 3.2,
@@ -87,10 +69,6 @@
       "level": 4,
       "depth": "brim",
       "useNeeded": 1200,
-      "deepenCost": {
-        "item": "<polarity>_shard_flawless",
-        "count": 1
-      },
       "boostMult": 1.3,
       "openCost": 19,
       "drainPerSecond": 3.8,

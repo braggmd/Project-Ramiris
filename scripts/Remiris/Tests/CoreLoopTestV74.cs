@@ -273,7 +273,7 @@ public partial class CoreLoopTest
             $"floor={floorOrigin} ring={ringOk} top={ringTop:0.00} spawn={spawn} at={at} pink={pink} down={downReset} dist={downDist:0.00} atDown={deadAtDown}/{hpAtDown:0}/r{resetsAtDown} idle={idleReset} quiet={untouched} ally={allyBack} group={groupReset}", "hud");
         P.ToggleSettings();
         await Frames(1);
-        P.SettingsUi.ShowTab(5);
+        P.SettingsUi.ShowTab(System.Array.IndexOf(Remiris.UI.SettingsMenu.TabNames, "DEBUG"));
         await Frames(1);
         bool tab = P.SettingsOpen && P.SettingsUi.Tab == "DEBUG";
         if (P.SettingsOpen) P.ToggleSettings();
@@ -1787,7 +1787,7 @@ public partial class CoreLoopTest
         if (P.SettingsOpen) P.ToggleSettings();
         P.ToggleSettings();
         await Frames(1);
-        P.SettingsUi.ShowTab(5);
+        P.SettingsUi.ShowTab(System.Array.IndexOf(Remiris.UI.SettingsMenu.TabNames, "DEBUG"));
         await Frames(1);
         var dbg = P.SettingsUi.FindChildren("*", "Button", true, false).OfType<Button>().Where(b => b.IsVisibleInTree()).Select(b => b.Text).ToList();
         int god = dbg.IndexOf("Debug Godmode");

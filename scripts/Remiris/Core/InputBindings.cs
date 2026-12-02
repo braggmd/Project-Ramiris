@@ -69,6 +69,48 @@ public static class InputBindings
         Notice = "";
     }
 
+    /// <summary>Accessibility (systems 12/02): turns a captured event into the binding to store, or null to keep waiting.
+    /// Keys, mouse buttons and pad buttons as before; pad triggers and sticks bind when pushed past <paramref name="deadzone"/>
+    /// (a trigger as the axis pressed, a stick as that axis and direction). Escape is never bound (it cancels).</summary>
+    public static InputEvent FromCapture(InputEvent e, float deadzone = 0.6f) => e switch
+    {
+        InputEventKey k when k.Pressed && !k.Echo && k.PhysicalKeycode != Key.Escape => new InputEventKey { PhysicalKeycode = k.PhysicalKeycode, Location = k.Location },
+        InputEventMouseButton mb when mb.Pressed => new InputEventMouseButton { ButtonIndex = mb.ButtonIndex },
+        InputEventJoypadButton jb when jb.Pressed => new InputEventJoypadButton { ButtonIndex = jb.ButtonIndex },
+        InputEventJoypadMotion jm when Mathf.Abs(jm.AxisValue) >= deadzone =>
+            new InputEventJoypadMotion { Axis = jm.Axis, AxisValue = IsTrigger(jm.Axis) ? 1f : Mathf.Sign(jm.AxisValue) },
+        _ => null,
+    };
+    public static bool IsTrigger(JoyAxis a) => a == JoyAxis.TriggerLeft || a == JoyAxis.TriggerRight;
+
+    /// <summary>Self-test: a trigger and a stick push become motion bindings, small pushes and Escape do not, and a trigger
+    /// rebind replaces only the pad binding. Restores the action.</summary>
+    public static List<string> Validate()
+    {
+        var errs = new List<string>();
+        var trig = FromCapture(new InputEventJoypadMotion { Axis = JoyAxis.TriggerRight, AxisValue = 0.8f }) as InputEventJoypadMotion;
+        if (trig == null || trig.Axis != JoyAxis.TriggerRight || trig.AxisValue != 1f) errs.Add("bindings self-test: a right trigger pull did not bind");
+        var stick = FromCapture(new InputEventJoypadMotion { Axis = JoyAxis.LeftY, AxisValue = -0.9f }) as InputEventJoypadMotion;
+        if (stick == null || stick.AxisValue != -1f) errs.Add("bindings self-test: a stick push did not keep its direction");
+        if (FromCapture(new InputEventJoypadMotion { Axis = JoyAxis.TriggerLeft, AxisValue = 0.2f }) != null) errs.Add("bindings self-test: a light trigger touch bound");
+        if (FromCapture(new InputEventKey { PhysicalKeycode = Key.Escape, Pressed = true }) != null) errs.Add("bindings self-test: Escape bound");
+        string act = InputActions.Sprint;
+        if (!InputMap.HasAction(act)) return errs;
+        var before = InputMap.ActionGetEvents(act).ToList();
+        try
+        {
+            InputMap.ActionEraseEvents(act);
+            InputMap.ActionAddEvent(act, new InputEventKey { PhysicalKeycode = Key.Shift });
+            InputMap.ActionAddEvent(act, new InputEventJoypadButton { ButtonIndex = JoyButton.LeftStick });
+            Rebind(act, trig ?? new InputEventJoypadMotion { Axis = JoyAxis.TriggerRight, AxisValue = 1f });
+            var now = InputMap.ActionGetEvents(act);
+            if (!now.Any(e => e is InputEventKey) || now.Any(e => e is InputEventJoypadButton) || !now.Any(e => e is InputEventJoypadMotion m && m.Axis == JoyAxis.TriggerRight))
+                errs.Add("bindings self-test: a trigger rebind did not replace only the pad binding");
+        }
+        finally { InputMap.ActionEraseEvents(act); foreach (var e in before) InputMap.ActionAddEvent(act, e); }
+        return errs;
+    }
+
     /// <summary>Remove one device family. Pause / back cannot be left with no control.</summary>
     public static bool TryUnbindDevice(string action, bool joy)
     {

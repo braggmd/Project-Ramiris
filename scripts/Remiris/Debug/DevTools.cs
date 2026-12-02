@@ -25,6 +25,7 @@ namespace Remiris.Debugging;
 ///   --labyrinth-gating     a power cannot be cast until its labyrinth (King's Trial) is cleared
 ///   --wards                trial: Cult casters wear a power ward; a clean parry gives a free cast
 ///   --director             turns on the street director trial and its overlay on the Ring (Act 3 board)
+///   --access-test          systems 12/02: the ACCESS settings tab, Voice / Interface buses, trigger rebinding, toggles; quits 0 or 1
 ///   --validate-data        check every cutscene and story override file, print the problems, quit with 0 or 1
 ///   --stay                 with --shot or --dump-state: do not quit afterwards
 /// All of them go after "--" on the godot command line, next to --chapter=, --trial= and --lockdown.
@@ -56,6 +57,7 @@ public static class DevTools
             if (a == "--campaign-bot") Bot = true;
             if (a == "--stay") Stay = true;
             if (a == "--validate-data") _validate = true;
+            if (a == "--access-test") Remiris.Tests.AccessibilityTest.Start(tree);
             if (a == "--labyrinth-gating") Labyrinths.Gating = true;
             if (a == "--director") StreetDirector.Enabled = true;
             if (a == "--law") Law.Enabled = true;

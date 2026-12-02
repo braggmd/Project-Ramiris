@@ -44,12 +44,12 @@ public static class AudioCatalog
         ["overload_critical"] = new(Wave.Square, 880, 820, 0.14f, -16f, Decay: 10f),
         ["overload_exploding"] = new(Wave.Noise, 0, 0, 0.6f, -6f, 0.0f, 4f),
         // UI / inventory
-        ["ui_open"] = new(Wave.Sine, 520, 700, 0.07f, -22f, Decay: 20f),
-        ["ui_close"] = new(Wave.Sine, 700, 520, 0.07f, -22f, Decay: 20f),
+        ["ui_open"] = new(Wave.Sine, 520, 700, 0.07f, -22f, Decay: 20f, Bus: "Interface"),
+        ["ui_close"] = new(Wave.Sine, 700, 520, 0.07f, -22f, Decay: 20f, Bus: "Interface"),
         ["equip"] = new(Wave.Square, 300, 300, 0.06f, -22f, Decay: 25f, NoiseMix: 0.3f),
         ["consume"] = new(Wave.Sine, 400, 800, 0.18f, -20f, Decay: 8f),
         ["polarity_select"] = new(Wave.Sine, 880, 880, 0.04f, -24f, Decay: 30f),
-        ["toggle"] = new(Wave.Sine, 600, 600, 0.05f, -22f, Decay: 25f),
+        ["toggle"] = new(Wave.Sine, 600, 600, 0.05f, -22f, Decay: 25f, Bus: "Interface"),
         // ---- v5.5 Festival run (all PROTOTYPE synthesized placeholders)
         ["spotted_sting"] = new(Wave.Saw, 220, 880, 0.45f, -10f, 0.01f, 4f, NoiseMix: 0.15f, Note: "a Thrall spotted the kid"),
         ["heartbeat"] = new(Wave.Sine, 62, 42, 0.2f, -8f, 0.005f, 14f, Note: "speeds up as the pursuer closes / at low hits"),
@@ -85,19 +85,19 @@ public static class AudioCatalog
         ["festival_tune"] = new(Wave.Sine, 392, 523, 1.2f, -24f, 0.05f, 2f, Note: "festival music placeholder", Bus: "Music"),
         ["equinox_chime"] = new(Wave.Sine, 1320, 1318, 1.0f, -20f, 0.0f, 3f, Positional: true, Note: "chime-seller's chimes"),
         ["lamp_flicker"] = new(Wave.Noise, 0, 0, 0.25f, -18f, 0.0f, 12f, Note: "lamps flicker - the attack starts"),
-        ["ui_move"] = new(Wave.Sine, 880, 880, 0.04f, -24f, 0.0f, 30f, Note: "menu move"),
-        ["ui_confirm"] = new(Wave.Sine, 660, 990, 0.09f, -20f, 0.0f, 18f, Note: "menu confirm"),
-        ["ui_back"] = new(Wave.Sine, 660, 440, 0.08f, -22f, 0.0f, 18f, Note: "menu back"),
-        ["save_done"] = new(Wave.Sine, 523, 784, 0.25f, -18f, 0.01f, 8f, Note: "game saved"),
+        ["ui_move"] = new(Wave.Sine, 880, 880, 0.04f, -24f, 0.0f, 30f, Note: "menu move", Bus: "Interface"),
+        ["ui_confirm"] = new(Wave.Sine, 660, 990, 0.09f, -20f, 0.0f, 18f, Note: "menu confirm", Bus: "Interface"),
+        ["ui_back"] = new(Wave.Sine, 660, 440, 0.08f, -22f, 0.0f, 18f, Note: "menu back", Bus: "Interface"),
+        ["save_done"] = new(Wave.Sine, 523, 784, 0.25f, -18f, 0.01f, 8f, Note: "game saved", Bus: "Interface"),
         ["spell_block"] = new(Wave.Sine, 520, 300, 0.2f, -12f, Decay: 10f, NoiseMix: 0.3f, Positional: true, Note: "Warden negates a quick cast"),
         // claude/festival-spare-polish: campaign and combat-feel hooks (PROTOTYPE tones)
         ["lockdown_horn"] = new(Wave.Saw, 110, 104, 1.6f, -14f, 0.15f, 1.2f, NoiseMix: 0.1f, Note: "Lockdown, Day 1: the horn"),
         ["nomad_whistle"] = new(Wave.Sine, 1700, 2100, 0.35f, -20f, 0.02f, 6f, Positional: true, Note: "Tovik's night whistle"),
         ["enemy_tell"] = new(Wave.Square, 330, 660, 0.12f, -18f, 0.0f, 16f, Positional: true, Note: "an enemy winds up to attack"),
         ["boss_phase"] = new(Wave.Saw, 90, 45, 0.7f, -10f, 0.02f, 4f, NoiseMix: 0.4f, Note: "a boss enters its next phase"),
-        ["objective_done"] = new(Wave.Sine, 523, 1046, 0.35f, -16f, 0.01f, 6f, Note: "objective complete"),
-        ["story_card"] = new(Wave.Sine, 392, 392, 0.3f, -24f, 0.05f, 6f, Note: "a story card opens"),
-        ["upgrade"] = new(Wave.Sine, 660, 1320, 0.5f, -16f, 0.02f, 5f, Note: "an upgrade is chosen"),
+        ["objective_done"] = new(Wave.Sine, 523, 1046, 0.35f, -16f, 0.01f, 6f, Note: "objective complete", Bus: "Interface"),
+        ["story_card"] = new(Wave.Sine, 392, 392, 0.3f, -24f, 0.05f, 6f, Note: "a story card opens", Bus: "Interface"),
+        ["upgrade"] = new(Wave.Sine, 660, 1320, 0.5f, -16f, 0.02f, 5f, Note: "an upgrade is chosen", Bus: "Interface"),
     };
 
     public static string CastId(Remiris.Shared.Polarity p) => "cast_" + p.ToString().ToLowerInvariant();

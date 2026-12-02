@@ -16,11 +16,12 @@ namespace Remiris.UI;
 ///   AUDIO     master / music / effects / ambience &amp; crowd
 ///   DISPLAY   window mode, resolution (only when windowed), V-Sync, brightness
 ///   SAVES     checkpoint auto save on/off, open the save slots
+///   ACCESS    accessibility (systems 12/02): seeing, hearing, moving and timing, thinking and reading (AccessOptions)
 /// Q / E or LB / RB switch tab; Esc / Circle / B (or Start) goes back. Cross / A confirms.
 /// </summary>
 public partial class SettingsMenu : CanvasLayer
 {
-    public static readonly string[] TabNames = { "CONTROLS", "CAMERA", "AUDIO", "DISPLAY", "SAVES", "DEBUG" };
+    public static readonly string[] TabNames = { "CONTROLS", "CAMERA", "AUDIO", "DISPLAY", "SAVES", "ACCESS", "DEBUG" };
     public const string PadHint = "Q / E or LB / RB switch tab  ·  Cross / A confirms, Circle / B / Esc back  ·  display changes preview until you confirm";
     Control _root;
     Label _help;
@@ -75,7 +76,7 @@ public partial class SettingsMenu : CanvasLayer
             sc.AddChild(list);
             body.AddChild(sc); _pages.Add(sc);
         }
-        BuildControls(Page(0)); BuildCamera(Page(1)); BuildAudio(Page(2)); BuildDisplay(Page(3)); BuildSaves(Page(4)); BuildDebug(Page(5));
+        BuildControls(Page(0)); BuildCamera(Page(1)); BuildAudio(Page(2)); BuildDisplay(Page(3)); BuildSaves(Page(4)); BuildAccess(Page(5)); BuildDebug(Page(6));
         _help = UiKit.Text("", 18, UiKit.Muted); _help.AutowrapMode = TextServer.AutowrapMode.WordSmart; _help.CustomMinimumSize = new Vector2(1160, 46);
         vb.AddChild(_help);
         var foot = new HBoxContainer(); foot.AddThemeConstantOverride("separation", 20);
@@ -88,11 +89,12 @@ public partial class SettingsMenu : CanvasLayer
         foot.AddChild(CloseButton);
         GameSettings.Changed += Refresh;
         GameOptions.Changed += Refresh;
+        AccessOptions.Changed += Refresh;
         ShowTab(0);
         Refresh();
     }
 
-    public override void _ExitTree() { GameSettings.Changed -= Refresh; GameOptions.Changed -= Refresh; }
+    public override void _ExitTree() { GameSettings.Changed -= Refresh; GameOptions.Changed -= Refresh; AccessOptions.Changed -= Refresh; }
 
     VBoxContainer Page(int i) => (VBoxContainer)_pages[i].GetChild(0);
 
@@ -251,6 +253,54 @@ public partial class SettingsMenu : CanvasLayer
         Widgets["open_slots"] = open;
     }
 
+    UiSelector Choice(VBoxContainer page, string id, string label, string help, string[] options, System.Func<int> get, System.Action<int> set)
+    {
+        var s = UiSelector.Make(options, get());
+        s.Changed += i => GameOptions.Set(() => set(i));
+        Row(page, label, help, s);
+        Widgets[id] = s;
+        return s;
+    }
+
+    /// <summary>Systems 12/02: the ACCESS tab, grouped as the Difficulty and accessibility doc groups them. Every row writes
+    /// AccessOptions (user://settings.cfg, section "access"); defaults keep today's game exactly as it plays.</summary>
+    void BuildAccess(VBoxContainer p)
+    {
+        string Pct(float v) => $"{v * 100f:0}";
+        Header(p, "SEEING");
+        Choice(p, "acc_colour_mode", "Colour filter", "Shifts element and ward colours for colour blindness. Shapes stay on top.", AccessOptions.ColourModes, () => AccessOptions.ColourMode, i => AccessOptions.ColourMode = i);
+        Toggle_(p, "acc_high_contrast", "High-contrast tells", "Outlines attacks and wards in a strong edge.", () => AccessOptions.HighContrastTells, v => AccessOptions.HighContrastTells = v);
+        Toggle_(p, "acc_element_shapes", "Element shapes", "Shapes as well as colours (Volt jagged, Draw spiral). On by default.", () => AccessOptions.ElementShapes, v => AccessOptions.ElementShapes = v);
+        Choice(p, "acc_text_size", "Text size", "Menus, HUD and notes.", AccessOptions.TextSizes, () => AccessOptions.TextSize, i => AccessOptions.TextSize = i);
+        Header(p, "HEARING");
+        Choice(p, "acc_subtitle_size", "Subtitle size", "Subtitles on or off is on the CAMERA tab.", AccessOptions.SubtitleSizes, () => AccessOptions.SubtitleSize, i => AccessOptions.SubtitleSize = i);
+        Slider(p, "acc_subtitle_bg", "Subtitle background", "0 = none, 100 = solid.", 0f, 1f, 0.05f, () => AccessOptions.SubtitleBackground, v => AccessOptions.SubtitleBackground = v, Pct);
+        Toggle_(p, "acc_speaker_names", "Speaker names", "Who is talking, before each line.", () => AccessOptions.SpeakerNames, v => AccessOptions.SpeakerNames = v);
+        Toggle_(p, "acc_sound_captions", "Sound captions", "Important sounds as text: [growl, left], [bells: warrant 2].", () => AccessOptions.SoundCaptions, v => AccessOptions.SoundCaptions = v);
+        Toggle_(p, "acc_sound_marks", "Sound direction marks", "Marks at the screen edge for off-screen attacks and alarms.", () => AccessOptions.SoundDirectionMarks, v => AccessOptions.SoundDirectionMarks = v);
+        Toggle_(p, "acc_beat_ring", "Visual beat ring", "Shows a rhythm as a ring (the Bellwright's fight).", () => AccessOptions.VisualBeatRing, v => AccessOptions.VisualBeatRing = v);
+        Slider(p, "vol_voice", "Voice volume", "Spoken lines and barks.", 0f, 1f, 0.05f, () => AccessOptions.VolVoice, v => AccessOptions.VolVoice = v, Pct);
+        Slider(p, "vol_interface", "Interface volume", "Menu moves, confirms, saves and quest stings.", 0f, 1f, 0.05f, () => AccessOptions.VolInterface, v => AccessOptions.VolInterface = v, Pct);
+        Header(p, "MOVING AND TIMING");
+        Toggle_(p, "acc_toggle_sprint", "Toggle sprint", "Press once to sprint; it stops when you stop moving or press again.", () => AccessOptions.ToggleSprint, v => { AccessOptions.ToggleSprint = v; HoldToggle.ClearAll(); });
+        Toggle_(p, "acc_toggle_aim", "Toggle aim", "Press once to aim a throw, press again to throw. The context button still cancels.", () => AccessOptions.ToggleAim, v => { AccessOptions.ToggleAim = v; HoldToggle.ClearAll(); });
+        Toggle_(p, "acc_toggle_crouch", "Toggle crouch (no holds)", "Each tap steps stand, crouch, prone, stand. No hold for prone.", () => AccessOptions.ToggleCrouch, v => AccessOptions.ToggleCrouch = v);
+        Toggle_(p, "acc_slow_parry", "Slow on perfect parry", "A short slow-down after a clean parry.", () => AccessOptions.SlowOnPerfectParry, v => AccessOptions.SlowOnPerfectParry = v);
+        Toggle_(p, "acc_aim_help", "Aim help", "Throws and casts bend a little toward the target.", () => AccessOptions.AimHelp, v => AccessOptions.AimHelp = v);
+        Toggle_(p, "acc_auto_pickup", "Auto pick-up", "Walk over loot to take it.", () => AccessOptions.AutoPickUp, v => AccessOptions.AutoPickUp = v);
+        Toggle_(p, "acc_puzzle_timing", "Puzzle timing assist", "Timing rooms run slower. Same answer.", () => AccessOptions.PuzzleTimingAssist, v => AccessOptions.PuzzleTimingAssist = v);
+        Toggle_(p, "acc_one_hand", "One-hand layout", "A preset on top of your bindings.", () => AccessOptions.OneHandLayout, v => AccessOptions.OneHandLayout = v);
+        Toggle_(p, "acc_card_timers_off", "No timers in card and dice games", "Tavern games wait for you.", () => AccessOptions.CardDiceTimersOff, v => AccessOptions.CardDiceTimersOff = v);
+        Toggle_(p, "acc_fishing_hold", "Fishing: hold only", "No button mashing when reeling.", () => AccessOptions.FishingHoldOnly, v => AccessOptions.FishingHoldOnly = v);
+        p.AddChild(UiKit.Text("Pad triggers can be rebound on the CONTROLS tab: select an action, then pull the trigger.", 16, UiKit.Muted));
+        Header(p, "THINKING AND READING");
+        Toggle_(p, "acc_puzzle_outlines", "Puzzle outlines", "Outlines the parts of a puzzle you can use.", () => AccessOptions.PuzzleOutlines, v => AccessOptions.PuzzleOutlines = v);
+        Toggle_(p, "acc_quest_pin", "Always show the pinned quest", "Keeps the current step on screen.", () => AccessOptions.QuestPinAlways, v => AccessOptions.QuestPinAlways = v);
+        var reset = UiKit.MenuButton("RESET ACCESSIBILITY", new Vector2(340, 52), 18);
+        reset.Pressed += () => GameOptions.Set(() => { AccessOptions.ResetDefaults(); HoldToggle.ClearAll(); });
+        Row(p, "", "Back to the defaults (today's game).", reset);
+    }
+
     void BuildDebug(VBoxContainer p)
     {
         Header(p, "Testing");
@@ -282,7 +332,7 @@ public partial class SettingsMenu : CanvasLayer
     {
         TabIndex = (i + TabNames.Length) % TabNames.Length;
         for (int k = 0; k < _pages.Count; k++) { _pages[k].Visible = k == TabIndex; _tabs[k].SetPressedNoSignal(k == TabIndex); }
-        _help.Text = TabIndex switch { 0 => GameSettings.Defs[0].Help, 1 => "Camera: FOV and look sensitivity (mouse and controller are separate).", 2 => "Volumes (0-100).", 3 => "Display options.", 4 => "Saves.", _ => "Debug: testing first. Teleports last. F2 opens the same tools as an overlay." };
+        _help.Text = TabIndex switch { 0 => GameSettings.Defs[0].Help, 1 => "Camera: FOV and look sensitivity (mouse and controller are separate).", 2 => "Volumes (0-100).", 3 => "Display options.", 4 => "Saves.", 5 => "Accessibility: nothing here changes a ward rule, a puzzle answer or an ending.", _ => "Debug: testing first. Teleports last. F2 opens the same tools as an overlay." };
         if (IsOpen) FocusFirst();
     }
 
@@ -304,20 +354,15 @@ public partial class SettingsMenu : CanvasLayer
     static void AudioHookPlay(string id) => Remiris.Audio.AudioHooks.Play(id);
 
     // ---- rebinding
-    public void BeginRebind(string action) { Rebinding = action; if (RebindButtons.TryGetValue(action, out var b)) b.Text = "press a key / button...  (Esc cancels)"; }
+    public void BeginRebind(string action) { Rebinding = action; if (RebindButtons.TryGetValue(action, out var b)) b.Text = "press a key, button or trigger...  (Esc cancels)"; }
     /// <summary>Apply one captured event to the action waiting for it (keyboard, mouse button, pad button). True if bound.</summary>
     public bool CaptureRebind(InputEvent e)
     {
         if (Rebinding == null) return false;
-        if (e is InputEventKey k && k.Pressed && !k.Echo)
-        {
-            if (k.PhysicalKeycode == Key.Escape) { Rebinding = null; Refresh(); return true; }
-            var ev = new InputEventKey { PhysicalKeycode = k.PhysicalKeycode, Location = k.Location };
-            InputBindings.Rebind(Rebinding, ev);
-        }
-        else if (e is InputEventMouseButton mb && mb.Pressed) InputBindings.Rebind(Rebinding, new InputEventMouseButton { ButtonIndex = mb.ButtonIndex });
-        else if (e is InputEventJoypadButton jb && jb.Pressed) InputBindings.Rebind(Rebinding, new InputEventJoypadButton { ButtonIndex = jb.ButtonIndex });
-        else return false;
+        if (e is InputEventKey k && k.Pressed && !k.Echo && k.PhysicalKeycode == Key.Escape) { Rebinding = null; Refresh(); return true; }
+        var ev = InputBindings.FromCapture(e);   // keys, mouse, pad buttons, and (systems 12/02) pad triggers and sticks
+        if (ev == null) return false;
+        InputBindings.Rebind(Rebinding, ev);
         InputBindings.Save();
         Rebinds++;
         Rebinding = null; Refresh();
@@ -377,6 +422,15 @@ public partial class SettingsMenu : CanvasLayer
         S("fov", GameOptions.Fov); S("mouse_sens", GameOptions.MouseSens); S("stick_sens", GameOptions.StickSens); S("shake_amount", GameOptions.ShakeAmount);
         S("vol_master", GameOptions.VolMaster); S("vol_music", GameOptions.VolMusic); S("vol_effects", GameOptions.VolEffects); S("vol_ambience", GameOptions.VolAmbience);
         S("brightness", GameOptions.Brightness);
+        S("vol_voice", AccessOptions.VolVoice); S("vol_interface", AccessOptions.VolInterface); S("acc_subtitle_bg", AccessOptions.SubtitleBackground);
+        foreach (var (id, v) in new[] { ("acc_high_contrast", AccessOptions.HighContrastTells), ("acc_element_shapes", AccessOptions.ElementShapes), ("acc_speaker_names", AccessOptions.SpeakerNames),
+            ("acc_sound_captions", AccessOptions.SoundCaptions), ("acc_sound_marks", AccessOptions.SoundDirectionMarks), ("acc_beat_ring", AccessOptions.VisualBeatRing),
+            ("acc_toggle_sprint", AccessOptions.ToggleSprint), ("acc_toggle_aim", AccessOptions.ToggleAim), ("acc_toggle_crouch", AccessOptions.ToggleCrouch),
+            ("acc_slow_parry", AccessOptions.SlowOnPerfectParry), ("acc_aim_help", AccessOptions.AimHelp), ("acc_auto_pickup", AccessOptions.AutoPickUp),
+            ("acc_puzzle_timing", AccessOptions.PuzzleTimingAssist), ("acc_one_hand", AccessOptions.OneHandLayout), ("acc_card_timers_off", AccessOptions.CardDiceTimersOff),
+            ("acc_fishing_hold", AccessOptions.FishingHoldOnly), ("acc_puzzle_outlines", AccessOptions.PuzzleOutlines), ("acc_quest_pin", AccessOptions.QuestPinAlways) }) T(id, v);
+        void C(string id, int i) { if (Widgets.TryGetValue(id, out var w) && w is UiSelector s) s.SetIndex(i); }
+        C("acc_colour_mode", AccessOptions.ColourMode); C("acc_text_size", AccessOptions.TextSize); C("acc_subtitle_size", AccessOptions.SubtitleSize);
         T("invert_mouse", GameOptions.InvertYMouse); T("invert_pad", GameOptions.InvertYPad); T("vsync", GameOptions.VSync); T("autosave", GameOptions.AutoSave);
         T("motion_blur", GameOptions.MotionBlur);
         T("hold_wheels", GameOptions.HoldWheels); T("subtitles", GameOptions.Subtitles); T("grab_assist", GameOptions.GrabAssist); T("direct_hints", GameOptions.DirectHints);

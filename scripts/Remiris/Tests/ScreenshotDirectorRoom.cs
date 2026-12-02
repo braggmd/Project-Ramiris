@@ -470,7 +470,7 @@ public partial class ScreenshotDirector
         room?.Panel?.Close();
         P.ToggleSettings();
         await Frames(2);
-        P.SettingsUi.ShowTab(5);
+        P.SettingsUi.ShowTab(System.Array.IndexOf(Remiris.UI.SettingsMenu.TabNames, "DEBUG"));
         await Frames(2);
         SaveShot("v74_debug_tab.png");
         if (P.SettingsOpen) P.ToggleSettings();

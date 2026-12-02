@@ -11,9 +11,10 @@ namespace Remiris.Systems;
 /// <summary>
 /// Embodiment surge (DRAFT, systems thread 12/02; data/progression/embodiment.json). Oriid 12/02 17:50 ET: embodiment is
 /// a surging overflow of energy out of the user; it can be sustained, it grows with use, and it costs the player more.
-/// Four depths per power (story thread names): Spill comes with the power; Run, Flood and Brim are deepened at a lamp
-/// shrine once the power's use track is full, paying that power's Ramiri crystals. Each depth is stronger, costs more to
-/// open and drains faster; any hold drains harder the longer it runs.
+/// Four depths per power (story thread names): Spill comes with the power; Run, Flood and Brim are deepened at a crystal
+/// shrine once the power's use track is full. There is no item price: going deeper costs more energy (coordinator ruling
+/// 12/02, a default Oriid can change). Each depth is stronger, costs more to open and drains faster; any hold drains
+/// harder the longer it runs.
 /// Pure rules, no node: the game thread's EmbodiedRemiris calls <see cref="OpenCost"/> on activate, <see cref="Tick"/>
 /// every frame while held (spend what it returns; at 0 energy end the hold and apply <see cref="SpentSeconds"/>), and
 /// <see cref="Earn"/> when the hold ends. World values: emb.&lt;power&gt;.use, emb.&lt;power&gt;.depth, emb.&lt;power&gt;.day.
@@ -34,7 +35,7 @@ public static class EmbodimentSurge
         ["dawnlight"] = "luminous",
     };
 
-    public sealed record Depth(int Number, string Name, int UseNeeded, string CostItem, int CostCount, float BoostMult, float OpenCost, float DrainPerSecond, float OverflowLook);
+    public sealed record Depth(int Number, string Name, int UseNeeded, float BoostMult, float OpenCost, float DrainPerSecond, float OverflowLook);
 
     public static readonly List<Depth> Depths = new();
     public static float DrainRamp = 0.08f, SpentSeconds = 3f;
@@ -69,10 +70,7 @@ public static class EmbodimentSurge
             foreach (var x in lv.AsGodotArray())
             {
                 var l = x.AsGodotDictionary();
-                string item = ""; int count = 0;
-                if (l.TryGetValue("deepenCost", out var dc) && dc.VariantType == Variant.Type.Dictionary)
-                { item = dc.AsGodotDictionary()["item"].AsString(); count = dc.AsGodotDictionary()["count"].AsInt32(); }
-                list.Add(new Depth(l["level"].AsInt32(), l["depth"].AsString(), l["useNeeded"].AsInt32(), item, count, (float)l["boostMult"].AsDouble(),
+                list.Add(new Depth(l["level"].AsInt32(), l["depth"].AsString(), l["useNeeded"].AsInt32(), (float)l["boostMult"].AsDouble(),
                     (float)l["openCost"].AsDouble(), (float)l["drainPerSecond"].AsDouble(), (float)l["overflowLook"].AsDouble()));
             }
             for (int i = 0; i < list.Count; i++)
@@ -80,7 +78,6 @@ public static class EmbodimentSurge
                 if (list[i].Number != i + 1) errs.Add($"embodiment: depth {i + 1} is numbered {list[i].Number}");
                 if (i > 0 && (list[i].UseNeeded <= list[i - 1].UseNeeded || list[i].OpenCost <= list[i - 1].OpenCost || list[i].DrainPerSecond <= list[i - 1].DrainPerSecond))
                     errs.Add($"embodiment: depth {list[i].Name} must need more use and cost more than {list[i - 1].Name}");
-                if (i > 0 && (list[i].CostCount <= 0 || !list[i].CostItem.Contains("<polarity>"))) errs.Add($"embodiment: depth {list[i].Name} needs a crystal cost");
             }
             if (list.Count > 0 && errs.Count == 0) { Depths.Clear(); Depths.AddRange(list); }
         }
@@ -91,10 +88,10 @@ public static class EmbodimentSurge
     static void Defaults()
     {
         Depths.Clear();
-        Depths.Add(new Depth(1, "spill", 0, "", 0, 1.0f, 10f, 2.0f, 0.4f));
-        Depths.Add(new Depth(2, "run", 150, "<polarity>_shard_chip", 3, 1.1f, 13f, 2.6f, 0.6f));
-        Depths.Add(new Depth(3, "flood", 500, "<polarity>_shard_cut", 2, 1.2f, 16f, 3.2f, 0.8f));
-        Depths.Add(new Depth(4, "brim", 1200, "<polarity>_shard_flawless", 1, 1.3f, 19f, 3.8f, 1.0f));
+        Depths.Add(new Depth(1, "spill", 0, 1.0f, 10f, 2.0f, 0.4f));
+        Depths.Add(new Depth(2, "run", 150, 1.1f, 13f, 2.6f, 0.6f));
+        Depths.Add(new Depth(3, "flood", 500, 1.2f, 16f, 3.2f, 0.8f));
+        Depths.Add(new Depth(4, "brim", 1200, 1.3f, 19f, 3.8f, 1.0f));
         DrainRamp = 0.08f; SpentSeconds = 3f; PerSecond = 1; PerSecondInFight = 2; PerUltimate = 10; CapPerDay = 300;
     }
 
@@ -115,20 +112,13 @@ public static class EmbodimentSurge
     /// <summary>The next depth, or null at Brim.</summary>
     public static Depth NextDepth(string power) => Depths.FirstOrDefault(x => x.Number == DepthOf(power).Number + 1);
 
-    /// <summary>The use track is full for the next depth: the deepen talk can play at a lamp shrine.</summary>
+    /// <summary>The use track is full for the next depth: the deepen talk (emb_deepen_&lt;depth&gt;) can play at a crystal shrine.</summary>
     public static bool ReadyToDeepen(string power) => NextDepth(power) is { } n && Use(power) >= n.UseNeeded;
 
-    /// <summary>The crystals the next deepening asks for, e.g. ("thermal_shard_chip", 3).</summary>
-    public static (string Item, int Count) DeepenCost(string power) =>
-        NextDepth(power) is { } n ? (n.CostItem.Replace("<polarity>", PolarityOf[power]), n.CostCount) : ("", 0);
-
-    /// <summary>At a lamp shrine: pays the crystals and sets the next depth. False (and nothing paid) if the use track is
-    /// not full or the crystals are not carried.</summary>
+    /// <summary>At a crystal shrine, after the deepen talk: sets the next depth. False if the use track is not full.</summary>
     public static bool TryDeepen(string power)
     {
         if (!ReadyToDeepen(power)) return false;
-        var (item, count) = DeepenCost(power);
-        if (!Items.Has(item, count) || !Items.Take(item, count)) return false;
         WorldState.Set(DepthKey(power), NextDepth(power).Name);
         return true;
     }
@@ -166,7 +156,7 @@ public static class EmbodimentSurge
         return !readyBefore && ReadyToDeepen(power);
     }
 
-    /// <summary>Self-test: use fills the track, deepening needs the crystals, each depth is stronger, costs more and lasts
+    /// <summary>Self-test: use fills the track, deepening waits for a full track, each depth is stronger, costs more and lasts
     /// less from full energy, the day cap holds and the drain ramps. Restores what it touched.</summary>
     public static List<string> Validate()
     {
@@ -176,7 +166,6 @@ public static class EmbodimentSurge
         try
         {
             StoryFlags.ClearPrefix(WorldState.ValuePrefix + Prefix + p + ".");
-            foreach (var c in new[] { "chip", "cut", "flawless" }) while (Items.Take("thermal_shard_" + c)) { }
             if (DepthOf(p).Name != "spill") errs.Add("embodiment self-test: a new power should be at Spill");
             float hold1 = SecondsFromFull(p);
             if (hold1 < 18f || hold1 > 28f) errs.Add($"embodiment self-test: Spill from full lasts {hold1:0.0}s, expected about 23");
@@ -184,13 +173,11 @@ public static class EmbodimentSurge
             bool filled = false;
             for (int day = 1; day <= 2 && !filled; day++) filled = Earn(p, 100f, true, 0, day);
             if (!filled || !ReadyToDeepen(p)) errs.Add("embodiment self-test: use did not fill the track for Run");
-            if (TryDeepen(p)) errs.Add("embodiment self-test: deepened without the crystals");
-            Items.Give("thermal_shard_chip", 3);
-            if (!TryDeepen(p) || DepthOf(p).Name != "run" || Items.Count("thermal_shard_chip") != 0) errs.Add("embodiment self-test: paying 3 Pyre chips did not deepen to Run");
+            if (!TryDeepen(p) || DepthOf(p).Name != "run") errs.Add("embodiment self-test: a full track did not deepen to Run");
+            if (TryDeepen(p)) errs.Add("embodiment self-test: deepened to Flood before its track was full");
             for (int day = 3; day <= 12; day++) Earn(p, 400f, true, 2, day);
-            Items.Give("thermal_shard_cut", 2); TryDeepen(p);
-            Items.Give("thermal_shard_flawless", 1); TryDeepen(p);
-            if (DepthOf(p).Name != "brim" || NextDepth(p) != null) errs.Add($"embodiment self-test: heavy use and crystals did not reach Brim ({DepthOf(p).Name})");
+            TryDeepen(p); TryDeepen(p);
+            if (DepthOf(p).Name != "brim" || NextDepth(p) != null) errs.Add($"embodiment self-test: heavy use did not reach Brim ({DepthOf(p).Name})");
             float hold4 = SecondsFromFull(p);
             if (!(hold4 < hold1) || OpenCost(p) <= Depths[0].OpenCost || BoostMult(p) <= 1f) errs.Add("embodiment self-test: Brim should be stronger and cost more");
             StoryFlags.ClearPrefix(WorldState.ValuePrefix + Prefix + p + ".use="); StoryFlags.ClearPrefix(WorldState.ValuePrefix + DayKey(p) + "=");
