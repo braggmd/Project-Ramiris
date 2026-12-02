@@ -21,7 +21,7 @@ public partial class StoryJournal : CanvasLayer
     public static readonly (string Id, string Title)[] Chapters =
     {
         ("lockdown", "Lockdown, Day 1"), ("1.1", "Q01 The Morning After"), ("1.2", "Threads of Power"), ("1.3", "The Second Cascade"),
-        ("2.1", "Smoke on the Crane Line"), ("2.2", "The Assault"), ("3", "The Open Board"), ("4", "The Seal Clock"),
+        ("2.1", "Pens on the Crane Line"), ("2.2", "The Assault"), ("3", "The Open Board"), ("4", "The Seal Clock"),
         ("5", "The Celestial Door"), ("end", "Ending"),
     };
 
@@ -68,13 +68,14 @@ public partial class StoryJournal : CanvasLayer
             string mark = i == cur ? "[color=#ffd27a]>[/color]" : done ? "[color=#7fbf7f]x[/color]" : " ";
             sb.Append($" {mark}  {(i == cur ? "[b]" + title + "[/b]" : title)}\n");
         }
-        sb.Append("\n[b]The Cult's six[/b]  (down " + Campaign.PriestsDown() + "/6)\n");
-        foreach (var p in StoryDraft.Priests)
+        sb.Append("\n[b]Six Faces[/b]  (priests down " + Campaign.PriestsDown() + "/6)\n");
+        foreach (var p in StoryDraft.Priests.Where(x => x.Id != "cassius"))
         {
             string st = StoryFlags.Has(Campaign.FlagPriestDead + p.Id) ? "[color=#e07070]DOWN[/color]"
-                : StoryFlags.Has(Campaign.FlagPriestSpared + p.Id) ? "[color=#d0b070]SPARED[/color]" : "at large";
+                : StoryFlags.Has(Campaign.FlagPriestSpared + p.Id) ? "[color=#d0b070]GOT AWAY[/color]" : "at large";
             sb.Append($"  {p.Name}, {p.Post}  -  {st}\n");
         }
+        sb.Append("  Cassius Thorne, the Archon  -  " + (StoryFlags.Has(Campaign.FlagPriestDead + "cassius") ? "[color=#e07070]DOWN[/color]" : "waiting at the last door") + "\n");
         sb.Append("\n[b]King's Trials[/b]  (" + Campaign.TrialsDone() + "/7)\n");
         for (int i = 0; i < StoryDraft.Trials.Length; i++)
             sb.Append($"  {(StoryFlags.Has(Campaign.FlagTrial + i) ? "[color=#f2c94c]crown[/color]" : "sealed")}  {StoryDraft.Trials[i]}\n");

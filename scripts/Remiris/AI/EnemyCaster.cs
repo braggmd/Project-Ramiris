@@ -70,7 +70,7 @@ public partial class EnemyCaster : Node
     public bool CanCast()
     {
         var p = Player;
-        if (p == null || p.Health.IsDead || p.CutsceneLock || _e.Health.IsDead || Broken) return false;
+        if (p == null || p.Health.IsDead || p.CutsceneLock || _e.Health.IsDead || Broken || _e.FleeingNow) return false;   // a withdrawing priest does not stop to cast
         if (_e.State is not (AiState.Chase or AiState.Circle or AiState.Approach or AiState.Recover)) return false;
         float dist = _e.GlobalPosition.DistanceTo(p.GlobalPosition);
         return AroundCaster(Power) ? dist <= RadiusFor(Power) * 1.5f : dist >= Constants.FoeCastMinRange && dist <= Constants.FoeCastMaxRange;

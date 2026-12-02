@@ -107,6 +107,7 @@ public partial class Campaign : Node3D
 
     async void RunFrom(string chapter)
     {
+        MigratePriestFlags();
         int g = ++_gen;
         await Frame();
         for (int i = System.Array.IndexOf(Order, chapter); i >= 0 && i < Order.Length; i++)
@@ -212,11 +213,11 @@ public partial class Campaign : Node3D
         await Talk(g, "Dockhand", "2.1.intro", Center + new Vector3(4f, 0f, 26f), new HumanRig.Look { Shirt = new Color("#6B5A3A"), Pants = new Color("#3A3A3A") });
         await Card(g, "2.1.objective");
         var a = GoTo("crane_yard");
-        await Fight(g, "Smoke on the Crane Line: clear the yard", () => new[]
+        await Fight(g, "Pens on the Crane Line: clear the yard", () => new[]
         {
             Spawn("cultist", a.W(new Vector3(-8f, 0.05f, 4f))), Spawn("cultist", a.W(new Vector3(8f, 0.05f, 2f))), Spawn("thrall", a.W(new Vector3(0f, 0.05f, -4f))),
         });
-        await PriestFight(g, "veyl", a.W(a.Goal), allowSpare: false);
+        await PriestFight(g, "kessel", a.W(a.Goal), allowSpare: false);
         await Card(g, "2.1.priest_down");
         GoHome();
     }
@@ -248,7 +249,7 @@ public partial class Campaign : Node3D
         }
         await Card(g, "3.board");
         if (PendingTrial >= 0) { int t0 = PendingTrial; PendingTrial = -1; await Trial(g, t0); }
-        var hunts = new (string id, string sign)[] { ("orrin", "Sign_Dustveil"), ("maud", "Sign_Warrenrow"), ("ilse", "Sign_Crown"), ("bram", "Sign_Processional") };
+        var hunts = new (string id, string sign)[] { ("varn", "Sign_Dustveil"), ("ondrak", "Sign_Warrenrow"), ("saur", "Sign_Crown"), ("ruhl", "Sign_Processional"), ("krenn", "Sign_Veinworks") };
         var bell = GatePoint("Sign_Citadel", 14f);
         while (Alive(g))
         {
@@ -266,7 +267,7 @@ public partial class Campaign : Node3D
             (Node3D m, string kind, int idx) hit = default;
             while (Alive(g) && hit.m == null)
             {
-                if (_skip) { _skip = false; hit = spots.Last(); break; }
+                if (_skip) { _skip = false; hit = DebugSpareNext && spots.Any(x => x.kind == "hunt") ? spots.First(x => x.kind == "hunt") : spots.Last(); break; }
                 foreach (var s in spots)
                 {
                     float r = s.kind == "grammar" ? 1.6f : 2.4f;
@@ -297,7 +298,7 @@ public partial class Campaign : Node3D
                 case "hunt":
                     var (id, sign) = hunts[hit.idx];
                     await Card(g, "3.priest." + id);
-                    string where = id switch { "orrin" => "cistern", "bram" => "cistern", "maud" => "crane_yard", _ => "" };
+                    string where = id switch { "varn" => "cistern", "ruhl" => "cistern", "ondrak" => "crane_yard", _ => "" };
                     var back = _kid.GlobalPosition;
                     if (where == "") await PriestFight(g, id, GatePoint(sign, 4f), allowSpare: true);
                     else { var ar = GoTo(where); await PriestFight(g, id, ar.W(ar.Goal), allowSpare: true); Place(back + new Vector3(0, 0, 2f)); }
@@ -367,7 +368,16 @@ public partial class Campaign : Node3D
         return "bad";
     }
 
-    public static int PriestsDown() => StoryDraft.Priests.Count(p => StoryFlags.Has(FlagPriestDead + p.Id));
+    /// <summary>How many of the six priests are dead. Cassius is the seventh leader and is not counted: he always falls at the Act 5 door.</summary>
+    public static int PriestsDown() => StoryDraft.Priests.Count(p => p.Id != "cassius" && StoryFlags.Has(FlagPriestDead + p.Id));
+
+    /// <summary>v9 M1: carry priest progress from the old five draft ids to the priests who took those slots.</summary>
+    public static void MigratePriestFlags()
+    {
+        foreach (var (old, now) in StoryDraft.OldPriestIds)
+            foreach (var prefix in new[] { FlagPriestDead, FlagPriestSpared })
+                if (StoryFlags.Has(prefix + old)) { StoryFlags.Set(prefix + now); StoryFlags.Clear(prefix + old); }
+    }
     public static int TrialsDone() => Enumerable.Range(0, 7).Count(i => StoryFlags.Has(FlagTrial + i));
     public static int GrammarPct() => Enumerable.Range(0, GrammarFragments).Count(i => StoryFlags.Has(FlagGrammar + i)) * 100 / GrammarFragments;
     static bool PriestResolved(string id) => StoryFlags.Has(FlagPriestDead + id) || StoryFlags.Has(FlagPriestSpared + id);
@@ -505,8 +515,17 @@ public partial class Campaign : Node3D
         return held;
     }
 
+    /// <summary>v9 M1: seconds left to run down a withdrawing priest (0 = nobody is withdrawing).</summary>
+    public float WithdrawLeft { get; private set; }
+    public int Withdrawals { get; private set; }
+    /// <summary>Tests and the campaign bot: let the withdrawing priest get away now.</summary>
+    public bool DebugLetGo;
+    /// <summary>Tests: the next skip on a priest who can withdraw makes them withdraw and get away.</summary>
+    public bool DebugSpareNext;
+
     async Task PriestFight(int g, string id, Vector3 at, bool allowSpare)
     {
+        WithdrawLeft = 0f;
         var p = StoryDraft.Priests.First(x => x.Id == id);
         var start = _kid.GlobalPosition;
         while (Alive(g))
@@ -522,20 +541,40 @@ public partial class Campaign : Node3D
             bool spareOffered = false;
             while (Alive(g) && !_died && IsInstanceValid(boss) && !boss.Health.IsDead)
             {
-                if (_skip) { _skip = false; boss.Health.Damage(1e6f); break; }
-                Objective = $"{p.Name}, {p.Post}";
-                if (allowSpare && !spareOffered && boss.Health.Current <= boss.Health.MaxHealth * 0.25f)
+                if (_skip)
                 {
-                    spareOffered = true;
-                    boss.Freeze_(true);
-                    int pick = await Card(g, "3.priest_down", "Finish it", "Spare the priest");
-                    if (pick == 1) { StoryFlags.Set(FlagPriestSpared + id); boss.QueueFree(); await Card(g, "3.priest_spared"); break; }
-                    boss.Health.Damage(1e6f);
-                    break;
+                    _skip = false;
+                    if (allowSpare && DebugSpareNext && !spareOffered)
+                    {   // tests: hurt the priest into withdrawing, then let them go
+                        DebugSpareNext = false; DebugLetGo = true;
+                        boss.Health.Damage(Mathf.Max(0f, boss.Health.Current - boss.Health.MaxHealth * Constants.PriestWithdrawAt * 0.8f));
+                    }
+                    else { boss.Health.Damage(1e6f); break; }
+                }
+                if (WithdrawLeft <= 0f) Objective = $"{p.Name}, {p.Post}";
+                if (allowSpare && !spareOffered && boss.Health.Current <= boss.Health.MaxHealth * Constants.PriestWithdrawAt)
+                {   // v9 M1 (Oriid 12/02): no spare prompt. A hurt priest breaks off and withdraws; the choice is the pursuit.
+                    spareOffered = true; Withdrawals++;
+                    WithdrawLeft = Constants.PriestWithdrawWindow;
+                    Ui.Subtitle(StoryDraft.Get("3.priest_withdraws").Body.Replace("{name}", p.Name));
+                    Remiris.Audio.AudioHooks.Play("boss_phase");
+                }
+                if (WithdrawLeft > 0f)
+                {
+                    WithdrawLeft -= (float)GetProcessDeltaTime();
+                    var m = Morale.Of(boss); m.Fleeing = true; m.BrokenLeft = Mathf.Max(m.BrokenLeft, 1f);
+                    Objective = $"{p.Name} is withdrawing. Run them down, or let them go ({Mathf.CeilToInt(WithdrawLeft)})";
+                    if (WithdrawLeft <= 0f || DebugLetGo)
+                    {
+                        DebugLetGo = false; WithdrawLeft = 0f;
+                        StoryFlags.Set(FlagPriestSpared + id); boss.QueueFree();
+                        await Card(g, "3.priest_spared");
+                        break;
+                    }
                 }
                 await Frame();
             }
-            Fighting = false;
+            Fighting = false; WithdrawLeft = 0f;
             if (_died) { await Retry(g, start); continue; }
             break;
         }
@@ -833,7 +872,7 @@ public partial class Campaign : Node3D
                 }
                 break;
             default:   // priests: a tall hood in a colour of their own
-                string hex = key switch { "veyl" => "#8A8A92", "orrin" => "#4A3A6A", "maud" => "#7A2A2A", "ilse" => "#2A5A4A", "bram" => "#6A5030", _ => "#444" };
+                string hex = key switch { "kessel" => "#6A5030", "varn" => "#8A8A92", "ruhl" => "#4A3A6A", "saur" => "#C9A24A", "ondrak" => "#2A5A4A", "krenn" => "#D8D8E0", _ => "#444" };
                 Add(new CylinderMesh { TopRadius = 0.02f, BottomRadius = 0.2f, Height = 0.55f }, M(hex), new Vector3(0, top + 0.1f, 0.02f));
                 Add(new CylinderMesh { TopRadius = 0.22f, BottomRadius = 0.42f, Height = top * 0.55f }, M(hex), new Vector3(0, top * 0.3f, 0));
                 break;
@@ -858,7 +897,7 @@ public partial class Campaign : Node3D
             _kid?.Cam?.AddTrauma(0.5f);
             if (StoryDraft.HasBark(b.Key)) { var bark = StoryDraft.Bark(b.Key); Ui.Subtitle(want == 1 ? bark.Item1 : bark.Item2); }
             var at = b.Enemy.GlobalPosition;
-            string add = b.Key is "warden" or "veyl" or "maud" ? "thrall" : b.Key == "merrick" ? "beast" : "cultist";
+            string add = b.Key is "warden" or "kessel" or "ondrak" ? "thrall" : b.Key == "merrick" ? "beast" : "cultist";
             for (int i = 0; i < want; i++) Spawn(add, at + new Vector3(i * 2.5f - 1.25f, 0f, 3f));
         }
         Ui.Boss(shown?.Name ?? "", shown == null ? 0f : shown.Enemy.Health.Current / Mathf.Max(1f, shown.Enemy.Health.MaxHealth), shown?.Phase ?? 0);

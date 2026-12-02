@@ -101,8 +101,8 @@ public partial class CoreLoopTest
 
         // ---- story text can be replaced from a file, bad keys are reported, and the export round-trips
         string before = StoryDraft.Get("1.2.intro").Body;
-        var errs = StoryDraft.ApplyOverrides("{ \"cards\": { \"1.2.intro\": { \"body\": \"Luna's line.\" }, \"no.such.key\": { \"body\": \"x\" } }, \"barks\": { \"veyl\": [\"one\", \"two\"], \"orrin\": [\"only one\"] } }", "test");
-        bool replaced = StoryDraft.Get("1.2.intro").Body == "Luna's line." && StoryDraft.Get("1.2.intro").Title == "Threads of Power" && StoryDraft.Bark("veyl").Item2 == "two";
+        var errs = StoryDraft.ApplyOverrides("{ \"cards\": { \"1.2.intro\": { \"body\": \"Luna's line.\" }, \"no.such.key\": { \"body\": \"x\" } }, \"barks\": { \"kessel\": [\"one\", \"two\"], \"varn\": [\"only one\"] } }", "test");
+        bool replaced = StoryDraft.Get("1.2.intro").Body == "Luna's line." && StoryDraft.Get("1.2.intro").Title == "Threads of Power" && StoryDraft.Bark("kessel").Item2 == "two";
         string export = StoryDraft.ExportJson();
         StoryDraft.ClearOverrides();
         var again = StoryDraft.ApplyOverrides(export, "export");

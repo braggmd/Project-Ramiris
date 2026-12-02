@@ -7,7 +7,7 @@ namespace Remiris.Story;
 /// "Yes, marked as drafts" (Claude may draft story and dialogue for Acts 1-5). None of it is canon. Oriid or Luna can
 /// replace any string here without touching the campaign code; the keys are what the code reads.
 /// Built on the LOCKED frame (offload §2, §4, §6): Prologue + five Acts, the five choke points, Cassius Thorne (Archon,
-/// head of six priests), Wade Merrick (leads the Cult's forces, not a priest), the ending matrix, "spared priests die in the
+/// head of the six priests), Wade Merrick (leads the Cult's forces, not a priest), the ending matrix, "spared priests die in the
 /// Act 4 seal-break", Beast Tribes as corpse-puppets, Q01 "The Morning After".
 /// Writing rule kept (Oriid 11/19): no "X, not Y" lines, no tidy closers, no stock triads; concrete actions.
 /// </summary>
@@ -15,26 +15,40 @@ public static class StoryDraft
 {
     public const string Tag = "[DRAFT - Claude]";
 
-    /// <summary>The six Cult priests. Cassius Thorne is canon; the other five names and their posts are DRAFT.</summary>
+    /// <summary>The Cult's seven leaders: Cassius Thorne (canon) and six priests, each a virtue turned inward
+    /// (Oriid 12/02, see the vault note Team/Claude/Cult_enemy_bible_v1_OPTION.md). The first five priest names are
+    /// Luna's Set A options, the sixth and all titles are DRAFT. Wade Merrick is not a priest and is not in this list.</summary>
     public static readonly (string Id, string Name, string Post, bool Canon)[] Priests =
     {
-        ("cassius", "Cassius Thorne", "Archon, head of the six", true),
-        ("veyl", "Mother Ansel Veyl", "keeper of the Crane Line cells", false),
-        ("orrin", "Orrin Hask", "the Dustveil confessor", false),
-        ("maud", "Sister Maud Callow", "who writes the Thrall rites", false),
-        ("ilse", "Ilse Varga", "the Terrace whisperer", false),
-        ("bram", "Bram Ostrow", "the Warrenrow digger", false),
+        ("cassius", "Cassius Thorne", "the Archon", true),
+        ("kessel", "Radomir Kessel", "the Shepherd, keeper of the Thrall pens", false),
+        ("varn", "Ysolde Varn", "the Almoner of the relief halls", false),
+        ("ruhl", "Konstantin Ruhl", "the Reader of stolen Grammar", false),
+        ("saur", "Mathilde Saur", "the Chandler, who rations the lamps", false),
+        ("ondrak", "Baltasar Ondrák", "the Mender of the Warrenrow digs", false),
+        ("krenn", "Ottilie Krenn", "the Vestal of the cloisters", false),
     };
 
-    /// <summary>[DRAFT - Claude] Which power each priest casts in a fight. Phase 2 is used once the priest is badly hurt.
+    /// <summary>Ids used before v9 M1, mapped to the priest who took over that slot. Old saves keep their progress.</summary>
+    public static readonly System.Collections.Generic.Dictionary<string, string> OldPriestIds = new()
+    {
+        ["veyl"] = "kessel",
+        ["orrin"] = "varn",
+        ["maud"] = "ondrak",
+        ["ilse"] = "saur",
+        ["bram"] = "ruhl",
+    };
+
+    /// <summary>[DRAFT - Claude] Which power each priest casts in a fight. The second is used once the priest is badly hurt.
     /// Nothing in the vault fixes these yet; swap freely.</summary>
     public static readonly System.Collections.Generic.Dictionary<string, (Remiris.Shared.Polarity First, Remiris.Shared.Polarity Hurt)> PriestPowers = new()
     {
-        ["veyl"] = (Remiris.Shared.Polarity.Thermal, Remiris.Shared.Polarity.Thermal),             // the jars on the Crane Line smell of the Festival fire
-        ["orrin"] = (Remiris.Shared.Polarity.Resonant, Remiris.Shared.Polarity.Resonant),          // the confessor's voice carries
-        ["maud"] = (Remiris.Shared.Polarity.Aqua, Remiris.Shared.Polarity.Kinetic),                // tends her Thralls, turns cold when cornered
-        ["ilse"] = (Remiris.Shared.Polarity.Luminous, Remiris.Shared.Polarity.Luminous),           // the whisperer blinds
-        ["bram"] = (Remiris.Shared.Polarity.Kinetic, Remiris.Shared.Polarity.Kinetic),             // the digger, cold stone
+        ["kessel"] = (Remiris.Shared.Polarity.Gravitational, Remiris.Shared.Polarity.Gravitational), // the crook that binds
+        ["varn"] = (Remiris.Shared.Polarity.Aqua, Remiris.Shared.Polarity.Thermal),                   // tends her ranks, then spends herself
+        ["ruhl"] = (Remiris.Shared.Polarity.Electrostatic, Remiris.Shared.Polarity.Resonant),         // stolen clauses
+        ["saur"] = (Remiris.Shared.Polarity.Luminous, Remiris.Shared.Polarity.Luminous),              // the lamps answer to her
+        ["ondrak"] = (Remiris.Shared.Polarity.Resonant, Remiris.Shared.Polarity.Aqua),                // the digs, then mending his own
+        ["krenn"] = (Remiris.Shared.Polarity.Kinetic, Remiris.Shared.Polarity.Kinetic),               // coldness
         ["cassius"] = (Remiris.Shared.Polarity.Electrostatic, Remiris.Shared.Polarity.Gravitational), // Draw arrives at the fall
     };
 
@@ -69,23 +83,25 @@ public static class StoryDraft
         ["1.3.done"] = new("The Second Cascade", "By morning the city counts its dead. Your name is on a Guard list now, on a Vein Court ledger, and on a Cult wall in red chalk."),
 
         // ---------------------------------------------------------------- Act 2: Pressure
-        ["2.1.intro"] = new("Smoke on the Crane Line", "Dockhands say a woman in grey has been paying children to carry sealed jars down to the crane cells. The jars smell of the Festival."),
-        ["2.1.objective"] = new("Smoke on the Crane Line", "Find Mother Ansel Veyl at the Veinworks gate and stop her."),
-        ["2.1.priest_down"] = new("Smoke on the Crane Line", "Veyl laughs while she bleeds. \"The Archon has five of us left to spend. Count them.\" Her ledger lists jars delivered to every cell."),
+        ["2.1.intro"] = new("Pens on the Crane Line", "Dockhands say a soft-spoken man has been walking animals down to the crane cells at night. He talks to them the whole way. None come back up."),
+        ["2.1.objective"] = new("Pens on the Crane Line", "Find Radomir Kessel at the Veinworks gate and stop him."),
+        ["2.1.priest_down"] = new("Pens on the Crane Line", "Kessel sits down among the empty pens. \"I only ever served them.\" His tally sheets list a pen under every cell in the city."),
         ["2.2.intro"] = new("The Assault", "The Beast Tribes come over the Citadel wall at dusk, stitched together from Festival dead. Wade Merrick's banner flies behind them. They want the Spine gate."),
         ["2.2.objective"] = new("The Assault", "Hold the Citadel gate. Don't let the beasts break it."),
         ["2.2.done"] = new("The Assault", "The gate holds. Merrick pulls back without losing a single cultist; he only spent the dead. The Guard calls it a victory anyway."),
         ["2.2.fail"] = new("The Gate Falls", "The beasts reach the gate and it splits. You fall back to the Spine stair and try again."),
 
         // ---------------------------------------------------------------- Act 3: Open Board
-        ["3.intro"] = new("The Open Board", "The cells are open again. Veyl's ledger names four more priests. Old Guard maps mark seven sealed doors under the city: the King's Trials. Fragments of something older glow in the gutters when you hold the Remiris. Take them in any order. When you are ready, ring the Citadel bell and the Cult will move."),
+        ["3.intro"] = new("The Open Board", "The cells are open again. Kessel's tally sheets name five more priests. Old Guard maps mark seven sealed doors under the city: the King's Trials. Fragments of something older glow in the gutters when you hold the Remiris. Take them in any order. When you are ready, ring the Citadel bell and the Cult will move."),
         ["3.board"] = new("The Open Board", "Hunt the priests (red lights), run the King's Trials (gold lights), collect Field Grammar fragments (blue sparks). Ring the Citadel bell to start Act 4."),
-        ["3.priest.orrin"] = new("Orrin Hask", "Orrin Hask hears confessions in a Dustveil cistern and sells them to the Archon. He brought guards."),
-        ["3.priest.maud"] = new("Maud Callow", "Sister Maud Callow writes the rites that wake Thralls. Her pages are still wet. Her Thralls are already awake."),
-        ["3.priest.ilse"] = new("Ilse Varga", "Ilse Varga has a seat at three noble tables on the Terraces. Tonight she meets her cultists in the open."),
-        ["3.priest.bram"] = new("Bram Ostrow", "Bram Ostrow has been digging under Warrenrow toward the core. His diggers carry blades."),
+        ["3.priest.varn"] = new("Ysolde Varn", "Ysolde Varn runs the relief hall under Dustveil. She remembers every name she has fed. Her ledger says what each of them owes the rite."),
+        ["3.priest.ondrak"] = new("Baltasar Ondrák", "Baltasar Ondrák keeps a ward under the Warrenrow digs. He calls what he does there mending. The beds are full."),
+        ["3.priest.saur"] = new("Mathilde Saur", "Mathilde Saur keeps the lamp accounts for the Crown terraces. One street goes dark each night, by her hand."),
+        ["3.priest.ruhl"] = new("Konstantin Ruhl", "Konstantin Ruhl reads stolen Grammar aloud on the Processional and writes down what answers."),
+        ["3.priest.krenn"] = new("Ottilie Krenn", "Ottilie Krenn decides who among the Cult is clean. Tonight she is reading names by the Veinworks gate."),
         ["3.priest_down"] = new("Priest Down", "Another face on the Cult wall gets a line through it."),
-        ["3.priest_spared"] = new("Priest Spared", "You let the priest crawl away. The Archon will find a use for that one."),
+        ["3.priest_withdraws"] = new("Withdrawing", "{name} breaks off and runs for the cells."),
+        ["3.priest_spared"] = new("Priest Gone", "You let the priest go. The Archon will find a use for that one."),
         ["3.trial"] = new("King's Trial", "The door opens onto a drop and a line of old stones hanging in the air. Touch every gold ring and reach the crown before the light dies. Fall and you start again from the last ring."),
         ["3.trial_done"] = new("King's Trial", "A crown mark burns into the stone behind you. One more seal on the old King's record."),
         ["3.trial_fail"] = new("King's Trial", "The light dies. The door stays shut until you try again."),
@@ -117,12 +133,13 @@ public static class StoryDraft
     public static readonly Dictionary<string, (string, string)> Barks = new()
     {
         ["warden"] = ("The Warden plants its spear and howls. The pack answers.", "The Warden drops to all fours and charges."),
-        ["veyl"] = ("Veyl: \"Carry the jars, children. Carry them.\"", "Veyl smashes a jar at her feet. Thralls crawl out of the smoke."),
-        ["orrin"] = ("Orrin: \"I know what you told the Guard. Every word.\"", "Orrin: \"Confess, then. Out loud.\""),
-        ["maud"] = ("Maud tears a page from her book. Two Thralls wake.", "Maud: \"The rite is finished. You are only late.\""),
-        ["ilse"] = ("Ilse: \"Three houses owe me. Guards!\"", "Ilse throws her rings aside and draws a knife."),
-        ["bram"] = ("Bram: \"Dig! Dig faster!\"", "Bram swings his pick at the floor. The ground shakes."),
-        ["merrick"] = ("Merrick: \"Hold the line. Spend the dead first.\"", "Merrick tosses his helmet away and comes for you himself."),
+        ["kessel"] = ("Kessel whistles twice. The pens answer.", "Kessel: \"Go on, then. I only hold the gate.\""),
+        ["varn"] = ("Varn: \"I fed you once. You sat at that table.\"", "Varn pulls the ledger to her chest and steps into the fire."),
+        ["ruhl"] = ("Ruhl turns a page and reads your own cast back at you.", "Ruhl: \"Cited. Read it again.\""),
+        ["saur"] = ("Saur: \"The city cannot afford you.\" Half the lamps go out.", "Saur snuffs the last lamp with her fingers."),
+        ["ondrak"] = ("Ondrák: \"Hold still. This will help.\"", "Ondrák opens the ward doors. The beds empty."),
+        ["krenn"] = ("Krenn says nothing. The ring of cultists steps in.", "Krenn: \"Unclean.\""),
+        ["merrick"] = ("Merrick raises a fist. The line closes up.", "Merrick tosses his helmet away and comes for you himself."),
         ["cassius"] = ("Cassius: \"It is listening now. Can you feel it?\"", "Cassius bares the scars on his neck. The moon light bends toward him."),
     };
 
@@ -137,7 +154,7 @@ public static class StoryDraft
     static void Ensure() { if (!_overridesLoaded) LoadOverrides(); }
 
     /// <summary>Read both override files (the shipped one, then the player's own, which wins). Returns problems in plain words.
-    /// File shape: { "cards": { "1.2.intro": { "title": "...", "body": "..." } }, "barks": { "veyl": ["phase 2", "phase 3"] } }.</summary>
+    /// File shape: { "cards": { "1.2.intro": { "title": "...", "body": "..." } }, "barks": { "kessel": ["phase 2", "phase 3"] } }.</summary>
     public static List<string> LoadOverrides()
     {
         _overridesLoaded = true;

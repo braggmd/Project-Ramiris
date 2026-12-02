@@ -4,7 +4,7 @@
   // (or F2 > "Export story text"). Check your edits with:  bash scripts/dev/check.sh data
   //
   // "cards": { "1.2.intro": { "title": "Threads of Power", "body": "Your words here." } },
-  // "barks": { "veyl": ["phase 2 line", "phase 3 line"] }
+  // "barks": { "kessel": ["phase 2 line", "phase 3 line"] }
   "cards": {},
   "barks": {}
 }

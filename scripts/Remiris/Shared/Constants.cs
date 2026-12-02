@@ -890,4 +890,8 @@ public static class Constants
     public const float FoeWetTime = 8f;                // PROTOTYPE [GUESS]
     public const float FoeAquaHealShare = 0.12f;       // PROTOTYPE [GUESS]: share of max health an Aqua cast gives back to each ally
     public const float FoeAdeptStrength = 0.6f;        // PROTOTYPE [GUESS]: a rank-and-file caster next to a priest
+
+    // ---- v9 M1 ----
+    public const float PriestWithdrawAt = 0.25f;       // PROTOTYPE [GUESS]: health share at which a priest breaks off
+    public const float PriestWithdrawWindow = 12f;     // PROTOTYPE [GUESS]: seconds to run a withdrawing priest down
 }
