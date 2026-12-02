@@ -16,6 +16,8 @@ FIXES = [
     ("She comes back an hour later, soaked, with the Shard", "She comes back an hour later, soaked through and holding the Shard"),
     ("as through any labyrinth gate, not knowing it leads", "as through any labyrinth gate. Nothing tells them it leads"),
     ("Inside. Inside, now, and bar the door.", "Inside. Get inside and bar the door."),
+    # coordinator ruling 12/02: Cassius has dark hair, as on the art model sheets
+    ('"hair": "#C8C8C8"', '"hair": "#2A2522"'),  # every silver-haired cutscene actor today is Cassius
     ("Hundreds of people in fine clothes, laughing, shaking hands.", "Hundreds of people in fine clothes laugh and shake hands."),
     ("from a child, gently, and says it", "from a child, gently. Then it says it"),
     ("It just stops, everywhere, at once, the way a song stops.", "It just stops everywhere at once, the way a song stops."),

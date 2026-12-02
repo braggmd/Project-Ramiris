@@ -25,6 +25,21 @@ public sealed class BossData
     /// <summary>body "none": a Keeper met as a puzzle or a talk; nothing to fight.</summary>
     public bool NoFight => Body == "none";
     public readonly List<string> OnWin = new();
+    /// <summary>Marks paid on the win (systems economy), and extra health for each priest already down (the Almoner hunt).</summary>
+    public int RewardMarks;
+    public float HealthPerPriestDown;
+
+    /// <summary>v9 boss fights v1 (systems thread "fight" block, vault Claude/systems/Boss_fights_v1_OPTION.md). DRAFT.</summary>
+    public sealed record Move(string Id, string Name, string Kind, float Windup, float Active, float Recover, float Damage, float Range,
+        float Cooldown, int FromStage, bool Unblockable, string Sight, string Sound, string Defend);
+    public sealed record Phase(int Stage, string Trigger, string Ward, string AddMove, string Bark);
+    public readonly List<Move> Moves = new();
+    public readonly List<Phase> Phases = new();
+    public readonly List<(string Id, int Count)> Hooks = new();
+    public string ArenaScene = "";
+    public int MaxStage => Phases.Count == 0 ? 0 : Phases.Max(x => x.Stage);
+    /// <summary>The moves open at a stage: every move whose fromStage has been reached.</summary>
+    public IEnumerable<Move> MovesAt(int stage) => Moves.Where(m => m.FromStage <= stage);
 
     public static IEnumerable<string> Ids()
     {
@@ -73,9 +88,42 @@ public sealed class BossData
                     if (a.TryGetProperty("piece", out var pc) && pc.GetString() == "brazier" && a.TryGetProperty("count", out var n)) b.Braziers = n.GetInt32();
             if (r.TryGetProperty("onWin", out var win) && win.ValueKind == JsonValueKind.Array)
                 foreach (var w in win.EnumerateArray()) if (w.ValueKind == JsonValueKind.String) b.OnWin.Add(w.GetString());
+            b.RewardMarks = (int)F("rewardMarks", 0f); b.HealthPerPriestDown = F("healthPerPriestDown", 0f);
+            if (r.TryGetProperty("fight", out var fight) && fight.ValueKind == JsonValueKind.Object) ParseFight(b, fight, errors);
         }
         catch (JsonException ex) { errors.Add($"boss {id}: {ex.Message}"); return null; }
         return b;
+    }
+
+    static void ParseFight(BossData b, JsonElement f, List<string> errors)
+    {
+        static string S(JsonElement e, string k) => e.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : "";
+        static float F(JsonElement e, string k, float d = 0f) => e.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetSingle() : d;
+        if (f.TryGetProperty("arena", out var arena) && arena.ValueKind == JsonValueKind.Object) b.ArenaScene = S(arena, "scene");
+        if (f.TryGetProperty("hooks", out var hooks) && hooks.ValueKind == JsonValueKind.Array)
+            foreach (var h in hooks.EnumerateArray()) b.Hooks.Add((S(h, "id"), (int)F(h, "count", 1f)));
+        if (f.TryGetProperty("moves", out var moves) && moves.ValueKind == JsonValueKind.Array)
+            foreach (var m in moves.EnumerateArray())
+            {
+                var tell = m.TryGetProperty("tell", out var t) && t.ValueKind == JsonValueKind.Object ? t : default;
+                var mv = new Move(S(m, "id"), S(m, "name"), S(m, "kind"), F(m, "windup"), F(m, "active"), F(m, "recover"), F(m, "damage"),
+                    F(m, "range"), F(m, "cooldown"), (int)F(m, "fromStage"), m.TryGetProperty("unblockable", out var ub) && ub.ValueKind == JsonValueKind.True,
+                    tell.ValueKind == JsonValueKind.Object ? S(tell, "sight") : "", tell.ValueKind == JsonValueKind.Object ? S(tell, "sound") : "", S(m, "defend"));
+                if (mv.Id.Length == 0) { errors.Add($"boss {b.Id}: a fight move has no id"); continue; }
+                if (b.Moves.Any(x => x.Id == mv.Id)) errors.Add($"boss {b.Id}: fight move {mv.Id} is listed twice");
+                if (mv.Damage > 0f && mv.Windup <= 0f) errors.Add($"boss {b.Id}: fight move {mv.Id} needs a windup above 0, so the player sees it coming");
+                if (mv.Damage > 0f && mv.Sight.Length == 0 && mv.Sound.Length == 0) errors.Add($"boss {b.Id}: fight move {mv.Id} does damage with no tell");
+                b.Moves.Add(mv);
+            }
+        if (f.TryGetProperty("phases", out var phases) && phases.ValueKind == JsonValueKind.Array)
+            foreach (var ph in phases.EnumerateArray())
+            {
+                // tier 2 and 3 phases of the Celestial use a "tier" field and their own numbering; only the first tier drives stages here
+                if (ph.TryGetProperty("tier", out var tier) && tier.ValueKind == JsonValueKind.Number && tier.GetInt32() > 1) continue;
+                var p = new Phase((int)F(ph, "stage"), S(ph, "trigger"), S(ph, "ward"), S(ph, "addMove"), S(ph, "bark"));
+                if (p.AddMove.Length > 0 && b.Moves.All(x => x.Id != p.AddMove)) errors.Add($"boss {b.Id}: phase {p.Stage} adds move {p.AddMove}, which is not a fight move");
+                b.Phases.Add(p);
+            }
     }
 }
 
@@ -122,6 +170,9 @@ public partial class BossRunner : Node
     public EnemyAI Body { get; private set; }
     public EnemyWard Ward { get; private set; }
     public readonly List<Brazier> Braziers = new();
+    public BossMoves Moves { get; private set; }
+    /// <summary>Health set on the body: file health times the difficulty row, plus any per-priest growth.</summary>
+    public float HealthSet { get; private set; }
     public int Lit => Braziers.Count(b => IsInstanceValid(b) && b.Lit);
     public int Relights { get; private set; }
     int _reformsSeen;
@@ -130,11 +181,12 @@ public partial class BossRunner : Node
     {
         var r = new BossRunner { Name = "BossRunner", Data = data, Body = body };
         body.AddChild(r);
+        r.HealthSet = data.Health * Remiris.Systems.DifficultyRows.FoeHealthMult() + data.HealthPerPriestDown * Campaign.PriestsDown();
         Callable.From(() =>
         {
             if (!IsInstanceValid(body)) return;
-            body.Health.MaxHealth = data.Health;
-            body.Health.Heal(data.Health);
+            body.Health.MaxHealth = r.HealthSet;
+            body.Health.Heal(r.HealthSet);
         }).CallDeferred();
         Polarity? startWard = data.StartWard;
         if (data.StartPerBuild) startWard = EnemyWard.Adapt(Polarity.Thermal, null, EnemyWard.Favoured(), holds);
@@ -154,6 +206,7 @@ public partial class BossRunner : Node
             float a = Mathf.Tau * i / data.Braziers;
             r.Braziers.Add(Brazier.Make(root, body.GlobalPosition + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * Constants.BrazierRing, p));
         }
+        if (data.Moves.Count > 0) r.Moves = BossMoves.Attach(body, data, r.Ward, p);
         return r;
     }
 
@@ -172,6 +225,126 @@ public partial class BossRunner : Node
     public override void _ExitTree()
     {
         foreach (var b in Braziers) if (IsInstanceValid(b)) b.QueueFree();
-        if (Body != null && Body.Health != null && Body.Health.IsDead) foreach (var f in Data.OnWin) Remiris.Core.StoryFlags.Set(f);
+        if (Body != null && Body.Health != null && Body.Health.IsDead)
+        {
+            foreach (var f in Data.OnWin) Remiris.Core.StoryFlags.Set(f);
+            if (Data.RewardMarks > 0) Remiris.Systems.Purse.Earn(Data.RewardMarks, "boss " + Data.Id);
+        }
     }
+}
+
+/// <summary>v9 boss fights v1: plays the fight block's moves on top of the body's own melee. The stage is the number of
+/// ward breaks so far (phases follow the ward, never a health bar). While idle it picks the newest open move that is off
+/// cooldown and in range: the body stops, the tell shows (white for unblockable), the hit lands in range, then it
+/// recovers. A blockable hit goes through the player's dodge, parry and guard; an unblockable one only misses on a dodge
+/// or out of range. Damage follows DifficultyRows. DRAFT numbers from the boss files.</summary>
+public partial class BossMoves : Node
+{
+    public enum Step { Idle, Windup, Active, Recover }
+    public BossData Data { get; private set; }
+    public EnemyAI Body { get; private set; }
+    public EnemyWard Ward { get; private set; }
+    public int Stage { get; private set; }
+    public int Breaks { get; private set; }
+    public Step Now { get; private set; } = Step.Idle;
+    public BossData.Move Current { get; private set; }
+    public string LastTell { get; private set; } = "";
+    public string LastBark { get; private set; } = "";
+    public int Started { get; private set; }
+    public int Landed { get; private set; }
+    public int Missed { get; private set; }
+    public readonly Dictionary<string, int> Used = new();
+    public event System.Action<int> StageChanged;
+    PlayerController _p;
+    float _t;
+    readonly Dictionary<string, float> _cool = new();
+    bool _wardWasUp;
+
+    public static BossMoves Attach(EnemyAI body, BossData data, EnemyWard ward, PlayerController p)
+    {
+        var m = new BossMoves { Name = "BossMoves", Data = data, Body = body, Ward = ward, _p = p };
+        m._wardWasUp = ward != null && ward.Up;
+        body.AddChild(m);
+        m.EnterStage(0);
+        return m;
+    }
+
+    void EnterStage(int s)
+    {
+        Stage = s;
+        var ph = Data.Phases.FirstOrDefault(x => x.Stage == s);
+        if (ph != null && ph.Bark.Length > 0) LastBark = ph.Bark;
+        StageChanged?.Invoke(s);
+    }
+
+    public override void _PhysicsProcess(double delta) => Tick((float)delta);
+
+    public void Tick(float d)
+    {
+        if (Body == null || !IsInstanceValid(Body) || Body.Health == null || Body.Health.IsDead) return;
+        if (Ward != null)
+        {
+            bool up = Ward.Up;
+            if (_wardWasUp && !up) { Breaks++; int next = System.Math.Min(Breaks, Data.MaxStage); if (next != Stage) EnterStage(next); }
+            _wardWasUp = up;
+        }
+        foreach (var k in _cool.Keys.ToList()) _cool[k] = Mathf.Max(0f, _cool[k] - d);
+        if (_p == null || !IsInstanceValid(_p)) return;
+        float dist = Body.GlobalPosition.DistanceTo(_p.GlobalPosition);
+        switch (Now)
+        {
+            case Step.Idle:
+                var pick = Data.MovesAt(Stage).Where(m => m.Kind != "reposition" && (!_cool.TryGetValue(m.Id, out var c) || c <= 0f) && dist <= Mathf.Max(m.Range, Constants.BossMoveMinRange))
+                    .OrderByDescending(m => m.FromStage).FirstOrDefault();
+                if (pick == null) return;
+                Current = pick; Now = Step.Windup; _t = pick.Windup; Started++;
+                Used[pick.Id] = Used.TryGetValue(pick.Id, out var n) ? n + 1 : 1;
+                Body.Freeze_(true);
+                LastTell = pick.Sight.Length > 0 ? pick.Sight : pick.Sound;
+                ShowTell(pick);
+                break;
+            case Step.Windup:
+                _t -= d;
+                if (_t <= 0f) { Now = Step.Active; _t = Current.Active; Land(dist); }
+                break;
+            case Step.Active:
+                _t -= d;
+                if (_t <= 0f) { Now = Step.Recover; _t = Current.Recover; }
+                break;
+            case Step.Recover:
+                _t -= d;
+                if (_t <= 0f) { _cool[Current.Id] = Current.Cooldown; Now = Step.Idle; Current = null; Body.Freeze_(false); }
+                break;
+        }
+    }
+
+    void Land(float dist)
+    {
+        if (Current.Damage <= 0f) return;
+        if (dist > Mathf.Max(Current.Range, Constants.BossMoveMinRange)) { Missed++; return; }
+        float dmg = Current.Damage * Remiris.Systems.DifficultyRows.FoeDamageMult(!_p.ChildMode);
+        var to = _p.GlobalPosition - Body.GlobalPosition; to.Y = 0f;
+        var knock = (to.LengthSquared() > 0.01f ? to.Normalized() : Vector3.Forward) * Constants.BossMoveKnockback + Vector3.Up * Constants.BossMoveLift;
+        if (Current.Unblockable)
+        {
+            if (_p.Invulnerable) { Missed++; return; }
+            _p.Health.Damage(dmg, Body);
+            _p.Stagger(Constants.BossUnblockableStagger, knock);
+        }
+        else _p.TakeHit(dmg, knock, Body);
+        Landed++;
+    }
+
+    void ShowTell(BossData.Move m)
+    {
+        if (!Body.IsInsideTree()) return;
+        var world = Body.GetTree().CurrentScene ?? Body.GetParent();
+        var col = m.Unblockable ? Colors.White : new Color(1f, 0.75f, 0.35f);
+        if (m.Sight.Length > 0) Remiris.Feedback.DamageNumber.SpawnText(world, Body.GlobalPosition + Vector3.Up * 3f, m.Name, col);
+        Remiris.Audio.AudioHooks.Play(m.Unblockable ? "sting_chase" : "enemy_tell");
+    }
+
+    public void ForceStage(int s) => EnterStage(System.Math.Clamp(s, 0, Data.MaxStage));
+    public override void _ExitTree() { if (Body != null && IsInstanceValid(Body)) Body.Freeze_(false); }
+    public string OverlayText() => $"boss moves: stage {Stage} breaks {Breaks} {Now} {Current?.Id} started {Started} landed {Landed} missed {Missed}";
 }

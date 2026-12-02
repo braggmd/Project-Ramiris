@@ -595,6 +595,46 @@ public partial class CoreLoopTest
             "m1 keeper from a boss file: the Cinder Warden loads with its health, tier 3 frost ward and six braziers; lit braziers mend the ward and dark ones do nothing; with only Pyre held the ward comes back as one only the blade or a clean parry opens and one brazier relights; a celestial final ward takes Dawnlight alone; a bad file is reported",
             $"up={keeperUp} errs=[{string.Join("; ", bossErrs)}] mends={mends} starved={starved} first={firstBreak} drinks={drinks} (power {kw.Power}, bladeOnly {kw.BladeOnlyNow}, relit {keeperRun.Relights}, lit {keeperRun.Lit}) fireFails={fireFails} parry={parryOpens} celestial={celestial} tidy={tidy} badFileErrors={badBoss.Count}", "m1");
 
+        // boss fight blocks (systems Boss fights v1): moves open by ward breaks, each with a tell, a hit in range and a cooldown
+        var lineErrs = new List<string>();
+        var linesman = BossData.Load("keeper_linesman", lineErrs);
+        var badFight = new List<string>();
+        BossData.Parse("y", "{\"id\":\"y\",\"name\":\"Y\",\"body\":\"none\",\"tier\":0,\"fight\":{\"moves\":[{\"id\":\"a\",\"windup\":0,\"damage\":5}],\"phases\":[{\"stage\":0,\"addMove\":\"zz\"}]}}", badFight);
+        bool fightData = lineErrs.Count == 0 && linesman.Moves.Count >= 4 && linesman.MaxStage >= 3 && linesman.MovesAt(0).Count() == 1
+            && linesman.Moves.Any(m => m.Unblockable) && badFight.Count >= 3;
+        EnemyWard.Holds = _ => true;
+        var lineBody = EnemyAI.Spawn(_main, linesman.Body, P.GlobalPosition + new Vector3(3f, 0.02f, 0f), 0f);
+        await Frames(3);
+        lineBody.Freeze_(true);
+        var lineRun = BossRunner.Attach(lineBody, linesman, P, _ => true);
+        await Frames(2);
+        var bm = lineRun.Moves;
+        bm.SetPhysicsProcess(false);
+        float hpBefore = P.Health.Current;
+        bm.Tick(0.01f);
+        bool winds = bm != null && bm.Stage == 0 && bm.Now == BossMoves.Step.Windup && bm.Current?.Id == "line_whip" && bm.LastTell.Length > 0;
+        bm.Tick(bm.Current.Windup + 0.01f);
+        bool lands = bm.Now == BossMoves.Step.Active && bm.Landed == 1 && (P.Health.Current < hpBefore || P.Parries > 0 || P.DodgedHits > 0);
+        bm.Tick(5f); bm.Tick(5f);
+        bm.Tick(0.01f);
+        bool cools = bm.Now == BossMoves.Step.Idle && bm.Started == 1;
+        lineRun.Ward?.Break("test");
+        bm.Tick(0.01f);
+        bool stageUp = bm.Breaks == 1 && bm.Stage == 1;
+        bm.Tick(0.01f);
+        bool newMove = bm.Current?.Id == "arc_jump";
+        bm.Tick(5f); bm.Tick(5f); bm.Tick(5f);
+        bm.ForceStage(linesman.MaxStage);
+        for (int i = 0; i < 40 && !(bm.Current?.Unblockable ?? false); i++) bm.Tick(1f);
+        bool white = bm.Current?.Unblockable ?? false;
+        lineBody.QueueFree();
+        P.Health.Heal(999f);
+        EnemyWard.Holds = _ => true; EnemyWard.Favoured = () => null;
+        await Frames(2);
+        Check(fightData && winds && lands && cools && stageUp && newMove && white,
+            "m1 boss fight blocks: a Keeper's moves load from its boss file and a bad move is reported; at the start only the first move is open; a move winds up with its tell, lands in range and then waits out its cooldown; each ward break opens the next stage and its newer move; the last stage brings the white unblockable move",
+            $"data={fightData} errs=[{string.Join("; ", lineErrs)}] bad={badFight.Count} winds={winds} lands={lands} cools={cools} stage={stageUp} ({bm?.Stage}, breaks {bm?.Breaks}) newMove={newMove} white={white} used=[{string.Join(",", bm?.Used.Select(kv => kv.Key + ":" + kv.Value) ?? new string[0])}]", "m1");
+
         // finishers and ultimates (Oriid's card): the cast after a sync strike is free and bursts; Embodied makes it the ultimate, once
         Remiris.Field.PowerSync.Reset(); Remiris.Field.PowerFinishers.Reset();
         foreach (var en in GetTree().GetNodesInGroup("enemy")) if (en is EnemyAI old) old.QueueFree();
@@ -793,13 +833,16 @@ public partial class CoreLoopTest
         law.Step(0.1f);
         int owedLow = law.FinesOwed;
         bool fined = law.Settled == 1 && law.CellNights == 0 && owedLow > 0 && law.Heat == 0f && law.Level == 0 && Remiris.World.CityClock.Hour >= 11.9f;
+        bool brokeOwes = law.LastPaid == 0;   // an empty purse pays nothing; it all stays owed
+        WorldState.Set(Remiris.Systems.Purse.MoneyKey, 30);
         law.Commit("arson", guardAt); law.Commit("arson", guardAt);
         bool hunted = law.Level == 3;
         law.Step(0.1f);
-        bool cell = law.CellNights == 1 && law.FinesOwed > owedLow && law.Level == 0 && Mathf.IsEqualApprox(Remiris.World.CityClock.Hour, 6f) && law.Last.Contains("cells");
-        Check(!Law.Enabled && lawData && nobody && seenBy && reported && guardSees && heatHolds && heatDrains && fined && hunted && cell,
-            "m1 small law test (off by default): numbers come from data/law; an unseen crime costs nothing; a citizen who sees one needs time to reach a guard, a guard reports at once; heat sets the warrant level; out of the guards' sight it holds, then heatDrains; a guard reaching you fines the low levels and gives a night in the cells at the level the data marks",
-            $"data={lawData} [{string.Join("; ", lawErrs)}] nobody={nobody} seen={seenBy} reported={reported} guardSees={guardSees} holds={heatHolds} heatDrains={heatDrains} fined={fined} (owed {owedLow}) hunted={hunted} cell={cell} (owed {law.FinesOwed}, hour {Remiris.World.CityClock.Hour:0.0}) last=\"{law.Last}\"", "m1");
+        bool purseTaken = law.LastPaid > 0 && Remiris.Systems.Purse.Marks == 30 - law.LastPaid;
+        bool cell = law.CellNights == 1 && law.FinesOwed + law.LastPaid > owedLow && law.Level == 0 && Mathf.IsEqualApprox(Remiris.World.CityClock.Hour, 6f) && law.Last.Contains("cells");
+        Check(!Law.Enabled && lawData && nobody && seenBy && reported && guardSees && heatHolds && heatDrains && fined && hunted && cell && brokeOwes && purseTaken,
+            "m1 small law test (off by default; a guard takes what the purse holds toward the fine): numbers come from data/law; an unseen crime costs nothing; a citizen who sees one needs time to reach a guard, a guard reports at once; heat sets the warrant level; out of the guards' sight it holds, then heatDrains; a guard reaching you fines the low levels and gives a night in the cells at the level the data marks",
+            $"data={lawData} [{string.Join("; ", lawErrs)}] nobody={nobody} seen={seenBy} reported={reported} guardSees={guardSees} holds={heatHolds} heatDrains={heatDrains} fined={fined} (owed {owedLow}) hunted={hunted} cell={cell} (owed {law.FinesOwed}, hour {Remiris.World.CityClock.Hour:0.0}) last=\"{law.Last}\" broke={brokeOwes} purse={purseTaken} (paid {law.LastPaid})", "m1");
         law.QueueFree(); lawRing.QueueFree();
         StoryFlags.Clear(); Remiris.World.CityClock.Reset(); Remiris.World.CityClock.StartOverride = null;
         await Place(lawHome, 0f, 3);

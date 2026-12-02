@@ -80,6 +80,8 @@ public partial class Law : Node
     public int Settled { get; private set; }
     public int CellNights { get; private set; }
     public int FinesOwed => WorldState.GetInt("law.fines_owed");
+    /// <summary>Marks the guard took from the purse at the last settling.</summary>
+    public int LastPaid { get; private set; }
     public string Last { get; private set; } = "";
     public int Pending => _pending.Count;
     public event Action<string> Notice;
@@ -173,6 +175,8 @@ public partial class Law : Node
         if (row == null) return;
         Settled++;
         WorldState.Set("law.fines_owed", FinesOwed + row.Fine);
+        // the guard takes what the purse can cover on the spot; the rest stays owed (systems economy)
+        LastPaid = Remiris.Systems.Purse.PayFines(all: false);
         if (row.CellNight)
         {
             CellNights++;

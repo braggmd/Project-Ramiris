@@ -8,7 +8,7 @@
   "draft": true,
   "anchor": "plaza_center",
   "actors": [
-    { "id": "cassius", "kind": "robed", "label": "", "pos": [0, 1.5, 4.6], "yaw": 180, "height": 1.92, "shirt": "#3A1418", "pants": "#1E0C0E", "hair": "#C8C8C8" },
+    { "id": "cassius", "kind": "robed", "label": "", "pos": [0, 1.5, 4.6], "yaw": 180, "height": 1.92, "shirt": "#3A1418", "pants": "#1E0C0E", "hair": "#2A2522" },
     { "id": "wade", "kind": "human", "pos": [2.6, 0.05, 8.6], "yaw": 180, "height": 1.88, "shirt": "#2A2A30", "pants": "#1C1C20", "hair": "#111111" },
     { "id": "rank_left", "kind": "robed", "pos": [-13, 0.05, 6], "yaw": 250, "count": 8, "step": [0, 0, 1.6] },
     { "id": "rank_right", "kind": "robed", "pos": [13, 0.05, 6], "yaw": 110, "count": 8, "step": [0, 0, 1.6] },

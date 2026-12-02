@@ -907,6 +907,10 @@ public static class Constants
     public const float BrazierReach = 2.0f;              // PROTOTYPE [GUESS] a blade swing this close puts a brazier out
     public const float BrazierRing = 8f;                 // PROTOTYPE [GUESS] metres from the Keeper
     public const float BrazierHealPerSecond = 0.04f;     // PROTOTYPE [GUESS] ward restored per lit brazier per second
+    public const float BossMoveMinRange = 2f;            // PROTOTYPE [GUESS] a fight-block move reaches at least this far
+    public const float BossMoveKnockback = 4f;           // PROTOTYPE [GUESS] push from a fight-block hit
+    public const float BossMoveLift = 2f;                // PROTOTYPE [GUESS] upward part of that push
+    public const float BossUnblockableStagger = 0.3f;    // PROTOTYPE [GUESS] seconds staggered by an unblockable hit
     public const float MusicBeatSeconds = 0.6f;          // PROTOTYPE [GUESS] 100 beats a minute; state changes land on a beat
     public const float MusicDropHold = 4.8f;             // PROTOTYPE [GUESS] about two bars before the music drops one step
     public const float MusicFadeUp = 0.6f;               // PROTOTYPE [GUESS] seconds for a stem to come in
