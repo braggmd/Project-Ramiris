@@ -6,7 +6,7 @@
   "name": "Cassius",
   "kind": "archon",
   "body": "cultist",
-  "health": 3000,
+  "health": 4500,
   "tier": 3,
   "startWard": "per_build",
   "reformMax": 3,

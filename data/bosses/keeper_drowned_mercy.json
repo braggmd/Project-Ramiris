@@ -6,7 +6,7 @@
   "name": "The Drowned Mercy",
   "kind": "keeper",
   "body": "thrall_hulk",
-  "health": 1200,
+  "health": 2000,
   "tier": 3,
   "startWard": "Thermal",
   "reformMax": 3,

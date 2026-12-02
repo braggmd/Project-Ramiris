@@ -113,6 +113,7 @@ public static class PowerSync
         p?.Energy?.Restore(Constants.SyncStrikeRefund + Remiris.Story.Affinity.SyncRefundAdd(pay.Power));
         Remiris.Story.Affinity.NoteSync(pay.Power, p);
         Strikes++; Last = pay.Id; LastBonus = bonus; LastSpread = spread;
+        PowerFinishers.Open(pay.Power, host);
         Counts[pay.Id] = Counts.TryGetValue(pay.Id, out var n) ? n + 1 : 1;
         if (host.Body != null && host.Body.IsInsideTree())
         {

@@ -6,7 +6,7 @@
   "name": "The Bellwright",
   "kind": "keeper",
   "body": "thrall_warden",
-  "health": 1150,
+  "health": 2300,
   "tier": 3,
   "startWard": "Kinetic",
   "reformMax": 3,

@@ -822,6 +822,7 @@ public partial class PolarityCaster
         if (_energy == null) return false;
         if (!Remiris.Story.Labyrinths.Allow(p, out string sealedWhy)) { Say(sealedWhy); OnCastRefused?.Invoke(sealedWhy); return false; }
         float cost = BaseCost(p, Mathf.Clamp(frac, 0f, 1f));
+        if (PowerFinishers.TryFinish(_owner as Remiris.Player.PlayerController, p)) { LastCost = 0f; return true; }   // v9: the cast after a sync strike is the finisher
         if (Remiris.AI.EnemyWard.TakeFreeCast()) { Say("Parry cast: free"); LastCost = 0f; return true; }   // v9 trial: a clean parry pays for the next cast
         if (!_energy.TrySpend(p, cost))
         {

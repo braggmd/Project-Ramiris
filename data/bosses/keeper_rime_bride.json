@@ -6,7 +6,7 @@
   "name": "The Rime Bride",
   "kind": "keeper",
   "body": "thrall_warden",
-  "health": 950,
+  "health": 1600,
   "tier": 3,
   "startWard": "Aqua",
   "reformMax": 3,

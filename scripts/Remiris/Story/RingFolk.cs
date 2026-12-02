@@ -50,12 +50,12 @@ public partial class RingFolk : Node3D
 
     /// <summary>People the street director is steering; their daily walk waits.</summary>
     public readonly HashSet<string> Directed = new();
-    public (Person who, Node3D body)? NearestOut(Vector3 at, float range)
+    public (Person who, Node3D body)? NearestOut(Vector3 at, float range, System.Func<Person, bool> only = null)
     {
         (Person who, Node3D body)? best = null; float bestD = range;
         foreach (var (who, body, _) in _people)
         {
-            if (!body.Visible) continue;
+            if (!body.Visible || (only != null && !only(who))) continue;
             var to = body.GlobalPosition - at; to.Y = 0f;
             if (to.Length() <= bestD) { bestD = to.Length(); best = (who, body); }
         }

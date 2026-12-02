@@ -685,6 +685,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
 
     public override void _PhysicsProcess(double delta)
     {
+        Remiris.Field.PowerFinishers.Tick((float)delta);
         PollManager();
         InputDevice.TickRearm(_joyHeld.Count == 0);
         float d = (float)delta;

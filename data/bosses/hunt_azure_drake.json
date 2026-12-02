@@ -6,7 +6,7 @@
   "name": "The Azure Drake",
   "kind": "hunt",
   "body": "beast",
-  "health": 1800,
+  "health": 2500,
   "tier": 3,
   "startWard": "Aqua",
   "reformMax": 3,

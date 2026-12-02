@@ -563,7 +563,7 @@ public partial class CoreLoopTest
         await Frames(3);
         var kw = keeperRun.Ward;
         bool keeperUp = bossErrs.Count == 0 && kw != null && kw.Up && kw.Power == Polarity.Kinetic && kw.Tier == 3 && kw.ReformMax == 3
-            && Mathf.IsEqualApprox(wardenBody.Health.MaxHealth, 900f) && keeperRun.Braziers.Count == 6 && keeperRun.Lit == 6;
+            && cinder.Health >= 900f && Mathf.IsEqualApprox(wardenBody.Health.MaxHealth, cinder.Health) && keeperRun.Braziers.Count == 6 && keeperRun.Lit == 6;
         // lit braziers mend the ward; putting them out stops it
         kw.Feed(-0.5f);
         float worn = kw.Integrity;
@@ -594,6 +594,107 @@ public partial class CoreLoopTest
         Check(keeperUp && mends && starved && firstBreak && drinks && fireFails && parryOpens && celestial && tidy && badBoss.Count >= 6 && BossData.Ids().Count() >= 2,
             "m1 keeper from a boss file: the Cinder Warden loads with its health, tier 3 frost ward and six braziers; lit braziers mend the ward and dark ones do nothing; with only Pyre held the ward comes back as one only the blade or a clean parry opens and one brazier relights; a celestial final ward takes Dawnlight alone; a bad file is reported",
             $"up={keeperUp} errs=[{string.Join("; ", bossErrs)}] mends={mends} starved={starved} first={firstBreak} drinks={drinks} (power {kw.Power}, bladeOnly {kw.BladeOnlyNow}, relit {keeperRun.Relights}, lit {keeperRun.Lit}) fireFails={fireFails} parry={parryOpens} celestial={celestial} tidy={tidy} badFileErrors={badBoss.Count}", "m1");
+
+        // finishers and ultimates (Oriid's card): the cast after a sync strike is free and bursts; Embodied makes it the ultimate, once
+        Remiris.Field.PowerSync.Reset(); Remiris.Field.PowerFinishers.Reset();
+        foreach (var en in GetTree().GetNodesInGroup("enemy")) if (en is EnemyAI old) old.QueueFree();
+        await Frames(2);
+        var finA = EnemyAI.Spawn(_main, "thrall_warden", P.GlobalPosition + new Vector3(0f, 0.05f, 2.2f), 0f);
+        var finB = EnemyAI.Spawn(_main, "thrall_warden", P.GlobalPosition + new Vector3(2.5f, 0.05f, 3f), 0f);
+        var finFar = EnemyAI.Spawn(_main, "thrall_warden", P.GlobalPosition + new Vector3(7f, 0.05f, 4f), 0f);
+        await Frames(4);
+        foreach (var f in new[] { finA, finB, finFar }) { f.Freeze_(true); f.Health.MaxHealth = 2000f; f.Health.Heal(2000f); }
+        bool finClosed = !Remiris.Field.PowerFinishers.Ready(Polarity.Thermal) && !Remiris.Field.PowerFinishers.TryFinish(P, Polarity.Thermal);
+        finA.Host.Apply(Remiris.World.StatusIds.Burn);
+        string finSync = Remiris.Field.PowerSync.Strike(P, finA, 20f);
+        bool finOpen = finSync == "flare" && Remiris.Field.PowerFinishers.Ready(Polarity.Thermal) && !Remiris.Field.PowerFinishers.Ready(Polarity.Aqua) && !Remiris.Field.PowerFinishers.TryFinish(P, Polarity.Aqua);
+        float aHp = finA.Health.Current, bHp = finB.Health.Current, farHp = finFar.Health.Current;
+        bool finDone = Remiris.Field.PowerFinishers.TryFinish(P, Polarity.Thermal) && Remiris.Field.PowerFinishers.Finished == 1 && Remiris.Field.PowerFinishers.Last == "Cinderburst";
+        bool finHits = aHp - finA.Health.Current >= Constants.FinisherDamage - 0.5f && bHp - finB.Health.Current >= Constants.FinisherDamage * Constants.FinisherSplash - 0.5f
+            && Mathf.IsEqualApprox(finFar.Health.Current, farHp) && finB.Host.Has(Remiris.World.StatusIds.Burn) && !Remiris.Field.PowerFinishers.Ready(Polarity.Thermal);
+        finA.Host.Apply(Remiris.World.StatusIds.Burn);
+        Remiris.Field.PowerSync.Strike(P, finA, 20f);
+        for (int i = 0; i < 40; i++) Remiris.Field.PowerFinishers.Tick(0.1f);
+        bool finLapses = !Remiris.Field.PowerFinishers.Ready(Polarity.Thermal);
+        // Embodied in the same power: the finisher becomes the ultimate, once per Embodiment
+        P.Caster.Select(Polarity.Thermal); P.Energy.Restore(9999f);
+        bool emb = P.ActivateEmbodied();
+        finA.Host.Apply(Remiris.World.StatusIds.Burn);
+        Remiris.Field.PowerSync.Strike(P, finA, 20f);
+        farHp = finFar.Health.Current;
+        bool ultDone = emb && Remiris.Field.PowerFinishers.UltimateReady(P, Polarity.Thermal) && Remiris.Field.PowerFinishers.TryFinish(P, Polarity.Thermal)
+            && Remiris.Field.PowerFinishers.UltimatesUsed == 1 && Remiris.Field.PowerFinishers.Last == "Kiln Heart" && Remiris.Field.PowerFinishers.LastHit == 3 && farHp - finFar.Health.Current >= Constants.UltimateDamage * Constants.FinisherSplash - 0.5f;
+        finA.Host.Apply(Remiris.World.StatusIds.Burn);
+        Remiris.Field.PowerSync.Strike(P, finA, 20f);
+        bool ultOnce = !Remiris.Field.PowerFinishers.UltimateReady(P, Polarity.Thermal) && Remiris.Field.PowerFinishers.TryFinish(P, Polarity.Thermal) && Remiris.Field.PowerFinishers.UltimatesUsed == 1 && Remiris.Field.PowerFinishers.Finished == 2;
+        P.EndEmbodied();
+        Check(finClosed && finOpen && finDone && finHits && finLapses && ultDone && ultOnce && Remiris.Field.PowerFinishers.Finishers.Count == 7 && Remiris.Field.PowerFinishers.Ultimates.Count == 7,
+            "m1 finishers and ultimates: nothing without a sync strike; the strike opens a short window for that power only; the cast inside it bursts on the struck foe, half on foes close by, and leaves the mark; the window lapses; Embodied in that power the same cast is the ultimate, far wider, once per Embodiment; seven of each",
+            $"closed={finClosed} open={finOpen} (sync {finSync}) done={finDone} hits={finHits} lapses={finLapses} emb={emb} ult={ultDone} (last {Remiris.Field.PowerFinishers.Last}, hit {Remiris.Field.PowerFinishers.LastHit}) once={ultOnce}", "m1");
+        foreach (var f in new[] { finA, finB, finFar }) f.QueueFree();
+        Remiris.Field.PowerSync.Reset(); Remiris.Field.PowerFinishers.Reset();
+        await Frames(2);
+
+        // second pass flags and the Best ending rule
+        StoryFlags.Clear();
+        foreach (var labRow in Labyrinths.All) Labyrinths.Clear(labRow.Id);
+        bool firstOnly = !Labyrinths.BestReady && Labyrinths.TrialCount == 0;
+        foreach (var labRow in Labyrinths.All) StoryFlags.Set(Labyrinths.Prefix + labRow.Id + ".trial");
+        bool trialsOnly = !Labyrinths.BestReady && Labyrinths.BestOwnStepsNeeded == 7;
+        StoryFlags.Set(Labyrinths.Prefix + "pyre.own_step"); StoryFlags.Set(Labyrinths.Prefix + "draw.own_step");
+        bool twoSteps = !Labyrinths.BestReady && Labyrinths.OwnStepCount == 2;
+        Labyrinths.BestOwnStepsNeeded = 2;
+        bool oneNumber = Labyrinths.BestReady;
+        Labyrinths.BestOwnStepsNeeded = 7;
+        foreach (var labRow in Labyrinths.All) StoryFlags.Set(Labyrinths.Prefix + labRow.Id + ".own_step");
+        bool allDone = Labyrinths.BestReady;
+        StoryFlags.Clear();
+        Check(firstOnly && trialsOnly && twoSteps && oneNumber && allDone,
+            "m1 Best ending rule: seven first passes are not enough; it needs all seven King's Trials and the own steps, a count read from the labyrinth data file (7 today) so one number changes it",
+            $"first={firstOnly} trials={trialsOnly} two={twoSteps} oneNumber={oneNumber} all={allDone} needed={Labyrinths.BestOwnStepsNeeded}", "m1");
+
+        // small law test: a crime needs a witness, a witness needs time to reach a guard, a guard settles it
+        StoryFlags.Clear();
+        Remiris.World.CityClock.Reset(); Remiris.World.CityClock.StartOverride = 12 * 60;
+        var lawErrs = new List<string>();
+        LawData.Load(lawErrs);
+        var lawCenter = P.GlobalPosition + new Vector3(0f, 0f, 30f);
+        var lawHome = P.GlobalPosition;
+        if (RingFolk.Instance != null) { RingFolk.Instance.QueueFree(); await Frames(2); }
+        var lawRing = RingFolk.Build(_main, lawCenter);
+        await Frames(3);
+        await Place(lawCenter + new Vector3(200f, 0.05f, 0f), 0f, 3);
+        var law = Law.Attach(_main, P);
+        law.SetProcess(false);
+        void LawRun(float seconds) { for (float t = 0f; t < seconds; t += 0.5f) law.Step(0.5f); }
+        var lawGuard = lawRing.NearestOut(lawCenter, 200f, who => who.Role.Contains("Guard"));
+        var lawCitizen = lawRing.NearestOut(lawCenter, 200f, who => !who.Role.Contains("Guard"));
+        var guardAt = lawGuard.Value.body.GlobalPosition; var citizenAt = lawCitizen.Value.body.GlobalPosition;
+        bool lawData = lawErrs.Count == 0 && LawData.CrimeHeat.Count >= 10 && LawData.Levels.Count >= 4 && LawData.For(0f) == null;
+        bool nobody = !law.Commit("theft", lawCenter + new Vector3(500f, 0f, 0f)) && law.Unseen == 1 && law.Heat == 0f && !law.Commit("juggling", citizenAt);
+        bool seenBy = law.Commit("theft", citizenAt) && law.Pending == 1 && law.Heat == 0f && law.Level == 0;
+        LawRun(LawData.ReportSeconds + 0.6f);
+        bool reported = law.Reports == 1 && law.Pending == 0 && law.Heat == LawData.CrimeHeat["theft"] && law.Level == 1 && StreetDirector.Wanted;
+        bool guardSees = law.Commit("assault", guardAt) && law.Reports == 2 && law.Level == 2;
+        float heatHot = law.Heat;
+        LawRun(LawData.For(law.Heat).LoseSeconds - 2f);
+        bool heatHolds = law.Heat == heatHot;
+        LawRun(8f);
+        bool heatDrains = law.Heat < heatHot && law.Heat > 0f;
+        await Place(guardAt + new Vector3(1.2f, 0.05f, 0f), 0f, 3);
+        law.Step(0.1f);
+        int owedLow = law.FinesOwed;
+        bool fined = law.Settled == 1 && law.CellNights == 0 && owedLow > 0 && law.Heat == 0f && law.Level == 0 && Remiris.World.CityClock.Hour >= 11.9f;
+        law.Commit("arson", guardAt); law.Commit("arson", guardAt);
+        bool hunted = law.Level == 3;
+        law.Step(0.1f);
+        bool cell = law.CellNights == 1 && law.FinesOwed > owedLow && law.Level == 0 && Mathf.IsEqualApprox(Remiris.World.CityClock.Hour, 6f) && law.Last.Contains("cells");
+        Check(!Law.Enabled && lawData && nobody && seenBy && reported && guardSees && heatHolds && heatDrains && fined && hunted && cell,
+            "m1 small law test (off by default): numbers come from data/law; an unseen crime costs nothing; a citizen who sees one needs time to reach a guard, a guard reports at once; heat sets the warrant level; out of the guards' sight it holds, then heatDrains; a guard reaching you fines the low levels and gives a night in the cells at the level the data marks",
+            $"data={lawData} [{string.Join("; ", lawErrs)}] nobody={nobody} seen={seenBy} reported={reported} guardSees={guardSees} holds={heatHolds} heatDrains={heatDrains} fined={fined} (owed {owedLow}) hunted={hunted} cell={cell} (owed {law.FinesOwed}, hour {Remiris.World.CityClock.Hour:0.0}) last=\"{law.Last}\"", "m1");
+        law.QueueFree(); lawRing.QueueFree();
+        StoryFlags.Clear(); Remiris.World.CityClock.Reset(); Remiris.World.CityClock.StartOverride = null;
+        await Place(lawHome, 0f, 3);
 
         // adaptive music: calm, caution, combat; quick up on the beat, slow down a step at a time
         bool musFight = false, musHeld = false;

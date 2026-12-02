@@ -163,7 +163,7 @@ public partial class CoreLoopTest
         var far = EnemyAI.Spawn(_main, "cultist", at + new Vector3(30f, 0.05f, 30f), 0f);
         await Frames(4);
         near.Freeze_(true); far.Freeze_(true);
-        PowerSync.Reset();
+        PowerSync.Reset(); PowerFinishers.Reset();
         var results = new List<string>();
         void Clean() { foreach (var e in new[] { foe, near, far }) { e.Host.ClearAll(); e.Health.Heal(999f); } }
         Clean();
@@ -227,7 +227,7 @@ public partial class CoreLoopTest
         for (int i = 0; i < 20 && !PowerSync.Gripped(foe.Host); i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
         bool gripByPull = PowerSync.Gripped(foe.Host);
         if (IsInstanceValid(tug)) tug.QueueFree();
-        PowerSync.Reset();
+        PowerSync.Reset(); PowerFinishers.Reset();
         Check(slamOk && ringOk && gripByPull,
             "powersync Draw and Thrum have sync strikes: a foe in Draw's grip is slammed down, a rattled foe rings and passes the rattle on, and a real pull puts a foe in the grip",
             $"slam={slamOk} ring={ringOk} pull grips={gripByPull}", "powersync");

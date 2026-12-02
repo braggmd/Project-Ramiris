@@ -6,7 +6,7 @@
   "name": "The Mender",
   "kind": "priest",
   "body": "cultist",
-  "health": 1400,
+  "health": 2400,
   "tier": 3,
   "startWard": "Thermal",
   "edgePower": "Aqua",

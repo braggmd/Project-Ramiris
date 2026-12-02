@@ -269,6 +269,7 @@ public partial class Campaign : Node3D
         Remiris.World.SkyDriver.Attach(_root, _kid);
         RingFolk.Build(_root, Center);
         StreetDirector.Attach(_root, _kid, () => Fighting || Talking);
+        if (Law.Enabled && Law.Current == null) Law.Attach(this, _kid).Notice += line => Ui?.Subtitle(line);
         if (Remiris.Audio.MusicDirector.Enabled && Remiris.Audio.MusicDirector.Current == null)
             Remiris.Audio.MusicDirector.Attach(this, _kid, () => Fighting, () => Talking);
         if (!StoryFlags.Has("campaign.board.seen"))
@@ -447,7 +448,7 @@ public partial class Campaign : Node3D
         await Card(g, "5.intro");
         // what the last scenes read: an evil run is more than half of the tagged choices; the best ending needs all seven labyrinths
         if (Heart.Tagged > 0 && Heart.Evil * 2 > Heart.Tagged) StoryFlags.Set("heart.evil_run");
-        if (EndingFor(PriestsDown(), TrialsDone(), GrammarPct()) == "best") StoryFlags.Set("ending.best_ready");
+        if (EndingFor(PriestsDown(), TrialsDone(), GrammarPct()) == "best" && Labyrinths.BestReady) StoryFlags.Set("ending.best_ready");
         await Scene(g, "a5_accounts", HouseholdParent());
         StoryFlags.Set(Labyrinths.Prefix + "tomb_open");
         // story thread, 12/02/2026: Dawnlight opens the moon gate, so the tomb is on the road to the end (Draw stays optional)

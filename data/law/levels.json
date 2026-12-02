@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Crime_and_wanted_numbers_v1_OPTION.md",
+  "levels": [
+    {
+      "level": 1,
+      "name": "Noticed",
+      "heat": 10,
+      "response": "patrol_warns",
+      "loseSeconds": 20,
+      "fine": 25
+    },
+    {
+      "level": 2,
+      "name": "Wanted",
+      "heat": 30,
+      "response": "guards_2_3_nonlethal",
+      "arriveSeconds": 30,
+      "loseSeconds": 45,
+      "fine": 100,
+      "takesHotGoods": true
+    },
+    {
+      "level": 3,
+      "name": "Hunted",
+      "heat": 60,
+      "response": "guards_4_6_sergeant",
+      "arriveSeconds": 20,
+      "loseSeconds": 90,
+      "fine": 300,
+      "cellNight": true
+    },
+    {
+      "level": 4,
+      "name": "Manhunt",
+      "heat": 100,
+      "response": "kings_guard_2x4_officer",
+      "loseSeconds": 180,
+      "mustLeaveDistrict": true,
+      "closesRail": true,
+      "fine": 800,
+      "serviceOrders": 5,
+      "hearing": "council_hall"
+    },
+    {
+      "level": 5,
+      "name": "Bounty",
+      "fromLevel4Hours": 3,
+      "decays": false,
+      "bountyBase": 300,
+      "bountyPerKill": 100,
+      "bountyMax": 2000,
+      "payAt": "gate_ward_office"
+    }
+  ],
+  "heatDecayPerSecondUnseen": 1,
+  "bribe": {
+    "shareOfFine": 0.5,
+    "needsGuardStanding": "wary",
+    "refuseChance": 0.33
+  },
+  "hunters": {
+    "roster": 6,
+    "bands": [
+      [
+        0,
+        600,
+        1
+      ],
+      [
+        600,
+        1200,
+        2
+      ],
+      [
+        1200,
+        null,
+        3
+      ]
+    ],
+    "perDay": 1,
+    "cutPerWin": 0.2
+  },
+  "fastTravelBlockedFrom": 2
+}

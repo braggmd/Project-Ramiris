@@ -6,7 +6,7 @@
   "name": "Thunderhoof",
   "kind": "hunt",
   "body": "beast",
-  "health": 1000,
+  "health": 1800,
   "tier": 2,
   "startWard": "Electrostatic",
   "reformMax": 0,

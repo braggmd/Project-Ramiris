@@ -35,6 +35,37 @@ public static class Labyrinths
     public static Def Of(Polarity p) => All.First(d => d.Power == p);
     public static bool Cleared(string id) => StoryFlags.Has(Prefix + id + ".cleared");
     public static int ClearedCount => All.Count(d => Cleared(d.Id));
+
+    // Second pass (Oriid 12/02: the Best ending needs every labyrinth done on the first pass and the second pass).
+    // labyrinth.<id>.trial = the scored King's Trial; labyrinth.<id>.own_step = the personal step behind the tier 5 gate.
+    public static bool TrialDone(string id) => StoryFlags.Has(Prefix + id + ".trial");
+    public static bool OwnStepDone(string id) => StoryFlags.Has(Prefix + id + ".own_step");
+    public static int TrialCount => All.Count(d => TrialDone(d.Id));
+    public static int OwnStepCount => All.Count(d => OwnStepDone(d.Id));
+    public const string DataPath = "res://data/labyrinths/labyrinths.json";
+    static int? _ownSteps;
+    /// <summary>How many own steps the Best ending asks for. One number, read from endings.best.ownSteps (open card with Oriid: 7 or 2).</summary>
+    public static int BestOwnStepsNeeded
+    {
+        get
+        {
+            if (_ownSteps != null) return _ownSteps.Value;
+            _ownSteps = Remiris.Shared.Constants.BestOwnStepsDefault;
+            try
+            {
+                if (Godot.FileAccess.FileExists(DataPath))
+                {
+                    using var doc = System.Text.Json.JsonDocument.Parse(Godot.FileAccess.GetFileAsString(DataPath));
+                    if (doc.RootElement.TryGetProperty("endings", out var e) && e.TryGetProperty("best", out var b) && b.TryGetProperty("ownSteps", out var n)
+                        && n.ValueKind == System.Text.Json.JsonValueKind.Number) _ownSteps = n.GetInt32();
+                }
+            }
+            catch (System.Text.Json.JsonException) { }
+            return _ownSteps.Value;
+        }
+        set => _ownSteps = value;
+    }
+    public static bool BestReady => ClearedCount == All.Length && TrialCount == All.Length && OwnStepCount >= BestOwnStepsNeeded;
     public static void Clear(string id) { if (All.Any(d => d.Id == id)) StoryFlags.Set(Prefix + id + ".cleared"); }
     /// <summary>A King's Trial course was finished: its labyrinth is cleared.</summary>
     public static void ClearTrial(int trial) { if (trial >= 0 && trial < All.Length) Clear(All[trial].Id); }

@@ -53,6 +53,7 @@ public static class DevTools
             if (a == "--validate-data") _validate = true;
             if (a == "--labyrinth-gating") Labyrinths.Gating = true;
             if (a == "--director") StreetDirector.Enabled = true;
+            if (a == "--law") Law.Enabled = true;
             if (a == "--music") Remiris.Audio.MusicDirector.Enabled = true;
             if (a == "--wards") Remiris.AI.EnemyWard.Enabled = true;
             if (a.StartsWith("--clock=") && float.TryParse(a.Substring(8), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float hr)) Remiris.World.CityClock.StartOverride = (int)(hr * 60f);
@@ -79,6 +80,7 @@ public static class DevTools
         foreach (var id in Cutscene.Ids()) Cutscene.Load(id, errors);
         foreach (var id in Dialogue.Ids()) Dialogue.Load(id, errors);
         foreach (var id in BossData.Ids()) BossData.Load(id, errors);
+        LawData.Load(errors);
         errors.AddRange(StoryDraft.LoadOverrides());
         errors.AddRange(StoryLint.Check());
         return errors;

@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Crime_and_wanted_numbers_v1_OPTION.md",
+  "crimes": [
+    {
+      "id": "trespass",
+      "heat": 5
+    },
+    {
+      "id": "curfew",
+      "heat": 5
+    },
+    {
+      "id": "pickpocket",
+      "heat": 10,
+      "hotDays": 3
+    },
+    {
+      "id": "theft",
+      "heat": 10,
+      "hotDays": 3
+    },
+    {
+      "id": "lockpick",
+      "heat": 10,
+      "hotDays": 3
+    },
+    {
+      "id": "break_prop",
+      "heat": 5
+    },
+    {
+      "id": "break_rebuilt",
+      "heat": 15
+    },
+    {
+      "id": "assault",
+      "heat": 20
+    },
+    {
+      "id": "tavern_brawl",
+      "heat": 5
+    },
+    {
+      "id": "power_on_people",
+      "heat": 20,
+      "crowdNoticesAtOnce": true
+    },
+    {
+      "id": "arson",
+      "heat": 35,
+      "perSpread": 5,
+      "guardSeenMult": 2
+    },
+    {
+      "id": "kill_citizen",
+      "heat": 45,
+      "returnsNextDay": true,
+      "districtHeatBonus": 10,
+      "bonusDays": 3
+    },
+    {
+      "id": "kill_guard",
+      "heat": 70,
+      "sendsHunters": true
+    },
+    {
+      "id": "kill_house_member",
+      "heat": 70,
+      "sendsHunters": true
+    },
+    {
+      "id": "free_cult_prisoner",
+      "heat": 100,
+      "storyOnly": true
+    },
+    {
+      "id": "treason",
+      "heat": 100,
+      "storyOnly": true
+    }
+  ],
+  "repeatSameDistrictDay": 0.25,
+  "guardStandingMult": {
+    "honoured": 0.5,
+    "trusted": 0.75,
+    "neutral": 1.0,
+    "wary": 1.25,
+    "hostile": 1.5
+  },
+  "witness": {
+    "reportSeconds": [
+      15,
+      30
+    ],
+    "bellPostSpacing": 80,
+    "hushCost": [
+      10,
+      50
+    ]
+  },
+  "recognition": {
+    "start": 1.0,
+    "minus": {
+      "hood": 0.3,
+      "mask": 0.5,
+      "night": 0.2,
+      "rainOrFog": 0.15,
+      "over20m": 0.3
+    },
+    "unknownBelow": 0.4,
+    "clothesRememberedDays": 2
+  },
+  "otherLaw": {
+    "houseStandingDropAtLevel": 2,
+    "syndicateDebtInsteadAtLevels": [
+      1,
+      2
+    ],
+    "syndicateDebt": [
+      50,
+      300
+    ],
+    "seatsOfPowerStartLevel": 3
+  },
+  "fireBrigadeSeconds": 45
+}

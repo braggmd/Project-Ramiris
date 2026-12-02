@@ -6,7 +6,7 @@
   "name": "Wade Merrick",
   "kind": "army",
   "body": "cultist",
-  "health": 1600,
+  "health": 2000,
   "tier": 2,
   "startWard": "Gravitational",
   "reformMax": 0,

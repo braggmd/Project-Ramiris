@@ -6,7 +6,7 @@
   "name": "The King's Shadow",
   "kind": "keeper",
   "body": "thrall_warden",
-  "health": 1300,
+  "health": 3000,
   "tier": 3,
   "startWard": "Resonant",
   "reformMax": 3,

@@ -1,0 +1,1001 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Claude/story/Labyrinth_interiors_*_v1_OPTION.md + Labyrinth_stories_v2_OPTION.md + Claude/systems/Labyrinth_puzzle_rules_v1_OPTION.md",
+  "rules": {
+    "pocketWorldPerLabyrinth": true,
+    "roomsPerWalk": 6,
+    "pattern": [
+      "gain",
+      "rule",
+      "test",
+      "mix",
+      "pressure",
+      "hold"
+    ],
+    "failure": "reset_room_never_death",
+    "resetStones": true,
+    "noHintsInside": true,
+    "plaquesAreStoryOnly": true,
+    "puzzleOutlines": "accessibility_off_by_default",
+    "leaveAndReturnKeepsState": true,
+    "difficultyNeverChangesPuzzles": true,
+    "moreThanOneAnswer": true
+  },
+  "endings": {
+    "temp": {
+      "firstPass": [
+        "pyre",
+        "hoarfrost",
+        "dawnlight"
+      ]
+    },
+    "good": {
+      "firstPass": [
+        "pyre",
+        "hoarfrost",
+        "dawnlight"
+      ],
+      "kingsTrialsAtLeast": 2
+    },
+    "best": {
+      "firstPass": 7,
+      "kingsTrials": 7,
+      "ownSteps": 7,
+      "ownStepsPending": "Oriid card from the story thread: 7 (flag audit, coordinator) or 2 (story notes, recommended there). Keep it one number.",
+      "rule": "Oriid 12/02: all seven labyrinths done on the first pass and the second pass"
+    },
+    "ascension": {
+      "forksGivenUp": 2,
+      "fromOwnSteps": true
+    },
+    "evil": "as_good"
+  },
+  "labyrinths": [
+    {
+      "id": "pyre",
+      "power": "Thermal",
+      "scene": "lab_pyre_cellars",
+      "name": "the Lamp Cellars",
+      "virtue": "temperance",
+      "unlock": "story_act1",
+      "creator": "The First King (Oriid, 15:21); the Fourth King's echo walks it",
+      "pocketWorld": "The Lamp Cellars",
+      "pocketDesc": "a warren of oil-dark caves, root tunnels and lamp niches under a buried sky",
+      "feel": "Tight, underground",
+      "gate": "An iron oven door under the Aetherium Observatory",
+      "firstPass": {
+        "rooms": [
+          {
+            "id": "pyre_r1",
+            "order": 1,
+            "name": "The Unlit Stair",
+            "puzzle": "A dark stair. One lamp at the bottom holds Pyre. Lighting it is the first cast",
+            "teaches": "Pyre's basic cast",
+            "kit": [
+              "lamp",
+              "light"
+            ],
+            "failure": "reset_room",
+            "virtueRoom": false
+          },
+          {
+            "id": "pyre_r2",
+            "order": 2,
+            "name": "Root Door",
+            "puzzle": "Dry roots block a door. Burn them. A second root mass holds up the ceiling; burn that too and the roof drops and closes the way back (not a death, a reset to the room's start)",
+            "teaches": "Fire spreads. Choose what to burn",
+            "kit": [
+              "fuel"
+            ],
+            "failure": "reset_room",
+            "virtueRoom": false
+          },
+          {
+            "id": "pyre_r3",
+            "order": 3,
+            "name": "Oil Channel",
+            "puzzle": "An oil trough runs across the room. One spark lights the whole line and opens three doors at once, but also wakes the room's thralls",
+            "teaches": "Fire travels along fuel. Light at the right end",
+            "kit": [
+              "fuel",
+              "light"
+            ],
+            "failure": "reset_room",
+            "virtueRoom": false
+          },
+          {
+            "id": "pyre_r4",
+            "order": 4,
+            "name": "The Cold Lamps",
+            "puzzle": "Six lamps, a door that opens only when exactly three are lit. Lit lamps heat the room; too many and the wax seals melt and the door locks for a while",
+            "teaches": "Restraint as a puzzle: count before you burn",
+            "kit": [
+              "lamp"
+            ],
+            "failure": "reset_room",
+            "virtueRoom": false
+          },
+          {
+            "id": "pyre_r5",
+            "order": 5,
+            "name": "Smoke Gallery",
+            "puzzle": "Burning fills the gallery with smoke that hides the player from thrall sentries. Too much smoke and the player chokes and is pushed back to the gallery door, never killed",
+            "teaches": "Fire as cover, with a cost",
+            "kit": [
+              "fuel",
+              "smoke"
+            ],
+            "failure": "reset_room",
+            "virtueRoom": false
+          },
+          {
+            "id": "pyre_r6",
+            "order": 6,
+            "name": "The Sealed Store",
+            "puzzle": "A sealed oil store and a narrow ledge. Burning the store blows the ledge open (fast, loud, wakes the Keeper early). Leaving it means a careful climb",
+            "teaches": "The Temperance choice, unmarked. Neither is punished",
+            "kit": [
+              "fuel"
+            ],
+            "failure": "reset_room",
+            "virtueRoom": true
+          }
+        ],
+        "foes": "base thralls only (no ward). Two Pack Hunters in room 3. One tier-2 adept in room 5 with a fixed **Hoarfrost ward**, which Pyre answers: the first ward the player sees, and the first they break.",
+        "echo": {
+          "id": "pyre_echo",
+          "conversation": "Claude/scripts/labyrinths/lab_pyre_echo.json",
+          "appearsAfter": {
+            "tried": true,
+            "orSeconds": 60
+          },
+          "repeats": false
+        },
+        "keeper": {
+          "boss": "keeper_cinder_warden",
+          "name": "the Cinder Warden",
+          "data": "data/bosses/keeper_cinder_warden.json"
+        },
+        "coaches": "Pyre: what to burn and what to leave"
+      },
+      "secondPass": {
+        "opensOn": "key.late",
+        "door": "Claude/scripts/labyrinths/lab_pyre_trial_door.json",
+        "kingsTrial": {
+          "id": "pyre_trial",
+          "goal": "Relight every lamp in the Cellars at once without the roof falling (Labyrinth stories v2).",
+          "coaches": "Hoarfrost freezes a spreading fire; Volt lights a lamp with no fuel",
+          "scored": true,
+          "entry": "Claude/scripts/kings_trials/kt_pyre_enter.json",
+          "passed": "Claude/scripts/kings_trials/kt_pyre_passed.json"
+        },
+        "ownStep": {
+          "needsTier": 5,
+          "lockedLine": "the seal doesn't answer you yet",
+          "builtFrom": "the room rebuilds whatever the player burned or took most (a district burned, a satchel taken, a ledger kept). The player must leave it whole this time.",
+          "door": "Claude/scripts/kings_trials/ps_pyre_door.json",
+          "templates": "Claude/scripts/labyrinths/personal_steps.json",
+          "opensAscensionFork": true,
+          "coop": "host_save_only"
+        }
+      },
+      "flags": {
+        "walk": "labyrinth.pyre.walk",
+        "echo": "labyrinth.pyre.echo",
+        "keeper": "labyrinth.pyre.keeper",
+        "cleared": "labyrinth.pyre.cleared",
+        "trial": "labyrinth.pyre.trial",
+        "ownStep": "labyrinth.pyre.own_step"
+      }
+    },
+    {
+      "id": "hoarfrost",
+      "power": "Kinetic",
+      "scene": "lab_hoarfrost_ice",
+      "name": "the Ice Dungeon",
+      "virtue": "chastity",
+      "unlock": "story_act1_end",
+      "creator": "The Third King",
+      "pocketWorld": "The Ice Dungeon",
+      "pocketDesc": "blue glacier chasms and frozen halls, a sky of slow snow",
+      "feel": "Vast, vertical",
+      "gate": "A frost-sealed arch in the hills west of the city",
+      "firstPass": {
+        "rooms": [
+          {
+            "id": "hoar_r1",
+            "order": 1,
+            "name": "First Bridge",
+            "puzzle": "A gap. Hoarfrost makes a short ice bridge that melts after a few seconds",
+            "teaches": "Hoarfrost's bridge",
+            "kit": [
+              "ice"
+            ],
+            "failure": "reset_room",
+            "virtueRoom": false
+          },
+          {
+            "id": "hoar_r2",
+            "order": 2,
+            "name": "The Melt",
+            "puzzle": "A long gap with a warm draft. Bridges melt twice as fast. The player must chain short bridges, stepping as they form",
+            "teaches": "Timing",
+            "kit": [
+              "ice"
+            ],
+            "failure": "reset_room",
+            "virtueRoom": false
+          },
+          {
+            "id": "hoar_r3",
+            "order": 3,
+            "name": "Fire and Ice",
+            "puzzle": "A frozen door that only Pyre melts, and a lava-warm trench that only Hoarfrost crosses. The way through uses both",
+            "teaches": "The two powers together",
+            "kit": [
+              "ice"
+            ],
+            "failure": "reset_room",
+            "virtueRoom": false
+          },
+          {
+            "id": "hoar_r4",
+            "order": 4,
+            "name": "The Fork",
+            "puzzle": "The path splits. The left is short and easy. The right is long, and is the only side where the lantern fits through. The Echo plays here",
+            "teaches": "The Chastity choice, unmarked",
+            "kit": [],
+            "failure": "reset_room",
+            "virtueRoom": true
+          },
+          {
+            "id": "hoar_r5",
+            "order": 5,
+            "name": "Hall of Statues",
+            "puzzle": "Frozen figures that move only when the player is not looking (tracked by camera facing). Freeze them in place with Hoarfrost to pass",
+            "teaches": "Hoarfrost as a hold",
+            "kit": [
+              "ice"
+            ],
+            "failure": "reset_room",
+            "virtueRoom": false
+          },
+          {
+            "id": "hoar_r6",
+            "order": 6,
+            "name": "The Long Fall",
+            "puzzle": "A vertical shaft. The player freezes ledges in the ice wall on the way down. With the lantern, each ledge must be one-handed. A missed ledge drops the player to the last ledge they made, never to their death",
+            "teaches": "The end of the Walk, both powers and the promise at once",
+            "kit": [
+              "ice"
+            ],
+            "failure": "reset_room",
+            "virtueRoom": false
+          }
+        ],
+        "foes": "base thralls. Two Skirlers in the Hall of Statues, frozen until the player looks away. One tier-2 adept in room 3 with a fixed **Aqua ward**, which Hoarfrost answers: the second ward, answered by the new power.",
+        "echo": {
+          "id": "hoar_echo",
+          "conversation": "Claude/scripts/labyrinths/lab_hoar_echo.json",
+          "appearsAfter": {
+            "tried": true,
+            "orSeconds": 60
+          },
+          "repeats": false
+        },
+        "keeper": {
+          "boss": "keeper_rime_bride",
+          "name": "the Rime Bride",
+          "data": "data/bosses/keeper_rime_bride.json"
+        },
+        "coaches": "Hoarfrost bridges, then Pyre and ice together"
+      },
+      "secondPass": {
+        "opensOn": "key.late",
+        "door": "Claude/scripts/labyrinths/lab_hoar_trial_door.json",
+        "kingsTrial": {
+          "id": "hoar_trial",
+          "goal": "Cross the whole dungeon on one bridge that never melts, a held promise made of ice (Labyrinth stories v2).",
+          "coaches": "Pyre melts a bridge on purpose to drop a pursuer; Draw pulls the far end of a bridge to you",
+          "scored": true,
+          "entry": "Claude/scripts/kings_trials/kt_hoarfrost_enter.json",
+          "passed": "Claude/scripts/kings_trials/kt_hoarfrost_passed.json"
+        },
+        "ownStep": {
+          "needsTier": 5,
+          "lockedLine": "the seal doesn't answer you yet",
+          "builtFrom": "the person the player broke a promise to (from the journal's broken promises) stands across the bridge. If no promise was broken, the guide spirit.",
+          "door": "Claude/scripts/kings_trials/ps_hoarfrost_door.json",
+          "templates": "Claude/scripts/labyrinths/personal_steps.json",
+          "opensAscensionFork": true,
+          "coop": "host_save_only"
+        }
+      },
+      "flags": {
+        "walk": "labyrinth.hoarfrost.walk",
+        "echo": "labyrinth.hoarfrost.echo",
+        "keeper": "labyrinth.hoarfrost.keeper",
+        "cleared": "labyrinth.hoarfrost.cleared",
+        "trial": "labyrinth.hoarfrost.trial",
+        "ownStep": "labyrinth.hoarfrost.own_step"
+      }
+    },
+    {
+      "id": "volt",
+      "power": "Electrostatic",
+      "scene": "lab_volt_stormheart",
+      "name": "Stormheart",
+      "virtue": "diligence",
+      "unlock": "map_after_second",
+      "creator": "The Fifth King, the Sloth King",
+      "pocketWorld": "Stormheart",
+      "pocketDesc": "an open highland under a thunderhead that never moves, copper-root fields, dead pylons to the horizon",
+      "feel": "Open expanse",
+      "gate": "A ring of dead pylons under Thunder's Crown",
+      "firstPass": {
+        "rooms": [
+          {
+            "id": "volt_r1",
+            "order": 1,
+            "name": "The Dead Pylon",
+            "puzzle": "A pylon holds Volt. Charging it opens the door",
+            "teaches": "Volt's cast",
+            "kit": [
+              "circuit"
+            ],
+            "failure": "reset_room",
+            "virtueRoom": false
+          },
+          {
+            "id": "volt_r2",
+            "order": 2,
+            "name": "Copper Roots",
+            "puzzle": "Root-wires run across the floor. Power travels along them to a far switch",
+            "teaches": "Volt travels along metal",
+            "kit": [
+              "circuit",
+              "fuel"
+            ],
+            "failure": "reset_room",
+            "virtueRoom": false
+          },
+          {
+            "id": "volt_r3",
+            "order": 3,
+            "name": "The Order Board",
+            "puzzle": "Five switches must be charged in order. The wrong one resets all five. A plaque shows the order in the Fifth King's hand, if the player reads it",
+            "teaches": "Diligence: read first",
+            "kit": [
+              "circuit"
+            ],
+            "failure": "reset_room",
+            "virtueRoom": false
+          },
+          {
+            "id": "volt_r4",
+            "order": 4,
+            "name": "Wet Floor",
+            "puzzle": "Pools on the floor carry Volt to thralls standing in them, and to the player. Hoarfrost freezes a pool so it stops carrying",
+            "teaches": "Volt and the elements",
+            "kit": [
+              "ice",
+              "water"
+            ],
+            "failure": "reset_room",
+            "virtueRoom": false
+          },
+          {
+            "id": "volt_r5",
+            "order": 5,
+            "name": "Storm Gallery",
+            "puzzle": "Lightning strikes from the ceiling on a beat. Move between strikes and use each strike to charge a switch",
+            "teaches": "Timing, and using the room's own power",
+            "kit": [
+              "circuit",
+              "light"
+            ],
+            "failure": "reset_room",
+            "virtueRoom": false
+          },
+          {
+            "id": "volt_r6",
+            "order": 6,
+            "name": "The Long Circuit",
+            "puzzle": "One circuit across the whole room, with breaks the player bridges by standing in them and casting. Leaving early drops the chain",
+            "teaches": "The full chain, held",
+            "kit": [
+              "circuit",
+              "ice"
+            ],
+            "failure": "reset_room",
+            "virtueRoom": false
+          }
+        ],
+        "foes": "base thralls, Skirlers in the Storm Gallery. A tier-2 adept in room 4 with a fixed **Aqua ward**, which Volt answers.",
+        "echo": {
+          "id": "volt_echo",
+          "conversation": "Claude/scripts/labyrinths/lab_volt_echo.json",
+          "appearsAfter": {
+            "tried": true,
+            "orSeconds": 60
+          },
+          "repeats": false
+        },
+        "keeper": {
+          "boss": "keeper_linesman",
+          "name": "the Linesman",
+          "data": "data/bosses/keeper_linesman.json"
+        },
+        "coaches": "Volt along metal, and frozen pools that stop it"
+      },
+      "secondPass": {
+        "opensOn": "key.late",
+        "door": "Claude/scripts/labyrinths/lab_volt_trial_door.json",
+        "kingsTrial": {
+          "id": "volt_trial",
+          "goal": "Power the Linesman's full circuit with no reset (Labyrinth stories v2). The six Walk rooms join into one circuit; any wrong switch anywhere resets the whole run. **Lantern fork:** finish with no thrall killed (stun only). **Iron fork:** finish under a time. The Linesman returns at the end with the full adapting ward.",
+          "coaches": "Aqua as a conductor: lay water to carry Volt where there is no metal",
+          "scored": true,
+          "entry": "Claude/scripts/kings_trials/kt_volt_enter.json",
+          "passed": "Claude/scripts/kings_trials/kt_volt_passed.json"
+        },
+        "ownStep": {
+          "needsTier": 5,
+          "lockedLine": "the seal doesn't answer you yet",
+          "builtFrom": "the thing the player left unfinished longest (a quest abandoned, a companion test skipped).",
+          "door": "Claude/scripts/kings_trials/ps_volt_door.json",
+          "templates": "Claude/scripts/labyrinths/personal_steps.json",
+          "opensAscensionFork": true,
+          "coop": "host_save_only"
+        }
+      },
+      "flags": {
+        "walk": "labyrinth.volt.walk",
+        "echo": "labyrinth.volt.echo",
+        "keeper": "labyrinth.volt.keeper",
+        "cleared": "labyrinth.volt.cleared",
+        "trial": "labyrinth.volt.trial",
+        "ownStep": "labyrinth.volt.own_step"
+      }
+    },
+    {
+      "id": "aqua",
+      "power": "Aqua",
+      "scene": "lab_aqua_shallows",
+      "name": "the Azure Shallows",
+      "virtue": "kindness",
+      "unlock": "map_after_second",
+      "creator": "The Second King",
+      "pocketWorld": "The Azure Shallows",
+      "pocketDesc": "an endless tidal flat under a green sky, coral halls, warm pools",
+      "feel": "Open, horizontal",
+      "gate": "A tide pool on the Azure coast that never drains",
+      "firstPass": {
+        "rooms": [
+          {
+            "id": "aqua_r1",
+            "order": 1,
+            "name": "The Tide Pool",
+            "puzzle": "A wounded crab-thing at the bottom of a pool holds Aqua. Healing it opens the way",
+            "teaches": "Aqua's heal",
+            "kit": [
+              "water"
+            ],
+            "failure": "reset_room",
+            "virtueRoom": false
+          },
+          {
+            "id": "aqua_r2",
+            "order": 2,
+            "name": "Rising Water",
+            "puzzle": "Halls flood on a tide. Aqua moves water: lower one hall to raise another",
+            "teaches": "Aqua moves water",
+            "kit": [
+              "water"
+            ],
+            "failure": "reset_room",
+            "virtueRoom": false
+          },
+          {
+            "id": "aqua_r3",
+            "order": 3,
+            "name": "The Wounded Door",
+            "puzzle": "A door with a wounded stone face. Heal it",
+            "teaches": "Healing things, not only people",
+            "kit": [
+              "gravity"
+            ],
+            "failure": "reset_room",
+            "virtueRoom": false
+          },
+          {
+            "id": "aqua_r4",
+            "order": 4,
+            "name": "Sludge Channel",
+            "puzzle": "Black sludge from the Mender's waste blocks a channel. Aqua cleanses a little at a time, and the cleansed water carries the player",
+            "teaches": "Aqua cleanses Cult harm",
+            "kit": [
+              "sludge",
+              "water"
+            ],
+            "failure": "reset_room",
+            "virtueRoom": false
+          },
+          {
+            "id": "aqua_r5",
+            "order": 5,
+            "name": "The Wounded Hall",
+            "puzzle": "The thralls the player hurt on the way in are here, still wounded. The last door shows how many. Heal them (they are corpse puppets and still fight after), or finish them",
+            "teaches": "The Kindness rule: nothing left wounded",
+            "kit": [],
+            "failure": "reset_room",
+            "virtueRoom": false
+          },
+          {
+            "id": "aqua_r6",
+            "order": 6,
+            "name": "Tide Gate",
+            "puzzle": "Hold the tide back with Aqua while crossing. With Hoarfrost, freeze the wave instead",
+            "teaches": "Holding, and the two powers together",
+            "kit": [
+              "ice",
+              "water"
+            ],
+            "failure": "reset_room",
+            "virtueRoom": false
+          }
+        ],
+        "foes": "base thralls, Binders in the Sludge Channel. A tier-2 adept in room 2 with a fixed **Pyre ward**, which Aqua answers.",
+        "echo": {
+          "id": "aqua_echo",
+          "conversation": "Claude/scripts/labyrinths/lab_aqua_echo.json",
+          "appearsAfter": {
+            "tried": true,
+            "orSeconds": 60
+          },
+          "repeats": false
+        },
+        "keeper": {
+          "boss": "keeper_drowned_mercy",
+          "name": "the Drowned Mercy",
+          "data": "data/bosses/keeper_drowned_mercy.json"
+        },
+        "coaches": "Aqua heals and moves water; Hoarfrost freezes a wave"
+      },
+      "secondPass": {
+        "opensOn": "key.late",
+        "door": "Claude/scripts/labyrinths/lab_aqua_trial_door.json",
+        "kingsTrial": {
+          "id": "aqua_trial",
+          "goal": "Clear the Shallows without striking anything, healing only (Labyrinth stories v2). Every foe has to be got past, calmed or held with water. **Lantern fork:** finish healing every foe you meet. **Iron fork:** finish with Aqua as a weapon of water and tide only (push, drown the path, hold the gate), never the blade. The Drowned Mercy returns cured, as a guide, not a foe; the trial's tier-3 beast is a sludge-made copy of it the Mender left behind.",
+          "coaches": "Thrum hears what is still wounded behind walls; Pyre boils a channel dry",
+          "scored": true,
+          "entry": "Claude/scripts/kings_trials/kt_aqua_enter.json",
+          "passed": "Claude/scripts/kings_trials/kt_aqua_passed.json"
+        },
+        "ownStep": {
+          "needsTier": 5,
+          "lockedLine": "the seal doesn't answer you yet",
+          "builtFrom": "whoever the player left wounded or let die (a companion who stayed stone, a district lost, the runner at the Festival).",
+          "door": "Claude/scripts/kings_trials/ps_aqua_door.json",
+          "templates": "Claude/scripts/labyrinths/personal_steps.json",
+          "opensAscensionFork": true,
+          "coop": "host_save_only"
+        }
+      },
+      "flags": {
+        "walk": "labyrinth.aqua.walk",
+        "echo": "labyrinth.aqua.echo",
+        "keeper": "labyrinth.aqua.keeper",
+        "cleared": "labyrinth.aqua.cleared",
+        "trial": "labyrinth.aqua.trial",
+        "ownStep": "labyrinth.aqua.own_step"
+      }
+    },
+    {
+      "id": "thrum",
+      "power": "Resonant",
+      "scene": "lab_thrum_ironroot",
+      "name": "Ironroot Cathedral",
+      "virtue": "charity",
+      "unlock": "map_after_second",
+      "creator": "The Sixth King, today's King",
+      "pocketWorld": "Ironroot",
+      "pocketDesc": "a forest-cathedral in its own tiny universe, the horizon curving up on every side, trees that ring",
+      "feel": "Green open expanse",
+      "gate": "A ringing tree split down the middle, in the Verdant Veil",
+      "firstPass": {
+        "rooms": [
+          {
+            "id": "thrum_r1",
+            "order": 1,
+            "name": "The Ringing Tree",
+            "puzzle": "A tree rings when touched. Answering its note with a hum opens a path. Thrum is in the ring",
+            "teaches": "Thrum's cast",
+            "kit": [
+              "sound"
+            ],
+            "failure": "reset_room",
+            "virtueRoom": false
+          },
+          {
+            "id": "thrum_r2",
+            "order": 2,
+            "name": "Sound Paths",
+            "puzzle": "Moving trees open only to sound. A Thrum pulse shows hidden paths for a few seconds",
+            "teaches": "Thrum as sight",
+            "kit": [
+              "sound"
+            ],
+            "failure": "reset_room",
+            "virtueRoom": false
+          },
+          {
+            "id": "thrum_r3",
+            "order": 3,
+            "name": "The First Door",
+            "puzzle": "A door asks for an item. Give it and the way opens; refuse and take the long way round",
+            "teaches": "The Charity rule",
+            "kit": [
+              "offering"
+            ],
+            "failure": "reset_room",
+            "virtueRoom": false
+          },
+          {
+            "id": "thrum_r4",
+            "order": 4,
+            "name": "The Hollow Wall",
+            "puzzle": "Thrum finds the hollow behind a root wall. Pyre burns it open; Volt blasts it open",
+            "teaches": "Thrum and the elements",
+            "kit": [
+              "fuel"
+            ],
+            "failure": "reset_room",
+            "virtueRoom": false
+          },
+          {
+            "id": "thrum_r5",
+            "order": 5,
+            "name": "The Second Door",
+            "puzzle": "A door asks for a power charge (one power is weaker until the end)",
+            "teaches": "Giving something that costs",
+            "kit": [
+              "circuit",
+              "offering"
+            ],
+            "failure": "reset_room",
+            "virtueRoom": false
+          },
+          {
+            "id": "thrum_r6",
+            "order": 6,
+            "name": "The Third Door",
+            "puzzle": "A door asks for health. Give it and walk on hurt. The Keeper's door gives back half of it, so the cost is real but the fight is fair",
+            "teaches": "Giving the most",
+            "kit": [
+              "offering"
+            ],
+            "failure": "reset_room",
+            "virtueRoom": false
+          }
+        ],
+        "foes": "base thralls, Pack Hunters on the long paths. A tier-2 adept in room 4 with a fixed **Hoarfrost ward**, which Thrum or Pyre answers.",
+        "echo": {
+          "id": "thrum_echo",
+          "conversation": "Claude/scripts/labyrinths/lab_thrum_echo.json",
+          "appearsAfter": {
+            "tried": true,
+            "orSeconds": 60
+          },
+          "repeats": false
+        },
+        "keeper": {
+          "boss": "keeper_bellwright",
+          "name": "the Bellwright",
+          "data": "data/bosses/keeper_bellwright.json"
+        },
+        "coaches": "Thrum shows sound paths; Volt blasts a hollow wall"
+      },
+      "secondPass": {
+        "opensOn": "key.late",
+        "door": "Claude/scripts/labyrinths/lab_thrum_trial_door.json",
+        "kingsTrial": {
+          "id": "thrum_trial",
+          "goal": "Pass every door by giving, and get nothing back until the end (Labyrinth stories v2). Twelve doors this time. **Lantern fork:** give everything asked. **Iron fork:** give only power charges, and finish faster with the strength you kept. The Bellwright returns with a ring pattern twice as long.",
+          "coaches": "Draw pulls a ringing branch into rhythm; Hoarfrost silences a bell",
+          "scored": true,
+          "entry": "Claude/scripts/kings_trials/kt_thrum_enter.json",
+          "passed": "Claude/scripts/kings_trials/kt_thrum_passed.json"
+        },
+        "ownStep": {
+          "needsTier": 5,
+          "lockedLine": "the seal doesn't answer you yet",
+          "builtFrom": "the door asks for the thing the player owns that they used most.",
+          "door": "Claude/scripts/kings_trials/ps_thrum_door.json",
+          "templates": "Claude/scripts/labyrinths/personal_steps.json",
+          "opensAscensionFork": true,
+          "coop": "host_save_only"
+        }
+      },
+      "flags": {
+        "walk": "labyrinth.thrum.walk",
+        "echo": "labyrinth.thrum.echo",
+        "keeper": "labyrinth.thrum.keeper",
+        "cleared": "labyrinth.thrum.cleared",
+        "trial": "labyrinth.thrum.trial",
+        "ownStep": "labyrinth.thrum.own_step"
+      }
+    },
+    {
+      "id": "draw",
+      "power": "Gravitational",
+      "scene": "lab_draw_warren",
+      "name": "the Deep Warren",
+      "virtue": "humility",
+      "unlock": "rabbit_folk_hidden",
+      "creator": "The First King (Oriid, 15:20)",
+      "pocketWorld": "The Deep Warren",
+      "pocketDesc": "bent-gravity tunnels and wells, warm dark, no sky at all",
+      "feel": "Tight, underground",
+      "gate": "A burrow mouth the Warrenkin guard, in the Frostshatter Peaks",
+      "firstPass": {
+        "rooms": [
+          {
+            "id": "draw_r1",
+            "order": 1,
+            "name": "The Fall",
+            "puzzle": "The floor gives way. Gravity bends mid-fall; Draw is learned by pulling toward the right wall",
+            "teaches": "Draw's pull",
+            "kit": [
+              "gravity",
+              "offering"
+            ],
+            "failure": "reset_room",
+            "virtueRoom": false
+          },
+          {
+            "id": "draw_r2",
+            "order": 2,
+            "name": "The Crawl",
+            "puzzle": "A low tunnel. The player must crouch and crawl, no casting",
+            "teaches": "Humility, in the body",
+            "kit": [],
+            "failure": "reset_room",
+            "virtueRoom": false
+          },
+          {
+            "id": "draw_r3",
+            "order": 3,
+            "name": "Asking",
+            "puzzle": "A Warrenkin guide sits at a fork. Ask the way and she points. Ignore her and the left fork loops back",
+            "teaches": "Asking costs nothing",
+            "kit": [],
+            "failure": "reset_room",
+            "virtueRoom": false
+          },
+          {
+            "id": "draw_r4",
+            "order": 4,
+            "name": "The Bent Hall",
+            "puzzle": "Gravity turns with each room. Draw pulls the player to the new floor",
+            "teaches": "Draw for movement",
+            "kit": [
+              "gravity"
+            ],
+            "failure": "reset_room",
+            "virtueRoom": false
+          },
+          {
+            "id": "draw_r5",
+            "order": 5,
+            "name": "The Dark",
+            "puzzle": "No light. A Listener leads by sound. The player follows her footfalls, which is always enough; Thrum, if held, shows the path too",
+            "teaches": "Letting someone lead",
+            "kit": [
+              "gravity",
+              "light",
+              "sound"
+            ],
+            "failure": "reset_room",
+            "virtueRoom": false
+          },
+          {
+            "id": "draw_r6",
+            "order": 6,
+            "name": "The Weight",
+            "puzzle": "Draw lifts stones to build a stair, but only the small ones. The big stone must be pulled by the player and the Listener together",
+            "teaches": "Doing it with someone",
+            "kit": [
+              "gravity"
+            ],
+            "failure": "reset_room",
+            "virtueRoom": false
+          }
+        ],
+        "foes": "few. A pack of the Shepherd's hunters that followed the player in, in room 4, with a tier-2 Warden carrying a fixed **Thrum ward** (Draw answers). It is the only fight in the Warren.",
+        "echo": {
+          "id": "draw_echo",
+          "conversation": "Claude/scripts/labyrinths/lab_draw_echo.json",
+          "appearsAfter": {
+            "tried": true,
+            "orSeconds": 60
+          },
+          "repeats": false
+        },
+        "keeper": {
+          "boss": "keeper_last_listener",
+          "name": "the Last Listener",
+          "data": "data/bosses/keeper_last_listener.json"
+        },
+        "coaches": "Draw pulls the player along bent gravity"
+      },
+      "secondPass": {
+        "opensOn": "key.late",
+        "door": "Claude/scripts/labyrinths/lab_draw_trial_door.json",
+        "kingsTrial": {
+          "id": "draw_trial",
+          "goal": "Walk the Deep Warren again with no light at all, guided only by sound (Labyrinth stories v2). **Lantern fork:** follow the Listener the whole way. **Iron fork:** walk it alone, with Thrum to see, under a time. A tier-3 beast is added for the trial only: a strung Warden-king the Shepherd sent down after the player, with the full adapting ward.",
+          "coaches": "Thrum to hear the Listener in a storm of noise; Aqua to float a stone Draw cannot lift",
+          "scored": true,
+          "entry": "Claude/scripts/kings_trials/kt_draw_enter.json",
+          "passed": "Claude/scripts/kings_trials/kt_draw_passed.json"
+        },
+        "ownStep": {
+          "needsTier": 5,
+          "lockedLine": "the seal doesn't answer you yet",
+          "builtFrom": "the player's own reverts. If the profile has reverts, the room replays the moment of the first one, and this time the player has to live with the outcome. If there are none, the room is a quiet walk. Exploits are allowed and never punished (Oriid, via Pentagram): the room only notices.",
+          "door": "Claude/scripts/kings_trials/ps_draw_door.json",
+          "templates": "Claude/scripts/labyrinths/personal_steps.json",
+          "opensAscensionFork": true,
+          "coop": "host_save_only"
+        }
+      },
+      "flags": {
+        "walk": "labyrinth.draw.walk",
+        "echo": "labyrinth.draw.echo",
+        "keeper": "labyrinth.draw.keeper",
+        "cleared": "labyrinth.draw.cleared",
+        "trial": "labyrinth.draw.trial",
+        "ownStep": "labyrinth.draw.own_step"
+      }
+    },
+    {
+      "id": "dawnlight",
+      "power": "Luminous",
+      "scene": "lab_dawnlight_tomb",
+      "name": "the First King's tomb",
+      "virtue": "patience",
+      "unlock": "act5_tomb",
+      "creator": "The First King (his tomb)",
+      "pocketWorld": "The Sunstone Waste",
+      "pocketDesc": "a desert of sand and stone under a slow sun that takes an hour to cross the sky. The tomb is at its centre",
+      "feel": "Open desert",
+      "gate": "The floor of the NW temple, which opens only in Act 5",
+      "firstPass": {
+        "rooms": [
+          {
+            "id": "dawn_r1",
+            "order": 1,
+            "name": "The Long Light",
+            "puzzle": "Light crosses the floor on a slow cycle. Outside it, the player is pushed back to the door",
+            "teaches": "Patience",
+            "kit": [
+              "light"
+            ],
+            "failure": "reset_room",
+            "virtueRoom": false
+          },
+          {
+            "id": "dawn_r2",
+            "order": 2,
+            "name": "The Waiting Room",
+            "puzzle": "A sealed door that opens only after the player has stood still in the light for one full cycle",
+            "teaches": "Doing nothing, on purpose",
+            "kit": [
+              "light"
+            ],
+            "failure": "reset_room",
+            "virtueRoom": false
+          },
+          {
+            "id": "dawn_r3",
+            "order": 3,
+            "name": "The Seventh Lamp",
+            "puzzle": "Dawnlight is gained here, held up by the First King's echo. With Saiya's rite done, it comes in full form",
+            "teaches": "Dawnlight's cast",
+            "kit": [
+              "light"
+            ],
+            "failure": "reset_room",
+            "virtueRoom": false
+          },
+          {
+            "id": "dawn_r4",
+            "order": 4,
+            "name": "Making Light",
+            "puzzle": "Dawnlight makes a small pool of light the player can stand in, for a short time",
+            "teaches": "Dawnlight against the cycle",
+            "kit": [
+              "light",
+              "water"
+            ],
+            "failure": "reset_room",
+            "virtueRoom": false
+          },
+          {
+            "id": "dawn_r5",
+            "order": 5,
+            "name": "Every Power",
+            "puzzle": "One room per power the player holds, each a short puzzle from its labyrinth, done in the light",
+            "teaches": "The whole kit",
+            "kit": [
+              "light"
+            ],
+            "failure": "reset_room",
+            "virtueRoom": false
+          },
+          {
+            "id": "dawn_r6",
+            "order": 6,
+            "name": "The Last Step",
+            "puzzle": "The light stops at the edge of the Keeper's room and waits. The player has to wait with it",
+            "teaches": "Patience, at the end",
+            "kit": [
+              "light"
+            ],
+            "failure": "reset_room",
+            "virtueRoom": false
+          }
+        ],
+        "foes": "Cult who followed the player, base and tier 2, with fixed wards across the whole table.",
+        "echo": {
+          "id": "dawn_echo",
+          "conversation": "Claude/scripts/labyrinths/lab_dawn_echo.json",
+          "appearsAfter": {
+            "tried": true,
+            "orSeconds": 60
+          },
+          "repeats": false
+        },
+        "keeper": {
+          "boss": "keeper_kings_shadow",
+          "name": "the King's shadow",
+          "data": "data/bosses/keeper_kings_shadow.json"
+        },
+        "coaches": "Waiting for the light, then making light"
+      },
+      "secondPass": {
+        "opensOn": "labyrinth.dawnlight.cleared (Act 5, before the gate)",
+        "door": "Claude/scripts/labyrinths/lab_dawn_trial_door.json",
+        "kingsTrial": {
+          "id": "dawn_trial",
+          "goal": "Act 5, after the King's shadow falls and before the moon gate is crossed. The Waste at night: the slow sun has set and will not rise, so no light comes for free.",
+          "coaches": "Every power, one room each, in the light",
+          "scored": true,
+          "entry": "Claude/scripts/kings_trials/kt_dawnlight_enter.json",
+          "passed": "Claude/scripts/kings_trials/kt_dawnlight_passed.json",
+          "quest": "q_trial_dawnlight"
+        },
+        "ownStep": {
+          "needsTier": 5,
+          "lockedLine": "the seal doesn't answer you yet",
+          "builtFrom": "the player's deaths. The room waits as long as the player has ever waited, counted from the profile's death streaks.",
+          "door": "Claude/scripts/kings_trials/ps_dawnlight_door.json",
+          "templates": "Claude/scripts/labyrinths/personal_steps.json",
+          "opensAscensionFork": true,
+          "coop": "host_save_only"
+        }
+      },
+      "flags": {
+        "walk": "labyrinth.dawnlight.walk",
+        "echo": "labyrinth.dawnlight.echo",
+        "keeper": "labyrinth.dawnlight.keeper",
+        "cleared": "labyrinth.dawnlight.cleared",
+        "trial": "labyrinth.dawnlight.trial",
+        "ownStep": "labyrinth.dawnlight.own_step"
+      }
+    }
+  ]
+}
