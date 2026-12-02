@@ -1,0 +1,21 @@
+using Godot;
+using Remiris.Shared;
+
+namespace Remiris.World;
+
+/// <summary>Root script for a hand-built CSG scene (the Lumen Ring plaza): merges its still shapes once it is in the tree.
+/// See StaticBatcher. Turn off with Constants.BatchCity for a before/after check.</summary>
+public partial class BatchedScene : Node3D
+{
+    public StaticBatcher.Report Batch { get; private set; }
+    public override void _Ready()
+    {
+        if (Constants.BatchCity) CallDeferred(MethodName.BakeNow);
+    }
+    void BakeNow()
+    {
+        if (Batch != null || !IsInsideTree()) return;
+        Batch = StaticBatcher.Bake(this);
+        GD.Print($"[batch] {Name}: {Batch}");
+    }
+}
