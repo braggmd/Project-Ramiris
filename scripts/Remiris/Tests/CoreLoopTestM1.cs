@@ -448,6 +448,55 @@ public partial class CoreLoopTest
         Remiris.World.CityClock.StartOverride = null; Remiris.World.CityClock.Reset();
         await Frames(2);
 
+        // ---- wards trial: off by default; a ward cuts damage, its answer breaks it, a wrong power does not, a clean parry does
+        StoryFlags.Clear();
+        await Place(new Vector3(0f, 0.05f, 30f), 0f, 4);
+        EnemyWard.ResetTrial();
+        bool wardsOff = !EnemyWard.Enabled && !EnemyWard.FreeCastReady;
+        EnemyWard.NoteParry(P.GlobalPosition);
+        wardsOff &= !EnemyWard.FreeCastReady;
+        EnemyWard.Enabled = true;
+        var warded = EnemyAI.Spawn(_main, "cultist", P.GlobalPosition + new Vector3(0f, 0.02f, 4f), 0f);
+        await Frames(3);
+        var ward = EnemyWard.Attach(warded, Polarity.Thermal);
+        await Frames(2);
+        float hpW = warded.Health.Current;
+        warded.Health.Damage(10f, P);
+        bool cuts = Mathf.IsEqualApprox(hpW - warded.Health.Current, 10f * Constants.WardDamageMult) && ward.Up && ward.Integrity < 1f;
+        warded.Host.Apply(Remiris.World.StatusIds.Charged);
+        await Frames(2);
+        bool wrongHolds = ward.Up;
+        warded.Host.Apply(Remiris.World.StatusIds.Wet);
+        await Frames(2);
+        bool answered = !ward.Up && ward.BrokenBy == "Aqua" && warded.GetNodeOrNull("WardShell") == null;
+        hpW = warded.Health.Current;
+        warded.Health.Damage(10f, P);
+        bool full = hpW - warded.Health.Current >= 10f - 0.01f;
+        var warded2 = EnemyAI.Spawn(_main, "cultist", P.GlobalPosition + new Vector3(2f, 0.02f, 3f), 0f);
+        await Frames(3);
+        var ward2 = EnemyWard.Attach(warded2, Polarity.Aqua);
+        await Frames(2);
+        P.NoteParryLanded();
+        bool parryBreaks = !ward2.Up && ward2.BrokenBy == "a clean parry" && EnemyWard.FreeCastReady;
+        bool freeOnce = EnemyWard.TakeFreeCast() && !EnemyWard.TakeFreeCast() && EnemyWard.FreeCasts == 1;
+        var warded3 = EnemyAI.Spawn(_main, "cultist", P.GlobalPosition + new Vector3(-2f, 0.02f, 30f), 0f);
+        await Frames(3);
+        var ward3 = EnemyWard.Attach(warded3, Polarity.Electrostatic);
+        await Frames(2);
+        for (int i = 0; i < 40 && ward3.Up; i++) warded3.Health.Damage(20f, P);
+        bool wears = !ward3.Up && ward3.BrokenBy == "worn down" && !warded3.Health.IsDead;
+        bool pick = EnemyWard.Answerable(Polarity.Thermal, p => p == Polarity.Kinetic) == Polarity.Thermal
+            && EnemyWard.Answerable(Polarity.Luminous, p => p == Polarity.Thermal || p == Polarity.Kinetic) == Polarity.Luminous
+            && EnemyWard.Answerable(Polarity.Resonant, p => p == Polarity.Thermal) is Polarity alt && EnemyWard.Answers[alt].Contains(Polarity.Thermal)
+            && EnemyWard.Answerable(Polarity.Resonant, _ => false) == null
+            && EnemyWard.Answers.Count == 7 && EnemyWard.Answers.All(kv => kv.Value.Length == 2 && !kv.Value.Contains(kv.Key));
+        foreach (var w in new[] { warded, warded2, warded3 }) if (IsInstanceValid(w)) w.QueueFree();
+        EnemyWard.Enabled = false; EnemyWard.ResetTrial();
+        await Frames(2);
+        Check(wardsOff && cuts && wrongHolds && answered && full && parryBreaks && freeOnce && wears && pick,
+            "m1 wards trial: off by default; a warded foe takes a fifth of the damage, a power that is no answer leaves the ward up, an answering power breaks it, a clean parry breaks wards close by and pays for one cast, the blade wears a ward down, and a foe only gets a ward the player can answer",
+            $"off={wardsOff} cuts={cuts} wrong={wrongHolds} answered={answered} ({ward.BrokenBy}) full={full} parry={parryBreaks} free={freeOnce} wears={wears} pick={pick}", "m1");
+
         StoryFlags.Load(keep);
         await Frames(1);
     }

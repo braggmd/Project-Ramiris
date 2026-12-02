@@ -698,7 +698,11 @@ public partial class Campaign : Node3D
             for (int i = 0; i < (id == "cassius" ? 3 : 2); i++)
             {
                 var escort = Spawn(i == 2 ? "beast" : id == "ondrak" && i == 1 ? "binder" : "cultist", at + new Vector3(i * 3f - 1.5f, 0f, 2.5f));
-                if (i == 0 && StoryDraft.PriestPowers.TryGetValue(id, out var ep)) EnemyCaster.Attach(escort, ep.First, Constants.FoeAdeptStrength).Cooldown = Constants.FoeCastCooldown;   // one adept echoes the priest
+                if (i == 0 && StoryDraft.PriestPowers.TryGetValue(id, out var ep))
+                {
+                    EnemyCaster.Attach(escort, ep.First, Constants.FoeAdeptStrength).Cooldown = Constants.FoeCastCooldown;   // one adept echoes the priest
+                    if (EnemyWard.Enabled && EnemyWard.Answerable(ep.First, Labyrinths.Holds) is Polarity wardPower) { EnemyWard.Attach(escort, wardPower); EnemyWard.Attach(boss, wardPower); }
+                }
             }
             if (id == "ondrak") for (int i = 0; i < 3; i++) Spawn("skirler", at + new Vector3(i * 2.5f - 2.5f, 0f, 6f));   // the Mender fields his own lines
             Fighting = true; _died = false;

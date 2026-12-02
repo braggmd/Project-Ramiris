@@ -51,6 +51,7 @@ public partial class ScreenshotDirector : Node
         if (System.Array.IndexOf(args, "--jump") >= 0) { await JumpShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--beams") >= 0) { await BeamShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--wounds") >= 0) { await WoundShots(); GetTree().Quit(); return; }
+        if (System.Array.IndexOf(args, "--foes") >= 0) { await FoeShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--powers") >= 0) { await PowerShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--human") >= 0) { await HumanShots(); GetTree().Quit(); return; }
         _main = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();

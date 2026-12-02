@@ -1,0 +1,150 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Remiris.Field;
+using Remiris.Shared;
+using Remiris.World;
+
+namespace Remiris.AI;
+
+/// <summary>v9 trial, from Oriid's Hogwarts Legacy research (vault Claude/systems/Power_ideas_from_Hogwarts_Legacy_v1_OPTION.md):
+/// a Cult caster wears a ward of one power. While it stands the foe takes a fraction of all damage. Two of the other
+/// powers answer each ward; landing either one's mark on the foe breaks it. So does a clean parry close by, and the
+/// blade wears any ward down slowly, so no fight can lock. Off by default; --wards turns the trial on.
+/// The answer table is [DRAFT - Claude]. PROTOTYPE [GUESS] numbers in Constants.</summary>
+public partial class EnemyWard : Node
+{
+    public static bool Enabled;
+    public static readonly List<EnemyWard> All = new();
+
+    /// <summary>Which powers break which ward.</summary>
+    public static readonly Dictionary<Polarity, Polarity[]> Answers = new()
+    {
+        [Polarity.Thermal] = new[] { Polarity.Aqua, Polarity.Kinetic },
+        [Polarity.Kinetic] = new[] { Polarity.Thermal, Polarity.Resonant },
+        [Polarity.Electrostatic] = new[] { Polarity.Aqua, Polarity.Gravitational },
+        [Polarity.Aqua] = new[] { Polarity.Kinetic, Polarity.Electrostatic },
+        [Polarity.Resonant] = new[] { Polarity.Gravitational, Polarity.Luminous },
+        [Polarity.Gravitational] = new[] { Polarity.Resonant, Polarity.Electrostatic },
+        [Polarity.Luminous] = new[] { Polarity.Gravitational, Polarity.Thermal },
+    };
+
+    /// <summary>The mark each power leaves on a foe (Draw has no mark: its grip is checked each frame).</summary>
+    static Polarity? PowerOfMark(string status) => status switch
+    {
+        StatusIds.Burn or StatusIds.Heated or StatusIds.Smolder => Polarity.Thermal,
+        StatusIds.Chilled or StatusIds.Frozen => Polarity.Kinetic,
+        StatusIds.Charged => Polarity.Electrostatic,
+        StatusIds.Wet => Polarity.Aqua,
+        StatusIds.Detuned => Polarity.Resonant,
+        StatusIds.Dazzled or StatusIds.Revealed => Polarity.Luminous,
+        _ => null,
+    };
+
+    public Polarity Power { get; private set; }
+    public bool Up { get; private set; } = true;
+    public float Integrity { get; private set; } = 1f;
+    public string BrokenBy { get; private set; } = "";
+    public static int BrokenTotal { get; private set; }
+    public static string PowerName(Polarity p) => Remiris.Story.Affinity.Name(p);
+
+    EnemyAI _e;
+    MeshInstance3D _shell;
+
+    public static EnemyWard Of(EnemyAI e) => e?.GetNodeOrNull<EnemyWard>("EnemyWard");
+
+    /// <summary>A ward the player can answer with a power they hold, preferring the wanted one. Null: none can be answered yet.</summary>
+    public static Polarity? Answerable(Polarity wanted, System.Func<Polarity, bool> holds)
+    {
+        if (Answers[wanted].Any(holds)) return wanted;
+        foreach (var kv in Answers) if (kv.Value.Any(holds)) return kv.Key;
+        return null;
+    }
+
+    public static EnemyWard Attach(EnemyAI e, Polarity power)
+    {
+        var have = Of(e);
+        if (have != null) return have;
+        var w = new EnemyWard { Name = "EnemyWard", Power = power, _e = e };
+        e.AddChild(w);
+        return w;
+    }
+
+    public override void _EnterTree() => All.Add(this);
+    public override void _ExitTree() => All.Remove(this);
+
+    public override void _Ready()
+    {
+        var col = PolarityVisuals.Color(Power);
+        var mat = new StandardMaterial3D { AlbedoColor = new Color(col.R, col.G, col.B, 0.22f), EmissionEnabled = true, Emission = col, EmissionEnergyMultiplier = 0.8f, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, CullMode = BaseMaterial3D.CullModeEnum.Disabled };
+        float h = _e.Def.Height;
+        _shell = new MeshInstance3D { Name = "WardShell", Mesh = new SphereMesh { Radius = h * 0.62f, Height = h * 1.3f }, MaterialOverride = mat, Position = new Vector3(0, h * 0.55f, 0) };
+        _e.AddChild(_shell);
+        _e.AddChild(new Label3D { Name = "WardLabel", Text = $"{PowerName(Power)} ward\nbreak with {string.Join(" or ", Answers[Power].Select(PowerName))}", Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 24, PixelSize = 0.005f, OutlineSize = 8, Position = new Vector3(0, h + 1.5f, 0), Modulate = col, NoDepthTest = true });
+        var prev = _e.Health.IncomingMultiplier;
+        _e.Health.IncomingMultiplier = () => (prev?.Invoke() ?? 1f) * (Up ? Constants.WardDamageMult : 1f);
+        _e.Health.OnDamaged += (amt, _) =>
+        {   // whatever gets through still wears it
+            if (!Up || amt <= 0f) return;
+            Integrity -= amt / Constants.WardWearDamage;
+            if (Integrity <= 0f) Break("worn down");
+        };
+        _e.Host.OnStatusChanged += (_, id, added) =>
+        {
+            if (!added || !Up) return;
+            var p = PowerOfMark(id);
+            if (p != null && Answers[Power].Contains(p.Value)) Break(PowerName(p.Value));
+        };
+    }
+
+    public override void _Process(double delta)
+    {
+        if (!Up || _e == null || !IsInstanceValid(_e)) return;
+        if (Answers[Power].Contains(Polarity.Gravitational) && PowerSync.Gripped(_e.Host)) Break(PowerName(Polarity.Gravitational));
+    }
+
+    public void Break(string by)
+    {
+        if (!Up) return;
+        Up = false; Integrity = 0f; BrokenBy = by; BrokenTotal++;
+        if (_shell != null && IsInstanceValid(_shell)) _shell.QueueFree();
+        _e.GetNodeOrNull<Label3D>("WardLabel")?.QueueFree();
+        if (_e.IsInsideTree() && _e.State != AiState.Dead)
+        {
+            Remiris.Feedback.DamageNumber.SpawnText(_e.GetTree().CurrentScene ?? _e.GetParent(), _e.GlobalPosition + Vector3.Up * (_e.Def.Height + 1.4f), "WARD BROKEN", PolarityVisuals.Color(Power));
+            _e.StunFor(Constants.WardBreakStun);
+        }
+    }
+
+    /// <summary>A clean parry breaks every ward close to the player.</summary>
+    public static int BreakNear(Vector3 at, float radius)
+    {
+        int n = 0;
+        foreach (var w in All.ToArray())
+        {
+            if (!w.Up || w._e == null || !IsInstanceValid(w._e)) continue;
+            var to = w._e.GlobalPosition - at; to.Y = 0f;
+            if (to.Length() <= radius) { w.Break("a clean parry"); n++; }
+        }
+        return n;
+    }
+
+    // ---- parry feeds a cast: after a clean parry the next cast inside a short window is free
+    static ulong _freeCastUntil;
+    public static int FreeCasts { get; private set; }
+    public static bool FreeCastReady => Enabled && Time.GetTicksMsec() < _freeCastUntil;
+    public static void NoteParry(Vector3 at)
+    {
+        if (!Enabled) return;
+        _freeCastUntil = Time.GetTicksMsec() + (ulong)(Constants.ParryCastWindow * 1000f);
+        BreakNear(at, Constants.ParryWardBreakRadius);
+    }
+    /// <summary>True once: the cast that asks is the free one.</summary>
+    public static bool TakeFreeCast()
+    {
+        if (!FreeCastReady) return false;
+        _freeCastUntil = 0; FreeCasts++;
+        return true;
+    }
+    public static void ResetTrial() { _freeCastUntil = 0; FreeCasts = 0; BrokenTotal = 0; }
+}

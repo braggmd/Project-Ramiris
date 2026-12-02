@@ -69,7 +69,7 @@ public partial class PlayerController
         }
     }
 
-    public void NoteParryLanded() { _parryArmed = false; ParryWhiffs = 0; }
+    public void NoteParryLanded() { _parryArmed = false; ParryWhiffs = 0; Remiris.AI.EnemyWard.NoteParry(GlobalPosition); }
 
     void ContextTick(float d, bool menu, bool stag, bool ctxPressed, bool ctxHeld)
     {

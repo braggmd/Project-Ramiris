@@ -894,6 +894,12 @@ public static class Constants
     public const float DirectorTouch = 1.8f;             // PROTOTYPE [GUESS]
     public const float DirectorNear = 3f;                // PROTOTYPE [GUESS]
     public const float DirectorShake = 7f;               // PROTOTYPE [GUESS] metres walked to lose a pickpocket
+    // v9 wards trial (AI/EnemyWard.cs)
+    public const float WardDamageMult = 0.2f;            // PROTOTYPE [GUESS] share of damage a warded foe takes
+    public const float WardWearDamage = 30f;             // PROTOTYPE [GUESS] damage let through before a ward is worn down
+    public const float WardBreakStun = 1.4f;             // PROTOTYPE [GUESS]
+    public const float ParryCastWindow = 2.5f;           // PROTOTYPE [GUESS] seconds the free cast lasts after a clean parry
+    public const float ParryWardBreakRadius = 5f;        // PROTOTYPE [GUESS]
     public const float TideSpeedMult = 1.6f;           // PROTOTYPE [GUESS]: Aqua's water body moves this much faster
     public const float TideRadius = 1.8f;              // PROTOTYPE [GUESS]: it soaks and douses whatever is this close
     public const float TideTick = 0.3f;                // PROTOTYPE [GUESS]: how often it does so (seconds)
