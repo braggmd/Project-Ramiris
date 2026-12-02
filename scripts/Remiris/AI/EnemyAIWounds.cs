@@ -54,7 +54,7 @@ public partial class EnemyAI
         var tw = root.CreateTween().SetParallel();
         for (int i = 0; i < count; i++)
         {
-            var m = new MeshInstance3D { Mesh = new SphereMesh { Radius = Corrupted ? 0.07f : 0.045f, Height = Corrupted ? 0.14f : 0.09f, RadialSegments = 6, Rings = 3 }, MaterialOverride = mat };
+            var m = new MeshInstance3D { Mesh = new SphereMesh { Radius = Corrupted ? 0.09f : 0.06f, Height = Corrupted ? 0.18f : 0.12f, RadialSegments = 6, Rings = 3 }, MaterialOverride = mat };
             root.AddChild(m);
             var dir = (side + new Vector3(_rng.RandfRange(-0.6f, 0.6f), _rng.RandfRange(0f, 0.7f), _rng.RandfRange(-0.6f, 0.6f))).Normalized();
             // light drifts up and fades; the black stuff is heavy and falls
