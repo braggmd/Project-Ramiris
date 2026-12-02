@@ -45,6 +45,46 @@ public static class PlayableRoster
     }
 
     static Vector3 Flat(Vector3 v) => new(v.X, 0f, v.Z);
+
+    // ---- C1: the lookups that used to take "the first node in the player group" ask here instead.
+    /// <summary>Every real player controller in the tree, seat 1 first.</summary>
+    public static System.Collections.Generic.List<Remiris.Player.PlayerController> Players(SceneTree tree)
+    {
+        var list = new List<Remiris.Player.PlayerController>();
+        if (tree == null) return list;
+        foreach (var n in tree.GetNodesInGroup("player"))
+            if (n is Remiris.Player.PlayerController p && GodotObject.IsInstanceValid(p)) list.Add(p);
+        list.Sort((x, y) => x.Seat.CompareTo(y.Seat));
+        return list;
+    }
+
+    /// <summary>Seat 1, the story player: the Prologue child, the debug readouts, the session log. Null when none.</summary>
+    public static Remiris.Player.PlayerController Seat1(SceneTree tree)
+    {
+        Remiris.Player.PlayerController first = null;
+        if (tree == null) return null;
+        foreach (var n in tree.GetNodesInGroup("player"))
+            if (n is Remiris.Player.PlayerController p && GodotObject.IsInstanceValid(p))
+            {
+                if (p.Seat == 0) return p;
+                first ??= p;
+            }
+        return first;
+    }
+
+    /// <summary>The player controller nearest a point on the ground (a foe's cast, a heat zone). Null when none.</summary>
+    public static Remiris.Player.PlayerController NearestPlayer(SceneTree tree, Vector3 from)
+    {
+        Remiris.Player.PlayerController best = null;
+        float bestD = float.MaxValue;
+        foreach (var p in Players(tree))
+        {
+            if (p.Health != null && p.Health.IsDead) continue;
+            float d = Flat(p.GlobalPosition - from).LengthSquared();
+            if (d < bestD) { bestD = d; best = p; }
+        }
+        return best ?? Seat1(tree);
+    }
 }
 
 /// <summary>The companion. A human in this slot locks the romance with P1. The flag is data only.</summary>

@@ -26,8 +26,8 @@ public partial class PlayerController
     {
         if (!JoyDown(JoyButton.DpadDown)) return false;
         if (MenuBlocksDown()) return false;
-        bool shoulder = e.IsActionPressed(InputActions.PolarityRadial) || e.IsActionReleased(InputActions.PolarityRadial)
-                        || e.IsActionPressed(InputActions.Stealth) || e.IsActionReleased(InputActions.Stealth)
+        bool shoulder = e.IsActionPressed(A(InputActions.PolarityRadial)) || e.IsActionReleased(A(InputActions.PolarityRadial))
+                        || e.IsActionPressed(A(InputActions.Stealth)) || e.IsActionReleased(A(InputActions.Stealth))
                         || (e is InputEventJoypadButton jb && (jb.ButtonIndex == JoyButton.LeftShoulder || jb.ButtonIndex == JoyButton.RightShoulder));
         if (!shoulder) return false;
         _suppressWheelSelect = true;

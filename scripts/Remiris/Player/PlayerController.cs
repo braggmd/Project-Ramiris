@@ -43,7 +43,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     bool _wasAirborne;
     float _airTime;
     Node3D IStealthTarget.Body => this;
-    public Remiris.Coop.ActorSlot Slot => Remiris.Coop.ActorSlot.P1;
+    public Remiris.Coop.ActorSlot Slot => Seat == 0 ? Remiris.Coop.ActorSlot.P1 : Remiris.Coop.ActorSlot.P2;
     public Remiris.Coop.ControllerKind Control => Remiris.Coop.ControllerKind.Human;
     public bool ValidTarget => IsInsideTree() && (Health == null || !Health.IsDead);
     public Vector3 SensePoint => GlobalPosition + Vector3.Up * (ChildMode ? (Movement.IsCrouching ? StealthTuning.ChildCrouchSensePoint : StealthTuning.ChildSensePointHeight)
@@ -276,17 +276,17 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         AddChild(landingShadow);
         landingShadow.Track(this);
         Cam.Setup(this);
-        Remiris.Coop.PlayerSlots.AttachLocal(this, Cam.Camera, Hud);
+        if (IsSeat1) Remiris.Coop.PlayerSlots.AttachLocal(this, Cam.Camera, Hud);
         Combat.Setup(this, Stamina, GetNodeOrNull<Node3D>("Visual/WeaponPivot"));
         Caster.Setup(this, Energy, () => Cam.Camera);
         Caster.EyeAnchor = HeadAimAnchor;
         Caster.HandCanCast = HandCanCast;
         Caster.AltCastHeld = () => Movement.IsCrouching;   // v9: crouched casts are Load / Shroud / Weld prop
         Combat.DominantRight = () => Caster.PrimaryHand == Hand.Right;
-        Remiris.Skills.Skills.DominantHand = () => Caster.PrimaryHand;   // v6 A-5   // v5.7: maul dominant hand = the primary hand setting
+        if (IsSeat1) Remiris.Skills.Skills.DominantHand = () => Caster.PrimaryHand;   // v6 A-5   // v5.7: maul dominant hand = the primary hand setting
         Caster.TeleportOwner = p => { Movement.Teleport(p, Rotation.Y, cause: "cast"); };
         Caster.TeleportOwnerEx = (p, v) => { Movement.Teleport(p, Rotation.Y, v, "cast"); };
-        Caster.MoveStick = () => Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack);
+        Caster.MoveStick = () => Input.GetVector(A(InputActions.MoveLeft), A(InputActions.MoveRight), A(InputActions.MoveForward), A(InputActions.MoveBack));
         Caster.ViewBasis = () => Cam?.Camera != null ? Cam.Camera.GlobalBasis : GlobalBasis;
         Embodied.Setup(this, GetNode<Node3D>("Visual"));
         Embodied.Ended += EndEmbodimentHands;
@@ -394,7 +394,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         _spawnPos = GlobalPosition;
         _spawnYaw = Rotation.Y;
 
-        if (CanCapture) Input.MouseMode = Input.MouseModeEnum.Captured;
+        if (CanCapture && IsSeat1) Input.MouseMode = Input.MouseModeEnum.Captured;
     }
 
     public void Post(string m) { if (string.IsNullOrEmpty(m)) return; LastMessage = m; LastMessageAge = 0f; }
@@ -450,7 +450,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     {
         foreach (var a in EventQueuedActions)
         {
-            if (!e.IsActionPressed(a) || e.IsEcho()) continue;
+            if (!e.IsActionPressed(A(a)) || e.IsEcho()) continue;
             _queuedSteps[a] = _queuedSteps.GetValueOrDefault(a) + 1;
             _eventPressSeen.Add(a);
             if (e is InputEventMouseButton) WheelStepsQueued++;
@@ -463,31 +463,33 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         _queuedSteps[a] = 0;
         bool polled = Pressed(a);
         if (polled && !_eventPressSeen.Contains(a)) n++;
-        if (polled || !Input.IsActionPressed(a)) _eventPressSeen.Remove(a);
+        if (polled || !Input.IsActionPressed(A(a))) _eventPressSeen.Remove(a);
         return n;
     }
 
     public override void _UnhandledInput(InputEvent e)
     {
+        if (!Remiris.Coop.CoopInput.EventFor(Seat, e)) return;   // C1: the other seat's pad and keys
         bool pickerOpen = Hud?.Picker != null && Hud.Picker.IsOpen;
         bool roomMenu = Remiris.Debugging.TestRoomPanel.IsOpen;
         if (!pickerOpen && !MenuOpen && TuningStation.Active == null && !roomMenu) QueueActionEvents(e);
-        if (e.IsActionPressed(InputActions.DebugMenu) && SettingsOpen) { ToggleSettings(); return; }
-        if (e.IsActionPressed(InputActions.DebugMenu) && DebugUi != null && !pickerOpen) { ToggleDebugMenu(); return; }
-        if (e.IsActionPressed(InputActions.Settings) && SettingsUi != null && !pickerOpen) { ToggleSettings(); return; }
+        if (e.IsActionPressed(A(InputActions.DebugMenu)) && SettingsOpen) { ToggleSettings(); return; }
+        if (e.IsActionPressed(A(InputActions.DebugMenu)) && DebugUi != null && !pickerOpen) { ToggleDebugMenu(); return; }
+        if (e.IsActionPressed(A(InputActions.Settings)) && SettingsUi != null && !pickerOpen) { ToggleSettings(); return; }
         if (e is InputEventMouseMotion && (pickerOpen || MenuOpen || roomMenu)) { /* wheel uses it in _Input; menus use the mouse */ }
         else if (e is InputEventMouseMotion mm && Input.MouseMode == Input.MouseModeEnum.Captured && !roomMenu)
         {
             float ms = MouseSensitivity * GameOptions.MouseSens;   // v5.6 Settings > Camera (mouse sensitivity, invert Y)
             if (Lock.Locked) LockMouseAccum += mm.Relative;   // v6: a hard mouse move switches the lock
-            RotateY(-mm.Relative.X * ms * (Lock.Locked ? 1f - LiveTuning.LockAimAssist : 1f));
+            if (CoopYaw != null) CoopLookMouse(mm.Relative.X * ms);   // C1: the co-op camera owns the heading
+            else RotateY(-mm.Relative.X * ms * (Lock.Locked ? 1f - LiveTuning.LockAimAssist : 1f));
             Cam.AddPitch(-mm.Relative.Y * ms * (GameOptions.InvertYMouse ? -1f : 1f));
         }
         else if (e is InputEventMouseButton mb && mb.Pressed && !MenuOpen && !roomMenu && Input.MouseMode != Input.MouseModeEnum.Captured && CanCaptureNow)
         {
             Input.MouseMode = Input.MouseModeEnum.Captured;
         }
-        bool menuBack = e.IsActionPressed(InputActions.ReleaseMouse) || (MenuOpen || TuningStation.Active != null) && PadMap.IsMenuBack(e);
+        bool menuBack = e.IsActionPressed(A(InputActions.ReleaseMouse)) || (MenuOpen || TuningStation.Active != null) && PadMap.IsMenuBack(e);
         if (menuBack)
         {   // Esc / Start backs out of a panel, else Pause. In a menu, Circle / B backs out. Cross / A confirms and still jumps only outside a menu.
             if (SettingsOpen) ToggleSettings();
@@ -496,8 +498,8 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             else if (Remiris.Debugging.TestRoomPanel.IsOpen) Remiris.Debugging.TestRoom.Live?.Panel?.Close();
             else if (InventoryOpen) ToggleInventory();
             else if (TuningStation.Active != null) TuningStation.Active.Exit();
-            else if (e.IsActionPressed(InputActions.ReleaseMouse) && PauseUi != null && !pickerOpen) { if (Caster.IsCharging || Caster.ChargeBanked) Caster.CancelCharge(); PauseUi.Open(); }
-            else if (!e.IsActionPressed(InputActions.ReleaseMouse)) { GetViewport().SetInputAsHandled(); return; }
+            else if (e.IsActionPressed(A(InputActions.ReleaseMouse)) && PauseUi != null && !pickerOpen) { if (Caster.IsCharging || Caster.ChargeBanked) Caster.CancelCharge(); PauseUi.Open(); }
+            else if (!e.IsActionPressed(A(InputActions.ReleaseMouse))) { GetViewport().SetInputAsHandled(); return; }
             else Input.MouseMode = Input.MouseModeEnum.Visible;
             GetViewport().SetInputAsHandled();
             return;
@@ -513,8 +515,8 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             GetViewport().SetInputAsHandled();
             return;
         }
-        if (e.IsActionPressed(InputActions.Inventory) && Hud?.Inventory != null && !pickerOpen && !DebugMenuOpen) ToggleInventory();
-        if (e.IsActionPressed(InputActions.ToggleShake))
+        if (e.IsActionPressed(A(InputActions.Inventory)) && Hud?.Inventory != null && !pickerOpen && !DebugMenuOpen) ToggleInventory();
+        if (e.IsActionPressed(A(InputActions.ToggleShake)))
         {
             Remiris.Feedback.FeedbackSettings.ShakeEnabled = !Remiris.Feedback.FeedbackSettings.ShakeEnabled;
             Remiris.Audio.AudioHooks.Play("toggle");
@@ -523,7 +525,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         // v5.7 hotkeys 1-9: hover (inventory / power wheel) + number = set; otherwise use
         for (int n = 1; n <= Constants.HotkeyCount; n++)
             if (e.IsActionPressed(InputActions.Hotkey(n)) && !e.IsEcho() && !DebugMenuOpen && !SettingsOpen && TuningStation.Active == null) { HotkeyKey(n); GetViewport().SetInputAsHandled(); return; }
-        if (e.IsActionReleased(InputActions.PolarityRadial))
+        if (e.IsActionReleased(A(InputActions.PolarityRadial)))
         {
             // Clear the latch even when a menu is open. L1+Triangle closes the wheel first, so this release
             // often arrives with the picker already shut and must not be left for the next wheel.
@@ -539,33 +541,33 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             _suppressWheelSelect = false;
         }
         if (MenuOpen) return;   // W2D1-03: no element / help hotkeys while a panel is open
-        if (e.IsActionPressed(InputActions.HotkeyRadial) && Hud?.Hotkeys != null && !pickerOpen) Hud.Hotkeys.Open();
+        if (e.IsActionPressed(A(InputActions.HotkeyRadial)) && Hud?.Hotkeys != null && !pickerOpen) Hud.Hotkeys.Open();
         // v6 (Oriid t75u): D-pad up TOGGLES the hotkey wheel (press = open, press again = close); A / RT / LMB picks + closes
-        if (e.IsActionPressed(InputActions.HotkeyWheelToggle) && Hud?.Hotkeys != null && !pickerOpen)
+        if (e.IsActionPressed(A(InputActions.HotkeyWheelToggle)) && Hud?.Hotkeys != null && !pickerOpen)
         {
             if (Hud.Hotkeys.IsOpen) { Hud.Hotkeys.Close(); HotkeyToggleOpen = false; } else { Hud.Hotkeys.Open(); HotkeyToggleOpen = true; }
             GetViewport().SetInputAsHandled(); return;
         }
-        if (HotkeyToggleOpen && Hud?.Hotkeys != null && Hud.Hotkeys.IsOpen && (e.IsActionPressed(InputActions.Jump) || e.IsActionPressed(InputActions.HandRight)))
+        if (HotkeyToggleOpen && Hud?.Hotkeys != null && Hud.Hotkeys.IsOpen && (e.IsActionPressed(A(InputActions.Jump)) || e.IsActionPressed(A(InputActions.HandRight))))
         {
             int k = Hud.Hotkeys.Close(); HotkeyToggleOpen = false; if (k >= 0) ActivateHotkey(k + 1);
             GetViewport().SetInputAsHandled(); return;
         }
-        if (e.IsActionReleased(InputActions.HotkeyRadial) && Hud?.Hotkeys != null && Hud.Hotkeys.IsOpen) { int k = Hud.Hotkeys.Close(); if (k >= 0) ActivateHotkey(k + 1); }
-        if (e.IsActionPressed(InputActions.PolarityRadial) && JoyDown(JoyButton.RightShoulder))
+        if (e.IsActionReleased(A(InputActions.HotkeyRadial)) && Hud?.Hotkeys != null && Hud.Hotkeys.IsOpen) { int k = Hud.Hotkeys.Close(); if (k >= 0) ActivateHotkey(k + 1); }
+        if (e.IsActionPressed(A(InputActions.PolarityRadial)) && JoyDown(JoyButton.RightShoulder))
         {
             GetViewport().SetInputAsHandled();
             return;
         }
-        if (e.IsActionPressed(InputActions.PolarityRadial) && Hud?.Picker != null && !Caster.IsCharging && PowersAllowed)
+        if (e.IsActionPressed(A(InputActions.PolarityRadial)) && Hud?.Picker != null && !Caster.IsCharging && PowersAllowed)
         {
             _pickerHand = SelectionHand;
             Hud.Picker.Open(_pickerHand);
         }
         // v5.7 (Oriid demo notes): while the wheel is open, hover a power and click: RMB / RT = right hand, LMB / LT = left hand
-        if (pickerOpen && (e.IsActionPressed(InputActions.HandRight) || e.IsActionPressed(InputActions.HandLeft)))
+        if (pickerOpen && (e.IsActionPressed(A(InputActions.HandRight)) || e.IsActionPressed(A(InputActions.HandLeft))))
         {
-            var hand = e.IsActionPressed(InputActions.HandRight) ? Hand.Right : Hand.Left;
+            var hand = e.IsActionPressed(A(InputActions.HandRight)) ? Hand.Right : Hand.Left;
             var hov = Hud.Picker.Hovered;
             if (hov >= 0)
             {
@@ -576,13 +578,14 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             GetViewport().SetInputAsHandled();
             return;
         }
-        if (e.IsActionPressed(InputActions.ToggleHelp)) HelpVisible = !HelpVisible;
+        if (e.IsActionPressed(A(InputActions.ToggleHelp))) HelpVisible = !HelpVisible;
     }
 
     /// <summary>While the element wheel is open, mouse motion points at a wedge instead of turning the camera.
     /// Done in _Input so HUD controls can't swallow the motion first.</summary>
     public override void _Input(InputEvent e)
     {
+        if (!Remiris.Coop.CoopInput.EventFor(Seat, e)) return;   // C1: the other seat's pad and keys
         if (e is InputEventJoypadButton jb && !jb.IsEcho())
         {
             if (jb.Pressed) _joyHeld.Add(jb.ButtonIndex); else _joyHeld.Remove(jb.ButtonIndex);
@@ -676,11 +679,11 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         else if (CanCapture) Input.MouseMode = Input.MouseModeEnum.Captured;
     }
 
-    bool Held(string a) => Input.IsActionPressed(a);
+    bool Held(string a) => Input.IsActionPressed(A(a));
 
     bool Pressed(string a)
     {
-        bool now = Input.IsActionPressed(a);
+        bool now = Input.IsActionPressed(A(a));
         bool was = _prev.TryGetValue(a, out var p) && p;
         _prev[a] = now;
         return now && !was;
@@ -708,14 +711,17 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
 
     public override void _PhysicsProcess(double delta)
     {
-        Remiris.Field.PowerFinishers.Tick((float)delta);
+        float d = (float)delta;
+        if (IsSeat1)
+        {   // once-per-world chores stay with seat 1 (C1)
+            Remiris.Field.PowerFinishers.Tick(d);
         PollManager();
         InputDevice.TickRearm(_joyHeld.Count == 0);
-        float d = (float)delta;
         GymMind.TickAll(d);
-        LastMessageAge += d;
         if (!Mathf.IsEqualApprox((float)Engine.TimeScale, DebugSettings.TimeScale) && !Remiris.Feedback.Hitstop.Active)
             Engine.TimeScale = DebugSettings.TimeScale;
+        }
+        LastMessageAge += d;
 
         if (_respawnTimer > 0f)
         {
@@ -736,8 +742,9 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         WatchUi(blocked || wheel);
 
         // ---- right stick: camera look, or point the element wheel
-        var look = Input.GetVector(InputActions.LookLeft, InputActions.LookRight, InputActions.LookUp, InputActions.LookDown);
+        var look = Input.GetVector(A(InputActions.LookLeft), A(InputActions.LookRight), A(InputActions.LookUp), A(InputActions.LookDown));
         if (wheel) { if (look.LengthSquared() > 0.04f) { if (hkWheel) Hud.Hotkeys.Point(look); else Hud.Picker.Point(look); } }
+        else if (CoopLook(blocked ? Vector2.Zero : look, d)) { }
         else if (!blocked && look != Vector2.Zero)
         {
             RotateY(-look.X * Constants.JoyLookYawSpeed * GameOptions.StickSens * d);   // v5.6 controller sensitivity / invert Y (separate from the mouse)
@@ -802,18 +809,18 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         StealthHeld = false;
         CrouchTick(d, blocked || stag);
         bool pressL0 = Pressed(InputActions.HandLeft), pressR0 = Pressed(InputActions.HandRight);
-        var moveRaw = Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack);
+        var moveRaw = Input.GetVector(A(InputActions.MoveLeft), A(InputActions.MoveRight), A(InputActions.MoveForward), A(InputActions.MoveBack));
         DodgeTick(d, blocked || wheel, stag, ref pressL0, ref pressR0, moveRaw);
         bool heldL0 = Held(InputActions.HandLeft) && !blocked;
         bool heldR0 = Held(InputActions.HandRight) && !blocked;
         PowerDualTick(blocked || wheel, ref pressL0, ref pressR0, ref heldL0, ref heldR0);
         var mi = new MoveInput
         {
-            Move = blocked || stag ? Vector2.Zero : Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack),
+            Move = blocked || stag ? Vector2.Zero : Input.GetVector(A(InputActions.MoveLeft), A(InputActions.MoveRight), A(InputActions.MoveForward), A(InputActions.MoveBack)),
             JumpPressed = Pressed(InputActions.Jump) && !blocked && !stag,
             JumpHeld = Held(InputActions.Jump) && !blocked,
             Sprint = HoldToggle.Resolve(InputActions.Sprint, AccessOptions.ToggleSprint, Pressed(InputActions.Sprint), Held(InputActions.Sprint),
-                         stop: blocked || stag || Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack) == Vector2.Zero) && !_ateL3 && !completeL,
+                         stop: blocked || stag || Input.GetVector(A(InputActions.MoveLeft), A(InputActions.MoveRight), A(InputActions.MoveForward), A(InputActions.MoveBack)) == Vector2.Zero) && !_ateL3 && !completeL,
             Walk = false,
             Duck = _crouchLatched,
             Prone = _prone,
@@ -885,8 +892,8 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         if (blocked || wheel || Grabbed || CutsceneLock)
         {
             Caster?.AbortCast();
-            _handSuppressed[0] = Input.IsActionPressed(InputActions.HandLeft);
-            _handSuppressed[1] = Input.IsActionPressed(InputActions.HandRight);
+            _handSuppressed[0] = Input.IsActionPressed(A(InputActions.HandLeft));
+            _handSuppressed[1] = Input.IsActionPressed(A(InputActions.HandRight));
         }
         // ---- the two hands (v5.7: each trigger drives whatever its slot holds - PlayerControllerV57.HandsTick)
         bool castL = false, castR = false;
@@ -898,7 +905,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         Movement.GravityMultiplier = Caster.OperatorGravityMult * Embodied.GravityMult(falling) * hoverG * Remiris.World.Ground.GravityScale;   // v9 M5: moon prison
         if (Caster.Hovering && !IsOnFloor())
         {
-            var stick = Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack);
+            var stick = Input.GetVector(A(InputActions.MoveLeft), A(InputActions.MoveRight), A(InputActions.MoveForward), A(InputActions.MoveBack));
             var wish = GlobalBasis * new Vector3(stick.X, 0f, stick.Y);
             wish.Y = 0f;
             if (wish.LengthSquared() > 0.04f) wish = wish.Normalized() * Constants.DawnlightGlideSpeed;
@@ -995,8 +1002,8 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         bool f3 = TuningOpen;
         if (!f2 && !f3) return false;
         bool circle = PadMap.IsMenuBack(e);
-        bool esc = e.IsActionPressed(InputActions.ReleaseMouse);
-        bool cancel = e.IsActionPressed("ui_cancel");
+        bool esc = e.IsActionPressed(A(InputActions.ReleaseMouse));
+        bool cancel = e.IsActionPressed(A("ui_cancel"));
         if (circle || esc || cancel)
         {
             if ((f3 && TuningUi.HandleBack()) || (f2 && DebugUi.CloseFrontPopup())) return true;
@@ -1076,9 +1083,9 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         if (Caster != null && (Caster.IsCharging || Caster.ChargeBanked)) Caster.CancelCharge();
         // Casts start from the held trigger, not the press edge. Swallowing the edge still left a held hand charging
         // the moment a menu or tuning station closed. Keep those hands quiet until the trigger actually comes up.
-        _handSuppressed[0] = Input.IsActionPressed(InputActions.HandLeft);
-        _handSuppressed[1] = Input.IsActionPressed(InputActions.HandRight);
-        foreach (var a in GatedWhileMenu) _prev[a] = Input.IsActionPressed(a);
+        _handSuppressed[0] = Input.IsActionPressed(A(InputActions.HandLeft));
+        _handSuppressed[1] = Input.IsActionPressed(A(InputActions.HandRight));
+        foreach (var a in GatedWhileMenu) _prev[a] = Input.IsActionPressed(A(a));
         _queuedSteps.Clear(); _eventPressSeen.Clear();
         _padLeft = _padRight = _padDown = _padUp = 0;
     }
@@ -1258,8 +1265,8 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     {
         EndPowerDual();
         Caster?.AbortCast();
-        _handSuppressed[0] = Input.IsActionPressed(InputActions.HandLeft);
-        _handSuppressed[1] = Input.IsActionPressed(InputActions.HandRight);
+        _handSuppressed[0] = Input.IsActionPressed(A(InputActions.HandLeft));
+        _handSuppressed[1] = Input.IsActionPressed(A(InputActions.HandRight));
         Health.Revive();
         Movement.Teleport(_spawnPos, _spawnYaw, cause: "respawn");
         Cam.SetPitch(0f);
@@ -1293,7 +1300,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     /// <summary>Standing head for spells and teleport aim. Crouch and the child body use a lower point. Not a tracked VR headset.</summary>
     public override void _EnterTree()
     {
-        if (Cam != null) Remiris.Coop.PlayerSlots.AttachLocal(this, Cam.Camera, Hud);
+        if (Cam != null && IsSeat1) Remiris.Coop.PlayerSlots.AttachLocal(this, Cam.Camera, Hud);
         Remiris.Coop.PlayableRoster.Register(this);
         base._EnterTree();
     }

@@ -86,7 +86,7 @@ public static class PlayerSlots
             var slot = _slots[0];
             if (slot.Body == null || !GodotObject.IsInstanceValid(slot.Body))
             {
-                var body = (Engine.GetMainLoop() as SceneTree)?.GetFirstNodeInGroup("player") as Node3D;
+                var body = PlayableRoster.Seat1(Engine.GetMainLoop() as SceneTree) as Node3D ?? (Engine.GetMainLoop() as SceneTree)?.GetFirstNodeInGroup("player") as Node3D;
                 if (body is Remiris.Player.PlayerController player)
                     AttachLocal(player, player.Cam?.Camera, player.Hud);
                 else if (body != null)

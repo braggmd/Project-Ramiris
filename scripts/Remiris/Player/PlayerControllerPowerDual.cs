@@ -18,7 +18,7 @@ public partial class PlayerController
     /// <summary>A held trigger owns Square. Reload, pickup, and use do not see it, including Down plus Square.</summary>
     public bool EatPowerSquare(InputEvent e)
     {
-        bool square = e.IsActionPressed(InputActions.Use)
+        bool square = e.IsActionPressed(A(InputActions.Use))
                       || (e is InputEventJoypadButton jb && jb.Pressed && !jb.IsEcho() && jb.ButtonIndex == JoyButton.X);
         if (!square) return false;
         return Held(InputActions.HandLeft) || Held(InputActions.HandRight);

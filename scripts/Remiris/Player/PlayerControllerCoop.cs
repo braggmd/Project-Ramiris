@@ -1,0 +1,40 @@
+using Godot;
+using Remiris.Coop;
+
+namespace Remiris.Player;
+
+/// <summary>
+/// C1 (v9 co-op, OPTION): the real player controller, once per seat. Seat 0 is the player the game always had.
+/// Seat 1 reads its own copy of the InputMap (CoopInput), ignores the mouse and the other pad, and does not run the
+/// once-per-world chores (debug manager, slow-motion, gym ticks). Set Seat before the node enters the tree.
+/// </summary>
+public partial class PlayerController
+{
+    /// <summary>0 = player 1, 1 = player 2. Set before AddChild.</summary>
+    public int Seat;
+    public bool IsSeat1 => Seat == 0;
+    /// <summary>While set, the co-op camera owns this player's heading: the right stick turns that view (CoopTurn)
+    /// and the body faces the view, so movement stays camera-relative as in the solo game.</summary>
+    public System.Func<float> CoopYaw;
+    /// <summary>Right-stick X for this seat while the co-op camera owns the heading. The rig reads and clears it.</summary>
+    public float CoopTurn { get; private set; }
+    public float TakeCoopTurn() { float t = CoopTurn; CoopTurn = 0f; return t; }
+
+    /// <summary>The InputMap action this seat reads.</summary>
+    string A(string action) => CoopInput.Act(Seat, action);
+
+    /// <summary>Hold-to-show co-op HUD for this seat (Oriid 12/02 14:18 ET).</summary>
+    public bool CoopHudHeld => InputMap.HasAction(A(Remiris.Shared.Constants.CoopHudAction)) && Input.IsActionPressed(A(Remiris.Shared.Constants.CoopHudAction));
+
+    /// <summary>Mouse X in radians (positive turns right), added to the same turn the stick feeds.</summary>
+    void CoopLookMouse(float radians) => CoopTurn -= radians / Mathf.Max(0.01f, Remiris.Shared.Constants.CoopTurnSpeed);
+
+    /// <summary>Returns true when the co-op camera handled the look stick this frame.</summary>
+    bool CoopLook(Vector2 look, float d)
+    {
+        if (CoopYaw == null) return false;
+        CoopTurn -= look.X * d;   // same sense as the solo RotateY(-look.X)
+        Rotation = new Vector3(Rotation.X, CoopYaw(), Rotation.Z);
+        return true;
+    }
+}

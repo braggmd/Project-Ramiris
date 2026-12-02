@@ -124,7 +124,7 @@ public partial class PublicSpareBeat : Node3D
     public void Build(bool witness, Vector3? witnessAt)
     {
         _built = true;
-        _kid ??= GetTree()?.GetFirstNodeInGroup("player") as PlayerController;
+        _kid ??= Remiris.Coop.PlayableRoster.Seat1(GetTree());
         PublicSpareLines.TrySet(fsp_variant);
         PublicSpareLines.ReadArgs();
         fsp_variant = PublicSpareLines.Current;

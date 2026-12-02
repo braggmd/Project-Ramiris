@@ -336,7 +336,7 @@ public partial class PrologueDirector : Node3D
         SceneSwitcher.Instance?.Load(SceneSwitcher.PlazaPath);
     }
 
-    PlayerController FindChild() => GetTree().GetFirstNodeInGroup("player") as PlayerController
+    PlayerController FindChild() => Remiris.Coop.PlayableRoster.Seat1(GetTree())
         ?? GetParent().GetNodeOrNull<PlayerController>("Player");
 
     // ------------------------------------------------------------------ goal hooks

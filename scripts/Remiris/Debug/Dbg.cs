@@ -19,7 +19,7 @@ namespace Remiris.Debugging;
 public static class Dbg
 {
     public static readonly List<(string key, string value)> Logged = new();
-    static PlayerController P => (Engine.GetMainLoop() as SceneTree)?.GetFirstNodeInGroup("player") as PlayerController;
+    static PlayerController P => Remiris.Coop.PlayableRoster.Seat1(Engine.GetMainLoop() as SceneTree);
     static DebugMenu Menu => P?.DebugUi;
 
     /// <summary>Spawn an enemy def id ("thrall_warden", "pack_hunter"...) or "dummy" / "teacher". pos is world feet.

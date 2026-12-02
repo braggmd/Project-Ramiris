@@ -67,7 +67,7 @@ public partial class PlayerController
     void ProneHoldTick(float d)
     {
         if (_dtHold < 0f) return;
-        if (!Input.IsActionPressed(InputActions.Stealth)) { _dtHold = -1f; return; }
+        if (!Input.IsActionPressed(A(InputActions.Stealth))) { _dtHold = -1f; return; }
         _dtHold += d;
         if (_dtHold >= Constants.ProneHold) { _dtHold = -1f; GoProne(); }
     }
@@ -80,7 +80,7 @@ public partial class PlayerController
         LockMouseAccum *= Mathf.Max(0f, 1f - d / Constants.LockSwitchMouseWindow);   // only a HARD (fast) mouse move counts
         if (!Lock.Locked || blocked) { LockMouseAccum = Vector2.Zero; return; }
         if (_lockSwitchCd > 0f) return;
-        var stick = Input.GetVector(InputActions.LookLeft, InputActions.LookRight, InputActions.LookUp, InputActions.LookDown);
+        var stick = Input.GetVector(A(InputActions.LookLeft), A(InputActions.LookRight), A(InputActions.LookUp), A(InputActions.LookDown));
         Vector2 dir = Vector2.Zero;
         if (stick.Length() >= Constants.LockSwitchStick) dir = stick;
         else if (LockMouseAccum.Length() >= Constants.LockSwitchMousePx) dir = LockMouseAccum;

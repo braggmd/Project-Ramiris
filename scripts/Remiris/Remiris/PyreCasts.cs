@@ -163,10 +163,10 @@ public partial class HeatWave : Node3D
             if (Sign < 0) host.AbsorbCold(d, Rate);
             else host.AbsorbHeat(d, Rate);
         }
-        var player = GetTree()?.GetFirstNodeInGroup("player") as PlayerController;
-        if (player != null && player.GlobalPosition.DistanceTo(GlobalPosition) <= Radius)
-            if (Sign < 0) player.Temperature?.Cool(d, Constants.BodyTempZoneRate);
-            else player.Temperature?.Heat(d, Constants.BodyTempZoneRate);
+        foreach (var player in Remiris.Coop.PlayableRoster.Players(GetTree()))   // C1: every player in the zone
+            if (player.GlobalPosition.DistanceTo(GlobalPosition) <= Radius)
+                if (Sign < 0) player.Temperature?.Cool(d, Constants.BodyTempZoneRate);
+                else player.Temperature?.Heat(d, Constants.BodyTempZoneRate);
         if (_age >= Life) QueueFree();
     }
 }

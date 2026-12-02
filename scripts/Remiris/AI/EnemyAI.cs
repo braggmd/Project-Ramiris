@@ -439,7 +439,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     {
         var near = Remiris.Coop.PlayableRoster.Nearest(GlobalPosition);
         if (near != null) return near;
-        return GetTree()?.GetFirstNodeInGroup("player") as IStealthTarget;
+        return Remiris.Coop.PlayableRoster.Seat1(GetTree()) as IStealthTarget ?? GetTree()?.GetFirstNodeInGroup("player") as IStealthTarget;
     }
 
     public override void _Ready()

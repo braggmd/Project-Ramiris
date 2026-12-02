@@ -63,7 +63,7 @@ public partial class EnemyCaster : Node
     public override void _EnterTree() => All.Add(this);
     public override void _ExitTree() { All.Remove(this); DropVisuals(); }
 
-    PlayerController Player => GetTree()?.GetFirstNodeInGroup("player") as PlayerController;
+    PlayerController Player => Remiris.Coop.PlayableRoster.NearestPlayer(GetTree(), _e != null && GodotObject.IsInstanceValid(_e) ? _e.GlobalPosition : Vector3.Zero);   // C1: the nearer player
 
     bool Broken => _e.State is AiState.Staggered or AiState.Stunned or AiState.Dead || _e.Host.Has(StatusIds.Frozen) || _e.Host.IsStunned;
 

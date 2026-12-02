@@ -77,7 +77,7 @@ public partial class DynamicSplitCamera : Node
         (PointerA, PointerTextA) = MakePointer(layer, "PointerToP2", ColB);
         (PointerB, PointerTextB) = MakePointer(layer, "PointerToP1", ColA);
         RingA = MakeRing(A, ColB); RingB = MakeRing(B, ColA);
-        Status = new Label { Name = "CoopStatus", Position = new Vector2(16, 12) };
+        Status = new Label { Name = "CoopStatus", Position = new Vector2(16, 96) };
         Status.AddThemeFontSizeOverride("font_size", 16);
         Status.AddThemeColorOverride("font_outline_color", Colors.Black);
         Status.AddThemeConstantOverride("outline_size", 5);
@@ -215,7 +215,7 @@ public partial class DynamicSplitCamera : Node
         Status.Visible = ShowStatus;
         if (ShowStatus)
             Status.Text = $"CO-OP PROTOTYPE   {(f.Split ? "SPLIT (" + f.Reason + ")" : "SHARED")}   apart {f.FlatDistance:0.0} m   height gap {f.HeightGap:0.0} m   render scale {scale:0.00}\n"
-                        + $"P1: WASD move, Space jump, Q/E turn, pad 1     P2: IJKL move, Enter jump, U/O turn, pad 2     hold H (P1) / N (P2) / touchpad: HUD     F7 force split";
+                        + $"P1: WASD move, Space jump, mouse or right stick turn, pad 1     P2: IJKL move, Enter jump, U/O turn, pad 2     hold V (P1) / N (P2) / touchpad: HUD     F7 force split";
     }
 
     public override void _ExitTree()

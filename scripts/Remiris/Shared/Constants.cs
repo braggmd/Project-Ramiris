@@ -1130,4 +1130,7 @@ public static class Constants
     public const float CoopPointerAlpha = 0.45f;       // PROTOTYPE [GUESS]. Partner arrow at rest: see-through, never in the way.
     public const float CoopPointerAlphaHud = 0.9f;     // PROTOTYPE [GUESS]. While the HUD button is held.
     public const float CoopStandInSpeed = 5.5f;        // PROTOTYPE [GUESS]. Stand-in body run speed in the co-op yard.
+    public const string CoopHudAction = "CoopHud";   // C1: hold-to-show co-op HUD (PS5 touchpad, V; seat 2 N)
+    public const float BatchCellSize = 24f;   // PROTOTYPE [GUESS]. Ground cell (m) for merged static city meshes; smaller culls better, larger draws fewer.
+    public static bool BatchCity = true;   // v9 speed track: merge the plaza's still CSG into a few meshes at load (StaticBatcher).
 }

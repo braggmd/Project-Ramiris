@@ -230,8 +230,8 @@ public partial class AquaDome : Node3D
                 OverwriteLesser(host.Body);
                 if (!host.IsAlly && host.Body is not PlayerController) Eject(host.Body);
             }
-            var player = GetTree()?.GetFirstNodeInGroup("player") as PlayerController;
-            if (player != null && player.GlobalPosition.DistanceTo(GlobalPosition) <= Radius)
+            foreach (var player in Remiris.Coop.PlayableRoster.Players(GetTree()))   // C1: every player inside the ward
+            if (player.GlobalPosition.DistanceTo(GlobalPosition) <= Radius)
             {
                 player.Health?.Heal(heal);
                 OverwriteLesser(player);

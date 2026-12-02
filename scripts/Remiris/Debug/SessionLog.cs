@@ -322,7 +322,7 @@ public static class SessionLog
     static void PollCamera()
     {
         var tree = Engine.GetMainLoop() as SceneTree;
-        var p = tree?.GetFirstNodeInGroup("player") as PlayerController;
+        var p = Remiris.Coop.PlayableRoster.Seat1(tree);
         if (p?.Cam == null) return;
         string mode = p.Cam.ChildView ? "child" : "adult";
         if (p.Cam.PullingBack) mode = "pullback";

@@ -346,7 +346,7 @@ public partial class DayOneDoor : StaticBody3D
 
     public override void _PhysicsProcess(double _)
     {
-        _player ??= GetTree()?.GetFirstNodeInGroup("player") as PlayerController;
+        _player ??= Remiris.Coop.PlayableRoster.Seat1(GetTree());
         RefreshOutline();
         if (_player == null || Card.IsOpen || OutlineHeld) return;
         if (_player.GlobalPosition.DistanceTo(GlobalPosition) > 2.2f) return;
