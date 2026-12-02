@@ -1,0 +1,162 @@
+{
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "draft": true,
+ "about": "Intro card (title, subtitle, one line) and defeat line for every boss in data/bosses/. The Last Listener is no fight; its card plays as she begins.",
+ "source": "Claude/scripts/ingame_text.py (story thread). Ids from /mnt/project-files/v9-data/data/ (systems thread).",
+ "bosses": {
+  "archon_cassius": {
+   "name": "Cassius",
+   "card": {
+    "title": "CASSIUS",
+    "subtitle": "the Archon",
+    "line": "He has waited since the First War. He can wait through you."
+   },
+   "defeat": "For the first time since the First War, he is tired."
+  },
+  "army_wade": {
+   "name": "Wade Merrick",
+   "card": {
+    "title": "WADE MERRICK",
+    "subtitle": "the Cult's Right Hand",
+    "line": "He leads the Cult's army. He has never lost a field."
+   },
+   "defeat": "He kneels, and does not raise the sword again."
+  },
+  "hunt_almoner": {
+   "name": "The Almoner",
+   "card": {
+    "title": "THE ALMONER",
+    "subtitle": "the Almoner",
+    "line": "She feeds you first."
+   },
+   "defeat": "Her ledger falls open on the floor."
+  },
+  "hunt_azure_drake": {
+   "name": "The Azure Drake",
+   "card": {
+    "title": "THE AZURE DRAKE",
+    "subtitle": "A sick drake of the Azure Veils",
+    "line": "It has learned to follow the drowned bell."
+   },
+   "defeat": "It dives, and doesn't come back up."
+  },
+  "hunt_chandler": {
+   "name": "The Chandler",
+   "card": {
+    "title": "THE CHANDLER",
+    "subtitle": "the Chandler",
+    "line": "She counts what the city can afford."
+   },
+   "defeat": "Her lamps go out, and real light comes back."
+  },
+  "hunt_mender": {
+   "name": "The Mender",
+   "card": {
+    "title": "THE MENDER",
+    "subtitle": "the Mender",
+    "line": "It hurts less than it did."
+   },
+   "defeat": "The tanks run clear."
+  },
+  "hunt_reader": {
+   "name": "The Reader",
+   "card": {
+    "title": "THE READER",
+    "subtitle": "the Reader",
+    "line": "He reads aloud, and the world does what it says."
+   },
+   "defeat": "The page goes blank in his hand."
+  },
+  "hunt_shepherd": {
+   "name": "The Shepherd",
+   "card": {
+    "title": "THE SHEPHERD",
+    "subtitle": "the Shepherd",
+    "line": "He calls himself their servant."
+   },
+   "defeat": "The strung things fall where they stand."
+  },
+  "hunt_thunderhoof": {
+   "name": "Thunderhoof",
+   "card": {
+    "title": "THUNDERHOOF",
+    "subtitle": "The herd bull of the Endless Reach",
+    "line": "A Cult lamp burns in the grass, and the bull is mad with it."
+   },
+   "defeat": "The herd moves again."
+  },
+  "hunt_vestal": {
+   "name": "The Vestal",
+   "card": {
+    "title": "THE VESTAL",
+    "subtitle": "the Vestal",
+    "line": "Show me your hands."
+   },
+   "defeat": "Her gloves are marked at last."
+  },
+  "keeper_bellwright": {
+   "name": "The Bellwright",
+   "card": {
+    "title": "THE BELLWRIGHT",
+    "subtitle": "Keeper of Ironroot",
+    "line": "It has rung for centuries. It is waiting for an answer."
+   },
+   "defeat": "The last ring dies away."
+  },
+  "keeper_cinder_warden": {
+   "name": "The Cinder Warden",
+   "card": {
+    "title": "THE CINDER WARDEN",
+    "subtitle": "Keeper of the Lamp Cellars",
+    "line": "Every fire you light, it drinks."
+   },
+   "defeat": "The braziers go dark. So does it."
+  },
+  "keeper_drowned_mercy": {
+   "name": "The Drowned Mercy",
+   "card": {
+    "title": "THE DROWNED MERCY",
+    "subtitle": "Keeper of the Azure Shallows",
+    "line": "It isn't angry. It's hurting."
+   },
+   "defeat": "It sinks, and the water goes still."
+  },
+  "keeper_kings_shadow": {
+   "name": "The King's Shadow",
+   "card": {
+    "title": "THE KING'S SHADOW",
+    "subtitle": "Keeper of the First King's tomb",
+    "line": "Cassius, as he was in the First War."
+   },
+   "defeat": "The shadow thins in the light, and goes."
+  },
+  "keeper_last_listener": {
+   "name": "The Last Listener",
+   "card": {
+    "title": "THE LAST LISTENER",
+    "subtitle": "Keeper of the Deep Warren",
+    "line": "She remembers his voice. Hear her out."
+   },
+   "defeat": "She falls asleep mid-sentence, smiling."
+  },
+  "keeper_linesman": {
+   "name": "The Linesman",
+   "card": {
+    "title": "THE LINESMAN",
+    "subtitle": "Keeper of Stormheart",
+    "line": "The line holds while he holds it."
+   },
+   "defeat": "The ring closes. He doesn't move again."
+  },
+  "keeper_rime_bride": {
+   "name": "The Rime Bride",
+   "card": {
+    "title": "THE RIME BRIDE",
+    "subtitle": "Keeper of the Ice Dungeon",
+    "line": "She does what you did, one beat late."
+   },
+   "defeat": "She stops copying, and melts."
+  }
+ }
+}

@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ascension, Saiya climbs. Plays when the player hands her the First King's lamp at the foot of the lit stair.
+  "id": "a5_stair_saiya",
+  "draft": true,
+  "start": "take",
+  "nodes": [
+    {
+      "id": "take",
+      "who": "Saiya",
+      "line": "My turn to keep someone.",
+      "next": "go"
+    },
+    {
+      "id": "go",
+      "who": "Saiya",
+      "line": "Don't follow me up. I'll know if you do."
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  // [DRAFT - Claude] Major choice row 46.
+  "id": "q_gate_vaults_reckoning",
+  "draft": true,
+  "kind": "faction",
+  "title": "The Council Hall vaults: the Reckoning",
+  "acts": [
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "civic_heart",
+  "heard": [
+    "gate.vaults.paid|gate.vaults.heard|gate.vaults.forced"
+  ],
+  "start": [],
+  "talk": [
+    "gate_vaults_reckoning"
+  ],
+  "steps": [
+    {
+      "id": "face",
+      "goal": "Face them on the way out.",
+      "done": [
+        "scene:gate_vaults_reckoning"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.gate_vaults_reckoning.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "major_choice": 46,
+  "bot": {
+    "main": "skip",
+    "evil": "do"
+  }
+}

@@ -1,0 +1,65 @@
+{
+  // [DRAFT - Claude] Faction line from Outsider_faction_lines_v1_OPTION.md: Door, Errand, Test, Oath, Turn. Joining is tracked by the faction's Standing.
+  "id": "q_faction_windborne",
+  "draft": true,
+  "kind": "faction",
+  "title": "Windborne Clans",
+  "acts": [
+    "2",
+    "3",
+    "4"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "fl_windborne_run"
+  ],
+  "steps": [
+    {
+      "id": "door",
+      "goal": "A wounded rider on the road (an AI director nudge). Bring them to a Clan camp, or take their beast",
+      "done": [
+        "quest.faction_windborne.door"
+      ]
+    },
+    {
+      "id": "errand",
+      "goal": "Recover a herd scattered by a Pack Hunter run. The Clans pay in a riding beast",
+      "done": [
+        "quest.faction_windborne.errand"
+      ]
+    },
+    {
+      "id": "test",
+      "goal": "Rhen's herd-rights test (companion arc, Major choices row 10). Without Rhen, Khaness asks it herself",
+      "done": [
+        "quest.faction_windborne.test"
+      ]
+    },
+    {
+      "id": "oath",
+      "goal": "Ride with the Clans at the Spine gate, then the Sky Sentinel ridge",
+      "done": [
+        "quest.faction_windborne.oath"
+      ]
+    },
+    {
+      "id": "turn",
+      "goal": "During Overtime, the outskirts run. Khaness has time to save the Clan camps or the city's outer farms, only one.",
+      "done": [
+        "quest.faction_windborne.turn"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.faction_windborne.done"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "major_choice": 37,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

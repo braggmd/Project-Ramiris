@@ -1,0 +1,88 @@
+{
+  // [DRAFT - Claude] The Windborne camp: the reckoning on the way out after a back way. Major choice row 43.
+  "id": "gate_windborne_reckoning",
+  "draft": true,
+  "start": "wait",
+  "nodes": [
+    {
+      "id": "wait",
+      "who": "Hadda Rhenmark",
+      "line": "The plain is wide, and we ride it better than you. You came into our lines without asking.",
+      "options": [
+        {
+          "text": "Fight me. One rider, one blade.",
+          "goto": "a",
+          "set": [
+            "ws.gate.windborne=sentenced"
+          ],
+          "heart": "good",
+          "major_choice": 43
+        },
+        {
+          "text": "I'll pay the blood-price.",
+          "goto": "b",
+          "set": [
+            "ws.gate.windborne=paid_off",
+            "gate.windborne.fine"
+          ]
+        },
+        {
+          "text": "Arlo did nothing but take my money. Leave him out of it.",
+          "goto": "c",
+          "need": [
+            "gate.windborne.paid"
+          ],
+          "set": [
+            "ws.gate.windborne.helper=spared"
+          ],
+          "heart": "good",
+          "major_choice": 43
+        },
+        {
+          "text": "Leave the one who helped me to you.",
+          "goto": "sell",
+          "need": [
+            "gate.windborne.paid"
+          ],
+          "set": [
+            "ws.gate.windborne.helper=punished"
+          ],
+          "heart": "evil",
+          "major_choice": 43
+        },
+        {
+          "text": "Ride.",
+          "goto": "run",
+          "set": [
+            "ws.gate.windborne=hostile"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a",
+      "who": "Hadda Rhenmark",
+      "line": "Clans settle it face to face. Win, and you're owed a seat. Lose, and you walk home."
+    },
+    {
+      "id": "b",
+      "who": "Hadda Rhenmark",
+      "line": "Four hundred, to the families on the watch you shamed."
+    },
+    {
+      "id": "c",
+      "who": "Hadda Rhenmark",
+      "line": "Then he keeps his horse. You keep the debt."
+    },
+    {
+      "id": "sell",
+      "who": "Hadda Rhenmark",
+      "line": "Arlo is taken away. They don't look back at you."
+    },
+    {
+      "id": "run",
+      "who": "Hadda Rhenmark",
+      "line": "Ride, then. We'll know your dust from now on."
+    }
+  ]
+}

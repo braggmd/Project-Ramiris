@@ -1,0 +1,35 @@
+{
+  // [DRAFT - Claude] sc_3_09, Talk, The Inkward archive. From the Act scene breakdown.
+  "id": "q_main_sc_3_09",
+  "draft": true,
+  "kind": "main",
+  "title": "The truth in pieces (Q29, Q30)",
+  "acts": [
+    "3"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a3_first_king_scrap"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "The Sentence and the First King Scrap. Cassius traced through every era.",
+      "done": [
+        "scene:a3_first_king_scrap"
+      ]
+    }
+  ],
+  "done_sets": [
+    "lore.first_king",
+    "quest.main_sc_3_09.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

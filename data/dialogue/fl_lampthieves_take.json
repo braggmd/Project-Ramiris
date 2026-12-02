@@ -13,7 +13,7 @@
           "text": "Down to Warrenrow and Dustveil.",
           "goto": "r1",
           "set": [
-            "lt.take=poor"
+            "ws.lt.take=poor"
           ],
           "standing": {
             "shelter": 1
@@ -23,7 +23,7 @@
           "text": "To the Syndicate.",
           "goto": "r2",
           "set": [
-            "lt.take=syndicate"
+            "ws.lt.take=syndicate"
           ],
           "standing": {
             "undercroft": 2
@@ -33,14 +33,14 @@
           "text": "To me.",
           "goto": "r3",
           "set": [
-            "lt.take=self"
+            "ws.lt.take=self"
           ]
         },
         {
           "text": "Sell it to a rival House.",
           "goto": "r4",
           "set": [
-            "lt.take=rival"
+            "ws.lt.take=rival"
           ],
           "standing": {
             "court": 1

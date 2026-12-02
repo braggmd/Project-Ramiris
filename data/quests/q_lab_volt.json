@@ -1,0 +1,53 @@
+{
+  // [DRAFT - Claude] First pass. Tests Diligence. Interiors in Claude/story/Labyrinth_interiors_*.
+  "id": "q_lab_volt",
+  "draft": true,
+  "kind": "labyrinth",
+  "title": "Stormheart",
+  "acts": [
+    "2"
+  ],
+  "where": "endless_reach",
+  "heard": [
+    "labyrinth.volt.known"
+  ],
+  "start": [],
+  "talk": [
+    "lab_volt_echo",
+    "lab_volt_keeper"
+  ],
+  "steps": [
+    {
+      "id": "walk",
+      "goal": "Walk the six rooms of Stormheart.",
+      "done": [
+        "labyrinth.volt.walk"
+      ]
+    },
+    {
+      "id": "echo",
+      "goal": "Follow the Echo of the King who built it.",
+      "done": [
+        "labyrinth.volt.echo"
+      ]
+    },
+    {
+      "id": "keeper",
+      "goal": "Beat the Keeper.",
+      "done": [
+        "labyrinth.volt.keeper"
+      ]
+    }
+  ],
+  "done_sets": [
+    "labyrinth.volt.cleared",
+    "power.volt"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

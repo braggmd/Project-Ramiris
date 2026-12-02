@@ -1,0 +1,34 @@
+{
+  // [DRAFT - Claude] sc_4_07, Play, The outskirts on a hover bike. From the Act scene breakdown.
+  "id": "q_main_sc_4_07",
+  "draft": true,
+  "kind": "main",
+  "title": "Overtime",
+  "acts": [
+    "4"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a4_overtime"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Only if every priest but Cassius is dead. He reaches for souls where death counts",
+      "done": [
+        "scene:a4_overtime"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.main_sc_4_07.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

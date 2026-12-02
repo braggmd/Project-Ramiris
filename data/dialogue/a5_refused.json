@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] A place that will not answer this player. One line per place, played on touch.
+  "id": "a5_refused",
+  "draft": true,
+  "start": "rusted",
+  "nodes": [
+    {
+      "id": "rusted",
+      "who": "The iron ring",
+      "line": "The ring is rusted shut. It has nothing to say to you."
+    }
+  ]
+}

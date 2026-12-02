@@ -13,7 +13,7 @@
           "text": "That flame is the wrong color.",
           "goto": "wrong",
           "need": [
-            "lab.1.clear"
+            "labyrinth.pyre.cleared"
           ],
           "set": [
             "cult.chandler_seen"

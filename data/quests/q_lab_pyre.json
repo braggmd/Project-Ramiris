@@ -1,0 +1,54 @@
+{
+  // [DRAFT - Claude] First pass. Tests Temperance. Interiors in Claude/story/Labyrinth_interiors_*.
+  "id": "q_lab_pyre",
+  "draft": true,
+  "kind": "labyrinth",
+  "title": "The Lamp Cellars",
+  "acts": [
+    "1"
+  ],
+  "where": "verdant_crowns",
+  "heard": [
+    "labyrinth.pyre.known"
+  ],
+  "start": [],
+  "talk": [
+    "lab_pyre_echo",
+    "lab_pyre_echo_burned",
+    "lab_pyre_keeper"
+  ],
+  "steps": [
+    {
+      "id": "walk",
+      "goal": "Walk the six rooms of The Lamp Cellars.",
+      "done": [
+        "labyrinth.pyre.walk"
+      ]
+    },
+    {
+      "id": "echo",
+      "goal": "Follow the Echo of the King who built it.",
+      "done": [
+        "labyrinth.pyre.echo"
+      ]
+    },
+    {
+      "id": "keeper",
+      "goal": "Beat the Keeper.",
+      "done": [
+        "labyrinth.pyre.keeper"
+      ]
+    }
+  ],
+  "done_sets": [
+    "labyrinth.pyre.cleared",
+    "power.pyre"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

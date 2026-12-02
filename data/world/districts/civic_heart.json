@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Claude/systems/Districts_and_services_v1_OPTION.md + NPC_life_and_crowds_v1_OPTION.md",
+  "id": "civic_heart",
+  "zones": [
+    "Z13"
+  ],
+  "law": "veiled_flame",
+  "act4DarkOrder": null,
+  "people": {
+    "named": [
+      8,
+      15
+    ],
+    "regulars": [
+      20,
+      40
+    ],
+    "jobs": [
+      "clerk",
+      "guard",
+      "letter_runner",
+      "sweeper"
+    ],
+    "passersBy": {
+      "dawn": 0.3,
+      "day": 1.0,
+      "dusk": 0.7,
+      "night": 0.2
+    }
+  },
+  "schedules": {
+    "clerk": {
+      "dawn": "home",
+      "day": "council_hall",
+      "dusk": "tavern",
+      "night": "home"
+    },
+    "guard": {
+      "dawn": "post",
+      "day": "patrol",
+      "dusk": "post",
+      "night": "patrol"
+    },
+    "letter_runner": {
+      "dawn": "home",
+      "day": "route",
+      "dusk": "route",
+      "night": "home"
+    },
+    "sweeper": {
+      "dawn": "street",
+      "day": "street",
+      "dusk": "home",
+      "night": "home"
+    }
+  },
+  "foes": {
+    "band": "healing",
+    "encounters": [
+      {
+        "id": "night_cell",
+        "weight": 1,
+        "units": [
+          {
+            "def": "cultist",
+            "count": 2
+          },
+          {
+            "def": "handler",
+            "count": 1
+          }
+        ],
+        "dayParts": [
+          "night"
+        ],
+        "acts": [
+          2,
+          5
+        ]
+      },
+      {
+        "id": "thrall_slip",
+        "weight": 1,
+        "units": [
+          {
+            "def": "thrall",
+            "count": 2
+          }
+        ],
+        "dayParts": [
+          "night"
+        ],
+        "acts": [
+          3,
+          5
+        ]
+      }
+    ],
+    "act4": {
+      "perStateExtra": {
+        "tense": [
+          [
+            "cultist",
+            2
+          ]
+        ],
+        "locked_down": [
+          [
+            "cultist",
+            3
+          ],
+          [
+            "binder",
+            1
+          ]
+        ],
+        "lost": [
+          [
+            "thrall",
+            4
+          ],
+          [
+            "cult_adept",
+            1
+          ],
+          [
+            "infected",
+            3
+          ]
+        ]
+      },
+      "lostWardPool": [
+        "Kinetic",
+        "Aqua",
+        "Thermal"
+      ]
+    }
+  },
+  "guards": {
+    "perPost": 2,
+    "nightWatchPairsInFog": true
+  }
+}

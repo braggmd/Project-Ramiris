@@ -1,0 +1,74 @@
+{
+  // [DRAFT - Claude] The Council Hall vaults: the keeper reads Standing. Honest: council.writ.
+  "id": "gate_vaults_door",
+  "draft": true,
+  "start": "door",
+  "nodes": [
+    {
+      "id": "door",
+      "who": "Sergeant Ilse Dorn",
+      "line": "Who are you, and who sent you?",
+      "options": [
+        {
+          "text": "You know me.",
+          "goto": "welcome",
+          "need": [
+            "council.writ"
+          ],
+          "set": [
+            "ws.gate.vaults=welcome"
+          ]
+        },
+        {
+          "text": "Nobody. I'm asking.",
+          "goto": "refused",
+          "need": [
+            "!council.writ"
+          ],
+          "set": [
+            "ws.gate.vaults=refused"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "welcome",
+      "who": "Sergeant Ilse Dorn",
+      "line": "Writ's in order. Sign the book, touch nothing you weren't sent for."
+    },
+    {
+      "id": "refused",
+      "who": "Sergeant Ilse Dorn",
+      "line": "No writ, no stair. That's the law, and I'm the law on this stair.",
+      "next": "earn"
+    },
+    {
+      "id": "earn",
+      "who": "Sergeant Ilse Dorn",
+      "line": "There is one way in for someone like you. Do the Council's errand and they'll write you a writ.",
+      "options": [
+        {
+          "text": "I'll do it.",
+          "goto": "took",
+          "set": [
+            "council.earn.errand"
+          ]
+        },
+        {
+          "text": "Not today.",
+          "goto": "bye"
+        }
+      ]
+    },
+    {
+      "id": "took",
+      "who": "Sergeant Ilse Dorn",
+      "line": "Then do it, and come back."
+    },
+    {
+      "id": "bye",
+      "who": "Sergeant Ilse Dorn",
+      "line": "The answer will be the same tomorrow."
+    }
+  ]
+}

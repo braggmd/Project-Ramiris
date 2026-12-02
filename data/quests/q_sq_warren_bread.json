@@ -1,0 +1,58 @@
+{
+  // [DRAFT - Claude] Warrenrow side quest (Story-changed). The Act 4 version is the same quest file read with the district's state; the game thread can split it out.
+  "id": "q_sq_warren_bread",
+  "draft": true,
+  "kind": "district",
+  "title": "The Almoner's Bread",
+  "acts": [
+    "1",
+    "4"
+  ],
+  "where": "warrenrow",
+  "heard": [],
+  "start": [
+    "scene:sq_warren_bread"
+  ],
+  "talk": [
+    "sq_warren_bread"
+  ],
+  "steps": [
+    {
+      "id": "take",
+      "goal": "Hear the giver out.",
+      "done": [
+        "scene:sq_warren_bread"
+      ]
+    },
+    {
+      "id": "do",
+      "goal": "The Almoner's relief hall feeds the quarter.",
+      "done": [
+        "quest.sq_warren_bread.do"
+      ]
+    },
+    {
+      "id": "finish",
+      "goal": "Early it is plain kindness. After her ledger is found (Act 2 to 3) the player sees who never came back.",
+      "done": [
+        "quest.sq_warren_bread.finish"
+      ]
+    }
+  ],
+  "changed": {
+    "when": [
+      "ws.district.warrenrow.state>=locked_down"
+    ],
+    "version": "act4"
+  },
+  "done_sets": [
+    "quest.sq_warren_bread.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

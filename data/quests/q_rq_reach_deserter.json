@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] Local quest in Endless Reach.
+  "id": "q_rq_reach_deserter",
+  "draft": true,
+  "kind": "district",
+  "title": "Deserter",
+  "acts": [
+    "2"
+  ],
+  "where": "endless_reach",
+  "heard": [],
+  "start": [],
+  "talk": [
+    "rq_reach_deserter"
+  ],
+  "steps": [
+    {
+      "id": "do",
+      "goal": "A city Guard deserter living with a Clan family. He asks the player not to say.",
+      "done": [
+        "scene:rq_reach_deserter"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.rq_reach_deserter.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "major_choice": 39,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

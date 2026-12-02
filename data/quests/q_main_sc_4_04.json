@@ -1,0 +1,35 @@
+{
+  // [DRAFT - Claude] sc_4_04, Hub, District to district. From the Act scene breakdown.
+  "id": "q_main_sc_4_04",
+  "draft": true,
+  "kind": "main",
+  "title": "Unknown Pressure (Q40)",
+  "acts": [
+    "4"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a4_infected_district"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "The infection enemy spreads from the core",
+      "done": [
+        "scene:a4_infected_district"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.main_sc_4_04.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "major_choice": 29,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

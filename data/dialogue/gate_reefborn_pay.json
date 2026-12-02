@@ -1,0 +1,52 @@
+{
+  // [DRAFT - Claude] The Reefborn stilts: Odo, a ferryman with a flat boat and no loyalty to anyone dry. The paid back way.
+  "id": "gate_reefborn_pay",
+  "draft": true,
+  "start": "offer",
+  "nodes": [
+    {
+      "id": "offer",
+      "who": "Odo",
+      "line": "A hundred, and I row you in under the stilts at the turn of the tide.",
+      "options": [
+        {
+          "text": "100. Done.",
+          "goto": "paid",
+          "set": [
+            "gate.reefborn.paid",
+            "ws.gate.reefborn.route=paid"
+          ]
+        },
+        {
+          "text": "Keep quiet about this, or I'll make sure they hear your name.",
+          "goto": "threat",
+          "set": [
+            "gate.reefborn.paid",
+            "gate.reefborn.threatened",
+            "ws.gate.reefborn.route=paid"
+          ],
+          "heart": "evil"
+        },
+        {
+          "text": "No.",
+          "goto": "no"
+        }
+      ]
+    },
+    {
+      "id": "paid",
+      "who": "Odo",
+      "line": "Don't come out the way you went in. They always check that way first."
+    },
+    {
+      "id": "threat",
+      "who": "Odo",
+      "line": "He goes pale. He does it anyway."
+    },
+    {
+      "id": "no",
+      "who": "Odo",
+      "line": "Then good luck at the front."
+    }
+  ]
+}

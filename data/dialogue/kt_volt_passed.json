@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Claude] King's Trial, volt, passed. Sets trial_done in code. A short word to the old Echo, no Heart tag.
+  // [DRAFT - Claude] King's Trial, volt, passed. Sets labyrinth.volt.trial in code. A short word to the old Echo, no Heart tag.
   "id": "kt_volt_passed",
   "draft": true,
   "start": "p",
@@ -13,15 +13,15 @@
           "text": "Say nothing.",
           "goto": "quiet",
           "set": [
-            "kt.volt.passed"
+            "labyrinth.volt.trial"
           ]
         },
         {
           "text": "You got close.",
           "goto": "close",
           "set": [
-            "kt.volt.passed",
-            "kt.volt.spoke"
+            "labyrinth.volt.trial",
+            "labyrinth.volt.trial_spoke"
           ],
           "road": "lantern"
         },
@@ -29,7 +29,7 @@
           "text": "Walk past him.",
           "goto": "past",
           "set": [
-            "kt.volt.passed"
+            "labyrinth.volt.trial"
           ],
           "road": "iron"
         }

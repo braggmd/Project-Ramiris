@@ -1,0 +1,52 @@
+{
+  // [DRAFT - Claude] Warrenrow side quest (Chain). The Act 4 version is the same quest file read with the district's state; the game thread can split it out.
+  "id": "q_sq_warren_walls",
+  "draft": true,
+  "kind": "district",
+  "title": "What the Walls Hear",
+  "acts": [
+    "1",
+    "2"
+  ],
+  "where": "warrenrow",
+  "heard": [],
+  "start": [
+    "scene:sq_warren_walls"
+  ],
+  "talk": [
+    "sq_warren_walls"
+  ],
+  "steps": [
+    {
+      "id": "take",
+      "goal": "Hear the giver out.",
+      "done": [
+        "scene:sq_warren_walls"
+      ]
+    },
+    {
+      "id": "do",
+      "goal": "Odd noises in the walls of three houses.",
+      "done": [
+        "quest.sq_warren_walls.do"
+      ]
+    },
+    {
+      "id": "finish",
+      "goal": "Each is a Rabbit Folk listening post. Keep quiet about them and the Listening Well opens kindly.",
+      "done": [
+        "quest.sq_warren_walls.finish"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.sq_warren_walls.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

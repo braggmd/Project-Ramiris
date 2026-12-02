@@ -1,0 +1,59 @@
+{
+  // [DRAFT - Claude] Major choices row 38: the ice toll
+  "id": "rq_ice_5",
+  "draft": true,
+  "start": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "who": "Old Brannoch",
+      "line": "Twenty winters I fed their fathers. They owe me ice, and I mean to have it before they go.",
+      "options": [
+        {
+          "text": "I'll pay his toll from my own goods.",
+          "goto": "pay",
+          "set": [
+            "rq.ice.5",
+            "ws.ice_toll=paid"
+          ],
+          "heart": "good",
+          "major_choice": 38
+        },
+        {
+          "text": "Settle it between yourselves.",
+          "goto": "argue",
+          "set": [
+            "rq.ice.5",
+            "ws.ice_toll=argued"
+          ],
+          "major_choice": 38
+        },
+        {
+          "text": "I'll take the ice to the city and sell it.",
+          "goto": "sell",
+          "set": [
+            "rq.ice.5",
+            "ws.ice_toll=sold"
+          ],
+          "heart": "evil",
+          "major_choice": 38
+        }
+      ]
+    },
+    {
+      "id": "pay",
+      "who": "Old Brannoch",
+      "line": "He weighs your goods, then pushes half back. Keep that. I wanted to see who'd pay."
+    },
+    {
+      "id": "argue",
+      "who": "Old Brannoch",
+      "line": "They shout until dark. By morning there's a deal, and nobody likes it."
+    },
+    {
+      "id": "sell",
+      "who": "Old Brannoch",
+      "line": "He watches you load the sled. He doesn't stop you. He doesn't offer tea again."
+    }
+  ]
+}

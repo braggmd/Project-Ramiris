@@ -1,0 +1,34 @@
+{
+  // [DRAFT - Claude] sc_2_13, Play, The Veinworks arteries. From the Act scene breakdown.
+  "id": "q_main_sc_2_13",
+  "draft": true,
+  "kind": "main",
+  "title": "The crane line",
+  "acts": [
+    "2"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a2_crane_runner"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Volt pylons in the level teach the fight, so it works with or without the player's Volt",
+      "done": [
+        "scene:a2_crane_runner"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.main_sc_2_13.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

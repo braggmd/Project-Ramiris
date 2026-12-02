@@ -1,0 +1,34 @@
+{
+  // [DRAFT - Claude] sc_2_02, Hub, Outside the wall. From the Act scene breakdown.
+  "id": "q_main_sc_2_02",
+  "draft": true,
+  "kind": "main",
+  "title": "The open map",
+  "acts": [
+    "2"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a2_open_map_warden"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Volt and Aqua are the most available. Thrum is farther out.",
+      "done": [
+        "scene:a2_open_map_warden"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.main_sc_2_02.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

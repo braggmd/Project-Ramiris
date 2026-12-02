@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "First hour and onboarding pacing v1 (systems thread). Minutes from the first frame; a beat passes when the median is within 25%.",
+  "beats": [
+    { "id": "sc_p_01", "start": 0, "end": 2 },
+    { "id": "sc_p_02", "start": 2, "end": 10 },
+    { "id": "sc_p_03", "start": 10, "end": 13 },
+    { "id": "sc_p_04", "start": 13, "end": 16 },
+    { "id": "sc_p_05", "start": 16, "end": 23 },
+    { "id": "sc_p_06", "start": 23, "end": 24 },
+    { "id": "sc_p_07", "start": 24, "end": 30 },
+    { "id": "sc_1_01", "start": 30, "end": 38 },
+    { "id": "sc_1_03", "start": 38, "end": 42 },
+    { "id": "sc_1_04", "start": 42, "end": 48 },
+    { "id": "sc_1_05", "start": 48, "end": 58 },
+    { "id": "sc_1_06", "start": 58, "end": 62 },
+    { "id": "sc_1_07", "start": 67, "end": 102 }
+  ]
+}

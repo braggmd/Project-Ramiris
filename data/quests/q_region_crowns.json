@@ -1,0 +1,63 @@
+{
+  // [DRAFT - Claude] Region chain: Verdant Crowns: the Lamp Survey (Act 1, healing band). Kind is district for the region chains (the nine kinds have no region kind; the systems thread may add one). The Rabbit Folk arc is main.
+  "id": "q_region_crowns",
+  "draft": true,
+  "kind": "district",
+  "title": "The Lamp Survey",
+  "acts": [
+    "1"
+  ],
+  "where": "verdant_crowns",
+  "heard": [],
+  "start": [],
+  "talk": [
+    "rq_crowns_1"
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "goal": "Mattis asks the player to walk the survey line with him. He counts the lights from the road; there are seven, and the map says none",
+      "done": [
+        "scene:rq_crowns_1"
+      ]
+    },
+    {
+      "id": "s2",
+      "goal": "An old switchback stair is fallen. Pyre burns the root mats holding loose stone, opening a climb.",
+      "done": [
+        "quest.rq_crowns_2.done"
+      ]
+    },
+    {
+      "id": "s3",
+      "goal": "The first lamp. A Cult lamp, the wrong flame (Chandler tie).",
+      "done": [
+        "quest.rq_crowns_3.done"
+      ]
+    },
+    {
+      "id": "s4",
+      "goal": "From the roof, all seven lamps form a line pointing to the city's west gate. The Chandler is marking a route",
+      "done": [
+        "quest.rq_crowns_4.done"
+      ]
+    },
+    {
+      "id": "s5",
+      "goal": "The quarry ledgers show oil bought under a false name. The name leads to the Chandler's hunt board (priest hunts)",
+      "done": [
+        "quest.rq_crowns_5.done"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.region_crowns.done"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

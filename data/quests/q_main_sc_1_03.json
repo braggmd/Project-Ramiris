@@ -1,0 +1,35 @@
+{
+  // [DRAFT - Claude] sc_1_03, Talk, A relief hall in the Lumen Ring. From the Act scene breakdown.
+  "id": "q_main_sc_1_03",
+  "draft": true,
+  "kind": "main",
+  "title": "The Almoner's hall",
+  "acts": [
+    "1"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a1_varn_hall"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Ysolde Varn feeds the shelter. Her kindness is real and is bait.",
+      "done": [
+        "scene:a1_varn_hall"
+      ]
+    }
+  ],
+  "done_sets": [
+    "ws.hunt.almoner.step=seed",
+    "quest.main_sc_1_03.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

@@ -1,0 +1,107 @@
+{
+  // [DRAFT - Claude] sc_5_02. The priest row's count is the number of living priests (0 to 6); the game sets it before the cut.
+  "id": "cs_5_door",
+  "title": "The door",
+  "draft": true,
+  "anchor": "world",
+  "actors": [
+    {
+      "id": "cassius",
+      "kind": "robed",
+      "height": 1.92,
+      "shirt": "#3A1418",
+      "pants": "#1E0C0E",
+      "hair": "#C8C8C8",
+      "pos": [
+        0,
+        0,
+        10
+      ],
+      "yaw": 180
+    },
+    {
+      "id": "priests",
+      "kind": "robed",
+      "pos": [
+        -4,
+        0,
+        14
+      ],
+      "yaw": 180,
+      "count": 6,
+      "step": [
+        1.6,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "adult",
+      "kind": "human",
+      "height": 1.78,
+      "shirt": "#5A4632",
+      "pants": "#2E2A26",
+      "hair": "#4A3020",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0
+    }
+  ],
+  "shots": [
+    {
+      "seconds": 5,
+      "fov": 60,
+      "from": [
+        0,
+        4,
+        -6
+      ],
+      "look": [
+        0,
+        1,
+        10
+      ],
+      "line": "The core. The light here is old and thin."
+    },
+    {
+      "seconds": 4,
+      "fov": 55,
+      "from": [
+        -4,
+        1.5,
+        9
+      ],
+      "look": [
+        0,
+        1,
+        14
+      ],
+      "line": "Behind him, the priests who lived. Kneeling."
+    },
+    {
+      "seconds": 6,
+      "fov": 35,
+      "from": [
+        0,
+        1.9,
+        6
+      ],
+      "look_actor": "cassius",
+      "who": "Cassius",
+      "line": "You're late. I'm glad. I've had time to think about what to say."
+    },
+    {
+      "seconds": 4,
+      "fov": 45,
+      "from": [
+        1,
+        1.6,
+        -2
+      ],
+      "look_actor": "adult"
+    }
+  ]
+}

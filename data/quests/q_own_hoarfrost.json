@@ -1,0 +1,48 @@
+{
+  // [DRAFT - Claude] Second pass, layer 2. Filled from the save by data/lore/personal_steps.json. Opens the element's Ascension fork.
+  "id": "q_own_hoarfrost",
+  "draft": true,
+  "kind": "labyrinth",
+  "title": "The second door: The Ice Dungeon",
+  "acts": [
+    "4",
+    "5"
+  ],
+  "where": "ice_range",
+  "heard": [
+    "labyrinth.hoarfrost.trial"
+  ],
+  "start": [
+    "tree.hoarfrost.tier5"
+  ],
+  "talk": [
+    "ps_hoarfrost_door"
+  ],
+  "steps": [
+    {
+      "id": "door",
+      "goal": "Open the door shaped like you.",
+      "done": [
+        "scene:ps_hoarfrost_door"
+      ]
+    },
+    {
+      "id": "own_step",
+      "goal": "Pass your own step, built from what you did.",
+      "done": [
+        "labyrinth.hoarfrost.own_step"
+      ]
+    }
+  ],
+  "done_sets": [
+    "labyrinth.hoarfrost.own_step",
+    "ascension.fork.hoarfrost"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "bot": {
+    "main": "skip",
+    "evil": "skip"
+  }
+}

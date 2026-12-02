@@ -1,0 +1,50 @@
+{
+  // [DRAFT - Claude] sc_3_06, Play, Talk, The Frostshatter Peaks. From the Act scene breakdown.
+  "id": "q_main_sc_3_06",
+  "draft": true,
+  "kind": "main",
+  "title": "Frostshatter and the Warrenkin",
+  "acts": [
+    "3"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a3_warrenkin",
+    "rf_read_good",
+    "rf_read_neutral",
+    "rf_read_evil",
+    "rf_read_absolute_evil",
+    "rf_earn",
+    "rf_home_good",
+    "rf_home_earned"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "The farthest trip in the game. The Warrenkin remember whether the city door was kept or sold.",
+      "done": [
+        "scene:a3_warrenkin",
+        "scene:rf_read_good",
+        "scene:rf_read_neutral",
+        "scene:rf_read_evil",
+        "scene:rf_read_absolute_evil",
+        "scene:rf_earn",
+        "scene:rf_home_good",
+        "scene:rf_home_earned"
+      ]
+    }
+  ],
+  "done_sets": [
+    "rf.warrenkin",
+    "quest.main_sc_3_06.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "major_choice": 42,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

@@ -1,0 +1,88 @@
+{
+  // [DRAFT - Claude] The Council Hall vaults: the reckoning on the way out after a back way. Major choice row 46.
+  "id": "gate_vaults_reckoning",
+  "draft": true,
+  "start": "wait",
+  "nodes": [
+    {
+      "id": "wait",
+      "who": "Sergeant Ilse Dorn",
+      "line": "You came up out of my vaults without signing my book. That's a warrant, unless you give me a reason it isn't.",
+      "options": [
+        {
+          "text": "I'll go to the hearing.",
+          "goto": "a",
+          "set": [
+            "ws.gate.vaults=sentenced"
+          ],
+          "heart": "good",
+          "major_choice": 46
+        },
+        {
+          "text": "Here's a reason.",
+          "goto": "b",
+          "set": [
+            "ws.gate.vaults=paid_off",
+            "gate.vaults.fine"
+          ]
+        },
+        {
+          "text": "The clerk didn't know what I was after. Charge me.",
+          "goto": "c",
+          "need": [
+            "gate.vaults.paid"
+          ],
+          "set": [
+            "ws.gate.vaults.helper=spared"
+          ],
+          "heart": "good",
+          "major_choice": 46
+        },
+        {
+          "text": "Leave the one who helped me to you.",
+          "goto": "sell",
+          "need": [
+            "gate.vaults.paid"
+          ],
+          "set": [
+            "ws.gate.vaults.helper=punished"
+          ],
+          "heart": "evil",
+          "major_choice": 46
+        },
+        {
+          "text": "Run.",
+          "goto": "run",
+          "set": [
+            "ws.gate.vaults=hostile"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a",
+      "who": "Sergeant Ilse Dorn",
+      "line": "Council Hall, tomorrow. Bring a better story than this one."
+    },
+    {
+      "id": "b",
+      "who": "Sergeant Ilse Dorn",
+      "line": "Three hundred buys my bad memory. Not a mark less."
+    },
+    {
+      "id": "c",
+      "who": "Sergeant Ilse Dorn",
+      "line": "Then the clerk goes home and you take the warrant."
+    },
+    {
+      "id": "sell",
+      "who": "Sergeant Ilse Dorn",
+      "line": "Wen is taken away. They don't look back at you."
+    },
+    {
+      "id": "run",
+      "who": "Sergeant Ilse Dorn",
+      "line": "Run, then. Every Guard post in the Heart will have your face by the noon bell."
+    }
+  ]
+}

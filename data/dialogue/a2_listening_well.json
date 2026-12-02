@@ -46,7 +46,7 @@
           "text": "Your secret stays with me.",
           "goto": "open",
           "set": [
-            "ws.rf_state=open"
+            "ws.rf.state=open"
           ],
           "heart": "good",
           "road": "lantern",
@@ -56,7 +56,7 @@
           "text": "The Guard should know you're down here.",
           "goto": "closed",
           "set": [
-            "ws.rf_state=closed"
+            "ws.rf.state=closed"
           ],
           "standing": {
             "guard": 1
@@ -68,7 +68,7 @@
           "text": "I'll leave it alone. Forget I came.",
           "goto": "hidden",
           "set": [
-            "ws.rf_state=still_hidden"
+            "ws.rf.state=still_hidden"
           ],
           "major_choice": 8
         },
@@ -76,7 +76,7 @@
           "text": "There are buyers who'd pay for this map.",
           "goto": "sold",
           "set": [
-            "ws.rf_state=sold"
+            "ws.rf.state=sold"
           ],
           "adult": true,
           "heart": "evil",

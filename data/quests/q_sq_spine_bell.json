@@ -1,0 +1,52 @@
+{
+  // [DRAFT - Claude] Citadel Spine side quest (Chain). The Act 4 version is the same quest file read with the district's state; the game thread can split it out.
+  "id": "q_sq_spine_bell",
+  "draft": true,
+  "kind": "district",
+  "title": "The Bell-Keeper's Count",
+  "acts": [
+    "2",
+    "3"
+  ],
+  "where": "citadel_spine",
+  "heard": [],
+  "start": [
+    "scene:sq_spine_bell"
+  ],
+  "talk": [
+    "sq_spine_bell"
+  ],
+  "steps": [
+    {
+      "id": "take",
+      "goal": "Hear the giver out.",
+      "done": [
+        "scene:sq_spine_bell"
+      ]
+    },
+    {
+      "id": "do",
+      "goal": "The bell-keeper counts the rings wrong on purpose.",
+      "done": [
+        "quest.sq_spine_bell.do"
+      ]
+    },
+    {
+      "id": "finish",
+      "goal": "He is passing messages to someone. Lantern: learn it is his son in the Cult and help bring him out.",
+      "done": [
+        "quest.sq_spine_bell.finish"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.sq_spine_bell.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

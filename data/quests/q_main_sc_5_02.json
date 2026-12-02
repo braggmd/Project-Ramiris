@@ -1,0 +1,35 @@
+{
+  // [DRAFT - Claude] sc_5_02, Boss, The core. From the Act scene breakdown.
+  "id": "q_main_sc_5_02",
+  "draft": true,
+  "kind": "main",
+  "title": "The door (Q42)",
+  "acts": [
+    "5"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a5_cassius"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Cassius in three phases, scaled by how many priests lived. He spends kneeling spared priests",
+      "done": [
+        "scene:a5_cassius"
+      ]
+    }
+  ],
+  "done_sets": [
+    "cult.cassius.dead",
+    "quest.main_sc_5_02.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

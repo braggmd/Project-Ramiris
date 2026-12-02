@@ -1,0 +1,102 @@
+{
+  // [DRAFT - Claude] sc_3_06. Hands straight into `act3/a3_warrenkin.json`.
+  "id": "cs_3_warrenkin_gate",
+  "title": "The Warrenkin gate",
+  "draft": true,
+  "anchor": "player",
+  "actors": [
+    {
+      "id": "adult",
+      "kind": "human",
+      "height": 1.78,
+      "shirt": "#5A4632",
+      "pants": "#2E2A26",
+      "hair": "#4A3020",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "elder",
+      "kind": "human",
+      "height": 1.45,
+      "shirt": "#B8B0A0",
+      "pants": "#8A8070",
+      "hair": "#E8E4DC",
+      "pos": [
+        0,
+        0,
+        6
+      ],
+      "yaw": 180,
+      "label": "Warrenkin elder"
+    },
+    {
+      "id": "warrenkin",
+      "kind": "human",
+      "height": 1.4,
+      "shirt": "#A89C88",
+      "pants": "#7A6E5E",
+      "hair": "#3A2A1A",
+      "pos": [
+        -4,
+        0,
+        8
+      ],
+      "yaw": 180,
+      "count": 6,
+      "step": [
+        1.6,
+        0,
+        0
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "seconds": 5,
+      "fov": 75,
+      "from": [
+        0,
+        6,
+        -12
+      ],
+      "look": [
+        0,
+        2,
+        10
+      ],
+      "line": "Snow, and a door in the mountain no taller than a child."
+    },
+    {
+      "seconds": 4,
+      "fov": 50,
+      "from": [
+        3,
+        1.4,
+        4
+      ],
+      "look": [
+        0,
+        1,
+        8
+      ],
+      "line": "Faces at every gap in the rock. Long ears, still as stones."
+    },
+    {
+      "seconds": 5,
+      "fov": 38,
+      "from": [
+        0,
+        1.3,
+        3
+      ],
+      "look_actor": "elder",
+      "who": "Warrenkin elder",
+      "line": "You climbed a long way to stand at a door."
+    }
+  ]
+}

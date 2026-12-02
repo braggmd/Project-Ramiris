@@ -1,0 +1,282 @@
+{
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "draft": true,
+ "about": "Player text for the seven powers: tagline, description, mark, sync strike, forks, tier labels, twin casts and ultimate. Ids follow data/powers/powers.json.",
+ "source": "Claude/scripts/ingame_text.py (story thread). Ids from /mnt/project-files/v9-data/data/ (systems thread).",
+ "powers": {
+  "pyre": {
+   "name": "Pyre",
+   "tagline": "Fire, given first and given by the First King.",
+   "desc": "Pyre burns. Fire spreads along anything dry or oiled, so choose what to light. Burning foes lose their nerve.",
+   "mark": "Burning: takes damage over time and is more likely to break and run.",
+   "syncStrike": {
+    "name": "Flare",
+    "desc": "Strike a foe carrying this power's mark to set it off."
+   },
+   "forks": {
+    "hearth": {
+     "name": "Hearth",
+     "road": "lantern",
+     "desc": "A warm zone that shields your allies and burns only thralls."
+    },
+    "brand": {
+     "name": "Brand",
+     "road": "iron",
+     "desc": "A burning mark that sends crowds running."
+    }
+   },
+   "tiers": {
+    "2": "Tier 2",
+    "3": "Tier 3: choose a fork",
+    "4": "Tier 4: a world power",
+    "5": "Tier 5: the ultimate"
+   },
+   "ultimate": {
+    "name": "Kiln Heart",
+    "desc": "Your body becomes a kiln and bursts upward. Everything near you burns."
+   },
+   "twinCast": {
+    "light": {
+     "name": "Dragon's Breath",
+     "desc": "Both circles fire at one target and the streams join into a 12 m cone that pushes as it burns."
+    },
+    "heavy": {
+     "name": "Sunfall",
+     "desc": "A slow fireball overhead that grows while held, then drops. It costs a lot, and the payoff is huge."
+    }
+   }
+  },
+  "hoarfrost": {
+   "name": "Hoarfrost",
+   "tagline": "Ice that holds.",
+   "desc": "Hoarfrost chills, then freezes. It makes bridges and walls that melt in time, and a frozen foe shatters under a heavy hit.",
+   "mark": "Chilled, then frozen: slowed, then held in ice. A heavy hit shatters a frozen foe.",
+   "syncStrike": {
+    "name": "Crack",
+    "desc": "Strike a foe carrying this power's mark to set it off."
+   },
+   "forks": {
+    "rimeward": {
+     "name": "Rimeward",
+     "road": "lantern",
+     "desc": "Frozen barriers that slow a hostile crowd."
+    },
+    "brittle": {
+     "name": "Brittle",
+     "road": "iron",
+     "desc": "Frost that makes armour and targets shatter."
+    }
+   },
+   "tiers": {
+    "2": "Tier 2",
+    "3": "Tier 3: choose a fork",
+    "4": "Tier 4: a world power",
+    "5": "Tier 5: the ultimate"
+   },
+   "ultimate": {
+    "name": "Whiteout",
+    "desc": "A wide mist settles around you. You are hidden, and foes inside it slow and chill."
+   },
+   "twinCast": {
+    "light": {
+     "name": "Ice Lance",
+     "desc": "Both shards fuse into a spear that pierces a line and pins the first foe to a wall, frozen for 3 s."
+    },
+    "heavy": {
+     "name": "Glacier",
+     "desc": "A wall of ice raised along the aim line. It blocks paths and projectiles, can be climbed, and melts in 20 s or at once under Pyre."
+    }
+   }
+  },
+  "volt": {
+   "name": "Volt",
+   "tagline": "Lightning that travels.",
+   "desc": "Volt chains from foe to foe and runs along metal and water. It wakes dead machines and stuns what it touches.",
+   "mark": "Charged: the next Volt hit chains from it to the nearest foe.",
+   "syncStrike": {
+    "name": "Discharge",
+    "desc": "Strike a foe carrying this power's mark to set it off."
+   },
+   "forks": {
+    "relay": {
+     "name": "Relay",
+     "road": "lantern",
+     "desc": "Power the city's machines and lend charge to allies."
+    },
+    "arc": {
+     "name": "Arc",
+     "road": "iron",
+     "desc": "Longer chains, and enemy crystal gear overloads."
+    }
+   },
+   "tiers": {
+    "2": "Tier 2",
+    "3": "Tier 3: choose a fork",
+    "4": "Tier 4: a world power",
+    "5": "Tier 5: the ultimate"
+   },
+   "ultimate": {
+    "name": "Stormcall",
+    "desc": "In a storm, lightning falls on every marked foe. Out of one, it falls where you point."
+   },
+   "twinCast": {
+    "light": {
+     "name": "Arc Weave",
+     "desc": "A lightning net strung between both hands that catches foes running through it."
+    },
+    "heavy": {
+     "name": "Thunder Clap",
+     "desc": "A stun in a 6 m circle around you, with a crack loud enough to alert the whole district."
+    }
+   }
+  },
+  "aqua": {
+   "name": "Aqua",
+   "tagline": "Water that heals and moves.",
+   "desc": "Aqua heals you and the people beside you, and moves water where you need it. It washes out the Mender's black sludge.",
+   "mark": "Wet: carries Volt, resists Pyre, and freezes faster.",
+   "syncStrike": {
+    "name": "Splash",
+    "desc": "Strike a foe carrying this power's mark to set it off."
+   },
+   "forks": {
+    "spring": {
+     "name": "Spring",
+     "road": "lantern",
+     "desc": "Bigger heals that also wash off burning and stun."
+    },
+    "current": {
+     "name": "Current",
+     "road": "iron",
+     "desc": "Water that shoves foes and turns ground to mud."
+    }
+   },
+   "tiers": {
+    "2": "Tier 2",
+    "3": "Tier 3: choose a fork",
+    "4": "Tier 4: a world power",
+    "5": "Tier 5: the ultimate"
+   },
+   "ultimate": {
+    "name": "Deluge",
+    "desc": "A flood that heals your allies and sweeps foes off their feet."
+   },
+   "twinCast": {
+    "heavy": {
+     "name": "Wellspring",
+     "desc": "Healing rain over an area for a few seconds."
+    }
+   }
+  },
+  "thrum": {
+   "name": "Thrum",
+   "tagline": "Sound with weight.",
+   "desc": "Thrum pushes with sound. It rattles foes until their guard drops, cracks hollow walls, and lets you hear what is hidden.",
+   "mark": "Rattled: guard down for a moment.",
+   "syncStrike": {
+    "name": "Rattle Strike",
+    "desc": "Strike a foe carrying this power's mark to set it off."
+   },
+   "forks": {
+    "hush": {
+     "name": "Hush",
+     "road": "lantern",
+     "desc": "Dampen sound around you and quiet your steps."
+    },
+    "ring": {
+     "name": "Ring",
+     "road": "iron",
+     "desc": "Bigger shatters and longer stuns."
+    }
+   },
+   "tiers": {
+    "2": "Tier 2",
+    "3": "Tier 3: choose a fork",
+    "4": "Tier 4: a world power",
+    "5": "Tier 5: the ultimate"
+   },
+   "ultimate": {
+    "name": "Choir",
+    "desc": "A long chord that rattles every foe nearby and breaks their guard."
+   },
+   "twinCast": {
+    "heavy": {
+     "name": "The Ram",
+     "desc": "A 10 m push of sound that slams foes into walls."
+    }
+   }
+  },
+  "draw": {
+   "name": "Draw",
+   "tagline": "The pull of the deep earth.",
+   "desc": "Draw pulls and lifts. It moves one thing at a time with great precision, and pulls you to ledges no one else can reach.",
+   "mark": "Weighted: slow, and easy to throw.",
+   "syncStrike": {
+    "name": "Snap",
+    "desc": "Strike a foe carrying this power's mark to set it off."
+   },
+   "forks": {},
+   "tiers": {
+    "2": "Tier 2",
+    "3": "Tier 3: choose a fork",
+    "4": "Tier 4: a world power",
+    "5": "Tier 5: the ultimate"
+   },
+   "ultimate": {
+    "name": "Event Horizon",
+    "desc": "A point that pulls everything in for four seconds, then lets go."
+   },
+   "twinCast": {
+    "heavy": {
+     "name": "Gravity Well",
+     "desc": "A point of pull that holds every foe near it in place for two seconds."
+    }
+   },
+   "forkNote": "Draw does not fork. It deepens instead."
+  },
+  "dawnlight": {
+   "name": "Dawnlight",
+   "tagline": "Light, granted last.",
+   "desc": "Dawnlight dazzles, reveals and carries you. It lights what is hidden and, at its height, turns your body to light.",
+   "mark": "Dazzled: cannot see you clearly for a moment.",
+   "syncStrike": {
+    "name": "Blindside",
+    "desc": "Strike a foe carrying this power's mark to set it off."
+   },
+   "forks": {
+    "warmth": {
+     "name": "Warmth",
+     "road": "lantern",
+     "desc": "Your Mend heals allies, and your light calms frightened people."
+    },
+    "glare": {
+     "name": "Glare",
+     "road": "iron",
+     "desc": "Blinding bursts, and a strike from inside your Lightstep."
+    }
+   },
+   "tiers": {
+    "2": "Tier 2",
+    "3": "Tier 3: choose a fork",
+    "4": "Tier 4: a world power",
+    "5": "Tier 5: the ultimate"
+   },
+   "ultimate": {
+    "name": "Lightstream",
+    "desc": "Your body turns to light and runs along a lane of it, too fast to follow."
+   },
+   "twinCast": {
+    "heavy": {
+     "name": "Sunlance",
+     "desc": "Both beams fuse into one thick beam that pierces everything in a line."
+    }
+   }
+  }
+ },
+ "labels": {
+  "fork_change": "Change your fork at a lamp shrine.",
+  "tier_up": "{power} reaches {tier}.",
+  "ascension_fork": "A second door has opened in {labyrinth}."
+ }
+}

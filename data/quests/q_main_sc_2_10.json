@@ -1,0 +1,35 @@
+{
+  // [DRAFT - Claude] sc_2_10, Play, Under the Warrenrow digs. From the Act scene breakdown.
+  "id": "q_main_sc_2_10",
+  "draft": true,
+  "kind": "main",
+  "title": "The Mender's lab",
+  "acts": [
+    "2"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a2_mender_sickbed"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Baltasar Ondrák's hybrid lab under the King's made people. Open: the Rabbit Folk lead the player down.",
+      "done": [
+        "scene:a2_mender_sickbed"
+      ]
+    }
+  ],
+  "done_sets": [
+    "cult.mender_lab",
+    "quest.main_sc_2_10.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

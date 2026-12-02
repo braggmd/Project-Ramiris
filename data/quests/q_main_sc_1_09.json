@@ -1,0 +1,43 @@
+{
+  // [DRAFT - Claude] sc_1_09, Talk, The household or the Guard. From the Act scene breakdown.
+  "id": "q_main_sc_1_09",
+  "draft": true,
+  "kind": "main",
+  "title": "Named after Lockdown",
+  "acts": [
+    "1"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a1_named_brin",
+    "a1_named_pell",
+    "a1_named_rook",
+    "a1_named_tovik",
+    "a1_named_none"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Someone the player trusts names the Ice Dungeon",
+      "done": [
+        "scene:a1_named_brin",
+        "scene:a1_named_pell",
+        "scene:a1_named_rook",
+        "scene:a1_named_tovik",
+        "scene:a1_named_none"
+      ]
+    }
+  ],
+  "done_sets": [
+    "labyrinth.hoarfrost.known",
+    "quest.main_sc_1_09.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

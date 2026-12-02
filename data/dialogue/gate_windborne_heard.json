@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] The Windborne camp: a sneaking player is caught. The player can still run on.
+  "id": "gate_windborne_heard",
+  "draft": true,
+  "start": "heard",
+  "nodes": [
+    {
+      "id": "heard",
+      "who": "Night rider",
+      "line": "The horses knew you before I did. So does everyone now."
+    }
+  ]
+}

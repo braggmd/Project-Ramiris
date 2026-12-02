@@ -1,0 +1,52 @@
+{
+  // [DRAFT - Claude] Dustveil side quest (Chain). The Act 4 version is the same quest file read with the district's state; the game thread can split it out.
+  "id": "q_sq_dust_fence",
+  "draft": true,
+  "kind": "district",
+  "title": "The Missing Fence",
+  "acts": [
+    "2",
+    "3"
+  ],
+  "where": "dustveil",
+  "heard": [],
+  "start": [
+    "scene:sq_dust_fence"
+  ],
+  "talk": [
+    "sq_dust_fence"
+  ],
+  "steps": [
+    {
+      "id": "take",
+      "goal": "Hear the giver out.",
+      "done": [
+        "scene:sq_dust_fence"
+      ]
+    },
+    {
+      "id": "do",
+      "goal": "A Syndicate fence has gone missing and three crews blame each other.",
+      "done": [
+        "quest.sq_dust_fence.do"
+      ]
+    },
+    {
+      "id": "finish",
+      "goal": "Find him in the Shepherd's pens as stock for the rite. Bring him out, or bring the crews the proof and let them deal with it.",
+      "done": [
+        "quest.sq_dust_fence.finish"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.sq_dust_fence.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

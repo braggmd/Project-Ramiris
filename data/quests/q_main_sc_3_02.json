@@ -1,0 +1,32 @@
+{
+  // [DRAFT - Claude] sc_3_02, Play, Whispering Veil, Sunscar Depths, Abyssal Mire. From the Act scene breakdown.
+  "id": "q_main_sc_3_02",
+  "draft": true,
+  "kind": "main",
+  "title": "The vaults (Q21 to Q23)",
+  "acts": [
+    "3"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Materials, conduit realizations and Field Grammar. No powers",
+      "done": [
+        "quest.main_sc_3_02.done"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.main_sc_3_02.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

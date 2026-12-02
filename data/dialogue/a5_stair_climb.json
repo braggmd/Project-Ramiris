@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ascension, the player climbs. Plays at the top step, before the last two casts.
+  "id": "a5_stair_climb",
+  "draft": true,
+  "start": "top",
+  "nodes": [
+    {
+      "id": "top",
+      "who": "The Celestial",
+      "line": "There is no voice. There is a weight, asking for two of the seven.",
+      "next": "give"
+    },
+    {
+      "id": "give",
+      "who": "The stair",
+      "line": "Whatever you cast now, you give."
+    }
+  ]
+}

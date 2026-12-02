@@ -13,47 +13,47 @@
           "text": "With Saiya.",
           "goto": "s",
           "need": [
-            "comp.saiya.met"
+            "companion.saiya.met"
           ],
           "set": [
-            "epilogue.with=saiya"
+            "ws.epilogue.with=saiya"
           ]
         },
         {
           "text": "With Rhen.",
           "goto": "r",
           "need": [
-            "comp.rhen.joined"
+            "companion.rhen.recruited"
           ],
           "set": [
-            "epilogue.with=rhen"
+            "ws.epilogue.with=rhen"
           ]
         },
         {
           "text": "With Kaelin.",
           "goto": "k",
           "need": [
-            "comp.kaelin.joined"
+            "companion.kaelin.recruited"
           ],
           "set": [
-            "epilogue.with=kaelin"
+            "ws.epilogue.with=kaelin"
           ]
         },
         {
           "text": "With Lirael.",
           "goto": "l",
           "need": [
-            "comp.lirael.joined"
+            "companion.lirael.recruited"
           ],
           "set": [
-            "epilogue.with=lirael"
+            "ws.epilogue.with=lirael"
           ]
         },
         {
           "text": "At home.",
           "goto": "h",
           "set": [
-            "epilogue.with=household"
+            "ws.epilogue.with=household"
           ]
         }
       ]

@@ -1,0 +1,884 @@
+{
+ "draft": true,
+ "schemaVersion": 1,
+ "scene": "lab_hoarfrost_ice",
+ "labyrinth": "hoarfrost",
+ "about": "Block-out for the Hoarfrost labyrinth's first pass: the frozen doorway, six Walk rooms, the Echo, and the Keeper arena. Metres, room-local frames (origin at the entry door centre, +z forward, +y up). Every room resets from a stone in its exit tunnel.",
+ "player": {
+  "assumes": "As pyre_blockout.json. Holds Pyre; gets Hoarfrost at the doorway.",
+  "ice": {
+   "bridgeLength": 4,
+   "bridgeSeconds": 5,
+   "note": "A Hoarfrost bridge cast from the edge forms 4 m along the aim line in 0.5 s and lasts 5 s (half that in a warm draft). Chained casts extend it. Tune to the built Hoarfrost heavy cast."
+  }
+ },
+ "corridor": {
+  "width": 3,
+  "height": 4,
+  "length": 6,
+  "note": "Ice tunnels between rooms, each with a reset stone."
+ },
+ "rooms": [
+  {
+   "id": "hoar_guide",
+   "name": "The frozen doorway",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "size": {
+    "w": 10,
+    "l": 10,
+    "h": 8
+   },
+   "ascii": [
+    "   +----[ way down ]----+  z=10",
+    "   |   EDDA (frozen)    |  z=6, in the ice of the inner arch",
+    "   |   lantern on hook  |  z=5, x=+2",
+    "   +-----[ arch ]-------+  z=0  the frost-sealed arch (entry)"
+   ],
+   "objects": [
+    {
+     "id": "hg_edda",
+     "kind": "npc_frozen",
+     "pos": [
+      0,
+      0,
+      6
+     ],
+     "talk": "hoar_guide",
+     "note": "Edda Lorn, frozen mid-step. Grants power.hoarfrost and asks: bring my lantern to the bottom"
+    },
+    {
+     "id": "hg_lantern",
+     "kind": "carry_item",
+     "pos": [
+      2,
+      1.4,
+      5
+     ],
+     "item": "edda_lantern",
+     "note": "Takes one hand while carried (single-hand casting only). Can be set down anywhere, any time, and picked up again. Sets hoar_lantern_carried while held"
+    },
+    {
+     "id": "hg_exit",
+     "kind": "door",
+     "pos": [
+      0,
+      0,
+      10
+     ]
+    }
+   ],
+   "foes": [],
+   "echo": {
+    "appears": true,
+    "after": "on entry",
+    "path": [
+     [
+      0,
+      0,
+      1
+     ],
+     [
+      0,
+      0,
+      9
+     ]
+    ],
+    "beat": "the Third King and the one he swore to walk out together as two figures of light, and go down ahead"
+   },
+   "minutes": 2
+  },
+  {
+   "id": "hoar_r1",
+   "name": "First Bridge",
+   "at": [
+    0,
+    -2,
+    16
+   ],
+   "size": {
+    "w": 12,
+    "l": 20,
+    "h": 10
+   },
+   "ascii": [
+    "   +------[exit]------+  z=20",
+    "   |   far ledge      |  z=13..20",
+    "   |~~~~ chasm 3.5 m ~~|  z=9.5..13  drop 6 m onto snow, climb back up a ramp",
+    "   |   near ledge      |  z=0..9.5",
+    "   +------[  ]--------+  z=0"
+   ],
+   "objects": [
+    {
+     "id": "r1_chasm",
+     "kind": "gap",
+     "pos": [
+      0,
+      0,
+      9.5
+     ],
+     "width": 3.5,
+     "depth": 6,
+     "note": "3.5 m, just over a sprint jump's 3 m. One bridge cast crosses it. A fall lands on soft snow with a ramp back up: no harm"
+    },
+    {
+     "id": "r1_ice_wall",
+     "kind": "ice_surface",
+     "pos": [
+      0,
+      0,
+      13
+     ],
+     "note": "Frost on the far lip shows where a bridge will hold"
+    }
+   ],
+   "foes": [],
+   "hint": "hints.json hoarfrost",
+   "echo": {
+    "appears": true,
+    "after": "first cast or 60 s",
+    "path": [
+     [
+      0,
+      0,
+      2
+     ],
+     [
+      0,
+      0,
+      9.5
+     ],
+     [
+      0,
+      0,
+      20
+     ]
+    ],
+    "beat": "the two walk across on a bridge of their own that melts behind them"
+   },
+   "minutes": 3
+  },
+  {
+   "id": "hoar_r2",
+   "name": "The Melt",
+   "at": [
+    0,
+    -2,
+    42
+   ],
+   "size": {
+    "w": 14,
+    "l": 30,
+    "h": 12
+   },
+   "ascii": [
+    "   +------[exit]------+  z=30",
+    "   |   far ledge       |",
+    "   |~~~~~~~~~~~~~~~~~~~|  z=6..24  an 18 m gap over a warm vent",
+    "   |~ vent  ~  ~ vent ~|  warm draft: bridges last 2.5 s",
+    "   |   rock pillar p1  |  z=12, a 1.5 m pillar top (rest stop)",
+    "   |   rock pillar p2  |  z=18",
+    "   |   near ledge      |",
+    "   +------[  ]--------+  z=0"
+   ],
+   "objects": [
+    {
+     "id": "r2_gap",
+     "kind": "gap",
+     "pos": [
+      0,
+      0,
+      6
+     ],
+     "width": 18,
+     "depth": 10,
+     "note": "Too long for one bridge. Chain casts while walking, stepping onto each piece as it forms"
+    },
+    {
+     "id": "r2_vent",
+     "kind": "warm_draft",
+     "pos": [
+      0,
+      -10,
+      15
+     ],
+     "bridgeSecondsMultiplier": 0.5
+    },
+    {
+     "id": "r2_p1",
+     "kind": "pillar",
+     "pos": [
+      0,
+      0,
+      12
+     ],
+     "top": 1.5
+    },
+    {
+     "id": "r2_p2",
+     "kind": "pillar",
+     "pos": [
+      1,
+      0,
+      18
+     ],
+     "top": 1.5
+    },
+    {
+     "id": "r2_fall",
+     "kind": "rule",
+     "pos": [
+      0,
+      -10,
+      15
+     ],
+     "note": "A fall lands in warm shallow water at the bottom and a ladder of old ice steps leads back to the near ledge. 20 s to retry"
+    }
+   ],
+   "foes": [],
+   "echo": {
+    "appears": true,
+    "after": "first cast or 60 s",
+    "path": [
+     [
+      0,
+      0,
+      2
+     ],
+     [
+      0,
+      0,
+      12
+     ],
+     [
+      1,
+      0,
+      18
+     ],
+     [
+      0,
+      0,
+      30
+     ]
+    ],
+    "beat": "they cross pillar to pillar, resting on each. Shows the pillars are rest stops"
+   },
+   "minutes": 4
+  },
+  {
+   "id": "hoar_r3",
+   "name": "Fire and Ice",
+   "at": [
+    0,
+    -2,
+    78
+   ],
+   "size": {
+    "w": 16,
+    "l": 20,
+    "h": 8
+   },
+   "ascii": [
+    "   +--[frozen door]---+  z=20  only Pyre melts it (4 s of fire)",
+    "   |   adept (Aqua)    |  z=17, on a ledge 1 m up",
+    "   |=== warm trench ===|  z=10..13  lava-warm, 3 m wide: Hoarfrost bridge only",
+    "   |   thrall  thrall  |  z=6",
+    "   +------[  ]--------+  z=0"
+   ],
+   "objects": [
+    {
+     "id": "r3_trench",
+     "kind": "hazard_warm",
+     "pos": [
+      0,
+      -1,
+      10
+     ],
+     "width": 3,
+     "note": "Too warm to stand in (pushes the player back with a stagger and minor burn). A Hoarfrost bridge crosses it but melts in 2.5 s here"
+    },
+    {
+     "id": "r3_door",
+     "kind": "door_frozen",
+     "pos": [
+      0,
+      0,
+      20
+     ],
+     "opensWhen": "pyre on the door for 4 s"
+    },
+    {
+     "id": "r3_lantern_gap",
+     "kind": "rule",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "note": "With the lantern in one hand, the player alternates hands: bridge with one, then melt with the same hand after setting nothing down. Single-hand casting covers both"
+    }
+   ],
+   "foes": [
+    {
+     "id": "r3_t1",
+     "body": "thrall",
+     "tier": 1,
+     "pos": [
+      -3,
+      0,
+      6
+     ],
+     "behaviour": "idle"
+    },
+    {
+     "id": "r3_t2",
+     "body": "thrall",
+     "tier": 1,
+     "pos": [
+      3,
+      0,
+      6
+     ],
+     "behaviour": "idle"
+    },
+    {
+     "id": "r3_adept",
+     "body": "cult_adept",
+     "tier": 2,
+     "pos": [
+      0,
+      1,
+      17
+     ],
+     "behaviour": "sentry",
+     "ward": "Aqua",
+     "wake": "sight"
+    }
+   ],
+   "notes": [
+    "The adept's Aqua ward is answered by Hoarfrost: the second ward, broken by the new power.",
+    "Fire and ice in one room: the way through needs both powers."
+   ],
+   "echo": {
+    "appears": true,
+    "after": "first cast or 60 s",
+    "path": [
+     [
+      0,
+      0,
+      2
+     ],
+     [
+      0,
+      0,
+      11
+     ],
+     [
+      0,
+      0,
+      19
+     ]
+    ],
+    "beat": "he freezes, she burns: each uses one power. The player has to do both"
+   },
+   "minutes": 5
+  },
+  {
+   "id": "hoar_r4",
+   "name": "The Fork",
+   "at": [
+    0,
+    -2,
+    104
+   ],
+   "size": {
+    "w": 30,
+    "l": 24,
+    "h": 10
+   },
+   "ascii": [
+    "   LEFT: short (40 m)            RIGHT: long (90 m)",
+    "   +-[narrow crack]-+     +---[wide ice road, switchbacks]---+",
+    "   | 0.7 m wide:    |     | room for a person and a lantern  |",
+    "   | no lantern fits |     | 2 thralls on the way             |",
+    "   +-------+--------+-----+----------------+-----------------+",
+    "           |      the fork (z=6)          |",
+    "           +-------------[  ]-------------+  z=0"
+   ],
+   "objects": [
+    {
+     "id": "r4_left",
+     "kind": "path_squeeze",
+     "pos": [
+      -8,
+      0,
+      6
+     ],
+     "length": 40,
+     "width": 0.7,
+     "note": "A side-step squeeze. Too narrow with the lantern: the lantern has to be set down here to pass. Reaches r5 in about 40 s"
+    },
+    {
+     "id": "r4_right",
+     "kind": "path",
+     "pos": [
+      8,
+      0,
+      6
+     ],
+     "length": 90,
+     "width": 3,
+     "note": "Switchbacks down an ice road. Lantern fits. About 2.5 minutes"
+    },
+    {
+     "id": "r4_lantern_hook",
+     "kind": "hook",
+     "pos": [
+      -8,
+      1.4,
+      6
+     ],
+     "note": "Where a player who takes the left can hang the lantern. It stays there, noticed by nobody but the Echo"
+    }
+   ],
+   "foes": [
+    {
+     "id": "r4_t1",
+     "body": "thrall",
+     "tier": 1,
+     "pos": [
+      10,
+      0,
+      40
+     ],
+     "behaviour": "patrol"
+    },
+    {
+     "id": "r4_t2",
+     "body": "thrall",
+     "tier": 1,
+     "pos": [
+      6,
+      0,
+      70
+     ],
+     "behaviour": "patrol"
+    }
+   ],
+   "echo": {
+    "appears": true,
+    "after": "on entry",
+    "beat": "at the fork they stop. She takes the right path. He takes the left, alone. The player can follow either (hoar_echo_followed = his | hers). Plays lab_hoar_echo",
+    "sets": "labyrinth.hoarfrost.echo"
+   },
+   "virtueRoom": true,
+   "minutes": 4
+  },
+  {
+   "id": "hoar_r5",
+   "name": "Hall of Statues",
+   "at": [
+    0,
+    -6,
+    140
+   ],
+   "size": {
+    "w": 12,
+    "l": 36,
+    "h": 10
+   },
+   "ascii": [
+    "   +------[exit]------+  z=36",
+    "   |  S  statue  S     |",
+    "   |     Skirler        |  statues along both walls, 6 per side",
+    "   |  S        S       |",
+    "   |     Skirler        |",
+    "   |  S        S       |",
+    "   +------[  ]--------+  z=0"
+   ],
+   "objects": [
+    {
+     "id": "r5_statue_0",
+     "kind": "statue_mover",
+     "pos": [
+      4,
+      0,
+      4.0
+     ],
+     "moveWhenUnseen": true,
+     "speed": 1.5,
+     "frozenByHoarfrost": 8,
+     "note": "Moves only when outside the camera's view cone. Reaching the player = a shove back 6 m, never damage"
+    },
+    {
+     "id": "r5_statue_1",
+     "kind": "statue_mover",
+     "pos": [
+      -4,
+      0,
+      6.6
+     ],
+     "moveWhenUnseen": true,
+     "speed": 1.5,
+     "frozenByHoarfrost": 8,
+     "note": "Moves only when outside the camera's view cone. Reaching the player = a shove back 6 m, never damage"
+    },
+    {
+     "id": "r5_statue_2",
+     "kind": "statue_mover",
+     "pos": [
+      4,
+      0,
+      9.2
+     ],
+     "moveWhenUnseen": true,
+     "speed": 1.5,
+     "frozenByHoarfrost": 8,
+     "note": "Moves only when outside the camera's view cone. Reaching the player = a shove back 6 m, never damage"
+    },
+    {
+     "id": "r5_statue_3",
+     "kind": "statue_mover",
+     "pos": [
+      -4,
+      0,
+      11.8
+     ],
+     "moveWhenUnseen": true,
+     "speed": 1.5,
+     "frozenByHoarfrost": 8,
+     "note": "Moves only when outside the camera's view cone. Reaching the player = a shove back 6 m, never damage"
+    },
+    {
+     "id": "r5_statue_4",
+     "kind": "statue_mover",
+     "pos": [
+      4,
+      0,
+      14.4
+     ],
+     "moveWhenUnseen": true,
+     "speed": 1.5,
+     "frozenByHoarfrost": 8,
+     "note": "Moves only when outside the camera's view cone. Reaching the player = a shove back 6 m, never damage"
+    },
+    {
+     "id": "r5_statue_5",
+     "kind": "statue_mover",
+     "pos": [
+      -4,
+      0,
+      17.0
+     ],
+     "moveWhenUnseen": true,
+     "speed": 1.5,
+     "frozenByHoarfrost": 8,
+     "note": "Moves only when outside the camera's view cone. Reaching the player = a shove back 6 m, never damage"
+    },
+    {
+     "id": "r5_statue_6",
+     "kind": "statue_mover",
+     "pos": [
+      4,
+      0,
+      19.6
+     ],
+     "moveWhenUnseen": true,
+     "speed": 1.5,
+     "frozenByHoarfrost": 8,
+     "note": "Moves only when outside the camera's view cone. Reaching the player = a shove back 6 m, never damage"
+    },
+    {
+     "id": "r5_statue_7",
+     "kind": "statue_mover",
+     "pos": [
+      -4,
+      0,
+      22.2
+     ],
+     "moveWhenUnseen": true,
+     "speed": 1.5,
+     "frozenByHoarfrost": 8,
+     "note": "Moves only when outside the camera's view cone. Reaching the player = a shove back 6 m, never damage"
+    },
+    {
+     "id": "r5_statue_8",
+     "kind": "statue_mover",
+     "pos": [
+      4,
+      0,
+      24.8
+     ],
+     "moveWhenUnseen": true,
+     "speed": 1.5,
+     "frozenByHoarfrost": 8,
+     "note": "Moves only when outside the camera's view cone. Reaching the player = a shove back 6 m, never damage"
+    },
+    {
+     "id": "r5_statue_9",
+     "kind": "statue_mover",
+     "pos": [
+      -4,
+      0,
+      27.400000000000002
+     ],
+     "moveWhenUnseen": true,
+     "speed": 1.5,
+     "frozenByHoarfrost": 8,
+     "note": "Moves only when outside the camera's view cone. Reaching the player = a shove back 6 m, never damage"
+    },
+    {
+     "id": "r5_statue_10",
+     "kind": "statue_mover",
+     "pos": [
+      4,
+      0,
+      30.0
+     ],
+     "moveWhenUnseen": true,
+     "speed": 1.5,
+     "frozenByHoarfrost": 8,
+     "note": "Moves only when outside the camera's view cone. Reaching the player = a shove back 6 m, never damage"
+    },
+    {
+     "id": "r5_statue_11",
+     "kind": "statue_mover",
+     "pos": [
+      -4,
+      0,
+      32.6
+     ],
+     "moveWhenUnseen": true,
+     "speed": 1.5,
+     "frozenByHoarfrost": 8,
+     "note": "Moves only when outside the camera's view cone. Reaching the player = a shove back 6 m, never damage"
+    }
+   ],
+   "foes": [
+    {
+     "id": "r5_sk1",
+     "body": "skirler",
+     "tier": 1,
+     "pos": [
+      -1,
+      0,
+      14
+     ],
+     "behaviour": "frozen_until_unseen"
+    },
+    {
+     "id": "r5_sk2",
+     "body": "skirler",
+     "tier": 1,
+     "pos": [
+      1,
+      0,
+      24
+     ],
+     "behaviour": "frozen_until_unseen"
+    }
+   ],
+   "notes": [
+    "Hoarfrost on a statue holds it for 8 s even when unseen.",
+    "The two Skirlers are real foes (tier 1) with the same rule: they wake when the player looks away.",
+    "Accessibility: statue_sound_tell (a grinding sound when one moves)."
+   ],
+   "echo": {
+    "appears": true,
+    "after": "first cast or 60 s",
+    "path": [
+     [
+      0,
+      0,
+      2
+     ],
+     [
+      0,
+      0,
+      35
+     ]
+    ],
+    "beat": "one echo walks forward, the other walks backward, watching. Shows the two-person answer to a one-person room"
+   },
+   "minutes": 5
+  },
+  {
+   "id": "hoar_r6",
+   "name": "The Long Fall",
+   "at": [
+    0,
+    -6,
+    182
+   ],
+   "size": {
+    "w": 12,
+    "l": 12,
+    "h": 40,
+    "shape": "vertical shaft, going down"
+   },
+   "ascii": [
+    "   side view",
+    "   y=0    [top lip]  start",
+    "   y=-6        (freeze a ledge here)",
+    "   y=-12  (here)",
+    "   ...    six ledge spots marked by frost veins, 6 m apart",
+    "   y=-36  [bottom]  the lantern's place, door to the Keeper"
+   ],
+   "objects": [
+    {
+     "id": "r6_veins",
+     "kind": "freeze_spots",
+     "pos": [
+      0,
+      0,
+      6
+     ],
+     "spots": [
+      [
+       -3,
+       -6,
+       6
+      ],
+      [
+       3,
+       -12,
+       6
+      ],
+      [
+       -3,
+       -18,
+       6
+      ],
+      [
+       3,
+       -24,
+       6
+      ],
+      [
+       -3,
+       -30,
+       6
+      ],
+      [
+       0,
+       -36,
+       6
+      ]
+     ],
+     "note": "Hoarfrost on a frost vein makes a ledge that lasts 10 s. Drop 6 m between ledges (a safe drop). A missed ledge drops the player to the last ledge they made, never to their death"
+    },
+    {
+     "id": "r6_bottom",
+     "kind": "platform",
+     "pos": [
+      0,
+      -36,
+      6
+     ],
+     "size": [
+      8,
+      0.5,
+      8
+     ]
+    },
+    {
+     "id": "r6_lantern_place",
+     "kind": "lantern_niche",
+     "pos": [
+      0,
+      -36,
+      10
+     ],
+     "sets": "hoar_lantern_delivered"
+    }
+   ],
+   "foes": [],
+   "notes": [
+    "With the lantern, each ledge must be made one-handed: the player faces the vein and casts with the free hand."
+   ],
+   "echo": {
+    "appears": true,
+    "after": "on entry",
+    "beat": "only his echo arrives at the bottom. A plaque: 'He came back for no one.'"
+   },
+   "minutes": 4
+  }
+ ],
+ "keeper": {
+  "id": "hoar_keeper",
+  "name": "The mirror hall",
+  "at": [
+   0,
+   -42,
+   200
+  ],
+  "size": {
+   "radius": 14,
+   "h": 14
+  },
+  "ascii": [
+   "            N  exit arch (opens on win) -> the western hills at dawn",
+   "     (ice floor, mirror-smooth; the Bride starts opposite the player)",
+   "            S  entry from the shaft, retry stone 'hoarfrost_keeper_door'"
+  ],
+  "boss": "keeper_rime_bride",
+  "bossData": "data/bosses/keeper_rime_bride.json",
+  "objects": [
+   {
+    "id": "hk_retry",
+    "kind": "reset_stone",
+    "pos": [
+     0,
+     0,
+     -1
+    ]
+   },
+   {
+    "id": "hk_exit",
+    "kind": "door",
+    "pos": [
+     0,
+     0,
+     28
+    ],
+    "opensWhen": "labyrinth.hoarfrost.keeper"
+   },
+   {
+    "id": "hk_lantern",
+    "kind": "rule",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "note": "If the player still carries the lantern, its light shows the Bride's next copied move a beat early. Setting it down is allowed mid-fight"
+   }
+  ],
+  "flow": [
+   "Intro card from text/bosses.json",
+   "Phase 1: Aqua ward; Hoarfrost answers",
+   "Phase 2: the ward returns as Hoarfrost; Pyre answers",
+   "Phase 3: she leans against the player's most-used power",
+   "Input replay: she repeats the player's last move one beat late (arena piece input_replay). Alternate powers, parry, or change hands to break the pattern",
+   "Win: finisher. Setting the lantern at the bottom thaws Edda, who walks out (sets hoar_guide_thawed)"
+  ],
+  "foes": [],
+  "minutes": 7
+ },
+ "minutesFirstRun": 34,
+ "flags": [
+  "power.hoarfrost",
+  "hoar_lantern_carried",
+  "hoar_echo_followed",
+  "labyrinth.hoarfrost.echo",
+  "hoar_lantern_delivered",
+  "labyrinth.hoarfrost.walk",
+  "labyrinth.hoarfrost.keeper",
+  "hoar_guide_thawed",
+  "labyrinth.hoarfrost.cleared"
+ ],
+ "art": "Blue glacier chasms, frozen halls, a sky of slow snow (labyrinths.json). The art thread's Hoarfrost interior concepts (Claude/art/tools/labyrinth_interiors.html). Warm light only from the lantern and the player's Pyre."
+}

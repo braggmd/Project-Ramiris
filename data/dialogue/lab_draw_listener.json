@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Claude] The Last Listener. Not a fight. The player hears her to the end; leaving resumes it; sets lab.6.clear when done in code.
+  // [DRAFT - Claude] The Last Listener. Not a fight. The player hears her to the end; leaving resumes it; sets labyrinth.draw.cleared when done in code.
   "id": "lab_draw_listener",
   "draft": true,
   "start": "l1",

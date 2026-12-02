@@ -45,6 +45,7 @@ public partial class CoreLoopTest
         await ActorContractTests();
         await Tier1Tests();
         await MoraleTests();
+        if (TagOn("city")) await CityLifeTests();   // v9.0 M4 city life
         if (TagOn("powers")) await V6Powers();
         if (TagOn("powers")) await V62Tests();
         if (TagOn("powers")) await V62bTests();
@@ -65,6 +66,7 @@ public partial class CoreLoopTest
         if (TagOn("hud")) await V6Hud();
         if (TagOn("hud")) await V61Tests();
         if (TagOn("skills")) await V61Combos();
+        if (TagOn("art")) await ArtKitTests();
         FeatureFlags.OverloadSeal = true; Remiris.Skills.Skills.Reset(); SaveFlags.Reset(); Ground.Reset(); WeatherHooks.Reset();
     }
 

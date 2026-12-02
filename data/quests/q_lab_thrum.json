@@ -1,0 +1,53 @@
+{
+  // [DRAFT - Claude] First pass. Tests Charity. Interiors in Claude/story/Labyrinth_interiors_*.
+  "id": "q_lab_thrum",
+  "draft": true,
+  "kind": "labyrinth",
+  "title": "Ironroot Cathedral",
+  "acts": [
+    "3"
+  ],
+  "where": "verdant_veil",
+  "heard": [
+    "labyrinth.thrum.known"
+  ],
+  "start": [],
+  "talk": [
+    "lab_thrum_echo",
+    "lab_thrum_keeper"
+  ],
+  "steps": [
+    {
+      "id": "walk",
+      "goal": "Walk the six rooms of Ironroot Cathedral.",
+      "done": [
+        "labyrinth.thrum.walk"
+      ]
+    },
+    {
+      "id": "echo",
+      "goal": "Follow the Echo of the King who built it.",
+      "done": [
+        "labyrinth.thrum.echo"
+      ]
+    },
+    {
+      "id": "keeper",
+      "goal": "Beat the Keeper.",
+      "done": [
+        "labyrinth.thrum.keeper"
+      ]
+    }
+  ],
+  "done_sets": [
+    "labyrinth.thrum.cleared",
+    "power.thrum"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

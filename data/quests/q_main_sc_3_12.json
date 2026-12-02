@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] sc_3_12, Talk, Old Castle Town. From the Act scene breakdown.
+  "id": "q_main_sc_3_12",
+  "draft": true,
+  "kind": "main",
+  "title": "Wade's thread",
+  "acts": [
+    "3"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a3_wade_thread"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Must be done before the bell, or Wade stays the Cult's Right Hand",
+      "done": [
+        "scene:a3_wade_thread"
+      ]
+    }
+  ],
+  "done_sets": [
+    "wade.thread",
+    "quest.main_sc_3_12.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "major_choice": 14,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

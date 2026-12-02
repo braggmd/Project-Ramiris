@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Claude] Frostshatter. The Warrenkin judge the city door.
+  // [DRAFT - Claude] Frostshatter. The Warrenkin judge the city door. Plays after rf_read_good, rf_read_neutral or rf_read_evil (Claude/scripts/rabbit_folk); never after rf_read_absolute_evil. The door answer sets warmth; access itself is read from the Heart band.
   "id": "a3_warrenkin",
   "draft": true,
   "start": "judge",
@@ -13,7 +13,7 @@
           "text": "Kept. Here is the first half of the Charter.",
           "goto": "charter",
           "need": [
-            "ws.rf_state=open",
+            "ws.rf.state=open",
             "lore.charter_half"
           ],
           "set": [
@@ -24,7 +24,7 @@
           "text": "Kept.",
           "goto": "kept",
           "need": [
-            "ws.rf_state=open"
+            "ws.rf.state=open"
           ],
           "set": [
             "warrenkin.trust"
@@ -34,21 +34,24 @@
           "text": "I told the Guard.",
           "goto": "told",
           "need": [
-            "ws.rf_state=closed"
+            "ws.rf.state=closed"
           ]
         },
         {
           "text": "I left it alone.",
           "goto": "left",
           "need": [
-            "ws.rf_state=still_hidden"
+            "ws.rf.state=still_hidden"
           ]
         },
         {
           "text": "It was sold.",
           "goto": "sold",
           "need": [
-            "ws.rf_state=sold"
+            "ws.rf.state=sold"
+          ],
+          "set": [
+            "warrenkin.watched"
           ]
         }
       ]
@@ -76,7 +79,7 @@
     {
       "id": "sold",
       "who": "Warrenkin elder",
-      "line": "She doesn't move. The way down is through us. Find another."
+      "line": "She doesn't move for a long time. Then we'll watch you the whole way down."
     }
   ]
 }

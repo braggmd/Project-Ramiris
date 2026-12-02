@@ -40,8 +40,8 @@
           "text": "Ride.",
           "goto": "yes",
           "set": [
-            "comp.rhen.met",
-            "comp.rhen.joined"
+            "companion.rhen.met",
+            "companion.rhen.recruited"
           ],
           "standing": {
             "nomads": 1
@@ -51,7 +51,7 @@
           "text": "Another time.",
           "goto": "later",
           "set": [
-            "comp.rhen.met"
+            "companion.rhen.met"
           ]
         }
       ]

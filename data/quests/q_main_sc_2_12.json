@@ -1,0 +1,34 @@
+{
+  // [DRAFT - Claude] sc_2_12, Play, A Crucible chamber. From the Act scene breakdown.
+  "id": "q_main_sc_2_12",
+  "draft": true,
+  "kind": "main",
+  "title": "Preview Chamber (Q17)",
+  "acts": [
+    "2"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a2_preview_scholar"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "The first polarity puzzle under pressure",
+      "done": [
+        "scene:a2_preview_scholar"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.main_sc_2_12.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

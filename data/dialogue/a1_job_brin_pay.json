@@ -1,0 +1,42 @@
+{
+  // [DRAFT - Claude] Teen job, Brin: the first wage and the noodle stall.
+  "id": "a1_job_brin_pay",
+  "draft": true,
+  "start": "pay",
+  "nodes": [
+    {
+      "id": "pay",
+      "who": "Muster sergeant",
+      "line": "Message came in on time. Twelve marks, and don't spend it all on noodles.",
+      "next": "stall"
+    },
+    {
+      "id": "stall",
+      "who": "Noodle seller",
+      "line": "Everybody spends it on noodles. Pepper or no pepper?",
+      "options": [
+        {
+          "text": "Pepper.",
+          "goto": "eat",
+          "set": [
+            "tut.shop.done"
+          ]
+        },
+        {
+          "text": "Save it.",
+          "goto": "save"
+        }
+      ]
+    },
+    {
+      "id": "eat",
+      "who": "Noodle seller",
+      "line": "Good answer."
+    },
+    {
+      "id": "save",
+      "who": "Noodle seller",
+      "line": "Brin's kid. Of course you are."
+    }
+  ]
+}

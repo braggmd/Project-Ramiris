@@ -1,0 +1,49 @@
+{
+  // [DRAFT - Claude] Second pass, layer 1 (Labyrinth stories v2).
+  "id": "q_trial_volt",
+  "draft": true,
+  "kind": "labyrinth",
+  "title": "King's Trial: Stormheart",
+  "acts": [
+    "4",
+    "5"
+  ],
+  "where": "endless_reach",
+  "heard": [
+    "campaign.late_key"
+  ],
+  "start": [
+    "labyrinth.volt.cleared"
+  ],
+  "talk": [
+    "lab_volt_trial_door",
+    "kt_volt_enter",
+    "kt_volt_passed"
+  ],
+  "steps": [
+    {
+      "id": "enter",
+      "goal": "Return to the labyrinth and hear the First King's charge.",
+      "done": [
+        "scene:kt_volt_enter"
+      ]
+    },
+    {
+      "id": "trial",
+      "goal": "Pass the King's Trial.",
+      "done": [
+        "labyrinth.volt.trial"
+      ]
+    }
+  ],
+  "done_sets": [
+    "labyrinth.volt.trial"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

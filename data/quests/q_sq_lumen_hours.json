@@ -1,0 +1,51 @@
+{
+  // [DRAFT - Claude] Lumen Ring side quest (Small). The Act 4 version is the same quest file read with the district's state; the game thread can split it out.
+  "id": "q_sq_lumen_hours",
+  "draft": true,
+  "kind": "district",
+  "title": "The Pillar Hours",
+  "acts": [
+    "1"
+  ],
+  "where": "lumen_ring",
+  "heard": [],
+  "start": [
+    "scene:sq_lumen_hours"
+  ],
+  "talk": [
+    "sq_lumen_hours"
+  ],
+  "steps": [
+    {
+      "id": "take",
+      "goal": "Hear the giver out.",
+      "done": [
+        "scene:sq_lumen_hours"
+      ]
+    },
+    {
+      "id": "do",
+      "goal": "The old keeper who reads the hours off the Lumen pillar has lost her glasses.",
+      "done": [
+        "quest.sq_lumen_hours.do"
+      ]
+    },
+    {
+      "id": "finish",
+      "goal": "Read the shadow marks for her for a day. She teaches the child the hour-marks, which later tells the player when the halo lights change",
+      "done": [
+        "quest.sq_lumen_hours.finish"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.sq_lumen_hours.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

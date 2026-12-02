@@ -1,0 +1,49 @@
+{
+  // [DRAFT - Claude] Second pass, layer 1 (Labyrinth stories v2).
+  "id": "q_trial_dawnlight",
+  "draft": true,
+  "kind": "labyrinth",
+  "title": "King's Trial: The First King's tomb",
+  "acts": [
+    "4",
+    "5"
+  ],
+  "where": "kings_tomb",
+  "heard": [
+    "campaign.late_key"
+  ],
+  "start": [
+    "labyrinth.dawnlight.cleared"
+  ],
+  "talk": [
+    "lab_dawn_trial_door",
+    "kt_dawnlight_enter",
+    "kt_dawnlight_passed"
+  ],
+  "steps": [
+    {
+      "id": "enter",
+      "goal": "Return to the labyrinth and hear the First King's charge.",
+      "done": [
+        "scene:kt_dawnlight_enter"
+      ]
+    },
+    {
+      "id": "trial",
+      "goal": "Pass the King's Trial.",
+      "done": [
+        "labyrinth.dawnlight.trial"
+      ]
+    }
+  ],
+  "done_sets": [
+    "labyrinth.dawnlight.trial"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

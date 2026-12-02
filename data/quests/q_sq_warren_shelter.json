@@ -1,0 +1,51 @@
+{
+  // [DRAFT - Claude] Warrenrow side quest (Small). The Act 4 version is the same quest file read with the district's state; the game thread can split it out.
+  "id": "q_sq_warren_shelter",
+  "draft": true,
+  "kind": "district",
+  "title": "The Shelter Door",
+  "acts": [
+    "1"
+  ],
+  "where": "warrenrow",
+  "heard": [],
+  "start": [
+    "scene:sq_warren_shelter"
+  ],
+  "talk": [
+    "sq_warren_shelter"
+  ],
+  "steps": [
+    {
+      "id": "take",
+      "goal": "Hear the giver out.",
+      "done": [
+        "scene:sq_warren_shelter"
+      ]
+    },
+    {
+      "id": "do",
+      "goal": "Tied to the Escaped-slave origin's debt-shelter.",
+      "done": [
+        "quest.sq_warren_shelter.do"
+      ]
+    },
+    {
+      "id": "finish",
+      "goal": "A door that only opens to a knock pattern. Learn it from the children who use it",
+      "done": [
+        "quest.sq_warren_shelter.finish"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.sq_warren_shelter.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

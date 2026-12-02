@@ -1,0 +1,52 @@
+{
+  // [DRAFT - Claude] The Council Hall vaults: Wen, a records clerk paid by the line and badly. The paid back way.
+  "id": "gate_vaults_pay",
+  "draft": true,
+  "start": "offer",
+  "nodes": [
+    {
+      "id": "offer",
+      "who": "Wen",
+      "line": "Two hundred. The ledger door, during the night count. I'll be counting very slowly.",
+      "options": [
+        {
+          "text": "200. Done.",
+          "goto": "paid",
+          "set": [
+            "gate.vaults.paid",
+            "ws.gate.vaults.route=paid"
+          ]
+        },
+        {
+          "text": "Keep quiet about this, or I'll make sure they hear your name.",
+          "goto": "threat",
+          "set": [
+            "gate.vaults.paid",
+            "gate.vaults.threatened",
+            "ws.gate.vaults.route=paid"
+          ],
+          "heart": "evil"
+        },
+        {
+          "text": "No.",
+          "goto": "no"
+        }
+      ]
+    },
+    {
+      "id": "paid",
+      "who": "Wen",
+      "line": "Don't come out the way you went in. They always check that way first."
+    },
+    {
+      "id": "threat",
+      "who": "Wen",
+      "line": "He goes pale. He does it anyway."
+    },
+    {
+      "id": "no",
+      "who": "Wen",
+      "line": "Then good luck at the front."
+    }
+  ]
+}

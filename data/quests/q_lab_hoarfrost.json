@@ -1,0 +1,53 @@
+{
+  // [DRAFT - Claude] First pass. Tests Chastity. Interiors in Claude/story/Labyrinth_interiors_*.
+  "id": "q_lab_hoarfrost",
+  "draft": true,
+  "kind": "labyrinth",
+  "title": "The Ice Dungeon",
+  "acts": [
+    "1"
+  ],
+  "where": "ice_range",
+  "heard": [
+    "labyrinth.hoarfrost.known"
+  ],
+  "start": [],
+  "talk": [
+    "lab_hoar_echo",
+    "lab_hoar_keeper"
+  ],
+  "steps": [
+    {
+      "id": "walk",
+      "goal": "Walk the six rooms of The Ice Dungeon.",
+      "done": [
+        "labyrinth.hoarfrost.walk"
+      ]
+    },
+    {
+      "id": "echo",
+      "goal": "Follow the Echo of the King who built it.",
+      "done": [
+        "labyrinth.hoarfrost.echo"
+      ]
+    },
+    {
+      "id": "keeper",
+      "goal": "Beat the Keeper.",
+      "done": [
+        "labyrinth.hoarfrost.keeper"
+      ]
+    }
+  ],
+  "done_sets": [
+    "labyrinth.hoarfrost.cleared",
+    "power.hoarfrost"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

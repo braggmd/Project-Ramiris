@@ -7,7 +7,7 @@
   "The step reads only the host's save in co-op. A guest is a witness.",
   "The step never punishes: exploits and reverts are allowed (Oriid). It only notices.",
   "The player's Echo (their own light figure) walks ahead and repeats what they did. The goal is to do it differently, or the same on purpose.",
-  "Passing sets own_step_done.<element> and opens that element's Ascension fork (Pentagram v2.2a)."
+  "Passing sets labyrinth.<element>.own_step and opens that element's Ascension fork (Pentagram v2.2a)."
  ],
  "tokens": {
   "{promise_text}": "Records: text of a broken promise",
@@ -134,7 +134,7 @@
      "line": "Please. I didn't light anything."
     },
     {
-     "selector": "flag kaelin.shard_sold OR saiya.monastery_sold OR ws.rf_state=sold",
+     "selector": "flag kaelin.shard_sold OR saiya.monastery_sold OR ws.rf.state=sold",
      "stage": "The people you sold, at the water's edge.",
      "line": "You knew where we lived."
     }

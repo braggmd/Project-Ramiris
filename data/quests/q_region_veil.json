@@ -1,0 +1,63 @@
+{
+  // [DRAFT - Claude] Region chain: Verdant Veil: the Walking Wood (Act 3, high). Kind is district for the region chains (the nine kinds have no region kind; the systems thread may add one). The Rabbit Folk arc is main.
+  "id": "q_region_veil",
+  "draft": true,
+  "kind": "district",
+  "title": "The Walking Wood",
+  "acts": [
+    "3"
+  ],
+  "where": "verdant_veil",
+  "heard": [],
+  "start": [],
+  "talk": [
+    "rq_veil_1"
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "goal": "Bryn leads the player in. Every Veil Storm moves the trees and the path changes.",
+      "done": [
+        "scene:rq_veil_1"
+      ]
+    },
+    {
+      "id": "s2",
+      "goal": "Re-tie the cut ropes high in the canopy. Hoarfrost freezes a swinging line, Volt runs a dead lift",
+      "done": [
+        "quest.rq_veil_2.done"
+      ]
+    },
+    {
+      "id": "s3",
+      "goal": "The Kin's sick, coughing black. The Mender's sludge is in the water.",
+      "done": [
+        "quest.rq_veil_3.done"
+      ]
+    },
+    {
+      "id": "s4",
+      "goal": "A grey scar where the forest is dying. Binders guard a sludge pipe from the Warrenrow digs.",
+      "done": [
+        "quest.rq_veil_4.done"
+      ]
+    },
+    {
+      "id": "s5",
+      "goal": "The Wound stops growing for a while. Lirael's test (Major choices row 12) is here if she is with the player",
+      "done": [
+        "quest.rq_veil_5.done"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.region_veil.done"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

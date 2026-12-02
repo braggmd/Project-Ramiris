@@ -118,6 +118,8 @@ public partial class Campaign : Node3D
             if (!Alive(g)) return;
             Chapter = Order[i];
             StoryFlags.Set(FlagChapter + Chapter);
+            QuestLog.Act = ActOf(Chapter);
+            if (QuestLog.Loaded) QuestLog.Refresh();
             Autosave();
             await Play(Chapter, g);
             ClearSpeakers();
@@ -270,6 +272,7 @@ public partial class Campaign : Node3D
         RingFolk.Build(_root, Center);
         StreetDirector.Attach(_root, _kid, () => Fighting || Talking);
         if (Law.Enabled && Law.Current == null) Law.Attach(this, _kid).Notice += line => Ui?.Subtitle(line);
+        Remiris.City.CityLife.AttachIfEnabled(_root, _kid, Center, "lumen_ring", () => Fighting || Talking);   // v9.0 M4 city life, --city-life
         if (Remiris.Audio.MusicDirector.Enabled && Remiris.Audio.MusicDirector.Current == null)
             Remiris.Audio.MusicDirector.Attach(this, _kid, () => Fighting, () => Talking);
         if (!StoryFlags.Has("campaign.board.seen"))
@@ -638,10 +641,15 @@ public partial class Campaign : Node3D
         if (!Alive(g) || !_dialogueIds.Contains(id) || StoryFlags.Has("scene." + id)) return;
         StoryFlags.Set("scene." + id);
         StoryScenesPlayed++; LastStoryScene = id;
+        Remiris.Playtest.PlaytestLog.BeatStart(id);
         await Converse(g, id, speaker);
+        Remiris.Playtest.PlaytestLog.BeatEnd(id);
+        if (QuestLog.Loaded) QuestLog.Refresh();
     }
     /// <summary>Oriid chose wards for adepts and priests (12/02). Tests that time old fights can switch them off.</summary>
     public static bool WardsInCampaign = true;
+    /// <summary>The act name quest files use for a campaign chapter.</summary>
+    public static string ActOf(string chapter) => chapter switch { "lockdown" => "1", "end" => "epilogue", _ => chapter.Split('.')[0] };
 
     async Task<int> CardText(int g, string key, string extra, params string[] options)
     {

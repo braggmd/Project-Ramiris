@@ -1,0 +1,35 @@
+{
+  // [DRAFT - Claude] sc_2_06, Hub, A House route, the trophy market. From the Act scene breakdown.
+  "id": "q_main_sc_2_06",
+  "draft": true,
+  "kind": "main",
+  "title": "Missing caravans (Q13, Q14)",
+  "acts": [
+    "2"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a2_trophy_fence"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Beast raids. The Cult fences trophies.",
+      "done": [
+        "scene:a2_trophy_fence"
+      ]
+    }
+  ],
+  "done_sets": [
+    "cult.shepherd_trace",
+    "quest.main_sc_2_06.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

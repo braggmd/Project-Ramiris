@@ -1,0 +1,52 @@
+{
+  // [DRAFT - Claude] Veinworks side quest (Chain). The Act 4 version is the same quest file read with the district's state; the game thread can split it out.
+  "id": "q_sq_vein_shift",
+  "draft": true,
+  "kind": "district",
+  "title": "The Short Shift",
+  "acts": [
+    "2",
+    "3"
+  ],
+  "where": "veinworks",
+  "heard": [],
+  "start": [
+    "scene:sq_vein_shift"
+  ],
+  "talk": [
+    "sq_vein_shift"
+  ],
+  "steps": [
+    {
+      "id": "take",
+      "goal": "Hear the giver out.",
+      "done": [
+        "scene:sq_vein_shift"
+      ]
+    },
+    {
+      "id": "do",
+      "goal": "Workers in the Almoner's debt are vanishing from one shift.",
+      "done": [
+        "quest.sq_vein_shift.do"
+      ]
+    },
+    {
+      "id": "finish",
+      "goal": "Their names are on the Almoner's list, and their tools turn up in the Shepherd's convoy. Leads into the Hulk hunt and the Almoner's Stand",
+      "done": [
+        "quest.sq_vein_shift.finish"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.sq_vein_shift.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The Iron Seal. Plays when an evil-run player sets a group's tokens in Cassius's iron ring.
+  "id": "a5_iron_ring",
+  "draft": true,
+  "start": "set",
+  "nodes": [
+    {
+      "id": "set",
+      "who": "The iron ring",
+      "line": "The sockets close on what you gave them. Somewhere below, the people they belong to stop what they are doing.",
+      "next": "done"
+    },
+    {
+      "id": "done",
+      "who": "The iron ring",
+      "line": "The strong go into the light one by one. When it's done, the city is quiet, and it's yours."
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  // [DRAFT - Claude] sc_5_05. Oriid: the Celestial hates humanity and notices the player only when they matter. No line from it here.
+  "id": "cs_5_celestial",
+  "title": "The prison",
+  "draft": true,
+  "anchor": "player",
+  "actors": [
+    {
+      "id": "adult",
+      "kind": "human",
+      "height": 1.78,
+      "shirt": "#5A4632",
+      "pants": "#2E2A26",
+      "hair": "#4A3020",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0
+    }
+  ],
+  "shots": [
+    {
+      "seconds": 6,
+      "fov": 90,
+      "from": [
+        0,
+        3,
+        -6
+      ],
+      "look": [
+        0,
+        20,
+        60
+      ],
+      "line": "The moon is hollow, and something vast is chained inside it."
+    },
+    {
+      "seconds": 6,
+      "fov": 30,
+      "from": [
+        0,
+        1.6,
+        -1
+      ],
+      "look": [
+        0,
+        25,
+        60
+      ],
+      "line": "It does not look at you. You don't matter to it yet."
+    },
+    {
+      "seconds": 4,
+      "fov": 45,
+      "from": [
+        1.5,
+        1.6,
+        -2
+      ],
+      "look": [
+        0,
+        1.6,
+        0
+      ]
+    }
+  ]
+}

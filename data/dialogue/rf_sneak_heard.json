@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] A Listener hears a sneaking player. Plays if the player is detected on the Warren's outer runs. The player can still run for the Draw gate.
+  "id": "rf_sneak_heard",
+  "draft": true,
+  "start": "heard",
+  "nodes": [
+    {
+      "id": "heard",
+      "who": "Listener",
+      "line": "Heard you. Heard your heart three runs back.",
+      "next": "call"
+    },
+    {
+      "id": "call",
+      "who": "Listener",
+      "line": "She doesn't shout. She knocks twice on the stone, and every wall answers."
+    }
+  ]
+}

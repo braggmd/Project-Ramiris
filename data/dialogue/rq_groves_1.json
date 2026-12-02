@@ -1,0 +1,39 @@
+{
+  // [DRAFT - Claude] Whispering Groves chain, step 1: Sorrel and the wrong chime
+  "id": "rq_groves_1",
+  "draft": true,
+  "start": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "who": "Sorrel",
+      "line": "You were on the wall in the storm. Did you hear the one chime that was wrong?",
+      "options": [
+        {
+          "text": "I heard it.",
+          "goto": "heard",
+          "set": [
+            "rq.groves.on"
+          ]
+        },
+        {
+          "text": "They all sounded the same to me.",
+          "goto": "same",
+          "set": [
+            "rq.groves.on"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "heard",
+      "who": "Sorrel",
+      "line": "Then stand in the next storm and point where it comes from. The Matron won't believe me alone."
+    },
+    {
+      "id": "same",
+      "who": "Sorrel",
+      "line": "Then you'll learn. Stand in the next storm with me, and listen until one of them lies."
+    }
+  ]
+}

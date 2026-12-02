@@ -1,0 +1,64 @@
+{
+  // [DRAFT - Claude] Faction line from Faction_story_lines_v1_OPTION.md: Door, Errand, Test, Oath, Turn. Joining is tracked by the faction's Standing.
+  "id": "q_faction_veiled_flame",
+  "draft": true,
+  "kind": "faction",
+  "title": "The Veiled Flame",
+  "acts": [
+    "3",
+    "4"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "fl_flame_surrendered"
+  ],
+  "steps": [
+    {
+      "id": "door",
+      "goal": "The Old Castle invite (dialogue beats sc_3_12a)",
+      "done": [
+        "quest.faction_veiled_flame.door"
+      ]
+    },
+    {
+      "id": "errand",
+      "goal": "Flush out the Vestal from the Guard's rolls, a job the Flame cannot do from inside",
+      "done": [
+        "quest.faction_veiled_flame.errand"
+      ]
+    },
+    {
+      "id": "test",
+      "goal": "The Flame asks the player to kill a cultist who has surrendered and knows nothing. Refuse (good) or do it (evil)",
+      "done": [
+        "quest.faction_veiled_flame.test"
+      ]
+    },
+    {
+      "id": "oath",
+      "goal": "Sworn in the Old Castle. Only after the Test",
+      "done": [
+        "quest.faction_veiled_flame.oath"
+      ]
+    },
+    {
+      "id": "turn",
+      "goal": "On the Crown path the crowned player inherits the Flame",
+      "done": [
+        "quest.faction_veiled_flame.turn"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.faction_veiled_flame.done"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "major_choice": 26,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

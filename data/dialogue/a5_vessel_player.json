@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The Seal, the player as vessel. Plays as the player sets both hands on the seal stone and holds.
+  "id": "a5_vessel_player",
+  "draft": true,
+  "start": "hold",
+  "nodes": [
+    {
+      "id": "hold",
+      "who": "{household}",
+      "line": "Your parent's voice, from far off, saying the thing they taught you.",
+      "next": "drain"
+    },
+    {
+      "id": "drain",
+      "who": "The seal stone",
+      "line": "One by one the powers go out of your hands, and the stone takes them."
+    }
+  ]
+}

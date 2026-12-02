@@ -1,0 +1,51 @@
+{
+  // [DRAFT - Claude] Citadel Spine side quest (Small). The Act 4 version is the same quest file read with the district's state; the game thread can split it out.
+  "id": "q_sq_spine_kit",
+  "draft": true,
+  "kind": "district",
+  "title": "Lost Kit",
+  "acts": [
+    "1"
+  ],
+  "where": "citadel_spine",
+  "heard": [],
+  "start": [
+    "scene:sq_spine_kit"
+  ],
+  "talk": [
+    "sq_spine_kit"
+  ],
+  "steps": [
+    {
+      "id": "take",
+      "goal": "Hear the giver out.",
+      "done": [
+        "scene:sq_spine_kit"
+      ]
+    },
+    {
+      "id": "do",
+      "goal": "A new Guard recruit has lost his helmet on the Spine stair.",
+      "done": [
+        "quest.sq_spine_kit.do"
+      ]
+    },
+    {
+      "id": "finish",
+      "goal": "The child finds it. He remembers, and in Act 4 he is the one who holds a door",
+      "done": [
+        "quest.sq_spine_kit.finish"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.sq_spine_kit.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

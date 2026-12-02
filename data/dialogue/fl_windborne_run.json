@@ -13,7 +13,7 @@
           "text": "Whoever's in more danger. Look at the sky.",
           "goto": "r1",
           "set": [
-            "fl_windborne.run=danger"
+            "ws.fl_windborne.run=danger"
           ],
           "standing": {
             "nomads": 1
@@ -25,7 +25,7 @@
           "text": "The camps.",
           "goto": "r2",
           "set": [
-            "fl_windborne.run=camps"
+            "ws.fl_windborne.run=camps"
           ],
           "standing": {
             "nomads": 1
@@ -36,7 +36,7 @@
           "text": "The farms.",
           "goto": "r3",
           "set": [
-            "fl_windborne.run=farms"
+            "ws.fl_windborne.run=farms"
           ],
           "major_choice": 37
         },
@@ -44,7 +44,7 @@
           "text": "A House will pay for the Clans' route. Sell it.",
           "goto": "r4",
           "set": [
-            "fl_windborne.run=sold"
+            "ws.fl_windborne.run=sold"
           ],
           "adult": true,
           "heart": "evil",

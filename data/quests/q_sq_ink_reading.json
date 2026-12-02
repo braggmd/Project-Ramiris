@@ -1,0 +1,58 @@
+{
+  // [DRAFT - Claude] Inkward side quest (Story-changed). The Act 4 version is the same quest file read with the district's state; the game thread can split it out.
+  "id": "q_sq_ink_reading",
+  "draft": true,
+  "kind": "district",
+  "title": "The Reading Room",
+  "acts": [
+    "2",
+    "4"
+  ],
+  "where": "inkward",
+  "heard": [],
+  "start": [
+    "scene:sq_ink_reading"
+  ],
+  "talk": [
+    "sq_ink_reading"
+  ],
+  "steps": [
+    {
+      "id": "take",
+      "goal": "Hear the giver out.",
+      "done": [
+        "scene:sq_ink_reading"
+      ]
+    },
+    {
+      "id": "do",
+      "goal": "A quiet room where lower-city children are taught to read.",
+      "done": [
+        "quest.sq_ink_reading.do"
+      ]
+    },
+    {
+      "id": "finish",
+      "goal": "The Reader's people burn it in Act 3 if the player has not found the cutter. In Act 4 it becomes a shelter or stays a ruin",
+      "done": [
+        "quest.sq_ink_reading.finish"
+      ]
+    }
+  ],
+  "changed": {
+    "when": [
+      "ws.district.inkward.state>=locked_down"
+    ],
+    "version": "act4"
+  },
+  "done_sets": [
+    "quest.sq_ink_reading.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

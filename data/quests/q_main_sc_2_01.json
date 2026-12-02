@@ -1,0 +1,40 @@
+{
+  // [DRAFT - Claude] sc_2_01, Hub, The household, the Lattice. From the Act scene breakdown.
+  "id": "q_main_sc_2_01",
+  "draft": true,
+  "kind": "main",
+  "title": "Household Winter (Q12)",
+  "acts": [
+    "2"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a2_winter_brin",
+    "a2_winter_pell",
+    "a2_winter_rook",
+    "a2_winter_tovik"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Winter closes two cell gates",
+      "done": [
+        "scene:a2_winter_brin",
+        "scene:a2_winter_pell",
+        "scene:a2_winter_rook",
+        "scene:a2_winter_tovik"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.main_sc_2_01.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

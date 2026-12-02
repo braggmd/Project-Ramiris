@@ -1,0 +1,34 @@
+{
+  // [DRAFT - Claude] sc_5_03, Cut, Through the city. From the Act scene breakdown.
+  "id": "q_main_sc_5_03",
+  "draft": true,
+  "kind": "main",
+  "title": "The accounts (Q43, Q44)",
+  "acts": [
+    "5"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a5_accounts"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Leaders left, Trials percent, Grammar percent are read back",
+      "done": [
+        "scene:a5_accounts"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.main_sc_5_03.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

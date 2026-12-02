@@ -1,0 +1,48 @@
+{
+  // [DRAFT - Claude] Second pass, layer 2. Filled from the save by data/lore/personal_steps.json. Opens the element's Ascension fork.
+  "id": "q_own_volt",
+  "draft": true,
+  "kind": "labyrinth",
+  "title": "The second door: Stormheart",
+  "acts": [
+    "4",
+    "5"
+  ],
+  "where": "endless_reach",
+  "heard": [
+    "labyrinth.volt.trial"
+  ],
+  "start": [
+    "tree.volt.tier5"
+  ],
+  "talk": [
+    "ps_volt_door"
+  ],
+  "steps": [
+    {
+      "id": "door",
+      "goal": "Open the door shaped like you.",
+      "done": [
+        "scene:ps_volt_door"
+      ]
+    },
+    {
+      "id": "own_step",
+      "goal": "Pass your own step, built from what you did.",
+      "done": [
+        "labyrinth.volt.own_step"
+      ]
+    }
+  ],
+  "done_sets": [
+    "labyrinth.volt.own_step",
+    "ascension.fork.volt"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "bot": {
+    "main": "skip",
+    "evil": "skip"
+  }
+}

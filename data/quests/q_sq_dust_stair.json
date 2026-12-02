@@ -1,0 +1,51 @@
+{
+  // [DRAFT - Claude] Dustveil side quest (Small). The Act 4 version is the same quest file read with the district's state; the game thread can split it out.
+  "id": "q_sq_dust_stair",
+  "draft": true,
+  "kind": "district",
+  "title": "The Hidden Stair",
+  "acts": [
+    "1"
+  ],
+  "where": "dustveil",
+  "heard": [],
+  "start": [
+    "scene:sq_dust_stair"
+  ],
+  "talk": [
+    "sq_dust_stair"
+  ],
+  "steps": [
+    {
+      "id": "take",
+      "goal": "Hear the giver out.",
+      "done": [
+        "scene:sq_dust_stair"
+      ]
+    },
+    {
+      "id": "do",
+      "goal": "Tied to the Orphan origin.",
+      "done": [
+        "quest.sq_dust_stair.do"
+      ]
+    },
+    {
+      "id": "finish",
+      "goal": "A stair down behind a stall, guarded by a cat the child has to win over",
+      "done": [
+        "quest.sq_dust_stair.finish"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.sq_dust_stair.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

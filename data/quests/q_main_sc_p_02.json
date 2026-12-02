@@ -1,0 +1,38 @@
+{
+  // [DRAFT - Claude] sc_p_02, Hub, The Ring. From the Act scene breakdown.
+  "id": "q_main_sc_p_02",
+  "draft": true,
+  "kind": "main",
+  "title": "Equinox in the Ring",
+  "acts": [
+    "prologue"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "pro_ring_lamp",
+    "pro_ring_guard",
+    "pro_ring_stall"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "A calm festival with no task. Learn the verbs.",
+      "done": [
+        "scene:pro_ring_lamp",
+        "scene:pro_ring_guard",
+        "scene:pro_ring_stall"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.main_sc_p_02.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

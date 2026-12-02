@@ -1,0 +1,64 @@
+{
+  // [DRAFT - Claude] Priest hunt. A step's check is the hunt value reaching it; the ending is either priest flag ('|' means either holds). The bot chases and kills on both routes.
+  "id": "q_hunt_reader",
+  "draft": true,
+  "kind": "priest_hunt",
+  "title": "Konstantin Ruhl, the Reader (Diligence)",
+  "acts": [
+    "2",
+    "3"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a3_stand_ruhl"
+  ],
+  "steps": [
+    {
+      "id": "seed",
+      "goal": "A Scholar complains of pages cut from Inkward books",
+      "done": [
+        "ws.hunt.reader.step=seed"
+      ]
+    },
+    {
+      "id": "trail",
+      "goal": "System: Inkward fragments. Faction: the Scholars.",
+      "done": [
+        "ws.hunt.reader.step=trail"
+      ]
+    },
+    {
+      "id": "first_face",
+      "goal": "The Inkward archive at night. He is reading the stolen clause aloud.",
+      "done": [
+        "ws.hunt.reader.step=first_face"
+      ]
+    },
+    {
+      "id": "stand",
+      "goal": "The deep stacks under Inkward, where the Scholars' fragments are kept. A puzzle boss: he casts with stolen clauses, and the player must read them back to break them",
+      "done": [
+        "ws.hunt.reader.step=stand"
+      ]
+    },
+    {
+      "id": "ending",
+      "goal": "Chase: through shelves that rearrange as he writes. Let go: he finishes his clause, and the seal-break in Act 4 starts one step further along",
+      "done": [
+        "campaign.priest.dead.reader|campaign.priest.spared.reader"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.hunt_reader.done"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "major_choice": 18,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

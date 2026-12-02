@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] King's Trial door, dawn. One line in the First King's voice.
+  "id": "lab_dawn_trial_door",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "First King",
+      "line": "Make your own light. Nobody is coming."
+    }
+  ]
+}

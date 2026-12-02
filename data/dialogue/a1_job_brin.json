@@ -1,0 +1,39 @@
+{
+  // [DRAFT - Claude] Teen job, Brin: the roll and the roofs shortcut.
+  "id": "a1_job_brin",
+  "draft": true,
+  "start": "roll",
+  "nodes": [
+    {
+      "id": "roll",
+      "who": "Brin Calder",
+      "line": "Roll's on the Muster Stair at the second bell. Run the message to the north post before it's read out, and you're on it.",
+      "next": "roofs"
+    },
+    {
+      "id": "roofs",
+      "who": "Runner child",
+      "line": "The street's packed. Roofs are quicker, if you're not scared of the Lamplighters' ladders.",
+      "options": [
+        {
+          "text": "Show me.",
+          "goto": "shown"
+        },
+        {
+          "text": "I'll take the street.",
+          "goto": "street"
+        }
+      ]
+    },
+    {
+      "id": "shown",
+      "who": "Runner child",
+      "line": "Then keep up."
+    },
+    {
+      "id": "street",
+      "who": "Runner child",
+      "line": "Your feet."
+    }
+  ]
+}

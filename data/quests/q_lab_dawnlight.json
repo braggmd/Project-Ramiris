@@ -1,0 +1,54 @@
+{
+  // [DRAFT - Claude] First pass. Tests Patience. Interiors in Claude/story/Labyrinth_interiors_*.
+  "id": "q_lab_dawnlight",
+  "draft": true,
+  "kind": "labyrinth",
+  "title": "The First King's tomb",
+  "acts": [
+    "5"
+  ],
+  "where": "kings_tomb",
+  "heard": [
+    "labyrinth.dawnlight.known"
+  ],
+  "start": [],
+  "talk": [
+    "lab_dawn_echo",
+    "lab_dawn_end",
+    "lab_dawn_keeper"
+  ],
+  "steps": [
+    {
+      "id": "walk",
+      "goal": "Walk the six rooms of The First King's tomb.",
+      "done": [
+        "labyrinth.dawnlight.walk"
+      ]
+    },
+    {
+      "id": "echo",
+      "goal": "Follow the Echo of the King who built it.",
+      "done": [
+        "labyrinth.dawnlight.echo"
+      ]
+    },
+    {
+      "id": "keeper",
+      "goal": "Beat the Keeper.",
+      "done": [
+        "labyrinth.dawnlight.keeper"
+      ]
+    }
+  ],
+  "done_sets": [
+    "labyrinth.dawnlight.cleared",
+    "power.dawnlight"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

@@ -1,0 +1,122 @@
+{
+  // [DRAFT - Claude] Region chain: Frostshatter Peaks and the Rabbit Folk: the Kept Word (Acts 1 to 5). Kind is district for the region chains (the nine kinds have no region kind; the systems thread may add one). The Rabbit Folk arc is main.
+  "id": "q_region_rf",
+  "draft": true,
+  "kind": "main",
+  "title": "The Kept Word",
+  "acts": [
+    "prologue",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "epilogue"
+  ],
+  "where": "frostshatter_peaks",
+  "heard": [],
+  "start": [],
+  "talk": [
+    "pro_hooded",
+    "a2_listening_well",
+    "rf_read_good",
+    "rf_read_neutral",
+    "rf_read_evil",
+    "rf_read_absolute_evil",
+    "a3_warrenkin",
+    "a3_warren_key"
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "goal": "A hooded child pulls the player into a crawl-gap before the Thralls arrive. No face (Rabbit Folk note)",
+      "done": [
+        "scene:pro_hooded"
+      ]
+    },
+    {
+      "id": "s2",
+      "goal": "Small slips for a sharp player: a stall-keeper who hears a coin drop from two streets away, doors with too many exits. Hesper at the Well",
+      "done": [
+        "quest.rq_rf_2.done"
+      ]
+    },
+    {
+      "id": "s3",
+      "goal": "Luna's quest. Keep the secret (Open), report it (Closed) or leave it (Hidden).",
+      "done": [
+        "scene:a2_listening_well"
+      ]
+    },
+    {
+      "id": "s4",
+      "goal": "Open: Elder Irena Havel's people lead the player down to the Aurora Warren hub. Closed: the stair is barred and the player finds a Scholar's way round in Act 3",
+      "done": [
+        "quest.rq_rf_4.done"
+      ]
+    },
+    {
+      "id": "s5",
+      "goal": "The Cult's made monsters under the King's made people. Open: Listeners guide the player through the dark.",
+      "done": [
+        "quest.rq_rf_5.done"
+      ]
+    },
+    {
+      "id": "s6",
+      "goal": "The Peaks are the hardest climb in the game. A blizzard hides the player from Pack Hunters the Shepherd sent after them.",
+      "done": [
+        "quest.rq_rf_6.done"
+      ]
+    },
+    {
+      "id": "s7",
+      "goal": "A Warrenkin elder asks, \"The city door. Was it kept or sold?\" (sc_3_06, already written as Claude/scripts/act3/a3_warrenkin.json).",
+      "done": [
+        "scene:a3_warrenkin|scene:rf_read_absolute_evil"
+      ]
+    },
+    {
+      "id": "s8",
+      "goal": "The second half of the Charter. Put together, the First King's guilty letter.",
+      "done": [
+        "quest.rq_rf_8.done"
+      ]
+    },
+    {
+      "id": "s9",
+      "goal": "The Cult moves toward the core through the Corps' tunnels. Open: the Rabbit Folk hold them and the plot-action counter slows.",
+      "done": [
+        "quest.rq_rf_9.done"
+      ]
+    },
+    {
+      "id": "s10",
+      "goal": "The Listeners hear the prison gate open before anyone else and send word",
+      "done": [
+        "quest.rq_rf_10.done"
+      ]
+    },
+    {
+      "id": "s11",
+      "goal": "Their change is permanent; only an Ascension wielder understands it (Oriid, 12/02 12:38). On Best, the ascender explains the King's work to the elders",
+      "done": [
+        "quest.rq_rf_11.done"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.region_rf.done"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "major_choice": [
+    8,
+    42
+  ],
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

@@ -1,0 +1,64 @@
+{
+  // [DRAFT - Claude] Priest hunt. A step's check is the hunt value reaching it; the ending is either priest flag ('|' means either holds). The bot chases and kills on both routes.
+  "id": "q_hunt_chandler",
+  "draft": true,
+  "kind": "priest_hunt",
+  "title": "Mathilde Saur, the Chandler (Temperance)",
+  "acts": [
+    "1",
+    "3"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a3_stand_saur"
+  ],
+  "steps": [
+    {
+      "id": "seed",
+      "goal": "She sells Cult lamps on House credit at a lamp-yard",
+      "done": [
+        "ws.hunt.chandler.step=seed"
+      ]
+    },
+    {
+      "id": "trail",
+      "goal": "System: ledgers and House credit. Faction: the Great Houses.",
+      "done": [
+        "ws.hunt.chandler.step=trail"
+      ]
+    },
+    {
+      "id": "first_face",
+      "goal": "A dimmed district at night. Her lamps turn on the sleepers in a false dawn.",
+      "done": [
+        "ws.hunt.chandler.step=first_face"
+      ]
+    },
+    {
+      "id": "stand",
+      "goal": "At or under the Lumen Ring. An arena where lamps go out and come back.",
+      "done": [
+        "ws.hunt.chandler.step=stand"
+      ]
+    },
+    {
+      "id": "ending",
+      "goal": "Chase: across rooftops along the lamp lines. Let go: districts stay dimmer in Act 4, and the counter spends faster in them",
+      "done": [
+        "campaign.priest.dead.chandler|campaign.priest.spared.chandler"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.hunt_chandler.done"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "major_choice": 19,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

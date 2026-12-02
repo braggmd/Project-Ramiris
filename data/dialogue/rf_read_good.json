@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The Warrenkin gate reads a good heart. Plays before a3_warrenkin when ws.heart.band is good or absolute_good.
+  "id": "rf_read_good",
+  "draft": true,
+  "start": "smell",
+  "nodes": [
+    {
+      "id": "smell",
+      "who": "Elder Irena Havel",
+      "line": "She leans close and takes a slow breath, the way you'd smell bread.",
+      "next": "say"
+    },
+    {
+      "id": "say",
+      "who": "Elder Irena Havel",
+      "line": "The traders said you'd come. They said less than this. You smell like someone who keeps things."
+    }
+  ]
+}

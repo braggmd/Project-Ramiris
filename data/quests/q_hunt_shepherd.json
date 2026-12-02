@@ -1,0 +1,65 @@
+{
+  // [DRAFT - Claude] Priest hunt. A step's check is the hunt value reaching it; the ending is either priest flag ('|' means either holds). The bot chases and kills on both routes.
+  "id": "q_hunt_shepherd",
+  "draft": true,
+  "kind": "priest_hunt",
+  "title": "Radomir Kessel, the Shepherd (Humility)",
+  "acts": [
+    "1",
+    "2",
+    "3"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a3_stand_kessel"
+  ],
+  "steps": [
+    {
+      "id": "seed",
+      "goal": "Sightings of Thrall pens beyond the wall. A teen-job errand finds a feed cart with no animals to feed",
+      "done": [
+        "ws.hunt.shepherd.step=seed"
+      ]
+    },
+    {
+      "id": "trail",
+      "goal": "System: the trophy market and the Lattice. Faction: the Syndicates.",
+      "done": [
+        "ws.hunt.shepherd.step=trail"
+      ]
+    },
+    {
+      "id": "first_face",
+      "goal": "Choke 3, the Spine gate. He walks behind the Beast assault.",
+      "done": [
+        "ws.hunt.shepherd.step=first_face"
+      ]
+    },
+    {
+      "id": "stand",
+      "goal": "The pens on the Reach edge, near the Veinworks raid-gate. He fights with a crook that binds, a Warden and a chained Hulk.",
+      "done": [
+        "ws.hunt.shepherd.step=stand"
+      ]
+    },
+    {
+      "id": "ending",
+      "goal": "Chase: on foot through the pens while the freed or broken Thralls scatter. Let go: he keeps the Rabbit Folk hunt alive, and the Warrenkin pay for it in Act 4",
+      "done": [
+        "campaign.priest.dead.shepherd|campaign.priest.spared.shepherd"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.hunt_shepherd.done"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "major_choice": 16,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

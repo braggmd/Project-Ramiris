@@ -1,0 +1,32 @@
+{
+  // [DRAFT - Claude] sc_p_04, Play, The Ring. From the Act scene breakdown.
+  "id": "q_main_sc_p_04",
+  "draft": true,
+  "kind": "main",
+  "title": "The Cascade",
+  "acts": [
+    "prologue"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Three horn notes. The grates open.",
+      "done": [
+        "quest.main_sc_p_04.done"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.main_sc_p_04.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  // [DRAFT - Claude] Inkward side quest (Chain). The Act 4 version is the same quest file read with the district's state; the game thread can split it out.
+  "id": "q_sq_ink_copyist",
+  "draft": true,
+  "kind": "district",
+  "title": "The Copyist's Hand",
+  "acts": [
+    "2",
+    "3"
+  ],
+  "where": "inkward",
+  "heard": [],
+  "start": [
+    "scene:sq_ink_copyist"
+  ],
+  "talk": [
+    "sq_ink_copyist"
+  ],
+  "steps": [
+    {
+      "id": "take",
+      "goal": "Hear the giver out.",
+      "done": [
+        "scene:sq_ink_copyist"
+      ]
+    },
+    {
+      "id": "do",
+      "goal": "An old copyist can no longer hold a pen.",
+      "done": [
+        "quest.sq_ink_copyist.do"
+      ]
+    },
+    {
+      "id": "finish",
+      "goal": "The player copies three fragments for her, one per visit. The third is in the First King's script, and the player can read it.",
+      "done": [
+        "quest.sq_ink_copyist.finish"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.sq_ink_copyist.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

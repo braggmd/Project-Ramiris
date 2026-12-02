@@ -1,0 +1,198 @@
+{
+  // [DRAFT - Claude] sc_p_04. The kills read as flash and fall. Cult kills block revival, so these three stay dead (canon).
+  "id": "cs_p_cascade",
+  "title": "The Cascade",
+  "draft": true,
+  "anchor": "plaza_center",
+  "actors": [
+    {
+      "id": "cassius",
+      "kind": "robed",
+      "height": 1.92,
+      "shirt": "#3A1418",
+      "pants": "#1E0C0E",
+      "hair": "#C8C8C8",
+      "pos": [
+        0,
+        1.5,
+        4.6
+      ],
+      "yaw": 180
+    },
+    {
+      "id": "guard_a",
+      "kind": "human",
+      "height": 1.8,
+      "shirt": "#C9A23A",
+      "pants": "#7A1E1E",
+      "hair": "#2A2A2A",
+      "pos": [
+        -3,
+        0,
+        2
+      ],
+      "yaw": 90
+    },
+    {
+      "id": "guard_b",
+      "kind": "human",
+      "height": 1.8,
+      "shirt": "#C9A23A",
+      "pants": "#7A1E1E",
+      "hair": "#2A2A2A",
+      "pos": [
+        3,
+        0,
+        2
+      ],
+      "yaw": 270
+    },
+    {
+      "id": "guard_c",
+      "kind": "human",
+      "height": 1.8,
+      "shirt": "#C9A23A",
+      "pants": "#7A1E1E",
+      "hair": "#2A2A2A",
+      "pos": [
+        0,
+        0,
+        0.5
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "crowd",
+      "kind": "human",
+      "height": 1.72,
+      "shirt": "#8A7A62",
+      "pants": "#4A4038",
+      "hair": "#3A2A1A",
+      "pos": [
+        -10,
+        0,
+        -6
+      ],
+      "yaw": 0,
+      "count": 12,
+      "step": [
+        1.7,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "thralls",
+      "kind": "thrall",
+      "pos": [
+        -9,
+        0,
+        12
+      ],
+      "yaw": 180,
+      "count": 10,
+      "step": [
+        2,
+        0,
+        0
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "seconds": 4,
+      "fov": 60,
+      "from": [
+        0,
+        6,
+        -18
+      ],
+      "look": [
+        0,
+        1,
+        4
+      ],
+      "line": "Three horn notes cross the square.",
+      "sound": "story_card"
+    },
+    {
+      "seconds": 3,
+      "fov": 40,
+      "from": [
+        -9,
+        0.6,
+        8
+      ],
+      "look": [
+        -9,
+        0,
+        12
+      ],
+      "line": "The grates lift."
+    },
+    {
+      "seconds": 4,
+      "fov": 45,
+      "from": [
+        0,
+        1.6,
+        -4
+      ],
+      "to": [
+        0,
+        1.6,
+        -2
+      ],
+      "look_actor": "cassius",
+      "who": "Cassius",
+      "line": "Thank you, all of you, for coming to see me off."
+    },
+    {
+      "seconds": 3,
+      "fov": 38,
+      "from": [
+        4,
+        1.4,
+        0
+      ],
+      "look_actor": "guard_a",
+      "line": "He steps down. The first Guard falls without a sound."
+    },
+    {
+      "seconds": 2.5,
+      "fov": 38,
+      "from": [
+        -4,
+        1.4,
+        0
+      ],
+      "look_actor": "guard_b"
+    },
+    {
+      "seconds": 2.5,
+      "fov": 38,
+      "from": [
+        0,
+        1.4,
+        -3
+      ],
+      "look_actor": "guard_c"
+    },
+    {
+      "seconds": 4,
+      "fov": 70,
+      "from": [
+        0,
+        8,
+        -20
+      ],
+      "look": [
+        0,
+        1,
+        2
+      ],
+      "line": "Light folds around him, and the Archon is gone.",
+      "answer": "The crowd: a single scream, then many."
+    }
+  ]
+}

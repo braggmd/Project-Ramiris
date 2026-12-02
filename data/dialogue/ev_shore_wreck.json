@@ -13,21 +13,21 @@
           "text": "Help the divers.",
           "goto": "r1",
           "set": [
-            "fl_sea.door=reefborn"
+            "ws.fl_sea.door=reefborn"
           ]
         },
         {
           "text": "Wait for the Legion.",
           "goto": "r2",
           "set": [
-            "fl_sea.door=legion"
+            "ws.fl_sea.door=legion"
           ]
         },
         {
           "text": "Help the Stormcallers bless the dead.",
           "goto": "r3",
           "set": [
-            "fl_sea.door=stormcallers"
+            "ws.fl_sea.door=stormcallers"
           ]
         }
       ]

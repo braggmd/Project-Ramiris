@@ -13,10 +13,7 @@
           "text": "Watch it sink and rest.",
           "goto": "rest",
           "need": [
-            "aqua_mercy_cleansed"
-          ],
-          "set": [
-            "mercy.drowned_cleansed"
+            "labyrinth.aqua.mercy_cleansed"
           ],
           "heart": "good",
           "road": "lantern",
@@ -26,7 +23,7 @@
           "text": "Walk to the last door.",
           "goto": "door",
           "need": [
-            "!aqua_mercy_cleansed"
+            "!labyrinth.aqua.mercy_cleansed"
           ],
           "major_choice": 7
         }

@@ -1,0 +1,70 @@
+{
+  // [DRAFT - Claude] Faction line from Faction_story_lines_v1_OPTION.md: Door, Errand, Test, Oath, Turn. Joining is tracked by the faction's Standing.
+  "id": "q_faction_syndicates",
+  "draft": true,
+  "kind": "faction",
+  "title": "Underground Syndicates",
+  "acts": [
+    "1",
+    "2",
+    "3",
+    "4"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "fl_double_agent",
+    "fl_lampthieves_door",
+    "fl_lampthieves_last",
+    "fl_lampthieves_take",
+    "fl_syndicate_door"
+  ],
+  "steps": [
+    {
+      "id": "door",
+      "goal": "Rook's household, or a Notorious name. A pickpocket tries the player and then offers a job instead",
+      "done": [
+        "quest.faction_syndicates.door"
+      ]
+    },
+    {
+      "id": "errand",
+      "goal": "Fence a trophy, and learn it is a Thrall horn (ties to the Shepherd's trail)",
+      "done": [
+        "quest.faction_syndicates.errand"
+      ]
+    },
+    {
+      "id": "test",
+      "goal": "The first heist: a House vault. The Lamp-Thieves line opens",
+      "done": [
+        "quest.faction_syndicates.test"
+      ]
+    },
+    {
+      "id": "oath",
+      "goal": "Sworn in a Dustveil cellar. A safe house and a name only the Syndicate uses",
+      "done": [
+        "quest.faction_syndicates.oath"
+      ]
+    },
+    {
+      "id": "turn",
+      "goal": "The Syndicate moves people out through the smugglers' routes while the districts go dark",
+      "done": [
+        "quest.faction_syndicates.turn"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.faction_syndicates.done"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "major_choice": 22,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

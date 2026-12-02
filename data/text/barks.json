@@ -1,0 +1,203 @@
+{
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "draft": true,
+ "about": "Crowd and Guard barks keyed to data/world/crowd.json (alarm levels by reaction kind, triggers, archetypes, Standing, weather, festival, city moments) and data/law/levels.json (warrant levels). One line plays per bark event; the crowd system picks at random without repeating.",
+ "source": "Claude/scripts/ingame_text.py (story thread). Ids from /mnt/project-files/v9-data/data/ (systems thread).",
+ "barks": {
+  "alarm": {
+   "ordinary": {
+    "uneasy": [
+     "Put that away.",
+     "What's he doing?",
+     "Mind yourself."
+    ],
+    "afraid": [
+     "Run!",
+     "Get inside!",
+     "Someone call the Guard!"
+    ],
+    "panic": [
+     "Home, get home!",
+     "The Guard, where's the Guard?",
+     "Leave it, leave everything!"
+    ]
+   },
+   "guard": {
+    "uneasy": [
+     "Easy there.",
+     "Hands where I can see them.",
+     "Keep walking."
+    ],
+    "afraid": [
+     "Halt!",
+     "You. Stop there.",
+     "Drop it. Now."
+    ],
+    "panic": [
+     "Form up!",
+     "Line, on me!",
+     "Get these people back!"
+    ]
+   },
+   "tough": {
+    "uneasy": [
+     "Problem?",
+     "You lost?",
+     "Wrong street, friend."
+    ],
+    "afraid": [
+     "Want help, or want trouble?",
+     "I'm in.",
+     "Not my fight."
+    ],
+    "panic": [
+     "Grab what you can!",
+     "Every man for himself.",
+     "Go, go!"
+    ]
+   }
+  },
+  "triggers": {
+   "weapon_drawn": [
+    "Steel out, in the market?"
+   ],
+   "run_through_crowd": [
+    "Watch it!",
+    "Hey!"
+   ],
+   "cast": [
+    "Did you see that? His hands!",
+    "Power. In the street."
+   ],
+   "cult_sign": [
+    "That mark again.",
+    "Someone's painted that on the well."
+   ],
+   "fight": [
+    "Fight! Fight in the street!"
+   ],
+   "crime_seen": [
+    "Thief!",
+    "He took it, I saw him!"
+   ],
+   "big_cast": [
+    "Gods above.",
+    "Get away from him!"
+   ],
+   "body": [
+    "Is he breathing?",
+    "Don't touch it."
+   ],
+   "monster": [
+    "What is that thing?",
+    "Beasts! In the Ring!"
+   ],
+   "fire_spreading": [
+    "Fire! Water, bring water!"
+   ],
+   "district_dark": [
+    "The lamps are out.",
+    "It's dark. Why is it dark?"
+   ]
+  },
+  "archetypes": {
+   "child": [
+    "Look, look! Over there!",
+    "It's him!"
+   ],
+   "elder": [
+    "In my day you walked.",
+    "Stop that this instant."
+   ],
+   "house_servant": [
+    "I'll fetch the retainers."
+   ],
+   "dustveil": [
+    "Didn't see a thing.",
+    "Cost you to remember."
+   ],
+   "rabbit_folk": [
+    "...",
+    "You heard nothing."
+   ]
+  },
+  "standing": {
+   "high": [
+    "I'll help you. What do you need?",
+    "They went that way."
+   ],
+   "low": [
+    "There! That's the one!",
+    "Guard! Over here!"
+   ]
+  },
+  "weather": {
+   "rain": [
+    "Under the arch, quick.",
+    "Soaked through."
+   ],
+   "storm": [
+    "Shutters down!"
+   ],
+   "fog": [
+    "Can't see my own hand."
+   ],
+   "snow": [
+    "Snow! Snow!"
+   ],
+   "heat": [
+    "Too hot to breathe."
+   ]
+  },
+  "festival": [
+   "Happy Equinox!",
+   "Lamps up, lamps up!"
+  ],
+  "cityMoments": {
+   "lamp_lighting": [
+    "Lamps! Lamps going up!"
+   ],
+   "lamp_snuff": [
+    "Morning. Lamps down."
+   ]
+  },
+  "warrant": {
+   "1": {
+    "name": "Noticed",
+    "guard": [
+     "You. I've got my eye on you.",
+     "Move along, and keep it clean."
+    ]
+   },
+   "2": {
+    "name": "Wanted",
+    "guard": [
+     "That's the one. Take them quiet.",
+     "You're coming with us."
+    ]
+   },
+   "3": {
+    "name": "Hunted",
+    "guard": [
+     "Sergeant! Over here!",
+     "Box them in."
+    ]
+   },
+   "4": {
+    "name": "Manhunt",
+    "guard": [
+     "King's Guard! Clear the street!",
+     "Officer's orders. No one leaves the district."
+    ]
+   },
+   "5": {
+    "name": "Bounty",
+    "guard": [
+     "Shoot on sight.",
+     "Seal the gates."
+    ]
+   }
+  }
+ }
+}

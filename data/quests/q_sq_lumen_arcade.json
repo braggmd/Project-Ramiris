@@ -1,0 +1,52 @@
+{
+  // [DRAFT - Claude] Lumen Ring side quest (Chain). The Act 4 version is the same quest file read with the district's state; the game thread can split it out.
+  "id": "q_sq_lumen_arcade",
+  "draft": true,
+  "kind": "district",
+  "title": "Arcade Debts",
+  "acts": [
+    "2",
+    "3"
+  ],
+  "where": "lumen_ring",
+  "heard": [],
+  "start": [
+    "scene:sq_lumen_arcade"
+  ],
+  "talk": [
+    "sq_lumen_arcade"
+  ],
+  "steps": [
+    {
+      "id": "take",
+      "goal": "Hear the giver out.",
+      "done": [
+        "scene:sq_lumen_arcade"
+      ]
+    },
+    {
+      "id": "do",
+      "goal": "Three arcade stalls owe the same lender.",
+      "done": [
+        "quest.sq_lumen_arcade.do"
+      ]
+    },
+    {
+      "id": "finish",
+      "goal": "Lantern: talk the lender into a new deal. Iron: find what the lender hides (he fences Thrall horns for the Shepherd).",
+      "done": [
+        "quest.sq_lumen_arcade.finish"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.sq_lumen_arcade.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

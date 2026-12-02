@@ -1,0 +1,38 @@
+{
+  // [DRAFT - Claude] sc_3_04, Talk, Verdant Veil. From the Act scene breakdown.
+  "id": "q_main_sc_3_04",
+  "draft": true,
+  "kind": "main",
+  "title": "Lirael Mossvein",
+  "acts": [
+    "3"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a3_lirael_meet",
+    "a3_lirael_test"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Lirael joins. The Verdant Heart shows what Focusing was meant to be.",
+      "done": [
+        "scene:a3_lirael_meet",
+        "scene:a3_lirael_test"
+      ]
+    }
+  ],
+  "done_sets": [
+    "companion.lirael.recruited",
+    "quest.main_sc_3_04.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "major_choice": 12,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

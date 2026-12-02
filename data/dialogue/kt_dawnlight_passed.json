@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Claude] King's Trial, dawnlight, passed. Sets trial_done in code. A short word to the old Echo, no Heart tag.
+  // [DRAFT - Claude] King's Trial, dawnlight, passed. Sets labyrinth.dawnlight.trial in code. A short word to the old Echo, no Heart tag.
   "id": "kt_dawnlight_passed",
   "draft": true,
   "start": "p",
@@ -7,21 +7,21 @@
     {
       "id": "p",
       "who": "Echo",
-      "line": "He writes one more word, and fades.",
+      "line": "Seven lights in the door. The old man looks at them for a long time, then lies down to sleep.",
       "options": [
         {
           "text": "Say nothing.",
           "goto": "quiet",
           "set": [
-            "kt.dawnlight.passed"
+            "labyrinth.dawnlight.trial"
           ]
         },
         {
           "text": "You got close.",
           "goto": "close",
           "set": [
-            "kt.dawnlight.passed",
-            "kt.dawnlight.spoke"
+            "labyrinth.dawnlight.trial",
+            "labyrinth.dawnlight.trial_spoke"
           ],
           "road": "lantern"
         },
@@ -29,7 +29,7 @@
           "text": "Walk past him.",
           "goto": "past",
           "set": [
-            "kt.dawnlight.passed"
+            "labyrinth.dawnlight.trial"
           ],
           "road": "iron"
         }

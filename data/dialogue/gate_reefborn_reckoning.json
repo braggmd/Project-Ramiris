@@ -1,0 +1,88 @@
+{
+  // [DRAFT - Claude] The Reefborn stilts: the reckoning on the way out after a back way. Major choice row 44.
+  "id": "gate_reefborn_reckoning",
+  "draft": true,
+  "start": "wait",
+  "nodes": [
+    {
+      "id": "wait",
+      "who": "Mother Sela",
+      "line": "Low tide, and you're standing in our nets. Everyone in the village is watching you stand there.",
+      "options": [
+        {
+          "text": "I'll mend what I cut, with my own hands.",
+          "goto": "a",
+          "set": [
+            "ws.gate.reefborn=sentenced"
+          ],
+          "heart": "good",
+          "major_choice": 44
+        },
+        {
+          "text": "I'll pay for the nets.",
+          "goto": "b",
+          "set": [
+            "ws.gate.reefborn=paid_off",
+            "gate.reefborn.fine"
+          ]
+        },
+        {
+          "text": "Odo only rowed. Don't put him ashore for me.",
+          "goto": "c",
+          "need": [
+            "gate.reefborn.paid"
+          ],
+          "set": [
+            "ws.gate.reefborn.helper=spared"
+          ],
+          "heart": "good",
+          "major_choice": 44
+        },
+        {
+          "text": "Leave the one who helped me to you.",
+          "goto": "sell",
+          "need": [
+            "gate.reefborn.paid"
+          ],
+          "set": [
+            "ws.gate.reefborn.helper=punished"
+          ],
+          "heart": "evil",
+          "major_choice": 44
+        },
+        {
+          "text": "Swim for it.",
+          "goto": "run",
+          "set": [
+            "ws.gate.reefborn=hostile"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a",
+      "who": "Mother Sela",
+      "line": "A week on the nets. You'll learn what they cost."
+    },
+    {
+      "id": "b",
+      "who": "Mother Sela",
+      "line": "Two hundred. Nets don't grow on the reef."
+    },
+    {
+      "id": "c",
+      "who": "Mother Sela",
+      "line": "Then he rows for us a month with no pay. Your word on it."
+    },
+    {
+      "id": "sell",
+      "who": "Mother Sela",
+      "line": "Odo is taken away. They don't look back at you."
+    },
+    {
+      "id": "run",
+      "who": "Mother Sela",
+      "line": "She doesn't stop you. The ladders come up behind you, every one."
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  // [DRAFT - Claude] The Reefborn stilts: the keeper reads Standing. Honest: ws.standing.sea>=wary|quest.rq_sea_4.done.
+  "id": "gate_reefborn_door",
+  "draft": true,
+  "start": "door",
+  "nodes": [
+    {
+      "id": "door",
+      "who": "Mother Sela",
+      "line": "Who are you, and who sent you?",
+      "options": [
+        {
+          "text": "You know me.",
+          "goto": "welcome",
+          "need": [
+            "ws.standing.sea>=wary|quest.rq_sea_4.done"
+          ],
+          "set": [
+            "ws.gate.reefborn=welcome"
+          ]
+        },
+        {
+          "text": "Nobody. I'm asking.",
+          "goto": "refused",
+          "need": [
+            "!ws.standing.sea>=wary"
+          ],
+          "set": [
+            "ws.gate.reefborn=refused"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "welcome",
+      "who": "Mother Sela",
+      "line": "Come up the ladder. Wipe your feet, it's salt on salt."
+    },
+    {
+      "id": "refused",
+      "who": "Mother Sela",
+      "line": "The ladder's pulled up for people we don't know.",
+      "next": "earn"
+    },
+    {
+      "id": "earn",
+      "who": "Mother Sela",
+      "line": "There is one way in for someone like you. Dive the bell net and bring up what the storm put in it.",
+      "options": [
+        {
+          "text": "I'll do it.",
+          "goto": "took",
+          "set": [
+            "reef.earn.dive"
+          ]
+        },
+        {
+          "text": "Not today.",
+          "goto": "bye"
+        }
+      ]
+    },
+    {
+      "id": "took",
+      "who": "Mother Sela",
+      "line": "Then do it, and come back."
+    },
+    {
+      "id": "bye",
+      "who": "Mother Sela",
+      "line": "The answer will be the same tomorrow."
+    }
+  ]
+}

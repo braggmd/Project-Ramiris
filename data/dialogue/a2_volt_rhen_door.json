@@ -13,7 +13,7 @@
           "text": "Come with me.",
           "goto": "with",
           "set": [
-            "lab.3.with_rhen"
+            "labyrinth.volt.with_rhen"
           ],
           "standing": {
             "nomads": 1
@@ -23,7 +23,7 @@
           "text": "I'll go alone.",
           "goto": "alone",
           "set": [
-            "lab.3.alone"
+            "labyrinth.volt.alone"
           ]
         }
       ]

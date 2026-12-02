@@ -1,0 +1,58 @@
+{
+  // [DRAFT - Claude] Veinworks side quest (Story-changed). The Act 4 version is the same quest file read with the district's state; the game thread can split it out.
+  "id": "q_sq_vein_gate",
+  "draft": true,
+  "kind": "district",
+  "title": "The Raid-Gate",
+  "acts": [
+    "2",
+    "4"
+  ],
+  "where": "veinworks",
+  "heard": [],
+  "start": [
+    "scene:sq_vein_gate"
+  ],
+  "talk": [
+    "sq_vein_gate"
+  ],
+  "steps": [
+    {
+      "id": "take",
+      "goal": "Hear the giver out.",
+      "done": [
+        "scene:sq_vein_gate"
+      ]
+    },
+    {
+      "id": "do",
+      "goal": "The Veinworks raid-gate is the Act 2 Beast assault point.",
+      "done": [
+        "quest.sq_vein_gate.do"
+      ]
+    },
+    {
+      "id": "finish",
+      "goal": "Before it, help the gatekeeper fix the winch (the gate closes faster in the assault). In Act 4, the gate decides whether Veinworks keeps its power for the city",
+      "done": [
+        "quest.sq_vein_gate.finish"
+      ]
+    }
+  ],
+  "changed": {
+    "when": [
+      "ws.district.veinworks.state>=locked_down"
+    ],
+    "version": "act4"
+  },
+  "done_sets": [
+    "quest.sq_vein_gate.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

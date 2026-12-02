@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Performance and platform budget v1 (systems thread). Budgets are per view; split frames are judged against twice the PC number and against budgetDrawCallsDeckSplit on the Deck.",
+  "note": "A path with no points orbits the scene's visible bounds (kind orbit) or walks through its middle at eye height (kind street). Paths whose scene does not exist in this build are skipped, so the game thread can list scenes before they land.",
+  "paths": [
+    { "id": "festival_crowd", "scene": "res://scenes/lumen_ring_plaza.tscn", "kind": "orbit", "budgetDrawCalls": 700, "budgetDrawCallsDeck": 450, "budgetDrawCallsDeckSplit": 800 },
+    { "id": "city_street", "scene": "res://scenes/lumen_ring_plaza.tscn", "kind": "street", "budgetDrawCalls": 600, "budgetDrawCallsDeck": 400, "budgetDrawCallsDeckSplit": 700 },
+    { "id": "yard", "scene": "res://scenes/main.tscn", "kind": "orbit", "budgetDrawCalls": 400, "budgetDrawCallsDeck": 300, "budgetDrawCallsDeckSplit": 500 },
+    { "id": "interior", "scene": "res://scenes/interior_shelter.tscn", "kind": "street", "budgetDrawCalls": 300, "budgetDrawCallsDeck": 200, "budgetDrawCallsDeckSplit": 350 },
+    { "id": "labyrinth_pyre", "scene": "res://scenes/labyrinth_pyre.tscn", "kind": "street", "budgetDrawCalls": 350, "budgetDrawCallsDeck": 250, "budgetDrawCallsDeckSplit": 450 },
+    { "id": "region", "scene": "res://scenes/region_verdant_crowns.tscn", "kind": "orbit", "budgetDrawCalls": 500, "budgetDrawCallsDeck": 350, "budgetDrawCallsDeckSplit": 600 },
+    { "id": "boss_arena", "scene": "res://scenes/boss_cinder_warden.tscn", "kind": "orbit", "budgetDrawCalls": 400, "budgetDrawCallsDeck": 300, "budgetDrawCallsDeckSplit": 500 }
+  ]
+}

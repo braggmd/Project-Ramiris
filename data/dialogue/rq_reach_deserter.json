@@ -1,0 +1,60 @@
+{
+  // [DRAFT - Claude] Major choices row 39: the deserter
+  "id": "rq_reach_deserter",
+  "draft": true,
+  "start": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "who": "Deserter",
+      "line": "I wore the Guard's coat for six years. Now I herd bison. Please don't say you saw me.",
+      "options": [
+        {
+          "text": "I didn't see anyone.",
+          "goto": "keep",
+          "set": [
+            "ws.reach_deserter=kept"
+          ],
+          "heart": "good",
+          "major_choice": 39
+        },
+        {
+          "text": "I'll have to tell the Guard.",
+          "goto": "report",
+          "set": [
+            "ws.reach_deserter=reported"
+          ],
+          "standing": {
+            "guard": 1
+          },
+          "road": "iron",
+          "major_choice": 39
+        },
+        {
+          "text": "There's a bounty on your name.",
+          "goto": "sell",
+          "set": [
+            "ws.reach_deserter=sold"
+          ],
+          "heart": "evil",
+          "major_choice": 39
+        }
+      ]
+    },
+    {
+      "id": "keep",
+      "who": "Deserter",
+      "line": "He lets out a breath he's been holding for a year."
+    },
+    {
+      "id": "report",
+      "who": "Deserter",
+      "line": "He nods. He knew someone would. He starts saddling his beast to go and meet them."
+    },
+    {
+      "id": "sell",
+      "who": "Deserter",
+      "line": "His wife is behind him. She heard it. He tells her to go inside."
+    }
+  ]
+}

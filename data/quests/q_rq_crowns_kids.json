@@ -1,0 +1,33 @@
+{
+  // [DRAFT - Claude] Local quest in Verdant Crowns.
+  "id": "q_rq_crowns_kids",
+  "draft": true,
+  "kind": "district",
+  "title": "Kids",
+  "acts": [
+    "1"
+  ],
+  "where": "verdant_crowns",
+  "heard": [],
+  "start": [],
+  "talk": [],
+  "steps": [
+    {
+      "id": "do",
+      "goal": "Scholar children have climbed to the observatory to see the moon close up and cannot get down. Bring them down one at a time, or show them the long path.",
+      "done": [
+        "quest.rq_crowns_kids.done"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.rq_crowns_kids.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

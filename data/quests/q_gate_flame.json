@@ -1,0 +1,45 @@
+{
+  // [DRAFT - Claude] Honest and earned ways into the Veiled Flame's halls under the King's house.
+  "id": "q_gate_flame",
+  "draft": true,
+  "kind": "faction",
+  "title": "The Old Castle's knight halls: the Way In",
+  "acts": [
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "old_castle_town",
+  "heard": [],
+  "start": [],
+  "talk": [
+    "gate_flame_door"
+  ],
+  "steps": [
+    {
+      "id": "ask",
+      "goal": "Ask at the way in.",
+      "done": [
+        "scene:gate_flame_door"
+      ]
+    },
+    {
+      "id": "in",
+      "goal": "Be let in, by Standing or by doing what they ask.",
+      "done": [
+        "ws.gate.flame=welcome|flame.earn.watch"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.gate_flame.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

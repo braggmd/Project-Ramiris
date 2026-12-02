@@ -1,0 +1,74 @@
+{
+  // [DRAFT - Claude] The Old Castle's knight halls: the keeper reads Standing. Honest: veiled_flame.invited.
+  "id": "gate_flame_door",
+  "draft": true,
+  "start": "door",
+  "nodes": [
+    {
+      "id": "door",
+      "who": "Ser Mirela Vost",
+      "line": "Who are you, and who sent you?",
+      "options": [
+        {
+          "text": "You know me.",
+          "goto": "welcome",
+          "need": [
+            "veiled_flame.invited"
+          ],
+          "set": [
+            "ws.gate.flame=welcome"
+          ]
+        },
+        {
+          "text": "Nobody. I'm asking.",
+          "goto": "refused",
+          "need": [
+            "!veiled_flame.invited"
+          ],
+          "set": [
+            "ws.gate.flame=refused"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "welcome",
+      "who": "Ser Mirela Vost",
+      "line": "You were asked for. Leave your noise at the gate."
+    },
+    {
+      "id": "refused",
+      "who": "Ser Mirela Vost",
+      "line": "This is the King's house. You were never here, and you won't be.",
+      "next": "earn"
+    },
+    {
+      "id": "earn",
+      "who": "Ser Mirela Vost",
+      "line": "There is one way in for someone like you. Keep a watch we set you, and tell no one. If it holds a month, we'll ask for you.",
+      "options": [
+        {
+          "text": "I'll do it.",
+          "goto": "took",
+          "set": [
+            "flame.earn.watch"
+          ]
+        },
+        {
+          "text": "Not today.",
+          "goto": "bye"
+        }
+      ]
+    },
+    {
+      "id": "took",
+      "who": "Ser Mirela Vost",
+      "line": "Then do it, and come back."
+    },
+    {
+      "id": "bye",
+      "who": "Ser Mirela Vost",
+      "line": "The answer will be the same tomorrow."
+    }
+  ]
+}

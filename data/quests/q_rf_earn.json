@@ -1,0 +1,46 @@
+{
+  // [DRAFT - Claude] Neutral heart only. Earns a door (rf_home_earned). Claude/story/Rabbit_Folk_access_v1_OPTION.md.
+  "id": "q_rf_earn",
+  "draft": true,
+  "kind": "district",
+  "title": "A Door of Your Own",
+  "acts": [
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "frostshatter_peaks",
+  "heard": [
+    "scene:rf_read_neutral"
+  ],
+  "start": [],
+  "talk": [
+    "rf_earn"
+  ],
+  "steps": [
+    {
+      "id": "task",
+      "goal": "Do one of the three things the Warren accepts: bring the dead home, keep the anchor stone sung, or be spoken for.",
+      "done": [
+        "rf.earn.carry|rf.earn.song|rf.earn.sponsor"
+      ]
+    },
+    {
+      "id": "done",
+      "goal": "Finish it.",
+      "done": [
+        "quest.rq_peaks_anchor.done|quest.rf_carry.done|scene:pro_hooded"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.rf_earn.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "skip",
+    "evil": "skip"
+  }
+}

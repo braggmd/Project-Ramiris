@@ -1,0 +1,86 @@
+{
+  // [DRAFT - Claude] sc_5_03. The game reads back leaders left, King's Trials and Grammar percent as captions over shots 2 and 3.
+  "id": "cs_5_accounts",
+  "title": "The accounts",
+  "draft": true,
+  "anchor": "plaza_center",
+  "actors": [
+    {
+      "id": "adult",
+      "kind": "human",
+      "height": 1.78,
+      "shirt": "#5A4632",
+      "pants": "#2E2A26",
+      "hair": "#4A3020",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "crowd",
+      "kind": "human",
+      "height": 1.72,
+      "shirt": "#8A7A62",
+      "pants": "#4A4038",
+      "hair": "#3A2A1A",
+      "pos": [
+        -10,
+        0,
+        6
+      ],
+      "yaw": 180,
+      "count": 14,
+      "step": [
+        1.5,
+        0,
+        0
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "seconds": 5,
+      "fov": 70,
+      "from": [
+        0,
+        10,
+        -16
+      ],
+      "look": [
+        0,
+        0,
+        4
+      ],
+      "line": "The city, counting what it has left."
+    },
+    {
+      "seconds": 5,
+      "fov": 50,
+      "from": [
+        -6,
+        1.6,
+        2
+      ],
+      "look": [
+        -4,
+        1,
+        6
+      ],
+      "line": "Who lived. Who didn't. Every name is read."
+    },
+    {
+      "seconds": 5,
+      "fov": 45,
+      "from": [
+        0,
+        1.6,
+        -3
+      ],
+      "look_actor": "adult",
+      "line": "The labyrinths you finished. The Grammar you learned. The moon is still up there."
+    }
+  ]
+}

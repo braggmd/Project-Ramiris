@@ -1,0 +1,57 @@
+{
+  // [DRAFT - Claude] Citadel Spine side quest (Story-changed). The Act 4 version is the same quest file read with the district's state; the game thread can split it out.
+  "id": "q_sq_spine_names",
+  "draft": true,
+  "kind": "district",
+  "title": "Names on the Stair",
+  "acts": [
+    "1"
+  ],
+  "where": "citadel_spine",
+  "heard": [],
+  "start": [
+    "scene:sq_spine_names"
+  ],
+  "talk": [
+    "sq_spine_names"
+  ],
+  "steps": [
+    {
+      "id": "take",
+      "goal": "Hear the giver out.",
+      "done": [
+        "scene:sq_spine_names"
+      ]
+    },
+    {
+      "id": "do",
+      "goal": "The Guard carve the names of their dead on the Spine stair.",
+      "done": [
+        "quest.sq_spine_names.do"
+      ]
+    },
+    {
+      "id": "finish",
+      "goal": "The player can add names they lost. Wade's name is not there; Katrina asks the player in Act 3 whether to carve it.",
+      "done": [
+        "quest.sq_spine_names.finish"
+      ]
+    }
+  ],
+  "changed": {
+    "when": [
+      "ws.district.citadel_spine.state>=locked_down"
+    ],
+    "version": "act4"
+  },
+  "done_sets": [
+    "quest.sq_spine_names.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

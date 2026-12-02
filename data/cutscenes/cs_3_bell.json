@@ -1,0 +1,81 @@
+{
+  // [DRAFT - Claude] sc_3_13. Moment 4, the Vow. The choice is the talk that follows.
+  "id": "cs_3_bell",
+  "title": "The bell",
+  "draft": true,
+  "anchor": "world",
+  "actors": [
+    {
+      "id": "adult",
+      "kind": "human",
+      "height": 1.78,
+      "shirt": "#5A4632",
+      "pants": "#2E2A26",
+      "hair": "#4A3020",
+      "pos": [
+        0,
+        30,
+        0
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "aldric",
+      "kind": "human",
+      "height": 1.86,
+      "shirt": "#D4AF37",
+      "pants": "#8B1A1A",
+      "hair": "#8A8A8A",
+      "pos": [
+        2,
+        30,
+        1
+      ],
+      "yaw": 250
+    }
+  ],
+  "shots": [
+    {
+      "seconds": 5,
+      "fov": 65,
+      "from": [
+        0,
+        10,
+        -40
+      ],
+      "look": [
+        0,
+        30,
+        0
+      ],
+      "line": "The Citadel bell has rung for every King."
+    },
+    {
+      "seconds": 5,
+      "fov": 40,
+      "from": [
+        -2,
+        31.6,
+        -3
+      ],
+      "look": [
+        0,
+        31,
+        1
+      ],
+      "line": "Its lever pulls two ways. Shelter, or Strike."
+    },
+    {
+      "seconds": 4,
+      "fov": 45,
+      "from": [
+        3,
+        31.6,
+        -1
+      ],
+      "look_actor": "aldric",
+      "who": "Aldric",
+      "line": "Pull it when you're ready. The city will hear it either way."
+    }
+  ]
+}

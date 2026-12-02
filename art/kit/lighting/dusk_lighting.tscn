@@ -1,0 +1,21 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Environment" path="res://art/kit/lighting/dusk_environment.tres" id="1"]
+
+[node name="DuskLighting" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("1")
+
+[node name="DuskSun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.7071, -0.2418, 0.6645, 0.0000, 0.9397, 0.3420, -0.7071, 0.2418, -0.6645, 0.0000, 30.0000, 0.0000)
+light_color = Color(1.0, 0.60, 0.35, 1)
+light_energy = 0.85
+shadow_enabled = true
+shadow_blur = 1.5
+directional_shadow_max_distance = 120.0
+
+[node name="SkyFill" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.7071, 0.4056, -0.5792, 0.0000, 0.8192, 0.5736, 0.7071, -0.4056, 0.5792, 0.0000, 20.0000, 0.0000)
+light_color = Color(0.60, 0.66, 0.85, 1)
+light_energy = 0.3

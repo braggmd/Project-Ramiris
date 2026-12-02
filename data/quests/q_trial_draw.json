@@ -1,0 +1,49 @@
+{
+  // [DRAFT - Claude] Second pass, layer 1 (Labyrinth stories v2).
+  "id": "q_trial_draw",
+  "draft": true,
+  "kind": "labyrinth",
+  "title": "King's Trial: The Deep Warren",
+  "acts": [
+    "4",
+    "5"
+  ],
+  "where": "frostshatter_peaks",
+  "heard": [
+    "campaign.late_key"
+  ],
+  "start": [
+    "labyrinth.draw.cleared"
+  ],
+  "talk": [
+    "lab_draw_trial_door",
+    "kt_draw_enter",
+    "kt_draw_passed"
+  ],
+  "steps": [
+    {
+      "id": "enter",
+      "goal": "Return to the labyrinth and hear the First King's charge.",
+      "done": [
+        "scene:kt_draw_enter"
+      ]
+    },
+    {
+      "id": "trial",
+      "goal": "Pass the King's Trial.",
+      "done": [
+        "labyrinth.draw.trial"
+      ]
+    }
+  ],
+  "done_sets": [
+    "labyrinth.draw.trial"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

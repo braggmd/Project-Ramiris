@@ -13,7 +13,7 @@
           "text": "I'll take the cheap one.",
           "goto": "cheap",
           "set": [
-            "comp.saiya.met"
+            "companion.saiya.met"
           ],
           "road": "lantern"
         },
@@ -21,7 +21,7 @@
           "text": "The expensive one. Don't wrap it.",
           "goto": "dear",
           "set": [
-            "comp.saiya.met",
+            "companion.saiya.met",
             "comp.saiya.overpaid"
           ]
         },
@@ -29,7 +29,7 @@
           "text": "Where are you from?",
           "goto": "from",
           "set": [
-            "comp.saiya.met",
+            "companion.saiya.met",
             "comp.saiya.pressed"
           ],
           "road": "iron"

@@ -1,0 +1,41 @@
+{
+  // [DRAFT - Claude] A clean sneak costs nothing. Paid, heard or forced ways bring the reckoning.
+  "id": "q_gate_flame_back",
+  "draft": true,
+  "kind": "faction",
+  "title": "The Old Castle's knight halls: the Back Way",
+  "acts": [
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "old_castle_town",
+  "heard": [
+    "ws.gate.flame=refused"
+  ],
+  "start": [],
+  "talk": [
+    "gate_flame_pay",
+    "gate_flame_heard"
+  ],
+  "steps": [
+    {
+      "id": "way",
+      "goal": "Get in another way: pay Bram or find a back way in.",
+      "done": [
+        "gate.flame.paid|gate.flame.heard|gate.flame.forced|at:old_castle_halls"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.gate_flame_back.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "bot": {
+    "main": "skip",
+    "evil": "skip"
+  }
+}

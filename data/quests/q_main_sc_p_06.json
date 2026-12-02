@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] sc_p_06, Talk, The stalls. From the Act scene breakdown.
+  "id": "q_main_sc_p_06",
+  "draft": true,
+  "kind": "main",
+  "title": "The one spare",
+  "acts": [
+    "prologue"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "pro_spare"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "A downed cult runner pleads. Leave them, or help in public.",
+      "done": [
+        "scene:pro_spare"
+      ]
+    }
+  ],
+  "done_sets": [
+    "fest.mercy.public",
+    "quest.main_sc_p_06.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "major_choice": 1,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

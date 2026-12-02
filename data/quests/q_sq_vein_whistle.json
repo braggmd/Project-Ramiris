@@ -1,0 +1,51 @@
+{
+  // [DRAFT - Claude] Veinworks side quest (Small). The Act 4 version is the same quest file read with the district's state; the game thread can split it out.
+  "id": "q_sq_vein_whistle",
+  "draft": true,
+  "kind": "district",
+  "title": "Crane Whistles",
+  "acts": [
+    "1"
+  ],
+  "where": "veinworks",
+  "heard": [],
+  "start": [
+    "scene:sq_vein_whistle"
+  ],
+  "talk": [
+    "sq_vein_whistle"
+  ],
+  "steps": [
+    {
+      "id": "take",
+      "goal": "Hear the giver out.",
+      "done": [
+        "scene:sq_vein_whistle"
+      ]
+    },
+    {
+      "id": "do",
+      "goal": "The crane crews talk in whistles.",
+      "done": [
+        "quest.sq_vein_whistle.do"
+      ]
+    },
+    {
+      "id": "finish",
+      "goal": "Tovik's household child can learn them; anyone else learns three. Used later in the Volt crane-line fight to warn workers",
+      "done": [
+        "quest.sq_vein_whistle.finish"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.sq_vein_whistle.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

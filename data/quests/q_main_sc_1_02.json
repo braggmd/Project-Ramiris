@@ -1,0 +1,37 @@
+{
+  // [DRAFT - Claude] sc_1_02, Talk, The chosen household. From the Act scene breakdown.
+  "id": "q_main_sc_1_02",
+  "draft": true,
+  "kind": "main",
+  "title": "Household midday",
+  "acts": [
+    "1"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a1_plaza_word",
+    "a1_plaza_word_test"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Brin's Muster Stair, Pell's ledger, Rook's chip, Tovik's whistle",
+      "done": [
+        "scene:a1_plaza_word",
+        "scene:a1_plaza_word_test"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.main_sc_1_02.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "major_choice": 2,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

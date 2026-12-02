@@ -1,0 +1,53 @@
+{
+  // [DRAFT - Claude] First pass. Tests Humility. Interiors in Claude/story/Labyrinth_interiors_*.
+  "id": "q_lab_draw",
+  "draft": true,
+  "kind": "labyrinth",
+  "title": "The Deep Warren",
+  "acts": [
+    "3"
+  ],
+  "where": "frostshatter_peaks",
+  "heard": [
+    "labyrinth.draw.known"
+  ],
+  "start": [],
+  "talk": [
+    "lab_draw_echo",
+    "lab_draw_listener"
+  ],
+  "steps": [
+    {
+      "id": "walk",
+      "goal": "Walk the six rooms of The Deep Warren.",
+      "done": [
+        "labyrinth.draw.walk"
+      ]
+    },
+    {
+      "id": "echo",
+      "goal": "Follow the Echo of the King who built it.",
+      "done": [
+        "labyrinth.draw.echo"
+      ]
+    },
+    {
+      "id": "keeper",
+      "goal": "Listen to the Last Listener's story to the end.",
+      "done": [
+        "labyrinth.draw.keeper"
+      ]
+    }
+  ],
+  "done_sets": [
+    "labyrinth.draw.cleared",
+    "power.draw"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

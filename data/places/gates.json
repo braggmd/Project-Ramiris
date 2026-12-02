@@ -1,0 +1,175 @@
+{
+ "draft": true,
+ "schemaVersion": 1,
+ "about": "Guarded places with an honest way in, an earned way, and back ways. Back ways (pay, sneak heard, force) bring a reckoning on the way out. Same logic as the Rabbit Folk (Claude/story/Rabbit_Folk_access_v1_OPTION.md). The Rabbit Folk are the only ones who read the private Heart; these places read Standing, quests and the law.",
+ "places": [
+  {
+   "id": "windborne",
+   "place": "windborne_camp",
+   "where": "endless_reach",
+   "name": "The Windborne camp",
+   "inside": "the Clan's horse lines and the elders' fire",
+   "faction": "windborne",
+   "honest": "ws.standing.windborne>=trusted|companion.rhen.recruited",
+   "earned": {
+    "task": "herd watch",
+    "flag": "clan.earn.watch",
+    "then": "ws.gate.windborne=welcome"
+   },
+   "back": {
+    "pay": {
+     "who": "Arlo",
+     "price": 150,
+     "talk": "gate_windborne_pay"
+    },
+    "sneak": {
+     "how": "Ride in downwind at night. The horses smell a stranger before any rider sees one.",
+     "heard": "gate_windborne_heard",
+     "flag": "gate.windborne.heard"
+    },
+    "force": {
+     "how": "Cut the line ropes and ride through the riders.",
+     "flag": "gate.windborne.forced"
+    }
+   },
+   "reckoning": {
+    "talk": "gate_windborne_reckoning",
+    "when": "leaving after gate.windborne.paid, gate.windborne.heard or gate.windborne.forced",
+    "fine": 400,
+    "major_choice": 43
+   },
+   "values": {
+    "ws.gate.windborne": "welcome | refused | sentenced | paid_off | hostile",
+    "ws.gate.windborne.route": "paid | sneak | force",
+    "ws.gate.windborne.helper": "spared | punished"
+   },
+   "cleanSneak": "A sneak never heard costs nothing."
+  },
+  {
+   "id": "reefborn",
+   "place": "reefborn_village",
+   "where": "azure_shallows",
+   "name": "The Reefborn stilts",
+   "inside": "the stilt houses and the net halls over the warm pools",
+   "faction": "sea",
+   "honest": "ws.standing.sea>=wary|quest.rq_sea_4.done",
+   "earned": {
+    "task": "bell net",
+    "flag": "reef.earn.dive",
+    "then": "ws.gate.reefborn=welcome"
+   },
+   "back": {
+    "pay": {
+     "who": "Odo",
+     "price": 100,
+     "talk": "gate_reefborn_pay"
+    },
+    "sneak": {
+     "how": "Swim in under the stilts at night. The nets carry every splash to the bells.",
+     "heard": "gate_reefborn_heard",
+     "flag": "gate.reefborn.heard"
+    },
+    "force": {
+     "how": "Cut the nets and climb the pilings.",
+     "flag": "gate.reefborn.forced"
+    }
+   },
+   "reckoning": {
+    "talk": "gate_reefborn_reckoning",
+    "when": "leaving after gate.reefborn.paid, gate.reefborn.heard or gate.reefborn.forced",
+    "fine": 200,
+    "major_choice": 44
+   },
+   "values": {
+    "ws.gate.reefborn": "welcome | refused | sentenced | paid_off | hostile",
+    "ws.gate.reefborn.route": "paid | sneak | force",
+    "ws.gate.reefborn.helper": "spared | punished"
+   },
+   "cleanSneak": "A sneak never heard costs nothing."
+  },
+  {
+   "id": "flame",
+   "place": "old_castle_halls",
+   "where": "old_castle_town",
+   "name": "The Old Castle's knight halls",
+   "inside": "the Veiled Flame's halls under the King's house",
+   "faction": "veiled_flame",
+   "honest": "veiled_flame.invited",
+   "earned": {
+    "task": "silent watch",
+    "flag": "flame.earn.watch",
+    "then": "ws.gate.flame=welcome"
+   },
+   "back": {
+    "pay": {
+     "who": "Bram",
+     "price": 250,
+     "talk": "gate_flame_pay"
+    },
+    "sneak": {
+     "how": "Climb the chapel roof at night. The Flame keeps no guards you can see.",
+     "heard": "gate_flame_heard",
+     "flag": "gate.flame.heard"
+    },
+    "force": {
+     "how": "Go through the King's gate guards.",
+     "flag": "gate.flame.forced"
+    }
+   },
+   "reckoning": {
+    "talk": "gate_flame_reckoning",
+    "when": "leaving after gate.flame.paid, gate.flame.heard or gate.flame.forced",
+    "fine": 0,
+    "major_choice": 45
+   },
+   "values": {
+    "ws.gate.flame": "welcome | refused | sentenced | paid_off | hostile",
+    "ws.gate.flame.route": "paid | sneak | force",
+    "ws.gate.flame.helper": "spared | punished"
+   },
+   "cleanSneak": "A sneak never heard costs nothing."
+  },
+  {
+   "id": "vaults",
+   "place": "council_vaults",
+   "where": "civic_heart",
+   "name": "The Council Hall vaults",
+   "inside": "the record vaults under the Council Hall",
+   "faction": "council",
+   "honest": "council.writ",
+   "earned": {
+    "task": "council errand",
+    "flag": "council.earn.errand",
+    "then": "ws.gate.vaults=welcome"
+   },
+   "back": {
+    "pay": {
+     "who": "Wen",
+     "price": 200,
+     "talk": "gate_vaults_pay"
+    },
+    "sneak": {
+     "how": "Pick the vault locks at night. The stair bell rings if a door opens out of turn.",
+     "heard": "gate_vaults_heard",
+     "flag": "gate.vaults.heard"
+    },
+    "force": {
+     "how": "Break the vault door.",
+     "flag": "gate.vaults.forced"
+    }
+   },
+   "reckoning": {
+    "talk": "gate_vaults_reckoning",
+    "when": "leaving after gate.vaults.paid, gate.vaults.heard or gate.vaults.forced",
+    "fine": 300,
+    "major_choice": 46
+   },
+   "values": {
+    "ws.gate.vaults": "welcome | refused | sentenced | paid_off | hostile",
+    "ws.gate.vaults.route": "paid | sneak | force",
+    "ws.gate.vaults.helper": "spared | punished"
+   },
+   "cleanSneak": "A sneak never heard costs nothing."
+  }
+ ]
+}

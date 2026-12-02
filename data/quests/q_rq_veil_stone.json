@@ -1,0 +1,33 @@
+{
+  // [DRAFT - Claude] Local quest in Verdant Veil.
+  "id": "q_rq_veil_stone",
+  "draft": true,
+  "kind": "district",
+  "title": "Stone",
+  "acts": [
+    "3"
+  ],
+  "where": "verdant_veil",
+  "heard": [],
+  "start": [],
+  "talk": [],
+  "steps": [
+    {
+      "id": "do",
+      "goal": "A calcified Kin scout. The Kin want the player to carry the stone home, which is heavy and slow.",
+      "done": [
+        "quest.rq_veil_stone.done"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.rq_veil_stone.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

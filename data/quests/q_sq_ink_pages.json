@@ -1,0 +1,51 @@
+{
+  // [DRAFT - Claude] Inkward side quest (Small). The Act 4 version is the same quest file read with the district's state; the game thread can split it out.
+  "id": "q_sq_ink_pages",
+  "draft": true,
+  "kind": "district",
+  "title": "Cut Pages",
+  "acts": [
+    "2"
+  ],
+  "where": "inkward",
+  "heard": [],
+  "start": [
+    "scene:sq_ink_pages"
+  ],
+  "talk": [
+    "sq_ink_pages"
+  ],
+  "steps": [
+    {
+      "id": "take",
+      "goal": "Hear the giver out.",
+      "done": [
+        "scene:sq_ink_pages"
+      ]
+    },
+    {
+      "id": "do",
+      "goal": "A Scholar keeps finding pages cut from books.",
+      "done": [
+        "quest.sq_ink_pages.do"
+      ]
+    },
+    {
+      "id": "finish",
+      "goal": "Find the cutter: a student paid by the Reader. Turn him in, or turn him round",
+      "done": [
+        "quest.sq_ink_pages.finish"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.sq_ink_pages.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

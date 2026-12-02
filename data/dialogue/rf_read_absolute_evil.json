@@ -1,0 +1,49 @@
+{
+  // [DRAFT - Claude] The Warrenkin gate refuses. Plays instead of a3_warrenkin when ws.heart.band is absolute_evil.
+  "id": "rf_read_absolute_evil",
+  "draft": true,
+  "start": "smell",
+  "nodes": [
+    {
+      "id": "smell",
+      "who": "Elder Irena Havel",
+      "line": "She doesn't come close. She doesn't need to. Behind her, every Listener in the run has gone still.",
+      "next": "no"
+    },
+    {
+      "id": "no",
+      "who": "Elder Irena Havel",
+      "line": "No.",
+      "options": [
+        {
+          "text": "Then I'll find another way.",
+          "goto": "other",
+          "set": [
+            "ws.rf.warren=refused"
+          ]
+        },
+        {
+          "text": "Then I'll go through you.",
+          "goto": "through",
+          "set": [
+            "ws.rf.warren=hostile",
+            "ws.rf.draw_route=force"
+          ],
+          "adult": true,
+          "heart": "evil",
+          "major_choice": 42
+        }
+      ]
+    },
+    {
+      "id": "other",
+      "who": "Elder Irena Havel",
+      "line": "Every way down is ours. We'll hear you on all of them."
+    },
+    {
+      "id": "through",
+      "who": "Elder Irena Havel",
+      "line": "She lifts one hand. The dark fills with nets."
+    }
+  ]
+}

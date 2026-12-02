@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Claude/systems/Districts_and_services_v1_OPTION.md + NPC_life_and_crowds_v1_OPTION.md",
+  "id": "dustveil",
+  "zones": [
+    "Z3"
+  ],
+  "law": "syndicates",
+  "act4DarkOrder": 1,
+  "people": {
+    "named": [
+      8,
+      15
+    ],
+    "regulars": [
+      20,
+      40
+    ],
+    "jobs": [
+      "stall_keeper",
+      "dock_porter",
+      "busker",
+      "beggar",
+      "fence"
+    ],
+    "passersBy": {
+      "dawn": 0.5,
+      "day": 1.0,
+      "dusk": 0.8,
+      "night": 0.4
+    }
+  },
+  "schedules": {
+    "stall_keeper": {
+      "dawn": "stall",
+      "day": "stall",
+      "dusk": "stall",
+      "night": "home"
+    },
+    "dock_porter": {
+      "dawn": "docks",
+      "day": "docks",
+      "dusk": "tavern",
+      "night": "home"
+    },
+    "busker": {
+      "dawn": "home",
+      "day": "square",
+      "dusk": "square",
+      "night": "tavern"
+    },
+    "beggar": {
+      "dawn": "relief_hall",
+      "day": "street",
+      "dusk": "street",
+      "night": "shelter"
+    },
+    "fence": {
+      "dawn": "home",
+      "day": "home",
+      "dusk": "undercity",
+      "night": "undercity"
+    }
+  },
+  "foes": {
+    "band": "healing",
+    "encounters": [
+      {
+        "id": "undercity_crew",
+        "weight": 2,
+        "units": [
+          {
+            "def": "cultist",
+            "count": 3
+          }
+        ],
+        "dayParts": [
+          "night"
+        ],
+        "acts": [
+          1,
+          5
+        ]
+      },
+      {
+        "id": "thrall_slip",
+        "weight": 1,
+        "units": [
+          {
+            "def": "thrall",
+            "count": 2
+          },
+          {
+            "def": "skirler",
+            "count": 1
+          }
+        ],
+        "dayParts": [
+          "night"
+        ],
+        "acts": [
+          2,
+          5
+        ]
+      }
+    ],
+    "act4": {
+      "perStateExtra": {
+        "tense": [
+          [
+            "cultist",
+            2
+          ]
+        ],
+        "locked_down": [
+          [
+            "cultist",
+            3
+          ],
+          [
+            "binder",
+            1
+          ]
+        ],
+        "lost": [
+          [
+            "thrall",
+            4
+          ],
+          [
+            "cult_adept",
+            1
+          ],
+          [
+            "infected",
+            3
+          ]
+        ]
+      },
+      "lostWardPool": [
+        "Kinetic",
+        "Aqua",
+        "Thermal"
+      ]
+    }
+  },
+  "guards": {
+    "perPost": 2,
+    "nightWatchPairsInFog": true
+  }
+}

@@ -13,15 +13,15 @@
           "text": "Walk with me and hear the rest.",
           "goto": "join",
           "set": [
-            "comp.kaelin.met",
-            "comp.kaelin.joined"
+            "companion.kaelin.met",
+            "companion.kaelin.recruited"
           ]
         },
         {
           "text": "Another time.",
           "goto": "later",
           "set": [
-            "comp.kaelin.met"
+            "companion.kaelin.met"
           ]
         }
       ]

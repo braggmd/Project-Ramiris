@@ -1,0 +1,94 @@
+{
+  // [DRAFT - Claude] sc_4_06. Wade stands at the player's side only on the Good branch; hide him otherwise.
+  "id": "cs_4_seal_break",
+  "title": "The seal breaks",
+  "draft": true,
+  "anchor": "plaza_center",
+  "actors": [
+    {
+      "id": "adult",
+      "kind": "human",
+      "height": 1.78,
+      "shirt": "#5A4632",
+      "pants": "#2E2A26",
+      "hair": "#4A3020",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "wade",
+      "kind": "human",
+      "height": 1.88,
+      "shirt": "#6E6A62",
+      "pants": "#3A3630",
+      "hair": "#5A3A22",
+      "pos": [
+        2,
+        0,
+        1
+      ],
+      "yaw": 330
+    }
+  ],
+  "shots": [
+    {
+      "seconds": 4,
+      "fov": 60,
+      "from": [
+        0,
+        2,
+        -8
+      ],
+      "look": [
+        0,
+        30,
+        60
+      ],
+      "line": "Above the plaza, the moon."
+    },
+    {
+      "seconds": 6,
+      "fov": 30,
+      "from": [
+        0,
+        1.5,
+        -6
+      ],
+      "look": [
+        0,
+        60,
+        120
+      ],
+      "line": "A white line creeps across it from end to end."
+    },
+    {
+      "seconds": 5,
+      "fov": 75,
+      "from": [
+        0,
+        20,
+        -30
+      ],
+      "look": [
+        0,
+        1,
+        0
+      ],
+      "line": "Every lamp in the city flickers at once."
+    },
+    {
+      "seconds": 4,
+      "fov": 45,
+      "from": [
+        1,
+        1.6,
+        -3
+      ],
+      "look_actor": "adult"
+    }
+  ]
+}

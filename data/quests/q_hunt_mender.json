@@ -1,0 +1,64 @@
+{
+  // [DRAFT - Claude] Priest hunt. A step's check is the hunt value reaching it; the ending is either priest flag ('|' means either holds). The bot chases and kills on both routes.
+  "id": "q_hunt_mender",
+  "draft": true,
+  "kind": "priest_hunt",
+  "title": "Baltasar Ondrák, the Mender (Kindness)",
+  "acts": [
+    "2",
+    "3"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a3_stand_ondrak"
+  ],
+  "steps": [
+    {
+      "id": "seed",
+      "goal": "Black sludge in the Azure Shallows tide",
+      "done": [
+        "ws.hunt.mender.step=seed"
+      ]
+    },
+    {
+      "id": "trail",
+      "goal": "System: the Warrenrow digs. Faction: the Rabbit Folk.",
+      "done": [
+        "ws.hunt.mender.step=trail"
+      ]
+    },
+    {
+      "id": "first_face",
+      "goal": "The lab's outer room, found with the Rabbit Folk if Open or alone if Closed. He is gentle at a sickbed full of half-made hybrids.",
+      "done": [
+        "ws.hunt.mender.step=first_face"
+      ]
+    },
+    {
+      "id": "stand",
+      "goal": "The lab under the Warrenrow digs. A Skirler flock and a regenerating Warden.",
+      "done": [
+        "ws.hunt.mender.step=stand"
+      ]
+    },
+    {
+      "id": "ending",
+      "goal": "Chase: through flooded tunnels as the lab drains. Let go: he keeps making lines, and Act 4 has more hybrids",
+      "done": [
+        "campaign.priest.dead.mender|campaign.priest.spared.mender"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.hunt_mender.done"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "major_choice": 17,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

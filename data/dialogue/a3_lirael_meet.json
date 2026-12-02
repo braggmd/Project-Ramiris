@@ -13,15 +13,15 @@
           "text": "Show me how you keep this place alive.",
           "goto": "join",
           "set": [
-            "comp.lirael.met",
-            "comp.lirael.joined"
+            "companion.lirael.met",
+            "companion.lirael.recruited"
           ]
         },
         {
           "text": "I manage.",
           "goto": "later",
           "set": [
-            "comp.lirael.met"
+            "companion.lirael.met"
           ]
         }
       ]

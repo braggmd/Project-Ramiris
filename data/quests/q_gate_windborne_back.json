@@ -1,0 +1,41 @@
+{
+  // [DRAFT - Claude] A clean sneak costs nothing. Paid, heard or forced ways bring the reckoning.
+  "id": "q_gate_windborne_back",
+  "draft": true,
+  "kind": "faction",
+  "title": "The Windborne camp: the Back Way",
+  "acts": [
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "endless_reach",
+  "heard": [
+    "ws.gate.windborne=refused"
+  ],
+  "start": [],
+  "talk": [
+    "gate_windborne_pay",
+    "gate_windborne_heard"
+  ],
+  "steps": [
+    {
+      "id": "way",
+      "goal": "Get in another way: pay Arlo or find a back way in.",
+      "done": [
+        "gate.windborne.paid|gate.windborne.heard|gate.windborne.forced|at:windborne_camp"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.gate_windborne_back.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "bot": {
+    "main": "skip",
+    "evil": "skip"
+  }
+}

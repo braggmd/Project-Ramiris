@@ -1,0 +1,68 @@
+{
+  // [DRAFT - Claude] Nim, a fringe runner who lives on the human side and hides her ears under a hood. Takes the player to the Draw gate. Plays in Warrenrow or at the Peaks' foot.
+  "id": "rf_smuggler",
+  "draft": true,
+  "start": "offer",
+  "nodes": [
+    {
+      "id": "offer",
+      "who": "Nim",
+      "line": "They won't let you in, will they. I can hear it on you from here. Three hundred marks and I know a run they've forgotten.",
+      "options": [
+        {
+          "text": "Three hundred. Done.",
+          "goto": "paid",
+          "set": [
+            "rf.smuggler.paid",
+            "ws.rf.draw_route=smuggler"
+          ]
+        },
+        {
+          "text": "Two hundred, and I don't tell them your name.",
+          "goto": "haggled",
+          "need": [
+            "skill.haggle"
+          ],
+          "set": [
+            "rf.smuggler.paid",
+            "ws.rf.draw_route=smuggler"
+          ]
+        },
+        {
+          "text": "You'll take me for nothing, or I tell the Warren what you do.",
+          "goto": "threat",
+          "set": [
+            "rf.smuggler.paid",
+            "rf.smuggler.threatened",
+            "ws.rf.draw_route=smuggler"
+          ],
+          "heart": "evil"
+        },
+        {
+          "text": "No.",
+          "goto": "no"
+        }
+      ]
+    },
+    {
+      "id": "paid",
+      "who": "Nim",
+      "line": "They'll know when the deep opens. They always know. I won't be anywhere near it when you come out."
+    },
+    {
+      "id": "haggled",
+      "who": "Nim",
+      "line": "Fine. And I'd keep my name out of your mouth anyway. They'll ask."
+    },
+    {
+      "id": "threat",
+      "who": "Nim",
+      "line": "Her ears go flat under the hood. She takes you anyway. She doesn't speak again."
+    },
+    {
+      "id": "no",
+      "who": "Nim",
+      "line": "Then good luck with the front door."
+    }
+  ]
+}

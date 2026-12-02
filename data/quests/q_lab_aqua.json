@@ -1,0 +1,53 @@
+{
+  // [DRAFT - Claude] First pass. Tests Kindness. Interiors in Claude/story/Labyrinth_interiors_*.
+  "id": "q_lab_aqua",
+  "draft": true,
+  "kind": "labyrinth",
+  "title": "The Azure Shallows",
+  "acts": [
+    "2"
+  ],
+  "where": "azure_shallows",
+  "heard": [
+    "labyrinth.aqua.known"
+  ],
+  "start": [],
+  "talk": [
+    "lab_aqua_echo",
+    "lab_aqua_keeper"
+  ],
+  "steps": [
+    {
+      "id": "walk",
+      "goal": "Walk the six rooms of The Azure Shallows.",
+      "done": [
+        "labyrinth.aqua.walk"
+      ]
+    },
+    {
+      "id": "echo",
+      "goal": "Follow the Echo of the King who built it.",
+      "done": [
+        "labyrinth.aqua.echo"
+      ]
+    },
+    {
+      "id": "keeper",
+      "goal": "Beat the Keeper.",
+      "done": [
+        "labyrinth.aqua.keeper"
+      ]
+    }
+  ],
+  "done_sets": [
+    "labyrinth.aqua.cleared",
+    "power.aqua"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

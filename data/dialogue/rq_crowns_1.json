@@ -1,0 +1,58 @@
+{
+  // [DRAFT - Claude] Verdant Crowns chain, step 1: Mattis Glen's survey
+  "id": "rq_crowns_1",
+  "draft": true,
+  "start": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "who": "Mattis Glen",
+      "line": "You read the notice? Seven lamps on the Crowns, and the map says nobody lives up there.",
+      "options": [
+        {
+          "text": "I'll walk the survey line with you.",
+          "goto": "yes",
+          "set": [
+            "rq.crowns.on"
+          ]
+        },
+        {
+          "text": "Who lights them?",
+          "goto": "who"
+        },
+        {
+          "text": "Not now.",
+          "goto": "no"
+        }
+      ]
+    },
+    {
+      "id": "who",
+      "who": "Mattis Glen",
+      "line": "That's the question I'm paying for. My eyes are good for a mile. My knees are good for none.",
+      "options": [
+        {
+          "text": "I'll come.",
+          "goto": "yes",
+          "set": [
+            "rq.crowns.on"
+          ]
+        },
+        {
+          "text": "Not now.",
+          "goto": "no"
+        }
+      ]
+    },
+    {
+      "id": "yes",
+      "who": "Mattis Glen",
+      "line": "The quarry road, then. I count, you climb."
+    },
+    {
+      "id": "no",
+      "who": "Mattis Glen",
+      "line": "The notice stays up. So do the lamps."
+    }
+  ]
+}

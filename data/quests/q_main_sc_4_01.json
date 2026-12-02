@@ -1,0 +1,35 @@
+{
+  // [DRAFT - Claude] sc_4_01, Cut, The bell, the core. From the Act scene breakdown.
+  "id": "q_main_sc_4_01",
+  "draft": true,
+  "kind": "main",
+  "title": "The Counter Starts (Q36)",
+  "acts": [
+    "4"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a4_counter_starts"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Cassius begins the rite below. The Rabbit Folk hear it first",
+      "done": [
+        "scene:a4_counter_starts"
+      ]
+    }
+  ],
+  "done_sets": [
+    "clock.on",
+    "quest.main_sc_4_01.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

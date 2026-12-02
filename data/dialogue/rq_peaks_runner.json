@@ -1,0 +1,60 @@
+{
+  // [DRAFT - Claude] Major choices row 41: the Warrenkin runner
+  "id": "rq_peaks_runner",
+  "draft": true,
+  "start": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "who": "Warrenkin youth",
+      "line": "Take me to the city. I want to see one street. Just one, with the lamps on.",
+      "options": [
+        {
+          "text": "Come with me. Keep your hood up.",
+          "goto": "take",
+          "set": [
+            "ws.peaks_runner=taken"
+          ],
+          "promise": {
+            "id": "peaks_runner",
+            "text": "keep the Warrenkin youth hidden in the city"
+          },
+          "heart": "good",
+          "major_choice": 41
+        },
+        {
+          "text": "Stay here. It's safer.",
+          "goto": "leave",
+          "set": [
+            "ws.peaks_runner=left"
+          ],
+          "major_choice": 41
+        },
+        {
+          "text": "People would pay to see you.",
+          "goto": "sell",
+          "set": [
+            "ws.peaks_runner=sold"
+          ],
+          "heart": "evil",
+          "major_choice": 41
+        }
+      ]
+    },
+    {
+      "id": "take",
+      "who": "Warrenkin youth",
+      "line": "He's quiet the whole way down. At the first lamp, he stops and stares."
+    },
+    {
+      "id": "leave",
+      "who": "Warrenkin youth",
+      "line": "Safer. That's what they say about everything up here."
+    },
+    {
+      "id": "sell",
+      "who": "Warrenkin youth",
+      "line": "He looks at you for a long time, and then he goes back into the dark."
+    }
+  ]
+}

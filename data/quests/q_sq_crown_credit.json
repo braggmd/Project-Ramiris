@@ -1,0 +1,52 @@
+{
+  // [DRAFT - Claude] Crown Terraces side quest (Chain). The Act 4 version is the same quest file read with the district's state; the game thread can split it out.
+  "id": "q_sq_crown_credit",
+  "draft": true,
+  "kind": "district",
+  "title": "Credit Wars",
+  "acts": [
+    "2",
+    "3"
+  ],
+  "where": "crown_terraces",
+  "heard": [],
+  "start": [
+    "scene:sq_crown_credit"
+  ],
+  "talk": [
+    "sq_crown_credit"
+  ],
+  "steps": [
+    {
+      "id": "take",
+      "goal": "Hear the giver out.",
+      "done": [
+        "scene:sq_crown_credit"
+      ]
+    },
+    {
+      "id": "do",
+      "goal": "The three Houses trade rumours about each other's lamp credit.",
+      "done": [
+        "quest.sq_crown_credit.do"
+      ]
+    },
+    {
+      "id": "finish",
+      "goal": "Three jobs, one per House. The House the player helps most leads the Factor Test (Faction story lines)",
+      "done": [
+        "quest.sq_crown_credit.finish"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.sq_crown_credit.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

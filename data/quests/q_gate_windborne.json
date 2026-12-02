@@ -1,0 +1,45 @@
+{
+  // [DRAFT - Claude] Honest and earned ways into the Clan's horse lines and the elders' fire.
+  "id": "q_gate_windborne",
+  "draft": true,
+  "kind": "faction",
+  "title": "The Windborne camp: the Way In",
+  "acts": [
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "endless_reach",
+  "heard": [],
+  "start": [],
+  "talk": [
+    "gate_windborne_door"
+  ],
+  "steps": [
+    {
+      "id": "ask",
+      "goal": "Ask at the way in.",
+      "done": [
+        "scene:gate_windborne_door"
+      ]
+    },
+    {
+      "id": "in",
+      "goal": "Be let in, by Standing or by doing what they ask.",
+      "done": [
+        "ws.gate.windborne=welcome|clan.earn.watch"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.gate_windborne.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

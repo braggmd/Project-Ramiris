@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The Warrenkin gate reads an evil heart the world has not caught up with. Plays before a3_warrenkin when ws.heart.band is evil.
+  "id": "rf_read_evil",
+  "draft": true,
+  "start": "smell",
+  "nodes": [
+    {
+      "id": "smell",
+      "who": "Elder Irena Havel",
+      "line": "She breathes in once and steps back.",
+      "next": "say"
+    },
+    {
+      "id": "say",
+      "who": "Elder Irena Havel",
+      "line": "The traders call you a hero. Your heart says other things, and it's louder. Walk through. Don't stop. Don't touch anything warm."
+    }
+  ]
+}

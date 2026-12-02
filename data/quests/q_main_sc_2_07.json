@@ -1,0 +1,38 @@
+{
+  // [DRAFT - Claude] sc_2_07, Talk, Endless Reach. From the Act scene breakdown.
+  "id": "q_main_sc_2_07",
+  "draft": true,
+  "kind": "main",
+  "title": "Rhen Windmane",
+  "acts": [
+    "2"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a2_rhen_meet",
+    "a2_rhen_test"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Rhen joins. Herd rights loyalty test",
+      "done": [
+        "scene:a2_rhen_meet",
+        "scene:a2_rhen_test"
+      ]
+    }
+  ],
+  "done_sets": [
+    "companion.rhen.recruited",
+    "quest.main_sc_2_07.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "major_choice": 10,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

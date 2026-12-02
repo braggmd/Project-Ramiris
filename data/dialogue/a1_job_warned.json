@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Teen job: the first warrant 1. Plays the first time any crime near a Guard raises warrant 1 (any household).
+  "id": "a1_job_warned",
+  "draft": true,
+  "start": "warned",
+  "nodes": [
+    {
+      "id": "warned",
+      "who": "King's Guard",
+      "line": "Shove somebody in front of me again and you'll spend the night on the Stair. Walk it off.",
+      "next": "walk"
+    },
+    {
+      "id": "walk",
+      "who": "King's Guard",
+      "line": "Go on. Out of my sight and I'll forget your face."
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  // [DRAFT - Claude] If heard (rf.sneak.seen), the Warren turns hostile at the gate and waits at the mouth (q_rf_reckoning).
+  "id": "q_rf_sneak",
+  "draft": true,
+  "kind": "district",
+  "title": "Quiet Through the Warren",
+  "acts": [
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "frostshatter_peaks",
+  "heard": [
+    "ws.rf.warren=refused"
+  ],
+  "start": [],
+  "talk": [
+    "rf_sneak_heard"
+  ],
+  "steps": [
+    {
+      "id": "runs",
+      "goal": "Cross the Warren's outer runs to the Draw gate unheard. Move under the storm's gusts; the Listeners hear heartbeats.",
+      "done": [
+        "at:draw_gate"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.rf_sneak.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "bot": {
+    "main": "skip",
+    "evil": "skip"
+  }
+}

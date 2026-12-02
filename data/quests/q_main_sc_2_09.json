@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] sc_2_09, Talk, Warrenrow. From the Act scene breakdown.
+  "id": "q_main_sc_2_09",
+  "draft": true,
+  "kind": "main",
+  "title": "The Listening Well",
+  "acts": [
+    "2"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a2_listening_well"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Luna's quest. Open, Closed or Still Hidden.",
+      "done": [
+        "scene:a2_listening_well"
+      ]
+    }
+  ],
+  "done_sets": [
+    "rf.state",
+    "quest.main_sc_2_09.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "major_choice": 8,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  // [DRAFT - Claude] sc_1_04, Cut, The Ring, over years. From the Act scene breakdown.
+  "id": "q_main_sc_1_04",
+  "draft": true,
+  "kind": "main",
+  "title": "The time skip",
+  "acts": [
+    "1"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a1_skip_brin",
+    "a1_skip_pell",
+    "a1_skip_rook",
+    "a1_skip_tovik"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Child to teen. The household decides friends and rivals",
+      "done": [
+        "scene:a1_skip_brin",
+        "scene:a1_skip_pell",
+        "scene:a1_skip_rook",
+        "scene:a1_skip_tovik"
+      ]
+    }
+  ],
+  "done_sets": [
+    "aging.teen",
+    "quest.main_sc_1_04.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

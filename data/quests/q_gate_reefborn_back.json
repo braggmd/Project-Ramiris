@@ -1,0 +1,41 @@
+{
+  // [DRAFT - Claude] A clean sneak costs nothing. Paid, heard or forced ways bring the reckoning.
+  "id": "q_gate_reefborn_back",
+  "draft": true,
+  "kind": "faction",
+  "title": "The Reefborn stilts: the Back Way",
+  "acts": [
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "azure_shallows",
+  "heard": [
+    "ws.gate.reefborn=refused"
+  ],
+  "start": [],
+  "talk": [
+    "gate_reefborn_pay",
+    "gate_reefborn_heard"
+  ],
+  "steps": [
+    {
+      "id": "way",
+      "goal": "Get in another way: pay Odo or find a back way in.",
+      "done": [
+        "gate.reefborn.paid|gate.reefborn.heard|gate.reefborn.forced|at:reefborn_village"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.gate_reefborn_back.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "bot": {
+    "main": "skip",
+    "evil": "skip"
+  }
+}

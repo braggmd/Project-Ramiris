@@ -1,0 +1,66 @@
+{
+  // [DRAFT - Claude] Faction line from Outsider_faction_lines_v1_OPTION.md: Door, Errand, Test, Oath, Turn. Joining is tracked by the faction's Standing.
+  "id": "q_faction_sea_groups",
+  "draft": true,
+  "kind": "faction",
+  "title": "The sea groups",
+  "acts": [
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "fl_sea_wreck"
+  ],
+  "steps": [
+    {
+      "id": "door",
+      "goal": "A wreck on the shore. Reefborn salvage it, Legion raid it, Stormcallers bless the dead.",
+      "done": [
+        "quest.faction_sea_groups.door"
+      ]
+    },
+    {
+      "id": "errand",
+      "goal": "Reefborn: clear a sunken vault of Cult sludge. Legion: raid a House ship.",
+      "done": [
+        "quest.faction_sea_groups.errand"
+      ]
+    },
+    {
+      "id": "test",
+      "goal": "The three groups meet over one wreck. Broker a truce that shares it (good), or sell the other two to the Legion's guns (evil).",
+      "done": [
+        "quest.faction_sea_groups.test"
+      ]
+    },
+    {
+      "id": "oath",
+      "goal": "Sworn to one group. A boat and a sea route",
+      "done": [
+        "quest.faction_sea_groups.oath"
+      ]
+    },
+    {
+      "id": "turn",
+      "goal": "The sea route to the tomb (Factions note: an Act 5 option route). With a truce, all three sail; with one group, one ship",
+      "done": [
+        "quest.faction_sea_groups.turn"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.faction_sea_groups.done"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "major_choice": 35,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

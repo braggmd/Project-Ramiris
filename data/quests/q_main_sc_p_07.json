@@ -1,0 +1,35 @@
+{
+  // [DRAFT - Claude] sc_p_07, Cut, The Citadel Spine. From the Act scene breakdown.
+  "id": "q_main_sc_p_07",
+  "draft": true,
+  "kind": "main",
+  "title": "The Citadel stair",
+  "acts": [
+    "prologue"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "pro_stair"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "A Pack Hunter bites the child. Wade kills it, presses the hand over the wound, and leaves.",
+      "done": [
+        "scene:pro_stair"
+      ]
+    }
+  ],
+  "done_sets": [
+    "fest.wade_seen",
+    "quest.main_sc_p_07.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

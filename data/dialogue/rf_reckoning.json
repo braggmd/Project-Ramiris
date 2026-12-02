@@ -1,0 +1,124 @@
+{
+  // [DRAFT - Claude] The Warren waits at the burrow mouth when the player comes out of the Deep Warren by a way they were not given. Plays on leaving the Draw labyrinth if rf.sneak.seen or rf.smuggler.paid. Major choice row 42.
+  "id": "rf_reckoning",
+  "draft": true,
+  "start": "wait",
+  "nodes": [
+    {
+      "id": "wait",
+      "who": "Elder Irena Havel",
+      "line": "The deep rang when you opened it. It always does. You walked our dark without asking.",
+      "next": "pell"
+    },
+    {
+      "id": "pell",
+      "who": "Elder Irena Havel",
+      "line": "Behind her stand the Listeners who heard you. If Nim brought you, she is there too, held by two of them, hood off.",
+      "options": [
+        {
+          "text": "Hear me out.",
+          "goto": "hear",
+          "need": [
+            "!ws.heart.band=absolute_evil"
+          ],
+          "heart": "good",
+          "major_choice": 42
+        },
+        {
+          "text": "It was my doing. Let her go.",
+          "goto": "free",
+          "need": [
+            "rf.smuggler.paid"
+          ],
+          "set": [
+            "ws.rf.smuggler=spared",
+            "ws.rf.warren=sentenced"
+          ],
+          "heart": "good",
+          "major_choice": 42
+        },
+        {
+          "text": "She took my money. Do what you like with her.",
+          "goto": "sell",
+          "need": [
+            "rf.smuggler.paid"
+          ],
+          "set": [
+            "ws.rf.smuggler=exiled",
+            "ws.rf.warren=watched"
+          ],
+          "heart": "evil",
+          "major_choice": 42
+        },
+        {
+          "text": "Draw your weapon.",
+          "goto": "fight",
+          "set": [
+            "ws.rf.warren=hostile",
+            "rf.reckoning.fight"
+          ],
+          "heart": "evil",
+          "major_choice": 42
+        },
+        {
+          "text": "Run.",
+          "goto": "run",
+          "set": [
+            "ws.rf.warren=hostile",
+            "rf.reckoning.ran"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hear",
+      "who": "Elder Irena Havel",
+      "line": "She listens with her eyes shut. When you're done, she opens them.",
+      "next": "sentence"
+    },
+    {
+      "id": "sentence",
+      "who": "Elder Irena Havel",
+      "line": "Hold the old tunnels with us when the Cult comes. No pay, no thanks. Then we'll talk about doors.",
+      "options": [
+        {
+          "text": "I'll hold them.",
+          "goto": "serve",
+          "set": [
+            "ws.rf.warren=sentenced",
+            "rf.sentence.tunnels"
+          ]
+        },
+        {
+          "text": "No.",
+          "goto": "fight"
+        }
+      ]
+    },
+    {
+      "id": "serve",
+      "who": "Elder Irena Havel",
+      "line": "Nim goes free. She doesn't look at you."
+    },
+    {
+      "id": "free",
+      "who": "Elder Irena Havel",
+      "line": "Then you carry it. The tunnels, when the Cult comes. Nim, go home."
+    },
+    {
+      "id": "sell",
+      "who": "Nim",
+      "line": "She doesn't fight them. She just watches you the whole way out."
+    },
+    {
+      "id": "fight",
+      "who": "Elder Irena Havel",
+      "line": "Nets first. Then the dark. They don't want you dead. They want you gone."
+    },
+    {
+      "id": "run",
+      "who": "Elder Irena Havel",
+      "line": "She lets you go. Every run behind you is closing."
+    }
+  ]
+}

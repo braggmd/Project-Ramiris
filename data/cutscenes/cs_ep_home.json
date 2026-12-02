@@ -1,0 +1,88 @@
+{
+  // [DRAFT - Claude] Epilogue, Good branch. Wade's only spoken line in the game (Character bible).
+  "id": "cs_ep_home",
+  "title": "Home",
+  "draft": true,
+  "anchor": "player",
+  "actors": [
+    {
+      "id": "katrina",
+      "kind": "human",
+      "height": 1.68,
+      "shirt": "#2E3A55",
+      "pants": "#2A2A2A",
+      "hair": "#3B2A1E",
+      "pos": [
+        0,
+        0,
+        3
+      ],
+      "yaw": 180
+    },
+    {
+      "id": "wade",
+      "kind": "human",
+      "height": 1.88,
+      "shirt": "#6E6A62",
+      "pants": "#3A3630",
+      "hair": "#5A3A22",
+      "pos": [
+        0,
+        0,
+        -3
+      ],
+      "yaw": 0
+    }
+  ],
+  "shots": [
+    {
+      "seconds": 5,
+      "fov": 50,
+      "from": [
+        4,
+        1.6,
+        0
+      ],
+      "look": [
+        0,
+        1.5,
+        0
+      ],
+      "line": "The Gate Ward Office, at the end of a long day."
+    },
+    {
+      "seconds": 4,
+      "fov": 40,
+      "from": [
+        0,
+        1.6,
+        1
+      ],
+      "look_actor": "wade",
+      "line": "He takes off his helm."
+    },
+    {
+      "seconds": 4,
+      "fov": 35,
+      "from": [
+        0,
+        1.6,
+        -1
+      ],
+      "look_actor": "katrina",
+      "line": "She stops straightening papers."
+    },
+    {
+      "seconds": 5,
+      "fov": 35,
+      "from": [
+        0.5,
+        1.8,
+        0.5
+      ],
+      "look_actor": "wade",
+      "who": "Wade",
+      "line": "I'm home."
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  // [DRAFT - Claude] Honest and earned ways into the stilt houses and the net halls over the warm pools.
+  "id": "q_gate_reefborn",
+  "draft": true,
+  "kind": "faction",
+  "title": "The Reefborn stilts: the Way In",
+  "acts": [
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "azure_shallows",
+  "heard": [],
+  "start": [],
+  "talk": [
+    "gate_reefborn_door"
+  ],
+  "steps": [
+    {
+      "id": "ask",
+      "goal": "Ask at the way in.",
+      "done": [
+        "scene:gate_reefborn_door"
+      ]
+    },
+    {
+      "id": "in",
+      "goal": "Be let in, by Standing or by doing what they ask.",
+      "done": [
+        "ws.gate.reefborn=welcome|reef.earn.dive"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.gate_reefborn.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

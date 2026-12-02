@@ -1,0 +1,54 @@
+{
+  // [DRAFT - Claude] Azure Expanse chain, step 1: Maren Shoal and the bell
+  "id": "rq_sea_1",
+  "draft": true,
+  "start": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "who": "Maren Shoal",
+      "line": "Hear it? Low tide, and the bell's ringing under the water again. Fishers say it rings before someone drowns.",
+      "options": [
+        {
+          "text": "Do you believe them?",
+          "goto": "believe"
+        },
+        {
+          "text": "Let's find it.",
+          "goto": "go",
+          "set": [
+            "rq.sea.on"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "believe",
+      "who": "Maren Shoal",
+      "line": "I believe the Legion wants it. That's enough for me.",
+      "options": [
+        {
+          "text": "Then let's find it first.",
+          "goto": "go",
+          "set": [
+            "rq.sea.on"
+          ]
+        },
+        {
+          "text": "Find someone else.",
+          "goto": "no"
+        }
+      ]
+    },
+    {
+      "id": "go",
+      "who": "Maren Shoal",
+      "line": "I've got the skiff. You've got two good arms. Low tide's short."
+    },
+    {
+      "id": "no",
+      "who": "Maren Shoal",
+      "line": "I'll go alone, then. I always do."
+    }
+  ]
+}

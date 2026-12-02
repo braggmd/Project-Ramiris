@@ -1,0 +1,479 @@
+{
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "draft": true,
+ "about": "Name and description for every skill in data/progression/skill_trees.json, plus tree and attribute names.",
+ "source": "Claude/scripts/ingame_text.py (story thread). Ids from /mnt/project-files/v9-data/data/ (systems thread).",
+ "skills": {
+  "guard_and_parry": {
+   "name": "Guard and parry",
+   "tree": "shared",
+   "desc": "Raise your guard, and time it to parry. A clean parry breaks any ward."
+  },
+  "loose_grip": {
+   "name": "Loose grip",
+   "tree": "shared",
+   "desc": "Hold a weapon loosely for faster, lighter swings."
+  },
+  "tight_grip": {
+   "name": "Tight grip",
+   "tree": "shared",
+   "desc": "Hold a weapon tight for heavier, slower blows."
+  },
+  "dual_wield": {
+   "name": "Dual wield",
+   "tree": "shared",
+   "desc": "Fight with a weapon in each hand."
+  },
+  "wall_run": {
+   "name": "Wall run",
+   "tree": "shared",
+   "desc": "Run along a wall for a few steps."
+  },
+  "mantle": {
+   "name": "Mantle",
+   "tree": "shared",
+   "desc": "Pull yourself up onto a ledge at chest height."
+  },
+  "soft_fall": {
+   "name": "Soft fall",
+   "tree": "shared",
+   "desc": "Roll as you land and take less from a fall."
+  },
+  "riposte": {
+   "name": "Riposte",
+   "tree": "duelist",
+   "desc": "Answer a parry with an instant strike."
+  },
+  "feint": {
+   "name": "Feint",
+   "tree": "duelist",
+   "desc": "Start a swing and change it halfway."
+  },
+  "measure": {
+   "name": "Measure",
+   "tree": "duelist",
+   "desc": "Watch a foe's stance and know which way they will move."
+  },
+  "lunge": {
+   "name": "Lunge",
+   "tree": "duelist",
+   "desc": "Close the distance in one long step and strike."
+  },
+  "bind_the_blade": {
+   "name": "Bind the blade",
+   "tree": "duelist",
+   "desc": "Trap a foe's weapon against yours for a moment."
+  },
+  "off_hand_dagger": {
+   "name": "Off-hand dagger",
+   "tree": "duelist",
+   "desc": "Hold a dagger in the off hand to parry and stab."
+  },
+  "counter_step": {
+   "name": "Counter-step",
+   "tree": "duelist",
+   "desc": "Step aside as you parry and come in from the flank."
+  },
+  "disarm": {
+   "name": "Disarm",
+   "tree": "duelist",
+   "desc": "Twist a foe's weapon out of their hand."
+  },
+  "perfect_line": {
+   "name": "Perfect Line",
+   "tree": "duelist",
+   "desc": "A parried blow opens a free sync strike with any power."
+  },
+  "guard_break": {
+   "name": "Guard Break",
+   "tree": "bruiser",
+   "desc": "A blow that knocks a raised guard aside."
+  },
+  "wild_swing": {
+   "name": "Wild Swing",
+   "tree": "bruiser",
+   "desc": "A wide swing that hits everyone in front of you."
+  },
+  "shoulder_check": {
+   "name": "Shoulder Check",
+   "tree": "bruiser",
+   "desc": "Barge a foe off balance."
+  },
+  "grapple": {
+   "name": "Grapple",
+   "tree": "bruiser",
+   "desc": "Grab a foe and hold them."
+  },
+  "throw": {
+   "name": "Throw",
+   "tree": "bruiser",
+   "desc": "Throw a foe into fire, water, spikes or a drop."
+  },
+  "brace": {
+   "name": "Brace",
+   "tree": "bruiser",
+   "desc": "Plant your feet. Nothing knocks you back."
+  },
+  "wall_slam": {
+   "name": "Wall Slam",
+   "tree": "bruiser",
+   "desc": "Drive a foe into a wall."
+  },
+  "heavy_armour_training": {
+   "name": "Heavy armour training",
+   "tree": "bruiser",
+   "desc": "Move and fight in heavy armour without tiring."
+  },
+  "unstoppable": {
+   "name": "Unstoppable",
+   "tree": "bruiser",
+   "desc": "A charge that breaks guards, doors and Rebuilt walls."
+  },
+  "quiet_step": {
+   "name": "Quiet Step",
+   "tree": "rogue",
+   "desc": "Walk without being heard."
+  },
+  "pickpocket": {
+   "name": "Pickpocket",
+   "tree": "rogue",
+   "desc": "Take what is in someone's pocket without them noticing."
+  },
+  "lockpick": {
+   "name": "Lockpick",
+   "tree": "rogue",
+   "desc": "Open locks with picks."
+  },
+  "backstab": {
+   "name": "Backstab",
+   "tree": "rogue",
+   "desc": "Strike an unaware foe from behind."
+  },
+  "smoke_and_vanish": {
+   "name": "Smoke and vanish",
+   "tree": "rogue",
+   "desc": "Throw smoke and slip away."
+  },
+  "climb_fast": {
+   "name": "Climb fast",
+   "tree": "rogue",
+   "desc": "Climb faster and longer."
+  },
+  "mark_a_target": {
+   "name": "Mark a target",
+   "tree": "rogue",
+   "desc": "Tag someone so you can follow them through a crowd."
+  },
+  "poisoned_edge": {
+   "name": "Poisoned edge",
+   "tree": "rogue",
+   "desc": "Coat your blade in thrall sludge. Wounds keep hurting."
+  },
+  "ghost": {
+   "name": "Ghost",
+   "tree": "rogue",
+   "desc": "After a quiet kill, step back into a crowd and vanish at once."
+  },
+  "field_repair": {
+   "name": "Field Repair",
+   "tree": "tinker",
+   "desc": "Mend gear in the field."
+  },
+  "crystal_trap": {
+   "name": "Crystal Trap",
+   "tree": "tinker",
+   "desc": "Set a crystal that bursts when someone steps near it."
+  },
+  "read_a_conduit": {
+   "name": "Read a Conduit",
+   "tree": "tinker",
+   "desc": "See how power flows through a machine."
+  },
+  "overcharge_a_crystal": {
+   "name": "Overcharge a crystal",
+   "tree": "tinker",
+   "desc": "Push a crystal past its limit for one big blast, without the danger."
+  },
+  "turret_lamp": {
+   "name": "Turret lamp",
+   "tree": "tinker",
+   "desc": "Set a lamp that fires your power at foes."
+  },
+  "magazine_juggling": {
+   "name": "Magazine juggling",
+   "tree": "tinker",
+   "desc": "Swap crystals in the middle of a cast."
+  },
+  "rig": {
+   "name": "Rig",
+   "tree": "tinker",
+   "desc": "Wire a crystal to a tripwire, a door or a lid."
+  },
+  "salvage": {
+   "name": "Salvage",
+   "tree": "tinker",
+   "desc": "Strip useful parts from broken machines."
+  },
+  "grammar_engine": {
+   "name": "Grammar Engine",
+   "tree": "tinker",
+   "desc": "Set one crystal to fire any reaction you have already seen."
+  },
+  "arrest": {
+   "name": "Arrest",
+   "tree": "warden",
+   "desc": "Take a criminal in alive for the bounty."
+  },
+  "baton_training": {
+   "name": "Baton training",
+   "tree": "warden",
+   "desc": "Fight with a baton to subdue without killing."
+  },
+  "call_for_backup": {
+   "name": "Call for backup",
+   "tree": "warden",
+   "desc": "Call the Guard to your side."
+  },
+  "read_a_crowd": {
+   "name": "Read a crowd",
+   "tree": "warden",
+   "desc": "See who in a crowd is nervous or armed."
+  },
+  "contract_knives": {
+   "name": "Contract knives",
+   "tree": "warden",
+   "desc": "Throw a knife, then step to where it lands."
+  },
+  "pin": {
+   "name": "Pin",
+   "tree": "warden",
+   "desc": "Pin a foe to the ground until help comes."
+  },
+  "shield_wall": {
+   "name": "Shield wall",
+   "tree": "warden",
+   "desc": "Lock shields with nearby Guards."
+  },
+  "kings_writ": {
+   "name": "King's Writ",
+   "tree": "warden",
+   "desc": "Once a day, clear your own warrant or order a district shut."
+  },
+  "fence": {
+   "name": "Fence",
+   "tree": "shade",
+   "desc": "Sell stolen goods without questions."
+  },
+  "forged_papers": {
+   "name": "Forged papers",
+   "tree": "shade",
+   "desc": "Make papers that get you through a gate."
+  },
+  "safehouse_network": {
+   "name": "Safehouse network",
+   "tree": "shade",
+   "desc": "Rest and hide in Syndicate safehouses."
+  },
+  "bribe": {
+   "name": "Bribe",
+   "tree": "shade",
+   "desc": "Pay a guard to look away."
+  },
+  "heist_planning": {
+   "name": "Heist planning",
+   "tree": "shade",
+   "desc": "Scout a job and pick the best way in."
+  },
+  "crew_call": {
+   "name": "Crew call",
+   "tree": "shade",
+   "desc": "Call a Syndicate crew to help."
+  },
+  "smugglers_routes": {
+   "name": "Smuggler's routes",
+   "tree": "shade",
+   "desc": "Move through the city by the smugglers' ways."
+  },
+  "vanish": {
+   "name": "Vanish",
+   "tree": "shade",
+   "desc": "Reach a safehouse and a Manhunt drops to Noticed."
+  },
+  "haggle": {
+   "name": "Haggle",
+   "tree": "factor",
+   "desc": "Better prices when buying and selling."
+  },
+  "house_credit": {
+   "name": "House credit",
+   "tree": "factor",
+   "desc": "Buy on a House's credit."
+  },
+  "hire_retainers": {
+   "name": "Hire retainers",
+   "tree": "factor",
+   "desc": "Pay fighters to walk with you."
+  },
+  "buy_a_shop": {
+   "name": "Buy a shop",
+   "tree": "factor",
+   "desc": "Own a shop and take its earnings."
+  },
+  "trade_routes": {
+   "name": "Trade routes",
+   "tree": "factor",
+   "desc": "Send goods between districts for profit."
+  },
+  "make_charges_disappear": {
+   "name": "Make charges disappear",
+   "tree": "factor",
+   "desc": "Have a charge against you lost in the paperwork."
+  },
+  "patron": {
+   "name": "Patron",
+   "tree": "factor",
+   "desc": "Fund a district. Its stores fill and its people cheer up."
+  },
+  "read_glyphs": {
+   "name": "Read glyphs",
+   "tree": "reader",
+   "desc": "Read the old script on walls and doors."
+  },
+  "identify_relics": {
+   "name": "Identify relics",
+   "tree": "reader",
+   "desc": "Know what an old object is and what it does."
+  },
+  "field_grammar_hint": {
+   "name": "Field Grammar hint",
+   "tree": "reader",
+   "desc": "Sense where a piece of Field Grammar is hidden."
+  },
+  "resonant_crafting_at_grade_2": {
+   "name": "Resonant crafting at grade 2",
+   "tree": "reader",
+   "desc": "Work grade 2 at the Resonant bench."
+  },
+  "ancient_tech": {
+   "name": "Ancient tech",
+   "tree": "reader",
+   "desc": "Work the colonists' old machines."
+  },
+  "lore_of_foes": {
+   "name": "Lore of foes",
+   "tree": "reader",
+   "desc": "See what a foe is weak to."
+  },
+  "deep_reading": {
+   "name": "Deep Reading",
+   "tree": "reader",
+   "desc": "Read a line of Field Grammar mid-fight to undo one enemy reaction."
+  },
+  "silent_oath": {
+   "name": "Silent oath",
+   "tree": "keeper",
+   "desc": "Swear the Flame's oath. Its knights will know you."
+  },
+  "flame_sight": {
+   "name": "Flame sight",
+   "tree": "keeper",
+   "desc": "See a Cult lamp's wrong flame from far off."
+  },
+  "knightly_forms": {
+   "name": "Knightly forms",
+   "tree": "keeper",
+   "desc": "The Veiled Flame's sword forms."
+  },
+  "hunt_the_cult": {
+   "name": "Hunt the Cult",
+   "tree": "keeper",
+   "desc": "Pick up a priest's trail from the signs they leave."
+  },
+  "purge": {
+   "name": "Purge",
+   "tree": "keeper",
+   "desc": "Clean the Mender's sludge from people and water."
+  },
+  "hold_the_line": {
+   "name": "Hold the line",
+   "tree": "keeper",
+   "desc": "Stand your ground when others break."
+  },
+  "veiled_edge": {
+   "name": "Veiled Edge",
+   "tree": "keeper",
+   "desc": "Your blade carries a second element for ten seconds."
+  },
+  "tracking": {
+   "name": "Tracking",
+   "tree": "outrider",
+   "desc": "Follow tracks across open country."
+  },
+  "mounts_or_rails_off_road": {
+   "name": "Mounts or rails off-road",
+   "tree": "outrider",
+   "desc": "Ride or take the rails off the roads."
+  },
+  "barter": {
+   "name": "Barter",
+   "tree": "outrider",
+   "desc": "Trade goods for goods where coin is worth little."
+  },
+  "field_cooking": {
+   "name": "Field cooking",
+   "tree": "outrider",
+   "desc": "Cook a proper meal at camp."
+  },
+  "beast_lore": {
+   "name": "Beast lore",
+   "tree": "outrider",
+   "desc": "Know a beast's habits and where it is weak."
+  },
+  "survive_the_storms": {
+   "name": "Survive the storms",
+   "tree": "outrider",
+   "desc": "Take less harm from the region storms."
+  },
+  "guide_caravans": {
+   "name": "Guide caravans",
+   "tree": "outrider",
+   "desc": "Lead a caravan safely through danger."
+  },
+  "edge_walker": {
+   "name": "Edge Walker",
+   "tree": "outrider",
+   "desc": "Survive a short while inside the edge of the storm."
+  }
+ },
+ "trees": {
+  "duelist": "Duelist",
+  "bruiser": "Bruiser",
+  "rogue": "Rogue",
+  "tinker": "Tinker",
+  "warden": "Warden",
+  "shade": "Shade",
+  "factor": "Factor",
+  "reader": "Reader",
+  "keeper": "Keeper",
+  "outrider": "Outrider"
+ },
+ "attributes": {
+  "might": "Might",
+  "stamina": "Stamina",
+  "agility": "Agility",
+  "precision": "Precision",
+  "willpower": "Willpower",
+  "attunement": "Attunement",
+  "presence": "Presence"
+ },
+ "grades": [
+  "Novice",
+  "Adept",
+  "Expert",
+  "Master",
+  "Greater",
+  "Apex",
+  "Legendary"
+ ]
+}

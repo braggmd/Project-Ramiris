@@ -1,0 +1,65 @@
+{
+  // [DRAFT - Claude] Priest hunt. A step's check is the hunt value reaching it; the ending is either priest flag ('|' means either holds). The bot chases and kills on both routes.
+  "id": "q_hunt_vestal",
+  "draft": true,
+  "kind": "priest_hunt",
+  "title": "Ottilie Krenn, the Vestal (Chastity)",
+  "acts": [
+    "2",
+    "3",
+    "4"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a3_stand_krenn"
+  ],
+  "steps": [
+    {
+      "id": "seed",
+      "goal": "A Guard name crossed out of the rolls with no reason given",
+      "done": [
+        "ws.hunt.vestal.step=seed"
+      ]
+    },
+    {
+      "id": "trail",
+      "goal": "System: the Guard's rolls and the cloisters. Faction: the City Guard and, in secret, the Veiled Flame.",
+      "done": [
+        "ws.hunt.vestal.step=trail"
+      ]
+    },
+    {
+      "id": "first_face",
+      "goal": "A cloister purge. She cuts a cultist from the ranks in front of the player and walks through the cloister wall",
+      "done": [
+        "ws.hunt.vestal.step=first_face"
+      ]
+    },
+    {
+      "id": "stand",
+      "goal": "Her cloister. A duel with a blade inside a ring of silent cultists.",
+      "done": [
+        "ws.hunt.vestal.step=stand"
+      ]
+    },
+    {
+      "id": "ending",
+      "goal": "Chase: through the cloister walls, which open only to the Ice Dungeon's lesson. Let go: the Guard's rolls stay poisoned, and in Act 4 a Guard unit turns at the worst moment",
+      "done": [
+        "campaign.priest.dead.vestal|campaign.priest.spared.vestal"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.hunt_vestal.done"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "major_choice": 20,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

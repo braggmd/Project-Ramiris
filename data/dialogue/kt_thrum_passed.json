@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Claude] King's Trial, thrum, passed. Sets trial_done in code. A short word to the old Echo, no Heart tag.
+  // [DRAFT - Claude] King's Trial, thrum, passed. Sets labyrinth.thrum.trial in code. A short word to the old Echo, no Heart tag.
   "id": "kt_thrum_passed",
   "draft": true,
   "start": "p",
@@ -13,15 +13,15 @@
           "text": "Say nothing.",
           "goto": "quiet",
           "set": [
-            "kt.thrum.passed"
+            "labyrinth.thrum.trial"
           ]
         },
         {
           "text": "You got close.",
           "goto": "close",
           "set": [
-            "kt.thrum.passed",
-            "kt.thrum.spoke"
+            "labyrinth.thrum.trial",
+            "labyrinth.thrum.trial_spoke"
           ],
           "road": "lantern"
         },
@@ -29,7 +29,7 @@
           "text": "Walk past him.",
           "goto": "past",
           "set": [
-            "kt.thrum.passed"
+            "labyrinth.thrum.trial"
           ],
           "road": "iron"
         }

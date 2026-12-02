@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Claude/systems/NPC_life_and_crowds_v1_OPTION.md",
+  "alarm": {
+    "levels": [
+      "calm",
+      "uneasy",
+      "afraid",
+      "panic"
+    ],
+    "coolStepSeconds": 30,
+    "triggers": {
+      "uneasy": [
+        "weapon_drawn",
+        "run_through_crowd",
+        "cast",
+        "cult_sign"
+      ],
+      "afraid": [
+        "fight",
+        "crime_seen",
+        "big_cast",
+        "body"
+      ],
+      "panic": [
+        "monster",
+        "fire_spreading",
+        "district_dark"
+      ]
+    },
+    "react": {
+      "ordinary": {
+        "uneasy": "stare_step_aside",
+        "afraid": "hide_or_run",
+        "panic": "flee_home_or_guard"
+      },
+      "guard": {
+        "uneasy": "watch_hand_on_hilt",
+        "afraid": "halt_and_come",
+        "panic": "form_line_call_help"
+      },
+      "tough": {
+        "uneasy": "square_up",
+        "afraid": "join_or_leave_by_standing",
+        "panic": "grab_and_go"
+      }
+    },
+    "archetypes": {
+      "child": "follow_when_calm_hide_when_afraid_points_you_out",
+      "elder": "never_runs_scolds",
+      "house_servant": "fetch_retainers",
+      "dustveil": "sees_nothing_unless_paid",
+      "rabbit_folk": "seen_only_by_choice"
+    },
+    "standing": {
+      "high": "fear_becomes_help",
+      "low": "fear_becomes_report"
+    }
+  },
+  "needs": [
+    "work",
+    "eat",
+    "rest"
+  ],
+  "weather": {
+    "rain": {
+      "density": 0.6,
+      "walkSpeed": 1.2,
+      "shelterUnderArches": true,
+      "fearVolt": true
+    },
+    "storm": {
+      "density": 0.15,
+      "shutters": true
+    },
+    "fog": {
+      "nightCrime": 1.3,
+      "guardPairs": true
+    },
+    "snow": {
+      "density": 0.5,
+      "childrenPlay": true
+    },
+    "heat": {
+      "seekShadeByWater": true,
+      "marketOpensEarly": true
+    }
+  },
+  "festival": {
+    "density": 2.0,
+    "recognitionMinus": 0.2
+  },
+  "streetFight": {
+    "ringRadius": 6,
+    "returnAfterSeconds": 20,
+    "sendForGuard": true
+  },
+  "cityMoments": [
+    {
+      "id": "lamp_lighting",
+      "dayPart": "dusk",
+      "who": "lamp_trimmer",
+      "citywide": true
+    },
+    {
+      "id": "lamp_snuff",
+      "dayPart": "dawn",
+      "who": "lamp_trimmer"
+    }
+  ]
+}

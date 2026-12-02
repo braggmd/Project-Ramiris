@@ -1,0 +1,65 @@
+{
+  // [DRAFT - Claude] Priest hunt. A step's check is the hunt value reaching it; the ending is either priest flag ('|' means either holds). The bot chases and kills on both routes.
+  "id": "q_hunt_almoner",
+  "draft": true,
+  "kind": "priest_hunt",
+  "title": "Ysolde Varn, the Almoner (Charity)",
+  "acts": [
+    "1",
+    "2",
+    "3"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a3_stand_varn"
+  ],
+  "steps": [
+    {
+      "id": "seed",
+      "goal": "Her relief hall feeds the Lockdown shelter. She remembers the player's name years later",
+      "done": [
+        "ws.hunt.almoner.step=seed"
+      ]
+    },
+    {
+      "id": "trail",
+      "goal": "System: Standing and letters. Faction: City Guard.",
+      "done": [
+        "ws.hunt.almoner.step=trail"
+      ]
+    },
+    {
+      "id": "first_face",
+      "goal": "The player brings proof to her hall. She does not deny it.",
+      "done": [
+        "ws.hunt.almoner.step=first_face"
+      ]
+    },
+    {
+      "id": "stand",
+      "goal": "The great relief hall in the lower lattice. A social boss first: find the ledger of debts while she talks to the crowd.",
+      "done": [
+        "ws.hunt.almoner.step=stand"
+      ]
+    },
+    {
+      "id": "ending",
+      "goal": "Chase: through the bread lines into the Dustveil cells, where her own people step aside or don't, depending on Compass. Let go: she writes to the player each act, asking them to understand",
+      "done": [
+        "campaign.priest.dead.almoner|campaign.priest.spared.almoner"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.hunt_almoner.done"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "major_choice": 15,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

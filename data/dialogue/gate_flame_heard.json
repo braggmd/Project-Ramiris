@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] The Old Castle's knight halls: a sneaking player is caught. The player can still run on.
+  "id": "gate_flame_heard",
+  "draft": true,
+  "start": "heard",
+  "nodes": [
+    {
+      "id": "heard",
+      "who": "Veiled knight",
+      "line": "She doesn't draw. She just stands in the doorway you were going to use."
+    }
+  ]
+}

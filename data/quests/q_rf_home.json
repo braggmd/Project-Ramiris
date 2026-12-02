@@ -1,0 +1,51 @@
+{
+  // [DRAFT - Claude] Good heart: offered outright after rq_rf_8. Neutral: after q_rf_earn. Evil: never. Read live: a burrow locks while the band is evil (rf_home_lapsed).
+  "id": "q_rf_home",
+  "draft": true,
+  "kind": "district",
+  "title": "The Warm Wall",
+  "acts": [
+    "3",
+    "4",
+    "5",
+    "epilogue"
+  ],
+  "where": "frostshatter_peaks",
+  "heard": [
+    "quest.rq_rf_8.done"
+  ],
+  "start": [
+    "ws.heart.band=good|ws.heart.band=absolute_good|quest.rf_earn.done"
+  ],
+  "talk": [
+    "rf_home_good",
+    "rf_home_earned",
+    "rf_home_lapsed"
+  ],
+  "steps": [
+    {
+      "id": "offer",
+      "goal": "Hear the Warren's offer of a burrow.",
+      "done": [
+        "scene:rf_home_good|scene:rf_home_earned"
+      ]
+    },
+    {
+      "id": "take",
+      "goal": "Take the burrow.",
+      "done": [
+        "home.rabbit_folk_burrow.owned"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.rf_home.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

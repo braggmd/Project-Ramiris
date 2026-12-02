@@ -1,0 +1,39 @@
+{
+  // [DRAFT - Claude] The burrow, earned. Plays after rq_rf_8 and one rf_earn task when ws.heart.band is neutral.
+  "id": "rf_home_earned",
+  "draft": true,
+  "start": "offer",
+  "nodes": [
+    {
+      "id": "offer",
+      "who": "Elder Irena Havel",
+      "line": "You did the work. That's a door, out on the cold side. The warm wall is for people we're sure of.",
+      "options": [
+        {
+          "text": "A door is enough.",
+          "goto": "take",
+          "set": [
+            "home.rabbit_folk_burrow.owned"
+          ]
+        },
+        {
+          "text": "Keep it for me.",
+          "goto": "keep",
+          "set": [
+            "home.rabbit_folk_burrow.offered"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "take",
+      "who": "Elder Irena Havel",
+      "line": "Then it's yours. Knock before you come in. We do."
+    },
+    {
+      "id": "keep",
+      "who": "Elder Irena Havel",
+      "line": "It'll keep."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] The Council Hall vaults: a sneaking player is caught. The player can still run on.
+  "id": "gate_vaults_heard",
+  "draft": true,
+  "start": "heard",
+  "nodes": [
+    {
+      "id": "heard",
+      "who": "Vault guard",
+      "line": "Bell's rung. Stay where you are."
+    }
+  ]
+}

@@ -13,7 +13,7 @@
           "text": "I'm Guard.",
           "goto": "r1",
           "set": [
-            "fl.double=guard"
+            "ws.fl.double=guard"
           ],
           "standing": {
             "guard": 1,
@@ -24,7 +24,7 @@
           "text": "I'm Syndicate.",
           "goto": "r2",
           "set": [
-            "fl.double=syndicate"
+            "ws.fl.double=syndicate"
           ],
           "standing": {
             "undercroft": 1,
@@ -35,7 +35,7 @@
           "text": "Lie to them both.",
           "goto": "r3",
           "set": [
-            "fl.double=lied"
+            "ws.fl.double=lied"
           ],
           "standing": {
             "guard": -2,

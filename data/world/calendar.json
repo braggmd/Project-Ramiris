@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Claude/systems/Festival_and_street_event_calendar_v1_OPTION.md",
+  "week": [
+    {
+      "id": "pyreday",
+      "what": "Forge-fire day",
+      "effects": {
+        "smithFaster": true,
+        "workOrders": [
+          "crane",
+          "furnace"
+        ]
+      }
+    },
+    {
+      "id": "frostday",
+      "what": "Cold-cart deliveries",
+      "effects": {
+        "priceMult": {
+          "house:thalor": 0.8
+        },
+        "workOrders": [
+          "cold_cart_escort"
+        ]
+      }
+    },
+    {
+      "id": "voltday",
+      "what": "Rail and signal repairs",
+      "effects": {
+        "railLineClosed": "part_of_day"
+      }
+    },
+    {
+      "id": "tideday",
+      "what": "Fish and water market",
+      "effects": {
+        "supplyStep": {
+          "dustveil.food": 1
+        }
+      }
+    },
+    {
+      "id": "bellday",
+      "what": "Guard bell drill",
+      "effects": {
+        "heatMult": 1.25,
+        "guardsMult": 1.5
+      }
+    },
+    {
+      "id": "drawday",
+      "what": "Freight and hauling",
+      "effects": {
+        "priceMult": {
+          "good:metal": 0.85
+        },
+        "dockCrowds": true
+      }
+    },
+    {
+      "id": "dawnday",
+      "what": "Rest day",
+      "effects": {
+        "shopsCloseAt": "dusk",
+        "nightGuardsMult": 0.7,
+        "reliefHallEventsMult": 1.5
+      }
+    }
+  ],
+  "dayParts": [
+    "dawn",
+    "day",
+    "dusk",
+    "night"
+  ],
+  "festivals": [
+    {
+      "id": "lamp_festival",
+      "acts": [
+        0,
+        6
+      ],
+      "where": [
+        "lumen_ring"
+      ],
+      "days": 1
+    },
+    {
+      "id": "ledger_fair",
+      "acts": [
+        2
+      ],
+      "where": [
+        "crown_terraces",
+        "dustveil"
+      ],
+      "days": 3,
+      "effects": {
+        "priceMult": 0.9,
+        "propertySales": true,
+        "eventsLean": [
+          "ev_crown_duel",
+          "ev_crown_carriage"
+        ]
+      }
+    },
+    {
+      "id": "founding_night",
+      "acts": [
+        3
+      ],
+      "where": "all_cells",
+      "days": 1,
+      "effects": {
+        "dimmed": true,
+        "eventsLean": [
+          "ev_dust_lamp"
+        ]
+      }
+    },
+    {
+      "id": "long_vigil",
+      "acts": [
+        4
+      ],
+      "where": [
+        "shelters",
+        "citadel_spine"
+      ],
+      "whileDarkDistricts": true,
+      "effects": {
+        "hourlyBells": true,
+        "candles": true,
+        "sheltersHoldLonger": true
+      }
+    },
+    {
+      "id": "outskirts_market",
+      "acts": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "where": [
+        "outskirts",
+        "reach_road",
+        "shore"
+      ],
+      "every": "7th_tideday",
+      "effects": {
+        "barterBest": true
+      }
+    }
+  ],
+  "festivalCommon": {
+    "crowdMult": 2,
+    "scoreStepsAside": true,
+    "recognitionMinus": 0.2,
+    "festivalEventsFirst": true
+  }
+}

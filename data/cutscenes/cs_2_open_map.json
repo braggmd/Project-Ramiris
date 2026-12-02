@@ -1,0 +1,86 @@
+{
+  // [DRAFT - Claude] sc_2_02. White stone figures stand in for calcified bodies (Death note). They stay in the world after the cut.
+  "id": "cs_2_open_map",
+  "title": "Stone on the road",
+  "draft": true,
+  "anchor": "player",
+  "actors": [
+    {
+      "id": "adult",
+      "kind": "human",
+      "height": 1.78,
+      "shirt": "#5A4632",
+      "pants": "#2E2A26",
+      "hair": "#4A3020",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "statues",
+      "kind": "human",
+      "height": 1.75,
+      "shirt": "#ECEAE4",
+      "pants": "#ECEAE4",
+      "hair": "#ECEAE4",
+      "pos": [
+        -3,
+        0,
+        8
+      ],
+      "yaw": 200,
+      "count": 3,
+      "step": [
+        2.5,
+        0,
+        1.5
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "seconds": 5,
+      "fov": 70,
+      "from": [
+        0,
+        4,
+        -8
+      ],
+      "look": [
+        0,
+        0,
+        30
+      ],
+      "line": "Grass to the horizon, and the White Wall of the edge storm beyond it."
+    },
+    {
+      "seconds": 5,
+      "fov": 40,
+      "from": [
+        -1,
+        1.6,
+        5
+      ],
+      "look": [
+        -1,
+        1,
+        9
+      ],
+      "line": "Three travellers on the road, white stone in their last steps."
+    },
+    {
+      "seconds": 5,
+      "fov": 45,
+      "from": [
+        1,
+        1.6,
+        -2
+      ],
+      "look_actor": "adult",
+      "line": "Out here the city's light does not reach. Death keeps its shape."
+    }
+  ]
+}

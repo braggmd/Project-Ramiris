@@ -1,0 +1,80 @@
+{
+  // [DRAFT - Claude] sc_4_08. The second pass opens: King's Trials and personal steps (Labyrinth stories v2).
+  "id": "cs_4_late_key",
+  "title": "The late key",
+  "draft": true,
+  "anchor": "player",
+  "actors": [
+    {
+      "id": "adult",
+      "kind": "human",
+      "height": 1.78,
+      "shirt": "#5A4632",
+      "pants": "#2E2A26",
+      "hair": "#4A3020",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "king_hand",
+      "kind": "human",
+      "height": 1.8,
+      "shirt": "#F2E6C8",
+      "pants": "#D8CBA8",
+      "hair": "#F2E6C8",
+      "pos": [
+        0,
+        0.6,
+        3
+      ],
+      "yaw": 180
+    }
+  ],
+  "shots": [
+    {
+      "seconds": 4,
+      "fov": 50,
+      "from": [
+        2,
+        1.6,
+        -3
+      ],
+      "look": [
+        0,
+        1,
+        3
+      ],
+      "line": "A cleared labyrinth, lit again."
+    },
+    {
+      "seconds": 5,
+      "fov": 32,
+      "from": [
+        0.4,
+        1.2,
+        1.5
+      ],
+      "look_actor": "king_hand",
+      "line": "The First King's hand, without his face. It holds out a key and says nothing."
+    },
+    {
+      "seconds": 5,
+      "fov": 60,
+      "from": [
+        0,
+        3,
+        -6
+      ],
+      "look": [
+        0,
+        1,
+        20
+      ],
+      "line": "Every door you closed opens one more time."
+    }
+  ]
+}

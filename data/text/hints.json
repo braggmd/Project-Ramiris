@@ -1,0 +1,44 @@
+{
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "draft": true,
+ "about": "One first-room power hint per labyrinth. It shows once, as a passing line of thought, only if the player has not cast for 45 seconds in the first room. No arrows, no button prompts (Oriid: no babying).",
+ "source": "Claude/scripts/ingame_text.py (story thread). Ids from /mnt/project-files/v9-data/data/ (systems thread).",
+ "hints": {
+  "pyre": {
+   "room": "pyre_r1",
+   "hint": "The lamp at the bottom of the stair is cold. So are your hands.",
+   "after_seconds": 45
+  },
+  "hoarfrost": {
+   "room": "hoar_r1",
+   "hint": "The gap is too wide to jump. The air over it is very cold.",
+   "after_seconds": 45
+  },
+  "volt": {
+   "room": "volt_r1",
+   "hint": "The pylon is dead. The hair on your arms is standing up.",
+   "after_seconds": 45
+  },
+  "aqua": {
+   "room": "aqua_r1",
+   "hint": "Something at the bottom of the pool is hurt. The water is waiting.",
+   "after_seconds": 45
+  },
+  "thrum": {
+   "room": "thrum_r1",
+   "hint": "The tree rang when you touched it. It is still waiting for the other note.",
+   "after_seconds": 45
+  },
+  "draw": {
+   "room": "draw_r1",
+   "hint": "You are falling. One wall is pulling at you harder than the others.",
+   "after_seconds": 45
+  },
+  "dawnlight": {
+   "room": "dawn_r1",
+   "hint": "The light moves across the floor. Outside it, you can't go on.",
+   "after_seconds": 45
+  }
+ }
+}

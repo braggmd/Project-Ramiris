@@ -1,0 +1,54 @@
+{
+  // [DRAFT - Claude] Verdant Veil chain, step 1: Bryn climbs down
+  "id": "rq_veil_1",
+  "draft": true,
+  "start": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "who": "Bryn",
+      "line": "The rope road's cut and the trees walked in the night. My village is up there. Can you climb?",
+      "options": [
+        {
+          "text": "Show me the way.",
+          "goto": "go",
+          "set": [
+            "rq.veil.on"
+          ]
+        },
+        {
+          "text": "Where are the grown-ups?",
+          "goto": "adults"
+        }
+      ]
+    },
+    {
+      "id": "adults",
+      "who": "Bryn",
+      "line": "Coughing. All of them. That's why I came down.",
+      "options": [
+        {
+          "text": "Show me the way.",
+          "goto": "go",
+          "set": [
+            "rq.veil.on"
+          ]
+        },
+        {
+          "text": "This forest is too much for me yet.",
+          "goto": "no"
+        }
+      ]
+    },
+    {
+      "id": "go",
+      "who": "Bryn",
+      "line": "Stay close. When the storm comes the path moves. I read the bark; you keep up."
+    },
+    {
+      "id": "no",
+      "who": "Bryn",
+      "line": "Then I'll find someone else. Bryn is already climbing back up."
+    }
+  ]
+}

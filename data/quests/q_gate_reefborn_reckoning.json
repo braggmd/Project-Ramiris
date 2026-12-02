@@ -1,0 +1,41 @@
+{
+  // [DRAFT - Claude] Major choice row 44.
+  "id": "q_gate_reefborn_reckoning",
+  "draft": true,
+  "kind": "faction",
+  "title": "The Reefborn stilts: the Reckoning",
+  "acts": [
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "azure_shallows",
+  "heard": [
+    "gate.reefborn.paid|gate.reefborn.heard|gate.reefborn.forced"
+  ],
+  "start": [],
+  "talk": [
+    "gate_reefborn_reckoning"
+  ],
+  "steps": [
+    {
+      "id": "face",
+      "goal": "Face them on the way out.",
+      "done": [
+        "scene:gate_reefborn_reckoning"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.gate_reefborn_reckoning.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "major_choice": 44,
+  "bot": {
+    "main": "skip",
+    "evil": "skip"
+  }
+}

@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Claude] King's Trial, pyre, passed. Sets trial_done in code. A short word to the old Echo, no Heart tag.
+  // [DRAFT - Claude] King's Trial, pyre, passed. Sets labyrinth.pyre.trial in code. A short word to the old Echo, no Heart tag.
   "id": "kt_pyre_passed",
   "draft": true,
   "start": "p",
@@ -13,15 +13,15 @@
           "text": "Say nothing.",
           "goto": "quiet",
           "set": [
-            "kt.pyre.passed"
+            "labyrinth.pyre.trial"
           ]
         },
         {
           "text": "You got close.",
           "goto": "close",
           "set": [
-            "kt.pyre.passed",
-            "kt.pyre.spoke"
+            "labyrinth.pyre.trial",
+            "labyrinth.pyre.trial_spoke"
           ],
           "road": "lantern"
         },
@@ -29,7 +29,7 @@
           "text": "Walk past him.",
           "goto": "past",
           "set": [
-            "kt.pyre.passed"
+            "labyrinth.pyre.trial"
           ],
           "road": "iron"
         }

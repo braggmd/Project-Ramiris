@@ -1,0 +1,62 @@
+{
+  // [DRAFT - Claude] Faction line from Outsider_faction_lines_v1_OPTION.md: Door, Errand, Test, Oath, Turn. Joining is tracked by the faction's Standing.
+  "id": "q_faction_verdant_kin",
+  "draft": true,
+  "kind": "faction",
+  "title": "Verdant Kin",
+  "acts": [
+    "2",
+    "3",
+    "4"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [],
+  "steps": [
+    {
+      "id": "door",
+      "goal": "Ironroot Cathedral, the moving trees. A Kin healer asks for water from a clean spring",
+      "done": [
+        "quest.faction_verdant_kin.door"
+      ]
+    },
+    {
+      "id": "errand",
+      "goal": "Carry seed and medicine to a calcification-band village. Paid in medicine",
+      "done": [
+        "quest.faction_verdant_kin.errand"
+      ]
+    },
+    {
+      "id": "test",
+      "goal": "Lirael's Veil's Wound test (Major choices row 12). Without Lirael, Thornwhisper asks it",
+      "done": [
+        "quest.faction_verdant_kin.test"
+      ]
+    },
+    {
+      "id": "oath",
+      "goal": "The Verdant Heart. The Kin show what Focusing was meant to be",
+      "done": [
+        "quest.faction_verdant_kin.oath"
+      ]
+    },
+    {
+      "id": "turn",
+      "goal": "The core's infection reaches the Veil. Hold the Veil's edge while the Kin move their sick (no Heart tag: the choice is in row 12)",
+      "done": [
+        "quest.faction_verdant_kin.turn"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.faction_verdant_kin.done"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

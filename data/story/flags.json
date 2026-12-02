@@ -1,0 +1,6742 @@
+{
+ "draft": true,
+ "about": "Every flag and world value the quest files and Claude's dialogue files set or read, for the game thread to merge into data/story/flags.json. set_by and read_by list quest or dialogue ids. A flag read here and set by nobody is listed under unset.",
+ "flags": [
+  {
+   "name": "aging.adult",
+   "type": "flag",
+   "set_by": [
+    "a1_awaken",
+    "q_main_sc_1_06"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "aging.teen",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_1_04"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ascension.fork.aqua",
+   "type": "flag",
+   "set_by": [
+    "q_own_aqua"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ascension.fork.dawnlight",
+   "type": "flag",
+   "set_by": [
+    "q_own_dawnlight"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ascension.fork.draw",
+   "type": "flag",
+   "set_by": [
+    "q_own_draw"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ascension.fork.hoarfrost",
+   "type": "flag",
+   "set_by": [
+    "q_own_hoarfrost"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ascension.fork.pyre",
+   "type": "flag",
+   "set_by": [
+    "q_own_pyre"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ascension.fork.thrum",
+   "type": "flag",
+   "set_by": [
+    "q_own_thrum"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ascension.fork.volt",
+   "type": "flag",
+   "set_by": [
+    "q_own_volt"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "campaign.late_key",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_trial_aqua",
+    "q_trial_dawnlight",
+    "q_trial_draw",
+    "q_trial_hoarfrost",
+    "q_trial_pyre",
+    "q_trial_thrum",
+    "q_trial_volt"
+   ]
+  },
+  {
+   "name": "campaign.priest.dead.almoner",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_hunt_almoner"
+   ]
+  },
+  {
+   "name": "campaign.priest.dead.chandler",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_hunt_chandler"
+   ]
+  },
+  {
+   "name": "campaign.priest.dead.mender",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_hunt_mender"
+   ]
+  },
+  {
+   "name": "campaign.priest.dead.reader",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_hunt_reader"
+   ]
+  },
+  {
+   "name": "campaign.priest.dead.shepherd",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_hunt_shepherd"
+   ]
+  },
+  {
+   "name": "campaign.priest.dead.vestal",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_hunt_vestal"
+   ]
+  },
+  {
+   "name": "campaign.priest.spared.almoner",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_hunt_almoner"
+   ]
+  },
+  {
+   "name": "campaign.priest.spared.chandler",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_hunt_chandler"
+   ]
+  },
+  {
+   "name": "campaign.priest.spared.mender",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_hunt_mender"
+   ]
+  },
+  {
+   "name": "campaign.priest.spared.reader",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_hunt_reader"
+   ]
+  },
+  {
+   "name": "campaign.priest.spared.shepherd",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_hunt_shepherd"
+   ]
+  },
+  {
+   "name": "campaign.priest.spared.vestal",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_hunt_vestal"
+   ]
+  },
+  {
+   "name": "choke2.crowd_shield",
+   "type": "flag",
+   "set_by": [
+    "a1_choke2_moment"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "choke3.gate_closed_early",
+   "type": "flag",
+   "set_by": [
+    "a2_choke3_moment"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "clan.earn.watch",
+   "type": "flag",
+   "set_by": [
+    "gate_windborne_door"
+   ],
+   "read_by": [
+    "q_gate_windborne"
+   ]
+  },
+  {
+   "name": "clock.on",
+   "type": "flag",
+   "set_by": [
+    "a4_counter_starts",
+    "q_main_sc_4_01"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "comp.saiya.overpaid",
+   "type": "flag",
+   "set_by": [
+    "a1_saiya_stall"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "comp.saiya.pressed",
+   "type": "flag",
+   "set_by": [
+    "a1_saiya_stall"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "comp.saiya.state",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_3_05"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "companion.",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_3_10"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "companion.kaelin.met",
+   "type": "flag",
+   "set_by": [
+    "a3_kaelin_meet"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "companion.kaelin.oath",
+   "type": "flag",
+   "set_by": [
+    "a3_oath_kaelin"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "companion.kaelin.recruited",
+   "type": "flag",
+   "set_by": [
+    "a3_kaelin_meet",
+    "q_main_sc_3_03"
+   ],
+   "read_by": [
+    "ep_evening"
+   ]
+  },
+  {
+   "name": "companion.lirael.met",
+   "type": "flag",
+   "set_by": [
+    "a3_lirael_meet"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "companion.lirael.oath",
+   "type": "flag",
+   "set_by": [
+    "a3_oath_lirael"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "companion.lirael.recruited",
+   "type": "flag",
+   "set_by": [
+    "a3_lirael_meet",
+    "q_main_sc_3_04"
+   ],
+   "read_by": [
+    "ep_evening"
+   ]
+  },
+  {
+   "name": "companion.rhen.met",
+   "type": "flag",
+   "set_by": [
+    "a2_rhen_meet"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "companion.rhen.oath",
+   "type": "flag",
+   "set_by": [
+    "a3_oath_rhen"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "companion.rhen.recruited",
+   "type": "flag",
+   "set_by": [
+    "a2_rhen_meet",
+    "q_main_sc_2_07"
+   ],
+   "read_by": [
+    "ep_evening",
+    "gate_windborne_door"
+   ]
+  },
+  {
+   "name": "companion.saiya.met",
+   "type": "flag",
+   "set_by": [
+    "a1_saiya_stall",
+    "q_main_sc_1_11"
+   ],
+   "read_by": [
+    "ep_evening"
+   ]
+  },
+  {
+   "name": "companion.saiya.oath",
+   "type": "flag",
+   "set_by": [
+    "a3_oath_saiya"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "council.earn.errand",
+   "type": "flag",
+   "set_by": [
+    "gate_vaults_door"
+   ],
+   "read_by": [
+    "q_gate_vaults"
+   ]
+  },
+  {
+   "name": "council.writ",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "gate_vaults_door"
+   ]
+  },
+  {
+   "name": "crown.knives",
+   "type": "flag",
+   "set_by": [
+    "ep_crown_council"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ct.kaelin.1",
+   "type": "flag",
+   "set_by": [
+    "ct_kaelin_1"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ct.kaelin.2",
+   "type": "flag",
+   "set_by": [
+    "ct_kaelin_2"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ct.kaelin.3",
+   "type": "flag",
+   "set_by": [
+    "ct_kaelin_3"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ct.kaelin.4",
+   "type": "flag",
+   "set_by": [
+    "ct_kaelin_4"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ct.lirael.1",
+   "type": "flag",
+   "set_by": [
+    "ct_lirael_1"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ct.lirael.2",
+   "type": "flag",
+   "set_by": [
+    "ct_lirael_2"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ct.lirael.3",
+   "type": "flag",
+   "set_by": [
+    "ct_lirael_3"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ct.lirael.4",
+   "type": "flag",
+   "set_by": [
+    "ct_lirael_4"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ct.rhen.1",
+   "type": "flag",
+   "set_by": [
+    "ct_rhen_1"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ct.rhen.2",
+   "type": "flag",
+   "set_by": [
+    "ct_rhen_2"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ct.rhen.3",
+   "type": "flag",
+   "set_by": [
+    "ct_rhen_3"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ct.rhen.4",
+   "type": "flag",
+   "set_by": [
+    "ct_rhen_4"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ct.saiya.1",
+   "type": "flag",
+   "set_by": [
+    "ct_saiya_1"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ct.saiya.2",
+   "type": "flag",
+   "set_by": [
+    "ct_saiya_2"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ct.saiya.3",
+   "type": "flag",
+   "set_by": [
+    "ct_saiya_3"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ct.saiya.4",
+   "type": "flag",
+   "set_by": [
+    "ct_saiya_4"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "cult.",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_4_03"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "cult.almoner_met",
+   "type": "flag",
+   "set_by": [
+    "a1_varn_hall"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "cult.cassius.dead",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_5_02"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "cult.chandler_seen",
+   "type": "flag",
+   "set_by": [
+    "a1_chandler_lamps"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "cult.kessel.stand_dark",
+   "type": "flag",
+   "set_by": [
+    "a3_stand_kessel"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "cult.kessel.stand_iron",
+   "type": "flag",
+   "set_by": [
+    "a3_stand_kessel"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "cult.kessel.stand_lantern",
+   "type": "flag",
+   "set_by": [
+    "a3_stand_kessel"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "cult.krenn.stand_dark",
+   "type": "flag",
+   "set_by": [
+    "a3_stand_krenn"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "cult.krenn.stand_iron",
+   "type": "flag",
+   "set_by": [
+    "a3_stand_krenn"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "cult.krenn.stand_lantern",
+   "type": "flag",
+   "set_by": [
+    "a3_stand_krenn"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "cult.mender_lab",
+   "type": "flag",
+   "set_by": [
+    "a2_mender_sickbed",
+    "q_main_sc_2_10"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "cult.ondrak.stand_dark",
+   "type": "flag",
+   "set_by": [
+    "a3_stand_ondrak"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "cult.ondrak.stand_iron",
+   "type": "flag",
+   "set_by": [
+    "a3_stand_ondrak"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "cult.ondrak.stand_lantern",
+   "type": "flag",
+   "set_by": [
+    "a3_stand_ondrak"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "cult.ruhl.stand_dark",
+   "type": "flag",
+   "set_by": [
+    "a3_stand_ruhl"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "cult.ruhl.stand_iron",
+   "type": "flag",
+   "set_by": [
+    "a3_stand_ruhl"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "cult.ruhl.stand_lantern",
+   "type": "flag",
+   "set_by": [
+    "a3_stand_ruhl"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "cult.saur.stand_dark",
+   "type": "flag",
+   "set_by": [
+    "a3_stand_saur"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "cult.saur.stand_iron",
+   "type": "flag",
+   "set_by": [
+    "a3_stand_saur"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "cult.saur.stand_lantern",
+   "type": "flag",
+   "set_by": [
+    "a3_stand_saur"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "cult.shepherd_trace",
+   "type": "flag",
+   "set_by": [
+    "a2_trophy_fence",
+    "ev_pens_cold",
+    "q_main_sc_2_06"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "cult.varn.stand_dark",
+   "type": "flag",
+   "set_by": [
+    "a3_stand_varn"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "cult.varn.stand_iron",
+   "type": "flag",
+   "set_by": [
+    "a3_stand_varn"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "cult.varn.stand_lantern",
+   "type": "flag",
+   "set_by": [
+    "a3_stand_varn"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "dawn.base",
+   "type": "flag",
+   "set_by": [
+    "a5_tomb_rite"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "dawn.full",
+   "type": "flag",
+   "set_by": [
+    "a5_tomb_rite"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "district.hold_started",
+   "type": "flag",
+   "set_by": [
+    "a4_district_warden"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "district.sent_word",
+   "type": "flag",
+   "set_by": [
+    "a4_district_warden"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "edge.prisoner_refused",
+   "type": "flag",
+   "set_by": [
+    "a4_edge_prisoner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "edge.traded_innocent",
+   "type": "flag",
+   "set_by": [
+    "a4_edge_envoy"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "edge.walked",
+   "type": "flag",
+   "set_by": [
+    "a4_edge_envoy",
+    "a4_edge_prisoner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ending.chosen",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_main_sc_5_05"
+   ]
+  },
+  {
+   "name": "epilogue.left_again",
+   "type": "flag",
+   "set_by": [
+    "ep_nomad"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "epilogue.outskirt_peace",
+   "type": "flag",
+   "set_by": [
+    "ep_nomad"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "epilogue.ring_relit",
+   "type": "flag",
+   "set_by": [
+    "ep_afterlight"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ev.band_looted",
+   "type": "flag",
+   "set_by": [
+    "ev_band_stone"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ev.crown_carriage",
+   "type": "flag",
+   "set_by": [
+    "ev_crown_carriage"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ev.crown_letter",
+   "type": "flag",
+   "set_by": [
+    "ev_crown_letter"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ev.crown_spoon",
+   "type": "flag",
+   "set_by": [
+    "ev_crown_servant"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ev.dark_binder_chased",
+   "type": "flag",
+   "set_by": [
+    "ev_dark_binder"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ev.dust_cells_paid",
+   "type": "flag",
+   "set_by": [
+    "ev_dust_cells"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ev.grove_shard",
+   "type": "flag",
+   "set_by": [
+    "ev_grove_shard"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ev.ink_copyist",
+   "type": "flag",
+   "set_by": [
+    "ev_ink_copyist"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ev.ink_glyph",
+   "type": "flag",
+   "set_by": [
+    "ev_ink_glyph"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ev.ink_pages",
+   "type": "flag",
+   "set_by": [
+    "ev_ink_pages"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ev.lumen_glasses",
+   "type": "flag",
+   "set_by": [
+    "ev_lumen_glasses"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ev.lumen_horn_asked",
+   "type": "flag",
+   "set_by": [
+    "ev_lumen_horn"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ev.lumen_horn_bought",
+   "type": "flag",
+   "set_by": [
+    "ev_lumen_horn"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ev.reach_beast_taken",
+   "type": "flag",
+   "set_by": [
+    "ev_reach_rider"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ev.spine_bribe_paid",
+   "type": "flag",
+   "set_by": [
+    "ev_spine_bribe"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ev.spine_bribe_reported",
+   "type": "flag",
+   "set_by": [
+    "ev_spine_bribe"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ev.spine_carver",
+   "type": "flag",
+   "set_by": [
+    "ev_spine_carver"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ev.spine_helmet",
+   "type": "flag",
+   "set_by": [
+    "ev_spine_helmet"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ev.vein_payroll_route",
+   "type": "flag",
+   "set_by": [
+    "ev_vein_payroll"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ev.vein_whistle",
+   "type": "flag",
+   "set_by": [
+    "ev_vein_whistle"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ev.warren_debt_bought",
+   "type": "flag",
+   "set_by": [
+    "ev_warren_debt"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ev.warren_debt_paid",
+   "type": "flag",
+   "set_by": [
+    "ev_warren_debt"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "fest.heard_speech",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_p_03"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "fest.lit_wick",
+   "type": "flag",
+   "set_by": [
+    "pro_ring_lamp"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "fest.mercy.left",
+   "type": "flag",
+   "set_by": [
+    "pro_spare"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "fest.mercy.public",
+   "type": "flag",
+   "set_by": [
+    "pro_spare",
+    "q_main_sc_p_06"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "fest.thanked_wade",
+   "type": "flag",
+   "set_by": [
+    "pro_stair"
+   ],
+   "read_by": [
+    "a2_katrina_rumor",
+    "a3_wade_thread"
+   ]
+  },
+  {
+   "name": "fest.took_satchel",
+   "type": "flag",
+   "set_by": [
+    "pro_spare"
+   ],
+   "read_by": [
+    "a1_varn_hall"
+   ]
+  },
+  {
+   "name": "fest.wade_seen",
+   "type": "flag",
+   "set_by": [
+    "pro_stair",
+    "q_main_sc_p_07"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "fl_flame.killed",
+   "type": "flag",
+   "set_by": [
+    "fl_flame_surrendered"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "fl_flame.refused",
+   "type": "flag",
+   "set_by": [
+    "fl_flame_surrendered"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "fl_grove.door",
+   "type": "flag",
+   "set_by": [
+    "ev_grove_blight"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "fl_grove.shards_city",
+   "type": "flag",
+   "set_by": [
+    "fl_grove_shards"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "fl_grove.shards_hidden",
+   "type": "flag",
+   "set_by": [
+    "fl_grove_shards"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "fl_grove.shards_sold",
+   "type": "flag",
+   "set_by": [
+    "fl_grove_shards"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "fl_guard.door",
+   "type": "flag",
+   "set_by": [
+    "fl_guard_door"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "fl_guard.fence_framed",
+   "type": "flag",
+   "set_by": [
+    "fl_guard_fence"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "fl_guard.fence_honest",
+   "type": "flag",
+   "set_by": [
+    "fl_guard_fence"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "fl_houses.door",
+   "type": "flag",
+   "set_by": [
+    "fl_houses_door"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "fl_houses.kept_own",
+   "type": "flag",
+   "set_by": [
+    "fl_houses_dark"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "fl_houses.spent_on_poor",
+   "type": "flag",
+   "set_by": [
+    "fl_houses_dark"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "fl_lampthieves.door",
+   "type": "flag",
+   "set_by": [
+    "fl_lampthieves_door"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "fl_scholars.door",
+   "type": "flag",
+   "set_by": [
+    "fl_scholars_door"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "fl_scholars.fragment_burned",
+   "type": "flag",
+   "set_by": [
+    "fl_scholars_fragment"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "fl_scholars.fragment_kept",
+   "type": "flag",
+   "set_by": [
+    "fl_scholars_fragment"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "fl_sea.sold_out",
+   "type": "flag",
+   "set_by": [
+    "fl_sea_wreck"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "fl_sea.truce",
+   "type": "flag",
+   "set_by": [
+    "fl_sea_wreck"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "fl_syndicate.door",
+   "type": "flag",
+   "set_by": [
+    "fl_syndicate_door"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "fl_verdant.door",
+   "type": "flag",
+   "set_by": [
+    "ev_veil_spring"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "fl_windborne.door",
+   "type": "flag",
+   "set_by": [
+    "ev_reach_rider"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "flame.earn.watch",
+   "type": "flag",
+   "set_by": [
+    "gate_flame_door"
+   ],
+   "read_by": [
+    "q_gate_flame"
+   ]
+  },
+  {
+   "name": "gate.flame.fine",
+   "type": "flag",
+   "set_by": [
+    "gate_flame_reckoning"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "gate.flame.forced",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_gate_flame_back",
+    "q_gate_flame_reckoning"
+   ]
+  },
+  {
+   "name": "gate.flame.heard",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_gate_flame_back",
+    "q_gate_flame_reckoning"
+   ]
+  },
+  {
+   "name": "gate.flame.paid",
+   "type": "flag",
+   "set_by": [
+    "gate_flame_pay"
+   ],
+   "read_by": [
+    "gate_flame_reckoning",
+    "q_gate_flame_back",
+    "q_gate_flame_reckoning"
+   ]
+  },
+  {
+   "name": "gate.flame.threatened",
+   "type": "flag",
+   "set_by": [
+    "gate_flame_pay"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "gate.reefborn.fine",
+   "type": "flag",
+   "set_by": [
+    "gate_reefborn_reckoning"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "gate.reefborn.forced",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_gate_reefborn_back",
+    "q_gate_reefborn_reckoning"
+   ]
+  },
+  {
+   "name": "gate.reefborn.heard",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_gate_reefborn_back",
+    "q_gate_reefborn_reckoning"
+   ]
+  },
+  {
+   "name": "gate.reefborn.paid",
+   "type": "flag",
+   "set_by": [
+    "gate_reefborn_pay"
+   ],
+   "read_by": [
+    "gate_reefborn_reckoning",
+    "q_gate_reefborn_back",
+    "q_gate_reefborn_reckoning"
+   ]
+  },
+  {
+   "name": "gate.reefborn.threatened",
+   "type": "flag",
+   "set_by": [
+    "gate_reefborn_pay"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "gate.vaults.fine",
+   "type": "flag",
+   "set_by": [
+    "gate_vaults_reckoning"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "gate.vaults.forced",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_gate_vaults_back",
+    "q_gate_vaults_reckoning"
+   ]
+  },
+  {
+   "name": "gate.vaults.heard",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_gate_vaults_back",
+    "q_gate_vaults_reckoning"
+   ]
+  },
+  {
+   "name": "gate.vaults.paid",
+   "type": "flag",
+   "set_by": [
+    "gate_vaults_pay"
+   ],
+   "read_by": [
+    "gate_vaults_reckoning",
+    "q_gate_vaults_back",
+    "q_gate_vaults_reckoning"
+   ]
+  },
+  {
+   "name": "gate.vaults.threatened",
+   "type": "flag",
+   "set_by": [
+    "gate_vaults_pay"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "gate.windborne.fine",
+   "type": "flag",
+   "set_by": [
+    "gate_windborne_reckoning"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "gate.windborne.forced",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_gate_windborne_back",
+    "q_gate_windborne_reckoning"
+   ]
+  },
+  {
+   "name": "gate.windborne.heard",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_gate_windborne_back",
+    "q_gate_windborne_reckoning"
+   ]
+  },
+  {
+   "name": "gate.windborne.paid",
+   "type": "flag",
+   "set_by": [
+    "gate_windborne_pay"
+   ],
+   "read_by": [
+    "gate_windborne_reckoning",
+    "q_gate_windborne_back",
+    "q_gate_windborne_reckoning"
+   ]
+  },
+  {
+   "name": "gate.windborne.threatened",
+   "type": "flag",
+   "set_by": [
+    "gate_windborne_pay"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "handler.broken",
+   "type": "flag",
+   "set_by": [
+    "a2_handler"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "handler.sister_taken",
+   "type": "flag",
+   "set_by": [
+    "a2_handler"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "handler.talked_down",
+   "type": "flag",
+   "set_by": [
+    "a2_handler"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "hoar_lantern_carried",
+   "type": "flag",
+   "set_by": [
+    "a1_frost_guide"
+   ],
+   "read_by": [
+    "a1_frost_bottom"
+   ]
+  },
+  {
+   "name": "hoar_lantern_delivered",
+   "type": "flag",
+   "set_by": [
+    "a1_frost_bottom"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "home.rabbit_folk_burrow.offered",
+   "type": "flag",
+   "set_by": [
+    "rf_home_earned",
+    "rf_home_good"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "home.rabbit_folk_burrow.owned",
+   "type": "flag",
+   "set_by": [
+    "rf_home_earned",
+    "rf_home_good"
+   ],
+   "read_by": [
+    "q_rf_home"
+   ]
+  },
+  {
+   "name": "house.ransom_paid",
+   "type": "flag",
+   "set_by": [
+    "a2_who_you_house"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "house.rescued",
+   "type": "flag",
+   "set_by": [
+    "a2_who_you_house"
+   ],
+   "read_by": [
+    "a2_katrina_rumor"
+   ]
+  },
+  {
+   "name": "house.traded_family",
+   "type": "flag",
+   "set_by": [
+    "a2_who_you_house"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "house.traded_lead",
+   "type": "flag",
+   "set_by": [
+    "a2_who_you_house"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "household.brin",
+   "type": "flag",
+   "set_by": [
+    "a1_door_brin"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "household.parent_saved",
+   "type": "flag",
+   "set_by": [
+    "a2_who_you_house"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "household.pell",
+   "type": "flag",
+   "set_by": [
+    "a1_door_pell"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "household.rook",
+   "type": "flag",
+   "set_by": [
+    "a1_door_rook"
+   ],
+   "read_by": [
+    "a2_trophy_fence"
+   ]
+  },
+  {
+   "name": "household.tasted_brin",
+   "type": "flag",
+   "set_by": [
+    "a1_door_brin"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "household.tasted_pell",
+   "type": "flag",
+   "set_by": [
+    "a1_door_pell"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "household.tasted_rook",
+   "type": "flag",
+   "set_by": [
+    "a1_door_rook"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "household.tasted_tovik",
+   "type": "flag",
+   "set_by": [
+    "a1_door_tovik"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "household.tovik",
+   "type": "flag",
+   "set_by": [
+    "a1_door_tovik"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "household.winter_seen",
+   "type": "flag",
+   "set_by": [
+    "a2_winter_brin",
+    "a2_winter_pell",
+    "a2_winter_rook",
+    "a2_winter_tovik"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "hunt.journal_open",
+   "type": "flag",
+   "set_by": [
+    "a3_six_faces"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "kaelin.shard_cut",
+   "type": "flag",
+   "set_by": [
+    "a3_kaelin_test"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "kaelin.shard_sold",
+   "type": "flag",
+   "set_by": [
+    "a3_kaelin_test"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "kaelin.shard_whole",
+   "type": "flag",
+   "set_by": [
+    "a3_kaelin_test"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "key.late",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_4_08"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "labyrinth.aqua.cleared",
+   "type": "flag",
+   "set_by": [
+    "q_lab_aqua"
+   ],
+   "read_by": [
+    "q_trial_aqua"
+   ]
+  },
+  {
+   "name": "labyrinth.aqua.echo",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_aqua"
+   ]
+  },
+  {
+   "name": "labyrinth.aqua.keeper",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_aqua"
+   ]
+  },
+  {
+   "name": "labyrinth.aqua.known",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_aqua"
+   ]
+  },
+  {
+   "name": "labyrinth.aqua.mercy_cleansed",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "a2_aqua_mercy_after"
+   ]
+  },
+  {
+   "name": "labyrinth.aqua.own_step",
+   "type": "flag",
+   "set_by": [
+    "q_own_aqua"
+   ],
+   "read_by": [
+    "q_own_aqua"
+   ]
+  },
+  {
+   "name": "labyrinth.aqua.trial",
+   "type": "flag",
+   "set_by": [
+    "kt_aqua_passed",
+    "q_trial_aqua"
+   ],
+   "read_by": [
+    "q_own_aqua",
+    "q_trial_aqua"
+   ]
+  },
+  {
+   "name": "labyrinth.aqua.trial_spoke",
+   "type": "flag",
+   "set_by": [
+    "kt_aqua_passed"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "labyrinth.aqua.walk",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_aqua"
+   ]
+  },
+  {
+   "name": "labyrinth.dawnlight.cleared",
+   "type": "flag",
+   "set_by": [
+    "q_lab_dawnlight"
+   ],
+   "read_by": [
+    "q_trial_dawnlight"
+   ]
+  },
+  {
+   "name": "labyrinth.dawnlight.echo",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_dawnlight"
+   ]
+  },
+  {
+   "name": "labyrinth.dawnlight.keeper",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_dawnlight"
+   ]
+  },
+  {
+   "name": "labyrinth.dawnlight.known",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_dawnlight"
+   ]
+  },
+  {
+   "name": "labyrinth.dawnlight.own_step",
+   "type": "flag",
+   "set_by": [
+    "q_own_dawnlight"
+   ],
+   "read_by": [
+    "q_own_dawnlight"
+   ]
+  },
+  {
+   "name": "labyrinth.dawnlight.trial",
+   "type": "flag",
+   "set_by": [
+    "kt_dawnlight_passed",
+    "q_trial_dawnlight"
+   ],
+   "read_by": [
+    "q_own_dawnlight",
+    "q_trial_dawnlight"
+   ]
+  },
+  {
+   "name": "labyrinth.dawnlight.trial_spoke",
+   "type": "flag",
+   "set_by": [
+    "kt_dawnlight_passed"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "labyrinth.dawnlight.walk",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_dawnlight"
+   ]
+  },
+  {
+   "name": "labyrinth.draw.cleared",
+   "type": "flag",
+   "set_by": [
+    "q_lab_draw"
+   ],
+   "read_by": [
+    "q_rf_reckoning",
+    "q_trial_draw"
+   ]
+  },
+  {
+   "name": "labyrinth.draw.echo",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_draw"
+   ]
+  },
+  {
+   "name": "labyrinth.draw.keeper",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_draw"
+   ]
+  },
+  {
+   "name": "labyrinth.draw.known",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_draw"
+   ]
+  },
+  {
+   "name": "labyrinth.draw.own_step",
+   "type": "flag",
+   "set_by": [
+    "q_own_draw"
+   ],
+   "read_by": [
+    "q_own_draw"
+   ]
+  },
+  {
+   "name": "labyrinth.draw.trial",
+   "type": "flag",
+   "set_by": [
+    "kt_draw_passed",
+    "q_trial_draw"
+   ],
+   "read_by": [
+    "q_own_draw",
+    "q_trial_draw"
+   ]
+  },
+  {
+   "name": "labyrinth.draw.trial_spoke",
+   "type": "flag",
+   "set_by": [
+    "kt_draw_passed"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "labyrinth.draw.walk",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_draw"
+   ]
+  },
+  {
+   "name": "labyrinth.hoarfrost.cleared",
+   "type": "flag",
+   "set_by": [
+    "q_lab_hoarfrost"
+   ],
+   "read_by": [
+    "q_trial_hoarfrost"
+   ]
+  },
+  {
+   "name": "labyrinth.hoarfrost.echo",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_hoarfrost"
+   ]
+  },
+  {
+   "name": "labyrinth.hoarfrost.keeper",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_hoarfrost"
+   ]
+  },
+  {
+   "name": "labyrinth.hoarfrost.known",
+   "type": "flag",
+   "set_by": [
+    "a1_named_brin",
+    "a1_named_none",
+    "a1_named_pell",
+    "a1_named_rook",
+    "a1_named_tovik",
+    "q_main_sc_1_09"
+   ],
+   "read_by": [
+    "q_lab_hoarfrost"
+   ]
+  },
+  {
+   "name": "labyrinth.hoarfrost.own_step",
+   "type": "flag",
+   "set_by": [
+    "q_own_hoarfrost"
+   ],
+   "read_by": [
+    "q_own_hoarfrost"
+   ]
+  },
+  {
+   "name": "labyrinth.hoarfrost.trial",
+   "type": "flag",
+   "set_by": [
+    "kt_hoarfrost_passed",
+    "q_trial_hoarfrost"
+   ],
+   "read_by": [
+    "q_own_hoarfrost",
+    "q_trial_hoarfrost"
+   ]
+  },
+  {
+   "name": "labyrinth.hoarfrost.trial_spoke",
+   "type": "flag",
+   "set_by": [
+    "kt_hoarfrost_passed"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "labyrinth.hoarfrost.walk",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_hoarfrost"
+   ]
+  },
+  {
+   "name": "labyrinth.pyre.cleared",
+   "type": "flag",
+   "set_by": [
+    "q_lab_pyre"
+   ],
+   "read_by": [
+    "a1_chandler_lamps",
+    "q_trial_pyre"
+   ]
+  },
+  {
+   "name": "labyrinth.pyre.echo",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_pyre"
+   ]
+  },
+  {
+   "name": "labyrinth.pyre.keeper",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_pyre"
+   ]
+  },
+  {
+   "name": "labyrinth.pyre.known",
+   "type": "flag",
+   "set_by": [
+    "a1_awaken",
+    "q_main_sc_1_06"
+   ],
+   "read_by": [
+    "q_lab_pyre"
+   ]
+  },
+  {
+   "name": "labyrinth.pyre.own_step",
+   "type": "flag",
+   "set_by": [
+    "q_own_pyre"
+   ],
+   "read_by": [
+    "q_own_pyre"
+   ]
+  },
+  {
+   "name": "labyrinth.pyre.trial",
+   "type": "flag",
+   "set_by": [
+    "kt_pyre_passed",
+    "q_trial_pyre"
+   ],
+   "read_by": [
+    "q_own_pyre",
+    "q_trial_pyre"
+   ]
+  },
+  {
+   "name": "labyrinth.pyre.trial_spoke",
+   "type": "flag",
+   "set_by": [
+    "kt_pyre_passed"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "labyrinth.pyre.walk",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_pyre"
+   ]
+  },
+  {
+   "name": "labyrinth.thrum.cleared",
+   "type": "flag",
+   "set_by": [
+    "q_lab_thrum"
+   ],
+   "read_by": [
+    "q_trial_thrum"
+   ]
+  },
+  {
+   "name": "labyrinth.thrum.echo",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_thrum"
+   ]
+  },
+  {
+   "name": "labyrinth.thrum.keeper",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_thrum"
+   ]
+  },
+  {
+   "name": "labyrinth.thrum.known",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_thrum"
+   ]
+  },
+  {
+   "name": "labyrinth.thrum.own_step",
+   "type": "flag",
+   "set_by": [
+    "q_own_thrum"
+   ],
+   "read_by": [
+    "q_own_thrum"
+   ]
+  },
+  {
+   "name": "labyrinth.thrum.trial",
+   "type": "flag",
+   "set_by": [
+    "kt_thrum_passed",
+    "q_trial_thrum"
+   ],
+   "read_by": [
+    "q_own_thrum",
+    "q_trial_thrum"
+   ]
+  },
+  {
+   "name": "labyrinth.thrum.trial_spoke",
+   "type": "flag",
+   "set_by": [
+    "kt_thrum_passed"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "labyrinth.thrum.walk",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_thrum"
+   ]
+  },
+  {
+   "name": "labyrinth.volt.alone",
+   "type": "flag",
+   "set_by": [
+    "a2_volt_rhen_door"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "labyrinth.volt.cleared",
+   "type": "flag",
+   "set_by": [
+    "q_lab_volt"
+   ],
+   "read_by": [
+    "q_trial_volt"
+   ]
+  },
+  {
+   "name": "labyrinth.volt.echo",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_volt"
+   ]
+  },
+  {
+   "name": "labyrinth.volt.keeper",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_volt"
+   ]
+  },
+  {
+   "name": "labyrinth.volt.known",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_volt"
+   ]
+  },
+  {
+   "name": "labyrinth.volt.own_step",
+   "type": "flag",
+   "set_by": [
+    "q_own_volt"
+   ],
+   "read_by": [
+    "q_own_volt"
+   ]
+  },
+  {
+   "name": "labyrinth.volt.trial",
+   "type": "flag",
+   "set_by": [
+    "kt_volt_passed",
+    "q_trial_volt"
+   ],
+   "read_by": [
+    "q_own_volt",
+    "q_trial_volt"
+   ]
+  },
+  {
+   "name": "labyrinth.volt.trial_spoke",
+   "type": "flag",
+   "set_by": [
+    "kt_volt_passed"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "labyrinth.volt.walk",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_lab_volt"
+   ]
+  },
+  {
+   "name": "labyrinth.volt.with_rhen",
+   "type": "flag",
+   "set_by": [
+    "a2_volt_rhen_door"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "lirael.grove_burned_inside",
+   "type": "flag",
+   "set_by": [
+    "a3_lirael_test"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "lirael.wound_burned",
+   "type": "flag",
+   "set_by": [
+    "a3_lirael_test"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "lirael.wound_healed",
+   "type": "flag",
+   "set_by": [
+    "a3_lirael_test"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "lore.charter_half",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "a3_warrenkin"
+   ]
+  },
+  {
+   "name": "lore.first_king",
+   "type": "flag",
+   "set_by": [
+    "a3_first_king_scrap",
+    "q_main_sc_3_09"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "origin.goal_parents",
+   "type": "flag",
+   "set_by": [
+    "pro_origin_family"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "origin.goal_shelter",
+   "type": "flag",
+   "set_by": [
+    "pro_origin_escaped"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "origin.goal_stair",
+   "type": "flag",
+   "set_by": [
+    "pro_origin_orphan"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "origin.tally_marked",
+   "type": "flag",
+   "set_by": [
+    "pro_origin_escaped"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "overtime",
+   "type": "flag",
+   "set_by": [
+    "a4_overtime"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "power.aqua",
+   "type": "flag",
+   "set_by": [
+    "q_lab_aqua"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "power.dawnlight",
+   "type": "flag",
+   "set_by": [
+    "q_lab_dawnlight"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "power.draw",
+   "type": "flag",
+   "set_by": [
+    "q_lab_draw"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "power.hoarfrost",
+   "type": "flag",
+   "set_by": [
+    "q_lab_hoarfrost"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "power.pyre",
+   "type": "flag",
+   "set_by": [
+    "q_lab_pyre"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "power.thrum",
+   "type": "flag",
+   "set_by": [
+    "q_lab_thrum"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "power.volt",
+   "type": "flag",
+   "set_by": [
+    "q_lab_volt"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.faction_grove_wardens.done",
+   "type": "flag",
+   "set_by": [
+    "q_faction_grove_wardens"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.faction_grove_wardens.door",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_grove_wardens"
+   ]
+  },
+  {
+   "name": "quest.faction_grove_wardens.errand",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_grove_wardens"
+   ]
+  },
+  {
+   "name": "quest.faction_grove_wardens.oath",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_grove_wardens"
+   ]
+  },
+  {
+   "name": "quest.faction_grove_wardens.test",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_grove_wardens"
+   ]
+  },
+  {
+   "name": "quest.faction_grove_wardens.turn",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_grove_wardens"
+   ]
+  },
+  {
+   "name": "quest.faction_guard.done",
+   "type": "flag",
+   "set_by": [
+    "q_faction_guard"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.faction_guard.door",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_guard"
+   ]
+  },
+  {
+   "name": "quest.faction_guard.errand",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_guard"
+   ]
+  },
+  {
+   "name": "quest.faction_guard.oath",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_guard"
+   ]
+  },
+  {
+   "name": "quest.faction_guard.test",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_guard"
+   ]
+  },
+  {
+   "name": "quest.faction_guard.turn",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_guard"
+   ]
+  },
+  {
+   "name": "quest.faction_houses.done",
+   "type": "flag",
+   "set_by": [
+    "q_faction_houses"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.faction_houses.door",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_houses"
+   ]
+  },
+  {
+   "name": "quest.faction_houses.errand",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_houses"
+   ]
+  },
+  {
+   "name": "quest.faction_houses.oath",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_houses"
+   ]
+  },
+  {
+   "name": "quest.faction_houses.test",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_houses"
+   ]
+  },
+  {
+   "name": "quest.faction_houses.turn",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_houses"
+   ]
+  },
+  {
+   "name": "quest.faction_scholars.done",
+   "type": "flag",
+   "set_by": [
+    "q_faction_scholars"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.faction_scholars.door",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_scholars"
+   ]
+  },
+  {
+   "name": "quest.faction_scholars.errand",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_scholars"
+   ]
+  },
+  {
+   "name": "quest.faction_scholars.oath",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_scholars"
+   ]
+  },
+  {
+   "name": "quest.faction_scholars.test",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_scholars"
+   ]
+  },
+  {
+   "name": "quest.faction_scholars.turn",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_scholars"
+   ]
+  },
+  {
+   "name": "quest.faction_sea_groups.done",
+   "type": "flag",
+   "set_by": [
+    "q_faction_sea_groups"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.faction_sea_groups.door",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_sea_groups"
+   ]
+  },
+  {
+   "name": "quest.faction_sea_groups.errand",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_sea_groups"
+   ]
+  },
+  {
+   "name": "quest.faction_sea_groups.oath",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_sea_groups"
+   ]
+  },
+  {
+   "name": "quest.faction_sea_groups.test",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_sea_groups"
+   ]
+  },
+  {
+   "name": "quest.faction_sea_groups.turn",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_sea_groups"
+   ]
+  },
+  {
+   "name": "quest.faction_syndicates.done",
+   "type": "flag",
+   "set_by": [
+    "q_faction_syndicates"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.faction_syndicates.door",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_syndicates"
+   ]
+  },
+  {
+   "name": "quest.faction_syndicates.errand",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_syndicates"
+   ]
+  },
+  {
+   "name": "quest.faction_syndicates.oath",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_syndicates"
+   ]
+  },
+  {
+   "name": "quest.faction_syndicates.test",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_syndicates"
+   ]
+  },
+  {
+   "name": "quest.faction_syndicates.turn",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_syndicates"
+   ]
+  },
+  {
+   "name": "quest.faction_veiled_flame.done",
+   "type": "flag",
+   "set_by": [
+    "q_faction_veiled_flame"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.faction_veiled_flame.door",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_veiled_flame"
+   ]
+  },
+  {
+   "name": "quest.faction_veiled_flame.errand",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_veiled_flame"
+   ]
+  },
+  {
+   "name": "quest.faction_veiled_flame.oath",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_veiled_flame"
+   ]
+  },
+  {
+   "name": "quest.faction_veiled_flame.test",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_veiled_flame"
+   ]
+  },
+  {
+   "name": "quest.faction_veiled_flame.turn",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_veiled_flame"
+   ]
+  },
+  {
+   "name": "quest.faction_verdant_kin.done",
+   "type": "flag",
+   "set_by": [
+    "q_faction_verdant_kin"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.faction_verdant_kin.door",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_verdant_kin"
+   ]
+  },
+  {
+   "name": "quest.faction_verdant_kin.errand",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_verdant_kin"
+   ]
+  },
+  {
+   "name": "quest.faction_verdant_kin.oath",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_verdant_kin"
+   ]
+  },
+  {
+   "name": "quest.faction_verdant_kin.test",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_verdant_kin"
+   ]
+  },
+  {
+   "name": "quest.faction_verdant_kin.turn",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_verdant_kin"
+   ]
+  },
+  {
+   "name": "quest.faction_windborne.done",
+   "type": "flag",
+   "set_by": [
+    "q_faction_windborne"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.faction_windborne.door",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_windborne"
+   ]
+  },
+  {
+   "name": "quest.faction_windborne.errand",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_windborne"
+   ]
+  },
+  {
+   "name": "quest.faction_windborne.oath",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_windborne"
+   ]
+  },
+  {
+   "name": "quest.faction_windborne.test",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_windborne"
+   ]
+  },
+  {
+   "name": "quest.faction_windborne.turn",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_faction_windborne"
+   ]
+  },
+  {
+   "name": "quest.gate_flame.done",
+   "type": "flag",
+   "set_by": [
+    "q_gate_flame"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.gate_flame_back.done",
+   "type": "flag",
+   "set_by": [
+    "q_gate_flame_back"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.gate_flame_reckoning.done",
+   "type": "flag",
+   "set_by": [
+    "q_gate_flame_reckoning"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.gate_reefborn.done",
+   "type": "flag",
+   "set_by": [
+    "q_gate_reefborn"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.gate_reefborn_back.done",
+   "type": "flag",
+   "set_by": [
+    "q_gate_reefborn_back"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.gate_reefborn_reckoning.done",
+   "type": "flag",
+   "set_by": [
+    "q_gate_reefborn_reckoning"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.gate_vaults.done",
+   "type": "flag",
+   "set_by": [
+    "q_gate_vaults"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.gate_vaults_back.done",
+   "type": "flag",
+   "set_by": [
+    "q_gate_vaults_back"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.gate_vaults_reckoning.done",
+   "type": "flag",
+   "set_by": [
+    "q_gate_vaults_reckoning"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.gate_windborne.done",
+   "type": "flag",
+   "set_by": [
+    "q_gate_windborne"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.gate_windborne_back.done",
+   "type": "flag",
+   "set_by": [
+    "q_gate_windborne_back"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.gate_windborne_reckoning.done",
+   "type": "flag",
+   "set_by": [
+    "q_gate_windborne_reckoning"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.hunt_almoner.done",
+   "type": "flag",
+   "set_by": [
+    "q_hunt_almoner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.hunt_chandler.done",
+   "type": "flag",
+   "set_by": [
+    "q_hunt_chandler"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.hunt_mender.done",
+   "type": "flag",
+   "set_by": [
+    "q_hunt_mender"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.hunt_reader.done",
+   "type": "flag",
+   "set_by": [
+    "q_hunt_reader"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.hunt_shepherd.done",
+   "type": "flag",
+   "set_by": [
+    "q_hunt_shepherd"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.hunt_vestal.done",
+   "type": "flag",
+   "set_by": [
+    "q_hunt_vestal"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_1_01.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_1_01"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_1_02.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_1_02"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_1_03.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_1_03"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_1_04.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_1_04"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_1_05.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_1_05"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_1_05.job_paid",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_main_sc_1_05"
+   ]
+  },
+  {
+   "name": "quest.main_sc_1_06.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_1_06"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_1_08.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_1_08"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_1_09.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_1_09"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_1_11.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_1_11"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_1_12.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_1_12"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_2_01.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_2_01"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_2_02.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_2_02"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_2_06.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_2_06"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_2_07.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_2_07"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_2_08.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_2_08"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_2_09.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_2_09"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_2_10.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_2_10"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_2_11.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_2_11"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_2_12.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_2_12"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_2_13.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_2_13"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_2_14.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_2_14"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_3_01.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_3_01"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_3_02.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_3_02"
+   ],
+   "read_by": [
+    "q_main_sc_3_02"
+   ]
+  },
+  {
+   "name": "quest.main_sc_3_03.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_3_03"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_3_04.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_3_04"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_3_05.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_3_05"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_3_06.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_3_06"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_3_09.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_3_09"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_3_10.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_3_10"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_3_11.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_3_11"
+   ],
+   "read_by": [
+    "q_main_sc_3_11"
+   ]
+  },
+  {
+   "name": "quest.main_sc_3_12.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_3_12"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_3_13.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_3_13"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_4_01.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_4_01"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_4_02.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_4_02"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_4_03.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_4_03"
+   ],
+   "read_by": [
+    "q_main_sc_4_03"
+   ]
+  },
+  {
+   "name": "quest.main_sc_4_04.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_4_04"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_4_05.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_4_05"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_4_06.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_4_06"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_4_07.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_4_07"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_4_08.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_4_08"
+   ],
+   "read_by": [
+    "q_main_sc_4_08"
+   ]
+  },
+  {
+   "name": "quest.main_sc_5_02.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_5_02"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_5_03.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_5_03"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_5_04.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_5_04"
+   ],
+   "read_by": [
+    "q_main_sc_5_04"
+   ]
+  },
+  {
+   "name": "quest.main_sc_5_05.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_5_05"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_p_01.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_p_01"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_p_02.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_p_02"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_p_03.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_p_03"
+   ],
+   "read_by": [
+    "q_main_sc_p_03"
+   ]
+  },
+  {
+   "name": "quest.main_sc_p_04.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_p_04"
+   ],
+   "read_by": [
+    "q_main_sc_p_04"
+   ]
+  },
+  {
+   "name": "quest.main_sc_p_05.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_p_05"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_p_06.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_p_06"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.main_sc_p_07.done",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_p_07"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.region_crowns.done",
+   "type": "flag",
+   "set_by": [
+    "q_region_crowns"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.region_groves.done",
+   "type": "flag",
+   "set_by": [
+    "q_region_groves"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.region_ice.done",
+   "type": "flag",
+   "set_by": [
+    "q_region_ice"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.region_reach.done",
+   "type": "flag",
+   "set_by": [
+    "q_region_reach"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.region_rf.done",
+   "type": "flag",
+   "set_by": [
+    "q_region_rf"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.region_sea.done",
+   "type": "flag",
+   "set_by": [
+    "q_region_sea"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.region_veil.done",
+   "type": "flag",
+   "set_by": [
+    "q_region_veil"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.rf_carry.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_rf_earn"
+   ]
+  },
+  {
+   "name": "quest.rf_earn.done",
+   "type": "flag",
+   "set_by": [
+    "q_rf_earn"
+   ],
+   "read_by": [
+    "q_rf_home"
+   ]
+  },
+  {
+   "name": "quest.rf_home.done",
+   "type": "flag",
+   "set_by": [
+    "q_rf_home"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.rf_reckoning.done",
+   "type": "flag",
+   "set_by": [
+    "q_rf_reckoning"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.rf_smuggle.done",
+   "type": "flag",
+   "set_by": [
+    "q_rf_smuggle"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.rf_sneak.done",
+   "type": "flag",
+   "set_by": [
+    "q_rf_sneak"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.rq_crowns_2.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_region_crowns"
+   ]
+  },
+  {
+   "name": "quest.rq_crowns_3.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_region_crowns"
+   ]
+  },
+  {
+   "name": "quest.rq_crowns_4.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_region_crowns"
+   ]
+  },
+  {
+   "name": "quest.rq_crowns_5.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_region_crowns"
+   ]
+  },
+  {
+   "name": "quest.rq_crowns_kids.done",
+   "type": "flag",
+   "set_by": [
+    "q_rq_crowns_kids"
+   ],
+   "read_by": [
+    "q_rq_crowns_kids"
+   ]
+  },
+  {
+   "name": "quest.rq_crowns_quarry.done",
+   "type": "flag",
+   "set_by": [
+    "q_rq_crowns_quarry"
+   ],
+   "read_by": [
+    "q_rq_crowns_quarry"
+   ]
+  },
+  {
+   "name": "quest.rq_groves_2.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_region_groves"
+   ]
+  },
+  {
+   "name": "quest.rq_groves_3.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_region_groves"
+   ]
+  },
+  {
+   "name": "quest.rq_groves_4.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_region_groves"
+   ]
+  },
+  {
+   "name": "quest.rq_groves_5.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_region_groves"
+   ]
+  },
+  {
+   "name": "quest.rq_groves_blight.done",
+   "type": "flag",
+   "set_by": [
+    "q_rq_groves_blight"
+   ],
+   "read_by": [
+    "q_rq_groves_blight"
+   ]
+  },
+  {
+   "name": "quest.rq_groves_lost.done",
+   "type": "flag",
+   "set_by": [
+    "q_rq_groves_lost"
+   ],
+   "read_by": [
+    "q_rq_groves_lost"
+   ]
+  },
+  {
+   "name": "quest.rq_ice_2.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_region_ice"
+   ]
+  },
+  {
+   "name": "quest.rq_ice_3.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_region_ice"
+   ]
+  },
+  {
+   "name": "quest.rq_ice_4.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_region_ice"
+   ]
+  },
+  {
+   "name": "quest.rq_ice_springs.done",
+   "type": "flag",
+   "set_by": [
+    "q_rq_ice_springs"
+   ],
+   "read_by": [
+    "q_rq_ice_springs"
+   ]
+  },
+  {
+   "name": "quest.rq_ice_statue.done",
+   "type": "flag",
+   "set_by": [
+    "q_rq_ice_statue"
+   ],
+   "read_by": [
+    "q_rq_ice_statue"
+   ]
+  },
+  {
+   "name": "quest.rq_peaks_anchor.done",
+   "type": "flag",
+   "set_by": [
+    "q_rq_peaks_anchor"
+   ],
+   "read_by": [
+    "q_rf_earn",
+    "q_rq_peaks_anchor"
+   ]
+  },
+  {
+   "name": "quest.rq_peaks_runner.done",
+   "type": "flag",
+   "set_by": [
+    "q_rq_peaks_runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.rq_reach_2.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_region_reach"
+   ]
+  },
+  {
+   "name": "quest.rq_reach_3.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_region_reach"
+   ]
+  },
+  {
+   "name": "quest.rq_reach_4.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_region_reach"
+   ]
+  },
+  {
+   "name": "quest.rq_reach_5.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_region_reach"
+   ]
+  },
+  {
+   "name": "quest.rq_reach_6.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_region_reach"
+   ]
+  },
+  {
+   "name": "quest.rq_reach_birds.done",
+   "type": "flag",
+   "set_by": [
+    "q_rq_reach_birds"
+   ],
+   "read_by": [
+    "q_rq_reach_birds"
+   ]
+  },
+  {
+   "name": "quest.rq_reach_deserter.done",
+   "type": "flag",
+   "set_by": [
+    "q_rq_reach_deserter"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.rq_rf_10.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_region_rf"
+   ]
+  },
+  {
+   "name": "quest.rq_rf_11.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_region_rf"
+   ]
+  },
+  {
+   "name": "quest.rq_rf_2.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_region_rf"
+   ]
+  },
+  {
+   "name": "quest.rq_rf_4.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_region_rf"
+   ]
+  },
+  {
+   "name": "quest.rq_rf_5.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_region_rf"
+   ]
+  },
+  {
+   "name": "quest.rq_rf_6.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_region_rf"
+   ]
+  },
+  {
+   "name": "quest.rq_rf_8.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_region_rf",
+    "q_rf_home"
+   ]
+  },
+  {
+   "name": "quest.rq_rf_9.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_region_rf"
+   ]
+  },
+  {
+   "name": "quest.rq_sea_2.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_region_sea"
+   ]
+  },
+  {
+   "name": "quest.rq_sea_3.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_region_sea"
+   ]
+  },
+  {
+   "name": "quest.rq_sea_4.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "gate_reefborn_door"
+   ]
+  },
+  {
+   "name": "quest.rq_sea_5.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_region_sea"
+   ]
+  },
+  {
+   "name": "quest.rq_sea_koi.done",
+   "type": "flag",
+   "set_by": [
+    "q_rq_sea_koi"
+   ],
+   "read_by": [
+    "q_rq_sea_koi"
+   ]
+  },
+  {
+   "name": "quest.rq_sea_whale.done",
+   "type": "flag",
+   "set_by": [
+    "q_rq_sea_whale"
+   ],
+   "read_by": [
+    "q_rq_sea_whale"
+   ]
+  },
+  {
+   "name": "quest.rq_veil_2.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_region_veil"
+   ]
+  },
+  {
+   "name": "quest.rq_veil_3.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_region_veil"
+   ]
+  },
+  {
+   "name": "quest.rq_veil_4.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_region_veil"
+   ]
+  },
+  {
+   "name": "quest.rq_veil_5.done",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_region_veil"
+   ]
+  },
+  {
+   "name": "quest.rq_veil_seed.done",
+   "type": "flag",
+   "set_by": [
+    "q_rq_veil_seed"
+   ],
+   "read_by": [
+    "q_rq_veil_seed"
+   ]
+  },
+  {
+   "name": "quest.rq_veil_stone.done",
+   "type": "flag",
+   "set_by": [
+    "q_rq_veil_stone"
+   ],
+   "read_by": [
+    "q_rq_veil_stone"
+   ]
+  },
+  {
+   "name": "quest.sq_crown_credit.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_crown_credit"
+   ]
+  },
+  {
+   "name": "quest.sq_crown_credit.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_crown_credit"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.sq_crown_credit.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_crown_credit"
+   ]
+  },
+  {
+   "name": "quest.sq_crown_garden.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_crown_garden"
+   ]
+  },
+  {
+   "name": "quest.sq_crown_garden.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_crown_garden"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.sq_crown_garden.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_crown_garden"
+   ]
+  },
+  {
+   "name": "quest.sq_crown_son.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_crown_son"
+   ]
+  },
+  {
+   "name": "quest.sq_crown_son.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_crown_son"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.sq_crown_son.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_crown_son"
+   ]
+  },
+  {
+   "name": "quest.sq_dust_fence.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_dust_fence"
+   ]
+  },
+  {
+   "name": "quest.sq_dust_fence.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_dust_fence"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.sq_dust_fence.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_dust_fence"
+   ]
+  },
+  {
+   "name": "quest.sq_dust_lamps.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_dust_lamps"
+   ]
+  },
+  {
+   "name": "quest.sq_dust_lamps.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_dust_lamps"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.sq_dust_lamps.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_dust_lamps"
+   ]
+  },
+  {
+   "name": "quest.sq_dust_stair.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_dust_stair"
+   ]
+  },
+  {
+   "name": "quest.sq_dust_stair.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_dust_stair"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.sq_dust_stair.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_dust_stair"
+   ]
+  },
+  {
+   "name": "quest.sq_ink_copyist.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_ink_copyist"
+   ]
+  },
+  {
+   "name": "quest.sq_ink_copyist.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_ink_copyist"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.sq_ink_copyist.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_ink_copyist"
+   ]
+  },
+  {
+   "name": "quest.sq_ink_pages.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_ink_pages"
+   ]
+  },
+  {
+   "name": "quest.sq_ink_pages.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_ink_pages"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.sq_ink_pages.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_ink_pages"
+   ]
+  },
+  {
+   "name": "quest.sq_ink_reading.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_ink_reading"
+   ]
+  },
+  {
+   "name": "quest.sq_ink_reading.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_ink_reading"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.sq_ink_reading.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_ink_reading"
+   ]
+  },
+  {
+   "name": "quest.sq_lumen_arcade.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_lumen_arcade"
+   ]
+  },
+  {
+   "name": "quest.sq_lumen_arcade.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_lumen_arcade"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.sq_lumen_arcade.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_lumen_arcade"
+   ]
+  },
+  {
+   "name": "quest.sq_lumen_halo.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_lumen_halo"
+   ]
+  },
+  {
+   "name": "quest.sq_lumen_halo.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_lumen_halo"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.sq_lumen_halo.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_lumen_halo"
+   ]
+  },
+  {
+   "name": "quest.sq_lumen_hours.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_lumen_hours"
+   ]
+  },
+  {
+   "name": "quest.sq_lumen_hours.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_lumen_hours"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.sq_lumen_hours.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_lumen_hours"
+   ]
+  },
+  {
+   "name": "quest.sq_spine_bell.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_spine_bell"
+   ]
+  },
+  {
+   "name": "quest.sq_spine_bell.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_spine_bell"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.sq_spine_bell.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_spine_bell"
+   ]
+  },
+  {
+   "name": "quest.sq_spine_kit.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_spine_kit"
+   ]
+  },
+  {
+   "name": "quest.sq_spine_kit.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_spine_kit"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.sq_spine_kit.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_spine_kit"
+   ]
+  },
+  {
+   "name": "quest.sq_spine_names.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_spine_names"
+   ]
+  },
+  {
+   "name": "quest.sq_spine_names.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_spine_names"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.sq_spine_names.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_spine_names"
+   ]
+  },
+  {
+   "name": "quest.sq_vein_gate.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_vein_gate"
+   ]
+  },
+  {
+   "name": "quest.sq_vein_gate.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_vein_gate"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.sq_vein_gate.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_vein_gate"
+   ]
+  },
+  {
+   "name": "quest.sq_vein_shift.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_vein_shift"
+   ]
+  },
+  {
+   "name": "quest.sq_vein_shift.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_vein_shift"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.sq_vein_shift.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_vein_shift"
+   ]
+  },
+  {
+   "name": "quest.sq_vein_whistle.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_vein_whistle"
+   ]
+  },
+  {
+   "name": "quest.sq_vein_whistle.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_vein_whistle"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.sq_vein_whistle.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_vein_whistle"
+   ]
+  },
+  {
+   "name": "quest.sq_warren_bread.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_warren_bread"
+   ]
+  },
+  {
+   "name": "quest.sq_warren_bread.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_warren_bread"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.sq_warren_bread.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_warren_bread"
+   ]
+  },
+  {
+   "name": "quest.sq_warren_shelter.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_warren_shelter"
+   ]
+  },
+  {
+   "name": "quest.sq_warren_shelter.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_warren_shelter"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.sq_warren_shelter.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_warren_shelter"
+   ]
+  },
+  {
+   "name": "quest.sq_warren_walls.do",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_warren_walls"
+   ]
+  },
+  {
+   "name": "quest.sq_warren_walls.done",
+   "type": "flag",
+   "set_by": [
+    "q_sq_warren_walls"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "quest.sq_warren_walls.finish",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_sq_warren_walls"
+   ]
+  },
+  {
+   "name": "record.awakening.kept",
+   "type": "flag",
+   "set_by": [
+    "a1_awaken"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "record.awakening.told",
+   "type": "flag",
+   "set_by": [
+    "a1_awaken"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "record.met.ysolde_varn",
+   "type": "flag",
+   "set_by": [
+    "a1_varn_hall"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "record.varn.asked_source",
+   "type": "flag",
+   "set_by": [
+    "a1_varn_hall"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "reef.earn.dive",
+   "type": "flag",
+   "set_by": [
+    "gate_reefborn_door"
+   ],
+   "read_by": [
+    "q_gate_reefborn"
+   ]
+  },
+  {
+   "name": "rf.earn.carry",
+   "type": "flag",
+   "set_by": [
+    "rf_earn"
+   ],
+   "read_by": [
+    "q_rf_earn"
+   ]
+  },
+  {
+   "name": "rf.earn.song",
+   "type": "flag",
+   "set_by": [
+    "rf_earn"
+   ],
+   "read_by": [
+    "q_rf_earn"
+   ]
+  },
+  {
+   "name": "rf.earn.sponsor",
+   "type": "flag",
+   "set_by": [
+    "rf_earn"
+   ],
+   "read_by": [
+    "q_rf_earn"
+   ]
+  },
+  {
+   "name": "rf.prologue_child",
+   "type": "flag",
+   "set_by": [
+    "pro_hooded",
+    "q_main_sc_p_05"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "rf.prologue_followed",
+   "type": "flag",
+   "set_by": [
+    "pro_hooded"
+   ],
+   "read_by": [
+    "a2_listening_well"
+   ]
+  },
+  {
+   "name": "rf.reckoning.fight",
+   "type": "flag",
+   "set_by": [
+    "rf_reckoning"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "rf.reckoning.ran",
+   "type": "flag",
+   "set_by": [
+    "rf_reckoning"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "rf.sentence.tunnels",
+   "type": "flag",
+   "set_by": [
+    "rf_reckoning"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "rf.smuggler.paid",
+   "type": "flag",
+   "set_by": [
+    "rf_smuggler"
+   ],
+   "read_by": [
+    "q_rf_reckoning",
+    "q_rf_smuggle",
+    "rf_reckoning"
+   ]
+  },
+  {
+   "name": "rf.smuggler.threatened",
+   "type": "flag",
+   "set_by": [
+    "rf_smuggler"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "rf.sneak.seen",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "q_rf_reckoning"
+   ]
+  },
+  {
+   "name": "rf.state",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_2_09"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "rf.warrenkin",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_3_06"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "rhen.herd_credit",
+   "type": "flag",
+   "set_by": [
+    "a2_rhen_test"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "rhen.herd_shared",
+   "type": "flag",
+   "set_by": [
+    "a2_rhen_test"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "rhen.herd_taken",
+   "type": "flag",
+   "set_by": [
+    "a2_rhen_test"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "road.gift1.iron",
+   "type": "flag",
+   "set_by": [
+    "a1_choke2_moment"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "road.gift1.lantern",
+   "type": "flag",
+   "set_by": [
+    "a1_choke2_moment"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "road.gift2.iron",
+   "type": "flag",
+   "set_by": [
+    "a2_handler"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "road.gift2.lantern",
+   "type": "flag",
+   "set_by": [
+    "a2_handler"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "road.gift3.iron",
+   "type": "flag",
+   "set_by": [
+    "a2_choke3_moment"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "road.gift3.lantern",
+   "type": "flag",
+   "set_by": [
+    "a2_choke3_moment"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "rq.crowns.on",
+   "type": "flag",
+   "set_by": [
+    "rq_crowns_1"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "rq.groves.on",
+   "type": "flag",
+   "set_by": [
+    "rq_groves_1"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "rq.ice.5",
+   "type": "flag",
+   "set_by": [
+    "rq_ice_5"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "rq.ice.on",
+   "type": "flag",
+   "set_by": [
+    "rq_ice_1"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "rq.reach.on",
+   "type": "flag",
+   "set_by": [
+    "rq_reach_1"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "rq.sea.4",
+   "type": "flag",
+   "set_by": [
+    "rq_sea_4"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "rq.sea.on",
+   "type": "flag",
+   "set_by": [
+    "rq_sea_1"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "rq.veil.on",
+   "type": "flag",
+   "set_by": [
+    "rq_veil_1"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "saiya.monastery_early",
+   "type": "flag",
+   "set_by": [
+    "a3_saiya_clock"
+   ],
+   "read_by": [
+    "a5_tomb_rite"
+   ]
+  },
+  {
+   "name": "saiya.monastery_looted",
+   "type": "flag",
+   "set_by": [
+    "a3_saiya_clock"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "saiya.monastery_sold",
+   "type": "flag",
+   "set_by": [
+    "a3_saiya_clock"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "saiya.remiris_taken",
+   "type": "flag",
+   "set_by": [
+    "a5_tomb_rite"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "scale.locked",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_4_05"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "shepherd.clue_favor",
+   "type": "flag",
+   "set_by": [
+    "a2_trophy_fence"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "shepherd.clue_paid",
+   "type": "flag",
+   "set_by": [
+    "a2_trophy_fence"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "shepherd.clue_threat",
+   "type": "flag",
+   "set_by": [
+    "a2_trophy_fence"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "skill.haggle",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "rf_smuggler"
+   ]
+  },
+  {
+   "name": "sq.crown_credit.on",
+   "type": "flag",
+   "set_by": [
+    "sq_crown_credit"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "sq.crown_credit.solari",
+   "type": "flag",
+   "set_by": [
+    "sq_crown_credit"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "sq.crown_credit.thalor",
+   "type": "flag",
+   "set_by": [
+    "sq_crown_credit"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "sq.crown_credit.veyra",
+   "type": "flag",
+   "set_by": [
+    "sq_crown_credit"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "sq.crown_garden.on",
+   "type": "flag",
+   "set_by": [
+    "sq_crown_garden"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "sq.crown_son.on",
+   "type": "flag",
+   "set_by": [
+    "sq_crown_son"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "sq.crown_son.read",
+   "type": "flag",
+   "set_by": [
+    "sq_crown_son"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "sq.dust_fence.on",
+   "type": "flag",
+   "set_by": [
+    "sq_dust_fence"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "sq.dust_lamps.gave",
+   "type": "flag",
+   "set_by": [
+    "sq_dust_lamps"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "sq.dust_lamps.kept",
+   "type": "flag",
+   "set_by": [
+    "sq_dust_lamps"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "sq.dust_lamps.on",
+   "type": "flag",
+   "set_by": [
+    "sq_dust_lamps"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "sq.dust_stair.known",
+   "type": "flag",
+   "set_by": [
+    "sq_dust_stair"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "sq.ink_copyist.on",
+   "type": "flag",
+   "set_by": [
+    "sq_ink_copyist"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "sq.ink_pages.on",
+   "type": "flag",
+   "set_by": [
+    "sq_ink_pages"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "sq.ink_reading.on",
+   "type": "flag",
+   "set_by": [
+    "sq_ink_reading"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "sq.ink_reading.watcher",
+   "type": "flag",
+   "set_by": [
+    "sq_ink_reading"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "sq.lumen_arcade.dig",
+   "type": "flag",
+   "set_by": [
+    "sq_lumen_arcade"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "sq.lumen_arcade.on",
+   "type": "flag",
+   "set_by": [
+    "sq_lumen_arcade"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "sq.lumen_arcade.talk",
+   "type": "flag",
+   "set_by": [
+    "sq_lumen_arcade"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "sq.lumen_halo.on",
+   "type": "flag",
+   "set_by": [
+    "sq_lumen_halo"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "sq.lumen_hours.on",
+   "type": "flag",
+   "set_by": [
+    "sq_lumen_hours"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "sq.spine_bell.asked",
+   "type": "flag",
+   "set_by": [
+    "sq_spine_bell"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "sq.spine_bell.on",
+   "type": "flag",
+   "set_by": [
+    "sq_spine_bell"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "sq.spine_bell.report",
+   "type": "flag",
+   "set_by": [
+    "sq_spine_bell"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "sq.spine_kit.on",
+   "type": "flag",
+   "set_by": [
+    "sq_spine_kit"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "sq.spine_names.carved",
+   "type": "flag",
+   "set_by": [
+    "sq_spine_names"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "sq.vein_gate.on",
+   "type": "flag",
+   "set_by": [
+    "sq_vein_gate"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "sq.vein_shift.on",
+   "type": "flag",
+   "set_by": [
+    "sq_vein_shift"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "sq.vein_whistle.on",
+   "type": "flag",
+   "set_by": [
+    "sq_vein_whistle"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "sq.warren_bread.on",
+   "type": "flag",
+   "set_by": [
+    "sq_warren_bread"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "sq.warren_shelter.known",
+   "type": "flag",
+   "set_by": [
+    "ev_warren_knock",
+    "sq_warren_shelter"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "sq.warren_walls.guard",
+   "type": "flag",
+   "set_by": [
+    "sq_warren_walls"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "sq.warren_walls.on",
+   "type": "flag",
+   "set_by": [
+    "sq_warren_walls"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "thrum.gift_given",
+   "type": "flag",
+   "set_by": [
+    "a2_thrum_door"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "tree.aqua.tier5",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "ps_aqua_door",
+    "q_own_aqua"
+   ]
+  },
+  {
+   "name": "tree.dawnlight.tier5",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "ps_dawnlight_door",
+    "q_own_dawnlight"
+   ]
+  },
+  {
+   "name": "tree.draw.tier5",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "ps_draw_door",
+    "q_own_draw"
+   ]
+  },
+  {
+   "name": "tree.hoarfrost.tier5",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "ps_hoarfrost_door",
+    "q_own_hoarfrost"
+   ]
+  },
+  {
+   "name": "tree.pyre.tier5",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "ps_pyre_door",
+    "q_own_pyre"
+   ]
+  },
+  {
+   "name": "tree.thrum.tier5",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "ps_thrum_door",
+    "q_own_thrum"
+   ]
+  },
+  {
+   "name": "tree.volt.tier5",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "ps_volt_door",
+    "q_own_volt"
+   ]
+  },
+  {
+   "name": "tut.shop.done",
+   "type": "flag",
+   "set_by": [
+    "a1_job_brin_pay"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "tut.shrine.done",
+   "type": "flag",
+   "set_by": [
+    "a1_job_shrine"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "vault.key",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_3_01"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "veiled_flame.invited",
+   "type": "flag",
+   "set_by": [
+    "a3_old_castle_invite"
+   ],
+   "read_by": [
+    "ep_crown_council",
+    "gate_flame_door"
+   ]
+  },
+  {
+   "name": "wade.branch",
+   "type": "flag",
+   "set_by": [
+    "q_main_sc_4_06"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "wade.rumor",
+   "type": "flag",
+   "set_by": [
+    "a2_katrina_rumor",
+    "q_main_sc_2_11"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "wade.thread",
+   "type": "flag",
+   "set_by": [
+    "a3_wade_thread",
+    "q_main_sc_3_12"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "wade.thread_kept",
+   "type": "flag",
+   "set_by": [
+    "a3_wade_thread"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "wade.thread_told",
+   "type": "flag",
+   "set_by": [
+    "a3_wade_thread"
+   ],
+   "read_by": [
+    "a4_wade_door"
+   ]
+  },
+  {
+   "name": "wade.thread_used",
+   "type": "flag",
+   "set_by": [
+    "a3_wade_thread"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "warren.key",
+   "type": "flag",
+   "set_by": [
+    "a3_warren_key"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "warrenkin.trust",
+   "type": "flag",
+   "set_by": [
+    "a3_warrenkin"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "warrenkin.watched",
+   "type": "flag",
+   "set_by": [
+    "a3_warrenkin"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "word.plaza_dropped",
+   "type": "flag",
+   "set_by": [
+    "a1_plaza_word_test"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "word.plaza_kept",
+   "type": "flag",
+   "set_by": [
+    "a1_plaza_word_test"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "word.plaza_sold",
+   "type": "flag",
+   "set_by": [
+    "a1_plaza_word_test"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.district.citadel_spine.state",
+   "type": "value",
+   "set_by": [],
+   "read_by": [
+    "q_sq_spine_names"
+   ]
+  },
+  {
+   "name": "ws.district.crown_terraces.state",
+   "type": "value",
+   "set_by": [],
+   "read_by": [
+    "q_sq_crown_garden"
+   ]
+  },
+  {
+   "name": "ws.district.dustveil.state",
+   "type": "value",
+   "set_by": [],
+   "read_by": [
+    "q_sq_dust_lamps"
+   ]
+  },
+  {
+   "name": "ws.district.inkward.state",
+   "type": "value",
+   "set_by": [],
+   "read_by": [
+    "q_sq_ink_reading"
+   ]
+  },
+  {
+   "name": "ws.district.lumen_ring.state",
+   "type": "value",
+   "set_by": [],
+   "read_by": [
+    "q_sq_lumen_halo"
+   ]
+  },
+  {
+   "name": "ws.district.veinworks.state",
+   "type": "value",
+   "set_by": [],
+   "read_by": [
+    "q_sq_vein_gate"
+   ]
+  },
+  {
+   "name": "ws.district.warrenrow.state",
+   "type": "value",
+   "set_by": [],
+   "read_by": [
+    "q_sq_warren_bread"
+   ]
+  },
+  {
+   "name": "ws.epilogue.with",
+   "type": "value",
+   "set_by": [
+    "ep_evening"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.fl.double",
+   "type": "value",
+   "set_by": [
+    "fl_double_agent"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.fl_lampthieves.last",
+   "type": "value",
+   "set_by": [
+    "fl_lampthieves_last"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.fl_sea.door",
+   "type": "value",
+   "set_by": [
+    "ev_shore_wreck"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.fl_sea.sided",
+   "type": "value",
+   "set_by": [
+    "fl_sea_wreck"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.fl_windborne.run",
+   "type": "value",
+   "set_by": [
+    "fl_windborne_run"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.gate.flame",
+   "type": "value",
+   "set_by": [
+    "gate_flame_door",
+    "gate_flame_reckoning"
+   ],
+   "read_by": [
+    "q_gate_flame",
+    "q_gate_flame_back"
+   ]
+  },
+  {
+   "name": "ws.gate.flame.helper",
+   "type": "value",
+   "set_by": [
+    "gate_flame_reckoning"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.gate.flame.route",
+   "type": "value",
+   "set_by": [
+    "gate_flame_pay"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.gate.reefborn",
+   "type": "value",
+   "set_by": [
+    "gate_reefborn_door",
+    "gate_reefborn_reckoning"
+   ],
+   "read_by": [
+    "q_gate_reefborn",
+    "q_gate_reefborn_back"
+   ]
+  },
+  {
+   "name": "ws.gate.reefborn.helper",
+   "type": "value",
+   "set_by": [
+    "gate_reefborn_reckoning"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.gate.reefborn.route",
+   "type": "value",
+   "set_by": [
+    "gate_reefborn_pay"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.gate.vaults",
+   "type": "value",
+   "set_by": [
+    "gate_vaults_door",
+    "gate_vaults_reckoning"
+   ],
+   "read_by": [
+    "q_gate_vaults",
+    "q_gate_vaults_back"
+   ]
+  },
+  {
+   "name": "ws.gate.vaults.helper",
+   "type": "value",
+   "set_by": [
+    "gate_vaults_reckoning"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.gate.vaults.route",
+   "type": "value",
+   "set_by": [
+    "gate_vaults_pay"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.gate.windborne",
+   "type": "value",
+   "set_by": [
+    "gate_windborne_door",
+    "gate_windborne_reckoning"
+   ],
+   "read_by": [
+    "q_gate_windborne",
+    "q_gate_windborne_back"
+   ]
+  },
+  {
+   "name": "ws.gate.windborne.helper",
+   "type": "value",
+   "set_by": [
+    "gate_windborne_reckoning"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.gate.windborne.route",
+   "type": "value",
+   "set_by": [
+    "gate_windborne_pay"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.heart.band",
+   "type": "value",
+   "set_by": [],
+   "read_by": [
+    "q_rf_home",
+    "rf_reckoning"
+   ]
+  },
+  {
+   "name": "ws.hunt.almoner.step",
+   "type": "value",
+   "set_by": [
+    "q_main_sc_1_03"
+   ],
+   "read_by": [
+    "q_hunt_almoner"
+   ]
+  },
+  {
+   "name": "ws.hunt.chandler.step",
+   "type": "value",
+   "set_by": [
+    "q_main_sc_1_08"
+   ],
+   "read_by": [
+    "q_hunt_chandler"
+   ]
+  },
+  {
+   "name": "ws.hunt.mender.step",
+   "type": "value",
+   "set_by": [],
+   "read_by": [
+    "q_hunt_mender"
+   ]
+  },
+  {
+   "name": "ws.hunt.reader.step",
+   "type": "value",
+   "set_by": [],
+   "read_by": [
+    "q_hunt_reader"
+   ]
+  },
+  {
+   "name": "ws.hunt.shepherd.step",
+   "type": "value",
+   "set_by": [],
+   "read_by": [
+    "q_hunt_shepherd"
+   ]
+  },
+  {
+   "name": "ws.hunt.vestal.step",
+   "type": "value",
+   "set_by": [],
+   "read_by": [
+    "q_hunt_vestal"
+   ]
+  },
+  {
+   "name": "ws.ice_toll",
+   "type": "value",
+   "set_by": [
+    "rq_ice_5"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.infected",
+   "type": "value",
+   "set_by": [
+    "a4_infected_district"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.leader",
+   "type": "value",
+   "set_by": [
+    "ep_crown_council"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.lt.take",
+   "type": "value",
+   "set_by": [
+    "fl_lampthieves_take"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.peaks_runner",
+   "type": "value",
+   "set_by": [
+    "rq_peaks_runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_faction_grove_wardens",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_faction_guard",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_faction_houses",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_faction_scholars",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_faction_sea_groups",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_faction_syndicates",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_faction_veiled_flame",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_faction_verdant_kin",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_faction_windborne",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_gate_flame",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_gate_flame_back",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_gate_flame_reckoning",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_gate_reefborn",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_gate_reefborn_back",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_gate_reefborn_reckoning",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_gate_vaults",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_gate_vaults_back",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_gate_vaults_reckoning",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_gate_windborne",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_gate_windborne_back",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_gate_windborne_reckoning",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_hunt_almoner",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_hunt_chandler",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_hunt_mender",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_hunt_reader",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_hunt_shepherd",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_hunt_vestal",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_lab_aqua",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_lab_dawnlight",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_lab_draw",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_lab_hoarfrost",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_lab_pyre",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_lab_thrum",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_lab_volt",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_1_01",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_1_02",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_1_03",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_1_04",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_1_05",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_1_06",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_1_08",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_1_09",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_1_11",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_1_12",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_2_01",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_2_02",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_2_06",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_2_07",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_2_08",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_2_09",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_2_10",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_2_11",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_2_12",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_2_13",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_2_14",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_3_01",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_3_02",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_3_03",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_3_04",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_3_05",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_3_06",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_3_09",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_3_10",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_3_11",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_3_12",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_3_13",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_4_01",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_4_02",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_4_03",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_4_04",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_4_05",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_4_06",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_4_07",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_4_08",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_5_02",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_5_03",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_5_04",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_5_05",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_p_01",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_p_02",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_p_03",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_p_04",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_p_05",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_p_06",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_main_sc_p_07",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_own_aqua",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_own_dawnlight",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_own_draw",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_own_hoarfrost",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_own_pyre",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_own_thrum",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_own_volt",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_region_crowns",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_region_groves",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_region_ice",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_region_reach",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_region_rf",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_region_sea",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_region_veil",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_rf_earn",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_rf_home",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_rf_reckoning",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_rf_smuggle",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_rf_sneak",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_rq_crowns_kids",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_rq_crowns_quarry",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_rq_groves_blight",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_rq_groves_lost",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_rq_ice_springs",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_rq_ice_statue",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_rq_peaks_anchor",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_rq_peaks_runner",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_rq_reach_birds",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_rq_reach_deserter",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_rq_sea_koi",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_rq_sea_whale",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_rq_veil_seed",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_rq_veil_stone",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_sq_crown_credit",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_sq_crown_garden",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_sq_crown_son",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_sq_dust_fence",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_sq_dust_lamps",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_sq_dust_stair",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_sq_ink_copyist",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_sq_ink_pages",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_sq_ink_reading",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_sq_lumen_arcade",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_sq_lumen_halo",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_sq_lumen_hours",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_sq_spine_bell",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_sq_spine_kit",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_sq_spine_names",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_sq_vein_gate",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_sq_vein_shift",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_sq_vein_whistle",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_sq_warren_bread",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_sq_warren_shelter",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_sq_warren_walls",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_trial_aqua",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_trial_dawnlight",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_trial_draw",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_trial_hoarfrost",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_trial_pyre",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_trial_thrum",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.quest.q_trial_volt",
+   "type": "value",
+   "set_by": [
+    "quest runner"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.reach_deserter",
+   "type": "value",
+   "set_by": [
+    "rq_reach_deserter"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.rf.draw_route",
+   "type": "value",
+   "set_by": [
+    "rf_read_absolute_evil",
+    "rf_smuggler"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.rf.smuggler",
+   "type": "value",
+   "set_by": [
+    "rf_reckoning"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.rf.state",
+   "type": "value",
+   "set_by": [
+    "a2_listening_well"
+   ],
+   "read_by": [
+    "a3_warrenkin"
+   ]
+  },
+  {
+   "name": "ws.rf.warren",
+   "type": "value",
+   "set_by": [
+    "rf_read_absolute_evil",
+    "rf_reckoning"
+   ],
+   "read_by": [
+    "q_rf_reckoning",
+    "q_rf_smuggle",
+    "q_rf_sneak"
+   ]
+  },
+  {
+   "name": "ws.sea_bell",
+   "type": "value",
+   "set_by": [
+    "rq_sea_4"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.shield_first",
+   "type": "value",
+   "set_by": [
+    "a4_district_price"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.standing.sea",
+   "type": "value",
+   "set_by": [],
+   "read_by": [
+    "gate_reefborn_door"
+   ]
+  },
+  {
+   "name": "ws.standing.windborne",
+   "type": "value",
+   "set_by": [],
+   "read_by": [
+    "gate_windborne_door"
+   ]
+  },
+  {
+   "name": "ws.vow",
+   "type": "value",
+   "set_by": [
+    "a3_vow"
+   ],
+   "read_by": []
+  },
+  {
+   "name": "ws.wade_branch",
+   "type": "value",
+   "set_by": [
+    "a4_wade_door"
+   ],
+   "read_by": []
+  }
+ ],
+ "unset": [
+  "council.writ",
+  "gate.flame.forced",
+  "gate.flame.heard",
+  "gate.reefborn.forced",
+  "gate.reefborn.heard",
+  "gate.vaults.forced",
+  "gate.vaults.heard",
+  "gate.windborne.forced",
+  "gate.windborne.heard",
+  "lore.charter_half",
+  "rf.sneak.seen",
+  "skill.haggle",
+  "ws.heart.band",
+  "ws.standing.sea",
+  "ws.standing.windborne"
+ ]
+}

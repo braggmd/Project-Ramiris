@@ -1,0 +1,38 @@
+{
+  // [DRAFT - Claude] sc_3_03, Talk, Whispering Groves. From the Act scene breakdown.
+  "id": "q_main_sc_3_03",
+  "draft": true,
+  "kind": "main",
+  "title": "Kaelin Windreed",
+  "acts": [
+    "3"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a3_kaelin_meet",
+    "a3_kaelin_test"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Kaelin joins and reads the Whisper Shards. Loyalty test: play the memory through or cut it",
+      "done": [
+        "scene:a3_kaelin_meet",
+        "scene:a3_kaelin_test"
+      ]
+    }
+  ],
+  "done_sets": [
+    "companion.kaelin.recruited",
+    "quest.main_sc_3_03.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "major_choice": 11,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

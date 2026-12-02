@@ -1,0 +1,38 @@
+{
+  // [DRAFT - Claude] Local quest in Frostshatter Peaks and the Rabbit Folk.
+  "id": "q_rq_peaks_runner",
+  "draft": true,
+  "kind": "district",
+  "title": "Runner",
+  "acts": [
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "frostshatter_peaks",
+  "heard": [],
+  "start": [],
+  "talk": [
+    "rq_peaks_runner"
+  ],
+  "steps": [
+    {
+      "id": "do",
+      "goal": "A Warrenkin youth wants to see the city. Take him and keep him hidden (good), leave him (neither), or show him in the Daymarket for coin (evil).",
+      "done": [
+        "scene:rq_peaks_runner"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.rq_peaks_runner.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "major_choice": 41,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

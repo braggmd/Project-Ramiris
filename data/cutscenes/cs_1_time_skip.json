@@ -1,0 +1,117 @@
+{
+  // [DRAFT - Claude] sc_1_04. Two bodies stand in for the before and after; the game swaps the player model at the cut.
+  "id": "cs_1_time_skip",
+  "title": "The years pass",
+  "draft": true,
+  "anchor": "plaza_center",
+  "actors": [
+    {
+      "id": "child",
+      "kind": "human",
+      "height": 1.2,
+      "shirt": "#7A5A3A",
+      "pants": "#3A3A3A",
+      "hair": "#4A3020",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "teen",
+      "kind": "human",
+      "height": 1.6,
+      "shirt": "#7A5A3A",
+      "pants": "#3A3A3A",
+      "hair": "#4A3020",
+      "pos": [
+        6,
+        0,
+        0
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "household",
+      "kind": "human",
+      "height": 1.72,
+      "shirt": "#8A7A62",
+      "pants": "#4A4038",
+      "hair": "#3A2A1A",
+      "pos": [
+        -3,
+        0,
+        1
+      ],
+      "yaw": 20,
+      "count": 3,
+      "step": [
+        0,
+        0,
+        1.2
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "seconds": 5,
+      "fov": 60,
+      "from": [
+        0,
+        3,
+        -10
+      ],
+      "look_actor": "child",
+      "line": "Winter. The lamps come back on one cell at a time.",
+      "sound": "story_card"
+    },
+    {
+      "seconds": 5,
+      "fov": 55,
+      "from": [
+        -4,
+        2,
+        -6
+      ],
+      "look": [
+        -3,
+        1,
+        2
+      ],
+      "line": "The household learns your name and stops asking for your story."
+    },
+    {
+      "seconds": 5,
+      "fov": 50,
+      "from": [
+        3,
+        2,
+        -8
+      ],
+      "look": [
+        3,
+        1,
+        0
+      ],
+      "line": "Friends you keep. Rivals you keep closer."
+    },
+    {
+      "seconds": 6,
+      "fov": 45,
+      "from": [
+        6,
+        1.6,
+        -4
+      ],
+      "to": [
+        6,
+        1.6,
+        -3
+      ],
+      "look_actor": "teen",
+      "line": "The moon has not moved. You have."
+    }
+  ]
+}

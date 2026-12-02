@@ -1,0 +1,45 @@
+{
+  // [DRAFT - Claude] sc_1_12, Boss, The plaza. From the Act scene breakdown.
+  "id": "q_main_sc_1_12",
+  "draft": true,
+  "kind": "main",
+  "title": "Choke 2: The Second Cascade (Q10, Q11)",
+  "acts": [
+    "1"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a1_choke2_brin",
+    "a1_choke2_pell",
+    "a1_choke2_rook",
+    "a1_choke2_tovik",
+    "a1_choke2_none",
+    "a1_choke2_moment"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "A Warden drives a bigger wave. The household stands with the player.",
+      "done": [
+        "scene:a1_choke2_brin",
+        "scene:a1_choke2_pell",
+        "scene:a1_choke2_rook",
+        "scene:a1_choke2_tovik",
+        "scene:a1_choke2_none",
+        "scene:a1_choke2_moment"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.main_sc_1_12.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "major_choice": 3,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

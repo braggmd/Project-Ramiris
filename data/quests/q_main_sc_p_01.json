@@ -1,0 +1,38 @@
+{
+  // [DRAFT - Claude] sc_p_01, Play, By origin: a family flat, a Dustveil stair, a Warrenrow debt-shelter. From the Act scene breakdown.
+  "id": "q_main_sc_p_01",
+  "draft": true,
+  "kind": "main",
+  "title": "Origin night",
+  "acts": [
+    "prologue"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "pro_origin_family",
+    "pro_origin_orphan",
+    "pro_origin_escaped"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "One short vignette per origin sets the voice and the run goal",
+      "done": [
+        "scene:pro_origin_family",
+        "scene:pro_origin_orphan",
+        "scene:pro_origin_escaped"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.main_sc_p_01.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

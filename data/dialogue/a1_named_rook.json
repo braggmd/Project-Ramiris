@@ -19,7 +19,7 @@
           "text": "I'll go.",
           "goto": "end_ok",
           "set": [
-            "lab.2.known"
+            "labyrinth.hoarfrost.known"
           ]
         }
       ]

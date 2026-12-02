@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] An owned burrow while the heart has turned. Plays on reaching the burrow when home.rabbit_folk_burrow.owned and ws.heart.band is evil or absolute_evil. The burrow reopens when the band climbs back.
+  "id": "rf_home_lapsed",
+  "draft": true,
+  "start": "door",
+  "nodes": [
+    {
+      "id": "door",
+      "who": "Tobin Havel",
+      "line": "Your burrow's kept. Swept, even. You can't sleep in it until you smell like yourself again."
+    }
+  ]
+}

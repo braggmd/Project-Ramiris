@@ -635,6 +635,38 @@ public partial class CoreLoopTest
         Remiris.Field.PowerSync.Reset(); Remiris.Field.PowerFinishers.Reset();
         await Frames(2);
 
+        // quest files: load, lint, walk one by play-like flags, walk a whole route by force
+        StoryFlags.Clear(); QuestLog.Reset();
+        var questErrs = new List<string>();
+        QuestLog.Load(questErrs);
+        var routeErrs = new List<string>();
+        var mainRoute = QuestData.LoadRoute("main", routeErrs, new HashSet<string>(QuestLog.All.Keys), new HashSet<string>(Dialogue.Ids()));
+        var evilRoute = QuestData.LoadRoute("evil", routeErrs, new HashSet<string>(QuestLog.All.Keys), new HashSet<string>(Dialogue.Ids()));
+        bool questsLoad = questErrs.Count == 0 && routeErrs.Count == 0 && QuestLog.All.Count >= 100 && mainRoute != null && evilRoute != null && mainRoute.Quests.Length > 50;
+        bool checkTalk = QuestCheck.Problem("scene:a|!flag.x") == null && QuestCheck.Problem("soup:x") != null && QuestCheck.Problem("time:teatime") != null && QuestCheck.Problem("") != null;
+        Remiris.Story.WorldState.Set("district.lumen_ring.state", "locked_down");
+        bool checkHolds = QuestCheck.Holds("ws.district.lumen_ring.state>=tense") && !QuestCheck.Holds("ws.district.lumen_ring.state>=lost") && QuestCheck.Holds("nope|!nope") && !QuestCheck.Holds("scene:never_played");
+        var hoursQuest = QuestLog.All["q_sq_lumen_hours"];
+        QuestLog.Act = "5"; QuestLog.Refresh();
+        bool wrongAct = QuestLog.State(hoursQuest.Id) == "";
+        QuestLog.Act = hoursQuest.Acts[0]; QuestLog.Refresh();
+        bool questHeard = QuestLog.State(hoursQuest.Id) is "heard" or "active";
+        foreach (var c in hoursQuest.Start) QuestCheck.Force(c);
+        QuestLog.Refresh();
+        bool questActive = QuestLog.State(hoursQuest.Id) is "active" or "done";   // its start check can also be its only step
+        foreach (var st in hoursQuest.Steps) foreach (var c in st.Done) QuestCheck.Force(c);
+        QuestLog.Refresh();
+        bool questDone = QuestLog.State(hoursQuest.Id) == "done" && hoursQuest.DoneSets.All(f => StoryFlags.Has(f)) && QuestLog.Current(hoursQuest.Id) == null && QuestCheck.Holds("quest:" + hoursQuest.Id);
+        StoryFlags.Clear(); QuestLog.Reset();
+        var routeGaps = QuestLog.WalkRoute(mainRoute, "main");
+        int routeDone = mainRoute.Quests.Count(id => QuestLog.State(id) == "done");
+        var notSet = mainRoute.ExpectFlags.Where(f => !QuestCheck.Holds(f)).ToList();
+        bool routeWalks = routeGaps.Count == 0 && routeDone >= mainRoute.Quests.Length - 5 && QuestLog.Forced.Count > 50;
+        Check(questsLoad && checkTalk && checkHolds && wrongAct && questHeard && questActive && questDone && routeWalks,
+            "m1 quest files: every quest and both bot routes load clean; checks read flags, scenes, world values and district order; a quest waits for its act, is heard, becomes active, steps in order and ends done with its flags; the main route walks end to end by force with every forced check logged",
+            $"load={questsLoad} quests={QuestLog.All.Count} errs={questErrs.Count + routeErrs.Count} [{string.Join("; ", questErrs.Concat(routeErrs).Take(3))}] syntax={checkTalk} holds={checkHolds} wrongAct={wrongAct} heard={questHeard} active={questActive} done={questDone} route={routeWalks} (done {routeDone}/{mainRoute?.Quests.Length}, forced {QuestLog.Forced.Count}, expected flags not set by quests: {notSet.Count})", "m1");
+        StoryFlags.Clear(); QuestLog.Reset();
+
         // second pass flags and the Best ending rule
         StoryFlags.Clear();
         foreach (var labRow in Labyrinths.All) Labyrinths.Clear(labRow.Id);

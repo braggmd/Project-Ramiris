@@ -1,0 +1,38 @@
+{
+  // [DRAFT - Claude] sc_4_06, Boss, The plaza door. From the Act scene breakdown.
+  "id": "q_main_sc_4_06",
+  "draft": true,
+  "kind": "main",
+  "title": "Choke 4: Seal Break (Q41)",
+  "acts": [
+    "4"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a4_door_katrina",
+    "a4_wade_door"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Good Wade fights beside the player. Bad Wade is the duel.",
+      "done": [
+        "scene:a4_door_katrina",
+        "scene:a4_wade_door"
+      ]
+    }
+  ],
+  "done_sets": [
+    "wade.branch",
+    "quest.main_sc_4_06.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "major_choice": 31,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

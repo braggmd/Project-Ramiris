@@ -1,0 +1,32 @@
+{
+  // [DRAFT - Claude] sc_3_11, Hub, The cells. From the Act scene breakdown.
+  "id": "q_main_sc_3_11",
+  "draft": true,
+  "kind": "main",
+  "title": "Lattice quests (Q24 to Q27, Q31 to Q34)",
+  "acts": [
+    "3"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "House lines, the Vein Court, cadet debts, Warrior or Soldier",
+      "done": [
+        "quest.main_sc_3_11.done"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.main_sc_3_11.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

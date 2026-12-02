@@ -33,6 +33,10 @@ public static class DevTools
 {
     public static string ShotPath = "", DumpPath = "";
     public static float ShotAfter = Constants.DevShotAfterSeconds, DumpAfter = Constants.DevDumpAfterSeconds;
+    public static bool Toon;
+    public static int ToonConverted;
+    static float _toonT;
+    static bool _toonDusk;
     public static bool Bot, Stay, OverlayOn;
     public static int BotSteps { get; private set; }
     static float _t, _botT;
@@ -54,6 +58,7 @@ public static class DevTools
             if (a == "--labyrinth-gating") Labyrinths.Gating = true;
             if (a == "--director") StreetDirector.Enabled = true;
             if (a == "--law") Law.Enabled = true;
+            if (a == "--toon") Toon = true;
             if (a == "--music") Remiris.Audio.MusicDirector.Enabled = true;
             if (a == "--wards") Remiris.AI.EnemyWard.Enabled = true;
             if (a.StartsWith("--clock=") && float.TryParse(a.Substring(8), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float hr)) Remiris.World.CityClock.StartOverride = (int)(hr * 60f);
@@ -81,6 +86,9 @@ public static class DevTools
         foreach (var id in Dialogue.Ids()) Dialogue.Load(id, errors);
         foreach (var id in BossData.Ids()) BossData.Load(id, errors);
         LawData.Load(errors);
+        QuestLog.Load(errors);
+        var questIds = new HashSet<string>(QuestLog.All.Keys); var talkIds = new HashSet<string>(Dialogue.Ids());
+        foreach (var route in QuestData.Ids(QuestData.RouteFolder)) QuestData.LoadRoute(route, errors, questIds, talkIds);
         errors.AddRange(StoryDraft.LoadOverrides());
         errors.AddRange(StoryLint.Check());
         return errors;
@@ -96,6 +104,17 @@ public static class DevTools
         }
         if (Bot) BotTick(dt);
         if (OverlayOn || _overlay != null) OverlayTick(tree);
+        // --toon: the art thread's Workshop toon look and dusk light (OPTION), put on whatever scene is running, re-applied as things spawn
+        if (Toon && tree.CurrentScene != null)
+        {
+            _toonT -= dt;
+            if (_toonT <= 0f)
+            {
+                _toonT = 1f;
+                ToonConverted += Remiris.Art.ToonKit.Apply(tree.CurrentScene);
+                if (!_toonDusk) { Remiris.Art.ToonKit.UseDusk(tree.CurrentScene); _toonDusk = true; }
+            }
+        }
         if (ShotPath.Length > 0 && !_shotDone && _t >= ShotAfter)
         {
             _shotDone = true;

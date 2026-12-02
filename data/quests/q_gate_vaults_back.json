@@ -1,0 +1,41 @@
+{
+  // [DRAFT - Claude] A clean sneak costs nothing. Paid, heard or forced ways bring the reckoning.
+  "id": "q_gate_vaults_back",
+  "draft": true,
+  "kind": "faction",
+  "title": "The Council Hall vaults: the Back Way",
+  "acts": [
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "civic_heart",
+  "heard": [
+    "ws.gate.vaults=refused"
+  ],
+  "start": [],
+  "talk": [
+    "gate_vaults_pay",
+    "gate_vaults_heard"
+  ],
+  "steps": [
+    {
+      "id": "way",
+      "goal": "Get in another way: pay Wen or find a back way in.",
+      "done": [
+        "gate.vaults.paid|gate.vaults.heard|gate.vaults.forced|at:council_vaults"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.gate_vaults_back.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "bot": {
+    "main": "skip",
+    "evil": "do"
+  }
+}

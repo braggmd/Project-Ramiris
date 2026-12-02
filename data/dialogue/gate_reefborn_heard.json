@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] The Reefborn stilts: a sneaking player is caught. The player can still run on.
+  "id": "gate_reefborn_heard",
+  "draft": true,
+  "start": "heard",
+  "nodes": [
+    {
+      "id": "heard",
+      "who": "Net-watcher",
+      "line": "The bells rang. They only ring for fish and fools."
+    }
+  ]
+}

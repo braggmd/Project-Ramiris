@@ -25,7 +25,7 @@
           "text": "North. The Verdant Crowns. Under the observatory.",
           "goto": "told",
           "set": [
-            "lab.1.known",
+            "labyrinth.pyre.known",
             "record.awakening.told",
             "aging.adult"
           ]
@@ -34,7 +34,7 @@
           "text": "Nowhere. Nothing happened.",
           "goto": "kept",
           "set": [
-            "lab.1.known",
+            "labyrinth.pyre.known",
             "record.awakening.kept",
             "aging.adult"
           ]

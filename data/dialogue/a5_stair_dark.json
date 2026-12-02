@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Ascension not ready: a socket takes the cast and lets it go.
+  "id": "a5_stair_dark",
+  "draft": true,
+  "start": "dark",
+  "nodes": [
+    {
+      "id": "dark",
+      "who": "The stair",
+      "line": "The socket takes the flame, holds it for a breath, and lets it go out."
+    }
+  ]
+}

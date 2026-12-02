@@ -1,0 +1,65 @@
+{
+  // [DRAFT - Claude] Region chain: Azure Expanse: the Drowned Bell (Act 2 on, Shallows mid, deeps high). Kind is district for the region chains (the nine kinds have no region kind; the systems thread may add one). The Rabbit Folk arc is main.
+  "id": "q_region_sea",
+  "draft": true,
+  "kind": "district",
+  "title": "The Drowned Bell",
+  "acts": [
+    "2"
+  ],
+  "where": "azure_shallows",
+  "heard": [],
+  "start": [],
+  "talk": [
+    "rq_sea_1",
+    "rq_sea_4"
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "goal": "A Reefborn diver, Maren Shoal, wants to find the bell before the Legion does. She has the skiff; the player has the nerve",
+      "done": [
+        "scene:rq_sea_1"
+      ]
+    },
+    {
+      "id": "s2",
+      "goal": "A low-tide cave. Aqua holds the water back; without it, wait for the lowest tide of the day",
+      "done": [
+        "quest.rq_sea_2.done"
+      ]
+    },
+    {
+      "id": "s3",
+      "goal": "A drowned First War chapel with its bell. Its rope is tied to a body in old fleet uniform.",
+      "done": [
+        "quest.rq_sea_3.done"
+      ]
+    },
+    {
+      "id": "s4",
+      "goal": "The Legion wants the bell to call their dead. Give it to them (good), give it to the Stormcallers to silence it (neither), or sell it to the Chandler's buyers, who want old bells for lamps (evil)",
+      "done": [
+        "scene:rq_sea_4"
+      ]
+    },
+    {
+      "id": "s5",
+      "goal": "An Azure Drake, sick with the Mender's sludge, has learned to follow the bell. With Aqua, cleanse it as at the Drowned Mercy; without, drive it off",
+      "done": [
+        "quest.rq_sea_5.done"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.region_sea.done"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "major_choice": 40,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

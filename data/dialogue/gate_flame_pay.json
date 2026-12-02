@@ -1,0 +1,52 @@
+{
+  // [DRAFT - Claude] The Old Castle's knight halls: Bram, a squire who owes dice money in Dustveil. The paid back way.
+  "id": "gate_flame_pay",
+  "draft": true,
+  "start": "offer",
+  "nodes": [
+    {
+      "id": "offer",
+      "who": "Bram",
+      "line": "Two hundred and fifty. The chapel stair, after the third bell. If they catch you, I've never met you.",
+      "options": [
+        {
+          "text": "250. Done.",
+          "goto": "paid",
+          "set": [
+            "gate.flame.paid",
+            "ws.gate.flame.route=paid"
+          ]
+        },
+        {
+          "text": "Keep quiet about this, or I'll make sure they hear your name.",
+          "goto": "threat",
+          "set": [
+            "gate.flame.paid",
+            "gate.flame.threatened",
+            "ws.gate.flame.route=paid"
+          ],
+          "heart": "evil"
+        },
+        {
+          "text": "No.",
+          "goto": "no"
+        }
+      ]
+    },
+    {
+      "id": "paid",
+      "who": "Bram",
+      "line": "Don't come out the way you went in. They always check that way first."
+    },
+    {
+      "id": "threat",
+      "who": "Bram",
+      "line": "He goes pale. He does it anyway."
+    },
+    {
+      "id": "no",
+      "who": "Bram",
+      "line": "Then good luck at the front."
+    }
+  ]
+}

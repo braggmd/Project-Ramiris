@@ -1,0 +1,33 @@
+{
+  // [DRAFT - Claude] sc_4_03, Boss, Where each living priest is. From the Act scene breakdown.
+  "id": "q_main_sc_4_03",
+  "draft": true,
+  "kind": "main",
+  "title": "Leader hunts (Q38, Q39)",
+  "acts": [
+    "4"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Timed hunts. Each living priest at the end feeds the break",
+      "done": [
+        "quest.main_sc_4_03.done"
+      ]
+    }
+  ],
+  "done_sets": [
+    "cult.<priest>.state",
+    "quest.main_sc_4_03.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

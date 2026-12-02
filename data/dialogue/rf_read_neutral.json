@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The Warrenkin gate reads a mixed heart. Plays before a3_warrenkin when ws.heart.band is neutral.
+  "id": "rf_read_neutral",
+  "draft": true,
+  "start": "smell",
+  "nodes": [
+    {
+      "id": "smell",
+      "who": "Elder Irena Havel",
+      "line": "She breathes in, and her ears go flat, then lift halfway.",
+      "next": "say"
+    },
+    {
+      "id": "say",
+      "who": "Elder Irena Havel",
+      "line": "Both. Most people are. You can walk our runs with one of us beside you. A door of your own, you'd have to earn."
+    }
+  ]
+}

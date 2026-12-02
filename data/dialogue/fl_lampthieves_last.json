@@ -13,7 +13,7 @@
           "text": "Burn the debts. Give the light back to the lower city.",
           "goto": "r1",
           "set": [
-            "fl_lampthieves.last=gave"
+            "ws.fl_lampthieves.last=gave"
           ],
           "standing": {
             "shelter": 2
@@ -25,7 +25,7 @@
           "text": "Sell it to the Chandler's buyers.",
           "goto": "r2",
           "set": [
-            "fl_lampthieves.last=sold"
+            "ws.fl_lampthieves.last=sold"
           ],
           "adult": true,
           "heart": "evil",

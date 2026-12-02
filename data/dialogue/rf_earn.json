@@ -1,0 +1,63 @@
+{
+  // [DRAFT - Claude] A neutral heart earns a door. Plays after rf_read_neutral, with Irena's grandson Tobin as guide.
+  "id": "rf_earn",
+  "draft": true,
+  "start": "offer",
+  "nodes": [
+    {
+      "id": "offer",
+      "who": "Tobin Havel",
+      "line": "Grandmother says you can earn a door. There are three ways anybody's done it.",
+      "options": [
+        {
+          "text": "I'll carry what needs carrying.",
+          "goto": "carry",
+          "set": [
+            "rf.earn.carry"
+          ]
+        },
+        {
+          "text": "Teach me the anchor song.",
+          "goto": "song",
+          "set": [
+            "rf.earn.song"
+          ]
+        },
+        {
+          "text": "Someone here already owes me.",
+          "goto": "sponsor",
+          "need": [
+            "scene:pro_hooded"
+          ],
+          "set": [
+            "rf.earn.sponsor"
+          ]
+        },
+        {
+          "text": "Not now.",
+          "goto": "later"
+        }
+      ]
+    },
+    {
+      "id": "carry",
+      "who": "Tobin Havel",
+      "line": "Three of ours died on the high run in the last storm. Bring them home. Nobody's been able to."
+    },
+    {
+      "id": "song",
+      "who": "Tobin Havel",
+      "line": "The anchor stone on the ridge is cracking. Keep it sung through one storm and they'll know your voice."
+    },
+    {
+      "id": "sponsor",
+      "who": "Tobin Havel",
+      "line": "The child from the Festival? She's mine. My sister. She's been asking when you'd come."
+    },
+    {
+      "id": "later",
+      "who": "Tobin Havel",
+      "line": "The offer keeps. We don't."
+    }
+  ]
+}

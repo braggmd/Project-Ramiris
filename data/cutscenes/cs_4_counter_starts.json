@@ -1,0 +1,105 @@
+{
+  // [DRAFT - Claude] sc_4_01. If `ws.rf.state` is not open, cut the last shot; nobody hears it first.
+  "id": "cs_4_counter_starts",
+  "title": "The counter starts",
+  "draft": true,
+  "anchor": "player",
+  "actors": [
+    {
+      "id": "cassius",
+      "kind": "robed",
+      "height": 1.92,
+      "shirt": "#3A1418",
+      "pants": "#1E0C0E",
+      "hair": "#C8C8C8",
+      "pos": [
+        0,
+        -40,
+        0
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "ranks",
+      "kind": "robed",
+      "pos": [
+        -8,
+        -40,
+        4
+      ],
+      "yaw": 180,
+      "count": 10,
+      "step": [
+        1.6,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "listener",
+      "kind": "human",
+      "height": 1.4,
+      "shirt": "#A89C88",
+      "pants": "#7A6E5E",
+      "hair": "#3A2A1A",
+      "pos": [
+        6,
+        0,
+        6
+      ],
+      "yaw": 200,
+      "label": ""
+    }
+  ],
+  "shots": [
+    {
+      "seconds": 4,
+      "fov": 60,
+      "from": [
+        0,
+        -37,
+        -10
+      ],
+      "look_actor": "cassius",
+      "line": "Far below the city, in the core."
+    },
+    {
+      "seconds": 5,
+      "fov": 38,
+      "from": [
+        0,
+        -38.2,
+        -2
+      ],
+      "look_actor": "cassius",
+      "who": "Cassius",
+      "line": "We have been patient for nine hundred years. Begin."
+    },
+    {
+      "seconds": 3,
+      "fov": 60,
+      "from": [
+        -8,
+        -38,
+        0
+      ],
+      "look": [
+        0,
+        -39,
+        4
+      ],
+      "answer": "The ranks: \"Begun.\""
+    },
+    {
+      "seconds": 5,
+      "fov": 35,
+      "from": [
+        6.5,
+        1.3,
+        4
+      ],
+      "look_actor": "listener",
+      "line": "In Warrenrow, a Listener lifts her head. She hears it first."
+    }
+  ]
+}

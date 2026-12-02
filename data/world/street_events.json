@@ -1,0 +1,739 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Calendar doc + Claude/scripts/street_events/PLAY_WHEN.md",
+  "deal": {
+    "oneDeckPerPlace": true,
+    "gapRealMinutes": [
+      8,
+      12
+    ],
+    "notDuring": [
+      "quest_step",
+      "fight"
+    ],
+    "cooldownDays": 3,
+    "leanMult": 2,
+    "heartDriftLean": {
+      "towardDrift": 0.67,
+      "against": 0.33
+    }
+  },
+  "events": [
+    {
+      "id": "ev_band_stone",
+      "conversation": "Claude/scripts/street_events/ev_band_stone.json",
+      "place": "outskirts",
+      "dayPart": "dusk",
+      "acts": [
+        2,
+        5
+      ],
+      "ages": [
+        "any"
+      ],
+      "tag": "take",
+      "repeatable": false
+    },
+    {
+      "id": "ev_crown_carriage",
+      "conversation": "Claude/scripts/street_events/ev_crown_carriage.json",
+      "place": "crown_terraces",
+      "dayPart": "day",
+      "acts": [
+        2,
+        5
+      ],
+      "ages": [
+        "any"
+      ],
+      "tag": "give",
+      "repeatable": false
+    },
+    {
+      "id": "ev_crown_duel",
+      "conversation": "Claude/scripts/street_events/ev_crown_duel.json",
+      "place": "crown_terraces",
+      "dayPart": "dusk",
+      "acts": [
+        2,
+        5
+      ],
+      "ages": [
+        "any"
+      ],
+      "tag": "take",
+      "repeatable": false
+    },
+    {
+      "id": "ev_crown_gate",
+      "conversation": "Claude/scripts/street_events/ev_crown_gate.json",
+      "place": "crown_terraces",
+      "dayPart": "day",
+      "acts": [
+        1,
+        3
+      ],
+      "ages": [
+        "child"
+      ],
+      "tag": "plain",
+      "repeatable": false,
+      "leadsTo": "sq_crown_garden"
+    },
+    {
+      "id": "ev_crown_letter",
+      "conversation": "Claude/scripts/street_events/ev_crown_letter.json",
+      "place": "crown_terraces",
+      "dayPart": "day",
+      "acts": [
+        2,
+        2
+      ],
+      "ages": [
+        "teen"
+      ],
+      "tag": "plain",
+      "repeatable": false,
+      "leadsTo": "sq_crown_son"
+    },
+    {
+      "id": "ev_crown_servant",
+      "conversation": "Claude/scripts/street_events/ev_crown_servant.json",
+      "place": "crown_terraces",
+      "dayPart": "dusk",
+      "acts": [
+        1,
+        5
+      ],
+      "ages": [
+        "any"
+      ],
+      "tag": "take",
+      "repeatable": false
+    },
+    {
+      "id": "ev_dark_binder",
+      "conversation": "Claude/scripts/street_events/ev_dark_binder.json",
+      "place": "act4_dark",
+      "dayPart": "dusk",
+      "acts": [
+        4,
+        4
+      ],
+      "ages": [
+        "any"
+      ],
+      "tag": "give",
+      "repeatable": false,
+      "urgent": true,
+      "needs": "district_state>=locked_down"
+    },
+    {
+      "id": "ev_dark_boats",
+      "conversation": "Claude/scripts/street_events/ev_dark_boats.json",
+      "place": "act4_dark",
+      "dayPart": "night",
+      "acts": [
+        4,
+        4
+      ],
+      "ages": [
+        "any"
+      ],
+      "tag": "give",
+      "repeatable": false,
+      "urgent": true,
+      "needs": "district_state>=locked_down"
+    },
+    {
+      "id": "ev_dark_child",
+      "conversation": "Claude/scripts/street_events/ev_dark_child.json",
+      "place": "act4_dark",
+      "dayPart": "night",
+      "acts": [
+        4,
+        4
+      ],
+      "ages": [
+        "any"
+      ],
+      "tag": "give",
+      "repeatable": false,
+      "urgent": true,
+      "needs": "district_state>=locked_down"
+    },
+    {
+      "id": "ev_dark_halo",
+      "conversation": "Claude/scripts/street_events/ev_dark_halo.json",
+      "place": "act4_dark",
+      "dayPart": "night",
+      "acts": [
+        4,
+        4
+      ],
+      "ages": [
+        "any"
+      ],
+      "tag": "give",
+      "repeatable": false,
+      "urgent": true,
+      "needs": "district_state>=locked_down"
+    },
+    {
+      "id": "ev_dark_looters",
+      "conversation": "Claude/scripts/street_events/ev_dark_looters.json",
+      "place": "act4_dark",
+      "dayPart": "dusk",
+      "acts": [
+        4,
+        4
+      ],
+      "ages": [
+        "any"
+      ],
+      "tag": "give",
+      "repeatable": false,
+      "urgent": true,
+      "needs": "district_state>=locked_down"
+    },
+    {
+      "id": "ev_dust_cat",
+      "conversation": "Claude/scripts/street_events/ev_dust_cat.json",
+      "place": "dustveil",
+      "dayPart": "day",
+      "acts": [
+        1,
+        1
+      ],
+      "ages": [
+        "child"
+      ],
+      "tag": "plain",
+      "repeatable": false,
+      "leadsTo": "sq_dust_stair"
+    },
+    {
+      "id": "ev_dust_cells",
+      "conversation": "Claude/scripts/street_events/ev_dust_cells.json",
+      "place": "dustveil",
+      "dayPart": "dusk",
+      "acts": [
+        2,
+        2
+      ],
+      "ages": [
+        "any"
+      ],
+      "tag": "take",
+      "repeatable": false
+    },
+    {
+      "id": "ev_dust_crews",
+      "conversation": "Claude/scripts/street_events/ev_dust_crews.json",
+      "place": "dustveil",
+      "dayPart": "night",
+      "acts": [
+        2,
+        5
+      ],
+      "ages": [
+        "any"
+      ],
+      "tag": "plain",
+      "repeatable": false,
+      "leadsTo": "sq_dust_fence"
+    },
+    {
+      "id": "ev_dust_lamp",
+      "conversation": "Claude/scripts/street_events/ev_dust_lamp.json",
+      "place": "dustveil",
+      "dayPart": "night",
+      "acts": [
+        2,
+        5
+      ],
+      "ages": [
+        "any"
+      ],
+      "tag": "give",
+      "repeatable": false,
+      "leadsTo": "sq_dust_lamps"
+    },
+    {
+      "id": "ev_dust_pickpocket",
+      "conversation": "Claude/scripts/street_events/ev_dust_pickpocket.json",
+      "place": "dustveil",
+      "dayPart": "day",
+      "acts": [
+        1,
+        5
+      ],
+      "ages": [
+        "any"
+      ],
+      "tag": "take",
+      "repeatable": false,
+      "leadsTo": "fl_syndicate_door"
+    },
+    {
+      "id": "ev_grove_blight",
+      "conversation": "Claude/scripts/street_events/ev_grove_blight.json",
+      "place": "whispering_groves",
+      "dayPart": "day",
+      "acts": [
+        2,
+        5
+      ],
+      "ages": [
+        "any"
+      ],
+      "tag": "give",
+      "repeatable": false
+    },
+    {
+      "id": "ev_grove_shard",
+      "conversation": "Claude/scripts/street_events/ev_grove_shard.json",
+      "place": "whispering_groves",
+      "dayPart": "night",
+      "acts": [
+        3,
+        5
+      ],
+      "ages": [
+        "any"
+      ],
+      "tag": "plain",
+      "repeatable": false
+    },
+    {
+      "id": "ev_ink_copyist",
+      "conversation": "Claude/scripts/street_events/ev_ink_copyist.json",
+      "place": "inkward",
+      "dayPart": "day",
+      "acts": [
+        2,
+        5
+      ],
+      "ages": [
+        "any"
+      ],
+      "tag": "give",
+      "repeatable": false,
+      "leadsTo": "sq_ink_copyist"
+    },
+    {
+      "id": "ev_ink_glyph",
+      "conversation": "Claude/scripts/street_events/ev_ink_glyph.json",
+      "place": "inkward",
+      "dayPart": "dusk",
+      "acts": [
+        2,
+        5
+      ],
+      "ages": [
+        "any"
+      ],
+      "tag": "plain",
+      "repeatable": false,
+      "leadsTo": "fl_scholars_door"
+    },
+    {
+      "id": "ev_ink_pages",
+      "conversation": "Claude/scripts/street_events/ev_ink_pages.json",
+      "place": "inkward",
+      "dayPart": "night",
+      "acts": [
+        2,
+        5
+      ],
+      "ages": [
+        "any"
+      ],
+      "tag": "plain",
+      "repeatable": false,
+      "leadsTo": "sq_ink_pages"
+    },
+    {
+      "id": "ev_ink_scholars",
+      "conversation": "Claude/scripts/street_events/ev_ink_scholars.json",
+      "place": "inkward",
+      "dayPart": "day",
+      "acts": [
+        3,
+        5
+      ],
+      "ages": [
+        "any"
+      ],
+      "tag": "plain",
+      "repeatable": false
+    },
+    {
+      "id": "ev_lumen_glasses",
+      "conversation": "Claude/scripts/street_events/ev_lumen_glasses.json",
+      "place": "lumen_ring",
+      "dayPart": "day",
+      "acts": [
+        1,
+        1
+      ],
+      "ages": [
+        "child"
+      ],
+      "tag": "give",
+      "repeatable": false,
+      "leadsTo": "sq_lumen_hours"
+    },
+    {
+      "id": "ev_lumen_horn",
+      "conversation": "Claude/scripts/street_events/ev_lumen_horn.json",
+      "place": "lumen_ring",
+      "dayPart": "day",
+      "acts": [
+        2,
+        5
+      ],
+      "ages": [
+        "any"
+      ],
+      "tag": "take",
+      "repeatable": false,
+      "leadsTo": "sq_lumen_arcade"
+    },
+    {
+      "id": "ev_lumen_lamp",
+      "conversation": "Claude/scripts/street_events/ev_lumen_lamp.json",
+      "place": "lumen_ring",
+      "dayPart": "night",
+      "acts": [
+        3,
+        5
+      ],
+      "ages": [
+        "any"
+      ],
+      "tag": "plain",
+      "repeatable": false,
+      "leadsTo": "sq_lumen_halo"
+    },
+    {
+      "id": "ev_lumen_preacher",
+      "conversation": "Claude/scripts/street_events/ev_lumen_preacher.json",
+      "place": "lumen_ring",
+      "dayPart": "dusk",
+      "acts": [
+        1,
+        3
+      ],
+      "ages": [
+        "any"
+      ],
+      "tag": "plain",
+      "repeatable": false,
+      "weekdayLean": "dawnday"
+    },
+    {
+      "id": "ev_lumen_race",
+      "conversation": "Claude/scripts/street_events/ev_lumen_race.json",
+      "place": "lumen_ring",
+      "dayPart": "day",
+      "acts": [
+        1,
+        5
+      ],
+      "ages": [
+        "child",
+        "teen"
+      ],
+      "tag": "plain",
+      "repeatable": false
+    },
+    {
+      "id": "ev_pens_cold",
+      "conversation": "Claude/scripts/street_events/ev_pens_cold.json",
+      "place": "endless_reach",
+      "dayPart": "night",
+      "acts": [
+        2,
+        5
+      ],
+      "ages": [
+        "any"
+      ],
+      "tag": "plain",
+      "repeatable": false
+    },
+    {
+      "id": "ev_reach_herd",
+      "conversation": "Claude/scripts/street_events/ev_reach_herd.json",
+      "place": "endless_reach",
+      "dayPart": "day",
+      "acts": [
+        2,
+        5
+      ],
+      "ages": [
+        "any"
+      ],
+      "tag": "plain",
+      "repeatable": false
+    },
+    {
+      "id": "ev_reach_rider",
+      "conversation": "Claude/scripts/street_events/ev_reach_rider.json",
+      "place": "endless_reach",
+      "dayPart": "day",
+      "acts": [
+        2,
+        5
+      ],
+      "ages": [
+        "any"
+      ],
+      "tag": "give",
+      "repeatable": false
+    },
+    {
+      "id": "ev_reach_storm",
+      "conversation": "Claude/scripts/street_events/ev_reach_storm.json",
+      "place": "endless_reach",
+      "dayPart": "any",
+      "acts": [
+        1,
+        5
+      ],
+      "ages": [
+        "any"
+      ],
+      "tag": "plain",
+      "repeatable": false,
+      "weather": [
+        "storm"
+      ]
+    },
+    {
+      "id": "ev_shore_wreck",
+      "conversation": "Claude/scripts/street_events/ev_shore_wreck.json",
+      "place": "azure_shallows",
+      "dayPart": "dawn",
+      "acts": [
+        2,
+        5
+      ],
+      "ages": [
+        "any"
+      ],
+      "tag": "plain",
+      "repeatable": false
+    },
+    {
+      "id": "ev_spine_bell",
+      "conversation": "Claude/scripts/street_events/ev_spine_bell.json",
+      "place": "citadel_spine",
+      "dayPart": "night",
+      "acts": [
+        2,
+        3
+      ],
+      "ages": [
+        "any"
+      ],
+      "tag": "plain",
+      "repeatable": false,
+      "weekdayLean": "bellday",
+      "leadsTo": "sq_spine_bell"
+    },
+    {
+      "id": "ev_spine_bribe",
+      "conversation": "Claude/scripts/street_events/ev_spine_bribe.json",
+      "place": "citadel_spine",
+      "dayPart": "day",
+      "acts": [
+        2,
+        5
+      ],
+      "ages": [
+        "adult"
+      ],
+      "tag": "take",
+      "repeatable": false
+    },
+    {
+      "id": "ev_spine_carver",
+      "conversation": "Claude/scripts/street_events/ev_spine_carver.json",
+      "place": "citadel_spine",
+      "dayPart": "dawn",
+      "acts": [
+        1,
+        5
+      ],
+      "ages": [
+        "any"
+      ],
+      "tag": "give",
+      "repeatable": false,
+      "leadsTo": "sq_spine_names"
+    },
+    {
+      "id": "ev_spine_helmet",
+      "conversation": "Claude/scripts/street_events/ev_spine_helmet.json",
+      "place": "citadel_spine",
+      "dayPart": "day",
+      "acts": [
+        1,
+        1
+      ],
+      "ages": [
+        "child"
+      ],
+      "tag": "give",
+      "repeatable": false,
+      "leadsTo": "sq_spine_kit"
+    },
+    {
+      "id": "ev_veil_spring",
+      "conversation": "Claude/scripts/street_events/ev_veil_spring.json",
+      "place": "verdant_veil",
+      "dayPart": "dawn",
+      "acts": [
+        2,
+        5
+      ],
+      "ages": [
+        "any"
+      ],
+      "tag": "give",
+      "repeatable": false
+    },
+    {
+      "id": "ev_vein_payroll",
+      "conversation": "Claude/scripts/street_events/ev_vein_payroll.json",
+      "place": "veinworks",
+      "dayPart": "dusk",
+      "acts": [
+        2,
+        5
+      ],
+      "ages": [
+        "adult"
+      ],
+      "tag": "take",
+      "repeatable": false,
+      "weekdayLean": "drawday"
+    },
+    {
+      "id": "ev_vein_shift",
+      "conversation": "Claude/scripts/street_events/ev_vein_shift.json",
+      "place": "veinworks",
+      "dayPart": "dawn",
+      "acts": [
+        2,
+        5
+      ],
+      "ages": [
+        "any"
+      ],
+      "tag": "plain",
+      "repeatable": false,
+      "leadsTo": "sq_vein_shift"
+    },
+    {
+      "id": "ev_vein_whistle",
+      "conversation": "Claude/scripts/street_events/ev_vein_whistle.json",
+      "place": "veinworks",
+      "dayPart": "day",
+      "acts": [
+        1,
+        5
+      ],
+      "ages": [
+        "any"
+      ],
+      "tag": "plain",
+      "repeatable": false,
+      "weekdayLean": "pyreday",
+      "leadsTo": "sq_vein_whistle"
+    },
+    {
+      "id": "ev_vein_winch",
+      "conversation": "Claude/scripts/street_events/ev_vein_winch.json",
+      "place": "veinworks",
+      "dayPart": "day",
+      "acts": [
+        2,
+        2
+      ],
+      "ages": [
+        "any"
+      ],
+      "tag": "give",
+      "repeatable": false,
+      "leadsTo": "sq_vein_gate"
+    },
+    {
+      "id": "ev_warren_bread",
+      "conversation": "Claude/scripts/street_events/ev_warren_bread.json",
+      "place": "warrenrow",
+      "dayPart": "dawn",
+      "acts": [
+        1,
+        3
+      ],
+      "ages": [
+        "any"
+      ],
+      "tag": "give",
+      "repeatable": false,
+      "weekdayLean": "dawnday",
+      "leadsTo": "sq_warren_bread"
+    },
+    {
+      "id": "ev_warren_debt",
+      "conversation": "Claude/scripts/street_events/ev_warren_debt.json",
+      "place": "warrenrow",
+      "dayPart": "day",
+      "acts": [
+        1,
+        5
+      ],
+      "ages": [
+        "adult"
+      ],
+      "tag": "give",
+      "repeatable": false
+    },
+    {
+      "id": "ev_warren_knock",
+      "conversation": "Claude/scripts/street_events/ev_warren_knock.json",
+      "place": "warrenrow",
+      "dayPart": "day",
+      "acts": [
+        1,
+        1
+      ],
+      "ages": [
+        "child"
+      ],
+      "tag": "plain",
+      "repeatable": false,
+      "leadsTo": "sq_warren_shelter"
+    },
+    {
+      "id": "ev_warren_wall",
+      "conversation": "Claude/scripts/street_events/ev_warren_wall.json",
+      "place": "warrenrow",
+      "dayPart": "night",
+      "acts": [
+        1,
+        2
+      ],
+      "ages": [
+        "any"
+      ],
+      "tag": "plain",
+      "repeatable": false,
+      "leadsTo": "sq_warren_walls"
+    }
+  ]
+}

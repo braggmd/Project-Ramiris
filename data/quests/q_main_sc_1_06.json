@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] sc_1_06, Cut, Play, The First King's temple. From the Act scene breakdown.
+  "id": "q_main_sc_1_06",
+  "draft": true,
+  "kind": "main",
+  "title": "The Awakening",
+  "acts": [
+    "1"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a1_awaken"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "The player can channel. A vision of the First King's hand holding a flame points to his first labyrinth, Pyre (Oriid, 12/02 15:21)",
+      "done": [
+        "scene:a1_awaken"
+      ]
+    }
+  ],
+  "done_sets": [
+    "aging.adult",
+    "labyrinth.pyre.known",
+    "quest.main_sc_1_06.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

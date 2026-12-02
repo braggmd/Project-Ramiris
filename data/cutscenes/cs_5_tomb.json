@@ -1,0 +1,76 @@
+{
+  // [DRAFT - Claude] sc_5_01. Dawnlight is gained inside. If Saiya's rite was saved, her full-form scene plays in the tomb.
+  "id": "cs_5_tomb",
+  "title": "The Sunstone Waste",
+  "draft": true,
+  "anchor": "player",
+  "actors": [
+    {
+      "id": "adult",
+      "kind": "human",
+      "height": 1.78,
+      "shirt": "#5A4632",
+      "pants": "#2E2A26",
+      "hair": "#4A3020",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "echo",
+      "kind": "human",
+      "height": 1.8,
+      "shirt": "#F2E6C8",
+      "pants": "#D8CBA8",
+      "hair": "#F2E6C8",
+      "pos": [
+        0,
+        0,
+        40
+      ],
+      "yaw": 180
+    }
+  ],
+  "shots": [
+    {
+      "seconds": 5,
+      "fov": 70,
+      "from": [
+        0,
+        2,
+        -4
+      ],
+      "look": [
+        0,
+        0,
+        60
+      ],
+      "line": "Under the temple, a desert under a slow sun."
+    },
+    {
+      "seconds": 6,
+      "fov": 30,
+      "from": [
+        0,
+        1.6,
+        30
+      ],
+      "look_actor": "echo",
+      "line": "Far off, a figure of light stands at the tomb's mouth, waiting."
+    },
+    {
+      "seconds": 4,
+      "fov": 45,
+      "from": [
+        1.5,
+        1.6,
+        -2
+      ],
+      "look_actor": "adult",
+      "line": "The First King's last labyrinth. He kept the light for the end."
+    }
+  ]
+}

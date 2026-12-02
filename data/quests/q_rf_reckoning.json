@@ -1,0 +1,49 @@
+{
+  // [DRAFT - Claude] Major choice row 42. A sentence (holding the tunnels in rq_rf_9 unpaid) can win the Warren back; a fight or a run leaves it hostile.
+  "id": "q_rf_reckoning",
+  "draft": true,
+  "kind": "district",
+  "title": "The Deep Rang",
+  "acts": [
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "frostshatter_peaks",
+  "heard": [
+    "rf.sneak.seen|rf.smuggler.paid"
+  ],
+  "start": [
+    "labyrinth.draw.cleared"
+  ],
+  "talk": [
+    "rf_reckoning"
+  ],
+  "steps": [
+    {
+      "id": "face",
+      "goal": "Come out of the Deep Warren and face the Warren.",
+      "done": [
+        "scene:rf_reckoning"
+      ]
+    },
+    {
+      "id": "end",
+      "goal": "Serve the sentence, fight your way out, or run.",
+      "done": [
+        "ws.rf.warren=sentenced|ws.rf.warren=hostile|ws.rf.warren=watched"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.rf_reckoning.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "major_choice": 42,
+  "bot": {
+    "main": "skip",
+    "evil": "skip"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  // [DRAFT - Claude] Ice range chain, step 1: the quiet camp
+  "id": "rq_ice_1",
+  "draft": true,
+  "start": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "who": "Edda Lorn",
+      "line": "The cutters' camp hasn't sent smoke for three days. They always send smoke.",
+      "options": [
+        {
+          "text": "I'll go up.",
+          "goto": "go",
+          "set": [
+            "rq.ice.on"
+          ]
+        },
+        {
+          "text": "Maybe they moved on.",
+          "goto": "moved"
+        }
+      ]
+    },
+    {
+      "id": "moved",
+      "who": "Edda Lorn",
+      "line": "With their tools still in the ice? Cutters don't leave tools.",
+      "options": [
+        {
+          "text": "I'll go up.",
+          "goto": "go",
+          "set": [
+            "rq.ice.on"
+          ]
+        },
+        {
+          "text": "Then I'll look later.",
+          "goto": "later"
+        }
+      ]
+    },
+    {
+      "id": "go",
+      "who": "Edda Lorn",
+      "line": "Take the toll bridge. If it's down, you know how to make another."
+    },
+    {
+      "id": "later",
+      "who": "Edda Lorn",
+      "line": "Later is cold up there."
+    }
+  ]
+}

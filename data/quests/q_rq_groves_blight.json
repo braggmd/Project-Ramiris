@@ -1,0 +1,35 @@
+{
+  // [DRAFT - Claude] Local quest in Whispering Groves.
+  "id": "q_rq_groves_blight",
+  "draft": true,
+  "kind": "district",
+  "title": "Blight",
+  "acts": [
+    "1",
+    "2",
+    "3"
+  ],
+  "where": "whispering_groves",
+  "heard": [],
+  "start": [],
+  "talk": [],
+  "steps": [
+    {
+      "id": "do",
+      "goal": "A ring of grey trees spreading from a buried Cult lamp. Dig it up and the ring stops.",
+      "done": [
+        "quest.rq_groves_blight.done"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.rq_groves_blight.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  // [DRAFT - Claude] sc_1_11, Talk, A wandering merchant's cart. From the Act scene breakdown.
+  "id": "q_main_sc_1_11",
+  "draft": true,
+  "kind": "main",
+  "title": "Saiya at the stall",
+  "acts": [
+    "1"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a1_saiya_stall"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "First meeting. Her stock is overpriced.",
+      "done": [
+        "scene:a1_saiya_stall"
+      ]
+    }
+  ],
+  "done_sets": [
+    "companion.saiya.met",
+    "quest.main_sc_1_11.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

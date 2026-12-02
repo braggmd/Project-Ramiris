@@ -1,0 +1,38 @@
+{
+  // [DRAFT - Claude] sc_4_05, Talk, Fits the run. From the Act scene breakdown.
+  "id": "q_main_sc_4_05",
+  "draft": true,
+  "kind": "main",
+  "title": "The edge Moment",
+  "acts": [
+    "4"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a4_edge_prisoner",
+    "a4_edge_envoy"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "The point of no return for the absolutes. A Radiant or Hollow run locks here",
+      "done": [
+        "scene:a4_edge_prisoner",
+        "scene:a4_edge_envoy"
+      ]
+    }
+  ],
+  "done_sets": [
+    "scale.locked",
+    "quest.main_sc_4_05.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "major_choice": 30,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

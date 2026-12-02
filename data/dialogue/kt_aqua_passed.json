@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Claude] King's Trial, aqua, passed. Sets trial_done in code. A short word to the old Echo, no Heart tag.
+  // [DRAFT - Claude] King's Trial, aqua, passed. Sets labyrinth.aqua.trial in code. A short word to the old Echo, no Heart tag.
   "id": "kt_aqua_passed",
   "draft": true,
   "start": "p",
@@ -13,15 +13,15 @@
           "text": "Say nothing.",
           "goto": "quiet",
           "set": [
-            "kt.aqua.passed"
+            "labyrinth.aqua.trial"
           ]
         },
         {
           "text": "You got close.",
           "goto": "close",
           "set": [
-            "kt.aqua.passed",
-            "kt.aqua.spoke"
+            "labyrinth.aqua.trial",
+            "labyrinth.aqua.trial_spoke"
           ],
           "road": "lantern"
         },
@@ -29,7 +29,7 @@
           "text": "Walk past him.",
           "goto": "past",
           "set": [
-            "kt.aqua.passed"
+            "labyrinth.aqua.trial"
           ],
           "road": "iron"
         }

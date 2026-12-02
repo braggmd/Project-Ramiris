@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Redemption. Plays when an evil-run player walks into the black seam with empty hands.
+  "id": "a5_black_seam",
+  "draft": true,
+  "start": "walk",
+  "nodes": [
+    {
+      "id": "walk",
+      "who": "The black seam",
+      "line": "It is cold, and it is very interested in what you brought. You brought nothing.",
+      "next": "out"
+    },
+    {
+      "id": "out",
+      "who": "The black seam",
+      "line": "When it lets you go, the powers are gone, and you are still here."
+    }
+  ]
+}

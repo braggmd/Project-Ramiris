@@ -1,0 +1,59 @@
+{
+  // [DRAFT - Claude] Major choices row 40: the drowned bell
+  "id": "rq_sea_4",
+  "draft": true,
+  "start": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "who": "Legion captain",
+      "line": "That bell called our fleet home once. Give it back, and our dead come up to the light.",
+      "options": [
+        {
+          "text": "Take it. Call them home.",
+          "goto": "legion",
+          "set": [
+            "rq.sea.4",
+            "ws.sea_bell=legion"
+          ],
+          "heart": "good",
+          "major_choice": 40
+        },
+        {
+          "text": "The Stormcallers will silence it.",
+          "goto": "silence",
+          "set": [
+            "rq.sea.4",
+            "ws.sea_bell=silenced"
+          ],
+          "major_choice": 40
+        },
+        {
+          "text": "The Chandler's people pay well for old bells.",
+          "goto": "sell",
+          "set": [
+            "rq.sea.4",
+            "ws.sea_bell=sold"
+          ],
+          "heart": "evil",
+          "major_choice": 40
+        }
+      ]
+    },
+    {
+      "id": "legion",
+      "who": "Legion captain",
+      "line": "She rings it once. Across the water, pale shapes rise, and stay, and sink again."
+    },
+    {
+      "id": "silence",
+      "who": "Legion captain",
+      "line": "She spits. The Stormcallers sing over it until the water goes flat."
+    },
+    {
+      "id": "sell",
+      "who": "Legion captain",
+      "line": "She doesn't draw. She just remembers your face."
+    }
+  ]
+}

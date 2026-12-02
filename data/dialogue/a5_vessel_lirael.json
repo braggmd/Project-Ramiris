@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The Seal, lirael as vessel. Plays when the sworn companion kneels at the seal stone. The seal closes when the player walks out of the ring and leaves them.
+  "id": "a5_vessel_lirael",
+  "draft": true,
+  "start": "kneel",
+  "nodes": [
+    {
+      "id": "kneel",
+      "who": "Lirael Mossvein",
+      "line": "Plant something where I was.",
+      "next": "walk"
+    },
+    {
+      "id": "walk",
+      "who": "The seal stone",
+      "line": "The ring closes when you step out of it. You have to be the one who walks away."
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  // [DRAFT - Claude] Faction line from Outsider_faction_lines_v1_OPTION.md: Door, Errand, Test, Oath, Turn. Joining is tracked by the faction's Standing.
+  "id": "q_faction_grove_wardens",
+  "draft": true,
+  "kind": "faction",
+  "title": "Grove Wardens",
+  "acts": [
+    "2",
+    "3",
+    "4"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "fl_grove_shards"
+  ],
+  "steps": [
+    {
+      "id": "door",
+      "goal": "A grove road blocked by blight. Clear it, and a Warden thanks you with a seed",
+      "done": [
+        "quest.faction_grove_wardens.door"
+      ]
+    },
+    {
+      "id": "errand",
+      "goal": "Guard a Shard-carrier from Inkward thieves (the Reader's people)",
+      "done": [
+        "quest.faction_grove_wardens.errand"
+      ]
+    },
+    {
+      "id": "test",
+      "goal": "Kaelin's shard test (Major choices row 11). Without Kaelin, the Matron asks the player to keep a Shard safe overnight while it plays",
+      "done": [
+        "quest.faction_grove_wardens.test"
+      ]
+    },
+    {
+      "id": "oath",
+      "goal": "The Shards rebuilt into the First King's memory, heard in the Whispering Shrine",
+      "done": [
+        "quest.faction_grove_wardens.oath"
+      ]
+    },
+    {
+      "id": "turn",
+      "goal": "The Matron offers the Shards to the city as proof of the seal's cost. Carry them to the Inkward archive so everyone can hear them (good), or sell them to the Reader for his clauses (evil).",
+      "done": [
+        "quest.faction_grove_wardens.turn"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.faction_grove_wardens.done"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "major_choice": 36,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

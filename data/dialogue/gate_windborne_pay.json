@@ -1,0 +1,52 @@
+{
+  // [DRAFT - Claude] The Windborne camp: Arlo, a herd boy who wants marks more than he wants the Clan's good opinion. The paid back way.
+  "id": "gate_windborne_pay",
+  "draft": true,
+  "start": "offer",
+  "nodes": [
+    {
+      "id": "offer",
+      "who": "Arlo",
+      "line": "Hundred and fifty. I'll leave the rope down on the east side, and I never saw you.",
+      "options": [
+        {
+          "text": "150. Done.",
+          "goto": "paid",
+          "set": [
+            "gate.windborne.paid",
+            "ws.gate.windborne.route=paid"
+          ]
+        },
+        {
+          "text": "Keep quiet about this, or I'll make sure they hear your name.",
+          "goto": "threat",
+          "set": [
+            "gate.windborne.paid",
+            "gate.windborne.threatened",
+            "ws.gate.windborne.route=paid"
+          ],
+          "heart": "evil"
+        },
+        {
+          "text": "No.",
+          "goto": "no"
+        }
+      ]
+    },
+    {
+      "id": "paid",
+      "who": "Arlo",
+      "line": "Don't come out the way you went in. They always check that way first."
+    },
+    {
+      "id": "threat",
+      "who": "Arlo",
+      "line": "He goes pale. He does it anyway."
+    },
+    {
+      "id": "no",
+      "who": "Arlo",
+      "line": "Then good luck at the front."
+    }
+  ]
+}

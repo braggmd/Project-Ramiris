@@ -1,0 +1,35 @@
+{
+  // [DRAFT - Claude] sc_p_05, Play, A stall alley. From the Act scene breakdown.
+  "id": "q_main_sc_p_05",
+  "draft": true,
+  "kind": "main",
+  "title": "The hooded child",
+  "acts": [
+    "prologue"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "pro_hooded"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "A child with odd hearing pulls the player into a crawl-gap a second before the Thralls pass. Their face is never shown.",
+      "done": [
+        "scene:pro_hooded"
+      ]
+    }
+  ],
+  "done_sets": [
+    "rf.prologue_child",
+    "quest.main_sc_p_05.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

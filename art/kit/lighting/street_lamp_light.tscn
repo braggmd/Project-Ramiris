@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[node name="StreetLampLight" type="OmniLight3D"]
+light_color = Color(1.0, 0.72, 0.40, 1)
+light_energy = 1.4
+omni_range = 9.0
+omni_attenuation = 1.4
+shadow_enabled = false

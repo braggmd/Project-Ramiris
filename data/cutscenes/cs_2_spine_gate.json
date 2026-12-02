@@ -1,0 +1,140 @@
+{
+  // [DRAFT - Claude] sc_2_14. The choice (hold or counter-charge) is a talk after the cut, Moment 3.
+  "id": "cs_2_spine_gate",
+  "title": "The Spine gate",
+  "draft": true,
+  "anchor": "world",
+  "actors": [
+    {
+      "id": "shepherd",
+      "kind": "robed",
+      "height": 1.98,
+      "shirt": "#6A6A64",
+      "pants": "#4A4A44",
+      "hair": "#6A5A4A",
+      "pos": [
+        0,
+        0,
+        30
+      ],
+      "yaw": 180,
+      "label": "Radomir Kessel"
+    },
+    {
+      "id": "beasts",
+      "kind": "thrall",
+      "pos": [
+        -12,
+        0,
+        22
+      ],
+      "yaw": 180,
+      "count": 12,
+      "step": [
+        2,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "guards",
+      "kind": "human",
+      "height": 1.8,
+      "shirt": "#C9A23A",
+      "pants": "#7A1E1E",
+      "hair": "#2A2A2A",
+      "pos": [
+        -8,
+        0,
+        0
+      ],
+      "yaw": 0,
+      "count": 8,
+      "step": [
+        2,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "aldric",
+      "kind": "human",
+      "height": 1.86,
+      "shirt": "#D4AF37",
+      "pants": "#8B1A1A",
+      "hair": "#8A8A8A",
+      "pos": [
+        0,
+        0,
+        -2
+      ],
+      "yaw": 0
+    }
+  ],
+  "shots": [
+    {
+      "seconds": 5,
+      "fov": 70,
+      "from": [
+        0,
+        12,
+        -10
+      ],
+      "look": [
+        0,
+        0,
+        22
+      ],
+      "line": "Beasts in a line from the grass to the gate."
+    },
+    {
+      "seconds": 4,
+      "fov": 38,
+      "from": [
+        2,
+        1.8,
+        24
+      ],
+      "look_actor": "shepherd",
+      "line": "Behind them, a big man walks, scratching a hunter's head."
+    },
+    {
+      "seconds": 5,
+      "fov": 40,
+      "from": [
+        0,
+        1.8,
+        26
+      ],
+      "look_actor": "shepherd",
+      "who": "Radomir Kessel",
+      "line": "Easy now. Easy. There's plenty for everyone."
+    },
+    {
+      "seconds": 4,
+      "fov": 45,
+      "from": [
+        2,
+        1.7,
+        -5
+      ],
+      "look_actor": "aldric",
+      "who": "Aldric",
+      "line": "Whatever you pick, I'll hold the door."
+    },
+    {
+      "seconds": 3,
+      "fov": 55,
+      "from": [
+        0,
+        2,
+        -8
+      ],
+      "look": [
+        0,
+        1,
+        10
+      ]
+    }
+  ]
+}

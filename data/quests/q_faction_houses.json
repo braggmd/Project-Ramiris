@@ -1,0 +1,67 @@
+{
+  // [DRAFT - Claude] Faction line from Faction_story_lines_v1_OPTION.md: Door, Errand, Test, Oath, Turn. Joining is tracked by the faction's Standing.
+  "id": "q_faction_houses",
+  "draft": true,
+  "kind": "faction",
+  "title": "Great Houses",
+  "acts": [
+    "1",
+    "2",
+    "3",
+    "4"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "fl_houses_dark",
+    "fl_houses_door"
+  ],
+  "steps": [
+    {
+      "id": "door",
+      "goal": "Pell's household, or a clerk job in the New Castle",
+      "done": [
+        "quest.faction_houses.door"
+      ]
+    },
+    {
+      "id": "errand",
+      "goal": "Fund the Windborne for the Spine gate assault, on House credit",
+      "done": [
+        "quest.faction_houses.errand"
+      ]
+    },
+    {
+      "id": "test",
+      "goal": "Choose which House to back in a credit war: Solari, Veyra or Thalor",
+      "done": [
+        "quest.faction_houses.test"
+      ]
+    },
+    {
+      "id": "oath",
+      "goal": "Sworn as a Factor with a House seal",
+      "done": [
+        "quest.faction_houses.oath"
+      ]
+    },
+    {
+      "id": "turn",
+      "goal": "When the districts go dark, the House offers to keep its own districts lit and let the poor ones fail. Accept (evil) or spend the House's credit on the poor districts and lose the seal (good)",
+      "done": [
+        "quest.faction_houses.turn"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.faction_houses.done"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "major_choice": 27,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  // [DRAFT - Claude] Second pass, layer 2. Filled from the save by data/lore/personal_steps.json. Opens the element's Ascension fork.
+  "id": "q_own_dawnlight",
+  "draft": true,
+  "kind": "labyrinth",
+  "title": "The second door: The First King's tomb",
+  "acts": [
+    "4",
+    "5"
+  ],
+  "where": "kings_tomb",
+  "heard": [
+    "labyrinth.dawnlight.trial"
+  ],
+  "start": [
+    "tree.dawnlight.tier5"
+  ],
+  "talk": [
+    "ps_dawnlight_door"
+  ],
+  "steps": [
+    {
+      "id": "door",
+      "goal": "Open the door shaped like you.",
+      "done": [
+        "scene:ps_dawnlight_door"
+      ]
+    },
+    {
+      "id": "own_step",
+      "goal": "Pass your own step, built from what you did.",
+      "done": [
+        "labyrinth.dawnlight.own_step"
+      ]
+    }
+  ],
+  "done_sets": [
+    "labyrinth.dawnlight.own_step",
+    "ascension.fork.dawnlight"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "bot": {
+    "main": "skip",
+    "evil": "skip"
+  }
+}

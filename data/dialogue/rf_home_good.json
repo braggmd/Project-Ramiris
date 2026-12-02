@@ -1,0 +1,39 @@
+{
+  // [DRAFT - Claude] The burrow, offered outright. Plays after rq_rf_8 when ws.heart.band is good or absolute_good.
+  "id": "rf_home_good",
+  "draft": true,
+  "start": "offer",
+  "nodes": [
+    {
+      "id": "offer",
+      "who": "Elder Irena Havel",
+      "line": "There's a burrow by the warm wall. It's been empty since my brother. Nobody will ask you to leave it.",
+      "options": [
+        {
+          "text": "I'll take it.",
+          "goto": "take",
+          "set": [
+            "home.rabbit_folk_burrow.owned"
+          ]
+        },
+        {
+          "text": "Keep it for me. I'm not done out there.",
+          "goto": "keep",
+          "set": [
+            "home.rabbit_folk_burrow.offered"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "take",
+      "who": "Elder Irena Havel",
+      "line": "Shoes off inside. That's the only rule we'll make you keep."
+    },
+    {
+      "id": "keep",
+      "who": "Elder Irena Havel",
+      "line": "It'll keep. So will we."
+    }
+  ]
+}

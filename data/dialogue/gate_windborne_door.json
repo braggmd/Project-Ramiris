@@ -1,0 +1,74 @@
+{
+  // [DRAFT - Claude] The Windborne camp: the keeper reads Standing. Honest: ws.standing.windborne>=trusted|companion.rhen.recruited.
+  "id": "gate_windborne_door",
+  "draft": true,
+  "start": "door",
+  "nodes": [
+    {
+      "id": "door",
+      "who": "Hadda Rhenmark",
+      "line": "Who are you, and who sent you?",
+      "options": [
+        {
+          "text": "You know me.",
+          "goto": "welcome",
+          "need": [
+            "ws.standing.windborne>=trusted|companion.rhen.recruited"
+          ],
+          "set": [
+            "ws.gate.windborne=welcome"
+          ]
+        },
+        {
+          "text": "Nobody. I'm asking.",
+          "goto": "refused",
+          "need": [
+            "!ws.standing.windborne>=trusted"
+          ],
+          "set": [
+            "ws.gate.windborne=refused"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "welcome",
+      "who": "Hadda Rhenmark",
+      "line": "Ride in. Rhen's word, or your own, is good at this fire."
+    },
+    {
+      "id": "refused",
+      "who": "Hadda Rhenmark",
+      "line": "You're nobody yet. Nobody sleeps in the lines.",
+      "next": "earn"
+    },
+    {
+      "id": "earn",
+      "who": "Hadda Rhenmark",
+      "line": "There is one way in for someone like you. Ride a night watch on the herd. If it's all still there at dawn, so are you.",
+      "options": [
+        {
+          "text": "I'll do it.",
+          "goto": "took",
+          "set": [
+            "clan.earn.watch"
+          ]
+        },
+        {
+          "text": "Not today.",
+          "goto": "bye"
+        }
+      ]
+    },
+    {
+      "id": "took",
+      "who": "Hadda Rhenmark",
+      "line": "Then do it, and come back."
+    },
+    {
+      "id": "bye",
+      "who": "Hadda Rhenmark",
+      "line": "The answer will be the same tomorrow."
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  // [DRAFT - Claude] sc_5_04. The seal is light, so Dawnlight opens it. With Draw, the crossing is easier (play).
+  "id": "cs_5_moon_gate",
+  "title": "The moon gate",
+  "draft": true,
+  "anchor": "player",
+  "actors": [
+    {
+      "id": "adult",
+      "kind": "human",
+      "height": 1.78,
+      "shirt": "#5A4632",
+      "pants": "#2E2A26",
+      "hair": "#4A3020",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0
+    }
+  ],
+  "shots": [
+    {
+      "seconds": 4,
+      "fov": 45,
+      "from": [
+        2,
+        1.6,
+        -3
+      ],
+      "look": [
+        0,
+        2,
+        4
+      ],
+      "line": "The gate is a line of light with a hole in it."
+    },
+    {
+      "seconds": 6,
+      "fov": 35,
+      "from": [
+        0,
+        1.6,
+        -1
+      ],
+      "look": [
+        0,
+        2,
+        6
+      ],
+      "line": "Dawnlight fills the hole. The line is whole for the first time in nine hundred years."
+    },
+    {
+      "seconds": 5,
+      "fov": 80,
+      "from": [
+        0,
+        2,
+        -2
+      ],
+      "look": [
+        0,
+        60,
+        100
+      ],
+      "line": "Then it opens."
+    }
+  ]
+}

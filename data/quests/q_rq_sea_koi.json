@@ -1,0 +1,33 @@
+{
+  // [DRAFT - Claude] Local quest in Azure Expanse.
+  "id": "q_rq_sea_koi",
+  "draft": true,
+  "kind": "district",
+  "title": "Koi",
+  "acts": [
+    "2"
+  ],
+  "where": "azure_shallows",
+  "heard": [],
+  "start": [],
+  "talk": [],
+  "steps": [
+    {
+      "id": "do",
+      "goal": "Luminous Koi light a safe channel at night. A Reefborn child counts them every year, and this year there are fewer.",
+      "done": [
+        "quest.rq_sea_koi.done"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.rq_sea_koi.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

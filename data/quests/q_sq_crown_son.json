@@ -1,0 +1,51 @@
+{
+  // [DRAFT - Claude] Crown Terraces side quest (Small). The Act 4 version is the same quest file read with the district's state; the game thread can split it out.
+  "id": "q_sq_crown_son",
+  "draft": true,
+  "kind": "district",
+  "title": "The Second Son",
+  "acts": [
+    "2"
+  ],
+  "where": "crown_terraces",
+  "heard": [],
+  "start": [
+    "scene:sq_crown_son"
+  ],
+  "talk": [
+    "sq_crown_son"
+  ],
+  "steps": [
+    {
+      "id": "take",
+      "goal": "Hear the giver out.",
+      "done": [
+        "scene:sq_crown_son"
+      ]
+    },
+    {
+      "id": "do",
+      "goal": "A House's younger son wants out of a marriage contract.",
+      "done": [
+        "quest.sq_crown_son.do"
+      ]
+    },
+    {
+      "id": "finish",
+      "goal": "Carry a letter, or read it first",
+      "done": [
+        "quest.sq_crown_son.finish"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.sq_crown_son.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  // [DRAFT - Claude] The moon prison, after Cassius falls. Companions name the places; nothing is chosen here. Major choice row 33 is made by the act the player does next.
+  "id": "a5_moon",
+  "draft": true,
+  "start": "land",
+  "nodes": [
+    {
+      "id": "land",
+      "who": "The moon",
+      "line": "Grey dust, no wind, and the city hanging overhead like a lamp somebody forgot.",
+      "next": "saiya"
+    },
+    {
+      "id": "saiya",
+      "who": "Saiya",
+      "line": "That white stone on the rim is the First King's. He put his hands on it and never took them off.",
+      "next": "stair"
+    },
+    {
+      "id": "stair",
+      "who": "Saiya",
+      "line": "The stair in the middle has seven sockets. Nobody has ever lit them all.",
+      "next": "iron"
+    },
+    {
+      "id": "iron",
+      "who": "Rhen Windmane",
+      "line": "And that ring is where Cassius knelt. It's still warm.",
+      "next": "end"
+    },
+    {
+      "id": "end",
+      "who": "The moon",
+      "line": "Take as long as you need. It has waited this long."
+    }
+  ]
+}

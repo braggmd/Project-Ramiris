@@ -1,0 +1,42 @@
+{
+  // [DRAFT - Claude] sc_3_10, Talk, Each companion's quest turn. From the Act scene breakdown.
+  "id": "q_main_sc_3_10",
+  "draft": true,
+  "kind": "main",
+  "title": "The companion oaths",
+  "acts": [
+    "3"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a3_oath_saiya",
+    "a3_oath_rhen",
+    "a3_oath_kaelin",
+    "a3_oath_lirael"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Once loyalty passes, each companion can swear the oath. From then on their soul can be claimed back",
+      "done": [
+        "scene:a3_oath_saiya",
+        "scene:a3_oath_rhen",
+        "scene:a3_oath_kaelin",
+        "scene:a3_oath_lirael"
+      ]
+    }
+  ],
+  "done_sets": [
+    "companion.<id>.oath",
+    "quest.main_sc_3_10.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "major_choice": 24,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

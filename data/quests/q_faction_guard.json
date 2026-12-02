@@ -1,0 +1,67 @@
+{
+  // [DRAFT - Claude] Faction line from Faction_story_lines_v1_OPTION.md: Door, Errand, Test, Oath, Turn. Joining is tracked by the faction's Standing.
+  "id": "q_faction_guard",
+  "draft": true,
+  "kind": "faction",
+  "title": "King's Guard",
+  "acts": [
+    "1",
+    "2",
+    "3",
+    "4"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "fl_guard_door",
+    "fl_guard_fence"
+  ],
+  "steps": [
+    {
+      "id": "door",
+      "goal": "Brin's household, or a Guard-roll teen job. Aldric notices the child from the Citadel stair",
+      "done": [
+        "quest.faction_guard.door"
+      ]
+    },
+    {
+      "id": "errand",
+      "goal": "Escort a caravan that the Shepherd's Beasts will hit (ties to the caravan scenes)",
+      "done": [
+        "quest.faction_guard.errand"
+      ]
+    },
+    {
+      "id": "test",
+      "goal": "Bring in a Syndicate fence alive. Turn him in honestly, or take his ledger and frame a rival",
+      "done": [
+        "quest.faction_guard.test"
+      ]
+    },
+    {
+      "id": "oath",
+      "goal": "Sworn at the Muster Stair. The contract knives",
+      "done": [
+        "quest.faction_guard.oath"
+      ]
+    },
+    {
+      "id": "turn",
+      "goal": "The Guard holds the districts during the Clock. A Warden player commands one district's defense",
+      "done": [
+        "quest.faction_guard.turn"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.faction_guard.done"
+  ],
+  "reward": {
+    "xp": "L"
+  },
+  "major_choice": 21,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

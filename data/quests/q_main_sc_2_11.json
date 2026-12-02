@@ -1,0 +1,38 @@
+{
+  // [DRAFT - Claude] sc_2_11, Talk, The household. From the Act scene breakdown.
+  "id": "q_main_sc_2_11",
+  "draft": true,
+  "kind": "main",
+  "title": "Who You House (Q16)",
+  "acts": [
+    "2"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a2_who_you_house",
+    "a2_katrina_rumor"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "A parent or companion is endangered on purpose. Wade is reported at the Shepherd's side",
+      "done": [
+        "scene:a2_who_you_house",
+        "scene:a2_katrina_rumor"
+      ]
+    }
+  ],
+  "done_sets": [
+    "wade.rumor",
+    "quest.main_sc_2_11.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "major_choice": 6,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

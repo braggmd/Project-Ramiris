@@ -1,0 +1,54 @@
+{
+  // [DRAFT - Claude] Endless Reach chain, step 1: the riderless beast
+  "id": "rq_reach_1",
+  "draft": true,
+  "start": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "who": "Stable hand",
+      "line": "Clan beast came in at dawn. Saddle on, rider gone, blood on the girth. Nobody here speaks its tongue.",
+      "options": [
+        {
+          "text": "I'll follow its trail back.",
+          "goto": "go",
+          "set": [
+            "rq.reach.on"
+          ]
+        },
+        {
+          "text": "Send word to the Clans.",
+          "goto": "word",
+          "set": [
+            "rq.reach.on"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "word",
+      "who": "Stable hand",
+      "line": "Word takes a week. That rider hasn't got one.",
+      "options": [
+        {
+          "text": "Then I'll go.",
+          "goto": "go"
+        },
+        {
+          "text": "Then they'll have to wait.",
+          "goto": "wait"
+        }
+      ]
+    },
+    {
+      "id": "go",
+      "who": "Stable hand",
+      "line": "Take the Herd's Highway. Watch the grass. If it laughs, run."
+    },
+    {
+      "id": "wait",
+      "who": "Stable hand",
+      "line": "He strokes the beast's neck and says nothing."
+    }
+  ]
+}

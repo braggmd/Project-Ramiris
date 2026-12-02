@@ -1,0 +1,40 @@
+{
+  // [DRAFT - Claude] sc_1_01, Hub, The overflow shelter, four doors. From the Act scene breakdown.
+  "id": "q_main_sc_1_01",
+  "draft": true,
+  "kind": "main",
+  "title": "Lockdown Day 1 (Q01 to Q05)",
+  "acts": [
+    "1"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a1_door_brin",
+    "a1_door_pell",
+    "a1_door_rook",
+    "a1_door_tovik"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Three households find the player, a fourth door opens at night. Taste is cheap, committing costs Standing",
+      "done": [
+        "scene:a1_door_brin",
+        "scene:a1_door_pell",
+        "scene:a1_door_rook",
+        "scene:a1_door_tovik"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.main_sc_1_01.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

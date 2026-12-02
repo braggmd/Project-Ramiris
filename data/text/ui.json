@@ -1,0 +1,218 @@
+{
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "draft": true,
+ "about": "Menu and HUD strings: pause tabs, journal, inventory, skills, map, codex, system and settings, HUD prompts and labels, toasts, death messages by band, title screen, co-op and ending names. {braces} are filled by the game.",
+ "source": "Claude/scripts/ingame_text.py (story thread). Ids from /mnt/project-files/v9-data/data/ (systems thread).",
+ "strings": {
+  "pause": {
+   "tabs": {
+    "journal": "Journal",
+    "inventory": "Inventory",
+    "skills": "Skills",
+    "map": "Map",
+    "codex": "Codex",
+    "system": "System"
+   },
+   "resume": "Resume"
+  },
+  "journal": {
+   "sections": {
+    "tracked": "Tracked",
+    "active": "Active",
+    "leads": "Heard of",
+    "done": "Done",
+    "failed": "Failed",
+    "hunt_board": "The Six Faces",
+    "trials": "King's Trials",
+    "grammar": "Field Grammar",
+    "notes": "Notes"
+   },
+   "kinds": {
+    "main": "Main",
+    "labyrinth": "Labyrinth",
+    "priest_hunt": "Priest hunt",
+    "faction": "Faction",
+    "companion": "Companion",
+    "district": "District",
+    "skill": "Skill and Growth",
+    "street_event": "Street",
+    "work_order": "Work order"
+   },
+   "states": {
+    "heard": "Heard of",
+    "active": "Active",
+    "done": "Done",
+    "failed": "Failed",
+    "changed": "Changed"
+   },
+   "track": "Track",
+   "untrack": "Stop tracking",
+   "timer": "There isn't much time.",
+   "empty": "Nothing yet. Listen to people."
+  },
+  "inventory": {
+   "hands": {
+    "left": "Left hand",
+    "right": "Right hand"
+   },
+   "slots": {
+    "head": "Head",
+    "body": "Body",
+    "hands": "Hands",
+    "feet": "Feet",
+    "charm": "Charm"
+   },
+   "use": "Use",
+   "drop": "Drop",
+   "equip": "Equip",
+   "weight": "Weight",
+   "marks": "Marks"
+  },
+  "skills": {
+   "columns": {
+    "body": "Body",
+    "skills": "Skills",
+    "powers": "Powers"
+   },
+   "level": "Soul Level {n}",
+   "points": "{n} points to spend"
+  },
+  "map": {
+   "city": "Lucendra",
+   "regions": "The land",
+   "you": "You",
+   "unknown": "Unexplored"
+  },
+  "codex": {
+   "sections": {
+    "people": "People",
+    "factions": "Factions",
+    "compass": "Compass",
+    "field_notes": "Field Notes"
+   },
+   "standing": {
+    "hostile": "Hostile",
+    "wary": "Wary",
+    "known": "Known",
+    "trusted": "Trusted",
+    "sworn": "Sworn"
+   },
+   "compass": {
+    "lantern": "Lantern",
+    "iron": "Iron",
+    "known": "Known",
+    "unknown": "Unknown",
+    "heroic": "Heroic",
+    "notorious": "Notorious"
+   }
+  },
+  "system": {
+   "save": "Save",
+   "load": "Load",
+   "settings": "Settings",
+   "difficulty": "Difficulty and assists",
+   "quit": "Quit",
+   "quit_confirm": "Leave the game? Anything since your last save will be lost.",
+   "difficulty_rows": {
+    "Harsh": "Harsh",
+    "Easier": "Easier"
+   },
+   "assist_pin": "Keep the direction pin on screen",
+   "accessibility": {
+    "element_shapes": "Element shapes",
+    "colourblind_presets_3": "Colourblind presets (3)",
+    "high_contrast_tells": "High contrast tells",
+    "text_size_3": "Text size (3)",
+    "subtitle_background": "Subtitle background",
+    "speaker_names": "Speaker names",
+    "fov_slider": "Fov slider",
+    "offscreen_sound_marks": "Offscreen sound marks",
+    "bellwright_beat_ring": "Bellwright beat ring",
+    "statue_sound_tell": "Statue sound tell",
+    "slow_on_perfect_parry": "Slow on perfect parry",
+    "aim_help": "Aim help",
+    "auto_pickup": "Auto pickup",
+    "hold_or_toggle": "Hold or toggle",
+    "puzzle_timing_assist": "Puzzle timing assist",
+    "one_hand_layout": "One hand layout",
+    "puzzle_outlines": "Puzzle outlines",
+    "last_listener_text_or_summary": "Last listener text or summary",
+    "quest_pin_on": "Quest pin on"
+   }
+  },
+  "hud": {
+   "prompt": {
+    "talk": "Talk",
+    "open": "Open",
+    "take": "Take",
+    "climb": "Climb",
+    "read": "Read",
+    "light": "Light",
+    "sit": "Sit",
+    "pick_lock": "Pick lock",
+    "hold_to_show": "Hold to show"
+   },
+   "money": "{n} marks",
+   "clock": {
+    "dawn": "Dawn",
+    "day": "Day",
+    "dusk": "Dusk",
+    "night": "Night"
+   },
+   "warrant": {
+    "1": "Noticed",
+    "2": "Wanted",
+    "3": "Hunted",
+    "4": "Manhunt",
+    "5": "Bounty"
+   },
+   "overload": "Overload",
+   "crystal": "Crystal charge",
+   "noticed": "Noticed",
+   "hidden": "Hidden"
+  },
+  "toasts": {
+   "level_up": "Soul Level {n}",
+   "skill_up": "{skill}: {grade}",
+   "quest_step": "{quest}: {step}",
+   "quest_done": "{quest}: done",
+   "quest_failed": "{quest}: failed",
+   "quest_heard": "New lead: {quest}",
+   "items": "Picked up {items}",
+   "standing": "{faction}: {standing}",
+   "power_new": "{power}",
+   "fork": "{power}: {fork}",
+   "saved": "Saved"
+  },
+  "death": {
+   "heal": "You wake in a relief hall. A day has passed.",
+   "stone": "Light leaves you, and the road keeps a white statue.",
+   "rot": "Out here, nothing comes back.",
+   "cult": "The Cult's mark is on you. No one wakes from this.",
+   "retry": "Try again",
+   "load": "Load a save"
+  },
+  "title": {
+   "new": "New game",
+   "continue": "Continue",
+   "load": "Load",
+   "settings": "Settings",
+   "quit": "Quit",
+   "draft_tag": "[DRAFT - Claude]"
+  },
+  "coop": {
+   "join": "Press any button to join",
+   "leave": "Leave",
+   "partner_down": "{name} is down."
+  },
+  "endings": {
+   "best": "Ascension",
+   "good": "The Seal",
+   "temp": "The Seal, for now",
+   "iron_seal": "The Iron Seal",
+   "damnation": "Damnation",
+   "redemption": "Redemption"
+  }
+ }
+}

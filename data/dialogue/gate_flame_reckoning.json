@@ -1,0 +1,88 @@
+{
+  // [DRAFT - Claude] The Old Castle's knight halls: the reckoning on the way out after a back way. Major choice row 45.
+  "id": "gate_flame_reckoning",
+  "draft": true,
+  "start": "wait",
+  "nodes": [
+    {
+      "id": "wait",
+      "who": "Ser Mirela Vost",
+      "line": "You walked our halls uninvited. We don't arrest people. We remember them.",
+      "options": [
+        {
+          "text": "I'll swear your silence, and keep it.",
+          "goto": "a",
+          "set": [
+            "ws.gate.flame=sentenced"
+          ],
+          "heart": "good",
+          "major_choice": 45
+        },
+        {
+          "text": "Name your price.",
+          "goto": "b",
+          "set": [
+            "ws.gate.flame=paid_off",
+            "gate.flame.fine"
+          ]
+        },
+        {
+          "text": "Bram was just a door. Leave him be.",
+          "goto": "c",
+          "need": [
+            "gate.flame.paid"
+          ],
+          "set": [
+            "ws.gate.flame.helper=spared"
+          ],
+          "heart": "good",
+          "major_choice": 45
+        },
+        {
+          "text": "Leave the one who helped me to you.",
+          "goto": "sell",
+          "need": [
+            "gate.flame.paid"
+          ],
+          "set": [
+            "ws.gate.flame.helper=punished"
+          ],
+          "heart": "evil",
+          "major_choice": 45
+        },
+        {
+          "text": "Run.",
+          "goto": "run",
+          "set": [
+            "ws.gate.flame=hostile"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a",
+      "who": "Ser Mirela Vost",
+      "line": "Swear, and you carry our secret like a stone in your boot. We'll test it."
+    },
+    {
+      "id": "b",
+      "who": "Ser Mirela Vost",
+      "line": "We don't take coin. We take a favour, when we choose."
+    },
+    {
+      "id": "c",
+      "who": "Ser Mirela Vost",
+      "line": "Then you'll owe us his debt too. He'll never know what you did."
+    },
+    {
+      "id": "sell",
+      "who": "Ser Mirela Vost",
+      "line": "Bram is taken away. They don't look back at you."
+    },
+    {
+      "id": "run",
+      "who": "Ser Mirela Vost",
+      "line": "Run. You'll find our mark on your door by morning."
+    }
+  ]
+}

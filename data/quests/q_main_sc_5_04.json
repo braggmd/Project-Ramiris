@@ -1,0 +1,32 @@
+{
+  // [DRAFT - Claude] sc_5_04, Play, Across the gate. From the Act scene breakdown.
+  "id": "q_main_sc_5_04",
+  "draft": true,
+  "kind": "main",
+  "title": "The moon gate",
+  "acts": [
+    "5"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Dawnlight opens the gate, because the seal is light. Draw, if held, gives an easier crossing",
+      "done": [
+        "quest.main_sc_5_04.done"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.main_sc_5_04.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

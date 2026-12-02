@@ -1,0 +1,35 @@
+{
+  // [DRAFT - Claude] sc_3_13, Talk, The Citadel bell. From the Act scene breakdown.
+  "id": "q_main_sc_3_13",
+  "draft": true,
+  "kind": "main",
+  "title": "Pull the Lever (Q35)",
+  "acts": [
+    "3"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a3_vow"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Moment 4, the Vow: Shelter or Strike. Equal total pressure",
+      "done": [
+        "scene:a3_vow"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.main_sc_3_13.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "major_choice": 25,
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

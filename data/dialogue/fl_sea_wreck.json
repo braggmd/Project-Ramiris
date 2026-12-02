@@ -25,7 +25,7 @@
           "text": "Reefborn salvaged it. It's theirs.",
           "goto": "r2",
           "set": [
-            "fl_sea.sided=reefborn"
+            "ws.fl_sea.sided=reefborn"
           ],
           "major_choice": 35
         },

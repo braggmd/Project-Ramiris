@@ -1,0 +1,46 @@
+{
+  // [DRAFT - Claude] sc_5_05, Boss, The moon prison. From the Act scene breakdown.
+  "id": "q_main_sc_5_05",
+  "draft": true,
+  "kind": "main",
+  "title": "Ascend or Bind (Q45)",
+  "acts": [
+    "5"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "a5_moon",
+    "a5_stair_dark",
+    "a5_stair_climb",
+    "a5_stair_saiya",
+    "a5_vessel_player",
+    "a5_vessel_saiya",
+    "a5_vessel_rhen",
+    "a5_vessel_kaelin",
+    "a5_vessel_lirael",
+    "a5_iron_ring",
+    "a5_lamp_line",
+    "a5_black_seam",
+    "a5_refused"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "The Celestial is a pattern fight. It does not notice the player until they matter",
+      "done": [
+        "ending.chosen"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.main_sc_5_05.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

@@ -1,0 +1,125 @@
+{
+  // [DRAFT - Claude] sc_1_06. Oriid 12/02 15:21: the First King starts the player with fire. The hand is the only part of him shown.
+  "id": "cs_1_awakening",
+  "title": "The Awakening",
+  "draft": true,
+  "anchor": "player",
+  "actors": [
+    {
+      "id": "teen",
+      "kind": "human",
+      "height": 1.6,
+      "shirt": "#7A5A3A",
+      "pants": "#3A3A3A",
+      "hair": "#4A3020",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 180
+    },
+    {
+      "id": "keeper",
+      "kind": "human",
+      "height": 1.72,
+      "shirt": "#8A7A62",
+      "pants": "#4A4038",
+      "hair": "#3A2A1A",
+      "pos": [
+        2,
+        0,
+        -2
+      ],
+      "yaw": 310,
+      "label": "Temple keeper"
+    },
+    {
+      "id": "king_hand",
+      "kind": "human",
+      "height": 1.8,
+      "shirt": "#F2E6C8",
+      "pants": "#D8CBA8",
+      "hair": "#F2E6C8",
+      "pos": [
+        0,
+        0.5,
+        6
+      ],
+      "yaw": 180,
+      "label": ""
+    }
+  ],
+  "shots": [
+    {
+      "seconds": 4,
+      "fov": 45,
+      "from": [
+        0,
+        1.6,
+        -3
+      ],
+      "look_actor": "teen",
+      "who": "Temple keeper",
+      "line": "Hand on the stone. If nothing happens, you go home and you're no worse."
+    },
+    {
+      "seconds": 3,
+      "fov": 35,
+      "from": [
+        0.5,
+        1.2,
+        -0.8
+      ],
+      "look": [
+        0,
+        1,
+        0.4
+      ],
+      "line": "Something happens."
+    },
+    {
+      "seconds": 6,
+      "fov": 30,
+      "from": [
+        0,
+        1.4,
+        2
+      ],
+      "to": [
+        0,
+        1.6,
+        3.5
+      ],
+      "look_actor": "king_hand",
+      "line": "A man's hand, holding a flame. It points north, to the Crowns, and it is shaking."
+    },
+    {
+      "seconds": 4,
+      "fov": 60,
+      "from": [
+        0,
+        3,
+        -6
+      ],
+      "look": [
+        0,
+        1,
+        8
+      ],
+      "line": "The Aetherium Observatory, small on the ridge."
+    },
+    {
+      "seconds": 4,
+      "fov": 40,
+      "from": [
+        1.5,
+        1.6,
+        -1.5
+      ],
+      "look_actor": "teen",
+      "who": "Temple keeper",
+      "line": "So. He's chosen you. I'm sorry."
+    }
+  ]
+}
