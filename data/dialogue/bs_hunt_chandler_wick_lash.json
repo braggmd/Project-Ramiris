@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_chandler: bark for phase 2 (the move it adds: wick_lash).
+  "id": "bs_hunt_chandler_wick_lash",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Mathilde Saur, the Chandler",
+      "line": "Cut the line."
+    }
+  ]
+}

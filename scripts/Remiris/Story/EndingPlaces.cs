@@ -71,7 +71,7 @@ public static class EndingPlaces
             else StoryFlags.Set(s);
         }
         // canon: the seal holds badly while any priest still lives
-        if (p.Ending == "good" && Campaign.PriestsDown() < 6) WorldState.Set("ending", "temp");
+        if (p.Ending == "good" && Campaign.PriestsDown() < Campaign.PriestCount) WorldState.Set("ending", "temp");
         return Chosen;
     }
 

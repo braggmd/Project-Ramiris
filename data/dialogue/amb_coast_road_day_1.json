@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (coast_road, day). Overheard, never addressed to the player.
+  "id": "amb_coast_road_day_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Fisher",
+      "line": "Stormcallers are out in the bay.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Fisher's wife",
+      "line": "Then stay in. Nobody argues with the Stormcallers."
+    }
+  ]
+}

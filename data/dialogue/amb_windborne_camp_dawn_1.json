@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (windborne_camp, dawn). Overheard, never addressed to the player.
+  "id": "amb_windborne_camp_dawn_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Rider",
+      "line": "Camp moves at noon.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Rider",
+      "line": "Camp always moves at noon. Noon is a Clan god."
+    }
+  ]
+}

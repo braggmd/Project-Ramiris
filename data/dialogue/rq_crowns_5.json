@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Crowns step 5 (lore find): the quarry ledgers. Oil bought under a false name; the name goes on the Chandler's hunt board.
+  "id": "rq_crowns_5",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Mattis Glen",
+      "line": "Forty crates of censer resin a month. For a quarry that burns nothing.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Mattis Glen",
+      "line": "Signed M. Saltmarsh. Somebody's having a joke at our expense.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Mattis Glen",
+      "line": "Take the page. Whoever she is, she keeps very tidy books. That'll be how you find her."
+    }
+  ]
+}

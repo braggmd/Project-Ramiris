@@ -1,0 +1,43 @@
+{
+  // [DRAFT - Claude] Act 2. Aldric Sterling, the right thumb, meets the player after the Guard's work orders add up.
+  "id": "kf_sterling_meet",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Aldric Sterling",
+      "line": "Holt says you finish what you're given. That's rarer than courage. Sit.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Aldric Sterling",
+      "line": "I command the King's Guard. The other hand I don't command, and you'll meet it sooner or later. When you do, don't tell me about it.",
+      "options": [
+        {
+          "text": "What other hand?",
+          "goto": "c"
+        },
+        {
+          "text": "Understood.",
+          "goto": "d",
+          "set": [
+            "king_finger.sterling.met"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "who": "Aldric Sterling",
+      "line": "Good answer. Keep giving it.",
+      "next": "d"
+    },
+    {
+      "id": "d",
+      "who": "Aldric Sterling",
+      "line": "The Beasts are testing the east wall. Brand rides out at dusk. Go with her if you've the stomach."
+    }
+  ]
+}

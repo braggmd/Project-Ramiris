@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Saiya when ws.heart.band falls a step. At evil, a companion near leaving says so; see fw_<id>_leave.
+  "id": "rx_saiya_band_down",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "You're getting worse. I can smell it on you, like cheap oil."
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Economy and loot pass v1 (systems thread 12/02); Economy_and_crafting_numbers_v1_OPTION.md",
+  "notes": "Marks from fights come from salvage (work_orders.json salvagePerCultFight, by act). This file adds what drops besides marks, and the rules for repair and upkeep. Thralls, hybrids and beasts drop materials, never marks (they carry no purse).",
+  "drops": {
+    "tier1": {
+      "marks": "salvage",
+      "material": {
+        "chance": 0.25,
+        "grade": "rough"
+      },
+      "consumable": {
+        "chance": 0.05
+      }
+    },
+    "tier2": {
+      "marks": "salvage x2",
+      "material": {
+        "chance": 0.5,
+        "grade": "rough_or_fine"
+      },
+      "consumable": {
+        "chance": 0.15
+      },
+      "shard": {
+        "chance": 0.05,
+        "grade": "chip"
+      }
+    },
+    "tier3": {
+      "marks": "rewardMarks (bosses) or salvage x4",
+      "material": {
+        "chance": 1.0,
+        "grade": "fine"
+      },
+      "shard": {
+        "chance": 0.5,
+        "grade": "cut"
+      }
+    },
+    "thrall": {
+      "marks": 0,
+      "material": {
+        "chance": 0.15,
+        "grade": "rough",
+        "pool": [
+          "sludge_residue"
+        ]
+      }
+    },
+    "beast": {
+      "marks": 0,
+      "material": {
+        "chance": 0.6,
+        "grade": "rough",
+        "pool": [
+          "hide",
+          "bone",
+          "sinew"
+        ]
+      },
+      "trophy": "hunt bosses only"
+    }
+  },
+  "repair": {
+    "rule": "A full repair (broken to whole) costs 10% of the item's last upgrade cost (upgrades.json repairShareOfLast); partial repair is pro rata. A level 0 item repairs for 5 marks. Blades lose 1% per ward break on Harsh (difficulty bladeWardWear), so a hard fight costs about one day's small work order in repair",
+    "minimum": 5,
+    "pyreForgeDiscount": 0.15
+  },
+  "upkeep": {
+    "rule": "Owned homes cost upkeep each in-game week (about 1% of price, the rented room is its rent). Missed upkeep stacks as a debt to the House lender; 3 missed weeks seizes the home (property.json loans). The shelter is never seized",
+    "flat": 10,
+    "townhouse": 30,
+    "estate": 100,
+    "market_stall": 8,
+    "workshop": 25,
+    "tavern": 50
+  },
+  "bossMarksByAct": [
+    250,
+    750,
+    1550,
+    1450
+  ],
+  "targets": [
+    "End of Act 1: weapon level 2, about 250 marks spare",
+    "End of Act 2: weapon 3, armour 2, a flat, about 1000 spare",
+    "End of Act 3: weapon 4, armour 3, a townhouse, about 2000 spare",
+    "Act 4: weapon 5, armour 4, then the estate or a tavern is the late sink"
+  ]
+}

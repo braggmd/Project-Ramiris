@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Saiya when ws.heart.band rises a step.
+  "id": "rx_saiya_band_up",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "You're getting better. Don't let it go to your head. It goes straight to the prices."
+    }
+  ]
+}

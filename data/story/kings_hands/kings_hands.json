@@ -1,0 +1,132 @@
+{
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "source": "[Oriid via coordinator - 17:03 - 12/02/2026] the King's guard has ten fingers for two hands, each weaker than a priest, 3 to 4 at priest level. Names are Claude's placeholders except Aldric Sterling",
+ "idPrefix": "king_finger.",
+ "hands": {
+  "right": "The open hand: the public King's Guard, the Citadel Spine",
+  "left": "The hidden hand: the Order of the Veiled Flame, the Old Castle"
+ },
+ "tiers": {
+  "priest": "Fights at a priest's level (tier 3 adapting ward if ever fought). Four fingers",
+  "lesser": "Weaker than a priest: a tier 2 fixed ward at most. Six fingers"
+ },
+ "prologueDead": [
+  "rook",
+  "arden",
+  "fane"
+ ],
+ "eyeHolder": "mask",
+ "fingers": [
+  {
+   "id": "sterling",
+   "flag": "king_finger.sterling",
+   "name": "Aldric Sterling",
+   "hand": "right",
+   "finger": "thumb",
+   "tier": "priest",
+   "arms": "A Kinetic-forged tower shield and a short sword; no power. Fights like a wall that moves",
+   "role": "Commands the public King's Guard from the Citadel Spine. Knows the left hand exists and does not command it (Seats of power)",
+   "fate": "Holds the Citadel stair in Act 4. Lives if the Spine survives the District Price; otherwise falls on the stair, and the names stair gains his"
+  },
+  {
+   "id": "brand",
+   "flag": "king_finger.brand",
+   "name": "Sela Brand",
+   "hand": "right",
+   "finger": "index",
+   "tier": "priest",
+   "arms": "A long Volt-touched lance. One of the rare wielders: she was struck by a Thunderstep storm as a child and kept a little of it",
+   "role": "The Guard's field captain; first to ride out. Leads the walls in the Act 2 Beast assault",
+   "fate": "Can die in the Beast assault if the player doesn't reach the east wall in time (Act 2). If she lives, she leads the Overtime run with Rhen (Act 4)"
+  },
+  {
+   "id": "holt",
+   "flag": "king_finger.holt",
+   "name": "Garran Holt",
+   "hand": "right",
+   "finger": "middle",
+   "tier": "lesser",
+   "arms": "Two-handed mace and a drillmaster's whistle",
+   "role": "Trains the Guard's recruits in the Spine yard. Offers the player sparring and the Guard's first work orders",
+   "fate": "Lives through the game. Retires in every Epilogue except Damnation, where the yard is empty"
+  },
+  {
+   "id": "rook",
+   "flag": "king_finger.rook",
+   "name": "Tamsin Rook",
+   "hand": "right",
+   "finger": "ring",
+   "tier": "lesser",
+   "arms": "Halberd and a herald's horn",
+   "role": "The King's herald at the Festival Dais",
+   "fate": "Killed by Cassius on the Dais in the Prologue. Her horn is found on the names stair in Act 1"
+  },
+  {
+   "id": "arden",
+   "flag": "king_finger.arden",
+   "name": "Pip Arden",
+   "hand": "right",
+   "finger": "little",
+   "tier": "lesser",
+   "arms": "A runner's knife",
+   "role": "The youngest finger, a message runner, sixteen",
+   "fate": "Killed by Cassius on the Dais in the Prologue, shielding the herald. A Festival child can be told his name"
+  },
+  {
+   "id": "vale",
+   "flag": "king_finger.vale",
+   "name": "Dame Ysra Vale",
+   "hand": "left",
+   "finger": "thumb",
+   "tier": "priest",
+   "arms": "The King's Guard Flechette (canon): marked knives she blinks to. Hoarfrost wielder, one of the rare ones",
+   "role": "Head of the Order of the Veiled Flame in the Old Castle. The Veiled knight who invites the player (a3_old_castle_invite)",
+   "fate": "On the Iron Seal she kneels to the player and rules beside them through the Flame. On a good run she survives and returns the Flechette to the King's vault. She dies at the Seal Break only if four or more priests live"
+  },
+  {
+   "id": "mask",
+   "flag": "king_finger.mask",
+   "name": "Orren Mask",
+   "hand": "left",
+   "finger": "index",
+   "tier": "priest",
+   "arms": "Flechette and smoke vials; no power. The Flame's hunter of Cult cells",
+   "role": "Has hunted the Cult for twenty years and never caught a priest. Carries his grandfather's signet ring",
+   "fate": "The ring is one of Cassius's eyes (Oriid 17:03): the Unknown has watched the Flame through it for generations, and Orren never knew. Revealed in Act 4 by the Reader's ledger or the Shepherd's kill board. The player can tell him (he breaks it and lives, shamed, and fights at the moon gate) or keep it quiet and feed the Cult false moves through it (Iron road, major choice). If neither, the Cult learns the Flame's Act 4 plan and he dies at the Seal Break"
+  },
+  {
+   "id": "wren",
+   "flag": "king_finger.wren",
+   "name": "Brother Callum Wren",
+   "hand": "left",
+   "finger": "middle",
+   "tier": "lesser",
+   "arms": "A staff and a reading glass; no power",
+   "role": "The Flame's archivist. Keeps the King's records and the First King's real letters",
+   "fate": "Gives the player Field Grammar page .3 after the Flame's Test. Dies at the Seal Break if any priest lives; otherwise teaches at Inkward in the Epilogue"
+  },
+  {
+   "id": "hesk",
+   "flag": "king_finger.hesk",
+   "name": "Hesk",
+   "hand": "left",
+   "finger": "ring",
+   "tier": "lesser",
+   "arms": "A jailer's chain and keys",
+   "role": "Keeper of the jail island off the Citadel Spine. Speaks only to prisoners",
+   "fate": "Opens the jail in Act 4 so its prisoners can fight for their districts, if the player asks. Lives"
+  },
+  {
+   "id": "fane",
+   "flag": "king_finger.fane",
+   "name": "Nell Fane",
+   "hand": "left",
+   "finger": "little",
+   "tier": "lesser",
+   "arms": "A Flechette, only one knife",
+   "role": "A novice of the Flame, guarding the Dais from the crowd in plain clothes",
+   "fate": "Killed by Cassius on the Dais in the Prologue. Her one knife is the first Flechette the player sees, left on the Dais stone"
+  }
+ ]
+}

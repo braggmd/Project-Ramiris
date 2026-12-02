@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (lumen_ring, day). Overheard, never addressed to the player.
+  "id": "amb_lumen_ring_day_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Arcade kid",
+      "line": "My mum says the pillars are older than the city.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Other kid",
+      "line": "Nothing's older than the city. That's what a city is."
+    }
+  ]
+}

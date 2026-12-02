@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Crowns step 4 (vista): the observatory roof. All seven censers point at the city's west gate.
+  "id": "rq_crowns_4",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Mattis Glen",
+      "line": "From up here you can see every smoke. Count with me.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Mattis Glen",
+      "line": "Seven. In a line. And the line ends at the west gate.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Mattis Glen",
+      "line": "That's not a survey. That's a road somebody's marking for something big to walk down."
+    }
+  ]
+}

@@ -10,13 +10,15 @@
   "where": "ice_range",
   "heard": [],
   "start": [],
-  "talk": [],
+  "talk": [
+    "rq_ice_springs"
+  ],
   "steps": [
     {
       "id": "do",
       "goal": "Hot springs that thaw a hidden path in daytime only.",
       "done": [
-        "quest.rq_ice_springs.done"
+        "scene:rq_ice_springs"
       ]
     }
   ],

@@ -10,13 +10,15 @@
   "where": "azure_shallows",
   "heard": [],
   "start": [],
-  "talk": [],
+  "talk": [
+    "rq_sea_whale"
+  ],
   "steps": [
     {
       "id": "do",
       "goal": "A Sky-Whale beached on a sandbar. Aqua or the tide floats it back; the Stormcallers bless the player either way.",
       "done": [
-        "quest.rq_sea_whale.done"
+        "scene:rq_sea_whale"
       ]
     }
   ],

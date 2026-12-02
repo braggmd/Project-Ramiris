@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_last_listener: Heart variant, evil band.
+  "id": "bs_keeper_last_listener_pre_evil",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The Last Listener",
+      "line": "You came in loud. Sit anyway. Everyone gets told."
+    }
+  ]
+}

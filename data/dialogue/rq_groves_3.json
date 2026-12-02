@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Groves step 3 (camp or ruin): a First War listening post cut by the Warren Corps. A Shard plays a Listener's warning. The Corps is first named here.
+  "id": "rq_groves_3",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Shard voice",
+      "line": "Post six, to the Corps. Something is digging under the line. Not ours. It doesn't stop for night.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Shard voice",
+      "line": "If you hear this, we didn't hold. Tell the King the Corps kept its word."
+    }
+  ]
+}

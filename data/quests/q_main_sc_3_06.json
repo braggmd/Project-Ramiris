@@ -12,6 +12,7 @@
   "talk": [
     "a3_warrenkin",
     "rf_read_good",
+    "rf_read_absolute_good",
     "rf_read_neutral",
     "rf_read_evil",
     "rf_read_absolute_evil",
@@ -26,6 +27,7 @@
       "done": [
         "scene:a3_warrenkin",
         "scene:rf_read_good",
+        "scene:rf_read_absolute_good",
         "scene:rf_read_neutral",
         "scene:rf_read_evil",
         "scene:rf_read_absolute_evil",

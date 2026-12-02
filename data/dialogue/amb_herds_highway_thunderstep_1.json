@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (herds_highway, thunderstep). Overheard, never addressed to the player.
+  "id": "amb_herds_highway_thunderstep_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Hollis Varn",
+      "line": "Off the road. Lightning likes the ruts.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Carter",
+      "line": "Lightning likes everything out here."
+    }
+  ]
+}

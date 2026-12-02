@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (lumen_ring, rain). Overheard, never addressed to the player.
+  "id": "amb_lumen_ring_rain_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Stall-keeper",
+      "line": "Under the arcade, come on, I won't charge for the dry.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Shopper",
+      "line": "You'll charge for something."
+    }
+  ]
+}

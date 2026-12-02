@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_thunderhoof: Heart variant, good band. Plays before the fight (after the pre-line or the lab_*_keeper start line).
+  "id": "bs_hunt_thunderhoof_pre_good",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Thunderhoof herd bull (narration card)",
+      "line": "He snorts, and for a heartbeat his eyes clear. Then the censer smoke rolls over him again."
+    }
+  ]
+}

@@ -10,13 +10,15 @@
   "where": "endless_reach",
   "heard": [],
   "start": [],
-  "talk": [],
+  "talk": [
+    "rq_reach_birds"
+  ],
   "steps": [
     {
       "id": "do",
       "goal": "A Thunderbird nest on a lightning tree. Keep the Skirlers off it through one storm.",
       "done": [
-        "quest.rq_reach_birds.done"
+        "scene:rq_reach_birds"
       ]
     }
   ],

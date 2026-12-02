@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Veil step 2 (field puzzle): re-tie the cut rope roads in the canopy. Hoarfrost freezes a swinging line; Volt runs a dead lift.
+  "id": "rq_veil_2",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Bryn",
+      "line": "That's our rope road. Somebody cut it on purpose. See the knife marks?",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Bryn",
+      "line": "Don't look down. That's what Gran says. I always look down."
+    }
+  ]
+}

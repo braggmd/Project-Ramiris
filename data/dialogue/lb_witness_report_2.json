@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Law bark (witness, report). One line; the game picks one from the lb_witness_report_* pool.
+  "id": "lb_witness_report_2",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "Townsperson",
+      "line": "I saw your face. I'm going to the bell."
+    }
+  ]
+}

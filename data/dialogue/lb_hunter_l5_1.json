@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Law bark (hunter, l5). One line; the game picks one from the lb_hunter_l5_* pool.
+  "id": "lb_hunter_l5_1",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "Bounty hunter",
+      "line": "{bounty} on your head. Nothing personal. It's very much about the money."
+    }
+  ]
+}

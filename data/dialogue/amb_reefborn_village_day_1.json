@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (reefborn_village, day). Overheard, never addressed to the player.
+  "id": "amb_reefborn_village_day_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Net-mender",
+      "line": "Koi count's down.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Diver",
+      "line": "Everything's down. Except the Legion. They're up."
+    }
+  ]
+}

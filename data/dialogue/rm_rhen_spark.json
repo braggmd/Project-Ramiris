@@ -1,0 +1,42 @@
+{
+  // [DRAFT - Claude] Romance, the spark with Rhen Windmane. Sets romance.rhen.spark, which rm_rhen_commit needs. Never a gate.
+  "id": "rm_rhen_spark",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen Windmane",
+      "line": "He's teaching you a rider's knot and won't let go of your hands when you've learned it.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Rhen Windmane",
+      "line": "Again. You've got it wrong. He hasn't. He's smiling at the sky.",
+      "options": [
+        {
+          "text": "Stay a while.",
+          "goto": "stay",
+          "set": [
+            "romance.rhen.spark"
+          ]
+        },
+        {
+          "text": "Goodnight.",
+          "goto": "bye"
+        }
+      ]
+    },
+    {
+      "id": "stay",
+      "who": "Rhen Windmane",
+      "line": "The fire burns down. Neither of you moves to fix it."
+    },
+    {
+      "id": "bye",
+      "who": "Rhen Windmane",
+      "line": "Goodnight. Neither of you says it like it's the end of anything."
+    }
+  ]
+}

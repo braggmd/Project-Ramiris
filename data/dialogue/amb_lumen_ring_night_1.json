@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (lumen_ring, night). Overheard, never addressed to the player.
+  "id": "amb_lumen_ring_night_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Old man",
+      "line": "Second moon's bright tonight.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Old woman",
+      "line": "Don't look at it. My gran said it looks back."
+    }
+  ]
+}

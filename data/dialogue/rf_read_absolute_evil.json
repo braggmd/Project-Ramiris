@@ -19,14 +19,14 @@
           "text": "Then I'll find another way.",
           "goto": "other",
           "set": [
-            "ws.rf.warren=refused"
+            "ws.rf_state=refused"
           ]
         },
         {
           "text": "Then I'll go through you.",
           "goto": "through",
           "set": [
-            "ws.rf.warren=hostile",
+            "ws.rf_state=hostile",
             "ws.rf.draw_route=force"
           ],
           "adult": true,

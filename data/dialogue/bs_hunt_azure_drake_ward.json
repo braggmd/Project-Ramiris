@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_azure_drake: bark when the adapting ward re-forms against the power that broke it.
+  "id": "bs_hunt_azure_drake_ward",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Azure Drake (narration card)",
+      "line": "The water round it closes like a fist."
+    }
+  ]
+}

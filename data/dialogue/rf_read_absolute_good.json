@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The Warrenkin gate reads an absolutely good heart. The home is offered outright once their quests are done (property.json rabbitFolk.byHeart). Plays before a3_warrenkin.
+  "id": "rf_read_absolute_good",
+  "draft": true,
+  "start": "smell",
+  "nodes": [
+    {
+      "id": "smell",
+      "who": "Elder Irena Havel",
+      "line": "She breathes in, and then again, as if she didn't trust it the first time.",
+      "next": "ears"
+    },
+    {
+      "id": "ears",
+      "who": "Elder Irena Havel",
+      "line": "Behind her, the Listeners' ears come up one after another down the run, like lamps being lit.",
+      "next": "say"
+    },
+    {
+      "id": "say",
+      "who": "Elder Irena Havel",
+      "line": "We haven't smelt that since the Corps. Come in. When the work's done there's a door down here with your name on it, if you want one."
+    }
+  ]
+}

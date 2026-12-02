@@ -3,6 +3,11 @@
  "schemaVersion": 1,
  "scene": "lab_pyre_cellars",
  "labyrinth": "pyre",
+ "builder": {
+  "who": "The First King",
+  "source": "[Oriid via coordinator - 16:51 - 12/02/2026]",
+  "note": "His first labyrinth and the first step of his oath. Art: his mark, a hand holding a flame, is cut over the Unlit Stair lamp and the furnace hall door. The Fourth King built none; his failure plays out in these Cellars (Labyrinth stories v2)"
+ },
  "about": "Block-out for the Pyre labyrinth's first pass: six Walk rooms, the Echo in each, and the Keeper arena. Positions are metres in each room's local frame (origin at the entry door centre, +z into the room); 'at' places the room in the scene. Every room has failure reset_room and a reset stone in its exit tunnel.",
  "player": {
   "assumes": "Teen/adult body with parkour (pacing doc). Mantle 1.2 m, jump apex about 1.6 m (reach about 3.9 m with arms), sprint gap 3 m. Tune to Constants.cs; TrialReach should prove every ledge in r5 and r6",

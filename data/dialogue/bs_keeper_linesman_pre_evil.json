@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_linesman: Heart variant, evil band.
+  "id": "bs_keeper_linesman_pre_evil",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The Linesman",
+      "line": "You leave things half done. So did he. You'll fit right in down here."
+    }
+  ]
+}

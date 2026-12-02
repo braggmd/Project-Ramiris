@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (citadel_spine, day). Overheard, never addressed to the player.
+  "id": "amb_citadel_spine_day_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Guard",
+      "line": "Causeway's backed up again. Three carts and a goat.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Guard",
+      "line": "Fine the goat."
+    }
+  ]
+}

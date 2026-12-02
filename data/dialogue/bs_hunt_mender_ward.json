@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_mender: bark when the adapting ward re-forms against the power that broke it.
+  "id": "bs_hunt_mender_ward",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Baltasar Ondrák, the Mender",
+      "line": "That's not how you treat a patient."
+    }
+  ]
+}

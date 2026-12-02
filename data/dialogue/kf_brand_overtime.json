@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Act 4. Sela Brand rides the Overtime run with Rhen, if she lived through Act 2.
+  "id": "kf_brand_overtime",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Sela Brand",
+      "line": "Rhen says these bikes are faster than horses. Rhen has never seen my horse.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Rhen",
+      "line": "Your horse isn't here. Get on."
+    }
+  ]
+}

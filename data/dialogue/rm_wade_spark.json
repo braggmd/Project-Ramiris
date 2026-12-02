@@ -1,0 +1,42 @@
+{
+  // [DRAFT - Claude] Romance, the spark with Wade Merrick. Sets romance.wade.spark, which rm_wade_commit needs. Never a gate.
+  "id": "rm_wade_spark",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Wade Merrick",
+      "line": "He's polishing his gauntlets by the fire. He stops, and hands you one, and waits.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Wade Merrick",
+      "line": "It's warm from his hand. He doesn't say anything. He doesn't need to.",
+      "options": [
+        {
+          "text": "Stay a while.",
+          "goto": "stay",
+          "set": [
+            "romance.wade.spark"
+          ]
+        },
+        {
+          "text": "Goodnight.",
+          "goto": "bye"
+        }
+      ]
+    },
+    {
+      "id": "stay",
+      "who": "Wade Merrick",
+      "line": "The fire burns down. Neither of you moves to fix it."
+    },
+    {
+      "id": "bye",
+      "who": "Wade Merrick",
+      "line": "Goodnight. Neither of you says it like it's the end of anything."
+    }
+  ]
+}

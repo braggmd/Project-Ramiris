@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_shepherd: bark when the adapting ward re-forms against the power that broke it.
+  "id": "bs_hunt_shepherd_ward",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Radomir Kessel, the Shepherd",
+      "line": "No. Not that. Try something you don't know."
+    }
+  ]
+}

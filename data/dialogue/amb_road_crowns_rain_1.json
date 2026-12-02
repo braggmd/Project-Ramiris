@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (road_crowns, rain). Overheard, never addressed to the player.
+  "id": "amb_road_crowns_rain_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Carter",
+      "line": "Road's mud to the axle.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Walker",
+      "line": "Then walk. Like me. Smugly."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_azure_drake: the defeat line.
+  "id": "bs_hunt_azure_drake_defeat",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Azure Drake (narration card)",
+      "line": "It sinks slowly, and the black leaves it like smoke from a snuffed wick."
+    }
+  ]
+}

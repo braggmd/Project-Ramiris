@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_linesman: bark for phase 0 (the move it adds: line_whip).
+  "id": "bs_keeper_linesman_line_whip",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The Linesman",
+      "line": "Mind the line."
+    }
+  ]
+}

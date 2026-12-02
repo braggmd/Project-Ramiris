@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (canopy_village, day). Overheard, never addressed to the player.
+  "id": "amb_canopy_village_day_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Kin child",
+      "line": "Bryn says the stranger's nice.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Kin child",
+      "line": "Bryn says everyone's nice."
+    }
+  ]
+}

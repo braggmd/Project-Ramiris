@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (warden_village, night). Overheard, never addressed to the player.
+  "id": "amb_warden_village_night_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Old Warden",
+      "line": "The Shards are quiet tonight.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Young Warden",
+      "line": "They're listening for something."
+    }
+  ]
+}

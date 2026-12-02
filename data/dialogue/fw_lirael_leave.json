@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Lirael Mossvein leaves the party: a Hollow run, or ws.heart.band evil with their own sin taken twice. Sets companion.lirael.left; clears romance.lirael.
+  "id": "fw_lirael_leave",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lirael Mossvein",
+      "line": "I won't watch you burn the rest. The Veil needs me more than you do now."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Lirael Mossvein when ws.heart.band rises a step.
+  "id": "rx_lirael_band_up",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lirael Mossvein",
+      "line": "Something in you is growing. Water it."
+    }
+  ]
+}

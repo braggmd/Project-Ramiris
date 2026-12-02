@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The Four I Can't Help, Middle: a cure needs a Mender lab notebook (Aqua cleansing works only with the formula). At the Mender's old lab or his hunt site.
+  "id": "pq_lirael_2",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lirael Mossvein",
+      "line": "His hand's so neat. He wrote 'patient' next to each tank. Patient.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Lirael Mossvein",
+      "line": "Here. The sludge binds to the blood through the lungs. If you can draw it out while I hold them still..."
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Veil step 5 (region story): the Wound stops growing for a while. Lirael's test (Major choices row 12) is here if she is with the player.
+  "id": "rq_veil_5",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Elder Thornwhisper",
+      "line": "The grey has stopped spreading. It has stopped. It has not gone. The forest will take a long while to believe it.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Elder Thornwhisper",
+      "line": "You're not a stray. Bryn was right. Bryn is always right, it's very tiring."
+    }
+  ]
+}

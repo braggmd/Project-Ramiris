@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_almoner: the pre-fight line.
+  "id": "bs_hunt_almoner_pre",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Ysolde Varn, the Almoner",
+      "line": "Sit. You look hungry. Everyone who comes to me is hungry."
+    }
+  ]
+}

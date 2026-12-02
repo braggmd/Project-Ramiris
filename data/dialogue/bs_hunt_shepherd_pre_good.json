@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_shepherd: Heart variant, good band. Plays before the fight (after the pre-line or the lab_*_keeper start line).
+  "id": "bs_hunt_shepherd_pre_good",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Radomir Kessel, the Shepherd",
+      "line": "You let them out. All my beasts. You think kindness is a key. It's a leash with the other end in your hand."
+    }
+  ]
+}

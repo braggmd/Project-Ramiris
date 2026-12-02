@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] The House agent after a purchase in the city.
+  "id": "hm_city_bought",
+  "draft": true,
+  "start": "say",
+  "nodes": [
+    {
+      "id": "say",
+      "who": "House agent",
+      "line": "Signed. The House thanks you. The street will want to know who you are now. Try to be someone it likes."
+    }
+  ]
+}

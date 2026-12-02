@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Lirael Mossvein when ws.heart.band falls a step. At evil, a companion near leaving says so; see fw_<id>_leave.
+  "id": "rx_lirael_band_down",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lirael Mossvein",
+      "line": "Something in you is rotting. Cut it out while you can still reach it."
+    }
+  ]
+}

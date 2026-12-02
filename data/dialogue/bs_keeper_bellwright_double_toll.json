@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_bellwright: bark for phase 1 (the move it adds: double_toll).
+  "id": "bs_keeper_bellwright_double_toll",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The Bellwright",
+      "line": "One. Two."
+    }
+  ]
+}

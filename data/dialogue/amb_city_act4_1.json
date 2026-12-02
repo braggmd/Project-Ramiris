@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (city, act4). Overheard, never addressed to the player.
+  "id": "amb_city_act4_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Neighbour",
+      "line": "They've lost the east road. My cousin's out there.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Neighbour",
+      "line": "Then pray, and bar the door."
+    }
+  ]
+}

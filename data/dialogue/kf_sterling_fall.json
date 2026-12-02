@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Act 4. The Spine fell in the District Price; Aldric falls on the stair.
+  "id": "kf_sterling_fall",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Aldric Sterling",
+      "line": "They paid for the Spine with the Spine. Tell Holt the yard is his.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "He sets his shield against the wall as if he'll want it in the morning."
+    }
+  ]
+}

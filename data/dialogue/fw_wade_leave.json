@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Wade Merrick leaves the party: a Hollow run, or ws.heart.band evil with their own sin taken twice. Sets companion.wade.left; clears romance.wade.
+  "id": "fw_wade_leave",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Wade Merrick",
+      "line": "Wade lays his sword at your feet, the way he swore, and walks away from it."
+    }
+  ]
+}

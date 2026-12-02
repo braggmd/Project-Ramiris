@@ -1,0 +1,39 @@
+{
+  // [DRAFT - Claude] Tappers line opens with the first heist.
+  "id": "fl_tappers_door",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Tapper",
+      "line": "The Houses keep the city's power in a vault. We'd like to borrow some.",
+      "options": [
+        {
+          "text": "I'm in.",
+          "goto": "r1",
+          "set": [
+            "fl_tappers.door"
+          ],
+          "standing": {
+            "undercroft": 1
+          }
+        },
+        {
+          "text": "Not this time.",
+          "goto": "r2"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Tapper",
+      "line": "First job's Thalor's vault. Wear soft shoes."
+    },
+    {
+      "id": "r2",
+      "who": "Tapper",
+      "line": "There'll be another vault."
+    }
+  ]
+}

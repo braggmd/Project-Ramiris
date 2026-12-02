@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Law bark (sergeant, caught). One line; the game picks one from the lb_sergeant_caught_* pool.
+  "id": "lb_sergeant_caught_1",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "Baton sergeant",
+      "line": "One night in the cells. The bread's stale and the company's worse."
+    }
+  ]
+}

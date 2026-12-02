@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Sea local quest: a Sky-Whale beached on a sandbar. Aqua or the tide floats it back; the Stormcallers bless the player either way.
+  "id": "rq_sea_whale",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Stormcaller",
+      "line": "We don't touch the sky-whales. Bad luck for a year.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Stormcaller",
+      "line": "But nobody said anything about you."
+    }
+  ]
+}

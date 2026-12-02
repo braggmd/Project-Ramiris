@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (canopy_village, veil). Overheard, never addressed to the player.
+  "id": "amb_canopy_village_veil_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Weaver",
+      "line": "The trees moved again. My room's on the other side now.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Kin elder",
+      "line": "Then you've a new view. Be grateful."
+    }
+  ]
+}

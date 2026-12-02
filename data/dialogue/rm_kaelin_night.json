@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Romance, one quiet night with Kaelin Windreed after the commit (romance.kaelin), in Act 4 before the Seal Break.
+  "id": "rm_kaelin_night",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Kaelin Windreed",
+      "line": "She sleeps with her head on your shoulder and the Shards go quiet around her. She says it's the first silence she's ever liked."
+    }
+  ]
+}

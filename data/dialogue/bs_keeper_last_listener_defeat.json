@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_last_listener: the defeat line.
+  "id": "bs_keeper_last_listener_defeat",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The Last Listener",
+      "line": "That's all of it. Now someone up there knows."
+    }
+  ]
+}

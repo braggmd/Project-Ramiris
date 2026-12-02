@@ -16,7 +16,7 @@
       "line": "The fight is over. What is left is the choice.",
       "options": [
         {
-          "text": "Relight the true lamps.",
+          "text": "Restore the true mains.",
           "goto": "relit",
           "set": [
             "cult.saur.stand_lantern"
@@ -26,7 +26,7 @@
           "major_choice": 19
         },
         {
-          "text": "Seize the lamp network.",
+          "text": "Seize the crystal mains.",
           "goto": "seized",
           "set": [
             "cult.saur.stand_iron"
@@ -35,7 +35,7 @@
           "major_choice": 19
         },
         {
-          "text": "Keep her lamps burning. Their light is useful.",
+          "text": "Keep her rationing. It's useful.",
           "goto": "kept",
           "set": [
             "cult.saur.stand_dark"
@@ -49,17 +49,17 @@
     {
       "id": "relit",
       "who": "Mathilde Saur",
-      "line": "The false flames gutter, and real light comes back to the lower Ring."
+      "line": "Her rationing breaks, and power comes back to the lower Ring."
     },
     {
       "id": "seized",
       "who": "Mathilde Saur",
-      "line": "Every lamp in the city answers to you now."
+      "line": "Every crystal line in the city answers to you now."
     },
     {
       "id": "kept",
       "who": "Mathilde Saur",
-      "line": "Her lamps keep burning people's light, and now it's your light."
+      "line": "The city stays dim, and now the savings are yours."
     }
   ]
 }

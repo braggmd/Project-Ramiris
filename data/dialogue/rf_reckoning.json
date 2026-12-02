@@ -32,7 +32,7 @@
           ],
           "set": [
             "ws.rf.smuggler=spared",
-            "ws.rf.warren=sentenced"
+            "ws.rf_state=sentenced"
           ],
           "heart": "good",
           "major_choice": 42
@@ -45,7 +45,7 @@
           ],
           "set": [
             "ws.rf.smuggler=exiled",
-            "ws.rf.warren=watched"
+            "ws.rf_state=watched"
           ],
           "heart": "evil",
           "major_choice": 42
@@ -54,7 +54,7 @@
           "text": "Draw your weapon.",
           "goto": "fight",
           "set": [
-            "ws.rf.warren=hostile",
+            "ws.rf_state=hostile",
             "rf.reckoning.fight"
           ],
           "heart": "evil",
@@ -64,7 +64,7 @@
           "text": "Run.",
           "goto": "run",
           "set": [
-            "ws.rf.warren=hostile",
+            "ws.rf_state=hostile",
             "rf.reckoning.ran"
           ]
         }
@@ -85,7 +85,7 @@
           "text": "I'll hold them.",
           "goto": "serve",
           "set": [
-            "ws.rf.warren=sentenced",
+            "ws.rf_state=sentenced",
             "rf.sentence.tunnels"
           ]
         },

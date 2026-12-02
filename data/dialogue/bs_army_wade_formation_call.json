@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] army_wade: bark for phase 0 (the move it adds: formation_call).
+  "id": "bs_army_wade_formation_call",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Wade Merrick (gesture card)",
+      "line": "Wade lifts a fist, and every cultist behind him locks shields."
+    }
+  ]
+}

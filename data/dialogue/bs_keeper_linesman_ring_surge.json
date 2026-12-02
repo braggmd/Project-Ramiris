@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_linesman: bark for phase 3 (the move it adds: ring_surge).
+  "id": "bs_keeper_linesman_ring_surge",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The Linesman",
+      "line": "Full load. Stand clear."
+    }
+  ]
+}

@@ -6,7 +6,7 @@
   "name": "The Drowned Mercy",
   "kind": "keeper",
   "body": "thrall_hulk",
-  "health": 2000,
+  "health": 2200,
   "tier": 3,
   "startWard": "Thermal",
   "reformMax": 3,
@@ -49,5 +49,6 @@
   "altWin": {
     "id": "cleanse_sores",
     "count": 5
-  }
+  },
+  "rewardMarks": 300
 }

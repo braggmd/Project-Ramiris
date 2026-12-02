@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Best only: Ramiris took Kaelin Windreed's shape (ws.ramiris.shape=kaelin, romance.kaelin). Kaelin Windreed felt it in stopped time. Plays instead of a5c_kaelin_after.
+  "id": "a5c_kaelin_after_self",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Kaelin Windreed",
+      "line": "There was a new voice, and it was mine. I've never heard my own voice from outside.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Kaelin Windreed",
+      "line": "It said something kind to you. I'll learn to say it myself. Give me time."
+    }
+  ]
+}

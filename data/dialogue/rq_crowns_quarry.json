@@ -1,0 +1,39 @@
+{
+  // [DRAFT - Claude] Crowns local quest: a quarryman alive under a rockfall. Pyre or tools clear it; the crew remembers either way.
+  "id": "rq_crowns_quarry",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Quarry foreman",
+      "line": "He's under there. I can hear him swearing, so he's alive.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Quarry foreman",
+      "line": "We've been digging since noon. Stone keeps sliding back.",
+      "options": [
+        {
+          "text": "Stand back.",
+          "goto": "clear"
+        },
+        {
+          "text": "Give me a pick.",
+          "goto": "dig"
+        }
+      ]
+    },
+    {
+      "id": "clear",
+      "who": "Quarry foreman",
+      "line": "He stares at the cleared rock, then at you. Right. We'll say it was the pick."
+    },
+    {
+      "id": "dig",
+      "who": "Quarry foreman",
+      "line": "Three of us on the big one. On my count. You're stronger than you look."
+    }
+  ]
+}

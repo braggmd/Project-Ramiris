@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (dustveil, day). Overheard, never addressed to the player.
+  "id": "amb_dustveil_day_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Trader",
+      "line": "Three for a silver. Two if you look honest.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Buyer",
+      "line": "How honest?"
+    }
+  ]
+}

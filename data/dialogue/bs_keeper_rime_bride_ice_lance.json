@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_rime_bride: bark for phase 1 (the move it adds: ice_lance).
+  "id": "bs_keeper_rime_bride_ice_lance",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The Rime Bride",
+      "line": "Hold."
+    }
+  ]
+}

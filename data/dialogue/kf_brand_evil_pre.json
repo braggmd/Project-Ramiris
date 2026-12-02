@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Evil route. Sela Brand before the fight (data/progression/king_fingers.json).
+  "id": "kf_brand_evil_pre",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Sela Brand",
+      "line": "I held a wall for you once. I'll hold one against you. It's the same wall."
+    }
+  ]
+}

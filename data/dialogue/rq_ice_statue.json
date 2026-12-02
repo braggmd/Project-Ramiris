@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ice local quest: a calcified climber halfway up a face. His family wants his last words; the Scholars can read them from a Shard in his pack.
+  "id": "rq_ice_statue",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Climber's sister",
+      "line": "He's still up there. White as chalk. We can see him from the hut on a clear day.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Climber's sister",
+      "line": "There's a Shard in his pack. He always carried one. Bring it down and the Scholars can tell us what he said."
+    }
+  ]
+}

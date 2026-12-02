@@ -1,0 +1,58 @@
+{
+  // [DRAFT - Claude] Buying the veil canopy room (verdant_veil, canopy_village): price 1500 gold (property.json worldHomes).
+  "id": "hm_veil_canopy_room",
+  "draft": true,
+  "start": "offer",
+  "nodes": [
+    {
+      "id": "offer",
+      "who": "Canopy weaver",
+      "line": "A room in the high branches. The tree decides where it is from season to season. Fifteen hundred, and you'll be Kin enough to climb to it.",
+      "options": [
+        {
+          "text": "I'll take it. (1500 gold)",
+          "goto": "buy",
+          "set": [
+            "home.owned.veil_canopy_room.canopy_village"
+          ]
+        },
+        {
+          "text": "What's the catch?",
+          "goto": "catch"
+        },
+        {
+          "text": "Not today.",
+          "goto": "no"
+        }
+      ]
+    },
+    {
+      "id": "catch",
+      "who": "Canopy weaver",
+      "line": "Catch? You'd have neighbours. Some of them are me.",
+      "options": [
+        {
+          "text": "I'll take it. (1500 gold)",
+          "goto": "buy",
+          "set": [
+            "home.owned.veil_canopy_room.canopy_village"
+          ]
+        },
+        {
+          "text": "Not today.",
+          "goto": "no"
+        }
+      ]
+    },
+    {
+      "id": "buy",
+      "who": "Canopy weaver",
+      "line": "If the tree moves your room in the night, don't panic. Follow the ropes. The tree is only showing you something."
+    },
+    {
+      "id": "no",
+      "who": "Canopy weaver",
+      "line": "It's not going anywhere. Well. Unless it's a tent."
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Kaelin's Need (Act 3): she wants the First King's whole memory, and fears it is a lie.
+  "id": "cb_kaelin_need",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Kaelin Windreed",
+      "line": "The Matron says the First King's memory is a gift. Something that big doesn't come as a gift.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Kaelin Windreed",
+      "line": "Every Shard I've heard of him is too clean. People aren't clean. Kings least of all.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Kaelin Windreed",
+      "line": "Help me find all of it. If it's a lie, I want the whole lie."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Saiya's last words: killed before the oath, outside the healing zone. Death is for good. Sets companion.saiya.dead.
+  "id": "fw_saiya_dying",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "Don't haggle over me. I'm not worth what you'd pay. ...Sell the cart. Overcharge them."
+    }
+  ]
+}

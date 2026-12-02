@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] archon_cassius: bark for phase 1 (the move it adds: priest_pattern).
+  "id": "bs_archon_cassius_priest_pattern",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Cassius Thorne",
+      "line": "My fingers used to do this. You've met them."
+    }
+  ]
+}

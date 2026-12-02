@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_azure_drake: the pre-fight line.
+  "id": "bs_hunt_azure_drake_pre",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Azure Drake (narration card)",
+      "line": "The drake rises out of the Veils with black running from its gills. It isn't hunting you. It's looking for the bell."
+    }
+  ]
+}

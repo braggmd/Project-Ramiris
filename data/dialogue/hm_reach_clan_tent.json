@@ -1,0 +1,58 @@
+{
+  // [DRAFT - Claude] Buying the reach clan tent (endless_reach, windborne_camp): price ten bundles of barter goods (property.json worldHomes).
+  "id": "hm_reach_clan_tent",
+  "draft": true,
+  "start": "offer",
+  "nodes": [
+    {
+      "id": "offer",
+      "who": "Clan tent-keeper",
+      "line": "A Clan tent moves with the camp. You won't own the ground. Nobody does. You'll own the space under the hide, which is better.",
+      "options": [
+        {
+          "text": "I'll take it. (ten bundles of barter goods)",
+          "goto": "buy",
+          "set": [
+            "home.owned.reach_clan_tent.windborne_camp"
+          ]
+        },
+        {
+          "text": "What's the catch?",
+          "goto": "catch"
+        },
+        {
+          "text": "Not today.",
+          "goto": "no"
+        }
+      ]
+    },
+    {
+      "id": "catch",
+      "who": "Clan tent-keeper",
+      "line": "Catch? You'd have neighbours. Some of them are me.",
+      "options": [
+        {
+          "text": "I'll take it. (ten bundles of barter goods)",
+          "goto": "buy",
+          "set": [
+            "home.owned.reach_clan_tent.windborne_camp"
+          ]
+        },
+        {
+          "text": "Not today.",
+          "goto": "no"
+        }
+      ]
+    },
+    {
+      "id": "buy",
+      "who": "Clan tent-keeper",
+      "line": "When the camp moves, your tent moves. Wherever we stop, you're home."
+    },
+    {
+      "id": "no",
+      "who": "Clan tent-keeper",
+      "line": "It's not going anywhere. Well. Unless it's a tent."
+    }
+  ]
+}

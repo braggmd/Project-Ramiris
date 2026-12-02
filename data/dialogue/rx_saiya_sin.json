@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Saiya reacts to a major choice on their own pair (aqua: Envy) taken the sin way. Counts double toward their leaving (anti-virtue weighs -2).
+  "id": "rx_saiya_sin",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "You wanted what they had, so you took it. I know that look. I wore it in a tank."
+    }
+  ]
+}

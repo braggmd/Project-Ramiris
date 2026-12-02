@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_reader: bark for phase 3 (the move it adds: unwrite).
+  "id": "bs_hunt_reader_unwrite",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Konstantin Ruhl, the Reader",
+      "line": "I'll take you out of the sentence."
+    }
+  ]
+}

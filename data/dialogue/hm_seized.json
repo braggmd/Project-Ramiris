@@ -1,0 +1,42 @@
+{
+  // [DRAFT - Claude] The seizure. The House takes the property and offers dirty work to buy it back (loans.seizureOffer). The shelter is never touched.
+  "id": "hm_seized",
+  "draft": true,
+  "start": "door",
+  "nodes": [
+    {
+      "id": "door",
+      "who": "House agent",
+      "line": "The lock on your door is new, and it isn't yours.",
+      "next": "say"
+    },
+    {
+      "id": "say",
+      "who": "House agent",
+      "line": "Three payments. The House is a creature of its word. But the House also has a problem in the Veinworks that needs a quiet person.",
+      "options": [
+        {
+          "text": "What kind of problem?",
+          "goto": "job",
+          "set": [
+            "quest.house_buyback.on"
+          ]
+        },
+        {
+          "text": "Keep it.",
+          "goto": "keep"
+        }
+      ]
+    },
+    {
+      "id": "job",
+      "who": "House agent",
+      "line": "The kind you don't write down. Do it, and the key comes back to you."
+    },
+    {
+      "id": "keep",
+      "who": "House agent",
+      "line": "As you like. The shelter's still yours. Nobody takes that."
+    }
+  ]
+}

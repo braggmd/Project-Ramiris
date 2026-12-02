@@ -101,26 +101,26 @@
   {
    "id": "ws_01",
    "kind": "shard",
-   "title": "A song in the square",
+   "title": "The summit",
    "found": "Act 3, the Whispering Groves",
-   "teaches": "The Descent began with sacrifice",
-   "text": "[a crowd, singing] ...and it said the gift would make us whole. My brother went up the steps first. When the light came down it had his face for a moment. Then it had no face."
+   "teaches": "The Descent began with Cassius's offering of the world's strongest (Oriid 17:03)",
+   "text": "[a great hall, many languages at once] ...every council of the world in one room, and the strongest of every council. Then the doors shut. My mistress went still in her chair. They all did. When the light came down it had her face for a moment. Then it had no face."
   },
   {
    "id": "ws_02",
    "kind": "shard",
    "title": "The thing above",
    "found": "Act 3",
-   "teaches": "The Celestial is a fallen angel that hates humanity",
-   "text": "It did not want worship. We thought it did. It wanted us to stop. Every one of us, every child. It said so in a voice that was nothing but weight."
+   "teaches": "The Celestial noticed humanity scraping its dimension, and hates it",
+   "text": "It did not want worship. We thought it did. We had grown so big and so loud that we rubbed against where it lives. It wanted us to stop. Every one of us, every child. It said so in a voice that was nothing but weight."
   },
   {
    "id": "ws_03",
    "kind": "shard",
-   "title": "The young priest",
+   "title": "The councillor",
    "found": "Act 3",
-   "teaches": "Cassius was there at the start",
-   "text": "There was a priest on the steps, young, with a high collar. He thanked each of us by name before we went up. He knew every name. I still hear him thanking me."
+   "teaches": "Cassius was a man of power, and believed he was doing good",
+   "text": "There was a councillor by the doors, young, with a high collar. He thanked each of them by name as the doors shut. He was crying. He said: this will save everyone. I think he believed it. I still hear him thanking her."
   },
   {
    "id": "ws_04",
@@ -160,7 +160,23 @@
    "title": "The ones who hid",
    "found": "Act 3",
    "teaches": "The army split; part became the Cult",
-   "text": "Not all of them were caught. The young priest walked out of the city with forty of them in grey cloaks. He said: we will wait. He said it kindly."
+   "text": "Not all of them were caught. The councillor walked out of the ruins with forty of them in grey cloaks. He wasn't crying anymore. He said: we will wait. He said it kindly."
+  },
+  {
+   "id": "ws_09",
+   "kind": "shard",
+   "title": "The engines",
+   "found": "Act 3, the Endless Reach",
+   "teaches": "The colony had a world government and reality-bending technology; Cassius's faction misused it",
+   "text": "We could move a mountain over a weekend. Councillor Thorne's people moved them for fun, and never asked where the push went. It went somewhere. Something felt it."
+  },
+  {
+   "id": "ws_10",
+   "kind": "shard",
+   "title": "The quiet governor",
+   "found": "Act 3, the Verdant Veil",
+   "teaches": "The First King was one leader among many, and not the strongest at first",
+   "text": "He was the governor of a small green province nobody visited. He wasn't at the summit. He wasn't important enough to be invited. That's why he lived."
   },
   {
    "id": "fk_01",

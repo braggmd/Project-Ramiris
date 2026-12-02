@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Evil route. Brother Wren before the fight (data/progression/king_fingers.json).
+  "id": "kf_wren_evil_pre",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Brother Wren",
+      "line": "I'm an old man with a stick. Go round me, if you've any shame left."
+    }
+  ]
+}

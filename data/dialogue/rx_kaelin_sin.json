@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Kaelin Windreed reacts to a major choice on their own pair (thrum: Greed) taken the sin way. Counts double toward their leaving (anti-virtue weighs -2).
+  "id": "rx_kaelin_sin",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Kaelin Windreed",
+      "line": "You took more than your share. They'll remember that too. Shards don't forgive."
+    }
+  ]
+}

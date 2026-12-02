@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_cinder_warden: Heart variant, good band. Plays before the fight (after the pre-line or the lab_*_keeper start line).
+  "id": "bs_keeper_cinder_warden_pre_good",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The Cinder Warden",
+      "line": "You lit only what you needed. That's rare. I'll still test you."
+    }
+  ]
+}

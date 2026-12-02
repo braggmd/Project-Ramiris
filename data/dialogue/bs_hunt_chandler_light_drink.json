@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_chandler: bark for phase 3 (the move it adds: light_drink).
+  "id": "bs_hunt_chandler_light_drink",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Mathilde Saur, the Chandler",
+      "line": "I'll have that back. Every drop."
+    }
+  ]
+}

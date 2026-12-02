@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (outskirts, night). Overheard, never addressed to the player.
+  "id": "amb_outskirts_night_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Gate guard",
+      "line": "You hear that out past the wall?",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Gate guard",
+      "line": "No. And neither do you."
+    }
+  ]
+}

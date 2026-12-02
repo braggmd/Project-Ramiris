@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Act 2. Sela Brand at the east wall in the Beast assault, when the player arrives in time.
+  "id": "kf_brand_wall",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Sela Brand",
+      "line": "You came. Good. Stand where the lance can't reach you; it doesn't always ask me first.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Sela Brand",
+      "line": "A storm hit me when I was nine. It left this much behind. Enough to hold a wall, if somebody watches my back."
+    }
+  ]
+}

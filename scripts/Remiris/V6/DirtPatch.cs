@@ -100,8 +100,15 @@ public partial class DirtPatch : Node3D
 public static class Ground
 {
     public static float AmbientC = Constants.DefaultAmbientC;
-    /// <summary>Movement multiplier at a point for the player (mud only).</summary>
-    public static float PlayerSpeedAt(Vector3 p) => DirtPatch.MudAt(p) ? LiveTuning.MudSlowMult : 1f;
+    /// <summary>v9 M5: extra slow zones a level adds (moon sludge pools). Each returns a multiplier at a point (1 = none).</summary>
+    public static readonly List<System.Func<Vector3, float>> Slows = new();
+    /// <summary>Movement multiplier at a point for the player (mud and any level slow zones).</summary>
+    public static float PlayerSpeedAt(Vector3 p)
+    {
+        float m = DirtPatch.MudAt(p) ? LiveTuning.MudSlowMult : 1f;
+        foreach (var s in Slows) m *= s(p);
+        return m;
+    }
     /// <summary>Movement multiplier at a point for enemies (mud and Black Ice).</summary>
     public static float EnemySpeedAt(Vector3 p) => PlayerSpeedAt(p) * (Remiris.Field.AquaField.OnBlackIce(p) ? LiveTuning.BlackIceSlowMult : 1f);
     public static void Reset() { AmbientC = Constants.DefaultAmbientC; }

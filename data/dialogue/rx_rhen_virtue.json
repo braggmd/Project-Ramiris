@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Rhen Windmane reacts to a major choice on their own pair (volt: Diligence) taken the virtue way.
+  "id": "rx_rhen_virtue",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen Windmane",
+      "line": "You finished it. The long way. The Clans would give you a horse for that."
+    }
+  ]
+}

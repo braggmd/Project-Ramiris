@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_linesman: Heart variant, good band. Plays before the fight (after the pre-line or the lab_*_keeper start line).
+  "id": "bs_keeper_linesman_pre_good",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The Linesman",
+      "line": "You finished the long jobs. The Fifth King's men didn't."
+    }
+  ]
+}

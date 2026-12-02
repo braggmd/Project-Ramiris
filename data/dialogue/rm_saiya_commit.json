@@ -1,0 +1,64 @@
+{
+  // [DRAFT - Claude] The romance talk with Saiya. Sets romance.saiya and clears any other romance. Needs: Saiya's is the slowest (canon): companion.saiya.oath, camp talk 4 heard, and the Act 4 rite started. Shows at most twice (the 'not yet' path asks again).
+  "id": "rm_saiya_commit",
+  "draft": true,
+  "start": "set",
+  "nodes": [
+    {
+      "id": "set",
+      "who": "Saiya",
+      "line": "The fire's down to coals. She's turning the pin and not looking at you, which means she's going to say something true.",
+      "next": "ask"
+    },
+    {
+      "id": "ask",
+      "who": "Saiya",
+      "line": "I don't do this. I want that on record. I sell things, and this isn't for sale.",
+      "next": "pick"
+    },
+    {
+      "id": "pick",
+      "who": "Saiya",
+      "line": "Well?",
+      "options": [
+        {
+          "text": "Then don't sell it.",
+          "goto": "yes",
+          "set": [
+            "romance.saiya",
+            "romance.kaelin=false",
+            "romance.lirael=false",
+            "romance.rhen=false",
+            "romance.wade=false"
+          ]
+        },
+        {
+          "text": "Not like that. Not yet.",
+          "goto": "later"
+        },
+        {
+          "text": "Not like that.",
+          "goto": "friend",
+          "set": [
+            "romance.saiya.closed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yes",
+      "who": "Saiya",
+      "line": "Fine. It's a gift. I'll hate it for a week. Sit closer."
+    },
+    {
+      "id": "later",
+      "who": "Saiya",
+      "line": "Not yet is an answer. I'll ask again when the fire's this low."
+    },
+    {
+      "id": "friend",
+      "who": "Saiya",
+      "line": "All right. Then you're stuck with me the other way. That's not nothing."
+    }
+  ]
+}

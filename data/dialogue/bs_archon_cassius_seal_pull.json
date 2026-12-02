@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] archon_cassius: bark for phase 2 (the move it adds: seal_pull).
+  "id": "bs_archon_cassius_seal_pull",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Cassius Thorne",
+      "line": "The seal is listening. Shall we let it hear something?"
+    }
+  ]
+}

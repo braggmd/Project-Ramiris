@@ -1,0 +1,58 @@
+{
+  // [DRAFT - Claude] Buying the crowns quarry cottage (verdant_crowns, quarry_village): price 600 gold (property.json worldHomes).
+  "id": "hm_crowns_quarry_cottage",
+  "draft": true,
+  "start": "offer",
+  "nodes": [
+    {
+      "id": "offer",
+      "who": "Quarry widow",
+      "line": "My husband built it for the two of us. It's too big for one and too small for my sister. Six hundred, and you keep the roses alive.",
+      "options": [
+        {
+          "text": "I'll take it. (600 gold)",
+          "goto": "buy",
+          "set": [
+            "home.owned.crowns_quarry_cottage.quarry_village"
+          ]
+        },
+        {
+          "text": "What's the catch?",
+          "goto": "catch"
+        },
+        {
+          "text": "Not today.",
+          "goto": "no"
+        }
+      ]
+    },
+    {
+      "id": "catch",
+      "who": "Quarry widow",
+      "line": "Catch? You'd have neighbours. Some of them are me.",
+      "options": [
+        {
+          "text": "I'll take it. (600 gold)",
+          "goto": "buy",
+          "set": [
+            "home.owned.crowns_quarry_cottage.quarry_village"
+          ]
+        },
+        {
+          "text": "Not today.",
+          "goto": "no"
+        }
+      ]
+    },
+    {
+      "id": "buy",
+      "who": "Quarry widow",
+      "line": "There's a crack in the chimney. It draws better for it. Don't ask me why."
+    },
+    {
+      "id": "no",
+      "who": "Quarry widow",
+      "line": "It's not going anywhere. Well. Unless it's a tent."
+    }
+  ]
+}

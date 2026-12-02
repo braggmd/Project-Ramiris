@@ -1,0 +1,33 @@
+{
+  // [DRAFT - Claude] Teen job, Tovik: the green door, and no wage at first.
+  "id": "a1_job_tovik_pay",
+  "draft": true,
+  "start": "door",
+  "nodes": [
+    {
+      "id": "door",
+      "who": "Old man's daughter",
+      "line": "It was the green door. She takes him in, then comes back out with a purse. Twelve marks. He'd have frozen.",
+      "next": "tovik"
+    },
+    {
+      "id": "tovik",
+      "who": "Tovik Reed",
+      "line": "He whistles twice, which means yes, and once more, which you've never heard before.",
+      "options": [
+        {
+          "text": "What does that one mean?",
+          "goto": "means",
+          "set": [
+            "tut.shop.done"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "means",
+      "who": "Tovik Reed",
+      "line": "It means good work. I don't use it much."
+    }
+  ]
+}

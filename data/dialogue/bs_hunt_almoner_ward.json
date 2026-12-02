@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_almoner: bark when the adapting ward re-forms against the power that broke it.
+  "id": "bs_hunt_almoner_ward",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Ysolde Varn, the Almoner",
+      "line": "Generous. You keep trying the same gift."
+    }
+  ]
+}

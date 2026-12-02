@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_bellwright: bark for phase 3 (the move it adds: silence).
+  "id": "bs_keeper_bellwright_silence",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The Bellwright",
+      "line": "Now. Listen to the nothing."
+    }
+  ]
+}

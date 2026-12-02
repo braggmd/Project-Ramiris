@@ -1,0 +1,55 @@
+{
+  // [DRAFT - Claude] The estate needs a House behind the buyer, and usually a loan (property.json estate usuallyLoan).
+  "id": "hm_estate",
+  "draft": true,
+  "start": "say",
+  "nodes": [
+    {
+      "id": "say",
+      "who": "House agent",
+      "line": "The Crown Terraces don't sell to people. They sell to Houses. Find a House that will stand behind you, and I'll find you a terrace.",
+      "options": [
+        {
+          "text": "I have one.",
+          "goto": "yes",
+          "need": [
+            "standing.house.trusted"
+          ]
+        },
+        {
+          "text": "I'll be back.",
+          "goto": "no"
+        }
+      ]
+    },
+    {
+      "id": "yes",
+      "who": "House agent",
+      "line": "Then it's ten thousand, which nobody has. Shall I draw up the loan?",
+      "options": [
+        {
+          "text": "Draw it up.",
+          "goto": "loan",
+          "set": [
+            "home.owned.estate.crown_terraces",
+            "ws.debt.house"
+          ]
+        },
+        {
+          "text": "Not yet.",
+          "goto": "no"
+        }
+      ]
+    },
+    {
+      "id": "loan",
+      "who": "House agent",
+      "line": "Congratulations. You own a terrace with a garden. You also own a very large debt. The first payment is in seven days."
+    },
+    {
+      "id": "no",
+      "who": "House agent",
+      "line": "The terrace will wait. Terraces are patient."
+    }
+  ]
+}

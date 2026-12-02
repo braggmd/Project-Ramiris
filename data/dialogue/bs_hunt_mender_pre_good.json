@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_mender: Heart variant, good band. Plays before the fight (after the pre-line or the lab_*_keeper start line).
+  "id": "bs_hunt_mender_pre_good",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Baltasar Ondrák, the Mender",
+      "line": "You've healed people. Then you know. Sometimes it has to hurt first."
+    }
+  ]
+}

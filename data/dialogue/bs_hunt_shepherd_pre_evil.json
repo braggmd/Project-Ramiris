@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_shepherd: Heart variant, evil band.
+  "id": "bs_hunt_shepherd_pre_evil",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Radomir Kessel, the Shepherd",
+      "line": "You'd make a good herd-keeper. You already count people like stock."
+    }
+  ]
+}

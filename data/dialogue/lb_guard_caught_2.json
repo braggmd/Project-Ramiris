@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Law bark (guard, caught). One line; the game picks one from the lb_guard_caught_* pool.
+  "id": "lb_guard_caught_2",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "City guard",
+      "line": "I'll take the goods as well. Don't look at me like that, they weren't yours."
+    }
+  ]
+}

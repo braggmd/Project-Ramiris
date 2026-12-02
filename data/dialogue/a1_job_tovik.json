@@ -1,0 +1,39 @@
+{
+  // [DRAFT - Claude] Teen job, Tovik (the night door): walk a lost old man home after curfew. Teaches moving in the dark and the lamp shrines.
+  "id": "a1_job_tovik",
+  "draft": true,
+  "start": "whistle",
+  "nodes": [
+    {
+      "id": "whistle",
+      "who": "Tovik Reed",
+      "line": "He gives one low whistle and points at an old man sitting on the step of a shuttered bakery, two streets past curfew.",
+      "next": "man"
+    },
+    {
+      "id": "man",
+      "who": "Old man",
+      "line": "I live by the blue door. Or the green one. It was blue when I painted it.",
+      "options": [
+        {
+          "text": "Take his arm.",
+          "goto": "arm"
+        },
+        {
+          "text": "Ask where he was going.",
+          "goto": "ask"
+        }
+      ]
+    },
+    {
+      "id": "arm",
+      "who": "Old man",
+      "line": "You've cold hands. Lamp-tender's hands. Left at the shrine, I think."
+    },
+    {
+      "id": "ask",
+      "who": "Old man",
+      "line": "To the Festival. Is it over? It feels over."
+    }
+  ]
+}

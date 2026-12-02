@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Act 3. Dame Ysra Vale, head of the Veiled Flame, after the Test.
+  "id": "kf_vale_after_test",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Dame Ysra Vale",
+      "line": "You stood where most people run. The Flame doesn't thank anyone. Consider this the nearest thing.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Dame Ysra Vale",
+      "line": "The right hand guards the King you can see. We guard the one you can't. Five of us, now one short."
+    }
+  ]
+}

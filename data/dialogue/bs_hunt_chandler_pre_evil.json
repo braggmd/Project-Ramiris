@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_chandler: Heart variant, evil band.
+  "id": "bs_hunt_chandler_pre_evil",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Mathilde Saur, the Chandler",
+      "line": "You'd put out half the city if it balanced your books. Good. I'll take your shift."
+    }
+  ]
+}

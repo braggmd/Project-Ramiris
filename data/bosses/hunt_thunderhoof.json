@@ -28,5 +28,6 @@
     "shrine": "endless_reach_waystone",
     "hintAfter": 2,
     "assistAfter": 4
-  }
+  },
+  "rewardMarks": 200
 }

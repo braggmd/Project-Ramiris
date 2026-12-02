@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Evil route. Dame Ysra Vale before the fight (data/progression/king_fingers.json).
+  "id": "kf_vale_evil_pre",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Dame Ysra Vale",
+      "line": "The Flame guards the King nobody sees. Today that means guarding him from you."
+    }
+  ]
+}

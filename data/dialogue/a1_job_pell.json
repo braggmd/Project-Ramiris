@@ -1,0 +1,39 @@
+{
+  // [DRAFT - Claude] Teen job, Pell (the clerks): carry a sealed ledger across the Inkward before the bell. Teaches the map and the crowd's right of way.
+  "id": "a1_job_pell",
+  "draft": true,
+  "start": "ledger",
+  "nodes": [
+    {
+      "id": "ledger",
+      "who": "Esen Pell",
+      "line": "This goes to the tax office on Inkward hill before the third bell. Sealed. If the seal's broken when it arrives, it's my name on it, and then yours.",
+      "next": "short"
+    },
+    {
+      "id": "short",
+      "who": "Clerk's boy",
+      "line": "There's a short way through the archive stacks. The archivists hate it. Nobody's ever been sacked for it.",
+      "options": [
+        {
+          "text": "Show me the stacks.",
+          "goto": "stacks"
+        },
+        {
+          "text": "I'll go round by the steps.",
+          "goto": "steps"
+        }
+      ]
+    },
+    {
+      "id": "stacks",
+      "who": "Clerk's boy",
+      "line": "Then whisper. They can hear a page turn from the far end."
+    },
+    {
+      "id": "steps",
+      "who": "Clerk's boy",
+      "line": "Long way. Your knees."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Ice step 4 (hunt): the Skirler roost, strung by the Chandler. Clear it and the cutters can go home.
+  "id": "rq_ice_4",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Ice cutter",
+      "line": "There's censers strung in the roost. Little ones. Somebody's keeping the flock drunk on smoke."
+    }
+  ]
+}

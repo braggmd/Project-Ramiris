@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (windborne_camp, thunderstep). Overheard, never addressed to the player.
+  "id": "amb_windborne_camp_thunderstep_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Rider",
+      "line": "Feel it in your teeth? Two hours.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Rider",
+      "line": "One. Move the herd."
+    }
+  ]
+}

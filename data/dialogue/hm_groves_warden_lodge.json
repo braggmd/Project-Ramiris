@@ -1,0 +1,58 @@
+{
+  // [DRAFT - Claude] Buying the groves warden lodge (whispering_groves, warden_village): price 900 gold (property.json worldHomes).
+  "id": "hm_groves_warden_lodge",
+  "draft": true,
+  "start": "offer",
+  "nodes": [
+    {
+      "id": "offer",
+      "who": "Grove quartermaster",
+      "line": "The lodge by the north hollow. You'll hear the chimes all night. Some people can't sleep for it. The rest can't sleep without it.",
+      "options": [
+        {
+          "text": "I'll take it. (900 gold)",
+          "goto": "buy",
+          "set": [
+            "home.owned.groves_warden_lodge.warden_village"
+          ]
+        },
+        {
+          "text": "What's the catch?",
+          "goto": "catch"
+        },
+        {
+          "text": "Not today.",
+          "goto": "no"
+        }
+      ]
+    },
+    {
+      "id": "catch",
+      "who": "Grove quartermaster",
+      "line": "Catch? You'd have neighbours. Some of them are me.",
+      "options": [
+        {
+          "text": "I'll take it. (900 gold)",
+          "goto": "buy",
+          "set": [
+            "home.owned.groves_warden_lodge.warden_village"
+          ]
+        },
+        {
+          "text": "Not today.",
+          "goto": "no"
+        }
+      ]
+    },
+    {
+      "id": "buy",
+      "who": "Grove quartermaster",
+      "line": "Leave the windows open in a storm. The Shards in the walls like to hear it."
+    },
+    {
+      "id": "no",
+      "who": "Grove quartermaster",
+      "line": "It's not going anywhere. Well. Unless it's a tent."
+    }
+  ]
+}

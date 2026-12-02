@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_bellwright: bark when the adapting ward re-forms against the power that broke it.
+  "id": "bs_keeper_bellwright_ward",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The Bellwright",
+      "line": "Off the beat. Again."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_chandler: the pre-fight line.
+  "id": "bs_hunt_chandler_pre",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Mathilde Saur, the Chandler",
+      "line": "Every crystal has a cost. I keep the account. You're running a deficit."
+    }
+  ]
+}

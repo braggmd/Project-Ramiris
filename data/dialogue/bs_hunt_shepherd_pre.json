@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_shepherd: the pre-fight line.
+  "id": "bs_hunt_shepherd_pre",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Radomir Kessel, the Shepherd",
+      "line": "Mind the pens. Everything in them is mine, and I look after what's mine."
+    }
+  ]
+}

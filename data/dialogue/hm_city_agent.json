@@ -1,0 +1,69 @@
+{
+  // [DRAFT - Claude] The House agent in the city sells homes and businesses from Act 2 (opensFrom act 2; the Festival ledger fair). The House lends at 10 percent a week; three missed payments and it seizes.
+  "id": "hm_city_agent",
+  "draft": true,
+  "start": "hello",
+  "nodes": [
+    {
+      "id": "hello",
+      "who": "House agent",
+      "line": "Property. The only thing in this city that doesn't run away when the Thralls come. What are you after?",
+      "options": [
+        {
+          "text": "A place to live.",
+          "goto": "home"
+        },
+        {
+          "text": "A business.",
+          "goto": "biz"
+        },
+        {
+          "text": "Tell me about loans.",
+          "goto": "loan"
+        },
+        {
+          "text": "Just looking.",
+          "goto": "bye"
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "who": "House agent",
+      "line": "Rooms in the Ring go by the week. Flats are by the parks, and townhouses in the Civic Heart. The estates on the Crown Terraces need a House behind you. The map on the wall has prices.",
+      "next": "hello"
+    },
+    {
+      "id": "biz",
+      "who": "House agent",
+      "line": "A market stall pays if food keeps coming. A workshop pays more if the metal does, and more again if you work there yourself. A tavern pays best and closes first when the streets go bad.",
+      "next": "hello"
+    },
+    {
+      "id": "loan",
+      "who": "House agent",
+      "line": "The House lends at a tenth a week. Miss three payments and the House takes the property back, politely. Your shelter in the old hall is never part of it. The House isn't a monster.",
+      "options": [
+        {
+          "text": "And if I can't pay?",
+          "goto": "seize"
+        },
+        {
+          "text": "Back to the map.",
+          "goto": "hello"
+        }
+      ]
+    },
+    {
+      "id": "seize",
+      "who": "House agent",
+      "line": "Then the House will have small jobs. Unpleasant ones. Do them, and you buy it back. Most people find they can.",
+      "next": "hello"
+    },
+    {
+      "id": "bye",
+      "who": "House agent",
+      "line": "Looking is free. Everything else isn't."
+    }
+  ]
+}

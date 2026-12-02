@@ -10,13 +10,15 @@
   "where": "ice_range",
   "heard": [],
   "start": [],
-  "talk": [],
+  "talk": [
+    "rq_ice_statue"
+  ],
   "steps": [
     {
       "id": "do",
       "goal": "A calcified climber halfway up a face, white stone. His family wants his last words, which the Scholars can read from a Shard in his pack.",
       "done": [
-        "quest.rq_ice_statue.done"
+        "scene:rq_ice_statue"
       ]
     }
   ],

@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] archon_cassius: bark for phase 0 (the move it adds: first_war_blade).
+  "id": "bs_archon_cassius_first_war_blade",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Cassius Thorne",
+      "line": "This edge has met better than you. It has been patient with all of them."
+    }
+  ]
+}

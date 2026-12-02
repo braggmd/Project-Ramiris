@@ -1,0 +1,42 @@
+{
+  // [DRAFT - Claude] Romance, the spark with Lirael Mossvein. Sets romance.lirael.spark, which rm_lirael_commit needs. Never a gate.
+  "id": "rm_lirael_spark",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lirael Mossvein",
+      "line": "She plants something at your feet in the camp while you're asleep. In the morning it's flowered.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Lirael Mossvein",
+      "line": "It's a weed. Don't look so pleased. ...It's a weed I chose.",
+      "options": [
+        {
+          "text": "Stay a while.",
+          "goto": "stay",
+          "set": [
+            "romance.lirael.spark"
+          ]
+        },
+        {
+          "text": "Goodnight.",
+          "goto": "bye"
+        }
+      ]
+    },
+    {
+      "id": "stay",
+      "who": "Lirael Mossvein",
+      "line": "The fire burns down. Neither of you moves to fix it."
+    },
+    {
+      "id": "bye",
+      "who": "Lirael Mossvein",
+      "line": "Goodnight. Neither of you says it like it's the end of anything."
+    }
+  ]
+}

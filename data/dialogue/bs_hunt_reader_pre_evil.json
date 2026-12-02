@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_reader: Heart variant, evil band.
+  "id": "bs_hunt_reader_pre_evil",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Konstantin Ruhl, the Reader",
+      "line": "You read only what serves you. A clean mind. I almost envy it."
+    }
+  ]
+}

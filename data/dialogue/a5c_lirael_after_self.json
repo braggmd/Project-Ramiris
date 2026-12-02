@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Best only: Ramiris took Lirael Mossvein's shape (ws.ramiris.shape=lirael, romance.lirael). Lirael Mossvein felt it in stopped time. Plays instead of a5c_lirael_after.
+  "id": "a5c_lirael_after_self",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Lirael Mossvein",
+      "line": "Every root on the world touched me at once and said my name. Then it went up to you.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Lirael Mossvein",
+      "line": "Whatever she was, she borrowed me. I'd lend it again."
+    }
+  ]
+}

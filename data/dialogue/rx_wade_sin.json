@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Wade Merrick reacts to a major choice on their own pair (hoarfrost: Lust) taken the sin way. Counts double toward their leaving (anti-virtue weighs -2).
+  "id": "rx_wade_sin",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Wade Merrick",
+      "line": "Wade turns his head away, the way he did when the Cult made him watch."
+    }
+  ]
+}

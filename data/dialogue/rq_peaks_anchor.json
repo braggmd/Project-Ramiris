@@ -1,0 +1,48 @@
+{
+  // [DRAFT - Claude] Peaks local quest: a cracked anchor stone of the edge storm. The Warrenkin keep it sealed with an old song. Learn it with Thrum, or carry stone to patch it.
+  "id": "rq_peaks_anchor",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Warrenkin singer",
+      "line": "Hear that whine? That's the storm getting in through the crack.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Warrenkin singer",
+      "line": "We sing it shut every night. Our voices are getting old. Will you learn the song, or carry us stone?",
+      "options": [
+        {
+          "text": "Teach me the song.",
+          "goto": "song",
+          "need": [
+            "power.thrum"
+          ],
+          "set": [
+            "rq.peaks.anchor"
+          ]
+        },
+        {
+          "text": "I'll carry stone.",
+          "goto": "stone",
+          "set": [
+            "rq.peaks.anchor"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "song",
+      "who": "Warrenkin singer",
+      "line": "You've got the note. You've got it! Sing it from the bottom of your chest."
+    },
+    {
+      "id": "stone",
+      "who": "Warrenkin singer",
+      "line": "Three loads from the scree. Mind the wind. It wants you off the mountain."
+    }
+  ]
+}

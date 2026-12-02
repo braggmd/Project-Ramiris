@@ -12,13 +12,15 @@
   "where": "frostshatter_peaks",
   "heard": [],
   "start": [],
-  "talk": [],
+  "talk": [
+    "rq_peaks_anchor"
+  ],
   "steps": [
     {
       "id": "do",
       "goal": "An anchor stone of the edge storm, cracked. The Warrenkin keep it sealed with an old song.",
       "done": [
-        "quest.rq_peaks_anchor.done"
+        "scene:rq_peaks_anchor"
       ]
     }
   ],

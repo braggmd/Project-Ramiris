@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (veil_floor, night). Overheard, never addressed to the player.
+  "id": "amb_veil_floor_night_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Kin scout",
+      "line": "Hear that?",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Kin scout",
+      "line": "No. That's what scares me."
+    }
+  ]
+}

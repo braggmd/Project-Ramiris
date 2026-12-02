@@ -6,7 +6,7 @@
   "nodes": [
     {
       "id": "open",
-      "who": "Lamp-Thief",
+      "who": "Tapper",
       "line": "Light for the stalls. Free. Don't ask from where.",
       "options": [
         {
@@ -27,12 +27,12 @@
     },
     {
       "id": "r1",
-      "who": "Lamp-Thief",
-      "line": "You give it to the nearest stall. Their lamp comes on."
+      "who": "Tapper",
+      "line": "You give it to the nearest stall. Their stall lights come on."
     },
     {
       "id": "r2",
-      "who": "Lamp-Thief",
+      "who": "Tapper",
       "line": "It spends well."
     }
   ]

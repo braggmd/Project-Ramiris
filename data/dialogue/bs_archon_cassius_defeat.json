@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] archon_cassius: the defeat line.
+  "id": "bs_archon_cassius_defeat",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Cassius Thorne",
+      "line": "So. It ends with someone younger. It always did."
+    }
+  ]
+}

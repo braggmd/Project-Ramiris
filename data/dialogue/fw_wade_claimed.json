@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Wade Merrick brought back from their soul rest after the claim trial.
+  "id": "fw_wade_claimed",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Wade Merrick",
+      "line": "He stands up out of the dark at the soul rest and, for the first time, he laughs. No sound. You see it."
+    }
+  ]
+}

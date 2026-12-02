@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (citadel_spine, dusk). Overheard, never addressed to the player.
+  "id": "amb_citadel_spine_dusk_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Prisoner's wife",
+      "line": "He only took bread.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Guard",
+      "line": "Then he'll only be in a while."
+    }
+  ]
+}

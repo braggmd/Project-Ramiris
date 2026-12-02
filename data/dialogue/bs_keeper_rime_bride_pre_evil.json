@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_rime_bride: Heart variant, evil band.
+  "id": "bs_keeper_rime_bride_pre_evil",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The Rime Bride",
+      "line": "You've broken every promise you made. I can smell the cracks."
+    }
+  ]
+}

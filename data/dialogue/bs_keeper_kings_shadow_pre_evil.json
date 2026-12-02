@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_kings_shadow: Heart variant, evil band.
+  "id": "bs_keeper_kings_shadow_pre_evil",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The King's Shadow",
+      "line": "You struck first. So did he. Every time."
+    }
+  ]
+}

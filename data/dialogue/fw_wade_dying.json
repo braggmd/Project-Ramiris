@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Wade Merrick's last words: killed before the oath, outside the healing zone. Death is for good. Sets companion.wade.dead.
+  "id": "fw_wade_dying",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Wade Merrick",
+      "line": "Wade puts his sword in your hand and closes your fingers round it."
+    }
+  ]
+}

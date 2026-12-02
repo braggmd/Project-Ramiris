@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Romance, one quiet night with Rhen Windmane after the commit (romance.rhen), in Act 4 before the Seal Break.
+  "id": "rm_rhen_night",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen Windmane",
+      "line": "He takes you up on the Sky Sentinel ridge at night and names every star the Clans use. He makes half of them up. You can tell which. He wants you to."
+    }
+  ]
+}

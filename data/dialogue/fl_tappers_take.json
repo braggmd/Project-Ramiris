@@ -1,0 +1,72 @@
+{
+  // [DRAFT - Claude] Tappers job end. Where the take goes. Neutral except the last job.
+  "id": "fl_tappers_take",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Tapper",
+      "line": "Take's on the table. Where does it go?",
+      "options": [
+        {
+          "text": "Down to Warrenrow and Dustveil.",
+          "goto": "r1",
+          "set": [
+            "ws.lt.take=poor"
+          ],
+          "standing": {
+            "shelter": 1
+          }
+        },
+        {
+          "text": "To the Syndicate.",
+          "goto": "r2",
+          "set": [
+            "ws.lt.take=syndicate"
+          ],
+          "standing": {
+            "undercroft": 2
+          }
+        },
+        {
+          "text": "To me.",
+          "goto": "r3",
+          "set": [
+            "ws.lt.take=self"
+          ]
+        },
+        {
+          "text": "Sell it to a rival House.",
+          "goto": "r4",
+          "set": [
+            "ws.lt.take=rival"
+          ],
+          "standing": {
+            "court": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Tapper",
+      "line": "Power back in the lower lattice. The Houses double their guards."
+    },
+    {
+      "id": "r2",
+      "who": "Tapper",
+      "line": "The crew gets bigger jobs."
+    },
+    {
+      "id": "r3",
+      "who": "Tapper",
+      "line": "You've got the gear now. They noticed."
+    },
+    {
+      "id": "r4",
+      "who": "Tapper",
+      "line": "The robbed House falls a little further."
+    }
+  ]
+}

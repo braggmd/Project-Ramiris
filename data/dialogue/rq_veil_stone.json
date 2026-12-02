@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Veil local quest: a calcified Kin scout. The Kin want the player to carry the stone home, which is heavy and slow.
+  "id": "rq_veil_stone",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Kin scout's brother",
+      "line": "She went white out past the edge. We can't leave her there with the moss.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Kin scout's brother",
+      "line": "She's heavy. She was always heavy, she ate like three. Will you carry her home?"
+    }
+  ]
+}

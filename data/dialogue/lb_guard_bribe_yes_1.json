@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Law bark (guard, bribe_yes). One line; the game picks one from the lb_guard_bribe_yes_* pool.
+  "id": "lb_guard_bribe_yes_1",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "City guard",
+      "line": "I didn't see anything. I'm very short-sighted. It's a condition."
+    }
+  ]
+}

@@ -55,7 +55,7 @@ public partial class CoreLoopTest
         Campaign.MigratePriestFlags();
         bool moved = StoryFlags.Has(Campaign.FlagPriestDead + "kessel") && StoryFlags.Has(Campaign.FlagPriestSpared + "ondrak")
                      && !StoryFlags.Has(Campaign.FlagPriestDead + "veyl") && Campaign.PriestsDown() == 1;
-        bool seven = StoryDraft.Priests.Length == 7 && StoryDraft.Priests.Count(p => p.Id != "cassius") == 6
+        bool seven = StoryDraft.Priests.Length == 6 && Campaign.PriestCount == 5 && StoryDraft.Priests.All(p => p.Id != "krenn")
                      && StoryDraft.Priests.All(p => StoryDraft.PriestPowers.ContainsKey(p.Id) && StoryDraft.HasBark(p.Id))
                      && StoryDraft.Priests.All(p => p.Id != "merrick") && !StoryDraft.Bark("merrick").Item1.Contains('"');
         string[] yield = { "mercy", "surrender", "spare me", "please", "don't" };
@@ -93,8 +93,8 @@ public partial class CoreLoopTest
         WorldState.Set("days", 2); WorldState.Add("days"); WorldState.Set("days", 3);   // the repeat is silent
         StoryFlags.Set(PublicSpareBeat.Ledger);
         StoryFlags.Set(Campaign.FlagPriestSpared + "varn");
-        StoryFlags.Set(Campaign.FlagPriestSpared + "krenn");
-        StoryFlags.Set(Campaign.FlagPriestDead + "krenn");
+        StoryFlags.Set(Campaign.FlagPriestSpared + "saur");
+        StoryFlags.Set(Campaign.FlagPriestDead + "saur");
         Records.Promise("pell_home", "walk Pell home"); Records.Keep("pell_home"); Records.Break("pell_home");
         Records.Promise("tovik_lamp", "bring Tovik a lamp"); Records.Break("tovik_lamp");
         WorldState.Changed -= listen;

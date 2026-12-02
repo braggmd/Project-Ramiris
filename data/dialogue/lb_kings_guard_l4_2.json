@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Law bark (kings_guard, l4). One line; the game picks one from the lb_kings_guard_l4_* pool.
+  "id": "lb_kings_guard_l4_2",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "King's Guard",
+      "line": "Stations are shut. There's nowhere to ride to."
+    }
+  ]
+}

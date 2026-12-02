@@ -16,14 +16,14 @@
  },
  "shadowPath": {
   "source": "[Oriid Direct - 16:45 - 12/02/2026]",
-  "rule": "A player on the dark path (heart.evil_run) can turn Dawnlight into darkness by sacrificing it at the Seventh Lamp. The lack of light is the Shadow. Otherwise it stays Dawnlight",
+  "rule": "A player on the dark path (heart.evil_run) can turn Dawnlight into darkness by offering it up as a sacrifice in the Open Hand room. The lack of light is the Shadow, and the Unknown's attention fills it (DRAFT, fits Oriid 17:03: sacrifice is what draws the Celestial). Otherwise it stays Dawnlight",
   "power": "power.shadow replaces power.dawnlight for the rest of the run; dawn.sacrificed is set. Systems thread owns its casts (DRAFT: the four Dawnlight casts inverted: Flash Step becomes a step through dark, light pools become pools of dark that hide the player, the ward answer is the same slot)",
   "walk": "Sites 4 to 6 still play: the dark gaps become safe and the light bands push the player instead. The Waiting Room's door opens after one cycle standing in the dark",
-  "keeper": "The King's Shadow greets the player as kin. DRAFT reading: the Shadow is what is left when someone sacrifices Dawnlight, and Cassius did it in the First War",
+  "keeper": "The King's Shadow greets the player as kin: it is the First King's own wrath, the part of him he could not carry up (DRAFT). The lamp-bearer reading is dropped [Oriid via coordinator - 17:03 - 12/02/2026]",
   "trial": "The Patience trial still needs the seven sockets; the seventh is filled with held darkness. The Unanswered Hall plays the same",
   "moonGate": "Opens to darkness as well as to light: the seal answers either one",
-  "endings": "Only the evil-run places answer a Shadow wielder (iron ring, lamp line, black seam). Ascension needs Dawnlight; a Shadow wielder who walks the black seam (Redemption) gets Dawnlight back for one breath before every power goes out",
-  "saiya": "If Saiya is present she leaves when the lamp is smothered (a5_tomb_rite's 'take' path reads the same)"
+  "endings": "Only the evil-run places answer a Shadow wielder (iron ring, tether line, black seam). Ascension needs Dawnlight; a Shadow wielder who walks the black seam (Redemption) gets Dawnlight back for one breath before every power goes out",
+  "saiya": "If Saiya is present she leaves when the light is offered up (a5_tomb_rite's 'take' path reads the same)"
  },
  "sites": [
   {
@@ -132,7 +132,7 @@
   },
   {
    "id": "dawn_r3",
-   "name": "The Seventh Lamp",
+   "name": "The Open Hand",
    "centre": [
     0,
     -4,
@@ -148,7 +148,7 @@
       1.5,
       10
      ],
-     "note": "The First King's echo holds it up. Take it: power.dawnlight. If saiya.rite_done (a5_tomb_rite 'finish'), it comes in full form (dawn.full)"
+     "note": "The First King's echo holds Dawnlight in his open palm. Take it: power.dawnlight. If saiya.rite_done (a5_tomb_rite 'finish'), it comes in full form (dawn.full)"
     },
     {
      "id": "d3_saiya",
@@ -161,21 +161,21 @@
      "note": "If Saiya is with the player, a5_tomb_rite plays here"
     },
     {
-     "id": "d3_smother",
-     "kind": "lamp_smother",
+     "id": "d3_offer",
+     "kind": "light_offering",
      "pos": [
       0,
       1.5,
       10
      ],
      "needs": "heart.evil_run (the dark path)",
-     "note": "[Oriid Direct - 16:45 - 12/02/2026] On the dark path a second prompt opens on the lamp: close your hand on it. Dawnlight is sacrificed and becomes its lack: power.shadow (sets dawn.sacrificed). Otherwise the lamp stays Dawnlight and the prompt never shows"
+     "note": "[Oriid Direct - 16:45 - 12/02/2026] On the dark path a second prompt opens: offer the light up. Dawnlight is given as a sacrifice, the way Cassius gave the world's strongest, and its lack is the Shadow: power.shadow (sets dawn.sacrificed). The Unknown notices the offering and looks through the empty place. Otherwise the prompt never shows. No lamps (Oriid 17:03)"
     }
    ],
    "foes": [],
    "minutes": 3,
    "echo": {
-    "beat": "the First King in his last days, holding the lamp out without looking up"
+    "beat": "the First King in his last days, holding the light out in his open hand without looking up"
    }
   },
   {

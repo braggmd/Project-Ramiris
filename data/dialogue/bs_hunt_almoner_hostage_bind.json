@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_almoner: bark for phase 1 (the move it adds: hostage_bind).
+  "id": "bs_hunt_almoner_hostage_bind",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Ysolde Varn, the Almoner",
+      "line": "Look who's holding my hand. Do you still want to swing?"
+    }
+  ]
+}

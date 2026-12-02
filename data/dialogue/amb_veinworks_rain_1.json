@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (veinworks, rain). Overheard, never addressed to the player.
+  "id": "amb_veinworks_rain_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Docker",
+      "line": "Cranes are stopped. Too slick.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Docker",
+      "line": "Good. I'll be in the tavern, stopping with them."
+    }
+  ]
+}

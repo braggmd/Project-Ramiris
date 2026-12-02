@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Iron Seal ending. Dame Ysra kneels to the player and offers the Flame.
+  "id": "kf_vale_iron_seal",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Dame Ysra Vale",
+      "line": "The Flame served a King nobody saw. It can serve one everybody fears. I'd rather the second, honestly.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "She kneels, and the Flechette knives in her belt turn their marks towards you."
+    }
+  ]
+}

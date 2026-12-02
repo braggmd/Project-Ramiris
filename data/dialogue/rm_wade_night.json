@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Romance, one quiet night with Wade Merrick after the commit (romance.wade), in Act 4 before the Seal Break.
+  "id": "rm_wade_night",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Wade Merrick",
+      "line": "He takes off his armour for the first time in front of you. It takes a long time. Under it, every scar is old, and none of them on his face."
+    }
+  ]
+}

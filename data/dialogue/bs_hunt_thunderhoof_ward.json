@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_thunderhoof: bark when the adapting ward re-forms against the power that broke it.
+  "id": "bs_hunt_thunderhoof_ward",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Thunderhoof herd bull (narration card)",
+      "line": "His hide crackles. The storm's fed him."
+    }
+  ]
+}

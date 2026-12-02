@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] archon_cassius: bark when the adapting ward re-forms against the power that broke it.
+  "id": "bs_archon_cassius_ward",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Cassius Thorne",
+      "line": "Again? I have all the time in the world. You have very little."
+    }
+  ]
+}

@@ -28,7 +28,7 @@
      "companion.saiya.oath",
      "saiya.mastered"
     ],
-    "act": "Light the seven sockets, then give Saiya the First King's lamp (has:first_kings_lamp, from the tomb King's Trial) at the foot of the stair. She climbs alone and pays with her two old sacrifices; the player keeps all seven powers.",
+    "act": "Light the seven sockets, then give Saiya the First King's light (has:first_kings_lamp, from the tomb King's Trial) at the foot of the stair. She climbs alone and pays with her two old sacrifices; the player keeps all seven powers.",
     "commit": "Letting go of the lamp.",
     "talk": "a5_stair_saiya",
     "sets": [
@@ -102,17 +102,17 @@
    "adult": true
   },
   {
-   "id": "lamp_line",
+   "id": "tether_line",
    "ending": "damnation",
-   "where": "A chain of lamps that runs from an anchor lamp up the great window toward the green spot below. The haven's lamps are tied to the seal through it, the way the First King tied them. The Ring's lamps are tied to the seal through it, the way the First King tied them.",
+   "where": "A chain of black anchor stones that runs from the foot of the great window up the glass toward the green spot below. Each stone ties one district's share of the seal field to the moon, the way the First King tied them. (Was the lamp line; lamp motifs dropped by Oriid 17:03, renamed by Claude.)",
    "answers": [
     "heart.evil_run"
    ],
    "refusal": "a5_refused",
-   "act": "Take hold of the anchor lamp and keep holding. Through the window, the green haven goes dark one district at a time, about two seconds each. Letting go before half the districts are dark stops it, and those districts relight in the Epilogue with a scar.",
+   "act": "Take hold of the anchor stone and pull. Through the window, the tethers part one district at a time and the green haven goes dark, about two seconds each. Letting go before half the districts are dark stops it, and those districts relight in the Epilogue with a scar.",
    "commit": "Holding past the sixth district.",
    "talk": [
-    "a5_lamp_line"
+    "a5_tether_line"
    ],
    "sets": [
     "ws.ending=damnation",
@@ -160,7 +160,7 @@
    },
    "black_seam": "redemption",
    "iron_ring": "iron_seal",
-   "lamp_line": "damnation"
+   "tether_line": "damnation"
   },
   "cutscene": {
    "ascension": "cs_end_ascension",
@@ -283,7 +283,7 @@
    "group": "council"
   },
   "route_damnation": {
-   "place": "lamp_line"
+   "place": "tether_line"
   },
   "route_unmaking": {
    "place": null,

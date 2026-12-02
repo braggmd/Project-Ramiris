@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Lirael Mossvein's last words: killed before the oath, outside the healing zone. Death is for good. Sets companion.lirael.dead.
+  "id": "fw_lirael_dying",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lirael Mossvein",
+      "line": "Plant me somewhere it rains."
+    }
+  ]
+}

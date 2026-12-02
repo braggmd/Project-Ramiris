@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Lirael Mossvein killed by Cult black after the oath. The soul is pulled toward the prison; the claim becomes a rescue at a Cult site.
+  "id": "fw_lirael_taken",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lirael Mossvein",
+      "line": "There's something down here that wants to eat the roots. Hurry."
+    }
+  ]
+}

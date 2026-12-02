@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The Four I Can't Help, Start: camp talk 3 ('Eleven in the healing houses. Four I can't help.'). The four are coughing black: the Mender's sludge.
+  "id": "pq_lirael_1",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lirael Mossvein",
+      "line": "Four of mine are coughing black. It's not sickness. It's in them like a root.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Lirael Mossvein",
+      "line": "Everything I know grows things. This needs something taken out."
+    }
+  ]
+}

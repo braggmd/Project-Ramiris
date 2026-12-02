@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Saiya brought back from their soul rest after the claim trial.
+  "id": "fw_saiya_claimed",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "You came. Of course you came. You never could walk past a bad deal."
+    }
+  ]
+}

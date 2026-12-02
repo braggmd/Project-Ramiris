@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (east_farms, dawn). Overheard, never addressed to the player.
+  "id": "amb_east_farms_dawn_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Farmer",
+      "line": "Aqueduct's low.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Farmer's son",
+      "line": "Then I'll carry. Again."
+    }
+  ]
+}

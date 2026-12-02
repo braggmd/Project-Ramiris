@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] Prologue escape. The player finds Nell's Flechette knife on the Dais stone after Cassius's kills. The first Flechette the player sees.
+  "id": "kf_fane_knife",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "A thin knife lies on the stone. Its edge is marked with a small flame. The girl from the crowd is gone, and so is everyone near her.",
+      "options": [
+        {
+          "text": "Take it.",
+          "goto": "b",
+          "set": [
+            "king_finger.fane.knife_taken"
+          ]
+        },
+        {
+          "text": "Leave it.",
+          "goto": "c"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "It's lighter than it looks. It feels like it wants to be thrown somewhere."
+    },
+    {
+      "id": "c",
+      "who": "Narration",
+      "line": "You leave it where she dropped it."
+    }
+  ]
+}

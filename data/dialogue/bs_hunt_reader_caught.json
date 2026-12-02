@@ -1,0 +1,40 @@
+{
+  // [DRAFT - Claude] hunt_reader: caught at the end of the chase (withdraws at 25 percent). Kill sets campaign.priest.dead.<id>; let go sets campaign.priest.spared.<id> (Cassius brings spared priests back at the door).
+  "id": "bs_hunt_reader_caught",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Konstantin Ruhl, the Reader",
+      "line": "There was one more line. I nearly had it.",
+      "options": [
+        {
+          "text": "End it.",
+          "goto": "kill",
+          "set": [
+            "campaign.priest.dead.reader"
+          ]
+        },
+        {
+          "text": "Go and finish your page somewhere far from here.",
+          "goto": "go",
+          "set": [
+            "campaign.priest.spared.reader"
+          ],
+          "heart": "good"
+        }
+      ]
+    },
+    {
+      "id": "kill",
+      "who": "Konstantin Ruhl, the Reader",
+      "line": "He doesn't hear you. He's already reading something else."
+    },
+    {
+      "id": "go",
+      "who": "Konstantin Ruhl, the Reader",
+      "line": "He picks up his book and walks off reading. He trips on the threshold and doesn't look up."
+    }
+  ]
+}

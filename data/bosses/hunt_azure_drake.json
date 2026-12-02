@@ -28,5 +28,6 @@
     "shrine": "azure_expanse_waystone",
     "hintAfter": 2,
     "assistAfter": 4
-  }
+  },
+  "rewardMarks": 400
 }

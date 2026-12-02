@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Law bark (guard, hostile). One line; the game picks one from the lb_guard_hostile_* pool.
+  "id": "lb_guard_hostile_1",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "City guard",
+      "line": "I'm watching you. We're all watching you."
+    }
+  ]
+}

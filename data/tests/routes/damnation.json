@@ -2,9 +2,9 @@
   // [DRAFT - Claude] Campaign-bot route. choices: dialogue id -> node id -> the goto of the option to pick. Options the bot cannot pick (a need not met) fall back to the first open option, logged.
  "id": "route_damnation",
  "draft": true,
- "about": "Evil heart, as the evil route. Holds the anchor lamp past the sixth district, fights tiers 2 and 3 on the stolen power, and dies: Damnation. The save ends.",
+ "about": "Evil heart, as the evil route. Holds the anchor stone past the sixth district, fights tiers 2 and 3 on the stolen power, and dies: Damnation. The save ends.",
  "ending_act": {
-  "place": "lamp_line",
+  "place": "tether_line",
   "holdPast": 6
  },
  "choices": {
@@ -49,9 +49,6 @@
   },
   "a3_stand_kessel": {
    "after": "sold"
-  },
-  "a3_stand_krenn": {
-   "after": "purge"
   },
   "a3_stand_ondrak": {
    "after": "fielded"
@@ -98,6 +95,39 @@
   "ep_crown_council": {
    "stone": "crown_knives"
   },
+  "bs_hunt_almoner_caught": {
+   "l": "kill"
+  },
+  "bs_hunt_chandler_caught": {
+   "l": "kill"
+  },
+  "bs_hunt_mender_caught": {
+   "l": "kill"
+  },
+  "bs_hunt_reader_caught": {
+   "l": "kill"
+  },
+  "bs_hunt_shepherd_caught": {
+   "l": "kill"
+  },
+  "cb_saiya_test": {
+   "n1": "iron"
+  },
+  "pq_kaelin_3": {
+   "n1": "face"
+  },
+  "pq_lirael_3": {
+   "n1": "season"
+  },
+  "pq_rhen_3": {
+   "n1": "pole"
+  },
+  "pq_saiya_3": {
+   "n1": "name"
+  },
+  "pq_wade_3": {
+   "n0": "stair"
+  },
   "fl_flame_surrendered": {
    "open": "r2"
   },
@@ -118,6 +148,9 @@
   },
   "fl_sea_wreck": {
    "open": "r3"
+  },
+  "fl_tappers_last": {
+   "open": "r2"
   },
   "fl_windborne_run": {
    "open": "r4"
@@ -167,17 +200,32 @@
   "rf_smuggler": {
    "offer": "threat"
   },
+  "rq_crowns_kids": {
+   "n1": "carry"
+  },
+  "rq_groves_lost": {
+   "n0": "lead"
+  },
   "rq_ice_5": {
    "start": "sell"
   },
   "rq_peaks_runner": {
    "start": "sell"
   },
+  "rq_reach_5": {
+   "n1": "calm"
+  },
   "rq_reach_deserter": {
    "start": "sell"
   },
   "rq_sea_4": {
    "start": "sell"
+  },
+  "rq_sea_5": {
+   "n1": "clean"
+  },
+  "a5_shadow_lamp": {
+   "feel": "take"
   }
  },
  "quests": [
@@ -227,7 +275,6 @@
   "q_hunt_mender",
   "q_hunt_reader",
   "q_hunt_chandler",
-  "q_hunt_vestal",
   "q_main_sc_3_09",
   "q_main_sc_3_10",
   "q_main_sc_3_11",

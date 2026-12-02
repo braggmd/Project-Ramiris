@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (deep_warren_village, night). Overheard, never addressed to the player.
+  "id": "amb_deep_warren_village_night_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Warrenkin elder",
+      "line": "Sing it shut.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Warrenkin singer",
+      "line": "My throat's tired."
+    }
+  ]
+}

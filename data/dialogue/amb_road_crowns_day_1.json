@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (road_crowns, day). Overheard, never addressed to the player.
+  "id": "amb_road_crowns_day_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Pilgrim",
+      "line": "Is it far to the observatory?",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Quarryman",
+      "line": "Further than it looks. Everything here is."
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  // [DRAFT - Claude] The romance talk with Wade Merrick. Sets romance.wade and clears any other romance. Needs: companion.wade (his side quest done) and his oath. Shows at most twice (the 'not yet' path asks again).
+  "id": "rm_wade_commit",
+  "draft": true,
+  "start": "set",
+  "nodes": [
+    {
+      "id": "set",
+      "who": "Wade Merrick",
+      "line": "He hasn't said a word all night. He doesn't now. He takes off one gauntlet and holds out his hand, palm up.",
+      "next": "pick"
+    },
+    {
+      "id": "pick",
+      "who": "Wade Merrick",
+      "line": "He waits.",
+      "options": [
+        {
+          "text": "Take his hand.",
+          "goto": "yes",
+          "set": [
+            "romance.wade",
+            "romance.saiya=false",
+            "romance.kaelin=false",
+            "romance.lirael=false",
+            "romance.rhen=false"
+          ]
+        },
+        {
+          "text": "Not like that. Not yet.",
+          "goto": "later"
+        },
+        {
+          "text": "Not like that.",
+          "goto": "friend",
+          "set": [
+            "romance.wade.closed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yes",
+      "who": "Wade Merrick",
+      "line": "His grip is careful, like a man who knows exactly what his hands have done."
+    },
+    {
+      "id": "later",
+      "who": "Wade Merrick",
+      "line": "He nods once and puts the gauntlet back on. He'll offer again. He doesn't say so."
+    },
+    {
+      "id": "friend",
+      "who": "Wade Merrick",
+      "line": "He nods once. Then he stays by the fire anyway, which is how he says he's still yours, the other way."
+    }
+  ]
+}

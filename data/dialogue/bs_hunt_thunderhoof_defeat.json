@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_thunderhoof: the defeat line.
+  "id": "bs_hunt_thunderhoof_defeat",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Thunderhoof herd bull (narration card)",
+      "line": "The bull goes still. The herd stands round him and doesn't leave."
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (outskirts_city, day). Overheard, never addressed to the player.
+  "id": "amb_outskirts_city_day_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Clerk",
+      "line": "Another one went past the storm line.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Trader",
+      "line": "Came back?"
+    }
+  ]
+}

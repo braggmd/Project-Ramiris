@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (old_castle_town, day). Overheard, never addressed to the player.
+  "id": "amb_old_castle_town_day_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Pilgrim",
+      "line": "Is the King in?",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Townsman",
+      "line": "The King's always in. Nobody's seen him go out."
+    }
+  ]
+}

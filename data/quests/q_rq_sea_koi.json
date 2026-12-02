@@ -10,13 +10,15 @@
   "where": "azure_shallows",
   "heard": [],
   "start": [],
-  "talk": [],
+  "talk": [
+    "rq_sea_koi"
+  ],
   "steps": [
     {
       "id": "do",
       "goal": "Luminous Koi light a safe channel at night. A Reefborn child counts them every year, and this year there are fewer.",
       "done": [
-        "quest.rq_sea_koi.done"
+        "scene:rq_sea_koi"
       ]
     }
   ],

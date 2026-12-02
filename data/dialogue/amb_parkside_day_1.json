@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (parkside, day). Overheard, never addressed to the player.
+  "id": "amb_parkside_day_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Father",
+      "line": "Don't feed the swans.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Child",
+      "line": "They're feeding themselves. I'm just helping."
+    }
+  ]
+}

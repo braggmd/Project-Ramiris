@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Reach step 6 (vista): Thunder's Crown in a storm. The whole Reach fills the map; Stormheart's pylon ring shows below.
+  "id": "rq_reach_6",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Hollis Varn",
+      "line": "My father said you could see the edge of the world from the Crown. You can't. You can see further than you'd like.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Hollis Varn",
+      "line": "That ring of pylons down there. Those weren't built by anyone I've ever met."
+    }
+  ]
+}

@@ -76,7 +76,7 @@ public partial class StoryJournal : CanvasLayer
             foreach (var (q, st) in quests)
                 sb.Append($"  {(st == Quests.State.Done ? "[color=#7fbf7f]x[/color]" : "[color=#ffd27a]>[/color]")}  {Quests.Label(q)}  [color=#888888]{q.Track}[/color]\n");
         }
-        sb.Append("\n[b]Six Faces[/b]  (priests down " + Campaign.PriestsDown() + "/6)\n");
+        sb.Append("\n[b]Six Faces[/b]  (priests down " + Campaign.PriestsDown() + "/" + Campaign.PriestCount + ")\n");
         foreach (var p in StoryDraft.Priests.Where(x => x.Id != "cassius"))
         {
             string st = StoryFlags.Has(Campaign.FlagPriestDead + p.Id) ? "[color=#e07070]DOWN[/color]"

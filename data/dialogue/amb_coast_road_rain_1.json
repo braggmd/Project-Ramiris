@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (coast_road, rain). Overheard, never addressed to the player.
+  "id": "amb_coast_road_rain_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Pilgrim",
+      "line": "Is it always this wet?",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Reefborn",
+      "line": "Only on days ending in a tide."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Evil route. Aldric Sterling before the fight (data/progression/king_fingers.json).
+  "id": "kf_sterling_evil_pre",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Aldric Sterling",
+      "line": "I hold the stair. You know that. You've known it since Holt sent you to me."
+    }
+  ]
+}

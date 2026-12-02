@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_chandler: Heart variant, good band. Plays before the fight (after the pre-line or the lab_*_keeper start line).
+  "id": "bs_hunt_chandler_pre_good",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Mathilde Saur, the Chandler",
+      "line": "You give power away to strangers. Someone has to pay for that charge."
+    }
+  ]
+}

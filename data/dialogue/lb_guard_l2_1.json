@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Law bark (guard, l2). One line; the game picks one from the lb_guard_l2_* pool.
+  "id": "lb_guard_l2_1",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "City guard",
+      "line": "There! Hood, that way!"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  // [DRAFT - Claude] The tomb hall on the Shadow path. The King's Shadow is the First King's own wrath, the part he could not carry up (DRAFT; the lamp-bearer reading is dropped, Oriid 17:03). It knows an empty hand.
+  "id": "a5_shadow_kin",
+  "draft": true,
+  "start": "turn",
+  "nodes": [
+    {
+      "id": "turn",
+      "who": "The King's Shadow",
+      "line": "The thing over the sleeping king stops mid-blow and turns its head. It has no face. It knows you anyway.",
+      "next": "kin"
+    },
+    {
+      "id": "kin",
+      "who": "The King's Shadow",
+      "line": "Ah. Another one with an empty hand.",
+      "next": "who"
+    },
+    {
+      "id": "who",
+      "who": "The King's Shadow",
+      "line": "I'm what he couldn't take up the stair. His temper. His last order. He left me here to keep it.",
+      "options": [
+        {
+          "text": "What order?",
+          "goto": "name"
+        },
+        {
+          "text": "Stand aside.",
+          "goto": "aside"
+        },
+        {
+          "text": "I didn't come to talk.",
+          "goto": "fight"
+        }
+      ]
+    },
+    {
+      "id": "name",
+      "who": "The King's Shadow",
+      "line": "End it. All of it. The man who woke the thing above us. The ones who followed that man. He never gave the order. He sealed it away instead, and me with it.",
+      "next": "aside"
+    },
+    {
+      "id": "aside",
+      "who": "The King's Shadow",
+      "line": "Go up, then. That man is waiting for you at a door. He's been waiting a long time.",
+      "next": "end"
+    },
+    {
+      "id": "fight",
+      "who": "The King's Shadow",
+      "line": "Good. He never would either.",
+      "next": "end"
+    },
+    {
+      "id": "end",
+      "who": "The King's Shadow",
+      "line": "Behind it, the First King sleeps on. One shaft of sun comes round and finds nobody standing in it."
+    }
+  ]
+}

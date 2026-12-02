@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_cinder_warden: Heart variant, evil band.
+  "id": "bs_keeper_cinder_warden_pre_evil",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The Cinder Warden",
+      "line": "You burned your way here. I'm made of what you burned."
+    }
+  ]
+}

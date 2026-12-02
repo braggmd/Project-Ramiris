@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Sea step 3 (camp or ruin): a drowned First War chapel. The bell's rope is tied to a body in old fleet uniform. The Legion's tale is true.
+  "id": "rq_sea_3",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Maren Shoal",
+      "line": "The uniform. That's the old fleet. That's the King's colours.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Maren Shoal",
+      "line": "My grandmother said the Legion were sailors who'd done something unforgivable. She never said what.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Maren Shoal",
+      "line": "He tied himself to the bell rope. So it would ring when he went down."
+    }
+  ]
+}

@@ -12,6 +12,9 @@
   "start": [],
   "talk": [
     "rq_ice_1",
+    "rq_ice_2",
+    "rq_ice_3",
+    "rq_ice_4",
     "rq_ice_5"
   ],
   "steps": [
@@ -26,21 +29,21 @@
       "id": "s2",
       "goal": "A snapped rope bridge. Hoarfrost bridges the gaps in short pieces, the dungeon's lesson in the open",
       "done": [
-        "quest.rq_ice_2.done"
+        "scene:rq_ice_2"
       ]
     },
     {
       "id": "s3",
       "goal": "A hermit, Old Brannoch, has the cutters. He took them in from a Skirler flock.",
       "done": [
-        "quest.rq_ice_3.done"
+        "scene:rq_ice_3"
       ]
     },
     {
       "id": "s4",
       "goal": "The flock's roost in a cliff, strung by the Chandler. Clear it, and the cutters can go home",
       "done": [
-        "quest.rq_ice_4.done"
+        "scene:rq_ice_4"
       ]
     },
     {

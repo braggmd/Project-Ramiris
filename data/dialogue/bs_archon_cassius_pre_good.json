@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] archon_cassius: Heart variant, good band. Plays before the fight (after the pre-line or the lab_*_keeper start line).
+  "id": "bs_archon_cassius_pre_good",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Cassius Thorne",
+      "line": "You saved so many of them. Did any of them thank you?"
+    }
+  ]
+}

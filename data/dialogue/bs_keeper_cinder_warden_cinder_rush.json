@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_cinder_warden: bark for phase 3 (the move it adds: cinder_rush).
+  "id": "bs_keeper_cinder_warden_cinder_rush",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The Cinder Warden",
+      "line": "Ash and ember!"
+    }
+  ]
+}

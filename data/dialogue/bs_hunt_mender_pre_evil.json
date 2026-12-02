@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_mender: Heart variant, evil band.
+  "id": "bs_hunt_mender_pre_evil",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Baltasar Ondrák, the Mender",
+      "line": "You break things to see how they work. We're colleagues."
+    }
+  ]
+}

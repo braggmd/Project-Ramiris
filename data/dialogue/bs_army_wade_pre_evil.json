@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] army_wade: Heart variant, evil band.
+  "id": "bs_army_wade_pre_evil",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Wade Merrick (gesture card)",
+      "line": "Wade doesn't salute. He sets his feet and waits."
+    }
+  ]
+}

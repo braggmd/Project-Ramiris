@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_cinder_warden: bark for phase 1 (the move it adds: drink_fire).
+  "id": "bs_keeper_cinder_warden_drink_fire",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The Cinder Warden",
+      "line": "Mine. All of it."
+    }
+  ]
+}

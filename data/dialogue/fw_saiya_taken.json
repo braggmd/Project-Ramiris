@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Saiya killed by Cult black after the oath. The soul is pulled toward the prison; the claim becomes a rescue at a Cult site.
+  "id": "fw_saiya_taken",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "It's pulling. Somebody's pulling. Come and get me before they finish the sale."
+    }
+  ]
+}

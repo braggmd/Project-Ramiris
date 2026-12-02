@@ -196,7 +196,11 @@
    "pieces": [
     {
      "kind": "bell",
-     "note": "The same bell kind as the game, hanging on the far wall at the alley's end"
+     "pos": [
+      103,
+      -3
+     ],
+     "note": "The same bell kind as the game, in a side niche on the lamp row 8 m past the alley mouth, off the player's line. Ringing it walks the Thrall out of the alley and away from the route. The grab corner stays the alley's pressure (Claude ruling 12/02: one lesson per beat, so the lure teaches a lure)"
     },
     {
      "kind": "foes",

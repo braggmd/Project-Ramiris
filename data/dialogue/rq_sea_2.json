@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Sea step 2 (field puzzle): a low-tide cave. Aqua holds the water back; without it, wait for the lowest tide.
+  "id": "rq_sea_2",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Maren Shoal",
+      "line": "The cave only shows at the bottom of the tide. We'll have about as long as it takes to sing a short song.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Maren Shoal",
+      "line": "Unless you can do the thing with the water. Then we've got as long as you can hold your breath, in a manner of speaking."
+    }
+  ]
+}

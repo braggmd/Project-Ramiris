@@ -12,13 +12,15 @@
   "where": "whispering_groves",
   "heard": [],
   "start": [],
-  "talk": [],
+  "talk": [
+    "rq_groves_lost"
+  ],
   "steps": [
     {
       "id": "do",
       "goal": "A pilgrim is lost in a Chime Storm, following a Shard's voice that sounds like her dead sister. Lead her out, or let her hear it to the end.",
       "done": [
-        "quest.rq_groves_lost.done"
+        "scene:rq_groves_lost"
       ]
     }
   ],

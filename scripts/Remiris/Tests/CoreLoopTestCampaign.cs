@@ -14,11 +14,12 @@ public partial class CoreLoopTest
         ReleaseAll();
         var home = P.GlobalPosition;
         // the LOCKED ending matrix
-        bool matrix = Campaign.EndingFor(6, 7, 100) == "best" && Campaign.EndingFor(2, 7, 100) == "best"
-                      && Campaign.EndingFor(6, 6, 0) == "good" && Campaign.EndingFor(6, 0, 60) == "good" && Campaign.EndingFor(6, 5, 50) == "bad"
-                      && Campaign.EndingFor(4, 6, 0) == "temp" && Campaign.EndingFor(3, 6, 0) == "temp" && Campaign.EndingFor(2, 6, 0) == "bad"
+        // five priests since the Vestal was cut: Temp is 1 to 3 alive, Bad is 4 or more alive
+        bool matrix = Campaign.EndingFor(5, 7, 100) == "best" && Campaign.EndingFor(2, 7, 100) == "best"
+                      && Campaign.EndingFor(5, 6, 0) == "good" && Campaign.EndingFor(5, 0, 60) == "good" && Campaign.EndingFor(5, 5, 50) == "bad"
+                      && Campaign.EndingFor(4, 6, 0) == "temp" && Campaign.EndingFor(2, 6, 0) == "temp" && Campaign.EndingFor(1, 6, 0) == "bad"
                       && Campaign.EndingFor(5, 0, 0) == "bad";
-        bool drafts = StoryDraft.Keys.Count() > 40 && StoryDraft.Priests.Length == 7 && StoryDraft.Priests.Count(p => p.Canon) == 1
+        bool drafts = StoryDraft.Keys.Count() > 40 && StoryDraft.Priests.Length == 6 && StoryDraft.Priests.Count(p => p.Canon) == 1
                       && StoryDraft.Priests[0].Name == "Cassius Thorne" && StoryDraft.Trials.Length == 7
                       && !StoryDraft.Keys.Select(k => StoryDraft.Get(k).Body).Any(b => b.Contains("combo", System.StringComparison.OrdinalIgnoreCase));
         Check(matrix && drafts, "campaign the ending matrix follows canon (Best, Good, Temp, Bad) and the draft text covers Cassius and six priests, seven trials, and says sync",

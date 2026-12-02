@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] army_wade: the pre-fight line.
+  "id": "bs_army_wade_pre",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Wade Merrick (gesture card)",
+      "line": "Wade raises his sword in a knight's salute, and waits for you to answer it."
+    }
+  ]
+}

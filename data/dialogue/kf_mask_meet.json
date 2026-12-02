@@ -1,0 +1,43 @@
+{
+  // [DRAFT - Claude] Act 3. Orren Mask, the left index, after the Flame's Test. The Flame's hunter of Cult cells; the ring is visible on his hand.
+  "id": "kf_mask_meet",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Orren Mask",
+      "line": "Twenty years I've hunted them. I've burned cells, cut throats, read every ledger I could steal. I've never once caught a priest.",
+      "options": [
+        {
+          "text": "Why not?",
+          "goto": "b"
+        },
+        {
+          "text": "Nice ring.",
+          "goto": "c",
+          "set": [
+            "king_finger.mask.ring_seen"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Orren Mask",
+      "line": "They always move the night before I come. As if somebody tells them. I've stopped trusting anyone but myself.",
+      "next": "d"
+    },
+    {
+      "id": "c",
+      "who": "Orren Mask",
+      "line": "My grandfather's. He hunted them too. He never caught one either. It runs in the family, apparently.",
+      "next": "d"
+    },
+    {
+      "id": "d",
+      "who": "Orren Mask",
+      "line": "You've met two of them face to face and walked away. Teach me how, and I'll teach you the knives."
+    }
+  ]
+}

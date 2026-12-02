@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_reader: bark when the adapting ward re-forms against the power that broke it.
+  "id": "bs_hunt_reader_ward",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Konstantin Ruhl, the Reader",
+      "line": "Read you already. Write something new."
+    }
+  ]
+}

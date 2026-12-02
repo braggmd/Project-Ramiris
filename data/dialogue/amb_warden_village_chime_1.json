@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (warden_village, chime). Overheard, never addressed to the player.
+  "id": "amb_warden_village_chime_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Warden",
+      "line": "There. Did you hear the low one?",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Warden",
+      "line": "I hear all of them. That's the trouble."
+    }
+  ]
+}

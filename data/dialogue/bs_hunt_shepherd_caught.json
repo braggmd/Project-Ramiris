@@ -1,0 +1,40 @@
+{
+  // [DRAFT - Claude] hunt_shepherd: caught at the end of the chase (withdraws at 25 percent). Kill sets campaign.priest.dead.<id>; let go sets campaign.priest.spared.<id> (Cassius brings spared priests back at the door).
+  "id": "bs_hunt_shepherd_caught",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Radomir Kessel, the Shepherd",
+      "line": "I fed them. Every one. Who'll feed them now?",
+      "options": [
+        {
+          "text": "End it.",
+          "goto": "kill",
+          "set": [
+            "campaign.priest.dead.shepherd"
+          ]
+        },
+        {
+          "text": "Let them go to someone who'll keep them.",
+          "goto": "go",
+          "set": [
+            "campaign.priest.spared.shepherd"
+          ],
+          "heart": "good"
+        }
+      ]
+    },
+    {
+      "id": "kill",
+      "who": "Radomir Kessel, the Shepherd",
+      "line": "He laughs, and it turns into coughing. They'd only find another shepherd."
+    },
+    {
+      "id": "go",
+      "who": "Radomir Kessel, the Shepherd",
+      "line": "He looks at the pens a long time before he limps away. You hear him counting under his breath."
+    }
+  ]
+}

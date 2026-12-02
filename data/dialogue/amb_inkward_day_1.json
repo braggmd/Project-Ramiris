@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (inkward, day). Overheard, never addressed to the player.
+  "id": "amb_inkward_day_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Student",
+      "line": "Field Grammar again. I dream in it now.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Student",
+      "line": "Dream me the answer to question nine."
+    }
+  ]
+}

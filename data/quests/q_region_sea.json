@@ -12,7 +12,10 @@
   "start": [],
   "talk": [
     "rq_sea_1",
-    "rq_sea_4"
+    "rq_sea_2",
+    "rq_sea_3",
+    "rq_sea_4",
+    "rq_sea_5"
   ],
   "steps": [
     {
@@ -26,14 +29,14 @@
       "id": "s2",
       "goal": "A low-tide cave. Aqua holds the water back; without it, wait for the lowest tide of the day",
       "done": [
-        "quest.rq_sea_2.done"
+        "scene:rq_sea_2"
       ]
     },
     {
       "id": "s3",
       "goal": "A drowned First War chapel with its bell. Its rope is tied to a body in old fleet uniform.",
       "done": [
-        "quest.rq_sea_3.done"
+        "scene:rq_sea_3"
       ]
     },
     {
@@ -47,7 +50,7 @@
       "id": "s5",
       "goal": "An Azure Drake, sick with the Mender's sludge, has learned to follow the bell. With Aqua, cleanse it as at the Drowned Mercy; without, drive it off",
       "done": [
-        "quest.rq_sea_5.done"
+        "scene:rq_sea_5"
       ]
     }
   ],

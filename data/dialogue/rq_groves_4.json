@@ -1,0 +1,41 @@
+{
+  // [DRAFT - Claude] Groves step 4 (Cult site): Inkward thieves cracking Shards with Cult tools. Drive them off, or follow them to the Reader's buyer.
+  "id": "rq_groves_4",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Sorrel",
+      "line": "They're breaking them. Every crack, a voice goes out. Somebody's last words, gone for coin.",
+      "options": [
+        {
+          "text": "Drive them off.",
+          "goto": "drive",
+          "set": [
+            "rq.groves.4",
+            "rq.groves.thieves_off"
+          ]
+        },
+        {
+          "text": "Let them run. Follow.",
+          "goto": "follow",
+          "set": [
+            "rq.groves.4",
+            "rq.groves.thieves_followed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "drive",
+      "who": "Sorrel",
+      "line": "Gather what's whole. Carefully. Like eggs that remember things."
+    },
+    {
+      "id": "follow",
+      "who": "Sorrel",
+      "line": "They'll run to whoever pays them. I'll stay with the Shards. Bring me a name."
+    }
+  ]
+}

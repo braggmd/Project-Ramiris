@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Romance under strain: the Heart band falls to evil while romance.kaelin. Kaelin Windreed pulls back. If it reaches absolute_evil, romance.kaelin clears.
+  "id": "rm_kaelin_strain",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Kaelin Windreed",
+      "line": "Your voice has changed. I hear it in every Shard you touch now. I don't like the new one."
+    }
+  ]
+}

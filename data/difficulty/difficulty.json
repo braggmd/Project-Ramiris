@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Difficulty_and_accessibility_v1_OPTION.md",
+  "notes": "New rows for StealthTuning.Difficulties. Parry window is built and canon. Ward rules, puzzles, prices, placement, endings and rewards never change with difficulty.",
+  "rows": {
+    "Harsh": {
+      "parryWindow": 0.2,
+      "damageTakenAdult": 1.0,
+      "attackTokens": 2,
+      "wardReformSeconds": 7,
+      "bossStaggerSeconds": 4,
+      "bladeWardWear": 1.0,
+      "retryHintAfterDeaths": 2,
+      "guestXp": 0.5
+    },
+    "Easier": {
+      "parryWindow": 0.3,
+      "damageTakenAdult": 0.7,
+      "attackTokens": 1,
+      "wardReformSeconds": 9,
+      "bossStaggerSeconds": 5,
+      "bladeWardWear": 1.5,
+      "retryHintAfterDeaths": 2,
+      "guestXp": 0.5
+    }
+  },
+  "changeAnyTimeOutsideFight": true,
+  "ngplus": {
+    "source": "[Oriid Direct - 16:38 - 12/02/2026]: difficulty rises slightly each playthrough, a few bonus enemies and 1-2 new items per run to keep it fresh; late runs are fast because the soul keeps everything",
+    "perRun": {
+      "enemyHealthPct": 8,
+      "enemyDamagePct": 6,
+      "healthCapPct": 40,
+      "damageCapPct": 30,
+      "numbering": "run 1 = the first New Game+ (story numbering)",
+      "full": "data/progression/ngplus.json scaling"
+    },
+    "bonusPerRun": {
+      "see": "data/progression/ngplus.json freshPerRun"
+    },
+    "runCap": 7,
+    "note": "The kept soul outgrows the scaling on purpose, so runs 5-7 feel overpowered (Oriid: finish as a child by the seventh ending). Harsh/Easier apply on top"
+  },
+  "accessibility": {
+    "seeing": [
+      "element_shapes",
+      "colourblind_presets_3",
+      "high_contrast_tells",
+      "text_size_3",
+      "subtitle_background",
+      "speaker_names",
+      "fov_slider"
+    ],
+    "hearing": [
+      "offscreen_sound_marks",
+      "bellwright_beat_ring",
+      "statue_sound_tell"
+    ],
+    "movingAndTiming": [
+      "slow_on_perfect_parry",
+      "aim_help",
+      "auto_pickup",
+      "hold_or_toggle",
+      "puzzle_timing_assist",
+      "one_hand_layout"
+    ],
+    "thinkingAndReading": [
+      "puzzle_outlines",
+      "last_listener_text_or_summary",
+      "quest_pin_on"
+    ]
+  },
+  "coopHealthMult": 1.6,
+  "coopWardReformSeconds": {
+    "note": "suggested 5 s while two players are in (Balance pass v1); not read by code yet",
+    "value": 5
+  }
+}

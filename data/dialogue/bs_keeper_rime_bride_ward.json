@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_rime_bride: bark when the adapting ward re-forms against the power that broke it.
+  "id": "bs_keeper_rime_bride_ward",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The Rime Bride",
+      "line": "That one's mine now. Promise me something new."
+    }
+  ]
+}

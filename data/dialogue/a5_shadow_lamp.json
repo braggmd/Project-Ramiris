@@ -1,0 +1,57 @@
+{
+  // [DRAFT - Claude] The Open Hand room on the dark path (heart.evil_run). The Echo holds Dawnlight out in his open palm. A second prompt opens: offer it up. Dawnlight given as a sacrifice is the Shadow [Oriid Direct - 16:45 - 12/02/2026]. Sacrifice is what first drew the Celestial (Oriid 17:03), so its attention fills the empty place (DRAFT). File id kept for the systems registry.
+  "id": "a5_shadow_lamp",
+  "draft": true,
+  "start": "hold",
+  "nodes": [
+    {
+      "id": "hold",
+      "who": "The First King",
+      "line": "He holds the light out in his open hand, the way he did for six others before you. His hand doesn't shake. It never did.",
+      "next": "feel"
+    },
+    {
+      "id": "feel",
+      "who": "The First King",
+      "line": "The light leans toward you. Far above it, something else leans too. Something that has always answered an offering.",
+      "options": [
+        {
+          "text": "Take the light.",
+          "goto": "take",
+          "set": [
+            "power.dawnlight"
+          ]
+        },
+        {
+          "text": "Offer it up.",
+          "goto": "close",
+          "need": [
+            "heart.evil_run"
+          ],
+          "set": [
+            "power.shadow",
+            "dawn.sacrificed"
+          ],
+          "heart": "evil",
+          "major_choice": "shadow_lamp"
+        }
+      ]
+    },
+    {
+      "id": "take",
+      "who": "The First King",
+      "line": "Carry it further than I did."
+    },
+    {
+      "id": "close",
+      "who": "The First King",
+      "line": "You lift it, and let go. It goes up and doesn't come down. Where it was, there's a cool weight in your palm, and the feeling of being looked at from very far away.",
+      "next": "echo"
+    },
+    {
+      "id": "echo",
+      "who": "The First King",
+      "line": "He looks at your empty hand a long time. The last man who gave something up to that killed the world. Don't make me watch it twice."
+    }
+  ]
+}

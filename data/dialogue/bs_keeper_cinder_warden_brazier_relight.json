@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_cinder_warden: bark for phase 2 (the move it adds: brazier_relight).
+  "id": "bs_keeper_cinder_warden_brazier_relight",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The Cinder Warden",
+      "line": "Again. Light it again."
+    }
+  ]
+}

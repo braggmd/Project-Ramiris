@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (crown_terraces, rain). Overheard, never addressed to the player.
+  "id": "amb_crown_terraces_rain_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Retainer",
+      "line": "Keep your boots off the white stone.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Courier",
+      "line": "It's raining on the white stone. Tell the rain."
+    }
+  ]
+}

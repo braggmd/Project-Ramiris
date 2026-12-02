@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Epilogue. Garran Holt retires from the yard.
+  "id": "kf_holt_retire",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Garran Holt",
+      "line": "Somebody younger can blow the whistle. I'm going to sit by the water and lose to fish."
+    }
+  ]
+}

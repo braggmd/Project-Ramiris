@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Groves step 5 (region story): the Matron takes the Shards. This is the Grove Wardens' Errand and opens their Test.
+  "id": "rq_groves_5",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Matron Silverwhisper",
+      "line": "Sorrel said a stranger heard the wrong chime. I said strangers hear what they like.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Matron Silverwhisper",
+      "line": "Five Shards. Whole. She lays one hand on them and closes her eyes for a long time.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Matron Silverwhisper",
+      "line": "I was wrong, and I'm old enough to say it quickly. The Wardens have a Test. You've earned the right to fail it."
+    }
+  ]
+}

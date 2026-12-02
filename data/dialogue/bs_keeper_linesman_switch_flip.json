@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_linesman: bark for phase 2 (the move it adds: switch_flip).
+  "id": "bs_keeper_linesman_switch_flip",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The Linesman",
+      "line": "Off. On. Your move."
+    }
+  ]
+}

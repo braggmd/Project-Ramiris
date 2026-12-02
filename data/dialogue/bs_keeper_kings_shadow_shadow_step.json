@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_kings_shadow: bark for phase 0 (the move it adds: shadow_step).
+  "id": "bs_keeper_kings_shadow_shadow_step",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The King's Shadow",
+      "line": "Behind you."
+    }
+  ]
+}

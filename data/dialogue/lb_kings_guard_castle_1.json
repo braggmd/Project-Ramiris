@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Law bark (kings_guard, castle). One line; the game picks one from the lb_kings_guard_castle_* pool.
+  "id": "lb_kings_guard_castle_1",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "King's Guard",
+      "line": "Not here. Never here. Hands where I can see them."
+    }
+  ]
+}

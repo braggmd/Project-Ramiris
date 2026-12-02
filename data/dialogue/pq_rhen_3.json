@@ -1,0 +1,48 @@
+{
+  // [DRAFT - Claude] The Riders' Road, End, a choice: what Rhen takes home. Sets companion.rhen.loyal either way.
+  "id": "pq_rhen_3",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen Windmane",
+      "line": "Their names are cut into the tent pole. Nine. Hers is the first.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Rhen Windmane",
+      "line": "The Clans tell it as a song about riders who never came back. It should be a song about riders who nearly did.",
+      "options": [
+        {
+          "text": "Take the pole home. Change the song.",
+          "goto": "pole",
+          "set": [
+            "companion.rhen.loyal",
+            "pq.rhen.pole"
+          ],
+          "heart": "good"
+        },
+        {
+          "text": "Leave it. They were nearly home here.",
+          "goto": "leave",
+          "set": [
+            "companion.rhen.loyal",
+            "pq.rhen.leave"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pole",
+      "who": "Rhen Windmane",
+      "line": "The Khaness will hate it. She hates new verses. She'll sing it anyway. She'll cry and say it's the dust."
+    },
+    {
+      "id": "leave",
+      "who": "Rhen Windmane",
+      "line": "He ties his own knot beside theirs. Nearly home. That'll do for a verse."
+    }
+  ]
+}

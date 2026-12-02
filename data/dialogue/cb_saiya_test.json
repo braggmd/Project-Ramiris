@@ -1,0 +1,42 @@
+{
+  // [DRAFT - Claude] Saiya's Test (Act 2 to 3). Lantern: buy her cheap stock and let her keep her pride. Iron: press her for the lab before she's ready. She tells either way.
+  "id": "cb_saiya_test",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "Business is bad. Don't look at me like that. Business is fine. I'm fine.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Saiya",
+      "line": "I've got two crates of good stock and one of rubbish. The rubbish is cheap. Guess which one I need to move.",
+      "options": [
+        {
+          "text": "I'll take the cheap crate. Full price.",
+          "goto": "lantern",
+          "heart": "good",
+          "road": "lantern"
+        },
+        {
+          "text": "Never mind the crates. Where's the lab?",
+          "goto": "iron",
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "lantern",
+      "who": "Saiya",
+      "line": "You overpaid for rubbish to be polite. That's the worst trade I've ever seen. ...The lab's under the Warrenrow digs. Black tanks. I'll take you."
+    },
+    {
+      "id": "iron",
+      "who": "Saiya",
+      "line": "She looks at you as if you'd hit her. Then she tells you anyway. Under the Warrenrow digs. Black tanks. A man who hummed. Don't ask me again."
+    }
+  ]
+}

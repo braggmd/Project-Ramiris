@@ -14,18 +14,20 @@
     "a5c_saiya_hall",
     "a5c_rhen_hall",
     "a5c_kaelin_hall",
-    "a5c_lirael_hall"
+    "a5c_lirael_hall",
+    "a5_shadow_cassius"
   ],
   "steps": [
     {
       "id": "scene",
-      "goal": "The player goes through the final gate as through any labyrinth gate, unaware it leads to the false moon. Two or three rooms let them settle into a labyrinth like no other [Oriid Direct - 16:15 - 12/02/2026].",
+      "goal": "The player goes through the final gate as through any labyrinth gate. Nothing tells them it leads to the false moon. Two or three rooms let them settle into a labyrinth like no other [Oriid Direct - 16:15 - 12/02/2026].",
       "done": [
         "scene:a5c_wade_gate",
         "scene:a5c_saiya_hall",
         "scene:a5c_rhen_hall",
         "scene:a5c_kaelin_hall",
-        "scene:a5c_lirael_hall"
+        "scene:a5c_lirael_hall",
+        "scene:a5_shadow_cassius"
       ]
     }
   ],

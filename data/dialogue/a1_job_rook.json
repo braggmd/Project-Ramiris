@@ -1,0 +1,48 @@
+{
+  // [DRAFT - Claude] Teen job, Rook (the underside): lift a parcel back out of a Guard lockbox without being seen. Teaches sight lines and hiding.
+  "id": "a1_job_rook",
+  "draft": true,
+  "start": "lift",
+  "nodes": [
+    {
+      "id": "lift",
+      "who": "Rook Vane",
+      "line": "A man sold me a parcel and then sold it to the Guard. It's in the lockbox behind the Dustveil post. Is it stealing, if it's already mine?",
+      "next": "how"
+    },
+    {
+      "id": "how",
+      "who": "Rook Vane",
+      "line": "Guard turns her back every time the cart bell rings. Count the bells. Do you want the easy way or the clever way?",
+      "options": [
+        {
+          "text": "The clever way.",
+          "goto": "clever"
+        },
+        {
+          "text": "The easy way.",
+          "goto": "easy"
+        },
+        {
+          "text": "I won't do it.",
+          "goto": "refuse"
+        }
+      ]
+    },
+    {
+      "id": "clever",
+      "who": "Rook Vane",
+      "line": "Over the awning and in by the back hatch. Out before the second bell. Don't run. Running looks guilty."
+    },
+    {
+      "id": "easy",
+      "who": "Rook Vane",
+      "line": "There isn't one. I just wanted to see what you'd say. Go on, the clever way."
+    },
+    {
+      "id": "refuse",
+      "who": "Rook Vane",
+      "line": "Fair. Then run the fish to the docks instead. It pays less and it smells worse."
+    }
+  ]
+}

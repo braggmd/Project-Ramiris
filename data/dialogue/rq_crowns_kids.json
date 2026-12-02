@@ -1,0 +1,46 @@
+{
+  // [DRAFT - Claude] Crowns local quest: Scholar children stuck at the observatory, who climbed to see the moon close up.
+  "id": "rq_crowns_kids",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Scholar child",
+      "line": "We wanted to see the second moon close up. It isn't any closer up here. It's a very bad moon.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Scholar child",
+      "line": "Also we can't get down.",
+      "options": [
+        {
+          "text": "One at a time. Hold on to me.",
+          "goto": "carry",
+          "set": [
+            "rq.crowns.kids"
+          ],
+          "heart": "good"
+        },
+        {
+          "text": "There's a long path. I'll show you.",
+          "goto": "path",
+          "set": [
+            "rq.crowns.kids"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "carry",
+      "who": "Scholar child",
+      "line": "You're very slow. Thank you for being very slow."
+    },
+    {
+      "id": "path",
+      "who": "Scholar child",
+      "line": "This is the longest path in the world. We're going to tell everyone you were brave anyway."
+    }
+  ]
+}

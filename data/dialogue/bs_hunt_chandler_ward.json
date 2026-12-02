@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_chandler: bark when the adapting ward re-forms against the power that broke it.
+  "id": "bs_hunt_chandler_ward",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Mathilde Saur, the Chandler",
+      "line": "Pay for it in the same coin and you'll go bankrupt."
+    }
+  ]
+}

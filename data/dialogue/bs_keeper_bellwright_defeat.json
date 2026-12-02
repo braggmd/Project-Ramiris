@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_bellwright: the defeat line.
+  "id": "bs_keeper_bellwright_defeat",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The Bellwright",
+      "line": "The last ring fades. Somewhere in the trees, the Sixth King's story ends."
+    }
+  ]
+}

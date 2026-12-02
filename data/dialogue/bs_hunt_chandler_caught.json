@@ -1,0 +1,40 @@
+{
+  // [DRAFT - Claude] hunt_chandler: caught at the end of the chase (withdraws at 25 percent). Kill sets campaign.priest.dead.<id>; let go sets campaign.priest.spared.<id> (Cassius brings spared priests back at the door).
+  "id": "bs_hunt_chandler_caught",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Mathilde Saur, the Chandler",
+      "line": "Power was never free. You'll learn that in the dark.",
+      "options": [
+        {
+          "text": "End it.",
+          "goto": "kill",
+          "set": [
+            "campaign.priest.dead.chandler"
+          ]
+        },
+        {
+          "text": "Go. Balance your own books.",
+          "goto": "go",
+          "set": [
+            "campaign.priest.spared.chandler"
+          ],
+          "heart": "good"
+        }
+      ]
+    },
+    {
+      "id": "kill",
+      "who": "Mathilde Saur, the Chandler",
+      "line": "She checks the ledger even now. The figures still add up. They always did."
+    },
+    {
+      "id": "go",
+      "who": "Mathilde Saur, the Chandler",
+      "line": "She closes the ledger and leaves it on the floor. That's the first thing she's ever left behind."
+    }
+  ]
+}

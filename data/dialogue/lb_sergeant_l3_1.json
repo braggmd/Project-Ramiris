@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Law bark (sergeant, l3). One line; the game picks one from the lb_sergeant_l3_* pool.
+  "id": "lb_sergeant_l3_1",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "Baton sergeant",
+      "line": "Close the street. Both ends. Nobody leaves without showing me their face."
+    }
+  ]
+}

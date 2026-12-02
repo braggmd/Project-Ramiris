@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Reach step 3 (lore find): a First War relay station. The Fifth King's engineers came to fix the seal's weak point, and stopped. Ties to Stormheart's Echo.
+  "id": "rq_reach_3",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Relay log",
+      "line": "Day nine. Weak point found. Repairs need two more crews and a season.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Relay log",
+      "line": "Day ten. The King says it can wait. We go home tomorrow.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Relay log",
+      "line": "There are no more days in the log."
+    }
+  ]
+}

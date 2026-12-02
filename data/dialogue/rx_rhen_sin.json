@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Rhen Windmane reacts to a major choice on their own pair (volt: Sloth) taken the sin way. Counts double toward their leaving (anti-virtue weighs -2).
+  "id": "rx_rhen_sin",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen Windmane",
+      "line": "You let it lie. Somebody else will pay for the rest of that road."
+    }
+  ]
+}

@@ -11,7 +11,12 @@
   "heard": [],
   "start": [],
   "talk": [
-    "rq_reach_1"
+    "rq_reach_1",
+    "rq_reach_2",
+    "rq_reach_3",
+    "rq_reach_4",
+    "rq_reach_5",
+    "rq_reach_6"
   ],
   "steps": [
     {
@@ -25,35 +30,35 @@
       "id": "s2",
       "goal": "Old war craters full of rainwater. During a Thunderstep storm they charge; Volt or the storm itself powers a dead pylon that opens a ruin door.",
       "done": [
-        "quest.rq_reach_2.done"
+        "scene:rq_reach_2"
       ]
     },
     {
       "id": "s3",
       "goal": "A First War relay station. Its log says the Fifth King's engineers came here to fix the seal's weak point and stopped.",
       "done": [
-        "quest.rq_reach_3.done"
+        "scene:rq_reach_3"
       ]
     },
     {
       "id": "s4",
       "goal": "Where the Pack Hunters are kept. Corpse puppets in cages, and stolen Clan beasts.",
       "done": [
-        "quest.rq_reach_4.done"
+        "scene:rq_reach_4"
       ]
     },
     {
       "id": "s5",
-      "goal": "The Thunderhoof herd bull, maddened by a Cult lamp in the grass. Put the lamp out and calm it, or bring it down.",
+      "goal": "The Thunderhoof herd bull, maddened by a Cult censer in the grass. Put the lamp out and calm it, or bring it down.",
       "done": [
-        "quest.rq_reach_5.done"
+        "scene:rq_reach_5"
       ]
     },
     {
       "id": "s6",
       "goal": "Climb the Crown in a storm. The whole Reach fills the map, and the pylon ring of Stormheart's gate shows below",
       "done": [
-        "quest.rq_reach_6.done"
+        "scene:rq_reach_6"
       ]
     }
   ],

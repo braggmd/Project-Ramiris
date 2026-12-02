@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_linesman: bark for phase 1 (the move it adds: arc_jump).
+  "id": "bs_keeper_linesman_arc_jump",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The Linesman",
+      "line": "Live wire!"
+    }
+  ]
+}

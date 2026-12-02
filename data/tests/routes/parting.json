@@ -50,9 +50,6 @@
   "a3_stand_kessel": {
    "after": "freed"
   },
-  "a3_stand_krenn": {
-   "after": "freed"
-  },
   "a3_stand_ondrak": {
    "after": "cleansed"
   },
@@ -98,6 +95,39 @@
   "ep_crown_council": {
    "stone": "crown"
   },
+  "bs_hunt_almoner_caught": {
+   "l": "go"
+  },
+  "bs_hunt_chandler_caught": {
+   "l": "go"
+  },
+  "bs_hunt_mender_caught": {
+   "l": "go"
+  },
+  "bs_hunt_reader_caught": {
+   "l": "go"
+  },
+  "bs_hunt_shepherd_caught": {
+   "l": "go"
+  },
+  "cb_saiya_test": {
+   "n1": "lantern"
+  },
+  "pq_kaelin_3": {
+   "n1": "face"
+  },
+  "pq_lirael_3": {
+   "n1": "season"
+  },
+  "pq_rhen_3": {
+   "n1": "pole"
+  },
+  "pq_saiya_3": {
+   "n1": "name"
+  },
+  "pq_wade_3": {
+   "n0": "stair"
+  },
   "fl_flame_surrendered": {
    "open": "r1"
   },
@@ -117,6 +147,9 @@
    "open": "r1"
   },
   "fl_sea_wreck": {
+   "open": "r1"
+  },
+  "fl_tappers_last": {
    "open": "r1"
   },
   "fl_windborne_run": {
@@ -167,17 +200,32 @@
   "rf_smuggler": {
    "offer": "paid"
   },
+  "rq_crowns_kids": {
+   "n1": "carry"
+  },
+  "rq_groves_lost": {
+   "n0": "lead"
+  },
   "rq_ice_5": {
    "start": "pay"
   },
   "rq_peaks_runner": {
    "start": "take"
   },
+  "rq_reach_5": {
+   "n1": "calm"
+  },
   "rq_reach_deserter": {
    "start": "keep"
   },
   "rq_sea_4": {
    "start": "legion"
+  },
+  "rq_sea_5": {
+   "n1": "clean"
+  },
+  "a5_shadow_lamp": {
+   "feel": "take"
   }
  },
  "quests": [
@@ -246,7 +294,6 @@
   "q_hunt_mender",
   "q_hunt_reader",
   "q_hunt_chandler",
-  "q_hunt_vestal",
   "q_main_sc_3_09",
   "q_main_sc_3_10",
   "q_main_sc_3_11",
@@ -309,7 +356,6 @@
    "campaign.priest.dead.mender",
    "campaign.priest.dead.reader",
    "campaign.priest.dead.chandler",
-   "campaign.priest.dead.vestal",
    "companion.rhen.oath"
   ],
   "values": {

@@ -12,13 +12,15 @@
   "where": "whispering_groves",
   "heard": [],
   "start": [],
-  "talk": [],
+  "talk": [
+    "rq_groves_blight"
+  ],
   "steps": [
     {
       "id": "do",
-      "goal": "A ring of grey trees spreading from a buried Cult lamp. Dig it up and the ring stops.",
+      "goal": "A ring of grey trees spreading from a buried Cult censer. Dig it up and the ring stops.",
       "done": [
-        "quest.rq_groves_blight.done"
+        "scene:rq_groves_blight"
       ]
     }
   ],

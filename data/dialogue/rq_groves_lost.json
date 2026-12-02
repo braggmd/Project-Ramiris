@@ -1,0 +1,40 @@
+{
+  // [DRAFT - Claude] Groves local quest: a pilgrim following a Shard's voice that sounds like her dead sister, into a Chime Storm.
+  "id": "rq_groves_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Pilgrim",
+      "line": "Don't. She's just past those trees. She's calling me. She hasn't called me in nine years.",
+      "options": [
+        {
+          "text": "It's a Shard. Come with me.",
+          "goto": "lead",
+          "set": [
+            "rq.groves.lost"
+          ],
+          "heart": "good"
+        },
+        {
+          "text": "Go and hear it, then. I'll wait.",
+          "goto": "hear",
+          "set": [
+            "rq.groves.lost"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lead",
+      "who": "Pilgrim",
+      "line": "She lets you take her arm. At the road she speaks low. It said my name the way Mother did."
+    },
+    {
+      "id": "hear",
+      "who": "Pilgrim",
+      "line": "She comes back an hour later, soaked through and holding the Shard in both hands. She says she's done listening now. She looks lighter."
+    }
+  ]
+}

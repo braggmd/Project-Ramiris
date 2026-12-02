@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_almoner: bark for phase 2 (the move it adds: alms_storm).
+  "id": "bs_hunt_almoner_alms_storm",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Ysolde Varn, the Almoner",
+      "line": "Have it. Have all of it. Choke on it."
+    }
+  ]
+}

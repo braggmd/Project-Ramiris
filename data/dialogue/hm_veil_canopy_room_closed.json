@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] The veil canopy room gate isn't met yet (property.json worldHomes gate). Points the player at what opens it.
+  "id": "hm_veil_canopy_room_closed",
+  "draft": true,
+  "start": "say",
+  "nodes": [
+    {
+      "id": "say",
+      "who": "Canopy weaver",
+      "line": "Rooms in the canopy are for Kin, and for those the Elder names. She hasn't named you. Finish what you started with her."
+    }
+  ]
+}

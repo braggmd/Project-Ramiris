@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Law bark (townsfolk, dead_family). One line; the game picks one from the lb_townsfolk_dead_family_* pool.
+  "id": "lb_townsfolk_dead_family_1",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "Townsperson",
+      "line": "Don't come near my father again. We know what you did."
+    }
+  ]
+}

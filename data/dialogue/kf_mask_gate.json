@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Act 4. Orren at the moon gate after he broke the ring.
+  "id": "kf_mask_gate",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Orren Mask",
+      "line": "Bare hand. Feels wrong. Feels mine.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Orren Mask",
+      "line": "Go up. I'll keep their eyes off your back. Whatever eyes they've got left."
+    }
+  ]
+}

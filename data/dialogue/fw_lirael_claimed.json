@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Lirael Mossvein brought back from their soul rest after the claim trial.
+  "id": "fw_lirael_claimed",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lirael Mossvein",
+      "line": "Everything grows back. Even me. Even you, maybe."
+    }
+  ]
+}

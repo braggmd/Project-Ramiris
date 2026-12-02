@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Evil route. Hesk before the fight (data/progression/king_fingers.json).
+  "id": "kf_hesk_evil_pre",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Hesk",
+      "line": "You're a prisoner now. You just don't know it yet."
+    }
+  ]
+}

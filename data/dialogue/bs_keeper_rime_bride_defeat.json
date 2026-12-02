@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_rime_bride: the defeat line.
+  "id": "bs_keeper_rime_bride_defeat",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The Rime Bride",
+      "line": "It's done. It's kept. Take it with you."
+    }
+  ]
+}

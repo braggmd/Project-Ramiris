@@ -1,0 +1,58 @@
+{
+  // [DRAFT - Claude] Buying the ice cutters hut (ice_range, cutters_hamlet): price 400 gold (property.json worldHomes).
+  "id": "hm_ice_cutters_hut",
+  "draft": true,
+  "start": "offer",
+  "nodes": [
+    {
+      "id": "offer",
+      "who": "Cutters' headman",
+      "line": "Four walls and a stove. The stove is the important part. Four hundred, and you help with the spring cut.",
+      "options": [
+        {
+          "text": "I'll take it. (400 gold)",
+          "goto": "buy",
+          "set": [
+            "home.owned.ice_cutters_hut.cutters_hamlet"
+          ]
+        },
+        {
+          "text": "What's the catch?",
+          "goto": "catch"
+        },
+        {
+          "text": "Not today.",
+          "goto": "no"
+        }
+      ]
+    },
+    {
+      "id": "catch",
+      "who": "Cutters' headman",
+      "line": "Catch? You'd have neighbours. Some of them are me.",
+      "options": [
+        {
+          "text": "I'll take it. (400 gold)",
+          "goto": "buy",
+          "set": [
+            "home.owned.ice_cutters_hut.cutters_hamlet"
+          ]
+        },
+        {
+          "text": "Not today.",
+          "goto": "no"
+        }
+      ]
+    },
+    {
+      "id": "buy",
+      "who": "Cutters' headman",
+      "line": "Feed the stove before you sleep. People who wait till they wake only learn it once."
+    },
+    {
+      "id": "no",
+      "who": "Cutters' headman",
+      "line": "It's not going anywhere. Well. Unless it's a tent."
+    }
+  ]
+}

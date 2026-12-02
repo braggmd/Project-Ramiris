@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Kaelin Windreed's last words: killed before the oath, outside the healing zone. Death is for good. Sets companion.kaelin.dead.
+  "id": "fw_kaelin_dying",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Kaelin Windreed",
+      "line": "It's so quiet. I always wanted it quiet. I didn't want it like this."
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  // [DRAFT - Claude] Crowns step 3 (camp or ruin): the first censer, a Cult censer with the wrong smoke. Put it out, or leave it burning and follow where its resin comes from.
+  "id": "rq_crowns_3",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Mattis Glen",
+      "line": "That's no shepherd's fire. Look at the smoke. It's the wrong colour, and it sinks instead of rising.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Mattis Glen",
+      "line": "Two of those things standing guard over a pot of smoke. Somebody wants it lit very badly.",
+      "options": [
+        {
+          "text": "Put it out.",
+          "goto": "out",
+          "set": [
+            "rq.crowns.3",
+            "rq.crowns.censer_out"
+          ]
+        },
+        {
+          "text": "Leave it. Follow the resin.",
+          "goto": "follow",
+          "set": [
+            "rq.crowns.3",
+            "rq.crowns.censer_followed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "out",
+      "who": "Mattis Glen",
+      "line": "Good. One down. I'll mark it on the map in black."
+    },
+    {
+      "id": "follow",
+      "who": "Mattis Glen",
+      "line": "Clever. Dangerous, but clever. The resin carts come from the quarry road."
+    }
+  ]
+}

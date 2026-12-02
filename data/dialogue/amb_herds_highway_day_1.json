@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (herds_highway, day). Overheard, never addressed to the player.
+  "id": "amb_herds_highway_day_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Trader",
+      "line": "Caravan's two days behind.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Rider",
+      "line": "Caravans are always two days behind."
+    }
+  ]
+}

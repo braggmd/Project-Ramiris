@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_drowned_mercy: the defeat line.
+  "id": "bs_keeper_drowned_mercy_defeat",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The Drowned Mercy",
+      "line": "Clean. I'd forgotten what clean felt like. Thank you."
+    }
+  ]
+}

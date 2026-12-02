@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Saiya leaves when the light is offered up. Her rite was meant to play here.
+  "id": "a5_shadow_saiya",
+  "draft": true,
+  "start": "see",
+  "nodes": [
+    {
+      "id": "see",
+      "who": "Saiya",
+      "line": "She's halfway through the first words of the rite when the light goes out of the room.",
+      "next": "pin"
+    },
+    {
+      "id": "pin",
+      "who": "Saiya",
+      "line": "I sold two of the seven to get out of a lab. I never sold that one. I never would.",
+      "next": "go"
+    },
+    {
+      "id": "go",
+      "who": "Saiya",
+      "line": "Don't follow me. I'm good at not being found. You taught me some of it."
+    }
+  ]
+}

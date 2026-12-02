@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_reader: the pre-fight line.
+  "id": "bs_hunt_reader_pre",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Konstantin Ruhl, the Reader",
+      "line": "Quiet. I'm on the last line of a very long page."
+    }
+  ]
+}

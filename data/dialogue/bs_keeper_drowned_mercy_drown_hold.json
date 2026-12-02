@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_drowned_mercy: bark for phase 3 (the move it adds: drown_hold).
+  "id": "bs_keeper_drowned_mercy_drown_hold",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The Drowned Mercy",
+      "line": "Stay with me. Stay down here."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_azure_drake: Heart variant, good band. Plays before the fight (after the pre-line or the lab_*_keeper start line).
+  "id": "bs_hunt_azure_drake_pre_good",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Azure Drake (narration card)",
+      "line": "It hesitates when it sees your hands. Maybe it remembers being clean."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_mender: bark for phase 0 (the move it adds: skirler_flock).
+  "id": "bs_hunt_mender_skirler_flock",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Baltasar Ondrák, the Mender",
+      "line": "There, my darlings. Go and see the visitor."
+    }
+  ]
+}

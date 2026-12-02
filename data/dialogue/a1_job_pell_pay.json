@@ -1,0 +1,42 @@
+{
+  // [DRAFT - Claude] Teen job, Pell: the first wage, counted twice.
+  "id": "a1_job_pell_pay",
+  "draft": true,
+  "start": "pay",
+  "nodes": [
+    {
+      "id": "pay",
+      "who": "Tax clerk",
+      "line": "Seal's whole. On time. Eleven marks and four, and Esen will ask if I counted it twice.",
+      "next": "count"
+    },
+    {
+      "id": "count",
+      "who": "Esen Pell",
+      "line": "Did he count it twice?",
+      "options": [
+        {
+          "text": "Twice.",
+          "goto": "twice",
+          "set": [
+            "tut.shop.done"
+          ]
+        },
+        {
+          "text": "Once. I trusted him.",
+          "goto": "once"
+        }
+      ]
+    },
+    {
+      "id": "twice",
+      "who": "Esen Pell",
+      "line": "Good. Now you know what a mark weighs."
+    },
+    {
+      "id": "once",
+      "who": "Esen Pell",
+      "line": "She counts it herself. It's all there. Lucky. Next time, twice."
+    }
+  ]
+}

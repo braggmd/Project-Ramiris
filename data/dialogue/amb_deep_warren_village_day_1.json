@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (deep_warren_village, day). Overheard, never addressed to the player.
+  "id": "amb_deep_warren_village_day_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Listener",
+      "line": "Footsteps on the stair. Heavy. A human.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Listener",
+      "line": "Let them come. They walk like they're sorry."
+    }
+  ]
+}

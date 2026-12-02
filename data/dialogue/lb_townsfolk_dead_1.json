@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Law bark (townsfolk, dead). One line; the game picks one from the lb_townsfolk_dead_* pool.
+  "id": "lb_townsfolk_dead_1",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "Townsperson",
+      "line": "You. You were the one. I woke up in the relief hall and my wife was crying."
+    }
+  ]
+}

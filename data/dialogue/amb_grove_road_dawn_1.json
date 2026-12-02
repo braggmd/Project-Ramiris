@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (grove_road, dawn). Overheard, never addressed to the player.
+  "id": "amb_grove_road_dawn_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Warden",
+      "line": "Prints on the road. Inkward boots.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Warden",
+      "line": "Thieves. Or students. Same thing."
+    }
+  ]
+}

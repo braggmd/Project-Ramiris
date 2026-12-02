@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_drowned_mercy: bark when the adapting ward re-forms against the power that broke it.
+  "id": "bs_keeper_drowned_mercy_ward",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The Drowned Mercy",
+      "line": "That only stirs the black in me."
+    }
+  ]
+}

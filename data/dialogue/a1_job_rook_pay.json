@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] Teen job, Rook: the first wage, and a question.
+  "id": "a1_job_rook_pay",
+  "draft": true,
+  "start": "pay",
+  "nodes": [
+    {
+      "id": "pay",
+      "who": "Rook Vane",
+      "line": "Eleven marks. And a twelfth, because nobody saw you. Did anybody see you?",
+      "options": [
+        {
+          "text": "Nobody.",
+          "goto": "clean",
+          "set": [
+            "tut.shop.done"
+          ]
+        },
+        {
+          "text": "A kid on the awning. She didn't say anything.",
+          "goto": "kid"
+        }
+      ]
+    },
+    {
+      "id": "clean",
+      "who": "Rook Vane",
+      "line": "Then you've got a trade. Don't tell your parents. I'm your parent. Tell me everything."
+    },
+    {
+      "id": "kid",
+      "who": "Rook Vane",
+      "line": "Hood up, ears flat? Then she won't. They never do. Remember her."
+    }
+  ]
+}

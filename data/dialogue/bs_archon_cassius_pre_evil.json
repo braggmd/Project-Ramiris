@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] archon_cassius: Heart variant, evil band.
+  "id": "bs_archon_cassius_pre_evil",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Cassius Thorne",
+      "line": "We would have understood each other, long ago. Perhaps we still do."
+    }
+  ]
+}

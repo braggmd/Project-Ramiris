@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Epilogue. Brother Wren teaches at Inkward if no priest lived.
+  "id": "kf_wren_inkward",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Brother Wren",
+      "line": "Page three. Again. Your handwriting is a disgrace and your questions are excellent."
+    }
+  ]
+}

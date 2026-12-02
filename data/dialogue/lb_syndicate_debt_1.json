@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Law bark (syndicate, debt). One line; the game picks one from the lb_syndicate_debt_* pool.
+  "id": "lb_syndicate_debt_1",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "Syndicate collector",
+      "line": "You did that on our turf. No warrant. Just a debt. {debt}, and we're friends again."
+    }
+  ]
+}

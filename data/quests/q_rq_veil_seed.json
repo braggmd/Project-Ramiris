@@ -10,13 +10,15 @@
   "where": "verdant_veil",
   "heard": [],
   "start": [],
-  "talk": [],
+  "talk": [
+    "rq_veil_seed"
+  ],
   "steps": [
     {
       "id": "do",
       "goal": "A seed-keeper's last seed of a tree that grew before the war. Plant it in the right light.",
       "done": [
-        "quest.rq_veil_seed.done"
+        "scene:rq_veil_seed"
       ]
     }
   ],

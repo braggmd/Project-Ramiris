@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_almoner: bark for phase 3 (the move it adds: debt_chain).
+  "id": "bs_hunt_almoner_debt_chain",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Ysolde Varn, the Almoner",
+      "line": "Everything I gave you, I want back. With interest."
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  // [DRAFT - Claude] The Four I Can't Help, End, a choice: the cure works on three of the four, and the fourth's lungs are too far gone. Sets companion.lirael.loyal either way.
+  "id": "pq_lirael_3",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lirael Mossvein",
+      "line": "Three are breathing clean. The fourth... Ash is too far in. If we draw it out, she goes too. If we leave it, she has a season.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Lirael Mossvein",
+      "line": "She's eight.",
+      "options": [
+        {
+          "text": "Give her the season.",
+          "goto": "season",
+          "set": [
+            "companion.lirael.loyal",
+            "pq.lirael.season"
+          ],
+          "heart": "good"
+        },
+        {
+          "text": "Ask Ash.",
+          "goto": "ask",
+          "set": [
+            "companion.lirael.loyal",
+            "pq.lirael.asked"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "season",
+      "who": "Lirael Mossvein",
+      "line": "A season. We'll fill it. She wants to see the sea. We're going to need your skiff friend."
+    },
+    {
+      "id": "ask",
+      "who": "Lirael Mossvein",
+      "line": "She asked to see the sea first. Then she'd decide. ...You let an eight-year-old choose her own death. I don't know if I'll forgive you. I know she would."
+    }
+  ]
+}

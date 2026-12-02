@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Saiya reacts to a major choice on their own pair (aqua: Kindness) taken the virtue way.
+  "id": "rx_saiya_virtue",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "You gave that away and didn't count it. Who taught you that? Not me."
+    }
+  ]
+}

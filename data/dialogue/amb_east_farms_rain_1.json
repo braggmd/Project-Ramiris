@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (east_farms, rain). Overheard, never addressed to the player.
+  "id": "amb_east_farms_rain_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Farmer",
+      "line": "Finally.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Farmer's wife",
+      "line": "Don't say finally. It hears you and stops."
+    }
+  ]
+}

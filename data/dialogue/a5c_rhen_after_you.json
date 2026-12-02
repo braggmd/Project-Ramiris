@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Best only: Ramiris took the player's shape (ws.ramiris.shape=player). Rhen Windmane saw a blink with two of them. Plays instead of a5c_rhen_after.
+  "id": "a5c_rhen_after_you",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Rhen Windmane",
+      "line": "I saw you twice. One of you was standing in the sky. I'm going to need a drink."
+    }
+  ]
+}

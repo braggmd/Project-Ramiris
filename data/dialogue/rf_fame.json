@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] From Act 3 the Rabbit Folk also hear the player's public name (property.json alsoHearsFameFromAct). A Listener notes when fame and Heart disagree. Plays once at the Warrenkin gate or in Warrenrow.
+  "id": "rf_fame",
+  "draft": true,
+  "start": "say",
+  "nodes": [
+    {
+      "id": "say",
+      "who": "Listener",
+      "line": "The traders sing about you now. Badly. Somebody rhymed your name with 'gallows'.",
+      "next": "match"
+    },
+    {
+      "id": "match",
+      "who": "Listener",
+      "line": "{fame_match}"
+    }
+  ]
+}

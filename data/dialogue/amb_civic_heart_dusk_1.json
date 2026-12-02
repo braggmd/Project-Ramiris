@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (civic_heart, dusk). Overheard, never addressed to the player.
+  "id": "amb_civic_heart_dusk_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Petitioner",
+      "line": "Third day in the line.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Petitioner",
+      "line": "Fourth for me. I've made friends."
+    }
+  ]
+}

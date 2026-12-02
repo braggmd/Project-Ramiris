@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] army_wade: bark when the adapting ward re-forms against the power that broke it.
+  "id": "bs_army_wade_ward",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Wade Merrick (gesture card)",
+      "line": "Wade adjusts his grip. He's seen this before."
+    }
+  ]
+}

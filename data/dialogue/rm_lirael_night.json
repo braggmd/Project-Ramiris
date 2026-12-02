@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Romance, one quiet night with Lirael Mossvein after the commit (romance.lirael), in Act 4 before the Seal Break.
+  "id": "rm_lirael_night",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lirael Mossvein",
+      "line": "In the canopy room she shows you the oldest tree's rings, a ring for every year, and puts your hand on the outermost. This one's ours, she says. It isn't finished."
+    }
+  ]
+}

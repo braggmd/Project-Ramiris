@@ -1,0 +1,43 @@
+{
+  // [DRAFT - Claude] Act 4. The player asks Hesk to open the jail so its prisoners can fight for their districts.
+  "id": "kf_hesk_open",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Hesk",
+      "line": "You're not a prisoner. I don't talk to you.",
+      "options": [
+        {
+          "text": "Then I'll talk. Open the cells. Let them fight for their streets.",
+          "goto": "b",
+          "set": [
+            "king_finger.hesk.jail_opened"
+          ],
+          "heart": "good"
+        },
+        {
+          "text": "Keep them locked.",
+          "goto": "c"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Hesk",
+      "line": "...Everyone in here is somebody's neighbour. Fine. Hold what's put in your hand. That's all I ever did.",
+      "next": "d"
+    },
+    {
+      "id": "d",
+      "who": "Hesk",
+      "line": "Keys. Don't lose them. I'll want them back."
+    },
+    {
+      "id": "c",
+      "who": "Hesk",
+      "line": "Good. That's my job."
+    }
+  ]
+}

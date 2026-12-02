@@ -1,0 +1,43 @@
+{
+  // [DRAFT - Claude] Act 3. Brother Callum Wren, the Flame's archivist, gives the player Field Grammar page .3.
+  "id": "kf_wren_archive",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Brother Wren",
+      "line": "The Dame says you passed. Then you may read what the First King actually wrote, and not what the plaques say he wrote.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Brother Wren",
+      "line": "Page three of his grammar. He left it unfinished on purpose. Don't ask me why. I've asked for forty years.",
+      "options": [
+        {
+          "text": "Take the page.",
+          "goto": "c",
+          "set": [
+            "fg.page3"
+          ]
+        },
+        {
+          "text": "What do the plaques say?",
+          "goto": "d"
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "who": "Brother Wren",
+      "line": "That he was never afraid. These letters are mostly about being afraid.",
+      "next": "c"
+    },
+    {
+      "id": "c",
+      "who": "Brother Wren",
+      "line": "Bring it back clean. I'm too old to copy it again."
+    }
+  ]
+}

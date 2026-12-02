@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Act 4. Aldric Sterling holds the Citadel stair while the Spine stands.
+  "id": "kf_sterling_stair",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Aldric Sterling",
+      "line": "The Spine still stands, so I still stand. Go past me. Nothing else will."
+    }
+  ]
+}

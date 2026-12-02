@@ -1,0 +1,48 @@
+{
+  // [DRAFT - Claude] Reach step 5 (hunt): the Thunderhoof herd bull, maddened by a Cult censer in the grass. Calm it or bring it down.
+  "id": "rq_reach_5",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen Windmane",
+      "line": "Something's in the grass by his feet. A censer. He's been breathing that smoke for days.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Rhen Windmane",
+      "line": "Put it out and he might come back to himself. Might.",
+      "options": [
+        {
+          "text": "Put out the censer. Calm him.",
+          "goto": "calm",
+          "set": [
+            "rq.reach.5",
+            "rq.reach.bull_calmed"
+          ],
+          "heart": "good"
+        },
+        {
+          "text": "He's too far gone. Bring him down.",
+          "goto": "down",
+          "set": [
+            "rq.reach.5",
+            "rq.reach.bull_down"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "calm",
+      "who": "Rhen Windmane",
+      "line": "He stands there shaking. Then he turns, and the whole herd turns with him."
+    },
+    {
+      "id": "down",
+      "who": "Rhen Windmane",
+      "line": "The herd waits a long time by him. Then they move again. They always do."
+    }
+  ]
+}

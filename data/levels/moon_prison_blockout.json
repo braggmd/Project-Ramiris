@@ -628,7 +628,7 @@
   },
   "ascii": [
    "   z=100 =========================== WINDOW (140 x 60) ===========================",
-   "         |     black planet, one green spot      lamp line runs up the glass  :  |",
+   "         |     black planet, one green spot      tether line runs up the glass  :  |",
    "         |                                                    anchor (x+34) o     |",
    "   z=85  |                                                     seal stone [] (x+60)|",
    "         |   black seam  ~~~~  (x-42, z 40..60)     /\\  stair of seven (x0, z 50..70)|",
@@ -809,21 +809,21 @@
     "note": "A crack 20 m long that swallows light; the sludge's source. Three marked steps inside it (the commit is the third). Silhouette: a horizontal black gash"
    },
    {
-    "id": "lr_lamp_line",
+    "id": "lr_tether_line",
     "kind": "ending_place",
     "pos": [
      34,
      0,
      98
     ],
-    "place": "lamp_line",
+    "place": "tether_line",
     "to": [
      34,
      60,
      100
     ],
-    "lamps": 12,
-    "note": "An anchor lamp at the foot of the glass, then a chain of lamps up the window toward the green spot, one per Ring district. Holding the anchor puts districts out one by one (a5_lamp_line); the commit is past the sixth. Silhouette: a dotted line going up"
+    "stones": 12,
+    "note": "An anchor stone at the foot of the glass, then a chain of tether stones up the window toward the green spot, one per Ring district. Holding the anchor puts districts out one by one (a5_tether_line); the commit is past the sixth. Silhouette: a dotted line going up"
    },
    {
     "id": "lr_paths",
@@ -833,7 +833,7 @@
      0,
      0
     ],
-    "note": "Walking distances from the doorway: iron ring 32 m, stair foot 50 m, seam 58 m, seal stone 104 m, lamp anchor 103 m. Between places 30 to 60 m, so 20 to 40 s on foot (brief). No foes, no hazard and no clock until a commit begins"
+    "note": "Walking distances from the doorway: iron ring 32 m, stair foot 50 m, seam 58 m, seal stone 104 m, tether anchor 103 m. Between places 30 to 60 m, so 20 to 40 s on foot (brief). No foes, no hazard and no clock until a commit begins"
    },
    {
     "id": "lr_breath",

@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Ice step 3 (people on the road): Old Brannoch has the cutters. He took them in from the Skirlers, and wants an old toll of ice paid.
+  "id": "rq_ice_3",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Old Brannoch",
+      "line": "They're mine now. Fed and warm, the ungrateful lot.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Old Brannoch",
+      "line": "Their fathers cut my ice for twenty winters and never paid the toll. I'll keep the sons till someone does.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Old Brannoch",
+      "line": "And I'll keep them till that flock in the cliff is gone, toll or no toll. Those birds aren't natural."
+    }
+  ]
+}

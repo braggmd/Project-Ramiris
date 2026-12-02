@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_bellwright: bark for phase 2 (the move it adds: rattle_wave).
+  "id": "bs_keeper_bellwright_rattle_wave",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The Bellwright",
+      "line": "Feel it in your teeth."
+    }
+  ]
+}

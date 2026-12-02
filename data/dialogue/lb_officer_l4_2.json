@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Law bark (officer, l4). One line; the game picks one from the lb_officer_l4_* pool.
+  "id": "lb_officer_l4_2",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "Guard officer",
+      "line": "I can do what you do. I just do it with a warrant."
+    }
+  ]
+}

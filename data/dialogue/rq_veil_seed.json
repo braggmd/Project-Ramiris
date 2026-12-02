@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Veil local quest: a seed-keeper's last seed of a tree that grew before the war. Plant it in the right light.
+  "id": "rq_veil_seed",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Seed-keeper",
+      "line": "Last one. Before the war there were forests of them. They need dusk light, and only dusk.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Seed-keeper",
+      "line": "Plant it where the sun comes through at day's end and nowhere else. If you get it wrong, there's no second seed."
+    }
+  ]
+}

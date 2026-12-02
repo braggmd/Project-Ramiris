@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (reefborn_village, night). Overheard, never addressed to the player.
+  "id": "amb_reefborn_village_night_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Child",
+      "line": "The bell rang under the water.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Mother",
+      "line": "It rings for the old fleet. Hush."
+    }
+  ]
+}

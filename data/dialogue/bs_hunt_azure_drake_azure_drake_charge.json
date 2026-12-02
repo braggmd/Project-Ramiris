@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_azure_drake: bark for phase 0 (the move it adds: azure_drake_charge).
+  "id": "bs_hunt_azure_drake_azure_drake_charge",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Azure Drake (narration card)",
+      "line": "It dives under the skiff. The water goes dark."
+    }
+  ]
+}

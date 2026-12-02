@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_rime_bride: bark for phase 0 (the move it adds: mirror_step).
+  "id": "bs_keeper_rime_bride_mirror_step",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The Rime Bride",
+      "line": "Where you step, I step."
+    }
+  ]
+}

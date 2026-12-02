@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (city, act4). Overheard, never addressed to the player.
+  "id": "amb_city_act4_3",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Child",
+      "line": "Is it the end?",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Grandmother",
+      "line": "It's the middle. Ends are quieter than this."
+    }
+  ]
+}

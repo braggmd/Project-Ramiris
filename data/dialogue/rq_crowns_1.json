@@ -7,7 +7,7 @@
     {
       "id": "start",
       "who": "Mattis Glen",
-      "line": "You read the notice? Seven lamps on the Crowns, and the map says nobody lives up there.",
+      "line": "You read the notice? Seven censers on the Crowns, and the map says nobody lives up there.",
       "options": [
         {
           "text": "I'll walk the survey line with you.",
@@ -17,7 +17,7 @@
           ]
         },
         {
-          "text": "Who lights them?",
+          "text": "Who's burning them?",
           "goto": "who"
         },
         {
@@ -52,7 +52,7 @@
     {
       "id": "no",
       "who": "Mattis Glen",
-      "line": "The notice stays up. So do the lamps."
+      "line": "The notice stays up. So does the smoke."
     }
   ]
 }

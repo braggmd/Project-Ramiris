@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_reader: bark for phase 1 (the move it adds: copy_power).
+  "id": "bs_hunt_reader_copy_power",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Konstantin Ruhl, the Reader",
+      "line": "Ah. So that's how it's spelled."
+    }
+  ]
+}

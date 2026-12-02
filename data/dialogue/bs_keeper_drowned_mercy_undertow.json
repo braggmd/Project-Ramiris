@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_drowned_mercy: bark for phase 0 (the move it adds: undertow).
+  "id": "bs_keeper_drowned_mercy_undertow",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The Drowned Mercy",
+      "line": "Under. Come under."
+    }
+  ]
+}

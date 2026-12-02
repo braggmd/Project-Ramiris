@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Rhen Windmane leaves the party: a Hollow run, or ws.heart.band evil with their own sin taken twice. Sets companion.rhen.left; clears romance.rhen.
+  "id": "fw_rhen_leave",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen Windmane",
+      "line": "I'm taking the long road home. Alone. Don't make me say why."
+    }
+  ]
+}

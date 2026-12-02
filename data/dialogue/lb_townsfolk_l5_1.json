@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Law bark (townsfolk, l5). One line; the game picks one from the lb_townsfolk_l5_* pool.
+  "id": "lb_townsfolk_l5_1",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "Townsperson",
+      "line": "That's them. Off the board. Don't look, just walk."
+    }
+  ]
+}

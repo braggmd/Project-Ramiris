@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Her Mother's Last Day, Middle: the Shard needs the grove where it was found, in a Chime Storm. The memory plays: her mother was a Grove Warden who heard the Cult under the listening post.
+  "id": "pq_kaelin_2",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Kaelin Windreed",
+      "line": "She's singing. She used to sing to the Shards to calm them. I'd forgotten.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Kaelin Windreed",
+      "line": "She heard them digging. Under the post. She went down to listen closer."
+    }
+  ]
+}

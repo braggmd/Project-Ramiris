@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Rhen Windmane killed by Cult black after the oath. The soul is pulled toward the prison; the claim becomes a rescue at a Cult site.
+  "id": "fw_rhen_taken",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen Windmane",
+      "line": "There's a wind under me, and it isn't mine. Find me. Fast."
+    }
+  ]
+}

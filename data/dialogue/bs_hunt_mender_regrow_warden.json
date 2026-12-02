@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_mender: bark for phase 1 (the move it adds: regrow_warden).
+  "id": "bs_hunt_mender_regrow_warden",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Baltasar Ondrák, the Mender",
+      "line": "Up you get. You're not finished."
+    }
+  ]
+}

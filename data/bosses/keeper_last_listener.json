@@ -25,5 +25,6 @@
     "assistAfter": 4
   },
   "noBossBar": true,
-  "storyOnly": true
+  "storyOnly": true,
+  "rewardMarks": 0
 }

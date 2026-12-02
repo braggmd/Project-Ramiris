@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Boss re-balance 12/02 after the Cassius rewrite (story thread: Claude/story/First_War_and_seal_timeline_v2_OPTION.md); [Oriid via card - 17:07 - 12/02/2026] cuts the Vestal",
+  "notes": "Health is solo; co-op x1.6 (DifficultyRows.CoopHealthMult); New Game+ steps apply on top. Rewards in marks are new (economy pass): bosses paid nothing before.",
+  "tiers": [
+    {
+      "id": "keeper",
+      "tier": 3,
+      "health": [
+        1500,
+        3000
+      ],
+      "rule": "Rises with the labyrinth unlock order: Pyre 1500, Hoarfrost 1700, Volt 2000, Aqua 2200, Thrum 2500, Dawnlight 3000. Draw's Last Listener is not a fight"
+    },
+    {
+      "id": "priest_finger",
+      "tier": 3,
+      "health": [
+        2200,
+        2800
+      ],
+      "count": 5,
+      "rule": "Cassius's hand: Shepherd, Almoner, Reader, Chandler, Mender. Any order; +150 health per priest already down. All priests dead now means five"
+    },
+    {
+      "id": "archon",
+      "tier": 3,
+      "health": 4500,
+      "count": 1,
+      "rule": "Cassius, the sixth priest. 1.6x the strongest finger; one pattern per living finger"
+    },
+    {
+      "id": "king_finger",
+      "tier": [
+        2,
+        3
+      ],
+      "count": 10,
+      "rule": "The King's guard, the mirror of Cassius's hand (Oriid's ten fingers for two hands). Player's side; fought only on an evil route. 6 at knight level (tier 2, fixed ward, 1400 health) and 4 at priest level (tier 3, adapting ward, 2200 health). Ids king_finger.<id>; no roster yet (story thread)",
+      "knight": {
+        "tier": 2,
+        "health": 1400,
+        "reformMax": 0,
+        "rewardMarks": 150
+      },
+      "priestLevel": {
+        "tier": 3,
+        "health": 2200,
+        "reformMax": 2,
+        "rewardMarks": 250
+      },
+      "priestLevelCount": 4
+    },
+    {
+      "id": "hunt",
+      "tier": [
+        2,
+        3
+      ],
+      "rule": "Region beasts: Thunderhoof 1800 (tier 2), Azure Drake 2500 (tier 3). Trophies sell on the black market at 0.6"
+    },
+    {
+      "id": "army",
+      "tier": 2,
+      "health": 2000,
+      "rule": "Wade at the head of the forces, not a priest"
+    }
+  ],
+  "fights": 16,
+  "rewardMarks": {
+    "keepers": [
+      100,
+      150,
+      250,
+      300,
+      400,
+      600
+    ],
+    "priestFinger": 250,
+    "thunderhoof": 200,
+    "azureDrake": 400,
+    "wade": 300,
+    "cassius": 0
+  }
+}

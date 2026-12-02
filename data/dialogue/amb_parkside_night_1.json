@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (parkside, night). Overheard, never addressed to the player.
+  "id": "amb_parkside_night_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Courting girl",
+      "line": "You said you'd show me the stars.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Courting boy",
+      "line": "They're up there. I'm getting to it."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_last_listener: Heart variant, good band. Plays before the fight (after the pre-line or the lab_*_keeper start line).
+  "id": "bs_keeper_last_listener_pre_good",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The Last Listener",
+      "line": "You walked in quietly. You listened. Sit with me."
+    }
+  ]
+}

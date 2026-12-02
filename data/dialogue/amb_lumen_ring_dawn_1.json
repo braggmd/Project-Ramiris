@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (lumen_ring, dawn). Overheard, never addressed to the player.
+  "id": "amb_lumen_ring_dawn_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Lamplighter",
+      "line": "Last one. Every morning I think I'll leave one lit, just to see.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Baker",
+      "line": "And every morning you don't."
+    }
+  ]
+}

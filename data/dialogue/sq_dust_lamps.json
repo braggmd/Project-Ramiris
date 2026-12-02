@@ -6,8 +6,8 @@
   "nodes": [
     {
       "id": "open",
-      "who": "Lamp-Thief",
-      "line": "The Chandler cut our light first. Want a cut of the light we're taking back?",
+      "who": "Tapper",
+      "line": "The Chandler cut our power first. Want a cut of the light we're taking back?",
       "options": [
         {
           "text": "Give the chits to the stalls.",
@@ -35,12 +35,12 @@
     },
     {
       "id": "r1",
-      "who": "Lamp-Thief",
+      "who": "Tapper",
       "line": "Ha. Generous thief. All right."
     },
     {
       "id": "r2",
-      "who": "Lamp-Thief",
+      "who": "Tapper",
       "line": "Here. Spend it somewhere dark."
     }
   ]

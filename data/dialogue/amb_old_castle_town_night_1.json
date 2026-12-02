@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (old_castle_town, night). Overheard, never addressed to the player.
+  "id": "amb_old_castle_town_night_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Townswoman",
+      "line": "Lights in the castle again. Up in the high rooms.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Townsman",
+      "line": "Knights don't sleep. Everyone knows that."
+    }
+  ]
+}

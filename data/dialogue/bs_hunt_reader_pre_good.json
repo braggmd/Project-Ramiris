@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_reader: Heart variant, good band. Plays before the fight (after the pre-line or the lab_*_keeper start line).
+  "id": "bs_hunt_reader_pre_good",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Konstantin Ruhl, the Reader",
+      "line": "You read the old texts and stopped where they hurt. I never stop."
+    }
+  ]
+}

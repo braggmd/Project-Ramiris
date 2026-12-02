@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Act 4, Iron road. The player plants a false move by the ring; the Cult strikes an empty warehouse.
+  "id": "kf_mask_feed",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Orren Mask",
+      "line": "They hit the Ashwharf store last night. Empty. For once they were the ones a night early, and wrong.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Orren Mask",
+      "line": "First time in twenty years I've been ahead of them. I don't know what changed. Maybe me."
+    }
+  ]
+}

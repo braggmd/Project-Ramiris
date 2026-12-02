@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Kaelin Windreed leaves the party: a Hollow run, or ws.heart.band evil with their own sin taken twice. Sets companion.kaelin.left; clears romance.kaelin.
+  "id": "fw_kaelin_leave",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Kaelin Windreed",
+      "line": "I can't listen to your voice anymore. I'm going back to the Groves. The Shards there still lie kindly."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_bellwright: Heart variant, evil band.
+  "id": "bs_keeper_bellwright_pre_evil",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The Bellwright",
+      "line": "You hoard every note for yourself. The bell won't ring for that."
+    }
+  ]
+}

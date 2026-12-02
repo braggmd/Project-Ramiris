@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_mender: bark for phase 2 (the move it adds: sludge_spray).
+  "id": "bs_hunt_mender_sludge_spray",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Baltasar Ondrák, the Mender",
+      "line": "It's medicine. Open wide."
+    }
+  ]
+}

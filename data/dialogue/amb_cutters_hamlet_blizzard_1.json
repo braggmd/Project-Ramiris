@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (cutters_hamlet, blizzard). Overheard, never addressed to the player.
+  "id": "amb_cutters_hamlet_blizzard_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Cutter",
+      "line": "Stove's out at the headman's.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Cutter",
+      "line": "Then he'll be at ours. Put the kettle on."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_almoner: Heart variant, good band. Plays before the fight (after the pre-line or the lab_*_keeper start line).
+  "id": "bs_hunt_almoner_pre_good",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Ysolde Varn, the Almoner",
+      "line": "You give too. I've watched you. We're the same, except I finish what I start."
+    }
+  ]
+}

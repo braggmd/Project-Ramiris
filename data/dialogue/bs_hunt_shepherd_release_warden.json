@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_shepherd: bark for phase 1 (the move it adds: release_warden).
+  "id": "bs_hunt_shepherd_release_warden",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Radomir Kessel, the Shepherd",
+      "line": "Go on, then. Fetch."
+    }
+  ]
+}

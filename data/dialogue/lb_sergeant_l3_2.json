@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Law bark (sergeant, l3). One line; the game picks one from the lb_sergeant_l3_* pool.
+  "id": "lb_sergeant_l3_2",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "Baton sergeant",
+      "line": "You've had your fun. Now you'll have a night in the cells."
+    }
+  ]
+}

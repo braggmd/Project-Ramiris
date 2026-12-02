@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Law bark (guard, l1). One line; the game picks one from the lb_guard_l1_* pool.
+  "id": "lb_guard_l1_2",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "Patrol guard",
+      "line": "That's {fine} on the spot, or we can do this the long way. The long way has paperwork."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Rhen Windmane's last words: killed before the oath, outside the healing zone. Death is for good. Sets companion.rhen.dead.
+  "id": "fw_rhen_dying",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen Windmane",
+      "line": "Tell the Khaness I rode. Not that I fell. That I rode."
+    }
+  ]
+}

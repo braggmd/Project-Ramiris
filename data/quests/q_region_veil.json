@@ -11,7 +11,11 @@
   "heard": [],
   "start": [],
   "talk": [
-    "rq_veil_1"
+    "rq_veil_1",
+    "rq_veil_2",
+    "rq_veil_3",
+    "rq_veil_4",
+    "rq_veil_5"
   ],
   "steps": [
     {
@@ -25,28 +29,28 @@
       "id": "s2",
       "goal": "Re-tie the cut ropes high in the canopy. Hoarfrost freezes a swinging line, Volt runs a dead lift",
       "done": [
-        "quest.rq_veil_2.done"
+        "scene:rq_veil_2"
       ]
     },
     {
       "id": "s3",
       "goal": "The Kin's sick, coughing black. The Mender's sludge is in the water.",
       "done": [
-        "quest.rq_veil_3.done"
+        "scene:rq_veil_3"
       ]
     },
     {
       "id": "s4",
       "goal": "A grey scar where the forest is dying. Binders guard a sludge pipe from the Warrenrow digs.",
       "done": [
-        "quest.rq_veil_4.done"
+        "scene:rq_veil_4"
       ]
     },
     {
       "id": "s5",
       "goal": "The Wound stops growing for a while. Lirael's test (Major choices row 12) is here if she is with the player",
       "done": [
-        "quest.rq_veil_5.done"
+        "scene:rq_veil_5"
       ]
     }
   ],

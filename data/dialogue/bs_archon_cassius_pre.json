@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] archon_cassius: pre-line, only when no priest is alive (Overtime won).
+  "id": "bs_archon_cassius_pre",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Cassius Thorne",
+      "line": "You came alone. Good. I've no one left to send."
+    }
+  ]
+}

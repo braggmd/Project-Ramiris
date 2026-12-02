@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] army_wade: Heart variant, good band. Plays before the fight (after the pre-line or the lab_*_keeper start line).
+  "id": "bs_army_wade_pre_good",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Wade Merrick (gesture card)",
+      "line": "Wade's salute is slower than usual. His helm is turned to you a moment longer."
+    }
+  ]
+}

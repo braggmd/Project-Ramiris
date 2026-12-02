@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Veil step 3 (people on the road): the canopy village is sick and coughing black. Elder Thornwhisper asks for a clean spring. This is the Verdant Kin Door.
+  "id": "rq_veil_3",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Elder Thornwhisper",
+      "line": "Bryn brought a stranger. Bryn brings home every stray.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Elder Thornwhisper",
+      "line": "Our people are coughing black. The spring tastes of iron and old smoke.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Elder Thornwhisper",
+      "line": "Find where it's fouled. Then we'll talk about whether you're a stray."
+    }
+  ]
+}

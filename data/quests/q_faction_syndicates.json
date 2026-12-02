@@ -14,10 +14,10 @@
   "start": [],
   "talk": [
     "fl_double_agent",
-    "fl_lampthieves_door",
-    "fl_lampthieves_last",
-    "fl_lampthieves_take",
-    "fl_syndicate_door"
+    "fl_syndicate_door",
+    "fl_tappers_door",
+    "fl_tappers_last",
+    "fl_tappers_take"
   ],
   "steps": [
     {
@@ -36,7 +36,7 @@
     },
     {
       "id": "test",
-      "goal": "The first heist: a House vault. The Lamp-Thieves line opens",
+      "goal": "The first heist: a House vault. The Tappers line opens",
       "done": [
         "quest.faction_syndicates.test"
       ]

@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (crown_terraces, day). Overheard, never addressed to the player.
+  "id": "amb_crown_terraces_day_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "House steward",
+      "line": "The Solari want the garden moved two feet left.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Gardener",
+      "line": "The garden's been there two hundred years."
+    }
+  ]
+}

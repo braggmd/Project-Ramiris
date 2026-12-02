@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (quarry_village, day). Overheard, never addressed to the player.
+  "id": "amb_quarry_village_day_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Quarryman",
+      "line": "Mattis is up on the ridge counting smokes again.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Quarryman",
+      "line": "Somebody has to."
+    }
+  ]
+}

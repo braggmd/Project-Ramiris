@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Evil route. Orren Mask before the fight (data/progression/king_fingers.json).
+  "id": "kf_mask_evil_pre",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Orren Mask",
+      "line": "Twenty years hunting the wrong people. Good. Now I've found the right one."
+    }
+  ]
+}

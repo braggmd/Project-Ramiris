@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Law bark (witness, scared). One line; the game picks one from the lb_witness_scared_* pool.
+  "id": "lb_witness_scared_1",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "Townsperson",
+      "line": "All right! All right. I'm going home. I'm going home now."
+    }
+  ]
+}

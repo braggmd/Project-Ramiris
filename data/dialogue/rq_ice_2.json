@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ice step 2 (field puzzle): the snapped rope bridge. Hoarfrost bridges the gaps in short pieces.
+  "id": "rq_ice_2",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Edda Lorn",
+      "line": "Rope's cut clean. Not frayed. Somebody wanted this bridge down.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Edda Lorn",
+      "line": "You did it in the dungeon. Short pieces, quick steps. Don't stop in the middle."
+    }
+  ]
+}

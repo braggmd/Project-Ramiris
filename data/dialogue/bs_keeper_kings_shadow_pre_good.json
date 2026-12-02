@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_kings_shadow: Heart variant, good band. Plays before the fight (after the pre-line or the lab_*_keeper start line).
+  "id": "bs_keeper_kings_shadow_pre_good",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The King's Shadow",
+      "line": "You waited for the light to come round. He never could."
+    }
+  ]
+}

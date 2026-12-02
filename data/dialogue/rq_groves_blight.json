@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Groves local quest: a ring of grey trees spreading from a buried Cult censer. Dig it up and the ring stops.
+  "id": "rq_groves_blight",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Grove Warden",
+      "line": "Every week the grey's a pace wider. The trees don't fall. They just stop.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Grove Warden",
+      "line": "Something's under the middle. We can't get near it without our hands going numb."
+    }
+  ]
+}

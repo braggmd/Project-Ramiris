@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Law bark (guard, clothes). One line; the game picks one from the lb_guard_clothes_* pool.
+  "id": "lb_guard_clothes_1",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "City guard",
+      "line": "That coat. I've seen that coat. Where've I seen that coat?"
+    }
+  ]
+}

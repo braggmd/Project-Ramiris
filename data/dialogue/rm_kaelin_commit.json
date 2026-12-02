@@ -1,0 +1,64 @@
+{
+  // [DRAFT - Claude] The romance talk with Kaelin Windreed. Sets romance.kaelin and clears any other romance. Needs: companion.kaelin.oath and camp talk 4 heard. Shows at most twice (the 'not yet' path asks again).
+  "id": "rm_kaelin_commit",
+  "draft": true,
+  "start": "set",
+  "nodes": [
+    {
+      "id": "set",
+      "who": "Kaelin Windreed",
+      "line": "She's listening to the dark the way she listens to shards, head tilted.",
+      "next": "ask"
+    },
+    {
+      "id": "ask",
+      "who": "Kaelin Windreed",
+      "line": "Every memory I've heard was someone else's. I'd like one of my own. With you in it.",
+      "next": "pick"
+    },
+    {
+      "id": "pick",
+      "who": "Kaelin Windreed",
+      "line": "Well?",
+      "options": [
+        {
+          "text": "Make one now.",
+          "goto": "yes",
+          "set": [
+            "romance.kaelin",
+            "romance.saiya=false",
+            "romance.lirael=false",
+            "romance.rhen=false",
+            "romance.wade=false"
+          ]
+        },
+        {
+          "text": "Not like that. Not yet.",
+          "goto": "later"
+        },
+        {
+          "text": "Not like that.",
+          "goto": "friend",
+          "set": [
+            "romance.kaelin.closed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yes",
+      "who": "Kaelin Windreed",
+      "line": "She doesn't say anything. For once, nothing is talking to her at all."
+    },
+    {
+      "id": "later",
+      "who": "Kaelin Windreed",
+      "line": "Not yet is an answer. I'll ask again when the fire's this low."
+    },
+    {
+      "id": "friend",
+      "who": "Kaelin Windreed",
+      "line": "All right. Then you're stuck with me the other way. That's not nothing."
+    }
+  ]
+}

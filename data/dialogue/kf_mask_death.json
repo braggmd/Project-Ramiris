@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Act 4, the Seal Break. Orren never learned of the ring; the Cult knew the Flame's plan and was waiting.
+  "id": "kf_mask_death",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Dame Ysra Vale",
+      "line": "They were in the stair before we were. They knew the hour. They knew the door.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Dame Ysra Vale",
+      "line": "Orren went in first. He always goes in first. Went."
+    }
+  ]
+}

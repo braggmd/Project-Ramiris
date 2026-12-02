@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_mender: bark for phase 3 (the move it adds: stitch).
+  "id": "bs_hunt_mender_stitch",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Baltasar Ondrák, the Mender",
+      "line": "Hold still. This is the delicate part."
+    }
+  ]
+}

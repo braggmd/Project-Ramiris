@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The Riders' Road, Start: after camp talk 3, Rhen finds a rider's token in a Pack Hunter's den, from the riders who went out before the barrier fell.
+  "id": "pq_rhen_1",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen Windmane",
+      "line": "This is a rider's knot. My great-great-grandmother tied these. Nobody's tied one like it in a hundred years.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Rhen Windmane",
+      "line": "Somebody came back through the storm. Or something carried this back."
+    }
+  ]
+}

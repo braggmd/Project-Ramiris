@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (citadel_spine, night). Overheard, never addressed to the player.
+  "id": "amb_citadel_spine_night_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Bell-keeper",
+      "line": "Rang it once too often last week. Nobody noticed.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Guard",
+      "line": "I noticed. I just didn't say."
+    }
+  ]
+}

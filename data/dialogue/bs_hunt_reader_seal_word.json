@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_reader: bark for phase 2 (the move it adds: seal_word).
+  "id": "bs_hunt_reader_seal_word",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Konstantin Ruhl, the Reader",
+      "line": "Stay. The word says stay."
+    }
+  ]
+}

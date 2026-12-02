@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Reach local quest: a Thunderbird nest on a lightning tree. Keep the Skirlers off it through one storm.
+  "id": "rq_reach_birds",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Clan child",
+      "line": "The big bird only lays when the storms come. The grey ones come for the eggs every time.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Clan child",
+      "line": "If you keep them off till the storm's done, the chicks will know your smell for ever."
+    }
+  ]
+}

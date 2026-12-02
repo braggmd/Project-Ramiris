@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Kaelin Windreed brought back from their soul rest after the claim trial.
+  "id": "fw_kaelin_claimed",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Kaelin Windreed",
+      "line": "I heard you coming a mile off. You're very loud when you're afraid."
+    }
+  ]
+}

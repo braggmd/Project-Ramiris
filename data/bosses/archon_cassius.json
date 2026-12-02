@@ -93,12 +93,6 @@
       "priest": "Mathilde Saur",
       "note": "The landing goes dark for 10 s. Pyre or Dawnlight lights a 6 m circle around the player",
       "goneIf": "campaign.priest.dead.chandler"
-    },
-    "vestal": {
-      "move": "cutting_circle",
-      "priest": "Ottilie Krenn",
-      "note": "A ring of blades closes on the player. Standing still and parrying the beat wins; rushing is punished",
-      "goneIf": "campaign.priest.dead.vestal"
     }
   },
   "spendKneeling": {
@@ -107,5 +101,14 @@
     "note": "CANON lock: he spends kneeling spared priests",
     "state": "fight only, no save flag: a retry brings every spared priest back to the ring",
     "wardReform": "instant (reformSeconds 0 for that re-form); a spent re-form still counts toward reformMax 3"
-  }
+  },
+  "rewardMarks": 0,
+  "hand": [
+    "shepherd",
+    "almoner",
+    "reader",
+    "chandler",
+    "mender"
+  ],
+  "balanceNote": "Cassius is the sixth priest and the hand's palm: five fingers, each pattern gone if that priest is dead. Health 4500 = 1.6x the strongest finger"
 }

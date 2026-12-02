@@ -280,6 +280,7 @@ public partial class CoreLoopTest
             mp.QueueFree();
             await Frames(2);
         }
+        await GravityLightTests(origin);
     }
 
     bool _openKitsOk;

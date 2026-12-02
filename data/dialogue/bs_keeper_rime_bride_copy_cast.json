@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_rime_bride: bark for phase 2 (the move it adds: copy_cast).
+  "id": "bs_keeper_rime_bride_copy_cast",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The Rime Bride",
+      "line": "Your own power. Does it feel like a promise?"
+    }
+  ]
+}

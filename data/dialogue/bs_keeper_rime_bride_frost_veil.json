@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_rime_bride: bark for phase 3 (the move it adds: frost_veil).
+  "id": "bs_keeper_rime_bride_frost_veil",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The Rime Bride",
+      "line": "Can you find me? Can you keep looking?"
+    }
+  ]
+}

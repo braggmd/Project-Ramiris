@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Groves step 2 (field puzzle): the singing hollow. Stand where the notes cross and a Shard surfaces.
+  "id": "rq_groves_2",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Sorrel",
+      "line": "Here it comes. Don't cover your ears. Count the trees as they ring.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Sorrel",
+      "line": "There. Where two notes meet and cancel out. Stand in the quiet. The ground will give something up."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Law bark (guard, l5). One line; the game picks one from the lb_guard_l5_* pool.
+  "id": "lb_guard_l5_1",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "City guard",
+      "line": "That's the one off the Gate Ward board. Don't be a hero. Go and get the sergeant."
+    }
+  ]
+}

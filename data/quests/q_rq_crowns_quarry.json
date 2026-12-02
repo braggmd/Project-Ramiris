@@ -10,13 +10,15 @@
   "where": "verdant_crowns",
   "heard": [],
   "start": [],
-  "talk": [],
+  "talk": [
+    "rq_crowns_quarry"
+  ],
   "steps": [
     {
       "id": "do",
       "goal": "A quarry crew's foreman lost a man in a rockfall. He is alive under it.",
       "done": [
-        "quest.rq_crowns_quarry.done"
+        "scene:rq_crowns_quarry"
       ]
     }
   ],

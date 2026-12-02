@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Law bark (fire_brigade, help). One line; the game picks one from the lb_fire_brigade_help_* pool.
+  "id": "lb_fire_brigade_help_1",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "Fire brigade",
+      "line": "You've got the water in you? Then put it here! Here!"
+    }
+  ]
+}

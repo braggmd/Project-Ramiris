@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_almoner: Heart variant, evil band.
+  "id": "bs_hunt_almoner_pre_evil",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Ysolde Varn, the Almoner",
+      "line": "You take. That's honest, at least. Most people take and call it charity."
+    }
+  ]
+}

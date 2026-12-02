@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Law bark (guard, coop). One line; the game picks one from the lb_guard_coop_* pool.
+  "id": "lb_guard_coop_1",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "City guard",
+      "line": "There's two of them! Get the other one!"
+    }
+  ]
+}

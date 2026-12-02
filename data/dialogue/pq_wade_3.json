@@ -1,0 +1,42 @@
+{
+  // [DRAFT - Claude] The Name Spared, End, a choice: what the player says for him, since he won't. Sets companion.wade.loyal either way.
+  "id": "pq_wade_3",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Katrina",
+      "line": "He won't speak. He never could, after them. You've walked with him. Tell me what he is now.",
+      "options": [
+        {
+          "text": "He's the man who saved the child on the stair.",
+          "goto": "stair",
+          "set": [
+            "companion.wade.loyal",
+            "pq.wade.stair"
+          ],
+          "heart": "good"
+        },
+        {
+          "text": "That's his to show you.",
+          "goto": "show",
+          "set": [
+            "companion.wade.loyal",
+            "pq.wade.show"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stair",
+      "who": "Katrina",
+      "line": "Then he's still the man I married. That's all I needed. ...She takes his hand. He lets her."
+    },
+    {
+      "id": "show",
+      "who": "Katrina",
+      "line": "Katrina waits. Wade sets his sword down at her door, the way he did at your feet. Katrina: Well. That's a start."
+    }
+  ]
+}

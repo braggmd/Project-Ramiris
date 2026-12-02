@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (veinworks, day). Overheard, never addressed to the player.
+  "id": "amb_veinworks_day_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Crew boss",
+      "line": "Crystal's coming out cloudy. Third batch.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Cutter",
+      "line": "It's the water. It's always the water."
+    }
+  ]
+}

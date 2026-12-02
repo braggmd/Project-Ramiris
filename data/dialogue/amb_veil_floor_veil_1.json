@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (veil_floor, veil). Overheard, never addressed to the player.
+  "id": "amb_veil_floor_veil_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Kin scout",
+      "line": "Path's changed.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Kin scout",
+      "line": "Path's always changed. Read the bark."
+    }
+  ]
+}

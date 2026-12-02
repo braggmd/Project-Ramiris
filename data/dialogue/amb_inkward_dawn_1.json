@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (inkward, dawn). Overheard, never addressed to the player.
+  "id": "amb_inkward_dawn_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Librarian",
+      "line": "Someone's been in the closed stacks.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Scholar",
+      "line": "Someone's always been in the closed stacks. That's why they're closed."
+    }
+  ]
+}

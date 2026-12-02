@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (cutters_hamlet, day). Overheard, never addressed to the player.
+  "id": "amb_cutters_hamlet_day_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Cutter",
+      "line": "Good ice this year. Clear right through.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Cutter's girl",
+      "line": "You can see the fish in it. They look surprised."
+    }
+  ]
+}

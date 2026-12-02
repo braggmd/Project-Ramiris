@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Lirael Mossvein reacts to a major choice on their own pair (pyre: Gluttony) taken the sin way. Counts double toward their leaving (anti-virtue weighs -2).
+  "id": "rx_lirael_sin",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lirael Mossvein",
+      "line": "You burned it all because you could. Nothing will grow there for a long time."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_linesman: the defeat line.
+  "id": "bs_keeper_linesman_defeat",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The Linesman",
+      "line": "The line holds. Finish the rest."
+    }
+  ]
+}

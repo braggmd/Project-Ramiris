@@ -1,0 +1,42 @@
+{
+  // [DRAFT - Claude] Romance, the spark with Saiya. Sets romance.saiya.spark, which rm_saiya_commit needs. Never a gate.
+  "id": "rm_saiya_spark",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "It's late. She's doing her books by lamplight and getting the sums wrong on purpose so you'll correct them.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Saiya",
+      "line": "She lets you. She doesn't look up. You'd make a terrible merchant. You're honest about the wrong things.",
+      "options": [
+        {
+          "text": "Stay a while.",
+          "goto": "stay",
+          "set": [
+            "romance.saiya.spark"
+          ]
+        },
+        {
+          "text": "Goodnight.",
+          "goto": "bye"
+        }
+      ]
+    },
+    {
+      "id": "stay",
+      "who": "Saiya",
+      "line": "The fire burns down. Neither of you moves to fix it."
+    },
+    {
+      "id": "bye",
+      "who": "Saiya",
+      "line": "Goodnight. Neither of you says it like it's the end of anything."
+    }
+  ]
+}

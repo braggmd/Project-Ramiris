@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Act 4, the Seal Break. Brother Wren dies if any priest lives.
+  "id": "kf_wren_seal_break",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Brother Wren",
+      "line": "The letters. Under the third shelf. He was so afraid, child. Tell them he was afraid."
+    }
+  ]
+}

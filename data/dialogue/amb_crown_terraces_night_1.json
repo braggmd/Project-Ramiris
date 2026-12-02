@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (crown_terraces, night). Overheard, never addressed to the player.
+  "id": "amb_crown_terraces_night_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Footman",
+      "line": "They're dancing again. Fourth night running.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Maid",
+      "line": "They dance when they're frightened. Haven't you noticed?"
+    }
+  ]
+}

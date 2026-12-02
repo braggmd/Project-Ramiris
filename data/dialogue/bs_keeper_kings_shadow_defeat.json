@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_kings_shadow: the defeat line.
+  "id": "bs_keeper_kings_shadow_defeat",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The King's Shadow",
+      "line": "The light finds the floor. It's quiet now. He can sleep."
+    }
+  ]
+}

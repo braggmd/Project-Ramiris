@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Evil route. Garran Holt before the fight (data/progression/king_fingers.json).
+  "id": "kf_holt_evil_pre",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Garran Holt",
+      "line": "Feet wider. Watch my shoulder. I taught you that, so I know you'll look."
+    }
+  ]
+}

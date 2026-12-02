@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_cinder_warden: bark for phase 0 (the move it adds: lamp_slam).
+  "id": "bs_keeper_cinder_warden_lamp_slam",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The Cinder Warden",
+      "line": "Down comes the lamp."
+    }
+  ]
+}

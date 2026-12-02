@@ -16,7 +16,7 @@
   "steps": [
     {
       "id": "seed",
-      "goal": "She sells Cult lamps on House credit at a lamp-yard",
+      "goal": "She sells crystal power on House credit at a substation yard",
       "done": [
         "ws.hunt.chandler.step=seed"
       ]
@@ -30,21 +30,21 @@
     },
     {
       "id": "first_face",
-      "goal": "A dimmed district at night. Her lamps turn on the sleepers in a false dawn.",
+      "goal": "A dimmed district at night. She cuts the mains and the district's sleepers freeze in the dark.",
       "done": [
         "ws.hunt.chandler.step=first_face"
       ]
     },
     {
       "id": "stand",
-      "goal": "At or under the Lumen Ring. An arena where lamps go out and come back.",
+      "goal": "At or under the Lumen Ring. A substation arena where the mains cut out and surge back.",
       "done": [
         "ws.hunt.chandler.step=stand"
       ]
     },
     {
       "id": "ending",
-      "goal": "Chase: across rooftops along the lamp lines. Let go: districts stay dimmer in Act 4, and the counter spends faster in them",
+      "goal": "Chase: across rooftops along the tether lines. Let go: districts stay dimmer in Act 4, and the counter spends faster in them",
       "done": [
         "campaign.priest.dead.chandler|campaign.priest.spared.chandler"
       ]

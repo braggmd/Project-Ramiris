@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Best only: Ramiris took the player's shape (ws.ramiris.shape=player). Saiya saw a blink with two of them. Plays instead of a5c_saiya_after.
+  "id": "a5c_saiya_after_you",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Saiya",
+      "line": "For a blink there were two of you. The other one was taller and made of light. I'd have charged her double."
+    }
+  ]
+}

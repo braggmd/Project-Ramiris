@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (veinworks, night). Overheard, never addressed to the player.
+  "id": "amb_veinworks_night_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Night crew",
+      "line": "Shift's done. My hands don't believe me.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Night crew",
+      "line": "Mine stopped believing anything years ago."
+    }
+  ]
+}

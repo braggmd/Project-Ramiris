@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_reader: bark for phase 0 (the move it adds: read_clause).
+  "id": "bs_hunt_reader_read_clause",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Konstantin Ruhl, the Reader",
+      "line": "Clause four. You can't do that here. It's written."
+    }
+  ]
+}

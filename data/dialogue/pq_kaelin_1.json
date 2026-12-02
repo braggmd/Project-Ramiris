@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Her Mother's Last Day, Start: camp talk 4 ('My mother's last day. Not yet. Ask me again.'). After the Oath, asked again, she agrees to play it.
+  "id": "pq_kaelin_1",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Kaelin Windreed",
+      "line": "You asked again. You're the only one who ever has.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Kaelin Windreed",
+      "line": "There's a Shard. Her last day. I've carried it eleven years. I need someone there who isn't me."
+    }
+  ]
+}

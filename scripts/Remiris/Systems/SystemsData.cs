@@ -13,6 +13,10 @@ public static class SystemsData
         errs.AddRange(Shelter.Validate());
         errs.AddRange(HeartBands.Validate());
         errs.AddRange(Virtues.Validate());
+        errs.AddRange(Items.Validate());
+        errs.AddRange(Purse.Validate());
+        errs.AddRange(DifficultyRows.Validate());
+        errs.AddRange(SoulSave.Validate());
         return errs;
     }
 }

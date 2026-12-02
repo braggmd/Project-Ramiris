@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_cinder_warden: the defeat line.
+  "id": "bs_keeper_cinder_warden_defeat",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The Cinder Warden",
+      "line": "Go up the stair. Light only what you must."
+    }
+  ]
+}

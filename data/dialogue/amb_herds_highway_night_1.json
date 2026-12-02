@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (herds_highway, night). Overheard, never addressed to the player.
+  "id": "amb_herds_highway_night_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Rider",
+      "line": "No fires tonight. Pack Hunters.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Trader",
+      "line": "Then I'll be cold and alive."
+    }
+  ]
+}

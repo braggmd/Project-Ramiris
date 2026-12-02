@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_thunderhoof: the pre-fight line.
+  "id": "bs_hunt_thunderhoof_pre",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Thunderhoof herd bull (narration card)",
+      "line": "The herd bull lowers his horns. The grass round his feet is scorched in a circle where the Cult censer smokes."
+    }
+  ]
+}

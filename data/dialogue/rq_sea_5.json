@@ -1,0 +1,51 @@
+{
+  // [DRAFT - Claude] Sea step 5 (hunt): an Azure Drake sick with the Mender's sludge follows the bell. Aqua cleanses it; without Aqua, drive it off.
+  "id": "rq_sea_5",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Maren Shoal",
+      "line": "It's been following us since the hulk. It's sick. Look at the black in its gills.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Maren Shoal",
+      "line": "It's not hunting us. It's hunting the sound. It thinks the bell is someone calling.",
+      "options": [
+        {
+          "text": "Cleanse it.",
+          "goto": "clean",
+          "need": [
+            "power.aqua"
+          ],
+          "set": [
+            "rq.sea.5",
+            "rq.sea.drake_clean"
+          ],
+          "heart": "good"
+        },
+        {
+          "text": "Drive it off.",
+          "goto": "off",
+          "set": [
+            "rq.sea.5",
+            "rq.sea.drake_off"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "clean",
+      "who": "Maren Shoal",
+      "line": "The black runs out of it like ink in rain. It dives, and doesn't come back up. That's the best goodbye there is."
+    },
+    {
+      "id": "off",
+      "who": "Maren Shoal",
+      "line": "It goes. It'll come back next time the bell rings. They always do."
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Claude] The Warrenkin gate reads a good heart. Plays before a3_warrenkin when ws.heart.band is good or absolute_good.
+  // [DRAFT - Claude] The Warrenkin gate reads a good heart. Plays before a3_warrenkin when ws.heart.band is good (absolute_good has its own read, rf_read_absolute_good).
   "id": "rf_read_good",
   "draft": true,
   "start": "smell",

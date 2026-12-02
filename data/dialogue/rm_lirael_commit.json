@@ -1,0 +1,64 @@
+{
+  // [DRAFT - Claude] The romance talk with Lirael Mossvein. Sets romance.lirael and clears any other romance. Needs: companion.lirael.oath and camp talk 4 heard. Shows at most twice (the 'not yet' path asks again).
+  "id": "rm_lirael_commit",
+  "draft": true,
+  "start": "set",
+  "nodes": [
+    {
+      "id": "set",
+      "who": "Lirael Mossvein",
+      "line": "She's pressed a seed into the ground by the fire and is waiting for it, which can take years.",
+      "next": "ask"
+    },
+    {
+      "id": "ask",
+      "who": "Lirael Mossvein",
+      "line": "The grove I told you about. I meant it. I'd like to plant it with you, and stay to watch it.",
+      "next": "pick"
+    },
+    {
+      "id": "pick",
+      "who": "Lirael Mossvein",
+      "line": "Well?",
+      "options": [
+        {
+          "text": "Plant it with me.",
+          "goto": "yes",
+          "set": [
+            "romance.lirael",
+            "romance.saiya=false",
+            "romance.kaelin=false",
+            "romance.rhen=false",
+            "romance.wade=false"
+          ]
+        },
+        {
+          "text": "Not like that. Not yet.",
+          "goto": "later"
+        },
+        {
+          "text": "Not like that.",
+          "goto": "friend",
+          "set": [
+            "romance.lirael.closed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yes",
+      "who": "Lirael Mossvein",
+      "line": "Then we wait. I'm good at that. You'll learn."
+    },
+    {
+      "id": "later",
+      "who": "Lirael Mossvein",
+      "line": "Not yet is an answer. I'll ask again when the fire's this low."
+    },
+    {
+      "id": "friend",
+      "who": "Lirael Mossvein",
+      "line": "All right. Then you're stuck with me the other way. That's not nothing."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_bellwright: Heart variant, good band. Plays before the fight (after the pre-line or the lab_*_keeper start line).
+  "id": "bs_keeper_bellwright_pre_good",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The Bellwright",
+      "line": "You keep time with others. Ring with me."
+    }
+  ]
+}

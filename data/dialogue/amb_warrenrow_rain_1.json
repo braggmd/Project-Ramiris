@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (warrenrow, rain). Overheard, never addressed to the player.
+  "id": "amb_warrenrow_rain_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Stall-keeper",
+      "line": "Rain gets in everywhere down here.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Neighbour",
+      "line": "So do people. Shift up."
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The Hummer, Middle: the Hummer is a frightened old clerk, once the Mender's tank-keeper. He remembers her number.
+  "id": "pq_saiya_2",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "He's smaller than I remembered. Everything is.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Saiya",
+      "line": "He said my number. Not my name. He never knew my name."
+    }
+  ]
+}

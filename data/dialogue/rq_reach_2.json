@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Reach step 2 (field puzzle): the Scarred Basin. Storm-charged craters power a dead pylon that opens a ruin door.
+  "id": "rq_reach_2",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Hollis Varn",
+      "line": "When the Thunderstep comes through, the craters light up like bowls of fire.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Hollis Varn",
+      "line": "That pylon hasn't moved since before my grandmother. Wonder what it'd do with a bellyful of storm."
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (outskirts_city, night). Overheard, never addressed to the player.
+  "id": "amb_outskirts_city_night_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Settler",
+      "line": "Glass dust on the windows again.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Settler",
+      "line": "Wipe it before it scratches."
+    }
+  ]
+}

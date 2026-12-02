@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Romance under strain: the Heart band falls to evil while romance.saiya. Saiya pulls back. If it reaches absolute_evil, romance.saiya clears.
+  "id": "rm_saiya_strain",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "I know what you're doing. I used to sell to people like this. I'm not selling to you."
+    }
+  ]
+}

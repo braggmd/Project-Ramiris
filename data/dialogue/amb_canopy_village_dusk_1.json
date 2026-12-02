@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (canopy_village, dusk). Overheard, never addressed to the player.
+  "id": "amb_canopy_village_dusk_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Healer",
+      "line": "The coughing's quieter tonight.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Weaver",
+      "line": "Don't say it out loud."
+    }
+  ]
+}

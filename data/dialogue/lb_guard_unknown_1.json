@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Law bark (guard, unknown). One line; the game picks one from the lb_guard_unknown_* pool.
+  "id": "lb_guard_unknown_1",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "City guard",
+      "line": "Hooded, middling height, walked like they owned the street. That's half the Ring."
+    }
+  ]
+}

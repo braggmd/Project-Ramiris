@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (civic_heart, day). Overheard, never addressed to the player.
+  "id": "amb_civic_heart_day_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Clerk",
+      "line": "Permit. Permit again. Then a hearing, then one more permit.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Clerk",
+      "line": "Do you ever wonder what we're permitting?"
+    }
+  ]
+}

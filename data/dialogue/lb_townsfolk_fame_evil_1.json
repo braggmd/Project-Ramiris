@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Law bark (townsfolk, fame_evil). One line; the game picks one from the lb_townsfolk_fame_evil_* pool.
+  "id": "lb_townsfolk_fame_evil_1",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "Townsperson",
+      "line": "Don't catch their eye. You hear what they did out on the Reach?"
+    }
+  ]
+}

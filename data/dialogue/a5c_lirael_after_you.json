@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Best only: Ramiris took the player's shape (ws.ramiris.shape=player). Lirael Mossvein saw a blink with two of them. Plays instead of a5c_lirael_after.
+  "id": "a5c_lirael_after_you",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Lirael Mossvein",
+      "line": "The roots knew your shape. They've never touched you. They knew it anyway."
+    }
+  ]
+}

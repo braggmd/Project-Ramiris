@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Reach step 4 (Cult site): the Shepherd's pens. Stolen Clan beasts and corpse puppets in cages. Free the beasts. The convoy route is on the gate log.
+  "id": "rq_reach_4",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Hollis Varn",
+      "line": "Those are Clan brands. Every one. They'll have been missing a month at least.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Hollis Varn",
+      "line": "Open the pens. They'll find their own way home. Beasts are better at that than people."
+    }
+  ]
+}

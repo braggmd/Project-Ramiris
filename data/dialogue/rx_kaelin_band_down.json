@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Kaelin Windreed when ws.heart.band falls a step. At evil, a companion near leaving says so; see fw_<id>_leave.
+  "id": "rx_kaelin_band_down",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Kaelin Windreed",
+      "line": "Your voice in the Shards is getting colder. I've started turning them off."
+    }
+  ]
+}

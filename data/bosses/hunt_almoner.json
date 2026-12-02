@@ -6,7 +6,7 @@
   "name": "The Almoner",
   "kind": "priest",
   "body": "cultist",
-  "health": 2400,
+  "health": 2200,
   "tier": 3,
   "startWard": "Kinetic",
   "edgePower": "Resonant",
@@ -52,5 +52,9 @@
     "shrine": "hunt_almoner_shrine",
     "hintAfter": 2,
     "assistAfter": 4
-  }
+  },
+  "healthPerPriestDown": 150,
+  "hand": "cassius",
+  "rewardMarks": 250,
+  "balanceNote": "One of Cassius's five fingers [story thread 12/02]. Hunted in any order: each priest already down adds 150 health (2200 to 2800), since the survivors draw more of the rite"
 }

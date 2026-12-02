@@ -608,8 +608,8 @@
    "set_by": [],
    "read_by": [
     "q_hunt_almoner",
-    "data/bosses/hunt_almoner.json",
-    "data/bosses/archon_cassius.json"
+    "data/bosses/archon_cassius.json",
+    "data/bosses/hunt_almoner.json"
    ],
    "from": [
     "quests",
@@ -622,8 +622,8 @@
    "set_by": [],
    "read_by": [
     "q_hunt_chandler",
-    "data/bosses/hunt_chandler.json",
-    "data/bosses/archon_cassius.json"
+    "data/bosses/archon_cassius.json",
+    "data/bosses/hunt_chandler.json"
    ],
    "from": [
     "quests",
@@ -636,8 +636,8 @@
    "set_by": [],
    "read_by": [
     "q_hunt_mender",
-    "data/bosses/hunt_mender.json",
-    "data/bosses/archon_cassius.json"
+    "data/bosses/archon_cassius.json",
+    "data/bosses/hunt_mender.json"
    ],
    "from": [
     "quests",
@@ -650,8 +650,8 @@
    "set_by": [],
    "read_by": [
     "q_hunt_reader",
-    "data/bosses/hunt_reader.json",
-    "data/bosses/archon_cassius.json"
+    "data/bosses/archon_cassius.json",
+    "data/bosses/hunt_reader.json"
    ],
    "from": [
     "quests",
@@ -664,8 +664,8 @@
    "set_by": [],
    "read_by": [
     "q_hunt_shepherd",
-    "data/bosses/hunt_shepherd.json",
-    "data/bosses/archon_cassius.json"
+    "data/bosses/archon_cassius.json",
+    "data/bosses/hunt_shepherd.json"
    ],
    "from": [
     "quests",
@@ -678,8 +678,7 @@
    "set_by": [],
    "read_by": [
     "q_hunt_vestal",
-    "data/bosses/hunt_vestal.json",
-    "data/bosses/archon_cassius.json"
+    "data/_archive/bosses/hunt_vestal.json"
    ],
    "from": [
     "quests",
@@ -757,7 +756,7 @@
    "set_by": [],
    "read_by": [
     "q_hunt_vestal",
-    "data/bosses/hunt_vestal.json"
+    "data/_archive/bosses/hunt_vestal.json"
    ],
    "from": [
     "quests",
@@ -4043,6 +4042,17 @@
    ]
   },
   {
+   "name": "ngplus.seen.damnation",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "scripts/Remiris/Systems/SoulSave.cs"
+   ],
+   "from": [
+    "code"
+   ]
+  },
+  {
    "name": "origin.goal_parents",
    "type": "flag",
    "set_by": [
@@ -4313,6 +4323,19 @@
    "read_by": [],
    "from": [
     "quests"
+   ]
+  },
+  {
+   "name": "quest.any.step",
+   "type": "flag",
+   "set_by": [
+    "scripts/Remiris/Systems/SoulSave.cs"
+   ],
+   "read_by": [
+    "scripts/Remiris/Systems/SoulSave.cs"
+   ],
+   "from": [
+    "code"
    ]
   },
   {
@@ -7689,6 +7712,19 @@
    ]
   },
   {
+   "name": "skill.blade.2",
+   "type": "flag",
+   "set_by": [
+    "scripts/Remiris/Systems/SoulSave.cs"
+   ],
+   "read_by": [
+    "scripts/Remiris/Systems/SoulSave.cs"
+   ],
+   "from": [
+    "code"
+   ]
+  },
+  {
    "name": "skill.haggle",
    "type": "flag",
    "set_by": [],
@@ -8545,6 +8581,17 @@
    ]
   },
   {
+   "name": "ws.fl_tappers.last",
+   "type": "value",
+   "set_by": [
+    "fl_tappers_last"
+   ],
+   "read_by": [],
+   "from": [
+    "quests"
+   ]
+  },
+  {
    "name": "ws.fl_windborne.run",
    "type": "value",
    "set_by": [
@@ -8972,6 +9019,17 @@
    "default": "0"
   },
   {
+   "name": "ws.ngplus.keepsake",
+   "type": "value",
+   "set_by": [
+    "scripts/Remiris/Systems/SoulSave.cs"
+   ],
+   "read_by": [],
+   "from": [
+    "code"
+   ]
+  },
+  {
    "name": "ws.party.slot1",
    "type": "value",
    "set_by": [],
@@ -9002,6 +9060,17 @@
    "read_by": [],
    "from": [
     "quests"
+   ]
+  },
+  {
+   "name": "ws.player.body.height",
+   "type": "value",
+   "set_by": [
+    "scripts/Remiris/Systems/SoulSave.cs"
+   ],
+   "read_by": [],
+   "from": [
+    "code"
    ]
   },
   {

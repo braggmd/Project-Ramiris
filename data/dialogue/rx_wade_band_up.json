@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Wade Merrick when ws.heart.band rises a step.
+  "id": "rx_wade_band_up",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Wade Merrick",
+      "line": "Wade walks a little closer behind you now."
+    }
+  ]
+}

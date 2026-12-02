@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Romance under strain: the Heart band falls to evil while romance.wade. Wade Merrick pulls back. If it reaches absolute_evil, romance.wade clears.
+  "id": "rm_wade_strain",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Wade Merrick",
+      "line": "He doesn't take your hand at the fire tonight. He sits where he can see you."
+    }
+  ]
+}

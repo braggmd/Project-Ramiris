@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] army_wade: the defeat line.
+  "id": "bs_army_wade_defeat",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Wade Merrick (gesture card)",
+      "line": "Wade goes down on one knee. Not beaten. Kneeling."
+    }
+  ]
+}

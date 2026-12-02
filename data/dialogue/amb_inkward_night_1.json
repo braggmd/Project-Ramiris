@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (inkward, night). Overheard, never addressed to the player.
+  "id": "amb_inkward_night_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Astronomer",
+      "line": "The false moon moved. A hair. Write it down.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Apprentice",
+      "line": "You said that last month."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_chandler: bark for phase 1 (the move it adds: false_dawn).
+  "id": "bs_hunt_chandler_false_dawn",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Mathilde Saur, the Chandler",
+      "line": "Morning. Doesn't it look real?"
+    }
+  ]
+}

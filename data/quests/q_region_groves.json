@@ -13,7 +13,11 @@
   "heard": [],
   "start": [],
   "talk": [
-    "rq_groves_1"
+    "rq_groves_1",
+    "rq_groves_2",
+    "rq_groves_3",
+    "rq_groves_4",
+    "rq_groves_5"
   ],
   "steps": [
     {
@@ -27,28 +31,28 @@
       "id": "s2",
       "goal": "During a Chime Storm, trees ring in a pattern. Stand where the notes cross and a Shard surfaces.",
       "done": [
-        "quest.rq_groves_2.done"
+        "scene:rq_groves_2"
       ]
     },
     {
       "id": "s3",
       "goal": "A First War post: a shaft cut by the Warren Corps. A Shard here plays a Listener's voice warning of an attack from below.",
       "done": [
-        "quest.rq_groves_3.done"
+        "scene:rq_groves_3"
       ]
     },
     {
       "id": "s4",
       "goal": "Inkward thieves (the Reader's people) are digging Shards out with Cult tools that crack them. Drive them off, or follow them to the Reader's buyer",
       "done": [
-        "quest.rq_groves_4.done"
+        "scene:rq_groves_4"
       ]
     },
     {
       "id": "s5",
       "goal": "Bring the found Shards to the Matron. This step is the Grove Wardens' Errand and opens their Test (faction line)",
       "done": [
-        "quest.rq_groves_5.done"
+        "scene:rq_groves_5"
       ]
     }
   ],

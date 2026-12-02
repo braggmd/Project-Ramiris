@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (city, act4). Overheard, never addressed to the player.
+  "id": "amb_city_act4_2",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Lamp-tender",
+      "line": "Half the Ring's dark. I've no oil.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Guard",
+      "line": "Light what you can. Leave the rest."
+    }
+  ]
+}

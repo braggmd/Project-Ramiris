@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Act 2. The player reaches the east wall too late. Sela Brand dies; her lance goes to the names stair.
+  "id": "kf_brand_late",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Guard",
+      "line": "She held it alone. The lance went quiet just before she did.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Guard",
+      "line": "Take her name to the stair. Somebody has to, and you're the one standing here."
+    }
+  ]
+}

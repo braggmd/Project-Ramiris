@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Prologue. The herald on the Dais steps before the speech; she dies there an hour later.
+  "id": "kf_rook_dais",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Tamsin Horne",
+      "line": "Mind the steps. They've been scrubbed for the King and they're slick as fish.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Tamsin Horne",
+      "line": "When the horn goes, look up at the balcony. Everybody looks at me. I'm only the noise before him."
+    }
+  ]
+}

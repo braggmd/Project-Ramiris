@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Romance, one quiet night with Saiya after the commit (romance.saiya), in Act 4 before the Seal Break.
+  "id": "rm_saiya_night",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "The night before the hunt goes bad, she sits on the roof with you and doesn't sell you anything. Not one thing. She says that's how you'll know."
+    }
+  ]
+}

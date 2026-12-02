@@ -1,0 +1,64 @@
+{
+  // [DRAFT - Claude] The romance talk with Rhen Windmane. Sets romance.rhen and clears any other romance. Needs: companion.rhen.oath and camp talk 4 heard. Shows at most twice (the 'not yet' path asks again).
+  "id": "rm_rhen_commit",
+  "draft": true,
+  "start": "set",
+  "nodes": [
+    {
+      "id": "set",
+      "who": "Rhen Windmane",
+      "line": "He's watching the sky for weather that isn't coming.",
+      "next": "ask"
+    },
+    {
+      "id": "ask",
+      "who": "Rhen Windmane",
+      "line": "My line ends with me. I'd made my peace with that. I'm unmaking it now, a little.",
+      "next": "pick"
+    },
+    {
+      "id": "pick",
+      "who": "Rhen Windmane",
+      "line": "Well?",
+      "options": [
+        {
+          "text": "Then don't make peace with it.",
+          "goto": "yes",
+          "set": [
+            "romance.rhen",
+            "romance.saiya=false",
+            "romance.kaelin=false",
+            "romance.lirael=false",
+            "romance.wade=false"
+          ]
+        },
+        {
+          "text": "Not like that. Not yet.",
+          "goto": "later"
+        },
+        {
+          "text": "Not like that.",
+          "goto": "friend",
+          "set": [
+            "romance.rhen.closed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yes",
+      "who": "Rhen Windmane",
+      "line": "Clan custom is a song at a time like this. I can't sing. I'll owe you one."
+    },
+    {
+      "id": "later",
+      "who": "Rhen Windmane",
+      "line": "Not yet is an answer. I'll ask again when the fire's this low."
+    },
+    {
+      "id": "friend",
+      "who": "Rhen Windmane",
+      "line": "All right. Then you're stuck with me the other way. That's not nothing."
+    }
+  ]
+}

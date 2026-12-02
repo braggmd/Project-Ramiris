@@ -1,0 +1,58 @@
+{
+  // [DRAFT - Claude] Buying the shallows stilt house (azure_shallows, reefborn_village): price 1200 gold (property.json worldHomes).
+  "id": "hm_shallows_stilt_house",
+  "draft": true,
+  "start": "offer",
+  "nodes": [
+    {
+      "id": "offer",
+      "who": "Reefborn net-mender",
+      "line": "The stilt house on the end of the row. High tide comes up to the third step. Twelve hundred, and the steps are your business.",
+      "options": [
+        {
+          "text": "I'll take it. (1200 gold)",
+          "goto": "buy",
+          "set": [
+            "home.owned.shallows_stilt_house.reefborn_village"
+          ]
+        },
+        {
+          "text": "What's the catch?",
+          "goto": "catch"
+        },
+        {
+          "text": "Not today.",
+          "goto": "no"
+        }
+      ]
+    },
+    {
+      "id": "catch",
+      "who": "Reefborn net-mender",
+      "line": "Catch? You'd have neighbours. Some of them are me.",
+      "options": [
+        {
+          "text": "I'll take it. (1200 gold)",
+          "goto": "buy",
+          "set": [
+            "home.owned.shallows_stilt_house.reefborn_village"
+          ]
+        },
+        {
+          "text": "Not today.",
+          "goto": "no"
+        }
+      ]
+    },
+    {
+      "id": "buy",
+      "who": "Reefborn net-mender",
+      "line": "At night you'll hear the Koi under the floor. Don't count them. The children do that."
+    },
+    {
+      "id": "no",
+      "who": "Reefborn net-mender",
+      "line": "It's not going anywhere. Well. Unless it's a tent."
+    }
+  ]
+}

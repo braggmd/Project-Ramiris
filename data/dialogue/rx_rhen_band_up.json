@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Rhen Windmane when ws.heart.band rises a step.
+  "id": "rx_rhen_band_up",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen Windmane",
+      "line": "The Reach sings about people like you now. The good verses."
+    }
+  ]
+}

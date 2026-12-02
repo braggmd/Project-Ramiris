@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Prologue. A novice of the Veiled Flame in plain clothes in the crowd. Her one knife is left on the Dais stone.
+  "id": "kf_fane_dais",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Nell Fane",
+      "line": "Step back from the rope. Please. I'm asking nicely because I've been told to.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Nell Fane",
+      "line": "Me? I'm nobody. A girl in a crowd. Enjoy the Festival."
+    }
+  ]
+}

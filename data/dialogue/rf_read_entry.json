@@ -1,0 +1,46 @@
+{
+  // [DRAFT - Claude] The Heart-reading entry: Hesper at the Listening Well is the first Rabbit Folk to read the player. Teaches that they read the private Heart, which fame doesn't change (Oriid 15:50). Plays once, before a2_listening_well.
+  "id": "rf_read_entry",
+  "draft": true,
+  "start": "sniff",
+  "nodes": [
+    {
+      "id": "sniff",
+      "who": "Hesper",
+      "line": "She stops halfway through counting coins and breathes in through her nose. Under the hood, something long twitches.",
+      "next": "ask"
+    },
+    {
+      "id": "ask",
+      "who": "Hesper",
+      "line": "You've been wondering why nobody in Warrenrow ever cheats you. Or why some of them always do.",
+      "options": [
+        {
+          "text": "What did you just do?",
+          "goto": "what"
+        },
+        {
+          "text": "Who's cheating me?",
+          "goto": "who"
+        }
+      ]
+    },
+    {
+      "id": "what",
+      "who": "Hesper",
+      "line": "Smelt you. We all do it. Not your sweat. What you'd do with a lost purse when nobody's looking.",
+      "next": "fame"
+    },
+    {
+      "id": "who",
+      "who": "Hesper",
+      "line": "The ones who smelt something they didn't like. Don't take it personally. Take it seriously.",
+      "next": "fame"
+    },
+    {
+      "id": "fame",
+      "who": "Hesper",
+      "line": "Out there they'll call you whatever your deeds sound like. Down here we go by what's under the deeds. You can't talk us round. You can only change."
+    }
+  ]
+}

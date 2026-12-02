@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Crowns step 2 (field puzzle): the cut stair. Pyre burns the root mats; without it, the long ridge path.
+  "id": "rq_crowns_2",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Mattis Glen",
+      "line": "Stair's gone. Roots grew through it and the rain did the rest.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Mattis Glen",
+      "line": "There's a ridge path round. It's an hour. Or you could do the thing with your hands I'm pretending not to have seen."
+    }
+  ]
+}

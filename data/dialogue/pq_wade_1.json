@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The Name Spared, Start (Act 4, Good branch, after the Oath): Wade leads the player to Katrina's door and stops. Gesture card.
+  "id": "pq_wade_1",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Wade Merrick (gesture card)",
+      "line": "Wade stands at Katrina's door with his helm under his arm. He doesn't knock.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Wade Merrick (gesture card)",
+      "line": "He looks at you. It's the first time you've seen him ask for anything."
+    }
+  ]
+}

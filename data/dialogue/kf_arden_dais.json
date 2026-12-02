@@ -1,0 +1,33 @@
+{
+  // [DRAFT - Claude] Prologue. The youngest finger, a runner, at the foot of the Dais. Killed shielding the herald.
+  "id": "kf_arden_dais",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Pip Arden",
+      "line": "Don't tell her I said so, but I've never heard the horn from up close. I've only run messages about it.",
+      "options": [
+        {
+          "text": "You'll hear it tonight.",
+          "goto": "b"
+        },
+        {
+          "text": "Who are you shielding up there?",
+          "goto": "c"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Pip Arden",
+      "line": "Loudest thing in the city. I'm going to stand right beside it."
+    },
+    {
+      "id": "c",
+      "who": "Pip Arden",
+      "line": "Tamsin. The herald. She's the right hand's ring finger and I'm its little one. We stand together."
+    }
+  ]
+}

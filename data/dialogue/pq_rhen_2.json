@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The Riders' Road, Middle: the token leads to the Hem, the edge storm's skirt, and a rider's camp, long empty, inside the storm's edge.
+  "id": "pq_rhen_2",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen Windmane",
+      "line": "They camped here. Right here, with the White Wall at their backs. They were coming home.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Rhen Windmane",
+      "line": "Look. They made it this far. Then the barrier fell, and this far was as far as they got."
+    }
+  ]
+}

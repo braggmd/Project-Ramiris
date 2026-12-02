@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Economy_and_crafting_numbers_v1_OPTION.md",
+  "currency": {
+    "id": "mark",
+    "name": "the mark"
+  },
+  "services": {
+    "meal": 8,
+    "lodging": 10,
+    "railFare": 3,
+    "spireGate": 0,
+    "crystalRecharge": 5,
+    "homeRentWeek": 50,
+    "homeUpgrade": [
+      200,
+      1500
+    ],
+    "kitchenFee": [
+      5,
+      20
+    ]
+  },
+  "selling": {
+    "shopBuyRate": 0.3,
+    "fenceBuyRate": 0.2,
+    "blackMarketTrophyRate": 0.6,
+    "sameDayResaleDrop": 0.1,
+    "resaleFloor": 0.1
+  },
+  "goods": [
+    "food",
+    "crystal",
+    "metal",
+    "cloth",
+    "medicine"
+  ],
+  "supply": {
+    "levels": [
+      "glut",
+      "normal",
+      "short",
+      "scarce",
+      "cut_off"
+    ],
+    "mult": [
+      0.85,
+      1.0,
+      1.2,
+      1.5,
+      2.0
+    ],
+    "recoverDays": 2,
+    "cutOffRemovesRare": true
+  },
+  "standing": {
+    "levels": [
+      "hostile",
+      "wary",
+      "neutral",
+      "trusted",
+      "honoured"
+    ],
+    "mult": [
+      null,
+      1.15,
+      1.0,
+      0.9,
+      0.8
+    ]
+  },
+  "loans": {
+    "capByAct": [
+      500,
+      500,
+      1500,
+      4000
+    ],
+    "weeklyInterest": 0.1
+  },
+  "barter": {
+    "bundleWorth": 60,
+    "chargedCrystalWorth": 25
+  },
+  "deathCost": 0
+}

@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_thunderhoof: Heart variant, evil band.
+  "id": "bs_hunt_thunderhoof_pre_evil",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Thunderhoof herd bull (narration card)",
+      "line": "He smells blood on you, and the whole herd shifts behind him."
+    }
+  ]
+}

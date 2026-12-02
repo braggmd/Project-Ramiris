@@ -1,0 +1,58 @@
+{
+  // [DRAFT - Claude] Buying a house in the outskirts city (price 2000, no gate).
+  "id": "hm_outskirts_city_house",
+  "draft": true,
+  "start": "offer",
+  "nodes": [
+    {
+      "id": "offer",
+      "who": "Outskirts clerk",
+      "line": "Two thousand. Walls are sound. Roof is sound. The neighbours are loud. The last owner went past the storm line to see what was there.",
+      "options": [
+        {
+          "text": "I'll take it. (2000 gold)",
+          "goto": "buy",
+          "set": [
+            "home.owned.outskirts_city_house.outskirts_city"
+          ]
+        },
+        {
+          "text": "Did he come back?",
+          "goto": "back"
+        },
+        {
+          "text": "Not today.",
+          "goto": "no"
+        }
+      ]
+    },
+    {
+      "id": "back",
+      "who": "Outskirts clerk",
+      "line": "Would I be selling his house?",
+      "options": [
+        {
+          "text": "I'll take it. (2000 gold)",
+          "goto": "buy",
+          "set": [
+            "home.owned.outskirts_city_house.outskirts_city"
+          ]
+        },
+        {
+          "text": "Not today.",
+          "goto": "no"
+        }
+      ]
+    },
+    {
+      "id": "buy",
+      "who": "Outskirts clerk",
+      "line": "Key's on the nail. Don't go past the storm line."
+    },
+    {
+      "id": "no",
+      "who": "Outskirts clerk",
+      "line": "Suit yourself."
+    }
+  ]
+}

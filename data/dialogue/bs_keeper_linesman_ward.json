@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_linesman: bark when the adapting ward re-forms against the power that broke it.
+  "id": "bs_keeper_linesman_ward",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The Linesman",
+      "line": "Wrong circuit. Try again."
+    }
+  ]
+}

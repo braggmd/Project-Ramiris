@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_thunderhoof: bark for phase 0 (the move it adds: thunderhoof_charge).
+  "id": "bs_hunt_thunderhoof_thunderhoof_charge",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Thunderhoof herd bull (narration card)",
+      "line": "The ground jumps. He's coming."
+    }
+  ]
+}

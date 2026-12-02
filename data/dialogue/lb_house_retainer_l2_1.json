@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Law bark (house_retainer, l2). One line; the game picks one from the lb_house_retainer_l2_* pool.
+  "id": "lb_house_retainer_l2_1",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "House retainer",
+      "line": "This is House ground. The House answers first, and the House doesn't use batons."
+    }
+  ]
+}

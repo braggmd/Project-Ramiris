@@ -540,7 +540,7 @@
    "music": "mus_epilogue_iron"
   },
   {
-   "place": "lamp_line",
+   "place": "tether_line",
    "ending": "damnation",
    "variant": "innocents",
    "when": "ws.ending=damnation",
@@ -568,7 +568,7 @@
     "postGame": "none"
    },
    "epilogue": [
-    "a5_lamp_line ends the game: no Epilogue scenes"
+    "a5_tether_line ends the game: no Epilogue scenes"
    ],
    "save": {
     "cleared": false,

@@ -53,5 +53,6 @@
       "count": 6,
       "effect": "heal_ward"
     }
-  ]
+  ],
+  "rewardMarks": 100
 }

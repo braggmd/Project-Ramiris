@@ -291,7 +291,7 @@ public partial class Campaign : Node3D
         }
         Companion.SpawnBeside(_root, _kid);
         if (PendingTrial >= 0) { int t0 = PendingTrial; PendingTrial = -1; await Trial(g, t0); }
-        var hunts = new (string id, string sign)[] { ("varn", "Sign_Dustveil"), ("ondrak", "Sign_Warrenrow"), ("saur", "Sign_Crown"), ("ruhl", "Sign_Processional"), ("krenn", "Sign_Veinworks") };
+        var hunts = new (string id, string sign)[] { ("varn", "Sign_Dustveil"), ("ondrak", "Sign_Warrenrow"), ("saur", "Sign_Crown"), ("ruhl", "Sign_Processional") };   // the Vestal was cut (Oriid card, 12/02/2026 17:07 ET)
         var bell = GatePoint("Sign_Citadel", 14f);
         while (Alive(g))
         {
@@ -304,7 +304,7 @@ public partial class Campaign : Node3D
             for (int i = 0; i < GrammarFragments; i++)
                 if (!StoryFlags.Has(FlagGrammar + i)) spots.Add((Marker(GrammarPoint(i), new Color("#7FB8FF"), "", 0.35f), "grammar", i));
             spots.Add((Marker(bell, new Color("#FFFFFF"), "Citadel bell"), "bell", 0));
-            string board = $"The Open Board: priests {PriestsDown()}/6 · trials {TrialsDone()}/7 · Field Grammar {GrammarPct()}%";
+            string board = $"The Open Board: priests {PriestsDown()}/{PriestCount} · trials {TrialsDone()}/7 · Field Grammar {GrammarPct()}%";
             Objective = board;
             // free roam until the player walks into something
             (Node3D m, string kind, int idx) hit = default;
@@ -516,7 +516,7 @@ public partial class Campaign : Node3D
         if (!Alive(g)) return;
         Ending = EndingPlaces.Chosen.Length > 0 ? EndingPlaces.Chosen : EndingFor(PriestsDown(), TrialsDone(), GrammarPct());
         StoryFlags.Set(FlagEnding + Ending);
-        var tally = $"\n\nCult leaders down {PriestsDown()}/6   King's Trials {TrialsDone()}/7   Field Grammar {GrammarPct()}%";
+        var tally = $"\n\nCult leaders down {PriestsDown()}/{PriestCount}   King's Trials {TrialsDone()}/7   Field Grammar {GrammarPct()}%";
         await Card(g, "end." + Ending, tally);
         if (Ending != "bad") { await Card(g, "epilogue"); await Scene(g, "ep_afterlight", "Lamp-tender"); await Scene(g, "ep_evening", "Evening"); }
         await Card(g, "credits");
@@ -528,7 +528,7 @@ public partial class Campaign : Node3D
     public static string EndingFor(int leadersDown, int trials, int grammarPct)
     {
         bool bars = trials * 100 >= 80 * 7 || grammarPct >= 60;
-        int alive = 6 - leadersDown;
+        int alive = PriestCount - leadersDown;
         if (trials >= 7 && grammarPct >= 100) return "best";
         if (alive == 0 && bars) return "good";
         if (alive is >= 1 and <= 3 && bars) return "temp";
@@ -536,6 +536,8 @@ public partial class Campaign : Node3D
     }
 
     /// <summary>How many of the six priests are dead. Cassius is the seventh leader and is not counted: he always falls at the Act 5 door.</summary>
+    /// <summary>The priests under Cassius (five since Oriid cut the Vestal on 12/02/2026).</summary>
+    public static int PriestCount => StoryDraft.Priests.Count(p => p.Id != "cassius");
     public static int PriestsDown() => StoryDraft.Priests.Count(p => p.Id != "cassius" && StoryFlags.Has(FlagPriestDead + p.Id));
 
     /// <summary>v9 M1: carry priest progress from the old five draft ids to the priests who took those slots.</summary>

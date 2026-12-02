@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_mender: the pre-fight line.
+  "id": "bs_hunt_mender_pre",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Baltasar Ondrák, the Mender",
+      "line": "Shh. Shh. You're in a sickroom. Lower your voice, they're healing."
+    }
+  ]
+}

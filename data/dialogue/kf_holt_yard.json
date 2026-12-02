@@ -1,0 +1,45 @@
+{
+  // [DRAFT - Claude] Act 1 onward. The drillmaster in the Spine yard: sparring and the Guard's first work orders.
+  "id": "kf_holt_yard",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Garran Holt",
+      "line": "You've got the look of someone who keeps getting into fights. Want to lose one on purpose, for practice?",
+      "options": [
+        {
+          "text": "Spar with me.",
+          "goto": "spar",
+          "set": [
+            "king_finger.holt.sparred"
+          ]
+        },
+        {
+          "text": "Any work going?",
+          "goto": "work"
+        },
+        {
+          "text": "Later.",
+          "goto": "bye"
+        }
+      ]
+    },
+    {
+      "id": "spar",
+      "who": "Garran Holt",
+      "line": "Feet wider. Wider. Good. Now watch my shoulder, never my mace."
+    },
+    {
+      "id": "work",
+      "who": "Garran Holt",
+      "line": "Always. The board by the gate. Bring them back done and I'll put your name where the Captain sees it."
+    },
+    {
+      "id": "bye",
+      "who": "Garran Holt",
+      "line": "Later's when most people get hurt. Mind yourself."
+    }
+  ]
+}

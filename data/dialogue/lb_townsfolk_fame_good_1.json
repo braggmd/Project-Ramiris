@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Law bark (townsfolk, fame_good). One line; the game picks one from the lb_townsfolk_fame_good_* pool.
+  "id": "lb_townsfolk_fame_good_1",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "Townsperson",
+      "line": "That's them. From the songs. Buy them a drink, somebody."
+    }
+  ]
+}

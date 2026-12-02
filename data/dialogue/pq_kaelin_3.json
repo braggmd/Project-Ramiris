@@ -1,0 +1,48 @@
+{
+  // [DRAFT - Claude] Her Mother's Last Day, End, a choice: the Matron knew and never told Kaelin. Sets companion.kaelin.loyal either way.
+  "id": "pq_kaelin_3",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Kaelin Windreed",
+      "line": "The Matron was there. In the memory. She told my mother not to go down. Then she told me my mother fell.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Kaelin Windreed",
+      "line": "Eleven years. She raised me on a kind lie.",
+      "options": [
+        {
+          "text": "Tell the Matron you know. Together.",
+          "goto": "face",
+          "set": [
+            "companion.kaelin.loyal",
+            "pq.kaelin.faced"
+          ],
+          "heart": "good"
+        },
+        {
+          "text": "Keep it. The lie kept you safe.",
+          "goto": "keep",
+          "set": [
+            "companion.kaelin.loyal",
+            "pq.kaelin.kept"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "face",
+      "who": "Kaelin Windreed",
+      "line": "The Matron doesn't deny it. She says she couldn't bear for me to hear the Cult in my mother's last breath. ...She's not a monster. She's just old and frightened. Like everyone in the Shards."
+    },
+    {
+      "id": "keep",
+      "who": "Kaelin Windreed",
+      "line": "I'll keep it. Not for her. For the girl she lied to. She needed it then. I don't now, and that's enough."
+    }
+  ]
+}

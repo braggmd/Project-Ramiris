@@ -49,6 +49,8 @@ public partial class Blockout : Node3D
     Node3D _geo;
     readonly Dictionary<string, (Vector3 min, Vector3 max)> _bounds = new();
     readonly Dictionary<string, float> _exitY = new();
+    /// <summary>The height (room-local) the room's exit door sits at.</summary>
+    public float ExitY(string room) => _exitY.TryGetValue(room, out var y) ? y : 0f;
     float _groundY;
     float _lowT;
 
@@ -162,14 +164,20 @@ public partial class Blockout : Node3D
         ["volt"] = b => SiteKit.Attach<VoltKit>(b),
         ["aqua"] = b => SiteKit.Attach<AquaKit>(b),
         ["thrum"] = b => SiteKit.Attach<ThrumKit>(b),
+        ["draw"] = b => SiteKit.Attach<DrawKit>(b),
+        ["dawnlight"] = b => SiteKit.Attach<DawnKit>(b),
+        ["moon"] = b => SiteKit.Attach<MoonKit>(b),
     };
     public Node Kit { get; private set; }
+    /// <summary>The Keeper arena's pieces and hooks (null when the file has no Keeper).</summary>
+    public KeeperArena Arena { get; private set; }
     /// <summary>One Echo walker per room that has an Echo.</summary>
     public List<EchoWalker> Echoes { get; private set; } = new();
 
     public override void _Ready()
     {
         if (Kits.TryGetValue(Data.Labyrinth != "" ? Data.Labyrinth : Data.Name, out var kit)) Kit = kit(this);
+        Arena = KeeperArena.Attach(this);
         if (SpawnFoes && Course == null) CallDeferred(MethodName.Spawn);
         if (Course == null) Echoes = EchoWalker.AttachAll(this);
     }
@@ -741,6 +749,39 @@ public static class LevelTuning
     public const float TreeShiftSeconds = 20f;     // thrum r2: the trees shift every 20 s.
     public const float PulseSeconds = 6f;          // thrum r2: a pulse shows the open path for 6 s.
     public const float HumSeconds = 2f;            // PROTOTYPE [GUESS]. thrum r1: hum back this long to answer the tree.
+    public const float DrawShaftDepth = 40f;       // draw r1: a shaft 40 deep.
+    public const float DrawFloorSeconds = 2f;      // draw r1: the floor gives way 2 s after the player stands on it.
+    public const float DrawFallSpeed = 6f;         // PROTOTYPE [GUESS]. The shaft's slowed fall, m/s (time to aim at the seam).
+    public const float DrawBend = 0.6f;            // PROTOTYPE [GUESS]. The fall leans east this many m/s.
+    public const float DrawMossSeconds = 3f;       // PROTOTYPE [GUESS]. In the moss this long, then the climb back up.
+    public const float DrawBumpSeconds = 1f;       // draw r2: a cast in the crawl bumps the head, a 1 s stop.
+    public const float ListenerLead = 4f;          // PROTOTYPE [GUESS]. draw r5: the Listener walks this far ahead.
+    public const int WeightStones = 8;             // draw r6: eight stones build the stair halfway up.
+    public const float WeightStep = 0.75f;         // PROTOTYPE [GUESS]. Each stone a 0.75 m step: eight make 6 m, half of 12.
+    public const float GreatStoneSeconds = 2f;     // PROTOTYPE [GUESS]. Two pullers hold on the great stone this long.
+    public const float DawnCycle = 90f;            // dawnlight d1, d2, d6: the slow sun's cycle.
+    public const float BandWidth = 12f;            // dawnlight d1: the band of light is 12 m wide.
+    public const float DarkPush = 3f;              // PROTOTYPE [GUESS]. The soft wind of dark, m/s. Never damage.
+    public static readonly Vector3 WaitLightSpot = new(0, 0, 8f), WaitDarkSpot = new(-5f, 0, 8f); // PROTOTYPE [GUESS]. d2, site-local.
+    public const float WaitSpot = 2.5f;            // PROTOTYPE [GUESS]. The lit (or dark) spot's radius.
+    public const float WaitStill = 0.35f;          // PROTOTYPE [GUESS]. Moving more than this resets the wait.
+    public const int DarkGaps = 4;                 // dawnlight d4: four stretches of full dark.
+    public const float DarkGapDepth = 6f;          // PROTOTYPE [GUESS]. Each gap is this long along the way.
+    public const float LightPoolRadius = 2f;       // dawnlight d4: a 4 m pool (across).
+    public const float LightPoolSeconds = 8f;      // dawnlight d4: for 8 s.
+    public const float LightHeldSeconds = 3f;      // moon h1: Dawnlight held on the far wall for 3 s.
+    public const float MarkFadeSeconds = 4f;       // PROTOTYPE [GUESS]. Another power's mark on the far wall fades this fast.
+    public const float FarWallHintSeconds = 45f;   // moon h1: the hint after 45 s.
+    public const float SludgeRadius = 3f;          // moon h2: sludge pools, radius 3.
+    public const float SludgeSlow = 0.5f;          // moon h2: slow 50%.
+    public const float SludgeDrain = 8f;           // PROTOTYPE [GUESS]. Stamina drained per second in the sludge.
+    public const float CrackPushSeconds = 10f;     // moon h2: Aqua pushes the crack's seep back for 10 s.
+    public const float ReplayBeat = 0.6f;          // PROTOTYPE [GUESS]. hoarfrost Keeper: the Bride copies a move this late ("one beat").
+    public const float BellRing = 4f;              // PROTOTYPE [GUESS]. thrum Keeper: the bells hang this far from the trunk.
+    public const float BellBeat = 1f;              // PROTOTYPE [GUESS]. A ring a beat.
+    public const float AnswerWindow = 0.6f;        // PROTOTYPE [GUESS]. Answer a ring with Thrum within this.
+    public const int BellPatterns = 3;             // thrum Keeper: three patterns answered in a row.
+    public const float ShaftRadius = 4f;           // PROTOTYPE [GUESS]. dawnlight Keeper: the sun shaft's pool.
     public const float EchoWalkSpeed = 1.4f;       // PROTOTYPE [GUESS]. Walking pace.
     public const float EchoFadeSeconds = 1.5f;     // PROTOTYPE [GUESS].
     public const float EchoOnEntryDelay = 1f;      // PROTOTYPE [GUESS]. "on entry": a beat after the player steps in.            // PROTOTYPE [GUESS]. Mantle ledges this far apart.          // PROTOTYPE [GUESS]. Use within this of the lantern or the niche.

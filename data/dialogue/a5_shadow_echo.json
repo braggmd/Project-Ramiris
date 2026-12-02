@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The Echo's line at the tomb win on the Shadow path. He finishes one line, as on the light path, but a different one.
+  "id": "a5_shadow_echo",
+  "draft": true,
+  "start": "line",
+  "nodes": [
+    {
+      "id": "line",
+      "who": "The First King",
+      "line": "He wakes long enough to see your empty hand.",
+      "next": "end"
+    },
+    {
+      "id": "end",
+      "who": "The First King",
+      "line": "Two of you, then. I sealed what the first one called. You'll have to live with what you've called."
+    }
+  ]
+}

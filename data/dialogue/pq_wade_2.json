@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The Name Spared, Middle: Katrina opens the door. She speaks; he doesn't.
+  "id": "pq_wade_2",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Katrina",
+      "line": "You came back with your face on.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Katrina",
+      "line": "Twelve years. I learned to sleep on the left side of the bed. Now look."
+    }
+  ]
+}

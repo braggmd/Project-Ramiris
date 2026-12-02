@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Wade Merrick killed by Cult black after the oath. The soul is pulled toward the prison; the claim becomes a rescue at a Cult site.
+  "id": "fw_wade_taken",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Wade Merrick",
+      "line": "The last thing you see is his helm turning toward the moon, like a man hearing his old name called."
+    }
+  ]
+}

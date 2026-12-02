@@ -1,0 +1,61 @@
+{
+  // [DRAFT - Claude] The Hummer, End, a choice: what Saiya does with the Hummer. Sets companion.saiya.loyal either way.
+  "id": "pq_saiya_3",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "He's crying. He says he only kept the tanks warm. He says he was kind to us.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Saiya",
+      "line": "He was. That's the worst part. What do I do with a kind man who kept me in a tank?",
+      "options": [
+        {
+          "text": "Tell him your name. Then leave.",
+          "goto": "name",
+          "set": [
+            "companion.saiya.loyal",
+            "pq.saiya.name"
+          ],
+          "heart": "good"
+        },
+        {
+          "text": "Make him tell the Guard everything.",
+          "goto": "guard",
+          "set": [
+            "companion.saiya.loyal",
+            "pq.saiya.guard"
+          ]
+        },
+        {
+          "text": "That's yours to decide.",
+          "goto": "hers",
+          "set": [
+            "companion.saiya.loyal",
+            "pq.saiya.hers"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "name",
+      "who": "Saiya",
+      "line": "Saiya. It's Saiya. Remember it properly this time. ...Outside she breathes for a long time. That was cheap. I thought it would cost more."
+    },
+    {
+      "id": "guard",
+      "who": "Saiya",
+      "line": "He'll tell them everything. He's the sort. And I'll never have to wonder if I let him off. Thank you for being the hard one."
+    },
+    {
+      "id": "hers",
+      "who": "Saiya",
+      "line": "She sits down across from him and says nothing for an hour. Then she buys him a cake and leaves. Don't ask me. I don't know either."
+    }
+  ]
+}

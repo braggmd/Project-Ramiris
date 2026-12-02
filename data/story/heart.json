@@ -278,19 +278,6 @@
       "main": true
     },
     {
-      "id": "major.20",
-      "act": 3,
-      "source": "Priest hunt",
-      "choice": "The Vestal's Stand",
-      "options": {
-        "good": "Free her cast-out",
-        "evil": "Use her rolls to purge your rivals",
-        "neither": "Take the rolls and hand them to the Guard (Iron)"
-      },
-      "pair": "hoarfrost",
-      "main": true
-    },
-    {
       "id": "major.21",
       "act": 3,
       "source": "Faction, Guard",
@@ -622,6 +609,12 @@
       },
       "pair": "volt",
       "main": false
+    }
+  ],
+  "archived": [
+    {
+      "id": "major.20",
+      "why": "the Vestal is cut [Oriid via card - 17:07 - 12/02/2026]; a3_stand_krenn archived by the story thread"
     }
   ]
 }

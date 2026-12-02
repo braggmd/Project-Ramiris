@@ -10,13 +10,15 @@
   "where": "verdant_veil",
   "heard": [],
   "start": [],
-  "talk": [],
+  "talk": [
+    "rq_veil_stone"
+  ],
   "steps": [
     {
       "id": "do",
       "goal": "A calcified Kin scout. The Kin want the player to carry the stone home, which is heavy and slow.",
       "done": [
-        "quest.rq_veil_stone.done"
+        "scene:rq_veil_stone"
       ]
     }
   ],

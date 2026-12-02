@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (grove_road, chime). Overheard, never addressed to the player.
+  "id": "amb_grove_road_chime_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Pilgrim",
+      "line": "It's singing. The whole forest.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Warden",
+      "line": "Keep walking. Don't follow the voices."
+    }
+  ]
+}

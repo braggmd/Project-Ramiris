@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] archon_cassius: bark for phase 3 (the move it adds: celestial_mantle).
+  "id": "bs_archon_cassius_celestial_mantle",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Cassius Thorne",
+      "line": "It's waited longer than I have. Let it see you."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] The shallows stilt house gate isn't met yet (property.json worldHomes gate). Points the player at what opens it.
+  "id": "hm_shallows_stilt_house_closed",
+  "draft": true,
+  "start": "say",
+  "nodes": [
+    {
+      "id": "say",
+      "who": "Reefborn net-mender",
+      "line": "The sea folk don't sell to people they don't know. Do something for the village first. The net-menders talk."
+    }
+  ]
+}

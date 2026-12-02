@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Best only: Ramiris took Saiya's shape (ws.ramiris.shape=saiya, romance.saiya). Saiya felt it in stopped time. Plays instead of a5c_saiya_after.
+  "id": "a5c_saiya_after_self",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Saiya",
+      "line": "Somebody wore my face up there. I could feel it from here, like a coat on the wrong hook.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Saiya",
+      "line": "Was she nicer than me? Don't answer. She was. She doesn't have to make a living."
+    }
+  ]
+}

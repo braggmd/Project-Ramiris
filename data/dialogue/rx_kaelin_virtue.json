@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Kaelin Windreed reacts to a major choice on their own pair (thrum: Charity) taken the virtue way.
+  "id": "rx_kaelin_virtue",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Kaelin Windreed",
+      "line": "You gave without keeping a tally. The Shards will remember you for that."
+    }
+  ]
+}

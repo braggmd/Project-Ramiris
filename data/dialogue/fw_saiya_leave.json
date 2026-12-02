@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Saiya leaves the party: a Hollow run, or ws.heart.band evil with their own sin taken twice. Sets companion.saiya.left; clears romance.saiya.
+  "id": "fw_saiya_leave",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "I'm leaving. I know what I'm walking away from, because I've walked away from it before. Don't follow."
+    }
+  ]
+}

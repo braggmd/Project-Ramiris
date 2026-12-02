@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_drowned_mercy: bark for phase 2 (the move it adds: tide_wall).
+  "id": "bs_keeper_drowned_mercy_tide_wall",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The Drowned Mercy",
+      "line": "The sea says no."
+    }
+  ]
+}

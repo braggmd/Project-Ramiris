@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (quarry_village, dusk). Overheard, never addressed to the player.
+  "id": "amb_quarry_village_dusk_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Widow",
+      "line": "Roses need water.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Neighbour",
+      "line": "Everything needs something."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Law bark (guard, watch). One line; the game picks one from the lb_guard_watch_* pool.
+  "id": "lb_guard_watch_1",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "City guard",
+      "line": "Somebody did a job round here last night. Keep your hood down, eyes open."
+    }
+  ]
+}

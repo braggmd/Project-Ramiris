@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Veil step 4 (Cult site): the Veil's Wound. Binders guard a sludge pipe from the Warrenrow digs. Cut the pipe.
+  "id": "rq_veil_4",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Bryn",
+      "line": "That's not a root. Roots don't go clank.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Bryn",
+      "line": "It comes all the way from the city. Somebody's been pouring their bad into our forest."
+    }
+  ]
+}

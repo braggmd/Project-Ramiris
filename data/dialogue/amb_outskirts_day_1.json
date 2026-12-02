@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (outskirts, day). Overheard, never addressed to the player.
+  "id": "amb_outskirts_day_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Settler",
+      "line": "Riders came through at dawn. Windborne. Didn't stop.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Gate guard",
+      "line": "They never stop. Except when they want something."
+    }
+  ]
+}

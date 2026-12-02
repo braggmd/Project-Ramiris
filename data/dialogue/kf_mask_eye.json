@@ -1,0 +1,82 @@
+{
+  // [DRAFT - Claude] Act 4. The player learns from the Reader's ledger or the Shepherd's kill board that Orren's signet ring is one of Cassius's eyes. Major choice 47.
+  "id": "kf_mask_eye",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "The page lists every move the Flame made in twenty years, each one a night early. Beside each line, the same small seal: a signet ring. Orren's grandfather's.",
+      "options": [
+        {
+          "text": "Tell Orren.",
+          "goto": "tell",
+          "set": [
+            "king_finger.mask.told"
+          ],
+          "heart": "good",
+          "major_choice": 47
+        },
+        {
+          "text": "Keep it quiet. Feed the Cult false moves through the ring.",
+          "goto": "use",
+          "set": [
+            "king_finger.mask.ring_used"
+          ],
+          "road": "iron",
+          "major_choice": 47
+        },
+        {
+          "text": "Close the ledger.",
+          "goto": "quiet"
+        }
+      ]
+    },
+    {
+      "id": "tell",
+      "who": "Narration",
+      "line": "You go to the Old Castle with the page.",
+      "next": "tell2"
+    },
+    {
+      "id": "tell2",
+      "who": "Orren Mask",
+      "line": "Twenty years. Every cell I burned was already empty. Every one.",
+      "next": "tell3"
+    },
+    {
+      "id": "tell3",
+      "who": "Orren Mask",
+      "line": "He watched through my own hand. My grandfather's hand before mine. Hold this.",
+      "next": "tell4"
+    },
+    {
+      "id": "tell4",
+      "who": "Narration",
+      "line": "He sets the ring on the anvil and brings the hammer down once. Something under the metal hisses like water on a stove.",
+      "next": "tell5"
+    },
+    {
+      "id": "tell5",
+      "who": "Orren Mask",
+      "line": "I'll be at the gate when you go up. Don't look at me like that. I'll be the one man there they can't see coming."
+    },
+    {
+      "id": "use",
+      "who": "Narration",
+      "line": "You leave the ring on his hand. Tonight Orren will plan a raid on the Ashwharf, and you'll make sure he talks about it near the ring. The raid will be somewhere else.",
+      "next": "use2"
+    },
+    {
+      "id": "use2",
+      "who": "Narration",
+      "line": "He'll never know he was a lure. It may save the Flame. It may also be the last secret he never learns."
+    },
+    {
+      "id": "quiet",
+      "who": "Narration",
+      "line": "You close it. Somebody else will have to tell him, or nobody will."
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  // [DRAFT - Claude] Romance, the spark with Kaelin Windreed. Sets romance.kaelin.spark, which rm_kaelin_commit needs. Never a gate.
+  "id": "rm_kaelin_spark",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Kaelin Windreed",
+      "line": "She hands you a Shard she's never played for anyone. It's a girl laughing in a grove. It's her.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Kaelin Windreed",
+      "line": "That's the only memory I have that's mine. I wanted someone else to have it too.",
+      "options": [
+        {
+          "text": "Stay a while.",
+          "goto": "stay",
+          "set": [
+            "romance.kaelin.spark"
+          ]
+        },
+        {
+          "text": "Goodnight.",
+          "goto": "bye"
+        }
+      ]
+    },
+    {
+      "id": "stay",
+      "who": "Kaelin Windreed",
+      "line": "The fire burns down. Neither of you moves to fix it."
+    },
+    {
+      "id": "bye",
+      "who": "Kaelin Windreed",
+      "line": "Goodnight. Neither of you says it like it's the end of anything."
+    }
+  ]
+}

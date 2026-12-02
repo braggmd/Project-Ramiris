@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] keeper_kings_shadow: bark for phase 3 (the move it adds: last_order).
+  "id": "bs_keeper_kings_shadow_last_order",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "The King's Shadow",
+      "line": "End it. That was the order. End it."
+    }
+  ]
+}

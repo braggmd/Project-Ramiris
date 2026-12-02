@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Damnation. Plays while an evil-run player pulls on the anchor stone of the tether line.
+  "id": "a5_tether_line",
+  "draft": true,
+  "start": "snuff",
+  "nodes": [
+    {
+      "id": "snuff",
+      "who": "The tether line",
+      "line": "Through the window, the tethers part one by one, and the green goes dark a district at a time. You can still let go.",
+      "next": "half"
+    },
+    {
+      "id": "half",
+      "who": "The tether line",
+      "line": "You don't. The seal holds. Behind you, half the city is gone, and so are you."
+    }
+  ]
+}

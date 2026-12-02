@@ -15,7 +15,7 @@
   "steps": [
     {
       "id": "scene",
-      "goal": "Mathilde Saur sells Cult lamps on House credit. A seed for her Act 3 hunt",
+      "goal": "Mathilde Saur sells Cult censers on House credit. A seed for her Act 3 hunt",
       "done": [
         "scene:a1_chandler_lamps"
       ]

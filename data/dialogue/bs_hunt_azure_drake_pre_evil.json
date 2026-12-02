@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_azure_drake: Heart variant, evil band.
+  "id": "bs_hunt_azure_drake_pre_evil",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Azure Drake (narration card)",
+      "line": "It smells the bell on you, and turns."
+    }
+  ]
+}

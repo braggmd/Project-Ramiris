@@ -1,0 +1,40 @@
+{
+  // [DRAFT - Claude] hunt_mender: caught at the end of the chase (withdraws at 25 percent). Kill sets campaign.priest.dead.<id>; let go sets campaign.priest.spared.<id> (Cassius brings spared priests back at the door).
+  "id": "bs_hunt_mender_caught",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Baltasar Ondrák, the Mender",
+      "line": "I only ever wanted them to be well.",
+      "options": [
+        {
+          "text": "End it.",
+          "goto": "kill",
+          "set": [
+            "campaign.priest.dead.mender"
+          ]
+        },
+        {
+          "text": "Go and heal something. Properly, this time.",
+          "goto": "go",
+          "set": [
+            "campaign.priest.spared.mender"
+          ],
+          "heart": "good"
+        }
+      ]
+    },
+    {
+      "id": "kill",
+      "who": "Baltasar Ondrák, the Mender",
+      "line": "He folds his hands. Who will take care of them now?"
+    },
+    {
+      "id": "go",
+      "who": "Baltasar Ondrák, the Mender",
+      "line": "He takes off his apron and lays it over the nearest tank, like a blanket."
+    }
+  ]
+}

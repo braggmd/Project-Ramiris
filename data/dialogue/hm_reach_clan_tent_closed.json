@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] The reach clan tent gate isn't met yet (property.json worldHomes gate). Points the player at what opens it.
+  "id": "hm_reach_clan_tent_closed",
+  "draft": true,
+  "start": "say",
+  "nodes": [
+    {
+      "id": "say",
+      "who": "Clan tent-keeper",
+      "line": "Tents go to people the Clans have ridden beside. You haven't yet. Ride with us."
+    }
+  ]
+}

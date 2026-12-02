@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] hunt_almoner: bark for phase 0 (the move it adds: ledger_call).
+  "id": "bs_hunt_almoner_ledger_call",
+  "draft": true,
+  "start": "l",
+  "nodes": [
+    {
+      "id": "l",
+      "who": "Ysolde Varn, the Almoner",
+      "line": "Your name's in my book. Everyone's name is in my book."
+    }
+  ]
+}

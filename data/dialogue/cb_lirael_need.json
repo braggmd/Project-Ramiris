@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Lirael's Need (Act 3): the Veil's Wound is spreading, and the Verdant Heart shows what Focusing was meant to be.
+  "id": "cb_lirael_need",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lirael Mossvein",
+      "line": "Put your hand on it. The Heart. Don't be afraid, it only beats once a season.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Lirael Mossvein",
+      "line": "Feel that? That's what your power was meant for. Growing. Somebody took it and taught it to burn.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Lirael Mossvein",
+      "line": "The Wound is a pace wider every night. I can't close it alone. I'm asking. I don't ask."
+    }
+  ]
+}

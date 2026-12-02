@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Law bark (guard, honoured). One line; the game picks one from the lb_guard_honoured_* pool.
+  "id": "lb_guard_honoured_1",
+  "draft": true,
+  "start": "b",
+  "nodes": [
+    {
+      "id": "b",
+      "who": "City guard",
+      "line": "Evening. Anything you need, just say."
+    }
+  ]
+}

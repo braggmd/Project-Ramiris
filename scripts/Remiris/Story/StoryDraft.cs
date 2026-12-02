@@ -26,7 +26,6 @@ public static class StoryDraft
         ("ruhl", "Konstantin Ruhl", "the Reader of stolen Grammar", false),
         ("saur", "Mathilde Saur", "the Chandler, who rations the lamps", false),
         ("ondrak", "Baltasar Ondrák", "the Mender of the Warrenrow digs", false),
-        ("krenn", "Ottilie Krenn", "the Vestal of the cloisters", false),
     };
 
     /// <summary>Ids used before v9 M1, mapped to the priest who took over that slot. Old saves keep their progress.</summary>
@@ -48,7 +47,6 @@ public static class StoryDraft
         ["ruhl"] = (Remiris.Shared.Polarity.Electrostatic, Remiris.Shared.Polarity.Resonant),         // stolen clauses
         ["saur"] = (Remiris.Shared.Polarity.Luminous, Remiris.Shared.Polarity.Luminous),              // the lamps answer to her
         ["ondrak"] = (Remiris.Shared.Polarity.Resonant, Remiris.Shared.Polarity.Aqua),                // the digs, then mending his own
-        ["krenn"] = (Remiris.Shared.Polarity.Kinetic, Remiris.Shared.Polarity.Kinetic),               // coldness
         ["cassius"] = (Remiris.Shared.Polarity.Electrostatic, Remiris.Shared.Polarity.Gravitational), // Draw arrives at the fall
     };
 
@@ -98,7 +96,6 @@ public static class StoryDraft
         ["3.priest.ondrak"] = new("Baltasar Ondrák", "Baltasar Ondrák keeps a ward under the Warrenrow digs. He calls what he does there mending. The beds are full."),
         ["3.priest.saur"] = new("Mathilde Saur", "Mathilde Saur keeps the lamp accounts for the Crown terraces. One street goes dark each night, by her hand."),
         ["3.priest.ruhl"] = new("Konstantin Ruhl", "Konstantin Ruhl reads stolen Grammar aloud on the Processional and writes down what answers."),
-        ["3.priest.krenn"] = new("Ottilie Krenn", "Ottilie Krenn decides who among the Cult is clean. Tonight she is reading names by the Veinworks gate."),
         ["3.priest_down"] = new("Priest Down", "Another face on the Cult wall gets a line through it."),
         ["3.priest_withdraws"] = new("Withdrawing", "{name} breaks off and runs for the cells."),
         ["3.priest_spared"] = new("Priest Gone", "You let the priest go. The Archon will find a use for that one."),
@@ -173,7 +170,6 @@ public static class StoryDraft
         ["ruhl"] = ("Ruhl turns a page and reads your own cast back at you.", "Ruhl: \"Cited. Read it again.\""),
         ["saur"] = ("Saur: \"The city cannot afford you.\" Half the lamps go out.", "Saur snuffs the last lamp with her fingers."),
         ["ondrak"] = ("Ondrák: \"Hold still. This will help.\"", "Ondrák opens the ward doors. The beds empty."),
-        ["krenn"] = ("Krenn says nothing. The ring of cultists steps in.", "Krenn: \"Unclean.\""),
         ["merrick"] = ("Merrick raises a fist. The line closes up.", "Merrick tosses his helmet away and comes for you himself."),
         ["cassius"] = ("Cassius: \"It is listening now. Can you feel it?\"", "Cassius bares the scars on his neck. The moon light bends toward him."),
     };

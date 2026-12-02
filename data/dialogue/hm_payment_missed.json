@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] A missed loan payment. Two warnings before the seizure at three (loans.missedPaymentsToSeize).
+  "id": "hm_payment_missed",
+  "draft": true,
+  "start": "say",
+  "nodes": [
+    {
+      "id": "say",
+      "who": "House runner",
+      "line": "A runner is waiting on your step with a folded note. The House is disappointed. The House is still polite. That's one."
+    }
+  ]
+}

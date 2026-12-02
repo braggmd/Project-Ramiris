@@ -187,5 +187,6 @@
     "Flight combat and the ultra embodiment are new systems and need their own spec and prototype.",
     "Bodies celestial_sky and celestial_ground are new enemy kinds the game thread adds with the flight and ultra embodiment prototype; until then tiers 2 and 3 cannot load as fights."
   ],
-  "note_toplevel": "The file itself is a no-fight shell (body none) so the boss loader accepts it; each fighting tier carries its own body and health"
+  "note_toplevel": "The file itself is a no-fight shell (body none) so the boss loader accepts it; each fighting tier carries its own body and health",
+  "rewardMarks": 0
 }

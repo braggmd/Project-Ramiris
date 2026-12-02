@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] The groves warden lodge gate isn't met yet (property.json worldHomes gate). Points the player at what opens it.
+  "id": "hm_groves_warden_lodge_closed",
+  "draft": true,
+  "start": "say",
+  "nodes": [
+    {
+      "id": "say",
+      "who": "Grove quartermaster",
+      "line": "The lodges are for Wardens and friends of Wardens. Walk the grove road with Sorrel a while. Then come back."
+    }
+  ]
+}

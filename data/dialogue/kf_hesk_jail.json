@@ -1,0 +1,34 @@
+{
+  // [DRAFT - Claude] Act 3 or 4. Hesk the jailer speaks only to prisoners; the player hears him only from inside a cell.
+  "id": "kf_hesk_jail",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Hesk",
+      "line": "Prisoner. Eat. The bread's fine. I baked it.",
+      "options": [
+        {
+          "text": "You're the jailer?",
+          "goto": "b"
+        },
+        {
+          "text": "Let me out.",
+          "goto": "c"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Hesk",
+      "line": "Left hand's ring finger. I hold what's put in my hand and I don't let go.",
+      "next": "c"
+    },
+    {
+      "id": "c",
+      "who": "Hesk",
+      "line": "Your sentence ends when it ends. Eat."
+    }
+  ]
+}

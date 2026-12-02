@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The moon door landing, if the player carries the Shadow. Cassius made the first offering (Oriid 17:03): the world's strongest, gathered at one meeting. He thought it was good. He never taunts, begs or bargains.
+  "id": "a5_shadow_cassius",
+  "draft": true,
+  "start": "see",
+  "nodes": [
+    {
+      "id": "see",
+      "who": "Cassius Thorne",
+      "line": "He looks at your hand before he looks at your face.",
+      "next": "say"
+    },
+    {
+      "id": "say",
+      "who": "Cassius Thorne",
+      "line": "You gave it up. I know the feeling. The first time, I thought I was saving everyone.",
+      "next": "mantle"
+    },
+    {
+      "id": "mantle",
+      "who": "Cassius Thorne",
+      "line": "It's looking at you now. It never stops, once it's started. Shall we begin?"
+    }
+  ]
+}

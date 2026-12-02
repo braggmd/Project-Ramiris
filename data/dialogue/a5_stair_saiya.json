@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Claude] Ascension, Saiya climbs. Plays when the player hands her the First King's lamp at the foot of the lit stair.
+  // [DRAFT - Claude] Ascension, Saiya climbs. Plays when the player hands her the First King's light at the foot of the lit stair.
   "id": "a5_stair_saiya",
   "draft": true,
   "start": "take",

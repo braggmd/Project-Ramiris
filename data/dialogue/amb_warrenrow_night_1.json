@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Ambient chatter (warrenrow, night). Overheard, never addressed to the player.
+  "id": "amb_warrenrow_night_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Child",
+      "line": "There's somebody under the street. I heard them.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Mother",
+      "line": "That's the pipes. Go to sleep."
+    }
+  ]
+}
