@@ -66,7 +66,7 @@ public static class StoryDraft
         ["2.2.fail"] = new("The Gate Falls", "The beasts reach the gate and it splits. You fall back to the Spine stair and try again."),
 
         // ---------------------------------------------------------------- Act 3: Open Board
-        ["3.intro"] = new("The Open Board", "The cells are open again. Veyl's ledger names four more priests. Old Guard maps mark seven sealed doors under the city: the King's Trials. Fragments of something older glow in the gutters when you hold the Remiris. Hunt, climb, gather. When you are ready, ring the Citadel bell and the Cult will move."),
+        ["3.intro"] = new("The Open Board", "The cells are open again. Veyl's ledger names four more priests. Old Guard maps mark seven sealed doors under the city: the King's Trials. Fragments of something older glow in the gutters when you hold the Remiris. Take them in any order. When you are ready, ring the Citadel bell and the Cult will move."),
         ["3.board"] = new("The Open Board", "Hunt the priests (red lights), run the King's Trials (gold lights), collect Field Grammar fragments (blue sparks). Ring the Citadel bell to start Act 4."),
         ["3.priest.orrin"] = new("Orrin Hask", "Orrin Hask hears confessions in a Dustveil cistern and sells them to the Archon. He brought guards."),
         ["3.priest.maud"] = new("Maud Callow", "Sister Maud Callow writes the rites that wake Thralls. Her pages are still wet. Her Thralls are already awake."),
@@ -114,7 +114,84 @@ public static class StoryDraft
         ["cassius"] = ("Cassius: \"It is listening now. Can you feel it?\"", "Cassius bares the scars on his neck. The moon light bends toward him."),
     };
 
-    public static Card Get(string key) => Cards.TryGetValue(key, out var c) ? c : new Card(key, "(missing draft text: " + key + ")");
+    // ------------------------------------------------------------------ overrides (edit text without compiling)
+    public const string OverridePath = "res://data/story/overrides.json";
+    public const string UserOverridePath = "user://story_overrides.json";
+    static readonly Dictionary<string, Card> CardOverrides = new();
+    static readonly Dictionary<string, (string, string)> BarkOverrides = new();
+    static bool _overridesLoaded;
+    public static int OverrideCount { get { Ensure(); return CardOverrides.Count + BarkOverrides.Count; } }
+
+    static void Ensure() { if (!_overridesLoaded) LoadOverrides(); }
+
+    /// <summary>Read both override files (the shipped one, then the player's own, which wins). Returns problems in plain words.
+    /// File shape: { "cards": { "1.2.intro": { "title": "...", "body": "..." } }, "barks": { "veyl": ["phase 2", "phase 3"] } }.</summary>
+    public static List<string> LoadOverrides()
+    {
+        _overridesLoaded = true;
+        CardOverrides.Clear(); BarkOverrides.Clear();
+        var errors = new List<string>();
+        foreach (var path in new[] { OverridePath, UserOverridePath })
+        {
+            if (!Godot.FileAccess.FileExists(path)) continue;
+            using var f = Godot.FileAccess.Open(path, Godot.FileAccess.ModeFlags.Read);
+            errors.AddRange(ApplyOverrides(f?.GetAsText() ?? "", path));
+        }
+        return errors;
+    }
+
+    public static List<string> ApplyOverrides(string json, string source)
+    {
+        _overridesLoaded = true;
+        var errors = new List<string>();
+        System.Text.Json.JsonDocument doc;
+        try { doc = System.Text.Json.JsonDocument.Parse(json, new System.Text.Json.JsonDocumentOptions { CommentHandling = System.Text.Json.JsonCommentHandling.Skip, AllowTrailingCommas = true }); }
+        catch (System.Text.Json.JsonException e) { errors.Add($"{source}: not valid JSON ({e.Message})"); return errors; }
+        using (doc)
+        {
+            if (doc.RootElement.TryGetProperty("cards", out var cards) && cards.ValueKind == System.Text.Json.JsonValueKind.Object)
+                foreach (var c in cards.EnumerateObject())
+                {
+                    if (!Cards.ContainsKey(c.Name)) { errors.Add($"{source}: card key \"{c.Name}\" does not exist (see the export for the key list)"); continue; }
+                    var b = Cards[c.Name];
+                    string title = c.Value.TryGetProperty("title", out var t) && t.ValueKind == System.Text.Json.JsonValueKind.String ? t.GetString() : b.Title;
+                    string body = c.Value.TryGetProperty("body", out var bd) && bd.ValueKind == System.Text.Json.JsonValueKind.String ? bd.GetString() : b.Body;
+                    CardOverrides[c.Name] = new Card(title, body);
+                }
+            if (doc.RootElement.TryGetProperty("barks", out var barks) && barks.ValueKind == System.Text.Json.JsonValueKind.Object)
+                foreach (var b in barks.EnumerateObject())
+                {
+                    if (!Barks.ContainsKey(b.Name)) { errors.Add($"{source}: bark key \"{b.Name}\" does not exist"); continue; }
+                    if (b.Value.ValueKind != System.Text.Json.JsonValueKind.Array || b.Value.GetArrayLength() != 2) { errors.Add($"{source}: bark \"{b.Name}\" needs exactly two lines"); continue; }
+                    BarkOverrides[b.Name] = (b.Value[0].GetString() ?? "", b.Value[1].GetString() ?? "");
+                }
+        }
+        return errors;
+    }
+
+    public static void ClearOverrides() { CardOverrides.Clear(); BarkOverrides.Clear(); _overridesLoaded = true; }
+
+    /// <summary>All story text as an override file, ready to edit and save as data/story/overrides.json.</summary>
+    public static string ExportJson()
+    {
+        Ensure();
+        var cards = new SortedDictionary<string, object>(System.StringComparer.Ordinal);
+        foreach (var k in Cards.Keys) { var c = Get(k); cards[k] = new Dictionary<string, string> { ["title"] = c.Title, ["body"] = c.Body }; }
+        var barks = new SortedDictionary<string, object>(System.StringComparer.Ordinal);
+        foreach (var k in Barks.Keys) { var b = Bark(k); barks[k] = new[] { b.Item1, b.Item2 }; }
+        return System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, object> { ["cards"] = cards, ["barks"] = barks },
+            new System.Text.Json.JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+    }
+
+    public static (string, string) Bark(string key) { Ensure(); return BarkOverrides.TryGetValue(key, out var o) ? o : Barks.TryGetValue(key, out var b) ? b : ("", ""); }
+    public static bool HasBark(string key) => Barks.ContainsKey(key);
+
+    public static Card Get(string key)
+    {
+        Ensure();
+        if (CardOverrides.TryGetValue(key, out var o)) return o;
+        return Cards.TryGetValue(key, out var c) ? c : new Card(key, "(missing draft text: " + key + ")");
+    }
     public static bool Has(string key) => Cards.ContainsKey(key);
     public static IEnumerable<string> Keys => Cards.Keys;
 }

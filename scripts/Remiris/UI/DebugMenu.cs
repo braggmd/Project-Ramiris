@@ -169,6 +169,10 @@ public partial class DebugMenu : CanvasLayer
         Row(vb, ("Act 1", () => Remiris.Story.Campaign.Request(_p, "1.1"), "act1"), ("Act 2", () => Remiris.Story.Campaign.Request(_p, "2.1"), "act2"),
             ("Act 3", () => Remiris.Story.Campaign.Request(_p, "3"), "act3"), ("Act 4", () => Remiris.Story.Campaign.Request(_p, "4"), "act4"),
             ("Act 5", () => Remiris.Story.Campaign.Request(_p, "5"), "act5"), ("Skip objective", () => Remiris.Story.Campaign.Instance?.DebugComplete(), "skipobj"));
+        Row(vb, Remiris.Story.Cutscene.Ids().Select(id => ($"Cutscene: {id}", (Action)(() => PlayCutscene(id)), $"cut_{id}")).ToArray());
+        Row(vb, ("Story overlay", () => Remiris.Debugging.DevTools.SetOverlay(GetTree(), !Remiris.Debugging.DevTools.OverlayOn), "storyoverlay"),
+            ("Save screenshot", () => DevShot(), "devshot"), ("Dump state", () => DevDump(), "devdump"), ("Export story text", () => DevExportStory(), "devstory"),
+            ("Check data files", () => DevValidate(), "devvalidate"));
         Row(vb, ("Festival run (F8)", () => StartPrologue(), "prologue"), ("Lunge stun: chance", () => CycleStun(), "stunmode"),
             ("Skip cutscene", () => PrologueDirector.Instance?.SkipIntro(), "skipintro"), ("Hits back to full", () => PrologueDirector.Instance?.DebugSetHits(StealthTuning.ChildMaxHits), "hits3"),
             ("Kill nearest Warden", () => KillNearestWarden(), "killwarden"), ("Noise ring: Auto", () => CycleNoiseRing(), "noisering"),
@@ -262,6 +266,17 @@ public partial class DebugMenu : CanvasLayer
     /// <summary>v5.7 Child mode options: the kid casts (off by default).</summary>
     public void SetKidPowers(bool on) { DebugSettings.KidHasPowers = on; _p?.Post($"Kid has powers: {(on ? "ON" : "off")}"); Refresh(); }
     /// <summary>v5.7 Child mode options: adult parkour for the kid body.</summary>
+    void PlayCutscene(string id)
+    {
+        if (GetTree().CurrentScene?.GetNodeOrNull("Signs") == null) { Remiris.Story.Cutscene.Pending = id; _p?.Post("Loading the Lumen Ring..."); SceneSwitcher.Instance?.Load(SceneSwitcher.PlazaPath); return; }
+        if (IsOpen) Toggle();
+        _ = Remiris.Story.Cutscene.Play(GetTree().CurrentScene, _p, id);
+    }
+    void DevShot() { string path = $"user://dev/shot_{Time.GetDatetimeStringFromSystem().Replace(":", "").Replace("-", "")}.png"; if (IsOpen) Toggle(); Callable.From(async () => { await ToSignal(GetTree().CreateTimer(0.3), SceneTreeTimer.SignalName.Timeout); var e = Remiris.Debugging.DevTools.SaveShot(GetTree(), path); _p?.Post(e == Error.Ok ? "Saved " + ProjectSettings.GlobalizePath(path) : "Screenshot failed: " + e); }).CallDeferred(); }
+    void DevDump() { const string path = "user://dev/state.json"; _p?.Post(Remiris.Debugging.DevTools.WriteState(GetTree(), path) ? "Wrote " + ProjectSettings.GlobalizePath(path) : "State dump failed"); }
+    void DevExportStory() { const string path = "user://story_export.json"; _p?.Post(Remiris.Debugging.DevTools.ExportStory(path) ? "Wrote " + ProjectSettings.GlobalizePath(path) : "Story export failed"); }
+    void DevValidate() { var e = Remiris.Debugging.DevTools.ValidateData(); _p?.Post(e.Count == 0 ? "Data files OK" : $"{e.Count} problem(s): {e[0]}"); foreach (var x in e) GD.PrintErr("[data] " + x); }
+
     public void SetKidParkour(bool on) { DebugSettings.KidAdultParkour = on; _p?.ApplyKidParkour(); _p?.Post($"Kid adult parkour: {(on ? "ON" : "off")}"); Refresh(); }
 
     /// <summary>v5.4 lore test: kill the Warden nearest the player (its chained Hulk breaks the leash and rampages).</summary>

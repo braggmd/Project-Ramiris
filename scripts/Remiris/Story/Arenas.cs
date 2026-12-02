@@ -14,6 +14,8 @@ public partial class Arena : Node3D
     public string Kind = "";
     public Vector3 Spawn;           // player feet on arrival
     public Vector3 Center;
+    /// <summary>Trial courses: every platform top in order, for the reach check (TrialReach).</summary>
+    public readonly System.Collections.Generic.List<TrialReach.Step> Steps = new();
     public Vector3 Goal;            // gate to defend / boss spot / core
     public Vector3 EnemyGate;       // where waves come from
     public readonly List<Vector3> Points = new();   // extra spots (cover, perches, adds)
@@ -237,6 +239,7 @@ public partial class Arena : Node3D
         float gap = Mathf.Min(2.2f + i * 0.15f, 3.1f);
         var pos = new Vector3(0, B, 0);
         Box(pos - new Vector3(0, 0.5f, 0), new Vector3(6, 1, 6), stone, "Start");
+        Steps.Add(new TrialReach.Step("Start", pos, new Vector2(6, 6), false));
         Spawn = pos + new Vector3(0, 0.05f, 1.5f);
         float z = -3f;
         float y = B;
@@ -248,6 +251,7 @@ public partial class Arena : Node3D
             float x = side * (k % 2 == 0 ? 2.5f : -2.5f) * (i >= 3 ? 1f : 0.4f);
             var c = new Vector3(x, y, z);
             Box(c - new Vector3(0, 0.5f, 0), new Vector3(3, 1, 3), stone, "Hop");
+            Steps.Add(new TrialReach.Step("Hop" + (k + 1), c, new Vector2(3, 3), false));
             Points.Add(c + new Vector3(0, 1.2f, 0));
             z -= 1.5f;
         }
@@ -259,11 +263,14 @@ public partial class Arena : Node3D
         Points.Add(new Vector3(wx * 0.5f, y + 1.6f, z - 4f));
         z -= 8f;
         Box(new Vector3(0, y - 0.5f, z - 1.5f), new Vector3(5, 1, 3), stone, "Landing");
+        Steps.Add(new TrialReach.Step("Landing", new Vector3(0, y, z - 1.5f), new Vector2(5, 3), true));
         z -= 3f;
         // a mantle up to the crown
         Box(new Vector3(0, y + 0.6f, z - 1.5f), new Vector3(4, 1.2f, 3), stone, "Ledge");
+        Steps.Add(new TrialReach.Step("Ledge", new Vector3(0, y + 1.2f, z - 1.5f), new Vector2(4, 3), false));
         y += 1.2f; z -= 3f;
         Box(new Vector3(0, y + 0.6f, z - 2f), new Vector3(5, 1.2f, 4), gold, "Crown");
+        Steps.Add(new TrialReach.Step("Crown", new Vector3(0, y + 1.2f, z - 2f), new Vector2(5, 4), false));
         y += 1.2f;
         Goal = new Vector3(0, y, z - 2f);
         Points.Add(Goal + new Vector3(0, 1.2f, 0));

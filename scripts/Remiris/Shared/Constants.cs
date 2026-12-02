@@ -832,4 +832,15 @@ public static class Constants
     public const float UpgradeStamina = 25f;            // PROTOTYPE [GUESS]. Max stamina per Long Breath rank.
     public const float UpgradeDamage = 0.12f;           // PROTOTYPE [GUESS]. Weapon damage per Keen Edge rank.
     public const float UpgradeArmor = 0.1f;             // PROTOTYPE [GUESS]. Damage taken cut per Iron Skin rank.
+    // Cutscenes and dev tools (v9 M0)
+    public const float CutsceneSkipHold = 0.6f;         // PROTOTYPE [GUESS] s. Hold Jump this long to skip a cutscene.
+    public const float CutsceneMaxShotSeconds = 20f;    // PROTOTYPE [GUESS] s. Longest single shot a cutscene file may ask for.
+    public const float CutsceneMaxSeconds = 90f;        // PROTOTYPE [GUESS] s. Longest whole cutscene ("short to medium").
+    public const int CutsceneMaxRow = 24;               // PROTOTYPE [GUESS]. Most bodies one actor row may place.
+    public const float CutsceneAnswerAt = 0.6f;         // PROTOTYPE [GUESS]. Fraction of a shot after which the crowd's answer shows.
+    public const float DevShotAfterSeconds = 3f;        // PROTOTYPE [GUESS] s. Default wait before --shot saves its picture.
+    public const float DevDumpAfterSeconds = 2f;        // PROTOTYPE [GUESS] s. Default wait before --dump-state writes its file.
+    public const float DevBotStepSeconds = 0.4f;        // PROTOTYPE [GUESS] s. How often --campaign-bot finishes the current objective.
+    public const float TrialReachMargin = 0.85f;        // PROTOTYPE [GUESS]. A trial gap must fit inside this fraction of the modelled jump.
+    public const float TrialMaxStepUp = 1.6f;           // PROTOTYPE [GUESS] m. Tallest rise between two trial platforms (apex ~2.3 m, mantle reach ~1.6 m).
 }

@@ -63,6 +63,7 @@ public partial class SceneSwitcher : Node
         }
         PlaythroughSeed.Boot();
         Remiris.Debugging.SessionLog.Boot();
+        Remiris.Debugging.DevTools.Boot(GetTree());
     }
 
     public override void _ExitTree()
@@ -78,6 +79,7 @@ public partial class SceneSwitcher : Node
         if (Input.IsActionJustPressed(InputActions.AiDebugView)) Remiris.AI.AiDebugOverlay.Toggle();
         DisplayPreview.Tick((float)delta);
         Remiris.Debugging.SessionLog.Tick((float)delta);
+        Remiris.Debugging.DevTools.Tick(GetTree(), (float)delta);
         if (!DisplayPreview.Active) GameOptions.FollowMonitor();
         InputDevice.Tick((float)delta);
         if (_menuBoot)

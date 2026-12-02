@@ -6,6 +6,11 @@
 - v6 checks only: add `-- --v6-only`. To run one tag: `-- --tag input|combat|skills|saves|debug|hud|powers`. These write `tests/last_v6_results.txt`.
 - Scenarios: `godot --headless --path . --fixed-fps 60 res://debug/ScenarioRunner.tscn [-- --scenario <id> | --tag <t>]`. They write `tests/last_scenario_results.txt`.
 
+## One command before you hand over
+- `bash scripts/dev/check.sh` builds, checks formatting and data files, and runs the tags for the files you changed. Its last line is `RESULT: PASS|FAIL ...`. `check.sh full` adds the whole suite.
+- See the game without playing it: `scripts/dev/state.sh` (state as JSON, headless) and `scripts/dev/shot.sh` (a picture).
+- Guides: `docs/dev/AI_GUIDE.md` (agents), `docs/dev/HUMAN_GUIDE.md` (people), `docs/dev/CUTSCENES.md`, `docs/dev/STATE_DUMP.md`.
+
 ## Rules
 - Mark every new tuning number `// PROTOTYPE` in `scripts/Remiris/Shared/Constants.cs`.
 - Keep pad bindings in `scripts/Remiris/Core/PadMap.cs` and keyboard bindings in `project.godot` / `InputActions.cs`.
@@ -13,3 +18,5 @@
 - Use the `Dbg` API (`scripts/Remiris/Debug/Dbg.cs`) for test setup. Don't poke private state.
 - A new scenario is a JSON file in `debug/scenarios/` and needs no code.
 - In player-facing text, write "sync", not "combo".
+- Story words live in `scripts/Remiris/Story/StoryDraft.cs` (tagged `[DRAFT - Claude]`) or `data/story/overrides.json`. Cutscenes are `data/cutscenes/*.json`. Don't put story strings in gameplay code.
+- Work on a `claude/<feature>` branch. Don't push to `main` or `cursor/*`.

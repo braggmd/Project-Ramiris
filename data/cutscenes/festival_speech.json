@@ -1,0 +1,34 @@
+{
+  // [DRAFT - Claude] Festival cult speech. Oriid asked for the feel of a leader addressing a horde while the hero only overhears.
+  // Answers from Oriid (12/02/2026): the five other priests stay offstage; cultists and Thralls both answer; the child sees it
+  // from hiding at kid height. Words are Luna's to rewrite. Staging is Oriid's.
+  // Positions are metres from the plaza centre: [x, y up, z]. Yaw is degrees. The Equinox Dais top is at y 1.5.
+  "id": "festival_speech",
+  "title": "The Archon speaks",
+  "draft": true,
+  "anchor": "plaza_center",
+  "actors": [
+    { "id": "cassius", "kind": "robed", "label": "", "pos": [0, 1.5, 4.6], "yaw": 180, "height": 1.92, "shirt": "#3A1418", "pants": "#1E0C0E", "hair": "#C8C8C8" },
+    { "id": "wade", "kind": "human", "pos": [2.6, 0.05, 8.6], "yaw": 180, "height": 1.88, "shirt": "#2A2A30", "pants": "#1C1C20", "hair": "#111111" },
+    { "id": "rank_left", "kind": "robed", "pos": [-13, 0.05, 6], "yaw": 250, "count": 8, "step": [0, 0, 1.6] },
+    { "id": "rank_right", "kind": "robed", "pos": [13, 0.05, 6], "yaw": 110, "count": 8, "step": [0, 0, 1.6] },
+    { "id": "rank_back_l", "kind": "robed", "pos": [-15, 0.05, 7], "yaw": 250, "count": 7, "step": [0, 0, 1.6] },
+    { "id": "rank_back_r", "kind": "robed", "pos": [15, 0.05, 7], "yaw": 110, "count": 7, "step": [0, 0, 1.6] },
+    { "id": "thralls_l", "kind": "thrall", "pos": [-5.5, 0.05, 11.5], "yaw": 200, "count": 5, "step": [-1.7, 0, 0.8] },
+    { "id": "thralls_r", "kind": "thrall", "pos": [5.5, 0.05, 11.5], "yaw": 160, "count": 5, "step": [1.7, 0, 0.8] }
+  ],
+  "shots": [
+    { "seconds": 5.0, "fov": 50, "from": [1.6, 0.9, 27], "to": [1.2, 0.9, 25], "look": [0, 3.2, 0] },
+    { "seconds": 3.5, "fov": 42, "from": [6, 1.0, 16], "to": [5.4, 1.0, 15], "look_actor": "wade" },
+    { "seconds": 6.0, "fov": 38, "from": [-2.2, 0.9, 20], "to": [-1.6, 0.9, 17.5], "look_actor": "cassius",
+      "who": "Cassius", "line": "The city lights its lamps tonight and calls it a festival.", "answer": "The ranks: \"Kept.\"" },
+    { "seconds": 6.5, "fov": 38, "from": [-1.6, 0.9, 17.5], "to": [-1.0, 0.9, 15.5], "look_actor": "cassius",
+      "who": "Cassius", "line": "Every wick in this plaza burns because someone was told to keep quiet about what it costs.", "answer": "The ranks: \"Kept.\"" },
+    { "seconds": 4.5, "fov": 46, "from": [-11, 1.0, 16], "to": [-9.5, 1.0, 14.5], "look": [8, 0.8, 13],
+      "who": "Cassius", "line": "You have kept quiet long enough.", "answer": "A low sound rises from the grates." },
+    { "seconds": 4.0, "fov": 34, "from": [-1.0, 0.9, 15.5], "to": [-0.8, 0.9, 14.5], "look_actor": "cassius",
+      "who": "Cassius", "line": "Open the grates." },
+    { "seconds": 4.5, "fov": 55, "from": [1.2, 0.9, 24], "to": [1.8, 0.9, 27], "look": [0, 4.0, 0],
+      "who": "Cassius", "line": "Let it hear us.", "sound": "lockdown_horn" }
+  ]
+}

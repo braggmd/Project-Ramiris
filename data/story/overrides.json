@@ -1,0 +1,10 @@
+{
+  // Story text overrides. Anything here replaces the [DRAFT - Claude] text in scripts/Remiris/Story/StoryDraft.cs
+  // without a rebuild. Get every key and the current text with:  godot --headless --path . -- --export-story=story_export.json
+  // (or F2 > "Export story text"). Check your edits with:  bash scripts/dev/check.sh data
+  //
+  // "cards": { "1.2.intro": { "title": "Threads of Power", "body": "Your words here." } },
+  // "barks": { "veyl": ["phase 2 line", "phase 3 line"] }
+  "cards": {},
+  "barks": {}
+}

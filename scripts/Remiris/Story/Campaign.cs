@@ -850,7 +850,7 @@ public partial class Campaign : Node3D
             Remiris.Audio.AudioHooks.Play("boss_phase");
             Remiris.Feedback.Hitstop.Trigger(GetTree(), 0.18f);
             _kid?.Cam?.AddTrauma(0.5f);
-            if (StoryDraft.Barks.TryGetValue(b.Key, out var bark)) { Ui.Subtitle(want == 1 ? bark.Item1 : bark.Item2); }
+            if (StoryDraft.HasBark(b.Key)) { var bark = StoryDraft.Bark(b.Key); Ui.Subtitle(want == 1 ? bark.Item1 : bark.Item2); }
             var at = b.Enemy.GlobalPosition;
             string add = b.Key is "warden" or "veyl" or "maud" ? "thrall" : b.Key == "merrick" ? "beast" : "cultist";
             for (int i = 0; i < want; i++) Spawn(add, at + new Vector3(i * 2.5f - 1.25f, 0f, 3f));
