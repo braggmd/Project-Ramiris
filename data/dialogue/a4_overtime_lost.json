@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Overtime lost [Oriid via card - 17:20 - 12/02/2026]: a district pays. The cargo gets through, and the district at the route's end starts the District Price dark. Sets ws.overtime_lost.
+  "id": "a4_overtime_lost",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Rhen Windmane",
+      "line": "They got through. I watched their wagons go in under the gate and I couldn't do a thing about it.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Rhen Windmane",
+      "line": "Whatever they were carrying, it's in the city now. Look at the lights down there. One district's already gone dark."
+    }
+  ]
+}

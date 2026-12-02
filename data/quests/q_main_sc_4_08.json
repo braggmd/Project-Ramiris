@@ -9,13 +9,15 @@
   ],
   "heard": [],
   "start": [],
-  "talk": [],
+  "talk": [
+    "a4c_seal_break"
+  ],
   "steps": [
     {
       "id": "scene",
       "goal": "The second pass opens in the cleared labyrinths: King's Trials, and personal steps that open the Ascension forks",
       "done": [
-        "quest.main_sc_4_08.done"
+        "scene:a4c_seal_break"
       ]
     }
   ],

@@ -1,0 +1,463 @@
+{
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "draft": true,
+ "about": "Found documents (books, journals, letters, notes, plaques). Each is picked up once, shown in full, then kept in the codex under Documents by group. need = flags required before it can spawn. Loading lore lines are drawn at random with front_end.json tips, about one lore line in three.",
+ "source": "Claude/scripts/documents.py (story thread)",
+ "groups": {
+  "colony": "The colony",
+  "war": "The Descent and the First War",
+  "eras": "The eras",
+  "labyrinths": "The labyrinths",
+  "regions": "The regions",
+  "city": "The city"
+ },
+ "documents": [
+  {
+   "id": "doc.colony.1",
+   "group": "colony",
+   "kind": "plaque",
+   "title": "Founding plaque, Ship Yard Three",
+   "author": "The Colony Board",
+   "found": "Act 2, the Veinworks, half buried in a dock wall",
+   "text": "Here the first engines woke the ground. Here the air was made fit to breathe. Here, in the forty-first year, the last colonist stopped needing a mask. Whatever you build on this, build it carefully. It was hard to make."
+  },
+  {
+   "id": "doc.colony.2",
+   "group": "colony",
+   "kind": "manual",
+   "title": "Field engine, operator's card",
+   "author": "Unknown",
+   "found": "Act 2, Endless Reach, inside a rusted housing in the grass",
+   "text": "Do not run the engine past its rated depth. The world under the world is thinner than it looks. If the needle trembles with the engine off, stop all work and call the Board. If the Board does not answer, stop anyway."
+  },
+  {
+   "id": "doc.colony.3",
+   "group": "colony",
+   "kind": "letter",
+   "title": "A letter home",
+   "author": "Ada, a surveyor",
+   "found": "Act 2, the Shattered Crowns, in a tin under a cairn",
+   "text": "Mum. They gave us a whole mountain range to map and we named it after the crowns in your old stories. The snow here is cleaner than anything on the ship. Tomas wants to stay forever. I think I do too. Tell Dad the soil took."
+  },
+  {
+   "id": "doc.colony.4",
+   "group": "colony",
+   "kind": "notice",
+   "title": "Council notice 1,104",
+   "author": "The World Council",
+   "found": "Act 3, Inkward closed stacks",
+   "text": "From the new year all provinces will share one clock, one coin and one law. Reality engines are licensed to council members and their appointed works only. Any engine run outside a licence will be seized. The Council thanks every province for its trust."
+  },
+  {
+   "id": "doc.colony.5",
+   "group": "colony",
+   "kind": "journal",
+   "title": "Engineer's log, deep works",
+   "author": "Ivo Penn",
+   "found": "Act 3, the Veils of the Azure Expanse, in a sealed case on a wreck",
+   "text": "Day 88. Councillor Thorne's people want the engines run at twice their rating for the Jubilee lights. I told them what the needle does. They said the needle has been trembling for years and nothing has happened. Day 91. Something is happening. I can hear it in my teeth."
+  },
+  {
+   "id": "doc.colony.6",
+   "group": "colony",
+   "kind": "advert",
+   "title": "Jubilee programme",
+   "author": "The World Council",
+   "found": "Act 3, the Aetherium Observatory, pressed in a book",
+   "text": "The Summit of the Strong! For the first time, every great house and every champion of every province, together under one roof. Speeches, feasts, the sky lit by engine-light from coast to coast. Admission by invitation. Watch from anywhere."
+  },
+  {
+   "id": "doc.colony.7",
+   "group": "colony",
+   "kind": "letter",
+   "title": "Regrets",
+   "author": "The governor of the Low March",
+   "found": "Act 4, the First King's tomb approach, among his papers",
+   "text": "To the Council, with regret. The Low March cannot send anyone to the Summit. The harvest is late, the river is high, and I would sooner stand in my own fields than in your hall. Send my good wishes to Councillor Thorne. Tell him his invitations are very fine paper.",
+   "need": [
+    "labyrinth.dawnlight.walk"
+   ]
+  },
+  {
+   "id": "doc.colony.8",
+   "group": "colony",
+   "kind": "note",
+   "title": "Scrap in a child's hand",
+   "author": "Unknown",
+   "found": "Act 2, the Outskirts, inside a broken toy",
+   "text": "the sky is doing a thing. mama says dont look. i looked. it looked back."
+  },
+  {
+   "id": "doc.war.1",
+   "group": "war",
+   "kind": "journal",
+   "title": "Last page, a soldier's book",
+   "author": "Unknown",
+   "found": "Act 2, near the edge storm, beside a white-stone figure",
+   "text": "We fight the dead from the hall. They wear the faces of the best of us. Councillor Thorne walked out of the hall alone. Some say he was the only one it let go. Some say it kept him. I don't know which is worse."
+  },
+  {
+   "id": "doc.war.2",
+   "group": "war",
+   "kind": "order",
+   "title": "Field order, the Low March",
+   "author": "The governor of the Low March",
+   "found": "Act 3, the Whispering Groves, nailed to a shrine",
+   "text": "To all who can still walk: come to the river. Bring the old, the young, the frightened. We have bread and we have a wall. We are not a council. We are only people who stayed home. That will have to be enough."
+  },
+  {
+   "id": "doc.war.3",
+   "group": "war",
+   "kind": "letter",
+   "title": "To my wife, if I don't come back",
+   "author": "A Low March soldier",
+   "found": "Act 3, the Pyre labyrinth's King's Trial",
+   "text": "He isn't a king. He's a farmer who reads too much. But when he speaks, people stop running, and I've never seen that before. If he asks me to go up the mountain with him, I'll go. Kiss the girls."
+  },
+  {
+   "id": "doc.war.4",
+   "group": "war",
+   "kind": "tablet",
+   "title": "Stone tablet, broken",
+   "author": "The First King",
+   "found": "Act 4, the Dawnlight labyrinth",
+   "text": "I could not kill it. I could not even hurt it. So I will close the door it came through, and lock it, and give my own soul for the lock. Whoever finds this: the lock is unfinished. I ran out of words."
+  },
+  {
+   "id": "doc.war.5",
+   "group": "war",
+   "kind": "note",
+   "title": "Ration card",
+   "author": "The Low March",
+   "found": "Act 2, Warrenrow, used as a bookmark",
+   "text": "One loaf a day, one blanket a winter, one vote at the river meeting. Keep this card. If you lose it, come anyway."
+  },
+  {
+   "id": "doc.eras.1",
+   "group": "eras",
+   "kind": "journal",
+   "title": "Bell-founder's book, Era of Wrath",
+   "author": "A bell-founder of the first city",
+   "found": "Act 3, the Old Castle archive (Brother Wren)",
+   "text": "A grey man paid in gold for a small bell and asked me to hang it in the river meeting-house. It rang by itself at night when nobody was in the room. I asked him why. He said it was listening for the right voice. I sold my forge and moved to the hills."
+  },
+  {
+   "id": "doc.eras.2",
+   "group": "eras",
+   "kind": "ledger",
+   "title": "Relief order ledger, Era of Ash",
+   "author": "The Order of the Open Bowl",
+   "found": "Act 3, the Almoner's hall, behind the ovens",
+   "text": "Bread given: forty thousand loaves. Names taken: forty thousand. The stamp is the sheaf. The Master says every name we take is a name we save. The stamp is warm in my hand, always. I have stopped mentioning it."
+  },
+  {
+   "id": "doc.eras.3",
+   "group": "eras",
+   "kind": "letter",
+   "title": "A courtier's letter, Era of Lust",
+   "author": "Lady Imre of the Solari",
+   "found": "Act 3, the Crown Terraces, in a House library",
+   "text": "He gave me a silver hairpin at the Equinox dance. Since I wear it, I find I tell him everything. Things I have never told my husband. I do not think I want to. I take it out at night and I dream of a hall with the doors shut."
+  },
+  {
+   "id": "doc.eras.4",
+   "group": "eras",
+   "kind": "note",
+   "title": "Margin note, Era of Gluttony",
+   "author": "Unknown",
+   "found": "Act 3, Inkward, in a book of Field Grammar with pages cut out",
+   "text": "The reading glass on the copy desk makes every clause easier to read and harder to keep. Three pages have gone missing since it was given to us. The giver was very kind. He asked after our work in great detail."
+  },
+  {
+   "id": "doc.eras.5",
+   "group": "eras",
+   "kind": "letter",
+   "title": "A nurse's letter, Era of Sloth",
+   "author": "A palace nurse",
+   "found": "Act 3, the Old Castle, in the old nursery",
+   "text": "The new cradle came from a man in grey, a gift for the prince. The child sleeps all day in it. So do the guards who sit beside it. So, sometimes, do I. The prince grew into a King who slept through his own reign, and I still have the cradle."
+  },
+  {
+   "id": "doc.eras.6",
+   "group": "eras",
+   "kind": "report",
+   "title": "Flame report, Era of Greed",
+   "author": "Orren Mask",
+   "found": "Act 4, the Old Castle (after the ring is broken or used)",
+   "text": "Raids in twenty years: one hundred and six. Priests caught: none. Conclusion: they are warned. Source of the warning: unknown. I have searched every member of the Flame. I have never searched myself.",
+   "need": [
+    "king_finger.mask.told|king_finger.mask.ring_used"
+   ]
+  },
+  {
+   "id": "doc.eras.7",
+   "group": "eras",
+   "kind": "book",
+   "title": "On the naming of eras",
+   "author": "Brother Callum Wren",
+   "found": "Act 3, the Old Castle archive",
+   "text": "We name each reign for its sin, which is unkind but honest. Wrath, for the war. Pride, for the First King's own failure at the end. Envy, which the people called Ash. Lust. Gluttony. Sloth. The present reign has no name. Everyone already knows it."
+  },
+  {
+   "id": "doc.labyrinths.1",
+   "group": "labyrinths",
+   "kind": "note",
+   "title": "Under the cellar stair",
+   "author": "The First King",
+   "found": "Pyre, the first room",
+   "text": "The first fire I made was for my children, on the river bank, the night the sky opened. If you are reading this you are cold too. Good. Cold people listen."
+  },
+  {
+   "id": "doc.labyrinths.2",
+   "group": "labyrinths",
+   "kind": "note",
+   "title": "A frozen letter",
+   "author": "The Third King (draft builder)",
+   "found": "Hoarfrost, behind the ice in the third room",
+   "text": "I built this out of the worst winter of my life and made it beautiful, which is what I always did with bad things. You will think the cold is the enemy here. It is the only thing holding the floor up."
+  },
+  {
+   "id": "doc.labyrinths.3",
+   "group": "labyrinths",
+   "kind": "note",
+   "title": "Wire in a jar",
+   "author": "The Fifth King (draft builder)",
+   "found": "Volt, the generator hall",
+   "text": "Everything here moves because something else was moved first. Push the right thing and the whole hall wakes. Push the wrong one and it wakes anyway. It just wakes angry."
+  },
+  {
+   "id": "doc.labyrinths.4",
+   "group": "labyrinths",
+   "kind": "note",
+   "title": "Wet ink",
+   "author": "The Second King (draft builder)",
+   "found": "Aqua, the drowned gallery",
+   "text": "I was the King of the hungry. I never learned to swim. I built this so that someone stronger than me would have to learn for both of us."
+  },
+  {
+   "id": "doc.labyrinths.5",
+   "group": "labyrinths",
+   "kind": "note",
+   "title": "Tuning card",
+   "author": "The Sixth King (draft builder)",
+   "found": "Thrum, the bell grove",
+   "text": "Every tree here has a note. Most of them are lonely. Play a tree its own note and it will tell you where the others are."
+  },
+  {
+   "id": "doc.labyrinths.6",
+   "group": "labyrinths",
+   "kind": "note",
+   "title": "A note that falls upward",
+   "author": "The First King",
+   "found": "Draw, in the Rabbit Folk mountains",
+   "text": "The Rabbit Folk asked me to make them whole. I made them a promise instead. I built this place so that nobody would find it unless they had kept one.",
+   "need": [
+    "rf.state=open"
+   ]
+  },
+  {
+   "id": "doc.labyrinths.7",
+   "group": "labyrinths",
+   "kind": "note",
+   "title": "The last page",
+   "author": "The First King",
+   "found": "Dawnlight, the Open Hand",
+   "text": "I am leaving the light here. I couldn't carry it up the stair with everything else I was carrying. Whoever takes it, take it in an open hand. A closed one breaks it."
+  },
+  {
+   "id": "doc.regions.1",
+   "group": "regions",
+   "kind": "log",
+   "title": "Observatory log",
+   "author": "An Aetherium astronomer",
+   "found": "The Verdant Crowns, the Aetherium Observatory",
+   "text": "The second moon has drifted again. Point three of a degree this year. My predecessor's notes say point one. Hers say nothing; she refused to look at it. I am beginning to understand her."
+  },
+  {
+   "id": "doc.regions.2",
+   "group": "regions",
+   "kind": "journal",
+   "title": "A quarryman's diary",
+   "author": "Mattis Glen",
+   "found": "The Verdant Crowns, the quarry village",
+   "text": "Counted the smokes on the ridge again. Six this week. Somebody is burning something up there every night, and it isn't wood. My wife says leave it. I've never been good at leaving things."
+  },
+  {
+   "id": "doc.regions.3",
+   "group": "regions",
+   "kind": "note",
+   "title": "Warrenkin chalk",
+   "author": "A Warrenkin listener",
+   "found": "The Frostshatter Peaks, on a cave wall",
+   "text": "WE HEAR YOU ON THE STAIR. WALK SOFTER AND WE WILL OPEN. WALK LOUDER AND WE WILL NOT."
+  },
+  {
+   "id": "doc.regions.4",
+   "group": "regions",
+   "kind": "journal",
+   "title": "Cutter's almanac",
+   "author": "The cutters' hamlet",
+   "found": "The Frostshatter Peaks, the headman's house",
+   "text": "Good ice is clear right through. Bad ice is white in the middle. The ice from the high lake has been black in the middle these three winters, and nobody will cut it for any money."
+  },
+  {
+   "id": "doc.regions.5",
+   "group": "regions",
+   "kind": "song",
+   "title": "The riders' verse",
+   "author": "The Windborne",
+   "found": "The Endless Reach, sung at a camp (written down by a city clerk)",
+   "text": "Ride before the thunder, ride behind the herd, ride where the grass is golden and nobody's said a word. And if the sky comes walking, tall as the edge of the world, turn your horse for home, my love, and keep your banners furled."
+  },
+  {
+   "id": "doc.regions.6",
+   "group": "regions",
+   "kind": "notice",
+   "title": "Caravan warning",
+   "author": "The Herds' Highway post",
+   "found": "The Endless Reach, on a waystone",
+   "text": "Thunderstep season. Off the road when your hair stands up. Pack Hunters follow storms; do not light fires after one has passed. The Clans are friendly if you are polite and unfriendly if you are anything else."
+  },
+  {
+   "id": "doc.regions.7",
+   "group": "regions",
+   "kind": "book",
+   "title": "Grove Warden's primer",
+   "author": "The Grove Wardens",
+   "found": "The Whispering Groves, the Whispering Shrine",
+   "text": "Lesson one: the trees ring. Lesson two: they ring back. Lesson three: if a voice in the chimes calls you by name, do not answer it. Keep walking. It is not the tree."
+  },
+  {
+   "id": "doc.regions.8",
+   "group": "regions",
+   "kind": "note",
+   "title": "Kin bark-letter",
+   "author": "A Verdant Kin scout",
+   "found": "The Verdant Veil, carved into bark",
+   "text": "Path moved in the night. Ironroot is two hours further than yesterday. The trees are restless. Something walks the floor at twilight that is not Kin and not beast."
+  },
+  {
+   "id": "doc.regions.9",
+   "group": "regions",
+   "kind": "journal",
+   "title": "A healer's notes",
+   "author": "A Verdant Kin healer",
+   "found": "The Verdant Veil, the canopy village",
+   "text": "The coughing sickness is quieter. I have learned not to say so aloud. Every time I say it out loud it comes back worse, as if something is listening for good news."
+  },
+  {
+   "id": "doc.regions.10",
+   "group": "regions",
+   "kind": "log",
+   "title": "Ship's log, last entry",
+   "author": "The captain of the Reefborn Mary",
+   "found": "The Azure Expanse, the Abyssal Graveyard",
+   "text": "Sounded the depth by the old fleet. No bottom. The line came up white to the knot. The crew wants home. So do I. We are turning, if the sea will let us."
+  },
+  {
+   "id": "doc.regions.11",
+   "group": "regions",
+   "kind": "note",
+   "title": "Diver's slate",
+   "author": "A Reefborn diver",
+   "found": "The Azure Expanse, the Shallows",
+   "text": "Koi count down again. Legion count up. The bell under the water rang twice this month. My grandmother says it rings for the old fleet. My grandmother says a lot of things."
+  },
+  {
+   "id": "doc.regions.12",
+   "group": "regions",
+   "kind": "report",
+   "title": "Edge survey",
+   "author": "A Guard surveyor",
+   "found": "The Outskirts, at the edge storm's foot",
+   "text": "The storm does not move. It does not end. Glass dust on everything within a mile. Three volunteers walked in on ropes. The ropes came back. We are not sending a fourth."
+  },
+  {
+   "id": "doc.city.1",
+   "group": "city",
+   "kind": "pamphlet",
+   "title": "A Festival pamphlet",
+   "author": "The Festival Committee",
+   "found": "The Lumen Ring, Prologue (on a stall)",
+   "text": "Equinox in the Ring! Music at dusk, the King's herald at moonrise, sweets for every child. Please keep clear of the Dais. Please keep clear of the grates. Please enjoy yourselves responsibly."
+  },
+  {
+   "id": "doc.city.2",
+   "group": "city",
+   "kind": "poster",
+   "title": "Wanted",
+   "author": "The King's Guard",
+   "found": "Any district notice board, Act 1 onward",
+   "text": "Information wanted on persons in grey seen near the grates. Reward from the Citadel. The King's Guard thanks every honest citizen. Dishonest citizens should also come forward. The reward is the same."
+  },
+  {
+   "id": "doc.city.3",
+   "group": "city",
+   "kind": "letter",
+   "title": "An unsent letter",
+   "author": "Tamsin Horne",
+   "found": "Act 1, the names stair, inside the herald's horn",
+   "text": "Pip, if you're reading this, you've been snooping in my horn again. Fine. I'm proud of you. Don't let it go to your head. You still can't run in a straight line."
+  },
+  {
+   "id": "doc.city.4",
+   "group": "city",
+   "kind": "book",
+   "title": "Lucendra: a visitor's guide",
+   "author": "Inkward Press",
+   "found": "Act 1, Inkward, a bookstall",
+   "text": "Lucendra is nine hundred years old and has never been conquered, burned or flooded. Visitors are reminded that this is because of the King, and that the King's Guard would very much like it to stay that way."
+  },
+  {
+   "id": "doc.city.5",
+   "group": "city",
+   "kind": "note",
+   "title": "A child's list",
+   "author": "Unknown",
+   "found": "Act 1, Warrenrow, under a bed in the relief hall",
+   "text": "things i miss: mum. the stall. sweets. the Festival before. the moon before it looked at me."
+  },
+  {
+   "id": "doc.city.6",
+   "group": "city",
+   "kind": "ledger",
+   "title": "Council minutes, sealed",
+   "author": "The Council Hall",
+   "found": "Act 3, the Council Hall archive",
+   "text": "Item: the King. The Council notes that the King has not been seen in eleven years. The Council notes that the Guard reports the King well. The Council notes that it would prefer not to note anything further."
+  }
+ ],
+ "loadingLore": [
+  "Lucendra is nine hundred years old. The Lumen pillar is older.",
+  "The colonists made this world's air with engines. Then they made too much noise.",
+  "Every great house of the old world sent its strongest to the Summit. Only one man walked out.",
+  "The First King began as the governor of a farming province who stayed home from the Summit.",
+  "The seal on the second moon was paid for with a soul. Its last page was never written.",
+  "Outside the walls, the dead turn to white stone. Inside, they stay people.",
+  "The Rabbit Folk say they chose their shape. Ask them what it cost.",
+  "The Windborne move camp at noon, because noon says so.",
+  "Wardens of the Chime Groves never answer a voice that calls their name.",
+  "The Verdant Veil's trees move at night. The Kin read the bark to find the path again.",
+  "Reefborn divers say the bell under the sea rings for the old fleet.",
+  "The edge storm doesn't move, and nobody has ever come back out of it.",
+  "Seven labyrinths, one for each power. Every King built a world behind a door.",
+  "Each era is named for its sin. This one has no name yet. Everyone knows it anyway.",
+  "The King's guard is two hands of five fingers. Most people only ever see one hand.",
+  "The Cult has been crushed in every reign, and in every reign it came back.",
+  "Grey robes, quiet prayers. The Cult's prayers are about waiting.",
+  "Powers bend what already exists: heat, cold, current, water, sound, weight and light.",
+  "Thralls aren't alive. Cut one and no light comes out.",
+  "The Observatory has watched the second moon drift for three hundred years.",
+  "The Aetherium astronomers don't look at the second moon for long.",
+  "Field Grammar is the language the seal is written in.",
+  "Somewhere in the Frostshatter Peaks, the Warrenkin are listening to your footsteps.",
+  "The Herds' Highway is safe in good weather. The Endless Reach has very little good weather.",
+  "No King's child has ever been crowned. The temple's trial doesn't explain itself.",
+  "The Council Hall runs the city. The Old Castle keeps its own counsel.",
+  "Some old things in the city are listening. Their owners don't know.",
+  "The Low March sent its regrets to the Summit. That is why there is a city at all.",
+  "Every name on the names stair was somebody's whole world.",
+  "The Festival has been held every Equinox for nine hundred years."
+ ]
+}

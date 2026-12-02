@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "status": "DRAFT",
   "source": "Claude/systems/Boss_data_spec_v1_OPTION.md",
   "id": "keeper_linesman",
@@ -53,5 +53,144 @@
       "effect": "heal_ward"
     }
   ],
-  "rewardMarks": 250
+  "rewardMarks": 250,
+  "fight": {
+    "rules": "Phases follow the ward, never a health bar (Bosses and Keepers v1). Every big move has a sight tell, a sound tell and a pause; white glow = unblockable. A clean parry breaks any ward; the blade wears any ward down. During a re-form wait the boss repositions or summons, never takes a free hit.",
+    "damageScale": "player health points vs a 100-point adult; DifficultyRows.FoeDamageMult applies on top (Easier x0.7 adult, NG+ steps)",
+    "reformChoice": "built rule: the re-formed ward is one the last breaking power cannot answer and, if the player holds another answer, one their favourite power cannot answer either. 'wardIf' rows below are the authored picks the rule should land on; when the player lacks the answer the rule picks again",
+    "arena": {
+      "scene": "volt_keeper",
+      "shape": "a switch yard 30 m across: 8 circuit nodes on posts, rails between them, two shallow water channels",
+      "size": 30
+    },
+    "hooks": [
+      {
+        "id": "node",
+        "count": 8,
+        "does": "while 4 or more nodes are live his ward re-forms 3 s faster and his strikes chain along the rails"
+      },
+      {
+        "id": "water_channel",
+        "count": 2,
+        "does": "wet floor carries his line_whip 4 m further; freezing it (Hoarfrost) stops that"
+      }
+    ],
+    "moves": [
+      {
+        "id": "line_whip",
+        "name": "Line whip",
+        "kind": "ranged",
+        "windup": 0.6,
+        "active": 0.3,
+        "recover": 0.7,
+        "damage": 14,
+        "range": 9,
+        "tell": {
+          "sight": "a cable lifts off the floor",
+          "sound": "a rising whine"
+        },
+        "defend": "parry or jump the cable",
+        "fromStage": 0,
+        "does": "A lashing live cable",
+        "cooldown": 3
+      },
+      {
+        "id": "arc_jump",
+        "name": "Arc jump",
+        "kind": "teleport",
+        "windup": 0.4,
+        "active": 0.2,
+        "recover": 0.5,
+        "damage": 18,
+        "range": 20,
+        "tell": {
+          "sight": "two nodes spark together",
+          "sound": "crack"
+        },
+        "defend": "watch which node sparks: he lands there",
+        "fromStage": 1,
+        "does": "He jumps node to node and strikes on landing",
+        "cooldown": 6
+      },
+      {
+        "id": "switch_flip",
+        "name": "Switch flip",
+        "kind": "arena",
+        "windup": 1.0,
+        "active": 0.5,
+        "recover": 0.5,
+        "damage": 0,
+        "range": 30,
+        "tell": {
+          "sight": "he reaches for a post",
+          "sound": "a heavy clunk"
+        },
+        "defend": "break the node he's mending (any hit) before the flip finishes",
+        "fromStage": 2,
+        "does": "Re-lights up to 3 broken nodes",
+        "cooldown": 10
+      },
+      {
+        "id": "ring_surge",
+        "name": "Ring surge",
+        "kind": "area",
+        "windup": 1.6,
+        "active": 1.0,
+        "recover": 1.0,
+        "damage": 26,
+        "range": 30,
+        "tell": {
+          "sight": "every live node glows white",
+          "sound": "the whine stops"
+        },
+        "defend": "stand on dry ground away from rails, or break a node in your path",
+        "fromStage": 3,
+        "does": "Every live node arcs to its neighbours; damage only along the rails",
+        "cooldown": 14,
+        "unblockable": true
+      }
+    ],
+    "phases": [
+      {
+        "stage": 0,
+        "trigger": "start",
+        "ward": "Aqua",
+        "addMove": "line_whip",
+        "bark": "bs_keeper_linesman_line_whip"
+      },
+      {
+        "stage": 1,
+        "trigger": "ward_break_1",
+        "ward": "reform_rule",
+        "addMove": "arc_jump",
+        "wardIf": {
+          "afterVolt": "Thermal",
+          "afterHoarfrost": "Kinetic"
+        }
+      },
+      {
+        "stage": 2,
+        "trigger": "ward_break_2",
+        "ward": "reform_rule",
+        "addMove": "switch_flip"
+      },
+      {
+        "stage": 3,
+        "trigger": "ward_break_3",
+        "ward": "none",
+        "addMove": "ring_surge",
+        "note": "ward gone after the third break: skill phase"
+      }
+    ],
+    "ai": {
+      "preferredRange": [
+        5,
+        12
+      ],
+      "aggression": 0.5,
+      "attackTokens": 1,
+      "duringReform": "mends nodes"
+    }
+  },
+  "fightSource": "Boss fights v1 (systems thread 12/02): Claude/systems/Boss_fights_v1_OPTION.md. Story beats: Labyrinth interiors, Boss encounter scripts, Final boss Celestial. All DRAFT"
 }

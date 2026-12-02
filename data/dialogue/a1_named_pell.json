@@ -7,13 +7,13 @@
     {
       "id": "name",
       "who": "Esen Pell",
-      "line": "Look. A dungeon on the old maps, west of the walls. Taxed for nine hundred years. Never once visited.",
+      "line": "Look. A dungeon on the old maps, outside the walls. Taxed for nine hundred years. Never once visited.",
       "next": "known"
     },
     {
       "id": "known",
       "who": "Esen Pell",
-      "line": "West, past the last farm. You'll know it by the cold.",
+      "line": "West, up in the hills past the Old Castle. You'll know it by the cold.",
       "options": [
         {
           "text": "I'll go.",

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "status": "DRAFT",
   "source": "Claude/systems/Boss_data_spec_v1_OPTION.md",
   "id": "keeper_bellwright",
@@ -53,5 +53,139 @@
       "effect": "rhythm_pattern"
     }
   ],
-  "rewardMarks": 400
+  "rewardMarks": 400,
+  "fight": {
+    "rules": "Phases follow the ward, never a health bar (Bosses and Keepers v1). Every big move has a sight tell, a sound tell and a pause; white glow = unblockable. A clean parry breaks any ward; the blade wears any ward down. During a re-form wait the boss repositions or summons, never takes a free hit.",
+    "damageScale": "player health points vs a 100-point adult; DifficultyRows.FoeDamageMult applies on top (Easier x0.7 adult, NG+ steps)",
+    "reformChoice": "built rule: the re-formed ward is one the last breaking power cannot answer and, if the player holds another answer, one their favourite power cannot answer either. 'wardIf' rows below are the authored picks the rule should land on; when the player lacks the answer the rule picks again",
+    "arena": {
+      "scene": "thrum_keeper",
+      "shape": "the Ironroot clearing, 24 m: the tree in the middle, 4 great bells hung in its roots",
+      "size": 24
+    },
+    "rhythm": {
+      "bpm": 72,
+      "beatWindow": 0.18,
+      "rule": "A strike landed on the beat (the bell ring, also the visual beat ring when that option is on) counts as a power answer to whatever ward he wears; off-beat strikes only wear it. The music layer carries the tells (audio doc)",
+      "assist": "visual beat ring (AccessOptions.VisualBeatRing) and a wider 0.3 s window after 2 deaths"
+    },
+    "hooks": [
+      {
+        "id": "bell",
+        "count": 4,
+        "does": "striking a bell with Thrum on the beat rings it and stuns him 1 s; all four rung in one bar opens a 4 s stagger"
+      }
+    ],
+    "moves": [
+      {
+        "id": "toll",
+        "name": "Toll",
+        "kind": "area",
+        "windup": 0.83,
+        "active": 0.2,
+        "recover": 0.8,
+        "damage": 12,
+        "range": 6,
+        "tell": {
+          "sight": "a root lifts its bell",
+          "sound": "one bell on the beat"
+        },
+        "defend": "dodge on the off-beat",
+        "fromStage": 0,
+        "does": "A ring of sound on every second beat",
+        "cooldown": 1.66
+      },
+      {
+        "id": "double_toll",
+        "name": "Double toll",
+        "kind": "area",
+        "windup": 0.83,
+        "active": 0.6,
+        "recover": 0.8,
+        "damage": 16,
+        "range": 9,
+        "tell": {
+          "sight": "two roots lift",
+          "sound": "two bells, a half-beat apart"
+        },
+        "defend": "dodge twice, on each bell",
+        "fromStage": 1,
+        "does": "",
+        "cooldown": 3.3
+      },
+      {
+        "id": "rattle_wave",
+        "name": "Rattle wave",
+        "kind": "wave",
+        "windup": 1.66,
+        "active": 1.0,
+        "recover": 1.0,
+        "damage": 18,
+        "range": 24,
+        "tell": {
+          "sight": "every leaf turns silver",
+          "sound": "rising rattle for two beats"
+        },
+        "defend": "jump on the downbeat",
+        "fromStage": 2,
+        "does": "A ground wave across the clearing",
+        "cooldown": 6.6
+      },
+      {
+        "id": "silence",
+        "name": "Silence",
+        "kind": "debuff",
+        "windup": 1.66,
+        "active": 4.0,
+        "recover": 0.8,
+        "damage": 0,
+        "range": 24,
+        "tell": {
+          "sight": "the bells stop swinging",
+          "sound": "every sound cuts out"
+        },
+        "defend": "keep the beat yourself: the beat ring keeps pulsing if on; strikes still count on the beat",
+        "fromStage": 3,
+        "does": "4 s with no music or tells; Humility test",
+        "cooldown": 13.3
+      }
+    ],
+    "phases": [
+      {
+        "stage": 0,
+        "trigger": "start",
+        "ward": "Kinetic",
+        "addMove": "toll",
+        "note": "ward changes on the beat: every 8 bars the ward shifts one step along the reform rule even without a break"
+      },
+      {
+        "stage": 1,
+        "trigger": "ward_break_1",
+        "ward": "reform_rule",
+        "addMove": "double_toll",
+        "wardIf": {
+          "afterThrum": "Thermal",
+          "afterPyre": "Electrostatic"
+        }
+      },
+      {
+        "stage": 2,
+        "trigger": "ward_break_2",
+        "ward": "reform_rule",
+        "addMove": "rattle_wave"
+      },
+      {
+        "stage": 3,
+        "trigger": "ward_break_3",
+        "ward": "none",
+        "addMove": "silence"
+      }
+    ],
+    "ai": {
+      "stationary": true,
+      "attackTokens": 1,
+      "duringReform": "rings a bell that heals 5%"
+    }
+  },
+  "fightSource": "Boss fights v1 (systems thread 12/02): Claude/systems/Boss_fights_v1_OPTION.md. Story beats: Labyrinth interiors, Boss encounter scripts, Final boss Celestial. All DRAFT"
 }

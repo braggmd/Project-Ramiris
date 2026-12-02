@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Claude] Origin night, Loving family. Sets the run goal: find the parents.
+  // [DRAFT - Claude] FINAL DRAFT. Origin night, Loving family. Sets the run goal: find the parents.
   "id": "pro_origin_family",
   "draft": true,
   "start": "door",
@@ -7,10 +7,10 @@
     {
       "id": "door",
       "who": "{speaker}",
-      "line": "Back before the horn. Both lamps lit when you come in.",
+      "line": "Coat. Yes, the coat, it's cold on the Ring after dark. Back before the horn.",
       "options": [
         {
-          "text": "I'll be back before the horn.",
+          "text": "Before the horn. Promise.",
           "goto": "go",
           "set": [
             "origin.goal_parents"
@@ -21,7 +21,7 @@
           }
         },
         {
-          "text": "Can I stay for the fireworks?",
+          "text": "Can't I stay for the fireworks?",
           "goto": "plead"
         }
       ]
@@ -29,13 +29,13 @@
     {
       "id": "plead",
       "who": "{speaker}",
-      "line": "If you can see them from the Ring, you can see them from our step. Go on, and mind the stalls.",
+      "line": "The fireworks go up over the whole city. You'll see them from our step, with something warm in your hands. Go on.",
       "next": "go"
     },
     {
       "id": "go",
       "who": "{speaker}",
-      "line": "Here. One coin. A sweet, nothing with a hook in it."
+      "line": "One coin. Buy something sweet and come straight home. We'll leave the door on the latch."
     }
   ]
 }

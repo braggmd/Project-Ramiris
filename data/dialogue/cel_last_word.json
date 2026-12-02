@@ -1,0 +1,42 @@
+{
+  // [DRAFT - Claude] Total Power payoff, after Ramiris's line (a5_ramiris_*), on ending.best_ready (Field Grammar 100%). The player writes the word the First King ran out of; Ramiris speaks it into the seal and the Celestial ends for good (Oriid card 16:38).
+  "id": "cel_last_word",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "In the frozen air between you and it, a line of Field Grammar hangs unfinished: the First King's seal, nine hundred years short of one word.",
+      "options": [
+        {
+          "text": "Write the last word.",
+          "goto": "b",
+          "need": [
+            "ending.best_ready"
+          ],
+          "set": [
+            "celestial.last_word"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "You know it. You've been learning it the whole way here, one page at a time. It's a very small word.",
+      "next": "c"
+    },
+    {
+      "id": "c",
+      "who": "Narration",
+      "line": "Ramiris takes it from your hand the way you'd take a coin from a child, gently. Then it says it to the thing in front of you.",
+      "next": "d"
+    },
+    {
+      "id": "d",
+      "who": "Narration",
+      "line": "It doesn't scream. It just stops everywhere at once, the way a song stops. Then time comes back, and it's raining."
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "status": "DRAFT",
   "source": "Claude/systems/Boss_data_spec_v1_OPTION.md",
   "id": "keeper_drowned_mercy",
@@ -50,5 +50,147 @@
     "id": "cleanse_sores",
     "count": 5
   },
-  "rewardMarks": 300
+  "rewardMarks": 300,
+  "fight": {
+    "rules": "Phases follow the ward, never a health bar (Bosses and Keepers v1). Every big move has a sight tell, a sound tell and a pause; white glow = unblockable. A clean parry breaks any ward; the blade wears any ward down. During a re-form wait the boss repositions or summons, never takes a free hit.",
+    "damageScale": "player health points vs a 100-point adult; DifficultyRows.FoeDamageMult applies on top (Easier x0.7 adult, NG+ steps)",
+    "reformChoice": "built rule: the re-formed ward is one the last breaking power cannot answer and, if the player holds another answer, one their favourite power cannot answer either. 'wardIf' rows below are the authored picks the rule should land on; when the player lacks the answer the rule picks again",
+    "arena": {
+      "scene": "aqua_keeper",
+      "shape": "a flooded basin hall 26 m across, 5 poisoned basins round the edge, ankle-deep water",
+      "size": 26
+    },
+    "twoWays": {
+      "fight": "defeat her: sets labyrinth.aqua.keeper",
+      "cleanse": "cleanse all 5 basins (Aqua, 4 s held each) while dodging: she rests; sets labyrinth.aqua.keeper and labyrinth.aqua.keeper_rested; Kindness +2",
+      "mixed": "every cleansed basin removes her sore_burst and lowers her health by 10%"
+    },
+    "hooks": [
+      {
+        "id": "basin",
+        "count": 5,
+        "does": "black sludge source; cleansing one (Aqua held 4 s) clears its ring of sludge and calms her for 6 s"
+      }
+    ],
+    "moves": [
+      {
+        "id": "undertow",
+        "name": "Undertow",
+        "kind": "pull",
+        "windup": 0.9,
+        "active": 1.5,
+        "recover": 0.8,
+        "damage": 8,
+        "range": 10,
+        "tell": {
+          "sight": "the water runs toward her",
+          "sound": "a gulp"
+        },
+        "defend": "move against it or stand on a basin rim",
+        "fromStage": 0,
+        "does": "Pulls the player 4 m; she follows with a slow arm sweep",
+        "cooldown": 5
+      },
+      {
+        "id": "sore_burst",
+        "name": "Sore burst",
+        "kind": "area",
+        "windup": 1.1,
+        "active": 0.4,
+        "recover": 0.9,
+        "damage": 16,
+        "range": 5,
+        "tell": {
+          "sight": "a black blister swells on her side",
+          "sound": "wet pop"
+        },
+        "defend": "back off; Aqua cleanses the blister before it bursts",
+        "fromStage": 1,
+        "does": "Leaves a sludge pool 6 s (slow)",
+        "answer": [
+          "aqua"
+        ],
+        "cooldown": 7
+      },
+      {
+        "id": "tide_wall",
+        "name": "Tide wall",
+        "kind": "wave",
+        "windup": 1.4,
+        "active": 1.5,
+        "recover": 1.0,
+        "damage": 20,
+        "range": 26,
+        "tell": {
+          "sight": "she rises and the water draws back",
+          "sound": "a roar building"
+        },
+        "defend": "jump the low part of the wave (marked by foam)",
+        "fromStage": 2,
+        "does": "A wave crosses the hall",
+        "cooldown": 11
+      },
+      {
+        "id": "drown_hold",
+        "name": "Drown hold",
+        "kind": "grab",
+        "windup": 1.0,
+        "active": 2.5,
+        "recover": 1.2,
+        "damage": 24,
+        "range": 3,
+        "tell": {
+          "sight": "her hands sink below the surface",
+          "sound": "silence"
+        },
+        "defend": "dodge sideways; if caught, mash out (hold-only option)",
+        "fromStage": 3,
+        "does": "A grab that holds under water; never kills, leaves the player at 1 health at worst",
+        "cooldown": 12
+      }
+    ],
+    "phases": [
+      {
+        "stage": 0,
+        "trigger": "start",
+        "ward": "Thermal",
+        "addMove": "undertow"
+      },
+      {
+        "stage": 1,
+        "trigger": "ward_break_1",
+        "ward": "reform_rule",
+        "addMove": "sore_burst",
+        "wardIf": {
+          "afterAqua": "Kinetic",
+          "afterHoarfrost": "Aqua"
+        },
+        "note": "re-forms gently: 2 s slower than the built wait"
+      },
+      {
+        "stage": 2,
+        "trigger": "ward_break_2",
+        "ward": "reform_rule",
+        "addMove": "tide_wall"
+      },
+      {
+        "stage": 3,
+        "trigger": "ward_break_3",
+        "ward": "none",
+        "addMove": "drown_hold"
+      }
+    ],
+    "ai": {
+      "preferredRange": [
+        2,
+        8
+      ],
+      "aggression": 0.35,
+      "attackTokens": 1,
+      "duringReform": "turns toward the nearest uncleansed basin and drinks"
+    },
+    "reformSecondsAdd": 2
+  },
+  "fightSource": "Boss fights v1 (systems thread 12/02): Claude/systems/Boss_fights_v1_OPTION.md. Story beats: Labyrinth interiors, Boss encounter scripts, Final boss Celestial. All DRAFT",
+  "reformSeconds": 9
 }

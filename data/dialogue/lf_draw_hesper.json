@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Draw, the burrow mouth. Hesper walks the player to the edge of the Warren, and no further.
+  "id": "lf_draw_hesper",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Hesper",
+      "line": "Down there, down is a suggestion. Walk the way the walls pull you, and keep your ears open. Yours are very small, so open them wide.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Hesper",
+      "line": "I'll wait here. Somebody should, when someone goes down."
+    }
+  ]
+}

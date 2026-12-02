@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Claude] sc_5_05. The actor is CHILD because a seventh life can end as a child (Oriid 16:38); swap to the player's body. No New Game+ follows.
+  // [DRAFT - Claude] sc_5_05. FINAL DRAFT. The actor is CHILD because a seventh life can end as a child (Oriid 16:38); swap to the player's body. No New Game+ follows.
   "id": "cs_end_final_king",
   "title": "The Final King",
   "draft": true,
@@ -34,7 +34,7 @@
         6,
         20
       ],
-      "line": "Seven sockets burning in seven colours you carried here from seven lives."
+      "line": "Seven sockets burning in seven colours, carried here from seven lives."
     },
     {
       "seconds": 5,
@@ -49,7 +49,18 @@
         40,
         200
       ],
-      "line": "It doesn't fight long. It has lost to you six times."
+      "line": "It doesn't fight long. It has lost to you six times, and it remembers every one."
+    },
+    {
+      "seconds": 4,
+      "fov": 50,
+      "from": [
+        0,
+        1.4,
+        -4
+      ],
+      "look_actor": "player",
+      "line": "You're small this time. You were always going to finish it small."
     },
     {
       "seconds": 6,
@@ -64,7 +75,7 @@
         30,
         120
       ],
-      "line": "The second moon comes apart like a lantern shell and burns up white."
+      "line": "The second moon comes apart like an eggshell, without a sound, and the pieces burn up white before they fall."
     },
     {
       "seconds": 6,
@@ -79,7 +90,22 @@
         10,
         140
       ],
-      "line": "Through the glass, the black planet greys at the edges of the green. Then the grey softens."
+      "line": "Through the glass, the black world greys at the edges of the green. Then the grey softens, and the green keeps going."
+    },
+    {
+      "seconds": 5,
+      "fov": 80,
+      "from": [
+        0,
+        40,
+        -80
+      ],
+      "look": [
+        0,
+        0,
+        300
+      ],
+      "line": "Out past the Reach, the edge storm thins to mist, and lifts."
     },
     {
       "seconds": 4,
@@ -90,7 +116,7 @@
         -3
       ],
       "look_actor": "player",
-      "line": "Tomorrow will be the next morning."
+      "line": "Tomorrow will be the next morning. Only the next one, and then the one after."
     }
   ]
 }

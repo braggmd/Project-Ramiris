@@ -10,7 +10,7 @@
       "line": "New lamps for the lower Ring. Cheaper oil, longer wicks. The city can't afford to waste light.",
       "options": [
         {
-          "text": "That flame is the wrong color.",
+          "text": "That flame is the wrong colour.",
           "goto": "wrong",
           "need": [
             "labyrinth.pyre.cleared"

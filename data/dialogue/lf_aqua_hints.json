@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Echo hints, first pass. The young Second King.
+  "id": "lf_aqua_hints",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Echo",
+      "line": "Room 2: the King kneels by a crab with a cracked shell and holds water over it until it mends. The pool it was guarding drains.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Echo",
+      "line": "Room 4: he lies back in the current and lets it carry him through the coral, where walking would have cut him to pieces.",
+      "next": "l3"
+    },
+    {
+      "id": "l3",
+      "who": "Echo",
+      "line": "Room 6: a small hurt figure with long ears sits by the last door. He looks at it, and keeps walking."
+    }
+  ]
+}

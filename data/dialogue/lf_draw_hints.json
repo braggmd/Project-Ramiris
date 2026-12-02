@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Echo hints, first pass. The First King, younger, coming down the mountain in winter.
+  "id": "lf_draw_hints",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Echo",
+      "line": "Room 2: a tall man stands sideways on a wall as if it were a floor, and waits until the room agrees with him.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Echo",
+      "line": "Room 4: he stops in total dark and listens. Somewhere ahead water drips. He walks towards it with his eyes shut.",
+      "next": "l3"
+    },
+    {
+      "id": "l3",
+      "who": "Echo",
+      "line": "Room 6: he kneels at a low door he could have broken. It opens for him because he knelt."
+    }
+  ]
+}

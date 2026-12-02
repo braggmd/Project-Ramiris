@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Tier 2: the player takes a heavy hit. Two variants, never twice in a row, at most once a minute.
+  "id": "cel_t2_caught",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "The Celestial (chorus)",
+      "line": "Still... moving.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "The Celestial (chorus)",
+      "line": "...Again."
+    }
+  ]
+}

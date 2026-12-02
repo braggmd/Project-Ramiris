@@ -1,0 +1,37 @@
+{
+  // [DRAFT - Claude] Act 5, memory room 1. When Cassius falls, the prison plays his memories. The Summit hall, nine hundred years ago, the day the strongest people of the world gathered.
+  "id": "a5m_summit_hall",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "The grey hall fills with colour. Banners. Glass. Hundreds of people in fine clothes laugh and shake hands. This is a memory, and it isn't yours.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Councillor",
+      "line": "Thorne! You've outdone yourself. Every great house, every province. Well, nearly every one.",
+      "next": "c"
+    },
+    {
+      "id": "c",
+      "who": "Young Cassius",
+      "line": "The Low March sent its regrets. Some governor, too busy with his harvest.",
+      "next": "d"
+    },
+    {
+      "id": "d",
+      "who": "Councillor",
+      "line": "His loss. Today we stop it. Whatever's out there listening, it'll hear one voice from us, for once.",
+      "next": "e"
+    },
+    {
+      "id": "e",
+      "who": "Young Cassius",
+      "line": "One voice. Yes. That's all it wants."
+    }
+  ]
+}

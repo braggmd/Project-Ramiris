@@ -1,0 +1,57 @@
+{
+  // [DRAFT - Claude] Act 5. The walled island castle. The Flame opens the way to the ring tower.
+  "id": "a5m_island",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Dame Ysra Vale",
+      "line": "Every Head of the Flame is shown this tower on the night she's sworn in. We're told it's a bell tower that never got its bell.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Dame Ysra Vale",
+      "line": "None of us believed it. None of us ever went up, either. We were told only one person ever needs to.",
+      "options": [
+        {
+          "text": "Who told you that?",
+          "goto": "c"
+        },
+        {
+          "text": "Open it.",
+          "goto": "d",
+          "set": [
+            "moon.gate_opened"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "who": "Dame Ysra Vale",
+      "line": "The First King, in a letter Wren keeps under the third shelf. Open it, he wrote, when the moon splits. Not before.",
+      "next": "d0"
+    },
+    {
+      "id": "d0",
+      "who": "Dame Ysra Vale",
+      "line": "Well. It's split.",
+      "options": [
+        {
+          "text": "Open it.",
+          "goto": "d",
+          "set": [
+            "moon.gate_opened"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "who": "Dame Ysra Vale",
+      "line": "Then go. We'll hold the stairs behind you. Whoever's left of us."
+    }
+  ]
+}

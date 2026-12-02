@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The Drowned Mercy. Sick, and hurting.
+  "id": "lf_aqua_keeper_arrive",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "The warm pool is still. Then the water lifts, and keeps lifting. Black runs from five sores along a vast pale side.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Narration",
+      "line": "It doesn't roar. It makes a small sound, like a dog that's been kicked."
+    }
+  ]
+}

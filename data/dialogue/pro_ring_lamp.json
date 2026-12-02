@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Claude] Equinox in the Ring. A lamp-tender lets the child light a wick. The first Pyre echo, years early.
+  // [DRAFT - Claude] FINAL DRAFT. Equinox in the Ring. A lamp-tender lets the child light a wick. The first fire the player makes, and the first Pyre echo.
   "id": "pro_ring_lamp",
   "draft": true,
   "start": "wick",
@@ -7,7 +7,7 @@
     {
       "id": "wick",
       "who": "Lamp-tender",
-      "line": "Steady hands? Go on, that one. Just the one.",
+      "line": "Steady hands? Here. That one, at the end. Just the one, mind.",
       "options": [
         {
           "text": "Light it.",
@@ -25,12 +25,12 @@
     {
       "id": "lit",
       "who": "Lamp-tender",
-      "line": "There. Now it's partly yours. Come back when you're grown and light the rest."
+      "line": "There. That one's yours now, every Equinox. Come back when you're grown and light the whole row."
     },
     {
       "id": "no",
       "who": "Lamp-tender",
-      "line": "Next year, then. The lamps will wait."
+      "line": "Fair enough. Fire's not for everyone. It'll keep."
     }
   ]
 }

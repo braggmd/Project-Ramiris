@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Draw, the bottom. The Last Listener, before lab_draw_listener. No fight.
+  "id": "lf_draw_listener_arrive",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "There is no Keeper at the bottom of the Deep Warren. There's a very old woman in a chair, with her ears laid back, and a second chair across from her.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Narration",
+      "line": "She has heard you coming since the burrow mouth. She points at the empty chair."
+    }
+  ]
+}

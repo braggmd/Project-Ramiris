@@ -6,7 +6,7 @@
   "nodes": [
     {
       "id": "open",
-      "who": "Warrenrow neighbor",
+      "who": "Warrenrow neighbour",
       "line": "There. Hear it? Scratching.",
       "options": [
         {
@@ -17,7 +17,7 @@
     },
     {
       "id": "r1",
-      "who": "Warrenrow neighbor",
+      "who": "Warrenrow neighbour",
       "line": "It stops when you stop."
     }
   ]

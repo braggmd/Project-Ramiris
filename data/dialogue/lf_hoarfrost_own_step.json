@@ -1,0 +1,47 @@
+{
+  // [DRAFT - Claude] The sin-side room: the Promise Bridge. The player's own step (Chastity or Lust). Sets labyrinth.hoarfrost.own_step.
+  "id": "lf_hoarfrost_own_step",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "A one-person bridge of ice, and across it, someone you held onto without keeping faith with them. They're waiting for you to come and get them.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "The bridge melts if you let go of them on the way back.",
+      "options": [
+        {
+          "text": "Carry them back across, in step, and let them go at the other side.",
+          "goto": "v",
+          "set": [
+            "labyrinth.hoarfrost.own_step=virtue"
+          ],
+          "heart": "good"
+        },
+        {
+          "text": "Freeze them on the bridge so they can never leave.",
+          "goto": "s",
+          "set": [
+            "labyrinth.hoarfrost.own_step=sin"
+          ],
+          "heart": "evil"
+        }
+      ]
+    },
+    {
+      "id": "v",
+      "who": "Narration",
+      "line": "You set them down on solid ice and step back. They walk away on their own. That was the point."
+    },
+    {
+      "id": "s",
+      "who": "Narration",
+      "line": "They stay exactly where you put them, forever. The room lets you go. It isn't pleased with you."
+    }
+  ]
+}

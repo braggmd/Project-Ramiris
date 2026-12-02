@@ -1,0 +1,52 @@
+{
+  // [DRAFT - Claude] Act 3. Ysra takes the book. The Test is passed.
+  "id": "vf_test_passed",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Dame Ysra Vale",
+      "line": "You came back. Most do, actually. It's the coming back with it that's rare.",
+      "options": [
+        {
+          "text": "Hand her the book.",
+          "goto": "d",
+          "need": [
+            "veiled_flame.book=whole"
+          ],
+          "set": [
+            "veiled_flame.test_passed"
+          ]
+        },
+        {
+          "text": "Hand her the book, pages missing.",
+          "goto": "b",
+          "need": [
+            "veiled_flame.book=torn"
+          ],
+          "set": [
+            "veiled_flame.test_passed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Dame Ysra Vale",
+      "line": "Pages missing. You read it, then.",
+      "next": "c"
+    },
+    {
+      "id": "c",
+      "who": "Dame Ysra Vale",
+      "line": "I'd have done the same at your age. Don't tell Orren. He'd want the soup families too, just to be sure.",
+      "next": "d"
+    },
+    {
+      "id": "d",
+      "who": "Dame Ysra Vale",
+      "line": "The Flame doesn't swear people in. We just stop locking the door. Welcome."
+    }
+  ]
+}

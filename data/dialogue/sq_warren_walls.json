@@ -6,7 +6,7 @@
   "nodes": [
     {
       "id": "open",
-      "who": "Warrenrow neighbor",
+      "who": "Warrenrow neighbour",
       "line": "There's something in my wall. It stops when I stop.",
       "options": [
         {
@@ -33,12 +33,12 @@
     },
     {
       "id": "r1",
-      "who": "Warrenrow neighbor",
+      "who": "Warrenrow neighbour",
       "line": "You hear it too? Then I'm not mad."
     },
     {
       "id": "r2",
-      "who": "Warrenrow neighbor",
+      "who": "Warrenrow neighbour",
       "line": "Dogs. Yes. That'll settle it."
     }
   ]

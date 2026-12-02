@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Echo hints, first pass. The young Fifth King and his Windborne rider.
+  "id": "lf_volt_hints",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Echo",
+      "line": "Room 2: the young King throws a switch, and it falls back. He throws it again and leans on it, and the far gate opens while he holds it.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Echo",
+      "line": "Room 4: the rider walks the copper roots from end to end without stepping off once. Behind her, the roots glow all the way along.",
+      "next": "l3"
+    },
+    {
+      "id": "l3",
+      "who": "Echo",
+      "line": "Room 6: the King touches the farthest dead pylon. The nearest one hums."
+    }
+  ]
+}

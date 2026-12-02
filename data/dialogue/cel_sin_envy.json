@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Sin bark, Envy: one voice alone out of the choir. Plays when a envy move fires in tiers 2 or 3; once per fight.
+  "id": "cel_sin_envy",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "The Celestial (Envy, alone)",
+      "line": "A body. ...How brief."
+    }
+  ]
+}

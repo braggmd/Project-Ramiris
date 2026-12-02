@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] FINAL DRAFT. The Spine street. A Guard on the Citadel wall calls the last civilians in.
+  "id": "pro_spine_call",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Guard on the wall",
+      "line": "Up the stair! Anyone who can hear me, up the stair! We close the gate when the horn sounds twice!",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Guard on the wall",
+      "line": "Run, child! Don't look at them. Look at me!"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Echo hints, first pass. The old First King crosses the Waste.
+  "id": "lf_dawn_hints",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Echo",
+      "line": "The Waste, first dune: an old man walks only where the light falls, and stops dead when the shadow of a cloud crosses him.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Echo",
+      "line": "The broken colonnade: he waits in the last strip of sun for the next one to reach him. It takes a long time. He doesn't mind.",
+      "next": "l3"
+    },
+    {
+      "id": "l3",
+      "who": "Echo",
+      "line": "The tomb door: he opens his hand, and the light he was carrying lies flat on his palm. The door reads it and opens."
+    }
+  ]
+}

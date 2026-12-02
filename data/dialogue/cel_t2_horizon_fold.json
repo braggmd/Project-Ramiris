@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Tier 2, stage 1, adds horizon_fold.
+  "id": "cel_t2_horizon_fold",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "The Celestial (chorus)",
+      "line": "You rub... against us. As they did."
+    }
+  ]
+}

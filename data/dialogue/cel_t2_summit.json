@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Tier 2: the Summit's dead in the choir. Once, at 50% health, if moon.summit_watched.
+  "id": "cel_t2_summit",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "The Celestial (chorus)",
+      "line": "Join... hands.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Narration",
+      "line": "A young man's voice says it, somewhere inside the others."
+    }
+  ]
+}

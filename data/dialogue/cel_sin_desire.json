@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Sin bark, Lust: one voice alone out of the choir. Plays when a desire move fires in tiers 2 or 3; once per fight.
+  "id": "cel_sin_desire",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "The Celestial (Lust, alone)",
+      "line": "Stay."
+    }
+  ]
+}

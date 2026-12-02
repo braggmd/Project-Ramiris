@@ -13,7 +13,7 @@
     {
       "id": "vision",
       "who": "Temple keeper",
-      "line": "A man's hand, holding a flame. It points north, to the Crowns, and it is shaking.",
+      "line": "A man's hand, holding a flame. It points west, to the Crowns, and it is shaking.",
       "next": "where"
     },
     {
@@ -22,7 +22,7 @@
       "line": "Where did it point you?",
       "options": [
         {
-          "text": "North. The Verdant Crowns. Under the observatory.",
+          "text": "West. The Verdant Crowns. Under the observatory.",
           "goto": "told",
           "set": [
             "labyrinth.pyre.known",

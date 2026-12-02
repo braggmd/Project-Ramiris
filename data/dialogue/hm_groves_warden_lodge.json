@@ -7,7 +7,7 @@
     {
       "id": "offer",
       "who": "Grove quartermaster",
-      "line": "The lodge by the north hollow. You'll hear the chimes all night. Some people can't sleep for it. The rest can't sleep without it.",
+      "line": "The lodge by the high hollow. You'll hear the chimes all night. Some people can't sleep for it. The rest can't sleep without it.",
       "options": [
         {
           "text": "I'll take it. (900 gold)",

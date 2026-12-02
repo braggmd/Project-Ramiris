@@ -1,0 +1,47 @@
+{
+  // [DRAFT - Claude] The sin-side room: the Kept Room. The player's own step (Temperance or Gluttony). Sets labyrinth.pyre.own_step.
+  "id": "lf_pyre_own_step",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "Something you once burned stands whole in front of you again, with every window lit. Fire is everywhere in this room. It would be very easy.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "Using fire on it fails the step. Nothing else in the room minds.",
+      "options": [
+        {
+          "text": "Leave it standing, and walk past it.",
+          "goto": "v",
+          "set": [
+            "labyrinth.pyre.own_step=virtue"
+          ],
+          "heart": "good"
+        },
+        {
+          "text": "Burn it again.",
+          "goto": "s",
+          "set": [
+            "labyrinth.pyre.own_step=sin"
+          ],
+          "heart": "evil"
+        }
+      ]
+    },
+    {
+      "id": "v",
+      "who": "Narration",
+      "line": "It's still standing when you look back. That was the whole test. It felt longer."
+    },
+    {
+      "id": "s",
+      "who": "Narration",
+      "line": "It goes up as fast as it did the first time. The room is warm for a moment, and then colder than before."
+    }
+  ]
+}

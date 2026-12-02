@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The Cinder Warden. A construct with a lamp for a head.
+  "id": "lf_pyre_keeper_arrive",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "In the last cellar every brazier is cold. In the middle stands something tall and iron with a lamp where its face should be.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Narration",
+      "line": "It turns its lamp-head towards you, and every brazier in the room breathes in."
+    }
+  ]
+}

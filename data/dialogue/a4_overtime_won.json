@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Overtime won. The Cult's cargo is stopped short of the city.
+  "id": "a4_overtime_won",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Rhen Windmane",
+      "line": "Their wagons are in the ditch and their drivers are walking home. Not bad for a city rider."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  // [DRAFT - Claude] Act 3. Behind the ovens: the Tithe Book. Every bowl of soup, and every name written beside it.
+  "id": "vf_tithe_book",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "The book is heavy and warm from the ovens. Each page is a street. Each line is a family, a bowl, and a small sheaf drawn beside some of the names.",
+      "options": [
+        {
+          "text": "Take the whole book to the Flame.",
+          "goto": "whole",
+          "set": [
+            "veiled_flame.book=whole"
+          ]
+        },
+        {
+          "text": "Tear out the families who only came for soup. Take the rest.",
+          "goto": "torn",
+          "set": [
+            "veiled_flame.book=torn"
+          ],
+          "heart": "good"
+        },
+        {
+          "text": "Read it first.",
+          "goto": "read"
+        }
+      ]
+    },
+    {
+      "id": "read",
+      "who": "Narration",
+      "line": "The sheaf names are the ones she has asked for more than bread: a key, a door left open, a son. The rest only ate.",
+      "options": [
+        {
+          "text": "Take the whole book to the Flame.",
+          "goto": "whole",
+          "set": [
+            "veiled_flame.book=whole",
+            "veiled_flame.book_read"
+          ]
+        },
+        {
+          "text": "Tear out the families who only came for soup. Take the rest.",
+          "goto": "torn",
+          "set": [
+            "veiled_flame.book=torn",
+            "veiled_flame.book_read"
+          ],
+          "heart": "good"
+        }
+      ]
+    },
+    {
+      "id": "whole",
+      "who": "Narration",
+      "line": "You close it. Somewhere above, an oven door clangs, and a woman laughs at something a child said."
+    },
+    {
+      "id": "torn",
+      "who": "Narration",
+      "line": "The torn pages go into the oven fire. Nobody will come for those families. Not the Flame, and not her."
+    }
+  ]
+}

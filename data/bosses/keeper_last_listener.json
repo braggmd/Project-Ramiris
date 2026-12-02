@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "status": "DRAFT",
   "source": "Claude/systems/Boss_data_spec_v1_OPTION.md",
   "id": "keeper_last_listener",
@@ -26,5 +26,36 @@
   },
   "noBossBar": true,
   "storyOnly": true,
-  "rewardMarks": 0
+  "rewardMarks": 0,
+  "fight": {
+    "notAFight": true,
+    "encounter": {
+      "scene": "draw_keeper",
+      "shape": "a small round warren room, 10 m, one stool, the Listener in the middle",
+      "rule": "Sit and hear her story to the end; skipping is not allowed, but the text and the summary both count (accessibility)",
+      "pull": {
+        "does": "While she talks the room slowly pulls the player toward the walls (Draw): 0.2 m/s, rising 0.05 m/s each chapter. Holding the stool keeps the player seated",
+        "input": "hold interact; release and you slide; letting go fully ends the talk early",
+        "assist": "AccessOptions.FishingHoldOnly-style hold-only: a toggle keeps the hold"
+      },
+      "chapters": 5,
+      "chapterSeconds": [
+        40,
+        45,
+        45,
+        50,
+        60
+      ],
+      "leaveEarly": {
+        "allowed": true,
+        "noticed": "sets labyrinth.draw.keeper_left; she says one line at the door next visit",
+        "noReward": "Draw tier 1 is still given (the power is never withheld); the second half of the Warren Charter is not"
+      },
+      "finish": [
+        "labyrinth.draw.keeper",
+        "rf.warrenkin.trust"
+      ]
+    }
+  },
+  "fightSource": "Boss fights v1 (systems thread 12/02): Claude/systems/Boss_fights_v1_OPTION.md. Story beats: Labyrinth interiors, Boss encounter scripts, Final boss Celestial. All DRAFT"
 }

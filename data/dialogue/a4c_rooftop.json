@@ -1,0 +1,52 @@
+{
+  // [DRAFT - Claude] Act 4, after the Overtime. Cassius appears on a roof beside the player. The only time he talks before the end.
+  "id": "a4c_rooftop",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Cassius Thorne",
+      "line": "Don't. If I wanted you dead you'd have been dead on the Dais, at eight years old.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Cassius Thorne",
+      "line": "I sat on a council once. We ran the whole world, very well, for a while. We were proud of how well.",
+      "options": [
+        {
+          "text": "What happened?",
+          "goto": "c"
+        },
+        {
+          "text": "I don't care what you were.",
+          "goto": "d"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "who": "Cassius Thorne",
+      "line": "We were loud. Something heard us. I gave it what I thought it wanted, so it would leave the rest of us alone.",
+      "next": "e"
+    },
+    {
+      "id": "d",
+      "who": "Cassius Thorne",
+      "line": "No. Nobody did, at the time either.",
+      "next": "e"
+    },
+    {
+      "id": "e",
+      "who": "Cassius Thorne",
+      "line": "It didn't leave. It's been listening ever since. Lately it listens to you.",
+      "next": "f"
+    },
+    {
+      "id": "f",
+      "who": "Narration",
+      "line": "He's gone. The roof tile where he stood is cold as a cellar floor."
+    }
+  ]
+}

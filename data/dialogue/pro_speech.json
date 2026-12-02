@@ -1,0 +1,61 @@
+{
+  // [DRAFT - Claude] FINAL DRAFT. The Cult's speech, seen from the crawl-gap under the Dais (Festival speech beat sheet). The answer word is Wake (Claude's minor call; Luna can change it). Sets fest.heard_speech.
+  "id": "pro_speech",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "The music stops in the middle of a bar. Up on the balconies, people in grey stand where nobody saw them climb.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Cassius Thorne",
+      "line": "Look at them. Singing to a moon.",
+      "next": "c"
+    },
+    {
+      "id": "c",
+      "who": "Cassius Thorne",
+      "line": "Every year this city thanks a King for a peace it never paid for.",
+      "next": "d"
+    },
+    {
+      "id": "d",
+      "who": "Cult",
+      "line": "Wake.",
+      "next": "e"
+    },
+    {
+      "id": "e",
+      "who": "Cassius Thorne",
+      "line": "Somebody always pays. Tonight it won't be us.",
+      "next": "f"
+    },
+    {
+      "id": "f",
+      "who": "Cult",
+      "line": "Wake.",
+      "next": "g"
+    },
+    {
+      "id": "g",
+      "who": "Narration",
+      "line": "Under the grates, something answers. It doesn't sound like a voice.",
+      "next": "h"
+    },
+    {
+      "id": "h",
+      "who": "Cassius Thorne",
+      "line": "Open the grates. Let it hear us.",
+      "next": "i"
+    },
+    {
+      "id": "i",
+      "who": "Narration",
+      "line": "He isn't on the balcony any more. He's on the Dais. The herald's horn goes up for its first note and never makes it."
+    }
+  ]
+}

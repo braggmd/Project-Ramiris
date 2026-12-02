@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Tier 3: the first time a player's blow passes through a frozen person.
+  "id": "cel_t3_frozen",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "The Celestial (chorus)",
+      "line": "You... keep them. ...Curious."
+    }
+  ]
+}

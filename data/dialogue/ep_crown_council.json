@@ -26,7 +26,7 @@
           "major_choice": 34
         },
         {
-          "text": "No crown. A council, in the New Castle.",
+          "text": "No crown. A council, in the Council Hall.",
           "goto": "council",
           "set": [
             "ws.leader=council"
@@ -62,7 +62,7 @@
     {
       "id": "council",
       "who": "Temple keeper",
-      "line": "The New Castle hasn't been that full since it was built."
+      "line": "The Council Hall hasn't been that full since it was built."
     },
     {
       "id": "crown_knives",

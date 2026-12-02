@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Tier 2: the player steps through time on a perfect dodge. First time only.
+  "id": "cel_t2_step_through",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "The Celestial (chorus)",
+      "line": "...Hm."
+    }
+  ]
+}

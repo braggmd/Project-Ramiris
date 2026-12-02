@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The stalemate: both bars lock at 15%. It keeps a slight edge. Before a5_ramiris_<shape>.
+  "id": "cel_stalemate",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "Neither of you can land the last blow. You're both spent, and it is a little less spent than you.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "The Celestial (chorus)",
+      "line": "...Nearly."
+    }
+  ]
+}

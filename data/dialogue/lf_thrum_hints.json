@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Echo hints, first pass. The young Sixth King gives at every door.
+  "id": "lf_thrum_hints",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Echo",
+      "line": "Room 2: the young King hums against a split tree until it hums back. A second tree across the clearing answers.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Echo",
+      "line": "Room 4: at a shut door he sets down the only coin he has. The door opens. Later, past it, he finds the coin waiting on a stump.",
+      "next": "l3"
+    },
+    {
+      "id": "l3",
+      "who": "Echo",
+      "line": "Room 6: he rings a bell once and sits down and waits. A long time later, the forest rings back."
+    }
+  ]
+}

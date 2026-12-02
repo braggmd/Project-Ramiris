@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Echo hints, first pass. The young Fourth King lights exactly one lamp per room.
+  "id": "lf_pyre_hints",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Echo",
+      "line": "Room 2: the young man lights one lamp, and the root mat beside it shrinks back from the heat. He walks through the gap it leaves.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Echo",
+      "line": "Room 4: he warms a frozen lock with his hands until it drips, and never lights the oil pooled under it.",
+      "next": "l3"
+    },
+    {
+      "id": "l3",
+      "who": "Echo",
+      "line": "Room 6: at the sealed oil store he stops and laughs. Then he walks past it."
+    }
+  ]
+}

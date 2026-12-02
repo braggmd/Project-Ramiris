@@ -1,0 +1,358 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Director data pass v1 (systems thread 12/02), Claude/systems/Boss_fights_v1_OPTION.md (director section)",
+  "tuning": {
+    "_from": "Constants.Director* (game thread v0 trial); same defaults so nothing changes until a context row applies",
+    "tickSeconds": 5,
+    "gapSeconds": 90,
+    "moveMin": 4,
+    "teleport": 8,
+    "dropPerIdleTick": 12,
+    "lowAt": 40,
+    "ignoredBack": 30,
+    "npcRange": 18,
+    "nudgeSeconds": 20,
+    "runSpeed": 6.5,
+    "touch": 1.8,
+    "near": 3,
+    "shake": 7,
+    "ignoredRunDoubleGapAt": 2
+  },
+  "context": [
+    {
+      "when": "act=1",
+      "drop": 0.8,
+      "gap": 1.2,
+      "why": "a child and teen in a locked-down city: fewer moments, more watching"
+    },
+    {
+      "when": "act=3",
+      "drop": 1.0,
+      "gap": 1.0,
+      "why": "open board: the baseline"
+    },
+    {
+      "when": "act=4",
+      "drop": 1.3,
+      "gap": 0.7,
+      "why": "the Clock: the city is under pressure"
+    },
+    {
+      "when": "ws.district.<here>.state>=tense",
+      "drop": 1.2,
+      "gap": 0.8
+    },
+    {
+      "when": "ws.district.<here>.state=lost",
+      "drop": 0.0,
+      "gap": 99,
+      "why": "a dark district is quiet in the wrong way: no small moments, only written events"
+    },
+    {
+      "when": "ws.overtime_lost & here=outskirts",
+      "drop": 0.0,
+      "gap": 99,
+      "why": "the outskirts went dark (Oriid card 17:20)"
+    },
+    {
+      "when": "dayPart=night",
+      "drop": 0.8,
+      "gap": 1.3,
+      "nudges": {
+        "pickpocket": 2.0,
+        "help": 1.5,
+        "parcel": 0.3
+      }
+    },
+    {
+      "when": "dayPart=dawn",
+      "drop": 0.6,
+      "gap": 1.5,
+      "why": "dawn is for the virtue settle and the shrines; let it breathe"
+    },
+    {
+      "when": "weather=rain|storm",
+      "drop": 0.7,
+      "gap": 1.2,
+      "nudges": {
+        "argument": 0.5,
+        "parcel": 1.5
+      }
+    },
+    {
+      "when": "weather=fog",
+      "drop": 0.9,
+      "gap": 1.0,
+      "nudges": {
+        "thief": 1.5,
+        "pickpocket": 1.5
+      }
+    },
+    {
+      "when": "festival_running",
+      "drop": 1.2,
+      "gap": 0.8,
+      "nudges": {
+        "pickpocket": 1.5,
+        "argument": 1.3
+      }
+    },
+    {
+      "when": "players=2",
+      "drop": 0.8,
+      "gap": 1.0,
+      "why": "two players make their own fun; one nudge serves both"
+    },
+    {
+      "when": "difficulty=Easier",
+      "drop": 1.0,
+      "gap": 1.0,
+      "why": "difficulty never changes the director"
+    },
+    {
+      "when": "age=child",
+      "nudges": {
+        "thief": 0.5,
+        "help": 1.5
+      },
+      "why": "a child is asked for help more than chased"
+    }
+  ],
+  "quiet": [
+    "fight",
+    "wanted>0",
+    "quest_step_active",
+    "cutscene",
+    "talk",
+    "inside_labyrinth",
+    "moon.entered",
+    "keeper_last_listener talk",
+    "side activity running (fishing, cards, dice, Pits bout, rooftop run)",
+    "within 180 s after any major choice (heart.json main or side) so it can land",
+    "within 120 s after a death or a retry",
+    "while a written street event (EventDealer) is running"
+  ],
+  "ladder": [
+    {
+      "at": 60,
+      "offer": "ambient",
+      "does": "the nearest ambient pair (amb_<place>_<slot>) talks within earshot; no prompt"
+    },
+    {
+      "at": 40,
+      "offer": "nudge",
+      "does": "one small moment from the nudge table (today's v0 behaviour)"
+    },
+    {
+      "at": 25,
+      "offer": "street_event_early",
+      "does": "asks EventDealer to deal now if any event fits, ignoring the 8-12 min gap once"
+    },
+    {
+      "at": 15,
+      "offer": "side_pointer",
+      "does": "a person points at a side activity in this district not yet tried (a chalk mark, a Sevens table, a fisher)"
+    },
+    {
+      "at": 5,
+      "offer": "pin_hint",
+      "does": "the journal's pinned quest pulses once on the compass; never a voice line"
+    }
+  ],
+  "nudges": [
+    {
+      "id": "thief",
+      "weight": 1.0,
+      "needs": [],
+      "does": "a thief runs past with a stolen purse; catch or let go (built)",
+      "refillsOnEngage": true
+    },
+    {
+      "id": "argument",
+      "weight": 1.0,
+      "needs": [],
+      "does": "two people argue; step in or walk on (built)",
+      "refillsOnEngage": true
+    },
+    {
+      "id": "parcel",
+      "weight": 1.0,
+      "needs": [],
+      "does": "someone drops a parcel; hand it back (built)",
+      "refillsOnEngage": true
+    },
+    {
+      "id": "help",
+      "weight": 1.0,
+      "needs": [],
+      "does": "a call for help (built)",
+      "refillsOnEngage": true
+    },
+    {
+      "id": "pickpocket",
+      "weight": 1.0,
+      "needs": [],
+      "does": "a hand in the player's pocket; walk 7 m to shake it (built)",
+      "refillsOnEngage": true
+    },
+    {
+      "id": "relief_line",
+      "weight": 0.8,
+      "needs": [
+        "cult.almoner_met",
+        "!campaign.priest.dead.almoner",
+        "!campaign.priest.spared.almoner"
+      ],
+      "does": "a queue at an Almoner relief cart; someone in it is coughing black (Charity seed)",
+      "refillsOnEngage": true
+    },
+    {
+      "id": "drilling_soldiers",
+      "weight": 0.6,
+      "needs": [
+        "wade.rumor",
+        "!wade.branch"
+      ],
+      "does": "grey-coated men drilling in silence in a yard; they stop when the player looks",
+      "refillsOnEngage": true
+    },
+    {
+      "id": "household_errand",
+      "weight": 0.7,
+      "needs": [
+        "household.*"
+      ],
+      "does": "someone from the chosen household needs a hand nearby",
+      "refillsOnEngage": true
+    },
+    {
+      "id": "names_read",
+      "weight": 0.6,
+      "needs": [
+        "king_finger.names_heard",
+        "!king_finger.rook.dead"
+      ],
+      "does": "the herald reads three new names on a stair; a crowd listens",
+      "refillsOnEngage": true
+    },
+    {
+      "id": "masked_watcher",
+      "weight": 0.5,
+      "needs": [
+        "veiled_flame.test_on",
+        "!veiled_flame.test_passed"
+      ],
+      "does": "someone in a plain mask is always one street behind (the Flame's Test)",
+      "refillsOnEngage": true
+    },
+    {
+      "id": "loose_page",
+      "weight": 0.6,
+      "needs": [
+        "!doc.city.*"
+      ],
+      "does": "a page blows past; it is one of the found documents for this district (documents.json, group city)",
+      "refillsOnEngage": true
+    },
+    {
+      "id": "refugees",
+      "weight": 1.2,
+      "needs": [
+        "act>=4",
+        "ws.district.*.state>=locked_down"
+      ],
+      "does": "a column of people leaving a dark district, carrying what they can",
+      "refillsOnEngage": true
+    },
+    {
+      "id": "outskirts_smoke",
+      "weight": 0.8,
+      "needs": [
+        "ws.overtime_lost"
+      ],
+      "does": "people on a roof watching smoke from the outskirts; nobody speaks",
+      "refillsOnEngage": true
+    },
+    {
+      "id": "fisher_call",
+      "weight": 0.6,
+      "needs": [
+        "!side.fish.*"
+      ],
+      "does": "near water: an old fisher offers a spare rod for a minute (opens fishing)",
+      "refillsOnEngage": true
+    },
+    {
+      "id": "sevens_invite",
+      "weight": 0.6,
+      "needs": [
+        "dayPart=dusk|night",
+        "!sq.card_shark.burned"
+      ],
+      "does": "a tavern door: 'one more for Sevens?'",
+      "refillsOnEngage": true
+    },
+    {
+      "id": "chalk_mark",
+      "weight": 0.5,
+      "needs": [
+        "!side.roof.*"
+      ],
+      "does": "a kid chalks a mark on a chimney and runs: a rooftop route start",
+      "refillsOnEngage": true
+    },
+    {
+      "id": "garden_seed",
+      "weight": 0.4,
+      "needs": [
+        "home.owned.*",
+        "!garden.moonbell.bloomed"
+      ],
+      "does": "a seller with one odd seed; the moonbell is Hesper's",
+      "refillsOnEngage": true
+    },
+    {
+      "id": "fishmonger_order",
+      "weight": 0.5,
+      "needs": [
+        "!sq.fish_order.done"
+      ],
+      "does": "the fishmonger shouts for a fish no one has",
+      "refillsOnEngage": true
+    }
+  ],
+  "lean": {
+    "rule": "x1.5 on nudges that test the worst sin; x1.0 otherwise. Never adds a nudge that is not eligible",
+    "bySin": {
+      "greed": [
+        "thief",
+        "parcel",
+        "sevens_invite"
+      ],
+      "wrath": [
+        "argument",
+        "drilling_soldiers"
+      ],
+      "sloth": [
+        "help",
+        "household_errand"
+      ],
+      "envy": [
+        "names_read"
+      ],
+      "gluttony": [
+        "relief_line"
+      ],
+      "pride": [
+        "argument",
+        "masked_watcher"
+      ],
+      "lust": [
+        "pickpocket"
+      ]
+    },
+    "heartDrift": "EventDealer's heartDriftLean (0.67 toward the drift) is kept as is"
+  },
+  "playtestLog": "log director.offer / director.engage / director.ignore with the nudge id and the ladder step, so the bench can tune drop and gap"
+}

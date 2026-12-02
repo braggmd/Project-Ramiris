@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Tier 2 begins. Its first words. It tears the room like a page; time stops for everyone else.
+  "id": "cel_tear",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "The Celestial (chorus)",
+      "line": "...There... you are.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Narration",
+      "line": "It tears the room in half like a page. Behind the tear is the sky over the city, and the sky has stopped. Rain hangs in strings of glass. Your companions are frozen mid-word. You aren't."
+    }
+  ]
+}

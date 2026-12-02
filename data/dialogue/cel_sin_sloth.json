@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Sin bark, Sloth: one voice alone out of the choir. Plays when a sloth move fires in tiers 2 or 3; once per fight.
+  "id": "cel_sin_sloth",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "The Celestial (Sloth, alone)",
+      "line": "Lie... down."
+    }
+  ]
+}

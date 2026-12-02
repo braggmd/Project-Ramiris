@@ -1,0 +1,258 @@
+{
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "draft": true,
+ "about": "Tutorial coaching lines. Each shows once, as a subtitle line from the speaker or a passing thought (italic, no portrait). A second nudge, where there is one, shows after the verb fails three times in that spot. After that the game never repeats it. Settings: Coaching lines on/off (default on); on Harsh second nudges are off.",
+ "rule": "[Oriid Direct - 15:20 - 12/02/2026] coach without babying: the world teaches; no button names, arrows or glows in text.",
+ "source": "Claude/scripts/front_end.py (story thread)",
+ "lines": {
+  "sprint": {
+   "verb": "Sprinting",
+   "when": "Tam starts the race at the plaza edge",
+   "speaker": "Tam",
+   "line": "Race you to the halo stair!",
+   "nudge": null,
+   "where": "sc_p_02"
+  },
+  "use": {
+   "verb": "Using things",
+   "when": "Standing by the lamp-tender's held-out wick",
+   "speaker": "Lamp-tender",
+   "line": "Steady hands? Here.",
+   "nudge": null,
+   "where": "sc_p_02"
+  },
+  "climb": {
+   "verb": "Climbing low ledges",
+   "when": "The tag children call from the stall roofs",
+   "speaker": "Stall kid",
+   "line": "Ground is lava! Get up here!",
+   "nudge": null,
+   "where": "sc_p_02"
+  },
+  "throw": {
+   "verb": "Throwing",
+   "when": "At the bell post with pebbles in reach",
+   "speaker": "Stall keeper",
+   "line": "Ring the bell and the sweet's yours.",
+   "nudge": "Lob it. Bells don't like being hit straight.",
+   "where": "sc_p_02"
+  },
+  "noise_turns": {
+   "verb": "Noise draws eyes",
+   "when": "The rung bell turns the Guard round",
+   "speaker": "Stall keeper",
+   "line": "Everyone looks when a bell goes. Remember that.",
+   "nudge": null,
+   "where": "sc_p_02"
+  },
+  "hold_still": {
+   "verb": "Keeping still",
+   "when": "Moving in the crawl-gap during the speech",
+   "speaker": "thought",
+   "line": "Don't move. Don't breathe loud.",
+   "nudge": null,
+   "where": "sc_p_03"
+  },
+  "run_noise": {
+   "verb": "Running is loud",
+   "when": "The first Thrall turns towards the running crowd",
+   "speaker": "Man in the crowd",
+   "line": "Don't run! They hear running!",
+   "nudge": null,
+   "where": "sc_p_04"
+  },
+  "stealth_hold": {
+   "verb": "Hiding in a gap",
+   "when": "The hooded child pulls the player under the cart",
+   "speaker": "Hooded child",
+   "line": "Still. They hear breathing.",
+   "nudge": null,
+   "where": "sc_p_05"
+  },
+  "darkness": {
+   "verb": "Darkness hides you",
+   "when": "The south lamps go out on the lamp row",
+   "speaker": "Guard on a balcony",
+   "line": "Keep to the dark side!",
+   "nudge": "thought: The light's where they look.",
+   "where": "escape"
+  },
+  "lure": {
+   "verb": "Throwing to move a foe",
+   "when": "The bell at the end of the alley, with a Thrall between",
+   "speaker": "thought",
+   "line": "Everyone looks when a bell goes.",
+   "nudge": "thought: Ring it. Then go the other way.",
+   "where": "escape"
+  },
+  "grab": {
+   "verb": "Escaping a grab",
+   "when": "The first grab at the blind corner",
+   "speaker": "thought",
+   "line": "Twist! Get loose!",
+   "nudge": null,
+   "where": "escape"
+  },
+  "parry": {
+   "verb": "The parry",
+   "when": "The Pack Hunter crouches on the Citadel stair",
+   "speaker": "thought",
+   "line": "It crouches before it jumps. Meet it.",
+   "nudge": "thought: Wait for the crouch. Then meet it.",
+   "where": "sc_p_07"
+  },
+  "lockdown_doors": {
+   "verb": "Choosing a household",
+   "when": "Lockdown Day 1, the first door",
+   "speaker": "thought",
+   "line": "Four doors. One of them will take you in.",
+   "nudge": null,
+   "where": "sc_1_01"
+  },
+  "wanted": {
+   "verb": "Being seen doing wrong",
+   "when": "The first crime someone witnesses",
+   "speaker": "Witness",
+   "line": "Guard! Guard, that one!",
+   "nudge": null,
+   "where": "Act 1"
+  },
+  "lose_wanted": {
+   "verb": "Losing the Guard",
+   "when": "Wanted, and out of sight of every Guard",
+   "speaker": "thought",
+   "line": "Out of sight. Stay out of sight and they'll give up.",
+   "nudge": null,
+   "where": "Act 1"
+  },
+  "pick_lock": {
+   "verb": "Picking a lock",
+   "when": "The first locked door with a pick in the pack",
+   "speaker": "Rook Vane",
+   "line": "Feel for the pin that sticks. The rest are liars.",
+   "nudge": null,
+   "where": "sc_1_05"
+  },
+  "save_bed": {
+   "verb": "Sleeping and saving",
+   "when": "The first bed in the household",
+   "speaker": "thought",
+   "line": "Sleep. Things look different in the morning.",
+   "nudge": null,
+   "where": "Act 1"
+  },
+  "work_board": {
+   "verb": "Work orders",
+   "when": "The first work-order board",
+   "speaker": "Garran Holt",
+   "line": "Board by the gate. Bring them back done.",
+   "nudge": null,
+   "where": "Act 1"
+  },
+  "first_cast": {
+   "verb": "The first power",
+   "when": "Pyre's first room, after 45 s without a cast",
+   "speaker": "thought",
+   "line": "(Uses hints.json pyre. This entry only links it.)",
+   "nudge": null,
+   "where": "Pyre"
+  },
+  "ward_fixed": {
+   "verb": "A ward that won't break",
+   "when": "The first hit on a tier 2 ward with the wrong power",
+   "speaker": "thought",
+   "line": "It didn't even notice. Something else, then.",
+   "nudge": null,
+   "where": "Act 2"
+  },
+  "ward_adapting": {
+   "verb": "An adapting ward",
+   "when": "The second hit on a tier 3 ward with the same power",
+   "speaker": "thought",
+   "line": "It learned that one. Change it up.",
+   "nudge": null,
+   "where": "Act 2"
+  },
+  "dodge": {
+   "verb": "Dodging",
+   "when": "The first heavy attack that can't be parried",
+   "speaker": "Garran Holt",
+   "line": "Some blows you don't meet. You leave.",
+   "nudge": null,
+   "where": "Spine yard"
+  },
+  "lock_on": {
+   "verb": "Watching one foe",
+   "when": "The first fight with three or more foes",
+   "speaker": "Garran Holt",
+   "line": "Pick one. Watch the shoulder. Never the weapon.",
+   "nudge": null,
+   "where": "Spine yard"
+  },
+  "companion_order": {
+   "verb": "Asking a companion",
+   "when": "The first fight beside a companion",
+   "speaker": "Saiya",
+   "line": "Tell me where you want me. I'm not a mind reader.",
+   "nudge": null,
+   "where": "Act 2"
+  },
+  "cook": {
+   "verb": "Cooking",
+   "when": "The first hearth with raw food in the pack",
+   "speaker": "thought",
+   "line": "Raw fish. A fire. Somebody's done this before.",
+   "nudge": null,
+   "where": "Act 1"
+  },
+  "craft": {
+   "verb": "Mending gear",
+   "when": "The first workbench with a broken blade",
+   "speaker": "thought",
+   "line": "The edge is gone. The bench isn't.",
+   "nudge": null,
+   "where": "Act 1"
+  },
+  "travel": {
+   "verb": "Travel posts",
+   "when": "The first travel post",
+   "speaker": "Carter",
+   "line": "Cart leaves on the hour. Sit anywhere that isn't the goat.",
+   "nudge": null,
+   "where": "Act 2"
+  },
+  "journal": {
+   "verb": "Heard-of leads",
+   "when": "The first lead overheard",
+   "speaker": "thought",
+   "line": "Somebody should look into that. Maybe me.",
+   "nudge": null,
+   "where": "Act 1"
+  },
+  "fall_death": {
+   "verb": "Death outside the city",
+   "when": "The first death outside the walls (shown on reload)",
+   "speaker": "thought",
+   "line": "White stone. Then nothing. Then morning.",
+   "nudge": null,
+   "where": "Act 2"
+  },
+  "swim": {
+   "verb": "Swimming",
+   "when": "The first deep water",
+   "speaker": "thought",
+   "line": "Deep. Keep your head up and kick.",
+   "nudge": null,
+   "where": "Act 2"
+  },
+  "virtue_first": {
+   "verb": "The first virtue shift",
+   "when": "The first time a virtue meter moves",
+   "speaker": "thought",
+   "line": "That felt like it mattered.",
+   "nudge": null,
+   "where": "Act 1"
+  }
+ }
+}

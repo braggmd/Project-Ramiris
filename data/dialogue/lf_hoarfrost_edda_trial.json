@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The King's Trial: Edda crosses the Bridal Hall with the player, if she was freed.
+  "id": "lf_hoarfrost_edda_trial",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Edda Lorn",
+      "line": "This again. He never crossed it. I never got the chance.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Edda Lorn",
+      "line": "Left foot. Now. Don't hurry. Hurrying was always his trouble."
+    }
+  ]
+}

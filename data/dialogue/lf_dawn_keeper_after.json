@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] After the King's Shadow.
+  "id": "lf_dawn_keeper_after",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "The shadow folds back into the floor the way shadows do at noon. On the far wall, the old man's Echo goes on writing.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "First King",
+      "line": "Thank you. I carried it nine hundred years and never once put it down."
+    }
+  ]
+}

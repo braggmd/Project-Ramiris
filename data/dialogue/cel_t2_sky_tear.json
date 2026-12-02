@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Tier 2, stage 0, adds sky_tear.
+  "id": "cel_t2_sky_tear",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "The Celestial (chorus)",
+      "line": "Small... thing."
+    }
+  ]
+}

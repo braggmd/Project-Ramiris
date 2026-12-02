@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Sin bark, Wrath: one voice alone out of the choir. Plays when a wrath move fires in tiers 2 or 3; once per fight.
+  "id": "cel_sin_wrath",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "The Celestial (Wrath, alone)",
+      "line": "All... of you."
+    }
+  ]
+}

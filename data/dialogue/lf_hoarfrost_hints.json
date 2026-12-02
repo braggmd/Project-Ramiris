@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Echo hints, first pass. The young Third King and Edda show each room's answer without a word.
+  "id": "lf_hoarfrost_hints",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Echo",
+      "line": "Room 3: two figures cross the cracking floor in step. Where they put their feet down together, the ice holds.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Echo",
+      "line": "Room 5: she breathes on a jammed wheel until it frosts. Then it turns as if it had never stuck.",
+      "next": "l3"
+    },
+    {
+      "id": "l3",
+      "who": "Echo",
+      "line": "Room 6: he leaves her standing on the far ledge and doesn't look back. The ledge holds her for nine hundred years."
+    }
+  ]
+}

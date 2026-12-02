@@ -1,0 +1,47 @@
+{
+  // [DRAFT - Claude] The sin-side room: the Wounded Tide. The player's own step (Kindness or Envy). Sets labyrinth.aqua.own_step.
+  "id": "lf_aqua_own_step",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "Everything in this room is hurt, and everything in it attacks you. One of them is someone you left hurt while you were looking at what somebody else had.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "You can heal it, or you can take what it has.",
+      "options": [
+        {
+          "text": "Heal it, even while it's hitting you.",
+          "goto": "v",
+          "set": [
+            "labyrinth.aqua.own_step=virtue"
+          ],
+          "heart": "good"
+        },
+        {
+          "text": "Take what it has.",
+          "goto": "s",
+          "set": [
+            "labyrinth.aqua.own_step=sin"
+          ],
+          "heart": "evil"
+        }
+      ]
+    },
+    {
+      "id": "v",
+      "who": "Narration",
+      "line": "It stops when it's whole. It looks at you as if it doesn't know what to do with you now."
+    },
+    {
+      "id": "s",
+      "who": "Narration",
+      "line": "You have it now. It's yours, and it's exactly as good as you thought, and it doesn't help."
+    }
+  ]
+}

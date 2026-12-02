@@ -7,7 +7,7 @@
     {
       "id": "roll",
       "who": "Brin Calder",
-      "line": "Roll's on the Muster Stair at the second bell. Run the message to the north post before it's read out, and you're on it.",
+      "line": "Roll's on the Muster Stair at the second bell. Run the message to the gate post before it's read out, and you're on it.",
       "next": "roofs"
     },
     {

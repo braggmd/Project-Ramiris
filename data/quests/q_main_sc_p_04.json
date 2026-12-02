@@ -9,13 +9,15 @@
   ],
   "heard": [],
   "start": [],
-  "talk": [],
+  "talk": [
+    "pro_cascade"
+  ],
   "steps": [
     {
       "id": "scene",
       "goal": "Three horn notes. The grates open.",
       "done": [
-        "quest.main_sc_p_04.done"
+        "scene:pro_cascade"
       ]
     }
   ],

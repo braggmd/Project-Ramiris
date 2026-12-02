@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Sin bark, Greed: one voice alone out of the choir. Plays when a greed move fires in tiers 2 or 3; once per fight.
+  "id": "cel_sin_greed",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "The Celestial (Greed, alone)",
+      "line": "More."
+    }
+  ]
+}

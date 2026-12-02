@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Claude] sc_5_05. Everyone dies; the Celestial wins. The next regression starts at ng_wake.
+  // [DRAFT - Claude] sc_5_05. FINAL DRAFT. Everyone dies; the Celestial wins. The next regression starts at ng_wake.
   "id": "cs_end_unmaking",
   "title": "The Unmaking",
   "draft": true,
@@ -34,11 +34,11 @@
         12,
         72
       ],
-      "line": "Behind the light, it stops playing."
+      "line": "Behind the glass, it stops playing."
     },
     {
-      "seconds": 6,
-      "fov": 80,
+      "seconds": 5,
+      "fov": 75,
       "from": [
         0,
         3,
@@ -49,7 +49,22 @@
         30,
         100
       ],
-      "line": "Through the window the green goes black from the edge in."
+      "line": "Through the window the green goes dark from the edge in. Slowly at first, the way a page browns."
+    },
+    {
+      "seconds": 5,
+      "fov": 85,
+      "from": [
+        0,
+        20,
+        -40
+      ],
+      "look": [
+        0,
+        10,
+        120
+      ],
+      "line": "The Ring. The Spine. The Festival stalls, still strung with paper flags. One district at a time."
     },
     {
       "seconds": 5,
@@ -64,7 +79,7 @@
         10,
         40
       ],
-      "line": "The room creases like a page. The window folds over the stair."
+      "line": "The room creases like a page. The window folds over the stair. The stair folds over you."
     },
     {
       "seconds": 4,
@@ -75,7 +90,18 @@
         -3
       ],
       "look_actor": "player",
-      "line": "You fold last.",
+      "line": "You are the last thing that remembers there was a world."
+    },
+    {
+      "seconds": 4,
+      "fov": 30,
+      "from": [
+        0,
+        1.6,
+        -1.5
+      ],
+      "look_actor": "player",
+      "line": "Then there's only the remembering. Then it wakes you, and you're small again.",
       "sound": "story_card"
     }
   ]

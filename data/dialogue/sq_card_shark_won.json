@@ -1,0 +1,59 @@
+{
+  // [DRAFT - Claude] Side quest, Sevens. The player beats Dace. His tally of debtors' names is under the table, marked with a sheaf.
+  "id": "sq_card_shark_won",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Dace Ollery",
+      "line": "Nobody beats me at Sevens. Nobody. Who taught you?",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "When he stands, a folded tally falls from his coat: thirty names, each with a little sheaf beside it.",
+      "options": [
+        {
+          "text": "Burn the tally. Every name walks free.",
+          "goto": "burn",
+          "set": [
+            "sq.card_shark.burned"
+          ],
+          "heart": "good"
+        },
+        {
+          "text": "Hand Dace and the tally to the Guard.",
+          "goto": "guard",
+          "set": [
+            "sq.card_shark.guard"
+          ]
+        },
+        {
+          "text": "Keep the tally. Those debts are yours now.",
+          "goto": "keep",
+          "set": [
+            "sq.card_shark.kept"
+          ],
+          "heart": "evil"
+        }
+      ]
+    },
+    {
+      "id": "burn",
+      "who": "Dace Ollery",
+      "line": "You've no idea who you've just robbed. Neither have I, honestly. I only ever met their runner."
+    },
+    {
+      "id": "guard",
+      "who": "Tavern keeper",
+      "line": "The Guard'll have him by morning. The names they'll keep, of course. The Guard never throws a list away."
+    },
+    {
+      "id": "keep",
+      "who": "Dace Ollery",
+      "line": "Ha. Now you're one of us. Welcome to the table."
+    }
+  ]
+}

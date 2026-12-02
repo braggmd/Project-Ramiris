@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Pyre, room 1. The First King's hand lights the first lamp, once, and is gone.
+  "id": "lf_pyre_first_hand",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "A hand made of light reaches out of the dark, cups the wick of the first lamp until it catches, and opens. Then it's gone.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Narration",
+      "line": "The rest of the lamps are cold. So are your hands."
+    }
+  ]
+}

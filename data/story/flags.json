@@ -257,6 +257,36 @@
    "note": "side activities data (data/world/side_activities.json): side.fish.<id>, side.recipe.<id>, side.card.<id>, side.pits.rank=<n>, side.roof.<route>=<medal>",
    "type": "value",
    "setBy": "side activities (not built yet)"
+  },
+  {
+   "prefix": "doc.",
+   "type": "flag",
+   "setBy": "found documents (story Claude/scripts/documents/documents.json)",
+   "note": "doc.<group>.<n>, groups colony, war, eras, labyrinths, regions, city"
+  },
+  {
+   "prefix": "raid.",
+   "type": "value",
+   "setBy": "data/world/overworld.json",
+   "note": "Systems: raider party state: active|wiped"
+  },
+  {
+   "prefix": "settle.",
+   "type": "value",
+   "setBy": "data/world/overworld.json",
+   "note": "Systems: settlement cycle state thriving|watched|raided|burned|rebuilding|safe|growing"
+  },
+  {
+   "prefix": "edge.gap.",
+   "type": "flag",
+   "setBy": "data/world/overworld.json",
+   "note": "Systems: an off-map gap found"
+  },
+  {
+   "prefix": "travel.",
+   "type": "flag",
+   "setBy": "data/world/overworld.json",
+   "note": "Systems: waystone lit, mount owned"
   }
  ],
  "renames": [
@@ -806,6 +836,17 @@
    "read_by": [],
    "from": [
     "story thread d2f9913"
+   ]
+  },
+  {
+   "name": "celestial.last_word",
+   "type": "flag",
+   "set_by": [
+    "cel_last_word"
+   ],
+   "read_by": [],
+   "from": [
+    "story thread 12/02, commit 7318c1c"
    ]
   },
   {
@@ -3212,6 +3253,17 @@
    ]
   },
   {
+   "name": "labyrinth.aqua.keeper_rested",
+   "type": "flag",
+   "set_by": [
+    "data/bosses (fight block)"
+   ],
+   "read_by": [],
+   "from": [
+    "systems boss fights 12/02"
+   ]
+  },
+  {
    "name": "labyrinth.aqua.known",
    "type": "flag",
    "set_by": [],
@@ -3458,6 +3510,17 @@
    "from": [
     "quests",
     "data"
+   ]
+  },
+  {
+   "name": "labyrinth.draw.keeper_left",
+   "type": "flag",
+   "set_by": [
+    "data/bosses (fight block)"
+   ],
+   "read_by": [],
+   "from": [
+    "systems boss fights 12/02"
    ]
   },
   {
@@ -7171,6 +7234,17 @@
    "read_by": [],
    "from": [
     "quests"
+   ]
+  },
+  {
+   "name": "rf.warrenkin.trust",
+   "type": "flag",
+   "set_by": [
+    "data/bosses (fight block)"
+   ],
+   "read_by": [],
+   "from": [
+    "systems boss fights 12/02"
    ]
   },
   {

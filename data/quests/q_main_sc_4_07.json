@@ -10,14 +10,18 @@
   "heard": [],
   "start": [],
   "talk": [
-    "a4_overtime"
+    "a4_overtime",
+    "a4_overtime_won",
+    "a4_overtime_lost"
   ],
   "steps": [
     {
       "id": "scene",
       "goal": "Only if every priest but Cassius is dead. He reaches for souls where death counts",
       "done": [
-        "scene:a4_overtime"
+        "scene:a4_overtime",
+        "scene:a4_overtime_won",
+        "scene:a4_overtime_lost"
       ]
     }
   ],

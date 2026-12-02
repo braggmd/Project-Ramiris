@@ -171,7 +171,11 @@
   },
   "plains_milk": {
    "name": "Plains Milk",
-   "desc": "Fresh milk from the outer farms. Simple and good."
+   "desc": "Fresh milk from the East Farms. Simple and good."
+  },
+  "lantern_sugar": {
+   "name": "Lantern Sugar",
+   "desc": "[TODO text]"
   },
   "drying_powder": {
    "name": "Drying Powder",
@@ -225,9 +229,9 @@
    "name": "Gilded Honey Wine",
    "desc": "Honey wine with gold leaf floating in it. Warms you through, and the Solari remember who brings them good food."
   },
-  "lantern_sugar": {
-   "name": "Lantern Sugar",
-   "desc": "Sugar pulled into the shape of a small lamp. Warms you through, and the Solari remember who brings them good food."
+  "spun_lantern_sugar": {
+   "name": "Spun Lantern Sugar",
+   "desc": "[TODO text]"
   },
   "radiant_tea": {
    "name": "Radiant Tea",
@@ -440,6 +444,42 @@
   "whetstone": {
    "name": "Whetstone",
    "desc": "A smooth grey stone. Puts the edge back on any blade."
+  },
+  "oath_token_saiya": {
+   "name": "Oath Token Saiya",
+   "desc": "[TODO text]"
+  },
+  "oath_token_rhen": {
+   "name": "Oath Token Rhen",
+   "desc": "[TODO text]"
+  },
+  "oath_token_kaelin": {
+   "name": "Oath Token Kaelin",
+   "desc": "[TODO text]"
+  },
+  "oath_token_lirael": {
+   "name": "Oath Token Lirael",
+   "desc": "[TODO text]"
+  },
+  "oath_token_wade": {
+   "name": "Oath Token Wade",
+   "desc": "[TODO text]"
+  },
+  "council_seal": {
+   "name": "Council Seal",
+   "desc": "[TODO text]"
+  },
+  "flame_signet": {
+   "name": "Flame Signet",
+   "desc": "[TODO text]"
+  },
+  "officer_badges": {
+   "name": "Officer Badges",
+   "desc": "[TODO text]"
+  },
+  "first_kings_lamp": {
+   "name": "First King's Lamp",
+   "desc": "[TODO text]"
   },
   "barter_bundle": {
    "name": "Barter Bundle",

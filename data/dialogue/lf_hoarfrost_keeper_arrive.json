@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The Rime Bride rises. Edda's face in ice, veiled, still waiting.
+  "id": "lf_hoarfrost_keeper_arrive",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "The floor of the last hall is a frozen lake. Under the ice, a woman in a veil is standing very still, the way people stand at a door.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Narration",
+      "line": "She comes up through the ice without breaking it. She has Edda's face, and she is looking past you, at the stair, for someone else."
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Claude] The top step, Best not ready: one of the seven own steps is missing ({virtue} filled by the game).
+  // [DRAFT - Claude] The top step, Best not ready: one of the seven own steps is missing ({labyrinth} filled by the game with the labyrinth's name; the virtue is never named, per the hidden-meter rule).
   "id": "a5_echo_missing_step",
   "draft": true,
   "start": "say",
@@ -7,7 +7,7 @@
     {
       "id": "say",
       "who": "The First King",
-      "line": "Seven lines. You've read six. The one you skipped is {virtue}.",
+      "line": "Seven lines. You've read six. The one you skipped is still waiting, under {labyrinth}.",
       "next": "end"
     },
     {

@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] FINAL DRAFT. The Cascade. Crowd barks as the grates open; the first Thrall turns towards running feet.
+  "id": "pro_cascade",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Woman in the crowd",
+      "line": "The grates! Get the children away from the grates!",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Man in the crowd",
+      "line": "Don't run! They hear running! Don't..."
+    }
+  ]
+}

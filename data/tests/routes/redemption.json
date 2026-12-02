@@ -179,6 +179,33 @@
   "gate_windborne_reckoning": {
    "wait": "sell"
   },
+  "kf_hesk_open": {
+   "a": "b"
+  },
+  "kf_mask_eye": {
+   "a": "use"
+  },
+  "lf_aqua_own_step": {
+   "b": "s"
+  },
+  "lf_dawnlight_own_step": {
+   "b": "s"
+  },
+  "lf_draw_own_step": {
+   "b": "s"
+  },
+  "lf_hoarfrost_own_step": {
+   "b": "s"
+  },
+  "lf_pyre_own_step": {
+   "b": "s"
+  },
+  "lf_thrum_own_step": {
+   "b": "s"
+  },
+  "lf_volt_own_step": {
+   "b": "s"
+  },
   "a1_choke2_moment": {
    "line": "shield"
   },
@@ -226,6 +253,19 @@
   },
   "a5_shadow_lamp": {
    "feel": "take"
+  },
+  "sq_card_shark_won": {
+   "b": "keep"
+  },
+  "sq_fish_order_done": {
+   "a": "give"
+  },
+  "sq_rabbit_garden_done": {
+   "a": "bloom"
+  },
+  "vf_tithe_book": {
+   "a": "whole",
+   "read": "whole"
   }
  },
  "quests": [

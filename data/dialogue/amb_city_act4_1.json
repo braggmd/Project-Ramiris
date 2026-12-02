@@ -7,7 +7,7 @@
     {
       "id": "a",
       "who": "Neighbour",
-      "line": "They've lost the east road. My cousin's out there.",
+      "line": "They've lost the farm road. My cousin's out there.",
       "next": "b"
     },
     {

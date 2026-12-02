@@ -10,14 +10,16 @@
   "heard": [],
   "start": [],
   "talk": [
-    "pro_hooded"
+    "pro_hooded",
+    "kf_fane_knife"
   ],
   "steps": [
     {
       "id": "scene",
       "goal": "A child with odd hearing pulls the player into a crawl-gap a second before the Thralls pass. Their face is never shown.",
       "done": [
-        "scene:pro_hooded"
+        "scene:pro_hooded",
+        "scene:kf_fane_knife"
       ]
     }
   ],

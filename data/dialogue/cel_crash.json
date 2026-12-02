@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Tier 3 begins. They crash into the Endless Reach; to everyone else it happens in an instant.
+  "id": "cel_crash",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "You hit the ground together and the Reach comes apart under you like dry bread. A watchtower leans and stops, mid-fall, in the frozen air.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "The Celestial (chorus)",
+      "line": "...Ground."
+    }
+  ]
+}

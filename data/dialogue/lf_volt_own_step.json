@@ -1,0 +1,47 @@
+{
+  // [DRAFT - Claude] The sin-side room: the Long Line. The player's own step (Diligence or Sloth). Sets labyrinth.volt.own_step.
+  "id": "lf_volt_own_step",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "A single copper line runs out of sight, and at its end is the one thing you left unfinished longest. It's still waiting.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "Stop anywhere and the line goes dark and starts again.",
+      "options": [
+        {
+          "text": "Walk it to the end without stopping.",
+          "goto": "v",
+          "set": [
+            "labyrinth.volt.own_step=virtue"
+          ],
+          "heart": "good"
+        },
+        {
+          "text": "Sit down halfway and let it go dark.",
+          "goto": "s",
+          "set": [
+            "labyrinth.volt.own_step=sin"
+          ],
+          "heart": "evil"
+        }
+      ]
+    },
+    {
+      "id": "v",
+      "who": "Narration",
+      "line": "It takes a long time. At the end the thing is finished, and it was smaller than you remembered."
+    },
+    {
+      "id": "s",
+      "who": "Narration",
+      "line": "The line goes dark behind you and ahead of you. It's restful. That's how it gets you."
+    }
+  ]
+}

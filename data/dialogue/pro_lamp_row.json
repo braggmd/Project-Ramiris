@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] FINAL DRAFT. The lamp row. The south lamps go out one by one; a Guard on a balcony shouts down.
+  "id": "pro_lamp_row",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Guard on a balcony",
+      "line": "Keep to the dark side! The dark side, child! They see the light!"
+    }
+  ]
+}

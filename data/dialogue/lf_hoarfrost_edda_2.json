@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Edda's voice at the fork, room 4. She was the one the Third King swore to.
+  "id": "lf_hoarfrost_edda_2",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Edda Lorn",
+      "line": "Here. He went the short way. I went the long way round, because he asked me to. I thought he'd wait at the bottom.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Edda Lorn",
+      "line": "He didn't. He was a King by then. Kings are always in a hurry."
+    }
+  ]
+}

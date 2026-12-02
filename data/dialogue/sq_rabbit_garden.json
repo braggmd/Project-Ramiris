@@ -1,0 +1,43 @@
+{
+  // [DRAFT - Claude] Side quest, the garden. Hesper of the Rabbit Folk gives the player a moonbell seed; a moonbell in bloom is a guest-gift among her people.
+  "id": "sq_rabbit_garden",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Hesper",
+      "line": "Your kind takes. It is not a fault. Rivers take, too.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Hesper",
+      "line": "This is a moonbell seed. Grow it under your own roof and bring me the bloom. Then my elders will know you can wait for something.",
+      "options": [
+        {
+          "text": "I'll grow it.",
+          "goto": "c",
+          "set": [
+            "sq.rabbit_garden.on"
+          ]
+        },
+        {
+          "text": "What if it dies?",
+          "goto": "d"
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "who": "Hesper",
+      "line": "Then bring me that, and we will know you tried. It is still a gift. Only a smaller one.",
+      "next": "c"
+    },
+    {
+      "id": "c",
+      "who": "Hesper",
+      "line": "Shade. Night water. Do not touch it while it sleeps."
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] FINAL DRAFT. Stall-roof tag. Teaches the child's climb on roofs the escape will use later.
+  "id": "pro_stall_tag",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Stall kid",
+      "line": "You're it! No touching the ground, ground is lava, everybody knows that.",
+      "options": [
+        {
+          "text": "Climb up and chase them.",
+          "goto": "chase",
+          "set": [
+            "fest.played_tag"
+          ]
+        },
+        {
+          "text": "Not now.",
+          "goto": "no"
+        }
+      ]
+    },
+    {
+      "id": "chase",
+      "who": "Stall kid",
+      "line": "Ow, my hat! Fine, fine. You're quick for somebody who climbs like a cat with no feet."
+    },
+    {
+      "id": "no",
+      "who": "Stall kid",
+      "line": "Then stand there and be the floor."
+    }
+  ]
+}

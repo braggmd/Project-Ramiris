@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "status": "DRAFT",
   "source": "Boss_data_spec_v1_OPTION.md",
   "id": "army_wade",
@@ -15,7 +15,7 @@
   "phases": [
     {
       "stage": 0,
-      "addMove": "formation_call"
+      "addMove": "cleave"
     }
   ],
   "music": {
@@ -32,5 +32,155 @@
     "hintAfter": 2,
     "assistAfter": 4
   },
-  "rewardMarks": 300
+  "rewardMarks": 300,
+  "fight": {
+    "rules": "Phases follow the ward, never a health bar (Bosses and Keepers v1). Every big move has a sight tell, a sound tell and a pause; white glow = unblockable. A clean parry breaks any ward; the blade wears any ward down. During a re-form wait the boss repositions or summons, never takes a free hit.",
+    "damageScale": "player health points vs a 100-point adult; DifficultyRows.FoeDamageMult applies on top (Easier x0.7 adult, NG+ steps)",
+    "reformChoice": "built rule: the re-formed ward is one the last breaking power cannot answer and, if the player holds another answer, one their favourite power cannot answer either. 'wardIf' rows below are the authored picks the rule should land on; when the player lacks the answer the rule picks again",
+    "arena": {
+      "scene": "by meeting",
+      "shape": "a real battlefield: low walls, a banner line, his soldiers at the edges"
+    },
+    "meetings": [
+      {
+        "id": "shepherd_pens",
+        "act": 2,
+        "flagSeen": "wade.rumor",
+        "kind": "skirmish",
+        "endsAt": 0.5,
+        "note": "He fights until 50% and walks away through his line; the soldiers close behind him. Leaves his broken gauntlet (item wade_gauntlet_shard)"
+      },
+      {
+        "id": "seal_break_duel",
+        "act": 4,
+        "branch": "wade.branch=bad",
+        "kind": "duel",
+        "endsAt": 0.0,
+        "note": "The full fight at the plaza door. Good Wade fights beside the player instead (companion rules, 3 moves: shield_wall, formation_call, cleave). Ugly Wade walks away: no fight"
+      }
+    ],
+    "moves": [
+      {
+        "id": "cleave",
+        "name": "Cleave",
+        "kind": "melee",
+        "windup": 0.8,
+        "active": 0.25,
+        "recover": 0.9,
+        "damage": 20,
+        "range": 3.0,
+        "tell": {
+          "sight": "great blade drawn back to the shoulder",
+          "sound": "leather creak"
+        },
+        "defend": "parry",
+        "fromStage": 0,
+        "does": "Wide 140-degree arc; two in a row when the player is close",
+        "cooldown": 2.8
+      },
+      {
+        "id": "shield_wall",
+        "name": "Shield wall",
+        "kind": "guard",
+        "windup": 0.3,
+        "active": 2.5,
+        "recover": 0.4,
+        "damage": 0,
+        "range": 0,
+        "tell": {
+          "sight": "tower shield planted",
+          "sound": "iron on stone"
+        },
+        "defend": "go round or break it with a heavy hit or Thrum push",
+        "fromStage": 0,
+        "does": "Blocks everything from the front for 2.5 s; a Thrum push or a heavy hit staggers him through it",
+        "answer": [
+          "thrum"
+        ],
+        "cooldown": 7
+      },
+      {
+        "id": "formation_call",
+        "name": "Formation call",
+        "kind": "summon",
+        "windup": 1.0,
+        "active": 0.5,
+        "recover": 0.5,
+        "damage": 0,
+        "range": 0,
+        "tell": {
+          "sight": "fist raised, no sound from him",
+          "sound": "the soldiers' drum answers"
+        },
+        "defend": "fight the line or break the drummer",
+        "fromStage": 0,
+        "does": "Calls 3 soldiers (cultist body) from the edge; at most 5 on the field; the drummer at the banner line repeats the call every 20 s until struck",
+        "cooldown": 20
+      },
+      {
+        "id": "ground_well",
+        "name": "Ground well",
+        "kind": "area",
+        "windup": 1.1,
+        "active": 1.5,
+        "recover": 0.8,
+        "damage": 14,
+        "range": 5,
+        "tell": {
+          "sight": "the ground dents in a ring around him",
+          "sound": "a low thrum under the floor"
+        },
+        "defend": "dodge out; it pulls toward him, then he swings",
+        "fromStage": 0,
+        "does": "His Draw: a 5 m well that pulls for 1.5 s, followed by a cleave",
+        "cooldown": 10
+      },
+      {
+        "id": "charge",
+        "name": "Bull charge",
+        "kind": "gap_close",
+        "windup": 0.9,
+        "active": 0.6,
+        "recover": 1.2,
+        "damage": 24,
+        "range": 10,
+        "tell": {
+          "sight": "head down, shield forward",
+          "sound": "boots on stone, fast"
+        },
+        "defend": "side-dodge; he hits a wall and is stunned 2 s if he misses into one",
+        "fromStage": 0,
+        "does": "Straight-line charge; walls in the arena are the answer",
+        "cooldown": 9
+      }
+    ],
+    "phases": [
+      {
+        "stage": 0,
+        "trigger": "start",
+        "ward": "Gravitational",
+        "addMove": "cleave",
+        "also": [
+          "shield_wall",
+          "formation_call",
+          "ground_well",
+          "charge"
+        ],
+        "note": "Tier 2: one fixed Draw ward (Thrum or Volt answer it); no re-forms. The fight is the moveset"
+      }
+    ],
+    "ai": {
+      "preferredRange": [
+        2,
+        4
+      ],
+      "aggression": 0.55,
+      "attackTokens": 1,
+      "silent": true,
+      "spare": "at 10% he kneels and drops the blade; the player chooses (major choice handled by the story's talk). He never begs"
+    },
+    "carries": "Chastity, with the Rime Bride [Oriid via card - 17:23 - 12/02/2026]: in the duel, a spared Wade gives Chastity +2 (Virtues.DeedKind good, weight 2)",
+    "coop": "formation_call adds 1 more soldier per call; the charge targets the player further away"
+  },
+  "fightSource": "Boss fights v1 (systems thread 12/02): Claude/systems/Boss_fights_v1_OPTION.md. Story beats: Labyrinth interiors, Boss encounter scripts, Final boss Celestial. All DRAFT"
 }

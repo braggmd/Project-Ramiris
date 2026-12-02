@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Sin bark, Gluttony: one voice alone out of the choir. Plays when a gluttony move fires in tiers 2 or 3; once per fight.
+  "id": "cel_sin_gluttony",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "The Celestial (Gluttony, alone)",
+      "line": "Still... empty."
+    }
+  ]
+}

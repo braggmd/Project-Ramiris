@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Act 3. Orren walks the player to the Warrenrow street, and stops there.
+  "id": "vf_orren_walk",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Orren Mask",
+      "line": "This is as far as I go. I've been seen on this street too often. Somehow they always know when I'm coming.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Orren Mask",
+      "line": "The ovens run all night. The heat hides you, and the noise hides more. Go."
+    }
+  ]
+}

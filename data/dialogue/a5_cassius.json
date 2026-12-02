@@ -7,13 +7,13 @@
     {
       "id": "wait",
       "who": "Cassius Thorne",
-      "line": "I have waited longer than your city has had a name. I can wait through you.",
+      "line": "Nine hundred years I've waited. Your city wasn't even a name when I started. I can wait through you.",
       "next": "names"
     },
     {
       "id": "names",
       "who": "Cassius Thorne",
-      "line": "If priests kneel in the ring, he lays a hand on each of them and says their name. Thank you, Ysolde.",
+      "line": "Thank you, Ysolde. Thank you, all of you. You were always going to be spent.",
       "next": "awake"
     },
     {

@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Claude] Equinox bark. A stall keeper on the moon.
+  // [DRAFT - Claude] FINAL DRAFT. Equinox bark. A stall keeper on the moon.
   "id": "pro_ring_stall",
   "draft": true,
   "start": "bark",
@@ -7,7 +7,7 @@
     {
       "id": "bark",
       "who": "Stall keeper",
-      "line": "Moon's close tonight. Old folk say that's when it listens."
+      "line": "Second moon's close tonight. My gran said when it comes that close, it's listening."
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Claude] Origin night, Escaped slave. No one speaks; the tally is the voice. Sets the run goal: the Warrenrow debt-shelter.
+  // [DRAFT - Claude] FINAL DRAFT. Origin night, Escaped slave. No one speaks; the tally is the voice. Sets the run goal: the Warrenrow debt-shelter.
   "id": "pro_origin_escaped",
   "draft": true,
   "start": "tally",
@@ -7,7 +7,7 @@
     {
       "id": "tally",
       "who": "The wall",
-      "line": "Fourteen marks scratched by the door. A fifteenth, still fresh.",
+      "line": "Fourteen marks scratched beside the door. A fifteenth, still pale where the knife went in.",
       "options": [
         {
           "text": "Count the steps to the shelter again.",
@@ -29,12 +29,12 @@
     {
       "id": "count",
       "who": "The wall",
-      "line": "Two hundred and twelve steps, past the Ring and down into Warrenrow. Tonight the Ring will be loud enough to hide them."
+      "line": "Two hundred and twelve steps, across the Ring and down into Warrenrow. Tonight the Ring will be loud enough to cover every one."
     },
     {
       "id": "mark",
       "who": "The wall",
-      "line": "Sixteen. The last one."
+      "line": "Sixteen. The last one, if the steps hold."
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Claude] The hooded child pulls the player into a crawl-gap. The Rabbit Folk's first touch.
+  // [DRAFT - Claude] FINAL DRAFT. The hooded child pulls the player into a crawl-gap. The Rabbit Folk's first touch.
   "id": "pro_hooded",
   "draft": true,
   "start": "pull",
@@ -35,12 +35,12 @@
     {
       "id": "follow",
       "who": "Hooded child",
-      "line": "The hood turns once. Then the gap is empty."
+      "line": "The hood turns once, and you see nothing under it but a cold gleam of eyes. Then the gap is empty."
     },
     {
       "id": "stay",
       "who": "Hooded child",
-      "line": "A small cold hand lets go of your sleeve, and you are alone."
+      "line": "A small cold hand lets go of your sleeve. When you look round, nobody is there."
     }
   ]
 }

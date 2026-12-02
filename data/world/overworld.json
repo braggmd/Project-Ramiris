@@ -1,0 +1,693 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Raiders, map edge and travel v1 (systems thread 12/02); Oriid's map [Oriid Direct - 17:36 - 12/02/2026]; story World map v1",
+  "layout": {
+    "_rule": "north is up, west left, east right, seen from the city [Oriid Direct - 17:36 - 12/02/2026]",
+    "scaleNote": "DRAFT scale: the marked map is 8 km across, city about 1.1 km across. Run 6.5 m/s crosses city-to-edge in about 10 real minutes; the mount in about 5",
+    "markedMapHalfSize": 4000,
+    "places": [
+      {
+        "id": "lucendra",
+        "region": "city",
+        "dir": "centre",
+        "pos": [
+          0,
+          0
+        ],
+        "radius": 550
+      },
+      {
+        "id": "old_castle",
+        "region": "old_castle",
+        "dir": "west, near",
+        "pos": [
+          -900,
+          0
+        ],
+        "radius": 250,
+        "note": "between the west mountains and the city [Oriid Direct - 17:36 - 12/02/2026]"
+      },
+      {
+        "id": "verdant_crowns",
+        "region": "verdant_crowns",
+        "dir": "west",
+        "pos": [
+          -2400,
+          200
+        ],
+        "radius": 900,
+        "holds": [
+          "aetherium_observatory",
+          "labyrinth_pyre"
+        ]
+      },
+      {
+        "id": "ice_range",
+        "region": "ice_range",
+        "dir": "west-northwest hills",
+        "pos": [
+          -2600,
+          -1300
+        ],
+        "radius": 600,
+        "holds": [
+          "labyrinth_hoarfrost"
+        ]
+      },
+      {
+        "id": "kings_tomb",
+        "region": "kings_tomb",
+        "dir": "northwest",
+        "pos": [
+          -1700,
+          -2100
+        ],
+        "radius": 300,
+        "holds": [
+          "labyrinth_dawnlight",
+          "awakening_temple"
+        ]
+      },
+      {
+        "id": "whispering_groves",
+        "region": "whispering_groves",
+        "dir": "north",
+        "pos": [
+          -300,
+          -2600
+        ],
+        "radius": 1100
+      },
+      {
+        "id": "twin_mirrors",
+        "region": "twin_mirrors",
+        "dir": "north",
+        "pos": [
+          300,
+          -1500
+        ],
+        "radius": 700,
+        "note": "the great lake that feeds the city; island castle with the ring tower (story proposal)"
+      },
+      {
+        "id": "endless_reach",
+        "region": "endless_reach",
+        "dir": "northeast",
+        "pos": [
+          2400,
+          -2100
+        ],
+        "radius": 1400,
+        "holds": [
+          "labyrinth_volt",
+          "raider_plains"
+        ]
+      },
+      {
+        "id": "east_farms",
+        "region": "east_farms",
+        "dir": "east, near",
+        "pos": [
+          1300,
+          200
+        ],
+        "radius": 600,
+        "note": "flat land by the walls [Oriid Direct - 17:36 - 12/02/2026]"
+      },
+      {
+        "id": "verdant_veil",
+        "region": "verdant_veil",
+        "dir": "east",
+        "pos": [
+          2600,
+          900
+        ],
+        "radius": 1100,
+        "holds": [
+          "labyrinth_thrum"
+        ]
+      },
+      {
+        "id": "azure_expanse",
+        "region": "azure_expanse",
+        "dir": "south",
+        "pos": "by ocean scenario",
+        "holds": [
+          "labyrinth_aqua"
+        ]
+      },
+      {
+        "id": "frostshatter_peaks",
+        "region": "frostshatter_peaks",
+        "dir": "far southeast, more east than south, partly off the map",
+        "pos": [
+          4700,
+          3000
+        ],
+        "radius": 1200,
+        "offMap": true,
+        "holds": [
+          "labyrinth_draw",
+          "deep_warren"
+        ]
+      }
+    ],
+    "river": {
+      "id": "lucen_river",
+      "from": "lucendra south gate",
+      "to": "the ocean",
+      "note": "runs out of the city down to the sea [Oriid Direct - 17:36 - 12/02/2026]"
+    }
+  },
+  "ocean": {
+    "pick": "pending Oriid (he will look at both)",
+    "scenarios": {
+      "coast_near": {
+        "coastZ": 1300,
+        "riverLengthM": 750,
+        "harbourAt": "a river-mouth harbour quarter just outside the south wall",
+        "fromCityWall": "the sea fills the south view; ships visible from the streets",
+        "shallowsZ": [
+          1300,
+          2000
+        ],
+        "riverBarge": false
+      },
+      "coast_far": {
+        "coastZ": 3200,
+        "riverLengthM": 2650,
+        "harbourAt": "a port town at the river mouth (Saltmouth, DRAFT name)",
+        "fromCityWall": "a thin bright line of sea on the horizon from the walls and towers",
+        "shallowsZ": [
+          3200,
+          3800
+        ],
+        "riverBarge": true
+      }
+    },
+    "reefLine": "the map's sea ends at the reef; the Abyssal Graveyard lies past it (gap 2)"
+  },
+  "edge": {
+    "rule": "The edge is a real barrier, never an invisible wall [Oriid Direct - 17:36 - 12/02/2026]. The edge storm (canon) is the reason; it kills by calcification like Fallout 3's radiation",
+    "bands": [
+      {
+        "id": "rotting_edge",
+        "from": -600,
+        "to": 0,
+        "does": "the warning: danger climbs, white-stone dead stand in the grass, the map border glows, the companion says one line, the mount slows and balks",
+        "damage": 0
+      },
+      {
+        "id": "hem",
+        "from": 0,
+        "to": 120,
+        "does": "glass dust: 3 health/s, sprint off, lightning strikes the tallest thing near the player every 4-7 s (18 damage, sight tell: hair lifts, sound: a tick)",
+        "damage": 3
+      },
+      {
+        "id": "white_wall",
+        "from": 120,
+        "to": 200,
+        "does": "calcification creeps up the legs: speed -10%/s; at 200 m (or 0 health) the flash, then white stone; reload",
+        "damage": 8
+      }
+    ],
+    "bandsMeasure": "metres past the storm's inner edge (which is the marked map edge everywhere except at the gaps)",
+    "bySide": {
+      "west": "the mountains rise into the storm: the passes end at ice cliffs and the White Wall on the summits",
+      "north": "past the Groves the woods go grey and still, then the White Wall",
+      "east": "the hills toward the Veil's far side go to glass; the rotting edge band is widest here",
+      "south": "at sea the War-Currents turn boats back toward the reef; a swimmer past the reef is pulled under and wakes at the last shore (no death, a lost hour)"
+    },
+    "mount": "the riding beast refuses the hem band and turns back on its own",
+    "outrider": "the Outrider capstone lets the player stand inside the hem band without glass-dust damage (progression doc); the white wall still kills",
+    "act4": "the Hem narrows: the storm's inner edge moves 300 m inward on the east and north (story); some roads close",
+    "endings": "best ending thins the Hem; the Iron Seal narrows it (story)",
+    "noReach": "beyond the storm, the ruins of the old war, never visited (Oriid card 13:54)"
+  },
+  "gaps": {
+    "rule": "2-4 gaps where the storm stands farther out than the marked map, leaving unmarked land a player can find [Oriid Direct - 17:36 - 12/02/2026]. Sparingly: three now, a fourth held back so the trick stays rare",
+    "mapShows": "the marked map's frame never moves; unmarked land is drawn only where the player has walked, as hand-sketched ink outside the frame",
+    "noHints": "no quest marker, no shop map, no NPC points there plainly; at most one traveller's half-story per gap",
+    "gaps": [
+      {
+        "id": "warren_gap",
+        "where": "far southeast, where the Peaks break the storm",
+        "leadsTo": "the Frostshatter Peaks and the Rabbit Folk (the Deep Warren, Draw)",
+        "required": true,
+        "from": "[Oriid Direct - 17:36 - 12/02/2026]",
+        "entry": "a rock chimney behind a frozen waterfall at the map's SE corner; the storm is thin enough to cross in 20 s with 1 band of glass dust",
+        "hint": "a Windborne trader's story of 'white hares past the end of the map'",
+        "flag": "edge.gap.warren_gap.found",
+        "storyGate": "the map fills in only where walked; rf.state=open never draws the whole range",
+        "storyNeeds": "rf.state (story)"
+      },
+      {
+        "id": "graveyard_gap",
+        "where": "south, past the reef",
+        "leadsTo": "the Abyssal Graveyard: the drowned fleet",
+        "entry": "follow the old fleet's bell on a calm low-tide night; the War-Currents part for 90 s",
+        "needs": "Aqua tier 2 (breath) or a Reefborn guide",
+        "hint": "a Reefborn diver who 'heard a bell where there is no ship'",
+        "flag": "edge.gap.graveyard_gap.found"
+      },
+      {
+        "id": "colony_pass",
+        "where": "west, behind the Observatory",
+        "leadsTo": "one colony-era ruin (found documents, colony group)",
+        "entry": "the old colony road the map shows ending at a rockfall; climb over it (or Draw/Pyre clears it)",
+        "hint": "a Scholar's note about 'the road before the rockfall'",
+        "flag": "edge.gap.colony_pass.found"
+      },
+      {
+        "id": "reserved_fourth",
+        "where": "unplaced (story proposal: far north woods)",
+        "status": "held back; open only if Oriid wants a fourth"
+      }
+    ],
+    "reward": "each gap ends at something that cannot be found elsewhere (a legend fish, a power-tier scene, a colony truth) and a Collector's book page"
+  },
+  "raiders": {
+    "cycle": {
+      "states": [
+        "thriving",
+        "watched",
+        "raided",
+        "burned",
+        "rebuilding"
+      ],
+      "clock": "runs on the city clock (one day = about 40 real minutes); advances at dawn",
+      "rule": "A settlement moves round the cycle while its raider party lives. Wiping out the party ends the cycle for good: the settlement goes to 'safe' and then 'growing' [Oriid Direct - 17:36 - 12/02/2026]",
+      "steps": {
+        "thriving": {
+          "days": [
+            3,
+            5
+          ],
+          "next": "watched",
+          "looks": "full fields, open stalls, kids out"
+        },
+        "watched": {
+          "days": 1,
+          "next": "raided",
+          "looks": "raider scouts on a ridge at dusk; the settlement locks up early; a runner reaches the city (rumour board)"
+        },
+        "raided": {
+          "when": "that night",
+          "next": "burned",
+          "live": "if the player is within 300 m the raid plays live: 6-10 raiders, the leader stays back until half are down",
+          "defended": "drive the raid off (half dead or the leader wounded) and the settlement skips 'burned' and goes to 'thriving'; Kindness +1",
+          "offscreen": "resolves alone: always burned"
+        },
+        "burned": {
+          "days": 2,
+          "next": "rebuilding",
+          "looks": "black frames, survivors at the nearest safe settlement or on the city road (the director's refugees nudge)"
+        },
+        "rebuilding": {
+          "days": 3,
+          "next": "thriving",
+          "looks": "scaffolds, a work list on a post",
+          "help": "bring timber or stone (camp supplies) or stand guard one night: each help takes 1 day off; Kindness +1 once per cycle"
+        }
+      },
+      "afterWipe": {
+        "safe": {
+          "days": 2,
+          "looks": "people come back; a bonfire night",
+          "gift": "a meal and a small Collector's piece"
+        },
+        "growing": {
+          "permanent": true,
+          "adds": [
+            "a trader stall (regional goods)",
+            "a bed (rest and save)",
+            "the waystone nearby can be lit",
+            "one side quest"
+          ],
+          "standing": "ws.standing.reach +1"
+        }
+      },
+      "neverStacks": "each party raids one settlement at a time; two parties never hit the same place in one cycle"
+    },
+    "parties": [
+      {
+        "id": "ash_hounds",
+        "kind": "cult",
+        "camp": "a burned mill on the Herds' Highway",
+        "targets": [
+          "hollin_farm",
+          "two_wells"
+        ],
+        "size": [
+          10,
+          14
+        ],
+        "leader": {
+          "name": "the Ash Hound (DRAFT)",
+          "tier": 2,
+          "ward": "fixed (ward tiers)",
+          "carries": "a priest-hunt clue (story)"
+        },
+        "activeFromAct": 2,
+        "flag": "raid.ash_hounds"
+      },
+      {
+        "id": "grey_choir",
+        "kind": "cult",
+        "camp": "a sunken chapel under Thunder's Crown",
+        "targets": [
+          "millbrook",
+          "redfield"
+        ],
+        "size": [
+          12,
+          16
+        ],
+        "leader": {
+          "name": "the Choirmaster (DRAFT)",
+          "tier": 2,
+          "ward": "fixed",
+          "carries": "a priest-hunt clue (story)"
+        },
+        "activeFromAct": 2,
+        "flag": "raid.grey_choir"
+      },
+      {
+        "id": "tallow_men",
+        "kind": "cult",
+        "camp": "a cave camp in the lake-shore cliffs",
+        "targets": [
+          "kettle_ford"
+        ],
+        "size": [
+          8,
+          12
+        ],
+        "leader": {
+          "name": "the Tallow Saint (DRAFT)",
+          "tier": 2,
+          "ward": "fixed",
+          "carries": "a priest-hunt clue (story)"
+        },
+        "activeFromAct": 3,
+        "flag": "raid.tallow_men"
+      },
+      {
+        "id": "redcaps",
+        "kind": "human",
+        "camp": "a stockade in the tall grass",
+        "targets": [
+          "ashby_cross"
+        ],
+        "size": [
+          6,
+          10
+        ],
+        "leader": {
+          "name": "Bram Redcap (DRAFT)",
+          "tier": 1,
+          "ward": null
+        },
+        "activeFromAct": 2,
+        "flag": "raid.redcaps",
+        "humans": {
+          "surrender": "below 30% the band may throw down arms; the player can take them in to the watch, let them go (Kindness +1), or kill them (deed: wrath, small)",
+          "hire": "a player with 60+ marks can pay them off one cycle; they come back"
+        }
+      }
+    ],
+    "settlements": [
+      {
+        "id": "hollin_farm",
+        "name": "Hollin's Farm (DRAFT)",
+        "region": "endless_reach",
+        "dir": "northeast plains",
+        "people": 14,
+        "flag": "settle.hollin_farm.state"
+      },
+      {
+        "id": "two_wells",
+        "name": "Two Wells (DRAFT)",
+        "region": "endless_reach",
+        "dir": "northeast plains",
+        "people": 30,
+        "flag": "settle.two_wells.state"
+      },
+      {
+        "id": "millbrook",
+        "name": "Millbrook (DRAFT)",
+        "region": "endless_reach",
+        "dir": "northeast plains",
+        "people": 40,
+        "flag": "settle.millbrook.state"
+      },
+      {
+        "id": "redfield",
+        "name": "Redfield (DRAFT)",
+        "region": "endless_reach",
+        "dir": "northeast plains",
+        "people": 22,
+        "flag": "settle.redfield.state"
+      },
+      {
+        "id": "kettle_ford",
+        "name": "Kettle Ford (DRAFT)",
+        "region": "endless_reach",
+        "dir": "northeast plains",
+        "people": 26,
+        "flag": "settle.kettle_ford.state"
+      },
+      {
+        "id": "ashby_cross",
+        "name": "Ashby Cross (DRAFT)",
+        "region": "endless_reach",
+        "dir": "northeast plains",
+        "people": 35,
+        "flag": "settle.ashby_cross.state"
+      }
+    ],
+    "wipe": {
+      "how": "kill the leader and clear the camp (every raider in it dead, fled or taken in). A leader who escapes with 2+ raiders rebuilds the band in 5 days",
+      "cultNeverSurrenders": "Cult raiders fight to the end; they are plainly bad people [Oriid Direct - 17:36 - 12/02/2026]",
+      "sets": [
+        "raid.<party>=wiped",
+        "settle.<target>.state=safe for each target"
+      ],
+      "act4": "the Clock: one new Cult war band (the Last Tithe, DRAFT) rises in Act 4 and targets only settlements whose party still lives; a wiped party's settlements stay safe"
+    },
+    "paths": {
+      "evilJoinsCult": {
+        "rule": "a player on the evil route may be offered a place in a Cult raider band [Oriid Direct - 17:36 - 12/02/2026]",
+        "needs": "the Cult-side story flags (story thread; the Shadow path uses them)",
+        "then": "Cult bands never attack the player; the player can ride with a raid (deed: wrath, large) or keep apart; human bands still fight",
+        "notOffered": "never offered on the dark-hero path"
+      },
+      "darkHero": {
+        "rule": "the brutal hero or anti-hero path is separate from the Cult [Oriid Direct - 17:36 - 12/02/2026]",
+        "inRaids": "may kill surrendering humans, burn camps and loot freely (wrath and greed deeds) but never gets a Cult offer, and Cult bands stay hostile",
+        "never": "no system, nudge or reward ever steers this player toward the Cult"
+      }
+    },
+    "actOpen": {
+      "1": "none active; the plains are seen from the walls",
+      "2": "ash_hounds, grey_choir, redcaps",
+      "3": "+ tallow_men",
+      "4": "+ the Last Tithe"
+    },
+    "beastTribes": "canon's Beast Tribes raid caravans on the roads; separate from this cycle",
+    "director": "the director's refugees nudge reads settle.*.state=burned (DRAFT)"
+  },
+  "travel": {
+    "roads": [
+      {
+        "id": "west_road",
+        "from": "west gate",
+        "to": [
+          "old_castle",
+          "verdant_crowns"
+        ],
+        "lengthM": 2600,
+        "kind": "paved king's road"
+      },
+      {
+        "id": "north_road",
+        "from": "north gate",
+        "to": [
+          "twin_mirrors",
+          "whispering_groves",
+          "kings_tomb"
+        ],
+        "lengthM": 3000,
+        "kind": "lake road, then forest track"
+      },
+      {
+        "id": "reach_road",
+        "from": "north-east gate",
+        "to": [
+          "endless_reach"
+        ],
+        "lengthM": 3400,
+        "kind": "the Herds' Highway: wide dirt, caravans and raiders"
+      },
+      {
+        "id": "east_road",
+        "from": "east gate",
+        "to": [
+          "east_farms",
+          "verdant_veil"
+        ],
+        "lengthM": 2800,
+        "kind": "farm road, then root-broken track"
+      },
+      {
+        "id": "river_road",
+        "from": "south gate",
+        "to": [
+          "azure_expanse"
+        ],
+        "lengthM": "750 (coast_near) or 2650 (coast_far)",
+        "kind": "towpath along the river"
+      },
+      {
+        "id": "no_road",
+        "to": [
+          "frostshatter_peaks"
+        ],
+        "kind": "no road: hills and mountains, then the warren gap"
+      }
+    ],
+    "fastTravel": {
+      "rule": "No fast travel outside the city except lit waystones and Clan camps; never at warrant 2+; never from inside a labyrinth, a raid or a fight",
+      "city": "rail stations early, the Spire gate late (decided 12/02)",
+      "waystones": [
+        {
+          "id": "waystone_verdant_crowns",
+          "region": "verdant_crowns",
+          "flag": "travel.waystone.verdant_crowns"
+        },
+        {
+          "id": "waystone_ice_range",
+          "region": "ice_range",
+          "flag": "travel.waystone.ice_range"
+        },
+        {
+          "id": "waystone_whispering_groves",
+          "region": "whispering_groves",
+          "flag": "travel.waystone.whispering_groves"
+        },
+        {
+          "id": "waystone_twin_mirrors",
+          "region": "twin_mirrors",
+          "flag": "travel.waystone.twin_mirrors"
+        },
+        {
+          "id": "waystone_endless_reach",
+          "region": "endless_reach",
+          "flag": "travel.waystone.endless_reach"
+        },
+        {
+          "id": "waystone_east_farms",
+          "region": "east_farms",
+          "flag": "travel.waystone.east_farms"
+        },
+        {
+          "id": "waystone_verdant_veil",
+          "region": "verdant_veil",
+          "flag": "travel.waystone.verdant_veil"
+        },
+        {
+          "id": "waystone_azure_expanse",
+          "region": "azure_expanse",
+          "flag": "travel.waystone.azure_expanse"
+        }
+      ],
+      "clanCamps": "Endless Reach Clan camps once Known with the Windborne",
+      "never": "no waystone past the map edge (gaps are walked every time)",
+      "time": "fast travel costs clock time: 1 hour per 1 km straight-line (rounded up), so the city clock and the raider cycle still move",
+      "cost": "free"
+    },
+    "mount": {
+      "id": "riding_beast",
+      "from": "Windborne Clans, Act 2 errand (story)",
+      "speedsMps": {
+        "walk": 3,
+        "trot": 8,
+        "gallop": 14
+      },
+      "gallopStamina": 20,
+      "roadsBonus": 1.15,
+      "whistleRange": 120,
+      "stable": "city gates; never in the streets",
+      "cannotDie": "badly hurt it bolts and is back at the stable next day",
+      "weather": {
+        "rain": "mud: x0.85 off-road",
+        "storm": "spooks: may throw the rider once per storm unless calmed (hold interact 1 s)",
+        "fog": "no change"
+      },
+      "edge": "refuses the hem band",
+      "raids": "can carry one rescued person to the nearest safe settlement"
+    },
+    "water": {
+      "skiff": {
+        "from": "the docks (river mouth)",
+        "speedMps": 7,
+        "range": "the Shallows to the reef line"
+      },
+      "riverBarge": {
+        "only": "coast_far",
+        "speedMps": 5,
+        "stops": [
+          "south gate",
+          "midriver mill",
+          "port town"
+        ],
+        "cost": 2,
+        "note": "a ride, not fast travel: time passes while you sit"
+      },
+      "ships": "the deeps need a Reefborn or Stormcaller ship later (regions doc)",
+      "lakeFerry": {
+        "where": "twin_mirrors",
+        "to": "the island castle (story proposal)",
+        "when": "story-gated"
+      }
+    },
+    "times": {
+      "_how": "real seconds city gate to region centre; run 6.5 m/s, gallop 14 m/s on road",
+      "rows": [
+        {
+          "road": "west_road",
+          "runS": 400,
+          "gallopS": 186,
+          "gameMinutesRun": 240
+        },
+        {
+          "road": "north_road",
+          "runS": 462,
+          "gallopS": 214,
+          "gameMinutesRun": 277
+        },
+        {
+          "road": "reach_road",
+          "runS": 523,
+          "gallopS": 243,
+          "gameMinutesRun": 314
+        },
+        {
+          "road": "east_road",
+          "runS": 431,
+          "gallopS": 200,
+          "gameMinutesRun": 258
+        }
+      ]
+    },
+    "act4": "two roads close when the Hem narrows (east_road beyond the farms, north_road past the Groves); refugees on the others (director)"
+  },
+  "flagPrefixes": [
+    "raid.",
+    "settle.",
+    "edge.gap.",
+    "travel."
+  ]
+}

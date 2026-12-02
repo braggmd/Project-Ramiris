@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Claude] The one spare scene kept (CANON). Major choice row 1.
+  // [DRAFT - Claude] FINAL DRAFT. The one spare scene kept (CANON). Major choice row 1.
   "id": "pro_spare",
   "draft": true,
   "start": "pinned",
@@ -7,7 +7,7 @@
     {
       "id": "pinned",
       "who": "Cult runner",
-      "line": "Please. I didn't light anything. I only carried.",
+      "line": "Please. I didn't open anything. I only carried the bags. Please.",
       "options": [
         {
           "text": "Lift the stall and help them up, where everyone can see.",
@@ -41,7 +41,7 @@
     {
       "id": "helped",
       "who": "Cult runner",
-      "line": "They stare at you, then run, holding one arm. People saw."
+      "line": "They stare at you as if you've done something nobody does. Then they run, holding one arm. People at the windows saw."
     },
     {
       "id": "left",
@@ -51,7 +51,7 @@
     {
       "id": "took",
       "who": "Cult runner",
-      "line": "Under the rags in the satchel is a bread-stamp with a little sheaf on it. The runner is gone."
+      "line": "Under the rags in the satchel is a bread-stamp with a little sheaf cut into it. When you look up, the runner is gone."
     }
   ]
 }

@@ -1,0 +1,47 @@
+{
+  // [DRAFT - Claude] The sin-side room: the Unanswered Hall. The player's own step (Patience or Wrath). Sets labyrinth.dawnlight.own_step.
+  "id": "lf_dawnlight_own_step",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "Every place you ever fell is marked across the floor in light. In the dark between them, things want to fight you. Fighting resets the wait.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "The King's Shadow, from the dark: You could end every one of them. Wouldn't that be quicker?",
+      "options": [
+        {
+          "text": "Wait in the light until it's over.",
+          "goto": "v",
+          "set": [
+            "labyrinth.dawnlight.own_step=virtue"
+          ],
+          "heart": "good"
+        },
+        {
+          "text": "Go into the dark and finish them.",
+          "goto": "s",
+          "set": [
+            "labyrinth.dawnlight.own_step=sin"
+          ],
+          "heart": "evil"
+        }
+      ]
+    },
+    {
+      "id": "v",
+      "who": "Narration",
+      "line": "It takes as long as it takes. When the hall finally answers, it's quieter than you thought it would be."
+    },
+    {
+      "id": "s",
+      "who": "Narration",
+      "line": "You win every fight. The hall stays exactly as unanswered as before, and now it knows your temper."
+    }
+  ]
+}

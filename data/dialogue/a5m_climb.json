@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Act 5. Halfway up the ring tower. The stair keeps going past where the tower ends.
+  "id": "a5m_climb",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "You've climbed more steps than the tower has. Outside the arrow slits there is no city any more, only dark, and the second moon, very close.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Saiya",
+      "line": "Don't look down. There's nothing to look at, and that's worse.",
+      "next": "c"
+    },
+    {
+      "id": "c",
+      "who": "Rhen Windmane",
+      "line": "I've ridden into storms that felt like this. You keep going because turning round takes longer."
+    }
+  ]
+}

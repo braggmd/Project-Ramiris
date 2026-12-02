@@ -1,0 +1,42 @@
+{
+  // [DRAFT - Claude] Side quest, Sevens. Dace Ollery never loses at the Dustveil tavern. His losers end up owing him, and their debts go to the Almoner's hall.
+  "id": "sq_card_shark",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Tavern keeper",
+      "line": "See the man by the stove? Dace. Plays Sevens every night, wins every night. Anyone who can't pay, he takes their name and lets them walk.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Tavern keeper",
+      "line": "Funny thing. Those names end up in the Almoner's book. Bread first, and later something else.",
+      "options": [
+        {
+          "text": "Deal me in against him.",
+          "goto": "c",
+          "set": [
+            "sq.card_shark.on"
+          ]
+        },
+        {
+          "text": "Not my business.",
+          "goto": "no"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "who": "Tavern keeper",
+      "line": "Watch his seventh card. He never plays it till the end."
+    },
+    {
+      "id": "no",
+      "who": "Tavern keeper",
+      "line": "It's nobody's business. That's how he likes it."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Sin bark, Pride: one voice alone out of the choir. Plays when a pride move fires in tiers 2 or 3; once per fight.
+  "id": "cel_sin_pride",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "The Celestial (Pride, alone)",
+      "line": "...Kneel."
+    }
+  ]
+}

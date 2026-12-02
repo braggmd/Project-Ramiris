@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Edda's voice in the ice, room 2. Plays only if the player carries her lantern.
+  "id": "lf_hoarfrost_edda_1",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Edda Lorn",
+      "line": "Mind the blue patches. Blue holds. White doesn't. He never could remember which."
+    }
+  ]
+}

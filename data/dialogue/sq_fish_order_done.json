@@ -1,0 +1,46 @@
+{
+  // [DRAFT - Claude] Side quest, fishing. The player has caught the glass-eye pike.
+  "id": "sq_fish_order_done",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Marra Dunne",
+      "line": "Oh. Oh, look at its eyes. You can see straight through to its supper.",
+      "options": [
+        {
+          "text": "Give it to her.",
+          "goto": "give",
+          "set": [
+            "sq.fish_order.given"
+          ],
+          "heart": "good"
+        },
+        {
+          "text": "The Crown Terraces cook offered triple for it.",
+          "goto": "sell",
+          "set": [
+            "sq.fish_order.sold"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "give",
+      "who": "Marra Dunne",
+      "line": "He was right. The old goat was right. I'll tell him at the canal tonight, and then I'll cook it, and I won't share.",
+      "next": "give2"
+    },
+    {
+      "id": "give2",
+      "who": "Marra Dunne",
+      "line": "Take this. His knife. It's the best fish-knife in the city, and he'd want it used by someone who found his pike."
+    },
+    {
+      "id": "sell",
+      "who": "Marra Dunne",
+      "line": "Triple. Course it is. Go on, then. I know what it looked like. That's most of it."
+    }
+  ]
+}

@@ -41,7 +41,7 @@
     },
     {
       "id": "s4",
-      "goal": "From the roof, all seven censers form a line pointing to one of the city gates. The Chandler is marking a route",
+      "goal": "From the roof, all seven censers form a line pointing to the city's west gate. The Chandler is marking a route",
       "done": [
         "scene:rq_crowns_4"
       ]

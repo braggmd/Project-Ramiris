@@ -1,0 +1,31 @@
+{
+  // [DRAFT - Claude] Act 4, Choke 4's end: the Seal Break. Cassius on the Dais, where it began. Spared priests are spent here.
+  "id": "a4c_seal_break",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Cassius Thorne",
+      "line": "Same stone. You were smaller.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Cassius Thorne",
+      "line": "The ones you spared, I spend. That was always the arrangement. They knew it, mostly.",
+      "next": "c"
+    },
+    {
+      "id": "c",
+      "who": "Narration",
+      "line": "Above the Ring the second moon splits along a white line. Something on the other side of it turns, and notices you.",
+      "next": "d"
+    },
+    {
+      "id": "d",
+      "who": "Cassius Thorne",
+      "line": "There. Now it knows your name too. Come up and tell it to me."
+    }
+  ]
+}

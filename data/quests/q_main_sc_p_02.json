@@ -10,18 +10,30 @@
   "heard": [],
   "start": [],
   "talk": [
+    "pro_ring_friend",
     "pro_ring_lamp",
+    "pro_stall_tag",
+    "pro_bell_game",
     "pro_ring_guard",
-    "pro_ring_stall"
+    "pro_ring_stall",
+    "kf_rook_dais",
+    "kf_arden_dais",
+    "kf_fane_dais"
   ],
   "steps": [
     {
       "id": "scene",
       "goal": "A calm festival with no task. Learn the verbs.",
       "done": [
+        "scene:pro_ring_friend",
         "scene:pro_ring_lamp",
+        "scene:pro_stall_tag",
+        "scene:pro_bell_game",
         "scene:pro_ring_guard",
-        "scene:pro_ring_stall"
+        "scene:pro_ring_stall",
+        "scene:kf_rook_dais",
+        "scene:kf_arden_dais",
+        "scene:kf_fane_dais"
       ]
     }
   ],

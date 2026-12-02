@@ -1,0 +1,51 @@
+{
+  // [DRAFT - Claude] Side quest, the garden. The player brings the moonbell in bloom, or a dead one.
+  "id": "sq_rabbit_garden_done",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Hesper",
+      "line": "You came back. Show me.",
+      "options": [
+        {
+          "text": "Give her the bloom.",
+          "goto": "bloom",
+          "need": [
+            "garden.moonbell.bloomed"
+          ],
+          "set": [
+            "sq.rabbit_garden.given",
+            "rf.garden_gift"
+          ],
+          "heart": "good"
+        },
+        {
+          "text": "Show her the dead seedling.",
+          "goto": "dead",
+          "set": [
+            "sq.rabbit_garden.tried",
+            "rf.garden_gift_small"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bloom",
+      "who": "Hesper",
+      "line": "It rings. Listen. Most of your kind never hear it ring.",
+      "next": "bloom2"
+    },
+    {
+      "id": "bloom2",
+      "who": "Hesper",
+      "line": "The elders will hear of this. Come to the well. There is a door there you have not been shown."
+    },
+    {
+      "id": "dead",
+      "who": "Hesper",
+      "line": "You watered it in the sun. Everyone does, the first time. We will remember that you came back."
+    }
+  ]
+}

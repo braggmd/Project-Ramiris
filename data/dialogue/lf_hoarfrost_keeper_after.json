@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] After the Rime Bride. The veil is left on the ice.
+  "id": "lf_hoarfrost_keeper_after",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "The veil lies flat on the ice where she stood. It is very cold and very light, and it doesn't melt in your hand.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Edda Lorn",
+      "line": "Thank you. She'd have waited forever. I very nearly did."
+    }
+  ]
+}

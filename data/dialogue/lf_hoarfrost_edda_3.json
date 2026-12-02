@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Edda's voice before the Keeper, room 6.
+  "id": "lf_hoarfrost_edda_3",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Edda Lorn",
+      "line": "There's something down there wearing my face. Don't be gentle with it on my account. It isn't me. It's only how long I waited."
+    }
+  ]
+}

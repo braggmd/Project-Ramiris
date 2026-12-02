@@ -13,7 +13,7 @@
     {
       "id": "l2",
       "who": "Echo",
-      "line": "At the sealed oil store he stops, laughs again, and walks past it.",
+      "line": "At the sealed oil store he stops and laughs again. Then he walks past it.",
       "next": "l3"
     },
     {

@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Claude] Equinox bark. A Guard in good humor.
+  // [DRAFT - Claude] FINAL DRAFT. Equinox bark. A Guard in good humor.
   "id": "pro_ring_guard",
   "draft": true,
   "start": "bark",
@@ -7,7 +7,7 @@
     {
       "id": "bark",
       "who": "King's Guard",
-      "line": "No climbing the Dais, small one. Tonight it belongs to the King's people."
+      "line": "Off the Dais, small one. Tonight it belongs to the King's people. Tomorrow you can have it back."
     }
   ]
 }

@@ -1,0 +1,115 @@
+{
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "draft": true,
+ "about": "Title screen, front-end menus and loading-screen tips. Adds to ui.json's title strings (ingame_text.py), which stay as they are. {braces} are filled by the game.",
+ "source": "Claude/scripts/front_end.py (story thread)",
+ "title": {
+  "logo": "RAMIRIS",
+  "prompt": "Begin",
+  "menu": {
+   "continue": "Continue",
+   "new": "New game",
+   "load": "Load",
+   "settings": "Settings",
+   "credits": "Credits",
+   "quit": "Quit"
+  },
+  "continue_detail": "{place} · {play_time}",
+  "new_confirm": "Start a new life in the city? Your saves stay where they are.",
+  "quit_confirm": "Leave the city for now?",
+  "ngplus": {
+   "label": "Again ({cycle})",
+   "detail": "The world remembers a little. The foes remember more.",
+   "confirm": "Begin the cycle again? The light starts over. Some of what you did stays."
+  }
+ },
+ "new_game": {
+  "heading": "Who were you, the night the grates opened?",
+  "origins": {
+   "family": {
+    "name": "Loving family",
+    "line": "A warm flat off the spoke street, a door left on the latch, and a promise to be home before the horn."
+   },
+   "orphan": {
+    "name": "Orphan",
+    "line": "A shelter yard, a rope stall, and a stair nobody follows you down."
+   },
+   "escaped": {
+    "name": "Escaped",
+    "line": "Fifteen marks on a wall, and two hundred and twelve steps to count."
+   }
+  },
+  "difficulty_heading": "How hard should the city be?",
+  "difficulty": {
+   "Harsh": {
+    "name": "Harsh",
+    "line": "Fewer hits, a tighter parry, louder footsteps. The city as it is."
+   },
+   "Easier": {
+    "name": "Easier",
+    "line": "More hits, a wider parry, quieter feet. The same city, and the same story."
+   }
+  },
+  "difficulty_note": "You can change this any time. No ending or reward depends on it.",
+  "name_prompt": "Your name",
+  "start": "Go to the Festival"
+ },
+ "saves": {
+  "auto": "Checkpoint",
+  "slot": "Slot {n}",
+  "empty": "Empty",
+  "overwrite": "Save over {place}?",
+  "saved": "Saved.",
+  "nothing": "Nothing to save yet.",
+  "old_build": "This save is from an older build. It will be brought up to date when it loads.",
+  "load_confirm": "Load {place}? Anything since your last save will be lost."
+ },
+ "settings_extra": {
+  "coaching": "Coaching lines",
+  "coaching_detail": "People and your own thoughts point things out the first time. Off: nobody does."
+ },
+ "loading": {
+  "default": "The city is waking.",
+  "city": "The streets fill.",
+  "region": "The road goes on.",
+  "labyrinth": "The door remembers you.",
+  "moon": "…",
+  "ngplus": "Again."
+ },
+ "credits_heading": "Made by",
+ "tips": [
+  "A bell turns every head in the street. Ring one you aren't standing next to.",
+  "Thralls hear running. Walk past and they may never look.",
+  "Shadows hide a child. Light shows one to everyone.",
+  "Some blows you don't meet. Watch for the ones nobody could parry, and leave.",
+  "Watch the shoulder. The weapon only follows it.",
+  "A ward that shrugs off one power may crack under another.",
+  "Priests' wards learn. Hit one the same way twice and it will be ready the third time.",
+  "You can save anywhere. The city won't hold it against you.",
+  "Die outside the walls and you wake at your last save, with everything you learned.",
+  "A Guard who saw you will remember your face for a while. Out of sight, out of mind, eventually.",
+  "Work-order boards pay in coin and in names. The Guard reads both.",
+  "Locked doors have a pin that sticks. The rest are liars.",
+  "Cooked food heals more than raw. Most things do.",
+  "Every labyrinth teaches one power. The King's Trials teach you to use the old ones in new ways.",
+  "A stuck puzzle can wait. The labyrinth remembers where you left it.",
+  "Companions fight better when you tell them where you want them.",
+  "Overheard talk ends up in your journal as a lead. Listen to people.",
+  "Carts leave the travel posts on the hour.",
+  "Rest at a bed or a shrine to pass the night and save.",
+  "Your choices move your virtues. Nobody tells you which way. You'll feel it.",
+  "The city's Festival marks the night of the Equinox. Nobody has missed one in living memory.",
+  "There are two moons. Old folk won't look at the second one for long.",
+  "The King's guard is two hands of five fingers. One hand you can see.",
+  "The Council Hall runs the city. The Old Castle is where the King lives, they say.",
+  "The Rabbit Folk keep to the mountains. They are older than the city, and they remember it.",
+  "The edge storm has never let anyone through. Nobody is sure anyone has tried.",
+  "Field Grammar is the language the First King used to seal the dark. Its third page was left unfinished.",
+  "Powers are rare. Most people who fight carry steel.",
+  "The Windborne move camp at noon. Ask them why and they'll tell you noon said so.",
+  "Wardens of the Chime Groves can name every tree by its note.",
+  "Seven Kings, seven eras. This one is the Era of Greed.",
+  "Every district of the city has its own bell. You'll learn them."
+ ]
+}

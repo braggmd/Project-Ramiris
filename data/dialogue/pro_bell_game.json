@@ -1,0 +1,42 @@
+{
+  // [DRAFT - Claude] FINAL DRAFT. The bell game. Teaches the throw, and that a Guard turns towards noise.
+  "id": "pro_bell_game",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Stall keeper",
+      "line": "Three pebbles. Ring the bell and the sweet's yours. Miss and you've made an old woman very happy.",
+      "options": [
+        {
+          "text": "Throw.",
+          "goto": "ring",
+          "set": [
+            "fest.bell_rung"
+          ]
+        },
+        {
+          "text": "Keep your coin.",
+          "goto": "no"
+        }
+      ]
+    },
+    {
+      "id": "ring",
+      "who": "Stall keeper",
+      "line": "Ha! Look, you've turned the Guard round. Everyone looks when a bell goes. Remember that.",
+      "next": "sweet"
+    },
+    {
+      "id": "sweet",
+      "who": "Stall keeper",
+      "line": "Here. Honey and salt. Don't tell your friends it was free."
+    },
+    {
+      "id": "no",
+      "who": "Stall keeper",
+      "line": "Clever. Keeping your money on Festival night. You'll go far."
+    }
+  ]
+}

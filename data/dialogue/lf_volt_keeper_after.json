@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] After the Linesman. The last switch, finally closed.
+  "id": "lf_volt_keeper_after",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "The broken switch is still open. You close it. Across the whole highland, every pylon lights at once, and the thunderhead moves for the first time.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Rider's echo",
+      "line": "Nine hundred years. He'd have been embarrassed."
+    }
+  ]
+}

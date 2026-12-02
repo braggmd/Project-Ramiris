@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Tier 1 ends on the stair: socket 7 lit, the player on the top step. The puppet body goes slack; the consciousness withdraws, then returns into it. No speech yet.
+  "id": "cel_notice",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "The games stop. The thing in the room goes slack, like a coat with nobody in it.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Narration",
+      "line": "For a moment there's nothing here at all. Then something very large puts itself back inside it, the way you'd put a hand back into water.",
+      "next": "l3"
+    },
+    {
+      "id": "l3",
+      "who": "Narration",
+      "line": "This time it's in there. And it's looking at you."
+    }
+  ]
+}

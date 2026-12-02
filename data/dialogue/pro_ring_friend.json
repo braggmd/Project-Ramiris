@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] FINAL DRAFT. Ring entry. A friend runs ahead; the first sprint.
+  "id": "pro_ring_friend",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Tam",
+      "line": "There you are! Race you to the halo stair. Loser carries the sweets.",
+      "options": [
+        {
+          "text": "Run.",
+          "goto": "run",
+          "set": [
+            "fest.raced"
+          ]
+        },
+        {
+          "text": "You go. I'll walk.",
+          "goto": "walk"
+        }
+      ]
+    },
+    {
+      "id": "run",
+      "who": "Tam",
+      "line": "Cheat! You had a head start. You always have a head start."
+    },
+    {
+      "id": "walk",
+      "who": "Tam",
+      "line": "Slow as a Council clerk. I'll save you a step."
+    }
+  ]
+}

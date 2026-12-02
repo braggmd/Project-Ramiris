@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Claude] Origin night, Orphan. Sets the run goal: the hidden Dustveil stair.
+  // [DRAFT - Claude] FINAL DRAFT. Origin night, Orphan. Sets the run goal: the hidden Dustveil stair.
   "id": "pro_origin_orphan",
   "draft": true,
   "start": "warn",
@@ -7,7 +7,7 @@
     {
       "id": "warn",
       "who": "Shelter kid",
-      "line": "If the grates shake, you take the stair behind the rope stall. Nobody follows you down it.",
+      "line": "Listen. If the grates start shaking, you don't look, you go. The stair behind the rope stall. Nobody follows you down it.",
       "options": [
         {
           "text": "Show me where.",
@@ -25,13 +25,13 @@
     {
       "id": "why",
       "who": "Shelter kid",
-      "line": "They shook the year before you came. Half of us went down the stair. The other half are on the wall by the gate.",
+      "line": "They shook the year before you came. Half of us made the stair. The other half have their names on the wall by the gate.",
       "next": "show"
     },
     {
       "id": "show",
       "who": "Shelter kid",
-      "line": "Third stall from the fountain. Knock twice on the post and the rope drops."
+      "line": "Third stall from the fountain. Knock twice on the post and the rope drops. Then have fun. I mean it."
     }
   ]
 }

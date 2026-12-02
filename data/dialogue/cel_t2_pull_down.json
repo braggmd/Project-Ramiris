@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Tier 2, stage 2, adds pull_down: it drags both of them down into the land.
+  "id": "cel_t2_pull_down",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "The Celestial (chorus)",
+      "line": "...Down."
+    }
+  ]
+}

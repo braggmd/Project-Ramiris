@@ -1,0 +1,1063 @@
+{
+ "draft": true,
+ "status_meaning": {
+  "CANON": "in canon (read-only folder)",
+  "ORIID": "Oriid's direct word, not yet in canon",
+  "LUNA": "Luna's name or wording",
+  "DRAFT": "Claude's draft, open"
+ },
+ "entries": [
+  {
+   "cat": "World and cosmos",
+   "name": "Tera Nova",
+   "status": "CANON",
+   "source": "DL",
+   "what": "The planet. Most of it is dead; the First King's seal field keeps about a quarter alive"
+  },
+  {
+   "cat": "World and cosmos",
+   "name": "The green (the haven)",
+   "status": "ORIID",
+   "source": "MS",
+   "what": "The one living spot on the dead planet, the whole play zone, seen from the false moon's window [Oriid Direct - 16:15 - 12/02/2026]",
+   "note": "The canon quarter-of-the-planet figure and the 'one small green spot' image need one reading; the art makes it small"
+  },
+  {
+   "cat": "World and cosmos",
+   "name": "The Celestial (the Unknown)",
+   "status": "CANON",
+   "source": "WF3, DL",
+   "what": "The being the First King sealed; the Cult of the Unknown worships it. The Unknown and the Celestial are the same being (WF3 item 27)",
+   "note": "Oriid 12/02 refines it: a fallen angel who hates humanity, closer to Cthulhu than Lucifer, and (16:23) one higher-dimensional hive-like being corrupted through all seven sins. This replaces WF3's 'essentially Satan' reading"
+  },
+  {
+   "cat": "World and cosmos",
+   "name": "Remiris",
+   "status": "CANON",
+   "source": "C",
+   "what": "The primal field everything runs on. Bend only, nothing created. Called Ramiri in World Frame III",
+   "note": "Spelling: canon.md says Remiris, WF3 says Ramiri, Oriid said 'Ramirez' (16:23). Oriid (16:23) makes her a higher-dimensional being who watches over humanity; the Final boss note reads the field and the being as one. Luna to settle the spelling"
+  },
+  {
+   "cat": "World and cosmos",
+   "name": "Ramiris",
+   "status": "ORIID",
+   "source": "FB",
+   "what": "The higher-dimensional being who watches over humanity like an angel and is where the world's healing and magic come from (Oriid 16:23). She steps in at the final stalemate as a body of light shaped like the player's female romance, or a medium-build human of light by default [Oriid Direct - 16:43 - 12/02/2026]",
+   "note": "Spelled with an A (Oriid 16:43). Canon names the field Remiris; one spelling to settle"
+  },
+  {
+   "cat": "World and cosmos",
+   "name": "Field Grammar",
+   "status": "CANON",
+   "source": "C",
+   "what": "Literacy of Remiris as nature runs it. 60% repeats the First King's seal; 100% allows ascent. Oriid (card, 12/02): it is the 'total power' meter"
+  },
+  {
+   "cat": "World and cosmos",
+   "name": "The six polarities",
+   "status": "CANON",
+   "source": "C",
+   "what": "Kinetic, Thermal, Electrostatic, Gravitational, Luminous, Resonant: the axes Remiris can be rerouted on",
+   "note": "The seven powers map onto them; Aqua is the extra (systems ward codes)"
+  },
+  {
+   "cat": "World and cosmos",
+   "name": "The false moon",
+   "status": "ORIID",
+   "source": "MS, MP",
+   "what": "The second, artificial moon: the Celestial's prison. Smaller, too smooth, cold white [Oriid Direct - 16:15 - 12/02/2026]"
+  },
+  {
+   "cat": "World and cosmos",
+   "name": "The real moon",
+   "status": "ORIID",
+   "source": "MS",
+   "what": "The larger, warm grey moon. Both moons hang in every night sky from the Prologue"
+  },
+  {
+   "cat": "World and cosmos",
+   "name": "The edge storm (the White Wall)",
+   "status": "ORIID",
+   "source": "ES",
+   "what": "The storm at the green's edge. Past it lie the ruins of the old war, never visited (Oriid 12/02). Rhen calls it the White Wall (DRAFT)"
+  },
+  {
+   "cat": "World and cosmos",
+   "name": "Dead zones",
+   "status": "CANON",
+   "source": "DL",
+   "what": "Land the Celestial's descent killed; the dome holds them back"
+  },
+  {
+   "cat": "World and cosmos",
+   "name": "The sludge",
+   "status": "DRAFT",
+   "source": "MS, MP",
+   "what": "Black corruption that covers the dead planet and seeps into the prison; the Mender's experiments use it. Aqua cleanses it"
+  },
+  {
+   "cat": "World and cosmos",
+   "name": "Calcification",
+   "status": "ORIID",
+   "source": "memory: ramiris-death-and-violence",
+   "what": "Death outside the city: a flash of light, then the body becomes white stone (Oriid 12/02)"
+  },
+  {
+   "cat": "World and cosmos",
+   "name": "The regressor rule",
+   "status": "ORIID",
+   "source": "EN",
+   "what": "Death never breaks the cycle: the player wakes at the last save. New Game+ reads as the next regression (DRAFT, WA)"
+  },
+  {
+   "cat": "World and cosmos",
+   "name": "Awakening",
+   "status": "CANON",
+   "source": "C, MS",
+   "what": "The Prologue's turn from Observer to wielder; also, per Oriid (15:51 and 16:23, 12/02), the hidden higher state that lets the player meet the Celestial outside time",
+   "note": "Two meanings in use; the second waits on Oriid's virtue-meters card"
+  },
+  {
+   "cat": "World and cosmos",
+   "name": "Ascension",
+   "status": "CANON",
+   "source": "DL, EN",
+   "what": "Rerouting one's own frame with complete Field Grammar to unmake the Celestial. The ascender gives up two powers (CANON cost)"
+  },
+  {
+   "cat": "World and cosmos",
+   "name": "The seal",
+   "status": "CANON",
+   "source": "DL, FW",
+   "what": "The First King's binding of the Celestial: his own Remiris burned to pin it. A re-seal needs a willing vessel"
+  },
+  {
+   "cat": "World and cosmos",
+   "name": "Seven sin and virtue pairs",
+   "status": "CANON",
+   "source": "DL",
+   "what": "Wrath/Patience, Envy/Kindness, Lust/Chastity, Gluttony/Temperance, Sloth/Diligence, Greed/Charity, Pride/Humility",
+   "note": "Pride/Humility is the First King's own pair [Oriid via card - 16:25 - 12/02/2026]"
+  },
+  {
+   "cat": "History and the Kings",
+   "name": "The First King",
+   "status": "CANON",
+   "source": "DL, LS",
+   "what": "Era of Wrath. Pair: Wrath / Patience, and his own Pride / Humility. Sealed the Celestial and built the Pyre, Draw and Dawnlight labyrinths (Oriid 12/02; Pyre confirmed 16:51). Only human: he could not pass his own trial (Oriid 16:23)"
+  },
+  {
+   "cat": "History and the Kings",
+   "name": "The Second King",
+   "status": "CANON",
+   "source": "DL, LS",
+   "what": "Era of Ash. Pair: Envy / Kindness. Founded Luminis. Built Aqua's labyrinth (DRAFT)"
+  },
+  {
+   "cat": "History and the Kings",
+   "name": "The Third King",
+   "status": "CANON",
+   "source": "DL, LS",
+   "what": "Era of Lust. Pair: Lust / Chastity. Built Hoarfrost's labyrinth (DRAFT)"
+  },
+  {
+   "cat": "History and the Kings",
+   "name": "The Fourth King",
+   "status": "CANON",
+   "source": "DL, LS",
+   "what": "Era of Gluttony. Pair: Gluttony / Temperance. His Echo walks the Pyre labyrinth (DRAFT)"
+  },
+  {
+   "cat": "History and the Kings",
+   "name": "The Fifth King, the Sloth King",
+   "status": "CANON",
+   "source": "DL, LS",
+   "what": "Era of Sloth. Pair: Sloth / Diligence. Built Volt's labyrinth (DRAFT)"
+  },
+  {
+   "cat": "History and the Kings",
+   "name": "The Sixth King, today's King",
+   "status": "CANON",
+   "source": "DL, LS",
+   "what": "Era of Greed. Pair: Greed / Charity. The player's era. Built Thrum's labyrinth (DRAFT)"
+  },
+  {
+   "cat": "History and the Kings",
+   "name": "The Final King",
+   "status": "CANON",
+   "source": "DL, LS",
+   "what": "the end of the cycle. Pair: all seven virtues. Never named to the player; whoever confronts the Celestial with every virtue"
+  },
+  {
+   "cat": "History and the Kings",
+   "name": "The First War",
+   "status": "ORIID",
+   "source": "MS, FW",
+   "what": "The war against the Celestial's descent and its army; Cassius has been alive since then (Oriid 12/02)"
+  },
+  {
+   "cat": "History and the Kings",
+   "name": "The army of the Unknown",
+   "status": "ORIID",
+   "source": "memory: ramiris-story-canon-1202",
+   "what": "The First War's army; past lore that became today's Cult (Oriid 12/02)"
+  },
+  {
+   "cat": "History and the Kings",
+   "name": "The Four Horsemen's captains",
+   "status": "CANON",
+   "source": "DL",
+   "what": "Remnant commanders who survived the seal in secret",
+   "note": "Not yet placed in the Claude story; the six priests carry the Cult today"
+  },
+  {
+   "cat": "History and the Kings",
+   "name": "Luminis",
+   "status": "CANON",
+   "source": "DL",
+   "what": "The Second King's city, the same city-line as Lucendra"
+  },
+  {
+   "cat": "History and the Kings",
+   "name": "The Charter",
+   "status": "DRAFT",
+   "source": "RF",
+   "what": "The First King's compact with the Rabbit Folk, giving them Warrenrow"
+  },
+  {
+   "cat": "The city (Lucendra)",
+   "name": "Lucendra, the City of Light",
+   "status": "CANON",
+   "source": "C",
+   "what": "The dense vertical city at the centre of the green. Parkour is how people move"
+  },
+  {
+   "cat": "The city (Lucendra)",
+   "name": "Lumen Ring",
+   "status": "CANON",
+   "source": "C, DS",
+   "what": "The festival plaza ring and first build zone (cell names locked 2026-09-24; zone mapping DRAFT)"
+  },
+  {
+   "cat": "The city (Lucendra)",
+   "name": "Citadel Spine",
+   "status": "CANON",
+   "source": "C, DS",
+   "what": "The Citadel, the jail island and its causeway, and the guard road (cell names locked 2026-09-24; zone mapping DRAFT)"
+  },
+  {
+   "cat": "The city (Lucendra)",
+   "name": "Crown Terraces",
+   "status": "CANON",
+   "source": "C, DS",
+   "what": "The east plateau of old government houses and the rich plateau (cell names locked 2026-09-24; zone mapping DRAFT)"
+  },
+  {
+   "cat": "The city (Lucendra)",
+   "name": "Inkward",
+   "status": "CANON",
+   "source": "C, DS",
+   "what": "The school hill: scholars, libraries, the Inkward Sentence (cell names locked 2026-09-24; zone mapping DRAFT)"
+  },
+  {
+   "cat": "The city (Lucendra)",
+   "name": "Warrenrow",
+   "status": "CANON",
+   "source": "C, DS",
+   "what": "The poor quarter and the digs; Rabbit Folk under the Charter (cell names locked 2026-09-24; zone mapping DRAFT)"
+  },
+  {
+   "cat": "The city (Lucendra)",
+   "name": "Dustveil",
+   "status": "CANON",
+   "source": "C, DS",
+   "what": "The market and main gate above, the undercity below (cell names locked 2026-09-24; zone mapping DRAFT)"
+  },
+  {
+   "cat": "The city (Lucendra)",
+   "name": "Veinworks",
+   "status": "CANON",
+   "source": "C, DS",
+   "what": "Industry and the docks (cell names locked 2026-09-24; zone mapping DRAFT)"
+  },
+  {
+   "cat": "The city (Lucendra)",
+   "name": "Civic heart",
+   "status": "DRAFT",
+   "source": "DS",
+   "what": "The Council Hall and the civic square"
+  },
+  {
+   "cat": "The city (Lucendra)",
+   "name": "Parkside",
+   "status": "DRAFT",
+   "source": "DS",
+   "what": "A park district"
+  },
+  {
+   "cat": "The city (Lucendra)",
+   "name": "East farms",
+   "status": "DRAFT",
+   "source": "DS",
+   "what": "Farmland inside the walls"
+  },
+  {
+   "cat": "The city (Lucendra)",
+   "name": "The Outskirts",
+   "status": "DRAFT",
+   "source": "DS",
+   "what": "The edge of the city by the green"
+  },
+  {
+   "cat": "The city (Lucendra)",
+   "name": "Old Castle Town",
+   "status": "DRAFT",
+   "source": "DS",
+   "what": "The town around the Old Castle"
+  },
+  {
+   "cat": "The city (Lucendra)",
+   "name": "The Council Hall",
+   "status": "ORIID",
+   "source": "SP",
+   "what": "A large new castle where the city's real business is done (Oriid 12/02)"
+  },
+  {
+   "cat": "The city (Lucendra)",
+   "name": "The Old Castle",
+   "status": "ORIID",
+   "source": "SP",
+   "what": "Publicly the King's house; secretly home to the King's knights, read as the Veiled Flame (Oriid 12/02)"
+  },
+  {
+   "cat": "The city (Lucendra)",
+   "name": "The Citadel",
+   "status": "ORIID",
+   "source": "memory: ramiris-v9",
+   "what": "The star-shaped fortress in the city centre beside the Council Hall (Oriid 12/02)"
+  },
+  {
+   "cat": "The city (Lucendra)",
+   "name": "The Gate Ward Office",
+   "status": "CANON",
+   "source": "CB",
+   "what": "Katrina's office on the inner side of the Citadel gatehouse"
+  },
+  {
+   "cat": "The city (Lucendra)",
+   "name": "The Spring Equinox Festival",
+   "status": "CANON",
+   "source": "C",
+   "what": "The Prologue's festival night, attacked by the Cult"
+  },
+  {
+   "cat": "The city (Lucendra)",
+   "name": "The NW temple",
+   "status": "DRAFT",
+   "source": "LO",
+   "what": "The outer face of the First King's tomb, where the Awakening happens"
+  },
+  {
+   "cat": "The city (Lucendra)",
+   "name": "The Listening Well",
+   "status": "DRAFT",
+   "source": "RF",
+   "what": "The Rabbit Folk's meeting place in Warrenrow"
+  },
+  {
+   "cat": "World and cosmos",
+   "name": "The King's hands",
+   "status": "ORIID",
+   "source": "FW",
+   "what": "The King's guard: ten fingers for two hands. Each is weaker than a priest; three or four fight at priest level (Oriid 17:03, my reading of the strength rule)"
+  },
+  {
+   "cat": "World and cosmos",
+   "name": "Cassius's hand",
+   "status": "ORIID",
+   "source": "FW",
+   "what": "The five priests besides Cassius, his fingers: the Cult's mirror of the King's hands (Oriid 17:03)"
+  },
+  {
+   "cat": "World and cosmos",
+   "name": "The eyes",
+   "status": "ORIID",
+   "source": "FW",
+   "what": "Objects Cassius has imbued with a faint trace of his power. The Unknown sees through them; their holders may not know. Not Horcruxes (Oriid 17:03)"
+  },
+  {
+   "cat": "World and cosmos",
+   "name": "The Summit",
+   "status": "DRAFT",
+   "source": "FW",
+   "what": "The meeting of the world's strongest that Cassius turned into the first offering (Oriid 17:03; the name is mine)"
+  },
+  {
+   "cat": "Factions",
+   "name": "City Guard",
+   "status": "CANON",
+   "source": "C",
+   "what": "The public guard, commanded by a Triumvirate of three Citadel Heads"
+  },
+  {
+   "cat": "Factions",
+   "name": "Order of the Veiled Flame",
+   "status": "CANON",
+   "source": "C",
+   "what": "The elite, secretive royal order; the Cult's yin-yang mirror. Not a starting door"
+  },
+  {
+   "cat": "Factions",
+   "name": "Underground Syndicates",
+   "status": "CANON",
+   "source": "C",
+   "what": "The underside; the Infamous door"
+  },
+  {
+   "cat": "Factions",
+   "name": "Nobles and the Great Houses",
+   "status": "CANON",
+   "source": "C",
+   "what": "Solari (light and fire crystal), Veyra (gravity and ore), Thalor (water, ice, essences)"
+  },
+  {
+   "cat": "Factions",
+   "name": "Scholars",
+   "status": "CANON",
+   "source": "C",
+   "what": "Keepers of fragments and Field Grammar"
+  },
+  {
+   "cat": "Factions",
+   "name": "Rabbit Folk",
+   "status": "CANON",
+   "source": "C",
+   "what": "A hybrid people with city districts; the urban branch of the Warrenkin"
+  },
+  {
+   "cat": "Factions",
+   "name": "Warrenkin",
+   "status": "CANON",
+   "source": "C, RF",
+   "what": "The wider Rabbit Folk lineage in the Frostshatter Peaks. Made by the First King, permanently (Oriid 12/02)"
+  },
+  {
+   "cat": "Factions",
+   "name": "Listeners",
+   "status": "DRAFT",
+   "source": "RF",
+   "what": "Rabbit Folk who hear heartbeats through stone; the Warren's wardens"
+  },
+  {
+   "cat": "Factions",
+   "name": "Cult of the Unknown",
+   "status": "CANON",
+   "source": "C, WF3",
+   "what": "Worships the Celestial. Six priest leaders; Wade leads its army"
+  },
+  {
+   "cat": "Factions",
+   "name": "Beast Tribes",
+   "status": "CANON",
+   "source": "C",
+   "what": "Four hostile sub-tribes born of Remiris experiments on cryo-animals. No trade, no alliances"
+  },
+  {
+   "cat": "Factions",
+   "name": "Windborne Clans",
+   "status": "CANON",
+   "source": "C",
+   "what": "Riders of the Endless Reach, led by Khaness Stormrider"
+  },
+  {
+   "cat": "Factions",
+   "name": "Grove Wardens",
+   "status": "CANON",
+   "source": "C",
+   "what": "Keepers of the Whispering Groves under Matron Silverwhisper"
+  },
+  {
+   "cat": "Factions",
+   "name": "Verdant Kin",
+   "status": "CANON",
+   "source": "C",
+   "what": "People of the Verdant Veil under Elder Thornwhisper"
+  },
+  {
+   "cat": "Factions",
+   "name": "Reefborn",
+   "status": "DRAFT",
+   "source": "GP",
+   "what": "The stilt people of the Azure Shallows"
+  },
+  {
+   "cat": "Factions",
+   "name": "The Council",
+   "status": "DRAFT",
+   "source": "EN",
+   "what": "The city's governing body in the Council Hall; a group the Iron Seal can take"
+  },
+  {
+   "cat": "Factions",
+   "name": "Five City Factions (codex list)",
+   "status": "CANON",
+   "source": "C",
+   "what": "Lumara Spire, Dustveil Undercity, Coral Throne, Forgeheart Citadel, Haven's Gate. Locked as a data model, nesting unfinished"
+  },
+  {
+   "cat": "Factions",
+   "name": "Five Core Factions (codex list)",
+   "status": "CANON",
+   "source": "C",
+   "what": "Iron Spire Collective, Void Cartel, Eternal Flame Enclave, Ashen Reavers, Nexus Accord. Not yet used in the Claude story"
+  },
+  {
+   "cat": "People",
+   "name": "Cassius Thorne, the Archon (the Polemarch)",
+   "status": "CANON",
+   "source": "WF3, CB",
+   "what": "Head priest of the Cult and one of its six priests; the other five are his hand, his fingers (Oriid 17:03). A councillor of the colony's world government whose faction misused reality-bending technology; he offered the world's strongest at one meeting, believing it good, and the Celestial wiped the colony out. Turned slowly by the Unknown through contact and the objects he imbues (its eyes). Over 900 years old, kept young by sacrifice; irredeemable. Twists Patience"
+  },
+  {
+   "cat": "People",
+   "name": "Wade Merrick",
+   "status": "CANON",
+   "source": "WF3, CB",
+   "what": "The Cult's Right Hand: leads its army, holds no priest rank, never speaks. Katrina's former fiancé"
+  },
+  {
+   "cat": "People",
+   "name": "Katrina Novák",
+   "status": "CANON",
+   "source": "CB",
+   "what": "Guard secretary at the Gate Ward Office. Carries the child to the gate in the Prologue"
+  },
+  {
+   "cat": "People",
+   "name": "Aldric Rowland Sterling",
+   "status": "CANON",
+   "source": "CB",
+   "what": "Commander of the King's Guard. Fights Wade to a draw at the Festival"
+  },
+  {
+   "cat": "People",
+   "name": "Saiya",
+   "status": "CANON",
+   "source": "SGC",
+   "what": "Wandering merchant, Cult-made channeler. Gave up Dawn Light and Volt to escape. Long-lived. The natural Ascension candidate"
+  },
+  {
+   "cat": "People",
+   "name": "Rhen Windmane",
+   "status": "CANON",
+   "source": "CA",
+   "what": "Windborne rider; companion. Favours Volt (surname and details DRAFT)"
+  },
+  {
+   "cat": "People",
+   "name": "Kaelin Windreed",
+   "status": "CANON",
+   "source": "CA",
+   "what": "From the Whispering Groves; hears the Whisper Shards. Companion (surname DRAFT)"
+  },
+  {
+   "cat": "People",
+   "name": "Lirael Mossvein",
+   "status": "CANON",
+   "source": "CA",
+   "what": "From the Verdant Veil; keeps the forest. Companion (surname DRAFT)"
+  },
+  {
+   "cat": "People",
+   "name": "Khaness Stormrider",
+   "status": "CANON",
+   "source": "C",
+   "what": "Leader of the Windborne Clans"
+  },
+  {
+   "cat": "People",
+   "name": "Matron Silverwhisper",
+   "status": "CANON",
+   "source": "C",
+   "what": "Head of the Grove Wardens"
+  },
+  {
+   "cat": "People",
+   "name": "Elder Thornwhisper",
+   "status": "CANON",
+   "source": "C",
+   "what": "Elder of the Verdant Kin"
+  },
+  {
+   "cat": "People",
+   "name": "Brin Calder",
+   "status": "LUNA",
+   "source": "CB",
+   "what": "Household parent, the Guard door"
+  },
+  {
+   "cat": "People",
+   "name": "Esen Pell",
+   "status": "LUNA",
+   "source": "CB",
+   "what": "Household parent, the clerks' door"
+  },
+  {
+   "cat": "People",
+   "name": "Rook Vane",
+   "status": "LUNA",
+   "source": "CB",
+   "what": "Household parent, the underside door"
+  },
+  {
+   "cat": "People",
+   "name": "Tovik Reed",
+   "status": "LUNA",
+   "source": "CB",
+   "what": "Household parent, the night door; the hidden fourth household"
+  },
+  {
+   "cat": "People",
+   "name": "Elder Irena Havel",
+   "status": "LUNA",
+   "source": "CB",
+   "what": "Elder of the Rabbit Folk in Warrenrow"
+  },
+  {
+   "cat": "People",
+   "name": "Hesper",
+   "status": "LUNA",
+   "source": "CB",
+   "what": "Named in Luna's set (see Team/Luna)"
+  },
+  {
+   "cat": "People",
+   "name": "Ysolde Varn, the Almoner",
+   "status": "LUNA",
+   "source": "LN, CB",
+   "what": "Priest; twists Charity. Hunt owner: the City Guard"
+  },
+  {
+   "cat": "People",
+   "name": "Radomir Kessel, the Shepherd",
+   "status": "LUNA",
+   "source": "LN, CB",
+   "what": "Priest; twists Humility. Hunt owner: the Syndicates"
+  },
+  {
+   "cat": "People",
+   "name": "Baltasar Ondrák, the Mender",
+   "status": "LUNA",
+   "source": "LN, CB",
+   "what": "Priest; twists Kindness. Hunt owner: the Rabbit Folk"
+  },
+  {
+   "cat": "People",
+   "name": "Konstantin Ruhl, the Reader",
+   "status": "LUNA",
+   "source": "LN, CB",
+   "what": "Priest; twists Diligence. Hunt owner: the Scholars"
+  },
+  {
+   "cat": "People",
+   "name": "Mathilde Saur, the Chandler",
+   "status": "LUNA",
+   "source": "LN, CB",
+   "what": "Priest; twists Temperance. Hunt owner: the Great Houses"
+  },
+  {
+   "cat": "People",
+   "name": "Ottilie Krenn, the Vestal",
+   "status": "DRAFT",
+   "source": "CB",
+   "what": "CUT [Oriid via card - 17:07 - 12/02/2026]: Cassius is one of six priests. Was the sixth priest; twisted Chastity. Hunt owner: the City Guard and, in secret, the Veiled Flame"
+  },
+  {
+   "cat": "People",
+   "name": "Tobin Havel",
+   "status": "DRAFT",
+   "source": "RF",
+   "what": "Irena's grandson; offers the neutral player a way to earn a door"
+  },
+  {
+   "cat": "People",
+   "name": "Nim",
+   "status": "DRAFT",
+   "source": "RF",
+   "what": "Fringe Rabbit Folk smuggler with hidden ears (renamed from Pell)"
+  },
+  {
+   "cat": "People",
+   "name": "The hooded child",
+   "status": "DRAFT",
+   "source": "RF",
+   "what": "Rabbit Folk child who teaches the player to keep still at the Festival; Tobin's sister"
+  },
+  {
+   "cat": "People",
+   "name": "Edda Lorn",
+   "status": "DRAFT",
+   "source": "LS",
+   "what": "The frozen guide spirit in the Ice Dungeon: the one the Third King swore to, left waiting at the bottom. The Rime Bride is the ice's copy of her waiting"
+  },
+  {
+   "cat": "People",
+   "name": "Hadda Rhenmark",
+   "status": "DRAFT",
+   "source": "GP",
+   "what": "Keeper of the Windborne camp's door (helper: Arlo)"
+  },
+  {
+   "cat": "People",
+   "name": "Mother Sela",
+   "status": "DRAFT",
+   "source": "GP",
+   "what": "Keeper of the Reefborn stilts (helper: Odo)"
+  },
+  {
+   "cat": "People",
+   "name": "Ser Mirela Vost",
+   "status": "DRAFT",
+   "source": "GP",
+   "what": "Keeper of the Old Castle's knight halls (helper: Bram)"
+  },
+  {
+   "cat": "People",
+   "name": "Sergeant Ilse Dorn",
+   "status": "DRAFT",
+   "source": "GP",
+   "what": "Keeper of the Council Hall vaults (helper: Wen)"
+  },
+  {
+   "cat": "People",
+   "name": "Sorrel",
+   "status": "DRAFT",
+   "source": "Region questlines",
+   "what": "A Grove Warden who tracks the wrong chime"
+  },
+  {
+   "cat": "Powers, labyrinths and Keepers",
+   "name": "Pyre",
+   "status": "ORIID",
+   "source": "LO, LS",
+   "what": "Power 1 in unlock order (Oriid 12/02). Ward code Thermal. Labyrinth: The Lamp Cellars (DRAFT name). Keeper: The Cinder Warden (DRAFT). Virtue: Temperance. Built by The First King"
+  },
+  {
+   "cat": "Powers, labyrinths and Keepers",
+   "name": "Hoarfrost",
+   "status": "ORIID",
+   "source": "LO, LS",
+   "what": "Power 2 in unlock order (Oriid 12/02). Ward code Kinetic. Labyrinth: The Ice Dungeon (DRAFT name). Keeper: The Rime Bride (DRAFT). Virtue: Chastity. Built by The Third King"
+  },
+  {
+   "cat": "Powers, labyrinths and Keepers",
+   "name": "Volt",
+   "status": "ORIID",
+   "source": "LO, LS",
+   "what": "Power 3 in unlock order (Oriid 12/02). Ward code Electrostatic. Labyrinth: Stormheart (DRAFT name). Keeper: The Linesman (DRAFT). Virtue: Diligence. Built by The Fifth King"
+  },
+  {
+   "cat": "Powers, labyrinths and Keepers",
+   "name": "Aqua",
+   "status": "ORIID",
+   "source": "LO, LS",
+   "what": "Power 4 in unlock order (Oriid 12/02). Ward code Aqua. Labyrinth: The Azure Shallows (DRAFT name). Keeper: The Drowned Mercy (DRAFT). Virtue: Kindness. Built by The Second King"
+  },
+  {
+   "cat": "Powers, labyrinths and Keepers",
+   "name": "Thrum",
+   "status": "ORIID",
+   "source": "LO, LS",
+   "what": "Power 5 in unlock order (Oriid 12/02). Ward code Resonant. Labyrinth: Ironroot (DRAFT name). Keeper: The Bellwright (DRAFT). Virtue: Charity. Built by The Sixth King"
+  },
+  {
+   "cat": "Powers, labyrinths and Keepers",
+   "name": "Draw",
+   "status": "ORIID",
+   "source": "LO, LS",
+   "what": "Power 6 in unlock order (Oriid 12/02). Ward code Gravitational. Labyrinth: The Deep Warren (DRAFT name). Keeper: The Last Listener (DRAFT). Virtue: Humility. Built by The First King"
+  },
+  {
+   "cat": "Powers, labyrinths and Keepers",
+   "name": "Dawnlight",
+   "status": "ORIID",
+   "source": "LO, LS",
+   "what": "Power 7 in unlock order (Oriid 12/02). Ward code Luminous. Labyrinth: The Sunstone Waste (DRAFT name). Keeper: The King's Shadow (DRAFT). Virtue: Patience. Built by The First King (his tomb)"
+  },
+  {
+   "cat": "Powers, labyrinths and Keepers",
+   "name": "The false moon (the eighth labyrinth)",
+   "status": "ORIID",
+   "source": "MP",
+   "what": "The final gate leads into the prison inside the false moon: three halls, Cassius at the door, the window room [Oriid Direct - 16:15 - 12/02/2026]"
+  },
+  {
+   "cat": "Powers, labyrinths and Keepers",
+   "name": "King's Trial",
+   "status": "CANON",
+   "source": "LS",
+   "what": "A labyrinth's inner trial of character. Oriid (15:51, 12/02): the first visit is the King's Trial; a hidden second visit is the Awakening",
+   "note": "Visit order waits on Oriid's lore confirmation"
+  },
+  {
+   "cat": "Powers, labyrinths and Keepers",
+   "name": "Echo",
+   "status": "DRAFT",
+   "source": "LS",
+   "what": "A King's memory that walks a labyrinth ahead of the player and shows the way"
+  },
+  {
+   "cat": "Powers, labyrinths and Keepers",
+   "name": "Keeper",
+   "status": "DRAFT",
+   "source": "BK",
+   "what": "The boss at the end of each labyrinth's first pass"
+  },
+  {
+   "cat": "Powers, labyrinths and Keepers",
+   "name": "Embodiment",
+   "status": "CANON",
+   "source": "C",
+   "what": "Embodied Remiris: a temporary body enhancement. Each power has one; ultimates fire while Embodied (Oriid 12/02)"
+  },
+  {
+   "cat": "Powers, labyrinths and Keepers",
+   "name": "Ultra embodiment",
+   "status": "ORIID",
+   "source": "FB",
+   "what": "The awakened form for the time-stop fight (Oriid 16:23); its verbs are DRAFT"
+  },
+  {
+   "cat": "Powers, labyrinths and Keepers",
+   "name": "Sync strike",
+   "status": "DRAFT",
+   "source": "PD",
+   "what": "The blade strike that pays off a power's mark. Player text says 'sync'"
+  },
+  {
+   "cat": "Powers, labyrinths and Keepers",
+   "name": "Ward",
+   "status": "ORIID",
+   "source": "BK",
+   "what": "A Cult adept's power shield only its answering power breaks. Tier 1 none, tier 2 fixed, tier 3 adapting (Oriid 12/02)"
+  },
+  {
+   "cat": "Powers, labyrinths and Keepers",
+   "name": "Whisper Shards",
+   "status": "CANON",
+   "source": "C",
+   "what": "Memory crystals of the Whispering Groves; Kaelin hears them whole"
+  },
+  {
+   "cat": "Powers, labyrinths and Keepers",
+   "name": "Late materials",
+   "status": "CANON",
+   "source": "C",
+   "what": "Aetherium, Veilshard, Teraforge"
+  },
+  {
+   "cat": "The Cult's creatures",
+   "name": "Pack Hunter",
+   "status": "DRAFT",
+   "source": "HL",
+   "what": "One of the five hybrid lines the Cult makes (canon: five hybrid monsters; the line names are Claude's)"
+  },
+  {
+   "cat": "The Cult's creatures",
+   "name": "Warden",
+   "status": "DRAFT",
+   "source": "HL",
+   "what": "One of the five hybrid lines the Cult makes (canon: five hybrid monsters; the line names are Claude's)"
+  },
+  {
+   "cat": "The Cult's creatures",
+   "name": "Hulk",
+   "status": "DRAFT",
+   "source": "HL",
+   "what": "One of the five hybrid lines the Cult makes (canon: five hybrid monsters; the line names are Claude's)"
+  },
+  {
+   "cat": "The Cult's creatures",
+   "name": "Skirler",
+   "status": "DRAFT",
+   "source": "HL",
+   "what": "One of the five hybrid lines the Cult makes (canon: five hybrid monsters; the line names are Claude's)"
+  },
+  {
+   "cat": "The Cult's creatures",
+   "name": "Binder",
+   "status": "DRAFT",
+   "source": "HL",
+   "what": "One of the five hybrid lines the Cult makes (canon: five hybrid monsters; the line names are Claude's)"
+  },
+  {
+   "cat": "The Cult's creatures",
+   "name": "Thrall",
+   "status": "DRAFT",
+   "source": "HL, CE",
+   "what": "A human the Cult has bound; the common Cult foe"
+  },
+  {
+   "cat": "Regions",
+   "name": "Shattered Crowns",
+   "status": "CANON",
+   "source": "C",
+   "what": "Two ranges: the Verdant Crowns (woodland, the Aetherium Observatory) and the Frostshatter Peaks (vast, snow, the Warrenkin)"
+  },
+  {
+   "cat": "Regions",
+   "name": "Endless Reach",
+   "status": "CANON",
+   "source": "C",
+   "what": "Great plains of golden grass, Thunderstep weather; the Windborne. Sky Sentinel Grove"
+  },
+  {
+   "cat": "Regions",
+   "name": "Whispering Groves",
+   "status": "CANON",
+   "source": "C",
+   "what": "Buffer woodland with Chime Storms; the Grove Wardens. Whispering Shrine"
+  },
+  {
+   "cat": "Regions",
+   "name": "Verdant Veil",
+   "status": "CANON",
+   "source": "C",
+   "what": "The twilight forest of moving trees; the Verdant Kin. Ironroot Cathedral"
+  },
+  {
+   "cat": "Regions",
+   "name": "Azure Expanse",
+   "status": "CANON",
+   "source": "C",
+   "what": "The sea: the Shallows, the Veils, the Abyssal Graveyard"
+  },
+  {
+   "cat": "Regions",
+   "name": "Sunscar Wastes, Twin Mirrors, Green Belt, Veins of the Land, Elder Canopy",
+   "status": "CANON",
+   "source": "C",
+   "what": "Overview-only regions"
+  },
+  {
+   "cat": "Story systems",
+   "name": "The Heart",
+   "status": "ORIID",
+   "source": "RF, EN",
+   "what": "The private good-evil track read from the major choices (Oriid 12/02). Bands: absolute good, good, neutral, evil, absolute evil. Separate from public fame"
+  },
+  {
+   "cat": "Story systems",
+   "name": "Status Compass",
+   "status": "CANON",
+   "source": "C",
+   "what": "Public legend on two axes: Known to Unknown, Notorious to Heroic"
+  },
+  {
+   "cat": "Story systems",
+   "name": "Faction Standing",
+   "status": "CANON",
+   "source": "C",
+   "what": "Mechanical access per faction, -100 to +100"
+  },
+  {
+   "cat": "Story systems",
+   "name": "Records",
+   "status": "DRAFT",
+   "source": "MS",
+   "what": "Public facts the world remembers about the player's choices"
+  },
+  {
+   "cat": "Story systems",
+   "name": "Choke Points",
+   "status": "CANON",
+   "source": "C, WF3",
+   "what": "Five unbreakable story actions at the starts and ends of chapters; a death restarts the checkpoint"
+  },
+  {
+   "cat": "Story systems",
+   "name": "Lockdown",
+   "status": "CANON",
+   "source": "C",
+   "what": "The city after the Festival; first free roam is Lockdown Day 1"
+  },
+  {
+   "cat": "Story systems",
+   "name": "Overtime",
+   "status": "CANON",
+   "source": "WF3",
+   "what": "Act 4 mode if every priest but Cassius is dead: he gathers souls by mass killing and the player races the hover bike"
+  },
+  {
+   "cat": "Story systems",
+   "name": "District Price",
+   "status": "DRAFT",
+   "source": "MS",
+   "what": "Act 4: each district is in one of four states, from open to lost (Q37)"
+  },
+  {
+   "cat": "Story systems",
+   "name": "Soul rest",
+   "status": "ORIID",
+   "source": "CA",
+   "what": "Where a sworn companion's soul goes on death outside the city; the claim brings them back (Oriid 12/02)"
+  },
+  {
+   "cat": "Story systems",
+   "name": "The oath",
+   "status": "DRAFT",
+   "source": "CA",
+   "what": "A companion's binding vow; after it their soul is tied to the player's"
+  },
+  {
+   "cat": "Story systems",
+   "name": "Major choices",
+   "status": "DRAFT",
+   "source": "`Claude/story/Major_choices_v1_OPTION.md`",
+   "what": "The numbered choices that write the Heart"
+  },
+  {
+   "cat": "Endings and their places",
+   "name": "The stair of seven",
+   "status": "DRAFT",
+   "source": "EN, `Claude/scripts/endings/ending_places.json`",
+   "what": "Best: light seven sockets and climb into the Celestial"
+  },
+  {
+   "cat": "Endings and their places",
+   "name": "The seal stone",
+   "status": "DRAFT",
+   "source": "EN, `Claude/scripts/endings/ending_places.json`",
+   "what": "Good or Temp: the First King's white stone; a vessel holds it"
+  },
+  {
+   "cat": "Endings and their places",
+   "name": "Cassius's iron ring",
+   "status": "DRAFT",
+   "source": "EN, `Claude/scripts/endings/ending_places.json`",
+   "what": "Iron Seal (evil run): pay with a group of strong-willed people"
+  },
+  {
+   "cat": "Endings and their places",
+   "name": "The tether line",
+   "status": "DRAFT",
+   "source": "EN, `Claude/scripts/endings/ending_places.json`",
+   "what": "Damnation (evil run): put out the city's districts. The bloody route (Oriid 16:23)"
+  },
+  {
+   "cat": "Endings and their places",
+   "name": "The black seam",
+   "status": "DRAFT",
+   "source": "EN, `Claude/scripts/endings/ending_places.json`",
+   "what": "Redemption (evil run): walk in with empty hands"
+  },
+  {
+   "cat": "Endings and their places",
+   "name": "Best, Good, Temp, Iron Seal, Damnation, Redemption",
+   "status": "ORIID",
+   "source": "EN, `Claude/scripts/endings/ending_places.json`",
+   "what": "The six endings; acts at places, never a menu [Oriid Direct - 15:50 - 12/02/2026]"
+  }
+ ]
+}

@@ -1,0 +1,60 @@
+{
+  // [DRAFT - Claude] Side quest, fishing. Old Marra Dunne at the harbour wall wants a glass-eye pike from the Ring cistern, to settle a forty-year bet with her late husband.
+  "id": "sq_fish_order",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Marra Dunne",
+      "line": "My Tobin swore there was a glass-eye pike in the Ring cistern. I swore there wasn't. Forty years we argued, and then he went and died before either of us won.",
+      "options": [
+        {
+          "text": "I'll fish the cistern for you.",
+          "goto": "b",
+          "set": [
+            "sq.fish_order.on"
+          ]
+        },
+        {
+          "text": "Why does it matter now?",
+          "goto": "why"
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "who": "Marra Dunne",
+      "line": "Because if it's there, he was right, and I'd like to tell him so. People should get told when they're right. Even late.",
+      "next": "b2"
+    },
+    {
+      "id": "b2",
+      "who": "Marra Dunne",
+      "line": "Well? Your rod's not going to cast itself.",
+      "options": [
+        {
+          "text": "I'll fish the cistern for you.",
+          "goto": "b",
+          "set": [
+            "sq.fish_order.on"
+          ]
+        },
+        {
+          "text": "Not today.",
+          "goto": "no"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Marra Dunne",
+      "line": "Night, he said. After rain. With bread, because Tobin never owned a worm in his life."
+    },
+    {
+      "id": "no",
+      "who": "Marra Dunne",
+      "line": "Then the bet stands. It's stood this long."
+    }
+  ]
+}

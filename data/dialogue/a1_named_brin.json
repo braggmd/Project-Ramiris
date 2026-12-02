@@ -7,13 +7,13 @@
     {
       "id": "name",
       "who": "Brin Calder",
-      "line": "There's a place west the Guard won't send anyone. I think it was waiting for you.",
+      "line": "There's a place up in the hills west of here the Guard won't send anyone. I think it was waiting for you.",
       "next": "known"
     },
     {
       "id": "known",
       "who": "Brin Calder",
-      "line": "West, past the last farm. You'll know it by the cold.",
+      "line": "West, up in the hills past the Old Castle. You'll know it by the cold.",
       "options": [
         {
           "text": "I'll go.",

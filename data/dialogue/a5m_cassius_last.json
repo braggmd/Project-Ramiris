@@ -1,0 +1,49 @@
+{
+  // [DRAFT - Claude] Act 5. Cassius's last words, after his fight at the prison door (non-Shadow runs; a5_shadow_cassius covers the Shadow).
+  "id": "a5m_cassius_last",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Cassius Thorne",
+      "line": "Nine hundred years of other people's lives. Keeping young is easy. Staying the same man isn't.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Cassius Thorne",
+      "line": "I thought I was saving everyone. I want someone to know that. It doesn't help. I'd still like it known.",
+      "options": [
+        {
+          "text": "I'll remember.",
+          "goto": "c",
+          "set": [
+            "cassius.heard"
+          ]
+        },
+        {
+          "text": "Nobody will know.",
+          "goto": "d"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "who": "Cassius Thorne",
+      "line": "Then you're kinder than it is. Mind that. It'll try to fix it.",
+      "next": "e"
+    },
+    {
+      "id": "d",
+      "who": "Cassius Thorne",
+      "line": "Good. That's fair.",
+      "next": "e"
+    },
+    {
+      "id": "e",
+      "who": "Narration",
+      "line": "He comes apart into grey light, and the light runs down the walls, and the walls start to remember."
+    }
+  ]
+}

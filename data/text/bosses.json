@@ -48,7 +48,7 @@
     "subtitle": "the Chandler",
     "line": "She counts what the city can afford."
    },
-   "defeat": "Her lamps go out, and real light comes back."
+   "defeat": "Her ledger closes, and the power comes back."
   },
   "hunt_mender": {
    "name": "The Mender",
@@ -82,7 +82,7 @@
    "card": {
     "title": "THUNDERHOOF",
     "subtitle": "The herd bull of the Endless Reach",
-    "line": "A Cult lamp burns in the grass, and the bull is mad with it."
+    "line": "A Cult censer burns in the grass, and the bull is mad with it."
    },
    "defeat": "The herd moves again."
   },
@@ -118,7 +118,7 @@
    "card": {
     "title": "THE KING'S SHADOW",
     "subtitle": "Keeper of the First King's tomb",
-    "line": "Cassius, as he was in the First War."
+    "line": "The First King's wrath, left behind."
    },
    "defeat": "The shadow thins in the light, and goes."
   },

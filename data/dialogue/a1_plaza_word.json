@@ -1,12 +1,12 @@
 {
-  // [DRAFT - Claude] Lockdown. A neighbor asks for a word: carry her boy's medicine from the Almoner's hall. Sets up major choice row 2.
+  // [DRAFT - Claude] Lockdown. A neighbour asks for a word: carry her boy's medicine from the Almoner's hall. Sets up major choice row 2.
   "id": "a1_plaza_word",
   "draft": true,
   "start": "ask",
   "nodes": [
     {
       "id": "ask",
-      "who": "Neighbor",
+      "who": "Neighbour",
       "line": "The Guard won't let me past the Ring. The hall has his medicine. Will you carry it to me?",
       "options": [
         {
@@ -14,7 +14,7 @@
           "goto": "yes",
           "promise": {
             "id": "medicine_neighbor",
-            "text": "carry the medicine to the neighbor's boy"
+            "text": "carry the medicine to the neighbour's boy"
           }
         },
         {
@@ -25,12 +25,12 @@
     },
     {
       "id": "yes",
-      "who": "Neighbor",
+      "who": "Neighbour",
       "line": "Blue bottle, wax seal. Thank you. He's six."
     },
     {
       "id": "no",
-      "who": "Neighbor",
+      "who": "Neighbour",
       "line": "Then I'll ask someone who can."
     }
   ]

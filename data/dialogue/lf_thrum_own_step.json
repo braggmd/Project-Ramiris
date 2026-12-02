@@ -1,0 +1,47 @@
+{
+  // [DRAFT - Claude] The sin-side room: the Thirteenth Door. The player's own step (Charity or Greed). Sets labyrinth.thrum.own_step.
+  "id": "lf_thrum_own_step",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "Twelve doors open as you reach them. The thirteenth won't, unless you give it the thing you use most, just for the length of the room.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "It says you'll get it back at the end. Doors say a lot of things.",
+      "options": [
+        {
+          "text": "Give it.",
+          "goto": "v",
+          "set": [
+            "labyrinth.thrum.own_step=virtue"
+          ],
+          "heart": "good"
+        },
+        {
+          "text": "Keep it, and break the door down.",
+          "goto": "s",
+          "set": [
+            "labyrinth.thrum.own_step=sin"
+          ],
+          "heart": "evil"
+        }
+      ]
+    },
+    {
+      "id": "v",
+      "who": "Narration",
+      "line": "You walk the room without it. At the far end it's waiting on a stump, exactly where you'd hope."
+    },
+    {
+      "id": "s",
+      "who": "Narration",
+      "line": "The door breaks. The room behind it is empty, and so is the next one, and the next."
+    }
+  ]
+}

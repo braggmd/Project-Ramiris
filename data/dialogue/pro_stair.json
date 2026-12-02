@@ -1,12 +1,12 @@
 {
-  // [DRAFT - Claude] The Citadel stair. Wade kills the Pack Hunter and holds the wound. Katrina's first line.
+  // [DRAFT - Claude] FINAL DRAFT. The Citadel stair. Wade kills the Pack Hunter and holds the wound. Katrina's first line.
   "id": "pro_stair",
   "draft": true,
   "start": "wound",
   "nodes": [
     {
       "id": "wound",
-      "who": "Armored man",
+      "who": "Armoured man",
       "line": "He says nothing. A gauntlet presses your hand over the bite and holds it there, longer than it needs to.",
       "options": [
         {
@@ -35,8 +35,8 @@
     },
     {
       "id": "pause",
-      "who": "Armored man",
-      "line": "He stops for one breath. Then he is gone down the stair.",
+      "who": "Armoured man",
+      "line": "He stops for one breath. Then he's gone down the stair, against the crowd.",
       "next": "katrina"
     },
     {
@@ -48,7 +48,7 @@
     {
       "id": "steady",
       "who": "Katrina",
-      "line": "Eyes on me. You're all right. Hand stays where he put it."
+      "line": "Eyes on me. On me. You're all right. Keep your hand where he put it, and climb."
     }
   ]
 }

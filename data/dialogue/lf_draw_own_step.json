@@ -1,0 +1,47 @@
+{
+  // [DRAFT - Claude] The sin-side room: the Throne Well. The player's own step (Humility or Pride). Sets labyrinth.draw.own_step.
+  "id": "lf_draw_own_step",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "The Well climbs past every moment you ever went back and changed. Its walls show them. At the top is a throne carved for the First King, and it's empty.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "You could sit in it. Nobody would stop you.",
+      "options": [
+        {
+          "text": "Climb past it and keep going.",
+          "goto": "v",
+          "set": [
+            "labyrinth.draw.own_step=virtue"
+          ],
+          "heart": "good"
+        },
+        {
+          "text": "Sit down.",
+          "goto": "s",
+          "set": [
+            "labyrinth.draw.own_step=sin"
+          ],
+          "heart": "evil"
+        }
+      ]
+    },
+    {
+      "id": "v",
+      "who": "Narration",
+      "line": "Above the throne the Well opens on the mountainside, in daylight. Whoever carved it never got this far."
+    },
+    {
+      "id": "s",
+      "who": "Narration",
+      "line": "It fits you perfectly. That's the worst of it. The Well closes over your head like a hand."
+    }
+  ]
+}

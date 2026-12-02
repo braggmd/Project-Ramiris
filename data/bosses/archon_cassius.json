@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "status": "DRAFT (systems thread confirmed shape 12/02; story thread arena and priest patterns)",
   "source": "Boss_data_spec_v1_OPTION.md",
   "id": "archon_cassius",
@@ -110,5 +110,209 @@
     "chandler",
     "mender"
   ],
-  "balanceNote": "Cassius is the sixth priest and the hand's palm: five fingers, each pattern gone if that priest is dead. Health 4500 = 1.6x the strongest finger"
+  "balanceNote": "Cassius is the sixth priest and the hand's palm: five fingers, each pattern gone if that priest is dead. Health 4500 = 1.6x the strongest finger",
+  "fight": {
+    "rules": "Phases follow the ward, never a health bar (Bosses and Keepers v1). Every big move has a sight tell, a sound tell and a pause; white glow = unblockable. A clean parry breaks any ward; the blade wears any ward down. During a re-form wait the boss repositions or summons, never takes a free hit.",
+    "damageScale": "player health points vs a 100-point adult; DifficultyRows.FoeDamageMult applies on top (Easier x0.7 adult, NG+ steps)",
+    "reformChoice": "built rule: the re-formed ward is one the last breaking power cannot answer and, if the player holds another answer, one their favourite power cannot answer either. 'wardIf' rows below are the authored picks the rule should land on; when the player lacks the answer the rule picks again",
+    "arena": {
+      "scene": "moon_door_landing",
+      "shape": "a round landing 28 m across at the top of the long ramp; the door light at one edge, three cover pillars, the kneel ring opposite the door",
+      "size": 28
+    },
+    "moves": [
+      {
+        "id": "first_war_blade",
+        "name": "First War blade",
+        "kind": "melee",
+        "windup": 0.55,
+        "active": 0.2,
+        "recover": 0.7,
+        "damage": 18,
+        "range": 2.6,
+        "tell": {
+          "sight": "the blade drinks the light around it",
+          "sound": "a low hum rising"
+        },
+        "defend": "parry",
+        "fromStage": 0,
+        "does": "Three-cut chain; the third cut is late by 0.3 s to catch early dodgers",
+        "cooldown": 2.5
+      },
+      {
+        "id": "thrust_step",
+        "name": "Step and thrust",
+        "kind": "gap_close",
+        "windup": 0.7,
+        "active": 0.25,
+        "recover": 0.9,
+        "damage": 22,
+        "range": 7,
+        "tell": {
+          "sight": "he sets his back foot",
+          "sound": "cloth snap"
+        },
+        "defend": "parry or side-dodge",
+        "fromStage": 0,
+        "does": "Closes 7 m in one step; punishes backing off",
+        "cooldown": 4
+      },
+      {
+        "id": "ward_turn",
+        "name": "Ward turn",
+        "kind": "reposition",
+        "windup": 0.0,
+        "active": 1.0,
+        "recover": 0.0,
+        "damage": 0,
+        "range": 0,
+        "tell": {
+          "sight": "ward ring spins",
+          "sound": "stg_ward_turn"
+        },
+        "defend": "none",
+        "fromStage": 0,
+        "does": "During every re-form wait he walks to the far side of the landing and speaks; never attacks"
+      },
+      {
+        "id": "priest_pattern",
+        "name": "My fingers used to do this",
+        "kind": "pattern",
+        "windup": 0.8,
+        "active": 0.0,
+        "recover": 0.8,
+        "damage": 0,
+        "range": 12,
+        "tell": {
+          "sight": "the dead priest's colour in his palm",
+          "sound": "that priest's sound"
+        },
+        "defend": "see pattern",
+        "fromStage": 1,
+        "does": "Casts one living priest's pattern (priestPatterns), each at most once per stage, never two at once",
+        "cooldown": 9
+      },
+      {
+        "id": "seal_pull",
+        "name": "Seal pull",
+        "kind": "pull",
+        "windup": 1.2,
+        "active": 2.0,
+        "recover": 1.0,
+        "damage": 10,
+        "range": 28,
+        "tell": {
+          "sight": "the door light floods the floor in a line",
+          "sound": "a deep inhale"
+        },
+        "defend": "sprint across the line or anchor (Draw well, Hoarfrost freeze in place)",
+        "fromStage": 2,
+        "does": "Drags the player 6 m toward the door light; touching it costs 25 and resets the stage's ward wear",
+        "answer": [
+          "draw",
+          "hoarfrost"
+        ],
+        "cooldown": 12
+      },
+      {
+        "id": "celestial_mantle",
+        "name": "Celestial mantle",
+        "kind": "buff",
+        "windup": 1.5,
+        "active": 6.0,
+        "recover": 0.0,
+        "damage": 0,
+        "range": 0,
+        "tell": {
+          "sight": "the moon's black seam opens behind him",
+          "sound": "chorus swell"
+        },
+        "defend": "keep pressure; a clean parry during the mantle staggers him 2 s",
+        "fromStage": 3,
+        "does": "Final ward 'celestial': only a clean parry or a Dawnlight finisher breaks it (bladeOnly rule plus Dawnlight). Hits during the mantle heal him 2% each",
+        "cooldown": 16
+      },
+      {
+        "id": "hand_of_five",
+        "name": "The hand closes",
+        "kind": "area",
+        "windup": 1.4,
+        "active": 0.4,
+        "recover": 1.2,
+        "damage": 30,
+        "range": 6,
+        "tell": {
+          "sight": "five lights rise from the floor in a ring",
+          "sound": "five notes, low to high"
+        },
+        "defend": "leave the ring; the gap is where a dead priest's light is missing",
+        "fromStage": 3,
+        "does": "One ring point per living priest; dead priests leave a gap, so more dead priests = a wider way out",
+        "cooldown": 14,
+        "unblockable": true
+      }
+    ],
+    "phases": [
+      {
+        "stage": 0,
+        "trigger": "start",
+        "ward": "per_build",
+        "addMove": "first_war_blade",
+        "bark": "bs_archon_cassius_first_war_blade",
+        "also": [
+          "thrust_step"
+        ]
+      },
+      {
+        "stage": 1,
+        "trigger": "ward_break_1",
+        "ward": "reform_rule",
+        "addMove": "priest_pattern",
+        "arenaChange": "kneel ring lights if any priest was spared",
+        "bark": "bs_archon_cassius_priest_pattern"
+      },
+      {
+        "stage": 2,
+        "trigger": "ward_break_2",
+        "ward": "reform_rule",
+        "addMove": "seal_pull",
+        "arenaChange": "the door light opens a line across the landing"
+      },
+      {
+        "stage": 3,
+        "trigger": "ward_break_3",
+        "ward": "celestial",
+        "addMove": "celestial_mantle",
+        "arenaChange": "the black seam opens; pillars crack (no cover after 20 s)",
+        "also": [
+          "hand_of_five"
+        ]
+      }
+    ],
+    "storyThree": "The story's three phases map as: blade (stages 0-1), the hand (stage 2), the mantle (stage 3)",
+    "scaling": {
+      "perLivingPriest": {
+        "healthAdd": 150,
+        "pattern": true
+      },
+      "allPriestsDead": "the shortest fight: stages 1 and 2 have no patterns, only blade and seal pull"
+    },
+    "ai": {
+      "preferredRange": [
+        2,
+        5
+      ],
+      "aggression": 0.6,
+      "attackTokens": 2,
+      "neverTaunts": true,
+      "neverFlees": true,
+      "lowHealth": "at 10% he stops attacking for 3 s and says the player's name; finisher prompt opens"
+    },
+    "finisher": {
+      "needs": "the celestial ward broken",
+      "scene": "a5_cassius_end"
+    },
+    "coop": "the seal pull picks the player nearer the door; the hand ring centres between both players"
+  },
+  "fightSource": "Boss fights v1 (systems thread 12/02): Claude/systems/Boss_fights_v1_OPTION.md. Story beats: Labyrinth interiors, Boss encounter scripts, Final boss Celestial. All DRAFT"
 }

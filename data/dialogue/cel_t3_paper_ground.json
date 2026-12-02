@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Tier 3, stage 0, adds paper_ground.
+  "id": "cel_t3_paper_ground",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "The Celestial (chorus)",
+      "line": "Paper."
+    }
+  ]
+}

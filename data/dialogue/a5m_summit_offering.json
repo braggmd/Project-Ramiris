@@ -1,0 +1,60 @@
+{
+  // [DRAFT - Claude] Act 5, memory room 2. The offering. Cassius asks the gathered strong to join hands; he believes he is saving everyone.
+  "id": "a5m_summit_offering",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Young Cassius",
+      "line": "Join hands, please. All of you. It needs to feel us as one.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "They do. They're smiling. Somebody makes a joke about the speeches.",
+      "next": "c"
+    },
+    {
+      "id": "c",
+      "who": "Young Cassius",
+      "line": "I'm sorry. It asked for the strongest, and you are the strongest. After this it will leave the rest of the world alone. I promise you that.",
+      "next": "d"
+    },
+    {
+      "id": "d",
+      "who": "Narration",
+      "line": "The light goes out of the hall all at once, as if someone breathed in. When it comes back, he's the only one standing. He's still holding two hands.",
+      "next": "e"
+    },
+    {
+      "id": "e",
+      "who": "Narration",
+      "line": "Outside the glass, the sky is opening.",
+      "options": [
+        {
+          "text": "Look away.",
+          "goto": "f"
+        },
+        {
+          "text": "Keep watching.",
+          "goto": "g",
+          "set": [
+            "moon.summit_watched"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f",
+      "who": "Narration",
+      "line": "The memory lets you go."
+    },
+    {
+      "id": "g",
+      "who": "Narration",
+      "line": "It didn't leave. It came in through the place he'd made for it, and kept coming. The memory ends where the world did."
+    }
+  ]
+}

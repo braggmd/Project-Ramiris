@@ -1,0 +1,45 @@
+{
+  // [DRAFT - Claude] Act 5. The top of the ring tower: the gate. The player doesn't know it leads to the moon.
+  "id": "a5m_gate",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "The stair ends in a ring of white stone standing on nothing. The air inside it is the colour of the second moon.",
+      "options": [
+        {
+          "text": "Step through.",
+          "goto": "b",
+          "set": [
+            "moon.entered"
+          ]
+        },
+        {
+          "text": "Wait.",
+          "goto": "w"
+        }
+      ]
+    },
+    {
+      "id": "w",
+      "who": "Narration",
+      "line": "Behind you, far below, a bell starts counting. The city's bell. It is counting down.",
+      "options": [
+        {
+          "text": "Step through.",
+          "goto": "b",
+          "set": [
+            "moon.entered"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "Cold, then a floor under your feet. Grey halls, and a door with a ring set in it like a knocker. Someone is waiting behind it."
+    }
+  ]
+}
