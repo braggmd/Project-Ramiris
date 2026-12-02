@@ -1,0 +1,201 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Godot;
+using Remiris.AI;
+using Remiris.Characters;
+using Remiris.Core;
+using Remiris.Field;
+using Remiris.Shared;
+using Remiris.World;
+
+namespace Remiris.Tests;
+
+/// <summary>v9 powers pass: per-power cast poses, foe reactions to every mark, sync strikes. Tag: powersync.</summary>
+public partial class CoreLoopTest
+{
+    async Task PowerSyncTests()
+    {
+        ReleaseAll();
+        var c = P.Caster;
+        var rig = P.Rig;
+        bool unlimited = DebugSettings.UnlimitedPowers;
+        DebugSettings.UnlimitedPowers = true;
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.LeftHand); P.Inventory.Unequip(Remiris.Inventory.EquipSlot.RightHand);   // a held weapon keeps that hand from casting
+        await Place(new Vector3(0f, 0.05f, 30f), 0f, 8); P.AimAt(new Vector3(0f, 0.5f, 18f)); await Frames(2);
+
+        // ---- the pose table: seven powers, each one reads differently from every other, and each release is a real move
+        var all = System.Enum.GetValues<Polarity>();
+        float closest = 99f; string closestPair = "";
+        foreach (var a in all) foreach (var b in all)
+            {
+                if (a >= b) continue;
+                float d = CastPoses.Distance(CastPoses.For(a).Full, CastPoses.For(b).Full);
+                if (d < closest) { closest = d; closestPair = $"{CastPoses.For(a).Id}/{CastPoses.For(b).Id}"; }
+            }
+        float smallestRelease = all.Min(p => CastPoses.Distance(CastPoses.For(p).Full, CastPoses.For(p).Release));
+        Check(all.All(p => CastPoses.Table.ContainsKey(p)) && CastPoses.Table.Values.Select(s => s.Id).Distinct().Count() == 7 && closest >= 0.3f && smallestRelease >= 0.5f,
+            "powersync every power has its own charge pose and release move, and no two charge poses look alike",
+            $"powers={CastPoses.Table.Count} closest={closestPair} {closest:0.00} rad, smallest release move {smallestRelease:0.00} rad", "powersync");
+
+        // ---- on the rig: holding a cast shows that power's pose on that arm, and letting go plays its release beat
+        var seen = new List<string>(); var released = new List<string>(); int fired = 0;
+        foreach (var p in all)
+        {
+            P.Energy.DebugRefill();
+            c.CancelCharge(); c.Assign(p, Hand.Right, true); await Frames(3);
+            string id = CastPoses.For(p).Id;
+            int before = rig.ReleasesPlayed;
+            Input.ActionPress(InputActions.HandRight);
+            int n = 0; while (c.ChargeFor(Hand.Right) < 0.45f && n++ < 240) await Frame();
+            await Frames(3);
+            if (rig.Pose == "cast-" + id && rig.CastRight == id && rig.CastLeft == "") seen.Add(id);
+            bool beat = c.FlameActive && rig.Pose == "cast-" + id;   // a held stream (Aqua) keeps its pose while it pours
+            Input.ActionRelease(InputActions.HandRight);
+            for (int i = 0; i < 30 && !beat; i++) { await Frame(); beat = rig.ReleasesPlayed > before && rig.Pose == "release-" + id; }
+            if (!beat && p == Polarity.Aqua)
+            {   // Aqua's light cast pulls from water close by; with none in reach nothing fires, so play its beat directly
+                rig.BeginRelease(p); await Frames(3); beat = rig.Pose == "release-" + id; fired--;
+            }
+            if (beat) fired++;
+            if (beat) released.Add(id);
+            await Frames(40);
+        }
+        Check(seen.Count == 7 && released.Count == 7 && rig.ReleaseLeft <= 0f,
+            "powersync the player's body shows which power is charging and plays that power's release when the cast fires",
+            $"charge poses={string.Join(",", seen)} releases={string.Join(",", released)} from real casts={fired}", "powersync");
+
+        // ---- two hands: each arm shows its own power
+        P.Energy.DebugRefill();
+        c.CancelCharge(); c.SetHands(Polarity.Electrostatic, Polarity.Gravitational); await Frames(3);
+        Input.ActionPress(InputActions.HandLeft); Input.ActionPress(InputActions.HandRight);
+        await Frames(30);
+        string both = rig.Pose; string l = rig.CastLeft, r = rig.CastRight;
+        c.CancelCharge(); ReleaseAll(); await Frames(30);
+        Check(both == "cast-volt+draw" && l == "volt" && r == "draw",
+            "powersync charging two powers shows one on each arm", $"pose={both} left={l} right={r}", "powersync");
+
+        // ---- foes: dazzled strikes miss
+        var at = P.GlobalPosition;
+        var foe = EnemyAI.Spawn(_main, "cultist", at + new Vector3(0f, 0.05f, 1.2f), 0f);
+        await Frames(4);
+        foe.Freeze_(true);
+        int hits0 = foe.Hits;
+        foreach (float yaw in new[] { 0f, Mathf.Pi })
+        {
+            if (foe.Hits > hits0) break;
+            foe.GlobalTransform = new Transform3D(new Basis(Vector3.Up, yaw), at + new Vector3(0f, 0.05f, 1.2f));
+            await Frames(2);
+            foe.DebugStrikeAt(P);
+        }
+        bool landed = foe.Hits == hits0 + 1;
+        foe.Host.SetTimed(StatusIds.Dazzled, 1, 4f);
+        await Frames(2);
+        foe.DebugStrikeAt(P);
+        bool missed = foe.Hits == hits0 + 1 && foe.DazzledMisses == 1;
+        foe.Host.Remove(StatusIds.Dazzled);
+        foe.DebugStrikeAt(P);
+        bool again = foe.Hits == hits0 + 2;
+        Check(landed && missed && again && foe.Reactions.ContainsKey("dazzled"),
+            "powersync a dazzled foe flinches and its strikes miss until the dazzle ends",
+            $"landed={landed} missed={missed} after={again} misses={foe.DazzledMisses}", "powersync");
+        P.Health.Heal(999f);
+
+        // ---- marked and rattled foes take more damage
+        float plain = foe.Health.Damage(10f, P);
+        foe.Host.SetTimed(StatusIds.Revealed, 1, 5f);
+        float marked = foe.Health.Damage(10f, P);
+        foe.Host.Remove(StatusIds.Revealed);
+        bool rattledOk = PowerSync.Rattle(foe.Host);
+        float rattled = foe.Health.Damage(10f, P);
+        Check(plain > 0f && Mathf.IsEqualApprox(marked / plain, Constants.MarkedDamageMult, 0.02f) && rattledOk
+              && Mathf.IsEqualApprox(rattled / plain, Constants.RattledDamageMult, 0.02f) && foe.Rattles == 1,
+            "powersync a foe marked by Dawnlight or rattled by Thrum takes more damage",
+            $"plain={plain:0.0} marked={marked:0.0} rattled={rattled:0.0}", "powersync");
+        foe.Host.ClearAll();
+
+        // ---- a charged foe hit during its windup loses the attack
+        foe.Health.Heal(999f);
+        foe.Freeze_(false);
+        foe.Host.Apply(StatusIds.Charged);
+        foe.DebugForceWindup();
+        foe.Health.Damage(5f, P);
+        bool jolted = foe.Jolts == 1 && foe.State == AiState.Staggered;
+        foe.DebugForceWindup();
+        foe.Host.Remove(StatusIds.Charged);
+        int j = foe.Jolts;
+        foe.Freeze_(true);
+        Check(jolted && j == 1, "powersync a charged foe that is hit while winding up is jolted out of its attack",
+            $"jolts={foe.Jolts} state={foe.State}", "powersync");
+
+        // ---- Thrum breaks a Warden's guard
+        var warden = EnemyAI.Spawn(_main, "thrall_warden", at + new Vector3(6f, 0.05f, 6f), 0f);
+        await Frames(4);
+        warden.Freeze_(true);
+        PowerSync.Rattle(warden.Host);
+        Check(warden.GuardBrokenT >= Constants.RattledDuration - 0.1f && warden.Host.Has(StatusIds.Detuned),
+            "powersync Thrum breaks a Warden's guard for as long as the foe is rattled", $"guardBroken={warden.GuardBrokenT:0.0}", "powersync");
+        warden.QueueFree();
+
+        // ---- sync strikes: a weapon hit on a marked foe pays out and refunds energy
+        var near = EnemyAI.Spawn(_main, "cultist", at + new Vector3(2f, 0.05f, 2.4f), 0f);
+        var far = EnemyAI.Spawn(_main, "cultist", at + new Vector3(30f, 0.05f, 30f), 0f);
+        await Frames(4);
+        near.Freeze_(true); far.Freeze_(true);
+        PowerSync.Reset();
+        var results = new List<string>();
+        void Clean() { foreach (var e in new[] { foe, near, far }) { e.Host.ClearAll(); e.Health.Heal(999f); } }
+        Clean();
+        bool none = PowerSync.Strike(P, foe, 20f) == null;
+
+        DebugSettings.UnlimitedPowers = false;
+        P.Energy.DebugRefill(); P.Energy.TrySpendEnergy(40f);
+        float e0 = P.Energy.Energy;
+        foe.Host.Apply(StatusIds.Charged, 3);
+        int stacks = foe.Host.Stacks(StatusIds.Charged);
+        float hp0 = foe.Health.Current;
+        string discharge = PowerSync.Strike(P, foe, 20f);
+        bool dischargeOk = discharge == "discharge" && !foe.Host.Has(StatusIds.Charged) && foe.Health.Current < hp0 - 1f
+                           && near.Host.Has(StatusIds.Charged) && !far.Host.Has(StatusIds.Charged) && stacks >= 1;
+        bool refund = Mathf.IsEqualApprox(P.Energy.Energy - e0, Constants.SyncStrikeRefund, 0.5f);
+        DebugSettings.UnlimitedPowers = true;
+        results.Add($"discharge={dischargeOk} (stacks {stacks}, -{hp0 - foe.Health.Current:0.0} hp)");
+        Clean();
+
+        foe.Host.SetTimed(StatusIds.Burn, 1, 5f);
+        hp0 = foe.Health.Current;
+        bool flareOk = PowerSync.Strike(P, foe, 20f) == "flare" && foe.Health.Current < hp0 - 1f && (near.Host.Heat > 0f || near.Host.TopThermal() != null) && far.Host.TopThermal() == null && far.Host.Heat <= 0f;
+        results.Add($"flare={flareOk}");
+        Clean();
+
+        foe.Host.SetTimed(StatusIds.Dazzled, 1, 5f);
+        hp0 = foe.Health.Current;
+        bool blindOk = PowerSync.Strike(P, foe, 20f) == "blindside" && !foe.Host.Has(StatusIds.Dazzled) && foe.Health.Current < hp0 - 10f;
+        results.Add($"blindside={blindOk} (-{hp0 - foe.Health.Current:0.0} hp)");
+        Clean();
+
+        foe.Host.SetTimed(StatusIds.Chilled, 1, 0.5f);
+        bool crackOk = PowerSync.Strike(P, foe, 20f) == "crack" && foe.Host.Active[StatusIds.Chilled].Remaining > 0.6f;
+        results.Add($"crack={crackOk}");
+        Clean();
+
+        foe.Host.SetTimed(StatusIds.Wet, 1, 5f);
+        bool splashOk = PowerSync.Strike(P, foe, 20f) == "splash" && near.Host.Has(StatusIds.Wet) && !far.Host.Has(StatusIds.Wet);
+        results.Add($"splash={splashOk}");
+        Clean();
+
+        Check(none && dischargeOk && refund && flareOk && blindOk && crackOk && splashOk && PowerSync.Strikes == 5,
+            "powersync a weapon hit on a marked foe is a sync strike: Discharge, Flare, Blindside, Crack and Splash each pay out, spread only to foes close by, and refund energy",
+            $"plain hit={none} refund={refund} {string.Join(" ", results)} strikes={PowerSync.Strikes}", "powersync");
+        Check(PowerSync.Table.All(t => !StoryLintHit(t.Pay.Name) && !StoryLintHit(t.Pay.Does)),
+            "powersync sync strike names and descriptions follow the writing rule", $"rows={PowerSync.Table.Count}", "powersync");
+
+        foe.QueueFree(); near.QueueFree(); far.QueueFree();
+        DebugSettings.UnlimitedPowers = unlimited;
+        c.CancelCharge(); c.ResetSets(); P.Energy.DebugRefill(); P.Health.Heal(999f);
+        ReleaseAll();
+        await Frames(5);
+    }
+
+    static bool StoryLintHit(string s) { var e = new List<string>(); Remiris.Story.StoryLint.Line(e, "powersync", s); return e.Count > 0; }
+}

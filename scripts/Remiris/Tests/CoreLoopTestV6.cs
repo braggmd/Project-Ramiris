@@ -38,6 +38,7 @@ public partial class CoreLoopTest
         if (TagOn("hints")) await HintTests();
         if (TagOn("campaign")) await CampaignTests();
         if (TagOn("devtools")) await DevToolsTests();
+        if (TagOn("powersync")) await PowerSyncTests();
         if (TagOn("stamp")) await StampTests();
         await ActorContractTests();
         await Tier1Tests();

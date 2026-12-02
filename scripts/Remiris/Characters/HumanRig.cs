@@ -228,7 +228,7 @@ public partial class HumanRig : Node3D
             return;
         }
         if (!IsInstanceValid(_p)) return;
-        _t += d;
+        _t += d; _dt = d;
         SyncShirt();
         Animate(d);
         float k = 1f - Mathf.Exp(-Constants.HumanPoseBlend * d);
@@ -508,15 +508,7 @@ public partial class HumanRig : Node3D
             Set(Joint.SpineX, _target[Joint.SpineX] - 0.1f);
             return;
         }
-        if (_p.Caster?.IsCharging == true)
-        {
-            Pose = "cast";
-            float pulse = Mathf.Sin(_t * 14f) * 0.04f;
-            Set(Joint.ShLX, 1.45f + pulse); Set(Joint.ShRX, 1.45f - pulse);
-            Set(Joint.ElL, 0.2f); Set(Joint.ElR, 0.2f);
-            Set(Joint.ShLZ, 0.12f); Set(Joint.ShRZ, -0.12f);
-            return;
-        }
+        if (CastUpper()) return;
         if (_p.Aiming)
         {
             Pose = "aim";
@@ -527,6 +519,116 @@ public partial class HumanRig : Node3D
     }
 
     static float Ease(float x) => x * x * (3f - 2f * x);
+
+    // ---- v9 powers pass: per-power charge poses and a release beat (see CastPoses) ----
+    /// <summary>The power each arm is showing right now ("pyre", "volt"...), or "" when that arm is not casting.</summary>
+    public string CastLeft { get; private set; } = "";
+    public string CastRight { get; private set; } = "";
+    /// <summary>0 when no release beat is playing, else seconds left in it.</summary>
+    public float ReleaseLeft { get; private set; }
+    public int ReleasesPlayed { get; private set; }
+    Polarity _relPol; bool _relL, _relR, _wasL, _wasR, _castHooked; float _dt, _relTime = 0.3f, _sinceL = 9f, _sinceR = 9f;
+
+    /// <summary>Every cast path counts itself in CastsByPolarity, so watching those counters catches all of them.</summary>
+    void WatchCasts()
+    {
+        var c = _p?.Caster;
+        if (c == null) return;
+        if (!_castHooked) { _castHooked = true; foreach (var kv in c.CastsByPolarity) _castSeen[kv.Key] = kv.Value; return; }
+        foreach (var kv in c.CastsByPolarity)
+        {
+            _castSeen.TryGetValue(kv.Key, out int had);
+            if (kv.Value > had) BeginRelease(kv.Key);
+            _castSeen[kv.Key] = kv.Value;
+        }
+    }
+    readonly System.Collections.Generic.Dictionary<Polarity, int> _castSeen = new();
+
+    /// <summary>Start the release beat for a power. Uses the hand(s) that were charging a moment ago.</summary>
+    public void BeginRelease(Polarity pol)
+    {
+        var c = _p?.Caster;
+        bool l = _sinceL < 0.2f, r = _sinceR < 0.2f;
+        if (!l && !r) { var h = c?.HandOf(pol) ?? c?.PrimaryHand ?? Remiris.Field.Hand.Right; l = h == Remiris.Field.Hand.Left; r = !l; }
+        if (ReleaseLeft > 0f && _relL == l && _relR == r && l && r) return;   // a two-hand cast fires OnCast twice; one beat
+        _relPol = pol; _relL = l; _relR = r;
+        _relTime = CastPoses.For(pol).ReleaseTime;
+        ReleaseLeft = _relTime; ReleasesPlayed++;
+    }
+
+    void CastArm(bool left, CastPoses.Arm a, float shake)
+    {
+        Set(left ? Joint.ShLX : Joint.ShRX, a.ShX + shake);
+        Set(left ? Joint.ShLZ : Joint.ShRZ, left ? a.In : -a.In);
+        Set(left ? Joint.ElL : Joint.ElR, a.Elbow);
+    }
+
+    void CastBody(float lean, float twist, float drop)
+    {
+        Set(Joint.SpineX, _target[Joint.SpineX] + lean);
+        Set(Joint.SpineY, twist);
+        Set(Joint.HipDrop, _target[Joint.HipDrop] - drop);
+    }
+
+    /// <summary>Dev and tests: freeze the right arm in one power's pose (charge 0..1, or the end of its release).</summary>
+    public Polarity? DebugCastPose;
+    public bool DebugCastRelease;
+    public float DebugCastCharge = 1f;
+
+    bool CastUpper()
+    {
+        var c = _p.Caster;
+        if (c == null) return false;
+        if (DebugCastPose is { } dp)
+        {
+            var ds = CastPoses.For(dp);
+            var da = DebugCastRelease ? ds.Release : CastPoses.Charge(dp, DebugCastCharge);
+            Pose = (DebugCastRelease ? "release-" : "cast-") + ds.Id;
+            CastRight = ds.Id; CastLeft = "";
+            CastArm(false, da, 0f); CastArm(true, ds.Spare, 0f);
+            CastBody(da.Lean, da.Twist, da.Drop);
+            return true;
+        }
+        WatchCasts();
+        float d = _dt;
+        bool dual = c.DualFocusActive, stream = c.FlameActive;   // both hands held = one shared focus; a held stream keeps its arm out
+        bool cl = dual || c.IsChargingHand(Remiris.Field.Hand.Left) || stream && c.LastHand == Remiris.Field.Hand.Left;
+        bool cr = dual || c.IsChargingHand(Remiris.Field.Hand.Right) || stream && c.LastHand == Remiris.Field.Hand.Right;
+        _sinceL = cl ? 0f : _sinceL + d; _sinceR = cr ? 0f : _sinceR + d;
+        _wasL = cl; _wasR = cr;
+        if (ReleaseLeft > 0f && !stream)
+        {
+            ReleaseLeft = Mathf.Max(0f, ReleaseLeft - d);
+            var s = CastPoses.For(_relPol);
+            var a = CastPoses.Release(_relPol, 1f - ReleaseLeft / _relTime);
+            Pose = "release-" + s.Id;
+            CastLeft = _relL ? s.Id : ""; CastRight = _relR ? s.Id : "";
+            if (_relL) CastArm(true, a, 0f);
+            if (_relR) CastArm(false, a, 0f);
+            if (_relL != _relR) CastArm(!_relL, s.Spare, 0f);
+            CastBody(a.Lean, a.Twist * (_relL && _relR ? 0f : _relR ? 1f : -1f), a.Drop);
+            return true;
+        }
+        if (!cl && !cr) { CastLeft = CastRight = ""; return false; }
+        float lean = 0f, twist = 0f, drop = 0f; int n = 0;
+        foreach (bool left in new[] { true, false })
+        {
+            if (!(left ? cl : cr)) continue;
+            var hand = left ? Remiris.Field.Hand.Left : Remiris.Field.Hand.Right;
+            var pol = c.SelectedFor(hand);
+            var s = CastPoses.For(pol);
+            float ch = stream ? 1f : dual ? Mathf.Max(c.ChargeFor(Remiris.Field.Hand.Left), c.ChargeFor(Remiris.Field.Hand.Right)) : c.ChargeFor(hand);
+            var a = CastPoses.Charge(pol, ch);
+            CastArm(left, a, Mathf.Sin(_t * s.ShakeHz) * s.Shake * (0.4f + 0.6f * ch));
+            if (left) CastLeft = s.Id; else CastRight = s.Id;
+            if (cl != cr) CastArm(!left, s.Spare, 0f);
+            lean += a.Lean; twist += a.Twist * (left ? -1f : 1f); drop += a.Drop; n++;
+        }
+        if (!cl) CastLeft = ""; if (!cr) CastRight = "";
+        Pose = cl && cr ? $"cast-{CastLeft}+{CastRight}" : "cast-" + (cl ? CastLeft : CastRight);
+        CastBody(lean / n, twist, drop / n);
+        return true;
+    }
 
     void Apply(float k)
     {

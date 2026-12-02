@@ -843,4 +843,18 @@ public static class Constants
     public const float DevBotStepSeconds = 0.4f;        // PROTOTYPE [GUESS] s. How often --campaign-bot finishes the current objective.
     public const float TrialReachMargin = 0.85f;        // PROTOTYPE [GUESS]. A trial gap must fit inside this fraction of the modelled jump.
     public const float TrialMaxStepUp = 1.6f;           // PROTOTYPE [GUESS] m. Tallest rise between two trial platforms (apex ~2.3 m, mantle reach ~1.6 m).
+
+    // ---- v9 powers pass (Claude's design, not signed off) ----
+    public const float MarkedDamageMult = 1.25f;       // PROTOTYPE [GUESS]: revealed foes take this much more
+    public const float RattledDamageMult = 1.3f;       // PROTOTYPE [GUESS]: foes rattled by Thrum take this much more
+    public const float RattledDuration = 5f;           // PROTOTYPE [GUESS]: seconds a Thrum hit keeps a guard open
+    public const float RattleFlinch = 0.3f;            // PROTOTYPE [GUESS]
+    public const float DazzleFlinch = 0.35f;           // PROTOTYPE [GUESS]
+    public const float JoltStagger = 0.4f;             // PROTOTYPE [GUESS]: a charged foe hit mid-windup loses the attack
+    public const float SyncStrikeRadius = 3.5f;        // PROTOTYPE [GUESS]: how far a sync strike spreads its mark
+    public const float SyncStrikeRefund = 6f;          // PROTOTYPE [GUESS]: energy handed back per sync strike
+    public const float SyncDischargePerStack = 0.35f;  // PROTOTYPE [GUESS]: bonus damage share per charge stack spent
+    public const float SyncFlareBonus = 0.4f;          // PROTOTYPE [GUESS]
+    public const float SyncBlindsideBonus = 0.75f;     // PROTOTYPE [GUESS]
+    public const float SyncCrackBonus = 0.3f;          // PROTOTYPE [GUESS]
 }

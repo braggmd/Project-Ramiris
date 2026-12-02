@@ -379,6 +379,7 @@ public partial class PolarityCaster
             rb.Sleeping = false;
             rb.ApplyCentralImpulse(away.Normalized() * push * rb.Mass * 0.15f);
             n++;
+            PowerSync.Rattle(StatusHost.FindOn(rb));
             if (!heavy) continue;
             var hp = HealthComponent.FindOn(rb);
             if (hp != null && !hp.IsDead && !(StatusHost.FindOn(rb)?.IsAlly ?? false)) hp.Damage(ScalePower(LiveTuning.Get("thrum.shock_damage", Constants.ThrumShockDamage)), _owner);

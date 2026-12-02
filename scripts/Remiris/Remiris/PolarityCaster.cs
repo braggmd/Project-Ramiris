@@ -2051,6 +2051,7 @@ public partial class PolarityCaster : Node
             rb.Sleeping = false;
             rb.ApplyImpulse(push.Normalized() * mag, c.End - rb.GlobalPosition);
             (rb as IPushReactive)?.OnPushed(push.Normalized() * mag, "thrum");
+            PowerSync.Rattle(h);
             PolarityFx.Chevrons(World, c.End - c.Dir * 0.3f, c.Dir, col);
             Say($"Resonance repels {rb.Name}: {mag:0} N*s ({c.Charge * 100f:0}% charge, cost {c.Cost:0.0})" + (rb.Freeze ? " - it is pinned, nothing moves" : ""));
             return;

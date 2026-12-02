@@ -37,6 +37,7 @@ case "$mode" in
     changed="$(git status --porcelain | awk '{print $NF}' | grep -v '\.uid$' || true)"
     grep -qE 'Story/|data/(cutscenes|story)/|Debug/DevTools' <<<"$changed" && tags+=(campaign devtools lockdown)
     grep -qE 'AI/'      <<<"$changed" && tags+=(ai)
+    grep -qE 'PowerSync|CastPoses|EnemyAIPowers|HumanRig' <<<"$changed" && tags+=(powersync)
     grep -qE 'Combat/'  <<<"$changed" && tags+=(combat)
     grep -qE 'UI/'      <<<"$changed" && tags+=(hud debug)
     grep -qE 'Core/Save' <<<"$changed" && tags+=(saves)

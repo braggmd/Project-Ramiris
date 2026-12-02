@@ -15,6 +15,7 @@
 | Campaign and story | Story/Campaign.cs (chapters, objectives, StoryUi), Story/StoryDraft.cs (all draft words + overrides), Story/LockdownDay1.cs, Story/Arenas.cs (arenas, trial courses), Story/StoryJournal.cs, Story/Upgrades.cs |
 | Cutscenes | Story/Cutscene.cs (player + file checker), data/cutscenes/*.json, docs/dev/CUTSCENES.md |
 | Dev tools | Debug/DevTools.cs (--shot, --dump-state, --campaign-bot, story overlay), Story/StoryLint.cs, Story/TrialReach.cs, scripts/dev/check.sh, shot.sh, state.sh |
+| Powers pass (v9, OPTION) | Characters/CastPoses.cs (per-power charge and release poses, used by HumanRig), AI/EnemyAIPowers.cs (foe reactions to dazzled, revealed, charged, detuned), Remiris/PowerSync.cs (sync strikes: weapon hit on a marked foe, energy refund, Thrum rattle), Tests/CoreLoopTestPowerSync.cs (tag powersync), screenshots scene with --powers |
 | Tests | Tests/CoreLoopTest*.cs (Check plus tags; v6.1 in CoreLoopTestV61.cs), Tests/ScreenshotDirector*.cs |
 
 | Live tuning | Tuning/Tuning.cs (LiveTuning), Tuning/TuningPanel.cs (F2/F3), Tuning/LiveTuningPowers.cs, `tuning/tuning_defaults.json`. v6.2.7: **Save** → `user://tuning_user.json`; **Export changes** → `Documents/Remiris/tuning_exports/tuning_<version>_<YYYY-MM-DD_HHMM>.json` (suffix `_2`… if needed; never overwrite). Dev bake: `LiveTuning.BakeExportToDefaults(path)` merges an export into `tuning/tuning_defaults.json` (not in shipped UI; see README). |

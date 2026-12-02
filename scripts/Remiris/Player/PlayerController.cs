@@ -388,6 +388,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     void OnWeaponHit(Node target, float dmg)
     {
         var host = Remiris.World.StatusHost.FindOn(target);
+        Remiris.Field.PowerSync.Strike(this, target, dmg);
         if (Embodied.FlameWeapon && host != null) { host.Apply(Remiris.World.StatusIds.HeatWrite); EmbodiedWeaponProcs++; }
         if (Embodied.ShockWeapon && host != null)
         {

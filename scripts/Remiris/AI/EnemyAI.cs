@@ -470,6 +470,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
             if (!added || State == AiState.Dead) return;
             if (id == StatusIds.Burn) React("burn", 0.45f);
         };
+        SetupPowerReactions();
         Target ??= ChooseTarget();
         if (Loop.Count == 0) Loop.Add(GlobalPosition);
         _wp = 0;
@@ -782,6 +783,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
 
     void StrikeCheck()
     {
+        if (PowerMiss()) return;
         var to = Target.Body.GlobalPosition - GlobalPosition; to.Y = 0f;
         if (Def.IsThrall)
         {   // v5.3: lunge lands if the child is still in reach and in front (a dodge out of reach = miss)
