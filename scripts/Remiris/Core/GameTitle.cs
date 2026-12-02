@@ -11,7 +11,21 @@ public static class GameTitle
     static string _build;
     /// <summary>Drop the cached SHA so the next read follows the current git head.</summary>
     public static void Refresh() => _build = null;
-    public static string Build => _build ??= "WS0+" + (LiveSha() ?? BuildStampGenerated.Sha);
+    public static string Build => _build ??= "WS0+" + ResolveSha(LiveSha(), BuildStampGenerated.Sha);
+    /// <summary>Live git SHA, else the compile-time stamp, else "unknown" when that stamp is missing.</summary>
+    public static string ResolveSha(string live, string compiled)
+    {
+        var sha = CleanSha(live) ?? CleanSha(compiled);
+        return string.IsNullOrEmpty(sha) ? "unknown" : sha;
+    }
+
+    static string CleanSha(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return null;
+        var sha = value.Trim();
+        if (sha.Length > 7) sha = sha[..7];
+        return sha.Length == 0 ? null : sha;
+    }
     /// <summary>Window title, e.g. "Dawn of Romance - core-loop test WS0+8461a0a".</summary>
     public static string Window => Name + " - core-loop test " + Build;
     /// <summary>In-game title text (HUD top-left).</summary>

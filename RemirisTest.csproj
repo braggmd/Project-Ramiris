@@ -6,6 +6,8 @@
     <LangVersion>latest</LangVersion>
   </PropertyGroup>
   <Target Name="WriteBuildStamp" BeforeTargets="CoreCompile">
-    <Exec Command="bash &quot;$(MSBuildProjectDirectory)/tools/write_build_stamp.sh&quot;" />
+    <!-- Windows has no bash. PowerShell writes the same file; a failure there still leaves the build able to compile. -->
+    <Exec Condition="'$(OS)' != 'Windows_NT'" Command="bash &quot;$(MSBuildProjectDirectory)/tools/write_build_stamp.sh&quot;" />
+    <Exec Condition="'$(OS)' == 'Windows_NT'" IgnoreExitCode="true" Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\tools\write_build_stamp.ps1&quot;" />
   </Target>
 </Project>
