@@ -1,0 +1,483 @@
+{
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "source": "Claude/systems/Audio_and_music_v1_OPTION.md; [Oriid Direct - 15:10 - 12/02/2026] sound, [Oriid Direct - 15:11 - 12/02/2026] MGS2 baseline",
+ "beatSeconds": 0.5,
+ "beatsPerBar": 4,
+ "steps": [
+  {
+   "n": 0,
+   "id": "silence",
+   "stems": [],
+   "mood": "calm",
+   "note": "the silence rule: ambience only"
+  },
+  {
+   "n": 1,
+   "id": "ambience",
+   "stems": [
+    "drone",
+    "bells",
+    "line"
+   ],
+   "mood": "calm"
+  },
+  {
+   "n": 2,
+   "id": "town",
+   "stems": [
+    "drone",
+    "orchestra_soft",
+    "line"
+   ],
+   "mood": "calm"
+  },
+  {
+   "n": 3,
+   "id": "tense",
+   "stems": [
+    "drone",
+    "strings_thin",
+    "pulse"
+   ],
+   "mood": "caution"
+  },
+  {
+   "n": 4,
+   "id": "chase",
+   "stems": [
+    "strings_thin",
+    "pulse",
+    "percussion"
+   ],
+   "mood": "caution",
+   "tempo": 1.1
+  },
+  {
+   "n": 5,
+   "id": "combat",
+   "stems": [
+    "combat_drums",
+    "strings_drive",
+    "brass",
+    "percussion"
+   ],
+   "mood": "combat",
+   "tempo": 1.2
+  },
+  {
+   "n": 6,
+   "id": "big_fight",
+   "stems": [
+    "combat_drums",
+    "strings_drive",
+    "brass",
+    "percussion",
+    "choir",
+    "motif"
+   ],
+   "mood": "combat",
+   "tempo": 1.2
+  }
+ ],
+ "moves": {
+  "riseNow": true,
+  "jumpToCombatOnFightStart": true,
+  "holdBarsBeforeDrop": 2,
+  "dropOneStepEveryBars": 4,
+  "aftermathSeconds": 8,
+  "afterFightFloor": 2,
+  "sceneTakesOver": true
+ },
+ "reads": {
+  "awareFoeNearMeters": 25,
+  "hitsWindowSeconds": 4,
+  "fastSpeed": 7.0,
+  "overloadClose": 0.8,
+  "tense": [
+   "sneaking",
+   "a search",
+   "night",
+   "a warrant",
+   "Cult signs",
+   "a foe suspicious"
+  ],
+  "chase": [
+   "seen",
+   "warrant 3+",
+   "a foe hunting you within 25 m"
+  ],
+  "combat": [
+   "a fight",
+   "hits given or taken in the last 4 s"
+  ],
+  "big": [
+   "a boss",
+   "a priest",
+   "a King's Trial",
+   "a heavy combo",
+   "overload close"
+  ]
+ },
+ "silence": {
+  "calmPlaySeconds": 150,
+  "restSeconds": 180,
+  "labyrinthSilentUntil": "trial_or_boss",
+  "afterDeathSeconds": 4,
+  "storyCut": [
+   "lamp_flicker"
+  ],
+  "note": "about half of exploring has no music"
+ },
+ "themes": {
+  "city": "lucendra",
+  "districts": {
+   "civic_heart": "lucendra_civic_heart",
+   "crown_terraces": "lucendra_crown_terraces",
+   "dustveil": "lucendra_dustveil",
+   "east_farms": "lucendra_east_farms",
+   "inkward": "lucendra_inkward",
+   "lumen_ring": "lucendra_lumen_ring",
+   "old_castle_town": "lucendra_old_castle_town",
+   "parkside": "lucendra_parkside",
+   "veinworks": "lucendra_veinworks",
+   "outskirts": "lucendra_outskirts"
+  },
+  "regions": {
+   "east_farms": "region_east_farms",
+   "verdant_crowns": "region_verdant_crowns",
+   "ice_range": "region_ice_range",
+   "whispering_groves": "region_whispering_groves",
+   "twin_mirrors": "region_twin_mirrors",
+   "endless_reach": "region_endless_reach",
+   "verdant_veil": "region_verdant_veil",
+   "azure_expanse": "region_azure_expanse",
+   "frostshatter_peaks": "region_frostshatter_peaks",
+   "rotting_edge": "region_rotting_edge",
+   "kings_tomb": "region_kings_tomb"
+  },
+  "labyrinths": {
+   "pyre": "motif_pyre",
+   "hoarfrost": "motif_hoarfrost",
+   "volt": "motif_volt",
+   "aqua": "motif_aqua",
+   "thrum": "motif_thrum",
+   "draw": "motif_draw",
+   "dawnlight": "motif_dawnlight"
+  },
+  "act4City": "lucendra_broken",
+  "moon": "celestial_tone",
+  "companions": {
+   "saiya": "motif_saiya",
+   "rhen": "motif_rhen",
+   "kaelin": "motif_kaelin",
+   "lirael": "motif_lirael",
+   "wade": "motif_wade"
+  },
+  "factionColour": {
+   "guard": "snare_whistle",
+   "noble_houses": "plucked_keys",
+   "syndicates": "muted_trumpet",
+   "clans": "skin_drums_voices",
+   "rabbit_folk": "reed_flute",
+   "cult": "sour_choir_backward_bells"
+  }
+ },
+ "stingers": {
+  "spotted": "sting_spotted",
+  "ward_break": "sting_ward_break",
+  "perfect_parry": "sting_parry",
+  "priest_withdraws": "sting_priest_withdraws",
+  "labyrinth_door": "sting_labyrinth_door",
+  "level_up": "sting_level",
+  "death_outside": "sting_calcify",
+  "first_cast_pyre": "motif_pyre",
+  "first_cast_hoarfrost": "motif_hoarfrost",
+  "first_cast_volt": "motif_volt",
+  "first_cast_aqua": "motif_aqua",
+  "first_cast_thrum": "motif_thrum",
+  "first_cast_draw": "motif_draw",
+  "first_cast_dawnlight": "motif_dawnlight",
+  "quantize": "beat",
+  "maxOnePerBars": 1
+ },
+ "bosses": {
+  "archon_cassius": {
+   "stinger": "sting_cassius",
+   "motif": "cult_choir",
+   "step": 6,
+   "layer": "cult_choir"
+  },
+  "army_wade": {
+   "stinger": "sting_wade",
+   "motif": "wade",
+   "step": 6,
+   "layer": "war_drums"
+  },
+  "celestial": {
+   "stinger": "sting_celestial",
+   "motif": "celestial_tone",
+   "step": 6,
+   "layer": "celestial_tone",
+   "note": "no tune, a high cold tone (doc)"
+  },
+  "hunt_almoner": {
+   "stinger": "sting_hunt",
+   "motif": "hunt_horns",
+   "step": 5,
+   "layer": "hunt_horns"
+  },
+  "hunt_azure_drake": {
+   "stinger": "sting_hunt",
+   "motif": "hunt_horns",
+   "step": 5,
+   "layer": "hunt_horns"
+  },
+  "hunt_chandler": {
+   "stinger": "sting_hunt",
+   "motif": "hunt_horns",
+   "step": 5,
+   "layer": "hunt_horns"
+  },
+  "hunt_mender": {
+   "stinger": "sting_hunt",
+   "motif": "hunt_horns",
+   "step": 5,
+   "layer": "hunt_horns"
+  },
+  "hunt_reader": {
+   "stinger": "sting_hunt",
+   "motif": "hunt_horns",
+   "step": 5,
+   "layer": "hunt_horns"
+  },
+  "hunt_shepherd": {
+   "stinger": "sting_hunt",
+   "motif": "hunt_horns",
+   "step": 5,
+   "layer": "hunt_horns"
+  },
+  "hunt_thunderhoof": {
+   "stinger": "sting_hunt",
+   "motif": "hunt_horns",
+   "step": 5,
+   "layer": "hunt_horns"
+  },
+  "keeper_bellwright": {
+   "stinger": "sting_keeper_bellwright",
+   "motif": "keeper_bellwright",
+   "step": 6,
+   "layer": "choir"
+  },
+  "keeper_cinder_warden": {
+   "stinger": "sting_keeper_cinder_warden",
+   "motif": "keeper_cinder_warden",
+   "step": 6,
+   "layer": "choir"
+  },
+  "keeper_drowned_mercy": {
+   "stinger": "sting_keeper_drowned_mercy",
+   "motif": "keeper_drowned_mercy",
+   "step": 6,
+   "layer": "choir"
+  },
+  "keeper_kings_shadow": {
+   "stinger": "sting_keeper_kings_shadow",
+   "motif": "keeper_kings_shadow",
+   "step": 6,
+   "layer": "choir"
+  },
+  "keeper_last_listener": {
+   "stinger": "sting_keeper_last_listener",
+   "motif": "keeper_last_listener",
+   "step": 6,
+   "layer": "choir"
+  },
+  "keeper_linesman": {
+   "stinger": "sting_keeper_linesman",
+   "motif": "keeper_linesman",
+   "step": 6,
+   "layer": "choir"
+  },
+  "keeper_rime_bride": {
+   "stinger": "sting_keeper_rime_bride",
+   "motif": "keeper_rime_bride",
+   "step": 6,
+   "layer": "choir"
+  },
+  "trial_aqua": {
+   "stinger": "sting_trial_aqua",
+   "motif": "motif_aqua",
+   "step": 6,
+   "layer": "choir_aqua"
+  },
+  "trial_dawnlight": {
+   "stinger": "sting_trial_dawnlight",
+   "motif": "motif_dawnlight",
+   "step": 6,
+   "layer": "choir_dawnlight"
+  },
+  "trial_draw": {
+   "stinger": "sting_trial_draw",
+   "motif": "motif_draw",
+   "step": 6,
+   "layer": "choir_draw"
+  },
+  "trial_hoarfrost": {
+   "stinger": "sting_trial_hoarfrost",
+   "motif": "motif_hoarfrost",
+   "step": 6,
+   "layer": "choir_hoarfrost"
+  },
+  "trial_pyre": {
+   "stinger": "sting_trial_pyre",
+   "motif": "motif_pyre",
+   "step": 6,
+   "layer": "choir_pyre"
+  },
+  "trial_thrum": {
+   "stinger": "sting_trial_thrum",
+   "motif": "motif_thrum",
+   "step": 6,
+   "layer": "choir_thrum"
+  },
+  "trial_volt": {
+   "stinger": "sting_trial_volt",
+   "motif": "motif_volt",
+   "step": 6,
+   "layer": "choir_volt"
+  }
+ },
+ "endings": {
+  "ascension": {
+   "cue": "lucendra_whole",
+   "how": "choir + full orchestra, the theme whole for the first time since the Prologue",
+   "stinger": "sting_end_ascension"
+  },
+  "saiyas_ascension": {
+   "cue": "lucendra_whole_aqua",
+   "how": "the theme whole, carried by Saiya's motif",
+   "stinger": "sting_end_saiyas_ascension"
+  },
+  "the_watch": {
+   "cue": "lucendra_watch",
+   "how": "a single horn over low strings; unresolved",
+   "stinger": "sting_end_the_watch"
+  },
+  "the_parting": {
+   "cue": "lucendra_parting",
+   "how": "harp and woodwind, the tune slowly thinning to one line",
+   "stinger": "sting_end_the_parting"
+  },
+  "redemption": {
+   "cue": "lucendra_redemption",
+   "how": "the broken Act 4 theme mended bar by bar",
+   "stinger": "sting_end_redemption"
+  },
+  "iron_seal": {
+   "cue": "lucendra_iron",
+   "how": "snare and brass, the theme in a hard march",
+   "stinger": "sting_end_iron_seal"
+  },
+  "damnation": {
+   "cue": "celestial_tone",
+   "how": "no tune: the Celestial's high cold tone, then silence",
+   "stinger": "sting_end_damnation"
+  }
+ },
+ "buses": [
+  {
+   "name": "Music",
+   "defaultDb": -6
+  },
+  {
+   "name": "Ambience",
+   "defaultDb": -8
+  },
+  {
+   "name": "Effects",
+   "defaultDb": 0
+  },
+  {
+   "name": "Voice",
+   "defaultDb": 0
+  },
+  {
+   "name": "Interface",
+   "defaultDb": -12
+  }
+ ],
+ "mixPriority": [
+  {
+   "class": "tell",
+   "bus": "Effects",
+   "ducks": {
+    "Music": -8,
+    "Ambience": -8,
+    "Voice": -3
+   }
+  },
+  {
+   "class": "danger",
+   "bus": "Effects",
+   "ducks": {
+    "Music": -6,
+    "Ambience": -6
+   }
+  },
+  {
+   "class": "line",
+   "bus": "Voice",
+   "ducks": {
+    "Music": -6,
+    "Ambience": -4,
+    "Effects": -3
+   }
+  },
+  {
+   "class": "hits",
+   "bus": "Effects",
+   "ducks": {
+    "Music": -2,
+    "Ambience": -3
+   }
+  },
+  {
+   "class": "music",
+   "bus": "Music",
+   "ducks": {
+    "Ambience": -2
+   }
+  },
+  {
+   "class": "ambience",
+   "bus": "Ambience",
+   "ducks": {}
+  }
+ ],
+ "duckFloorDb": -14,
+ "weather": {
+  "clear": {
+   "lowpassHz": 20000,
+   "ambienceDb": 0
+  },
+  "rain": {
+   "lowpassHz": 9000,
+   "ambienceDb": 2
+  },
+  "fog": {
+   "lowpassHz": 7000,
+   "ambienceDb": -2,
+   "reverbWet": 0.25
+  },
+  "storm": {
+   "lowpassHz": 5000,
+   "ambienceDb": 4
+  }
+ },
+ "streetBand": {
+  "stepAsideMeters": 18,
+  "musicDb": -18
+ },
+ "coop": "one music track, set by the player in the bigger fight (the higher step); tells and danger per player at full level"
+}

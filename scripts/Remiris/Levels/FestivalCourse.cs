@@ -16,7 +16,11 @@ namespace Remiris.Levels;
 /// The game thread keeps the order and distances when it moves the pieces onto lumen_ring_plaza.tscn.
 ///
 /// Built and working here (status "Missing" or "Partial" in the file):
-/// - origin_family: the flat (8 x 6 x 3, one door); the move picture after 5 s without moving; the door raises DoorTalk.
+/// - origin_family: the player's origin space (WorldState "origin", the New Game pick), on the same spot off the east spoke:
+///   family = the flat (8 x 6 x 3, one door, the parent); orphan = the Warrenrow shelter yard (open sky, the fountain,
+///   three stalls with the rope stall third, the names wall by the gate, the shelter kid); escaped = the Dustveil hiding
+///   room (5 x 5.5 x 2.4, one door, the tally wall with fifteen marks, the last one pale, nobody else). The move picture
+///   shows after 5 s without moving; leaving raises DoorTalk("pro_origin_&lt;origin&gt;").
 /// - ring_entry: a friend at x=40 shouts and runs to the halo stair.
 /// - lamp_tender: the tender and a held-out wick; Use lights it (fest.wick.lit), the player's first fire.
 /// - stall_tag: six stall roofs at 1.1 m, 2.5 m apart, three children at tag (one on a roof).
@@ -94,6 +98,10 @@ public partial class FestivalCourse : Node3D
     public float LiftHeld { get; private set; }
     public int LampsOut => _southLamps.Count(l => !l.Visible);
     public bool Done { get; private set; }
+    /// <summary>The player's origin: family, orphan or escaped (WorldState "origin"; family when unset).</summary>
+    public string Origin { get; private set; } = "family";
+    public static readonly string[] Origins = { "family", "orphan", "escaped" };
+    public int TallyMarks { get; private set; }
     public Vector3 Start => W(60f, 10.5f, 0.1f);
     public float StartYaw => Mathf.Pi;   // facing south (+Z local), toward the door
 
@@ -220,7 +228,16 @@ public partial class FestivalCourse : Node3D
             geo.AddChild(spine);
             spine.Transform = new Transform3D(Basis.LookingAt((b2 - a).Normalized(), Vector3.Up), (a + b2) * 0.5f);
         }
-        BuildFamily(geo);
+        var o = WorldState.Get("origin");
+        Origin = Array.IndexOf(Origins, o) >= 0 ? o : "family";
+        switch (Origin)
+        {
+            case "orphan": BuildOrphan(geo); break;
+            case "escaped": BuildEscaped(geo); break;
+            default: BuildFamily(geo); break;
+        }
+        // ring entry: the friend who races to the lamps
+        _friend = Person("ring_friend", "ring_entry", 40f, 2f, Friend, 1.1f);
         BuildPlaza(geo);
         BuildHoodedAlley(geo);
         BuildLampRow(geo);
@@ -248,8 +265,58 @@ public partial class FestivalCourse : Node3D
         Piece("family_door", "door_talk", F(60f, 6f), "origin_family");
         Person("parent", "origin_family", 59f, 7.2f, Npc);
         geo.GetParent<Node3D>().AddChild(new OmniLight3D { Name = "FlatLight", Position = F(60f, 9f, 2.6f), LightColor = new Color("#FFB866"), OmniRange = 7f });
-        // ring entry: the friend who races to the lamps
-        _friend = Person("ring_friend", "ring_entry", 40f, 2f, Friend, 1.1f);
+    }
+
+    void BuildOrphan(Node geo)
+    {
+        // the Warrenrow shelter yard: 12 x 9 m, open to the sky, 2.4 m walls, a gate in the south wall onto the street
+        Span(geo, "YardFloor", 54f, 66f, 5f, 14f, -0.5f, 0f, Stone);
+        Span(geo, "YardWallN", 53.75f, 66.25f, 14f, 14.25f, 0f, 2.4f, Wall);
+        Span(geo, "YardWallW", 53.75f, 54f, 5.75f, 14.25f, 0f, 2.4f, Wall);
+        Span(geo, "YardWallE", 66f, 66.25f, 5.75f, 14.25f, 0f, 2.4f, Wall);
+        Span(geo, "YardWallS_L", 53.75f, 59.2f, 5.75f, 6f, 0f, 2.4f, Wall);
+        Span(geo, "YardWallS_R", 60.8f, 66.25f, 5.75f, 6f, 0f, 2.4f, Wall);
+        // the fountain in the middle, and three stalls counted from it along the east wall: the rope stall is the third
+        var fountain = new CsgCylinder3D { Name = "Fountain", Radius = 1.1f, Height = 0.7f, Sides = 16, Material = Stone, UseCollision = true };
+        geo.AddChild(fountain);
+        fountain.Position = F(58f, 10f, 0.35f);
+        for (int i = 0; i < 3; i++)
+        {
+            float z = 12.5f - i * 2.4f;
+            Span(geo, $"YardStall_{i}", 63.6f, 65.8f, z - 0.9f, z + 0.9f, 0f, 1.1f, i == 2 ? Canvas : Wood);
+        }
+        Span(geo, "RopePost", 63.3f, 63.5f, 7.4f, 7.6f, 0f, 1.8f, Wood, false);
+        Piece("rope_stall", "rope_stall", F(63f, 7.7f), "origin_family");
+        // the names on the wall by the gate (those who did not make the stair)
+        Span(geo, "NamesWall", 56f, 58.8f, 6f, 6.1f, 0.6f, 1.9f, M("#8A7E68"), false);
+        Piece("names_wall", "names_wall", F(57.4f, 6.4f, 1.2f), "origin_family");
+        Piece("orphan_gate", "door_talk", F(60f, 6f), "origin_family");
+        Person("shelter_kid", "origin_family", 61f, 8f, Npc, 1.3f);
+        geo.GetParent<Node3D>().AddChild(new OmniLight3D { Name = "YardLight", Position = F(60f, 10f, 3.2f), LightColor = new Color("#FFC98A"), OmniRange = 9f });
+    }
+
+    void BuildEscaped(Node geo)
+    {
+        // the Dustveil hiding room: 5 x 5.5 m, 2.4 m high, one door in the south wall, no one else
+        Span(geo, "HideFloor", 57.5f, 62.5f, 5f, 11.5f, -0.5f, 0f, Wood);
+        Span(geo, "HideWallN", 57.25f, 62.75f, 11.5f, 11.75f, 0f, 2.4f, Wall);
+        Span(geo, "HideWallW", 57.25f, 57.5f, 5.75f, 11.75f, 0f, 2.4f, Wall);
+        Span(geo, "HideWallE", 62.5f, 62.75f, 5.75f, 11.75f, 0f, 2.4f, Wall);
+        Span(geo, "HideWallS_L", 57.25f, 59.4f, 5.75f, 6f, 0f, 2.4f, Wall);
+        Span(geo, "HideWallS_R", 60.6f, 62.75f, 5.75f, 6f, 0f, 2.4f, Wall);
+        Span(geo, "HideRoof", 57.25f, 62.75f, 5.75f, 11.75f, 2.4f, 2.65f, Wall);
+        Span(geo, "HideBedroll", 57.7f, 58.7f, 9f, 11.2f, 0f, 0.15f, Canvas);
+        // the tally beside the door, on the inside of the south wall: fourteen marks and a fifteenth, still pale
+        var dark = M("#2A231C"); var pale = M("#D8CDB4", 0.2f);
+        TallyMarks = 15;
+        for (int i = 0; i < TallyMarks; i++)
+        {
+            float x = 61f + i % 5 * 0.12f + i / 5 * 0.4f;
+            Span(geo, $"Tally_{i}", x, x + 0.03f, 6f, 6.04f, 1.0f, 1.35f, i == TallyMarks - 1 ? pale : dark, false);
+        }
+        Piece("tally_wall", "tally", F(61.6f, 6.4f, 1.2f), "origin_family");
+        Piece("escaped_door", "door_talk", F(60f, 6f), "origin_family");
+        geo.GetParent<Node3D>().AddChild(new OmniLight3D { Name = "HideLight", Position = F(59f, 9f, 2.1f), LightColor = new Color("#9AB0C8"), LightEnergy = 0.5f, OmniRange = 5f });
     }
 
     void BuildPlaza(Node geo)
@@ -503,7 +570,7 @@ public partial class FestivalCourse : Node3D
         {
             case "origin_family": break;
             case "ring_entry":
-                _friendT = 0f; P?.Post("\"Race you to the lamps!\""); DoorTalk?.Invoke("pro_origin_family");
+                _friendT = 0f; P?.Post("\"Race you to the lamps!\""); DoorTalk?.Invoke("pro_origin_" + Origin);
                 break;
             case "crawl_gap": CrawlEntered?.Invoke("sc_p_03"); CutsceneCue?.Invoke("sc_p_03"); break;
             case "hooded_alley":

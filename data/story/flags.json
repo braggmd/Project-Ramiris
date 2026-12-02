@@ -141,12 +141,13 @@
   },
   {
    "prefix": "ws.home.",
-   "type": "value"
+   "type": "value",
+   "note": "systems Property: ws.home.<property>.<place>.owner/.paid, ws.home.income_week, ws.home.upkeep_owed"
   },
   {
    "prefix": "home.",
    "type": "flag",
-   "note": "home.<property or room>.offered/.owned"
+   "note": "home.<property or room>.offered/.owned; systems Property: home.owned.<property>.<place>, home.seized.<property>.<place>, home.rabbit_folk_burrow.offered/.owned"
   },
   {
    "prefix": "gate.",
@@ -347,6 +348,24 @@
    "type": "value",
    "setBy": "Systems/WorldTime.cs",
    "note": "ws.time.dawn_day, .weather, .raids_tonight"
+  },
+  {
+   "prefix": "ws.debt.",
+   "type": "value",
+   "setBy": "Systems/Property.cs",
+   "note": "ws.debt.<property>.<place> owed to a House, .weekly, .missed (3 = seized)"
+  },
+  {
+   "prefix": "ws.stash.",
+   "type": "value",
+   "setBy": "Systems/Property.cs",
+   "note": "ws.stash.<chest>.<item>: chest 'shelter' (linked homes share it) or <property>.<place>"
+  },
+  {
+   "prefix": "ws.rf.",
+   "type": "value",
+   "setBy": "Systems/RabbitFolk.cs",
+   "note": "ws.rf.route (smuggler|sneak|force), ws.rf.warren (hostile)"
   }
  ],
  "renames": [

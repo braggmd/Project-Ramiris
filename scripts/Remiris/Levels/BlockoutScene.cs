@@ -22,6 +22,8 @@ public partial class BlockoutScene : Node3D
 
     public override void _Ready()
     {
+        // --origin=family|orphan|escaped: the New Game origin the Festival course starts in
+        if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--origin=")) is { } origin) Remiris.Story.WorldState.Set("origin", origin["--origin=".Length..]);
         var sky = new ProceduralSkyMaterial { SkyTopColor = new Color(0.22f, 0.26f, 0.44f), SkyHorizonColor = new Color(0.84f, 0.6f, 0.46f), GroundHorizonColor = new Color(0.4f, 0.34f, 0.3f) };
         AddChild(new WorldEnvironment
         {

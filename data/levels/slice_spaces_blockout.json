@@ -22,6 +22,9 @@
       "objects": [
         { "id": "sl_word", "kind": "talk_spot", "pos": [-4, 0, 4], "talk": "a1_plaza_word", "speaker": "Neighbour" },
         { "id": "sl_brin_job", "kind": "talk_spot", "pos": [0, 0, 18], "talk": "a1_job_brin", "need": "household.brin" },
+        { "id": "sl_pell_job", "kind": "talk_spot", "pos": [-5, 0, 18], "talk": "a1_job_pell", "need": "household.pell", "note": "The teen job hub: one short job per household, only the player's own shows a talk." },
+        { "id": "sl_rook_job", "kind": "talk_spot", "pos": [-6, 0, 12], "talk": "a1_job_rook", "need": "household.rook" },
+        { "id": "sl_tovik_job", "kind": "talk_spot", "pos": [6, 0, 21], "talk": "a1_job_tovik", "need": "household.tovik" },
         { "id": "sl_muster_steps", "kind": "stair_steps", "pos": [4, 0, 8], "rise": 4, "note": "The Guard's muster stair: a short climb to the post." }
       ],
       "foes": [], "echo": { "appears": false }, "minutes": 5

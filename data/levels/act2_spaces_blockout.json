@@ -1,0 +1,622 @@
+{
+ "draft": true,
+ "schemaVersion": 1,
+ "labyrinth": "",
+ "about": "OPTION, DRAFT greybox of the Act 2 talk and hub spaces (vault Claude/story/Act_scene_breakdown_v1_OPTION.md, sc_2_01 to sc_2_14 without the three labyrinths). One room per place, chained for walking; the campaign can drop the player at any room's entry. Talks play from data/dialogue (the acts2_5_v1 import set). Household talks show only for the player's own household. Sizes and the props are guesses; fights and puzzles are the game thread's.",
+ "corridor": {
+  "width": 3,
+  "height": 4,
+  "length": 6
+ },
+ "rooms": [
+  {
+   "id": "a2_household",
+   "name": "The household in winter (the Lattice)",
+   "scene": "sc_2_01 Household Winter, sc_2_11 Who You House",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "size": {
+    "w": 22,
+    "l": 26,
+    "h": 8
+   },
+   "objects": [
+    {
+     "id": "a2_winter_brin",
+     "kind": "talk_spot",
+     "pos": [
+      -8,
+      0,
+      6
+     ],
+     "talk": "a2_winter_brin",
+     "need": "household.brin"
+    },
+    {
+     "id": "a2_winter_pell",
+     "kind": "talk_spot",
+     "pos": [
+      8,
+      0,
+      6
+     ],
+     "talk": "a2_winter_pell",
+     "need": "household.pell"
+    },
+    {
+     "id": "a2_winter_rook",
+     "kind": "talk_spot",
+     "pos": [
+      -8,
+      0,
+      16
+     ],
+     "talk": "a2_winter_rook",
+     "need": "household.rook"
+    },
+    {
+     "id": "a2_winter_tovik",
+     "kind": "talk_spot",
+     "pos": [
+      8,
+      0,
+      16
+     ],
+     "talk": "a2_winter_tovik",
+     "need": "household.tovik"
+    },
+    {
+     "id": "a2_who_you_house",
+     "kind": "talk_spot",
+     "pos": [
+      0,
+      0,
+      20
+     ],
+     "talk": "a2_who_you_house"
+    },
+    {
+     "id": "a2_cell_gates",
+     "kind": "obstacle",
+     "pos": [
+      0,
+      0,
+      11
+     ],
+     "size": [
+      6,
+      3,
+      0.5
+     ],
+     "note": "Winter closes two cell gates (a barred gate here)."
+    }
+   ],
+   "foes": [],
+   "echo": {
+    "appears": false
+   },
+   "minutes": 3
+  },
+  {
+   "id": "a2_wall_gate",
+   "name": "The wall gate and the open map",
+   "scene": "sc_2_02 The open map",
+   "at": [
+    0,
+    0,
+    32
+   ],
+   "size": {
+    "w": 20,
+    "l": 22,
+    "h": 10
+   },
+   "objects": [
+    {
+     "id": "a2_map_warden",
+     "kind": "talk_spot",
+     "pos": [
+      -4,
+      0,
+      10
+     ],
+     "talk": "a2_open_map_warden"
+    },
+    {
+     "id": "a2_road_statue",
+     "kind": "obstacle",
+     "pos": [
+      5,
+      0,
+      16
+     ],
+     "size": [
+      1,
+      2,
+      1
+     ],
+     "note": "The first stone statue on the road."
+    }
+   ],
+   "foes": [],
+   "echo": {
+    "appears": false
+   },
+   "minutes": 3
+  },
+  {
+   "id": "a2_trophy_market",
+   "name": "The trophy market",
+   "scene": "sc_2_06 Missing caravans",
+   "at": [
+    0,
+    0,
+    60
+   ],
+   "size": {
+    "w": 24,
+    "l": 22,
+    "h": 8
+   },
+   "objects": [
+    {
+     "id": "a2_trophy_fence",
+     "kind": "talk_spot",
+     "pos": [
+      6,
+      0,
+      14
+     ],
+     "talk": "a2_trophy_fence"
+    },
+    {
+     "id": "a2_trophy_stalls",
+     "kind": "obstacle",
+     "pos": [
+      -6,
+      0,
+      10
+     ],
+     "size": [
+      4,
+      1.2,
+      10
+     ]
+    }
+   ],
+   "foes": [],
+   "echo": {
+    "appears": false
+   },
+   "minutes": 3
+  },
+  {
+   "id": "a2_reach_camp",
+   "name": "The Endless Reach camp",
+   "scene": "sc_2_07 Rhen Windmane",
+   "at": [
+    0,
+    0,
+    88
+   ],
+   "size": {
+    "w": 30,
+    "l": 30,
+    "h": 14
+   },
+   "objects": [
+    {
+     "id": "a2_rhen_meet",
+     "kind": "talk_spot",
+     "pos": [
+      0,
+      0,
+      8
+     ],
+     "talk": "a2_rhen_meet"
+    },
+    {
+     "id": "a2_rhen_test",
+     "kind": "talk_spot",
+     "pos": [
+      0,
+      0,
+      22
+     ],
+     "talk": "a2_rhen_test",
+     "need": "companion.rhen.met"
+    },
+    {
+     "id": "a2_herd_fence",
+     "kind": "obstacle",
+     "pos": [
+      -10,
+      0,
+      15
+     ],
+     "size": [
+      1,
+      1.2,
+      14
+     ]
+    }
+   ],
+   "foes": [],
+   "echo": {
+    "appears": false
+   },
+   "minutes": 3
+  },
+  {
+   "id": "a2_dustveil_cells",
+   "name": "The Dustveil cells",
+   "scene": "sc_2_08 Handler in Idealism",
+   "at": [
+    0,
+    0,
+    124
+   ],
+   "size": {
+    "w": 16,
+    "l": 24,
+    "h": 6
+   },
+   "objects": [
+    {
+     "id": "a2_handler",
+     "kind": "talk_spot",
+     "pos": [
+      0,
+      0,
+      18
+     ],
+     "talk": "a2_handler"
+    },
+    {
+     "id": "a2_cells",
+     "kind": "obstacle",
+     "pos": [
+      -6,
+      0,
+      12
+     ],
+     "size": [
+      3,
+      3,
+      16
+     ]
+    }
+   ],
+   "foes": [],
+   "echo": {
+    "appears": false
+   },
+   "minutes": 3
+  },
+  {
+   "id": "a2_listening_well",
+   "name": "The Listening Well (Warrenrow)",
+   "scene": "sc_2_09 The Listening Well",
+   "at": [
+    0,
+    0,
+    154
+   ],
+   "size": {
+    "w": 18,
+    "l": 18,
+    "h": 10
+   },
+   "objects": [
+    {
+     "id": "a2_well_talk",
+     "kind": "talk_spot",
+     "pos": [
+      4,
+      0,
+      12
+     ],
+     "talk": "a2_listening_well"
+    },
+    {
+     "id": "a2_well",
+     "kind": "obstacle",
+     "pos": [
+      0,
+      0,
+      8
+     ],
+     "size": [
+      3,
+      1,
+      3
+     ]
+    }
+   ],
+   "foes": [],
+   "echo": {
+    "appears": false
+   },
+   "minutes": 3
+  },
+  {
+   "id": "a2_mender_lab",
+   "name": "The Mender's lab, under the Warrenrow digs",
+   "scene": "sc_2_10 The Mender's lab",
+   "at": [
+    0,
+    0,
+    178
+   ],
+   "size": {
+    "w": 20,
+    "l": 24,
+    "h": 6
+   },
+   "objects": [
+    {
+     "id": "a2_sickbed",
+     "kind": "talk_spot",
+     "pos": [
+      0,
+      0,
+      18
+     ],
+     "talk": "a2_mender_sickbed"
+    },
+    {
+     "id": "a2_lab_vats",
+     "kind": "obstacle",
+     "pos": [
+      7,
+      0,
+      10
+     ],
+     "size": [
+      3,
+      2.5,
+      8
+     ]
+    }
+   ],
+   "foes": [],
+   "echo": {
+    "appears": false
+   },
+   "minutes": 3
+  },
+  {
+   "id": "a2_tavern",
+   "name": "The tavern (Katrina's rumour)",
+   "scene": "sc_2_11 Who You House",
+   "at": [
+    0,
+    0,
+    208
+   ],
+   "size": {
+    "w": 16,
+    "l": 16,
+    "h": 6
+   },
+   "objects": [
+    {
+     "id": "a2_katrina",
+     "kind": "talk_spot",
+     "pos": [
+      0,
+      0,
+      10
+     ],
+     "talk": "a2_katrina_rumor"
+    },
+    {
+     "id": "a2_bar",
+     "kind": "obstacle",
+     "pos": [
+      -5,
+      0,
+      8
+     ],
+     "size": [
+      1.2,
+      1.1,
+      8
+     ]
+    }
+   ],
+   "foes": [],
+   "echo": {
+    "appears": false
+   },
+   "minutes": 3
+  },
+  {
+   "id": "a2_preview",
+   "name": "The Preview Chamber (a Crucible chamber)",
+   "scene": "sc_2_12 Preview Chamber",
+   "at": [
+    0,
+    0,
+    230
+   ],
+   "size": {
+    "w": 20,
+    "l": 20,
+    "h": 10
+   },
+   "objects": [
+    {
+     "id": "a2_scholar",
+     "kind": "talk_spot",
+     "pos": [
+      -6,
+      0,
+      4
+     ],
+     "talk": "a2_preview_scholar"
+    },
+    {
+     "id": "a2_preview_plinth",
+     "kind": "obstacle",
+     "pos": [
+      0,
+      0,
+      12
+     ],
+     "size": [
+      2,
+      1,
+      2
+     ],
+     "note": "The first polarity puzzle under pressure: the game thread's systems puzzle sits here."
+    }
+   ],
+   "foes": [],
+   "echo": {
+    "appears": false
+   },
+   "minutes": 3
+  },
+  {
+   "id": "a2_crane_line",
+   "name": "The crane line (the Veinworks arteries)",
+   "scene": "sc_2_13 The crane line",
+   "at": [
+    0,
+    0,
+    256
+   ],
+   "size": {
+    "w": 24,
+    "l": 40,
+    "h": 14
+   },
+   "objects": [
+    {
+     "id": "a2_crane_runner",
+     "kind": "talk_spot",
+     "pos": [
+      0,
+      0,
+      4
+     ],
+     "talk": "a2_crane_runner"
+    },
+    {
+     "id": "a2_pylon_a",
+     "kind": "obstacle",
+     "pos": [
+      -7,
+      0,
+      14
+     ],
+     "size": [
+      1,
+      6,
+      1
+     ],
+     "note": "Volt pylons that teach the fight with or without the player's Volt."
+    },
+    {
+     "id": "a2_pylon_b",
+     "kind": "obstacle",
+     "pos": [
+      7,
+      0,
+      24
+     ],
+     "size": [
+      1,
+      6,
+      1
+     ]
+    },
+    {
+     "id": "a2_pylon_c",
+     "kind": "obstacle",
+     "pos": [
+      -7,
+      0,
+      34
+     ],
+     "size": [
+      1,
+      6,
+      1
+     ]
+    }
+   ],
+   "foes": [],
+   "echo": {
+    "appears": false
+   },
+   "minutes": 3
+  },
+  {
+   "id": "a2_spine_gate",
+   "name": "The Spine gate (Choke 3)",
+   "scene": "sc_2_14 Choke 3",
+   "at": [
+    0,
+    0,
+    302
+   ],
+   "size": {
+    "w": 30,
+    "l": 30,
+    "h": 16
+   },
+   "objects": [
+    {
+     "id": "a2_choke3",
+     "kind": "talk_spot",
+     "pos": [
+      0,
+      0,
+      10
+     ],
+     "talk": "a2_choke3_moment"
+    },
+    {
+     "id": "a2_barricade",
+     "kind": "obstacle",
+     "pos": [
+      0,
+      0,
+      18
+     ],
+     "size": [
+      16,
+      1.5,
+      1
+     ],
+     "note": "The line to hold, or charge past."
+    },
+    {
+     "id": "a2_gate",
+     "kind": "obstacle",
+     "pos": [
+      0,
+      0,
+      29
+     ],
+     "size": [
+      10,
+      12,
+      1
+     ],
+     "note": "The Spine gate. It holds either way."
+    }
+   ],
+   "foes": [],
+   "echo": {
+    "appears": false
+   },
+   "minutes": 3
+  }
+ ]
+}

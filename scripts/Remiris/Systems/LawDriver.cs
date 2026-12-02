@@ -245,6 +245,8 @@ public static class LawDriver
         WorldState.Set("law.bounty", 0); Clear(); return true;
     }
 
+    /// <summary>Lying low in a safehouse (Property.LieLow): the warrant is dropped.</summary>
+    public static void Clean() => Clear();
     static void Clear() { SetHeat(0f); _unseen = 0f; WorldState.Set("law.manhunt_min", 0); SetLevel(0); }
 
     /// <summary>The player killed someone inside the walls. The King's Restoration brings them back at the next dawn

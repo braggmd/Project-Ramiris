@@ -30,6 +30,9 @@ public static class SystemsData
         errs.AddRange(LawDriver.Validate());
         errs.AddRange(CompanionRules.Validate());
         errs.AddRange(WorldTime.Validate());
+        errs.AddRange(Property.Validate());
+        errs.AddRange(RabbitFolk.Validate());
+        errs.AddRange(MusicRules.Validate());
         return errs;
     }
 }
