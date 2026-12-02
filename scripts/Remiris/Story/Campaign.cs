@@ -269,6 +269,8 @@ public partial class Campaign : Node3D
         Remiris.World.SkyDriver.Attach(_root, _kid);
         RingFolk.Build(_root, Center);
         StreetDirector.Attach(_root, _kid, () => Fighting || Talking);
+        if (Remiris.Audio.MusicDirector.Enabled && Remiris.Audio.MusicDirector.Current == null)
+            Remiris.Audio.MusicDirector.Attach(this, _kid, () => Fighting, () => Talking);
         if (!StoryFlags.Has("campaign.board.seen"))
         {
             GoHome();
@@ -507,7 +509,7 @@ public partial class Campaign : Node3D
         if (!EnemyWard.Enabled || !Keepers.TryGetValue(Labyrinths.All[i].Id, out var k)) return;
         var errs = new List<string>();
         var data = BossData.Load(k.Boss, errs);
-        if (data == null || errs.Count > 0 || StoryFlags.Has("keeper." + data.Id)) return;
+        if (data == null || errs.Count > 0 || data.NoFight || StoryFlags.Has("keeper." + data.Id)) return;
         await Scene(g, k.Scene, k.Speaker);
         var at = _kid.GlobalPosition + _kid.GlobalBasis * new Vector3(0f, 0f, -12f);
         await Fight(g, $"{data.Name}: break its ward, then bring it down", () =>

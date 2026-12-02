@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Claude/systems/Boss_data_spec_v1_OPTION.md",
+  "id": "keeper_last_listener",
+  "name": "The Last Listener",
+  "kind": "keeper",
+  "body": "none",
+  "health": 0,
+  "tier": 0,
+  "startWard": null,
+  "reformMax": 0,
+  "staggerSeconds": 4,
+  "phases": [],
+  "music": {},
+  "onWin": [
+    "labyrinth.draw.keeper"
+  ],
+  "rewards": [
+    "draw_tier_1"
+  ],
+  "retry": {
+    "shrine": "draw_keeper_door",
+    "hintAfter": 2,
+    "assistAfter": 4
+  },
+  "noBossBar": true,
+  "storyOnly": true
+}

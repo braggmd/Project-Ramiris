@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Claude/systems/Boss_data_spec_v1_OPTION.md",
+  "id": "keeper_drowned_mercy",
+  "name": "The Drowned Mercy",
+  "kind": "keeper",
+  "body": "thrall_hulk",
+  "health": 1200,
+  "tier": 3,
+  "startWard": "Thermal",
+  "reformMax": 3,
+  "staggerSeconds": 4,
+  "phases": [
+    {
+      "stage": 0,
+      "addMove": "undertow"
+    },
+    {
+      "stage": 1,
+      "addMove": "sore_burst"
+    },
+    {
+      "stage": 2,
+      "addMove": "tide_wall"
+    },
+    {
+      "stage": 3,
+      "addMove": "drown_hold"
+    }
+  ],
+  "music": {
+    "intro": "mus_keeper_aqua_in",
+    "firstBreak": "mus_keeper_aqua_full",
+    "reform": "stg_ward_turn",
+    "finisher": "stg_finisher"
+  },
+  "onWin": [
+    "labyrinth.aqua.keeper"
+  ],
+  "rewards": [
+    "aqua_tier_1"
+  ],
+  "retry": {
+    "shrine": "aqua_keeper_door",
+    "hintAfter": 2,
+    "assistAfter": 4
+  },
+  "altWin": {
+    "id": "cleanse_sores",
+    "count": 5
+  }
+}

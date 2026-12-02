@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Boss_data_spec_v1_OPTION.md",
+  "id": "hunt_thunderhoof",
+  "name": "Thunderhoof",
+  "kind": "hunt",
+  "body": "beast",
+  "health": 1000,
+  "tier": 2,
+  "startWard": "Electrostatic",
+  "reformMax": 0,
+  "staggerSeconds": 4,
+  "region": "endless_reach",
+  "phases": [
+    {
+      "stage": 0,
+      "addMove": "thunderhoof_charge"
+    }
+  ],
+  "onWin": [
+    "hunt.thunderhoof.done"
+  ],
+  "rewards": [
+    "trophy_thunderhoof"
+  ],
+  "retry": {
+    "shrine": "endless_reach_waystone",
+    "hintAfter": 2,
+    "assistAfter": 4
+  }
+}

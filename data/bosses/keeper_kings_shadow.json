@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Claude/systems/Boss_data_spec_v1_OPTION.md",
+  "id": "keeper_kings_shadow",
+  "name": "The King's Shadow",
+  "kind": "keeper",
+  "body": "thrall_warden",
+  "health": 1300,
+  "tier": 3,
+  "startWard": "Resonant",
+  "reformMax": 3,
+  "staggerSeconds": 4,
+  "phases": [
+    {
+      "stage": 0,
+      "addMove": "shadow_step"
+    },
+    {
+      "stage": 1,
+      "addMove": "crown_fall"
+    },
+    {
+      "stage": 2,
+      "addMove": "eclipse"
+    },
+    {
+      "stage": 3,
+      "addMove": "last_order"
+    }
+  ],
+  "music": {
+    "intro": "mus_keeper_dawnlight_in",
+    "firstBreak": "mus_keeper_dawnlight_full",
+    "reform": "stg_ward_turn",
+    "finisher": "stg_finisher"
+  },
+  "onWin": [
+    "labyrinth.dawnlight.keeper"
+  ],
+  "rewards": [
+    "dawnlight_tier_1"
+  ],
+  "retry": {
+    "shrine": "dawnlight_keeper_door",
+    "hintAfter": 2,
+    "assistAfter": 4
+  },
+  "arena": [
+    {
+      "piece": "light_cycle",
+      "count": 1,
+      "effect": "breaks_count_in_light"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Claude/systems/Boss_data_spec_v1_OPTION.md",
+  "id": "keeper_linesman",
+  "name": "The Linesman",
+  "kind": "keeper",
+  "body": "thrall_warden",
+  "health": 1100,
+  "tier": 3,
+  "startWard": "Aqua",
+  "reformMax": 3,
+  "staggerSeconds": 4,
+  "phases": [
+    {
+      "stage": 0,
+      "addMove": "line_whip"
+    },
+    {
+      "stage": 1,
+      "addMove": "arc_jump"
+    },
+    {
+      "stage": 2,
+      "addMove": "switch_flip"
+    },
+    {
+      "stage": 3,
+      "addMove": "ring_surge"
+    }
+  ],
+  "music": {
+    "intro": "mus_keeper_volt_in",
+    "firstBreak": "mus_keeper_volt_full",
+    "reform": "stg_ward_turn",
+    "finisher": "stg_finisher"
+  },
+  "onWin": [
+    "labyrinth.volt.keeper"
+  ],
+  "rewards": [
+    "volt_tier_1"
+  ],
+  "retry": {
+    "shrine": "volt_keeper_door",
+    "hintAfter": 2,
+    "assistAfter": 4
+  },
+  "arena": [
+    {
+      "piece": "switch",
+      "count": 6,
+      "effect": "heal_ward"
+    }
+  ]
+}

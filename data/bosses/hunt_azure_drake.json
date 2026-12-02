@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Boss_data_spec_v1_OPTION.md",
+  "id": "hunt_azure_drake",
+  "name": "The Azure Drake",
+  "kind": "hunt",
+  "body": "beast",
+  "health": 1800,
+  "tier": 3,
+  "startWard": "Aqua",
+  "reformMax": 3,
+  "staggerSeconds": 4,
+  "region": "azure_expanse",
+  "phases": [
+    {
+      "stage": 0,
+      "addMove": "azure_drake_charge"
+    }
+  ],
+  "onWin": [
+    "hunt.azure_drake.done"
+  ],
+  "rewards": [
+    "trophy_azure_drake"
+  ],
+  "retry": {
+    "shrine": "azure_expanse_waystone",
+    "hintAfter": 2,
+    "assistAfter": 4
+  }
+}

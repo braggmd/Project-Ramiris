@@ -20,6 +20,10 @@ public sealed class BossData
     public float ReformSeconds = Constants.WardReformSeconds, StaggerSeconds = Constants.WardBreakStun;
     public Polarity? StartWard, FinalWard;
     public bool BladeOnlyWard, FinalCelestial;
+    /// <summary>startWard "per_build": the ward is chosen against the power the player leans on.</summary>
+    public bool StartPerBuild;
+    /// <summary>body "none": a Keeper met as a puzzle or a talk; nothing to fight.</summary>
+    public bool NoFight => Body == "none";
     public readonly List<string> OnWin = new();
 
     public static IEnumerable<string> Ids()
@@ -54,12 +58,13 @@ public sealed class BossData
             b.StaggerSeconds = F("staggerSeconds", Constants.WardBreakStun); b.BladeOnlyWard = B("bladeOnlyWard");
             if (b.Id != id) errors.Add($"boss {id}: \"id\" says \"{b.Id}\" but the file is named {id}.json");
             if (b.Name.Length == 0) errors.Add($"boss {id}: needs a \"name\"");
-            if (!EnemyDefs.Table.ContainsKey(b.Body)) errors.Add($"boss {id}: body \"{b.Body}\" is not an enemy kind");
-            if (b.Health <= 0f) errors.Add($"boss {id}: needs \"health\" above 0");
+            if (!b.NoFight && !EnemyDefs.Table.ContainsKey(b.Body)) errors.Add($"boss {id}: body \"{b.Body}\" is not an enemy kind (or \"none\")");
+            if (!b.NoFight && b.Health <= 0f) errors.Add($"boss {id}: needs \"health\" above 0");
             if (b.Tier is not (0 or 2 or 3)) errors.Add($"boss {id}: tier must be 0, 2 or 3");
             string sw = S("startWard");
-            if (sw.Length > 0 && sw != "none") { if (Power(sw, out var p)) b.StartWard = p; else errors.Add($"boss {id}: startWard \"{sw}\" is not a power"); }
-            if (b.Tier > 0 && b.StartWard == null) errors.Add($"boss {id}: a tier {b.Tier} boss needs a startWard");
+            if (sw == "per_build") b.StartPerBuild = true;
+            else if (sw.Length > 0 && sw != "none") { if (Power(sw, out var p)) b.StartWard = p; else errors.Add($"boss {id}: startWard \"{sw}\" is not a power"); }
+            if (b.Tier > 0 && b.StartWard == null && !b.StartPerBuild && !b.NoFight) errors.Add($"boss {id}: a tier {b.Tier} boss needs a startWard");
             string fw = S("finalWard");
             if (fw == "celestial") b.FinalCelestial = true;
             else if (fw.Length > 0) { if (Power(fw, out var p)) b.FinalWard = p; else errors.Add($"boss {id}: finalWard \"{fw}\" is not a power or \"celestial\""); }
@@ -131,7 +136,9 @@ public partial class BossRunner : Node
             body.Health.MaxHealth = data.Health;
             body.Health.Heal(data.Health);
         }).CallDeferred();
-        if (data.Tier >= 2 && data.StartWard is Polarity start)
+        Polarity? startWard = data.StartWard;
+        if (data.StartPerBuild) startWard = EnemyWard.Adapt(Polarity.Thermal, null, EnemyWard.Favoured(), holds);
+        if (data.Tier >= 2 && startWard is Polarity start)
         {
             var ward = EnemyWard.Answerable(start, holds) ?? (data.BladeOnlyWard ? start : (Polarity?)null);
             if (ward != null)

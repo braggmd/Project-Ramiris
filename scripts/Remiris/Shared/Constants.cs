@@ -907,6 +907,11 @@ public static class Constants
     public const float BrazierReach = 2.0f;              // PROTOTYPE [GUESS] a blade swing this close puts a brazier out
     public const float BrazierRing = 8f;                 // PROTOTYPE [GUESS] metres from the Keeper
     public const float BrazierHealPerSecond = 0.04f;     // PROTOTYPE [GUESS] ward restored per lit brazier per second
+    public const float MusicBeatSeconds = 0.6f;          // PROTOTYPE [GUESS] 100 beats a minute; state changes land on a beat
+    public const float MusicDropHold = 4.8f;             // PROTOTYPE [GUESS] about two bars before the music drops one step
+    public const float MusicFadeUp = 0.6f;               // PROTOTYPE [GUESS] seconds for a stem to come in
+    public const float MusicFadeDown = 2.4f;             // PROTOTYPE [GUESS] seconds for a stem to leave
+    public const float MusicHearRange = 30f;             // PROTOTYPE [GUESS] foes farther than this do not move the music
     public const float TideSpeedMult = 1.6f;           // PROTOTYPE [GUESS]: Aqua's water body moves this much faster
     public const float TideRadius = 1.8f;              // PROTOTYPE [GUESS]: it soaks and douses whatever is this close
     public const float TideTick = 0.3f;                // PROTOTYPE [GUESS]: how often it does so (seconds)

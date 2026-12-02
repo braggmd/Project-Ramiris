@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Claude/systems/Boss_data_spec_v1_OPTION.md; Claude/story/Priest_hunts_v1_OPTION.md",
+  "id": "hunt_chandler",
+  "name": "The Chandler",
+  "kind": "priest",
+  "body": "cultist",
+  "health": 1400,
+  "tier": 3,
+  "startWard": "Kinetic",
+  "edgePower": "Thermal",
+  "reformMax": 3,
+  "staggerSeconds": 4,
+  "withdrawAt": 0.25,
+  "chase": "chase_chandler",
+  "phases": [
+    {
+      "stage": 0,
+      "addMove": "lamps_out"
+    },
+    {
+      "stage": 1,
+      "addMove": "false_dawn"
+    },
+    {
+      "stage": 2,
+      "addMove": "wick_lash"
+    },
+    {
+      "stage": 3,
+      "addMove": "light_drink"
+    }
+  ],
+  "music": {
+    "intro": "mus_priest_chandler_in",
+    "firstBreak": "mus_priest_full",
+    "reform": "stg_ward_turn",
+    "finisher": "stg_finisher"
+  },
+  "onWin": [
+    "campaign.priest.dead.chandler"
+  ],
+  "onLetGo": [
+    "campaign.priest.spared.chandler"
+  ],
+  "rewards": [
+    "grammar_piece",
+    "standing_guard_1"
+  ],
+  "retry": {
+    "shrine": "hunt_chandler_shrine",
+    "hintAfter": 2,
+    "assistAfter": 4
+  }
+}

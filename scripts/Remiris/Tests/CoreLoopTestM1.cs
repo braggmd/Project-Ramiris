@@ -595,6 +595,41 @@ public partial class CoreLoopTest
             "m1 keeper from a boss file: the Cinder Warden loads with its health, tier 3 frost ward and six braziers; lit braziers mend the ward and dark ones do nothing; with only Pyre held the ward comes back as one only the blade or a clean parry opens and one brazier relights; a celestial final ward takes Dawnlight alone; a bad file is reported",
             $"up={keeperUp} errs=[{string.Join("; ", bossErrs)}] mends={mends} starved={starved} first={firstBreak} drinks={drinks} (power {kw.Power}, bladeOnly {kw.BladeOnlyNow}, relit {keeperRun.Relights}, lit {keeperRun.Lit}) fireFails={fireFails} parry={parryOpens} celestial={celestial} tidy={tidy} badFileErrors={badBoss.Count}", "m1");
 
+        // adaptive music: calm, caution, combat; quick up on the beat, slow down a step at a time
+        bool musFight = false, musHeld = false;
+        var mus = Remiris.Audio.MusicDirector.Attach(_main, P, () => musFight, () => musHeld);
+        await Frames(2);
+        mus.SetProcess(false);   // stepped by hand so the timing is exact
+        foreach (var en in GetTree().GetNodesInGroup("enemy")) if (en is EnemyAI other) other.QueueFree();
+        await Frames(2);
+        void MusRun(float seconds) { for (float t = 0f; t < seconds; t += 0.1f) mus.Step(0.1f); }
+        MusRun(1f);
+        bool musCalm = mus.State == Remiris.Audio.MusicDirector.Mood.Calm && mus.Level[0] > 0.9f && mus.Level[2] < 0.01f && mus.GetChildCount() == 3;
+        musFight = true;
+        mus.Step(0.1f);
+        bool waitsForBeat = mus.Wanted == Remiris.Audio.MusicDirector.Mood.Combat && mus.State == Remiris.Audio.MusicDirector.Mood.Calm;
+        MusRun(Constants.MusicBeatSeconds + Constants.MusicFadeUp + 0.2f);
+        bool musUp = mus.State == Remiris.Audio.MusicDirector.Mood.Combat && mus.Level[2] > 0.95f && mus.Level[0] > 0.2f;   // calm is still fading out
+        musFight = false;
+        MusRun(Constants.MusicDropHold - 1f);
+        bool musHolds = mus.State == Remiris.Audio.MusicDirector.Mood.Combat;
+        MusRun(1f + Constants.MusicBeatSeconds + 0.1f);
+        bool musStepDown = mus.State == Remiris.Audio.MusicDirector.Mood.Caution;
+        MusRun(Constants.MusicDropHold + Constants.MusicBeatSeconds + Constants.MusicFadeDown + 0.3f);
+        bool musBack = mus.State == Remiris.Audio.MusicDirector.Mood.Calm && mus.Level[0] > 0.95f && mus.Level[2] < 0.01f;
+        Remiris.Story.WorldState.Set("wanted", 1);
+        MusRun(Constants.MusicBeatSeconds + 0.1f);
+        bool musWanted = mus.State == Remiris.Audio.MusicDirector.Mood.Caution && mus.Why.Contains("wanted");
+        Remiris.Story.WorldState.Set("wanted", 0);
+        musHeld = true;
+        MusRun(Constants.MusicFadeDown + 0.2f);
+        bool musScene = mus.Level.All(l => l < 0.01f);
+        int musChanges = mus.Changes;
+        mus.QueueFree();
+        Check(musCalm && waitsForBeat && musUp && musHolds && musStepDown && musBack && musWanted && musScene,
+            "m1 adaptive music: three synced stems; a fight brings the combat stem in on the next beat while calm fades out; after the fight it holds about two bars, drops to caution, then to calm; a warrant alone means caution; a story scene silences every stem",
+            $"calm={musCalm} beat={waitsForBeat} up={musUp} holds={musHolds} down={musStepDown} back={musBack} wanted={musWanted} scene={musScene} changes={musChanges}", "m1");
+
         foreach (var w in new[] { warded, warded2, warded3 }) if (IsInstanceValid(w)) w.QueueFree();
         EnemyWard.Enabled = false; EnemyWard.ResetTrial();
         await Frames(2);

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Claude/systems/Boss_data_spec_v1_OPTION.md; Claude/story/Priest_hunts_v1_OPTION.md",
+  "id": "hunt_shepherd",
+  "name": "The Shepherd",
+  "kind": "priest",
+  "body": "cultist",
+  "health": 1400,
+  "tier": 3,
+  "startWard": "Resonant",
+  "edgePower": "Gravitational",
+  "reformMax": 3,
+  "staggerSeconds": 4,
+  "withdrawAt": 0.25,
+  "chase": "chase_shepherd",
+  "phases": [
+    {
+      "stage": 0,
+      "addMove": "crook_bind"
+    },
+    {
+      "stage": 1,
+      "addMove": "release_warden"
+    },
+    {
+      "stage": 2,
+      "addMove": "herd_call"
+    },
+    {
+      "stage": 3,
+      "addMove": "chain_hulk"
+    }
+  ],
+  "music": {
+    "intro": "mus_priest_shepherd_in",
+    "firstBreak": "mus_priest_full",
+    "reform": "stg_ward_turn",
+    "finisher": "stg_finisher"
+  },
+  "onWin": [
+    "campaign.priest.dead.shepherd"
+  ],
+  "onLetGo": [
+    "campaign.priest.spared.shepherd"
+  ],
+  "rewards": [
+    "grammar_piece",
+    "standing_guard_1"
+  ],
+  "retry": {
+    "shrine": "hunt_shepherd_shrine",
+    "hintAfter": 2,
+    "assistAfter": 4
+  }
+}

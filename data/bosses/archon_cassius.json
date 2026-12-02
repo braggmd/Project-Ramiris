@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Boss_data_spec_v1_OPTION.md",
+  "id": "archon_cassius",
+  "name": "Cassius",
+  "kind": "archon",
+  "body": "cultist",
+  "health": 3000,
+  "tier": 3,
+  "startWard": "per_build",
+  "reformMax": 3,
+  "finalWard": "celestial",
+  "staggerSeconds": 4,
+  "extraPatternPerLivingPriest": true,
+  "phases": [
+    {
+      "stage": 0,
+      "addMove": "first_war_blade"
+    },
+    {
+      "stage": 1,
+      "addMove": "priest_pattern"
+    },
+    {
+      "stage": 2,
+      "addMove": "seal_pull"
+    },
+    {
+      "stage": 3,
+      "addMove": "celestial_mantle"
+    }
+  ],
+  "music": {
+    "intro": "mus_cassius_in",
+    "firstBreak": "mus_cassius_full",
+    "reform": "stg_ward_turn",
+    "finisher": "stg_finisher"
+  },
+  "onWin": [
+    "campaign.cassius.dead"
+  ],
+  "rewards": [],
+  "retry": {
+    "shrine": "core_door",
+    "hintAfter": 2,
+    "assistAfter": 4
+  }
+}

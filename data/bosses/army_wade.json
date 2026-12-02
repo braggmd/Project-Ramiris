@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Boss_data_spec_v1_OPTION.md",
+  "id": "army_wade",
+  "name": "Wade Merrick",
+  "kind": "army",
+  "body": "cultist",
+  "health": 1600,
+  "tier": 2,
+  "startWard": "Gravitational",
+  "reformMax": 0,
+  "staggerSeconds": 4,
+  "silent": true,
+  "phases": [
+    {
+      "stage": 0,
+      "addMove": "formation_call"
+    }
+  ],
+  "music": {
+    "intro": "mus_wade_in",
+    "firstBreak": "mus_wade_full",
+    "finisher": "stg_finisher"
+  },
+  "onWin": [
+    "campaign.wade.first_meeting"
+  ],
+  "rewards": [],
+  "retry": {
+    "shrine": "wade_field",
+    "hintAfter": 2,
+    "assistAfter": 4
+  }
+}
