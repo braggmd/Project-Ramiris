@@ -17,6 +17,8 @@ public partial class CoreLoopTest
         string Snapshot() => string.Join("|", InputMap.GetActions().Select(a => a.ToString()).OrderBy(a => a)
             .Select(a => a + ":" + string.Join(",", InputMap.ActionGetEvents(a).Select(e => e.AsText() + "@" + e.Device).OrderBy(x => x))));
         string before = Snapshot();
+        bool keysWas = CoopInput.KeyboardSeat2;
+        CoopInput.KeyboardSeat2 = true;   // the couch-test keyboard block (the yard turns it on; Remote Play leaves it off)
         CoopInput.Begin();
         var p2Jump = InputMap.HasAction("p2_Jump") ? InputMap.ActionGetEvents("p2_Jump").ToList() : new();
         bool p2Pad = p2Jump.OfType<InputEventJoypadButton>().Any() && p2Jump.OfType<InputEventJoypadButton>().All(e => e.Device == 1)
@@ -82,6 +84,7 @@ public partial class CoreLoopTest
         p2.QueueFree();
         await Frames(2);
         CoopInput.End();
+        CoopInput.KeyboardSeat2 = keysWas;
         ReleaseAll();
         Check(p2Moves && p1Moves && heading && rosterOk && hudSeat,
             "coop C1 two real player controllers each move only on their own seat's input; the co-op camera owns the heading; seat 1 stays the story player and foes find the nearer one",

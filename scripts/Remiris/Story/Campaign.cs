@@ -114,7 +114,7 @@ public partial class Campaign : Node3D
         return true;
     }
 
-    bool Fighting;
+    public bool Fighting { get; private set; }
     bool Alive(int g) => g == _gen && IsInstanceValid(this) && IsInsideTree();
 
     /// <summary>Tests and F2: finish the current objective as if the player did it.</summary>

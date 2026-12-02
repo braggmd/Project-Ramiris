@@ -18,6 +18,11 @@ public static class CoopInput
     public const string P2Prefix = "p2_";
     /// <summary>Pad index for each seat while co-op is on. Seat 1 = pad 0, seat 2 = pad 1.</summary>
     public static readonly int[] PadOf = { 0, 1 };
+    /// <summary>PadOf value for a seat with no pad (seat 1 on keyboard and mouse while a remote friend has pad 0).</summary>
+    public const int NoPad = 99;
+    /// <summary>Seat 2's IJKL couch-test keys. Off unless the coop yard or `--coop-keys` turns it on: with Steam Remote
+    /// Play Together a remote friend's keys arrive as the host's own keyboard, so the keyboard stays with seat 1.</summary>
+    public static bool KeyboardSeat2;
     public static bool Active { get; private set; }
 
     /// <summary>Seat 2's keyboard stand-in (for testing on one PC). Physical keys.</summary>
@@ -58,6 +63,7 @@ public static class CoopInput
             case InputEventJoypadButton or InputEventJoypadMotion:
                 return e.Device == PadOf[Mathf.Clamp(seat, 0, 1)];
             case InputEventKey k:
+                if (!KeyboardSeat2) return seat == 0;
                 bool p2Key = P2Keys.Values.Any(ks => ks.Contains(k.PhysicalKeycode) || ks.Contains(k.Keycode));
                 return seat == 1 ? p2Key : !p2Key;
             default:
@@ -65,13 +71,17 @@ public static class CoopInput
         }
     }
 
-    /// <summary>Turns co-op input on. Safe to call twice.</summary>
-    public static void Begin()
+    /// <summary>Turns co-op input on with the given pads (seat1Pad &lt; 0 = keyboard and mouse only). Safe to call twice;
+    /// call End() first to change pads.</summary>
+    public static void Begin(int seat1Pad = 0, int seat2Pad = 1)
     {
         if (Active) return;
         Active = true;
+        PadOf[0] = seat1Pad < 0 ? NoPad : seat1Pad;
+        PadOf[1] = seat2Pad;
+        KeyboardSeat2 |= System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--coop-keys") >= 0;
         EnsureHudAction();
-        var p2KeySet = P2Keys.Values.SelectMany(k => k).ToHashSet();
+        var p2KeySet = KeyboardSeat2 ? P2Keys.Values.SelectMany(k => k).ToHashSet() : new HashSet<Key>();
         foreach (var action in InputMap.GetActions().Select(a => a.ToString()).ToList())
         {
             if (action.StartsWith("ui_") || action.StartsWith(P2Prefix)) continue;
@@ -101,7 +111,7 @@ public static class CoopInput
             // Re-adding an event with a changed device is how Godot notices it; erase and add the pad events back.
             foreach (var ev in InputMap.ActionGetEvents(action).Where(x => x is InputEventJoypadButton or InputEventJoypadMotion).ToList())
             { InputMap.ActionEraseEvent(action, ev); InputMap.ActionAddEvent(action, ev); }
-            if (P2Keys.TryGetValue(action, out var keys))
+            if (KeyboardSeat2 && P2Keys.TryGetValue(action, out var keys))
                 foreach (var k in keys) InputMap.ActionAddEvent(p2, new InputEventKey { PhysicalKeycode = k, Device = -1 });
         }
     }

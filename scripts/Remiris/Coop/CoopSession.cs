@@ -6,8 +6,9 @@ using Remiris.Shared;
 namespace Remiris.Coop;
 
 /// <summary>
-/// C2 (v9 co-op, OPTION): player 2 joins and leaves at safe points. Pad 2 Start (or F11) asks to join; holding pad 2
-/// Start for a second (or F11 again) asks to leave. A request waits until the moment is safe: seat 1 is alive, not in
+/// C2 (v9 co-op, OPTION): player 2 joins and leaves at safe points. Start on any pad player 1 is not using (or F11)
+/// asks to join with that pad; holding player 2's Start for a second (or F11 again) asks to leave. A pad that disconnects
+/// leaves the same way. Co-op input (CoopInput) is on only while player 2 is in. A request waits until the moment is safe: seat 1 is alive, not in
 /// combat, not in a cutscene, and not in a child segment (Moddz's child-in-co-op rules are not built yet). Joining puts
 /// seat 2 beside seat 1 in the companion slot, turns on the split camera, seat 2's HUD, the assists, the guest ledger
 /// and the tougher foes. Leaving writes the guest's save and puts the solo game back exactly as it was.
@@ -30,13 +31,58 @@ public partial class CoopSession : Node
     public string GuestSavePath = GuestSaves.DefaultPath;
     public System.Func<bool> ScriptedHudA, ScriptedHudB;
     float _startHeld;
+    Vector3 _p1Was;
+    float _p2Down = -1f;
+    public int Follows { get; private set; }
+    public int P2Downs { get; private set; }
+    /// <summary>A spot beside player 1 for player 2 (joining, following a teleport, getting up).</summary>
+    public Vector3 Beside()
+    {
+        var side = P1.GlobalBasis.X; side.Y = 0f;
+        return P1.GlobalPosition + (side.LengthSquared() > 0.01f ? side.Normalized() : Vector3.Right) * 2f;
+    }
     bool _startWas, _f11Was;
 
-    public static CoopSession Make(PlayerController seat1)
+    /// <summary>`--coop`: drop-in co-op in the normal game (C4 prep). Off by default until the first Steam build.</summary>
+    public static bool DropInEnabled => System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--coop") >= 0;
+    public static CoopSession Make(PlayerController seat1) => new() { Name = "CoopSession", P1 = seat1 };
+
+    // ---- C4 drop-in by pad (Steam Remote Play Together hands a remote friend's controller to the game as a new local pad)
+    /// <summary>The pad player 1 last used, or -1 when their last input was keyboard or mouse.</summary>
+    public int Seat1Pad { get; private set; } = Input.GetConnectedJoypads().Count > 0 ? Input.GetConnectedJoypads()[0] : -1;
+    /// <summary>The pad that will drive player 2 on the next join.</summary>
+    public int Seat2Pad { get; private set; } = 1;
+    public string LastDropIn { get; private set; } = "";
+
+    public override void _Input(InputEvent e)
     {
-        CoopInput.Begin();
-        return new CoopSession { Name = "CoopSession", P1 = seat1 };
+        if (Joined) return;
+        if (e is InputEventKey or InputEventMouseButton) { Seat1Pad = -1; return; }
+        if (e is InputEventMouseMotion mm && mm.Relative.LengthSquared() > 4f) { Seat1Pad = -1; return; }
+        if (e is InputEventJoypadButton jb && jb.Pressed)
+        {
+            if (jb.ButtonIndex == JoyButton.Start && jb.Device != Seat1Pad)
+            {   // Start on a pad player 1 is not using: that pad joins as player 2 (and does not open the pause menu)
+                Seat2Pad = jb.Device;
+                LastDropIn = $"pad {jb.Device} joins; player 1 on {(Seat1Pad < 0 ? "keyboard and mouse" : "pad " + Seat1Pad)}";
+                RequestJoin();
+                GetViewport().SetInputAsHandled();
+                return;
+            }
+            Seat1Pad = jb.Device;
+        }
+        else if (e is InputEventJoypadMotion jm && Mathf.Abs(jm.AxisValue) > 0.5f) Seat1Pad = jm.Device;
     }
+
+    void OnJoy(long device, bool connected)
+    {
+        if (!connected && Joined && device == CoopInput.PadOf[1]) { RequestLeave(); P1?.Post("Player 2's controller left. They leave at the next safe moment."); }
+    }
+    public override void _EnterTree() => Input.JoyConnectionChanged += OnJoy;
+    /// <summary>Fixes the pads before a join (the coop yard: pad 1 is player 1, pad 2 is player 2).</summary>
+    public void SetPads(int seat1Pad, int seat2Pad) { Seat1Pad = seat1Pad; Seat2Pad = seat2Pad; }
+    /// <summary>Tests: a pad dropping out.</summary>
+    public void DebugJoy(int device, bool connected) => OnJoy(device, connected);
 
     /// <summary>Null when it is safe to join or leave, else why not.</summary>
     public static string Unsafe(PlayerController p1)
@@ -55,13 +101,23 @@ public partial class CoopSession : Node
     public override void _PhysicsProcess(double delta)
     {
         float d = (float)delta;
-        bool start = Input.IsActionPressed(CoopInput.Act(1, InputActions.ReleaseMouse));
+        string p2Start = CoopInput.Act(1, InputActions.ReleaseMouse);
+        bool start = CoopInput.Active && InputMap.HasAction(p2Start) && Input.IsActionPressed(p2Start);
         bool f11 = Input.IsPhysicalKeyPressed(Key.F11);
-        if (!Joined && start && !_startWas) RequestJoin();
+        if (!Joined && f11) Seat2Pad = Seat1Pad == 1 ? 0 : 1;
         if (Joined) { _startHeld = start ? _startHeld + d : 0f; if (_startHeld >= Constants.CoopLeaveHold) { RequestLeave(); _startHeld = 0f; } }
         if (f11 && !_f11Was) { if (Joined) RequestLeave(); else RequestJoin(); }
         _startWas = start; _f11Was = f11;
 
+        if (Joined)
+        {
+            // player 1 jumped far (chapter start, retry, fast travel): bring player 2 along
+            if (_p1Was != Vector3.Zero && P1.GlobalPosition.DistanceTo(_p1Was) > Constants.CoopFollowJump && _p2Down < 0f)
+            { P2.TeleportTo(Beside(), P1.Rotation.Y); P2.Velocity = Vector3.Zero; Follows++; }
+            // a downed player 2 gets up beside player 1 after a few seconds; it never fails the fight (Souls-style helper)
+            if (_p2Down >= 0f) { _p2Down -= d; if (_p2Down < 0f) { P2.RespawnAt(Beside(), P1.Rotation.Y); P1.Post("Player 2 is back up"); } }
+        }
+        _p1Was = IsInstanceValid(P1) ? P1.GlobalPosition : Vector3.Zero;
         if (!JoinPending && !LeavePending) return;
         var why = Unsafe(P1);
         if (why != null) { if (LastRefusal != why) P1?.Post($"Co-op: waiting ({why})"); LastRefusal = why; return; }
@@ -76,12 +132,14 @@ public partial class CoopSession : Node
     void Join()
     {
         JoinPending = false;
+        CoopInput.End();
+        CoopInput.Begin(Seat1Pad, Seat2Pad == Seat1Pad ? (Seat1Pad == 0 ? 1 : 0) : Seat2Pad);
         var p2 = GD.Load<PackedScene>(CoopYard.PlayerScenePath).Instantiate<PlayerController>();
         p2.Name = "Player2"; p2.Seat = 1;
         P1.GetParent().AddChild(p2);
-        var side = P1.GlobalBasis.X; side.Y = 0f;
-        p2.GlobalPosition = P1.GlobalPosition + side.Normalized() * 2f;
+        p2.GlobalPosition = Beside();
         P2 = p2;
+        p2.DeathOverride = () => { _p2Down = Constants.CoopP2Respawn; P2Downs++; P1.Post("Player 2 is down"); return true; };
         Rig = new DynamicSplitCamera { Name = "CoopCamera" };
         AddChild(Rig);
         Rig.Bind(P1, P2, P1.Rotation.Y);
@@ -112,12 +170,14 @@ public partial class CoopSession : Node
         P1.CoopYaw = null;
         P1.Cam?.Camera?.MakeCurrent();
         P2.QueueFree(); P2 = null;
+        CoopInput.End();
         Leaves++;
         P1.Post("Player 2 left. Their XP and loot are saved.");
     }
 
     public override void _ExitTree()
     {
+        Input.JoyConnectionChanged -= OnJoy;
         if (GuestSaves.Live == this) GuestSaves.Live = null;
         if (Joined) { Guest?.End(); Guest?.Profile.Write(GuestSavePath); P2.QueueFree(); P2 = null; }
         if (IsInstanceValid(P1)) P1.Cam?.Camera?.MakeCurrent();

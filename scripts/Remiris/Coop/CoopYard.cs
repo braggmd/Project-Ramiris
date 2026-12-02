@@ -139,9 +139,11 @@ public partial class CoopYard : Node3D
             P1 = p1;
             p1.GlobalPosition = Spawn;
             p1.HelpVisible = false;
+            CoopInput.KeyboardSeat2 = true;   // couch test: IJKL / Enter / N drive player 2 in the yard
             Session = CoopSession.Make(p1);
             Session.ScriptedHudA = () => ScriptedHudA; Session.ScriptedHudB = () => ScriptedHudB;
             AddChild(Session);
+            Session.SetPads(0, 1);
             Session.JoinNow();   // the yard starts with both players in; pad 2 Start held 1 s (or F11) leaves, tap rejoins
         }
         foreach (var arg in OS.GetCmdlineUserArgs())

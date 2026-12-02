@@ -23,6 +23,14 @@ public partial class PlayerController
     /// <summary>C2 Steady: a partner clears this player's stagger, stun or grab. No revive (there is no downed state).</summary>
     public void Steadied() { StaggerT = 0f; ClearStun(); Grabbed = false; }
 
+    /// <summary>C4 prep: with `--coop` (later a setting, on at the first Steam build) the solo game listens for a second
+    /// pad's Start, so a Remote Play Together friend can drop in anywhere.</summary>
+    void AttachDropIn()
+    {
+        if (GetParent()?.GetNodeOrNull("CoopSession") != null || !IsInsideTree()) return;
+        GetParent().AddChild(CoopSession.Make(this));
+    }
+
     /// <summary>The InputMap action this seat reads.</summary>
     string A(string action) => CoopInput.Act(Seat, action);
 

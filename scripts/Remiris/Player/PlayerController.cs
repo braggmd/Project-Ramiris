@@ -395,6 +395,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         _spawnYaw = Rotation.Y;
 
         if (CanCapture && IsSeat1) Input.MouseMode = Input.MouseModeEnum.Captured;
+        if (IsSeat1 && Remiris.Coop.CoopSession.DropInEnabled) CallDeferred(MethodName.AttachDropIn);
     }
 
     public void Post(string m) { if (string.IsNullOrEmpty(m)) return; LastMessage = m; LastMessageAge = 0f; }

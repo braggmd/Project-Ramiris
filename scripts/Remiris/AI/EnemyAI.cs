@@ -553,6 +553,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     public override void _PhysicsProcess(double delta)
     {
         Morale.Of(this).Pump((float)delta);
+        CoopRetarget((float)delta);
         if (Remiris.Shared.DebugSettings.AiOff)
         {
             _desired = Vector3.Zero;
