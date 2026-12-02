@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] After the Warden falls, before lf_pyre_keeper_after: the First King's voice names what happened.
+  "id": "emb_first_after",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "The First King (voice)",
+      "line": "It spilled. Good. A power that never spills is a power you're holding too tight.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "The First King (voice)",
+      "line": "Use it and it'll grow. Every step deeper costs more of you. That's the bargain. It was mine as well."
+    }
+  ]
+}

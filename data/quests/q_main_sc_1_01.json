@@ -20,10 +20,7 @@
       "id": "scene",
       "goal": "Three households find the player, a fourth door opens at night. Taste is cheap, committing costs Standing",
       "done": [
-        "scene:a1_door_brin",
-        "scene:a1_door_pell",
-        "scene:a1_door_rook",
-        "scene:a1_door_tovik"
+        "scene:a1_door_brin|scene:a1_door_pell|scene:a1_door_rook|scene:a1_door_tovik"
       ]
     }
   ],

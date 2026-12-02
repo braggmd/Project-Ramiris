@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] The first time the player embodies Aqua. Plays once, on the first hold after the power is won.
+  "id": "emb_first_aqua",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "Your body forgets it was ever solid. You pour along the ground faster than you can run, and the fire you cross goes out with a hiss like an apology."
+    }
+  ]
+}

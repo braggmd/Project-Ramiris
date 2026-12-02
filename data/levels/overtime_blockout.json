@@ -1,0 +1,67 @@
+{
+  "draft": true,
+  "schemaVersion": 1,
+  "scene": "sc_4_07",
+  "labyrinth": "",
+  "about": "OPTION, DRAFT greybox. Overtime (only if every priest but Cassius is dead). Rhen at the Lumen Ring's bike line: the Cult's cargo wagons are on the old road, making for the gate. Ride out of the Ring on the hover bike, meet the wagons and stop every one (any power, or ram it) before it reaches the gate. Won: a4_overtime_won. Lost [Oriid via card - 17:20 - 12/02/2026]: a district pays; the wagons get through, the district at the route's end goes dark, ws.overtime_lost is set and a4_overtime_lost plays (its end starts the District Price). The Lumen Ring itself is never the lost district before Choke 4. Sizes and speeds are guesses. The end district is the game's DistrictPrice.OvertimeEndDistrict; add \"endsIn\" here to override it.",
+  "corridor": { "width": 14, "height": 6, "length": 6 },
+  "overtime": { "wagons": 3 },
+  "rooms": [
+    {
+      "id": "ot_ring",
+      "name": "The Lumen Ring, the bike line",
+      "at": [0, 0, 0],
+      "size": { "w": 40, "l": 40, "h": 8 },
+      "objects": [
+        { "id": "ot_rhen", "kind": "talk_spot", "pos": [-4, 0, 8], "talk": "a4_overtime" },
+        { "id": "ot_bike", "kind": "hover_bike", "pos": [3, 0, 10] },
+        { "id": "ot_lamps", "kind": "district_lamps", "pos": [0, 0, 2], "note": "The end district's lamps, seen from the Ring. They go out if the race is lost." }
+      ],
+      "foes": [], "echo": { "appears": false }, "minutes": 1
+    },
+    {
+      "id": "ot_gate",
+      "name": "The city gate",
+      "at": [0, 0, 46],
+      "size": { "w": 24, "l": 12, "h": 10 },
+      "objects": [ { "id": "ot_finish", "kind": "race_line", "pos": [0, 0, 6], "note": "A wagon that reaches this line gets into the city." } ],
+      "foes": [], "echo": { "appears": false }, "minutes": 0
+    },
+    {
+      "id": "ot_old_road",
+      "name": "The old road",
+      "at": [0, 0, 64],
+      "size": { "w": 24, "l": 160, "h": 3 },
+      "objects": [
+        { "id": "ot_cart_1", "kind": "obstacle", "pos": [-6, 0, 40], "size": [3, 1.5, 5] },
+        { "id": "ot_cart_2", "kind": "obstacle", "pos": [5, 0, 90], "size": [3, 1.5, 5] },
+        { "id": "ot_wall_1", "kind": "obstacle", "pos": [0, 0, 130], "size": [10, 1.2, 1] }
+      ],
+      "foes": [], "echo": { "appears": false }, "minutes": 0
+    },
+    {
+      "id": "ot_farms",
+      "name": "The outer farms",
+      "at": [0, 0, 230],
+      "size": { "w": 60, "l": 70, "h": 3 },
+      "objects": [ { "id": "ot_barn", "kind": "obstacle", "pos": [-14, 0, 30], "size": [12, 4, 14] }, { "id": "ot_fence", "kind": "obstacle", "pos": [10, 0, 50], "size": [20, 1, 1] } ],
+      "foes": [], "echo": { "appears": false }, "minutes": 0
+    },
+    {
+      "id": "ot_camps",
+      "name": "The Windborne camps",
+      "at": [0, 0, 306],
+      "size": { "w": 60, "l": 70, "h": 3 },
+      "objects": [ { "id": "ot_tent_1", "kind": "obstacle", "pos": [-10, 0, 20], "size": [6, 3, 6] }, { "id": "ot_tent_2", "kind": "obstacle", "pos": [12, 0, 45], "size": [6, 3, 6] } ],
+      "foes": [], "echo": { "appears": false }, "minutes": 0
+    },
+    {
+      "id": "ot_village",
+      "name": "The village on the stone line",
+      "at": [0, 0, 382],
+      "size": { "w": 40, "l": 60, "h": 4 },
+      "objects": [ { "id": "ot_wagons", "kind": "wagon_start", "pos": [0, 0, 50], "note": "The wagons set off from here toward the gate when the player mounts the bike." } ],
+      "foes": [], "echo": { "appears": false }, "minutes": 0
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The player holds an Embodiment until the energy runs dry. First time only; later it's a sound and a stagger.
+  "id": "emb_overspent",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "It goes out of you all at once, like a bucket kicked over. Your knees go. Faint light leaks from the scrapes on your hands, the way it does from the badly hurt.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "Next time, let go before it lets go of you."
+    }
+  ]
+}

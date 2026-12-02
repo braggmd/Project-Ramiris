@@ -20,10 +20,7 @@
       "id": "scene",
       "goal": "Child to teen. The household decides friends and rivals",
       "done": [
-        "scene:a1_skip_brin",
-        "scene:a1_skip_pell",
-        "scene:a1_skip_rook",
-        "scene:a1_skip_tovik"
+        "scene:a1_skip_brin|scene:a1_skip_pell|scene:a1_skip_rook|scene:a1_skip_tovik"
       ]
     }
   ],

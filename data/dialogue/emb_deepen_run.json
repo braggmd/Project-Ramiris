@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Deepening an Embodiment to Run at a crystal shrine. Needs the element's use track full; the cost is the higher drain while held. One line for every element.
+  "id": "emb_deepen_run",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "The shrine's crystal hums a note lower. The overflow settles a little deeper. (Run)",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Shrine-keeper",
+      "line": "It runs further now. It'll cost you more to keep it running."
+    }
+  ]
+}

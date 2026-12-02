@@ -41,13 +41,24 @@ public partial class BlockoutScene : Node3D
         BuildLevel();
     }
 
+    string _next = "";
+
+    /// <summary>Act 5: stepping through the ring tower's gate builds the moon prison in its place.</summary>
+    void ToMoon()
+    {
+        Level?.QueueFree();
+        _next = "moon_prison";
+        BuildLevel();
+    }
+
     void BuildLevel()
     {
         Player.CutsceneLock = false;
         if (DisplayServer.GetName() != "headless") Input.MouseMode = Input.MouseModeEnum.Captured;
-        Level = Blockout.Build(this, Requested, Vector3.Up * 80f, Player,   // high: the player resets below y -30, and Hoarfrost goes 42 m down
+        Level = Blockout.Build(this, _next != "" ? _next : Requested, Vector3.Up * 80f, Player,   // high: the player resets below y -30, and Hoarfrost goes 42 m down
             !OS.GetCmdlineUserArgs().Contains("--level-nofoes"));
         Player.TeleportTo(Level.Start, Level.Course != null ? Level.Course.StartYaw : Mathf.Pi);
         foreach (var e in Level.Data.Errors) GD.PushWarning("[blockout] " + e);
+        if (Level.Kit is RingTowerKit tower) tower.ToMoon += () => CallDeferred(MethodName.ToMoon);
     }
 }

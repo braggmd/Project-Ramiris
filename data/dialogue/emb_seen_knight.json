@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Bark: a Veiled knight sees the player embodied nearby. Rate-limited, never twice in a scene.
+  "id": "emb_seen_knight",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Veiled knight",
+      "line": "Quieter. You're lighting yourself up for every eye in the Cult."
+    }
+  ]
+}

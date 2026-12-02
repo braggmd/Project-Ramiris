@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Bark: a Scholar sees the player embodied nearby. Rate-limited, never twice in a scene.
+  "id": "emb_seen_scholar",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Scholar",
+      "line": "Hold still. Hold still! I've only read about the colour."
+    }
+  ]
+}

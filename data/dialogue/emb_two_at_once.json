@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The Keeper calling's Veiled Edge: a second element held over the first for 10 s. First use.
+  "id": "emb_two_at_once",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Brother Wren",
+      "line": "Two. You're carrying two. The old knights could do it for a count of ten and then they had to lie down.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Brother Wren",
+      "line": "Lie down afterwards. I mean it."
+    }
+  ]
+}

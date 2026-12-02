@@ -1,0 +1,248 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Remiris.Core;
+using Remiris.Story;
+
+namespace Remiris.Systems;
+
+/// <summary>
+/// Data-driven campaign driver (systems thread 12/02; Content completeness audit v1, gap 1). It walks a route's quest
+/// list (data/tests/routes/&lt;route&gt;.json, e.g. slice_v1 = Prologue to the Pyre labyrinth cleared) in order, one quest
+/// at a time, instead of the hand-coded chapters. It never loads scenes or plays talks itself: the game asks it what is
+/// next (<see cref="Current"/>, <see cref="Step"/>, <see cref="NextTalks"/>, <see cref="Where"/>), plays that, and the
+/// driver moves on when <see cref="Dialogue.Ended"/> fires, a scene flag is set, or <see cref="Poke"/> is called.
+/// Off by default (<see cref="Enabled"/>): the old chapter code in Campaign.cs keeps running until the slice passes.
+/// State lives in world values (quest.&lt;id&gt; via QuestLog, plus quest.route and quest.pin) so it saves with the run.
+/// </summary>
+public static class QuestCampaign
+{
+    public const string RouteKey = "quest.route", PinKey = "quest.pin";
+    public static bool Enabled { get; private set; }
+    public static QuestData.Route Route { get; private set; }
+    /// <summary>The quest id the journal pins: the first route quest not done or failed. Empty when the route is finished.</summary>
+    public static string Current { get; private set; } = "";
+    public static bool Finished => Enabled && Current.Length == 0;
+    /// <summary>Raised with the new current quest id ("" when the route ends).</summary>
+    public static event Action<string> QuestChanged;
+    /// <summary>Raised with the act name when the driver moves the story into a new act.</summary>
+    public static event Action<string> ActChanged;
+    /// <summary>Talks the driver has seen end while it ran, in order (for tests and the playtest log).</summary>
+    public static readonly List<string> Played = new();
+
+    static string _stopAfter = "";
+
+    /// <summary>Start (or resume from a save) on a route. Loads the quest files if needed. Returns problems, empty when fine.</summary>
+    public static List<string> Start(string routeName)
+    {
+        var errs = new List<string>();
+        if (!QuestLog.Loaded) QuestLog.Load(errs);
+        Route = QuestData.LoadRoute(routeName, errs, new HashSet<string>(QuestLog.All.Keys));
+        if (Route == null) { Enabled = false; return errs; }
+        _stopAfter = ReadStopAfter(routeName);
+        Stop();
+        Enabled = true;
+        WorldState.Set(RouteKey, routeName);
+        Dialogue.Ended += OnTalkEnded;
+        StoryFlags.FlagSet += OnFlag;
+        Current = "";
+        Advance();
+        return errs;
+    }
+
+    /// <summary>Resume after a save load: the route name was saved in quest.route.</summary>
+    public static List<string> Resume() => WorldState.Get(RouteKey) is { Length: > 0 } r ? Start(r) : new List<string> { "quest campaign: no route in this save" };
+
+    public static void Stop()
+    {
+        Dialogue.Ended -= OnTalkEnded;
+        StoryFlags.FlagSet -= OnFlag;
+        Enabled = false;
+    }
+
+    static bool _busy;
+    static void OnTalkEnded(string id)
+    {
+        if (!Enabled) return;
+        StoryFlags.Set("scene." + id);   // a talk counts as played when it ends, whoever started it
+        Played.Add(id);
+        Poke();
+    }
+    static void OnFlag(string f) { if (Enabled && !_busy && (f.StartsWith("scene.") || f.StartsWith("labyrinth.") || f.StartsWith("power."))) Poke(); }
+
+    /// <summary>Re-check the current quest after anything happened in play. Safe to call any time.</summary>
+    public static void Poke()
+    {
+        if (!Enabled || _busy) return;
+        _busy = true;
+        try { Advance(); } finally { _busy = false; }
+    }
+
+    static void Advance()
+    {
+        for (int guard = 0; guard < 64; guard++)
+        {
+            string next = Route.Quests.FirstOrDefault(id => QuestLog.State(id) is not ("done" or "failed")) ?? "";
+            if (_stopAfter.Length > 0 && QuestLog.State(_stopAfter) == "done") next = "";
+            if (next.Length > 0 && QuestLog.All.TryGetValue(next, out var q))
+            {
+                string act = q.Acts.Length > 0 ? q.Acts[0] : QuestLog.Act;
+                if (act != QuestLog.Act) { QuestLog.Act = act; ActChanged?.Invoke(act); }
+            }
+            QuestLog.Refresh();
+            if (next.Length > 0 && QuestLog.State(next) is "done" or "failed") continue;   // finished by this refresh: look again
+            if (next != Current)
+            {
+                Current = next;
+                WorldState.Set(PinKey, next);
+                QuestChanged?.Invoke(next);
+            }
+            return;
+        }
+    }
+
+    /// <summary>The step the journal shows for the current quest, or null.</summary>
+    public static QuestData.Step Step => Current.Length > 0 ? QuestLog.Current(Current) : null;
+
+    /// <summary>Where the current quest happens (the quest file's "where").</summary>
+    public static string Where => Current.Length > 0 && QuestLog.All.TryGetValue(Current, out var q) ? q.Where : "";
+
+    /// <summary>The talks that would move the current step on, in the order to offer them: talks for this player's
+    /// household and origin first, then the rest. Only talks named by an unmet scene:/talked: check of the step.</summary>
+    public static List<string> NextTalks()
+    {
+        var s = Step;
+        if (s == null) return new();
+        var want = new List<string>();
+        foreach (var check in s.Done)
+        {
+            if (QuestCheck.Holds(check)) continue;
+            foreach (var side in check.Split('|'))
+            {
+                string c = side.Trim();
+                int colon = c.IndexOf(':');
+                if (colon > 0 && c[..colon] is "scene" or "talked" && !c.StartsWith('!')) { string t = c[(colon + 1)..]; if (!want.Contains(t)) want.Add(t); }
+            }
+        }
+        return want.OrderBy(t => ForThisPlayer(t) ? 0 : 1).ToList();
+    }
+
+    /// <summary>The checks of the current step that no talk can meet (labyrinth rooms, places, items): the level or
+    /// system that owns them has to set them.</summary>
+    public static List<string> NonTalkChecks()
+    {
+        var s = Step;
+        if (s == null) return new();
+        return s.Done.Where(c => !QuestCheck.Holds(c) && !c.Split('|').Any(x => x.Trim().StartsWith("scene:") || x.Trim().StartsWith("talked:"))).ToList();
+    }
+
+    static readonly string[] Households = { "brin", "pell", "rook", "tovik" };
+    static readonly string[] Origins = { "family", "orphan", "escaped" };
+    /// <summary>False for a talk written for another household or origin than this player's (a1_skip_pell when the player
+    /// lives with Brin). Talks with no household or origin in the name are for everyone.</summary>
+    public static bool ForThisPlayer(string talk)
+    {
+        string house = Households.FirstOrDefault(h => StoryFlags.Has("household." + h)) ?? "";
+        string origin = WorldState.Get("origin");
+        var parts = talk.Split('_');   // household names sit after the place word: a1_door_pell, a1_job_pell_pay (kf_rook_dais is the King's finger)
+        for (int i = 2; i < parts.Length; i++) if (Households.Contains(parts[i]) && house.Length > 0 && parts[i] != house) return false;
+        foreach (var o in Origins) if (talk.EndsWith("_" + o) && origin.Length > 0 && o != origin) return false;
+        return true;
+    }
+
+    /// <summary>The route's expected end flags that are not set yet.</summary>
+    public static List<string> MissingExpected() => Route == null ? new() : Route.ExpectFlags.Where(f => !QuestCheck.Holds(f)).ToList();
+
+    static string ReadStopAfter(string routeName)
+    {
+        string path = QuestData.RouteFolder + routeName + ".json";
+        if (!Godot.FileAccess.FileExists(path)) return "";
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(Godot.FileAccess.GetFileAsString(path),
+                new System.Text.Json.JsonDocumentOptions { CommentHandling = System.Text.Json.JsonCommentHandling.Skip, AllowTrailingCommas = true });
+            if (doc.RootElement.TryGetProperty("ending_act", out var ea) && ea.TryGetProperty("stop_after", out var sa)) return sa.GetString() ?? "";
+        }
+        catch (System.Text.Json.JsonException) { }
+        return "";
+    }
+
+    public sealed class PlayReport
+    {
+        public bool Reached;
+        public int Quests, Talks, OtherHouseholdTalks, NonTalkForced, Steps;
+        public readonly List<string> ActOrder = new(), QuestOrder = new(), Missing = new(), OtherHouseholdNeeded = new(), Problems = new();
+    }
+
+    /// <summary>Plays a route the way a player would: on each step it ends the talks <see cref="NextTalks"/> offers (this
+    /// household and origin first) through <see cref="Dialogue.Ended"/>, and sets only the non-talk checks that a level
+    /// or system owns. It reports where a step needed another household's talk (quest data a real player cannot meet).
+    /// Restores every flag and world value afterwards.</summary>
+    public static PlayReport PlayRoute(string routeName, string household = "brin", string origin = "family")
+    {
+        var rep = new PlayReport();
+        var snapshot = StoryFlags.All.ToList();
+        string act0 = QuestLog.Act;
+        try
+        {
+            StoryFlags.Clear(); QuestLog.Reset(); Played.Clear();
+            StoryFlags.Set("household." + household); WorldState.Set("origin", origin);
+            void Acts(string a) => rep.ActOrder.Add(a);
+            void Qs(string q) { if (q.Length > 0) rep.QuestOrder.Add(q); }
+            ActChanged += Acts; QuestChanged += Qs;
+            try
+            {
+                rep.Problems.AddRange(Start(routeName));
+                if (!Enabled) return rep;
+                for (int guard = 0; guard < 400 && !Finished; guard++)
+                {
+                    string q = Current;
+                    var talks = NextTalks();
+                    if (talks.Count > 0)
+                    {
+                        string t = talks[0];
+                        if (!ForThisPlayer(t)) { rep.OtherHouseholdTalks++; rep.OtherHouseholdNeeded.Add($"{q}: {t}"); }
+                        rep.Talks++;
+                        Dialogue.RaiseEnded(t);
+                    }
+                    else
+                    {
+                        var other = NonTalkChecks();
+                        if (other.Count == 0 && QuestLog.State(q) != "active")
+                            foreach (var c in QuestLog.All[q].Heard.Concat(QuestLog.All[q].Start)) if (!QuestCheck.Holds(c)) other.Add(c);
+                        if (other.Count == 0) { rep.Problems.Add($"{q}: stuck, nothing to play or set"); break; }
+                        foreach (var c in other) { QuestCheck.Force(c); rep.NonTalkForced++; }
+                        Poke();
+                    }
+                    if (Current != q) rep.Steps++;
+                }
+                rep.Quests = rep.QuestOrder.Count;
+                rep.Missing.AddRange(MissingExpected());
+                rep.Reached = Finished && rep.Missing.Count == 0;
+            }
+            finally { ActChanged -= Acts; QuestChanged -= Qs; Stop(); }
+        }
+        finally { StoryFlags.Load(snapshot); QuestLog.Act = act0; Current = ""; }
+        return rep;
+    }
+
+    /// <summary>Self-test: plays the slice route (Brin household, Loving family) to the end the way a player would.
+    /// Errors: the route does not reach its end, acts or quests come out of order, a non-talk check was needed where a
+    /// talk should do. Talks only another household could see are warnings (quest data for the story thread).</summary>
+    public static List<string> Validate(string routeName = "slice_v1")
+    {
+        var errs = new List<string>();
+        if (!Godot.FileAccess.FileExists(QuestData.RouteFolder + routeName + ".json")) return errs;
+        var rep = PlayRoute(routeName);
+        foreach (var p in rep.Problems) errs.Add("quest campaign: " + p);
+        if (!rep.Reached) errs.Add($"quest campaign: {routeName} did not reach its end (quests {rep.Quests}, missing {string.Join(", ", rep.Missing)})");
+        var order = Route?.Quests.Where(rep.QuestOrder.Contains).ToList() ?? new();
+        if (!order.SequenceEqual(rep.QuestOrder)) errs.Add("quest campaign: quests came out of route order: " + string.Join(" > ", rep.QuestOrder));
+        for (int i = 1; i < rep.ActOrder.Count; i++)
+            if (Array.IndexOf(QuestData.ActNames, rep.ActOrder[i]) < Array.IndexOf(QuestData.ActNames, rep.ActOrder[i - 1])) errs.Add("quest campaign: the act went backwards: " + string.Join(" > ", rep.ActOrder));
+        foreach (var w in rep.OtherHouseholdNeeded) Godot.GD.PushWarning("[quest campaign] a step needs a talk this household cannot see: " + w);
+        LastReport = rep;
+        return errs;
+    }
+    public static PlayReport LastReport { get; private set; }
+}

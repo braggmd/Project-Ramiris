@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] The first time the player embodies Hoarfrost. Plays once, on the first hold after the power is won.
+  "id": "emb_first_hoarfrost",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "The cold goes the wrong way. Out of you. Your breath hangs, then cracks and falls, and the floor rimes under your feet so you skate where you meant to step."
+    }
+  ]
+}

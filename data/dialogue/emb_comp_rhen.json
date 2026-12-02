@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Rhen Windmane sees the player embodied for the first time.
+  "id": "emb_comp_rhen",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Rhen Windmane",
+      "line": "The horses stayed. Good. Then I will too."
+    }
+  ]
+}

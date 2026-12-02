@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Bark: a Elder sees the player embodied nearby. Rate-limited, never twice in a scene.
+  "id": "emb_seen_elder",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Elder",
+      "line": "My grandmother told me about people like you. She didn't say whether it was a good story."
+    }
+  ]
+}

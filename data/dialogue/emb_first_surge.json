@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The first Embodiment. Pyre Keeper fight, the moment the Warden's phase 2 starts (or the player's health drops under 30%, whichever first). It happens to the player before the player does it. Teaches the hold.
+  "id": "emb_first_surge",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "The fire won't stay in your hands. It climbs your arms like a cat up a curtain, and then it's everywhere, under your skin and behind your eyes, roaring.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "The cellar slows down. You're faster than everything in it. You could hold this. You could hold this for as long as you can stand it.",
+      "next": "c"
+    },
+    {
+      "id": "c",
+      "who": "Narration",
+      "line": "Hold it. (Hold the Embodiment button. It drains while it lasts. Let go before you're empty.)"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] The first time the player embodies Volt. Plays once, on the first hold after the power is won.
+  "id": "emb_first_volt",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "Every hair stands. The walls stop being walls and start being roads; you run up one and nothing tells you to stop."
+    }
+  ]
+}

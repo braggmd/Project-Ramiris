@@ -37,6 +37,13 @@
     "rules": "Phases follow the ward, never a health bar (Bosses and Keepers v1). Every big move has a sight tell, a sound tell and a pause; white glow = unblockable. A clean parry breaks any ward; the blade wears any ward down. During a re-form wait the boss repositions or summons, never takes a free hit.",
     "damageScale": "player health points vs a 100-point adult; DifficultyRows.FoeDamageMult applies on top (Easier x0.7 adult, NG+ steps)",
     "reformChoice": "built rule: the re-formed ward is one the last breaking power cannot answer and, if the player holds another answer, one their favourite power cannot answer either. 'wardIf' rows below are the authored picks the rule should land on; when the player lacks the answer the rule picks again",
+    "weapon": {
+      "kind": "longsword",
+      "size": "normal (about 1 m blade, hand-and-a-half grip)",
+      "offhand": "heavy armoured left gauntlet, no shield",
+      "look": "a hard, worn lone swordsman in dark plate; resembles a grim mercenary hero, but with a normal sword, not a giant one [Oriid Direct - 17:57 - 12/02/2026]",
+      "reach": 2.2
+    },
     "arena": {
       "scene": "by meeting",
       "shape": "a real battlefield: low walls, a banner line, his soldiers at the edges"
@@ -64,23 +71,23 @@
         "id": "cleave",
         "name": "Cleave",
         "kind": "melee",
-        "windup": 0.8,
-        "active": 0.25,
-        "recover": 0.9,
-        "damage": 20,
-        "range": 3.0,
+        "windup": 0.6,
+        "active": 0.2,
+        "recover": 0.7,
+        "damage": 16,
+        "range": 2.5,
         "tell": {
-          "sight": "great blade drawn back to the shoulder",
+          "sight": "sword drawn back to the shoulder, two-handed grip",
           "sound": "leather creak"
         },
         "defend": "parry",
         "fromStage": 0,
-        "does": "Wide 140-degree arc; two in a row when the player is close",
-        "cooldown": 2.8
+        "does": "A normal longsword, not a giant one [Oriid Direct - 17:57 - 12/02/2026]: a 100-degree arc, fast and plain; up to three in a row when the player is close",
+        "cooldown": 2.2
       },
       {
         "id": "shield_wall",
-        "name": "Shield wall",
+        "name": "Iron guard",
         "kind": "guard",
         "windup": 0.3,
         "active": 2.5,
@@ -88,12 +95,12 @@
         "damage": 0,
         "range": 0,
         "tell": {
-          "sight": "tower shield planted",
-          "sound": "iron on stone"
+          "sight": "armoured left gauntlet raised across the body, sword low",
+          "sound": "iron on iron"
         },
         "defend": "go round or break it with a heavy hit or Thrum push",
         "fromStage": 0,
-        "does": "Blocks everything from the front for 2.5 s; a Thrum push or a heavy hit staggers him through it",
+        "does": "No shield: his armoured left arm turns everything from the front for 2.5 s; a Thrum push or a heavy hit staggers him through it",
         "answer": [
           "thrum"
         ],
@@ -145,7 +152,7 @@
         "damage": 24,
         "range": 10,
         "tell": {
-          "sight": "head down, shield forward",
+          "sight": "head down, armoured shoulder forward",
           "sound": "boots on stone, fast"
         },
         "defend": "side-dodge; he hits a wall and is stunned 2 s if he misses into one",
@@ -177,7 +184,7 @@
       "aggression": 0.55,
       "attackTokens": 1,
       "silent": true,
-      "spare": "at 10% he kneels and drops the blade; the player chooses (major choice handled by the story's talk). He never begs"
+      "spare": "at 10% he kneels and drops the sword; the player chooses (major choice handled by the story's talk). He never begs"
     },
     "carries": "Chastity, with the Rime Bride [Oriid via card - 17:23 - 12/02/2026]: in the duel, a spared Wade gives Chastity +2 (Virtues.DeedKind good, weight 2)",
     "coop": "formation_call adds 1 more soldier per call; the charge targets the player further away"

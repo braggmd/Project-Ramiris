@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Deepening an Embodiment to Flood at a crystal shrine. Needs the element's use track full; the cost is the higher drain while held. One line for every element.
+  "id": "emb_deepen_flood",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "The shrine's crystal hums a note lower. The overflow settles a little deeper. (Flood)",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Shrine-keeper",
+      "line": "You've used it hard. It'll come faster and stay longer, and it'll take more of you every second it stays."
+    }
+  ]
+}

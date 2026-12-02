@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Bark: a Cultist sees the player embodied nearby. Rate-limited, never twice in a scene.
+  "id": "emb_seen_cultist",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Cultist",
+      "line": "It burns in them too! The Shepherd lied! He said only we... (the line breaks off)"
+    }
+  ]
+}

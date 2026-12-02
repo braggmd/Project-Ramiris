@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Bark: a Child sees the player embodied nearby. Rate-limited, never twice in a scene.
+  "id": "emb_seen_child",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Child",
+      "line": "Do it again! Do it again, do the fire one!"
+    }
+  ]
+}

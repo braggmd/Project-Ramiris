@@ -19,6 +19,8 @@ public static class SystemsData
         errs.AddRange(SoulSave.Validate());
         errs.AddRange(Remiris.Core.AccessOptions.Validate());
         errs.AddRange(SaveSafety.Validate());
+        errs.AddRange(EmbodimentSurge.Validate());
+        errs.AddRange(QuestCampaign.Validate());
         return errs;
     }
 }

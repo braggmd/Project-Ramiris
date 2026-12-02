@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Lirael Mossvein sees the player embodied for the first time.
+  "id": "emb_comp_lirael",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Lirael Mossvein",
+      "line": "(very still) I'm going to remember the shape of that. Do it slower next time."
+    }
+  ]
+}

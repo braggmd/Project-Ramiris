@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Bark: a Cult adept sees the player embodied nearby. Rate-limited, never twice in a scene.
+  "id": "emb_seen_cult_adept",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Cult adept",
+      "line": "Pretty. Ours is older."
+    }
+  ]
+}

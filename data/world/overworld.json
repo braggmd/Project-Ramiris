@@ -239,7 +239,7 @@
         "from": "[Oriid Direct - 17:36 - 12/02/2026]",
         "entry": "a rock chimney behind a frozen waterfall at the map's SE corner; the storm is thin enough to cross in 20 s with 1 band of glass dust",
         "hint": "a Windborne trader's story of 'white hares past the end of the map'",
-        "flag": "edge.gap.warren_gap.found",
+        "flag": "edge.gap.rabbit_folk",
         "storyGate": "the map fills in only where walked; rf.state=open never draws the whole range",
         "storyNeeds": "rf.state (story)"
       },
@@ -250,7 +250,7 @@
         "entry": "follow the old fleet's bell on a calm low-tide night; the War-Currents part for 90 s",
         "needs": "Aqua tier 2 (breath) or a Reefborn guide",
         "hint": "a Reefborn diver who 'heard a bell where there is no ship'",
-        "flag": "edge.gap.graveyard_gap.found"
+        "flag": "edge.gap.reef"
       },
       {
         "id": "colony_pass",
@@ -258,7 +258,7 @@
         "leadsTo": "one colony-era ruin (found documents, colony group)",
         "entry": "the old colony road the map shows ending at a rockfall; climb over it (or Draw/Pyre clears it)",
         "hint": "a Scholar's note about 'the road before the rockfall'",
-        "flag": "edge.gap.colony_pass.found"
+        "flag": "edge.gap.west_pass"
       },
       {
         "id": "reserved_fourth",

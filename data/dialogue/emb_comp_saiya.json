@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Saiya sees the player embodied for the first time.
+  "id": "emb_comp_saiya",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Saiya",
+      "line": "Oh, that's lovely. That's worth a fortune. Don't ever let anyone tell you what it's worth."
+    }
+  ]
+}

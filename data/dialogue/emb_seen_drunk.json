@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Bark: a Tavern regular sees the player embodied nearby. Rate-limited, never twice in a scene.
+  "id": "emb_seen_drunk",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Tavern regular",
+      "line": "I've seen that before. ...No I haven't. I'm going home."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Bark: a City Guard sees the player embodied nearby. Rate-limited, never twice in a scene.
+  "id": "emb_seen_guard",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "City Guard",
+      "line": "Put it out, citizen. Slowly. Nobody needs to get hurt over a light show."
+    }
+  ]
+}

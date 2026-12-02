@@ -287,6 +287,30 @@
    "type": "flag",
    "setBy": "data/world/overworld.json",
    "note": "Systems: waystone lit, mount owned"
+  },
+  {
+   "prefix": "rc.",
+   "type": "flag",
+   "setBy": "story thread scripts",
+   "note": "Story region chains (Claude/scripts/region_chains/)"
+  },
+  {
+   "prefix": "gap.",
+   "type": "flag",
+   "setBy": "story thread scripts",
+   "note": "Story gap scenes: gap.fleet.*, gap.pass.read"
+  },
+  {
+   "prefix": "hunt.",
+   "type": "flag",
+   "setBy": "story thread scripts",
+   "note": "Priest hunt clues, e.g. hunt.mender.clue_river"
+  },
+  {
+   "prefix": "emb.",
+   "type": "value",
+   "setBy": "Systems/EmbodimentSurge.cs",
+   "note": "Embodiment (systems + story): world values emb.<power>.use (use points), emb.<power>.depth (spill/run/flood/brim), emb.<power>.day (day cap); story flags emb.first, emb.first_public, emb.<element>.known, emb.overspent_once, emb.brim_seen, emb.seen_by.<companion>"
   }
  ],
  "renames": [
@@ -11144,6 +11168,20 @@
    "from": [
     "code"
    ]
+  },
+  {
+   "name": "rf.road.on",
+   "type": "flag",
+   "set_by": "rf_road (story)",
+   "read_by": "story region chains",
+   "from": "story thread 12/02"
+  },
+  {
+   "name": "rf.road.end",
+   "type": "value",
+   "set_by": "rf_road: guest|errand (story)",
+   "read_by": "story region chains",
+   "from": "story thread 12/02"
   }
  ]
 }

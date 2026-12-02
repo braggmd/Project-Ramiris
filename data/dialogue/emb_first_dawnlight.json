@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] The first time the player embodies Dawnlight. Plays once, on the first hold after the power is won.
+  "id": "emb_first_dawnlight",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "You light up from the inside, and the world goes slow and gold. You're quick enough to be frightened by how quick you are."
+    }
+  ]
+}

@@ -1,13 +1,13 @@
 {
-  // [DRAFT - Claude] Teen job: the first lamp shrine. Save, rest, Soul Level 2 (any household).
+  // [DRAFT - Claude] Teen job: the first crystal shrine. Save, rest, Soul Level 2 (any household).
   "id": "a1_job_shrine",
   "draft": true,
   "start": "shrine",
   "nodes": [
     {
       "id": "shrine",
-      "who": "Lamp-tender",
-      "line": "Sit a while. The lamp doesn't mind company, and you look like you've grown since I saw you.",
+      "who": "Shrine-keeper",
+      "line": "Sit a while. The crystal doesn't mind company, and you look like you've grown since I saw you.",
       "options": [
         {
           "text": "Sit.",
@@ -20,7 +20,7 @@
     },
     {
       "id": "sat",
-      "who": "Lamp-tender",
+      "who": "Shrine-keeper",
       "line": "There. Same steady hands."
     }
   ]

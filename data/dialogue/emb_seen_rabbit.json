@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Bark: a Rabbit Folk elder sees the player embodied nearby. Rate-limited, never twice in a scene.
+  "id": "emb_seen_rabbit",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Rabbit Folk elder",
+      "line": "(slow ear-flick) The sky-touched one. We knew, before you did."
+    }
+  ]
+}

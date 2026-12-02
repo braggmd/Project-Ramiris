@@ -5,6 +5,8 @@ using Remiris.Core;
 using Remiris.Player;
 using Remiris.Shared;
 using Remiris.World;
+using Remiris.Characters;
+using Hand = Remiris.Field.Hand;
 
 namespace Remiris.Levels;
 
@@ -46,6 +48,14 @@ public partial class HoarfrostKit : Node3D
     /// <summary>The hook by the squeeze where the lantern can hang (r4_lantern_hook).</summary>
     public Node3D Hook { get; private set; }
     public EddaScene Edda { get; private set; }
+    /// <summary>r3's warm trench (hazard_warm): too warm to stand in; a Hoarfrost bridge over it lasts half as long.</summary>
+    public sealed class Trench { public BlockoutData.Room Room; public float Z0, Z1, HalfW; public Vector3 Back; }
+    public readonly List<Trench> Trenches = new();
+    public int WarmPushes { get; private set; }
+    /// <summary>The hand the lantern is in while carried: the secondary hand. It cannot cast; the other hand casts both
+    /// (r3_lantern_gap: bridge with one hand, then melt with the same hand, setting nothing down).</summary>
+    public Hand LanternHand { get; private set; } = Hand.Left;
+    System.Func<Hand, bool> _handWas;
     CollisionShape3D _gateShape;
     bool _gateWarned;
     /// <summary>Tests: what the camera sees (default: the player's camera frustum).</summary>
@@ -89,6 +99,13 @@ public partial class HoarfrostKit : Node3D
                     case "gap":
                         MakeLip(r, Blockout.Local(r, o.Pos + new Vector3(0, 0, -0.2f)), o.Num("width", 3f) + 0.4f, warm, 0);
                         break;
+                    case "hazard_warm":
+                        {
+                            float wdt = o.Num("width", 3f);
+                            MakeLip(r, Blockout.Local(r, o.Pos with { Y = 0 } + new Vector3(0, 0, -0.2f)), wdt + 0.4f, true, 0);
+                            Trenches.Add(new Trench { Room = r, Z0 = o.Pos.Z, Z1 = o.Pos.Z + wdt, HalfW = r.W * 0.5f, Back = new Vector3(o.Pos.X, 0.2f, o.Pos.Z - 1.5f) });
+                            break;
+                        }
                     case "freeze_spots" when o.Points.TryGetValue("spots", out var spots):
                         foreach (var p in spots)
                         {
@@ -237,6 +254,22 @@ public partial class HoarfrostKit : Node3D
             _useWas = use;
             if (Carrying) Lantern.GlobalPosition = P.GlobalPosition + P.GlobalBasis.X * 0.45f + Vector3.Up * 1.0f;
         }
+        // the warm trench: off a bridge, it pushes the player back with a stagger and a minor burn
+        if (P != null && IsInstanceValid(P))
+            foreach (var t in Trenches)
+            {
+                var me = Level.ToLocal(P.GlobalPosition);
+                var c = Blockout.Local(t.Room, new Vector3(0, 0, t.Z0));
+                var rel = me - c;
+                float along = rel.Z, len = t.Z1 - t.Z0;
+                if (along < 0f || along > len || Mathf.Abs(rel.X) > t.HalfW || rel.Y > 2f) continue;
+                if (OnBridge(P.GlobalPosition)) continue;
+                WarmPushes++;
+                P.Health?.Damage(LevelTuning.WarmBurn, this, DamageKind.Fire);
+                P.Velocity = Vector3.Zero;
+                P.TeleportTo(Level.ToGlobal(Blockout.Local(t.Room, t.Back)), P.Rotation.Y);
+                P.Post("Too hot to stand in. Freeze a way across.");
+            }
         // the squeeze: shut while the lantern is in hand
         if (_gateShape != null)
         {
@@ -246,6 +279,36 @@ public partial class HoarfrostKit : Node3D
             if (!near) _gateWarned = false;
         }
     }
+
+    /// <summary>True when a standing ice bridge is under this point.</summary>
+    public bool OnBridge(Vector3 world)
+    {
+        foreach (var b in Bridges)
+        {
+            if (!IsInstanceValid(b.Body) || b.Left <= 0f) continue;
+            var rel = b.Body.GlobalTransform.AffineInverse() * world;
+            var size = ((BoxShape3D)b.Body.GetChild<CollisionShape3D>(1).Shape).Size;
+            if (Mathf.Abs(rel.X) <= size.X * 0.5f + 0.3f && Mathf.Abs(rel.Z) <= size.Z * 0.5f + 0.3f && rel.Y > -0.5f && rel.Y < 3f) return true;
+        }
+        return false;
+    }
+
+    /// <summary>The lantern takes the secondary hand: that hand cannot cast while it is carried.</summary>
+    void HoldHand(bool carry)
+    {
+        var caster = P != null && IsInstanceValid(P) ? P.Caster : null;
+        if (caster == null) return;
+        if (carry && _handWas == null)
+        {
+            LanternHand = caster.SecondaryHand;
+            _handWas = caster.HandCanCast;
+            var was = _handWas;
+            caster.HandCanCast = h => h != LanternHand && was(h);
+        }
+        else if (!carry && _handWas != null) { caster.HandCanCast = _handWas; _handWas = null; }
+    }
+
+    public override void _ExitTree() => HoldHand(false);
 
     bool IsSeen(Vector3 at)
     {
@@ -261,6 +324,7 @@ public partial class HoarfrostKit : Node3D
         if (Lantern == null) return;
         Carrying = true;
         StoryFlags.Set("hoar_lantern_carried");
+        HoldHand(true);
     }
 
     /// <summary>Pick the lantern up if near it, or set it down. Returns true when something changed.</summary>
@@ -272,9 +336,12 @@ public partial class HoarfrostKit : Node3D
             if (P == null || P.GlobalPosition.DistanceTo(Lantern.GlobalPosition) > LevelTuning.LanternReach) return false;
             Carrying = true;
             StoryFlags.Set("hoar_lantern_carried");
+            StoryFlags.Clear("hoar_lantern_hung");   // taken back off the hook
+            HoldHand(true);
             return true;
         }
         Carrying = false;
+        HoldHand(false);
         if (P != null) Lantern.GlobalPosition = P.GlobalPosition + P.GlobalBasis.X * 0.6f;
         if (Hook != null && Hook.GlobalPosition.DistanceTo(Lantern.GlobalPosition) <= LevelTuning.LanternReach)
         {

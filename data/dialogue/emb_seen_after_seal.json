@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Bark set after the Seal Break: people see an Embodiment as hope.
+  "id": "emb_seen_after_seal",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Townsfolk",
+      "line": "Look! Look, it's one of them! We're not finished, then."
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The first time the player embodies in the city where a crowd can see. Lower Ring, after Pyre. The crowd hushes; Mathilde Saur notices.
+  "id": "emb_first_public",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "The street goes quiet the way a room does when someone drops a plate. Somebody's child starts to clap. Somebody's mother stops them.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Mathilde Saur",
+      "line": "(from her lamp cart, very pleasant) Well. Aren't you a bright one. I sell lamps, love. Come by if you ever want something that lasts."
+    }
+  ]
+}

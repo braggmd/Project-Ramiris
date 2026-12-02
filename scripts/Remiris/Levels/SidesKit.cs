@@ -31,9 +31,14 @@ public abstract partial class SidesKit : SiteKit
     {
         ["draw"] = b => Attach<DrawSides>(b),
         ["dawnlight"] = b => Attach<DawnSides>(b),
+        ["pyre"] = b => Attach<FiveSides>(b),
+        ["hoarfrost"] = b => Attach<FiveSides>(b),
+        ["volt"] = b => Attach<FiveSides>(b),
+        ["aqua"] = b => Attach<FiveSides>(b),
+        ["thrum"] = b => Attach<FiveSides>(b),
     };
 
-    public void BeastDown() { BeastIsDown = true; CheckTrial(); }
+    public virtual void BeastDown() { BeastIsDown = true; CheckTrial(); }
     protected abstract void CheckTrial();
     protected abstract void OnTrialStart();
 

@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Bark: a Windborne rider sees the player embodied nearby. Rate-limited, never twice in a scene.
+  "id": "emb_seen_windborne",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Windborne rider",
+      "line": "The horses don't mind you. That's the best thing anyone out here can say."
+    }
+  ]
+}

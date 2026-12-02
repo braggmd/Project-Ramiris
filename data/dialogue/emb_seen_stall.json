@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Bark: a Stall-keeper sees the player embodied nearby. Rate-limited, never twice in a scene.
+  "id": "emb_seen_stall",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Stall-keeper",
+      "line": "Not near the cloth! Anywhere you like, only not near the cloth!"
+    }
+  ]
+}

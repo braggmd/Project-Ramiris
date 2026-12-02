@@ -282,6 +282,9 @@ public partial class CoreLoopTest
         }
         await GravityLightTests(origin);
         await SidesEndingsRebirthTests(origin);
+        await FiveSidesTests(origin);
+        await HoarfrostPolishTests(origin);
+        await TowerAndOvertimeTests(origin);
     }
 
     bool _openKitsOk;

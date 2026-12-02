@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Embodiment surge v1 (systems thread 12/02) from Oriid's embodiment note [Oriid Direct - 17:50 - 12/02/2026]",
+  "rule": "Embodiment is a surging overflow of energy out of the user. It is sustained while held and drains energy the whole time, harder the longer it runs; it grows stronger with use, and each level costs more [Oriid Direct - 17:50 - 12/02/2026]",
+  "sustain": {
+    "hold": "press to open, it stays on until released, the energy runs out, or the player is knocked down twice in 3 s",
+    "drainRampPerSecond": 0.08,
+    "drainFormula": "drainPerSecond x (1 + drainRampPerSecond x seconds held)",
+    "regenWhileOn": false,
+    "releaseLinger": "the existing release linger (Constants.EmbodiedReleaseLinger) fades the overflow out",
+    "burnout": {
+      "when": "energy hits 0 while embodied",
+      "spentSeconds": 3,
+      "does": "no casts and no new embodiment for 3 s; the overflow gutters out (art)"
+    },
+    "child": "the child body has no embodiment (unchanged)",
+    "swap": "the v5.1 free swap stays: changing power keeps the drain clock",
+    "examples": "Spill from full (100): about 23 s held; Brim: about 14 s, but 30% stronger"
+  },
+  "growth": {
+    "measure": "use points per power, saved as world value emb.<power>.use; the depth is world value emb.<power>.depth (spill, run, flood, brim; story flag names)",
+    "deepen": "when the use track reaches the next depth, the deepen talk (emb_deepen_<depth>) plays at a lamp shrine; paying the crystals sets the depth. Story: Every step deeper costs more of you",
+    "polarityOf": {
+      "pyre": "thermal",
+      "hoarfrost": "kinetic",
+      "volt": "electrostatic",
+      "aqua": "aqua",
+      "thrum": "resonant",
+      "draw": "gravitational",
+      "dawnlight": "luminous"
+    },
+    "earn": {
+      "perSecondHeld": 1,
+      "perSecondHeldInFight": 2,
+      "perUltimate": 10,
+      "capPerDay": 300
+    },
+    "why": "upgraded through more use [Oriid Direct - 17:50 - 12/02/2026]: the power you embody most grows fastest",
+    "affinity": "separate from the element affinity tiers (1-5): the tier-5 ultimate still comes from affinity; depths only scale the overflow, its buff and its cost",
+    "story": {
+      "firstSurge": "emb_first_surge at the Pyre Keeper's phase 2 or player health under 30%, once per save (emb.first)",
+      "overspent": "emb_overspent the first time energy hits 0 while holding (emb.overspent_once)",
+      "brim": "emb_brim_fear on the first Brim hold with a companion near (emb.brim_seen)",
+      "crowd": "emb_seen_* barks within 12 m through the crowd director",
+      "law": "held in the city with no threat: a spoken Guard warning only, no warrant (story call)"
+    }
+  },
+  "levels": [
+    {
+      "level": 1,
+      "depth": "spill",
+      "useNeeded": 0,
+      "deepenCost": null,
+      "boostMult": 1.0,
+      "openCost": 10,
+      "drainPerSecond": 2.0,
+      "overflowLook": 0.4
+    },
+    {
+      "level": 2,
+      "depth": "run",
+      "useNeeded": 150,
+      "deepenCost": {
+        "item": "<polarity>_shard_chip",
+        "count": 3
+      },
+      "boostMult": 1.1,
+      "openCost": 13,
+      "drainPerSecond": 2.6,
+      "overflowLook": 0.6
+    },
+    {
+      "level": 3,
+      "depth": "flood",
+      "useNeeded": 500,
+      "deepenCost": {
+        "item": "<polarity>_shard_cut",
+        "count": 2
+      },
+      "boostMult": 1.2,
+      "openCost": 16,
+      "drainPerSecond": 3.2,
+      "overflowLook": 0.8
+    },
+    {
+      "level": 4,
+      "depth": "brim",
+      "useNeeded": 1200,
+      "deepenCost": {
+        "item": "<polarity>_shard_flawless",
+        "count": 1
+      },
+      "boostMult": 1.3,
+      "openCost": 19,
+      "drainPerSecond": 3.8,
+      "overflowLook": 1.0
+    }
+  ],
+  "byPower": {
+    "pyre": {
+      "polarity": "Thermal",
+      "overflow": "a fire aura: flames pour up off the shoulders and arms, embers in the trail",
+      "levelGrowth": "the flames climb higher and whiter"
+    },
+    "hoarfrost": {
+      "polarity": "Kinetic",
+      "overflow": "cold pours off as falling frost mist; rime creeps over the skin",
+      "levelGrowth": "the mist thickens and the ground frosts under each step"
+    },
+    "volt": {
+      "polarity": "Electrostatic",
+      "overflow": "no flow: arcs jump across the skin and snap to nearby metal",
+      "levelGrowth": "more arcs, longer jumps",
+      "note": "Oriid: it might not be a flow for Volt"
+    },
+    "aqua": {
+      "polarity": "Aqua",
+      "overflow": "water streams upward off the body and droplets orbit it",
+      "levelGrowth": "a fuller stream, a wider orbit"
+    },
+    "thrum": {
+      "polarity": "Resonant",
+      "overflow": "rings of pressure pulse out from the chest, the air shimmers",
+      "levelGrowth": "the rings come faster and reach further"
+    },
+    "draw": {
+      "polarity": "Gravitational",
+      "overflow": "an inward flow: dust and grit drawn in and circling",
+      "levelGrowth": "larger pieces lift and circle"
+    },
+    "dawnlight": {
+      "polarity": "Luminous",
+      "overflow": "no flow at all: an overall radiance from the player",
+      "levelGrowth": "the radiance brightens until the outline blurs",
+      "note": "Oriid: Dawnlight might just be an overall radiance"
+    }
+  },
+  "placeholder": "until the art thread's looks land, the existing aura sphere stays, scaled by overflowLook",
+  "celestial": "Celestial tiers 2-3 keep their own rule: ultimates chain without the meter (celestial.json timeStop)",
+  "flagPrefix": "emb."
+}

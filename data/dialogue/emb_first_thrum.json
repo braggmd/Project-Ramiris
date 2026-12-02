@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] The first time the player embodies Thrum. Plays once, on the first hold after the power is won.
+  "id": "emb_first_thrum",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "The air starts humming in your teeth. The ground lets go of you a little, the way a tired parent lets go of a hand."
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Deepening an Embodiment to Brim at a crystal shrine. Needs the element's use track full; the cost is the higher drain while held. One line for every element.
+  "id": "emb_deepen_brim",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "The shrine's crystal hums a note lower. The overflow settles a little deeper. (Brim)",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Shrine-keeper",
+      "line": "That's as deep as it goes in a body like yours. It'll burn like a beacon. Don't hold it a breath longer than you need."
+    }
+  ]
+}

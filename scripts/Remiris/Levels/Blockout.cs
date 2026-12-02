@@ -167,6 +167,8 @@ public partial class Blockout : Node3D
         ["draw"] = b => SiteKit.Attach<DrawKit>(b),
         ["dawnlight"] = b => SiteKit.Attach<DawnKit>(b),
         ["moon"] = b => SiteKit.Attach<MoonKit>(b),
+        ["ring_tower"] = b => SiteKit.Attach<RingTowerKit>(b),
+        ["overtime"] = b => SiteKit.Attach<OvertimeKit>(b),
     };
     public Node Kit { get; private set; }
     /// <summary>The Keeper arena's pieces and hooks (null when the file has no Keeper).</summary>
@@ -780,6 +782,19 @@ public static class LevelTuning
     public const float StatueReach = 1.1f;         // PROTOTYPE [GUESS]. A statue this close shoves the player.
     public const float StatueShove = 6f;           // hoarfrost_blockout r5: a shove back 6 m, never damage.
     public const float LanternReach = 2f;
+    public const float WarmBurn = 5f;
+    // Act 5's ring tower (PROTOTYPE [GUESS])
+    public const float StairInner = 3f, StairOuter = 8.5f;   // the ramp runs between the column and the wall (radius 9)
+    public const int StairSegmentsPerTurn = 24;
+    public const float TowerTurnRise = 6f;          // a turn climbs 6 m (about 9 degrees of slope)
+    public const int LandingSegments = 4;           // a landing is 60 degrees of flat ramp
+    public const float FallCatch = 10f;             // falling this far below the last landing puts the player back on it
+    public const float BellEvery = 2f;              // "Wait.": the city's bell counts every 2 s
+    public const float TalkReach = 3f;              // walk up to a speaker this close and the talk starts
+    // Act 4's Overtime race (PROTOTYPE [GUESS])
+    public const float WagonSpeed = 12f, WagonGap = 25f;
+    public const float BikeSpeed = 30f, BikeAccel = 15f, BikeBrake = 30f, BikeDrag = 4f, BikeTurn = 1.8f, BikeHover = 0.6f;
+    public const float RamSpeed = 12f;              // ramming a wagon this fast puts it in the ditch              // PROTOTYPE [GUESS]. r3's warm trench: the minor burn when it pushes the player back.
     public const float OpenGroundPad = 60f;        // PROTOTYPE [GUESS]. Open ground beyond the outermost sites.
     public const float SiteRampRun = 3f;           // PROTOTYPE [GUESS]. A raised site's ramp runs 3 m per metre of height.
     public const float SiteRampWidth = 6f;         // PROTOTYPE [GUESS].
@@ -816,6 +831,15 @@ public static class LevelTuning
     public const float EddaWalkSeconds = 20f;      // PROTOTYPE [GUESS]. Thawed, she walks out for this long.
     public const float HoldWindow = 0.75f;         // PROTOTYPE [GUESS]. A "held" cast: casts of that power keep landing this often.
     public const float SourceReach = 2.5f;         // PROTOTYPE [GUESS]. Walk this close to a power's source to take it.
+    public const float PocketGap = 20f;            // PROTOTYPE [GUESS]. Metres from the Keeper ring to a side pocket.
+    public const int CellarLamps = 12;             // PROTOTYPE [GUESS]. The Store Below's lamps; only the last may be lit.
+    public const float PartnerSpeed = 4f;          // PROTOTYPE [GUESS]. Bridal Hall partner walk speed (m/s).
+    public const float InStep = 3f;                // PROTOTYPE [GUESS]. How far ahead of the partner still counts as in step (m).
+    public const int LineSwitches = 8;             // PROTOTYPE [GUESS]. The Unfinished Line's switches.
+    public const float LineRest = 6f;              // PROTOTYPE [GUESS]. Longest pause between two switches (s).
+    public const float HealSeconds = 3f;           // PROTOTYPE [GUESS]. Heal casts to mend one wounded thing.
+    public const int PoolWounded = 5;              // PROTOTYPE [GUESS]. The Warren Pool's wounded (the last is the child).
+    public const int TideWounded = 6;              // PROTOTYPE [GUESS]. The Wounded Tide's wounded.
     public const float HealPerCast = 1f;           // PROTOTYPE [GUESS]. Each landed heal, hum or cleanse cast counts as 1 s of it.
     public const float WireSeconds = 1f;           // volt r2: the charge runs to the switch in 1 s.
     public const float PoolFreezeSeconds = 15f;    // volt r4: Hoarfrost freezes a pool for 15 s.

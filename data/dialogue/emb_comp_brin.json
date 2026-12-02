@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Brin Calder sees the player embodied for the first time.
+  "id": "emb_comp_brin",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Brin Calder",
+      "line": "You're glowing in my kitchen. Is that going to happen often? I need to know about the curtains."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Bark: a Parent sees the player embodied nearby. Rate-limited, never twice in a scene.
+  "id": "emb_seen_parent",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Parent",
+      "line": "Inside. Both of you, inside now. Don't look at it."
+    }
+  ]
+}
