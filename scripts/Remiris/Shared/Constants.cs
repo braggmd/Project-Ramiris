@@ -798,4 +798,9 @@ public static class Constants
     public const float MoraleBurnPerSecond = 6f;        // PROTOTYPE [GUESS]. Morale lost per second while burning (F3 morale.burn_per_s).
     public const float MoraleRecoverDelay = 5f;         // PROTOTYPE [GUESS]. Seconds with nobody within 12 m before morale recovers.
     public const float MoraleRecoverPerSecond = 3f;     // PROTOTYPE [GUESS]. Recovery toward the agent's base value.
+
+    // Stuck hints (offload 8.10): Gentle is the default (Oriid via widget 11/30). N starts at 3 failures or 4 minutes [GUESS].
+    public const float StuckHintFails = 3f;             // PROTOTYPE [GUESS]. F3 hints.fails.
+    public const float StuckHintMinutes = 4f;           // PROTOTYPE [GUESS]. F3 hints.minutes.
+    public const float StuckBeaconHeight = 14f;         // PROTOTYPE [GUESS]. The world tell: a light column over the goal.
 }

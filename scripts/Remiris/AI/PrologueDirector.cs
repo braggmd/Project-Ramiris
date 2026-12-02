@@ -43,6 +43,7 @@ public partial class PrologueDirector : Node3D
     public static PrologueDirector Instance { get; private set; }
     /// <summary>Set before loading the plaza so the Prologue starts as soon as it is ready (F8 from the yard).</summary>
     public static bool PendingStart;
+    public StuckHints Hints { get; private set; }
 
     public bool Active { get; private set; }
     /// <summary>Tests open BeginFestival on a throwaway director. Skip the plaza boot so lights and steer circles stay as they were.</summary>
@@ -285,6 +286,8 @@ public partial class PrologueDirector : Node3D
         _thrallRoot = new Node3D { Name = "Thralls" };
         AddChild(_thrallRoot);
         V56Ready();
+        Hints = new StuckHints { Director = this };
+        AddChild(Hints);
         if (PendingStart) { PendingStart = false; CallDeferred(MethodName.StartDeferred); }
         else if (Remiris.Story.LockdownDay1.Pending) { Remiris.Story.LockdownDay1.Pending = false; CallDeferred(MethodName.StartLockdown); }
     }

@@ -35,6 +35,7 @@ public partial class CoreLoopTest
         if (TagOn("mercy")) await MercyTests();
         if (TagOn("human")) await HumanTests();
         if (TagOn("lockdown")) await LockdownTests();
+        if (TagOn("hints")) await HintTests();
         if (TagOn("stamp")) await StampTests();
         await ActorContractTests();
         await Tier1Tests();
