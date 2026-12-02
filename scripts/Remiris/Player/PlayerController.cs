@@ -112,13 +112,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         if (ParryReady && InCombat) { Parries++; SinceBlockPress = 99f; NoteParryLanded(); AudioHooks.Play("parry"); Post("PARRY!"); HitStop.BeginKind("parry"); (source as EnemyAI)?.Parried(StealthTuning.ParryStagger); return; }
         if (IsBlocking)
         {
-            GuardBlocks++;
-            Stamina.Drain(damage * LiveTuning.Get("combat.block_stamina_per_damage", Constants.BlockStaminaPerDamage));
-            if (Stamina.Current <= 0.01f)
-            {
-                GuardBrokenT = LiveTuning.Get("combat.guard_break_stun", Constants.GuardBreakStun);
-                IsBlocking = false;
-            }
+            GuardBlocks++;   // v9 M1: block stamina is dropped (Oriid 11/30). A block costs nothing; BreakGuard is the only way a guard opens.
             damage *= Constants.DefenseBlockMult; knockback *= 0.4f; AudioHooks.Play("block"); Post("Guarded");
             HitStop.BeginKind("light");
         }

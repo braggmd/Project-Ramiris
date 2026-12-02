@@ -1,6 +1,7 @@
 using Godot;
 using Remiris.AI;
 using Remiris.Shared;
+using Remiris.Tuning;
 using Remiris.World;
 
 namespace Remiris.Player;
@@ -19,7 +20,7 @@ public partial class PlayerController
 ///   Volt       a jolt: brief stagger and it drains energy. Worse when the player is wet
 ///   Dawnlight  dazzled: the screen whites out and fades back
 ///   Draw       pulled toward the caster, into reach
-///   Thrum      shoved back hard, guard stamina knocked down
+///   Thrum      shoved back hard; a raised guard is broken open
 ///   Aqua       soaks the player (sets up Volt) while the caster's allies are healed
 /// A dodge roll's safe frames avoid all of it. PROTOTYPE [GUESS] numbers in Constants.</summary>
 public partial class PlayerAfflictions : Node
@@ -96,9 +97,9 @@ public partial class PlayerAfflictions : Node
                 _p.Post("PULLED IN");
                 break;
             case Polarity.Resonant:
+                bool guarding = _p.IsBlocking;
                 _p.TakeHit(Constants.FoeThrumDamage * strength, away * Constants.FoeThrumShove * strength + Vector3.Up * 3f, source);
-                _p.Stamina?.Drain(Constants.FoeThrumStaminaHit);
-                _p.Post("SHOVED BACK");
+                if (guarding) _p.BreakGuard(); else _p.Post("SHOVED BACK");
                 break;
             case Polarity.Aqua:
                 WetT = Constants.FoeWetTime;
@@ -141,6 +142,16 @@ public partial class PlayerAfflictions : Node
 
 public partial class PlayerController
 {
+    /// <summary>v9 M1: open the player's guard for a while. Block stamina is gone (Oriid 11/30), so a guard breaks only
+    /// when something says so: today a foe's Thrum cast, later enemy posture attacks.</summary>
+    public void BreakGuard(float seconds = -1f)
+    {
+        GuardBrokenT = Mathf.Max(GuardBrokenT, seconds > 0f ? seconds : LiveTuning.Get("combat.guard_break_stun", Constants.GuardBreakStun));
+        IsBlocking = false; GuardBreaks++;
+        Post("GUARD BROKEN");
+    }
+    public int GuardBreaks { get; private set; }
+
     /// <summary>Tests: grant dodge safe frames without rolling.</summary>
     public void DebugIFrames(float seconds) => IFrameT = seconds;
 }

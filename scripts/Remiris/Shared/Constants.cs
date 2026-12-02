@@ -241,7 +241,6 @@ public static class Constants
     public const float ParrySpamShrink = 0.03f;       // PROTOTYPE s per whiff.
     public const float ParrySpamFloor = 0.6f;         // PROTOTYPE fraction of the base window.
     public const float ParrySpamReset = 1.0f;         // PROTOTYPE s idle.
-    public const float BlockStaminaPerDamage = 0.5f;  // PROTOTYPE. Uses the existing stamina pool.
     public const float GuardBreakStun = 1.0f;         // PROTOTYPE s.
     public const float HandDialRadiusPx = 76f;       // PROTOTYPE px at 720p. [GUESS] The keyline radius. Scales with the viewport height.
     public const float HandDialOffsetPx = 161f;      // PROTOTYPE px at 720p. Each dial sits this far from the body centre.
@@ -886,7 +885,6 @@ public static class Constants
     public const float FoeDrawPull = 11f;              // PROTOTYPE [GUESS]
     public const float FoeThrumDamage = 8f;            // PROTOTYPE [GUESS]
     public const float FoeThrumShove = 12f;            // PROTOTYPE [GUESS]
-    public const float FoeThrumStaminaHit = 35f;       // PROTOTYPE [GUESS]
     public const float FoeWetTime = 8f;                // PROTOTYPE [GUESS]
     public const float FoeAquaHealShare = 0.12f;       // PROTOTYPE [GUESS]: share of max health an Aqua cast gives back to each ally
     public const float FoeAdeptStrength = 0.6f;        // PROTOTYPE [GUESS]: a rank-and-file caster next to a priest

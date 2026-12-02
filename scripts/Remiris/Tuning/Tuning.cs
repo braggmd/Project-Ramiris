@@ -184,7 +184,6 @@ public static partial class LiveTuning
         Add("combat.parry_spam_shrink", "Combat", "Parry shrink per whiff", "s", Constants.ParrySpamShrink, 0f, 0.1f, 0.005f, "PROTOTYPE.");
         Add("combat.parry_spam_floor_frac", "Combat", "Parry floor", "", Constants.ParrySpamFloor, 0.3f, 1f, 0.05f, "PROTOTYPE fraction of the base window.");
         Add("combat.parry_spam_reset", "Combat", "Parry spam reset", "s", Constants.ParrySpamReset, 0.2f, 3f, 0.1f, "PROTOTYPE.");
-        Add("combat.block_stamina_per_damage", "Combat", "Block stamina per damage", "", Constants.BlockStaminaPerDamage, 0f, 2f, 0.05f, "PROTOTYPE. Existing stamina. No new bar.");
         Add("combat.guard_break_stun", "Combat", "Guard break", "s", Constants.GuardBreakStun, 0.1f, 3f, 0.05f, "PROTOTYPE.");
         Add("spirit.radius", "Powers", "Spirit radius", "m", Constants.SpiritRadius, 5f, 80f, 1f, "PROTOTYPE. [GUESS] Silent ranged gate. No attribute scaling.");
         Add("weight.overlimit_regen_mult", "Inventory", "Over-limit regen", "", Constants.WeightOverlimitRegenMult, 0f, 1f, 0.05f, "PROTOTYPE. [GUESS] Stamina regen scale at 50 kg.");

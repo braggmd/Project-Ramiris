@@ -139,14 +139,16 @@ public partial class CoreLoopTest
         float stam0 = P.Stamina.Current;
         P.TakeHit(40f, Vector3.Zero, null);
         float mid = P.Stamina.Current;
-        bool drained = blocking && mid <= stam0 - 19f && mid >= stam0 - 21f;
+        bool free = blocking && Mathf.IsEqualApprox(mid, stam0, 0.5f);
         P.Stamina.DebugSet(5f);
         P.TakeHit(40f, Vector3.Zero, null);
-        bool broken = P.GuardBrokenT > 0.5f && !P.IsBlocking && P.Stamina.Current <= 0.01f;
+        bool held = P.GuardBrokenT <= 0f && P.IsBlocking;
+        P.BreakGuard();
+        bool broken = P.GuardBrokenT > 0.5f && !P.IsBlocking;
         Input.ActionRelease(InputActions.Stealth);
         P.CombatOverride = null;
-        Check(drained && broken, "v7.5 S6b A block spends stamina from the existing pool and breaks the guard at 0",
-            $"blocking={blocking} stam {stam0:0}->{mid:0}->{P.Stamina.Current:0} break={P.GuardBrokenT:0.00}", "combat");
+        Check(free && held && broken, "v9 M1 A block costs no stamina and never breaks on its own (block stamina dropped 11/30); only BreakGuard opens a guard",
+            $"blocking={blocking} stam {stam0:0}->{mid:0} held={held} break={P.GuardBrokenT:0.00}", "combat");
     }
 
     async Task<float> FeelMs(bool kid)
