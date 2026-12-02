@@ -22,6 +22,19 @@ public partial class EnemyAI
         (Host != null && Host.Has(StatusIds.Revealed) ? Constants.MarkedDamageMult : 1f) *
         (Host != null && Host.Has(StatusIds.Detuned) ? Constants.RattledDamageMult : 1f);
 
+    /// <summary>Seconds this foe's feet stay frozen to the ground (Hoarfrost heavy shard). It can still turn and swing.</summary>
+    public float PinnedT { get; private set; }
+    public int Pins { get; private set; }
+    public void Pin(float seconds)
+    {
+        if (seconds <= 0f || State == AiState.Dead) return;
+        bool fresh = PinnedT <= 0f;
+        PinnedT = Mathf.Max(PinnedT, seconds);
+        if (!fresh) return;
+        Pins++;
+        Remiris.Feedback.DamageNumber.SpawnText(GetParent(), GlobalPosition + Vector3.Up * (Def.Height + 0.4f), "PINNED", PolarityVisuals.Color(Polarity.Kinetic));
+    }
+
     void SetupPowerReactions()
     {
         var prev = Health.IncomingMultiplier;

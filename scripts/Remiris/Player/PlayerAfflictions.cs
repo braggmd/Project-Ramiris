@@ -57,6 +57,8 @@ public partial class PlayerAfflictions : Node
     }
 
     public void Clear() { BurnT = ChillT = DazzleT = WetT = 0f; Apply(); }
+    /// <summary>Put out a burn (Aqua's water body, rain later).</summary>
+    public void Douse() { BurnT = 0f; Apply(); }
 
     /// <summary>A foe's cast lands on the player. Returns false when the player's dodge frames avoided it.</summary>
     public bool Hit(Polarity power, Node3D source, float strength = 1f)
@@ -73,6 +75,7 @@ public partial class PlayerAfflictions : Node
             case Polarity.Thermal:
                 _p.TakeHit(Constants.FoePyreDamage * strength, away * 2f + Vector3.Up, source);
                 if (Wet) { WetT = 0f; _p.Post("The fire hisses out on your wet clothes"); }
+                else if (_p.Embodied != null && _p.Embodied.Fireproof) _p.Post("The fire dies on your water body");
                 else { BurnT = Constants.FoeBurnTime * guard; _p.Post("BURNING: roll to put it out"); }
                 break;
             case Polarity.Kinetic:

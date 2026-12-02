@@ -117,7 +117,7 @@ public static class ElementAbilities
         } },
         { Polarity.Aqua, new() {   // v6 (Oriid A-1): water - Framer's glyph skills Douse / Tide
             new("aqua_douse", "Douse", AbilityKind.Cast, "Spray water: Wet (Volt conducts further, Hoarfrost freezes at once), mud on dirt, puts out fire", Ranged: true),
-            new("aqua_tide", "Tide", AbilityKind.Embodied, "Water body (kind TBD - placeholder: Embodied with the generic shell)"),
+            new("aqua_tide", "Tide", AbilityKind.Embodied, "Water body: faster, cannot burn, soaks foes it brushes and puts out fire it touches"),
         } },
     };
 

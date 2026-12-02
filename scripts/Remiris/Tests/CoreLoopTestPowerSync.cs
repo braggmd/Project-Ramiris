@@ -233,6 +233,51 @@ public partial class CoreLoopTest
             $"slam={slamOk} ring={ringOk} pull grips={gripByPull}", "powersync");
         Clean();
 
+        // ---- depth pass: the heavy band of the one-hand cast does something the light cast cannot
+        Clean();
+        var lightShard = new PyreShot { Charge = 0.3f, Bar = 0.3f, Cold = true, Point = foe.GlobalPosition, OwnerBody = P, Source = c };
+        c.DeliverFireball(lightShard, foe, Vector3.Up);
+        bool lightPlain = foe.PinnedT <= 0f && c.LastHeavyExtra == "";
+        var heavyShard = new PyreShot { Charge = 1f, Bar = 1f, Cold = true, Point = foe.GlobalPosition, OwnerBody = P, Source = c };
+        c.DeliverFireball(heavyShard, foe, Vector3.Up);
+        bool pinned = foe.PinnedT > Constants.HoarfrostPinSeconds - 0.2f && foe.Pins == 1 && c.LastHeavyExtra == "pin";
+        foe.Host.ClearAll(); foe.Health.Heal(999f);
+        var pinAt = foe.GlobalPosition;
+        foe.DebugGoTo(P.GlobalPosition);
+        for (int i = 0; i < 40; i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+        bool stayed = Flat(foe.GlobalPosition - pinAt).Length() < 0.6f && foe.PinnedT > 0f;
+        int patches = HeatWave.All.Count;
+        var heavyFire = new PyreShot { Charge = 1f, Bar = 1f, Point = far.GlobalPosition + new Vector3(6f, 0f, 0f), OwnerBody = P, Source = c };
+        c.DeliverFireball(heavyFire, null, Vector3.Up);
+        bool ground = HeatWave.All.Count == patches + 1 && c.LastHeavyExtra == "burning ground";
+        var lightFire = new PyreShot { Charge = 0.3f, Bar = 0.3f, Point = far.GlobalPosition + new Vector3(6f, 0f, 0f), OwnerBody = P, Source = c };
+        c.DeliverFireball(lightFire, null, Vector3.Up);
+        bool noGround = HeatWave.All.Count == patches + 1 && c.LastHeavyExtra == "";
+        foreach (var w in HeatWave.All.ToList()) w.QueueFree();
+        Check(lightPlain && pinned && stayed && ground && noGround,
+            "powersync heavy one-hand casts differ from light: a heavy ice shard pins a foe's feet (it stays put), a heavy fireball leaves burning ground, and the light casts do neither",
+            $"light plain={lightPlain} pinned={pinned} stays put={stayed} ({Flat(foe.GlobalPosition - pinAt).Length():0.00} m) burning ground={ground} light fire plain={noGround}", "powersync");
+        Clean();
+
+        // ---- depth pass: Aqua's embodiment is a water body
+        Clean();
+        var emb = P.Embodied;
+        P.Energy.DebugRefill();
+        if (emb.Active) emb.Deactivate();
+        bool tideOn = emb.TryActivate(P.Energy, Polarity.Aqua);
+        await Place(foe.GlobalPosition + new Vector3(1.2f, 0.05f, 0f), 0f, 2);
+        foe.Host.SetTimed(StatusIds.Burn, 1, 8f);
+        P.Afflictions.Hit(Polarity.Thermal, foe, 0.01f);
+        for (int i = 0; i < 40; i++) await Frame();
+        bool tide = tideOn && emb.Fireproof && Mathf.IsEqualApprox(emb.SpeedMult, Constants.TideSpeedMult, 0.01f)
+                    && foe.Host.Has(StatusIds.Wet) && !foe.Host.Has(StatusIds.Burn) && !P.Afflictions.Burning && emb.TideSoaks >= 1 && !far.Host.Has(StatusIds.Wet);
+        Check(tide,
+            "powersync Aqua's embodiment is a water body: faster, cannot be set alight, soaks the foe it brushes and puts out that foe's fire, and leaves a far foe dry",
+            $"on={tideOn} fireproof={emb.Fireproof} speed={emb.SpeedMult:0.00} foe wet={foe.Host.Has(StatusIds.Wet)} foe burning={foe.Host.Has(StatusIds.Burn)} me burning={P.Afflictions.Burning} soaks={emb.TideSoaks}", "powersync");
+        emb.Deactivate();
+        P.Afflictions.Clear();
+        Clean();
+
         // ---- element affinity: grows with use, and each rank makes that power's sync strike hit harder and pay back more
         Remiris.Story.Affinity.Reset();
         foe.Host.SetTimed(StatusIds.Dazzled, 1, 5f);

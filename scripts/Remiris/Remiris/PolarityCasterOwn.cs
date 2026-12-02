@@ -781,6 +781,8 @@ public partial class PolarityCaster
         LastHand = h.Hand;
     }
 
+    /// <summary>What the heavy band added to the last fireball or shard ("", "pin", "burning ground").</summary>
+    public string LastHeavyExtra { get; private set; } = "";
     public void DeliverFireball(PyreShot shot, Node hit, Vector3 normal)
     {
         if (shot.Volt) { DeliverArc(shot, hit, normal); return; }
@@ -812,6 +814,21 @@ public partial class PolarityCaster
                 if (shot.Cold) other.AbsorbCold(0.35f, 1f);
                 else if (other.Profile.Flammable) other.Apply(StatusIds.HeatWrite);
                 LastSplashed++;
+            }
+        }
+        // v9 depth pass: the heavy band does something the light cast cannot (OPTION, numbers are guesses)
+        LastHeavyExtra = "";
+        if (splashCharge > gate)
+        {
+            if (shot.Cold)
+            {
+                if (hit is Remiris.AI.EnemyAI foe) { foe.Pin(Constants.HoarfrostPinSeconds); LastHeavyExtra = "pin"; }
+            }
+            else
+            {   // burning ground: a small standing heat patch where the fireball landed
+                var patch = HeatWave.Spawn(World, at, Constants.PyreGroundRadius);
+                patch.Life = Constants.PyreGroundSeconds;
+                LastHeavyExtra = "burning ground";
             }
         }
         PolarityFx.Burst(World, at, shot.Cold ? Polarity.Kinetic : Polarity.Thermal, false, 0.8f + shot.Charge);

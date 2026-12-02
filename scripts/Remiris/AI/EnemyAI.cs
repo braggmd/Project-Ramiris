@@ -608,6 +608,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
             Enter(AiState.Chase);
         }
         float sf = SpeedFactor * (Unleashed ? StealthTuning.HulkRampageSpeedMult : 1f);
+        if (PinnedT > 0f) { PinnedT -= d; sf = 0f; }   // v9 depth pass: Hoarfrost's heavy shard pins the feet; the foe can still turn and swing
         if (Kind == ThrallKind.Warden) StanceTick(d);
         if (Kind == ThrallKind.Hulk)
         {

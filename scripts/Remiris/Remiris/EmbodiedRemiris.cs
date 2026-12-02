@@ -56,7 +56,7 @@ public partial class EmbodiedRemiris : Node
         float b = f(Previous);
         return max ? Mathf.Max(a, b) : Mathf.Min(a, b);
     }
-    static float SpeedOf(Polarity p) => p == Polarity.Luminous ? LiveTuning.LightSpeedMult : LiveTuning.EmbodiedSpeedMult;
+    static float SpeedOf(Polarity p) => p == Polarity.Luminous ? LiveTuning.LightSpeedMult : p == Polarity.Aqua ? Constants.TideSpeedMult : LiveTuning.EmbodiedSpeedMult;
     static float JumpOf(Polarity p) => p switch
     {
         Polarity.Luminous => LiveTuning.LightJumpMult,
@@ -263,6 +263,31 @@ public partial class EmbodiedRemiris : Node
         }
         if (_motes != null && Element == Polarity.Luminous) _shellMat.EmissionEnergyMultiplier = 1.6f + 0.6f * Mathf.Sin(Time.GetTicksMsec() * 0.008f);
         if (Is(Polarity.Thermal) && _owner != null && _owner.IsInsideTree()) ThermalTick(d);
+        if (Is(Polarity.Aqua) && _owner != null && _owner.IsInsideTree()) TideTick(d);
+    }
+
+    /// <summary>v9 depth pass, Aqua's embodiment "Tide" (was a placeholder; OPTION, numbers are guesses): a water body.
+    /// It moves fast, cannot burn, soaks every foe it brushes past and puts out fire on anything it touches.</summary>
+    public bool Fireproof => Is(Polarity.Aqua);
+    public int TideSoaks { get; private set; }
+    public int TideDoused { get; private set; }
+    float _tideT;
+    void TideTick(float d)
+    {
+        if (_owner is Remiris.Player.PlayerController pc && pc.Afflictions.Burning) { pc.Afflictions.Douse(); TideDoused++; }
+        _tideT -= d;
+        if (_tideT > 0f) return;
+        _tideT = Constants.TideTick;
+        var center = _owner.GlobalPosition + Vector3.Up * 0.9f;
+        foreach (var h in StatusHost.All.ToArray())
+        {
+            if (!GodotObject.IsInstanceValid(h) || !h.IsInsideTree() || h.Body == null || h.Body == _owner) continue;
+            if (h.Body.GlobalPosition.DistanceTo(center) > Constants.TideRadius) continue;
+            bool burning = h.Has(StatusIds.Burn) || h.Has(StatusIds.Smolder);
+            h.Apply(StatusIds.Wet);
+            if (burning && !h.Has(StatusIds.Burn)) TideDoused++;
+            if (h.Living && !h.IsAlly) TideSoaks++;
+        }
     }
 
     /// <summary>Pyre: embers drop behind you as you move; the aura is itself flammable, so flammable hosts in reach catch
