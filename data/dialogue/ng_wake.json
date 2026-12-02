@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The first line of a New Game+ run: the player wakes on the Festival night again and remembers (the regression).
+  "id": "ng_wake",
+  "draft": true,
+  "start": "wake",
+  "nodes": [
+    {
+      "id": "wake",
+      "who": "The Festival",
+      "line": "Lamps going up. Music. Somebody's frying dough. You've been here before.",
+      "next": "echo"
+    },
+    {
+      "id": "echo",
+      "who": "The Festival",
+      "line": "Overhead, the second moon. {echo}"
+    }
+  ]
+}

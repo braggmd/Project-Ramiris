@@ -29,8 +29,7 @@ public partial class BlockoutScene : Node3D
         AddChild(Player);
         Level = Blockout.Build(this, Requested, Vector3.Up * 80f, Player,   // high: the player resets below y -30, and Hoarfrost goes 42 m down
             !OS.GetCmdlineUserArgs().Contains("--level-nofoes"));
-        var first = Level.Data.Rooms.FirstOrDefault();
-        if (first != null) Player.TeleportTo(Level.Entry(first.Id), Mathf.Pi);
+        Player.TeleportTo(Level.Start, Level.Course != null ? Level.Course.StartYaw : Mathf.Pi);
         foreach (var e in Level.Data.Errors) GD.PushWarning("[blockout] " + e);
     }
 }

@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The Parting or The Watch: the vessel (lirael) learning to live without their Remiris. The quietest Epilogue scene (Endings v1).
+  "id": "ep_vessel_lirael",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Lirael Mossvein",
+      "line": "The Veil holds itself now. Thinner. It doesn't need me.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Lirael Mossvein",
+      "line": "I planted your seed by the door. It came up crooked. I like it better that way."
+    }
+  ]
+}

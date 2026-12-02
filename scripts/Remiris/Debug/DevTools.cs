@@ -46,6 +46,7 @@ public static class DevTools
 
     public static void Boot(SceneTree tree)
     {
+        Remiris.Levels.PyreKit.Register();
         foreach (var a in OS.GetCmdlineUserArgs())
         {
             if (a.StartsWith("--shot=")) ShotPath = a.Substring(7);

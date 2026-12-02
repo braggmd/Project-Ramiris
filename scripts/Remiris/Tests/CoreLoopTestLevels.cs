@@ -4,6 +4,7 @@ using Godot;
 using Remiris.AI;
 using Remiris.Core;
 using Remiris.Levels;
+using Remiris.Story;
 using Remiris.World;
 
 namespace Remiris.Tests;
@@ -27,9 +28,13 @@ public partial class CoreLoopTest
         var fest = BlockoutData.Load("festival");
         bool data = hoarData.Errors.Count == 0 && pyreData.Errors.Count == 0 && hoarData.Rooms.Count == 7 && pyreData.Rooms.Count == 6
                     && hoarData.Keeper?.Radius == 14 && pyreData.RoomById("pyre_r4").Round && hoarData.RoomById("hoar_r6").Shaft
-                    && hoarData.Ice == (4f, 5f) && fest.Errors.Any(e => e.Contains("not a room block-out")) && BlockoutData.Names().Count() >= 3;
-        Check(data, "levels: the block-out files load (Pyre 6 rooms, Hoarfrost 7, both with a round Keeper arena); the Festival file is reported as not a room block-out",
-            $"errors=[{string.Join("; ", hoarData.Errors.Concat(pyreData.Errors))}] rooms={hoarData.Rooms.Count}/{pyreData.Rooms.Count}", "levels");
+                    && hoarData.Ice == (4f, 5f) && fest.Errors.Count == 0 && fest.BeatScript && fest.Beats.Count == 14 && BlockoutData.Names().Count() >= 7;
+        var open = new[] { "volt", "aqua", "thrum" }.Select(BlockoutData.Load).ToList();
+        var moon = BlockoutData.Load("moon_prison");
+        bool openData = open.All(d => d.Errors.Count == 0 && d.OpenScale && d.Rooms.Count == 6 && d.Rooms.All(r => r.Open) && d.Keeper is { Open: true } && d.WorldSize.X > 0f)
+                        && moon.Errors.Count == 0 && moon.Rooms.Count == 6 && moon.RoomById("moon_door_landing")?.Boss == "archon_cassius" && moon.RoomById("moon_last_room")?.Window.X == 140f;
+        Check(data && openData, "levels: every block-out file loads: Pyre 6 rooms and Hoarfrost 7 with round Keeper arenas, the Festival escape's 14 beats, Volt, Aqua and Thrum's six open sites and Keeper each, and the moon prison's halls, Cassius's landing and the window room",
+            $"errors=[{string.Join("; ", hoarData.Errors.Concat(pyreData.Errors).Concat(fest.Errors).Concat(open.SelectMany(d => d.Errors)).Concat(moon.Errors))}] rooms={hoarData.Rooms.Count}/{pyreData.Rooms.Count} beats={fest.Beats.Count} open={string.Join("/", open.Select(d => d.Rooms.Count))} moon={moon.Rooms.Count}", "levels");
 
         // ---- 2. Pyre built: floors, stair, doors, foes, Keeper spot
         StoryFlags.ClearPrefix("labyrinth.");
@@ -157,7 +162,177 @@ public partial class CoreLoopTest
                 "levels (Hoarfrost kit): statues move only while unseen, Hoarfrost freezes them, one that reaches the player shoves them back toward the entry without harm; Edda's lantern is carried and set in the niche at the bottom",
                 $"stays={stays} creeps={creeps} frozen={frozen} shoved={shoved} ({kit.Shoves}) lantern={took}/{carried}/{delivered} niche={nicheAt}", "levels");
         }
+        // ---- 6. the Echo walker
+        {
+            var echoes = hoar.Echoes;
+            var gEcho = echoes.First(e => e.Room.Id == "hoar_guide");
+            var r1Echo = echoes.First(e => e.Room.Id == "hoar_r1");
+            var r4Echo = echoes.First(e => e.Room.Id == "hoar_r4");
+            StoryFlags.ClearPrefix("labyrinth.");
+            hoar.Entered.Clear(); hoar.Cleared.Clear();
+            hoar.Track(hoar.World(guide, new Vector3(0, 1, 3)), 0.1f);   // "on entry"
+            gEcho.Step(0.5f); bool waits = gEcho.Now == EchoWalker.State.Waiting;
+            gEcho.Step(0.6f); bool walks = gEcho.Now == EchoWalker.State.Walking && gEcho.Figures.Count == 2 && gEcho.Figures[0].Visible;
+            var p0 = gEcho.Figures[0].GlobalPosition; gEcho.Step(2f);
+            bool moves = gEcho.Figures[0].GlobalPosition.DistanceTo(p0) > 2f;
+            for (int i = 0; i < 40 && gEcho.Now != EchoWalker.State.Done; i++) gEcho.Step(0.5f);
+            bool ends = gEcho.Now == EchoWalker.State.Done && !gEcho.Figures[0].Visible;
+            hoar.Track(hoar.World(hr1, new Vector3(0, 1, 3)), 0.1f);       // "first cast or 60 s"
+            r1Echo.Step(5f); bool r1Waits = r1Echo.Now == EchoWalker.State.Waiting;
+            r1Echo.Cast(); r1Echo.Step(0.1f); bool r1Cast = r1Echo.Now == EchoWalker.State.Walking;
+            r4Echo.Begin(); for (int i = 0; i < 60 && r4Echo.Now != EchoWalker.State.Done; i++) r4Echo.Step(0.5f);
+            bool sets = StoryFlags.Has("labyrinth.hoarfrost.echo");
+            StoryFlags.ClearPrefix("labyrinth.");
+            Check(echoes.Count == 7 && waits && walks && moves && ends && r1Waits && r1Cast && sets,
+                "levels (Echo): each room's Echo waits for its cue (on entry, or the first cast or 60 s), walks its path as two figures of light, fades at the end, and sets the file's flag (the fork's labyrinth.hoarfrost.echo)",
+                $"echoes={echoes.Count} entry={waits}/{walks}/{moves}/{ends} cast={r1Waits}/{r1Cast} sets={sets}", "levels");
+        }
+
+        // ---- 7. Edda: the power grant, her talk, the lantern, the squeeze and the thaw
+        {
+            var edda = kit.Edda;
+            StoryFlags.ClearPrefix("power.hoarfrost"); StoryFlags.ClearPrefix("hoar_");
+            if (kit.Carrying) kit.ToggleLantern();
+            bool found = edda != null && edda.Body != null && edda.Now == EddaScene.State.Frozen;
+            edda?.Begin();
+            bool card = edda?.Ui?.CardOpen == true && edda.Ui.CardTitle == EddaScene.GrantTitle;
+            edda.Ui.Choice = 0; edda.Step(0.1f);
+            bool granted = StoryFlags.Has(EddaScene.GrantFlag) && edda.Now == EddaScene.State.Talking && edda.Ui.CardTitle == "Edda Lorn";
+            edda.Ui.Choice = 0; edda.Step(0.1f);   // "Give it here."
+            bool lantern = edda.TookLantern && kit.Carrying && StoryFlags.Has("hoar_lantern_carried");
+            for (int i = 0; i < 4 && edda.Now == EddaScene.State.Talking; i++) { edda.Ui.Choice = 0; edda.Step(0.1f); }
+            bool done = edda.Now == EddaScene.State.Waiting && edda.Path.StartsWith("ask>take");
+            kit.Step(0.05f);
+            bool blocked = kit.SqueezeGate != null && kit.SqueezeBlocked;
+            kit.ToggleLantern(); kit.Step(0.05f);
+            bool passes = !kit.SqueezeBlocked;
+            StoryFlags.Set("hoar_lantern_delivered"); StoryFlags.Set("labyrinth.hoarfrost.keeper");
+            edda.Step(0.1f);
+            bool thawed = edda.Now == EddaScene.State.Thawed && StoryFlags.Has(EddaScene.ThawFlag);
+            StoryFlags.ClearPrefix("labyrinth."); StoryFlags.ClearPrefix("hoar_"); StoryFlags.ClearPrefix("power.hoarfrost");
+            Check(found && card && granted && lantern && done && blocked && passes && thawed,
+                "levels (Edda): walking up to Edda grants Hoarfrost on a card, her talk runs from data/dialogue and 'Give it here' puts the lantern in hand; the r4 squeeze is shut while carrying it and open once it is set down; lantern home and the Keeper down thaws her",
+                $"found={found} card={card} granted={granted} lantern={lantern} talk={done} ({edda?.Path}) squeeze={blocked}/{passes} thawed={thawed}", "levels");
+        }
         hoar.QueueFree();
         await Frames(2);
+
+        await OpenScaleTests(origin);
+        await FestivalCourseTests(origin);
+    }
+
+    async Task OpenScaleTests(Vector3 origin)
+    {
+        // ---- 8. Volt, Aqua, Thrum on the same loader
+        string report = ""; bool ok = true;
+        foreach (var name in new[] { "volt", "aqua", "thrum" })
+        {
+            var lv = Blockout.Build(this, name, origin, null, spawnFoes: name == "volt");
+            await Frames(4);
+            var badPads = lv.Data.AllRooms.Where(r => !(FloorY(lv.World(r, new Vector3(r.Radius * 0.55f, 6, -r.Radius * 0.35f))) is { } y && Mathf.Abs(y - (origin.Y + r.At.Y)) < 0.7f)).Select(r => r.Id).ToList();
+            bool pads = badPads.Count == 0;
+            var first = lv.Data.Rooms[0];
+            string entered = "";
+            lv.RoomEntered += id => entered += id + ",";
+            lv.Track(lv.World(first, new Vector3(0, 1, 0)), 0.1f);
+            lv.Track(lv.World(lv.Data.Rooms[1], new Vector3(0, 1, 0)), 0.1f);
+            bool events = entered == $"{first.Id},{lv.Data.Rooms[1].Id}," && lv.Cleared.Contains(first.Id);
+            var (kp, _) = lv.KeeperSpot;
+            bool keeper = FloorY(kp + Vector3.Up * 3f) is { } ky && Mathf.Abs(ky - (origin.Y + lv.Data.Keeper.At.Y)) < 0.7f;
+            bool ground = lv.OpenGround.Size.X >= lv.Data.WorldSize.X - 1f && FloorY(lv.ToGlobal(new Vector3(lv.OpenGround.Position.X + 5f, 6f, lv.OpenGround.Position.Y + 5f))) is { };
+            bool extra = name switch
+            {
+                "volt" => !lv.Doors["v1_arch"].Open && lv.FoesByRoom.Values.Sum(l => l.Count) == lv.Data.AllRooms.Sum(r => r.Foes.Count) && lv.GetTree().GetNodesInGroup("vk_switches").Count == 6,
+                "aqua" => lv.Markers.ContainsKey("tide") && lv.GetTree().GetNodesInGroup("a4_sludge").Count == 6,
+                _ => lv.Doors.Values.Count(d => d.Kind == "door_asks" && !d.Open) == 3,
+            };
+            if (name == "volt") { lv.SetState("v1_pylon.charged"); extra &= lv.Doors["v1_arch"].Open; }
+            report += $"{name}: pads={pads} {string.Join("/", badPads)} events={events} keeper={keeper} ground={ground} extra={extra}; ";
+            ok &= pads && events && keeper && ground && extra;
+            lv.QueueFree();
+            await Frames(2);
+        }
+        Check(ok, "levels (open scale): Volt, Aqua and Thrum build as one pocket world each: open ground at least the file's size, a pad at every site's height and the Keeper's, site events, the charge arch opening on its state, ringed switches, sludge segments, the Aqua tide and Thrum's asking doors",
+            report, "levels");
+
+        // ---- 9. the moon prison
+        {
+            var mp = Blockout.Build(this, "moon_prison", origin, null, spawnFoes: false);
+            await Frames(4);
+            var h2 = mp.Data.RoomById("moon_hall2"); var h3 = mp.Data.RoomById("moon_hall3"); var lr = mp.Data.RoomById("moon_last_room");
+            float? rampMid = FloorY(mp.World(h3, new Vector3(0, 20, 60))), shelf = FloorY(mp.World(h2, new Vector3(0, 20, 59)));
+            bool ramp = rampMid is { } rm && Mathf.Abs(rm - (origin.Y + 16f + 12f)) < 0.8f;
+            bool high = shelf is { } sh && Mathf.Abs(sh - (origin.Y + 16f)) < 0.7f;
+            var seal = mp.Doors["c_door"];
+            bool shut = !seal.Open;
+            StoryFlags.Set("campaign.cassius.dead"); mp.Track(mp.World(lr, new Vector3(0, 1, 5)), 0.1f);
+            bool opens = seal.Open;
+            StoryFlags.ClearPrefix("campaign.cassius");
+            int sockets = mp.GetTree().GetNodesInGroup("stair_socket").Count, places = mp.GetTree().GetNodesInGroup("ending_place").Count;
+            bool window = mp.Markers.ContainsKey("window");
+            bool lastFloor = FloorY(mp.World(lr, new Vector3(30, 5, 50))) is { } lf && Mathf.Abs(lf - (origin.Y + 40f)) < 0.7f;
+            Check(ramp && high && shut && opens && sockets == 7 && places == 5 && window && lastFloor,
+                "levels (moon prison): the halls build with hall 3's rising floor, hall 2's door high on its end wall with a shelf to reach it, the sealed door opening when Cassius is dead, and the window room's floor, window and five ending places (seven sockets on the Stair of Seven)",
+                $"ramp={rampMid} shelf={shelf} door={shut}/{opens} sockets={sockets} places={places} window={window} floor={lastFloor}", "levels");
+            mp.QueueFree();
+            await Frames(2);
+        }
+    }
+
+    async Task FestivalCourseTests(Vector3 origin)
+    {
+        // ---- 10. the Festival escape course
+        StoryFlags.ClearPrefix("fest.");
+        var lv = Blockout.Build(this, "festival", origin, null, spawnFoes: true);
+        await Frames(4);
+        var c = lv.Course;
+        bool built = c != null && c.Beats.Count == 14 && lv.Data.Errors.Count == 0 && lv.Start.DistanceTo(c.W(60f, 10.5f, 0.1f)) < 0.01f;
+        float? flat = FloorY(c.W(60f, 9f, 2f)), roof = FloorY(c.W(-5f, -22f, 3f)), street = FloorY(c.W(70f, 0f, 3f)), alley = FloorY(c.W(95f, -20f, 3f));
+        bool floors = flat is { } fl && Mathf.Abs(fl - origin.Y) < 0.3f && roof is { } ro && Mathf.Abs(ro - (origin.Y + 1.1f)) < 0.2f
+                      && street is { } st && Mathf.Abs(st - origin.Y) < 0.3f && alley is { } al && Mathf.Abs(al - origin.Y) < 0.3f;
+        string order = "", talks = "";
+        c.BeatReached += id => order += id + ",";
+        c.DoorTalk += id => talks += id + ",";
+        c.HoodedPull += id => talks += id + ",";
+        c.ScriptedGrab += id => talks += id + ",";
+        // stand still in the flat for 5 s: the move picture
+        var start = c.Start;
+        for (int i = 0; i < 6; i++) c.Step(start, 1f, false);
+        bool prompt = c.MovePromptShown;
+        // the plaza bell: a rock landing on it rings it, and the guard turns to look
+        var bell = c.Pieces["plaza_bell"];
+        WorldNoise.Emit(GetTree(), bell.GlobalPosition + Vector3.Down * 0.2f, 1f, "rock");
+        bool rang = c.BellRings == 1 && c.GuardLooked && StoryFlags.Has("fest.bell.rung");
+        // walk every beat in file order
+        foreach (var b in c.Beats) c.Step(c.W(b.At.X, b.At.Y, 0.1f), 0.05f, false);
+        bool all = c.Beats.All(b => b.Reached) && order.Split(',', System.StringSplitOptions.RemoveEmptyEntries).Length == 14 && talks.Contains("pro_hooded") && talks.Contains("grab_corner") && c.Pulled;
+        // the lamp row darkens one lamp at a time; the dark side reads dark to the Thralls
+        for (int i = 0; i < 30; i++) c.Step(c.W(150f, -40f, 0.1f), 0.5f, false);
+        bool dark = c.LampsOut == 10 && c.LightAt(c.W(62f, -3.5f, 0.1f)) == 0f && c.LightAt(c.W(42.7f, 4f, 0.1f)) == 1f && c.LightAt(c.W(0f, 5f, 0.1f)) == 1f;
+        // the spare was walked past (the beat walk went on to x > 128 without lifting or taking)
+        bool past = c.Spare == "past" && WorldState.Get("heart.major.01") == "past";
+        // the hidden ways: the cart is a hide spot, the barrel too
+        bool hides = HideSpot.At(c.W(35f, -20f, 0f)) != null && HideSpot.At(c.W(160f, -43f, 0f)) != null;
+        // the Citadel stair top ends the run
+        c.Step(c.W(228f, -75f, 2.2f), 0.05f, false);
+        bool won = c.Done && StoryFlags.Has("fest.escape.done");
+        int foes = c.Foes.Count, lampsOut = c.LampsOut;
+        lv.QueueFree();
+        await Frames(2);
+        // a second run: lifting the frame instead
+        StoryFlags.ClearPrefix("fest.");
+        var lv2 = Blockout.Build(this, "festival", origin, null, spawnFoes: false);
+        await Frames(2);
+        var c2 = lv2.Course;
+        foreach (var b in c2.Beats.TakeWhile(b => b.Data.Id != "spine_street")) c2.Step(c2.W(b.At.X, b.At.Y, 0.1f), 0.05f, false);
+        var nearFrame = c2.Pieces["spare_frame"].GlobalPosition + Vector3.Back * 0.5f;
+        for (int i = 0; i < 5; i++) c2.Step(nearFrame, 0.5f, true);
+        bool lift = c2.Spare == "lift" && StoryFlags.Has("fest.spare.lift");
+        lv2.QueueFree();
+        await Frames(2);
+        StoryFlags.ClearPrefix("fest."); WorldState.Set("heart.major.01", "");
+        Check(built && floors && prompt && rang && all && dark && past && hides && won && lift && foes == 9,
+            "levels (Festival escape): the beat file builds one walkable course (flat, plaza, stall roofs at 1.1 m, lamp row, bell alley, cross street, spine and stair); every beat is reached in order with its talk, pull and grab cues; the move picture shows after 5 s still; a rock rings the bell and the guard looks; the south lamps go out one by one and read dark; the spare is walked past or lifted (2 s hold); the stair top ends the run",
+            $"built={built} floors={flat}/{roof}/{street}/{alley} prompt={prompt} bell={rang} beats={order} cues={talks} dark={dark} ({lampsOut}) spare={past}/{lift} hides={hides} won={won} foes={foes}", "levels");
     }
 }

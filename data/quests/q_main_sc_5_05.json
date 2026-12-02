@@ -10,6 +10,15 @@
   "heard": [],
   "start": [],
   "talk": [
+    "a5c_saiya_window",
+    "a5c_rhen_window",
+    "a5c_kaelin_window",
+    "a5c_lirael_window",
+    "a5c_saiya_after",
+    "a5c_rhen_after",
+    "a5c_kaelin_after",
+    "a5c_lirael_after",
+    "a5c_saiya_ascend_after",
     "a5_moon",
     "a5_stair_dark",
     "a5_stair_climb",
@@ -22,7 +31,14 @@
     "a5_iron_ring",
     "a5_lamp_line",
     "a5_black_seam",
-    "a5_refused"
+    "a5_refused",
+    "a5_echo_missing_trial",
+    "a5_echo_missing_step",
+    "a5_echo_missing_grammar",
+    "a5_echo_ready",
+    "a5_ramiris_default",
+    "a5_unmaking",
+    "a5_final_king"
   ],
   "steps": [
     {

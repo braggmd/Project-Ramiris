@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The top step, Best not ready: Field Grammar is under 100.
+  "id": "a5_echo_missing_grammar",
+  "draft": true,
+  "start": "say",
+  "nodes": [
+    {
+      "id": "say",
+      "who": "The First King",
+      "line": "You can see the words. You can't read the sentence yet.",
+      "next": "where"
+    },
+    {
+      "id": "where",
+      "who": "The First King",
+      "line": "There are pages I hid where only a patient reader would look. One of them is under my own feet.",
+      "next": "end"
+    },
+    {
+      "id": "end",
+      "who": "The First King",
+      "line": "I could read it all once. I still couldn't climb. Read it all, and then do better than me."
+    }
+  ]
+}

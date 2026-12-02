@@ -1,0 +1,528 @@
+{
+ "draft": true,
+ "schemaVersion": 1,
+ "scene": "lab_draw_deepwarren",
+ "labyrinth": "draw",
+ "order": "hidden, optional, never lost (Oriid 12/02)",
+ "about": "Block-out for Draw, the Deep Warren under the Frostshatter Peaks: the burrow mouth, six Walk rooms, the listening chamber (the Last Listener is not a fight), and both sides: the King's Trial (Humility) and the Awakening side (Pride, the First King's own). Metres; closed rooms with the Pyre frame.",
+ "player": {
+  "assumes": "Act 3 or later, with Pyre and Hoarfrost at least. Gets Draw in draw_r1",
+  "noLight": "Draw is the one labyrinth where the player's own powers do not light the way"
+ },
+ "corridor": {
+  "width": 2,
+  "height": 2.2,
+  "length": 8,
+  "note": "Low root-lined tunnels; reset stones are Listener cairns"
+ },
+ "rooms": [
+  {
+   "id": "draw_gate",
+   "name": "The burrow mouth",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "size": {
+    "w": 6,
+    "l": 10,
+    "h": 3
+   },
+   "objects": [
+    {
+     "id": "dg_mouth",
+     "kind": "door_labyrinth",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "opensWhen": "at:draw_gate (any Rabbit Folk route: welcome, escort, watched, sentenced, sneak, smuggler or force; Rabbit_Folk_access_v1)",
+     "note": "A round burrow door the Warrenkin guard. The route in is decided outside (ws.rf.draw_route)"
+    },
+    {
+     "id": "dg_guide",
+     "kind": "npc",
+     "pos": [
+      1.5,
+      0,
+      6
+     ],
+     "who": "Listener guide",
+     "note": "On the warren, escort and sentenced routes she walks in with the player. On sneak, smuggler or force routes nobody does, and room 3 and room 5 play without her (see each room)"
+    }
+   ],
+   "foes": [],
+   "minutes": 1
+  },
+  {
+   "id": "draw_r1",
+   "name": "The Fall",
+   "at": [
+    0,
+    0,
+    10
+   ],
+   "size": {
+    "w": 8,
+    "l": 8,
+    "h": "a shaft 40 deep"
+   },
+   "objects": [
+    {
+     "id": "r1_floor",
+     "kind": "floor_gives",
+     "pos": [
+      0,
+      0,
+      4
+     ],
+     "size": [
+      6,
+      0.3,
+      6
+     ],
+     "note": "Gives way 2 s after the player stands on it. Never a death"
+    },
+    {
+     "id": "r1_shaft",
+     "kind": "gravity_shaft",
+     "pos": [
+      0,
+      -40,
+      4
+     ],
+     "note": "Gravity bends mid-fall toward the east wall. Pulling toward the glowing seam on the east wall (hold cast) lands the player soft on it: power.draw. Missing it lands them in deep moss at the bottom and the seam glows brighter for the retry"
+    },
+    {
+     "id": "r1_seam",
+     "kind": "draw_source_seam",
+     "pos": [
+      4,
+      -20,
+      4
+     ]
+    }
+   ],
+   "foes": [],
+   "minutes": 3
+  },
+  {
+   "id": "draw_r2",
+   "name": "The Crawl",
+   "at": [
+    4,
+    -20,
+    18
+   ],
+   "size": {
+    "w": 1.2,
+    "l": 30,
+    "h": 0.9
+   },
+   "objects": [
+    {
+     "id": "r2_tunnel",
+     "kind": "crawl_tunnel",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "to": [
+      0,
+      0,
+      30
+     ],
+     "note": "Crouch-crawl only, no casting (casting bumps the head and stops the player for 1 s). Warm, close, safe. Humility in the body"
+    },
+    {
+     "id": "r2_marks",
+     "kind": "wall_marks",
+     "pos": [
+      0,
+      0.5,
+      15
+     ],
+     "note": "Small hand marks at crawl height: the first Warren Corps came this way on their knees"
+    }
+   ],
+   "foes": [],
+   "minutes": 2
+  },
+  {
+   "id": "draw_r3",
+   "name": "Asking",
+   "at": [
+    4,
+    -20,
+    50
+   ],
+   "size": {
+    "w": 14,
+    "l": 12,
+    "h": 4
+   },
+   "objects": [
+    {
+     "id": "r3_fork",
+     "kind": "fork",
+     "pos": [
+      0,
+      0,
+      8
+     ],
+     "ways": {
+      "left": "loops back to the room's entry after 90 s of tunnel",
+      "right": "the way on"
+     }
+    },
+    {
+     "id": "r3_guide",
+     "kind": "npc",
+     "pos": [
+      0,
+      0,
+      6
+     ],
+     "who": "Listener (seated)",
+     "talk": "draw_ask",
+     "note": "Ask the way (interact): she points right. Ignore her: the left loop. Without a guide (back-way routes), a seated statue of a Listener points right and nothing says so"
+    }
+   ],
+   "foes": [],
+   "minutes": 2
+  },
+  {
+   "id": "draw_r4",
+   "name": "The Bent Hall",
+   "at": [
+    4,
+    -20,
+    64
+   ],
+   "size": {
+    "w": 12,
+    "l": 12,
+    "h": 12,
+    "shape": "a cube; each face is a floor in turn"
+   },
+   "objects": [
+    {
+     "id": "r4_faces",
+     "kind": "gravity_faces",
+     "pos": [
+      0,
+      6,
+      6
+     ],
+     "order": [
+      "floor",
+      "east",
+      "ceiling",
+      "west",
+      "exit floor"
+     ],
+     "note": "Draw pulls the player to the face they aim at. The exit is on the far face once it is down"
+    },
+    {
+     "id": "r4_stones",
+     "kind": "loose_stones",
+     "pos": [
+      0,
+      0,
+      6
+     ],
+     "count": 6
+    }
+   ],
+   "foes": [
+    {
+     "id": "r4_hunter_1",
+     "body": "thrall_pack",
+     "tier": 1,
+     "pos": [
+      -3,
+      0,
+      8
+     ],
+     "behaviour": "idle",
+     "wake": "on_sight"
+    },
+    {
+     "id": "r4_hunter_2",
+     "body": "thrall_pack",
+     "tier": 1,
+     "pos": [
+      3,
+      0,
+      8
+     ],
+     "behaviour": "idle",
+     "wake": "on_sight"
+    },
+    {
+     "id": "r4_warden",
+     "body": "thrall_warden",
+     "tier": 2,
+     "pos": [
+      0,
+      0,
+      10
+     ],
+     "behaviour": "guard",
+     "ward": "Resonant",
+     "wake": "on_sight"
+    }
+   ],
+   "notes": [
+    "The Shepherd's hunters followed the player in. The only fight in the Warren's Walk. The Warden's fixed Thrum ward (code Resonant): Draw answers it",
+    "A Listener never fights: on routes with a guide she takes cover and calls where the hunters are"
+   ],
+   "minutes": 5
+  },
+  {
+   "id": "draw_r5",
+   "name": "The Dark",
+   "at": [
+    4,
+    -8,
+    78
+   ],
+   "size": {
+    "w": 3,
+    "l": 60,
+    "h": 3,
+    "shape": "a winding tunnel with three side drops"
+   },
+   "objects": [
+    {
+     "id": "r5_dark",
+     "kind": "rule",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "note": "No light: casts light nothing here. A Listener walks ahead; her footfalls are spatial sound. Following them is always enough. Thrum, if held, shows the path as rings"
+    },
+    {
+     "id": "r5_drops",
+     "kind": "side_drop",
+     "pos": [
+      0,
+      0,
+      20
+     ],
+     "also": [
+      [
+       0,
+       0,
+       35
+      ],
+      [
+       0,
+       0,
+       50
+      ]
+     ],
+     "note": "Each drop is 3 m into soft spoil and a ladder back up. Never a death"
+    },
+    {
+     "id": "r5_noguide",
+     "kind": "rule",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "note": "Without a guide (back-way routes): water drips mark the safe path in sound instead. Slower, never impossible"
+    }
+   ],
+   "foes": [],
+   "minutes": 4
+  },
+  {
+   "id": "draw_r6",
+   "name": "The Weight",
+   "at": [
+    4,
+    -8,
+    140
+   ],
+   "size": {
+    "w": 16,
+    "l": 16,
+    "h": 14
+   },
+   "objects": [
+    {
+     "id": "r6_small",
+     "kind": "liftable_stones",
+     "pos": [
+      0,
+      0,
+      6
+     ],
+     "count": 8,
+     "note": "Draw lifts these alone to build a stair halfway up"
+    },
+    {
+     "id": "r6_big",
+     "kind": "great_stone",
+     "pos": [
+      0,
+      0,
+      10
+     ],
+     "size": [
+      3,
+      3,
+      3
+     ],
+     "needs": "two pullers",
+     "note": "The top step. The player and the Listener pull it together (both hold cast on it). In co-op the second player counts. Without a guide, the room's echo of a Listener (a pale figure) pulls with the player: you were never doing it alone"
+    },
+    {
+     "id": "r6_exit",
+     "kind": "door",
+     "pos": [
+      0,
+      12,
+      14
+     ]
+    }
+   ],
+   "foes": [],
+   "minutes": 4
+  }
+ ],
+ "keeper": {
+  "id": "draw_keeper",
+  "name": "The listening chamber",
+  "at": [
+   4,
+   4,
+   160
+  ],
+  "size": {
+   "radius": 10,
+   "h": 6
+  },
+  "boss": "keeper_last_listener",
+  "bossData": "data/bosses/keeper_last_listener.json",
+  "fight": false,
+  "objects": [
+   {
+    "id": "k_seat",
+    "kind": "npc_seat",
+    "pos": [
+     0,
+     0,
+     6
+    ],
+    "who": "The Last Listener",
+    "talk": "draw_keeper_story",
+    "note": "Sit and listen to her story to the end. It can be read at the player's pace or summarised; skipping is not allowed, the summary counts"
+   },
+   {
+    "id": "k_echo",
+    "kind": "echo_scene",
+    "pos": [
+     0,
+     0,
+     9
+    ],
+    "note": "draw_echo: the First King kneels to the first hundred volunteers of the Warren Corps and asks their forgiveness. The Listener names it"
+   },
+   {
+    "id": "k_page",
+    "kind": "grammar_page",
+    "pos": [
+     -6,
+     0,
+     4
+    ],
+    "flag": "campaign.grammar.8",
+    "note": "Field Grammar page .8 (ascension.json: Draw labyrinth), on the Corps' roll board"
+   }
+  ],
+  "rewards": [
+   "power.draw tier 1",
+   "item.warren_charter_half_2",
+   "labyrinth.draw.keeper"
+  ],
+  "minutes": 6
+ },
+ "sides": {
+  "trial": {
+   "id": "draw_trial",
+   "side": "virtue: Humility",
+   "flag": "labyrinth.draw.trial",
+   "grammar": "campaign.grammar.6",
+   "opens": "After the Keeper, any act from 3 on; on a run that carried Draw, from the first visit",
+   "where": "The Walk again (draw_r2 to draw_r6) with no light at all",
+   "rule": "Follow the Listener the whole way, by sound. Lantern finish: never leave her footfalls. Iron finish: walk it alone with Thrum to see, under 8 minutes",
+   "beast": {
+    "id": "trial_warden_king",
+    "body": "thrall_warden",
+    "tier": 3,
+    "ward": "adapting (reformMax 3)",
+    "where": "draw_r6",
+    "note": "The strung Warden-king the Shepherd sent down after the player. Fought in the dark: the Listener calls its moves"
+   },
+   "pass": "kt_draw_passed plays; sets labyrinth.draw.trial and campaign.grammar.6"
+  },
+  "awakening": {
+   "id": "draw_pride",
+   "side": "anti-virtue: Pride, the First King's own (Oriid card 16:25)",
+   "flag": "labyrinth.draw.own_step",
+   "opens": "With labyrinth.draw.keeper; on a run that carried Draw, from the first visit",
+   "where": "The Throne Well, below the listening chamber: a round shaft 12 m across and 60 deep. At the top, the First King's empty throne, carved for a man who meant to be the last King",
+   "rule": "Draw can pull the player straight up to the throne in one pull. Sitting on it plays the First King's own failure (his Echo, alone, writing that he is the last King anyone will need) and drops the player back to the well floor. The step is to pull the throne down instead: Draw on its base for 6 s while it resists, until it falls into the well and breaks into a stair of stones the player climbs out by",
+   "objects": [
+    {
+     "id": "p_throne",
+     "kind": "throne",
+     "pos": [
+      0,
+      60,
+      0
+     ],
+     "note": "Sit: fail and replay. Pull down: the step"
+    },
+    {
+     "id": "p_stair",
+     "kind": "rubble_stair",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "to": [
+      0,
+      60,
+      6
+     ],
+     "note": "Forms from the broken throne"
+    }
+   ],
+   "beast": null,
+   "pass": "sets labyrinth.draw.own_step; a line from the Last Listener: 'He tried for seven hundred years to do that. Thank you.'"
+  }
+ },
+ "minutesFirstRun": 27,
+ "flags": [
+  "power.draw",
+  "labyrinth.draw.walk",
+  "labyrinth.draw.echo",
+  "labyrinth.draw.keeper",
+  "labyrinth.draw.cleared",
+  "labyrinth.draw.trial",
+  "labyrinth.draw.own_step",
+  "campaign.grammar.6",
+  "campaign.grammar.8"
+ ],
+ "art": "Warm dark, roots, pale Listener cairns, no sky. The Throne Well is the one cold white space: the First King's stone."
+}

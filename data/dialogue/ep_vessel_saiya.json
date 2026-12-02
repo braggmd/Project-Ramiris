@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The Parting or The Watch: the vessel (saiya) learning to live without their Remiris. The quietest Epilogue scene (Endings v1).
+  "id": "ep_vessel_saiya",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Saiya",
+      "line": "I've got no power left to sell. It's a terrible business model.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Saiya",
+      "line": "The monastery wants me to teach. I told them I'd think about it. I've been thinking about it for a month, every day, on purpose."
+    }
+  ]
+}

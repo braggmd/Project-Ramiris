@@ -28,9 +28,20 @@ public static class HeartBands
     /// <summary>Share of (weighted) good among good + evil picks. Thresholds match data/home/property.json heartLevels.</summary>
     public static double AbsoluteGood = 0.75, Good = 0.55, Evil = 0.45, AbsoluteEvil = 0.25;
 
-    public sealed class Choice { public string Id, Source, Text; public int Act; public Dictionary<string, string> Options = new(); }
+    public sealed class Choice
+    {
+        public string Id, Source, Text; public int Act; public Dictionary<string, string> Options = new();
+        /// <summary>The power whose virtue this stand tests (heart.json "pair"), "none" for a deliberate null (the Vow, the moon), or "" if the row has no field yet.</summary>
+        public string Pair = "";
+        /// <summary>A main-story stand that counts for the ending gate (heart.json "main"). Rows without the field count.</summary>
+        public bool Main = true;
+        /// <summary>The earlier choice this one can betray (heart.json "turnedFrom"), or "".</summary>
+        public string TurnedFrom = "";
+    }
 
     public static List<Choice> Choices { get; private set; } = new();
+    /// <summary>Ending-gate weights from heart.json endingGate ([Oriid Direct - 16:35 - 12/02/2026]: +1 and -2).</summary>
+    public static int GateGood = 1, GateEvil = -2;
     public static Dictionary<int, double> ActWeight { get; private set; } = new();
     static bool _loaded, _hooked, _busy;
 
@@ -59,14 +70,27 @@ public static class HeartBands
                     Source = o.ContainsKey("source") ? o["source"].AsString() : "",
                     Text = o.ContainsKey("choice") ? o["choice"].AsString() : "",
                 };
+                if (o.ContainsKey("pair")) c.Pair = o["pair"].VariantType == Variant.Type.Nil ? "none" : o["pair"].AsString();   // null = deliberately no pair
+                if (o.ContainsKey("main")) c.Main = o["main"].AsBool();
+                if (o.ContainsKey("turnedFrom")) c.TurnedFrom = o["turnedFrom"].AsString();
                 if (o.ContainsKey("options")) foreach (var kv in o["options"].AsGodotDictionary()) c.Options[kv.Key.AsString()] = kv.Value.AsString();
                 if (string.IsNullOrEmpty(c.Id)) { errs.Add($"{DataPath}: a choice has no id"); continue; }
                 if (!seen.Add(c.Id)) errs.Add($"{DataPath}: choice {c.Id} is listed twice");
                 foreach (var road in c.Options.Keys) if (road is not ("good" or "evil" or "neither")) errs.Add($"{DataPath}: {c.Id} has road '{road}' (good, evil or neither)");
                 if (c.Options.Count == 0) errs.Add($"{DataPath}: {c.Id} has no options");
                 if (!ActWeight.ContainsKey(c.Act)) errs.Add($"{DataPath}: {c.Id} is in act {c.Act}, which has no weight");
+                if (c.Pair is not ("" or "none") && Array.IndexOf(Virtues.Powers, c.Pair) < 0) errs.Add($"{DataPath}: {c.Id} has pair '{c.Pair}', not one of the seven powers");
                 Choices.Add(c);
             }
+        foreach (var c in Choices)
+            if (c.TurnedFrom != "" && !Choices.Any(x => x.Id == c.TurnedFrom)) errs.Add($"{DataPath}: {c.Id} is turnedFrom {c.TurnedFrom}, which is not a choice");
+        GateGood = 1; GateEvil = -2;
+        if (d.ContainsKey("endingGate") && d["endingGate"].AsGodotDictionary() is var g && g.ContainsKey("weights"))
+        {
+            var w = g["weights"].AsGodotDictionary();
+            if (w.ContainsKey("good")) GateGood = w["good"].AsInt32();
+            if (w.ContainsKey("evil")) GateEvil = w["evil"].AsInt32();
+        }
         return errs;
     }
 

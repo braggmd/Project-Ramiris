@@ -1,0 +1,161 @@
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Text.RegularExpressions;
+using Godot;
+using Remiris.Core;
+using Remiris.Player;
+
+namespace Remiris.Levels;
+
+/// <summary>v9.0 M5 (OPTION): a room's Echo, the pale figures of the King who walked it before. One per room that has an
+/// "echo" in its block-out. It waits for the file's "after" ("on entry", or "first cast or 60 s": the player's first
+/// cast in the room, or that many seconds after entering), then walks the echo path at walking pace, shows the beat as
+/// a subtitle line, and fades out at the end. A room's echo with no path (fork rooms, open sites) walks a short line
+/// across the room. Two figures when the beat names two ("the two", "they"). "sets" is set as a story flag when it ends;
+/// every room's echo seen sets labyrinth.&lt;name&gt;.echo.seen. The cutscene the beat names (lab_hoar_echo) is the game
+/// thread's: Started carries the room for it.</summary>
+public partial class EchoWalker : Node3D
+{
+    public Blockout Level;
+    public BlockoutData.Room Room;
+    public enum State { Waiting, Walking, Done }
+    public State Now { get; private set; } = State.Waiting;
+    public float Delay { get; private set; } = -1f;   // seconds after entry (or -1: on entry)
+    public bool WaitsForCast { get; private set; }
+    public readonly List<Vector3> Path = new();
+    public readonly List<Node3D> Figures = new();
+    public static event System.Action<EchoWalker> Started, Ended;
+    float _t, _walked, _length, _fade = 1f;
+    bool _entered, _cast;
+
+    static readonly StandardMaterial3D Glow = new()
+    {
+        AlbedoColor = new Color(0.9f, 0.95f, 1f, 0.45f),
+        Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+        ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+        EmissionEnabled = true,
+        Emission = new Color("#DDEBFF"),
+        EmissionEnergyMultiplier = 1.2f,
+    };
+
+    public static List<EchoWalker> AttachAll(Blockout b)
+    {
+        var list = new List<EchoWalker>();
+        foreach (var r in b.Data.AllRooms.Where(r => r.HasEcho && (r.Echo.Count >= 2 || r.EchoBeat != "")))
+        {
+            var e = new EchoWalker { Name = "Echo_" + r.Id, Level = b, Room = r };
+            e.Setup();
+            b.AddChild(e);
+            list.Add(e);
+        }
+        return list;
+    }
+
+    void Setup()
+    {
+        var after = Room.EchoAfter.ToLowerInvariant();
+        var m = Regex.Match(after, @"(\d+(\.\d+)?)\s*s");
+        if (m.Success) Delay = float.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture);
+        WaitsForCast = after.Contains("cast");
+        var pts = Room.Echo.Count >= 2 ? Room.Echo.ToList()
+            : Room.Open ? new List<Vector3> { new(-2f, 0, -Room.Radius * 0.6f), new(0, 0, 0), new(2f, 0, Room.Radius * 0.6f) }
+            : new List<Vector3> { new(0, 0, 1.5f), new(0, 0, Mathf.Min(Room.L - 1.5f, 12f)) };
+        Path.AddRange(pts.Select(p => Blockout.Local(Room, p) + Vector3.Up * 0.05f));
+        for (int i = 1; i < Path.Count; i++) _length += Path[i].DistanceTo(Path[i - 1]);
+        bool two = Regex.IsMatch(Room.EchoBeat, @"\b(the two|they|two figures|she|both)\b", RegexOptions.IgnoreCase);
+        for (int i = 0; i < (two ? 2 : 1); i++)
+        {
+            var f = new Node3D { Name = "Figure" + i, Visible = false };
+            var body = new MeshInstance3D { Mesh = new CapsuleMesh { Radius = 0.28f, Height = 1.8f }, MaterialOverride = Glow };
+            f.AddChild(body);
+            body.Position = Vector3.Up * 0.9f;
+            AddChild(f);
+            Figures.Add(f);
+        }
+    }
+
+    public override void _Ready()
+    {
+        Level.RoomEntered += OnEntered;
+        var caster = Level.Player != null && IsInstanceValid(Level.Player) ? Level.Player.FindChildren("*", "", true, false).OfType<Remiris.Field.PolarityCaster>().FirstOrDefault() : null;
+        if (caster != null) caster.OnCast += (_, _, _, _, _) => { if (Level.CurrentRoom == Room.Id) Cast(); };
+    }
+
+    public override void _ExitTree() { if (Level != null) Level.RoomEntered -= OnEntered; }
+
+    void OnEntered(string room) { if (room == Room.Id) _entered = true; }
+
+    /// <summary>The player cast in this room (the caster hook calls it; tests can too).</summary>
+    public void Cast() => _cast = true;
+
+    /// <summary>Start walking now, whatever the trigger.</summary>
+    public void Begin()
+    {
+        if (Now != State.Waiting) return;
+        Now = State.Walking;
+        _walked = 0f; _fade = 1f;
+        foreach (var f in Figures) f.Visible = true;
+        Place();
+        if (Room.EchoBeat != "") Level.Player?.Post("Echo: " + Room.EchoBeat);
+        Started?.Invoke(this);
+    }
+
+    public override void _PhysicsProcess(double delta) => Step((float)delta);
+
+    public void Step(float d)
+    {
+        switch (Now)
+        {
+            case State.Waiting:
+                if (!_entered) return;
+                _t += d;
+                bool go = WaitsForCast ? _cast || (Delay >= 0f && _t >= Delay) : _t >= Mathf.Max(0f, Delay) + LevelTuning.EchoOnEntryDelay;
+                if (go) Begin();
+                break;
+            case State.Walking:
+                _walked += LevelTuning.EchoWalkSpeed * d;
+                Place();
+                if (_walked >= _length)
+                {
+                    _fade -= d / LevelTuning.EchoFadeSeconds;
+                    foreach (var f in Figures) f.Scale = Vector3.One * Mathf.Max(0.05f, _fade);
+                    if (_fade <= 0f) Finish();
+                }
+                break;
+        }
+    }
+
+    void Finish()
+    {
+        Now = State.Done;
+        foreach (var f in Figures) f.Visible = false;
+        if (Room.EchoSets != "") StoryFlags.Set(Room.EchoSets);
+        if (Level.Echoes.All(e => e.Now == State.Done) && Level.Data.Labyrinth != "") StoryFlags.Set($"labyrinth.{Level.Data.Labyrinth}.echo.seen");
+        Ended?.Invoke(this);
+    }
+
+    /// <summary>Figures along the path, the second one a step behind and to the side.</summary>
+    void Place()
+    {
+        for (int i = 0; i < Figures.Count; i++)
+        {
+            var (at, dir) = Along(Mathf.Max(0f, _walked - i * 1.2f));
+            var side = dir.Cross(Vector3.Up) * (i == 0 ? 0f : 0.9f);
+            Figures[i].Position = at + side;
+            if (dir.LengthSquared() > 0.01f) Figures[i].Rotation = new Vector3(0, Mathf.Atan2(dir.X, dir.Z), 0);
+        }
+    }
+
+    (Vector3 at, Vector3 dir) Along(float dist)
+    {
+        for (int i = 1; i < Path.Count; i++)
+        {
+            float seg = Path[i].DistanceTo(Path[i - 1]);
+            if (dist <= seg || i == Path.Count - 1)
+                return (Path[i - 1].Lerp(Path[i], seg < 0.01f ? 1f : Mathf.Min(1f, dist / seg)), ((Path[i] - Path[i - 1]) with { Y = 0 }).Normalized());
+            dist -= seg;
+        }
+        return (Path[0], Vector3.Back);
+    }
+}

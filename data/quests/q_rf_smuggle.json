@@ -11,7 +11,7 @@
   ],
   "where": "frostshatter_peaks",
   "heard": [
-    "ws.rf.warren=refused"
+    "ws.rf_state=refused"
   ],
   "start": [],
   "talk": [

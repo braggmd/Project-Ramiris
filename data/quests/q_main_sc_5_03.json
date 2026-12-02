@@ -10,6 +10,10 @@
   "heard": [],
   "start": [],
   "talk": [
+    "a5c_saiya_eve",
+    "a5c_rhen_eve",
+    "a5c_kaelin_eve",
+    "a5c_lirael_eve",
     "a5_accounts"
   ],
   "steps": [
@@ -17,6 +21,10 @@
       "id": "scene",
       "goal": "Leaders left, Trials percent, Grammar percent are read back",
       "done": [
+        "scene:a5c_saiya_eve",
+        "scene:a5c_rhen_eve",
+        "scene:a5c_kaelin_eve",
+        "scene:a5c_lirael_eve",
         "scene:a5_accounts"
       ]
     }

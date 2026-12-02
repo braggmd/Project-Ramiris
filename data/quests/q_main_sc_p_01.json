@@ -12,7 +12,8 @@
   "talk": [
     "pro_origin_family",
     "pro_origin_orphan",
-    "pro_origin_escaped"
+    "pro_origin_escaped",
+    "ng_wake"
   ],
   "steps": [
     {

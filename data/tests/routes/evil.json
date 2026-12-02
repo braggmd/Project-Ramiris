@@ -86,6 +86,12 @@
   "a4_wade_door": {
    "after": "kill"
   },
+  "a5c_kaelin_eve": {
+   "ask": "all"
+  },
+  "a5c_saiya_eve": {
+   "ask": "yes"
+  },
   "a5_tomb_rite": {
    "rite": "take"
   },
@@ -264,7 +270,8 @@
    "labyrinth.hoarfrost.trial"
   ],
   "values": {
-   "ws.ending": "iron_seal"
+   "ws.ending": "iron_seal",
+   "ending.cycle": "iron_seal"
   },
   "not": [
    "labyrinth.draw.cleared"

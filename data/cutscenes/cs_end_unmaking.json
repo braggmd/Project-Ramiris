@@ -1,0 +1,82 @@
+{
+  // [DRAFT - Claude] sc_5_05. Everyone dies; the Celestial wins. The next regression starts at ng_wake.
+  "id": "cs_end_unmaking",
+  "title": "The Unmaking",
+  "draft": true,
+  "anchor": "player",
+  "actors": [
+    {
+      "id": "player",
+      "kind": "human",
+      "height": 1.78,
+      "shirt": "#5A4632",
+      "pants": "#2E2A26",
+      "hair": "#4A3020",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0
+    }
+  ],
+  "shots": [
+    {
+      "seconds": 4,
+      "fov": 60,
+      "from": [
+        0,
+        1.6,
+        -6
+      ],
+      "look": [
+        0,
+        12,
+        72
+      ],
+      "line": "Behind the light, it stops playing."
+    },
+    {
+      "seconds": 6,
+      "fov": 80,
+      "from": [
+        0,
+        3,
+        -12
+      ],
+      "look": [
+        0,
+        30,
+        100
+      ],
+      "line": "Through the window the green goes black from the edge in."
+    },
+    {
+      "seconds": 5,
+      "fov": 90,
+      "from": [
+        0,
+        10,
+        -30
+      ],
+      "look": [
+        0,
+        10,
+        40
+      ],
+      "line": "The room creases like a page. The window folds over the stair."
+    },
+    {
+      "seconds": 4,
+      "fov": 40,
+      "from": [
+        0,
+        1.6,
+        -3
+      ],
+      "look_actor": "player",
+      "line": "You fold last.",
+      "sound": "story_card"
+    }
+  ]
+}

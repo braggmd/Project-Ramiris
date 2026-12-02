@@ -51,10 +51,34 @@ public sealed class BlockoutData
         public string EchoBeat = "";
         public bool Round => Radius > 0f || Shape.StartsWith("round");
         public bool Shaft => Shape.Contains("vertical");
-        public float Length => Round ? Radius * 2f : L;
+        public float Length => Open ? Radius * 2f : Round ? Radius * 2f : L;
+        /// <summary>Open-scale site (Volt, Aqua, Thrum): "centre" + "radius" in one pocket world, no walls or corridors.
+        /// At is the centre and everything inside is local to it.</summary>
+        public bool Open;
+        /// <summary>The Echo: when it shows ("on entry", "first cast or 60 s"...) and the flag it sets when watched.</summary>
+        public string EchoAfter = "", EchoSets = "";
+        public bool HasEcho;
+        /// <summary>moon_prison's last room: the window in the far wall as (w, h, bottom y), or zero.</summary>
+        public Vector3 Window;
+    }
+
+    /// <summary>One beat of a beat-script block-out (the Festival escape): where it happens in words, what it teaches,
+    /// and its pieces. Placement on the ground is the course builder's (FestivalCourse).</summary>
+    public sealed class Beat
+    {
+        public string Id = "", Clock = "", Scene = "", Where = "", Teaches = "", Status = "", Alt = "";
+        public readonly List<Obj> Pieces = new();
     }
 
     public string Name = "", Scene = "", Labyrinth = "", About = "";
+    /// <summary>Beat-script files (festival_blockout.json): the beats in order, the frame in words, the child's body.</summary>
+    public readonly List<Beat> Beats = new();
+    public string Frame = "", ChildBody = "", FoeBudget = "";
+    /// <summary>Open-scale files: the pocket world's size (x, z metres), sky, ground, landmark, tide (Aqua) in words.</summary>
+    public Vector2 WorldSize;
+    public string Sky = "", Ground = "", Landmark = "", Tide = "";
+    public bool OpenScale => Rooms.Any(r => r.Open);
+    public bool BeatScript => Beats.Count > 0;
     public float CorridorW = 3f, CorridorH = 4f, CorridorL = 6f;
     public readonly List<Room> Rooms = new();
     public Room Keeper;
@@ -117,19 +141,67 @@ public sealed class BlockoutData
             if (Has(r, "corridor", out var c)) { d.CorridorW = F(c, "width", 3f); d.CorridorH = F(c, "height", 4f); d.CorridorL = F(c, "length", 6f); }
             if (Has(r, "rooms", out var rooms) && rooms.ValueKind == JsonValueKind.Array)
                 foreach (var x in rooms.EnumerateArray()) d.Rooms.Add(ReadRoom(x, d.Errors));
-            else d.Errors.Add($"{name}: no \"rooms\" list (not a room block-out)");
+            // open-scale labyrinths: "sites" in a "world"
+            if (Has(r, "sites", out var sites) && sites.ValueKind == JsonValueKind.Array)
+                foreach (var x in sites.EnumerateArray()) d.Rooms.Add(ReadRoom(x, d.Errors));
+            if (Has(r, "world", out var w) && w.ValueKind == JsonValueKind.Object)
+            {
+                if (Has(w, "size", out var ws) && V(ws) is Vector3 wv) d.WorldSize = new Vector2(wv.X, wv.Z);
+                d.Sky = S(w, "sky"); d.Ground = S(w, "ground"); d.Landmark = S(w, "landmark"); d.Tide = S(w, "tide");
+            }
+            // the moon prison: Cassius's landing and the last room follow the halls, in that order
+            foreach (var extra in new[] { "cassius", "lastRoom" })
+                if (Has(r, extra, out var ex) && ex.ValueKind == JsonValueKind.Object) d.Rooms.Add(ReadRoom(ex, d.Errors));
+            // beat scripts (the Festival escape)
+            if (Has(r, "beats", out var beats) && beats.ValueKind == JsonValueKind.Array)
+            {
+                d.Frame = S(r, "frame"); d.ChildBody = S(r, "childBody"); d.FoeBudget = S(r, "foeBudget");
+                foreach (var b in beats.EnumerateArray())
+                {
+                    var beat = new Beat { Id = S(b, "id"), Clock = S(b, "clock"), Scene = S(b, "scene"), Where = S(b, "where"), Teaches = S(b, "teaches"), Status = S(b, "status"), Alt = S(b, "alt") };
+                    if (Has(b, "pieces", out var pcs) && pcs.ValueKind == JsonValueKind.Array)
+                        foreach (var pc in pcs.EnumerateArray()) beat.Pieces.Add(ReadObj(pc));
+                    if (beat.Id == "") d.Errors.Add($"{name}: a beat without an id");
+                    d.Beats.Add(beat);
+                }
+            }
+            if (d.Rooms.Count == 0 && d.Beats.Count == 0) d.Errors.Add($"{name}: no \"rooms\", \"sites\" or \"beats\" list (not a block-out)");
             if (Has(r, "keeper", out var k) && k.ValueKind == JsonValueKind.Object) { d.Keeper = ReadRoom(k, d.Errors); d.Keeper.IsKeeper = true; }
             if (Has(r, "player", out var pl) && Has(pl, "ice", out var ice)) d.Ice = (F(ice, "bridgeLength", 4f), F(ice, "bridgeSeconds", 5f));
             if (Has(r, "flags", out var fl) && fl.ValueKind == JsonValueKind.Array)
                 d.Flags.AddRange(fl.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.String).Select(x => x.GetString()));
         }
         var ids = new HashSet<string>();
+        foreach (var b in d.Beats) if (!ids.Add(b.Id)) d.Errors.Add($"{name}: beat \"{b.Id}\" twice");
         foreach (var room in d.AllRooms)
         {
             if (!ids.Add(room.Id)) d.Errors.Add($"{name}: room \"{room.Id}\" twice");
             foreach (var o in room.Objects) if (o.Id != "" && !ids.Add(o.Id)) d.Errors.Add($"{name}: object \"{o.Id}\" twice");
         }
         return d;
+    }
+
+    static Obj ReadObj(JsonElement o)
+    {
+        var ob = new Obj { Id = S(o, "id"), Kind = S(o, "kind"), Pos = Vec(o, "pos") };
+        if (o.ValueKind != JsonValueKind.Object) return ob;
+        foreach (var p in o.EnumerateObject())
+        {
+            if (p.Name is "id" or "kind" or "pos") continue;
+            if (p.Value.ValueKind == JsonValueKind.Array)
+            {
+                var one = V(p.Value);
+                if (one != null) ob.Points[p.Name] = new() { one.Value };
+                else
+                {
+                    var many = p.Value.EnumerateArray().Select(V).Where(v => v != null).Select(v => v.Value).ToList();
+                    if (many.Count > 0) ob.Points[p.Name] = many;
+                    else ob.Raw[p.Name] = string.Join(",", p.Value.EnumerateArray().Select(v => v.ToString()));
+                }
+            }
+            else ob.Raw[p.Name] = p.Value.ValueKind == JsonValueKind.String ? p.Value.GetString() : p.Value.ToString();
+        }
+        return ob;
     }
 
     static Room ReadRoom(JsonElement x, List<string> errors)
@@ -141,7 +213,7 @@ public sealed class BlockoutData
             Hint = S(x, "hint"),
             Boss = S(x, "boss"),
             BossData = S(x, "bossData"),
-            At = Vec(x, "at"),
+            At = Has(x, "centre", out _) ? Vec(x, "centre") : Vec(x, "at"),
             Minutes = F(x, "minutes", 0f),
             VirtueRoom = Has(x, "virtueRoom", out var vr) && vr.ValueKind == JsonValueKind.True,
         };
@@ -152,26 +224,16 @@ public sealed class BlockoutData
             if (room.Radius > 0f) { room.W = room.L = room.Radius * 2f; }
             else if (room.Shape.StartsWith("round")) room.Radius = F(sz, "shape", room.W * 0.5f);
         }
+        if (Has(x, "window", out var win) && win.ValueKind == JsonValueKind.Object)
+            room.Window = new Vector3(F(win, "w", 40f), F(win, "h", 30f), F(win, "bottom_y", 4f));
+        if (Has(x, "centre", out _) && Has(x, "radius", out _))
+        {
+            room.Open = true; room.Radius = F(x, "radius", 15f); room.W = room.L = room.Radius * 2f; room.H = 0f;
+        }
         if (Has(x, "objects", out var objs) && objs.ValueKind == JsonValueKind.Array)
             foreach (var o in objs.EnumerateArray())
             {
-                var ob = new Obj { Id = S(o, "id"), Kind = S(o, "kind"), Pos = Vec(o, "pos") };
-                foreach (var p in o.EnumerateObject())
-                {
-                    if (p.Name is "id" or "kind" or "pos") continue;
-                    if (p.Value.ValueKind == JsonValueKind.Array)
-                    {
-                        var one = V(p.Value);
-                        if (one != null) ob.Points[p.Name] = new() { one.Value };
-                        else
-                        {
-                            var many = p.Value.EnumerateArray().Select(V).Where(v => v != null).Select(v => v.Value).ToList();
-                            if (many.Count > 0) ob.Points[p.Name] = many;
-                            else ob.Raw[p.Name] = string.Join(",", p.Value.EnumerateArray().Select(v => v.ToString()));
-                        }
-                    }
-                    else ob.Raw[p.Name] = p.Value.ValueKind == JsonValueKind.String ? p.Value.GetString() : p.Value.ToString();
-                }
+                var ob = ReadObj(o);
                 if (ob.Kind == "") errors.Add($"{room.Id}: an object without a kind ({ob.Id})");
                 room.Objects.Add(ob);
             }
@@ -191,7 +253,8 @@ public sealed class BlockoutData
         {
             if (Has(echo, "path", out var path) && path.ValueKind == JsonValueKind.Array)
                 room.Echo.AddRange(path.EnumerateArray().Select(V).Where(v => v != null).Select(v => v.Value));
-            room.EchoBeat = S(echo, "beat");
+            room.EchoBeat = S(echo, "beat"); room.EchoAfter = S(echo, "after"); room.EchoSets = S(echo, "sets");
+            room.HasEcho = !(Has(echo, "appears", out var ap) && ap.ValueKind == JsonValueKind.False);
         }
         if (room.Id == "") errors.Add("a room without an id");
         return room;

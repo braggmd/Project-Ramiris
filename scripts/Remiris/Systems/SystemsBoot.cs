@@ -9,6 +9,7 @@ public partial class SystemsBoot : Node
     public override void _Ready()
     {
         HeartBands.Hook();
+        Virtues.Hook();
         Shelter.AutoBuild();
     }
 }

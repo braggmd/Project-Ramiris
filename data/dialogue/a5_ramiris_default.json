@@ -1,0 +1,37 @@
+{
+  // [DRAFT - Claude] The stalemate in the stopped world. Ramiris steps in [Oriid Direct - 16:23 - 12/02/2026] as a body of light shaped like the player's female romance [Oriid Direct - 16:43 - 12/02/2026]. This file plays on ws.ramiris.shape=default (no female romance: a slightly larger human in a light body, medium build). Her only line in the game is the same in every shape.
+  "id": "a5_ramiris_default",
+  "draft": true,
+  "start": "still",
+  "nodes": [
+    {
+      "id": "still",
+      "who": "The stopped world",
+      "line": "Your strength runs out, and so does its. Neither of you can finish. It knows it is ahead. It always was.",
+      "next": "turn"
+    },
+    {
+      "id": "turn",
+      "who": "The stopped world",
+      "line": "Then every light you were ever healed by turns at once. Every lamp in the Ring. Every band of green at the edge of the world.",
+      "next": "form"
+    },
+    {
+      "id": "form",
+      "who": "The stopped world",
+      "line": "The light gathers into someone standing beside you. A woman made of light, a head taller than you and broad in the shoulder, plain-faced and patient. She looks like nobody, and like somebody you'd trust to hold a door.",
+      "next": "touch"
+    },
+    {
+      "id": "touch",
+      "who": "The stopped world",
+      "line": "She sets a hand on your shoulder. It's warm. It's the first warm thing up here.",
+      "next": "her"
+    },
+    {
+      "id": "her",
+      "who": "Ramiris",
+      "line": "You were never alone up here. You only had to come far enough for me to reach you."
+    }
+  ]
+}

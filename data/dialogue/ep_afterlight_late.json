@@ -1,0 +1,39 @@
+{
+  // [DRAFT - Claude] Redemption's Afterlight: the lamps relight slowly, district by district, over the post-game.
+  "id": "ep_afterlight_late",
+  "draft": true,
+  "start": "lamps",
+  "nodes": [
+    {
+      "id": "lamps",
+      "who": "The lamp-tender",
+      "line": "Half the Ring is still dark. She's lighting them one street at a time.",
+      "next": "ask"
+    },
+    {
+      "id": "ask",
+      "who": "The lamp-tender",
+      "line": "She looks at your empty hands a long time, then holds out the taper.",
+      "options": [
+        {
+          "text": "Take it.",
+          "goto": "take"
+        },
+        {
+          "text": "I don't deserve it.",
+          "goto": "no"
+        }
+      ]
+    },
+    {
+      "id": "take",
+      "who": "The lamp-tender",
+      "line": "Steady hands. Go on. Just the one. Then come back tomorrow."
+    },
+    {
+      "id": "no",
+      "who": "The lamp-tender",
+      "line": "Nobody asked if you deserved it. I asked if you'd help."
+    }
+  ]
+}

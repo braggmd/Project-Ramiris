@@ -1,0 +1,77 @@
+{
+  // [DRAFT - Claude] sc_5_05. The player as vessel: no powers after. Keeps the sword.
+  "id": "cs_end_watch",
+  "title": "The Watch",
+  "draft": true,
+  "anchor": "player",
+  "actors": [
+    {
+      "id": "player",
+      "kind": "human",
+      "height": 1.78,
+      "shirt": "#5A4632",
+      "pants": "#2E2A26",
+      "hair": "#4A3020",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0
+    }
+  ],
+  "shots": [
+    {
+      "seconds": 5,
+      "fov": 35,
+      "from": [
+        0.8,
+        1.2,
+        -1
+      ],
+      "look": [
+        0,
+        1,
+        0.6
+      ],
+      "line": "Your hands on the stone. The light goes out of them one colour at a time."
+    },
+    {
+      "seconds": 4,
+      "fov": 55,
+      "from": [
+        0,
+        2,
+        -6
+      ],
+      "look_actor": "player",
+      "line": "The last one leaves. The stone is warm under your palms, the way it was warm under his."
+    },
+    {
+      "seconds": 6,
+      "fov": 80,
+      "from": [
+        0,
+        3,
+        -12
+      ],
+      "look": [
+        0,
+        30,
+        60
+      ],
+      "line": "Through the window, a fine white line closes across the sky of the planet."
+    },
+    {
+      "seconds": 5,
+      "fov": 60,
+      "from": [
+        0,
+        1.6,
+        -4
+      ],
+      "look_actor": "player",
+      "line": "You take your hands off the stone. It lets you."
+    }
+  ]
+}

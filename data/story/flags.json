@@ -169,6 +169,16 @@
    "note": "co-op guest record, never on the host"
   },
   {
+   "prefix": "ngplus.",
+   "type": "flag",
+   "note": "ngplus.seen.<ending>, ngplus.memory.<key> (story thread new_game_plus.json); kept across New Game+"
+  },
+  {
+   "prefix": "item.",
+   "type": "flag",
+   "note": "item.<id>: a story item the player holds (item.grove_seed, item.saiya_pin)"
+  },
+  {
    "prefix": "world.",
    "type": "flag",
    "note": "world.<lasting change to a place>, e.g. world.celestial_crater (boss onWin / worldChange)"
@@ -319,6 +329,53 @@
    ]
   },
   {
+   "name": "campaign.awakening.by",
+   "type": "flag",
+   "set_by": [
+    "data/story/ascension.json"
+   ],
+   "read_by": [
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "data",
+    "systems"
+   ],
+   "values": [
+    "player",
+    "saiya",
+    "none"
+   ]
+  },
+  {
+   "name": "campaign.awakening.first",
+   "type": "flag",
+   "set_by": [
+    "data/story/ascension.json"
+   ],
+   "read_by": [
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "data",
+    "systems"
+   ]
+  },
+  {
+   "name": "campaign.awakening.full",
+   "type": "flag",
+   "set_by": [
+    "data/story/ascension.json"
+   ],
+   "read_by": [
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "data",
+    "systems"
+   ]
+  },
+  {
    "name": "campaign.board.seen",
    "type": "flag",
    "set_by": [
@@ -361,7 +418,118 @@
    "type": "flag",
    "set_by": [],
    "read_by": [
-    "data/progression/soul.json"
+    "data/progression/soul.json",
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "data"
+   ]
+  },
+  {
+   "name": "campaign.grammar.0",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "data"
+   ]
+  },
+  {
+   "name": "campaign.grammar.1",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "data"
+   ]
+  },
+  {
+   "name": "campaign.grammar.2",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "data"
+   ]
+  },
+  {
+   "name": "campaign.grammar.3",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "data"
+   ]
+  },
+  {
+   "name": "campaign.grammar.4",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "data"
+   ]
+  },
+  {
+   "name": "campaign.grammar.5",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "data"
+   ]
+  },
+  {
+   "name": "campaign.grammar.6",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "data"
+   ]
+  },
+  {
+   "name": "campaign.grammar.7",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "data"
+   ]
+  },
+  {
+   "name": "campaign.grammar.8",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "data/story/ascension.json"
+   ],
+   "from": [
+    "data"
+   ]
+  },
+  {
+   "name": "campaign.grammar.9",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "data/story/ascension.json"
    ],
    "from": [
     "data"
@@ -845,6 +1013,7 @@
    ],
    "read_by": [
     "data/items/items.json",
+    "data/story/ascension.json",
     "data/dialogue/a5_choice.json",
     "data/dialogue/a3_oath_saiya.json"
    ],
@@ -2750,7 +2919,8 @@
    ],
    "read_by": [
     "q_own_aqua",
-    "data/labyrinths/labyrinths.json"
+    "data/labyrinths/labyrinths.json",
+    "data/story/ascension.json"
    ],
    "from": [
     "quests",
@@ -2767,7 +2937,8 @@
    "read_by": [
     "q_own_aqua",
     "q_trial_aqua",
-    "data/labyrinths/labyrinths.json"
+    "data/labyrinths/labyrinths.json",
+    "data/story/ascension.json"
    ],
    "from": [
     "quests",
@@ -2859,7 +3030,8 @@
    ],
    "read_by": [
     "q_own_dawnlight",
-    "data/labyrinths/labyrinths.json"
+    "data/labyrinths/labyrinths.json",
+    "data/story/ascension.json"
    ],
    "from": [
     "quests",
@@ -2876,7 +3048,8 @@
    "read_by": [
     "q_own_dawnlight",
     "q_trial_dawnlight",
-    "data/labyrinths/labyrinths.json"
+    "data/labyrinths/labyrinths.json",
+    "data/story/ascension.json"
    ],
    "from": [
     "quests",
@@ -2904,6 +3077,17 @@
    ],
    "from": [
     "quests",
+    "data"
+   ]
+  },
+  {
+   "name": "labyrinth.draw",
+   "type": "flag",
+   "set_by": [],
+   "read_by": [
+    "data/story/ascension.json"
+   ],
+   "from": [
     "data"
    ]
   },
@@ -2969,7 +3153,8 @@
    ],
    "read_by": [
     "q_own_draw",
-    "data/labyrinths/labyrinths.json"
+    "data/labyrinths/labyrinths.json",
+    "data/story/ascension.json"
    ],
    "from": [
     "quests",
@@ -2986,7 +3171,8 @@
    "read_by": [
     "q_own_draw",
     "q_trial_draw",
-    "data/labyrinths/labyrinths.json"
+    "data/labyrinths/labyrinths.json",
+    "data/story/ascension.json"
    ],
    "from": [
     "quests",
@@ -3085,7 +3271,8 @@
    ],
    "read_by": [
     "q_own_hoarfrost",
-    "data/labyrinths/labyrinths.json"
+    "data/labyrinths/labyrinths.json",
+    "data/story/ascension.json"
    ],
    "from": [
     "quests",
@@ -3102,7 +3289,8 @@
    "read_by": [
     "q_own_hoarfrost",
     "q_trial_hoarfrost",
-    "data/labyrinths/labyrinths.json"
+    "data/labyrinths/labyrinths.json",
+    "data/story/ascension.json"
    ],
    "from": [
     "quests",
@@ -3202,7 +3390,8 @@
    ],
    "read_by": [
     "q_own_pyre",
-    "data/labyrinths/labyrinths.json"
+    "data/labyrinths/labyrinths.json",
+    "data/story/ascension.json"
    ],
    "from": [
     "quests",
@@ -3219,7 +3408,8 @@
    "read_by": [
     "q_own_pyre",
     "q_trial_pyre",
-    "data/labyrinths/labyrinths.json"
+    "data/labyrinths/labyrinths.json",
+    "data/story/ascension.json"
    ],
    "from": [
     "quests",
@@ -3311,7 +3501,8 @@
    ],
    "read_by": [
     "q_own_thrum",
-    "data/labyrinths/labyrinths.json"
+    "data/labyrinths/labyrinths.json",
+    "data/story/ascension.json"
    ],
    "from": [
     "quests",
@@ -3328,7 +3519,8 @@
    "read_by": [
     "q_own_thrum",
     "q_trial_thrum",
-    "data/labyrinths/labyrinths.json"
+    "data/labyrinths/labyrinths.json",
+    "data/story/ascension.json"
    ],
    "from": [
     "quests",
@@ -3431,7 +3623,8 @@
    ],
    "read_by": [
     "q_own_volt",
-    "data/labyrinths/labyrinths.json"
+    "data/labyrinths/labyrinths.json",
+    "data/story/ascension.json"
    ],
    "from": [
     "quests",
@@ -3448,7 +3641,8 @@
    "read_by": [
     "q_own_volt",
     "q_trial_volt",
-    "data/labyrinths/labyrinths.json"
+    "data/labyrinths/labyrinths.json",
+    "data/story/ascension.json"
    ],
    "from": [
     "quests",
@@ -9845,6 +10039,17 @@
    "read_by": [],
    "from": [
     "quests"
+   ]
+  },
+  {
+   "name": "ws.ramiris.shape",
+   "type": "value",
+   "set_by": [
+    "data/endings/ending_places.json"
+   ],
+   "read_by": [],
+   "from": [
+    "endings"
    ]
   },
   {

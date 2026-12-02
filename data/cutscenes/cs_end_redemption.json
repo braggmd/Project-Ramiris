@@ -1,0 +1,73 @@
+{
+  // [DRAFT - Claude] sc_5_05. No powers after. Heart reads neutral; the Records stay.
+  "id": "cs_end_redemption",
+  "title": "Redemption",
+  "draft": true,
+  "anchor": "player",
+  "actors": [
+    {
+      "id": "player",
+      "kind": "human",
+      "height": 1.78,
+      "shirt": "#5A4632",
+      "pants": "#2E2A26",
+      "hair": "#4A3020",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0
+    }
+  ],
+  "shots": [
+    {
+      "seconds": 4,
+      "fov": 50,
+      "from": [
+        0,
+        1.6,
+        -4
+      ],
+      "look_actor": "player",
+      "line": "Empty hands. The seam lets you in."
+    },
+    {
+      "seconds": 5,
+      "fov": 35,
+      "from": [
+        0,
+        1,
+        -1.5
+      ],
+      "look_actor": "player",
+      "line": "Every power you ever took goes out of you, and everything you did with them goes with it."
+    },
+    {
+      "seconds": 5,
+      "fov": 75,
+      "from": [
+        0,
+        3,
+        -12
+      ],
+      "look": [
+        0,
+        30,
+        60
+      ],
+      "line": "The second moon closes with a grey seam. Neither black nor white."
+    },
+    {
+      "seconds": 5,
+      "fov": 60,
+      "from": [
+        0,
+        1.6,
+        -5
+      ],
+      "look_actor": "player",
+      "line": "You walk back out. It's colder. You're still here."
+    }
+  ]
+}

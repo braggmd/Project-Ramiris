@@ -1,0 +1,31 @@
+{
+  // [DRAFT - Claude] The Final King's epilogue: the false moon breaks apart, the dead zones heal, the storm lifts, the regression ends.
+  "id": "ep_final_king",
+  "draft": true,
+  "start": "sky",
+  "nodes": [
+    {
+      "id": "sky",
+      "who": "The world",
+      "line": "The second moon comes apart over the Ring like a lantern shell breaking without a sound, and each piece burns up white before it falls.",
+      "next": "edge"
+    },
+    {
+      "id": "edge",
+      "who": "The world",
+      "line": "At the edge of the green the storm thins to nothing. Past it, grey land. Then, after a season, a green shoot in the grey.",
+      "next": "you"
+    },
+    {
+      "id": "you",
+      "who": "The world",
+      "line": "You wake the next morning. It's the next morning. Not the Festival again. The next morning.",
+      "next": "end"
+    },
+    {
+      "id": "end",
+      "who": "The lamp-tender",
+      "line": "You did this one already. You don't have to do it again."
+    }
+  ]
+}

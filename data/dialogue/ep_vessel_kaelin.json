@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The Parting or The Watch: the vessel (kaelin) learning to live without their Remiris. The quietest Epilogue scene (Endings v1).
+  "id": "ep_vessel_kaelin",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Kaelin Windreed",
+      "line": "The shards are just glass now. Pretty glass.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Kaelin Windreed",
+      "line": "I sit with the old women in the Groves and they tell me what the shards used to say. They get it wrong. I don't correct them."
+    }
+  ]
+}

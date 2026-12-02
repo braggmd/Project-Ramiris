@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The Parting or The Watch: the vessel (player) learning to live without their Remiris. The quietest Epilogue scene (Endings v1).
+  "id": "ep_vessel_player",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "{household}",
+      "line": "You keep reaching for a light that isn't there. Your hand knows before you do.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "{household}",
+      "line": "Your parent sets a lamp on the table and leaves the flint beside it. It takes you three tries. It's the best lamp you've ever lit."
+    }
+  ]
+}

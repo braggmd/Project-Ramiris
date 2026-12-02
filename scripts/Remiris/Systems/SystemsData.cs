@@ -12,6 +12,7 @@ public static class SystemsData
         errs.AddRange(FlagRegistry.ValidateData());
         errs.AddRange(Shelter.Validate());
         errs.AddRange(HeartBands.Validate());
+        errs.AddRange(Virtues.Validate());
         return errs;
     }
 }

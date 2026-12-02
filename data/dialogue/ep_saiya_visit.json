@@ -1,0 +1,56 @@
+{
+  // [DRAFT - Claude] Saiya's Ascension: she visits the player once in the last scene and does not stay.
+  "id": "ep_saiya_visit",
+  "draft": true,
+  "start": "door",
+  "nodes": [
+    {
+      "id": "door",
+      "who": "Saiya",
+      "line": "She's standing in your doorway at dusk with the light behind her. You can't see her face, and then you can.",
+      "next": "say"
+    },
+    {
+      "id": "say",
+      "who": "Saiya",
+      "line": "Business is slow up there. Nobody haggles.",
+      "options": [
+        {
+          "text": "Stay.",
+          "goto": "stay"
+        },
+        {
+          "text": "Was it worth it?",
+          "goto": "worth"
+        },
+        {
+          "text": "Say nothing.",
+          "goto": "quiet"
+        }
+      ]
+    },
+    {
+      "id": "stay",
+      "who": "Saiya",
+      "line": "I can't. I'm keeping someone. You know how that goes.",
+      "next": "go"
+    },
+    {
+      "id": "worth",
+      "who": "Saiya",
+      "line": "Look out the window. Count the lamps. Then ask me again.",
+      "next": "go"
+    },
+    {
+      "id": "quiet",
+      "who": "Saiya",
+      "line": "She turns the crescent pin at your collar with two fingers, the way she used to when she lied. She isn't lying.",
+      "next": "go"
+    },
+    {
+      "id": "go",
+      "who": "Saiya",
+      "line": "Keep the cart. Charge too much. Tell them it's for a good cause."
+    }
+  ]
+}

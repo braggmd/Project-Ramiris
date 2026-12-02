@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The top step, Best not ready: one of the seven own steps is missing ({virtue} filled by the game).
+  "id": "a5_echo_missing_step",
+  "draft": true,
+  "start": "say",
+  "nodes": [
+    {
+      "id": "say",
+      "who": "The First King",
+      "line": "Seven lines. You've read six. The one you skipped is {virtue}.",
+      "next": "end"
+    },
+    {
+      "id": "end",
+      "who": "The First King",
+      "line": "It's the one you think you don't need. It always is."
+    }
+  ]
+}

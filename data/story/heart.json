@@ -23,6 +23,17 @@
       "evilShareAtLeast": 0.75
     }
   },
+  "endingGate": {
+    "source": "[Oriid Direct - 16:35 - 12/02/2026]; Claude/scripts/endings/ending_cycle.json",
+    "counts": "choices with main=true only",
+    "weights": {
+      "good": 1,
+      "evil": -2,
+      "neither": 0
+    },
+    "turned": "an evil pick on a choice with turnedFrom, after a good pick on that earlier choice, is -2 (so the pair nets -1)",
+    "pairs": "pair names the power whose virtue the choice tests: the meters read it, the gate does not"
+  },
   "choices": [
     {
       "id": "major.01",
@@ -32,7 +43,9 @@
       "options": {
         "good": "Help them up in public",
         "neither": "Walk past; take the satchel"
-      }
+      },
+      "pair": "aqua",
+      "main": true
     },
     {
       "id": "major.02",
@@ -43,7 +56,9 @@
         "good": "Keep it",
         "evil": "Break it to profit when it costs someone else",
         "neither": "Break it when it costs only you"
-      }
+      },
+      "pair": "hoarfrost",
+      "main": true
     },
     {
       "id": "major.03",
@@ -53,7 +68,9 @@
       "options": {
         "evil": "Use the fleeing crowd as a shield",
         "neither": "Shield the bunks (Lantern) or break the pack (Iron)"
-      }
+      },
+      "pair": "thrum",
+      "main": true
     },
     {
       "id": "major.04",
@@ -63,7 +80,9 @@
       "options": {
         "good": "Carry it down",
         "neither": "Drop it"
-      }
+      },
+      "pair": "hoarfrost",
+      "main": true
     },
     {
       "id": "major.05",
@@ -74,7 +93,9 @@
         "good": "Talk him down",
         "evil": "Break him and hand his sister to the Guard as leverage",
         "neither": "Break him in public (Iron)"
-      }
+      },
+      "pair": "dawnlight",
+      "main": true
     },
     {
       "id": "major.06",
@@ -85,7 +106,9 @@
         "good": "Rescue or pay, and save everyone in the house",
         "evil": "Trade another family's location to the Cult",
         "neither": "Trade a Cult lead (Deal)"
-      }
+      },
+      "pair": "thrum",
+      "main": true
     },
     {
       "id": "major.07",
@@ -95,7 +118,9 @@
       "options": {
         "good": "Cleanse it",
         "neither": "Fight it down"
-      }
+      },
+      "pair": "aqua",
+      "main": true
     },
     {
       "id": "major.08",
@@ -106,7 +131,9 @@
         "good": "Keep it (Open)",
         "evil": "Sell it to the Shepherd's buyers",
         "neither": "Report it to the Guard (Closed); leave it (Still Hidden)"
-      }
+      },
+      "pair": "draw",
+      "main": true
     },
     {
       "id": "major.09",
@@ -116,7 +143,9 @@
       "options": {
         "evil": "Close the gate on civilians to save the ground",
         "neither": "Cover the evacuation (Lantern) or counter-charge (Iron)"
-      }
+      },
+      "pair": "dawnlight",
+      "main": true
     },
     {
       "id": "major.10",
@@ -127,7 +156,9 @@
         "good": "Share them with the Clans",
         "evil": "Take them and pay the Clans nothing",
         "neither": "Take them and pay in credit (Iron)"
-      }
+      },
+      "pair": "thrum",
+      "main": true
     },
     {
       "id": "major.11",
@@ -138,7 +169,9 @@
         "good": "Let it play through",
         "evil": "Sell the shard to the Reader",
         "neither": "Cut it short (Iron)"
-      }
+      },
+      "pair": "volt",
+      "main": true
     },
     {
       "id": "major.12",
@@ -149,7 +182,9 @@
         "good": "Heal it slowly",
         "evil": "Burn it with the Grove's people still inside",
         "neither": "Burn it after warning them (Iron)"
-      }
+      },
+      "pair": "pyre",
+      "main": true
     },
     {
       "id": "major.13",
@@ -160,7 +195,9 @@
         "good": "Go early",
         "evil": "Sell the monastery's location to the Cult",
         "neither": "Take the loot first"
-      }
+      },
+      "pair": "volt",
+      "main": true
     },
     {
       "id": "major.14",
@@ -171,7 +208,9 @@
         "good": "Finish and tell her",
         "evil": "Use the name the Cult held him with against him",
         "neither": "Keep his name from her (Ugly)"
-      }
+      },
+      "pair": "hoarfrost",
+      "main": true
     },
     {
       "id": "major.15",
@@ -182,7 +221,9 @@
         "good": "Pay her debts and break her ranks",
         "evil": "Keep her ledger to own her people",
         "neither": "Use the ledger under new leadership (Iron)"
-      }
+      },
+      "pair": "thrum",
+      "main": true
     },
     {
       "id": "major.16",
@@ -193,7 +234,9 @@
         "good": "Free the penned lines",
         "evil": "Sell the pens back to the Cult",
         "neither": "Take the pens as a convoy asset (Iron)"
-      }
+      },
+      "pair": "draw",
+      "main": true
     },
     {
       "id": "major.17",
@@ -204,7 +247,9 @@
         "good": "Cleanse the sludge",
         "evil": "Field his hybrids",
         "neither": "Take the formula and lock it away (Iron)"
-      }
+      },
+      "pair": "aqua",
+      "main": true
     },
     {
       "id": "major.18",
@@ -215,7 +260,9 @@
         "good": "Return the clauses",
         "evil": "Keep the clauses to break seals yourself",
         "neither": "Keep them sealed in the Scholars' vault (Iron)"
-      }
+      },
+      "pair": "volt",
+      "main": true
     },
     {
       "id": "major.19",
@@ -226,7 +273,9 @@
         "good": "Relight the true lamps",
         "evil": "Keep the lamps burning people's light",
         "neither": "Seize the network (Iron)"
-      }
+      },
+      "pair": "pyre",
+      "main": true
     },
     {
       "id": "major.20",
@@ -237,7 +286,9 @@
         "good": "Free her cast-out",
         "evil": "Use her rolls to purge your rivals",
         "neither": "Take the rolls and hand them to the Guard (Iron)"
-      }
+      },
+      "pair": "hoarfrost",
+      "main": true
     },
     {
       "id": "major.21",
@@ -247,7 +298,9 @@
       "options": {
         "good": "Turn him in honestly",
         "evil": "Take his ledger and frame a rival"
-      }
+      },
+      "pair": "draw",
+      "main": false
     },
     {
       "id": "major.22",
@@ -257,7 +310,9 @@
       "options": {
         "good": "Give the light back to the lower city",
         "evil": "Sell the ledger to the Cult's buyers"
-      }
+      },
+      "pair": "thrum",
+      "main": false
     },
     {
       "id": "major.23",
@@ -267,7 +322,9 @@
       "options": {
         "good": "Burn it",
         "evil": "Keep it"
-      }
+      },
+      "pair": "pyre",
+      "main": false
     },
     {
       "id": "major.24",
@@ -278,7 +335,9 @@
         "good": "Swear and keep it",
         "evil": "Swear and break it later",
         "neither": "Do not swear"
-      }
+      },
+      "pair": "hoarfrost",
+      "main": true
     },
     {
       "id": "major.25",
@@ -287,7 +346,9 @@
       "choice": "Shelter or Strike",
       "options": {
         "neither": "Both. The Vow is never good or evil"
-      }
+      },
+      "pair": null,
+      "main": true
     },
     {
       "id": "major.26",
@@ -297,7 +358,9 @@
       "options": {
         "good": "Refuse",
         "evil": "Kill him"
-      }
+      },
+      "pair": "dawnlight",
+      "main": false
     },
     {
       "id": "major.27",
@@ -307,7 +370,9 @@
       "options": {
         "good": "Spend the House's credit on the poor",
         "evil": "Keep only the House's districts lit"
-      }
+      },
+      "pair": "thrum",
+      "main": false
     },
     {
       "id": "major.28",
@@ -318,7 +383,9 @@
         "good": "Shield the poor",
         "evil": "Sell the shield to the highest bidder",
         "neither": "Shield the key route (Iron)"
-      }
+      },
+      "pair": "aqua",
+      "main": true
     },
     {
       "id": "major.29",
@@ -329,7 +396,9 @@
         "good": "Cleanse it",
         "evil": "Burn it with people inside",
         "neither": "Burn it after it is cleared (Iron)"
-      }
+      },
+      "pair": "dawnlight",
+      "main": true
     },
     {
       "id": "major.30",
@@ -340,7 +409,10 @@
         "good": "Refuse the Cult prisoner's death wish",
         "evil": "Trade one innocent for the Almoner's ledger",
         "neither": "Walk away"
-      }
+      },
+      "pair": "thrum",
+      "main": true,
+      "turnedFrom": "major.15"
     },
     {
       "id": "major.31",
@@ -351,7 +423,10 @@
         "good": "Bring him home (Good branch)",
         "evil": "Kill him after he yields",
         "neither": "Duel him (Bad branch); let him go (Ugly)"
-      }
+      },
+      "pair": "dawnlight",
+      "main": true,
+      "turnedFrom": "major.14"
     },
     {
       "id": "major.32",
@@ -362,7 +437,10 @@
         "good": "Let her finish it",
         "evil": "Take her Remiris for your own Dawnlight",
         "neither": "Take Dawnlight as it is"
-      }
+      },
+      "pair": "draw",
+      "main": true,
+      "turnedFrom": "major.13"
     },
     {
       "id": "major.33",
@@ -373,7 +451,9 @@
         "good": "Light the seven-socket stair and climb (or hand Saiya the lamp); or hold the seal stone, or leave a sworn companion kneeling at it",
         "evil": "Evil run: set a group's tokens in Cassius's iron ring (Iron Seal), or hold the lamp line until half the city is dark (Damnation)",
         "neither": "Evil run: walk into the black seam with empty hands (Redemption)"
-      }
+      },
+      "pair": null,
+      "main": true
     },
     {
       "id": "major.34",
@@ -383,7 +463,9 @@
       "options": {
         "evil": "Crown, keeping the Veiled Flame's knives for your enemies",
         "neither": "Crown or Council"
-      }
+      },
+      "pair": "draw",
+      "main": true
     },
     {
       "id": "major.35",
@@ -394,7 +476,9 @@
         "good": "Broker a truce that shares it",
         "evil": "Sell the other two to the Legion's guns",
         "neither": "Take one side fairly"
-      }
+      },
+      "pair": "thrum",
+      "main": false
     },
     {
       "id": "major.36",
@@ -405,7 +489,9 @@
         "good": "Carry them to the Inkward archive for all to hear",
         "evil": "Sell them to the Reader",
         "neither": "Keep them hidden in the groves"
-      }
+      },
+      "pair": "volt",
+      "main": false
     },
     {
       "id": "major.37",
@@ -416,7 +502,9 @@
         "good": "Ride for whoever is in more danger",
         "evil": "Sell the Clans' route to the highest House",
         "neither": "Pick either side honestly"
-      }
+      },
+      "pair": "aqua",
+      "main": false
     },
     {
       "id": "major.38",
@@ -427,7 +515,9 @@
         "good": "Pay Brannoch's toll from your own goods",
         "evil": "Take the cutters' ice and sell it",
         "neither": "Let the cutters argue it out"
-      }
+      },
+      "pair": "pyre",
+      "main": false
     },
     {
       "id": "major.39",
@@ -438,7 +528,9 @@
         "good": "Keep his secret",
         "evil": "Sell his name to the bounty board",
         "neither": "Report him to the Guard"
-      }
+      },
+      "pair": "aqua",
+      "main": false
     },
     {
       "id": "major.40",
@@ -449,7 +541,9 @@
         "good": "Give it to the Legion to call their dead",
         "evil": "Sell it to the Chandler's buyers",
         "neither": "Give it to the Stormcallers to silence"
-      }
+      },
+      "pair": "thrum",
+      "main": false
     },
     {
       "id": "major.41",
@@ -460,7 +554,9 @@
         "good": "Take him to the city and keep him hidden",
         "evil": "Show him in the Daymarket for coin",
         "neither": "Leave him"
-      }
+      },
+      "pair": "draw",
+      "main": false
     },
     {
       "id": "major.42",
@@ -471,7 +567,9 @@
         "good": "Hear the Warren out and serve the sentence, or take the blame and free Nim",
         "evil": "Leave Nim to them, or fight the Warren",
         "neither": "Run"
-      }
+      },
+      "pair": "draw",
+      "main": false
     },
     {
       "id": "major.43",
@@ -482,7 +580,9 @@
         "good": "Fight Hadda one to one, or take the debt and spare Arlo",
         "evil": "Leave Arlo to the Clan",
         "neither": "Pay the blood-price, or ride off"
-      }
+      },
+      "pair": "dawnlight",
+      "main": false
     },
     {
       "id": "major.44",
@@ -493,7 +593,9 @@
         "good": "Mend the nets by hand, or take Odo's month of rowing",
         "evil": "Leave Odo to be put ashore",
         "neither": "Pay for the nets, or swim for it"
-      }
+      },
+      "pair": "volt",
+      "main": false
     },
     {
       "id": "major.45",
@@ -504,7 +606,9 @@
         "good": "Swear their silence, or take Bram's debt",
         "evil": "Leave Bram to them",
         "neither": "Owe them a favour, or run"
-      }
+      },
+      "pair": "hoarfrost",
+      "main": false
     },
     {
       "id": "major.46",
@@ -515,7 +619,9 @@
         "good": "Go to the hearing, or take the warrant and clear the clerk",
         "evil": "Leave the clerk to be charged",
         "neither": "Bribe the sergeant, or run"
-      }
+      },
+      "pair": "volt",
+      "main": false
     }
   ]
 }

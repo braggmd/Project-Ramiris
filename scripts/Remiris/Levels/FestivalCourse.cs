@@ -1,0 +1,544 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Remiris.AI;
+using Remiris.Core;
+using Remiris.Player;
+using Remiris.Story;
+
+namespace Remiris.Levels;
+
+/// <summary>v9.0 M5 (OPTION): the Festival escape beat script (data/levels/festival_blockout.json) as one walkable
+/// grey-box course, so every beat can be played in order and the missing pieces exist before they move onto the built
+/// plaza. The file places beats in words ("x=95, z=-5..-30"), so the placement table is here (Spots), in the file's frame:
+/// metres from the Lumen pillar, +x east toward the Citadel, +z north. North is Godot -Z, as on the plaza (FestivalDressing).
+/// The game thread keeps the order and distances when it moves the pieces onto lumen_ring_plaza.tscn.
+///
+/// Built and working here (status "Missing" or "Partial" in the file):
+/// - origin_family: the flat (8 x 6 x 3, one door); the move picture after 5 s without moving; the door raises DoorTalk.
+/// - ring_entry: a friend at x=40 shouts and runs to the halo stair.
+/// - lamp_tender: the tender and a held-out wick; Use lights it (fest.wick.lit), the player's first fire.
+/// - stall_tag: six stall roofs at 1.1 m, 2.5 m apart, three children at tag (one on a roof).
+/// - bell_game: a bell on a 2.2 m post, a bowl of pebbles 6 m off, a guard who turns to look when it rings.
+/// - crawl_gap: the gap under the dais front edge; entering it raises CrawlEntered, moving in it counts StillBreaks.
+/// - hooded_alley: the cart crawl space (a hide spot); at x=32 a hand pulls the player in (HoodedPull) and a Thrall walks
+///   past on a fixed path.
+/// - lamp_row: ten south lamps go out one by one as the player enters; the north side stays lit. Darkness is real:
+///   the course feeds the game's Perception.LightLevelAt while it is loaded. Two Thralls walk the lit side.
+/// - bell_alley: a 2 m alley, the bell on the far wall; a rock on it calls the Thrall at the mouth (WorldNoise "bell").
+/// - grab_corner: the blind corner; one Thrall waits behind it and ScriptedGrab is raised for the built grab assist.
+/// - the_spare: the pinned runner; hold Use 2 s on the frame (lift), Use on the satchel (take), or walk on (past).
+///   Sets WorldState "heart.major.01" and StoryFlags fest.spare.&lt;choice&gt;.
+/// - spine_street: a Handler, two Thralls, a rain barrel hide spot, a shadow path and a bell.
+/// - citadel_stair: the corpse blade spot, a Pack Hunter and the stair; the top raises Completed.
+/// Cutscenes, talks and the built grab stay with the game thread: this course raises events for them.</summary>
+public partial class FestivalCourse : Node3D
+{
+    public Blockout Level;
+    PlayerController P => Level?.Player;
+
+    public sealed class BeatSpot
+    {
+        public BlockoutData.Beat Data;
+        public Vector2 At;          // file frame (x east, z north)
+        public float Radius;
+        public bool Reached;
+    }
+
+    /// <summary>Where each beat sits (file frame) and how close counts as reaching it. From each beat's "where".</summary>
+    public static readonly Dictionary<string, (Vector2 at, float radius)> Spots = new()
+    {
+        ["origin_family"] = (new(60f, 9f), 4f),      // "a family flat off the east spoke street, about 60 m from the pillar"
+        ["ring_entry"] = (new(40f, 0f), 5f),         // "east spoke street into the plaza (from x=60 to x=30)"
+        ["lamp_tender"] = (new(20f, 25f), 4f),       // "foot of the halo stair (x=20, z=25)"
+        ["stall_tag"] = (new(0f, -22f), 8f),         // "stall rows south of the pillar (x=-10..15, z=-15..-30)"
+        ["bell_game"] = (new(12f, -12f), 6f),        // "bell post by the stall rows (x=12, z=-12)"
+        ["crawl_gap"] = (new(0f, 13f), 1.6f),        // "under the Dais front edge (x=0, z=12)"
+        ["cascade_run"] = (new(20f, 0f), 6f),        // "plaza east half (x=0..40)"
+        ["hooded_alley"] = (new(32f, -20f), 1.6f),   // "stall alley at x=30..40, z=-20"; the pull trigger is at x=32
+        ["lamp_row"] = (new(42f, 0f), 5f),           // "east spoke street, x=40..90"
+        ["bell_alley"] = (new(95f, -6f), 3f),        // "a narrow alley off the lamp row (x=95, z=-5..-30), 2 m wide"
+        ["grab_corner"] = (new(95f, -28f), 2f),      // "blind corner at the alley's end (x=95, z=-30)"
+        ["the_spare"] = (new(120f, -30f), 5f),       // "a collapsed stall on the cross street (x=120, z=-30)"
+        ["spine_street"] = (new(132f, -31f), 5f),    // "the street up to the Citadel approach (x=130..220)"
+        ["citadel_stair"] = (new(225f, -75f), 4f),   // "foot of the Citadel Spine stair (x=225, z=-75)"
+    };
+
+    /// <summary>File frame (x east, y up, z north) to the course's local frame (north is -Z).</summary>
+    public static Vector3 F(float x, float z, float y = 0f) => new(x, y, -z);
+    public Vector3 W(float x, float z, float y = 0f) => ToGlobal(F(x, z, y));
+    /// <summary>A world point back to the file frame (x, z).</summary>
+    public Vector2 Frame(Vector3 world) { var l = ToLocal(world); return new Vector2(l.X, -l.Z); }
+
+    public readonly List<BeatSpot> Beats = new();
+    public event Action<string> BeatReached;
+    public event Action<string> DoorTalk, CrawlEntered, HoodedPull, ScriptedGrab, SpareChosen, CutsceneCue;
+    public event Action Completed;
+    public string NextBeat => Beats.FirstOrDefault(b => !b.Reached)?.Data.Id ?? "";
+    public readonly Dictionary<string, Node3D> Pieces = new();
+    public readonly List<EnemyAI> Foes = new();
+    public bool SpawnFoes = true;
+
+    // state the tests read
+    public bool MovePromptShown { get; private set; }
+    public bool WickLit { get; private set; }
+    public int BellRings { get; private set; }
+    public string LastBell { get; private set; } = "";
+    public bool GuardLooked { get; private set; }
+    public int StillBreaks { get; private set; }
+    public bool Pulled { get; private set; }
+    public bool Grabbed { get; private set; }
+    public string Spare { get; private set; } = "";
+    public float LiftHeld { get; private set; }
+    public int LampsOut => _southLamps.Count(l => !l.Visible);
+    public bool Done { get; private set; }
+    public Vector3 Start => W(60f, 10.5f, 0.1f);
+    public float StartYaw => Mathf.Pi;   // facing south (+Z local), toward the door
+
+    readonly List<OmniLight3D> _southLamps = new(), _northLamps = new();
+    readonly List<(Node3D body, string id)> _bells = new();
+    Node3D _friend, _guard, _wickLight, _frame, _satchel;
+    EnemyAI _alleyThrall, _cornerThrall;
+    float _idleT, _lampT, _friendT = -1f;
+    bool _moved, _useWas, _rowStarted, _pullThrallOut, _seenFeet;
+    /// <summary>The beat that starts the attack (the speech cutscene in the crawl gap): escape beats wait for it.</summary>
+    public const string AttackBeat = "crawl_gap";
+    Vector3 _lastFeet;
+    Func<Vector3, float> _oldLight;
+
+    // ------------------------------------------------------------------ materials
+    static StandardMaterial3D M(string hex, float emit = 0f, float alpha = 1f)
+    {
+        var m = new StandardMaterial3D { AlbedoColor = new Color(hex) { A = alpha }, Roughness = 0.85f };
+        if (alpha < 1f) m.Transparency = BaseMaterial3D.TransparencyEnum.Alpha;
+        if (emit > 0f) { m.EmissionEnabled = true; m.Emission = new Color(hex); m.EmissionEnergyMultiplier = emit; }
+        return m;
+    }
+    static readonly StandardMaterial3D Stone = M("#7E776C"), Street = M("#5C5650"), Wall = M("#4A4038"), Wood = M("#6B4E33"),
+        Canvas = M("#8E3A2E"), Brass = M("#C9A24A", 0.4f), Npc = M("#C9B48A"), Friend = M("#5E9A6A"), Guard = M("#1F2B4A"),
+        Mark = M("#F2C26B", 0.6f, 0.45f), Shadow = M("#1A1A22", 0f, 0.5f);
+
+    public static FestivalCourse Make(Blockout b)
+    {
+        var c = new FestivalCourse { Name = "FestivalCourse", Level = b, SpawnFoes = b.SpawnFoes };
+        b.AddChild(c);
+        c.Build();
+        return c;
+    }
+
+    // ------------------------------------------------------------------ helpers
+    CsgBox3D Box(Node parent, string name, Vector3 local, Vector3 size, Material mat, bool collide = true)
+    {
+        var b = new CsgBox3D { Name = name, Size = size, Material = mat, UseCollision = collide };
+        parent.AddChild(b);
+        b.Position = local;
+        return b;
+    }
+    /// <summary>A box by its file-frame footprint: x0..x1 east, z0..z1 north, y0..y1 up.</summary>
+    CsgBox3D Span(Node parent, string name, float x0, float x1, float z0, float z1, float y0, float y1, Material mat, bool collide = true) =>
+        Box(parent, name, F((x0 + x1) * 0.5f, (z0 + z1) * 0.5f, (y0 + y1) * 0.5f), new Vector3(Mathf.Abs(x1 - x0), y1 - y0, Mathf.Abs(z1 - z0)), mat, collide);
+    Node3D Piece(string id, string kind, Vector3 local, string beat)
+    {
+        var n = new Node3D { Name = "Piece_" + id };
+        AddChild(n);
+        n.Position = local;
+        n.SetMeta("id", id); n.SetMeta("kind", kind); n.SetMeta("beat", beat);
+        n.AddToGroup("blockout_obj");
+        Pieces[id] = n;
+        if (Blockout.ShowLabels) n.AddChild(new Label3D { Text = $"{id}\n{kind}", FontSize = 24, PixelSize = 0.006f, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, Position = Vector3.Up * 2.4f });
+        return n;
+    }
+    Node3D Person(string id, string beat, float x, float z, Material mat, float h = 1.75f, float y = 0f)
+    {
+        var n = Piece(id, "npc", F(x, z, y), beat);
+        var c = new CsgCylinder3D { Name = "Body", Radius = h * 0.17f, Height = h, Sides = 10, Material = mat, UseCollision = true };
+        n.AddChild(c);
+        c.Position = Vector3.Up * h * 0.5f;
+        return n;
+    }
+    OmniLight3D Lamp(Node parent, string name, float x, float z, string hex = "#FFB866")
+    {
+        Span(parent, name + "Post", x - 0.08f, x + 0.08f, z - 0.08f, z + 0.08f, 0f, 3.2f, Wall, false);
+        var l = new OmniLight3D { Name = name, LightColor = new Color(hex), LightEnergy = 1.4f, OmniRange = FestivalTuningLevels.LampRange };
+        parent.AddChild(l);
+        l.Position = F(x, z, 3.3f);
+        return l;
+    }
+    Node3D Bell(string id, string beat, float x, float z, float y)
+    {
+        var n = Piece(id, "bell", F(x, z, y), beat);
+        var body = new StaticBody3D { Name = "Bell" };
+        n.AddChild(body);
+        body.AddChild(new CollisionShape3D { Shape = new SphereShape3D { Radius = 0.28f } });
+        body.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.28f, Height = 0.5f }, MaterialOverride = Brass });
+        _bells.Add((n, id));
+        return n;
+    }
+    HideSpot Hide(string name, float x, float z, string kind, float radius)
+    {
+        var h = new HideSpot { Name = name, Kind = kind, Radius = radius };
+        AddChild(h);
+        h.Position = F(x, z);
+        return h;
+    }
+    EnemyAI Foe(string def, string tag, float x, float z, float faceDeg, params Vector2[] loop)
+    {
+        if (!SpawnFoes) return null;
+        var feet = W(x, z, 0.05f);
+        var e = EnemyAI.Spawn(this, def, feet, Mathf.DegToRad(faceDeg) + GlobalRotation.Y, loop.Length > 0 ? loop.Select(p => W(p.X, p.Y, 0.05f)) : null, "festival:" + tag);
+        Foes.Add(e);
+        return e;
+    }
+
+    // ------------------------------------------------------------------ build
+    void Build()
+    {
+        foreach (var b in Level.Data.Beats)
+        {
+            var (at, rad) = Spots.TryGetValue(b.Id, out var s) ? s : (Vector2.Zero, 3f);
+            if (!Spots.ContainsKey(b.Id)) Level.Data.Errors.Add($"festival: no spot for beat \"{b.Id}\" (add it to FestivalCourse.Spots)");
+            Beats.Add(new BeatSpot { Data = b, At = at, Radius = rad });
+        }
+        var geo = new Node3D { Name = "Ground" };
+        AddChild(geo);
+        // the plaza: a 50 m disc round the Lumen pillar, the dais north of it
+        var plaza = new CsgCylinder3D { Name = "Plaza", Radius = 50f, Height = 0.5f, Sides = 48, Material = Stone, UseCollision = true };
+        geo.AddChild(plaza);
+        plaza.Position = Vector3.Down * 0.25f;
+        var pillar = new CsgCylinder3D { Name = "LumenPillar", Radius = 1.5f, Height = 14f, Sides = 16, Material = M("#E8D9A8", 0.5f), UseCollision = true };
+        geo.AddChild(pillar);
+        pillar.Position = Vector3.Up * 7f;
+        // streets: the east spoke (x 45..100, z -5..5), the cross street (x 96..134, z -34..-26), the spine (to the stair)
+        Span(geo, "EastSpoke", 45f, 100f, -5f, 5f, -0.5f, 0f, Street);
+        Span(geo, "CrossStreet", 96f, 136f, -34f, -26f, -0.5f, 0f, Street);
+        var spine = new CsgBox3D { Name = "SpineStreet", Size = new Vector3(8f, 0.5f, 0f), Material = Street, UseCollision = true };
+        {
+            var a = F(132f, -30f, -0.25f); var b2 = F(222f, -75f, -0.25f);
+            spine.Size = new Vector3(8f, 0.5f, a.DistanceTo(b2) + 4f);
+            geo.AddChild(spine);
+            spine.Transform = new Transform3D(Basis.LookingAt((b2 - a).Normalized(), Vector3.Up), (a + b2) * 0.5f);
+        }
+        BuildFamily(geo);
+        BuildPlaza(geo);
+        BuildHoodedAlley(geo);
+        BuildLampRow(geo);
+        BuildBellAlley(geo);
+        BuildSpare(geo);
+        BuildSpine(geo);
+        foreach (var b in Beats)
+        {
+            var mark = Piece("beat_" + b.Data.Id, "beat", F(b.At.X, b.At.Y, 0.02f), b.Data.Id);
+            mark.AddChild(new MeshInstance3D { Name = "Ring", Mesh = new TorusMesh { InnerRadius = b.Radius - 0.08f, OuterRadius = b.Radius }, MaterialOverride = Mark, Visible = Blockout.ShowLabels });
+        }
+    }
+
+    void BuildFamily(Node geo)
+    {
+        // the flat: 8 m along the street (x 56..64), 6 m deep (z 6..12), 3 m high, one door in the south wall onto the street
+        Span(geo, "FlatFloor", 56f, 64f, 5f, 12f, -0.5f, 0f, Wood);
+        Span(geo, "FlatWallN", 55.75f, 64.25f, 12f, 12.25f, 0f, 3f, Wall);
+        Span(geo, "FlatWallW", 55.75f, 56f, 5.75f, 12.25f, 0f, 3f, Wall);
+        Span(geo, "FlatWallE", 64f, 64.25f, 5.75f, 12.25f, 0f, 3f, Wall);
+        Span(geo, "FlatWallS_L", 55.75f, 59.4f, 5.75f, 6f, 0f, 3f, Wall);
+        Span(geo, "FlatWallS_R", 60.6f, 64.25f, 5.75f, 6f, 0f, 3f, Wall);
+        Span(geo, "FlatRoof", 55.75f, 64.25f, 5.75f, 12.25f, 3f, 3.25f, Wall);
+        Span(geo, "FlatTable", 61.5f, 63f, 9.5f, 11f, 0f, 0.8f, Wood);
+        Piece("family_door", "door_talk", F(60f, 6f), "origin_family");
+        Person("parent", "origin_family", 59f, 7.2f, Npc);
+        geo.GetParent<Node3D>().AddChild(new OmniLight3D { Name = "FlatLight", Position = F(60f, 9f, 2.6f), LightColor = new Color("#FFB866"), OmniRange = 7f });
+        // ring entry: the friend who races to the lamps
+        _friend = Person("ring_friend", "ring_entry", 40f, 2f, Friend, 1.1f);
+    }
+
+    void BuildPlaza(Node geo)
+    {
+        // the halo stair foot, the lamp tender and the wick
+        Span(geo, "HaloStairStep", 18f, 22f, 26.5f, 29f, 0f, 0.4f, Stone);
+        Person("lamp_tender", "lamp_tender", 21f, 25f, Npc);
+        var wick = Piece("wick", "wick", F(20.2f, 24.6f, 1.1f), "lamp_tender");
+        Box(wick, "Wick", Vector3.Zero, new Vector3(0.06f, 0.5f, 0.06f), Wood, false);
+        _wickLight = new OmniLight3D { Name = "Flame", LightColor = new Color("#FFB866"), LightEnergy = 1.2f, OmniRange = 4f, Visible = false, Position = Vector3.Up * 0.3f };
+        wick.AddChild(_wickLight);
+        // stall rows south of the pillar: six canvas roofs at child-ledge height (1.1 m), 2.5 m apart centre to centre
+        for (int i = 0; i < 6; i++)
+        {
+            float x = -10f + i * 2.5f, z = -22f;
+            var roof = Span(geo, $"StallRoof{i}", x - 1f, x + 1f, z - 1f, z + 1f, 1.0f, 1.1f, Canvas);
+            roof.SetMeta("stall_roof", true);
+            Pieces[$"stall_roof_{i}"] = roof;
+            Span(geo, $"StallCounter{i}", x - 0.9f, x + 0.9f, z - 0.9f, z - 0.6f, 0f, 0.9f, Wood, true);
+        }
+        Person("tag_child_0", "stall_tag", -8f, -19f, Friend, 1.1f);
+        Person("tag_child_1", "stall_tag", -3f, -25f, Friend, 1.1f);
+        Person("tag_child_2", "stall_tag", -2.5f, -22f, Friend, 1.1f, 1.1f);   // already on a roof
+        // the bell game: bell 2.2 m up on a post, pebbles in a bowl 6 m off, a guard who looks over
+        Span(geo, "BellPost", 11.9f, 12.1f, -12.1f, -11.9f, 0f, 2.6f, Wood);
+        Bell("plaza_bell", "bell_game", 12f, -12.35f, 2.2f);
+        Span(geo, "PebbleBowl", 5.6f, 6.4f, -12.4f, -11.6f, 0f, 0.5f, Wood);
+        for (int i = 0; i < 3; i++) { var r = RockPickup.Make(F(6f + (i - 1) * 0.18f, -12f, 0.6f), 300 + i); AddChild(r); }
+        _guard = Person("plaza_guard", "bell_game", 18f, -12f, Guard, 1.85f);
+        // the dais: front edge at z=12, a 3 x 0.8 x 2 m crawl space under it (the speech cutscene starts on entry)
+        var dais = Span(geo, "Dais", -6f, 6f, 12f, 20f, 0f, 1.4f, Stone);
+        var gap = new CsgBox3D { Name = "CrawlGap", Operation = CsgShape3D.OperationEnum.Subtraction, Size = new Vector3(3f, 0.8f, 2f) };
+        dais.AddChild(gap);
+        gap.Position = new Vector3(0f, -0.7f + 0.4f, 3f);   // dais centre z=16 (north); the gap spans z 12..14, y 0..0.8
+        Piece("crawl_gap", "crawl_space", F(0f, 13f), "crawl_gap");
+        // the cascade run: built grates (markers) and the first Thrall's spot
+        foreach (var (x, z, i) in new[] { (10f, 2f, 0), (22f, 6f, 1), (30f, -4f, 2) })
+            Span(geo, $"Grate{i}", x - 1f, x + 1f, z - 1f, z + 1f, 0f, 0.03f, Shadow, false);
+        Piece("cascade_thrall_turn", "scripted_turn", F(20f, 0f), "cascade_run");
+    }
+
+    void BuildHoodedAlley(Node geo)
+    {
+        // between the stall backs (z -18.5) and a wall (z -21.5), x 28..42; the cart at x=35 with the crawl space under it
+        Span(geo, "StallBacks", 28f, 42f, -18.5f, -18.2f, 0f, 2.2f, Wood);
+        Span(geo, "AlleyWall", 28f, 42f, -21.8f, -21.5f, 0f, 3.5f, Wall);
+        Span(geo, "CartDeck", 34f, 36f, -20.75f, -19.25f, 0.8f, 1.0f, Wood);
+        foreach (var (x, z) in new[] { (34.1f, -20.65f), (35.9f, -20.65f), (34.1f, -19.35f), (35.9f, -19.35f) })
+            Span(geo, "CartWheel", x - 0.06f, x + 0.06f, z - 0.06f, z + 0.06f, 0f, 0.8f, Wood, false);
+        Hide("CartHide", 35f, -20f, "cart", 1.0f);
+        Piece("hooded_pull", "trigger", F(32f, -20f), "hooded_alley");
+    }
+
+    void BuildLampRow(Node geo)
+    {
+        for (int i = 0; i < 10; i++)
+        {
+            float x = 40f + i * 5.5f;
+            _southLamps.Add(Lamp(geo, $"SouthLamp{i}", x, -4.4f));
+            _northLamps.Add(Lamp(geo, $"NorthLamp{i}", x + 2.7f, 4.4f));
+        }
+        Piece("shadow_path", "path", F(65f, -3f), "lamp_row");
+        Piece("lit_path", "path", F(65f, 3f), "lamp_row");
+        // the course's light: lit inside any visible lamp's pool, dark elsewhere on the streets (the plaza stays lit)
+        _oldLight = Perception.LightLevelAt;
+        Perception.LightLevelAt = LightAt;
+    }
+
+    void BuildBellAlley(Node geo)
+    {
+        // a 2 m alley south off the lamp row at x=95 (x 94..96), z -5..-30; the far wall holds the bell; at the end it turns
+        // east, round a blind corner, onto the cross street
+        Span(geo, "BellAlleyFloor", 94f, 96f, -31f, -5f, -0.5f, 0f, Street);
+        Span(geo, "BellAlleyWallW", 93.7f, 94f, -31.5f, -5f, 0f, 4f, Wall);
+        Span(geo, "BellAlleyWallE", 96f, 96.3f, -26f, -5f, 0f, 4f, Wall);
+        Span(geo, "BellAlleyEnd", 93.7f, 96.3f, -31.8f, -31.5f, 0f, 4f, Wall);
+        Span(geo, "CornerBlock", 96.3f, 99f, -26f, -25.7f, 0f, 4f, Wall);   // the corner the camera cannot see round
+        Bell("alley_bell", "bell_alley", 95f, -31.2f, 2.2f);
+        Piece("grab_corner", "scripted_grab", F(97.5f, -29f), "grab_corner");
+    }
+
+    void BuildSpare(Node geo)
+    {
+        // the collapsed stall frame with the Cult runner under it, and the satchel beside him
+        _frame = Piece("spare_frame", "lift", F(120f, -30f), "the_spare");
+        Box(_frame, "Frame", new Vector3(0, 0.35f, 0), new Vector3(2.4f, 0.12f, 1.2f), Wood, true).RotationDegrees = new Vector3(0, 0, 12f);
+        Person("cult_runner", "the_spare", 120.4f, -30.6f, M("#6B3A2A"), 0.5f);   // pinned: drawn lying down
+        _satchel = Piece("spare_satchel", "take", F(118.6f, -29.2f, 0.15f), "the_spare");
+        Box(_satchel, "Satchel", Vector3.Zero, new Vector3(0.4f, 0.3f, 0.2f), M("#8A6A3A"), false);
+    }
+
+    void BuildSpine(Node geo)
+    {
+        Hide("RainBarrel", 160f, -43f, "barrel", 1.1f);
+        var barrel = new CsgCylinder3D { Name = "Barrel", Radius = 0.45f, Height = 1.1f, Sides = 10, Material = Wood, UseCollision = true };
+        geo.AddChild(barrel);
+        barrel.Position = F(160.8f, -43.6f, 0.55f);
+        Piece("spine_shadow", "path", F(175f, -48f), "spine_street");
+        Span(geo, "SpineBellPost", 189.9f, 190.1f, -57.6f, -57.4f, 0f, 2.6f, Wood);
+        Bell("spine_bell", "spine_street", 190f, -57.8f, 2.2f);
+        for (int i = 0; i < 4; i++) Lamp(geo, $"SpineLamp{i}", 140f + i * 22f, -34f - i * 11f + 4.5f);
+        // the Citadel Spine stair: five steps up east from x=222
+        for (int i = 0; i < 6; i++) Span(geo, $"SpineStair{i}", 222f + i * 0.8f, 230f, -79f, -71f, -0.5f, 0.35f * (i + 1), Stone);
+        Piece("corpse_blade", "pickup", F(224f, -73.5f, 0.1f), "citadel_stair");
+        Piece("cs_p_citadel_stair", "cutscene", F(229f, -75f, 2.1f), "citadel_stair");
+    }
+
+    // ------------------------------------------------------------------ play
+    public override void _Ready()
+    {
+        if (SpawnFoes) CallDeferred(MethodName.SpawnAll);
+        if (IsInstanceValid(P)) P.SetChildMode(true);
+        WorldNoise.Emitted += OnNoise;
+    }
+
+    public override void _ExitTree()
+    {
+        WorldNoise.Emitted -= OnNoise;
+        if (_oldLight != null && Perception.LightLevelAt == LightAt) Perception.LightLevelAt = _oldLight;
+    }
+
+    void SpawnAll()
+    {
+        // lamp row: two Thralls on the lit (north) side
+        Foe("thrall", "row_a", 55f, 3f, 90f, new(48f, 3f), new(80f, 3f));
+        Foe("thrall", "row_b", 75f, 3f, -90f, new(85f, 3f), new(58f, 3f));
+        // bell alley: one Thrall in the mouth, facing in (south)
+        _alleyThrall = Foe("thrall", "alley_mouth", 95f, -6.5f, 0f);
+        // grab corner: one Thrall round the corner, out of the camera's sight
+        _cornerThrall = Foe("thrall", "corner", 98f, -29.5f, 90f);
+        // spine street: a Handler and two Thralls
+        Foe("handler", "spine_handler", 170f, -48f, 0f, new(160f, -40f), new(185f, -55f));
+        Foe("thrall", "spine_a", 150f, -38f, 0f, new(145f, -35f), new(165f, -46f));
+        Foe("thrall", "spine_b", 200f, -63f, 0f, new(195f, -60f), new(212f, -70f));
+        // the stair: one Pack Hunter
+        Foe("thrall_pack", "stair_pack", 223f, -72f, -90f);
+    }
+
+    /// <summary>Lit (1) inside a visible lamp's pool or on the plaza, 0 on a dark street.</summary>
+    public float LightAt(Vector3 world)
+    {
+        var f = Frame(world);
+        if (f.Length() < 48f) return 1f;
+        foreach (var l in _southLamps.Concat(_northLamps))
+            if (l.Visible && IsInstanceValid(l) && (l.GlobalPosition with { Y = world.Y }).DistanceTo(world) <= FestivalTuningLevels.LitRadius) return 1f;
+        return 0f;
+    }
+
+    void OnNoise(WorldNoise.NoiseEvent e)
+    {
+        if (e.Kind != "rock") return;
+        foreach (var (body, id) in _bells)
+            if (IsInstanceValid(body) && body.GlobalPosition.DistanceTo(e.At) <= FestivalTuningLevels.BellHitReach) Ring(id);
+    }
+
+    /// <summary>A rock (or a test) rings a bell: the noise carries, the plaza guard looks, Thralls come to look.</summary>
+    public void Ring(string id)
+    {
+        var bell = _bells.FirstOrDefault(b => b.id == id).body;
+        if (bell == null) return;
+        BellRings++; LastBell = id;
+        WorldNoise.Emit(GetTree(), bell.GlobalPosition with { Y = GlobalPosition.Y }, FestivalTuningLevels.BellNoiseRadius, "bell");
+        if (id == "plaza_bell")
+        {
+            if (_guard != null) { var d = bell.GlobalPosition - _guard.GlobalPosition; _guard.Rotation = new Vector3(0, Mathf.Atan2(d.X, d.Z), 0); GuardLooked = true; }
+            StoryFlags.Set("fest.bell.rung");
+            P?.Post("Ding! The stall-keeper tosses you a sweet.");
+        }
+    }
+
+    public override void _PhysicsProcess(double delta)
+    {
+        if (P == null || !IsInstanceValid(P)) return;
+        Step(P.GlobalPosition, (float)delta, InputMap.HasAction(InputActions.Use) && Input.IsActionPressed(InputActions.Use));
+    }
+
+    /// <summary>One step with the player at this world point (tests drive it directly).</summary>
+    public void Step(Vector3 feet, float d, bool use)
+    {
+        var f = Frame(feet);
+        bool usePressed = use && !_useWas;
+        _useWas = use;
+        if (!_seenFeet) { _seenFeet = true; _lastFeet = feet; }
+        // beats reached. The calm beats come in any order; the escape's (after the speech in the crawl gap) only once
+        // the attack has begun, since the flat and the lamp row share the east spoke street.
+        int attack = Beats.FindIndex(b => b.Data.Id == AttackBeat);
+        bool attacked = attack < 0 || Beats[attack].Reached;
+        for (int i = 0; i < Beats.Count; i++)
+        {
+            var b = Beats[i];
+            if (attack >= 0 && i > attack && !attacked) continue;
+            if (!b.Reached && f.DistanceTo(b.At) <= b.Radius)
+            {
+                b.Reached = true;
+                StoryFlags.Set("fest.beat." + b.Data.Id);
+                BeatReached?.Invoke(b.Data.Id);
+                OnBeat(b.Data.Id);
+                if (i == attack) attacked = true;
+            }
+        }
+        // origin: the move picture after 5 s without moving
+        if (!_moved) { if (feet.DistanceTo(_lastFeet) > 0.3f) _moved = true; else { _idleT += d; if (_idleT >= FestivalTuningLevels.MovePromptSeconds && !MovePromptShown) { MovePromptShown = true; P?.Post("Move: left stick / WASD.  Look: right stick / mouse."); } } }
+        // the friend runs to the halo stair once the race is called
+        if (_friendT >= 0f && _friend != null)
+        {
+            _friendT += d;
+            var to = W(20f, 27f);
+            var dir = (to - _friend.GlobalPosition) with { Y = 0 };
+            if (dir.Length() > 0.3f) _friend.GlobalPosition += dir.Normalized() * Mathf.Min(dir.Length(), FestivalTuningLevels.FriendSpeed * d);
+        }
+        // the wick: Use near it lights it
+        if (usePressed && !WickLit && Pieces.TryGetValue("wick", out var wick) && feet.DistanceTo(wick.GlobalPosition) <= FestivalTuningLevels.UseReach + 1f)
+        {
+            WickLit = true; _wickLight.Visible = true; StoryFlags.Set("fest.wick.lit"); P?.Post("The wick catches. Your first flame.");
+        }
+        // the crawl gap: moving in it during the speech breaks the stillness
+        if (Beats.FirstOrDefault(b => b.Data.Id == "crawl_gap") is { Reached: true } && Mathf.Abs(f.X) < 1.5f && f.Y > 11.9f && f.Y < 14.1f)
+        {
+            float speed = (feet - _lastFeet).Length() / Mathf.Max(d, 0.001f);
+            if (speed > FestivalTuningLevels.StillSpeed) { if (StillBreaks == 0) P?.Post("Keep still: let go of the stick."); StillBreaks++; }
+        }
+        // the lamp row goes dark one lamp at a time
+        if (_rowStarted && LampsOut < _southLamps.Count)
+        {
+            _lampT += d;
+            if (_lampT >= FestivalTuningLevels.LampOutGap) { _lampT = 0f; _southLamps[LampsOut].Visible = false; }
+        }
+        // the spare: hold Use on the frame, Use on the satchel, or walk on
+        if (Spare == "" && Beats.FirstOrDefault(b => b.Data.Id == "the_spare") is { Reached: true })
+        {
+            if (use && _frame != null && feet.DistanceTo(_frame.GlobalPosition) <= FestivalTuningLevels.UseReach)
+            {
+                LiftHeld += d;
+                if (LiftHeld >= FestivalTuningLevels.LiftSeconds) Choose("lift");
+            }
+            else LiftHeld = 0f;
+            if (Spare == "" && usePressed && _satchel != null && feet.DistanceTo(_satchel.GlobalPosition) <= FestivalTuningLevels.UseReach) Choose("take");
+            if (Spare == "" && f.X > 128f) Choose("past");
+        }
+        // the top of the Citadel stair
+        if (!Done && f.X >= 226f && Mathf.Abs(f.Y + 75f) < 4f && ToLocal(feet).Y > 1.5f) { Done = true; StoryFlags.Set("fest.escape.done"); Completed?.Invoke(); }
+        _lastFeet = feet;
+    }
+
+    void OnBeat(string id)
+    {
+        switch (id)
+        {
+            case "origin_family": break;
+            case "ring_entry":
+                _friendT = 0f; P?.Post("\"Race you to the lamps!\""); DoorTalk?.Invoke("pro_origin_family");
+                break;
+            case "crawl_gap": CrawlEntered?.Invoke("sc_p_03"); CutsceneCue?.Invoke("sc_p_03"); break;
+            case "hooded_alley":
+                Pulled = true; HoodedPull?.Invoke("pro_hooded");
+                P?.TeleportTo(W(35f, -20f, 0.05f), P.Rotation.Y);
+                if (SpawnFoes && !_pullThrallOut) { _pullThrallOut = true; Foe("thrall", "hooded_walker", 29f, -21.15f, 90f, new(29f, -21.15f), new(42f, -21.15f)); }
+                break;
+            case "lamp_row": _rowStarted = true; break;
+            case "grab_corner":
+                Grabbed = true; ScriptedGrab?.Invoke("grab_corner");
+                if (_cornerThrall != null && IsInstanceValid(_cornerThrall)) _cornerThrall.GlobalPosition = W(96.5f, -28.6f, 0.05f);
+                break;
+            case "citadel_stair": CutsceneCue?.Invoke("cs_p_citadel_stair"); break;
+        }
+    }
+
+    public void Choose(string choice)
+    {
+        if (Spare != "") return;
+        Spare = choice;
+        WorldState.Set("heart.major.01", choice);
+        StoryFlags.Set("fest.spare." + choice);
+        SpareChosen?.Invoke(choice);
+        if (choice == "lift" && _frame != null) _frame.RotationDegrees = new Vector3(0, 0, 70f);
+        if (choice == "take" && _satchel != null) _satchel.Visible = false;
+    }
+}
+
+/// <summary>Festival course numbers. From festival_blockout.json where it gives them; the rest PROTOTYPE [GUESS].</summary>
+public static class FestivalTuningLevels
+{
+    public const float MovePromptSeconds = 5f;   // origin_family: ShowOnce after 5 s of no stick input
+    public const float LiftSeconds = 2f;         // the_spare: lift (hold, 2 s)
+    public const float FriendSpeed = 4.5f;       // PROTOTYPE [GUESS]. The friend runs to the halo stair.
+    public const float UseReach = 1.8f;          // PROTOTYPE [GUESS].
+    public const float StillSpeed = 0.6f;        // PROTOTYPE [GUESS]. Faster than this in the crawl gap breaks stillness.
+    public const float LampOutGap = 0.6f;        // PROTOTYPE [GUESS]. One south lamp goes out every 0.6 s.
+    public const float LampRange = 7f;           // PROTOTYPE [GUESS].
+    public const float LitRadius = 3.5f;         // PROTOTYPE [GUESS]. A lamp's pool for sight (half its range).
+    public const float BellHitReach = 0.9f;      // PROTOTYPE [GUESS]. A rock landing this close rings the bell.
+    public const float BellNoiseRadius = 26f;    // PROTOTYPE [GUESS]. Reaches the alley mouth from the far wall.
+}

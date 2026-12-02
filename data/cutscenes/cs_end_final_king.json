@@ -1,0 +1,96 @@
+{
+  // [DRAFT - Claude] sc_5_05. The actor is CHILD because a seventh life can end as a child (Oriid 16:38); swap to the player's body. No New Game+ follows.
+  "id": "cs_end_final_king",
+  "title": "The Final King",
+  "draft": true,
+  "anchor": "player",
+  "actors": [
+    {
+      "id": "player",
+      "kind": "human",
+      "height": 1.2,
+      "shirt": "#7A5A3A",
+      "pants": "#3A3A3A",
+      "hair": "#4A3020",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0
+    }
+  ],
+  "shots": [
+    {
+      "seconds": 5,
+      "fov": 60,
+      "from": [
+        0,
+        1.4,
+        -6
+      ],
+      "look": [
+        0,
+        6,
+        20
+      ],
+      "line": "Seven sockets burning in seven colours you carried here from seven lives."
+    },
+    {
+      "seconds": 5,
+      "fov": 90,
+      "from": [
+        0,
+        30,
+        -60
+      ],
+      "look": [
+        0,
+        40,
+        200
+      ],
+      "line": "It doesn't fight long. It has lost to you six times."
+    },
+    {
+      "seconds": 6,
+      "fov": 80,
+      "from": [
+        0,
+        3,
+        -14
+      ],
+      "look": [
+        0,
+        30,
+        120
+      ],
+      "line": "The second moon comes apart like a lantern shell and burns up white."
+    },
+    {
+      "seconds": 6,
+      "fov": 85,
+      "from": [
+        0,
+        5,
+        -16
+      ],
+      "look": [
+        0,
+        10,
+        140
+      ],
+      "line": "Through the glass, the black planet greys at the edges of the green. Then the grey softens."
+    },
+    {
+      "seconds": 4,
+      "fov": 45,
+      "from": [
+        0,
+        1.4,
+        -3
+      ],
+      "look_actor": "player",
+      "line": "Tomorrow will be the next morning."
+    }
+  ]
+}

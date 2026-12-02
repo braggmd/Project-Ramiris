@@ -1,0 +1,78 @@
+{
+  // [DRAFT - Claude] sc_5_05. No Epilogue, no post-game. New Game+ can still start from it.
+  "id": "cs_end_damnation",
+  "title": "Damnation",
+  "draft": true,
+  "anchor": "player",
+  "actors": [
+    {
+      "id": "player",
+      "kind": "human",
+      "height": 1.78,
+      "shirt": "#5A4632",
+      "pants": "#2E2A26",
+      "hair": "#4A3020",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0
+    }
+  ],
+  "shots": [
+    {
+      "seconds": 5,
+      "fov": 70,
+      "from": [
+        0,
+        3,
+        -12
+      ],
+      "look": [
+        0,
+        30,
+        100
+      ],
+      "line": "The green goes dark one district at a time. Each one pays for a blow you strike outside time."
+    },
+    {
+      "seconds": 5,
+      "fov": 90,
+      "from": [
+        0,
+        30,
+        -60
+      ],
+      "look": [
+        0,
+        40,
+        200
+      ],
+      "line": "It breaks under the weight of everyone you spent."
+    },
+    {
+      "seconds": 4,
+      "fov": 50,
+      "from": [
+        0,
+        1.6,
+        -4
+      ],
+      "look_actor": "player",
+      "line": "Time starts again. Half the lamps don't."
+    },
+    {
+      "seconds": 5,
+      "fov": 40,
+      "from": [
+        0.5,
+        1,
+        -1.5
+      ],
+      "look_actor": "player",
+      "line": "Your light goes out last. The save ends here.",
+      "sound": "story_card"
+    }
+  ]
+}

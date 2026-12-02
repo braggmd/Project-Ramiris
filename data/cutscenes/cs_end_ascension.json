@@ -1,0 +1,97 @@
+{
+  // [DRAFT - Claude] sc_5_05. The player ascended: five powers left. The Epilogue is seen through people who knew them.
+  "id": "cs_end_ascension",
+  "title": "Ascension",
+  "draft": true,
+  "anchor": "player",
+  "actors": [
+    {
+      "id": "player",
+      "kind": "human",
+      "height": 1.78,
+      "shirt": "#5A4632",
+      "pants": "#2E2A26",
+      "hair": "#4A3020",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0
+    }
+  ],
+  "shots": [
+    {
+      "seconds": 5,
+      "fov": 70,
+      "from": [
+        0,
+        3,
+        -10
+      ],
+      "look": [
+        0,
+        8,
+        20
+      ],
+      "line": "In the stopped sky, every healing light you ever used turns the same way at once."
+    },
+    {
+      "seconds": 4,
+      "fov": 40,
+      "from": [
+        2,
+        1.6,
+        -3
+      ],
+      "look_actor": "player",
+      "line": "Beside you, light takes a shape you know. You put your hand into the light, and she puts hers over it."
+    },
+    {
+      "seconds": 6,
+      "fov": 90,
+      "from": [
+        0,
+        30,
+        -60
+      ],
+      "look": [
+        0,
+        40,
+        200
+      ],
+      "line": "The thing that waited since the First War comes apart like wet paper.",
+      "sound": "story_card"
+    },
+    {
+      "seconds": 5,
+      "fov": 60,
+      "from": [
+        0,
+        1.6,
+        -6
+      ],
+      "look": [
+        0,
+        30,
+        100
+      ],
+      "line": "Time starts again. Through the window, the second moon goes clear."
+    },
+    {
+      "seconds": 6,
+      "fov": 75,
+      "from": [
+        0,
+        4,
+        -14
+      ],
+      "look": [
+        0,
+        20,
+        120
+      ],
+      "line": "Then it fades. One moon over the green. The green is a little wider than it was."
+    }
+  ]
+}

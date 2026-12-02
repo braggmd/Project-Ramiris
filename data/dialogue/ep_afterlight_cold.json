@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The Iron Seal's Afterlight: the lamps are lit and cold.
+  "id": "ep_afterlight_cold",
+  "draft": true,
+  "start": "lamps",
+  "nodes": [
+    {
+      "id": "lamps",
+      "who": "The lamp-tender",
+      "line": "The lamps are lit. Every one. Nobody stops to look at them.",
+      "next": "you"
+    },
+    {
+      "id": "you",
+      "who": "The lamp-tender",
+      "line": "She sees you and puts her taper down. She waits until you've passed to pick it up again."
+    }
+  ]
+}

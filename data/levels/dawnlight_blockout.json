@@ -1,0 +1,450 @@
+{
+ "draft": true,
+ "schemaVersion": 1,
+ "scene": "lab_dawn_tomb",
+ "labyrinth": "dawnlight",
+ "order": "seventh, Act 5 (or early on a run that carried it)",
+ "name": "The Sunstone Waste and the First King's tomb",
+ "world": {
+  "shape": "Open desert of sand and stone, about 1.6 km across, under a slow sun (one crossing an hour on the first pass; the Walk's sites use their own 60 to 90 s light cycles)",
+  "tomb": "At the centre, sunk 8 m",
+  "holds": "Six light stations along the sun's path to the tomb"
+ },
+ "about": "Block-out for Dawnlight: the temple floor, six Walk sites across the Waste, the tomb hall and the King's Shadow, and both sides: the King's Trial (Patience, seven sockets at night) and the Awakening side (Wrath: the Unanswered Hall). Sites use centre and radius like the open block-outs.",
+ "player": {
+  "assumes": "Act 5 with six powers; gets Dawnlight at dawn_r3"
+ },
+ "shadowPath": {
+  "source": "[Oriid Direct - 16:45 - 12/02/2026]",
+  "rule": "A player on the dark path (heart.evil_run) can turn Dawnlight into darkness by sacrificing it at the Seventh Lamp. The lack of light is the Shadow. Otherwise it stays Dawnlight",
+  "power": "power.shadow replaces power.dawnlight for the rest of the run; dawn.sacrificed is set. Systems thread owns its casts (DRAFT: the four Dawnlight casts inverted: Flash Step becomes a step through dark, light pools become pools of dark that hide the player, the ward answer is the same slot)",
+  "walk": "Sites 4 to 6 still play: the dark gaps become safe and the light bands push the player instead. The Waiting Room's door opens after one cycle standing in the dark",
+  "keeper": "The King's Shadow greets the player as kin. DRAFT reading: the Shadow is what is left when someone sacrifices Dawnlight, and Cassius did it in the First War",
+  "trial": "The Patience trial still needs the seven sockets; the seventh is filled with held darkness. The Unanswered Hall plays the same",
+  "moonGate": "Opens to darkness as well as to light: the seal answers either one",
+  "endings": "Only the evil-run places answer a Shadow wielder (iron ring, lamp line, black seam). Ascension needs Dawnlight; a Shadow wielder who walks the black seam (Redemption) gets Dawnlight back for one breath before every power goes out",
+  "saiya": "If Saiya is present she leaves when the lamp is smothered (a5_tomb_rite's 'take' path reads the same)"
+ },
+ "sites": [
+  {
+   "id": "dawn_gate",
+   "name": "The temple floor",
+   "centre": [
+    0,
+    0,
+    0
+   ],
+   "radius": 8,
+   "objects": [
+    {
+     "id": "d0_floor",
+     "kind": "door_labyrinth",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "opensWhen": "sc_5_01 (Act 5); on a run that carried Dawnlight, from Act 1",
+     "note": "The NW temple floor opens into steps down to the Sunstone Waste"
+    }
+   ],
+   "foes": [],
+   "minutes": 1
+  },
+  {
+   "id": "dawn_r1",
+   "name": "The Long Light",
+   "centre": [
+    0,
+    0,
+    120
+   ],
+   "radius": 40,
+   "objects": [
+    {
+     "id": "d1_band",
+     "kind": "light_band",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "width": 12,
+     "cycleSeconds": 90,
+     "note": "A band of slow sunlight crosses the site east to west every 90 s. Outside it the player is pushed back toward the gate (a soft wind of dark, never damage)"
+    }
+   ],
+   "foes": [
+    {
+     "id": "d1_c1",
+     "body": "cultist",
+     "tier": 1,
+     "pos": [
+      10,
+      0,
+      10
+     ],
+     "behaviour": "idle",
+     "wake": "on_sight"
+    },
+    {
+     "id": "d1_c2",
+     "body": "cultist",
+     "tier": 1,
+     "pos": [
+      -10,
+      0,
+      12
+     ],
+     "behaviour": "idle",
+     "wake": "on_sight"
+    }
+   ],
+   "minutes": 4,
+   "notes": [
+    "Cult who followed the player; they suffer the dark push too"
+   ]
+  },
+  {
+   "id": "dawn_r2",
+   "name": "The Waiting Room",
+   "centre": [
+    0,
+    -4,
+    260
+   ],
+   "radius": 14,
+   "objects": [
+    {
+     "id": "d2_door",
+     "kind": "door_wait",
+     "pos": [
+      0,
+      0,
+      12
+     ],
+     "opensWhen": "player still in the light for one full cycle (90 s)",
+     "note": "Any move resets the count. A sand-glass on the door shows it. The shadow does not speak here yet"
+    }
+   ],
+   "foes": [],
+   "minutes": 3
+  },
+  {
+   "id": "dawn_r3",
+   "name": "The Seventh Lamp",
+   "centre": [
+    0,
+    -4,
+    380
+   ],
+   "radius": 16,
+   "objects": [
+    {
+     "id": "d3_lamp",
+     "kind": "dawnlight_source",
+     "pos": [
+      0,
+      1.5,
+      10
+     ],
+     "note": "The First King's echo holds it up. Take it: power.dawnlight. If saiya.rite_done (a5_tomb_rite 'finish'), it comes in full form (dawn.full)"
+    },
+    {
+     "id": "d3_saiya",
+     "kind": "npc_mark",
+     "pos": [
+      2,
+      0,
+      8
+     ],
+     "note": "If Saiya is with the player, a5_tomb_rite plays here"
+    },
+    {
+     "id": "d3_smother",
+     "kind": "lamp_smother",
+     "pos": [
+      0,
+      1.5,
+      10
+     ],
+     "needs": "heart.evil_run (the dark path)",
+     "note": "[Oriid Direct - 16:45 - 12/02/2026] On the dark path a second prompt opens on the lamp: close your hand on it. Dawnlight is sacrificed and becomes its lack: power.shadow (sets dawn.sacrificed). Otherwise the lamp stays Dawnlight and the prompt never shows"
+    }
+   ],
+   "foes": [],
+   "minutes": 3,
+   "echo": {
+    "beat": "the First King in his last days, holding the lamp out without looking up"
+   }
+  },
+  {
+   "id": "dawn_r4",
+   "name": "Making Light",
+   "centre": [
+    60,
+    -4,
+    470
+   ],
+   "radius": 30,
+   "objects": [
+    {
+     "id": "d4_gaps",
+     "kind": "dark_gaps",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "count": 4,
+     "note": "Four stretches of full dark between light pools. Dawnlight makes a 4 m pool for 8 s; chain them across"
+    }
+   ],
+   "foes": [
+    {
+     "id": "d4_w",
+     "body": "thrall_warden",
+     "tier": 2,
+     "pos": [
+      0,
+      0,
+      15
+     ],
+     "behaviour": "idle",
+     "ward": "Thermal",
+     "wake": "on_sight"
+    }
+   ],
+   "minutes": 4
+  },
+  {
+   "id": "dawn_r5",
+   "name": "Every Power",
+   "centre": [
+    0,
+    -4,
+    600
+   ],
+   "radius": 50,
+   "objects": [
+    {
+     "id": "d5_rooms",
+     "kind": "power_rooms",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "note": "One short puzzle per power the player holds, done in the light, each a callback to its labyrinth: burn a root door, bridge a crack, close a circuit, raise a spring, ring a bell, pull a pillar. A power not held is a closed door, never a block"
+    }
+   ],
+   "foes": [
+    {
+     "id": "d5_mix",
+     "body": "cultist",
+     "tier": 2,
+     "pos": [
+      0,
+      0,
+      30
+     ],
+     "behaviour": "idle",
+     "ward": "per room",
+     "wake": "on_sight"
+    }
+   ],
+   "minutes": 8
+  },
+  {
+   "id": "dawn_r6",
+   "name": "The Last Step",
+   "centre": [
+    0,
+    -8,
+    720
+   ],
+   "radius": 10,
+   "objects": [
+    {
+     "id": "d6_edge",
+     "kind": "light_edge",
+     "pos": [
+      0,
+      0,
+      8
+     ],
+     "note": "The light stops at the Keeper's door and waits, a full cycle. Walking in early: the door is dark and won't open. The player waits with it"
+    },
+    {
+     "id": "d6_page",
+     "kind": "grammar_page",
+     "pos": [
+      -4,
+      0,
+      4
+     ],
+     "flag": "campaign.grammar.9",
+     "note": "Field Grammar page .9 (ascension.json: the First King's tomb, before Dawnlight's Keeper), under the step where he waited"
+    }
+   ],
+   "foes": [],
+   "minutes": 3
+  }
+ ],
+ "keeper": {
+  "id": "dawn_keeper",
+  "name": "The tomb hall",
+  "at": [
+   0,
+   -8,
+   740
+  ],
+  "size": {
+   "radius": 18,
+   "h": 14
+  },
+  "boss": "keeper_kings_shadow",
+  "bossData": "data/bosses/keeper_kings_shadow.json",
+  "objects": [
+   {
+    "id": "k_light",
+    "kind": "light_cycle",
+    "pos": [
+     0,
+     12,
+     0
+    ],
+    "cycleSeconds": 60,
+    "note": "A shaft of sun crosses the hall every 60 s (arena piece light_cycle: breaks count in light). The shadow is strongest in the dark and urges the player to fight there"
+   },
+   {
+    "id": "k_echo",
+    "kind": "echo_scene",
+    "pos": [
+     0,
+     0,
+     14
+    ],
+    "note": "dawn_echo: the First King at a writing desk, waiting. He stays for the whole fight and finishes one line of the seal at the win"
+   },
+   {
+    "id": "k_gate",
+    "kind": "moon_gate_mark",
+    "pos": [
+     0,
+     0,
+     18
+    ],
+    "note": "The win opens the moon gate's ground side (sc_5_04)"
+   }
+  ],
+  "rewards": [
+   "power.dawnlight full",
+   "labyrinth.dawnlight.keeper",
+   "the moon gate open"
+  ],
+  "minutes": 7
+ },
+ "sides": {
+  "trial": {
+   "id": "dawn_trial",
+   "side": "virtue: Patience",
+   "flag": "labyrinth.dawnlight.trial",
+   "grammar": "campaign.grammar.5",
+   "opens": "After the King's shadow falls, before the moon gate; on a run that carried Dawnlight, from the first visit",
+   "where": "The Waste at night: the slow sun has set and will not rise",
+   "sockets": [
+    {
+     "power": "pyre",
+     "site": "dawn_r1",
+     "puzzle": "burn a buried lamp"
+    },
+    {
+     "power": "hoarfrost",
+     "site": "dawn_r2",
+     "puzzle": "bridge a sinkhole"
+    },
+    {
+     "power": "volt",
+     "site": "dawn_r4",
+     "puzzle": "close a dead circuit"
+    },
+    {
+     "power": "aqua",
+     "site": "dawn_r4",
+     "puzzle": "raise a dry spring"
+    },
+    {
+     "power": "thrum",
+     "site": "dawn_r5",
+     "puzzle": "find a buried bell by sound"
+    },
+    {
+     "power": "draw",
+     "site": "dawn_r5",
+     "puzzle": "pull a fallen pillar upright"
+    },
+    {
+     "power": "dawnlight",
+     "site": "dawn_r6",
+     "puzzle": "hold a pool of light until the door reads it"
+    }
+   ],
+   "rule": "Outside light the player makes, the dark pushes them back to the last lit socket. Lantern finish: never let your own light go out. Iron finish: all seven under 20 minutes",
+   "beast": {
+    "id": "keeper_kings_shadow",
+    "tier": 3,
+    "ward": "full adapting",
+    "note": "Returns, strongest in the dark; fight only inside light you made"
+   },
+   "pass": "kt_dawnlight_passed: the Echo lies down to sleep; sets labyrinth.dawnlight.trial and campaign.grammar.5"
+  },
+  "awakening": {
+   "id": "dawn_wrath",
+   "side": "anti-virtue: Wrath",
+   "flag": "labyrinth.dawnlight.own_step",
+   "opens": "With labyrinth.dawnlight.keeper; on a run that carried Dawnlight, from the first visit",
+   "where": "The Unanswered Hall, behind the tomb: a bare hall with the Echo of the First King asleep at its centre",
+   "rule": "The King's Shadow (Cassius as he was) comes in and strikes the sleeping Echo again and again, taunting the player. Striking the Shadow first fails the step (it laughs and the hall resets). The step is to stand between them and only parry, a full 60 s cycle, until the light comes round. Then he can be struck, and he goes",
+   "objects": [
+    {
+     "id": "w_echo",
+     "kind": "echo_sleeping",
+     "pos": [
+      0,
+      0,
+      10
+     ]
+    },
+    {
+     "id": "w_shadow",
+     "kind": "npc_hostile",
+     "pos": [
+      0,
+      0,
+      16
+     ],
+     "who": "The King's Shadow",
+     "note": "Uses the Keeper's moves at half damage; never attacks the player first"
+    }
+   ],
+   "pass": "sets labyrinth.dawnlight.own_step; the Echo, still asleep, says one word: 'Thank you.'"
+  }
+ },
+ "minutesFirstRun": 33,
+ "flags": [
+  "power.dawnlight",
+  "dawn.full",
+  "power.shadow",
+  "dawn.sacrificed",
+  "labyrinth.dawnlight.walk",
+  "labyrinth.dawnlight.echo",
+  "labyrinth.dawnlight.keeper",
+  "labyrinth.dawnlight.cleared",
+  "labyrinth.dawnlight.trial",
+  "labyrinth.dawnlight.own_step",
+  "campaign.grammar.5",
+  "campaign.grammar.9"
+ ],
+ "art": "White stone and pale sand under a low gold sun; the tomb hall's single shaft of light. At night the Waste is the darkest place in the game."
+}

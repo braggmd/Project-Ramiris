@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The top step, Best ready: the Echo's last words before the climb. Pride/Humility is his pair (Oriid card 16:25).
+  "id": "a5_echo_ready",
+  "draft": true,
+  "start": "say",
+  "nodes": [
+    {
+      "id": "say",
+      "who": "The First King",
+      "line": "Everything I wrote said I was the last King anyone would need.",
+      "next": "end"
+    },
+    {
+      "id": "end",
+      "who": "The First King",
+      "line": "Go up. Be the first one who wasn't."
+    }
+  ]
+}

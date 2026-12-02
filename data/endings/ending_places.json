@@ -145,13 +145,153 @@
    "major_choice": 33
   }
  ],
+ "cycle": {
+  "source": "[Oriid via card - 16:35 - 12/02/2026]; Claude/scripts/endings/ending_cycle.json",
+  "rule": "ws.ending keeps its values (best, good, temp, iron_seal, damnation, redemption) for code that reads it; ending.cycle names the cycle ending and is what ngplus.seen.<id> records",
+  "byPlace": {
+   "stair_of_seven": {
+    "player": "ascension",
+    "saiya": "saiyas_ascension",
+    "final_king": "the_final_king"
+   },
+   "seal_stone": {
+    "player": "the_watch",
+    "companion": "the_parting"
+   },
+   "black_seam": "redemption",
+   "iron_ring": "iron_seal",
+   "lamp_line": "damnation"
+  },
+  "cutscene": {
+   "ascension": "cs_end_ascension",
+   "saiyas_ascension": "cs_end_saiya",
+   "the_watch": "cs_end_watch",
+   "the_parting": "cs_end_parting",
+   "redemption": "cs_end_redemption",
+   "iron_seal": "cs_end_iron",
+   "damnation": "cs_end_damnation",
+   "the_unmaking": "cs_end_unmaking",
+   "the_final_king": "cs_end_final_king"
+  }
+ },
+ "ramiris": {
+  "source": "[Oriid Direct - 16:43 - 12/02/2026]",
+  "value": "ws.ramiris.shape",
+  "romanceFlag": "romance.<id>: one at a time, set by the romance talks in Claude/scripts/romance/ (rm_<id>_commit); committing to a new one clears the old. Lost if the companion leaves or dies before the stalemate",
+  "pick": [
+   "romance.saiya -> saiya",
+   "romance.kaelin -> kaelin",
+   "romance.lirael -> lirael",
+   "player female and romanced (romance.<any>) -> player",
+   "else -> default"
+  ],
+  "default": "a slightly larger human in a light body, medium build",
+  "fill": "{ramiris_shape} in a5_ramiris: one line naming whose shape it is",
+  "note": "If two female romances are possible the latest one wins (DRAFT)"
+ },
+ "stairTalk": {
+  "notReady": [
+   "a5_echo_missing_trial",
+   "a5_echo_missing_step",
+   "a5_echo_missing_grammar"
+  ],
+  "ready": "a5_echo_ready",
+  "stalemate": {
+   "byShape": "ws.ramiris.shape",
+   "saiya": "a5_ramiris_saiya",
+   "kaelin": "a5_ramiris_kaelin",
+   "lirael": "a5_ramiris_lirael",
+   "player": "a5_ramiris_player",
+   "default": "a5_ramiris_default"
+  }
+ },
+ "unmaking": {
+  "id": "the_unmaking",
+  "place": null,
+  "fires": [
+   "On entering the window room when no place answers: Field Grammar under 60, not ending.best_ready, not heart.evil_run. After the player has tried any place once or waited 120 s, the Celestial stops playing",
+   "At the start of sc_5_05 if every Ring district is lost (District Price)",
+   "At the start of sc_5_05 if four or more priests lived at the seal break and Overtime was lost"
+  ],
+  "talk": [
+   "a5_unmaking"
+  ],
+  "cutscene": "cs_end_unmaking",
+  "sets": [
+   "ws.ending=unmaking",
+   "ending.cycle=the_unmaking",
+   "ending.chosen"
+  ],
+  "epilogue": "none",
+  "next": "New Game+ (ng_wake)"
+ },
+ "finalKing": {
+  "id": "the_final_king",
+  "place": "stair_of_seven",
+  "needs": [
+   "ngplus.seen.ascension",
+   "ngplus.seen.saiyas_ascension",
+   "ngplus.seen.the_watch",
+   "ngplus.seen.the_parting",
+   "ngplus.seen.redemption",
+   "ngplus.seen.iron_seal",
+   "ngplus.seen.damnation",
+   "ending.best_ready"
+  ],
+  "arrival": "a5_final_king (replaces a5_moon)",
+  "act": "The sockets are already lit. Climb. Tiers 1 to 3 as on Ascension. At the stalemate Ramiris and the player end it together",
+  "commit": "The top step",
+  "talk": [
+   "a5_echo_ready",
+   "a5_ramiris_<ws.ramiris.shape>"
+  ],
+  "cutscene": "cs_end_final_king",
+  "sets": [
+   "ws.ending=final_king",
+   "ending.cycle=the_final_king",
+   "ending.chosen"
+  ],
+  "epilogue": [
+   "ep_afterlight",
+   "ep_crown_council",
+   "ep_evening",
+   "ep_final_king"
+  ],
+  "next": "none: the regression ends"
+ },
  "routes": {
   "route_main": {
    "place": "stair_of_seven"
   },
+  "route_saiya": {
+   "place": "stair_of_seven",
+   "ascender": "saiya"
+  },
+  "route_watch": {
+   "place": "seal_stone",
+   "vessel": "player"
+  },
+  "route_parting": {
+   "place": "seal_stone",
+   "vessel": "rhen"
+  },
+  "route_redemption": {
+   "place": "black_seam"
+  },
   "route_evil": {
    "place": "iron_ring",
    "group": "council"
+  },
+  "route_damnation": {
+   "place": "lamp_line"
+  },
+  "route_unmaking": {
+   "place": null,
+   "wait": 120
+  },
+  "route_final_king": {
+   "place": "stair_of_seven",
+   "ngplus": "all seven seen"
   }
  },
  "forTheGameThread": [

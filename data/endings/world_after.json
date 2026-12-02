@@ -15,8 +15,8 @@
    "variant": "player",
    "when": "ws.ending=best and ending.ascender=player",
    "celestial": {
-    "state": "pending",
-    "note": "Waits on Oriid's card: what happens to the Celestial after Remiris steps in",
+    "state": "ended",
+    "note": "Ended for good: Ramiris and the awakened player destroy it together [Oriid via card - 16:38 - 12/02/2026]",
     "tiersPlayed": [
      1,
      2,
@@ -90,8 +90,8 @@
    "variant": "saiya",
    "when": "ws.ending=best and ending.ascender=saiya",
    "celestial": {
-    "state": "pending",
-    "note": "Waits on Oriid's card: what happens to the Celestial after Remiris steps in",
+    "state": "ended",
+    "note": "Ended for good: Ramiris and the awakened player destroy it together [Oriid via card - 16:38 - 12/02/2026]",
     "tiersPlayed": [
      1,
      "2 and 3 fought by Saiya; the player sees one blink (a5c_saiya_ascend_after)"
@@ -545,13 +545,13 @@
    "variant": "innocents",
    "when": "ws.ending=damnation",
    "celestial": {
-    "state": "pending",
+    "state": "ended (by the bloody route; the player dies after)",
     "tiersPlayed": [
      1,
      2,
      3
     ],
-    "note": "The bloody route (Oriid 16:23): the sacrificed buy the power to fight it outside time. Those deaths are permanent in every dimension. No Remiris; the dead tip the stalemate"
+    "note": "The bloody route (Oriid 16:23): the sacrificed buy the power to fight it outside time. Those deaths are permanent in every dimension. No Ramiris; the dead tip the stalemate"
    },
    "sky": {
     "falseMoon": "black"

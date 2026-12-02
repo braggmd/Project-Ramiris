@@ -1,0 +1,77 @@
+{
+  // [DRAFT - Claude] sc_5_05. Evil run. The player rules through the Veiled Flame. Adult content flag (major choice 33).
+  "id": "cs_end_iron",
+  "title": "The Iron Seal",
+  "draft": true,
+  "anchor": "player",
+  "actors": [
+    {
+      "id": "player",
+      "kind": "human",
+      "height": 1.78,
+      "shirt": "#5A4632",
+      "pants": "#2E2A26",
+      "hair": "#4A3020",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0
+    }
+  ],
+  "shots": [
+    {
+      "seconds": 4,
+      "fov": 35,
+      "from": [
+        0.6,
+        1,
+        -1
+      ],
+      "look": [
+        0,
+        1,
+        0.5
+      ],
+      "line": "The last token goes in. The ring takes it like a mouth."
+    },
+    {
+      "seconds": 5,
+      "fov": 60,
+      "from": [
+        0,
+        2,
+        -6
+      ],
+      "look_actor": "player",
+      "line": "Somewhere under the green, the people it stood for stop at once."
+    },
+    {
+      "seconds": 6,
+      "fov": 80,
+      "from": [
+        0,
+        3,
+        -12
+      ],
+      "look": [
+        0,
+        30,
+        60
+      ],
+      "line": "The second moon goes black. A hole in the stars."
+    },
+    {
+      "seconds": 4,
+      "fov": 45,
+      "from": [
+        1.5,
+        1.6,
+        -3
+      ],
+      "look_actor": "player",
+      "line": "The ring cools. It has what it wanted. So do you."
+    }
+  ]
+}

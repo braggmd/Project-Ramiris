@@ -1,0 +1,110 @@
+{
+  // [DRAFT - Claude] sc_5_05. The player keeps all seven powers. Gives item.saiya_pin.
+  "id": "cs_end_saiya",
+  "title": "Saiya's Ascension",
+  "draft": true,
+  "anchor": "player",
+  "actors": [
+    {
+      "id": "saiya",
+      "kind": "robed",
+      "height": 1.66,
+      "shirt": "#2E2E36",
+      "pants": "#2A2440",
+      "hair": "#EDEDED",
+      "pos": [
+        0,
+        10,
+        18
+      ],
+      "yaw": 180
+    },
+    {
+      "id": "player",
+      "kind": "human",
+      "height": 1.78,
+      "shirt": "#5A4632",
+      "pants": "#2E2A26",
+      "hair": "#4A3020",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0
+    }
+  ],
+  "shots": [
+    {
+      "seconds": 4,
+      "fov": 45,
+      "from": [
+        1.5,
+        1.6,
+        -3
+      ],
+      "look_actor": "saiya",
+      "line": "She takes the lamp from your hands and doesn't look back."
+    },
+    {
+      "seconds": 5,
+      "fov": 60,
+      "from": [
+        0,
+        6,
+        4
+      ],
+      "look": [
+        0,
+        12,
+        22
+      ],
+      "line": "She climbs. Each lit step goes out behind her."
+    },
+    {
+      "seconds": 1.5,
+      "fov": 50,
+      "from": [
+        0,
+        1.6,
+        -2
+      ],
+      "look": [
+        0,
+        12,
+        22
+      ],
+      "line": "You blink."
+    },
+    {
+      "seconds": 5,
+      "fov": 50,
+      "from": [
+        0,
+        11,
+        19
+      ],
+      "look": [
+        0,
+        11.5,
+        20
+      ],
+      "line": "A crescent pin on the top step, still warm."
+    },
+    {
+      "seconds": 6,
+      "fov": 80,
+      "from": [
+        0,
+        4,
+        -14
+      ],
+      "look": [
+        0,
+        30,
+        120
+      ],
+      "line": "Through the glass, a long tear in the planet's sky, and a new scar on the Reach. The second moon fades."
+    }
+  ]
+}

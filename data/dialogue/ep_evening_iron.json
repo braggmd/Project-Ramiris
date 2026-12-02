@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The Iron Seal's evening: the player rules through the Veiled Flame.
+  "id": "ep_evening_iron",
+  "draft": true,
+  "start": "hall",
+  "nodes": [
+    {
+      "id": "hall",
+      "who": "The Old Castle",
+      "line": "The knights stand when you come in. They always will now.",
+      "next": "moon"
+    },
+    {
+      "id": "moon",
+      "who": "The Old Castle",
+      "line": "Through the high window, the second moon is black, a hole in the stars. Nobody in the city says it out loud."
+    }
+  ]
+}

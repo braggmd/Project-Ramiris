@@ -667,6 +667,61 @@ public partial class CoreLoopTest
             $"load={questsLoad} quests={QuestLog.All.Count} errs={questErrs.Count + routeErrs.Count} [{string.Join("; ", questErrs.Concat(routeErrs).Take(3))}] syntax={checkTalk} holds={checkHolds} wrongAct={wrongAct} heard={questHeard} active={questActive} done={questDone} route={routeWalks} (done {routeDone}/{mainRoute?.Quests.Length}, forced {QuestLog.Forced.Count}, expected flags not set by quests: {notSet.Count})", "m1");
         StoryFlags.Clear(); QuestLog.Reset();
 
+        // Pyre labyrinth fire puzzles on the block-out
+        StoryFlags.Clear();
+        Remiris.Levels.PyreKit.Register();
+        var pyreLevel = Remiris.Levels.Blockout.Build(_main, "pyre", new Vector3(600f, 40f, 600f), null, spawnFoes: false);
+        await Frames(4);
+        var pk = pyreLevel.Kit as Remiris.Levels.PyreKit;
+        pk.SetPhysicsProcess(false);
+        void PyreRun(float seconds) { for (float t = 0f; t < seconds; t += 0.25f) pk.Step(0.25f); }
+        void Heat(Remiris.World.StatusHost h) => h.Apply(Remiris.World.StatusIds.Heated);
+        bool pyreBuilt = pk != null && pk.Lamps.Count >= 11 && pk.Fuels.Count >= 7 && pk.Wicks.Count == 3;
+        // r1: two sconces open the first door
+        var exit1 = pyreLevel.Doors["r1_exit"];
+        Heat(pk.Lamps.First(l => l.Id == "r1_sconce_l").Host); pk.Step(0.1f);
+        bool oneLamp = !exit1.Open;
+        Heat(pk.Lamps.First(l => l.Id == "r1_sconce_r").Host); pk.Step(0.1f);
+        bool twoLamps = exit1.Open;
+        pk.TakeSource();
+        // r2: fire runs root A, strand, root B; B burning through drops the roof
+        var rootA = pk.Fuels.First(f => f.Id == "r2_rootsA"); var rootB = pk.Fuels.First(f => f.Id == "r2_rootsB");
+        Heat(rootA.Host); PyreRun(rootA.BurnSeconds + 0.5f);
+        bool aGone = rootA.Burnt && !rootA.Node.Visible;
+        PyreRun(14f);
+        bool roofFell = rootB.Burnt && pyreLevel.States.Contains("r2_roof_fall");
+        // r3: lighting the west niche runs the line east, wicks open in order
+        Heat(pk.Lamps.First(l => l.Id == "r3_niche_W").Host); pk.Step(0.1f);
+        bool lineStarts = pk.LineBurning && pk.LineDir == 1;
+        PyreRun(1.5f);
+        bool firstDoor = pyreLevel.Doors["r3_D1"].Open && !pyreLevel.Doors["r3_D3"].Open;
+        PyreRun(5f);
+        bool allDoors = pyreLevel.Doors["r3_D2"].Open && pyreLevel.Doors["r3_D3"].Open && !pk.LineBurning;
+        // r4: one lamp in each cage opens the seals; two in a cage does not
+        var seals = pyreLevel.Doors["r4_seals"];
+        Heat(pk.Lamps.First(l => l.Id == "r4_a1").Host); Heat(pk.Lamps.First(l => l.Id == "r4_a2").Host); Heat(pk.Lamps.First(l => l.Id == "r4_b1").Host); Heat(pk.Lamps.First(l => l.Id == "r4_c1").Host);
+        pk.Step(0.1f);
+        bool twoInCage = !seals.Open;
+        pk.PutOut(pk.Lamps.First(l => l.Id == "r4_a2"));
+        bool sealsOpen = seals.Open;
+        // r5: three bales smoking at once is too much
+        foreach (var bale in pk.Fuels.Where(f => f.Kind == "fuel_smoke").Take(2)) pk.Ignite(bale);
+        pk.Step(0.1f);
+        bool twoBalesFine = pk.Smoking == 2 && pk.Chokes == 0;
+        // r6: heat held on the sealed store blows it
+        var storeHost = pyreLevel.Markers["r6_store"].FindChild("StatusHost", true, false) as Remiris.World.StatusHost;
+        Heat(storeHost); PyreRun(1f);
+        bool storeHolds = !pk.StoreBlown && pk.StoreHeat > 0.5f;
+        Heat(storeHost); PyreRun(2.5f);
+        bool storeBlew = pk.StoreBlown && StoryFlags.Has("pyre_store_burned") && pyreLevel.States.Contains("r6_blast");
+        var (keeperAt, _) = pyreLevel.KeeperSpot;
+        Check(pyreBuilt && oneLamp && twoLamps && pk.SourceTaken && aGone && roofFell && lineStarts && firstDoor && allDoors && twoInCage && sealsOpen && twoBalesFine && storeHolds && storeBlew && keeperAt != Vector3.Zero,
+            "m1 Pyre labyrinth puzzles: two sconces open the stair door; fire runs root to strand to root and the roof falls; the oil line lit at one end opens its three doors in order; the seal door wants exactly one lamp per cage; two smoke bales are safe; heat held three seconds blows the sealed store and raises the ramp",
+            $"built={pyreBuilt} (lamps {pk?.Lamps.Count}, fuels {pk?.Fuels.Count}, wicks {pk?.Wicks.Count}) r1={oneLamp}/{twoLamps} r2={aGone}/{roofFell} r3={lineStarts}/{firstDoor}/{allDoors} r4={twoInCage}/{sealsOpen} r5={twoBalesFine} r6={storeHolds}/{storeBlew} (heat {pk?.StoreHeat:0.0})", "m1");
+        pyreLevel.QueueFree();
+        StoryFlags.Clear();
+        await Frames(2);
+
         // endings as acts at places (OPTION): progress decides which places answer
         StoryFlags.Clear(); EndingPlaces.Reset();
         var endErrs = new List<string>();

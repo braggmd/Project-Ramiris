@@ -31,7 +31,7 @@
       "id": "end",
       "goal": "Serve the sentence, fight your way out, or run.",
       "done": [
-        "ws.rf.warren=sentenced|ws.rf.warren=hostile|ws.rf.warren=watched"
+        "ws.rf_state=sentenced|ws.rf_state=hostile|ws.rf_state=watched"
       ]
     }
   ],

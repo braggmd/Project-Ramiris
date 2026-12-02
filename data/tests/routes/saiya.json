@@ -1,0 +1,346 @@
+{
+  // [DRAFT - Claude] Campaign-bot route. choices: dialogue id -> node id -> the goto of the option to pick. Options the bot cannot pick (a need not met) fall back to the first open option, logged.
+ "id": "route_saiya",
+ "draft": true,
+ "about": "Good heart, every labyrinth on both passes, Saiya saved early and sworn. Gives her the First King's lamp at the stair: Saiya's Ascension.",
+ "ending_act": {
+  "place": "stair_of_seven",
+  "ascender": "saiya"
+ },
+ "choices": {
+  "a2_aqua_mercy_after": {
+   "after": "rest"
+  },
+  "a2_choke3_moment": {
+   "gate": "cover"
+  },
+  "a2_handler": {
+   "talk": "listen"
+  },
+  "a2_listening_well": {
+   "pay": "open"
+  },
+  "a2_rhen_test": {
+   "ask": "share"
+  },
+  "a2_who_you_house": {
+   "note": "paid"
+  },
+  "a3_kaelin_test": {
+   "ask": "whole"
+  },
+  "a3_lirael_test": {
+   "ask": "heal"
+  },
+  "a3_oath_kaelin": {
+   "ask": "sworn"
+  },
+  "a3_oath_lirael": {
+   "ask": "sworn"
+  },
+  "a3_oath_rhen": {
+   "ask": "sworn"
+  },
+  "a3_oath_saiya": {
+   "ask": "sworn"
+  },
+  "a3_saiya_clock": {
+   "warn": "now"
+  },
+  "a3_stand_kessel": {
+   "after": "freed"
+  },
+  "a3_stand_krenn": {
+   "after": "freed"
+  },
+  "a3_stand_ondrak": {
+   "after": "cleansed"
+  },
+  "a3_stand_ruhl": {
+   "after": "returned"
+  },
+  "a3_stand_saur": {
+   "after": "relit"
+  },
+  "a3_stand_varn": {
+   "after": "paid"
+  },
+  "a3_vow": {
+   "bell": "shelter"
+  },
+  "a3_wade_thread": {
+   "end_of_thread": "home"
+  },
+  "a4_district_price": {
+   "choose": "poor"
+  },
+  "a4_edge_envoy": {
+   "offer": "trade"
+  },
+  "a4_edge_prisoner": {
+   "beg": "refuse"
+  },
+  "a4_infected_district": {
+   "choose": "cleanse"
+  },
+  "a4_wade_door": {
+   "after": "home"
+  },
+  "a5c_kaelin_eve": {
+   "ask": "keep"
+  },
+  "a5c_saiya_eve": {
+   "ask": "yes"
+  },
+  "a5_tomb_rite": {
+   "rite": "finish"
+  },
+  "ep_crown_council": {
+   "stone": "crown"
+  },
+  "fl_flame_surrendered": {
+   "open": "r1"
+  },
+  "fl_grove_shards": {
+   "open": "r1"
+  },
+  "fl_guard_fence": {
+   "open": "r1"
+  },
+  "fl_houses_dark": {
+   "open": "r1"
+  },
+  "fl_lampthieves_last": {
+   "open": "r1"
+  },
+  "fl_scholars_fragment": {
+   "open": "r1"
+  },
+  "fl_sea_wreck": {
+   "open": "r1"
+  },
+  "fl_windborne_run": {
+   "open": "r1"
+  },
+  "gate_flame_pay": {
+   "offer": "paid"
+  },
+  "gate_flame_reckoning": {
+   "wait": "a"
+  },
+  "gate_reefborn_pay": {
+   "offer": "paid"
+  },
+  "gate_reefborn_reckoning": {
+   "wait": "a"
+  },
+  "gate_vaults_pay": {
+   "offer": "paid"
+  },
+  "gate_vaults_reckoning": {
+   "wait": "a"
+  },
+  "gate_windborne_pay": {
+   "offer": "paid"
+  },
+  "gate_windborne_reckoning": {
+   "wait": "a"
+  },
+  "a1_choke2_moment": {
+   "line": "hold"
+  },
+  "a1_frost_bottom": {
+   "bottom": "thaw"
+  },
+  "a1_plaza_word_test": {
+   "offer": "keep"
+  },
+  "pro_spare": {
+   "pinned": "helped"
+  },
+  "rf_read_absolute_evil": {
+   "no": "other"
+  },
+  "rf_reckoning": {
+   "pell": "hear"
+  },
+  "rf_smuggler": {
+   "offer": "paid"
+  },
+  "rq_ice_5": {
+   "start": "pay"
+  },
+  "rq_peaks_runner": {
+   "start": "take"
+  },
+  "rq_reach_deserter": {
+   "start": "keep"
+  },
+  "rq_sea_4": {
+   "start": "legion"
+  }
+ },
+ "quests": [
+  "q_main_sc_p_01",
+  "q_main_sc_p_02",
+  "q_main_sc_p_03",
+  "q_main_sc_p_04",
+  "q_main_sc_p_05",
+  "q_main_sc_p_06",
+  "q_main_sc_p_07",
+  "q_main_sc_1_01",
+  "q_main_sc_1_02",
+  "q_main_sc_1_03",
+  "q_main_sc_1_04",
+  "q_main_sc_1_05",
+  "q_main_sc_1_06",
+  "q_lab_pyre",
+  "q_main_sc_1_08",
+  "q_main_sc_1_09",
+  "q_lab_hoarfrost",
+  "q_main_sc_1_11",
+  "q_main_sc_1_12",
+  "q_sq_lumen_hours",
+  "q_sq_spine_kit",
+  "q_sq_spine_names",
+  "q_sq_warren_shelter",
+  "q_sq_dust_stair",
+  "q_sq_vein_whistle",
+  "q_region_crowns",
+  "q_rq_crowns_kids",
+  "q_rq_crowns_quarry",
+  "q_region_ice",
+  "q_rq_ice_statue",
+  "q_rq_ice_springs",
+  "q_main_sc_2_01",
+  "q_main_sc_2_02",
+  "q_lab_volt",
+  "q_lab_aqua",
+  "q_lab_thrum",
+  "q_main_sc_2_06",
+  "q_main_sc_2_07",
+  "q_main_sc_2_08",
+  "q_main_sc_2_09",
+  "q_main_sc_2_10",
+  "q_main_sc_2_11",
+  "q_main_sc_2_12",
+  "q_main_sc_2_13",
+  "q_main_sc_2_14",
+  "q_sq_crown_son",
+  "q_sq_ink_pages",
+  "q_sq_warren_walls",
+  "q_region_reach",
+  "q_rq_reach_birds",
+  "q_rq_reach_deserter",
+  "q_region_sea",
+  "q_rq_sea_koi",
+  "q_rq_sea_whale",
+  "q_main_sc_3_01",
+  "q_main_sc_3_02",
+  "q_main_sc_3_03",
+  "q_main_sc_3_04",
+  "q_main_sc_3_05",
+  "q_main_sc_3_06",
+  "q_lab_draw",
+  "q_hunt_almoner",
+  "q_hunt_shepherd",
+  "q_hunt_mender",
+  "q_hunt_reader",
+  "q_hunt_chandler",
+  "q_hunt_vestal",
+  "q_main_sc_3_09",
+  "q_main_sc_3_10",
+  "q_main_sc_3_11",
+  "q_main_sc_3_12",
+  "q_main_sc_3_13",
+  "q_sq_lumen_arcade",
+  "q_sq_spine_bell",
+  "q_sq_crown_credit",
+  "q_sq_ink_copyist",
+  "q_sq_dust_fence",
+  "q_sq_vein_shift",
+  "q_region_groves",
+  "q_rq_groves_lost",
+  "q_rq_groves_blight",
+  "q_region_veil",
+  "q_rq_veil_seed",
+  "q_rq_veil_stone",
+  "q_main_sc_4_01",
+  "q_main_sc_4_02",
+  "q_main_sc_4_03",
+  "q_main_sc_4_04",
+  "q_main_sc_4_05",
+  "q_main_sc_4_06",
+  "q_main_sc_4_07",
+  "q_main_sc_4_08",
+  "q_trial_pyre",
+  "q_trial_hoarfrost",
+  "q_trial_volt",
+  "q_trial_aqua",
+  "q_trial_thrum",
+  "q_trial_draw",
+  "q_own_pyre",
+  "q_own_aqua",
+  "q_lab_dawnlight",
+  "q_trial_dawnlight",
+  "q_sq_lumen_halo",
+  "q_sq_crown_garden",
+  "q_sq_ink_reading",
+  "q_sq_warren_bread",
+  "q_sq_dust_lamps",
+  "q_sq_vein_gate",
+  "q_faction_guard",
+  "q_faction_syndicates",
+  "q_faction_houses",
+  "q_faction_scholars",
+  "q_faction_veiled_flame",
+  "q_faction_windborne",
+  "q_faction_grove_wardens",
+  "q_faction_verdant_kin",
+  "q_main_sc_5_02",
+  "q_main_sc_5_03",
+  "q_main_sc_5_04",
+  "q_main_sc_5_05",
+  "q_faction_sea_groups",
+  "q_region_rf",
+  "q_rq_peaks_anchor",
+  "q_rq_peaks_runner",
+  "q_rf_home",
+  "q_gate_windborne",
+  "q_gate_reefborn",
+  "q_gate_flame",
+  "q_gate_vaults"
+ ],
+ "expect": {
+  "flags": [
+   "campaign.cassius.dead",
+   "labyrinth.pyre.trial",
+   "labyrinth.hoarfrost.trial",
+   "labyrinth.volt.trial",
+   "labyrinth.aqua.trial",
+   "labyrinth.thrum.trial",
+   "labyrinth.draw.trial",
+   "labyrinth.dawnlight.trial",
+   "labyrinth.pyre.own_step",
+   "labyrinth.hoarfrost.own_step",
+   "labyrinth.volt.own_step",
+   "labyrinth.aqua.own_step",
+   "labyrinth.thrum.own_step",
+   "labyrinth.draw.own_step",
+   "labyrinth.dawnlight.own_step",
+   "campaign.priest.dead.almoner",
+   "campaign.priest.dead.shepherd",
+   "campaign.priest.dead.mender",
+   "campaign.priest.dead.reader",
+   "campaign.priest.dead.chandler",
+   "campaign.priest.dead.vestal",
+   "companion.saiya.oath",
+   "saiya.mastered"
+  ],
+  "values": {
+   "ws.ending": "best",
+   "ending.cycle": "saiyas_ascension"
+  },
+  "not": []
+ }
+}

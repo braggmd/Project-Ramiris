@@ -66,10 +66,23 @@ public partial class Blockout : Node3D
     public static Vector3 Local(BlockoutData.Room r, Vector3 p) => r.At + p;
     /// <summary>A room-local point in the world.</summary>
     public Vector3 World(BlockoutData.Room r, Vector3 p) => ToGlobal(Local(r, p));
-    public Vector3 Entry(string room) { var r = Data.RoomById(room); return r == null ? GlobalPosition : World(r, new Vector3(0, 0.1f, 1.2f)); }
+    public Vector3 Entry(string room)
+    {
+        var r = Data.RoomById(room);
+        if (r == null) return Course != null ? Course.Start : GlobalPosition;
+        return r.Open ? World(r, new Vector3(0, 0.1f, -(r.Radius - 1.5f))) : World(r, new Vector3(0, 0.1f, 1.2f));
+    }
+    /// <summary>Where a run starts: the first room's entry, or the Festival course's start (inside the family flat).</summary>
+    public Vector3 Start => Course != null ? Course.Start : Entry(Data.Rooms.FirstOrDefault()?.Id ?? "");
+    /// <summary>The Festival escape course when this file is a beat script, else null.</summary>
+    public FestivalCourse Course { get; private set; }
+    /// <summary>Open-scale labyrinths: the ground plane's level-frame bounds (x0, z0, x1, z1).</summary>
+    public Rect2 OpenGround { get; private set; }
     /// <summary>Where the boss stands (arena centre) and which way it faces (toward the entry). Spawning is the game thread's.</summary>
     public (Vector3 pos, float yaw) KeeperSpot =>
-        Data.Keeper == null ? (GlobalPosition, 0f) : (World(Data.Keeper, new Vector3(0, 0.05f, Data.Keeper.Radius > 0 ? Data.Keeper.Radius * 1.4f : Data.Keeper.L * 0.7f)), Mathf.Pi + GlobalRotation.Y);
+        Data.Keeper == null ? (GlobalPosition, 0f)
+        : Data.Keeper.Open ? (World(Data.Keeper, new Vector3(0, 0.05f, 0)), Mathf.Pi + GlobalRotation.Y)
+        : (World(Data.Keeper, new Vector3(0, 0.05f, Data.Keeper.Radius > 0 ? Data.Keeper.Radius * 1.4f : Data.Keeper.L * 0.7f)), Mathf.Pi + GlobalRotation.Y);
     public IReadOnlyList<Vector3> EchoPath(string room) { var r = Data.RoomById(room); return r == null ? Array.Empty<Vector3>() : r.Echo.Select(p => World(r, p)).ToList(); }
 
     // ------------------------------------------------------------------ materials
@@ -80,6 +93,10 @@ public partial class Blockout : Node3D
         {
             "hoarfrost" => (new Color("#A9C4D6"), new Color("#6F889E"), new Color("#E2ECF2")),
             "pyre" => (new Color("#5A4636"), new Color("#3B2E27"), new Color("#2A2220")),
+            "volt" => (new Color("#6E6450"), new Color("#4A4A52"), new Color("#2A2A30")),
+            "aqua" => (new Color("#8FB2A4"), new Color("#C9A994"), new Color("#2E5A60")),
+            "thrum" => (new Color("#4E5A3A"), new Color("#3A3028"), new Color("#2A2A22")),
+            "moon" => (new Color("#D8D4CA"), new Color("#B9B4A8"), new Color("#1A1A1E")),
             _ => (new Color("#8A8478"), new Color("#5E5A52"), new Color("#3A3833")),
         };
         _floor = new StandardMaterial3D { AlbedoColor = f, Roughness = 0.8f };
@@ -116,19 +133,23 @@ public partial class Blockout : Node3D
         Palette();
         _geo = new Node3D { Name = "Geometry" };
         AddChild(_geo);
+        if (Data.BeatScript) { Course = FestivalCourse.Make(this); return; }
         var all = Data.AllRooms.ToList();
+        if (Data.OpenScale) MakeOpenGround(all);
         for (int i = 0; i < all.Count; i++)
         {
             var r = all[i];
             var next = i + 1 < all.Count ? all[i + 1] : null;
-            if (r.Round) MakeRound(r, next); else MakeRect(r, next);
-            if (next != null) MakeCorridor(r, next);
+            if (r.Open) MakeSite(r, i > 0 ? all[i - 1] : null);
+            else if (r.Round) MakeRound(r, next); else MakeRect(r, next);
+            if (next != null && !r.Open && !next.Open) MakeCorridor(r, next);
             MakeObjects(r);
             MakeEcho(r);
             var label = new Label3D { Name = "RoomName_" + r.Id, Text = r.Name, FontSize = 48, PixelSize = 0.004f, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, Modulate = new Color(1, 1, 1, 0.6f) };
             AddChild(label);
-            label.Position = Local(r, new Vector3(0, 3.2f, 1.5f));
-            AddChild(new OmniLight3D { Name = "Light_" + r.Id, Position = Local(r, new Vector3(0, Mathf.Min(r.H, 8f) - 1f, r.Length * 0.5f)), OmniRange = Mathf.Max(r.W, r.Length) * 0.9f, LightEnergy = 0.9f, LightColor = Data.Labyrinth == "pyre" ? new Color("#FFB070") : new Color("#BFD8FF") });
+            label.Position = r.Open ? Local(r, new Vector3(0, 4f, -r.Radius + 2f)) : Local(r, new Vector3(0, 3.2f, 1.5f));
+            if (!r.Open)
+                AddChild(new OmniLight3D { Name = "Light_" + r.Id, Position = Local(r, new Vector3(0, Mathf.Min(r.H, 8f) - 1f, r.Length * 0.5f)), OmniRange = Mathf.Min(Mathf.Max(r.W, r.Length) * 0.9f, 60f), LightEnergy = 0.9f, LightColor = Data.Labyrinth == "pyre" ? new Color("#FFB070") : new Color("#BFD8FF") });
         }
     }
 
@@ -138,18 +159,25 @@ public partial class Blockout : Node3D
         ["hoarfrost"] = b => HoarfrostKit.Attach(b),
     };
     public Node Kit { get; private set; }
+    /// <summary>One Echo walker per room that has an Echo.</summary>
+    public List<EchoWalker> Echoes { get; private set; } = new();
 
     public override void _Ready()
     {
-        if (Kits.TryGetValue(Data.Labyrinth, out var kit)) Kit = kit(this);
-        if (SpawnFoes) CallDeferred(MethodName.Spawn);
+        if (Kits.TryGetValue(Data.Labyrinth != "" ? Data.Labyrinth : Data.Name, out var kit)) Kit = kit(this);
+        if (SpawnFoes && Course == null) CallDeferred(MethodName.Spawn);
+        if (Course == null) Echoes = EchoWalker.AttachAll(this);
     }
 
     /// <summary>Floor height along the room (a stair drops the floor to its far end's height).</summary>
     static float FloorAt(BlockoutData.Room r, float z)
     {
-        foreach (var o in r.Objects.Where(o => o.Kind == "stair" && o.To != null))
-            if (z >= o.To.Value.Z) return o.To.Value.Y;
+        foreach (var o in r.Objects.Where(o => o.Kind is "stair" or "ramp" && o.To != null))
+        {
+            var a = o.Pos; var b = o.To.Value;
+            if (z >= b.Z) return b.Y;
+            if (o.Kind == "ramp" && z > a.Z && b.Z > a.Z) return Mathf.Lerp(a.Y, b.Y, (z - a.Z) / (b.Z - a.Z));
+        }
         return 0f;
     }
 
@@ -164,15 +192,27 @@ public partial class Blockout : Node3D
         foreach (var o in r.Objects)
         {
             if (o.Kind == "gap") holes.Add((o.Pos.Z, o.Pos.Z + o.Num("width", 3f), o.Num("depth", 6f)));
-            if (o.Kind == "stair" && o.To != null)
+            if (o.Kind is "stair" or "ramp" && o.To != null)
             {
                 var to = o.To.Value;
                 holes.Add((o.Pos.Z, to.Z, 0f));
-                Slab(node, "Stair_" + o.Id, o.Pos, to, o.Num("width", 3f), 0.6f, _floor);
+                Slab(node, (o.Kind == "ramp" ? "Ramp_" : "Stair_") + o.Id, o.Pos, to, o.Num("width", o.Kind == "ramp" ? w : 3f), 0.6f, _floor);
             }
         }
         bool down = r.Shaft && next != null && next.At.Y < r.At.Y;
         float exitY = r.Shaft ? (next != null ? next.At.Y - r.At.Y : 0f) : FloorAt(r, l);
+        // a door high in the end wall: the next room starts right above (moon hall 2 leaves from its top catwalk). A
+        // shelf along the end wall at that height joins the door to whatever reaches it.
+        if (!r.Shaft && next != null && !next.Open)
+        {
+            var gap = next.At - (r.At + new Vector3(0, exitY, l));
+            float dy = next.At.Y - r.At.Y;
+            if (Mathf.Abs(gap.Y) > new Vector2(gap.X, gap.Z).Length() + 1f && dy > exitY)
+            {
+                exitY = dy;
+                Box(node, "ExitShelf", new Vector3(0, exitY - 0.25f, l - 1.25f), new Vector3(w, 0.5f, 2.5f), _floor);
+            }
+        }
         _exitY[r.Id] = exitY;
         if (down) Box(node, "Lip", new Vector3(0, -0.25f, 1f), new Vector3(w, 0.5f, 2f), _floor);
         else
@@ -186,23 +226,96 @@ public partial class Blockout : Node3D
             }
         }
         float lowY = Mathf.Min(Mathf.Min(0f, exitY), -holes.Select(h => h.depth).DefaultIfEmpty(0f).Max()) - 0.5f;
-        float topY = Mathf.Max(0f, exitY) + r.H;
+        float topY = Mathf.Max(Mathf.Max(0f, exitY) + Data.CorridorH + 1f, r.H);
         if (r.Shaft) { lowY = Mathf.Min(lowY, exitY - 1f); topY = Mathf.Max(0f, exitY) + 6f; }
         float wallH = topY - lowY, midY = (topY + lowY) * 0.5f;
         Box(node, "WallL", new Vector3(-w * 0.5f - 0.25f, midY, l * 0.5f), new Vector3(0.5f, wallH, l + 1f), _wall);
         Box(node, "WallR", new Vector3(w * 0.5f + 0.25f, midY, l * 0.5f), new Vector3(0.5f, wallH, l + 1f), _wall);
         EndWall(node, "WallBack", 0f, -0.25f, w, lowY, topY, 0f, cw, ch);
-        EndWall(node, "WallFront", l + 0.25f, l, w, lowY, topY, exitY, cw, ch);
+        var front = EndWall(node, "WallFront", l + 0.25f, l, w, lowY, topY, exitY, cw, ch);
+        if (r.Window != Vector3.Zero) MakeWindow(r, node, front, lowY, topY);
         _bounds[r.Id] = (r.At + new Vector3(-w * 0.5f, lowY - 2f, 0f), r.At + new Vector3(w * 0.5f, topY, l));
     }
 
     /// <summary>An end wall with a door hole for the corridor, its sill at doorY.</summary>
-    void EndWall(Node parent, string name, float z, float _, float w, float lowY, float topY, float doorY, float cw, float ch)
+    CsgBox3D EndWall(Node parent, string name, float z, float _, float w, float lowY, float topY, float doorY, float cw, float ch)
     {
         var wall = Box(parent, name, new Vector3(0, (topY + lowY) * 0.5f, z), new Vector3(w + 1f, topY - lowY, 0.5f), _wall);
         var hole = new CsgBox3D { Name = "DoorHole", Operation = CsgShape3D.OperationEnum.Subtraction, Size = new Vector3(cw, ch, 1f) };
         wall.AddChild(hole);
         hole.Position = new Vector3(0, doorY + ch * 0.5f - (topY + lowY) * 0.5f, 0);
+        return wall;
+    }
+
+    /// <summary>The moon's window: a hole the size the file gives in the far wall, and the dead planet beyond it
+    /// (a placeholder disc: black, one small green spot for the haven). The art thread owns the real image.</summary>
+    void MakeWindow(BlockoutData.Room r, Node3D node, CsgBox3D front, float lowY, float topY)
+    {
+        var (ww, wh, bottom) = (r.Window.X, r.Window.Y, r.Window.Z);
+        var hole = new CsgBox3D { Name = "Window", Operation = CsgShape3D.OperationEnum.Subtraction, Size = new Vector3(Mathf.Min(ww, r.W - 2f), wh, 1f) };
+        front.AddChild(hole);
+        hole.Position = new Vector3(0, bottom + wh * 0.5f - (topY + lowY) * 0.5f, 0);
+        var planet = new MeshInstance3D { Name = "DeadPlanet", Mesh = new SphereMesh { Radius = 400f, Height = 800f }, MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color("#0E0D12"), Roughness = 1f } };
+        node.AddChild(planet);
+        planet.Position = new Vector3(0, 40f, r.L + 700f);
+        var haven = new MeshInstance3D { Name = "Haven", Mesh = new SphereMesh { Radius = 14f, Height = 28f }, MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color("#7BE38A"), EmissionEnabled = true, Emission = new Color("#7BE38A"), EmissionEnergyMultiplier = 1.5f } };
+        node.AddChild(haven);
+        haven.Position = new Vector3(-60f, 120f, r.L + 300f);
+        Markers["window"] = node;
+    }
+
+    // ------------------------------------------------------------------ open scale
+    /// <summary>One ground plane under every site, padded, at least the file's world size; a landmark at the Keeper.</summary>
+    void MakeOpenGround(List<BlockoutData.Room> all)
+    {
+        float x0 = all.Min(r => r.At.X - r.Radius) - LevelTuning.OpenGroundPad, x1 = all.Max(r => r.At.X + r.Radius) + LevelTuning.OpenGroundPad;
+        float z0 = all.Min(r => r.At.Z - r.Radius) - LevelTuning.OpenGroundPad, z1 = all.Max(r => r.At.Z + r.Radius) + LevelTuning.OpenGroundPad;
+        if (Data.WorldSize.X > x1 - x0) { float c = (x0 + x1) * 0.5f; x0 = c - Data.WorldSize.X * 0.5f; x1 = c + Data.WorldSize.X * 0.5f; }
+        if (Data.WorldSize.Y > z1 - z0) { float c = (z0 + z1) * 0.5f; z0 = c - Data.WorldSize.Y * 0.5f; z1 = c + Data.WorldSize.Y * 0.5f; }
+        OpenGround = new Rect2(x0, z0, x1 - x0, z1 - z0);
+        Box(_geo, "Ground", new Vector3((x0 + x1) * 0.5f, -0.25f, (z0 + z1) * 0.5f), new Vector3(x1 - x0, 0.5f, z1 - z0), _floor);
+        var k = Data.Keeper ?? all[^1];
+        float h = Data.Labyrinth switch { "thrum" => 140f, "aqua" => 70f, _ => 40f };
+        var mark = new CsgCylinder3D { Name = "Landmark", Radius = Data.Labyrinth == "thrum" ? 9f : 2.5f, Height = h, Sides = 12, Material = _prop, UseCollision = false };
+        _geo.AddChild(mark);
+        mark.Position = k.At + new Vector3(0, h * 0.5f, k.Radius + 6f);
+        var tip = new OmniLight3D { Name = "LandmarkLight", Position = k.At + new Vector3(0, h + 2f, k.Radius + 6f), OmniRange = 40f, LightEnergy = 2f, LightColor = Data.Labyrinth == "volt" ? new Color("#BFD8FF") : new Color("#FFE6A8") };
+        AddChild(tip);
+        if (Data.Labyrinth == "aqua" || Data.Tide != "")
+        {
+            var water = new MeshInstance3D { Name = "Tide", Mesh = new PlaneMesh { Size = new Vector2(x1 - x0, z1 - z0) }, MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.3f, 0.6f, 0.62f, 0.45f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, Roughness = 0.1f } };
+            AddChild(water);
+            water.Position = new Vector3((x0 + x1) * 0.5f, 0.1f, (z0 + z1) * 0.5f);
+            Markers["tide"] = water;
+        }
+    }
+
+    /// <summary>A site: a round pad at the centre's height (raised sites get a ramp down toward the previous site), a
+    /// faint edge ring, and a reset stone at the edge facing the way the player came.</summary>
+    void MakeSite(BlockoutData.Room r, BlockoutData.Room prev)
+    {
+        var node = new Node3D { Name = "Site_" + r.Id };
+        _geo.AddChild(node);
+        node.Position = r.At;
+        float rad = r.Radius, y = r.At.Y;
+        var from = prev != null ? (prev.At - r.At) with { Y = 0 } : Vector3.Back * -1f;
+        var dir = from.LengthSquared() > 0.01f ? from.Normalized() : Vector3.Forward;
+        if (y > 0.05f)
+        {
+            var pad = new CsgCylinder3D { Name = "Pad", Radius = rad, Height = y + 0.5f, Sides = 32, Material = _floor, UseCollision = true };
+            node.AddChild(pad);
+            pad.Position = new Vector3(0, -(y + 0.5f) * 0.5f + 0.0f, 0);
+            float run = Mathf.Max(6f, y * LevelTuning.SiteRampRun);
+            var top = dir * (rad - 0.5f); var foot = dir * (rad + run) - Vector3.Up * y;
+            Slab(node, "Ramp", top, foot, LevelTuning.SiteRampWidth, 0.6f, _floor);
+        }
+        var ring = new MeshInstance3D { Name = "Edge", Mesh = new TorusMesh { InnerRadius = rad - 0.15f, OuterRadius = rad + 0.15f, Rings = 48 }, MaterialOverride = _mark };
+        node.AddChild(ring);
+        ring.Position = Vector3.Up * 0.03f;
+        var stone = Marker("reset_" + r.Id, "reset_stone", r.Id, r.At + dir * (rad - 1f) + Vector3.Up * 0.02f, new Vector3(0.6f, 1f, 0.6f), _prop, false);
+        stone.AddToGroup("reset_stone");
+        _exitY[r.Id] = 0f;
+        _bounds[r.Id] = (r.At + new Vector3(-rad, -3f, -rad), r.At + new Vector3(rad, 30f, rad));
     }
 
     void MakeRound(BlockoutData.Room r, BlockoutData.Room next)
@@ -283,7 +396,7 @@ public partial class Blockout : Node3D
                 case var k when k.StartsWith("door"):
                     MakeDoor(r, o, at);
                     break;
-                case "pillar":
+                case "pillar" when r.Objects.Any(x => x.Kind == "gap"):
                     {
                         float top = o.Num("top", 0f), bottom = -pitDepth - 0.5f;
                         var n = Marker(o.Id, o.Kind, r.Id, at, Vector3.Zero, null, false);
@@ -292,7 +405,61 @@ public partial class Blockout : Node3D
                         c.Position = new Vector3(0, (top + bottom) * 0.5f, 0);
                         break;
                     }
-                case "platform" or "bridge" or "ramp_crack" or "ledge_walk":
+                case "ramp":
+                    Marker(o.Id, o.Kind, r.Id, at, Vector3.Zero, null, false);   // built with the floor (MakeRect)
+                    break;
+                case "ladder" or "chain_climb":
+                    {
+                        // climbs as a column of mantle ledges 1 m apart (the player mantles; there is no ladder state yet)
+                        var n = Marker(o.Id, o.Kind, r.Id, at, Vector3.Zero, null, false);
+                        var tops = new List<Vector3>();
+                        if (o.To != null) tops.Add(o.To.Value);
+                        else tops.Add(o.Pos + Vector3.Up * LevelTuning.LadderHeight);
+                        var starts = new List<Vector3> { o.Pos };
+                        if (o.Points.TryGetValue("also", out var also)) foreach (var a in also) { starts.Add(a); tops.Add(a + Vector3.Up * LevelTuning.LadderHeight); }
+                        for (int k = 0; k < starts.Count; k++)
+                        {
+                            var a = starts[k]; var b = tops[Mathf.Min(k, tops.Count - 1)];
+                            int steps = Mathf.Max(1, Mathf.CeilToInt((b.Y - a.Y) / LevelTuning.LadderRung));
+                            for (int i = 1; i <= steps; i++)
+                            {
+                                var p = a.Lerp(b, i / (float)steps);
+                                Box(n, $"Rung{k}_{i}", Local(r, p) - at - Vector3.Up * 0.15f, new Vector3(1.2f, 0.3f, 0.8f), _prop);
+                            }
+                        }
+                        break;
+                    }
+                case "ending_place":
+                    MakeEndingPlace(r, o, at);
+                    break;
+                case "cover_pillar" or "kneel_ring" or "save_point" or "reset_stone" or "lore_pickup":
+                    Marker(o.Id, o.Kind, r.Id, at, size ?? (o.Kind == "kneel_ring" ? new Vector3(0.6f, 0.1f, 0.6f) : new Vector3(0.8f, 1f, 0.8f)), o.Kind == "cover_pillar" ? _wall : _prop, o.Kind == "cover_pillar");
+                    break;
+                case "switch" or "water_pools" or "heal_target" or "bell" or "sludge_block" when o.Num("count", o.Num("segments", 0f)) > 1f:
+                    {
+                        // a ring (or a row) of count pieces: on "radius" round the spot, else 3 m apart across it
+                        var n = Marker(o.Id, o.Kind, r.Id, at, Vector3.Zero, null, false);
+                        int count = (int)o.Num("count", o.Num("segments", 1f));
+                        float ringR = o.Num("radius", o.Kind == "water_pools" ? 0f : 0f);
+                        for (int i = 0; i < count; i++)
+                        {
+                            var off = ringR > 0f && o.Kind != "water_pools"
+                                ? new Vector3(Mathf.Sin(i * Mathf.Tau / count), 0, Mathf.Cos(i * Mathf.Tau / count)) * ringR
+                                : new Vector3((i - (count - 1) * 0.5f) * (o.Kind == "water_pools" ? ringR * 2.4f + 1f : 3f), 0, 0);
+                            var piece = Marker($"{o.Id}_{i}", o.Kind == "water_pools" ? "water_pool" : o.Kind, r.Id, at + off,
+                                o.Kind == "water_pools" ? new Vector3(ringR * 1.6f, 0.05f, ringR * 1.6f) : o.Kind == "sludge_block" ? new Vector3(3f, 2f, 1f) : new Vector3(0.6f, 1.2f, 0.6f),
+                                o.Kind == "sludge_block" ? _pit : _prop, o.Kind == "sludge_block");
+                            piece.AddToGroup(o.Id);
+                        }
+                        break;
+                    }
+                case "sludge_pool":
+                    Marker(o.Id, o.Kind, r.Id, at, new Vector3(o.Num("radius", 3f) * 2f, 0.05f, o.Num("radius", 3f) * 2f), _pit, false);
+                    break;
+                case "hollow_wall":
+                    Marker(o.Id, o.Kind, r.Id, at, new Vector3(6f, 4f, 0.8f), _wall, true);
+                    break;
+                case "platform" or "bridge" or "ramp_crack" or "ledge_walk" or "catwalk" or "conductor_line":
                     if (o.To != null) { var n = Marker(o.Id, o.Kind, r.Id, at, Vector3.Zero, null, false); Slab(n, "Shape", Vector3.Zero, o.To.Value - o.Pos, o.Num("width", 2f), 0.5f, _floor); }
                     else { var s = size ?? new Vector3(o.Num("width", 3f), 0.5f, o.Num("length", 3f)); Marker(o.Id, o.Kind, r.Id, at - Vector3.Up * s.Y, s, _floor, true); }
                     break;
@@ -337,17 +504,80 @@ public partial class Blockout : Node3D
         }
     }
 
+    /// <summary>The moon's five ending places: the Stair of Seven (seven steps, a socket per power), the seal stone, the
+    /// iron ring, the black seam and the lamp line. Shapes and sockets only; what each place does is the game thread's.</summary>
+    void MakeEndingPlace(BlockoutData.Room r, BlockoutData.Obj o, Vector3 at)
+    {
+        var place = o.Str("place", o.Id);
+        var n = Marker(o.Id, "ending_place", r.Id, at, Vector3.Zero, null, false);
+        n.SetMeta("place", place);
+        n.AddToGroup("ending_place");
+        switch (place)
+        {
+            case "stair_of_seven":
+                {
+                    var size = o.Size ?? new Vector3(16f, 12f, 22f);
+                    // sockets list is objects inside "sockets": read them back from the raw text (power, step, pos)
+                    var raw = o.Str("sockets");
+                    var m = System.Text.RegularExpressions.Regex.Matches(raw, @"""power""\s*:\s*""(\w+)"".*?""pos""\s*:\s*\[([^\]]+)\]", System.Text.RegularExpressions.RegexOptions.Singleline);
+                    int steps = Mathf.Max(7, m.Count);
+                    for (int i = 0; i < steps; i++)
+                    {
+                        float y1 = size.Y * (i + 1) / steps, z0 = size.Z * i / steps;
+                        Box(n, $"Step{i + 1}", new Vector3(0, y1 * 0.5f, z0 + size.Z / steps * 0.5f), new Vector3(size.X, y1, size.Z / steps), _floor);
+                    }
+                    foreach (System.Text.RegularExpressions.Match x in m)
+                    {
+                        var v = x.Groups[2].Value.Split(',').Select(t => float.Parse(t.Trim(), System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+                        if (v.Length < 3) continue;
+                        var sock = Marker($"{o.Id}_{x.Groups[1].Value}", "socket", r.Id, Local(r, new Vector3(v[0], v[1], v[2])), new Vector3(0.5f, 0.3f, 0.5f), _mark, false);
+                        sock.SetMeta("power", x.Groups[1].Value);
+                        sock.AddToGroup("stair_socket");
+                    }
+                    break;
+                }
+            case "seal_stone":
+                Box(n, "Stone", new Vector3(0, 0.55f, 0), o.Size ?? new Vector3(2f, 1.1f, 1.4f), _prop);
+                break;
+            case "iron_ring":
+                {
+                    float rr = o.Num("radius", 2.5f);
+                    int sockets = (int)o.Num("sockets", 6f);
+                    for (int i = 0; i < sockets; i++)
+                        Box(n, $"Socket{i}", new Vector3(Mathf.Sin(i * Mathf.Tau / sockets) * rr, o.Num("socketHeight", 1f) * 0.5f, Mathf.Cos(i * Mathf.Tau / sockets) * rr), new Vector3(0.4f, o.Num("socketHeight", 1f), 0.4f), _door);
+                    break;
+                }
+            case "black_seam":
+                if (o.To != null) Slab(n, "Seam", Vector3.Up * 0.03f, o.To.Value - o.Pos + Vector3.Up * 0.03f, o.Num("width", 2f), 0.05f, _pit);
+                break;
+            case "lamp_line":
+                if (o.To != null)
+                {
+                    int lamps = (int)o.Num("lamps", 12f);
+                    for (int i = 0; i < lamps; i++)
+                    {
+                        var p = Vector3.Zero.Lerp(o.To.Value - o.Pos, i / (float)Mathf.Max(1, lamps - 1));
+                        var l = new OmniLight3D { Name = $"Lamp{i}", Position = p + Vector3.Up * 1.5f, OmniRange = 5f, LightEnergy = 0.8f, LightColor = new Color("#FFE6A8") };
+                        n.AddChild(l);
+                    }
+                }
+                break;
+        }
+    }
+
     void MakeDoor(BlockoutData.Room r, BlockoutData.Obj o, Vector3 at)
     {
         var d = new Door { Id = o.Id, Kind = o.Kind, OpensWhen = o.Str("opensWhen"), Room = r.Id };
         Doors[o.Id] = d;
         var n = Marker(o.Id, o.Kind, r.Id, at, Vector3.Zero, null, false);
-        bool atEnd = o.Pos.Z <= 0.5f || o.Pos.Z >= r.Length - 0.5f;
-        bool gated = d.OpensWhen != "" || !atEnd || o.Kind is "door_frozen" or "door_seals";
+        bool atEnd = !r.Open && (o.Pos.Z <= 0.5f || o.Pos.Z >= r.Length - 0.5f);
+        // a plain door at a room end is an open doorway; any special door (frozen, seals, light held, asks...) is shut
+        bool gated = d.OpensWhen != "" || !atEnd || o.Kind != "door";
         if (!gated || o.Kind == "door_entry") { d.Open = true; return; }
-        d.Body = new CsgBox3D { Name = "Leaf", Size = new Vector3(atEnd ? Data.CorridorW : 2f, Data.CorridorH, 0.4f), Material = o.Kind == "door_frozen" ? _pit : _door, UseCollision = true };
+        float dw = r.Open ? o.Num("width", 4f) : atEnd ? Data.CorridorW : o.Num("width", 2f), dh = r.Open ? 4f : Data.CorridorH;
+        d.Body = new CsgBox3D { Name = "Leaf", Size = new Vector3(dw, dh, 0.4f), Material = o.Kind == "door_frozen" ? _pit : _door, UseCollision = true };
         n.AddChild(d.Body);
-        d.Body.Position = new Vector3(0, Data.CorridorH * 0.5f, 0);
+        d.Body.Position = new Vector3(0, dh * 0.5f, 0);
     }
 
     /// <summary>True when every "a &amp;&amp; b" term is a story flag or a state; null when the condition is in words.</summary>
@@ -413,7 +643,12 @@ public partial class Blockout : Node3D
         foreach (var (id, (min, max)) in _bounds)
         {
             var r = Data.RoomById(id);
-            if (r.Round)
+            if (r.Open)
+            {
+                var d = levelPos - r.At; d.Y = 0;
+                if (d.Length() <= r.Radius && levelPos.Y >= min.Y && levelPos.Y <= max.Y) return id;
+            }
+            else if (r.Round)
             {
                 var c = r.At + new Vector3(0, 0, r.Radius);
                 var d = levelPos - c; d.Y = 0;
@@ -441,14 +676,15 @@ public partial class Blockout : Node3D
         {
             if (Cleared.Contains(id)) continue;
             var r = Data.RoomById(id);
-            bool done = r.IsKeeper ? StoryFlags.Has($"labyrinth.{Data.Labyrinth}.keeper") : FoesDown(id) && (CurrentRoom != id || p.Z - r.At.Z >= r.Length - 3f);
-            if (done && (r.IsKeeper || Entered.Contains(id) && (CurrentRoom != id || p.Z - r.At.Z >= r.Length - 3f)))
+            bool far = r.Open ? CurrentRoom != id : CurrentRoom != id || p.Z - r.At.Z >= r.Length - 3f;
+            bool done = r.IsKeeper ? StoryFlags.Has($"labyrinth.{Data.Labyrinth}.keeper") : FoesDown(id) && far;
+            if (done && (r.IsKeeper || Entered.Contains(id) && far))
             { Cleared.Add(id); RoomCleared?.Invoke(id); }
         }
         // a fall into a pit or off the level: back to the room's entry (the reset stone) after a moment
         float lowest = _bounds.Values.Select(b => b.min.Y).DefaultIfEmpty(-50f).Min();
         var cur = Data.RoomById(CurrentRoom);
-        bool inPit = cur != null && !cur.Shaft && !cur.Round && p.Y < cur.At.Y + Mathf.Min(0f, FloorAt(cur, p.Z - cur.At.Z)) - 2.5f;
+        bool inPit = cur != null && !cur.Shaft && !cur.Round && !cur.Open && p.Y < cur.At.Y + Mathf.Min(0f, FloorAt(cur, p.Z - cur.At.Z)) - 2.5f;
         if (inPit || p.Y < lowest - 10f) { _lowT += d; if (_lowT >= LevelTuning.PitRespawnSeconds) Respawn(); }
         else _lowT = 0f;
     }
@@ -472,5 +708,16 @@ public static class LevelTuning
     public const float FrozenDoorSeconds = 4f;     // hoarfrost_blockout r3: Pyre on the door for 4 s.
     public const float StatueReach = 1.1f;         // PROTOTYPE [GUESS]. A statue this close shoves the player.
     public const float StatueShove = 6f;           // hoarfrost_blockout r5: a shove back 6 m, never damage.
-    public const float LanternReach = 2f;          // PROTOTYPE [GUESS]. Use within this of the lantern or the niche.
+    public const float LanternReach = 2f;
+    public const float OpenGroundPad = 60f;        // PROTOTYPE [GUESS]. Open ground beyond the outermost sites.
+    public const float SiteRampRun = 3f;           // PROTOTYPE [GUESS]. A raised site's ramp runs 3 m per metre of height.
+    public const float SiteRampWidth = 6f;         // PROTOTYPE [GUESS].
+    public const float LadderHeight = 8f;          // moon_prison hall 2: ladders climb one catwalk level (8 m).
+    public const float LadderRung = 1f;
+    public const float EddaTalkReach = 2.4f;       // as FestivalTuning.ChatRadius: walk up within this.
+    public const float EddaAutoTalk = 1f;          // as FestivalTuning.ChatAutoStart: standing close this long starts the talk.
+    public const float EddaWalkSeconds = 20f;      // PROTOTYPE [GUESS]. Thawed, she walks out for this long.
+    public const float EchoWalkSpeed = 1.4f;       // PROTOTYPE [GUESS]. Walking pace.
+    public const float EchoFadeSeconds = 1.5f;     // PROTOTYPE [GUESS].
+    public const float EchoOnEntryDelay = 1f;      // PROTOTYPE [GUESS]. "on entry": a beat after the player steps in.            // PROTOTYPE [GUESS]. Mantle ledges this far apart.          // PROTOTYPE [GUESS]. Use within this of the lantern or the niche.
 }

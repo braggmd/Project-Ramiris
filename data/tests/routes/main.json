@@ -2,7 +2,7 @@
   // [DRAFT - Claude] Campaign-bot route. choices: dialogue id -> node id -> the goto of the option to pick. Options the bot cannot pick (a need not met) fall back to the first open option, logged.
  "id": "route_main",
  "draft": true,
- "about": "Good heart, Lantern road. Every labyrinth on both passes, two personal steps (Pyre and Aqua), every priest killed. Ascends at the moon gate: the Best ending.",
+ "about": "Good heart, Lantern road. Every labyrinth with both sides: the King's Trial (virtue) and the Awakening step (anti-virtue) [Oriid Direct - 16:38 - 12/02/2026], every priest killed. Ascends at the stair: Ascension.",
  "ending_act": {
   "place": "stair_of_seven"
  },
@@ -84,6 +84,12 @@
   },
   "a4_wade_door": {
    "after": "home"
+  },
+  "a5c_kaelin_eve": {
+   "ask": "keep"
+  },
+  "a5c_saiya_eve": {
+   "ask": "yes"
   },
   "a5_tomb_rite": {
    "rite": "finish"
@@ -315,7 +321,12 @@
    "labyrinth.draw.trial",
    "labyrinth.dawnlight.trial",
    "labyrinth.pyre.own_step",
+   "labyrinth.hoarfrost.own_step",
+   "labyrinth.volt.own_step",
    "labyrinth.aqua.own_step",
+   "labyrinth.thrum.own_step",
+   "labyrinth.draw.own_step",
+   "labyrinth.dawnlight.own_step",
    "campaign.priest.dead.almoner",
    "campaign.priest.dead.shepherd",
    "campaign.priest.dead.mender",
@@ -324,7 +335,8 @@
    "campaign.priest.dead.vestal"
   ],
   "values": {
-   "ws.ending": "best"
+   "ws.ending": "best",
+   "ending.cycle": "ascension"
   },
   "not": [
    "heart.evil_run"

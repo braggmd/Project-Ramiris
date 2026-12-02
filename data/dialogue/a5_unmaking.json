@@ -1,0 +1,31 @@
+{
+  // [DRAFT - Claude] The Unmaking, the eighth ending: no place answers, or the city is gone, or the seal broke at full strength (ending_cycle.json). Everyone dies; the Celestial wins.
+  "id": "a5_unmaking",
+  "draft": true,
+  "start": "stop",
+  "nodes": [
+    {
+      "id": "stop",
+      "who": "The window",
+      "line": "It stops playing.",
+      "next": "green"
+    },
+    {
+      "id": "green",
+      "who": "The window",
+      "line": "Through the glass the green goes dark from the edge in. Slowly at first.",
+      "next": "paper"
+    },
+    {
+      "id": "paper",
+      "who": "The window",
+      "line": "The floor creases like paper. The window folds. The stair folds. You fold.",
+      "next": "last"
+    },
+    {
+      "id": "last",
+      "who": "The window",
+      "line": "You are the last thing that remembers there was a world. Then there's only the remembering."
+    }
+  ]
+}

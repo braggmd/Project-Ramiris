@@ -1,0 +1,87 @@
+{
+  // [DRAFT - Claude] sc_5_05. The vessel lives without powers and stays. Actor RHEN is a stand-in: swap per ws.seal.vessel.
+  "id": "cs_end_parting",
+  "title": "The Parting",
+  "draft": true,
+  "anchor": "player",
+  "actors": [
+    {
+      "id": "vessel",
+      "kind": "human",
+      "height": 1.82,
+      "shirt": "#7A5A3A",
+      "pants": "#4A3A2A",
+      "hair": "#3A2A1A",
+      "pos": [
+        0,
+        0,
+        2
+      ],
+      "yaw": 180
+    },
+    {
+      "id": "player",
+      "kind": "human",
+      "height": 1.78,
+      "shirt": "#5A4632",
+      "pants": "#2E2A26",
+      "hair": "#4A3020",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0
+    }
+  ],
+  "shots": [
+    {
+      "seconds": 5,
+      "fov": 45,
+      "from": [
+        2,
+        1.6,
+        0
+      ],
+      "look_actor": "vessel",
+      "line": "They kneel inside the ring and set their hands on the stone."
+    },
+    {
+      "seconds": 4,
+      "fov": 40,
+      "from": [
+        0,
+        1.6,
+        -3
+      ],
+      "look_actor": "vessel",
+      "line": "{vessel line, a5_vessel_<id>}"
+    },
+    {
+      "seconds": 4,
+      "fov": 55,
+      "from": [
+        -2,
+        1.6,
+        -2
+      ],
+      "look_actor": "player",
+      "line": "You step out of the ring. That is the whole of it."
+    },
+    {
+      "seconds": 6,
+      "fov": 80,
+      "from": [
+        0,
+        3,
+        -12
+      ],
+      "look": [
+        0,
+        30,
+        60
+      ],
+      "line": "A fine white seam closes on the second moon. They're still kneeling when it's done. Then they stand up, smaller."
+    }
+  ]
+}

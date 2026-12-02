@@ -39,6 +39,15 @@ public partial class HoarfrostKit : Node3D
     public bool Carrying { get; private set; }
     public int Shoves { get; private set; }
     public float DoorHeat { get; private set; }
+    /// <summary>The r4 squeeze's mouth: solid only while the lantern is carried ("too narrow with the lantern").</summary>
+    public StaticBody3D SqueezeGate { get; private set; }
+    public bool SqueezeBlocked => _gateShape != null && !_gateShape.Disabled;
+    public int SqueezeTurnedBack { get; private set; }
+    /// <summary>The hook by the squeeze where the lantern can hang (r4_lantern_hook).</summary>
+    public Node3D Hook { get; private set; }
+    public EddaScene Edda { get; private set; }
+    CollisionShape3D _gateShape;
+    bool _gateWarned;
     /// <summary>Tests: what the camera sees (default: the player's camera frustum).</summary>
     public System.Func<Vector3, bool> Seen;
     StatusHost _doorHost;
@@ -100,6 +109,19 @@ public partial class HoarfrostKit : Node3D
                             Statues.Add(new Statue { Body = st, Host = host, Speed = o.Num("speed", 1.5f), FrozenFor = o.Num("frozenByHoarfrost", 8f), Home = st.Position });
                         }
                         break;
+                    case "path_squeeze":
+                        {
+                            // the squeeze is walled on both sides; a gate across its mouth is solid while the lantern is carried
+                            float len = Mathf.Min(o.Num("length", 10f), r.L - o.Pos.Z - 0.5f), wdt = o.Num("width", 0.7f);
+                            var mouth = Blockout.Local(r, o.Pos);
+                            foreach (float side in new[] { -1f, 1f })
+                                Solid(this, $"SqueezeWall_{o.Id}_{side}", mouth + new Vector3(side * (wdt * 0.5f + 0.2f), 1.25f, len * 0.5f), new Vector3(0.4f, 2.5f, len), Frost, true, out _, out _);
+                            SqueezeGate = Solid(this, $"SqueezeGate_{o.Id}", mouth + new Vector3(0, 1.25f, -0.1f), new Vector3(wdt + 0.4f, 2.5f, 0.2f), Frost, false, out _, out _gateShape);
+                            break;
+                        }
+                    case "hook":
+                        if (Level.Markers.TryGetValue(o.Id, out var hook)) Hook = hook;
+                        break;
                     case "carry_item":
                         if (Level.Markers.TryGetValue(o.Id, out var lantern))
                         {
@@ -110,6 +132,11 @@ public partial class HoarfrostKit : Node3D
                         break;
                 }
             }
+        }
+        if (Level.Data.Rooms.SelectMany(r => r.Objects).Any(o => o.Id == "hg_edda") || Level.Markers.ContainsKey("hg_edda"))
+        {
+            Edda = new EddaScene { Name = "EddaScene", Kit = this };
+            AddChild(Edda);
         }
         var frozen = Level.Doors.Values.FirstOrDefault(d => d.Kind == "door_frozen");
         if (frozen?.Body != null)
@@ -210,6 +237,14 @@ public partial class HoarfrostKit : Node3D
             _useWas = use;
             if (Carrying) Lantern.GlobalPosition = P.GlobalPosition + P.GlobalBasis.X * 0.45f + Vector3.Up * 1.0f;
         }
+        // the squeeze: shut while the lantern is in hand
+        if (_gateShape != null)
+        {
+            _gateShape.Disabled = !Carrying;
+            bool near = P != null && IsInstanceValid(P) && P.GlobalPosition.DistanceTo(SqueezeGate.GlobalPosition) < 1.6f;
+            if (near && Carrying && !_gateWarned) { _gateWarned = true; SqueezeTurnedBack++; P.Post("Too narrow with the lantern. Hang it on the hook, or take the ice road."); }
+            if (!near) _gateWarned = false;
+        }
     }
 
     bool IsSeen(Vector3 at)
@@ -220,19 +255,32 @@ public partial class HoarfrostKit : Node3D
         return !cam.IsPositionBehind(at) && GetViewport().GetVisibleRect().HasPoint(cam.UnprojectPosition(at));
     }
 
+    /// <summary>Edda hands the lantern over: in the player's hand wherever it was.</summary>
+    public void GiveLantern()
+    {
+        if (Lantern == null) return;
+        Carrying = true;
+        StoryFlags.Set("hoar_lantern_carried");
+    }
+
     /// <summary>Pick the lantern up if near it, or set it down. Returns true when something changed.</summary>
     public bool ToggleLantern()
     {
-        if (Lantern == null || P == null) return false;
+        if (Lantern == null) return false;
         if (!Carrying)
         {
-            if (P.GlobalPosition.DistanceTo(Lantern.GlobalPosition) > LevelTuning.LanternReach) return false;
+            if (P == null || P.GlobalPosition.DistanceTo(Lantern.GlobalPosition) > LevelTuning.LanternReach) return false;
             Carrying = true;
             StoryFlags.Set("hoar_lantern_carried");
             return true;
         }
         Carrying = false;
-        Lantern.GlobalPosition = P.GlobalPosition + P.GlobalBasis.X * 0.6f;
+        if (P != null) Lantern.GlobalPosition = P.GlobalPosition + P.GlobalBasis.X * 0.6f;
+        if (Hook != null && Hook.GlobalPosition.DistanceTo(Lantern.GlobalPosition) <= LevelTuning.LanternReach)
+        {
+            Lantern.GlobalPosition = Hook.GlobalPosition;
+            StoryFlags.Set("hoar_lantern_hung");
+        }
         var niche = Level.Markers.Values.FirstOrDefault(m => (string)m.GetMeta("kind") == "lantern_niche");
         if (niche != null && niche.GlobalPosition.DistanceTo(Lantern.GlobalPosition) <= LevelTuning.LanternReach)
         {
