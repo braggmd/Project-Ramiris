@@ -76,7 +76,7 @@ public partial class Campaign : Node3D
     public override void _EnterTree() => Instance = this;
     public override void _ExitTree()
     {
-        if (Instance == this) { Instance = null; Labyrinths.Gating = false; Remiris.World.Weather.Reset(); }
+        if (Instance == this) { Instance = null; Labyrinths.Gating = false; Remiris.World.Weather.Reset(); EnemyWard.Enabled = false; EnemyWard.Holds = _ => true; EnemyWard.Favoured = () => null; }
         _gen++;
         if (_kid != null && IsInstanceValid(_kid)) { _kid.DeathOverride = null; _kid.CutsceneLock = false; }
     }
@@ -109,6 +109,7 @@ public partial class Campaign : Node3D
     {
         WorldState.Hook(); MigratePriestFlags();
         Labyrinths.Gating = true;   // in the campaign a power arrives with its labyrinth
+        if (WardsInCampaign) { EnemyWard.Enabled = true; EnemyWard.Holds = Labyrinths.Holds; EnemyWard.Favoured = () => Affinity.Leaning() is Polarity lean && Affinity.Points(lean) > 0 ? lean : null; }
         CatchUpLabyrinths(chapter);
         int g = ++_gen;
         await Frame();
@@ -398,6 +399,13 @@ public partial class Campaign : Node3D
             for (int i = 0; i < 2; i++) list.Add(Spawn("beast", a.W(new Vector3(-6f + i * 12f, 0.05f, 22f))));
             for (int i = 0; i < 4; i++) list.Add(Spawn("skirler", a.W(new Vector3(-6f + i * 4f, 0.05f, 14f))));
             list.Add(Spawn("binder", a.W(new Vector3(0f, 0.05f, 12f))));
+            if (EnemyWard.Enabled)
+            {   // tier 2: Wade's own ward, and a Warden (an Act 1 boss) back as one of the line
+                if (EnemyWard.Answerable(Polarity.Gravitational, Labyrinths.Holds) is Polarity wadeWard) EnemyWard.Attach(list[0], wadeWard, 2);
+                var oldBoss = Spawn("thrall_warden", a.W(new Vector3(6f, 0.05f, 12f)));
+                if (EnemyWard.Answerable(Polarity.Kinetic, Labyrinths.Holds) is Polarity wardenWard) EnemyWard.Attach(oldBoss, wardenWard, 2);
+                list.Add(oldBoss);
+            }
             return list.ToArray();
         });
         StoryFlags.Set("campaign.merrick.down");
@@ -548,6 +556,8 @@ public partial class Campaign : Node3D
     async Task<int> Card(int g, string key, string extra) => await CardText(g, key, extra);
 
     public bool Talking { get; private set; }
+    /// <summary>Oriid chose wards for adepts and priests (12/02). Tests that time old fights can switch them off.</summary>
+    public static bool WardsInCampaign = true;
 
     async Task<int> CardText(int g, string key, string extra, params string[] options)
     {
@@ -701,7 +711,8 @@ public partial class Campaign : Node3D
                 if (i == 0 && StoryDraft.PriestPowers.TryGetValue(id, out var ep))
                 {
                     EnemyCaster.Attach(escort, ep.First, Constants.FoeAdeptStrength).Cooldown = Constants.FoeCastCooldown;   // one adept echoes the priest
-                    if (EnemyWard.Enabled && EnemyWard.Answerable(ep.First, Labyrinths.Holds) is Polarity wardPower) { EnemyWard.Attach(escort, wardPower); EnemyWard.Attach(boss, wardPower); }
+                    // Oriid's tiers: the adept is tier 2 (one fixed ward), the priest is tier 3 (the ward turns against how you fight)
+                    if (EnemyWard.Enabled && EnemyWard.Answerable(ep.First, Labyrinths.Holds) is Polarity wardPower) { EnemyWard.Attach(escort, wardPower, 2); EnemyWard.Attach(boss, wardPower, 3); }
                 }
             }
             if (id == "ondrak") for (int i = 0; i < 3; i++) Spawn("skirler", at + new Vector3(i * 2.5f - 2.5f, 0f, 6f));   // the Mender fields his own lines

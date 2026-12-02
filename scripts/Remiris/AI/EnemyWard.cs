@@ -41,6 +41,31 @@ public partial class EnemyWard : Node
         _ => null,
     };
 
+    /// <summary>Oriid's tiers (12/02): 1 base foes carry no ward; 2 mid to upper foes carry one fixed ward; 3 the few
+    /// (priests, labyrinth beasts) carry a ward that comes back changed to counter how the player fights.</summary>
+    public int Tier { get; private set; } = 2;
+    public bool Adaptive => Tier >= 3;
+    public int Reforms { get; private set; }
+    public float ReformT { get; private set; }
+    public Polarity? LastBreaker { get; private set; }
+    /// <summary>What the player holds and leans on; the campaign points these at the labyrinths and affinity.</summary>
+    public static System.Func<Polarity, bool> Holds = _ => true;
+    public static System.Func<Polarity?> Favoured = () => null;
+
+    /// <summary>The ward a tier 3 foe raises next: one the last breaker cannot answer, and if the player holds another
+    /// answer, one their favoured power cannot answer either. Always something the player can still break.</summary>
+    public static Polarity Adapt(Polarity current, Polarity? lastBreaker, Polarity? favoured, System.Func<Polarity, bool> holds)
+    {
+        var open = Answers.Keys.Where(w => w != current && Answers[w].Any(holds)).ToList();
+        bool Shuts(Polarity w, Polarity? p) => p == null || !Answers[w].Contains(p.Value);
+        var best = open.Where(w => Shuts(w, lastBreaker) && Shuts(w, favoured)).ToList();
+        if (best.Count == 0) best = open.Where(w => Shuts(w, lastBreaker)).ToList();
+        if (best.Count == 0) best = open;
+        if (best.Count == 0) return current;
+        // of the wards left, raise the one the favoured power itself would be, so its own casts feed nothing
+        return favoured != null && best.Contains(favoured.Value) ? favoured.Value : best[0];
+    }
+
     public Polarity Power { get; private set; }
     public bool Up { get; private set; } = true;
     public float Integrity { get; private set; } = 1f;
@@ -50,6 +75,7 @@ public partial class EnemyWard : Node
 
     EnemyAI _e;
     MeshInstance3D _shell;
+    Label3D _label;
 
     public static EnemyWard Of(EnemyAI e) => e?.GetNodeOrNull<EnemyWard>("EnemyWard");
 
@@ -61,11 +87,11 @@ public partial class EnemyWard : Node
         return null;
     }
 
-    public static EnemyWard Attach(EnemyAI e, Polarity power)
+    public static EnemyWard Attach(EnemyAI e, Polarity power, int tier = 2)
     {
         var have = Of(e);
         if (have != null) return have;
-        var w = new EnemyWard { Name = "EnemyWard", Power = power, _e = e };
+        var w = new EnemyWard { Name = "EnemyWard", Power = power, Tier = tier, _e = e };
         e.AddChild(w);
         return w;
     }
@@ -73,14 +99,21 @@ public partial class EnemyWard : Node
     public override void _EnterTree() => All.Add(this);
     public override void _ExitTree() => All.Remove(this);
 
-    public override void _Ready()
+    void Raise()
     {
         var col = PolarityVisuals.Color(Power);
         var mat = new StandardMaterial3D { AlbedoColor = new Color(col.R, col.G, col.B, 0.22f), EmissionEnabled = true, Emission = col, EmissionEnergyMultiplier = 0.8f, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, CullMode = BaseMaterial3D.CullModeEnum.Disabled };
         float h = _e.Def.Height;
         _shell = new MeshInstance3D { Name = "WardShell", Mesh = new SphereMesh { Radius = h * 0.62f, Height = h * 1.3f }, MaterialOverride = mat, Position = new Vector3(0, h * 0.55f, 0) };
         _e.AddChild(_shell);
-        _e.AddChild(new Label3D { Name = "WardLabel", Text = $"{PowerName(Power)} ward\nbreak with {string.Join(" or ", Answers[Power].Select(PowerName))}", Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 24, PixelSize = 0.005f, OutlineSize = 8, Position = new Vector3(0, h + 1.5f, 0), Modulate = col, NoDepthTest = true });
+        _label = new Label3D { Name = "WardLabel", Text = $"{PowerName(Power)} ward\nbreak with {string.Join(" or ", Answers[Power].Select(PowerName))}", Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 24, PixelSize = 0.005f, OutlineSize = 8, Position = new Vector3(0, h + 1.5f, 0), Modulate = col, NoDepthTest = true };
+        _e.AddChild(_label);
+        Up = true; Integrity = 1f;
+    }
+
+    public override void _Ready()
+    {
+        Raise();
         var prev = _e.Health.IncomingMultiplier;
         _e.Health.IncomingMultiplier = () => (prev?.Invoke() ?? 1f) * (Up ? Constants.WardDamageMult : 1f);
         _e.Health.OnDamaged += (amt, _) =>
@@ -93,22 +126,37 @@ public partial class EnemyWard : Node
         {
             if (!added || !Up) return;
             var p = PowerOfMark(id);
-            if (p != null && Answers[Power].Contains(p.Value)) Break(PowerName(p.Value));
+            if (p != null && Answers[Power].Contains(p.Value)) Break(PowerName(p.Value), p);
         };
     }
 
     public override void _Process(double delta)
     {
-        if (!Up || _e == null || !IsInstanceValid(_e)) return;
-        if (Answers[Power].Contains(Polarity.Gravitational) && PowerSync.Gripped(_e.Host)) Break(PowerName(Polarity.Gravitational));
+        if (_e == null || !IsInstanceValid(_e) || _e.Health.IsDead) return;
+        if (!Up)
+        {
+            if (!Adaptive || Reforms >= Constants.WardAdaptMax) return;
+            ReformT -= (float)delta;
+            if (ReformT > 0f) return;
+            Reforms++;
+            Power = Adapt(Power, LastBreaker, Favoured(), Holds);
+            Raise();
+            if (_e.IsInsideTree())
+                Remiris.Feedback.DamageNumber.SpawnText(_e.GetTree().CurrentScene ?? _e.GetParent(), _e.GlobalPosition + Vector3.Up * (_e.Def.Height + 1.4f), $"WARD TURNS: {PowerName(Power).ToUpperInvariant()}", PolarityVisuals.Color(Power));
+            return;
+        }
+        if (Answers[Power].Contains(Polarity.Gravitational) && PowerSync.Gripped(_e.Host)) Break(PowerName(Polarity.Gravitational), Polarity.Gravitational);
     }
 
-    public void Break(string by)
+    /// <summary>Tests: the wait before a tier 3 ward comes back is over.</summary>
+    public void DebugReformNow() => ReformT = 0f;
+
+    public void Break(string by, Polarity? breaker = null)
     {
         if (!Up) return;
-        Up = false; Integrity = 0f; BrokenBy = by; BrokenTotal++;
-        if (_shell != null && IsInstanceValid(_shell)) _shell.QueueFree();
-        _e.GetNodeOrNull<Label3D>("WardLabel")?.QueueFree();
+        Up = false; Integrity = 0f; BrokenBy = by; BrokenTotal++; LastBreaker = breaker; ReformT = Constants.WardReformSeconds;
+        if (_shell != null && IsInstanceValid(_shell)) { _shell.Name = "WardShellGone"; _shell.QueueFree(); }
+        if (_label != null && IsInstanceValid(_label)) { _label.Name = "WardLabelGone"; _label.QueueFree(); }
         if (_e.IsInsideTree() && _e.State != AiState.Dead)
         {
             Remiris.Feedback.DamageNumber.SpawnText(_e.GetTree().CurrentScene ?? _e.GetParent(), _e.GlobalPosition + Vector3.Up * (_e.Def.Height + 1.4f), "WARD BROKEN", PolarityVisuals.Color(Power));

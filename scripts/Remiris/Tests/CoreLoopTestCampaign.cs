@@ -25,6 +25,7 @@ public partial class CoreLoopTest
             $"matrix={matrix} drafts={drafts} keys={StoryDraft.Keys.Count()}", "campaign");
 
         StoryFlags.ClearPrefix("campaign."); StoryFlags.ClearPrefix("household.");
+        Campaign.WardsInCampaign = false;   // this walk times the older fights; wards get their own check at the core below
         var c = Campaign.Begin(GetTree().CurrentScene, P, "lockdown");
         var seen = new System.Collections.Generic.List<string>();
         c.DebugSpareNext = true;   // v9 M1: the first priest who can withdraw gets away, to exercise the Act 4 rule
@@ -75,10 +76,18 @@ public partial class CoreLoopTest
         Check(jr && ups && reset, "campaign the J journal lists chapters and the six-priest board; upgrades stack to rank 3, leave the offer when maxed, and come off cleanly",
             $"journal={jr} upgrades={ups} reset={reset} hp {hp0}->{P.Health.MaxHealth}", "campaign");
 
+        Campaign.WardsInCampaign = true;
         var c2 = Campaign.Begin(root, P, "5");
         for (int i = 0; i < 40 && c2.Bosses.Count == 0; i++) { if (c2.Ui != null && c2.Ui.CardOpen) c2.Ui.Choice = 0; await Frames(2); }
         var boss = c2.Bosses.FirstOrDefault();
         bool bossOk = boss != null && boss.Key == "cassius" && c2.Location == "The Ramiri core";
+        var cassiusWard = boss == null ? null : Remiris.AI.EnemyWard.Of(boss.Enemy);
+        var adeptWard = c2.Enemies.Select(Remiris.AI.EnemyWard.Of).FirstOrDefault(x => x != null && x != cassiusWard);
+        bool tiers = cassiusWard != null && cassiusWard.Tier == 3 && cassiusWard.Up && adeptWard != null && adeptWard.Tier == 2
+            && c2.Enemies.Count(en => Remiris.AI.EnemyWard.Of(en) != null) == 2;
+        Check(tiers, "campaign wards follow Oriid's tiers at the core: Cassius wears an adapting ward (tier 3), one adept a fixed ward (tier 2), the other escorts none",
+            $"cassius tier={cassiusWard?.Tier} adept tier={adeptWard?.Tier} warded={c2.Enemies.Count(en => Remiris.AI.EnemyWard.Of(en) != null)} of {c2.Enemies.Count}", "campaign");
+        cassiusWard?.Break("test");
         if (boss != null)
         {
             await Frames(3);

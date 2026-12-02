@@ -490,6 +490,40 @@ public partial class CoreLoopTest
             && EnemyWard.Answerable(Polarity.Resonant, p => p == Polarity.Thermal) is Polarity alt && EnemyWard.Answers[alt].Contains(Polarity.Thermal)
             && EnemyWard.Answerable(Polarity.Resonant, _ => false) == null
             && EnemyWard.Answers.Count == 7 && EnemyWard.Answers.All(kv => kv.Value.Length == 2 && !kv.Value.Contains(kv.Key));
+        // Oriid's tiers: a tier 2 ward stays down once broken; a tier 3 ward comes back turned against the power that broke it
+        bool tier2Stays = ward.Tier == 2 && !ward.Adaptive;
+        ward.DebugReformNow(); await Frames(3);
+        tier2Stays &= !ward.Up && ward.Reforms == 0;
+        var priestly = EnemyAI.Spawn(_main, "cultist", P.GlobalPosition + new Vector3(4f, 0.02f, 6f), 0f);
+        await Frames(3);
+        priestly.Freeze_(true);
+        bool allHeld(Polarity _) => true;
+        EnemyWard.Holds = allHeld; EnemyWard.Favoured = () => Polarity.Kinetic;
+        var ward4 = EnemyWard.Attach(priestly, Polarity.Thermal, 3);
+        await Frames(2);
+        priestly.Host.Apply(Remiris.World.StatusIds.Wet);   // Aqua answers a Pyre ward
+        await Frames(2);
+        bool openGap = !ward4.Up && ward4.LastBreaker == Polarity.Aqua && ward4.ReformT > 0f;
+        ward4.DebugReformNow(); await Frames(3);
+        var turned = ward4.Power;
+        bool adapts = ward4.Up && ward4.Reforms == 1 && turned != Polarity.Thermal
+            && !EnemyWard.Answers[turned].Contains(Polarity.Aqua) && !EnemyWard.Answers[turned].Contains(Polarity.Kinetic)
+            && priestly.GetNodeOrNull("WardShell") != null;
+        priestly.Host.Apply(Remiris.World.StatusIds.Wet);
+        await Frames(2);
+        bool oldTrickFails = ward4.Up;
+        for (int r = 0; r < Constants.WardAdaptMax + 2; r++) { if (ward4.Up) ward4.Break("test"); ward4.DebugReformNow(); await Frames(2); }
+        bool runsOut = !ward4.Up && ward4.Reforms == Constants.WardAdaptMax;
+        // with only the first two powers held, the turned ward is still one the player can answer
+        bool earlyHolds(Polarity p) => p is Polarity.Thermal or Polarity.Kinetic;
+        var earlyWard = EnemyWard.Adapt(Polarity.Kinetic, Polarity.Thermal, Polarity.Thermal, earlyHolds);
+        bool fair = EnemyWard.Answers[earlyWard].Any(earlyHolds) && earlyWard != Polarity.Kinetic && EnemyWard.Adapt(Polarity.Thermal, null, null, _ => false) == Polarity.Thermal;
+        EnemyWard.Holds = _ => true; EnemyWard.Favoured = () => null;
+        priestly.QueueFree();
+        Check(tier2Stays && openGap && adapts && oldTrickFails && runsOut && fair,
+            "m1 ward tiers: a tier 2 ward stays broken; a tier 3 ward leaves an opening, then comes back as one neither the power that broke it nor the player's favoured power can answer, a set number of times, and is always one the player can still break",
+            $"tier2={tier2Stays} gap={openGap} adapts={adapts} (turned to {turned}) oldTrick={oldTrickFails} runsOut={runsOut} (reforms {ward4.Reforms}) fair={fair} (early {earlyWard})", "m1");
+
         foreach (var w in new[] { warded, warded2, warded3 }) if (IsInstanceValid(w)) w.QueueFree();
         EnemyWard.Enabled = false; EnemyWard.ResetTrial();
         await Frames(2);
