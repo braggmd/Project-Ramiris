@@ -1,0 +1,39 @@
+{
+  // [DRAFT - Claude] District side quest, Dustveil. Opens the quest. Side quests never move the Heart.
+  "id": "sq_dust_fence",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Syndicate crew boss",
+      "line": "Our fence is missing and they say we did it. Find him and we'll owe you.",
+      "options": [
+        {
+          "text": "I'll find him.",
+          "goto": "r1",
+          "set": [
+            "sq.dust_fence.on"
+          ],
+          "standing": {
+            "undercroft": 1
+          }
+        },
+        {
+          "text": "Sort it yourselves.",
+          "goto": "r2"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Syndicate crew boss",
+      "line": "Start with who he owed. That's everyone."
+    },
+    {
+      "id": "r2",
+      "who": "Syndicate crew boss",
+      "line": "We will. With knives."
+    }
+  ]
+}

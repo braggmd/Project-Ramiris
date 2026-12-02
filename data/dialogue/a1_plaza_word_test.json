@@ -1,0 +1,59 @@
+{
+  // [DRAFT - Claude] The word is tested. A buyer wants the medicine. Major choice row 2: keep it (good), sell it when it costs the boy (evil), drop it to keep yourself safe (neither).
+  "id": "a1_plaza_word_test",
+  "draft": true,
+  "start": "offer",
+  "nodes": [
+    {
+      "id": "offer",
+      "who": "Buyer",
+      "line": "That's Almoner's medicine. Half the Ring is coughing. I'll pay ten times what it cost you.",
+      "options": [
+        {
+          "text": "It's promised. Get out of my way.",
+          "goto": "keep",
+          "set": [
+            "word.plaza_kept"
+          ],
+          "heart": "good",
+          "major_choice": 2
+        },
+        {
+          "text": "Ten times. Hand it over.",
+          "goto": "sell",
+          "set": [
+            "word.plaza_sold"
+          ],
+          "heart": "evil",
+          "major_choice": 2
+        },
+        {
+          "text": "Curfew bells. Leave it on the step and run home.",
+          "goto": "drop",
+          "set": [
+            "word.plaza_dropped"
+          ],
+          "standing": {
+            "{household}": 1
+          },
+          "major_choice": 2
+        }
+      ]
+    },
+    {
+      "id": "keep",
+      "who": "Buyer",
+      "line": "Your loss. He spits, and the street lets you through."
+    },
+    {
+      "id": "sell",
+      "who": "Buyer",
+      "line": "He counts the coins into your hand. They're warm."
+    },
+    {
+      "id": "drop",
+      "who": "Buyer",
+      "line": "You get home before the bells stop. In the morning the step is empty."
+    }
+  ]
+}

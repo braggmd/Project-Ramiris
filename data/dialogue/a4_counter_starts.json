@@ -1,0 +1,27 @@
+{
+  // [DRAFT - Claude] The Counter Starts. The bell is heard below.
+  "id": "a4_counter_starts",
+  "draft": true,
+  "start": "listen",
+  "nodes": [
+    {
+      "id": "listen",
+      "who": "Listener",
+      "line": "Someone's singing down there. Old words.",
+      "options": [
+        {
+          "text": "What are they singing?",
+          "goto": "what",
+          "set": [
+            "clock.on"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "what",
+      "who": "Listener",
+      "line": "A name, over and over. I don't know whose. It's very old."
+    }
+  ]
+}

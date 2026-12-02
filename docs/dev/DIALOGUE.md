@@ -15,7 +15,8 @@ test suite fails if any has a problem, so a typo is caught before anyone plays i
           "promise":  { "id": "errand_back", "text": "come straight back from the errands" },
           "standing": { "{household}": 1 },     // or a group id: guard, court, undercroft, shelter, nomads
           "set":  ["some.flag"],                // story flags to set
-          "need": ["other.flag"],               // the option is hidden until these are set
+          "need": ["other.flag", "!third.flag"], // hidden until these are set; "!flag" means must not be set
+          "heart": "good",                      // "good" or "evil": moves the private Heart. Leave out for neither
           "adult": true }                        // hidden unless the player is in the adult age stage
       ] },
     { "id": "word", "who": "{speaker}", "line": "Go on.", "next": "" }   // no options: Continue, then "next" or the end

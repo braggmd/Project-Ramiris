@@ -1,0 +1,44 @@
+{
+  // [DRAFT - Claude] Veiled Flame, Test. The surrendered cultist. Major choice row 26.
+  "id": "fl_flame_surrendered",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Veiled knight",
+      "line": "He's surrendered. He knows nothing. The Flame doesn't keep prisoners.",
+      "options": [
+        {
+          "text": "Then the Flame learns to.",
+          "goto": "r1",
+          "set": [
+            "fl_flame.refused"
+          ],
+          "heart": "good",
+          "major_choice": 26
+        },
+        {
+          "text": "Then I'll do it.",
+          "goto": "r2",
+          "set": [
+            "fl_flame.killed"
+          ],
+          "adult": true,
+          "heart": "evil",
+          "major_choice": 26
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Veiled knight",
+      "line": "She looks at you for a long time. Then she cuts his ropes."
+    },
+    {
+      "id": "r2",
+      "who": "Veiled knight",
+      "line": "It's quick. She watches the whole time, and nods once."
+    }
+  ]
+}

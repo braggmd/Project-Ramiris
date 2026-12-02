@@ -1,0 +1,27 @@
+{
+  // [DRAFT - Claude] The Six Faces. The hunt is named.
+  "id": "a3_six_faces",
+  "draft": true,
+  "start": "board",
+  "nodes": [
+    {
+      "id": "board",
+      "who": "Guard captain",
+      "line": "Six faces, no names, and every one of them has been in this city longer than you.",
+      "options": [
+        {
+          "text": "Give me the board.",
+          "goto": "hunt",
+          "set": [
+            "hunt.journal_open"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hunt",
+      "who": "Guard captain",
+      "line": "Take it. Bring me names. I'll take letters if that's all you can get."
+    }
+  ]
+}

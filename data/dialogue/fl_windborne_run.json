@@ -1,0 +1,76 @@
+{
+  // [DRAFT - Claude] Windborne, Turn. The outskirts run. Major choice row 37.
+  "id": "fl_windborne_run",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Khaness Stormrider",
+      "line": "Clan camps or the city farms. You can't reach both before he does.",
+      "options": [
+        {
+          "text": "Whoever's in more danger. Look at the sky.",
+          "goto": "r1",
+          "set": [
+            "fl_windborne.run=danger"
+          ],
+          "standing": {
+            "nomads": 1
+          },
+          "heart": "good",
+          "major_choice": 37
+        },
+        {
+          "text": "The camps.",
+          "goto": "r2",
+          "set": [
+            "fl_windborne.run=camps"
+          ],
+          "standing": {
+            "nomads": 1
+          },
+          "major_choice": 37
+        },
+        {
+          "text": "The farms.",
+          "goto": "r3",
+          "set": [
+            "fl_windborne.run=farms"
+          ],
+          "major_choice": 37
+        },
+        {
+          "text": "A House will pay for the Clans' route. Sell it.",
+          "goto": "r4",
+          "set": [
+            "fl_windborne.run=sold"
+          ],
+          "adult": true,
+          "heart": "evil",
+          "major_choice": 37
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Khaness Stormrider",
+      "line": "She looks, and points."
+    },
+    {
+      "id": "r2",
+      "who": "Khaness Stormrider",
+      "line": "She's already riding."
+    },
+    {
+      "id": "r3",
+      "who": "Khaness Stormrider",
+      "line": "She doesn't argue. She doesn't wait for you, either."
+    },
+    {
+      "id": "r4",
+      "who": "Khaness Stormrider",
+      "line": "She hears it. The Clans ride somewhere you'll never find."
+    }
+  ]
+}

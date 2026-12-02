@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] The Charter answered. The Rabbit Folk, on Best.
+  "id": "ep_charter",
+  "draft": true,
+  "start": "whole",
+  "nodes": [
+    {
+      "id": "whole",
+      "who": "Elder Irena Havel",
+      "line": "He promised to make us whole. You came to tell us we already are."
+    }
+  ]
+}

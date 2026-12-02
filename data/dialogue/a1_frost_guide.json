@@ -1,0 +1,40 @@
+{
+  // [DRAFT - Claude] Hoarfrost entrance. The guide spirit's promise. Sets up major choice row 4.
+  "id": "a1_frost_guide",
+  "draft": true,
+  "start": "ask",
+  "nodes": [
+    {
+      "id": "ask",
+      "who": "Frozen guide",
+      "line": "Carry my lantern to the bottom. I can't, anymore.",
+      "options": [
+        {
+          "text": "Give it here.",
+          "goto": "take",
+          "set": [
+            "hoar_lantern_carried"
+          ],
+          "promise": {
+            "id": "guide_lantern",
+            "text": "carry the guide's lantern to the bottom"
+          }
+        },
+        {
+          "text": "I need both hands.",
+          "goto": "leave"
+        }
+      ]
+    },
+    {
+      "id": "take",
+      "who": "Frozen guide",
+      "line": "It's lighter than it looks. Everything down there will tell you to put it down."
+    },
+    {
+      "id": "leave",
+      "who": "Frozen guide",
+      "line": "Then go carefully. The ice remembers who passes."
+    }
+  ]
+}

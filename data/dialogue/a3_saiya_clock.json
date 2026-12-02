@@ -1,0 +1,57 @@
+{
+  // [DRAFT - Claude] Saiya's monastery clock. Major choice row 13.
+  "id": "a3_saiya_clock",
+  "draft": true,
+  "start": "warn",
+  "nodes": [
+    {
+      "id": "warn",
+      "who": "Saiya",
+      "line": "They asked for me by name. They've never done that.",
+      "options": [
+        {
+          "text": "We go now.",
+          "goto": "now",
+          "set": [
+            "saiya.monastery_early"
+          ],
+          "heart": "good",
+          "major_choice": 13
+        },
+        {
+          "text": "Strip the outer halls for supplies first.",
+          "goto": "loot",
+          "set": [
+            "saiya.monastery_looted"
+          ],
+          "major_choice": 13
+        },
+        {
+          "text": "Sell the monastery's location to the Cult.",
+          "goto": "sold",
+          "set": [
+            "saiya.monastery_sold"
+          ],
+          "adult": true,
+          "heart": "evil",
+          "major_choice": 13
+        }
+      ]
+    },
+    {
+      "id": "now",
+      "who": "Saiya",
+      "line": "She's already walking. Her hand isn't on the pin."
+    },
+    {
+      "id": "loot",
+      "who": "Saiya",
+      "line": "Fine. Quickly. She counts under her breath the whole time."
+    },
+    {
+      "id": "sold",
+      "who": "Saiya",
+      "line": "You never see her again in the city. Her stall stands empty, with the crescent pin left on the counter."
+    }
+  ]
+}

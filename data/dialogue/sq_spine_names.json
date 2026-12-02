@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] District side quest, Citadel Spine. Opens the quest. Side quests never move the Heart.
+  "id": "sq_spine_names",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Guard widow",
+      "line": "I can't finish his name. My hand won't do the last letter.",
+      "options": [
+        {
+          "text": "I'll finish it.",
+          "goto": "r1",
+          "set": [
+            "sq.spine_names.carved"
+          ]
+        },
+        {
+          "text": "Leave it like that.",
+          "goto": "r2"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Guard widow",
+      "line": "She holds the lamp while you carve. Thank you."
+    },
+    {
+      "id": "r2",
+      "who": "Guard widow",
+      "line": "Maybe that's right. He never finished anything either."
+    }
+  ]
+}

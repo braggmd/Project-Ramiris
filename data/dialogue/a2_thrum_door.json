@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] Ironroot. A door asks for a gift. Never punished.
+  "id": "a2_thrum_door",
+  "draft": true,
+  "start": "door",
+  "nodes": [
+    {
+      "id": "door",
+      "who": "Ringing door",
+      "line": "Leave what you came with.",
+      "options": [
+        {
+          "text": "Give what it asks.",
+          "goto": "give",
+          "set": [
+            "thrum.gift_given"
+          ]
+        },
+        {
+          "text": "Keep it and take the long way.",
+          "goto": "keep"
+        }
+      ]
+    },
+    {
+      "id": "give",
+      "who": "Ringing door",
+      "line": "The trees bend apart."
+    },
+    {
+      "id": "keep",
+      "who": "Ringing door",
+      "line": "The ringing fades. Somewhere to the left, a longer path opens."
+    }
+  ]
+}

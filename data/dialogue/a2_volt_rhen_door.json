@@ -1,0 +1,42 @@
+{
+  // [DRAFT - Claude] Stormheart's door. Rhen offers the way.
+  "id": "a2_volt_rhen_door",
+  "draft": true,
+  "start": "door",
+  "nodes": [
+    {
+      "id": "door",
+      "who": "Rhen Windmane",
+      "line": "My grandmother rode for a King in there. She said it makes you do everything twice.",
+      "options": [
+        {
+          "text": "Come with me.",
+          "goto": "with",
+          "set": [
+            "lab.3.with_rhen"
+          ],
+          "standing": {
+            "nomads": 1
+          }
+        },
+        {
+          "text": "I'll go alone.",
+          "goto": "alone",
+          "set": [
+            "lab.3.alone"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "with",
+      "who": "Rhen Windmane",
+      "line": "He checks the sky, then grins. Two hours of good weather. Let's not waste them."
+    },
+    {
+      "id": "alone",
+      "who": "Rhen Windmane",
+      "line": "Your funeral. I'll wait with the beasts."
+    }
+  ]
+}

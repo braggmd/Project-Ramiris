@@ -1,0 +1,39 @@
+{
+  // [DRAFT - Claude] District side quest, Crown Terraces. Opens the quest. Side quests never move the Heart.
+  "id": "sq_crown_garden",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Gardener",
+      "line": "I don't see children on that gate. I never have.",
+      "options": [
+        {
+          "text": "Thanks.",
+          "goto": "r1",
+          "set": [
+            "sq.crown_garden.on"
+          ]
+        },
+        {
+          "text": "Why not?",
+          "goto": "r2",
+          "set": [
+            "sq.crown_garden.on"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Gardener",
+      "line": "For what? I didn't see you either."
+    },
+    {
+      "id": "r2",
+      "who": "Gardener",
+      "line": "I climbed it too, once. Go on."
+    }
+  ]
+}

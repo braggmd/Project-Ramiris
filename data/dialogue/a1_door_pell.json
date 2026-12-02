@@ -1,0 +1,51 @@
+{
+  // [DRAFT - Claude] Lockdown Day 1. Esen Pell's door. Taste, commit, or walk on.
+  "id": "a1_door_pell",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Esen Pell",
+      "line": "Can you count? Then you can eat.",
+      "options": [
+        {
+          "text": "Spend a day with you first.",
+          "goto": "taste",
+          "set": [
+            "household.tasted_pell"
+          ]
+        },
+        {
+          "text": "I'll stay. If you'll have me.",
+          "goto": "commit",
+          "set": [
+            "household.pell"
+          ],
+          "standing": {
+            "court": 2
+          }
+        },
+        {
+          "text": "Not this door.",
+          "goto": "walk"
+        }
+      ]
+    },
+    {
+      "id": "taste",
+      "who": "Esen Pell",
+      "line": "A day, then. You'll see what it costs. What it gets you is a desk and a ledger clasp."
+    },
+    {
+      "id": "commit",
+      "who": "Esen Pell",
+      "line": "Then you're ours. Boots by the door."
+    },
+    {
+      "id": "walk",
+      "who": "Esen Pell",
+      "line": "Shelter's open till curfew. Don't be the last in line."
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  // [DRAFT - Claude] District side quest, Dustveil. Opens the quest. Side quests never move the Heart.
+  "id": "sq_dust_lamps",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Lamp-Thief",
+      "line": "The Chandler cut our light first. Want a cut of the light we're taking back?",
+      "options": [
+        {
+          "text": "Give the chits to the stalls.",
+          "goto": "r1",
+          "set": [
+            "sq.dust_lamps.on",
+            "sq.dust_lamps.gave"
+          ],
+          "standing": {
+            "shelter": 1
+          }
+        },
+        {
+          "text": "I'll take my cut.",
+          "goto": "r2",
+          "set": [
+            "sq.dust_lamps.on",
+            "sq.dust_lamps.kept"
+          ],
+          "standing": {
+            "undercroft": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Lamp-Thief",
+      "line": "Ha. Generous thief. All right."
+    },
+    {
+      "id": "r2",
+      "who": "Lamp-Thief",
+      "line": "Here. Spend it somewhere dark."
+    }
+  ]
+}

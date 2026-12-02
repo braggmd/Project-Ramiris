@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] District side quest, Veinworks. Opens the quest. Side quests never move the Heart.
+  "id": "sq_vein_whistle",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Crane foreman",
+      "line": "You heard that whistle and moved. Most kids don't. Want to learn the rest?",
+      "options": [
+        {
+          "text": "Teach me.",
+          "goto": "r1",
+          "set": [
+            "sq.vein_whistle.on"
+          ]
+        },
+        {
+          "text": "I just got lucky.",
+          "goto": "r2"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Crane foreman",
+      "line": "Two short is stop. Three short is run."
+    },
+    {
+      "id": "r2",
+      "who": "Crane foreman",
+      "line": "Luck's a whistle you didn't hear."
+    }
+  ]
+}

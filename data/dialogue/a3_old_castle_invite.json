@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] The Old Castle invite. The Veiled Flame, for true Warriors.
+  "id": "a3_old_castle_invite",
+  "draft": true,
+  "start": "blink",
+  "nodes": [
+    {
+      "id": "blink",
+      "who": "Veiled knight",
+      "line": "You were seen at the gate. The King's house has a back door. Use it once.",
+      "options": [
+        {
+          "text": "When?",
+          "goto": "go",
+          "set": [
+            "veiled_flame.invited"
+          ]
+        },
+        {
+          "text": "I'll pass.",
+          "goto": "pass"
+        }
+      ]
+    },
+    {
+      "id": "go",
+      "who": "Veiled knight",
+      "line": "Tonight. Come alone. She is gone before you can ask who sent her."
+    },
+    {
+      "id": "pass",
+      "who": "Veiled knight",
+      "line": "Then the door forgets you."
+    }
+  ]
+}

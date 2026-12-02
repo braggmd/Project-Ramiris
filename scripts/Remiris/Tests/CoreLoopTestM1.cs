@@ -159,6 +159,29 @@ public partial class CoreLoopTest
         bool effects = StoryFlags.Has("t.said_yes") && Standing.Of("shelter") == 2 && Standing.Of("guard") == 1 && Records.Count(Records.Kind.Promised) == 1;
         sess.Choose(0); sess.Choose(0);
         bool walked = sess.Done && string.Join(">", sess.Path) == "a>b>c";
+        var hErr = new List<string>();
+        var heartTalk = Dialogue.Parse("h", """
+            { "id": "h", "start": "a", "nodes": [
+              { "id": "a", "who": "Brin", "line": "The purse is on the step.", "options": [
+                { "text": "Hand it back.", "goto": "a", "heart": "good", "set": ["h.returned"] },
+                { "text": "Keep it.", "goto": "a", "heart": "evil", "need": ["!h.returned"] },
+                { "text": "Walk on.", "goto": "a" } ] } ] }
+            """, hErr);
+        var hs = new Dialogue.Session(heartTalk, new Dictionary<string, string>());
+        bool heartStart = hErr.Count == 0 && hs.Options.Count == 3 && Heart.Tagged == 0 && !Heart.Absolute(true);
+        hs.Choose(1);
+        bool evilNoted = Heart.Value == -1 && Heart.Evil == 1;
+        hs.Choose(2);
+        bool plainLeft = Heart.Tagged == 1;
+        hs.Choose(0);
+        bool negated = hs.Options.Count == 2 && Heart.Value == 0;   // "Keep it." is gone once the purse went back
+        for (int i = 0; i < Constants.HeartMinChoices; i++) hs.Choose(0);
+        bool absolute = Heart.Absolute(true) && !Heart.Absolute(false) && Heart.Share(true) >= Constants.HeartAbsoluteShare;
+        var hBad = new List<string>();
+        Dialogue.Parse("hb", """{ "id": "hb", "start": "a", "nodes": [ { "id": "a", "line": "Hi.", "options": [ { "text": "Go", "goto": "a", "heart": "kind" } ] } ] }""", hBad);
+        Check(heartStart && evilNoted && plainLeft && negated && absolute && hBad.Count == 1,
+            "m1 conversations carry a private Heart tag (good or evil, never shown) and needs that must NOT be set; enough tagged choices one way make an absolute route; a wrong tag is reported",
+            $"start={heartStart} evil={evilNoted} plain={plainLeft} negated={negated} absolute={absolute} (good {Heart.Good}, evil {Heart.Evil}) bad={hBad.Count}", "m1");
         var bad = new List<string>();
         Dialogue.Parse("x", """{ "id": "x", "start": "nope", "nodes": [ { "id": "a", "line": "Hi.", "options": [ { "text": "Go", "goto": "zz", "standing": { "pirates": 1 } } ] } ] }""", bad);
         bool caught = bad.Count == 3;

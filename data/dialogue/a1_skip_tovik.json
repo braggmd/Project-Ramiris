@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The time skip with Tovik Reed. Three frames: taught, fixed, and a line about the Festival.
+  "id": "a1_skip_tovik",
+  "draft": true,
+  "start": "f1",
+  "nodes": [
+    {
+      "id": "f1",
+      "who": "Tovik Reed",
+      "line": "Here. Under the boards, under the second board. Nobody looks under the second board.",
+      "next": "f2"
+    },
+    {
+      "id": "f2",
+      "who": "Tovik Reed",
+      "line": "Years pass. You get it wrong. Without a word, the hands put yours right.",
+      "next": "f3"
+    },
+    {
+      "id": "f3",
+      "who": "Tovik Reed",
+      "line": "I saw a man in armor walk out of the Ring that night with a child's blood on his glove. He looked sorry."
+    }
+  ]
+}

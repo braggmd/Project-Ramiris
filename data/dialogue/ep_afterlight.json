@@ -1,0 +1,27 @@
+{
+  // [DRAFT - Claude] Afterlight. Relight the Ring.
+  "id": "ep_afterlight",
+  "draft": true,
+  "start": "wick",
+  "nodes": [
+    {
+      "id": "wick",
+      "who": "Lamp-tender",
+      "line": "You did this one already. Do it again.",
+      "options": [
+        {
+          "text": "Light it.",
+          "goto": "lit",
+          "set": [
+            "epilogue.ring_relit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lit",
+      "who": "Lamp-tender",
+      "line": "She's old now. She watches the flame catch and doesn't say anything else."
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  // [DRAFT - Claude] Hoarfrost bottom. Major choice row 4: carrying the lantern down is good; dropping it is neither.
+  "id": "a1_frost_bottom",
+  "draft": true,
+  "start": "bottom",
+  "nodes": [
+    {
+      "id": "bottom",
+      "who": "Frozen guide",
+      "line": "The ice at the bottom is listening.",
+      "options": [
+        {
+          "text": "Set the lantern down.",
+          "goto": "thaw",
+          "need": [
+            "hoar_lantern_carried"
+          ],
+          "set": [
+            "hoar_lantern_delivered"
+          ],
+          "heart": "good",
+          "major_choice": 4
+        },
+        {
+          "text": "Walk on.",
+          "goto": "walk",
+          "need": [
+            "!hoar_lantern_carried"
+          ],
+          "major_choice": 4
+        }
+      ]
+    },
+    {
+      "id": "thaw",
+      "who": "Frozen guide",
+      "line": "Far above, ice cracks. A name echoes down the shaft, once: Edda Lorn. Then footsteps, going out."
+    },
+    {
+      "id": "walk",
+      "who": "Frozen guide",
+      "line": "Nothing answers. The cold stays where it is."
+    }
+  ]
+}

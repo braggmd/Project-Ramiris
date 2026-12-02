@@ -1,0 +1,57 @@
+{
+  // [DRAFT - Claude] Katrina hears where Wade stands now.
+  "id": "a2_katrina_rumor",
+  "draft": true,
+  "start": "rumor",
+  "nodes": [
+    {
+      "id": "rumor",
+      "who": "Katrina",
+      "line": "They say Wade stands beside the beast-man now. At the cold door.",
+      "options": [
+        {
+          "text": "I saw him there.",
+          "goto": "saw",
+          "need": [
+            "house.rescued"
+          ],
+          "set": [
+            "wade.rumor"
+          ]
+        },
+        {
+          "text": "He saved me once.",
+          "goto": "saved",
+          "need": [
+            "fest.thanked_wade"
+          ],
+          "set": [
+            "wade.rumor"
+          ]
+        },
+        {
+          "text": "I'm sorry.",
+          "goto": "sorry",
+          "set": [
+            "wade.rumor"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "saw",
+      "who": "Katrina",
+      "line": "She straightens the papers on her desk, twice. Did he look at you?"
+    },
+    {
+      "id": "saved",
+      "who": "Katrina",
+      "line": "I know. I was there. I keep thinking about that."
+    },
+    {
+      "id": "sorry",
+      "who": "Katrina",
+      "line": "Don't be. Just tell me if you see him."
+    }
+  ]
+}

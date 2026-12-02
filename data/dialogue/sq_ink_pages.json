@@ -1,0 +1,39 @@
+{
+  // [DRAFT - Claude] District side quest, Inkward. Opens the quest. Side quests never move the Heart.
+  "id": "sq_ink_pages",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Scholar",
+      "line": "Someone's cutting pages out of the old books. Clean cuts. A trained hand.",
+      "options": [
+        {
+          "text": "I'll find the cutter.",
+          "goto": "r1",
+          "set": [
+            "sq.ink_pages.on"
+          ],
+          "standing": {
+            "court": 1
+          }
+        },
+        {
+          "text": "Not my problem.",
+          "goto": "r2"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Scholar",
+      "line": "Quietly, please. Scholars panic loudly."
+    },
+    {
+      "id": "r2",
+      "who": "Scholar",
+      "line": "It will be, when the pages are gone."
+    }
+  ]
+}

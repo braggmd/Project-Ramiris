@@ -1,0 +1,33 @@
+{
+  // [DRAFT - Claude] The open map. First sight of calcification.
+  "id": "a2_open_map_warden",
+  "draft": true,
+  "start": "statue",
+  "nodes": [
+    {
+      "id": "statue",
+      "who": "Road warden",
+      "line": "See that one in the grass? Walked out last spring. Out there, nobody wakes up.",
+      "options": [
+        {
+          "text": "Who was it?",
+          "goto": "who"
+        },
+        {
+          "text": "Then I'll be careful.",
+          "goto": "care"
+        }
+      ]
+    },
+    {
+      "id": "who",
+      "who": "Road warden",
+      "line": "Tanner's boy. His mother comes out on Sundays and sits with it."
+    },
+    {
+      "id": "care",
+      "who": "Road warden",
+      "line": "Careful's for the city. Out there, be quick."
+    }
+  ]
+}

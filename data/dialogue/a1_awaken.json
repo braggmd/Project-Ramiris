@@ -1,0 +1,55 @@
+{
+  // [DRAFT - Claude] The Awakening. The turn from witness to agent.
+  "id": "a1_awaken",
+  "draft": true,
+  "start": "stone",
+  "nodes": [
+    {
+      "id": "stone",
+      "who": "Temple keeper",
+      "line": "Hand on the stone. If nothing happens, you go home and you're no worse.",
+      "next": "vision"
+    },
+    {
+      "id": "vision",
+      "who": "Temple keeper",
+      "line": "Light runs across the sky in one line. A man's hand holds the end of it. The hand is shaking.",
+      "next": "where"
+    },
+    {
+      "id": "where",
+      "who": "Temple keeper",
+      "line": "Where did it point you?",
+      "options": [
+        {
+          "text": "North. The Verdant Crowns. Under the observatory.",
+          "goto": "told",
+          "set": [
+            "lab.1.known",
+            "record.awakening.told",
+            "aging.adult"
+          ]
+        },
+        {
+          "text": "Nowhere. Nothing happened.",
+          "goto": "kept",
+          "set": [
+            "lab.1.known",
+            "record.awakening.kept",
+            "aging.adult"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "told",
+      "who": "Temple keeper",
+      "line": "The Crowns. I'll write that down. The Guard will want it by morning."
+    },
+    {
+      "id": "kept",
+      "who": "Temple keeper",
+      "line": "He looks at your hand, then at the stone, which is still warm. Go home, then."
+    }
+  ]
+}

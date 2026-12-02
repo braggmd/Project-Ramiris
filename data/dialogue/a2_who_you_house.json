@@ -1,0 +1,77 @@
+{
+  // [DRAFT - Claude] Who You House. A ransom note for a parent. Major choice row 6.
+  "id": "a2_who_you_house",
+  "draft": true,
+  "start": "note",
+  "nodes": [
+    {
+      "id": "note",
+      "who": "Ransom note",
+      "line": "Your parent for the Shepherd's map. Tonight, at the cold door.",
+      "options": [
+        {
+          "text": "Pay what they ask and bring them home.",
+          "goto": "paid",
+          "set": [
+            "house.ransom_paid",
+            "household.parent_saved"
+          ],
+          "heart": "good",
+          "road": "lantern",
+          "major_choice": 6
+        },
+        {
+          "text": "Refuse the deal. Go and get them.",
+          "goto": "rescue",
+          "set": [
+            "house.rescued",
+            "household.parent_saved"
+          ],
+          "heart": "good",
+          "road": "iron",
+          "major_choice": 6
+        },
+        {
+          "text": "Offer the Cult a better lead instead.",
+          "goto": "deal",
+          "set": [
+            "house.traded_lead",
+            "household.parent_saved"
+          ],
+          "major_choice": 6
+        },
+        {
+          "text": "Offer them another family's hiding place.",
+          "goto": "traded",
+          "set": [
+            "house.traded_family",
+            "household.parent_saved"
+          ],
+          "adult": true,
+          "heart": "evil",
+          "major_choice": 6
+        }
+      ]
+    },
+    {
+      "id": "paid",
+      "who": "Ransom note",
+      "line": "The map changes hands. By midnight the parent is home, shaking and alive."
+    },
+    {
+      "id": "rescue",
+      "who": "Ransom note",
+      "line": "The cold door is guarded. You go in anyway."
+    },
+    {
+      "id": "deal",
+      "who": "Ransom note",
+      "line": "The Cult takes the lead. Somewhere a cell will be raided by morning. The parent comes home."
+    },
+    {
+      "id": "traded",
+      "who": "Ransom note",
+      "line": "The parent comes home. Two streets over, a door is kicked in before dawn."
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  // [DRAFT - Claude] Baltasar Ondrák's Stand. Major choice row 17.
+  "id": "a3_stand_ondrak",
+  "draft": true,
+  "start": "stand",
+  "nodes": [
+    {
+      "id": "stand",
+      "who": "Baltasar Ondrák",
+      "line": "I made them better than I found them. I can prove it.",
+      "next": "after"
+    },
+    {
+      "id": "after",
+      "who": "Baltasar Ondrák",
+      "line": "The fight is over. What is left is the choice.",
+      "options": [
+        {
+          "text": "Cleanse the sludge.",
+          "goto": "cleansed",
+          "set": [
+            "cult.ondrak.stand_lantern"
+          ],
+          "heart": "good",
+          "road": "lantern",
+          "major_choice": 17
+        },
+        {
+          "text": "Take the formula and lock it away.",
+          "goto": "locked",
+          "set": [
+            "cult.ondrak.stand_iron"
+          ],
+          "road": "iron",
+          "major_choice": 17
+        },
+        {
+          "text": "Take the formula. Field his hybrids.",
+          "goto": "fielded",
+          "set": [
+            "cult.ondrak.stand_dark"
+          ],
+          "adult": true,
+          "heart": "evil",
+          "major_choice": 17
+        }
+      ]
+    },
+    {
+      "id": "cleansed",
+      "who": "Baltasar Ondrák",
+      "line": "The tanks run clear, one by one."
+    },
+    {
+      "id": "locked",
+      "who": "Baltasar Ondrák",
+      "line": "The pages go into a box no one will open."
+    },
+    {
+      "id": "fielded",
+      "who": "Baltasar Ondrák",
+      "line": "His creatures turn their heads toward you and wait for orders."
+    }
+  ]
+}

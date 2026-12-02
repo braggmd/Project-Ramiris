@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] District side quest, Veinworks. Opens the quest. Side quests never move the Heart.
+  "id": "sq_vein_gate",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Gatekeeper",
+      "line": "Winch is jammed. If they come tonight, this gate closes like a tired man.",
+      "options": [
+        {
+          "text": "I'll fix it.",
+          "goto": "r1",
+          "set": [
+            "sq.vein_gate.on"
+          ]
+        },
+        {
+          "text": "Find someone else.",
+          "goto": "r2"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Gatekeeper",
+      "line": "A new pin and a lot of swearing. Go on."
+    },
+    {
+      "id": "r2",
+      "who": "Gatekeeper",
+      "line": "There isn't anyone else."
+    }
+  ]
+}

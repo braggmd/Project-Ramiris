@@ -1,0 +1,60 @@
+{
+  // [DRAFT - Claude] Sea groups, Test. One wreck, three groups. Major choice row 35.
+  "id": "fl_sea_wreck",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Reefborn diver",
+      "line": "Legion on the left, Stormcallers on the right, us in the middle. Say something.",
+      "options": [
+        {
+          "text": "It's shared. All three.",
+          "goto": "r1",
+          "set": [
+            "fl_sea.truce"
+          ],
+          "standing": {
+            "nomads": 1
+          },
+          "heart": "good",
+          "major_choice": 35
+        },
+        {
+          "text": "Reefborn salvaged it. It's theirs.",
+          "goto": "r2",
+          "set": [
+            "fl_sea.sided=reefborn"
+          ],
+          "major_choice": 35
+        },
+        {
+          "text": "The Legion has guns. Let them take it, and the rest.",
+          "goto": "r3",
+          "set": [
+            "fl_sea.sold_out"
+          ],
+          "adult": true,
+          "heart": "evil",
+          "major_choice": 35
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Reefborn diver",
+      "line": "Nobody's happy. Nobody's dead."
+    },
+    {
+      "id": "r2",
+      "who": "Reefborn diver",
+      "line": "The Legion sails off swearing."
+    },
+    {
+      "id": "r3",
+      "who": "Reefborn diver",
+      "line": "The Legion's guns open up on the other boats."
+    }
+  ]
+}

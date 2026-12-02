@@ -1,0 +1,45 @@
+{
+  // [DRAFT - Claude] District side quest, Warrenrow. Opens the quest. Side quests never move the Heart.
+  "id": "sq_warren_walls",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Warrenrow neighbor",
+      "line": "There's something in my wall. It stops when I stop.",
+      "options": [
+        {
+          "text": "I'll listen with you.",
+          "goto": "r1",
+          "set": [
+            "sq.warren_walls.on"
+          ],
+          "road": "lantern"
+        },
+        {
+          "text": "Call the Guard. They have dogs.",
+          "goto": "r2",
+          "set": [
+            "sq.warren_walls.on",
+            "sq.warren_walls.guard"
+          ],
+          "standing": {
+            "guard": 1
+          },
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Warrenrow neighbor",
+      "line": "You hear it too? Then I'm not mad."
+    },
+    {
+      "id": "r2",
+      "who": "Warrenrow neighbor",
+      "line": "Dogs. Yes. That'll settle it."
+    }
+  ]
+}

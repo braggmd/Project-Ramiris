@@ -1,0 +1,64 @@
+{
+  // [DRAFT - Claude] Choke 3, the Spine gate, Moment 3. Major choice row 9.
+  "id": "a2_choke3_moment",
+  "draft": true,
+  "start": "kessel",
+  "nodes": [
+    {
+      "id": "kessel",
+      "who": "Radomir Kessel",
+      "line": "They're not monsters. They're my flock. Go home.",
+      "next": "gate"
+    },
+    {
+      "id": "gate",
+      "who": "{speaker}",
+      "line": "Civilians are still coming up the road. The Beasts are right behind them.",
+      "options": [
+        {
+          "text": "Hold the line and cover the evacuation.",
+          "goto": "cover",
+          "set": [
+            "road.gift3.lantern"
+          ],
+          "road": "lantern",
+          "major_choice": 9
+        },
+        {
+          "text": "Counter-charge into the flock.",
+          "goto": "charge",
+          "set": [
+            "road.gift3.iron"
+          ],
+          "road": "iron",
+          "major_choice": 9
+        },
+        {
+          "text": "Close the gate now, with them still outside.",
+          "goto": "close",
+          "set": [
+            "choke3.gate_closed_early"
+          ],
+          "adult": true,
+          "heart": "evil",
+          "major_choice": 9
+        }
+      ]
+    },
+    {
+      "id": "cover",
+      "who": "{speaker}",
+      "line": "The last cart rolls through. The gate holds."
+    },
+    {
+      "id": "charge",
+      "who": "{speaker}",
+      "line": "The flock breaks against you. The gate holds."
+    },
+    {
+      "id": "close",
+      "who": "{speaker}",
+      "line": "The gate holds. The road outside goes quiet."
+    }
+  ]
+}

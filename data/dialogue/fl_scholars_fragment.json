@@ -1,0 +1,44 @@
+{
+  // [DRAFT - Claude] Scholars line, Turn. The seal fragment. Major choice row 23.
+  "id": "fl_scholars_fragment",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Scholar",
+      "line": "With this, anyone could finish a seal. Anyone.",
+      "options": [
+        {
+          "text": "Burn it.",
+          "goto": "r1",
+          "set": [
+            "fl_scholars.fragment_burned"
+          ],
+          "heart": "good",
+          "major_choice": 23
+        },
+        {
+          "text": "I'll keep it.",
+          "goto": "r2",
+          "set": [
+            "fl_scholars.fragment_kept"
+          ],
+          "adult": true,
+          "heart": "evil",
+          "major_choice": 23
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Scholar",
+      "line": "She holds it over the lamp for a long time before she lets it catch."
+    },
+    {
+      "id": "r2",
+      "who": "Scholar",
+      "line": "She hands it over very slowly."
+    }
+  ]
+}

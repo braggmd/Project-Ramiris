@@ -1,0 +1,87 @@
+{
+  // [DRAFT - Claude] Loose ends. Spend the evening with one person.
+  "id": "ep_evening",
+  "draft": true,
+  "start": "who",
+  "nodes": [
+    {
+      "id": "who",
+      "who": "{speaker}",
+      "line": "The city is lit. There's one evening left before the work starts again.",
+      "options": [
+        {
+          "text": "With Saiya.",
+          "goto": "s",
+          "need": [
+            "comp.saiya.met"
+          ],
+          "set": [
+            "epilogue.with=saiya"
+          ]
+        },
+        {
+          "text": "With Rhen.",
+          "goto": "r",
+          "need": [
+            "comp.rhen.joined"
+          ],
+          "set": [
+            "epilogue.with=rhen"
+          ]
+        },
+        {
+          "text": "With Kaelin.",
+          "goto": "k",
+          "need": [
+            "comp.kaelin.joined"
+          ],
+          "set": [
+            "epilogue.with=kaelin"
+          ]
+        },
+        {
+          "text": "With Lirael.",
+          "goto": "l",
+          "need": [
+            "comp.lirael.joined"
+          ],
+          "set": [
+            "epilogue.with=lirael"
+          ]
+        },
+        {
+          "text": "At home.",
+          "goto": "h",
+          "set": [
+            "epilogue.with=household"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s",
+      "who": "Saiya",
+      "line": "She leaves the pin on the table between you and doesn't touch it all night."
+    },
+    {
+      "id": "r",
+      "who": "Rhen Windmane",
+      "line": "He drags you up to the Spine roof to watch the weather come in."
+    },
+    {
+      "id": "k",
+      "who": "Kaelin Windreed",
+      "line": "She plays you the memory she's never let anyone hear."
+    },
+    {
+      "id": "l",
+      "who": "Lirael Mossvein",
+      "line": "She's planted something in the Ring. She shows you where."
+    },
+    {
+      "id": "h",
+      "who": "{household}",
+      "line": "Supper is late, and nobody minds."
+    }
+  ]
+}

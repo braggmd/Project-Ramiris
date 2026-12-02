@@ -1,0 +1,30 @@
+{
+  // [DRAFT - Claude] Scholars line, Door. The player reads a glyph nobody else can.
+  "id": "fl_scholars_door",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Scholar",
+      "line": "You read that? Nobody's read that line in a hundred years. Sit. Please sit.",
+      "options": [
+        {
+          "text": "What does it say?",
+          "goto": "r1",
+          "set": [
+            "fl_scholars.door"
+          ],
+          "standing": {
+            "court": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Scholar",
+      "line": "You tell me. Then we'll talk about the deep stacks."
+    }
+  ]
+}

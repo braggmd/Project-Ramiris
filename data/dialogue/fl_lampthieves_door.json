@@ -1,0 +1,39 @@
+{
+  // [DRAFT - Claude] Lamp-Thieves line opens with the first heist.
+  "id": "fl_lampthieves_door",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Lamp-Thief",
+      "line": "The Houses keep the city's light in a vault. We'd like to borrow some.",
+      "options": [
+        {
+          "text": "I'm in.",
+          "goto": "r1",
+          "set": [
+            "fl_lampthieves.door"
+          ],
+          "standing": {
+            "undercroft": 1
+          }
+        },
+        {
+          "text": "Not this time.",
+          "goto": "r2"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Lamp-Thief",
+      "line": "First job's Thalor's vault. Wear soft shoes."
+    },
+    {
+      "id": "r2",
+      "who": "Lamp-Thief",
+      "line": "There'll be another vault."
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  // [DRAFT - Claude] The trophy fence. The Beasts are puppets, and their horns sell.
+  "id": "a2_trophy_fence",
+  "draft": true,
+  "start": "fence",
+  "nodes": [
+    {
+      "id": "fence",
+      "who": "Noble fence",
+      "line": "Horns sell. Nobody asks what they were attached to.",
+      "options": [
+        {
+          "text": "Where do the horns come from? I'll pay.",
+          "goto": "pay",
+          "set": [
+            "cult.shepherd_trace",
+            "shepherd.clue_paid"
+          ]
+        },
+        {
+          "text": "Tell me where, or the Guard hears your name.",
+          "goto": "threat",
+          "set": [
+            "cult.shepherd_trace",
+            "shepherd.clue_threat"
+          ],
+          "road": "iron"
+        },
+        {
+          "text": "The Syndicate owes me one. Call it yours.",
+          "goto": "favor",
+          "need": [
+            "household.rook"
+          ],
+          "set": [
+            "cult.shepherd_trace",
+            "shepherd.clue_favor"
+          ],
+          "standing": {
+            "undercroft": 1
+          },
+          "road": "lantern"
+        }
+      ]
+    },
+    {
+      "id": "pay",
+      "who": "Noble fence",
+      "line": "He names a hill north of the Veinworks and pockets the coin."
+    },
+    {
+      "id": "threat",
+      "who": "Noble fence",
+      "line": "He goes pale and names a hill north of the Veinworks."
+    },
+    {
+      "id": "favor",
+      "who": "Noble fence",
+      "line": "A favor from below. Fine. North of the Veinworks, the hill with the cold door."
+    }
+  ]
+}

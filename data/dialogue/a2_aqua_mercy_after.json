@@ -1,0 +1,46 @@
+{
+  // [DRAFT - Claude] After the Drowned Mercy. Major choice row 7: cleansing is good; fighting it down is neither.
+  "id": "a2_aqua_mercy_after",
+  "draft": true,
+  "start": "after",
+  "nodes": [
+    {
+      "id": "after",
+      "who": "The Shallows",
+      "line": "The water goes still.",
+      "options": [
+        {
+          "text": "Watch it sink and rest.",
+          "goto": "rest",
+          "need": [
+            "aqua_mercy_cleansed"
+          ],
+          "set": [
+            "mercy.drowned_cleansed"
+          ],
+          "heart": "good",
+          "road": "lantern",
+          "major_choice": 7
+        },
+        {
+          "text": "Walk to the last door.",
+          "goto": "door",
+          "need": [
+            "!aqua_mercy_cleansed"
+          ],
+          "major_choice": 7
+        }
+      ]
+    },
+    {
+      "id": "rest",
+      "who": "The Shallows",
+      "line": "The pale shape settles on the sand. A thin trail of black drifts away toward the city."
+    },
+    {
+      "id": "door",
+      "who": "The Shallows",
+      "line": "Black sludge spreads from the body and runs off with the tide, toward the city."
+    }
+  ]
+}

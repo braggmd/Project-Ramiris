@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Choke 2 bark from Rook Vane.
+  "id": "a1_choke2_rook",
+  "draft": true,
+  "start": "bark",
+  "nodes": [
+    {
+      "id": "bark",
+      "who": "Rook Vane",
+      "line": "Let them come to the stalls. We know the stalls."
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  // [DRAFT - Claude] District side quest, Lumen Ring. Opens the quest. Side quests never move the Heart.
+  "id": "sq_lumen_hours",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Pillar keeper",
+      "line": "I've lost my glasses and the pillar's hours with them. Read the shadow marks for me?",
+      "options": [
+        {
+          "text": "I'll read them.",
+          "goto": "r1",
+          "set": [
+            "sq.lumen_hours.on"
+          ],
+          "promise": {
+            "id": "lumen_hours",
+            "text": "read the pillar's hours for the keeper today"
+          }
+        },
+        {
+          "text": "Not today.",
+          "goto": "r2"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Pillar keeper",
+      "line": "Thank you. Every mark from the shadow to the step. Call them out as they come."
+    },
+    {
+      "id": "r2",
+      "who": "Pillar keeper",
+      "line": "Then the city goes without its hours. It's managed before."
+    }
+  ]
+}

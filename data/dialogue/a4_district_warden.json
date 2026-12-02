@@ -1,0 +1,39 @@
+{
+  // [DRAFT - Claude] District Price. Every delay has a face.
+  "id": "a4_district_warden",
+  "draft": true,
+  "start": "held",
+  "nodes": [
+    {
+      "id": "held",
+      "who": "District warden",
+      "line": "We held as long as you said. You said a day.",
+      "options": [
+        {
+          "text": "I'm here now. Show me the gap.",
+          "goto": "go",
+          "set": [
+            "district.hold_started"
+          ]
+        },
+        {
+          "text": "I can't come. Send word to the Guard.",
+          "goto": "word",
+          "set": [
+            "district.sent_word"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "go",
+      "who": "District warden",
+      "line": "East wall. Bring light if you've got any."
+    },
+    {
+      "id": "word",
+      "who": "District warden",
+      "line": "Word. Right. He turns back to the dark street."
+    }
+  ]
+}

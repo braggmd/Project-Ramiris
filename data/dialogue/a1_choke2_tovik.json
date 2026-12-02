@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Choke 2 bark from Tovik Reed.
+  "id": "a1_choke2_tovik",
+  "draft": true,
+  "start": "bark",
+  "nodes": [
+    {
+      "id": "bark",
+      "who": "Tovik Reed",
+      "line": "A whistle, and the night door opens for the wounded."
+    }
+  ]
+}

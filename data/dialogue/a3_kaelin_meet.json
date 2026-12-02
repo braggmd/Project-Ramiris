@@ -1,0 +1,40 @@
+{
+  // [DRAFT - Claude] Kaelin Windreed joins.
+  "id": "a3_kaelin_meet",
+  "draft": true,
+  "start": "shard",
+  "nodes": [
+    {
+      "id": "shard",
+      "who": "Kaelin Windreed",
+      "line": "Do you hear it? No. Of course not. It's a memory, and it's only halfway through.",
+      "options": [
+        {
+          "text": "Walk with me and hear the rest.",
+          "goto": "join",
+          "set": [
+            "comp.kaelin.met",
+            "comp.kaelin.joined"
+          ]
+        },
+        {
+          "text": "Another time.",
+          "goto": "later",
+          "set": [
+            "comp.kaelin.met"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "join",
+      "who": "Kaelin Windreed",
+      "line": "She covers the shard with her hand, then takes it away. All right."
+    },
+    {
+      "id": "later",
+      "who": "Kaelin Windreed",
+      "line": "The Groves aren't going anywhere. Neither am I."
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  // [DRAFT - Claude] District side quest, Inkward. Opens the quest. Side quests never move the Heart.
+  "id": "sq_ink_copyist",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Old copyist",
+      "line": "I can't hold the pen. Three fragments left to copy. Will you be my hand?",
+      "options": [
+        {
+          "text": "Show me the first.",
+          "goto": "r1",
+          "set": [
+            "sq.ink_copyist.on"
+          ],
+          "promise": {
+            "id": "copyist",
+            "text": "copy the old copyist's three fragments"
+          }
+        },
+        {
+          "text": "I don't write well.",
+          "goto": "r2"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Old copyist",
+      "line": "Slowly. Slower than that. Good."
+    },
+    {
+      "id": "r2",
+      "who": "Old copyist",
+      "line": "Nobody does at first."
+    }
+  ]
+}

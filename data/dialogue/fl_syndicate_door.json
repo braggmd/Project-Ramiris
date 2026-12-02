@@ -1,0 +1,39 @@
+{
+  // [DRAFT - Claude] Syndicate line, Door. A pickpocket offers a job instead.
+  "id": "fl_syndicate_door",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Pickpocket",
+      "line": "You felt that. Nobody feels that. Want work that pays better than your pockets?",
+      "options": [
+        {
+          "text": "What kind of work?",
+          "goto": "r1",
+          "set": [
+            "fl_syndicate.door"
+          ],
+          "standing": {
+            "undercroft": 1
+          }
+        },
+        {
+          "text": "Give it back.",
+          "goto": "r2"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Pickpocket",
+      "line": "The kind with a door at the end of it."
+    },
+    {
+      "id": "r2",
+      "who": "Pickpocket",
+      "line": "She does, with a grin, and a card with no name on it."
+    }
+  ]
+}

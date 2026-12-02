@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The time skip with Esen Pell. Three frames: taught, fixed, and a line about the Festival.
+  "id": "a1_skip_pell",
+  "draft": true,
+  "start": "f1",
+  "nodes": [
+    {
+      "id": "f1",
+      "who": "Esen Pell",
+      "line": "Carry the one. Again. Again. Good.",
+      "next": "f2"
+    },
+    {
+      "id": "f2",
+      "who": "Esen Pell",
+      "line": "Years pass. You get it wrong. Without a word, the hands put yours right.",
+      "next": "f3"
+    },
+    {
+      "id": "f3",
+      "who": "Esen Pell",
+      "line": "There's a ledger for the Festival dead. Your name was in it for a day before I crossed it out."
+    }
+  ]
+}

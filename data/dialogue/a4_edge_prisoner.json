@@ -1,0 +1,42 @@
+{
+  // [DRAFT - Claude] The edge Moment, Radiant side. Major choice row 30.
+  "id": "a4_edge_prisoner",
+  "draft": true,
+  "start": "beg",
+  "nodes": [
+    {
+      "id": "beg",
+      "who": "Cult prisoner",
+      "line": "Please. Before he spends me. Do it yourself, it's kinder.",
+      "options": [
+        {
+          "text": "No. You'll live through this.",
+          "goto": "refuse",
+          "set": [
+            "edge.prisoner_refused"
+          ],
+          "heart": "good",
+          "major_choice": 30
+        },
+        {
+          "text": "Walk away.",
+          "goto": "walk",
+          "set": [
+            "edge.walked"
+          ],
+          "major_choice": 30
+        }
+      ]
+    },
+    {
+      "id": "refuse",
+      "who": "Cult prisoner",
+      "line": "He sobs and then slowly stops. The guards take him somewhere Cassius can't reach."
+    },
+    {
+      "id": "walk",
+      "who": "Cult prisoner",
+      "line": "Behind you he's still asking."
+    }
+  ]
+}

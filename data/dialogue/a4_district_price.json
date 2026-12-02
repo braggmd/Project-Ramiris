@@ -1,0 +1,59 @@
+{
+  // [DRAFT - Claude] District Price, Moment 5. Which district to shield first. Major choice row 28.
+  "id": "a4_district_price",
+  "draft": true,
+  "start": "choose",
+  "nodes": [
+    {
+      "id": "choose",
+      "who": "Aldric Sterling",
+      "line": "I have men for one district before dark. Tell me which.",
+      "options": [
+        {
+          "text": "The poorest one. They've got nothing else.",
+          "goto": "poor",
+          "set": [
+            "ws.shield_first=poor"
+          ],
+          "heart": "good",
+          "road": "lantern",
+          "major_choice": 28
+        },
+        {
+          "text": "The key route. If it falls, they all fall.",
+          "goto": "route",
+          "set": [
+            "ws.shield_first=route"
+          ],
+          "road": "iron",
+          "major_choice": 28
+        },
+        {
+          "text": "Whoever pays the Guard most for it.",
+          "goto": "sold",
+          "set": [
+            "ws.shield_first=sold"
+          ],
+          "adult": true,
+          "heart": "evil",
+          "major_choice": 28
+        }
+      ]
+    },
+    {
+      "id": "poor",
+      "who": "Aldric Sterling",
+      "line": "He counts exits on the map, then nods. Warrenrow. I'll hold the door."
+    },
+    {
+      "id": "route",
+      "who": "Aldric Sterling",
+      "line": "The Veinworks road. Sensible. Cold, but sensible."
+    },
+    {
+      "id": "sold",
+      "who": "Aldric Sterling",
+      "line": "He stares at you. Then a House steward steps out from behind him with a purse."
+    }
+  ]
+}

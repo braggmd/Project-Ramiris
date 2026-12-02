@@ -1,0 +1,65 @@
+{
+  // [DRAFT - Claude] Konstantin Ruhl's Stand. Major choice row 18.
+  "id": "a3_stand_ruhl",
+  "draft": true,
+  "start": "stand",
+  "nodes": [
+    {
+      "id": "stand",
+      "who": "Konstantin Ruhl",
+      "line": "You've read three pages of this. I've read all of it. Sit down.",
+      "next": "after"
+    },
+    {
+      "id": "after",
+      "who": "Konstantin Ruhl",
+      "line": "The fight is over. What is left is the choice.",
+      "options": [
+        {
+          "text": "Return the clauses to the archive.",
+          "goto": "returned",
+          "set": [
+            "cult.ruhl.stand_lantern"
+          ],
+          "heart": "good",
+          "road": "lantern",
+          "major_choice": 18
+        },
+        {
+          "text": "Seal them in the Scholars' vault.",
+          "goto": "sealed",
+          "set": [
+            "cult.ruhl.stand_iron"
+          ],
+          "road": "iron",
+          "major_choice": 18
+        },
+        {
+          "text": "Keep the clauses. You'll break seals yourself.",
+          "goto": "kept",
+          "set": [
+            "cult.ruhl.stand_dark"
+          ],
+          "adult": true,
+          "heart": "evil",
+          "major_choice": 18
+        }
+      ]
+    },
+    {
+      "id": "returned",
+      "who": "Konstantin Ruhl",
+      "line": "The stolen pages go home, one shelf at a time."
+    },
+    {
+      "id": "sealed",
+      "who": "Konstantin Ruhl",
+      "line": "The vault shuts on them."
+    },
+    {
+      "id": "kept",
+      "who": "Konstantin Ruhl",
+      "line": "The clauses are yours. They read differently in your hand."
+    }
+  ]
+}

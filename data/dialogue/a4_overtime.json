@@ -1,0 +1,27 @@
+{
+  // [DRAFT - Claude] Overtime. Rhen on the bike line.
+  "id": "a4_overtime",
+  "draft": true,
+  "start": "ride",
+  "nodes": [
+    {
+      "id": "ride",
+      "who": "Rhen Windmane",
+      "line": "They're out where nobody wakes up. Ride.",
+      "options": [
+        {
+          "text": "Ride.",
+          "goto": "go",
+          "set": [
+            "overtime"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "go",
+      "who": "Rhen Windmane",
+      "line": "He's already ahead of you, laughing into the wind."
+    }
+  ]
+}

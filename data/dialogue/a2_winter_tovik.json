@@ -1,0 +1,30 @@
+{
+  // [DRAFT - Claude] Household Winter. Tovik Reed sets a place for the player without asking.
+  "id": "a2_winter_tovik",
+  "draft": true,
+  "start": "table",
+  "nodes": [
+    {
+      "id": "table",
+      "who": "Tovik Reed",
+      "line": "The night door is unlocked when you get home. It stays that way.",
+      "options": [
+        {
+          "text": "Sit down.",
+          "goto": "sat",
+          "set": [
+            "household.winter_seen"
+          ],
+          "standing": {
+            "{household}": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "sat",
+      "who": "Tovik Reed",
+      "line": "Supper is late and nobody minds."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Choke 2 bark from Esen Pell.
+  "id": "a1_choke2_pell",
+  "draft": true,
+  "start": "bark",
+  "nodes": [
+    {
+      "id": "bark",
+      "who": "Esen Pell",
+      "line": "Count the doors. Close the ones you can."
+    }
+  ]
+}

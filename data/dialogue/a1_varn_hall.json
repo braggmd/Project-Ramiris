@@ -1,0 +1,86 @@
+{
+  // [DRAFT - Claude] The Almoner's hall. The first Cult face that smiles; the player must like her.
+  "id": "a1_varn_hall",
+  "draft": true,
+  "start": "bread",
+  "nodes": [
+    {
+      "id": "bread",
+      "who": "Ysolde Varn",
+      "line": "You're one of the stair children. Eat first. Talk after.",
+      "options": [
+        {
+          "text": "Thank you.",
+          "goto": "thanks",
+          "set": [
+            "cult.almoner_met",
+            "record.met.ysolde_varn"
+          ],
+          "standing": {
+            "shelter": 1
+          }
+        },
+        {
+          "text": "Where does the bread come from?",
+          "goto": "source",
+          "set": [
+            "cult.almoner_met",
+            "record.varn.asked_source"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thanks",
+      "who": "Ysolde Varn",
+      "line": "She writes something in a small book and smiles at you over it.",
+      "options": [
+        {
+          "text": "Take the roll.",
+          "goto": "stamp",
+          "need": [
+            "fest.took_satchel"
+          ]
+        },
+        {
+          "text": "Take the roll.",
+          "goto": "roll",
+          "need": [
+            "!fest.took_satchel"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "source",
+      "who": "Ysolde Varn",
+      "line": "Donors. The bakers on the Ring, and some people who'd rather not be thanked.",
+      "options": [
+        {
+          "text": "Take the roll.",
+          "goto": "stamp",
+          "need": [
+            "fest.took_satchel"
+          ]
+        },
+        {
+          "text": "Take the roll.",
+          "goto": "roll",
+          "need": [
+            "!fest.took_satchel"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stamp",
+      "who": "Ysolde Varn",
+      "line": "Her eyes rest on the satchel strap one beat too long. Then she hands you a second roll."
+    },
+    {
+      "id": "roll",
+      "who": "Ysolde Varn",
+      "line": "She hands you a second roll. Come back tomorrow. Same time."
+    }
+  ]
+}

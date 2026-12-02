@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Saiya, if present, sees the Drowned Mercy.
+  "id": "a2_aqua_mercy_saiya",
+  "draft": true,
+  "start": "see",
+  "nodes": [
+    {
+      "id": "see",
+      "who": "Saiya",
+      "line": "That's from a lab. I know that black."
+    }
+  ]
+}

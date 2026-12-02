@@ -1,0 +1,42 @@
+{
+  // [DRAFT - Claude] District side quest, Inkward. Opens the quest. Side quests never move the Heart.
+  "id": "sq_ink_reading",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Reading teacher",
+      "line": "Twelve children, one primer, and the Reader's people watching the door.",
+      "options": [
+        {
+          "text": "I'll watch the door.",
+          "goto": "r1",
+          "set": [
+            "sq.ink_reading.on"
+          ],
+          "road": "lantern"
+        },
+        {
+          "text": "Find out who's watching.",
+          "goto": "r2",
+          "set": [
+            "sq.ink_reading.on",
+            "sq.ink_reading.watcher"
+          ],
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Reading teacher",
+      "line": "Then I'll teach faster."
+    },
+    {
+      "id": "r2",
+      "who": "Reading teacher",
+      "line": "A thin man in grey. He's always there at noon."
+    }
+  ]
+}

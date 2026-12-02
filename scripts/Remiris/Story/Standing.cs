@@ -53,3 +53,23 @@ public static class Standing
     public static IEnumerable<string> Lines()
         => Groups.Where(g => Of(g.Id) != 0).Select(g => $"{g.Name}: {Word(Of(g.Id))}");
 }
+
+/// <summary>v9: the private Heart (systems audit, Oriid's good and evil design). Tagged major choices move it; the
+/// player sees the public Compass, never this number. The name is a draft. PROTOTYPE.</summary>
+public static class Heart
+{
+    public const string Key = "heart", GoodKey = "heart.good", EvilKey = "heart.evil";
+    public static int Value => WorldState.GetInt(Key);
+    public static int Good => WorldState.GetInt(GoodKey);
+    public static int Evil => WorldState.GetInt(EvilKey);
+    public static int Tagged => Good + Evil;
+    public static void Note(bool good)
+    {
+        WorldState.Add(good ? GoodKey : EvilKey, 1);
+        WorldState.Add(Key, good ? 1 : -1);
+    }
+    /// <summary>Share of tagged choices that went one way, 0 when none were made.</summary>
+    public static float Share(bool good) => Tagged == 0 ? 0f : (good ? Good : Evil) / (float)Tagged;
+    /// <summary>An absolute route: enough choices made and at least this share of them one way (Oriid: about 75%).</summary>
+    public static bool Absolute(bool good) => Tagged >= Constants.HeartMinChoices && Share(good) >= Constants.HeartAbsoluteShare;
+}

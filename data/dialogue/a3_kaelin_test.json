@@ -1,0 +1,59 @@
+{
+  // [DRAFT - Claude] Kaelin's test. The Whisper Shard memory. Major choice row 11.
+  "id": "a3_kaelin_test",
+  "draft": true,
+  "start": "ask",
+  "nodes": [
+    {
+      "id": "ask",
+      "who": "Kaelin Windreed",
+      "line": "If it's a lie, I'd rather know the whole lie. It'll spread through the grove if it plays long.",
+      "options": [
+        {
+          "text": "Let it play through.",
+          "goto": "whole",
+          "set": [
+            "kaelin.shard_whole"
+          ],
+          "heart": "good",
+          "road": "lantern",
+          "major_choice": 11
+        },
+        {
+          "text": "Cut it short before it spreads.",
+          "goto": "cut",
+          "set": [
+            "kaelin.shard_cut"
+          ],
+          "road": "iron",
+          "major_choice": 11
+        },
+        {
+          "text": "Sell the shard to the Reader's people.",
+          "goto": "sold",
+          "set": [
+            "kaelin.shard_sold"
+          ],
+          "adult": true,
+          "heart": "evil",
+          "major_choice": 11
+        }
+      ]
+    },
+    {
+      "id": "whole",
+      "who": "Kaelin Windreed",
+      "line": "The memory plays to its end. She cries, and doesn't say why."
+    },
+    {
+      "id": "cut",
+      "who": "Kaelin Windreed",
+      "line": "The chiming stops. She nods. Quicker is sometimes kinder. Sometimes."
+    },
+    {
+      "id": "sold",
+      "who": "Kaelin Windreed",
+      "line": "She hears the coins before she sees them. She covers every shard on her wrist and doesn't look at you again that day."
+    }
+  ]
+}

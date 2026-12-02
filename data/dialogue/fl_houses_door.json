@@ -1,0 +1,39 @@
+{
+  // [DRAFT - Claude] Houses line, Door. A clerk job in the New Castle.
+  "id": "fl_houses_door",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "House clerk",
+      "line": "We need a hand that counts and a mouth that doesn't. The pay is honest. Mostly.",
+      "options": [
+        {
+          "text": "I'll take it.",
+          "goto": "r1",
+          "set": [
+            "fl_houses.door"
+          ],
+          "standing": {
+            "court": 1
+          }
+        },
+        {
+          "text": "No thanks.",
+          "goto": "r2"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "House clerk",
+      "line": "Desk by the window. Don't open the red ledgers."
+    },
+    {
+      "id": "r2",
+      "who": "House clerk",
+      "line": "Suit yourself."
+    }
+  ]
+}

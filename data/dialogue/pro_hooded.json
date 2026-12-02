@@ -1,0 +1,46 @@
+{
+  // [DRAFT - Claude] The hooded child pulls the player into a crawl-gap. The Rabbit Folk's first touch.
+  "id": "pro_hooded",
+  "draft": true,
+  "start": "pull",
+  "nodes": [
+    {
+      "id": "pull",
+      "who": "Hooded child",
+      "line": "Still. They hear breathing.",
+      "next": "count"
+    },
+    {
+      "id": "count",
+      "who": "Hooded child",
+      "line": "Four. Five. Six. Now.",
+      "options": [
+        {
+          "text": "Follow them a few steps.",
+          "goto": "follow",
+          "set": [
+            "rf.prologue_child",
+            "rf.prologue_followed"
+          ]
+        },
+        {
+          "text": "Stay and watch the plaza.",
+          "goto": "stay",
+          "set": [
+            "rf.prologue_child"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "follow",
+      "who": "Hooded child",
+      "line": "The hood turns once. Then the gap is empty."
+    },
+    {
+      "id": "stay",
+      "who": "Hooded child",
+      "line": "A small cold hand lets go of your sleeve, and you are alone."
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  // [DRAFT - Claude] District side quest, Warrenrow. Opens the quest. Side quests never move the Heart.
+  "id": "sq_warren_shelter",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Shelter child",
+      "line": "Knock it right or it doesn't open. One long, two short, one long.",
+      "options": [
+        {
+          "text": "One long, two short, one long.",
+          "goto": "r1",
+          "set": [
+            "sq.warren_shelter.known"
+          ],
+          "standing": {
+            "shelter": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Shelter child",
+      "line": "The door opens a crack. Quick, in."
+    }
+  ]
+}

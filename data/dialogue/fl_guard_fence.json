@@ -1,0 +1,50 @@
+{
+  // [DRAFT - Claude] Guard line, Test. The Syndicate fence. Major choice row 21.
+  "id": "fl_guard_fence",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Aldric Sterling",
+      "line": "Bring him in alive. What you do with his ledger is your business, until it isn't.",
+      "options": [
+        {
+          "text": "Turn him in, ledger and all.",
+          "goto": "r1",
+          "set": [
+            "fl_guard.fence_honest"
+          ],
+          "standing": {
+            "guard": 2
+          },
+          "heart": "good",
+          "major_choice": 21
+        },
+        {
+          "text": "Keep the ledger and pin it on a rival.",
+          "goto": "r2",
+          "set": [
+            "fl_guard.fence_framed"
+          ],
+          "standing": {
+            "guard": 1
+          },
+          "adult": true,
+          "heart": "evil",
+          "major_choice": 21
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Aldric Sterling",
+      "line": "He nods. Clean work."
+    },
+    {
+      "id": "r2",
+      "who": "Aldric Sterling",
+      "line": "He signs the arrest. He doesn't ask whose name is on the frame."
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The time skip with Brin Calder. Three frames: taught, fixed, and a line about the Festival.
+  "id": "a1_skip_brin",
+  "draft": true,
+  "start": "f1",
+  "nodes": [
+    {
+      "id": "f1",
+      "who": "Brin Calder",
+      "line": "Feet wider. Wider. There. Now nobody pushes you over.",
+      "next": "f2"
+    },
+    {
+      "id": "f2",
+      "who": "Brin Calder",
+      "line": "Years pass. You get it wrong. Without a word, the hands put yours right.",
+      "next": "f3"
+    },
+    {
+      "id": "f3",
+      "who": "Brin Calder",
+      "line": "The night of the Festival I was on the Spine. I counted the ones who came up the stair. You were one."
+    }
+  ]
+}

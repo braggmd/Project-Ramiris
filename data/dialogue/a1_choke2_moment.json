@@ -1,0 +1,58 @@
+{
+  // [DRAFT - Claude] Choke 2, Moment 1: how the plaza is held. The first Road Gift. Major choice row 3.
+  "id": "a1_choke2_moment",
+  "draft": true,
+  "start": "line",
+  "nodes": [
+    {
+      "id": "line",
+      "who": "{speaker}",
+      "line": "The Warden's line is at the fountain. The crowd's behind you. Decide.",
+      "options": [
+        {
+          "text": "Hold the stair so the crowd can get out.",
+          "goto": "hold",
+          "set": [
+            "road.gift1.lantern"
+          ],
+          "road": "lantern",
+          "major_choice": 3
+        },
+        {
+          "text": "Break the Warden's line and end it fast.",
+          "goto": "break",
+          "set": [
+            "road.gift1.iron"
+          ],
+          "road": "iron",
+          "major_choice": 3
+        },
+        {
+          "text": "Push the crowd between you and the Warden.",
+          "goto": "shield",
+          "set": [
+            "choke2.crowd_shield"
+          ],
+          "adult": true,
+          "heart": "evil",
+          "major_choice": 3
+        }
+      ]
+    },
+    {
+      "id": "hold",
+      "who": "{speaker}",
+      "line": "The stair holds. People pour past you into the dark streets."
+    },
+    {
+      "id": "break",
+      "who": "{speaker}",
+      "line": "The Warden falls and the line breaks with it."
+    },
+    {
+      "id": "shield",
+      "who": "{speaker}",
+      "line": "It works. The Warden's charge stops in the crowd. Nobody who was there forgets who pushed them."
+    }
+  ]
+}

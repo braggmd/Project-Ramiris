@@ -1,0 +1,108 @@
+{
+  // [DRAFT - Claude] The Listening Well. Open, Closed or Still Hidden. Major choice row 8.
+  "id": "a2_listening_well",
+  "draft": true,
+  "start": "opening",
+  "nodes": [
+    {
+      "id": "opening",
+      "who": "Elder Irena Havel",
+      "line": "You owe one of ours a breath.",
+      "options": [
+        {
+          "text": "I remember the hood.",
+          "goto": "followed",
+          "need": [
+            "rf.prologue_followed"
+          ]
+        },
+        {
+          "text": "Which one?",
+          "goto": "which",
+          "need": [
+            "!rf.prologue_followed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "followed",
+      "who": "Elder Irena Havel",
+      "line": "You followed her. She noticed. She's grown now.",
+      "next": "pay"
+    },
+    {
+      "id": "which",
+      "who": "Elder Irena Havel",
+      "line": "The one who held your sleeve in the crawl-gap. She was seven.",
+      "next": "pay"
+    },
+    {
+      "id": "pay",
+      "who": "Elder Irena Havel",
+      "line": "Now you know where we live. What will you pay that breath back with?",
+      "options": [
+        {
+          "text": "Your secret stays with me.",
+          "goto": "open",
+          "set": [
+            "ws.rf_state=open"
+          ],
+          "heart": "good",
+          "road": "lantern",
+          "major_choice": 8
+        },
+        {
+          "text": "The Guard should know you're down here.",
+          "goto": "closed",
+          "set": [
+            "ws.rf_state=closed"
+          ],
+          "standing": {
+            "guard": 1
+          },
+          "road": "iron",
+          "major_choice": 8
+        },
+        {
+          "text": "I'll leave it alone. Forget I came.",
+          "goto": "hidden",
+          "set": [
+            "ws.rf_state=still_hidden"
+          ],
+          "major_choice": 8
+        },
+        {
+          "text": "There are buyers who'd pay for this map.",
+          "goto": "sold",
+          "set": [
+            "ws.rf_state=sold"
+          ],
+          "adult": true,
+          "heart": "evil",
+          "major_choice": 8
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "who": "Elder Irena Havel",
+      "line": "Then the Well is open to you. Come down when you need to."
+    },
+    {
+      "id": "closed",
+      "who": "Elder Irena Havel",
+      "line": "She nods slowly. We'll move what we can before they come."
+    },
+    {
+      "id": "hidden",
+      "who": "Elder Irena Havel",
+      "line": "Forgetting is harder than it sounds. Try."
+    },
+    {
+      "id": "sold",
+      "who": "Elder Irena Havel",
+      "line": "She doesn't argue. By morning the tunnel behind her is empty."
+    }
+  ]
+}

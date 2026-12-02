@@ -1,0 +1,43 @@
+{
+  // [DRAFT - Claude] The edge Moment, Hollow side. Major choice row 30.
+  "id": "a4_edge_envoy",
+  "draft": true,
+  "start": "offer",
+  "nodes": [
+    {
+      "id": "offer",
+      "who": "Cassius's envoy",
+      "line": "The Almoner's ledger. Every debt in the city. For one name. Anyone you like.",
+      "options": [
+        {
+          "text": "Give him a name.",
+          "goto": "trade",
+          "set": [
+            "edge.traded_innocent"
+          ],
+          "adult": true,
+          "heart": "evil",
+          "major_choice": 30
+        },
+        {
+          "text": "Walk away.",
+          "goto": "walk",
+          "set": [
+            "edge.walked"
+          ],
+          "major_choice": 30
+        }
+      ]
+    },
+    {
+      "id": "trade",
+      "who": "Cassius's envoy",
+      "line": "He writes it down with a neat hand. Thank you. He says the name back to you."
+    },
+    {
+      "id": "walk",
+      "who": "Cassius's envoy",
+      "line": "He bows, as if you'd said yes."
+    }
+  ]
+}

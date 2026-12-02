@@ -1,0 +1,24 @@
+{
+  // [DRAFT - Claude] Loose ends. Wade's only line in the game.
+  "id": "ep_wade_home",
+  "draft": true,
+  "start": "door",
+  "nodes": [
+    {
+      "id": "door",
+      "who": "Wade Merrick",
+      "line": "I'm home.",
+      "options": [
+        {
+          "text": "Leave them alone.",
+          "goto": "gone"
+        }
+      ]
+    },
+    {
+      "id": "gone",
+      "who": "Katrina",
+      "line": "She doesn't say anything. She doesn't let go of him, either."
+    }
+  ]
+}

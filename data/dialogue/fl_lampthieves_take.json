@@ -1,0 +1,72 @@
+{
+  // [DRAFT - Claude] Lamp-Thieves job end. Where the take goes. Neutral except the last job.
+  "id": "fl_lampthieves_take",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Lamp-Thief",
+      "line": "Take's on the table. Where does it go?",
+      "options": [
+        {
+          "text": "Down to Warrenrow and Dustveil.",
+          "goto": "r1",
+          "set": [
+            "lt.take=poor"
+          ],
+          "standing": {
+            "shelter": 1
+          }
+        },
+        {
+          "text": "To the Syndicate.",
+          "goto": "r2",
+          "set": [
+            "lt.take=syndicate"
+          ],
+          "standing": {
+            "undercroft": 2
+          }
+        },
+        {
+          "text": "To me.",
+          "goto": "r3",
+          "set": [
+            "lt.take=self"
+          ]
+        },
+        {
+          "text": "Sell it to a rival House.",
+          "goto": "r4",
+          "set": [
+            "lt.take=rival"
+          ],
+          "standing": {
+            "court": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Lamp-Thief",
+      "line": "Lamps relit in the lower lattice. The Houses double their guards."
+    },
+    {
+      "id": "r2",
+      "who": "Lamp-Thief",
+      "line": "The crew gets bigger jobs."
+    },
+    {
+      "id": "r3",
+      "who": "Lamp-Thief",
+      "line": "You've got the gear now. They noticed."
+    },
+    {
+      "id": "r4",
+      "who": "Lamp-Thief",
+      "line": "The robbed House falls a little further."
+    }
+  ]
+}

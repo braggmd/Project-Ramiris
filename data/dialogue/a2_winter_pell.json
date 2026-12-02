@@ -1,0 +1,30 @@
+{
+  // [DRAFT - Claude] Household Winter. Esen Pell sets a place for the player without asking.
+  "id": "a2_winter_pell",
+  "draft": true,
+  "start": "table",
+  "nodes": [
+    {
+      "id": "table",
+      "who": "Esen Pell",
+      "line": "She slides a key across the table. Yours. Don't lose it, I only had two cut.",
+      "options": [
+        {
+          "text": "Sit down.",
+          "goto": "sat",
+          "set": [
+            "household.winter_seen"
+          ],
+          "standing": {
+            "{household}": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "sat",
+      "who": "Esen Pell",
+      "line": "Supper is late and nobody minds."
+    }
+  ]
+}

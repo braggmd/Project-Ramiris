@@ -1,0 +1,70 @@
+{
+  // [DRAFT - Claude] Rhen Windmane joins. He pulls the player out of the storm's skirt.
+  "id": "a2_rhen_meet",
+  "draft": true,
+  "start": "pull",
+  "nodes": [
+    {
+      "id": "pull",
+      "who": "Rhen Windmane",
+      "line": "That's the White Wall. Don't. Nobody who walks into it walks out.",
+      "options": [
+        {
+          "text": "What's past it?",
+          "goto": "past"
+        },
+        {
+          "text": "Who are you?",
+          "goto": "who"
+        }
+      ]
+    },
+    {
+      "id": "past",
+      "who": "Rhen Windmane",
+      "line": "My Clan says riders went out before it closed. They never came back. Ruins, maybe.",
+      "next": "join"
+    },
+    {
+      "id": "who",
+      "who": "Rhen Windmane",
+      "line": "Rhen. Windborne. The last of a line that used to be long.",
+      "next": "join"
+    },
+    {
+      "id": "join",
+      "who": "Rhen Windmane",
+      "line": "You need the way into Stormheart. I need the city to see the Clans. Ride with me.",
+      "options": [
+        {
+          "text": "Ride.",
+          "goto": "yes",
+          "set": [
+            "comp.rhen.met",
+            "comp.rhen.joined"
+          ],
+          "standing": {
+            "nomads": 1
+          }
+        },
+        {
+          "text": "Another time.",
+          "goto": "later",
+          "set": [
+            "comp.rhen.met"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yes",
+      "who": "Rhen Windmane",
+      "line": "Good. Ride faster."
+    },
+    {
+      "id": "later",
+      "who": "Rhen Windmane",
+      "line": "The Reach is big. I'll find you."
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  // [DRAFT - Claude] Lamp-Thieves, the last job: the Chandler's lamp ledger. Major choice row 22.
+  "id": "fl_lampthieves_last",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Lamp-Thief",
+      "line": "The Chandler's ledger. Every lamp in the city, on credit. What do we do with it?",
+      "options": [
+        {
+          "text": "Burn the debts. Give the light back to the lower city.",
+          "goto": "r1",
+          "set": [
+            "fl_lampthieves.last=gave"
+          ],
+          "standing": {
+            "shelter": 2
+          },
+          "heart": "good",
+          "major_choice": 22
+        },
+        {
+          "text": "Sell it to the Chandler's buyers.",
+          "goto": "r2",
+          "set": [
+            "fl_lampthieves.last=sold"
+          ],
+          "adult": true,
+          "heart": "evil",
+          "major_choice": 22
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Lamp-Thief",
+      "line": "Half the city wakes up lit and nobody knows why."
+    },
+    {
+      "id": "r2",
+      "who": "Lamp-Thief",
+      "line": "The buyers wear grey. They pay in full."
+    }
+  ]
+}

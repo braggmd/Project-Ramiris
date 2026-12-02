@@ -17,6 +17,8 @@ public static class Dialogue
     public sealed class Option
     {
         public string Text = "", Goto = "", PromiseId = "", PromiseText = "";
+        /// <summary>"good", "evil" or "" (neither). Feeds the private Heart; the player is never shown it on the option.</summary>
+        public string Heart = "";
         public bool Adult;
         public readonly List<string> Need = new(), Set = new();
         public readonly Dictionary<string, int> Standing = new();
@@ -82,6 +84,8 @@ public static class Dialogue
                         if (y.Text.Length == 0) errors.Add($"{id}: node \"{x.Id}\" has an option with no \"text\"");
                         StoryLint.Line(errors, $"{id}: node \"{x.Id}\" option", y.Text);
                         y.Adult = o.TryGetProperty("adult", out var ad) && ad.ValueKind == JsonValueKind.True;
+                        y.Heart = Str(o, "heart");
+                        if (y.Heart is not ("" or "good" or "evil")) errors.Add($"{id}: node \"{x.Id}\" has heart \"{y.Heart}\"; use \"good\", \"evil\" or leave it out");
                         foreach (var (key, list) in new[] { ("need", y.Need), ("set", y.Set) })
                             if (o.TryGetProperty(key, out var arr) && arr.ValueKind == JsonValueKind.Array)
                                 foreach (var v in arr.EnumerateArray()) if (v.ValueKind == JsonValueKind.String) list.Add(v.GetString());
@@ -135,7 +139,10 @@ public static class Dialogue
 
         /// <summary>The options the player may pick now: needs met, and adult-only ones hidden unless the adult stage is set.</summary>
         public List<Option> Options => Current == null ? new() : Current.Options
-            .Where(o => o.Need.All(StoryFlags.Has) && (!o.Adult || AgeStage.RomanceAllowed())).ToList();
+            .Where(o => o.Need.All(Met) && (!o.Adult || AgeStage.RomanceAllowed())).ToList();
+
+        /// <summary>A need is a flag that must be set; "!flag" is one that must not be.</summary>
+        public static bool Met(string need) => need.StartsWith('!') ? !StoryFlags.Has(need[1..]) : StoryFlags.Has(need);
 
         /// <summary>Pick option <paramref name="i"/> of <see cref="Options"/>. A node with no options moves on to "next" (or ends).</summary>
         public void Choose(int i)
@@ -149,6 +156,7 @@ public static class Dialogue
                 foreach (var f in o.Set) StoryFlags.Set(f);
                 foreach (var kv in o.Standing) Standing.Add(Fill(kv.Key), kv.Value);
                 if (o.PromiseId.Length > 0) Records.Promise(o.PromiseId, o.PromiseText);
+                if (o.Heart.Length > 0) Story.Heart.Note(o.Heart == "good");
                 to = o.Goto;
             }
             Steps++;

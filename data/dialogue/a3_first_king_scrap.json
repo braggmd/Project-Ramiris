@@ -1,0 +1,39 @@
+{
+  // [DRAFT - Claude] The First King Scrap. Why the seal failed.
+  "id": "a3_first_king_scrap",
+  "draft": true,
+  "start": "read",
+  "nodes": [
+    {
+      "id": "read",
+      "who": "Scholar",
+      "line": "'I have done what I could and I have stopped.' He signed it. Then he crossed out his name.",
+      "options": [
+        {
+          "text": "Why stop?",
+          "goto": "why",
+          "set": [
+            "lore.first_king"
+          ]
+        },
+        {
+          "text": "Read it again.",
+          "goto": "again",
+          "set": [
+            "lore.first_king"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "who": "Scholar",
+      "line": "Nobody knows. The page after it is blank. Clean, as if he meant to come back."
+    },
+    {
+      "id": "again",
+      "who": "Scholar",
+      "line": "She reads it again, slower. The second time her voice doesn't catch."
+    }
+  ]
+}

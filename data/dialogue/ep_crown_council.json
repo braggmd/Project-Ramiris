@@ -1,0 +1,73 @@
+{
+  // [DRAFT - Claude] Crown or Council. Major choice row 34.
+  "id": "ep_crown_council",
+  "draft": true,
+  "start": "stone",
+  "nodes": [
+    {
+      "id": "stone",
+      "who": "Temple keeper",
+      "line": "The stone chose you once. Will you let it choose again?",
+      "options": [
+        {
+          "text": "Take the trial. I'll wear the crown.",
+          "goto": "crown",
+          "set": [
+            "ws.leader=crown"
+          ],
+          "major_choice": 34
+        },
+        {
+          "text": "Refuse, and name someone better.",
+          "goto": "appoint",
+          "set": [
+            "ws.leader=appointed"
+          ],
+          "major_choice": 34
+        },
+        {
+          "text": "No crown. A council, in the New Castle.",
+          "goto": "council",
+          "set": [
+            "ws.leader=council"
+          ],
+          "major_choice": 34
+        },
+        {
+          "text": "Take the crown, and keep the Flame's knives for my enemies.",
+          "goto": "crown_knives",
+          "need": [
+            "veiled_flame.invited"
+          ],
+          "set": [
+            "ws.leader=crown",
+            "crown.knives"
+          ],
+          "adult": true,
+          "heart": "evil",
+          "major_choice": 34
+        }
+      ]
+    },
+    {
+      "id": "crown",
+      "who": "Aldric Sterling",
+      "line": "Whatever you pick, I'll hold the door."
+    },
+    {
+      "id": "appoint",
+      "who": "Temple keeper",
+      "line": "He looks almost relieved."
+    },
+    {
+      "id": "council",
+      "who": "Temple keeper",
+      "line": "The New Castle hasn't been that full since it was built."
+    },
+    {
+      "id": "crown_knives",
+      "who": "Veiled knight",
+      "line": "She bows. The knives are yours. Name them a name and it's done."
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  // [DRAFT - Claude] The companion oath, Kaelin Windreed. Major choice row 24: swearing is tagged when the promise is kept or broken, by code.
+  "id": "a3_oath_kaelin",
+  "draft": true,
+  "start": "ask",
+  "nodes": [
+    {
+      "id": "ask",
+      "who": "Kaelin Windreed",
+      "line": "Hear me when I can't speak.",
+      "options": [
+        {
+          "text": "Where you fall, I'll come for you.",
+          "goto": "sworn",
+          "set": [
+            "companion.kaelin.oath"
+          ],
+          "promise": {
+            "id": "oath_kaelin",
+            "text": "come for Kaelin wherever they fall"
+          },
+          "major_choice": 24
+        },
+        {
+          "text": "Not yet.",
+          "goto": "later",
+          "major_choice": 24
+        }
+      ]
+    },
+    {
+      "id": "sworn",
+      "who": "Kaelin Windreed",
+      "line": "It's warm. Like a lamp somebody else is holding."
+    },
+    {
+      "id": "later",
+      "who": "Kaelin Windreed",
+      "line": "Then say it when you mean it."
+    }
+  ]
+}

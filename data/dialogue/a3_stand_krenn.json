@@ -1,0 +1,65 @@
+{
+  // [DRAFT - Claude] Ottilie Krenn's Stand. Major choice row 20.
+  "id": "a3_stand_krenn",
+  "draft": true,
+  "start": "stand",
+  "nodes": [
+    {
+      "id": "stand",
+      "who": "Ottilie Krenn",
+      "line": "I only cut what was already rotten. Show me your hands.",
+      "next": "after"
+    },
+    {
+      "id": "after",
+      "who": "Ottilie Krenn",
+      "line": "The fight is over. What is left is the choice.",
+      "options": [
+        {
+          "text": "Free her cast-out.",
+          "goto": "freed",
+          "set": [
+            "cult.krenn.stand_lantern"
+          ],
+          "heart": "good",
+          "road": "lantern",
+          "major_choice": 20
+        },
+        {
+          "text": "Take her rolls to the Guard.",
+          "goto": "rolls",
+          "set": [
+            "cult.krenn.stand_iron"
+          ],
+          "road": "iron",
+          "major_choice": 20
+        },
+        {
+          "text": "Use her rolls to purge your rivals.",
+          "goto": "purge",
+          "set": [
+            "cult.krenn.stand_dark"
+          ],
+          "adult": true,
+          "heart": "evil",
+          "major_choice": 20
+        }
+      ]
+    },
+    {
+      "id": "freed",
+      "who": "Ottilie Krenn",
+      "line": "The cloister doors open. The people on her lists walk out."
+    },
+    {
+      "id": "rolls",
+      "who": "Ottilie Krenn",
+      "line": "The Guard takes the lists. Names will be checked."
+    },
+    {
+      "id": "purge",
+      "who": "Ottilie Krenn",
+      "line": "The lists are yours, and so is the knife."
+    }
+  ]
+}

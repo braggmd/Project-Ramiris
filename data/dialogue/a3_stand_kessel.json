@@ -1,0 +1,65 @@
+{
+  // [DRAFT - Claude] Radomir Kessel's Stand. Major choice row 16.
+  "id": "a3_stand_kessel",
+  "draft": true,
+  "start": "stand",
+  "nodes": [
+    {
+      "id": "stand",
+      "who": "Radomir Kessel",
+      "line": "I fed them when nobody else would. Tell me who you feed.",
+      "next": "after"
+    },
+    {
+      "id": "after",
+      "who": "Radomir Kessel",
+      "line": "The fight is over. What is left is the choice.",
+      "options": [
+        {
+          "text": "Open the pens. Let the lines go slack.",
+          "goto": "freed",
+          "set": [
+            "cult.kessel.stand_lantern"
+          ],
+          "heart": "good",
+          "road": "lantern",
+          "major_choice": 16
+        },
+        {
+          "text": "The pens are a convoy asset now.",
+          "goto": "asset",
+          "set": [
+            "cult.kessel.stand_iron"
+          ],
+          "road": "iron",
+          "major_choice": 16
+        },
+        {
+          "text": "Sell the pens back to the Cult.",
+          "goto": "sold",
+          "set": [
+            "cult.kessel.stand_dark"
+          ],
+          "adult": true,
+          "heart": "evil",
+          "major_choice": 16
+        }
+      ]
+    },
+    {
+      "id": "freed",
+      "who": "Radomir Kessel",
+      "line": "The strung things fall where they stand. The pens go quiet."
+    },
+    {
+      "id": "asset",
+      "who": "Radomir Kessel",
+      "line": "The pens go under guard. Somebody has to feed them."
+    },
+    {
+      "id": "sold",
+      "who": "Radomir Kessel",
+      "line": "Kessel's buyers are already at the gate."
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  // [DRAFT - Claude] Choke 4. Wade. Major choice row 31. The branch is set in code from wade.thread; these options play after the fight.
+  "id": "a4_wade_door",
+  "draft": true,
+  "start": "after",
+  "nodes": [
+    {
+      "id": "after",
+      "who": "Wade Merrick",
+      "line": "He's down on one knee. He doesn't raise the sword again.",
+      "options": [
+        {
+          "text": "Give him your hand. Take him home.",
+          "goto": "home",
+          "need": [
+            "wade.thread_told"
+          ],
+          "set": [
+            "ws.wade_branch=good"
+          ],
+          "heart": "good",
+          "major_choice": 31
+        },
+        {
+          "text": "Let him walk away.",
+          "goto": "away",
+          "set": [
+            "ws.wade_branch=ugly"
+          ],
+          "major_choice": 31
+        },
+        {
+          "text": "Finish the duel.",
+          "goto": "duel",
+          "need": [
+            "!wade.thread_told"
+          ],
+          "set": [
+            "ws.wade_branch=bad"
+          ],
+          "major_choice": 31
+        },
+        {
+          "text": "He yielded. Kill him anyway.",
+          "goto": "kill",
+          "set": [
+            "ws.wade_branch=killed"
+          ],
+          "adult": true,
+          "heart": "evil",
+          "major_choice": 31
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "who": "Wade Merrick",
+      "line": "He takes your hand. Then he turns and stands beside you, facing the door."
+    },
+    {
+      "id": "away",
+      "who": "Wade Merrick",
+      "line": "He lowers the sword, and walks out of the Ring on foot. He doesn't look back."
+    },
+    {
+      "id": "duel",
+      "who": "Wade Merrick",
+      "line": "He stands. One more exchange, then it's over."
+    },
+    {
+      "id": "kill",
+      "who": "Wade Merrick",
+      "line": "He doesn't fight it. Across the plaza, someone screams his name."
+    }
+  ]
+}

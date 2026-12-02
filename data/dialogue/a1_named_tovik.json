@@ -1,0 +1,33 @@
+{
+  // [DRAFT - Claude] Named after Lockdown. Tovik Reed names the Ice Dungeon.
+  "id": "a1_named_tovik",
+  "draft": true,
+  "start": "name",
+  "nodes": [
+    {
+      "id": "name",
+      "who": "Tovik Reed",
+      "line": "He whistles twice and starts walking west. You follow. At a door of ice he stops.",
+      "next": "known"
+    },
+    {
+      "id": "known",
+      "who": "Tovik Reed",
+      "line": "West, past the last farm. You'll know it by the cold.",
+      "options": [
+        {
+          "text": "I'll go.",
+          "goto": "end_ok",
+          "set": [
+            "lab.2.known"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "end_ok",
+      "who": "Tovik Reed",
+      "line": "Take a coat."
+    }
+  ]
+}

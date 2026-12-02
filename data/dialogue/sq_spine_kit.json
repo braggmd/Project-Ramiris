@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] District side quest, Citadel Spine. Opens the quest. Side quests never move the Heart.
+  "id": "sq_spine_kit",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Guard recruit",
+      "line": "Have you seen a helmet? Dented. Mine. The sergeant will skin me.",
+      "options": [
+        {
+          "text": "I'll look for it.",
+          "goto": "r1",
+          "set": [
+            "sq.spine_kit.on"
+          ]
+        },
+        {
+          "text": "No.",
+          "goto": "r2"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Guard recruit",
+      "line": "You will? I'll owe you. I don't forget owing."
+    },
+    {
+      "id": "r2",
+      "who": "Guard recruit",
+      "line": "He goes on looking, under every step."
+    }
+  ]
+}

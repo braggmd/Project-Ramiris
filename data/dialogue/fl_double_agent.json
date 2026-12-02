@@ -1,0 +1,63 @@
+{
+  // [DRAFT - Claude] Double agent. Aldric and Rook in the same room.
+  "id": "fl_double_agent",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Aldric Sterling",
+      "line": "He wants your name. So do I. One of us is going to be disappointed.",
+      "options": [
+        {
+          "text": "I'm Guard.",
+          "goto": "r1",
+          "set": [
+            "fl.double=guard"
+          ],
+          "standing": {
+            "guard": 1,
+            "undercroft": -3
+          }
+        },
+        {
+          "text": "I'm Syndicate.",
+          "goto": "r2",
+          "set": [
+            "fl.double=syndicate"
+          ],
+          "standing": {
+            "undercroft": 1,
+            "guard": -3
+          }
+        },
+        {
+          "text": "Lie to them both.",
+          "goto": "r3",
+          "set": [
+            "fl.double=lied"
+          ],
+          "standing": {
+            "guard": -2,
+            "undercroft": -2
+          }
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Aldric Sterling",
+      "line": "Rook smiles and leaves. You won't see that door again."
+    },
+    {
+      "id": "r2",
+      "who": "Aldric Sterling",
+      "line": "Aldric takes your name off the roll himself."
+    },
+    {
+      "id": "r3",
+      "who": "Aldric Sterling",
+      "line": "Neither of them believes you. Both of them remember."
+    }
+  ]
+}

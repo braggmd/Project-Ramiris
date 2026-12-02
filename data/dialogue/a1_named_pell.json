@@ -1,0 +1,33 @@
+{
+  // [DRAFT - Claude] Named after Lockdown. Esen Pell names the Ice Dungeon.
+  "id": "a1_named_pell",
+  "draft": true,
+  "start": "name",
+  "nodes": [
+    {
+      "id": "name",
+      "who": "Esen Pell",
+      "line": "Look. A dungeon on the old maps, west of the walls. Taxed for nine hundred years. Never once visited.",
+      "next": "known"
+    },
+    {
+      "id": "known",
+      "who": "Esen Pell",
+      "line": "West, past the last farm. You'll know it by the cold.",
+      "options": [
+        {
+          "text": "I'll go.",
+          "goto": "end_ok",
+          "set": [
+            "lab.2.known"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "end_ok",
+      "who": "Esen Pell",
+      "line": "Take a coat."
+    }
+  ]
+}

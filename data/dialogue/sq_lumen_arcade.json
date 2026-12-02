@@ -1,0 +1,43 @@
+{
+  // [DRAFT - Claude] District side quest, Lumen Ring. Opens the quest. Side quests never move the Heart.
+  "id": "sq_lumen_arcade",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Arcade stall-keeper",
+      "line": "Three of us owe the same lender. He's patient. That's what scares me.",
+      "options": [
+        {
+          "text": "I'll talk to him for you.",
+          "goto": "r1",
+          "set": [
+            "sq.lumen_arcade.on",
+            "sq.lumen_arcade.talk"
+          ],
+          "road": "lantern"
+        },
+        {
+          "text": "I'll find out what he's hiding.",
+          "goto": "r2",
+          "set": [
+            "sq.lumen_arcade.on",
+            "sq.lumen_arcade.dig"
+          ],
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Arcade stall-keeper",
+      "line": "He'll laugh. Talk anyway."
+    },
+    {
+      "id": "r2",
+      "who": "Arcade stall-keeper",
+      "line": "He keeps a back room. Nobody's been in it."
+    }
+  ]
+}

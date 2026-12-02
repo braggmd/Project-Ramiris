@@ -1,0 +1,57 @@
+{
+  // [DRAFT - Claude] Grove Wardens, Turn. The Shards. Major choice row 36.
+  "id": "fl_grove_shards",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Matron Silverwhisper",
+      "line": "The city should hear what the seal cost. Or no one should. You decide where these go.",
+      "options": [
+        {
+          "text": "To the Inkward archive. Everyone hears them.",
+          "goto": "r1",
+          "set": [
+            "fl_grove.shards_city"
+          ],
+          "heart": "good",
+          "major_choice": 36
+        },
+        {
+          "text": "Keep them hidden in the groves.",
+          "goto": "r2",
+          "set": [
+            "fl_grove.shards_hidden"
+          ],
+          "major_choice": 36
+        },
+        {
+          "text": "Sell them to the Reader.",
+          "goto": "r3",
+          "set": [
+            "fl_grove.shards_sold"
+          ],
+          "adult": true,
+          "heart": "evil",
+          "major_choice": 36
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Matron Silverwhisper",
+      "line": "She bows her head. Carry them gently."
+    },
+    {
+      "id": "r2",
+      "who": "Matron Silverwhisper",
+      "line": "Then we keep them."
+    },
+    {
+      "id": "r3",
+      "who": "Matron Silverwhisper",
+      "line": "She takes them back out of your hands before you finish the sentence."
+    }
+  ]
+}

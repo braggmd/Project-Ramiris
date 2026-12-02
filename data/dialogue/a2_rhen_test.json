@@ -1,0 +1,69 @@
+{
+  // [DRAFT - Claude] Rhen's test, herd rights. Major choice row 10.
+  "id": "a2_rhen_test",
+  "draft": true,
+  "start": "ask",
+  "nodes": [
+    {
+      "id": "ask",
+      "who": "Rhen Windmane",
+      "line": "The city wants our grass. Say it plainly. What do we get?",
+      "options": [
+        {
+          "text": "Share the herd rights with the Clans.",
+          "goto": "share",
+          "set": [
+            "rhen.herd_shared"
+          ],
+          "standing": {
+            "nomads": 2
+          },
+          "heart": "good",
+          "road": "lantern",
+          "major_choice": 10
+        },
+        {
+          "text": "The city takes them and pays the Clans in credit.",
+          "goto": "credit",
+          "set": [
+            "rhen.herd_credit"
+          ],
+          "standing": {
+            "court": 1
+          },
+          "road": "iron",
+          "major_choice": 10
+        },
+        {
+          "text": "The city takes them. The Clans get nothing.",
+          "goto": "nothing",
+          "set": [
+            "rhen.herd_taken"
+          ],
+          "standing": {
+            "court": 1,
+            "nomads": -3
+          },
+          "adult": true,
+          "heart": "evil",
+          "major_choice": 10
+        }
+      ]
+    },
+    {
+      "id": "share",
+      "who": "Rhen Windmane",
+      "line": "He laughs out loud and slaps your shoulder. The Clans will sing about this, badly."
+    },
+    {
+      "id": "credit",
+      "who": "Rhen Windmane",
+      "line": "Credit. He weighs it. It's a fair price, by city rules. Fine."
+    },
+    {
+      "id": "nothing",
+      "who": "Rhen Windmane",
+      "line": "He looks at you for a long moment, then at the sky. The Reach remembers that kind of thing."
+    }
+  ]
+}

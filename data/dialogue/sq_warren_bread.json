@@ -1,0 +1,39 @@
+{
+  // [DRAFT - Claude] District side quest, Warrenrow. Opens the quest. Side quests never move the Heart.
+  "id": "sq_warren_bread",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Relief hall cook",
+      "line": "Line's long tonight. Help me hand out, or get in it.",
+      "options": [
+        {
+          "text": "I'll hand out.",
+          "goto": "r1",
+          "set": [
+            "sq.warren_bread.on"
+          ],
+          "standing": {
+            "shelter": 1
+          }
+        },
+        {
+          "text": "I'll get in it.",
+          "goto": "r2"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Relief hall cook",
+      "line": "Two rolls each. Three for the little ones."
+    },
+    {
+      "id": "r2",
+      "who": "Relief hall cook",
+      "line": "Then you're the forty-first. Wait your turn."
+    }
+  ]
+}

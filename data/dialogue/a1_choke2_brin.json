@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Choke 2 bark from Brin Calder.
+  "id": "a1_choke2_brin",
+  "draft": true,
+  "start": "bark",
+  "nodes": [
+    {
+      "id": "bark",
+      "who": "Brin Calder",
+      "line": "Hold here. Don't chase."
+    }
+  ]
+}

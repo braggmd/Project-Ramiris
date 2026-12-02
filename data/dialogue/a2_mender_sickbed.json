@@ -1,0 +1,40 @@
+{
+  // [DRAFT - Claude] The Mender's sickbed. The Cult's kindest voice.
+  "id": "a2_mender_sickbed",
+  "draft": true,
+  "start": "tend",
+  "nodes": [
+    {
+      "id": "tend",
+      "who": "Baltasar Ondrák",
+      "line": "It hurts less than it did. That is all medicine is.",
+      "options": [
+        {
+          "text": "What was it?",
+          "goto": "what",
+          "set": [
+            "cult.mender_lab"
+          ]
+        },
+        {
+          "text": "Draw a weapon.",
+          "goto": "blade",
+          "set": [
+            "cult.mender_lab"
+          ],
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "what",
+      "who": "Baltasar Ondrák",
+      "line": "A wolf, once. Cold for a thousand years. I gave it a shape. He hums, and steps backward into the tank, and is gone."
+    },
+    {
+      "id": "blade",
+      "who": "Baltasar Ondrák",
+      "line": "He doesn't flinch. Not in here. He steps back into the tank and the black closes over him."
+    }
+  ]
+}

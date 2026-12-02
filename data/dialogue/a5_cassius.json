@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The door. Cassius. No spare prompt (CANON).
+  "id": "a5_cassius",
+  "draft": true,
+  "start": "wait",
+  "nodes": [
+    {
+      "id": "wait",
+      "who": "Cassius Thorne",
+      "line": "I have waited longer than your city has had a name. I can wait through you.",
+      "next": "names"
+    },
+    {
+      "id": "names",
+      "who": "Cassius Thorne",
+      "line": "If priests kneel in the ring, he lays a hand on each of them and says their name. Thank you, Ysolde.",
+      "next": "awake"
+    },
+    {
+      "id": "awake",
+      "who": "Cassius Thorne",
+      "line": "It's awake. You did that."
+    }
+  ]
+}

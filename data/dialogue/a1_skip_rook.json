@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The time skip with Rook Vane. Three frames: taught, fixed, and a line about the Festival.
+  "id": "a1_skip_rook",
+  "draft": true,
+  "start": "f1",
+  "nodes": [
+    {
+      "id": "f1",
+      "who": "Rook Vane",
+      "line": "Look at my left hand. Now tell me where the coin went. Wrong. Again.",
+      "next": "f2"
+    },
+    {
+      "id": "f2",
+      "who": "Rook Vane",
+      "line": "Years pass. You get it wrong. Without a word, the hands put yours right.",
+      "next": "f3"
+    },
+    {
+      "id": "f3",
+      "who": "Rook Vane",
+      "line": "I hid you because nobody else was going to. I'd like you to know that wasn't a lie."
+    }
+  ]
+}

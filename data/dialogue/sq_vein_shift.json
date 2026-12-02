@@ -1,0 +1,39 @@
+{
+  // [DRAFT - Claude] District side quest, Veinworks. Opens the quest. Side quests never move the Heart.
+  "id": "sq_vein_shift",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Shift foreman",
+      "line": "Three names didn't answer. Same three names that owed the Almoner.",
+      "options": [
+        {
+          "text": "Where did they go?",
+          "goto": "r1",
+          "set": [
+            "sq.vein_shift.on"
+          ]
+        },
+        {
+          "text": "Debtors run.",
+          "goto": "r2",
+          "set": [
+            "sq.vein_shift.on"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Shift foreman",
+      "line": "Last seen at the relief hall. That was a week ago."
+    },
+    {
+      "id": "r2",
+      "who": "Shift foreman",
+      "line": "Not these. They had children."
+    }
+  ]
+}

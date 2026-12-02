@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] District side quest, Lumen Ring. Opens the quest. Side quests never move the Heart.
+  "id": "sq_lumen_halo",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Lamplighter",
+      "line": "The round up top is forty lamps long. My knees are older than the viaduct. Walk it with me?",
+      "options": [
+        {
+          "text": "Lead the way.",
+          "goto": "r1",
+          "set": [
+            "sq.lumen_halo.on"
+          ]
+        },
+        {
+          "text": "Some other night.",
+          "goto": "r2"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Lamplighter",
+      "line": "Mind the edge. Light them left to right, never the other way."
+    },
+    {
+      "id": "r2",
+      "who": "Lamplighter",
+      "line": "There's always a next night. Until there isn't."
+    }
+  ]
+}

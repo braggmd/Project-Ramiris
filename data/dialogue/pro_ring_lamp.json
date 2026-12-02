@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] Equinox in the Ring. A lamp-tender lets the child light a wick. The first Pyre echo, years early.
+  "id": "pro_ring_lamp",
+  "draft": true,
+  "start": "wick",
+  "nodes": [
+    {
+      "id": "wick",
+      "who": "Lamp-tender",
+      "line": "Steady hands? Go on, that one. Just the one.",
+      "options": [
+        {
+          "text": "Light it.",
+          "goto": "lit",
+          "set": [
+            "fest.lit_wick"
+          ]
+        },
+        {
+          "text": "Shake your head.",
+          "goto": "no"
+        }
+      ]
+    },
+    {
+      "id": "lit",
+      "who": "Lamp-tender",
+      "line": "There. Now it's partly yours. Come back when you're grown and light the rest."
+    },
+    {
+      "id": "no",
+      "who": "Lamp-tender",
+      "line": "Next year, then. The lamps will wait."
+    }
+  ]
+}

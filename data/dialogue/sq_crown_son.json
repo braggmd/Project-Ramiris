@@ -1,0 +1,44 @@
+{
+  // [DRAFT - Claude] District side quest, Crown Terraces. Opens the quest. Side quests never move the Heart.
+  "id": "sq_crown_son",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "House son",
+      "line": "Take this to the Veyra gate. Don't read it.",
+      "options": [
+        {
+          "text": "I'll carry it sealed.",
+          "goto": "r1",
+          "set": [
+            "sq.crown_son.on"
+          ],
+          "promise": {
+            "id": "son_letter",
+            "text": "carry the House son's letter sealed"
+          }
+        },
+        {
+          "text": "I'll read it first.",
+          "goto": "r2",
+          "set": [
+            "sq.crown_son.on",
+            "sq.crown_son.read"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "House son",
+      "line": "He breathes out. You're a better courier than mine."
+    },
+    {
+      "id": "r2",
+      "who": "House son",
+      "line": "He goes white, then shrugs. Fine. Read it. Then carry it."
+    }
+  ]
+}

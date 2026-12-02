@@ -1,0 +1,82 @@
+{
+  // [DRAFT - Claude] Frostshatter. The Warrenkin judge the city door.
+  "id": "a3_warrenkin",
+  "draft": true,
+  "start": "judge",
+  "nodes": [
+    {
+      "id": "judge",
+      "who": "Warrenkin elder",
+      "line": "The city door. Was it kept, or was it sold?",
+      "options": [
+        {
+          "text": "Kept. Here is the first half of the Charter.",
+          "goto": "charter",
+          "need": [
+            "ws.rf_state=open",
+            "lore.charter_half"
+          ],
+          "set": [
+            "warrenkin.trust"
+          ]
+        },
+        {
+          "text": "Kept.",
+          "goto": "kept",
+          "need": [
+            "ws.rf_state=open"
+          ],
+          "set": [
+            "warrenkin.trust"
+          ]
+        },
+        {
+          "text": "I told the Guard.",
+          "goto": "told",
+          "need": [
+            "ws.rf_state=closed"
+          ]
+        },
+        {
+          "text": "I left it alone.",
+          "goto": "left",
+          "need": [
+            "ws.rf_state=still_hidden"
+          ]
+        },
+        {
+          "text": "It was sold.",
+          "goto": "sold",
+          "need": [
+            "ws.rf_state=sold"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "charter",
+      "who": "Warrenkin elder",
+      "line": "Her ears lift. Then the Deep Warren is yours to walk."
+    },
+    {
+      "id": "kept",
+      "who": "Warrenkin elder",
+      "line": "Then come in. Mind your head."
+    },
+    {
+      "id": "told",
+      "who": "Warrenkin elder",
+      "line": "Then we'll be careful of you. You may still go down."
+    },
+    {
+      "id": "left",
+      "who": "Warrenkin elder",
+      "line": "Leaving a thing alone is a kind of keeping. Go down."
+    },
+    {
+      "id": "sold",
+      "who": "Warrenkin elder",
+      "line": "She doesn't move. The way down is through us. Find another."
+    }
+  ]
+}

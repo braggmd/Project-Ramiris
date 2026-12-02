@@ -1,0 +1,61 @@
+{
+  // [DRAFT - Claude] The tomb. Saiya's rite. Major choice row 32.
+  "id": "a5_tomb_rite",
+  "draft": true,
+  "start": "rite",
+  "nodes": [
+    {
+      "id": "rite",
+      "who": "Saiya",
+      "line": "I can finish this part. Let me.",
+      "options": [
+        {
+          "text": "Finish it.",
+          "goto": "finish",
+          "need": [
+            "saiya.monastery_early"
+          ],
+          "set": [
+            "dawn.full"
+          ],
+          "heart": "good",
+          "major_choice": 32
+        },
+        {
+          "text": "Take Dawnlight as it is.",
+          "goto": "as_is",
+          "set": [
+            "dawn.base"
+          ],
+          "major_choice": 32
+        },
+        {
+          "text": "Take her Remiris for your own Dawnlight.",
+          "goto": "take",
+          "set": [
+            "dawn.full",
+            "saiya.remiris_taken"
+          ],
+          "adult": true,
+          "heart": "evil",
+          "major_choice": 32
+        }
+      ]
+    },
+    {
+      "id": "finish",
+      "who": "Saiya",
+      "line": "She sings it. It sounds like the song from under the city, the right way round."
+    },
+    {
+      "id": "as_is",
+      "who": "Saiya",
+      "line": "She steps back. As you like. Her hand finds the pin."
+    },
+    {
+      "id": "take",
+      "who": "Saiya",
+      "line": "She doesn't fight. That's the worst part. When it's done she can't stand, and she doesn't speak to you again."
+    }
+  ]
+}

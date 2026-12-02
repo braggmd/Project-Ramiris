@@ -1,0 +1,33 @@
+{
+  // [DRAFT - Claude] Named after Lockdown. Rook Vane names the Ice Dungeon.
+  "id": "a1_named_rook",
+  "draft": true,
+  "start": "name",
+  "nodes": [
+    {
+      "id": "name",
+      "who": "Rook Vane",
+      "line": "There's a rumor about an ice door out west. For you, family price. Free.",
+      "next": "known"
+    },
+    {
+      "id": "known",
+      "who": "Rook Vane",
+      "line": "West, past the last farm. You'll know it by the cold.",
+      "options": [
+        {
+          "text": "I'll go.",
+          "goto": "end_ok",
+          "set": [
+            "lab.2.known"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "end_ok",
+      "who": "Rook Vane",
+      "line": "Take a coat."
+    }
+  ]
+}

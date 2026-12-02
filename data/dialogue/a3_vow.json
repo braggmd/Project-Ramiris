@@ -1,0 +1,43 @@
+{
+  // [DRAFT - Claude] Pull the Lever, Moment 4, the Vow. Major choice row 25: never good or evil.
+  "id": "a3_vow",
+  "draft": true,
+  "start": "bell",
+  "nodes": [
+    {
+      "id": "bell",
+      "who": "Bell-keeper",
+      "line": "Ring it and you can't take it back. What are you ringing it for?",
+      "options": [
+        {
+          "text": "For the people. Keep them safe, even if it costs time.",
+          "goto": "shelter",
+          "set": [
+            "ws.vow=shelter"
+          ],
+          "road": "lantern",
+          "major_choice": 25
+        },
+        {
+          "text": "For time. Find the priests before the clock runs down.",
+          "goto": "strike",
+          "set": [
+            "ws.vow=strike"
+          ],
+          "road": "iron",
+          "major_choice": 25
+        }
+      ]
+    },
+    {
+      "id": "shelter",
+      "who": "Bell-keeper",
+      "line": "The Shelter Vow. He rings it, and the whole city hears."
+    },
+    {
+      "id": "strike",
+      "who": "Bell-keeper",
+      "line": "The Strike Vow. He rings it, and the whole city hears."
+    }
+  ]
+}

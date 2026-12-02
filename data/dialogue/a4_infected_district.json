@@ -1,0 +1,65 @@
+{
+  // [DRAFT - Claude] Unknown Pressure, Moment 6. The infected district. Major choice row 29.
+  "id": "a4_infected_district",
+  "draft": true,
+  "start": "report",
+  "nodes": [
+    {
+      "id": "report",
+      "who": "Lirael Mossvein",
+      "line": "Go. I'll keep it out of the trees. Don't make me keep it out of you.",
+      "next": "choose"
+    },
+    {
+      "id": "choose",
+      "who": "{speaker}",
+      "line": "The infection has a whole street. People are still in the houses.",
+      "options": [
+        {
+          "text": "Cleanse it, house by house.",
+          "goto": "cleanse",
+          "set": [
+            "ws.infected=cleansed"
+          ],
+          "heart": "good",
+          "road": "lantern",
+          "major_choice": 29
+        },
+        {
+          "text": "Clear the houses, then burn the street.",
+          "goto": "burn_after",
+          "set": [
+            "ws.infected=burned_after"
+          ],
+          "road": "iron",
+          "major_choice": 29
+        },
+        {
+          "text": "Burn it now, with them inside.",
+          "goto": "burn_now",
+          "set": [
+            "ws.infected=burned_with"
+          ],
+          "adult": true,
+          "heart": "evil",
+          "major_choice": 29
+        }
+      ]
+    },
+    {
+      "id": "cleanse",
+      "who": "{speaker}",
+      "line": "It takes all night. By dawn the street is grey and quiet and alive."
+    },
+    {
+      "id": "burn_after",
+      "who": "{speaker}",
+      "line": "The last family is out when the first roof catches."
+    },
+    {
+      "id": "burn_now",
+      "who": "{speaker}",
+      "line": "It's quick. The infection stops at the firebreak. So does everything else."
+    }
+  ]
+}

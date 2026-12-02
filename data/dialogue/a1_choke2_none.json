@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Choke 2 bark from Shelter elder.
+  "id": "a1_choke2_none",
+  "draft": true,
+  "start": "bark",
+  "nodes": [
+    {
+      "id": "bark",
+      "who": "Shelter elder",
+      "line": "Stair's yours. Nobody else is coming."
+    }
+  ]
+}

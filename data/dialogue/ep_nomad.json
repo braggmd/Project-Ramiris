@@ -1,0 +1,39 @@
+{
+  // [DRAFT - Claude] The nomad, outside the wall.
+  "id": "ep_nomad",
+  "draft": true,
+  "start": "edge",
+  "nodes": [
+    {
+      "id": "edge",
+      "who": "Tovik Reed",
+      "line": "Past that is only what the war left. I've seen it. Nothing to go back to.",
+      "options": [
+        {
+          "text": "Bring the outskirts in. Make peace.",
+          "goto": "peace",
+          "set": [
+            "epilogue.outskirt_peace"
+          ]
+        },
+        {
+          "text": "Go with him for a while.",
+          "goto": "go",
+          "set": [
+            "epilogue.left_again"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "peace",
+      "who": "Tovik Reed",
+      "line": "He whistles twice, which is yes."
+    },
+    {
+      "id": "go",
+      "who": "Tovik Reed",
+      "line": "He hands you a coat without a word."
+    }
+  ]
+}

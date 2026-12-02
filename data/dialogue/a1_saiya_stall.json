@@ -1,0 +1,55 @@
+{
+  // [DRAFT - Claude] Saiya at the stall. Meet the companion who will matter most, and dislike her prices.
+  "id": "a1_saiya_stall",
+  "draft": true,
+  "start": "sell",
+  "nodes": [
+    {
+      "id": "sell",
+      "who": "Saiya",
+      "line": "Everything's for sale. Some things cost more if you ask what they are.",
+      "options": [
+        {
+          "text": "I'll take the cheap one.",
+          "goto": "cheap",
+          "set": [
+            "comp.saiya.met"
+          ],
+          "road": "lantern"
+        },
+        {
+          "text": "The expensive one. Don't wrap it.",
+          "goto": "dear",
+          "set": [
+            "comp.saiya.met",
+            "comp.saiya.overpaid"
+          ]
+        },
+        {
+          "text": "Where are you from?",
+          "goto": "from",
+          "set": [
+            "comp.saiya.met",
+            "comp.saiya.pressed"
+          ],
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "cheap",
+      "who": "Saiya",
+      "line": "She looks up for the first time. Good eye."
+    },
+    {
+      "id": "dear",
+      "who": "Saiya",
+      "line": "She takes the money without counting it. The next morning it's on your doorstep, every coin."
+    },
+    {
+      "id": "from",
+      "who": "Saiya",
+      "line": "Somewhere with fewer questions. Her fingers turn the crescent pin at her collar."
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  // [DRAFT - Claude] The one spare scene kept (CANON). Major choice row 1.
+  "id": "pro_spare",
+  "draft": true,
+  "start": "pinned",
+  "nodes": [
+    {
+      "id": "pinned",
+      "who": "Cult runner",
+      "line": "Please. I didn't light anything. I only carried.",
+      "options": [
+        {
+          "text": "Lift the stall and help them up, where everyone can see.",
+          "goto": "helped",
+          "set": [
+            "fest.mercy.public"
+          ],
+          "heart": "good",
+          "road": "lantern",
+          "major_choice": 1
+        },
+        {
+          "text": "Walk past.",
+          "goto": "left",
+          "set": [
+            "fest.mercy.left"
+          ],
+          "major_choice": 1
+        },
+        {
+          "text": "Take the satchel off their shoulder.",
+          "goto": "took",
+          "set": [
+            "fest.took_satchel"
+          ],
+          "road": "iron",
+          "major_choice": 1
+        }
+      ]
+    },
+    {
+      "id": "helped",
+      "who": "Cult runner",
+      "line": "They stare at you, then run, holding one arm. People saw."
+    },
+    {
+      "id": "left",
+      "who": "Cult runner",
+      "line": "Behind you the stall creaks. When you look back, it's empty."
+    },
+    {
+      "id": "took",
+      "who": "Cult runner",
+      "line": "Under the rags in the satchel is a bread-stamp with a little sheaf on it. The runner is gone."
+    }
+  ]
+}

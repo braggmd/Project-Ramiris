@@ -1,0 +1,42 @@
+{
+  // [DRAFT - Claude] The Chandler's lamps. The player sees a Cult flame after clearing Pyre.
+  "id": "a1_chandler_lamps",
+  "draft": true,
+  "start": "lamp",
+  "nodes": [
+    {
+      "id": "lamp",
+      "who": "Mathilde Saur",
+      "line": "New lamps for the lower Ring. Cheaper oil, longer wicks. The city can't afford to waste light.",
+      "options": [
+        {
+          "text": "That flame is the wrong color.",
+          "goto": "wrong",
+          "need": [
+            "lab.1.clear"
+          ],
+          "set": [
+            "cult.chandler_seen"
+          ]
+        },
+        {
+          "text": "Who pays for them?",
+          "goto": "pays",
+          "set": [
+            "cult.chandler_seen"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wrong",
+      "who": "Mathilde Saur",
+      "line": "She trims the wick shorter and does not look at you. It burns the way it burns."
+    },
+    {
+      "id": "pays",
+      "who": "Mathilde Saur",
+      "line": "The Houses, on credit. Everyone pays in the end."
+    }
+  ]
+}

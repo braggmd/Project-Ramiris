@@ -1,0 +1,30 @@
+{
+  // [DRAFT - Claude] Household Winter. Brin Calder sets a place for the player without asking.
+  "id": "a2_winter_brin",
+  "draft": true,
+  "start": "table",
+  "nodes": [
+    {
+      "id": "table",
+      "who": "Brin Calder",
+      "line": "Your boots by the door. Same as mine.",
+      "options": [
+        {
+          "text": "Sit down.",
+          "goto": "sat",
+          "set": [
+            "household.winter_seen"
+          ],
+          "standing": {
+            "{household}": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "sat",
+      "who": "Brin Calder",
+      "line": "Supper is late and nobody minds."
+    }
+  ]
+}

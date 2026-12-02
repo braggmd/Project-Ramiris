@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Preview Chamber bark.
+  "id": "a2_preview_scholar",
+  "draft": true,
+  "start": "bark",
+  "nodes": [
+    {
+      "id": "bark",
+      "who": "Scholar",
+      "line": "It answers in pairs. Hot and cold. Push and pull. Don't argue with it."
+    }
+  ]
+}

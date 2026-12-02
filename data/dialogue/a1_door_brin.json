@@ -1,0 +1,51 @@
+{
+  // [DRAFT - Claude] Lockdown Day 1. Brin Calder's door. Taste, commit, or walk on.
+  "id": "a1_door_brin",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Brin Calder",
+      "line": "You ran the right way. That's half of soldiering.",
+      "options": [
+        {
+          "text": "Spend a day with you first.",
+          "goto": "taste",
+          "set": [
+            "household.tasted_brin"
+          ]
+        },
+        {
+          "text": "I'll stay. If you'll have me.",
+          "goto": "commit",
+          "set": [
+            "household.brin"
+          ],
+          "standing": {
+            "guard": 2
+          }
+        },
+        {
+          "text": "Not this door.",
+          "goto": "walk"
+        }
+      ]
+    },
+    {
+      "id": "taste",
+      "who": "Brin Calder",
+      "line": "A day, then. You'll see what it costs. What it gets you is a place on the Muster Stair roll."
+    },
+    {
+      "id": "commit",
+      "who": "Brin Calder",
+      "line": "Then you're ours. Boots by the door."
+    },
+    {
+      "id": "walk",
+      "who": "Brin Calder",
+      "line": "Shelter's open till curfew. Don't be the last in line."
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  // [DRAFT - Claude] Lirael Mossvein joins at Ironroot.
+  "id": "a3_lirael_meet",
+  "draft": true,
+  "start": "tree",
+  "nodes": [
+    {
+      "id": "tree",
+      "who": "Lirael Mossvein",
+      "line": "Not one tree in your city. How do you breathe?",
+      "options": [
+        {
+          "text": "Show me how you keep this place alive.",
+          "goto": "join",
+          "set": [
+            "comp.lirael.met",
+            "comp.lirael.joined"
+          ]
+        },
+        {
+          "text": "I manage.",
+          "goto": "later",
+          "set": [
+            "comp.lirael.met"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "join",
+      "who": "Lirael Mossvein",
+      "line": "She touches the nearest trunk the way someone touches a doorframe at home. Keep up."
+    },
+    {
+      "id": "later",
+      "who": "Lirael Mossvein",
+      "line": "Badly, by the look of you."
+    }
+  ]
+}

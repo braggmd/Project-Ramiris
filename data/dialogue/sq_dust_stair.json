@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] District side quest, Dustveil. Opens the quest. Side quests never move the Heart.
+  "id": "sq_dust_stair",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "The cat",
+      "line": "The cat watches you. Its tail twitches once.",
+      "options": [
+        {
+          "text": "Sit down and wait.",
+          "goto": "r1",
+          "set": [
+            "sq.dust_stair.known"
+          ]
+        },
+        {
+          "text": "Chase it.",
+          "goto": "r2"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "The cat",
+      "line": "After a while it walks over, sniffs your hand, and leads you to a gap behind the stall."
+    },
+    {
+      "id": "r2",
+      "who": "The cat",
+      "line": "It's gone. So is the gap, for today."
+    }
+  ]
+}

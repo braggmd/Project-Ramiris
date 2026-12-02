@@ -1,0 +1,65 @@
+{
+  // [DRAFT - Claude] Ysolde Varn's Stand. Major choice row 15.
+  "id": "a3_stand_varn",
+  "draft": true,
+  "start": "stand",
+  "nodes": [
+    {
+      "id": "stand",
+      "who": "Ysolde Varn",
+      "line": "Everyone here has a name. Do you want to hear them, or the sum?",
+      "next": "after"
+    },
+    {
+      "id": "after",
+      "who": "Ysolde Varn",
+      "line": "The fight is over. What is left is the choice.",
+      "options": [
+        {
+          "text": "Pay their debts. All of them.",
+          "goto": "paid",
+          "set": [
+            "cult.varn.stand_lantern"
+          ],
+          "heart": "good",
+          "road": "lantern",
+          "major_choice": 15
+        },
+        {
+          "text": "Keep the ledger. These people answer to new hands now.",
+          "goto": "kept",
+          "set": [
+            "cult.varn.stand_iron"
+          ],
+          "road": "iron",
+          "major_choice": 15
+        },
+        {
+          "text": "Keep the ledger and own every name in it.",
+          "goto": "owned",
+          "set": [
+            "cult.varn.stand_dark"
+          ],
+          "adult": true,
+          "heart": "evil",
+          "major_choice": 15
+        }
+      ]
+    },
+    {
+      "id": "paid",
+      "who": "Ysolde Varn",
+      "line": "Her ledger is worth nothing now. Her people walk out of the hall."
+    },
+    {
+      "id": "kept",
+      "who": "Ysolde Varn",
+      "line": "The ledger is yours. Her people look at you and wait."
+    },
+    {
+      "id": "owned",
+      "who": "Ysolde Varn",
+      "line": "Every debt in the lower lattice is yours to call."
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  // [DRAFT - Claude] The accounts. The city reads back the run.
+  "id": "a5_accounts",
+  "draft": true,
+  "start": "read",
+  "nodes": [
+    {
+      "id": "read",
+      "who": "{household}",
+      "line": "The voices name what was kept and what was lost. Your parent speaks last.",
+      "options": [
+        {
+          "text": "Listen.",
+          "goto": "last"
+        }
+      ]
+    },
+    {
+      "id": "last",
+      "who": "{household}",
+      "line": "Whatever happens up there, you came home every night you could."
+    }
+  ]
+}

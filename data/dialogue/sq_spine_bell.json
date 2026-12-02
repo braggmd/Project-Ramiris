@@ -1,0 +1,46 @@
+{
+  // [DRAFT - Claude] District side quest, Citadel Spine. Opens the quest. Side quests never move the Heart.
+  "id": "sq_spine_bell",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Bell-keeper",
+      "line": "You counted too? Then keep counting, and keep it to yourself.",
+      "options": [
+        {
+          "text": "Who's the extra ring for?",
+          "goto": "r1",
+          "set": [
+            "sq.spine_bell.on",
+            "sq.spine_bell.asked"
+          ],
+          "road": "lantern"
+        },
+        {
+          "text": "Aldric should hear about this.",
+          "goto": "r2",
+          "set": [
+            "sq.spine_bell.on",
+            "sq.spine_bell.report"
+          ],
+          "standing": {
+            "guard": 1
+          },
+          "road": "iron"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "Bell-keeper",
+      "line": "He goes grey. My son. He's with them. I'm telling him where the patrols are."
+    },
+    {
+      "id": "r2",
+      "who": "Bell-keeper",
+      "line": "Then I'll ask you for one day before you tell him."
+    }
+  ]
+}

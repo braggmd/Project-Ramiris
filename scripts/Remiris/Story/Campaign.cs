@@ -177,6 +177,7 @@ public partial class Campaign : Node3D
         Records.Keep("errand_back");   // no-op unless the player gave their word
         if (!Alive(g)) return;
         await Card(g, "1.1.seasons");
+        await Scene(g, "a1_skip_" + HouseholdKey(), HouseholdParent());
         SetChild(false);
         AgeStage.Set(Age.Teen);   // v9 M1: teen from the time skip
     }
@@ -191,7 +192,10 @@ public partial class Campaign : Node3D
         StoryFlags.Set("campaign.awakened");
         AgeStage.Set(Age.Adult);   // v9 M1: adult from the Awakening
         await Card(g, "1.2.awaken");
+        await Scene(g, "a1_awaken", "Temple keeper");
         await ScriptedLabyrinth(g, 0);   // Pyre: the first labyrinth the story leads to
+        await Scene(g, "a1_chandler_lamps", "Mathilde Saur");
+        await Scene(g, "a1_named_" + HouseholdKey(), HouseholdParent());
         await Card(g, "1.2.objective_fight");
         await Fight(g, "Threads of Power: put down the Thralls", () => new[]
         {
@@ -206,9 +210,12 @@ public partial class Campaign : Node3D
         SetChild(false);
         await Card(g, "1.3.intro");
         await Card(g, "1.3.objective");
+        await Scene(g, "a1_choke2_" + HouseholdKey(), HouseholdParent());
         await Survive(g, Constants.CampaignCascadeSeconds, "The Second Cascade: hold the plaza", i =>
             Spawn(i % 3 == 2 ? "thrall_pack" : "thrall", Ring(i * 1.7f, 24f)));
         if (!Alive(g)) return;
+        ClearEnemies();
+        await Scene(g, "a1_choke2_moment", HouseholdParent());
         await Fight(g, "The Second Cascade: bring down the Warden", () => new[]
         {
             Boss("thrall_warden", Ring(0.5f, 14f), "Warden", 1f, "warden"), Spawn("thrall_pack", Ring(0.9f, 16f)), Spawn("thrall_pack", Ring(0.1f, 16f)),
@@ -220,7 +227,12 @@ public partial class Campaign : Node3D
     {
         SetChild(false);
         await Talk(g, "Dockhand", "2.1.intro", Center + new Vector3(4f, 0f, 26f), new HumanRig.Look { Shirt = new Color("#6B5A3A"), Pants = new Color("#3A3A3A") });
+        await Scene(g, "a2_winter_" + HouseholdKey(), HouseholdParent());
+        await Scene(g, "a1_frost_guide", "Frozen guide");
         await ScriptedLabyrinth(g, 1);   // Hoarfrost: the second; clearing it puts three more on the map
+        await Scene(g, "a1_frost_bottom", "Frozen guide");
+        await Scene(g, "a2_open_map_warden", "Road warden");
+        await Scene(g, "a2_crane_runner", "Vein runner");
         await Card(g, "2.1.objective");
         var a = GoTo("crane_yard");
         await Fight(g, "Pens on the Crane Line: clear the yard", () => new[]
@@ -237,6 +249,7 @@ public partial class Campaign : Node3D
         SetChild(false);
         await Card(g, "2.2.intro");
         await Card(g, "2.2.objective");
+        await Scene(g, "a2_choke3_moment", "Guard officer");
         var a = GoTo("citadel_gate", Mathf.Pi);
         while (Alive(g))
         {
@@ -261,6 +274,7 @@ public partial class Campaign : Node3D
             GoHome();
             await Talk(g, "Guard archivist", "3.intro", Center + new Vector3(4f, 0f, 26f), new HumanRig.Look { Shirt = new Color("#4A3A5A"), Pants = new Color("#2A2A30"), Hair = new Color("#C8C8C8") });
             await Converse(g, "board_archivist", "Guard archivist");
+            await Scene(g, "a3_six_faces", "Guard captain");
             StoryFlags.Set("campaign.board.seen");
         }
         await Card(g, "3.board");
@@ -362,7 +376,12 @@ public partial class Campaign : Node3D
                     string where = id switch { "varn" => "cistern", "ruhl" => "cistern", "ondrak" => "crane_yard", _ => "" };
                     var back = _kid.GlobalPosition;
                     if (where == "") await PriestFight(g, id, GatePoint(sign, 4f), allowSpare: true);
-                    else { var ar = GoTo(where); await PriestFight(g, id, ar.W(ar.Goal), allowSpare: true); Place(back + new Vector3(0, 0, 2f)); }
+                    else
+                    {
+                        var ar = GoTo(where); await PriestFight(g, id, ar.W(ar.Goal), allowSpare: true);
+                        if (StoryFlags.Has(FlagPriestDead + id)) await Scene(g, "a3_stand_" + id, StoryDraft.Priests.First(x => x.Id == id).Name);   // the Stand: what is done with what the priest leaves
+                        Place(back + new Vector3(0, 0, 2f));
+                    }
                     if (Companion.CanWalkBeside && !Companion.OathSworn && !StoryFlags.Has("companion.kaelin.oath_asked"))
                     {   // after the first hunt together
                         StoryFlags.Set("companion.kaelin.oath_asked");
@@ -385,6 +404,8 @@ public partial class Campaign : Node3D
         int alive = StoryDraft.Priests.Count(p => p.Id != "cassius" && !PriestResolved(p.Id));
         SealIntegrity = Mathf.Clamp(100 - spared * Constants.CampaignSealPerSpared - alive * Constants.CampaignSealPerAlive, 0, 100);
         await Card(g, "4.intro");
+        await Scene(g, "a3_vow", "Bell-keeper");
+        await Scene(g, "a4_door_katrina", "Katrina");
         if (spared > 0)
         {   // LOCKED (Oriid 11/30): spared priests die in the Act 4 seal-break
             foreach (var p in StoryDraft.Priests.Where(p => StoryFlags.Has(FlagPriestSpared + p.Id))) StoryFlags.Set(FlagPriestDead + p.Id);
@@ -417,6 +438,10 @@ public partial class Campaign : Node3D
         SetChild(false);
         Companion.SpawnBeside(_root, _kid);
         await Card(g, "5.intro");
+        // what the last scenes read: an evil run is more than half of the tagged choices; the best ending needs all seven labyrinths
+        if (Heart.Tagged > 0 && Heart.Evil * 2 > Heart.Tagged) StoryFlags.Set("heart.evil_run");
+        if (EndingFor(PriestsDown(), TrialsDone(), GrammarPct()) == "best") StoryFlags.Set("ending.best_ready");
+        await Scene(g, "a5_accounts", HouseholdParent());
         StoryFlags.Set(Labyrinths.Prefix + "tomb_open");
         // story thread, 12/02/2026: Dawnlight opens the moon gate, so the tomb is on the road to the end (Draw stays optional)
         int tomb = System.Array.FindIndex(Labyrinths.All, d => d.How == Labyrinths.Found.FirstKingsTomb);
@@ -432,7 +457,7 @@ public partial class Campaign : Node3D
         StoryFlags.Set(FlagEnding + Ending);
         var tally = $"\n\nCult leaders down {PriestsDown()}/6   King's Trials {TrialsDone()}/7   Field Grammar {GrammarPct()}%";
         await Card(g, "end." + Ending, tally);
-        if (Ending != "bad") await Card(g, "epilogue");
+        if (Ending != "bad") { await Card(g, "epilogue"); await Scene(g, "ep_afterlight", "Lamp-tender"); await Scene(g, "ep_evening", "Evening"); }
         await Card(g, "credits");
     }
 
@@ -556,6 +581,21 @@ public partial class Campaign : Node3D
     async Task<int> Card(int g, string key, string extra) => await CardText(g, key, extra);
 
     public bool Talking { get; private set; }
+    public int StoryScenesPlayed { get; private set; }
+    public string LastStoryScene { get; private set; } = "";
+    static HashSet<string> _dialogueIds;
+    /// <summary>brin, pell, rook, or none (the nomad path counts as none for the home scenes).</summary>
+    public static string HouseholdKey() => Household() switch { "household.brin" => "brin", "household.pell" => "pell", "household.rook" => "rook", _ => "none" };
+    static string HouseholdParent() => HouseholdKey() switch { "brin" => "Brin Calder", "pell" => "Esen Pell", "rook" => "Rook Vane", _ => "Shelter elder" };
+    /// <summary>Plays a story thread conversation if its file exists (data/dialogue, [DRAFT - Claude]); once per run.</summary>
+    async Task Scene(int g, string id, string speaker)
+    {
+        _dialogueIds ??= new HashSet<string>(Dialogue.Ids());
+        if (!Alive(g) || !_dialogueIds.Contains(id) || StoryFlags.Has("scene." + id)) return;
+        StoryFlags.Set("scene." + id);
+        StoryScenesPlayed++; LastStoryScene = id;
+        await Converse(g, id, speaker);
+    }
     /// <summary>Oriid chose wards for adepts and priests (12/02). Tests that time old fights can switch them off.</summary>
     public static bool WardsInCampaign = true;
 

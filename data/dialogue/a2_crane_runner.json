@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] The crane line bark.
+  "id": "a2_crane_runner",
+  "draft": true,
+  "start": "bark",
+  "nodes": [
+    {
+      "id": "bark",
+      "who": "Vein runner",
+      "line": "The pylons still hold charge. Use theirs if you haven't got your own."
+    }
+  ]
+}

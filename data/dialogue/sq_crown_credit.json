@@ -1,0 +1,63 @@
+{
+  // [DRAFT - Claude] District side quest, Crown Terraces. Opens the quest. Side quests never move the Heart.
+  "id": "sq_crown_credit",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "House steward",
+      "line": "Each House says the others are broke. One of them is right. Find out which, and our House pays.",
+      "options": [
+        {
+          "text": "Solari first.",
+          "goto": "r1",
+          "set": [
+            "sq.crown_credit.on",
+            "sq.crown_credit.solari"
+          ],
+          "standing": {
+            "court": 1
+          }
+        },
+        {
+          "text": "Veyra first.",
+          "goto": "r2",
+          "set": [
+            "sq.crown_credit.on",
+            "sq.crown_credit.veyra"
+          ],
+          "standing": {
+            "court": 1
+          }
+        },
+        {
+          "text": "Thalor first.",
+          "goto": "r3",
+          "set": [
+            "sq.crown_credit.on",
+            "sq.crown_credit.thalor"
+          ],
+          "standing": {
+            "court": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "House steward",
+      "line": "Start in the counting rooms. Be polite. Be quick."
+    },
+    {
+      "id": "r2",
+      "who": "House steward",
+      "line": "Veyra's servants talk. Their masters don't."
+    },
+    {
+      "id": "r3",
+      "who": "House steward",
+      "line": "Thalor keeps two sets of books. Find the second."
+    }
+  ]
+}

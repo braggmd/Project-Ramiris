@@ -1,0 +1,33 @@
+{
+  // [DRAFT - Claude] Named after Lockdown. Shelter elder names the Ice Dungeon.
+  "id": "a1_named_none",
+  "draft": true,
+  "start": "name",
+  "nodes": [
+    {
+      "id": "name",
+      "who": "Shelter elder",
+      "line": "I tried the ice door once, when I was your age. It didn't want me. It might want you.",
+      "next": "known"
+    },
+    {
+      "id": "known",
+      "who": "Shelter elder",
+      "line": "West, past the last farm. You'll know it by the cold.",
+      "options": [
+        {
+          "text": "I'll go.",
+          "goto": "end_ok",
+          "set": [
+            "lab.2.known"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "end_ok",
+      "who": "Shelter elder",
+      "line": "Take a coat."
+    }
+  ]
+}

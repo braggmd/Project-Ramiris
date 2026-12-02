@@ -47,6 +47,9 @@ public partial class CoreLoopTest
                      && StoryFlags.Has(Campaign.FlagEnding + c.Ending) && !P.ChildMode && c.Withdrawals == 1;
         Check(flags, "campaign sets the story flags along the way and grows the kid up in Act 1",
             $"ending={c.Ending} withdrawals={c.Withdrawals} priests down={Campaign.PriestsDown()} trials={Campaign.TrialsDone()} grammar={Campaign.GrammarPct()}% child={P.ChildMode}", "campaign");
+        Check(c.StoryScenesPlayed >= 8 && StoryFlags.Has("scene.a1_awaken") && StoryFlags.Has("scene.a1_choke2_moment") && StoryFlags.Has("scene.a2_choke3_moment") && Dialogue.Ids().Count() >= 60,
+            "campaign plays the story thread's written scenes at their beats in Acts 1 and 2 (time skip, Awakening, after Pyre, the Second Cascade, the Ice Dungeon, the Assault)",
+            $"scenes played={c.StoryScenesPlayed} last={c.LastStoryScene} files={Dialogue.Ids().Count()} household={Campaign.HouseholdKey()}", "campaign");
         var save = SaveSystem.Read(SaveSystem.Checkpoint);
         bool saved = save != null && save.Phase == "campaign" && save.Checkpoint == "end";
         Check(saved, "campaign autosaves at each chapter start so Continue resumes at that chapter",

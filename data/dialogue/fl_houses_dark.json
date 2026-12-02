@@ -1,0 +1,47 @@
+{
+  // [DRAFT - Claude] Houses line, Turn. The dark districts. Major choice row 27.
+  "id": "fl_houses_dark",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "House steward",
+      "line": "The House can keep its own districts lit. The rest go dark. Sign here.",
+      "options": [
+        {
+          "text": "Spend the House's credit on the poor districts instead.",
+          "goto": "r1",
+          "set": [
+            "fl_houses.spent_on_poor"
+          ],
+          "heart": "good",
+          "major_choice": 27
+        },
+        {
+          "text": "Sign.",
+          "goto": "r2",
+          "set": [
+            "fl_houses.kept_own"
+          ],
+          "standing": {
+            "court": 2
+          },
+          "adult": true,
+          "heart": "evil",
+          "major_choice": 27
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "who": "House steward",
+      "line": "The seal's gone from your hand by morning. The lower lattice stays lit a day longer."
+    },
+    {
+      "id": "r2",
+      "who": "House steward",
+      "line": "The Terraces blaze all night. Below them, nothing."
+    }
+  ]
+}

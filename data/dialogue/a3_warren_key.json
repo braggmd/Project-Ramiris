@@ -1,0 +1,27 @@
+{
+  // [DRAFT - Claude] Open Cells and the Warren Key. The vaults open.
+  "id": "a3_warren_key",
+  "draft": true,
+  "start": "key",
+  "nodes": [
+    {
+      "id": "key",
+      "who": "{speaker}",
+      "line": "Every key opens two doors. One of them you'll wish you hadn't.",
+      "options": [
+        {
+          "text": "Take the key.",
+          "goto": "took",
+          "set": [
+            "warren.key"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "took",
+      "who": "{speaker}",
+      "line": "It's warm, and heavier than it looks."
+    }
+  ]
+}

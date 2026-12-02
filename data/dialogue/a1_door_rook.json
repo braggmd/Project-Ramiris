@@ -1,0 +1,51 @@
+{
+  // [DRAFT - Claude] Lockdown Day 1. Rook Vane's door. Taste, commit, or walk on.
+  "id": "a1_door_rook",
+  "draft": true,
+  "start": "open",
+  "nodes": [
+    {
+      "id": "open",
+      "who": "Rook Vane",
+      "line": "That chip in your pocket has no number. Good. Neither do I.",
+      "options": [
+        {
+          "text": "Spend a day with you first.",
+          "goto": "taste",
+          "set": [
+            "household.tasted_rook"
+          ]
+        },
+        {
+          "text": "I'll stay. If you'll have me.",
+          "goto": "commit",
+          "set": [
+            "household.rook"
+          ],
+          "standing": {
+            "undercroft": 2
+          }
+        },
+        {
+          "text": "Not this door.",
+          "goto": "walk"
+        }
+      ]
+    },
+    {
+      "id": "taste",
+      "who": "Rook Vane",
+      "line": "A day, then. You'll see what it costs. What it gets you is the stall that hid you, and a door below it."
+    },
+    {
+      "id": "commit",
+      "who": "Rook Vane",
+      "line": "Then you're ours. Boots by the door."
+    },
+    {
+      "id": "walk",
+      "who": "Rook Vane",
+      "line": "Shelter's open till curfew. Don't be the last in line."
+    }
+  ]
+}

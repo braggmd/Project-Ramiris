@@ -1,0 +1,24 @@
+{
+  // [DRAFT - Claude] Choke 4, before the door. Katrina.
+  "id": "a4_door_katrina",
+  "draft": true,
+  "start": "warn",
+  "nodes": [
+    {
+      "id": "warn",
+      "who": "Katrina",
+      "line": "If he's still in there, he'll know your face.",
+      "options": [
+        {
+          "text": "Then I'll make sure he sees it.",
+          "goto": "go"
+        }
+      ]
+    },
+    {
+      "id": "go",
+      "who": "Katrina",
+      "line": "She straightens your collar like a clerk fixing a page."
+    }
+  ]
+}
