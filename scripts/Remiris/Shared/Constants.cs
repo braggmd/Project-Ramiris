@@ -781,6 +781,7 @@ public static class Constants
     public const float HumanLeanRun = 0.06f;            // PROTOTYPE [GUESS] rad forward lean at run.
     public const float HumanLeanSprint = 0.22f;         // PROTOTYPE [GUESS] rad extra forward lean at full sprint.
     public const float HumanCrouchDrop = 0.36f;         // PROTOTYPE [GUESS] m the hips drop in a crouch (pose, not a squash).
+    public static readonly bool HumanNpcModels = true;   // PROTOTYPE. Festival NPCs, the attack crowd, guards and scripted cultists use the human rig too.
     public const float HumanChildHeadScale = 1.2f;      // PROTOTYPE [GUESS]. The kid's head reads bigger than a scaled adult's.
 
     public const float HelpPanelWidthFrac = 0.4f;       // PROTOTYPE [GUESS]. Controls cheat-sheet width (was 0.56 with no backing; it ran across the player).

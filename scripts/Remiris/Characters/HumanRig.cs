@@ -78,8 +78,52 @@ public partial class HumanRig : Node3D
 
     public static StandardMaterial3D Mat(Color c, float rough = 0.85f) => new() { AlbedoColor = c, Roughness = rough };
 
-    void Build()
+    /// <summary>Colours for a rig. Null fields take the player's placeholder palette.</summary>
+    public sealed class Look
     {
+        public Color? Shirt, Pants, Skin, Hair, Boots, Skirt;
+        public bool HairCap = true;
+    }
+
+    // ---- NPC mode: no PlayerController. Speed comes from how far the rig moved; poses are set by the owner. ----
+    public bool IsNpc => _p == null;
+    /// <summary>NPC: lying limp (fallen). The owner tilts the figure; the rig only goes slack.</summary>
+    public bool NpcFallen;
+    /// <summary>NPC: on the stones but alive (the downed cult runner). Crawls when the owner moves it.</summary>
+    public bool NpcDowned;
+    /// <summary>NPC: 0..1 through a weapon swing (guards, scripted cultists). 0 = no swing.</summary>
+    public float NpcSwing;
+    /// <summary>NPC: arms up and braced (a scared civilian running).</summary>
+    public bool NpcPanic;
+    /// <summary>NPC: guard stance between swings (arms up, front foot forward).</summary>
+    public bool Guarding;
+    public float NpcWalkRef = 1.4f;
+    Vector3 _lastPos;
+    bool _hasLast;
+    float _npcSpeed;
+
+    /// <summary>A human figure for an NPC under <paramref name="parent"/>, scaled to <paramref name="height"/> metres.</summary>
+    public static HumanRig MakeNpc(Node3D parent, float height, Look look)
+    {
+        var rig = new HumanRig { Name = "Human" };
+        parent.AddChild(rig);
+        rig.Scale = Vector3.One * (height / 1.83f);
+        rig.Build(look);
+        return rig;
+    }
+
+    /// <summary>Move a hat or prop onto a rig joint, keeping where it sits at rest.</summary>
+    public void Adopt(Node3D piece, Node3D joint)
+    {
+        var g = piece.GlobalTransform;
+        piece.GetParent()?.RemoveChild(piece);
+        joint.AddChild(piece);
+        piece.GlobalTransform = g;
+    }
+
+    void Build(Look look = null)
+    {
+        if (_visual == null) { BuildParts(look ?? new Look(), null); return; }
         _body = _visual.GetNodeOrNull<MeshInstance3D>("Body");
         _visor = _visual.GetNodeOrNull<MeshInstance3D>("Visor");
         if (_body != null)
@@ -89,13 +133,19 @@ public partial class HumanRig : Node3D
         }
         if (_visor != null) { _visor.Layers = 0; _visor.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; }
 
-        var skin = Mat(new Color(0.86f, 0.68f, 0.54f));      // [GUESS] placeholder palette
-        var pants = Mat(new Color(0.25f, 0.24f, 0.30f));
-        var boots = Mat(new Color(0.22f, 0.15f, 0.10f));
-        var hair = Mat(new Color(0.26f, 0.17f, 0.10f), 0.95f);
+        var shirtMat = (_body?.GetActiveMaterial(0) as Material) ?? Mat(new Color(0.145f, 0.69f, 0.57f));
+        _shirtFrom = shirtMat;
+        BuildParts(new Look(), shirtMat);
+    }
+
+    void BuildParts(Look look, Material shirtOverride)
+    {
+        var skin = Mat(look.Skin ?? new Color(0.86f, 0.68f, 0.54f));      // [GUESS] placeholder palette
+        var pants = Mat(look.Pants ?? new Color(0.25f, 0.24f, 0.30f));
+        var boots = Mat(look.Boots ?? new Color(0.22f, 0.15f, 0.10f));
+        var hair = Mat(look.Hair ?? new Color(0.26f, 0.17f, 0.10f), 0.95f);
         var dark = Mat(new Color(0.08f, 0.07f, 0.07f), 0.4f);
-        var shirt = (_body?.GetActiveMaterial(0) as Material) ?? Mat(new Color(0.145f, 0.69f, 0.57f));
-        _shirtFrom = shirt;
+        var shirt = shirtOverride ?? Mat(look.Shirt ?? new Color(0.145f, 0.69f, 0.57f));
 
         Hips = Joint3(this, "Hips", new Vector3(0, HipY, 0));
         Part(Hips, new BoxMesh { Size = new Vector3(0.32f, 0.16f, 0.2f) }, pants, new Vector3(0, -0.02f, 0));
@@ -110,8 +160,11 @@ public partial class HumanRig : Node3D
         Part(neck, new CylinderMesh { TopRadius = 0.05f, BottomRadius = 0.06f, Height = NeckLen + 0.04f }, skin, new Vector3(0, NeckLen * 0.5f, 0));
         Head = Joint3(neck, "Head", new Vector3(0, NeckLen, 0));
         Part(Head, new SphereMesh { Radius = HeadR, Height = HeadR * 2.15f }, skin, new Vector3(0, HeadR, 0), new Vector3(0.92f, 1f, 1f));
-        Part(Head, new SphereMesh { Radius = HeadR * 1.08f, Height = HeadR * 2.16f }, hair, new Vector3(0, HeadR * 1.28f, HeadR * 0.12f), new Vector3(0.95f, 0.85f, 1f));   // hair cap: top and back, face clear
-        Part(Head, new BoxMesh { Size = new Vector3(0.2f, 0.12f, 0.06f) }, hair, new Vector3(0, HeadR * 0.95f, HeadR * 0.78f));   // back of the hair
+        if (look.HairCap)
+        {
+            Part(Head, new SphereMesh { Radius = HeadR * 1.08f, Height = HeadR * 2.16f }, hair, new Vector3(0, HeadR * 1.28f, HeadR * 0.12f), new Vector3(0.95f, 0.85f, 1f));   // hair cap: top and back, face clear
+            Part(Head, new BoxMesh { Size = new Vector3(0.2f, 0.12f, 0.06f) }, hair, new Vector3(0, HeadR * 0.95f, HeadR * 0.78f));   // back of the hair
+        }
         Part(Head, new SphereMesh { Radius = 0.016f, Height = 0.032f }, dark, new Vector3(-0.04f, HeadR * 1.08f, -HeadR * 0.9f));
         Part(Head, new SphereMesh { Radius = 0.016f, Height = 0.032f }, dark, new Vector3(0.04f, HeadR * 1.08f, -HeadR * 0.9f));
         Part(Head, new BoxMesh { Size = new Vector3(0.025f, 0.04f, 0.03f) }, skin, new Vector3(0, HeadR * 0.9f, -HeadR * 0.98f));
@@ -120,6 +173,8 @@ public partial class HumanRig : Node3D
         (ShoulderR, ElbowR, HandR) = Arm(1, shirt, skin);
         (ThighL, KneeL) = Leg(-1, pants, boots);
         (ThighR, KneeR) = Leg(1, pants, boots);
+        if (look.Skirt is Color sk)
+            Part(Hips, new CylinderMesh { TopRadius = 0.17f, BottomRadius = 0.33f, Height = 0.62f }, Mat(sk), new Vector3(0, -0.28f, 0));
         Apply(1f);
     }
 
@@ -163,8 +218,16 @@ public partial class HumanRig : Node3D
 
     public override void _Process(double delta)
     {
-        if (_p == null || !IsInstanceValid(_p)) return;
         float d = Mathf.Min((float)delta, 0.05f);
+        if (_p == null)
+        {
+            if (d <= 0f) return;
+            _t += d;
+            NpcAnimate(d);
+            Apply(1f - Mathf.Exp(-Constants.HumanPoseBlend * d));
+            return;
+        }
+        if (!IsInstanceValid(_p)) return;
         _t += d;
         SyncShirt();
         Animate(d);
@@ -326,6 +389,81 @@ public partial class HumanRig : Node3D
             var dp = _body.Position - _bodyHomePos;
             _rootPosT += new Vector3(dp.X, 0f, 0f);
             Set(Joint.SpineX, _target[Joint.SpineX] + dr.X * 0.8f);
+        }
+    }
+
+    void NpcAnimate(float d)
+    {
+        Array.Clear(_target, 0, _target.Length);
+        _rootRotT = Vector3.Zero; _rootPosT = Vector3.Zero;
+        var at = GlobalPosition;
+        var moved = _hasLast ? new Vector3(at.X - _lastPos.X, 0f, at.Z - _lastPos.Z) : Vector3.Zero;
+        _lastPos = at; _hasLast = true;
+        float k = Scale.X > 0.01f ? Scale.X : 1f;
+        float raw = moved.Length() / d / k;   // rig metres per second
+        if (raw > 20f) raw = 0f;              // a teleport, not a step
+        _npcSpeed = Mathf.Lerp(_npcSpeed, raw, 1f - Mathf.Exp(-10f * d));
+        float hs = _npcSpeed;
+        if (NpcFallen)
+        {
+            Pose = "fallen";
+            Set(Joint.ShLZ, -1.1f); Set(Joint.ShRZ, 0.9f); Set(Joint.ElL, 0.3f); Set(Joint.ElR, 0.5f);
+            Set(Joint.ThLZ, -0.12f); Set(Joint.ThRZ, 0.2f); Set(Joint.KnR, -0.4f); Set(Joint.HeadY, 0.5f);
+            return;
+        }
+        if (NpcDowned)
+        {
+            Pose = hs > 0.05f ? "crawl" : "downed";
+            float cr = hs > 0.05f ? Mathf.Sin(_t * 5f) : 0f;
+            Set(Joint.ShLX, 2.4f + cr * 0.4f); Set(Joint.ShRX, 2.0f - cr * 0.4f); Set(Joint.ElL, 1.0f); Set(Joint.ElR, 1.2f);
+            Set(Joint.ThLX, 0.25f - cr * 0.3f); Set(Joint.ThRX, 0.5f + cr * 0.3f); Set(Joint.KnL, -0.6f); Set(Joint.KnR, -1.0f);
+            Set(Joint.HeadX, -0.6f);
+            return;
+        }
+        float runN = Mathf.Clamp(hs / NpcWalkRef, 0f, 2.2f);
+        float walkN = Mathf.Min(runN, 1f), sprintN = Mathf.Clamp(runN - 1f, 0f, 1f);
+        float stride = Mathf.Lerp(Constants.HumanStrideWalk * 0.8f, Constants.HumanStrideSprint, sprintN);
+        GaitPhase = Mathf.PosMod(GaitPhase + hs * d / stride * Mathf.Pi, Mathf.Tau);
+        float s = Mathf.Sin(GaitPhase), c = Mathf.Cos(GaitPhase);
+        float amp = Mathf.Lerp(Constants.HumanSwingWalk * 0.8f, Constants.HumanSwingSprint, sprintN) * walkN;
+        Pose = hs < 0.1f ? "idle" : sprintN > 0.3f ? "run" : "walk";
+        Set(Joint.ThLX, s * amp); Set(Joint.ThRX, -s * amp);
+        Set(Joint.KnL, -(0.06f + Mathf.Max(0f, c) * amp * 1.5f)); Set(Joint.KnR, -(0.06f + Mathf.Max(0f, -c) * amp * 1.5f));
+        Set(Joint.ShLX, -s * amp * 0.8f); Set(Joint.ShRX, s * amp * 0.8f);
+        Set(Joint.ElL, 0.2f + 0.9f * sprintN); Set(Joint.ElR, 0.2f + 0.9f * sprintN);
+        Set(Joint.ShLZ, -0.08f); Set(Joint.ShRZ, 0.08f);
+        Set(Joint.HipDrop, -Mathf.Abs(c) * 0.03f * walkN);
+        Set(Joint.SpineX, -(Constants.HumanLeanRun * walkN + Constants.HumanLeanSprint * sprintN));
+        Set(Joint.SpineY, -s * 0.1f * walkN);
+        if (hs < 0.1f)
+        {
+            float br = Mathf.Sin(_t * 2.1f + GetInstanceId() % 7);
+            Set(Joint.ChestX, br * 0.02f);
+            Set(Joint.ShLZ, -0.1f); Set(Joint.ShRZ, 0.1f); Set(Joint.ElL, 0.15f); Set(Joint.ElR, 0.15f);
+            Set(Joint.HeadY, Mathf.Sin(_t * 0.3f + GetInstanceId() % 5) * 0.25f);
+        }
+        if (NpcPanic && hs > 0.1f)
+        {
+            Pose = "flee";
+            Set(Joint.ShLX, 2.3f + s * 0.3f); Set(Joint.ShRX, 2.3f - s * 0.3f);
+            Set(Joint.ElL, 1.6f); Set(Joint.ElR, 1.6f);
+            Set(Joint.ShLZ, 0.3f); Set(Joint.ShRZ, -0.3f);
+            Set(Joint.HeadX, 0.3f);
+        }
+        if (NpcSwing > 0f)
+        {
+            Pose = "swing";
+            float f = Mathf.Clamp(NpcSwing, 0f, 1f);
+            float raise = f < 0.45f ? Mathf.Lerp(0.4f, 2.6f, Ease(f / 0.45f)) : Mathf.Lerp(2.6f, -0.1f, Ease((f - 0.45f) / 0.55f));
+            Set(Joint.ShRX, raise); Set(Joint.ShRZ, 0.3f); Set(Joint.ElR, f < 0.45f ? 0.9f : 0.15f);
+            Set(Joint.SpineY, f < 0.45f ? 0.4f : -0.4f);
+            Set(Joint.ShLX, 0.6f); Set(Joint.ElL, 1.1f);
+        }
+        else if (Guarding)
+        {
+            Pose = "guard";
+            Set(Joint.ShRX, 1.1f); Set(Joint.ElR, 0.9f); Set(Joint.ShLX, 0.9f); Set(Joint.ElL, 1.3f);
+            Set(Joint.ThLX, _target[Joint.ThLX] + 0.25f); Set(Joint.KnL, _target[Joint.KnL] - 0.3f); Set(Joint.ThRX, _target[Joint.ThRX] - 0.15f);
         }
     }
 

@@ -38,21 +38,43 @@ public partial class FestivalNpc : Node3D
         float h = Look.Height, s = h / 1.75f;
         _body = new Node3D { Name = "Fig" };
         AddChild(_body);
+        int firstPiece = 0;
+        if (Remiris.Shared.Constants.HumanNpcModels)
+        {
+            Rig = Remiris.Characters.HumanRig.MakeNpc(_body, h, new Remiris.Characters.HumanRig.Look
+            {
+                Shirt = new Color(Look.Body),
+                Pants = new Color(Look.Legs),
+                Skin = new Color(Look.Skin),
+                Skirt = Look.Skirt ? new Color(Look.Legs) : null,
+                HairCap = string.IsNullOrEmpty(Look.HatKind) || Look.HatKind == "none",
+                Hair = HairFor(Look.Id),
+            });
+            Rig.NpcWalkRef = FestivalTuning.WalkSpeed / (h / 1.83f);
+            firstPiece = _body.GetChildCount();
+            // apron / tunic stripe on the chest
+            _body.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.22f * s, 0.3f * s, 0.04f) }, MaterialOverride = Mat(Look.Accent), Position = new Vector3(0, 1.12f * s, -0.15f * s) });
+        }
         // legs / skirt
-        if (Look.Skirt)
+        if (Rig != null) { }
+        else if (Look.Skirt)
             _body.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.17f * s, BottomRadius = 0.36f * s, Height = 0.95f * s }, MaterialOverride = Mat(Look.Legs), Position = new Vector3(0, 0.48f * s, 0) });
         else
             for (int k = -1; k <= 1; k += 2)
                 _body.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.08f * s, BottomRadius = 0.07f * s, Height = 0.86f * s }, MaterialOverride = Mat(Look.Legs), Position = new Vector3(0.1f * k * s, 0.43f * s, 0) });
-        // torso + accent (apron / tunic stripe / scarf)
-        _body.AddChild(new MeshInstance3D { Mesh = new CapsuleMesh { Radius = 0.2f * s, Height = 0.72f * s }, MaterialOverride = Mat(Look.Body), Position = new Vector3(0, 1.18f * s, 0) });
-        _body.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.24f * s, 0.34f * s, 0.05f) }, MaterialOverride = Mat(Look.Accent), Position = new Vector3(0, 1.12f * s, -0.19f * s) });
-        // arms
-        for (int k = -1; k <= 1; k += 2)
-            _body.AddChild(new MeshInstance3D { Mesh = new CapsuleMesh { Radius = 0.06f * s, Height = 0.6f * s }, MaterialOverride = Mat(Look.Body), Position = new Vector3(0.26f * k * s, 1.17f * s, 0) });
-        // head
-        _body.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.12f * s, Height = 0.25f * s }, MaterialOverride = Mat(Look.Skin, 0.7f), Position = new Vector3(0, 1.62f * s, 0) });
-        float top = 1.72f * s;
+        if (Rig == null)
+        {
+            // torso + accent (apron / tunic stripe / scarf)
+            _body.AddChild(new MeshInstance3D { Mesh = new CapsuleMesh { Radius = 0.2f * s, Height = 0.72f * s }, MaterialOverride = Mat(Look.Body), Position = new Vector3(0, 1.18f * s, 0) });
+            _body.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.24f * s, 0.34f * s, 0.05f) }, MaterialOverride = Mat(Look.Accent), Position = new Vector3(0, 1.12f * s, -0.19f * s) });
+            // arms
+            for (int k = -1; k <= 1; k += 2)
+                _body.AddChild(new MeshInstance3D { Mesh = new CapsuleMesh { Radius = 0.06f * s, Height = 0.6f * s }, MaterialOverride = Mat(Look.Body), Position = new Vector3(0.26f * k * s, 1.17f * s, 0) });
+            // head
+            _body.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.12f * s, Height = 0.25f * s }, MaterialOverride = Mat(Look.Skin, 0.7f), Position = new Vector3(0, 1.62f * s, 0) });
+        }
+        int hatsFrom = _body.GetChildCount();
+        float top = (Rig != null ? 1.76f : 1.72f) * s;
         switch (Look.HatKind)
         {
             case "bowler":
@@ -75,6 +97,7 @@ public partial class FestivalNpc : Node3D
                 _body.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.13f * s, Height = 0.18f * s, IsHemisphere = true }, MaterialOverride = Mat(Look.Hat), Position = new Vector3(0, top - 0.06f, 0) });
                 break;
         }
+        int hatsTo = _body.GetChildCount();
         // one prop for the silhouette
         Node3D prop = Look.Prop switch
         {
@@ -89,6 +112,22 @@ public partial class FestivalNpc : Node3D
             _ => null,
         };
         if (prop != null) _body.AddChild(prop);
+        if (Rig != null)
+        {
+            // hats ride the head, the chest stripe rides the chest, hand-held props ride a hand; poles and chimes stay put
+            var pieces = new List<(Node3D n, int idx)>();
+            foreach (var c in _body.GetChildren()) if (c is Node3D n && n != Rig) pieces.Add((n, n.GetIndex()));
+            foreach (var (n, idx) in pieces)
+            {
+                if (idx >= hatsFrom && idx < hatsTo) Rig.Adopt(n, Rig.Head);
+                else if (idx >= firstPiece && idx < hatsFrom) Rig.Adopt(n, Rig.Chest);
+            }
+            if (prop != null && Look.Prop is "basket" or "lantern" or "ledger" or "satchel" or "baton")
+            {
+                Rig.Adopt(prop, prop.Position.X < 0f ? Rig.HandL : Rig.HandR);
+                prop.Position = new Vector3(0f, -0.1f, -0.06f);
+            }
+        }
         if (Look.Prop == "chimes")
             for (int i = 0; i < 4; i++)
                 _body.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.015f, BottomRadius = 0.015f, Height = 0.22f + 0.06f * i }, MaterialOverride = Mat("#B8A36A", 0.25f), Position = new Vector3(0.34f * s + 0.07f * (i - 1.5f), 2.1f - 0.05f * i, -0.12f) });
@@ -129,9 +168,20 @@ public partial class FestivalNpc : Node3D
         return true;
     }
 
+    /// <summary>The low-poly human figure (Constants.HumanNpcModels). Null on the old primitive figure.</summary>
+    public Remiris.Characters.HumanRig Rig { get; private set; }
+
+    static Color HairFor(string id)
+    {
+        Color[] pal = { new("#2A1C12"), new("#4A3020"), new("#1A1614"), new("#7A5230"), new("#8C8580"), new("#B08850") };   // [GUESS] placeholder hair palette
+        int h = 0; foreach (var ch in id) h = h * 31 + ch;
+        return pal[Mathf.Abs(h) % pal.Length];
+    }
+
     public void Fall()
     {
         Fallen = true; Hush();
+        if (Rig != null) Rig.NpcFallen = true;
         if (_body != null) _body.Rotation = new Vector3(Mathf.Pi * 0.48f, 0, 0);
     }
 
@@ -139,6 +189,7 @@ public partial class FestivalNpc : Node3D
     public void Down()
     {
         Downed = true;
+        if (Rig != null) Rig.NpcDowned = true;
         if (_body != null) _body.Rotation = new Vector3(-Mathf.Pi * 0.48f, 0, 0);
     }
 
@@ -154,7 +205,7 @@ public partial class FestivalNpc : Node3D
         GlobalPosition += step;
         Rotation = new Vector3(0, Mathf.Atan2(-to.X, -to.Z), 0);
         _bob += d * Speed * 5f;
-        if (_body != null) _body.Position = new Vector3(0, Mathf.Abs(Mathf.Sin(_bob)) * 0.03f, 0);
+        if (_body != null && Rig == null) _body.Position = new Vector3(0, Mathf.Abs(Mathf.Sin(_bob)) * 0.03f, 0);
     }
 
     /// <summary>Run straight at a point (attack crowd); true when there.</summary>
@@ -166,7 +217,8 @@ public partial class FestivalNpc : Node3D
         GlobalPosition += to.Normalized() * Mathf.Min(speed * d, to.Length());
         Rotation = new Vector3(0, Mathf.Atan2(-to.X, -to.Z), 0);
         _bob += d * speed * 4f;
-        if (_body != null) _body.Position = new Vector3(0, Mathf.Abs(Mathf.Sin(_bob)) * 0.06f, 0);
+        if (Rig != null) Rig.NpcPanic = true;
+        if (_body != null && Rig == null) _body.Position = new Vector3(0, Mathf.Abs(Mathf.Sin(_bob)) * 0.06f, 0);
         return false;
     }
 

@@ -72,5 +72,32 @@ public partial class ScreenshotDirector
         await Shot("08_child_walk", quarter, 30);
         Input.ActionRelease(InputActions.MoveForward);
         P.SetChildMode(false);
+
+        // NPC line-up: Festival looks, a King's Guard mid-swing, a scripted cultist and a fallen guard
+        P.Movement.Teleport(Remiris.Debugging.TestRoom.SetupPad, 0f);
+        await Frames(10);
+        var root = new Node3D { Name = "NpcLineup" };
+        _main.AddChild(root);
+        string[] looks = { "stallholder", "father", "mother", "son", "girl", "clerk", "brin", "lamplighter" };
+        var basePos = P.GlobalPosition + new Vector3(-4.2f, 0f, -4f);
+        for (int i = 0; i < looks.Length; i++)
+            Remiris.AI.FestivalNpc.Make(root, looks[i], basePos + new Vector3(i * 1.2f, 0f, 0f), 0f).Rotation = Vector3.Zero;
+        var g = Remiris.AI.AttackGuard.Make(root, basePos + new Vector3(1.5f, 0f, -2.2f), "ShotGuard");
+        var cu = Remiris.AI.ScriptedCultist.Make(root, basePos + new Vector3(3.0f, 0f, -2.6f), "ShotCultist", 50f);
+        var walker = Remiris.AI.FestivalNpc.Make(root, "sweets", basePos + new Vector3(6.5f, 0f, -2.5f), 0f);
+        walker.Loop.Add(walker.GlobalPosition); walker.Loop.Add(walker.GlobalPosition + new Vector3(0, 0, -8f));
+        P.Visible = false;
+        cam.GlobalPosition = basePos + new Vector3(4.2f, 1.6f, 4.2f);
+        cam.LookAt(basePos + new Vector3(4.2f, 0.9f, -1f), Vector3.Up);
+        for (int i = 0; i < 40; i++)
+        {
+            float d = 1f / 60f;
+            g.Foe = cu; g.Tick(d); cu.Tick(d, g.GlobalPosition); walker.Tick(d);
+            if (i == 22) g.Swing();
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+        RenderingServer.ForceDraw();
+        GetViewport().GetTexture().GetImage().SavePng($"{dir}/09_npcs.png");
+        GD.Print($"[human-shot] 09_npcs guard={g.Rig?.Pose} walker={walker.Rig?.Pose}");
     }
 }
