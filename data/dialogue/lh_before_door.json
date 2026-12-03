@@ -1,0 +1,23 @@
+{
+  // [DRAFT - Claude] Before the door (sc_5_02): the city at dusk, the false moon close.
+  "id": "lh_before_door",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lamp-tender",
+      "line": "The second moon's never been this close. It's gold at the edges tonight.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Lamp-tender",
+      "line": "Whatever you're going up there to do, do it before the lamps run out."
+    }
+  ],
+  "need": [
+    "ws.act>=5",
+    "!moon.entered"
+  ]
+}

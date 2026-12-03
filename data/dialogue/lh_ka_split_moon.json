@@ -1,0 +1,23 @@
+{
+  // [DRAFT - Claude] The first night under the split moon.
+  "id": "lh_ka_split_moon",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Kaelin Windreed",
+      "line": "Every story I know says the moon is whole.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Kaelin Windreed",
+      "line": "I'd like one story to be true. Just one."
+    }
+  ],
+  "need": [
+    "comp.kaelin.state=party",
+    "quest.main_sc_4_06.done"
+  ]
+}

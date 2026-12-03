@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "source": "Economy_and_crafting_numbers_v1_OPTION.md",
+  "payByAct": {
+    "small": [
+      15,
+      25,
+      35,
+      45,
+      45
+    ],
+    "medium": [
+      40,
+      70,
+      100,
+      130,
+      130
+    ],
+    "large": [
+      120,
+      180,
+      250,
+      300,
+      300
+    ],
+    "story": [
+      50,
+      100,
+      200,
+      300,
+      300
+    ]
+  },
+  "salvagePerCultFight": [
+    [
+      5,
+      10
+    ],
+    [
+      10,
+      20
+    ],
+    [
+      20,
+      35
+    ],
+    [
+      30,
+      50
+    ],
+    [
+      30,
+      50
+    ]
+  ],
+  "expectedTotalByAct": [
+    400,
+    1100,
+    2600,
+    3500,
+    900
+  ],
+  "powerUseBonus": 0.25,
+  "resetEachDay": true,
+  "perDistrictPerDay": [
+    2,
+    4
+  ],
+  "balance": "balance pass v1 (systems 12/03, tools/balance_sim.py; doc Balance_pass_v1): Acts 1-5; Act 3 and 4 trimmed so spare money lands near the economy targets, Act 5 paid explicitly"
+}

@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Passing a Whisper Shard on the road.
+  "id": "lh_ka_shard_road",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Kaelin Windreed",
+      "line": "That one's a woman singing to a baby. She's been singing for nine hundred years.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Kaelin Windreed",
+      "line": "Leave it. She hasn't finished."
+    }
+  ],
+  "need": [
+    "comp.kaelin.state=party"
+  ]
+}

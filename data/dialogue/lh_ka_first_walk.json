@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] First walk out with Kaelin after a3_kaelin_meet.
+  "id": "lh_ka_first_walk",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Kaelin Windreed",
+      "line": "It's loud out here. Not to you. The Shards hum all the way to the horizon.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Kaelin Windreed",
+      "line": "I'll get used to it. I always say that."
+    }
+  ],
+  "need": [
+    "comp.kaelin.state=party"
+  ]
+}

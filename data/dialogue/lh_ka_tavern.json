@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Leaving a tavern with Kaelin.
+  "id": "lh_ka_tavern",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Kaelin Windreed",
+      "line": "Everyone in there was telling the same story wrong.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Kaelin Windreed",
+      "line": "I didn't correct them. I wanted to."
+    }
+  ],
+  "need": [
+    "comp.kaelin.state=party"
+  ]
+}

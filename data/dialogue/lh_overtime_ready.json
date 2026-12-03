@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Before Overtime (sc_4_07): a Veinworks mechanic with the hover bike.
+  "id": "lh_overtime_ready",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Veinworks mechanic",
+      "line": "She's fuelled. She's ugly. She'll outrun anything with legs.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Veinworks mechanic",
+      "line": "Bring her back. Bring yourself back first."
+    }
+  ],
+  "need": [
+    "overtime"
+  ]
+}

@@ -22,7 +22,7 @@ public partial class CoreLoopTest
         var problems = DevTools.ValidateData();
         Check(problems.Count == 0 && Cutscene.Ids().Contains("festival_speech"),
             "devtools every shipped cutscene and story file passes the data check",
-            $"problems={problems.Count} first={(problems.Count > 0 ? problems[0] : "none")} cutscenes={string.Join(",", Cutscene.Ids())}", "devtools");
+            $"problems={problems.Count} first={string.Join(" | ", problems.Take(8))} cutscenes={string.Join(",", Cutscene.Ids())}", "devtools");
         var bad = new List<string>();
         Cutscene.Parse("x", "{ \"id\": \"y\", \"anchor\": \"moon\", \"actors\": [ { \"id\": \"a\", \"kind\": \"dragon\" }, { \"id\": \"a\" } ], \"shots\": [ { \"seconds\": 99, \"look_actor\": \"nobody\", \"sound\": \"no_such_sound\", \"line\": \"A combo!\" } ] }", bad);
         var broken = new List<string>();

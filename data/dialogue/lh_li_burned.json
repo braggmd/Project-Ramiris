@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] At a burned settlement with Lirael.
+  "id": "lh_li_burned",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lirael Mossvein",
+      "line": "Ash is good soil. That's no comfort to anyone.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Lirael Mossvein",
+      "line": "Give it ten years. I'll come back and plant something."
+    }
+  ],
+  "need": [
+    "comp.lirael.state=party"
+  ]
+}

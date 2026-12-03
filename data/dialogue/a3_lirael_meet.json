@@ -14,7 +14,8 @@
           "goto": "join",
           "set": [
             "companion.lirael.met",
-            "companion.lirael.recruited"
+            "companion.lirael.recruited",
+            "comp.lirael.state=party"
           ]
         },
         {

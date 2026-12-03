@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] At a sludge site with Lirael.
+  "id": "lh_li_sludge",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lirael Mossvein",
+      "line": "This was done on purpose. Nothing grows like that by accident.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Lirael Mossvein",
+      "line": "Somebody owes this water an apology."
+    }
+  ],
+  "need": [
+    "comp.lirael.state=party"
+  ]
+}

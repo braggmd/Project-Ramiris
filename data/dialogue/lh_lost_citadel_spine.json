@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Act 4. A refugee from Citadel Spine after it is lost (Q37), at the nearest relief hall.
+  "id": "lh_lost_citadel_spine",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Spine Guard",
+      "line": "The Spine's lost. We fell back to the gate.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Spine Guard",
+      "line": "The sergeant says we'll take it back. The sergeant says a lot."
+    }
+  ],
+  "need": [
+    "ws.district.citadel_spine.state=lost"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] After the accounts (sc_5_03): a stranger in the street.
+  "id": "lh_after_accounts",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Stranger",
+      "line": "You're the one. I don't know what you are, but you're the one.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Stranger",
+      "line": "Good luck. I don't think luck's the word. Good luck."
+    }
+  ],
+  "need": [
+    "quest.main_sc_5_03.done"
+  ]
+}

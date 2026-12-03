@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Walking through a tense district with Lirael.
+  "id": "lh_li_tense",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lirael Mossvein",
+      "line": "The lamps are flickering. People are pretending not to notice.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Lirael Mossvein",
+      "line": "I hate pretending. Let's go fix something."
+    }
+  ],
+  "need": [
+    "comp.lirael.state=party"
+  ]
+}

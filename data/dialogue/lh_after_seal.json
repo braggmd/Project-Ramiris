@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] The morning after the Seal Break (sc_4_06).
+  "id": "lh_after_seal",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Katrina",
+      "line": "You came home. I wasn't sure you would.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Katrina",
+      "line": "Look at the sky. No, don't. Eat first."
+    }
+  ],
+  "need": [
+    "quest.main_sc_4_06.done"
+  ]
+}

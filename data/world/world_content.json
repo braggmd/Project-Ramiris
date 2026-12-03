@@ -284,7 +284,9 @@
   },
   "frostshatter_peaks": {
    "name": "Frostshatter Peaks",
-   "givers": [],
+   "givers": [
+    "Ice cutters' tally-man (posts for the white pass on the ice range board)"
+   ],
    "sites": [
     "the white pass"
    ],
@@ -1306,6 +1308,167 @@
     "spot": "the Dustveil market"
    },
    "variant": ""
+  },
+  {
+   "id": "wb_city_harbour_wall_act5",
+   "template": "nt_survey",
+   "region": "city",
+   "acts": [
+    5
+   ],
+   "giver": "Inkward Scholar",
+   "title": "Eyes on the harbour wall",
+   "text": "Scholar Oyelaran: The harbour wall cracked the night the gate opened in the sky. Climb down and write what changed. Mind the tide.",
+   "fill": {
+    "site": "the harbour wall"
+   },
+   "variant": ""
+  },
+  {
+   "id": "wb_farms_mill_race_act3",
+   "template": "nt_missing",
+   "region": "east_farms",
+   "acts": [
+    3
+   ],
+   "giver": "Farm reeve",
+   "title": "Missing: Joss Arlen, herd-boy",
+   "text": "Reeve Tamsin Hale: Joss went out to the old mill race after a calf and hasn't come back. Last seen at dusk. There were lights by the race last night, and they weren't ours.",
+   "fill": {
+    "name": "Joss Arlen",
+    "site": "the old mill race",
+    "time": "dusk"
+   },
+   "variant": ""
+  },
+  {
+   "id": "wb_crowns_lenses_act4",
+   "template": "nt_storm_delivery",
+   "region": "verdant_crowns",
+   "acts": [
+    4
+   ],
+   "giver": "Observatory Scholar",
+   "title": "Lenses to the Observatory before the fog",
+   "text": "Scholar Oyelaran: A box of new lenses for the Observatory. The fog is coming in, and after that nobody gets up the road for a day. Carry it like eggs.",
+   "fill": {
+    "place": "the Observatory",
+    "weather": "fog"
+   },
+   "variant": ""
+  },
+  {
+   "id": "wb_ice_caribou_pass_act3",
+   "template": "nt_beast_road",
+   "region": "ice_range",
+   "acts": [
+    3
+   ],
+   "giver": "Ice cutters' tally-man",
+   "title": "Rimeback on the caribou pass",
+   "text": "Tally-man Orsk: Rimeback on the caribou pass at dusk. Two sleds turned back. The hermit's out of flour and too proud to say so.",
+   "fill": {
+    "beast": "Rimeback",
+    "road": "the caribou pass",
+    "time": "dusk"
+   },
+   "variant": ""
+  },
+  {
+   "id": "wb_ice_hermit_down_act4",
+   "template": "nt_escort",
+   "region": "ice_range",
+   "acts": [
+    4
+   ],
+   "giver": "Ice cutters' tally-man",
+   "title": "Walk the hermit down to the cutting pond",
+   "text": "Tally-man Orsk: The hermit's finally coming down off his bridge. He's old and his dogs are older. Get him to the cutting pond before dark.",
+   "fill": {
+    "who": "the hermit",
+    "place": "the cutting pond"
+   },
+   "variant": ""
+  },
+  {
+   "id": "wb_groves_oak_bridge_act4",
+   "template": "nt_survey",
+   "region": "whispering_groves",
+   "acts": [
+    4
+   ],
+   "giver": "Grove Warden",
+   "title": "Eyes on the fallen oak bridge",
+   "text": "Warden Aelis: The fallen oak bridge split in the last Chime Storm. The Matron wants to know if it will hold a cart before somebody finds out the hard way.",
+   "fill": {
+    "site": "the fallen oak bridge"
+   },
+   "variant": ""
+  },
+  {
+   "id": "wb_lake_dam_sludge_act4",
+   "template": "nt_sludge",
+   "region": "twin_mirrors",
+   "acts": [
+    4
+   ],
+   "giver": "Dam keeper",
+   "title": "Sludge under the dam walk",
+   "text": "Dam keeper: Black sludge came up under the dam walk overnight. The otters have gone. If it reaches the intake, the whole east shore drinks it.",
+   "fill": {
+    "site": "the dam walk intake"
+   },
+   "variant": ""
+  },
+  {
+   "id": "wb_azure_brinejaw_act4",
+   "template": "nt_beast_road",
+   "region": "azure_expanse",
+   "acts": [
+    4
+   ],
+   "giver": "Harbour master",
+   "title": "Brinejaw on the wreck line",
+   "text": "Harbour master: Brinejaw are working the wreck line at night, close enough to the boats to take a hand. The War-Currents brought them in. Send them back out.",
+   "fill": {
+    "beast": "Brinejaw",
+    "road": "the wreck line",
+    "time": "night"
+   },
+   "variant": ""
+  },
+  {
+   "id": "wb_peaks_trapper_act3",
+   "template": "nt_missing",
+   "region": "frostshatter_peaks",
+   "acts": [
+    3
+   ],
+   "giver": "Ice cutters' tally-man (posted for the white pass)",
+   "title": "Missing: Daven Marsh, trapper",
+   "text": "Tally-man Orsk: Daven went up the white pass after his tracks again. That was six days ago. Last seen at dawn, whistling.",
+   "fill": {
+    "name": "Daven Marsh",
+    "site": "the white pass",
+    "time": "dawn"
+   },
+   "variant": ""
+  },
+  {
+   "id": "wb_peaks_medicine_act4",
+   "template": "nt_storm_delivery",
+   "region": "frostshatter_peaks",
+   "acts": [
+    4
+   ],
+   "giver": "Ice cutters' tally-man (posted for the white pass)",
+   "title": "Medicine to the top of the white pass",
+   "text": "Tally-man Orsk: A box of medicine for the top of the white pass. A blizzard's coming in, and after that nobody gets through for a day. Leave it on the cairn and come down. Don't wait to be thanked.",
+   "fill": {
+    "place": "the top of the white pass",
+    "weather": "blizzard"
+   },
+   "variant": ""
   }
  ],
  "road": [
@@ -1928,6 +2091,438 @@
      "give": ""
     }
    ]
+  },
+  {
+   "id": "rd_peaks_snowblind",
+   "region": "frostshatter_peaks",
+   "parts": [
+    "day"
+   ],
+   "weather": [
+    "blizzard"
+   ],
+   "acts": [
+    3,
+    4
+   ],
+   "need": "",
+   "who": "Snow-blind trapper",
+   "lines": [
+    "A trapper sits in the lee of a rock with a rag tied over his eyes.",
+    "\"Snow-blind. Two days. I can hear you're not a bear.\""
+   ],
+   "cooldownDays": 7,
+   "choices": [
+    {
+     "label": "Lead him down to the ice cutters.",
+     "result": "A slow half day. He talks the whole way, mostly about tracks.",
+     "deed": {
+      "pair": "kindness",
+      "sign": 1,
+      "size": "S"
+     },
+     "give": ""
+    },
+    {
+     "label": "Leave him food and the way down.",
+     "result": "He thanks the air a little to your left.",
+     "deed": null,
+     "give": ""
+    }
+   ]
+  },
+  {
+   "id": "rd_peaks_small_tracks",
+   "region": "frostshatter_peaks",
+   "parts": [
+    "dusk"
+   ],
+   "weather": [
+    "any"
+   ],
+   "acts": [
+    3
+   ],
+   "need": "!rf.state=open",
+   "who": "Tracks in the snow",
+   "lines": [
+    "Tracks in the snow, too small for deer and too neat for anything else.",
+    "They stop at a sheer face of rock."
+   ],
+   "cooldownDays": 7,
+   "choices": [
+    {
+     "label": "Knock on the rock.",
+     "result": "Nothing. Then, far inside, two knocks back.",
+     "deed": null,
+     "give": ""
+    },
+    {
+     "label": "Follow them back the way they came.",
+     "result": "They lead to a fishing hole, cut clean and still warm.",
+     "deed": null,
+     "give": ""
+    }
+   ]
+  },
+  {
+   "id": "rd_ice_supply_sled",
+   "region": "ice_range",
+   "parts": [
+    "night"
+   ],
+   "weather": [
+    "blizzard"
+   ],
+   "acts": [
+    3,
+    4
+   ],
+   "need": "",
+   "who": "Guard sled driver",
+   "lines": [
+    "A Guard supply sled on its side in the drift, crates of crystal spilled in the snow.",
+    "\"Help me right it. I'll not ask what's in your pockets after.\""
+   ],
+   "cooldownDays": 7,
+   "choices": [
+    {
+     "label": "Right the sled and load every crate.",
+     "result": "An hour in the cold. He counts them twice and grins.",
+     "deed": {
+      "pair": "diligence",
+      "sign": 1,
+      "size": "S"
+     },
+     "give": ""
+    },
+    {
+     "label": "Right it and pocket a crate.",
+     "result": "He doesn't count. Not tonight.",
+     "deed": {
+      "pair": "charity",
+      "sign": -1,
+      "size": "S"
+     },
+     "give": ""
+    },
+    {
+     "label": "Point him to the cutting pond.",
+     "result": "He sets off on foot, swearing at the dogs.",
+     "deed": null,
+     "give": ""
+    }
+   ]
+  },
+  {
+   "id": "rd_lake_black_otter",
+   "region": "twin_mirrors",
+   "parts": [
+    "dawn"
+   ],
+   "weather": [
+    "any"
+   ],
+   "acts": [
+    3,
+    4
+   ],
+   "need": "ws.sludge.any.spread>=1",
+   "who": "An otter",
+   "lines": [
+    "An otter on the jetty, black to the shoulders with sludge, trying to clean itself and making it worse."
+   ],
+   "cooldownDays": 7,
+   "choices": [
+    {
+     "label": "Wash it in clean water.",
+     "result": "It bites you once, then lets you finish.",
+     "deed": {
+      "pair": "kindness",
+      "sign": 1,
+      "size": "S"
+     },
+     "give": ""
+    },
+    {
+     "label": "Leave it be.",
+     "result": "It slides back into the reeds.",
+     "deed": null,
+     "give": ""
+    }
+   ]
+  },
+  {
+   "id": "rd_groves_pilgrims",
+   "region": "whispering_groves",
+   "parts": [
+    "day"
+   ],
+   "weather": [
+    "rain"
+   ],
+   "acts": [
+    3,
+    4
+   ],
+   "need": "",
+   "who": "Pilgrims",
+   "lines": [
+    "Two old women with walking sticks, soaked through, arguing over a map.",
+    "\"They say the Matron heals. They say a lot. Which way is the chime ring?\""
+   ],
+   "cooldownDays": 7,
+   "choices": [
+    {
+     "label": "Walk them there.",
+     "result": "They argue the whole way. They also share their cake.",
+     "deed": {
+      "pair": "kindness",
+      "sign": 1,
+      "size": "S"
+     },
+     "give": ""
+    },
+    {
+     "label": "Point the way.",
+     "result": "They go the other way first, on principle.",
+     "deed": null,
+     "give": ""
+    }
+   ]
+  },
+  {
+   "id": "rd_crowns_quarry_slide",
+   "region": "verdant_crowns",
+   "parts": [
+    "day"
+   ],
+   "weather": [
+    "rain"
+   ],
+   "acts": [
+    3,
+    4
+   ],
+   "need": "",
+   "who": "Quarry crew",
+   "lines": [
+    "The north quarry face has slid. Shouting from under the scree.",
+    "A crewman's legs are pinned under a slab."
+   ],
+   "cooldownDays": 7,
+   "choices": [
+    {
+     "label": "Dig him out.",
+     "result": "Your hands are raw by the end. He walks again by spring.",
+     "deed": {
+      "pair": "diligence",
+      "sign": 1,
+      "size": "S"
+     },
+     "give": ""
+    },
+    {
+     "label": "Run for the crew.",
+     "result": "They get there in time. Just.",
+     "deed": null,
+     "give": ""
+    }
+   ]
+  },
+  {
+   "id": "rd_azure_last_tithe",
+   "region": "azure_expanse",
+   "parts": [
+    "dusk"
+   ],
+   "weather": [
+    "war_currents"
+   ],
+   "acts": [
+    4
+   ],
+   "need": "ws.act>=4",
+   "who": "The Last Tithe",
+   "lines": [
+    "A boat with a sheaf on its sail ties up at the reef gate buoy. Men in grey walk the jetty with sacks.",
+    "\"Bread tithe. For the hungry. You'll want to give.\""
+   ],
+   "cooldownDays": 7,
+   "choices": [
+    {
+     "label": "Stand on the jetty with the divers.",
+     "result": "They count you, then cast off. They'll be back with more.",
+     "deed": {
+      "pair": "kindness",
+      "sign": 1,
+      "size": "S"
+     },
+     "give": ""
+    },
+    {
+     "label": "Pay their tithe for them.",
+     "result": "The divers keep their bread. The sheaf boat takes your coin and smiles.",
+     "deed": {
+      "pair": "charity",
+      "sign": 1,
+      "size": "S"
+     },
+     "give": ""
+    },
+    {
+     "label": "Watch from the dunes.",
+     "result": "Every house gives something. Nobody looks up.",
+     "deed": null,
+     "give": ""
+    }
+   ]
+  },
+  {
+   "id": "rd_reach_burned_well",
+   "region": "endless_reach",
+   "parts": [
+    "day"
+   ],
+   "weather": [
+    "any"
+   ],
+   "acts": [
+    3,
+    4
+   ],
+   "need": "ws.settle.any.state=burned",
+   "who": "Settlement reeve",
+   "lines": [
+    "Where a settlement stood, one woman is drawing water from the only thing left: the well.",
+    "\"We'll build again. Ask me how.\""
+   ],
+   "cooldownDays": 7,
+   "choices": [
+    {
+     "label": "Help her haul.",
+     "result": "The trough is full by noon. She writes your name on a post.",
+     "deed": {
+      "pair": "diligence",
+      "sign": 1,
+      "size": "S"
+     },
+     "give": ""
+    },
+    {
+     "label": "Ask her how.",
+     "result": "She tells you. It takes a long time. She seems glad of it.",
+     "deed": null,
+     "give": ""
+    }
+   ]
+  },
+  {
+   "id": "rd_veil_stuck_lift",
+   "region": "verdant_veil",
+   "parts": [
+    "dusk"
+   ],
+   "weather": [
+    "veil_storm"
+   ],
+   "acts": [
+    3,
+    4
+   ],
+   "need": "",
+   "who": "Verdant Kin child",
+   "lines": [
+    "The canopy lift has stopped halfway up. A Kin child sits in the basket, swinging her legs.",
+    "\"It does this. You can fix it, or you can shout. Shouting takes longer.\""
+   ],
+   "cooldownDays": 7,
+   "choices": [
+    {
+     "label": "Fix the lift.",
+     "result": "It jerks, then climbs. She waves without looking down.",
+     "deed": {
+      "pair": "diligence",
+      "sign": 1,
+      "size": "S"
+     },
+     "give": ""
+    },
+    {
+     "label": "Shout for the Kin.",
+     "result": "Three of them come down the bark like squirrels. It does take longer.",
+     "deed": null,
+     "give": ""
+    }
+   ]
+  },
+  {
+   "id": "rd_city_curfew",
+   "region": "city",
+   "parts": [
+    "night"
+   ],
+   "weather": [
+    "any"
+   ],
+   "acts": [
+    4
+   ],
+   "need": "",
+   "who": "Guard patrol",
+   "lines": [
+    "Two Guards at the corner, lanterns up. The curfew bell rang an hour ago.",
+    "\"Name, or a reason.\""
+   ],
+   "cooldownDays": 7,
+   "choices": [
+    {
+     "label": "Give them your name.",
+     "result": "They know it. They let you by, and watch you all the way.",
+     "deed": null,
+     "give": ""
+    },
+    {
+     "label": "Walk the other way.",
+     "result": "They don't follow. This time.",
+     "deed": null,
+     "give": ""
+    }
+   ]
+  },
+  {
+   "id": "rd_farms_moon_watch",
+   "region": "east_farms",
+   "parts": [
+    "night"
+   ],
+   "weather": [
+    "clear"
+   ],
+   "acts": [
+    4
+   ],
+   "need": "",
+   "who": "Farm families",
+   "lines": [
+    "A whole farm is out in the low field, sitting on blankets, looking up at the split moon.",
+    "Nobody is talking."
+   ],
+   "cooldownDays": 7,
+   "choices": [
+    {
+     "label": "Sit with them.",
+     "result": "After a while a child falls asleep against you.",
+     "deed": null,
+     "give": ""
+    },
+    {
+     "label": "Ride on.",
+     "result": "Behind you, someone starts to sing.",
+     "deed": null,
+     "give": ""
+    }
+   ]
   }
  ],
  "rumours": [
@@ -2221,6 +2816,176 @@
     "If I find out who, I'll sell them."
    ],
    "pointsTo": {},
+   "expiresDays": 3
+  },
+  {
+   "id": "rm_peaks_cairn",
+   "kind": "colour",
+   "priority": 1,
+   "taverns": [
+    "ice_range",
+    "city"
+   ],
+   "need": "ws.act>=3",
+   "lines": [
+    "The ice cutters say somebody leaves fish on the cairn at the top of the white pass. Somebody small.",
+    "Fish. Up there. Explain that."
+   ],
+   "pointsTo": {},
+   "expiresDays": 0
+  },
+  {
+   "id": "rm_vault_key",
+   "kind": "event",
+   "priority": 2,
+   "taverns": [
+    "any"
+   ],
+   "need": "vault.key",
+   "lines": [
+    "The Scholars are fighting over a key nobody's allowed to see.",
+    "Fighting quietly. That's how you know it matters."
+   ],
+   "pointsTo": {},
+   "expiresDays": 4
+  },
+  {
+   "id": "rm_kaelin_songs",
+   "kind": "player",
+   "priority": 2,
+   "taverns": [
+    "any"
+   ],
+   "need": "companion.kaelin.recruited",
+   "lines": [
+    "There's a girl from the Groves playing old songs off a crystal by the fountain.",
+    "Nobody alive taught her those songs. I asked."
+   ],
+   "pointsTo": {},
+   "expiresDays": 3
+  },
+  {
+   "id": "rm_lirael_fountain",
+   "kind": "player",
+   "priority": 2,
+   "taverns": [
+    "any"
+   ],
+   "need": "companion.lirael.recruited",
+   "lines": [
+    "The healer from the Veil looked at our fountain like it owed her money.",
+    "Then she fixed it. Now it tastes of moss."
+   ],
+   "pointsTo": {},
+   "expiresDays": 3
+  },
+  {
+   "id": "rm_priest_chandler",
+   "kind": "event",
+   "priority": 3,
+   "taverns": [
+    "any"
+   ],
+   "need": "campaign.priest.dead.chandler",
+   "lines": [
+    "The Chandler's stalls are boarded up. Her lamps still burn.",
+    "Folk are putting them out anyway. You can't be too careful."
+   ],
+   "pointsTo": {},
+   "expiresDays": 4
+  },
+  {
+   "id": "rm_priest_mender",
+   "kind": "event",
+   "priority": 3,
+   "taverns": [
+    "any"
+   ],
+   "need": "campaign.priest.dead.mender",
+   "lines": [
+    "They found a lab under the digs. The Mender kept people down there.",
+    "They're saying he was gentle about it. I can't decide if that helps."
+   ],
+   "pointsTo": {},
+   "expiresDays": 4
+  },
+  {
+   "id": "rm_priest_shepherd",
+   "kind": "event",
+   "priority": 3,
+   "taverns": [
+    "any"
+   ],
+   "need": "campaign.priest.dead.shepherd",
+   "lines": [
+    "The Beasts stopped coming at the Spine. Somebody killed the man who walked behind them.",
+    "My lad's on the wall. He slept last night."
+   ],
+   "pointsTo": {},
+   "expiresDays": 4
+  },
+  {
+   "id": "rm_priest_reader",
+   "kind": "event",
+   "priority": 3,
+   "taverns": [
+    "any"
+   ],
+   "need": "campaign.priest.dead.reader",
+   "lines": [
+    "The Reader's gone. The Inkward opened shelves that were shut since my grandfather's day.",
+    "Most of the books are dull. That's the funny part."
+   ],
+   "pointsTo": {},
+   "expiresDays": 4
+  },
+  {
+   "id": "rm_wade_seen",
+   "kind": "colour",
+   "priority": 2,
+   "taverns": [
+    "any"
+   ],
+   "need": "wade.rumor",
+   "lines": [
+    "A trader swears he saw a big man in black plate at the Shepherd's camp.",
+    "Never said a word, the trader says. Never needed to."
+   ],
+   "pointsTo": {},
+   "expiresDays": 3
+  },
+  {
+   "id": "rm_plains_halls",
+   "kind": "colour",
+   "priority": 1,
+   "taverns": [
+    "any"
+   ],
+   "need": "ws.act>=4",
+   "lines": [
+    "The plains folk are sleeping in the halls three to a blanket.",
+    "The Guard's stopped counting. Counting doesn't help."
+   ],
+   "pointsTo": {},
+   "expiresDays": 6
+  },
+  {
+   "id": "rm_last_tithe",
+   "kind": "event",
+   "priority": 2,
+   "taverns": [
+    "azure_expanse",
+    "city"
+   ],
+   "need": "ws.act>=4",
+   "lines": [
+    "There's a new crew on the coast taking bread off the Reefborn. Calls it a tithe.",
+    "Calls itself the Last. I'd like to see that."
+   ],
+   "pointsTo": {
+    "kind": "notice",
+    "id": "nt_stragglers"
+   },
    "expiresDays": 3
   }
  ],

@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Act 4. A refugee from Crown Terraces after it is lost (Q37), at the nearest relief hall.
+  "id": "lh_lost_crown_terraces",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Terrace gardener",
+      "line": "The Terraces are lost. Somebody shut the garden gate on the last ones out.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Terrace gardener",
+      "line": "I'd like to know who. I'd like to meet them."
+    }
+  ],
+  "need": [
+    "ws.district.crown_terraces.state=lost"
+  ]
+}

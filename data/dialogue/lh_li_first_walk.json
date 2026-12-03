@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] First walk out with Lirael after a3_lirael_meet.
+  "id": "lh_li_first_walk",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lirael Mossvein",
+      "line": "Your boots are wrong. Your pace is wrong. You'll do.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Lirael Mossvein",
+      "line": "Walk where I walk. The moss bruises."
+    }
+  ],
+  "need": [
+    "comp.lirael.state=party"
+  ]
+}

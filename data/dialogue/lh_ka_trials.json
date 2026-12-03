@@ -1,0 +1,23 @@
+{
+  // [DRAFT - Claude] At the first King's Trial door with Kaelin.
+  "id": "lh_ka_trials",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Kaelin Windreed",
+      "line": "He comes back to the same place, over and over.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Kaelin Windreed",
+      "line": "I know that feeling."
+    }
+  ],
+  "need": [
+    "comp.kaelin.state=party",
+    "key.late"
+  ]
+}

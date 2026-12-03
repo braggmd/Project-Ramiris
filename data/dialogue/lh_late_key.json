@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] After the late key (sc_4_08): the Shrine-keeper.
+  "id": "lh_late_key",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Shrine-keeper",
+      "line": "The old doors are open again. The second rooms are waiting behind them.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Shrine-keeper",
+      "line": "Nobody walks the same room twice. You'll see what I mean."
+    }
+  ],
+  "need": [
+    "key.late"
+  ]
+}

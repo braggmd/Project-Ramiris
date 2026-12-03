@@ -1,0 +1,23 @@
+{
+  // [DRAFT - Claude] At the Verdant Heart in Act 4, if it was healed.
+  "id": "lh_li_wound",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lirael Mossvein",
+      "line": "It's still beating. Through all of this, it's still beating.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Lirael Mossvein",
+      "line": "Thank you. I won't say it twice."
+    }
+  ],
+  "need": [
+    "comp.lirael.state=party",
+    "ws.act>=4"
+  ]
+}

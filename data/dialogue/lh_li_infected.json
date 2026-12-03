@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] First time near the spreading infection (sc_4_04).
+  "id": "lh_li_infected",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lirael Mossvein",
+      "line": "It's growing like rot grows. Fast and stupid.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Lirael Mossvein",
+      "line": "Rot can be cut. Remember that."
+    }
+  ],
+  "need": [
+    "comp.lirael.state=party"
+  ]
+}

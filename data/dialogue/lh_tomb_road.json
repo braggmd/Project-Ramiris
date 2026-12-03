@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] On the road to the First King's tomb (sc_5_01).
+  "id": "lh_tomb_road",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Old pilgrim",
+      "line": "Under the north-west temple? Nobody goes down there. It's a grave.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Old pilgrim",
+      "line": "Well. Graves are for visiting. Go on, then."
+    }
+  ],
+  "need": [
+    "ws.act>=5"
+  ]
+}

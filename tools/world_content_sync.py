@@ -57,7 +57,7 @@ def main():
     src = sys.argv[1]
     out = sys.argv[2] if len(sys.argv) > 2 else "data/world/world_content.json"
     d = json.load(open(src, encoding="utf-8"))
-    reg = lambda r: REGION[r] if r in REGION else (_ for _ in ()).throw(SystemExit(f"unknown region '{r}'"))
+    reg = lambda r: (lambda k: REGION[k] if k in REGION else (_ for _ in ()).throw(SystemExit(f"unknown region {r!r}")))(r.strip().replace(" ", "_"))
     res = {"schemaVersion": 1, "status": "DRAFT", "source": "story Claude/scripts/encounters/world_content_v1.json via tools/world_content_sync.py",
            "about": d.get("about", ""), "storyRules": d.get("rules", {}),
            "rules": {"boardSize": 3, "addAtDawn": 1, "fullPayJobsPerDay": 4, "pastCapPay": 0.5,

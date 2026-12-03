@@ -1,0 +1,23 @@
+{
+  // [DRAFT - Claude] At the first King's Trial door with Lirael.
+  "id": "lh_li_trials",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lirael Mossvein",
+      "line": "Second growth. The same tree, but older.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Lirael Mossvein",
+      "line": "Be careful. Old wood splits."
+    }
+  ],
+  "need": [
+    "comp.lirael.state=party",
+    "key.late"
+  ]
+}

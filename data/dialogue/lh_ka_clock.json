@@ -1,0 +1,23 @@
+{
+  // [DRAFT - Claude] The first night after the Counter starts (sc_4_01).
+  "id": "lh_ka_clock",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Kaelin Windreed",
+      "line": "The Shards have all gone quiet at once.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Kaelin Windreed",
+      "line": "They're listening for something. So am I."
+    }
+  ],
+  "need": [
+    "comp.kaelin.state=party",
+    "clock.on"
+  ]
+}

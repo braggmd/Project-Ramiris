@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Act 4. Any district in the tense state: a parent calling children in.
+  "id": "lh_tense_any",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Mother at a door",
+      "line": "In! In, both of you. The lamps are doing that thing again.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Mother at a door",
+      "line": "No, you can't watch."
+    }
+  ],
+  "need": [
+    "ws.act>=4"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Act 4. A refugee from Dustveil after it is lost (Q37), at the nearest relief hall.
+  "id": "lh_lost_dustveil",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Dustveil stall-keeper",
+      "line": "Dustveil's gone. I carried my whole stall out on my back.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Dustveil stall-keeper",
+      "line": "It's not much of a stall. It was mine."
+    }
+  ],
+  "need": [
+    "ws.district.dustveil.state=lost"
+  ]
+}

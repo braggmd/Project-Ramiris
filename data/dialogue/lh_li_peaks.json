@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] On the white pass with Lirael.
+  "id": "lh_li_peaks",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lirael Mossvein",
+      "line": "Nothing up here wants to be mended. It's restful."
+    }
+  ],
+  "need": [
+    "comp.lirael.state=party"
+  ]
+}

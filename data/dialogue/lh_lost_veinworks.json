@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Act 4. A refugee from Veinworks after it is lost (Q37), at the nearest relief hall.
+  "id": "lh_lost_veinworks",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Veinworks foreman",
+      "line": "The pylons went cold one after another. Then the lights. Then the people.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Veinworks foreman",
+      "line": "I counted them out. I'll count them back in."
+    }
+  ],
+  "need": [
+    "ws.district.veinworks.state=lost"
+  ]
+}

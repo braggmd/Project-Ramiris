@@ -26,13 +26,13 @@ public partial class CoreLoopTest
         bool gateEnds = gateMid && gateLast && gateWalk.Done && guardShots;
         var want = new Dictionary<string, (string who, string line)>
         {
-            ["pro_run_crowd"] = ("Man in the crowd", "Walk, child. They hear running."),
+            ["pro_run_crowd"] = ("Woman in the crowd", "Leave the cart! Leave it!"),
             ["pro_run_east"] = ("King's Guard", "To the Citadel! Everyone west, up the hill to the Citadel stair!"),
-            ["pro_lamp_row_lit"] = ("Guard on a balcony", "You're lit! Get out of the light!"),
-            ["pro_grab_free"] = ("Narration", "The grip breaks. Run."),
-            ["pro_spare_wait"] = ("Cult runner", "Please... I can't get out."),
-            ["pro_spare_lift"] = ("Narration", "The stall groans as it lifts."),
-            ["pro_bell_miss"] = ("Stall keeper", "Three pebbles, none on the bell."),
+            ["pro_lamp_row_lit"] = ("Guard on a balcony", "Into the dark, child! Get off the lit side!"),
+            ["pro_grab_free"] = ("Voice at a window", "Go on! Don't stop now!"),
+            ["pro_spare_wait"] = ("Cult runner", "Please. Before the others come back for the bags."),
+            ["pro_spare_lift"] = ("Cult runner", "Nearly. Nearly."),
+            ["pro_bell_miss"] = ("Stall keeper", "That's three. The bell's very grateful to you. So am I."),
         };
         int loaded = 0;
         foreach (var kv in want)

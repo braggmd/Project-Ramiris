@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] At the First King's tomb with Lirael.
+  "id": "lh_li_tomb",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lirael Mossvein",
+      "line": "A desert, and one man's whole life buried in it.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Lirael Mossvein",
+      "line": "Nothing grows here. I'll mind that later. Go."
+    }
+  ],
+  "need": [
+    "comp.lirael.state=party"
+  ]
+}

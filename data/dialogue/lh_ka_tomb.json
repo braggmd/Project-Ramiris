@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] At the First King's tomb with Kaelin.
+  "id": "lh_ka_tomb",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Kaelin Windreed",
+      "line": "His last memory is in there. I'm afraid of it.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Kaelin Windreed",
+      "line": "Go first. I'll be right behind you."
+    }
+  ],
+  "need": [
+    "comp.kaelin.state=party"
+  ]
+}

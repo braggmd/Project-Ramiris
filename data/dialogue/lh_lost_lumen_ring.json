@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Act 4. A refugee from Lumen Ring after it is lost (Q37), at the nearest relief hall.
+  "id": "lh_lost_lumen_ring",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lamp-tender",
+      "line": "The Ring is dark. Every lamp.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Lamp-tender",
+      "line": "I'll light them again. Ask me when."
+    }
+  ],
+  "need": [
+    "ws.district.lumen_ring.state=lost"
+  ]
+}

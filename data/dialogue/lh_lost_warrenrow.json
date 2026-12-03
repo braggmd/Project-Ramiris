@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Act 4. A refugee from Warrenrow after it is lost (Q37), at the nearest relief hall.
+  "id": "lh_lost_warrenrow",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Warrenrow porter",
+      "line": "The digs are dark. Nobody's sweeping the steps now.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Warrenrow porter",
+      "line": "If you hear knocking down there, knock back. Twice."
+    }
+  ],
+  "need": [
+    "ws.district.warrenrow.state=lost"
+  ]
+}

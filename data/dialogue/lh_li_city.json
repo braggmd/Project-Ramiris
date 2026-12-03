@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] First time in the city with Lirael.
+  "id": "lh_li_city",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lirael Mossvein",
+      "line": "So much stone, and every crack has a weed in it.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Lirael Mossvein",
+      "line": "Good. The weeds are winning."
+    }
+  ],
+  "need": [
+    "comp.lirael.state=party"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] At the Inkward archive with Kaelin.
+  "id": "lh_ka_archive",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Kaelin Windreed",
+      "line": "Paper lies more politely than crystal does.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Kaelin Windreed",
+      "line": "I still want to read all of it."
+    }
+  ],
+  "need": [
+    "comp.kaelin.state=party"
+  ]
+}

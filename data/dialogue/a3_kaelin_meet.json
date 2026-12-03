@@ -14,7 +14,8 @@
           "goto": "join",
           "set": [
             "companion.kaelin.met",
-            "companion.kaelin.recruited"
+            "companion.kaelin.recruited",
+            "comp.kaelin.state=party"
           ]
         },
         {

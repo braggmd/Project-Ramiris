@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] At the hidden Draw door with Kaelin.
+  "id": "lh_ka_draw_door",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Kaelin Windreed",
+      "line": "Something down there is remembering very hard.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Kaelin Windreed",
+      "line": "I think it's remembering us."
+    }
+  ],
+  "need": [
+    "comp.kaelin.state=party"
+  ]
+}

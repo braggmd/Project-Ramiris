@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] After the Counter starts (sc_4_01): the bell-keeper.
+  "id": "lh_clock_bell",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Bell-keeper",
+      "line": "The bell's ringing by itself. Low, every hour. Nobody's touching the rope.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Bell-keeper",
+      "line": "I've kept this bell forty years. It never did that."
+    }
+  ],
+  "need": [
+    "clock.on"
+  ]
+}

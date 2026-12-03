@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Act 4. Any district locked down: a Guard at the barricade.
+  "id": "lh_lockdown_any",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Barricade Guard",
+      "line": "Locked down. Nobody in, nobody out. That includes you.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Barricade Guard",
+      "line": "...Fine. You. Quickly."
+    }
+  ],
+  "need": [
+    "ws.act>=4"
+  ]
+}
