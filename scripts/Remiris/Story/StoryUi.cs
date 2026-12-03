@@ -18,6 +18,10 @@ public partial class StoryUi : CanvasLayer
 
     public int Choice = -1;
     public bool CardOpen => _panel.Visible;
+    /// <summary>True while any talk or story card is up (the HUD hides its key help under it).</summary>
+    public static bool AnyOpen => _open > 0;
+    static int _open;
+    TextureRect _shade;
     public string CardTitle => _title.Text;
     public string CardBody => _body.Text;
     /// <summary>Set before Open: who is speaking (style C floats the line over this node's head). Cleared on Close.</summary>
@@ -46,11 +50,18 @@ public partial class StoryUi : CanvasLayer
     Control _opts;
 
     static readonly Color Name_ = new("#E8C77A"), Line_ = new(0.96f, 0.94f, 0.9f), OptIdle = new(0.86f, 0.84f, 0.8f), OptFocus = new("#FFD98A");
-    const float FloatWidth = 520f, LowerWidth = 940f, OptWidth = 380f;
+    const float FloatWidth = 440f, LowerWidth = 940f, OptWidth = 380f;
 
     public override void _Ready()
     {
         Layer = 41;
+        // style B's only backing: a soft dark fade up from the bottom edge, no box and no border (readability, Oriid 12/02)
+        var grad = new Gradient(); grad.SetColor(0, new Color(0, 0, 0, 0)); grad.SetColor(1, new Color(0.02f, 0.02f, 0.04f, 0.55f));
+        _shade = new TextureRect { Texture = new GradientTexture2D { Gradient = grad, FillFrom = new Vector2(0, 0), FillTo = new Vector2(0, 1), Width = 4, Height = 64 },
+            StretchMode = TextureRect.StretchModeEnum.Scale, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false };
+        _shade.SetAnchorsPreset(Control.LayoutPreset.BottomWide);
+        _shade.OffsetTop = -300; _shade.OffsetBottom = 0;
+        AddChild(_shade);
         _panel = new Control { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
         AddChild(_panel);
         _col = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -183,10 +194,12 @@ public partial class StoryUi : CanvasLayer
         Layout();
         _fadeT = 0f;
         _panel.Modulate = new Color(1, 1, 1, 0); _opts.Modulate = new Color(1, 1, 1, 0);
+        if (!_panel.Visible) _open++;
         _panel.Visible = true; _opts.Visible = true;
     }
 
-    public void Close() { _panel.Visible = false; _opts.Visible = false; Anchor = null; }
+    public void Close() { if (_panel.Visible) _open = System.Math.Max(0, _open - 1); _panel.Visible = false; _opts.Visible = false; _shade.Visible = false; Anchor = null; }
+    public override void _ExitTree() { if (_panel != null && _panel.Visible) _open = System.Math.Max(0, _open - 1); }
 
     void Mark()
     {
@@ -227,7 +240,9 @@ public partial class StoryUi : CanvasLayer
         var sz = Screen;
         if (Mode == Look.Float && AnchorInView(out var head))
         {
+            _shade.Visible = false;
             _body.CustomMinimumSize = new Vector2(FloatWidth, 0);
+            _body.AddThemeFontSizeOverride("font_size", 19); _title.AddThemeFontSizeOverride("font_size", 17);
             _body.HorizontalAlignment = HorizontalAlignment.Center; _title.HorizontalAlignment = HorizontalAlignment.Center; _tag.HorizontalAlignment = HorizontalAlignment.Center;
             var size = _col.GetCombinedMinimumSize();
             var pos = head - new Vector2(size.X / 2f, size.Y + 10f);
@@ -240,12 +255,15 @@ public partial class StoryUi : CanvasLayer
         else
         {
             Mode = Look.LowerThird;
+            _shade.Visible = _panel.Visible;
             _body.CustomMinimumSize = new Vector2(LowerWidth, 0);
+            _body.AddThemeFontSizeOverride("font_size", 22); _title.AddThemeFontSizeOverride("font_size", 20);
             _body.HorizontalAlignment = HorizontalAlignment.Left; _title.HorizontalAlignment = HorizontalAlignment.Left; _tag.HorizontalAlignment = HorizontalAlignment.Left;
             var size = _col.GetCombinedMinimumSize();
-            _panel.Position = new Vector2(Mathf.Max(32f, sz.X * 0.08f), sz.Y - size.Y - sz.Y * 0.09f);
+            _panel.Size = size;
+            _panel.Position = new Vector2(Mathf.Max(32f, sz.X * 0.08f), Mathf.Max(16f, sz.Y - size.Y - sz.Y * 0.17f));   // above the hand cards
             var osz = _buttons.GetParent<Control>().GetCombinedMinimumSize();
-            _opts.Position = new Vector2(sz.X - Mathf.Max(OptWidth, osz.X) - sz.X * 0.05f, sz.Y - osz.Y - sz.Y * 0.09f);
+            _opts.Position = new Vector2(sz.X - Mathf.Max(OptWidth, osz.X) - sz.X * 0.05f, Mathf.Max(16f, sz.Y - osz.Y - sz.Y * 0.17f));
         }
     }
 
@@ -262,7 +280,7 @@ public partial class StoryUi : CanvasLayer
             var a = new Color(1, 1, 1, _fadeT);
             _panel.Modulate = a; _opts.Modulate = a;
         }
-        if (Mode == Look.Float) Layout();   // the line follows the speaker while the camera moves
+        Layout();   // the line follows the speaker while the camera moves; sizes settle a frame after Open
     }
 
     public override void _Input(InputEvent e)

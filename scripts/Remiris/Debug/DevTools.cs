@@ -17,6 +17,7 @@ namespace Remiris.Debugging;
 ///   --dump-state=PATH      write the game state as JSON, then quit (works headless)
 ///   --dump-after=SECONDS   wait this long first (default Constants.DevDumpAfterSeconds)
 ///   --campaign-bot         finish every campaign objective and pick the first option on every card
+///   --bot-hold-cards       with --campaign-bot: leave the first card or talk up (pictures)
 ///   --cutscene=ID          play data/cutscenes/ID.json in the plaza
 ///   --export-story=PATH    write every story card and bark as an editable override file, then quit
 ///   --cutscene-hold=N      with --cutscene: jump to shot N and freeze there (for staging and pictures)
@@ -39,6 +40,8 @@ public static class DevTools
     static float _toonT;
     static bool _toonDusk;
     public static bool Bot, Stay, OverlayOn;
+    /// <summary>--bot-hold-cards: with --campaign-bot, walk on but leave the first talk or card up (for pictures of it).</summary>
+    public static bool HoldCards;
     public static int BotSteps { get; private set; }
     static float _t, _botT;
     static bool _shotDone, _dumpDone, _validate;
@@ -55,6 +58,7 @@ public static class DevTools
             if (a.StartsWith("--dump-state=")) DumpPath = a.Substring(13);
             if (a.StartsWith("--dump-after=") && float.TryParse(a.Substring(13), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var d)) DumpAfter = d;
             if (a == "--campaign-bot") Bot = true;
+            if (a == "--bot-hold-cards") HoldCards = true;
             if (a == "--stay") Stay = true;
             if (a == "--validate-data") _validate = true;
             if (a == "--access-test") Remiris.Tests.AccessibilityTest.Start(tree);
@@ -252,7 +256,7 @@ public static class DevTools
         if (_botT < Constants.DevBotStepSeconds) return;
         _botT = 0f;
         BotSteps++;
-        if (c.Ui != null && c.Ui.CardOpen) c.Ui.Choice = 0;
+        if (c.Ui != null && c.Ui.CardOpen) { if (!HoldCards) c.Ui.Choice = 0; }
         else c.DebugComplete();
         var ld = LockdownDay1.Instance;
         if (ld != null && GodotObject.IsInstanceValid(ld) && ld.CampaignOwned && ld.Phase != LockdownDay1.DayPhase.Ended) ld.ForceEnd("household.none");
@@ -301,7 +305,7 @@ public static class DevTools
     /// <summary>Tests: put every switch back.</summary>
     public static void Reset()
     {
-        Cutscene.HoldShot = 0; ShotPath = DumpPath = ""; Bot = Stay = false; _t = _botT = 0f; _shotDone = _dumpDone = false; BotSteps = 0;
+        Cutscene.HoldShot = 0; ShotPath = DumpPath = ""; Bot = Stay = HoldCards = false; _t = _botT = 0f; _shotDone = _dumpDone = false; BotSteps = 0;
         ShotAfter = Constants.DevShotAfterSeconds; DumpAfter = Constants.DevDumpAfterSeconds;
     }
 }

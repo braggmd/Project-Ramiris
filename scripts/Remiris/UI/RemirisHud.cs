@@ -506,7 +506,7 @@ public partial class RemirisHud : CanvasLayer
         var pd = Remiris.AI.PrologueDirector.Instance;
         _prologue.Text = pd != null && GodotObject.IsInstanceValid(pd) && pd.Active ? pd.StatusLine() : "";
         UpdateFestivalUi(pd, (float)GetProcessDeltaTime());
-        _help.Visible = _p.HelpVisible && !(_p.TuningOpen || _p.DebugMenuOpen || _p.InventoryOpen || _p.SettingsOpen); if (_help.Visible) _help.Text = Help;   // v5.7: per device. Hidden under the F2 / F3 / F4 / inventory panels.
+        _help.Visible = _p.HelpVisible && !(_p.TuningOpen || _p.DebugMenuOpen || _p.InventoryOpen || _p.SettingsOpen) && !Remiris.Story.StoryUi.AnyOpen; if (_help.Visible) _help.Text = Help;   // v5.7: per device. Hidden under the F2 / F3 / F4 / inventory panels.
         var aimHand = c.IsChargingHand(Hand.Right) ? Hand.Right : Hand.Left;
         _crosshair.Modulate = c.IsCharging ? PolarityVisuals.Color(c.CastPower(aimHand)) : Colors.White;
     }
