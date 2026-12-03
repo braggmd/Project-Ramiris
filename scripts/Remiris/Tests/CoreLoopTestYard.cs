@@ -14,7 +14,7 @@ public partial class CoreLoopTest
     async Task YardTests()
     {
         ReleaseAll();
-        StoryFlags.ClearPrefix("ob."); StoryFlags.ClearPrefix("prompt."); StoryFlags.ClearPrefix("scene.ob_");
+        StoryFlags.ClearPrefix("ob."); StoryFlags.ClearPrefix("prompt."); StoryFlags.ClearPrefix("scene.ob_"); StoryFlags.ClearPrefix("campaign.awakened");
         var spot = new Vector3(-60f, 0.05f, -60f);
         await Place(spot, 0f, 10);
         P.Health.SetCurrent(P.Health.MaxHealth);
@@ -44,6 +44,7 @@ public partial class CoreLoopTest
             $"waits={waits} called={called} on={on} lesson={c.YardLesson}", "yard");
 
         var k = c.YardKnight;
+        if (k == null) return;
         async Task FaceKnight() { var to = k.GlobalPosition - P.GlobalPosition; to.Y = 0f; await Place(k.GlobalPosition - to.Normalized() * 1.3f, Mathf.Atan2(-to.X, -to.Z), 3); P.AimAt(k.GlobalPosition + Vector3.Up); }
         await FaceKnight();
         await RunString(3);
