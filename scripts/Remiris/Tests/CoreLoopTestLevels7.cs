@@ -535,7 +535,9 @@ public partial class CoreLoopTest
         c.Step(c.W(228f, -75f, 2.2f), 0.05f, false);
         bool open = !c.Done;
         c.Step(c.SpawnPoint("after_stair"), 0.05f, false);
-        bool gate = open && c.Done && spots.Contains("pro_lockdown_gate") && spots.Contains("pro_stair");
+        bool gateQueued = open && !c.Done && spots.Contains("pro_lockdown_gate") && spots.Contains("pro_stair");
+        c.TalkEnded("pro_lockdown_gate");
+        bool gate = gateQueued && c.Done;
         var order = FestivalCourse.EventIds.Where(c.Events.Contains).ToList();
         bool events = FestivalCourse.EventIds.Length == 32 && c.Events.Where(e => e.StartsWith("course.fest.") && !e.EndsWith("assist_off")).All(FestivalCourse.EventIds.Contains) && order.Count >= 16;
         lv.QueueFree(); await Frames(2);

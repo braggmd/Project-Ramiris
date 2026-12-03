@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Luna] Three pebbles miss the plaza bell.
+  "id": "pro_bell_miss",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Stall keeper",
+      "line": "Three pebbles, none on the bell."
+    }
+  ]
+}

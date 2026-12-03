@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Luna] The grab corner. The grip breaks.
+  "id": "pro_grab_free",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "The grip breaks. Run."
+    }
+  ]
+}

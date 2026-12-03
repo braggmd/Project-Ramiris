@@ -40,6 +40,7 @@ public partial class CoreLoopTest
         if (TagOn("campaign")) await CampaignTests();
         if (TagOn("devtools")) await DevToolsTests();
         if (TagOn("devtools")) await BarkCapTests();
+        if (TagOn("levels")) await MissingTalkTests();
         if (TagOn("powersync")) await PowerSyncTests();
         if (TagOn("foecast")) await FoeCastTests();
         if (TagOn("m1")) await M1Tests();

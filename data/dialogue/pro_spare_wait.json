@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Luna] The spare. The runner is still pinned.
+  "id": "pro_spare_wait",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Cult runner",
+      "line": "Please... I can't get out."
+    }
+  ]
+}

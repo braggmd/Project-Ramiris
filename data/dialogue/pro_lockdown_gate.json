@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Luna] The Lockdown gate. Katrina hands the child to the Gate Guard. The card ends on the medic line.
+  "id": "pro_lockdown_gate",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Katrina",
+      "line": "This child's bleeding. Take them inside. Now!",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Gate Guard",
+      "line": "Give 'em here. Easy, easy... Medic! We've got a little one!"
+    }
+  ]
+}

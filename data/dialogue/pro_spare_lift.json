@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Luna] The spare. The stall lifts.
+  "id": "pro_spare_lift",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "The stall groans as it lifts."
+    }
+  ]
+}

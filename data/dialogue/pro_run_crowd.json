@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Luna] After the Cascade. A man in the crowd tells the child to walk.
+  "id": "pro_run_crowd",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Man in the crowd",
+      "line": "Walk, child. They hear running."
+    }
+  ]
+}

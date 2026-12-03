@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Luna] After the Cascade. A woman points the child east, away from the grates.
+  "id": "pro_run_east",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Woman in the crowd",
+      "line": "East! Away from the grates!"
+    }
+  ]
+}
