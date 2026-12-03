@@ -20,6 +20,11 @@ public static class PlatformHub
     public static bool Started { get; private set; }
     /// <summary>(achievement id, api) on each new unlock; the HUD toast can listen.</summary>
     public static event Action<string, string> Unlocked;
+    /// <summary>The Steam overlay opened (true) or closed. The game pauses on true (owed: one line where the pause menu lives).</summary>
+    public static event Action<bool> OverlayChanged;
+    internal static void RaiseOverlay(bool active) => OverlayChanged?.Invoke(active);
+    /// <summary>A text box got focus with a pad in hand: ask Steam for its keyboard (Deck). False = no Steam, type as usual.</summary>
+    public static bool ShowKeyboard(Rect2I field, bool multiline = false) => Backend.ShowKeyboard(field, multiline);
     static readonly HashSet<string> _talks = new();
     static string _lastPresence = "";
 
@@ -29,7 +34,8 @@ public static class PlatformHub
         public readonly Dictionary<string, string> Tokens = new();
         public readonly HashSet<string> HiddenPlaces = new(), HiddenLabyrinths = new();
         public readonly Dictionary<string, string[]> InputSets = new();
-        public readonly List<string> CloudSync = new(), CloudSkip = new(), DevOnly = new();
+        public readonly List<string> CloudSync = new(), CloudSkip = new(), DevOnly = new(), KeyboardOnly = new(), PadOpen = new();
+        public readonly Dictionary<string, string> PadChords = new();
         public long CloudQuota = 100L << 20; public int CloudMaxFiles = 400;
         public string DemoRoute = "slice_v1", DemoLastQuest = "q_lab_pyre", DemoSaveFlag = "save.demo", DemoEndCard = "", DemoFeature = "demo", DemoArg = "--demo";
         public int MinTextPx = 9, TargetFps = 30, DrawBudget = 400; public int[] DeckResolution = { 1280, 800 };
@@ -58,7 +64,8 @@ public static class PlatformHub
         if (r.TryGetProperty("input", out var inp))
         {
             if (inp.TryGetProperty("sets", out var sets)) foreach (var kv in sets.EnumerateObject()) c.InputSets[kv.Name] = kv.Value.EnumerateArray().Select(x => x.GetString() ?? "").ToArray();
-            c.DevOnly.AddRange(A(inp, "devOnly"));
+            c.DevOnly.AddRange(A(inp, "devOnly")); c.KeyboardOnly.AddRange(A(inp, "keyboardOnly")); c.PadOpen.AddRange(A(inp, "padOpen"));
+            if (inp.TryGetProperty("padChords", out var ch)) foreach (var kv in ch.EnumerateObject()) c.PadChords[kv.Name] = kv.Value.GetString() ?? "";
         }
         if (r.TryGetProperty("cloud", out var cl))
         {
@@ -189,6 +196,7 @@ public static class PlatformHub
         errs.AddRange(CloudSaves.Validate(Cfg));
         errs.AddRange(DemoBuild.Validate(Cfg));
         errs.AddRange(InputGlyphs.Validate(Cfg));
+        errs.AddRange(DeckSupport.Validate(Cfg));
 
         // the hub end to end on a throwaway local backend
         var saved = StoryFlags.All.ToList();

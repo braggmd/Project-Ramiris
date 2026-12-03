@@ -902,7 +902,7 @@
    "when": "chain.lender.end",
    "rule": {
     "any": [
-     "chain.lender.end"
+     "chain.lender.end=*"
     ]
    },
    "icon": "achievements/ci_lender.jpg",
@@ -918,7 +918,7 @@
    "when": "chain.stacks.end",
    "rule": {
     "any": [
-     "chain.stacks.end"
+     "chain.stacks.end=*"
     ]
    },
    "icon": "achievements/ci_stacks.jpg",
@@ -934,7 +934,7 @@
    "when": "chain.king.end",
    "rule": {
     "any": [
-     "chain.king.end"
+     "chain.king.end=*"
     ]
    },
    "icon": "achievements/ci_king.jpg",

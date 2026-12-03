@@ -75,9 +75,20 @@
    "Move": ["MoveForward", "MoveBack", "MoveLeft", "MoveRight"],
    "Camera": ["LookLeft", "LookRight", "LookUp", "LookDown"]
   },
-  "devOnly": ["Debug", "TuningPowers", "DebugMenu", "DebugGodmode", "ReleaseMouse", "ToggleShake", "Prologue", "LoadPlaza", "AiDebugView", "LoadTestYard"],
-  "keyboardOnly": ["Hotkey1", "Hotkey2", "Hotkey3", "Hotkey4", "Hotkey5", "Hotkey6", "Hotkey7", "Hotkey8", "Hotkey9"],
-  "note": "Hotkey1-9 are keyboard shortcuts; HotkeyRadial is their pad form. Every OnFoot action must be reachable on a pad with no keyboard (Deck Verified). Dev-only actions are hidden in release and demo builds."
+  "devOnly": ["Debug", "TuningPowers", "DebugMenu", "DebugGodmode", "ToggleShake", "Prologue", "LoadPlaza", "AiDebugView", "LoadTestYard"],
+  "padChords": {
+   "Duck": "rb rb",
+   "Embodied": "rb+y",
+   "Inventory": "lb+y",
+   "PairNext": "dpad_right",
+   "PairPrev": "dpad_left",
+   "Settings": "menu",
+   "ReleaseMouse": "menu"
+  },
+  "padChordNotes": "Read in PlayerController from held buttons, not InputMap (PadMap.cs, Oriid t75u and v6.2.10): crouch = double tap RB, embodiment = RB + Triangle, inventory = LB + Triangle while the power wheel is open, d-pad left/right cycle each hand, Settings sits in the pause menu (Start = ReleaseMouse = pause).",
+  "keyboardOnly": ["LeftHandMod", "Hotkey1", "Hotkey2", "Hotkey3", "Hotkey4", "Hotkey5", "Hotkey6", "Hotkey7", "Hotkey8", "Hotkey9"],
+  "padOpen": ["HotkeyRadial", "PolaritySide", "ToggleHelp"],
+  "note": "LeftHandMod is the mouse-wheel modifier (pads cycle each hand on the d-pad). padOpen: no pad way yet; HotkeyRadial opens the hotkey wheel (d-pad steps it once open, but nothing opens it since d-pad up became the heal, v7.5), PolaritySide swaps the hands' powers, ToggleHelp hides the help card (Settings could carry it). Hotkey1-9 are keyboard shortcuts; HotkeyRadial is their pad form. Every OnFoot action must be reachable on a pad with no keyboard (Deck Verified). Dev-only actions are hidden in release and demo builds."
  },
  "demo": {
   "feature": "demo",

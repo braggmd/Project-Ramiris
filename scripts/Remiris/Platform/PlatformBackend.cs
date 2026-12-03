@@ -30,6 +30,8 @@ public interface IPlatformBackend
     string GlyphFor(string action);
     /// <summary>Running on a Steam Deck (Steam's own answer; the game also checks the OS).</summary>
     bool OnDeck { get; }
+    /// <summary>Steam's on-screen keyboard over a text box (Deck Verified: no physical keyboard needed). False without Steam.</summary>
+    bool ShowKeyboard(Rect2I field, bool multiline);
     void Tick();
 }
 
@@ -73,6 +75,8 @@ public sealed class LocalBackend : IPlatformBackend
     public bool InviteRemotePlay() { Invites++; return false; }
     public bool OpenStorePage(long appId) { StoreOpens++; return false; }
     public string GlyphFor(string action) => "";
+    public int Keyboards;
+    public bool ShowKeyboard(Rect2I field, bool multiline) { Keyboards++; return false; }
     public void Tick() { }
     public void Reset() { _unlocked.Clear(); Presence.Clear(); Shown.Clear(); Save(); }
 }
@@ -92,7 +96,7 @@ public sealed class SteamBackend : IPlatformBackend
             SetAch = "setAchievement", GetAch = "getAchievement", Store = "storeStats", Progress = "indicateAchievementProgress",
             SetRp = "setRichPresence", ClearRp = "clearRichPresence", RemotePlay = "activateGameOverlayRemotePlayTogetherInviteDialog",
             ToStore = "activateGameOverlayToStore", OnDeck = "isSteamRunningOnSteamDeck",
-            InputInit = "inputInit", ActionSet = "getActionSetHandle", ActivateSet = "activateActionSet",
+            InputInit = "inputInit", Keyboard = "showFloatingGamepadTextInput", OverlaySignal = "overlay_toggled", ActionSet = "getActionSetHandle", ActivateSet = "activateActionSet",
             DigitalAction = "getDigitalActionHandle", Origins = "getDigitalActionOrigins", GlyphPng = "getGlyphPNGForActionOrigin";
     }
 
@@ -114,6 +118,9 @@ public sealed class SteamBackend : IPlatformBackend
         int status = r.VariantType == Variant.Type.Dictionary && r.AsGodotDictionary().ContainsKey("status") ? r.AsGodotDictionary()["status"].AsInt32() : -1;
         b.Ready = status == 0 && (!s.HasMethod(M.Running) || s.Call(M.Running).AsBool());
         if (b.Ready && s.HasMethod(M.InputInit)) s.Call(M.InputInit);
+        // Deck good practice: pause when the Steam overlay opens (PlatformHub.OverlayChanged; the game owes the pause)
+        if (b.Ready && s.HasSignal(M.OverlaySignal))
+            s.Connect(M.OverlaySignal, Callable.From((bool active, bool userInitiated, long appId) => PlatformHub.RaiseOverlay(active)));
         return b.Ready ? b : null;
     }
 
@@ -135,6 +142,7 @@ public sealed class SteamBackend : IPlatformBackend
     public void SetPresence(string key, string value) { if (Ready) Try(M.SetRp, key, value ?? ""); }
     public void ClearPresence() { if (Ready) Try(M.ClearRp); }
     public bool InviteRemotePlay() { if (!Ready) return false; Try(M.RemotePlay, 0); return true; }
+    public bool ShowKeyboard(Rect2I r, bool multiline) { if (!Ready || !_s.HasMethod(M.Keyboard)) return false; return Try(M.Keyboard, multiline ? 1 : 0, r.Position.X, r.Position.Y, r.Size.X, r.Size.Y).AsBool(); }
     public bool OpenStorePage(long appId) { if (!Ready || appId <= 0) return false; Try(M.ToStore, appId, 0); return true; }
     public string GlyphFor(string action)
     {

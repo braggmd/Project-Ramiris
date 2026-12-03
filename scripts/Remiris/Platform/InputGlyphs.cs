@@ -65,6 +65,27 @@ public static class InputGlyphs
         };
     }
 
+    static readonly Dictionary<string, JoyButton> PartButtons = new()
+    {
+        ["a"] = JoyButton.A, ["b"] = JoyButton.B, ["x"] = JoyButton.X, ["y"] = JoyButton.Y, ["lb"] = JoyButton.LeftShoulder, ["rb"] = JoyButton.RightShoulder,
+        ["ls"] = JoyButton.LeftStick, ["rs"] = JoyButton.RightStick, ["view"] = JoyButton.Back, ["menu"] = JoyButton.Start,
+        ["dpad_up"] = JoyButton.DpadUp, ["dpad_down"] = JoyButton.DpadDown, ["dpad_left"] = JoyButton.DpadLeft, ["dpad_right"] = JoyButton.DpadRight,
+    };
+
+    /// <summary>A chord the player reads from held buttons (steam.json input.padChords, written in Xbox names): "rb+y" is
+    /// RB and Y together, "rb rb" a double tap. Returns the family's glyph ids joined the same way.</summary>
+    public static string Chord(string chord, Family f)
+    {
+        var sb = new System.Text.StringBuilder();
+        string part = "";
+        void Flush() { if (part.Length == 0) return; sb.Append(part == "lt" ? ForAxis(JoyAxis.TriggerLeft, 1, f) : part == "rt" ? ForAxis(JoyAxis.TriggerRight, 1, f) : PartButtons.TryGetValue(part, out var b) ? ForButton(b, f) : Prefix(f) + "_" + part); part = ""; }
+        foreach (char ch in chord)
+            if (ch == '+' || ch == ' ') { Flush(); sb.Append(ch); }
+            else part += ch;
+        Flush();
+        return sb.ToString();
+    }
+
     /// <summary>The glyph id for an action on this family, or "" when the action has no binding of that kind.</summary>
     public static string For(string action, Family f)
     {
@@ -73,6 +94,7 @@ public static class InputGlyphs
             string steam = PlatformHub.Backend.GlyphFor(action);
             if (steam.Length > 0) return steam;
         }
+        if (f != Family.Keyboard && PlatformHub.Cfg.PadChords.TryGetValue(action, out var chord) && chord.Length > 0) return Chord(chord, f);
         if (!InputMap.HasAction(action)) return "";
         foreach (var e in InputMap.ActionGetEvents(action))
         {
@@ -93,7 +115,7 @@ public static class InputGlyphs
     /// <summary>Actions the player needs that have no pad binding (each is a Deck Verified failure until bound).</summary>
     public static List<string> PadGaps(PlatformHub.Config c)
     {
-        var need = c.InputSets.Values.SelectMany(x => x).Distinct().Where(a => !c.DevOnly.Contains(a) && InputMap.HasAction(a));
+        var need = c.InputSets.Values.SelectMany(x => x).Distinct().Where(a => !c.DevOnly.Contains(a) && !c.KeyboardOnly.Contains(a) && !c.PadChords.ContainsKey(a) && InputMap.HasAction(a));
         return need.Where(a => !InputMap.ActionGetEvents(a).Any(e => e is InputEventJoypadButton || e is InputEventJoypadMotion)).OrderBy(a => a).ToList();
     }
 
@@ -119,8 +141,12 @@ public static class InputGlyphs
             if (For(a, Family.Deck).Length == 0) errs.Add($"glyphs: core action {a} has no pad binding (Deck Verified needs every action on the pad)");
             if (For(a, Family.Keyboard).Length == 0 && !a.StartsWith("ui_")) Godot.GD.PushWarning($"[glyphs] {a} has no keyboard binding");
         }
+        if (Chord("rb+y", Family.PlayStation) != "ps_r1+ps_triangle" || Chord("rb rb", Family.Deck) != "deck_rb deck_rb") errs.Add("glyphs: chord names are wrong");
         var gaps = PadGaps(c);
-        if (gaps.Count > 0) Godot.GD.PushWarning("[glyphs] no pad binding yet (Deck checklist): " + string.Join(", ", gaps));
+        // a gap that is not on the known open list is new (someone removed a binding or added an action without one)
+        foreach (var g in gaps.Where(g => !c.PadOpen.Contains(g))) errs.Add($"glyphs: {g} has no pad binding and no chord (Deck Verified needs every action on the pad)");
+        foreach (var g in c.PadOpen.Where(g => !gaps.Contains(g))) Godot.GD.PushWarning($"[glyphs] {g} is on padOpen but now has a pad way; take it off the list");
+        if (gaps.Count > 0) Godot.GD.PushWarning("[glyphs] still no pad way (Deck checklist, padOpen): " + string.Join(", ", gaps));
         return errs;
     }
 }
