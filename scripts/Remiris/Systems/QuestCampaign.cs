@@ -214,6 +214,10 @@ public static class QuestCampaign
     static int PlayTalk(string talk)
     {
         if (!WalkTalks) { Dialogue.RaiseEnded(talk); return 0; }
+        // the player's age as the campaign sets it: adult from the Awakening, so Act 2 on (adult-only options, the
+        // evil roads among them, are open to the bot as they are to a player)
+        if (AgeStage.Current != Age.Adult && (StoryFlags.Has("campaign.awakened") || QuestLog.Act is "2" or "3" or "4" or "5" or "epilogue"))
+            AgeStage.Set(Age.Adult);
         var errs = new List<string>();
         var script = Godot.FileAccess.FileExists(Dialogue.Folder + talk + ".json") ? Dialogue.Load(talk, errs) : null;
         if (script == null || errs.Count > 0) { Dialogue.RaiseEnded(talk); return 0; }

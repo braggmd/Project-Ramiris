@@ -2,7 +2,7 @@
  "schemaVersion": 1,
  "draft": true,
  "state": "DRAFT, story thread (Claude) 2026-12-03",
- "about": "Field Grammar notebook. A page fills the first time its reaction happens near the player (the player caused it, or it touched them or a foe they were fighting). Page ids are the reaction ids in status.json: kind 'world' from ElementWorld, kind 'power' from the 18 cross reactions. Material pages fill on their unlock and list the pages filed under them. Margins fill from the Field Grammar fragments (campaign.grammar.N) and don't change GrammarPct; the notebook count is separate and changes no ending. Save as story flags grammar.page.<id> and grammar.mat.<id>.",
+ "about": "Field Grammar notebook. A page fills the first time its reaction happens near the player (the player caused it, or it touched them or a foe they were fighting). Page ids are the reaction ids in status.json: kind 'world' from ElementWorld, kind 'power' from the 18 cross reactions. Material pages fill on their unlock and list the pages filed under them. Pages carry into New Game+ (12/03); the fragments reset. Margins fill from the Field Grammar fragments (campaign.grammar.N) and don't change GrammarPct; the notebook count is separate and changes no ending. Save as story flags grammar.page.<id> and grammar.mat.<id>.",
  "chapters": [
   {
    "id": "pyre",
@@ -134,11 +134,13 @@
    "id": "metal_pyre",
    "kind": "world",
    "chapter": "pyre",
-   "title": "Hot metal",
-   "grammar": "Metal + Pyre → Hot metal",
-   "note": "Heat the hilt and they let go. Every time.",
+   "title": "Nothing",
+   "grammar": "Metal + Pyre → Nothing",
+   "note": "Fire on iron does nothing. Save the flame for something that burns.",
    "hint": "Iron, and fire.",
-   "find": "Ignite on metal held by a foe (drop)"
+   "find": "FIZZLE (new event): Pyre lands on a metal cell or object and nothing reacts",
+   "lesson": true,
+   "needsEvent": "Fizzle"
   },
   {
    "id": "water_hoarfrost",
@@ -174,11 +176,13 @@
    "id": "mud_pyre",
    "kind": "world",
    "chapter": "pyre",
-   "title": "Hard ground",
-   "grammar": "Mud + Pyre → Hard ground",
-   "note": "Fire bakes mud into a floor.",
+   "title": "Nothing",
+   "grammar": "Mud + Pyre → Nothing",
+   "note": "Fire on mud just dies. Mud won't burn, so don't waste the flame.",
    "hint": "Mud, and fire.",
-   "find": "Ignite on a mud cell (dries)"
+   "find": "FIZZLE (new event): Pyre lands on a mud cell and nothing reacts",
+   "lesson": true,
+   "needsEvent": "Fizzle"
   },
   {
    "id": "mud_hoarfrost",
@@ -194,11 +198,13 @@
    "id": "dirt_aqua",
    "kind": "world",
    "chapter": "aqua",
-   "title": "Mud",
-   "grammar": "Bare earth + Aqua → Mud",
-   "note": "Water turns a road to a trap. They wade, I don't.",
+   "title": "Nothing",
+   "grammar": "Bare earth + Aqua → Nothing",
+   "note": "Water on bare earth soaks away. The road stays a road.",
    "hint": "Bare earth, and water.",
-   "find": "Condense or water on a bare earth cell (becomes mud)"
+   "find": "FIZZLE (new event): Aqua lands on a bare earth cell and nothing reacts",
+   "lesson": true,
+   "needsEvent": "Fizzle"
   },
   {
    "id": "sludge_aqua",
@@ -475,7 +481,7 @@
   {
    "id": "mat_mud",
    "name": "Mud and bare earth",
-   "note": "Slows anyone in it. Fire bakes it, cold locks it.",
+   "note": "Slows anyone in it. Fire dies on it. Cold locks it.",
    "unlock": "first mud made or stepped in",
    "pages": [
     "dirt_aqua",
@@ -486,7 +492,7 @@
   {
    "id": "mat_metal",
    "name": "Metal",
-   "note": "Carries a shock, turns brittle in the cold, burns the hand that holds it hot.",
+   "note": "Carries a shock and turns brittle in the cold. Fire does nothing to it.",
    "unlock": "first reaction on metal",
    "pages": [
     "metal_volt",

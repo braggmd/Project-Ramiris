@@ -331,9 +331,9 @@
   "metal_pyre": {
    "a": "Metal",
    "b": "Pyre",
-   "result": "Hot metal",
-   "tip": "Hot metal burns whoever holds it and makes them drop it.",
-   "grammar": "Metal + Pyre → Hot metal"
+   "result": "Nothing",
+   "tip": "Fire finds nothing to take on metal. The iron warms and cools again.",
+   "grammar": "Metal + Pyre → Nothing"
   },
   "water_hoarfrost": {
    "a": "Water",
@@ -359,9 +359,9 @@
   "mud_pyre": {
    "a": "Mud",
    "b": "Pyre",
-   "result": "Hard ground",
-   "tip": "Mud dries and hardens.",
-   "grammar": "Mud + Pyre → Hard ground"
+   "result": "Nothing",
+   "tip": "Mud won't burn. The fire dies on it.",
+   "grammar": "Mud + Pyre → Nothing"
   },
   "mud_hoarfrost": {
    "a": "Mud",
@@ -373,9 +373,9 @@
   "dirt_aqua": {
    "a": "Bare earth",
    "b": "Aqua",
-   "result": "Mud",
-   "tip": "Water turns bare earth to mud that slows anyone in it.",
-   "grammar": "Bare earth + Aqua → Mud"
+   "result": "Nothing",
+   "tip": "Bare earth drinks the water. The road stays a road.",
+   "grammar": "Bare earth + Aqua → Nothing"
   },
   "sludge_aqua": {
    "a": "Sludge",

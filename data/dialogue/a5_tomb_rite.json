@@ -3,6 +3,9 @@
   "id": "a5_tomb_rite",
   "draft": true,
   "start": "rite",
+  "need": [
+    "companion.saiya.oath"
+  ],
   "nodes": [
     {
       "id": "rite",

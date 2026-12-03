@@ -270,7 +270,7 @@
   {
    "id": "lt_034",
    "cat": "elements",
-   "text": "Hot metal burns whoever holds it. Watch them drop it.",
+   "text": "Fire does nothing to iron or mud. Save it for grass and planks.",
    "act": 2,
    "need": [
     "power.pyre"

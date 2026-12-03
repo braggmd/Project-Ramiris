@@ -811,7 +811,12 @@ public partial class Campaign : Node3D
         StoryFlags.Set(Labyrinths.Prefix + "tomb_open");
         // story thread, 12/02/2026: Dawnlight opens the moon gate, so the tomb is on the road to the end (Draw stays optional)
         int tomb = System.Array.FindIndex(Labyrinths.All, d => d.How == Labyrinths.Found.FirstKingsTomb);
-        if (tomb >= 0 && !StoryFlags.Has(FlagTrial + tomb)) { await Card(g, "5.tomb"); await ScriptedLabyrinth(g, tomb); }
+        if (tomb >= 0 && !StoryFlags.Has(FlagTrial + tomb))
+        {
+            await Card(g, "5.tomb");
+            await Scene(g, "a5_tomb_rite", "Saiya");   // Saiya's rite at the tomb (needs her oath); "Finish it." sets saiya.mastered
+            await ScriptedLabyrinth(g, tomb);
+        }
         await Card(g, "5.objective");
         var a = GoTo("core");
         await PriestFight(g, "cassius", a.W(a.Goal), allowSpare: false);

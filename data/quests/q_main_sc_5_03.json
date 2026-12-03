@@ -14,7 +14,8 @@
     "a5c_rhen_eve",
     "a5c_kaelin_eve",
     "a5c_lirael_eve",
-    "a5_accounts"
+    "a5_accounts",
+    "a5_tomb_rite"
   ],
   "steps": [
     {
@@ -25,7 +26,8 @@
         "scene:a5c_rhen_eve",
         "scene:a5c_kaelin_eve",
         "scene:a5c_lirael_eve",
-        "scene:a5_accounts"
+        "scene:a5_accounts",
+        "scene:a5_tomb_rite|!companion.saiya.oath"
       ]
     }
   ],

@@ -175,7 +175,7 @@
   },
   "lantern_sugar": {
    "name": "Lantern Sugar",
-   "desc": "[TODO text]"
+   "desc": "Burnt sugar on a stick, sold under the Ring's lamps. Sticky fingers for an hour."
   },
   "drying_powder": {
    "name": "Drying Powder",
@@ -231,7 +231,7 @@
   },
   "spun_lantern_sugar": {
    "name": "Spun Lantern Sugar",
-   "desc": "[TODO text]"
+   "desc": "Sugar spun fine as hair, a Solari treat. Eat it and the cold stays off a while."
   },
   "radiant_tea": {
    "name": "Radiant Tea",
@@ -447,39 +447,39 @@
   },
   "oath_token_saiya": {
    "name": "Oath Token Saiya",
-   "desc": "[TODO text]"
+   "desc": "Saiya's crescent pin, the one she turned when she lied. She gave it to you."
   },
   "oath_token_rhen": {
    "name": "Oath Token Rhen",
-   "desc": "[TODO text]"
+   "desc": "A storm-glass bead from Rhen's braid. A Clan oath is tied with one."
   },
   "oath_token_kaelin": {
    "name": "Oath Token Kaelin",
-   "desc": "[TODO text]"
+   "desc": "A Whisper Shard from Kaelin's wrist. It chimes when she's near."
   },
   "oath_token_lirael": {
    "name": "Oath Token Lirael",
-   "desc": "[TODO text]"
+   "desc": "A cutting from Lirael's vines, rooted in a clay pot. Keep it green."
   },
   "oath_token_wade": {
    "name": "Oath Token Wade",
-   "desc": "[TODO text]"
+   "desc": "A plate scale from Wade's gauntlet. He didn't say a word when he gave it."
   },
   "council_seal": {
    "name": "Council Seal",
-   "desc": "[TODO text]"
+   "desc": "The Council's wax seal on an iron handle. Doors in the vaults open for it."
   },
   "flame_signet": {
    "name": "Flame Signet",
-   "desc": "[TODO text]"
+   "desc": "A heavy ring with a flame cut in the face. In the Old Castle, it means you're expected."
   },
   "officer_badges": {
    "name": "Officer Badges",
-   "desc": "[TODO text]"
+   "desc": "Guard officers' badges, taken off the fallen. Each one is a name for the stair."
   },
   "first_kings_lamp": {
    "name": "First King's Lamp",
-   "desc": "[TODO text]"
+   "desc": "An old lamp from the King's tomb. It burns with no oil, and the dark backs away from it."
   },
   "barter_bundle": {
    "name": "Barter Bundle",
