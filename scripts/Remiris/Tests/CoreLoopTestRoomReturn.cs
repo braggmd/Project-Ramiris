@@ -21,7 +21,7 @@ public partial class CoreLoopTest
         await Frames(3);
         bool all = true;
         var why = "";
-        foreach (var id in new[] { "pyre_r2", "pyre_r3", "pyre_r4", "pyre_r5", "pyre_r6" })
+        foreach (var id in new[] { "pyre_r1", "pyre_r2", "pyre_r3", "pyre_r4", "pyre_r5", "pyre_r6" })
         {
             var entry = py.Entry(id);
             P.TeleportTo(entry, 0f);
@@ -35,7 +35,7 @@ public partial class CoreLoopTest
             why += $"{id} entry={fromEntry:0.00} born={fromBorn:0.00} ";
         }
         py.QueueFree();
-        Check(all, "a death in pyre_r2 through pyre_r6 lands within 2 m of that room's entry", why, "levels");
+        Check(all, "a death in pyre_r1 through pyre_r6 lands within 2 m of that room's entry", why, "levels");
     }
 
     async Task EchoFollowTests()
