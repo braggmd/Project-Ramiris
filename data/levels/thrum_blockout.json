@@ -430,7 +430,7 @@
      5
     ],
     "surface": "brush",
-    "note": "Dead leaves banked round the Bellwright's roots. Pyre lights them and the fire heats the tree; a Thrum push fans it along the roots"
+    "note": "Dead leaves banked round the great tree's roots, where the Bellwright stands. Pyre lights them and fire under his feet burns him; a Thrum push fans it along the roots"
    },
    {
     "id": "tk_roots_1",
@@ -446,7 +446,7 @@
      5
     ],
     "surface": "brush",
-    "note": "Dead leaves banked round the Bellwright's roots. Pyre lights them and the fire heats the tree; a Thrum push fans it along the roots"
+    "note": "Dead leaves banked round the great tree's roots, where the Bellwright stands. Pyre lights them and fire under his feet burns him; a Thrum push fans it along the roots"
    },
    {
     "id": "tk_roots_2",
@@ -462,7 +462,7 @@
      5
     ],
     "surface": "brush",
-    "note": "Dead leaves banked round the Bellwright's roots. Pyre lights them and the fire heats the tree; a Thrum push fans it along the roots"
+    "note": "Dead leaves banked round the great tree's roots, where the Bellwright stands. Pyre lights them and fire under his feet burns him; a Thrum push fans it along the roots"
    },
    {
     "id": "tk_roots_3",
@@ -478,7 +478,7 @@
      5
     ],
     "surface": "brush",
-    "note": "Dead leaves banked round the Bellwright's roots. Pyre lights them and the fire heats the tree; a Thrum push fans it along the roots"
+    "note": "Dead leaves banked round the great tree's roots, where the Bellwright stands. Pyre lights them and fire under his feet burns him; a Thrum push fans it along the roots"
    },
    {
     "id": "tk_stone_0",
@@ -553,7 +553,7 @@
    "Phase 1 Hoarfrost ward: Thrum or Pyre",
    "Phase 2 against the breaking power",
    "Phase 3 leans against the most-used power",
-   "Chemistry pass: leaves round the roots burn (Pyre) and heat the Bellwright; Thrum pushes fan the fire along them. Four cracked standing stones are cover; a charged Thrum ring breaks them",
+   "Chemistry pass: the Bellwright (a 5 m fighter at the great tree's foot) fights on dead leaves banked round the roots: Pyre lights them and fire under his feet burns him; Thrum pushes fan it along the roots. The iron-bark trees do not burn and carry Volt's current (metal). Four cracked standing stones are cover; a charged Thrum ring breaks them",
    "Win: three patterns answered in a row, then a finisher"
   ],
   "minutes": 7
