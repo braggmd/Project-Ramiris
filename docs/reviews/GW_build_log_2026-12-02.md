@@ -13,6 +13,19 @@ Fresh `bash scripts/dev/test.sh --tag levels`: `pass=34 fail=0` in 7 seconds, ex
 
 Oriid can see, once a level is launched with `--level=festival` or `--level=rabbit_valley`: the Festival course has the three origin starts and the Lockdown gate hand-off, and the valley has the Warrenkin gate, Nim's run, and the outer runs. The campaign still starts on talk cards. That is SL-1.
 
+## Step 7. SL-4 slice check, then CR-3
+
+SL-4 DONE. At the end of a quest run the game prints:
+
+```
+[slice] reached=yes forced=1
+[slice] q_lab_pyre: labyrinth.pyre.echo
+```
+
+That line showed up in `bash scripts/dev/test.sh --tag campaign` (`pass=23 fail=0`, exit 0). The one forced step is the Pyre Echo flag on a headless skip, and the line names the quest. There is no `scene.pro_*` and no `course.fest.*` in the list. `dotnet build`: succeeded, 5 warnings, 0 errors.
+
+CR-3 SKIPPED. `ThrallKind.Basic` is the def id `thrall`, a Thrall of the Unknown (`EnemyAI.cs:176-179`). Beast Tribes are a different canon entry (`data/lore/glossary.json:461-464`). `Morale.cs` was not changed.
+
 ## Step 6. SL-3 route switch for gating and wards (OPTION)
 
 DONE, and flagged. A route file may set `"gating"` and `"wards"`. Absent means off. `data/tests/routes/slice_v1.json` sets both true, so the slice Oriid launches still seals powers until a labyrinth is cleared and still puts wards on the Keeper. A chapter run with no route file keeps today's behaviour: gating on, and wards follow `WardsInCampaign` (still true). The queue's C1 asked for both defaults off even on a chapter run. That was not shipped, because it would turn the Keeper ward off for the Act tests and for any chapter start. The switch is in place for routes. It is OPTION until Duke logs Oriid's words.

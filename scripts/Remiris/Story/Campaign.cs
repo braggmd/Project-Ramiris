@@ -302,6 +302,8 @@ public partial class Campaign : Node3D
         SyncAge();
         QuestRunDone = Remiris.Systems.QuestCampaign.Finished;
         Objective = "";
+        GD.Print($"[slice] reached={(QuestRunDone ? "yes" : "no")} forced={QuestForced.Count}");
+        foreach (var f in QuestForced) GD.Print("[slice] " + f);
         if (QuestRunDone) { await Card(g, "quest.route_end", QuestForced.Count > 0 ? $"\n\n{QuestForced.Count} step(s) were set by the game because their scene is not built yet." : ""); Finished = true; }
     }
 
