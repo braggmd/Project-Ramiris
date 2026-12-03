@@ -1,0 +1,2527 @@
+{
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "source": "story Claude/scripts/encounters/world_content_v1.json via tools/world_content_sync.py",
+ "about": "Repeatable world content: work-board templates and notices, road encounters, tavern rumours, Collector's book Leads. Systems owns numbers and spawning; story owns words.",
+ "storyRules": {
+  "boards": "Every area has a work board (districts doc). A board shows up to 3 open notices and adds one at dawn. A template does not repeat in the same region inside its cooldown. Every slot fills from hand-placed sites, people and fauna that fit the region and act; a template never invents a place (anti-filler rule 2).",
+  "pay": "Pay by act from the template size (S 25/50/80/120, M 40/80/130/190 marks). Notice pay counts toward the shared side and work daily soft cap (30/60/100/150 by act, side activities doc); past the cap, pay halves until dawn. Paid through Purse.Earn with reason \"work.<template>\".",
+  "neutral": "Every template and every road encounter has at least one resolution with no deed. Deeds feed the virtue meters only. Side content never moves the ending gate [Oriid Direct - 16:35 - 12/02/2026].",
+  "heart_variants": "Kind, cruel and plain endings sit side by side on the same notice. The player is never told which is which.",
+  "road": "At most one road encounter per 3 minutes of riding, and none within 60 s of a placed site. Each encounter has a cooldown in in-game days (about 40 real minutes each). Time is dawn, day, dusk or night from the city clock; weather from the region's weather. 'any' matches all.",
+  "rumours": "Each tavern shows 3 rumours a day, picked by priority: world events from the last 2 days (3), the player's own reputation and deeds (2), Leads (1), colour (0). A rumour with expires_days drops after that many days. {slots} fill from the flag that matched.",
+  "leads": "The Collector's book gets a Leads tab. Tier 1 never names a place, tier 2 names a region and a landmark, and tier 3 marks the map (anti-filler rule 1: nothing is marked until the player has been told). A Lead can be skipped straight to tier 3 by finding the place. Known Leads carry into New Game+ with the rest of the book.",
+  "flags": "New flag prefixes: work.<template>.<region> (done counts), settlement.<id>=<state> (raiders cycle), sludge.<site>.spread, lead.<id>.tier. Keys like act>=4 and weather.<region>.next are systems names to confirm."
+ },
+ "rules": {
+  "boardSize": 3,
+  "addAtDawn": 1,
+  "fullPayJobsPerDay": 4,
+  "pastCapPay": 0.5,
+  "payFrom": "data/economy/work_orders.json payByAct (S small, M medium) x the resolution's payMult",
+  "deedWeight": {
+   "S": 1,
+   "M": 2,
+   "L": 3
+  },
+  "roadGapSeconds": 180,
+  "roadSiteSeconds": 60,
+  "rumoursPerTavern": 3,
+  "rumourEventDays": 2,
+  "giverFaction": {
+   "city": "guard",
+   "east_farms": "reach",
+   "endless_reach": "reach",
+   "azure_expanse": "sea"
+  }
+ },
+ "regions": {
+  "city": {
+   "name": "Lucendra (every area's work board)",
+   "givers": [
+    "Guard post sergeant",
+    "Relief hall steward",
+    "Inkward Scholar",
+    "Veinworks foreman",
+    "Dustveil market warden"
+   ],
+   "sites": [
+    "the canal steps",
+    "the Veinworks slag yard",
+    "the Dustveil undercity stair",
+    "the Warrenrow digs",
+    "the harbour wall"
+   ],
+   "fauna": [
+    "rats the size of cats",
+    "a Pack Hunter loose in the drains (Act 2 on)"
+   ],
+   "weather": [
+    "fog",
+    "rain"
+   ],
+   "acts": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "east_farms": {
+   "name": "East Farms",
+   "givers": [
+    "Farm reeve",
+    "Relief hall steward"
+   ],
+   "sites": [
+    "the flood ditch",
+    "the old mill race",
+    "the windbreak hedge"
+   ],
+   "fauna": [
+    "coyotes",
+    "foxes at the coops",
+    "a few Cultists at night"
+   ],
+   "weather": [
+    "fog",
+    "rain"
+   ],
+   "acts": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "verdant_crowns": {
+   "name": "Verdant Crowns",
+   "givers": [
+    "Quarry crew boss",
+    "Observatory Scholar"
+   ],
+   "sites": [
+    "the north quarry face",
+    "the Observatory road",
+    "the marmot scree",
+    "the dry cistern"
+   ],
+   "fauna": [
+    "wolves (fog brings them)",
+    "boar",
+    "Pack Hunters (Act 2)"
+   ],
+   "weather": [
+    "fog",
+    "rain"
+   ],
+   "acts": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "ice_range": {
+   "name": "The ice range",
+   "givers": [
+    "Ice cutters' tally-man",
+    "A hermit's note on a post"
+   ],
+   "sites": [
+    "the cutting pond",
+    "the hermit's bridge",
+    "the caribou pass"
+   ],
+   "fauna": [
+    "wolverines",
+    "lynx",
+    "Rimeback (blizzards double them)"
+   ],
+   "weather": [
+    "blizzard",
+    "snow"
+   ],
+   "acts": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "whispering_groves": {
+   "name": "Whispering Groves",
+   "givers": [
+    "Grove Warden (Matron Silverwhisper's people)",
+    "Relief hall steward"
+   ],
+   "sites": [
+    "the chime ring",
+    "the beaver dam",
+    "the fallen oak bridge"
+   ],
+   "fauna": [
+    "elk",
+    "boar",
+    "Skirlers (Act 2)"
+   ],
+   "weather": [
+    "chime_storm",
+    "rain"
+   ],
+   "acts": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "twin_mirrors": {
+   "name": "The great lake (Twin Mirrors)",
+   "givers": [
+    "Lake ferryman",
+    "Dam keeper"
+   ],
+   "sites": [
+    "the dam walk",
+    "the reed jetties",
+    "the lake-shore cliffs"
+   ],
+   "fauna": [
+    "otters",
+    "moose at dawn",
+    "Stiltwing (fog brings them)"
+   ],
+   "weather": [
+    "fog",
+    "rain"
+   ],
+   "acts": [
+    2,
+    3,
+    4
+   ]
+  },
+  "endless_reach": {
+   "name": "Endless Reach and the north-east plains",
+   "givers": [
+    "Windborne rider",
+    "Settlement reeve (Hollin's Farm, Two Wells, Millbrook, Redfield, Kettle Ford, Ashby Cross)"
+   ],
+   "sites": [
+    "the Herds' Highway",
+    "the burned mill",
+    "the Scarred Basin rim",
+    "the windpump at Two Wells"
+   ],
+   "fauna": [
+    "Thunderhoof herds",
+    "Windstriders",
+    "Pack Hunters at night"
+   ],
+   "weather": [
+    "clear",
+    "thunderstep"
+   ],
+   "acts": [
+    2,
+    3,
+    4
+   ]
+  },
+  "verdant_veil": {
+   "name": "Verdant Veil",
+   "givers": [
+    "Verdant Kin canopy warden",
+    "A Scholar camp"
+   ],
+   "sites": [
+    "the root stair",
+    "the canopy lift",
+    "the moss bridge"
+   ],
+   "fauna": [
+    "bears",
+    "Warden and Hulk pairs (Act 3)",
+    "Binders at night"
+   ],
+   "weather": [
+    "rain",
+    "veil_storm"
+   ],
+   "acts": [
+    3,
+    4
+   ]
+  },
+  "azure_expanse": {
+   "name": "Azure Expanse",
+   "givers": [
+    "Reefborn diver",
+    "Harbour master"
+   ],
+   "sites": [
+    "the Shallows tide caves",
+    "the reef gate buoy",
+    "the wreck line"
+   ],
+   "fauna": [
+    "Barnacle Hulks",
+    "Brinejaw at night",
+    "drakes (War-Currents bring them lower)"
+   ],
+   "weather": [
+    "low_tide",
+    "rain",
+    "war_currents"
+   ],
+   "acts": [
+    2,
+    3,
+    4
+   ]
+  },
+  "frostshatter_peaks": {
+   "name": "Frostshatter Peaks",
+   "givers": [],
+   "sites": [
+    "the white pass"
+   ],
+   "fauna": [
+    "muskox",
+    "lynx",
+    "Rimeback"
+   ],
+   "weather": [
+    "blizzard"
+   ],
+   "acts": [
+    3,
+    4
+   ]
+  }
+ },
+ "templates": [
+  {
+   "id": "nt_beast_road",
+   "kind": "beast",
+   "title": "{Beast} on the {road}",
+   "text": "{Giver}: Something keeps taking carts on the {road} at {time}. Clear it, or move it on.",
+   "slots": {
+    "beast": "region fauna, tier fits the act",
+    "road": "a placed road segment",
+    "time": "the beast's hours (dusk or night)"
+   },
+   "regions": [
+    "verdant_crowns",
+    "ice_range",
+    "whispering_groves",
+    "twin_mirrors",
+    "endless_reach",
+    "verdant_veil",
+    "east_farms"
+   ],
+   "size": "small",
+   "cooldownDays": 3,
+   "resolutions": [
+    {
+     "id": "kill",
+     "label": "Kill it.",
+     "result": "The road is clear. The carts run again tomorrow.",
+     "deed": null,
+     "payMult": 1.0,
+     "standing": {}
+    },
+    {
+     "id": "drive",
+     "label": "Drive it off with noise or a measured flame.",
+     "result": "It goes up the hill and stays there. The carts run, and so does it.",
+     "deed": {
+      "pair": "temperance",
+      "sign": 1,
+      "size": "S"
+     },
+     "payMult": 1.0,
+     "standing": {}
+    },
+    {
+     "id": "lead",
+     "label": "Lead it away to its own ground.",
+     "result": "It takes an hour. Nobody sees you do it, and the carts run.",
+     "deed": {
+      "pair": "patience",
+      "sign": 1,
+      "size": "S"
+     },
+     "payMult": 1.0,
+     "standing": {}
+    }
+   ]
+  },
+  {
+   "id": "nt_stragglers",
+   "kind": "fight",
+   "title": "Stragglers from {party}",
+   "text": "{Giver}: {count} of the {party} broke off and are camping at {site}. The Guard pays for each one brought in.",
+   "slots": {
+    "party": "a live raider party (Ash Hounds, Grey Choir, Tallow Men, Redcaps, the Last Tithe in Act 4)",
+    "site": "a placed camp near the party's camp",
+    "count": "3 to 5"
+   },
+   "regions": [
+    "endless_reach",
+    "twin_mirrors",
+    "east_farms"
+   ],
+   "size": "medium",
+   "cooldownDays": 3,
+   "resolutions": [
+    {
+     "id": "fight",
+     "label": "Clear the camp.",
+     "result": "The camp is ash by dawn. The party is one fight weaker.",
+     "deed": null,
+     "payMult": 1.0,
+     "standing": {}
+    },
+    {
+     "id": "bring_in",
+     "label": "Take the ones who yield to the Guard.",
+     "result": "The Guard pays a little more for the living. One of them talks, and the party's camp shows on the map.",
+     "deed": {
+      "pair": "patience",
+      "sign": 1,
+      "size": "S"
+     },
+     "payMult": 1.15,
+     "standing": {}
+    },
+    {
+     "id": "finish",
+     "label": "Kill the ones who yield.",
+     "result": "The pay is the same. The settlement reeve doesn't shake your hand.",
+     "deed": {
+      "pair": "patience",
+      "sign": -1,
+      "size": "M"
+     },
+     "payMult": 1.0,
+     "standing": {}
+    }
+   ]
+  },
+  {
+   "id": "nt_sludge",
+   "kind": "cult",
+   "title": "Sludge at {site}",
+   "text": "{Giver}: Black sludge came up at {site} overnight. The animals won't drink. Somebody has to deal with it before it spreads.",
+   "slots": {
+    "site": "a placed spring, well or pond"
+   },
+   "regions": [
+    "verdant_crowns",
+    "whispering_groves",
+    "endless_reach",
+    "verdant_veil",
+    "twin_mirrors",
+    "east_farms"
+   ],
+   "size": "small",
+   "cooldownDays": 3,
+   "resolutions": [
+    {
+     "id": "cleanse",
+     "label": "Cleanse it with Aqua.",
+     "result": "The water runs clear. A heron is back by evening.",
+     "deed": {
+      "pair": "kindness",
+      "sign": 1,
+      "size": "S"
+     },
+     "payMult": 1.0,
+     "standing": {}
+    },
+    {
+     "id": "burn",
+     "label": "Burn it off, carefully.",
+     "result": "It burns down to grey crust and the water comes back slowly.",
+     "deed": {
+      "pair": "temperance",
+      "sign": 1,
+      "size": "S"
+     },
+     "payMult": 1.0,
+     "standing": {}
+    },
+    {
+     "id": "report",
+     "label": "Mark it for the Guard and move on.",
+     "result": "A Guard crew seals it two days later. Half pay.",
+     "deed": null,
+     "payMult": 0.5,
+     "standing": {}
+    }
+   ]
+  },
+  {
+   "id": "nt_escort",
+   "kind": "escort",
+   "title": "Walk {who} to {place}",
+   "text": "{Giver}: {Who} needs to reach {place} before dark, and the road isn't kind lately.",
+   "slots": {
+    "who": "pilgrims, a Scholar with instruments, a family moving house",
+    "place": "a placed settlement, camp or shrine"
+   },
+   "regions": [
+    "verdant_crowns",
+    "whispering_groves",
+    "endless_reach",
+    "twin_mirrors",
+    "verdant_veil",
+    "azure_expanse"
+   ],
+   "size": "medium",
+   "cooldownDays": 3,
+   "resolutions": [
+    {
+     "id": "arrive",
+     "label": "Get them there.",
+     "result": "They arrive. One of them remembers your name next time.",
+     "deed": null,
+     "payMult": 1.0,
+     "standing": {}
+    },
+    {
+     "id": "share",
+     "label": "Share your food on the road.",
+     "result": "They arrive fed and talkative. Standing with the giver goes up.",
+     "deed": {
+      "pair": "charity",
+      "sign": 1,
+      "size": "S"
+     },
+     "payMult": 1.0,
+     "standing": {
+      "giver": 1
+     }
+    },
+    {
+     "id": "charge",
+     "label": "Charge them extra halfway, when they can't say no.",
+     "result": "They pay. They also tell everyone they meet.",
+     "deed": {
+      "pair": "charity",
+      "sign": -1,
+      "size": "M"
+     },
+     "payMult": 1.5,
+     "standing": {
+      "giver": -2
+     }
+    }
+   ]
+  },
+  {
+   "id": "nt_missing",
+   "kind": "search",
+   "title": "Missing: {name}",
+   "text": "{Giver}: {Name} went out to {site} and hasn't come back. Last seen at {time}.",
+   "slots": {
+    "name": "a named person (a child, a herder, a deserter)",
+    "site": "a placed site with tracks to read",
+    "time": "a clock part"
+   },
+   "regions": [
+    "city",
+    "verdant_crowns",
+    "whispering_groves",
+    "twin_mirrors",
+    "endless_reach",
+    "ice_range"
+   ],
+   "size": "small",
+   "cooldownDays": 3,
+   "resolutions": [
+    {
+     "id": "return",
+     "label": "Bring them home.",
+     "result": "Someone cries at the door. You're given soup whether you want it or not.",
+     "deed": null,
+     "payMult": 1.0,
+     "standing": {}
+    },
+    {
+     "id": "let_go",
+     "label": "They don't want to go back. Let them go and say you found no trace.",
+     "result": "No pay. Somewhere a person gets to choose.",
+     "deed": {
+      "pair": "humility",
+      "sign": 1,
+      "size": "S"
+     },
+     "payMult": 0.0,
+     "standing": {}
+    },
+    {
+     "id": "ransom",
+     "label": "Ask the family for more before you say where they are.",
+     "result": "They pay. They don't thank you.",
+     "deed": {
+      "pair": "charity",
+      "sign": -1,
+      "size": "M"
+     },
+     "payMult": 1.5,
+     "standing": {}
+    }
+   ]
+  },
+  {
+   "id": "nt_storm_delivery",
+   "kind": "delivery",
+   "title": "Medicine to {place} before the {weather}",
+   "text": "{Giver}: A box for {place}. The {weather} is coming in, and after that nobody gets through for a day.",
+   "slots": {
+    "place": "a placed settlement or camp",
+    "weather": "the region's weather, forecast by the board"
+   },
+   "regions": [
+    "endless_reach",
+    "whispering_groves",
+    "ice_range",
+    "azure_expanse",
+    "verdant_veil"
+   ],
+   "size": "small",
+   "cooldownDays": 3,
+   "resolutions": [
+    {
+     "id": "deliver",
+     "label": "Deliver it in time.",
+     "result": "It arrives dry. The weather hits an hour later, and you're inside.",
+     "deed": {
+      "pair": "diligence",
+      "sign": 1,
+      "size": "S"
+     },
+     "payMult": 1.0,
+     "standing": {}
+    },
+    {
+     "id": "late",
+     "label": "Deliver it after the storm.",
+     "result": "It still helps. Half pay.",
+     "deed": null,
+     "payMult": 0.5,
+     "standing": {}
+    },
+    {
+     "id": "sell",
+     "label": "Sell it at the next stall.",
+     "result": "Good price. Somebody at {place} goes without.",
+     "deed": {
+      "pair": "kindness",
+      "sign": -1,
+      "size": "M"
+     },
+     "payMult": 2.0,
+     "standing": {}
+    }
+   ]
+  },
+  {
+   "id": "nt_debt",
+   "kind": "collect",
+   "title": "Collect {amount} from {who}",
+   "text": "{Giver}: {Who} owes {amount} marks. Get it, and keep a tenth.",
+   "slots": {
+    "who": "a named debtor in the city or a settlement",
+    "amount": "20 to 200 by act"
+   },
+   "regions": [
+    "city",
+    "endless_reach",
+    "east_farms",
+    "azure_expanse"
+   ],
+   "size": "small",
+   "cooldownDays": 3,
+   "resolutions": [
+    {
+     "id": "collect",
+     "label": "Collect it.",
+     "result": "They pay. It's what they owed.",
+     "deed": null,
+     "payMult": 1.0,
+     "standing": {}
+    },
+    {
+     "id": "cover",
+     "label": "Pay it yourself and tell them it's settled.",
+     "result": "You're down the money. They don't know who did it, but the street does.",
+     "deed": {
+      "pair": "charity",
+      "sign": 1,
+      "size": "S"
+     },
+     "payMult": -1.0,
+     "standing": {}
+    },
+    {
+     "id": "squeeze",
+     "label": "Take extra for your trouble.",
+     "result": "They pay twice what they owed. Word gets round.",
+     "deed": {
+      "pair": "charity",
+      "sign": -1,
+      "size": "M"
+     },
+     "payMult": 2.0,
+     "standing": {}
+    }
+   ]
+  },
+  {
+   "id": "nt_repair",
+   "kind": "fix",
+   "title": "Dead {machine} at {site}",
+   "text": "{Giver}: The {machine} at {site} stopped. We need it before {deadline}.",
+   "slots": {
+    "machine": "a pump, a windpump, a ferry winch, a pylon",
+    "site": "a placed field-puzzle site (puzzle rules doc)",
+    "deadline": "dusk or the next market day"
+   },
+   "regions": [
+    "east_farms",
+    "endless_reach",
+    "twin_mirrors",
+    "verdant_crowns",
+    "city"
+   ],
+   "size": "small",
+   "cooldownDays": 3,
+   "resolutions": [
+    {
+     "id": "fix",
+     "label": "Fix it properly.",
+     "result": "It runs. The giver adds a meal to the pay.",
+     "deed": {
+      "pair": "diligence",
+      "sign": 1,
+      "size": "S"
+     },
+     "payMult": 1.0,
+     "standing": {}
+    },
+    {
+     "id": "patch",
+     "label": "Patch it to get the pay and go.",
+     "result": "It runs until tomorrow. Then it doesn't.",
+     "deed": {
+      "pair": "diligence",
+      "sign": -1,
+      "size": "S"
+     },
+     "payMult": 1.0,
+     "standing": {}
+    },
+    {
+     "id": "plain",
+     "label": "Fix it the slow way, by hand.",
+     "result": "It runs. Nobody notices how.",
+     "deed": null,
+     "payMult": 1.0,
+     "standing": {}
+    }
+   ]
+  },
+  {
+   "id": "nt_stolen",
+   "kind": "return",
+   "title": "Return {item} to {giver}",
+   "text": "{Giver}: {Item} was taken from my stall. I know who. I just can't go there.",
+   "slots": {
+    "item": "a named object with a story",
+    "giver": "a stall keeper or a family"
+   },
+   "regions": [
+    "city",
+    "azure_expanse",
+    "endless_reach"
+   ],
+   "size": "small",
+   "cooldownDays": 3,
+   "resolutions": [
+    {
+     "id": "return",
+     "label": "Bring it back.",
+     "result": "It's back where it belongs, and so is the stall keeper's temper.",
+     "deed": null,
+     "payMult": 1.0,
+     "standing": {}
+    },
+    {
+     "id": "split",
+     "label": "Let the thief keep the part they need to eat, and return the rest.",
+     "result": "Smaller pay. The thief nods to you in the street after.",
+     "deed": {
+      "pair": "kindness",
+      "sign": 1,
+      "size": "S"
+     },
+     "payMult": 0.6,
+     "standing": {}
+    },
+    {
+     "id": "keep",
+     "label": "Keep it, and say it was gone.",
+     "result": "No pay. You have it.",
+     "deed": {
+      "pair": "charity",
+      "sign": -1,
+      "size": "M"
+     },
+     "payMult": 0.0,
+     "standing": {}
+    }
+   ]
+  },
+  {
+   "id": "nt_wanted",
+   "kind": "wanted",
+   "title": "Wanted, alive: {name}",
+   "text": "{Giver}: {Name}, for {crime}. Alive. The Guard pays at any post.",
+   "slots": {
+    "name": "a named outlaw",
+    "crime": "a crime from the law table that fits the region"
+   },
+   "regions": [
+    "city",
+    "east_farms",
+    "endless_reach",
+    "azure_expanse",
+    "twin_mirrors"
+   ],
+   "size": "medium",
+   "cooldownDays": 3,
+   "resolutions": [
+    {
+     "id": "bring",
+     "label": "Bring them in alive.",
+     "result": "They hang their head at the post. The pay is good.",
+     "deed": null,
+     "payMult": 1.0,
+     "standing": {}
+    },
+    {
+     "id": "hear",
+     "label": "Hear them out, and let them go if the story holds.",
+     "result": "No pay. The story was true, and you are the only one who knows it.",
+     "deed": {
+      "pair": "patience",
+      "sign": 1,
+      "size": "S"
+     },
+     "payMult": 0.0,
+     "standing": {}
+    },
+    {
+     "id": "dead",
+     "label": "Bring them in dead.",
+     "result": "The Guard pays half and writes your name down.",
+     "deed": {
+      "pair": "patience",
+      "sign": -1,
+      "size": "M"
+     },
+     "payMult": 0.5,
+     "standing": {}
+    }
+   ]
+  },
+  {
+   "id": "nt_survey",
+   "kind": "survey",
+   "title": "Eyes on {site}",
+   "text": "{Giver}: The Scholars want a fresh look at {site}. Climb, look, write down what changed.",
+   "slots": {
+    "site": "a placed vista, ruin or anchor stone"
+   },
+   "regions": [
+    "verdant_crowns",
+    "whispering_groves",
+    "endless_reach",
+    "verdant_veil",
+    "azure_expanse",
+    "ice_range",
+    "twin_mirrors"
+   ],
+   "size": "small",
+   "cooldownDays": 3,
+   "resolutions": [
+    {
+     "id": "survey",
+     "label": "Climb it and report.",
+     "result": "The map fills in. The Scholars pay and argue about your notes.",
+     "deed": {
+      "pair": "diligence",
+      "sign": 1,
+      "size": "S"
+     },
+     "payMult": 1.0,
+     "standing": {}
+    },
+    {
+     "id": "quick",
+     "label": "Report from the bottom.",
+     "result": "Half pay. Half right.",
+     "deed": null,
+     "payMult": 0.5,
+     "standing": {}
+    },
+    {
+     "id": "sell",
+     "label": "Sell the notes to a rival desk.",
+     "result": "Twice the pay. The Scholars stop posting for you for a week.",
+     "deed": {
+      "pair": "charity",
+      "sign": -1,
+      "size": "S"
+     },
+     "payMult": 2.0,
+     "standing": {
+      "scholars": -1
+     }
+    }
+   ]
+  },
+  {
+   "id": "nt_relief",
+   "kind": "gather",
+   "title": "{N} {thing} for the relief hall",
+   "text": "{Giver}: The relief hall needs {n} {thing} from {spot}. That's all. Just {n}.",
+   "slots": {
+    "n": "3 to 6, never more",
+    "thing": "a plant, fish or crystal that grows at that spot",
+    "spot": "a placed gathering spot"
+   },
+   "regions": [
+    "city",
+    "east_farms",
+    "whispering_groves",
+    "verdant_crowns",
+    "twin_mirrors",
+    "azure_expanse"
+   ],
+   "size": "small",
+   "cooldownDays": 3,
+   "resolutions": [
+    {
+     "id": "bring",
+     "label": "Bring them.",
+     "result": "The steward checks each one and says thank you twice.",
+     "deed": null,
+     "payMult": 1.0,
+     "standing": {}
+    },
+    {
+     "id": "extra",
+     "label": "Bring double and say nothing.",
+     "result": "The steward notices anyway.",
+     "deed": {
+      "pair": "charity",
+      "sign": 1,
+      "size": "S"
+     },
+     "payMult": 1.0,
+     "standing": {
+      "relief": 1
+     }
+    },
+    {
+     "id": "sell",
+     "label": "Sell them at market instead.",
+     "result": "More marks. The hall goes short this week.",
+     "deed": {
+      "pair": "kindness",
+      "sign": -1,
+      "size": "S"
+     },
+     "payMult": 1.3,
+     "standing": {}
+    }
+   ]
+  }
+ ],
+ "notices": [
+  {
+   "id": "wb_city_canal_rats",
+   "template": "nt_beast_road",
+   "region": "city",
+   "acts": [
+    1,
+    2
+   ],
+   "giver": "Guard post sergeant, Dustveil",
+   "title": "Rats on the canal steps",
+   "text": "Sergeant Holm: Rats the size of cats on the canal steps after the night bell. Bite marks on two children. Clear the nest under the third arch.",
+   "fill": {
+    "beast": "rats",
+    "road": "canal steps",
+    "time": "night"
+   },
+   "variant": ""
+  },
+  {
+   "id": "wb_city_drain_hunter",
+   "template": "nt_beast_road",
+   "region": "city",
+   "acts": [
+    2,
+    3
+   ],
+   "giver": "Guard post sergeant, Veinworks",
+   "title": "Something in the slag drains",
+   "text": "Sergeant Holm: A Pack Hunter in the slag drains. It took a dog last night. Three of my people won't go down. I don't blame them.",
+   "fill": {
+    "beast": "Pack Hunter",
+    "road": "Veinworks slag drains",
+    "time": "night"
+   },
+   "variant": ""
+  },
+  {
+   "id": "wb_city_debt_ferro",
+   "template": "nt_debt",
+   "region": "city",
+   "acts": [
+    1,
+    2,
+    3
+   ],
+   "giver": "Dustveil market warden",
+   "title": "Collect 40 from Ferro the cooper",
+   "text": "Market warden: Ferro owes the market forty marks in stall rent. He's not a bad sort. Get it anyway.",
+   "fill": {
+    "who": "Ferro the cooper",
+    "amount": "40"
+   },
+   "variant": ""
+  },
+  {
+   "id": "wb_city_missing_bell",
+   "template": "nt_missing",
+   "region": "city",
+   "acts": [
+    1,
+    2
+   ],
+   "giver": "Relief hall steward, Warrenrow",
+   "title": "Missing: Bell Annis, age nine",
+   "text": "Steward: Bell Annis went down the Warrenrow digs after a dog. Last seen at dusk. Her mother is at the hall and won't sit down.",
+   "fill": {
+    "name": "Bell Annis",
+    "site": "the Warrenrow digs",
+    "time": "dusk"
+   },
+   "variant": ""
+  },
+  {
+   "id": "wb_farms_ditch",
+   "template": "nt_repair",
+   "region": "east_farms",
+   "acts": [
+    1,
+    2
+   ],
+   "giver": "Farm reeve",
+   "title": "Dead pump at the flood ditch",
+   "text": "Reeve Tamsin Hale: The flood-ditch pump quit, and rain's coming. If it isn't running by dusk, the low field drowns.",
+   "fill": {
+    "machine": "pump",
+    "site": "the flood ditch",
+    "deadline": "dusk"
+   },
+   "variant": ""
+  },
+  {
+   "id": "wb_crowns_quarry_wolves",
+   "template": "nt_beast_road",
+   "region": "verdant_crowns",
+   "acts": [
+    1,
+    2
+   ],
+   "giver": "Quarry crew boss",
+   "title": "Wolves on the Observatory road",
+   "text": "Crew boss Danek: When the fog's down, wolves follow the carts up the Observatory road. They've had two mules. Next it's a carter.",
+   "fill": {
+    "beast": "wolves",
+    "road": "Observatory road",
+    "time": "fog"
+   },
+   "variant": ""
+  },
+  {
+   "id": "wb_crowns_survey_cistern",
+   "template": "nt_survey",
+   "region": "verdant_crowns",
+   "acts": [
+    1,
+    2,
+    3
+   ],
+   "giver": "Observatory Scholar",
+   "title": "Eyes on the dry cistern",
+   "text": "Scholar Oyelaran: The dry cistern's markings changed after the last storm. I can't climb. You can. Copy every line.",
+   "fill": {
+    "site": "the dry cistern"
+   },
+   "variant": ""
+  },
+  {
+   "id": "wb_ice_cutters_bridge",
+   "template": "nt_storm_delivery",
+   "region": "ice_range",
+   "acts": [
+    1,
+    2
+   ],
+   "giver": "Ice cutters' tally-man",
+   "title": "Salve to the hermit's bridge before the blizzard",
+   "text": "Tally-man Orsk: The hermit at the bridge burned his hands on a stove. This salve, before the blizzard shuts the pass.",
+   "fill": {
+    "place": "the hermit's bridge",
+    "weather": "blizzard"
+   },
+   "variant": ""
+  },
+  {
+   "id": "wb_groves_sludge_chime",
+   "template": "nt_sludge",
+   "region": "whispering_groves",
+   "acts": [
+    2,
+    3
+   ],
+   "giver": "Grove Warden",
+   "title": "Sludge at the chime ring",
+   "text": "Warden Aelis: Black sludge in the chime ring's spring. The chimes have gone flat. The Matron wants it gone before the next storm.",
+   "fill": {
+    "site": "the chime ring spring"
+   },
+   "variant": ""
+  },
+  {
+   "id": "wb_groves_relief_moss",
+   "template": "nt_relief",
+   "region": "whispering_groves",
+   "acts": [
+    1,
+    2,
+    3
+   ],
+   "giver": "Relief hall steward",
+   "title": "Four bundles of woundmoss",
+   "text": "Steward: Four bundles of woundmoss from the beaver dam. That's all. Just four.",
+   "fill": {
+    "n": "4",
+    "thing": "bundles of woundmoss",
+    "spot": "the beaver dam"
+   },
+   "variant": ""
+  },
+  {
+   "id": "wb_lake_winch",
+   "template": "nt_repair",
+   "region": "twin_mirrors",
+   "acts": [
+    2,
+    3
+   ],
+   "giver": "Lake ferryman",
+   "title": "Dead ferry winch at the reed jetties",
+   "text": "Ferryman Corr: The winch at the reed jetties seized. Folk are wading. Somebody'll drown in fog.",
+   "fill": {
+    "machine": "ferry winch",
+    "site": "the reed jetties",
+    "deadline": "the next fog"
+   },
+   "variant": ""
+  },
+  {
+   "id": "wb_lake_stragglers_tallow",
+   "template": "nt_stragglers",
+   "region": "twin_mirrors",
+   "acts": [
+    3
+   ],
+   "giver": "Dam keeper",
+   "title": "Stragglers from the Tallow Men",
+   "text": "Dam keeper: Four of the Tallow Men camp under the shore cliffs, two bends past the dam. They watch the walk at night.",
+   "fill": {
+    "party": "Tallow Men",
+    "site": "the lake-shore cliffs",
+    "count": "4"
+   },
+   "variant": ""
+  },
+  {
+   "id": "wb_reach_ash_hounds",
+   "template": "nt_stragglers",
+   "region": "endless_reach",
+   "acts": [
+    2,
+    3
+   ],
+   "giver": "Settlement reeve, Hollin's Farm",
+   "title": "Stragglers from the Ash Hounds",
+   "text": "Reeve Hollin: Five Ash Hounds in the gully below the burned mill. They're waiting for the rest. Don't let them wait long.",
+   "fill": {
+    "party": "Ash Hounds",
+    "site": "the gully below the burned mill",
+    "count": "5"
+   },
+   "variant": ""
+  },
+  {
+   "id": "wb_reach_escort_twowells",
+   "template": "nt_escort",
+   "region": "endless_reach",
+   "acts": [
+    2,
+    3
+   ],
+   "giver": "Windborne rider",
+   "title": "Walk the Breck family to Two Wells",
+   "text": "Rider Kesh: The Brecks are moving to Two Wells with everything they own on one cart. Get them there before dark. I'd do it, but my herd won't wait.",
+   "fill": {
+    "who": "the Breck family",
+    "place": "Two Wells"
+   },
+   "variant": ""
+  },
+  {
+   "id": "wb_reach_windpump",
+   "template": "nt_repair",
+   "region": "endless_reach",
+   "acts": [
+    2,
+    3,
+    4
+   ],
+   "giver": "Settlement reeve, Two Wells",
+   "title": "Dead windpump at Two Wells",
+   "text": "Reeve Ama Breck: The windpump's dead and the trough's dry. A Thunderstep storm would fix it in a second. So would you.",
+   "fill": {
+    "machine": "windpump",
+    "site": "Two Wells",
+    "deadline": "the next market day"
+   },
+   "variant": ""
+  },
+  {
+   "id": "wb_veil_root_stair",
+   "template": "nt_survey",
+   "region": "verdant_veil",
+   "acts": [
+    3,
+    4
+   ],
+   "giver": "A Scholar camp",
+   "title": "Eyes on the root stair",
+   "text": "Scholar Ilves: The root stair moved again in the last Veil Storm. I need its new shape before the Kin cut a new path through it.",
+   "fill": {
+    "site": "the root stair"
+   },
+   "variant": ""
+  },
+  {
+   "id": "wb_azure_wanted_stormcaller",
+   "template": "nt_wanted",
+   "region": "azure_expanse",
+   "acts": [
+    2,
+    3
+   ],
+   "giver": "Harbour master",
+   "title": "Wanted, alive: Merrow Quill",
+   "text": "Harbour master: Merrow Quill, Stormcaller, for cutting a Reefborn net-line and the boat it held. Alive. She knows where the rest of them anchor.",
+   "fill": {
+    "name": "Merrow Quill",
+    "crime": "wrecking"
+   },
+   "variant": ""
+  },
+  {
+   "id": "wb_azure_stolen_charm",
+   "template": "nt_stolen",
+   "region": "azure_expanse",
+   "acts": [
+    2,
+    3
+   ],
+   "giver": "Reefborn diver",
+   "title": "Return a diver's charm",
+   "text": "Diver Sela: My grandmother's tide charm went off my line while I was down. A dock boy has it. He's hungry. He isn't wicked.",
+   "fill": {
+    "item": "a tide charm",
+    "giver": "Sela"
+   },
+   "variant": ""
+  },
+  {
+   "id": "wb_farms_missing_deserter",
+   "template": "nt_missing",
+   "region": "east_farms",
+   "acts": [
+    4
+   ],
+   "giver": "Guard post sergeant",
+   "title": "Missing: Guardsman Pell Varo",
+   "text": "Sergeant: Pell Varo left his post the night the moon split. Last seen walking toward the farms. His mother wants him home. So does the Guard, for different reasons.",
+   "fill": {
+    "name": "Pell Varo",
+    "site": "the windbreak hedge",
+    "time": "dawn"
+   },
+   "variant": "deserter (let_go open)"
+  },
+  {
+   "id": "wb_city_relief_act4",
+   "template": "nt_relief",
+   "region": "city",
+   "acts": [
+    4
+   ],
+   "giver": "Relief hall steward, Lumen Ring",
+   "title": "Six blankets' worth of wool",
+   "text": "Steward: The burned-out families from the plains are sleeping in the hall. Six bales of wool from the Dustveil market. Paid. Fast.",
+   "fill": {
+    "n": "6",
+    "thing": "bales of wool",
+    "spot": "the Dustveil market"
+   },
+   "variant": ""
+  }
+ ],
+ "road": [
+  {
+   "id": "rd_reach_lame_mare",
+   "region": "endless_reach",
+   "parts": [
+    "dusk"
+   ],
+   "weather": [
+    "any"
+   ],
+   "acts": [
+    2,
+    3
+   ],
+   "need": "",
+   "who": "Windborne rider",
+   "lines": [
+    "She's walking beside her mare instead of riding it. The left fore is swollen.",
+    "\"Camp's past the second ridge. I'll make it by moonrise. Probably.\""
+   ],
+   "cooldownDays": 7,
+   "choices": [
+    {
+     "label": "Walk her to camp.",
+     "result": "An hour's walk. The Clans hear of it by morning.",
+     "deed": {
+      "pair": "kindness",
+      "sign": 1,
+      "size": "S"
+     },
+     "give": ""
+    },
+    {
+     "label": "Point her the short way and ride on.",
+     "result": "She nods. She'll make it.",
+     "deed": null,
+     "give": ""
+    }
+   ]
+  },
+  {
+   "id": "rd_crowns_fog_cart",
+   "region": "verdant_crowns",
+   "parts": [
+    "dusk",
+    "night"
+   ],
+   "weather": [
+    "fog"
+   ],
+   "acts": [
+    1,
+    2
+   ],
+   "need": "",
+   "who": "Quarry carter",
+   "lines": [
+    "A cart creaks out of the fog with one lantern. Something pads along behind it, keeping pace.",
+    "\"Don't look at them. They go when the road bends.\""
+   ],
+   "cooldownDays": 7,
+   "choices": [
+    {
+     "label": "Walk beside the cart to the bend.",
+     "result": "The wolves peel off at the bend, the way he said.",
+     "deed": null,
+     "give": ""
+    },
+    {
+     "label": "Turn and face the wolves.",
+     "result": "Three of them. The carter doesn't stop to watch.",
+     "deed": null,
+     "give": ""
+    }
+   ]
+  },
+  {
+   "id": "rd_lake_fog_jetty",
+   "region": "twin_mirrors",
+   "parts": [
+    "dawn"
+   ],
+   "weather": [
+    "fog"
+   ],
+   "acts": [
+    2,
+    3
+   ],
+   "need": "",
+   "who": "Old fisher",
+   "lines": [
+    "\"Wait. Hear that? Long legs in the reeds.\"",
+    "A Stiltwing's head rises out of the fog, very slowly, and turns."
+   ],
+   "cooldownDays": 7,
+   "choices": [
+    {
+     "label": "Wait with her until it walks on.",
+     "result": "Ten quiet minutes. She gives you the morning's best fish.",
+     "deed": {
+      "pair": "patience",
+      "sign": 1,
+      "size": "S"
+     },
+     "give": "fish.lake_perch"
+    },
+    {
+     "label": "Go round by the shore path.",
+     "result": "Longer, and colder.",
+     "deed": null,
+     "give": ""
+    }
+   ]
+  },
+  {
+   "id": "rd_reach_storm_pylon",
+   "region": "endless_reach",
+   "parts": [
+    "day",
+    "dusk"
+   ],
+   "weather": [
+    "thunderstep"
+   ],
+   "acts": [
+    2,
+    3,
+    4
+   ],
+   "need": "",
+   "who": "Herder",
+   "lines": [
+    "Lightning walks across the grass toward an old pylon. A herder is sheltering under it.",
+    "He thinks the iron makes it safe."
+   ],
+   "cooldownDays": 7,
+   "choices": [
+    {
+     "label": "Run and pull him out.",
+     "result": "The bolt hits the pylon behind you both. It hums, charged.",
+     "deed": {
+      "pair": "diligence",
+      "sign": 1,
+      "size": "S"
+     },
+     "give": ""
+    },
+    {
+     "label": "Shout a warning from where you are.",
+     "result": "He hears you, just. He runs the wrong way, then the right one.",
+     "deed": null,
+     "give": ""
+    }
+   ]
+  },
+  {
+   "id": "rd_groves_chime_child",
+   "region": "whispering_groves",
+   "parts": [
+    "day",
+    "dusk"
+   ],
+   "weather": [
+    "chime_storm"
+   ],
+   "acts": [
+    1,
+    2,
+    3
+   ],
+   "need": "",
+   "who": "A child",
+   "lines": [
+    "In the Chime Storm the Thralls go quiet, and so does everything else.",
+    "A child is walking toward the loudest chimes with her hands over her ears, smiling."
+   ],
+   "cooldownDays": 7,
+   "choices": [
+    {
+     "label": "Take her hand and walk her out.",
+     "result": "Her name is Wren. She lives two hollows over and wants to tell you about every chime.",
+     "deed": null,
+     "give": ""
+    },
+    {
+     "label": "Follow her in.",
+     "result": "She knows the way to the chime ring better than you. There's a Whisper Shard Lead in it.",
+     "deed": null,
+     "give": "lead.ws_02"
+    }
+   ]
+  },
+  {
+   "id": "rd_azure_lowtide_diver",
+   "region": "azure_expanse",
+   "parts": [
+    "dawn"
+   ],
+   "weather": [
+    "low_tide"
+   ],
+   "acts": [
+    2,
+    3
+   ],
+   "need": "",
+   "who": "Reefborn diver",
+   "lines": [
+    "The tide is out further than it should be. A diver is stuck in a Shallows cave mouth, her net caught on the rock.",
+    "\"Don't cut the net. It's my whole week.\""
+   ],
+   "cooldownDays": 7,
+   "choices": [
+    {
+     "label": "Free the net without cutting it.",
+     "result": "Slow work. She shares the catch.",
+     "deed": {
+      "pair": "patience",
+      "sign": 1,
+      "size": "S"
+     },
+     "give": "fish.shallows_koi"
+    },
+    {
+     "label": "Cut it and get her out.",
+     "result": "She's out. She's also short a week.",
+     "deed": null,
+     "give": ""
+    }
+   ]
+  },
+  {
+   "id": "rd_veil_moving_trees",
+   "region": "verdant_veil",
+   "parts": [
+    "dusk"
+   ],
+   "weather": [
+    "veil_storm"
+   ],
+   "acts": [
+    3,
+    4
+   ],
+   "need": "",
+   "who": "Verdant Kin guide",
+   "lines": [
+    "The trees lean together and the path is gone.",
+    "A guide steps out of the bark. \"I'll take you through. Tell me a story while we walk. A true one.\""
+   ],
+   "cooldownDays": 7,
+   "choices": [
+    {
+     "label": "Tell her the truth about the night of the Festival.",
+     "result": "She listens all the way through. Standing with the Kin goes up.",
+     "deed": null,
+     "give": ""
+    },
+    {
+     "label": "Find your own way through.",
+     "result": "It takes a while. The trees seem amused.",
+     "deed": null,
+     "give": ""
+    }
+   ]
+  },
+  {
+   "id": "rd_farms_mud_cart",
+   "region": "east_farms",
+   "parts": [
+    "day"
+   ],
+   "weather": [
+    "rain"
+   ],
+   "acts": [
+    1,
+    2,
+    3
+   ],
+   "need": "",
+   "who": "Farmer",
+   "lines": [
+    "A cart is axle-deep in mud and the farmer is pushing it alone, swearing mildly."
+   ],
+   "cooldownDays": 7,
+   "choices": [
+    {
+     "label": "Lift it out with Draw.",
+     "result": "It rises like it weighs nothing. He looks at you for a long moment.",
+     "deed": {
+      "pair": "humility",
+      "sign": 1,
+      "size": "S"
+     },
+     "give": ""
+    },
+    {
+     "label": "Put your shoulder to it.",
+     "result": "Both of you are mud to the knee. He shares his flask.",
+     "deed": null,
+     "give": ""
+    }
+   ]
+  },
+  {
+   "id": "rd_ice_lost_sled",
+   "region": "ice_range",
+   "parts": [
+    "day",
+    "dusk"
+   ],
+   "weather": [
+    "blizzard"
+   ],
+   "acts": [
+    1,
+    2
+   ],
+   "need": "",
+   "who": "Ice cutter",
+   "lines": [
+    "Out of the white, a sled with no driver, the dogs whining.",
+    "Twenty paces on, a man sitting in the snow, very calm, which is the bad kind of calm."
+   ],
+   "cooldownDays": 7,
+   "choices": [
+    {
+     "label": "Get him on the sled and take him to the cutting pond.",
+     "result": "He wakes up in the hut and asks who you are, twice.",
+     "deed": {
+      "pair": "kindness",
+      "sign": 1,
+      "size": "S"
+     },
+     "give": ""
+    },
+    {
+     "label": "Light a fire here and wait out the storm with him.",
+     "result": "A long night. He tells you where the old hermit hid his tools.",
+     "deed": null,
+     "give": "lead.hermit_cache"
+    }
+   ]
+  },
+  {
+   "id": "rd_reach_cult_captives",
+   "region": "endless_reach",
+   "parts": [
+    "night"
+   ],
+   "weather": [
+    "any",
+    "clear"
+   ],
+   "acts": [
+    2,
+    3
+   ],
+   "need": "",
+   "who": "Cult patrol",
+   "lines": [
+    "Torchlight on the Herds' Highway: four Cultists walking three farmers on a rope.",
+    "They haven't seen you."
+   ],
+   "cooldownDays": 7,
+   "choices": [
+    {
+     "label": "Free them.",
+     "result": "A short, ugly fight. The farmers run home without a word.",
+     "deed": {
+      "pair": "kindness",
+      "sign": 1,
+      "size": "S"
+     },
+     "give": ""
+    },
+    {
+     "label": "Follow them to their camp.",
+     "result": "The camp shows on the map. The farmers go in with them.",
+     "deed": null,
+     "give": ""
+    }
+   ]
+  },
+  {
+   "id": "rd_any_refugees",
+   "region": "endless_reach",
+   "parts": [
+    "day"
+   ],
+   "weather": [
+    "any"
+   ],
+   "acts": [
+    4
+   ],
+   "need": "ws.settle.*.state=burned",
+   "who": "Burned-out family",
+   "lines": [
+    "A family walks the road with a handcart, coming from a settlement that isn't there any more.",
+    "\"Is the relief hall still giving bread?\""
+   ],
+   "cooldownDays": 7,
+   "choices": [
+    {
+     "label": "Give them your food and tell them where the hall is.",
+     "result": "They walk on a little faster.",
+     "deed": {
+      "pair": "charity",
+      "sign": 1,
+      "size": "S"
+     },
+     "give": ""
+    },
+    {
+     "label": "Tell them where the hall is.",
+     "result": "They thank you and walk on.",
+     "deed": null,
+     "give": ""
+    }
+   ]
+  },
+  {
+   "id": "rd_outskirts_deserter",
+   "region": "city",
+   "parts": [
+    "night"
+   ],
+   "weather": [
+    "rain"
+   ],
+   "acts": [
+    2,
+    3,
+    4
+   ],
+   "need": "",
+   "who": "Guard deserter",
+   "lines": [
+    "A man in a Guard coat with the badge torn off, standing in the rain at the outskirts gate.",
+    "\"I'm not going back in. I just need to know if my sister's on the relief list.\""
+   ],
+   "cooldownDays": 7,
+   "choices": [
+    {
+     "label": "Find out for him.",
+     "result": "She is. He goes in after all.",
+     "deed": {
+      "pair": "kindness",
+      "sign": 1,
+      "size": "S"
+     },
+     "give": ""
+    },
+    {
+     "label": "Tell him to ask at the gate himself.",
+     "result": "He stands there a while longer.",
+     "deed": null,
+     "give": ""
+    }
+   ]
+  },
+  {
+   "id": "rd_crowns_moon_scholars",
+   "region": "verdant_crowns",
+   "parts": [
+    "night"
+   ],
+   "weather": [
+    "clear"
+   ],
+   "acts": [
+    4
+   ],
+   "need": "",
+   "who": "Observatory Scholars",
+   "lines": [
+    "Three Scholars on the Observatory road with a brass glass pointed at the split moon.",
+    "\"The seam's wider than last week. Or it isn't, and we're tired.\""
+   ],
+   "cooldownDays": 7,
+   "choices": [
+    {
+     "label": "Look through the glass.",
+     "result": "It's wider. They write that down very carefully.",
+     "deed": null,
+     "give": ""
+    },
+    {
+     "label": "Leave them to it.",
+     "result": "They're still arguing when you're out of earshot.",
+     "deed": null,
+     "give": ""
+    }
+   ]
+  },
+  {
+   "id": "rd_reach_herd_crossing",
+   "region": "endless_reach",
+   "parts": [
+    "dawn"
+   ],
+   "weather": [
+    "any"
+   ],
+   "acts": [
+    2,
+    3,
+    4
+   ],
+   "need": "",
+   "who": "Thunderhoof herd",
+   "lines": [
+    "The herd crosses the road, and keeps crossing. The ground hums."
+   ],
+   "cooldownDays": 7,
+   "choices": [
+    {
+     "label": "Wait for the last one.",
+     "result": "Six minutes. A calf stops to look at you.",
+     "deed": {
+      "pair": "patience",
+      "sign": 1,
+      "size": "S"
+     },
+     "give": ""
+    },
+    {
+     "label": "Ride round the long way.",
+     "result": "The long way is very long.",
+     "deed": null,
+     "give": ""
+    }
+   ]
+  },
+  {
+   "id": "rd_azure_wreck",
+   "region": "azure_expanse",
+   "parts": [
+    "day",
+    "dusk"
+   ],
+   "weather": [
+    "war_currents"
+   ],
+   "acts": [
+    2,
+    3
+   ],
+   "need": "",
+   "who": "Stormcaller survivors",
+   "lines": [
+    "A Stormcaller skiff on the rocks, two sailors clinging to it. Pirates, by the flag.",
+    "The cargo is floating free."
+   ],
+   "cooldownDays": 7,
+   "choices": [
+    {
+     "label": "Pull them out.",
+     "result": "They're pirates. They're also grateful, for now.",
+     "deed": {
+      "pair": "kindness",
+      "sign": 1,
+      "size": "S"
+     },
+     "give": ""
+    },
+    {
+     "label": "Leave them and take the cargo.",
+     "result": "Good salvage. You don't look back.",
+     "deed": {
+      "pair": "charity",
+      "sign": -1,
+      "size": "M"
+     },
+     "give": "salvage.wreck"
+    },
+    {
+     "label": "Pull them out and hand them to the harbour master.",
+     "result": "The harbour master pays for them.",
+     "deed": null,
+     "give": ""
+    }
+   ]
+  },
+  {
+   "id": "rd_veil_binder",
+   "region": "verdant_veil",
+   "parts": [
+    "night"
+   ],
+   "weather": [
+    "any"
+   ],
+   "acts": [
+    3,
+    4
+   ],
+   "need": "",
+   "who": "Binder",
+   "lines": [
+    "Ahead on the moss bridge, a Binder drags something that used to be a deer and is still walking."
+   ],
+   "cooldownDays": 7,
+   "choices": [
+    {
+     "label": "Fight it on the bridge.",
+     "result": "The bridge holds. The deer finally lies still.",
+     "deed": null,
+     "give": ""
+    },
+    {
+     "label": "Wait in the dark until it passes.",
+     "result": "It passes close enough to touch.",
+     "deed": null,
+     "give": ""
+    }
+   ]
+  }
+ ],
+ "rumours": [
+  {
+   "id": "rm_settle_watched",
+   "kind": "event",
+   "priority": 3,
+   "taverns": [
+    "any"
+   ],
+   "need": "ws.settle.{id}.state=watched",
+   "lines": [
+    "Riders on the ridge above {settlement} two nights running. They lock up early out there now.",
+    "If I had family in {settlement}, I'd be sending for them."
+   ],
+   "pointsTo": {
+    "kind": "settlement",
+    "id": "{id}"
+   },
+   "expiresDays": 1
+  },
+  {
+   "id": "rm_settle_burned",
+   "kind": "event",
+   "priority": 3,
+   "taverns": [
+    "any"
+   ],
+   "need": "ws.settle.{id}.state=burned",
+   "lines": [
+    "{settlement} burned. The ones who got out are sleeping in the relief hall.",
+    "Nobody's going after the {party}. Nobody's paid to."
+   ],
+   "pointsTo": {
+    "kind": "camp",
+    "id": "{party_camp}"
+   },
+   "expiresDays": 2
+  },
+  {
+   "id": "rm_settle_safe",
+   "kind": "event",
+   "priority": 3,
+   "taverns": [
+    "any"
+   ],
+   "need": "ws.settle.{id}.state=safe",
+   "lines": [
+    "They lit a bonfire in {settlement} last night. First in a year. Someone finished the {party}.",
+    "They're saying it was one person. They always say that."
+   ],
+   "pointsTo": {},
+   "expiresDays": 3
+  },
+  {
+   "id": "rm_heart_good",
+   "kind": "player",
+   "priority": 2,
+   "taverns": [
+    "any"
+   ],
+   "need": "ws.heart.band=good|ws.heart.band=absolute_good",
+   "lines": [
+    "There's someone going about who pays other folks' debts and walks off before they're thanked. Mad, probably.",
+    "My cousin says they carried a sheep out of a ditch. A sheep."
+   ],
+   "pointsTo": {},
+   "expiresDays": 0
+  },
+  {
+   "id": "rm_heart_evil",
+   "kind": "player",
+   "priority": 2,
+   "taverns": [
+    "any"
+   ],
+   "need": "ws.heart.band=evil|ws.heart.band=absolute_evil",
+   "lines": [
+    "Keep your stall shut when that one walks past. You know who I mean.",
+    "I heard they made a man pay twice for his own rescue. I heard it twice, so it's true."
+   ],
+   "pointsTo": {},
+   "expiresDays": 0
+  },
+  {
+   "id": "rm_heart_neutral",
+   "kind": "player",
+   "priority": 2,
+   "taverns": [
+    "any"
+   ],
+   "need": "ws.heart.band=neutral",
+   "lines": [
+    "Hard to say what that one's for. Does the work, takes the pay, doesn't stop to chat.",
+    "Better than most, I suppose."
+   ],
+   "pointsTo": {},
+   "expiresDays": 0
+  },
+  {
+   "id": "rm_warrant",
+   "kind": "player",
+   "priority": 3,
+   "taverns": [
+    "any"
+   ],
+   "need": "ws.wanted>=1",
+   "lines": [
+    "The Guard's posted a face at the Spine. Looks a bit like you, if you squint. I'm not squinting.",
+    "Drink your drink."
+   ],
+   "pointsTo": {},
+   "expiresDays": 2
+  },
+  {
+   "id": "rm_priest_almoner",
+   "kind": "event",
+   "priority": 3,
+   "taverns": [
+    "any"
+   ],
+   "need": "campaign.priest.dead.almoner",
+   "lines": [
+    "The Almoner's hall is shut. They're saying the books were all a lie, every page of it.",
+    "Bread's still coming, though. Somebody else is paying."
+   ],
+   "pointsTo": {},
+   "expiresDays": 4
+  },
+  {
+   "id": "rm_district_lost",
+   "kind": "event",
+   "priority": 3,
+   "taverns": [
+    "any"
+   ],
+   "need": "ws.district.{id}.state=lost",
+   "lines": [
+    "Nobody goes into {district} after dark now. Nobody goes in by day either, if they can help it.",
+    "My brother had a shop there. Had."
+   ],
+   "pointsTo": {
+    "kind": "district",
+    "id": "{id}"
+   },
+   "expiresDays": 0
+  },
+  {
+   "id": "rm_moon_split",
+   "kind": "colour",
+   "priority": 1,
+   "taverns": [
+    "any"
+   ],
+   "need": "ws.act>=4",
+   "lines": [
+    "You saw it. Everyone saw it. A line straight across, clean as a knife.",
+    "My gran said when it comes that close it's listening. My gran said a lot of things."
+   ],
+   "pointsTo": {},
+   "expiresDays": 6
+  },
+  {
+   "id": "rm_storm_coming",
+   "kind": "event",
+   "priority": 2,
+   "taverns": [
+    "endless_reach",
+    "city"
+   ],
+   "need": "weather.next=storm",
+   "lines": [
+    "The Clans are bringing the herds in. That means a Thunderstep storm by tomorrow.",
+    "Anyone with iron on their roof should take it down."
+   ],
+   "pointsTo": {},
+   "expiresDays": 1
+  },
+  {
+   "id": "rm_legend_fish",
+   "kind": "lead",
+   "priority": 1,
+   "taverns": [
+    "any"
+   ],
+   "need": "",
+   "lines": [
+    "There's a fish under the dam walk as long as a man. I've seen it. I had a drink first, but I've seen it.",
+    "Only bites at dawn in fog, they say."
+   ],
+   "pointsTo": {
+    "kind": "lead",
+    "id": "lead.fish_dam_legend"
+   },
+   "expiresDays": 0
+  },
+  {
+   "id": "rm_pits_champion",
+   "kind": "colour",
+   "priority": 2,
+   "taverns": [
+    "any"
+   ],
+   "need": "ws.side.pits.rank>=8",
+   "lines": [
+    "New name at the top of the Pits ladder. Fights like they've got somewhere else to be.",
+    "I lost a week's pay on the other one."
+   ],
+   "pointsTo": {},
+   "expiresDays": 0
+  },
+  {
+   "id": "rm_ink_locked_shelf",
+   "kind": "lead",
+   "priority": 1,
+   "taverns": [
+    "any"
+   ],
+   "need": "ws.act>=3",
+   "lines": [
+    "There's a shelf in the Inkward archive the Scholars won't talk about. Locked since before my grandfather.",
+    "They say the lock's been oiled, though. Recently."
+   ],
+   "pointsTo": {
+    "kind": "lead",
+    "id": "lead.is_01"
+   },
+   "expiresDays": 0
+  },
+  {
+   "id": "rm_peaks_tracks",
+   "kind": "lead",
+   "priority": 1,
+   "taverns": [
+    "any"
+   ],
+   "need": "ws.act>=3",
+   "lines": [
+    "A trapper came down off the white pass with a story about tracks in the snow, too small for deer, too neat for anything else.",
+    "Then he went back up. Nobody's seen him since. He was always like that."
+   ],
+   "pointsTo": {
+    "kind": "lead",
+    "id": "lead.peaks_tracks"
+   },
+   "expiresDays": 0
+  },
+  {
+   "id": "rm_romance",
+   "kind": "player",
+   "priority": 2,
+   "taverns": [
+    "any"
+   ],
+   "need": "romance.saiya|romance.rhen|romance.kaelin|romance.lirael|romance.wade",
+   "lines": [
+    "I hear you've been seen at dusk with a certain someone. Don't look at me like that. Everyone hears everything here.",
+    "Good for you. Somebody should be happy."
+   ],
+   "pointsTo": {},
+   "expiresDays": 5
+  },
+  {
+   "id": "rm_sludge_spread",
+   "kind": "event",
+   "priority": 3,
+   "taverns": [
+    "any"
+   ],
+   "need": "ws.sludge.{site}.spread>=1",
+   "lines": [
+    "The sludge at {site} is spreading. Two more springs this week.",
+    "The Guard says it's in hand. The Guard says that about everything."
+   ],
+   "pointsTo": {
+    "kind": "notice",
+    "id": "nt_sludge"
+   },
+   "expiresDays": 0
+  },
+  {
+   "id": "rm_relief_short",
+   "kind": "event",
+   "priority": 2,
+   "taverns": [
+    "any"
+   ],
+   "need": "recent:work.relief.sold",
+   "lines": [
+    "The relief hall's down to half bread. Somebody sold the moss that was meant for it.",
+    "If I find out who, I'll sell them."
+   ],
+   "pointsTo": {},
+   "expiresDays": 3
+  }
+ ],
+ "leads": [
+  {
+   "id": "lead.ws_02",
+   "find": "ws_02",
+   "kind": "whisper_shard",
+   "tiers": [
+    {
+     "tier": 1,
+     "source": "rumour or road (rd_groves_chime_child)",
+     "text": "Children in the Groves say a Shard sings back when the chimes go flat.",
+     "marksMap": false
+    },
+    {
+     "tier": 2,
+     "source": "Grove Warden",
+     "text": "The Warden says the old ones hid a Shard where the chimes are loudest and the ground is lowest.",
+     "marksMap": false
+    },
+    {
+     "tier": 3,
+     "source": "reading the land: the chime ring in a Chime Storm",
+     "text": "Under the chime ring's lowest stone.",
+     "marksMap": true
+    }
+   ]
+  },
+  {
+   "id": "lead.ws_06",
+   "find": "ws_06",
+   "kind": "whisper_shard",
+   "tiers": [
+    {
+     "tier": 1,
+     "source": "rumour",
+     "text": "The ice cutters won't cut near the caribou pass. They say the ice there has voices in it.",
+     "marksMap": false
+    },
+    {
+     "tier": 2,
+     "source": "Ice cutters' tally-man",
+     "text": "The tally-man marks a spot on the pass where the ice was laid by hand, long ago.",
+     "marksMap": false
+    },
+    {
+     "tier": 3,
+     "source": "vista: the caribou pass",
+     "text": "In the hand-laid ice at the top of the caribou pass, near the Frostshatter side.",
+     "marksMap": true
+    }
+   ]
+  },
+  {
+   "id": "lead.ws_09",
+   "find": "ws_09",
+   "kind": "whisper_shard",
+   "tiers": [
+    {
+     "tier": 1,
+     "source": "rumour",
+     "text": "Windborne riders say the old engines in the Scarred Basin hum when a storm's coming.",
+     "marksMap": false
+    },
+    {
+     "tier": 2,
+     "source": "Windborne rider",
+     "text": "The rider says one engine hums all the time, storm or no storm.",
+     "marksMap": false
+    },
+    {
+     "tier": 3,
+     "source": "reading the land: the basin rim in a Thunderstep storm",
+     "text": "The engine that hums without a storm, on the Scarred Basin rim.",
+     "marksMap": true
+    }
+   ]
+  },
+  {
+   "id": "lead.ws_10",
+   "find": "ws_10",
+   "kind": "whisper_shard",
+   "tiers": [
+    {
+     "tier": 1,
+     "source": "rumour",
+     "text": "The Kin have a story about a governor who never raised her voice once.",
+     "marksMap": false
+    },
+    {
+     "tier": 2,
+     "source": "Verdant Kin canopy warden",
+     "text": "The warden says her house is still in the canopy, up a lift nobody rides.",
+     "marksMap": false
+    },
+    {
+     "tier": 3,
+     "source": "vista: the canopy lift",
+     "text": "At the top of the canopy lift nobody rides.",
+     "marksMap": true
+    }
+   ]
+  },
+  {
+   "id": "lead.fk_03",
+   "find": "fk_03",
+   "kind": "king_scrap",
+   "tiers": [
+    {
+     "tier": 1,
+     "source": "rumour",
+     "text": "Reefborn divers say there's writing in the Shallows that the tide reads twice a day.",
+     "marksMap": false
+    },
+    {
+     "tier": 2,
+     "source": "Reefborn diver",
+     "text": "Sela says it only shows at low tide, inside the caves.",
+     "marksMap": false
+    },
+    {
+     "tier": 3,
+     "source": "low tide at the Shallows tide caves",
+     "text": "On the back wall of the deepest tide cave, at low tide.",
+     "marksMap": true
+    }
+   ]
+  },
+  {
+   "id": "lead.fk_05",
+   "find": "fk_05",
+   "kind": "king_scrap",
+   "tiers": [
+    {
+     "tier": 1,
+     "source": "rumour",
+     "text": "An Inkward porter swears the archive has a page that won't stay filed.",
+     "marksMap": false
+    },
+    {
+     "tier": 2,
+     "source": "Inkward Scholar",
+     "text": "The Scholar says it keeps turning up in the wrong drawer, always the same wrong drawer.",
+     "marksMap": false
+    },
+    {
+     "tier": 3,
+     "source": "Inkward archive",
+     "text": "The wrong drawer, third cabinet from the window.",
+     "marksMap": true
+    }
+   ]
+  },
+  {
+   "id": "lead.is_01",
+   "find": "is_01",
+   "kind": "sentence_page",
+   "tiers": [
+    {
+     "tier": 1,
+     "source": "rumour (rm_ink_locked_shelf)",
+     "text": "There's a locked shelf in the Inkward archive, and someone oils the lock.",
+     "marksMap": false
+    },
+    {
+     "tier": 2,
+     "source": "Inkward Scholar",
+     "text": "The Scholar admits the deep stacks go further down than the plan shows.",
+     "marksMap": false
+    },
+    {
+     "tier": 3,
+     "source": "Inkward archive, the deep stacks",
+     "text": "Under the locked shelf, in the deep stacks.",
+     "marksMap": true
+    }
+   ]
+  },
+  {
+   "id": "lead.is_07",
+   "find": "is_07",
+   "kind": "sentence_page",
+   "tiers": [
+    {
+     "tier": 1,
+     "source": "rumour",
+     "text": "A bookbinder in Inkward says someone wrote in the margin of a book that nobody's allowed to read.",
+     "marksMap": false
+    },
+    {
+     "tier": 2,
+     "source": "the bookbinder",
+     "text": "The bookbinder rebinds the archive's oldest books. One came in with a note in the margin, and he copied it.",
+     "marksMap": false
+    },
+    {
+     "tier": 3,
+     "source": "the bookbinder's bench",
+     "text": "His copy is in the drawer of his bench.",
+     "marksMap": true
+    }
+   ]
+  },
+  {
+   "id": "lead.fish_dam_legend",
+   "find": "side.fish.legend_dam",
+   "kind": "legend_fish",
+   "tiers": [
+    {
+     "tier": 1,
+     "source": "rumour (rm_legend_fish)",
+     "text": "A fish as long as a man under the dam walk.",
+     "marksMap": false
+    },
+    {
+     "tier": 2,
+     "source": "Lake ferryman",
+     "text": "Corr says it only bites at dawn in fog, on festival sugar.",
+     "marksMap": false
+    },
+    {
+     "tier": 3,
+     "source": "the dam walk",
+     "text": "The deep pool at the end of the dam walk, dawn, fog, festival sugar.",
+     "marksMap": true
+    }
+   ]
+  },
+  {
+   "id": "lead.card_seven_hands",
+   "find": "side.card.painted_dawnlight",
+   "kind": "painted_card",
+   "tiers": [
+    {
+     "tier": 1,
+     "source": "rumour",
+     "text": "An old Sevens player at the Lumen Ring tavern has a painted Dawnlight card and won't play it.",
+     "marksMap": false
+    },
+    {
+     "tier": 2,
+     "source": "the old player",
+     "text": "He'll stake it against a full hand of seven suits. Nothing less.",
+     "marksMap": false
+    },
+    {
+     "tier": 3,
+     "source": "the Lumen Ring tavern, at dusk",
+     "text": "Beat him at Sevens with a full hand.",
+     "marksMap": true
+    }
+   ]
+  },
+  {
+   "id": "lead.seed_moonbell",
+   "find": "side.seed.moonbell",
+   "kind": "rare_seed",
+   "tiers": [
+    {
+     "tier": 1,
+     "source": "rumour",
+     "text": "Moonbell seeds only come from the Groves, and only the night after a Chime Storm.",
+     "marksMap": false
+    },
+    {
+     "tier": 2,
+     "source": "Grove Warden",
+     "text": "The Warden says to look under the oldest elk paths, where the chimes fell.",
+     "marksMap": false
+    },
+    {
+     "tier": 3,
+     "source": "the fallen oak bridge",
+     "text": "Under the fallen oak bridge, the night after a Chime Storm.",
+     "marksMap": true
+    }
+   ]
+  },
+  {
+   "id": "lead.peaks_tracks",
+   "find": "peaks_tracks",
+   "kind": "mystery",
+   "tiers": [
+    {
+     "tier": 1,
+     "source": "rumour (rm_peaks_tracks)",
+     "text": "Tracks in the snow on the white pass, too small for deer, too neat for anything else.",
+     "marksMap": false
+    },
+    {
+     "tier": 2,
+     "source": "Ice cutters' tally-man",
+     "text": "Orsk says the trapper always went up the white pass on the far side of the caribou herds.",
+     "marksMap": false
+    },
+    {
+     "tier": 3,
+     "source": "the white pass",
+     "text": "The white pass. What's there is not on this page.",
+     "marksMap": true
+    }
+   ]
+  }
+ ]
+}

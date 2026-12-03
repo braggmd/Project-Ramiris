@@ -444,6 +444,66 @@
    "type": "flag",
    "setBy": "Story/Cutscene.cs (owed: one line at the end, cutscene.<id>.seen)",
    "note": "cutscene.<id>.seen; store achievements read cs_end_*, cs_2_open_map, cs_4_seal_break, cs_5_door, cs_5_moon_gate, ng_wake (systems 12/03)"
+  },
+  {
+   "prefix": "ws.board.",
+   "type": "value",
+   "setBy": "Systems/WorldContent.cs",
+   "note": "open notice ids per region (systems 12/03, world content)"
+  },
+  {
+   "prefix": "ws.work.",
+   "type": "value",
+   "setBy": "Systems/WorldContent.cs",
+   "note": "work-board cooldowns, done counts, jobs paid per day, recent sells (systems 12/03, world content)"
+  },
+  {
+   "prefix": "ws.road.",
+   "type": "value",
+   "setBy": "Systems/WorldContent.cs",
+   "note": "last day a road encounter was met (systems 12/03, world content)"
+  },
+  {
+   "prefix": "ws.rumour.",
+   "type": "value",
+   "setBy": "Systems/WorldContent.cs",
+   "note": "first day a rumour was heard (systems 12/03, world content)"
+  },
+  {
+   "prefix": "ws.lead.",
+   "type": "value",
+   "setBy": "Systems/WorldContent.cs",
+   "note": "Collector's book Lead tier 0-3 (systems 12/03, world content)"
+  },
+  {
+   "prefix": "ws.sludge.",
+   "type": "value",
+   "setBy": "owed (sludge spread system)",
+   "note": "ws.sludge.<site>.spread, read by rumours (systems 12/03, world content)"
+  },
+  {
+   "prefix": "ws.side.",
+   "type": "value",
+   "setBy": "side activities (owed)",
+   "note": "ws.side.pits.rank etc. (systems 12/03, world content)"
+  },
+  {
+   "prefix": "ws.act",
+   "type": "value",
+   "setBy": "Story/QuestCampaign.cs",
+   "note": "current act (systems 12/03, world content)"
+  },
+  {
+   "prefix": "ws.wanted",
+   "type": "value",
+   "setBy": "Systems/LawDriver.cs",
+   "note": "warrant level 0-5 (systems 12/03, world content)"
+  },
+  {
+   "prefix": "ws.heart.band",
+   "type": "value",
+   "setBy": "Systems/HeartBands.cs",
+   "note": "private Heart band (systems 12/03, world content)"
   }
  ],
  "renames": [
