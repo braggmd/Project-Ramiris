@@ -156,6 +156,30 @@ public partial class Campaign : Node3D
         }
     }
 
+    /// <summary>Seconds each card stays up when the game plays itself for a capture (--quest-demo). 0 = a person plays.</summary>
+    public static float QuestDemoPace;
+    /// <summary>Plays the route with no hands on it, at a pace a viewer can read: each card waits, then takes its first
+    /// option; walks and fights are passed after a short look. For video captures only.</summary>
+    async void AutoDemo(int g)
+    {
+        float card = 0f, idle = 0f;
+        while (Alive(g) && Remiris.Systems.QuestCampaign.Enabled && !Remiris.Systems.QuestCampaign.Finished)
+        {
+            float d = (float)GetProcessDeltaTime();
+            if (Ui != null && Ui.CardOpen)
+            {
+                idle = 0f; card += d;
+                if (card >= QuestDemoPace) { card = 0f; Ui.Choice = 0; }
+            }
+            else
+            {
+                card = 0f; idle += d;
+                if (idle >= QuestDemoPace * Constants.QuestDemoIdleFactor) { idle = 0f; _skip = true; }
+            }
+            await Frame();
+        }
+    }
+
     async Task QuestRun(int g)
     {
         SetChild(true); AgeStage.Set(Age.Child);
@@ -167,6 +191,7 @@ public partial class Campaign : Node3D
         var labsRun = new HashSet<int>();
         int stuck = 0;
         if (QuestSkipTo.Length > 0) { AutoSkipTo(g, QuestSkipTo); _kid.HelpVisible = false; }
+        else if (QuestDemoPace > 0f) { AutoDemo(g); _kid.HelpVisible = false; }
         Remiris.UI.RemirisHud.HideStamina = true;
         Remiris.Systems.WorldTime.Enabled = true;   // systems KI-4: dawn, weather and day-part hooks run in the quest campaign
         if (WorldState.GetInt("quest_campaign.started") == 0)

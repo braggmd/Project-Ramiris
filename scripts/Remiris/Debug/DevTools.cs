@@ -66,6 +66,8 @@ public static class DevTools
             if (a == "--labyrinth-rooms") Campaign.LabyrinthRooms = true;
             if (a.StartsWith("--quest-skip-to=")) Campaign.QuestSkipTo = a["--quest-skip-to=".Length..];
             if (a == "--quest-campaign") Campaign.QuestRoute = "slice_v1";
+            if (a == "--quest-demo") Campaign.QuestDemoPace = Constants.QuestDemoCardSeconds;
+            if (a.StartsWith("--quest-demo=") && float.TryParse(a["--quest-demo=".Length..], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var qd)) Campaign.QuestDemoPace = qd;
             if (a.StartsWith("--quest-campaign=")) Campaign.QuestRoute = a["--quest-campaign=".Length..];
             if (a == "--music") Remiris.Audio.MusicDirector.Enabled = true;
             if (a == "--wards") Remiris.AI.EnemyWard.Enabled = true;

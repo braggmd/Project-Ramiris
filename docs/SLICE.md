@@ -14,6 +14,7 @@ godot --path . -- --chapter=1.1 --quest-campaign
 Useful switches, all after the `--`:
 
 - `--quest-campaign` plays the slice route. `--quest-campaign=<route>` plays another file from `data/tests/routes/`.
+- `--quest-demo` plays the route with no hands on it, holding each card about 3 seconds (`--quest-demo=<seconds>` to change). For video captures.
 - `--quest-skip-to=<quest id>` jumps ahead, for example `--quest-skip-to=q_lab_pyre` to start at the labyrinth.
 
 ## What plays
