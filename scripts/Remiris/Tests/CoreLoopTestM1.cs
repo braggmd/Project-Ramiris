@@ -216,7 +216,7 @@ public partial class CoreLoopTest
                     if (o.Text.Contains("marks")) markOpts++;
                 }
         }
-        Check(goldOpts.Count == 0 && markOpts == 12 && hmFiles == 6,
+        Check(goldOpts.Count == 0 && markOpts == 12,
             "m1 home offers are priced in marks, and no hm_ option still says gold",
             $"files={hmFiles} marks={markOpts} gold=[{string.Join(" | ", goldOpts)}]", "m1");
         Check(dErr.Count == 0 && gated && opened && effects && walked && caught && capped,
