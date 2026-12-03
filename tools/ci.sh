@@ -5,7 +5,7 @@
 #   tools/ci.sh                 quick: build, data, core, access, routes
 #   tools/ci.sh --full          also the v5..v74 regression suites and the frame bench
 #   tools/ci.sh --only routes   one stage (build always runs first): build data core access routes regress bench
-#   GODOT=/path/to/godot tools/ci.sh    pick the Godot 4.7.1 mono binary (default: godot on PATH)
+#   GODOT=/path/to/godot tools/ci.sh    pick the Godot 4.7.2 mono binary (default: godot on PATH)
 #   REMIRIS_CI_OUT=dir          where logs go (default: $TMPDIR/remiris-ci/<stamp>)
 #
 # Stages

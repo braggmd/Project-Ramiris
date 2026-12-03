@@ -1,4 +1,5 @@
 using System.Threading.Tasks;
+using Godot;
 using Remiris.Core;
 
 namespace Remiris.Tests;
@@ -19,6 +20,8 @@ public partial class CoreLoopTest
         Check(missing && fromStamp && liveWins && shown,
             "build stamp reader uses a live SHA, else the compiled stamp, else unknown",
             $"missing={missing} fromStamp={fromStamp} liveWins={liveWins} build={GameTitle.Build}", "stamp");
+        string engine = Engine.GetVersionInfo()["string"].ToString();
+        Check(engine.StartsWith("4.7.2"), "the engine pin is Godot 4.7.2", engine, "stamp");
         return Task.CompletedTask;
     }
 }

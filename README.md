@@ -1,4 +1,8 @@
-# Remiris — Core-Loop Test Run v6.1 "Power Selector" (Godot 4.7 .NET / C#)
+# Remiris
+
+Engine pin: Godot 4.7.2 .NET / C# (`RemirisTest.csproj`, `scripts/dev/setup.sh`). The editor project name is the v7.4 core-loop test. The window title comes from `GameTitle` (working title plus the WS0 build stamp). Sections below are the version history, newest first.
+
+# Remiris — Core-Loop Test Run v6.1 "Power Selector" (Godot 4.7.2 .NET / C#)
 
 v6.1 is built on v6. The v6 notes follow below.
 
@@ -20,7 +24,7 @@ v6.1 is built on v6. The v6 notes follow below.
 
 ---
 
-# Remiris — Core-Loop Test Run v6 (Godot 4.7 .NET / C#)
+# Remiris — Core-Loop Test Run v6 (Godot 4.7.2 .NET / C#)
 
 v6 is built on v5.7. Every new number is a **PROTOTYPE** placeholder in `Shared/Constants.cs` (v6 block). Agents should read `AGENTS.md` and `CODEMAP.md`.
 
@@ -117,7 +121,7 @@ Changes from v5.7: the pad Context button moved LB → **RB**; lock-on moved RB 
 
 ---
 
-# Remiris — Core-Loop Test Run v5.7 "Demo Notes" final (Godot 4.7 .NET / C#)
+# Remiris — Core-Loop Test Run v5.7 "Demo Notes" final (Godot 4.7.2 .NET / C#)
 
 *v5.7 final = v5.7 part 1 plus Oriid's controller + combat rework: one hand-slot scheme for adults and the kid, the
 context button (stealth / parry / Offense-Defense), the Loose / Tight grips replacing the four stances, slide dodge,
@@ -245,7 +249,7 @@ corruption 0.80 for 3 s, the Tight heavy curve (×0.75 at 15 % → ×2.25 full),
 
 ---
 
-# v5.7 "Demo Notes" part 1 (Godot 4.7 .NET / C#)
+# v5.7 "Demo Notes" part 1 (Godot 4.7.2 .NET / C#)
 
 *v5.7 = v5.6 plus part 1 of Oriid's demo-playthrough notes: a true vault / wall catch, bounce-away from it, a Save
 menu without the checkpoint row, powers out of the inventory (no Remiris Focus), click-to-assign on the power wheel,
@@ -340,7 +344,7 @@ Unchanged canon: parry window 0.2 s Harsh / 0.3 s Easier, Warden 260 HP / 52 per
 
 ---
 
-# Remiris — Core-Loop Test Run v5.6 "Festival + Menus" (Godot 4.7 .NET / C#)
+# Remiris — Core-Loop Test Run v5.6 "Festival + Menus" (Godot 4.7.2 .NET / C#)
 
 *v5.6 = v5.5.1 plus the title screen, difficulty pick, tabbed Settings, Pause + save slots, Framer's HUD kit v3.2, the
 Calm Festival walk before the attack, lamp-sheet lighting, the attack crowd, the one-attacker token and threat stings —
@@ -417,7 +421,7 @@ Automated: `godot --headless --path . --fixed-fps 60 res://tests/core_loop_test.
 - **Attack crowd numbers** (guard HP 18, blow every 1.6 s, cultist HP 10, scream timings) are placeholders.
 - **Screams, stings, chatter** are generated placeholder tones.
 
-# v5.5.1 "Child Refinement" (Godot 4.7 .NET / C#)
+# v5.5.1 "Child Refinement" (Godot 4.7.2 .NET / C#)
 
 *v5.5.1 = v5.5 with five of Oriid's canon rulings that v5.5 had drifted on (stealth hold instead of held breath, 80 %
 corruption slow, the knight's sword kills a lone Warden, parry window by difficulty + counter-kill, lamps are a 10 m noise).
@@ -620,7 +624,7 @@ xvfb-run -a godot --rendering-driver opengl3 --path . res://tests/screenshots.ts
 
 ---
 
-# Remiris — Core-Loop Test Run v5.2 "Plaza Stealth + Enemy AI" (Godot 4.7 .NET / C#)
+# Remiris — Core-Loop Test Run v5.2 "Plaza Stealth + Enemy AI" (Godot 4.7.2 .NET / C#)
 
 *v5.2 = v5.1 "Movement + Combos" plus (1) Framer's plaza v2 powerless-child Prologue laid over the Lumen Ring plaza
 graybox and (2) the first melee enemy AI. Everything below the v5.2 section is the v5.1 README.*
