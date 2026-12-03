@@ -167,7 +167,7 @@ public partial class RingTowerKit : ActKit
     /// <summary>Whether a companion is with the player (by display name). Guess: comp.&lt;first name&gt;.joined.</summary>
     public Func<string, bool> WithPlayer = who => StoryFlags.Has("comp." + who.Split(' ')[0].ToLowerInvariant() + ".joined");
 
-    static readonly StandardMaterial3D Stone = Mat("#B8B2A6"), White = Mat("#F2F0EA", 0.6f), MoonMat = Mat("#D8E4E8", 1.5f);
+    static readonly StandardMaterial3D Stone = Mat("#B8B2A6"), White = Mat("#F2F0EA", 0.6f), MoonMat = Mat("#E6D49A", 1.5f);
 
     protected override void Build()
     {

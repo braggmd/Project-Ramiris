@@ -212,6 +212,7 @@ public partial class CoreLoopTest
         int spareBeforeUp = P.Energy.SpareMagazines;
         int castsBeforeUp = c.CastsFired;
         int refuse0 = P.HealRefusals;
+        Remiris.Systems.Pickups.ClearHeals();   // no bandage and no forage heal: D-pad up refuses
         await JoyButton(Godot.JoyButton.DpadUp, true); await JoyButton(Godot.JoyButton.DpadUp, false); await Frames(2);
         bool upMag = P.Energy.SpareMagazines == spareBeforeUp && P.HealRefusals == refuse0 + 1 && c.CastsFired == castsBeforeUp
                      && !P.Hud.Hotkeys.IsOpen && !P.Embodied.Active && !P.Hud.Inventory.IsOpen;

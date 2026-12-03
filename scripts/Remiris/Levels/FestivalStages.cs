@@ -207,7 +207,7 @@ public partial class FestivalCourse
     Node3D Actor(Stage st, string id, Vector3 f, float yawDeg, Material mat, float h, bool visible = true)
     {
         var mark = StageMark(st, id, "actor", f);
-        mark.RotationDegrees = new Vector3(0f, yawDeg, 0f);
+        mark.RotationDegrees = new Vector3(0f, Mirror * yawDeg, 0f);
         var body = new Node3D { Name = "Body_" + id, Visible = visible };
         mark.AddChild(body);
         var c = new CsgCylinder3D { Name = "Stand", Radius = h * 0.17f, Height = h, Sides = 10, Material = mat, UseCollision = false };
@@ -226,8 +226,9 @@ public partial class FestivalCourse
 
     /// <summary>Stage frames for the cutscene files (see the class summary). Course-local offsets from the files' plaza frame.</summary>
     public static readonly Transform3D SpeechFrame = new(Basis.Identity, new Vector3(0f, 0f, -18.1f));
-    /// <summary>cs_p_cascade: the file's z runs north here (story wiring v1: + (0, 0, 7.4)), so file x stays east and z flips.</summary>
-    public static readonly Transform3D CascadeFrame = new(new Basis(Vector3.Right, Vector3.Up, Vector3.Forward), new Vector3(0f, 0f, -7.4f));
+    /// <summary>cs_p_cascade: the file's z runs north here (story wiring v1: + (0, 0, 7.4)), so z flips; file x runs toward
+    /// the Citadel, which the course mirror (canon 12/03) puts west.</summary>
+    public static readonly Transform3D CascadeFrame = new(new Basis(Vector3.Right * Mirror, Vector3.Up, Vector3.Forward), new Vector3(0f, 0f, -7.4f));
 
     void RegisterStages()
     {

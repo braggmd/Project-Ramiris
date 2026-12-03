@@ -442,7 +442,7 @@ public partial class RegionKit : SliceKit
     // ------------------------------------------------------------------ the city
     internal static readonly (string id, string name, float angle, float r)[] DistrictRing =
     {
-        ("lumen_ring", "Lumen Ring", 0f, 0f), ("citadel_spine", "Citadel Spine", 90f, 230f), ("crown_terraces", "Crown Terraces", 30f, 330f),
+        ("lumen_ring", "Lumen Ring", 0f, 0f), ("citadel_spine", "Citadel Spine", 165f, 230f), ("crown_terraces", "Crown Terraces", 30f, 330f),
         ("inkward", "Inkward", -30f, 330f), ("warrenrow", "Warrenrow", 150f, 330f), ("dustveil", "Dustveil", 210f, 360f), ("veinworks", "Veinworks", 270f, 330f),
         ("civic_heart", "Civic Heart (the Council Hall)", 60f, 160f), ("parkside", "Parkside", 120f, 200f),
     };
@@ -473,6 +473,13 @@ public partial class RegionKit : SliceKit
                 Block("LumenPillar", at + Vector3.Up * 40f, new Vector3(6f, 80f, 6f), Mat("#E8D9A8", 1.2f), true);
                 var l = new OmniLight3D { Name = "LumenLight", OmniRange = 300f, LightEnergy = 3f, LightColor = new Color("#FFE6A8") };
                 AddChild(l); l.GlobalPosition = at + Vector3.Up * 82f;
+            }
+            if (id == "citadel_spine")
+            {   // canon 12/03: the Citadel is a castle on a raised hill, west of the plaza and a bit north
+                var hill = new CsgCylinder3D { Name = "CitadelHill", Radius = 95f, Height = 40f, Sides = 28, Material = Mat("#5F6A4E"), UseCollision = true };
+                AddChild(hill); hill.GlobalPosition = at + Vector3.Up * 20f;
+                Block("CitadelKeep", at + Vector3.Up * 70f, new Vector3(30f, 60f, 26f), Mat("#B0A796"), true);
+                at += Vector3.Up * 40f;
             }
             var rng = new RandomNumberGenerator { Seed = (ulong)(id.Length * 977 + (int)ang) };
             for (int i = 0; i < 10; i++)

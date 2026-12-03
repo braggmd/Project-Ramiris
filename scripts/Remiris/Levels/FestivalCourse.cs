@@ -71,11 +71,14 @@ public partial class FestivalCourse : Node3D
         ["citadel_stair"] = (new(225f, -75f), 4f),   // "foot of the Citadel Spine stair (x=225, z=-75)"
     };
 
-    /// <summary>File frame (x east, y up, z north) to the course's local frame (north is -Z).</summary>
-    public static Vector3 F(float x, float z, float y = 0f) => new(x, y, -z);
+    /// <summary>Canon 12/03 (Oriid): the Citadel is a castle on a raised hill WEST of the plaza. The file frame keeps its
+    /// numbers (+x toward the Citadel) and the course is mirrored onto the map: file +x runs world west.</summary>
+    public const float Mirror = -1f;
+    /// <summary>File frame (x toward the Citadel, y up, z north) to the course's local frame (north is -Z, Citadel west).</summary>
+    public static Vector3 F(float x, float z, float y = 0f) => new(Mirror * x, y, -z);
     public Vector3 W(float x, float z, float y = 0f) => ToGlobal(F(x, z, y));
     /// <summary>A world point back to the file frame (x, z).</summary>
-    public Vector2 Frame(Vector3 world) { var l = ToLocal(world); return new Vector2(l.X, -l.Z); }
+    public Vector2 Frame(Vector3 world) { var l = ToLocal(world); return new Vector2(Mirror * l.X, -l.Z); }
 
     public readonly List<BeatSpot> Beats = new();
     public event Action<string> BeatReached;
@@ -210,7 +213,7 @@ public partial class FestivalCourse : Node3D
     {
         if (!SpawnFoes) return null;
         var feet = W(x, z, 0.05f);
-        var e = EnemyAI.Spawn(this, def, feet, Mathf.DegToRad(faceDeg) + GlobalRotation.Y, loop.Length > 0 ? loop.Select(p => W(p.X, p.Y, 0.05f)) : null, "festival:" + tag);
+        var e = EnemyAI.Spawn(this, def, feet, Mathf.DegToRad(Mirror * faceDeg) + GlobalRotation.Y, loop.Length > 0 ? loop.Select(p => W(p.X, p.Y, 0.05f)) : null, "festival:" + tag);
         Foes.Add(e);
         return e;
     }
@@ -451,6 +454,42 @@ public partial class FestivalCourse : Node3D
         for (int i = 0; i < 6; i++) Span(geo, $"SpineStair{i}", 222f + i * 0.8f, 230f, -79f, -71f, -0.5f, 0.35f * (i + 1), Stone);
         Piece("corpse_blade", "pickup", F(224f, -73.5f, 0.1f), "citadel_stair");
         Piece("cs_p_citadel_stair", "cutscene", F(229f, -75f, 2.1f), "citadel_stair");
+        BuildCitadel(geo);
+    }
+
+    /// <summary>Canon 12/03 (Oriid, 06:57 12/02): the Citadel is a big castle on a raised hill west of the plaza, a bit north,
+    /// looking over the Ring. Backdrop massing only [DRAFT - Claude]: the climb from the stair is a cutscene, so the hill has
+    /// no collision. Art reference: Oriid's own 3D build.</summary>
+    void BuildCitadel(Node geo)
+    {
+        var hillAt = new Vector2(310f, -110f);
+        const float hillH = 38f, top = hillH;
+        var hill = new CsgCylinder3D { Name = "CitadelHill", Radius = 85f, Height = hillH, Sides = 28, Cone = false, Material = M("#5F6A4E"), UseCollision = false };
+        geo.AddChild(hill);
+        hill.Position = F(hillAt.X, hillAt.Y, hillH * 0.5f);
+        var cap = new CsgCylinder3D { Name = "CitadelHillCrown", Radius = 55f, Height = 6f, Sides = 28, Material = M("#6E6A5E"), UseCollision = false };
+        geo.AddChild(cap);
+        cap.Position = F(hillAt.X, hillAt.Y, top + 3f);
+        // the road up the hill face, toward the stair
+        Span(geo, "CitadelRamp", 232f, 262f, -82f, -74f, 0f, 1.2f, Stone, false);
+        var curtain = new CsgCylinder3D { Name = "CitadelCurtain", Radius = 48f, Height = 14f, Sides = 8, Material = M("#9A9284"), UseCollision = false };
+        geo.AddChild(curtain);
+        curtain.Position = F(hillAt.X, hillAt.Y, top + 6f + 7f);
+        curtain.AddChild(new CsgCylinder3D { Name = "Inner", Operation = CsgShape3D.OperationEnum.Subtraction, Radius = 45f, Height = 16f, Sides = 8 });
+        for (int i = 0; i < 8; i++)
+        {
+            float a = Mathf.Tau * i / 8f + Mathf.Pi / 8f;
+            var t = new CsgCylinder3D { Name = $"CitadelTower{i}", Radius = 5f, Height = 24f, Sides = 12, Material = M("#A39A8A"), UseCollision = false };
+            geo.AddChild(t);
+            t.Position = F(hillAt.X + Mathf.Cos(a) * 48f, hillAt.Y + Mathf.Sin(a) * 48f, top + 6f + 12f);
+        }
+        Span(geo, "CitadelKeep", hillAt.X - 14f, hillAt.X + 14f, hillAt.Y - 12f, hillAt.Y + 12f, top + 6f, top + 46f, M("#B0A796"), false);
+        var spire = new CsgCylinder3D { Name = "CitadelSpire", Radius = 6f, Height = 30f, Sides = 12, Cone = true, Material = M("#5A4A3A"), UseCollision = false };
+        geo.AddChild(spire);
+        spire.Position = F(hillAt.X, hillAt.Y, top + 46f + 15f);
+        var lit = new OmniLight3D { Name = "CitadelWindows", LightColor = new Color("#FFB866"), OmniRange = 40f, LightEnergy = 2f };
+        geo.AddChild(lit);
+        lit.Position = F(hillAt.X - 16f, hillAt.Y, top + 30f);
     }
 
     // ------------------------------------------------------------------ play

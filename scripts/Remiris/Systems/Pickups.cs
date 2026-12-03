@@ -65,6 +65,9 @@ public static class Pickups
         return _heal.Where(kv => kv.Value.Hp > 0f && Items.Count(kv.Key) > 0).OrderByDescending(kv => kv.Value.Hp).Select(kv => kv.Key).FirstOrDefault() ?? "";
     }
 
+    /// <summary>Tests: empty the pack of forage heals.</summary>
+    public static void ClearHeals() { Ensure(); foreach (var id in _heal.Keys) while (Items.Count(id) > 0) Items.Take(id); }
+
     /// <summary>Eat one forage heal from the pack. Null when there is none.</summary>
     public static Heal Eat(string id)
     {

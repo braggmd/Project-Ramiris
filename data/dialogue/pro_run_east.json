@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Luna] After the Cascade. A woman points the child east, away from the grates.
+  // [DRAFT - Luna] After the Cascade. A woman points the child west, up the hill to the Citadel (canon 12/03: castle on the raised hill).
   "id": "pro_run_east",
   "draft": true,
   "start": "a",
@@ -7,7 +7,7 @@
     {
       "id": "a",
       "who": "Woman in the crowd",
-      "line": "East! Away from the grates!"
+      "line": "To the Citadel! Everyone west, up the hill to the Citadel stair!"
     }
   ]
 }
