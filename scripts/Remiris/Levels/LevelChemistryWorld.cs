@@ -18,8 +18,8 @@ namespace Remiris.Levels;
 ///   people's property, so the law hears of it (PropertyLaw); raider camps are not, and each holds two crates of stolen
 ///   storm crystals that blow;
 /// - storms: lightning strikes near the player every StormEvery seconds, and favours tall timber and metal;
-/// - fear: wildlife bolts from fire within FearReach and from strikes within StrikeFear; raiders and cultists back off
-///   a fire right beside them and duck a close strike. Thralls never flee.
+/// - fear: wildlife bolts from fire within FearReach and from strikes within StrikeFear (herds stampede, birds flush:
+///   LevelChemistryWild); raiders and cultists back off a fire right beside them and duck a close strike. Thralls never flee.
 /// Weather and time of day act on the ground through ElementWorld.Climate.</summary>
 public partial class LevelChemistry
 {
@@ -33,7 +33,6 @@ public partial class LevelChemistry
     public int Scared { get; private set; }
     public readonly List<(Vector2 at, float r)> ColdZones = new();
     public readonly List<Breakable> Property = new();
-    readonly Dictionary<Node3D, (Vector3 dir, float t)> _bolting = new();
     float _fearT, _stormT = 8f;
     readonly Random _rng = new(4242);
 
@@ -128,19 +127,14 @@ public partial class LevelChemistry
 
     void WorldTick(RegionKit k, float d)
     {
-        // wildlife bolting: plain animals run on their own; wildlife with a brain is spooked through EnemyAI.Spook
-        foreach (var (body, (dir, t)) in _bolting.ToList())
-        {
-            if (!IsInstanceValid(body) || t <= 0f) { _bolting.Remove(body); continue; }
-            body.GlobalPosition += dir * 5f * d;
-            _bolting[body] = (dir, t - d);
-        }
+        WildTick(k, d);
         if ((_fearT += d) >= 0.5f) { _fearT = 0f; FireFear(k); }
         if (Remiris.Field.WeatherHooks.Thunderstorm && Weather.Active && (_stormT -= d) <= 0f)
         {
             _stormT = StormEvery * (0.6f + 0.8f * (float)_rng.NextDouble());
-            var p = Level.Player;
-            if (p != null && IsInstanceValid(p)) StrikeNear(k, p.GlobalPosition);
+            // any seat: in co-op the storm follows both players
+            var seats = Remiris.Coop.CoopWorld.Seats(GetTree(), Level.Player).Where(IsInstanceValid).ToList();
+            if (seats.Count > 0) StrikeNear(k, seats[_rng.Next(seats.Count)].GlobalPosition);
         }
     }
 
@@ -173,7 +167,8 @@ public partial class LevelChemistry
     {
         Strikes++;
         Remiris.Field.WeatherHooks.RequestSkyStrike(at, 1f);
-        ScareFrom(k, at, StrikeFear, 8f, 15f, 1.5f);
+        ScareFrom(k, at, StrikeFear, 8f, 15f, 1.5f, strike: true);
+        StormFlush(k, at);
     }
 
     void FireFear(RegionKit k)
@@ -182,8 +177,11 @@ public partial class LevelChemistry
         foreach (var w in k.Wilds.ToList())
         {
             if (w.Body == null || !IsInstanceValid(w.Body)) continue;
-            var fire = ElementWorld.Grid.In(w.Body.GlobalPosition, FearReach).FirstOrDefault(c => c.Burning);
-            if (fire != null) Bolt(w.Body, w.Foe, fire.Center, 8f);
+            // away from the middle of the fire in reach (not just one cell of it)
+            Vector3 sum = Vector3.Zero; int n = 0;
+            foreach (var c in ElementWorld.Grid.In(w.Body.GlobalPosition, FearReach)) if (c.Burning) { sum += c.Center; n++; }
+            if (n > 0 && !(n == 1 && (sum with { Y = 0 }).DistanceTo(w.Body.GlobalPosition with { Y = 0 }) < 1f)) Bolt(k, w, sum / n, 8f);
+            else if (Host(w)?.Has(StatusIds.Burn) == true) Bolt(k, w, w.Body.GlobalPosition - Heading(w) * 2f, 4f, burning: true);
         }
         foreach (var n in GetTree().GetNodesInGroup("enemy"))
         {
@@ -193,24 +191,13 @@ public partial class LevelChemistry
         }
     }
 
-    void ScareFrom(RegionKit k, Vector3 at, float wildReach, float wildSeconds, float foeReach, float foeSeconds)
+    void ScareFrom(RegionKit k, Vector3 at, float wildReach, float wildSeconds, float foeReach, float foeSeconds, bool strike = false)
     {
         foreach (var w in k.Wilds.ToList())
-            if (w.Body != null && IsInstanceValid(w.Body) && w.Body.GlobalPosition.DistanceTo(at) <= wildReach) Bolt(w.Body, w.Foe, at, wildSeconds);
+            if (w.Body != null && IsInstanceValid(w.Body) && w.Body.GlobalPosition.DistanceTo(at) <= wildReach) Bolt(k, w, at, wildSeconds, strike: strike);
         foreach (var n in GetTree().GetNodesInGroup("enemy"))
             if (n is EnemyAI e && IsInstanceValid(e) && !k.Wilds.Any(w => w.Foe == e) && e.GlobalPosition.DistanceTo(at) <= foeReach)
             { e.Spook(at, foeSeconds); if (e.SpookedNow) Scared++; }
     }
 
-    void Bolt(Node3D body, EnemyAI foe, Vector3 from, float seconds)
-    {
-        if (foe != null) { foe.Spook(from, seconds); if (foe.SpookedNow) Scared++; return; }
-        if (_bolting.ContainsKey(body)) return;
-        var dir = body.GlobalPosition - from; dir.Y = 0f;
-        if (dir.LengthSquared() < 0.01f) dir = Vector3.Forward;
-        _bolting[body] = (dir.Normalized(), seconds * 0.75f);
-        Scared++;
-    }
-
-    public bool Bolting(Node3D body) => _bolting.ContainsKey(body);
 }

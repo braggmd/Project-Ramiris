@@ -27,6 +27,8 @@ public static class ElementWorld
     public static bool Raining { get => Grid.Raining; set { _manualRain = value; Grid.Raining = value || Remiris.Field.WeatherHooks.Raining; } }
     static bool _manualRain;
     public static event Action<ElementEvent> Reacted;
+    /// <summary>A power landed somewhere (any element, any seat): wildlife hears it (cave bats flush, Volt calms the thunderhoof).</summary>
+    public static event Action<Vector3, Polarity, Node> Cast;
     public static int Events { get; private set; }
     public static readonly List<ElementEvent> Recent = new();
     static float _hostT;
@@ -113,6 +115,7 @@ public static class ElementWorld
     public static int ApplyElementAt(Vector3 pos, Polarity element, float strength, float radius = -1f, Node source = null, Vector3 dir = default)
     {
         int n = 0;
+        Cast?.Invoke(pos, element, source);
         foreach (var s in Stimuli.Of(element)) n += ApplyStimulusAt(pos, s, strength, radius, source, dir);
         return n;
     }

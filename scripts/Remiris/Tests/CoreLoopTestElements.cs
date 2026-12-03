@@ -322,6 +322,7 @@ public partial class CoreLoopTest
         ElementWorld.AutoStep = keep;
         Check(capped, "elements a fire in an open field burns a patch about 30 m across and then dies out, never with more than the cap of cells alight", $"peak={peak} cap={ElementTuning.MaxBurning} after2min={ElementWorld.Grid.BurningCount} ash={ash}", "chem");
         await OpenWorldChemistryTests(lv);
+        await WildlifeChemistryTests(lv);
         lv.QueueFree();
         await Frames(2);
 

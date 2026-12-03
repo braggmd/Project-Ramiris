@@ -147,6 +147,7 @@ public partial class LevelChemistry
 
     public override void _ExitTree()
     {
+        WildUnhook();
         if (PropertyLaw.Jurisdiction == (System.Func<Vector3, string>)LawAt) PropertyLaw.Jurisdiction = null;
     }
 }

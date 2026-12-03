@@ -368,6 +368,7 @@ public partial class RegionKit
                 var b = new MeshInstance3D { Name = $"Wild_{p.Creature}_{EcoTicks}_{i}", Mesh = AnimalMesh, MaterialOverride = AnimalMat };
                 AddChild(b);
                 b.GlobalPosition = at + Vector3.Up * 0.45f;
+                LevelChemistry.GiveHost(b);   // the ground's fire, water and frost reach it (LevelChemistryWild)
                 w.Body = b;
             }
             Wilds.Add(w);
