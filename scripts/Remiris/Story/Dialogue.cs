@@ -148,7 +148,27 @@ public static class Dialogue
             if (Current != null) Path.Add(Current.Id);
         }
 
-        string Fill(string s) { foreach (var kv in _vars) s = s.Replace("{" + kv.Key + "}", kv.Value); return s; }
+        string Fill(string s) { foreach (var kv in _vars) s = s.Replace("{" + kv.Key + "}", kv.Value); return FillDefaults(s); }
+
+        /// <summary>Words a caller may leave out. A talk never shows a raw {token}: a missing var falls back to these, and an
+        /// unknown token is dropped with a warning. Wording is [DRAFT - Claude]; callers that know the real value pass it.</summary>
+        public static readonly Dictionary<string, string> Defaults = new()
+        {
+            ["speaker"] = "Someone", ["household"] = "the house", ["labyrinth"] = "the labyrinth",
+            ["fine"] = "Twenty marks", ["bounty"] = "A fat purse", ["debt"] = "Fifty marks",
+            ["fame_match"] = "Your name and your heart tell the same story. That is rarer than you think.",
+        };
+        static readonly System.Text.RegularExpressions.Regex Token = new(@"\{([a-z_]+)\}");
+        public static string FillDefaults(string s)
+        {
+            if (string.IsNullOrEmpty(s) || s.IndexOf('{') < 0) return s;
+            return Token.Replace(s, m =>
+            {
+                if (Defaults.TryGetValue(m.Groups[1].Value, out var v)) return v;
+                GD.PushWarning($"Dialogue: no value for {{{m.Groups[1].Value}}}");
+                return "";
+            }).Replace("  ", " ").Trim();
+        }
         public string Who => Current == null ? "" : Fill(Current.Who);
         public string Line => Current == null ? "" : Fill(Current.Line);
 

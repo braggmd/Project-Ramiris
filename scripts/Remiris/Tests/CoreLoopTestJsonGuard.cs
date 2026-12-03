@@ -47,6 +47,26 @@ public partial class CoreLoopTest
         Check(saw && CityData.Errors.Count == 0 && CityData.Districts.Count > 0,
             "city data names a missing folder, then a reload comes back clean",
             $"saw={saw} errors={CityData.Errors.Count} districts={CityData.Districts.Count}", "json");
+        // No talk or cutscene line may show a raw {token}: each one is a passed var or has a default.
+        var raw = new System.Collections.Generic.List<string>();
+        var tok = new System.Text.RegularExpressions.Regex(@"\{([^}]*)\}");
+        foreach (var dir in new[] { "res://data/dialogue", "res://data/cutscenes" })
+            foreach (var f in Godot.DirAccess.GetFilesAt(dir))
+            {
+                if (!f.EndsWith(".json")) continue;
+                string text = Godot.FileAccess.GetFileAsString(dir + "/" + f);
+                foreach (var line in text.Split('\n'))
+                {
+                    string t = line.Trim();
+                    if (!(t.StartsWith("\"line\"") || t.StartsWith("\"text\"") || t.StartsWith("\"who\"") || t.StartsWith("\"caption\""))) continue;
+                    foreach (System.Text.RegularExpressions.Match m in tok.Matches(t))
+                        if (!Dialogue.Session.Defaults.ContainsKey(m.Groups[1].Value)) raw.Add(f + ":" + m.Value);
+                }
+            }
+        string filled = Dialogue.Session.FillDefaults("Pay {fine}. {nope} Done.");
+        Check(raw.Count == 0 && filled == "Pay Twenty marks. Done.",
+            "no talk or cutscene line shows a raw {token}; missing vars fall back to a default",
+            $"raw={raw.Count} {string.Join(",", raw.GetRange(0, System.Math.Min(5, raw.Count)))} filled='{filled}'", "json");
         return Task.CompletedTask;
     }
 }

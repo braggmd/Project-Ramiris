@@ -1014,7 +1014,7 @@
     {
      "n": 2,
      "seconds": 4,
-     "caption": "Beside you, light takes a shape you know. You put your hand into the light, and she puts hers over it.",
+     "caption": "Beside you, light takes a shape you know. You put your hand into the light, and a hand you know closes over it.",
      "who": null,
      "camera": "normal 40 deg, eye level, locked, on player",
      "light": "Medium two-shot: player and a woman made of light, cream and gold",
@@ -1306,7 +1306,7 @@
     {
      "n": 2,
      "seconds": 4,
-     "caption": "{vessel line, a5_vessel_<id>}",
+     "caption": "They say one thing to the stone, too quietly for you to hear.",
      "who": null,
      "camera": "normal 40 deg, eye level, locked, on vessel",
      "light": "Close, cream key",

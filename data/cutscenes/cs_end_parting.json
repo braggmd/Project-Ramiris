@@ -55,7 +55,7 @@
         -3
       ],
       "look_actor": "vessel",
-      "line": "{vessel line, a5_vessel_<id>}"
+      "line": "They say one thing to the stone, too quietly for you to hear."
     },
     {
       "seconds": 4,
