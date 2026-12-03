@@ -70,3 +70,55 @@ Oriid can see: die in a Pyre room that is not the Keeper fight and wake at that 
 DONE earlier on this same branch, commit `1ea51a4`. Sprint, dodge, and swings do not spend or refuse. The stamina bar stays hidden. Heat, sludge, carry weight, and Long Breath still use the pool.
 
 Fresh suite that covers it: `bash scripts/dev/test.sh` after that commit, `pass=917 fail=0`, exit 0, 5 warnings, 0 errors. Not rebuilt in this step because the files did not change again.
+
+## Later steps on this branch
+
+Fresh full `bash scripts/dev/test.sh` after the code commits, before this log note: `pass=929 fail=0`, exit 0. `dotnet build`: succeeded, 5 warnings, 0 errors. The 7 error lines in the log are the existing "no meta key kind" messages, not failed checks.
+
+### CI regress
+
+DONE `158243b`. The regress stage no longer launches Godot. `tools/ci.sh --only regress` prints `regress skipped (--vN waits on the title screen; the harness takes --v55-only, --v57-only, --v6-only or --tag)` and exits 0. Build in that run: ok, 10 warning lines.
+
+### gen_project.py
+
+DONE `dc52d7e`. The script exits 1 and does not write `project.godot`.
+
+### Cassius kills the guards
+
+DONE `cda2d7b`. Cassius swings at the three King's Guards. The kill caption is `CASSIUS THORNE - Archon.` Wade's caption string is unchanged and still shows at the start of his duel. Wade does not swing at the guards.
+
+### Vitals and the boss bar
+
+DONE `46a93a2`. `HideVitals` hides Health, Ramiris, Magazine, Overload, Embodied, Body temp, and the red boss bar. The quest route turns it on. The objective line and the prompt stay. `55f791c` also frees a leftover Festival or labyrinth when the campaign closes, and turns the help panel back on. That was leaking into later checks.
+
+### Pyre power card
+
+DONE `d3a1e51`. The card keeps its text and shows `textures/v61/wheel/hud_item_icon_pyre_futhark_128.png`. The path is the one constant `Campaign.PyreCardIcon`.
+
+### Festival awnings
+
+DONE `e027d2a`. The claim is true. `FestivalTuning.Shopfronts` lists seven shops (`FestivalTuning.cs:110-113`). `FestivalDressing.Build` paints one tilted board on each (`FestivalDressing.cs:51-53`), and the seven colours were `#7A2E2A`, `#2E4A6A`, `#5A6A2E`, `#7A5A2A`, `#4A2E5A`, `#2E5A52`, `#6A3A2A` (`FestivalDressing.cs:42`). Those are the cloth-like awnings. `ClothAwnings` is false, so every board is the frontage wood tone `#4A4038`. Set that one flag true to bring the colours back. OPTION. `test.sh --tag levels`: the new check passed inside `pass=37 fail=0`.
+
+### Room return includes pyre_r1
+
+DONE `8ac4982`. The death check now covers `pyre_r1` through `pyre_r6`.
+
+### Parry prompt
+
+DONE `a8dcd56`. With `HideVitals` on and the player in combat, the prompt is still `Parry (tap) / Block (hold)`. `test.sh --tag hud`: that check passed (`pass=28 fail=0`). The hud-only process then aborted on shutdown with leaked style boxes. The full suite, which includes the same check, exited 0.
+
+### Test kit on the slice route
+
+No change. The slice route does not call `StashAdultGear` or `StashActIItems`. Those two methods are called only from `PrologueDirector.Start` (`PrologueDirector.cs:359-360`). `Campaign.Begin` stops a Festival run that is already going (`Campaign.cs:58-59`) and does not start one. `QuestRun` calls `QuestCampaign.Start`, which is the quest loader, not the Festival stash.
+
+### Citadel stair
+
+The fight and the corpse-blade pickup are gone (`3a3c31d`). The beat is the cutscene cue `cs_p_citadel_stair` (`FestivalCourse.cs:429` and `:591`). The stair itself is still walkable: six collision steps (`FestivalCourse.cs:428`). Walking onto the beat starts the cutscene. It is not a cutscene-only stair.
+
+### Frames
+
+DONE `4f690c2`, rendered with xvfb, OpenGL, and `res://tests/screenshots.tscn -- --slice-review`. Files in `docs/reviews/shots/`: `festival-flat.png`, `festival-street.png`, `festival-stair.png`, `pyre-entry.png`, `pyre-echo-r6.png`, `hud-vitals-hidden.png`, `pyre-power-card.png`. The Echo figure is in room six and the talk line is on screen. The power card shows the orange Kenaz. The HUD frame has the objective line and no vitals stack. Grey boxes and the child-mode line are still in the Festival frames.
+
+### Not started
+
+CR-3 stays skipped. `FirePairCombo` stays an unused OPTION, no edit. Glyph v2 was not swapped. DD-2, DD-3, and Mountains Call were not started. DD-2 and MC-5 are separate later jobs, not one shared counter.
