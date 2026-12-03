@@ -325,6 +325,17 @@ public partial class CoreLoopTest
 
     async Task V6Hud()
     {
+        bool hideWas = RemirisHud.HideVitals;
+        RemirisHud.HideVitals = true;
+        P.CombatOverride = () => true;
+        await Frames(2);
+        string wanted = string.Join(",", P.Hud.WantedPrompts().Select(p => p.label));
+        string active = string.Join(",", P.Hud.ActivePrompts);
+        bool parry = P.InCombat && !P.Hidden && wanted.Contains("Parry") && active.Contains("block");
+        P.CombatOverride = null;
+        RemirisHud.HideVitals = hideWas;
+        Check(parry, "the combat parry prompt still shows while the vitals stack is hidden",
+            $"prompts=[{wanted}] active=[{active}]", "hud");
         bool pips = RemirisHud.EffPips(0.69f) == 0 && RemirisHud.EffPips(0.70f) == 1 && RemirisHud.EffPips(0.89f) == 1 && RemirisHud.EffPips(0.90f) == 2 && RemirisHud.EffPips(1.04f) == 2 && RemirisHud.EffPips(1.05f) == 3;
         var inv = P.Inventory; inv.LoadDefault(); P.Caster.ResetSets();
         await Place(new Vector3(0f, 0.05f, 30f), 0f, 10);
