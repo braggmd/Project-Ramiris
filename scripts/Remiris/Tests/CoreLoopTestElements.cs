@@ -341,6 +341,43 @@ public partial class CoreLoopTest
             "elements in the Pyre labyrinth dry brush lies round the roots and bales, and fire lit in the brush walks to a root and the kit burns it",
             $"painted={pl.Chemistry.Painted} brush={brush} rootCaught={rootCaught}", "chem");
         pl.QueueFree();
+
+        // ---- the Festival course: canvas and counters are breakable, the fountain holds water
+        ElementWorld.Reset();
+        var fl = Remiris.Levels.Blockout.Build(this, "festival", new Vector3(40000f, 40f, -40000f), null, spawnFoes: false);
+        await Frames(4);
+        var fgeo = fl.Course?.GetNodeOrNull<Node3D>("Ground");
+        var froof = ElementWorld.FindBreakable(fgeo?.GetNodeOrNull("StallRoof0"));
+        var fcounter = ElementWorld.FindBreakable(fgeo?.GetNodeOrNull("StallCounter0"));
+        var fountain = fgeo?.GetNodeOrNull<Node3D>("Fountain");
+        var fcell = fountain != null ? ElementWorld.Grid.At(fountain.GlobalPosition + Vector3.Up * 0.3f) : null;
+        bool fset = froof is { Mat: StructMat.Cloth } && fcounter is { Mat: StructMat.Timber } && froof.SupportedBy.Contains(fcounter) && (fountain == null || fcell is { Base: Surface.Water });
+        if (fcounter != null) fcounter.Damage(fcounter.MaxHp + 1f);
+        for (int i = 0; i < 4; i++) await Frames(1);
+        Check(fset && fcounter is { Broken: true } && froof is { Broken: true },
+            "elements on the Festival course stall canvas burns, counters are timber, a stall roof falls when its counter breaks, and the yard fountain (orphan start) holds water",
+            $"structures={fl.Chemistry.Structures} painted={fl.Chemistry.Painted} set={fset} roofDown={froof?.Broken}", "chem");
+
+        // ---- the law: breaking or burning owned property is a crime when the player did it
+        var law = Remiris.Story.Law.Attach(this, P);
+        await Frames(1);
+        Remiris.Story.PropertyLaw.ResetArson();
+        int c0 = Remiris.Story.PropertyLaw.Committed, seen0 = law.Witnessed + law.Unseen;
+        var crate = ElementWorld.FindBreakable(fgeo?.GetNodeOrNull("StallCounter1"));
+        crate?.Damage(crate.MaxHp + 1f, P);
+        string k1 = Remiris.Story.PropertyLaw.LastCrime;
+        var other = ElementWorld.FindBreakable(fgeo?.GetNodeOrNull("StallCounter2"));
+        other?.Damage(other.MaxHp + 1f, this);            // not the player: no crime
+        var burn = ElementWorld.FindBreakable(fgeo?.GetNodeOrNull("StallRoof3"));
+        burn?.Ignite(P);
+        for (int i = 0; i < 40 && burn is { Broken: false }; i++) { ElementWorld.Step(0.25f); await Frames(1); }
+        string k2 = Remiris.Story.PropertyLaw.LastCrime;
+        int made = Remiris.Story.PropertyLaw.Committed - c0;
+        Check(k1 == "break_prop" && k2 == "arson" && made == 2 && law.Witnessed + law.Unseen - seen0 == 2,
+            "elements and the law a crate the player smashes is break_prop, a stall the player burns is arson, and damage by anyone else is no crime",
+            $"first={k1} second={k2} made={made} burnt={burn?.Broken}", "chem");
+        law.QueueFree();
+        fl.QueueFree();
         Remiris.Field.WeatherHooks.Raining = wasRain;
         ElementWorld.Reset();
         await Frames(2);

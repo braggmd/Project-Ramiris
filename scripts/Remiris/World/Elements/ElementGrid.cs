@@ -23,6 +23,8 @@ public sealed class ElementCell
     public bool FromRegion;
     /// <summary>Where the fire burning here started (open-field fires die out FieldFireReach from it).</summary>
     public Vector2 Origin;
+    /// <summary>Who lit the fire burning here (passed along as it spreads, so the law can blame an arsonist).</summary>
+    public Node By;
     internal bool Idle => !Burning && Heat <= 0f && Wet <= 0f && Charge <= 0f && Steam <= 0f && IceLeft <= 0f && Regrow <= 0f && PushT <= 0f;
 }
 
@@ -166,6 +168,7 @@ public sealed class ElementGrid
         c.Burning = true;
         c.Heat = 1f;
         c.Origin = from != null ? from.Origin : new Vector2(c.Center.X, c.Center.Z);
+        c.By = src ?? from?.By;
         if (c.Fuel <= 0f) c.Fuel = Stimuli.Fuel(c.Now);
         BurningCount++;
         Wake(c);

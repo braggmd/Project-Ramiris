@@ -42,6 +42,8 @@ public partial class Breakable : Node
     public int Stage => Broken ? 3 : MaxHp <= 0f || float.IsInfinity(MaxHp) ? 0 : Hp > MaxHp * 0.75f ? 0 : Hp > MaxHp * 0.5f ? 1 : Hp > MaxHp * 0.25f ? 2 : 3;
     public event Action<Breakable> Broke;
     public static event Action<Breakable, Node> PropertyDamaged;
+    /// <summary>It was on fire when it broke (the law reads this as arson, not plain damage).</summary>
+    public bool BurnedDown { get; private set; }
     public static readonly List<Breakable> All = new();
 
     Node3D Root => GetParent() as Node3D;
@@ -291,7 +293,7 @@ public partial class Breakable : Node
         if (grid != null && Flammable(Mat) && !Burning)
         {
             var under = grid.At(foot);
-            if (under != null && under.Burning) { Heat += 0.8f * CatchOf(Mat) * dt; if (Heat >= 1f) Ignite(); }
+            if (under != null && under.Burning) { Heat += 0.8f * CatchOf(Mat) * dt; if (Heat >= 1f) Ignite(under.By); }
         }
         if (Burning)
         {
@@ -302,7 +304,7 @@ public partial class Breakable : Node
             // a burning structure lights the ground under and beside it, and anything flammable leaning on it
             if (grid != null)
                 foreach (var c in grid.In(foot, Mathf.Max(b.Size.X, b.Size.Z) * 0.5f + 0.6f))
-                    if (Stimuli.Flammable(c.Now) && !c.Burning && !c.IsWet) { c.Heat += 0.7f * dt; if (c.Heat >= 1f) grid.Ignite(c); }
+                    if (Stimuli.Flammable(c.Now) && !c.Burning && !c.IsWet) { c.Heat += 0.7f * dt; if (c.Heat >= 1f) grid.Ignite(c, _lastSource); }
             var reach = b.Grow(ElementTuning.StructureSpreadReach * 0.5f);
             foreach (var o in All.ToArray())
                 if (o != this && !o.Broken && !o.Burning && Flammable(o.Mat) && reach.Intersects(o.Bounds()))
@@ -327,6 +329,7 @@ public partial class Breakable : Node
         if (Broken || Mat == StructMat.Ancient) return;
         Broken = true;
         bool wasBurning = Burning;
+        BurnedDown = wasBurning;
         Burning = false;
         var box = Bounds();
         foreach (var m in _meshes) if (IsInstanceValid(m)) m.Visible = false;
@@ -349,7 +352,7 @@ public partial class Breakable : Node
     /// <summary>The King's Restoration (and the sandbox reset): whole again, every state cleared.</summary>
     public void Restore()
     {
-        Broken = false; Burning = false; Hp = MaxHp; Heat = Wet = Brittle = Charged = Overcharge = Glow = 0f; _detonateT = -1f;
+        Broken = false; Burning = false; BurnedDown = false; Hp = MaxHp; Heat = Wet = Brittle = Charged = Overcharge = Glow = 0f; _detonateT = -1f;
         foreach (var m in _meshes) if (IsInstanceValid(m)) m.Visible = true;
         foreach (var s in _shapes) if (IsInstanceValid(s)) s.SetDeferred(CollisionShape3D.PropertyName.Disabled, false);
         foreach (var c in _csgCollide) if (IsInstanceValid(c)) c.SetDeferred(CsgShape3D.PropertyName.UseCollision, true);

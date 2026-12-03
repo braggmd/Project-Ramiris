@@ -9,6 +9,7 @@ namespace Remiris.Levels;
 /// - the open world (world_blockout): its grass fields burn (made cell by cell only where something touches them, and a
 ///   single fire stops growing past ElementTuning.MaxBurning cells), its lakes and ponds freeze, soak and carry shock,
 ///   and each raider camp's tents (cloth) and stockade (timber) burn and break;
+/// - the Festival course: stall canvas, counters, the cart and barrel burn and break; the yard fountain holds water;
 /// - the Pyre labyrinth: dry brush round every root and smoke bale, so a cast lights the brush and the fire walks to the
 ///   fuel by itself (the kit's roots and bales already burn from the heat status the burning ground gives them).
 /// Puzzle pieces stay the kits' own; this only adds ground and structures around them. Attached by Blockout._Ready.</summary>
@@ -50,6 +51,36 @@ public partial class LevelChemistry : Node
         if (Level == null || !IsInstanceValid(Level)) return;
         if (Level.Kit is RegionKit world) World(world);
         if (Level.Kit is PyreKit pyre) Pyre(pyre);
+        if (Level.Course != null) Festival(Level.Course);
+    }
+
+    /// <summary>The Festival escape course: stall canvas burns, wooden counters, stall backs, the cart and barrel are
+    /// timber, and the yard fountain holds water. Nobody casts during the escape (the child has no power yet), so this
+    /// is ground truth for later city scenes and for stray fire; course pieces only break if the world sets them alight.</summary>
+    void Festival(FestivalCourse k)
+    {
+        var geo = k.GetNodeOrNull<Node3D>("Ground");
+        if (geo == null) return;
+        for (int i = 0; i < 6; i++)
+        {
+            var roof = geo.GetNodeOrNull<Node3D>($"StallRoof{i}");
+            var counter = geo.GetNodeOrNull<Node3D>($"StallCounter{i}");
+            var rb = roof != null ? Add(roof, StructMat.Cloth) : null;
+            var cb = counter != null ? Add(counter, StructMat.Timber) : null;
+            if (rb != null && cb != null) rb.SupportedBy.Add(cb);
+        }
+        foreach (var n in geo.GetChildren().OfType<Node3D>())
+        {
+            string name = n.Name.ToString();
+            if (name.StartsWith("YardStall_")) Add(n, name.EndsWith("2") ? StructMat.Cloth : StructMat.Timber);
+            else if (name is "StallBacks" or "CartDeck" or "Barrel" or "PebbleBowl") Add(n, StructMat.Timber);
+        }
+        if (geo.GetNodeOrNull<CsgCylinder3D>("Fountain") is { } f)
+        {
+            var c = f.GlobalPosition; float half = f.Radius * 0.7071f;
+            ElementWorld.Grid.PaintRegion(new Rect2(c.X - half, c.Z - half, half * 2f, half * 2f), c.Y + f.Height * 0.5f - 0.1f, Surface.Water);
+            Painted++;
+        }
     }
 
     void World(RegionKit k)
@@ -94,11 +125,13 @@ public partial class LevelChemistry : Node
         }
     }
 
-    void Add(Node3D n, StructMat m)
+    Breakable Add(Node3D n, StructMat m)
     {
-        if (ElementWorld.FindBreakable(n) != null) return;
-        n.AddChild(new Breakable { Name = "Breakable", Mat = m, Owned = true });
+        if (ElementWorld.FindBreakable(n) is { } had) return had;
+        var b = new Breakable { Name = "Breakable", Mat = m, Owned = true };
+        n.AddChild(b);
         Structures++;
+        return b;
     }
 
     /// <summary>World-space flat rectangle and top height of a flat block or plane.</summary>

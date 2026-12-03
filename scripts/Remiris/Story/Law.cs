@@ -99,7 +99,7 @@ public partial class Law : Node
         return l;
     }
 
-    public override void _EnterTree() => Current = this;
+    public override void _EnterTree() { Current = this; PropertyLaw.Hook(); }
     public override void _ExitTree() { if (Current == this) Current = null; }
 
     static bool IsGuard(RingFolk.Person who) => who.Role.Contains("Guard");
