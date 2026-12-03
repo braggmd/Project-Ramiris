@@ -26,6 +26,8 @@ public partial class EchoWalker : Node3D
     public readonly List<Vector3> Path = new();
     public readonly List<Node3D> Figures = new();
     public static event System.Action<EchoWalker> Started, Ended;
+    /// <summary>The talk id played when a follow-echo starts. Empty for every other echo.</summary>
+    public string PlayedTalk { get; private set; } = "";
     float _t, _walked, _length, _fade = 1f;
     bool _entered, _cast;
 
@@ -99,6 +101,19 @@ public partial class EchoWalker : Node3D
         Place();
         if (Room.EchoBeat != "") Level.Player?.Post("Echo: " + Room.EchoBeat);
         Started?.Invoke(this);
+        if (Room.Follow) PlayFollowTalk();
+    }
+
+    void PlayFollowTalk()
+    {
+        string talk = Remiris.Core.StoryFlags.Has("pyre_store_burned") ? "lab_pyre_echo_burned" : "lab_pyre_echo";
+        PlayedTalk = talk;
+        var errs = new System.Collections.Generic.List<string>();
+        var script = Remiris.Story.Dialogue.Load(talk, errs);
+        if (script == null) return;
+        if (script.Nodes.TryGetValue(script.Start, out var node) && node.Line is { Length: > 0 })
+            Level.Player?.Post(node.Line);
+        Remiris.Story.Dialogue.RaiseEnded(talk);
     }
 
     public override void _PhysicsProcess(double delta) => Step((float)delta);
@@ -114,16 +129,26 @@ public partial class EchoWalker : Node3D
                 if (go) Begin();
                 break;
             case State.Walking:
-                _walked += LevelTuning.EchoWalkSpeed * d;
-                Place();
+                if (_walked < _length)
+                {
+                    _walked += LevelTuning.EchoWalkSpeed * d;
+                    Place();
+                }
                 if (_walked >= _length)
                 {
+                    if (Room.Follow && PlayerDistance() > Remiris.Shared.Constants.EchoFollowMeters) { Place(); break; }
                     _fade -= d / LevelTuning.EchoFadeSeconds;
                     foreach (var f in Figures) f.Scale = Vector3.One * Mathf.Max(0.05f, _fade);
                     if (_fade <= 0f) Finish();
                 }
                 break;
         }
+    }
+
+    float PlayerDistance()
+    {
+        if (Level?.Player == null || !IsInstanceValid(Level.Player) || Figures.Count == 0) return 999f;
+        return Level.Player.GlobalPosition.DistanceTo(Figures[0].GlobalPosition);
     }
 
     void Finish()

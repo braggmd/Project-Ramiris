@@ -107,12 +107,15 @@ public partial class CoreLoopTest
             sl.QueueFree(); await Frames(2);
             // in Pyre: reaching the Keeper's room sets the walk, the last Echo sets the echo flag (the first word of its "sets")
             StoryFlags.ClearPrefix("labyrinth.");
-            var py = Blockout.Build(this, "pyre", origin, null, spawnFoes: false);
+            var py = Blockout.Build(this, "pyre", origin, P, spawnFoes: false);
             await Frames(3);
             py.Track(py.Entry(py.Data.Keeper.Id) + Vector3.Up * 0.5f + py.GlobalBasis * new Vector3(0, 0, 2f), 0.1f);
             bool walk = StoryFlags.Has("labyrinth.pyre.walk");
             var r6 = py.Echoes.First(e => e.Room.Id == "pyre_r6");
-            r6.Begin(); for (int i = 0; i < 80 && r6.Now != EchoWalker.State.Done; i++) r6.Step(0.5f);
+            r6.Begin();
+            for (int i = 0; i < 40; i++) r6.Step(0.5f);
+            if (r6.Now != EchoWalker.State.Done && r6.Figures.Count > 0) P.TeleportTo(r6.Figures[0].GlobalPosition, 0f);
+            for (int i = 0; i < 20 && r6.Now != EchoWalker.State.Done; i++) r6.Step(0.5f);
             bool echo = StoryFlags.Has("labyrinth.pyre.echo") && !StoryFlags.All.Any(f => f.Contains(' '));
             py.QueueFree(); await Frames(2);
             bool chain = BlockoutScene.SliceNext["festival"] == "slice_spaces" && BlockoutScene.SliceNext["slice_spaces"] == "pyre";

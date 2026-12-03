@@ -914,6 +914,7 @@
    "virtueRoom": true,
    "echo": {
     "appears": true,
+    "follow": true,
     "after": "on entry",
     "path": [
      [

@@ -261,7 +261,13 @@ public partial class Campaign : Node3D
             }
             if (open.Count > 0)
             {
-                foreach (var c in open) { QuestCheck.Force(c); QuestForced.Add($"{quest}: {c}"); }
+                // A person following the Pyre Echo sets labyrinth.pyre.echo by reaching him. A headless skip still forces it, and says so.
+                if (open.All(c => c.Contains("labyrinth.pyre.echo")) && !_skip) { await Frame(); continue; }
+                foreach (var c in open)
+                {
+                    if (!_skip && c.Contains("labyrinth.pyre.echo")) continue;
+                    QuestCheck.Force(c); QuestForced.Add($"{quest}: {c}");
+                }
                 Remiris.Systems.QuestCampaign.Poke();
                 continue;
             }

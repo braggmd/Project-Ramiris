@@ -13,6 +13,16 @@ Fresh `bash scripts/dev/test.sh --tag levels`: `pass=34 fail=0` in 7 seconds, ex
 
 Oriid can see, once a level is launched with `--level=festival` or `--level=rabbit_valley`: the Festival course has the three origin starts and the Lockdown gate hand-off, and the valley has the Warrenkin gate, Nim's run, and the outer runs. The campaign still starts on talk cards. That is SL-1.
 
+## Step 5. SL-2 Pyre Echo follow
+
+DONE. `pyre_r6` echo has `"follow": true`. The walker holds at the end of the path until the player is within `Constants.EchoFollowMeters` (4, PROTOTYPE). Then it fades and sets `labyrinth.pyre.echo`. On start it plays the existing `lab_pyre_echo` line, or `lab_pyre_echo_burned` when `pyre_store_burned` is set, and `Dialogue.Ended` fires. A headless skip still forces the flag and lists it. A person standing in the room is not force-closed while that is the only open check.
+
+Fresh `bash scripts/dev/test.sh --tag levels`: `pass=36 fail=0`, exit 0.
+Fresh `bash scripts/dev/test.sh --tag campaign`: `pass=22 fail=0`, exit 0.
+`dotnet build`: succeeded, 5 warnings, 0 errors.
+
+Oriid can see: in room six the pale figure waits at the bridge until you walk up to him, then fades. The plaque condition is the same flag.
+
 ## Step 4. SL-1 Festival course in the quest run
 
 DONE. A slice route opens the Festival course at the origin's start mark. Course talks play as scenes. When the course ends, the player is placed at `shelter_cots`. `--quest-skip-to` past the prologue does not leave a Festival level up, and the player reaches the Pyre entry. A skip steps the course beat by beat so a headless run can finish it. Use is not held, so the spare is not taken.

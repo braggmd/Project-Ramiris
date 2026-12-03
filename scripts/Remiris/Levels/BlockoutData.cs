@@ -57,7 +57,7 @@ public sealed class BlockoutData
         public bool Open;
         /// <summary>The Echo: when it shows ("on entry", "first cast or 60 s"...) and the flag it sets when watched.</summary>
         public string EchoAfter = "", EchoSets = "";
-        public bool HasEcho;
+        public bool HasEcho, Follow;
         /// <summary>moon_prison's last room: the window in the far wall as (w, h, bottom y), or zero.</summary>
         public Vector3 Window;
     }
@@ -256,6 +256,7 @@ public sealed class BlockoutData
             if (Has(echo, "path", out var path) && path.ValueKind == JsonValueKind.Array)
                 room.Echo.AddRange(path.EnumerateArray().Select(V).Where(v => v != null).Select(v => v.Value));
             room.EchoBeat = S(echo, "beat"); room.EchoAfter = S(echo, "after"); room.EchoSets = S(echo, "sets");
+            room.Follow = Has(echo, "follow", out var fol) && fol.ValueKind == JsonValueKind.True;
             room.HasEcho = !(Has(echo, "appears", out var ap) && ap.ValueKind == JsonValueKind.False);
         }
         if (room.Id == "") errors.Add("a room without an id");

@@ -900,6 +900,7 @@ public static class Constants
     public const float WardBreakStun = 1.4f;             // PROTOTYPE [GUESS]
     public const float ParryCastWindow = 2.5f;           // PROTOTYPE [GUESS] seconds the free cast lasts after a clean parry
     public const float ParryWardBreakRadius = 5f;        // PROTOTYPE [GUESS]
+    public const float EchoFollowMeters = 4f;            // PROTOTYPE m: a follow-echo waits at the end of its path until the player is this close
     public const int WardAdaptMax = 3;                   // PROTOTYPE [GUESS] times a tier 3 ward comes back in one fight
     public const float WardReformSeconds = 7f;           // PROTOTYPE [GUESS] the opening after a tier 3 ward breaks
     public const int HeartMinChoices = 8;                // PROTOTYPE [GUESS] tagged choices before a route can count as absolute
