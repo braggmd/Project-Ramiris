@@ -65,17 +65,20 @@ public partial class CoreLoopTest
         Check(parryLesson && breakLesson, "yard a full string moves to the parry lesson; the knight swings for real and a parry moves on to the break",
             $"after string: {parryLesson} after parry: {breakLesson} lesson={c.YardLesson} lessons={c.YardLessons} parries={P.Parries - par0}", "yard");
 
-        // break him with the blade
+        // break him with the blade. A string in flight can land the crushing blow the moment he breaks, so the finisher
+        // lesson can pass in a beat and the yard frees him: read his crushes while he is there (the 12/03 flake)
+        int crushes = 0;
+        void Note() { if (IsInstanceValid(k)) crushes = Mathf.Max(crushes, k.Crushes); }
         await FaceKnight();
-        for (int i = 0; i < 12 && c.YardLesson == "break"; i++) { await RunString(3); k.AddPosture(k.PostureMax * 0.2f, P); }
-        // Holm's call can land a few frames after the break, or get covered for a moment by another line: watch for it (a flake on 12/03)
+        for (int i = 0; i < 12 && c.YardLesson == "break"; i++) { await RunString(3); Note(); if (IsInstanceValid(k)) k.AddPosture(k.PostureMax * 0.2f, P); }
         bool holmCalled = false;
-        for (int i = 0; i < 40 && !holmCalled; i++) { holmCalled = c.Ui.SubtitleText.Contains("Finish him"); if (!holmCalled) await Frame(); }
-        bool finishLesson = c.YardLesson == "finish" && k.PostureBroken && holmCalled;
-        await FaceKnight();
-        for (int i = 0; i < 6 && c.YardLesson == "finish"; i++) await RunString(3);
+        for (int i = 0; i < 40 && !holmCalled; i++) { Note(); holmCalled = c.Ui.SubtitleText.Contains("Finish him"); if (!holmCalled) await Frame(); }
+        bool finishLesson = c.YardLesson is "finish" or "wall" && StoryFlags.Has("scene.ob_yard_finish") && (holmCalled || crushes >= 1);
+        if (c.YardLesson == "finish" && IsInstanceValid(k)) await FaceKnight();
+        for (int i = 0; i < 6 && c.YardLesson == "finish" && IsInstanceValid(k); i++) { await RunString(3); Note(); }
         await Frames(5);
-        bool crushed = k.Crushes >= 1;
+        Note();
+        bool crushed = crushes >= 1;
         for (int i = 0; i < 120 && c.YardLesson != "wall"; i++) await Frame();
         await Talk();
         Check(finishLesson && crushed && c.YardLesson == "wall" && c.YardPanel != null,
