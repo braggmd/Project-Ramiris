@@ -97,15 +97,29 @@ public static class CompanionRules
         var set = new HashSet<string>();
         const string p = "res://data/items/items.json";
         if (!Godot.FileAccess.FileExists(p)) return set;
+        var ids = ReadItemIds(Godot.FileAccess.GetFileAsString(p), out string warning, set);
+        if (warning.Length > 0) GD.PushWarning("[companions] " + warning);
+        return ids;
+    }
+
+    /// <summary>Item ids from items.json text. A parse or shape failure keeps whatever was read before it failed
+    /// and explains why in <paramref name="warning"/> (empty when the read was fine).</summary>
+    public static HashSet<string> ReadItemIds(string json, out string warning, HashSet<string> into = null)
+    {
+        warning = "";
+        var set = into ?? new HashSet<string>();
         try
         {
-            using var doc = JsonDocument.Parse(Godot.FileAccess.GetFileAsString(p));
+            using var doc = JsonDocument.Parse(json);
             var r = doc.RootElement;
             var list = r.ValueKind == JsonValueKind.Object && r.TryGetProperty("items", out var it) ? it : r;
             if (list.ValueKind == JsonValueKind.Array) foreach (var x in list.EnumerateArray()) set.Add(x.GetProperty("id").GetString());
             else if (list.ValueKind == JsonValueKind.Object) foreach (var x in list.EnumerateObject()) set.Add(x.Name);
         }
-        catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException) { }
+        catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException)
+        {
+            warning = "items.json unreadable (" + ex.Message + ")";
+        }
         return set;
     }
 

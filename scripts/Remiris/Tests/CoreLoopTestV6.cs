@@ -30,6 +30,7 @@ public partial class CoreLoopTest
         await Frames(3);
         if (string.IsNullOrEmpty(Remiris.Tuning.LiveTuning.DocumentsRootOverride))
             Remiris.Tuning.LiveTuning.DocumentsRootOverride = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "remiris-f3-suite");
+        if (TagOn("json")) await JsonGuardTests();
         if (TagOn("sessionlog")) await SessionLogBadgeTest();
         if (TagOn("locklos")) await LockLineOfSightTest();
         if (TagOn("mercy")) await MercyTests();

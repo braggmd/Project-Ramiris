@@ -157,13 +157,26 @@ public static class QuestCampaign
     {
         string path = QuestData.RouteFolder + routeName + ".json";
         if (!Godot.FileAccess.FileExists(path)) return "";
+        string value = ReadRouteField(Godot.FileAccess.GetFileAsString(path), "ending_act", "stop_after", out string warning);
+        if (warning.Length > 0) Godot.GD.PushWarning("[quest campaign] " + path + ": " + warning);
+        return value;
+    }
+
+    /// <summary>One string field under a route object. Broken JSON returns "" and explains why in <paramref name="warning"/>
+    /// (empty when the read was fine). A missing field is also "" with no warning.</summary>
+    public static string ReadRouteField(string json, string group, string field, out string warning)
+    {
+        warning = "";
         try
         {
-            using var doc = System.Text.Json.JsonDocument.Parse(Godot.FileAccess.GetFileAsString(path),
+            using var doc = System.Text.Json.JsonDocument.Parse(json,
                 new System.Text.Json.JsonDocumentOptions { CommentHandling = System.Text.Json.JsonCommentHandling.Skip, AllowTrailingCommas = true });
-            if (doc.RootElement.TryGetProperty("ending_act", out var ea) && ea.TryGetProperty("stop_after", out var sa)) return sa.GetString() ?? "";
+            if (doc.RootElement.TryGetProperty(group, out var ea) && ea.TryGetProperty(field, out var sa)) return sa.GetString() ?? "";
         }
-        catch (System.Text.Json.JsonException) { }
+        catch (System.Text.Json.JsonException ex)
+        {
+            warning = group + "." + field + " unreadable (" + ex.Message + ")";
+        }
         return "";
     }
 
@@ -193,14 +206,9 @@ public static class QuestCampaign
     {
         string path = QuestData.RouteFolder + WorldState.Get(RouteKey) + ".json";
         if (!Godot.FileAccess.FileExists(path)) return "";
-        try
-        {
-            using var doc = System.Text.Json.JsonDocument.Parse(Godot.FileAccess.GetFileAsString(path),
-                new System.Text.Json.JsonDocumentOptions { CommentHandling = System.Text.Json.JsonCommentHandling.Skip, AllowTrailingCommas = true });
-            if (doc.RootElement.TryGetProperty("ending_act", out var ea) && ea.TryGetProperty("place", out var pl)) return pl.GetString() ?? "";
-        }
-        catch (System.Text.Json.JsonException) { }
-        return "";
+        string value = ReadRouteField(Godot.FileAccess.GetFileAsString(path), "ending_act", "place", out string warning);
+        if (warning.Length > 0) Godot.GD.PushWarning("[quest campaign] " + path + ": " + warning);
+        return value;
     }
 
     static int PlayTalk(string talk)

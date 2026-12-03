@@ -118,6 +118,13 @@ public static class CityData
 
     public static void Ensure() { if (!Loaded) Reload(); }
 
+    /// <summary>Problems from the last load. Loads once if nothing has been read yet, and does not rebuild a live city.</summary>
+    public static List<string> Validate()
+    {
+        Ensure();
+        return new List<string>(Errors);
+    }
+
     public static void Reload(string root = Root)
     {
         Districts.Clear(); Events.Clear(); Errors.Clear();

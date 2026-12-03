@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace Remiris.Systems;
 
 /// <summary>One entry point for DevTools.ValidateData: every systems-thread check (flag registry and save v2, the
-/// shelter, the Heart bands). Empty = all good.</summary>
+/// shelter, the Heart bands, city world data). Empty = all good.</summary>
 public static class SystemsData
 {
     public static List<string> Validate()
@@ -35,6 +35,7 @@ public static class SystemsData
         errs.AddRange(MusicRules.Validate());
         errs.AddRange(Ascension.Validate());
         errs.AddRange(QaRunner.Validate());
+        errs.AddRange(Remiris.City.CityData.Validate());
         return errs;
     }
 }

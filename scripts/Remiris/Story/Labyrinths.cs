@@ -50,21 +50,38 @@ public static class Labyrinths
         get
         {
             if (_ownSteps != null) return _ownSteps.Value;
-            _ownSteps = Remiris.Shared.Constants.BestOwnStepsDefault;
-            try
+            int fallback = Remiris.Shared.Constants.BestOwnStepsDefault;
+            int value = fallback;
+            if (Godot.FileAccess.FileExists(DataPath))
             {
-                if (Godot.FileAccess.FileExists(DataPath))
-                {
-                    using var doc = System.Text.Json.JsonDocument.Parse(Godot.FileAccess.GetFileAsString(DataPath));
-                    if (doc.RootElement.TryGetProperty("endings", out var e) && e.TryGetProperty("best", out var b) && b.TryGetProperty("ownSteps", out var n)
-                        && n.ValueKind == System.Text.Json.JsonValueKind.Number) _ownSteps = n.GetInt32();
-                }
+                value = ReadOwnSteps(Godot.FileAccess.GetFileAsString(DataPath), fallback, out string warning);
+                if (warning.Length > 0) Godot.GD.PushWarning("[labyrinths] " + DataPath + ": " + warning);
             }
-            catch (System.Text.Json.JsonException) { }
-            return _ownSteps.Value;
+            _ownSteps = value;
+            return value;
         }
         set => _ownSteps = value;
     }
+    /// <summary>endings.best.ownSteps. A missing field keeps <paramref name="fallback"/>. Broken JSON keeps the fallback
+    /// and explains why in <paramref name="warning"/> (empty when the read was fine).</summary>
+    public static int ReadOwnSteps(string json, int fallback, out string warning)
+    {
+        warning = "";
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(json);
+            if (doc.RootElement.TryGetProperty("endings", out var e) && e.TryGetProperty("best", out var b) && b.TryGetProperty("ownSteps", out var n)
+                && n.ValueKind == System.Text.Json.JsonValueKind.Number)
+                return n.GetInt32();
+            return fallback;
+        }
+        catch (System.Text.Json.JsonException ex)
+        {
+            warning = "endings.best.ownSteps unreadable (" + ex.Message + "); using " + fallback;
+            return fallback;
+        }
+    }
+
     public static bool BestReady => ClearedCount == All.Length && TrialCount == All.Length && OwnStepCount >= BestOwnStepsNeeded;
     public static void Clear(string id) { if (All.Any(d => d.Id == id)) StoryFlags.Set(Prefix + id + ".cleared"); }
     /// <summary>A King's Trial course was finished: its labyrinth is cleared.</summary>
