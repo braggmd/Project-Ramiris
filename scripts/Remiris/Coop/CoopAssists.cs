@@ -182,6 +182,15 @@ public static class CoopFoes
         { e.SetMeta(Meta, hc.MaxHealth); hc.MaxHealth *= Constants.CoopFoeHealthMult; }
     }
 
+    /// <summary>A boss file sets its body's health after it spawned (BossRunner): with two players in, that health is the
+    /// base and the body gets the co-op share on top, so leaving puts it back.</summary>
+    public static float BossHealth(EnemyAI e, float hp)
+    {
+        if (!On || e == null) return hp;
+        e.SetMeta(Meta, hp);
+        return hp * Constants.CoopFoeHealthMult;
+    }
+
     static void Toughen(EnemyAI e)
     {
         if (e == null || e.Health == null || e.HasMeta(Meta)) return;

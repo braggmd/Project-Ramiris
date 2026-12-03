@@ -168,3 +168,16 @@ public partial class BossMoves
         return _guardPrev?.Invoke(source, body, amount) ?? false;
     }
 }
+
+/// <summary>v9 co-op: the priests' called foes split over the players (first to the one it fights, the next to the other).</summary>
+public partial class BossMoves
+{
+    PlayerController SummonTarget(int i)
+    {
+        var seats = IsInsideTree() ? CoopWorld.Seats(GetTree(), _p) : new System.Collections.Generic.List<PlayerController> { _p };
+        seats.RemoveAll(s => s == null || !IsInstanceValid(s) || s.Health == null || s.Health.IsDead);
+        if (seats.Count < 2) return _p;
+        seats.Remove(_p); seats.Insert(0, _p);
+        return seats[i % seats.Count];
+    }
+}
