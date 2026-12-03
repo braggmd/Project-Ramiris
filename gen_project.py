@@ -1,4 +1,9 @@
 # Generates project.godot (with the Input Map). Kept in repo so bindings are reproducible.
+# Frozen: the writer below still emits config/name v6.2.3 and only the SceneSwitcher autoload.
+# Running it would overwrite the live project.godot. Delete the next three lines to generate again.
+import sys
+sys.stderr.write("gen_project.py refused to run: it would overwrite project.godot with a stale v6.2.3 project and drop autoloads.\n")
+sys.exit(1)
 K = {c: ord(c) for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"}
 SPECIAL = 1 << 22
 KEYS = dict(SPACE=32, SHIFT=SPECIAL + 21, CTRL=SPECIAL + 22, ALT=SPECIAL + 24, ESC=SPECIAL + 1, F1=SPECIAL + 28, F2=SPECIAL + 29, F3=SPECIAL + 30,
