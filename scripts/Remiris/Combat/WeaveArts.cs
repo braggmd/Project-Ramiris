@@ -66,6 +66,7 @@ public static class WeaveArts
             case Polarity.Gravitational: Remiris.Field.PowerSync.Grip(host); break;
             case Polarity.Luminous: host.SetTimed(StatusIds.Dazzled, 1, Constants.WeaveDazzleSeconds); host.SetTimed(StatusIds.Revealed, 1, 5f); break;
         }
+        if (weaver is Remiris.Player.PlayerController) Remiris.Coop.TandemArts.Note(p, target, weaver);   // v9 co-op: two players' arts meet (solo never fires)
         return Table[p].SelfHeal;
     }
 }

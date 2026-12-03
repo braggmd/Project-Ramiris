@@ -91,6 +91,7 @@ public static class TandemArts
         if (target == null || weaver == null || !GodotObject.IsInstanceValid(target)) return null;
         double now = Now();
         ulong id = target.GetInstanceId(), me = weaver.GetInstanceId();
+        if (_marks.Count > 64) Prune(now);
         if (!_marks.TryGetValue(id, out var list)) _marks[id] = list = new();
         list.RemoveAll(m => now - m.At > CoopTuning.TandemWindow);
         var partner = list.LastOrDefault(m => m.Weaver != me);
@@ -105,6 +106,14 @@ public static class TandemArts
         Fire(row, target, weaver, other);
         return row;
     }
+
+    /// <summary>Drops marks and cooldowns that ran out (foes die and are freed; solo play only ever leaves one mark each).</summary>
+    static void Prune(double now)
+    {
+        foreach (var k in _marks.Where(kv => kv.Value.All(m => now - m.At > CoopTuning.TandemWindow)).Select(kv => kv.Key).ToList()) _marks.Remove(k);
+        foreach (var k in _cooldown.Where(kv => now >= kv.Value).Select(kv => kv.Key).ToList()) _cooldown.Remove(k);
+    }
+    public static int Tracked => _marks.Count;
 
     static void Fire(Row r, Node target, Node3D weaver, Node3D other)
     {

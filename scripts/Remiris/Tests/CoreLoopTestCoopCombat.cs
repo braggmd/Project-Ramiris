@@ -130,7 +130,27 @@ public partial class CoreLoopTest
         clock += 10.0;
         TandemArts.Note(Polarity.Aqua, foe, P); clock += CoopTuning.TandemWindow + 0.2;
         bool slow = TandemArts.Note(Polarity.Electrostatic, foe, p2) == null;
+        // B1: through the real weave hit: player 1's Volt art then player 2's Aqua art makes a Live tide; a solo player's
+        // two arts in a row make nothing; old marks are pruned
+        clock += 10.0;
+        int fired0 = TandemArts.Fired;
+        WeaveArts.Apply(Polarity.Electrostatic, foe, P); clock += 0.3;
+        WeaveArts.Apply(Polarity.Aqua, foe, p2);
+        bool viaWeave = TandemArts.Last == "Live tide" && TandemArts.Fired == fired0 + 1;
+        clock += 10.0;
+        WeaveArts.Apply(Polarity.Electrostatic, foe, P); clock += 0.3;
+        WeaveArts.Apply(Polarity.Aqua, foe, P);
+        bool soloWeave = TandemArts.Fired == fired0 + 1;
+        var dummies = Enumerable.Range(0, 70).Select(_ => new Node()).ToList();
+        foreach (var d in dummies) AddChild(d);
+        foreach (var d in dummies) TandemArts.Note(Polarity.Aqua, d, P);
+        clock += 10.0; TandemArts.Note(Polarity.Aqua, foe, P);
+        bool pruned = TandemArts.Tracked <= 66;
+        foreach (var d in dummies) d.QueueFree();
         TandemArts.Now = () => Time.GetTicksMsec() / 1000.0;
+        Check(viaWeave && soloWeave && pruned,
+            "coop2 a real weave art notes the tandem: player 1's Volt art then player 2's Aqua art on one foe make Live tide, one player's two arts make nothing, and stale marks are pruned",
+            $"weave={viaWeave} solo={soloWeave} pruned={pruned} (tracked {TandemArts.Tracked})", "coop2");
         Check(pairs == 21 && names == 21 && allPairs && none1 == null && none2 == null && shatter && cooled && slow,
             "coop2 tandem moves: every pair of the seven powers has its own (21) and the same power echoes; one player alone never makes one; Hoarfrost from one player and Thrum from the other inside the window is Shatterbell, which breaks the foe's guard; the same foe waits out a cooldown; too slow makes nothing",
             $"pairs={pairs}/{names} all={allPairs} solo={none1 == null && none2 == null} shatter={shatter} cooled={cooled} slow={slow} ({TandemArts.Last})", "coop2");
