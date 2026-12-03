@@ -39,7 +39,7 @@ public partial class CoreLoopTest
         Input.ActionPress(InputActions.Stealth);
         await Frames(1);
         Input.ActionRelease(InputActions.Stealth);
-        bool early = earlySwing && P.Combat.Phase == CombatPhase.Idle && P.Stamina.Current <= before - 11f;
+        bool early = earlySwing && P.Combat.Phase == CombatPhase.Idle && Mathf.IsEqualApprox(P.Stamina.Current, before, 1f);
         for (int i = 0; i < 40 && P.Combat.Phase != CombatPhase.Idle; i++) await Frames(1);
         P.Stamina.Refill();
         int cancels = P.Combat.DefenceCancels;
@@ -51,7 +51,7 @@ public partial class CoreLoopTest
         bool late = lateSwing && P.Combat.DefenceCancels == cancels;
         P.CombatOverride = null;
         for (int i = 0; i < 90 && P.Combat.Phase != CombatPhase.Idle; i++) await Frames(1);
-        Check(early && late, "v7.5 S6b CX-1 Defence at 40 percent of the windup cancels it with no stamina refund. At 60 percent it does not",
+        Check(early && late, "v7.5 S6b CX-1 Defence at 40 percent of the windup cancels it. A swing does not spend stamina. At 60 percent the press does not cancel",
             $"early={early} late={late} stam={P.Stamina.Current:0}", "combat");
 
         P.Stamina.Refill();

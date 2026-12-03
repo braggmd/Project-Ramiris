@@ -808,15 +808,13 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
                 ? v => v.Y < -0.2f && Mathf.Abs(v.Y) >= Mathf.Abs(v.X) ? Constants.DefenseForwardMult : v.LengthSquared() > 0.01f ? Constants.DefenseBackSideMult : 1f
                 : null;
             Movement.JumpMultiplier = Embodied.JumpMult * (ChildMode ? StealthTuning.ChildJumpMult : 1f);
-            Movement.SprintAllowed = Stamina.Current > 1f && !(ChildMode && IsBlocking);
+            Movement.SprintAllowed = !(ChildMode && IsBlocking);
             Movement.UnlimitedWallRun = Embodied.UnlimitedWallRun;
             Movement.VerticalWallRun = Embodied.VerticalWallRun;
             Movement.NoWallSpeedLoss = Embodied.NoWallSpeedLoss;
             Movement.Tick(d, mi);
             SampleMotion(d);
             CrouchAfterMove();
-            if (Movement.IsSprinting && Movement.State == MoveState.Grounded)
-                Stamina.Drain(Constants.SprintStaminaPerSecond * d);
             bool air = !IsOnFloor();
             if (_wasAirborne && !air && _airTime > 0.45f && !Movement.IsCrouching) _landNoise = 0.3f;   // a heavy landing is loud
             _airTime = air ? _airTime + d : 0f;

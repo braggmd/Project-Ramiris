@@ -150,8 +150,8 @@ public partial class CoreLoopTest : Node
         float stam0 = P.Stamina.Current;
         Input.ActionPress(InputActions.Sprint);
         await Frames(45);
-        Check(Near(P.Movement.HorizontalSpeed, Constants.SprintSpeed, 0.3f) && P.Stamina.Current < stam0,
-            "Sprint (Shift+W) 420 in/s -> 10.67 m/s, drains stamina",
+        Check(Near(P.Movement.HorizontalSpeed, Constants.SprintSpeed, 0.3f) && P.Stamina.Current >= stam0 - 0.5f,
+            "Sprint (Shift+W) 420 in/s -> 10.67 m/s, and does not spend stamina",
             $"speed={P.Movement.HorizontalSpeed:0.00}, stamina {stam0:0}->{P.Stamina.Current:0}");
         ReleaseAll();
 
@@ -244,9 +244,9 @@ public partial class CoreLoopTest : Node
             durByGuard[g] = P.Combat.LastSwingDuration;
             var prof = Remiris.Combat.StanceProfiles.Get(g);
             Check(P.Combat.Guard == g && Near(dmgByGuard[g], P.Combat.BaseDamage * prof.DamageMult * P.Combat.Efficiency, 0.01f)
-                  && Near(st0 - stAfter, prof.StaminaCost, 0.01f),
-                $"{g} swing damages dummy via HealthComponent",
-                $"dmg={dmgByGuard[g]:0.0} (x{prof.DamageMult}, eff x{P.Combat.Efficiency:0.00}) swing={durByGuard[g]:0.00}s stamina cost {st0 - stAfter:0.0}");
+                  && Near(st0 - stAfter, 0f, 0.5f),
+                $"{g} swing damages dummy via HealthComponent and does not spend stamina",
+                $"dmg={dmgByGuard[g]:0.0} (x{prof.DamageMult}, eff x{P.Combat.Efficiency:0.00}) swing={durByGuard[g]:0.00}s stamina {st0:0}->{stAfter:0.0}");
         }
         Check(durByGuard[Guard.Defense] > durByGuard[Guard.Offense] && Near(dmgByGuard[Guard.Defense], dmgByGuard[Guard.Offense], 0.01f),
             "Defense swings slightly slower for the same damage (replaces the per-stance speed check)",

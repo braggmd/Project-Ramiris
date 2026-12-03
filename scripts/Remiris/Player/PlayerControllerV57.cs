@@ -195,12 +195,10 @@ public partial class PlayerController
         Combat.TryCancelWindupForDefence();
         if (_dodgeCd > 0f || Movement.IsDodging) return false;
         if (!IsOnFloor()) { DodgeRefusals++; return false; }
-        if (!DebugSettings.InfiniteStamina && Stamina.Current < Constants.DodgeStamina) { DodgeRefusals++; Refuse("Too tired to dodge"); return false; }
         var local = move.LengthSquared() > 0.04f ? new Vector3(move.X, 0f, move.Y) : new Vector3(0f, 0f, 1f);   // no direction = backstep
         var world = GlobalBasis * local; world.Y = 0f;
         if (!Movement.StartDodge(world)) return false;
         FeelTrace.Motion("dodge");
-        if (!DebugSettings.InfiniteStamina) Stamina.Drain(Constants.DodgeStamina);
         IFrameT = LiveTuning.DodgeIFrames; _dodgeCd = Constants.DodgeCooldown;
         if (IsCrouching) { _crouchLatched = false; _prone = false; }
         AudioHooks.Play("dodge");
