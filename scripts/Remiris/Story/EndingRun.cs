@@ -101,7 +101,9 @@ public static class EndingRun
             foreach (var c in Companions) s.Add($"ec_evening_{c}_romance");
             s.Add("ec_evening_kaelin_romance_glass");
             s.AddRange(after);
+            LastImage();
         }
+        void LastImage() { s.Add("mb_rebuild"); s.Add("mb_last_image_ended"); s.Add("mb_last_image_sealed"); }
         switch (cycle)
         {
             case "ascension":
@@ -122,9 +124,11 @@ public static class EndingRun
                 break;
             case "redemption":
                 s.AddRange(new[] { "a5_black_seam", "cs_end_redemption", "ep_afterlight_late", "ep_crown_council", "ec_crown_redemption" });
+                LastImage();
                 break;
             case "iron_seal":
                 s.AddRange(new[] { "a5_iron_ring", "cs_end_iron", "ep_afterlight_cold", "ep_crown_council", "ep_evening_iron" });
+                LastImage();
                 break;
             case "damnation":
                 s.AddRange(new[] { "a5_tether_line", "cs_end_damnation" });

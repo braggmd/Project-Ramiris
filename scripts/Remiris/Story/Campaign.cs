@@ -601,6 +601,8 @@ public partial class Campaign : Node3D
         SetChild(false);
         await Card(g, "2.2.intro");
         await Card(g, "2.2.objective");
+        await Scene(g, "mb_choke3_assault", "");
+        if (StoryFlags.Has("comp.rhen.state=party") || StoryFlags.Has("companion.rhen.recruited")) await Scene(g, "mb_choke3_rhen", "Rhen");
         await Scene(g, "a2_choke3_moment", "Guard officer");
         var a = GoTo("citadel_gate", Mathf.Pi);
         while (Alive(g))
@@ -767,6 +769,8 @@ public partial class Campaign : Node3D
         await Card(g, "4.intro");
         await Scene(g, "a3_vow", "Bell-keeper");
         await Scene(g, "a4_door_katrina", "Katrina");
+        if (alive > 0) await Scene(g, "mb_clock_hunts", "");   // the Clock starts while priests live
+        if (spared > 0) await Scene(g, "mb_clock_kneel", "");
         if (spared > 0)
         {   // LOCKED (Oriid 11/30): spared priests die in the Act 4 seal-break
             foreach (var p in StoryDraft.Priests.Where(p => StoryFlags.Has(FlagPriestSpared + p.Id))) StoryFlags.Set(FlagPriestDead + p.Id);
@@ -1339,6 +1343,17 @@ public partial class Campaign : Node3D
     /// <summary>Tests: the next skip on a priest who can withdraw makes them withdraw and get away.</summary>
     public bool DebugSpareNext;
 
+    /// <summary>The campaign's priest ids to the hunt names the story files use (gf_&lt;hunt&gt;_*).</summary>
+    public static string HuntOf(string priest) => priest switch { "varn" => "almoner", "ondrak" => "mender", "saur" => "chandler", "ruhl" => "reader", "kessel" => "shepherd", _ => priest };
+    Remiris.Levels.LevelBeats _fightBeats;
+    /// <summary>A gf_* fight beat, posted line by line while the fight goes on (the story card would stop the fight).</summary>
+    void FightBeat(string who, string tail)
+    {
+        if (_fightBeats == null || !IsInstanceValid(_fightBeats)) { _fightBeats = new Remiris.Levels.LevelBeats { Name = "FightBeats", Player = () => _kid }; AddChild(_fightBeats); }
+        _fightBeats.Play($"gf_{who}_{tail}");
+    }
+    public System.Collections.Generic.IReadOnlyList<string> FightBeatsPlayed => _fightBeats?.Played ?? new System.Collections.Generic.List<string>();
+
     async Task PriestFight(int g, string id, Vector3 at, bool allowSpare)
     {
         WithdrawLeft = 0f;
@@ -1361,6 +1376,7 @@ public partial class Campaign : Node3D
             if (id == "ondrak") for (int i = 0; i < 3; i++) Spawn("skirler", at + new Vector3(i * 2.5f - 2.5f, 0f, 6f));   // the Mender fields his own lines
             Fighting = true; _died = false;
             bool spareOffered = false;
+            FightBeat(HuntOf(id), "arena");
             while (Alive(g) && !_died && IsInstanceValid(boss) && !boss.Health.IsDead)
             {
                 if (_skip)
@@ -1377,6 +1393,7 @@ public partial class Campaign : Node3D
                 if (allowSpare && !spareOffered && boss.Health.Current <= boss.Health.MaxHealth * Constants.PriestWithdrawAt)
                 {   // v9 M1 (Oriid 12/02): no spare prompt. A hurt priest breaks off and withdraws; the choice is the pursuit.
                     spareOffered = true; Withdrawals++;
+                    FightBeat(HuntOf(id), "withdraw");
                     WithdrawLeft = Constants.PriestWithdrawWindow;
                     Ui.Subtitle(StoryDraft.Get("3.priest_withdraws").Body.Replace("{name}", p.Name));
                     Remiris.Audio.AudioHooks.Play("boss_phase");

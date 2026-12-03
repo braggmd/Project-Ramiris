@@ -414,6 +414,7 @@ public partial class OvertimeKit : ActKit
         Riding = Racing = true;
         Speed = 0f;
         Put(BikeAt + Vector3.Up * LevelTuning.BikeHover);
+        if (StartCassius()) { Say("The bike lifts under you. Out on the old road, the lights are going out one farm at a time."); return true; }
         Say("The bike lifts under you. Somewhere out on the old road, wagons are rolling.");
         return true;
     }
@@ -437,7 +438,8 @@ public partial class OvertimeKit : ActKit
             if (hit.Count > 0)
             {
                 var wagon = Wagons.FindIndex(w => hit["collider"].AsGodotObject() == w.Body);
-                if (wagon >= 0 && Speed >= LevelTuning.RamSpeed) StopWagon(wagon);
+                if (CassiusWalks && hit["collider"].AsGodotObject() == Cassius && Speed >= LevelTuning.RamSpeed && BreakKneel()) { Speed *= 0.3f; to = from; }
+                else if (wagon >= 0 && Speed >= LevelTuning.RamSpeed) StopWagon(wagon);
                 else { Bounces++; Speed *= 0.3f; Yaw += Mathf.Pi; to = from; }
             }
         }
@@ -475,6 +477,7 @@ public partial class OvertimeKit : ActKit
         if (Racing)
         {
             RaceTime += d;
+            if (CassiusWalks) { CassiusTick(d); return; }
             foreach (var w in Wagons.Where(w => !w.Stopped))
             {
                 w.S += LevelTuning.WagonSpeed * d;

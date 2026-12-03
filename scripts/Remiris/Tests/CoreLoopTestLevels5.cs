@@ -62,8 +62,9 @@ public partial class CoreLoopTest
                 $"door={shut}/{opened} speaker={wren} ({title}) ramp={segs}/{lands}/{solid} ({l1}/{top}) landing={check}/{caught} climb={climb}/{onlySaiya} gate={gate}/{bell}/{through} (wait node {waitNode}, bells {k.Bells})", "levels");
         }
 
-        // ---- 19. Overtime
+        // ---- 19. Overtime (the wagons: a run with a priest still alive)
         {
+            var keepDead = OvertimeKit.AllPriestsDead; OvertimeKit.AllPriestsDead = () => false;
             var ov = Blockout.Build(this, "overtime", origin, null, spawnFoes: false);
             await Frames(3);
             var k = (OvertimeKit)ov.Kit;
@@ -105,6 +106,7 @@ public partial class CoreLoopTest
             float took = k2.RaceTime; string ends = k2.EndsIn;
             ov2.QueueFree(); await Frames(2);
             StoryFlags.Clear("overtime"); WorldState.Set("overtime", ""); WorldState.Set("overtime_lost", 0); WorldState.Set("overtime_district", ""); WorldState.Set("district_price.overtime_applied", 0); WorldState.Set(Remiris.Systems.DistrictPrice.StateKey(ends), "");
+            OvertimeKit.AllPriestsDead = keepDead;
             Check(rhen && ride && road && mounted && rolling && fast && rammed && won && lost && dark && priced,
                 "levels (Overtime): Rhen at the Lumen Ring's bike line starts the race; on the hover bike the wagons roll from the village toward the gate; the bike speeds up to 30 m/s up the road; ramming a wagon or casting any power at it puts it in the ditch and every wagon stopped wins; a wagon through the gate loses: ws.overtime_lost and the end district are set, its lamps go dark in the Ring and a4_overtime_lost plays, whose end starts the District Price with that district lost",
                 $"rhen={rhen}/{ride} road={road} ({roadLen:0}) bike={mounted}/{rolling}/{fast} stop={rammed}/{won} lost={lost}/{dark}/{priced} ({took:0} s, {ends})", "levels");
