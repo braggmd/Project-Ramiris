@@ -80,7 +80,8 @@ public static class EndingRun
     {
         string shape = "default";
         foreach (var id in new[] { "saiya", "kaelin", "lirael" }) if (StoryFlags.Has("romance." + id)) shape = id;
-        if (shape == "default" && WorldState.Get("body.sex") == "female" && StoryFlags.All.Any(f => f.StartsWith("romance.") && f.Count(c => c == '.') == 1)) shape = "player";
+        // a female player romancing Rhen or Wade: Ramiris takes the player's own shape (story thread, 12/03); unset counts as male
+        if (shape == "default" && WorldState.Get("player.body") == "female" && (StoryFlags.Has("romance.rhen") || StoryFlags.Has("romance.wade"))) shape = "player";
         WorldState.Set(ShapeKey, shape);
         return shape;
     }

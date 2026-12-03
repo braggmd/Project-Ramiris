@@ -71,10 +71,17 @@ public partial class AudioHooks : Node
     public static string BusFor(ToneSpec spec) => AudioServer.GetBusIndex(spec.Bus) >= 0 ? spec.Bus : "Master";
     public static string LastBus { get; private set; } = "";
 
+    public const string SfxFolder = "res://audio/sfx/";
+    /// <summary>Off: every sound is the generated tone (tests that measure the tone switch it off).</summary>
+    public static bool UseFiles = true;
+    public static void ClearCache() => _cache.Clear();
     public static AudioStreamWav Stream(string id)
     {
         if (_cache.TryGetValue(id, out var s)) return s;
-        s = Generate(AudioCatalog.Tones[id], id.GetHashCode());
+        // v9: the placeholder pack (res://audio/sfx/<id>.wav, story thread 171f370); the generated tone stays the fallback
+        string path = SfxFolder + id + ".wav";
+        s = UseFiles && ResourceLoader.Exists(path) ? ResourceLoader.Load<AudioStreamWav>(path) : null;
+        s ??= Generate(AudioCatalog.Tones[id], id.GetHashCode());
         _cache[id] = s;
         return s;
     }

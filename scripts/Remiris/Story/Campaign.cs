@@ -127,6 +127,7 @@ public partial class Campaign : Node3D
             Chapter = Order[i];
             StoryFlags.Set(FlagChapter + Chapter);
             QuestLog.Act = ActOf(Chapter);
+            if (int.TryParse(QuestLog.Act, out int actNo)) WorldState.Set("act", actNo);   // talk files read ws.act>=N
             if (QuestLog.Loaded) QuestLog.Refresh();
             Autosave();
             await Play(Chapter, g);

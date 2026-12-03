@@ -1567,7 +1567,12 @@ public partial class CoreLoopTest : Node
         var dummy = _main.GetNode<TrainingDummy>("Dummies/DummyB");
 
         // --- audio catalog: every hook generates a valid PCM stream of the listed length
+        AudioHooks.UseFiles = false; AudioHooks.ClearCache();
         var bad = AudioCatalog.Tones.Where(kv => AudioHooks.Stream(kv.Key).Data.Length != Mathf.Max(1, (int)(kv.Value.Duration * AudioHooks.MixRate)) * 2).Select(kv => kv.Key).ToList();
+        AudioHooks.UseFiles = true; AudioHooks.ClearCache();
+        // v9: an id with a WAV in res://audio/sfx plays the file; one without falls back to the tone
+        var filed = AudioHooks.Stream("hit_slash");
+        if (filed == null || filed.ResourcePath != AudioHooks.SfxFolder + "hit_slash.wav") bad.Add("hit_slash not from audio/sfx");
         bool castIds = Enum.GetValues<Polarity>().All(p => AudioCatalog.Tones.ContainsKey(AudioCatalog.CastId(p)))
                        && Enum.GetValues<WeaponClass>().All(c => AudioCatalog.Tones.ContainsKey(AudioCatalog.HitId(c)));
         Check(bad.Count == 0 && castIds && AudioCatalog.Prototype && AudioHooks.Missing == 0,

@@ -30,6 +30,8 @@ public static class Rebirth
     public sealed class Body
     {
         public string Build = "average", Face = "1", Voice = "1";
+        /// <summary>female or male (ws.player.body; unset counts as male). Ramiris's shape reads it.</summary>
+        public string Sex = "male";
         public float Height = 1f;
         public Body Copy() => (Body)MemberwiseClone();
         public override string ToString() => $"{Build}/{Face}/{Height:0.00}/{Voice}";
@@ -51,6 +53,7 @@ public static class Rebirth
         public string UnmakingCause = "";
     }
 
+    public static readonly string[] Sexes = { "male", "female" };
     public static readonly string[] BodyBuilds = { "slight", "average", "broad", "tall_lean", "short_stocky" };
     public static readonly string[] Faces = { "1", "2", "3", "4", "5", "6" };
     public static readonly float[] Heights = { 0.92f, 0.96f, 1f, 1.04f, 1.08f };
@@ -111,6 +114,7 @@ public static class Rebirth
     public static Body CurrentBody() => new()
     {
         Build = WorldState.Get("body.build", "average"),
+        Sex = WorldState.Get("player.body", "male"),
         Face = WorldState.Get("body.face", "1"),
         Voice = WorldState.Get("body.voice", "1"),
         Height = float.TryParse(WorldState.Get("body.height", "1"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var h) ? h : 1f,
@@ -157,6 +161,7 @@ public static class Rebirth
         WakeFlags(c);
         WorldState.Set(Remiris.Systems.Purse.MoneyKey, c.Marks);
         WorldState.Set("body.build", c.Body.Build);
+        WorldState.Set("player.body", c.Body.Sex is "female" ? "female" : "male");
         WorldState.Set("body.face", c.Body.Face);
         WorldState.Set("body.voice", c.Body.Voice);
         WorldState.Set("body.height", c.Body.Height.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture));
@@ -183,12 +188,13 @@ public partial class RebirthScreen : CanvasLayer
     public event Action<Rebirth.Body> Chosen;
     readonly Dictionary<string, Label> _values = new();
     readonly Dictionary<string, int> _at = new();
-    public static readonly string[] Parts = { "Build", "Face", "Height", "Voice" };
+    public static readonly string[] Parts = { "Body", "Build", "Face", "Height", "Voice" };
 
     public override void _Ready()
     {
         Layer = 50;
         Pick = Carry?.Body?.Copy() ?? new Rebirth.Body();
+        _at["Body"] = Math.Max(0, Array.IndexOf(Rebirth.Sexes, Pick.Sex));
         _at["Build"] = Math.Max(0, Array.IndexOf(Rebirth.BodyBuilds, Pick.Build));
         _at["Face"] = Math.Max(0, Array.IndexOf(Rebirth.Faces, Pick.Face));
         _at["Height"] = Math.Max(0, Array.FindIndex(Rebirth.Heights, h => Mathf.IsEqualApprox(h, Pick.Height)));
@@ -228,11 +234,13 @@ public partial class RebirthScreen : CanvasLayer
 
     new void Show()
     {
+        Pick.Sex = Rebirth.Sexes[_at["Body"]];
         Pick.Build = Rebirth.BodyBuilds[_at["Build"]];
         Pick.Face = Rebirth.Faces[_at["Face"]];
         Pick.Height = Rebirth.Heights[_at["Height"]];
         Pick.Voice = Rebirth.Voices[_at["Voice"]];
         if (_values.Count == 0) return;
+        _values["Body"].Text = Pick.Sex;
         _values["Build"].Text = Pick.Build.Replace('_', ' ');
         _values["Face"].Text = "face " + Pick.Face;
         _values["Height"].Text = $"{Pick.Height * 100f:0}%";
@@ -243,7 +251,7 @@ public partial class RebirthScreen : CanvasLayer
     public void Cycle(string part, int by)
     {
         if (Done || !_at.ContainsKey(part)) return;
-        int n = part switch { "Build" => Rebirth.BodyBuilds.Length, "Face" => Rebirth.Faces.Length, "Height" => Rebirth.Heights.Length, _ => Rebirth.Voices.Length };
+        int n = part switch { "Body" => Rebirth.Sexes.Length, "Build" => Rebirth.BodyBuilds.Length, "Face" => Rebirth.Faces.Length, "Height" => Rebirth.Heights.Length, _ => Rebirth.Voices.Length };
         _at[part] = ((_at[part] + by) % n + n) % n;
         Show();
     }
