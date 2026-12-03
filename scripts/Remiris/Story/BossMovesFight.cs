@@ -492,22 +492,16 @@ public partial class BossMoves
             _duelHooked = true;
             Body.PostureRegenMult = Data.GuardRegen;
             if (Data.ParryReelSeconds > 0f) Body.ReelOverride = Data.ParryReelSeconds;
-            _p.Caster.OnCast += (pol, _, _, _, _) =>
-            {
-                if (!IsInstanceValid(this)) return;
-                if (pol is Polarity.Kinetic or Polarity.Gravitational) _lastAnchorCast = _clock;
-                if (pol == Polarity.Luminous && MantleOn) Dazzle();
-            };
-            _p.Combat.OnHitDetail += OnDuelHit;
         }
+        if (_duelHooked) DuelHookSeats();   // v9 co-op: every player's casts and blows count in the duel (BossMovesCoop.cs)
         if (GuardLeft > 0f)
         {
             GuardLeft -= d;
             var fwd = -Body.GlobalBasis.Z; fwd.Y = 0f;
             var to = _p.GlobalPosition - Body.GlobalPosition; to.Y = 0f;
             bool front = fwd.LengthSquared() > 0.01f && to.LengthSquared() > 0.01f && fwd.Normalized().Dot(to.Normalized()) > 0.2f;
-            Body.Health.GodMode = front;
-            if (GuardLeft <= 0f) Body.Health.GodMode = false;
+            GuardFront(front);   // v9 co-op: with two players the guard blocks only blows from in front of him (BossMovesCoop.cs)
+            if (GuardLeft <= 0f) { Body.Health.GodMode = false; GuardOff(); }
         }
         // his cleave follows the iron guard
         if (_followCleave && GuardLeft <= 0f && Now == Step.Idle && Data.Moves.FirstOrDefault(m => m.Id == "cleave") is { } cl)
@@ -516,18 +510,9 @@ public partial class BossMoves
 
     void DuelExit()
     {
-        foreach (var (c, h) in _edgeHooks) if (c != null && IsInstanceValid(c)) c.OnHitDetail -= h;
+        foreach (var (c, h) in _edgeHooks) if (c != null && IsInstanceValid(c)) c.OnHitDetail -= h;   // combat r5: the priests' edge power
         _edgeHooks.Clear();
-        if (_duelHooked && _p != null && IsInstanceValid(_p) && _p.Combat != null) _p.Combat.OnHitDetail -= OnDuelHit;
-    }
-
-    /// <summary>A player blow on the duellist: Thrum breaks the iron guard, Dawnlight dazzles the mantle.</summary>
-    void OnDuelHit(Node target, float dmg, Vector3 point, Vector3 dir)
-    {
-        if (!IsInstanceValid(this) || Body == null || !IsInstanceValid(Body)) return;
-        bool mine = false; for (var n = target; n != null; n = n.GetParent()) if (n == Body) { mine = true; break; }
-        if (!mine) return;
-        DuelHit(_p.Combat.CurrentWeave);
+        DuelUnhookSeats();   // v9 co-op: every seat it hooked (BossMovesCoop.cs)
     }
 
     /// <summary>A blow landed on him with this weave (null = a plain blow). Tests call it directly.</summary>
@@ -535,8 +520,8 @@ public partial class BossMoves
     {
         if (GuardLeft > 0f)
         {
-            if (w == Polarity.Resonant) { GuardLeft = 0f; Body.Health.GodMode = false; Body.AddPosture(Body.PostureMax * Constants.WadeGuardThrumPosture, _p); LastTell = "the guard rings and gives"; }
-            else if (Body.Health.GodMode) GuardBlocks++;
+            if (w == Polarity.Resonant) { GuardLeft = 0f; Body.Health.GodMode = false; GuardOff(); Body.AddPosture(Body.PostureMax * Constants.WadeGuardThrumPosture, _p); LastTell = "the guard rings and gives"; }
+            else if (Body.Health.GodMode || GuardBlockedLast) GuardBlocks++;
         }
         if (w == Polarity.Luminous && MantleOn) Dazzle();
     }
@@ -577,29 +562,37 @@ public partial class BossMoves
     /// Hoarfrost or Draw cast in the last 2 s anchors the player; for the seal, standing behind a pillar too (level's).</summary>
     void PullTick(float d)
     {
-        if (_p == null || _p.Invulnerable) return;
-        if (_clock - _lastAnchorCast <= Constants.AnchorCastWindow) { if (Current.Kind == "seal" || Current.Kind == "well") Anchored++; return; }
+        foreach (var who in DuelSeats())   // v9 co-op: the well and the seal pull every player; each anchors themselves
+            if (PullOne(who, d)) return;
+    }
+
+    /// <summary>One player's pull. True when it ended the move (the seal's door threw them back).</summary>
+    bool PullOne(Remiris.Player.PlayerController who, float d)
+    {
+        if (who == null || !IsInstanceValid(who) || who.Invulnerable) return false;
+        if (_clock - AnchorAt(who) <= Constants.AnchorCastWindow) { if (Current.Kind == "seal" || Current.Kind == "well") Anchored++; return false; }
         var me = Body.GlobalPosition;
         if (Current.Kind == "well")
         {
-            var to = me - _p.GlobalPosition; to.Y = 0f;
-            if (to.Length() > Current.Range * Constants.WellReachMult || to.Length() < 1.2f) return;
-            _p.GlobalPosition += to.Normalized() * Constants.WellPullSpeed * d;
+            var to = me - who.GlobalPosition; to.Y = 0f;
+            if (to.Length() > Current.Range * Constants.WellReachMult || to.Length() < 1.2f) return false;
+            who.GlobalPosition += to.Normalized() * Constants.WellPullSpeed * d;
         }
         else
         {
             var back = Body.GlobalBasis.Z; back.Y = 0f;
             var door = SealAt?.Invoke() ?? me + (back.LengthSquared() > 0.01f ? back.Normalized() : Vector3.Back) * 14f;
-            var to = door - _p.GlobalPosition; to.Y = 0f;
+            var to = door - who.GlobalPosition; to.Y = 0f;
             if (to.Length() < 1.2f)
             {   // reaching the door ends nothing: it throws the player back
-                _p.Health.Damage(Current.Damage * Remiris.Systems.DifficultyRows.FoeDamageMult(!_p.ChildMode), Body);
-                _p.Stagger(Constants.BossUnblockableStagger, -to.Normalized() * Constants.BossMoveKnockback);
+                who.Health.Damage(Current.Damage * Remiris.Systems.DifficultyRows.FoeDamageMult(!who.ChildMode), Body);
+                who.Stagger(Constants.BossUnblockableStagger, -to.Normalized() * Constants.BossMoveKnockback);
                 _t = 0f;
-                return;
+                return true;
             }
-            _p.GlobalPosition += to.Normalized() * Constants.SealPullSpeed * d;
+            who.GlobalPosition += to.Normalized() * Constants.SealPullSpeed * d;
         }
+        return false;
     }
 
     /// <summary>Each living priest adds one twisted craft to Cassius's palm; he throws one of them.</summary>
