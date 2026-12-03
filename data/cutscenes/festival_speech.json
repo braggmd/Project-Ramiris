@@ -2,6 +2,7 @@
   // [DRAFT - Claude] Festival cult speech. Oriid asked for the feel of a leader addressing a horde while the hero only overhears.
   // Answers from Oriid (12/02/2026): the five other priests stay offstage; cultists and Thralls both answer; the child sees it
   // from hiding at kid height. Words are Luna's to rewrite. Staging is Oriid's.
+  // 12/03: the words now match pro_speech (the final draft the Festival course plays), so both paths say the same speech.
   // Positions are metres from the plaza centre: [x, y up, z]. Yaw is degrees. The Equinox Dais top is at y 1.5.
   "id": "festival_speech",
   "title": "The Archon speaks",
@@ -21,14 +22,14 @@
     { "seconds": 5.0, "fov": 50, "from": [1.6, 0.9, 27], "to": [1.2, 0.9, 25], "look": [0, 3.2, 0] },
     { "seconds": 3.5, "fov": 42, "from": [6, 1.0, 16], "to": [5.4, 1.0, 15], "look_actor": "wade" },
     { "seconds": 6.0, "fov": 38, "from": [-2.2, 0.9, 20], "to": [-1.6, 0.9, 17.5], "look_actor": "cassius",
-      "who": "Cassius", "line": "The city lights its lamps tonight and calls it a festival.", "answer": "The ranks: \"Kept.\"" },
+      "who": "Cassius Thorne", "line": "Look at them. Singing to a moon." },
     { "seconds": 6.5, "fov": 38, "from": [-1.6, 0.9, 17.5], "to": [-1.0, 0.9, 15.5], "look_actor": "cassius",
-      "who": "Cassius", "line": "Every wick in this plaza burns because someone was told to keep quiet about what it costs.", "answer": "The ranks: \"Kept.\"" },
+      "who": "Cassius Thorne", "line": "Every year this city thanks a King for a peace it never paid for.", "answer": "The ranks: \"Wake.\"" },
     { "seconds": 4.5, "fov": 46, "from": [-11, 1.0, 16], "to": [-9.5, 1.0, 14.5], "look": [8, 0.8, 13],
-      "who": "Cassius", "line": "You have kept quiet long enough.", "answer": "A low sound rises from the grates." },
+      "who": "Cassius Thorne", "line": "Somebody always pays. Tonight it won't be us.", "answer": "The ranks: \"Wake.\" Under the grates, something answers." },
     { "seconds": 4.0, "fov": 34, "from": [-1.0, 0.9, 15.5], "to": [-0.8, 0.9, 14.5], "look_actor": "cassius",
-      "who": "Cassius", "line": "Open the grates." },
+      "who": "Cassius Thorne", "line": "Open the grates. Let it hear us." },
     { "seconds": 4.5, "fov": 55, "from": [1.2, 0.9, 24], "to": [1.8, 0.9, 27], "look": [0, 4.0, 0],
-      "who": "Cassius", "line": "Let it hear us.", "sound": "lockdown_horn" }
+      "line": "The herald's horn goes up for its first note and never makes it.", "sound": "lockdown_horn" }
   ]
 }
