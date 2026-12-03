@@ -227,3 +227,13 @@ The guards check at `CoreLoopTestV54.cs:315` is `cassiusStruck && !wadeStruck`. 
 `3d03fad` changes the twelve `hm_*` buy options from "gold" to "marks". The numbers stayed. File comments that mention gold were left. `4644ea8` keeps the check as twelve priced options and zero options that say gold. There are 16 `hm_*` files, not six.
 
 At `4644ea8`: `bash scripts/dev/test.sh` exit 0, pass=935 fail=0, 191 s. `dotnet build` exit 0, 0 errors, 5 warnings (the same five). `tools/ci.sh --full` exit 0, log `/tmp/remiris-ci/20261203-051024`: build ok (10 warning lines), data ok (29 cutscenes, 0 overrides), core ok pass=935 fail=0 error_lines=7, access ok, routes ok (same matrix, including the chain rows), regress skipped (`158243b`), bench ok with the draw-call budget broken on 4 paths.
+
+### Round 4
+
+Lighting is `3807042`. Sky energy 0.40 and curve 0.6, both through `LiveTuning`. Lamp heads keep albedo `#D7AE82` and add emission `#F1D0A0` at 1.2. Lamp energy is 1.3. Iron posts are `#3A3E4A`. Ambient energy is 1.0. Brass joints `#967848`, 0.06 m, sit on the east spoke and the plaza. The flat shot waits 210 physics frames before the picture. The oven mouth is 0.7 x 0.9 m, the rim 1.0 x 1.2 m, mouth emission 1.5. Shop windows emit 0.9.
+
+`Act5Kits.TalkCard` was not changed. Setting and clearing `CutsceneLock` needs a stored previous value in `Start` and again when `Show` ends the talk, plus a test. That is more than one line.
+
+Frames are `a5af43d`, only the three: flat `a01a8862d5794e2a1737081cd3a62187`, street `b3369031a6e98a2ac34367f6b84fee85`, entry `a13c10cbbbb52cf2bcf6c728be250953`. The child line is gone from the flat (no white text in the top band). The street sky samples `#080D1F` at the top to `#191D2E` lower, still a narrow dark band. Lamp heads sample `#EACEA4`. The street paving is about `#714F3B` with a brass line visible. The Pyre near walls stay very dark; the mouth samples about `#FA9538` with a `#EA5233` rim. Not called met.
+
+At `3807042`: `bash scripts/dev/test.sh` exit 0, pass=936 fail=0, 194 s. `dotnet build` exit 0, 0 errors, 5 warnings (the same five). `tools/ci.sh --full` exit 0, log `/tmp/remiris-ci/20261203-053106`: build ok (10 warning lines), data ok, core ok pass=936 fail=0 error_lines=7, access ok, routes ok (same matrix, including the chain rows), regress skipped (`158243b`), bench ok with the draw-call budget broken on 4 paths.
