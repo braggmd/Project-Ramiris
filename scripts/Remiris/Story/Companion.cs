@@ -39,6 +39,7 @@ public partial class Companion : CompanionActor
     /// <summary>Seized by a Binder: she cannot move or strike until the hold is broken.</summary>
     public bool Held;
     public int Strikes { get; private set; }
+    public void CountStrike() => Strikes++;
     public int HitsTaken { get; private set; }
     public EnemyAI Foe { get; private set; }
     PlayerController _p;

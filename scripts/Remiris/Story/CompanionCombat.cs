@@ -152,7 +152,7 @@ public partial class CompanionCombat : Node
 
     void Strike(EnemyAI t)
     {
-        _swing = R.SwingEvery; _swingN++; Strikes++;
+        _swing = R.SwingEvery; _swingN++; Strikes++; Me.CountStrike();
         float dmg = R.Damage, post = R.Posture;
         bool broken = t.PostureBroken;
         if (Who == "saiya")
