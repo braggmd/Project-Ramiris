@@ -1,0 +1,708 @@
+{
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "source": "Claude/scripts/people_codex.py",
+ "note": "Stage one opens on its gate. A gate of the form people.met.<id> is new: the game sets it the first time a talk file whose speaker matches one of the entry's speakers plays. Later stages show below the earlier ones. A stage with name renames the entry from then on. Hidden entries show no slot until their first stage opens. The page carries into New Game+.",
+ "groups": [
+  {
+   "id": "companions",
+   "name": "Companions"
+  },
+  {
+   "id": "household",
+   "name": "Your household"
+  },
+  {
+   "id": "city",
+   "name": "The city"
+  },
+  {
+   "id": "remembered",
+   "name": "Remembered"
+  },
+  {
+   "id": "regions",
+   "name": "Out in the regions"
+  },
+  {
+   "id": "cult",
+   "name": "The Cult"
+  },
+  {
+   "id": "old_castle",
+   "name": "The Old Castle"
+  },
+  {
+   "id": "well",
+   "name": "The Listening Well"
+  },
+  {
+   "id": "past",
+   "name": "Long ago"
+  }
+ ],
+ "ui": {
+  "title": "People",
+  "count": "{met} people met",
+  "locked": "Not yet met",
+  "newLine": "New in People: {name}"
+ },
+ "entries": [
+  {
+   "id": "saiya",
+   "group": "companions",
+   "name": "Saiya",
+   "stages": [
+    {
+     "gate": "companion.saiya.met",
+     "text": "A wandering merchant in a hooded travel cloak. Polite and guarded, with a silver tongue for prices."
+    },
+    {
+     "gate": "companion.saiya.joined",
+     "text": "She travels with you now. Her Aqua heals, and she knows what power costs the one who carries it."
+    },
+    {
+     "gate": "companion.saiya.loyal",
+     "text": "She has stopped turning the crescent pin at her collar when she talks to you."
+    },
+    {
+     "gate": "companion.saiya.oath",
+     "text": "She swore an oath to you. She keeps what she swears."
+    }
+   ],
+   "speakers": [
+    "Saiya"
+   ]
+  },
+  {
+   "id": "rhen",
+   "group": "companions",
+   "name": "Rhen Windmane",
+   "stages": [
+    {
+     "gate": "companion.rhen.met",
+     "text": "A rider of the Windborne Clans who laughs at danger."
+    },
+    {
+     "gate": "companion.rhen.recruited",
+     "text": "He rides with you. His Volt lance has a hook for pulling people out of trouble."
+    },
+    {
+     "gate": "companion.rhen.loyal",
+     "text": "He used to check the sky before he answered you. Now he just answers."
+    },
+    {
+     "gate": "companion.rhen.oath",
+     "text": "He swore an oath to you, Clan fashion, on the open grass."
+    }
+   ],
+   "speakers": [
+    "Rhen Windmane",
+    "Rhen"
+   ]
+  },
+  {
+   "id": "kaelin",
+   "group": "companions",
+   "name": "Kaelin Windreed",
+   "stages": [
+    {
+     "gate": "companion.kaelin.met",
+     "text": "A soft-spoken reader of Whisper Shards from the Whispering Groves."
+    },
+    {
+     "gate": "companion.kaelin.recruited",
+     "text": "She travels with you. The shards at her wrist chime when memories are near."
+    },
+    {
+     "gate": "companion.kaelin.loyal",
+     "text": "She no longer covers the shards with her hand when you speak."
+    },
+    {
+     "gate": "companion.kaelin.oath",
+     "text": "She swore an oath to you, then asked to hear yours back."
+    }
+   ],
+   "speakers": [
+    "Kaelin Windreed",
+    "Kaelin"
+   ]
+  },
+  {
+   "id": "lirael",
+   "group": "companions",
+   "name": "Lirael Mossvein",
+   "stages": [
+    {
+     "gate": "companion.lirael.met",
+     "text": "A tall woman of the Verdant Veil, with living vines grown into the seams of her leathers."
+    },
+    {
+     "gate": "companion.lirael.recruited",
+     "text": "She travels with you and keeps every green thing she passes alive."
+    },
+    {
+     "gate": "companion.lirael.loyal",
+     "text": "She touches your door frame the way she touches trees."
+    },
+    {
+     "gate": "companion.lirael.oath",
+     "text": "She swore an oath to you over a living root."
+    }
+   ],
+   "speakers": [
+    "Lirael Mossvein",
+    "Lirael"
+   ]
+  },
+  {
+   "id": "wade",
+   "group": "companions",
+   "name": "Wade Merrick",
+   "stages": [
+    {
+     "gate": "campaign.wade.first_meeting",
+     "text": "A hardened knight in dark plate who fights for the Cult. He never speaks."
+    },
+    {
+     "gate": "companion.wade.loyal",
+     "text": "He walks with you now. He still doesn't speak, but he holds a wound closed for you longer than he needs to."
+    },
+    {
+     "gate": "companion.wade.oath",
+     "text": "He gave you his oath with a nod and a gauntlet on your shoulder."
+    }
+   ],
+   "speakers": [
+    "Wade Merrick",
+    "Wade"
+   ],
+   "hidden": true
+  },
+  {
+   "id": "brin",
+   "group": "household",
+   "name": "Brin Calder",
+   "stages": [
+    {
+     "gate": "people.met.brin",
+     "text": "A Guard veteran with a limp from an old stair fall. The jokes always come a beat late."
+    },
+    {
+     "gate": "household.brin",
+     "text": "Your household. Brin taught you a stance, and that running the right way is half of soldiering."
+    }
+   ],
+   "speakers": [
+    "Brin Calder",
+    "Brin"
+   ]
+  },
+  {
+   "id": "pell",
+   "group": "household",
+   "name": "Esen Pell",
+   "stages": [
+    {
+     "gate": "people.met.pell",
+     "text": "A clerk with ink on one thumb who counts out loud."
+    },
+    {
+     "gate": "household.pell",
+     "text": "Your household. Esen taught you sums, and what a ledger hides."
+    }
+   ],
+   "speakers": [
+    "Esen Pell"
+   ]
+  },
+  {
+   "id": "rook_vane",
+   "group": "household",
+   "name": "Rook Vane",
+   "stages": [
+    {
+     "gate": "people.met.rook_vane",
+     "text": "Thin and quick-handed, in a coat with too many pockets. Every answer is a question."
+    },
+    {
+     "gate": "household.rook",
+     "text": "Your household. Rook taught you a lie, and when to tell it."
+    }
+   ],
+   "speakers": [
+    "Rook Vane"
+   ]
+  },
+  {
+   "id": "tovik",
+   "group": "household",
+   "name": "Tovik Reed",
+   "stages": [
+    {
+     "gate": "people.met.tovik",
+     "text": "Quiet, always in a doorway. Says yes with a whistle."
+    },
+    {
+     "gate": "household.tovik",
+     "text": "Your household. Tovik taught you a hiding place, and how to be still in it."
+    }
+   ],
+   "speakers": [
+    "Tovik Reed"
+   ]
+  },
+  {
+   "id": "katrina",
+   "group": "city",
+   "name": "Katrina Novák",
+   "stages": [
+    {
+     "gate": "people.met.katrina",
+     "text": "The Guard clerk who carried you up the Citadel stair on Festival night."
+    },
+    {
+     "gate": "wade.thread",
+     "text": "She keeps asking after one name in the Guard's books. She straightens papers when she's upset."
+    },
+    {
+     "gate": "companion.wade.loyal",
+     "text": "Wade came home. She has stopped straightening papers."
+    }
+   ],
+   "speakers": [
+    "Katrina",
+    "Katrina Novák"
+   ]
+  },
+  {
+   "id": "aldric",
+   "group": "city",
+   "name": "Aldric Sterling",
+   "stages": [
+    {
+     "gate": "king_finger.sterling.met",
+     "text": "Commander of the King's Guard, in a sun cuirass and red cape. He counts the exits of every room he enters."
+    },
+    {
+     "gate": "king_finger.sterling.dead",
+     "text": "He held the Citadel stair to the end."
+    }
+   ],
+   "speakers": [
+    "Aldric Sterling"
+   ]
+  },
+  {
+   "id": "holt",
+   "group": "city",
+   "name": "Garran Holt",
+   "stages": [
+    {
+     "gate": "people.met.holt",
+     "text": "The Guard's drillmaster, with a mace and a whistle. Spars with anyone who asks."
+    },
+    {
+     "gate": "king_finger.holt.sparred",
+     "text": "You sparred. The verdict: you drop your guard on the left."
+    }
+   ],
+   "speakers": [
+    "Garran Holt"
+   ]
+  },
+  {
+   "id": "brand",
+   "group": "city",
+   "name": "Sela Brand",
+   "stages": [
+    {
+     "gate": "people.met.brand",
+     "text": "Field captain of the King's Guard. Her lance is touched with Volt."
+    },
+    {
+     "gate": "king_finger.brand.dead",
+     "text": "She fell on the east wall when the Beasts came."
+    }
+   ],
+   "speakers": [
+    "Sela Brand"
+   ]
+  },
+  {
+   "id": "holm",
+   "group": "city",
+   "name": "Sergeant Holm",
+   "stages": [
+    {
+     "gate": "people.met.holm",
+     "text": "A guard post sergeant who runs the training yard and hands out honest work."
+    }
+   ],
+   "speakers": [
+    "Sergeant Holm"
+   ]
+  },
+  {
+   "id": "horne",
+   "group": "remembered",
+   "name": "Tamsin Horne",
+   "stages": [
+    {
+     "gate": "king_finger.names_heard",
+     "text": "The King's herald. Killed on the Dais on Festival night."
+    }
+   ]
+  },
+  {
+   "id": "arden",
+   "group": "remembered",
+   "name": "Pip Arden",
+   "stages": [
+    {
+     "gate": "king_finger.names_heard",
+     "text": "A message runner of sixteen. Killed on the Dais, shielding the herald."
+    }
+   ]
+  },
+  {
+   "id": "fane",
+   "group": "remembered",
+   "name": "Nell Fane",
+   "stages": [
+    {
+     "gate": "king_finger.names_heard",
+     "text": "A novice in plain clothes on the Dais. Hers was the first thrown knife of its kind you saw."
+    },
+    {
+     "gate": "king_finger.fane.knife_taken",
+     "text": "You carry her knife."
+    }
+   ]
+  },
+  {
+   "id": "edda",
+   "group": "regions",
+   "name": "Edda Lorn",
+   "stages": [
+    {
+     "gate": "people.met.edda",
+     "text": "A guide in the Ice Dungeon, frozen where she waited."
+    },
+    {
+     "gate": "labyrinth.hoarfrost.keeper",
+     "text": "The ice let her go. She said it was only how long she waited."
+    }
+   ],
+   "speakers": [
+    "Edda Lorn"
+   ]
+  },
+  {
+   "id": "khaness",
+   "group": "regions",
+   "name": "Khaness Stormrider",
+   "stages": [
+    {
+     "gate": "people.met.khaness",
+     "text": "Leader of the Windborne Clans of the Endless Reach. Respect is the price of everything."
+    }
+   ],
+   "speakers": [
+    "Khaness Stormrider"
+   ]
+  },
+  {
+   "id": "silverwhisper",
+   "group": "regions",
+   "name": "Matron Silverwhisper",
+   "stages": [
+    {
+     "gate": "people.met.silverwhisper",
+     "text": "Head of the Grove Wardens, who keep the Whisper Shards safe."
+    }
+   ],
+   "speakers": [
+    "Matron Silverwhisper"
+   ]
+  },
+  {
+   "id": "thornwhisper",
+   "group": "regions",
+   "name": "Elder Thornwhisper",
+   "stages": [
+    {
+     "gate": "people.met.thornwhisper",
+     "text": "Elder of the Verdant Kin, who tend the Verdant Heart."
+    }
+   ],
+   "speakers": [
+    "Elder Thornwhisper"
+   ]
+  },
+  {
+   "id": "cassius",
+   "group": "cult",
+   "name": "Cassius",
+   "stages": [
+    {
+     "gate": "cassius.heard",
+     "text": "The Archon. He spoke at the Festival, and three of the King's Guard died on the Dais."
+    },
+    {
+     "gate": "campaign.cassius.dead",
+     "text": "He had waited a very long time. It ended with you."
+    }
+   ],
+   "speakers": [
+    "Cassius Thorne",
+    "Cassius"
+   ],
+   "hidden": true
+  },
+  {
+   "id": "almoner",
+   "group": "cult",
+   "name": "Ysolde Varn",
+   "stages": [
+    {
+     "gate": "people.met.almoner",
+     "text": "Benefactor of the relief halls. She remembers every child's name. \"Eat first. Talk after.\""
+    },
+    {
+     "gate": "people.met.almoner_title",
+     "text": "The Cult's Almoner. Her halls fed the city, and fed the rite.",
+     "name": "Ysolde Varn, the Almoner"
+    },
+    {
+     "gate": "campaign.priest.dead.almoner",
+     "text": "She is dead."
+    },
+    {
+     "gate": "campaign.priest.spared.almoner",
+     "text": "You let her go. Her letters still come."
+    }
+   ],
+   "speakers": [
+    "Ysolde Varn"
+   ]
+  },
+  {
+   "id": "chandler",
+   "group": "cult",
+   "name": "Mathilde Saur",
+   "stages": [
+    {
+     "gate": "people.met.chandler",
+     "text": "A careful official with a ledger under one arm. She counts what the city can afford."
+    },
+    {
+     "gate": "people.met.chandler_title",
+     "text": "The Cult's Chandler. She rations the city's power until the streets go dim.",
+     "name": "Mathilde Saur, the Chandler"
+    },
+    {
+     "gate": "campaign.priest.dead.chandler",
+     "text": "She is dead."
+    },
+    {
+     "gate": "campaign.priest.spared.chandler",
+     "text": "You let her go."
+    }
+   ],
+   "speakers": [
+    "Mathilde Saur"
+   ]
+  },
+  {
+   "id": "shepherd",
+   "group": "cult",
+   "name": "Radomir Kessel, the Shepherd",
+   "stages": [
+    {
+     "gate": "people.met.shepherd",
+     "text": "The Cult's beastmaster. He calls himself the servant of everything he tends."
+    },
+    {
+     "gate": "campaign.priest.dead.shepherd",
+     "text": "He is dead."
+    },
+    {
+     "gate": "campaign.priest.spared.shepherd",
+     "text": "You let him go."
+    }
+   ],
+   "speakers": [
+    "Radomir Kessel, the Shepherd"
+   ],
+   "hidden": true
+  },
+  {
+   "id": "mender",
+   "group": "cult",
+   "name": "Baltasar Ondrák, the Mender",
+   "stages": [
+    {
+     "gate": "people.met.mender",
+     "text": "A gentle healer in a rubber apron who hums to his hybrids."
+    },
+    {
+     "gate": "campaign.priest.dead.mender",
+     "text": "He is dead."
+    },
+    {
+     "gate": "campaign.priest.spared.mender",
+     "text": "You let him go."
+    }
+   ],
+   "speakers": [
+    "Baltasar Ondrák, the Mender"
+   ],
+   "hidden": true
+  },
+  {
+   "id": "reader",
+   "group": "cult",
+   "name": "Konstantin Ruhl, the Reader",
+   "stages": [
+    {
+     "gate": "people.met.reader",
+     "text": "A soft-spoken scholar with ink-black fingertips who cites his sources."
+    },
+    {
+     "gate": "campaign.priest.dead.reader",
+     "text": "He is dead."
+    },
+    {
+     "gate": "campaign.priest.spared.reader",
+     "text": "You let him go."
+    }
+   ],
+   "speakers": [
+    "Konstantin Ruhl, the Reader"
+   ],
+   "hidden": true
+  },
+  {
+   "id": "vale",
+   "group": "old_castle",
+   "name": "Dame Ysra Vale",
+   "stages": [
+    {
+     "gate": "people.met.vale",
+     "text": "The veiled knight who invited you in. She heads an order that keeps out of sight."
+    },
+    {
+     "gate": "king_finger.vale.dead",
+     "text": "She died where she stood, at the Seal Break."
+    }
+   ],
+   "speakers": [
+    "Dame Ysra Vale"
+   ],
+   "hidden": true
+  },
+  {
+   "id": "mask",
+   "group": "old_castle",
+   "name": "Orren Mask",
+   "stages": [
+    {
+     "gate": "people.met.mask",
+     "text": "The order's hunter of Cult cells. Twenty years, and never a priest caught."
+    },
+    {
+     "gate": "king_finger.mask.told",
+     "text": "You told him about the ring. He broke it."
+    },
+    {
+     "gate": "king_finger.mask.ring_used",
+     "text": "You kept his ring's secret, and used it."
+    }
+   ],
+   "speakers": [
+    "Orren Mask"
+   ],
+   "hidden": true
+  },
+  {
+   "id": "wren",
+   "group": "old_castle",
+   "name": "Brother Callum Wren",
+   "stages": [
+    {
+     "gate": "people.met.wren",
+     "text": "The order's archivist. He keeps the First King's real letters."
+    }
+   ],
+   "speakers": [
+    "Brother Wren"
+   ],
+   "hidden": true
+  },
+  {
+   "id": "hesk",
+   "group": "old_castle",
+   "name": "Hesk",
+   "stages": [
+    {
+     "gate": "people.met.hesk",
+     "text": "Keeper of the jail island, on a chain of keys."
+    },
+    {
+     "gate": "king_finger.hesk.jail_opened",
+     "text": "Hesk opened the jail when you asked."
+    }
+   ],
+   "speakers": [
+    "Hesk"
+   ],
+   "hidden": true
+  },
+  {
+   "id": "hesper",
+   "group": "well",
+   "name": "Hesper",
+   "stages": [
+    {
+     "gate": "people.met.hesper",
+     "text": "Keeper of the Listening Well. Out there they judge your deeds. Down here she reads what's under them."
+    }
+   ],
+   "speakers": [
+    "Hesper"
+   ],
+   "hidden": true
+  },
+  {
+   "id": "irena",
+   "group": "well",
+   "name": "Elder Irena Havel",
+   "stages": [
+    {
+     "gate": "people.met.irena",
+     "text": "A council elder of her people. Old and small, and she hears everything."
+    }
+   ],
+   "speakers": [
+    "Elder Irena Havel"
+   ],
+   "hidden": true
+  },
+  {
+   "id": "first_king",
+   "group": "past",
+   "name": "The First King",
+   "stages": [
+    {
+     "gate": "campaign.awakened",
+     "text": "The first of the Kings, long gone. You saw him when your hand touched the stone."
+    }
+   ],
+   "speakers": [
+    "The First King",
+    "First King"
+   ]
+  }
+ ]
+}

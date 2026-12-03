@@ -53,6 +53,8 @@ public static class Rebirth
         public string UnmakingCause = "";
         /// <summary>Field Grammar notebook pages (grammar.page.&lt;id&gt;): the notebook carries into the next life.</summary>
         public List<string> Grammar = new();
+        /// <summary>Foe Codex and People codex flags (codex.seen/known.&lt;id&gt;, people.met.&lt;id&gt;): both carry.</summary>
+        public List<string> Codex = new();
     }
 
     public static readonly string[] Sexes = { "male", "female" };
@@ -98,6 +100,8 @@ public static class Rebirth
         c.Seen.AddRange(StoryFlags.All.Where(f => f.StartsWith("ngplus.seen.")).Select(f => f["ngplus.seen.".Length..]));
         c.Grammar.AddRange(StoryFlags.All.Where(f => f.StartsWith(Remiris.Systems.GrammarNotebook.Prefix)).Select(f => f[Remiris.Systems.GrammarNotebook.Prefix.Length..]));
         if (last != null) foreach (var p in last.Grammar.Where(p => !c.Grammar.Contains(p))) c.Grammar.Add(p);
+        c.Codex.AddRange(StoryFlags.All.Where(f => f.StartsWith(Remiris.Systems.Codex.SeenPrefix) || f.StartsWith(Remiris.Systems.Codex.KnownPrefix) || f.StartsWith(Remiris.Systems.Codex.MetPrefix)));
+        if (last != null) foreach (var f in last.Codex.Where(f => !c.Codex.Contains(f))) c.Codex.Add(f);
         if (!string.IsNullOrEmpty(endingId))
         {
             if (!c.Seen.Contains(endingId)) c.Seen.Add(endingId);
@@ -161,6 +165,7 @@ public static class Rebirth
         foreach (var p in c.Powers) { StoryFlags.Set("carried." + p); StoryFlags.Set("power." + p); }
         foreach (var s in c.Seen) StoryFlags.Set("ngplus.seen." + s);
         foreach (var p in c.Grammar ?? new()) StoryFlags.Set(Remiris.Systems.GrammarNotebook.Prefix + p);
+        foreach (var f in c.Codex ?? new()) StoryFlags.Set(f);
         foreach (var (k, v) in c.Memory) WorldState.Set("ngplus.memory." + k, v);
         WorldState.Set("ngplus.run", c.Run);
         WakeFlags(c);

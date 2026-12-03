@@ -101,6 +101,7 @@ public partial class Campaign : Node3D
         Ui = new StoryUi();
         AddChild(Ui);
         Remiris.Systems.GrammarNotebook.Hook();
+        Remiris.Systems.Codex.Hook();
         Remiris.Systems.GrammarNotebook.Filled -= NotebookToast; Remiris.Systems.GrammarNotebook.Filled += NotebookToast;
         Journal = new StoryJournal { Owner = this };
         AddChild(Journal);

@@ -165,7 +165,7 @@ public static class Dialogue
         {
             Data = data; _vars = vars ?? new();
             Current = data != null && data.Nodes.TryGetValue(data.Start, out var n) ? n : null;
-            if (Current != null) Path.Add(Current.Id);
+            if (Current != null) { Path.Add(Current.Id); Remiris.Systems.Codex.Met(Who); }
         }
 
         string Fill(string s) { foreach (var kv in _vars) s = s.Replace("{" + kv.Key + "}", kv.Value); return FillDefaults(s); }
@@ -222,7 +222,7 @@ public static class Dialogue
             }
             Steps++;
             Current = to.Length > 0 && Data.Nodes.TryGetValue(to, out var n) && Steps < 200 ? n : null;
-            if (Current != null) Path.Add(Current.Id);
+            if (Current != null) { Path.Add(Current.Id); Remiris.Systems.Codex.Met(Who); }
             else RaiseEnded(Data.Id);
         }
     }

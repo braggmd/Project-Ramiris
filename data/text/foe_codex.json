@@ -1,0 +1,1434 @@
+{
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "source": "Claude/scripts/foe_codex.py",
+ "note": "Codex flags codex.seen.<id> and codex.known.<id> are new (game thread sets them on first sight and first kill or harvest). Hidden entries show no slot and do not count toward the total until seen. The codex carries into New Game+.",
+ "groups": [
+  {
+   "id": "wildlife",
+   "name": "Wildlife",
+   "line": "Animals of the open country. Most run from you. A few don't."
+  },
+  {
+   "id": "charged",
+   "name": "Charged beasts",
+   "line": "Animals the powers have touched. Each place has its own."
+  },
+  {
+   "id": "thralls",
+   "name": "Thralls",
+   "line": "The Cult's puppets, made from animal stock and moved on strings. They never flee and never stop."
+  },
+  {
+   "id": "beasts",
+   "name": "Beast tribes",
+   "line": "Hostile kin of the plains and coasts, each made from animals you already know."
+  },
+  {
+   "id": "people",
+   "name": "People",
+   "line": "Those who fight you with their own hands."
+  },
+  {
+   "id": "hunts",
+   "name": "Hunts",
+   "line": "Single great foes, sought out on purpose."
+  },
+  {
+   "id": "keepers",
+   "name": "Keepers",
+   "line": "The last guard at the heart of each labyrinth."
+  },
+  {
+   "id": "trial",
+   "name": "The King's Trial",
+   "line": "The Keepers return harder on the second pass."
+  },
+  {
+   "id": "great",
+   "name": "Great foes",
+   "line": "The ones the story turns on."
+  }
+ ],
+ "ui": {
+  "title": "Foe Codex",
+  "locked": "Not yet met",
+  "seenOnly": "Met. Beat it once to learn more.",
+  "metOnly": "Heard out.",
+  "ward": "Ward: {power}. {answers} break it. So does a clean parry, and the blade wears it down.",
+  "wardAdapts": "Its ward comes back changed, to shut out whatever broke it last.",
+  "wardVaries": "Ward: one power, shown by its colour.",
+  "wardFinal": "Only Dawnlight breaks its last ward.",
+  "wardPerBuild": "Its ward answers how you fight.",
+  "yields": "Yields",
+  "noYield": "Yields nothing.",
+  "never": "Not hunted.",
+  "pack": "Comes in {min} to {max}.",
+  "count": "{known} of {total} known",
+  "answersHeldOnly": "Only powers the player holds are named in {answers}; the rest show as an empty socket."
+ },
+ "entries": [
+  {
+   "id": "rabbit",
+   "group": "wildlife",
+   "name": "Rabbit",
+   "seen": "Quick in the grass and gone at a footstep.",
+   "known": "It bolts in zigzags, then freezes. Strike when it stops.",
+   "source": "data/world/ecology.json",
+   "yields": [
+    "Small Game Meat",
+    "Cloth and Hide (rough)"
+   ],
+   "gate": {
+    "seen": "codex.seen.rabbit",
+    "known": "codex.known.rabbit"
+   }
+  },
+  {
+   "id": "fox",
+   "group": "wildlife",
+   "name": "Fox",
+   "seen": "A red coat at the field edge at dusk. It takes the hens and leaves the rest.",
+   "known": "It runs before it fights. Cornered, it bites once and flees.",
+   "source": "data/world/ecology.json",
+   "yields": [
+    "Cloth and Hide (rough)"
+   ],
+   "gate": {
+    "seen": "codex.seen.fox",
+    "known": "codex.known.fox"
+   }
+  },
+  {
+   "id": "marmot",
+   "group": "wildlife",
+   "name": "Marmot",
+   "seen": "Fat on a rock in the high meadows, whistling.",
+   "known": "Its whistle sends every herd nearby running. Take it first, or leave it be.",
+   "source": "data/world/ecology.json",
+   "yields": [
+    "Small Game Meat"
+   ],
+   "gate": {
+    "seen": "codex.seen.marmot",
+    "known": "codex.known.marmot"
+   }
+  },
+  {
+   "id": "red_deer",
+   "group": "wildlife",
+   "name": "Red Deer",
+   "seen": "Herds at the forest edge. The stags roar in autumn.",
+   "known": "A herd bolts as one. A cornered stag turns and uses its antlers.",
+   "source": "data/world/ecology.json",
+   "yields": [
+    "Game Meat",
+    "Cloth and Hide (rough)",
+    "Antler"
+   ],
+   "gate": {
+    "seen": "codex.seen.red_deer",
+    "known": "codex.known.red_deer"
+   }
+  },
+  {
+   "id": "elk",
+   "group": "wildlife",
+   "name": "Elk",
+   "seen": "Bigger than red deer, in the cold forest. The bulls call at dusk.",
+   "known": "A charging bull hits like a cart. Step aside and strike the flank.",
+   "source": "data/world/ecology.json",
+   "yields": [
+    "Game Meat",
+    "Cloth and Hide (rough)",
+    "Antler"
+   ],
+   "gate": {
+    "seen": "codex.seen.elk",
+    "known": "codex.known.elk"
+   }
+  },
+  {
+   "id": "moose",
+   "group": "wildlife",
+   "name": "Moose",
+   "seen": "Tall and dark and alone, in the willow and the shallows.",
+   "known": "Leave it be in water or thick willow. There it charges, and keeps charging.",
+   "source": "data/world/ecology.json",
+   "yields": [
+    "Game Meat",
+    "Cloth and Hide (rough)",
+    "Antler"
+   ],
+   "gate": {
+    "seen": "codex.seen.moose",
+    "known": "codex.known.moose"
+   }
+  },
+  {
+   "id": "pronghorn",
+   "group": "wildlife",
+   "name": "Pronghorn",
+   "seen": "The fastest thing on the grass. No mount will catch it.",
+   "known": "Wait at water or come from cover. Chasing one is wasted breath.",
+   "source": "data/world/ecology.json",
+   "yields": [
+    "Game Meat",
+    "Cloth and Hide (rough)",
+    "Horn"
+   ],
+   "gate": {
+    "seen": "codex.seen.pronghorn",
+    "known": "codex.known.pronghorn"
+   }
+  },
+  {
+   "id": "bison",
+   "group": "wildlife",
+   "name": "Bison",
+   "seen": "Great herds on the open grass, moving like weather.",
+   "known": "One spooked bison spooks them all. Stay off the line they run.",
+   "source": "data/world/ecology.json",
+   "yields": [
+    "Game Meat",
+    "Cloth and Hide (woven)",
+    "Horn",
+    "Tallow"
+   ],
+   "gate": {
+    "seen": "codex.seen.bison",
+    "known": "codex.known.bison"
+   }
+  },
+  {
+   "id": "wild_boar",
+   "group": "wildlife",
+   "name": "Wild Boar",
+   "seen": "Bristled and low, rooting under the oaks.",
+   "known": "It charges straight. Sidestep and hit it as it passes. It turns quickly.",
+   "source": "data/world/ecology.json",
+   "yields": [
+    "Game Meat",
+    "Cloth and Hide (rough)",
+    "Tusk"
+   ],
+   "gate": {
+    "seen": "codex.seen.wild_boar",
+    "known": "codex.known.wild_boar"
+   }
+  },
+  {
+   "id": "gray_wolf",
+   "group": "wildlife",
+   "name": "Grey Wolf",
+   "seen": "Packs of three to six. By day they keep away from people.",
+   "known": "At night they follow. Keep a wall at your back. Kill the first one in and the rest think twice.",
+   "source": "data/world/ecology.json",
+   "yields": [
+    "Cloth and Hide (rough)",
+    "Fang"
+   ],
+   "pack": [
+    3,
+    6
+   ],
+   "gate": {
+    "seen": "codex.seen.gray_wolf",
+    "known": "codex.known.gray_wolf"
+   }
+  },
+  {
+   "id": "coyote",
+   "group": "wildlife",
+   "name": "Coyote",
+   "seen": "The yapping you hear from farms at night.",
+   "known": "It won't face you. It will be at your kill the moment you look away.",
+   "source": "data/world/ecology.json",
+   "yields": [
+    "Cloth and Hide (rough)"
+   ],
+   "gate": {
+    "seen": "codex.seen.coyote",
+    "known": "codex.known.coyote"
+   }
+  },
+  {
+   "id": "brown_bear",
+   "group": "wildlife",
+   "name": "Brown Bear",
+   "seen": "A big lone bear of the river bends and berry slopes.",
+   "known": "It warns before it charges. Back off when it rears. If it comes on, keep dodging until it tires.",
+   "source": "data/world/ecology.json",
+   "yields": [
+    "Game Meat",
+    "Cloth and Hide (woven)",
+    "Rendered Fat",
+    "Claw"
+   ],
+   "gate": {
+    "seen": "codex.seen.brown_bear",
+    "known": "codex.known.brown_bear"
+   }
+  },
+  {
+   "id": "lynx",
+   "group": "wildlife",
+   "name": "Lynx",
+   "seen": "Tufted ears in the snow shade. You rarely see one twice.",
+   "known": "It runs from people. Quiet feet get closer than fast ones.",
+   "source": "data/world/ecology.json",
+   "yields": [
+    "Cloth and Hide (oiled)"
+   ],
+   "gate": {
+    "seen": "codex.seen.lynx",
+    "known": "codex.known.lynx"
+   }
+  },
+  {
+   "id": "wolverine",
+   "group": "wildlife",
+   "name": "Wolverine",
+   "seen": "Small and broad, and far meaner than its size.",
+   "known": "It will drive a lone traveller off a kill. Give it the kill, or give it a fight.",
+   "source": "data/world/ecology.json",
+   "yields": [
+    "Cloth and Hide (oiled)"
+   ],
+   "gate": {
+    "seen": "codex.seen.wolverine",
+    "known": "codex.known.wolverine"
+   }
+  },
+  {
+   "id": "muskox",
+   "group": "wildlife",
+   "name": "Muskox",
+   "seen": "Shaggy horned cattle of the cold hills.",
+   "known": "Threatened, the adults make a ring and face out. Break the ring and the herd runs.",
+   "source": "data/world/ecology.json",
+   "yields": [
+    "Game Meat",
+    "Cloth and Hide (woven)",
+    "Horn"
+   ],
+   "gate": {
+    "seen": "codex.seen.muskox",
+    "known": "codex.known.muskox"
+   }
+  },
+  {
+   "id": "caribou",
+   "group": "wildlife",
+   "name": "Caribou",
+   "seen": "Long lines of them cross the cold country every year.",
+   "known": "They take the same tracks each year. Wait beside one.",
+   "source": "data/world/ecology.json",
+   "yields": [
+    "Game Meat",
+    "Cloth and Hide (rough)",
+    "Antler"
+   ],
+   "gate": {
+    "seen": "codex.seen.caribou",
+    "known": "codex.known.caribou"
+   }
+  },
+  {
+   "id": "beaver",
+   "group": "wildlife",
+   "name": "Beaver",
+   "seen": "A builder. Its dams move streams.",
+   "known": "Break a dam and the stream goes back to its old bed. Mind what lies downstream.",
+   "source": "data/world/ecology.json",
+   "yields": [
+    "Cloth and Hide (oiled)"
+   ],
+   "gate": {
+    "seen": "codex.seen.beaver",
+    "known": "codex.known.beaver"
+   }
+  },
+  {
+   "id": "otter",
+   "group": "wildlife",
+   "name": "Otter",
+   "seen": "Sleek and playful on the riverbanks.",
+   "known": "Nobody hunts otters. One gives you nothing, and killing it is a small cruelty people remember.",
+   "source": "data/world/ecology.json",
+   "yields": [],
+   "gate": {
+    "seen": "codex.seen.otter",
+    "known": "codex.seen.otter"
+   },
+   "neverHunted": true
+  },
+  {
+   "id": "heron",
+   "group": "wildlife",
+   "name": "Heron",
+   "seen": "Grey and still, standing in the shallows.",
+   "known": "It lifts away at a footstep. Come in slowly through the reeds.",
+   "source": "data/world/ecology.json",
+   "yields": [
+    "Feather"
+   ],
+   "gate": {
+    "seen": "codex.seen.heron",
+    "known": "codex.known.heron"
+   }
+  },
+  {
+   "id": "eagle",
+   "group": "wildlife",
+   "name": "Eagle",
+   "seen": "Rare. A shape high over the ridges.",
+   "known": "It nests on cliffs. Its feathers are worth the climb.",
+   "source": "data/world/ecology.json",
+   "yields": [
+    "Fine Feather"
+   ],
+   "gate": {
+    "seen": "codex.seen.eagle",
+    "known": "codex.known.eagle"
+   }
+  },
+  {
+   "id": "condor",
+   "group": "wildlife",
+   "name": "Condor",
+   "seen": "A great scavenger circling over dead ground.",
+   "known": "Where it circles, something has died. It comes down only to carrion.",
+   "source": "data/world/ecology.json",
+   "yields": [
+    "Fine Feather"
+   ],
+   "gate": {
+    "seen": "codex.seen.condor",
+    "known": "codex.known.condor"
+   }
+  },
+  {
+   "id": "cave_bat",
+   "group": "wildlife",
+   "name": "Cave Bat",
+   "seen": "Flocks hanging in the caves.",
+   "known": "They burst out when a power goes off nearby, and the rush gives you away. Cast in the open, or move as you cast.",
+   "source": "data/world/ecology.json",
+   "yields": [],
+   "gate": {
+    "seen": "codex.seen.cave_bat",
+    "known": "codex.known.cave_bat"
+   }
+  },
+  {
+   "id": "thunderhoof_bison",
+   "group": "charged",
+   "name": "Thunderhoof Bison",
+   "seen": "Bison of the Endless Reach that carry the storm in their horns.",
+   "known": "In a storm the herd stampedes toward the lightning. Volt calms them.",
+   "source": "data/world/ecology.json",
+   "yields": [
+    "Game Meat",
+    "Cloth and Hide (woven)",
+    "Storm Horn",
+    "Tallow"
+   ],
+   "gate": {
+    "seen": "codex.seen.thunderhoof_bison",
+    "known": "codex.known.thunderhoof_bison"
+   },
+   "calmedBy": "volt"
+  },
+  {
+   "id": "thunderbird",
+   "group": "charged",
+   "name": "Thunderbird",
+   "seen": "A storm-feathered bird that nests on Thunder's Crown.",
+   "known": "In a storm it dives at anyone near its nest. Stay low and keep moving.",
+   "source": "data/world/ecology.json",
+   "yields": [
+    "Storm Feather"
+   ],
+   "gate": {
+    "seen": "codex.seen.thunderbird",
+    "known": "codex.known.thunderbird"
+   }
+  },
+  {
+   "id": "windstrider",
+   "group": "charged",
+   "name": "Windstrider",
+   "seen": "Long-legged runners the Windborne ride.",
+   "known": "The clans forbid hunting them. Kill one and the Windborne think less of you.",
+   "source": "data/world/ecology.json",
+   "yields": [],
+   "gate": {
+    "seen": "codex.seen.windstrider",
+    "known": "codex.seen.windstrider"
+   },
+   "neverHunted": true
+  },
+  {
+   "id": "luminous_koi",
+   "group": "charged",
+   "name": "Luminous Koi",
+   "seen": "Fish that glow in the Shallows.",
+   "known": "Fishers find them at night by their glow.",
+   "source": "data/world/ecology.json",
+   "yields": [
+    "Glowfin"
+   ],
+   "gate": {
+    "seen": "codex.seen.luminous_koi",
+    "known": "codex.known.luminous_koi"
+   }
+  },
+  {
+   "id": "reef_warden",
+   "group": "charged",
+   "name": "Reef Warden",
+   "seen": "A great shelled guardian of the reef breaks.",
+   "known": "It guards its reef. Aqua calms it. Without Aqua, keep out of its water.",
+   "source": "data/world/ecology.json",
+   "yields": [
+    "Spiral Shell"
+   ],
+   "gate": {
+    "seen": "codex.seen.reef_warden",
+    "known": "codex.known.reef_warden"
+   },
+   "calmedBy": "aqua"
+  },
+  {
+   "id": "azure_drake",
+   "group": "charged",
+   "name": "Azure Drake",
+   "seen": "A blue drake that flies low over the Veils at dusk.",
+   "known": "It dives from the air. Dodge the dive and strike as it climbs.",
+   "source": "data/world/ecology.json",
+   "yields": [
+    "Drake Scale"
+   ],
+   "gate": {
+    "seen": "codex.seen.azure_drake",
+    "known": "codex.known.azure_drake"
+   }
+  },
+  {
+   "id": "barnacle_hulk",
+   "group": "charged",
+   "name": "Barnacle Hulk",
+   "seen": "It looks like a rock.",
+   "known": "It wakes when struck, and its shell turns blades. Hit what isn't shell.",
+   "source": "data/world/ecology.json",
+   "yields": [
+    "Spiral Shell",
+    "Pearl"
+   ],
+   "gate": {
+    "seen": "codex.seen.barnacle_hulk",
+    "known": "codex.known.barnacle_hulk"
+   }
+  },
+  {
+   "id": "sky_whale",
+   "group": "charged",
+   "name": "Sky Whale",
+   "seen": "A whale that swims the sky on calm days.",
+   "known": "Nobody hunts them. Look up and let it pass.",
+   "source": "data/world/ecology.json",
+   "yields": [],
+   "gate": {
+    "seen": "codex.seen.sky_whale",
+    "known": "codex.seen.sky_whale"
+   },
+   "neverHunted": true
+  },
+  {
+   "id": "veil_phantom",
+   "group": "charged",
+   "name": "Veil Phantom",
+   "seen": "A pale shape in the Deeps at night.",
+   "known": "Its ward is fixed and never changes.",
+   "source": "data/world/ecology.json",
+   "yields": [
+    "Veilshard"
+   ],
+   "tier": 2,
+   "gate": {
+    "seen": "codex.seen.veil_phantom",
+    "known": "codex.known.veil_phantom"
+   },
+   "ward": {
+    "power": "dawnlight",
+    "answers": [
+     "draw",
+     "pyre"
+    ]
+   }
+  },
+  {
+   "id": "abyssal_siren",
+   "group": "charged",
+   "name": "Abyssal Siren",
+   "seen": "A singer in the drowned dark of the Abyssal Graveyard.",
+   "known": "Its song draws you toward it. Close the distance on your own terms.",
+   "hidden": true,
+   "source": "data/world/ecology.json",
+   "yields": [],
+   "tier": 2,
+   "gate": {
+    "seen": "codex.seen.abyssal_siren",
+    "known": "codex.known.abyssal_siren"
+   }
+  },
+  {
+   "id": "trench_behemoth",
+   "group": "charged",
+   "name": "Trench Behemoth",
+   "seen": "There is only one. It lies in the deepest water of the Abyssal Graveyard.",
+   "known": "It is more a place than a foe. Learn its rhythm before you go down.",
+   "hidden": true,
+   "source": "data/world/ecology.json",
+   "yields": [],
+   "tier": 3,
+   "gate": {
+    "seen": "codex.seen.trench_behemoth",
+    "known": "codex.known.trench_behemoth"
+   }
+  },
+  {
+   "id": "thrall_pack_hunter",
+   "group": "thralls",
+   "name": "Pack Hunter",
+   "seen": "A hyena-jackal thing on strings, its jaw hanging open as if laughing.",
+   "known": "The open jaw comes before the lunge. One alone is weak. Thin the pack before it rings you in.",
+   "source": "data/world/ecology.json",
+   "yields": [
+    "Sealed Sludge Jar"
+   ],
+   "pack": [
+    3,
+    5
+   ],
+   "tier": 1,
+   "gate": {
+    "seen": "codex.seen.thrall_pack_hunter",
+    "known": "codex.known.thrall_pack_hunter"
+   }
+  },
+  {
+   "id": "thrall_warden",
+   "group": "thralls",
+   "name": "Warden",
+   "seen": "An upright wolf in grey grammar plate with a crook-halberd, a Hulk on its chain.",
+   "known": "The crook hooks you in and the halberd drops after. One parry won't end it. Kill it and its Hulk breaks loose.",
+   "source": "data/world/ecology.json",
+   "yields": [
+    "Sealed Sludge Jar"
+   ],
+   "tier": 1,
+   "gate": {
+    "seen": "codex.seen.thrall_warden",
+    "known": "codex.known.thrall_warden"
+   }
+  },
+  {
+   "id": "thrall_hulk",
+   "group": "thralls",
+   "name": "Hulk",
+   "seen": "An ox-boar mass of hump and tusk in a chain collar.",
+   "known": "Don't duel it. Dodge its run and keep people out of its path. It rampages when its Warden falls.",
+   "source": "data/world/ecology.json",
+   "yields": [
+    "Sealed Sludge Jar",
+    "Hybrid Gland"
+   ],
+   "tier": 2,
+   "gate": {
+    "seen": "codex.seen.thrall_hulk",
+    "known": "codex.known.thrall_hulk"
+   }
+  },
+  {
+   "id": "thrall_skirler",
+   "group": "thralls",
+   "name": "Skirler",
+   "seen": "A crow head on bat-wing arms. They come in flocks and hold the rooftops.",
+   "known": "Look up. The wing rake comes from above. Fight under cover.",
+   "source": "data/world/ecology.json",
+   "yields": [
+    "Sealed Sludge Jar"
+   ],
+   "pack": [
+    4,
+    8
+   ],
+   "tier": 1,
+   "gate": {
+    "seen": "codex.seen.thrall_skirler",
+    "known": "codex.known.thrall_skirler"
+   }
+  },
+  {
+   "id": "thrall_binder",
+   "group": "thralls",
+   "name": "Binder",
+   "seen": "An ape with coils for arms, often carrying someone bound.",
+   "known": "Break its hold first, then fight. It can throw a coil and bind you from range.",
+   "source": "data/world/ecology.json",
+   "yields": [
+    "Sealed Sludge Jar",
+    "Hybrid Gland"
+   ],
+   "tier": 2,
+   "gate": {
+    "seen": "codex.seen.thrall_binder",
+    "known": "codex.known.thrall_binder"
+   }
+  },
+  {
+   "id": "beast_hollowhorn",
+   "group": "beasts",
+   "name": "Hollowhorn",
+   "seen": "A Beast of the plains and roads, made from bison and cattle.",
+   "known": "Its charge comes off the horns. Only the Noble black market buys its trophies.",
+   "source": "data/world/ecology.json",
+   "yields": [
+    "Beast Tribe Trophy",
+    "Sealed Sludge Jar"
+   ],
+   "tier": 1,
+   "gate": {
+    "seen": "codex.seen.beast_hollowhorn",
+    "known": "codex.known.beast_hollowhorn"
+   }
+  },
+  {
+   "id": "beast_stiltwing",
+   "group": "beasts",
+   "name": "Stiltwing",
+   "seen": "A Beast of the lakes and marshes, made from heron and crane.",
+   "known": "It strikes down from its height. Close in under the legs.",
+   "source": "data/world/ecology.json",
+   "yields": [
+    "Beast Tribe Trophy",
+    "Sealed Sludge Jar"
+   ],
+   "tier": 1,
+   "gate": {
+    "seen": "codex.seen.beast_stiltwing",
+    "known": "codex.known.beast_stiltwing"
+   }
+  },
+  {
+   "id": "beast_rimeback",
+   "group": "beasts",
+   "name": "Rimeback",
+   "seen": "A Beast of the cold hills, made from bear and elk.",
+   "known": "Heavy and slow to turn. Get behind it and stay there.",
+   "source": "data/world/ecology.json",
+   "yields": [
+    "Beast Tribe Trophy",
+    "Sealed Sludge Jar"
+   ],
+   "tier": 2,
+   "gate": {
+    "seen": "codex.seen.beast_rimeback",
+    "known": "codex.known.beast_rimeback"
+   }
+  },
+  {
+   "id": "beast_brinejaw",
+   "group": "beasts",
+   "name": "Brinejaw",
+   "seen": "A Beast of the coast, made from seal and eel.",
+   "known": "Quick in water and clumsy on land. Draw it up the beach.",
+   "source": "data/world/ecology.json",
+   "yields": [
+    "Beast Tribe Trophy",
+    "Sealed Sludge Jar"
+   ],
+   "tier": 1,
+   "gate": {
+    "seen": "codex.seen.beast_brinejaw",
+    "known": "codex.known.beast_brinejaw"
+   }
+  },
+  {
+   "id": "cultist",
+   "group": "people",
+   "name": "Cultist",
+   "seen": "One of the Cult's sworn, changed by what they serve.",
+   "known": "They never surrender. Watch for the glint before each swing.",
+   "source": "data/world/ecology.json",
+   "yields": [
+    "4 marks"
+   ],
+   "tier": 1,
+   "gate": {
+    "seen": "codex.seen.cultist",
+    "known": "codex.known.cultist"
+   }
+  },
+  {
+   "id": "cult_adept",
+   "group": "people",
+   "name": "Cult Adept",
+   "seen": "A Cult caster inside a faceted ward.",
+   "known": "The ward's colour shows its power. The right power breaks it, and so does a clean parry.",
+   "source": "data/world/ecology.json",
+   "yields": [
+    "12 marks",
+    "Cult Token"
+   ],
+   "tier": 2,
+   "gate": {
+    "seen": "codex.seen.cult_adept",
+    "known": "codex.known.cult_adept"
+   },
+   "ward": {
+    "power": "varies",
+    "note": "Each Adept carries one fixed ward; the codex shows the one last met."
+   }
+  },
+  {
+   "id": "raider_human",
+   "group": "people",
+   "name": "Raider",
+   "seen": "Road robbers working the open country.",
+   "known": "Hurt them badly and some throw down their weapons. What you do then is yours.",
+   "source": "data/world/ecology.json",
+   "yields": [
+    "4 marks"
+   ],
+   "tier": 1,
+   "gate": {
+    "seen": "codex.seen.raider_human",
+    "known": "codex.known.raider_human"
+   }
+  },
+  {
+   "id": "hunt_thunderhoof",
+   "group": "hunts",
+   "name": "Thunderhoof",
+   "seen": "The great bull of the Thunderhoof herds, wearing a storm.",
+   "known": "Its charge carries the storm. Dodge it and break the ward while it turns.",
+   "source": "data/bosses/hunt_thunderhoof.json",
+   "tier": 2,
+   "gate": {
+    "seen": "codex.seen.hunt_thunderhoof",
+    "known": [
+     "hunt.thunderhoof.done"
+    ],
+    "knownAny": true
+   },
+   "rewardIds": [
+    "trophy_thunderhoof"
+   ],
+   "ward": {
+    "power": "volt",
+    "answers": [
+     "aqua",
+     "draw"
+    ]
+   }
+  },
+  {
+   "id": "hunt_azure_drake",
+   "group": "hunts",
+   "name": "The Azure Drake",
+   "seen": "The oldest drake over the Veils, blue as deep water.",
+   "known": "Make it charge and step aside. Strike while it wheels round.",
+   "source": "data/bosses/hunt_azure_drake.json",
+   "tier": 3,
+   "gate": {
+    "seen": "codex.seen.hunt_azure_drake",
+    "known": [
+     "hunt.azure_drake.done"
+    ],
+    "knownAny": true
+   },
+   "rewardIds": [
+    "trophy_azure_drake"
+   ],
+   "ward": {
+    "power": "aqua",
+    "answers": [
+     "hoarfrost",
+     "volt"
+    ],
+    "adapts": true
+   }
+  },
+  {
+   "id": "hunt_almoner",
+   "group": "hunts",
+   "name": "The Almoner",
+   "seen": "Benefactor of the relief halls, loved by the bread lines.",
+   "known": "Find her ledger of debts while she works the crowd. Then free the people her Binders hold.",
+   "hidden": true,
+   "source": "data/bosses/hunt_almoner.json",
+   "tier": 3,
+   "gate": {
+    "seen": "codex.seen.hunt_almoner",
+    "known": [
+     "campaign.priest.dead.almoner",
+     "campaign.priest.spared.almoner"
+    ],
+    "knownAny": true
+   },
+   "rewardIds": [
+    "grammar_piece",
+    "standing_guard_1"
+   ],
+   "ward": {
+    "power": "hoarfrost",
+    "answers": [
+     "pyre",
+     "thrum"
+    ],
+    "adapts": true
+   }
+  },
+  {
+   "id": "hunt_shepherd",
+   "group": "hunts",
+   "name": "The Shepherd",
+   "seen": "The Cult's beastmaster, who calls himself their servant.",
+   "known": "His crook binds. Kill his Warden and the chained Hulk runs wild, so choose your moment.",
+   "hidden": true,
+   "source": "data/bosses/hunt_shepherd.json",
+   "tier": 3,
+   "gate": {
+    "seen": "codex.seen.hunt_shepherd",
+    "known": [
+     "campaign.priest.dead.shepherd",
+     "campaign.priest.spared.shepherd"
+    ],
+    "knownAny": true
+   },
+   "rewardIds": [
+    "grammar_piece",
+    "standing_guard_1"
+   ],
+   "ward": {
+    "power": "thrum",
+    "answers": [
+     "draw",
+     "dawnlight"
+    ],
+    "adapts": true
+   }
+  },
+  {
+   "id": "hunt_mender",
+   "group": "hunts",
+   "name": "The Mender",
+   "seen": "A healer whose medicine is black sludge.",
+   "known": "Skirlers fly with him and his Warden grows back. Aqua washes the sludge away.",
+   "hidden": true,
+   "source": "data/bosses/hunt_mender.json",
+   "tier": 3,
+   "gate": {
+    "seen": "codex.seen.hunt_mender",
+    "known": [
+     "campaign.priest.dead.mender",
+     "campaign.priest.spared.mender"
+    ],
+    "knownAny": true
+   },
+   "rewardIds": [
+    "grammar_piece",
+    "standing_guard_1"
+   ],
+   "ward": {
+    "power": "pyre",
+    "answers": [
+     "aqua",
+     "hoarfrost"
+    ],
+    "adapts": true
+   }
+  },
+  {
+   "id": "hunt_reader",
+   "group": "hunts",
+   "name": "The Reader",
+   "seen": "A scholar who casts with stolen clauses.",
+   "known": "Read his clauses back to break them. He copies the power you lean on.",
+   "hidden": true,
+   "source": "data/bosses/hunt_reader.json",
+   "tier": 3,
+   "gate": {
+    "seen": "codex.seen.hunt_reader",
+    "known": [
+     "campaign.priest.dead.reader",
+     "campaign.priest.spared.reader"
+    ],
+    "knownAny": true
+   },
+   "rewardIds": [
+    "grammar_piece",
+    "standing_guard_1"
+   ],
+   "ward": {
+    "power": "aqua",
+    "answers": [
+     "hoarfrost",
+     "volt"
+    ],
+    "adapts": true
+   }
+  },
+  {
+   "id": "hunt_chandler",
+   "group": "hunts",
+   "name": "The Chandler",
+   "seen": "Keeper of the lights, who is at home in the dark.",
+   "known": "She puts the lamps out. Pyre lights the dark stretches. She is weakest with the power on.",
+   "hidden": true,
+   "source": "data/bosses/hunt_chandler.json",
+   "tier": 3,
+   "gate": {
+    "seen": "codex.seen.hunt_chandler",
+    "known": [
+     "campaign.priest.dead.chandler",
+     "campaign.priest.spared.chandler"
+    ],
+    "knownAny": true
+   },
+   "rewardIds": [
+    "grammar_piece",
+    "standing_guard_1"
+   ],
+   "ward": {
+    "power": "hoarfrost",
+    "answers": [
+     "pyre",
+     "thrum"
+    ],
+    "adapts": true
+   }
+  },
+  {
+   "id": "keeper_cinder_warden",
+   "group": "keepers",
+   "name": "The Cinder Warden",
+   "seen": "Something that stands up out of the ash, wearing fire like a coat.",
+   "known": "It drinks fire. Bring steel for its second ward. Put out the braziers and douse the burning ground.",
+   "source": "data/bosses/keeper_cinder_warden.json",
+   "tier": 3,
+   "gate": {
+    "seen": "codex.seen.keeper_cinder_warden",
+    "known": [
+     "labyrinth.pyre.keeper"
+    ],
+    "knownAny": true
+   },
+   "rewardIds": [
+    "pyre_tier_1"
+   ],
+   "ward": {
+    "power": "hoarfrost",
+    "answers": [
+     "pyre",
+     "thrum"
+    ],
+    "adapts": true,
+    "bladeOnlyPhase": true
+   }
+  },
+  {
+   "id": "keeper_rime_bride",
+   "group": "keepers",
+   "name": "The Rime Bride",
+   "seen": "A woman of ice at the end of a bridge, her veil down.",
+   "known": "She copies your last move one beat late. Repeat a string and it comes back unblockable.",
+   "source": "data/bosses/keeper_rime_bride.json",
+   "tier": 3,
+   "gate": {
+    "seen": "codex.seen.keeper_rime_bride",
+    "known": [
+     "labyrinth.hoarfrost.keeper"
+    ],
+    "knownAny": true
+   },
+   "rewardIds": [
+    "hoarfrost_tier_1"
+   ],
+   "ward": {
+    "power": "aqua",
+    "answers": [
+     "hoarfrost",
+     "volt"
+    ],
+    "adapts": true
+   }
+  },
+  {
+   "id": "keeper_linesman",
+   "group": "keepers",
+   "name": "The Linesman",
+   "seen": "A figure in a lineman's harness, mending wire between six switches.",
+   "known": "Cut his circuits faster than he splices them. A wet floor carries his strikes.",
+   "source": "data/bosses/keeper_linesman.json",
+   "tier": 3,
+   "gate": {
+    "seen": "codex.seen.keeper_linesman",
+    "known": [
+     "labyrinth.volt.keeper"
+    ],
+    "knownAny": true
+   },
+   "rewardIds": [
+    "volt_tier_1"
+   ],
+   "ward": {
+    "power": "aqua",
+    "answers": [
+     "hoarfrost",
+     "volt"
+    ],
+    "adapts": true
+   }
+  },
+  {
+   "id": "keeper_drowned_mercy",
+   "group": "keepers",
+   "name": "The Drowned Mercy",
+   "seen": "A woman in black water, her hands over a wound that won't close.",
+   "known": "Beat her, or clean the five poisoned basins while you dodge. Either ends it.",
+   "source": "data/bosses/keeper_drowned_mercy.json",
+   "tier": 3,
+   "gate": {
+    "seen": "codex.seen.keeper_drowned_mercy",
+    "known": [
+     "labyrinth.aqua.keeper"
+    ],
+    "knownAny": true
+   },
+   "rewardIds": [
+    "aqua_tier_1"
+   ],
+   "ward": {
+    "power": "pyre",
+    "answers": [
+     "aqua",
+     "hoarfrost"
+    ],
+    "adapts": true
+   }
+  },
+  {
+   "id": "keeper_bellwright",
+   "group": "keepers",
+   "name": "The Bellwright",
+   "seen": "A ringer as tall as three men, under three great bells.",
+   "known": "Strike on the beat to break his ward. The music carries his tells.",
+   "source": "data/bosses/keeper_bellwright.json",
+   "tier": 3,
+   "gate": {
+    "seen": "codex.seen.keeper_bellwright",
+    "known": [
+     "labyrinth.thrum.keeper"
+    ],
+    "knownAny": true
+   },
+   "rewardIds": [
+    "thrum_tier_1"
+   ],
+   "ward": {
+    "power": "hoarfrost",
+    "answers": [
+     "pyre",
+     "thrum"
+    ],
+    "adapts": true
+   }
+  },
+  {
+   "id": "keeper_last_listener",
+   "group": "keepers",
+   "name": "The Last Listener",
+   "seen": "An old Listener by a small fire at the bottom of the well.",
+   "known": "There is no fight. Sit and hear her out while the dark pulls. You may leave and come back.",
+   "source": "data/bosses/keeper_last_listener.json",
+   "tier": 0,
+   "gate": {
+    "seen": "codex.seen.keeper_last_listener",
+    "known": [
+     "labyrinth.draw.keeper"
+    ],
+    "knownAny": true
+   },
+   "rewardIds": [
+    "draw_tier_1"
+   ]
+  },
+  {
+   "id": "keeper_kings_shadow",
+   "group": "keepers",
+   "name": "The King's Shadow",
+   "seen": "A shape that stands up in your own stance wherever the light can't reach.",
+   "known": "Breaks count only in the light. At the end it drops its ward, and steel finishes it.",
+   "hidden": true,
+   "source": "data/bosses/keeper_kings_shadow.json",
+   "tier": 3,
+   "gate": {
+    "seen": "codex.seen.keeper_kings_shadow",
+    "known": [
+     "labyrinth.dawnlight.keeper"
+    ],
+    "knownAny": true
+   },
+   "rewardIds": [
+    "dawnlight_tier_1"
+   ],
+   "ward": {
+    "power": "thrum",
+    "answers": [
+     "draw",
+     "dawnlight"
+    ],
+    "adapts": true
+   }
+  },
+  {
+   "id": "trial_pyre",
+   "group": "trial",
+   "name": "The Cinder King",
+   "seen": "The Lamp Cellars burn hotter on the second pass.",
+   "known": "Its ward learns how you fight. Its lamps relight themselves, so keep moving.",
+   "hidden": true,
+   "source": "data/bosses/trial_pyre.json",
+   "tier": 3,
+   "gate": {
+    "seen": "codex.seen.trial_pyre",
+    "known": [
+     "labyrinth.pyre.trial"
+    ],
+    "knownAny": true
+   },
+   "ward": {
+    "power": "per_build",
+    "adapts": true
+   }
+  },
+  {
+   "id": "trial_hoarfrost",
+   "group": "trial",
+   "name": "The Rime Bride, returned",
+   "seen": "She is back, and copies your last two moves.",
+   "known": "Two moves late now. Never repeat a pair.",
+   "hidden": true,
+   "source": "data/bosses/trial_hoarfrost.json",
+   "tier": 3,
+   "gate": {
+    "seen": "codex.seen.trial_hoarfrost",
+    "known": [
+     "labyrinth.hoarfrost.trial"
+    ],
+    "knownAny": true
+   },
+   "ward": {
+    "power": "aqua",
+    "answers": [
+     "hoarfrost",
+     "volt"
+    ],
+    "adapts": true
+   }
+  },
+  {
+   "id": "trial_volt",
+   "group": "trial",
+   "name": "The Linesman, full ring",
+   "seen": "Every switch on the ring is live.",
+   "known": "Keep off the wet floor and cut the switches in turn.",
+   "hidden": true,
+   "source": "data/bosses/trial_volt.json",
+   "tier": 3,
+   "gate": {
+    "seen": "codex.seen.trial_volt",
+    "known": [
+     "labyrinth.volt.trial"
+    ],
+    "knownAny": true
+   },
+   "ward": {
+    "power": "aqua",
+    "answers": [
+     "hoarfrost",
+     "volt"
+    ],
+    "adapts": true
+   }
+  },
+  {
+   "id": "trial_aqua",
+   "group": "trial",
+   "name": "The Sludge Mercy",
+   "seen": "A copy of the Mercy made of sludge and left behind.",
+   "known": "Aqua strips the sludge away. Keep the basins clean or it mends.",
+   "hidden": true,
+   "source": "data/bosses/trial_aqua.json",
+   "tier": 3,
+   "gate": {
+    "seen": "codex.seen.trial_aqua",
+    "known": [
+     "labyrinth.aqua.trial"
+    ],
+    "knownAny": true
+   },
+   "ward": {
+    "power": "pyre",
+    "answers": [
+     "aqua",
+     "hoarfrost"
+    ],
+    "adapts": true
+   }
+  },
+  {
+   "id": "trial_thrum",
+   "group": "trial",
+   "name": "The Bellwright, twice-rung",
+   "seen": "He rings twice as long.",
+   "known": "The same beat at double length. Count further.",
+   "hidden": true,
+   "source": "data/bosses/trial_thrum.json",
+   "tier": 3,
+   "gate": {
+    "seen": "codex.seen.trial_thrum",
+    "known": [
+     "labyrinth.thrum.trial"
+    ],
+    "knownAny": true
+   },
+   "ward": {
+    "power": "hoarfrost",
+    "answers": [
+     "pyre",
+     "thrum"
+    ],
+    "adapts": true
+   }
+  },
+  {
+   "id": "trial_draw",
+   "group": "trial",
+   "name": "The Strung Warden-king",
+   "seen": "A Warden-king on strings, sent down the well.",
+   "known": "Cut the strings and it falls. Listen for it in the dark.",
+   "hidden": true,
+   "source": "data/bosses/trial_draw.json",
+   "tier": 3,
+   "gate": {
+    "seen": "codex.seen.trial_draw",
+    "known": [
+     "labyrinth.draw.trial"
+    ],
+    "knownAny": true
+   },
+   "ward": {
+    "power": "draw",
+    "answers": [
+     "thrum",
+     "volt"
+    ],
+    "adapts": true
+   }
+  },
+  {
+   "id": "trial_dawnlight",
+   "group": "trial",
+   "name": "The King's Shadow, returned",
+   "seen": "The shadow is back at night, wearing your kit.",
+   "known": "It fights with your own powers. Carry your light with you.",
+   "hidden": true,
+   "source": "data/bosses/trial_dawnlight.json",
+   "tier": 3,
+   "gate": {
+    "seen": "codex.seen.trial_dawnlight",
+    "known": [
+     "labyrinth.dawnlight.trial"
+    ],
+    "knownAny": true
+   },
+   "ward": {
+    "power": "per_build",
+    "adapts": true
+   }
+  },
+  {
+   "id": "archon_cassius",
+   "group": "great",
+   "name": "Cassius",
+   "seen": "The Archon. Silver-haired, with an old blade and a calm that frightens his own priests.",
+   "known": "Every big move warns you by eye and by ear, then pauses. A white glow means no guard will hold.",
+   "hidden": true,
+   "source": "data/bosses/archon_cassius.json",
+   "tier": 3,
+   "gate": {
+    "seen": "codex.seen.archon_cassius",
+    "known": [
+     "campaign.cassius.dead"
+    ],
+    "knownAny": true
+   },
+   "ward": {
+    "power": "per_build",
+    "adapts": true
+   }
+  },
+  {
+   "id": "army_wade",
+   "group": "great",
+   "name": "Wade Merrick",
+   "seen": "A huge man with a huge sword at the head of the Cult's army.",
+   "known": "His cleave is slow and ends fights. Draw it out, then punish the recovery.",
+   "hidden": true,
+   "source": "data/bosses/army_wade.json",
+   "tier": 2,
+   "gate": {
+    "seen": "codex.seen.army_wade",
+    "known": [
+     "campaign.wade.first_meeting"
+    ],
+    "knownAny": true
+   },
+   "ward": {
+    "power": "draw",
+    "answers": [
+     "thrum",
+     "volt"
+    ]
+   }
+  },
+  {
+   "id": "celestial",
+   "group": "great",
+   "name": "The Celestial",
+   "seen": "What waits at the end.",
+   "known": "Only Dawnlight touches its last ward.",
+   "hidden": true,
+   "source": "data/bosses/celestial.json",
+   "tier": 0,
+   "gate": {
+    "seen": "codex.seen.celestial",
+    "known": [
+     "ending.chosen"
+    ],
+    "knownAny": true
+   },
+   "ward": {
+    "power": "final",
+    "answers": [
+     "dawnlight"
+    ]
+   }
+  }
+ ]
+}

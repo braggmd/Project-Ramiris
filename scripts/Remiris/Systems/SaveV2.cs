@@ -62,6 +62,7 @@ public static class SaveV2
         foreach (var raw in list)
         {
             if (raw.StartsWith(VersionFlag + "=")) continue;
+            if (raw.StartsWith("campaign.priest.") && raw.EndsWith(".vestal")) continue;   // the Vestal is cut (Oriid card 12/02 17:07): old saves drop her flags
             string f = raw;
             // Renames apply to plain flags and to the key part of a ws. value; several renames can chain.
             for (int guard = 0; guard < 8; guard++)

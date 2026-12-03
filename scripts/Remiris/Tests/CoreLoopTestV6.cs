@@ -45,6 +45,7 @@ public partial class CoreLoopTest
         if (TagOn("smith")) await PickupTests();
         if (TagOn("smith")) GameTextV9Tests();
         if (TagOn("smith")) NotebookTests();
+        if (TagOn("smith")) CodexTests();
         if (TagOn("endings9")) await Endings9Tests();
         if (TagOn("volt")) await VoltTests();
         if (TagOn("volt")) await HoarBeatsTests();

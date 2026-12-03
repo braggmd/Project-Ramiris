@@ -338,6 +338,8 @@ public partial class RegionKit
         {
             if (w.Body == null || !IsInstanceValid(w.Body)) { Wilds.Remove(w); continue; }
             float dist = (w.Body.GlobalPosition with { Y = 0 }).DistanceTo(me with { Y = 0 });
+            if (dist <= 40f && InView(w.Body.GlobalPosition)) Remiris.Systems.Codex.Seen(w.Creature);
+            if (w.Foe != null && w.Foe.Health != null && w.Foe.Health.IsDead) Remiris.Systems.Codex.Known(w.Creature);
             w.Unseen = dist > EcologySpawner.DespawnRange && !InView(w.Body.GlobalPosition) ? w.Unseen + EcologySpawner.TickSeconds : 0f;
             if (w.Unseen >= EcologySpawner.DespawnOutOfView) { w.Body.QueueFree(); Wilds.Remove(w); }
         }
