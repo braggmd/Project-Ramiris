@@ -22,7 +22,7 @@ public partial class CoreLoopTest
         var c = P.Caster;
         var inv = P.Inventory;
         StanceMode.ArmCombat();
-        inv.LoadDefault();
+        inv.LoadDebugKit();
         c.ResetSets();
         P.PadCycleReversed = false;
         var left0 = c.SelectedFor(Hand.Left);
@@ -307,7 +307,7 @@ public partial class CoreLoopTest
     async Task V74Crystal()
     {
         var inv = P.Inventory;
-        inv.LoadDefault();
+        inv.LoadDebugKit();
         await Frames(2);
         var power = P.Caster.Selected;
         float baseline = P.Energy.MaxEnergy;
@@ -423,7 +423,7 @@ public partial class CoreLoopTest
     async Task V74InventoryPad()
     {
         var inv = P.Inventory;
-        inv.LoadDefault();
+        inv.LoadDebugKit();
         var crystal = ItemDatabase.Create(ItemDatabase.RamirisMax);
         inv.TryAdd(crystal);
         var cell = inv.Find(crystal).Pos;

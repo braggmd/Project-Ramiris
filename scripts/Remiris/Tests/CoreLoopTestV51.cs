@@ -33,7 +33,7 @@ public partial class CoreLoopTest
     void TwoFoci()
     {
         var inv = P.Inventory;
-        inv.LoadDefault();
+        inv.LoadDebugKit();
         // v5.7: no focus items - both hands' powers are live once the weapon is stowed (LMB = left power, RMB = right)
         inv.Unequip(EquipSlot.LeftHand);
         P.Caster.ResetSets();
@@ -240,7 +240,7 @@ public partial class CoreLoopTest
             $"cancel={cancelled} note='{c.LastCastNote}' staggered name={c.LastComboName} held={c.LastSyncHeldPower} casts+{c.CastsFired - casts0}", "powers");
 
         await ResetYard();
-        P.Inventory.LoadDefault();
+        P.Inventory.LoadDebugKit();
         c.Select(Polarity.Kinetic);
         await Frames(5);
     }
@@ -250,7 +250,7 @@ public partial class CoreLoopTest
     {
         P.Embodied.Deactivate();
         DebugSettings.Reset();
-        P.Inventory.LoadDefault();
+        P.Inventory.LoadDebugKit();
         P.Caster.Select(Polarity.Kinetic);
         GameSettings.ResetDefaults();
         P.Stamina.Refill();
@@ -475,7 +475,7 @@ public partial class CoreLoopTest
         var rightKeep = P.Caster.SelectedFor(Hand.Right);
         await Wheel(Polarity.Luminous);
         bool leftPrim = P.Caster.PrimaryHand == Hand.Left && P.Caster.SelectedFor(Hand.Left) == Polarity.Luminous && P.Caster.Selected == Polarity.Luminous && P.Caster.SelectedFor(Hand.Right) == rightKeep;
-        P.Inventory.LoadDefault(); await Frames(2);
+        P.Inventory.LoadDebugKit(); await Frames(2);
         GameSettings.SetIndex("primary_hand", 0, save: false);
         bool backRight = P.Caster.PrimaryHand == Hand.Right && P.Caster.SelectedFor(Hand.Right) == P.Caster.Selected;
         Check(leftPrim && backRight, "8 (v5.7 update). Primary hand setting = Left: the wheel picks for the LEFT hand and the HUD / Embodiment follow it; the right hand keeps its own power",
@@ -521,7 +521,7 @@ public partial class CoreLoopTest
             $"hands {sl.DistanceTo(sr):0.00} m apart (dy {sl.Y - sr.Y:0.00}); floor apart {apart:0.00} from player {fromPlayer:0.00}; down={floorDown}");
 
         // ---- 11: lock-on (T / pad RB), soft-turn, aim, structured for multi-target
-        P.Inventory.LoadDefault(); await Frames(2);
+        P.Inventory.LoadDebugKit(); await Frames(2);
         var dA = _main.GetNode<TrainingDummy>("Dummies/DummyA");
         await WaitAlive(dA); await WaitAlive(dC); await WaitAlive(dB);
         await AimFrom(new Vector3(0, 0.05f, 9f), dB.GlobalPosition + Vector3.Up);

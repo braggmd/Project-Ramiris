@@ -95,7 +95,7 @@ public partial class CoreLoopTest
             await Frames(20);
         }
         if (P.ChildMode) { P.DebugUi.SetChildMode(false); await Frames(2); }
-        P.Inventory.LoadDefault(); P.Caster.ResetSets(); P.Energy.DebugRefill(); P.Stamina.Refill(); P.Health.Heal(1000);
+        P.Inventory.LoadDebugKit(); P.Caster.ResetSets(); P.Energy.DebugRefill(); P.Stamina.Refill(); P.Health.Heal(1000);
         _vaultWall = SpawnBox("V57VaultWall4m", VaultWallCenter, new Vector3(4f, VaultWallH, 2f));
         await Frames(3);
         var m = P.Movement;
@@ -183,7 +183,7 @@ public partial class CoreLoopTest
 
         // ================================================================ 4. powers out of the inventory
         var inv = P.Inventory;
-        inv.LoadDefault(); P.Caster.ResetSets(); await Frames(2);
+        inv.LoadDebugKit(); P.Caster.ResetSets(); await Frames(2);
         bool noFocusDef = !ItemDatabase.All.Keys.Any(k => k.Contains("focus")) && !System.Enum.GetNames<ItemCategory>().Contains("Focus");
         bool gridOnly = inv.Items.All(p => p.Item.Def.Category is ItemCategory.Weapon or ItemCategory.Magazine or ItemCategory.Consumable)
                         && inv.LeftHand?.Def.Category == ItemCategory.Weapon && inv.RightHand == null;
@@ -198,7 +198,7 @@ public partial class CoreLoopTest
         Input.ActionPress(InputActions.HandRight); await Frames(15); Input.ActionRelease(InputActions.HandRight); await Frames(25);
         Input.ActionPress(InputActions.HandLeft); await Frames(15); Input.ActionRelease(InputActions.HandLeft); await Frames(25);
         bool castsNoItems = inv.LeftHand == null && inv.RightHand == null && P.Caster.CastsByPolarity[Polarity.Kinetic] == cR + 1 && P.Caster.CastsByPolarity[Polarity.Thermal] == cL + 1;
-        inv.LoadDefault(); await Frames(2);
+        inv.LoadDebugKit(); await Frames(2);
         // weapon drawn: LMB attacks with it; the free right hand still casts. v5.7 final: Alt + LMB no longer casts - a hand
         // with a weapon swings it; to cast with that hand, put a power in it (wheel click / hotkey) - the weapon is stowed.
         P.Stamina.Refill(); P.Energy.DebugRefill();
@@ -208,7 +208,7 @@ public partial class CoreLoopTest
         bool powerStows = P.PutPowerInHand(Polarity.Thermal, Hand.Left) && inv.LeftHand == null;
         Input.ActionPress(InputActions.HandLeft); await Frames(15); Input.ActionRelease(InputActions.HandLeft); await Frames(25);
         bool leftCast = P.Caster.CastsByPolarity[Polarity.Thermal] == cL + 1 && P.Combat.SwingsStarted == sw0 + 1;
-        inv.LoadDefault(); await Frames(2);
+        inv.LoadDebugKit(); await Frames(2);
         Check(castsNoItems && lmbSwing && powerStows && leftCast,
             "v5.7 P2 (final). Empty hands cast their power (RMB right, LMB left); a hand with a weapon swings it; putting a power in that hand stows the weapon and it casts",
             $"no-item casts={castsNoItems} lmb swing={lmbSwing} power stows weapon={powerStows} left cast={leftCast}");
@@ -218,7 +218,7 @@ public partial class CoreLoopTest
         int casts0 = P.Caster.CastsFired;
         Input.ActionPress(InputActions.HandRight); await Frames(15); Input.ActionRelease(InputActions.HandRight); await Frames(20);
         bool kidNoCast = P.Caster.CastsFired == casts0 && !P.HandCanCast(Hand.Right) && !P.HandCanCast(Hand.Left) && !DebugSettings.KidHasPowers;
-        P.DebugUi.SetChildMode(false); inv.LoadDefault(); await Frames(3);
+        P.DebugUi.SetChildMode(false); inv.LoadDebugKit(); await Frames(3);
         Check(kidNoCast, "v5.7 P3 (final). The kid has no powers by default (empty hands refuse; the F2 'Kid has powers' toggle is off)", $"casts+{P.Caster.CastsFired - casts0}");
 
         // ================================================================ 5. the wheel: hover + RMB = right hand, LMB = left hand
@@ -283,7 +283,7 @@ public partial class CoreLoopTest
         bool swapped = c.SelectedFor(Hand.Left) == Polarity.Kinetic && c.SelectedFor(Hand.Right) == Polarity.Gravitational;
         Check(kept && swapped, "v5.7 M3 (sets removed, v6.2.10). Scroll changes only the right hand's power (and back); middle-click / G / D-pad down swaps the two hands",
             $"after next R={Elements.Name(s3.Right)}, back kept={kept} swapped={swapped}");
-        inv.LoadDefault(); c.ResetSets(); await Frames(2);
+        inv.LoadDebugKit(); c.ResetSets(); await Frames(2);
 
         // ================================================================ 4b. bug fix: real mouse-wheel ticks cycle the power (now: the right hand's)
         c.ResetSets(); await Frames(2);
@@ -355,7 +355,7 @@ public partial class CoreLoopTest
         await V57FinalTests();   // v5.7 final: Oriid's controller + combat rework
         await V62MovementTests();   // v6.2.1 wall stick / run-up
         _vaultWall.QueueFree();
-        P.Inventory.LoadDefault(); P.Caster.ResetSets();
+        P.Inventory.LoadDebugKit(); P.Caster.ResetSets();
         ReleaseAll(); await Frames(3);
     }
 

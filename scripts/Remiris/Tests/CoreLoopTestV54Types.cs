@@ -244,7 +244,7 @@ public partial class CoreLoopTest
         pd.Stop(); await Frames(2);
 
         // ---- Oriid K: the Shadow Needle is Sera's Act I item - never in the Festival / Prologue
-        P.Inventory.LoadDefault(); await Frames(2);
+        P.Inventory.LoadDebugKit(); await Frames(2);
         int Needles() => P.Inventory.CountOf(Remiris.Items.ItemDatabase.ShadowNeedle) + (P.Inventory.LeftHand?.Def.Id == Remiris.Items.ItemDatabase.ShadowNeedle ? 1 : 0) + (P.Inventory.RightHand?.Def.Id == Remiris.Items.ItemDatabase.ShadowNeedle ? 1 : 0);
         int kitNeedles = Needles();
         pd.Start(intro: false); await Frames(3);

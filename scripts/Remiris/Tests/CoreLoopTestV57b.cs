@@ -187,7 +187,7 @@ public partial class CoreLoopTest
             $"help F-keys: '{help.Substring(help.IndexOf("F4 settings"), 80)}'");
 
         await Frames(60);
-        inv.LoadDefault(); P.Caster.ResetSets();
+        inv.LoadDebugKit(); P.Caster.ResetSets();
         await ResetDummy();
         ReleaseAll(); await Frames(3);
     }

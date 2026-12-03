@@ -270,10 +270,12 @@ public partial class RegionKit
     public bool Gather(GatherNode n)
     {
         if (!NodeReady(n)) return false;
-        foreach (var item in n.Gives.Where(x => !x.Contains('<'))) Remiris.Systems.Items.Give(item);
+        var gives = n.Gives.Where(x => !x.Contains('<') && Remiris.Systems.Items.Get(x) is { Parked: false }).ToArray();
+        if (gives.Length == 0) return false;
+        foreach (var item in gives) Remiris.Systems.Items.Give(item);
         n.TakenDay = CityClock.Day;
         ShowNodes();
-        Say($"You gather {string.Join(", ", n.Gives.Where(x => !x.Contains('<')).Select(x => x.Replace('_', ' ')))}.");
+        Say($"You gather {string.Join(", ", gives.Select(x => x.Replace('_', ' ')))}.");
         return true;
     }
 

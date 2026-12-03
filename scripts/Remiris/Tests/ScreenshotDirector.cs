@@ -143,7 +143,7 @@ public partial class ScreenshotDirector : Node
         Input.ActionRelease(InputActions.HandLeft); Input.ActionRelease(InputActions.HandRight);
         await PhysFrames(5);
         await Shot("v5_07_dual_combo_burning_shock.png");
-        inv.LoadDefault();
+        inv.LoadDebugKit();
         P.Caster.Select(Polarity.Kinetic);
         await PhysFrames(120);
 
@@ -338,7 +338,7 @@ public partial class ScreenshotDirector : Node
         SaveSheet(shots, 2, "v5.1_02_pair_combos.png");
 
         // v5.1_03: settings panel (Toggle / Hold / Release-slow, primary hand)
-        inv.LoadDefault();
+        inv.LoadDebugKit();
         P.Caster.Select(Polarity.Kinetic);
         P.Movement.Teleport(new Vector3(-1.5f, 0.05f, 6.5f), 0f);
         await PhysFrames(5);

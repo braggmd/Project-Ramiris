@@ -161,7 +161,7 @@ public partial class CoreLoopTest
         bool noExtra = c.DualCasts == d0 + 1 && !c.IsCharging;
         bool up = noChannel, still = noChannel, oneHeld = pyreBall;
         DebugSettings.UnlimitedPowers = false;
-        P.Inventory.LoadDefault(); c.ResetSets();
+        P.Inventory.LoadDebugKit(); c.ResetSets();
         Check(up && still && oneHeld && clear && notYet && fired && noExtra,
             "v7.4 A held Pyre fires its heat wave. Steam Veil and the thermal explosion stay unused",
             $"up={up} still={still} ball={oneHeld} clear={clear} waiting={notYet} fired={fired} no extra={noExtra} name={c.LastComboName}", "powers");
@@ -218,7 +218,7 @@ public partial class CoreLoopTest
         Check(cycled && !reversed && yAlone && wheel && inv && noSelect && emb && noCarry && upMag,
             "v7.4 D-pad right cycles the right hand. D-pad down alone does not swap. Y alone does nothing. L1+Y opens inventory only from the power wheel. R1+Y embodies without a parry. D-pad up asks for a bandage and does not reload",
             $"cycled={cycled} ({r0}->{r1}, reverse {afterSwap}->{r2}) yAlone={yAlone} wheel={wheel} inv={inv} noSelect={noSelect} emb={emb} carry={noCarry} up={upMag} spare {spareBeforeUp}->{P.Energy.SpareMagazines}", "input");
-        P.Inventory.LoadDefault(); c.ResetSets(); P.PadCycleReversed = false;
+        P.Inventory.LoadDebugKit(); c.ResetSets(); P.PadCycleReversed = false;
     }
 
     async Task V6210Isolation()
@@ -506,7 +506,7 @@ public partial class CoreLoopTest
         if (P.InventoryOpen) P.ToggleInventory();
         if (P.PauseOpen) P.PauseUi.Close();
         DebugSettings.UnlimitedPowers = false;
-        P.Inventory.LoadDefault();
+        P.Inventory.LoadDebugKit();
         c.ResetSets();
         P.PadCycleReversed = false;
         P.Energy.DebugRefill();

@@ -52,6 +52,6 @@ public partial class ScreenshotDirector
         Remiris.Skills.ComboGlyphs.Reset();
         d.QueueFree();
         DebugSettings.UnlimitedPowers = false;
-        inv.LoadDefault(); c.ResetSets();
+        inv.LoadDebugKit(); c.ResetSets();
     }
 }

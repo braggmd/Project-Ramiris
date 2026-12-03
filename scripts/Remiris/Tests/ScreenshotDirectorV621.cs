@@ -55,7 +55,7 @@ public partial class ScreenshotDirector
             await PhysFrames(4);
         }
         SaveSheet(sync, 2, "v6.2.1_02_volt_dawnlight_chain_lightning_and_lightning_strike_heavy.png");
-        DebugSettings.UnlimitedPowers = false; inv.LoadDefault(); c.ResetSets();
+        DebugSettings.UnlimitedPowers = false; inv.LoadDebugKit(); c.ResetSets();
 
         // ---- 03 head-on wall stick + hold-jump run-up onto a 6 m wall
         var wall = Box621("V621Wall6m", new Vector3(-62f, 3f, 14f), new Vector3(3f, 6f, 2f));

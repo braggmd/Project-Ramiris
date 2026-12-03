@@ -608,6 +608,7 @@ public partial class PrologueDirector : Node3D
         if (inv.EquippedMagazine != null) _adultStash.Add((inv.EquippedMagazine, null, Remiris.Inventory.EquipSlot.Magazine));
         inv.Clear();
     }
+    // Duke call, PROTOTYPE [GUESS]: Stop puts back the pack Start set aside. It does not load the debug kit.
     void RestoreAdultGear()
     {
         var inv = Child?.Inventory;

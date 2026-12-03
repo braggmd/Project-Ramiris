@@ -119,7 +119,7 @@ public static class Purse
     public static bool Buy(string itemId, string supply = "normal", string standing = "neutral", int n = 1)
     {
         var d = Items.Get(itemId);
-        if (d == null) return false;
+        if (d == null || d.Parked) return false;
         var price = BuyPrice(d.Price, supply, standing);
         if (price == null || !CanPay(price.Value * n)) return false;
         if (Items.Count(itemId) + n > d.Stack) return false;
@@ -195,13 +195,13 @@ public static class Purse
             if (SellPrice(100) != Mathf.RoundToInt(100 * ShopBuyRate)) errs.Add("purse self-test: shop sell rate");
             WorldState.Set(FinesKey, 60);
             if (PayFines() != 60 || FinesOwed != 0 || Marks != 40) errs.Add("purse self-test: fines were not paid from the purse");
-            var item = Items.Defs.Values.FirstOrDefault(d => d.Price > 0 && d.Price <= 40 && !d.Unsellable);
+            var item = Items.Defs.Values.FirstOrDefault(d => d.Price > 0 && d.Price <= 40 && !d.Unsellable && !d.Parked);
             if (item != null)
             {
                 if (!Buy(item.Id) || !Items.Has(item.Id)) errs.Add($"purse self-test: could not buy {item.Id}");
                 if (!Sell(item.Id) || Items.Has(item.Id)) errs.Add($"purse self-test: could not sell {item.Id}");
             }
-            var key = Items.Defs.Values.FirstOrDefault(d => d.Unsellable);
+            var key = Items.Defs.Values.FirstOrDefault(d => d.Unsellable && !d.Parked);
             if (key != null) { Items.Give(key.Id); if (Sell(key.Id)) errs.Add($"purse self-test: sold key item {key.Id}"); }
         }
         finally { StoryFlags.Load(saved); }

@@ -91,7 +91,7 @@ public partial class ScreenshotDirector
         holder.QueueFree(); await PhysFrames(3);
 
         // ---- 07 charge and cancel (Tight maul charge held, then RB / Ctrl tap)
-        inv.LoadDefault(); c.ResetSets(); await PhysFrames(3);
+        inv.LoadDebugKit(); c.ResetSets(); await PhysFrames(3);
         inv.TwoHand(EquipSlot.LeftHand); await PhysFrames(3);
         await AimFrom(new Vector3(0f, 0.05f, 24f), new Vector3(0f, 1f, 14f));
         Input.ActionPress(InputActions.HandRight); await PhysFrames(90);
@@ -100,7 +100,7 @@ public partial class ScreenshotDirector
         b = await View();
         Input.ActionRelease(InputActions.HandRight); await PhysFrames(10);
         SaveSheet(new List<Image> { a, b }, 2, "v6_07_charge_then_cancel.png");
-        inv.LoadDefault(); await PhysFrames(3);
+        inv.LoadDebugKit(); await PhysFrames(3);
 
         // ---- 08 HUD prompts: locked on with two targets (switch), in combat (block), wheel pips
         var dl = Dummy(new Vector3(-2.5f, 0f, 17f)); var dr = Dummy(new Vector3(2.5f, 0f, 17f));

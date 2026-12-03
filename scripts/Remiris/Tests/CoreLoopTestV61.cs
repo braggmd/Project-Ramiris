@@ -34,7 +34,7 @@ public partial class CoreLoopTest
         bool k3 = P.Caster.SelectedFor(Hand.Left) == Polarity.Luminous || P.Caster.SelectedFor(Hand.Right) == Polarity.Luminous;
         P.ActivateHotkey(7); await Frames(2);
         bool k7 = P.Caster.SelectedFor(Hand.Left) == Polarity.Aqua || P.Caster.SelectedFor(Hand.Right) == Polarity.Aqua;
-        P.Inventory.LoadDefault(); P.Caster.ResetSets(); await Frames(2);
+        P.Inventory.LoadDebugKit(); P.Caster.ResetSets(); await Frames(2);
         Check(map && k3 && k7,
             "v6.1 Power hotkeys 1-7 match the wheel slots (1 Hoarfrost ... 7 Aqua); pressing 3 picks Dawnlight, 7 picks Aqua",
             $"table={map} key3 Dawnlight={k3} key7 Aqua={k7}", "hud");
@@ -103,7 +103,7 @@ public partial class CoreLoopTest
                         && !Remiris.Skills.ComboGlyphs.Log.Any(l => l.StartsWith("Plasma burst"));
         Input.ActionRelease(InputActions.HandRight);
         await Frames(4);
-        DebugSettings.UnlimitedPowers = false; P.Inventory.LoadDefault(); P.Caster.ResetSets(); await Frames(20);
+        DebugSettings.UnlimitedPowers = false; P.Inventory.LoadDebugKit(); P.Caster.ResetSets(); await Frames(20);
         P.PauseUi.Open(); await Frames(2); P.PauseUi.SkillsButton.EmitSignal(BaseButton.SignalName.Pressed); await Frames(3);
         var page = P.PauseUi.SkillsUi;
         bool shown = G.All(d => page.ComboIcons[d.Id].Texture?.ResourcePath == d.GlyphPath) && page.ComboNames["cutting_rush"].Text.Contains("placeholder");

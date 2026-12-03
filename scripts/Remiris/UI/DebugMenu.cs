@@ -160,7 +160,8 @@ public partial class DebugMenu : CanvasLayer
             ("Spawn teacher", () => Remiris.Debugging.Dbg.Spawn("teacher", (_p?.GlobalPosition ?? Vector3.Zero) + (-(_p?.GlobalBasis.Z ?? Vector3.Forward)) * 3f), "teacher"),
             ("Reset arena", () => Remiris.Debugging.Dbg.Reset("arena"), "resetarena"));
         Row(vb, ("Kid has powers: off", () => SetKidPowers(!DebugSettings.KidHasPowers), "kidpowers"),
-            ("Kid adult parkour: off", () => SetKidParkour(!DebugSettings.KidAdultParkour), "kidparkour"));
+            ("Kid adult parkour: off", () => SetKidParkour(!DebugSettings.KidAdultParkour), "kidparkour"),
+            ("Debug kit: off", () => SetDebugKit(!DebugSettings.DebugKit), "debugkit"));
         Row(vb, ("default 10s", () => SetEmbodiedDuration(0f), "emb0"), ("5s", () => SetEmbodiedDuration(5f), "emb5"),
             ("30s", () => SetEmbodiedDuration(30f), "emb30"), ("infinite", () => DebugSettings.InfiniteEmbodied = !DebugSettings.InfiniteEmbodied, "embinf"));
         Row(vb, TimeScales.Select(t => ($"x{t}", (Action)(() => SetTimeScale(t)), $"time{t}")).ToArray());
@@ -246,6 +247,7 @@ public partial class DebugMenu : CanvasLayer
                 _buttons[$"pair{pair}"].Text = $"{Elements.Family(pair)}: {(_p.Caster.PairUnlocked(pair) ? "unlocked" : "LOCKED")}";
             }
         if (_buttons.TryGetValue("kidpowers", out var kp)) kp.Text = $"Kid has powers: {(DebugSettings.KidHasPowers ? "ON" : "off")}";
+        if (_buttons.TryGetValue("debugkit", out var dk)) dk.Text = $"Debug kit: {(DebugSettings.DebugKit ? "ON" : "off")}";
         if (_buttons.TryGetValue("kidparkour", out var kk)) kk.Text = $"Kid adult parkour: {(DebugSettings.KidAdultParkour ? "ON" : "off")}";
         if (_buttons.TryGetValue("difficulty", out var db)) db.Text = $"Difficulty: {StealthTuning.Mode}";
         if (_buttons.TryGetValue("noisering", out var nb)) nb.Text = $"Noise ring: {Remiris.Core.GameSettings.Describe("noise_ring")}";
@@ -265,6 +267,14 @@ public partial class DebugMenu : CanvasLayer
 
     /// <summary>v5.7 Child mode options: the kid casts (off by default).</summary>
     public void SetKidPowers(bool on) { DebugSettings.KidHasPowers = on; _p?.Post($"Kid has powers: {(on ? "ON" : "off")}"); Refresh(); }
+    /// <summary>PROTOTYPE [GUESS]. F2 <c>DebugKit</c>. On loads <see cref="Inventory.InventoryComponent.LoadDebugKit"/> now and at the next start.</summary>
+    public void SetDebugKit(bool on)
+    {
+        DebugSettings.DebugKit = on;
+        if (on) _p?.Inventory.LoadDebugKit();
+        _p?.Post($"Debug kit: {(on ? "ON" : "off")}");
+        Refresh();
+    }
     /// <summary>v5.7 Child mode options: adult parkour for the kid body.</summary>
     void PlayCutscene(string id)
     {

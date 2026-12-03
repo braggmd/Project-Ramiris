@@ -202,6 +202,8 @@ public partial class CoreLoopTest
         StoryFlags.Clear(); QuestLog.Reset();
         Campaign.QuestRoute = "slice_v1";
         StoryFeeds.Reset();
+        P.Inventory.LoadDefault();
+        bool cleaverQuest = P.Inventory.LeftHand?.Def.Id == Remiris.Items.ItemDatabase.StreetCleaver && P.Inventory.CountOf(Remiris.Items.ItemDatabase.ShadowNeedle) == 0;
         var c4 = Campaign.Begin(root, P, "1.1");
         bool childAtStart = false, ownWords = false, needleGone = false; string ownWhy = "";
         for (int i = 0; i < 9000 && !c4.QuestRunDone; i++)
@@ -238,13 +240,14 @@ public partial class CoreLoopTest
             "campaign (option) run from quest files: the goal line is the player's own journal goal with no stamina row and no power named before one is held; the slice route plays its quests in order from origin night to Pyre cleared; each step's talks play as scenes, Act 1 is walked in the slice rooms where its speakers stand and left by the oven door, the player chooses where a step gives a choice, the child grows to teen and adult from the story's own flags, the Pyre quest runs its rooms and Keeper, and anything set by force is listed",
             $"done={c4.QuestRunDone} child={childAtStart} ownWords={ownWords} ({ownWhy}) order={inOrder} ({c4.QuestOrder.Count} quests, last {c4.QuestOrder.LastOrDefault()}) talks={c4.QuestTalksPlayed} (walked {c4.QuestTalksWalked}) choices={c4.QuestChoicesOffered} pyre={pyreWon} grown={grown} forced=[{string.Join("; ", c4.QuestForced)}]", "campaign");
         string road = Remiris.Systems.HeartBands.Picked("major.01");
-        bool fed = road == "good" && Remiris.Systems.Items.Has("linen_wrap") && Remiris.Systems.Items.Has("thermal_shard_chip")
+        bool fed = road == "good" && !Remiris.Systems.Items.Has("linen_wrap") && !Remiris.Systems.Items.Has("thermal_shard_chip")
             && StoryFeeds.Paid.Contains("spare_help") && StoryFeeds.Paid.Contains("pyre_shard") && !StoryFeeds.Paid.Contains("satchel")
+            && StoryFeeds.Rows.First(r => r.Id == "spare_help").ParkedItems.ContainsKey("linen_wrap")
             && Remiris.Systems.Purse.Marks > 0 && Remiris.Systems.Virtues.Stands("aqua") > 0;
         int paidOnce = StoryFeeds.Paid.Count;
         StoryFlags.Set("fest.mercy.public");
         Check(fed && StoryFeeds.Paid.Count == paidOnce,
-            "slice choices feed the player (option): helping the runner in public is recorded as the first major choice on its good road and lifts its virtue pair, the story's moments hand over their items and marks once each, the road not taken pays nothing, and the Keeper's hall leaves a shard",
+            "slice choices feed the player (option): helping the runner in public is recorded as the first major choice on its good road and lifts its virtue pair, parked item grants stay out of the pack, marks still pay once, the road not taken pays nothing, and the Keeper's hall does not hand its parked shard",
             $"major.01={road} wrap={Remiris.Systems.Items.Count("linen_wrap")} shard={Remiris.Systems.Items.Count("thermal_shard_chip")} marks={Remiris.Systems.Purse.Marks} aquaStands={Remiris.Systems.Virtues.Stands("aqua"):0.##} paid=[{string.Join(",", StoryFeeds.Paid)}]", "campaign");
         var pv = Remiris.Shared.PolarityVisuals.Hud(Remiris.Shared.Polarity.Thermal);
         Check(pv.ToHtml(false).ToUpperInvariant() == "FF7A2E" && Remiris.Shared.PolarityVisuals.Hud(Remiris.Shared.Polarity.Kinetic).ToHtml(false).ToUpperInvariant() == "96C4FF"
@@ -255,6 +258,10 @@ public partial class CoreLoopTest
         Campaign.QuestRoute = "";
         Remiris.Systems.QuestCampaign.Stop();
         c4.Shutdown();
+        bool needleStayedOut = cleaverQuest && P.Inventory.CountOf(Remiris.Items.ItemDatabase.ShadowNeedle) == 0;
+        Check(needleStayedOut, "a quest run does not add the Shadow Needle to a Street Cleaver start",
+            $"before={cleaverQuest} after={P.Inventory.CountOf(Remiris.Items.ItemDatabase.ShadowNeedle)}", "campaign");
+        P.Inventory.LoadDebugKit();
         StoryFlags.Clear(); QuestLog.Reset();
         AgeStage.Set(Age.Adult);
         await Frames(3);

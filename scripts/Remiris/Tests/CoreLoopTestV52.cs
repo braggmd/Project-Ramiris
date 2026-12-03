@@ -48,7 +48,7 @@ public partial class CoreLoopTest
     {
         ReleaseAll();
         DebugSettings.Reset(); Engine.TimeScale = 1f;
-        P.Inventory.LoadDefault();
+        P.Inventory.LoadDebugKit();
         P.Caster.Select(Polarity.Kinetic);
         P.DebugRefill();
         // data-driven table
@@ -486,7 +486,7 @@ public partial class CoreLoopTest
 
         // ---- mist (Hoarfrost-first combo) breaks Thrall sight
         P.DebugUi.SetChildMode(false);
-        P.Inventory.LoadDefault(); TwoFoci();
+        P.Inventory.LoadDebugKit(); TwoFoci();
         var mb = EnemyAI.Spawn(_main, "thrall", lab, 0f);
         mb.Target = P;
         mb.Freeze_(true);
@@ -515,7 +515,7 @@ public partial class CoreLoopTest
             "v7.3 Hoarfrost held with Pyre is the cold wave, not Mist cloud, so a Thrall in front of you still sees you",
             $"seen before={seenBefore} after={seenAfter} blocked='{why}' name={c.LastComboName} newZone={mist != zoneBefore}");
         mb.QueueFree();
-        P.Inventory.LoadDefault();
+        P.Inventory.LoadDebugKit();
         await Frames(5);
 
         // ---- the Prologue run: start (F2/F8), caught -> restart at the last checkpoint, checkpoints, goals, stop

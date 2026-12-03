@@ -35,7 +35,7 @@ public partial class CoreLoopTest
             $"pad={pad} keyboard={kb}", "input");
 
         // ---- 5. Tight charge holds indefinitely with no stamina drain; RB / Ctrl tap cancels free
-        inv.LoadDefault(); c.ResetSets(); cb.SetGuard(Guard.Offense); P.CombatOverride = null;
+        inv.LoadDebugKit(); c.ResetSets(); cb.SetGuard(Guard.Offense); P.CombatOverride = null;
         await Place(new Vector3(0f, 0.05f, 30f), 0f, 10);
         inv.TwoHand(EquipSlot.LeftHand); await Frames(3);
         P.Stamina.Refill(); await Frames(2);
@@ -49,7 +49,7 @@ public partial class CoreLoopTest
         Check(holding && cancelled && free,
             "v6 5. A Tight charge holds indefinitely (5 s here) with no stamina drain at max; a tap of the stealth key (RB / Left Ctrl, t75u) cancels it at no cost (no swing, no stamina)",
             $"held 5 s={holding} cancelled={cancelled} no swing / stamina {st0:0}->{P.Stamina.Current:0}={free}", "combat");
-        inv.LoadDefault(); await Frames(3);
+        inv.LoadDebugKit(); await Frames(3);
         // power charge: the same tap cancels without spending energy
         inv.Unequip(EquipSlot.LeftHand); inv.Unequip(EquipSlot.RightHand); c.SetHands(Polarity.Thermal, Polarity.Electrostatic); P.Energy.DebugRefill();
         await Frames(3);
@@ -118,7 +118,7 @@ public partial class CoreLoopTest
         Check(dpadUpMag && zOpen && zClosed,
             "v7.4 D-pad up does not install a magazine or open the hotkey wheel. Hold Z still opens that wheel",
             $"magazine={dpadUpMag} spare {spareUp}->{P.Energy.SpareMagazines} Z open={zOpen} Z close={zClosed}", "input");
-        inv.LoadDefault(); c.ResetSets(); await Place(new Vector3(0f, 0.05f, 30f), 0f, 5);
+        inv.LoadDebugKit(); c.ResetSets(); await Place(new Vector3(0f, 0.05f, 30f), 0f, 5);
     }
 
 
@@ -161,7 +161,7 @@ public partial class CoreLoopTest
         Remiris.Skills.Skills.Reset();
         foreach (var id in new[] { Remiris.Skills.Skills.LooseGrip, Remiris.Skills.Skills.TightGrip, Remiris.Skills.Skills.DualWield }) Remiris.Skills.Skills.Of(id).Learned = true;
         float Tot() => Remiris.Skills.Skills.Of(Remiris.Skills.Skills.LooseGrip).Xp + Remiris.Skills.Skills.Of(Remiris.Skills.Skills.TightGrip).Xp + Remiris.Skills.Skills.Of(Remiris.Skills.Skills.DualWield).Xp;
-        P.Inventory.LoadDefault(); await Frames(2);
+        P.Inventory.LoadDebugKit(); await Frames(2);
         var teacher = NewDummy(new Vector3(0f, 0f, 28.6f)); teacher.IsTeacher = true; await Frames(4);
         await Place(new Vector3(0f, 0.05f, 30f), 0f, 8);
         float xp0 = Tot();
@@ -337,7 +337,7 @@ public partial class CoreLoopTest
         Check(parry, "the combat parry prompt still shows while the vitals stack is hidden",
             $"prompts=[{wanted}] active=[{active}]", "hud");
         bool pips = RemirisHud.EffPips(0.69f) == 0 && RemirisHud.EffPips(0.70f) == 1 && RemirisHud.EffPips(0.89f) == 1 && RemirisHud.EffPips(0.90f) == 2 && RemirisHud.EffPips(1.04f) == 2 && RemirisHud.EffPips(1.05f) == 3;
-        var inv = P.Inventory; inv.LoadDefault(); P.Caster.ResetSets();
+        var inv = P.Inventory; inv.LoadDebugKit(); P.Caster.ResetSets();
         await Place(new Vector3(0f, 0.05f, 30f), 0f, 10);
         bool minimal = P.Hud.ActivePrompts.Count == 0 && !P.Hud.EffPipsL.Visible && !P.Hud.DodgeRadial.Visible;
         P.Hud.Picker.Open(Hand.Right); await Frames(2);
@@ -347,14 +347,14 @@ public partial class CoreLoopTest
         Input.ActionPress(InputActions.HandRight); await Frames(20);
         bool cancelPrompt = P.Hud.ActivePrompts.Any(p => p.StartsWith("cancel"));
         await Tap(InputActions.Stealth, 2); Input.ActionRelease(InputActions.HandRight); await Frames(5);
-        inv.LoadDefault(); await Frames(2);
+        inv.LoadDebugKit(); await Frames(2);
         Input.ActionPress(InputActions.MoveLeft); await Tap(InputActions.Dodge, 2); Input.ActionRelease(InputActions.MoveLeft); await Frames(2);
         bool radial = P.Hud.DodgeRadial.Visible && P.Hud.DodgeRadial.FillMode == (int)TextureProgressBar.FillModeEnum.Clockwise && P.Hud.DodgeRadial.Value > 0;
         P.GiveRocks(3); await Frames(2);
         inv.EquipTo(inv.Items.First(i => i.Item.Def.Id == ItemDatabase.DebrisRock).Item, EquipSlot.LeftHand); await Frames(2);
         int r0 = P.Rocks; bool stack = P.Hud.StackText.Visible && P.Hud.StackText.Text.EndsWith($"x{r0}");
         var dpad = new[] { "Dup", "Ddown", "Dleft", "Dright" }.All(b => ResourceLoader.Exists($"res://textures/hud/hud_glyph_xbox_{b}.png") && ResourceLoader.Exists($"res://textures/hud/hud_glyph_ps_{b}.png"));
-        inv.LoadDefault(); await Frames(2);
+        inv.LoadDebugKit(); await Frames(2);
         Check(pips && minimal && pipShown && cancelPrompt && radial && stack && dpad,
             "v6 9. HUD v3.3.1: light-plate D-pad icons, efficiency pips (<0.70 = 0, 0.70-0.89 = 1, 0.90-1.04 = 2, 1.05+ = 3) while a wheel / inventory is open, dodge cooldown as an engine radial mask, live stack-count text, minimal default HUD with prompts only when relevant (e.g. RB cancel while charging)",
             $"pip rule={pips} minimal={minimal} pips on wheel={pipShown} cancel prompt={cancelPrompt} radial={radial} stack text='{P.Hud.StackText.Text}' D-pad art={dpad}", "hud");

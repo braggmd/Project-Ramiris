@@ -210,6 +210,7 @@ public partial class Campaign : Node3D
     void RestoreShadowNeedle()
     {
         var inv = _kid?.Inventory;
+        // Only a Needle the quest run took out is put back. A Cleaver-only start gains none.
         if (inv == null) { _questNeedles.Clear(); return; }
         foreach (var it in _questNeedles)
             if (inv.CountOf(Remiris.Items.ItemDatabase.ShadowNeedle) == 0) inv.TryAdd(it);

@@ -708,7 +708,7 @@ public partial class CoreLoopTest
             $"grab={grabStore} cutscene={cutStore}", "powers");
 
         DebugSettings.UnlimitedPowers = false;
-        P.Inventory.LoadDefault();
+        P.Inventory.LoadDebugKit();
         c.ResetSets();
         await Frames(2);
     }

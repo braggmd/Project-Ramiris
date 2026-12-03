@@ -103,7 +103,7 @@ public partial class CoreLoopTest
         Check(kidNone && k.by == Hand.Right && k.name == "Magnetic control" && k.casts == 1,
             "v7.3 Kid with no powers casts nothing. With EarlyPowers the held hand still resolves. Held Volt is the provisional arc, not the pair chain",
             $"kid no powers={kidNone}; EarlyPowers: casts={k.casts} by {k.by} '{k.name}'", "powers");
-        DebugSettings.UnlimitedPowers = false; inv.LoadDefault(); c.ResetSets(); await Frames(3);
+        DebugSettings.UnlimitedPowers = false; inv.LoadDebugKit(); c.ResetSets(); await Frames(3);
     }
 
     async Task V62bTests()
@@ -205,6 +205,6 @@ public partial class CoreLoopTest
               && !c.LastMessage.Contains("Plasma"),
             "v7.3 Held Volt with Pyre is the provisional arc or surge. The historical 1.5 placeholder stays in the table. Cancelling still fires nothing",
             $"light {pl.name} heavy={plH}; heavy {ph.name} heavy={phH}; table scale {sh.Scale}; cancel={cancel}", "powers");
-        DebugSettings.UnlimitedPowers = false; inv.LoadDefault(); c.ResetSets(); await Frames(3);
+        DebugSettings.UnlimitedPowers = false; inv.LoadDebugKit(); c.ResetSets(); await Frames(3);
     }
 }

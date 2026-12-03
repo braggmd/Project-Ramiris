@@ -23,7 +23,7 @@ public partial class CoreLoopTest
     async Task V57FinalTests()
     {
         var inv = P.Inventory; var cb = P.Combat; var c = P.Caster;
-        inv.LoadDefault(); c.ResetSets(); cb.SetGuard(Guard.Offense); P.CombatOverride = null;
+        inv.LoadDebugKit(); c.ResetSets(); cb.SetGuard(Guard.Offense); P.CombatOverride = null;
         GameSettings.PrimaryHand = Hand.Right;
         var open = new Vector3(0f, 0.05f, 30f);
         await Place(open, 0f, 20);
@@ -94,7 +94,7 @@ public partial class CoreLoopTest
 
         // ================================================================ T1. hold B / Q + trigger = two-hand (stash) and back
         await Place(open, 0f, 10);
-        inv.LoadDefault(); await Frames(2);
+        inv.LoadDebugKit(); await Frames(2);
         var cleaver = inv.LeftHand;
         var flech = inv.Items.First(p => p.Item.Def.Id == ItemDatabase.GuardFlechette).Item;
         inv.EquipTo(flech, EquipSlot.RightHand); await Frames(3);
@@ -136,7 +136,7 @@ public partial class CoreLoopTest
         await Heal(); P.Stamina.Refill(); ls0 = cb.ChargedLights;
         Input.ActionPress(InputActions.HandLeft); await Frames(40); Input.ActionRelease(InputActions.HandLeft); await Frames(2); await Idle();
         bool tightLightCharged = cb.ChargedLights == ls0 + 1 && cb.LastLightMult > 1f;
-        inv.TwoHand(EquipSlot.LeftHand); inv.LoadDefault(); await Frames(3);
+        inv.TwoHand(EquipSlot.LeftHand); inv.LoadDebugKit(); await Frames(3);
         Check(heavyZero && heavyFull && tightLightCharged,
             "v5.7 G2. Tight (two-handed): LT = light (chargeable), RT = heavy (charge = the power charge time; under 15 % = x0, full = x2.25) - the maul combo is now every weapon's Tight moveset",
             $"heavy tap zero={heavyZero} full x{cb.LastHeavyMult:0.00} tight light charged={tightLightCharged}");
@@ -157,7 +157,7 @@ public partial class CoreLoopTest
 
         // ================================================================ H1. hotkeys: hover + number to set, number to use; hotkey radial
         await Place(open, 0f, 10);
-        inv.LoadDefault(); c.ResetSets(); await Frames(2);
+        inv.LoadDebugKit(); c.ResetSets(); await Frames(2);
         var flechP = inv.Items.First(p => p.Item.Def.Id == ItemDatabase.GuardFlechette);
         P.ToggleInventory(); await Frames(3);
         var grid = P.Hud.Inventory.Grid;
@@ -189,7 +189,7 @@ public partial class CoreLoopTest
             $"hover={hovered} set item={assigned} used weapon={usedWeapon} set power={powerKey} used power={usedPower}");
         Check(radialOpen && radialUsed && keyPad,
             "v5.7 H2 (v6.2.10). Hotkey radial is hold Z (D-pad down is no longer the wheel): point at a hotkey, release = use it", $"open={radialOpen} used={radialUsed} bindings ok={keyPad}");
-        inv.LoadDefault(); c.ResetSets(); await Frames(2);
+        inv.LoadDebugKit(); c.ResetSets(); await Frames(2);
 
         // ================================================================ W1. wheel without sets; D-pad left swap; D-pad right Embodied
         bool noSets = typeof(PolarityCaster).GetProperty("Sets") == null && typeof(PolarityCaster).GetProperty("ActiveSet") == null && typeof(PolarityCaster).GetMethod("SelectSet") == null;
@@ -231,7 +231,7 @@ public partial class CoreLoopTest
 
         // ================================================================ K1. rocks: stack of 10, aim arc, cancel, throw
         await Place(open, 0f, 10);
-        inv.LoadDefault(); await Frames(2);
+        inv.LoadDebugKit(); await Frames(2);
         P.GiveRocks(12); await Frames(2);
         var rocks = inv.HandWith(ItemDatabase.DebrisRock);
         // the left hand holds the cleaver, so the rocks went to the grid; put them in the right hand via hotkey
@@ -258,7 +258,7 @@ public partial class CoreLoopTest
             var l = new BreakableLamp { Name = $"V57Lamp{BreakableLamp.All.Count}", LampName = "V57Test" };
             _main.AddChild(l); l.GlobalPosition = at; l.Setup(LampKind.Gas); return l;
         }
-        inv.LoadDefault(); await Place(open, 0f, 10);
+        inv.LoadDebugKit(); await Place(open, 0f, 10);
         var fwd = -P.GlobalBasis.Z;
         var lw = MakeLamp(P.GlobalPosition + fwd * 1.2f + Vector3.Up * 1.1f); await Frames(3);
         int noise0 = WorldNoise.Log.Count;
@@ -288,7 +288,7 @@ public partial class CoreLoopTest
             "v5.7 L1. A lamp breaks from ANY damaging hit - a weapon swing, a rock, a power - with the canon lamp-break noise",
             $"weapon={byWeapon} ({lw.LastHitBy}) rock={byRock} power={byPower} ({lp.LastHitBy}) casts+{c.CastsFired - casts0} ab={c.LastAbility} dist={hit.DistanceTo(lp.GlobalPosition):0.00} noise events +{WorldNoise.Log.Count - noise0}");
         foreach (var l in new[] { lw, lr, lp }) if (IsInstanceValid(l)) l.QueueFree();
-        inv.LoadDefault(); await Frames(2);
+        inv.LoadDebugKit(); await Frames(2);
 
         // ================================================================ KD1. the kid: no powers; F2 "Kid has powers" toggle
         P.DebugUi.SetChildMode(true); await Frames(3);
@@ -300,7 +300,7 @@ public partial class CoreLoopTest
         bool kidCasts = P.HandCanCast(Hand.Right) && c.CastsFired == kc0 + 1 && P.DebugUi.Buttons["kidpowers"].Text.Contains("ON");
         P.DebugUi.SetKidPowers(false); await Frames(2);
         bool off = !P.HandCanCast(Hand.Right);
-        P.DebugUi.SetChildMode(false); inv.LoadDefault(); await Frames(3);
+        P.DebugUi.SetChildMode(false); inv.LoadDebugKit(); await Frames(3);
         Check(kidNo && kidCasts && off,
             "v5.7 KD1. The kid uses the same scheme with no powers by default; F2 > Child mode options > 'Kid has powers' lets empty hands cast (off again = no powers)",
             $"no powers={kidNo} toggle on casts={kidCasts} off again={off}");

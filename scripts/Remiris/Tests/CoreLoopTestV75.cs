@@ -88,7 +88,7 @@ public partial class CoreLoopTest
             "v7.5 Keyboard Q plus the left mouse button Twin-Casts, and a Q tap still dodges",
             $"key={key} dodge={dodge}", "input");
 
-        inv.LoadDefault();
+        inv.LoadDebugKit();
         await Frames(2);
         var cleaver = inv.LeftHand;
         var rightItem = inv.RightHand;
@@ -266,7 +266,7 @@ public partial class CoreLoopTest
         var inv = P.Inventory;
         var c = P.Caster;
         if (inv.TwoHandedEquipped) inv.TwoHand(inv.TwoHandFrom ?? EquipSlot.LeftHand);
-        inv.LoadDefault();
+        inv.LoadDebugKit();
         await Frames(2);
         var cleaver = inv.LeftHand;
         var maul = ItemDatabase.Create(ItemDatabase.IronMaul);

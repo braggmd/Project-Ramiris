@@ -18,6 +18,8 @@ public static class StoryFeeds
         public string Id = "", When = "";
         public int Marks;
         public Dictionary<string, int> Items = new();
+        /// <summary>Item grants kept in the file and not paid. Parked, not deleted.</summary>
+        public Dictionary<string, int> ParkedItems = new();
         public Dictionary<string, float> Virtue = new();
     }
 
@@ -45,13 +47,15 @@ public static class StoryFeeds
                 };
                 if (r.TryGetProperty("items", out var it) && it.ValueKind == JsonValueKind.Object)
                     foreach (var p in it.EnumerateObject()) f.Items[p.Name] = p.Value.GetInt32();
+                if (r.TryGetProperty("parkedItems", out var pit) && pit.ValueKind == JsonValueKind.Object)
+                    foreach (var p in pit.EnumerateObject()) f.ParkedItems[p.Name] = p.Value.GetInt32();
                 if (r.TryGetProperty("virtue", out var v) && v.ValueKind == JsonValueKind.Object)
                     foreach (var p in v.EnumerateObject()) f.Virtue[p.Name] = (float)p.Value.GetDouble();
                 if (f.Id.Length == 0 || f.When.Length == 0) errs.Add($"{DataPath}: a feed needs \"id\" and \"when\"");
                 if (Rows.Any(x => x.Id == f.Id)) errs.Add($"{DataPath}: feed id {f.Id} is used twice");
                 if (f.Marks < 0) errs.Add($"{DataPath}: {f.Id} has negative marks");
-                if (f.Marks == 0 && f.Items.Count == 0 && f.Virtue.Count == 0) errs.Add($"{DataPath}: {f.Id} gives nothing");
-                foreach (var item in f.Items) if (!Remiris.Systems.Items.Known(item.Key) || item.Value <= 0) errs.Add($"{DataPath}: {f.Id} gives unknown item or bad count: {item.Key} x{item.Value}");
+                if (f.Marks == 0 && f.Items.Count == 0 && f.Virtue.Count == 0 && f.ParkedItems.Count == 0) errs.Add($"{DataPath}: {f.Id} gives nothing");
+                foreach (var item in f.Items.Concat(f.ParkedItems)) if (!Remiris.Systems.Items.Known(item.Key) || item.Value <= 0) errs.Add($"{DataPath}: {f.Id} gives unknown item or bad count: {item.Key} x{item.Value}");
                 foreach (var vt in f.Virtue.Keys) if (Remiris.Systems.Virtues.Index(vt) < 0) errs.Add($"{DataPath}: {f.Id} names unknown power {vt}");
                 Rows.Add(f);
             }

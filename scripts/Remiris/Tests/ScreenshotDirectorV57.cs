@@ -15,7 +15,7 @@ public partial class ScreenshotDirector
     async Task V57Shots()
     {
         SaveSystem.Dir = "user://shot_saves"; SaveSystem.DeleteAll();
-        P.Inventory.LoadDefault(); P.Caster.ResetSets();
+        P.Inventory.LoadDebugKit(); P.Caster.ResetSets();
         // ---- 01 vault catch: 4 m wall, jump, Jump again at the wall -> feet catch, steps, over the top
         var size = new Vector3(4f, 4f, 2f);
         var wall = new StaticBody3D { Name = "V57VaultWall4m" };
@@ -109,7 +109,7 @@ public partial class ScreenshotDirector
         mi.Add(await View());
         SaveSheet(mi, 2, "v5.7_05_iron_maul_combo_and_charge.png");
         await WaitP(CombatPhase.Idle);
-        P.Inventory.LoadDefault();
+        P.Inventory.LoadDebugKit();
         await V57FinalShots();
     }
 
@@ -141,7 +141,7 @@ public partial class ScreenshotDirector
         Save(await View(), "v5.7_07_hotkey_radial.png");
         P.Hud.Hotkeys.Point(Vector2.Zero);
         Input.ParseInputEvent(new InputEventAction { Action = InputActions.HotkeyRadial, Pressed = false }); await Frames(4);
-        inv.LoadDefault(); P.Caster.ResetSets(); await PhysFrames(3);
+        inv.LoadDebugKit(); P.Caster.ResetSets(); await PhysFrames(3);
         // ---- 08 crouch vs prone (tap C vs hold C)
         P.Movement.Teleport(new Vector3(0f, 0.05f, 24f), 0f); P.Cam.SetPitch(-0.2f); await PhysFrames(10);
         Input.ActionPress(InputActions.Duck); await PhysFrames(2); Input.ActionRelease(InputActions.Duck); await PhysFrames(15);

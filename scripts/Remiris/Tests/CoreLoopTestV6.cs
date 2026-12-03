@@ -268,6 +268,6 @@ public partial class CoreLoopTest
         DebugSettings.UnlimitedPowers = false;
         Check(Remiris.Skills.Skills.Defs.Count > 0 && System.IO.File.ReadAllText(ProjectSettings.GlobalizePath("res://README.md")).Contains("sync") && PolarityCaster.ReactionFor(Polarity.Aqua, Polarity.Aqua).Name == "Sync burst",
             "v6 10. UI / README call casting with both hands \"sync\" (SYNC: <reaction> message; the fallback is 'Sync burst')", "README + caster message", "powers");
-        inv.LoadDefault(); c.ResetSets(); await Frames(3);
+        inv.LoadDebugKit(); c.ResetSets(); await Frames(3);
     }
 }

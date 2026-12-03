@@ -4,12 +4,12 @@
   "schemaVersion": 1,
   "status": "DRAFT",
   "feeds": [
-    { "id": "satchel", "when": "fest.took_satchel", "marks": 12, "items": { "ring_bread": 1 }, "virtue": { "thrum": -1 }, "note": "the runner's satchel: a few marks and a loaf; taking it weighs on Charity" },
-    { "id": "spare_help", "when": "fest.mercy.public", "items": { "linen_wrap": 1 }, "note": "the runner presses a clean wrap into the child's hand" },
+    { "id": "satchel", "when": "fest.took_satchel", "marks": 12, "parkedItems": { "ring_bread": 1 }, "virtue": { "thrum": -1 }, "note": "the runner's satchel: a few marks and a loaf; taking it weighs on Charity. The loaf grant is parked: pickups are weapons, armor and vanity." },
+    { "id": "spare_help", "when": "fest.mercy.public", "parkedItems": { "linen_wrap": 1 }, "note": "the runner presses a clean wrap into the child's hand. Parked: linen_wrap is not a weapon, armor or vanity pickup." },
     { "id": "first_pay", "when": "tut.shop.done", "marks": 20, "virtue": { "volt": 1 }, "note": "first day's pay at the muster; a day's honest work counts for Diligence" },
-    { "id": "shrine_water", "when": "tut.shrine.done", "items": { "shrine_water": 1 }, "note": "the shrine-keeper fills a flask" },
-    { "id": "varn_stamp", "when": "cult.almoner_met", "items": { "ring_bread": 2 }, "note": "relief hall ration" },
+    { "id": "shrine_water", "when": "tut.shrine.done", "parkedItems": { "shrine_water": 1 }, "note": "the shrine-keeper fills a flask. Parked: shrine_water is not a weapon, armor or vanity pickup." },
+    { "id": "varn_stamp", "when": "cult.almoner_met", "parkedItems": { "ring_bread": 2 }, "note": "relief hall ration. Parked: ring_bread is not a weapon, armor or vanity pickup." },
     { "id": "awakening_told", "when": "record.awakening.told", "virtue": { "draw": 1 }, "note": "telling someone what the stone showed counts for Humility" },
-    { "id": "pyre_shard", "when": "labyrinth.pyre.cleared", "items": { "thermal_shard_chip": 1 }, "note": "a chip from the furnace hall floor" }
+    { "id": "pyre_shard", "when": "labyrinth.pyre.cleared", "parkedItems": { "thermal_shard_chip": 1 }, "note": "a chip from the furnace hall floor. Parked: thermal_shard_chip is a material, not a weapon, armor or vanity pickup." }
   ]
 }

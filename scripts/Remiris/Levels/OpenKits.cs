@@ -4,6 +4,7 @@ using System.Linq;
 using Godot;
 using Remiris.AI;
 using Remiris.Core;
+using Remiris.Items;
 using Remiris.Player;
 using Remiris.Shared;
 using Remiris.Story;
@@ -522,6 +523,16 @@ public partial class AquaKit : SiteKit
 /// doors (an item, a power charge, health; refusing takes the long way), and the hollow wall.</summary>
 public partial class ThrumKit : SiteKit
 {
+    /// <summary>PROTOTYPE [GUESS]. The bowl takes one of these from the pack. It does not take whatever is first,
+    /// and it does not take the Street Cleaver, the Knight's Sword, rocks, the field bandage, or a crystal.</summary>
+    public static readonly string[] BowlItems =
+    {
+        ItemDatabase.EchoVial,
+        ItemDatabase.FestivalSkewers,
+        ItemDatabase.GuardFlechette,
+        ItemDatabase.IronMaul,
+    };
+
     public float Hum { get; private set; }
     public bool Answered { get; private set; }
     public int Rotation { get; private set; }
@@ -597,9 +608,10 @@ public partial class ThrumKit : SiteKit
             case "item":
                 {
                     var inv = P?.Inventory;
-                    var item = inv?.Items.FirstOrDefault()?.Item;
-                    if (inv != null && item != null) { inv.Remove(item); what = item.Def.Id; }
-                    what = what == "" ? "an item" : what;
+                    var item = inv?.Items.FirstOrDefault(p => BowlItems.Contains(p.Item.Def.Id))?.Item;
+                    if (inv == null || item == null) return false;
+                    inv.Remove(item);
+                    what = item.Def.Id;
                     WorldState.Set("thrum.given.item", what);
                     break;
                 }

@@ -992,7 +992,7 @@ public partial class CoreLoopTest
             string.Join("  ", StealthTuning.Difficulties.Select(x => $"{x.Label}={x.Hits} hits/{x.SkillZoneDeg} deg/ring {x.NoiseRingAuto}")));
 
         // ================================================================ 11. no adult test gear on the kid
-        P.Inventory.LoadDefault(); await Frames(2);
+        P.Inventory.LoadDebugKit(); await Frames(2);
         int kitItems = P.Inventory.Items.Count + (P.Inventory.LeftHand != null ? 1 : 0) + (P.Inventory.RightHand != null ? 1 : 0) + (P.Inventory.EquippedMagazine != null ? 1 : 0);
         var kitWeapon = P.Inventory.EquippedWeapon;
         pd.Start(intro: false); await Frames(4);
@@ -1005,6 +1005,16 @@ public partial class CoreLoopTest
         Check(bare && hudBare && stashedGear > 0 && back && P.Hud.AdultGearVisible,
             "v5.5 A1. Festival run: the kid carries none of the adult test gear (weapon, magazines, foci) and the adult HUD (vitals, pairs, hands) is hidden; it all comes back on Stop",
             $"kit items={kitItems} stashed={stashedGear} kid bare={bare} hud hidden={hudBare} back={back} adult hud back={P.Hud.AdultGearVisible}");
+        P.Inventory.LoadDefault(); await Frames(2);
+        pd.Start(intro: false); await Frames(4);
+        pd.Stop(); await Frames(3);
+        bool cleaverOnly = P.Inventory.LeftHand?.Def.Id == ItemDatabase.StreetCleaver && P.Inventory.RightHand == null && P.Inventory.EquippedMagazine == null
+            && P.Inventory.Items.Count == 0 && P.Inventory.CountOf(ItemDatabase.CrystalKinetic) == 0 && P.Inventory.CountOf(ItemDatabase.EchoVial) == 0
+            && P.Inventory.CountOf(ItemDatabase.FestivalSkewers) == 0 && P.Inventory.CountOf(ItemDatabase.ShadowNeedle) == 0;
+        P.DebugUi.SetChildMode(false); await Frames(2);
+        Check(cleaverOnly,
+            "Festival Stop restores the Cleaver-only pack it set aside, and does not load the debug kit",
+            $"L={P.Inventory.LeftHand?.Def.Id} mag={P.Inventory.EquippedMagazine?.Def.Id} grid={P.Inventory.Items.Count} crystal={P.Inventory.CountOf(ItemDatabase.CrystalKinetic)} vials={P.Inventory.CountOf(ItemDatabase.EchoVial)}");
 
         // naming guard + version
         string readme = FileAccess.GetFileAsString("res://README.md");

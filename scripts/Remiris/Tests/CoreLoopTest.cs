@@ -1038,7 +1038,7 @@ public partial class CoreLoopTest : Node
     async Task HandTests()
     {
         var inv = P.Inventory;
-        inv.LoadDefault();
+        inv.LoadDebugKit();
         P.Caster.Select(Polarity.Kinetic); P.Caster.ResetLeftFollow();
         await Frames(3);
         // v5.7 (Oriid demo notes): no Remiris Focus item. Powers are always equipped: RMB casts the right power, LMB attacks
@@ -1106,7 +1106,7 @@ public partial class CoreLoopTest : Node
 
         await PairComboTests();   // v5.1: same-power doubling and the v5 cross-pair combos are gone (see CoreLoopTestV51.cs)
 
-        inv.LoadDefault();
+        inv.LoadDebugKit();
         P.Caster.Select(Polarity.Kinetic); P.Caster.ResetLeftFollow();
         P.Energy.DebugRefill();
         await Frames(10);
@@ -1177,7 +1177,7 @@ public partial class CoreLoopTest : Node
         Check(sel0 == Polarity.Kinetic && sel1 == Polarity.Kinetic && charging && P.Caster.CastsFired == c0 + 1,
             "v7.4 D-pad down alone does not swap polarities. RT hold/release still casts the empty right hand. G and middle-click still swap", $"R {Elements.Name(sel0)} -> {Elements.Name(sel1)}, charging={charging}");
         P.Caster.ResetSets();
-        if (P.Inventory.LeftHand == null) P.Inventory.LoadDefault();
+        if (P.Inventory.LeftHand == null) P.Inventory.LoadDebugKit();
         Input.ActionRelease(InputActions.HandLeft);
         Input.ActionRelease(InputActions.HandRight);
         await Frames(2);
@@ -1412,18 +1412,30 @@ public partial class CoreLoopTest : Node
         ItemInstance Item(string id) => inv.Items.FirstOrDefault(p => p.Item.Def.Id == id)?.Item
                                         ?? (inv.LeftHand?.Def.Id == id ? inv.LeftHand : inv.RightHand?.Def.Id == id ? inv.RightHand : inv.EquippedMagazine?.Def.Id == id ? inv.EquippedMagazine : null);
 
-        // --- default layout (doc loadout + PROTOTYPE test kit)
-        inv.LoadDefault();
+        // --- story start, then the debug kit (DebugSettings.DebugKit)
+        DebugSettings.DebugKit = false;
+        P.ApplyStartLoadout();
         await Frames(2);
-        Check(inv.LeftHand?.Def.Id == ItemDatabase.StreetCleaver && inv.RightHand == null && inv.EquippedMagazine?.Def.Id == ItemDatabase.CrystalKinetic
+        bool startBare = inv.LeftHand?.Def.Id == ItemDatabase.StreetCleaver && inv.RightHand == null && inv.EquippedMagazine == null
+            && inv.Items.Count == 0 && inv.CountOf(ItemDatabase.CrystalKinetic) == 0 && inv.CountOf(ItemDatabase.EchoVial) == 0
+            && inv.CountOf(ItemDatabase.FestivalSkewers) == 0 && inv.CountOf(ItemDatabase.GuardBlade) == 0
+            && P.DebugUi.Buttons.ContainsKey("debugkit");
+        Check(startBare && !DebugSettings.DebugKit,
+            "Story start (DebugSettings.DebugKit off) is the Street Cleaver only: no kinetic crystal, no echo vials, no festival skewers. The Knight's Sword comes off the guard corpse",
+            $"L={inv.LeftHand?.Def.Id} mag={inv.EquippedMagazine?.Def.Id} vials={inv.CountOf(ItemDatabase.EchoVial)} skewers={inv.CountOf(ItemDatabase.FestivalSkewers)} sword={inv.CountOf(ItemDatabase.GuardBlade)} button={P.DebugUi.Buttons.ContainsKey("debugkit")}");
+        P.DebugUi.SetDebugKit(true);
+        await Frames(2);
+        Check(DebugSettings.DebugKit && inv.LeftHand?.Def.Id == ItemDatabase.StreetCleaver && inv.RightHand == null && inv.EquippedMagazine?.Def.Id == ItemDatabase.CrystalKinetic
               && inv.CountOf(ItemDatabase.EchoVial) == 3 && inv.CountOf(ItemDatabase.FestivalSkewers) == 2 && inv.Cols == 8 && inv.Rows == 6
-              && ItemDatabase.All.Count == 15,   // v7.4: field bandage, both Ramiris crystals, plate vest
-            "Default loadout (v5.7): cleaver (left hand) + kinetic crystal; vials and skewers carried; no Remiris focus anywhere; 8x6 grid; 15 defs",
-            $"L={inv.LeftHand?.Def.Id} R={inv.RightHand?.Def.Id} mag={inv.EquippedMagazine?.Def.Id} vials={inv.CountOf(ItemDatabase.EchoVial)} skewers={inv.CountOf(ItemDatabase.FestivalSkewers)} items={inv.Items.Count} defs={ItemDatabase.All.Count}");
+              && ItemDatabase.All.Count == 15 && P.DebugUi.Buttons["debugkit"].Text.Contains("ON"),
+            "DebugSettings.DebugKit loads the debug kit: cleaver, kinetic crystal, 3 echo vials, 2 skewers; no Remiris focus; 8x6 grid; 15 defs",
+            $"L={inv.LeftHand?.Def.Id} mag={inv.EquippedMagazine?.Def.Id} vials={inv.CountOf(ItemDatabase.EchoVial)} skewers={inv.CountOf(ItemDatabase.FestivalSkewers)} flag={DebugSettings.DebugKit}");
         Check(P.Gear.ShownWeaponId == ItemDatabase.StreetCleaver && P.Gear.ShownWeaponClass == WeaponClass.Slash && P.Gear.WeaponMeshCount >= 2
               && P.Gear.CrystalVisible && ColorEq(P.Gear.CrystalColor, PolarityVisuals.Color(Polarity.Kinetic)) && P.Gear.PouchCount == 2,
-            "Visible gear: cleaver in hand, kinetic crystal glowing on the hip, 2 consumable pouches on the belt",
+            "Visible gear on the debug kit: cleaver in hand, kinetic crystal glowing on the hip, 2 consumable pouches on the belt",
             $"hand={P.Gear.ShownWeaponId} ({P.Gear.WeaponMeshCount} meshes) crystal={Hex(P.Gear.CrystalColor)} pouches={P.Gear.PouchCount}");
+        P.DebugUi.SetDebugKit(false);
+        inv.LoadDebugKit();
 
         // --- Tab toggles; attacks and casts gated while open
         P.Stamina.Refill(); P.Energy.DebugRefill();
@@ -1528,7 +1540,7 @@ public partial class CoreLoopTest : Node
             "Panel closed: maul swing hits for its own damage and swing time (v5.7: held one-handed = Loose, poor efficiency)", $"dmg={d0 - dummy.Health.Current:0.0} (32 x {effL:0.00}) swing={P.Combat.LastSwingDuration:0.00}s (cleaver {offP.SwingDuration:0.00}s)");
 
         // restore the default kit for anything after this
-        inv.LoadDefault();
+        inv.LoadDebugKit();
         P.Caster.Select(Polarity.Kinetic);
         Check(inv.EquippedWeapon?.Def.Id == ItemDatabase.StreetCleaver && inv.RightHand == null && Near(P.Combat.BaseDamage, Constants.BaseWeaponDamage, 0.01f) && P.Gear.ShownWeaponClass == WeaponClass.Slash,
             "Re-equip default: cleaver stats + mesh restored, right hand free (power always equipped)", $"dmg={P.Combat.BaseDamage} hand={P.Gear.ShownWeaponClass}");
@@ -1610,7 +1622,7 @@ public partial class CoreLoopTest : Node
         Check(FeedbackSettings.ShakeEnabled, "F7 again turns shake back on", $"enabled={FeedbackSettings.ShakeEnabled}");
 
         // --- cast feedback: trauma scaled by charge, polarity impact sparks, cast audio
-        P.Inventory.LoadDefault(); P.Caster.Select(Polarity.Kinetic);
+        P.Inventory.LoadDebugKit(); P.Caster.Select(Polarity.Kinetic);
         P.Energy.DebugRefill();
         var crate = _main.GetNode<Node3D>("Props/CrateLight1");
         await AimFrom(crate.GlobalPosition + new Vector3(0, -0.25f, 5f), crate.GlobalPosition);
@@ -1653,7 +1665,7 @@ public partial class CoreLoopTest : Node
         await Frames(150);
         Check(P.Energy.State == OverloadState.Safe && v.Intensity < 0.01f && !v.Visible, "Vignette clears once the seal is Safe again", $"intensity={v.Intensity:0.000}");
 
-        P.Inventory.LoadDefault();
+        P.Inventory.LoadDebugKit();
         P.Caster.Select(Polarity.Kinetic);
         Hitstop.Reset();
 

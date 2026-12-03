@@ -156,13 +156,15 @@ public static class DebugSettings
     public static bool KidAdultParkour;
     /// <summary>v7.2 F1 / F2 "Debug Godmode" bundle. The flag is the preset, not a second set of cheats.</summary>
     public static bool GodmodePreset;
+    /// <summary>PROTOTYPE [GUESS]. F2 control <c>DebugKit</c> (button id <c>debugkit</c>). Off: the player starts with the Street Cleaver only. On: the start loads the debug kit.</summary>
+    public static bool DebugKit;
 
     public static void Reset()
     {
         GodMode = UnlimitedPowers = InfiniteStamina = InfiniteEmbodied = Noclip = ShowFps = ZoneDebugDraw = DebugHud = SightLines = false;
         AiCones = AiBrainLabels = AiYardLabels = AiAllCompact = AiOff = AiIgnorePlayer = false;
         AiFocusId = 0;
-        KidHasPowers = KidAdultParkour = GodmodePreset = false;
+        KidHasPowers = KidAdultParkour = GodmodePreset = DebugKit = false;
         EmbodiedDurationOverride = 0f; TimeScale = 1f;
         Godot.Engine.TimeScale = 1.0;
     }
