@@ -1,0 +1,46 @@
+{
+  // [DRAFT - Claude] v9 co-op QA route: two players. The "coop" block is played by the coopqa test (Coop/CoopRoute.cs).
+
+ "id": "route_coop_yard",
+ "draft": true,
+ "about": "Holm's yard (sc_1_06) with two players. The lessons are split across the seats, so each kind of lesson is passed by a player who did not do the one before.",
+ "quests": [
+  "q_main_sc_1_06"
+ ],
+ "coop": {
+  "seats": 2,
+  "play": "yard",
+  "steps": [
+   {
+    "seat": 2,
+    "do": "call"
+   },
+   {
+    "seat": 2,
+    "do": "string"
+   },
+   {
+    "seat": 1,
+    "do": "parry"
+   },
+   {
+    "seat": 2,
+    "do": "break"
+   },
+   {
+    "seat": 1,
+    "do": "finish"
+   },
+   {
+    "seat": 2,
+    "do": "wall"
+   }
+  ],
+  "expect": [
+   "flag:ob.yard.done",
+   "talk:ob_yard2_intro",
+   "lessons_both",
+   "overrides_cleared"
+  ]
+ }
+}

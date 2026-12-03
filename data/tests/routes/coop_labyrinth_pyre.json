@@ -1,0 +1,69 @@
+{
+  // [DRAFT - Claude] v9 co-op QA route: two players. The "coop" block is played by the coopqa test (Coop/CoopRoute.cs).
+
+ "id": "route_coop_labyrinth_pyre",
+ "draft": true,
+ "about": "The Pyre labyrinth and its Keeper, the Cinder Warden, with two players: player 2 takes the source, each player lights a stair sconce with their own cast, then both fight the Keeper.",
+ "quests": [
+  "q_lab_pyre"
+ ],
+ "coop": {
+  "seats": 2,
+  "play": "labyrinth",
+  "labyrinth": "pyre",
+  "boss": "keeper_cinder_warden",
+  "steps": [
+   {
+    "seat": 2,
+    "do": "source"
+   },
+   {
+    "seat": 1,
+    "do": "light",
+    "arg": "r1_sconce_l"
+   },
+   {
+    "seat": 2,
+    "do": "light",
+    "arg": "r1_sconce_r"
+   },
+   {
+    "seat": 1,
+    "do": "keeper"
+   },
+   {
+    "seat": 2,
+    "do": "turn"
+   },
+   {
+    "seat": 2,
+    "do": "ward"
+   },
+   {
+    "seat": 1,
+    "do": "parry"
+   },
+   {
+    "seat": 1,
+    "do": "strike"
+   },
+   {
+    "seat": 2,
+    "do": "strike"
+   },
+   {
+    "seat": 2,
+    "do": "down"
+   }
+  ],
+  "expect": [
+   "source_by_2",
+   "lamps_by_both",
+   "keeper_turned",
+   "ward_by_2",
+   "parry_by_1",
+   "damage_both",
+   "keeper_down"
+  ]
+ }
+}

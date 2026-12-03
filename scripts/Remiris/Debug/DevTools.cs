@@ -109,6 +109,7 @@ public static class DevTools
         if (sliceRoute != null) foreach (var q in sliceRoute.Quests) if (QuestText.For(q) == null) errors.Add($"journal text: slice quest {q} has no entry in data/text/journal*.json");
         var questIds = new HashSet<string>(QuestLog.All.Keys); var talkIds = new HashSet<string>(Dialogue.Ids());
         foreach (var route in QuestData.Ids(QuestData.RouteFolder)) QuestData.LoadRoute(route, errors, questIds, talkIds);
+        foreach (var route in Remiris.Coop.CoopRoute.Names()) Remiris.Coop.CoopRoute.Load(route, errors);   // v9 co-op QA routes
         errors.AddRange(StoryDraft.LoadOverrides());
         errors.AddRange(StoryLint.Check());
         return errors;

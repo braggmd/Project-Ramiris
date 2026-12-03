@@ -84,6 +84,9 @@ public partial class CoreLoopTest
         await Frames(3);
         bool aiOff = DebugSettings.AiOff;
         DebugSettings.AiOff = true;
+        // foes left by earlier tests would count in the crowd (since the QA routes, a foe whose player left turns to player 1)
+        foreach (var stray in GetTree().GetNodesInGroup("enemy").OfType<EnemyAI>().ToList()) stray.QueueFree();
+        await Frames(2);
         var foes = new System.Collections.Generic.List<EnemyAI>();
         for (int i = 0; i < 4; i++)
         {

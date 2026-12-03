@@ -1,0 +1,43 @@
+{
+  // [DRAFT - Claude] v9 co-op QA route: two players. The "coop" block is played by the coopqa test (Coop/CoopRoute.cs).
+
+ "id": "route_coop_fire_warrant",
+ "draft": true,
+ "about": "The open world with two players: player 2 sets dry grass alight beside an owned town house, the fire takes the house, a citizen sees it and goes for a guard, and the shared warrant is settled when a guard reaches player 2.",
+ "quests": [
+  "q_faction_guard"
+ ],
+ "coop": {
+  "seats": 2,
+  "play": "fire_warrant",
+  "steps": [
+   {
+    "seat": 1,
+    "do": "house"
+   },
+   {
+    "seat": 2,
+    "do": "fire"
+   },
+   {
+    "seat": 0,
+    "do": "burn"
+   },
+   {
+    "seat": 0,
+    "do": "report"
+   },
+   {
+    "seat": 2,
+    "do": "arrest"
+   }
+  ],
+  "expect": [
+   "fire_by_2",
+   "arson",
+   "witnessed",
+   "wanted",
+   "settled_by_2"
+  ]
+ }
+}

@@ -189,6 +189,7 @@ public partial class CoreLoopTest
         p2.Inventory.Unequip(Remiris.Inventory.EquipSlot.LeftHand); p2.Combat.ApplyWeapon(null);
         P.Inventory.Unequip(Remiris.Inventory.EquipSlot.LeftHand); P.Inventory.Unequip(Remiris.Inventory.EquipSlot.RightHand); P.Combat.ApplyWeapon(null);
         var c = Campaign.DebugIdle(GetTree().CurrentScene, P);
+        StoryFlags.Set("act1.temple.called");   // Stone Day morning: the yard talk's need (set by earlier tests in a full run, not when coop2 runs alone)
         await Frames(3);
         var holmAt = new Vector3(100f, 0.05f, -70f);
         c.DebugYardAt(holmAt);

@@ -1,0 +1,75 @@
+{
+  // [DRAFT - Claude] v9 co-op QA route: two players. The "coop" block is played by the coopqa test (Coop/CoopRoute.cs).
+
+ "id": "route_coop_boss_cassius",
+ "draft": true,
+ "about": "Cassius's duel with two players: his parry row is the pair's (two parries from player 1 and the third from player 2 reel him); player 2's Dawnlight burns away his mantle; the seal pulls both and each anchors with their own cast.",
+ "quests": [
+  "q_main_sc_4_06"
+ ],
+ "coop": {
+  "seats": 2,
+  "play": "duel",
+  "boss": "archon_cassius",
+  "steps": [
+   {
+    "seat": 1,
+    "do": "boss"
+   },
+   {
+    "seat": 1,
+    "do": "parry"
+   },
+   {
+    "seat": 1,
+    "do": "parry"
+   },
+   {
+    "seat": 2,
+    "do": "turn"
+   },
+   {
+    "seat": 2,
+    "do": "parry"
+   },
+   {
+    "seat": 1,
+    "do": "mantle"
+   },
+   {
+    "seat": 2,
+    "do": "dawn"
+   },
+   {
+    "seat": 0,
+    "do": "seal"
+   },
+   {
+    "seat": 2,
+    "do": "anchor"
+   },
+   {
+    "seat": 1,
+    "do": "strike"
+   },
+   {
+    "seat": 2,
+    "do": "strike"
+   },
+   {
+    "seat": 1,
+    "do": "down"
+   }
+  ],
+  "expect": [
+   "seats_hooked",
+   "parry_row_shared",
+   "dawn_by_2",
+   "seal_pulls_both",
+   "anchor_own",
+   "boss_turned",
+   "damage_both",
+   "boss_down"
+  ]
+ }
+}

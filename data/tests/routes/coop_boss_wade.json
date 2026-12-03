@@ -1,0 +1,76 @@
+{
+  // [DRAFT - Claude] v9 co-op QA route: two players. The "coop" block is played by the coopqa test (Coop/CoopRoute.cs).
+
+ "id": "route_coop_boss_wade",
+ "draft": true,
+ "about": "Wade's duel (sc_3_12) with two players: his iron guard turns blows from in front but not the partner's behind him; player 2's Thrum breaks it; his ground well pulls both and each anchors with their own cast; he turns to the nearer player; when player 2 drops out he stays on player 1; both bring him down.",
+ "quests": [
+  "q_main_sc_3_12"
+ ],
+ "coop": {
+  "seats": 2,
+  "play": "duel",
+  "boss": "army_wade",
+  "steps": [
+   {
+    "seat": 1,
+    "do": "boss"
+   },
+   {
+    "seat": 1,
+    "do": "guard"
+   },
+   {
+    "seat": 1,
+    "do": "front"
+   },
+   {
+    "seat": 2,
+    "do": "behind"
+   },
+   {
+    "seat": 2,
+    "do": "thrum"
+   },
+   {
+    "seat": 0,
+    "do": "well"
+   },
+   {
+    "seat": 2,
+    "do": "anchor"
+   },
+   {
+    "seat": 2,
+    "do": "turn"
+   },
+   {
+    "seat": 1,
+    "do": "strike"
+   },
+   {
+    "seat": 2,
+    "do": "strike"
+   },
+   {
+    "seat": 2,
+    "do": "leave"
+   },
+   {
+    "seat": 1,
+    "do": "down"
+   }
+  ],
+  "expect": [
+   "guard_blocks_front",
+   "guard_lets_behind",
+   "guard_broken_by_2",
+   "well_pulls_both",
+   "anchor_own",
+   "boss_turned",
+   "damage_both",
+   "stayed_on_leave",
+   "boss_down"
+  ]
+ }
+}
