@@ -66,6 +66,8 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     public int WindupsInterrupted { get; private set; }
     public int Catches { get; private set; }
     public float StateTime { get; private set; }
+    /// <summary>v9 round 5: the length of the windup now running (the animation driver lines the clip's hit up with it).</summary>
+    public float WindupLen { get; private set; }
     public string LastReaction { get; private set; } = "";
     public Vector3 Forward => new(-Mathf.Sin(_yaw), 0, -Mathf.Cos(_yaw));
     public Vector3 Eye => GlobalPosition + Vector3.Up * (Def.Height * 0.85f);
@@ -500,7 +502,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
             case AiState.Circle: _cooldown = _cooldown > 0f ? _cooldown : _rng.RandfRange(Def.CooldownMin, Def.CooldownMax) * 0.6f * Morale.Of(this).AttackSpacing; _circleDir = _rng.Randf() < 0.5f ? -1 : 1; break;
             case AiState.Approach: _t = 2.0f; break;
             case AiState.Windup:
-                _t = BeginMoveWindup(Def.WindupTime) * Remiris.World.FieldChemistry.WindupMult(Host) * Remiris.Core.CombatAssists.LeadMult; Windups++;   // v9 combat: per-family moves
+                _t = BeginMoveWindup(Def.WindupTime) * Remiris.World.FieldChemistry.WindupMult(Host) * Remiris.Core.CombatAssists.LeadMult; Windups++; WindupLen = _t;   // v9 combat: per-family moves
                 if (from != AiState.Windup && Kind == ThrallKind.PackHunter)
                     Remiris.Audio.AiSfx.Play("pack", "tell");
                 break;

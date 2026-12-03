@@ -65,6 +65,7 @@ public partial class CoreLoopTest
         if (TagOn("celestial")) await CelestialTests();   // v9 combat round 5: the Celestial's puppet and its body on the land
         if (TagOn("assists")) await AssistTests();   // v9 combat round 5: combat difficulty and accessibility
         if (TagOn("ach")) await AchTests();   // v9 combat round 5: combat achievement flags
+        if (TagOn("anim")) await AnimTests();   // v9 combat round 5: animation clips mapped to combat timings
         if (TagOn("barks")) await BarkTests();   // v9 combat voice
         if (TagOn("feel2")) await Feel2Tests();   // v9 feel pass
         if (TagOn("foecast")) await FoeCastTests();

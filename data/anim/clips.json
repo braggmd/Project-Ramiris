@@ -1,0 +1,2450 @@
+{
+ "fps": 60,
+ "interpolation": "LINEAR",
+ "player": {
+  "file": "anim/player_anims.glb",
+  "rig": "cast/player.glb",
+  "tris": 628,
+  "bytes": 197248,
+  "materials": [
+   "toon_c4a4238",
+   "toon_c655a48",
+   "toon_c3a2a20",
+   "toon_cd8ccb4",
+   "toon_cc98f69",
+   "toon_c9a5b43",
+   "toon_c2a2024",
+   "toon_c2e2018",
+   "toon_c2a2420"
+  ],
+  "clips": [
+   {
+    "clip": "PL_slash_1_rising_cut",
+    "string": "slash",
+    "move": "Rising cut",
+    "weapon": "street_cleaver",
+    "hands": "right",
+    "frames": 33,
+    "seconds": 0.55,
+    "fps": 60,
+    "keys": [
+     [
+      "ready",
+      0,
+      0.0
+     ],
+     [
+      "low wind",
+      4,
+      0.0667
+     ],
+     [
+      "contact",
+      9,
+      0.15
+     ],
+     [
+      "follow",
+      14,
+      0.2333
+     ],
+     [
+      "ready",
+      21,
+      0.35
+     ],
+     [
+      "ready",
+      33,
+      0.55
+     ]
+    ],
+    "events": [
+     [
+      "hit",
+      0.15
+     ]
+    ],
+    "phases": [
+     [
+      "anticipation",
+      0.0,
+      0.1
+     ],
+     [
+      "active",
+      0.1,
+      0.1833
+     ],
+     [
+      "recovery",
+      0.1833,
+      0.35
+     ],
+     [
+      "cancel to next",
+      0.35,
+      0.55
+     ]
+    ],
+    "power_glow": null,
+    "root_travel_m": 0.0,
+    "loop": false
+   },
+   {
+    "clip": "PL_slash_2_return_cut",
+    "string": "slash",
+    "move": "Return cut (120 deg arc)",
+    "weapon": "street_cleaver",
+    "hands": "right",
+    "frames": 31,
+    "seconds": 0.5167,
+    "fps": 60,
+    "keys": [
+     [
+      "from high",
+      0,
+      0.0
+     ],
+     [
+      "contact",
+      6,
+      0.1
+     ],
+     [
+      "follow",
+      12,
+      0.2
+     ],
+     [
+      "ready",
+      19,
+      0.3167
+     ],
+     [
+      "ready",
+      31,
+      0.5167
+     ]
+    ],
+    "events": [
+     [
+      "hit",
+      0.1
+     ]
+    ],
+    "phases": [
+     [
+      "anticipation",
+      0.0,
+      0.0667
+     ],
+     [
+      "active",
+      0.0667,
+      0.15
+     ],
+     [
+      "recovery",
+      0.15,
+      0.3167
+     ],
+     [
+      "cancel to next",
+      0.3167,
+      0.5167
+     ]
+    ],
+    "power_glow": null,
+    "root_travel_m": 0.0,
+    "loop": false
+   },
+   {
+    "clip": "PL_slash_3_cleave",
+    "string": "slash",
+    "move": "Cleave (finisher: 170 deg, x1.6, shove)",
+    "weapon": "street_cleaver",
+    "hands": "right",
+    "frames": 40,
+    "seconds": 0.6667,
+    "fps": 60,
+    "keys": [
+     [
+      "coil",
+      0,
+      0.0
+     ],
+     [
+      "wind back",
+      8,
+      0.1333
+     ],
+     [
+      "contact",
+      15,
+      0.25
+     ],
+     [
+      "shove",
+      20,
+      0.3333
+     ],
+     [
+      "ready",
+      40,
+      0.6667
+     ]
+    ],
+    "events": [
+     [
+      "hit",
+      0.25
+     ]
+    ],
+    "phases": [
+     [
+      "anticipation",
+      0.0,
+      0.2
+     ],
+     [
+      "active",
+      0.2,
+      0.3
+     ],
+     [
+      "shove",
+      0.3,
+      0.3667
+     ],
+     [
+      "recovery",
+      0.3667,
+      0.6667
+     ]
+    ],
+    "power_glow": null,
+    "root_travel_m": 0.2,
+    "loop": false
+   },
+   {
+    "clip": "PL_pierce_1_thrust",
+    "string": "pierce",
+    "move": "Thrust",
+    "weapon": "flechette",
+    "hands": "right",
+    "frames": 29,
+    "seconds": 0.4833,
+    "fps": 60,
+    "keys": [
+     [
+      "ready",
+      0,
+      0.0
+     ],
+     [
+      "contact",
+      6,
+      0.1
+     ],
+     [
+      "ready",
+      17,
+      0.2833
+     ],
+     [
+      "ready",
+      29,
+      0.4833
+     ]
+    ],
+    "events": [
+     [
+      "hit",
+      0.1
+     ]
+    ],
+    "phases": [
+     [
+      "anticipation",
+      0.0,
+      0.0667
+     ],
+     [
+      "active",
+      0.0667,
+      0.1333
+     ],
+     [
+      "recovery",
+      0.1333,
+      0.2833
+     ],
+     [
+      "cancel to next",
+      0.2833,
+      0.4833
+     ]
+    ],
+    "power_glow": null,
+    "root_travel_m": 0.0,
+    "loop": false
+   },
+   {
+    "clip": "PL_pierce_2_twin_thrust",
+    "string": "pierce",
+    "move": "Twin thrust (long reach)",
+    "weapon": "flechette",
+    "hands": "right",
+    "frames": 34,
+    "seconds": 0.5667,
+    "fps": 60,
+    "keys": [
+     [
+      "retract",
+      0,
+      0.0
+     ],
+     [
+      "first",
+      4,
+      0.0667
+     ],
+     [
+      "retract",
+      8,
+      0.1333
+     ],
+     [
+      "second",
+      12,
+      0.2
+     ],
+     [
+      "ready",
+      22,
+      0.3667
+     ],
+     [
+      "ready",
+      34,
+      0.5667
+     ]
+    ],
+    "events": [
+     [
+      "hit",
+      0.0667
+     ],
+     [
+      "hit",
+      0.2
+     ]
+    ],
+    "phases": [
+     [
+      "active",
+      0.0,
+      0.0667
+     ],
+     [
+      "retract",
+      0.0667,
+      0.1333
+     ],
+     [
+      "active",
+      0.1333,
+      0.2
+     ],
+     [
+      "recovery",
+      0.2,
+      0.3667
+     ],
+     [
+      "cancel to next",
+      0.3667,
+      0.5667
+     ]
+    ],
+    "power_glow": null,
+    "root_travel_m": 0.0,
+    "loop": false
+   },
+   {
+    "clip": "PL_pierce_3_driving_lunge",
+    "string": "pierce",
+    "move": "Driving lunge (finisher: x1.7, 2.2 m)",
+    "weapon": "flechette",
+    "hands": "right",
+    "frames": 36,
+    "seconds": 0.6,
+    "fps": 60,
+    "keys": [
+     [
+      "load",
+      0,
+      0.0
+     ],
+     [
+      "launch",
+      6,
+      0.1
+     ],
+     [
+      "plant",
+      16,
+      0.2667
+     ],
+     [
+      "ready",
+      36,
+      0.6
+     ]
+    ],
+    "events": [
+     [
+      "hit",
+      0.1
+     ]
+    ],
+    "phases": [
+     [
+      "anticipation",
+      0.0,
+      0.1667
+     ],
+     [
+      "lunge (travel 2.2 m)",
+      0.1667,
+      0.3333
+     ],
+     [
+      "recovery",
+      0.3333,
+      0.6
+     ]
+    ],
+    "power_glow": null,
+    "root_travel_m": 2.2,
+    "loop": false
+   },
+   {
+    "clip": "PL_jab_1_jab_x3",
+    "string": "jab",
+    "move": "Jab, jab, jab (x0.7 time)",
+    "weapon": "shadow_needle",
+    "hands": "right",
+    "frames": 29,
+    "seconds": 0.4833,
+    "fps": 60,
+    "keys": [
+     [
+      "ready",
+      0,
+      0.0
+     ],
+     [
+      "jab 1",
+      3,
+      0.05
+     ],
+     [
+      "jab 2",
+      8,
+      0.1333
+     ],
+     [
+      "jab 3",
+      13,
+      0.2167
+     ],
+     [
+      "ready",
+      21,
+      0.35
+     ],
+     [
+      "ready",
+      29,
+      0.4833
+     ]
+    ],
+    "events": [
+     [
+      "hit",
+      0.05
+     ],
+     [
+      "hit",
+      0.1333
+     ],
+     [
+      "hit",
+      0.2167
+     ]
+    ],
+    "phases": [
+     [
+      "active",
+      0.0,
+      0.05
+     ],
+     [
+      "reset",
+      0.05,
+      0.1333
+     ],
+     [
+      "active",
+      0.1333,
+      0.1833
+     ],
+     [
+      "reset",
+      0.1833,
+      0.2667
+     ],
+     [
+      "active",
+      0.2667,
+      0.3167
+     ],
+     [
+      "cancel to next",
+      0.3167,
+      0.4833
+     ]
+    ],
+    "power_glow": null,
+    "root_travel_m": 0.0,
+    "loop": false
+   },
+   {
+    "clip": "PL_jab_2_gut_stab",
+    "string": "jab",
+    "move": "Gut stab (finisher, x2 from behind)",
+    "weapon": "shadow_needle",
+    "hands": "right",
+    "frames": 30,
+    "seconds": 0.5,
+    "fps": 60,
+    "keys": [
+     [
+      "dip",
+      0,
+      0.0
+     ],
+     [
+      "stab",
+      7,
+      0.1167
+     ],
+     [
+      "ready",
+      30,
+      0.5
+     ]
+    ],
+    "events": [
+     [
+      "hit",
+      0.1167
+     ]
+    ],
+    "phases": [
+     [
+      "anticipation",
+      0.0,
+      0.1
+     ],
+     [
+      "active",
+      0.1,
+      0.1667
+     ],
+     [
+      "hold",
+      0.1667,
+      0.2667
+     ],
+     [
+      "recovery",
+      0.2667,
+      0.5
+     ]
+    ],
+    "power_glow": null,
+    "root_travel_m": 0.25,
+    "loop": false
+   },
+   {
+    "clip": "PL_blunt_1_bash",
+    "string": "blunt",
+    "move": "Bash",
+    "weapon": "iron_maul",
+    "hands": "both",
+    "frames": 38,
+    "seconds": 0.6333,
+    "fps": 60,
+    "keys": [
+     [
+      "ready",
+      0,
+      0.0
+     ],
+     [
+      "bash",
+      8,
+      0.1333
+     ],
+     [
+      "ready",
+      24,
+      0.4
+     ],
+     [
+      "ready",
+      38,
+      0.6333
+     ]
+    ],
+    "events": [
+     [
+      "hit",
+      0.1333
+     ]
+    ],
+    "phases": [
+     [
+      "anticipation",
+      0.0,
+      0.1167
+     ],
+     [
+      "active",
+      0.1167,
+      0.2
+     ],
+     [
+      "recovery",
+      0.2,
+      0.4
+     ],
+     [
+      "cancel to next",
+      0.4,
+      0.6333
+     ]
+    ],
+    "power_glow": null,
+    "root_travel_m": 0.0,
+    "loop": false
+   },
+   {
+    "clip": "PL_blunt_2_backhand",
+    "string": "blunt",
+    "move": "Backhand",
+    "weapon": "iron_maul",
+    "hands": "both",
+    "frames": 40,
+    "seconds": 0.6667,
+    "fps": 60,
+    "keys": [
+     [
+      "high wind",
+      0,
+      0.0
+     ],
+     [
+      "backhand",
+      9,
+      0.15
+     ],
+     [
+      "ready",
+      26,
+      0.4333
+     ],
+     [
+      "ready",
+      40,
+      0.6667
+     ]
+    ],
+    "events": [
+     [
+      "hit",
+      0.15
+     ]
+    ],
+    "phases": [
+     [
+      "anticipation",
+      0.0,
+      0.1333
+     ],
+     [
+      "active",
+      0.1333,
+      0.2333
+     ],
+     [
+      "recovery",
+      0.2333,
+      0.4333
+     ],
+     [
+      "cancel to next",
+      0.4333,
+      0.6667
+     ]
+    ],
+    "power_glow": null,
+    "root_travel_m": 0.0,
+    "loop": false
+   },
+   {
+    "clip": "PL_blunt_3_overhead",
+    "string": "blunt",
+    "move": "Overhead (finisher: x1.9, 40 posture)",
+    "weapon": "iron_maul",
+    "hands": "both",
+    "frames": 48,
+    "seconds": 0.8,
+    "fps": 60,
+    "keys": [
+     [
+      "raise",
+      0,
+      0.0
+     ],
+     [
+      "top",
+      14,
+      0.2333
+     ],
+     [
+      "slam",
+      22,
+      0.3667
+     ],
+     [
+      "ready",
+      48,
+      0.8
+     ]
+    ],
+    "events": [
+     [
+      "hit",
+      0.3667
+     ]
+    ],
+    "phases": [
+     [
+      "anticipation",
+      0.0,
+      0.3
+     ],
+     [
+      "active",
+      0.3,
+      0.4
+     ],
+     [
+      "recovery",
+      0.4,
+      0.8
+     ]
+    ],
+    "power_glow": null,
+    "root_travel_m": 0.0,
+    "loop": false
+   },
+   {
+    "clip": "PL_dodge_back",
+    "string": "defence",
+    "move": "Dodge (back-step)",
+    "weapon": "street_cleaver",
+    "hands": "right",
+    "frames": 21,
+    "seconds": 0.35,
+    "fps": 60,
+    "keys": [
+     [
+      "load",
+      0,
+      0.0
+     ],
+     [
+      "airborne",
+      5,
+      0.0833
+     ],
+     [
+      "land",
+      14,
+      0.2333
+     ],
+     [
+      "ready",
+      21,
+      0.35
+     ]
+    ],
+    "events": [],
+    "phases": [
+     [
+      "startup",
+      0.0,
+      0.05
+     ],
+     [
+      "invulnerable",
+      0.05,
+      0.2167
+     ],
+     [
+      "recovery",
+      0.2167,
+      0.35
+     ]
+    ],
+    "power_glow": null,
+    "root_travel_m": -1.0,
+    "loop": false
+   },
+   {
+    "clip": "PL_parry",
+    "string": "defence",
+    "move": "Parry (timed)",
+    "weapon": "street_cleaver",
+    "hands": "right",
+    "frames": 32,
+    "seconds": 0.5333,
+    "fps": 60,
+    "keys": [
+     [
+      "guard",
+      0,
+      0.0
+     ],
+     [
+      "parry",
+      3,
+      0.05
+     ],
+     [
+      "riposte ready",
+      10,
+      0.1667
+     ],
+     [
+      "ready",
+      18,
+      0.3
+     ],
+     [
+      "ready",
+      32,
+      0.5333
+     ]
+    ],
+    "events": [
+     [
+      "flash",
+      0.05
+     ]
+    ],
+    "phases": [
+     [
+      "parry window",
+      0.0,
+      0.1333
+     ],
+     [
+      "recover",
+      0.1333,
+      0.3
+     ],
+     [
+      "counter open",
+      0.3,
+      0.5333
+     ]
+    ],
+    "power_glow": null,
+    "root_travel_m": 0.0,
+    "loop": false
+   },
+   {
+    "clip": "PL_block",
+    "string": "defence",
+    "move": "Block (guard, held)",
+    "weapon": "street_cleaver",
+    "hands": "right",
+    "frames": 31,
+    "seconds": 0.5167,
+    "fps": 60,
+    "keys": [
+     [
+      "raise",
+      0,
+      0.0
+     ],
+     [
+      "guard",
+      5,
+      0.0833
+     ],
+     [
+      "braced hit",
+      8,
+      0.1333
+     ],
+     [
+      "ready",
+      31,
+      0.5167
+     ]
+    ],
+    "events": [
+     [
+      "block",
+      0.1333
+     ]
+    ],
+    "phases": [
+     [
+      "raise",
+      0.0,
+      0.0833
+     ],
+     [
+      "held",
+      0.0833,
+      0.4167
+     ],
+     [
+      "drop",
+      0.4167,
+      0.5167
+     ]
+    ],
+    "power_glow": null,
+    "root_travel_m": 0.0,
+    "loop": false
+   },
+   {
+    "clip": "PL_finisher",
+    "string": "defence",
+    "move": "Finisher (crushing blow on a broken foe)",
+    "weapon": "street_cleaver",
+    "hands": "right",
+    "frames": 38,
+    "seconds": 0.6333,
+    "fps": 60,
+    "keys": [
+     [
+      "raise",
+      0,
+      0.0
+     ],
+     [
+      "crush",
+      8,
+      0.1333
+     ],
+     [
+      "ready",
+      38,
+      0.6333
+     ]
+    ],
+    "events": [
+     [
+      "hit",
+      0.1333
+     ]
+    ],
+    "phases": [
+     [
+      "anticipation",
+      0.0,
+      0.1333
+     ],
+     [
+      "active",
+      0.1333,
+      0.2
+     ],
+     [
+      "hold",
+      0.2,
+      0.3667
+     ],
+     [
+      "recovery",
+      0.3667,
+      0.6333
+     ]
+    ],
+    "power_glow": null,
+    "root_travel_m": 0.0,
+    "loop": false
+   },
+   {
+    "clip": "PL_power_press",
+    "string": "defence",
+    "move": "Power-hand press (weave, mid-string)",
+    "weapon": "street_cleaver",
+    "hands": "right",
+    "frames": 28,
+    "seconds": 0.4667,
+    "fps": 60,
+    "keys": [
+     [
+      "in the string",
+      0,
+      0.0
+     ],
+     [
+      "press",
+      3,
+      0.05
+     ],
+     [
+      "art swing",
+      8,
+      0.1333
+     ],
+     [
+      "ready",
+      28,
+      0.4667
+     ]
+    ],
+    "events": [
+     [
+      "hit",
+      0.1333
+     ]
+    ],
+    "phases": [
+     [
+      "press",
+      0.0,
+      0.05
+     ],
+     [
+      "tint",
+      0.05,
+      0.1333
+     ],
+     [
+      "art (replaces next step)",
+      0.1333,
+      0.3
+     ],
+     [
+      "recovery",
+      0.3,
+      0.4667
+     ]
+    ],
+    "power_glow": "#FF7A2E",
+    "root_travel_m": 0.0,
+    "loop": false
+   },
+   {
+    "clip": "PL_ready_slash",
+    "string": "slash",
+    "move": "Ready (breathing loop)",
+    "weapon": "street_cleaver",
+    "hands": "right",
+    "frames": 72,
+    "seconds": 1.2,
+    "fps": 60,
+    "keys": [],
+    "events": [],
+    "phases": [],
+    "power_glow": null,
+    "root_travel_m": 0,
+    "loop": true
+   },
+   {
+    "clip": "PL_ready_pierce",
+    "string": "pierce",
+    "move": "Ready (breathing loop)",
+    "weapon": "flechette",
+    "hands": "right",
+    "frames": 72,
+    "seconds": 1.2,
+    "fps": 60,
+    "keys": [],
+    "events": [],
+    "phases": [],
+    "power_glow": null,
+    "root_travel_m": 0,
+    "loop": true
+   },
+   {
+    "clip": "PL_ready_jab",
+    "string": "jab",
+    "move": "Ready (breathing loop)",
+    "weapon": "shadow_needle",
+    "hands": "right",
+    "frames": 72,
+    "seconds": 1.2,
+    "fps": 60,
+    "keys": [],
+    "events": [],
+    "phases": [],
+    "power_glow": null,
+    "root_travel_m": 0,
+    "loop": true
+   },
+   {
+    "clip": "PL_ready_blunt",
+    "string": "blunt",
+    "move": "Ready (breathing loop)",
+    "weapon": "iron_maul",
+    "hands": "both",
+    "frames": 72,
+    "seconds": 1.2,
+    "fps": 60,
+    "keys": [],
+    "events": [],
+    "phases": [],
+    "power_glow": null,
+    "root_travel_m": 0,
+    "loop": true
+   }
+  ]
+ },
+ "foes": {
+  "cultist": {
+   "file": "anim/cult_cultist_anims.glb",
+   "rig": "foes/cult_cultist.glb",
+   "tris": 632,
+   "bytes": 99808,
+   "materials": [
+    "toon_c2a2232",
+    "toon_c4a3a52",
+    "toon_cb97d58",
+    "toon_c2a2024",
+    "toon_c1e1a1c",
+    "toon_c2a2420"
+   ],
+   "clips": [
+    {
+     "clip": "EN_cultist_idle",
+     "family": "cultist",
+     "model": "cult_cultist",
+     "state": "idle",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "events": [],
+     "loop": true,
+     "note": "Breathing loop."
+    },
+    {
+     "clip": "EN_cultist_windup",
+     "family": "cultist",
+     "model": "cult_cultist",
+     "state": "windup",
+     "seconds": 1.25,
+     "frames": 75,
+     "fps": 60,
+     "events": [
+      [
+       "glint_start",
+       0.4
+      ],
+      [
+       "tell_ordinary",
+       0
+      ],
+      [
+       "hit",
+       0.59
+      ],
+      [
+       "recover",
+       0.65
+      ]
+     ],
+     "loop": false,
+     "note": "Idle to the windup pose over 0.50 s, the swing through (0.15 s), recover (0.60 s). Glint on the weapon socket for the last 6 frames of the windup."
+    },
+    {
+     "clip": "EN_cultist_perilous",
+     "family": "cultist",
+     "model": "cult_cultist",
+     "state": "perilous",
+     "seconds": 1.375,
+     "frames": 82,
+     "fps": 60,
+     "events": [
+      [
+       "glint_start",
+       0.525
+      ],
+      [
+       "tell_perilous",
+       0
+      ],
+      [
+       "hit",
+       0.715
+      ],
+      [
+       "recover",
+       0.775
+      ]
+     ],
+     "loop": false,
+     "note": "Idle to the perilous pose over 0.62 s, the swing through (0.15 s), recover (0.60 s). Glint on the weapon socket for the last 6 frames of the windup."
+    },
+    {
+     "clip": "EN_cultist_strike",
+     "family": "cultist",
+     "model": "cult_cultist",
+     "state": "strike",
+     "seconds": 0.75,
+     "frames": 45,
+     "fps": 60,
+     "events": [
+      [
+       "hit",
+       0.09
+      ]
+     ],
+     "loop": false,
+     "note": "From a held windup straight into the swing; use after a delayed windup."
+    },
+    {
+     "clip": "EN_cultist_broken",
+     "family": "cultist",
+     "model": "cult_cultist",
+     "state": "broken",
+     "seconds": 2.2,
+     "frames": 132,
+     "fps": 60,
+     "events": [
+      [
+       "broken_open",
+       0.2
+      ],
+      [
+       "broken_close",
+       2.2
+      ]
+     ],
+     "loop": false,
+     "note": "Broken posture: 2.2 s finisher window, weapon arm low."
+    },
+    {
+     "clip": "EN_cultist_finisher",
+     "family": "cultist",
+     "model": "cult_cultist",
+     "state": "finisher",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "events": [
+      [
+       "impact",
+       0.18
+      ],
+      [
+       "collapsed",
+       0.5
+      ]
+     ],
+     "loop": false,
+     "note": "Receiving the player finisher: a jolt on impact, then down to the knees. No gore; the light-line flash is VFX."
+    }
+   ]
+  },
+  "handler": {
+   "file": "anim/cult_handler_anims.glb",
+   "rig": "foes/cult_handler.glb",
+   "tris": 608,
+   "bytes": 99280,
+   "materials": [
+    "toon_c2e2638",
+    "toon_c3e3448",
+    "toon_c6a3a8a",
+    "toon_ca86d4b",
+    "toon_c2a2024",
+    "toon_c1e1a1c",
+    "toon_c2a2420"
+   ],
+   "clips": [
+    {
+     "clip": "EN_handler_idle",
+     "family": "handler",
+     "model": "cult_handler",
+     "state": "idle",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "events": [],
+     "loop": true,
+     "note": "Breathing loop."
+    },
+    {
+     "clip": "EN_handler_windup",
+     "family": "handler",
+     "model": "cult_handler",
+     "state": "windup",
+     "seconds": 1.43,
+     "frames": 86,
+     "fps": 60,
+     "events": [
+      [
+       "glint_start",
+       0.45
+      ],
+      [
+       "tell_ordinary",
+       0
+      ],
+      [
+       "hit",
+       0.658
+      ],
+      [
+       "recover",
+       0.73
+      ]
+     ],
+     "loop": false,
+     "note": "Idle to the windup pose over 0.55 s, the swing through (0.18 s), recover (0.70 s). Glint on the weapon socket for the last 6 frames of the windup."
+    },
+    {
+     "clip": "EN_handler_perilous",
+     "family": "handler",
+     "model": "cult_handler",
+     "state": "perilous",
+     "seconds": 1.5675,
+     "frames": 94,
+     "fps": 60,
+     "events": [
+      [
+       "glint_start",
+       0.5875
+      ],
+      [
+       "tell_perilous",
+       0
+      ],
+      [
+       "hit",
+       0.7955
+      ],
+      [
+       "recover",
+       0.8675
+      ]
+     ],
+     "loop": false,
+     "note": "Idle to the perilous pose over 0.69 s, the swing through (0.18 s), recover (0.70 s). Glint on the weapon socket for the last 6 frames of the windup."
+    },
+    {
+     "clip": "EN_handler_strike",
+     "family": "handler",
+     "model": "cult_handler",
+     "state": "strike",
+     "seconds": 0.88,
+     "frames": 53,
+     "fps": 60,
+     "events": [
+      [
+       "hit",
+       0.108
+      ]
+     ],
+     "loop": false,
+     "note": "From a held windup straight into the swing; use after a delayed windup."
+    },
+    {
+     "clip": "EN_handler_broken",
+     "family": "handler",
+     "model": "cult_handler",
+     "state": "broken",
+     "seconds": 2.2,
+     "frames": 132,
+     "fps": 60,
+     "events": [
+      [
+       "broken_open",
+       0.2
+      ],
+      [
+       "broken_close",
+       2.2
+      ]
+     ],
+     "loop": false,
+     "note": "Broken posture: 2.2 s finisher window, weapon arm low."
+    },
+    {
+     "clip": "EN_handler_finisher",
+     "family": "handler",
+     "model": "cult_handler",
+     "state": "finisher",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "events": [
+      [
+       "impact",
+       0.18
+      ],
+      [
+       "collapsed",
+       0.5
+      ]
+     ],
+     "loop": false,
+     "note": "Receiving the player finisher: a jolt on impact, then down to the knees. No gore; the light-line flash is VFX."
+    }
+   ]
+  },
+  "adept": {
+   "file": "anim/cult_adept_anims.glb",
+   "rig": "foes/cult_adept.glb",
+   "tris": 656,
+   "bytes": 101756,
+   "materials": [
+    "toon_c24202e",
+    "toon_c2e2a3e",
+    "toon_cc7b07a",
+    "toon_cc98f69",
+    "toon_c2a2024",
+    "toon_c2a2420"
+   ],
+   "clips": [
+    {
+     "clip": "EN_adept_idle",
+     "family": "adept",
+     "model": "cult_adept",
+     "state": "idle",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "events": [],
+     "loop": true,
+     "note": "Breathing loop."
+    },
+    {
+     "clip": "EN_adept_windup",
+     "family": "adept",
+     "model": "cult_adept",
+     "state": "windup",
+     "seconds": 1.5,
+     "frames": 90,
+     "fps": 60,
+     "events": [
+      [
+       "glint_start",
+       0.5
+      ],
+      [
+       "tell_ordinary",
+       0
+      ],
+      [
+       "hit",
+       0.72
+      ],
+      [
+       "recover",
+       0.8
+      ]
+     ],
+     "loop": false,
+     "note": "Idle to the windup pose over 0.60 s, the swing through (0.20 s), recover (0.70 s). Glint on the weapon socket for the last 6 frames of the windup."
+    },
+    {
+     "clip": "EN_adept_perilous",
+     "family": "adept",
+     "model": "cult_adept",
+     "state": "perilous",
+     "seconds": 1.65,
+     "frames": 99,
+     "fps": 60,
+     "events": [
+      [
+       "glint_start",
+       0.65
+      ],
+      [
+       "tell_perilous",
+       0
+      ],
+      [
+       "hit",
+       0.87
+      ],
+      [
+       "recover",
+       0.95
+      ]
+     ],
+     "loop": false,
+     "note": "Idle to the perilous pose over 0.75 s, the swing through (0.20 s), recover (0.70 s). Glint on the weapon socket for the last 6 frames of the windup."
+    },
+    {
+     "clip": "EN_adept_strike",
+     "family": "adept",
+     "model": "cult_adept",
+     "state": "strike",
+     "seconds": 0.9,
+     "frames": 54,
+     "fps": 60,
+     "events": [
+      [
+       "hit",
+       0.12
+      ]
+     ],
+     "loop": false,
+     "note": "From a held windup straight into the swing; use after a delayed windup."
+    },
+    {
+     "clip": "EN_adept_broken",
+     "family": "adept",
+     "model": "cult_adept",
+     "state": "broken",
+     "seconds": 2.2,
+     "frames": 132,
+     "fps": 60,
+     "events": [
+      [
+       "broken_open",
+       0.2
+      ],
+      [
+       "broken_close",
+       2.2
+      ]
+     ],
+     "loop": false,
+     "note": "Broken posture: 2.2 s finisher window, weapon arm low."
+    },
+    {
+     "clip": "EN_adept_finisher",
+     "family": "adept",
+     "model": "cult_adept",
+     "state": "finisher",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "events": [
+      [
+       "impact",
+       0.18
+      ],
+      [
+       "collapsed",
+       0.5
+      ]
+     ],
+     "loop": false,
+     "note": "Receiving the player finisher: a jolt on impact, then down to the knees. No gore; the light-line flash is VFX."
+    }
+   ]
+  },
+  "thrall": {
+   "file": "anim/cult_thrall_anims.glb",
+   "rig": "foes/cult_thrall.glb",
+   "tris": 528,
+   "bytes": 93348,
+   "materials": [
+    "toon_thrall",
+    "toon_harness",
+    "toon_goo",
+    "toon_thrall_skin",
+    "toon_thrall_dk",
+    "toon_strings"
+   ],
+   "clips": [
+    {
+     "clip": "EN_thrall_idle",
+     "family": "thrall",
+     "model": "cult_thrall",
+     "state": "idle",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "events": [],
+     "loop": true,
+     "note": "Breathing loop. Puppets hang forward with the head lolled."
+    },
+    {
+     "clip": "EN_thrall_windup",
+     "family": "thrall",
+     "model": "cult_thrall",
+     "state": "windup",
+     "seconds": 1.33,
+     "frames": 80,
+     "fps": 60,
+     "events": [
+      [
+       "glint_start",
+       0.25
+      ],
+      [
+       "tell_ordinary",
+       0
+      ],
+      [
+       "hit",
+       0.458
+      ],
+      [
+       "recover",
+       0.53
+      ]
+     ],
+     "loop": false,
+     "note": "Idle to the windup pose over 0.35 s, the swing through (0.18 s), recover (0.80 s). Glint on the weapon socket for the last 6 frames of the windup."
+    },
+    {
+     "clip": "EN_thrall_perilous",
+     "family": "thrall",
+     "model": "cult_thrall",
+     "state": "perilous",
+     "seconds": 1.4175,
+     "frames": 85,
+     "fps": 60,
+     "events": [
+      [
+       "glint_start",
+       0.3375
+      ],
+      [
+       "tell_perilous",
+       0
+      ],
+      [
+       "hit",
+       0.5455
+      ],
+      [
+       "recover",
+       0.6175
+      ]
+     ],
+     "loop": false,
+     "note": "Idle to the perilous pose over 0.44 s, the swing through (0.18 s), recover (0.80 s). Glint on the weapon socket for the last 6 frames of the windup."
+    },
+    {
+     "clip": "EN_thrall_strike",
+     "family": "thrall",
+     "model": "cult_thrall",
+     "state": "strike",
+     "seconds": 0.98,
+     "frames": 59,
+     "fps": 60,
+     "events": [
+      [
+       "hit",
+       0.108
+      ]
+     ],
+     "loop": false,
+     "note": "From a held windup straight into the swing; use after a delayed windup."
+    },
+    {
+     "clip": "EN_thrall_broken",
+     "family": "thrall",
+     "model": "cult_thrall",
+     "state": "broken",
+     "seconds": 2.2,
+     "frames": 132,
+     "fps": 60,
+     "events": [
+      [
+       "broken_open",
+       0.2
+      ],
+      [
+       "broken_close",
+       2.2
+      ]
+     ],
+     "loop": false,
+     "note": "Broken posture: 2.2 s finisher window, weapon arm low. Puppets drop like cut strings."
+    },
+    {
+     "clip": "EN_thrall_finisher",
+     "family": "thrall",
+     "model": "cult_thrall",
+     "state": "finisher",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "events": [
+      [
+       "impact",
+       0.18
+      ],
+      [
+       "collapsed",
+       0.5
+      ]
+     ],
+     "loop": false,
+     "note": "Receiving the player finisher: a jolt on impact, then down to the knees. No gore; the light-line flash is VFX."
+    }
+   ]
+  },
+  "hunter": {
+   "file": "anim/cult_pack_hunter_anims.glb",
+   "rig": "foes/cult_pack_hunter.glb",
+   "tris": 696,
+   "bytes": 108208,
+   "materials": [
+    "toon_hunter",
+    "toon_hunter_dk",
+    "toon_goo",
+    "toon_spots",
+    "toon_harness",
+    "toon_frost_tag",
+    "toon_eye_dull",
+    "toon_strings"
+   ],
+   "clips": [
+    {
+     "clip": "EN_hunter_idle",
+     "family": "hunter",
+     "model": "cult_pack_hunter",
+     "state": "idle",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "events": [],
+     "loop": true,
+     "note": "Breathing loop. Puppets hang forward with the head lolled."
+    },
+    {
+     "clip": "EN_hunter_windup",
+     "family": "hunter",
+     "model": "cult_pack_hunter",
+     "state": "windup",
+     "seconds": 1.1,
+     "frames": 66,
+     "fps": 60,
+     "events": [
+      [
+       "glint_start",
+       0.25
+      ],
+      [
+       "tell_ordinary",
+       0
+      ],
+      [
+       "hit",
+       0.44
+      ],
+      [
+       "recover",
+       0.5
+      ]
+     ],
+     "loop": false,
+     "note": "Idle to the windup pose over 0.35 s, the swing through (0.15 s), recover (0.60 s). Glint on the weapon socket for the last 6 frames of the windup."
+    },
+    {
+     "clip": "EN_hunter_perilous",
+     "family": "hunter",
+     "model": "cult_pack_hunter",
+     "state": "perilous",
+     "seconds": 1.1875,
+     "frames": 71,
+     "fps": 60,
+     "events": [
+      [
+       "glint_start",
+       0.3375
+      ],
+      [
+       "tell_perilous",
+       0
+      ],
+      [
+       "hit",
+       0.5275
+      ],
+      [
+       "recover",
+       0.5875
+      ]
+     ],
+     "loop": false,
+     "note": "Idle to the perilous pose over 0.44 s, the swing through (0.15 s), recover (0.60 s). Glint on the weapon socket for the last 6 frames of the windup."
+    },
+    {
+     "clip": "EN_hunter_strike",
+     "family": "hunter",
+     "model": "cult_pack_hunter",
+     "state": "strike",
+     "seconds": 0.75,
+     "frames": 45,
+     "fps": 60,
+     "events": [
+      [
+       "hit",
+       0.09
+      ]
+     ],
+     "loop": false,
+     "note": "From a held windup straight into the swing; use after a delayed windup."
+    },
+    {
+     "clip": "EN_hunter_broken",
+     "family": "hunter",
+     "model": "cult_pack_hunter",
+     "state": "broken",
+     "seconds": 2.2,
+     "frames": 132,
+     "fps": 60,
+     "events": [
+      [
+       "broken_open",
+       0.2
+      ],
+      [
+       "broken_close",
+       2.2
+      ]
+     ],
+     "loop": false,
+     "note": "Broken posture: 2.2 s finisher window, weapon arm low. Puppets drop like cut strings."
+    },
+    {
+     "clip": "EN_hunter_finisher",
+     "family": "hunter",
+     "model": "cult_pack_hunter",
+     "state": "finisher",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "events": [
+      [
+       "impact",
+       0.18
+      ],
+      [
+       "collapsed",
+       0.5
+      ]
+     ],
+     "loop": false,
+     "note": "Receiving the player finisher: a jolt on impact, then down to the knees. No gore; the light-line flash is VFX."
+    }
+   ]
+  },
+  "warden": {
+   "file": "anim/cult_warden_anims.glb",
+   "rig": "foes/cult_warden.glb",
+   "tris": 792,
+   "bytes": 117632,
+   "materials": [
+    "toon_warden_fur",
+    "toon_plate_dk",
+    "toon_goo",
+    "toon_plate",
+    "toon_frost_tag",
+    "toon_eye_dull",
+    "toon_strings",
+    "toon_chain",
+    "toon_halberd_wood",
+    "toon_steel",
+    "toon_dark"
+   ],
+   "clips": [
+    {
+     "clip": "EN_warden_idle",
+     "family": "warden",
+     "model": "cult_warden",
+     "state": "idle",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "events": [],
+     "loop": true,
+     "note": "Breathing loop. Puppets hang forward with the head lolled."
+    },
+    {
+     "clip": "EN_warden_windup",
+     "family": "warden",
+     "model": "cult_warden",
+     "state": "windup",
+     "seconds": 1.58,
+     "frames": 95,
+     "fps": 60,
+     "events": [
+      [
+       "glint_start",
+       0.5
+      ],
+      [
+       "tell_ordinary",
+       0
+      ],
+      [
+       "hit",
+       0.708
+      ],
+      [
+       "recover",
+       0.78
+      ]
+     ],
+     "loop": false,
+     "note": "Idle to the windup pose over 0.60 s, the swing through (0.18 s), recover (0.80 s). Glint on the weapon socket for the last 6 frames of the windup."
+    },
+    {
+     "clip": "EN_warden_perilous",
+     "family": "warden",
+     "model": "cult_warden",
+     "state": "perilous",
+     "seconds": 1.73,
+     "frames": 104,
+     "fps": 60,
+     "events": [
+      [
+       "glint_start",
+       0.65
+      ],
+      [
+       "tell_perilous",
+       0
+      ],
+      [
+       "hit",
+       0.858
+      ],
+      [
+       "recover",
+       0.93
+      ]
+     ],
+     "loop": false,
+     "note": "Idle to the perilous pose over 0.75 s, the swing through (0.18 s), recover (0.80 s). Glint on the weapon socket for the last 6 frames of the windup."
+    },
+    {
+     "clip": "EN_warden_strike",
+     "family": "warden",
+     "model": "cult_warden",
+     "state": "strike",
+     "seconds": 0.98,
+     "frames": 59,
+     "fps": 60,
+     "events": [
+      [
+       "hit",
+       0.108
+      ]
+     ],
+     "loop": false,
+     "note": "From a held windup straight into the swing; use after a delayed windup."
+    },
+    {
+     "clip": "EN_warden_broken",
+     "family": "warden",
+     "model": "cult_warden",
+     "state": "broken",
+     "seconds": 2.2,
+     "frames": 132,
+     "fps": 60,
+     "events": [
+      [
+       "broken_open",
+       0.2
+      ],
+      [
+       "broken_close",
+       2.2
+      ]
+     ],
+     "loop": false,
+     "note": "Broken posture: 2.2 s finisher window, weapon arm low. Puppets drop like cut strings."
+    },
+    {
+     "clip": "EN_warden_finisher",
+     "family": "warden",
+     "model": "cult_warden",
+     "state": "finisher",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "events": [
+      [
+       "impact",
+       0.18
+      ],
+      [
+       "collapsed",
+       0.5
+      ]
+     ],
+     "loop": false,
+     "note": "Receiving the player finisher: a jolt on impact, then down to the knees. No gore; the light-line flash is VFX."
+    }
+   ]
+  },
+  "hulk": {
+   "file": "anim/cult_hulk_anims.glb",
+   "rig": "foes/cult_hulk.glb",
+   "tris": 796,
+   "bytes": 115612,
+   "materials": [
+    "toon_hulk",
+    "toon_hulk_dk",
+    "toon_frost_tag",
+    "toon_harness",
+    "toon_goo",
+    "toon_chain",
+    "toon_eye_dull",
+    "toon_horn",
+    "toon_strings"
+   ],
+   "clips": [
+    {
+     "clip": "EN_hulk_idle",
+     "family": "hulk",
+     "model": "cult_hulk",
+     "state": "idle",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "events": [],
+     "loop": true,
+     "note": "Breathing loop. Puppets hang forward with the head lolled."
+    },
+    {
+     "clip": "EN_hulk_windup",
+     "family": "hulk",
+     "model": "cult_hulk",
+     "state": "windup",
+     "seconds": 2.12,
+     "frames": 127,
+     "fps": 60,
+     "events": [
+      [
+       "glint_start",
+       0.8
+      ],
+      [
+       "tell_ordinary",
+       0
+      ],
+      [
+       "hit",
+       1.032
+      ],
+      [
+       "recover",
+       1.12
+      ]
+     ],
+     "loop": false,
+     "note": "Idle to the windup pose over 0.90 s, the swing through (0.22 s), recover (1.00 s). Glint on the weapon socket for the last 6 frames of the windup."
+    },
+    {
+     "clip": "EN_hulk_perilous",
+     "family": "hulk",
+     "model": "cult_hulk",
+     "state": "perilous",
+     "seconds": 2.345,
+     "frames": 141,
+     "fps": 60,
+     "events": [
+      [
+       "glint_start",
+       1.025
+      ],
+      [
+       "tell_perilous",
+       0
+      ],
+      [
+       "hit",
+       1.257
+      ],
+      [
+       "recover",
+       1.345
+      ]
+     ],
+     "loop": false,
+     "note": "Idle to the perilous pose over 1.12 s, the swing through (0.22 s), recover (1.00 s). Glint on the weapon socket for the last 6 frames of the windup."
+    },
+    {
+     "clip": "EN_hulk_strike",
+     "family": "hulk",
+     "model": "cult_hulk",
+     "state": "strike",
+     "seconds": 1.22,
+     "frames": 73,
+     "fps": 60,
+     "events": [
+      [
+       "hit",
+       0.132
+      ]
+     ],
+     "loop": false,
+     "note": "From a held windup straight into the swing; use after a delayed windup."
+    },
+    {
+     "clip": "EN_hulk_broken",
+     "family": "hulk",
+     "model": "cult_hulk",
+     "state": "broken",
+     "seconds": 2.2,
+     "frames": 132,
+     "fps": 60,
+     "events": [
+      [
+       "broken_open",
+       0.2
+      ],
+      [
+       "broken_close",
+       2.2
+      ]
+     ],
+     "loop": false,
+     "note": "Broken posture: 2.2 s finisher window, weapon arm low. Puppets drop like cut strings."
+    },
+    {
+     "clip": "EN_hulk_finisher",
+     "family": "hulk",
+     "model": "cult_hulk",
+     "state": "finisher",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "events": [
+      [
+       "impact",
+       0.18
+      ],
+      [
+       "collapsed",
+       0.5
+      ]
+     ],
+     "loop": false,
+     "note": "Receiving the player finisher: a jolt on impact, then down to the knees. No gore; the light-line flash is VFX."
+    }
+   ]
+  },
+  "skirler": {
+   "file": "anim/cult_skirler_anims.glb",
+   "rig": "foes/cult_skirler.glb",
+   "tris": 572,
+   "bytes": 98856,
+   "materials": [
+    "toon_skirler",
+    "toon_goo",
+    "toon_frost_tag",
+    "toon_beak",
+    "toon_eye_dull",
+    "toon_strings",
+    "toon_skirler_wing"
+   ],
+   "clips": [
+    {
+     "clip": "EN_skirler_idle",
+     "family": "skirler",
+     "model": "cult_skirler",
+     "state": "idle",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "events": [],
+     "loop": true,
+     "note": "Breathing loop. Puppets hang forward with the head lolled."
+    },
+    {
+     "clip": "EN_skirler_windup",
+     "family": "skirler",
+     "model": "cult_skirler",
+     "state": "windup",
+     "seconds": 1.2,
+     "frames": 72,
+     "fps": 60,
+     "events": [
+      [
+       "glint_start",
+       0.35
+      ],
+      [
+       "tell_ordinary",
+       0
+      ],
+      [
+       "hit",
+       0.54
+      ],
+      [
+       "recover",
+       0.6
+      ]
+     ],
+     "loop": false,
+     "note": "Idle to the windup pose over 0.45 s, the swing through (0.15 s), recover (0.60 s). Glint on the weapon socket for the last 6 frames of the windup."
+    },
+    {
+     "clip": "EN_skirler_perilous",
+     "family": "skirler",
+     "model": "cult_skirler",
+     "state": "perilous",
+     "seconds": 1.3125,
+     "frames": 79,
+     "fps": 60,
+     "events": [
+      [
+       "glint_start",
+       0.4625
+      ],
+      [
+       "tell_perilous",
+       0
+      ],
+      [
+       "hit",
+       0.6525
+      ],
+      [
+       "recover",
+       0.7125
+      ]
+     ],
+     "loop": false,
+     "note": "Idle to the perilous pose over 0.56 s, the swing through (0.15 s), recover (0.60 s). Glint on the weapon socket for the last 6 frames of the windup."
+    },
+    {
+     "clip": "EN_skirler_strike",
+     "family": "skirler",
+     "model": "cult_skirler",
+     "state": "strike",
+     "seconds": 0.75,
+     "frames": 45,
+     "fps": 60,
+     "events": [
+      [
+       "hit",
+       0.09
+      ]
+     ],
+     "loop": false,
+     "note": "From a held windup straight into the swing; use after a delayed windup."
+    },
+    {
+     "clip": "EN_skirler_broken",
+     "family": "skirler",
+     "model": "cult_skirler",
+     "state": "broken",
+     "seconds": 2.2,
+     "frames": 132,
+     "fps": 60,
+     "events": [
+      [
+       "broken_open",
+       0.2
+      ],
+      [
+       "broken_close",
+       2.2
+      ]
+     ],
+     "loop": false,
+     "note": "Broken posture: 2.2 s finisher window, weapon arm low. Puppets drop like cut strings."
+    },
+    {
+     "clip": "EN_skirler_finisher",
+     "family": "skirler",
+     "model": "cult_skirler",
+     "state": "finisher",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "events": [
+      [
+       "impact",
+       0.18
+      ],
+      [
+       "collapsed",
+       0.5
+      ]
+     ],
+     "loop": false,
+     "note": "Receiving the player finisher: a jolt on impact, then down to the knees. No gore; the light-line flash is VFX."
+    }
+   ]
+  },
+  "binder": {
+   "file": "anim/cult_binder_anims.glb",
+   "rig": "foes/cult_binder.glb",
+   "tris": 944,
+   "bytes": 126212,
+   "materials": [
+    "toon_binder",
+    "toon_goo",
+    "toon_cocoon",
+    "toon_harness",
+    "toon_frost_tag",
+    "toon_eye_dull",
+    "toon_strings",
+    "toon_coil",
+    "toon_coil_lt"
+   ],
+   "clips": [
+    {
+     "clip": "EN_binder_idle",
+     "family": "binder",
+     "model": "cult_binder",
+     "state": "idle",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "events": [],
+     "loop": true,
+     "note": "Breathing loop. Puppets hang forward with the head lolled."
+    },
+    {
+     "clip": "EN_binder_windup",
+     "family": "binder",
+     "model": "cult_binder",
+     "state": "windup",
+     "seconds": 1.45,
+     "frames": 87,
+     "fps": 60,
+     "events": [
+      [
+       "glint_start",
+       0.45
+      ],
+      [
+       "tell_ordinary",
+       0
+      ],
+      [
+       "hit",
+       0.67
+      ],
+      [
+       "recover",
+       0.75
+      ]
+     ],
+     "loop": false,
+     "note": "Idle to the windup pose over 0.55 s, the swing through (0.20 s), recover (0.70 s). Glint on the weapon socket for the last 6 frames of the windup."
+    },
+    {
+     "clip": "EN_binder_perilous",
+     "family": "binder",
+     "model": "cult_binder",
+     "state": "perilous",
+     "seconds": 1.5875,
+     "frames": 95,
+     "fps": 60,
+     "events": [
+      [
+       "glint_start",
+       0.5875
+      ],
+      [
+       "tell_perilous",
+       0
+      ],
+      [
+       "hit",
+       0.8075
+      ],
+      [
+       "recover",
+       0.8875
+      ]
+     ],
+     "loop": false,
+     "note": "Idle to the perilous pose over 0.69 s, the swing through (0.20 s), recover (0.70 s). Glint on the weapon socket for the last 6 frames of the windup."
+    },
+    {
+     "clip": "EN_binder_strike",
+     "family": "binder",
+     "model": "cult_binder",
+     "state": "strike",
+     "seconds": 0.9,
+     "frames": 54,
+     "fps": 60,
+     "events": [
+      [
+       "hit",
+       0.12
+      ]
+     ],
+     "loop": false,
+     "note": "From a held windup straight into the swing; use after a delayed windup."
+    },
+    {
+     "clip": "EN_binder_broken",
+     "family": "binder",
+     "model": "cult_binder",
+     "state": "broken",
+     "seconds": 2.2,
+     "frames": 132,
+     "fps": 60,
+     "events": [
+      [
+       "broken_open",
+       0.2
+      ],
+      [
+       "broken_close",
+       2.2
+      ]
+     ],
+     "loop": false,
+     "note": "Broken posture: 2.2 s finisher window, weapon arm low. Puppets drop like cut strings."
+    },
+    {
+     "clip": "EN_binder_finisher",
+     "family": "binder",
+     "model": "cult_binder",
+     "state": "finisher",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "events": [
+      [
+       "impact",
+       0.18
+      ],
+      [
+       "collapsed",
+       0.5
+      ]
+     ],
+     "loop": false,
+     "note": "Receiving the player finisher: a jolt on impact, then down to the knees. No gore; the light-line flash is VFX."
+    }
+   ]
+  }
+ },
+ "rules": "Clips are node animations on the proxy bone nodes (rotation per bone, translation on Hips and Root). Rest pose is identity, so a clip plays on any rig with the same node names; Hips height and Root travel are per rig, rebake for other heights. Root translation is root motion (dodge -1.0 m, lunge 2.2 m, cleave 0.2 m). Times in seconds; events list hit, tell and window times for the combat code."
+}
