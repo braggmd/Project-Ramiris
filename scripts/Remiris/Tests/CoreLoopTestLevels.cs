@@ -75,6 +75,14 @@ public partial class CoreLoopTest
             && fore.Position.IsEqualApprox(Blockout.Local(r1, foreAt));
         Check(foreOk, "Pyre entry has a warm fill behind the child, toward the camera",
             $"at={fore?.Position} want={foreAt} energy={fore?.LightEnergy} range={fore?.OmniRange} color={fore?.LightColor}", "levels");
+        var right = pyre.FindChild("PyreRightFill", true, false) as OmniLight3D;
+        var rightAt = new Vector3(r1.W * 0.5f - FestivalTuningLevels.PyreRightOffWall, 0.1f + FestivalTuningLevels.PyreRightAbove, 1.2f - FestivalTuningLevels.PyreRightCam);
+        bool rightOk = right != null && right.LightColor.IsEqualApprox(new Color(FestivalTuningLevels.PyreRightFillColor))
+            && Mathf.IsEqualApprox(right.LightEnergy, FestivalTuningLevels.PyreRightFillEnergy)
+            && Mathf.IsEqualApprox(right.OmniRange, FestivalTuningLevels.PyreRightFillRange)
+            && right.Position.IsEqualApprox(Blockout.Local(r1, rightAt));
+        Check(rightOk, "Pyre entry has a warm fill off the right wall",
+            $"at={right?.Position} want={rightAt} energy={right?.LightEnergy} range={right?.OmniRange}", "levels");
         Check(oven, "the Pyre oven mouth is a small iron glow with a rim",
             $"mouth={((mouth?.Mesh as BoxMesh)?.Size.ToString() ?? "none")} rim={((rim?.Mesh as BoxMesh)?.Size.ToString() ?? "none")}", "levels");
         var probe = new Node3D { Name = "PyreAmbientProbe" };
@@ -484,6 +492,19 @@ public partial class CoreLoopTest
             && night.GlowEnabled && Mathf.IsEqualApprox(night.GlowIntensity, FestivalTuningLevels.GlowIntensity)
             && Mathf.IsEqualApprox(night.GlowBloom, FestivalTuningLevels.GlowBloom);
         bool brassLines = c.FindChild("EastSpokeBrass0", true, false) != null && c.FindChild("PlazaBrassE", true, false) != null;
+        var spoke = c.FindChild("EastSpoke", true, false) as CsgBox3D;
+        var flag = spoke?.Material as ShaderMaterial;
+        bool stones = flag?.Shader != null && flag.GetShaderParameter("col_a").AsColor().IsEqualApprox(new Color(FestivalTuningLevels.FlagA))
+            && flag.GetShaderParameter("col_b").AsColor().IsEqualApprox(new Color(FestivalTuningLevels.FlagB))
+            && flag.GetShaderParameter("col_d").AsColor().IsEqualApprox(new Color(FestivalTuningLevels.FlagD))
+            && flag.GetShaderParameter("joint_col").AsColor().IsEqualApprox(new Color(FestivalTuningLevels.FlagJoint))
+            && Mathf.IsEqualApprox(flag.GetShaderParameter("stone_min").AsSingle(), FestivalTuningLevels.FlagStoneMin)
+            && Mathf.IsEqualApprox(flag.GetShaderParameter("stone_max").AsSingle(), FestivalTuningLevels.FlagStoneMax)
+            && Mathf.IsEqualApprox(flag.GetShaderParameter("pool_radius").AsSingle(), FestivalTuningLevels.FlagPoolRadius);
+        var curb = c.FindChild("EastCurbN", true, false) as CsgBox3D;
+        bool curbOk = curb?.Material is StandardMaterial3D curbMat && curbMat.AlbedoColor.IsEqualApprox(new Color(FestivalTuningLevels.FlagCurb));
+        Check(stones && curbOk, "festival street is flagstone: four stone colours, dark joints, a lamp pool, and a slate curb",
+            $"shader={flag?.Shader != null} curb={curb?.Name}", "levels");
         bool built = c != null && c.Beats.Count == 14 && lv.Data.Errors.Count == 0 && lv.Start.DistanceTo(c.StartFor("family")) < 0.01f
             && night != null && night.FogEnabled && night.TonemapMode == Godot.Environment.ToneMapper.Filmic && night.GlowEnabled
             && c.GetNodeOrNull<DirectionalLight3D>("DuskSun") != null;

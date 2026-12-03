@@ -178,6 +178,15 @@ public partial class Blockout : Node3D
                         OmniRange = Remiris.Tuning.LiveTuning.Get("pyre.fore_fill_range", FestivalTuningLevels.PyreForeFillRange),
                         Position = Local(r, new Vector3(0f, 0.1f + FestivalTuningLevels.PyreForeFillAbove, 1.2f - FestivalTuningLevels.PyreForeFillBehind)),
                     });
+                if (Data.Labyrinth == "pyre" && i == 0)
+                    AddChild(new OmniLight3D
+                    {
+                        Name = "PyreRightFill",
+                        LightColor = new Color(FestivalTuningLevels.PyreRightFillColor),
+                        LightEnergy = Remiris.Tuning.LiveTuning.Get("pyre.right_fill_energy", FestivalTuningLevels.PyreRightFillEnergy),
+                        OmniRange = Remiris.Tuning.LiveTuning.Get("pyre.right_fill_range", FestivalTuningLevels.PyreRightFillRange),
+                        Position = Local(r, new Vector3(r.W * 0.5f - FestivalTuningLevels.PyreRightOffWall, 0.1f + FestivalTuningLevels.PyreRightAbove, 1.2f - FestivalTuningLevels.PyreRightCam)),
+                    });
             }
         }
     }

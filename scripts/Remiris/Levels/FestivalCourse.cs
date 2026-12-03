@@ -128,8 +128,28 @@ public partial class FestivalCourse : Node3D
         if (emit > 0f) { m.EmissionEnabled = true; m.Emission = new Color(hex); m.EmissionEnergyMultiplier = emit; }
         return m;
     }
-    static readonly StandardMaterial3D Stone = M("#6A5847"), Street = M("#6A5847"), Wall = M("#4A4038"), Wood = M("#6B4E33"), Iron = M(FestivalTuningLevels.IronAlbedo), BrassPave = M(FestivalTuningLevels.BrassPaving),
-        Canvas = M("#8E3A2E"), Brass = M("#C9A24A", 0.4f), Npc = M("#C9B48A"), Friend = M("#5E9A6A"), Guard = M("#1F2B4A"),
+    static readonly StandardMaterial3D Stone = M("#6A5847"), Wall = M("#4A4038"), Wood = M("#6B4E33"), Iron = M(FestivalTuningLevels.IronAlbedo), BrassPave = M(FestivalTuningLevels.BrassPaving), Curb = M(FestivalTuningLevels.FlagCurb);
+    static readonly ShaderMaterial Street = Flagstone();
+    static ShaderMaterial Flagstone()
+    {
+        var m = new ShaderMaterial { Shader = GD.Load<Shader>("res://art/kit/shaders/flagstone.gdshader") };
+        float G(string key, float fallback) => Remiris.Tuning.LiveTuning.Get(key, fallback);
+        m.SetShaderParameter("col_a", new Color(FestivalTuningLevels.FlagA));
+        m.SetShaderParameter("col_b", new Color(FestivalTuningLevels.FlagB));
+        m.SetShaderParameter("col_c", new Color(FestivalTuningLevels.FlagC));
+        m.SetShaderParameter("col_d", new Color(FestivalTuningLevels.FlagD));
+        m.SetShaderParameter("joint_col", new Color(FestivalTuningLevels.FlagJoint));
+        m.SetShaderParameter("stone_min", G("festival.flag_stone_min", FestivalTuningLevels.FlagStoneMin));
+        m.SetShaderParameter("stone_max", G("festival.flag_stone_max", FestivalTuningLevels.FlagStoneMax));
+        m.SetShaderParameter("joint_min", G("festival.flag_joint_min", FestivalTuningLevels.FlagJointMin));
+        m.SetShaderParameter("joint_max", G("festival.flag_joint_max", FestivalTuningLevels.FlagJointMax));
+        m.SetShaderParameter("pool_radius", G("festival.flag_pool_radius", FestivalTuningLevels.FlagPoolRadius));
+        m.SetShaderParameter("pool_gain", G("festival.flag_pool_gain", FestivalTuningLevels.FlagPoolGain));
+        m.SetShaderParameter("rough_lo", G("festival.flag_rough_lo", FestivalTuningLevels.FlagRoughLo));
+        m.SetShaderParameter("rough_hi", G("festival.flag_rough_hi", FestivalTuningLevels.FlagRoughHi));
+        return m;
+    }
+    static readonly StandardMaterial3D Canvas = M("#8E3A2E"), Brass = M("#C9A24A", 0.4f), Npc = M("#C9B48A"), Friend = M("#5E9A6A"), Guard = M("#1F2B4A"),
         Mark = M("#F2C26B", 0.6f, 0.45f), Shadow = M("#1A1A22", 0f, 0.5f);
 
     public static FestivalCourse Make(Blockout b)
@@ -194,6 +214,7 @@ public partial class FestivalCourse : Node3D
         var l = new OmniLight3D { Name = name, LightColor = new Color(FestivalTuningLevels.LampColor), LightEnergy = LiveTuning.Get("festival.lamp_energy", FestivalTuningLevels.LampEnergy), OmniRange = LiveTuning.Get("festival.lamp_range", FestivalTuningLevels.LampLightRange) };
         parent.AddChild(l);
         l.Position = F(x, z, 3.3f);
+        _lampXz.Add(new Vector2(x, z));
         return l;
     }
     Node3D Bell(string id, string beat, float x, float z, float y)
@@ -242,6 +263,9 @@ public partial class FestivalCourse : Node3D
         pillar.Position = Vector3.Up * 7f;
         // streets: the east spoke (x 45..100, z -5..5), the cross street (x 96..134, z -34..-26), the spine (to the stair)
         Span(geo, "EastSpoke", 45f, 100f, -5f, 5f, -0.5f, 0f, Street);
+        float curb = FestivalTuningLevels.FlagCurbH;
+        Span(geo, "EastCurbN", 45f, 100f, 5f - curb * 0.5f, 5f + curb * 0.5f, 0f, curb, Curb, false);
+        Span(geo, "EastCurbS", 45f, 100f, -5f - curb * 0.5f, -5f + curb * 0.5f, 0f, curb, Curb, false);
         BrassSeam(geo, "EastSpokeBrass0", 45f, 100f, -2f);
         BrassSeam(geo, "EastSpokeBrass1", 45f, 100f, 2f);
         BrassSeam(geo, "PlazaBrassE", 3f, 22f, 0f);
@@ -279,6 +303,17 @@ public partial class FestivalCourse : Node3D
             var mark = Piece("beat_" + b.Data.Id, "beat", F(b.At.X, b.At.Y, 0.02f), b.Data.Id);
             mark.AddChild(new MeshInstance3D { Name = "Ring", Mesh = new TorusMesh { InnerRadius = b.Radius - 0.08f, OuterRadius = b.Radius }, MaterialOverride = Mark, Visible = Blockout.ShowLabels });
         }
+        PushLampPools();
+    }
+
+    readonly List<Vector2> _lampXz = new();
+    void PushLampPools()
+    {
+        int n = Mathf.Min(_lampXz.Count, 20);
+        var arr = new Vector2[20];
+        for (int i = 0; i < n; i++) arr[i] = _lampXz[i];
+        Street.SetShaderParameter("lamp_count", n);
+        Street.SetShaderParameter("lamps", arr);
     }
 
     void BuildFamily(Node geo)
@@ -693,6 +728,27 @@ public static class FestivalTuningLevels
     public const float PyreForeFillRange = 8f;   // PROTOTYPE [GUESS]. Metres. Stops short of the oven mouth.
     public const float PyreForeFillAbove = 1.8f; // PROTOTYPE [GUESS]. Metres above the entry step.
     public const float PyreForeFillBehind = 1.25f; // PROTOTYPE [GUESS]. Metres behind the child, toward the camera.
+    public const string PyreRightFillColor = "#FFB070"; // PROTOTYPE [GUESS].
+    public const float PyreRightFillEnergy = 0.42f; // PROTOTYPE [GUESS].
+    public const float PyreRightFillRange = 5.5f; // PROTOTYPE [GUESS]. Metres.
+    public const float PyreRightOffWall = 0.45f; // PROTOTYPE [GUESS]. Metres in from the right wall's inner face.
+    public const float PyreRightAbove = 1.55f; // PROTOTYPE [GUESS]. Metres above the entry step.
+    public const float PyreRightCam = 0.6f; // PROTOTYPE [GUESS]. Metres toward the camera from the child's hip.
+    public const string FlagA = "#6A5847"; // PROTOTYPE [GUESS].
+    public const string FlagB = "#5B4E41"; // PROTOTYPE [GUESS].
+    public const string FlagC = "#746054"; // PROTOTYPE [GUESS].
+    public const string FlagD = "#7A6B58"; // PROTOTYPE [GUESS].
+    public const string FlagJoint = "#3A2E22"; // PROTOTYPE [GUESS].
+    public const string FlagCurb = "#2B2D3A"; // PROTOTYPE [GUESS].
+    public const float FlagStoneMin = 0.45f; // PROTOTYPE [GUESS]. Metres.
+    public const float FlagStoneMax = 0.85f; // PROTOTYPE [GUESS]. Metres.
+    public const float FlagJointMin = 0.02f; // PROTOTYPE [GUESS]. Metres.
+    public const float FlagJointMax = 0.04f; // PROTOTYPE [GUESS]. Metres.
+    public const float FlagPoolRadius = 2.8f; // PROTOTYPE [GUESS]. Metres.
+    public const float FlagPoolGain = 1.16f; // PROTOTYPE [GUESS]. Albedo multiplier under a lamp.
+    public const float FlagRoughLo = 0.40f; // PROTOTYPE [GUESS].
+    public const float FlagRoughHi = 0.50f; // PROTOTYPE [GUESS].
+    public const float FlagCurbH = 0.08f; // PROTOTYPE [GUESS]. Metres. Height and width of the slate curb.
     public static void AttachNight(Node3D host, bool pyre = false)
     {
         if (host.GetNodeOrNull<WorldEnvironment>("WorldEnvironment") != null) return;
