@@ -64,7 +64,7 @@ public partial class CoreLoopTest
         var g = fest2.Course;
         g.PlayTalks = true;
         g.Step(g.W(236f, -75f, 2.2f), 0.2f, false);
-        bool cardUp = g.Talk != null && g.Talk.Running && (g.Talk.Session?.Line ?? "").Contains("bleeding") && !g.Done;
+        bool cardUp = g.Talk != null && g.Talk.Running && (g.Talk.Session?.Line ?? "").Contains("clean cloth") && !g.Done;
         g.Talk.Through();
         bool cardEndsRun = cardUp && g.Done && !g.Talk.Running;
         fest2.QueueFree();

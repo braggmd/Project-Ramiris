@@ -1,0 +1,298 @@
+using Godot;
+using Remiris.Core;
+
+namespace Remiris.Story;
+
+/// <summary>The campaign's talk and story text, objective line and prompt. Lines carry the [DRAFT - Claude] tag.
+///
+/// Dialogue look, Oriid direct 12/02/2026 (vault design/shared/UI_dialogue_and_menu_direction_oriid_2026-12-02.md):
+/// - Style C, the open-world talk: the speaker's name and line float above the speaker's head, the options sit beside the
+///   player. Used whenever <see cref="Anchor"/> is a speaker in view.
+/// - Style B, important scenes: lower third, no box, options in a side column on the right. Used for story cards, narration
+///   and any line whose speaker is not in view.
+/// No panel box in either: text with a soft outline and shadow so it reads as part of the world, not a computer window.
+/// D-pad up/down (or arrows, or W/S) picks an option, A / E / Enter takes it; 1-3 still pick directly.</summary>
+public partial class StoryUi : CanvasLayer
+{
+    public enum Look { LowerThird, Float }
+
+    public int Choice = -1;
+    public bool CardOpen => _panel.Visible;
+    public string CardTitle => _title.Text;
+    public string CardBody => _body.Text;
+    /// <summary>Set before Open: who is speaking (style C floats the line over this node's head). Cleared on Close.</summary>
+    public Node3D Anchor;
+    /// <summary>Set before Open: who answers (style C puts the options beside this node). Defaults to the player.</summary>
+    public Node3D Listener;
+    public Look Mode { get; private set; } = Look.LowerThird;
+    public int OptionCount => _buttons.GetChildCount();
+    public int Focused { get; private set; }
+    /// <summary>Set before Open. One path, so a later card can swap the Pyre icon by changing Campaign.PyreCardIcon.</summary>
+    public string CardIconPath = "";
+    public bool CardIconVisible => _cardIcon != null && _cardIcon.Visible;
+    TextureRect _cardIcon;
+    public string ObjectiveText { get => _objective.Text; set => _objective.Text = value; }
+    public bool ObjectiveLineVisible => _objective != null && _objective.Visible;
+    public bool PromptLineVisible => _prompt != null && _prompt.Visible;
+    public string Prompt { get => _prompt.Text; set => _prompt.Text = value; }
+    Control _panel;
+    VBoxContainer _col;
+    Label _title, _body, _tag, _objective, _prompt, _subtitle, _bossName, _hint;
+    ProgressBar _bossBar;
+    float _subT, _fadeT;
+    public string SubtitleText => _subtitle.Text;
+    public bool BossShown => _bossBar.Visible;
+    VBoxContainer _buttons;
+    Control _opts;
+
+    static readonly Color Name_ = new("#E8C77A"), Line_ = new(0.96f, 0.94f, 0.9f), OptIdle = new(0.86f, 0.84f, 0.8f), OptFocus = new("#FFD98A");
+    const float FloatWidth = 520f, LowerWidth = 940f, OptWidth = 380f;
+
+    public override void _Ready()
+    {
+        Layer = 41;
+        _panel = new Control { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
+        AddChild(_panel);
+        _col = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        _col.AddThemeConstantOverride("separation", 6);
+        _panel.AddChild(_col);
+        _cardIcon = new TextureRect
+        {
+            CustomMinimumSize = new Vector2(96, 96),
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            Visible = false,
+        };
+        _title = L(20, Name_, 5);
+        _body = L(22, Line_, 6);
+        _body.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _tag = L(12, new Color(0.75f, 0.58f, 0.3f, 0.8f), 3);
+        _tag.Text = StoryDraft.Tag;
+        _col.AddChild(_cardIcon); _col.AddChild(_title); _col.AddChild(_body); _col.AddChild(_tag);
+
+        _opts = new Control { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
+        AddChild(_opts);
+        var ocol = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        ocol.AddThemeConstantOverride("separation", 2);
+        _opts.AddChild(ocol);
+        _buttons = new VBoxContainer();
+        _buttons.AddThemeConstantOverride("separation", 2);
+        ocol.AddChild(_buttons);
+        _hint = L(12, new Color(0.85f, 0.82f, 0.75f, 0.7f), 3);
+        _hint.Text = "D-pad / W S to choose   A / E to answer";
+        ocol.AddChild(_hint);
+
+        _objective = L(18, new Color(1f, 0.9f, 0.65f), 4);
+        _objective.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterTop);
+        _objective.OffsetLeft = -420; _objective.OffsetRight = 420; _objective.OffsetTop = 52; _objective.OffsetBottom = 82;
+        _objective.HorizontalAlignment = HorizontalAlignment.Center;
+        AddChild(_objective);
+        _prompt = L(20, new Color(1f, 0.95f, 0.85f), 4);
+        _prompt.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterBottom);
+        _prompt.OffsetTop = -170; _prompt.OffsetBottom = -140; _prompt.OffsetLeft = -400; _prompt.OffsetRight = 400;
+        _prompt.HorizontalAlignment = HorizontalAlignment.Center;
+        AddChild(_prompt);
+        _subtitle = L(22, new Color(1f, 1f, 0.95f), 5);
+        _subtitle.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterBottom);
+        _subtitle.OffsetTop = -230; _subtitle.OffsetBottom = -196; _subtitle.OffsetLeft = -520; _subtitle.OffsetRight = 520;
+        _subtitle.HorizontalAlignment = HorizontalAlignment.Center;
+        _subtitle.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        AddChild(_subtitle);
+        _bossName = L(18, new Color(1f, 0.8f, 0.65f), 4);
+        _bossName.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterTop);
+        _bossName.OffsetLeft = -300; _bossName.OffsetRight = 300; _bossName.OffsetTop = 86; _bossName.OffsetBottom = 110;
+        _bossName.HorizontalAlignment = HorizontalAlignment.Center;
+        AddChild(_bossName);
+        _bossBar = new ProgressBar { MinValue = 0, MaxValue = 1, Step = 0.001, ShowPercentage = false, Visible = false };
+        var fill = new StyleBoxFlat { BgColor = new Color("#C0392B") };
+        var bg = new StyleBoxFlat { BgColor = new Color(0, 0, 0, 0.6f), BorderColor = new Color("#C9A44A") };
+        bg.SetBorderWidthAll(1);
+        _bossBar.AddThemeStyleboxOverride("fill", fill);
+        _bossBar.AddThemeStyleboxOverride("background", bg);
+        _bossBar.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterTop);
+        _bossBar.OffsetLeft = -300; _bossBar.OffsetRight = 300; _bossBar.OffsetTop = 112; _bossBar.OffsetBottom = 126;
+        AddChild(_bossBar);
+    }
+
+    public void Boss(string name, float frac, int phase)
+    {
+        bool on = name != "";
+        _bossBar.Visible = on; _bossName.Visible = on;
+        if (!on) return;
+        _bossName.Text = phase == 0 ? name : $"{name}  ·  phase {phase + 1}";
+        _bossBar.Value = frac;
+    }
+
+    public void Subtitle(string line) { _subtitle.Text = line; _subT = Remiris.Shared.Constants.SubtitleSeconds; }
+
+    static Label L(int size, Color c, int outline)
+    {
+        var l = new Label { MouseFilter = Control.MouseFilterEnum.Ignore };
+        l.AddThemeFontSizeOverride("font_size", size);
+        l.AddThemeColorOverride("font_color", c);
+        l.AddThemeColorOverride("font_outline_color", new Color(0.05f, 0.04f, 0.06f, 0.85f));
+        l.AddThemeConstantOverride("outline_size", outline);
+        l.AddThemeColorOverride("font_shadow_color", new Color(0f, 0f, 0f, 0.55f));
+        l.AddThemeConstantOverride("shadow_offset_x", 1);
+        l.AddThemeConstantOverride("shadow_offset_y", 2);
+        return l;
+    }
+
+    static Button OptionButton(string text)
+    {
+        var b = new Button { Text = text, Alignment = HorizontalAlignment.Left, Flat = true, FocusMode = Control.FocusModeEnum.All };
+        b.AddThemeFontSizeOverride("font_size", 19);
+        foreach (var st in new[] { "normal", "hover", "pressed", "focus", "disabled", "hover_pressed" }) b.AddThemeStyleboxOverride(st, new StyleBoxEmpty());
+        b.AddThemeColorOverride("font_color", OptIdle);
+        b.AddThemeColorOverride("font_hover_color", OptFocus);
+        b.AddThemeColorOverride("font_focus_color", OptFocus);
+        b.AddThemeColorOverride("font_pressed_color", OptFocus);
+        b.AddThemeColorOverride("font_outline_color", new Color(0.05f, 0.04f, 0.06f, 0.85f));
+        b.AddThemeConstantOverride("outline_size", 5);
+        return b;
+    }
+
+    public void Open(string title, string body, string[] options)
+    {
+        Choice = -1;
+        // the line shows the draft tag on its own row, and the body is plain text: drop a tag passed in with colour codes
+        body = body.Replace("[color=#b08a3a]" + StoryDraft.Tag + "[/color]", "").TrimEnd();
+        _title.Text = title; _body.Text = body;
+        _title.Visible = title.Length > 0;
+        _cardIcon.Visible = false; _cardIcon.Texture = null;
+        if (CardIconPath.Length > 0 && ResourceLoader.Exists(CardIconPath))
+        {
+            _cardIcon.Texture = Remiris.UI.UiKit.Tex(CardIconPath);
+            _cardIcon.Visible = _cardIcon.Texture != null;
+        }
+        foreach (var c in _buttons.GetChildren()) { _buttons.RemoveChild(c); c.QueueFree(); }
+        // a lone "go on" is not a choice: it shows as a small cue under the line, not as an option list
+        bool choice = options.Length > 1;
+        for (int i = 0; i < options.Length; i++)
+        {
+            int idx = i;
+            var b = OptionButton(choice ? options[i] : "▸ " + options[i]);
+            b.Pressed += () => Choice = idx;
+            b.FocusEntered += () => { Focused = idx; Mark(); };
+            _buttons.AddChild(b);
+        }
+        Focused = 0; Mark();
+        if (_buttons.GetChildCount() > 0) Callable.From(() => { if (_buttons.GetChildCount() > 0 && _buttons.GetChild(0) is Button b0 && IsInstanceValid(b0)) b0.GrabFocus(); }).CallDeferred();
+        _hint.Visible = choice;
+        Mode = AnchorInView(out _) ? Look.Float : Look.LowerThird;
+        Layout();
+        _fadeT = 0f;
+        _panel.Modulate = new Color(1, 1, 1, 0); _opts.Modulate = new Color(1, 1, 1, 0);
+        _panel.Visible = true; _opts.Visible = true;
+    }
+
+    public void Close() { _panel.Visible = false; _opts.Visible = false; Anchor = null; }
+
+    void Mark()
+    {
+        for (int i = 0; i < _buttons.GetChildCount(); i++)
+            if (_buttons.GetChild(i) is Button b)
+            {
+                string t = b.Text.TrimStart('›', ' ');
+                b.Text = _buttons.GetChildCount() > 1 ? (i == Focused ? "› " : "  ") + t : t;
+            }
+    }
+
+    Camera3D Cam => GetViewport()?.GetCamera3D();
+    Vector2 Screen => GetViewport()?.GetVisibleRect().Size ?? new Vector2(1280, 720);
+
+    bool AnchorInView(out Vector2 at)
+    {
+        at = Vector2.Zero;
+        var cam = Cam;
+        if (Anchor == null || !IsInstanceValid(Anchor) || !Anchor.IsInsideTree() || cam == null) return false;
+        var head = Anchor.GlobalPosition + Vector3.Up * Remiris.Shared.Constants.TalkFloatHeight;
+        if (cam.IsPositionBehind(head) || head.DistanceTo(cam.GlobalPosition) > Remiris.Shared.Constants.TalkFloatRange) return false;
+        at = cam.UnprojectPosition(head);
+        var sz = Screen;
+        return at.X > -40 && at.X < sz.X + 40 && at.Y > -40 && at.Y < sz.Y + 40;
+    }
+
+    Vector2 ListenerAt()
+    {
+        var cam = Cam;
+        var who = Listener != null && IsInstanceValid(Listener) && Listener.IsInsideTree() ? Listener : GetTree()?.GetFirstNodeInGroup("player") as Node3D;
+        var sz = Screen;
+        if (cam == null || who == null || cam.IsPositionBehind(who.GlobalPosition)) return new Vector2(sz.X * 0.62f, sz.Y * 0.62f);
+        return cam.UnprojectPosition(who.GlobalPosition + Vector3.Up * 1.1f);
+    }
+
+    void Layout()
+    {
+        var sz = Screen;
+        if (Mode == Look.Float && AnchorInView(out var head))
+        {
+            _body.CustomMinimumSize = new Vector2(FloatWidth, 0);
+            _body.HorizontalAlignment = HorizontalAlignment.Center; _title.HorizontalAlignment = HorizontalAlignment.Center; _tag.HorizontalAlignment = HorizontalAlignment.Center;
+            var size = _col.GetCombinedMinimumSize();
+            var pos = head - new Vector2(size.X / 2f, size.Y + 10f);
+            _panel.Position = Clamp(pos, size, sz);
+            var o = ListenerAt() + new Vector2(70f, -20f);
+            var osz = _buttons.GetParent<Control>().GetCombinedMinimumSize();
+            if (o.X + osz.X > sz.X - 24f) o.X = ListenerAt().X - 70f - osz.X;   // no room on the right: the other side
+            _opts.Position = Clamp(o, osz, sz);
+        }
+        else
+        {
+            Mode = Look.LowerThird;
+            _body.CustomMinimumSize = new Vector2(LowerWidth, 0);
+            _body.HorizontalAlignment = HorizontalAlignment.Left; _title.HorizontalAlignment = HorizontalAlignment.Left; _tag.HorizontalAlignment = HorizontalAlignment.Left;
+            var size = _col.GetCombinedMinimumSize();
+            _panel.Position = new Vector2(Mathf.Max(32f, sz.X * 0.08f), sz.Y - size.Y - sz.Y * 0.09f);
+            var osz = _buttons.GetParent<Control>().GetCombinedMinimumSize();
+            _opts.Position = new Vector2(sz.X - Mathf.Max(OptWidth, osz.X) - sz.X * 0.05f, sz.Y - osz.Y - sz.Y * 0.09f);
+        }
+    }
+
+    static Vector2 Clamp(Vector2 p, Vector2 size, Vector2 sz) =>
+        new(Mathf.Clamp(p.X, 16f, Mathf.Max(16f, sz.X - size.X - 16f)), Mathf.Clamp(p.Y, 16f, Mathf.Max(16f, sz.Y - size.Y - 16f)));
+
+    public override void _Process(double delta)
+    {
+        if (_subT > 0f) { _subT -= (float)delta; if (_subT <= 0f) _subtitle.Text = ""; }
+        if (!_panel.Visible) return;
+        if (_fadeT < 1f)
+        {
+            _fadeT = Mathf.Min(1f, _fadeT + (float)delta / Remiris.Shared.Constants.TalkFadeSeconds);
+            var a = new Color(1, 1, 1, _fadeT);
+            _panel.Modulate = a; _opts.Modulate = a;
+        }
+        if (Mode == Look.Float) Layout();   // the line follows the speaker while the camera moves
+    }
+
+    public override void _Input(InputEvent e)
+    {
+        if (!_panel.Visible) return;
+        int n = _buttons.GetChildCount();
+        if (n == 0) return;
+        if (e is InputEventKey { Pressed: true, Echo: false } k)
+        {
+            int idx = k.PhysicalKeycode switch { Key.Key1 => 0, Key.Key2 => 1, Key.Key3 => 2, Key.Key4 => 3, Key.E or Key.Enter or Key.KpEnter or Key.Space => -2, Key.W or Key.Up => -3, Key.S or Key.Down => -4, _ => -1 };
+            if (idx == -2) idx = Focused;
+            if (idx == -3 || idx == -4) { Move(idx == -3 ? -1 : 1); GetViewport().SetInputAsHandled(); return; }
+            if (idx >= 0 && idx < n) { Choice = idx; GetViewport().SetInputAsHandled(); }
+            return;
+        }
+        if (e is InputEventJoypadButton { Pressed: true } j)
+        {
+            if (j.ButtonIndex == JoyButton.DpadUp) { Move(-1); GetViewport().SetInputAsHandled(); }
+            else if (j.ButtonIndex == JoyButton.DpadDown) { Move(1); GetViewport().SetInputAsHandled(); }
+            else if (j.ButtonIndex == JoyButton.A) { Choice = Focused; GetViewport().SetInputAsHandled(); }
+        }
+    }
+
+    /// <summary>Move the highlighted option up (-1) or down (+1). Tests call it.</summary>
+    public void Move(int step)
+    {
+        int n = _buttons.GetChildCount();
+        if (n == 0) return;
+        Focused = ((Focused + step) % n + n) % n;
+        if (_buttons.GetChild(Focused) is Button b) b.GrabFocus();
+        Mark();
+    }
+}

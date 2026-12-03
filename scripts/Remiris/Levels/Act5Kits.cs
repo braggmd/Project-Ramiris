@@ -25,6 +25,8 @@ public sealed class TalkCard
     Func<string, bool> _skip = _ => false;
 
     public TalkCard(Func<StoryUi> ui) => _ui = ui;
+    /// <summary>Optional: the body in the scene for a speaker's name, so the line floats over them (style C).</summary>
+    public Func<string, Node3D> AnchorFor;
 
     PlayerController _who;
     bool _hadLock, _holding, _exitHooked;
@@ -73,6 +75,7 @@ public sealed class TalkCard
         string who = _as != "" && Session.Who == _first ? _as : Session.Who;
         Shown.Add(who);
         var opts = Session.Options;
+        _ui().Anchor = who == "Narration" ? null : AnchorFor?.Invoke(who);
         _ui().Open(who, (who == "Narration" ? "" : "\"") + Session.Line + (who == "Narration" ? "" : "\"") + (Session.Data.Draft ? "\n\n[color=#b08a3a]" + StoryDraft.Tag + "[/color]" : ""),
             opts.Count == 0 ? new[] { "Go on" } : opts.Select(o => o.Text).ToArray());
     }

@@ -826,6 +826,10 @@ public static class Constants
     public const float BossPhaseAt2 = 0.33f;            // PROTOTYPE [GUESS]. Boss health fraction for phase 3.
     public const float BossPhaseSpeed = 1.25f;          // PROTOTYPE [GUESS]. Boss speed multiplier per phase.
     public const float SubtitleSeconds = 4.5f;          // PROTOTYPE [GUESS]. How long a world line or boss bark stays up.
+    public const float TalkFloatHeight = 2.25f;         // PROTOTYPE [GUESS]. Style C: metres above a speaker's feet where the line floats.
+    public const float TalkFloatRange = 18f;            // PROTOTYPE [GUESS]. Style C: a speaker further than this talks in style B.
+    public const float TalkFadeSeconds = 0.18f;         // PROTOTYPE [GUESS]. A talk line fades in over this.
+    public const float TalkReach = 2.6f;                // PROTOTYPE [GUESS]. R1 / E starts a talk within this.
     // Campaign upgrades [DRAFT - Claude] (one pick per King's Trial crown and per 3 Field Grammar fragments; rank 3 max)
     public const float UpgradeHealth = 25f;             // PROTOTYPE [GUESS]. Max health per Steady Heart rank.
     public const float UpgradeStamina = 25f;            // PROTOTYPE [GUESS]. Max stamina per Long Breath rank.

@@ -70,6 +70,7 @@ public partial class FestivalCourse
     {
         PlayTalks = !(Campaign.Instance != null && IsInstanceValid(Campaign.Instance));
         Talk = new TalkCard(TalkUi);
+        Talk.AnchorFor = who => Pieces.TryGetValue(who.ToLowerInvariant().Replace(' ', '_'), out var n) && IsInstanceValid(n) && n.Visible ? n : null;
         Talk.Ended += OnCardEnded;
         // people the events need: the bell game's stall keeper, the Guard at the east spoke mouth, the Dais stone
         Person("bell_keeper", "bell_game", 6f, -13.6f, Npc);

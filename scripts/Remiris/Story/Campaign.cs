@@ -674,8 +674,8 @@ public partial class Campaign : Node3D
                     var talker = RingFolk.Instance?.NearestTalker(_kid.GlobalPosition, 2.2f);
                     if (talker != null)
                     {
-                        Ui.Prompt = $"[E] Talk to {talker.Name}";
-                        if (Input.IsActionJustPressed(InputActions.Use) || DebugTalkTo == talker.Name) { DebugTalkTo = ""; Ui.Prompt = ""; await FolkTalk(g, talker.Name); }
+                        Ui.Prompt = $"{Remiris.UI.TalkInput.Glyph} Talk to {talker.Name}";
+                        if (Remiris.UI.TalkInput.JustPressed(_kid) || DebugTalkTo == talker.Name) { DebugTalkTo = ""; Ui.Prompt = ""; await FolkTalk(g, talker.Name); }
                     }
                 }
                 if (StreetDirector.Instance != null && IsInstanceValid(StreetDirector.Instance) && StreetDirector.Instance.TakeTalk())
@@ -1061,6 +1061,7 @@ public partial class Campaign : Node3D
         {
             var opts = s.Options;
             bool told = s.Who.Length == 0 || s.Who == "Narration";   // narration is not speech: no quote marks; the card shows the draft tag itself
+            Ui.Anchor = told ? null : SpeakerBody(s.Who);   // style C over the speaker, else style B (lower third)
             Ui.Open(told ? "" : s.Who, told ? s.Line : "\"" + s.Line + "\"", opts.Count == 0 ? new[] { "Continue" } : opts.Select(o => o.Text).ToArray());
             Lock(true);
             while (Alive(g) && Ui.Choice < 0)
@@ -1076,6 +1077,14 @@ public partial class Campaign : Node3D
         Talking = false; StreetDirector.Note("talk");
         Lock(false);
         ConversationsHeld++; LastConversationPath = string.Join(">", s.Path);
+    }
+
+    /// <summary>The body in the scene that stands for <paramref name="who"/> (a campaign speaker or a Ring person), or null.</summary>
+    Node3D SpeakerBody(string who)
+    {
+        foreach (var n in Speakers)
+            if (IsInstanceValid(n) && n.HasMeta("who") && (string)n.GetMeta("who") == who) return n;
+        return RingFolk.Instance != null && IsInstanceValid(RingFolk.Instance) ? RingFolk.Instance.BodyOf(who) : null;
     }
 
     async Task<int> Card(int g, string key, params string[] options) => await CardText(g, key, "", options);
@@ -1389,6 +1398,7 @@ public partial class Campaign : Node3D
     {
         if (!Alive(g)) return;
         var npc = new Node3D { Name = "Speaker" };
+        npc.SetMeta("who", who);
         AddChild(npc);
         if (Flat(at - _kid.GlobalPosition) > 12f)
         {   // a speaker far off is easy to miss: they come to you instead
@@ -1417,13 +1427,14 @@ public partial class Campaign : Node3D
         {
             if (_skip) { _skip = false; break; }
             bool near = Flat(npc.GlobalPosition - _kid.GlobalPosition) < 2.6f;
-            Ui.Prompt = near ? $"[E] Talk to {who}" : "";
-            if (near && Input.IsActionJustPressed(InputActions.Use)) break;
+            Ui.Prompt = near ? $"{Remiris.UI.TalkInput.Glyph} Talk to {who}" : "";
+            if (near && Remiris.UI.TalkInput.JustPressed(_kid)) break;
             await Frame();
         }
         Ui.Prompt = "";
         if (IsInstanceValid(bang)) bang.QueueFree();
         Objective = "";
+        Ui.Anchor = IsInstanceValid(npc) ? npc : null;   // style C: the line floats over the speaker
         await Card(g, cardKey);
     }
 
@@ -1735,152 +1746,5 @@ public partial class Campaign : Node3D
         if (_kid == null || !IsInstanceValid(_kid)) return;
         Remiris.Systems.SaveV2.BeforeWrite();   // systems thread: save format v2 stamps the version and registry
         if (SaveSystem.SaveCampaign(Chapter, _kid)) Remiris.UI.Toasts.Show(Remiris.UI.Toasts.Kind.Saving);
-    }
-}
-
-/// <summary>The campaign's card, objective line and prompt. Cards carry the [DRAFT - Claude] tag.</summary>
-public partial class StoryUi : CanvasLayer
-{
-    public int Choice = -1;
-    public bool CardOpen => _panel.Visible;
-    public string CardTitle => _title.Text;
-    public string CardBody => _body.Text;
-    /// <summary>Set before Open. One path, so a later card can swap the Pyre icon by changing Campaign.PyreCardIcon.</summary>
-    public string CardIconPath = "";
-    public bool CardIconVisible => _cardIcon != null && _cardIcon.Visible;
-    TextureRect _cardIcon;
-    public string ObjectiveText { get => _objective.Text; set => _objective.Text = value; }
-    public bool ObjectiveLineVisible => _objective != null && _objective.Visible;
-    public bool PromptLineVisible => _prompt != null && _prompt.Visible;
-    public string Prompt { get => _prompt.Text; set => _prompt.Text = value; }
-    PanelContainer _panel;
-    Label _title, _body, _objective, _prompt, _subtitle, _bossName;
-    ProgressBar _bossBar;
-    float _subT;
-    public string SubtitleText => _subtitle.Text;
-    public bool BossShown => _bossBar.Visible;
-    VBoxContainer _buttons;
-
-    public override void _Ready()
-    {
-        Layer = 41;
-        _panel = new PanelContainer { Visible = false };
-        var box = new StyleBoxFlat { BgColor = new Color(0.06f, 0.06f, 0.08f, 0.95f), BorderColor = new Color("#C9A44A") };
-        box.SetBorderWidthAll(2); box.SetContentMarginAll(22); box.SetCornerRadiusAll(6);
-        _panel.AddThemeStyleboxOverride("panel", box);
-        _panel.SetAnchorsPreset(Control.LayoutPreset.Center);
-        _panel.OffsetLeft = -360; _panel.OffsetRight = 360; _panel.OffsetTop = -190; _panel.OffsetBottom = 190;
-        AddChild(_panel);
-        var col = new VBoxContainer();
-        col.AddThemeConstantOverride("separation", 12);
-        _panel.AddChild(col);
-        _title = L(28, new Color(1f, 0.92f, 0.75f));
-        _body = L(19, new Color(0.9f, 0.9f, 0.87f));
-        _body.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _body.CustomMinimumSize = new Vector2(660, 0);
-        var tag = L(13, new Color(0.75f, 0.58f, 0.3f));
-        tag.Text = StoryDraft.Tag;
-        _buttons = new VBoxContainer();
-        _buttons.AddThemeConstantOverride("separation", 6);
-        _cardIcon = new TextureRect
-        {
-            CustomMinimumSize = new Vector2(128, 128),
-            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-            Visible = false,
-        };
-        col.AddChild(_cardIcon);
-        col.AddChild(_title); col.AddChild(_body); col.AddChild(tag); col.AddChild(_buttons);
-        _objective = L(18, new Color(1f, 0.9f, 0.65f));
-        _objective.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterTop);
-        _objective.OffsetLeft = -420; _objective.OffsetRight = 420; _objective.OffsetTop = 52; _objective.OffsetBottom = 82;
-        _objective.HorizontalAlignment = HorizontalAlignment.Center;
-        AddChild(_objective);
-        _prompt = L(20, new Color(1f, 0.95f, 0.85f));
-        _prompt.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterBottom);
-        _prompt.OffsetTop = -170; _prompt.OffsetBottom = -140; _prompt.OffsetLeft = -400; _prompt.OffsetRight = 400;
-        _prompt.HorizontalAlignment = HorizontalAlignment.Center;
-        AddChild(_prompt);
-        _subtitle = L(22, new Color(1f, 1f, 0.95f));
-        _subtitle.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterBottom);
-        _subtitle.OffsetTop = -230; _subtitle.OffsetBottom = -196; _subtitle.OffsetLeft = -520; _subtitle.OffsetRight = 520;
-        _subtitle.HorizontalAlignment = HorizontalAlignment.Center;
-        _subtitle.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        AddChild(_subtitle);
-        _bossName = L(18, new Color(1f, 0.8f, 0.65f));
-        _bossName.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterTop);
-        _bossName.OffsetLeft = -300; _bossName.OffsetRight = 300; _bossName.OffsetTop = 86; _bossName.OffsetBottom = 110;
-        _bossName.HorizontalAlignment = HorizontalAlignment.Center;
-        AddChild(_bossName);
-        _bossBar = new ProgressBar { MinValue = 0, MaxValue = 1, Step = 0.001, ShowPercentage = false, Visible = false };
-        var fill = new StyleBoxFlat { BgColor = new Color("#C0392B") };
-        var bg = new StyleBoxFlat { BgColor = new Color(0, 0, 0, 0.6f), BorderColor = new Color("#C9A44A") };
-        bg.SetBorderWidthAll(1);
-        _bossBar.AddThemeStyleboxOverride("fill", fill);
-        _bossBar.AddThemeStyleboxOverride("background", bg);
-        _bossBar.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterTop);
-        _bossBar.OffsetLeft = -300; _bossBar.OffsetRight = 300; _bossBar.OffsetTop = 112; _bossBar.OffsetBottom = 126;
-        AddChild(_bossBar);
-    }
-
-    public void Boss(string name, float frac, int phase)
-    {
-        bool on = name != "";
-        _bossBar.Visible = on; _bossName.Visible = on;
-        if (!on) return;
-        _bossName.Text = phase == 0 ? name : $"{name}  ·  phase {phase + 1}";
-        _bossBar.Value = frac;
-    }
-
-    public void Subtitle(string line) { _subtitle.Text = line; _subT = Remiris.Shared.Constants.SubtitleSeconds; }
-
-    public override void _Process(double delta)
-    {
-        if (_subT > 0f) { _subT -= (float)delta; if (_subT <= 0f) _subtitle.Text = ""; }
-    }
-
-    static Label L(int size, Color c)
-    {
-        var l = new Label();
-        l.AddThemeFontSizeOverride("font_size", size);
-        l.AddThemeColorOverride("font_color", c);
-        l.AddThemeColorOverride("font_outline_color", Colors.Black);
-        l.AddThemeConstantOverride("outline_size", 4);
-        return l;
-    }
-
-    public void Open(string title, string body, string[] options)
-    {
-        Choice = -1;
-        // the card shows the draft tag on its own line, and the body is plain text: drop a tag passed in with colour codes
-        body = body.Replace("[color=#b08a3a]" + StoryDraft.Tag + "[/color]", "").TrimEnd();
-        _title.Text = title; _body.Text = body;
-        _cardIcon.Visible = false; _cardIcon.Texture = null;
-        if (CardIconPath.Length > 0 && ResourceLoader.Exists(CardIconPath))
-        {
-            _cardIcon.Texture = Remiris.UI.UiKit.Tex(CardIconPath);
-            _cardIcon.Visible = _cardIcon.Texture != null;
-        }
-        foreach (var c in _buttons.GetChildren()) c.QueueFree();
-        for (int i = 0; i < options.Length; i++)
-        {
-            int idx = i;
-            var b = new Button { Text = $"{i + 1}. {options[i]}", Alignment = HorizontalAlignment.Left };
-            b.AddThemeFontSizeOverride("font_size", 19);
-            b.Pressed += () => Choice = idx;
-            _buttons.AddChild(b);
-            if (i == 0) Callable.From(() => { if (IsInstanceValid(b)) b.GrabFocus(); }).CallDeferred();
-        }
-        _panel.Visible = true;
-    }
-
-    public void Close() { _panel.Visible = false; }
-
-    public override void _Input(InputEvent e)
-    {
-        if (!_panel.Visible || e is not InputEventKey { Pressed: true, Echo: false } k) return;
-        int idx = k.PhysicalKeycode switch { Key.Key1 => 0, Key.Key2 => 1, Key.Key3 => 2, Key.E => -2, _ => -1 };
-        if (idx == -2) idx = 0;
-        if (idx >= 0 && idx < _buttons.GetChildCount()) { Choice = idx; GetViewport().SetInputAsHandled(); }
     }
 }

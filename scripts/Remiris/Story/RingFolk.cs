@@ -42,6 +42,13 @@ public partial class RingFolk : Node3D
         return best;
     }
 
+    /// <summary>The body standing in for a named person (the talk line floats over it), or null.</summary>
+    public Node3D BodyOf(string name)
+    {
+        foreach (var (who, body, _) in _people) if (who.Name == name && IsInstanceValid(body) && body.Visible) return body;
+        return null;
+    }
+
     public static RingFolk Instance { get; private set; }
     readonly List<(Person who, Node3D body, HumanRig rig)> _people = new();
     Vector3 _center;
