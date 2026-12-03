@@ -23,8 +23,10 @@ public partial class VfxDirector : Node3D
     static bool? _deck;
     /// <summary>The Deck preset (asked once; tests may set it).</summary>
     public static bool Deck { get => _deck ??= Remiris.Platform.DeckSupport.IsDeck(); set => _deck = value; }
-    public static float AmountRatio => Deck ? 0.5f : SplitScreen ? 0.6f : 1f;
-    public static int LiveCap => Deck ? VfxSpec.LiveDeck : SplitScreen ? VfxSpec.LiveSplit : VfxSpec.LivePc;
+    public static float AmountRatio => Deck ? 0.5f : SplitScreen ? 0.6f : Mathf.Clamp(Remiris.World.ElementView.ParticleRatio, 0.1f, 1f);
+    public static int LiveCap => Deck ? VfxSpec.LiveDeck : SplitScreen || Remiris.World.ElementView.ParticleRatio < 1f ? VfxSpec.LiveSplit : VfxSpec.LivePc;
+    /// <summary>Fire light nodes made: the co-op split view shares 8 (4 nearest each player); solo uses ElementView.LightCap (6).</summary>
+    public const int FireLightPool = 8;
 
     public sealed class Slot { public GpuParticles3D P; public VfxRow Row; public float Age; public bool Busy; public bool Capped; }
     readonly Dictionary<string, List<Slot>> _pools = new();
@@ -47,7 +49,7 @@ public partial class VfxDirector : Node3D
     public override void _Ready()
     {
         if (!VfxSpec.Loaded) VfxSpec.Load();
-        for (int i = 0; i < VfxSpec.FireLights; i++) _fireLights.Add(NewLight("FireLight" + i));
+        for (int i = 0; i < FireLightPool; i++) _fireLights.Add(NewLight("FireLight" + i));
         for (int i = 0; i < VfxSpec.OtherLights; i++) _otherLights.Add(NewLight("EffectLight" + i));
         Remiris.World.ElementWorld.Reacted += OnReacted;
     }
@@ -272,7 +274,20 @@ public partial class VfxDirector : Node3D
     void Assign(Dictionary<string, LightAsk> asks, List<OmniLight3D> lights, Vector3 view, bool fire)
     {
         foreach (var k in asks.Where(kv => kv.Value.Until < _clock).Select(kv => kv.Key).ToList()) asks.Remove(k);
-        var pick = asks.Values.OrderByDescending(a => fire ? 0 : a.Priority).ThenBy(a => a.At.DistanceSquaredTo(view)).Take(lights.Count).ToList();
+        List<LightAsk> pick;
+        if (fire)
+        {
+            // co-op: ElementView's anchors (each player) and cap (6 solo, 8 split) pick the fires; else the nearest to the view
+            int cap = Mathf.Clamp(Remiris.World.ElementView.LightCap, 0, lights.Count);
+            var byView = asks.Values.OrderBy(a => a.At.DistanceSquaredTo(view)).ToList();
+            if (Remiris.World.ElementView.LightAnchors?.Invoke() is { Count: > 0 })
+            {
+                var spots = Remiris.World.ElementView.PickLights(byView.Select(a => a.At).ToList());
+                pick = spots.Select(sp => byView.First(a => a.At == sp)).Distinct().Take(cap).ToList();
+            }
+            else pick = byView.Take(cap).ToList();
+        }
+        else pick = asks.Values.OrderByDescending(a => a.Priority).ThenBy(a => a.At.DistanceSquaredTo(view)).Take(lights.Count).ToList();
         for (int i = 0; i < lights.Count; i++)
         {
             var l = lights[i];

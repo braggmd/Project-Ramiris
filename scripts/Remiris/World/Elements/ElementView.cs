@@ -10,6 +10,36 @@ namespace Remiris.World;
 /// Static layers rebuild only when the grid says something changed; the live layers redraw each grid tick.</summary>
 public partial class ElementView : Node3D
 {
+    // ------------------------------------------------------------------ fire light budget (v9 co-op split-screen polish, co-op 0016's API)
+    // The lights themselves live in Vfx/VfxDirector now; these settings drive its fire pick.
+    /// <summary>Who the fire lights are for: solo/shared, the player(s) on the one view; split, each player. Null = nearest
+    /// the camera. Set by the co-op session.</summary>
+    public static System.Func<IReadOnlyList<Vector3>> LightAnchors;
+    /// <summary>Fire lights in all: the VFX spec's 6 per view; two views share 8 (4 nearest each player).</summary>
+    public static int LightCap = 6;
+    /// <summary>Particle amount ratio (VFX spec: 0.6 while split); VfxDirector.AmountRatio follows it.</summary>
+    public static float ParticleRatio = 1f;
+    /// <summary>Fire lights lit last frame (the director's count).</summary>
+    public int LitFires => Remiris.Vfx.VfxDirector.Instance?.FireLightsOn ?? 0;
+
+    public static List<Vector3> PickLights(List<Vector3> fires)
+    {
+        int cap = Mathf.Clamp(LightCap, 0, 8);
+        var anchors = LightAnchors?.Invoke();
+        if (anchors == null || anchors.Count == 0) return fires.Count <= cap ? fires : fires.GetRange(0, cap);
+        var pick = new List<Vector3>();
+        if (anchors.Count == 1) pick.AddRange(fires.OrderBy(f => f.DistanceSquaredTo(anchors[0])).Take(cap));
+        else
+        {
+            int each = cap / anchors.Count;
+            foreach (var a in anchors)
+                foreach (var f in fires.OrderBy(f => f.DistanceSquaredTo(a)).Take(each))
+                    if (!pick.Contains(f)) pick.Add(f);
+            foreach (var f in fires.OrderBy(f => anchors.Min(a => f.DistanceSquaredTo(a))))
+            { if (pick.Count >= cap) break; if (!pick.Contains(f)) pick.Add(f); }
+        }
+        return pick;
+    }
     public static ElementView Instance { get; private set; }
     MultiMeshInstance3D _tufts, _ash, _ice, _mud, _flames, _steam, _sparks, _wet;
     StaticBody3D _iceBody;
@@ -267,7 +297,7 @@ public partial class ElementView : Node3D
     {
         var p = new CpuParticles3D
         {
-            Name = "StructureFire", Amount = 48, Lifetime = 0.9f, EmissionShape = CpuParticles3D.EmissionShapeEnum.Box,
+            Name = "StructureFire", Amount = Mathf.Max(8, Mathf.RoundToInt(48 * ParticleRatio)), Lifetime = 0.9f, EmissionShape = CpuParticles3D.EmissionShapeEnum.Box,
             EmissionBoxExtents = new Vector3(Mathf.Max(0.3f, size.X * 0.45f), Mathf.Max(0.2f, size.Y * 0.35f), Mathf.Max(0.3f, size.Z * 0.45f)),
             Direction = Vector3.Up, Spread = 15f, Gravity = new Vector3(0, 3f, 0), InitialVelocityMin = 0.6f, InitialVelocityMax = 1.6f,
             ScaleAmountMin = 0.25f, ScaleAmountMax = 0.6f, Color = new Color(1f, 0.55f, 0.15f), Emitting = false,

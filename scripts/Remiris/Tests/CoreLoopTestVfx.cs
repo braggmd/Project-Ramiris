@@ -45,6 +45,19 @@ public partial class CoreLoopTest
                 $"fire lights={fx.FireLightsOn} farthest lit={far:0.0} other={fx.OtherLightsOn} priority={priority} shadows off={noShadows}", "vfx");
             fx.Clear();
 
+            // co-op split: two players far apart share 8 fire lights, the 4 nearest each; bursts run at 0.6
+            var p2 = view + new Vector3(0, 0, 200f);
+            Remiris.World.ElementView.LightAnchors = () => new[] { view, p2 };
+            Remiris.World.ElementView.LightCap = 8; Remiris.World.ElementView.ParticleRatio = 0.6f;
+            for (int i = 1; i <= 10; i++) { fx.FireLight("a" + i, view + new Vector3(i * 3f, 0, 0), fire, 1f); fx.FireLight("b" + i, p2 + new Vector3(i * 3f, 0, 0), fire, 1f); }
+            fx.Tick(0.016f);
+            int nearA = fx.FireLightSpots.Count(p => (p - view).Length() < 14f), nearB = fx.FireLightSpots.Count(p => (p - p2).Length() < 14f);
+            bool split = fx.FireLightsOn == 8 && nearA == 4 && nearB == 4 && Mathf.IsEqualApprox(VfxDirector.AmountRatio, 0.6f) && VfxDirector.LiveCap == VfxSpec.LiveSplit;
+            Remiris.World.ElementView.LightAnchors = null; Remiris.World.ElementView.LightCap = 6; Remiris.World.ElementView.ParticleRatio = 1f;
+            Check(split, "vfx co-op split screen: 8 fire lights shared, the 4 nearest each player; particles at 0.6 under the split cap",
+                $"lights={fx.FireLightsOn} p1={nearA} p2={nearB} ratio={VfxDirector.AmountRatio} cap={VfxDirector.LiveCap}", "vfx");
+            fx.Clear();
+
             // pools: twenty medium fires get six emitters (the nearest); ten ice shatters reuse four
             var spots = Enumerable.Range(1, 20).Select(i => view + new Vector3(0, 0, i * 4f)).ToList();
             int held = fx.Hold("fx_fire_m", spots);
