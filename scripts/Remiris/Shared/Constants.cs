@@ -1178,4 +1178,19 @@ public static class Constants
     public const float TellRimOrdinary = 1.06f;       // PROTOTYPE: rim disc scale (thin)
     public const float TellRimPerilous = 1.14f;       // PROTOTYPE: rim disc scale (thick)
     public const int AchDeflectsInFight = 10;         // achievement.deflect_ten: deflects in one fight without being hit (story text)
+    // v9 combat round 6: wildlife tempers and the great beasts (AI/EnemyAIWild.cs, data/bosses/hunt_thunderhoof.json)
+    public const float WildSkittishRange = 12f;       // PROTOTYPE: small game bolts when the player is this close
+    public const float WildCornerRange = 3.5f;        // PROTOTYPE: a boar fights when the player comes this close
+    public const float WildHuntRange = 25f;           // PROTOTYPE: wolves at night start a hunt inside this
+    public const float WildPredatorDayGap = 8f;       // PROTOTYPE: by day wolves keep at least this far off
+    public const float WildSpookSeconds = 4f;         // PROTOTYPE: how long a spooked animal runs
+    public const float WildHerdAlarm = 18f;           // PROTOTYPE: herd members this close answer a hurt one
+    public const float WildSettleRange = 20f;         // PROTOTYPE: a roused animal settles when the player is this far ...
+    public const float WildSettleSeconds = 5f;        // PROTOTYPE: ... for this long
+    public const float WildBreakOffAt = 0.25f;        // PROTOTYPE [GUESS]: health share at which most animals run
+    public const float WildBreakOffSeconds = 8f;      // PROTOTYPE
+    public const float WildCalmSeconds = 20f;         // PROTOTYPE [GUESS]: a calmed Thunderhoof herd or Windstrider stands this long
+    public const int WindstriderKillStanding = 2;     // PROTOTYPE [GUESS]: Windborne (nomads) standing lost for killing one
+    public const float ThunderhoofStompRadius = 3f;   // PROTOTYPE: the stomp's charged ground
+    public const float ThunderhoofBoltRadius = 2.6f;  // PROTOTYPE: the storm call's strike
 }

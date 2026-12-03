@@ -571,7 +571,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
             if (State is AiState.Chase or AiState.Approach or AiState.Circle or AiState.Windup or AiState.Strike)
                 Enter(AiState.Idle);
         }
-        if (LiveBrain.Enabled && LiveBrain.TryOwn(this, (float)delta))
+        if (LiveBrain.Enabled && Temper == WildTemper.None && LiveBrain.TryOwn(this, (float)delta))   // wildlife keeps its own temper (EnemyAIWild)
         {
             UpdateLook();
             return;
@@ -623,6 +623,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         }
         if (State is not (AiState.Stunned or AiState.Staggered) && NoiseTick(d, sf)) { UpdateLook(); return; }   // v5.5 rock noise
         if (IsHandler && State != AiState.Stunned && State != AiState.Staggered) { HandlerTick(d); UpdateLook(); return; }
+        if (WildTick(d, sf)) { UpdateLook(); return; }   // v9 round 6: wildlife tempers (EnemyAIWild.cs)
         if (FleeTick(d, sf)) { UpdateLook(); return; }
         switch (State)
         {

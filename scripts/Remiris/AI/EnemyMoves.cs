@@ -52,6 +52,48 @@ public static class FoeMoves
             new("crush", "Crush",      1.00f, 0.25f, 1.20f, 0.4f, 1.8f, 1.6f, Peril.Thrust, 0.5f, 0, 0f, 1.5f, 5f),
             new("bind",  "Bind",       0.85f, 0.25f, 1.00f, 1.8f, 0.6f, -1.5f, Peril.Grab,  0.8f, 0, 0f, 1.5f, 7f),
         },
+        // v9 round 6 wildlife [DRAFT - Claude, PROTOTYPE numbers]. Small game has no kit (it only runs).
+        ["wl_deer"] = new FoeMove[]
+        {
+            new("antler_rake", "Antler rake", 0f,    0f,    0f,    0.0f, 1.0f, 1.4f, Peril.None,  0.3f, 0, 0f,   3f, 0f),
+            new("fore_strike", "Fore strike", 0.55f, 0.15f, 0.80f, 0.2f, 1.2f, 1.0f, Peril.None,  0.2f, 1, 0f,   1.5f, 4f),
+        },
+        ["wl_wolf"] = new FoeMove[]
+        {
+            new("snap",     "Snap",      0f,    0f,    0f,    0.0f, 1.0f, 0.8f, Peril.None,  0.3f, 1, 0f,   3f, 0f),
+            new("leg_bite", "Leg bite",  0.55f, 0.15f, 0.80f, 0.3f, 1.2f, 0.5f, Peril.Sweep, 0.8f, 0, 0f,   1.5f, 5f),
+            new("leap",     "Leap",      0.45f, 0.25f, 0.80f, 1.8f, 1.3f, 1.2f, Peril.None,  2.6f, 0, 2.2f, 2f, 3.5f),
+        },
+        ["wl_boar"] = new FoeMove[]
+        {
+            new("gore",     "Gore",      0f,    0f,    0f,    0.0f, 1.0f, 1.2f, Peril.None,   0.3f, 0, 0f,   3f, 0f),
+            new("tusk_rip", "Tusk rip",  0.40f, 0.12f, 0.70f, 0.0f, 0.8f, 0.8f, Peril.None,   0.2f, 1, 0f,   2f, 3f),
+            new("charge",   "Charge",    0.80f, 0.30f, 1.00f, 2.6f, 1.6f, 2.2f, Peril.Thrust, 3.6f, 0, 2.5f, 2f, 5f),
+        },
+        ["wl_bear"] = new FoeMove[]
+        {
+            new("swipe",     "Swipe",      0f,    0f,    0f,    0.0f, 1.0f, 1.2f, Peril.None,   0.2f, 1, 0f,   3f, 0f),
+            new("rear_slam", "Rear slam",  1.00f, 0.25f, 1.20f, 0.4f, 1.8f, 2.0f, Peril.Thrust, 0.4f, 0, 0f,   1.5f, 5f),
+            new("maul",      "Maul",       0.85f, 0.25f, 1.10f, 0.6f, 1.4f, -1.0f, Peril.Grab, 1.2f, 0, 0f,   1.2f, 7f),
+            new("bluff",     "Bluff charge", 0.60f, 0.30f, 0.90f, 2.4f, 1.2f, 1.8f, Peril.None, 3.4f, 0, 3f, 1.5f, 6f),
+        },
+        ["wl_bison"] = new FoeMove[]
+        {
+            new("horn_hook", "Horn hook", 0f,    0f,    0f,    0.0f, 1.0f, 1.6f, Peril.None,  0.3f, 0, 0f,   3f, 0f),
+            new("trample",   "Trample",   0.90f, 0.35f, 1.10f, 3.0f, 1.6f, 2.4f, Peril.Sweep, 4.4f, 0, 3f,   2f, 6f),
+        },
+        ["wl_thunderhoof"] = new FoeMove[]
+        {
+            new("horn_hook", "Horn hook",    0f,    0f,    0f,    0.0f, 1.0f, 1.6f, Peril.None,   0.3f, 0, 0f,   3f, 0f),
+            new("stomp",     "Storm stomp",  0.85f, 0.20f, 1.00f, 0.6f, 1.3f, 1.4f, Peril.Thrust, 0.0f, 0, 0f,   1.5f, 5f),
+            new("trample",   "Storm charge", 0.90f, 0.35f, 1.10f, 3.0f, 1.7f, 2.4f, Peril.Sweep,  4.6f, 0, 3f,   2f, 6f),
+        },
+        ["wl_windstrider"] = new FoeMove[]
+        {
+            new("hoof_kick",   "Hoof kick",   0f,    0f,    0f,    0.0f, 1.0f, 1.4f, Peril.None,   0.2f, 1, 0f,   3f, 0f),
+            new("rear_strike", "Rear strike", 0.90f, 0.22f, 1.00f, 0.4f, 1.6f, 1.8f, Peril.Thrust, 0.3f, 0, 0f,   1.5f, 5f),
+            new("gale_pass",   "Gale pass",   0.70f, 0.30f, 1.00f, 3.4f, 1.3f, 2.0f, Peril.Sweep,  5.0f, 0, 3f,   2f, 5f),
+        },
     };
 
     public static FoeMove[] For(EnemyDef d) => d != null && Table.TryGetValue(d.Id, out var m) ? m : null;

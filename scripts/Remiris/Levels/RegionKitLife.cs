@@ -357,7 +357,8 @@ public partial class RegionKit
         {
             var at = spot.Value + new Vector3(i % 3 * 3f, 0, i / 3 * 3f);
             var w = new Wild { Creature = p.Creature, Region = region, Home = at };
-            if (FoeDefs.TryGetValue(p.Creature, out var def) && EnemyDefs.Table.ContainsKey(def))
+            string def = FoeDefs.TryGetValue(p.Creature, out var fd) ? fd : EnemyAI.Wildlife.TryGetValue(p.Creature, out var wd) ? wd.Def : null;   // v9 round 6: wildlife fights
+            if (def != null && EnemyDefs.Table.ContainsKey(def))
             {
                 w.Foe = EnemyAI.Spawn(Level, def, at, _rng.NextSingle() * Mathf.Tau, null, "eco:" + p.Creature);
                 if (FreezeFoes) w.Foe.Freeze_(true);

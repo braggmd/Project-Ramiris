@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "status": "DRAFT",
-  "source": "Boss_data_spec_v1_OPTION.md",
+  "source": "Boss_data_spec_v1_OPTION.md; Claude/systems/Combat_round6_wildlife_v1_OPTION.md",
   "id": "hunt_thunderhoof",
   "name": "Thunderhoof",
   "kind": "hunt",
-  "body": "beast",
+  "body": "wl_thunderhoof",
   "health": 1800,
   "tier": 2,
   "startWard": "Electrostatic",
@@ -29,5 +29,124 @@
     "hintAfter": 2,
     "assistAfter": 4
   },
-  "rewardMarks": 200
+  "rewardMarks": 200,
+  "edgePower": "Electrostatic",
+  "balanceNote": "The great bull of a Thunderhoof herd (ecology: Volt calms a herd). Its own storm hide is the ward; a Volt weave art is its edge and lands as a big posture blow. In stage 2 it calls lightning and then runs at the strike.",
+  "fight": {
+    "rules": "A great beast's fight [DRAFT - Claude]. Phases follow the ward. Volt (its edge) weave arts land as big posture blows. Its stampede is perilous (dodge it sideways); the stomp throws a ring along the ground (jump it); the storm call strikes where the player stood, and the next stampede runs at that strike.",
+    "postureBreaksWard": true,
+    "moves": [
+      {
+        "id": "horn_hook",
+        "name": "Horn hook",
+        "kind": "melee",
+        "windup": 0.6,
+        "active": 0.2,
+        "recover": 0.7,
+        "damage": 16,
+        "range": 3.0,
+        "cooldown": 2,
+        "fromStage": 0,
+        "tell": {
+          "sight": "the head drops and swings wide",
+          "sound": "a snort"
+        },
+        "does": "A hooking sweep of the storm horns",
+        "defend": "parry it"
+      },
+      {
+        "id": "thunderhoof_charge",
+        "name": "Stampede",
+        "kind": "stampede",
+        "windup": 1.0,
+        "active": 0.6,
+        "recover": 1.2,
+        "damage": 24,
+        "range": 16,
+        "cooldown": 7,
+        "fromStage": 0,
+        "tell": {
+          "sight": "it paws the ground and sparks run down its hide",
+          "sound": "rolling thunder"
+        },
+        "does": "A straight charge that leaves charged ground behind it",
+        "defend": "dodge sideways off the line",
+        "peril": "sweep"
+      },
+      {
+        "id": "storm_stomp",
+        "name": "Storm stomp",
+        "kind": "wave",
+        "windup": 1.1,
+        "active": 0.4,
+        "recover": 1.0,
+        "damage": 18,
+        "range": 22,
+        "cooldown": 10,
+        "fromStage": 1,
+        "tell": {
+          "sight": "it rears up, forelegs crackling",
+          "sound": "a rising hum"
+        },
+        "does": "A ring of lightning rolls out along the ground",
+        "defend": "jump it"
+      },
+      {
+        "id": "storm_call",
+        "name": "Storm call",
+        "kind": "bolt",
+        "windup": 1.2,
+        "active": 0.2,
+        "recover": 0.9,
+        "damage": 22,
+        "range": 30,
+        "cooldown": 9,
+        "fromStage": 2,
+        "tell": {
+          "sight": "it bellows at the sky and the clouds flash",
+          "sound": "a thunderclap building"
+        },
+        "does": "Lightning strikes where the player stood; its next stampede runs at the strike",
+        "defend": "keep moving, then step off the line it charges"
+      },
+      {
+        "id": "herd_bellow",
+        "name": "Herd bellow",
+        "kind": "melee",
+        "windup": 0.8,
+        "active": 0.3,
+        "recover": 0.8,
+        "damage": 12,
+        "range": 4.0,
+        "cooldown": 6,
+        "fromStage": 1,
+        "tell": {
+          "sight": "its chest swells",
+          "sound": "a deep bellow"
+        },
+        "does": "A head butt that comes in two beats",
+        "defend": "block, then parry the second"
+      }
+    ],
+    "phases": [
+      {
+        "stage": 0,
+        "trigger": "start",
+        "ward": "Electrostatic",
+        "addMove": "thunderhoof_charge"
+      },
+      {
+        "stage": 1,
+        "trigger": "ward_break_1",
+        "ward": "reform_rule",
+        "addMove": "storm_stomp"
+      },
+      {
+        "stage": 2,
+        "trigger": "ward_break_2",
+        "ward": "reform_rule",
+        "addMove": "storm_call"
+      }
+    ]
+  }
 }

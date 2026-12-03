@@ -165,6 +165,23 @@
    "missing": [
     "a slap with a hit (beckon has none, so it plays at its own speed)"
    ]
+  },
+  "hunt_thunderhoof": {
+   "set": "wl_thunderhoof",
+   "idle": "WL_thunderhoof_idle",
+   "broken": "WL_thunderhoof_hurt",
+   "rest": "WL_thunderhoof_fall",
+   "moves": {
+    "horn_hook": "WL_thunderhoof_attack",
+    "thunderhoof_charge": "WL_thunderhoof_attack",
+    "storm_stomp": "WL_thunderhoof_attack",
+    "storm_call": "WL_thunderhoof_attack",
+    "herd_bellow": "WL_thunderhoof_attack"
+   },
+   "missing": [
+    "stampede charge, rear-up stomp and sky bellow (all use the one attack clip for now)",
+    "broken (hurt stands in)"
+   ]
   }
  },
  "companions": {
@@ -312,5 +329,22 @@
    "glide": "WL_eagle_glide",
    "flap": "WL_eagle_flap"
   }
+ },
+ "wildlifeAliases": {
+  "note": "Ecology creature ids (the eco: tag) that use another set's clips; combat code reads the same table in AI/EnemyAIWild.cs (WildArtKey).",
+  "gray_wolf": "grey_wolf",
+  "wild_boar": "boar",
+  "wolverine": "boar",
+  "brown_bear": "bear",
+  "bison": "plains_bison",
+  "muskox": "plains_bison",
+  "moose": "plains_bison",
+  "thunderhoof_bison": "thunderhoof",
+  "caribou": "red_deer",
+  "elk": "red_deer",
+  "pronghorn": "red_deer",
+  "marmot": "rabbit",
+  "coyote": "fox",
+  "lynx": "fox"
  }
 }

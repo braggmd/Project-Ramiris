@@ -128,7 +128,7 @@ public static class CombatAnim
         if (body is EnemyAI e)
         {
             if (e.GetNodeOrNull<Remiris.Story.BossRunner>("BossRunner") is { } run && Section("bosses", run.Data.Id) is { } bs) return CastAnimDriver.AttachBoss(e, run.Moves, bs, look);
-            if (e.Tag != null && e.Tag.StartsWith("eco:") && Section("wildlife", e.Tag[4..]) is { } wl) return CastAnimDriver.AttachWild(e, wl, look);
+            if (e.Tag != null && e.Tag.StartsWith("eco:") && Section("wildlife", Remiris.AI.EnemyAI.WildArtKeyOf(e.Tag[4..])) is { } wl) return CastAnimDriver.AttachWild(e, wl, look);
             return CombatAnimDriver.AttachFoe(e, look);
         }
         if (body is Remiris.Story.Companion c && Section("companions", c.Who) is { } cs) return CastAnimDriver.AttachCompanion(c, cs, look);

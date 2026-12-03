@@ -31,7 +31,7 @@ public partial class BossMoves
     {
         if (Current == null || _p == null) return;
         Body.BossPeril = Data.PerilOf(Current.Id);
-        if (Current.Kind is not ("rush" or "gap_close" or "lance" or "copy_cast" or "copy" or "crown" or "pattern" or "spray")) return;
+        if (Current.Kind is not ("rush" or "gap_close" or "lance" or "copy_cast" or "copy" or "crown" or "pattern" or "spray" or "stampede" or "bolt")) return;
         if (_t > Constants.BossRushLockSeconds) _rushAim = _p.GlobalPosition;
     }
 
@@ -82,11 +82,12 @@ public partial class BossMoves
     void ActiveTick(float d)
     {
         if (Current != null && Current.Kind is "seal" or "well") PullTick(d);
-        if (Current?.Kind is not ("rush" or "gap_close") || Current.Active <= 0f) return;
+        if (Current?.Kind is not ("rush" or "gap_close" or "stampede") || Current.Active <= 0f) return;
         float k = Mathf.Clamp(1f - (_t - d) / Current.Active, 0f, 1f);
         var at = _rushFrom.Lerp(_rushTo, k);
         Body.GlobalPosition = new Vector3(at.X, Body.GlobalPosition.Y, at.Z);
         if (Current.Kind == "rush" && Mathf.PosMod(_t * 10f, 1f) < 0.5f) ElementWorld.ApplyElementAt(Body.GlobalPosition, Polarity.Thermal, 1f, 0.8f, Body);
+        if (Current.Kind == "stampede" && Mathf.PosMod(_t * 10f, 1f) < 0.5f) ElementWorld.ApplyElementAt(Body.GlobalPosition, Polarity.Electrostatic, 1f, 1.2f, Body);   // the Thunderhoof leaves charged ground
     }
 
     /// <summary>The move's effect on the world, at the moment it lands. True = a rush that missed the player.</summary>
@@ -156,6 +157,17 @@ public partial class BossMoves
             case "well": case "seal": return false;   // the pull runs through the active time (PullTick)
             case "pattern": return PriestCraft(me);
             case "buff": MantleOn = true; Body.ReelOverride = Data.MantleReel > 0f ? Data.MantleReel : Body.ReelOverride; LastTell = "the mantle opens"; return false;
+            case "bolt":   // v9 round 6: the Thunderhoof calls lightning onto where the player stood late in the windup
+                ElementWorld.ApplyElementAt(_rushAim, Polarity.Electrostatic, 1.2f, Constants.ThunderhoofBoltRadius, Body);
+                BoltAt = _rushAim; Bolts++;
+                if (_p.Invulnerable || _p.GlobalPosition.DistanceTo(_rushAim) > Constants.ThunderhoofBoltRadius) return true;
+                _p.Health.Damage(Current.Damage * Remiris.Systems.DifficultyRows.FoeDamageMult(!_p.ChildMode) * HitMult(), Body);
+                _p.Stagger(Constants.BossUnblockableStagger, Vector3.Zero);
+                _landHandled = true;
+                return false;
+            case "stampede":   // the rush line, aimed at the last lightning strike when there is one (it runs toward lightning)
+                if (BoltAt is { } bolt) { _rushAim = bolt; BoltAt = null; }
+                goto case "rush";
             case "rush":
             case "gap_close":
             {
@@ -176,6 +188,9 @@ public partial class BossMoves
 
     // ------------------------------------------------------------------ the Rime Bride and the Linesman (v9 combat round 3)
     bool _landHandled;
+    /// <summary>The Thunderhoof's last lightning strike: its next stampede runs at it.</summary>
+    public Vector3? BoltAt;
+    public int Bolts { get; private set; }
     public int Echoes { get; private set; }
     public int EchoRepeats { get; private set; }
     public bool LastEchoUnblockable { get; private set; }
