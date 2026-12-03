@@ -29,3 +29,13 @@ public partial class PlayerController
         return true;
     }
 }
+
+public partial class PlayerController
+{
+    /// <summary>Tests: set the guard state for the next synchronous TakeHit (the hand tick overwrites it next frame).</summary>
+    public void DebugGuard(bool blocking, bool parryOpen, float heldFor = 0f)
+    {
+        IsBlocking = blocking; BlockHeldFor = heldFor;
+        SinceBlockPress = parryOpen ? 0f : 99f;
+    }
+}

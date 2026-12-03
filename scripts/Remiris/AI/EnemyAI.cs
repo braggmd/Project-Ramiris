@@ -500,12 +500,12 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
             case AiState.Circle: _cooldown = _cooldown > 0f ? _cooldown : _rng.RandfRange(Def.CooldownMin, Def.CooldownMax) * 0.6f * Morale.Of(this).AttackSpacing; _circleDir = _rng.Randf() < 0.5f ? -1 : 1; break;
             case AiState.Approach: _t = 2.0f; break;
             case AiState.Windup:
-                _t = Def.WindupTime * Remiris.World.FieldChemistry.WindupMult(Host); Windups++;
+                _t = BeginMoveWindup(Def.WindupTime) * Remiris.World.FieldChemistry.WindupMult(Host); Windups++;   // v9 combat: per-family moves
                 if (from != AiState.Windup && Kind == ThrallKind.PackHunter)
                     Remiris.Audio.AiSfx.Play("pack", "tell");
                 break;
-            case AiState.Strike: _t = Def.StrikeTime; _hitDone = false; Attacks++; break;
-            case AiState.Recover: _t = Def.RecoverTime; _cooldown = _rng.RandfRange(Def.CooldownMin, Def.CooldownMax) * Morale.Of(this).AttackSpacing; break;
+            case AiState.Strike: _t = StrikeTimeNow; _hitDone = false; Attacks++; BeginMoveStrike(); break;
+            case AiState.Recover: _t = CurMove?.Recover ?? Def.RecoverTime; _cooldown = _rng.RandfRange(Def.CooldownMin, Def.CooldownMax) * Morale.Of(this).AttackSpacing; break;
             case AiState.GiveUp: _wp = NearestWp(); Sense.Awareness = 0f; break;
             case AiState.Dead: _deathT = 0f; Sleeping = false; break;
         }
@@ -682,20 +682,20 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
                 {
                     var tp = Target.Body.GlobalPosition; var to = Flat(tp - GlobalPosition); float r = to.Length();
                     FaceTo(tp, d);
-                    var tangent = new Vector3(-to.Z, 0, to.X).Normalized() * _circleDir;
+                    var tangent = new Vector3(-to.Z, 0, to.X).Normalized() * FlankTangent(tp);   // v9: spread round the target
                     var radial = r > 0.01f ? to / r * (r - Def.CircleRadius) : Vector3.Zero;
                     _desired = (tangent * Def.CircleSpeed + radial * 2.0f).LimitLength(Def.ChaseSpeed) * sf;
                     _cooldown -= d;
                     if (Sense.SinceSeen > Def.LoseSightTime) Enter(AiState.Search);
                     else if (r > Def.EngageRange + 3f) Enter(AiState.Chase);
-                    else if (_cooldown <= 0f && TurnFree()) Enter(AiState.Approach);
+                    else if (_cooldown <= 0f && TurnFree() || PunishOpening()) Enter(AiState.Approach);
                     break;
                 }
             case AiState.Approach:
                 {
                     var tp = Target.Body.GlobalPosition; float r = Flat(tp - GlobalPosition).Length();
                     MoveTo(tp, Def.ChaseSpeed * sf); _t -= d;
-                    if (r <= Def.AttackReach) Enter(AiState.Windup);
+                    if (r <= Def.AttackReach || FoeMoves.For(Def) != null && r <= FoeMoves.LongestReach(Def) && _rng.Randf() < d * 2f) Enter(AiState.Windup);
                     else if (_t <= 0f) Enter(AiState.Circle);
                     break;
                 }
@@ -707,7 +707,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
             case AiState.Strike:
                 if (!_hitDone) { _hitDone = true; StrikeCheck(); }
                 _t -= d * sf;
-                if (_t <= 0f) Enter(AiState.Recover);
+                if (_t <= 0f) Enter(ChainOn() ? AiState.Windup : AiState.Recover);
                 break;
             case AiState.Recover:
                 _t -= d * sf;
@@ -806,10 +806,12 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
             return;
         }
         float ang = Mathf.RadToDeg(Forward.AngleTo(to));
-        if (to.Length() <= Def.AttackReach + 0.6f && ang <= 50f)
+        if (to.Length() <= ReachNow + 0.6f && ang <= (CurMove?.Peril == Peril.Sweep ? 80f : 50f))
         {
             Hits++;
-            Target.TakeHit(Def.AttackDamage, to.Normalized() * Def.AttackKnockback + Vector3.Up * 1.5f, this);
+            float dmg = Def.AttackDamage * (CurMove?.DmgMult ?? 1f);
+            var knock = to.Normalized() * Def.AttackKnockback * (CurMove?.KnockMult ?? 1f) + Vector3.Up * 1.5f;
+            Target.TakeHit(dmg, knock, this);
         }
     }
 
@@ -1035,6 +1037,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         UpdatePose();
         FeelTick((float)GetPhysicsProcessDeltaTime());
         PostureTick((float)GetPhysicsProcessDeltaTime());   // v9 combat pass
+        MovesTick((float)GetPhysicsProcessDeltaTime());
         var c = State switch
         {
             AiState.Chase or AiState.Circle or AiState.Approach => new Color(1f, 0.2f, 0.2f, 0.16f),

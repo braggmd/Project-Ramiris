@@ -18,6 +18,7 @@ public partial class EnemyAI
     bool _feelWired, _tellPlayed;
     public int TellsShown { get; private set; }
     public int HurtFlashes { get; private set; }
+    public bool PerilTellShown { get; private set; }
 
     void FeelTick(float d)
     {
@@ -29,9 +30,18 @@ public partial class EnemyAI
             _feelBang.Visible = tell;
             if (tell)
             {
-                float k = Mathf.Clamp(StateTime / Mathf.Max(0.05f, Def.WindupTime), 0f, 1f);   // fills toward the hit
-                _feelRingMat.AlbedoColor = new Color(1f, 0.35f - 0.3f * k, 0.05f, 0.2f + 0.35f * k);
-                _feelRing.Scale = new Vector3(0.4f + 0.6f * k, 1f, 0.4f + 0.6f * k);
+                float wind = CurMove?.Windup ?? Def.WindupTime;
+                float k = Mathf.Clamp(StateTime / Mathf.Max(0.05f, wind), 0f, 1f);   // fills toward the hit
+                bool peril = CurrentPeril != Peril.None;   // v9: art thread's tell kit (vault Claude/art/Enemy_tells_kit_v1_OPTION.md):
+                // a perilous move: crimson #b0182c ring and a white diamond over the head; ordinary: an orange ring and "!", which
+                // turns to the cream glint #ffe8b0 for the last 6 frames before the hit
+                bool glint = !peril && (wind - StateTime) <= 0.1f;
+                float grow = (ReachNow + Def.Radius + 0.3f) / Mathf.Max(0.1f, Def.AttackReach + Def.Radius + 0.3f);
+                _feelRingMat.AlbedoColor = peril ? new Color(0.69f, 0.094f, 0.173f, 0.35f + 0.45f * k) : new Color(1f, 0.35f - 0.3f * k, 0.05f, 0.2f + 0.35f * k);
+                _feelRing.Scale = new Vector3((0.4f + 0.6f * k) * grow, 1f, (0.4f + 0.6f * k) * grow);
+                _feelBang.Text = peril ? "\u25C6" : "!";
+                _feelBang.Modulate = peril ? Colors.White : glint ? new Color(1f, 0.91f, 0.69f) : new Color(1f, 0.35f, 0.1f);
+                PerilTellShown |= peril;
                 if (!_tellPlayed) { _tellPlayed = true; TellsShown++; Remiris.Audio.AudioHooks.Play("enemy_tell", GlobalPosition); }
             }
             else _tellPlayed = false;

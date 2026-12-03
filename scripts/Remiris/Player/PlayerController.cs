@@ -111,8 +111,13 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         if (HitOverride != null && HitOverride(damage, knockback, source)) return;
         // v5.7: dodge i-frames, the timed parry (context tap in combat) and the Defense guard
         if (Invulnerable) { DodgedHits++; Post("Dodged!"); return; }
-        if (ParryReady && InCombat) { Parries++; SinceBlockPress = 99f; NoteParryLanded(); AudioHooks.Play("parry"); Post("PARRY!"); HitStop.BeginKind("parry"); (source as EnemyAI)?.Parried(StealthTuning.ParryStagger); return; }
-        if (IsBlocking)
+        var peril = (source as EnemyAI)?.CurrentPeril ?? Peril.None;   // v9 combat: perilous attacks (EnemyMoves.cs)
+        if (peril != Peril.None) PerilousTaken++;
+        if (ParryReady && InCombat && peril is Peril.Sweep or Peril.Grab) PerilParryFails++;   // a sweep or grab goes past a parry
+        else if (ParryReady && InCombat) { Parries++; SinceBlockPress = 99f; NoteParryLanded(); AudioHooks.Play("parry"); Post(peril == Peril.Thrust ? "DEFLECT!" : "PARRY!");
+            if (peril == Peril.Thrust && source is EnemyAI defl) { Deflects++; defl.AddPosture(defl.PostureMax * Constants.FoeDeflectPostureShare, this); } HitStop.BeginKind("parry"); (source as EnemyAI)?.Parried(StealthTuning.ParryStagger); return; }
+        if (IsBlocking && peril != Peril.None) { PerilBlockFails++; Post(peril == Peril.Thrust ? "Smashed through your guard!" : peril == Peril.Grab ? "Seized!" : "Swept under your guard!"); }
+        else if (IsBlocking)
         {
             GuardBlocks++;   // v9 M1: block stamina is dropped (Oriid 11/30). A block costs nothing; BreakGuard is the only way a guard opens.
             damage *= Constants.DefenseBlockMult; knockback *= 0.4f; AudioHooks.Play("block"); Post("Guarded");
@@ -121,7 +126,13 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         if (Embodied.StopsProjectiles) damage *= Embodied.MeleeTakenMult;
         Health.Damage(damage, source);
         ApplyKnockback(knockback);
+        if (peril == Peril.Grab) { GrabsTaken++; Stagger(Constants.FoeGrabHold, Vector3.Zero); }
     }
+    public int Deflects { get; private set; }
+    public int GrabsTaken { get; private set; }
+    public int PerilousTaken { get; private set; }
+    public int PerilParryFails { get; private set; }
+    public int PerilBlockFails { get; private set; }
     public void NoteCaught() => TimesCaught++;
 
     static bool _childTutorialShown;

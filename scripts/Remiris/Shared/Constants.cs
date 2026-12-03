@@ -1037,4 +1037,17 @@ public static class Constants
     public const float WeaveDazzleSeconds = 2f;        // PROTOTYPE [GUESS]
     public const float WeldFoeSeconds = 2f;            // PROTOTYPE [GUESS]: a welded living foe is pinned this long (x0.6-1.4 by charge)
     public const float WeaveWorldStrength = 1.0f;      // PROTOTYPE [GUESS]: a weave art's strength on the world (a cast is 0.6 tap to 1.5 full)
+    // v9 combat pass: enemy attack patterns (AI/EnemyMoves.cs)
+    public const float FoeChainWindup = 0.18f;         // PROTOTYPE [GUESS]: windup of a chained follow-up strike
+    public const float FoeAntiTurtleSeconds = 1.2f;    // PROTOTYPE [GUESS]: a block held this long draws perilous moves (x4 weight)
+    public const float FoePunishCooldown = 3f;         // PROTOTYPE [GUESS]: s between one foe's punishes of an opening
+    public const float FoeDeflectPostureShare = 0.2f;  // PROTOTYPE [GUESS]: extra posture share when a perilous thrust is parried
+    public const float FoeGrabHold = 0.8f;             // PROTOTYPE [GUESS]: s a landed grab holds the player
+    // v9 combat round 2: boss fights (Story/BossMovesFight.cs)
+    public const float BossSlamFireRadius = 3f;        // PROTOTYPE [GUESS]: m of ground a fire slam sets burning
+    public const float BossDrinkRadius = 8f;           // PROTOTYPE [GUESS]: m around the boss it drinks burning ground from
+    public const float BossDrinkWardPerCell = 0.02f;   // PROTOTYPE [GUESS]: ward integrity mended per burning cell drunk
+    public const float BossDrinkPosturePerCell = 15f;  // PROTOTYPE [GUESS]: posture taken off per burning cell drunk
+    public const float BossRushLockSeconds = 0.4f;     // PROTOTYPE [GUESS]: a rush stops tracking this long before it goes
+    public const float BossRushWidth = 1.3f;           // PROTOTYPE [GUESS]: half-width of a rush's hit line, m
 }
