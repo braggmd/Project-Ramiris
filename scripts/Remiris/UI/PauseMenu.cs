@@ -51,6 +51,9 @@ public partial class PauseMenu : CanvasLayer
         QuitToTitle = Add("QUIT SESSION", () => OpenQuit());
         _foot = UiKit.Text("", 20, UiKit.GoldDim, false, HorizontalAlignment.Center);
         _main.AddChild(_foot);
+        TipLine = UiKit.Text("", 18, UiKit.Muted, false, HorizontalAlignment.Center);
+        TipLine.AutowrapMode = TextServer.AutowrapMode.WordSmart; TipLine.CustomMinimumSize = new Vector2(640, 0);
+        _main.AddChild(TipLine);
         _main.AddChild(UiKit.Text("Quit Session asks first: unsaved progress since the last checkpoint is lost.", 17, UiKit.Muted, false, HorizontalAlignment.Center));
         // confirm
         _confirm = new Control { Visible = false, MouseFilter = Control.MouseFilterEnum.Stop };
@@ -101,7 +104,7 @@ public partial class PauseMenu : CanvasLayer
         Opens++;
         RefreshButtons();
         string tip = Remiris.Systems.LoadingTips.Pick();   // v9: a loading tip on every pause (the game has no loading screen)
-        TipLine.Text = string.IsNullOrEmpty(tip) ? "" : "Tip: " + tip;
+        if (TipLine != null) TipLine.Text = string.IsNullOrEmpty(tip) ? "" : "Tip: " + tip;
         Resume.GrabFocus();
     }
 

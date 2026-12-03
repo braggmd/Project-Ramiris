@@ -87,7 +87,7 @@ public partial class CoreLoopTest
         // ================================================================ settings
         var sm = P.SettingsUi;
         sm.Open(); await Frames(2);
-        bool tabs = SettingsMenu.TabNames.SequenceEqual(new[] { "CONTROLS", "CAMERA", "AUDIO", "DISPLAY", "SAVES", "ACCESS", "DEBUG" }) && sm.Tab == "CONTROLS";
+        bool tabs = SettingsMenu.TabNames.SequenceEqual(new[] { "CONTROLS", "CAMERA", "AUDIO", "DISPLAY", "SAVES", "ACCESS", "COMBAT", "DEBUG" }) && sm.Tab == "CONTROLS";
         var fov = sm.Widgets.TryGetValue("fov", out var fw) ? fw as UiSlider : null;
         bool fovOk = fov != null && Near(fov.Min, 60f, 0.01f) && Near(fov.Max, 90f, 0.01f) && Near(GameOptions.Fov, 72f, 0.01f);
         GameOptions.Set(() => GameOptions.Fov = 84f); await Frames(3);

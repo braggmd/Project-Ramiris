@@ -35,7 +35,9 @@ public partial class CoreLoopTest
         // the combat page: its text loads and the tab sits before DEBUG
         var ct = CombatOptionText.Load();
         bool combat = ct.ContainsKey("timing_window") && ct.ContainsKey("tell_colours") && SettingsMenu.TabNames.Contains("COMBAT") && SettingsMenu.TabNames[^1] == "DEBUG";
-        bool tip = LoadingTips.Pick().Length > 0;
+        P.PauseUi.Open(); await Frames(2);
+        bool tip = LoadingTips.Pick().Length > 0 && P.PauseUi.TipLine != null && P.PauseUi.TipLine.Text.StartsWith("Tip: ");
+        P.PauseUi.Close(); await Frames(2);
         Check(text && needle && chapters && book && combat && tip,
             "playtest fixes: commented text files load, the Dusk Needle, --chapter=2 is 2.1, the NOTEBOOK page lists pages, foes and people, the COMBAT settings tab, a pause tip",
             $"text={text} needle={needle} chapters={chapters} book={book} combat={combat} tip={tip}", "smith");
