@@ -237,3 +237,11 @@ Lighting is `3807042`. Sky energy 0.40 and curve 0.6, both through `LiveTuning`.
 Frames are `a5af43d`, only the three: flat `a01a8862d5794e2a1737081cd3a62187`, street `b3369031a6e98a2ac34367f6b84fee85`, entry `a13c10cbbbb52cf2bcf6c728be250953`. The child line is gone from the flat (no white text in the top band). The street sky samples `#080D1F` at the top to `#191D2E` lower, still a narrow dark band. Lamp heads sample `#EACEA4`. The street paving is about `#714F3B` with a brass line visible. The Pyre near walls stay very dark; the mouth samples about `#FA9538` with a `#EA5233` rim. Not called met.
 
 At `3807042`: `bash scripts/dev/test.sh` exit 0, pass=936 fail=0, 194 s. `dotnet build` exit 0, 0 errors, 5 warnings (the same five). `tools/ci.sh --full` exit 0, log `/tmp/remiris-ci/20261203-053106`: build ok (10 warning lines), data ok, core ok pass=936 fail=0 error_lines=7, access ok, routes ok (same matrix, including the chain rows), regress skipped (`158243b`), bench ok with the draw-call budget broken on 4 paths.
+
+### Round 5
+
+Lighting is `f8a3455`. `festival.sky_energy` is 0.52. Lamp energy is 1.1. The festival environment has glow on, intensity 0.4, bloom 0.15. Pyre ambient energy is 1.15 and that room does not take the street glow. Wall materials were not touched. `TalkCard` was not given `CutsceneLock`.
+
+Frames are `361cb52`, only street `def233415376445cac7fe6dd9cbacdc8` and entry `08ce58cfb87fa6010ed475ed3e5ab4f9`. Flat stayed `a01a8862d5794e2a1737081cd3a62187`. The street sky samples about `#10182F` at the top and `#1B273C` lower, still a narrow dark band. Lamp heads sample about `#EBD0A8`. Paving under the lamps is about `#6E4F3D`. The Pyre near walls sample about `#231814` and `#1D110F`. The mouth is still a small orange square down the stair. Not called met.
+
+At `f8a3455`: `bash scripts/dev/test.sh` exit 0, pass=937 fail=0, 186 s. `dotnet build` exit 0, 0 errors, 5 warnings (the same five). `tools/ci.sh --full` exit 0, log `/tmp/remiris-ci/20261203-055409`: build ok (10 warning lines), data ok (29 cutscenes, 0 overrides), core ok pass=937 fail=0 error_lines=7, access ok, routes ok (same matrix, including the chain rows), regress skipped (`158243b`), bench ok with the draw-call budget broken on 4 paths.
