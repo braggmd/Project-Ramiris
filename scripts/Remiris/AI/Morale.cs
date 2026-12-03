@@ -63,7 +63,7 @@ public sealed class Morale
         foreach (var h in hunters)
         {
             if (hold) continue;
-            if (h.Band == PackBand.Broken) { h.Fleeing = true; h.BrokenLeft = Mathf.Max(h.BrokenLeft, 6f); }
+            // Pack Hunters are thralls: they lose the Warden's leash but never flee (Oriid 11/25, card 12/03).
         }
         foreach (var h in linked.Where(m => m.Owner.Kind == EnemyAI.ThrallKind.Hulk))
         {
@@ -87,7 +87,7 @@ public sealed class Morale
         {
             m.Add(-pen);
             m._calmT = 0f;
-            if (m.Band == PackBand.Broken && m.Owner.Kind != EnemyAI.ThrallKind.Hulk) { m.Fleeing = true; m.BrokenLeft = Mathf.Max(m.BrokenLeft, 4f); }
+            if (m.Band == PackBand.Broken && m.Owner.Kind == EnemyAI.ThrallKind.None) { m.Fleeing = true; m.BrokenLeft = Mathf.Max(m.BrokenLeft, 4f); }   // only cultists run
             n++;
         }
         return n;

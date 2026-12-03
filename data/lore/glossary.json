@@ -440,7 +440,7 @@
    "name": "Warrenkin",
    "status": "CANON",
    "source": "C, RF",
-   "what": "The wider Rabbit Folk lineage in the Frostshatter Peaks. Made by the First King, permanently (Oriid 12/02)"
+   "what": "The wider Rabbit Folk lineage in the Frostshatter Peaks. Normal humans the First King changed in desperation against the army of the Unknown (canon.md:106, Oriid 11/17)"
   },
   {
    "cat": "Factions",
@@ -461,7 +461,7 @@
    "name": "Beast Tribes",
    "status": "CANON",
    "source": "C",
-   "what": "Four hostile sub-tribes born of Remiris experiments on cryo-animals. No trade, no alliances"
+   "what": "Four hostile sub-tribes born of Remiris experiments on cryo-animals: mindless corpse puppets, the Cult's muscle. They do not fear, flee, parley or surrender. No trade, no alliances"
   },
   {
    "cat": "Factions",
@@ -665,13 +665,6 @@
    "status": "LUNA",
    "source": "LN, CB",
    "what": "Priest; twists Temperance. Hunt owner: the Great Houses"
-  },
-  {
-   "cat": "People",
-   "name": "Ottilie Krenn, the Vestal",
-   "status": "DRAFT",
-   "source": "CB",
-   "what": "CUT [Oriid via card - 17:07 - 12/02/2026]: Cassius is one of six priests. Was the sixth priest; twisted Chastity. Hunt owner: the City Guard and, in secret, the Veiled Flame"
   },
   {
    "cat": "People",

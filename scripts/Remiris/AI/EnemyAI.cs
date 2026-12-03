@@ -903,7 +903,10 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     bool FleeTick(float d, float sf)
     {
         var m = Morale.Of(this);
-        bool can = m.Fleeing && Kind is not (ThrallKind.Warden or ThrallKind.Hulk) && !Blind
+        // Thralls are mindless corpse puppets ([Oriid Direct - 12:13 - 11/25/2026], kept by Oriid's card 12/03/2026): no morale, never flee.
+        // Only cultists (and a Skirler flock's short scatter, a flock move, not fear) can run.
+        bool mindless = Kind != ThrallKind.None && !(EnemyRole.Of(this) is { ScatterT: > 0f });
+        bool can = m.Fleeing && !mindless && !Blind
                    && State is AiState.Chase or AiState.Circle or AiState.Approach or AiState.Search or AiState.Suspicious or AiState.Recover
                    && Target?.Body != null && IsInstanceValid(Target.Body);
         if (!can)

@@ -23,7 +23,8 @@ public partial class CoreLoopTest
         await Frames(3);
         var hunter = Morale.Of(linked);
         var hulkM = Morale.Of(hulk);
-        bool fled = hunter.Value <= 20.1f && hunter.Fleeing && hunter.BrokenLeft >= 6f && !loose.Health.IsDead && Mathf.IsEqualApprox(Morale.Of(loose).Value, beforeLoose, 0.1f);
+        // thralls never flee (Oriid 11/25, card 12/03): a broken Pack Hunter keeps fighting
+        bool fled = hunter.Value <= 20.1f && !hunter.Fleeing && !linked.FleeingNow && !loose.Health.IsDead && Mathf.IsEqualApprox(Morale.Of(loose).Value, beforeLoose, 0.1f);
         bool unleashed = hulk.Unleashed && hulkM.UnleashedLeft > 11f && hulk.ChainedTo == null;
 
         var ally = EnemyAI.Spawn(_main, "thrall_pack", linked.GlobalPosition + new Vector3(1f, 0f, 0f), 0f);
@@ -68,7 +69,7 @@ public partial class CoreLoopTest
         bool held = pack.All(p => !Morale.Of(p).Fleeing && Morale.Of(p).Value > 30f && Morale.Of(p).Band == PackBand.Shaken);
 
         Check(fled && unleashed && rallied && stepOff && emptyDenom && shown && held,
-            "A dead Warden breaks its linked hunters and unleashes its Hulk. Rally lifts a shaken ally. The numbers step stays off at 0",
+            "A dead Warden breaks its linked hunters (they keep fighting: thralls never flee) and unleashes its Hulk. Rally lifts a shaken ally. The numbers step stays off at 0",
             $"flee={fled} ({hunter.Value:0} loose={Morale.Of(loose).Value:0}) hulk={unleashed} rally={rallied} ({allyM.Value:0}) step={withStep:0.0} bias={hunter.Bias} denom0={emptyDenom} held={held} text={shown}");
 
         foreach (var e in new[] { warden, linked, loose, hulk, ally, warden2 }.Concat(pack))
