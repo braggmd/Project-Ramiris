@@ -335,3 +335,29 @@ pass=917 fail=0 error_lines=7
 917 is the earlier 916 plus the new Q28 check. Sprint, dodge, and swing checks that used to expect a drain now pass under the dropped gate. The seven `ERROR:` lines are the same `GetMeta("kind")` noise and the Jolt leak at exit.
 
 `tools/ci.sh --full` was not started a second time. The first run already showed build, data, core, access, and routes green on the pre-ticket assembly, and the regress stage does not launch the test scene. A second `--full` would repeat that title-screen wait for 23 suites.
+
+## E. Mountains Call feasibility (MC-3, MC-4, MC-7)
+
+Paper only. Nothing in this section is built. The house slice is not in this repo. Sizes are for a later project decision, not this slice.
+
+**MC-3, view. Feasible. Size S for the kid boom that already exists. Size M for a first-person mode. What breaks if first-person is bolted onto Ramiris.**
+
+The camera is a third-person boom: pivot, then `SpringArm3D`, then `Camera3D` (`RemirisCamera.cs:6`, setup at `:44-51`). Child view already drops the rig to child eye height and shortens the boom (`RemirisCamera.cs:54-80`, `SetChildView`). `PlayerController.ChildMode` (`PlayerController.cs:37`) is the kid body. Lock-on, cast aim, and the spring arm all assume that boom. A first-person mode is a new camera path. It would clip in doorways until the arm length is 0 and the eye sits on the head, and every aim helper that reads the boom camera would need a pass. The notes do not say first-person (MC-Q1). Kid third-person is already here. First-person waits on that card. Building it inside Ramiris also drags the power camera. [UNVERIFIED] how many aim call sites read `SpringArm3D` by name. The boom type itself is verified.
+
+**MC-4, fast death. Feasible on the existing hook. Size S for a presentation pass. Do not shorten the Ramiris timer as part of the Pyre slice.**
+
+`Health.OnDeath` posts "You went down - respawning" and sets `_respawnTimer = 2f` (`PlayerController.cs:356-363`). The physics step counts that down and calls `Respawn` (`PlayerController.cs:697-700`). There is no scene change on that path. "Under 2.0 s" fails today because the timer is exactly 2 seconds, and the toast is a line of player-facing text. A black overlay and a shorter timer fit on this hook. Campaign fights do not use it: `OnKidDied` returns true while `Fighting`, and `Retry` shows the `retry.down` card (`Campaign.cs:1330-1334`). Walkthrough step 14 expects that card. Changing the 2 second timer or the toast would change Ramiris. Mountains Call should own its own death presentation. The "hands off the face" look does not exist. [UNVERIFIED] whether a full-screen black `ColorRect` can fade in one frame headless. The timer and the hook are verified.
+
+**MC-7, wolf v0. Feasible as a new enemy, not as a Thrall rename. Size M. What breaks if it reuses Thrall hearing unchanged.**
+
+Patrol, Search, and Chase exist (`EnemyAI.cs:12`). Hide spots and a 60 percent inspect roll exist (`EnemyAIV55.cs:91-102`, `StealthTuning.InspectChance` at `StealthTuning.cs:119`). A thrown rock calls `HearNoise`, which enters `Search`, walks to the point, looks for about 4 seconds, and goes back (`EnemyAIV55.cs:33-44`). It does not enter `Chase`. Sprint noise is 16 m (`StealthTuning.cs:29`, read by `PlayerController.NoiseRadius` at `PlayerController.cs:57-69`). Sight is what starts a chase. `ForceAllFours` (`EnemyAI.cs:219`, used at `:334`) is a display pose for Thralls, not a wolf rig. There is no wolf def, no quadruped, and no house level. A wolf that chases because the player sprinted inside 16 m, with no sight, is a new rule. Putting that rule on Thralls would change the Festival, where sound alone must not start a chase. Build the wolf as its own def after MC-Q4 says where the project lives. [UNVERIFIED] a full inventory of every `Enter(AiState.Chase)` site. The rock path and the sprint radius are verified.
+
+## F. Ticket verdicts
+
+| Ticket | Verdict | Size | What |
+|---|---|---|---|
+| SL-6 | CHANGES | M | `0024` and `0025` do not apply. The rest of each patch is clean. Hand-merge `BlockoutScene.cs` (the perf dictionary at line 143, and the two spawn lines `0025` wants after `TeleportTo` at line 98) and add `FestivalStageTests` beside `WorldTests` at `CoreLoopTestLevels7.cs:232`. Apply `0024` first. |
+| SL-1 | CHANGES | L | `0025` is the course, the origin starts, and `shelter_cots`. It does not load that course from `Campaign.QuestRun`, which still plays talk cards (`Campaign.cs:234`). After the merge, the campaign should start on the course. Quest flags the course events do not raise stay on `QuestForced`, with the card kept only for those. Spare X on this tree is 120, past-line 128 (`FestivalCourse.cs:407`, `:560`). |
+| SL-2 | CONFIRM | M | The hold belongs in `EchoWalker.Step` (`EchoWalker.cs:116-124`), default off, on for `pyre_r6` only. 4 m stays a PROTOTYPE guess. The walker already sets `labyrinth.pyre.echo` when it fades (`EchoWalker.cs:133`) with the force off. Wiring the existing draft talks is a `Started` subscriber. No new words. |
+| SL-3 | CHANGES | M | A route bool is a small add on `QuestData.Route` (`QuestLog.cs:86-90`). The queue's C1 also turns `Labyrinths.Gating` and `WardsInCampaign` off unless the route says on. That changes today's defaults (`Campaign.cs:113` forces gating on for every campaign, `WardsInCampaign` is true). It stays OPTION until Duke logs Oriid's words. The build will do the route switch and flag the default change instead of shipping it as canon. |
+| DD-1 | CONFIRM | S | Section D. The trace landed every Pyre room death at the yard ready point, 3000 m from the room entry. `SetReturnPoint` on room entry is the fix. Keeper `Fight` stays on `RespawnAt`. |
