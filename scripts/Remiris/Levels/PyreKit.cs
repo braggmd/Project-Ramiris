@@ -182,8 +182,10 @@ public partial class PyreKit : Node3D
         if (_source != null && !SourceTaken && P != null && IsInstanceValid(P))
         {
             bool use = Input.IsActionPressed(InputActions.Use);
-            if (use && !_useWas && Flat(P.GlobalPosition - _source.GlobalPosition) <= PyreTuning.UseReach) TakeSource();
-            _useWas = use;
+            var by = Remiris.Coop.CoopWorld.UserNear(GetTree(), _source.GlobalPosition, PyreTuning.UseReach, use, P);   // v9 co-op: either player
+            bool any = by != null;
+            if (any && !_useWas) TakeSource();
+            _useWas = any;
         }
 
         foreach (var f in Fuels)

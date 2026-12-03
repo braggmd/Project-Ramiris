@@ -106,7 +106,9 @@ public abstract partial class SiteKit : Node3D
 
     public override void _PhysicsProcess(double delta)
     {
-        bool use = InputMap.HasAction(InputActions.Use) && Input.IsActionPressed(InputActions.Use);
+        bool use = InputMap.HasAction(InputActions.Use) && Input.IsActionPressed(InputActions.Use)
+                   || Remiris.Coop.CoopWorld.OtherSeatUse(GetTree());   // v9 co-op: either player works a piece
+        HookSeatCasts();
         Step((float)delta, use);
     }
 
@@ -118,7 +120,22 @@ public abstract partial class SiteKit : Node3D
         Tick(d);
     }
 
-    protected bool Near(Vector3 world, float reach) => (PlayerAt with { Y = 0 }).DistanceTo(world with { Y = 0 }) <= reach && Mathf.Abs(PlayerAt.Y - world.Y) < 3f;
+    protected bool Near(Vector3 world, float reach) => NearOne(PlayerAt, world, reach)
+        || Feet == null && IsInsideTree() && Remiris.Coop.CoopWorld.TwoIn(GetTree()) && Remiris.Coop.CoopWorld.Seats(GetTree()).Any(s => !s.IsSeat1 && NearOne(s.GlobalPosition, world, reach));
+    static bool NearOne(Vector3 at, Vector3 world, float reach) => (at with { Y = 0 }).DistanceTo(world with { Y = 0 }) <= reach && Mathf.Abs(at.Y - world.Y) < 3f;
+
+    // v9 co-op: player 2's casts hit the puzzle pieces too (seat 1's caster is hooked in _Ready)
+    readonly HashSet<Remiris.Field.PolarityCaster> _seatCasters = new();
+    public int SeatCastersHooked => _seatCasters.Count;
+    void HookSeatCasts()
+    {
+        if (!IsInsideTree()) return;
+        foreach (var s in Remiris.Coop.PlayableRoster.Players(GetTree()))
+        {
+            if (s == P || s.Caster == null || !_seatCasters.Add(s.Caster)) continue;
+            s.Caster.OnCast += (pol, _, end, _, _) => { if (IsInstanceValid(this)) Hit(pol, end); };
+        }
+    }
 
     /// <summary>Walk up to a power's source: it jumps to the hands (sets power.&lt;name&gt;) once.</summary>
     protected void Source(string objId, string power, string line)

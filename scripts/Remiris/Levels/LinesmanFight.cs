@@ -174,16 +174,23 @@ public partial class LinesmanFight : Node
             var c = r.GetCenter();
             ElementWorld.ApplyElementAt(new Vector3(c.X, ChannelTop, c.Y), Polarity.Electrostatic, 1f, 2f, Body);
         }
-        var p = Arena.Level?.Player ?? GetTree()?.GetFirstNodeInGroup("player") as Remiris.Player.PlayerController;
-        if (p == null || !IsInstanceValid(p) || m == null) return false;
-        float dist = p.GlobalPosition.DistanceTo(Body.GlobalPosition);
-        float reach = Mathf.Max(m.Range, Constants.BossMoveMinRange);
-        if (dist <= reach || dist > reach + WetReach || !Carries(p.GlobalPosition)) return false;
-        float dmg = m.Damage * Remiris.Systems.DifficultyRows.FoeDamageMult(!p.ChildMode);
-        var to = p.GlobalPosition - Body.GlobalPosition; to.Y = 0f;
-        p.TakeHit(dmg, (to.LengthSquared() > 0.01f ? to.Normalized() : Vector3.Forward) * 2f, Body);
-        WetHits++;
-        Beats.Play("sv_keeper_wet");
-        return true;
+        var p1 = Arena.Level?.Player ?? GetTree()?.GetFirstNodeInGroup("player") as Remiris.Player.PlayerController;
+        if (m == null) return false;
+        // v9 co-op: the channels carry the whip to everyone standing in the wet, both players
+        bool any = false;
+        foreach (var p in Remiris.Coop.CoopWorld.Seats(GetTree(), p1))
+        {
+            if (p == null || !IsInstanceValid(p)) continue;
+            float dist = p.GlobalPosition.DistanceTo(Body.GlobalPosition);
+            float reach = Mathf.Max(m.Range, Constants.BossMoveMinRange);
+            if (dist <= reach || dist > reach + WetReach || !Carries(p.GlobalPosition)) continue;
+            float dmg = m.Damage * Remiris.Systems.DifficultyRows.FoeDamageMult(!p.ChildMode);
+            var to = p.GlobalPosition - Body.GlobalPosition; to.Y = 0f;
+            p.TakeHit(dmg, (to.LengthSquared() > 0.01f ? to.Normalized() : Vector3.Forward) * 2f, Body);
+            WetHits++;
+            any = true;
+        }
+        if (any) Beats.Play("sv_keeper_wet");
+        return any;
     }
 }

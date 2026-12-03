@@ -47,7 +47,7 @@ public partial class Campaign
         var holm = YardHolm(at);
         while (Alive(g) && IsInstanceValid(holm) && !StoryFlags.Has("campaign.awakened"))
         {
-            if (!Talking && !YardRunning && _kid != null && Flat(holm.GlobalPosition - _kid.GlobalPosition) < Constants.YardCallRange)
+            if (!Talking && !YardRunning && _kid != null && YardSeats().Any(s => Flat(holm.GlobalPosition - s.GlobalPosition) < Constants.YardCallRange))
             {
                 await HolmYard(g, holm);
                 break;
@@ -90,7 +90,7 @@ public partial class Campaign
         {
             if (_skip) { _skip = false; return false; }
             if (done()) return true;
-            _kid.Health.SetCurrent(Mathf.Max(_kid.Health.Current, _kid.Health.MaxHealth * 0.3f));   // bouts, not fights
+            foreach (var s in YardSeats()) s.Health.SetCurrent(Mathf.Max(s.Health.Current, s.Health.MaxHealth * 0.3f));   // bouts, not fights (both players in co-op)
             each?.Invoke();
             t += (float)GetProcessDeltaTime();
             await Frame();
@@ -103,12 +103,13 @@ public partial class Campaign
         YardRunning = true;
         await Scene(g, "ob_yard_intro", Holm);
         if (!Alive(g) || !StoryFlags.Has(YardOn)) { YardRunning = false; return; }
-        if (_kid.Combat.Weapon == null)
-        {   // "Take the practice blade."
-            var inv = _kid.Inventory;
-            var blade = Remiris.Items.ItemDatabase.Create(Remiris.Items.ItemDatabase.StreetCleaver);
-            if (inv.TryAdd(blade)) { inv.EquipTo(blade, Remiris.Inventory.EquipSlot.LeftHand); _kid.Combat.ApplyWeapon(blade.Def); }
-        }
+        foreach (var s in YardSeats())
+            if (s.Combat.Weapon == null)
+            {   // "Take the practice blade." (one each in co-op)
+                var inv = s.Inventory;
+                var blade = Remiris.Items.ItemDatabase.Create(Remiris.Items.ItemDatabase.StreetCleaver);
+                if (inv.TryAdd(blade)) { inv.EquipTo(blade, Remiris.Inventory.EquipSlot.LeftHand); s.Combat.ApplyWeapon(blade.Def); }
+            }
         var toHolm = holm.GlobalPosition - _kid.GlobalPosition; toHolm.Y = 0f;
         var side = toHolm.LengthSquared() > 0.01f ? toHolm.Normalized() : Vector3.Forward;
         var kAt = _kid.GlobalPosition + side * 2.2f;
@@ -116,29 +117,41 @@ public partial class Campaign
         knight.Health.MaxHealth = 4000f; knight.Health.Heal(4000f);
         knight.Freeze_(true);
         knight.OnAttackLanded += (_, _) => { };
-        System.Func<float, Vector3, Node, bool> soft = (dmg, kb, src) =>
-        {   // practice blades: the knight's blows land soft, through the usual block and parry
-            if (src != knight || _softHit) return false;
-            _softHit = true; _kid.TakeHit(dmg * Constants.YardKnightDamageMult, kb * 0.5f, src); _softHit = false;
-            return true;
-        };
-        var prevOverride = _kid.HitOverride;
-        _kid.HitOverride = soft;
-        void Spar() { if (IsInstanceValid(knight) && knight.State != AiState.Windup && knight.State != AiState.Strike) knight.ForceMoveId = "slash"; }
+        // practice blades: the knight's blows land soft, through the usual block and parry (on each player in co-op)
+        var seats = YardSeats();
+        var prevOverrides = new Dictionary<Remiris.Player.PlayerController, System.Func<float, Vector3, Node, bool>>();
+        foreach (var s in seats)
+        {
+            var who = s;
+            prevOverrides[who] = who.HitOverride;
+            who.HitOverride = (dmg, kb, src) =>
+            {
+                if (src != knight || _softHit) return false;
+                _softHit = true; who.TakeHit(dmg * Constants.YardKnightDamageMult, kb * 0.5f, src); _softHit = false;
+                return true;
+            };
+        }
+        void Spar()
+        {
+            if (!IsInstanceValid(knight) || knight.State == AiState.Windup || knight.State == AiState.Strike) return;
+            knight.ForceMoveId = "slash";
+            if (seats.Count > 1) knight.Target = Remiris.Coop.CoopWorld.Nearest(GetTree(), knight.GlobalPosition, _kid);   // he spars whoever is closest
+        }
+        int Sum(System.Func<Remiris.Player.PlayerController, int> f) => seats.Where(IsInstanceValid).Sum(f);
 
         // 1. the string
         YardLesson = "string";
         await Scene(g, "ob_yard_string", Holm);
-        int fin0 = _kid.Combat.FinishersStarted;
-        await YardWait(g, () => _kid.Combat.FinishersStarted > fin0, Constants.YardLessonSeconds);
+        int fin0 = Sum(s => s.Combat.FinishersStarted);
+        await YardWait(g, () => Sum(s => s.Combat.FinishersStarted) > fin0, Constants.YardLessonSeconds);
         YardLessons++;
 
         // 2. the parry: he swings now
         YardLesson = "parry";
         await Scene(g, "ob_yard_parry", Holm);
-        int par0 = _kid.Parries;
+        int par0 = Sum(s => s.Parries);
         knight.Target = _kid; knight.Freeze_(false);
-        await YardWait(g, () => _kid.Parries > par0, Constants.YardLessonSeconds, Spar);
+        await YardWait(g, () => Sum(s => s.Parries) > par0, Constants.YardLessonSeconds, Spar);
         YardLessons++;
 
         // 3. the break
@@ -175,12 +188,14 @@ public partial class Campaign
         await YardWait(g, () => YardPanel == null || !IsInstanceValid(YardPanel) || YardPanel.Broken, Constants.YardLessonSeconds);
         YardLessons++;
 
-        _kid.HitOverride = prevOverride;
+        foreach (var kv in prevOverrides) if (IsInstanceValid(kv.Key)) kv.Key.HitOverride = kv.Value;
         StoryFlags.Set(YardDone);
         YardLesson = "done";
         YardRunning = false;
     }
     bool _softHit;
+    /// <summary>v9 co-op: everyone in Holm's yard (the story player alone when solo).</summary>
+    List<Remiris.Player.PlayerController> YardSeats() => Remiris.Coop.CoopWorld.Seats(GetTree(), _kid);
 
     Breakable YardWall(Vector3 at, Vector3 facing)
     {

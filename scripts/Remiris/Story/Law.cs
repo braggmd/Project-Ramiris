@@ -78,6 +78,8 @@ public partial class Law : Node
     public int Unseen { get; private set; }
     public int Reports { get; private set; }
     public int Settled { get; private set; }
+    /// <summary>v9 co-op: settlements a guard made by reaching player 2.</summary>
+    public int SettledSeat2 { get; private set; }
     public int CellNights { get; private set; }
     public int FinesOwed => WorldState.GetInt("law.fines_owed");
     /// <summary>Marks the guard took from the purse at the last settling.</summary>
@@ -143,20 +145,25 @@ public partial class Law : Node
         }
         if (_p == null || !IsInstanceValid(_p)) return;
         var folk = RingFolk.Instance;
-        var at = _p.GlobalPosition;
+        // v9 co-op: one warrant for the pair. Either player's blade is an assault, either one seen keeps the heat up,
+        // and a guard who reaches either one settles it for both.
+        var seats = IsInsideTree() ? Remiris.Coop.CoopWorld.Seats(GetTree(), _p) : new List<PlayerController> { _p };
 
         // a blade swung beside a citizen is an assault
         _assaultCool = Mathf.Max(0f, _assaultCool - d);
-        if (_assaultCool <= 0f && _p.SwingActive && folk?.NearestOut(at, Constants.LawAssaultReach) != null)
-        { _assaultCool = Constants.LawAssaultCooldown; Commit("assault", at); }
+        foreach (var s in seats)
+            if (_assaultCool <= 0f && s.SwingActive && folk?.NearestOut(s.GlobalPosition, Constants.LawAssaultReach) != null)
+            { _assaultCool = Constants.LawAssaultCooldown; Commit("assault", s.GlobalPosition); }
 
         if (Heat <= 0f) return;
-        var near = folk?.NearestOut(at, Constants.LawGuardSight, IsGuard);
-        if (near != null)
+        foreach (var s in seats)
         {
+            var at = s.GlobalPosition;
+            var near = folk?.NearestOut(at, Constants.LawGuardSight, IsGuard);
+            if (near == null) continue;
             _unseenT = 0f;
             var to = near.Value.body.GlobalPosition - at; to.Y = 0f;
-            if (Level >= 1 && to.Length() <= Constants.LawArrestRange) Settle(near.Value.who.Name);
+            if (Level >= 1 && to.Length() <= Constants.LawArrestRange) { if (!s.IsSeat1) SettledSeat2++; Settle(near.Value.who.Name); }
             return;
         }
         _unseenT += d;

@@ -39,6 +39,9 @@ public partial class HoarfrostKit : Node3D
     public float BridgeLength = 4f, BridgeSeconds = 5f;
     public Node3D Lantern { get; private set; }
     public bool Carrying { get; private set; }
+    /// <summary>v9 co-op: who carries the lantern (null = seat 1, as solo).</summary>
+    public Remiris.Player.PlayerController LanternCarrier { get; set; }
+    Remiris.Player.PlayerController Holder => LanternCarrier != null && IsInstanceValid(LanternCarrier) ? LanternCarrier : P;
     public int Shoves { get; private set; }
     public float DoorHeat { get; private set; }
     /// <summary>The r4 squeeze's mouth: solid only while the lantern is carried ("too narrow with the lantern").</summary>
@@ -251,9 +254,13 @@ public partial class HoarfrostKit : Node3D
         if (P != null && IsInstanceValid(P) && Lantern != null)
         {
             bool use = InputMap.HasAction(InputActions.Use) && Input.IsActionPressed(InputActions.Use);
-            if (use && !_useWas) ToggleLantern();
-            _useWas = use;
-            if (Carrying) Lantern.GlobalPosition = P.GlobalPosition + P.GlobalBasis.X * 0.45f + Vector3.Up * 1.0f;
+            // v9 co-op: either player picks it up or sets it down; it rides with whoever took it
+            var by = Remiris.Coop.CoopWorld.TwoIn(GetTree()) ? Remiris.Coop.CoopWorld.UserNear(GetTree(), Lantern.GlobalPosition, LevelTuning.LanternReach + 1.5f, use, P) : (use ? P : null);
+            bool any = by != null;
+            if (any && !_useWas) { if (!Carrying) LanternCarrier = by; ToggleLantern(); }
+            _useWas = any;
+            var carrier = LanternCarrier != null && IsInstanceValid(LanternCarrier) ? LanternCarrier : P;
+            if (Carrying) Lantern.GlobalPosition = carrier.GlobalPosition + carrier.GlobalBasis.X * 0.45f + Vector3.Up * 1.0f;
         }
         // the warm trench: off a bridge, it pushes the player back with a stagger and a minor burn
         if (P != null && IsInstanceValid(P))
@@ -297,7 +304,7 @@ public partial class HoarfrostKit : Node3D
     /// <summary>The lantern takes the secondary hand: that hand cannot cast while it is carried.</summary>
     void HoldHand(bool carry)
     {
-        var caster = P != null && IsInstanceValid(P) ? P.Caster : null;
+        var h = Holder; var caster = h != null && IsInstanceValid(h) ? h.Caster : null;
         if (caster == null) return;
         if (carry && _handWas == null)
         {
@@ -334,7 +341,7 @@ public partial class HoarfrostKit : Node3D
         if (Lantern == null) return false;
         if (!Carrying)
         {
-            if (P == null || P.GlobalPosition.DistanceTo(Lantern.GlobalPosition) > LevelTuning.LanternReach) return false;
+            if (Holder == null || Holder.GlobalPosition.DistanceTo(Lantern.GlobalPosition) > LevelTuning.LanternReach) { LanternCarrier = null; return false; }
             Carrying = true;
             StoryFlags.Set("hoar_lantern_carried");
             StoryFlags.Clear("hoar_lantern_hung");   // taken back off the hook
@@ -343,7 +350,8 @@ public partial class HoarfrostKit : Node3D
         }
         Carrying = false;
         HoldHand(false);
-        if (P != null) Lantern.GlobalPosition = P.GlobalPosition + P.GlobalBasis.X * 0.6f;
+        if (Holder != null) Lantern.GlobalPosition = Holder.GlobalPosition + Holder.GlobalBasis.X * 0.6f;
+        LanternCarrier = null;
         if (Hook != null && Hook.GlobalPosition.DistanceTo(Lantern.GlobalPosition) <= LevelTuning.LanternReach)
         {
             Lantern.GlobalPosition = Hook.GlobalPosition;
