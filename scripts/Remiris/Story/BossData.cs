@@ -42,6 +42,11 @@ public sealed class BossData
     public string ArenaGround = ""; public float ArenaGroundRing; public bool PostureBreaksWard, WalksFire;
     /// <summary>v9 combat round 4: the body never walks (ai "stationary", the Bellwright at the tree's foot).</summary>
     public bool Stationary;
+    /// <summary>v9 combat round 4, the duels (Cassius, Wade): N clean parries in a row reel him for S seconds ("parryReel":
+    /// {"count", "seconds"}); moves whose parry reels him at once ("parryReelMoves"); his reel under the mantle
+    /// ("mantleReel"); how fast his guard refills ("guardRegen").</summary>
+    public int ParryReelCount; public float ParryReelSeconds, MantleReel, GuardRegen = 1f;
+    public readonly HashSet<string> ParryReelMoves = new();
     /// <summary>v9 combat round 3: a fight move's peril ("peril": thrust / sweep / grab), answered like a foe's (EnemyMoves.cs);
     /// the Linesman's posts and water channels belong to the level's arena (Levels/LinesmanFight.cs).</summary>
     public readonly Dictionary<string, Remiris.AI.Peril> Perils = new();
@@ -112,6 +117,9 @@ public sealed class BossData
         { b.ArenaScene = S(arena, "scene"); b.ArenaGround = S(arena, "ground"); b.ArenaGroundRing = F(arena, "groundRing"); }
         b.PostureBreaksWard = f.TryGetProperty("postureBreaksWard", out var pbw) && pbw.ValueKind == JsonValueKind.True;
         b.WalksFire = f.TryGetProperty("walksFire", out var wf) && wf.ValueKind == JsonValueKind.True;
+        if (f.TryGetProperty("parryReel", out var prl) && prl.ValueKind == JsonValueKind.Object) { b.ParryReelCount = (int)F(prl, "count"); b.ParryReelSeconds = F(prl, "seconds"); }
+        if (f.TryGetProperty("parryReelMoves", out var prm) && prm.ValueKind == JsonValueKind.Array) foreach (var x in prm.EnumerateArray()) b.ParryReelMoves.Add(x.GetString());
+        b.MantleReel = F(f, "mantleReel"); b.GuardRegen = F(f, "guardRegen", 1f);
         b.Stationary = f.TryGetProperty("ai", out var ai) && ai.ValueKind == JsonValueKind.Object && ai.TryGetProperty("stationary", out var st) && st.ValueKind == JsonValueKind.True;
         if (f.TryGetProperty("hooks", out var hooks) && hooks.ValueKind == JsonValueKind.Array)
             foreach (var h in hooks.EnumerateArray()) b.Hooks.Add((S(h, "id"), (int)F(h, "count", 1f)));
@@ -345,6 +353,13 @@ public partial class BossMoves : Node
 
     void Land(float dist)
     {
+        int par0 = _p.Parries; float hp0 = _p.Health.Current;
+        LandCore(dist);
+        AfterLand(_p.Parries > par0, _p.Health.Current < hp0 - 0.01f);   // v9 combat round 4: the duels' parry reels (BossMovesFight.cs)
+    }
+
+    void LandCore(float dist)
+    {
         if (LandEffect()) { Missed++; return; }
         if (_landHandled) { _landHandled = false; Landed++; return; }   // the move dealt its own hit (BossMovesFight.cs)
         dist = Body.GlobalPosition.DistanceTo(_p.GlobalPosition);
@@ -374,6 +389,6 @@ public partial class BossMoves : Node
     }
 
     public void ForceStage(int s) => EnterStage(System.Math.Clamp(s, 0, Data.MaxStage));
-    public override void _ExitTree() { if (Body != null && IsInstanceValid(Body)) Body.Freeze_(false); }
+    public override void _ExitTree() { if (Body != null && IsInstanceValid(Body)) Body.Freeze_(false); DuelExit(); }
     public string OverlayText() => $"boss moves: stage {Stage} breaks {Breaks} {Now} {Current?.Id} started {Started} landed {Landed} missed {Missed}";
 }

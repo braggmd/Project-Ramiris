@@ -120,14 +120,14 @@
           "sound": "the soldiers' drum answers"
         },
         "defend": "fight the line or break the drummer",
-        "fromStage": 0,
+        "fromStage": 1,
         "does": "Calls 3 soldiers (cultist body) from the edge; at most 5 on the field; the drummer at the banner line repeats the call every 20 s until struck",
         "cooldown": 20
       },
       {
         "id": "ground_well",
         "name": "Ground well",
-        "kind": "area",
+        "kind": "well",
         "windup": 1.1,
         "active": 1.5,
         "recover": 0.8,
@@ -138,7 +138,7 @@
           "sound": "a low thrum under the floor"
         },
         "defend": "dodge out; it pulls toward him, then he swings",
-        "fromStage": 0,
+        "fromStage": 2,
         "does": "His Draw: a 5 m well that pulls for 1.5 s, followed by a cleave",
         "cooldown": 10
       },
@@ -156,7 +156,7 @@
           "sound": "boots on stone, fast"
         },
         "defend": "side-dodge; he hits a wall and is stunned 2 s if he misses into one",
-        "fromStage": 0,
+        "fromStage": 2,
         "does": "Straight-line charge; walls in the arena are the answer",
         "cooldown": 9
       }
@@ -174,6 +174,18 @@
           "charge"
         ],
         "note": "Tier 2: one fixed Draw ward (Thrum or Volt answer it); no re-forms. The fight is the moveset"
+      },
+      {
+        "stage": 1,
+        "trigger": "ward_break_1",
+        "ward": "reform_rule",
+        "addMove": "formation_call"
+      },
+      {
+        "stage": 2,
+        "trigger": "ward_break_2",
+        "ward": "reform_rule",
+        "addMove": "ground_well"
       }
     ],
     "ai": {
@@ -187,7 +199,14 @@
       "spare": "at 10% he kneels and drops the sword; the player chooses (major choice handled by the story's talk). He never begs"
     },
     "carries": "Chastity, with the Rime Bride [Oriid via card - 17:23 - 12/02/2026]: in the duel, a spared Wade gives Chastity +2 (Virtues.DeedKind good, weight 2)",
-    "coop": "formation_call adds 1 more soldier per call; the charge targets the player further away"
+    "coop": "formation_call adds 1 more soldier per call; the charge targets the player further away",
+    "parryReel": {
+      "count": 0,
+      "seconds": 2.2
+    },
+    "parryReelMoves": [
+      "charge"
+    ]
   },
   "fightSource": "Boss fights v1 (systems thread 12/02): Claude/systems/Boss_fights_v1_OPTION.md. Story beats: Labyrinth interiors, Boss encounter scripts, Final boss Celestial. All DRAFT"
 }

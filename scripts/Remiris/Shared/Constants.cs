@@ -1099,4 +1099,14 @@ public static class Constants
     public const float WadeParryReach = 2.6f;        // PROTOTYPE [GUESS]
     public const float TandemBurstRadius = 3f;       // story thread: the charged burst stuns within 3 m
     public const float TandemStunSeconds = 2f;       // PROTOTYPE [GUESS]
+    // v9 combat round 4: the duels, Cassius and Wade (Story/BossMovesFight.cs; story thread's big fight scripts)
+    public const float WadeGuardSeconds = 2.5f;      // story thread: iron guard takes nothing from the front for 2.5 s
+    public const float WadeGuardThrumPosture = 0.4f; // PROTOTYPE [GUESS]: Thrum breaks the guard and fills this much bar
+    public const int WadeRows = 6;                   // PROTOTYPE [GUESS]: shield rows round the arena
+    public const float WadeRowRadius = 9f;           // PROTOTYPE [GUESS]: m the rows shrink the arena to
+    public const float WellReachMult = 1.4f;         // PROTOTYPE [GUESS]: the well pulls from this far (x its ring)
+    public const float WellPullSpeed = 3f;           // PROTOTYPE [GUESS] m/s
+    public const float SealPullSpeed = 3.5f;         // PROTOTYPE [GUESS] m/s
+    public const float AnchorCastWindow = 2f;        // PROTOTYPE [GUESS]: a Hoarfrost or Draw cast this recent anchors
+    public const float CassiusCraftDamage = 12f;     // PROTOTYPE [GUESS]
 }

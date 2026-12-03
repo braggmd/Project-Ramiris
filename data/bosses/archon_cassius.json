@@ -195,9 +195,9 @@
       {
         "id": "seal_pull",
         "name": "Seal pull",
-        "kind": "pull",
+        "kind": "seal",
         "windup": 1.2,
-        "active": 2.0,
+        "active": 2.5,
         "recover": 1.0,
         "damage": 10,
         "range": 28,
@@ -312,7 +312,13 @@
       "needs": "the celestial ward broken",
       "scene": "a5_cassius_end"
     },
-    "coop": "the seal pull picks the player nearer the door; the hand ring centres between both players"
+    "coop": "the seal pull picks the player nearer the door; the hand ring centres between both players",
+    "parryReel": {
+      "count": 3,
+      "seconds": 2.2
+    },
+    "mantleReel": 1.2,
+    "guardRegen": 2.5
   },
   "fightSource": "Boss fights v1 (systems thread 12/02): Claude/systems/Boss_fights_v1_OPTION.md. Story beats: Labyrinth interiors, Boss encounter scripts, Final boss Celestial. All DRAFT"
 }

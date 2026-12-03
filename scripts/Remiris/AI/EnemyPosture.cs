@@ -83,7 +83,7 @@ public partial class EnemyAI
     void BreakPosture()
     {
         PostureBreaks++;
-        float t = LiveTuning.Get("combat.posture_break_time", Constants.PostureBreakTime);
+        float t = ReelOverride > 0f ? ReelOverride : LiveTuning.Get("combat.posture_break_time", Constants.PostureBreakTime);
         BrokenT = t;
         if (Kind != ThrallKind.Hulk) CounterOpenT = Mathf.Max(CounterOpenT, t);
         if (Kind == ThrallKind.Warden) GuardBrokenT = Mathf.Max(GuardBrokenT, t);
@@ -103,7 +103,7 @@ public partial class EnemyAI
         {
             _postureIdle += d;
             if (_postureIdle >= Constants.PostureRegenDelay)
-                Posture = Mathf.Max(0f, Posture - PostureMax * Constants.PostureRegenPerSec * d);
+                Posture = Mathf.Max(0f, Posture - PostureMax * Constants.PostureRegenPerSec * PostureRegenMult * d);
         }
         PostureBarTick();
     }
@@ -130,6 +130,12 @@ public partial class EnemyAI
 
     /// <summary>Tests: turn the foe to face a yaw (it keeps it while frozen).</summary>
     /// <summary>Takes posture off (a boss drinking fire); never below 0, and not while broken.</summary>
+    /// <summary>v9 combat round 4: a boss's own reel length (Cassius 2.2 s, under his mantle 1.2 s); 0 = the usual.</summary>
+    public float ReelOverride;
+    /// <summary>v9 combat round 4: how fast the bar drains back when left alone (Cassius's long guard refills fast).</summary>
+    public float PostureRegenMult = 1f;
+    /// <summary>Breaks the bar now (a boss's scripted reel: three parries, a parried charge).</summary>
+    public void ForceBreak(float reel) { if (State == AiState.Dead || PostureBroken) return; float keep = ReelOverride; ReelOverride = reel; Posture = PostureMax; BreakPosture(); ReelOverride = keep; }
     public void HealPosture(float amount) { if (!PostureBroken) Posture = Mathf.Max(0f, Posture - amount); }
     public void DebugSetPosture(float v) => Posture = Mathf.Clamp(v, 0f, PostureMax);
 

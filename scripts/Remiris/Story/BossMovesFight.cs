@@ -31,7 +31,7 @@ public partial class BossMoves
     {
         if (Current == null || _p == null) return;
         Body.BossPeril = Data.PerilOf(Current.Id);
-        if (Current.Kind is not ("rush" or "lance" or "copy_cast" or "copy" or "crown")) return;
+        if (Current.Kind is not ("rush" or "gap_close" or "lance" or "copy_cast" or "copy" or "crown" or "pattern")) return;
         if (_t > Constants.BossRushLockSeconds) _rushAim = _p.GlobalPosition;
     }
 
@@ -43,6 +43,7 @@ public partial class BossMoves
         if (Now is Step.Idle or Step.Recover && Body.BossPeril != Remiris.AI.Peril.None) Body.BossPeril = Remiris.AI.Peril.None;
         ArenaTick();
         KeeperTick((float)GetPhysicsProcessDeltaTime());
+        DuelTick((float)GetPhysicsProcessDeltaTime());
         var key = CombatBarks.KeeperOf(Body);
         if (key == null) return;
         if (Stage > _stageSaid && Stage <= 2) { _stageSaid = Stage; CombatBarks.Keeper(key, Stage == 1 ? "phase_2" : "phase_3", Body); }
@@ -79,11 +80,12 @@ public partial class BossMoves
 
     void ActiveTick(float d)
     {
-        if (Current?.Kind != "rush" || Current.Active <= 0f) return;
+        if (Current != null && Current.Kind is "seal" or "well") PullTick(d);
+        if (Current?.Kind is not ("rush" or "gap_close") || Current.Active <= 0f) return;
         float k = Mathf.Clamp(1f - (_t - d) / Current.Active, 0f, 1f);
         var at = _rushFrom.Lerp(_rushTo, k);
         Body.GlobalPosition = new Vector3(at.X, Body.GlobalPosition.Y, at.Z);
-        if (Mathf.PosMod(_t * 10f, 1f) < 0.5f) ElementWorld.ApplyElementAt(Body.GlobalPosition, Polarity.Thermal, 1f, 0.8f, Body);
+        if (Current.Kind == "rush" && Mathf.PosMod(_t * 10f, 1f) < 0.5f) ElementWorld.ApplyElementAt(Body.GlobalPosition, Polarity.Thermal, 1f, 0.8f, Body);
     }
 
     /// <summary>The move's effect on the world, at the moment it lands. True = a rush that missed the player.</summary>
@@ -144,7 +146,13 @@ public partial class BossMoves
             case "teleport": return ArcJump();
             case "mend": return Mend();
             case "surge": return Surge();
+            case "guard": GuardLeft = Constants.WadeGuardSeconds; _followCleave = true; LastTell = "iron guard"; return false;
+            case "summon": RaiseRows(); return false;
+            case "well": case "seal": return false;   // the pull runs through the active time (PullTick)
+            case "pattern": return PriestCraft(me);
+            case "buff": MantleOn = true; Body.ReelOverride = Data.MantleReel > 0f ? Data.MantleReel : Body.ReelOverride; LastTell = "the mantle opens"; return false;
             case "rush":
+            case "gap_close":
             {
                 var to = _rushAim - me; to.Y = 0f;
                 var dir = to.LengthSquared() > 0.01f ? to.Normalized() : Vector3.Forward;
@@ -445,6 +453,192 @@ public partial class BossMoves
         if (by == null || by.Count == 0 || by.Values.All(v => v == 0)) return CopiedPower;
         return by.OrderByDescending(kv => kv.Value).First().Key;
     }
+
+    // ------------------------------------------------------------------ the duels: Cassius and Wade (v9 combat round 4)
+    public int ParriesInRow { get; private set; }
+    /// <summary>Seconds left in the current step (tests time a parry by it).</summary>
+    public float StepLeft => _t;
+    public int ParryReels { get; private set; }
+    public float GuardLeft { get; private set; }
+    public bool MantleOn { get; private set; }
+    public bool Dazzled { get; private set; }
+    public int GuardBlocks { get; private set; }
+    public int RowsRaised { get; private set; }
+    public int Anchored { get; private set; }
+    public string LastCraft { get; private set; } = "";
+    /// <summary>Set by the story: how many of the five priests still live (each adds a craft to Cassius's palm).</summary>
+    public System.Func<int> PriestsAlive;
+    /// <summary>Set by the level: where the seal's door stands (Cassius's seal pull drags the player to it).</summary>
+    public System.Func<Vector3> SealAt;
+    bool _followCleave, _duelHooked, _guardCleave;
+    float _lastAnchorCast = -99f, _clock;
+    readonly List<Node3D> _rows = new();
+
+    void DuelTick(float d)
+    {
+        _clock += d;
+        if (!_duelHooked && _p?.Caster != null)
+        {
+            _duelHooked = true;
+            Body.PostureRegenMult = Data.GuardRegen;
+            if (Data.ParryReelSeconds > 0f) Body.ReelOverride = Data.ParryReelSeconds;
+            _p.Caster.OnCast += (pol, _, _, _, _) =>
+            {
+                if (!IsInstanceValid(this)) return;
+                if (pol is Polarity.Kinetic or Polarity.Gravitational) _lastAnchorCast = _clock;
+                if (pol == Polarity.Luminous && MantleOn) Dazzle();
+            };
+            _p.Combat.OnHitDetail += OnDuelHit;
+        }
+        if (GuardLeft > 0f)
+        {
+            GuardLeft -= d;
+            var fwd = -Body.GlobalBasis.Z; fwd.Y = 0f;
+            var to = _p.GlobalPosition - Body.GlobalPosition; to.Y = 0f;
+            bool front = fwd.LengthSquared() > 0.01f && to.LengthSquared() > 0.01f && fwd.Normalized().Dot(to.Normalized()) > 0.2f;
+            Body.Health.GodMode = front;
+            if (GuardLeft <= 0f) Body.Health.GodMode = false;
+        }
+        // his cleave follows the iron guard
+        if (_followCleave && GuardLeft <= 0f && Now == Step.Idle && Data.Moves.FirstOrDefault(m => m.Id == "cleave") is { } cl)
+        { _followCleave = false; DebugStart(cl.Id); _guardCleave = true; }
+    }
+
+    void DuelExit()
+    {
+        if (_duelHooked && _p != null && IsInstanceValid(_p) && _p.Combat != null) _p.Combat.OnHitDetail -= OnDuelHit;
+    }
+
+    /// <summary>A player blow on the duellist: Thrum breaks the iron guard, Dawnlight dazzles the mantle.</summary>
+    void OnDuelHit(Node target, float dmg, Vector3 point, Vector3 dir)
+    {
+        if (!IsInstanceValid(this) || Body == null || !IsInstanceValid(Body)) return;
+        bool mine = false; for (var n = target; n != null; n = n.GetParent()) if (n == Body) { mine = true; break; }
+        if (!mine) return;
+        DuelHit(_p.Combat.CurrentWeave);
+    }
+
+    /// <summary>A blow landed on him with this weave (null = a plain blow). Tests call it directly.</summary>
+    public void DuelHit(Polarity? w)
+    {
+        if (GuardLeft > 0f)
+        {
+            if (w == Polarity.Resonant) { GuardLeft = 0f; Body.Health.GodMode = false; Body.AddPosture(Body.PostureMax * Constants.WadeGuardThrumPosture, _p); LastTell = "the guard rings and gives"; }
+            else if (Body.Health.GodMode) GuardBlocks++;
+        }
+        if (w == Polarity.Luminous && MantleOn) Dazzle();
+    }
+
+    /// <summary>Tests: a Hoarfrost or Draw cast just now.</summary>
+    public void DebugAnchor() => _lastAnchorCast = _clock;
+    public void Dazzle()
+    {
+        Dazzled = true;
+        Body.ReelOverride = Data.ParryReelSeconds > 0f ? Data.ParryReelSeconds : 0f;
+        StatusHost.FindOn(Body)?.SetTimed(StatusIds.Dazzled, 1, 2f);
+        LastTell = "the mantle burns away";
+    }
+
+    /// <summary>After each landed move: clean parries in a row reel him (Cassius: three); some moves reel him on one parry
+    /// (Wade's charge and the cleave after his guard). A hit taken resets the row.</summary>
+    void AfterLand(bool parried, bool hurt)
+    {
+        if (Current == null) return;
+        bool afterGuard = _guardCleave; _guardCleave = false;
+        if (hurt) ParriesInRow = 0;
+        if (!parried) return;
+        ParriesInRow++;
+        bool row = Data.ParryReelCount > 0 && ParriesInRow >= Data.ParryReelCount;
+        if (row || afterGuard || Data.ParryReelMoves.Contains(Current.Id))
+        {
+            ParriesInRow = 0; ParryReels++;
+            float reel = MantleOn && !Dazzled && Data.MantleReel > 0f ? Data.MantleReel : Data.ParryReelSeconds > 0f ? Data.ParryReelSeconds : Constants.PostureBreakTime;
+            Body.ForceBreak(reel);
+            if (Dazzled) Dazzled = false;
+            if (MantleOn && Data.MantleReel > 0f) Body.ReelOverride = Data.MantleReel;
+            LastTell = "he reels";
+        }
+    }
+
+    /// <summary>Wade's ground well (pulls toward him inside the ring) and Cassius's seal pull (drags toward the door). A
+    /// Hoarfrost or Draw cast in the last 2 s anchors the player; for the seal, standing behind a pillar too (level's).</summary>
+    void PullTick(float d)
+    {
+        if (_p == null || _p.Invulnerable) return;
+        if (_clock - _lastAnchorCast <= Constants.AnchorCastWindow) { if (Current.Kind == "seal" || Current.Kind == "well") Anchored++; return; }
+        var me = Body.GlobalPosition;
+        if (Current.Kind == "well")
+        {
+            var to = me - _p.GlobalPosition; to.Y = 0f;
+            if (to.Length() > Current.Range * Constants.WellReachMult || to.Length() < 1.2f) return;
+            _p.GlobalPosition += to.Normalized() * Constants.WellPullSpeed * d;
+        }
+        else
+        {
+            var back = Body.GlobalBasis.Z; back.Y = 0f;
+            var door = SealAt?.Invoke() ?? me + (back.LengthSquared() > 0.01f ? back.Normalized() : Vector3.Back) * 14f;
+            var to = door - _p.GlobalPosition; to.Y = 0f;
+            if (to.Length() < 1.2f)
+            {   // reaching the door ends nothing: it throws the player back
+                _p.Health.Damage(Current.Damage * Remiris.Systems.DifficultyRows.FoeDamageMult(!_p.ChildMode), Body);
+                _p.Stagger(Constants.BossUnblockableStagger, -to.Normalized() * Constants.BossMoveKnockback);
+                _t = 0f;
+                return;
+            }
+            _p.GlobalPosition += to.Normalized() * Constants.SealPullSpeed * d;
+        }
+    }
+
+    /// <summary>Each living priest adds one twisted craft to Cassius's palm; he throws one of them.</summary>
+    bool PriestCraft(Vector3 me)
+    {
+        int alive = Mathf.Clamp(PriestsAlive?.Invoke() ?? 5, 0, 5);
+        if (alive == 0) { LastTell = "an empty palm"; return true; }
+        string[] crafts = { "binding_crook", "sludge_tide", "stolen_clause", "dimmed_arena", "hostage_ring" };
+        LastCraft = crafts[(Started + alive) % alive];
+        LastTell = LastCraft.Replace('_', ' ');
+        var to = _rushAim - me; to.Y = 0f;
+        var dir = to.LengthSquared() > 0.01f ? to.Normalized() : Vector3.Forward;
+        switch (LastCraft)
+        {
+            case "binding_crook":   // a thrown crook: a grab from range (parry or cut it in the air)
+                if (me.DistanceTo(_p.GlobalPosition) > Current.Range) return true;
+                Body.BossPeril = Remiris.AI.Peril.Grab;
+                _p.TakeHit(Constants.CassiusCraftDamage * Remiris.Systems.DifficultyRows.FoeDamageMult(!_p.ChildMode), Vector3.Zero, Body);
+                _landHandled = true;
+                return false;
+            case "sludge_tide":     // a band of sludge toward the player (Aqua cleans a path)
+                for (float s2 = 2f; s2 <= Current.Range; s2 += 2f) ElementWorld.Paint(me + dir * s2, new Vector2(2.5f, 2.5f), Surface.Sludge, false);
+                return true;
+            case "stolen_clause":   // the player's own last power, read back at them
+                ElementWorld.ApplyElementAt(_rushAim, CopiedPower, 1.2f, Constants.BrideCopyRadius, Body);
+                return _p.GlobalPosition.DistanceTo(_rushAim) > Constants.BrideCopyRadius;
+            default:                // the dimmed arena and the hostage ring are the level's (Act 5 door): a beat to fire
+                return true;
+        }
+    }
+
+    /// <summary>Wade's formation call: shield rows rise round the arena and shrink it. They never attack.</summary>
+    void RaiseRows()
+    {
+        if (_rows.Count > 0 || !Body.IsInsideTree()) return;
+        RowsRaised++;
+        var root = Body.GetParent();
+        for (int i = 0; i < Constants.WadeRows; i++)
+        {
+            float a = Mathf.Tau * i / Constants.WadeRows;
+            var row = new StaticBody3D { Name = "ShieldRow" };
+            var col = new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(4f, 1.8f, 0.6f) } };
+            row.AddChild(col);
+            row.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(4f, 1.8f, 0.6f) }, MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color("#4a4f5a"), Metallic = 0.6f } });
+            root.AddChild(row);
+            row.AddToGroup("shield_row");
+            row.GlobalPosition = Body.GlobalPosition + new Vector3(Mathf.Sin(a) * Constants.WadeRowRadius, 0.9f, Mathf.Cos(a) * Constants.WadeRowRadius);
+            row.LookAt(Body.GlobalPosition with { Y = row.GlobalPosition.Y }, Vector3.Up);
+            _rows.Add(row);
+        }
+    }
+    public int RowCount => _rows.Count(IsInstanceValid);
 
     /// <summary>Tests: start a named move now, whatever the range and cooldown.</summary>
     public void DebugStart(string id)
