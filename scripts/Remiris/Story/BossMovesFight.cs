@@ -663,7 +663,7 @@ public partial class BossMoves
             float a = Mathf.Tau * i / s.Count + Started;
             var at = Body.GlobalPosition + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * Constants.PriestSummonRing;
             var e = EnemyAI.Spawn(root, s.Foe, at, a, tag: "summoned");
-            e.Target = _p;
+            e.Target = SummonTarget(i);   // v9 co-op: the called foes split over the players (BossMovesCoop.cs)
             Summoned.Add(e);
         }
         LastTell = $"{s.Count} {s.Foe.Replace('_', ' ')}";

@@ -227,8 +227,9 @@ public partial class BossRunner : Node
         Callable.From(() =>
         {
             if (!IsInstanceValid(body)) return;
-            body.Health.MaxHealth = r.HealthSet;
-            body.Health.Heal(r.HealthSet);
+            float hp = Remiris.Coop.CoopFoes.BossHealth(body, r.HealthSet);   // v9 co-op: health for two
+            body.Health.MaxHealth = hp;
+            body.Health.Heal(hp);
         }).CallDeferred();
         Polarity? startWard = data.StartWard;
         if (data.StartPerBuild) startWard = EnemyWard.Adapt(Polarity.Thermal, null, EnemyWard.Favoured(), holds);
