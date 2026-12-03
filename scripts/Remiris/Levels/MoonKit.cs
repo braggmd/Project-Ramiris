@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Remiris.Core;
 using Remiris.Shared;
 using Remiris.World;
 
@@ -33,8 +34,11 @@ public partial class MoonKit : SiteKit
         public Vector3 At;
         public bool Cleansed, Crack;
         public float PushedBack;
+        /// <summary>World chemistry: seconds the pool's sludge is burnt off (LevelChemistry keeps it topped up while
+        /// the ground there burns or lies in ash).</summary>
+        public float BurntOff;
         public CsgCylinder3D Node;
-        public bool Active => !Cleansed && PushedBack <= 0f;
+        public bool Active => !Cleansed && PushedBack <= 0f && BurntOff <= 0f;
     }
     public readonly List<Pool> Pools = new();
     Func<Vector3, float> _slow;
@@ -78,7 +82,14 @@ public partial class MoonKit : SiteKit
     /// <summary>True when a point stands in live sludge.</summary>
     public bool InSludge(Vector3 world) => Pools.Any(p => p.Active && (p.At with { Y = 0 }).DistanceTo(world with { Y = 0 }) <= p.Node.Radius && Mathf.Abs(world.Y - p.At.Y) < 1.2f);
 
-    void Cleanse(Pool p)
+    /// <summary>A pool washed clean for good (world chemistry calls this when the ground there runs clear).</summary>
+    public event Action<Pool> PoolCleansed;
+    public bool ShadowOpened { get; private set; }
+
+    /// <summary>The far wall's second power (alsoPower: "shadow"): a Shadow's held darkness opens it too.</summary>
+    public bool WallTakesShadow => Obj("h1_far_wall")?.Str("alsoPower") == "shadow";
+
+    public void Cleanse(Pool p)
     {
         if (p.Cleansed) return;
         if (p.Crack)
@@ -92,13 +103,16 @@ public partial class MoonKit : SiteKit
         p.Cleansed = true;
         p.Node.Visible = false;
         Level.SetState(p.Id + ".cleansed");
+        PoolCleansed?.Invoke(p);
         Say("The water takes the black out of the stone. The floor is pale again.");
     }
 
     void OnWall(Polarity pol, Vector3 at)
     {
         if (WallOpen) return;
-        if (pol == Polarity.Luminous) { _lumen = LevelTuning.HoldWindow; return; }
+        // a Shadow casts held darkness through the same slot; the wall takes it only where the level says so
+        bool shadow = StoryFlags.Has("power.shadow");
+        if (pol == Polarity.Luminous && (!shadow || WallTakesShadow)) { _lumen = LevelTuning.HoldWindow; return; }
         Marks++;
         var m = Block("Mark", at with { Y = Mathf.Max(at.Y, ObjAt("h1_far_wall").Y + 0.5f) }, new Vector3(0.8f, 0.8f, 0.05f), Mat(ElementHex(pol), 1f), false);
         _marks.Add((m, LevelTuning.MarkFadeSeconds));
@@ -138,14 +152,17 @@ public partial class MoonKit : SiteKit
         // h2
         foreach (var p in Pools.Where(p => p.Crack && p.PushedBack > 0f))
             if ((p.PushedBack -= d) <= 0f) p.Node.Visible = true;
+        foreach (var p in Pools.Where(p => p.BurntOff > 0f))
+            if ((p.BurntOff -= d) <= 0f && !p.Cleansed && p.PushedBack <= 0f) p.Node.Visible = true;
         if (InSludge(PlayerAt) && P != null && IsInstanceValid(P) && P.Stamina != null) P.Stamina.Drain(LevelTuning.SludgeDrain * d);
     }
 
     void OpenWall()
     {
         WallOpen = true;
+        ShadowOpened = StoryFlags.Has("power.shadow");
         Level.SetState("h1_far_wall.open");
         Level.OpenDoor("h1_far_wall");
-        Say("A doorway draws itself in light, and the stone folds back.");
+        Say(ShadowOpened ? "A doorway draws itself in darkness, and the stone folds back." : "A doorway draws itself in light, and the stone folds back.");
     }
 }

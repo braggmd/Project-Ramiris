@@ -51,7 +51,7 @@
       0,
       0
      ],
-     "opensWhen": "power.dawnlight",
+     "opensWhen": "power.dawnlight|power.shadow",
      "note": "Looks like every other labyrinth gate from the ground side. From inside it is a plain arch in pale stone. Behind the player it closes softly. Never a trap: the gate save sits right there"
     },
     {
@@ -165,7 +165,7 @@
      ],
      "width": 6,
      "holdSeconds": 3,
-     "power": "dawnlight",
+     "power": "dawnlight", "alsoPower": "shadow",
      "note": "A seamless wall. Holding Dawnlight on it for 3 s draws a doorway in light and the stone folds back. Any other power leaves a mark that fades. The first-room hint after 45 s: 'The stone is waiting for the light you came in with.'"
     }
    ],

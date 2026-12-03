@@ -16,6 +16,11 @@ public static class PropertyLaw
     static bool _hooked;
     static double _lastArson = -1e9;
     public static int Committed { get; private set; }
+    /// <summary>Whose law holds where a thing broke: "guard" (the default: the watch and its warrants), "syndicates"
+    /// (Dustveil answers for itself: the crime is remembered as a grudge, world value "syndicate.grudge", and no guard
+    /// hears of it), or "none" (the wilds: nobody owns the law there). Lucendra's world sets it (LevelChemistry).</summary>
+    public static System.Func<Vector3, string> Jurisdiction;
+    public static int SyndicateMarks { get; private set; }
     public static string LastCrime { get; private set; } = "";
 
     public static void Hook()
@@ -27,18 +32,32 @@ public static class PropertyLaw
 
     static void OnDamaged(Breakable b, Node source)
     {
-        var law = Law.Current;
-        if (law == null || !GodotObject.IsInstanceValid(law) || !ByPlayer(source)) return;
+        if (!ByPlayer(source)) return;
+        string who = Jurisdiction?.Invoke(b.Center) ?? "guard";
+        if (who == "none") return;
         string crime = CrimeFor(b);
-        if (crime == "arson")
+        if (who == "syndicates")
         {
-            double now = Time.GetTicksMsec() / 1000.0;
-            if (now - _lastArson < ArsonWindow) return;
-            _lastArson = now;
+            if (crime == "arson" && !ArsonFresh()) return;
+            SyndicateMarks++;
+            LastCrime = crime;
+            WorldState.Add("syndicate.grudge");
+            return;
         }
+        var law = Law.Current;
+        if (law == null || !GodotObject.IsInstanceValid(law)) return;
+        if (crime == "arson" && !ArsonFresh()) return;
         Committed++;
         LastCrime = crime;
         law.Commit(crime, b.Center);
+    }
+
+    static bool ArsonFresh()
+    {
+        double now = Time.GetTicksMsec() / 1000.0;
+        if (now - _lastArson < ArsonWindow) return false;
+        _lastArson = now;
+        return true;
     }
 
     public static string CrimeFor(Breakable b) =>

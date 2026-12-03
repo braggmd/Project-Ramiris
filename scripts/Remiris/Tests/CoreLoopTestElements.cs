@@ -382,6 +382,7 @@ public partial class CoreLoopTest
         await HoarfrostChemistryTests();
         await AquaChemistryTests();
         await ThrumChemistryTests();
+        await MoonChemistryTests();
         Remiris.Field.WeatherHooks.Raining = wasRain;
         ElementWorld.Reset();
         await Frames(2);
@@ -652,6 +653,141 @@ public partial class CoreLoopTest
         law.QueueFree();
         await Frames(1);
         await RegionTwistTests(lv);
+        await LucendraChemistryTests(lv);
+    }
+
+    async Task LucendraChemistryTests(Remiris.Levels.Blockout lv)
+    {
+        var lc = lv.Chemistry;
+        var k = (Remiris.Levels.RegionKit)lv.Kit;
+        async Task Run(float seconds) { for (float t = 0; t < seconds; t += 0.25f) { ElementWorld.Step(0.25f); await Frames(1); } }
+        ElementWorld.RestoreAll();
+        ElementWorld.ClimateOn = false;
+        ElementWorld.Grid.Wind = Vector2.Zero;
+
+        // districts: stone, timber on plank yards, iron sheds; the Citadel keep; five fountains; the canal in reaches
+        bool mats = lc.CityHouses.Count == 9 && lc.CityHouses["lumen_ring"].All(b => b.Mat == StructMat.Stone) && lc.CityHouses["warrenrow"].All(b => b.Mat == StructMat.Timber)
+                    && lc.CityHouses["veinworks"].All(b => b.Mat == StructMat.Metal) && lc.CityHouses.Values.All(l => l.Count > 0 && l.All(b => b.Owned));
+        var war = lc.CityHouses["warrenrow"];
+        var yards = lc.CityYards.GetValueOrDefault("warrenrow") ?? new();
+        bool yard = yards.Count == war.Count && yards.All(y => ElementWorld.CellAt(y + Vector3.Up * 0.05f) is { Base: Surface.Planks });
+        Check(mats && yard && lc.CitadelKeep is { Mat: StructMat.Stone } && lc.Fountains.Count == 5 && lc.CanalReaches.Count == 4,
+            "elements in Lucendra the Lumen Ring, Civic Heart, Crown Terraces and Citadel are stone, Warrenrow, Dustveil, Inkward and Parkside are timber on plank yards, the Veinworks is iron, the Citadel keep is stone on its hill, and there are five fountains and a canal in four reaches",
+            $"districts={lc.CityHouses.Count} mats={mats} yards={yard} [{string.Join(",", yards.Select(y => ElementWorld.CellAt(y + Vector3.Up * 0.05f)?.Base.ToString() ?? "-"))}] y0={(yards.Count > 0 ? yards[0].Y : 0f)} keep={lc.CitadelKeep?.Mat} fountains={lc.Fountains.Count} reaches={lc.CanalReaches.Count}", "chem");
+
+        // fire: a Warrenrow house fire walks its yards and stops at the avenue; stone never catches
+        var wc = k.CityDistricts["warrenrow"];
+        war[0].Ignite(null);
+        var stone = lc.CityHouses["lumen_ring"][0];
+        ElementWorld.ApplyStimulusAt(stone.Center, Stimulus.Heat, 1.5f, 3f);
+        await Run(40f);
+        var burnt = ElementWorld.Grid.All.Where(c => c.Base == Surface.Planks && (c.Burning || c.Now == Surface.Ash)).ToList();
+        int inside = burnt.Count(c => new Vector2(c.Center.X - wc.X, c.Center.Z - wc.Z).Length() <= Remiris.Levels.LevelChemistry.FireBreakRadius + 12f);
+        int outside = burnt.Count - inside;
+        Check(inside >= 10 && outside == 0 && !stone.Burning && !stone.Broken,
+            "elements in Lucendra a house fire in Warrenrow burns through its plank yards and stops at the paved avenue round the district, and a stone house never catches",
+            $"burnt yards={inside} past the avenue={outside} warrenrow burning/broken={war.Count(b => b.Burning || b.Broken)}/{war.Count} stone={stone.Burning}", "chem");
+
+        // water: a fountain freezes; a spark runs one canal reach and stops at the bridge
+        var f = lc.Fountains[0];
+        ElementWorld.ApplyElementAt(f, Polarity.Kinetic, 1.5f, 2f);
+        bool froze = ElementWorld.Slippery(f);
+        var r1 = lc.CanalReaches[1]; var r2 = lc.CanalReaches[2];
+        float y = f.Y - 1.2f;
+        ElementWorld.ApplyStimulusAt(new Vector3(r1.GetCenter().X, y, r1.Position.Y + 1f), Stimulus.Shock, 1f, 0.8f);
+        bool far = ElementWorld.Electrified(new Vector3(r1.GetCenter().X, y, r1.End.Y - 1f));
+        bool across = ElementWorld.Electrified(new Vector3(r2.GetCenter().X, y, r2.Position.Y + 1f));
+        Check(froze && far && !across,
+            "elements in Lucendra a fountain freezes over, and a spark in the canal runs the whole reach but not past a bridge",
+            $"froze={froze} far end={far} next reach={across}", "chem");
+
+        // the law inside the walls: the guard's in most districts, the syndicates' in Dustveil, none in the wilds
+        var law = Remiris.Story.Law.Attach(this, P);
+        await Frames(1);
+        bool hooked = Remiris.Story.PropertyLaw.Jurisdiction != null;
+        string atDust = lc.LawAt(k.CityDistricts["dustveil"]), atInk = lc.LawAt(k.CityDistricts["inkward"]), wild = lc.LawAt(lv.ToGlobal(new Vector3(-2600f, 0f, 2600f)));
+        int c0 = Remiris.Story.PropertyLaw.Committed, s0 = Remiris.Story.PropertyLaw.SyndicateMarks, g0 = Remiris.Story.WorldState.GetInt("syndicate.grudge");
+        var dh = lc.CityHouses["dustveil"].First(b => !b.Broken && !b.Burning);
+        dh.Damage(dh.MaxHp + 1f, P);
+        bool synd = Remiris.Story.PropertyLaw.SyndicateMarks == s0 + 1 && Remiris.Story.PropertyLaw.Committed == c0 && Remiris.Story.WorldState.GetInt("syndicate.grudge") == g0 + 1;
+        var ih = lc.CityHouses["inkward"].First(b => !b.Broken && !b.Burning);
+        ih.Damage(ih.MaxHp + 1f, P);
+        bool guard = Remiris.Story.PropertyLaw.Committed == c0 + 1 && Remiris.Story.PropertyLaw.LastCrime == "break_prop";
+        Check(hooked && atDust == "syndicates" && atInk == "guard" && wild == "none" && synd && guard,
+            "elements and the law inside Lucendra's walls a house the player breaks is the guard's crime, in Dustveil it is the syndicates' grudge instead, and the wilds have no law",
+            $"hooked={hooked} dustveil={atDust} inkward={atInk} wilds={wild} syndicate={synd} guard={guard} last={Remiris.Story.PropertyLaw.LastCrime}", "chem");
+        law.QueueFree();
+        ElementWorld.ClimateOn = true;
+        await Frames(1);
+    }
+
+    async Task MoonChemistryTests()
+    {
+        ElementWorld.Reset();
+        Remiris.Core.StoryFlags.ClearPrefix("power.");
+        var ml = Remiris.Levels.Blockout.Build(this, "moon_prison", new Vector3(80000f, 60f, -40000f), null, spawnFoes: false);
+        await Frames(4);
+        var ch = ml.Chemistry;
+        var mk = (Remiris.Levels.MoonKit)ml.Kit;
+        async Task Run(float seconds) { for (float t = 0; t < seconds; t += 0.25f) { ElementWorld.Step(0.25f); ch.MoonTick(mk, 0.25f); await Frames(1); } }
+        var h1 = ml.Data.RoomById("moon_hall1"); var h2 = ml.Data.RoomById("moon_hall2"); var h3 = ml.Data.RoomById("moon_hall3");
+
+        // the scaffold is one piece of iron: a spark on walk 1 runs walk 1 and walk 2, never the stone floor
+        var w1 = ch.Catwalks.FirstOrDefault(w => w.Id == "h2_cw1"); var w2 = ch.Catwalks.FirstOrDefault(w => w.Id == "h2_cw2");
+        bool frame = false, floorDry = false, walk1 = false, walk2 = false;
+        if (w1 != null && w2 != null)
+        {
+            ElementWorld.ApplyStimulusAt(w1.Points[0] + Vector3.Up * 0.05f, Stimulus.Shock, 1f, 0.8f);
+            await Run(0.5f);
+            walk1 = ElementWorld.Electrified(w1.Points[^1]);
+            walk2 = ElementWorld.Electrified(w2.Points[^1]);
+            floorDry = ElementWorld.CellAt(ml.World(h2, new Vector3(0, 0.05f, 5f))) is { Base: Surface.Stone } && !ElementWorld.Electrified(ml.World(h2, new Vector3(0, 0.05f, 5f)));
+            frame = walk1 && walk2 && floorDry;
+        }
+        Check(frame,
+            "elements in the moon's scaffold the catwalks are one iron frame: a spark on the lower walk runs the whole walk and the upper walk, and the stone floor stays dead",
+            $"walks={ch.Catwalks.Count} walk1={walk1} walk2={walk2} floor={floorDry}", "chem");
+
+        // the sludge pools: the kit's Aqua and the ground agree both ways; fire burns the black off for a while
+        var pa = mk.Pools.First(p => p.Id == "h2_sludge_a"); var pb = mk.Pools.First(p => p.Id == "h2_sludge_b");
+        mk.Hit(Polarity.Aqua, pa.At);
+        bool aClean = pa.Cleansed && ElementWorld.CellAt(pa.At + Vector3.Up * 0.05f) is { Cleaned: true, Now: Surface.Water };
+        ElementWorld.ApplyStimulusAt(pb.At + Vector3.Up * 0.05f, Stimulus.Heat, 1.5f, 1f);
+        await Run(0.5f); mk.Step(0.1f);
+        bool burntOff = ElementWorld.Burning(pb.At + Vector3.Up * 0.05f) && !mk.InSludge(pb.At);
+        await Run(ElementTuning.SludgeReturnSeconds + ElementTuning.FuelSludge + 6f); mk.Step(1f);
+        bool back = mk.InSludge(pb.At) && !pb.Cleansed;
+        ElementWorld.ApplyElementAt(pb.At + Vector3.Up * 0.05f, Polarity.Aqua, 1f, 2f);
+        ElementWorld.ApplyElementAt(pb.At + Vector3.Up * 0.05f, Polarity.Aqua, 1f, 2f);
+        await Run(0.25f);
+        bool bClean = pb.Cleansed && !mk.InSludge(pb.At);
+        Check(aClean && burntOff && back && bClean,
+            "elements in the moon's scaffold Aqua on a sludge pool washes the ground clear too, fire burns a pool off and the slow lifts until the black seeps back, and washing the ground clean cleanses the pool",
+            $"aqua kit->ground={aClean} burnt off={burntOff} returns={back} ground->kit={bClean}", "chem");
+
+        // the cold door hall is Inheritance stone; the ramp's last seep is sludge
+        var hallPt = ml.World(h1, new Vector3(3f, 0.05f, 12f));
+        ElementWorld.ApplyStimulusAt(hallPt, Stimulus.Heat, 1.5f, 1f);
+        bool ancient = ElementWorld.CellAt(hallPt) is { Base: Surface.Ancient } && !ElementWorld.Burning(hallPt);
+        var seepPt = ml.World(h3, new Vector3(3.5f, 50f * 0.2f + 0.05f, 50f));
+        bool seep = ElementWorld.CellAt(seepPt) is { Base: Surface.Sludge };
+        Check(ancient && seep,
+            "elements in the moon's halls the cold door hall's floor is Inheritance stone that nothing lights, and the long ramp keeps its last thin seep of sludge",
+            $"hall1={ElementWorld.CellAt(hallPt)?.Base} seep={ElementWorld.CellAt(seepPt)?.Base}", "chem");
+
+        // the Shadow path: the gate takes a Shadow, and the far wall (alsoPower shadow) opens to held darkness
+        Remiris.Core.StoryFlags.Set("power.shadow");
+        bool gateTakes = ml.Holds("power.dawnlight|power.shadow") == true && ml.Holds("power.dawnlight") == false;
+        var wall = mk.Pieces.First(p => p.Id == "h1_far_wall").At;
+        for (int i = 0; i < 8 && !mk.WallOpen; i++) { mk.Hit(Polarity.Luminous, wall); mk.Step(0.5f); }
+        bool opened = mk.WallTakesShadow && mk.WallOpen && mk.ShadowOpened && ml.Doors["h1_far_wall"].Open && ml.Doors["g_gate"].Open;
+        Check(gateTakes && opened,
+            "elements in the moon's halls a Shadow comes through the gate, and held darkness opens the cold door's far wall the way Dawnlight does",
+            $"gate={gateTakes} takesShadow={mk.WallTakesShadow} open={mk.WallOpen} byShadow={mk.ShadowOpened} gateDoor={(ml.Doors.TryGetValue("g_gate", out var gd) ? gd.Open : (bool?)null)}", "chem");
+        Remiris.Core.StoryFlags.ClearPrefix("power.");
+        ml.QueueFree();
+        ElementWorld.Reset();
+        await Frames(2);
     }
 
     async Task RegionTwistTests(Remiris.Levels.Blockout lv)

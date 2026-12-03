@@ -654,7 +654,8 @@ public partial class Blockout : Node3D
         if (string.IsNullOrWhiteSpace(cond)) return null;
         var terms = cond.Split("&&").Select(t => t.Trim()).ToList();
         if (terms.Any(t => t.Length == 0 || t.Contains(' '))) return null;
-        return terms.All(t => States.Contains(t) || StoryFlags.Has(t));
+        // "a|b" inside a term: either one will do (the moon gate opens to Dawnlight or to the Shadow)
+        return terms.All(t => t.Split('|').Any(x => x.Length > 0 && (States.Contains(x) || StoryFlags.Has(x))));
     }
 
     public void SetState(string state) { States.Add(state); CheckDoors(); }

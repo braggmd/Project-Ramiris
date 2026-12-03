@@ -447,9 +447,16 @@ public partial class RegionKit : SliceKit
         ("civic_heart", "Civic Heart (the Council Hall)", 60f, 160f), ("parkside", "Parkside", 120f, 200f),
     };
 
+    /// <summary>Lucendra (world chemistry reads these): the centre at ground, the wall's inner radius, and each
+    /// district's centre (the Citadel's is on top of its hill). Zero radius = no city in this world.</summary>
+    public Vector3 CityCentre { get; private set; }
+    public float CityRadius { get; private set; }
+    public readonly Dictionary<string, Vector3> CityDistricts = new();
+
     void BuildCity(Vector2 centre, float radius)
     {
         var c = W(centre.X, centre.Y);
+        CityCentre = c; CityRadius = radius;
         var wall = new CsgCylinder3D { Name = "CityWall", Radius = radius + 4f, Height = 14f, Sides = 64, Material = Mat("#A89A84"), UseCollision = true };
         AddChild(wall);
         wall.GlobalPosition = c + Vector3.Up * 7f;
@@ -481,6 +488,7 @@ public partial class RegionKit : SliceKit
                 Block("CitadelKeep", at + Vector3.Up * 70f, new Vector3(30f, 60f, 26f), Mat("#B0A796"), true);
                 at += Vector3.Up * 40f;
             }
+            CityDistricts[id] = at;
             var rng = new RandomNumberGenerator { Seed = (ulong)(id.Length * 977 + (int)ang) };
             for (int i = 0; i < 10; i++)
             {
