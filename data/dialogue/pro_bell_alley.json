@@ -7,7 +7,7 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "At the far end of the alley hangs a bell, like the one at the stall.",
+      "line": "At the alley's end, a bell like the stall's.",
       "next": "a_s2"
     },
     {

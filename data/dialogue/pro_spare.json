@@ -7,10 +7,10 @@
     {
       "id": "pinned",
       "who": "Cult runner",
-      "line": "Please. I didn't open anything. I only carried the bags. Please.",
+      "line": "Please. I only carried bags. I opened none.",
       "options": [
         {
-          "text": "Lift the stall and help them up, where everyone can see.",
+          "text": "Lift the stall and help them, in public.",
           "goto": "helped",
           "set": [
             "fest.mercy.public"
@@ -41,7 +41,7 @@
     {
       "id": "helped",
       "who": "Narration",
-      "line": "They stare at you as if you've done something nobody does.",
+      "line": "They stare as if nobody ever does this.",
       "next": "helped_s2"
     },
     {
@@ -52,12 +52,12 @@
     {
       "id": "left",
       "who": "Narration",
-      "line": "Behind you the stall creaks. When you look back, it's empty."
+      "line": "The stall creaks. You look back: it's empty."
     },
     {
       "id": "took",
       "who": "Narration",
-      "line": "Under the rags in the satchel is a bread-stamp with a little sheaf cut into it.",
+      "line": "Under the rags, a bread-stamp with a sheaf.",
       "next": "took_s2"
     },
     {

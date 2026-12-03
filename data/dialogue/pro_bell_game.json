@@ -31,7 +31,7 @@
     {
       "id": "ring",
       "who": "Stall keeper",
-      "line": "Ha! Look, you've turned the Guard round. Everyone looks when a bell goes.",
+      "line": "Ha! You turned the Guard. Bells turn heads.",
       "next": "ring_s2"
     },
     {

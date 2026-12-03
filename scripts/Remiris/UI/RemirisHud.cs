@@ -206,7 +206,7 @@ public partial class RemirisHud : CanvasLayer
         root.AddChild(_crosshair);
 
         // ---- message top-center ----
-        _msg = new Label { HorizontalAlignment = HorizontalAlignment.Center };
+        _msg = new Label { HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart };
         _msg.AddThemeFontSizeOverride("font_size", 18);
         _msg.AddThemeColorOverride("font_outline_color", Colors.Black);
         _msg.AddThemeConstantOverride("outline_size", 6);
@@ -356,6 +356,9 @@ public partial class RemirisHud : CanvasLayer
     }
     public bool EmbodiedNameVisible => _embName?.Visible == true;
     public bool ChargeRowVisible => _chargeL?.GetParent() is Control row && row.Visible;
+    /// <summary>The floaty post wraps inside a bounded box. Names stay on the line; the words break.</summary>
+    public bool MessageWraps => _msg != null && _msg.AutowrapMode == TextServer.AutowrapMode.WordSmart
+        && _msg.OffsetRight - _msg.OffsetLeft > 80f && _msg.OffsetRight - _msg.OffsetLeft <= Constants.PostWrapWidth + 1f;
 
     public override void _Process(double delta)
     {
@@ -649,10 +652,11 @@ public partial class RemirisHud : CanvasLayer
             foreach (var pc in _pairPanels) if (pc != null) pc.CustomMinimumSize = new Vector2(card, 0);
             if (_msg != null)
             {
+                float half = Constants.PostWrapWidth * 0.5f;
                 _msg.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterTop);
                 _msg.GrowHorizontal = Control.GrowDirection.Both;
-                _msg.OffsetLeft = 0f;
-                _msg.OffsetRight = 0f;
+                _msg.OffsetLeft = -half;
+                _msg.OffsetRight = half;
                 _msg.OffsetTop = 24f;
             }
         }
@@ -677,8 +681,8 @@ public partial class RemirisHud : CanvasLayer
             {
                 _msg.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopRight);
                 _msg.GrowHorizontal = Control.GrowDirection.Begin;
-                _msg.OffsetLeft = -420f;
                 _msg.OffsetRight = -12f;
+                _msg.OffsetLeft = -12f - Mathf.Min(408f, Constants.PostWrapWidth);
                 _msg.OffsetTop = 6f;
             }
             float card = Mathf.Clamp((vp.X / Mathf.Max(0.01f, cs) - 24f) / 3f, 90f, 220f);
