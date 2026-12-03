@@ -144,6 +144,26 @@ public partial class CoreLoopTest
             "v7.4 Down alone is inert. Down then one shoulder does not two-hand and does not open the wheel. Down plus Square reloads. Square alone still reloads. D-pad up bandages once at the end and a menu cancels it. Normal sheathes a swing and Combat allows it",
             $"alone={alone} bad={invalid} two={two} held={held} rel={released} both={ambiguous} wheel={closed} reload={reloaded}/{squareStill} msg={squareMsg} heal={noHeal}/{waiting}/{applied}/{cancelled} sheath={sheathed}/{armed}", "input");
 
+        int lockStarts = P.HealStarts;
+        int lockStacks = inv.CountOf(ItemDatabase.FieldBandage);
+        P.CutsceneLock = true;
+        await JoyButton(Godot.JoyButton.DpadUp, true);
+        await JoyButton(Godot.JoyButton.DpadUp, false);
+        await Frames(8);
+        bool talkHolds = P.CutsceneLock && !P.HealCommitting && P.HealStarts == lockStarts && inv.CountOf(ItemDatabase.FieldBandage) == lockStacks;
+        P.CutsceneLock = false;
+        await JoyButton(Godot.JoyButton.DpadUp, true);
+        await JoyButton(Godot.JoyButton.DpadUp, false);
+        await Frames(8);
+        bool talkClear = !P.CutsceneLock && P.HealCommitting && P.HealStarts == lockStarts + 1 && inv.CountOf(ItemDatabase.FieldBandage) == lockStacks;
+        P.ToggleDebugMenu();
+        await Frames(4);
+        if (P.DebugMenuOpen) P.ToggleDebugMenu();
+        await Frames(2);
+        Check(talkHolds && talkClear && !P.HealCommitting && !P.CutsceneLock,
+            "v7.4 a bandage cannot start while a talk locks the player, and D-pad up still starts one once that lock is clear",
+            $"held={talkHolds} clear={talkClear} committing={P.HealCommitting} stacks={inv.CountOf(ItemDatabase.FieldBandage)}/{lockStacks} starts={P.HealStarts}", "input");
+
         ReleaseAll();
         await Frames(30);
         YardActor.ClearAll();

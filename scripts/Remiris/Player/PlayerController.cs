@@ -714,7 +714,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         bool menu = MenuOpen;
         bool station = StationEngaged;
         bool typing = GetViewport()?.GuiGetFocusOwner() is LineEdit or TextEdit;
-        bool blocked = menu || station || PauseOpen || Remiris.Debugging.TestRoomPanel.IsOpen || typing;
+        bool blocked = menu || station || PauseOpen || Remiris.Debugging.TestRoomPanel.IsOpen || typing || CutsceneLock;
         bool hkWheel = Hud?.Hotkeys != null && Hud.Hotkeys.IsOpen;
         bool wheel = (Hud?.Picker != null && Hud.Picker.IsOpen) || hkWheel;
         WatchUi(blocked || wheel);
