@@ -132,6 +132,12 @@ public partial class KeeperArena : SiteKit
     public int HealingSwitches => Switches.Count(s => s == Hold.Boss);
     public bool Stunned;
     public int InOrder { get; private set; }
+    /// <summary>The post the Linesman is mending, or -1 (LinesmanFight). A hit on it first stops the mend.</summary>
+    public int Mending { get; private set; } = -1;
+    public Vector3 SwitchAt(int i) => Pieces.Where(p => p.Kind == "switch").ElementAt(i).At;
+    public void StartMend(int i) { if (i >= 0 && i < Switches.Count && Switches[i] != Hold.Boss) Mending = i; }
+    /// <summary>All six posts dark at once (Keeper Fight Looks): the finisher is open.</summary>
+    public void OpenFinisher() { Level.SetState("vk_switches.dark"); Finisher?.Invoke(); Say("Every post is dark. Finish it."); }
     readonly List<CsgBox3D> _switchTops = new();
 
     void BuildSwitches()
@@ -155,6 +161,7 @@ public partial class KeeperArena : SiteKit
     /// <summary>The player broke a switch (any cast; the combat hook calls it for blades too).</summary>
     public bool Break(int i)
     {
+        if (i >= 0 && i == Mending) { Mending = -1; Say("You knock his hand off the line."); return true; }
         if (i < 0 || i >= Switches.Count || Switches[i] != Hold.Boss) return false;
         Switches[i] = Hold.Open; Show(i);
         PieceChanged?.Invoke(i, false);
@@ -164,6 +171,7 @@ public partial class KeeperArena : SiteKit
     /// <summary>The Linesman re-closes a switch (it heals the ward again).</summary>
     public void BossClose(int i)
     {
+        if (i == Mending) Mending = -1;
         if (i < 0 || i >= Switches.Count || Switches[i] == Hold.Boss) return;
         Switches[i] = Hold.Boss; Show(i);
         PieceChanged?.Invoke(i, true);

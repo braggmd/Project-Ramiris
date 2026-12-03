@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Wet Floor: the player shocks a pool they are standing in.
+  "id": "sv_r4_self",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The whole pool jumps, and you jump with it. Your teeth ache.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The thralls in it are worse off than you."
+    }
+  ]
+}

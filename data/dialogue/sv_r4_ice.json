@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Wet Floor: frost turns a pool to ice, and ice does not carry shock.
+  "id": "sv_r4_ice",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The pool goes white and hard. Lightning skates across the ice and dies at the edge.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Dry feet at last."
+    }
+  ]
+}

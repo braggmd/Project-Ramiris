@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] The Linesman's arena: a wet floor carries his strike to the player.
+  "id": "sv_keeper_wet",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "He slaps a cable into the puddle at your feet. The water does the rest."
+    }
+  ]
+}

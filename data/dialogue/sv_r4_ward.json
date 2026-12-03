@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Wet Floor: the adept's Aqua ward splits under Volt.
+  "id": "sv_r4_ward",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Your strike hits the adept's ward and the water in it boils with light, then bursts.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Cult adept",
+      "line": "It was blessed. It was blessed!"
+    }
+  ]
+}

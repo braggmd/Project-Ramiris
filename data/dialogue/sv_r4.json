@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Wet Floor. Pools across the floor; thralls stand in them. A Cult adept with a fixed Aqua ward on a dry dais.
+  "id": "sv_r4",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Rain has pooled across the floor in wide flat sheets.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Grey shapes stand ankle deep in it, waiting. On a dry dais, a robed adept.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Cult adept",
+      "line": "Go on. Light the water. See who's standing in it."
+    }
+  ]
+}

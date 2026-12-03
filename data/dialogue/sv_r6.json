@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The Long Circuit. One circuit across the room, with breaks the player bridges by standing in them and casting.
+  "id": "sv_r6",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "A single cable runs the length of the room, broken in a dozen places.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Each gap is the width of a person standing still.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Wall plaque",
+      "line": "ALL OF IT. NO REST."
+    }
+  ]
+}

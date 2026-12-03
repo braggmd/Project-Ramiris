@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The Dead Pylon. A pylon holds Volt; the player takes it and charging the pylon opens the door.
+  "id": "sv_r1",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "A single pylon in a ring of standing stones, taller than the rest.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "When you touch it, it touches you back.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "It runs up your arm and settles behind your teeth. Every hair you have is listening."
+    }
+  ]
+}

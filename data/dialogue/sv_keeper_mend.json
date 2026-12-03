@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The Linesman's arena: the first circuit he mends.
+  "id": "sv_keeper_mend",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "You cut the line at the second post.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Before you've turned round he's already there, long copper fingers knotting it shut.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "The Linesman",
+      "line": "Shoddy. Who taught you to cut?"
+    }
+  ]
+}

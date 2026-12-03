@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The Linesman's arena: the player stops with some lines still live.
+  "id": "sv_keeper_half",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Four posts dark, two still live. He walks to the nearest dark one without hurrying.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "He has all the time in the world."
+    }
+  ]
+}

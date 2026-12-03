@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The Long Circuit: leaving a gap early drops the chain.
+  "id": "sv_r6_drop",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "You step out of the gap a breath too soon.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The light runs back down the cable and goes out, gap by gap.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "The room waits for you to start again. It isn't angry. It just isn't finished."
+    }
+  ]
+}

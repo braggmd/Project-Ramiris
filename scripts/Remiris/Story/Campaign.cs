@@ -937,8 +937,10 @@ public partial class Campaign : Node3D
     {
         ["pyre"] = ("keeper_cinder_warden", "lab_pyre_keeper", "The Cinder Warden"),
         ["hoarfrost"] = ("keeper_rime_bride", "lab_hoar_keeper", "The Rime Bride"),
+        ["volt"] = ("keeper_linesman", "lab_volt_keeper", "The Linesman"),
     };
     public BossRunner Keeper { get; private set; }
+    public Remiris.Levels.LinesmanFight Linesman { get; private set; }
     public int KeepersFought { get; private set; }
     public Task DebugKeeperFight(int i) => KeeperFight(_gen, i);
     async Task KeeperFight(int g, int i, Vector3? spot = null)
@@ -953,9 +955,11 @@ public partial class Campaign : Node3D
         {
             var e = Boss(data.Body, at, data.Name, 1f, data.Id);
             Keeper = BossRunner.Attach(e, data, _kid, Labyrinths.Holds);
+            if (Level?.Arena is { } ar && IsInstanceValid(ar) && ar.Which == "volt") Linesman = Remiris.Levels.LinesmanFight.Attach(ar, Keeper);
             if (i == 0) FirstSurgeWatch(g, Keeper);
             return new[] { e };
         });
+        if (Alive(g) && Labyrinths.All[i].Id == "volt") { await Scene(g, "sv_load", "Narration"); }
         if (!Alive(g)) return;
         KeepersFought++;
         StoryFlags.Set("keeper." + data.Id);

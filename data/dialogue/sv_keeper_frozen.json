@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The Linesman's arena: the player freezes the wet floor.
+  "id": "sv_keeper_frozen",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "You freeze the puddle under you.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "His next strike skates off the ice and spits into the dark.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "The Linesman",
+      "line": "Now that's a tidy job."
+    }
+  ]
+}

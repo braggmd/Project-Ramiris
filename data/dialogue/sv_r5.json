@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Storm Gallery. Lightning strikes from the ceiling on a beat; each strike can charge a switch. Crystal clusters line the walls.
+  "id": "sv_r5",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "A long gallery open to the cloud.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Lightning comes down in the same places every time, on a beat you can almost hum.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Wall plaque",
+      "line": "WAIT FOR THE SKY. THEN USE IT."
+    }
+  ]
+}

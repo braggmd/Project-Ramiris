@@ -1,0 +1,54 @@
+{
+  // [DRAFT - Claude] The Order Board. Five switches in order; the wrong one resets all five. The plaque gives the order in the Fifth King's hand.
+  "id": "sv_r3",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "Five switches on a stone board, with a brass plate beside them,",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Narration",
+      "line": "scratched over in small careful writing.",
+      "options": [
+        {
+          "text": "Read the plate first.",
+          "goto": "read",
+          "set": [
+            "volt_order_read"
+          ]
+        },
+        {
+          "text": "Try the switches.",
+          "goto": "try"
+        }
+      ]
+    },
+    {
+      "id": "read",
+      "who": "Wall plaque",
+      "line": "3 . 1 . 4 . 2 . 5",
+      "next": "read_s2"
+    },
+    {
+      "id": "read_s2",
+      "who": "Wall plaque",
+      "line": "TEST EACH TWICE.",
+      "next": "after"
+    },
+    {
+      "id": "after",
+      "who": "Narration",
+      "line": "Under it, in a younger hand: I always check them twice."
+    },
+    {
+      "id": "try",
+      "who": "Narration",
+      "line": "The first switch clicks over. It looks right. They always look right."
+    }
+  ]
+}

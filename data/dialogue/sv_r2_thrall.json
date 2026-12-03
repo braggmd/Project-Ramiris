@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Copper Roots: a thrall standing on a root when the player sends shock down it.
+  "id": "sv_r2_thrall",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The charge runs down the root and up the thrall standing on it.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "It drops where it stood and doesn't get up."
+    }
+  ]
+}

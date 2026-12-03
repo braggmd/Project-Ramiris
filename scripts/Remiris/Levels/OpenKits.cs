@@ -161,15 +161,23 @@ public partial class VoltKit : SiteKit
     float _poolR = 4f;
     CsgBox3D _bridge;
 
+    bool _wireCut;
+    int _poolsFrozen;
+
     protected override void Build()
     {
+        MakeBeats();
         Source("v1_pylon", "power.volt", "The dead pylon wakes under your hand. Volt jumps to your hands.");
         Add("v1_pylon_cast", "pylon", ObjAt("v1_pylon"), 3f, (pol, _) => { if (pol == Polarity.Electrostatic && !Level.States.Contains("v1_pylon.charged")) { Level.SetState("v1_pylon.charged"); Say("The pylon hums. The copper arch opens."); } });
         // r2: the wire, its break, the switch and the bridge over the crevasse
         if (Obj("v2_wire") is { } wire && wire.To is Vector3 wto)
         {
             var a = ObjAt("v2_wire"); var b = Level.World(Room("volt_r2"), wto);
-            for (int i = 0; i <= 8; i++) Add($"v2_wire_{i}", "wire", a.Lerp(b, i / 8f), 2f, (pol, _) => WireHit(pol));
+            for (int i = 0; i <= 8; i++)
+            {
+                Add($"v2_wire_{i}", "wire", a.Lerp(b, i / 8f), 2f, (pol, _) => WireHit(pol));
+                Remiris.World.ElementWorld.Paint(a.Lerp(b, i / 8f) + Vector3.Up * 0.02f, new Vector2(1f, 1f), Remiris.World.Surface.Metal);   // copper carries
+            }
         }
         var gap = ObjAt("v2_break");
         Add("v2_break", "conductor_gap", gap, 1.6f, (pol, _) => { if (pol == Polarity.Kinetic) { IceFails++; Say("The ice holds the gap, but the charge stops at it. Ice doesn't carry."); } else WireHit(pol); });
@@ -203,6 +211,8 @@ public partial class VoltKit : SiteKit
             {
                 var at = ObjAt("v4_pools", new Vector3((i - (n - 1) * 0.5f) * (_poolR * 2.4f + 1f), 0, 0));
                 _pools.Add(at);
+                // world chemistry: the pool is real water (Volt shocks what stands in it, Hoarfrost freezes it)
+                Remiris.World.ElementWorld.Paint(at + Vector3.Up * 0.02f, new Vector2(_poolR * 1.4f, _poolR * 1.4f), Remiris.World.Surface.Water);
                 int idx = i;
                 Add($"v4_pool_{i}", "water_pool", at, _poolR, (pol, _) => PoolHit(idx, pol));
             }
@@ -248,7 +258,7 @@ public partial class VoltKit : SiteKit
     {
         if (pol != Polarity.Electrostatic || WireLive || _wireT >= 0f) return;
         // the break carries only while the player stands in it, casting
-        if (!Near(ObjAt("v2_break"), 1.6f)) { Say("The charge runs down the wire and stops at the break."); return; }
+        if (!Near(ObjAt("v2_break"), 1.6f)) { _wireCut = true; Say("The charge runs down the wire and stops at the break."); return; }
         _wireT = 0f;
     }
 
@@ -270,7 +280,7 @@ public partial class VoltKit : SiteKit
 
     void PoolHit(int i, Polarity pol)
     {
-        if (pol == Polarity.Kinetic) { FrozenPools[i] = LevelTuning.PoolFreezeSeconds; Say("The pool freezes over. It won't carry now."); return; }
+        if (pol == Polarity.Kinetic) { FrozenPools[i] = LevelTuning.PoolFreezeSeconds; _poolsFrozen++; Say("The pool freezes over. It won't carry now."); return; }
         if (pol != Polarity.Electrostatic || FrozenPools.ContainsKey(i)) return;
         var c = _pools[i];
         foreach (var e in GetTree().GetNodesInGroup("enemy").OfType<EnemyAI>())
@@ -292,6 +302,7 @@ public partial class VoltKit : SiteKit
     protected override void Tick(float d)
     {
         TickSources();
+        StoryTick();
         // the wire runs to the switch in 1 s
         if (_wireT >= 0f && !WireLive)
         {

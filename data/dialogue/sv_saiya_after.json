@@ -1,0 +1,23 @@
+{
+  // [DRAFT - Claude] Saiya after Stormheart.
+  "id": "sv_saiya_after",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "It looks better on you. I mean that. It always made my hands shake.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Saiya",
+      "line": "Don't tell anyone I said something nice."
+    }
+  ],
+  "need": [
+    "labyrinth.volt.cleared",
+    "comp.saiya.state=party"
+  ]
+}

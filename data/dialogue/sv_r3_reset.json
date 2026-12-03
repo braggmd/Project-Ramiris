@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The Order Board: a wrong switch resets all five.
+  "id": "sv_r3_reset",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "A crack like a whip. All five switches snap back to where they started.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The board is very patient about it."
+    }
+  ]
+}

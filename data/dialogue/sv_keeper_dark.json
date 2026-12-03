@@ -1,0 +1,31 @@
+{
+  // [DRAFT - Claude] The Linesman's arena: all six lines cut at once.
+  "id": "sv_keeper_dark",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The last post goes dark.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "For the first time, the Linesman stands still with nothing to mend.",
+      "next": "n0_s3"
+    },
+    {
+      "id": "n0_s3",
+      "who": "Narration",
+      "line": "The slit in his face goes out.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "The Linesman",
+      "line": "All six. Nobody's ever cut all six."
+    }
+  ]
+}

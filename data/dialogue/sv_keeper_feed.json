@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The Linesman's arena: every post he holds feeds his ward.
+  "id": "sv_keeper_feed",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Violet light runs along the cables into the slit in his face plate.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The more posts are live, the brighter it burns."
+    }
+  ]
+}

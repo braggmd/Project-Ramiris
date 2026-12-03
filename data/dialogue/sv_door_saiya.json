@@ -1,0 +1,29 @@
+{
+  // [DRAFT - Claude] At the gate with Saiya. She once held Volt and gave it up to get out of the lab.
+  "id": "sv_door_saiya",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "I had this once. The thing in the sky.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Saiya",
+      "line": "I paid it to a door to get out of a room I wasn't meant to leave.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Saiya",
+      "line": "Don't look at me like that. It was a good trade. Go on, it's yours now."
+    }
+  ],
+  "need": [
+    "labyrinth.volt.known",
+    "comp.saiya.state=party"
+  ]
+}

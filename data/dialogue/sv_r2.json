@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Copper Roots. Root-wires run across the floor to a far switch.
+  "id": "sv_r2",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Copper roots break the soil and run across the room,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "thick as a wrist, green with age. They all end at one switch on the far wall.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Wall plaque",
+      "line": "THE ROOT REMEMBERS WHERE IT GOES."
+    }
+  ]
+}

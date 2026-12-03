@@ -1,0 +1,96 @@
+using System.Linq;
+using System.Threading.Tasks;
+using Godot;
+using Remiris.AI;
+using Remiris.Core;
+using Remiris.Levels;
+using Remiris.Shared;
+using Remiris.Story;
+using Remiris.World;
+
+namespace Remiris.Tests;
+
+/// <summary>Stormheart (Volt) on world chemistry, its room scripts, and the Linesman's twist: live posts feed his ward,
+/// he mends cut lines (a hit stops the mend), wet ground carries his whip and frozen water stops it, all six dark opens
+/// the finisher. Tag: volt.</summary>
+public partial class CoreLoopTest
+{
+    async Task VoltTests()
+    {
+        StoryFlags.ClearPrefix("scene.sv_");
+        LevelBeats.Enabled = false;
+        var origin = P.GlobalPosition + new Vector3(0f, 80f, 6000f);
+        var lvl = Blockout.Build(this, "volt", origin, null, spawnFoes: false);
+        await Frames(3);
+        var vk = lvl.Kit as VoltKit;
+        // chemistry: r4's pools are water, r2's wire is metal
+        bool water = vk != null && vk.Pieces.Where(p => p.Kind == "water_pool").All(p => ElementWorld.CellAt(p.At + Vector3.Up * 0.05f)?.Now == Surface.Water);
+        bool metal = vk != null && vk.Pieces.Where(p => p.Kind == "wire").Any(p => ElementWorld.CellAt(p.At + Vector3.Up * 0.05f)?.Now == Surface.Metal);
+        // room scripts
+        lvl.Entered.Add("volt_r1"); vk?.Step(0.05f);
+        lvl.Entered.Add("volt_r3"); vk?.Step(0.05f);
+        vk?.Throw(vk.Order[1]); vk?.Step(0.05f);
+        bool beats = vk != null && vk.Beats.Played.Contains("sv_r1") && vk.Beats.Played.Contains("sv_r3") && vk.Beats.Played.Contains("sv_r3_reset");
+        vk?.Step(0.05f);
+        bool once = vk != null && vk.Beats.Played.Count(x => x == "sv_r1") == 1;
+
+        // the Linesman
+        var errs = new System.Collections.Generic.List<string>();
+        var data = BossData.Load("keeper_linesman", errs);
+        var va = lvl.Arena;
+        EnemyWard.Holds = _ => true;
+        bool wasWard = EnemyWard.Enabled; EnemyWard.Enabled = true;
+        var body = EnemyAI.Spawn(_main, data.Body, va.Centre + Vector3.Up * 0.05f, 0f);
+        await Frames(3);
+        body.Freeze_(true);
+        var run = BossRunner.Attach(body, data, P, _ => true);
+        await Frames(2);
+        run.Moves.SetPhysicsProcess(false);
+        var lf = LinesmanFight.Attach(va, run);
+        lf.SetPhysicsProcess(false);
+        lf.Beats.Player = () => null;
+        await Frames(1);
+        bool feeds = false, mends = false, stopped = false, wet = false, frozen = false, dark = false;
+        var ward = run.Ward;
+        if (ward != null)
+        {
+            // live posts feed the ward
+            body.Health.Damage(Remiris.Shared.Constants.WardWearDamage * 0.4f / Mathf.Max(0.01f, Remiris.Shared.Constants.WardDamageMult));
+            float w0 = ward.Integrity; lf.Step(1f); feeds = ward.Integrity > w0 && va.HealingSwitches == 6;
+            // he mends a cut line; a hit on it first stops the mend
+            va.Break(0);
+            for (int i = 0; i < 12 && va.Mending < 0; i++) lf.Step(1f);
+            int m = va.Mending;
+            va.Break(m); stopped = m >= 0 && va.Mending < 0 && va.HealingSwitches == 5;
+            for (int i = 0; i < 20 && va.HealingSwitches < 6; i++) lf.Step(0.5f);
+            mends = va.HealingSwitches == 6 && lf.Mends >= 1;
+        }
+        // wet ground carries the whip past his reach; frozen water stops it
+        var whip = data.Moves.First(x => x.Id == "line_whip");
+        var ch = lf.Channels[0].GetCenter();
+        var stand = new Vector3(ch.X, lf.ChannelTop + 0.05f, ch.Y);
+        var away = (stand - body.GlobalPosition) with { Y = 0f };
+        float reach = Mathf.Max(whip.Range, Remiris.Shared.Constants.BossMoveMinRange) + 2f;
+        body.GlobalPosition = stand - (away.LengthSquared() > 0.01f ? away.Normalized() : Vector3.Forward) * reach;
+        P.TeleportTo(stand, 0f); P.Velocity = Vector3.Zero;
+        await Frames(1);
+        float hp0 = P.Health.Current;
+        string wetWhy = $"carries={lf.Carries(stand)} cell={ElementWorld.CellAt(stand)?.Now} dist={P.GlobalPosition.DistanceTo(body.GlobalPosition):0.0} reach={reach - 2f:0.0} p={P.GlobalPosition} stand={stand}";
+        wet = lf.Carries(stand) && lf.WhipLanded(whip) && lf.WetHits == 1;
+        ElementWorld.ApplyElementAt(stand, Polarity.Kinetic, 3f, 2f);
+        frozen = !lf.Carries(stand) && !lf.WhipLanded(whip) && lf.WetHits == 1;
+        // all six dark at once: ward down, finisher open
+        int fin = 0; va.Finisher += () => fin++;
+        for (int i = 0; i < 6; i++) va.Break(i);
+        lf.Step(0.1f);
+        dark = va.HealingSwitches == 0 && lf.FinisherOpen && fin == 1 && (ward == null || !ward.Up) && lvl.States.Contains("vk_switches.dark");
+        bool keeperBeats = lf.Beats.Played.Contains("sv_keeper_dark") && lf.Beats.Played.Contains("sv_keeper_wet") && lf.Beats.Played.Contains("sv_keeper_mend");
+        body.QueueFree(); lvl.QueueFree();
+        EnemyWard.Enabled = wasWard; LevelBeats.Enabled = true;
+        P.Health.SetCurrent(P.Health.MaxHealth);
+        await Frames(2);
+        Check(water && metal && beats && once && feeds && mends && stopped && wet && frozen && dark && keeperBeats && errs.Count == 0,
+            "volt: Stormheart's pools are water and its wire is metal; room scripts play once on the kit's events; the Linesman's live posts feed his ward, he mends a cut line and a hit stops the mend, wet ground carries his whip and frozen water stops it, all six dark drops the ward and opens the finisher",
+            $"water={water} metal={metal} beats={beats} ({string.Join(",", vk?.Beats.Played ?? new())}) once={once} feeds={feeds} mends={mends} stopped={stopped} wet={wet} frozen={frozen} dark={dark} keeperBeats={keeperBeats} ({string.Join(",", lf.Beats.Played)}) ward={ward != null} {wetWhy}", "volt");
+    }
+}

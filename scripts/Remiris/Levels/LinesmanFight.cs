@@ -1,0 +1,165 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Remiris.Core;
+using Remiris.AI;
+using Remiris.Shared;
+using Remiris.Story;
+using Remiris.World;
+
+namespace Remiris.Levels;
+
+/// <summary>The Linesman, live in Stormheart's switch yard (Keeper Fight Looks twist, story vault edc908b). [DRAFT - Claude]
+/// - Every live post feeds his ward (KeeperArena.HealingSwitches x HealPerPost a second while the ward is up).
+/// - He mends lines the player cuts: every MendEvery seconds he walks the line to a dark post; the mend takes MendSeconds
+///   (switch_flip's wind-up) and any hit on that post first stops it.
+/// - Two shallow water channels cross the yard (ElementWorld water). His line whip runs through wet ground: standing in
+///   an unfrozen channel, it reaches WetReach further. Frozen channels (Hoarfrost) stop it.
+/// - All six posts dark at once: his ward drops, he stands still (stunned) and the finisher is open.
+/// Room beats sv_keeper_* play once each. Numbers are PROTOTYPE [GUESS]. Combat logic itself (moves, ward, parry) is the
+/// combat thread's; this only reads BossMoves and feeds or breaks the ward.</summary>
+public partial class LinesmanFight : Node
+{
+    public static float HealPerPost = 0.012f, MendEvery = 6f, MendSeconds = 1f, WetReach = 4f, DarkStun = 6f;
+    public KeeperArena Arena;
+    public BossRunner Runner;
+    public LevelBeats Beats;
+    public readonly List<Rect2> Channels = new();
+    public float ChannelTop;
+    public int Mends { get; private set; }
+    public int WetHits { get; private set; }
+    public float Fed { get; private set; }
+    public bool FinisherOpen { get; private set; }
+    public int MendingPost => Arena?.Mending ?? -1;
+    float _mendCool = 3f, _mendT;
+    bool _whipWasActive;
+
+    public static LinesmanFight Attach(KeeperArena arena, BossRunner runner)
+    {
+        var f = new LinesmanFight { Name = "LinesmanFight", Arena = arena, Runner = runner };
+        arena.AddChild(f);
+        f.Beats = new LevelBeats { Name = "LinesmanBeats", Player = () => arena.Level?.Player };
+        f.AddChild(f.Beats);
+        f.PaintChannels();
+        return f;
+    }
+
+    void PaintChannels()
+    {
+        var c = Arena.Centre;
+        ChannelTop = c.Y + 0.02f;
+        foreach (float x in new[] { -7f, 7f })
+        {
+            var at = c + Arena.Level.GlobalBasis * new Vector3(x, 0f, 0f);
+            var r = new Rect2(at.X - 1.5f, at.Z - 13f, 3f, 26f);
+            Channels.Add(r);
+            ElementWorld.Grid.PaintRegion(r, ChannelTop, Surface.Water);
+            var m = new MeshInstance3D { Name = "Channel", Mesh = new BoxMesh { Size = new Vector3(3f, 0.04f, 26f) }, MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.29f, 0.54f, 0.59f, 0.55f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha } };
+            Arena.AddChild(m);
+            m.GlobalPosition = at + Vector3.Up * 0.02f;
+            m.GlobalRotation = Arena.Level.GlobalRotation;
+        }
+    }
+
+    public bool InChannel(Vector3 p) => Channels.Any(r => r.HasPoint(new Vector2(p.X, p.Z)));
+    /// <summary>True while the cell under a point is water (not ice): it carries his strikes.</summary>
+    public bool Carries(Vector3 p) => InChannel(p) && ElementWorld.CellAt(p with { Y = ChannelTop }) is var c && (c == null || c.Now == Surface.Water);
+    public bool AnyFrozen => Channels.Any(r => ElementWorld.Grid.In(new Vector3(r.GetCenter().X, ChannelTop, r.GetCenter().Y), 13f).Any(c => c.Now == Surface.Ice));
+
+    EnemyAI Body => Runner?.Body;
+    bool Alive => Body != null && IsInstanceValid(Body) && Body.Health != null && !Body.Health.IsDead;
+
+    public override void _PhysicsProcess(double delta) => Step((float)delta);
+
+    public void Step(float d)
+    {
+        if (Arena == null || !Alive) return;
+        var ward = Runner.Ward;
+        // live posts feed his ward
+        int live = Arena.HealingSwitches;
+        if (ward != null && ward.Up && live > 0 && ward.Integrity < 1f)
+        {
+            float add = live * HealPerPost * d;
+            ward.Feed(add); Fed += add;
+            if (Fed > 0.02f) Beats.Play("sv_keeper_feed");
+        }
+        // all six dark at once: the ward is open for the finisher
+        if (live == 0 && !FinisherOpen)
+        {
+            FinisherOpen = true;
+            if (ward != null && ward.Up) ward.Break("all lines dark", Polarity.Electrostatic);
+            StatusHost.FindOn(Body)?.SetTimed(StatusIds.Stunned, 1, DarkStun);
+            Arena.OpenFinisher();
+            Beats.Play("sv_keeper_dark");
+        }
+        else if (live > 0) FinisherOpen = false;
+        // mending
+        if (Arena.Mending >= 0)
+        {
+            _mendT -= d;
+            if (_mendT <= 0f)
+            {
+                int i = Arena.Mending;
+                bool otherLive = Arena.HealingSwitches > 0;
+                Arena.BossClose(i);
+                Mends++;
+                Beats.Play("sv_keeper_mend");
+                if (otherLive && Mends > 1) Beats.Play("sv_keeper_half");
+                if (Mends == 1 && (StoryFlags.Has("comp.saiya.state=party") || StoryFlags.Has("companion.saiya.recruited"))) Beats.Play("sv_keeper_saiya", "Saiya");
+                _mendCool = MendEvery;
+            }
+        }
+        else if (!FinisherOpen || Arena.HealingSwitches == 0 && !IsStunned())
+        {
+            _mendCool -= d;
+            if (_mendCool <= 0f && !IsStunned())
+            {
+                int dark = NearestDark();
+                if (dark >= 0) { Arena.StartMend(dark); _mendT = MendSeconds; }
+                else _mendCool = 1f;
+            }
+        }
+        // the line whip through wet ground
+        var mv = Runner.Moves;
+        bool active = mv != null && mv.Current?.Id == "line_whip" && mv.Now == BossMoves.Step.Active;
+        if (active && !_whipWasActive) WhipLanded(mv.Current);
+        _whipWasActive = active;
+        if (AnyFrozen) Beats.Play("sv_keeper_frozen");
+    }
+
+    bool IsStunned() => StatusHost.FindOn(Body)?.Has(StatusIds.Stunned) ?? false;
+
+    int NearestDark()
+    {
+        int best = -1; float bd = float.MaxValue;
+        for (int i = 0; i < Arena.Switches.Count; i++)
+        {
+            if (Arena.Switches[i] == KeeperArena.Hold.Boss) continue;
+            float dd = Arena.SwitchAt(i).DistanceTo(Body.GlobalPosition);
+            if (dd < bd) { bd = dd; best = i; }
+        }
+        return best;
+    }
+
+    /// <summary>A line whip went active: the channels carry it. The player standing in unfrozen water past his normal reach
+    /// (and inside reach + WetReach) is hit anyway.</summary>
+    public bool WhipLanded(BossData.Move m)
+    {
+        foreach (var r in Channels)
+        {
+            var c = r.GetCenter();
+            ElementWorld.ApplyElementAt(new Vector3(c.X, ChannelTop, c.Y), Polarity.Electrostatic, 1f, 2f, Body);
+        }
+        var p = Arena.Level?.Player ?? GetTree()?.GetFirstNodeInGroup("player") as Remiris.Player.PlayerController;
+        if (p == null || !IsInstanceValid(p) || m == null) return false;
+        float dist = p.GlobalPosition.DistanceTo(Body.GlobalPosition);
+        float reach = Mathf.Max(m.Range, Constants.BossMoveMinRange);
+        if (dist <= reach || dist > reach + WetReach || !Carries(p.GlobalPosition)) return false;
+        float dmg = m.Damage * Remiris.Systems.DifficultyRows.FoeDamageMult(!p.ChildMode);
+        var to = p.GlobalPosition - Body.GlobalPosition; to.Y = 0f;
+        p.TakeHit(dmg, (to.LengthSquared() > 0.01f ? to.Normalized() : Vector3.Forward) * 2f, Body);
+        WetHits++;
+        Beats.Play("sv_keeper_wet");
+        return true;
+    }
+}

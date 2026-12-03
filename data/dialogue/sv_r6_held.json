@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The Long Circuit held to the end.
+  "id": "sv_r6_held",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The last gap closes. Light runs the whole length of the cable at once",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "and the far door opens on a field of switches."
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Storm Gallery with Rhen: he times the strikes aloud.
+  "id": "sv_r5_rhen",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen",
+      "line": "Now. And wait. Wait. Now. It's like crossing a river of horses.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Rhen",
+      "line": "Go when the gap opens.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Rhen",
+      "line": "Now!"
+    }
+  ],
+  "need": [
+    "comp.rhen.state=party"
+  ]
+}

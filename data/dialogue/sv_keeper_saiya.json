@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] The Linesman's arena with Saiya.
+  "id": "sv_keeper_saiya",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "He's fast. But he only has two hands. Cut the one he's furthest from."
+    }
+  ],
+  "need": [
+    "comp.saiya.state=party"
+  ]
+}

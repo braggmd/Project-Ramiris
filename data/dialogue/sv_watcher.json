@@ -1,0 +1,34 @@
+{
+  // [DRAFT - Claude] The pylon-watcher at the ring of dead pylons, Endless Reach.
+  "id": "sv_watcher",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Pylon-watcher Bree",
+      "line": "Forty years I've watched these posts. Not one spark.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Pylon-watcher Bree",
+      "line": "Then you come up the hill and the hair on my arms stands up.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Pylon-watcher Bree",
+      "line": "Whatever's in there, it hates a job left half done. My father said so.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Pylon-watcher Bree",
+      "line": "He left a lot of jobs half done."
+    }
+  ],
+  "need": [
+    "labyrinth.volt.known"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The Dead Pylon: the first charge sent back into it opens the door.
+  "id": "sv_r1_open",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "You give a little of it back.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The pylon hums, the door in the ring grinds open, and the cloud above you mutters.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Wall plaque",
+      "line": "HE TESTED IT TWICE. YOU MAY TEST IT ONCE."
+    }
+  ]
+}

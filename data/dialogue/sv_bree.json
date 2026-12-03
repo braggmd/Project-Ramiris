@@ -1,0 +1,59 @@
+{
+  // [DRAFT - Claude] Back at the pylon ring: one pylon hums for the first time in forty years.
+  "id": "sv_bree",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Pylon-watcher Bree",
+      "line": "Listen. That one's humming. Forty years and it's humming.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Pylon-watcher Bree",
+      "line": "Did you finish it? Whatever was in there. Did you finish the job?",
+      "options": [
+        {
+          "text": "All of it.",
+          "goto": "all"
+        },
+        {
+          "text": "I had to start over a few times.",
+          "goto": "over"
+        },
+        {
+          "text": "Ask me again tomorrow.",
+          "goto": "tired"
+        }
+      ]
+    },
+    {
+      "id": "all",
+      "who": "Pylon-watcher Bree",
+      "line": "Then I'll stop watching. Maybe. One more night, to be sure.",
+      "next": "end"
+    },
+    {
+      "id": "over",
+      "who": "Pylon-watcher Bree",
+      "line": "That's how it's done. My father never started over. He just stopped.",
+      "next": "end"
+    },
+    {
+      "id": "tired",
+      "who": "Pylon-watcher Bree",
+      "line": "Fair. I'll still be here. I'm always here.",
+      "next": "end"
+    },
+    {
+      "id": "end",
+      "who": "Pylon-watcher Bree",
+      "line": "If the Reach riders ask, tell them the posts are live. They'll want to see it."
+    }
+  ],
+  "need": [
+    "labyrinth.volt.cleared"
+  ]
+}

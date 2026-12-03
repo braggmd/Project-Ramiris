@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Wet Floor with Saiya.
+  "id": "sv_r4_saiya",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "Mind your feet. And mine. I'm fond of mine."
+    }
+  ],
+  "need": [
+    "comp.saiya.state=party"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Storm Gallery: the player is caught by a strike.
+  "id": "sv_r5_struck",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "White. Then the floor, close up. The beat goes on above you as if nothing happened."
+    }
+  ]
+}

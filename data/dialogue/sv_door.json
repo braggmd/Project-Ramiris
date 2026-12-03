@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] The gate: the ring of dead pylons opens on a highland under a thunderhead that never moves.
+  "id": "sv_door",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Between two dead pylons the air goes thin and bright.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Through it, grass under a black cloud that isn't moving.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Wall plaque",
+      "line": "WHAT YOU BEGIN HERE, FINISH HERE."
+    }
+  ],
+  "need": [
+    "labyrinth.volt.known"
+  ]
+}

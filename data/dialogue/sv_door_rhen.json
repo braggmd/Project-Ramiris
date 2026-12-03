@@ -1,0 +1,23 @@
+{
+  // [DRAFT - Claude] At the gate with Rhen.
+  "id": "sv_door_rhen",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen",
+      "line": "The Clans call this the Unfinished Field. You don't graze a herd here.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Rhen",
+      "line": "The grass is always standing up."
+    }
+  ],
+  "need": [
+    "labyrinth.volt.known",
+    "comp.rhen.state=party"
+  ]
+}

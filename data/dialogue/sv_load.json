@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] After the Keeper: Load is learned (vp_load plays after this).
+  "id": "sv_load",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The charge in you has gone quiet.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Crouch, and you can lay it on something like a coat on a chair,",
+      "next": "n0_s3"
+    },
+    {
+      "id": "n0_s3",
+      "who": "Narration",
+      "line": "and leave it there for later."
+    }
+  ],
+  "need": [
+    "labyrinth.volt.keeper"
+  ]
+}
