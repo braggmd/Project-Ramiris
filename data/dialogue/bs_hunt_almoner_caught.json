@@ -28,13 +28,31 @@
     },
     {
       "id": "kill",
+      "who": "Narration",
+      "line": "She smiles.",
+      "next": "kill_n2"
+    },
+    {
+      "id": "kill_n2",
       "who": "Ysolde Varn, the Almoner",
-      "line": "She smiles. I'll find new names."
+      "line": "I'll find new names."
     },
     {
       "id": "go",
+      "who": "Narration",
+      "line": "She tears a page from her ledger and hands it to you.",
+      "next": "go_n2"
+    },
+    {
+      "id": "go_n2",
       "who": "Ysolde Varn, the Almoner",
-      "line": "She tears a page from her ledger and hands it to you. Your name. She walks away without it."
+      "line": "Your name.",
+      "next": "go_n3"
+    },
+    {
+      "id": "go_n3",
+      "who": "Narration",
+      "line": "She walks away without it."
     }
   ]
 }

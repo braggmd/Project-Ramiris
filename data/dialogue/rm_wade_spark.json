@@ -6,13 +6,13 @@
   "nodes": [
     {
       "id": "n0",
-      "who": "Wade Merrick",
+      "who": "Narration",
       "line": "He's polishing his gauntlets by the fire. He stops, and hands you one, and waits.",
       "next": "n1"
     },
     {
       "id": "n1",
-      "who": "Wade Merrick",
+      "who": "Narration",
       "line": "It's warm from his hand. He doesn't say anything. He doesn't need to.",
       "options": [
         {
@@ -30,12 +30,12 @@
     },
     {
       "id": "stay",
-      "who": "Wade Merrick",
+      "who": "Narration",
       "line": "The fire burns down. Neither of you moves to fix it."
     },
     {
       "id": "bye",
-      "who": "Wade Merrick",
+      "who": "Narration",
       "line": "Goodnight. Neither of you says it like it's the end of anything."
     }
   ]

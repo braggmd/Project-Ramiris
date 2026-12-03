@@ -7,13 +7,25 @@
     {
       "id": "a",
       "who": "Cassius Thorne",
-      "line": "Nine hundred years of other people's lives. Keeping young is easy. Staying the same man isn't.",
+      "line": "Nine hundred years of other people's lives. Keeping young is easy.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Cassius Thorne",
+      "line": "Staying the same man isn't.",
       "next": "b"
     },
     {
       "id": "b",
       "who": "Cassius Thorne",
-      "line": "I thought I was saving everyone. I want someone to know that. It doesn't help. I'd still like it known.",
+      "line": "I thought I was saving everyone. I want someone to know that. It doesn't help.",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Cassius Thorne",
+      "line": "I'd still like it known.",
       "options": [
         {
           "text": "I'll remember.",
@@ -43,7 +55,13 @@
     {
       "id": "e",
       "who": "Narration",
-      "line": "He comes apart into grey light, and the light runs down the walls, and the walls start to remember."
+      "line": "He comes apart into grey light,",
+      "next": "e_s2"
+    },
+    {
+      "id": "e_s2",
+      "who": "Narration",
+      "line": "and the light runs down the walls, and the walls start to remember."
     }
   ]
 }

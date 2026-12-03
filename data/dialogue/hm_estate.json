@@ -7,7 +7,13 @@
     {
       "id": "say",
       "who": "House agent",
-      "line": "The Crown Terraces don't sell to people. They sell to Houses. Find a House that will stand behind you, and I'll find you a terrace.",
+      "line": "The Crown Terraces don't sell to people. They sell to Houses.",
+      "next": "say_s2"
+    },
+    {
+      "id": "say_s2",
+      "who": "House agent",
+      "line": "Find a House that will stand behind you, and I'll find you a terrace.",
       "options": [
         {
           "text": "I have one.",
@@ -44,7 +50,13 @@
     {
       "id": "loan",
       "who": "House agent",
-      "line": "Congratulations. You own a terrace with a garden. You also own a very large debt. The first payment is in seven days."
+      "line": "Congratulations. You own a terrace with a garden. You also own a very large debt.",
+      "next": "loan_s2"
+    },
+    {
+      "id": "loan_s2",
+      "who": "House agent",
+      "line": "The first payment is in seven days."
     },
     {
       "id": "no",

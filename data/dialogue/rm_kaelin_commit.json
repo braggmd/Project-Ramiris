@@ -6,7 +6,7 @@
   "nodes": [
     {
       "id": "set",
-      "who": "Kaelin Windreed",
+      "who": "Narration",
       "line": "She's listening to the dark the way she listens to shards, head tilted.",
       "next": "ask"
     },
@@ -47,7 +47,7 @@
     },
     {
       "id": "yes",
-      "who": "Kaelin Windreed",
+      "who": "Narration",
       "line": "She doesn't say anything. For once, nothing is talking to her at all."
     },
     {

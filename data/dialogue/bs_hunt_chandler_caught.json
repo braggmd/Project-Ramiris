@@ -28,13 +28,19 @@
     },
     {
       "id": "kill",
-      "who": "Mathilde Saur, the Chandler",
+      "who": "Narration",
       "line": "She checks the ledger even now. The figures still add up. They always did."
     },
     {
       "id": "go",
+      "who": "Narration",
+      "line": "She closes the ledger and leaves it on the floor.",
+      "next": "go_n2"
+    },
+    {
+      "id": "go_n2",
       "who": "Mathilde Saur, the Chandler",
-      "line": "She closes the ledger and leaves it on the floor. That's the first thing she's ever left behind."
+      "line": "That's the first thing she's ever left behind."
     }
   ]
 }

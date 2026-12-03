@@ -7,7 +7,13 @@
     {
       "id": "name",
       "who": "Rook Vane",
-      "line": "There's a rumor about an ice door out west, in the hills. For you, family price. Free.",
+      "line": "There's a rumor about an ice door out west, in the hills. For you, family price.",
+      "next": "name_s2"
+    },
+    {
+      "id": "name_s2",
+      "who": "Rook Vane",
+      "line": "Free.",
       "next": "known"
     },
     {

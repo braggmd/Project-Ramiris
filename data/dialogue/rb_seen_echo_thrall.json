@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] First sight of The Echo-thrall (Run 2). Plays once, sets ngplus.fresh.<run>.
+  "id": "rb_seen_echo_thrall",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "At dusk something is standing at the end of the street, grey and still.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "It has your last body's shoulders, and your last body's way of holding a blade."
+    }
+  ]
+}

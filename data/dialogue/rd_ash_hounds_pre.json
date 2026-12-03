@@ -7,7 +7,13 @@
     {
       "id": "a",
       "who": "Kennel-master Brisk",
-      "line": "Good dogs. Good dogs. The Shepherd says even dogs can be saved. I think he's wrong about the dogs."
+      "line": "Good dogs. Good dogs. The Shepherd says even dogs can be saved.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Kennel-master Brisk",
+      "line": "I think he's wrong about the dogs."
     }
   ]
 }

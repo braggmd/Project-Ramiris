@@ -7,7 +7,13 @@
     {
       "id": "offer",
       "who": "Cutters' headman",
-      "line": "Four walls and a stove. The stove is the important part. Four hundred, and you help with the spring cut.",
+      "line": "Four walls and a stove. The stove is the important part.",
+      "next": "offer_s2"
+    },
+    {
+      "id": "offer_s2",
+      "who": "Cutters' headman",
+      "line": "Four hundred, and you help with the spring cut.",
       "options": [
         {
           "text": "I'll take it. (400 gold)",

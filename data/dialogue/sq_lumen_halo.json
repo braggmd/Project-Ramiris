@@ -7,7 +7,13 @@
     {
       "id": "open",
       "who": "Lamplighter",
-      "line": "The round up top is forty lamps long. My knees are older than the viaduct. Walk it with me?",
+      "line": "The round up top is forty lamps long. My knees are older than the viaduct.",
+      "next": "open_s2"
+    },
+    {
+      "id": "open_s2",
+      "who": "Lamplighter",
+      "line": "Walk it with me?",
       "options": [
         {
           "text": "Lead the way.",

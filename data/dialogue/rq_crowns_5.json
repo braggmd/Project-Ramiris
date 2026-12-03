@@ -19,7 +19,13 @@
     {
       "id": "n2",
       "who": "Mattis Glen",
-      "line": "Take the page. Whoever she is, she keeps very tidy books. That'll be how you find her."
+      "line": "Take the page. Whoever she is, she keeps very tidy books.",
+      "next": "n2_s2"
+    },
+    {
+      "id": "n2_s2",
+      "who": "Mattis Glen",
+      "line": "That'll be how you find her."
     }
   ]
 }

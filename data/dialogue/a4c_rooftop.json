@@ -13,7 +13,13 @@
     {
       "id": "b",
       "who": "Cassius Thorne",
-      "line": "I sat on a council once. We ran the whole world, very well, for a while. We were proud of how well.",
+      "line": "I sat on a council once. We ran the whole world, very well, for a while.",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Cassius Thorne",
+      "line": "We were proud of how well.",
       "options": [
         {
           "text": "What happened?",
@@ -28,7 +34,13 @@
     {
       "id": "c",
       "who": "Cassius Thorne",
-      "line": "We were loud. Something heard us. I gave it what I thought it wanted, so it would leave the rest of us alone.",
+      "line": "We were loud. Something heard us.",
+      "next": "c_s2"
+    },
+    {
+      "id": "c_s2",
+      "who": "Cassius Thorne",
+      "line": "I gave it what I thought it wanted, so it would leave the rest of us alone.",
       "next": "e"
     },
     {

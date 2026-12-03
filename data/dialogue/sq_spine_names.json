@@ -24,8 +24,14 @@
     },
     {
       "id": "r1",
+      "who": "Narration",
+      "line": "She holds the lamp while you carve.",
+      "next": "r1_n2"
+    },
+    {
+      "id": "r1_n2",
       "who": "Guard widow",
-      "line": "She holds the lamp while you carve. Thank you."
+      "line": "Thank you."
     },
     {
       "id": "r2",

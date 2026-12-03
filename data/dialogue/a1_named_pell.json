@@ -7,7 +7,13 @@
     {
       "id": "name",
       "who": "Esen Pell",
-      "line": "Look. A dungeon on the old maps, outside the walls. Taxed for nine hundred years. Never once visited.",
+      "line": "Look. A dungeon on the old maps, outside the walls. Taxed for nine hundred years.",
+      "next": "name_s2"
+    },
+    {
+      "id": "name_s2",
+      "who": "Esen Pell",
+      "line": "Never once visited.",
       "next": "known"
     },
     {

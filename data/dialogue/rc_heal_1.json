@@ -7,7 +7,13 @@
     {
       "id": "l1",
       "who": "Healer Sorrel",
-      "line": "Don't say it's getting better. Don't. Something's listening for it. I've stopped saying anything at all.",
+      "line": "Don't say it's getting better. Don't. Something's listening for it.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Healer Sorrel",
+      "line": "I've stopped saying anything at all.",
       "options": [
         {
           "text": "Show me who's sick.",

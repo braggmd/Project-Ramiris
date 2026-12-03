@@ -42,8 +42,14 @@
     },
     {
       "id": "poor",
+      "who": "Narration",
+      "line": "He counts exits on the map, then nods.",
+      "next": "poor_n2"
+    },
+    {
+      "id": "poor_n2",
       "who": "Aldric Sterling",
-      "line": "He counts exits on the map, then nods. Warrenrow. I'll hold the door."
+      "line": "Warrenrow. I'll hold the door."
     },
     {
       "id": "route",
@@ -52,7 +58,7 @@
     },
     {
       "id": "sold",
-      "who": "Aldric Sterling",
+      "who": "Narration",
       "line": "He stares at you. Then a House steward steps out from behind him with a purse."
     }
   ]

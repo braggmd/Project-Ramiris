@@ -13,7 +13,13 @@
     {
       "id": "l2",
       "who": "Narration",
-      "line": "At the bottom of the pool something with long ears is carved into the stone, curled up, asleep."
+      "line": "At the bottom of the pool something with long ears is carved into the stone,",
+      "next": "l2_s2"
+    },
+    {
+      "id": "l2_s2",
+      "who": "Narration",
+      "line": "curled up, asleep."
     }
   ]
 }

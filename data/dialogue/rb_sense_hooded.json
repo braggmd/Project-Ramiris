@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] An NPC senses something off about the player, without remembering. The crawl-gap, run 3 and later.
+  "id": "rb_sense_hooded",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Hooded child",
+      "line": "Still. ...You're quiet in the way old people are quiet. How old are you?"
+    }
+  ]
+}

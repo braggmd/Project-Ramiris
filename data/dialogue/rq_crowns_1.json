@@ -7,7 +7,13 @@
     {
       "id": "start",
       "who": "Mattis Glen",
-      "line": "You read the notice? Seven censers on the Crowns, and the map says nobody lives up there.",
+      "line": "You read the notice?",
+      "next": "start_s2"
+    },
+    {
+      "id": "start_s2",
+      "who": "Mattis Glen",
+      "line": "Seven censers on the Crowns, and the map says nobody lives up there.",
       "options": [
         {
           "text": "I'll walk the survey line with you.",
@@ -29,7 +35,13 @@
     {
       "id": "who",
       "who": "Mattis Glen",
-      "line": "That's the question I'm paying for. My eyes are good for a mile. My knees are good for none.",
+      "line": "That's the question I'm paying for. My eyes are good for a mile.",
+      "next": "who_s2"
+    },
+    {
+      "id": "who_s2",
+      "who": "Mattis Glen",
+      "line": "My knees are good for none.",
       "options": [
         {
           "text": "I'll come.",

@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] First pickup of Tide-reader charm (a New Game+ item). A narration card, plays once.
+  "id": "rb_item_tide_reader_charm",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "A shell on a cord, humming faintly. The ground looks wetter than it is.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "Hidden water shows pale through the walls."
+    }
+  ]
+}

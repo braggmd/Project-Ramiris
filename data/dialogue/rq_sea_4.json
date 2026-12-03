@@ -7,7 +7,13 @@
     {
       "id": "start",
       "who": "Legion captain",
-      "line": "That bell called our fleet home once. Give it back, and our dead come up to the light.",
+      "line": "That bell called our fleet home once.",
+      "next": "start_s2"
+    },
+    {
+      "id": "start_s2",
+      "who": "Legion captain",
+      "line": "Give it back, and our dead come up to the light.",
       "options": [
         {
           "text": "Take it. Call them home.",
@@ -42,17 +48,23 @@
     },
     {
       "id": "legion",
-      "who": "Legion captain",
+      "who": "Narration",
       "line": "She rings it once. Across the water, pale shapes rise, and stay, and sink again."
     },
     {
       "id": "silence",
+      "who": "Narration",
+      "line": "She spits.",
+      "next": "silence_n2"
+    },
+    {
+      "id": "silence_n2",
       "who": "Legion captain",
-      "line": "She spits. The Stormcallers sing over it until the water goes flat."
+      "line": "The Stormcallers sing over it until the water goes flat."
     },
     {
       "id": "sell",
-      "who": "Legion captain",
+      "who": "Narration",
       "line": "She doesn't draw. She just remembers your face."
     }
   ]

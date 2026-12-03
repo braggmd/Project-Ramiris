@@ -7,7 +7,19 @@
     {
       "id": "n0",
       "who": "Pilgrim",
-      "line": "Don't. She's just past those trees. She's calling me. She hasn't called me in nine years.",
+      "line": "Don't. She's just past those trees.",
+      "next": "n0_n2"
+    },
+    {
+      "id": "n0_n2",
+      "who": "Pilgrim",
+      "line": "She's calling me.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Pilgrim",
+      "line": "She hasn't called me in nine years.",
       "options": [
         {
           "text": "It's a Shard. Come with me.",
@@ -28,13 +40,25 @@
     },
     {
       "id": "lead",
-      "who": "Pilgrim",
-      "line": "She lets you take her arm. At the road she says quietly that it said her name the way Mother did."
+      "who": "Narration",
+      "line": "She lets you take her arm.",
+      "next": "lead_s2"
+    },
+    {
+      "id": "lead_s2",
+      "who": "Narration",
+      "line": "At the road she says quietly that it said her name the way Mother did."
     },
     {
       "id": "hear",
-      "who": "Pilgrim",
-      "line": "An hour later she comes back soaked, the Shard in both hands. She says she's done listening now, and she looks lighter."
+      "who": "Narration",
+      "line": "An hour later she comes back soaked, the Shard in both hands.",
+      "next": "hear_s2"
+    },
+    {
+      "id": "hear_s2",
+      "who": "Narration",
+      "line": "She says she's done listening now, and she looks lighter."
     }
   ]
 }

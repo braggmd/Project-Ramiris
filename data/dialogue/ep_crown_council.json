@@ -56,7 +56,7 @@
     },
     {
       "id": "appoint",
-      "who": "Temple keeper",
+      "who": "Narration",
       "line": "He looks almost relieved."
     },
     {
@@ -66,8 +66,14 @@
     },
     {
       "id": "crown_knives",
+      "who": "Narration",
+      "line": "She bows.",
+      "next": "crown_knives_n2"
+    },
+    {
+      "id": "crown_knives_n2",
       "who": "Veiled knight",
-      "line": "She bows. The knives are yours. Name them a name and it's done."
+      "line": "The knives are yours. Name them a name and it's done."
     }
   ]
 }

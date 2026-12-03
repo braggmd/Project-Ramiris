@@ -60,6 +60,19 @@ public partial class StoryJournal : CanvasLayer
     {
         var sb = new StringBuilder();
         sb.Append("[b]JOURNAL[/b]   [color=#b08a3a]" + StoryDraft.Tag + "[/color]   (J to close)\n" + (Remiris.World.Weather.Active ? Remiris.World.CityClock.Label + ", " + Remiris.World.Weather.Label + "\n" : "") + "\n[b]Story[/b]\n");
+        if (Remiris.Systems.QuestCampaign.Enabled)
+        {   // the quest campaign: the player's own entries for the quests walked so far (data/text/journal*.json)
+            foreach (var q in Remiris.Systems.QuestCampaign.Route?.Quests ?? System.Array.Empty<string>())
+            {
+                string state = QuestLog.State(q);
+                bool now = q == Remiris.Systems.QuestCampaign.Current;
+                if (!now && state != "done") continue;
+                var entry = QuestText.For(q);
+                sb.Append($" {(now ? "[color=#ffd27a]>[/color]" : "[color=#7fbf7f]x[/color]")}  {(now ? "[b]" : "")}{entry?.Title ?? q}{(now ? "[/b]" : "")}\n");
+                if (now) sb.Append("      " + QuestText.Goal(q) + "\n");
+                foreach (var line in QuestText.Lines(q)) sb.Append("      [i]" + line + "[/i]\n");
+            }
+        }
         int cur = System.Array.FindIndex(Chapters, c => c.Id == current);
         for (int i = 0; i < Chapters.Length; i++)
         {

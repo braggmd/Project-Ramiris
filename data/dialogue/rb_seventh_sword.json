@@ -1,0 +1,42 @@
+{
+  // [DRAFT - Claude] Run 7: the child's wooden sword in the bedroom. Taking it sets ngplus.fresh.7 and arms the child body.
+  "id": "rb_seventh_sword",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "It's a wooden sword, painted to look like steel,",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Narration",
+      "line": "with a name burned into the pommel in a parent's careful hand.",
+      "options": [
+        {
+          "text": "Take it.",
+          "goto": "take",
+          "set": [
+            "ngplus.fresh.7"
+          ]
+        },
+        {
+          "text": "Leave it.",
+          "goto": "leave"
+        }
+      ]
+    },
+    {
+      "id": "take",
+      "who": "Narration",
+      "line": "It fits your hand as if it had been waiting for the rest of you to catch up."
+    },
+    {
+      "id": "leave",
+      "who": "Narration",
+      "line": "You leave it where it lies. Seven lives, and you can still be gentle about a toy."
+    }
+  ]
+}

@@ -29,12 +29,24 @@
     {
       "id": "what",
       "who": "Baltasar Ondrák",
-      "line": "A wolf, once. Cold for a thousand years. I gave it a shape. He hums, and steps backward into the tank, and is gone."
+      "line": "A wolf, once. Cold for a thousand years. I gave it a shape.",
+      "next": "what_p2"
+    },
+    {
+      "id": "what_p2",
+      "who": "Narration",
+      "line": "He hums, and steps backward into the tank, and is gone."
     },
     {
       "id": "blade",
-      "who": "Baltasar Ondrák",
-      "line": "He doesn't flinch. Not in here. He steps back into the tank and the black closes over him."
+      "who": "Narration",
+      "line": "He doesn't flinch. Not in here.",
+      "next": "blade_s2"
+    },
+    {
+      "id": "blade_s2",
+      "who": "Narration",
+      "line": "He steps back into the tank and the black closes over him."
     }
   ]
 }

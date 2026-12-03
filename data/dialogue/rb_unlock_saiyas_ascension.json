@@ -1,0 +1,31 @@
+{
+  // [DRAFT - Claude] The first New Game+ wake after the saiyas_ascension ending: its power (Aqua) is carried at the highest tier reached. Plays once, on ngplus.seen.saiyas_ascension, when power.aqua is first carried.
+  "id": "rb_unlock_saiyas_ascension",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "Water answers you before you ask: a pulse in the wrist, a tide behind the ear.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "Somewhere a cart rolls home, and the sound goes with you.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Narration",
+      "line": "Aqua is yours from the start. The labyrinth that taught it still waits,",
+      "next": "l2_s2"
+    },
+    {
+      "id": "l2_s2",
+      "who": "Narration",
+      "line": "and its trials still have to be walked again."
+    }
+  ]
+}

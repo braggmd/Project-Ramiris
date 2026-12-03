@@ -39,7 +39,13 @@
     {
       "id": "follow",
       "who": "Narration",
-      "line": "He walks a long way without looking back, down into the old cisterns, to a door with a reading lens painted on it."
+      "line": "He walks a long way without looking back, down into the old cisterns,",
+      "next": "follow_s2"
+    },
+    {
+      "id": "follow_s2",
+      "who": "Narration",
+      "line": "to a door with a reading lens painted on it."
     },
     {
       "id": "sell",
@@ -48,8 +54,14 @@
     },
     {
       "id": "grab",
-      "who": "Copyist",
-      "line": "He doesn't fight. He just keeps mouthing the words on the page, even while the Guard drags him off."
+      "who": "Narration",
+      "line": "He doesn't fight.",
+      "next": "grab_s2"
+    },
+    {
+      "id": "grab_s2",
+      "who": "Narration",
+      "line": "He just keeps mouthing the words on the page, even while the Guard drags him off."
     }
   ]
 }

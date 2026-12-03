@@ -13,7 +13,13 @@
     {
       "id": "sky",
       "who": "The window",
-      "line": "Through the glass, a long tear runs across the planet's sky, and far below, at the edge of the green, a new scar on the Endless Reach is still settling.",
+      "line": "Through the glass, a long tear runs across the planet's sky, and far below,",
+      "next": "sky_s2"
+    },
+    {
+      "id": "sky_s2",
+      "who": "The window",
+      "line": "at the edge of the green, a new scar on the Endless Reach is still settling.",
       "next": "pin"
     },
     {

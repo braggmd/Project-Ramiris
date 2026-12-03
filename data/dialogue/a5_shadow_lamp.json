@@ -7,13 +7,25 @@
     {
       "id": "hold",
       "who": "The First King",
-      "line": "He holds the light out in his open hand, the way he did for six others before you. His hand doesn't shake. It never did.",
+      "line": "He holds the light out in his open hand, the way he did for six others before you.",
+      "next": "hold_s2"
+    },
+    {
+      "id": "hold_s2",
+      "who": "The First King",
+      "line": "His hand doesn't shake. It never did.",
       "next": "feel"
     },
     {
       "id": "feel",
       "who": "The First King",
-      "line": "The light leans toward you. Far above it, something else leans too. Something that has always answered an offering.",
+      "line": "The light leans toward you. Far above it, something else leans too.",
+      "next": "feel_s2"
+    },
+    {
+      "id": "feel_s2",
+      "who": "The First King",
+      "line": "Something that has always answered an offering.",
       "options": [
         {
           "text": "Take the light.",
@@ -45,13 +57,37 @@
     {
       "id": "close",
       "who": "The First King",
-      "line": "You lift it, and let go. It goes up and doesn't come down. Where it was, there's a cool weight in your palm, and the feeling of being looked at from very far away.",
+      "line": "You lift it, and let go. It goes up and doesn't come down.",
+      "next": "close_s2"
+    },
+    {
+      "id": "close_s2",
+      "who": "The First King",
+      "line": "Where it was, there's a cool weight in your palm,",
+      "next": "close_s3"
+    },
+    {
+      "id": "close_s3",
+      "who": "The First King",
+      "line": "and the feeling of being looked at from very far away.",
       "next": "echo"
     },
     {
       "id": "echo",
+      "who": "Narration",
+      "line": "He looks at your empty hand a long time.",
+      "next": "echo_s2"
+    },
+    {
+      "id": "echo_s2",
       "who": "The First King",
-      "line": "He looks at your empty hand a long time. The last man who gave something up to that killed the world. Don't make me watch it twice."
+      "line": "The last man who gave something up to that killed the world.",
+      "next": "echo_s3"
+    },
+    {
+      "id": "echo_s3",
+      "who": "The First King",
+      "line": "Don't make me watch it twice."
     }
   ]
 }

@@ -79,6 +79,7 @@ public partial class Campaign : Node3D
         if (Instance == this) { Instance = null; Labyrinths.Gating = false; Remiris.World.Weather.Reset(); EnemyWard.Enabled = false; EnemyWard.Holds = _ => true; EnemyWard.Favoured = () => null; }
         _gen++;
         if (SliceLevel != null && IsInstanceValid(SliceLevel)) SliceLevel.QueueFree();
+        if (QuestRoute.Length > 0) { Remiris.UI.RemirisHud.HideStamina = false; Remiris.Systems.WorldTime.Enabled = false; }
         if (_kid != null && IsInstanceValid(_kid)) { _kid.DeathOverride = null; _kid.CutsceneLock = false; }
     }
 
@@ -161,10 +162,13 @@ public partial class Campaign : Node3D
         void Quest(string q) { if (q.Length > 0) QuestOrder.Add(q); }
         Remiris.Systems.QuestCampaign.QuestChanged += Quest;
         foreach (var e in Remiris.Systems.QuestCampaign.Start(QuestRoute)) GD.PushWarning("[quest campaign] " + e);
+        StoryFeeds.Hook();
         if (Remiris.Systems.QuestCampaign.Current.Length > 0 && QuestOrder.Count == 0) QuestOrder.Add(Remiris.Systems.QuestCampaign.Current);
         var labsRun = new HashSet<int>();
         int stuck = 0;
         if (QuestSkipTo.Length > 0) { AutoSkipTo(g, QuestSkipTo); _kid.HelpVisible = false; }
+        Remiris.UI.RemirisHud.HideStamina = true;
+        Remiris.Systems.WorldTime.Enabled = true;   // systems KI-4: dawn, weather and day-part hooks run in the quest campaign
         if (WorldState.GetInt("quest_campaign.started") == 0)
         {   // the Equinox Festival is a morning (story: sc_p_02); a fresh route starts the clock there
             WorldState.Set("quest_campaign.started", 1);
@@ -175,7 +179,7 @@ public partial class Campaign : Node3D
             string quest = Remiris.Systems.QuestCampaign.Current;
             if (quest == QuestSkipTo) _skipReached = true;   // checked here, between talks, so the hand-over is clean
             Chapter = "quest:" + quest;
-            Objective = Remiris.Systems.QuestCampaign.Step?.Goal ?? "";
+            Objective = QuestText.Goal(quest);
             SyncAge();
             await EnterSliceRooms(g, quest);
             if (!Alive(g)) break;

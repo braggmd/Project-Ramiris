@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] An NPC senses something off about the player, without remembering. The Awakening, run 2 and later.
+  "id": "rb_sense_temple",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Temple keeper",
+      "line": "Hand on the stone. ...It already knows your hand. That doesn't happen. Go on, then."
+    }
+  ]
+}

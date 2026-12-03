@@ -7,7 +7,13 @@
     {
       "id": "l1",
       "who": "Edda Lorn",
-      "line": "Here. He went the short way. I went the long way round, because he asked me to. I thought he'd wait at the bottom.",
+      "line": "Here. He went the short way. I went the long way round, because he asked me to.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Edda Lorn",
+      "line": "I thought he'd wait at the bottom.",
       "next": "l2"
     },
     {

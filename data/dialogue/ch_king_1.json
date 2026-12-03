@@ -7,7 +7,13 @@
     {
       "id": "a",
       "who": "Wenna",
-      "line": "Is the King in? I've got this for him. From my whole village. Raiders burned us three times this year.",
+      "line": "Is the King in? I've got this for him. From my whole village.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Wenna",
+      "line": "Raiders burned us three times this year.",
       "options": [
         {
           "text": "Nobody sees the King. Give it here, I'll try.",

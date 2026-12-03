@@ -7,13 +7,25 @@
     {
       "id": "wait",
       "who": "Elder Irena Havel",
-      "line": "The deep rang when you opened it. It always does. You walked our dark without asking.",
+      "line": "The deep rang when you opened it. It always does.",
+      "next": "wait_s2"
+    },
+    {
+      "id": "wait_s2",
+      "who": "Elder Irena Havel",
+      "line": "You walked our dark without asking.",
       "next": "pell"
     },
     {
       "id": "pell",
       "who": "Elder Irena Havel",
-      "line": "Behind her stand the Listeners who heard you. If Nim brought you, she is there too, held by two of them, hood off.",
+      "line": "Behind her stand the Listeners who heard you.",
+      "next": "pell_s2"
+    },
+    {
+      "id": "pell_s2",
+      "who": "Elder Irena Havel",
+      "line": "If Nim brought you, she is there too, held by two of them, hood off.",
       "options": [
         {
           "text": "Hear me out.",
@@ -72,14 +84,20 @@
     },
     {
       "id": "hear",
-      "who": "Elder Irena Havel",
+      "who": "Narration",
       "line": "She listens with her eyes shut. When you're done, she opens them.",
       "next": "sentence"
     },
     {
       "id": "sentence",
       "who": "Elder Irena Havel",
-      "line": "Hold the old tunnels with us when the Cult comes. No pay, no thanks. Then we'll talk about doors.",
+      "line": "Hold the old tunnels with us when the Cult comes. No pay, no thanks.",
+      "next": "sentence_s2"
+    },
+    {
+      "id": "sentence_s2",
+      "who": "Elder Irena Havel",
+      "line": "Then we'll talk about doors.",
       "options": [
         {
           "text": "I'll hold them.",
@@ -98,7 +116,13 @@
     {
       "id": "serve",
       "who": "Elder Irena Havel",
-      "line": "Nim goes free. She doesn't look at you."
+      "line": "Nim goes free.",
+      "next": "serve_n2"
+    },
+    {
+      "id": "serve_n2",
+      "who": "Narration",
+      "line": "She doesn't look at you."
     },
     {
       "id": "free",
@@ -107,8 +131,14 @@
     },
     {
       "id": "sell",
-      "who": "Nim",
-      "line": "She doesn't fight them. She just watches you the whole way out."
+      "who": "Narration",
+      "line": "She doesn't fight them.",
+      "next": "sell_n2"
+    },
+    {
+      "id": "sell_n2",
+      "who": "Narration",
+      "line": "She just watches you the whole way out."
     },
     {
       "id": "fight",
@@ -117,8 +147,14 @@
     },
     {
       "id": "run",
+      "who": "Narration",
+      "line": "She lets you go.",
+      "next": "run_n2"
+    },
+    {
+      "id": "run_n2",
       "who": "Elder Irena Havel",
-      "line": "She lets you go. Every run behind you is closing."
+      "line": "Every run behind you is closing."
     }
   ]
 }

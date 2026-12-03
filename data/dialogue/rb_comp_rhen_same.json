@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Rhen Windmane meets the player for the first time on a New Game+ run, in the same body. They remember nothing and sense a little. Trust restarts at zero.
+  "id": "rb_comp_rhen_same",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Rhen Windmane",
+      "line": "I've the oddest feeling I told you my best joke already. Stop me if I did."
+    }
+  ]
+}

@@ -7,7 +7,13 @@
     {
       "id": "l1",
       "who": "Matron Silverwhisper",
-      "line": "Fen hasn't rung a single tree in a month. He hears them, I know he does. He just won't answer.",
+      "line": "Fen hasn't rung a single tree in a month. He hears them, I know he does.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Matron Silverwhisper",
+      "line": "He just won't answer.",
       "options": [
         {
           "text": "I'll talk to him.",

@@ -7,7 +7,13 @@
     {
       "id": "a",
       "who": "Farmer",
-      "line": "Good harvest. Don't say it too loud. Somebody out there's always listening for good news."
+      "line": "Good harvest. Don't say it too loud.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Farmer",
+      "line": "Somebody out there's always listening for good news."
     }
   ]
 }

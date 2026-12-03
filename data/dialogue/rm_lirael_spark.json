@@ -6,8 +6,14 @@
   "nodes": [
     {
       "id": "n0",
-      "who": "Lirael Mossvein",
-      "line": "She plants something at your feet in the camp while you're asleep. In the morning it's flowered.",
+      "who": "Narration",
+      "line": "She plants something at your feet in the camp while you're asleep.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "In the morning it's flowered.",
       "next": "n1"
     },
     {
@@ -30,13 +36,19 @@
     },
     {
       "id": "stay",
-      "who": "Lirael Mossvein",
+      "who": "Narration",
       "line": "The fire burns down. Neither of you moves to fix it."
     },
     {
       "id": "bye",
       "who": "Lirael Mossvein",
-      "line": "Goodnight. Neither of you says it like it's the end of anything."
+      "line": "Goodnight.",
+      "next": "bye_p2"
+    },
+    {
+      "id": "bye_p2",
+      "who": "Narration",
+      "line": "Neither of you says it like it's the end of anything."
     }
   ]
 }

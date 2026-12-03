@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] What the world remembers of the the_unmaking ending. Plays once in the Prologue's Ring on a run where ngplus.seen.the_unmaking is set. Only the player notices.
+  "id": "rb_echo_the_unmaking",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "The false moon is a little closer than it should be. Every night, a little closer."
+    }
+  ]
+}

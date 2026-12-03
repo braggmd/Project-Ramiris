@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] First pickup of The Bride's Ring (a New Game+ item). A narration card, plays once.
+  "id": "rb_item_brides_ring",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "A thin ring of blue ice that doesn't melt.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "A frozen hand on the bridge once reached for it. You can't remember whose."
+    }
+  ]
+}

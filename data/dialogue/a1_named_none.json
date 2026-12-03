@@ -7,7 +7,13 @@
     {
       "id": "name",
       "who": "Shelter elder",
-      "line": "I tried the ice door once, when I was your age. It didn't want me. It might want you.",
+      "line": "I tried the ice door once, when I was your age. It didn't want me.",
+      "next": "name_s2"
+    },
+    {
+      "id": "name_s2",
+      "who": "Shelter elder",
+      "line": "It might want you.",
       "next": "known"
     },
     {

@@ -7,7 +7,13 @@
     {
       "id": "read",
       "who": "Scholar",
-      "line": "'I have done what I could and I have stopped.' He signed it. Then he crossed out his name.",
+      "line": "'I have done what I could and I have stopped.' He signed it.",
+      "next": "read_s2"
+    },
+    {
+      "id": "read_s2",
+      "who": "Scholar",
+      "line": "Then he crossed out his name.",
       "options": [
         {
           "text": "Why stop?",
@@ -32,7 +38,7 @@
     },
     {
       "id": "again",
-      "who": "Scholar",
+      "who": "Narration",
       "line": "She reads it again, slower. The second time her voice doesn't catch."
     }
   ]

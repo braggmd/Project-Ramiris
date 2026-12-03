@@ -32,7 +32,13 @@
     {
       "id": "rest",
       "who": "The Shallows",
-      "line": "The pale shape settles on the sand. A thin trail of black drifts away toward the city."
+      "line": "The pale shape settles on the sand.",
+      "next": "rest_s2"
+    },
+    {
+      "id": "rest_s2",
+      "who": "The Shallows",
+      "line": "A thin trail of black drifts away toward the city."
     },
     {
       "id": "door",

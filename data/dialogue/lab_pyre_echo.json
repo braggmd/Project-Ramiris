@@ -7,7 +7,13 @@
     {
       "id": "l1",
       "who": "Echo",
-      "line": "A young man made of light lights one lamp, exactly one, and laughs at how easy it is.",
+      "line": "A young man made of light lights one lamp,",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Echo",
+      "line": "exactly one, and laughs at how easy it is.",
       "next": "l2"
     },
     {

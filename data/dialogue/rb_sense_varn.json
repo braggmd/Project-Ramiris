@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] An NPC senses something off about the player, without remembering. The Almoner's hall, run 2 and later.
+  "id": "rb_sense_varn",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Ysolde Varn",
+      "line": "Eat first. ...I wrote your name in the book just now and found it already there.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Ysolde Varn",
+      "line": "In my hand. Odd."
+    }
+  ]
+}

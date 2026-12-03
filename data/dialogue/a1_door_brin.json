@@ -35,7 +35,7 @@
     {
       "id": "taste",
       "who": "Brin Calder",
-      "line": "A day, then. You'll see what it costs. What it gets you is a place on the Muster Stair roll."
+      "line": "A day, then. It costs sweat. It buys a place on the Muster Stair roll."
     },
     {
       "id": "commit",
@@ -45,7 +45,13 @@
     {
       "id": "walk",
       "who": "Brin Calder",
-      "line": "Shelter's open till curfew. Don't be the last in line."
+      "line": "Shelter's open till curfew. Don't be last in line.",
+      "next": "walk_s2"
+    },
+    {
+      "id": "walk_s2",
+      "who": "Brin Calder",
+      "line": "Last in line is where I'd find you."
     }
   ]
 }

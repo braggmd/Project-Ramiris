@@ -7,7 +7,13 @@
     {
       "id": "wait",
       "who": "Cassius Thorne",
-      "line": "Nine hundred years I've waited. Your city wasn't even a name when I started. I can wait through you.",
+      "line": "Nine hundred years I've waited. Your city wasn't even a name when I started.",
+      "next": "wait_s2"
+    },
+    {
+      "id": "wait_s2",
+      "who": "Cassius Thorne",
+      "line": "I can wait through you.",
       "next": "names"
     },
     {

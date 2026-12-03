@@ -7,13 +7,25 @@
     {
       "id": "l1",
       "who": "Narration",
-      "line": "The map says the road ends here, at a wall of fallen stone. A goat path says otherwise.",
+      "line": "The map says the road ends here, at a wall of fallen stone.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "A goat path says otherwise.",
       "next": "l2"
     },
     {
       "id": "l2",
       "who": "Narration",
-      "line": "On the far side the road carries on, paved in something that isn't stone, straight as a ruler into mountains your map has never drawn."
+      "line": "On the far side the road carries on, paved in something that isn't stone,",
+      "next": "l2_s2"
+    },
+    {
+      "id": "l2_s2",
+      "who": "Narration",
+      "line": "straight as a ruler into mountains your map has never drawn."
     }
   ]
 }

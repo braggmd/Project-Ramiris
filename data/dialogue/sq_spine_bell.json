@@ -34,8 +34,14 @@
     },
     {
       "id": "r1",
+      "who": "Narration",
+      "line": "He goes grey.",
+      "next": "r1_n2"
+    },
+    {
+      "id": "r1_n2",
       "who": "Bell-keeper",
-      "line": "He goes grey. My son. He's with them. I'm telling him where the patrols are."
+      "line": "My son. He's with them. I'm telling him where the patrols are."
     },
     {
       "id": "r2",

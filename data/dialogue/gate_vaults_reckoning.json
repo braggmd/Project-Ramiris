@@ -7,7 +7,13 @@
     {
       "id": "wait",
       "who": "Sergeant Ilse Dorn",
-      "line": "You came up out of my vaults without signing my book. That's a warrant, unless you give me a reason it isn't.",
+      "line": "You came up out of my vaults without signing my book.",
+      "next": "wait_s2"
+    },
+    {
+      "id": "wait_s2",
+      "who": "Sergeant Ilse Dorn",
+      "line": "That's a warrant, unless you give me a reason it isn't.",
       "options": [
         {
           "text": "I'll go to the hearing.",

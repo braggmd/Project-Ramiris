@@ -7,7 +7,13 @@
     {
       "id": "lamp",
       "who": "Mathilde Saur",
-      "line": "New lamps for the lower Ring. Cheaper oil, longer wicks. The city can't afford to waste light.",
+      "line": "New lamps for the lower Ring. Cheaper oil, longer wicks.",
+      "next": "lamp_s2"
+    },
+    {
+      "id": "lamp_s2",
+      "who": "Mathilde Saur",
+      "line": "The city can't afford to waste light.",
       "options": [
         {
           "text": "That flame is the wrong colour.",
@@ -30,7 +36,7 @@
     },
     {
       "id": "wrong",
-      "who": "Mathilde Saur",
+      "who": "Narration",
       "line": "She trims the wick shorter and does not look at you. It burns the way it burns."
     },
     {

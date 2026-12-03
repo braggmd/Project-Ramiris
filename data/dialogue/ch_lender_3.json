@@ -7,13 +7,31 @@
     {
       "id": "a",
       "who": "Osric Penhallow",
-      "line": "Ah. You've been in my room. Sit down, I'm not angry. I'm never angry, it's very bad for business.",
+      "line": "Ah. You've been in my room. Sit down, I'm not angry.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Osric Penhallow",
+      "line": "I'm never angry, it's very bad for business.",
       "next": "b"
     },
     {
       "id": "b",
       "who": "Osric Penhallow",
-      "line": "The Solari want a promenade where the arcade stands. When the stalls are mine, the stalls are theirs. Everyone's paid. Nobody's hurt, exactly.",
+      "line": "The Solari want a promenade where the arcade stands.",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Osric Penhallow",
+      "line": "When the stalls are mine, the stalls are theirs. Everyone's paid.",
+      "next": "b_s3"
+    },
+    {
+      "id": "b_s3",
+      "who": "Osric Penhallow",
+      "line": "Nobody's hurt, exactly.",
       "options": [
         {
           "text": "Those people built that arcade.",

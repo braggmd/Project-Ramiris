@@ -7,7 +7,13 @@
     {
       "id": "a",
       "who": "Librarian",
-      "line": "Someone's been in the closed stacks. Pages moved, candle wax on the Field Grammar shelf. The doors are still locked.",
+      "line": "Someone's been in the closed stacks.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Librarian",
+      "line": "Pages moved, candle wax on the Field Grammar shelf. The doors are still locked.",
       "options": [
         {
           "text": "I'll sit up tonight and watch.",

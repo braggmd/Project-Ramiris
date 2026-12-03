@@ -1,0 +1,85 @@
+{
+  // [DRAFT - Claude] Shop and service strings for Acts 3 to 5.
+
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "draft": true,
+ "about": "Shop and service strings for Acts 3 to 5.",
+ "source": "Claude/scripts/act3_5_text.py (story thread)",
+ "strings": {
+  "cell_pass": "Cell pass, please.",
+  "key_only": "By key only.",
+  "ink_closed": "Closed stacks. Council licence.",
+  "barter_only": "No marks here. Trade.",
+  "winter_stock": "Winter stock. Prices are up.",
+  "lockdown_closed": "Shut by order."
+ },
+ "shops": [
+  {
+   "id": "shop_warren_market",
+   "name": "The Aurora Warren market",
+   "scene": "sc_3_01",
+   "who": "Warren trader",
+   "kind": "stall",
+   "sells": [
+    {
+     "item": "herbal_salve",
+     "price": 4
+    }
+   ],
+   "greet": "New keys, old locks. What can I do?",
+   "bought": "Mind the step.",
+   "no_funds": "Not on a promise."
+  },
+  {
+   "id": "shop_inkward_books",
+   "name": "Inkward books",
+   "scene": "sc_3_09",
+   "who": "Brother Callum Wren",
+   "kind": "stall",
+   "sells": [],
+   "greet": "Your handwriting is a disgrace and your questions are excellent.",
+   "bought": "Return it clean.",
+   "no_funds": "Knowledge is cheap. Paper isn't."
+  },
+  {
+   "id": "shop_warrenkin_barter",
+   "name": "Warrenkin barter",
+   "scene": "sc_3_06",
+   "who": "Warrenkin trader",
+   "kind": "barter",
+   "sells": [],
+   "greet": "No marks. Trade.",
+   "bought": "Fair.",
+   "no_funds": "Not enough to trade."
+  },
+  {
+   "id": "shop_district_water",
+   "name": "A district well",
+   "scene": "sc_4_02",
+   "who": "District warden",
+   "kind": "charity",
+   "sells": [
+    {
+     "item": "ring_bread",
+     "price": 0,
+     "limit": "one each"
+    }
+   ],
+   "greet": "Water first. Then tell me where it hurts.",
+   "bought": "Drink slowly.",
+   "empty": "Dry for now."
+  },
+  {
+   "id": "shop_quartermaster",
+   "name": "The Old Castle quartermaster",
+   "scene": "sc_3_12",
+   "who": "Veiled knight",
+   "kind": "service",
+   "sells": [],
+   "greet": "State your business. Briefly.",
+   "bought": "Noted.",
+   "no_funds": "That isn't a price."
+  }
+ ]
+}

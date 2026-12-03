@@ -6,20 +6,32 @@
   "nodes": [
     {
       "id": "smell",
-      "who": "Elder Irena Havel",
+      "who": "Narration",
       "line": "She breathes in, and then again, as if she didn't trust it the first time.",
       "next": "ears"
     },
     {
       "id": "ears",
       "who": "Elder Irena Havel",
-      "line": "Behind her, the Listeners' ears come up one after another down the run, like lamps being lit.",
+      "line": "Behind her, the Listeners' ears come up one after another down the run,",
+      "next": "ears_s2"
+    },
+    {
+      "id": "ears_s2",
+      "who": "Elder Irena Havel",
+      "line": "like lamps being lit.",
       "next": "say"
     },
     {
       "id": "say",
       "who": "Elder Irena Havel",
-      "line": "We haven't smelt that since the Corps. Come in. When the work's done there's a door down here with your name on it, if you want one."
+      "line": "We haven't smelt that since the Corps. Come in.",
+      "next": "say_s2"
+    },
+    {
+      "id": "say_s2",
+      "who": "Elder Irena Havel",
+      "line": "When the work's done there's a door down here with your name on it, if you want one."
     }
   ]
 }

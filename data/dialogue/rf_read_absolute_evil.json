@@ -7,7 +7,13 @@
     {
       "id": "smell",
       "who": "Elder Irena Havel",
-      "line": "She doesn't come close. She doesn't need to. Behind her, every Listener in the run has gone still.",
+      "line": "She doesn't come close. She doesn't need to.",
+      "next": "smell_s2"
+    },
+    {
+      "id": "smell_s2",
+      "who": "Elder Irena Havel",
+      "line": "Behind her, every Listener in the run has gone still.",
       "next": "no"
     },
     {
@@ -42,8 +48,14 @@
     },
     {
       "id": "through",
+      "who": "Narration",
+      "line": "She lifts one hand.",
+      "next": "through_n2"
+    },
+    {
+      "id": "through_n2",
       "who": "Elder Irena Havel",
-      "line": "She lifts one hand. The dark fills with nets."
+      "line": "The dark fills with nets."
     }
   ]
 }

@@ -7,7 +7,13 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "The page lists every move the Flame made in twenty years, each one a night early. Beside each line, the same small seal: a signet ring. Orren's grandfather's.",
+      "line": "The page lists every move the Flame made in twenty years, each one a night early.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Narration",
+      "line": "Beside each line, the same small seal: a signet ring. Orren's grandfather's.",
       "options": [
         {
           "text": "Tell Orren.",
@@ -54,24 +60,54 @@
     {
       "id": "tell4",
       "who": "Narration",
-      "line": "He sets the ring on the anvil and brings the hammer down once. Something under the metal hisses like water on a stove.",
+      "line": "He sets the ring on the anvil and brings the hammer down once.",
+      "next": "tell4_s2"
+    },
+    {
+      "id": "tell4_s2",
+      "who": "Narration",
+      "line": "Something under the metal hisses like water on a stove.",
       "next": "tell5"
     },
     {
       "id": "tell5",
       "who": "Orren Mask",
-      "line": "I'll be at the gate when you go up. Don't look at me like that. I'll be the one man there they can't see coming."
+      "line": "I'll be at the gate when you go up. Don't look at me like that.",
+      "next": "tell5_s2"
+    },
+    {
+      "id": "tell5_s2",
+      "who": "Orren Mask",
+      "line": "I'll be the one man there they can't see coming."
     },
     {
       "id": "use",
       "who": "Narration",
-      "line": "You leave the ring on his hand. Tonight Orren will plan a raid on the Ashwharf, and you'll make sure he talks about it near the ring. The raid will be somewhere else.",
+      "line": "You leave the ring on his hand. Tonight Orren will plan a raid on the Ashwharf,",
+      "next": "use_s2"
+    },
+    {
+      "id": "use_s2",
+      "who": "Narration",
+      "line": "and you'll make sure he talks about it near the ring.",
+      "next": "use_s3"
+    },
+    {
+      "id": "use_s3",
+      "who": "Narration",
+      "line": "The raid will be somewhere else.",
       "next": "use2"
     },
     {
       "id": "use2",
       "who": "Narration",
-      "line": "He'll never know he was a lure. It may save the Flame. It may also be the last secret he never learns."
+      "line": "He'll never know he was a lure. It may save the Flame.",
+      "next": "use2_s2"
+    },
+    {
+      "id": "use2_s2",
+      "who": "Narration",
+      "line": "It may also be the last secret he never learns."
     },
     {
       "id": "quiet",

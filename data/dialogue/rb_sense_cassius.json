@@ -1,0 +1,24 @@
+{
+  // [DRAFT - Claude] Cassius, at the speech, on a New Game+ run of 3 or more. His eye finds the child in the crawl-gap. He says nothing more.
+  "id": "rb_sense_cassius",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "From the Dais Cassius's eyes pass over the crowd and stop,",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Narration",
+      "line": "for the length of a held breath, on the dark under the stage where you are."
+    },
+    {
+      "id": "b",
+      "who": "Cassius Thorne",
+      "line": "Ah. ...No. Never mind."
+    }
+  ]
+}

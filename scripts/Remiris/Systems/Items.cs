@@ -25,8 +25,9 @@ public static class Items
         public string Id, Name, Kind, Group = "";
         public int Price, Stack = 1;
         public float Weight;
-        public bool QuestItem;
-        public bool Unsellable => QuestItem || Kind == "key";
+        public bool QuestItem, NoSale;
+        public int NgPlusRun;
+        public bool Unsellable => QuestItem || NoSale || Kind == "key";
     }
 
     static Dictionary<string, Def> _defs;
@@ -57,6 +58,8 @@ public static class Items
                 Stack = o.ContainsKey("stack") && o["stack"].VariantType is Variant.Type.Int or Variant.Type.Float ? Math.Max(1, (int)o["stack"].AsDouble()) : 1,
                 Weight = o.ContainsKey("weight") && o["weight"].VariantType is Variant.Type.Int or Variant.Type.Float ? (float)o["weight"].AsDouble() : 0f,
                 QuestItem = o.ContainsKey("questItem") && o["questItem"].AsBool(),
+                NoSale = o.ContainsKey("unsellable") && o["unsellable"].AsBool(),
+                NgPlusRun = o.ContainsKey("ngplusRun") && o["ngplusRun"].VariantType is Variant.Type.Int or Variant.Type.Float ? (int)o["ngplusRun"].AsDouble() : 0,
             };
             if (d.Id == "") { errs.Add($"{DataPath}: an item has no id"); continue; }
             if (!_defs.TryAdd(d.Id, d)) errs.Add($"{DataPath}: item {d.Id} is listed twice");
@@ -139,6 +142,21 @@ public static class Items
     public static List<string> Validate()
     {
         var errs = Load();
+        // KI-11: every New Game+ fresh item has a row here (gen/gen_ngplus_items.py)
+        const string NgPath = "res://data/progression/ngplus.json";
+        if (FileAccess.FileExists(NgPath))
+        {
+            var ng = Json.ParseString(FileAccess.GetFileAsString(NgPath));
+            if (ng.VariantType == Variant.Type.Dictionary && ng.AsGodotDictionary().TryGetValue("freshPerRun", out var fr))
+                foreach (var run in fr.AsGodotDictionary()["runs"].AsGodotArray())
+                    foreach (var x in run.AsGodotDictionary()["items"].AsGodotArray())
+                    {
+                        string id = x.AsGodotDictionary()["id"].AsString();
+                        var d = _defs.GetValueOrDefault(id);
+                        if (d == null) errs.Add($"items: New Game+ item {id} has no row in items.json");
+                        else if (d.NgPlusRun != (int)run.AsGodotDictionary()["run"].AsDouble()) errs.Add($"items: {id} arrives in the wrong New Game+ run");
+                    }
+        }
         var saved = StoryFlags.All.ToList();
         try
         {

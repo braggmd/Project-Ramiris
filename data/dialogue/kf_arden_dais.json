@@ -7,7 +7,13 @@
     {
       "id": "a",
       "who": "Pip Arden",
-      "line": "Don't tell her I said so, but I've never heard the horn from up close. I've only run messages about it.",
+      "line": "Don't tell her I said so, but I've never heard the horn from up close.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Pip Arden",
+      "line": "I've only run messages about it.",
       "options": [
         {
           "text": "You'll hear it tonight.",
@@ -27,7 +33,13 @@
     {
       "id": "c",
       "who": "Pip Arden",
-      "line": "Tamsin. The herald. She's the right hand's ring finger and I'm its little one. We stand together."
+      "line": "Tamsin. The herald. She's the right hand's ring finger and I'm its little one.",
+      "next": "c_s2"
+    },
+    {
+      "id": "c_s2",
+      "who": "Pip Arden",
+      "line": "We stand together."
     }
   ]
 }

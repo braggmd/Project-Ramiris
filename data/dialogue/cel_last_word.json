@@ -7,7 +7,13 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "In the frozen air between you and it, a line of Field Grammar hangs unfinished: the First King's seal, nine hundred years short of one word.",
+      "line": "In the frozen air between you and it, a line of Field Grammar hangs unfinished:",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Narration",
+      "line": "the First King's seal, nine hundred years short of one word.",
       "options": [
         {
           "text": "Write the last word.",
@@ -24,19 +30,37 @@
     {
       "id": "b",
       "who": "Narration",
-      "line": "You know it. You've been learning it the whole way here, one page at a time. It's a very small word.",
+      "line": "You know it. You've been learning it the whole way here, one page at a time.",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Narration",
+      "line": "It's a very small word.",
       "next": "c"
     },
     {
       "id": "c",
       "who": "Narration",
-      "line": "Ramiris takes it from your hand as gently as you'd take a coin from a child. Then she says it to the thing in front of you.",
+      "line": "Ramiris takes it from your hand as gently as you'd take a coin from a child.",
+      "next": "c_s2"
+    },
+    {
+      "id": "c_s2",
+      "who": "Narration",
+      "line": "Then she says it to the thing in front of you.",
       "next": "d"
     },
     {
       "id": "d",
       "who": "Narration",
-      "line": "It doesn't scream. It stops everywhere at once, the way a song stops. Then time comes back, and it's raining."
+      "line": "It doesn't scream. It stops everywhere at once, the way a song stops.",
+      "next": "d_s2"
+    },
+    {
+      "id": "d_s2",
+      "who": "Narration",
+      "line": "Then time comes back, and it's raining."
     }
   ]
 }

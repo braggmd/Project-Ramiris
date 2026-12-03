@@ -7,13 +7,37 @@
     {
       "id": "l1",
       "who": "Narration",
-      "line": "Your map has nothing past this ridge. The storm should be here: glass dust, the white wall. Instead the Peaks have broken it, and through the break there's a valley the map has never heard of.",
+      "line": "Your map has nothing past this ridge.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "The storm should be here: glass dust, the white wall.",
+      "next": "l1_s3"
+    },
+    {
+      "id": "l1_s3",
+      "who": "Narration",
+      "line": "Instead the Peaks have broken it,",
+      "next": "l1_s4"
+    },
+    {
+      "id": "l1_s4",
+      "who": "Narration",
+      "line": "and through the break there's a valley the map has never heard of.",
       "next": "l2"
     },
     {
       "id": "l2",
       "who": "Narration",
-      "line": "Your map doesn't draw it. Only the ground you walk shows up, a little at a time, like ink soaking through a page."
+      "line": "Your map doesn't draw it. Only the ground you walk shows up,",
+      "next": "l2_s2"
+    },
+    {
+      "id": "l2_s2",
+      "who": "Narration",
+      "line": "a little at a time, like ink soaking through a page."
     }
   ]
 }

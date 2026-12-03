@@ -55,22 +55,28 @@
     },
     {
       "id": "paid",
-      "who": "Ransom note",
+      "who": "Narration",
       "line": "The map changes hands. By midnight the parent is home, shaking and alive."
     },
     {
       "id": "rescue",
-      "who": "Ransom note",
+      "who": "Narration",
       "line": "The cold door is guarded. You go in anyway."
     },
     {
       "id": "deal",
-      "who": "Ransom note",
-      "line": "The Cult takes the lead. Somewhere a cell will be raided by morning. The parent comes home."
+      "who": "Narration",
+      "line": "The Cult takes the lead. Somewhere a cell will be raided by morning.",
+      "next": "deal_s2"
+    },
+    {
+      "id": "deal_s2",
+      "who": "Narration",
+      "line": "The parent comes home."
     },
     {
       "id": "traded",
-      "who": "Ransom note",
+      "who": "Narration",
       "line": "The parent comes home. Two streets over, a door is kicked in before dawn."
     }
   ]

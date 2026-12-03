@@ -907,6 +907,7 @@ public static class Constants
     public const float BrazierReach = 2.0f;              // PROTOTYPE [GUESS] a blade swing this close puts a brazier out
     public const float BrazierRing = 8f;                 // PROTOTYPE [GUESS] metres from the Keeper
     public const float BrazierHealPerSecond = 0.04f;     // PROTOTYPE [GUESS] ward restored per lit brazier per second
+    public const int JournalGoalMaxChars = 120;          // PROTOTYPE (story thread: a journal goal fits the HUD line)
     public const float QuestCampaignStartHour = 10f;     // PROTOTYPE [GUESS] the Festival morning
     public const float FirstSurgeHealthFraction = 0.3f;  // PROTOTYPE (story thread: the first Embodiment comes under 30% health)
     public const float BossMoveMinRange = 2f;            // PROTOTYPE [GUESS] a fight-block move reaches at least this far

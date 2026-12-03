@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] An NPC senses something off about the player, without remembering. Council Hall steps, run 1 and later, on ngplus.body=new.
+  "id": "rb_sense_saur",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Mathilde Saur",
+      "line": "A new face on a walk I have logged before.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Mathilde Saur",
+      "line": "I do not like an entry that disagrees with itself."
+    }
+  ]
+}

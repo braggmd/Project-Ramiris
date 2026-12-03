@@ -40,8 +40,14 @@
     },
     {
       "id": "saw",
+      "who": "Narration",
+      "line": "She straightens the papers on her desk, twice.",
+      "next": "saw_p2"
+    },
+    {
+      "id": "saw_p2",
       "who": "Katrina",
-      "line": "She straightens the papers on her desk, twice. Did he look at you?"
+      "line": "Did he look at you?"
     },
     {
       "id": "saved",

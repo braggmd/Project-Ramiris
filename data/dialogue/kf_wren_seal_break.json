@@ -7,7 +7,13 @@
     {
       "id": "a",
       "who": "Brother Wren",
-      "line": "The letters. Under the third shelf. He was so afraid, child. Tell them he was afraid."
+      "line": "The letters. Under the third shelf. He was so afraid, child.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Brother Wren",
+      "line": "Tell them he was afraid."
     }
   ]
 }

@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Run 7: the parent at the door, on the child with the sword.
+  "id": "rb_seventh_parent",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "{speaker}",
+      "line": "A sword? ...That wooden thing. Put it down before you break something, love.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "{speaker}",
+      "line": "...On second thoughts, keep it. You hold it like it matters."
+    }
+  ]
+}

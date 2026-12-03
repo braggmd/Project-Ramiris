@@ -1,0 +1,569 @@
+{
+  // [DRAFT - Claude] Signs, notices, notes, plaques and Pyre inscriptions for the slice. Each text line is 44 characters or fewer. need = the origin, household or flag that spawns it. The lamp lore is dropped; ordinary Festival lamps stay.
+
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "draft": true,
+ "about": "Signs, notices, notes, plaques and Pyre inscriptions for the slice. Each text line is 44 characters or fewer. need = the origin, household or flag that spawns it. The lamp lore is dropped; ordinary Festival lamps stay.",
+ "source": "Claude/scripts/slice_text.py (story thread)",
+ "signs": [
+  {
+   "id": "sg_p_home_note",
+   "scene": "sc_p_01",
+   "kind": "note",
+   "where": "The family flat, on the kitchen table beside a coin",
+   "read": "Read",
+   "text": [
+    "Sweets, then straight home.",
+    "Coat! Back before the horn."
+   ],
+   "need": "origin=family"
+  },
+  {
+   "id": "sg_p_shelter_names",
+   "scene": "sc_p_01",
+   "kind": "chalk",
+   "where": "The shelter yard wall by the gate",
+   "read": "Read",
+   "text": [
+    "Odo. Pim. Ansa. Teague.",
+    "Mabs. Little Joss. Dell.",
+    "(more, scratched over and under)"
+   ],
+   "need": "origin=orphan"
+  },
+  {
+   "id": "sg_p_shelter_stair",
+   "scene": "sc_p_01",
+   "kind": "chalk",
+   "where": "The third stall's post: two knocks and the rope drops",
+   "read": "Look",
+   "text": [
+    "ROPE AND TWINE",
+    "(two small scratches at knee height)"
+   ]
+  },
+  {
+   "id": "sg_p_banner",
+   "scene": "sc_p_02",
+   "kind": "notice",
+   "where": "Banner across the east spoke street arch",
+   "read": "Read",
+   "text": [
+    "SPRING EQUINOX FESTIVAL",
+    "Lamps at dusk. The King's word at the horn.",
+    "Fireworks from the halo stair."
+   ]
+  },
+  {
+   "id": "sg_p_programme",
+   "scene": "sc_p_02",
+   "kind": "notice",
+   "where": "The programme board by the Lumen pillar",
+   "read": "Read",
+   "text": [
+    "EQUINOX IN THE RING",
+    "Dusk: the lamp row is lit.",
+    "The horn: the herald, from the balcony.",
+    "After: fireworks. Stalls close at bell two.",
+    "Lost children wait at the pillar."
+   ]
+  },
+  {
+   "id": "sg_p_pillar",
+   "scene": "sc_p_02",
+   "kind": "plaque",
+   "where": "The base of the Lumen pillar",
+   "read": "Read",
+   "text": [
+    "THE LUMEN PILLAR",
+    "Older than the city. Please do not climb it."
+   ]
+  },
+  {
+   "id": "sg_p_halo",
+   "scene": "sc_p_02",
+   "kind": "plaque",
+   "where": "The halo stair, first step",
+   "read": "Read",
+   "text": [
+    "THE HALO STAIR",
+    "Fireworks are best seen from the top."
+   ]
+  },
+  {
+   "id": "sg_p_fountain",
+   "scene": "sc_p_02",
+   "kind": "plaque",
+   "where": "The Ring fountain",
+   "read": "Read",
+   "text": [
+    "Given by the bakers of the Ring.",
+    "Wash your hands. Mind your sweets."
+   ]
+  },
+  {
+   "id": "sg_p_lamprow",
+   "scene": "sc_p_02",
+   "kind": "sign",
+   "where": "Over the lamp row, painted on a board",
+   "read": "Read",
+   "text": [
+    "THE LAMP ROW",
+    "One wick each. One flame each."
+   ]
+  },
+  {
+   "id": "sg_p_lamp_tray",
+   "scene": "sc_p_02",
+   "kind": "label",
+   "where": "The lamp-tender's tray of wicks",
+   "read": "Read",
+   "text": [
+    "Wicks, a penny a bunch.",
+    "Free to anyone under ten."
+   ]
+  },
+  {
+   "id": "sg_p_sweets",
+   "scene": "sc_p_02",
+   "kind": "sign",
+   "where": "The sweet stall",
+   "read": "Read",
+   "text": [
+    "HONEY AND SALT",
+    "One coin."
+   ]
+  },
+  {
+   "id": "sg_p_bell",
+   "scene": "sc_p_02",
+   "kind": "sign",
+   "where": "The bell stall",
+   "read": "Read",
+   "text": [
+    "RING THE BELL",
+    "Three pebbles. The sweet is yours."
+   ]
+  },
+  {
+   "id": "sg_p_dais",
+   "scene": "sc_p_02",
+   "kind": "notice",
+   "where": "Rope across the Dais steps",
+   "read": "Read",
+   "text": [
+    "THE DAIS IS CLOSED",
+    "King's Guard. For tonight."
+   ]
+  },
+  {
+   "id": "sg_p_grate",
+   "scene": "sc_p_02",
+   "kind": "plaque",
+   "where": "Iron plate on every Ring grate",
+   "read": "Look",
+   "text": [
+    "CITY WORKS",
+    "Keep feet clear of the grates."
+   ]
+  },
+  {
+   "id": "sg_p_stall_closed",
+   "scene": "sc_p_05",
+   "kind": "sign",
+   "where": "A shuttered stall on the escape streets",
+   "read": "Look",
+   "text": [
+    "BACK AT SECOND BELL",
+    "(a coin still sits on the counter)"
+   ]
+  },
+  {
+   "id": "sg_p_lamp_alley",
+   "scene": "sc_p_05",
+   "kind": "sign",
+   "where": "The corner of the lamp row alley",
+   "read": "Look",
+   "text": [
+    "LAMP ROW ALLEY",
+    "Dead end. Mind the rope."
+   ]
+  },
+  {
+   "id": "sg_p_bell_alley",
+   "scene": "sc_p_05",
+   "kind": "sign",
+   "where": "The mouth of the bell alley",
+   "read": "Look",
+   "text": [
+    "BELL ALLEY",
+    "Ring for the porter."
+   ]
+  },
+  {
+   "id": "sg_p_spine_gate",
+   "scene": "sc_p_06",
+   "kind": "plaque",
+   "where": "The Spine gatehouse",
+   "read": "Look",
+   "text": [
+    "THE SPINE",
+    "King's Guard. Gate shuts at the second horn."
+   ]
+  },
+  {
+   "id": "sg_p_stair",
+   "scene": "sc_p_07",
+   "kind": "plaque",
+   "where": "The foot of the Citadel stair",
+   "read": "Look",
+   "text": [
+    "THE CITADEL STAIR",
+    "Up for the King. Down for everyone else."
+   ]
+  },
+  {
+   "id": "sg_1_lockdown",
+   "scene": "sc_1_01",
+   "kind": "notice",
+   "where": "Posted on every Guard post, day one",
+   "read": "Read",
+   "text": [
+    "BY ORDER OF THE COUNCIL AND THE KING'S GUARD",
+    "The Ring is closed until further notice.",
+    "Curfew at dusk. Report the missing.",
+    "Do not approach the grates."
+   ]
+  },
+  {
+   "id": "sg_1_missing",
+   "scene": "sc_1_01",
+   "kind": "notice",
+   "where": "The board at the Muster Stair, pinned over and over",
+   "read": "Read",
+   "text": [
+    "THE MISSING",
+    "Ask at the Muster Stair.",
+    "(scraps of cloth, a drawing, a child's name)"
+   ]
+  },
+  {
+   "id": "sg_1_brin_note",
+   "scene": "sc_1_02",
+   "kind": "note",
+   "where": "Brin's door, in a soldier's blocky hand",
+   "read": "Read",
+   "text": [
+    "Boots by the door. B."
+   ],
+   "need": "household=brin"
+  },
+  {
+   "id": "sg_1_pell_tag",
+   "scene": "sc_1_02",
+   "kind": "label",
+   "where": "The ledger Esen hands over",
+   "read": "Read",
+   "text": [
+    "SEALED",
+    "Inkward Tax Office. Third bell. E. P."
+   ],
+   "need": "household=pell"
+  },
+  {
+   "id": "sg_1_rook_chalk",
+   "scene": "sc_1_02",
+   "kind": "chalk",
+   "where": "The awning of Rook's stall",
+   "read": "Look",
+   "text": [
+    "(two taps and a circle: all clear)",
+    "(one tap and a cross: not tonight)"
+   ],
+   "need": "household=rook"
+  },
+  {
+   "id": "sg_1_tovik_nail",
+   "scene": "sc_1_02",
+   "kind": "note",
+   "where": "A nail by the night door, with a tin whistle hanging",
+   "read": "Look",
+   "text": [
+    "(nothing is written here)"
+   ],
+   "need": "household=tovik"
+  },
+  {
+   "id": "sg_1_almoner",
+   "scene": "sc_1_03",
+   "kind": "sign",
+   "where": "Over the Almoner's hall door",
+   "read": "Read",
+   "text": [
+    "THE ALMONER'S HALL",
+    "Bread for the asking.",
+    "Give what you can. Take what you must."
+   ]
+  },
+  {
+   "id": "sg_1_almoner_shelf",
+   "scene": "sc_1_03",
+   "kind": "label",
+   "where": "The blue shelf at the medicine counter",
+   "read": "Read",
+   "text": [
+    "Cough draught. Blue wax. One spoon at night."
+   ]
+  },
+  {
+   "id": "sg_1_tithe_box",
+   "scene": "sc_1_03",
+   "kind": "label",
+   "where": "A tin box by the hall door",
+   "read": "Look",
+   "text": [
+    "For the hall. Thank you."
+   ]
+  },
+  {
+   "id": "sg_1_muster",
+   "scene": "sc_1_05",
+   "kind": "sign",
+   "where": "The Muster Stair roll board",
+   "read": "Read",
+   "text": [
+    "MUSTER STAIR",
+    "Rolls read at the second bell.",
+    "Runners report to the gate post."
+   ]
+  },
+  {
+   "id": "sg_1_tax",
+   "scene": "sc_1_05",
+   "kind": "plaque",
+   "where": "Inkward Tax Office, over the door",
+   "read": "Read",
+   "text": [
+    "INKWARD HILL TAX OFFICE",
+    "Seals are checked at the desk."
+   ]
+  },
+  {
+   "id": "sg_1_stacks",
+   "scene": "sc_1_05",
+   "kind": "sign",
+   "where": "The archive stacks, hand-lettered",
+   "read": "Read",
+   "text": [
+    "ARCHIVE STACKS",
+    "Silence. Staff only."
+   ]
+  },
+  {
+   "id": "sg_1_noodles",
+   "scene": "sc_1_05",
+   "kind": "sign",
+   "where": "The Dustveil noodle cart",
+   "read": "Read",
+   "text": [
+    "DUSTVEIL NOODLES",
+    "Pepper or no pepper."
+   ]
+  },
+  {
+   "id": "sg_1_lockbox",
+   "scene": "sc_1_05",
+   "kind": "label",
+   "where": "A tin lockbox behind the Dustveil post",
+   "read": "Read",
+   "text": [
+    "POST 4. LOST PROPERTY.",
+    "Ask the Guard."
+   ],
+   "need": "household=rook"
+  },
+  {
+   "id": "sg_1_bakery",
+   "scene": "sc_1_05",
+   "kind": "sign",
+   "where": "A shuttered bakery past curfew",
+   "read": "Read",
+   "text": [
+    "OPEN AT DAWN",
+    "Shut since the Festival."
+   ],
+   "need": "household=tovik"
+  },
+  {
+   "id": "sg_1_green_door",
+   "scene": "sc_1_05",
+   "kind": "note",
+   "where": "The old man's door, freshly painted",
+   "read": "Look",
+   "text": [
+    "(green, and still tacky)"
+   ],
+   "need": "household=tovik"
+  },
+  {
+   "id": "sg_1_shrine",
+   "scene": "sc_1_05",
+   "kind": "inscription",
+   "where": "Cut into the lip of the crystal shrine",
+   "read": "Read",
+   "text": [
+    "REST HERE.",
+    "The crystal keeps what you cannot carry."
+   ]
+  },
+  {
+   "id": "sg_1_temple",
+   "scene": "sc_1_06",
+   "kind": "plaque",
+   "where": "The temple porch",
+   "read": "Read",
+   "text": [
+    "THE TEMPLE OF THE STONE",
+    "Open to all who have grown into their hands."
+   ]
+  },
+  {
+   "id": "sg_1_stone",
+   "scene": "sc_1_06",
+   "kind": "inscription",
+   "where": "Cut around the edge of the Awakening Stone",
+   "read": "Read",
+   "text": [
+    "LAY YOUR HAND.",
+    "If nothing happens, go home, no worse."
+   ]
+  },
+  {
+   "id": "sg_1_west_road",
+   "scene": "sc_1_07",
+   "kind": "sign",
+   "where": "A fork on the west road",
+   "read": "Read",
+   "text": [
+    "WEST ROAD",
+    "The Verdant Crowns. The Observatory."
+   ]
+  },
+  {
+   "id": "sg_1_observatory",
+   "scene": "sc_1_07",
+   "kind": "sign",
+   "where": "The Observatory gate, bolted open for years",
+   "read": "Read",
+   "text": [
+    "THE AETHERIUM OBSERVATORY",
+    "Closed to visitors. Mind the stair."
+   ]
+  },
+  {
+   "id": "sg_pyre_gate",
+   "scene": "sc_1_07",
+   "kind": "inscription",
+   "where": "The iron oven door under the Observatory. The First King's mark, a hand holding a flame, is cut over each door.",
+   "read": "Look",
+   "text": [
+    "(a hand holding a flame)",
+    "Come down with one light."
+   ]
+  },
+  {
+   "id": "sg_pyre_r1",
+   "scene": "sc_1_07",
+   "kind": "inscription",
+   "where": "Over the lamp at the foot of the Unlit Stair",
+   "read": "Read",
+   "text": [
+    "Begin with one."
+   ]
+  },
+  {
+   "id": "sg_pyre_r2",
+   "scene": "sc_1_07",
+   "kind": "inscription",
+   "where": "The lintel of Root Door",
+   "read": "Read",
+   "text": [
+    "The roof remembers the roots."
+   ]
+  },
+  {
+   "id": "sg_pyre_r3",
+   "scene": "sc_1_07",
+   "kind": "inscription",
+   "where": "The oil channel's end stone",
+   "read": "Read",
+   "text": [
+    "Fire goes where it is led."
+   ]
+  },
+  {
+   "id": "sg_pyre_r4",
+   "scene": "sc_1_07",
+   "kind": "inscription",
+   "where": "Over the cages in The Cold Lamps",
+   "read": "Read",
+   "text": [
+    "Warm is not the same as burning."
+   ]
+  },
+  {
+   "id": "sg_pyre_r5",
+   "scene": "sc_1_07",
+   "kind": "inscription",
+   "where": "The gallery's first pillar, soot-black",
+   "read": "Read",
+   "text": [
+    "Count the smoke."
+   ]
+  },
+  {
+   "id": "sg_pyre_r6",
+   "scene": "sc_1_07",
+   "kind": "inscription",
+   "where": "On the brass bands of the sealed store",
+   "read": "Read",
+   "text": [
+    "KEEP SEALED.",
+    "This is for the dark years."
+   ]
+  },
+  {
+   "id": "sg_pyre_plaque",
+   "scene": "sc_1_07",
+   "kind": "plaque",
+   "where": "Beyond the blown ledge, after the Echo has passed",
+   "read": "Read",
+   "text": [
+    "He came back for it later."
+   ],
+   "need": "labyrinth.pyre.echo"
+  },
+  {
+   "id": "sg_pyre_reset",
+   "scene": "sc_1_07",
+   "kind": "inscription",
+   "where": "Every reset stone in the root tunnels",
+   "read": "Touch",
+   "text": [
+    "Rest. Begin again."
+   ]
+  },
+  {
+   "id": "sg_pyre_hall",
+   "scene": "sc_1_07",
+   "kind": "inscription",
+   "where": "The furnace hall's exit gate",
+   "read": "Read",
+   "text": [
+    "Go up lighter than you came down."
+   ],
+   "need": "labyrinth.pyre.keeper"
+  }
+ ]
+}

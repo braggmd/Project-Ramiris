@@ -7,7 +7,13 @@
     {
       "id": "a",
       "who": "Cantor Ilm",
-      "line": "You've done things the farms whisper about. We've been listening. You'd sing well with us.",
+      "line": "You've done things the farms whisper about. We've been listening.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Cantor Ilm",
+      "line": "You'd sing well with us.",
       "options": [
         {
           "text": "Take the robe.",

@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Kaelin Windreed meets the player for the first time on a New Game+ run, after the body changed. They remember nothing and sense a little. Trust restarts at zero.
+  "id": "rb_comp_kaelin_new",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Kaelin Windreed",
+      "line": "The trees knew you before I did. They leaned. I don't know what that means."
+    }
+  ]
+}

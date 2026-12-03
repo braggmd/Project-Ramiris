@@ -6,13 +6,19 @@
   "nodes": [
     {
       "id": "set",
-      "who": "Wade Merrick",
-      "line": "He hasn't said a word all night. He doesn't now. He takes off one gauntlet and holds out his hand, palm up.",
+      "who": "Narration",
+      "line": "He hasn't said a word all night. He doesn't now.",
+      "next": "set_s2"
+    },
+    {
+      "id": "set_s2",
+      "who": "Narration",
+      "line": "He takes off one gauntlet and holds out his hand, palm up.",
       "next": "pick"
     },
     {
       "id": "pick",
-      "who": "Wade Merrick",
+      "who": "Narration",
       "line": "He waits.",
       "options": [
         {
@@ -41,18 +47,24 @@
     },
     {
       "id": "yes",
-      "who": "Wade Merrick",
+      "who": "Narration",
       "line": "His grip is careful, like a man who knows exactly what his hands have done."
     },
     {
       "id": "later",
-      "who": "Wade Merrick",
+      "who": "Narration",
       "line": "He nods once and puts the gauntlet back on. He'll offer again. He doesn't say so."
     },
     {
       "id": "friend",
-      "who": "Wade Merrick",
-      "line": "He nods once. Then he stays by the fire anyway, which is how he says he's still yours, the other way."
+      "who": "Narration",
+      "line": "He nods once. Then he stays by the fire anyway,",
+      "next": "friend_s2"
+    },
+    {
+      "id": "friend_s2",
+      "who": "Narration",
+      "line": "which is how he says he's still yours, the other way."
     }
   ]
 }

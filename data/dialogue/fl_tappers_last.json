@@ -7,7 +7,13 @@
     {
       "id": "open",
       "who": "Tapper",
-      "line": "The Chandler's ledger. Every crystal line in the city, on credit. What do we do with it?",
+      "line": "The Chandler's ledger. Every crystal line in the city, on credit.",
+      "next": "open_s2"
+    },
+    {
+      "id": "open_s2",
+      "who": "Tapper",
+      "line": "What do we do with it?",
       "options": [
         {
           "text": "Burn the debts. Give the light back to the lower city.",

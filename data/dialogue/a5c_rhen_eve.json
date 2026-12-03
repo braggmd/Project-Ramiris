@@ -7,7 +7,13 @@
     {
       "id": "start",
       "who": "Rhen Windmane",
-      "line": "On the Reach, the night before a long ride, you tell someone where to leave your saddle.",
+      "line": "On the Reach, the night before a long ride,",
+      "next": "start_s2"
+    },
+    {
+      "id": "start_s2",
+      "who": "Rhen Windmane",
+      "line": "you tell someone where to leave your saddle.",
       "next": "ask"
     },
     {
@@ -53,8 +59,14 @@
     },
     {
       "id": "burn",
+      "who": "Narration",
+      "line": "He's quiet a long time.",
+      "next": "burn_p2"
+    },
+    {
+      "id": "burn_p2",
       "who": "Rhen Windmane",
-      "line": "He's quiet a long time. Then I'll carry it. Somebody should know what it weighed."
+      "line": "Then I'll carry it. Somebody should know what it weighed."
     }
   ]
 }

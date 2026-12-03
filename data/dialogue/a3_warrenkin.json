@@ -58,8 +58,14 @@
     },
     {
       "id": "charter",
+      "who": "Narration",
+      "line": "Her ears lift.",
+      "next": "charter_p2"
+    },
+    {
+      "id": "charter_p2",
       "who": "Warrenkin elder",
-      "line": "Her ears lift. Then the Deep Warren is yours to walk."
+      "line": "Then the Deep Warren is yours to walk."
     },
     {
       "id": "kept",
@@ -78,8 +84,14 @@
     },
     {
       "id": "sold",
+      "who": "Narration",
+      "line": "She doesn't move for a long time.",
+      "next": "sold_p2"
+    },
+    {
+      "id": "sold_p2",
       "who": "Warrenkin elder",
-      "line": "She doesn't move for a long time. Then we'll watch you the whole way down."
+      "line": "Then we'll watch you the whole way down."
     }
   ]
 }

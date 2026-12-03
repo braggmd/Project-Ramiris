@@ -7,12 +7,18 @@
     {
       "id": "door",
       "who": "Old man's daughter",
-      "line": "It was the green door. She takes him in, then comes back out with a purse. Twelve marks. He'd have frozen.",
+      "line": "It was the green door. Thank you. He'd have frozen.",
+      "next": "door_p2"
+    },
+    {
+      "id": "door_p2",
+      "who": "Narration",
+      "line": "She takes him in, then comes back with a purse. Twelve marks.",
       "next": "tovik"
     },
     {
       "id": "tovik",
-      "who": "Tovik Reed",
+      "who": "Narration",
       "line": "He whistles twice, which means yes, and once more, which you've never heard before.",
       "options": [
         {

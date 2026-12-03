@@ -119,6 +119,12 @@ public static class Property
                     if (!ok) return $"the {kv.Name} do not trust you enough";
                 }
             if (d.Gate.TryGetProperty("quests", out var q) && !StoryFlags.Has("quest." + q.GetString()) && !StoryFlags.Has(q.GetString())) return "their quest is not done";
+            // the Reach's raid-cycle villages (overworld.json raiders): nothing is sold while the village is raided or burned
+            if (d.Gate.TryGetProperty("settlementUp", out var su))
+            {
+                string state = WorldState.Get("settle." + su.GetString() + ".state");
+                if (state is "raided" or "burned") return "the village is " + state + "; come back when it is rebuilt";
+            }
         }
         if (Seized(id, place)) return "seized: the House wants its dirty work done first";
         return "";
@@ -332,6 +338,11 @@ public static class Property
             if (Block("groves_warden_lodge", "warden_village").Length == 0) errs.Add("property self-test: the warden lodge sold without the Grove's trust");
             if (Block("crowns_quarry_cottage", "quarry_village").Length > 0) errs.Add("property self-test: an ungated world home was blocked: " + Block("crowns_quarry_cottage", "quarry_village"));
             if (Buy("rabbit_folk_burrow", "deep_warren_village")) errs.Add("property self-test: the Rabbit Folk burrow was bought with marks");
+            // the Reach's raid-cycle villages
+            WorldState.Set("settle.millbrook.state", "burned");
+            if (Block("reach_millbrook_house", "millbrook").Length == 0) errs.Add("property self-test: a home was sold in a burned village");
+            WorldState.Set("settle.millbrook.state", "thriving");
+            if (Block("reach_millbrook_house", "millbrook").Length > 0) errs.Add("property self-test: a thriving Reach village would not sell its home");
         }
         finally { StoryFlags.Load(saved); }
         return errs;

@@ -29,13 +29,25 @@
     {
       "id": "give",
       "who": "Marra Dunne",
-      "line": "He was right. The old goat was right. I'll tell him at the canal tonight, and then I'll cook it, and I won't share.",
+      "line": "He was right. The old goat was right.",
+      "next": "give_s2"
+    },
+    {
+      "id": "give_s2",
+      "who": "Marra Dunne",
+      "line": "I'll tell him at the canal tonight, and then I'll cook it, and I won't share.",
       "next": "give2"
     },
     {
       "id": "give2",
       "who": "Marra Dunne",
-      "line": "Take this. His knife. It's the best fish-knife in the city, and he'd want it used by someone who found his pike."
+      "line": "Take this. His knife. It's the best fish-knife in the city,",
+      "next": "give2_s2"
+    },
+    {
+      "id": "give2_s2",
+      "who": "Marra Dunne",
+      "line": "and he'd want it used by someone who found his pike."
     },
     {
       "id": "sell",

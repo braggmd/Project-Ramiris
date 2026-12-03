@@ -7,13 +7,25 @@
     {
       "id": "a",
       "who": "Brother Wren",
-      "line": "Eleven years. Every one kept, none read. He can't read them now. His eyes went, and then rather more than his eyes.",
+      "line": "Eleven years. Every one kept, none read. He can't read them now.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Brother Wren",
+      "line": "His eyes went, and then rather more than his eyes.",
       "next": "b"
     },
     {
       "id": "b",
       "who": "Brother Wren",
-      "line": "He's old. That's all. He was the kindest young man this castle ever had, and now he sits in the high rooms and listens to the trees ring in his head.",
+      "line": "He's old. That's all. He was the kindest young man this castle ever had,",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Brother Wren",
+      "line": "and now he sits in the high rooms and listens to the trees ring in his head.",
       "options": [
         {
           "text": "Can I see him?",
@@ -31,12 +43,24 @@
     {
       "id": "c",
       "who": "Brother Wren",
-      "line": "For a minute. Read it to him slowly. He'll like the sound of a voice that isn't mine."
+      "line": "For a minute. Read it to him slowly.",
+      "next": "c_s2"
+    },
+    {
+      "id": "c_s2",
+      "who": "Brother Wren",
+      "line": "He'll like the sound of a voice that isn't mine."
     },
     {
       "id": "d",
       "who": "Brother Wren",
-      "line": "The Council, mostly. The Flame, quietly. And the habit of nine hundred years, which does more than both."
+      "line": "The Council, mostly. The Flame, quietly.",
+      "next": "d_s2"
+    },
+    {
+      "id": "d_s2",
+      "who": "Brother Wren",
+      "line": "And the habit of nine hundred years, which does more than both."
     }
   ]
 }

@@ -7,7 +7,13 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "The air starts humming in your teeth. The ground lets go of you a little, the way a tired parent lets go of a hand."
+      "line": "The air starts humming in your teeth.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Narration",
+      "line": "The ground lets go of you a little, the way a tired parent lets go of a hand."
     }
   ]
 }

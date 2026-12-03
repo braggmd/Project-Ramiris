@@ -7,7 +7,13 @@
     {
       "id": "n0",
       "who": "Scholar child",
-      "line": "We wanted to see the second moon close up. It isn't any closer up here. It's a very bad moon.",
+      "line": "We wanted to see the second moon close up. It isn't any closer up here.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Scholar child",
+      "line": "It's a very bad moon.",
       "next": "n1"
     },
     {
@@ -40,7 +46,13 @@
     {
       "id": "path",
       "who": "Scholar child",
-      "line": "This is the longest path in the world. We're going to tell everyone you were brave anyway."
+      "line": "This is the longest path in the world.",
+      "next": "path_s2"
+    },
+    {
+      "id": "path_s2",
+      "who": "Scholar child",
+      "line": "We're going to tell everyone you were brave anyway."
     }
   ]
 }

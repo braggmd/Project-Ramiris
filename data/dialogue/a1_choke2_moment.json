@@ -52,7 +52,13 @@
     {
       "id": "shield",
       "who": "{speaker}",
-      "line": "It works. The Warden's charge stops in the crowd. Nobody who was there forgets who pushed them."
+      "line": "It works. The Warden's charge stops in the crowd.",
+      "next": "shield_s2"
+    },
+    {
+      "id": "shield_s2",
+      "who": "{speaker}",
+      "line": "Nobody who was there forgets who pushed them."
     }
   ]
 }

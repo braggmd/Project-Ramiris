@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Narration meets the player for the first time on a New Game+ run, in the same body. They remember nothing and sense a little. Trust restarts at zero.
+  "id": "rb_comp_wade_same",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "Wade watches you set your pack down, and sets his own down beside it.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "That is all the greeting you get."
+    }
+  ]
+}

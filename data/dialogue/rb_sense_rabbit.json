@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] An NPC senses something off about the player, without remembering. Any Rabbit Folk talk, run 4 and later.
+  "id": "rb_sense_rabbit",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Rabbit Folk elder",
+      "line": "(a slow ear-flick) An old soul in a young coat. The old stories name you.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Rabbit Folk elder",
+      "line": "Each telling ends differently."
+    }
+  ]
+}

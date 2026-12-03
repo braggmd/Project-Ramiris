@@ -16,6 +16,8 @@ FIXES = [
     ("She comes back an hour later, soaked, with the Shard", "She comes back an hour later, soaked through and holding the Shard"),
     ("as through any labyrinth gate, not knowing it leads", "as through any labyrinth gate. Nothing tells them it leads"),
     ("Inside. Inside, now, and bar the door.", "Inside. Get inside and bar the door."),
+    ("stands up on your palm, calm, as if it had never", "stands up calm on your palm, as if it had never"),
+    ("leans toward you for a moment: dust, thread, the edge of your own shadow.", "leans toward you for a moment, from the dust to the edge of your own shadow."),
     ("I sell lamps, love, if you ever want something that lasts.", "I sell lamps, love. Come by if you ever want something that lasts."),
     ("Inside. Inside, now, both of you, don't look at it.", "Inside. Both of you, inside now. Don't look at it."),
     ("Hundreds of people in fine clothes, laughing, shaking hands.", "Hundreds of people in fine clothes laugh and shake hands."),

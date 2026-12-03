@@ -13,7 +13,13 @@
     {
       "id": "l2",
       "who": "Narration",
-      "line": "Then, very softly, one tree rings. Then another. It isn't waiting for an answer this time."
+      "line": "Then, very softly, one tree rings. Then another.",
+      "next": "l2_s2"
+    },
+    {
+      "id": "l2_s2",
+      "who": "Narration",
+      "line": "It isn't waiting for an answer this time."
     }
   ]
 }

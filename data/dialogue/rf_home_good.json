@@ -7,7 +7,13 @@
     {
       "id": "offer",
       "who": "Elder Irena Havel",
-      "line": "There's a burrow by the warm wall. It's been empty since my brother. Nobody will ask you to leave it.",
+      "line": "There's a burrow by the warm wall. It's been empty since my brother.",
+      "next": "offer_s2"
+    },
+    {
+      "id": "offer_s2",
+      "who": "Elder Irena Havel",
+      "line": "Nobody will ask you to leave it.",
       "options": [
         {
           "text": "I'll take it.",

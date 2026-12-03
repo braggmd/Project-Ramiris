@@ -1,0 +1,31 @@
+{
+  // [DRAFT - Claude] Run 7 with ngplus.fast_path: the child at the final gate. Plays before cs_5_door.
+  "id": "rb_seventh_gate",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "A child stands at the last gate with a wooden sword and seven fires.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "The gate has never seen anything smaller.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "The First King (voice)",
+      "line": "Seven times round, and you come to my door at the height of my knee. ...Go on.",
+      "next": "l2_s2"
+    },
+    {
+      "id": "l2_s2",
+      "who": "The First King (voice)",
+      "line": "It has been waiting for you longest of all."
+    }
+  ]
+}

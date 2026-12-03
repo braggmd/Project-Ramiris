@@ -368,8 +368,8 @@ public partial class CoreLoopTest
         float leftAhead = c.ChargeSecondsOf(Hand.Left);
         float rightLater = c.ChargeSecondsOf(Hand.Right);
         await Frames(1);
-        var leftCol = PolarityVisuals.Color(Polarity.Thermal);
-        var rightCol = PolarityVisuals.Color(Polarity.Aqua);
+        var leftCol = PolarityVisuals.Hud(Polarity.Thermal);
+        var rightCol = PolarityVisuals.Hud(Polarity.Aqua);
         bool hud = P.Hud.ChargeRowNames == "Left/Right/Both"
                    && Mathf.IsEqualApprox(P.Hud.ChargeLeftShown, c.ChargeFor(Hand.Left) * 100f, 1.5f)
                    && Mathf.IsEqualApprox(P.Hud.ChargeRightShown, c.ChargeFor(Hand.Right) * 100f, 1.5f)

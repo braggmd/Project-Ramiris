@@ -7,7 +7,19 @@
     {
       "id": "n0",
       "who": "Saiya",
-      "line": "I'm leaving. I know what I'm walking away from, because I've walked away from it before. Don't follow."
+      "line": "I'm leaving.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Saiya",
+      "line": "I know what I'm walking away from, because I've walked away from it before.",
+      "next": "n0_s3"
+    },
+    {
+      "id": "n0_s3",
+      "who": "Saiya",
+      "line": "Don't follow."
     }
   ]
 }

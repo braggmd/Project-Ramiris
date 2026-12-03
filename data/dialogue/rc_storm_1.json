@@ -7,7 +7,13 @@
     {
       "id": "l1",
       "who": "Diver's mother",
-      "line": "They took Jory off the reef. They want forty Blooms. There aren't forty Blooms in the whole Shallows this season.",
+      "line": "They took Jory off the reef. They want forty Blooms.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Diver's mother",
+      "line": "There aren't forty Blooms in the whole Shallows this season.",
       "options": [
         {
           "text": "I'll bring him back.",

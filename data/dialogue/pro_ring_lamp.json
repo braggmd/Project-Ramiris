@@ -25,7 +25,13 @@
     {
       "id": "lit",
       "who": "Lamp-tender",
-      "line": "There. That one's yours now, every Equinox. Come back when you're grown and light the whole row."
+      "line": "There. That one's yours now, every Equinox.",
+      "next": "lit_s2"
+    },
+    {
+      "id": "lit_s2",
+      "who": "Lamp-tender",
+      "line": "Come back when you're grown and light the whole row."
     },
     {
       "id": "no",

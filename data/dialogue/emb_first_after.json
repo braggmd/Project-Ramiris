@@ -13,7 +13,13 @@
     {
       "id": "b",
       "who": "The First King (voice)",
-      "line": "Use it and it'll grow. Every step deeper costs more of you. That's the bargain. It was mine as well."
+      "line": "Use it and it'll grow. Every step deeper costs more of you. That's the bargain.",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "The First King (voice)",
+      "line": "It was mine as well."
     }
   ]
 }

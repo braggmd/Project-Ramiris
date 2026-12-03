@@ -7,7 +7,13 @@
     {
       "id": "door",
       "who": "Tobin Havel",
-      "line": "Your burrow's kept. Swept, even. You can't sleep in it until you smell like yourself again."
+      "line": "Your burrow's kept. Swept, even.",
+      "next": "door_s2"
+    },
+    {
+      "id": "door_s2",
+      "who": "Tobin Havel",
+      "line": "You can't sleep in it until you smell like yourself again."
     }
   ]
 }

@@ -7,7 +7,13 @@
     {
       "id": "a",
       "who": "Survivor",
-      "line": "Third time. They come, they take, they burn, they go. We build it again. What else is there to do with a farm?",
+      "line": "Third time. They come, they take, they burn, they go. We build it again.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Survivor",
+      "line": "What else is there to do with a farm?",
       "options": [
         {
           "text": "Who did this?",
@@ -25,7 +31,13 @@
     {
       "id": "b",
       "who": "Survivor",
-      "line": "Grey robes. Singing, some of them. They don't even want the grain. They want the people.",
+      "line": "Grey robes. Singing, some of them. They don't even want the grain.",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Survivor",
+      "line": "They want the people.",
       "next": "c0"
     },
     {

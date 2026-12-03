@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] First pickup of Second-life Lantern (a New Game+ item). A narration card, plays once.
+  "id": "rb_item_second_life_lantern",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "A hand lantern that burns in the colours of the powers you carry.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "The seller says it was made for someone with exactly your hands."
+    }
+  ]
+}

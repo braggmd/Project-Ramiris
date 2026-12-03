@@ -6,14 +6,20 @@
   "nodes": [
     {
       "id": "l1",
-      "who": "Bellwright",
+      "who": "Narration",
       "line": "A ring, low. Another, higher. It's waiting for an answer.",
       "next": "l2"
     },
     {
       "id": "l2",
-      "who": "Bellwright",
-      "line": "The last ring dies away, and the tree is quiet for the first time in nine hundred years."
+      "who": "Narration",
+      "line": "The last ring dies away,",
+      "next": "l2_s2"
+    },
+    {
+      "id": "l2_s2",
+      "who": "Narration",
+      "line": "and the tree is quiet for the first time in nine hundred years."
     }
   ]
 }

@@ -34,12 +34,18 @@
     },
     {
       "id": "follow",
-      "who": "Hooded child",
-      "line": "The hood turns once, and you see nothing under it but a cold gleam of eyes. Then the gap is empty."
+      "who": "Narration",
+      "line": "The hood turns once, and you see nothing under it but a cold gleam of eyes.",
+      "next": "follow_s2"
+    },
+    {
+      "id": "follow_s2",
+      "who": "Narration",
+      "line": "Then the gap is empty."
     },
     {
       "id": "stay",
-      "who": "Hooded child",
+      "who": "Narration",
       "line": "A small cold hand lets go of your sleeve. When you look round, nobody is there."
     }
   ]

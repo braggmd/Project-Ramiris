@@ -7,7 +7,13 @@
     {
       "id": "n0",
       "who": "Elder Thornwhisper",
-      "line": "The grey has stopped spreading. It has stopped. It has not gone. The forest will take a long while to believe it.",
+      "line": "The grey has stopped spreading. It has stopped. It has not gone.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Elder Thornwhisper",
+      "line": "The forest will take a long while to believe it.",
       "next": "n1"
     },
     {

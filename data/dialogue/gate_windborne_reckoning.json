@@ -7,7 +7,13 @@
     {
       "id": "wait",
       "who": "Hadda Rhenmark",
-      "line": "The plain is wide, and we ride it better than you. You came into our lines without asking.",
+      "line": "The plain is wide, and we ride it better than you.",
+      "next": "wait_s2"
+    },
+    {
+      "id": "wait_s2",
+      "who": "Hadda Rhenmark",
+      "line": "You came into our lines without asking.",
       "options": [
         {
           "text": "Fight me. One rider, one blade.",

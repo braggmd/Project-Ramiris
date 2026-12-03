@@ -7,7 +7,13 @@
     {
       "id": "a",
       "who": "Saiya",
-      "line": "Somebody wore my face up there. I could feel it from here, like a coat on the wrong hook.",
+      "line": "Somebody wore my face up there.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Saiya",
+      "line": "I could feel it from here, like a coat on the wrong hook.",
       "next": "b"
     },
     {

@@ -7,7 +7,13 @@
     {
       "id": "a",
       "who": "Garran Holt",
-      "line": "You've got the look of someone who keeps getting into fights. Want to lose one on purpose, for practice?",
+      "line": "You've got the look of someone who keeps getting into fights.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Garran Holt",
+      "line": "Want to lose one on purpose, for practice?",
       "options": [
         {
           "text": "Spar with me.",
@@ -34,7 +40,13 @@
     {
       "id": "work",
       "who": "Garran Holt",
-      "line": "Always. The board by the gate. Bring them back done and I'll put your name where the Captain sees it."
+      "line": "Always. The board by the gate.",
+      "next": "work_s2"
+    },
+    {
+      "id": "work_s2",
+      "who": "Garran Holt",
+      "line": "Bring them back done and I'll put your name where the Captain sees it."
     },
     {
       "id": "bye",

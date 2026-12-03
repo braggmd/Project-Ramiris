@@ -7,7 +7,13 @@
     {
       "id": "offer",
       "who": "Buyer",
-      "line": "That's Almoner's medicine. Half the Ring is coughing. I'll pay ten times what it cost you.",
+      "line": "That's Almoner's medicine. Half the Ring is coughing.",
+      "next": "offer_s2"
+    },
+    {
+      "id": "offer_s2",
+      "who": "Buyer",
+      "line": "I'll pay ten times what it cost you.",
       "options": [
         {
           "text": "It's promised. Get out of my way.",
@@ -43,16 +49,22 @@
     {
       "id": "keep",
       "who": "Buyer",
-      "line": "Your loss. He spits, and the street lets you through."
+      "line": "Your loss.",
+      "next": "keep_p2"
+    },
+    {
+      "id": "keep_p2",
+      "who": "Narration",
+      "line": "He spits, and the street lets you through."
     },
     {
       "id": "sell",
-      "who": "Buyer",
+      "who": "Narration",
       "line": "He counts the coins into your hand. They're warm."
     },
     {
       "id": "drop",
-      "who": "Buyer",
+      "who": "Narration",
       "line": "You get home before the bells stop. In the morning the step is empty."
     }
   ]

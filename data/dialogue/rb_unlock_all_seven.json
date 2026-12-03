@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The wake of the run after all seven real endings have been seen: all seven powers carried. Opens the Final King run.
+  "id": "rb_unlock_all_seven",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "Seven flames in the hand, seven colours in the eye.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "A child holding the whole sky and not yet strong enough to lift a bucket.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Narration",
+      "line": "The window room is waiting for you. It always was."
+    }
+  ]
+}

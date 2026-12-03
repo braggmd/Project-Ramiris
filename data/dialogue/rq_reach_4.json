@@ -13,7 +13,13 @@
     {
       "id": "n1",
       "who": "Hollis Varn",
-      "line": "Open the pens. They'll find their own way home. Beasts are better at that than people."
+      "line": "Open the pens. They'll find their own way home.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Hollis Varn",
+      "line": "Beasts are better at that than people."
     }
   ]
 }

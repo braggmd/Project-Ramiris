@@ -7,7 +7,13 @@
     {
       "id": "l1",
       "who": "Narration",
-      "line": "In the middle of the cathedral of trees hangs a bell as big as a house, and something is hanging from the clapper, ringing it.",
+      "line": "In the middle of the cathedral of trees hangs a bell as big as a house,",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "and something is hanging from the clapper, ringing it.",
       "next": "l2"
     },
     {

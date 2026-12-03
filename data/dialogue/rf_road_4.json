@@ -7,13 +7,25 @@
     {
       "id": "l1",
       "who": "Elder Irena Havel",
-      "line": "You walked past the end of the world to knock on our door. Most people think the world ends where their maps do.",
+      "line": "You walked past the end of the world to knock on our door.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Elder Irena Havel",
+      "line": "Most people think the world ends where their maps do.",
       "next": "l2"
     },
     {
       "id": "l2",
       "who": "Elder Irena Havel",
-      "line": "Sit. Eat. Tomorrow someone will show you the burrow mouth. Today you're a guest, and guests are allowed to be tired.",
+      "line": "Sit. Eat. Tomorrow someone will show you the burrow mouth.",
+      "next": "l2_s2"
+    },
+    {
+      "id": "l2_s2",
+      "who": "Elder Irena Havel",
+      "line": "Today you're a guest, and guests are allowed to be tired.",
       "options": [
         {
           "text": "Thank you.",
@@ -35,7 +47,13 @@
     {
       "id": "r0",
       "who": "Elder Irena Havel",
-      "line": "Thank Hesper. She bet two jars of honey you'd come. I bet one that you wouldn't. I'm glad to lose."
+      "line": "Thank Hesper. She bet two jars of honey you'd come. I bet one that you wouldn't.",
+      "next": "r0_s2"
+    },
+    {
+      "id": "r0_s2",
+      "who": "Elder Irena Havel",
+      "line": "I'm glad to lose."
     },
     {
       "id": "r1",

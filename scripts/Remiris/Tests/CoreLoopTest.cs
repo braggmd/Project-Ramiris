@@ -747,8 +747,8 @@ public partial class CoreLoopTest : Node
         Check(th.Has(StatusIds.Frozen) && !th.Has(StatusIds.Wet) && Near(th.SlowMultiplier, Constants.FrozenSlowMult, 0.001f) && Near(rb.LinearDamp, Constants.FrozenLinearDamp, 0.001f),
             "Hoarfrost on a WET crate -> FROZEN (water freezes; slow x0.5, damp 6 PROTOTYPE)", $"statuses=[{St(th)}] slow={th.SlowMultiplier} damp {damp0}->{rb.LinearDamp}");
         await Frames(2);
-        Check(th.TintStatus == StatusIds.Frozen && th.TintVisible && ColorEq(th.TintColor, new Color("#8FD0F0")),
-            "Frozen crate shows the sheet's frozen tint (#8FD0F0) on its surface", $"tint={th.TintStatus} {Hex(th.TintColor)} visible={th.TintVisible}");
+        Check(th.TintStatus == StatusIds.Frozen && th.TintVisible && ColorEq(th.TintColor, new Color("#96C4FF")),
+            "Frozen crate shows the sheet's frozen tint (#96C4FF) on its surface", $"tint={th.TintStatus} {Hex(th.TintColor)} visible={th.TintVisible}");
 
         // --- frozen crate resists a Thrum push compared with an identical unfrozen 8 kg crate (oil crate, same mass)
         var oil = _main.GetNode<Node3D>("Props/CrateOilYard");
@@ -795,7 +795,7 @@ public partial class CoreLoopTest : Node
             ["burn"] = "#FF6A1A",
             ["charred"] = "#1E1A18",
             ["chilled"] = "#CFEFFF",
-            ["frozen"] = "#8FD0F0",
+            ["frozen"] = "#96C4FF",
             ["wet"] = "#4A6E8A",
             ["steam"] = "#D8E2E8",
             ["oil"] = "#2A2418",

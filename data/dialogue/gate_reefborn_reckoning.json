@@ -7,7 +7,13 @@
     {
       "id": "wait",
       "who": "Mother Sela",
-      "line": "Low tide, and you're standing in our nets. Everyone in the village is watching you stand there.",
+      "line": "Low tide, and you're standing in our nets.",
+      "next": "wait_s2"
+    },
+    {
+      "id": "wait_s2",
+      "who": "Mother Sela",
+      "line": "Everyone in the village is watching you stand there.",
       "options": [
         {
           "text": "I'll mend what I cut, with my own hands.",
@@ -81,7 +87,7 @@
     },
     {
       "id": "run",
-      "who": "Mother Sela",
+      "who": "Narration",
       "line": "She doesn't stop you. The ladders come up behind you, every one."
     }
   ]

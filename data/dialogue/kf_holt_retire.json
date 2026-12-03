@@ -7,7 +7,13 @@
     {
       "id": "a",
       "who": "Garran Holt",
-      "line": "Somebody younger can blow the whistle. I'm going to sit by the water and lose to fish."
+      "line": "Somebody younger can blow the whistle.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Garran Holt",
+      "line": "I'm going to sit by the water and lose to fish."
     }
   ]
 }

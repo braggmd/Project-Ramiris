@@ -27,8 +27,14 @@
     },
     {
       "id": "told_line",
+      "who": "Narration",
+      "line": "She hears it and has to sit down.",
+      "next": "told_line_p2"
+    },
+    {
+      "id": "told_line_p2",
       "who": "Katrina",
-      "line": "She hears it and has to sit down. Then find out. Please.",
+      "line": "Then find out. Please.",
       "next": "end_of_thread"
     },
     {
@@ -78,7 +84,7 @@
     },
     {
       "id": "home",
-      "who": "Katrina",
+      "who": "Narration",
       "line": "She straightens the papers on her desk, very carefully, and doesn't let go of them."
     },
     {
@@ -88,8 +94,14 @@
     },
     {
       "id": "use",
+      "who": "Narration",
+      "line": "She looks at you like a stranger.",
+      "next": "use_n2"
+    },
+    {
+      "id": "use_n2",
       "who": "Katrina",
-      "line": "She looks at you like a stranger. You'd do that to him?"
+      "line": "You'd do that to him?"
     }
   ]
 }

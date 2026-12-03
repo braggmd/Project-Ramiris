@@ -6,8 +6,14 @@
   "nodes": [
     {
       "id": "n0",
-      "who": "Kaelin Windreed",
-      "line": "She hands you a Shard she's never played for anyone. It's a girl laughing in a grove. It's her.",
+      "who": "Narration",
+      "line": "She hands you a Shard she's never played for anyone.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "It's a girl laughing in a grove. It's her.",
       "next": "n1"
     },
     {
@@ -30,13 +36,19 @@
     },
     {
       "id": "stay",
-      "who": "Kaelin Windreed",
+      "who": "Narration",
       "line": "The fire burns down. Neither of you moves to fix it."
     },
     {
       "id": "bye",
       "who": "Kaelin Windreed",
-      "line": "Goodnight. Neither of you says it like it's the end of anything."
+      "line": "Goodnight.",
+      "next": "bye_p2"
+    },
+    {
+      "id": "bye_p2",
+      "who": "Narration",
+      "line": "Neither of you says it like it's the end of anything."
     }
   ]
 }

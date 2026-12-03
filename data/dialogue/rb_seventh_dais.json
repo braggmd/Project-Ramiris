@@ -1,0 +1,65 @@
+{
+  // [DRAFT - Claude] Run 7, the speech. The child can hide as always, or walk up the Dais steps. Walking up sets ngplus.seventh.walked, a hint only; the ending gate reads the main story's major choices alone (Oriid 16:35).
+  "id": "rb_seventh_dais",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "The crawl-gap is there, as always, dark and safe.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Narration",
+      "line": "The Dais steps are there too, and nobody is watching them.",
+      "options": [
+        {
+          "text": "Hide, as before.",
+          "goto": "hide"
+        },
+        {
+          "text": "Walk up the steps.",
+          "goto": "walk",
+          "set": [
+            "ngplus.seventh.walked"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hide",
+      "who": "Narration",
+      "line": "You hide. It's no less brave the seventh time.",
+      "next": "hide_s2"
+    },
+    {
+      "id": "hide_s2",
+      "who": "Narration",
+      "line": "Some lessons are only learned by doing them again."
+    },
+    {
+      "id": "walk",
+      "who": "Narration",
+      "line": "You climb into the lamplight with a toy sword and a face the size of a plate.",
+      "next": "walk_s2"
+    },
+    {
+      "id": "walk_s2",
+      "who": "Narration",
+      "line": "The grey figures turn. The crowd goes very quiet.",
+      "next": "w2"
+    },
+    {
+      "id": "w2",
+      "who": "Cassius Thorne",
+      "line": "A child. ...Not yet, small one. Not yet."
+    },
+    {
+      "id": "w3",
+      "who": "Narration",
+      "line": "He lifts his hand and the speech goes on without you, and the grates open anyway."
+    }
+  ]
+}

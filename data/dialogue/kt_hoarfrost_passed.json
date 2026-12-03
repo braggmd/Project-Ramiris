@@ -7,7 +7,13 @@
     {
       "id": "p",
       "who": "Echo",
-      "line": "The bridge holds all the way across. Behind you, the old man takes one step onto it, and fades.",
+      "line": "The bridge holds all the way across.",
+      "next": "p_s2"
+    },
+    {
+      "id": "p_s2",
+      "who": "Echo",
+      "line": "Behind you, the old man takes one step onto it, and fades.",
       "options": [
         {
           "text": "Say nothing.",

@@ -7,13 +7,25 @@
     {
       "id": "ledger",
       "who": "Esen Pell",
-      "line": "This goes to the tax office on Inkward hill before the third bell. Sealed. If the seal's broken when it arrives, it's my name on it, and then yours.",
+      "line": "This goes to the tax office on Inkward hill before the third bell. Sealed.",
+      "next": "ledger_s2"
+    },
+    {
+      "id": "ledger_s2",
+      "who": "Esen Pell",
+      "line": "If the seal's broken when it arrives, it's my name on it, and then yours.",
       "next": "short"
     },
     {
       "id": "short",
       "who": "Clerk's boy",
-      "line": "There's a short way through the archive stacks. The archivists hate it. Nobody's ever been sacked for it.",
+      "line": "There's a short way through the archive stacks. The archivists hate it.",
+      "next": "short_s2"
+    },
+    {
+      "id": "short_s2",
+      "who": "Clerk's boy",
+      "line": "Nobody's ever been sacked for it.",
       "options": [
         {
           "text": "Show me the stacks.",

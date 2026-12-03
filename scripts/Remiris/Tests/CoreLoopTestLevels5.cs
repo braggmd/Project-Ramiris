@@ -47,7 +47,9 @@ public partial class CoreLoopTest
             bool toMoon = false; k.ToMoon += () => toMoon = true;
             k.Feet = k.GateAt + Vector3.Up * 0.1f; k.Step(0.1f, true);
             bool gate = k.Talk.Running && k.Talk.Id == "a5m_gate";
+            for (int n = 0; n < 6 && k.Talk.Running && k.Talk.Session.Options.Count == 0; n++) k.Talk.Pick(0);   // narration first
             k.Talk.Pick(1);   // "Wait."
+            string waitNode = k.Talk.Session?.Current?.Id ?? "(ended)";
             k.Step(LevelTuning.BellEvery + 0.1f); k.Step(LevelTuning.BellEvery + 0.1f);
             bool bell = k.Bells == 2;
             k.Talk.Pick(0); k.Talk.Through();
@@ -57,7 +59,7 @@ public partial class CoreLoopTest
             StoryFlags.ClearPrefix("moon."); StoryFlags.Clear("ysra.dead");
             Check(shut && wren && opened && built && solid && check && caught && climb && onlySaiya && gate && bell && through,
                 "levels (ring tower): on the island the Flame's head opens the tower (Wren when Ysra is dead) and the door opens on moon.gate_opened; the ramp climbs the inside wall and on past the 40 m walls to 120 m, with solid landings every 30 m; a fall puts the player back on the last landing; halfway a5m_climb plays only the companions who are there; at the ring of white stone 'Wait.' starts the city's bell and 'Step through.' sets moon.entered and goes to the moon",
-                $"door={shut}/{opened} speaker={wren} ({title}) ramp={segs}/{lands}/{solid} ({l1}/{top}) landing={check}/{caught} climb={climb}/{onlySaiya} gate={gate}/{bell}/{through}", "levels");
+                $"door={shut}/{opened} speaker={wren} ({title}) ramp={segs}/{lands}/{solid} ({l1}/{top}) landing={check}/{caught} climb={climb}/{onlySaiya} gate={gate}/{bell}/{through} (wait node {waitNode}, bells {k.Bells})", "levels");
         }
 
         // ---- 19. Overtime

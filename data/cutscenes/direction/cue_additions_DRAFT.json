@@ -1,0 +1,50 @@
+{
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "about": "Proposed additions to data/audio/music.json and the cue sheet. Ids are proposals; the systems and audio threads name them.",
+ "cues": [
+  {
+   "id": "lucendra_unmade",
+   "group": "Ending",
+   "where": "Ending cycle the_unmaking, from cs_end_unmaking through the epilogue and the hand-off to ngplus_rebirth",
+   "length": "2:00 linear",
+   "stems": "none (deliver music box, strings and room tone separately)",
+   "emotion": "A page browning, tender then absent",
+   "motifs": [
+    "Lucendra (music box)",
+    "Dawnlight (last bar only)"
+   ],
+   "stinger": "sting_end_the_unmaking",
+   "status": "PROPOSED",
+   "brief": "story/Music_cue_briefs_Unmaking_FinalKing_Embodiment_v1_OPTION.md"
+  },
+  {
+   "id": "lucendra_final",
+   "group": "Ending",
+   "where": "Ending cycle the_final_king, from cs_end_final_king through the epilogue walk",
+   "length": "3:00 linear",
+   "stems": "seven motif stems plus orchestra, choir, room",
+   "emotion": "Seven lives paying out, patient, warm",
+   "motifs": [
+    "all seven power motifs",
+    "Lucendra whole"
+   ],
+   "stinger": "sting_end_the_final_king",
+   "status": "PROPOSED",
+   "brief": "story/Music_cue_briefs_Unmaking_FinalKing_Embodiment_v1_OPTION.md"
+  },
+  {
+   "id": "emb_first_surge",
+   "group": "Stinger",
+   "where": "Cinder Warden's cellar, node c of embodiment/emb_first_surge, once per save",
+   "length": "2 bars at 144 BPM (3.3 s), quantised to the bar",
+   "stems": "one stereo stinger plus a dry bellows-breath layer",
+   "emotion": "The power stops being a tool",
+   "motifs": [
+    "Pyre"
+   ],
+   "status": "PROPOSED",
+   "brief": "story/Music_cue_briefs_Unmaking_FinalKing_Embodiment_v1_OPTION.md"
+  }
+ ]
+}

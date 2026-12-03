@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Celestial shard barks, one per game it copies. Same voice rules as the Celestial: few words, slow, monotone.
+  "id": "rb_shard_3",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "The Celestial shard",
+      "line": "Small... again."
+    }
+  ]
+}

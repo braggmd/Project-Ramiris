@@ -6,8 +6,14 @@
   "nodes": [
     {
       "id": "whistle",
-      "who": "Tovik Reed",
-      "line": "He whistles low and points at an old man on the step of a shuttered bakery, two streets past curfew.",
+      "who": "Narration",
+      "line": "He whistles low and points at an old man on the step of a shuttered bakery,",
+      "next": "whistle_s2"
+    },
+    {
+      "id": "whistle_s2",
+      "who": "Narration",
+      "line": "two streets past curfew.",
       "next": "man"
     },
     {

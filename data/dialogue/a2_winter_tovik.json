@@ -7,7 +7,7 @@
     {
       "id": "table",
       "who": "Tovik Reed",
-      "line": "The night door is unlocked when you get home. It stays that way.",
+      "line": "The night door's unlocked. It stays that way.",
       "options": [
         {
           "text": "Sit down.",
@@ -23,7 +23,7 @@
     },
     {
       "id": "sat",
-      "who": "Tovik Reed",
+      "who": "Narration",
       "line": "Supper is late and nobody minds."
     }
   ]

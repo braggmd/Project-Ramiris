@@ -35,17 +35,23 @@
     {
       "id": "taste",
       "who": "Tovik Reed",
-      "line": "A day, then. You'll see what it costs. What it gets you is the night door."
+      "line": "A day. It costs sleep. It buys the night door."
     },
     {
       "id": "commit",
+      "who": "Narration",
+      "line": "Tovik whistles once, low.",
+      "next": "commit_p2"
+    },
+    {
+      "id": "commit_p2",
       "who": "Tovik Reed",
-      "line": "Then you're ours. Boots by the door."
+      "line": "Stay."
     },
     {
       "id": "walk",
       "who": "Tovik Reed",
-      "line": "Shelter's open till curfew. Don't be the last in line."
+      "line": "Shelter's open till curfew. Go."
     }
   ]
 }

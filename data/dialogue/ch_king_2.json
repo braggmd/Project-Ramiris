@@ -25,7 +25,13 @@
     {
       "id": "b",
       "who": "Gate knight",
-      "line": "Nobody. They're kept. All of them. Ask Brother Wren, if you're the sort the back door knows.",
+      "line": "Nobody. They're kept. All of them.",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Gate knight",
+      "line": "Ask Brother Wren, if you're the sort the back door knows.",
       "next": "d"
     },
     {

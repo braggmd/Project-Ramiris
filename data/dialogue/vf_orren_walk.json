@@ -7,7 +7,13 @@
     {
       "id": "a",
       "who": "Orren Mask",
-      "line": "This is as far as I go. I've been seen on this street too often. Somehow they always know when I'm coming.",
+      "line": "This is as far as I go. I've been seen on this street too often.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Orren Mask",
+      "line": "Somehow they always know when I'm coming.",
       "next": "b"
     },
     {

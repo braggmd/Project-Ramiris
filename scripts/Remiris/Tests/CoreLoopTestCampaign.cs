@@ -166,11 +166,19 @@ public partial class CoreLoopTest
         // OPTION: the campaign run from quest files (systems QuestCampaign, route slice_v1: the Prologue to Pyre cleared)
         StoryFlags.Clear(); QuestLog.Reset();
         Campaign.QuestRoute = "slice_v1";
+        StoryFeeds.Reset();
         var c4 = Campaign.Begin(root, P, "1.1");
-        bool childAtStart = false;
+        bool childAtStart = false, ownWords = false; string ownWhy = "";
         for (int i = 0; i < 9000 && !c4.QuestRunDone; i++)
         {
-            if (i == 5) childAtStart = P.ChildMode && AgeStage.Current == Age.Child;
+            if (i == 5)
+            {
+                childAtStart = P.ChildMode && AgeStage.Current == Age.Child;
+                string nowQuest = c4.QuestOrder.LastOrDefault() ?? "q_main_sc_p_01";
+                ownWords = QuestText.For(nowQuest) != null && c4.Objective == QuestText.Goal(nowQuest) && c4.Objective.Length is > 0 and <= Remiris.Shared.Constants.JournalGoalMaxChars
+                    && c4.Objective != QuestLog.All[nowQuest].Steps[0].Goal && Remiris.UI.RemirisHud.HideStamina && !P.HandShowsPower(Remiris.Field.Hand.Right);
+                ownWhy = $"quest={nowQuest} objective=\"{c4.Objective}\" goal=\"{QuestText.Goal(nowQuest)}\" hide={Remiris.UI.RemirisHud.HideStamina} power={P.HandShowsPower(Remiris.Field.Hand.Right)}";
+            }
             if (c4.Ui != null && c4.Ui.CardOpen) c4.Ui.Choice = 0;
             else if (i % 20 == 19) c4.DebugComplete();
             await Frames(1);
@@ -183,9 +191,24 @@ public partial class CoreLoopTest
         bool grown = AgeStage.Current == Age.Adult && !P.ChildMode;
         bool honest = c4.QuestForced.Count <= 6 && c4.QuestForced.All(f => !f.Contains("has no file"));
         for (int i = 0; i < 60 && c4.Ui != null && c4.Ui.CardOpen; i++) { c4.Ui.Choice = 0; await Frames(2); }
-        Check(c4.QuestRunDone && childAtStart && inOrder && talked && pyreWon && grown && honest,
-            "campaign (option) run from quest files: the slice route plays its quests in order from origin night to Pyre cleared; each step's talks play as scenes, Act 1 is walked in the slice rooms where its speakers stand and left by the oven door, the player chooses where a step gives a choice, the child grows to teen and adult from the story's own flags, the Pyre quest runs its rooms and Keeper, and anything set by force is listed",
-            $"done={c4.QuestRunDone} child={childAtStart} order={inOrder} ({c4.QuestOrder.Count} quests, last {c4.QuestOrder.LastOrDefault()}) talks={c4.QuestTalksPlayed} (walked {c4.QuestTalksWalked}) choices={c4.QuestChoicesOffered} pyre={pyreWon} grown={grown} forced=[{string.Join("; ", c4.QuestForced)}]", "campaign");
+        Check(c4.QuestRunDone && childAtStart && ownWords && inOrder && talked && pyreWon && grown && honest,
+            "campaign (option) run from quest files: the goal line is the player's own journal goal with no stamina row and no power named before one is held; the slice route plays its quests in order from origin night to Pyre cleared; each step's talks play as scenes, Act 1 is walked in the slice rooms where its speakers stand and left by the oven door, the player chooses where a step gives a choice, the child grows to teen and adult from the story's own flags, the Pyre quest runs its rooms and Keeper, and anything set by force is listed",
+            $"done={c4.QuestRunDone} child={childAtStart} ownWords={ownWords} ({ownWhy}) order={inOrder} ({c4.QuestOrder.Count} quests, last {c4.QuestOrder.LastOrDefault()}) talks={c4.QuestTalksPlayed} (walked {c4.QuestTalksWalked}) choices={c4.QuestChoicesOffered} pyre={pyreWon} grown={grown} forced=[{string.Join("; ", c4.QuestForced)}]", "campaign");
+        string road = Remiris.Systems.HeartBands.Picked("major.01");
+        bool fed = road == "good" && Remiris.Systems.Items.Has("linen_wrap") && Remiris.Systems.Items.Has("thermal_shard_chip")
+            && StoryFeeds.Paid.Contains("spare_help") && StoryFeeds.Paid.Contains("pyre_shard") && !StoryFeeds.Paid.Contains("satchel")
+            && Remiris.Systems.Purse.Marks > 0 && Remiris.Systems.Virtues.Stands("aqua") > 0;
+        int paidOnce = StoryFeeds.Paid.Count;
+        StoryFlags.Set("fest.mercy.public");
+        Check(fed && StoryFeeds.Paid.Count == paidOnce,
+            "slice choices feed the player (option): helping the runner in public is recorded as the first major choice on its good road and lifts its virtue pair, the story's moments hand over their items and marks once each, the road not taken pays nothing, and the Keeper's hall leaves a shard",
+            $"major.01={road} wrap={Remiris.Systems.Items.Count("linen_wrap")} shard={Remiris.Systems.Items.Count("thermal_shard_chip")} marks={Remiris.Systems.Purse.Marks} aquaStands={Remiris.Systems.Virtues.Stands("aqua"):0.##} paid=[{string.Join(",", StoryFeeds.Paid)}]", "campaign");
+        var pv = Remiris.Shared.PolarityVisuals.Hud(Remiris.Shared.Polarity.Thermal);
+        Check(pv.ToHtml(false).ToUpperInvariant() == "FF7A2E" && Remiris.Shared.PolarityVisuals.Hud(Remiris.Shared.Polarity.Kinetic).ToHtml(false).ToUpperInvariant() == "96C4FF"
+            && Remiris.Shared.PolarityVisuals.Color(Remiris.Shared.Polarity.Thermal).ToHtml(false).ToUpperInvariant() == "E0442A"
+            && Remiris.Shared.PolarityVisuals.Color(Remiris.Shared.Polarity.Aqua).ToHtml(false).ToUpperInvariant() == "245CDC",
+            "power colours (option) follow the art bible's final set: Pyre wears glyph orange and Hoarfrost halo blue on the HUD while their effects keep the rim red and frost white, and Aqua is the deep blue",
+            $"pyreHud={pv.ToHtml(false)} frostHud={Remiris.Shared.PolarityVisuals.Hud(Remiris.Shared.Polarity.Kinetic).ToHtml(false)}", "campaign");
         Campaign.QuestRoute = "";
         Remiris.Systems.QuestCampaign.Stop();
         c4.Shutdown();

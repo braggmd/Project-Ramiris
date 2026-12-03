@@ -33,7 +33,13 @@
     {
       "id": "word",
       "who": "District warden",
-      "line": "Word. Right. He turns back to the dark street."
+      "line": "Word. Right.",
+      "next": "word_n2"
+    },
+    {
+      "id": "word_n2",
+      "who": "Narration",
+      "line": "He turns back to the dark street."
     }
   ]
 }

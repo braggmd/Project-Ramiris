@@ -6,14 +6,20 @@
   "nodes": [
     {
       "id": "smell",
-      "who": "Elder Irena Havel",
+      "who": "Narration",
       "line": "She breathes in, and her ears go flat, then lift halfway.",
       "next": "say"
     },
     {
       "id": "say",
       "who": "Elder Irena Havel",
-      "line": "Both. Most people are. You can walk our runs with one of us beside you. A door of your own, you'd have to earn."
+      "line": "Both. Most people are. You can walk our runs with one of us beside you.",
+      "next": "say_s2"
+    },
+    {
+      "id": "say_s2",
+      "who": "Elder Irena Havel",
+      "line": "A door of your own, you'd have to earn."
     }
   ]
 }

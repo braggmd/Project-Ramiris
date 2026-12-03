@@ -7,13 +7,25 @@
     {
       "id": "l1",
       "who": "Narration",
-      "line": "Ships. Dozens of them, in rows, the way they were moored. Their crews are still at the rails, white stone, looking up.",
+      "line": "Ships. Dozens of them, in rows, the way they were moored.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "Their crews are still at the rails, white stone, looking up.",
       "next": "l2"
     },
     {
       "id": "l2",
       "who": "Narration",
-      "line": "On the flagship's bell, the colony's crest, and a date nine hundred years old: the day of the Summit.",
+      "line": "On the flagship's bell, the colony's crest,",
+      "next": "l2_s2"
+    },
+    {
+      "id": "l2_s2",
+      "who": "Narration",
+      "line": "and a date nine hundred years old: the day of the Summit.",
       "options": [
         {
           "text": "Ring the flagship's bell once.",
@@ -43,12 +55,24 @@
     {
       "id": "r0",
       "who": "Narration",
-      "line": "It rings once. Far away, up on the surface, the Reefborn will say it was the good one."
+      "line": "It rings once.",
+      "next": "r0_s2"
+    },
+    {
+      "id": "r0_s2",
+      "who": "Narration",
+      "line": "Far away, up on the surface, the Reefborn will say it was the good one."
     },
     {
       "id": "r1",
       "who": "Narration",
-      "line": "It comes away from its mount easily, as if it had been waiting. The water around you goes very still."
+      "line": "It comes away from its mount easily, as if it had been waiting.",
+      "next": "r1_s2"
+    },
+    {
+      "id": "r1_s2",
+      "who": "Narration",
+      "line": "The water around you goes very still."
     },
     {
       "id": "r2",

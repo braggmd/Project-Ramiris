@@ -7,7 +7,13 @@
     {
       "id": "heard",
       "who": "Veiled knight",
-      "line": "She doesn't draw. She just stands in the doorway you were going to use."
+      "line": "She doesn't draw.",
+      "next": "heard_n2"
+    },
+    {
+      "id": "heard_n2",
+      "who": "Narration",
+      "line": "She just stands in the doorway you were going to use."
     }
   ]
 }

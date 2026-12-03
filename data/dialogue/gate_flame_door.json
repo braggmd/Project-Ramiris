@@ -45,7 +45,13 @@
     {
       "id": "earn",
       "who": "Ser Mirela Vost",
-      "line": "There is one way in for someone like you. Keep a watch we set you, and tell no one. If it holds a month, we'll ask for you.",
+      "line": "There is one way in for someone like you. Keep a watch we set you, and tell no one.",
+      "next": "earn_s2"
+    },
+    {
+      "id": "earn_s2",
+      "who": "Ser Mirela Vost",
+      "line": "If it holds a month, we'll ask for you.",
       "options": [
         {
           "text": "I'll do it.",

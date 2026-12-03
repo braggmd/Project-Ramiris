@@ -12,7 +12,7 @@
     },
     {
       "id": "vision",
-      "who": "Temple keeper",
+      "who": "Narration",
       "line": "A man's hand, holding a flame. It points west, to the Crowns, and it is shaking.",
       "next": "where"
     },
@@ -48,8 +48,14 @@
     },
     {
       "id": "kept",
+      "who": "Narration",
+      "line": "He looks at your hand, then at the stone, which is still warm.",
+      "next": "kept_p2"
+    },
+    {
+      "id": "kept_p2",
       "who": "Temple keeper",
-      "line": "He looks at your hand, then at the stone, which is still warm. Go home, then."
+      "line": "Go home, then."
     }
   ]
 }

@@ -19,13 +19,25 @@
     {
       "id": "c",
       "who": "Young Cassius",
-      "line": "I'm sorry. It asked for the strongest, and you are the strongest. After this it will leave the rest of the world alone. I promise you that.",
+      "line": "I'm sorry. It asked for the strongest, and you are the strongest.",
+      "next": "c_s2"
+    },
+    {
+      "id": "c_s2",
+      "who": "Young Cassius",
+      "line": "After this it will leave the rest of the world alone. I promise you that.",
       "next": "d"
     },
     {
       "id": "d",
       "who": "Narration",
-      "line": "The light goes out of the hall all at once, as if someone breathed in. When it comes back, he's the only one standing. He's still holding two hands.",
+      "line": "The light goes out of the hall all at once, as if someone breathed in.",
+      "next": "d_s2"
+    },
+    {
+      "id": "d_s2",
+      "who": "Narration",
+      "line": "When it comes back, he's the only one standing. He's still holding two hands.",
       "next": "e"
     },
     {
@@ -54,7 +66,13 @@
     {
       "id": "g",
       "who": "Narration",
-      "line": "It didn't leave. It came in through the place he'd made for it, and kept coming. The memory ends where the world did."
+      "line": "It didn't leave. It came in through the place he'd made for it, and kept coming.",
+      "next": "g_s2"
+    },
+    {
+      "id": "g_s2",
+      "who": "Narration",
+      "line": "The memory ends where the world did."
     }
   ]
 }

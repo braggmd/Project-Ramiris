@@ -42,7 +42,7 @@
     "xp": "L"
   },
   "bot": {
-    "main": "skip",
+    "main": "do",
     "evil": "skip"
   }
 }

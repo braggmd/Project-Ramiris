@@ -21,7 +21,13 @@
     {
       "id": "r1",
       "who": "Pillar keeper",
-      "line": "Found, on her own head. She laughs until she coughs."
+      "line": "Found, on her own head.",
+      "next": "r1_n2"
+    },
+    {
+      "id": "r1_n2",
+      "who": "Narration",
+      "line": "She laughs until she coughs."
     }
   ]
 }

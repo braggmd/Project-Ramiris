@@ -7,7 +7,13 @@
     {
       "id": "say",
       "who": "The First King",
-      "line": "Seven lines. You've read six. The one you skipped is still waiting, under {labyrinth}.",
+      "line": "Seven lines. You've read six.",
+      "next": "say_s2"
+    },
+    {
+      "id": "say_s2",
+      "who": "The First King",
+      "line": "The one you skipped is still waiting, under {labyrinth}.",
       "next": "end"
     },
     {

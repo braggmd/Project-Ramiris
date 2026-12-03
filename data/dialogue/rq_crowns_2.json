@@ -13,7 +13,13 @@
     {
       "id": "n1",
       "who": "Mattis Glen",
-      "line": "There's a ridge path round. It's an hour. Or you could do the thing with your hands I'm pretending not to have seen."
+      "line": "There's a ridge path round. It's an hour.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Mattis Glen",
+      "line": "Or you could do the thing with your hands I'm pretending not to have seen."
     }
   ]
 }

@@ -7,13 +7,25 @@
     {
       "id": "a",
       "who": "Dame Ysra Vale",
-      "line": "Every Head of the Flame is shown this tower on the night she's sworn in. We're told it's a bell tower that never got its bell.",
+      "line": "Every Head of the Flame is shown this tower on the night she's sworn in.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Dame Ysra Vale",
+      "line": "We're told it's a bell tower that never got its bell.",
       "next": "b"
     },
     {
       "id": "b",
       "who": "Dame Ysra Vale",
-      "line": "None of us believed it. None of us ever went up, either. We were told only one person ever needs to.",
+      "line": "None of us believed it. None of us ever went up, either.",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Dame Ysra Vale",
+      "line": "We were told only one person ever needs to.",
       "options": [
         {
           "text": "Who told you that?",
@@ -31,7 +43,13 @@
     {
       "id": "c",
       "who": "Dame Ysra Vale",
-      "line": "The First King, in a letter Wren keeps under the third shelf. Open it, he wrote, when the moon splits. Not before.",
+      "line": "The First King, in a letter Wren keeps under the third shelf.",
+      "next": "c_s2"
+    },
+    {
+      "id": "c_s2",
+      "who": "Dame Ysra Vale",
+      "line": "Open it, he wrote, when the moon splits. Not before.",
       "next": "d0"
     },
     {

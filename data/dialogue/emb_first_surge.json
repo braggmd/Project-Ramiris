@@ -7,19 +7,43 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "The fire won't stay in your hands. It climbs your arms like a cat up a curtain, and then it's everywhere, under your skin and behind your eyes, roaring.",
+      "line": "The fire won't stay in your hands.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Narration",
+      "line": "It climbs your arms like a cat up a curtain, and then it's everywhere,",
+      "next": "a_s3"
+    },
+    {
+      "id": "a_s3",
+      "who": "Narration",
+      "line": "under your skin and behind your eyes, roaring.",
       "next": "b"
     },
     {
       "id": "b",
       "who": "Narration",
-      "line": "The cellar slows down. You're faster than everything in it. You could hold this. You could hold this for as long as you can stand it.",
+      "line": "The cellar slows down. You're faster than everything in it. You could hold this.",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Narration",
+      "line": "You could hold this for as long as you can stand it.",
       "next": "c"
     },
     {
       "id": "c",
       "who": "Narration",
-      "line": "Hold it. (Hold the Embodiment button. It drains while it lasts. Let go before you're empty.)"
+      "line": "Hold it.",
+      "next": "c_p2"
+    },
+    {
+      "id": "c_p2",
+      "who": "Narration",
+      "line": "It drains while it lasts. Let go before you're empty."
     }
   ]
 }

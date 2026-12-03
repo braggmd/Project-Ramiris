@@ -19,7 +19,13 @@
     {
       "id": "s3",
       "who": "Echo",
-      "line": "He lights it. The roof comes down. He walks out of the rubble, and doesn't look back.",
+      "line": "He lights it. The roof comes down.",
+      "next": "s3_s2"
+    },
+    {
+      "id": "s3_s2",
+      "who": "Echo",
+      "line": "He walks out of the rubble, and doesn't look back.",
       "next": "s4"
     },
     {

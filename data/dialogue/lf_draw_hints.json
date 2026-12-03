@@ -7,19 +7,37 @@
     {
       "id": "l1",
       "who": "Echo",
-      "line": "Room 2: a tall man stands sideways on a wall as if it were a floor, and waits until the room agrees with him.",
+      "line": "Room 2: a tall man stands sideways on a wall as if it were a floor,",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Echo",
+      "line": "and waits until the room agrees with him.",
       "next": "l2"
     },
     {
       "id": "l2",
       "who": "Echo",
-      "line": "Room 4: he stops in total dark and listens. Somewhere ahead water drips. He walks towards it with his eyes shut.",
+      "line": "Room 4: he stops in total dark and listens. Somewhere ahead water drips.",
+      "next": "l2_s2"
+    },
+    {
+      "id": "l2_s2",
+      "who": "Echo",
+      "line": "He walks towards it with his eyes shut.",
       "next": "l3"
     },
     {
       "id": "l3",
       "who": "Echo",
-      "line": "Room 6: he kneels at a low door he could have broken. It opens for him because he knelt."
+      "line": "Room 6: he kneels at a low door he could have broken.",
+      "next": "l3_s2"
+    },
+    {
+      "id": "l3_s2",
+      "who": "Echo",
+      "line": "It opens for him because he knelt."
     }
   ]
 }

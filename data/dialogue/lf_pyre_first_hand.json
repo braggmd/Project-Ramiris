@@ -7,7 +7,13 @@
     {
       "id": "l1",
       "who": "Narration",
-      "line": "A hand made of light reaches out of the dark, cups the wick of the first lamp until it catches, and opens. Then it's gone.",
+      "line": "A hand made of light reaches out of the dark,",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "cups the wick of the first lamp until it catches, and opens. Then it's gone.",
       "next": "l2"
     },
     {

@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Rhen Windmane meets the player for the first time on a New Game+ run, after the body changed. They remember nothing and sense a little. Trust restarts at zero.
+  "id": "rb_comp_rhen_new",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Rhen Windmane",
+      "line": "You're a stranger, and the horses have decided you aren't.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Rhen Windmane",
+      "line": "I'll go along with the horses."
+    }
+  ]
+}

@@ -7,7 +7,13 @@
     {
       "id": "l1",
       "who": "Astronomer Pell Oakes",
-      "line": "They want to quarry the hill out from under the telescope. Three hundred years of watching the second moon, and they want gravel.",
+      "line": "They want to quarry the hill out from under the telescope.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Astronomer Pell Oakes",
+      "line": "Three hundred years of watching the second moon, and they want gravel.",
       "options": [
         {
           "text": "I'll look at the ledgers.",

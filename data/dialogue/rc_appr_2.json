@@ -7,7 +7,13 @@
     {
       "id": "l1",
       "who": "Fen",
-      "line": "It says Tobyn. That's my brother's name. He drowned in the lake. It says it every night, and every night I don't answer, and it's killing me.",
+      "line": "It says Tobyn. That's my brother's name. He drowned in the lake.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Fen",
+      "line": "It says it every night, and every night I don't answer, and it's killing me.",
       "options": [
         {
           "text": "It isn't him. Don't answer it.",
@@ -34,8 +40,14 @@
     },
     {
       "id": "r1",
-      "who": "Fen",
-      "line": "He goes into the trees at dusk. He comes back at dawn very quiet, with white dust on his hands."
+      "who": "Narration",
+      "line": "He goes into the trees at dusk.",
+      "next": "r1_n2"
+    },
+    {
+      "id": "r1_n2",
+      "who": "Narration",
+      "line": "He comes back at dawn very quiet, with white dust on his hands."
     }
   ]
 }

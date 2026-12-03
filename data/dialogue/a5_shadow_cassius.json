@@ -6,7 +6,7 @@
   "nodes": [
     {
       "id": "see",
-      "who": "Cassius Thorne",
+      "who": "Narration",
       "line": "He looks at your hand before he looks at your face.",
       "next": "say"
     },

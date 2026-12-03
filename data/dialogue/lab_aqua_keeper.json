@@ -6,8 +6,14 @@
   "nodes": [
     {
       "id": "l1",
-      "who": "Drowned Mercy",
-      "line": "A huge pale shape rises. Black runs from five sores along its side. It isn't angry. It's hurting."
+      "who": "Narration",
+      "line": "A huge pale shape rises. Black runs from five sores along its side. It isn't angry.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "It's hurting."
     }
   ]
 }

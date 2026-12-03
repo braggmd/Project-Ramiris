@@ -13,7 +13,13 @@
     {
       "id": "you",
       "who": "The lamp-tender",
-      "line": "She sees you and puts her taper down. She waits until you've passed to pick it up again."
+      "line": "She sees you and puts her taper down.",
+      "next": "you_s2"
+    },
+    {
+      "id": "you_s2",
+      "who": "The lamp-tender",
+      "line": "She waits until you've passed to pick it up again."
     }
   ]
 }

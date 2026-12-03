@@ -7,7 +7,13 @@
     {
       "id": "l1",
       "who": "Narration",
-      "line": "The veil lies flat on the ice where she stood. It is very cold and very light, and it doesn't melt in your hand.",
+      "line": "The veil lies flat on the ice where she stood.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "It weighs nothing, and it doesn't melt in your hand.",
       "next": "l2"
     },
     {

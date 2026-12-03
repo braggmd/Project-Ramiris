@@ -25,7 +25,13 @@
     {
       "id": "chase",
       "who": "Stall kid",
-      "line": "Ow, my hat! Fine, fine. You're quick for somebody who climbs like a cat with no feet."
+      "line": "Ow, my hat! Fine, fine.",
+      "next": "chase_s2"
+    },
+    {
+      "id": "chase_s2",
+      "who": "Stall kid",
+      "line": "You're quick for somebody who climbs like a cat with no feet."
     },
     {
       "id": "no",

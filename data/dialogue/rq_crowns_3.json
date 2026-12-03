@@ -7,13 +7,25 @@
     {
       "id": "n0",
       "who": "Mattis Glen",
-      "line": "That's no shepherd's fire. Look at the smoke. It's the wrong colour, and it sinks instead of rising.",
+      "line": "That's no shepherd's fire. Look at the smoke.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Mattis Glen",
+      "line": "It's the wrong colour, and it sinks instead of rising.",
       "next": "n1"
     },
     {
       "id": "n1",
       "who": "Mattis Glen",
-      "line": "Two of those things standing guard over a pot of smoke. Somebody wants it lit very badly.",
+      "line": "Two of those things standing guard over a pot of smoke.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Mattis Glen",
+      "line": "Somebody wants it lit very badly.",
       "options": [
         {
           "text": "Put it out.",

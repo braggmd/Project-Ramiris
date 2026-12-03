@@ -7,7 +7,13 @@
     {
       "id": "n0",
       "who": "Sorrel",
-      "line": "They're breaking them. Every crack, a voice goes out. Somebody's last words, gone for coin.",
+      "line": "They're breaking them. Every crack, a voice goes out.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Sorrel",
+      "line": "Somebody's last words, gone for coin.",
       "options": [
         {
           "text": "Drive them off.",

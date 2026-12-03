@@ -13,7 +13,13 @@
     {
       "id": "n1",
       "who": "Maren Shoal",
-      "line": "My grandmother said the Legion were sailors who'd done something unforgivable. She never said what.",
+      "line": "My grandmother said the Legion were sailors who'd done something unforgivable.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Maren Shoal",
+      "line": "She never said what.",
       "next": "n2"
     },
     {

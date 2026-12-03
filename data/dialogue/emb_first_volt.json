@@ -7,7 +7,13 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "Every hair stands. The walls stop being walls and start being roads; you run up one and nothing tells you to stop."
+      "line": "Every hair stands. The walls stop being walls and start being roads;",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Narration",
+      "line": "you run up one and nothing tells you to stop."
     }
   ]
 }

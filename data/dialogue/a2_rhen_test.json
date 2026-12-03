@@ -52,18 +52,30 @@
     },
     {
       "id": "share",
+      "who": "Narration",
+      "line": "He laughs out loud and slaps your shoulder.",
+      "next": "share_p2"
+    },
+    {
+      "id": "share_p2",
       "who": "Rhen Windmane",
-      "line": "He laughs out loud and slaps your shoulder. The Clans will sing about this, badly."
+      "line": "The Clans will sing about this, badly."
     },
     {
       "id": "credit",
       "who": "Rhen Windmane",
-      "line": "Credit. He weighs it. It's a fair price, by city rules. Fine."
+      "line": "Credit. Fair, by city rules. Fine."
     },
     {
       "id": "nothing",
-      "who": "Rhen Windmane",
-      "line": "He looks at you for a long moment, then at the sky. The Reach remembers that kind of thing."
+      "who": "Narration",
+      "line": "He looks at you for a long moment, then at the sky.",
+      "next": "nothing_s2"
+    },
+    {
+      "id": "nothing_s2",
+      "who": "Narration",
+      "line": "The Reach remembers that kind of thing."
     }
   ]
 }

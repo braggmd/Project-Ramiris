@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Saiya meets the player for the first time on a New Game+ run, in the same body. They remember nothing and sense a little. Trust restarts at zero.
+  "id": "rb_comp_saiya_same",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Saiya",
+      "line": "That look of yours. Do I owe you something? It feels like I owe you something."
+    }
+  ]
+}

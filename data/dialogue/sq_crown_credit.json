@@ -7,7 +7,13 @@
     {
       "id": "open",
       "who": "House steward",
-      "line": "Each House says the others are broke. One of them is right. Find out which, and our House pays.",
+      "line": "Each House says the others are broke. One of them is right.",
+      "next": "open_s2"
+    },
+    {
+      "id": "open_s2",
+      "who": "House steward",
+      "line": "Find out which, and our House pays.",
       "options": [
         {
           "text": "Solari first.",

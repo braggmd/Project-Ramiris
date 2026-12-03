@@ -19,7 +19,7 @@
     {
       "id": "c",
       "who": "Narration",
-      "line": "Above the Ring the second moon splits along a white line. Something on the other side of it turns, and notices you.",
+      "line": "Something on the other side of the crack turns, and notices you.",
       "next": "d"
     },
     {

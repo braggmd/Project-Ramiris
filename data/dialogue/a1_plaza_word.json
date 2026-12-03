@@ -7,7 +7,13 @@
     {
       "id": "ask",
       "who": "Neighbour",
-      "line": "The Guard won't let me past the Ring. The hall has his medicine. Will you carry it to me?",
+      "line": "The Guard won't let me past the Ring. The hall has his medicine.",
+      "next": "ask_s2"
+    },
+    {
+      "id": "ask_s2",
+      "who": "Neighbour",
+      "line": "Will you carry it to me?",
       "options": [
         {
           "text": "I'll bring it.",

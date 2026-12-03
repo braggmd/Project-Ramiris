@@ -17,6 +17,7 @@ public static class Dialogue
     public sealed class Option
     {
         public string Text = "", Goto = "", PromiseId = "", PromiseText = "";
+        public int Major;
         /// <summary>"good", "evil" or "" (neither). Feeds the private Heart; the player is never shown it on the option.</summary>
         public string Heart = "";
         public bool Adult;
@@ -98,6 +99,7 @@ public static class Dialogue
                         StoryLint.Line(errors, $"{id}: node \"{x.Id}\" option", y.Text);
                         y.Adult = o.TryGetProperty("adult", out var ad) && ad.ValueKind == JsonValueKind.True;
                         y.Heart = Str(o, "heart");
+                        if (o.TryGetProperty("major_choice", out var mj) && mj.ValueKind == JsonValueKind.Number) y.Major = mj.GetInt32();
                         if (y.Heart is not ("" or "good" or "evil")) errors.Add($"{id}: node \"{x.Id}\" has heart \"{y.Heart}\"; use \"good\", \"evil\" or leave it out");
                         foreach (var (key, list) in new[] { ("need", y.Need), ("set", y.Set) })
                             if (o.TryGetProperty(key, out var arr) && arr.ValueKind == JsonValueKind.Array)
@@ -169,7 +171,12 @@ public static class Dialogue
                 foreach (var f in o.Set) StoryFlags.Set(f);
                 foreach (var kv in o.Standing) Standing.Add(Fill(kv.Key), kv.Value);
                 if (o.PromiseId.Length > 0) Records.Promise(o.PromiseId, o.PromiseText);
-                if (o.Heart.Length > 0) Story.Heart.Note(o.Heart == "good");
+                // A major choice is recorded on the Heart table (its road feeds the virtue pair); other tagged options count once.
+                string majorId = o.Major > 0 ? $"major.{o.Major:00}" : "";
+                string road = o.Heart.Length > 0 ? o.Heart : "neither";
+                bool tabled = majorId.Length > 0 && Remiris.Systems.HeartBands.Get(majorId)?.Options.ContainsKey(road) == true
+                    && Remiris.Systems.HeartBands.Pick(majorId, road);
+                if (!tabled && o.Heart.Length > 0) Story.Heart.Note(o.Heart == "good");
                 to = o.Goto;
             }
             Steps++;

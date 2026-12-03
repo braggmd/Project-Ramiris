@@ -7,7 +7,13 @@
     {
       "id": "l",
       "who": "Saiya",
-      "line": "For a blink there were two of you. The other one was taller and made of light. I'd have charged her double."
+      "line": "For a blink there were two of you. The other one was taller and made of light.",
+      "next": "l_s2"
+    },
+    {
+      "id": "l_s2",
+      "who": "Saiya",
+      "line": "I'd have charged her double."
     }
   ]
 }

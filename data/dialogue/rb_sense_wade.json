@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] An NPC senses something off about the player, without remembering. The Citadel stair, on a New Game+ run.
+  "id": "rb_sense_wade",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "The armoured man stops with his hand on your wound, one breath too long.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "He looks at your face the way you'd look at a name you've forgotten. Then he goes."
+    }
+  ]
+}

@@ -7,13 +7,25 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "Every place you ever fell is marked across the floor in light. In the dark between them, things want to fight you. Fighting resets the wait.",
+      "line": "Every place you ever fell is marked across the floor in light.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Narration",
+      "line": "In the dark between them, things want to fight you. Fighting resets the wait.",
       "next": "b"
     },
     {
       "id": "b",
       "who": "Narration",
-      "line": "The King's Shadow, from the dark: You could end every one of them. Wouldn't that be quicker?",
+      "line": "The King's Shadow, from the dark: You could end every one of them.",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Narration",
+      "line": "Wouldn't that be quicker?",
       "options": [
         {
           "text": "Wait in the light until it's over.",
@@ -36,12 +48,24 @@
     {
       "id": "v",
       "who": "Narration",
-      "line": "It takes as long as it takes. When the hall finally answers, it's quieter than you thought it would be."
+      "line": "It takes as long as it takes.",
+      "next": "v_s2"
+    },
+    {
+      "id": "v_s2",
+      "who": "Narration",
+      "line": "When the hall finally answers, it's quieter than you thought it would be."
     },
     {
       "id": "s",
       "who": "Narration",
-      "line": "You win every fight. The hall stays exactly as unanswered as before, and now it knows your temper."
+      "line": "You win every fight.",
+      "next": "s_s2"
+    },
+    {
+      "id": "s_s2",
+      "who": "Narration",
+      "line": "The hall stays exactly as unanswered as before, and now it knows your temper."
     }
   ]
 }

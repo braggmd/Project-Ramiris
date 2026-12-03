@@ -27,8 +27,14 @@
     },
     {
       "id": "r1",
+      "who": "Narration",
+      "line": "He shrugs.",
+      "next": "r1_n2"
+    },
+    {
+      "id": "r1_n2",
       "who": "Stall-keeper",
-      "line": "He shrugs. A man in the Terraces sells them by the crate."
+      "line": "A man in the Terraces sells them by the crate."
     },
     {
       "id": "r2",

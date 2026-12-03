@@ -6,14 +6,26 @@
   "nodes": [
     {
       "id": "set",
-      "who": "Lirael Mossvein",
-      "line": "She's pressed a seed into the ground by the fire and is waiting for it, which can take years.",
+      "who": "Narration",
+      "line": "She's pressed a seed into the ground by the fire and is waiting for it,",
+      "next": "set_s2"
+    },
+    {
+      "id": "set_s2",
+      "who": "Narration",
+      "line": "which can take years.",
       "next": "ask"
     },
     {
       "id": "ask",
       "who": "Lirael Mossvein",
-      "line": "The grove I told you about. I meant it. I'd like to plant it with you, and stay to watch it.",
+      "line": "The grove I told you about. I meant it.",
+      "next": "ask_s2"
+    },
+    {
+      "id": "ask_s2",
+      "who": "Lirael Mossvein",
+      "line": "I'd like to plant it with you, and stay to watch it.",
       "next": "pick"
     },
     {

@@ -97,6 +97,10 @@ public static class DevTools
         errors.AddRange(Remiris.Systems.SystemsData.Validate());
         QuestLog.Load(errors);
         EndingPlaces.Load(errors);
+        errors.AddRange(QuestText.Load());
+        errors.AddRange(StoryFeeds.Load());
+        var sliceRoute = QuestData.LoadRoute("slice_v1", new List<string>());
+        if (sliceRoute != null) foreach (var q in sliceRoute.Quests) if (QuestText.For(q) == null) errors.Add($"journal text: slice quest {q} has no entry in data/text/journal*.json");
         var questIds = new HashSet<string>(QuestLog.All.Keys); var talkIds = new HashSet<string>(Dialogue.Ids());
         foreach (var route in QuestData.Ids(QuestData.RouteFolder)) QuestData.LoadRoute(route, errors, questIds, talkIds);
         errors.AddRange(StoryDraft.LoadOverrides());

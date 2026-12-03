@@ -7,7 +7,13 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "Everything leans toward you, the dust first and then the edges of the shadows. For a moment you're the lowest point in the world, and the world rolls in."
+      "line": "Everything leans toward you, the dust first and then the edges of the shadows.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Narration",
+      "line": "For a moment you're the lowest point in the world, and the world rolls in."
     }
   ]
 }

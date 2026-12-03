@@ -7,7 +7,19 @@
     {
       "id": "l1",
       "who": "Hesper",
-      "line": "Down there, down is a suggestion. Walk the way the walls pull you, and keep your ears open. Yours are very small, so open them wide.",
+      "line": "Down there, down is a suggestion.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Hesper",
+      "line": "Walk the way the walls pull you, and keep your ears open.",
+      "next": "l1_s3"
+    },
+    {
+      "id": "l1_s3",
+      "who": "Hesper",
+      "line": "Yours are very small, so open them wide.",
       "next": "l2"
     },
     {

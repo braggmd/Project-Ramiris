@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] First pickup of The First King's spare pin (a New Game+ item). A narration card, plays once.
+  "id": "rb_item_first_kings_spare_pin",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "A plain brass pin from a cloak, left beside page seven.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "Whoever left it had long ago made peace with needing a spare."
+    }
+  ]
+}

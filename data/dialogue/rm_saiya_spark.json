@@ -6,14 +6,26 @@
   "nodes": [
     {
       "id": "n0",
-      "who": "Saiya",
-      "line": "It's late. She's doing her books by lamplight and getting the sums wrong on purpose so you'll correct them.",
+      "who": "Narration",
+      "line": "It's late. She's doing her books by lamplight",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "and getting the sums wrong on purpose so you'll correct them.",
       "next": "n1"
     },
     {
       "id": "n1",
+      "who": "Narration",
+      "line": "She lets you. She doesn't look up.",
+      "next": "n1_p2"
+    },
+    {
+      "id": "n1_p2",
       "who": "Saiya",
-      "line": "She lets you. She doesn't look up. You'd make a terrible merchant. You're honest about the wrong things.",
+      "line": "You'd make a terrible merchant. You're honest about the wrong things.",
       "options": [
         {
           "text": "Stay a while.",
@@ -30,13 +42,19 @@
     },
     {
       "id": "stay",
-      "who": "Saiya",
+      "who": "Narration",
       "line": "The fire burns down. Neither of you moves to fix it."
     },
     {
       "id": "bye",
       "who": "Saiya",
-      "line": "Goodnight. Neither of you says it like it's the end of anything."
+      "line": "Goodnight.",
+      "next": "bye_p2"
+    },
+    {
+      "id": "bye_p2",
+      "who": "Narration",
+      "line": "Neither of you says it like it's the end of anything."
     }
   ]
 }

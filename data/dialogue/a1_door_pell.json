@@ -35,17 +35,17 @@
     {
       "id": "taste",
       "who": "Esen Pell",
-      "line": "A day, then. You'll see what it costs. What it gets you is a desk and a ledger clasp."
+      "line": "A day. It costs your afternoons. It buys a desk and a ledger clasp."
     },
     {
       "id": "commit",
       "who": "Esen Pell",
-      "line": "Then you're ours. Boots by the door."
+      "line": "Then you're on the books. Shoes by the door, paired. I will check."
     },
     {
       "id": "walk",
       "who": "Esen Pell",
-      "line": "Shelter's open till curfew. Don't be the last in line."
+      "line": "The shelter keeps a list. Be early, and be on it."
     }
   ]
 }

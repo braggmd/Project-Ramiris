@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] New Game+ run 2: the line after ng_wake, about what the wake feels like.
+  "id": "rb_run_2",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "The second time, you know where the stall owner keeps the good sweets.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "You know which stairs will hold. It doesn't help as much as you hoped."
+    }
+  ]
+}

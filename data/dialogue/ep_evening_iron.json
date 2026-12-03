@@ -13,7 +13,13 @@
     {
       "id": "moon",
       "who": "The Old Castle",
-      "line": "Through the high window, the second moon is black, a hole in the stars. Nobody in the city says it out loud."
+      "line": "Through the high window, the second moon is black, a hole in the stars.",
+      "next": "moon_s2"
+    },
+    {
+      "id": "moon_s2",
+      "who": "The Old Castle",
+      "line": "Nobody in the city says it out loud."
     }
   ]
 }

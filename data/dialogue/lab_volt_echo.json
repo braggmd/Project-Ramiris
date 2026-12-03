@@ -13,7 +13,13 @@
     {
       "id": "l2",
       "who": "Echo",
-      "line": "At the last switch he tests it a third time. It fails. He walks away and leaves it broken.",
+      "line": "At the last switch he tests it a third time. It fails.",
+      "next": "l2_s2"
+    },
+    {
+      "id": "l2_s2",
+      "who": "Echo",
+      "line": "He walks away and leaves it broken.",
       "next": "l3"
     },
     {

@@ -13,7 +13,13 @@
     {
       "id": "n1",
       "who": "Kaelin Windreed",
-      "line": "There's a Shard. Her last day. I've carried it eleven years. I need someone there who isn't me."
+      "line": "There's a Shard. Her last day. I've carried it eleven years.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Kaelin Windreed",
+      "line": "I need someone there who isn't me."
     }
   ]
 }

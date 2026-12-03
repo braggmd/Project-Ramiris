@@ -7,13 +7,25 @@
     {
       "id": "start",
       "who": "Saiya",
-      "line": "I priced everything I owned tonight. It came to a cart and two old powers I don't have anymore.",
+      "line": "I priced everything I owned tonight.",
+      "next": "start_s2"
+    },
+    {
+      "id": "start_s2",
+      "who": "Saiya",
+      "line": "It came to a cart and two old powers I don't have anymore.",
       "next": "ask"
     },
     {
       "id": "ask",
       "who": "Saiya",
-      "line": "If you get to the top of whatever's up there, and I can climb it for you, will you let me?",
+      "line": "If you get to the top of whatever's up there,",
+      "next": "ask_s2"
+    },
+    {
+      "id": "ask_s2",
+      "who": "Saiya",
+      "line": "and I can climb it for you, will you let me?",
       "options": [
         {
           "text": "If it comes to that, it's yours.",

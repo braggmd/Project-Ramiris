@@ -6,8 +6,14 @@
   "nodes": [
     {
       "id": "set",
-      "who": "Saiya",
-      "line": "The fire's down to coals. She's turning the pin and not looking at you, which means she's going to say something true.",
+      "who": "Narration",
+      "line": "The fire's down to coals. She's turning the pin and not looking at you,",
+      "next": "set_s2"
+    },
+    {
+      "id": "set_s2",
+      "who": "Narration",
+      "line": "which means she's going to say something true.",
       "next": "ask"
     },
     {

@@ -7,7 +7,13 @@
     {
       "id": "offer",
       "who": "Elder Irena Havel",
-      "line": "You did the work. That's a door, out on the cold side. The warm wall is for people we're sure of.",
+      "line": "You did the work. That's a door, out on the cold side.",
+      "next": "offer_s2"
+    },
+    {
+      "id": "offer_s2",
+      "who": "Elder Irena Havel",
+      "line": "The warm wall is for people we're sure of.",
       "options": [
         {
           "text": "A door is enough.",

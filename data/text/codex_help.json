@@ -1,0 +1,313 @@
+{
+  // [DRAFT - Claude] Codex pages: powers, wards, Heart-neutral guidance, companions, homes, economy.
+
+ "draft": true,
+ "status": "OPTION, DRAFT placeholder texts",
+ "about": "Codex pages for powers, wards, the Compass, companions, homes and the economy. Same format as lore_texts.json. 'found' says when the page unlocks.",
+ "texts": [
+  {
+   "id": "cx_pw_pyre",
+   "kind": "codex",
+   "title": "Pyre",
+   "found": "Learned in the Lamp Cellars",
+   "teaches": "What fire is for",
+   "text": "Pressure and damage over time. A burning foe loses nerve sooner, and a pack breaks. Heat opens things: a stuck hinge, a lock, a wall of ice. Fire spreads, and it does not ask permission."
+  },
+  {
+   "id": "cx_pw_hoarfrost",
+   "kind": "codex",
+   "title": "Hoarfrost",
+   "found": "Learned in the Ice Dungeon",
+   "teaches": "What frost is for",
+   "text": "Control. A chilled foe slows and a frozen one stops, and a heavy blow shatters it. Water becomes a bridge, a ramp or a ladder. It reaches further when it is paired with water."
+  },
+  {
+   "id": "cx_pw_volt",
+   "kind": "codex",
+   "title": "Volt",
+   "found": "Learned in Stormheart",
+   "teaches": "What lightning is for",
+   "text": "Chaining and stun. A charged foe passes the charge on. Dead machines wake, and shock gates open. Standing in water is a poor idea, and so is standing near someone who is."
+  },
+  {
+   "id": "cx_pw_aqua",
+   "kind": "codex",
+   "title": "Aqua",
+   "found": "Learned in the Azure Shallows",
+   "teaches": "What water is for",
+   "text": "Support and healing. Water heals, and it carries other powers. It fills cisterns, puts out fires and makes mud. A wet foe takes lightning harder and cold harder still."
+  },
+  {
+   "id": "cx_pw_thrum",
+   "kind": "codex",
+   "title": "Thrum",
+   "found": "Learned in Ironroot Cathedral",
+   "teaches": "What sound is for",
+   "text": "Area push and sound. A rattled foe drops its guard. A chord cracks a wall, rings a bell and finds hollow ground behind a door. It is the loudest power, and it can be made quiet."
+  },
+  {
+   "id": "cx_pw_draw",
+   "kind": "codex",
+   "title": "Draw",
+   "found": "Learned in the Deep Warren",
+   "teaches": "What weight is for",
+   "text": "Precise control of one thing. A weighted foe falls where you aim it. A hook pulls you to a ledge. It is a quiet power, and it rewards patience."
+  },
+  {
+   "id": "cx_pw_dawnlight",
+   "kind": "codex",
+   "title": "Dawnlight",
+   "found": "Learned in the First King's tomb",
+   "teaches": "What light is for",
+   "text": "Movement and reveal. Light finds what hides: a path, a trap, a person. In time it lets you glide. It is the last of the seven to be found."
+  },
+  {
+   "id": "cx_powers_rare",
+   "kind": "codex",
+   "title": "Powers are rare",
+   "found": "Act 1, when you first see someone use a tool instead",
+   "teaches": "Why most people have none",
+   "text": "Most people in Lucendra live and work without a power. They have tools, weapons and long habit. A power is something a labyrinth gives, and a labyrinth gives one."
+  },
+  {
+   "id": "cx_affinity",
+   "kind": "codex",
+   "title": "Affinity",
+   "found": "Act 1, the first time a power answers you faster",
+   "teaches": "Powers grow from use",
+   "text": "A power grows the more you use it. There is no menu where you pick an upgrade. You become good at the thing you keep doing, and the others lag."
+  },
+  {
+   "id": "cx_embodiment",
+   "kind": "codex",
+   "title": "Embodiment",
+   "found": "Act 1, the first Embodiment in the Lamp Cellars",
+   "teaches": "The power poured into the body",
+   "text": "Embodiment is a power let loose across the whole body. It looks like the power's own light, and it lasts as long as you can pay for it. It grows with use, and the cost grows with it."
+  },
+  {
+   "id": "cx_marks",
+   "kind": "codex",
+   "title": "Marks",
+   "found": "Act 1, the first foe you mark",
+   "teaches": "Marks and reactions",
+   "text": "A power leaves a mark on a foe: burning, chilled, charged, wet, rattled, weighted or dazzled. Marks react. A wet foe takes lightning harder. A burning foe near oil is a bigger problem for everyone."
+  },
+  {
+   "id": "cx_forks",
+   "kind": "codex",
+   "title": "Forks",
+   "found": "The third step of any power",
+   "teaches": "Two ways to use one power",
+   "text": "From the third step a power can take a fork. Each fork changes what the power is for. They are not stronger or weaker. They are different."
+  },
+  {
+   "id": "cx_field_grammar",
+   "kind": "codex",
+   "title": "Field Grammar",
+   "found": "Act 3, the first fragment",
+   "teaches": "Total power",
+   "text": "Field Grammar is the record of everything you have learned about how the powers answer each other. It comes in ten pieces. A full set is worth more than any single power."
+  },
+  {
+   "id": "cx_wards",
+   "kind": "codex",
+   "title": "Wards",
+   "found": "Act 1, the first Cult adept you cannot hurt",
+   "teaches": "Why a power fails",
+   "text": "A ward is a shell of one power around a Cult adept or priest. A warded foe takes far less damage. Two powers answer each ward. Your blade wears any ward down, and a finisher breaks it."
+  },
+  {
+   "id": "cx_ward_answers",
+   "kind": "codex",
+   "title": "What answers a ward",
+   "found": "Act 2, when you break your first ward",
+   "teaches": "The answers",
+   "text": "Pyre is answered by Aqua and Hoarfrost. Hoarfrost by Pyre and Thrum. Volt by Aqua and Draw. Aqua by Hoarfrost and Volt. Thrum by Draw and Dawnlight. Draw by Thrum and Volt. Dawnlight by Draw and Pyre."
+  },
+  {
+   "id": "cx_ward_tiers",
+   "kind": "codex",
+   "title": "Three kinds of foe",
+   "found": "Act 2, the first priest",
+   "teaches": "Wards that change",
+   "text": "Street foes carry no ward. Cult adepts carry one ward that never changes. Priests and the beasts of labyrinths wear a ward that returns, changed, each time it breaks. It always leaves an answer you hold."
+  },
+  {
+   "id": "cx_compass",
+   "kind": "codex",
+   "title": "The Compass",
+   "found": "Act 1, after your first choice that others see",
+   "teaches": "How you are read",
+   "text": "The Compass is a reading of how the city has seen you. It is made from what people saw and heard, so it is only as good as their eyes. It is not a score and it is not a verdict. It can change."
+  },
+  {
+   "id": "cx_two_roads",
+   "kind": "codex",
+   "title": "Two roads",
+   "found": "Act 1, after your first hard choice",
+   "teaches": "Mercy and ruthlessness",
+   "text": "Mercy and ruthlessness are both real roads. Each opens some doors and closes others. People walk both. Nobody who has walked far on either would tell you the other is wrong to start on."
+  },
+  {
+   "id": "cx_standing",
+   "kind": "codex",
+   "title": "Standing",
+   "found": "Act 1, when a faction first notices you",
+   "teaches": "How groups treat you",
+   "text": "Each group keeps its own account of you: Hostile, Wary, Known, Trusted, Sworn. It changes what they sell, what they say and which doors open. It does not carry across to other groups."
+  },
+  {
+   "id": "cx_wanted",
+   "kind": "codex",
+   "title": "The Wanted levels",
+   "found": "Act 1, the first time a Guard looks twice",
+   "teaches": "Law and the street",
+   "text": "The law watches in five levels, from Noticed to Bounty. A crime nobody sees is not a crime. A witness is not always the Guard. Fines can be paid, and a night in the cells can be served."
+  },
+  {
+   "id": "cx_party",
+   "kind": "codex",
+   "title": "Companions",
+   "found": "Act 2, the first companion who joins",
+   "teaches": "The party",
+   "text": "One companion walks with you at a time. A second place opens in Act 4. A companion joins after you have heard them out and passed their test. They leave if they are asked to stay and are not."
+  },
+  {
+   "id": "cx_trust",
+   "kind": "codex",
+   "title": "Trust",
+   "found": "Act 2, the first trust that moves",
+   "teaches": "Wary to Sworn",
+   "text": "A companion's trust runs from Wary through Steady and Close to Sworn. What they see you do moves it. What they did not see counts for half. A gift on a good day helps, and a crime in front of them hurts."
+  },
+  {
+   "id": "cx_oath",
+   "kind": "codex",
+   "title": "The oath",
+   "found": "Act 3, the first companion's oath",
+   "teaches": "What an oath means",
+   "text": "When trust is high enough a companion can swear to follow you beyond the end. After the oath, if they fall, their soul can be claimed back. That is a promise, and it is also a debt."
+  },
+  {
+   "id": "cx_comp_saiya",
+   "kind": "codex",
+   "title": "Saiya",
+   "found": "Act 1, her cart near the Ring",
+   "teaches": "A merchant with her own counsel",
+   "text": "A wandering merchant who sells to anyone and trusts almost no one. Everything on her cart is overpriced, and she will not say where she is from. She is steadier than she looks."
+  },
+  {
+   "id": "cx_comp_rhen",
+   "kind": "codex",
+   "title": "Rhen Windmane",
+   "found": "Act 2, the edge storm's skirt",
+   "teaches": "A rider of the Endless Reach",
+   "text": "A Windborne rider of the Reach and the last of a long line. He pulls travellers out of the storm and calls it the White Wall. He wants the city to see that the Clans are not a footnote."
+  },
+  {
+   "id": "cx_comp_kaelin",
+   "kind": "codex",
+   "title": "Kaelin Windreed",
+   "found": "Act 3, the Whispering Groves",
+   "teaches": "A listener to memory",
+   "text": "A Grove Warden who can hear what the Whisper Shards remember, all of it, when others hear scraps. She wants the whole truth of the First King, and she fears it is a lie."
+  },
+  {
+   "id": "cx_comp_lirael",
+   "kind": "codex",
+   "title": "Lirael Mossvein",
+   "found": "Act 3, Ironroot Cathedral",
+   "teaches": "A keeper of the forest",
+   "text": "A Verdant Kin keeper whose people tend the moving trees. She keeps things alive and has little patience for waste. The Veil is hurt, and she means to see it mended."
+  },
+  {
+   "id": "cx_shelter",
+   "kind": "codex",
+   "title": "The shelter",
+   "found": "Act 1, lockdown day one",
+   "teaches": "A home that cannot be lost",
+   "text": "The shelter in Warrenrow opens its door on the first night of the lockdown. It cannot be bought and it cannot be lost. It grows with the people in it, and the people who live there remember who opened the door."
+  },
+  {
+   "id": "cx_homes",
+   "kind": "codex",
+   "title": "Homes of your own",
+   "found": "Act 2, the first home you are offered",
+   "teaches": "Where you can stay",
+   "text": "Most decent-sized settlements have a home. Some can be bought, some are rented by the week, and some are given. The price is often trust. A home keeps your things and lets other people stay."
+  },
+  {
+   "id": "cx_residents",
+   "kind": "codex",
+   "title": "Residents",
+   "found": "Act 2, the first person who moves in",
+   "teaches": "Who lives with you",
+   "text": "People who live with you have work, moods and needs of their own. They bring in a little and cost a little. They also remember who gave them a roof."
+  },
+  {
+   "id": "cx_mark",
+   "kind": "codex",
+   "title": "The mark",
+   "found": "Act 1, your first wage",
+   "teaches": "The coin of the city",
+   "text": "The mark is the coin of Lucendra and the cities around it. Outlying groups may want goods or work instead, and a fair bundle of both is worth about sixty marks."
+  },
+  {
+   "id": "cx_work",
+   "kind": "codex",
+   "title": "Work orders",
+   "found": "Act 1, the first job board",
+   "teaches": "How money comes in",
+   "text": "Each district posts a few jobs a day, small, medium and large. The pay rises with the act, and it resets every morning. Using a power on the job earns a little more."
+  },
+  {
+   "id": "cx_supply",
+   "kind": "codex",
+   "title": "Supply",
+   "found": "Act 2, the first price that jumps",
+   "teaches": "Why prices move",
+   "text": "Goods move from glut to normal, short, scarce and cut off. A cut-off road makes goods dear and rare ones vanish. Standing with a faction makes them a little cheaper."
+  },
+  {
+   "id": "cx_barter",
+   "kind": "codex",
+   "title": "Barter",
+   "found": "Act 3, the Warrenkin",
+   "teaches": "When marks are not wanted",
+   "text": "Some groups have no use for marks. A fair bundle is worth about sixty. A crystal, charged, is worth about twenty-five. Ask what they need before you ask what they will take."
+  },
+  {
+   "id": "cx_debt",
+   "kind": "codex",
+   "title": "Debt",
+   "found": "Act 2, the first lender",
+   "teaches": "What borrowing costs",
+   "text": "A lender fronts you marks, up to a limit that grows each act. The interest is weekly and it adds up. A lender who never asks for it back has a reason."
+  },
+  {
+   "id": "cx_blackmarket",
+   "kind": "codex",
+   "title": "The black market",
+   "found": "Act 2, the trophy fence",
+   "teaches": "What sells quietly",
+   "text": "Horns, hides and bone sell best to people who ask nothing. A fence pays about a fifth of what a thing is worth. A black market pays a good deal more for trophies. The Guard knows all this."
+  },
+  {
+   "id": "cx_crystal",
+   "kind": "codex",
+   "title": "Crystal and the shrines",
+   "found": "Act 1, the first crystal shrine",
+   "teaches": "How the city rests",
+   "text": "Crystal holds a charge and gives it back. A crystal shrine heals and restores, and clears a little of what the day left on you. A recharge is cheap. Shrines are quiet places, and the city likes them that way."
+  },
+  {
+   "id": "cx_gambling",
+   "kind": "codex",
+   "title": "Cards and dice",
+   "found": "Act 2, a tavern",
+   "teaches": "Play for marks",
+   "text": "Sevens and Bones are played for marks, with a cap on every table. Winning pays marks and nothing else. There is no way to buy a win, and no real money anywhere in the game."
+  }
+ ]
+}

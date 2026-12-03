@@ -1,0 +1,30 @@
+{
+  // [DRAFT - Claude] HUD and menu strings Act 2 needs beyond ui.json and prompts.json.
+
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "draft": true,
+ "about": "HUD and menu strings Act 2 needs beyond ui.json and prompts.json.",
+ "source": "Claude/scripts/act2_text.py (story thread)",
+ "interact": {
+  "ride": "Ride",
+  "dismount": "Dismount",
+  "tend": "Tend",
+  "listen": "Listen",
+  "sit_down": "Sit down",
+  "draw": "Draw a weapon",
+  "tie": "Tie",
+  "leave_flowers": "Leave flowers"
+ },
+ "menus": {
+  "statue_found": "A white stone figure stands here.",
+  "road_unsafe": "Out here, nobody wakes up.",
+  "daylight_travel": "Travel in daylight.",
+  "rhen_joined": "Rhen rides with you.",
+  "well_open": "The Well is open to you.",
+  "well_closed": "The Well is closed.",
+  "lab_enter": "A door under the digs.",
+  "chamber_pairs": "It answers in pairs.",
+  "gate_holds": "The gate holds."
+ }
+}

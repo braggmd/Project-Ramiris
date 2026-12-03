@@ -7,7 +7,13 @@
     {
       "id": "a",
       "who": "Elder",
-      "line": "My grandmother told me about people like you. She didn't say whether it was a good story."
+      "line": "My grandmother told me about people like you.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Elder",
+      "line": "She didn't say whether it was a good story."
     }
   ]
 }

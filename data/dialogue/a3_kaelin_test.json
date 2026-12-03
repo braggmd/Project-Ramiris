@@ -7,7 +7,13 @@
     {
       "id": "ask",
       "who": "Kaelin Windreed",
-      "line": "If it's a lie, I'd rather know the whole lie. It'll spread through the grove if it plays long.",
+      "line": "If it's a lie, I'd rather know the whole lie.",
+      "next": "ask_s2"
+    },
+    {
+      "id": "ask_s2",
+      "who": "Kaelin Windreed",
+      "line": "It'll spread through the grove if it plays long.",
       "options": [
         {
           "text": "Let it play through.",
@@ -43,17 +49,41 @@
     {
       "id": "whole",
       "who": "Kaelin Windreed",
-      "line": "The memory plays to its end. She cries, and doesn't say why."
+      "line": "The memory plays to its end.",
+      "next": "whole_n2"
+    },
+    {
+      "id": "whole_n2",
+      "who": "Narration",
+      "line": "She cries, and doesn't say why."
     },
     {
       "id": "cut",
       "who": "Kaelin Windreed",
-      "line": "The chiming stops. She nods. Quicker is sometimes kinder. Sometimes."
+      "line": "The chiming stops.",
+      "next": "cut_n2"
+    },
+    {
+      "id": "cut_n2",
+      "who": "Narration",
+      "line": "She nods.",
+      "next": "cut_n3"
+    },
+    {
+      "id": "cut_n3",
+      "who": "Kaelin Windreed",
+      "line": "Quicker is sometimes kinder. Sometimes."
     },
     {
       "id": "sold",
-      "who": "Kaelin Windreed",
-      "line": "She hears the coins before she sees them. She covers every shard on her wrist and doesn't look at you again that day."
+      "who": "Narration",
+      "line": "She hears the coins before she sees them.",
+      "next": "sold_s2"
+    },
+    {
+      "id": "sold_s2",
+      "who": "Narration",
+      "line": "She covers every shard on her wrist and doesn't look at you again that day."
     }
   ]
 }

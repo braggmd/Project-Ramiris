@@ -7,7 +7,13 @@
     {
       "id": "start",
       "who": "Stable hand",
-      "line": "Clan beast came in at dawn. Saddle on, rider gone, blood on the girth. Nobody here speaks its tongue.",
+      "line": "Clan beast came in at dawn. Saddle on, rider gone, blood on the girth.",
+      "next": "start_s2"
+    },
+    {
+      "id": "start_s2",
+      "who": "Stable hand",
+      "line": "Nobody here speaks its tongue.",
       "options": [
         {
           "text": "I'll follow its trail back.",
@@ -47,7 +53,7 @@
     },
     {
       "id": "wait",
-      "who": "Stable hand",
+      "who": "Narration",
       "line": "He strokes the beast's neck and says nothing."
     }
   ]

@@ -1,0 +1,253 @@
+{
+  // [DRAFT - Claude] Codex hover text.
+
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "draft": true,
+ "about": "Codex hover text. list_tips: one line shown when the pointer rests on a codex list row, keyed by codex id. terms: words that underline inside codex pages and the journal and show a short definition; each appears only once its unlock page has been found. Whisper Shard, First King scrap and Sentence pages share a group tip so a title never gives anything away.",
+ "source": "Claude/scripts/tooltips.py (story thread)",
+ "limits": {
+  "list_tip": 80,
+  "term_tip": 112
+ },
+ "list_tips": {
+  "cx_city": "What Lucendra is, and how old",
+  "cx_dome": "The sky the Kings built",
+  "cx_edge": "The storm at the edge of the world",
+  "cx_stone": "What happens to the dead outside the walls",
+  "cx_kings": "The line of Kings, and who is missing",
+  "cx_eras": "How the Scholars name the reigns",
+  "cx_cult": "The grey-robed faith the city fears",
+  "cx_ramiri": "What the power does, and does not do",
+  "cx_remiris": "The Scholars' word for the part that passes through",
+  "cx_rabbit": "A quiet people under Warrenrow",
+  "cx_thralls": "What the Cult's beasts really are",
+  "cx_labyrinths": "What the Kings walked, and why",
+  "ws_01": "A memory from a Whisper Shard",
+  "ws_02": "A memory from a Whisper Shard",
+  "ws_03": "A memory from a Whisper Shard",
+  "ws_04": "A memory from a Whisper Shard",
+  "ws_05": "A memory from a Whisper Shard",
+  "ws_06": "A memory from a Whisper Shard",
+  "ws_07": "A memory from a Whisper Shard",
+  "ws_08": "A memory from a Whisper Shard",
+  "ws_09": "A memory from a Whisper Shard",
+  "ws_10": "A memory from a Whisper Shard",
+  "fk_01": "A scrap in the First King's hand",
+  "fk_02": "A scrap in the First King's hand",
+  "fk_03": "A scrap in the First King's hand",
+  "fk_04": "A scrap in the First King's hand",
+  "fk_05": "A scrap in the First King's hand",
+  "fk_06": "A scrap in the First King's hand",
+  "is_01": "A page from the Scholars' Sentence",
+  "is_02": "A page from the Scholars' Sentence",
+  "is_03": "A page from the Scholars' Sentence",
+  "is_04": "A page from the Scholars' Sentence",
+  "is_05": "A page from the Scholars' Sentence",
+  "is_06": "A page from the Scholars' Sentence",
+  "is_07": "A page from the Scholars' Sentence",
+  "is_08": "A page from the Scholars' Sentence",
+  "cx_pw_pyre": "What fire is for",
+  "cx_pw_hoarfrost": "What frost is for",
+  "cx_pw_volt": "What lightning is for",
+  "cx_pw_aqua": "What water is for",
+  "cx_pw_thrum": "What sound is for",
+  "cx_pw_draw": "What weight is for",
+  "cx_pw_dawnlight": "What light is for",
+  "cx_powers_rare": "Why most people have none",
+  "cx_affinity": "Powers grow from use",
+  "cx_embodiment": "The power poured into the body",
+  "cx_marks": "Marks and reactions",
+  "cx_forks": "Two ways to use one power",
+  "cx_field_grammar": "Total power",
+  "cx_wards": "Why a power fails",
+  "cx_ward_answers": "The answers",
+  "cx_ward_tiers": "Wards that change",
+  "cx_compass": "How you are read",
+  "cx_two_roads": "Mercy and ruthlessness",
+  "cx_standing": "How groups treat you",
+  "cx_wanted": "Law and the street",
+  "cx_party": "The party",
+  "cx_trust": "Wary to Sworn",
+  "cx_oath": "What an oath means",
+  "cx_comp_saiya": "A merchant with her own counsel",
+  "cx_comp_rhen": "A rider of the Endless Reach",
+  "cx_comp_kaelin": "A listener to memory",
+  "cx_comp_lirael": "A keeper of the forest",
+  "cx_shelter": "A home that cannot be lost",
+  "cx_homes": "Where you can stay",
+  "cx_residents": "Who lives with you",
+  "cx_mark": "The coin of the city",
+  "cx_work": "How money comes in",
+  "cx_supply": "Why prices move",
+  "cx_barter": "When marks are not wanted",
+  "cx_debt": "What borrowing costs",
+  "cx_blackmarket": "What sells quietly",
+  "cx_crystal": "How the city rests",
+  "cx_gambling": "Play for marks"
+ },
+ "terms": [
+  {
+   "term": "Ward",
+   "aliases": [
+    "wards",
+    "warded"
+   ],
+   "tip": "A shell of one power around a foe. Far less damage until the right power breaks it.",
+   "unlock": "cx_wards"
+  },
+  {
+   "term": "Embodiment",
+   "aliases": [
+    "embodied"
+   ],
+   "tip": "A power let loose across the whole body. It drains energy for as long as it lasts.",
+   "unlock": "cx_embodiment"
+  },
+  {
+   "term": "Affinity",
+   "aliases": [],
+   "tip": "A power grows with use. The more you use it, the faster it answers.",
+   "unlock": "cx_affinity"
+  },
+  {
+   "term": "Fork",
+   "aliases": [
+    "forks"
+   ],
+   "tip": "From the third step a power splits into two uses. Neither is the better one.",
+   "unlock": "cx_forks"
+  },
+  {
+   "term": "Field Grammar",
+   "aliases": [],
+   "tip": "Everything you have learned about how the powers answer each other, in ten pieces.",
+   "unlock": "cx_field_grammar"
+  },
+  {
+   "term": "Compass",
+   "aliases": [],
+   "tip": "A reading of how the city has seen you. It can change.",
+   "unlock": "cx_compass"
+  },
+  {
+   "term": "Standing",
+   "aliases": [],
+   "tip": "How one group treats you: Hostile, Wary, Known, Trusted or Sworn.",
+   "unlock": "cx_standing"
+  },
+  {
+   "term": "Wanted",
+   "aliases": [
+    "warrant"
+   ],
+   "tip": "How hard the Guard is looking: five levels, from Noticed to Bounty.",
+   "unlock": "cx_wanted"
+  },
+  {
+   "term": "Trust",
+   "aliases": [],
+   "tip": "How much a companion relies on you. What they see moves it.",
+   "unlock": "cx_trust"
+  },
+  {
+   "term": "Oath",
+   "aliases": [
+    "sworn"
+   ],
+   "tip": "A companion's promise to follow you past the end. It binds you too.",
+   "unlock": "cx_oath"
+  },
+  {
+   "term": "crystal shrine",
+   "aliases": [
+    "crystal shrines"
+   ],
+   "tip": "Heals and restores, and sets a checkpoint once lit.",
+   "unlock": "cx_crystal"
+  },
+  {
+   "term": "mark",
+   "aliases": [
+    "marks"
+   ],
+   "tip": "The coin of Lucendra. Outlying groups may want goods or work instead.",
+   "unlock": "cx_mark"
+  },
+  {
+   "term": "work order",
+   "aliases": [
+    "work orders",
+    "work board"
+   ],
+   "tip": "A job from the board. A few new ones each morning, paid by the act.",
+   "unlock": "cx_work"
+  },
+  {
+   "term": "supply",
+   "aliases": [],
+   "tip": "Goods move from glut to scarce. A cut road makes them dear.",
+   "unlock": "cx_supply"
+  },
+  {
+   "term": "barter",
+   "aliases": [],
+   "tip": "Goods and work traded in place of marks. A fair bundle is worth about sixty.",
+   "unlock": "cx_barter"
+  },
+  {
+   "term": "fence",
+   "aliases": [
+    "fences"
+   ],
+   "tip": "A buyer who asks nothing and pays about a fifth.",
+   "unlock": "cx_blackmarket"
+  },
+  {
+   "term": "shelter",
+   "aliases": [],
+   "tip": "Warrenrow's shelter. It cannot be bought and it cannot be lost.",
+   "unlock": "cx_shelter"
+  },
+  {
+   "term": "Thrall",
+   "aliases": [
+    "Thralls"
+   ],
+   "tip": "A Cult beast that is not alive in any way a farmer would recognise.",
+   "unlock": "cx_thralls"
+  },
+  {
+   "term": "white stone",
+   "aliases": [],
+   "tip": "What the dead turn to outside the walls. It starts at the skin.",
+   "unlock": "cx_stone"
+  },
+  {
+   "term": "White Wall",
+   "aliases": [],
+   "tip": "The storm at the edge of the world. Riders' name for it.",
+   "unlock": "cx_edge"
+  },
+  {
+   "term": "labyrinth",
+   "aliases": [
+    "labyrinths"
+   ],
+   "tip": "A path the First King laid, and a King walked. Each teaches one power.",
+   "unlock": "cx_labyrinths"
+  },
+  {
+   "term": "Cult",
+   "aliases": [],
+   "tip": "The grey-robed faith, crushed in every reign and never ended.",
+   "unlock": "cx_cult"
+  },
+  {
+   "term": "Lumen pillar",
+   "aliases": [],
+   "tip": "The Inheritance pillar at the heart of the Ring. Its cyan rings brighten at dusk.",
+   "unlock": "cx_city"
+  }
+ ]
+}

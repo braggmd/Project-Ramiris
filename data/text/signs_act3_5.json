@@ -1,0 +1,650 @@
+{
+  // [DRAFT - Claude] Signs, notices, notes, plaques and labyrinth inscriptions for Acts 3 to 5 (the cells and vaults, the companions' places, the Ice Dungeon, the Deep Warren, the First King's tomb, the districts, the door, the final gate and the moon). Each text line is 44 characters or fewer.
+
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "draft": true,
+ "about": "Signs, notices, notes, plaques and labyrinth inscriptions for Acts 3 to 5 (the cells and vaults, the companions' places, the Ice Dungeon, the Deep Warren, the First King's tomb, the districts, the door, the final gate and the moon). Each text line is 44 characters or fewer.",
+ "source": "Claude/scripts/act3_5_text.py (story thread)",
+ "signs": [
+  {
+   "id": "sg_3_cells_open",
+   "scene": "sc_3_01",
+   "kind": "notice",
+   "where": "Every cell gate, new paint over old",
+   "read": "Read",
+   "text": [
+    "THE CELLS ARE OPEN",
+    "By order. Passage needs a key."
+   ]
+  },
+  {
+   "id": "sg_3_warren_door",
+   "scene": "sc_3_01",
+   "kind": "plaque",
+   "where": "The first vault door, Aurora Warren",
+   "read": "Read",
+   "text": [
+    "THE FIRST VAULT",
+    "It keeps the key to the rest."
+   ]
+  },
+  {
+   "id": "sg_3_vault_veil",
+   "scene": "sc_3_02",
+   "kind": "plaque",
+   "where": "The Whispering Veil vault",
+   "read": "Read",
+   "text": [
+    "WHISPERING VEIL VAULT",
+    "Mind the voices. They mean well."
+   ]
+  },
+  {
+   "id": "sg_3_vault_sunscar",
+   "scene": "sc_3_02",
+   "kind": "plaque",
+   "where": "The Sunscar Depths vault",
+   "read": "Read",
+   "text": [
+    "SUNSCAR DEPTHS VAULT",
+    "Water is rationed. So is time."
+   ]
+  },
+  {
+   "id": "sg_3_vault_mire",
+   "scene": "sc_3_02",
+   "kind": "plaque",
+   "where": "The Abyssal Mire vault",
+   "read": "Read",
+   "text": [
+    "ABYSSAL MIRE VAULT",
+    "Do not wade after dark."
+   ]
+  },
+  {
+   "id": "sg_3_grammar_page",
+   "scene": "sc_3_02",
+   "kind": "note",
+   "where": "A page of Field Grammar, torn from a vault shelf",
+   "read": "Read",
+   "text": [
+    "Everything answers in pairs.",
+    "Hot and cold. Push and pull. Give and take."
+   ]
+  },
+  {
+   "id": "sg_3_groves",
+   "scene": "sc_3_03",
+   "kind": "sign",
+   "where": "The Whispering Groves, on a leaning post",
+   "read": "Read",
+   "text": [
+    "WHISPERING GROVES",
+    "Shards are not for sale."
+   ]
+  },
+  {
+   "id": "sg_3_shard_cord",
+   "scene": "sc_3_03",
+   "kind": "note",
+   "where": "A shard-cord left on a low branch",
+   "read": "Look",
+   "text": [
+    "(six shards, one dark)"
+   ]
+  },
+  {
+   "id": "sg_3_heart",
+   "scene": "sc_3_04",
+   "kind": "sign",
+   "where": "The Verdant Heart, a green door in the roots",
+   "read": "Read",
+   "text": [
+    "THE VERDANT HEART",
+    "Grow slowly. Keep one thing alive."
+   ]
+  },
+  {
+   "id": "sg_3_monastery",
+   "scene": "sc_3_05",
+   "kind": "plaque",
+   "where": "Saiya's monastery gate",
+   "read": "Read",
+   "text": [
+    "THE MONASTERY OF THE PIN",
+    "Visitors by appointment."
+   ]
+  },
+  {
+   "id": "sg_3_monastery_2",
+   "scene": "sc_3_05",
+   "kind": "note",
+   "where": "Pinned to the gate, a second hand",
+   "read": "Read",
+   "text": [
+    "No visitors. Please wait for word."
+   ],
+   "need": "comp.saiya.stage>=2"
+  },
+  {
+   "id": "sg_3_monastery_3",
+   "scene": "sc_3_05",
+   "kind": "note",
+   "where": "Pinned over the second note",
+   "read": "Read",
+   "text": [
+    "Please go. We cannot keep the door."
+   ],
+   "need": "comp.saiya.stage>=3"
+  },
+  {
+   "id": "sg_3_monastery_4",
+   "scene": "sc_3_05",
+   "kind": "note",
+   "where": "Nothing is pinned. The gate stands open",
+   "read": "Look",
+   "text": [
+    "(the halls are cold; someone left fast)"
+   ],
+   "need": "comp.saiya.stage>=4"
+  },
+  {
+   "id": "sg_3_peaks",
+   "scene": "sc_3_06",
+   "kind": "sign",
+   "where": "The last post in the Frostshatter Peaks",
+   "read": "Read",
+   "text": [
+    "FROSTSHATTER PEAKS",
+    "Last post. Turn back, or go quietly."
+   ]
+  },
+  {
+   "id": "sg_3_warrenkin",
+   "scene": "sc_3_06",
+   "kind": "inscription",
+   "where": "Carved low at a Warrenkin door, in a neat small hand",
+   "read": "Look",
+   "text": [
+    "Come quietly. Leave quietly."
+   ]
+  },
+  {
+   "id": "sg_3_draw_gate",
+   "scene": "sc_3_07",
+   "kind": "inscription",
+   "where": "The burrow mouth of the Deep Warren",
+   "read": "Read",
+   "text": [
+    "Ask once. Then listen."
+   ]
+  },
+  {
+   "id": "sg_3_archive",
+   "scene": "sc_3_09",
+   "kind": "sign",
+   "where": "The Inkward archive's closed stacks",
+   "read": "Read",
+   "text": [
+    "CLOSED STACKS",
+    "Council licence only. Wash your hands."
+   ]
+  },
+  {
+   "id": "sg_3_scrap",
+   "scene": "sc_3_09",
+   "kind": "label",
+   "where": "A glass case in the reading room",
+   "read": "Look",
+   "text": [
+    "FIRST KING, PAGE SEVEN (FRAGMENT)",
+    "Do not turn it."
+   ]
+  },
+  {
+   "id": "sg_3_oath_cord",
+   "scene": "sc_3_10",
+   "kind": "note",
+   "where": "A cord, knotted three times, laid on your pack",
+   "read": "Look",
+   "text": [
+    "(an oath-knot: pulled once, it holds)"
+   ]
+  },
+  {
+   "id": "sg_3_old_castle",
+   "scene": "sc_3_12",
+   "kind": "sign",
+   "where": "The Old Castle gate",
+   "read": "Read",
+   "text": [
+    "THE OLD CASTLE",
+    "The King's house. Visitors by invitation."
+   ]
+  },
+  {
+   "id": "sg_3_katrina_desk",
+   "scene": "sc_3_12",
+   "kind": "note",
+   "where": "Katrina's desk, under a paperweight",
+   "read": "Look",
+   "text": [
+    "W. Come home when you can. K."
+   ]
+  },
+  {
+   "id": "sg_3_bell",
+   "scene": "sc_3_13",
+   "kind": "plaque",
+   "where": "The Citadel bell, on its iron frame",
+   "read": "Read",
+   "text": [
+    "THE CITADEL BELL",
+    "Ask the keeper before you touch the lever."
+   ]
+  },
+  {
+   "id": "sg_hoar_gate",
+   "scene": "sc_h_01",
+   "kind": "inscription",
+   "where": "The frozen doorway, a snowflake cut into the arch",
+   "read": "Read",
+   "text": [
+    "(a snowflake, six-armed)",
+    "Cross as you came."
+   ]
+  },
+  {
+   "id": "sg_hoar_r1",
+   "scene": "sc_h_01",
+   "kind": "inscription",
+   "where": "First Bridge, at the span's far end",
+   "read": "Read",
+   "text": [
+    "One at a time."
+   ]
+  },
+  {
+   "id": "sg_hoar_r2",
+   "scene": "sc_h_01",
+   "kind": "inscription",
+   "where": "The Melt, on a dripping lintel",
+   "read": "Read",
+   "text": [
+    "Thaw slowly."
+   ]
+  },
+  {
+   "id": "sg_hoar_r3",
+   "scene": "sc_h_01",
+   "kind": "inscription",
+   "where": "Fire and Ice, between the braziers",
+   "read": "Read",
+   "text": [
+    "Fire and ice keep their promises."
+   ]
+  },
+  {
+   "id": "sg_hoar_r4",
+   "scene": "sc_h_01",
+   "kind": "inscription",
+   "where": "The Fork, at the split",
+   "read": "Read",
+   "text": [
+    "Two ways. Choose once."
+   ]
+  },
+  {
+   "id": "sg_hoar_r5",
+   "scene": "sc_h_01",
+   "kind": "inscription",
+   "where": "The Hall of Statues, on the first plinth",
+   "read": "Read",
+   "text": [
+    "Look at them as you would be looked at."
+   ]
+  },
+  {
+   "id": "sg_hoar_r6",
+   "scene": "sc_h_01",
+   "kind": "inscription",
+   "where": "The Long Fall, at the lip",
+   "read": "Read",
+   "text": [
+    "Fall true."
+   ]
+  },
+  {
+   "id": "sg_hoar_plaque",
+   "scene": "sc_h_01",
+   "kind": "plaque",
+   "where": "At the bottom, after the Echo has passed",
+   "read": "Read",
+   "text": [
+    "He came back for no one."
+   ],
+   "need": "labyrinth.hoarfrost.echo"
+  },
+  {
+   "id": "sg_draw_r1",
+   "scene": "sc_3_07",
+   "kind": "inscription",
+   "where": "The Fall, on the shaft wall",
+   "read": "Read",
+   "text": [
+    "Down is where you begin."
+   ]
+  },
+  {
+   "id": "sg_draw_r2",
+   "scene": "sc_3_07",
+   "kind": "inscription",
+   "where": "The Crawl, at knee height",
+   "read": "Read",
+   "text": [
+    "Low is not lost."
+   ]
+  },
+  {
+   "id": "sg_draw_r3",
+   "scene": "sc_3_07",
+   "kind": "inscription",
+   "where": "Asking, over a pair of cupped stone hands",
+   "read": "Read",
+   "text": [
+    "Ask. Then wait."
+   ]
+  },
+  {
+   "id": "sg_draw_r4",
+   "scene": "sc_3_07",
+   "kind": "inscription",
+   "where": "The Bent Hall, on the curving wall",
+   "read": "Read",
+   "text": [
+    "Walls bend toward whoever bows."
+   ]
+  },
+  {
+   "id": "sg_draw_r5",
+   "scene": "sc_3_07",
+   "kind": "inscription",
+   "where": "The Dark, on the first step",
+   "read": "Read",
+   "text": [
+    "Light is a thing you lend."
+   ]
+  },
+  {
+   "id": "sg_draw_r6",
+   "scene": "sc_3_07",
+   "kind": "inscription",
+   "where": "The Weight, over the last door",
+   "read": "Read",
+   "text": [
+    "Carry nothing you did not earn."
+   ]
+  },
+  {
+   "id": "sg_dawn_gate",
+   "scene": "sc_5_01",
+   "kind": "plaque",
+   "where": "The temple floor, over the tomb stair",
+   "read": "Read",
+   "text": [
+    "THE FIRST KING'S TOMB",
+    "He sleeps lightly."
+   ]
+  },
+  {
+   "id": "sg_dawn_r1",
+   "scene": "sc_5_01",
+   "kind": "inscription",
+   "where": "The Long Light, down the length of the nave",
+   "read": "Read",
+   "text": [
+    "Walk toward it."
+   ]
+  },
+  {
+   "id": "sg_dawn_r2",
+   "scene": "sc_5_01",
+   "kind": "inscription",
+   "where": "The Waiting Room, on the bench",
+   "read": "Read",
+   "text": [
+    "Wait. Then wait."
+   ]
+  },
+  {
+   "id": "sg_dawn_r3",
+   "scene": "sc_5_01",
+   "kind": "inscription",
+   "where": "The Open Hand, on a stone palm",
+   "read": "Read",
+   "text": [
+    "Hold nothing."
+   ]
+  },
+  {
+   "id": "sg_dawn_r4",
+   "scene": "sc_5_01",
+   "kind": "inscription",
+   "where": "Making Light, over a cold hearth",
+   "read": "Read",
+   "text": [
+    "Make it slowly."
+   ]
+  },
+  {
+   "id": "sg_dawn_r5",
+   "scene": "sc_5_01",
+   "kind": "inscription",
+   "where": "Every Power, over seven doors",
+   "read": "Read",
+   "text": [
+    "All seven answer."
+   ]
+  },
+  {
+   "id": "sg_dawn_r6",
+   "scene": "sc_5_01",
+   "kind": "inscription",
+   "where": "The Last Step, on the last tread",
+   "read": "Read",
+   "text": [
+    "One more."
+   ]
+  },
+  {
+   "id": "sg_dawn_hall",
+   "scene": "sc_5_01",
+   "kind": "inscription",
+   "where": "The tomb hall, over the empty bier",
+   "read": "Read",
+   "text": [
+    "Here he waited."
+   ]
+  },
+  {
+   "id": "sg_4_counter",
+   "scene": "sc_4_01",
+   "kind": "note",
+   "where": "Scratched into every bell in the city",
+   "read": "Look",
+   "text": [
+    "(a number, and it is dropping)"
+   ]
+  },
+  {
+   "id": "sg_4_district_open",
+   "scene": "sc_4_02",
+   "kind": "notice",
+   "where": "A district gate, held",
+   "read": "Read",
+   "text": [
+    "OPEN. Water, bread and a lamp at the gate."
+   ],
+   "need": "district.state=open"
+  },
+  {
+   "id": "sg_4_district_shut",
+   "scene": "sc_4_02",
+   "kind": "notice",
+   "where": "A district gate, pushed to",
+   "read": "Read",
+   "text": [
+    "SHUT. Ask at the wall. Be quick."
+   ],
+   "need": "district.state=shut"
+  },
+  {
+   "id": "sg_4_district_lost",
+   "scene": "sc_4_02",
+   "kind": "notice",
+   "where": "A district gate, chained",
+   "read": "Read",
+   "text": [
+    "LOST. Do not go in. We are sorry."
+   ],
+   "need": "district.state=lost"
+  },
+  {
+   "id": "sg_4_hunt_board",
+   "scene": "sc_4_03",
+   "kind": "notice",
+   "where": "The Guard's board, six names, some crossed out",
+   "read": "Read",
+   "text": [
+    "THE SIX FACES",
+    "Report sightings to any post."
+   ]
+  },
+  {
+   "id": "sg_4_infection",
+   "scene": "sc_4_04",
+   "kind": "sign",
+   "where": "Chalked across an infected street",
+   "read": "Read",
+   "text": [
+    "KEEP OUT. DO NOT TOUCH.",
+    "(someone has drawn a small sheaf)"
+   ]
+  },
+  {
+   "id": "sg_4_edge_wall",
+   "scene": "sc_4_05",
+   "kind": "sign",
+   "where": "The city's outer wall, where the road ends",
+   "read": "Read",
+   "text": [
+    "CITY LIMIT",
+    "Past here, nobody answers."
+   ]
+  },
+  {
+   "id": "sg_4_plaza_door",
+   "scene": "sc_4_06",
+   "kind": "plaque",
+   "where": "Beside the plaza door",
+   "read": "Read",
+   "text": [
+    "THE PLAZA DOOR",
+    "Opened once a year, for the Equinox."
+   ]
+  },
+  {
+   "id": "sg_4_overtime",
+   "scene": "sc_4_07",
+   "kind": "sign",
+   "where": "The last milestone on the outskirts road",
+   "read": "Read",
+   "text": [
+    "OUTSKIRTS ROAD",
+    "No Guard past this stone."
+   ]
+  },
+  {
+   "id": "sg_4_trial_door",
+   "scene": "sc_4_09",
+   "kind": "inscription",
+   "where": "Each cleared labyrinth, on the gate",
+   "read": "Look",
+   "text": [
+    "The door is open again."
+   ]
+  },
+  {
+   "id": "sg_5_door",
+   "scene": "sc_5_02",
+   "kind": "plaque",
+   "where": "The door landing, high on the long ramp",
+   "read": "Look",
+   "text": [
+    "(no words: a door as tall as the sky)"
+   ]
+  },
+  {
+   "id": "sg_5_accounts",
+   "scene": "sc_5_03",
+   "kind": "note",
+   "where": "Left on the stair, in four hands",
+   "read": "Look",
+   "text": [
+    "For after. Whatever after is."
+   ]
+  },
+  {
+   "id": "sg_5_gate",
+   "scene": "sc_5_04",
+   "kind": "inscription",
+   "where": "The final gate, where an arch should have words",
+   "read": "Look",
+   "text": [
+    "(the arch is smooth: nobody carved it)"
+   ]
+  },
+  {
+   "id": "sg_5_cold_door",
+   "scene": "sc_5_04",
+   "kind": "chalk",
+   "where": "The cold door, first hall of the moon",
+   "read": "Look",
+   "text": [
+    "(a sheaf, drawn in chalk)",
+    "Wake."
+   ]
+  },
+  {
+   "id": "sg_5_scaffold",
+   "scene": "sc_5_04",
+   "kind": "note",
+   "where": "The Cult's scaffold, second hall, on a beam",
+   "read": "Look",
+   "text": [
+    "(a thousand names, one under another)"
+   ]
+  },
+  {
+   "id": "sg_5_ramp",
+   "scene": "sc_5_04",
+   "kind": "note",
+   "where": "The long ramp, along the left wall",
+   "read": "Look",
+   "text": [
+    "(handprints, going up)"
+   ]
+  },
+  {
+   "id": "sg_5_window",
+   "scene": "sc_5_05",
+   "kind": "note",
+   "where": "The last room, below the window",
+   "read": "Look",
+   "text": [
+    "(a stone bench, worn smooth by waiting)"
+   ]
+  }
+ ]
+}

@@ -13,7 +13,13 @@
     {
       "id": "n1",
       "who": "Warrenkin singer",
-      "line": "We sing it shut every night. Our voices are getting old. Will you learn the song, or carry us stone?",
+      "line": "We sing it shut every night. Our voices are getting old.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Warrenkin singer",
+      "line": "Will you learn the song, or carry us stone?",
       "options": [
         {
           "text": "Teach me the song.",

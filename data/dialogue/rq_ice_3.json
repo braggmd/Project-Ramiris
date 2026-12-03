@@ -13,13 +13,25 @@
     {
       "id": "n1",
       "who": "Old Brannoch",
-      "line": "Their fathers cut my ice for twenty winters and never paid the toll. I'll keep the sons till someone does.",
+      "line": "Their fathers cut my ice for twenty winters and never paid the toll.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Old Brannoch",
+      "line": "I'll keep the sons till someone does.",
       "next": "n2"
     },
     {
       "id": "n2",
       "who": "Old Brannoch",
-      "line": "And I'll keep them till that flock in the cliff is gone, toll or no toll. Those birds aren't natural."
+      "line": "And I'll keep them till that flock in the cliff is gone, toll or no toll.",
+      "next": "n2_s2"
+    },
+    {
+      "id": "n2_s2",
+      "who": "Old Brannoch",
+      "line": "Those birds aren't natural."
     }
   ]
 }

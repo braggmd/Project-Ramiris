@@ -1,0 +1,292 @@
+{
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "draft": true,
+ "about": "Options-menu flavour text. {harsh} and {easier} are filled from StealthTuning.Difficulties; labels for accessibility keys match scripts/text/ui.json system.accessibility keys, and a label here may replace the shorter one in ui.json. Spoiler-safe: visible from the title screen.",
+ "source": "Claude/scripts/options_text.py (story thread); rules in Claude/systems/Difficulty_and_accessibility_v1_OPTION.md",
+ "difficulty": {
+  "heading": "How hard should the city be?",
+  "note": "You can change this any time between fights. No ending or reward depends on it.",
+  "same_both": "On both settings: foes stand in the same places, places are as strong as they are, puzzles ask the same thing, prices stay and every ending is open.",
+  "switch_ok": "Changed. The city is the same.",
+  "switch_locked": "Finish the fight first.",
+  "switch_confirm": "Change difficulty now?",
+  "modes": {
+   "Harsh": {
+    "name": "Harsh",
+    "line": "Fewer hits, a tighter parry, louder footsteps. The city as it is.",
+    "description": "Foes hit at full strength and two can swing at once. The parry window is tight and your footsteps carry. Fights are quick to lose and clean to win.",
+    "for_you": "For players who want every mistake to cost something.",
+    "warning": "Some fights will take many tries. Hulks are deadly on both settings.",
+    "tips": [
+     "Two foes can swing together. Keep a wall at your back.",
+     "A tight parry rewards patience. Wait for the crouch.",
+     "A broken ward closes fast. Change tools before it does.",
+     "The dark is a weapon. Walk where the lamps are not."
+    ]
+   },
+   "Easier": {
+    "name": "Easier",
+    "line": "More hits, a wider parry, quieter feet. The same city, and the same story.",
+    "description": "Foes hit softer and one swings at a time. The parry window is wider and your footsteps are quieter. You get longer to change tools against a ward.",
+    "for_you": "For players who want the story and the world at a gentler pace.",
+    "warning": "Foes stand where they stand and places are as strong as ever. Hulks are deadly on both settings.",
+    "tips": [
+     "One foe swings at a time. Use the gap between swings.",
+     "A wider parry still wants a read. Meet the swing as it lands.",
+     "Wards give you longer to change tools. Use the time.",
+     "Quiet feet carry further in the dark. Try the long way round."
+    ]
+   }
+  },
+  "rows": {
+   "hits": {
+    "label": "Hits you can take",
+    "tip": "How much you can take before you fall in an escape."
+   },
+   "skill_zone": {
+    "label": "Skill-check zone",
+    "tip": "How wide the sweet spot is when a task asks for timing."
+   },
+   "noise_ring": {
+    "label": "Noise ring",
+    "tip": "How far your footsteps carry. A foe inside the ring turns to look."
+   },
+   "parry_window": {
+    "label": "Parry window",
+    "tip": "How long a well-timed block turns a hit into an opening.",
+    "harsh": "{harsh} seconds",
+    "easier": "{easier} seconds"
+   },
+   "damage_taken": {
+    "label": "Damage in fights",
+    "tip": "How hard foes hit you once you are grown.",
+    "harsh": "Full",
+    "easier": "About a third less"
+   },
+   "attack_tokens": {
+    "label": "Foes attacking at once",
+    "tip": "How many foes may swing at you together.",
+    "harsh": "{harsh}",
+    "easier": "{easier}"
+   },
+   "ward_reform": {
+    "label": "Ward re-form wait",
+    "tip": "How long a broken ward stays open before it closes again.",
+    "harsh": "{harsh} seconds",
+    "easier": "{easier} seconds"
+   },
+   "stagger_window": {
+    "label": "Stagger window",
+    "tip": "How long a staggered big foe stays open to your blade.",
+    "harsh": "{harsh} seconds",
+    "easier": "{easier} seconds"
+   },
+   "blade_wear": {
+    "label": "Blade wear on a ward",
+    "tip": "How fast steel dulls against a ward. Less wear means skill wins sooner.",
+    "harsh": "Normal",
+    "easier": "Half again as much"
+   },
+   "retry_hint": {
+    "label": "Hint after defeats",
+    "tip": "After a few defeats in a row the game offers a hint. The same on both settings."
+   },
+   "hulks": {
+    "label": "Hulks",
+    "tip": "Deadly on both settings, on purpose. Learn them or go round."
+   }
+  }
+ },
+ "accessibility": {
+  "rules": {
+   "heading": "Assists",
+   "line": "Assists are yours to turn on. All are off unless marked, and none of them solves a room.",
+   "access_line": "Accessibility settings never change what a puzzle asks."
+  },
+  "groups": [
+   {
+    "id": "seeing",
+    "name": "Seeing",
+    "blurb": "Shapes, colour, contrast and size.",
+    "options": [
+     {
+      "key": "element_shapes",
+      "label": "Element shapes",
+      "desc": "Every power and ward gets its own shape as well as its colour.",
+      "default": "on"
+     },
+     {
+      "key": "colourblind_presets_3",
+      "label": "Colour sets",
+      "desc": "Three colour sets for the common kinds of colour blindness.",
+      "default": "off"
+     },
+     {
+      "key": "high_contrast_tells",
+      "label": "High contrast tells",
+      "desc": "Outlines attacks and wards so they stand out from the scene.",
+      "default": "off"
+     },
+     {
+      "key": "text_size_3",
+      "label": "Text size",
+      "desc": "Small, medium or large text for subtitles, menus and signs.",
+      "default": "medium",
+      "warning": "Large text may wrap onto a second line in tight menus."
+     },
+     {
+      "key": "subtitle_background",
+      "label": "Subtitle background",
+      "desc": "A dark panel behind subtitles.",
+      "default": "off"
+     },
+     {
+      "key": "speaker_names",
+      "label": "Speaker names",
+      "desc": "Shows who is speaking beside each subtitle.",
+      "default": "on"
+     },
+     {
+      "key": "fov_slider",
+      "label": "Field of view",
+      "desc": "Changes how wide the view is. Try small steps if movement makes you uneasy.",
+      "default": "default"
+     },
+     {
+      "key": "reduce_flashes",
+      "label": "Reduce flashes",
+      "desc": "Swaps strobing for a slow fade and a steady glow. Damage and timing stay the same.",
+      "default": "off",
+      "warning": "With this on, nothing flashes more than three times a second."
+     }
+    ]
+   },
+   {
+    "id": "hearing",
+    "name": "Hearing",
+    "blurb": "Sound shown on screen.",
+    "options": [
+     {
+      "key": "offscreen_sound_marks",
+      "label": "Off-screen sound marks",
+      "desc": "A small mark at the screen edge shows where an off-screen attack or alarm came from.",
+      "default": "off"
+     },
+     {
+      "key": "bellwright_beat_ring",
+      "label": "Beat ring",
+      "desc": "In fights led by a rhythm, a ring shows the beat so you can play without sound.",
+      "default": "off"
+     },
+     {
+      "key": "statue_sound_tell",
+      "label": "Statue sound tell",
+      "desc": "Statues in puzzle rooms add a sound tell for players who cannot track them by sight.",
+      "default": "off"
+     }
+    ]
+   },
+   {
+    "id": "moving",
+    "name": "Moving and timing",
+    "blurb": "Help with reflexes and holding.",
+    "options": [
+     {
+      "key": "slow_on_perfect_parry",
+      "label": "Slow on perfect parry",
+      "desc": "A perfect parry slows time for a moment so you can answer.",
+      "default": "off"
+     },
+     {
+      "key": "aim_help",
+      "label": "Aim help",
+      "desc": "Nudges thrown and cast aim toward the foe you are facing.",
+      "default": "off"
+     },
+     {
+      "key": "auto_pickup",
+      "label": "Auto pickup",
+      "desc": "Picks up items as you walk over them.",
+      "default": "off",
+      "warning": "Anything that belongs to someone else is never picked up for you."
+     },
+     {
+      "key": "hold_or_toggle",
+      "label": "Hold or toggle",
+      "desc": "Choose hold or toggle for every input that is normally held.",
+      "default": "hold"
+     },
+     {
+      "key": "puzzle_timing_assist",
+      "label": "Puzzle timing assist",
+      "desc": "Timed rooms run slower. It changes the speed and never the answer.",
+      "default": "off"
+     },
+     {
+      "key": "one_hand_layout",
+      "label": "One-hand layout",
+      "desc": "A layout for one hand. You can still rebind anything.",
+      "default": "off",
+      "warning": "Your own bindings are saved and come back when you turn this off."
+     }
+    ]
+   },
+   {
+    "id": "thinking",
+    "name": "Thinking and reading",
+    "blurb": "Help with puzzles and long scenes.",
+    "options": [
+     {
+      "key": "puzzle_outlines",
+      "label": "Puzzle outlines",
+      "desc": "Pieces you have already touched keep a faint outline.",
+      "default": "off"
+     },
+     {
+      "key": "last_listener_text_or_summary",
+      "label": "Long scenes as text",
+      "desc": "Read long spoken scenes at your own pace, or as a short summary. A summary counts as seeing the scene.",
+      "default": "off",
+      "warning": "You can read a scene again from the journal afterwards."
+     },
+     {
+      "key": "quest_pin_on",
+      "label": "Direction pin",
+      "desc": "Keeps the direction pin on screen.",
+      "default": "on"
+     }
+    ]
+   }
+  ]
+ },
+ "first_launch": {
+  "title": "Before you start",
+  "content": "This game has frequent graphic violence with no blood or gore, a child in danger in the opening scenes, and simulated gambling with in-game marks.",
+  "flashes_q": "Some scenes use bright bursts and lightning. Turn on Reduce flashes?",
+  "flashes_yes": "Reduce flashes",
+  "flashes_no": "Leave as designed",
+  "later": "Difficulty and assists can be changed at any time in Settings.",
+  "continue": "Continue"
+ },
+ "retry_hint": {
+  "heading": "Want a hint?",
+  "yes": "Show me",
+  "no": "I'll find it",
+  "lines": [
+   "Stuck is allowed. A hint costs nothing.",
+   "Take a breath. The room has an answer.",
+   "Another way in may be closer than it looks."
+  ]
+ },
+ "menu_tips": [
+  "Difficulty changes your margins. It never changes where foes are or how strong a place is.",
+  "Assists are yours to turn on. None of them solves a room.",
+  "You can change any of this between fights.",
+  "No ending or reward is locked to a setting.",
+  "If a room feels unfair, try the timing assist before the difficulty.",
+  "Rebinding is under Controls. Hold or toggle is under Moving and timing.",
+  "Reduce flashes can be switched on at any time, even mid-scene.",
+  "A wider parry still wants a read."
+ ]
+}

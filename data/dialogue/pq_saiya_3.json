@@ -6,8 +6,14 @@
   "nodes": [
     {
       "id": "n0",
+      "who": "Narration",
+      "line": "He's crying.",
+      "next": "n0_n2"
+    },
+    {
+      "id": "n0_n2",
       "who": "Saiya",
-      "line": "He's crying. He says he only kept the tanks warm. He says he was kind to us.",
+      "line": "He says he only kept the tanks warm. He says he was kind to us.",
       "next": "n1"
     },
     {
@@ -45,17 +51,47 @@
     {
       "id": "name",
       "who": "Saiya",
-      "line": "Saiya. It's Saiya. Remember it properly this time. ...Outside she breathes for a long time. That was cheap. I thought it would cost more."
+      "line": "Saiya. It's Saiya. Remember it properly this time.",
+      "next": "name_s2"
+    },
+    {
+      "id": "name_s2",
+      "who": "Saiya",
+      "line": "...Outside she breathes for a long time. That was cheap.",
+      "next": "name_s3"
+    },
+    {
+      "id": "name_s3",
+      "who": "Saiya",
+      "line": "I thought it would cost more."
     },
     {
       "id": "guard",
       "who": "Saiya",
-      "line": "He'll tell them everything. He's the sort. And I'll never have to wonder if I let him off. Thank you for being the hard one."
+      "line": "He'll tell them everything. He's the sort.",
+      "next": "guard_s2"
+    },
+    {
+      "id": "guard_s2",
+      "who": "Saiya",
+      "line": "And I'll never have to wonder if I let him off. Thank you for being the hard one."
     },
     {
       "id": "hers",
+      "who": "Narration",
+      "line": "She sits down across from him and says nothing for an hour.",
+      "next": "hers_s2"
+    },
+    {
+      "id": "hers_s2",
+      "who": "Narration",
+      "line": "Then she buys him a cake and leaves.",
+      "next": "hers_p2"
+    },
+    {
+      "id": "hers_p2",
       "who": "Saiya",
-      "line": "She sits down across from him and says nothing for an hour. Then she buys him a cake and leaves. Don't ask me. I don't know either."
+      "line": "Don't ask me. I don't know either."
     }
   ]
 }

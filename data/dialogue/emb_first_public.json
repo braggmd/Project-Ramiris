@@ -7,13 +7,25 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "The street goes quiet the way a room does when someone drops a plate. Somebody's child starts to clap. Somebody's mother stops them.",
+      "line": "The street goes quiet the way a room does when someone drops a plate.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Narration",
+      "line": "Somebody's child starts to clap. Somebody's mother stops them.",
       "next": "b"
     },
     {
       "id": "b",
       "who": "Mathilde Saur",
-      "line": "(from her lamp cart, very pleasant) Well. Aren't you a bright one. I sell lamps, love. Come by if you ever want something that lasts."
+      "line": "(from her lamp cart, very pleasant) Well. Aren't you a bright one.",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Mathilde Saur",
+      "line": "I sell lamps, love. Come by if you ever want something that lasts."
     }
   ]
 }

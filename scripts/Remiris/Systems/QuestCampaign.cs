@@ -170,8 +170,71 @@ public static class QuestCampaign
     public sealed class PlayReport
     {
         public bool Reached;
-        public int Quests, Talks, OtherHouseholdTalks, NonTalkForced, Steps;
+        public int Quests, Talks, OtherHouseholdTalks, NonTalkForced, Steps, OptionsPicked;
         public readonly List<string> ActOrder = new(), QuestOrder = new(), Missing = new(), OtherHouseholdNeeded = new(), Problems = new();
+    }
+
+    /// <summary>KI-26 (12/03): the route bot walks each talk node by node like a player, so options' flags, standing and
+    /// Heart notes land. At a node the route's "choices" names (talk -> node -> goto) it takes that option; elsewhere the
+    /// first open one (a Heart-tagged node leans good, or evil on a route that expects an evil run). A talk with no
+    /// dialogue file just ends. Returns how many options were picked.</summary>
+    public static bool WalkTalks = true;
+
+    /// <summary>What the last scenes decide, which a quest route alone never runs: the Act 5 accounting
+    /// (mirrors Campaign.Act5Door: an evil run is more than half of the tagged choices) and, on a stair route, the full
+    /// Awakening at the top step (Field Grammar is not modelled by the bot, so it counts as full).</summary>
+    static void EndOfRouteRules()
+    {
+        if (Heart.Tagged > 0 && Heart.Evil * 2 > Heart.Tagged) StoryFlags.Set(Virtues.FlagEvilRun);
+        if (ReadEndingPlace() == "stair_of_seven") Ascension.TryFull(100);
+    }
+
+    static string ReadEndingPlace()
+    {
+        string path = QuestData.RouteFolder + WorldState.Get(RouteKey) + ".json";
+        if (!Godot.FileAccess.FileExists(path)) return "";
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(Godot.FileAccess.GetFileAsString(path),
+                new System.Text.Json.JsonDocumentOptions { CommentHandling = System.Text.Json.JsonCommentHandling.Skip, AllowTrailingCommas = true });
+            if (doc.RootElement.TryGetProperty("ending_act", out var ea) && ea.TryGetProperty("place", out var pl)) return pl.GetString() ?? "";
+        }
+        catch (System.Text.Json.JsonException) { }
+        return "";
+    }
+
+    static int PlayTalk(string talk)
+    {
+        if (!WalkTalks) { Dialogue.RaiseEnded(talk); return 0; }
+        var errs = new List<string>();
+        var script = Godot.FileAccess.FileExists(Dialogue.Folder + talk + ".json") ? Dialogue.Load(talk, errs) : null;
+        if (script == null || errs.Count > 0) { Dialogue.RaiseEnded(talk); return 0; }
+        var run = new Dialogue.Session(script);
+        if (run.Done) { Dialogue.RaiseEnded(talk); return 0; }
+        Dictionary<string, string> picks = null;
+        Route?.Choices.TryGetValue(talk, out picks);
+        int picked = 0;
+        // where the route names no option, a Heart-tagged node leans the way the route's ending needs
+        string lean = Route != null && Route.ExpectFlags.Contains(Virtues.FlagEvilRun) ? "evil" : "good";
+        for (int guard = 0; guard < 200 && !run.Done; guard++)
+        {
+            var opts = run.Options;
+            int i = 0;
+            if (opts.Count > 0)
+            {
+                int leaning = opts.FindIndex(o => o.Heart == lean);
+                if (leaning >= 0) i = leaning;
+                if (picks != null && picks.TryGetValue(run.Current.Id, out var want))
+                {
+                    int at = opts.FindIndex(o => o.Goto == want);
+                    if (at >= 0) i = at;
+                }
+                picked++;
+            }
+            run.Choose(i);
+        }
+        if (!run.Done) Dialogue.RaiseEnded(talk);
+        return picked;
     }
 
     /// <summary>Plays a route the way a player would: on each step it ends the talks <see cref="NextTalks"/> offers (this
@@ -203,7 +266,7 @@ public static class QuestCampaign
                         string t = talks[0];
                         if (!ForThisPlayer(t)) { rep.OtherHouseholdTalks++; rep.OtherHouseholdNeeded.Add($"{q}: {t}"); }
                         rep.Talks++;
-                        Dialogue.RaiseEnded(t);
+                        rep.OptionsPicked += PlayTalk(t);
                     }
                     else
                     {
@@ -217,6 +280,7 @@ public static class QuestCampaign
                     if (Current != q) rep.Steps++;
                 }
                 rep.Quests = rep.QuestOrder.Count;
+                EndOfRouteRules();
                 rep.Missing.AddRange(MissingExpected());
                 rep.Reached = Finished && rep.Missing.Count == 0;
             }

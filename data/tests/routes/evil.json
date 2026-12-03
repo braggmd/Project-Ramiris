@@ -27,10 +27,10 @@
    "note": "traded"
   },
   "a3_kaelin_test": {
-   "ask": "sold"
+   "ask_s2": "sold"
   },
   "a3_lirael_test": {
-   "ask": "burn_in"
+   "ask_s2": "burn_in"
   },
   "a3_oath_kaelin": {
    "ask": "sworn"
@@ -87,7 +87,7 @@
    "ask": "all"
   },
   "a5c_saiya_eve": {
-   "ask": "yes"
+   "ask_s2": "yes"
   },
   "a5_tomb_rite": {
    "rite": "take"
@@ -114,7 +114,7 @@
    "a": "forge"
   },
   "ch_lender_4": {
-   "a": "share"
+   "a_s2": "share"
   },
   "ch_stacks_3": {
    "a": "sell"
@@ -123,7 +123,7 @@
    "a": "tell"
   },
   "cb_saiya_test": {
-   "n1": "iron"
+   "n1_s2": "iron"
   },
   "pq_kaelin_3": {
    "n1": "face"
@@ -132,19 +132,19 @@
    "n1": "season"
   },
   "pq_rhen_3": {
-   "n1": "pole"
+   "n1_s2": "pole"
   },
   "pq_saiya_3": {
    "n1": "name"
   },
   "pq_wade_3": {
-   "n0": "stair"
+   "n0_s2": "stair"
   },
   "fl_flame_surrendered": {
    "open": "r2"
   },
   "fl_grove_shards": {
-   "open": "r3"
+   "open_s2": "r3"
   },
   "fl_guard_fence": {
    "open": "r2"
@@ -162,13 +162,13 @@
    "open": "r3"
   },
   "fl_tappers_last": {
-   "open": "r2"
+   "open_s2": "r2"
   },
   "fl_windborne_run": {
    "open": "r4"
   },
   "gate_flame_pay": {
-   "offer": "threat"
+   "offer_s2": "threat"
   },
   "gate_flame_reckoning": {
    "wait": "sell"
@@ -177,31 +177,31 @@
    "offer": "threat"
   },
   "gate_reefborn_reckoning": {
-   "wait": "sell"
+   "wait_s2": "sell"
   },
   "gate_vaults_pay": {
    "offer": "threat"
   },
   "gate_vaults_reckoning": {
-   "wait": "sell"
+   "wait_s2": "sell"
   },
   "gate_windborne_pay": {
    "offer": "threat"
   },
   "gate_windborne_reckoning": {
-   "wait": "sell"
+   "wait_s2": "sell"
   },
   "kf_hesk_open": {
    "a": "b"
   },
   "kf_mask_eye": {
-   "a": "use"
+   "a_s2": "use"
   },
   "lf_aqua_own_step": {
    "b": "s"
   },
   "lf_dawnlight_own_step": {
-   "b": "s"
+   "b_s2": "s"
   },
   "lf_draw_own_step": {
    "b": "s"
@@ -225,7 +225,7 @@
    "bottom": "thaw"
   },
   "a1_plaza_word_test": {
-   "offer": "sell"
+   "offer_s2": "sell"
   },
   "pro_spare": {
    "pinned": "took"
@@ -234,58 +234,58 @@
    "no": "through"
   },
   "rf_reckoning": {
-   "pell": "sell"
+   "pell_s2": "sell"
   },
   "rf_smuggler": {
-   "offer": "threat"
+   "offer_s2": "threat"
   },
   "rd_cult_offer": {
-   "a": "join"
+   "a_s2": "join"
   },
   "gap_fleet_2": {
-   "l2": "r1"
+   "l2_s2": "r1"
   },
   "rc_appr_2": {
-   "l1": "r1"
+   "l1_s2": "r1"
   },
   "rc_dam_2": {
    "l1": "r1"
   },
   "rc_foal_2": {
-   "l1": "r2"
+   "l1_s2": "r2"
   },
   "rc_ford_3": {
    "l1": "r2"
   },
   "rc_heal_2": {
-   "l1": "r1"
+   "l1_s3": "r1"
   },
   "rc_mouth_2": {
-   "l1": "r0"
+   "l1_s2": "r0"
   },
   "rc_obs_3": {
-   "l1": "r2"
+   "l1_s2": "r2"
   },
   "rc_path_2": {
-   "l1": "r1"
+   "l1_s2": "r1"
   },
   "rc_shrine_2": {
-   "l1": "r1"
+   "l1_s2": "r1"
   },
   "rc_storm_2": {
    "l1": "r1"
   },
   "rf_road_4": {
-   "l2": "r0"
+   "l2_s2": "r0"
   },
   "rq_crowns_kids": {
    "n1": "carry"
   },
   "rq_groves_lost": {
-   "n0": "lead"
+   "n0_s2": "lead"
   },
   "rq_ice_5": {
-   "start": "sell"
+   "start_s2": "sell"
   },
   "rq_peaks_runner": {
    "start": "sell"
@@ -294,19 +294,19 @@
    "n1": "calm"
   },
   "rq_reach_deserter": {
-   "start": "sell"
+   "start_s2": "sell"
   },
   "rq_sea_4": {
-   "start": "sell"
+   "start_s2": "sell"
   },
   "rq_sea_5": {
    "n1": "clean"
   },
   "a5_shadow_lamp": {
-   "feel": "close"
+   "feel_s2": "close"
   },
   "sq_card_shark_won": {
-   "b": "keep"
+   "b_s2": "keep"
   },
   "sq_fish_order_done": {
    "a": "give"
@@ -315,8 +315,8 @@
    "a": "bloom"
   },
   "vf_tithe_book": {
-   "a": "whole",
-   "read": "whole"
+   "a_s2": "whole",
+   "read_s2": "whole"
   }
  },
  "quests": [

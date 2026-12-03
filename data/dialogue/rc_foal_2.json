@@ -7,7 +7,13 @@
     {
       "id": "l1",
       "who": "Narration",
-      "line": "The foal sniffs your hand, and a small blue spark jumps between you. She doesn't seem to mind.",
+      "line": "The foal sniffs your hand, and a small blue spark jumps between you.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "She doesn't seem to mind.",
       "options": [
         {
           "text": "Ride her out to Thunder's Crown and set her free.",

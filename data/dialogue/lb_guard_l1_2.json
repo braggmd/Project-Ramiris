@@ -7,7 +7,13 @@
     {
       "id": "b",
       "who": "Patrol guard",
-      "line": "That's {fine} on the spot, or we can do this the long way. The long way has paperwork."
+      "line": "That's {fine} on the spot, or we can do this the long way.",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Patrol guard",
+      "line": "The long way has paperwork."
     }
   ]
 }

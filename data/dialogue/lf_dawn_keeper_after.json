@@ -7,7 +7,13 @@
     {
       "id": "l1",
       "who": "Narration",
-      "line": "The shadow folds back into the floor the way shadows do at noon. On the far wall, the old man's Echo goes on writing.",
+      "line": "The shadow folds back into the floor the way shadows do at noon.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "On the far wall, the old man's Echo goes on writing.",
       "next": "l2"
     },
     {

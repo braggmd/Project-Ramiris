@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Lirael Mossvein meets the player for the first time on a New Game+ run, in the same body. They remember nothing and sense a little. Trust restarts at zero.
+  "id": "rb_comp_lirael_same",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Lirael Mossvein",
+      "line": "You've been somewhere I haven't. I can tell from the way you hold your hands."
+    }
+  ]
+}

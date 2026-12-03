@@ -7,7 +7,19 @@
     {
       "id": "a",
       "who": "Orren Mask",
-      "line": "Twenty years I've hunted them. I've burned cells, cut throats, read every ledger I could steal. I've never once caught a priest.",
+      "line": "Twenty years I've hunted them.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Orren Mask",
+      "line": "I've burned cells, cut throats, read every ledger I could steal.",
+      "next": "a_s3"
+    },
+    {
+      "id": "a_s3",
+      "who": "Orren Mask",
+      "line": "I've never once caught a priest.",
       "options": [
         {
           "text": "Why not?",
@@ -25,19 +37,37 @@
     {
       "id": "b",
       "who": "Orren Mask",
-      "line": "They always move the night before I come. As if somebody tells them. I've stopped trusting anyone but myself.",
+      "line": "They always move the night before I come. As if somebody tells them.",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Orren Mask",
+      "line": "I've stopped trusting anyone but myself.",
       "next": "d"
     },
     {
       "id": "c",
       "who": "Orren Mask",
-      "line": "My grandfather's. He hunted them too. He never caught one either. It runs in the family, apparently.",
+      "line": "My grandfather's. He hunted them too. He never caught one either.",
+      "next": "c_s2"
+    },
+    {
+      "id": "c_s2",
+      "who": "Orren Mask",
+      "line": "It runs in the family, apparently.",
       "next": "d"
     },
     {
       "id": "d",
       "who": "Orren Mask",
-      "line": "You've met two of them face to face and walked away. Teach me how, and I'll teach you the knives."
+      "line": "You've met two of them face to face and walked away.",
+      "next": "d_s2"
+    },
+    {
+      "id": "d_s2",
+      "who": "Orren Mask",
+      "line": "Teach me how, and I'll teach you the knives."
     }
   ]
 }

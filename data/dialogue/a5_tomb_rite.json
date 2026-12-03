@@ -44,18 +44,36 @@
     },
     {
       "id": "finish",
-      "who": "Saiya",
+      "who": "Narration",
       "line": "She sings it. It sounds like the song from under the city, the right way round."
     },
     {
       "id": "as_is",
+      "who": "Narration",
+      "line": "She steps back.",
+      "next": "as_is_n2"
+    },
+    {
+      "id": "as_is_n2",
       "who": "Saiya",
-      "line": "She steps back. As you like. Her hand finds the pin."
+      "line": "As you like. Her hand finds the pin."
     },
     {
       "id": "take",
+      "who": "Narration",
+      "line": "She doesn't fight.",
+      "next": "take_n2"
+    },
+    {
+      "id": "take_n2",
       "who": "Saiya",
-      "line": "She doesn't fight. That's the worst part. When it's done she can't stand, and she doesn't speak to you again."
+      "line": "That's the worst part.",
+      "next": "take_s2"
+    },
+    {
+      "id": "take_s2",
+      "who": "Saiya",
+      "line": "When it's done she can't stand, and she doesn't speak to you again."
     }
   ]
 }

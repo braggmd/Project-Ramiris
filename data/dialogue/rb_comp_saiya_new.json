@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Saiya meets the player for the first time on a New Game+ run, after the body changed. They remember nothing and sense a little. Trust restarts at zero.
+  "id": "rb_comp_saiya_new",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Saiya",
+      "line": "I don't know you. ...I know that walk, though. Have we met?",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Saiya",
+      "line": "I never forget a customer."
+    }
+  ]
+}

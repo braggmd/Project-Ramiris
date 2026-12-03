@@ -7,7 +7,13 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "At the far end of the alley hangs a bell, like the one at the stall. The thing in the alley hasn't noticed you yet."
+      "line": "At the far end of the alley hangs a bell, like the one at the stall.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Narration",
+      "line": "The thing in the alley hasn't noticed you yet."
     }
   ]
 }

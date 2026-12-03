@@ -7,13 +7,25 @@
     {
       "id": "l1",
       "who": "Narration",
-      "line": "The tomb's hall is lit from one side. On the dark side, something with the First King's shape stands up out of his own shadow.",
+      "line": "The tomb's hall is lit from one side. On the dark side,",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "something with the First King's shape stands up out of his own shadow.",
       "next": "l2"
     },
     {
       "id": "l2",
       "who": "King's Shadow",
-      "line": "He wanted to end every one of them. Everyone who followed the man who woke it. He never said so. He left that here, with me."
+      "line": "He wanted to end every one of them. Everyone who followed the man who woke it.",
+      "next": "l2_s2"
+    },
+    {
+      "id": "l2_s2",
+      "who": "King's Shadow",
+      "line": "He never said so. He left that here, with me."
     }
   ]
 }

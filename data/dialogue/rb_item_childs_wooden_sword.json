@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] First pickup of A child's wooden sword (a New Game+ item). A narration card, plays once.
+  "id": "rb_item_childs_wooden_sword",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "Painted to look like steel, with a name burned in the pommel.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "It hits like a knight's. It's the best weapon you have ever owned."
+    }
+  ]
+}

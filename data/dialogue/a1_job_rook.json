@@ -7,13 +7,25 @@
     {
       "id": "lift",
       "who": "Rook Vane",
-      "line": "A man sold me a parcel and then sold it to the Guard. It's in the lockbox behind the Dustveil post. Is it stealing, if it's already mine?",
+      "line": "A man sold me a parcel and then sold it to the Guard.",
+      "next": "lift_s2"
+    },
+    {
+      "id": "lift_s2",
+      "who": "Rook Vane",
+      "line": "It's in the lockbox behind the Dustveil post. Is it stealing, if it's already mine?",
       "next": "how"
     },
     {
       "id": "how",
       "who": "Rook Vane",
-      "line": "Guard turns her back every time the cart bell rings. Count the bells. Do you want the easy way or the clever way?",
+      "line": "Guard turns her back every time the cart bell rings. Count the bells.",
+      "next": "how_s2"
+    },
+    {
+      "id": "how_s2",
+      "who": "Rook Vane",
+      "line": "Do you want the easy way or the clever way?",
       "options": [
         {
           "text": "The clever way.",
@@ -32,7 +44,13 @@
     {
       "id": "clever",
       "who": "Rook Vane",
-      "line": "Over the awning and in by the back hatch. Out before the second bell. Don't run. Running looks guilty."
+      "line": "Over the awning and in by the back hatch. Out before the second bell. Don't run.",
+      "next": "clever_s2"
+    },
+    {
+      "id": "clever_s2",
+      "who": "Rook Vane",
+      "line": "Running looks guilty."
     },
     {
       "id": "easy",

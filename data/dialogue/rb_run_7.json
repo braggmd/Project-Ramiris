@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] New Game+ run 7: the line after ng_wake, about what the wake feels like.
+  "id": "rb_run_7",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "Seven. You wake without a start.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "The room is quiet in the way a room is quiet when it expects you."
+    }
+  ]
+}

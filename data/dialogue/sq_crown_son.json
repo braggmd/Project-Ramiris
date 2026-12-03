@@ -32,13 +32,25 @@
     },
     {
       "id": "r1",
+      "who": "Narration",
+      "line": "He breathes out.",
+      "next": "r1_n2"
+    },
+    {
+      "id": "r1_n2",
       "who": "House son",
-      "line": "He breathes out. You're a better courier than mine."
+      "line": "You're a better courier than mine."
     },
     {
       "id": "r2",
+      "who": "Narration",
+      "line": "He goes white, then shrugs.",
+      "next": "r2_n2"
+    },
+    {
+      "id": "r2_n2",
       "who": "House son",
-      "line": "He goes white, then shrugs. Fine. Read it. Then carry it."
+      "line": "Fine. Read it. Then carry it."
     }
   ]
 }

@@ -7,7 +7,13 @@
     {
       "id": "n0",
       "who": "Kaelin Windreed",
-      "line": "Your voice has changed. I hear it in every Shard you touch now. I don't like the new one."
+      "line": "Your voice has changed. I hear it in every Shard you touch now.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Kaelin Windreed",
+      "line": "I don't like the new one."
     }
   ]
 }

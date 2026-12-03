@@ -7,7 +7,13 @@
     {
       "id": "warn",
       "who": "Shelter kid",
-      "line": "Listen. If the grates start shaking, you don't look, you go. The stair behind the rope stall. Nobody follows you down it.",
+      "line": "Listen. If the grates start shaking, you don't look, you go.",
+      "next": "warn_s2"
+    },
+    {
+      "id": "warn_s2",
+      "who": "Shelter kid",
+      "line": "The stair behind the rope stall. Nobody follows you down it.",
       "options": [
         {
           "text": "Show me where.",
@@ -25,13 +31,25 @@
     {
       "id": "why",
       "who": "Shelter kid",
-      "line": "They shook the year before you came. Half of us made the stair. The other half have their names on the wall by the gate.",
+      "line": "They shook the year before you came. Half of us made the stair.",
+      "next": "why_s2"
+    },
+    {
+      "id": "why_s2",
+      "who": "Shelter kid",
+      "line": "The other half have their names on the wall by the gate.",
       "next": "show"
     },
     {
       "id": "show",
       "who": "Shelter kid",
-      "line": "Third stall from the fountain. Knock twice on the post and the rope drops. Then have fun. I mean it."
+      "line": "Third stall from the fountain. Knock twice on the post and the rope drops.",
+      "next": "show_s2"
+    },
+    {
+      "id": "show_s2",
+      "who": "Shelter kid",
+      "line": "Then have fun. I mean it."
     }
   ]
 }

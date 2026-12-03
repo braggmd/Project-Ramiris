@@ -7,7 +7,19 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "A one-person bridge of ice, and across it, someone you held onto without keeping faith with them. They're waiting for you to come and get them.",
+      "line": "A one-person bridge of ice, and across it,",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Narration",
+      "line": "someone you held onto without keeping faith with them.",
+      "next": "a_s3"
+    },
+    {
+      "id": "a_s3",
+      "who": "Narration",
+      "line": "They're waiting for you to come and get them.",
       "next": "b"
     },
     {
@@ -36,12 +48,24 @@
     {
       "id": "v",
       "who": "Narration",
-      "line": "You set them down on solid ice and step back. They walk away on their own. That was the point."
+      "line": "You set them down on solid ice and step back. They walk away on their own.",
+      "next": "v_s2"
+    },
+    {
+      "id": "v_s2",
+      "who": "Narration",
+      "line": "That was the point."
     },
     {
       "id": "s",
       "who": "Narration",
-      "line": "They stay exactly where you put them, forever. The room lets you go. It isn't pleased with you."
+      "line": "They stay exactly where you put them, forever. The room lets you go.",
+      "next": "s_s2"
+    },
+    {
+      "id": "s_s2",
+      "who": "Narration",
+      "line": "It isn't pleased with you."
     }
   ]
 }

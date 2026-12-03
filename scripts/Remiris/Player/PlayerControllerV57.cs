@@ -460,13 +460,15 @@ public partial class PlayerController
     public Color HandSlotColor(Hand h)
     {
         var i = HeldIn(h);
-        if (i == null) return HandCanCast(h) ? PolarityVisuals.Color(Caster.SelectedFor(h)) : new Color(0.45f, 0.45f, 0.45f);
+        if (i == null) return HandShowsPower(h) ? PolarityVisuals.Hud(Caster.SelectedFor(h)) : new Color(0.45f, 0.45f, 0.45f);
         return Remiris.UI.InventoryPanel.TileColor(i.Def);
     }
+    /// <summary>The HUD names a power in a hand only when the player holds it (in the campaign a power arrives with its labyrinth).</summary>
+    public bool HandShowsPower(Hand h) => HandCanCast(h) && Remiris.Story.Labyrinths.Holds(Caster.SelectedFor(h));
     public string HandSlotText(Hand h)
     {
         var i = HeldIn(h);
-        if (i == null) return HandCanCast(h) ? $"{Elements.Label(Caster.SelectedFor(h))}\nhold = charge, release = cast" : "(empty)";
+        if (i == null) return HandShowsPower(h) ? $"{Elements.Label(Caster.SelectedFor(h))}\nhold = charge, release = cast" : "(empty)";
         if (i.Def.Usable) return $"{i.Def.Name} x{i.Count}\nhold = aim, release = throw ({Prompt(InputActions.Stealth)} cancels)";
         return $"{i.Def.Name}{(Inventory.TwoHandedEquipped ? " (2H)" : "")}  eff x{WeaponEfficiency.For(i.Def, CurrentGrip, DualWielding):0.00}\n{HandActionText(h)}";
     }

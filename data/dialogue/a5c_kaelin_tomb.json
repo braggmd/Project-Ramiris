@@ -7,19 +7,43 @@
     {
       "id": "hear",
       "who": "Kaelin Windreed",
-      "line": "There's a voice under his. Quieter. He's saying it to himself.",
+      "line": "There's a voice under his. Quieter.",
+      "next": "hear_n2"
+    },
+    {
+      "id": "hear_n2",
+      "who": "Narration",
+      "line": "He's saying it to himself.",
       "next": "what"
     },
     {
       "id": "what",
       "who": "Kaelin Windreed",
-      "line": "He knew the seal wouldn't hold forever. He knew someone would have to go further than he could.",
+      "line": "He knew the seal wouldn't hold forever.",
+      "next": "what_s2"
+    },
+    {
+      "id": "what_s2",
+      "who": "Kaelin Windreed",
+      "line": "He knew someone would have to go further than he could.",
       "next": "why"
     },
     {
       "id": "why",
       "who": "Kaelin Windreed",
-      "line": "He stopped writing because every page he wrote said he was the last King anyone would need. He couldn't make himself write anything else.",
+      "line": "He stopped writing",
+      "next": "why_s2x"
+    },
+    {
+      "id": "why_s2x",
+      "who": "Kaelin Windreed",
+      "line": "because every page he wrote said he was the last King anyone would need.",
+      "next": "why_s2"
+    },
+    {
+      "id": "why_s2",
+      "who": "Kaelin Windreed",
+      "line": "He couldn't make himself write anything else.",
       "options": [
         {
           "text": "He was proud.",
@@ -38,7 +62,13 @@
     {
       "id": "proud",
       "who": "Kaelin Windreed",
-      "line": "He knew it, too. That's the Draw labyrinth. He built himself a place where pride doesn't fit through the door."
+      "line": "He knew it, too. That's the Draw labyrinth.",
+      "next": "proud_s2"
+    },
+    {
+      "id": "proud_s2",
+      "who": "Kaelin Windreed",
+      "line": "He built himself a place where pride doesn't fit through the door."
     },
     {
       "id": "afraid",
@@ -48,7 +78,19 @@
     {
       "id": "listen",
       "who": "Kaelin Windreed",
-      "line": "No. He's waiting for the end of his sentence. That part's ours."
+      "line": "No.",
+      "next": "listen_n2"
+    },
+    {
+      "id": "listen_n2",
+      "who": "Narration",
+      "line": "He's waiting for the end of his sentence.",
+      "next": "listen_n3"
+    },
+    {
+      "id": "listen_n3",
+      "who": "Kaelin Windreed",
+      "line": "That part's ours."
     }
   ]
 }

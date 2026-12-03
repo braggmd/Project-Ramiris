@@ -7,13 +7,31 @@
     {
       "id": "l1",
       "who": "Echo",
-      "line": "Room 2: the young man lights one lamp, and the root mat beside it shrinks back from the heat. He walks through the gap it leaves.",
+      "line": "Room 2: the young man lights one lamp,",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Echo",
+      "line": "and the root mat beside it shrinks back from the heat.",
+      "next": "l1_s3"
+    },
+    {
+      "id": "l1_s3",
+      "who": "Echo",
+      "line": "He walks through the gap it leaves.",
       "next": "l2"
     },
     {
       "id": "l2",
       "who": "Echo",
-      "line": "Room 4: he warms a frozen lock with his hands until it drips, and never lights the oil pooled under it.",
+      "line": "Room 4: he warms a frozen lock with his hands until it drips,",
+      "next": "l2_s2"
+    },
+    {
+      "id": "l2_s2",
+      "who": "Echo",
+      "line": "and never lights the oil pooled under it.",
       "next": "l3"
     },
     {

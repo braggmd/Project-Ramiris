@@ -7,13 +7,25 @@
     {
       "id": "a",
       "who": "Sela Brand",
-      "line": "You came. Good. Stand where the lance can't reach you; it doesn't always ask me first.",
+      "line": "You came. Good.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Sela Brand",
+      "line": "Stand where the lance can't reach you; it doesn't always ask me first.",
       "next": "b"
     },
     {
       "id": "b",
       "who": "Sela Brand",
-      "line": "A storm hit me when I was nine. It left this much behind. Enough to hold a wall, if somebody watches my back."
+      "line": "A storm hit me when I was nine. It left this much behind.",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Sela Brand",
+      "line": "Enough to hold a wall, if somebody watches my back."
     }
   ]
 }

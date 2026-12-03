@@ -7,7 +7,13 @@
     {
       "id": "ask",
       "who": "Lirael Mossvein",
-      "line": "The Wound grows a stride a day. Healing it takes weeks. My people are still in the grove.",
+      "line": "The Wound grows a stride a day. Healing it takes weeks.",
+      "next": "ask_s2"
+    },
+    {
+      "id": "ask_s2",
+      "who": "Lirael Mossvein",
+      "line": "My people are still in the grove.",
       "options": [
         {
           "text": "We heal it slowly.",
@@ -48,13 +54,19 @@
     },
     {
       "id": "burn",
-      "who": "Lirael Mossvein",
+      "who": "Narration",
       "line": "She clears the grove herself, tree by tree. Then she lets you light it."
     },
     {
       "id": "burn_in",
+      "who": "Narration",
+      "line": "She runs into the smoke. Later she finds you.",
+      "next": "burn_in_n2"
+    },
+    {
+      "id": "burn_in_n2",
       "who": "Lirael Mossvein",
-      "line": "She runs into the smoke. Later she finds you. I'll remember you did that."
+      "line": "I'll remember you did that."
     }
   ]
 }

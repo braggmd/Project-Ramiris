@@ -7,7 +7,13 @@
     {
       "id": "offer",
       "who": "Nim",
-      "line": "They won't let you in, will they. I can hear it on you from here. Three hundred marks and I know a run they've forgotten.",
+      "line": "They won't let you in, will they. I can hear it on you from here.",
+      "next": "offer_s2"
+    },
+    {
+      "id": "offer_s2",
+      "who": "Nim",
+      "line": "Three hundred marks and I know a run they've forgotten.",
       "options": [
         {
           "text": "Three hundred. Done.",
@@ -47,7 +53,13 @@
     {
       "id": "paid",
       "who": "Nim",
-      "line": "They'll know when the deep opens. They always know. I won't be anywhere near it when you come out."
+      "line": "They'll know when the deep opens. They always know.",
+      "next": "paid_s2"
+    },
+    {
+      "id": "paid_s2",
+      "who": "Nim",
+      "line": "I won't be anywhere near it when you come out."
     },
     {
       "id": "haggled",
@@ -56,8 +68,20 @@
     },
     {
       "id": "threat",
-      "who": "Nim",
-      "line": "Her ears go flat under the hood. She takes you anyway. She doesn't speak again."
+      "who": "Narration",
+      "line": "Her ears go flat under the hood.",
+      "next": "threat_n2"
+    },
+    {
+      "id": "threat_n2",
+      "who": "Narration",
+      "line": "She takes you anyway.",
+      "next": "threat_n3"
+    },
+    {
+      "id": "threat_n3",
+      "who": "Narration",
+      "line": "She doesn't speak again."
     },
     {
       "id": "no",

@@ -7,13 +7,25 @@
     {
       "id": "n0",
       "who": "Clan child",
-      "line": "The big bird only lays when the storms come. The grey ones come for the eggs every time.",
+      "line": "The big bird only lays when the storms come.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Clan child",
+      "line": "The grey ones come for the eggs every time.",
       "next": "n1"
     },
     {
       "id": "n1",
       "who": "Clan child",
-      "line": "If you keep them off till the storm's done, the chicks will know your smell for ever."
+      "line": "If you keep them off till the storm's done,",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Clan child",
+      "line": "the chicks will know your smell for ever."
     }
   ]
 }

@@ -7,7 +7,13 @@
     {
       "id": "a",
       "who": "Brother Wren",
-      "line": "Two. You're carrying two. The old knights could do it for a count of ten and then they had to lie down.",
+      "line": "Two. You're carrying two.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Brother Wren",
+      "line": "The old knights could do it for a count of ten and then they had to lie down.",
       "next": "b"
     },
     {

@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] First pickup of Shard-glass blade (a New Game+ item). A narration card, plays once.
+  "id": "rb_item_shard_glass_blade",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "A short clean blade that rings a quiet bell when it hits a ward.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "It was a piece of sky once."
+    }
+  ]
+}

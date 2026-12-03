@@ -13,7 +13,13 @@
     {
       "id": "b",
       "who": "Narration",
-      "line": "When he stands, a folded tally falls from his coat: thirty names, each with a little sheaf beside it.",
+      "line": "When he stands, a folded tally falls from his coat:",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Narration",
+      "line": "thirty names, each with a little sheaf beside it.",
       "options": [
         {
           "text": "Burn the tally. Every name walks free.",
@@ -43,12 +49,24 @@
     {
       "id": "burn",
       "who": "Dace Ollery",
-      "line": "You've no idea who you've just robbed. Neither have I, honestly. I only ever met their runner."
+      "line": "You've no idea who you've just robbed. Neither have I, honestly.",
+      "next": "burn_s2"
+    },
+    {
+      "id": "burn_s2",
+      "who": "Dace Ollery",
+      "line": "I only ever met their runner."
     },
     {
       "id": "guard",
       "who": "Tavern keeper",
-      "line": "The Guard'll have him by morning. The names they'll keep, of course. The Guard never throws a list away."
+      "line": "The Guard'll have him by morning. The names they'll keep, of course.",
+      "next": "guard_s2"
+    },
+    {
+      "id": "guard_s2",
+      "who": "Tavern keeper",
+      "line": "The Guard never throws a list away."
     },
     {
       "id": "keep",

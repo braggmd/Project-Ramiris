@@ -28,12 +28,18 @@
     },
     {
       "id": "kill",
+      "who": "Narration",
+      "line": "He folds his hands.",
+      "next": "kill_n2"
+    },
+    {
+      "id": "kill_n2",
       "who": "Baltasar Ondrák, the Mender",
-      "line": "He folds his hands. Who will take care of them now?"
+      "line": "Who will take care of them now?"
     },
     {
       "id": "go",
-      "who": "Baltasar Ondrák, the Mender",
+      "who": "Narration",
       "line": "He takes off his apron and lays it over the nearest tank, like a blanket."
     }
   ]

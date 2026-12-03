@@ -29,13 +29,25 @@
     {
       "id": "plead",
       "who": "{speaker}",
-      "line": "The fireworks go up over the whole city. You'll see them from our step, with something warm in your hands. Go on.",
+      "line": "The fireworks go up over the whole city.",
+      "next": "plead_s2"
+    },
+    {
+      "id": "plead_s2",
+      "who": "{speaker}",
+      "line": "You'll see them from our step, with something warm in your hands. Go on.",
       "next": "go"
     },
     {
       "id": "go",
       "who": "{speaker}",
-      "line": "One coin. Buy something sweet and come straight home. We'll leave the door on the latch."
+      "line": "One coin. Buy something sweet and come straight home.",
+      "next": "go_s2"
+    },
+    {
+      "id": "go_s2",
+      "who": "{speaker}",
+      "line": "We'll leave the door on the latch."
     }
   ]
 }

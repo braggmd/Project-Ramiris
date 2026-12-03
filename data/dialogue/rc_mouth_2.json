@@ -7,7 +7,13 @@
     {
       "id": "l1",
       "who": "Narration",
-      "line": "A pipe as wide as a barrel comes out of the bank, half hidden by reeds. Black runs out of it in slow coughs, and you can hear humming somewhere inside.",
+      "line": "A pipe as wide as a barrel comes out of the bank, half hidden by reeds.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "Black runs out of it in slow coughs, and you can hear humming somewhere inside.",
       "options": [
         {
           "text": "Block it and follow the humming.",

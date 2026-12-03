@@ -7,7 +7,13 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "A bread-stamp with a sheaf, warm in the hand. A name list wrapped round it, every name crossed through but one. (The Almoner)"
+      "line": "A bread-stamp with a sheaf, warm in the hand.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Narration",
+      "line": "A name list wrapped round it, every name crossed through but one. (The Almoner)"
     }
   ]
 }

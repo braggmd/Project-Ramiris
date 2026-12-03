@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] An NPC senses something off about the player, without remembering. pro_origin_family on a New Game+ run.
+  "id": "rb_sense_parent_family",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "{speaker}",
+      "line": "You look at me as if I might vanish. I'm not going anywhere, love.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "{speaker}",
+      "line": "Coat, and back before the horn."
+    }
+  ]
+}

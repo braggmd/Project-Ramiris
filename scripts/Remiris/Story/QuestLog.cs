@@ -277,3 +277,76 @@ public static class QuestLog
 
     public static void Reset() { Forced.Clear(); Act = ""; StoryFlags.ClearPrefix(WorldState.ValuePrefix + "quest."); StoryFlags.ClearPrefix("quest."); }
 }
+
+/// <summary>v9 slice: the player's own words for each quest (story thread, data/text/journal*.json): a title, a goal of
+/// 120 characters or fewer, a start entry, a done entry and extra entries that appear with a flag or a world value.
+/// Quest files keep their designer notes; this is what the HUD and the journal show. [DRAFT - Claude]</summary>
+public static class QuestText
+{
+    public const string Folder = "res://data/text/";
+    public sealed record Extra(string If, string Text);
+    public sealed record Entry(string Title, string Goal, string Start, string Done, List<Extra> Extras);
+    public static readonly Dictionary<string, Entry> All = new();
+    public static bool Loaded { get; private set; }
+
+    public static List<string> Load()
+    {
+        var errors = new List<string>();
+        All.Clear(); Loaded = false;
+        using var dir = DirAccess.Open(Folder);
+        if (dir == null) { errors.Add("journal text: data/text is missing"); return errors; }
+        foreach (var f in dir.GetFiles().Where(x => x.StartsWith("journal") && x.EndsWith(".json")).OrderBy(x => x))
+        {
+            try
+            {
+                using var doc = JsonDocument.Parse(FileAccess.GetFileAsString(Folder + f), new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
+                if (!doc.RootElement.TryGetProperty("quests", out var quests) || quests.ValueKind != JsonValueKind.Object) { errors.Add($"journal text {f}: needs a \"quests\" object"); continue; }
+                foreach (var q in quests.EnumerateObject())
+                {
+                    string S(string k) => q.Value.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : "";
+                    var extras = new List<Extra>();
+                    if (q.Value.TryGetProperty("extra", out var ex) && ex.ValueKind == JsonValueKind.Array)
+                        foreach (var e in ex.EnumerateArray())
+                            extras.Add(new Extra(e.TryGetProperty("if", out var c) ? c.GetString() ?? "" : "", e.TryGetProperty("text", out var t) ? t.GetString() ?? "" : ""));
+                    var entry = new Entry(S("title"), S("goal"), S("start"), S("done"), extras);
+                    if (entry.Goal.Length == 0) errors.Add($"journal text {f}: {q.Name} needs a goal");
+                    if (entry.Goal.Length > Remiris.Shared.Constants.JournalGoalMaxChars) errors.Add($"journal text {f}: {q.Name} goal is {entry.Goal.Length} characters; the HUD line holds {Remiris.Shared.Constants.JournalGoalMaxChars}");
+                    All[q.Name] = entry;
+                }
+            }
+            catch (JsonException ex) { errors.Add($"journal text {f}: {ex.Message}"); }
+        }
+        Loaded = errors.Count == 0;
+        return errors;
+    }
+
+    static void Ensure() { if (!Loaded && All.Count == 0) Load(); }
+    public static Entry For(string quest) { Ensure(); return All.TryGetValue(quest, out var e) ? e : null; }
+    /// <summary>The HUD line for a quest: its journal goal, or its title, never the quest file's designer note.</summary>
+    public static string Goal(string quest)
+    {
+        var e = For(quest);
+        if (e != null) return e.Goal;
+        return QuestLog.All.TryGetValue(quest, out var q) ? q.Title : "";
+    }
+
+    /// <summary>"origin=family" reads the world value; a bare name reads the flag.</summary>
+    static bool Holds(string cond)
+    {
+        if (cond.Length == 0) return true;
+        int eq = cond.IndexOf('=');
+        return eq > 0 ? WorldState.Get(cond[..eq]) == cond[(eq + 1)..] : StoryFlags.Has(cond);
+    }
+
+    /// <summary>The journal page lines for a quest as it stands: start, the extras that apply, and done once it is.</summary>
+    public static List<string> Lines(string quest)
+    {
+        var lines = new List<string>();
+        var e = For(quest);
+        if (e == null) return lines;
+        if (e.Start.Length > 0) lines.Add(e.Start);
+        foreach (var x in e.Extras) if (x.Text.Length > 0 && Holds(x.If)) lines.Add(x.Text);
+        if (e.Done.Length > 0 && QuestLog.State(quest) == "done") lines.Add(e.Done);
+        return lines;
+    }
+}

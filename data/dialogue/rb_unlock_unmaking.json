@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] After the Unmaking: nothing carries. The wake is the cold one (the false moon is closer).
+  "id": "rb_unlock_unmaking",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "Nothing comes with you this time. The soul is whole and the hands are empty.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Narration",
+      "line": "Somewhere very far above, a thing that wins is waiting to be beaten."
+    }
+  ]
+}

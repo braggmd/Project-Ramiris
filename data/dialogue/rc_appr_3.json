@@ -39,7 +39,13 @@
     {
       "id": "l",
       "who": "Matron Silverwhisper",
-      "line": "No. He listens to it instead. We'll keep him close. The Groves have room for the lost, too."
+      "line": "No. He listens to it instead. We'll keep him close.",
+      "next": "l_s2"
+    },
+    {
+      "id": "l_s2",
+      "who": "Matron Silverwhisper",
+      "line": "The Groves have room for the lost, too."
     }
   ]
 }

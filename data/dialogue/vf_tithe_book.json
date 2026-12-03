@@ -7,7 +7,13 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "The book is heavy and warm from the ovens. Each page is a street. Each line is a family, a bowl, and a small sheaf drawn beside some of the names.",
+      "line": "The book is heavy and warm from the ovens. Each page is a street.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Narration",
+      "line": "Each line is a family, a bowl, and a small sheaf drawn beside some of the names.",
       "options": [
         {
           "text": "Take the whole book to the Flame.",
@@ -33,7 +39,13 @@
     {
       "id": "read",
       "who": "Narration",
-      "line": "The sheaf names are the ones she has asked for more than bread: a key, a door left open, a son. The rest only ate.",
+      "line": "The sheaf names are the ones she has asked for more than bread:",
+      "next": "read_s2"
+    },
+    {
+      "id": "read_s2",
+      "who": "Narration",
+      "line": "a key, a door left open, a son. The rest only ate.",
       "options": [
         {
           "text": "Take the whole book to the Flame.",
@@ -57,12 +69,24 @@
     {
       "id": "whole",
       "who": "Narration",
-      "line": "You close it. Somewhere above, an oven door clangs, and a woman laughs at something a child said."
+      "line": "You close it.",
+      "next": "whole_s2"
+    },
+    {
+      "id": "whole_s2",
+      "who": "Narration",
+      "line": "Somewhere above, an oven door clangs, and a woman laughs at something a child said."
     },
     {
       "id": "torn",
       "who": "Narration",
-      "line": "The torn pages go into the oven fire. Nobody will come for those families. Not the Flame, and not her."
+      "line": "The torn pages go into the oven fire. Nobody will come for those families.",
+      "next": "torn_s2"
+    },
+    {
+      "id": "torn_s2",
+      "who": "Narration",
+      "line": "Not the Flame, and not her."
     }
   ]
 }

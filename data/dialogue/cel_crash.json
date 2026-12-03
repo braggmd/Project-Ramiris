@@ -7,7 +7,13 @@
     {
       "id": "l1",
       "who": "Narration",
-      "line": "You hit the ground together and the Reach comes apart under you like dry bread. A watchtower leans and stops, mid-fall, in the frozen air.",
+      "line": "You hit the ground together and the Reach comes apart under you like dry bread.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "A watchtower leans and stops, mid-fall, in the frozen air.",
       "next": "l2"
     },
     {

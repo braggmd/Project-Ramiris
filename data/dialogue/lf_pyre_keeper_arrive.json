@@ -7,7 +7,13 @@
     {
       "id": "l1",
       "who": "Narration",
-      "line": "In the last cellar every brazier is cold. In the middle stands something tall and iron with a lamp where its face should be.",
+      "line": "In the last cellar every brazier is cold.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "In the middle stands something tall and iron with a lamp where its face should be.",
       "next": "l2"
     },
     {

@@ -28,13 +28,25 @@
     },
     {
       "id": "kill",
+      "who": "Narration",
+      "line": "He laughs, and it turns into coughing.",
+      "next": "kill_n2"
+    },
+    {
+      "id": "kill_n2",
       "who": "Radomir Kessel, the Shepherd",
-      "line": "He laughs, and it turns into coughing. They'd only find another shepherd."
+      "line": "They'd only find another shepherd."
     },
     {
       "id": "go",
-      "who": "Radomir Kessel, the Shepherd",
-      "line": "He looks at the pens a long time before he limps away. You hear him counting under his breath."
+      "who": "Narration",
+      "line": "He looks at the pens a long time before he limps away.",
+      "next": "go_s2"
+    },
+    {
+      "id": "go_s2",
+      "who": "Narration",
+      "line": "You hear him counting under his breath."
     }
   ]
 }

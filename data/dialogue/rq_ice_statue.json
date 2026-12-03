@@ -13,7 +13,13 @@
     {
       "id": "n1",
       "who": "Climber's sister",
-      "line": "There's a Shard in his pack. He always carried one. Bring it down and the Scholars can tell us what he said."
+      "line": "There's a Shard in his pack. He always carried one.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Climber's sister",
+      "line": "Bring it down and the Scholars can tell us what he said."
     }
   ]
 }

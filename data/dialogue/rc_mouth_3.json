@@ -7,7 +7,13 @@
     {
       "id": "l1",
       "who": "Net-mender Isa",
-      "line": "They're back. Not many. Enough. My grandmother says the bell rang last night. Once, which is the good one."
+      "line": "They're back. Not many. Enough. My grandmother says the bell rang last night.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Net-mender Isa",
+      "line": "Once, which is the good one."
     }
   ]
 }

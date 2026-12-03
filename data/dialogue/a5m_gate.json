@@ -7,7 +7,13 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "The stair ends in a ring of white stone standing on nothing. The air inside it is the colour of the second moon.",
+      "line": "The stair ends in a ring of white stone standing on nothing.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Narration",
+      "line": "The air inside it is the colour of the second moon.",
       "options": [
         {
           "text": "Step through.",
@@ -39,7 +45,19 @@
     {
       "id": "b",
       "who": "Narration",
-      "line": "Cold, then a floor under your feet. Grey halls, and a door with a ring set in it like a knocker. Someone is waiting behind it."
+      "line": "Cold, then a floor under your feet.",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Narration",
+      "line": "Grey halls, and a door with a ring set in it like a knocker.",
+      "next": "b_s3"
+    },
+    {
+      "id": "b_s3",
+      "who": "Narration",
+      "line": "Someone is waiting behind it."
     }
   ]
 }

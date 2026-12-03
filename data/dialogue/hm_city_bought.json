@@ -7,7 +7,13 @@
     {
       "id": "say",
       "who": "House agent",
-      "line": "Signed. The House thanks you. The street will want to know who you are now. Try to be someone it likes."
+      "line": "Signed. The House thanks you. The street will want to know who you are now.",
+      "next": "say_s2"
+    },
+    {
+      "id": "say_s2",
+      "who": "House agent",
+      "line": "Try to be someone it likes."
     }
   ]
 }

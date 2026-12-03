@@ -7,7 +7,13 @@
     {
       "id": "offer",
       "who": "Outskirts clerk",
-      "line": "Two thousand. Walls are sound. Roof is sound. The neighbours are loud. The last owner went past the storm line to see what was there.",
+      "line": "Two thousand. Walls are sound. Roof is sound. The neighbours are loud.",
+      "next": "offer_s2"
+    },
+    {
+      "id": "offer_s2",
+      "who": "Outskirts clerk",
+      "line": "The last owner went past the storm line to see what was there.",
       "options": [
         {
           "text": "I'll take it. (2000 gold)",

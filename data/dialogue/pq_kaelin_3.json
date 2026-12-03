@@ -7,7 +7,13 @@
     {
       "id": "n0",
       "who": "Kaelin Windreed",
-      "line": "The Matron was there. In the memory. She told my mother not to go down. Then she told me my mother fell.",
+      "line": "The Matron was there. In the memory. She told my mother not to go down.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Kaelin Windreed",
+      "line": "Then she told me my mother fell.",
       "next": "n1"
     },
     {
@@ -37,12 +43,30 @@
     {
       "id": "face",
       "who": "Kaelin Windreed",
-      "line": "The Matron doesn't deny it. She says she couldn't bear for me to hear the Cult in my mother's last breath. ...She's not a monster. She's just old and frightened. Like everyone in the Shards."
+      "line": "The Matron doesn't deny it.",
+      "next": "face_s2"
+    },
+    {
+      "id": "face_s2",
+      "who": "Kaelin Windreed",
+      "line": "She says she couldn't bear for me to hear the Cult in my mother's last breath.",
+      "next": "face_s3"
+    },
+    {
+      "id": "face_s3",
+      "who": "Kaelin Windreed",
+      "line": "...She's not a monster. She's just old and frightened. Like everyone in the Shards."
     },
     {
       "id": "keep",
       "who": "Kaelin Windreed",
-      "line": "I'll keep it. Not for her. For the girl she lied to. She needed it then. I don't now, and that's enough."
+      "line": "I'll keep it. Not for her. For the girl she lied to. She needed it then.",
+      "next": "keep_s2"
+    },
+    {
+      "id": "keep_s2",
+      "who": "Kaelin Windreed",
+      "line": "I don't now, and that's enough."
     }
   ]
 }

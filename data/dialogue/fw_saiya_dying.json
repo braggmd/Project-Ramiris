@@ -7,7 +7,13 @@
     {
       "id": "n0",
       "who": "Saiya",
-      "line": "Don't haggle over me. I'm not worth what you'd pay. ...Sell the cart. Overcharge them."
+      "line": "Don't haggle over me. I'm not worth what you'd pay. ...Sell the cart.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Saiya",
+      "line": "Overcharge them."
     }
   ]
 }

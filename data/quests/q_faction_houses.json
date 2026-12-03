@@ -19,7 +19,7 @@
   "steps": [
     {
       "id": "door",
-      "goal": "Pell's household, or a clerk job in the New Castle",
+      "goal": "Pell's household, or a clerk job in the Council Hall",
       "done": [
         "quest.faction_houses.door"
       ]

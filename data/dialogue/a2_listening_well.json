@@ -40,7 +40,7 @@
     {
       "id": "pay",
       "who": "Elder Irena Havel",
-      "line": "Now you know where we live. What will you pay that breath back with?",
+      "line": "Now you know where we live. What will you give for the debt?",
       "options": [
         {
           "text": "Your secret stays with me.",
@@ -91,8 +91,14 @@
     },
     {
       "id": "closed",
+      "who": "Narration",
+      "line": "She nods slowly.",
+      "next": "closed_p2"
+    },
+    {
+      "id": "closed_p2",
       "who": "Elder Irena Havel",
-      "line": "She nods slowly. We'll move what we can before they come."
+      "line": "We will move what we can before they come."
     },
     {
       "id": "hidden",
@@ -101,7 +107,7 @@
     },
     {
       "id": "sold",
-      "who": "Elder Irena Havel",
+      "who": "Narration",
       "line": "She doesn't argue. By morning the tunnel behind her is empty."
     }
   ]

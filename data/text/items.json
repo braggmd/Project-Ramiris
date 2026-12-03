@@ -484,38 +484,6 @@
   "barter_bundle": {
    "name": "Barter Bundle",
    "desc": "Goods tied up for trade: salt, cloth, needles, tea. Worth more far from the city than in it."
-  },
-  "regressors_locket": {
-   "name": "Regressor's Locket",
-   "desc": "Shows last life's death places on the map, and the cause on hover."
-  },
-  "second_life_lantern": {
-   "name": "Second-life Lantern",
-   "desc": "A hand lantern in the colours of the powers you carry. Counts as daylight for Dawnlight."
-  },
-  "brides_ring": {
-   "name": "The Bride's Ring",
-   "desc": "A ring of blue ice. Hoarfrost freezes a spared target without harm."
-  },
-  "tide_reader_charm": {
-   "name": "Tide-reader charm",
-   "desc": "Shows wet ground and dark water through walls, and strengthens Aqua's healing."
-  },
-  "warden_hide_coat": {
-   "name": "Warden-hide coat",
-   "desc": "Heavy chest armour. Fire hurts less, and Wet lasts longer on the wearer."
-  },
-  "shard_glass_blade": {
-   "name": "Shard-glass blade",
-   "desc": "A one-hand blade that cracks a ward layer on every third strike."
-  },
-  "first_kings_spare_pin": {
-   "name": "The First King's spare pin",
-   "desc": "Crystal shrines heal fully and clear more of your recent habits each day."
-  },
-  "childs_wooden_sword": {
-   "name": "A child's wooden sword",
-   "desc": "Painted to look like steel. The child body can use it, and it hits like a knight's sword."
   }
  }
 }

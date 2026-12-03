@@ -7,7 +7,13 @@
     {
       "id": "tally",
       "who": "The wall",
-      "line": "Fourteen marks scratched beside the door. A fifteenth, still pale where the knife went in.",
+      "line": "Fourteen marks scratched beside the door.",
+      "next": "tally_s2"
+    },
+    {
+      "id": "tally_s2",
+      "who": "The wall",
+      "line": "A fifteenth, still pale where the knife went in.",
       "options": [
         {
           "text": "Count the steps to the shelter again.",
@@ -29,7 +35,13 @@
     {
       "id": "count",
       "who": "The wall",
-      "line": "Two hundred and twelve steps, across the Ring and down into Warrenrow. Tonight the Ring will be loud enough to cover every one."
+      "line": "Two hundred and twelve steps, across the Ring and down into Warrenrow.",
+      "next": "count_s2"
+    },
+    {
+      "id": "count_s2",
+      "who": "The wall",
+      "line": "Tonight the Ring will be loud enough to cover every one."
     },
     {
       "id": "mark",

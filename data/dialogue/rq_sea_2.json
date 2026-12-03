@@ -7,13 +7,25 @@
     {
       "id": "n0",
       "who": "Maren Shoal",
-      "line": "The cave only shows at the bottom of the tide. We'll have about as long as it takes to sing a short song.",
+      "line": "The cave only shows at the bottom of the tide.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Maren Shoal",
+      "line": "We'll have about as long as it takes to sing a short song.",
       "next": "n1"
     },
     {
       "id": "n1",
       "who": "Maren Shoal",
-      "line": "Unless you can do the thing with the water. Then we've got as long as you can hold your breath, in a manner of speaking."
+      "line": "Unless you can do the thing with the water.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Maren Shoal",
+      "line": "Then we've got as long as you can hold your breath, in a manner of speaking."
     }
   ]
 }

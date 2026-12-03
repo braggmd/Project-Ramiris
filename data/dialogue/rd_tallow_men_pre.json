@@ -7,7 +7,13 @@
     {
       "id": "a",
       "who": "Wick-boss Harl",
-      "line": "We take what burns and leave the rest in the dark. The Chandler keeps the count. Everything's counted."
+      "line": "We take what burns and leave the rest in the dark. The Chandler keeps the count.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Wick-boss Harl",
+      "line": "Everything's counted."
     }
   ]
 }

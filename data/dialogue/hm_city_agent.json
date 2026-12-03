@@ -7,7 +7,13 @@
     {
       "id": "hello",
       "who": "House agent",
-      "line": "Property. The only thing in this city that doesn't run away when the Thralls come. What are you after?",
+      "line": "Property. The only thing in this city that doesn't run away when the Thralls come.",
+      "next": "hello_s2"
+    },
+    {
+      "id": "hello_s2",
+      "who": "House agent",
+      "line": "What are you after?",
       "options": [
         {
           "text": "A place to live.",
@@ -30,19 +36,61 @@
     {
       "id": "home",
       "who": "House agent",
-      "line": "Rooms in the Ring go by the week. Flats are by the parks, and townhouses in the Civic Heart. The estates on the Crown Terraces need a House behind you. The map on the wall has prices.",
+      "line": "Rooms in the Ring go by the week.",
+      "next": "home_s2"
+    },
+    {
+      "id": "home_s2",
+      "who": "House agent",
+      "line": "Flats are by the parks, and townhouses in the Civic Heart.",
+      "next": "home_s3"
+    },
+    {
+      "id": "home_s3",
+      "who": "House agent",
+      "line": "The estates on the Crown Terraces need a House behind you.",
+      "next": "home_s4"
+    },
+    {
+      "id": "home_s4",
+      "who": "House agent",
+      "line": "The map on the wall has prices.",
       "next": "hello"
     },
     {
       "id": "biz",
       "who": "House agent",
-      "line": "A market stall pays if food keeps coming. A workshop pays more if the metal does, and more again if you work there yourself. A tavern pays best and closes first when the streets go bad.",
+      "line": "A market stall pays if food keeps coming.",
+      "next": "biz_s2"
+    },
+    {
+      "id": "biz_s2",
+      "who": "House agent",
+      "line": "A workshop pays more if the metal does, and more again if you work there yourself.",
+      "next": "biz_s3"
+    },
+    {
+      "id": "biz_s3",
+      "who": "House agent",
+      "line": "A tavern pays best and closes first when the streets go bad.",
       "next": "hello"
     },
     {
       "id": "loan",
       "who": "House agent",
-      "line": "The House lends at a tenth a week. Miss three payments and the House takes the property back, politely. Your shelter in the old hall is never part of it. The House isn't a monster.",
+      "line": "The House lends at a tenth a week.",
+      "next": "loan_s2"
+    },
+    {
+      "id": "loan_s2",
+      "who": "House agent",
+      "line": "Miss three payments and the House takes the property back, politely.",
+      "next": "loan_s3"
+    },
+    {
+      "id": "loan_s3",
+      "who": "House agent",
+      "line": "Your shelter in the old hall is never part of it. The House isn't a monster.",
       "options": [
         {
           "text": "And if I can't pay?",
@@ -57,7 +105,13 @@
     {
       "id": "seize",
       "who": "House agent",
-      "line": "Then the House will have small jobs. Unpleasant ones. Do them, and you buy it back. Most people find they can.",
+      "line": "Then the House will have small jobs. Unpleasant ones. Do them, and you buy it back.",
+      "next": "seize_s2"
+    },
+    {
+      "id": "seize_s2",
+      "who": "House agent",
+      "line": "Most people find they can.",
       "next": "hello"
     },
     {

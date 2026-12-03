@@ -7,7 +7,13 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "The music stops in the middle of a bar. Up on the balconies, people in grey stand where nobody saw them climb.",
+      "line": "The music stops in the middle of a bar.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Narration",
+      "line": "Up on the balconies, people in grey stand where nobody saw them climb.",
       "next": "b"
     },
     {
@@ -55,7 +61,13 @@
     {
       "id": "i",
       "who": "Narration",
-      "line": "He isn't on the balcony any more. He's on the Dais. The herald's horn goes up for its first note and never makes it."
+      "line": "He isn't on the balcony any more. He's on the Dais.",
+      "next": "i_s2"
+    },
+    {
+      "id": "i_s2",
+      "who": "Narration",
+      "line": "The herald's horn goes up for its first note and never makes it."
     }
   ]
 }

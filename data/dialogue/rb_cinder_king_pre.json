@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The Cinder King before the fight (kind: Keeper, roaming).
+  "id": "rb_cinder_king_pre",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "The Cinder King",
+      "line": "A season turns. A street burns. It's very tidy, when you think about it.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "The Cinder King",
+      "line": "Put the fires out, small thing. I'll light more."
+    }
+  ]
+}

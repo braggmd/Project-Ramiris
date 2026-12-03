@@ -20,8 +20,14 @@
     },
     {
       "id": "r1",
+      "who": "Narration",
+      "line": "He jams it on backwards.",
+      "next": "r1_p2"
+    },
+    {
+      "id": "r1_p2",
       "who": "Guard recruit",
-      "line": "He jams it on backwards. Thanks!"
+      "line": "Thanks!"
     }
   ]
 }

@@ -7,13 +7,25 @@
     {
       "id": "set",
       "who": "The iron ring",
-      "line": "The sockets close on what you gave them. Somewhere below, the people they belong to stop what they are doing.",
+      "line": "The sockets close on what you gave them.",
+      "next": "set_s2"
+    },
+    {
+      "id": "set_s2",
+      "who": "The iron ring",
+      "line": "Somewhere below, the people they belong to stop what they are doing.",
       "next": "done"
     },
     {
       "id": "done",
       "who": "The iron ring",
-      "line": "The strong go into the light one by one. When it's done, the city is quiet, and it's yours."
+      "line": "The strong go into the light one by one.",
+      "next": "done_s2"
+    },
+    {
+      "id": "done_s2",
+      "who": "The iron ring",
+      "line": "When it's done, the city is quiet, and it's yours."
     }
   ]
 }

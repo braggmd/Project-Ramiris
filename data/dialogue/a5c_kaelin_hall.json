@@ -7,7 +7,13 @@
     {
       "id": "l",
       "who": "Kaelin Windreed",
-      "line": "There are voices in the iron. Cult voices. They worked here for centuries and they were happy."
+      "line": "There are voices in the iron. Cult voices.",
+      "next": "l_s2"
+    },
+    {
+      "id": "l_s2",
+      "who": "Kaelin Windreed",
+      "line": "They worked here for centuries and they were happy."
     }
   ]
 }

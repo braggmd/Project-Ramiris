@@ -7,13 +7,25 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "The shrine's crystal hums a note lower. The overflow settles a little deeper. (Flood)",
+      "line": "The shrine's crystal hums a note lower. The overflow settles a little deeper.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Narration",
+      "line": "(Flood)",
       "next": "b"
     },
     {
       "id": "b",
       "who": "Shrine-keeper",
-      "line": "You've used it hard. It'll come faster and stay longer, and it'll take more of you every second it stays."
+      "line": "You've used it hard.",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Shrine-keeper",
+      "line": "It'll come faster and stay longer, and it'll take more of you every second it stays."
     }
   ]
 }

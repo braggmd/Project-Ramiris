@@ -7,7 +7,13 @@
     {
       "id": "n0",
       "who": "Kaelin Windreed",
-      "line": "I can't listen to your voice anymore. I'm going back to the Groves. The Shards there still lie kindly."
+      "line": "I can't listen to your voice anymore. I'm going back to the Groves.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Kaelin Windreed",
+      "line": "The Shards there still lie kindly."
     }
   ]
 }

@@ -25,7 +25,13 @@
     {
       "id": "last",
       "who": "The window",
-      "line": "You are the last thing that remembers there was a world. Then there's only the remembering."
+      "line": "You are the last thing that remembers there was a world.",
+      "next": "last_s2"
+    },
+    {
+      "id": "last_s2",
+      "who": "The window",
+      "line": "Then there's only the remembering."
     }
   ]
 }

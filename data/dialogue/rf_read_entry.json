@@ -6,14 +6,26 @@
   "nodes": [
     {
       "id": "sniff",
-      "who": "Hesper",
-      "line": "She stops halfway through counting coins and breathes in through her nose. Under the hood, something long twitches.",
+      "who": "Narration",
+      "line": "She stops halfway through counting coins and breathes in through her nose.",
+      "next": "sniff_s2"
+    },
+    {
+      "id": "sniff_s2",
+      "who": "Narration",
+      "line": "Under the hood, something long twitches.",
       "next": "ask"
     },
     {
       "id": "ask",
       "who": "Hesper",
-      "line": "You've been wondering why nobody in Warrenrow ever cheats you. Or why some of them always do.",
+      "line": "You've been wondering why nobody in Warrenrow ever cheats you.",
+      "next": "ask_s2"
+    },
+    {
+      "id": "ask_s2",
+      "who": "Hesper",
+      "line": "Or why some of them always do.",
       "options": [
         {
           "text": "What did you just do?",
@@ -28,19 +40,43 @@
     {
       "id": "what",
       "who": "Hesper",
-      "line": "Smelt you. We all do it. Not your sweat. What you'd do with a lost purse when nobody's looking.",
+      "line": "Smelt you. We all do it. Not your sweat.",
+      "next": "what_s2"
+    },
+    {
+      "id": "what_s2",
+      "who": "Hesper",
+      "line": "What you'd do with a lost purse when nobody's looking.",
       "next": "fame"
     },
     {
       "id": "who",
       "who": "Hesper",
-      "line": "The ones who smelt something they didn't like. Don't take it personally. Take it seriously.",
+      "line": "The ones who smelt something they didn't like. Don't take it personally.",
+      "next": "who_s2"
+    },
+    {
+      "id": "who_s2",
+      "who": "Hesper",
+      "line": "Take it seriously.",
       "next": "fame"
     },
     {
       "id": "fame",
       "who": "Hesper",
-      "line": "Out there they'll call you whatever your deeds sound like. Down here we go by what's under the deeds. You can't talk us round. You can only change."
+      "line": "Out there they'll call you whatever your deeds sound like.",
+      "next": "fame_s2"
+    },
+    {
+      "id": "fame_s2",
+      "who": "Hesper",
+      "line": "Down here we go by what's under the deeds. You can't talk us round.",
+      "next": "fame_s3"
+    },
+    {
+      "id": "fame_s3",
+      "who": "Hesper",
+      "line": "You can only change."
     }
   ]
 }

@@ -26,7 +26,13 @@
     {
       "id": "b",
       "who": "Hesk",
-      "line": "...Everyone in here is somebody's neighbour. Fine. Hold what's put in your hand. That's all I ever did.",
+      "line": "...Everyone in here is somebody's neighbour. Fine. Hold what's put in your hand.",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Hesk",
+      "line": "That's all I ever did.",
       "next": "d"
     },
     {

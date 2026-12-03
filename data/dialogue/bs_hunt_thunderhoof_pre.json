@@ -7,7 +7,13 @@
     {
       "id": "l",
       "who": "Thunderhoof herd bull (narration card)",
-      "line": "The herd bull lowers his horns. The grass round his feet is scorched in a circle where the Cult censer smokes."
+      "line": "The herd bull lowers his horns.",
+      "next": "l_s2"
+    },
+    {
+      "id": "l_s2",
+      "who": "Thunderhoof herd bull (narration card)",
+      "line": "The grass round his feet is scorched in a circle where the Cult censer smokes."
     }
   ]
 }

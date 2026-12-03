@@ -31,12 +31,18 @@
     },
     {
       "id": "trade",
+      "who": "Narration",
+      "line": "He writes it down with a neat hand.",
+      "next": "trade_n2"
+    },
+    {
+      "id": "trade_n2",
       "who": "Cassius's envoy",
-      "line": "He writes it down with a neat hand. Thank you. He says the name back to you."
+      "line": "Thank you. He says the name back to you."
     },
     {
       "id": "walk",
-      "who": "Cassius's envoy",
+      "who": "Narration",
       "line": "He bows, as if you'd said yes."
     }
   ]

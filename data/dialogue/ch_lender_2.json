@@ -7,7 +7,19 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "The back room is neat as a chapel. A box holds forty deeds, one for every stall in the arcade, each signed by a Council clerk and dated the day its owner first borrowed.",
+      "line": "The back room is neat as a chapel.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Narration",
+      "line": "A box holds forty deeds, one for every stall in the arcade,",
+      "next": "a_s3"
+    },
+    {
+      "id": "a_s3",
+      "who": "Narration",
+      "line": "each signed by a Council clerk and dated the day its owner first borrowed.",
       "options": [
         {
           "text": "Take the deeds.",

@@ -32,13 +32,19 @@
     },
     {
       "id": "r1",
-      "who": "Veiled knight",
+      "who": "Narration",
       "line": "She looks at you for a long time. Then she cuts his ropes."
     },
     {
       "id": "r2",
       "who": "Veiled knight",
-      "line": "It's quick. She watches the whole time, and nods once."
+      "line": "It's quick.",
+      "next": "r2_n2"
+    },
+    {
+      "id": "r2_n2",
+      "who": "Narration",
+      "line": "She watches the whole time, and nods once."
     }
   ]
 }

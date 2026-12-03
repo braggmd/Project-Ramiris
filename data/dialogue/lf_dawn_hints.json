@@ -7,19 +7,43 @@
     {
       "id": "l1",
       "who": "Echo",
-      "line": "The Waste, first dune: an old man walks only where the light falls, and stops dead when the shadow of a cloud crosses him.",
+      "line": "The Waste, first dune: an old man walks only where the light falls,",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Echo",
+      "line": "and stops dead when the shadow of a cloud crosses him.",
       "next": "l2"
     },
     {
       "id": "l2",
       "who": "Echo",
-      "line": "The broken colonnade: he waits in the last strip of sun for the next one to reach him. It takes a long time. He doesn't mind.",
+      "line": "The broken colonnade:",
+      "next": "l2_s2"
+    },
+    {
+      "id": "l2_s2",
+      "who": "Echo",
+      "line": "he waits in the last strip of sun for the next one to reach him.",
+      "next": "l2_s3"
+    },
+    {
+      "id": "l2_s3",
+      "who": "Echo",
+      "line": "It takes a long time. He doesn't mind.",
       "next": "l3"
     },
     {
       "id": "l3",
       "who": "Echo",
-      "line": "The tomb door: he opens his hand, and the light he was carrying lies flat on his palm. The door reads it and opens."
+      "line": "The tomb door: he opens his hand,",
+      "next": "l3_s2"
+    },
+    {
+      "id": "l3_s2",
+      "who": "Echo",
+      "line": "and the light he was carrying lies flat on his palm. The door reads it and opens."
     }
   ]
 }

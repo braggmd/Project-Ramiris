@@ -7,7 +7,13 @@
     {
       "id": "l",
       "who": "Radomir Kessel, the Shepherd",
-      "line": "You let them out. All my beasts. You think kindness is a key. It's a leash with the other end in your hand."
+      "line": "You let them out. All my beasts. You think kindness is a key.",
+      "next": "l_s2"
+    },
+    {
+      "id": "l_s2",
+      "who": "Radomir Kessel, the Shepherd",
+      "line": "It's a leash with the other end in your hand."
     }
   ]
 }

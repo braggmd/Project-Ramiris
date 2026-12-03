@@ -7,7 +7,13 @@
     {
       "id": "turn",
       "who": "The King's Shadow",
-      "line": "The thing over the sleeping king stops mid-blow and turns its head. It has no face. It knows you anyway.",
+      "line": "The thing over the sleeping king stops mid-blow and turns its head. It has no face.",
+      "next": "turn_s2"
+    },
+    {
+      "id": "turn_s2",
+      "who": "The King's Shadow",
+      "line": "It knows you anyway.",
       "next": "kin"
     },
     {
@@ -19,7 +25,13 @@
     {
       "id": "who",
       "who": "The King's Shadow",
-      "line": "I'm what he couldn't take up the stair. His temper. His last order. He left me here to keep it.",
+      "line": "I'm what he couldn't take up the stair. His temper. His last order.",
+      "next": "who_s2"
+    },
+    {
+      "id": "who_s2",
+      "who": "The King's Shadow",
+      "line": "He left me here to keep it.",
       "options": [
         {
           "text": "What order?",
@@ -38,7 +50,19 @@
     {
       "id": "name",
       "who": "The King's Shadow",
-      "line": "End it. All of it. The man who woke the thing above us. The ones who followed that man. He never gave the order. He sealed it away instead, and me with it.",
+      "line": "End it. All of it. The man who woke the thing above us.",
+      "next": "name_s2"
+    },
+    {
+      "id": "name_s2",
+      "who": "The King's Shadow",
+      "line": "The ones who followed that man. He never gave the order.",
+      "next": "name_s3"
+    },
+    {
+      "id": "name_s3",
+      "who": "The King's Shadow",
+      "line": "He sealed it away instead, and me with it.",
       "next": "aside"
     },
     {
@@ -56,7 +80,13 @@
     {
       "id": "end",
       "who": "The King's Shadow",
-      "line": "Behind it, the First King sleeps on. One shaft of sun comes round and finds nobody standing in it."
+      "line": "Behind it, the First King sleeps on.",
+      "next": "end_s2"
+    },
+    {
+      "id": "end_s2",
+      "who": "The King's Shadow",
+      "line": "One shaft of sun comes round and finds nobody standing in it."
     }
   ]
 }

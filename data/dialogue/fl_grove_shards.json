@@ -7,7 +7,13 @@
     {
       "id": "open",
       "who": "Matron Silverwhisper",
-      "line": "The city should hear what the seal cost. Or no one should. You decide where these go.",
+      "line": "The city should hear what the seal cost. Or no one should.",
+      "next": "open_s2"
+    },
+    {
+      "id": "open_s2",
+      "who": "Matron Silverwhisper",
+      "line": "You decide where these go.",
       "options": [
         {
           "text": "To the Inkward archive. Everyone hears them.",
@@ -40,8 +46,14 @@
     },
     {
       "id": "r1",
+      "who": "Narration",
+      "line": "She bows her head.",
+      "next": "r1_n2"
+    },
+    {
+      "id": "r1_n2",
       "who": "Matron Silverwhisper",
-      "line": "She bows her head. Carry them gently."
+      "line": "Carry them gently."
     },
     {
       "id": "r2",
@@ -50,7 +62,7 @@
     },
     {
       "id": "r3",
-      "who": "Matron Silverwhisper",
+      "who": "Narration",
       "line": "She takes them back out of your hands before you finish the sentence."
     }
   ]

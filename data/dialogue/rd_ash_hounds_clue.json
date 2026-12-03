@@ -7,7 +7,13 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "A tally of Thralls handed on, signed with a crook where a name should be. Delivery: the shearing pens below the quarry road, every new moon. (The Shepherd)"
+      "line": "A tally of Thralls handed on, signed with a crook where a name should be.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Narration",
+      "line": "Delivery: the shearing pens below the quarry road, every new moon. (The Shepherd)"
     }
   ]
 }

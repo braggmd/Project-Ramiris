@@ -1,0 +1,60 @@
+{
+  // [DRAFT - Claude] Shop and service strings for Act 2.
+
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "draft": true,
+ "about": "Shop and service strings for Act 2.",
+ "source": "Claude/scripts/act2_text.py (story thread)",
+ "strings": {
+  "trophy_pay": "Horn, hide or bone. How much?",
+  "caravan_goods": "Caravan goods, off the cart.",
+  "winter_stock": "Winter stock. Prices are up.",
+  "snow_closed": "Shut for the snow."
+ },
+ "shops": [
+  {
+   "id": "shop_trophy_fence",
+   "name": "The trophy market",
+   "scene": "sc_2_06",
+   "who": "Noble fence",
+   "kind": "fence",
+   "sells": [],
+   "greet": "Horns sell. Nobody asks what they were attached to.",
+   "bought": "Pleasure. You were never here.",
+   "no_funds": "That's not a price, that's a wish."
+  },
+  {
+   "id": "shop_reach_post",
+   "name": "Windborne herd post",
+   "scene": "sc_2_07",
+   "who": "Rhen Windmane",
+   "kind": "post",
+   "sells": [
+    {
+     "item": "herbal_salve",
+     "price": 4
+    }
+   ],
+   "greet": "Feed, rope and salve. The Reach doesn't wait.",
+   "bought": "Ride faster.",
+   "no_funds": "The herd rights aren't free, and neither's salve."
+  },
+  {
+   "id": "shop_veinworks_canteen",
+   "name": "The Veinworks canteen",
+   "scene": "sc_2_13",
+   "who": "Vein runner",
+   "kind": "stall",
+   "sells": [
+    {
+     "item": "dustveil_noodles",
+     "price": 2
+    }
+   ],
+   "greet": "Hot noodles. Don't stand in the arteries.",
+   "bought": "Eat standing. We all do.",
+   "no_funds": "Come back after the shift."
+  }
+ ]
+}

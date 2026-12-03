@@ -7,7 +7,13 @@
     {
       "id": "l1",
       "who": "Dam keeper Hanne",
-      "line": "The First King built this dam, you know. The plaque says so. He wrote: water first, then walls. People forget the order.",
+      "line": "The First King built this dam, you know. The plaque says so.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Dam keeper Hanne",
+      "line": "He wrote: water first, then walls. People forget the order.",
       "options": [
         {
           "text": "Take her reward.",

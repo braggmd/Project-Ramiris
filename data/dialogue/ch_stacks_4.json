@@ -38,7 +38,13 @@
     {
       "id": "pay",
       "who": "Librarian",
-      "line": "Thirty silver and she keeps her place. You're either very kind or very odd. Inkward has room for both.",
+      "line": "Thirty silver and she keeps her place. You're either very kind or very odd.",
+      "next": "pay_s2"
+    },
+    {
+      "id": "pay_s2",
+      "who": "Librarian",
+      "line": "Inkward has room for both.",
       "next": "pay2"
     },
     {
@@ -49,7 +55,13 @@
     {
       "id": "tell",
       "who": "Librarian",
-      "line": "She'll lose her place. It's the rule. Her mother will have to buy another loom, I suppose."
+      "line": "She'll lose her place. It's the rule.",
+      "next": "tell_s2"
+    },
+    {
+      "id": "tell_s2",
+      "who": "Librarian",
+      "line": "Her mother will have to buy another loom, I suppose."
     },
     {
       "id": "quiet",

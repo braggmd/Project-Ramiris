@@ -7,7 +7,13 @@
     {
       "id": "l1",
       "who": "Narration",
-      "line": "At the end of the pylon field one pylon is still lit. As you get closer, it unfolds. It has very long arms and no face, and it is mending something.",
+      "line": "At the end of the pylon field one pylon is still lit. As you get closer, it unfolds.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "It has very long arms and no face, and it is mending something.",
       "next": "l2"
     },
     {

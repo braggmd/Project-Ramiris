@@ -13,7 +13,13 @@
     {
       "id": "n1",
       "who": "Saiya",
-      "line": "I've got two crates of good stock and one of rubbish. The rubbish is cheap. Guess which one I need to move.",
+      "line": "I've got two crates of good stock and one of rubbish. The rubbish is cheap.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Saiya",
+      "line": "Guess which one I need to move.",
       "options": [
         {
           "text": "I'll take the cheap crate. Full price.",
@@ -31,12 +37,24 @@
     {
       "id": "lantern",
       "who": "Saiya",
-      "line": "You overpaid for rubbish to be polite. That's the worst trade I've ever seen. ...The lab's under the Warrenrow digs. Black tanks. I'll take you."
+      "line": "You overpaid for rubbish to be polite. That's the worst trade I've ever seen.",
+      "next": "lantern_s2"
+    },
+    {
+      "id": "lantern_s2",
+      "who": "Saiya",
+      "line": "...The lab's under the Warrenrow digs. Black tanks. I'll take you."
     },
     {
       "id": "iron",
+      "who": "Narration",
+      "line": "She looks at you as if you'd hit her. Then she tells you anyway.",
+      "next": "iron_p2"
+    },
+    {
+      "id": "iron_p2",
       "who": "Saiya",
-      "line": "She looks at you as if you'd hit her. Then she tells you anyway. Under the Warrenrow digs. Black tanks. A man who hummed. Don't ask me again."
+      "line": "Under the Warrenrow digs. Black tanks. A man who hummed. Don't ask me again."
     }
   ]
 }

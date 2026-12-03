@@ -7,13 +7,31 @@
     {
       "id": "l1",
       "who": "Narration",
-      "line": "The floor of the last hall is a frozen lake. Under the ice, a woman in a veil is standing very still, the way people stand at a door.",
+      "line": "The floor of the last hall is a frozen lake.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "Under the ice, a woman in a veil is standing very still,",
+      "next": "l1_s3"
+    },
+    {
+      "id": "l1_s3",
+      "who": "Narration",
+      "line": "the way people stand at a door.",
       "next": "l2"
     },
     {
       "id": "l2",
       "who": "Narration",
-      "line": "She comes up through the ice without breaking it. She has Edda's face, and she is looking past you, at the stair, for someone else."
+      "line": "She comes up through the ice without breaking it.",
+      "next": "l2_s2"
+    },
+    {
+      "id": "l2_s2",
+      "who": "Narration",
+      "line": "She has Edda's face, and she is looking past you, at the stair, for someone else."
     }
   ]
 }

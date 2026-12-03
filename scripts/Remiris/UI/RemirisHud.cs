@@ -13,6 +13,8 @@ namespace Remiris.UI;
 public partial class RemirisHud : CanvasLayer
 {
     PlayerController _p;
+    /// <summary>The quest campaign hides the stamina row (coordinator, 12/02/2026). Sprint and dodge still use stamina underneath.</summary>
+    public static bool HideStamina;
     ProgressBar _hp, _stam, _energy, _mag, _over, _chargeL, _chargeR, _chargeBoth, _emb, _temp;
     Label _hpV, _stamV, _energyV, _magV, _overV, _chargeLV, _chargeRV, _chargeBothV, _embV, _tempV, _motion;
     Label _prologue;
@@ -148,7 +150,7 @@ public partial class RemirisHud : CanvasLayer
             col.AddThemeConstantOverride("separation", 3);
             var strip = new HBoxContainer(); strip.AddThemeConstantOverride("separation", 2);
             foreach (var p in new[] { Elements.At(pair, 0), Elements.At(pair, 1) })
-                strip.AddChild(new ColorRect { Color = PolarityVisuals.Color(p), CustomMinimumSize = new Vector2(0, 6), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill });
+                strip.AddChild(new ColorRect { Color = PolarityVisuals.Hud(p), CustomMinimumSize = new Vector2(0, 6), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill });
             col.AddChild(strip);
             var t = new Label { HorizontalAlignment = HorizontalAlignment.Center, Text = Elements.Family(pair).ToUpperInvariant() };
             t.AddThemeFontSizeOverride("font_size", 13);
@@ -352,6 +354,10 @@ public partial class RemirisHud : CanvasLayer
         var e = _p.Energy;
         SetBar(_hp, _hpV, _p.Health.Current, _p.Health.MaxHealth, $"{_p.Health.Current:0}/{_p.Health.MaxHealth:0}");
         SetBar(_stam, _stamV, _p.Stamina.Current, _p.Stamina.Max, $"{_p.Stamina.Current:0}/{_p.Stamina.Max:0}");
+        // v9 slice: the story HUD has no stamina row, and no Ramiris row until the first power is held
+        if (_stam.GetParent() is Control stamRow && stamRow.Visible == HideStamina) stamRow.Visible = !HideStamina;
+        bool noPower = Remiris.Story.Labyrinths.Gating && Remiris.Story.Labyrinths.ClearedCount == 0;
+        if (_energy.GetParent() is Control energyRow && energyRow.Visible == noPower) energyRow.Visible = !noPower;
         float regenPct = Remiris.Tuning.LiveTuning.Get("ramiris.regen_percent", Constants.RamirisRegenPercent);
         SetBar(_energy, _energyV, e.Energy, e.MaxEnergy, $"{e.Energy:0}/{e.MaxEnergy:0}  +{regenPct:0}%/s");
         SetBar(_mag, _magV, e.MagazineInstalled ? e.MagazineCharge : 0, e.MagazineCapacity,
@@ -373,8 +379,8 @@ public partial class RemirisHud : CanvasLayer
         float left = c.ChargeFor(Hand.Left);
         float right = c.ChargeFor(Hand.Right);
         float both = (left + right) * 0.5f;
-        var leftCol = PolarityVisuals.Color(c.CastPower(Hand.Left));
-        var rightCol = PolarityVisuals.Color(c.CastPower(Hand.Right));
+        var leftCol = PolarityVisuals.Hud(c.CastPower(Hand.Left));
+        var rightCol = PolarityVisuals.Hud(c.CastPower(Hand.Right));
         PaintCharge(_chargeL, _chargeLV, left, c.IsChargingHand(Hand.Left) ? $"L {Elements.Verb(c.CastPower(Hand.Left)).ToUpperInvariant()} {left * 100f:0}%" : "-", leftCol);
         PaintCharge(_chargeR, _chargeRV, right, c.IsChargingHand(Hand.Right) ? $"R {Elements.Verb(c.CastPower(Hand.Right)).ToUpperInvariant()} {right * 100f:0}%" : "-", rightCol);
         PaintCharge(_chargeBoth, _chargeBothV, both, c.IsCharging ? $"BOTH {both * 100f:0}%" : "-", leftCol.Lerp(rightCol, 0.5f));
@@ -450,13 +456,13 @@ public partial class RemirisHud : CanvasLayer
             var item = _p.HeldIn(h);
             bool focus = _p.HandCanCast(h);   // v5.7: powers always equipped; the left power is live while no weapon is drawn
             var el = c.SelectedFor(h);
-            _handSeals[i].Set(focus ? PolarityVisuals.Color(el) : new Color(0.45f, 0.45f, 0.45f), focus, c.IsChargingHand(h) ? c.ChargeFor(h) : 0f,
+            _handSeals[i].Set(focus ? PolarityVisuals.Hud(el) : new Color(0.45f, 0.45f, 0.45f), focus, c.IsChargingHand(h) ? c.ChargeFor(h) : 0f,
                 focus ? Elements.Name(el).Substring(0, 1) : item != null ? "W" : "-");
             bool two = _p.Inventory?.TwoHandedEquipped == true;
             string what = item == null ? (focus ? "power" : "(empty)") : item.Def.Name + (two && item.Def.Category == Remiris.Items.ItemCategory.Weapon ? " (2H)" : "") + (item.Count > 1 ? $" x{item.Count}" : "");
             string tc = _p.Caster != null && _p.Caster.TwinCastActive ? "  TC" : _p.Inventory.TwoHandedEquipped ? "  2H" : "";
             _handLabels[i].Text = $"{(h == Hand.Left ? "LEFT  " : "RIGHT  ")}{_p.Prompt(PlayerController.ActionOf(h))}{tc}\n{what}\n{_p.HandActionText(h)}";
-            _handLabels[i].Modulate = focus ? PolarityVisuals.Color(el).Lightened(0.35f) : Colors.White;
+            _handLabels[i].Modulate = focus ? PolarityVisuals.Hud(el).Lightened(0.35f) : Colors.White;
         }
         if (c.LastDual.Length > 0 && _p.LastMessageAge < 0.05f) { }
 

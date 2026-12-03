@@ -6,8 +6,14 @@
   "nodes": [
     {
       "id": "n0",
+      "who": "Narration",
+      "line": "She's singing.",
+      "next": "n0_n2"
+    },
+    {
+      "id": "n0_n2",
       "who": "Kaelin Windreed",
-      "line": "She's singing. She used to sing to the Shards to calm them. I'd forgotten.",
+      "line": "She used to sing to the Shards to calm them. I'd forgotten.",
       "next": "n1"
     },
     {

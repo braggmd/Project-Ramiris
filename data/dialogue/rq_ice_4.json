@@ -7,7 +7,13 @@
     {
       "id": "n0",
       "who": "Ice cutter",
-      "line": "There's censers strung in the roost. Little ones. Somebody's keeping the flock drunk on smoke."
+      "line": "There's censers strung in the roost. Little ones.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Ice cutter",
+      "line": "Somebody's keeping the flock drunk on smoke."
     }
   ]
 }

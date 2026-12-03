@@ -1,0 +1,31 @@
+{
+  // [DRAFT - Claude] The first New Game+ wake after the the_parting ending: its power (Hoarfrost) is carried at the highest tier reached. Plays once, on ngplus.seen.the_parting, when power.hoarfrost is first carried.
+  "id": "rb_unlock_the_parting",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "Frost writes itself along the windowsill in a slow, careful hand.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "You know what it says. It says goodbye, and then it says stay.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Narration",
+      "line": "Hoarfrost is yours from the start. The labyrinth that taught it still waits,",
+      "next": "l2_s2"
+    },
+    {
+      "id": "l2_s2",
+      "who": "Narration",
+      "line": "and its trials still have to be walked again."
+    }
+  ]
+}

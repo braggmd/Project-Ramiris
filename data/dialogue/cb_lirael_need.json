@@ -13,13 +13,25 @@
     {
       "id": "n1",
       "who": "Lirael Mossvein",
-      "line": "Feel that? That's what your power was meant for. Growing. Somebody took it and taught it to burn.",
+      "line": "Feel that? That's what your power was meant for. Growing.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Lirael Mossvein",
+      "line": "Somebody took it and taught it to burn.",
       "next": "n2"
     },
     {
       "id": "n2",
       "who": "Lirael Mossvein",
-      "line": "The Wound is a pace wider every night. I can't close it alone. I'm asking. I don't ask."
+      "line": "The Wound is a pace wider every night. I can't close it alone. I'm asking.",
+      "next": "n2_s2"
+    },
+    {
+      "id": "n2_s2",
+      "who": "Lirael Mossvein",
+      "line": "I don't ask."
     }
   ]
 }

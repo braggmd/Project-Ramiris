@@ -1,0 +1,119 @@
+{
+  // [DRAFT - Claude] Shop and service strings for the slice: generic strings, then each stall or hall with its greeting, purchase and out-of-money lines.
+
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "draft": true,
+ "about": "Shop and service strings for the slice: generic strings, then each stall or hall with its greeting, purchase and out-of-money lines.",
+ "source": "Claude/scripts/slice_text.py (story thread)",
+ "strings": {
+  "buy": "Buy",
+  "sell": "Sell",
+  "take": "Take",
+  "give": "Give",
+  "leave": "Leave",
+  "price": "{n} marks",
+  "free": "Free",
+  "one_each": "One each.",
+  "bought": "Bought {item}",
+  "sold": "Sold {item}",
+  "no_funds": "You haven't the marks for that.",
+  "full_pack": "Your pack is full.",
+  "not_for_sale": "That isn't for sale.",
+  "quest_item": "You still need this.",
+  "closed_curfew": "Shut for curfew. Back at dawn.",
+  "closed_festival": "Closed for the Festival.",
+  "first_wage": "Your first wage. Spend it, or save it.",
+  "haggle_no": "The price is the price.",
+  "empty": "Nothing for sale right now."
+ },
+ "shops": [
+  {
+   "id": "shop_festival_sweets",
+   "name": "Honey and salt",
+   "scene": "sc_p_02",
+   "who": "Stall keeper",
+   "kind": "stall",
+   "sells": [
+    {
+     "item": "ring_bread",
+     "note": "Stand-in until the sweet has its own item row"
+    }
+   ],
+   "greet": "One coin, one sweet. Don't make it a speech.",
+   "bought": "There. Don't tell your friends it was free.",
+   "no_funds": "Come back with a coin, love.",
+   "closed": "Back at second bell."
+  },
+  {
+   "id": "shop_festival_bell",
+   "name": "The bell stall",
+   "scene": "sc_p_02",
+   "who": "Stall keeper",
+   "kind": "game",
+   "sells": [],
+   "greet": "Three pebbles. Ring the bell and the sweet's yours.",
+   "win": "Ha! Look at that.",
+   "lose": "Miss and you've made an old woman very happy."
+  },
+  {
+   "id": "shop_almoner_bread",
+   "name": "The Almoner's hall",
+   "scene": "sc_1_03",
+   "who": "Ysolde Varn",
+   "kind": "charity",
+   "sells": [
+    {
+     "item": "ring_bread",
+     "price": 0,
+     "limit": "one a day"
+    }
+   ],
+   "greet": "Eat first. Talk after.",
+   "bought": "Come back tomorrow. Same time.",
+   "empty": "Gone for today. The bakers come at dawn."
+  },
+  {
+   "id": "shop_almoner_medicine",
+   "name": "The blue shelf",
+   "scene": "sc_1_03",
+   "who": "Ysolde Varn",
+   "kind": "charity",
+   "sells": [
+    {
+     "item": "herbal_salve",
+     "price": 0,
+     "limit": "one, with a reason"
+    }
+   ],
+   "greet": "Is someone ill? Tell me who, and I'll find the wax.",
+   "bought": "Blue wax, one spoon at night."
+  },
+  {
+   "id": "shop_noodles",
+   "name": "Dustveil noodles",
+   "scene": "sc_1_05",
+   "who": "Noodle seller",
+   "kind": "stall",
+   "sells": [
+    {
+     "item": "dustveil_noodles",
+     "price": 2
+    }
+   ],
+   "greet": "Pepper or no pepper?",
+   "bought": "Good answer.",
+   "no_funds": "Not on credit. Not even for Brin's kid."
+  },
+  {
+   "id": "shop_tax_desk",
+   "name": "Inkward tax desk",
+   "scene": "sc_1_05",
+   "who": "Tax clerk",
+   "kind": "service",
+   "sells": [],
+   "greet": "Seal, please. I'll check it twice.",
+   "done": "Whole. On time."
+  }
+ ]
+}

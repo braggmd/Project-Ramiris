@@ -1,0 +1,31 @@
+{
+  // [DRAFT - Claude] The first New Game+ wake after the damnation ending: its power (Pyre) is carried at the highest tier reached. Plays once, on ngplus.seen.damnation, when power.pyre is first carried.
+  "id": "rb_unlock_damnation",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "A single flame stands up calm on your palm, as if it had never done anything wrong.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "You know what it cost. It still warms you.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Narration",
+      "line": "Pyre is yours from the start. The labyrinth that taught it still waits,",
+      "next": "l2_s2"
+    },
+    {
+      "id": "l2_s2",
+      "who": "Narration",
+      "line": "and its trials still have to be walked again."
+    }
+  ]
+}

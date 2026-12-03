@@ -1,0 +1,32 @@
+{
+  // [DRAFT - Claude] HUD and menu strings Acts 3 to 5 need beyond ui.json.
+
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "draft": true,
+ "about": "HUD and menu strings Acts 3 to 5 need beyond ui.json.",
+ "source": "Claude/scripts/act3_5_text.py (story thread)",
+ "interact": {
+  "swear": "Swear",
+  "claim": "Claim",
+  "pull": "Pull",
+  "ring": "Ring",
+  "spare": "Spare",
+  "bind": "Hold",
+  "wait": "Wait",
+  "give_way": "Give way",
+  "plead": "Plead"
+ },
+ "menus": {
+  "oath_sworn": "The oath is sworn.",
+  "clock_started": "The Counter has started.",
+  "trial_open": "The door is open again.",
+  "district_open": "Open",
+  "district_shut": "Shut",
+  "district_lost": "Lost",
+  "gate_unmarked": "This gate carries no word.",
+  "window_seen": "You have seen the window.",
+  "overtime_start": "The road is open. Ride.",
+  "labyrinth_clear": "The labyrinth is clear."
+ }
+}

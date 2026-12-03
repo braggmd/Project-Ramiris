@@ -6,7 +6,7 @@
   "nodes": [
     {
       "id": "set",
-      "who": "Rhen Windmane",
+      "who": "Narration",
       "line": "He's watching the sky for weather that isn't coming.",
       "next": "ask"
     },

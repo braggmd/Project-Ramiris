@@ -25,7 +25,13 @@
     {
       "id": "r1",
       "who": "The cat",
-      "line": "After a while it walks over, sniffs your hand, and leads you to a gap behind the stall."
+      "line": "After a while it walks over, sniffs your hand,",
+      "next": "r1_s2"
+    },
+    {
+      "id": "r1_s2",
+      "who": "The cat",
+      "line": "and leads you to a gap behind the stall."
     },
     {
       "id": "r2",

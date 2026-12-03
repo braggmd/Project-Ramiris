@@ -7,7 +7,19 @@
     {
       "id": "n0",
       "who": "Saiya",
-      "line": "The night before the hunt goes bad, she sits on the roof with you and doesn't sell you anything. Not one thing. She says that's how you'll know."
+      "line": "The night before the hunt goes bad,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Saiya",
+      "line": "she sits on the roof with you and doesn't sell you anything. Not one thing.",
+      "next": "n0_s3"
+    },
+    {
+      "id": "n0_s3",
+      "who": "Saiya",
+      "line": "She says that's how you'll know."
     }
   ]
 }

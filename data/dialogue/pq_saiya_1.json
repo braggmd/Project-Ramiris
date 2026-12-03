@@ -7,7 +7,13 @@
     {
       "id": "n0",
       "who": "Saiya",
-      "line": "He's alive. The man who hummed. I saw him buying sugar in the Daymarket like a person.",
+      "line": "He's alive. The man who hummed.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Saiya",
+      "line": "I saw him buying sugar in the Daymarket like a person.",
       "next": "n1"
     },
     {

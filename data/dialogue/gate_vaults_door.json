@@ -45,7 +45,13 @@
     {
       "id": "earn",
       "who": "Sergeant Ilse Dorn",
-      "line": "There is one way in for someone like you. Do the Council's errand and they'll write you a writ.",
+      "line": "There is one way in for someone like you.",
+      "next": "earn_s2"
+    },
+    {
+      "id": "earn_s2",
+      "who": "Sergeant Ilse Dorn",
+      "line": "Do the Council's errand and they'll write you a writ.",
       "options": [
         {
           "text": "I'll do it.",

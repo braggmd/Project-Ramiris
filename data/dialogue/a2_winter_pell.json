@@ -6,8 +6,14 @@
   "nodes": [
     {
       "id": "table",
+      "who": "Narration",
+      "line": "She slides a key across the table.",
+      "next": "table_p2"
+    },
+    {
+      "id": "table_p2",
       "who": "Esen Pell",
-      "line": "She slides a key across the table. Yours. Don't lose it, I only had two cut.",
+      "line": "Yours. Don't lose it. I only had two cut.",
       "options": [
         {
           "text": "Sit down.",
@@ -23,7 +29,7 @@
     },
     {
       "id": "sat",
-      "who": "Esen Pell",
+      "who": "Narration",
       "line": "Supper is late and nobody minds."
     }
   ]

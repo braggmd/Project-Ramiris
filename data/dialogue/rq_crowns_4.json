@@ -19,7 +19,13 @@
     {
       "id": "n2",
       "who": "Mattis Glen",
-      "line": "That's not a survey. That's a road somebody's marking for something big to walk down."
+      "line": "That's not a survey.",
+      "next": "n2_s2"
+    },
+    {
+      "id": "n2_s2",
+      "who": "Mattis Glen",
+      "line": "That's a road somebody's marking for something big to walk down."
     }
   ]
 }

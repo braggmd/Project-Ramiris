@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] New Game+ run 6: the line after ng_wake, about what the wake feels like.
+  "id": "rb_run_6",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "The sixth time, the second moon seems to lean in as you pass under it.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "You pretend not to see."
+    }
+  ]
+}

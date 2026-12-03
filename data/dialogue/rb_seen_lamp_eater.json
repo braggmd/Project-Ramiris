@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] First sight of The Lamp-eater (Run 1). Plays once, sets ngplus.fresh.<run>.
+  "id": "rb_seen_lamp_eater",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "A thing like a thin man made of burnt wicks is walking down the street.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "Where it passes, the lamps go out one by one, and the dark it makes is wet."
+    }
+  ]
+}

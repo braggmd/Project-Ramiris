@@ -25,7 +25,13 @@
     {
       "id": "clean",
       "who": "Rook Vane",
-      "line": "Then you've got a trade. Don't tell your parents. I'm your parent. Tell me everything."
+      "line": "Then you've got a trade. Don't tell your parents. I'm your parent.",
+      "next": "clean_s2"
+    },
+    {
+      "id": "clean_s2",
+      "who": "Rook Vane",
+      "line": "Tell me everything."
     },
     {
       "id": "kid",

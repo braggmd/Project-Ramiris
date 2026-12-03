@@ -7,7 +7,13 @@
     {
       "id": "offer",
       "who": "Bram",
-      "line": "Two hundred and fifty. The chapel stair, after the third bell. If they catch you, I've never met you.",
+      "line": "Two hundred and fifty. The chapel stair, after the third bell.",
+      "next": "offer_s2"
+    },
+    {
+      "id": "offer_s2",
+      "who": "Bram",
+      "line": "If they catch you, I've never met you.",
       "options": [
         {
           "text": "250. Done.",
@@ -40,8 +46,14 @@
     },
     {
       "id": "threat",
-      "who": "Bram",
-      "line": "He goes pale. He does it anyway."
+      "who": "Narration",
+      "line": "He goes pale.",
+      "next": "threat_n2"
+    },
+    {
+      "id": "threat_n2",
+      "who": "Narration",
+      "line": "He does it anyway."
     },
     {
       "id": "no",

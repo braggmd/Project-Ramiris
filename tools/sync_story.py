@@ -22,6 +22,7 @@ FOLDERS = {
     "places": "data/places",
     "text": "data/text",
     "kings_hands": "data/story/kings_hands",
+    "cutscene_direction": "data/cutscenes/direction",
 }
 SINGLE = {
     "labyrinths/personal_steps.json": "data/lore/personal_steps.json",
@@ -29,6 +30,8 @@ SINGLE = {
     "documents/documents.json": "data/lore/documents.json",
 }
 SKIP = {"bosses"}
+# Level files the levels thread has grown past the vault copy (shops, homes, life). Never overwritten here.
+KEEP = {"data/levels/world_blockout.json"}
 
 
 def main():
@@ -52,7 +55,7 @@ def main():
                 dst = os.path.join("data/dialogue", f) if d == "labyrinths" else None
             else:
                 dst = os.path.join("data/dialogue", f)
-            if dst is None:
+            if dst is None or dst in KEEP:
                 continue
             if dst.startswith("data/dialogue/"):
                 vault_talks.add(f)

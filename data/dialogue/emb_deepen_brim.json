@@ -13,7 +13,13 @@
     {
       "id": "b",
       "who": "Shrine-keeper",
-      "line": "That's as deep as it goes in a body like yours. It'll burn like a beacon. Don't hold it a breath longer than you need."
+      "line": "That's as deep as it goes in a body like yours. It'll burn like a beacon.",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Shrine-keeper",
+      "line": "Don't hold it a breath longer than you need."
     }
   ]
 }

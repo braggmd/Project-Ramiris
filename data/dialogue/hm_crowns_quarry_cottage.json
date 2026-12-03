@@ -7,7 +7,19 @@
     {
       "id": "offer",
       "who": "Quarry widow",
-      "line": "My husband built it for the two of us. It's too big for one and too small for my sister. Six hundred, and you keep the roses alive.",
+      "line": "My husband built it for the two of us.",
+      "next": "offer_s2"
+    },
+    {
+      "id": "offer_s2",
+      "who": "Quarry widow",
+      "line": "It's too big for one and too small for my sister.",
+      "next": "offer_s3"
+    },
+    {
+      "id": "offer_s3",
+      "who": "Quarry widow",
+      "line": "Six hundred, and you keep the roses alive.",
       "options": [
         {
           "text": "I'll take it. (600 gold)",

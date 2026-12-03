@@ -7,7 +7,19 @@
     {
       "id": "l1",
       "who": "Narration",
-      "line": "High in the oldest tree hangs a little cage of grey wire with a bell in it. It doesn't ring. It listens. Every time somebody below says something hopeful, it twitches.",
+      "line": "High in the oldest tree hangs a little cage of grey wire with a bell in it.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "It doesn't ring. It listens.",
+      "next": "l1_s3"
+    },
+    {
+      "id": "l1_s3",
+      "who": "Narration",
+      "line": "Every time somebody below says something hopeful, it twitches.",
       "options": [
         {
           "text": "Cut it down and bury it.",
@@ -30,12 +42,24 @@
     {
       "id": "r0",
       "who": "Narration",
-      "line": "It stops twitching when the earth covers it. That night, for the first time, somebody coughs and nobody else does."
+      "line": "It stops twitching when the earth covers it.",
+      "next": "r0_s2"
+    },
+    {
+      "id": "r0_s2",
+      "who": "Narration",
+      "line": "That night, for the first time, somebody coughs and nobody else does."
     },
     {
       "id": "r1",
       "who": "Narration",
-      "line": "It twitches in your pack, listening. It isn't listening to the village any more. It's listening to you."
+      "line": "It twitches in your pack, listening. It isn't listening to the village any more.",
+      "next": "r1_s2"
+    },
+    {
+      "id": "r1_s2",
+      "who": "Narration",
+      "line": "It's listening to you."
     }
   ]
 }

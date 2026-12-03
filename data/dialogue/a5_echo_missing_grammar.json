@@ -13,13 +13,25 @@
     {
       "id": "where",
       "who": "The First King",
-      "line": "There are pages I hid where only a patient reader would look. One of them is under my own feet.",
+      "line": "There are pages I hid where only a patient reader would look.",
+      "next": "where_s2"
+    },
+    {
+      "id": "where_s2",
+      "who": "The First King",
+      "line": "One of them is under my own feet.",
       "next": "end"
     },
     {
       "id": "end",
       "who": "The First King",
-      "line": "I could read it all once. I still couldn't climb. Read it all, and then do better than me."
+      "line": "I could read it all once. I still couldn't climb.",
+      "next": "end_s2"
+    },
+    {
+      "id": "end_s2",
+      "who": "The First King",
+      "line": "Read it all, and then do better than me."
     }
   ]
 }

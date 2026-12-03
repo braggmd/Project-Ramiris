@@ -1,0 +1,358 @@
+{
+  // [DRAFT - Claude] One journal entry set per quest in Acts 3 to 5, plus the Ice Dungeon, the Deep Warren and the tomb. Same format as journal.json.
+
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "draft": true,
+ "about": "One journal entry set per quest in Acts 3 to 5, plus the Ice Dungeon, the Deep Warren and the tomb. Same format as journal.json.",
+ "source": "Claude/scripts/act3_5_text.py (story thread)",
+ "quests": {
+  "q_main_sc_3_01": {
+   "title": "The Warren key",
+   "goal": "Open the first vault and take its key.",
+   "start": "The cells are open by order. The first vault keeps the key to the rest.",
+   "done": "I have the key. It's heavier than it looks.",
+   "extra": [
+    {
+     "if": "warren.key",
+     "text": "The first vault gave up its key without a fight. That bothers me."
+    }
+   ]
+  },
+  "q_main_sc_3_02": {
+   "title": "The vaults",
+   "goal": "Work through the Veil, Sunscar and Mire vaults.",
+   "start": "Three vaults, three keepers of materials. The pages say everything answers in pairs.",
+   "done": "I know the Grammar better than I did. I'm no wiser.",
+   "extra": []
+  },
+  "q_main_sc_3_03": {
+   "title": "Kaelin Windreed",
+   "goal": "Walk with Kaelin to the shard grove.",
+   "start": "A girl in the Groves hears memories in broken glass. She has a task for me.",
+   "done": "Kaelin walks with me now. She listens to the dark the way I look at it.",
+   "extra": [
+    {
+     "if": "kaelin.shard_whole",
+     "text": "I let the memory play to its end. She cried, and didn't say why."
+    },
+    {
+     "if": "kaelin.shard_cut",
+     "text": "I cut it short before it spread. She nodded. Quicker is sometimes kinder."
+    },
+    {
+     "if": "kaelin.shard_sold",
+     "text": "I sold the shard to the Reader's people. I told myself it was a fair price."
+    }
+   ]
+  },
+  "q_main_sc_3_04": {
+   "title": "Lirael Mossvein",
+   "goal": "Walk with Lirael to the Verdant Heart.",
+   "start": "A warden in the Veil keeps one green thing alive and wants a second. She is not in a hurry.",
+   "done": "Lirael is with me. She says growing takes time, and so does this.",
+   "extra": [
+    {
+     "if": "lirael.wound_healed",
+     "text": "We healed the Wound slowly. It took a week and I'd do it again."
+    },
+    {
+     "if": "lirael.wound_burned",
+     "text": "We burned the Wound. She ran into the smoke to pull out whoever she could."
+    },
+    {
+     "if": "lirael.grove_burned_inside",
+     "text": "I burned it with them still inside. She hasn't said a word about it."
+    }
+   ]
+  },
+  "q_main_sc_3_05": {
+   "title": "Saiya's clock",
+   "goal": "Reach the monastery before the door closes.",
+   "start": "A note on Saiya's gate: visitors by appointment. Under it, another hand. The notes will get shorter.",
+   "done": "I did what I could. The pin turns at her collar.",
+   "extra": [
+    {
+     "if": "saiya.monastery_early",
+     "text": "We went at once. The monastery stood."
+    },
+    {
+     "if": "saiya.monastery_looted",
+     "text": "I stripped the outer halls first. She counted under her breath the whole time."
+    },
+    {
+     "if": "saiya.monastery_sold",
+     "text": "I sold the monastery's place to the Cult. I'm the kind of person who did that."
+    }
+   ]
+  },
+  "q_main_sc_3_06": {
+   "title": "The Frostshatter Peaks",
+   "goal": "Go to the farthest place in the game. Be quiet.",
+   "start": "The Warrenkin remember whether the city's door was kept or sold. I'm going to find out which.",
+   "done": "They told me what they remember. It was short.",
+   "extra": [
+    {
+     "if": "warrenkin.trust",
+     "text": "They remembered the door was kept. They gave me half of something old."
+    },
+    {
+     "if": "warrenkin.watched",
+     "text": "They remembered the door was sold. They watched me until I left."
+    }
+   ]
+  },
+  "q_main_sc_3_09": {
+   "title": "The truth in pieces",
+   "goal": "Read the Sentence and the First King's fragment.",
+   "start": "The Inkward archive keeps a sentence and a torn page. I'm going to read both.",
+   "done": "I read it twice. It doesn't say what I wanted it to say.",
+   "extra": [
+    {
+     "if": "lore.first_king",
+     "text": "The First King's fragment stops where it hurts. I read it again."
+    }
+   ]
+  },
+  "q_main_sc_3_10": {
+   "title": "The oaths",
+   "goal": "Hear what each companion would swear.",
+   "start": "One by one, they've each offered something. A cord, knotted three times.",
+   "done": "Where I fall, they come. It isn't a small thing to be promised.",
+   "extra": [
+    {
+     "if": "companion.saiya.oath",
+     "text": "Saiya swore it first. She looked embarrassed to have done it."
+    },
+    {
+     "if": "companion.rhen.oath",
+     "text": "Rhen swore it loudly. He meant it more quietly."
+    }
+   ]
+  },
+  "q_main_sc_3_11": {
+   "title": "The cells",
+   "goal": "See to the cells, one house at a time.",
+   "start": "The Houses, the Vein Court and the cadets all want something from me.",
+   "done": "Some of it I did right. Some of it I did quickly.",
+   "extra": []
+  },
+  "q_main_sc_3_12": {
+   "title": "Wade's thread",
+   "goal": "Find what holds Wade, before the bell.",
+   "start": "Katrina keeps a note under a paperweight: come home when you can. I'm going to find out what he is.",
+   "done": "I know the name the Cult holds him with. What I do with it is still mine.",
+   "extra": [
+    {
+     "if": "wade.thread_told",
+     "text": "I told her he's still in there. I said I'd bring him back."
+    },
+    {
+     "if": "wade.thread_kept",
+     "text": "I'm keeping his name out of this until it's safe."
+    },
+    {
+     "if": "wade.thread_used",
+     "text": "I know the name the Cult holds him with. I'm going to use it."
+    }
+   ]
+  },
+  "q_main_sc_3_13": {
+   "title": "The Vow",
+   "goal": "Pull the lever.",
+   "start": "The bell-keeper says the lever answers, and it answers for the whole city.",
+   "done": "I made the Vow. It's done, and the bell rang.",
+   "extra": [
+    {
+     "if": "ws.vow=shelter",
+     "text": "For the people: keep them safe, even if it costs time."
+    },
+    {
+     "if": "ws.vow=strike",
+     "text": "For time: find the priests before the clock runs out."
+    }
+   ]
+  },
+  "q_lab_hoarfrost": {
+   "title": "The Ice Dungeon",
+   "goal": "Cross as you came.",
+   "start": "A frozen doorway with a snowflake cut into the arch. The first bridge is narrow.",
+   "done": "At the bottom there was a plaque. He came back for no one.",
+   "extra": [
+    {
+     "if": "labyrinth.hoarfrost.echo",
+     "text": "Two figures of light walked in step. Only one of them walked out."
+    }
+   ]
+  },
+  "q_lab_draw": {
+   "title": "The Deep Warren",
+   "goal": "Ask once. Then listen.",
+   "start": "A burrow mouth in the Peaks. The Warrenkin carved the first words, low, where I'd see them if I knelt.",
+   "done": "The Warren listens. It heard what I asked, and what I didn't.",
+   "extra": []
+  },
+  "q_lab_dawnlight": {
+   "title": "The First King's tomb",
+   "goal": "Walk toward the light.",
+   "start": "Under the north-west temple, a long nave and a bench for waiting. He sleeps lightly.",
+   "done": "Seven doors answered. He waited here, and now so have I.",
+   "extra": []
+  },
+  "q_main_sc_4_01": {
+   "title": "The Counter starts",
+   "goal": "Listen to what the Rabbit Folk hear.",
+   "start": "A number is scratched into every bell, and it is dropping. The Rabbit Folk heard it first.",
+   "done": "The Counter has started. They stopped talking to me about it.",
+   "extra": [
+    {
+     "if": "clock.on",
+     "text": "They told me what they were singing. I wish they hadn't."
+    }
+   ]
+  },
+  "q_main_sc_4_02": {
+   "title": "District price",
+   "goal": "Choose which district to shield first.",
+   "start": "Each district is in one state: open, shut or lost. I can't hold them all.",
+   "done": "The first wall is up. I'll know what it cost when I see who's behind it.",
+   "extra": [
+    {
+     "if": "ws.shield_first=poor",
+     "text": "I shielded the poorest district. They had nothing else."
+    },
+    {
+     "if": "ws.shield_first=route",
+     "text": "I held the key route. If it falls, they all fall."
+    },
+    {
+     "if": "ws.shield_first=sold",
+     "text": "I shielded whoever paid the Guard most. I'm not proud of that."
+    }
+   ]
+  },
+  "q_main_sc_4_03": {
+   "title": "The Six Faces",
+   "goal": "Find every living priest before the end.",
+   "start": "Six names on the Guard's board, some crossed out. Each is found a different way.",
+   "done": "I know where they are. I know how long I have.",
+   "extra": []
+  },
+  "q_main_sc_4_04": {
+   "title": "Unknown pressure",
+   "goal": "Stop the infection at the street.",
+   "start": "It spreads from the core, house to house. Somebody has drawn a small sheaf on the wall.",
+   "done": "The street is quiet. I did what I thought best.",
+   "extra": [
+    {
+     "if": "ws.infected=cleansed",
+     "text": "It took all night. By dawn the street was grey and quiet and alive."
+    },
+    {
+     "if": "ws.infected=burned_after",
+     "text": "I cleared the houses and burned the street. The infection stopped at the firebreak."
+    },
+    {
+     "if": "ws.infected=burned_with",
+     "text": "I burned it with them inside. It was quick."
+    }
+   ]
+  },
+  "q_main_sc_4_05": {
+   "title": "The edge",
+   "goal": "Choose what you do at the edge of the city.",
+   "start": "At the outer wall a prisoner begs, and an envoy waits to make a trade.",
+   "done": "I did what I did at the edge. There is no road back from here.",
+   "extra": [
+    {
+     "if": "edge.prisoner_refused",
+     "text": "I told the prisoner no. They would live through it."
+    },
+    {
+     "if": "edge.walked",
+     "text": "I walked away from both of them."
+    },
+    {
+     "if": "edge.traded_innocent",
+     "text": "I gave the envoy a name. It wasn't mine to give."
+    }
+   ]
+  },
+  "q_main_sc_4_06": {
+   "title": "The plaza door",
+   "goal": "Stand at the door.",
+   "start": "The plaza door was opened for the Equinox every year. Tonight it opens from the other side.",
+   "done": "The moon split along a white line. Wade stood where he stood.",
+   "extra": [
+    {
+     "if": "ws.wade_branch=good",
+     "text": "I gave Wade my hand and took him home."
+    },
+    {
+     "if": "ws.wade_branch=ugly",
+     "text": "I let him walk away."
+    },
+    {
+     "if": "ws.wade_branch=bad",
+     "text": "I finished the duel."
+    },
+    {
+     "if": "ws.wade_branch=killed",
+     "text": "He yielded. I killed him anyway."
+    }
+   ]
+  },
+  "q_main_sc_4_07": {
+   "title": "Overtime",
+   "goal": "Ride the outskirts road.",
+   "start": "Past the last milestone there's no Guard. He reaches for souls where death counts.",
+   "done": "The ride is over. I'm not sure who won.",
+   "extra": [
+    {
+     "if": "overtime",
+     "text": "I rode."
+    }
+   ]
+  },
+  "q_main_sc_4_08": {
+   "title": "The late key",
+   "goal": "Go back into the cleared labyrinths.",
+   "start": "The door is open again in every labyrinth I cleared.",
+   "done": "Two layers each: the King's trial, then mine. I know them both.",
+   "extra": []
+  },
+  "q_main_sc_5_02": {
+   "title": "The door",
+   "goal": "Face the man who opened it.",
+   "start": "The door at the top of the long ramp is as tall as the sky.",
+   "done": "It's done at the door. I don't want to say how.",
+   "extra": []
+  },
+  "q_main_sc_5_03": {
+   "title": "The accounts",
+   "goal": "Hear them read back.",
+   "start": "On the stair, four hands left a note: for after, whatever after is.",
+   "done": "They read it all back to me: who lived, what I learned, what I left.",
+   "extra": [
+    {
+     "if": "companion.saiya.oath",
+     "text": "Saiya read hers last. She held the pin the whole time."
+    }
+   ]
+  },
+  "q_main_sc_5_04": {
+   "title": "The final gate",
+   "goal": "Go through the gate.",
+   "start": "A smooth arch nobody carved. It leads somewhere I haven't been.",
+   "done": "Three halls. A cold door, a scaffold, a long ramp, and handprints going up.",
+   "extra": []
+  },
+  "q_main_sc_5_05": {
+   "title": "The last room",
+   "goal": "Choose where you stand.",
+   "start": "A bench worn smooth by waiting, and a window the size of a wall.",
+   "done": "I looked. I don't want to talk about what I saw.",
+   "extra": []
+  }
+ }
+}

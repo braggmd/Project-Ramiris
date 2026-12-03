@@ -7,7 +7,13 @@
     {
       "id": "l",
       "who": "Lirael Mossvein",
-      "line": "The sludge in the walls is the same as the Wound in the Veil. This is where it starts."
+      "line": "The sludge in the walls is the same as the Wound in the Veil.",
+      "next": "l_s2"
+    },
+    {
+      "id": "l_s2",
+      "who": "Lirael Mossvein",
+      "line": "This is where it starts."
     }
   ]
 }

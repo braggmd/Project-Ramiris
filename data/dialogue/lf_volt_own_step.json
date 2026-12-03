@@ -7,7 +7,13 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "A single copper line runs out of sight, and at its end is the one thing you left unfinished longest. It's still waiting.",
+      "line": "A single copper line runs out of sight,",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Narration",
+      "line": "and at its end is the one thing you left unfinished longest. It's still waiting.",
       "next": "b"
     },
     {
@@ -36,12 +42,24 @@
     {
       "id": "v",
       "who": "Narration",
-      "line": "It takes a long time. At the end the thing is finished, and it was smaller than you remembered."
+      "line": "It takes a long time.",
+      "next": "v_s2"
+    },
+    {
+      "id": "v_s2",
+      "who": "Narration",
+      "line": "At the end the thing is finished, and it was smaller than you remembered."
     },
     {
       "id": "s",
       "who": "Narration",
-      "line": "The line goes dark behind you and ahead of you. It's restful. That's how it gets you."
+      "line": "The line goes dark behind you and ahead of you. It's restful.",
+      "next": "s_s2"
+    },
+    {
+      "id": "s_s2",
+      "who": "Narration",
+      "line": "That's how it gets you."
     }
   ]
 }

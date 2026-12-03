@@ -7,7 +7,13 @@
     {
       "id": "n0",
       "who": "Kaelin Windreed",
-      "line": "The Matron says the First King's memory is a gift. Something that big doesn't come as a gift.",
+      "line": "The Matron says the First King's memory is a gift.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Kaelin Windreed",
+      "line": "Something that big doesn't come as a gift.",
       "next": "n1"
     },
     {

@@ -7,7 +7,13 @@
     {
       "id": "say",
       "who": "Grove quartermaster",
-      "line": "The lodges are for Wardens and friends of Wardens. Walk the grove road with Sorrel a while. Then come back."
+      "line": "The lodges are for Wardens and friends of Wardens.",
+      "next": "say_s2"
+    },
+    {
+      "id": "say_s2",
+      "who": "Grove quartermaster",
+      "line": "Walk the grove road with Sorrel a while. Then come back."
     }
   ]
 }

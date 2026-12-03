@@ -7,7 +7,13 @@
     {
       "id": "l1",
       "who": "Hesper",
-      "line": "The well under your city is only our door. Our house is where your maps stop. Past the Peaks, where the storm breaks on the stone and leaves a gap.",
+      "line": "The well under your city is only our door. Our house is where your maps stop.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Hesper",
+      "line": "Past the Peaks, where the storm breaks on the stone and leaves a gap.",
       "options": [
         {
           "text": "Show me.",
@@ -33,7 +39,13 @@
     {
       "id": "r1",
       "who": "Hesper",
-      "line": "Because one of ours owes you a breath. Or you owe us one. I forget which. It's the same thing."
+      "line": "Because one of ours owes you a breath. Or you owe us one. I forget which.",
+      "next": "r1_s2"
+    },
+    {
+      "id": "r1_s2",
+      "who": "Hesper",
+      "line": "It's the same thing."
     }
   ]
 }

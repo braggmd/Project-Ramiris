@@ -40,18 +40,30 @@
     },
     {
       "id": "helped",
-      "who": "Cult runner",
-      "line": "They stare at you as if you've done something nobody does. Then they run, holding one arm. People at the windows saw."
+      "who": "Narration",
+      "line": "They stare at you as if you've done something nobody does.",
+      "next": "helped_s2"
+    },
+    {
+      "id": "helped_s2",
+      "who": "Narration",
+      "line": "Then they run, holding one arm. People at the windows saw."
     },
     {
       "id": "left",
-      "who": "Cult runner",
+      "who": "Narration",
       "line": "Behind you the stall creaks. When you look back, it's empty."
     },
     {
       "id": "took",
-      "who": "Cult runner",
-      "line": "Under the rags in the satchel is a bread-stamp with a little sheaf cut into it. When you look up, the runner is gone."
+      "who": "Narration",
+      "line": "Under the rags in the satchel is a bread-stamp with a little sheaf cut into it.",
+      "next": "took_s2"
+    },
+    {
+      "id": "took_s2",
+      "who": "Narration",
+      "line": "When you look up, the runner is gone."
     }
   ]
 }

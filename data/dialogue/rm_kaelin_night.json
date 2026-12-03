@@ -6,8 +6,14 @@
   "nodes": [
     {
       "id": "n0",
-      "who": "Kaelin Windreed",
-      "line": "She sleeps with her head on your shoulder and the Shards go quiet around her. She says it's the first silence she's ever liked."
+      "who": "Narration",
+      "line": "She sleeps with her head on your shoulder and the Shards go quiet around her.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "She says it's the first silence she's ever liked."
     }
   ]
 }

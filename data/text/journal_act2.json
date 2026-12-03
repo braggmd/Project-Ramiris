@@ -1,0 +1,188 @@
+{
+  // [DRAFT - Claude] One journal entry set per Act 2 quest. Same format as journal.json.
+
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "draft": true,
+ "about": "One journal entry set per Act 2 quest. Same format as journal.json.",
+ "source": "Claude/scripts/act2_text.py (story thread)",
+ "quests": {
+  "q_main_sc_2_01": {
+   "title": "Household winter",
+   "goal": "Get through the winter with the people who took you in.",
+   "start": "Winter closes two cell gates. We'll be shut in together until the thaw.",
+   "done": "Supper is late, and nobody minds. I think this is what a house is.",
+   "extra": []
+  },
+  "q_main_sc_2_02": {
+   "title": "The open map",
+   "goal": "Go beyond the wall. Be quick out there.",
+   "start": "Beyond the wall the roads are quiet, and there are white stone figures in the grass.",
+   "done": "The road warden told me the careful ones stay in the city. Out here I should be quick.",
+   "extra": [
+    {
+     "if": "place=statue",
+     "text": "One of the figures had a child's mitten tied to its wrist. Somebody still comes."
+    }
+   ]
+  },
+  "q_main_sc_2_06": {
+   "title": "Missing caravans",
+   "goal": "Find out who is raiding the House routes and who buys the horns.",
+   "start": "The House route board is full of losses. Beasts took them, and somebody is selling the horns.",
+   "done": "A fence at the trophy market named a hill beyond the Veinworks. It has a cold door.",
+   "extra": [
+    {
+     "if": "shepherd.clue_paid",
+     "text": "I paid for the name of the hill. He pocketed the coin."
+    },
+    {
+     "if": "shepherd.clue_threat",
+     "text": "I told him the Guard would hear his name. He went pale."
+    },
+    {
+     "if": "shepherd.clue_favor",
+     "text": "I called in a favour from the Syndicate. He didn't argue."
+    }
+   ]
+  },
+  "q_main_sc_2_07": {
+   "title": "Rhen Windmane",
+   "goal": "Meet Rhen on the Reach.",
+   "start": "A rider pulled me back from the White Wall. He says the Clans want to be seen.",
+   "done": "Rhen rides with me now. I still don't know what the Clans will get from the city.",
+   "extra": [
+    {
+     "if": "companion.rhen.recruited",
+     "text": "I said I'd ride. He said to ride faster."
+    }
+   ]
+  },
+  "q_main_sc_2_08": {
+   "title": "The handler",
+   "goal": "Follow Varn's letters to a believer in Dustveil.",
+   "start": "Varn's letters name a handler in the Dustveil cells. He says she fed his sister when nobody did.",
+   "done": "I know where the bread-stamp comes from. I know who it costs.",
+   "extra": [
+    {
+     "if": "handler.talked_down",
+     "text": "I listened. He told me everything."
+    },
+    {
+     "if": "handler.broken",
+     "text": "I broke him. He named Varn, and the Guard took the girl anyway."
+    }
+   ]
+  },
+  "q_main_sc_2_09": {
+   "title": "The Listening Well",
+   "goal": "Decide what you owe the hooded child's people.",
+   "start": "An elder in Warrenrow says I owe one of theirs a breath. I know whose.",
+   "done": "The Well has an answer for me. I'll know if it was the right one in the morning.",
+   "extra": [
+    {
+     "if": "ws.rf.state=open",
+     "text": "The Well is open to me. I'm to come down when I need to."
+    },
+    {
+     "if": "ws.rf.state=closed",
+     "text": "They'll move what they can before the Guard comes. I couldn't stop that."
+    },
+    {
+     "if": "ws.rf.state=still_hidden",
+     "text": "I'm to forget. It's harder than it sounds."
+    },
+    {
+     "if": "ws.rf.state=sold",
+     "text": "I sold the map. By morning the tunnel was empty."
+    }
+   ]
+  },
+  "q_main_sc_2_10": {
+   "title": "The Mender's lab",
+   "goal": "Go down under the Warrenrow digs.",
+   "start": "There's a lab under the digs, and a man who says it hurts less than it did.",
+   "done": "He gave a wolf a shape. Then he stepped back into the tank.",
+   "extra": []
+  },
+  "q_main_sc_2_11": {
+   "title": "Who you house",
+   "goal": "Bring your parent home. Choose how.",
+   "start": "A note under the door. My parent, for the Shepherd's map, tonight, at the cold door.",
+   "done": "My parent is home. I'll know what it cost when the morning comes.",
+   "extra": [
+    {
+     "if": "house.ransom_paid",
+     "text": "I paid what they asked. The parent came home shaking and alive."
+    },
+    {
+     "if": "house.rescued",
+     "text": "I went in at the cold door. The parent walked out with me."
+    },
+    {
+     "if": "house.traded_lead",
+     "text": "A cell will be raided by morning, and I put it there."
+    },
+    {
+     "if": "house.traded_family",
+     "text": "My parent is home. Two streets over, a door was kicked in before dawn."
+    }
+   ]
+  },
+  "q_main_sc_2_12": {
+   "title": "The Preview Chamber",
+   "goal": "Answer in pairs.",
+   "start": "A chamber under the Crucible. It answers in pairs: hot and cold, push and pull.",
+   "done": "I did it under pressure. I didn't argue with it.",
+   "extra": []
+  },
+  "q_main_sc_2_13": {
+   "title": "The crane line",
+   "goal": "Use the pylons.",
+   "start": "The pylons along the crane line still hold charge. A runner told me to use theirs.",
+   "done": "I'm still in one piece. The pylons are warm.",
+   "extra": []
+  },
+  "q_main_sc_2_14": {
+   "title": "The Spine gate",
+   "goal": "Hold the gate while the road empties.",
+   "start": "Civilians are coming up the road and the Beasts are right behind them. Kessel stood at the back.",
+   "done": "The gate held. I'm not sure what it cost.",
+   "extra": [
+    {
+     "if": "road.gift3.lantern",
+     "text": "I covered the last cart through."
+    },
+    {
+     "if": "road.gift3.iron",
+     "text": "I charged into the flock. They broke."
+    },
+    {
+     "if": "choke3.gate_closed_early",
+     "text": "I closed the gate with them still outside."
+    }
+   ]
+  },
+  "q_lab_volt": {
+   "title": "Stormheart",
+   "goal": "Walk the circuits. Don't rush.",
+   "start": "Under Thunder's Crown, a door that remembers a rider. Rhen says it makes you do everything twice.",
+   "done": "A young King tested every switch twice, and a Windborne rider walked beside him. I'm not sure how that ends.",
+   "extra": []
+  },
+  "q_lab_aqua": {
+   "title": "The Shallows",
+   "goal": "Heal what the tide gave back.",
+   "start": "In the Shallows the water is dark and a pale shape lies beneath it. Black runs from five sores along its side.",
+   "done": "It isn't angry. It's hurting. Whatever the sores were, the tide took them.",
+   "extra": []
+  },
+  "q_lab_thrum": {
+   "title": "Ironroot Cathedral",
+   "goal": "Give what the room asks.",
+   "start": "A door that rings: leave what you came with. The trees bend apart when I do.",
+   "done": "The last ring died away, and the tree was quiet for the first time in nine hundred years.",
+   "extra": []
+  }
+ }
+}

@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] An NPC senses something off about the player, without remembering. pro_origin_orphan on a New Game+ run.
+  "id": "rb_sense_shelter_kid",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Shelter kid",
+      "line": "You're not scared of the grates. Everyone's scared of the grates. What do you know?"
+    }
+  ]
+}

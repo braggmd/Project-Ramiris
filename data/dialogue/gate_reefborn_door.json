@@ -45,7 +45,13 @@
     {
       "id": "earn",
       "who": "Mother Sela",
-      "line": "There is one way in for someone like you. Dive the bell net and bring up what the storm put in it.",
+      "line": "There is one way in for someone like you.",
+      "next": "earn_s2"
+    },
+    {
+      "id": "earn_s2",
+      "who": "Mother Sela",
+      "line": "Dive the bell net and bring up what the storm put in it.",
       "options": [
         {
           "text": "I'll do it.",

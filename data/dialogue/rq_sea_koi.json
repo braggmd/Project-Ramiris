@@ -7,13 +7,25 @@
     {
       "id": "n0",
       "who": "Reefborn child",
-      "line": "Last year a hundred and twelve. This year sixty. Something's eating them, or something's scaring them.",
+      "line": "Last year a hundred and twelve. This year sixty.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Reefborn child",
+      "line": "Something's eating them, or something's scaring them.",
       "next": "n1"
     },
     {
       "id": "n1",
       "who": "Reefborn child",
-      "line": "Will you come out at night and count with me? You have to be quiet. They hate talkers."
+      "line": "Will you come out at night and count with me? You have to be quiet.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Reefborn child",
+      "line": "They hate talkers."
     }
   ]
 }

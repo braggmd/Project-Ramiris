@@ -7,13 +7,25 @@
     {
       "id": "a",
       "who": "Tessaly Moor",
-      "line": "Don't. Please. If they find me here they'll take my place, and my mother sold her loom for it.",
+      "line": "Don't. Please.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Tessaly Moor",
+      "line": "If they find me here they'll take my place, and my mother sold her loom for it.",
       "next": "b"
     },
     {
       "id": "b",
       "who": "Tessaly Moor",
-      "line": "A man pays me a silver a page. He's very polite. He says the pages want to be read by someone who'll finish them.",
+      "line": "A man pays me a silver a page. He's very polite.",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Tessaly Moor",
+      "line": "He says the pages want to be read by someone who'll finish them.",
       "options": [
         {
           "text": "Who is he?",
@@ -51,7 +63,13 @@
     {
       "id": "d",
       "who": "Tessaly Moor",
-      "line": "Here. All of them. He meets me at the Inkward foot on the first bell, every third night."
+      "line": "Here. All of them.",
+      "next": "d_s2"
+    },
+    {
+      "id": "d_s2",
+      "who": "Tessaly Moor",
+      "line": "He meets me at the Inkward foot on the first bell, every third night."
     }
   ]
 }

@@ -7,7 +7,13 @@
     {
       "id": "p",
       "who": "Echo",
-      "line": "Seven lights in the door. The old man looks at them for a long time, then lies down to sleep.",
+      "line": "Seven lights in the door.",
+      "next": "p_s2"
+    },
+    {
+      "id": "p_s2",
+      "who": "Echo",
+      "line": "The old man looks at them for a long time, then lies down to sleep.",
       "options": [
         {
           "text": "Say nothing.",

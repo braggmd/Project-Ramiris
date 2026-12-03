@@ -7,7 +7,13 @@
     {
       "id": "warned",
       "who": "King's Guard",
-      "line": "Shove somebody in front of me again and you'll spend the night on the Stair. Walk it off.",
+      "line": "Shove somebody in front of me again and you'll spend the night on the Stair.",
+      "next": "warned_s2"
+    },
+    {
+      "id": "warned_s2",
+      "who": "King's Guard",
+      "line": "Walk it off.",
       "next": "walk"
     },
     {

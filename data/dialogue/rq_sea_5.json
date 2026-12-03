@@ -40,7 +40,13 @@
     {
       "id": "clean",
       "who": "Maren Shoal",
-      "line": "The black runs out of it like ink in rain. It dives, and doesn't come back up. That's the best goodbye there is."
+      "line": "The black runs out of it like ink in rain. It dives, and doesn't come back up.",
+      "next": "clean_s2"
+    },
+    {
+      "id": "clean_s2",
+      "who": "Maren Shoal",
+      "line": "That's the best goodbye there is."
     },
     {
       "id": "off",

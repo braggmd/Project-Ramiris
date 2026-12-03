@@ -6,8 +6,14 @@
   "nodes": [
     {
       "id": "wound",
-      "who": "Armoured man",
-      "line": "He says nothing. A gauntlet presses your hand over the bite and holds it there, longer than it needs to.",
+      "who": "Narration",
+      "line": "He says nothing. A gauntlet presses your hand over the bite and holds it there,",
+      "next": "wound_s2"
+    },
+    {
+      "id": "wound_s2",
+      "who": "Narration",
+      "line": "longer than it needs to.",
       "options": [
         {
           "text": "Who...",
@@ -35,7 +41,7 @@
     },
     {
       "id": "pause",
-      "who": "Armoured man",
+      "who": "Narration",
       "line": "He stops for one breath. Then he's gone down the stair, against the crowd.",
       "next": "katrina"
     },

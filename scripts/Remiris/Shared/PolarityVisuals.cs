@@ -23,7 +23,7 @@ public static class PolarityVisuals
     {
         { Polarity.Kinetic, new(H("#EAF4FF"), H("#C8F5FF"), H("#C8F5FF"), 3.0f, "K",           // v6.1 Framer final: Hoarfrost #EAF4FF frosty white
             "chevrons and straight speed streaks", "fast linear push, short trail, snap stop") },
-        { Polarity.Thermal, new(H("#E0442A"), H("#FFC896"), H("#7CC8FF"), 3.0f, "T",   /* v6.1 Framer final: Pyre #E0442A */           // [sheet] heat orange, shimmer peach, cold ice blue
+        { Polarity.Thermal, new(H("#E0442A"), H("#FFC896"), H("#96C4FF"), 3.0f, "T",   /* v6.1 Framer final: Pyre #E0442A */           // [sheet] heat orange, shimmer peach, cold ice blue
             "split disc, warm half and cold half", "heat rises in shimmer, cold falls as frost") },
         { Polarity.Electrostatic, new(H("#C77DFF"), H("#F2E6FF"), H("#F2E6FF"), 4.0f, "E",   /* v6.1: Volt #C77DFF, white-hot core #F2E6FF */     // [sheet]
             "jagged branching zigzags", "instant flicker, crawls along metal") },
@@ -50,6 +50,18 @@ public static class PolarityVisuals
     public static Color Fill(Polarity p) => p == Polarity.Gravitational ? DrawFill : Table[p].Primary;
     /// <summary>v6.1: inner core colour (Volt = white-hot core, others = accent).</summary>
     public static Color Core(Polarity p) => p == Polarity.Electrostatic ? VoltCore : Table[p].Accent;
+
+    /// <summary>Art Bible final (12/03): the colour a power wears on the HUD (Pyre glyph orange, Hoarfrost halo blue, others their main hue).</summary>
+    public static Color Hud(Polarity p) => p switch
+    {
+        Polarity.Thermal => PyreHud,
+        Polarity.Kinetic => HoarfrostHud,
+        _ => Table[p].Primary,
+    };
+    public static readonly Color PyreHud = H("#FF7A2E");
+    public static readonly Color HoarfrostHud = H("#96C4FF");
+    /// <summary>Art Bible final: Shadow is true black with this violet rim.</summary>
+    public static readonly Color ShadowRim = H("#6A3A8A");
 
     public static PolarityLook Get(Polarity p) => Table[p];
     public static Color Color(Polarity p, bool negative = false) => negative ? Table[p].Negative : Table[p].Primary;
@@ -94,7 +106,7 @@ public static class PolarityVisuals
         { "charred",  H("#1E1A18") },   // matte black, ash
         { "scorch",   H("#C45A18") },   // dry heat on something that will not catch
         { "chilled",  H("#CFEFFF") },   // frost rim
-        { "frozen",   H("#8FD0F0") },   // ice skin, slows
+        { "frozen",   H("#96C4FF") },   // ice skin, slows
         { "wet",      H("#4A6E8A") },   // darker, glossy
         { "steam",    H("#D8E2E8") },   // soft white puffs
         { "oil",      H("#2A2418") },   // sheen #7A5CA0 (OilSheen)

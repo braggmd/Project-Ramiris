@@ -7,7 +7,13 @@
     {
       "id": "a",
       "who": "Rhen Windmane",
-      "line": "Their wagons are in the ditch and their drivers are walking home. Not bad for a city rider."
+      "line": "Their wagons are in the ditch and their drivers are walking home.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Rhen Windmane",
+      "line": "Not bad for a city rider."
     }
   ]
 }

@@ -7,7 +7,13 @@
     {
       "id": "n0",
       "who": "Rhen Windmane",
-      "line": "This is a rider's knot. My great-great-grandmother tied these. Nobody's tied one like it in a hundred years.",
+      "line": "This is a rider's knot. My great-great-grandmother tied these.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Rhen Windmane",
+      "line": "Nobody's tied one like it in a hundred years.",
       "next": "n1"
     },
     {

@@ -13,7 +13,13 @@
     {
       "id": "b",
       "who": "Tamsin Horne",
-      "line": "When the horn goes, look up at the balcony. Everybody looks at me. I'm only the noise before him."
+      "line": "When the horn goes, look up at the balcony. Everybody looks at me.",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Tamsin Horne",
+      "line": "I'm only the noise before him."
     }
   ]
 }

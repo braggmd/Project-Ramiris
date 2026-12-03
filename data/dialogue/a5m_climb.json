@@ -7,7 +7,19 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "You've climbed more steps than the tower has. Outside the arrow slits there is no city any more, only dark, and the second moon, very close.",
+      "line": "You've climbed more steps than the tower has.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Narration",
+      "line": "Outside the arrow slits there is no city any more,",
+      "next": "a_s3"
+    },
+    {
+      "id": "a_s3",
+      "who": "Narration",
+      "line": "only dark, and the second moon, very close.",
       "next": "b"
     },
     {
@@ -19,7 +31,13 @@
     {
       "id": "c",
       "who": "Rhen Windmane",
-      "line": "I've ridden into storms that felt like this. You keep going because turning round takes longer."
+      "line": "I've ridden into storms that felt like this.",
+      "next": "c_s2"
+    },
+    {
+      "id": "c_s2",
+      "who": "Rhen Windmane",
+      "line": "You keep going because turning round takes longer."
     }
   ]
 }

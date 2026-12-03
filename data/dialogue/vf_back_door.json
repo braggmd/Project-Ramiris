@@ -7,13 +7,25 @@
     {
       "id": "a",
       "who": "Dame Ysra Vale",
-      "line": "You used the door. Good. Most people knock on the front and ask for the King. He doesn't come down.",
+      "line": "You used the door. Good. Most people knock on the front and ask for the King.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Dame Ysra Vale",
+      "line": "He doesn't come down.",
       "next": "b"
     },
     {
       "id": "b",
       "who": "Dame Ysra Vale",
-      "line": "The Almoner feeds Warrenrow, and for every bowl she writes a name. The names go in a book. We want the book.",
+      "line": "The Almoner feeds Warrenrow, and for every bowl she writes a name.",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Dame Ysra Vale",
+      "line": "The names go in a book. We want the book.",
       "options": [
         {
           "text": "Why don't you take it yourselves?",
@@ -28,13 +40,25 @@
     {
       "id": "c",
       "who": "Dame Ysra Vale",
-      "line": "Because they know our faces, and every time we come they've moved the night before. They don't know yours yet.",
+      "line": "Because they know our faces, and every time we come they've moved the night before.",
+      "next": "c_s2"
+    },
+    {
+      "id": "c_s2",
+      "who": "Dame Ysra Vale",
+      "line": "They don't know yours yet.",
       "next": "d"
     },
     {
       "id": "d",
       "who": "Dame Ysra Vale",
-      "line": "Under her hall, behind the bread ovens. Orren will walk you to the street. Past that you're alone.",
+      "line": "Under her hall, behind the bread ovens. Orren will walk you to the street.",
+      "next": "d_s2"
+    },
+    {
+      "id": "d_s2",
+      "who": "Dame Ysra Vale",
+      "line": "Past that you're alone.",
       "options": [
         {
           "text": "I'll bring it.",
@@ -52,7 +76,13 @@
     {
       "id": "f",
       "who": "Dame Ysra Vale",
-      "line": "Then you walk back out the door, and it forgets you. No harm done. No second door, either.",
+      "line": "Then you walk back out the door, and it forgets you. No harm done.",
+      "next": "f_s2"
+    },
+    {
+      "id": "f_s2",
+      "who": "Dame Ysra Vale",
+      "line": "No second door, either.",
       "next": "e2"
     },
     {

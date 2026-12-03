@@ -40,18 +40,30 @@
     },
     {
       "id": "now",
-      "who": "Saiya",
+      "who": "Narration",
       "line": "She's already walking. Her hand isn't on the pin."
     },
     {
       "id": "loot",
       "who": "Saiya",
-      "line": "Fine. Quickly. She counts under her breath the whole time."
+      "line": "Fine. Quickly.",
+      "next": "loot_n2"
+    },
+    {
+      "id": "loot_n2",
+      "who": "Narration",
+      "line": "She counts under her breath the whole time."
     },
     {
       "id": "sold",
-      "who": "Saiya",
-      "line": "You never see her again in the city. Her stall stands empty, with the crescent pin left on the counter."
+      "who": "Narration",
+      "line": "You never see her again in the city.",
+      "next": "sold_s2"
+    },
+    {
+      "id": "sold_s2",
+      "who": "Narration",
+      "line": "Her stall stands empty, with the crescent pin left on the counter."
     }
   ]
 }

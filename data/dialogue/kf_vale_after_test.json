@@ -7,13 +7,25 @@
     {
       "id": "a",
       "who": "Dame Ysra Vale",
-      "line": "You stood where most people run. The Flame doesn't thank anyone. Consider this the nearest thing.",
+      "line": "You stood where most people run. The Flame doesn't thank anyone.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Dame Ysra Vale",
+      "line": "Consider this the nearest thing.",
       "next": "b"
     },
     {
       "id": "b",
       "who": "Dame Ysra Vale",
-      "line": "The right hand guards the King you can see. We guard the one you can't. Five of us, now one short."
+      "line": "The right hand guards the King you can see. We guard the one you can't.",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Dame Ysra Vale",
+      "line": "Five of us, now one short."
     }
   ]
 }

@@ -13,7 +13,13 @@
     {
       "id": "end",
       "who": "The First King",
-      "line": "Two of you, then. I sealed what the first one called. You'll have to live with what you've called."
+      "line": "Two of you, then. I sealed what the first one called.",
+      "next": "end_s2"
+    },
+    {
+      "id": "end_s2",
+      "who": "The First King",
+      "line": "You'll have to live with what you've called."
     }
   ]
 }

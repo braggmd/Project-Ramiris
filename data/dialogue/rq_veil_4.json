@@ -13,7 +13,13 @@
     {
       "id": "n1",
       "who": "Bryn",
-      "line": "It comes all the way from the city. Somebody's been pouring their bad into our forest."
+      "line": "It comes all the way from the city.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Bryn",
+      "line": "Somebody's been pouring their bad into our forest."
     }
   ]
 }

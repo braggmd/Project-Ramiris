@@ -13,7 +13,13 @@
     {
       "id": "n1",
       "who": "Lirael Mossvein",
-      "line": "Here. The sludge binds to the blood through the lungs. If you can draw it out while I hold them still..."
+      "line": "Here. The sludge binds to the blood through the lungs.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Lirael Mossvein",
+      "line": "If you can draw it out while I hold them still..."
     }
   ]
 }

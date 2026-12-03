@@ -308,6 +308,12 @@
    "note": "Priest hunt clues, e.g. hunt.mender.clue_river"
   },
   {
+   "prefix": "feed.",
+   "type": "flag",
+   "setBy": "Story/StoryFeeds.cs",
+   "note": "one per row of data/story/feeds.json already paid"
+  },
+  {
    "prefix": "emb.",
    "type": "value",
    "setBy": "Systems/EmbodimentSurge.cs",
@@ -396,6 +402,42 @@
    "type": "value",
    "setBy": "Systems/SoulSave.cs + Rebirth",
    "note": "ws.ngplus.run, .memory"
+  },
+  {
+   "prefix": "ws.body.",
+   "type": "value",
+   "setBy": "scripts/Remiris/Levels/Rebirth.cs",
+   "note": "the current body (build, face, ...) carried across a rebirth (registered 12/03, KI-12)"
+  },
+  {
+   "prefix": "ws.director.",
+   "type": "value",
+   "setBy": "scripts/Remiris/Story/StreetDirector.cs",
+   "note": "street director memory (cooldowns, last moments) (registered 12/03, KI-12)"
+  },
+  {
+   "prefix": "ws.heart.major.",
+   "type": "value",
+   "setBy": "scripts/Remiris/Levels/DawnKit.cs, FestivalCourse.cs",
+   "note": "major Heart moments taken, one per moment id (registered 12/03, KI-12)"
+  },
+  {
+   "prefix": "ws.power.tier.",
+   "type": "value",
+   "setBy": "scripts/Remiris/Systems/SoulSave.cs",
+   "note": "tier per power (power.tier.<power>), carried by the soul (registered 12/03, KI-12)"
+  },
+  {
+   "prefix": "ws.thrum.",
+   "type": "value",
+   "setBy": "scripts/Remiris/Levels/OpenKits.cs",
+   "note": "Thrum labyrinth room state (registered 12/03, KI-12)"
+  },
+  {
+   "prefix": "ws.ending.tether.",
+   "type": "value",
+   "setBy": "scripts/Remiris/Levels/EndingSpots.cs",
+   "note": "ending place tethers (registered 12/03, KI-12)"
   }
  ],
  "renames": [
@@ -8867,6 +8909,20 @@
    ]
   },
   {
+   "name": "ws.act",
+   "type": "value",
+   "set_by": [
+    "scripts/Remiris/Story/Campaign.cs"
+   ],
+   "read_by": [],
+   "from": [
+    "code"
+   ],
+   "kind": "int",
+   "default": "1",
+   "note": "scripts/Remiris/Story/Campaign.cs and QuestLog (the act, 1-5) (registered 12/03, KI-12)"
+  },
+  {
    "name": "ws.clock.minutes",
    "type": "value",
    "set_by": [
@@ -9466,6 +9522,20 @@
    ]
   },
   {
+   "name": "ws.marks",
+   "type": "value",
+   "set_by": [
+    "scripts/Remiris/Levels/Rebirth.cs"
+   ],
+   "read_by": [],
+   "from": [
+    "code"
+   ],
+   "kind": "int",
+   "default": "0",
+   "note": "scripts/Remiris/Levels/Rebirth.cs (KI-28: should be ws.money, the purse key) (registered 12/03, KI-12)"
+  },
+  {
    "name": "ws.marn.day",
    "type": "value",
    "set_by": [
@@ -9500,6 +9570,20 @@
    "from": [
     "code"
    ]
+  },
+  {
+   "name": "ws.origin",
+   "type": "value",
+   "set_by": [
+    "scripts/Remiris/Systems/QuestCampaign.cs"
+   ],
+   "read_by": [],
+   "from": [
+    "code"
+   ],
+   "kind": "enum",
+   "default": "family",
+   "note": "scripts/Remiris/Systems/QuestCampaign.cs and character creation: family | orphan | escaped (registered 12/03, KI-12)"
   },
   {
    "name": "ws.overtime_lost",
@@ -9546,6 +9630,20 @@
    "from": [
     "quests"
    ]
+  },
+  {
+   "name": "ws.place",
+   "type": "value",
+   "set_by": [
+    "scripts/Remiris/Story/QuestLog.cs"
+   ],
+   "read_by": [],
+   "from": [
+    "code"
+   ],
+   "kind": "string",
+   "default": "",
+   "note": "scripts/Remiris/Story/QuestLog.cs (the named place the player is in) (registered 12/03, KI-12)"
   },
   {
    "name": "ws.player.body.height",

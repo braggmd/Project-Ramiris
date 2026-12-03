@@ -7,19 +7,49 @@
     {
       "id": "still",
       "who": "The stopped world",
-      "line": "Your strength runs out, and so does its. Neither of you can finish. It knows it is ahead. It always was.",
+      "line": "Your strength runs out, and so does its. Neither of you can finish.",
+      "next": "still_s2"
+    },
+    {
+      "id": "still_s2",
+      "who": "The stopped world",
+      "line": "It knows it is ahead. It always was.",
       "next": "turn"
     },
     {
       "id": "turn",
       "who": "The stopped world",
-      "line": "Then every light you were ever healed by turns at once. Every hearth in the Ring. Every band of green at the edge of the world.",
+      "line": "Then every light you were ever healed by turns at once. Every hearth in the Ring.",
+      "next": "turn_s2"
+    },
+    {
+      "id": "turn_s2",
+      "who": "The stopped world",
+      "line": "Every band of green at the edge of the world.",
       "next": "form"
     },
     {
       "id": "form",
       "who": "The stopped world",
-      "line": "The light gathers into someone standing beside you. A woman made of light, a head taller than you and broad in the shoulder, plain-faced and patient. She looks like nobody, and like somebody you'd trust to hold a door.",
+      "line": "The light gathers into someone standing beside you.",
+      "next": "form_s2"
+    },
+    {
+      "id": "form_s2",
+      "who": "The stopped world",
+      "line": "A woman made of light, a head taller than you and broad in the shoulder,",
+      "next": "form_s3"
+    },
+    {
+      "id": "form_s3",
+      "who": "The stopped world",
+      "line": "plain-faced and patient.",
+      "next": "form_s4"
+    },
+    {
+      "id": "form_s4",
+      "who": "The stopped world",
+      "line": "She looks like nobody, and like somebody you'd trust to hold a door.",
       "next": "touch"
     },
     {

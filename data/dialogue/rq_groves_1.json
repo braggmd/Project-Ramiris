@@ -28,12 +28,24 @@
     {
       "id": "heard",
       "who": "Sorrel",
-      "line": "Then stand in the next storm and point where it comes from. The Matron won't believe me alone."
+      "line": "Then stand in the next storm and point where it comes from.",
+      "next": "heard_s2"
+    },
+    {
+      "id": "heard_s2",
+      "who": "Sorrel",
+      "line": "The Matron won't believe me alone."
     },
     {
       "id": "same",
       "who": "Sorrel",
-      "line": "Then you'll learn. Stand in the next storm with me, and listen until one of them lies."
+      "line": "Then you'll learn.",
+      "next": "same_s2"
+    },
+    {
+      "id": "same_s2",
+      "who": "Sorrel",
+      "line": "Stand in the next storm with me, and listen until one of them lies."
     }
   ]
 }

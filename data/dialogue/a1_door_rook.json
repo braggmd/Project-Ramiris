@@ -35,17 +35,23 @@
     {
       "id": "taste",
       "who": "Rook Vane",
-      "line": "A day, then. You'll see what it costs. What it gets you is the stall that hid you, and a door below it."
+      "line": "A day, then. What does it cost? You'll find out.",
+      "next": "taste_s2"
+    },
+    {
+      "id": "taste_s2",
+      "who": "Rook Vane",
+      "line": "It buys the stall that hid you, and a door below it."
     },
     {
       "id": "commit",
       "who": "Rook Vane",
-      "line": "Then you're ours. Boots by the door."
+      "line": "Then you're mine. Don't tell anyone. Who would you tell?"
     },
     {
       "id": "walk",
       "who": "Rook Vane",
-      "line": "Shelter's open till curfew. Don't be the last in line."
+      "line": "Shelter's open till curfew. Late kids get noticed. Do you want to be noticed?"
     }
   ]
 }

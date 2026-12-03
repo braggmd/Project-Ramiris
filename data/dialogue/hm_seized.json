@@ -13,7 +13,13 @@
     {
       "id": "say",
       "who": "House agent",
-      "line": "Three payments. The House is a creature of its word. But the House also has a problem in the Veinworks that needs a quiet person.",
+      "line": "Three payments. The House is a creature of its word.",
+      "next": "say_s2"
+    },
+    {
+      "id": "say_s2",
+      "who": "House agent",
+      "line": "But the House also has a problem in the Veinworks that needs a quiet person.",
       "options": [
         {
           "text": "What kind of problem?",

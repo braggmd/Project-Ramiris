@@ -13,7 +13,13 @@
     {
       "id": "n1",
       "who": "Sorrel",
-      "line": "There. Where two notes meet and cancel out. Stand in the quiet. The ground will give something up."
+      "line": "There. Where two notes meet and cancel out. Stand in the quiet.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Sorrel",
+      "line": "The ground will give something up."
     }
   ]
 }

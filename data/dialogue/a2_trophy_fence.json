@@ -45,18 +45,18 @@
     },
     {
       "id": "pay",
-      "who": "Noble fence",
+      "who": "Narration",
       "line": "He names a hill beyond the Veinworks and pockets the coin."
     },
     {
       "id": "threat",
-      "who": "Noble fence",
+      "who": "Narration",
       "line": "He goes pale and names a hill beyond the Veinworks."
     },
     {
       "id": "favor",
       "who": "Noble fence",
-      "line": "A favor from below. Fine. Beyond the Veinworks, the hill with the cold door."
+      "line": "A favour from below. Fine. Beyond the Veinworks, the hill with the cold door."
     }
   ]
 }

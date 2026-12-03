@@ -7,7 +7,13 @@
     {
       "id": "a",
       "who": "Brin Calder",
-      "line": "You're glowing in my kitchen. Is that going to happen often? I need to know about the curtains."
+      "line": "You're glowing in my kitchen. Is that going to happen often?",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Brin Calder",
+      "line": "I need to know about the curtains."
     }
   ]
 }

@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Kaelin Windreed meets the player for the first time on a New Game+ run, in the same body. They remember nothing and sense a little. Trust restarts at zero.
+  "id": "rb_comp_kaelin_same",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Kaelin Windreed",
+      "line": "You carry yourself like someone who's lost a great deal and kept on walking.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Kaelin Windreed",
+      "line": "I'd like to know how."
+    }
+  ]
+}

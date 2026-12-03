@@ -47,17 +47,17 @@
     },
     {
       "id": "cover",
-      "who": "{speaker}",
+      "who": "Narration",
       "line": "The last cart rolls through. The gate holds."
     },
     {
       "id": "charge",
-      "who": "{speaker}",
+      "who": "Narration",
       "line": "The flock breaks against you. The gate holds."
     },
     {
       "id": "close",
-      "who": "{speaker}",
+      "who": "Narration",
       "line": "The gate holds. The road outside goes quiet."
     }
   ]

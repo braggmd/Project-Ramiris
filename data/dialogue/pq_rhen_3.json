@@ -13,7 +13,13 @@
     {
       "id": "n1",
       "who": "Rhen Windmane",
-      "line": "The Clans tell it as a song about riders who never came back. It should be a song about riders who nearly did.",
+      "line": "The Clans tell it as a song about riders who never came back.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Rhen Windmane",
+      "line": "It should be a song about riders who nearly did.",
       "options": [
         {
           "text": "Take the pole home. Change the song.",
@@ -37,12 +43,24 @@
     {
       "id": "pole",
       "who": "Rhen Windmane",
-      "line": "The Khaness will hate it. She hates new verses. She'll sing it anyway. She'll cry and say it's the dust."
+      "line": "The Khaness will hate it. She hates new verses. She'll sing it anyway.",
+      "next": "pole_s2"
+    },
+    {
+      "id": "pole_s2",
+      "who": "Rhen Windmane",
+      "line": "She'll cry and say it's the dust."
     },
     {
       "id": "leave",
+      "who": "Narration",
+      "line": "He ties his own knot beside theirs.",
+      "next": "leave_p2"
+    },
+    {
+      "id": "leave_p2",
       "who": "Rhen Windmane",
-      "line": "He ties his own knot beside theirs. Nearly home. That'll do for a verse."
+      "line": "Nearly home. That'll do for a verse."
     }
   ]
 }

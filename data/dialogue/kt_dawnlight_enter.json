@@ -13,7 +13,13 @@
     {
       "id": "s2",
       "who": "Echo",
-      "line": "An old man of light sits by the tomb door and its seven empty sockets. He was the first to fail the last step.",
+      "line": "An old man of light sits by the tomb door and its seven empty sockets.",
+      "next": "s2_s2"
+    },
+    {
+      "id": "s2_s2",
+      "who": "Echo",
+      "line": "He was the first to fail the last step.",
       "next": "s3"
     },
     {

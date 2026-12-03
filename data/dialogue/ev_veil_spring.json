@@ -20,8 +20,14 @@
     },
     {
       "id": "r1",
+      "who": "Narration",
+      "line": "She gives you a pouch of dried leaves.",
+      "next": "r1_n2"
+    },
+    {
+      "id": "r1_n2",
       "who": "Kin healer",
-      "line": "She gives you a pouch of dried leaves. For later."
+      "line": "For later."
     }
   ]
 }

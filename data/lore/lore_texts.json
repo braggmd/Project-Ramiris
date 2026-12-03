@@ -289,54 +289,6 @@
    "found": "Act 5, after the tomb",
    "teaches": "The player finishes the sentence",
    "text": "[Blank, except for one word in the First King's hand at the top. The rest of the page is waiting.]"
-  },
-  {
-   "id": "cx_ng_lamp_eater",
-   "kind": "codex",
-   "title": "The Lamp-eater",
-   "found": "New Game+ (first meeting)",
-   "teaches": "A New Game+ foe (Rebirth content v1, story thread)",
-   "text": "A hybrid of the Cult's making that hunts lit streets. It drinks flame as a thirsty animal drinks, and what it leaves behind is wet dark. Light drives it back. Pyre and Dawnlight relight what it ruins."
-  },
-  {
-   "id": "cx_ng_echo_thrall",
-   "kind": "codex",
-   "title": "Echo-thrall",
-   "found": "New Game+ (first meeting)",
-   "teaches": "A New Game+ foe (Rebirth content v1, story thread)",
-   "text": "A grey copy of someone's last body, left behind by the regression. It fights the way its model fought and tires the way it tired. It is not cruel. It does not know what it is."
-  },
-  {
-   "id": "cx_ng_thunderhoof_bull_2",
-   "kind": "codex",
-   "title": "The second Thunderhoof bull",
-   "found": "New Game+ (first meeting)",
-   "teaches": "A New Game+ foe (Rebirth content v1, story thread)",
-   "text": "The Reach's herds keep to themselves. This one keeps to itself harder. It wears the same ward as the first, and calms the same way: patiently, over hours, with no hurry."
-  },
-  {
-   "id": "cx_ng_cinder_king",
-   "kind": "codex",
-   "title": "The Cinder King",
-   "found": "New Game+ (first meeting)",
-   "teaches": "A New Game+ foe (Rebirth content v1, story thread)",
-   "text": "A roaming Keeper that walks one district on the first day of each season. It carries Pyre's old ward and a very orderly idea of ruin. Every fire it leaves can be put out by a person with a bucket and the nerve."
-  },
-  {
-   "id": "cx_ng_celestial_shard",
-   "kind": "codex",
-   "title": "Celestial shard",
-   "found": "New Game+ (first meeting)",
-   "teaches": "A New Game+ foe (Rebirth content v1, story thread)",
-   "text": "A fragment of the prisoner on the moon, wandering the regions. It copies one of the Celestial's games for half a minute and then loses interest. It dies to any power that has walked a King's Trial."
-  },
-  {
-   "id": "cx_ng_kings_shadow_roaming",
-   "kind": "codex",
-   "title": "The King's Shadow, roaming",
-   "found": "New Game+ (first meeting)",
-   "teaches": "A New Game+ foe (Rebirth content v1, story thread)",
-   "text": "The First King's wrath, loosed at dusk outside his tomb. It knows what you are angry about. A player who carries the Shadow meets it with no ward between them."
   }
  ]
 }

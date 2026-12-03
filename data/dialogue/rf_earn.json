@@ -42,17 +42,35 @@
     {
       "id": "carry",
       "who": "Tobin Havel",
-      "line": "Three of ours died on the high run in the last storm. Bring them home. Nobody's been able to."
+      "line": "Three of ours died on the high run in the last storm. Bring them home.",
+      "next": "carry_s2"
+    },
+    {
+      "id": "carry_s2",
+      "who": "Tobin Havel",
+      "line": "Nobody's been able to."
     },
     {
       "id": "song",
       "who": "Tobin Havel",
-      "line": "The anchor stone on the ridge is cracking. Keep it sung through one storm and they'll know your voice."
+      "line": "The anchor stone on the ridge is cracking.",
+      "next": "song_s2"
+    },
+    {
+      "id": "song_s2",
+      "who": "Tobin Havel",
+      "line": "Keep it sung through one storm and they'll know your voice."
     },
     {
       "id": "sponsor",
       "who": "Tobin Havel",
-      "line": "The child from the Festival? She's mine. My sister. She's been asking when you'd come."
+      "line": "The child from the Festival? She's mine. My sister.",
+      "next": "sponsor_s2"
+    },
+    {
+      "id": "sponsor_s2",
+      "who": "Tobin Havel",
+      "line": "She's been asking when you'd come."
     },
     {
       "id": "later",

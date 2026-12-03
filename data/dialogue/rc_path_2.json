@@ -7,7 +7,13 @@
     {
       "id": "l1",
       "who": "Ash",
-      "line": "I saw it. The Wound. It's three times the size the elders say. If I go back, they'll tell me I'm wrong and I'll have to pretend.",
+      "line": "I saw it. The Wound. It's three times the size the elders say.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Ash",
+      "line": "If I go back, they'll tell me I'm wrong and I'll have to pretend.",
       "options": [
         {
           "text": "Come back and tell them. I'll stand with you.",
@@ -31,7 +37,13 @@
     {
       "id": "r0",
       "who": "Ash",
-      "line": "...You'd stand in front of Elder Thornwhisper? Nobody stands in front of Thornwhisper."
+      "line": "...You'd stand in front of Elder Thornwhisper?",
+      "next": "r0_s2"
+    },
+    {
+      "id": "r0_s2",
+      "who": "Ash",
+      "line": "Nobody stands in front of Thornwhisper."
     },
     {
       "id": "r1",

@@ -28,13 +28,19 @@
     },
     {
       "id": "kill",
-      "who": "Konstantin Ruhl, the Reader",
+      "who": "Narration",
       "line": "He doesn't hear you. He's already reading something else."
     },
     {
       "id": "go",
-      "who": "Konstantin Ruhl, the Reader",
-      "line": "He picks up his book and walks off reading. He trips on the threshold and doesn't look up."
+      "who": "Narration",
+      "line": "He picks up his book and walks off reading.",
+      "next": "go_n2"
+    },
+    {
+      "id": "go_n2",
+      "who": "Narration",
+      "line": "He trips on the threshold and doesn't look up."
     }
   ]
 }

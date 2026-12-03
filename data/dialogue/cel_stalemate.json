@@ -7,7 +7,13 @@
     {
       "id": "l1",
       "who": "Narration",
-      "line": "Neither of you can land the last blow. You're both spent, and it is a little less spent than you.",
+      "line": "Neither of you can land the last blow.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "You're both spent, and it is a little less spent than you.",
       "next": "l2"
     },
     {

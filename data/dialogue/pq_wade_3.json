@@ -7,7 +7,13 @@
     {
       "id": "n0",
       "who": "Katrina",
-      "line": "He won't speak. He never could, after them. You've walked with him. Tell me what he is now.",
+      "line": "He won't speak. He never could, after them. You've walked with him.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Katrina",
+      "line": "Tell me what he is now.",
       "options": [
         {
           "text": "He's the man who saved the child on the stair.",
@@ -31,12 +37,24 @@
     {
       "id": "stair",
       "who": "Katrina",
-      "line": "Then he's still the man I married. That's all I needed. ...She takes his hand. He lets her."
+      "line": "Then he's still the man I married. That's all I needed.",
+      "next": "stair_p2"
+    },
+    {
+      "id": "stair_p2",
+      "who": "Narration",
+      "line": "She takes his hand. He lets her."
     },
     {
       "id": "show",
+      "who": "Narration",
+      "line": "Katrina waits. Wade sets his sword down at her door, the way he did at your feet.",
+      "next": "show_p2"
+    },
+    {
+      "id": "show_p2",
       "who": "Katrina",
-      "line": "Katrina waits. Wade sets his sword down at her door, the way he did at your feet. Katrina: Well. That's a start."
+      "line": "Well. That's a start."
     }
   ]
 }

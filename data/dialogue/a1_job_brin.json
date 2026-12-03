@@ -7,13 +7,25 @@
     {
       "id": "roll",
       "who": "Brin Calder",
-      "line": "Roll's on the Muster Stair at the second bell. Run the message to the gate post before it's read out, and you're on it.",
+      "line": "Roll's on the Muster Stair at the second bell.",
+      "next": "roll_s2"
+    },
+    {
+      "id": "roll_s2",
+      "who": "Brin Calder",
+      "line": "Run the message to the gate post before it's read out, and you're on it.",
       "next": "roofs"
     },
     {
       "id": "roofs",
       "who": "Runner child",
-      "line": "The street's packed. Roofs are quicker, if you're not scared of the Lamplighters' ladders.",
+      "line": "The street's packed.",
+      "next": "roofs_s2"
+    },
+    {
+      "id": "roofs_s2",
+      "who": "Runner child",
+      "line": "Roofs are quicker, if you're not scared of the Lamplighters' ladders.",
       "options": [
         {
           "text": "Show me.",

@@ -12,14 +12,20 @@
     },
     {
       "id": "f2",
-      "who": "Tovik Reed",
+      "who": "Narration",
       "line": "Years pass. You get it wrong. Without a word, the hands put yours right.",
       "next": "f3"
     },
     {
       "id": "f3",
       "who": "Tovik Reed",
-      "line": "I saw a man in armour walk out of the Ring that night with a child's blood on his glove. He looked sorry."
+      "line": "A man in armour left the Ring that night, his glove still lit from a child's wound.",
+      "next": "f3_s2"
+    },
+    {
+      "id": "f3_s2",
+      "who": "Tovik Reed",
+      "line": "He looked sorry."
     }
   ]
 }

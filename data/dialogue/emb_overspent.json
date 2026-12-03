@@ -7,7 +7,19 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "It goes out of you all at once, like a bucket kicked over. Your knees go. Faint light leaks from the scrapes on your hands, the way it does from the badly hurt.",
+      "line": "It goes out of you all at once, like a bucket kicked over. Your knees go.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Narration",
+      "line": "Faint light leaks from the scrapes on your hands,",
+      "next": "a_s3"
+    },
+    {
+      "id": "a_s3",
+      "who": "Narration",
+      "line": "the way it does from the badly hurt.",
       "next": "b"
     },
     {

@@ -7,7 +7,13 @@
     {
       "id": "snuff",
       "who": "The tether line",
-      "line": "Through the window, the tethers part one by one, and the green goes dark a district at a time. You can still let go.",
+      "line": "Through the window, the tethers part one by one,",
+      "next": "snuff_s2"
+    },
+    {
+      "id": "snuff_s2",
+      "who": "The tether line",
+      "line": "and the green goes dark a district at a time. You can still let go.",
       "next": "half"
     },
     {

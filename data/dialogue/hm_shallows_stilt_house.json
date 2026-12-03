@@ -7,7 +7,13 @@
     {
       "id": "offer",
       "who": "Reefborn net-mender",
-      "line": "The stilt house on the end of the row. High tide comes up to the third step. Twelve hundred, and the steps are your business.",
+      "line": "The stilt house on the end of the row. High tide comes up to the third step.",
+      "next": "offer_s2"
+    },
+    {
+      "id": "offer_s2",
+      "who": "Reefborn net-mender",
+      "line": "Twelve hundred, and the steps are your business.",
       "options": [
         {
           "text": "I'll take it. (1200 gold)",
@@ -47,7 +53,13 @@
     {
       "id": "buy",
       "who": "Reefborn net-mender",
-      "line": "At night you'll hear the Koi under the floor. Don't count them. The children do that."
+      "line": "At night you'll hear the Koi under the floor. Don't count them.",
+      "next": "buy_s2"
+    },
+    {
+      "id": "buy_s2",
+      "who": "Reefborn net-mender",
+      "line": "The children do that."
     },
     {
       "id": "no",

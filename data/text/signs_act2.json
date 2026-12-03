@@ -1,0 +1,321 @@
+{
+  // [DRAFT - Claude] Signs, notices, notes, plaques and labyrinth inscriptions for Act 2 (winter, the open map, Dustveil, Warrenrow, the Veinworks, the Spine gate, Volt, Aqua and Thrum). Each text line is 44 characters or fewer.
+
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "draft": true,
+ "about": "Signs, notices, notes, plaques and labyrinth inscriptions for Act 2 (winter, the open map, Dustveil, Warrenrow, the Veinworks, the Spine gate, Volt, Aqua and Thrum). Each text line is 44 characters or fewer.",
+ "source": "Claude/scripts/act2_text.py (story thread)",
+ "signs": [
+  {
+   "id": "sg_2_winter",
+   "scene": "sc_2_01",
+   "kind": "notice",
+   "where": "Every cell gate, in the first snow",
+   "read": "Read",
+   "text": [
+    "WINTER NOTICE",
+    "Two cell gates close until the thaw.",
+    "Use the Spine road. Keep your key."
+   ]
+  },
+  {
+   "id": "sg_2_key_tag",
+   "scene": "sc_2_01",
+   "kind": "label",
+   "where": "The key tag on Esen's table",
+   "read": "Read",
+   "text": [
+    "SPARE. Don't lose it. E. P."
+   ],
+   "need": "household=pell"
+  },
+  {
+   "id": "sg_2_supper",
+   "scene": "sc_2_01",
+   "kind": "note",
+   "where": "A slate by the stove",
+   "read": "Look",
+   "text": [
+    "Supper's late. Nobody minds."
+   ]
+  },
+  {
+   "id": "sg_2_house_note",
+   "scene": "sc_2_11",
+   "kind": "note",
+   "where": "Pushed under the door, wet with sleet",
+   "read": "Read",
+   "text": [
+    "Your parent for the Shepherd's map.",
+    "Tonight, at the cold door."
+   ]
+  },
+  {
+   "id": "sg_2_cold_chalk",
+   "scene": "sc_2_11",
+   "kind": "chalk",
+   "where": "The cold door, on the hillside beyond the Veinworks",
+   "read": "Look",
+   "text": [
+    "(a small sheaf, drawn in chalk)",
+    "The door is cold to the touch."
+   ]
+  },
+  {
+   "id": "sg_2_warden_post",
+   "scene": "sc_2_02",
+   "kind": "notice",
+   "where": "A road warden's post at the city's edge",
+   "read": "Read",
+   "text": [
+    "ROAD WARDEN. Report statues. Touch none.",
+    "Beyond the wall, travel in daylight."
+   ]
+  },
+  {
+   "id": "sg_2_statue_mitten",
+   "scene": "sc_2_02",
+   "kind": "note",
+   "where": "A white stone figure beside the road",
+   "read": "Look",
+   "text": [
+    "(a child's mitten, tied to its wrist)"
+   ]
+  },
+  {
+   "id": "sg_2_statue_ribbon",
+   "scene": "sc_2_02",
+   "kind": "note",
+   "where": "Another figure further on, kept clean",
+   "read": "Look",
+   "text": [
+    "(fresh flowers at its feet)"
+   ]
+  },
+  {
+   "id": "sg_2_reach",
+   "scene": "sc_2_07",
+   "kind": "sign",
+   "where": "A herd post on the Reach",
+   "read": "Read",
+   "text": [
+    "THE ENDLESS REACH",
+    "Herd rights are held by the Clans."
+   ]
+  },
+  {
+   "id": "sg_2_white_wall",
+   "scene": "sc_2_07",
+   "kind": "sign",
+   "where": "A post at the edge of the Reach, weathered grey",
+   "read": "Read",
+   "text": [
+    "THE WHITE WALL",
+    "Turn back."
+   ]
+  },
+  {
+   "id": "sg_2_caravans",
+   "scene": "sc_2_06",
+   "kind": "notice",
+   "where": "The House route board, scrawled over",
+   "read": "Read",
+   "text": [
+    "MISSING CARAVANS",
+    "Houses post their losses here.",
+    "Last seen: the hills beyond the Veinworks."
+   ]
+  },
+  {
+   "id": "sg_2_trophies",
+   "scene": "sc_2_06",
+   "kind": "sign",
+   "where": "The trophy market stall",
+   "read": "Read",
+   "text": [
+    "TROPHIES BOUGHT",
+    "Horn, hide and bone. No questions."
+   ]
+  },
+  {
+   "id": "sg_2_dustveil_cells",
+   "scene": "sc_2_08",
+   "kind": "sign",
+   "where": "Over a cell door in Dustveil",
+   "read": "Look",
+   "text": [
+    "CELL 14. Know your neighbours.",
+    "(a sheaf has been scratched out)"
+   ]
+  },
+  {
+   "id": "sg_2_digs",
+   "scene": "sc_2_09",
+   "kind": "notice",
+   "where": "A boarded-up dig in Warrenrow",
+   "read": "Read",
+   "text": [
+    "WARRENROW DIGS",
+    "Closed by order. Do not dig."
+   ]
+  },
+  {
+   "id": "sg_2_well",
+   "scene": "sc_2_09",
+   "kind": "inscription",
+   "where": "Carved low, near the ground, in a neat small hand",
+   "read": "Look",
+   "text": [
+    "Speak once. Listen long."
+   ]
+  },
+  {
+   "id": "sg_2_lab_door",
+   "scene": "sc_2_10",
+   "kind": "plaque",
+   "where": "The door under the Warrenrow digs",
+   "read": "Read",
+   "text": [
+    "INFIRMARY, SUBLEVEL 2",
+    "Quiet, please. Patients rest."
+   ]
+  },
+  {
+   "id": "sg_2_lab_tank",
+   "scene": "sc_2_10",
+   "kind": "label",
+   "where": "A tank in the Mender's lab",
+   "read": "Look",
+   "text": [
+    "SPECIMEN 9. Calm. Do not wake."
+   ]
+  },
+  {
+   "id": "sg_2_lab_hum",
+   "scene": "sc_2_10",
+   "kind": "note",
+   "where": "Pinned to the Mender's bedside chart",
+   "read": "Look",
+   "text": [
+    "It hurts less than it did.",
+    "(underlined, three times)"
+   ]
+  },
+  {
+   "id": "sg_2_crucible",
+   "scene": "sc_2_12",
+   "kind": "plaque",
+   "where": "The Crucible chamber's entrance",
+   "read": "Read",
+   "text": [
+    "PREVIEW CHAMBER",
+    "It answers in pairs."
+   ]
+  },
+  {
+   "id": "sg_2_crane",
+   "scene": "sc_2_13",
+   "kind": "sign",
+   "where": "A Veinworks pylon, rust-red",
+   "read": "Read",
+   "text": [
+    "CRANE LINE. Pylons carry live charge.",
+    "Do not climb in rain."
+   ]
+  },
+  {
+   "id": "sg_2_artery",
+   "scene": "sc_2_13",
+   "kind": "plaque",
+   "where": "Engine hall four",
+   "read": "Read",
+   "text": [
+    "VEINWORKS. ENGINE HALL 4",
+    "Mind the arteries."
+   ]
+  },
+  {
+   "id": "sg_2_spine",
+   "scene": "sc_2_14",
+   "kind": "plaque",
+   "where": "The Spine gate",
+   "read": "Read",
+   "text": [
+    "THE SPINE GATE",
+    "Civilians first. Then the line."
+   ]
+  },
+  {
+   "id": "sg_volt_gate",
+   "scene": "sc_2_03",
+   "kind": "inscription",
+   "where": "Stormheart, under Thunder's Crown",
+   "read": "Read",
+   "text": [
+    "Everything twice. Nothing rushed."
+   ]
+  },
+  {
+   "id": "sg_volt_board",
+   "scene": "sc_2_03",
+   "kind": "inscription",
+   "where": "The Order Board's cairn",
+   "read": "Look",
+   "text": [
+    "READ BEFORE YOU PRESS."
+   ]
+  },
+  {
+   "id": "sg_volt_reset",
+   "scene": "sc_2_03",
+   "kind": "inscription",
+   "where": "Every reset stone in Stormheart",
+   "read": "Touch",
+   "text": [
+    "Hold. Start the circuit again."
+   ]
+  },
+  {
+   "id": "sg_aqua_gate",
+   "scene": "sc_2_04",
+   "kind": "inscription",
+   "where": "The Shallows, at the tide line",
+   "read": "Read",
+   "text": [
+    "Mind the wounded."
+   ]
+  },
+  {
+   "id": "sg_aqua_reset",
+   "scene": "sc_2_04",
+   "kind": "inscription",
+   "where": "Every reset stone in the Shallows",
+   "read": "Touch",
+   "text": [
+    "Let the water settle."
+   ]
+  },
+  {
+   "id": "sg_thrum_gate",
+   "scene": "sc_2_05",
+   "kind": "plaque",
+   "where": "Ironroot Cathedral's door",
+   "read": "Read",
+   "text": [
+    "IRONROOT CATHEDRAL",
+    "The roots ring when they move."
+   ]
+  },
+  {
+   "id": "sg_thrum_reset",
+   "scene": "sc_2_05",
+   "kind": "inscription",
+   "where": "Every reset stone in the Cathedral",
+   "read": "Touch",
+   "text": [
+    "Give. Then begin again."
+   ]
+  }
+ ]
+}

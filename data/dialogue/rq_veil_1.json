@@ -7,7 +7,13 @@
     {
       "id": "start",
       "who": "Bryn",
-      "line": "The rope road's cut and the trees walked in the night. My village is up there. Can you climb?",
+      "line": "The rope road's cut and the trees walked in the night. My village is up there.",
+      "next": "start_s2"
+    },
+    {
+      "id": "start_s2",
+      "who": "Bryn",
+      "line": "Can you climb?",
       "options": [
         {
           "text": "Show me the way.",

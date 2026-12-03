@@ -25,7 +25,13 @@
     {
       "id": "go",
       "who": "Veiled knight",
-      "line": "Tonight. Come alone. She is gone before you can ask who sent her."
+      "line": "Tonight. Come alone.",
+      "next": "go_n2"
+    },
+    {
+      "id": "go_n2",
+      "who": "Narration",
+      "line": "She is gone before you can ask who sent her."
     },
     {
       "id": "pass",

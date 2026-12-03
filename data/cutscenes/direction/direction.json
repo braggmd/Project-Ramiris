@@ -1,0 +1,2232 @@
+{
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "draft": true,
+ "about": "Direction for cutscenes and talk-driven story beats: camera, lighting, blocking, sound and music per shot or beat. Additive data; the cutscene files are unchanged. Camera text is derived from each file's own shot data. Cue ids come from systems/Music_brief_cue_sheet_SFX_v1_OPTION.md.",
+ "source": "Claude/scripts/cutscene_direction.py (story thread)",
+ "cutscenes": {
+  "cs_1_awakening": {
+   "title": "The Awakening",
+   "scene": null,
+   "anchor": "player",
+   "job": "A stone says yes. The power arrives as a hand and there is no explosion; the temple keeper's apology is the emotional beat.",
+   "light": "Temple interior in amber, a column of dusk through a high window onto the stone. Flame in the Hand's lantern is the only saturated colour (Pyre orange).",
+   "music": {
+    "cue": "region_verdant_crowns",
+    "step": "step 0",
+    "plan": "No score until the Hand appears. Then a single low flame breath (wanted cue) and the First King motif on reed, three notes of Dawnlight's fifths. Silence returns for the keeper's last line."
+   },
+   "art": [
+    "art/tools/ramiris_slice_environments.html",
+    "art/tools/kings_hands.html (a man's hand holding a flame)",
+    "art/tools/dialogue_portraits.html (Temple keeper: afraid, kindly)",
+    "art/tools/lucendra_landmarks.html (Aetherium Observatory)"
+   ],
+   "cues": [
+    "motif_pyre",
+    "sting_level"
+   ],
+   "shots": [
+    {
+     "n": 1,
+     "seconds": 4,
+     "caption": "Hand on the stone. If nothing happens, you go home and you're no worse.",
+     "who": "Temple keeper",
+     "camera": "normal 45 deg, eye level, locked, on teen",
+     "light": "Soft amber, dust in the dusk beam; the teen's face in half light",
+     "block": "Keeper stands apart, hands folded; the teen steps toward the stone",
+     "sfx": "Room tone, stone-cold air, footsteps; the keeper's line quiet and ordinary"
+    },
+    {
+     "n": 2,
+     "seconds": 3,
+     "caption": "Something happens.",
+     "who": null,
+     "camera": "long 35 deg, low, locked",
+     "light": "Extreme close: palm on the stone, the stone warm; faint orange under the skin",
+     "block": "The hand rests; nothing visible, then a tremor",
+     "sfx": "A single low breath, like a lamp catching",
+     "music": "motif_pyre one note, held"
+    },
+    {
+     "n": 3,
+     "seconds": 6,
+     "caption": "A man's hand, holding a flame. It points west, to the Crowns, and it is shaking.",
+     "who": null,
+     "camera": "long 30 deg, eye level, slow drift 1.5 m over 6 s, on king_hand",
+     "light": "The Hand's flame, steady orange, lighting a sleeve of pale cloth only",
+     "block": "A man's hand holds a flame and points west, shaking",
+     "sfx": "Flame breath; reed note (First King), then silence",
+     "music": "First King reed, three open fifths"
+    },
+    {
+     "n": 4,
+     "seconds": 4,
+     "caption": "The Aetherium Observatory, small on the ridge.",
+     "who": null,
+     "camera": "normal-wide 60 deg, raised, locked",
+     "light": "Cool dusk over the ridge, observatory a small dark mass, one amber window",
+     "block": "Nothing moves; wind in the grass",
+     "sfx": "Wind only, far off a bell"
+    },
+    {
+     "n": 5,
+     "seconds": 4,
+     "caption": "So. He's chosen you. I'm sorry.",
+     "who": "Temple keeper",
+     "camera": "normal 40 deg, eye level, locked, on teen",
+     "light": "Keeper in soft amber, eyes red-rimmed",
+     "block": "He lowers his head and says it kindly, as to a child",
+     "sfx": "His line carries; the temple's reverb is allowed one second of tail"
+    }
+   ]
+  },
+  "cs_1_pyre_gate": {
+   "title": "The oven door",
+   "scene": null,
+   "anchor": "player",
+   "job": "A door shaped like a kind thing opens warm. The place feels like it grew here.",
+   "light": "Cold iron door #3a3634 with rust bands, warm amber from inside; behind it, oil-dark cave with Pyre-orange channel lines.",
+   "music": {
+    "cue": "motif_pyre",
+    "step": "step 0 to 3",
+    "plan": "No music in the room outside. When the door opens the Pyre motif enters as slow rising fourths in low brass, one line only. Labyrinth rule: silent until the Trial or boss, so the cue fades after shot 2."
+   },
+   "art": [
+    "art/tools/ramiris_slice_environments.html",
+    "art/Labyrinth_doors_and_cast_concepts_v1_OPTION.md",
+    "art/tools/labyrinth_gates.html"
+   ],
+   "cues": [
+    "motif_pyre",
+    "sting_labyrinth_door"
+   ],
+   "shots": [
+    {
+     "n": 1,
+     "seconds": 4,
+     "caption": "An iron oven door, cold for nine hundred years, opens warm.",
+     "who": null,
+     "camera": "normal 50 deg, eye level, locked",
+     "light": "Cold grey iron against amber; a thin warm line appears at the seam",
+     "block": "The teen stands at arm's length, hand not yet on the door",
+     "sfx": "Iron groans slowly and gives; a puff of warm air; `sting_labyrinth_door` (Pyre motif, slow)",
+     "music": "sting_labyrinth_door"
+    },
+    {
+     "n": 2,
+     "seconds": 5,
+     "caption": "Behind it, oil-dark caves and root tunnels under a buried sky.",
+     "who": null,
+     "camera": "wide 70 deg, eye level, slow drift 4.0 m over 5 s",
+     "light": "Dolly-in tracking through the door, buried dusk sky visible far above; oil channels glowing orange along the floor",
+     "block": "Root tunnels fan out; nothing moves",
+     "sfx": "Wind from inside, low and warm; a distant drip",
+     "music": "motif_pyre fades under"
+    },
+    {
+     "n": 3,
+     "seconds": 4,
+     "caption": "A place made by a King, and it feels like it grew here.",
+     "who": null,
+     "camera": "normal 45 deg, eye level, locked, on teen",
+     "light": "The teen in profile, amber on one side, blue-violet on the other",
+     "block": "A slow breath, then a first step across the sill",
+     "sfx": "Footstep on stone, then silence",
+     "music": "none"
+    }
+   ]
+  },
+  "cs_1_second_cascade": {
+   "title": "The Second Cascade",
+   "scene": null,
+   "anchor": "plaza_center",
+   "job": "The same horror, bigger, and now the household is beside you. Warmth against the dark.",
+   "light": "Dusk blue again, the plaza lit by the household's lamps. Grates throw cold light upward; Wade's wolves are grey on grey.",
+   "music": {
+    "cue": "festival_attack",
+    "step": "1:30 as needed",
+    "plan": "`festival_attack` returns with the grates and a bigger orchestration of the same four-note figure; it drops to a single sustained string when the household steps up (shot 3), then the fight lifts to step 5."
+   },
+   "art": [
+    "art/tools/ramiris_slice_environments.html",
+    "art/tools/slice_cast.html (Thrall, Warden, Handler)",
+    "art/tools/lumen_ring_crowds.html"
+   ],
+   "cues": [
+    "festival_attack",
+    "sting_spotted"
+   ],
+   "shots": [
+    {
+     "n": 1,
+     "seconds": 4,
+     "caption": "The grates again. Bigger this time.",
+     "who": null,
+     "camera": "normal-wide 65 deg, high crane, locked, looking down",
+     "light": "High wide: grates lifting along every spoke",
+     "block": "Crowd already moving to the doors; fewer stay than last time",
+     "sfx": "Many iron slabs lifting at once; the low answer from below returns",
+     "music": "festival_attack in"
+    },
+    {
+     "n": 2,
+     "seconds": 4,
+     "caption": "A Warden drives them, Wade's wolves, quiet as a held breath.",
+     "who": null,
+     "camera": "normal 40 deg, low, locked, on warden",
+     "light": "Cold light from below; the Warden's wolves in a quiet line",
+     "block": "A Warden walks the pack forward as a shepherd would",
+     "sfx": "Pack breathing, claws on stone; no growls, no voice"
+    },
+    {
+     "n": 3,
+     "seconds": 5,
+     "caption": "The household steps up beside you. Some of them, the ones the Compass brought.",
+     "who": null,
+     "camera": "normal 50 deg, eye level, locked",
+     "light": "Amber lamp pools around the household, who carry kitchen blades and lamps",
+     "block": "Household members step up beside you, some of them, the ones the Compass brought",
+     "sfx": "One warm clarinet line under the strings; stand-up steps in unison",
+     "music": "strings hold, one voice"
+    },
+    {
+     "n": 4,
+     "seconds": 3,
+     "caption": "",
+     "who": null,
+     "camera": "normal 45 deg, eye level, locked, on teen",
+     "light": "Mid shot of the teen at the front, breath in the cold",
+     "block": "A glance at the household, then the grates",
+     "sfx": "The strings step up to step 5 on the teen's first step",
+     "music": "step 5 combat"
+    }
+   ]
+  },
+  "cs_1_time_skip": {
+   "title": "The years pass",
+   "scene": null,
+   "anchor": "plaza_center",
+   "job": "Years pass in four lines. The warmth of a household is the point; the cost is quiet.",
+   "light": "Winter dusk, the Ring's lamps relit cell by cell. Amber lamp pools in snow-blue shadow; the household's windows warmer than the street.",
+   "music": {
+    "cue": "lucendra",
+    "step": "step 1 to 2",
+    "plan": "`lucendra` (Home, warmth) comes in softly on the first lamp and stays at town level; the festival band motif returns once, as a single fiddle phrase in shot 2, because the city has begun to be a city again. No Cassius motif here."
+   },
+   "art": [
+    "art/tools/ramiris_slice_environments.html",
+    "art/tools/dialogue_portraits.html (Brin Calder, the household)",
+    "art/tools/lucendra_landmarks.html"
+   ],
+   "cues": [
+    "lucendra"
+   ],
+   "shots": [
+    {
+     "n": 1,
+     "seconds": 5,
+     "caption": "Winter. The lamps come back on one cell at a time.",
+     "who": null,
+     "camera": "normal-wide 60 deg, raised, locked, on child",
+     "light": "Blue winter dusk, lamps relit one cell at a time in amber, snow-blue shadows",
+     "block": "Child small in the plaza, a lamp-tender lighting the row behind",
+     "sfx": "Footsteps in snow, a taper's tick; `story_card` plays on the caption",
+     "music": "lucendra in, soft, one flute line"
+    },
+    {
+     "n": 2,
+     "seconds": 5,
+     "caption": "The household learns your name and stops asking for your story.",
+     "who": null,
+     "camera": "normal-wide 55 deg, raised, locked",
+     "light": "Warm window light on faces, a table with bowls",
+     "block": "The household asks no questions: someone passes a bowl without a word",
+     "sfx": "Cutlery, a stove, low voices that stop and start"
+    },
+    {
+     "n": 3,
+     "seconds": 5,
+     "caption": "Friends you keep. Rivals you keep closer.",
+     "who": null,
+     "camera": "normal 50 deg, raised, locked",
+     "light": "Evening, lamp row in amber, two figures sharing a ledge",
+     "block": "Friends laugh; rivals pass close without speaking",
+     "sfx": "Laughter, then the same pair, one cold nod",
+     "music": "fiddle phrase from the festival tune, once"
+    },
+    {
+     "n": 4,
+     "seconds": 6,
+     "caption": "The moon has not moved. You have.",
+     "who": null,
+     "camera": "normal 45 deg, eye level, slow drift 1.0 m over 6 s, on teen",
+     "light": "Teen in lamplight, a hint of the observatory ridge behind",
+     "block": "The teen looks up at the moon and does not look away",
+     "sfx": "Quiet room tone; the flute line resolves a step flat"
+    }
+   ]
+  },
+  "cs_2_open_map": {
+   "title": "Stone on the road",
+   "scene": null,
+   "anchor": "player",
+   "job": "The first time the world is bigger than the city and death keeps its shape. Wonder, then a chill.",
+   "light": "Open light, wide sky at dusk, grass gold-green; the edge storm a pale wall at the horizon. White stone figures are pale cream under the sun, shadows soft violet.",
+   "music": {
+    "cue": "region_east_farms",
+    "step": "step 0 to 1",
+    "plan": "The score stays out for the first view: wind and grass only. On the white-stone travellers there is no music at all; the `calcify` sound plays once as a memory (the crackle then four seconds of wind). The region tune returns, distant, when the camera is back on the player."
+   },
+   "art": [
+    "art/tools/world_regions.html",
+    "art/Region_concepts_Azure_Veil_Crowns_v1_OPTION.md",
+    "art/World_regions_and_edges_v1_OPTION.md"
+   ],
+   "cues": [
+    "region_east_farms",
+    "sting_calcify"
+   ],
+   "shots": [
+    {
+     "n": 1,
+     "seconds": 5,
+     "caption": "Grass to the horizon, and the White Wall of the edge storm beyond it.",
+     "who": null,
+     "camera": "wide 70 deg, raised, locked",
+     "light": "Wide gold-green grass under dusk, the pale wall of the edge storm on the horizon",
+     "block": "The road runs out to the grass; nothing moves",
+     "sfx": "Wind and grass, a bird, then nothing"
+    },
+    {
+     "n": 2,
+     "seconds": 5,
+     "caption": "Three travellers on the road, white stone in their last steps.",
+     "who": null,
+     "camera": "normal 40 deg, eye level, locked",
+     "light": "Three white figures on the road, cool cream, soft violet shadows",
+     "block": "Travellers mid-stride, frozen; one with a hand on a friend's shoulder",
+     "sfx": "Wind only; the calcify crackle once, very quiet",
+     "music": "sting_calcify tail"
+    },
+    {
+     "n": 3,
+     "seconds": 5,
+     "caption": "Out here the city's light does not reach. Death keeps its shape.",
+     "who": null,
+     "camera": "normal 45 deg, eye level, locked, on adult",
+     "light": "Player in quiet amber rim light, grass moving behind",
+     "block": "A held look at the road; a breath out",
+     "sfx": "Wind drops; distant tune returns",
+     "music": "region_east_farms, distant"
+    }
+   ]
+  },
+  "cs_2_spine_gate": {
+   "title": "The Spine gate",
+   "scene": null,
+   "anchor": "world",
+   "job": "The Cult brings a flock; the Guard holds a gate; a shepherd is warm and horrible. The gate is held by a man's promise.",
+   "light": "Dusk-blue plain, the Spine gate in amber, beasts a long dark line. Radomir Kessel is lit by his own lantern: warm, gentle, wrong.",
+   "music": {
+    "cue": "hunt_horns",
+    "step": "step 3 to 4",
+    "plan": "`hunt_horns` begins as a low drone under the shepherd's line; his scene has no melody (he sings a work-song under the beasts' breath). Horns arrive only when Aldric speaks and the fight lifts."
+   },
+   "art": [
+    "art/tools/ramiris_slice_environments.html",
+    "art/tools/keepers_priests.html (Radomir Kessel)",
+    "art/tools/dialogue_portraits.html (Aldric)",
+    "art/tools/hybrids.html"
+   ],
+   "cues": [
+    "hunt_horns"
+   ],
+   "shots": [
+    {
+     "n": 1,
+     "seconds": 5,
+     "caption": "Beasts in a line from the grass to the gate.",
+     "who": null,
+     "camera": "wide 70 deg, high crane, locked, looking down",
+     "light": "High wide, blue plain with a line of dark beasts and one gate of amber",
+     "block": "Guards on the wall, a few on the road; the line of beasts does not hurry",
+     "sfx": "Breath of many animals; a gate chain; no music",
+     "music": "none"
+    },
+    {
+     "n": 2,
+     "seconds": 4,
+     "caption": "Behind them, a big man walks, scratching a hunter's head.",
+     "who": null,
+     "camera": "long 38 deg, eye level, locked, on shepherd",
+     "light": "Dusk key from the left; a big man in grey walks behind, scratching a hunter's head",
+     "block": "Radomir passes among the beasts like a farmer in a field",
+     "sfx": "A low work-song hummed off-key; a leather-and-metal crunch",
+     "music": "none"
+    },
+    {
+     "n": 3,
+     "seconds": 5,
+     "caption": "Easy now. Easy. There's plenty for everyone.",
+     "who": "Radomir Kessel",
+     "camera": "normal 40 deg, eye level, locked, on shepherd",
+     "light": "His lantern lights his face from below, kind eyes",
+     "block": "He speaks gently to the beasts and to the wall",
+     "sfx": "The line is warm and slow; one beast sighs back",
+     "music": "hunt_horns drone in"
+    },
+    {
+     "n": 4,
+     "seconds": 4,
+     "caption": "Whatever you pick, I'll hold the door.",
+     "who": "Aldric",
+     "camera": "normal 45 deg, eye level, locked, on aldric",
+     "light": "Aldric on the wall, amber on gold braid, grey in the hair",
+     "block": "He holds the door; a hand on the gate bar",
+     "sfx": "His line is level; the gate chain tightens",
+     "music": "none"
+    },
+    {
+     "n": 5,
+     "seconds": 3,
+     "caption": "",
+     "who": null,
+     "camera": "normal-wide 55 deg, raised, locked",
+     "light": "Wide from behind the gate, beasts coming into the lamp pools",
+     "block": "The line begins to run; guards draw",
+     "sfx": "Horns, then the pack's first roar",
+     "music": "hunt_horns step 4"
+    }
+   ]
+  },
+  "cs_3_bell": {
+   "title": "The bell",
+   "scene": null,
+   "anchor": "world",
+   "job": "The city's oldest decision, in a quiet room with a lever. Weight over spectacle.",
+   "light": "High tower room in late dusk, amber lamp low, the city's lamps below like a sea of orange pins. Brass catches warm light, never white.",
+   "music": {
+    "cue": "lucendra",
+    "step": "step 0 to 1",
+    "plan": "Silence until the lever shot, then a single bell tone (the Citadel bell, in-world). The Lucendra motif enters only after the player acts."
+   },
+   "art": [
+    "art/Dawnlight_keeper_kings_hands_Lucendra_landmarks_art_v1_OPTION.md (Citadel)",
+    "art/tools/citadel_options.html",
+    "art/tools/dialogue_portraits.html (Aldric: neutral)"
+   ],
+   "cues": [
+    "lucendra"
+   ],
+   "shots": [
+    {
+     "n": 1,
+     "seconds": 5,
+     "caption": "The Citadel bell has rung for every King.",
+     "who": null,
+     "camera": "normal-wide 65 deg, high crane, locked, tilted up at the sky",
+     "light": "Wide from far below: the tower against a blue-violet sky, one amber window high up",
+     "block": "Nothing moves; a bird passes",
+     "sfx": "Wind high up; far-off city murmur"
+    },
+    {
+     "n": 2,
+     "seconds": 5,
+     "caption": "Its lever pulls two ways. Shelter, or Strike.",
+     "who": null,
+     "camera": "normal 40 deg, high crane, locked",
+     "light": "Close on a brass lever, two stops, amber on the brass",
+     "block": "The lever waits; the player's hand shown as shadow at the edge",
+     "sfx": "Mechanism tick, a loose gear settling"
+    },
+    {
+     "n": 3,
+     "seconds": 4,
+     "caption": "Pull it when you're ready. The city will hear it either way.",
+     "who": "Aldric",
+     "camera": "normal 45 deg, high crane, locked, on aldric",
+     "light": "Aldric half in amber, half in blue",
+     "block": "He leans on a rail and says it plainly",
+     "sfx": "His line is calm; the city's murmur rises one notch below the window"
+    }
+   ]
+  },
+  "cs_3_warrenkin_gate": {
+   "title": "The Warrenkin gate",
+   "scene": null,
+   "anchor": "player",
+   "job": "Welcome, with a test. A hidden people watch from every crack.",
+   "light": "Cold blue snow-light; a child-sized door in grey rock, a thin amber line from inside. Long ears as silhouettes against pale stone, still.",
+   "music": {
+    "cue": "region_frostshatter_peaks",
+    "step": "step 0 to 1",
+    "plan": "Wind only on the climb. When the elder speaks, a reed flute enters (Rabbit Folk colour), kindly and exact; no strings."
+   },
+   "art": [
+    "art/tools/rabbit_folk_warren.html",
+    "art/Keepers_priests_rabbit_folk_art_v1_OPTION.md",
+    "art/tools/dialogue_portraits.html (Irena: neutral, one ear folded)"
+   ],
+   "cues": [
+    "region_frostshatter_peaks"
+   ],
+   "shots": [
+    {
+     "n": 1,
+     "seconds": 5,
+     "caption": "Snow, and a door in the mountain no taller than a child.",
+     "who": null,
+     "camera": "wide 75 deg, high crane, locked",
+     "light": "Wide, snow-blue, a door no taller than a child in a rock face",
+     "block": "The player alone, small in the snow",
+     "sfx": "Wind and the creak of rope; no score"
+    },
+    {
+     "n": 2,
+     "seconds": 4,
+     "caption": "Faces at every gap in the rock. Long ears, still as stones.",
+     "who": null,
+     "camera": "normal 50 deg, eye level, locked",
+     "light": "Dusk blue with amber pinpoints inside gaps; ears as dark shapes",
+     "block": "Faces at every gap, all still",
+     "sfx": "Wind drops; a single reed note from somewhere above",
+     "music": "reed flute, one note"
+    },
+    {
+     "n": 3,
+     "seconds": 5,
+     "caption": "You climbed a long way to stand at a door.",
+     "who": "Warrenkin elder",
+     "camera": "long 38 deg, eye level, locked, on elder",
+     "light": "The elder at eye level, amber from the door behind",
+     "block": "The elder looks the player over, one ear tilting",
+     "sfx": "Her line is level and exact; no echo",
+     "music": "reed flute holds"
+    }
+   ]
+  },
+  "cs_4_counter_starts": {
+   "title": "The counter starts",
+   "scene": null,
+   "anchor": "player",
+   "job": "The ritual begins in the dark and a woman far above hears it. A cold, procedural cruelty.",
+   "light": "Deep core: old thin light, grey-green; the Cult's ranks are cool grey robes in tiers, candles amber-small. Cassius is the only warm point (scarlet pupils).",
+   "music": {
+    "cue": "cult_choir",
+    "step": "step 3",
+    "plan": "`cult_choir` (the out-of-tune Cult choir with backwards bells) starts on the word 'Begin' and holds as the ranks answer. It cuts hard on shot 4 when the Listener lifts her head (a single held quiet)."
+   },
+   "art": [
+    "art/tools/tomb_moon_priests.html",
+    "art/tools/cast_lineup.html (Cassius)",
+    "art/Final_boss_Celestial_art_v1_OPTION.md"
+   ],
+   "cues": [
+    "cult_choir",
+    "sting_cassius"
+   ],
+   "shots": [
+    {
+     "n": 1,
+     "seconds": 4,
+     "caption": "Far below the city, in the core.",
+     "who": null,
+     "camera": "normal-wide 60 deg, below ground, locked, on cassius",
+     "light": "Wide vertical shot down into the core, tiers of grey robes receding",
+     "block": "Ranks stand; Cassius at the centre of the lowest tier",
+     "sfx": "Candle flames; a long wooden creak; nothing else",
+     "music": "none"
+    },
+    {
+     "n": 2,
+     "seconds": 5,
+     "caption": "We have been patient for nine hundred years. Begin.",
+     "who": "Cassius Thorne",
+     "camera": "long 38 deg, below ground, locked, on cassius",
+     "light": "Cassius at eye level, one candle's amber on silver hair",
+     "block": "He speaks to the ranks, courteous, unhurried",
+     "sfx": "His line is quiet; the room echoes it a half-second late",
+     "music": "sting_cassius on the last word"
+    },
+    {
+     "n": 3,
+     "seconds": 3,
+     "caption": "The ranks: \"Begun.\"",
+     "who": null,
+     "camera": "normal-wide 60 deg, below ground, locked",
+     "light": "Whole wide of the ranks, cool grey",
+     "block": "Ranks answer together, bowing once",
+     "sfx": "'Begun.' in unison, flat; backwards bells on the end",
+     "music": "cult_choir in"
+    },
+    {
+     "n": 4,
+     "seconds": 5,
+     "caption": "In Warrenrow, a Listener lifts her head. She hears it first.",
+     "who": null,
+     "camera": "long 35 deg, eye level, locked, on listener",
+     "light": "Warrenrow at dusk, amber windows, a lone woman at a window",
+     "block": "The Listener lifts her head as if called",
+     "sfx": "The choir drops out mid-note; a high room tone, then a single thread of the old song",
+     "music": "cult_choir out"
+    }
+   ]
+  },
+  "cs_4_late_key": {
+   "title": "The late key",
+   "scene": null,
+   "anchor": "player",
+   "job": "A hand with no face offers a key. Every door you closed opens once more.",
+   "light": "A labyrinth room, relit; the First King's hand is pale gold with no face; the key is a warm fleck. Dusk light on stone.",
+   "music": {
+    "cue": "motif_dawnlight",
+    "step": "step 0 to 1",
+    "plan": "No score at first. The Dawnlight motif (open fifths on solo horn) enters under the key shot and resolves on the last shot."
+   },
+   "art": [
+    "art/tools/kings_hands.html",
+    "art/tools/labyrinth_interiors.html"
+   ],
+   "cues": [
+    "motif_dawnlight"
+   ],
+   "shots": [
+    {
+     "n": 1,
+     "seconds": 4,
+     "caption": "A cleared labyrinth, lit again.",
+     "who": null,
+     "camera": "normal 50 deg, eye level, locked",
+     "light": "Soft amber, the room relit lamp by lamp",
+     "block": "The player enters through a door that is already open",
+     "sfx": "Footsteps, a lamp lit, then silence"
+    },
+    {
+     "n": 2,
+     "seconds": 5,
+     "caption": "The First King's hand, without his face. It holds out a key and says nothing.",
+     "who": null,
+     "camera": "long 32 deg, low, locked, on king_hand",
+     "light": "The hand is lit gold from within; background in blue shadow",
+     "block": "It holds out a key and says nothing",
+     "sfx": "A single horn note, very quiet",
+     "music": "motif_dawnlight in"
+    },
+    {
+     "n": 3,
+     "seconds": 5,
+     "caption": "Every door you closed opens one more time.",
+     "who": null,
+     "camera": "normal-wide 60 deg, raised, locked",
+     "light": "Wide: doors across the labyrinth opening one by one in a ripple of amber",
+     "block": "Every door you closed opens; the player stands at the centre",
+     "sfx": "A chain of soft latches; the horn resolves",
+     "music": "motif_dawnlight resolves"
+    }
+   ]
+  },
+  "cs_4_seal_break": {
+   "title": "The seal breaks",
+   "scene": null,
+   "anchor": "plaza_center",
+   "job": "The first proof, for the whole city at once, that the world's rules have changed. Nobody speaks; the sky does the talking.",
+   "light": "Late dusk deepening to blue. Plaza lamps amber against blue-violet shadow. The second moon is large and pale cream, just under white. The crack in it is a clean white line, never clipped, never red.",
+   "music": {
+    "cue": "lucendra_broken",
+    "step": "step 1 to silence to the Celestial tone",
+    "plan": "`lucendra_broken` ducks out over two bars before the first shot and the city goes quiet (silence rule). No music through shots 1 to 3. On shot 4 only the Celestial's single high cold tone enters, very faint, under the player's face. `a4c_seal_break` follows with Cassius's voice and no score."
+   },
+   "art": [
+    "art/tools/moon_prison.html (the second moon from outside)",
+    "art/tools/lumen_ring_crowds.html (the Ring in Act 4)",
+    "art/tools/dialogue_portraits.html (player: afraid, then neutral)",
+    "art/Final_boss_Celestial_art_v1_OPTION.md (the tone is the design; it has no face)"
+   ],
+   "cues": [
+    "lucendra_broken",
+    "celestial_moon"
+   ],
+   "shots": [
+    {
+     "n": 1,
+     "seconds": 4,
+     "caption": "Above the plaza, the moon.",
+     "who": null,
+     "camera": "normal-wide 60 deg, raised, locked, tilted up at the sky",
+     "light": "Plaza amber lamps, sky going indigo, the second moon bright but unmarked",
+     "block": "Plaza almost empty: a few people stopped and looking up, their lamps in hand. The player stands at the plaza door edge of frame, small",
+     "sfx": "City tone thins to wind and distant bells. A child asks why everyone stopped (one line, low in the mix)",
+     "music": "lucendra_broken has faded out"
+    },
+    {
+     "n": 2,
+     "seconds": 6,
+     "caption": "A white line runs slowly across it from end to end.",
+     "who": null,
+     "camera": "long 30 deg, eye level, locked, tilted up at the sky",
+     "light": "The moon fills the frame; the white line is a fine bright seam that travels slowly end to end",
+     "block": "Nothing in frame but the moon and a sliver of rooftop. The line takes the whole 6 s",
+     "sfx": "One long crack, starting as a hair-thin tick and growing across 6 s with no impact transient (wanted cue `cs_4_seal_break`). Nothing else",
+     "music": "none"
+    },
+    {
+     "n": 3,
+     "seconds": 5,
+     "caption": "Every lamp in the city flickers at once.",
+     "who": null,
+     "camera": "wide 75 deg, high crane, locked, looking down",
+     "light": "High wide of the Ring: every lamp dims together a full stop, then comes back unevenly, a few do not",
+     "block": "The crowd in the plaza all turn their heads at once toward the moon. Wade, if present, does not",
+     "sfx": "Every lamp's hum drops in pitch together, then recovers a little flat. The crowd murmur stops. A bell somewhere rings once by itself",
+     "music": "none"
+    },
+    {
+     "n": 4,
+     "seconds": 4,
+     "caption": "",
+     "who": null,
+     "camera": "normal 45 deg, eye level, locked, on adult",
+     "light": "Moon-white key from above and left on the player's face; a warm amber rim from the plaza lamps. The face is half shadow, shadow still blue-violet",
+     "block": "The player does not speak. A held look at the sky, then a slight turn toward the plaza door as if toward the sound of something coming",
+     "sfx": "The Celestial's high cold tone, almost inaudible, rising 2 dB across the shot. Nothing else",
+     "music": "celestial_moon tone only (faint), hands off to a4c_seal_break"
+    }
+   ]
+  },
+  "cs_5_accounts": {
+   "title": "The accounts",
+   "scene": null,
+   "anchor": "plaza_center",
+   "job": "The city counts. The scene works because nobody performs.",
+   "light": "Dawn grey over the Ring, lamps going out one by one; faces in soft cool light. Warm amber only on those holding lamps.",
+   "music": {
+    "cue": "lucendra_broken",
+    "step": "step 1 to 0",
+    "plan": "`lucendra_broken` plays at a low level under shot 1 and fades before names are read; the names have no music. The last line is spoken over silence."
+   },
+   "art": [
+    "art/tools/ramiris_slice_environments.html",
+    "art/tools/lumen_ring_crowds.html",
+    "art/tools/dialogue_portraits.html (household parent)"
+   ],
+   "cues": [
+    "lucendra_broken"
+   ],
+   "shots": [
+    {
+     "n": 1,
+     "seconds": 5,
+     "caption": "The city, counting what it has left.",
+     "who": null,
+     "camera": "wide 70 deg, high crane, locked, looking down",
+     "light": "Wide high of the Ring at dawn, cool grey, lamps dying in sequence",
+     "block": "The crowd gathers slowly around a reader on the Dais",
+     "sfx": "Footsteps, a tin cup, a cough; broken tune very faint",
+     "music": "lucendra_broken, low"
+    },
+    {
+     "n": 2,
+     "seconds": 5,
+     "caption": "Who lived. Who didn't. Every name is read.",
+     "who": null,
+     "camera": "normal 50 deg, eye level, locked",
+     "light": "Tracking shot over faces, soft, each face lit by a hand-held lamp",
+     "block": "A woman nods at a name; a man closes his eyes",
+     "sfx": "The names are read by an ordinary voice, no music, no echo",
+     "music": "music out"
+    },
+    {
+     "n": 3,
+     "seconds": 5,
+     "caption": "The labyrinths you finished. The Grammar you learned. The moon is still up there.",
+     "who": null,
+     "camera": "normal 45 deg, eye level, locked, on adult",
+     "light": "The player at the edge of the crowd, small, dawn light",
+     "block": "They listen to the account of what they did; the moon visible, pale",
+     "sfx": "Silence; one bird; the moon's tone is absent: it is quiet on purpose"
+    }
+   ]
+  },
+  "cs_5_celestial": {
+   "title": "The prison",
+   "scene": null,
+   "anchor": "player",
+   "job": "The prison seen from inside. The thing in it does not notice you yet, which is the horror.",
+   "light": "Black-violet sky, cold white moonlight with bruise-purple shadows. The chained shape is scale only, never a face. No warm light except the player's own.",
+   "music": {
+    "cue": "celestial_moon",
+    "step": "steps 0, 3",
+    "plan": "One high cold sine-like tone, growing very slowly, for all three shots (the Celestial's cue is no tune). No other music."
+   },
+   "art": [
+    "art/Moon_prison_concept_v2_OPTION.md",
+    "art/tools/moon_prison.html",
+    "art/Final_boss_Celestial_art_v1_OPTION.md"
+   ],
+   "cues": [
+    "celestial_moon",
+    "sting_celestial"
+   ],
+   "shots": [
+    {
+     "n": 1,
+     "seconds": 6,
+     "caption": "The moon is hollow, and something vast is chained inside it.",
+     "who": null,
+     "camera": "ultra-wide 90 deg, raised, locked",
+     "light": "Ultra wide inside the hollow, the vast shape at the far edge of the light",
+     "block": "The player is a speck on a ledge",
+     "sfx": "The tone alone; a distant chain's slow creak",
+     "music": "celestial_moon tone in"
+    },
+    {
+     "n": 2,
+     "seconds": 6,
+     "caption": "It does not look at you. You don't matter to it yet.",
+     "who": null,
+     "camera": "long 30 deg, eye level, locked, tilted up at the sky",
+     "light": "Long lens, the shape's flank filling the frame, never a face",
+     "block": "It does not look at you",
+     "sfx": "The tone rises 3 dB; a deep sub-bass felt in the chest and barely heard"
+    },
+    {
+     "n": 3,
+     "seconds": 4,
+     "caption": "",
+     "who": null,
+     "camera": "normal 45 deg, eye level, locked",
+     "light": "Player in amber rim from their own lamp",
+     "block": "A small step forward",
+     "sfx": "A breath; the tone holds, unchanged",
+     "music": "none"
+    }
+   ]
+  },
+  "cs_5_door": {
+   "title": "The door",
+   "scene": null,
+   "anchor": "world",
+   "job": "The last door: Cassius has had time to think of what to say. Courtesy as menace.",
+   "light": "Core light, old and thin, grey-green with candle-amber; Cassius lit by his own candle, scarlet pupils warm; the priests who lived kneel in grey with their faces lowered.",
+   "music": {
+    "cue": "cult_choir",
+    "step": "step 3 to 5",
+    "plan": "The choir drops to a single sustained note on the first shot, bells rung backwards under his line. On the player's shot the strings begin; the fight cue takes over when the first blow lands."
+   },
+   "art": [
+    "art/tools/tomb_moon_priests.html",
+    "art/tools/keepers_priests.html (priests)",
+    "art/tools/dialogue_portraits.html (Cassius neutral)"
+   ],
+   "cues": [
+    "cult_choir",
+    "sting_cassius"
+   ],
+   "shots": [
+    {
+     "n": 1,
+     "seconds": 5,
+     "caption": "The core. The light here is old and thin.",
+     "who": null,
+     "camera": "normal-wide 60 deg, raised, locked",
+     "light": "Wide from the door, grey-green core light, amber candles",
+     "block": "The core, tiered, lit low",
+     "sfx": "A drip, a candle crackle",
+     "music": "cult_choir sustained note"
+    },
+    {
+     "n": 2,
+     "seconds": 4,
+     "caption": "Behind him, the priests who lived. Kneeling.",
+     "who": null,
+     "camera": "normal-wide 55 deg, eye level, locked",
+     "light": "Cool shadow; faces lowered, amber on hair",
+     "block": "The surviving priests kneel; some visibly shake",
+     "sfx": "Soft breath and cloth, no words",
+     "music": "none"
+    },
+    {
+     "n": 3,
+     "seconds": 6,
+     "caption": "You're late. I'm glad. I've had time to think about what to say.",
+     "who": "Cassius Thorne",
+     "camera": "long 35 deg, eye level, locked, on cassius",
+     "light": "Cassius close, candle amber under the chin, scarlet pupils warm",
+     "block": "He smiles a little; he speaks to the player as to a guest",
+     "sfx": "His line is quiet and clear; bells struck backwards under",
+     "music": "sting_cassius"
+    },
+    {
+     "n": 4,
+     "seconds": 4,
+     "caption": "",
+     "who": null,
+     "camera": "normal 45 deg, eye level, locked, on adult",
+     "light": "The player in profile, a held beat",
+     "block": "The player draws, or doesn't",
+     "sfx": "A single breath; the choir shifts up a half-step",
+     "music": "step 5 when action begins"
+    }
+   ]
+  },
+  "cs_5_moon_gate": {
+   "title": "The moon gate",
+   "scene": null,
+   "anchor": "player",
+   "job": "A gate that waited nine hundred years for one word of light. The whole film's resolve in a held note.",
+   "light": "A line of light with a hole in it; Dawnlight gold-white, the hole filling with a clean cream light, never clipped. Behind it, the black-violet of the sky.",
+   "music": {
+    "cue": "motif_dawnlight",
+    "step": "step 0",
+    "plan": "A single held horn note as the line closes (wanted cue); the choir chord arrives only on 'Then it opens.' Nothing else plays."
+   },
+   "art": [
+    "art/tools/moon_prison.html",
+    "art/tools/labyrinth_gates.html"
+   ],
+   "cues": [
+    "motif_dawnlight",
+    "celestial_moon"
+   ],
+   "shots": [
+    {
+     "n": 1,
+     "seconds": 4,
+     "caption": "The gate is a line of light with a hole in it.",
+     "who": null,
+     "camera": "normal 45 deg, eye level, locked",
+     "light": "Soft dusk, the gate a faint line in the air",
+     "block": "A hole in the line; a figure approaches",
+     "sfx": "Wind; the line hums at very low volume"
+    },
+    {
+     "n": 2,
+     "seconds": 6,
+     "caption": "Dawnlight fills the hole. The line is whole for the first time in nine hundred years.",
+     "who": null,
+     "camera": "long 35 deg, eye level, locked",
+     "light": "Close on the hole: Dawnlight fills it slowly",
+     "block": "The line closes with a clean seam",
+     "sfx": "One held horn note, a single open fifth",
+     "music": "motif_dawnlight, held note"
+    },
+    {
+     "n": 3,
+     "seconds": 5,
+     "caption": "Then it opens.",
+     "who": null,
+     "camera": "wide 80 deg, raised, locked, tilted up at the sky",
+     "light": "Wide pull-back; the gate opens, a black sky behind it",
+     "block": "Light stops, then widens",
+     "sfx": "The note ends; a deep exhale of air; the Celestial's tone appears faint",
+     "music": "choir chord, then celestial_moon tone"
+    }
+   ]
+  },
+  "cs_5_tomb": {
+   "title": "The Sunstone Waste",
+   "scene": null,
+   "anchor": "player",
+   "job": "A waiting figure in a desert of light. The King kept the best for last.",
+   "light": "A desert under a slow sun: Dawnlight gold and white, shadows soft violet, the sun below clipping. The Echo is a figure of pale light.",
+   "music": {
+    "cue": "region_kings_tomb",
+    "step": "step 0",
+    "plan": "The King's cue: Dawnlight's fifths under a slow processional march on low strings and reed, only as ambience. No Cassius motif, no Celestial tone. The echo's presence is marked by one horn note."
+   },
+   "art": [
+    "art/tools/labyrinth_interiors_2.html (Dawnlight)",
+    "art/tools/kings_hands.html",
+    "art/Tomb_moon_approach_priests_art_v1_OPTION.md"
+   ],
+   "cues": [
+    "region_kings_tomb",
+    "motif_dawnlight"
+   ],
+   "shots": [
+    {
+     "n": 1,
+     "seconds": 5,
+     "caption": "Under the temple, a desert under a slow sun.",
+     "who": null,
+     "camera": "wide 70 deg, raised, locked",
+     "light": "Wide, gold sand under a low sun, long violet shadows",
+     "block": "The player at a stairhead, small",
+     "sfx": "Wind over sand; a low processional drone",
+     "music": "region_kings_tomb in"
+    },
+    {
+     "n": 2,
+     "seconds": 6,
+     "caption": "Far off, a figure of light stands at the tomb's mouth, waiting.",
+     "who": null,
+     "camera": "long 30 deg, eye level, locked, on echo",
+     "light": "Long lens: a figure of pale light at the tomb mouth, shimmering",
+     "block": "The Echo waits, one hand open",
+     "sfx": "A single horn note, held; the march steps once",
+     "music": "motif_dawnlight, one note"
+    },
+    {
+     "n": 3,
+     "seconds": 4,
+     "caption": "The First King's last labyrinth. He kept the light for the end.",
+     "who": null,
+     "camera": "normal 45 deg, eye level, locked, on adult",
+     "light": "Player, warm gold rim, violet shadow",
+     "block": "A step forward",
+     "sfx": "Footsteps in sand; march resolves quietly"
+    }
+   ]
+  },
+  "cs_end_ascension": {
+   "title": "Ascension",
+   "scene": null,
+   "anchor": "player",
+   "job": "The release. Warmth turning to light, then a world returning.",
+   "light": "Stopped sky: every healing light you ever used turns the same way, warm gold, never white. Ramiris's light is a soft cream; the second moon clear and pale.",
+   "music": {
+    "cue": "lucendra_whole",
+    "step": "3:00 linear",
+    "plan": "`lucendra_whole` begins on shot 1 (the lights turning) and plays through; Ramiris's motif (the Lucendra theme inverted and slowed on a solo voice) enters on the hand-over; the Dawnlight choir chord arrives at the Celestial's end."
+   },
+   "art": [
+    "art/tools/seven_endings.html (Ascension)",
+    "art/tools/remiris_light_body.html",
+    "art/Rebirth_endings_Remiris_art_v1_OPTION.md"
+   ],
+   "cues": [
+    "lucendra_whole",
+    "sting_end_ascension"
+   ],
+   "shots": [
+    {
+     "n": 1,
+     "seconds": 5,
+     "caption": "In the stopped sky, every healing light you ever used turns the same way at once.",
+     "who": null,
+     "camera": "wide 70 deg, raised, locked",
+     "light": "Wide, a stopped sky in soft gold as many lights turn together",
+     "block": "Every light you used in the game turns the same way at once",
+     "sfx": "A high drift of strings; the sound of lamps being lit across a city",
+     "music": "lucendra_whole in"
+    },
+    {
+     "n": 2,
+     "seconds": 4,
+     "caption": "Beside you, light takes a shape you know. You put your hand into the light, and she puts hers over it.",
+     "who": null,
+     "camera": "normal 40 deg, eye level, locked, on player",
+     "light": "Medium two-shot: player and a woman made of light, cream and gold",
+     "block": "Light takes a shape you know; hands overlap",
+     "sfx": "A single solo voice (Ramiris motif) under; breath, no words",
+     "music": "Ramiris solo voice"
+    },
+    {
+     "n": 3,
+     "seconds": 6,
+     "caption": "The thing that waited since the First War comes apart like wet paper.",
+     "who": null,
+     "camera": "ultra-wide 90 deg, high crane, locked",
+     "light": "Ultra wide, the Celestial a dark vast shape",
+     "block": "It comes apart like wet paper; there is no scream",
+     "sfx": "The choir chord lands; `story_card` plays on the caption",
+     "music": "Dawnlight choir"
+    },
+    {
+     "n": 4,
+     "seconds": 5,
+     "caption": "Time starts again. Through the window, the second moon goes clear.",
+     "who": null,
+     "camera": "normal-wide 60 deg, eye level, locked",
+     "light": "Wide, the window; time restarts, the second moon goes clear",
+     "block": "Light returns to the world; people look up",
+     "sfx": "Wind, a rooster; the strings find home",
+     "music": "lucendra_whole resolves"
+    },
+    {
+     "n": 5,
+     "seconds": 6,
+     "caption": "Then it fades. One moon over the green. The green is a little wider than it was.",
+     "who": null,
+     "camera": "wide 75 deg, raised, locked",
+     "light": "Very wide, one moon over green, a little wider",
+     "block": "Nothing moves",
+     "sfx": "Silence; a single glockenspiel note",
+     "music": "fade"
+    }
+   ]
+  },
+  "cs_end_damnation": {
+   "title": "Damnation",
+   "scene": null,
+   "anchor": "player",
+   "job": "Emptiness. The save ends in one light going out.",
+   "light": "Dim, desaturated; each district green goes dark in turn; the player's light is the last point.",
+   "music": {
+    "cue": "celestial_tone",
+    "step": "1:30 then silence",
+    "plan": "The Celestial tone alone, no strings, no choir. Silence on the last frame."
+   },
+   "art": [
+    "art/tools/seven_endings.html (Damnation)"
+   ],
+   "cues": [
+    "celestial_tone",
+    "sting_end_damnation"
+   ],
+   "shots": [
+    {
+     "n": 1,
+     "seconds": 5,
+     "caption": "The green goes dark one district at a time. Each one pays for a blow you strike outside time.",
+     "who": null,
+     "camera": "wide 70 deg, raised, locked",
+     "light": "Wide: the green on the map goes dark district by district",
+     "block": "Nothing moves",
+     "sfx": "The tone, rising, a soft clicking"
+    },
+    {
+     "n": 2,
+     "seconds": 5,
+     "caption": "It breaks under the weight of everyone you spent.",
+     "who": null,
+     "camera": "ultra-wide 90 deg, high crane, locked",
+     "light": "Very wide: the moon-dark breaks like a dish",
+     "block": "The sky folds",
+     "sfx": "A dull shatter, no wet sound"
+    },
+    {
+     "n": 3,
+     "seconds": 4,
+     "caption": "Time starts again. Half the lamps don't.",
+     "who": null,
+     "camera": "normal 50 deg, eye level, locked, on player",
+     "light": "Medium: half the lamps do not return",
+     "block": "The player stands, half-lit",
+     "sfx": "Quiet; a single lamp's hum"
+    },
+    {
+     "n": 4,
+     "seconds": 5,
+     "caption": "Your light goes out last. The save ends here.",
+     "who": null,
+     "camera": "normal 40 deg, low, locked, on player",
+     "light": "Close: the last light goes out",
+     "block": "Nothing moves",
+     "sfx": "Silence; `story_card` plays on the caption"
+    }
+   ]
+  },
+  "cs_end_final_king": {
+   "title": "The Final King",
+   "scene": null,
+   "anchor": "player",
+   "job": "The seventh life: a small player finishes it. Loss, patience and a grey world slowly green.",
+   "light": "Seven sockets burn in seven colours; Dawnlight gold dominates; the black planet greys, then greens at the edges.",
+   "music": {
+    "cue": "lucendra_final",
+    "step": "3:00 linear",
+    "plan": "PROPOSED cue (brief in story/Music_cue_briefs_Unmaking_FinalKing_Embodiment_v1_OPTION.md): the seven motifs enter one by one on the sockets and end on Lucendra whole; the Celestial tone is cut off once and absent after. `sting_end_the_final_king` closes."
+   },
+   "art": [
+    "art/tools/seven_endings.html (The Final King)",
+    "art/tools/remiris_light_body.html"
+   ],
+   "cues": [
+    "lucendra_final",
+    "sting_end_the_final_king"
+   ],
+   "shots": [
+    {
+     "n": 1,
+     "seconds": 5,
+     "caption": "Seven sockets burning in seven colours, carried here from seven lives.",
+     "who": null,
+     "camera": "normal-wide 60 deg, eye level, locked",
+     "light": "Medium: seven sockets burning in seven colours",
+     "block": "The sockets light in turn",
+     "sfx": "Seven motifs, one at a time",
+     "music": "each motif on its socket"
+    },
+    {
+     "n": 2,
+     "seconds": 5,
+     "caption": "It doesn't fight long. It has lost to you six times, and it remembers every one.",
+     "who": null,
+     "camera": "ultra-wide 90 deg, high crane, locked",
+     "light": "Ultra wide: the Celestial, vast, brief",
+     "block": "It does not fight long",
+     "sfx": "A short crash; the tone breaks"
+    },
+    {
+     "n": 3,
+     "seconds": 4,
+     "caption": "You're small this time. You were always going to finish it small.",
+     "who": null,
+     "camera": "normal 50 deg, eye level, locked, on player",
+     "light": "Close: the player is small this time",
+     "block": "A held breath",
+     "sfx": "Quiet; one clarinet note"
+    },
+    {
+     "n": 4,
+     "seconds": 6,
+     "caption": "The second moon comes apart like an eggshell, and the pieces burn up white before they fall.",
+     "who": null,
+     "camera": "wide 80 deg, raised, locked",
+     "light": "Wide: the second moon comes apart like an eggshell and burns white",
+     "block": "Pieces fall and burn",
+     "sfx": "A bright eggshell crack; a choir chord"
+    },
+    {
+     "n": 5,
+     "seconds": 6,
+     "caption": "Through the glass, the black world greys at the edges of the green. Then the grey softens, and the green keeps going.",
+     "who": null,
+     "camera": "ultra-wide 85 deg, raised, locked",
+     "light": "Wide: the black world greys at the edges, then greens",
+     "block": "Nothing moves",
+     "sfx": "The strings lift one step per beat"
+    },
+    {
+     "n": 6,
+     "seconds": 5,
+     "caption": "Out past the Reach, the edge storm thins to mist, and lifts.",
+     "who": null,
+     "camera": "wide 80 deg, high crane, locked",
+     "light": "Very wide: the edge storm thins to mist and lifts",
+     "block": "The Reach comes into sun",
+     "sfx": "Wind, then a rooster"
+    },
+    {
+     "n": 7,
+     "seconds": 4,
+     "caption": "Tomorrow will be the next morning. Only the next one, and then the one after.",
+     "who": null,
+     "camera": "normal 45 deg, eye level, locked, on player",
+     "light": "Close: the player's face; dawn",
+     "block": "A breath out",
+     "sfx": "`sting_end_the_final_king`; Lucendra whole, resolved"
+    }
+   ]
+  },
+  "cs_end_iron": {
+   "title": "The Iron Seal",
+   "scene": null,
+   "anchor": "player",
+   "job": "The Iron Seal: order that works exactly as promised.",
+   "light": "Cold blue-white, iron ring dark with a hot orange seam; the second moon goes black.",
+   "music": {
+    "cue": "lucendra_iron",
+    "step": "2:00 linear",
+    "plan": "`lucendra_iron`: Lucendra as a march on snare and whistle. It steps in time through every shot."
+   },
+   "art": [
+    "art/tools/seven_endings.html (Iron Seal)"
+   ],
+   "cues": [
+    "lucendra_iron",
+    "sting_end_iron_seal"
+   ],
+   "shots": [
+    {
+     "n": 1,
+     "seconds": 4,
+     "caption": "The last token goes in. The ring takes it like a mouth.",
+     "who": null,
+     "camera": "long 35 deg, low, locked",
+     "light": "Close on the last token entering the ring",
+     "block": "The ring takes it like a mouth",
+     "sfx": "One iron click; the march's first beat",
+     "music": "lucendra_iron in"
+    },
+    {
+     "n": 2,
+     "seconds": 5,
+     "caption": "Somewhere under the green, the people it stood for stop at once.",
+     "who": null,
+     "camera": "normal-wide 60 deg, raised, locked, on player",
+     "light": "Medium: the player, the ring, cool light",
+     "block": "The city's people stop at once",
+     "sfx": "A single stop; the march's rests"
+    },
+    {
+     "n": 3,
+     "seconds": 6,
+     "caption": "The second moon goes black. A hole in the stars.",
+     "who": null,
+     "camera": "wide 80 deg, raised, locked, tilted up at the sky",
+     "light": "Wide: the second moon goes black",
+     "block": "Nothing moves",
+     "sfx": "A low iron toll"
+    },
+    {
+     "n": 4,
+     "seconds": 4,
+     "caption": "The ring cools. It has what it wanted. So do you.",
+     "who": null,
+     "camera": "normal 45 deg, eye level, locked, on player",
+     "light": "Medium: the ring cools",
+     "block": "The player breathes out",
+     "sfx": "The march ends on its first beat"
+    }
+   ]
+  },
+  "cs_end_parting": {
+   "title": "The Parting",
+   "scene": null,
+   "anchor": "player",
+   "job": "The Parting: a companion stays kneeling while the player steps out.",
+   "light": "Ring of light, soft cream; the vessel's own colour on their hands. Everyone else in blue-violet.",
+   "music": {
+    "cue": "lucendra_parting",
+    "step": "2:30 linear",
+    "plan": "`lucendra_parting` thins to one line as the player steps out. The companion's own motif plays once on their words."
+   },
+   "art": [
+    "art/tools/seven_endings.html (The Parting)",
+    "art/tools/companion_portraits.html"
+   ],
+   "cues": [
+    "lucendra_parting",
+    "sting_end_the_parting"
+   ],
+   "shots": [
+    {
+     "n": 1,
+     "seconds": 5,
+     "caption": "They kneel inside the ring and set their hands on the stone.",
+     "who": null,
+     "camera": "normal 45 deg, eye level, locked, on vessel",
+     "light": "Medium on the kneeling companion, cream ring",
+     "block": "They set both hands on the stone",
+     "sfx": "Stone and breath; the companion's motif on one instrument"
+    },
+    {
+     "n": 2,
+     "seconds": 4,
+     "caption": "{vessel line, a5_vessel_<id>}",
+     "who": null,
+     "camera": "normal 40 deg, eye level, locked, on vessel",
+     "light": "Close, cream key",
+     "block": "They speak (a5_vessel line)",
+     "sfx": "Their line is soft; the music waits"
+    },
+    {
+     "n": 3,
+     "seconds": 4,
+     "caption": "You step out of the ring. That is the whole of it.",
+     "who": null,
+     "camera": "normal-wide 55 deg, eye level, locked, on player",
+     "light": "Medium from the side",
+     "block": "The player steps out of the ring and does not look back",
+     "sfx": "A single step; the music thins to one line"
+    },
+    {
+     "n": 4,
+     "seconds": 6,
+     "caption": "A fine white seam closes on the second moon. They're still kneeling when it's done. Then they stand up, smaller.",
+     "who": null,
+     "camera": "wide 80 deg, raised, locked, tilted up at the sky",
+     "light": "Wide: a white seam closes on the second moon",
+     "block": "Still kneeling when the seam is done; then they rise, smaller",
+     "sfx": "The seam's latch; the line ends on a single note",
+     "music": "lucendra_parting ends"
+    }
+   ]
+  },
+  "cs_end_redemption": {
+   "title": "Redemption",
+   "scene": null,
+   "anchor": "player",
+   "job": "Mending is slow. Empty hands and a grey seam.",
+   "light": "Cold grey, no warm colour; a seam of grey on the moon. The player's hands are bare.",
+   "music": {
+    "cue": "lucendra_redemption",
+    "step": "2:30 linear",
+    "plan": "`lucendra_redemption`: Lucendra broken, then slowly whole. It begins in a minor key and adds one major note per shot."
+   },
+   "art": [
+    "art/tools/seven_endings.html (Redemption)"
+   ],
+   "cues": [
+    "lucendra_redemption",
+    "sting_end_redemption"
+   ],
+   "shots": [
+    {
+     "n": 1,
+     "seconds": 4,
+     "caption": "Empty hands. The seam lets you in.",
+     "who": null,
+     "camera": "normal 50 deg, eye level, locked, on player",
+     "light": "Medium on bare hands",
+     "block": "The seam opens; the player steps in",
+     "sfx": "A hush; one minor note",
+     "music": "lucendra_redemption in"
+    },
+    {
+     "n": 2,
+     "seconds": 5,
+     "caption": "Every power you ever took goes out of you, and everything you did with them goes with it.",
+     "who": null,
+     "camera": "long 35 deg, low, locked, on player",
+     "light": "Close on the face, tears not shown",
+     "block": "Every power goes out and every deed with it",
+     "sfx": "Each power's hum leaves in turn"
+    },
+    {
+     "n": 3,
+     "seconds": 5,
+     "caption": "The second moon closes with a grey seam. Neither black nor white.",
+     "who": null,
+     "camera": "wide 75 deg, raised, locked, tilted up at the sky",
+     "light": "Wide: a grey seam closes the second moon",
+     "block": "Nothing moves",
+     "sfx": "The seam's latch; one major note",
+     "music": "one major note"
+    },
+    {
+     "n": 4,
+     "seconds": 5,
+     "caption": "You walk back out. It's colder. You're still here.",
+     "who": null,
+     "camera": "normal-wide 60 deg, eye level, locked, on player",
+     "light": "Medium from behind, the player walks back out; colder",
+     "block": "A breath",
+     "sfx": "Footsteps, cold wind; the theme finishes whole"
+    }
+   ]
+  },
+  "cs_end_saiya": {
+   "title": "Saiya's Ascension",
+   "scene": null,
+   "anchor": "player",
+   "job": "A loss with grace. A girl takes the lamp and keeps someone.",
+   "light": "Stair of seven, steps lit in Aqua blue-gold; each lit step going dark behind her. Silver circlet and white hair catch the blue.",
+   "music": {
+    "cue": "lucendra_whole_aqua",
+    "step": "3:00 linear",
+    "plan": "`lucendra_whole_aqua`: Aqua's rocking 6/8 lullaby on clarinet and harp, one step slower than the original. It thins to the clarinet alone as she climbs, and the pin shot is silent."
+   },
+   "art": [
+    "art/tools/companion_portraits.html (Saiya revealed: white hair down, silver circlet, Aqua-blue dress)",
+    "art/tools/seven_endings.html (Saiya's Ascension)"
+   ],
+   "cues": [
+    "lucendra_whole_aqua",
+    "sting_end_saiyas_ascension"
+   ],
+   "shots": [
+    {
+     "n": 1,
+     "seconds": 4,
+     "caption": "She takes the lamp from your hands and doesn't look back.",
+     "who": null,
+     "camera": "normal 45 deg, eye level, locked, on saiya",
+     "light": "Medium two-shot, blue-gold rim on her face",
+     "block": "She takes the lamp and does not look back",
+     "sfx": "Cloth, a lamp handle; no words (her line is separate)",
+     "music": "lucendra_whole_aqua in, clarinet"
+    },
+    {
+     "n": 2,
+     "seconds": 5,
+     "caption": "She climbs. Each lit step goes out behind her.",
+     "who": null,
+     "camera": "normal-wide 60 deg, high crane, locked",
+     "light": "High wide up the stair",
+     "block": "Each lit step goes dark behind her as she climbs",
+     "sfx": "A step; the lullaby thins to clarinet only",
+     "music": "clarinet alone"
+    },
+    {
+     "n": 3,
+     "seconds": 1.5,
+     "caption": "You blink.",
+     "who": null,
+     "camera": "normal 50 deg, eye level, locked, tilted up at the sky",
+     "light": "Black frame, 1.5 s, the player's blink",
+     "block": "Nothing; the cut is the blink",
+     "sfx": "Silence"
+    },
+    {
+     "n": 4,
+     "seconds": 5,
+     "caption": "A crescent pin on the top step, still warm.",
+     "who": null,
+     "camera": "normal 50 deg, high crane, locked, tilted up at the sky",
+     "light": "Close on a crescent pin on the top step, warm",
+     "block": "Nothing moves",
+     "sfx": "A faint warm hum; a single clarinet note",
+     "music": "clarinet note"
+    },
+    {
+     "n": 5,
+     "seconds": 6,
+     "caption": "Through the glass, a long tear in the planet's sky, and a new scar on the Reach. The second moon fades.",
+     "who": null,
+     "camera": "wide 80 deg, raised, locked",
+     "light": "Wide: the sky's long tear and a new scar on the Reach; the second moon fades",
+     "block": "Light settles",
+     "sfx": "The lullaby returns whole for one bar and ends",
+     "music": "lucendra_whole_aqua resolves"
+    }
+   ]
+  },
+  "cs_end_unmaking": {
+   "title": "The Unmaking",
+   "scene": null,
+   "anchor": "player",
+   "job": "The Unmaking: the world goes dark like a page browning, and the player remembers it.",
+   "light": "Warm to brown to black: green goes dark from the edge in. The window is the only light.",
+   "music": {
+    "cue": "lucendra_unmade",
+    "step": "2:00 linear",
+    "plan": "PROPOSED cue (brief in story/Music_cue_briefs_Unmaking_FinalKing_Embodiment_v1_OPTION.md): the city tune on a music box loses one thing per shot, plays backwards for two bars on the Ring shot, and ends whole and small. No Celestial tone."
+   },
+   "art": [
+    "art/tools/seven_endings.html (The Unmaking)"
+   ],
+   "cues": [
+    "lucendra_unmade",
+    "sting_end_the_unmaking"
+   ],
+   "shots": [
+    {
+     "n": 1,
+     "seconds": 4,
+     "caption": "Behind the glass, it stops playing.",
+     "who": null,
+     "camera": "normal-wide 60 deg, eye level, locked",
+     "light": "Medium: the glass; the show stops",
+     "block": "Nothing moves",
+     "sfx": "The tone drops in pitch a half-step"
+    },
+    {
+     "n": 2,
+     "seconds": 5,
+     "caption": "Through the window the green goes dark from the edge in. Slowly at first, the way a page browns.",
+     "who": null,
+     "camera": "wide 75 deg, raised, locked",
+     "light": "Wide: the green browns inward",
+     "block": "Nothing moves",
+     "sfx": "Dry paper sounds, no music"
+    },
+    {
+     "n": 3,
+     "seconds": 5,
+     "caption": "The Ring. The Spine. The Festival stalls, still strung with paper flags. One district at a time.",
+     "who": null,
+     "camera": "ultra-wide 85 deg, high crane, locked",
+     "light": "Very wide: the Ring, the Spine, paper flags, district by district",
+     "block": "Each district goes dark in turn",
+     "sfx": "A distant tune played backwards, very quiet"
+    },
+    {
+     "n": 4,
+     "seconds": 5,
+     "caption": "The room creases like a page. The window folds over the stair. The stair folds over you.",
+     "who": null,
+     "camera": "ultra-wide 90 deg, high crane, locked",
+     "light": "Ultra wide: the room creases like a page",
+     "block": "The window folds over the stair",
+     "sfx": "A fold, a breath"
+    },
+    {
+     "n": 5,
+     "seconds": 4,
+     "caption": "You are the last thing that remembers there was a world.",
+     "who": null,
+     "camera": "normal 40 deg, eye level, locked, on player",
+     "light": "Medium: the player alone",
+     "block": "Eyes open",
+     "sfx": "Silence"
+    },
+    {
+     "n": 6,
+     "seconds": 4,
+     "caption": "Then there's only the remembering. Then it wakes you, and you're small again.",
+     "who": null,
+     "camera": "long 30 deg, eye level, locked, on player",
+     "light": "Close: a pull back to a small body in a bed",
+     "block": "The player is small again",
+     "sfx": "`story_card`; a single clear bell"
+    }
+   ]
+  },
+  "cs_end_watch": {
+   "title": "The Watch",
+   "scene": null,
+   "anchor": "player",
+   "job": "The Watch: a vigil taken up with open hands.",
+   "light": "Window room, cold white with violet shadow; the light leaves the player's hands one colour at a time, ending in plain amber.",
+   "music": {
+    "cue": "lucendra_watch",
+    "step": "2:30 linear",
+    "plan": "`lucendra_watch` begins quiet, a vigil; the First King's march walks under it. No resolve on the last chord: unresolved by design."
+   },
+   "art": [
+    "art/tools/seven_endings.html (The Watch)"
+   ],
+   "cues": [
+    "lucendra_watch",
+    "sting_end_the_watch"
+   ],
+   "shots": [
+    {
+     "n": 1,
+     "seconds": 5,
+     "caption": "Your hands on the stone. The light goes out of them one colour at a time.",
+     "who": null,
+     "camera": "long 35 deg, low, locked",
+     "light": "Close on hands on stone, colours leaving one by one",
+     "block": "Palms flat",
+     "sfx": "Seven soft notes, one per colour, each dropping out",
+     "music": "lucendra_watch in"
+    },
+    {
+     "n": 2,
+     "seconds": 4,
+     "caption": "The last one leaves. The stone is warm under your palms, the way it was warm under his.",
+     "who": null,
+     "camera": "normal-wide 55 deg, raised, locked, on player",
+     "light": "Medium, cool white",
+     "block": "The last light goes; the stone stays warm",
+     "sfx": "A breath; the march steps once"
+    },
+    {
+     "n": 3,
+     "seconds": 6,
+     "caption": "Through the window, a fine white line closes across the sky of the planet.",
+     "who": null,
+     "camera": "wide 80 deg, raised, locked, tilted up at the sky",
+     "light": "Wide through the window: a white line closes the planet's sky",
+     "block": "Nothing moves",
+     "sfx": "The line's closing is a soft latch; the strings hold a suspended chord"
+    },
+    {
+     "n": 4,
+     "seconds": 5,
+     "caption": "You take your hands off the stone. It lets you.",
+     "who": null,
+     "camera": "normal-wide 60 deg, eye level, locked, on player",
+     "light": "Medium: the player lifts both hands",
+     "block": "Takes them off the stone; it lets them",
+     "sfx": "Silence after the chord; footsteps leave",
+     "music": "lucendra_watch ends unresolved"
+    }
+   ]
+  },
+  "cs_ep_home": {
+   "title": "Home",
+   "scene": null,
+   "anchor": "player",
+   "job": "The only line Wade speaks. No music; the quiet is the scene.",
+   "light": "End-of-day amber, an office with paper stacks; Wade's helm in his hand; plain warm light.",
+   "music": {
+    "cue": "none",
+    "step": "silence",
+    "plan": "No music under Wade's line. A low cello drone, his cue, plays only as he removes the helm and stops on his first word."
+   },
+   "art": [
+    "art/tools/cast_lineup.html",
+    "art/tools/companion_portraits.html (Wade, Katrina)",
+    "art/tools/dialogue_portraits.html (Katrina)"
+   ],
+   "cues": [
+    "army_wade"
+   ],
+   "shots": [
+    {
+     "n": 1,
+     "seconds": 5,
+     "caption": "The Gate Ward Office, at the end of a long day.",
+     "who": null,
+     "camera": "normal 50 deg, eye level, locked",
+     "light": "Wide from the corner, amber lamp, paper stacks",
+     "block": "A long day's end; Katrina at the desk, straightening papers",
+     "sfx": "Paper, a clock; the room's tone",
+     "music": "none"
+    },
+    {
+     "n": 2,
+     "seconds": 4,
+     "caption": "He takes off his helm.",
+     "who": null,
+     "camera": "normal 40 deg, eye level, locked, on wade",
+     "light": "Medium: Wade at the door, helm in both hands",
+     "block": "He takes the helm off",
+     "sfx": "A buckle, a breath; cello drone starts",
+     "music": "cello drone in"
+    },
+    {
+     "n": 3,
+     "seconds": 4,
+     "caption": "She stops straightening papers.",
+     "who": null,
+     "camera": "long 35 deg, eye level, locked, on katrina",
+     "light": "Close on Katrina's hands, stopping",
+     "block": "She stops straightening papers",
+     "sfx": "A paper held a moment too long"
+    },
+    {
+     "n": 4,
+     "seconds": 5,
+     "caption": "I'm home.",
+     "who": "Wade",
+     "camera": "long 35 deg, eye level, locked, on wade",
+     "light": "Close on Wade's face; warm side light",
+     "block": "He speaks",
+     "sfx": "'I'm home.' No music, drone out on the first word",
+     "music": "drone out"
+    }
+   ]
+  },
+  "cs_p_cascade": {
+   "title": "The Cascade",
+   "scene": null,
+   "anchor": "plaza_center",
+   "job": "The attack begins. Fast, clean and quiet: kills read as flash and fall, never as gore.",
+   "light": "Dusk going blue. The lit lamps stay amber; the grates throw cold light upward. Kills are a pale flash, then a body falling in silhouette.",
+   "music": {
+    "cue": "festival_attack",
+    "step": "linear 1:30",
+    "plan": "`festival_attack` runs through the whole sequence and into the escape; the Cassius motif sits on the horn and the strings stay out of it. The horn's third note is held under the crowd's scream. No music during the three kills."
+   },
+   "art": [
+    "art/tools/ramiris_slice_environments.html",
+    "art/tools/slice_cast.html (Thrall)",
+    "art/tools/dialogue_portraits.html (Cassius neutral)",
+    "art/tools/lumen_ring_crowds.html"
+   ],
+   "cues": [
+    "festival_attack",
+    "sting_cassius"
+   ],
+   "shots": [
+    {
+     "n": 1,
+     "seconds": 4,
+     "caption": "Three horn notes cross the square.",
+     "who": null,
+     "camera": "normal-wide 60 deg, high crane, locked, looking down",
+     "light": "Amber lamps, sky blue; the herald small on the Dais",
+     "block": "Crowd frozen mid-turn toward the horn",
+     "sfx": "Three horn notes, each lower than the last; the third is held. `story_card` plays on the caption",
+     "music": "festival_attack in on note one"
+    },
+    {
+     "n": 2,
+     "seconds": 3,
+     "caption": "The grates lift.",
+     "who": null,
+     "camera": "normal 40 deg, child height or lower, locked",
+     "light": "Grate bars lit from below in cold grey",
+     "block": "Grates lift one by one along the east spoke; Thralls rise out of the dark",
+     "sfx": "Iron on stone; a low growl; no gore sounds"
+    },
+    {
+     "n": 3,
+     "seconds": 4,
+     "caption": "Thank you, all of you, for coming to see me off.",
+     "who": "Cassius Thorne",
+     "camera": "normal 45 deg, eye level, slow drift 2.0 m over 4 s, on cassius",
+     "light": "Cassius on the Dais, lit by the last amber, scarlet pupils a faint warm point",
+     "block": "He descends one step and speaks to the crowd, courteous, eye contact with no one",
+     "sfx": "His line is dry and unraised; the crowd noise ducks 8 dB under it",
+     "music": "sting_cassius, four notes a tritone apart on bells"
+    },
+    {
+     "n": 4,
+     "seconds": 3,
+     "caption": "He steps down. The first Guard falls without a sound.",
+     "who": null,
+     "camera": "long 38 deg, eye level, locked, on guard_a",
+     "light": "Guard A in profile, a flash of pale light from outside frame",
+     "block": "Guard A falls without a sound; the helm rolls out of frame",
+     "sfx": "One soft flash tone and a drop of weight. No wound sounds"
+    },
+    {
+     "n": 5,
+     "seconds": 2.5,
+     "caption": "",
+     "who": null,
+     "camera": "long 38 deg, eye level, locked, on guard_b",
+     "light": "Guard B same angle mirrored; the flash a little brighter",
+     "block": "Falls the same way, a half-beat faster",
+     "sfx": "Flash tone a semitone lower. Nothing else"
+    },
+    {
+     "n": 6,
+     "seconds": 2.5,
+     "caption": "",
+     "who": null,
+     "camera": "long 38 deg, eye level, locked, on guard_c",
+     "light": "Guard C front-on; the flash is behind the camera and lights only Guard C's face",
+     "block": "Guard C reaches for a sword that is already on the floor",
+     "sfx": "Flash, fall, then three heartbeats of near-silence"
+    },
+    {
+     "n": 7,
+     "seconds": 4,
+     "caption": "Light folds around him, and the Archon is gone.",
+     "who": null,
+     "camera": "wide 70 deg, high crane, locked, looking down",
+     "light": "High wide: light folds around Cassius, a ring of cool light that closes on itself",
+     "block": "He steps once and is gone; the crowd turns as one",
+     "sfx": "A single scream, then many; the fold has no sound at all (his teleport is the only canon teleport)"
+    }
+   ]
+  },
+  "cs_p_citadel_stair": {
+   "title": "The Citadel stair",
+   "scene": null,
+   "anchor": "player",
+   "job": "A monster's bite and a stranger's kindness. The child's pain is shown by the camera staying low; the wound is never shown.",
+   "light": "Dusk blue at the stair, amber from lamps above; Wade is a grey shape in filed-down Guard plate, cool, no heraldry.",
+   "music": {
+    "cue": "festival_attack",
+    "step": "tail then silence",
+    "plan": "`festival_attack` tails off into a held low string when the hunter lands; from the knight's arrival there is no score, only a low cello drone that stops when he leaves (Wade's cue: a drone, never a tune)."
+   },
+   "art": [
+    "art/tools/ramiris_slice_environments.html",
+    "art/tools/cast_lineup.html (Wade: brown hair, blue eyes, grey Cult tabard in later acts; here filed-off Guard plate)",
+    "art/tools/companion_portraits.html (Wade, gesture romance faces)",
+    "art/tools/dialogue_portraits.html (Katrina: afraid, then neutral)"
+   ],
+   "cues": [
+    "festival_attack",
+    "army_wade"
+   ],
+   "shots": [
+    {
+     "n": 1,
+     "seconds": 3,
+     "caption": "A Pack Hunter comes over the rail.",
+     "who": null,
+     "camera": "normal-wide 55 deg, raised, locked",
+     "light": "Stair lit amber at the top, hunter a black shape on the rail",
+     "block": "Hunter vaults the rail; Katrina steps in front of the child",
+     "sfx": "A claw scrape on iron and a hunter's laugh cut short"
+    },
+    {
+     "n": 2,
+     "seconds": 2,
+     "caption": "Teeth close on a small forearm.",
+     "who": null,
+     "camera": "normal 40 deg, child height or lower, locked, on child",
+     "light": "Child's-eye height; the forearm lit by a lamp, shadow blue-violet",
+     "block": "The bite lands; the camera stays on the child's face and shoulder, never the wound",
+     "sfx": "A sharp breath. A glassy hum so faint it could be the lamp (the wound glows faintly, no blood)"
+    },
+    {
+     "n": 3,
+     "seconds": 3,
+     "caption": "A knight in filed-off Guard plate takes the stair three steps at a time.",
+     "who": null,
+     "camera": "normal 45 deg, eye level, locked, on wade",
+     "light": "Plate catches the last amber; no crest, no colour",
+     "block": "The knight takes the stair three steps at a time, sword already out",
+     "sfx": "Plate on stone; his breath is steady and loud in the quiet",
+     "music": "Cello drone begins (Wade)"
+    },
+    {
+     "n": 4,
+     "seconds": 2.5,
+     "caption": "",
+     "who": null,
+     "camera": "normal 50 deg, eye level, locked",
+     "light": "Cool side light; the hunter reflected in the plate",
+     "block": "Wade's blade is in the hunter before the camera finds it; the hunter falls away dust-white",
+     "sfx": "One clean hit, one fall. No wet sound. The drone holds"
+    },
+    {
+     "n": 5,
+     "seconds": 6,
+     "caption": "He kneels and holds the wound shut. Two beats longer than he needs to.",
+     "who": null,
+     "camera": "long 35 deg, low, slow drift 0.3 m over 6 s",
+     "light": "Low, close, warm key from the lamp above; Wade's hand on the child's forearm",
+     "block": "He kneels and presses the wound closed with both hands, two beats longer than needed",
+     "sfx": "Everything drops out except the cello drone and the child's breathing"
+    },
+    {
+     "n": 6,
+     "seconds": 3,
+     "caption": "He stands and turns, then goes back down without a word.",
+     "who": null,
+     "camera": "normal 45 deg, eye level, locked, on wade",
+     "light": "Plate catches the lamp, face in helm shadow",
+     "block": "He stands, turns, goes down the stair without a word",
+     "sfx": "Footsteps going down, fading. The drone stops with his last step",
+     "music": "Drone ends"
+    },
+    {
+     "n": 7,
+     "seconds": 5,
+     "caption": "...Wade?",
+     "who": "Katrina",
+     "camera": "long 35 deg, eye level, locked, on katrina",
+     "light": "Katrina at close-up, amber from beside, eyes wet",
+     "block": "She watches him go and says his name, uncertainly",
+     "sfx": "'...Wade?' in a small, flat voice with no echo; room tone only"
+    }
+   ]
+  }
+ },
+ "talk": {
+  "pro_speech": {
+   "title": "The Dais speech",
+   "kind": "talk",
+   "scene": "sc_p_03",
+   "job": "The player is a child under a stage, overhearing a speech that was never meant for them. Dread comes from size and stillness, and the volume stays low.",
+   "length": "About 30 s of speech plus 4 s of hand-off (beat sheet guess was 25 to 40 s).",
+   "camera_rule": "The camera never leaves the crawl-gap at the Dais front edge (x=0, z=12): lens height 0.55 to 0.8 m, so every adult looms. No cut to a wide of the plaza. Speakers are seen from below. If the child moves, the stealth-hold picture shows and the camera does not follow.",
+   "light": "Dusk. The lamp row is dark down one side; the lit side throws amber on pale paving, the crawl-gap is blue-violet shadow with a thin amber rim. Dais cloth is King's blue. Grey robes read as cool shapes against amber stone. The second moon is up, large, a pale disc just under cream.",
+   "music": {
+    "cue": "festival_band",
+    "step": "in-world source, then nothing",
+    "plan": "The band cuts mid-bar on the first narration beat (the hook `lamp_flicker` already exists). Nothing plays under the speech: the silence rule. The Cult's one word and the grates' low answer are the only 'music'. `festival_attack` starts on the horn cut at the last beat and carries into cs_p_cascade."
+   },
+   "art": [
+    "art/tools/ramiris_slice_environments.html (Festival plaza, Dais, crawl-gap)",
+    "art/tools/slice_cast.html (Thrall, Handler)",
+    "art/tools/dialogue_portraits.html (Cassius: neutral only; his anger is a narrowing)",
+    "art/tools/cast_lineup.html (Cassius silver hair, scarlet pupils, acid scars left neck)"
+   ],
+   "cues": [
+    "festival_band",
+    "festival_attack"
+   ],
+   "beats": [
+    {
+     "node": "a",
+     "who": "Narration",
+     "line": "The music stops in the middle of a bar.",
+     "cam": "Locked, 0.6 m, normal 45 deg, looking out across thin festival feet toward the balconies",
+     "light": "Amber lamp pools, dark lamp row behind; the child's hands in the foreground in shadow",
+     "block": "Crowd thin and drifting; a vendor mid-sentence; bunting-free arches",
+     "sfx": "The fiddle line stops on an unresolved note. Room tone only. A dog barks once and is hushed",
+     "music": "festival_band cuts mid-bar (in-world source stops where the player can hear it stop)"
+    },
+    {
+     "node": "a_s2",
+     "who": "Narration",
+     "line": "Up on the balconies, people in grey stand where nobody saw them climb.",
+     "cam": "Slow tilt up 4 s, ending on the balconies, 35 deg long lens",
+     "light": "Balcony shapes against the dusk sky, grey robes cool, one amber window behind each",
+     "block": "Grey figures already standing along the balcony rails, evenly spaced, hands at sides. Nobody turns",
+     "sfx": "A low rumble in the grates, felt more than heard. Breath of the crowd goes quiet in stages",
+     "music": "none"
+    },
+    {
+     "node": "b",
+     "who": "Cassius Thorne",
+     "line": "Look at them. Singing to a moon.",
+     "cam": "Low angle on Cassius at the balcony rail, 35 deg, begin the very slow push-in that lasts until line h",
+     "light": "Backlit by the dusk sky and the second moon; face a dark blue-violet shape, silver hair the only bright note; scarlet pupils a faint warm point",
+     "block": "He rests both hands on the rail. Calm. He looks at the plaza, never at the gap",
+     "sfx": "His voice is close, dry and unhurried; no reverb tail. A cloth rustle as he leans",
+     "music": "none"
+    },
+    {
+     "node": "c",
+     "who": "Cassius Thorne",
+     "line": "Every year this city thanks a King for a peace it never paid for.",
+     "cam": "Continue the push, 4 percent tighter",
+     "light": "Same; the lamps in the plaza dim a quarter-stop on the line's last word (hook `lamp_flicker`)",
+     "block": "A cultist on the stair edge lowers their head. Wade at the foot of the Dais, helm on, arms down",
+     "sfx": "A guard somewhere says 'Is this part of it?' and nobody answers",
+     "music": "none"
+    },
+    {
+     "node": "d",
+     "who": "Cult",
+     "line": "Wake.",
+     "cam": "Cut to a tiered wide from the gap, 55 deg, 0.6 m: grey robes on every stair edge and balcony",
+     "light": "Rows of grey in alternating amber and shadow, a pattern of pale hoods",
+     "block": "The ranks answer together without moving; mouths barely open. Wade turns his head once toward the gap and away (2 s insert, helm only)",
+     "sfx": "One low word, 'Wake', in unison, a half-tone flat. Behind it the grates answer with a low note that does not sound like a voice",
+     "music": "none (the word is in-world; no choir stem)"
+    },
+    {
+     "node": "e",
+     "who": "Cassius Thorne",
+     "line": "Somebody always pays. Tonight it won't be us.",
+     "cam": "Back to Cassius at the rail, same push, now 3 percent tighter than c",
+     "light": "The second moon has risen a hand's width behind him",
+     "block": "He straightens. A very small smile. He still does not look down",
+     "sfx": "Voice softens on 'Tonight it won't be us'",
+     "music": "none"
+    },
+    {
+     "node": "f",
+     "who": "Cult",
+     "line": "Wake.",
+     "cam": "Hold the ranks wide for 3 s",
+     "light": "Lamps on the lit side dip again, a quarter-stop deeper",
+     "block": "Ranks answer; this time a few festival-goers at the plaza edge begin to back away, and the Guard at the Dais steps stays where it is",
+     "sfx": "'Wake' again, lower; the grates answer sooner than the first time",
+     "music": "none"
+    },
+    {
+     "node": "g",
+     "who": "Narration",
+     "line": "Under the grates, something answers. It doesn't sound like a voice.",
+     "cam": "Cut to the grate nearest the gap, 28 deg, floor level, 3 s",
+     "light": "Iron grate in blue-violet shadow, a thin line of amber light from the plaza across its bars",
+     "block": "Fine dust lifts off the paving between the bars and falls again. Something pale shifts underneath",
+     "sfx": "The answer from below: a long low resonance through the ground, low-passed, with the child's own breathing very close. Everything else drops 6 dB",
+     "music": "none"
+    },
+    {
+     "node": "h",
+     "who": "Cassius Thorne",
+     "line": "Open the grates. Let it hear us.",
+     "cam": "Cut back up to the balcony, push complete; he lifts one hand",
+     "light": "Lamps hold low; the moon behind him is now brighter than any lamp",
+     "block": "One hand raised, palm open, unhurried",
+     "sfx": "A breath in from the ranks. Silence after 'hear us' for one full second",
+     "music": "none"
+    },
+    {
+     "node": "i",
+     "who": "Narration",
+     "line": "He isn't on the balcony any more. He's on the Dais.",
+     "cam": "Whip-less cut to the empty balcony (1 s), then tilt down to the Dais top, close above the gap: his boots at the lens, shadow falling across the crawl-gap",
+     "light": "Dais King's blue cloth; his shadow takes the amber out of the gap for the first time",
+     "block": "He is on the Dais. The air folds once where he stood. Nobody saw him cross",
+     "sfx": "One soft cloth snap, no flash sound. Then nothing",
+     "music": "none"
+    },
+    {
+     "node": "i_s2",
+     "who": "Narration",
+     "line": "The herald's horn goes up for its first note and never makes it.",
+     "cam": "Snap to the herald on the Dais steps, 45 deg, horn at his lips; hold on the horn mouth",
+     "light": "Brass catches the last amber; the plaza dips into blue",
+     "block": "The herald draws breath for the first note",
+     "sfx": "The first note starts and is cut off in the middle of its attack. One full beat of silence, then the horn sounds three times (handled by cs_p_cascade)",
+     "music": "festival_attack begins on the cut"
+    }
+   ]
+  },
+  "emb_first_surge": {
+   "title": "Pyre: the first Embodiment",
+   "kind": "talk",
+   "scene": "Pyre Keeper's cellar (Cinder Warden phase 2 or health under 30 percent)",
+   "job": "The first time the power is not a tool. The player must feel the cost and the thrill in the same four seconds, and then be handed control with the cost stated plainly.",
+   "length": "About 18 s of narration cards over about 12 s of slow-motion play; control returns on 'Hold it.'",
+   "camera_rule": "This is an in-fight beat and stays in play: no hard cut away from the cellar. The gameplay camera slides to a close over-the-shoulder, then eases back. Foes slow to 35 percent time; the player stays at 100 percent so the player is 'faster than everything in it'.",
+   "light": "Cinder Warden cellar: soot stone and oil channels glowing Pyre orange (#ff7a2e, the only saturated hue), shadows blue-violet. Round ceiling vent drops a ring of buried-dusk light on the floor. Flames keep a cream-orange core: nothing clips to white.",
+   "music": {
+    "cue": "keeper_cinder_warden",
+    "step": "5 into 6",
+    "plan": "Step 5 combat holds until the first narration card, then the mix drops to step 0 (story scene holds the music): bellows breath and the low roar only. On 'Hold it.' step 6 enters on the next downbeat with the Pyre motif (rising fourths in low brass, flicker in the woodwinds) under the choir. The embodiment loop and the Pyre embodiment-start sound sit above the music."
+   },
+   "art": [
+    "art/tools/ramiris_model_sheets.html (tabs Embodiment L1 and L3: flame pours upward off the body)",
+    "art/tools/ramiris_slice_environments.html (Pyre rooms, oil channels, braziers)",
+    "art/Environments_Wade_embodiment_art_v1_OPTION.md (colours)",
+    "art/Labyrinth_doors_and_cast_concepts_v1_OPTION.md (Cinder Warden: iron construct, lantern head)"
+   ],
+   "cues": [
+    "keeper_cinder_warden",
+    "motif_pyre",
+    "emb_first_surge"
+   ],
+   "beats": [
+    {
+     "node": "a",
+     "who": "Narration",
+     "line": "The fire won't stay in your hands.",
+     "cam": "Gameplay camera eases in to a low over-the-shoulder, 35 deg, on the player's hands",
+     "light": "Fire spills past the fingers in Pyre orange; the Warden's lantern head is a distant amber point",
+     "block": "The Warden's second-phase swing is frozen at the top of its arc; braziers behind it flare",
+     "sfx": "The held-channel loop breaks: a hiss, then a gasp of air. The game's overload warning sound is deliberately not used",
+     "music": "Step 5 cuts to step 0 on the first word"
+    },
+    {
+     "node": "a_s2",
+     "who": "Narration",
+     "line": "It climbs your arms like a cat up a curtain, and then it's everywhere,",
+     "cam": "Slow tilt up the player's arms to shoulders, 3 s, lens opening to 45 deg",
+     "light": "Flame tongues pour upward off the body (Embodiment L1 look); embers rise; the skin keeps its colour, only sleeves catch the glow",
+     "block": "The player does not move. The fire climbs",
+     "sfx": "Pyre embodiment-start sound: a bellows drawing in, then roaring out; cloth and hair lift",
+     "music": "none"
+    },
+    {
+     "node": "a_s3",
+     "who": "Narration",
+     "line": "under your skin and behind your eyes, roaring.",
+     "cam": "Tight on the player's eyes and brow, 30 deg, 2 s, then pull back to the over-shoulder",
+     "light": "Orange rim light on the cheekbone, eyes catching the flame; the vent's dusk ring behind",
+     "block": "Eyes close once, open",
+     "sfx": "The roar goes inside: the world low-passes to a muffle and the player's own pulse thumps under it",
+     "music": "none"
+    },
+    {
+     "node": "b",
+     "who": "Narration",
+     "line": "The cellar slows down. You're faster than everything in it. You could hold this.",
+     "cam": "Wide 60 deg behind the player, pulling back 2 m over 4 s",
+     "light": "Foes lit only by the player now; shadows of braziers lengthen across the floor, all pointing away from the fire",
+     "block": "Time-scale 0.35 for foes: the Warden's blow descends slowly; sparks hang. The player reaches out and the fire answers",
+     "sfx": "World pitched down a minor third; a deep heartbeat bellows; the player's footfall sounds normal-speed and sharp",
+     "music": "none"
+    },
+    {
+     "node": "b_s2",
+     "who": "Narration",
+     "line": "You could hold this for as long as you can stand it.",
+     "cam": "Cut to the Warden's lantern head in close, 40 deg: the player's flame reflected twice in the glass",
+     "light": "Lantern glass holds a small orange bloom, the head's own amber dims",
+     "block": "The lantern flickers, as if it noticed",
+     "sfx": "A single tick of cooling iron",
+     "music": "none"
+    },
+    {
+     "node": "c",
+     "who": "Narration",
+     "line": "Hold it.",
+     "cam": "Gameplay camera returns, 8 deg wider than before, eased over 1.5 s",
+     "light": "Player body now carries the flame overflow; the cellar's oil channels brighten a quarter-stop in answer",
+     "block": "Control returns mid-step; the Warden's swing resumes at normal speed",
+     "sfx": "The roar settles to a steady held loop. One clear low note: the Embodiment is sustained",
+     "music": "emb_first_surge stinger (PROPOSED, 2 bars at 144 BPM) on the bar line; step 6 enters on its last downbeat: choir and the Pyre motif"
+    },
+    {
+     "node": "c_p2",
+     "who": "Narration",
+     "line": "It drains while it lasts. Let go before you're empty.",
+     "cam": "No camera change; the Embodiment bar appears (HUD, plain text, no icon flash)",
+     "light": "HUD uses the Pyre key colour on a dark panel; no strobing, safe for Reduce flashes",
+     "block": "Player free to move. First drain tick at 2 s so the cost is felt early",
+     "sfx": "A soft drain tone, 1.5 s, once; never repeated as a nag",
+     "music": "Step 6 continues"
+    }
+   ]
+  },
+  "emb_first_after": {
+   "title": "Pyre: after the first Embodiment",
+   "kind": "talk",
+   "scene": "Pyre Keeper's cellar, after bs_keeper_cinder_warden_defeat",
+   "job": "A voice treats the spill as good news. Warmth is the surprise.",
+   "length": "About 14 s",
+   "camera_rule": "A slow ease-out from the player's hands to the ring of dusk light on the floor. No face for the speaker: the First King is voice only here.",
+   "light": "The vent's ring of buried dusk light on the floor, the player standing at its edge; embers settling. Pyre orange fading to ordinary amber as the Embodiment ends.",
+   "music": {
+    "cue": "keeper_cinder_warden",
+    "step": "6 to 0",
+    "plan": "Step 6 ends with a 2-bar tail on the Warden's fall, then silence. The First King's motif (Dawnlight's fifths under a slow march, organ-like reed) enters on the last line only, as a single held reed note that outlasts the voice."
+   },
+   "art": [
+    "art/tools/ramiris_slice_environments.html (Pyre rooms)",
+    "art/tools/kings_hands.html (the First King's voice is the same figure as his Hands)"
+   ],
+   "cues": [
+    "keeper_cinder_warden"
+   ],
+   "beats": [
+    {
+     "node": "a",
+     "who": "The First King (voice)",
+     "line": "It spilled. Good. A power that never spills is a power you're holding too tight.",
+     "cam": "Close on the player's palms, embers drifting from them, 35 deg",
+     "light": "Last orange in the fingertips, ring of dusk light on the stone at the player's feet",
+     "block": "The player flexes the hands; steam from cooling stone",
+     "sfx": "The voice arrives close and dry, from slightly behind: warm, unhurried, a little amused",
+     "music": "none"
+    },
+    {
+     "node": "b",
+     "who": "The First King (voice)",
+     "line": "Use it and it'll grow. Every step deeper costs more of you. That's the bargain.",
+     "cam": "Slow pull back to a medium of the player in the ring of light, 50 deg",
+     "light": "Amber lamps relight one brazier at a time along the oil channels",
+     "block": "The player looks up at the vent",
+     "sfx": "Oil channels tick as they cool. The voice softens on 'That's the bargain'",
+     "music": "none"
+    },
+    {
+     "node": "b_s2",
+     "who": "The First King (voice)",
+     "line": "It was mine as well.",
+     "cam": "Hold the wide; do not cut. Four seconds after the line, fade to gameplay",
+     "light": "Dusk ring shifts a degree as clouds pass the buried sky",
+     "block": "Nothing moves. The line is allowed to land",
+     "sfx": "A single reed note (First King motif) enters under the last word and outlasts it by two seconds",
+     "music": "First King reed, one note"
+    }
+   ]
+  },
+  "a4c_seal_break": {
+   "title": "Cassius at the seal break",
+   "kind": "talk",
+   "scene": "sc_4_08, at the end of Choke 4",
+   "job": "A courteous voice from the stone where it all began. The thing in the sky notices the player; Cassius has been waiting for it to.",
+   "length": "About 18 s",
+   "camera_rule": "Hold one wide from the plaza door to the Dais, with the cracked moon in the upper third. Cassius is a small, backlit figure on the Dais top, silver hair the only bright point; his voice arrives close, as if beside the ear, and he never raises it. Slow upward drift of 1 m across the whole talk.",
+   "light": "Same as cs_4_seal_break: moon-white above, lamps amber below. When the narration beat lands, the crack widens by a hand's breadth and a faint cold light spills onto the rooftops.",
+   "music": {
+    "cue": "cult_choir",
+    "step": "none until the last line",
+    "plan": "No score under the first two lines. When the narration says something on the other side of the crack notices the player, the Celestial's tone rises. On Cassius's last line the Cassius motif enters as four tritone-spaced notes on one out-of-tune bell struck backwards, then silence."
+   },
+   "art": [
+    "art/tools/cast_lineup.html (Cassius)",
+    "art/tools/moon_prison.html"
+   ],
+   "cues": [
+    "cult_choir",
+    "celestial_moon"
+   ],
+   "beats": [
+    {
+     "node": "a",
+     "who": "Cassius Thorne",
+     "line": "Same stone. You were smaller.",
+     "cam": "The held wide: Dais and moon, plaza empty between",
+     "light": "Moon-white on the paving; Cassius a dark shape against the cracked moon",
+     "block": "He stands at the Dais top where the speech began, hands loose. The player's shadow stretches toward him",
+     "sfx": "His voice is close, level, courteous. A small, almost fond pause after 'smaller'",
+     "music": "none"
+    },
+    {
+     "node": "b",
+     "who": "Cassius Thorne",
+     "line": "The ones you spared, I spend. That was always the arrangement. They knew it, mostly.",
+     "cam": "Continue the drift; rotate 5 degrees toward the Citadel stair",
+     "light": "Lamps along the Citadel stair flicker once, in order, top to bottom",
+     "block": "If any priest was spared, one bell in the plaza rings once (this line plays only then)",
+     "sfx": "He says 'That was always the arrangement' almost kindly",
+     "music": "none"
+    },
+    {
+     "node": "c",
+     "who": "Narration",
+     "line": "Something on the other side of the crack turns, and notices you.",
+     "cam": "Stop the drift; slow push on the crack, 3 percent over 4 s",
+     "light": "The seam opens a hand's breadth wider; a shape passes behind it, darker than the dark and never resolved",
+     "block": "Nothing moves. Even wind drops out. The player is simply noticed",
+     "sfx": "The Celestial's tone rises 6 dB across 3 s, with one deep thump felt in the chest",
+     "music": "celestial_moon tone"
+    },
+    {
+     "node": "d",
+     "who": "Cassius Thorne",
+     "line": "There. Now it knows your name too. Come up and tell it to me.",
+     "cam": "Cut back to the held wide of the Dais; hold five seconds after the line, then fade to gameplay",
+     "light": "The cold spill fades; lamps recover to amber; one lamp does not come back",
+     "block": "He is gone from the Dais before the last word ends (his teleport is the only canon teleport)",
+     "sfx": "Cassius, quiet and delighted: the only warmth in the scene. Then the backward bell, four notes",
+     "music": "cult_choir: Cassius motif on one backwards bell, then silence"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Lirael Mossvein meets the player for the first time on a New Game+ run, after the body changed. They remember nothing and sense a little. Trust restarts at zero.
+  "id": "rb_comp_lirael_new",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Lirael Mossvein",
+      "line": "(very still) I'll learn your shape, if you don't mind.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Lirael Mossvein",
+      "line": "Everything about you is new except the way you stand."
+    }
+  ]
+}

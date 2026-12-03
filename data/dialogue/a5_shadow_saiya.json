@@ -6,8 +6,14 @@
   "nodes": [
     {
       "id": "see",
-      "who": "Saiya",
-      "line": "She's halfway through the first words of the rite when the light goes out of the room.",
+      "who": "Narration",
+      "line": "She's halfway through the first words of the rite",
+      "next": "see_s2"
+    },
+    {
+      "id": "see_s2",
+      "who": "Narration",
+      "line": "when the light goes out of the room.",
       "next": "pin"
     },
     {

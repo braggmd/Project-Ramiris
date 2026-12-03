@@ -79,7 +79,7 @@ public static class Rebirth
             SoulXp = SoulProgress.Xp,
             LastEnding = endingId ?? "",
             Body = body?.Copy() ?? last?.Body?.Copy() ?? CurrentBody(),
-            Marks = Mathf.Min(MarksCap, WorldState.GetInt("marks")),
+            Marks = Mathf.Min(MarksCap, WorldState.GetInt(Remiris.Systems.Purse.MoneyKey)),
         };
         foreach (var (id, st) in SkillBook.State) { c.SkillXp[id] = st.Xp; if (st.Learned) c.Learned.Add(id); }
         c.StoryUnlocked.AddRange(SkillBook.StoryUnlocked);
@@ -150,7 +150,7 @@ public static class Rebirth
         foreach (var s in c.Seen) StoryFlags.Set("ngplus.seen." + s);
         foreach (var (k, v) in c.Memory) WorldState.Set("ngplus.memory." + k, v);
         WorldState.Set("ngplus.run", c.Run);
-        WorldState.Set("marks", c.Marks);
+        WorldState.Set(Remiris.Systems.Purse.MoneyKey, c.Marks);
         WorldState.Set("body.build", c.Body.Build);
         WorldState.Set("body.face", c.Body.Face);
         WorldState.Set("body.voice", c.Body.Voice);

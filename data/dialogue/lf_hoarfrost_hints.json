@@ -7,19 +7,37 @@
     {
       "id": "l1",
       "who": "Echo",
-      "line": "Room 3: two figures cross the cracking floor in step. Where they put their feet down together, the ice holds.",
+      "line": "Room 3: two figures cross the cracking floor in step.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Echo",
+      "line": "Where they put their feet down together, the ice holds.",
       "next": "l2"
     },
     {
       "id": "l2",
       "who": "Echo",
-      "line": "Room 5: she breathes on a jammed wheel until it frosts. Then it turns as if it had never stuck.",
+      "line": "Room 5: she breathes on a jammed wheel until it frosts.",
+      "next": "l2_s2"
+    },
+    {
+      "id": "l2_s2",
+      "who": "Echo",
+      "line": "Then it turns as if it had never stuck.",
       "next": "l3"
     },
     {
       "id": "l3",
       "who": "Echo",
-      "line": "Room 6: he leaves her standing on the far ledge and doesn't look back. The ledge holds her for nine hundred years."
+      "line": "Room 6: he leaves her standing on the far ledge and doesn't look back.",
+      "next": "l3_s2"
+    },
+    {
+      "id": "l3_s2",
+      "who": "Echo",
+      "line": "The ledge holds her for nine hundred years."
     }
   ]
 }

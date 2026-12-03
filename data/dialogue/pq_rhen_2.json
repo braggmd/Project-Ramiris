@@ -7,13 +7,25 @@
     {
       "id": "n0",
       "who": "Rhen Windmane",
-      "line": "They camped here. Right here, with the White Wall at their backs. They were coming home.",
+      "line": "They camped here. Right here, with the White Wall at their backs.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Rhen Windmane",
+      "line": "They were coming home.",
       "next": "n1"
     },
     {
       "id": "n1",
       "who": "Rhen Windmane",
-      "line": "Look. They made it this far. Then the barrier fell, and this far was as far as they got."
+      "line": "Look. They made it this far.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Rhen Windmane",
+      "line": "Then the barrier fell, and this far was as far as they got."
     }
   ]
 }

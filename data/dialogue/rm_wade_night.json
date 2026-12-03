@@ -6,8 +6,14 @@
   "nodes": [
     {
       "id": "n0",
-      "who": "Wade Merrick",
-      "line": "He takes off his armour for the first time in front of you. It takes a long time. Under it, every scar is old, and none of them on his face."
+      "who": "Narration",
+      "line": "He takes off his armour for the first time in front of you. It takes a long time.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Under it, every scar is old, and none of them on his face."
     }
   ]
 }

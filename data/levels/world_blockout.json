@@ -1537,6 +1537,22 @@
     "outskirts_city": [
      725,
      545
+    ],
+    "two_wells": [
+     2145,
+     -1605
+    ],
+    "millbrook": [
+     1215,
+     -2245
+    ],
+    "kettle_ford": [
+     825,
+     -1325
+    ],
+    "ashby_cross": [
+     2875,
+     -1525
     ]
    },
    "regions": {

@@ -7,7 +7,13 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "A hymn with a line of Field Grammar written under the tune in a cramped, inky hand. In the margin: 'cisterns, the painted lens door'. (The Reader)"
+      "line": "A hymn with a line of Field Grammar written under the tune in a cramped, inky hand.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Narration",
+      "line": "In the margin: 'cisterns, the painted lens door'. (The Reader)"
     }
   ]
 }

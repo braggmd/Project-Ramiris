@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] What the world remembers of the iron_seal ending. Plays once in the Prologue's Ring on a run where ngplus.seen.iron_seal is set. Only the player notices.
+  "id": "rb_echo_iron_seal",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "The hooded child by the Dais flinches from you before you've made a move.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "They have never met you."
+    }
+  ]
+}

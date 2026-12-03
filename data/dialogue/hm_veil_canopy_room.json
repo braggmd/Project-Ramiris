@@ -7,7 +7,13 @@
     {
       "id": "offer",
       "who": "Canopy weaver",
-      "line": "A room in the high branches. The tree decides where it is from season to season. Fifteen hundred, and you'll be Kin enough to climb to it.",
+      "line": "A room in the high branches. The tree decides where it is from season to season.",
+      "next": "offer_s2"
+    },
+    {
+      "id": "offer_s2",
+      "who": "Canopy weaver",
+      "line": "Fifteen hundred, and you'll be Kin enough to climb to it.",
       "options": [
         {
           "text": "I'll take it. (1500 gold)",
@@ -47,7 +53,13 @@
     {
       "id": "buy",
       "who": "Canopy weaver",
-      "line": "If the tree moves your room in the night, don't panic. Follow the ropes. The tree is only showing you something."
+      "line": "If the tree moves your room in the night, don't panic. Follow the ropes.",
+      "next": "buy_s2"
+    },
+    {
+      "id": "buy_s2",
+      "who": "Canopy weaver",
+      "line": "The tree is only showing you something."
     },
     {
       "id": "no",

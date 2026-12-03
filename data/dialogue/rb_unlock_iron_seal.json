@@ -1,0 +1,31 @@
+{
+  // [DRAFT - Claude] The first New Game+ wake after the iron_seal ending: its power (Thrum) is carried at the highest tier reached. Plays once, on ngplus.seen.iron_seal, when power.thrum is first carried.
+  "id": "rb_unlock_iron_seal",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "The floor sings under your feet, one low honest note.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "It's the note of something being held shut. You could let it go. You don't.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Narration",
+      "line": "Thrum is yours from the start. The labyrinth that taught it still waits,",
+      "next": "l2_s2"
+    },
+    {
+      "id": "l2_s2",
+      "who": "Narration",
+      "line": "and its trials still have to be walked again."
+    }
+  ]
+}

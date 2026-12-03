@@ -105,6 +105,46 @@
       "settlement": "outskirts_city",
       "price": 2000,
       "gate": {}
+    },
+    {
+      "id": "reach_two_wells_cottage",
+      "region": "endless_reach",
+      "settlement": "two_wells",
+      "price": 500,
+      "gate": {
+        "settlementUp": "two_wells"
+      },
+      "note": "systems 12/03 DRAFT: a Reach raid-cycle village of 25+ people; not sold while raided or burned. Hollin's Farm (14) and Redfield (22) are too small for a home (a hayloft rest only)"
+    },
+    {
+      "id": "reach_millbrook_house",
+      "region": "endless_reach",
+      "settlement": "millbrook",
+      "price": 700,
+      "gate": {
+        "settlementUp": "millbrook"
+      },
+      "note": "systems 12/03 DRAFT: a Reach raid-cycle village of 25+ people; not sold while raided or burned. Hollin's Farm (14) and Redfield (22) are too small for a home (a hayloft rest only)"
+    },
+    {
+      "id": "reach_kettle_ford_cottage",
+      "region": "endless_reach",
+      "settlement": "kettle_ford",
+      "price": 500,
+      "gate": {
+        "settlementUp": "kettle_ford"
+      },
+      "note": "systems 12/03 DRAFT: a Reach raid-cycle village of 25+ people; not sold while raided or burned. Hollin's Farm (14) and Redfield (22) are too small for a home (a hayloft rest only)"
+    },
+    {
+      "id": "reach_ashby_cross_house",
+      "region": "endless_reach",
+      "settlement": "ashby_cross",
+      "price": 650,
+      "gate": {
+        "settlementUp": "ashby_cross"
+      },
+      "note": "systems 12/03 DRAFT: a Reach raid-cycle village of 25+ people; not sold while raided or burned. Hollin's Farm (14) and Redfield (22) are too small for a home (a hayloft rest only)"
     }
   ],
   "rabbitFolk": {
@@ -217,7 +257,7 @@
     "forcedFlag": "gate.<id>.forced",
     "vaultReckoning": "warrant levels (data/law/levels.json) and the Council Hall hearing"
   },
-  "worldRule": "At least one buyable home in every decent-sized settlement. Gates read faction Standing and quests; only the Rabbit Folk read the private Heart. From Act 3 the world knows the player's public name (fame).",
+  "worldRule": "At least one buyable home in every decent-sized settlement. Gates read faction Standing and quests; only the Rabbit Folk read the private Heart. From Act 3 the world knows the player's public name (fame). The Reach's raid-cycle villages of 25 or more people have one each (two_wells, millbrook, kettle_ford, ashby_cross); Hollin's Farm and Redfield are too small.",
   "opensFrom": {
     "act": 2,
     "festivalSales": "ledger_fair"

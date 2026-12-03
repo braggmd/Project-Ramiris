@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The Echo-thrall dies: a copy of the last body, and its last word.
+  "id": "rb_echo_thrall_down",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "It folds up like a coat dropped on a floor. Its face, for a moment, is yours.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "It doesn't look unhappy.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Echo-thrall",
+      "line": "...Tired."
+    }
+  ]
+}

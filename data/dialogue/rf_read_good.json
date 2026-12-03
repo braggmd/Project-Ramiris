@@ -6,14 +6,20 @@
   "nodes": [
     {
       "id": "smell",
-      "who": "Elder Irena Havel",
+      "who": "Narration",
       "line": "She leans close and breathes in slowly, the way you'd smell bread.",
       "next": "say"
     },
     {
       "id": "say",
       "who": "Elder Irena Havel",
-      "line": "The traders said you'd come. They said less than this. You smell like someone who keeps things."
+      "line": "The traders said you'd come. They said less than this.",
+      "next": "say_s2"
+    },
+    {
+      "id": "say_s2",
+      "who": "Elder Irena Havel",
+      "line": "You smell like someone who keeps things."
     }
   ]
 }

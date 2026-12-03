@@ -1,0 +1,31 @@
+{
+  // [DRAFT - Claude] Run 7's wake. Replaces rb_run_7's line when all seven endings are seen. The room is quiet because it expects you.
+  "id": "rb_seventh_wake",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "A child's bed, a child's room. Your own breathing is slow and sure.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Narration",
+      "line": "On the chair by the window sits a wooden sword,",
+      "next": "l2_s2"
+    },
+    {
+      "id": "l2_s2",
+      "who": "Narration",
+      "line": "left there by someone who loves you and doesn't know what you've done.",
+      "next": "l3"
+    },
+    {
+      "id": "l3",
+      "who": "Narration",
+      "line": "It's a toy. It hits like a knight's. You have seven lives of reasons to know that."
+    }
+  ]
+}

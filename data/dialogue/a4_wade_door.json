@@ -6,7 +6,7 @@
   "nodes": [
     {
       "id": "after",
-      "who": "Wade Merrick",
+      "who": "Narration",
       "line": "He's down on one knee. He doesn't raise the sword again.",
       "options": [
         {
@@ -54,22 +54,22 @@
     },
     {
       "id": "home",
-      "who": "Wade Merrick",
+      "who": "Narration",
       "line": "He takes your hand. Then he turns and stands beside you, facing the door."
     },
     {
       "id": "away",
-      "who": "Wade Merrick",
+      "who": "Narration",
       "line": "He lowers the sword, and walks out of the Ring on foot. He doesn't look back."
     },
     {
       "id": "duel",
-      "who": "Wade Merrick",
+      "who": "Narration",
       "line": "He stands. One more exchange, then it's over."
     },
     {
       "id": "kill",
-      "who": "Wade Merrick",
+      "who": "Narration",
       "line": "He doesn't fight it. Across the plaza, someone screams his name."
     }
   ]

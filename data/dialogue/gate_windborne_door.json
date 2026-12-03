@@ -45,7 +45,13 @@
     {
       "id": "earn",
       "who": "Hadda Rhenmark",
-      "line": "There is one way in for someone like you. Ride a night watch on the herd. If it's all still there at dawn, so are you.",
+      "line": "There is one way in for someone like you. Ride a night watch on the herd.",
+      "next": "earn_s2"
+    },
+    {
+      "id": "earn_s2",
+      "who": "Hadda Rhenmark",
+      "line": "If it's all still there at dawn, so are you.",
       "options": [
         {
           "text": "I'll do it.",

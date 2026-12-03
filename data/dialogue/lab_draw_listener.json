@@ -19,7 +19,13 @@
     {
       "id": "l3",
       "who": "Last Listener",
-      "line": "He said: I need people who can hear the seal breathe. It will change you, and I can't change you back.",
+      "line": "He said: I need people who can hear the seal breathe.",
+      "next": "l3_s2"
+    },
+    {
+      "id": "l3_s2",
+      "who": "Last Listener",
+      "line": "It will change you, and I can't change you back.",
       "next": "l4"
     },
     {
@@ -43,7 +49,13 @@
     {
       "id": "l7",
       "who": "Last Listener",
-      "line": "For a long time we were angry. Then we weren't. We can hear the whole world breathing. Who'd give that back?",
+      "line": "For a long time we were angry. Then we weren't.",
+      "next": "l7_s2"
+    },
+    {
+      "id": "l7_s2",
+      "who": "Last Listener",
+      "line": "We can hear the whole world breathing. Who'd give that back?",
       "next": "l8"
     },
     {

@@ -7,7 +7,13 @@
     {
       "id": "start",
       "who": "Deserter",
-      "line": "I wore the Guard's coat for six years. Now I herd bison. Please don't say you saw me.",
+      "line": "I wore the Guard's coat for six years. Now I herd bison.",
+      "next": "start_s2"
+    },
+    {
+      "id": "start_s2",
+      "who": "Deserter",
+      "line": "Please don't say you saw me.",
       "options": [
         {
           "text": "I didn't see anyone.",
@@ -43,17 +49,23 @@
     },
     {
       "id": "keep",
-      "who": "Deserter",
+      "who": "Narration",
       "line": "He lets out a breath he's been holding for a year."
     },
     {
       "id": "report",
-      "who": "Deserter",
-      "line": "He nods. He knew someone would. He starts saddling his beast to go and meet them."
+      "who": "Narration",
+      "line": "He nods.",
+      "next": "report_n2"
+    },
+    {
+      "id": "report_n2",
+      "who": "Narration",
+      "line": "He knew someone would. He starts saddling his beast to go and meet them."
     },
     {
       "id": "sell",
-      "who": "Deserter",
+      "who": "Narration",
       "line": "His wife is behind him. She heard it. He tells her to go inside."
     }
   ]

@@ -40,12 +40,24 @@
     {
       "id": "bloom2",
       "who": "Hesper",
-      "line": "The elders will hear of this. Come to the well. There is a door there you have not been shown."
+      "line": "The elders will hear of this. Come to the well.",
+      "next": "bloom2_s2"
+    },
+    {
+      "id": "bloom2_s2",
+      "who": "Hesper",
+      "line": "There is a door there you have not been shown."
     },
     {
       "id": "dead",
       "who": "Hesper",
-      "line": "You watered it in the sun. Everyone does, the first time. We will remember that you came back."
+      "line": "You watered it in the sun. Everyone does, the first time.",
+      "next": "dead_s2"
+    },
+    {
+      "id": "dead_s2",
+      "who": "Hesper",
+      "line": "We will remember that you came back."
     }
   ]
 }

@@ -7,7 +7,13 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "You light up from the inside, and the world goes slow and gold. You're quick enough to be frightened by how quick you are."
+      "line": "You light up from the inside, and the world goes slow and gold.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Narration",
+      "line": "You're quick enough to be frightened by how quick you are."
     }
   ]
 }

@@ -28,8 +28,14 @@
     },
     {
       "id": "join",
+      "who": "Narration",
+      "line": "She covers the shard with her hand, then takes it away.",
+      "next": "join_p2"
+    },
+    {
+      "id": "join_p2",
       "who": "Kaelin Windreed",
-      "line": "She covers the shard with her hand, then takes it away. All right."
+      "line": "All right."
     },
     {
       "id": "later",

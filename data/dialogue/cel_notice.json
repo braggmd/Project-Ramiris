@@ -13,7 +13,19 @@
     {
       "id": "l2",
       "who": "Narration",
-      "line": "For a moment there's nothing here at all. Then something very large puts itself back inside it, the way you'd put a hand back into water.",
+      "line": "For a moment there's nothing here at all.",
+      "next": "l2_s2"
+    },
+    {
+      "id": "l2_s2",
+      "who": "Narration",
+      "line": "Then something very large puts itself back inside it,",
+      "next": "l2_s3"
+    },
+    {
+      "id": "l2_s3",
+      "who": "Narration",
+      "line": "the way you'd put a hand back into water.",
       "next": "l3"
     },
     {

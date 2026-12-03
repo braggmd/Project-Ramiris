@@ -7,7 +7,13 @@
     {
       "id": "n0",
       "who": "Lirael Mossvein",
-      "line": "Three are breathing clean. The fourth... Ash is too far in. If we draw it out, she goes too. If we leave it, she has a season.",
+      "line": "Three are breathing clean. The fourth... Ash is too far in.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Lirael Mossvein",
+      "line": "If we draw it out, she goes too. If we leave it, she has a season.",
       "next": "n1"
     },
     {
@@ -37,12 +43,30 @@
     {
       "id": "season",
       "who": "Lirael Mossvein",
-      "line": "A season. We'll fill it. She wants to see the sea. We're going to need your skiff friend."
+      "line": "A season. We'll fill it. She wants to see the sea.",
+      "next": "season_s2"
+    },
+    {
+      "id": "season_s2",
+      "who": "Lirael Mossvein",
+      "line": "We're going to need your skiff friend."
     },
     {
       "id": "ask",
       "who": "Lirael Mossvein",
-      "line": "She asked to see the sea first. Then she'd decide. ...You let an eight-year-old choose her own death. I don't know if I'll forgive you. I know she would."
+      "line": "She asked to see the sea first. Then she'd decide.",
+      "next": "ask_s2"
+    },
+    {
+      "id": "ask_s2",
+      "who": "Lirael Mossvein",
+      "line": "...You let an eight-year-old choose her own death. I don't know if I'll forgive you.",
+      "next": "ask_s3"
+    },
+    {
+      "id": "ask_s3",
+      "who": "Lirael Mossvein",
+      "line": "I know she would."
     }
   ]
 }

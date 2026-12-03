@@ -7,7 +7,13 @@
     {
       "id": "l1",
       "who": "Dam keeper Hanne",
-      "line": "Somebody's letting the lake out at night. A hand's width at a time. Another month and the city's cisterns run dry before harvest.",
+      "line": "Somebody's letting the lake out at night. A hand's width at a time.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Dam keeper Hanne",
+      "line": "Another month and the city's cisterns run dry before harvest.",
       "options": [
         {
           "text": "I'll watch the sluices tonight.",

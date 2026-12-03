@@ -27,8 +27,14 @@
     },
     {
       "id": "clear",
+      "who": "Narration",
+      "line": "He stares at the cleared rock, then at you.",
+      "next": "clear_n2"
+    },
+    {
+      "id": "clear_n2",
       "who": "Quarry foreman",
-      "line": "He stares at the cleared rock, then at you. Right. We'll say it was the pick."
+      "line": "Right. We'll say it was the pick."
     },
     {
       "id": "dig",

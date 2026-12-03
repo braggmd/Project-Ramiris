@@ -6,14 +6,20 @@
   "nodes": [
     {
       "id": "smell",
-      "who": "Elder Irena Havel",
+      "who": "Narration",
       "line": "She breathes in once and steps back.",
       "next": "say"
     },
     {
       "id": "say",
       "who": "Elder Irena Havel",
-      "line": "The traders call you a hero. Your heart says other things, and it's louder. Walk through. Don't stop. Don't touch anything warm."
+      "line": "The traders call you a hero. Your heart says other things, and it's louder.",
+      "next": "say_s2"
+    },
+    {
+      "id": "say_s2",
+      "who": "Elder Irena Havel",
+      "line": "Walk through. Don't stop. Don't touch anything warm."
     }
   ]
 }

@@ -7,13 +7,25 @@
     {
       "id": "n0",
       "who": "Seed-keeper",
-      "line": "Last one. Before the war there were forests of them. They need dusk light, and only dusk.",
+      "line": "Last one. Before the war there were forests of them.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Seed-keeper",
+      "line": "They need dusk light, and only dusk.",
       "next": "n1"
     },
     {
       "id": "n1",
       "who": "Seed-keeper",
-      "line": "Plant it where the sun comes through at day's end and nowhere else. If you get it wrong, there's no second seed."
+      "line": "Plant it where the sun comes through at day's end and nowhere else.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Seed-keeper",
+      "line": "If you get it wrong, there's no second seed."
     }
   ]
 }

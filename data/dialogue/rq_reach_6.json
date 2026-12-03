@@ -7,7 +7,13 @@
     {
       "id": "n0",
       "who": "Hollis Varn",
-      "line": "My father said you could see the edge of the world from the Crown. You can't. You can see further than you'd like.",
+      "line": "My father said you could see the edge of the world from the Crown. You can't.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Hollis Varn",
+      "line": "You can see further than you'd like.",
       "next": "n1"
     },
     {

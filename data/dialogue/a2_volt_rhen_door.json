@@ -30,8 +30,14 @@
     },
     {
       "id": "with",
+      "who": "Narration",
+      "line": "He checks the sky, then grins.",
+      "next": "with_p2"
+    },
+    {
+      "id": "with_p2",
       "who": "Rhen Windmane",
-      "line": "He checks the sky, then grins. Two hours of good weather. Let's not waste them."
+      "line": "Two hours of good weather. Let's not waste them."
     },
     {
       "id": "alone",

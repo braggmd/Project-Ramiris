@@ -1,0 +1,510 @@
+{
+  // [DRAFT - Claude] The in-game Help screen.
+
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "draft": true,
+ "about": "The optional Help screen (System, Help): short pages by topic, plus a recall list of what the world has already taught. No key names. Tokens in braces come from data/economy/prices.json: {meal}, {lodging}, {rail}, {recharge}, {rent}.",
+ "source": "Claude/scripts/help_codex.py (story thread)",
+ "tokens": {
+  "meal": "services.meal",
+  "lodging": "services.lodging",
+  "rail": "services.railFare",
+  "recharge": "services.crystalRecharge",
+  "rent": "services.homeRentWeek"
+ },
+ "topics": [
+  {
+   "id": "h_moving",
+   "title": "Moving and climbing",
+   "summary": "How you get about. The world teaches the rest.",
+   "pages": [
+    {
+     "heading": "On foot",
+     "text": [
+      "Walk, sprint, jump and crouch. Sprinting costs a little energy. Falling from a height hurts.",
+      "As a child you are small and slow, and you cannot fight. You can hide, crawl and climb low."
+     ]
+    },
+    {
+     "heading": "Climbing",
+     "text": [
+      "Ledges you can reach, you can climb. Roofs are quicker than streets if you are not afraid of them.",
+      "A rope or a ladder is always safe. A wall with no holds is not a way up yet."
+     ]
+    },
+    {
+     "heading": "Getting lost",
+     "text": [
+      "Ask people. The Journal's Tracked quest points to the place. There is no minimap, and you can hold the map open at any time."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h_combat",
+   "title": "Fighting",
+   "summary": "The blade, the parry and the dodge.",
+   "pages": [
+    {
+     "heading": "The blade",
+     "text": [
+      "A blade is always with you once you are old enough to carry one. It works on everything, slowly on warded foes."
+     ]
+    },
+    {
+     "heading": "Parry and dodge",
+     "text": [
+      "A parry timed well turns a blow aside, opens the foe and fills a meter. A dodge costs energy and gives you space.",
+      "Fighting a crowd is a mistake. Use doors, stairs and the dark."
+     ]
+    },
+    {
+     "heading": "Finishing",
+     "text": [
+      "When the meter is full a finisher is offered on the foe you are watching. It uses the power you know best, and it breaks any ward."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h_powers",
+   "title": "Powers",
+   "summary": "What a power is, and how it grows.",
+   "pages": [
+    {
+     "heading": "Powers are rare",
+     "text": [
+      "Most people in Lucendra use tools and weapons. A power is learned in a King's labyrinth, and a labyrinth teaches one."
+     ]
+    },
+    {
+     "heading": "Casting",
+     "text": [
+      "Every power has four casts: light and heavy, with one hand or two. Casting spends energy, and energy comes back when you are not casting.",
+      "Using a power makes it stronger. The more you use it, the more it answers you."
+     ]
+    },
+    {
+     "heading": "Marks and reactions",
+     "text": [
+      "Each power leaves a mark on a foe: burning, chilled, charged, wet, rattled, weighted or dazzled. Marks react with each other.",
+      "Water and lightning are a good pair. So are fire and wet wood. The world shows you the rest."
+     ]
+    },
+    {
+     "heading": "Forks",
+     "text": [
+      "From the third step a power can take one of two forks. Each fork changes what the power is for. You can see them side by side in the Skills tab."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h_embodiment",
+   "title": "Embodiment",
+   "summary": "Holding a power until it floods the body.",
+   "pages": [
+    {
+     "heading": "What it is",
+     "text": [
+      "Hold a power and it spills past your hands and surges through your whole body, its own colour. It lasts as long as you can pay for it.",
+      "It drains energy while it lasts. Let go before you are empty, or you fall out of it spent."
+     ]
+    },
+    {
+     "heading": "How it grows",
+     "text": [
+      "Embodiment deepens with use. A deeper Embodiment is stronger and costs more energy every second. You choose how far to push."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h_wards",
+   "title": "Wards",
+   "summary": "Why some foes shrug off your first power.",
+   "pages": [
+    {
+     "heading": "What a ward is",
+     "text": [
+      "Some Cult adepts and priests carry a ward of one power. A warded foe takes far less damage. Two powers answer each ward."
+     ]
+    },
+    {
+     "heading": "Reading it",
+     "text": [
+      "A ward shows as the colour of its power on the foe. Hold the right power, hit it, and the ward breaks.",
+      "Your blade wears any ward down slowly. A clean parry or a finisher breaks any ward."
+     ]
+    },
+    {
+     "heading": "Three kinds of foe",
+     "text": [
+      "Street foes carry none. Cult adepts carry one ward that does not change. Priests and the beasts of the labyrinths wear a ward that changes when it breaks.",
+      "A changing ward is always answerable by something you hold. It learns the power you use most."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h_companions",
+   "title": "Companions",
+   "summary": "Who walks with you, and what they remember.",
+   "pages": [
+    {
+     "heading": "Joining",
+     "text": [
+      "A companion joins after you have heard them out and passed their test. One walks with you at a time. A second place opens in Act 4."
+     ]
+    },
+    {
+     "heading": "Trust",
+     "text": [
+      "Trust goes from Wary to Steady, Close and Sworn. They watch what you do, and not only what you say.",
+      "A gift on a good day helps. A crime they see does not. Anything they did not see counts for half."
+     ]
+    },
+    {
+     "heading": "The oath",
+     "text": [
+      "When trust is high enough a companion can swear to follow you past the end. After that, their soul can be claimed back if they fall."
+     ]
+    },
+    {
+     "heading": "Banter",
+     "text": [
+      "They talk to each other and to you, but never over a fight. If you want quiet, walk on."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h_homes",
+   "title": "Homes",
+   "summary": "Places that are yours to come back to.",
+   "pages": [
+    {
+     "heading": "The shelter",
+     "text": [
+      "The shelter in Warrenrow is yours from the first night. It cannot be bought and it cannot be lost. You rest and save there, and it grows."
+     ]
+    },
+    {
+     "heading": "Other homes",
+     "text": [
+      "Most decent-sized settlements have a home to buy or be given. Some ask for trust, and some for a favour. A rented room costs {rent} marks a week.",
+      "A home keeps your things in one place and lets people stay."
+     ]
+    },
+    {
+     "heading": "Residents",
+     "text": [
+      "The people who live with you have work, moods and needs. They are listed in the Journal under Notes."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h_economy",
+   "title": "Marks and trade",
+   "summary": "How money moves.",
+   "pages": [
+    {
+     "heading": "The mark",
+     "text": [
+      "The mark is the coin of the city. A meal costs {meal} marks, a bed {lodging}, a ride on the rail {rail}. A crystal recharge costs {recharge}."
+     ]
+    },
+    {
+     "heading": "Earning",
+     "text": [
+      "Work orders reset every day, a few in each district. Pay rises with each act. A power used well on the job earns a bonus.",
+      "Foes of the Cult leave salvage. Trophies sell best to people who ask no questions."
+     ]
+    },
+    {
+     "heading": "Selling",
+     "text": [
+      "A shop buys at about a third of what it sells for. A fence pays less and asks nothing. The black market pays most for trophies."
+     ]
+    },
+    {
+     "heading": "Prices move",
+     "text": [
+      "Supply changes prices. A glut makes goods cheap. A cut-off road makes them dear, and rare goods vanish. Standing with a faction lowers the price."
+     ]
+    },
+    {
+     "heading": "Debt",
+     "text": [
+      "A lender will front you marks. The interest is weekly, and it adds up. Gambling at a tavern uses marks, the same ones, with a cap on every table."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h_choices",
+   "title": "Choices",
+   "summary": "How the world remembers. Nothing here tells you what to choose.",
+   "pages": [
+    {
+     "heading": "No score",
+     "text": [
+      "The game does not show a score for what you do. The world keeps the account: households, districts, factions and companions all remember."
+     ]
+    },
+    {
+     "heading": "Two roads",
+     "text": [
+      "Mercy and ruthlessness are both real roads. Each opens some doors and closes others. Neither is a trap, and neither is the way you are meant to go."
+     ]
+    },
+    {
+     "heading": "The Compass",
+     "text": [
+      "The Compass in the Codex is a reading of how the city has seen you. It is not a verdict, and it can change."
+     ]
+    },
+    {
+     "heading": "Companions",
+     "text": [
+      "Each companion has their own idea of a good road. They may like you better for the same act, or worse. It is theirs to decide."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h_saving",
+   "title": "Saving and dying",
+   "summary": "You are never out of the game.",
+   "pages": [
+    {
+     "heading": "Saving",
+     "text": [
+      "Rest at any bunk, crystal shrine or home to save. The game also saves quietly at the edge of a new place."
+     ]
+    },
+    {
+     "heading": "Falling",
+     "text": [
+      "If you fall, you return to the last place you rested with your experience. Falling costs no marks. There is no game over."
+     ]
+    },
+    {
+     "heading": "Outside the city",
+     "text": [
+      "Beyond the walls, the dead turn to white stone. Out there, be quick."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h_coop",
+   "title": "Playing together",
+   "summary": "Two on one screen.",
+   "pages": [
+    {
+     "heading": "Joining",
+     "text": [
+      "A second player can join at any safe moment on the same screen. The screen splits when you wander apart and joins again when you meet."
+     ]
+    },
+    {
+     "heading": "Guests",
+     "text": [
+      "A guest is a guest: they help, they share the world, and the story is the host's. Online play goes through Steam's Remote Play Together."
+     ]
+    }
+   ]
+  }
+ ],
+ "recall": [
+  {
+   "id": "sprint",
+   "verb": "Sprinting",
+   "speaker": "Tam",
+   "line": "Race you to the halo stair!"
+  },
+  {
+   "id": "use",
+   "verb": "Using things",
+   "speaker": "Lamp-tender",
+   "line": "Steady hands? Here."
+  },
+  {
+   "id": "climb",
+   "verb": "Climbing low ledges",
+   "speaker": "Stall kid",
+   "line": "Ground is lava! Get up here!"
+  },
+  {
+   "id": "throw",
+   "verb": "Throwing",
+   "speaker": "Stall keeper",
+   "line": "Ring the bell and the sweet's yours."
+  },
+  {
+   "id": "noise_turns",
+   "verb": "Noise draws eyes",
+   "speaker": "Stall keeper",
+   "line": "Everyone looks when a bell goes. Remember that."
+  },
+  {
+   "id": "hold_still",
+   "verb": "Keeping still",
+   "speaker": "thought",
+   "line": "Don't move. Don't breathe loud."
+  },
+  {
+   "id": "run_noise",
+   "verb": "Running is loud",
+   "speaker": "Man in the crowd",
+   "line": "Don't run! They hear running!"
+  },
+  {
+   "id": "stealth_hold",
+   "verb": "Hiding in a gap",
+   "speaker": "Hooded child",
+   "line": "Still. They hear breathing."
+  },
+  {
+   "id": "darkness",
+   "verb": "Darkness hides you",
+   "speaker": "Guard on a balcony",
+   "line": "Keep to the dark side!"
+  },
+  {
+   "id": "lure",
+   "verb": "Throwing to move a foe",
+   "speaker": "thought",
+   "line": "Everyone looks when a bell goes."
+  },
+  {
+   "id": "grab",
+   "verb": "Escaping a grab",
+   "speaker": "thought",
+   "line": "Twist! Get loose!"
+  },
+  {
+   "id": "parry",
+   "verb": "The parry",
+   "speaker": "thought",
+   "line": "It crouches before it jumps. Meet it."
+  },
+  {
+   "id": "lockdown_doors",
+   "verb": "Choosing a household",
+   "speaker": "thought",
+   "line": "Four doors. One of them will take you in."
+  },
+  {
+   "id": "wanted",
+   "verb": "Being seen doing wrong",
+   "speaker": "Witness",
+   "line": "Guard! Guard, that one!"
+  },
+  {
+   "id": "lose_wanted",
+   "verb": "Losing the Guard",
+   "speaker": "thought",
+   "line": "Out of sight. Stay out of sight and they'll give up."
+  },
+  {
+   "id": "pick_lock",
+   "verb": "Picking a lock",
+   "speaker": "Rook Vane",
+   "line": "Feel for the pin that sticks. The rest are liars."
+  },
+  {
+   "id": "save_bed",
+   "verb": "Sleeping and saving",
+   "speaker": "thought",
+   "line": "Sleep. Things look different in the morning."
+  },
+  {
+   "id": "work_board",
+   "verb": "Work orders",
+   "speaker": "Garran Holt",
+   "line": "Board by the gate. Bring them back done."
+  },
+  {
+   "id": "first_cast",
+   "verb": "The first power",
+   "speaker": "thought",
+   "line": "(Uses hints.json pyre. This entry only links it.)"
+  },
+  {
+   "id": "ward_fixed",
+   "verb": "A ward that won't break",
+   "speaker": "thought",
+   "line": "It didn't even notice. Something else, then."
+  },
+  {
+   "id": "ward_adapting",
+   "verb": "An adapting ward",
+   "speaker": "thought",
+   "line": "It learned that one. Change it up."
+  },
+  {
+   "id": "dodge",
+   "verb": "Dodging",
+   "speaker": "Garran Holt",
+   "line": "Some blows you don't meet. You leave."
+  },
+  {
+   "id": "lock_on",
+   "verb": "Watching one foe",
+   "speaker": "Garran Holt",
+   "line": "Pick one. Watch the shoulder. Never the weapon."
+  },
+  {
+   "id": "companion_order",
+   "verb": "Asking a companion",
+   "speaker": "Saiya",
+   "line": "Tell me where you want me. I'm not a mind reader."
+  },
+  {
+   "id": "cook",
+   "verb": "Cooking",
+   "speaker": "thought",
+   "line": "Raw fish. A fire. Somebody's done this before."
+  },
+  {
+   "id": "craft",
+   "verb": "Mending gear",
+   "speaker": "thought",
+   "line": "The edge is gone. The bench isn't."
+  },
+  {
+   "id": "travel",
+   "verb": "Travel posts",
+   "speaker": "Carter",
+   "line": "Cart leaves on the hour. Sit anywhere that isn't the goat."
+  },
+  {
+   "id": "journal",
+   "verb": "Heard-of leads",
+   "speaker": "thought",
+   "line": "Somebody should look into that. Maybe me."
+  },
+  {
+   "id": "fall_death",
+   "verb": "Death outside the city",
+   "speaker": "thought",
+   "line": "White stone. Then nothing. Then morning."
+  },
+  {
+   "id": "swim",
+   "verb": "Swimming",
+   "speaker": "thought",
+   "line": "Deep. Keep your head up and kick."
+  },
+  {
+   "id": "virtue_first",
+   "verb": "The first virtue shift",
+   "speaker": "thought",
+   "line": "That felt like it mattered."
+  }
+ ]
+}

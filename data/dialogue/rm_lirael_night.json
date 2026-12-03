@@ -7,7 +7,19 @@
     {
       "id": "n0",
       "who": "Lirael Mossvein",
-      "line": "In the canopy room she shows you the oldest tree's rings, a ring for every year, and puts your hand on the outermost. This one's ours, she says. It isn't finished."
+      "line": "In the canopy room she shows you the oldest tree's rings,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Lirael Mossvein",
+      "line": "a ring for every year, and puts your hand on the outermost.",
+      "next": "n0_s3"
+    },
+    {
+      "id": "n0_s3",
+      "who": "Lirael Mossvein",
+      "line": "This one's ours, she says. It isn't finished."
     }
   ]
 }

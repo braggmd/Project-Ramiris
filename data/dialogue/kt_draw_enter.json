@@ -13,7 +13,13 @@
     {
       "id": "s2",
       "who": "Echo",
-      "line": "A tall man of light walks down alone and will not let anyone carry him. He never reaches the bottom.",
+      "line": "A tall man of light walks down alone and will not let anyone carry him.",
+      "next": "s2_s2"
+    },
+    {
+      "id": "s2_s2",
+      "who": "Echo",
+      "line": "He never reaches the bottom.",
       "next": "s3"
     },
     {

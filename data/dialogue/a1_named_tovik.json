@@ -6,8 +6,14 @@
   "nodes": [
     {
       "id": "name",
-      "who": "Tovik Reed",
-      "line": "He whistles twice and starts walking west, toward the hills. You follow. At a door of ice he stops.",
+      "who": "Narration",
+      "line": "He whistles twice and starts walking west, toward the hills. You follow.",
+      "next": "name_s2"
+    },
+    {
+      "id": "name_s2",
+      "who": "Narration",
+      "line": "At a door of ice he stops.",
       "next": "known"
     },
     {

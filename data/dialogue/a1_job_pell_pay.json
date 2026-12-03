@@ -7,7 +7,13 @@
     {
       "id": "pay",
       "who": "Tax clerk",
-      "line": "Seal's whole. On time. Eleven marks and four, and Esen will ask if I counted it twice.",
+      "line": "Seal's whole. On time.",
+      "next": "pay_s2"
+    },
+    {
+      "id": "pay_s2",
+      "who": "Tax clerk",
+      "line": "Eleven marks and four, and Esen will ask if I counted it twice.",
       "next": "count"
     },
     {
@@ -35,8 +41,14 @@
     },
     {
       "id": "once",
+      "who": "Narration",
+      "line": "She counts it herself.",
+      "next": "once_n2"
+    },
+    {
+      "id": "once_n2",
       "who": "Esen Pell",
-      "line": "She counts it herself. It's all there. Lucky. Next time, twice."
+      "line": "It's all there. Lucky. Next time, twice."
     }
   ]
 }

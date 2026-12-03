@@ -7,7 +7,13 @@
     {
       "id": "a",
       "who": "Garran Holt",
-      "line": "Three new names this year. Tamsin Horne. Pip Arden. And a girl the Flame won't name to me.",
+      "line": "Three new names this year. Tamsin Horne. Pip Arden.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Garran Holt",
+      "line": "And a girl the Flame won't name to me.",
       "options": [
         {
           "text": "I saw them die.",
@@ -34,13 +40,25 @@
     {
       "id": "c",
       "who": "Garran Holt",
-      "line": "Two of my fingers. The herald and her runner. The King's guard is two hands, five on each. We're seven now.",
+      "line": "Two of my fingers. The herald and her runner.",
+      "next": "c_s2"
+    },
+    {
+      "id": "c_s2",
+      "who": "Garran Holt",
+      "line": "The King's guard is two hands, five on each. We're seven now.",
       "next": "d"
     },
     {
       "id": "d",
       "who": "Garran Holt",
-      "line": "The horn stays here until someone earns it. It won't be me. My lungs were never that good."
+      "line": "The horn stays here until someone earns it. It won't be me.",
+      "next": "d_s2"
+    },
+    {
+      "id": "d_s2",
+      "who": "Garran Holt",
+      "line": "My lungs were never that good."
     }
   ]
 }

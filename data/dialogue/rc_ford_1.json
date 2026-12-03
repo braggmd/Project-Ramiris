@@ -7,7 +7,13 @@
     {
       "id": "l1",
       "who": "Headwoman Oda",
-      "line": "Three times we've built it. Three times the Redcaps burned it. I'm tired. We're all tired. We're going to the city.",
+      "line": "Three times we've built it. Three times the Redcaps burned it. I'm tired.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Headwoman Oda",
+      "line": "We're all tired. We're going to the city.",
       "options": [
         {
           "text": "Give me a week. I'll find the Redcaps.",

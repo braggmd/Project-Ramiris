@@ -19,7 +19,13 @@
     {
       "id": "n2",
       "who": "Matron Silverwhisper",
-      "line": "I was wrong, and I'm old enough to say it quickly. The Wardens have a Test. You've earned the right to fail it."
+      "line": "I was wrong, and I'm old enough to say it quickly. The Wardens have a Test.",
+      "next": "n2_s2"
+    },
+    {
+      "id": "n2_s2",
+      "who": "Matron Silverwhisper",
+      "line": "You've earned the right to fail it."
     }
   ]
 }

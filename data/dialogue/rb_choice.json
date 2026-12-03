@@ -1,0 +1,63 @@
+{
+  // [DRAFT - Claude] Start of a New Game+ run, before ng_wake. The soul stays; the body may change (Oriid 16:38). The editor opens on 'new'.
+  "id": "rb_choice",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "The ending is behind you. The soul is the same one, every skill, every scar of it.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Narration",
+      "line": "The body is only what you wear to meet the world.",
+      "options": [
+        {
+          "text": "Be born in a new body.",
+          "goto": "new",
+          "set": [
+            "ngplus.body=new"
+          ]
+        },
+        {
+          "text": "Keep this body.",
+          "goto": "same",
+          "set": [
+            "ngplus.body=same"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "new",
+      "who": "Narration",
+      "line": "Something lets go of you gently.",
+      "next": "new_s2"
+    },
+    {
+      "id": "new_s2",
+      "who": "Narration",
+      "line": "Then there's a child's body in a bed in a room you half remember,",
+      "next": "new_s3"
+    },
+    {
+      "id": "new_s3",
+      "who": "Narration",
+      "line": "and it isn't the one you had."
+    },
+    {
+      "id": "same",
+      "who": "Narration",
+      "line": "You wake in the body you know, small again,",
+      "next": "same_s2"
+    },
+    {
+      "id": "same_s2",
+      "who": "Narration",
+      "line": "with every year of it folded up behind your eyes."
+    }
+  ]
+}

@@ -34,13 +34,25 @@
     {
       "id": "stair",
       "who": "Saiya",
-      "line": "Seven sockets. Seven prices. Somebody has to be able to pay all of them, and then two more.",
+      "line": "Seven sockets. Seven prices.",
+      "next": "stair_s2"
+    },
+    {
+      "id": "stair_s2",
+      "who": "Saiya",
+      "line": "Somebody has to be able to pay all of them, and then two more.",
       "next": "ask"
     },
     {
       "id": "stone",
       "who": "Saiya",
-      "line": "The First King's hands wore that smooth. That's what a seal costs. Somebody stands still for ever.",
+      "line": "The First King's hands wore that smooth. That's what a seal costs.",
+      "next": "stone_s2"
+    },
+    {
+      "id": "stone_s2",
+      "who": "Saiya",
+      "line": "Somebody stands still for ever.",
       "next": "ask"
     },
     {
@@ -52,7 +64,13 @@
     {
       "id": "it",
       "who": "Saiya",
-      "line": "It's watching me. It made me, a little. Through them. It wants to know if I'm still its.",
+      "line": "It's watching me. It made me, a little. Through them.",
+      "next": "it_s2"
+    },
+    {
+      "id": "it_s2",
+      "who": "Saiya",
+      "line": "It wants to know if I'm still its.",
       "next": "ask"
     },
     {

@@ -13,7 +13,13 @@
     {
       "id": "b",
       "who": "Hesper",
-      "line": "This is a moonbell seed. Grow it under your own roof and bring me the bloom. Then my elders will know you can wait for something.",
+      "line": "This is a moonbell seed. Grow it under your own roof and bring me the bloom.",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Hesper",
+      "line": "Then my elders will know you can wait for something.",
       "options": [
         {
           "text": "I'll grow it.",
@@ -31,7 +37,13 @@
     {
       "id": "d",
       "who": "Hesper",
-      "line": "Then bring me that, and we will know you tried. It is still a gift. Only a smaller one.",
+      "line": "Then bring me that, and we will know you tried. It is still a gift.",
+      "next": "d_s2"
+    },
+    {
+      "id": "d_s2",
+      "who": "Hesper",
+      "line": "Only a smaller one.",
       "next": "c"
     },
     {

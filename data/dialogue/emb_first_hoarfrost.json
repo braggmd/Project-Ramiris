@@ -7,7 +7,13 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "The cold goes the wrong way. Out of you. Your breath hangs, then cracks and falls, and the floor rimes under your feet so you skate where you meant to step."
+      "line": "The cold goes the wrong way. Out of you. Your breath hangs, then cracks and falls,",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Narration",
+      "line": "and the floor rimes under your feet so you skate where you meant to step."
     }
   ]
 }

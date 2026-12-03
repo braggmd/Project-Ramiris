@@ -7,7 +7,13 @@
     {
       "id": "start",
       "who": "Kaelin Windreed",
-      "line": "Since the tomb the shards have gone quiet. All of them at once. I think they're listening for something.",
+      "line": "Since the tomb the shards have gone quiet. All of them at once.",
+      "next": "start_s2"
+    },
+    {
+      "id": "start_s2",
+      "who": "Kaelin Windreed",
+      "line": "I think they're listening for something.",
       "next": "ask"
     },
     {
@@ -51,8 +57,14 @@
     },
     {
       "id": "keep",
+      "who": "Narration",
+      "line": "She laughs, surprised.",
+      "next": "keep_n2"
+    },
+    {
+      "id": "keep_n2",
       "who": "Kaelin Windreed",
-      "line": "She laughs, surprised. Nobody's ever offered me that."
+      "line": "Nobody's ever offered me that."
     }
   ]
 }

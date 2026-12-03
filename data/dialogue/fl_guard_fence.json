@@ -38,12 +38,18 @@
     },
     {
       "id": "r1",
+      "who": "Narration",
+      "line": "He nods.",
+      "next": "r1_n2"
+    },
+    {
+      "id": "r1_n2",
       "who": "Aldric Sterling",
-      "line": "He nods. Clean work."
+      "line": "Clean work."
     },
     {
       "id": "r2",
-      "who": "Aldric Sterling",
+      "who": "Narration",
       "line": "He signs the arrest. He doesn't ask whose name is on the frame."
     }
   ]

@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] New Game+ run 1: the line after ng_wake, about what the wake feels like.
+  "id": "rb_run_1",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "The first time back, you spend an hour checking that the world is real. It is.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "That's what frightens you."
+    }
+  ]
+}

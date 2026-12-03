@@ -7,19 +7,37 @@
     {
       "id": "sky",
       "who": "The world",
-      "line": "The second moon comes apart over the Ring like an eggshell, and the pieces burn up white before they fall.",
+      "line": "The second moon comes apart over the Ring like an eggshell,",
+      "next": "sky_s2"
+    },
+    {
+      "id": "sky_s2",
+      "who": "The world",
+      "line": "and the pieces burn up white before they fall.",
       "next": "edge"
     },
     {
       "id": "edge",
       "who": "The world",
-      "line": "At the edge of the green the storm thins to nothing. Past it, grey land. Then, after a season, a green shoot in the grey.",
+      "line": "At the edge of the green the storm thins to nothing. Past it, grey land.",
+      "next": "edge_s2"
+    },
+    {
+      "id": "edge_s2",
+      "who": "The world",
+      "line": "Then, after a season, a green shoot in the grey.",
       "next": "you"
     },
     {
       "id": "you",
       "who": "The world",
-      "line": "You wake the next morning. It's the next morning. Not the Festival again. The next morning.",
+      "line": "You wake the next morning. It's the next morning. Not the Festival again.",
+      "next": "you_s2"
+    },
+    {
+      "id": "you_s2",
+      "who": "The world",
+      "line": "The next morning.",
       "next": "end"
     },
     {

@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] An NPC senses something off about the player, without remembering. The Citadel stair, run 2 and later.
+  "id": "rb_sense_katrina",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Katrina",
+      "line": "Eyes on me. You're not crying. Nobody's ever not crying. Who are you, little one?"
+    }
+  ]
+}

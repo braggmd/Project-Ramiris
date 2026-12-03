@@ -7,7 +7,13 @@
     {
       "id": "offer",
       "who": "Clan tent-keeper",
-      "line": "A Clan tent moves with the camp. You won't own the ground. Nobody does. You'll own the space under the hide, which is better.",
+      "line": "A Clan tent moves with the camp. You won't own the ground. Nobody does.",
+      "next": "offer_s2"
+    },
+    {
+      "id": "offer_s2",
+      "who": "Clan tent-keeper",
+      "line": "You'll own the space under the hide, which is better.",
       "options": [
         {
           "text": "I'll take it. (ten bundles of barter goods)",

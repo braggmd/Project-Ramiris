@@ -7,7 +7,13 @@
     {
       "id": "l1",
       "who": "Khaness Stormrider",
-      "line": "A storm-born foal is bad luck. Every Clan knows it. But the Tallow Men are offering grain for it, and grain is good luck.",
+      "line": "A storm-born foal is bad luck. Every Clan knows it.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Khaness Stormrider",
+      "line": "But the Tallow Men are offering grain for it, and grain is good luck.",
       "options": [
         {
           "text": "Let me see the foal.",

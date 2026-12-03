@@ -7,13 +7,31 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "The grey hall fills with colour: banners and glass, and hundreds of people in fine clothes shaking hands. This is a memory, and it isn't yours.",
+      "line": "The grey hall fills with colour: banners and glass,",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Narration",
+      "line": "and hundreds of people in fine clothes shaking hands.",
+      "next": "a_s3"
+    },
+    {
+      "id": "a_s3",
+      "who": "Narration",
+      "line": "This is a memory, and it isn't yours.",
       "next": "b"
     },
     {
       "id": "b",
       "who": "Councillor",
-      "line": "Thorne! You've outdone yourself. Every great house, every province. Well, nearly every one.",
+      "line": "Thorne! You've outdone yourself. Every great house, every province.",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Councillor",
+      "line": "Well, nearly every one.",
       "next": "c"
     },
     {
@@ -25,7 +43,13 @@
     {
       "id": "d",
       "who": "Councillor",
-      "line": "His loss. Today we stop it. Whatever's out there listening, it'll hear one voice from us, for once.",
+      "line": "His loss. Today we stop it.",
+      "next": "d_s2"
+    },
+    {
+      "id": "d_s2",
+      "who": "Councillor",
+      "line": "Whatever's out there listening, it'll hear one voice from us, for once.",
       "next": "e"
     },
     {

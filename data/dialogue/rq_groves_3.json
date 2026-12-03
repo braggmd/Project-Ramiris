@@ -7,7 +7,13 @@
     {
       "id": "n0",
       "who": "Shard voice",
-      "line": "Post six, to the Corps. Something is digging under the line. Not ours. It doesn't stop for night.",
+      "line": "Post six, to the Corps. Something is digging under the line. Not ours.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Shard voice",
+      "line": "It doesn't stop for night.",
       "next": "n1"
     },
     {

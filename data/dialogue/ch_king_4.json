@@ -48,7 +48,13 @@
     {
       "id": "read2",
       "who": "Narration",
-      "line": "A week later, a Guard patrol rides out toward the Reach. Sela Brand leads it, if she lives."
+      "line": "A week later, a Guard patrol rides out toward the Reach.",
+      "next": "read2_s2"
+    },
+    {
+      "id": "read2_s2",
+      "who": "Narration",
+      "line": "Sela Brand leads it, if she lives."
     },
     {
       "id": "council",
@@ -57,8 +63,14 @@
     },
     {
       "id": "forge",
-      "who": "Wenna",
-      "line": "She pays everything she has for a forged seal and walks home happy. The raiders come again in spring."
+      "who": "Narration",
+      "line": "She pays everything she has for a forged seal and walks home happy.",
+      "next": "forge_s2"
+    },
+    {
+      "id": "forge_s2",
+      "who": "Narration",
+      "line": "The raiders come again in spring."
     }
   ]
 }

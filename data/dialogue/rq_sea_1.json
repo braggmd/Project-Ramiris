@@ -7,7 +7,13 @@
     {
       "id": "start",
       "who": "Maren Shoal",
-      "line": "Hear it? Low tide, and the bell's ringing under the water again. Fishers say it rings before someone drowns.",
+      "line": "Hear it? Low tide, and the bell's ringing under the water again.",
+      "next": "start_s2"
+    },
+    {
+      "id": "start_s2",
+      "who": "Maren Shoal",
+      "line": "Fishers say it rings before someone drowns.",
       "options": [
         {
           "text": "Do you believe them?",

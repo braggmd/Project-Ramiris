@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] What the world remembers of the saiyas_ascension ending. Plays once in the Prologue's Ring on a run where ngplus.seen.saiyas_ascension is set. Only the player notices.
+  "id": "rb_echo_saiyas_ascension",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "Saiya's cart stands at the edge of the plaza with its shutters already open.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "She isn't behind it. She isn't anywhere yet."
+    }
+  ]
+}

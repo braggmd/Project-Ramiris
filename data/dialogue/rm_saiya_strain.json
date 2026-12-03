@@ -7,7 +7,13 @@
     {
       "id": "n0",
       "who": "Saiya",
-      "line": "I know what you're doing. I used to sell to people like this. I'm not selling to you."
+      "line": "I know what you're doing. I used to sell to people like this.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Saiya",
+      "line": "I'm not selling to you."
     }
   ]
 }

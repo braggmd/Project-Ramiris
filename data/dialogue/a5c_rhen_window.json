@@ -52,7 +52,13 @@
     {
       "id": "it",
       "who": "Rhen Windmane",
-      "line": "I've seen a Thunderhoof bull look at a man like that. Right before it decided he was a game.",
+      "line": "I've seen a Thunderhoof bull look at a man like that.",
+      "next": "it_s2"
+    },
+    {
+      "id": "it_s2",
+      "who": "Rhen Windmane",
+      "line": "Right before it decided he was a game.",
       "next": "ask"
     },
     {

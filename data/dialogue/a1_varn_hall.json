@@ -32,7 +32,7 @@
     },
     {
       "id": "thanks",
-      "who": "Ysolde Varn",
+      "who": "Narration",
       "line": "She writes something in a small book and smiles at you over it.",
       "options": [
         {
@@ -74,13 +74,25 @@
     },
     {
       "id": "stamp",
-      "who": "Ysolde Varn",
-      "line": "Her eyes rest on the satchel strap one beat too long. Then she hands you a second roll."
+      "who": "Narration",
+      "line": "Her eyes rest on the satchel strap one beat too long.",
+      "next": "stamp_s2"
+    },
+    {
+      "id": "stamp_s2",
+      "who": "Narration",
+      "line": "Then she hands you a second roll."
     },
     {
       "id": "roll",
+      "who": "Narration",
+      "line": "She hands you a second roll.",
+      "next": "roll_p2"
+    },
+    {
+      "id": "roll_p2",
       "who": "Ysolde Varn",
-      "line": "She hands you a second roll. Come back tomorrow. Same time."
+      "line": "Come back tomorrow. Same time."
     }
   ]
 }

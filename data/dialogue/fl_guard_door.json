@@ -7,7 +7,13 @@
     {
       "id": "open",
       "who": "Aldric Sterling",
-      "line": "You ran the right way on the Spine, that night. The Guard keeps a roll for people like that.",
+      "line": "You ran the right way on the Spine, that night.",
+      "next": "open_s2"
+    },
+    {
+      "id": "open_s2",
+      "who": "Aldric Sterling",
+      "line": "The Guard keeps a roll for people like that.",
       "options": [
         {
           "text": "Put my name on it.",
@@ -27,7 +33,7 @@
     },
     {
       "id": "r1",
-      "who": "Aldric Sterling",
+      "who": "Narration",
       "line": "He writes it himself."
     },
     {

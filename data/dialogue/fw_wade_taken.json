@@ -6,8 +6,14 @@
   "nodes": [
     {
       "id": "n0",
-      "who": "Wade Merrick",
-      "line": "The last thing you see is his helm turning toward the moon, like a man hearing his old name called."
+      "who": "Narration",
+      "line": "The last thing you see is his helm turning toward the moon,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "like a man hearing his old name called."
     }
   ]
 }

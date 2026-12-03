@@ -28,8 +28,14 @@
     },
     {
       "id": "join",
+      "who": "Narration",
+      "line": "She touches the nearest trunk the way someone touches a doorframe at home.",
+      "next": "join_n2"
+    },
+    {
+      "id": "join_n2",
       "who": "Lirael Mossvein",
-      "line": "She touches the nearest trunk the way someone touches a doorframe at home. Keep up."
+      "line": "Keep up."
     },
     {
       "id": "later",

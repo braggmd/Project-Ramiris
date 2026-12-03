@@ -7,7 +7,13 @@
     {
       "id": "l1",
       "who": "Corvin Dask",
-      "line": "I didn't steal it. I borrowed it from people who weren't using it. Astronomers. What do they need money for, the moon's free.",
+      "line": "I didn't steal it. I borrowed it from people who weren't using it. Astronomers.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Corvin Dask",
+      "line": "What do they need money for, the moon's free.",
       "options": [
         {
           "text": "Pay it back, all of it, and I'll keep quiet.",

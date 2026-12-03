@@ -1,0 +1,176 @@
+{
+  // [DRAFT - Claude] One journal entry set per slice quest: a title, a goal (120 characters or fewer), a start entry, a done entry, and extra entries that appear when their flag or origin is set. First person, plain.
+
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "draft": true,
+ "about": "One journal entry set per slice quest: a title, a goal (120 characters or fewer), a start entry, a done entry, and extra entries that appear when their flag or origin is set. First person, plain.",
+ "source": "Claude/scripts/slice_text.py (story thread)",
+ "quests": {
+  "q_main_sc_p_01": {
+   "title": "Origin night",
+   "goal": "Get to the Festival before the horn.",
+   "start": "A coin on the table, a coat on the hook, and a promise. I'm going to the Equinox.",
+   "done": "Out of the door and into the lamplight. The whole Ring is singing.",
+   "extra": [
+    {
+     "if": "origin=family",
+     "text": "Mum said back before the horn. I said promise. I meant it."
+    },
+    {
+     "if": "origin=orphan",
+     "text": "The kid by the gate told me where the stair is: third stall from the fountain, knock twice. I hope I never need it."
+    },
+    {
+     "if": "origin=escaped",
+     "text": "Fifteen marks on the wall, and two hundred and twelve steps to the shelter. The Ring will be loud enough to cover every one."
+    }
+   ]
+  },
+  "q_main_sc_p_02": {
+   "title": "Equinox in the Ring",
+   "goal": "Enjoy the Festival. Nothing is wrong yet.",
+   "start": "The lamps are up, the stalls are open, and it smells of fried dough. Nobody has a thing to do.",
+   "done": "My hands smell of honey and salt. Somebody up on the balcony is about to speak.",
+   "extra": [
+    {
+     "if": "fest.lit_wick",
+     "text": "I lit one wick, the last in the row. The lamp-tender says it's mine every Equinox."
+    },
+    {
+     "if": "fest.raced",
+     "text": "Tam says I cheated. I'd have done it again."
+    },
+    {
+     "if": "fest.bell_rung",
+     "text": "I rang the bell. The whole Guard turned round. Remember that."
+    }
+   ]
+  },
+  "q_main_sc_p_03": {
+   "title": "The speech",
+   "goal": "Listen. Then watch the grey ranks.",
+   "start": "People in grey climbed up where nobody saw them. A man stepped out on the Dais.",
+   "done": "He said somebody always pays. Then he said Wake, and the whole Ring answered.",
+   "extra": []
+  },
+  "q_main_sc_p_04": {
+   "title": "The Cascade",
+   "goal": "Get away from the grates.",
+   "start": "Three horn notes. The grates are lifting.",
+   "done": "I don't know how I got off the Ring. Three Guards fell and didn't get up.",
+   "extra": []
+  },
+  "q_main_sc_p_05": {
+   "title": "The hooded child",
+   "goal": "Stay low. Stay quiet. Don't breathe.",
+   "start": "Something small pulled me into a gap under the stage. They counted. They never showed their face.",
+   "done": "The gap was empty when I looked again. I don't know who they were. I'd know their hand.",
+   "extra": [
+    {
+     "if": "rf.prologue_followed",
+     "text": "I followed them a few steps. A hood turned once, and there was nothing under it but eyes."
+    }
+   ]
+  },
+  "q_main_sc_p_06": {
+   "title": "The one spare",
+   "goal": "Decide what to do about the runner under the stall.",
+   "start": "A runner was pinned under a stall, begging. They said they only carried the bags.",
+   "done": "I'll remember what I did, and so will whoever was at those windows.",
+   "extra": [
+    {
+     "if": "fest.mercy.public",
+     "text": "I lifted the stall and let them go, in front of everyone."
+    },
+    {
+     "if": "fest.mercy.left",
+     "text": "I walked past. It was the quickest thing to do."
+    },
+    {
+     "if": "fest.took_satchel",
+     "text": "I took the satchel. There was a bread-stamp in it, a sheaf cut into the end."
+    }
+   ]
+  },
+  "q_main_sc_p_07": {
+   "title": "The Citadel stair",
+   "goal": "Climb. Keep your hand where he put it.",
+   "start": "Something with teeth got my forearm. A knight in filed-down Guard plate took the stair three steps at a time and killed it.",
+   "done": "He pressed my hand over the bite, held it too long, and went back down alone. Katrina called him Wade.",
+   "extra": [
+    {
+     "if": "fest.thanked_wade",
+     "text": "I thanked him. He didn't answer."
+    }
+   ]
+  },
+  "q_main_sc_1_01": {
+   "title": "Lockdown, day one",
+   "goal": "Find somewhere to sleep that isn't the street.",
+   "start": "The Ring is closed. Curfew at dusk. Every post has a notice, and every notice has a list.",
+   "done": "Three doors opened to me, and a fourth in the night. I haven't decided yet.",
+   "extra": []
+  },
+  "q_main_sc_1_02": {
+   "title": "A household",
+   "goal": "Spend a day with the people who took you in.",
+   "start": "They want to see if I can carry a message, a ledger, a coin or a quiet. I'll find out which.",
+   "done": "I know what the day cost, and what it buys. I don't know if it's worth it yet.",
+   "extra": []
+  },
+  "q_main_sc_1_03": {
+   "title": "The Almoner's hall",
+   "goal": "Eat. Say thank you. Don't forget the name.",
+   "start": "The Almoner's hall feeds the shelter. The woman who runs it remembers every name.",
+   "done": "Ysolde Varn gave me a second roll. She looked at my satchel strap one beat too long.",
+   "extra": []
+  },
+  "q_main_sc_1_04": {
+   "title": "Time passes",
+   "goal": "Grow up.",
+   "start": "Winter. The lamps come on one cell at a time.",
+   "done": "The moon hasn't moved. I have. They stopped asking for my story.",
+   "extra": []
+  },
+  "q_main_sc_1_05": {
+   "title": "First wage",
+   "goal": "Run one job for the household and spend the pay.",
+   "start": "A job from the household. Every one of them says it pays eleven marks or so.",
+   "done": "First wage in my pocket. I now know what a mark weighs.",
+   "extra": []
+  },
+  "q_main_sc_1_06": {
+   "title": "The Awakening",
+   "goal": "Lay a hand on the Stone.",
+   "start": "The temple keeper says if nothing happens I go home no worse.",
+   "done": "Something happened. A hand with a flame, pointing west. It was shaking.",
+   "extra": [
+    {
+     "if": "record.awakening.told",
+     "text": "I told the keeper where it pointed. He'll tell the Guard by morning."
+    },
+    {
+     "if": "record.awakening.kept",
+     "text": "I told the keeper nothing happened. It wasn't the truth, and I'm glad."
+    }
+   ]
+  },
+  "q_lab_pyre": {
+   "title": "The Lamp Cellars",
+   "goal": "Go down. Light only what you must.",
+   "start": "An iron oven door under the Observatory, cold for nine hundred years, opened warm.",
+   "done": "The Keeper's lamp went out and the braziers stayed lit. I'm still shaking. It spilled over, and he said that was good.",
+   "extra": [
+    {
+     "if": "labyrinth.pyre.echo",
+     "text": "A young man made of light lit one lamp and laughed. At the sealed store he walked past."
+    },
+    {
+     "if": "power.pyre",
+     "text": "The first flame jumped into my hands. It wasn't mine, then it was."
+    }
+   ]
+  }
+ }
+}

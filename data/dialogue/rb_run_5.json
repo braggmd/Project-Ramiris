@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] New Game+ run 5: the line after ng_wake, about what the wake feels like.
+  "id": "rb_run_5",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "The fifth time, you stop being surprised and start being careful.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "Something out there is learning you too."
+    }
+  ]
+}

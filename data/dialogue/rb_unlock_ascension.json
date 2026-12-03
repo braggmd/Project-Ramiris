@@ -1,0 +1,37 @@
+{
+  // [DRAFT - Claude] The first New Game+ wake after the ascension ending: its power (Dawnlight) is carried at the highest tier reached. Plays once, on ngplus.seen.ascension, when power.dawnlight is first carried.
+  "id": "rb_unlock_ascension",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Narration",
+      "line": "Light gathers in your small hands as if it had been waiting for them.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "It's the warmth of the whole stair at once, and you're far too small to hold it.",
+      "next": "l1_s3"
+    },
+    {
+      "id": "l1_s3",
+      "who": "Narration",
+      "line": "You hold it anyway.",
+      "next": "l2"
+    },
+    {
+      "id": "l2",
+      "who": "Narration",
+      "line": "Dawnlight is yours from the start. The labyrinth that taught it still waits,",
+      "next": "l2_s2"
+    },
+    {
+      "id": "l2_s2",
+      "who": "Narration",
+      "line": "and its trials still have to be walked again."
+    }
+  ]
+}

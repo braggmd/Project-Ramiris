@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] The roaming King's Shadow, taunting a player with a high Wrath record. Uses ngplus.fresh.6.
+  "id": "rb_shadow_taunt_a",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "The King's Shadow",
+      "line": "You have such a lovely anger. I could carry it for you, if you like."
+    }
+  ]
+}

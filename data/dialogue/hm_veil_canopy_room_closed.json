@@ -7,7 +7,13 @@
     {
       "id": "say",
       "who": "Canopy weaver",
-      "line": "Rooms in the canopy are for Kin, and for those the Elder names. She hasn't named you. Finish what you started with her."
+      "line": "Rooms in the canopy are for Kin, and for those the Elder names.",
+      "next": "say_s2"
+    },
+    {
+      "id": "say_s2",
+      "who": "Canopy weaver",
+      "line": "She hasn't named you. Finish what you started with her."
     }
   ]
 }

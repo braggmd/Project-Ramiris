@@ -40,8 +40,14 @@
     },
     {
       "id": "threat",
-      "who": "Arlo",
-      "line": "He goes pale. He does it anyway."
+      "who": "Narration",
+      "line": "He goes pale.",
+      "next": "threat_n2"
+    },
+    {
+      "id": "threat_n2",
+      "who": "Narration",
+      "line": "He does it anyway."
     },
     {
       "id": "no",
