@@ -253,3 +253,23 @@ Lighting is `99c3d80`. `festival.sky_energy` stays 0.52 and SkyTop stays `#141C3
 Frames are `3eef24a`, only street `8aaca26a870b940e5f0ed030240a0705` and entry `54eb7da6d192bf5b54173a13cb7fcc90`. Flat stayed `a01a8862d5794e2a1737081cd3a62187`. The street sky samples about `#0A1427` at the top and `#354C63` to `#4B627F` on the lower band. Lamp heads sample about `#EBCFA6`. The Pyre left foreground wall samples about `#996940`; the right near wall stays about `#1D110F`, under the `#12151C` aim. The mouth still samples `#FA9538`. Not called met.
 
 At `99c3d80`: `bash scripts/dev/test.sh` exit 0, pass=938 fail=0, 186 s. `dotnet build` exit 0, 0 errors, 5 warnings (the same five). `tools/ci.sh --full` exit 0, log `/tmp/remiris-ci/20261203-061944`: build ok (10 warning lines), data ok (29 cutscenes, 0 overrides), core ok pass=938 fail=0 error_lines=7, access ok, routes ok (same matrix, including the chain rows), regress skipped (`158243b`), bench ok with the draw-call budget broken on 4 paths.
+
+### Round 7
+
+#### Batch 1
+
+Code is `fbe200d`. `17b7ea8` only removes the generated `.uid` files that commit picked up. Pushed. `git ls-remote origin cursor/v9-slice-1-review-75d1` is `17b7ea8d1213f013b57b38c7e6f75cddcef479a4`.
+
+`LoadDefault()` equips `weapon_street_cleaver` only. The Kinetic Crystal, echo vials, skewers, and the spare weapons are `LoadDebugKit()`. The debug control is `DebugSettings.DebugKit` (F2 button id `debugkit`). Off by default. `Dbg.Give("default")` calls `LoadDebugKit()`. Festival `Stop` puts back the pack `Start` set aside and does not load the debug kit. A quest run puts back a Shadow Needle only if that run took one out.
+
+Gathering no longer grants an id that is not a live `items.json` row. Undefined ids that stay on the nodes and are not given: herb, root, berry, mushroom, glow_moss, honey, salt, calcified_bone. The `<polarity>_shard_chip` token was already skipped. timber_green, timber_heartwood, ore_iron, ore_scrap, and ore_fine are in `items.json` and still grant.
+
+Feed item grants parked in `parkedItems` (rows kept, marks and virtue still pay): satchel `ring_bread` x1, spare_help `linen_wrap` x1, shrine_water `shrine_water` x1, varn_stamp `ring_bread` x2, pyre_shard `thermal_shard_chip` x1.
+
+The Thrum bowl takes `consumable_echo_vial_harmony`, `consumable_festival_skewers`, `weapon_guard_flechette`, or `weapon_iron_maul`. It does not take the first pack item. The bowl removes the item and stores the id. Nothing in code puts that item back. `item.warren_charter_half_2` is a reward string in `data/levels/draw_blockout.json` and no C# grants it.
+
+68 `items.json` rows that nothing outside `items.json` and `data/text/items.json` names are marked `"parked": true` and are not given: 12 weapons, 33 consumables, 19 materials, 3 tools, 1 trade good. Keys and the field bandage were not parked. Rocks were not touched.
+
+Tests that called `LoadDefault()` for the old kit now call `LoadDebugKit()`: CoreLoopTest.cs, CoreLoopTestCampaign.cs, CoreLoopTestLevels.cs, CoreLoopTestV51.cs, CoreLoopTestV52.cs, CoreLoopTestV54Types.cs, CoreLoopTestV55.cs, CoreLoopTestV57.cs, CoreLoopTestV57b.cs, CoreLoopTestV57c.cs, CoreLoopTestV6.cs, CoreLoopTestV61.cs, CoreLoopTestV62.cs, CoreLoopTestV6210.cs, CoreLoopTestV6b.cs, CoreLoopTestV70.cs, CoreLoopTestV74.cs, CoreLoopTestV75.cs, ScreenshotDirector.cs, ScreenshotDirectorV57.cs, ScreenshotDirectorV6.cs, ScreenshotDirectorV61.cs, ScreenshotDirectorV621.cs.
+
+At `fbe200d`: `bash scripts/dev/test.sh` exit 0, pass=941 fail=0, 186 s. `dotnet build` exit 0, 0 errors, 5 warnings (the same five). `tools/ci.sh --full` exit 0, log `/tmp/remiris-ci/20261203-105940`: build ok (10 warning lines), data ok (29 cutscenes, 0 overrides), core ok pass=941 fail=0 error_lines=7, access ok, routes ok (same matrix, including the chain rows), regress skipped (`158243b`), bench ok with the draw-call budget broken on 4 paths. No budget number was changed. The four records are festival_crowd solo 1955/700, festival_crowd split 2993/1400, city_street solo 1711/600, city_street split 2248/1200.
