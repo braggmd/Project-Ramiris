@@ -58,7 +58,7 @@
       1.4,
       5
      ],
-     "item": "edda_lantern",
+     "prop": "edda_lantern",
      "note": "Takes one hand while carried (single-hand casting only). Can be set down anywhere, any time, and picked up again. Sets hoar_lantern_carried while held"
     },
     {

@@ -302,8 +302,8 @@
       0,
       12
      ],
-     "item": "priest_seal_tools",
-     "note": "A priest's dropped tools: chisels worn to stubs, a ledger of shifts going back centuries. Text: items.json. No reward beyond the read"
+     "read": "doc.moon.priest_seal_tools",
+     "note": "A priest's dropped tools: chisels worn to stubs, a ledger of shifts going back centuries. Text: documents.json. No reward beyond the read"
     },
     {
      "id": "h2_bench",
@@ -313,7 +313,7 @@
       16,
       50
      ],
-     "item": "cult_work_log",
+     "read": "doc.moon.cult_work_log",
      "note": "The last page of the scaffold log. The final line is in Cassius's hand (Luna to word)"
     }
    ],
