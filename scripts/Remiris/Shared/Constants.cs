@@ -1056,4 +1056,8 @@ public static class Constants
     public const float YardCallRange = 6f;             // PROTOTYPE [GUESS]: m from Holm at which he calls out
     public const float YardLessonSeconds = 60f;        // PROTOTYPE [GUESS]: a lesson moves on after this long, done or not
     public const float YardKnightDamageMult = 0.35f;   // PROTOTYPE [GUESS]: practice blades hit soft
+    // v9 combat voice (Story/CombatBarks.cs)
+    public const float BarkSpeakerGap = 4f;            // story thread: at most one bark per 4 s per speaker
+    public const float KeeperLineGap = 5f;             // story thread: never more than one Keeper line every 5 s
+    public const float BarkShowSeconds = 2.5f;         // PROTOTYPE [GUESS]: a bark stays over the speaker this long; nobody else talks meanwhile
 }

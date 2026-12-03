@@ -153,6 +153,7 @@ public partial class PlayerController
     {
         GuardBrokenT = Mathf.Max(GuardBrokenT, seconds > 0f ? seconds : LiveTuning.Get("combat.guard_break_stun", Constants.GuardBreakStun));
         IsBlocking = false; GuardBreaks++;
+        Remiris.Story.CombatBarks.Companion("player_broken");   // v9 combat voice
         Post("GUARD BROKEN");
     }
     public int GuardBreaks { get; private set; }

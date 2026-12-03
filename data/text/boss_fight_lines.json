@@ -1,0 +1,167 @@
+{
+ "schemaVersion": 1,
+ "draft": true,
+ "status": "DRAFT, story thread (Claude) 2026-12-03",
+ "about": "Event-keyed lines for the seven labyrinth Keepers. One line per event; where a list is given, pick one at random. Never more than one Keeper line every 5 s, and the per-move lines in scripts/boss_talk win when both would play.",
+ "events": {
+  "phase_2": "The first ward re-form (about 66 percent health).",
+  "phase_3": "The second re-form (about 33 percent).",
+  "parried": "The player parries one of its swings.",
+  "broken": "Its break bar fills; it reels for its stagger time.",
+  "last_quarter": "Health under 25 percent.",
+  "player_down": "The player falls; plays over the retry fade.",
+  "finished": "A crushing blow or finisher ends the fight.",
+  "defeat": "The defeat line already in scripts/boss_talk (bs_keeper_<id>_defeat), copied here so the fight has one source."
+ },
+ "keepers": {
+  "cinder_warden": {
+   "name": "The Cinder Warden",
+   "labyrinth": "Pyre",
+   "intro": "bf_cinder_warden_intro",
+   "lines": {
+    "phase_2": "Your fire is mine now. Bring steel, if you have any.",
+    "phase_3": "Light the braziers. Light them! ...Who put them out?",
+    "parried": [
+     "You turned it. Again, then.",
+     "Quick hands. Quick hands burn first."
+    ],
+    "broken": [
+     "My embers. They're scattering.",
+     "Hold. Hold, damn you!"
+    ],
+    "last_quarter": "So little left to burn.",
+    "player_down": "Get up. The lamps can wait. So can I.",
+    "finished": "Ash. Only ash. That's all I was.",
+    "defeat": "Go up the stair. Light only what you must."
+   },
+   "notes": "Rebuild: phase 1 any answer; phase 2 the blade-only ward, so the line points at steel; braziers heal the ward, so phase 3 begs for them. A parry or blade wear breaks the phase 2 ward."
+  },
+  "rime_bride": {
+   "name": "The Rime Bride",
+   "labyrinth": "Hoarfrost",
+   "intro": "bf_rime_bride_intro",
+   "lines": {
+    "phase_2": "You're learning my steps. I've learned yours.",
+    "phase_3": "Say something new. Anything. I'm tired of hearing myself.",
+    "parried": [
+     "Faithless. And quick.",
+     "You broke the rhythm. Good."
+    ],
+    "broken": [
+     "The veil. It's cracking.",
+     "Not yet. I'm not done waiting."
+    ],
+    "last_quarter": "Is it over? Have you come to take me home?",
+    "player_down": "Again. Every bride gets a second walk.",
+    "finished": "There. Something kept, at last.",
+    "defeat": "It's done. It's kept. Take it with you."
+   },
+   "notes": "She copies the player's last move one beat late; the lines nudge the player to vary."
+  },
+  "linesman": {
+   "name": "The Linesman",
+   "labyrinth": "Volt",
+   "intro": "bf_linesman_intro",
+   "lines": {
+    "phase_2": "You cut it. I'll splice it. That's the job.",
+    "phase_3": "Six switches. One of me. Somebody has to finish.",
+    "parried": [
+     "Clean break. I'll mend that too.",
+     "Steady hand. Shame to waste it."
+    ],
+    "broken": [
+     "The current's gone out of me.",
+     "Short. I've shorted."
+    ],
+    "last_quarter": "I never once finished the line.",
+    "player_down": "Back on the ladder. Everyone falls off once.",
+    "finished": "Power's off. Finally, it's off.",
+    "defeat": "The line holds. Finish the rest."
+   },
+   "notes": "Cut his circuits faster than he mends them. Wet floors carry his strikes."
+  },
+  "drowned_mercy": {
+   "name": "The Drowned Mercy",
+   "labyrinth": "Aqua",
+   "intro": "bf_drowned_mercy_intro",
+   "lines": {
+    "phase_2": "Hold still. It only stings for a moment.",
+    "phase_3": "Why won't you let me help you?",
+    "parried": [
+     "You pushed my hand away. Everyone does.",
+     "Gently. Please, gently."
+    ],
+    "broken": [
+     "I can't feel my hands.",
+     "The water's so cold now."
+    ],
+    "last_quarter": "I remember. I was meant to guard something.",
+    "player_down": "Rest. Rest. I'll be here when you wake.",
+    "finished": "Quiet water. At last.",
+    "defeat": "Clean. I'd forgotten what clean felt like. Thank you."
+   },
+   "extra": {
+    "basins_cleaned": "The basins run clear. She looks at her hands, then lies back in the water and sleeps."
+   },
+   "notes": "Two ways to win: defeat her, or clean the poisoned basins while dodging. The basins line ends that path."
+  },
+  "bellwright": {
+   "name": "The Bellwright",
+   "labyrinth": "Thrum",
+   "intro": "bf_bellwright_intro",
+   "lines": {
+    "phase_2": "Faster now. Keep up.",
+    "phase_3": "All three bells. All at once. Hear it!",
+    "parried": [
+     "On the beat. Good ears.",
+     "You answered. Nobody answers."
+    ],
+    "broken": [
+     "Out of time. I'm out of time.",
+     "The rope. I've dropped the rope."
+    ],
+    "last_quarter": "One more peal. Let me have one more.",
+    "player_down": "You rang early. Start again. Count with me.",
+    "finished": "Silence. Listen to it. Isn't it something?",
+    "defeat": "The last ring fades. Somewhere in the trees, the Sixth King's story ends."
+   },
+   "notes": "Strike on the beat to break wards; the music carries the tells."
+  },
+  "last_listener": {
+   "name": "The Last Listener",
+   "labyrinth": "Draw",
+   "intro": "bf_last_listener_intro",
+   "lines": {
+    "pull_rises": "Still there? Good. This next part is the hard part.",
+    "pull_strong": "Hold on. Nearly there. Hold on to me.",
+    "stood_up": "Going? ...That's all right. Most do. Come back for the end, if you can.",
+    "came_back": "You came back. I saved your place.",
+    "finished": "That's all of it.",
+    "defeat": "That's all of it. Now someone up there knows."
+   },
+   "notes": "Not a fight. The pull grows while she talks; leaving early is allowed and noticed. Events here: pull_rises, pull_strong, stood_up, came_back, finished."
+  },
+  "kings_shadow": {
+   "name": "King's Shadow",
+   "labyrinth": "Dawnlight",
+   "intro": "bf_kings_shadow_intro",
+   "lines": {
+    "phase_2": "Every power you carry, I carry. Pick one. I'll pick its twin.",
+    "phase_3": "No more tricks. Steel. Just steel.",
+    "parried": [
+     "He used to do that. You do it better.",
+     "There. That's the turn I never made."
+    ],
+    "broken": [
+     "The light. It's found me.",
+     "Not in the light. Not yet."
+    ],
+    "last_quarter": "Wait for it. The light always comes round.",
+    "player_down": "You struck first. So did he. Every time.",
+    "finished": "It's quiet. He can sleep now.",
+    "defeat": "The light finds the floor. It's quiet now. He can sleep."
+   },
+   "notes": "Breaks only count in the light; the last phase drops the ward and is blade and parry only."
+  }
+ }
+}

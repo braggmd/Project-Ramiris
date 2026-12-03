@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Boss intro, The Linesman (Volt Keeper). Plays once before the fight; skipped on retry. Short so the fight starts fast.
+  "id": "bf_linesman_intro",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "Cables sag between six switches.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Narration",
+      "line": "A figure in a lineman's harness hangs from the highest one, mending.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "The Linesman",
+      "line": "Mind the wire. I've only just fixed it. Again."
+    }
+  ]
+}

@@ -115,7 +115,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         if (peril != Peril.None) PerilousTaken++;
         if (ParryReady && InCombat && peril is Peril.Sweep or Peril.Grab) PerilParryFails++;   // a sweep or grab goes past a parry
         else if (ParryReady && InCombat) { Parries++; SinceBlockPress = 99f; NoteParryLanded(); AudioHooks.Play("parry"); Post(peril == Peril.Thrust ? "DEFLECT!" : "PARRY!");
-            if (peril == Peril.Thrust && source is EnemyAI defl) { Deflects++; defl.AddPosture(defl.PostureMax * Constants.FoeDeflectPostureShare, this); } HitStop.BeginKind("parry"); (source as EnemyAI)?.Parried(StealthTuning.ParryStagger); return; }
+            if (peril == Peril.Thrust && source is EnemyAI defl) { Deflects++; defl.AddPosture(defl.PostureMax * Constants.FoeDeflectPostureShare, this); } HitStop.BeginKind("parry"); (source as EnemyAI)?.Parried(StealthTuning.ParryStagger); if (!Remiris.Story.CombatBarks.Foe(source as EnemyAI, "player_parry")) Remiris.Story.CombatBarks.Companion("player_parry"); return; }
         if (IsBlocking && peril != Peril.None) { PerilBlockFails++; Post(peril == Peril.Thrust ? "Smashed through your guard!" : peril == Peril.Grab ? "Seized!" : "Swept under your guard!"); }
         else if (IsBlocking)
         {

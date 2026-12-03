@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Boss intro, The Last Listener (Draw Keeper). Plays once before the fight; skipped on retry. Short so the fight starts fast.
+  "id": "bf_last_listener_intro",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "At the bottom of the well, an old Listener sits by a small fire.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Narration",
+      "line": "The dark around you leans in slowly, like a held breath.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "The Last Listener",
+      "line": "Sit. It's a long one. If the dark pulls, let it pull. It only wants to hear too."
+    }
+  ]
+}

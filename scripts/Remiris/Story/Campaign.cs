@@ -952,6 +952,7 @@ public partial class Campaign : Node3D
         var data = BossData.Load(k.Boss, errs);
         if (data == null || errs.Count > 0 || data.NoFight || StoryFlags.Has("keeper." + data.Id)) return;
         await Scene(g, k.Scene, k.Speaker);
+        await Scene(g, "bf_" + data.Id.Replace("keeper_", "") + "_intro", k.Speaker);   // v9 combat voice: the Keeper's two-line intro, first time only
         var at = spot ?? _kid.GlobalPosition + _kid.GlobalBasis * new Vector3(0f, 0f, -12f);
         await Fight(g, $"{data.Name}: break its ward, then bring it down", () =>
         {

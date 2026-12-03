@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Boss intro, The Bellwright (Thrum Keeper). Plays once before the fight; skipped on retry. Short so the fight starts fast.
+  "id": "bf_bellwright_intro",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "Three great bells hang in the roots.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Narration",
+      "line": "Under them, a ringer with rope-burned hands waits for the beat.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "The Bellwright",
+      "line": "Listen first. Then ring. Most never learn the first part."
+    }
+  ]
+}

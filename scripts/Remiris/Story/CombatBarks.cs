@@ -1,0 +1,154 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using Godot;
+using Remiris.AI;
+using Remiris.Shared;
+
+namespace Remiris.Story;
+
+/// <summary>
+/// v9 combat voice [DRAFT - Claude]: the story thread's combat barks (data/text/combat_barks.json) and Keeper fight lines
+/// (data/text/boss_fight_lines.json), fired from combat events. One random line per event, never the same line twice in
+/// a row; at most one bark per BarkSpeakerGap per speaker (KeeperLineGap for Keepers) and never two speakers at once.
+/// Foe and companion lines float over the speaker; Keeper lines also go to the story subtitle.
+/// Which foe speaks: a cultist body with a ward is a Cult adept, tagged raider / guard bodies speak as those, else a Cult
+/// soldier. Beasts and thralls have no lines (sounds only).
+/// </summary>
+public static class CombatBarks
+{
+    static Dictionary<string, Dictionary<string, string[]>> _foes, _keepers, _companions;
+    static readonly Dictionary<string, double> _lastBySpeaker = new();
+    static readonly Dictionary<string, string> _lastLine = new();
+    static double _busyUntil;
+    static readonly RandomNumberGenerator _rng = new();
+    public static int Played { get; private set; }
+    public static string LastSpeaker { get; private set; } = "";
+    public static string LastLine { get; private set; } = "";
+    public static string LastEvent { get; private set; } = "";
+    /// <summary>Tests: a clock to drive the gaps (null = real time).</summary>
+    public static System.Func<double> Clock;
+    static double Now => Clock?.Invoke() ?? Time.GetTicksMsec() / 1000.0;
+
+    public static void ResetTimers() { _lastBySpeaker.Clear(); _lastLine.Clear(); _busyUntil = 0; }
+
+    static void Ensure()
+    {
+        if (_foes != null) return;
+        _foes = new(); _keepers = new(); _companions = new();
+        Read("res://data/text/combat_barks.json", r =>
+        {
+            Fill(r, "foes", _foes);
+            Fill(r, "companions", _companions);
+        });
+        Read("res://data/text/boss_fight_lines.json", r => Fill(r, "keepers", _keepers));
+    }
+
+    static void Read(string path, System.Action<JsonElement> use)
+    {
+        using var f = FileAccess.Open(path, FileAccess.ModeFlags.Read);
+        if (f == null) return;
+        try
+        {
+            using var doc = JsonDocument.Parse(f.GetAsText(), new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
+            use(doc.RootElement);
+        }
+        catch (JsonException ex) { GD.PushWarning("[barks] " + path + ": " + ex.Message); }
+    }
+
+    static void Fill(JsonElement root, string key, Dictionary<string, Dictionary<string, string[]>> into)
+    {
+        if (!root.TryGetProperty(key, out var group) || group.ValueKind != JsonValueKind.Object) return;
+        foreach (var who in group.EnumerateObject())
+        {
+            if (!who.Value.TryGetProperty("lines", out var lines) || lines.ValueKind != JsonValueKind.Object) continue;
+            var d = new Dictionary<string, string[]>();
+            foreach (var ev in lines.EnumerateObject())
+                d[ev.Name] = ev.Value.ValueKind == JsonValueKind.Array ? ev.Value.EnumerateArray().Select(x => x.GetString()).ToArray()
+                           : ev.Value.ValueKind == JsonValueKind.String ? new[] { ev.Value.GetString() } : System.Array.Empty<string>();
+            into[who.Name] = d;
+        }
+    }
+
+    public static bool HasFoe(string id, string ev) { Ensure(); return _foes.TryGetValue(id, out var d) && d.ContainsKey(ev); }
+    public static bool HasKeeper(string id, string ev) { Ensure(); return _keepers.TryGetValue(id, out var d) && d.ContainsKey(ev); }
+    public static int KeeperCount { get { Ensure(); return _keepers.Count; } }
+
+    /// <summary>Which bark set a foe speaks from, or null (beasts, thralls).</summary>
+    public static string FoeVoice(EnemyAI e)
+    {
+        if (e == null || e.Def == null || e.Def.IsThrall || e.Def.Id != "cultist") return null;
+        string tag = e.Tag ?? "";
+        if (tag.Contains("raider")) return "raider";
+        if (tag.Contains("guard")) return "city_guard";
+        if (tag.Contains("pits")) return "pits_fighter";
+        return EnemyWard.Of(e) != null ? "cult_adept" : "cult_soldier";
+    }
+
+    /// <summary>The Keeper key for a boss body (keeper_cinder_warden -> cinder_warden), or null.</summary>
+    public static string KeeperOf(EnemyAI e)
+    {
+        var r = e?.GetNodeOrNull<BossRunner>("BossRunner");
+        if (r == null || !r.Data.Id.StartsWith("keeper_")) return null;
+        return r.Data.Id.Substring("keeper_".Length);
+    }
+
+    /// <summary>A combat event from the foe's side. Routes to the Keeper lines on a Keeper body, else the foe's voice.</summary>
+    public static bool Foe(EnemyAI e, string ev)
+    {
+        if (e == null || !GodotObject.IsInstanceValid(e)) return false;
+        Ensure();
+        if (KeeperOf(e) is string k)
+        {
+            string kev = ev switch { "player_parry" => "parried", "foe_broken" => "broken", "crushing_blow" => "finished", _ => ev };
+            return Keeper(k, kev, e);
+        }
+        var voice = FoeVoice(e);
+        return voice != null && _foes.TryGetValue(voice, out var set) && Say("foe:" + e.GetInstanceId(), set, ev, e, Constants.BarkSpeakerGap, false);
+    }
+
+    public static bool Keeper(string keeper, string ev, Node3D body)
+    {
+        Ensure();
+        return _keepers.TryGetValue(keeper, out var set) && Say("keeper:" + keeper, set, ev, body, Constants.KeeperLineGap, true);
+    }
+
+    /// <summary>The companion's line on an event, if she is with the player.</summary>
+    public static bool Companion(string ev)
+    {
+        Ensure();
+        var c = Remiris.Story.Companion.Instance;
+        if (c == null || !GodotObject.IsInstanceValid(c) || !c.IsInsideTree()) return false;
+        return _companions.TryGetValue(Remiris.Story.Companion.Id, out var set) && Say("comp:" + Remiris.Story.Companion.Id, set, ev, c, Constants.BarkSpeakerGap, false);
+    }
+
+    static bool Say(string speaker, Dictionary<string, string[]> set, string ev, Node3D over, float gap, bool subtitle)
+    {
+        if (!set.TryGetValue(ev, out var lines) || lines.Length == 0) return false;
+        double now = Now;
+        if (now < _busyUntil) return false;   // never two speakers at once
+        if (_lastBySpeaker.TryGetValue(speaker, out var t) && now - t < gap) return false;
+        var pool = lines.Length > 1 && _lastLine.TryGetValue(speaker, out var prev) ? lines.Where(l => l != prev).ToArray() : lines;
+        string line = pool[_rng.RandiRange(0, pool.Length - 1)];
+        _lastBySpeaker[speaker] = now; _lastLine[speaker] = line; _busyUntil = now + Constants.BarkShowSeconds;
+        Played++; LastSpeaker = speaker; LastLine = line; LastEvent = ev;
+        if (over != null && GodotObject.IsInstanceValid(over) && over.IsInsideTree()) Bubble(over, line);
+        if (subtitle && Campaign.Instance is { } c && GodotObject.IsInstanceValid(c) && c.Ui != null) c.Ui.Subtitle(line);
+        return true;
+    }
+
+    static void Bubble(Node3D over, string line)
+    {
+        over.GetNodeOrNull<Label3D>("Bark")?.QueueFree();
+        var l = new Label3D
+        {
+            Name = "Bark", Text = line, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 30, PixelSize = 0.004f, OutlineSize = 8,
+            Position = new Vector3(0f, 2.55f, 0f), Modulate = new Color(1f, 0.96f, 0.88f), NoDepthTest = true,
+        };
+        over.AddChild(l);
+        var tw = l.CreateTween();
+        tw.TweenInterval(Constants.BarkShowSeconds - 0.5f);
+        tw.TweenProperty(l, "modulate:a", 0f, 0.5f);
+        tw.TweenCallback(Callable.From(l.QueueFree));
+    }
+}

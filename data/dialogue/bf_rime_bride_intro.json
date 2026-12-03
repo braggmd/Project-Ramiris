@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Boss intro, The Rime Bride (Hoarfrost Keeper). Plays once before the fight; skipped on retry. Short so the fight starts fast.
+  "id": "bf_rime_bride_intro",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "A woman of ice waits at the end of a bridge, veil down, very still.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "The Rime Bride",
+      "line": "Step when I step. Strike when I strike. That's the vow."
+    }
+  ]
+}

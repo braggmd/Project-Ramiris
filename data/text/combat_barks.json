@@ -1,0 +1,379 @@
+{
+ "schemaVersion": 1,
+ "draft": true,
+ "status": "DRAFT, story thread (Claude) 2026-12-03",
+ "about": "Combat barks and weave art text. Foe and companion lines fire on combat events from the combat code; pick one line at random, at most one bark per 4 s per speaker and never two speakers at once. Companion lines need the companion in the party (comp.<id>.state=party). Weave art and cast lines are the codex and tooltip flavour; the companion line plays the first time the player uses that art with them present.",
+ "source": "Claude/scripts/combat_barks.py; systems/Combat_weapons_and_weave_v1_OPTION.md",
+ "events": {
+  "player_parry": "The player parries this foe's swing (fills 40 percent of its break bar).",
+  "foe_broken": "This foe's bar fills and it reels for 2.2 s.",
+  "crushing_blow": "A finisher or charged heavy lands on a broken foe (x2.5) and ends the break.",
+  "foe_deflect": "PLANNED: the foe deflects the player's swing (enemy parry is not built yet).",
+  "foe_finishes_string": "The foe lands a full string on the player."
+ },
+ "foes": {
+  "cult_soldier": {
+   "label": "Cult soldier (grey ranks)",
+   "lines": {
+    "player_parry": [
+     "Again. Again!",
+     "It turned my blade like nothing.",
+     "Hold the line. Hold it."
+    ],
+    "foe_broken": [
+     "My arm. I can't lift my arm.",
+     "Wait. Wait!",
+     "Brothers, to me!"
+    ],
+    "crushing_blow": [
+     "Wake...",
+     "For the Unknown."
+    ],
+    "foe_deflect": [
+     "Too slow, city.",
+     "We drilled for you."
+    ],
+    "foe_finishes_string": [
+     "Down you go.",
+     "Stay down. It's kinder."
+    ]
+   }
+  },
+  "cult_adept": {
+   "label": "Cult adept",
+   "lines": {
+    "player_parry": [
+     "You've been taught. By whom?",
+     "Interesting."
+    ],
+    "foe_broken": [
+     "No. This isn't the way it goes.",
+     "The light, it's in my eyes!"
+    ],
+    "crushing_blow": [
+     "It was listening. It's still listening."
+    ],
+    "foe_deflect": [
+     "Ours is older. It always was."
+    ],
+    "foe_finishes_string": [
+     "Kneel. Everyone does in the end."
+    ]
+   }
+  },
+  "raider": {
+   "label": "Raider (any crew)",
+   "lines": {
+    "player_parry": [
+     "Watch the blade on that one!",
+     "Ha. Lucky."
+    ],
+    "foe_broken": [
+     "Get it off me! Get it off!",
+     "I'm out. I'm out!"
+    ],
+    "crushing_blow": [
+     "Should've stayed home."
+    ],
+    "foe_deflect": [
+     "Is that it?",
+     "Swing like you mean it."
+    ],
+    "foe_finishes_string": [
+     "Strip the boots. Leave the rest."
+    ]
+   }
+  },
+  "ash_hound": {
+   "label": "Ash Hounds raider",
+   "lines": {
+    "player_parry": [
+     "Bite it! Bite it, then!"
+    ],
+    "foe_broken": [
+     "Somebody whistle for the pack!"
+    ],
+    "crushing_blow": [
+     "The Shepherd'll hear of this."
+    ],
+    "foe_deflect": [
+     "The pack's faster."
+    ],
+    "foe_finishes_string": [
+     "Good dog. Down."
+    ]
+   }
+  },
+  "tallow_man": {
+   "label": "Tallow Men raider",
+   "lines": {
+    "player_parry": [
+     "Mind the wick, mind the wick!"
+    ],
+    "foe_broken": [
+     "Put me out. Somebody put me out!"
+    ],
+    "crushing_blow": [
+     "Snuffed."
+    ],
+    "foe_deflect": [
+     "Burns, doesn't it?"
+    ],
+    "foe_finishes_string": [
+     "Lights out, little lamp."
+    ]
+   }
+  },
+  "city_guard": {
+   "label": "City Guard (while wanted)",
+   "lines": {
+    "player_parry": [
+     "They're good. Call it in!",
+     "Shields up!"
+    ],
+    "foe_broken": [
+     "Man down! Man down!",
+     "Yield. Please, just yield."
+    ],
+    "crushing_blow": [
+     "Tell my sergeant I tried."
+    ],
+    "foe_deflect": [
+     "We train on Tuesdays, friend."
+    ],
+    "foe_finishes_string": [
+     "That's enough. On the ground."
+    ]
+   }
+  },
+  "pits_fighter": {
+   "label": "Pits fighter",
+   "lines": {
+    "player_parry": [
+     "Oh, they'll love that.",
+     "Nice. Do it again and I'll hate you."
+    ],
+    "foe_broken": [
+     "Bell! Somebody ring the bell!"
+    ],
+    "crushing_blow": [
+     "Good fight. Ow."
+    ],
+    "foe_deflect": [
+     "Crowd paid for a show. Give them one."
+    ],
+    "foe_finishes_string": [
+     "And that's the round."
+    ]
+   }
+  }
+ },
+ "sounds_only": {
+  "thrall": "No words ever. Parried: a dry exhale. Broken: knees buckle without a cry. Crushing blow: cloth and a long breath out. They never call for help and never flee.",
+  "beast": "Pack Hunters, Binders and wildlife: snarl on parry, a high yelp on break, silence on the crushing blow."
+ },
+ "companions": {
+  "saiya": {
+   "label": "Saiya",
+   "lines": {
+    "player_parry": [
+     "Nice. Do that again, it was cheap.",
+     "Clean turn."
+    ],
+    "foe_broken": [
+     "It's open. Go!",
+     "That one's done haggling."
+    ],
+    "crushing_blow": [
+     "Sold.",
+     "Well. That settles the account."
+    ],
+    "player_broken": [
+     "Up! You can owe me later.",
+     "Get off the floor. It's filthy."
+    ],
+    "foe_deflect": [
+     "They read you. Change your price."
+    ]
+   }
+  },
+  "rhen": {
+   "label": "Rhen Windmane",
+   "lines": {
+    "player_parry": [
+     "Ha! Again!",
+     "Like turning a horse. Good."
+    ],
+    "foe_broken": [
+     "Down! Ride it down!",
+     "It's reeling. Finish it!"
+    ],
+    "crushing_blow": [
+     "The Clans will sing that one. Badly.",
+     "That's how it's done."
+    ],
+    "player_broken": [
+     "Up. The ground's no place for you.",
+     "On your feet, I've got the flank."
+    ],
+    "foe_deflect": [
+     "They saw it coming. Come in from the side."
+    ]
+   }
+  },
+  "kaelin": {
+   "label": "Kaelin Windreed",
+   "lines": {
+    "player_parry": [
+     "I heard that one ring.",
+     "Good. Keep listening for it."
+    ],
+    "foe_broken": [
+     "It's breaking. I can hear it.",
+     "Now. Before it remembers itself."
+    ],
+    "crushing_blow": [
+     "Quiet now.",
+     "That's one less voice."
+    ],
+    "player_broken": [
+     "Breathe. I'm here. Get up.",
+     "Up. Please."
+    ],
+    "foe_deflect": [
+     "They're listening too. Change the beat."
+    ]
+   }
+  },
+  "lirael": {
+   "label": "Lirael Mossvein",
+   "lines": {
+    "player_parry": [
+     "Neat. Waste nothing.",
+     "Good. You'll last."
+    ],
+    "foe_broken": [
+     "It's done bending. Cut.",
+     "There. Like a dead branch."
+    ],
+    "crushing_blow": [
+     "Back to the soil.",
+     "Clean. I hate the messy ones."
+    ],
+    "player_broken": [
+     "Stay still a moment. ...Now get up.",
+     "You're not allowed to die. I've just mended you."
+    ],
+    "foe_deflect": [
+     "You're forcing it. Stop forcing it."
+    ]
+   }
+  }
+ },
+ "wade_gestures": {
+  "player_parry": "A short nod, eyes still on his own foe.",
+  "foe_broken": "He shifts his feet to cover your open side.",
+  "crushing_blow": "He lowers his sword half an inch. That's praise.",
+  "player_broken": "He steps across you and takes the next blow on his shield arm.",
+  "foe_deflect": "He taps his own blade twice: watch the wrist."
+ },
+ "weave_arts": [
+  {
+   "power": "pyre",
+   "name": "Flame arc",
+   "flavour": "Swing wide and let the fire finish the circle.",
+   "first_use": {
+    "rhen": "Wide and hot. Mind my horse.",
+    "saiya": "Burning everyone at once. Efficient."
+   }
+  },
+  {
+   "power": "hoarfrost",
+   "name": "Shatter slam",
+   "flavour": "Bring the blade down, and the cold runs out from it like a cracked pond.",
+   "first_use": {
+    "lirael": "Cold makes them brittle. Good.",
+    "kaelin": "The ground rang with that one."
+   }
+  },
+  {
+   "power": "volt",
+   "name": "Lightning lunge",
+   "flavour": "The step and the strike arrive together. The thunder comes after.",
+   "first_use": {
+    "rhen": "Faster than a Windborne charge. Don't tell the Khaness.",
+    "saiya": "I had that power once. You use it better."
+   }
+  },
+  {
+   "power": "aqua",
+   "name": "Undertow",
+   "flavour": "The blow pulls the water out of them and gives a little of it back to you.",
+   "first_use": {
+    "lirael": "You took and gave in one cut. That's healing.",
+    "saiya": "Aqua always did hate waste."
+   }
+  },
+  {
+   "power": "thrum",
+   "name": "Ringing blow",
+   "flavour": "Strike like a bell-ringer. They feel it in the bone before the skin.",
+   "first_use": {
+    "kaelin": "I can still hear it in my teeth.",
+    "rhen": "Like hitting an anvil with a mountain."
+   }
+  },
+  {
+   "power": "draw",
+   "name": "Reeling hook",
+   "flavour": "The edge reaches further than your arm, and brings back whatever it catches.",
+   "first_use": {
+    "saiya": "Come here, you. Oh, they did.",
+    "lirael": "Pulled up by the roots."
+   }
+  },
+  {
+   "power": "dawnlight",
+   "name": "Dawn cut",
+   "flavour": "A cut of slow sunlight. Whatever was hiding in its arc stops hiding.",
+   "first_use": {
+    "kaelin": "It looked like morning in there.",
+    "rhen": "Now I can see them. Now they're mine."
+   }
+  }
+ ],
+ "crouched_casts": [
+  {
+   "power": "volt",
+   "name": "Load",
+   "flavour": "Crouch and lay the charge on quietly. Something else gets to set it off.",
+   "first_use": {
+    "saiya": "Loaded and not a spark showing. Sneaky."
+   }
+  },
+  {
+   "power": "dawnlight",
+   "name": "Shroud",
+   "flavour": "Even the dawn throws a shadow. Pour a little of it where you need it, and whoever stands inside is gone for a while.",
+   "first_use": {
+    "rhen": "Where did I go? ...Oh, that's good."
+   }
+  },
+  {
+   "power": "thrum",
+   "name": "Weld prop",
+   "flavour": "Tell the loose thing to stay. It stays. So does anyone too slow to step away.",
+   "first_use": {
+    "lirael": "Pinned like a moth. Kinder than it sounds."
+   }
+  },
+  {
+   "power": "dawnlight",
+   "name": "Careless flare",
+   "flavour": "Mend too hard and the light gets into your own eyes. A gentler mend costs less.",
+   "first_use": {
+    "kaelin": "You're squinting. You overdid it."
+   }
+  }
+ ]
+}

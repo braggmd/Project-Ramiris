@@ -53,6 +53,7 @@ public partial class EnemyAI
         if (FindAI(target) is not { } e || !e.PostureBroken) return 1f;
         if (!finisher) return LiveTuning.Get("combat.posture_broken_mult", Constants.PostureBrokenDamageMult);
         e.Crushes++; e.BrokenT = 0.01f;   // the crushing blow spends the break
+        if (!Remiris.Story.CombatBarks.Foe(e, "crushing_blow")) Remiris.Story.CombatBarks.Companion("crushing_blow");
         Remiris.Audio.AudioHooks.Play("hit_heavy", e.GlobalPosition);
         return LiveTuning.Get("combat.posture_crush_mult", Constants.PostureCrushMult);
     }
@@ -88,6 +89,7 @@ public partial class EnemyAI
         if (Kind == ThrallKind.Warden) GuardBrokenT = Mathf.Max(GuardBrokenT, t);
         React("posture broken", t);
         Remiris.Audio.AudioHooks.Play("parry", GlobalPosition);
+        if (!Remiris.Story.CombatBarks.Foe(this, "foe_broken")) Remiris.Story.CombatBarks.Companion("foe_broken");   // v9 combat voice
     }
 
     void PostureTick(float d)

@@ -812,6 +812,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
             float dmg = Def.AttackDamage * (CurMove?.DmgMult ?? 1f);
             var knock = to.Normalized() * Def.AttackKnockback * (CurMove?.KnockMult ?? 1f) + Vector3.Up * 1.5f;
             Target.TakeHit(dmg, knock, this);
+            if (CurMove is { Chain: > 0 } && _chainLeft == 0) Remiris.Story.CombatBarks.Foe(this, "foe_finishes_string");   // v9 combat voice: the last cut of a chain landed
         }
     }
 

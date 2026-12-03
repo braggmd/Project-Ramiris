@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Boss intro, King's Shadow (Dawnlight Keeper). Plays once before the fight; skipped on retry. Short so the fight starts fast.
+  "id": "bf_kings_shadow_intro",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "The tomb's light swings slowly round the room like the hand of a clock.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Narration",
+      "line": "Where it does not reach, a shape stands up in your own stance.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "King's Shadow",
+      "line": "You walked a long way to fight yourself. Let's see which of us learned more."
+    }
+  ]
+}

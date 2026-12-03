@@ -32,6 +32,20 @@ public partial class BossMoves
         if (_t > Constants.BossRushLockSeconds) _rushAim = _p.GlobalPosition;
     }
 
+    bool _quarterSaid, _downSaid;
+    int _stageSaid;
+    /// <summary>Keeper lines: phase_2 / phase_3 when the ward turns, last_quarter under a quarter of its health, player_down.</summary>
+    void VoiceTick()
+    {
+        var key = CombatBarks.KeeperOf(Body);
+        if (key == null) return;
+        if (Stage > _stageSaid && Stage <= 2) { _stageSaid = Stage; CombatBarks.Keeper(key, Stage == 1 ? "phase_2" : "phase_3", Body); }
+        if (!_quarterSaid && Body.Health.Current < Body.Health.MaxHealth * 0.25f) _quarterSaid = CombatBarks.Keeper(key, "last_quarter", Body) || _quarterSaid;
+        bool down = _p != null && IsInstanceValid(_p) && (_p.Health.IsDead || _p.Health.Current <= 0f);
+        if (down && !_downSaid) _downSaid = CombatBarks.Keeper(key, "player_down", Body);
+        else if (!down) _downSaid = false;
+    }
+
     void ArenaSetup()
     {
         if (Data.WalksFire) Body.AddToGroup("fire_walker");   // burning ground does not set it alight (a Pyre cast still does)

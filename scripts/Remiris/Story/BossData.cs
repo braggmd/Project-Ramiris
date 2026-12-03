@@ -297,6 +297,7 @@ public partial class BossMoves : Node
         }
         foreach (var k in _cool.Keys.ToList()) _cool[k] = Mathf.Max(0f, _cool[k] - d);
         if (_p == null || !IsInstanceValid(_p)) return;
+        VoiceTick();   // v9 combat voice: Keeper lines (BossMovesFight.cs)
         if (PostureHold()) return;   // v9 combat round 2: a posture break stops the move (BossMovesFight.cs)
         float dist = Body.GlobalPosition.DistanceTo(_p.GlobalPosition);
         switch (Now)

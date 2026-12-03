@@ -52,6 +52,7 @@ public partial class CoreLoopTest
         if (TagOn("foemoves")) await FoeMoveTests();   // v9 combat round 2
         if (TagOn("cinder")) await CinderTests();   // v9 combat round 2: the Cinder Warden
         if (TagOn("yard")) await YardTests();   // v9 combat onboarding: Holm's yard and prompt cards
+        if (TagOn("barks")) await BarkTests();   // v9 combat voice
         if (TagOn("foecast")) await FoeCastTests();
         if (TagOn("m1")) await M1Tests();
         if (TagOn("chem")) await WorldChemistryTests();
