@@ -1,0 +1,38 @@
+using System.Threading.Tasks;
+using Godot;
+using Remiris.Levels;
+using Remiris.Shared;
+
+namespace Remiris.Tests;
+
+/// <summary>A death in a Pyre room that is not a campaign Fight lands at that room's entry. Tag: levels.</summary>
+public partial class CoreLoopTest
+{
+    async Task RoomReturnTests()
+    {
+        DebugSettings.GodMode = false;
+        P.DeathOverride = null;
+        if (P.ChildMode) P.DebugUi.SetChildMode(false);
+        P.Health.Heal(P.Health.MaxHealth);
+        var born = new Vector3(0f, 0.05f, 8f);
+        var py = Blockout.Build(this, "pyre", new Vector3(0f, 60f, 3000f), P, spawnFoes: false);
+        await Frames(3);
+        bool all = true;
+        var why = "";
+        foreach (var id in new[] { "pyre_r2", "pyre_r3", "pyre_r4", "pyre_r5", "pyre_r6" })
+        {
+            var entry = py.Entry(id);
+            P.TeleportTo(entry, 0f);
+            await Frames(5);
+            P.Health.Damage(1e9f);
+            await Frames(140);
+            float fromEntry = P.GlobalPosition.DistanceTo(entry);
+            float fromBorn = P.GlobalPosition.DistanceTo(born);
+            bool ok = fromEntry < 2f && fromBorn > 2f && !P.Health.IsDead;
+            all &= ok;
+            why += $"{id} entry={fromEntry:0.00} born={fromBorn:0.00} ";
+        }
+        py.QueueFree();
+        Check(all, "a death in pyre_r2 through pyre_r6 lands within 2 m of that room's entry", why, "levels");
+    }
+}

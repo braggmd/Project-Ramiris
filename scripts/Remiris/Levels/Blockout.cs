@@ -703,6 +703,10 @@ public partial class Blockout : Node3D
         if (room != "" && room != CurrentRoom)
         {
             CurrentRoom = room;
+            // The checkpoint is the room just entered (World Frame III item 29). A death outside a campaign Fight
+            // uses this point. Pits still call Respawn(), which lands on the same entry.
+            if (Player != null && IsInstanceValid(Player))
+                Player.SetReturnPoint(Entry(room), GlobalRotation.Y + Mathf.Pi);
             if (Entered.Add(room))
             {
                 // reaching the Keeper's room finishes the walk (labyrinth.<power>.walk, the quest's first step)
