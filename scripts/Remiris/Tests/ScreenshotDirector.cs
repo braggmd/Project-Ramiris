@@ -62,6 +62,7 @@ public partial class ScreenshotDirector : Node
         if (System.Array.IndexOf(args, "--combat-clip") >= 0) { await CombatClip(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--foe-clip") >= 0) { await FoeClip(); GetTree().Quit(); return; }
         if (System.Array.Exists(args, a => a.StartsWith("--keeper-clip"))) { await KeeperClip(); GetTree().Quit(); return; }
+        if (System.Array.Exists(args, a => a.StartsWith("--boss-clip"))) { await BossClip(); GetTree().Quit(); return; }   // playtest r2 R5
         if (System.Array.IndexOf(args, "--human") >= 0) { await HumanShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--art-swap") >= 0) { await ArtSwapShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--art-city") >= 0) { await ArtCityShots(); GetTree().Quit(); return; }

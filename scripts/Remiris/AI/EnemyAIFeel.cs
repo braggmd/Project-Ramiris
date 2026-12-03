@@ -13,6 +13,8 @@ public partial class EnemyAI
     MeshInstance3D _feelRing, _feelRim;
     StandardMaterial3D _feelRingMat, _feelRimMat;
     Label3D _feelBang;
+    MeshInstance3D _feelEdge;
+    public float TellEdgeScaleNow => _feelEdge?.Scale.X ?? 0f;
     OmniLight3D _hurtFlash;
     float _hurtT;
     bool _feelWired, _tellPlayed;
@@ -27,20 +29,23 @@ public partial class EnemyAI
     void FeelTick(float d)
     {
         if (!_feelWired) WireFeel();
-        bool tell = State == AiState.Windup;   // v9 playtest 12/03: the Hulk shows its tell too (its hit is the worst one to miss)
+        bool bossTell = BossTellLeft > 0f && BossTellTotal > 0f;   // playtest r2: a boss's fight move shows on the body's ring too
+        bool tell = State == AiState.Windup || bossTell;   // v9 playtest 12/03: the Hulk shows its tell too (its hit is the worst one to miss)
         if (_feelRing != null)
         {
             _feelRing.Visible = tell;
             _feelRim.Visible = tell;
+            _feelEdge.Visible = tell;
             _feelBang.Visible = tell;
             if (tell)
             {
-                float wind = WindupTimeNow;
-                float k = Mathf.Clamp(StateTime / Mathf.Max(0.05f, wind), 0f, 1f);   // fills toward the hit
-                bool peril = CurrentPeril != Peril.None;   // v9: art thread's tell kit (vault Claude/art/Enemy_tells_kit_v1_OPTION.md):
+                float wind = bossTell ? BossTellTotal : WindupTimeNow;
+                float into = bossTell ? BossTellTotal - BossTellLeft : StateTime;
+                float k = Mathf.Clamp(into / Mathf.Max(0.05f, wind), 0f, 1f);   // fills toward the hit
+                bool peril = CurrentPeril != Peril.None || bossTell && BossUnblockable;   // v9: art thread's tell kit (vault Claude/art/Enemy_tells_kit_v1_OPTION.md):
                 // a perilous move: crimson #b0182c ring and a white diamond over the head; ordinary: a pale amber ring (was orange) and "!", which
                 // turns to the cream glint #ffe8b0 for the last 6 frames before the hit
-                bool glint = !peril && (wind - StateTime) <= 0.1f;
+                bool glint = !peril && (wind - into) <= 0.1f;
                 float grow = (ReachNow + Def.Radius + 0.3f) / Mathf.Max(0.1f, Def.AttackReach + Def.Radius + 0.3f);
                 // v9 round 5 (tell accessibility v3): ordinary is pale amber #f5d76e with a thin white rim, perilous a thick
                 // crimson double ring and the diamond; colours come from the player's colour set (CombatAssists), shape first
@@ -50,7 +55,9 @@ public partial class EnemyAI
                 _feelRing.Scale = new Vector3(sz, 1f, sz);
                 float rim = sz * (peril ? Constants.TellRimPerilous : Constants.TellRimOrdinary);
                 _feelRim.Scale = new Vector3(rim, 1f, rim);
-                _feelRimMat.AlbedoColor = new Color(1f, 1f, 1f, peril ? 0.9f : 0.6f);
+                _feelRimMat.AlbedoColor = new Color(1f, 1f, 1f, peril ? 0.9f : Constants.TellRimOrdinaryAlpha);
+                float edge = rim * Constants.TellEdgeScale;   // playtest r2 R2: a dark band outside the white rim, so the ring holds on yellow floors
+                _feelEdge.Scale = new Vector3(edge, 1f, edge);
                 _feelBang.Text = peril ? "\u25C6" : "!";
                 _feelBang.Modulate = peril ? Colors.White : glint ? new Color(1f, 0.91f, 0.69f) : col;
                 _feelBang.Scale = Vector3.One * Remiris.Core.CombatAssists.TellScale;
@@ -93,6 +100,10 @@ public partial class EnemyAI
         _feelRim = new MeshInstance3D { Name = "FeelTellRim", Visible = false, MaterialOverride = _feelRimMat, Position = new Vector3(0, 0.065f, 0),
             Mesh = new CylinderMesh { TopRadius = r, BottomRadius = r, Height = 0.02f, RadialSegments = 32 }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
         AddChild(_feelRim);
+        _feelEdge = new MeshInstance3D { Name = "FeelTellEdge", Visible = false, Position = new Vector3(0, 0.06f, 0), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.06f, 0.05f, 0.08f, Constants.TellEdgeAlpha), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, CullMode = BaseMaterial3D.CullModeEnum.Disabled, RenderPriority = -2 },
+            Mesh = new CylinderMesh { TopRadius = r, BottomRadius = r, Height = 0.02f, RadialSegments = 32 } };
+        AddChild(_feelEdge);
         _feelBang = new Label3D
         {
             Name = "FeelBang",

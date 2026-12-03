@@ -106,6 +106,10 @@ public partial class EnemyAI
     public Peril CurrentPeril => BossPeril != Peril.None ? BossPeril : State is AiState.Windup or AiState.Strike && CurMove != null ? CurMove.Peril : Peril.None;
     /// <summary>Set by a boss's fight moves (Story/BossMovesFight.cs) while a perilous move winds up and lands.</summary>
     public Peril BossPeril;
+    /// <summary>Set by a boss's fight moves while an unblockable move winds up and lands: the tell shows as perilous.</summary>
+    public bool BossUnblockable;
+    /// <summary>Set by a boss's fight moves through a windup: seconds left and the whole windup, so the body's ring shows it.</summary>
+    public float BossTellLeft, BossTellTotal;
     public int PerilousStarted { get; private set; }
     public int ChainsStarted { get; private set; }
     public int Punishes { get; private set; }

@@ -1175,7 +1175,10 @@ public static class Constants
     public const float AssistPerilSlow = 0.5f;        // PROTOTYPE: time scale when a perilous windup starts
     public const float AssistPerilSlowSeconds = 0.3f; // PROTOTYPE: real seconds of that slow
     public const float AssistDropOnStagger = 0.5f;    // PROTOTYPE [GUESS]: a stagger this long counts as a knockdown for toggles
-    public const float TellRimOrdinary = 1.06f;       // PROTOTYPE: rim disc scale (thin)
+    public const float TellRimOrdinary = 1.10f;       // PROTOTYPE: rim disc scale (thin; was 1.06, too faint over yellow floors in playtest r2)
+    public const float TellRimOrdinaryAlpha = 0.95f;  // PROTOTYPE: the ordinary white rim (was 0.6)
+    public const float TellEdgeScale = 1.06f;         // PROTOTYPE: the dark band outside the rim
+    public const float TellEdgeAlpha = 0.75f;         // PROTOTYPE
     public const float TellRimPerilous = 1.14f;       // PROTOTYPE: rim disc scale (thick)
     public const int AchDeflectsInFight = 10;         // achievement.deflect_ten: deflects in one fight without being hit (story text)
     // v9 combat round 6: wildlife tempers and the great beasts (AI/EnemyAIWild.cs, data/bosses/hunt_thunderhoof.json)

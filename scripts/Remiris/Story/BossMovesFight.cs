@@ -31,6 +31,8 @@ public partial class BossMoves
     {
         if (Current == null || _p == null) return;
         Body.BossPeril = Data.PerilOf(Current.Id);
+        Body.BossUnblockable = Current.Unblockable;   // playtest r2 R1: an unblockable move with no peril kind still shows the perilous tell
+        Body.BossTellLeft = _t; Body.BossTellTotal = Current.Windup * Remiris.Core.CombatAssists.LeadMult;
         if (Current.Kind is not ("rush" or "gap_close" or "lance" or "copy_cast" or "copy" or "crown" or "pattern" or "spray" or "stampede" or "bolt")) return;
         if (_t > Constants.BossRushLockSeconds) _rushAim = _p.GlobalPosition;
     }
@@ -41,6 +43,7 @@ public partial class BossMoves
     void VoiceTick()
     {
         if (Now is Step.Idle or Step.Recover && Body.BossPeril != Remiris.AI.Peril.None) Body.BossPeril = Remiris.AI.Peril.None;
+        if (Now is not Step.Windup) { Body.BossUnblockable = false; Body.BossTellLeft = 0f; }
         ArenaTick();
         KeeperTick((float)GetPhysicsProcessDeltaTime());
         DuelTick((float)GetPhysicsProcessDeltaTime());

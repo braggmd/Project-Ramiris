@@ -2,6 +2,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using Remiris.AI;
+using Remiris.Core;
 using Remiris.World;
 
 namespace Remiris.Tests;
@@ -45,6 +46,32 @@ public partial class CoreLoopTest
         await Frames(3);
         Check(h.TellsShown > t0, "labels The Hulk shows a tell when it winds up", $"tells={h.TellsShown - t0}", "labels");
         h.QueueFree();
+        await Frames(2);
+
+        // playtest r2: an unblockable boss move with no peril kind (the Cinder rush) shows the perilous tell; the ordinary
+        // tell has a dark band outside its white rim so it holds over yellow floors
+        var cd = Remiris.Story.BossData.Load("keeper_cinder_warden", new System.Collections.Generic.List<string>());
+        var wb = EnemyAI.Spawn(_main, cd.Body, home + new Vector3(0f, 0f, -5f), 0f);
+        await Frames(3);
+        wb.Freeze_(true);
+        P.CombatOverride = () => true;
+        var wm = Remiris.Story.BossRunner.Attach(wb, cd, P, _ => true).Moves;
+        wm.Calm(999f);
+        await Frames(2);
+        wm.DebugStart("cinder_rush");
+        await Frames(6);
+        bool perilTell = wm.Current?.Unblockable == true && wb.PerilTellShown && wb.TellColourNow == CombatAssists.Perilous;
+        for (int i = 0; i < 300 && wm.Now != Remiris.Story.BossMoves.Step.Idle; i++) await Frame();
+        var o = EnemyAI.Spawn(_main, "cultist", home + new Vector3(3f, 0f, -5f), 0f);
+        await Frames(3);
+        o.Freeze_(true);
+        o.Target = P; o.ForceMoveId = "slash"; o.Enter(AiState.Windup);
+        await Frames(3);
+        bool band = o.TellEdgeScaleNow > o.TellRimScale && o.TellRimScale > o.TellRingScale && !o.PerilTellShown;
+        Check(perilTell && band, "labels An unblockable boss move shows the perilous tell, and the ordinary tell has a dark band outside its white rim",
+            $"unblockable={wm.Current?.Unblockable} peril={wb.PerilTellShown} band={band} ({o.TellRingScale:0.00}/{o.TellRimScale:0.00}/{o.TellEdgeScaleNow:0.00})", "labels");
+        P.CombatOverride = null;
+        wb.QueueFree(); o.QueueFree();
         await Frames(2);
     }
 }
