@@ -516,7 +516,8 @@ public partial class BossMoves
 
     void DuelExit()
     {
-        if (_edgeHooked && _p != null && IsInstanceValid(_p) && _p.Combat != null) _p.Combat.OnHitDetail -= OnEdgeHit;
+        foreach (var (c, h) in _edgeHooks) if (c != null && IsInstanceValid(c)) c.OnHitDetail -= h;
+        _edgeHooks.Clear();
         if (_duelHooked && _p != null && IsInstanceValid(_p) && _p.Combat != null) _p.Combat.OnHitDetail -= OnDuelHit;
     }
 
@@ -698,22 +699,35 @@ public partial class BossMoves
         }
         PuppetTick();
         WardenAchTick();
-        if (!_edgeHooked && (Data.EdgePower != null || Data.WeaveCrush) && _p?.Combat != null)
+        HookEdge();
+    }
+
+    /// <summary>Every seat's weave arts count (co-op: either player's edge power bites, either can crush the land body).</summary>
+    readonly List<(Remiris.Combat.StanceCombat c, System.Action<Node, float, Vector3, Vector3> h)> _edgeHooks = new();
+    void HookEdge()
+    {
+        if (Data.EdgePower == null && !Data.WeaveCrush) return;
+        if (_edgeHooked && !Remiris.Coop.CoopWorld.TwoIn(GetTree())) return;
+        foreach (var s in Remiris.Coop.CoopWorld.Seats(GetTree(), _p))
         {
-            _edgeHooked = true;
-            _p.Combat.OnHitDetail += OnEdgeHit;
+            var sc = s?.Combat;
+            if (sc == null || _edgeHooks.Any(x => x.c == sc)) continue;
+            System.Action<Node, float, Vector3, Vector3> h = (t, dmg, pt, dir) => OnEdgeHit(sc, t, dmg);
+            sc.OnHitDetail += h;
+            _edgeHooks.Add((sc, h));
         }
+        _edgeHooked = _edgeHooks.Count > 0;
     }
 
     /// <summary>Their Stand bends to one power (the labyrinth edge): a weave art of it lands as a big posture blow; for the
     /// Mender, the first one washes his regrowth away for the rest of the fight.</summary>
-    void OnEdgeHit(Node target, float dmg, Vector3 point, Vector3 dir)
+    void OnEdgeHit(Remiris.Combat.StanceCombat by, Node target, float dmg)
     {
-        if (!IsInstanceValid(this) || Body == null || !IsInstanceValid(Body) || _p.Combat.CurrentWeave == null) return;
+        if (!IsInstanceValid(this) || Body == null || !IsInstanceValid(Body) || by.CurrentWeave == null) return;
         bool mine = false; for (var n = target; n != null; n = n.GetParent()) if (n == Body) { mine = true; break; }
         if (!mine) return;
         if (Data.WeaveCrush && Body.PostureBroken) WeaveCrushHit(dmg);
-        else if (_p.Combat.CurrentWeave == Data.EdgePower) EdgeHit();
+        else if (by.CurrentWeave == Data.EdgePower) EdgeHit();
     }
 
     // ------------------------------------------------------------------ achievement.warden_clean (v9 combat round 5)
