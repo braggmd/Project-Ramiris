@@ -1,0 +1,112 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Godot;
+using Remiris.Vfx;
+using Remiris.World;
+
+namespace Remiris.Tests;
+
+/// <summary>v9 VFX (OPTION, 12/03): the art thread's build spec in the game: the data and shaders load, the light and
+/// pool caps hold, the particle total stays under the preset, and the element world drives the effects.</summary>
+public partial class CoreLoopTest
+{
+    async Task VfxTests()
+    {
+        var errs = new List<string>();
+        VfxSpec.Load(errs);
+        bool shaders = new[] { "add", "mix", "shadow" }.All(s => ResourceLoader.Exists($"res://vfx/vfx_band_{s}.gdshader") && GD.Load<Shader>($"res://vfx/vfx_band_{s}.gdshader") != null);
+        bool masks = new[] { "tongue", "puff", "streak", "shard", "ring" }.All(m => VfxMasks.Get(m) is { } t && t.GetWidth() == VfxMasks.Size);
+        Check(errs.Count == 0 && VfxSpec.Rows.Count == 84 && shaders && masks && VfxSpec.FireLights == 6 && VfxSpec.OtherLights == 2 && Mathf.IsEqualApprox(VfxSpec.GpuMs, 1.5f),
+            "vfx the art thread's spec loads: 84 effects on three toon-band shaders and 14 masks, 6 fire lights, 2 shared lights, a 1.5 ms budget",
+            $"rows={VfxSpec.Rows.Count} errors={string.Join("; ", errs)} shaders={shaders} masks={masks} caps={VfxSpec.FireLights}/{VfxSpec.OtherLights}/{VfxSpec.GpuMs}", "vfx");
+
+        var fx = VfxDirector.Instance;
+        if (fx == null) { Check(false, "vfx the director runs under the Elements autoload", "no VfxDirector", "vfx"); return; }
+        fx.Clear();
+        var view = new Vector3(5000f, 0f, 5000f);
+        fx.ViewAt = view;
+        try
+        {
+            // lights: ten fires ask, the nearest six get one; three other effects ask, the top two by priority get one
+            var fire = VfxSpec.Get("fx_fire_s");
+            for (int i = 1; i <= 10; i++) fx.FireLight("t" + i, view + new Vector3(i * 3f, 0, 0), fire, 1f);
+            var strobe = VfxSpec.Get("fx_live_water");
+            fx.EffectLight("low", view + Vector3.Right, strobe, 1, 1f);
+            fx.EffectLight("flash", view + Vector3.Right * 20f, strobe, 2, 1f);
+            fx.EffectLight("hands", view + Vector3.Right * 30f, strobe, 3, 1f);
+            fx.Tick(0.016f);
+            float far = fx.FireLightSpots.Max(p => (p - view).Length());
+            var lights = fx.FindChildren("*", "OmniLight3D", false, false).OfType<OmniLight3D>().ToList();
+            bool noShadows = lights.All(l => !l.ShadowEnabled);
+            bool priority = fx.OtherLightsOn == 2 && lights.Where(l => l.Visible && l.Name.ToString().StartsWith("EffectLight")).All(l => (l.GlobalPosition - view).Length() > 10f);
+            Check(fx.FireLightsOn == 6 && far < 19.5f && priority && noShadows,
+                "vfx ten fires in view: the nearest six get a light, the rest glow only; three other effect lights share two by priority (hands, then flash); no effect light casts shadows",
+                $"fire lights={fx.FireLightsOn} farthest lit={far:0.0} other={fx.OtherLightsOn} priority={priority} shadows off={noShadows}", "vfx");
+            fx.Clear();
+
+            // pools: twenty medium fires get six emitters (the nearest); ten ice shatters reuse four
+            var spots = Enumerable.Range(1, 20).Select(i => view + new Vector3(0, 0, i * 4f)).ToList();
+            int held = fx.Hold("fx_fire_m", spots);
+            fx.Tick(0.016f);
+            for (int i = 0; i < 10; i++) fx.Play("fx_ice_shatter", view + Vector3.Up * i);
+            int shatterPool = fx.PoolSize("fx_ice_shatter");
+            Check(held == 6 && fx.Active("fx_fire_m") == 6 && shatterPool == 4,
+                "vfx each effect keeps its spec's pool: twenty fires get six running emitters (the nearest), ten ice shatters recycle four",
+                $"fires held={held} running={fx.Active("fx_fire_m")} shatter pool={shatterPool}", "vfx");
+            fx.Clear();
+
+            // particles: on the Deck preset everything runs at half and the live total stays under 1500
+            bool wasDeck = VfxDirector.Deck;
+            VfxDirector.Deck = true;
+            foreach (var id in new[] { "fx_fire_m", "fx_fire_s", "fx_smoke_fire", "fx_embers", "fx_steam", "fx_live_water", "fx_fire_l" })
+                fx.Hold(id, Enumerable.Range(0, 20).Select(i => view + new Vector3(i * 2f, 0, 0)).ToList());
+            fx.Tick(0.016f);
+            int live = fx.LiveParticles;
+            bool half = Mathf.IsEqualApprox(VfxDirector.AmountRatio, 0.5f);
+            VfxDirector.Deck = wasDeck;
+            Check(half && live <= 1500 && live > 0,
+                "vfx on a Steam Deck every effect runs at half its amount and the live particle total stays under 1500 (the farthest running effects stop first)",
+                $"ratio={VfxDirector.AmountRatio} live={live} cap=1500", "vfx");
+            fx.Clear();
+        }
+        finally { fx.ClearViewOverride(); }
+
+        // the element world drives it: a brush fire, a burning hut (fx_fire_l, no light of its own), a crystal blast
+        ElementWorld.Reset();
+        var root = new Node3D { Name = "VfxTestRoot" };
+        AddChild(root);
+        root.GlobalPosition = new Vector3(6000f, 0f, 6000f);
+        var at = root.GlobalPosition;
+        fx.ViewAt = at;
+        try
+        {
+            ElementWorld.Paint(at + new Vector3(0, 0.02f, 0), new Vector2(6, 6), Surface.Brush, outdoors: false);
+            ElementWorld.ApplyStimulusAt(at + Vector3.Up * 0.05f, Stimulus.Heat, 1.5f, 0.6f);
+            var hut = new CsgBox3D { Size = new Vector3(3, 3, 3), UseCollision = true };
+            root.AddChild(hut);
+            hut.Position = new Vector3(10, 1.5f, 0);
+            var b = new Breakable { Name = "Breakable", Mat = StructMat.Timber, Owned = false, MaxHp = 5000f };
+            hut.AddChild(b);
+            await Frames(2);
+            b.Ignite(null);
+            int played0 = fx.Played;
+            ElementWorld.Emit(new ElementEvent(ElementEventKind.Detonate, at + new Vector3(-6, 0.5f, 0)));
+            await Frames(12);
+            fx.Tick(0.016f);
+            bool ground = fx.Active("fx_fire_s") + fx.Active("fx_fire_m") >= 1;
+            bool building = fx.Active("fx_fire_l") >= 1 && !hut.FindChildren("*", "OmniLight3D", true, false).Any();
+            bool blast = fx.Played >= played0 + 1;
+            Check(ground && building && blast && fx.FireLightsOn >= 2,
+                "vfx the world drives the effects: a brush fire runs a ground fire, a burning hut runs a building fire with its light from the shared six (none of its own), and a crystal blast plays its burst",
+                $"ground={ground} building={building} blast={blast} fire lights={fx.FireLightsOn}", "vfx");
+        }
+        finally
+        {
+            fx.ClearViewOverride();
+            root.QueueFree();
+            ElementWorld.Reset();
+            await Frames(2);
+        }
+    }
+}

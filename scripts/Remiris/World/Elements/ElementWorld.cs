@@ -77,6 +77,7 @@ public static class ElementWorld
         Recent.Clear();
         _hostT = 0f;
         ElementView.Instance?.Clear();
+        Remiris.Vfx.VfxDirector.Instance?.Clear();
     }
 
     /// <summary>Paint ground. Level code and <see cref="ElementSurface"/> call this.</summary>

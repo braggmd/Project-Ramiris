@@ -1,0 +1,2057 @@
+{
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "source": "Claude/art/VFX_build_spec_v1_OPTION.md",
+ "shaders": [
+  "vfx_band.gdshaderinc",
+  "vfx_band_add.gdshader",
+  "vfx_band_mix.gdshader",
+  "vfx_band_shadow.gdshader"
+ ],
+ "caps": {
+  "lights": {
+   "fire": 6,
+   "other_effect": 2,
+   "note": "Per view. Fire lights follow the elements thread cap of 6; the nearest 6 fires get an OmniLight3D, the rest are glow only. Volt, Dawnlight, flashes and hand lights share 2 more, by priority: player hands, then nearest flash. No effect light casts shadows except in a boss arena (budget 3 shadowed lights)."
+  },
+  "particles_live_per_view": {
+   "pc": 3000,
+   "split_pc": 1800,
+   "deck": 1500,
+   "note": "Set GPUParticles3D.amount_ratio from the preset: 1.0 / 0.6 / 0.5 (Performance budget). Boss arenas double the per-effect inst caps, not the total."
+  },
+  "gpu_ms": 1.5,
+  "overdraw_rule": "No more than 4 layers of mix particles over one pixel at 1080p; big smoke uses fewer, larger quads."
+ },
+ "rules": [
+  "Every effect uses one of three shaders in tools/godot_vfx: vfx_band_add (light), vfx_band_mix (matter), vfx_band_shadow (Shadow and Draw). Copy them to res://vfx/.",
+  "The toon band: three flat bands (core, mid, edge) cut from a soft mask texture at 0.66 and 0.33, soft_edge 0.03, no outlines. Over life the bands slide toward the core (life_shrink 0.5), so a puff reads as rings closing in, not a blur.",
+  "Colours come only from the ramp listed per effect (core, mid, edge). Additive effects set glow_boost 1.6 so the Environment glow picks them up; matter effects stay at 1.0.",
+  "Mask textures (shape): tongue, puff, dot, star, star4, streak, shard, flake, drop, ring, ring_dash, wisp, circle, diamond. 128 px, red channel only, one atlas.",
+  "Use GPUParticles3D with a ParticleProcessMaterial: alpha curve 0 to 1 in the first 10%, 1 to 0 over the last 40% (it drives the bands); scale curve listed under motion.",
+  "Pool every effect by its inst cap. When the cap is full, the oldest instance is recycled, never a new one made (no GC spikes).",
+  "No gore anywhere: no blood colour in any ramp. People hit throw cloth and dust; thralls throw sludge."
+ ],
+ "groups": [
+  {
+   "id": "world",
+   "title": "Element effects in the world",
+   "intro": "Fire, ice, charge, water and the rest on buildings, ground and props (Open World Element Pieces).",
+   "rows": [
+    {
+     "id": "fx_fire_s",
+     "name": "Fire, small (a crate, a torch, grass tuft)",
+     "shader": "add",
+     "ramp": [
+      "#ffd27a",
+      "#FF7A2E",
+      "#E0442A"
+     ],
+     "life": 0.7,
+     "amount": 24,
+     "inst": 12,
+     "size": [
+      0.15,
+      0.35
+     ],
+     "shape": "tongue",
+     "emit": "sphere r0.2",
+     "motion": "up 1.2 m/s, gravity -0.5, turbulence 0.4",
+     "light": {
+      "color": "#ff9a40",
+      "energy": 1.2,
+      "range": 4,
+      "flicker": "fire"
+     },
+     "note": "Lights only for the nearest 6 fires in view (elements cap)"
+    },
+    {
+     "id": "fx_fire_m",
+     "name": "Fire, medium (a cart, an awning, a tent)",
+     "shader": "add",
+     "ramp": [
+      "#ffd27a",
+      "#FF7A2E",
+      "#E0442A"
+     ],
+     "life": 0.9,
+     "amount": 60,
+     "inst": 6,
+     "size": [
+      0.3,
+      0.7
+     ],
+     "shape": "tongue",
+     "emit": "box 1.5x0.5x1.5",
+     "motion": "up 1.6 m/s, turbulence 0.6",
+     "light": {
+      "color": "#ff9a40",
+      "energy": 2.0,
+      "range": 7,
+      "flicker": "fire"
+     },
+     "note": ""
+    },
+    {
+     "id": "fx_fire_l",
+     "name": "Fire, building (a hut, a stockade, a crane)",
+     "shader": "add",
+     "ramp": [
+      "#ffd27a",
+      "#FF7A2E",
+      "#E0442A"
+     ],
+     "life": 1.2,
+     "amount": 140,
+     "inst": 3,
+     "size": [
+      0.5,
+      1.4
+     ],
+     "shape": "tongue",
+     "emit": "mesh surface of the piece",
+     "motion": "up 2.2 m/s, turbulence 0.8",
+     "light": {
+      "color": "#ff8a2e",
+      "energy": 3.5,
+      "range": 12,
+      "flicker": "fire"
+     },
+     "note": "One light per building, not per emitter"
+    },
+    {
+     "id": "fx_embers",
+     "name": "Embers (rides on every fire)",
+     "shader": "add",
+     "ramp": [
+      "#fff0b0",
+      "#ffd27a",
+      "#ff6a2a"
+     ],
+     "life": 2.2,
+     "amount": 30,
+     "inst": 12,
+     "size": [
+      0.02,
+      0.05
+     ],
+     "shape": "dot",
+     "emit": "from the fire emitter",
+     "motion": "up 1.5 m/s, wander, wind",
+     "light": null,
+     "note": ""
+    },
+    {
+     "id": "fx_smoke_fire",
+     "name": "Smoke over a fire",
+     "shader": "mix",
+     "ramp": [
+      "#8a8480",
+      "#6a6460",
+      "#4a4440"
+     ],
+     "life": 4.0,
+     "amount": 24,
+     "inst": 10,
+     "size": [
+      0.8,
+      2.5
+     ],
+     "shape": "puff",
+     "emit": "above the fire, r0.5",
+     "motion": "up 0.8 m/s, grows x3, wind",
+     "light": null,
+     "note": "Edge band at alpha 0.35; core 0.6"
+    },
+    {
+     "id": "fx_ash_fall",
+     "name": "Ash and char (a burnt piece, 20 s)",
+     "shader": "mix",
+     "ramp": [
+      "#5a524c",
+      "#3a3430",
+      "#2a2420"
+     ],
+     "life": 3.0,
+     "amount": 16,
+     "inst": 6,
+     "size": [
+      0.03,
+      0.08
+     ],
+     "shape": "flake",
+     "emit": "box over the piece",
+     "motion": "fall 0.3 m/s, flutter",
+     "light": null,
+     "note": ""
+    },
+    {
+     "id": "fx_frost_rim",
+     "name": "Frost rim (a frozen surface)",
+     "shader": "add",
+     "ramp": [
+      "#EAF4FF",
+      "#96C4FF",
+      "#5a8ac0"
+     ],
+     "life": 1.5,
+     "amount": 12,
+     "inst": 10,
+     "size": [
+      0.04,
+      0.1
+     ],
+     "shape": "star",
+     "emit": "mesh edges",
+     "motion": "still, twinkle (alpha pulse 2 Hz)",
+     "light": null,
+     "note": "The frost itself is a decal; particles only glint"
+    },
+    {
+     "id": "fx_ice_shatter",
+     "name": "Ice shatter (ice block, frozen water, frozen foe)",
+     "shader": "mix",
+     "ramp": [
+      "#ffffff",
+      "#d8ecf0",
+      "#9ab8c8"
+     ],
+     "life": 0.9,
+     "amount": 40,
+     "inst": 4,
+     "size": [
+      0.05,
+      0.25
+     ],
+     "shape": "shard",
+     "emit": "mesh volume",
+     "motion": "burst 4 m/s, gravity -9.8, spin",
+     "light": null,
+     "note": "Shards bounce once; 8 mesh chunks stay 6 s"
+    },
+    {
+     "id": "fx_steam",
+     "name": "Steam (fire meets water or ice)",
+     "shader": "mix",
+     "ramp": [
+      "#ffffff",
+      "#e8eef4",
+      "#c8d4e0"
+     ],
+     "life": 2.0,
+     "amount": 36,
+     "inst": 6,
+     "size": [
+      0.4,
+      1.6
+     ],
+     "shape": "puff",
+     "emit": "surface patch 2x2",
+     "motion": "up 1.4 m/s, grows x2.5",
+     "light": null,
+     "note": "Blocks sight like smoke for 3 s"
+    },
+    {
+     "id": "fx_live_water",
+     "name": "Live water (Volt through a pool)",
+     "shader": "add",
+     "ramp": [
+      "#F2E6FF",
+      "#C77DFF",
+      "#7a3ab0"
+     ],
+     "life": 0.12,
+     "amount": 20,
+     "inst": 4,
+     "size": [
+      0.3,
+      1.2
+     ],
+     "shape": "streak",
+     "emit": "the pool surface",
+     "motion": "arc to a random point 0.5-2 m",
+     "light": {
+      "color": "#C77DFF",
+      "energy": 2.5,
+      "range": 6,
+      "flicker": "strobe"
+     },
+     "note": "Re-emits every 0.15 s while live; strobe light 1 per pool"
+    },
+    {
+     "id": "fx_volt_arc",
+     "name": "Volt arc (metal fence, chain, rail)",
+     "shader": "add",
+     "ramp": [
+      "#F2E6FF",
+      "#C77DFF",
+      "#7a3ab0"
+     ],
+     "life": 0.1,
+     "amount": 10,
+     "inst": 6,
+     "size": [
+      0.05,
+      0.1
+     ],
+     "shape": "streak",
+     "emit": "along the metal path",
+     "motion": "ribbon jitter 0.1 m",
+     "light": null,
+     "note": "Use a ribbon (TRAIL) not quads"
+    },
+    {
+     "id": "fx_crystal_charge",
+     "name": "Crystal charging",
+     "shader": "add",
+     "ramp": [
+      "#F2E6FF",
+      "#C77DFF",
+      "#7a3ab0"
+     ],
+     "life": 0.8,
+     "amount": 14,
+     "inst": 4,
+     "size": [
+      0.04,
+      0.1
+     ],
+     "shape": "dot",
+     "emit": "sphere r1.0, inward",
+     "motion": "to the crystal 1.2 m/s",
+     "light": {
+      "color": "#C77DFF",
+      "energy": 1.0,
+      "range": 4,
+      "flicker": "none"
+     },
+     "note": ""
+    },
+    {
+     "id": "fx_crystal_blow",
+     "name": "Crystal blows",
+     "shader": "add",
+     "ramp": [
+      "#F2E6FF",
+      "#C77DFF",
+      "#7a3ab0"
+     ],
+     "life": 0.5,
+     "amount": 80,
+     "inst": 2,
+     "size": [
+      0.05,
+      0.3
+     ],
+     "shape": "shard",
+     "emit": "point",
+     "motion": "burst 8 m/s, drag 2",
+     "light": {
+      "color": "#F2E6FF",
+      "energy": 6.0,
+      "range": 10,
+      "flicker": "flash 0.15 s"
+     },
+     "note": "Plus a 6 m shockwave ring (fx_ring)"
+    },
+    {
+     "id": "fx_sludge_burn",
+     "name": "Sludge burning",
+     "shader": "add",
+     "ramp": [
+      "#ffb050",
+      "#c8401e",
+      "#3a1a10"
+     ],
+     "life": 1.0,
+     "amount": 30,
+     "inst": 4,
+     "size": [
+      0.2,
+      0.6
+     ],
+     "shape": "tongue",
+     "emit": "the sludge patch",
+     "motion": "up 0.8 m/s, low",
+     "light": {
+      "color": "#c8401e",
+      "energy": 1.0,
+      "range": 4,
+      "flicker": "fire"
+     },
+     "note": "Black smoke: fx_smoke_fire with G.ash ramp"
+    },
+    {
+     "id": "fx_rain",
+     "name": "Rain (screen-space, follows the camera)",
+     "shader": "mix",
+     "ramp": [
+      "#d8e4f0",
+      "#a8c0d8",
+      "#6a8aa8"
+     ],
+     "life": 0.6,
+     "amount": 1200,
+     "inst": 1,
+     "size": [
+      0.01,
+      0.4
+     ],
+     "shape": "streak",
+     "emit": "box 30x10x30 over the camera",
+     "motion": "fall 14 m/s, wind slant",
+     "light": null,
+     "note": "Stretch to velocity; splashes are a second 200-count system on the ground"
+    },
+    {
+     "id": "fx_snow",
+     "name": "Snow",
+     "shader": "mix",
+     "ramp": [
+      "#ffffff",
+      "#eaf4ff",
+      "#c8d8ea"
+     ],
+     "life": 6.0,
+     "amount": 800,
+     "inst": 1,
+     "size": [
+      0.02,
+      0.05
+     ],
+     "shape": "dot",
+     "emit": "box 30x10x30 over the camera",
+     "motion": "fall 0.8 m/s, sway",
+     "light": null,
+     "note": ""
+    },
+    {
+     "id": "fx_thrum_ring",
+     "name": "Sound rings (Thrum, chimes, bells)",
+     "shader": "add",
+     "ramp": [
+      "#b8ffe8",
+      "#3FE0B0",
+      "#1e8a6a"
+     ],
+     "life": 0.6,
+     "amount": 3,
+     "inst": 6,
+     "size": [
+      0.5,
+      6.0
+     ],
+     "shape": "ring",
+     "emit": "point",
+     "motion": "grow to size, no move",
+     "light": null,
+     "note": "Three rings 0.1 s apart"
+    },
+    {
+     "id": "fx_draw_pull",
+     "name": "Draw pull streaks",
+     "shader": "shadow",
+     "ramp": [
+      "#6B4FA8",
+      "#2A1A4A",
+      "#140e1c"
+     ],
+     "life": 0.5,
+     "amount": 24,
+     "inst": 4,
+     "size": [
+      0.05,
+      0.6
+     ],
+     "shape": "streak",
+     "emit": "sphere r3, aimed inward",
+     "motion": "to the well 6 m/s",
+     "light": null,
+     "note": "Violet chevrons on the floor are a decal"
+    },
+    {
+     "id": "fx_dawn_mote",
+     "name": "Dawnlight motes (shafts, lit pools)",
+     "shader": "add",
+     "ramp": [
+      "#fff6d8",
+      "#FFE296",
+      "#d8a840"
+     ],
+     "life": 3.0,
+     "amount": 20,
+     "inst": 6,
+     "size": [
+      0.02,
+      0.05
+     ],
+     "shape": "dot",
+     "emit": "cylinder r1 h6 (the shaft)",
+     "motion": "drift down 0.2 m/s",
+     "light": null,
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": "status",
+   "title": "Statuses on a body",
+   "intro": "Small loops that ride a skeleton or the root. Status icons on the HUD are separate (Combat HUD Kit).",
+   "rows": [
+    {
+     "id": "st_wet",
+     "name": "Wet",
+     "shader": "mix",
+     "ramp": [
+      "#d8ecf8",
+      "#6ac0d8",
+      "#245CDC"
+     ],
+     "life": 0.6,
+     "amount": 6,
+     "inst": 16,
+     "size": [
+      0.03,
+      0.05
+     ],
+     "shape": "drop",
+     "emit": "hands and hem",
+     "motion": "fall, gravity -9.8",
+     "light": null,
+     "note": "Plus a wet-shine material overlay (+0.3 specular, darker albedo)"
+    },
+    {
+     "id": "st_burning",
+     "name": "Burning",
+     "shader": "add",
+     "ramp": [
+      "#ffd27a",
+      "#FF7A2E",
+      "#E0442A"
+     ],
+     "life": 0.5,
+     "amount": 18,
+     "inst": 8,
+     "size": [
+      0.1,
+      0.25
+     ],
+     "shape": "tongue",
+     "emit": "shoulders and back",
+     "motion": "up 1.4 m/s",
+     "light": {
+      "color": "#ff9a40",
+      "energy": 0.8,
+      "range": 3,
+      "flicker": "fire"
+     },
+     "note": "Counts toward the 6 fire lights; smoke trail 8 particles"
+    },
+    {
+     "id": "st_chilled",
+     "name": "Chilled",
+     "shader": "mix",
+     "ramp": [
+      "#ffffff",
+      "#e8eef4",
+      "#c8d4e0"
+     ],
+     "life": 1.2,
+     "amount": 4,
+     "inst": 16,
+     "size": [
+      0.1,
+      0.2
+     ],
+     "shape": "puff",
+     "emit": "mouth",
+     "motion": "breath puff every 1.2 s",
+     "light": null,
+     "note": "Frost rim overlay on the mesh edges"
+    },
+    {
+     "id": "st_frozen",
+     "name": "Frozen",
+     "shader": "add",
+     "ramp": [
+      "#EAF4FF",
+      "#96C4FF",
+      "#5a8ac0"
+     ],
+     "life": 1.0,
+     "amount": 8,
+     "inst": 8,
+     "size": [
+      0.04,
+      0.08
+     ],
+     "shape": "star",
+     "emit": "mesh surface",
+     "motion": "still, twinkle",
+     "light": null,
+     "note": "Ice shell is a mesh (body hull x1.06) in hoar ramp; shatter uses fx_ice_shatter"
+    },
+    {
+     "id": "st_charged",
+     "name": "Charged (stacks 1-3)",
+     "shader": "add",
+     "ramp": [
+      "#F2E6FF",
+      "#C77DFF",
+      "#7a3ab0"
+     ],
+     "life": 0.2,
+     "amount": 4,
+     "inst": 12,
+     "size": [
+      0.05,
+      0.15
+     ],
+     "shape": "streak",
+     "emit": "mesh surface",
+     "motion": "arc crawl",
+     "light": null,
+     "note": "Amount = 4 x stacks"
+    },
+    {
+     "id": "st_stunned",
+     "name": "Stunned",
+     "shader": "add",
+     "ramp": [
+      "#F2E6FF",
+      "#C77DFF",
+      "#7a3ab0"
+     ],
+     "life": 0.15,
+     "amount": 6,
+     "inst": 8,
+     "size": [
+      0.1,
+      0.3
+     ],
+     "shape": "streak",
+     "emit": "whole body",
+     "motion": "arc crawl, faster",
+     "light": null,
+     "note": ""
+    },
+    {
+     "id": "st_dazzled",
+     "name": "Dazzled",
+     "shader": "add",
+     "ramp": [
+      "#fff6d8",
+      "#FFE296",
+      "#d8a840"
+     ],
+     "life": 0.8,
+     "amount": 6,
+     "inst": 8,
+     "size": [
+      0.05,
+      0.12
+     ],
+     "shape": "star",
+     "emit": "ring round the head r0.3",
+     "motion": "orbit 2 rad/s",
+     "light": null,
+     "note": ""
+    },
+    {
+     "id": "st_rattled",
+     "name": "Rattled",
+     "shader": "add",
+     "ramp": [
+      "#b8ffe8",
+      "#3FE0B0",
+      "#1e8a6a"
+     ],
+     "life": 0.5,
+     "amount": 2,
+     "inst": 8,
+     "size": [
+      0.3,
+      0.8
+     ],
+     "shape": "ring",
+     "emit": "head",
+     "motion": "grow, every 0.6 s",
+     "light": null,
+     "note": ""
+    },
+    {
+     "id": "st_sludged",
+     "name": "Sludged",
+     "shader": "mix",
+     "ramp": [
+      "#2e3a22",
+      "#151a12",
+      "#0a0c08"
+     ],
+     "life": 0.8,
+     "amount": 8,
+     "inst": 12,
+     "size": [
+      0.04,
+      0.08
+     ],
+     "shape": "drop",
+     "emit": "arms and hem",
+     "motion": "fall slow, stretch",
+     "light": null,
+     "note": ""
+    },
+    {
+     "id": "st_calcified",
+     "name": "Calcified",
+     "shader": "mix",
+     "ramp": [
+      "#c8b8a0",
+      "#a89a84",
+      "#7a6e60"
+     ],
+     "life": 1.0,
+     "amount": 6,
+     "inst": 6,
+     "size": [
+      0.03,
+      0.06
+     ],
+     "shape": "dot",
+     "emit": "legs",
+     "motion": "fall",
+     "light": null,
+     "note": "Body material blends to white stone"
+    },
+    {
+     "id": "st_gripped",
+     "name": "Gripped (Draw)",
+     "shader": "shadow",
+     "ramp": [
+      "#6B4FA8",
+      "#2A1A4A",
+      "#140e1c"
+     ],
+     "life": 0.4,
+     "amount": 10,
+     "inst": 6,
+     "size": [
+      0.02,
+      0.4
+     ],
+     "shape": "streak",
+     "emit": "body to the caster",
+     "motion": "ribbon threads",
+     "light": null,
+     "note": ""
+    },
+    {
+     "id": "st_revealed",
+     "name": "Revealed",
+     "shader": "add",
+     "ramp": [
+      "#fff6d8",
+      "#FFE296",
+      "#d8a840"
+     ],
+     "life": 1.0,
+     "amount": 4,
+     "inst": 8,
+     "size": [
+      0.1,
+      0.2
+     ],
+     "shape": "star",
+     "emit": "outline",
+     "motion": "still",
+     "light": null,
+     "note": "Gold rim on the mesh outline, no outline pass: fresnel band only"
+    },
+    {
+     "id": "st_shrouded",
+     "name": "Shrouded (Shadow mark)",
+     "shader": "shadow",
+     "ramp": [
+      "#050307",
+      "#0a0610",
+      "#8a5ad0"
+     ],
+     "life": 1.0,
+     "amount": 10,
+     "inst": 8,
+     "size": [
+      0.1,
+      0.4
+     ],
+     "shape": "wisp",
+     "emit": "hands and feet",
+     "motion": "hang, drift down",
+     "light": null,
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": "weave",
+   "title": "Weave arts (the woven swing)",
+   "intro": "Each art rides the weapon trail of the swing it replaces, then adds one burst at the contact point. Power colour shows only on the art itself.",
+   "rows": [
+    {
+     "id": "wv_pyre",
+     "name": "Flame arc",
+     "shader": "add",
+     "ramp": [
+      "#ffd27a",
+      "#FF7A2E",
+      "#E0442A"
+     ],
+     "life": 0.35,
+     "amount": 50,
+     "inst": 2,
+     "size": [
+      0.1,
+      0.6
+     ],
+     "shape": "tongue",
+     "emit": "the weapon trail ribbon + contact point",
+     "motion": "fan 120 deg, 3 m/s",
+     "light": {
+      "color": "#FF7A2E",
+      "energy": 2.5,
+      "range": 6,
+      "flicker": "flash 0.2 s"
+     },
+     "note": "Trail ribbon: 0.25 s, width 0.15 m, same ramp"
+    },
+    {
+     "id": "wv_hoar",
+     "name": "Shatter slam",
+     "shader": "add",
+     "ramp": [
+      "#EAF4FF",
+      "#96C4FF",
+      "#5a8ac0"
+     ],
+     "life": 0.35,
+     "amount": 50,
+     "inst": 2,
+     "size": [
+      0.1,
+      0.6
+     ],
+     "shape": "shard",
+     "emit": "the weapon trail ribbon + contact point",
+     "motion": "burst down into the floor, shards up",
+     "light": null,
+     "note": "Trail ribbon: 0.25 s, width 0.15 m, same ramp"
+    },
+    {
+     "id": "wv_volt",
+     "name": "Lightning lunge",
+     "shader": "add",
+     "ramp": [
+      "#F2E6FF",
+      "#C77DFF",
+      "#7a3ab0"
+     ],
+     "life": 0.35,
+     "amount": 50,
+     "inst": 2,
+     "size": [
+      0.1,
+      0.6
+     ],
+     "shape": "streak",
+     "emit": "the weapon trail ribbon + contact point",
+     "motion": "line 4 m ahead, jitter",
+     "light": {
+      "color": "#C77DFF",
+      "energy": 2.5,
+      "range": 6,
+      "flicker": "flash 0.2 s"
+     },
+     "note": "Trail ribbon: 0.25 s, width 0.15 m, same ramp"
+    },
+    {
+     "id": "wv_aqua",
+     "name": "Undertow",
+     "shader": "add",
+     "ramp": [
+      "#b8e4f0",
+      "#6ac0d8",
+      "#245CDC"
+     ],
+     "life": 0.35,
+     "amount": 50,
+     "inst": 2,
+     "size": [
+      0.1,
+      0.6
+     ],
+     "shape": "puff",
+     "emit": "the weapon trail ribbon + contact point",
+     "motion": "swirl round the foe, pull in",
+     "light": null,
+     "note": "Trail ribbon: 0.25 s, width 0.15 m, same ramp"
+    },
+    {
+     "id": "wv_thrum",
+     "name": "Ringing blow",
+     "shader": "add",
+     "ramp": [
+      "#b8ffe8",
+      "#3FE0B0",
+      "#1e8a6a"
+     ],
+     "life": 0.35,
+     "amount": 50,
+     "inst": 2,
+     "size": [
+      0.1,
+      0.6
+     ],
+     "shape": "ring",
+     "emit": "the weapon trail ribbon + contact point",
+     "motion": "3 rings, 0.08 s apart",
+     "light": null,
+     "note": "Trail ribbon: 0.25 s, width 0.15 m, same ramp"
+    },
+    {
+     "id": "wv_draw",
+     "name": "Reeling hook",
+     "shader": "shadow",
+     "ramp": [
+      "#6B4FA8",
+      "#2A1A4A",
+      "#140e1c"
+     ],
+     "life": 0.35,
+     "amount": 50,
+     "inst": 2,
+     "size": [
+      0.1,
+      0.6
+     ],
+     "shape": "streak",
+     "emit": "the weapon trail ribbon + contact point",
+     "motion": "hook back to the player",
+     "light": null,
+     "note": "Trail ribbon: 0.25 s, width 0.15 m, same ramp"
+    },
+    {
+     "id": "wv_dawn",
+     "name": "Dawn cut",
+     "shader": "add",
+     "ramp": [
+      "#fff6d8",
+      "#FFE296",
+      "#d8a840"
+     ],
+     "life": 0.35,
+     "amount": 50,
+     "inst": 2,
+     "size": [
+      0.1,
+      0.6
+     ],
+     "shape": "streak",
+     "emit": "the weapon trail ribbon + contact point",
+     "motion": "thin bright arc, long trail",
+     "light": {
+      "color": "#FFE296",
+      "energy": 2.5,
+      "range": 6,
+      "flicker": "flash 0.2 s"
+     },
+     "note": "Trail ribbon: 0.25 s, width 0.15 m, same ramp"
+    }
+   ]
+  },
+  {
+   "id": "cast",
+   "title": "Casts",
+   "intro": "Per power: the cast circle at the hand, then the light and heavy shots. Dual Cast uses both hands' circles; Twin-Cast fuses them.",
+   "rows": [
+    {
+     "id": "cs_circle",
+     "name": "Cast circle at the hand (any power)",
+     "shader": "add",
+     "ramp": [
+      "#ffffff",
+      "#ffe8b0",
+      "#c8a056"
+     ],
+     "life": 0.0,
+     "amount": 1,
+     "inst": 2,
+     "size": [
+      0.35,
+      0.6
+     ],
+     "shape": "circle",
+     "emit": "a quad at the palm, faces the aim",
+     "motion": "spin 1.5 rad/s, scale with charge",
+     "light": null,
+     "note": "Mesh decal, not particles. Ramp is swapped to the power. Under the 40% notch: mid band only"
+    },
+    {
+     "id": "cs_charge",
+     "name": "Charge glow (held)",
+     "shader": "add",
+     "ramp": [
+      "#ffffff",
+      "#ffe8b0",
+      "#c8a056"
+     ],
+     "life": 0.4,
+     "amount": 10,
+     "inst": 2,
+     "size": [
+      0.03,
+      0.08
+     ],
+     "shape": "dot",
+     "emit": "sphere r0.4, inward",
+     "motion": "to the hand",
+     "light": {
+      "color": "#ffe8b0",
+      "energy": 0.6,
+      "range": 3,
+      "flicker": "none"
+     },
+     "note": "Power ramp; the light is the hand light, one per hand"
+    },
+    {
+     "id": "cs_pyre_spl",
+     "name": "Pyre SPL: fireball",
+     "shader": "add",
+     "ramp": [
+      "#ffd27a",
+      "#FF7A2E",
+      "#E0442A"
+     ],
+     "life": 0.25,
+     "amount": 30,
+     "inst": 6,
+     "size": [
+      0.15,
+      0.4
+     ],
+     "shape": "tongue",
+     "emit": "trail behind the projectile",
+     "motion": "trail",
+     "light": {
+      "color": "#ff8a2e",
+      "energy": 1.5,
+      "range": 5,
+      "flicker": "fire"
+     },
+     "note": "Impact: fx_fire_s + 20 embers"
+    },
+    {
+     "id": "cs_pyre_sph",
+     "name": "Pyre SPH: flame beam (5 s)",
+     "shader": "add",
+     "ramp": [
+      "#ffd27a",
+      "#FF7A2E",
+      "#E0442A"
+     ],
+     "life": 0.4,
+     "amount": 160,
+     "inst": 2,
+     "size": [
+      0.2,
+      0.9
+     ],
+     "shape": "tongue",
+     "emit": "cone 12 deg",
+     "motion": "out 14 m/s",
+     "light": {
+      "color": "#ff8a2e",
+      "energy": 3.0,
+      "range": 8,
+      "flicker": "fire"
+     },
+     "note": ""
+    },
+    {
+     "id": "cs_pyre_dph",
+     "name": "Pyre DPH: mininuke (12 m)",
+     "shader": "add",
+     "ramp": [
+      "#ffd27a",
+      "#FF7A2E",
+      "#E0442A"
+     ],
+     "life": 1.6,
+     "amount": 400,
+     "inst": 1,
+     "size": [
+      0.5,
+      3.0
+     ],
+     "shape": "puff",
+     "emit": "sphere, burst",
+     "motion": "out then pulled back at 0.8 s",
+     "light": {
+      "color": "#ffd27a",
+      "energy": 12.0,
+      "range": 16,
+      "flicker": "flash"
+     },
+     "note": "Boss-arena budget only; smoke 60"
+    },
+    {
+     "id": "cs_pyre_tc",
+     "name": "Pyre Twin-Cast light: Dragon's Breath (12 m cone)",
+     "shader": "add",
+     "ramp": [
+      "#ffd27a",
+      "#FF7A2E",
+      "#E0442A"
+     ],
+     "life": 0.5,
+     "amount": 220,
+     "inst": 1,
+     "size": [
+      0.3,
+      1.2
+     ],
+     "shape": "tongue",
+     "emit": "cone 25 deg from both hands, joined at 1.5 m",
+     "motion": "out 16 m/s",
+     "light": {
+      "color": "#ff8a2e",
+      "energy": 4.0,
+      "range": 10,
+      "flicker": "fire"
+     },
+     "note": ""
+    },
+    {
+     "id": "cs_hoar_spl",
+     "name": "Hoarfrost SPL: ice shard",
+     "shader": "add",
+     "ramp": [
+      "#EAF4FF",
+      "#96C4FF",
+      "#5a8ac0"
+     ],
+     "life": 0.3,
+     "amount": 16,
+     "inst": 6,
+     "size": [
+      0.04,
+      0.1
+     ],
+     "shape": "star",
+     "emit": "trail",
+     "motion": "trail",
+     "light": null,
+     "note": "Projectile is a mesh shard; splash at high charge: 12 shards"
+    },
+    {
+     "id": "cs_hoar_sph",
+     "name": "Hoarfrost SPH: frost thrower",
+     "shader": "mix",
+     "ramp": [
+      "#ffffff",
+      "#eaf4ff",
+      "#c8d8ea"
+     ],
+     "life": 0.6,
+     "amount": 120,
+     "inst": 2,
+     "size": [
+      0.2,
+      0.8
+     ],
+     "shape": "puff",
+     "emit": "cone 14 deg",
+     "motion": "out 9 m/s, drag 1.5",
+     "light": null,
+     "note": ""
+    },
+    {
+     "id": "cs_hoar_dph",
+     "name": "Hoarfrost DPH: frost mist (6.5 m)",
+     "shader": "mix",
+     "ramp": [
+      "#ffffff",
+      "#e8eef4",
+      "#c8d4e0"
+     ],
+     "life": 3.0,
+     "amount": 90,
+     "inst": 1,
+     "size": [
+      1.0,
+      3.0
+     ],
+     "shape": "puff",
+     "emit": "sphere r3.2",
+     "motion": "slow churn",
+     "light": null,
+     "note": "Blocks sight inside"
+    },
+    {
+     "id": "cs_volt_spl",
+     "name": "Volt SPL: chain ball",
+     "shader": "add",
+     "ramp": [
+      "#F2E6FF",
+      "#C77DFF",
+      "#7a3ab0"
+     ],
+     "life": 0.15,
+     "amount": 20,
+     "inst": 6,
+     "size": [
+      0.1,
+      0.4
+     ],
+     "shape": "streak",
+     "emit": "sphere r0.3",
+     "motion": "crackle",
+     "light": {
+      "color": "#C77DFF",
+      "energy": 1.5,
+      "range": 5,
+      "flicker": "strobe"
+     },
+     "note": "Chains are fx_volt_arc ribbons to each target"
+    },
+    {
+     "id": "cs_volt_dph",
+     "name": "Volt DPH: rail gun",
+     "shader": "add",
+     "ramp": [
+      "#F2E6FF",
+      "#C77DFF",
+      "#7a3ab0"
+     ],
+     "life": 0.3,
+     "amount": 60,
+     "inst": 1,
+     "size": [
+      0.05,
+      0.3
+     ],
+     "shape": "streak",
+     "emit": "line along the shot",
+     "motion": "none; beam mesh 0.15 s",
+     "light": {
+      "color": "#F2E6FF",
+      "energy": 5.0,
+      "range": 10,
+      "flicker": "flash 0.1 s"
+     },
+     "note": ""
+    },
+    {
+     "id": "cs_volt_tch",
+     "name": "Volt Twin-Cast heavy: Thunder Clap (6 m)",
+     "shader": "add",
+     "ramp": [
+      "#F2E6FF",
+      "#C77DFF",
+      "#7a3ab0"
+     ],
+     "life": 0.4,
+     "amount": 120,
+     "inst": 1,
+     "size": [
+      0.1,
+      0.6
+     ],
+     "shape": "streak",
+     "emit": "ring r6",
+     "motion": "out",
+     "light": {
+      "color": "#F2E6FF",
+      "energy": 8.0,
+      "range": 12,
+      "flicker": "flash 0.1 s"
+     },
+     "note": "Plus fx_thrum_ring in volt ramp"
+    },
+    {
+     "id": "cs_aqua_spl",
+     "name": "Aqua SPL: heal stream",
+     "shader": "mix",
+     "ramp": [
+      "#d8ecf8",
+      "#6ac0d8",
+      "#245CDC"
+     ],
+     "life": 0.5,
+     "amount": 60,
+     "inst": 2,
+     "size": [
+      0.05,
+      0.2
+     ],
+     "shape": "drop",
+     "emit": "line to the ally",
+     "motion": "stream 8 m/s",
+     "light": null,
+     "note": ""
+    },
+    {
+     "id": "cs_aqua_dph",
+     "name": "Aqua DPH: wave",
+     "shader": "mix",
+     "ramp": [
+      "#d8ecf8",
+      "#6ac0d8",
+      "#245CDC"
+     ],
+     "life": 1.2,
+     "amount": 200,
+     "inst": 1,
+     "size": [
+      0.2,
+      0.8
+     ],
+     "shape": "puff",
+     "emit": "a 10 m arc",
+     "motion": "forward 6 m/s",
+     "light": null,
+     "note": "Plus a wave mesh"
+    },
+    {
+     "id": "cs_thrum_dpl",
+     "name": "Thrum DPL: 4 m pulse",
+     "shader": "add",
+     "ramp": [
+      "#b8ffe8",
+      "#3FE0B0",
+      "#1e8a6a"
+     ],
+     "life": 0.5,
+     "amount": 3,
+     "inst": 2,
+     "size": [
+      0.5,
+      4.0
+     ],
+     "shape": "ring",
+     "emit": "point",
+     "motion": "grow",
+     "light": null,
+     "note": ""
+    },
+    {
+     "id": "cs_thrum_dph",
+     "name": "Thrum DPH: shatter wave (cone)",
+     "shader": "add",
+     "ramp": [
+      "#b8ffe8",
+      "#3FE0B0",
+      "#1e8a6a"
+     ],
+     "life": 0.6,
+     "amount": 40,
+     "inst": 1,
+     "size": [
+      0.1,
+      0.5
+     ],
+     "shape": "streak",
+     "emit": "cone 40 deg",
+     "motion": "out 10 m/s",
+     "light": null,
+     "note": ""
+    },
+    {
+     "id": "cs_draw_dph",
+     "name": "Draw DPH: gravity well",
+     "shader": "shadow",
+     "ramp": [
+      "#6B4FA8",
+      "#2A1A4A",
+      "#140e1c"
+     ],
+     "life": 0.8,
+     "amount": 60,
+     "inst": 1,
+     "size": [
+      0.05,
+      0.5
+     ],
+     "shape": "streak",
+     "emit": "sphere r5, inward",
+     "motion": "to the centre 5 m/s",
+     "light": null,
+     "note": "Core sphere mesh, black, violet rim"
+    },
+    {
+     "id": "cs_dawn_spl",
+     "name": "Dawnlight SPL: light beam",
+     "shader": "add",
+     "ramp": [
+      "#fff6d8",
+      "#FFE296",
+      "#d8a840"
+     ],
+     "life": 0.2,
+     "amount": 30,
+     "inst": 2,
+     "size": [
+      0.05,
+      0.2
+     ],
+     "shape": "streak",
+     "emit": "beam line",
+     "motion": "beam mesh 0.2 s",
+     "light": {
+      "color": "#FFE296",
+      "energy": 2.0,
+      "range": 6,
+      "flicker": "none"
+     },
+     "note": ""
+    },
+    {
+     "id": "cs_dawn_dpl",
+     "name": "Dawnlight DPL: Flash Step (5 m)",
+     "shader": "add",
+     "ramp": [
+      "#fff6d8",
+      "#FFE296",
+      "#d8a840"
+     ],
+     "life": 0.3,
+     "amount": 40,
+     "inst": 2,
+     "size": [
+      0.03,
+      0.1
+     ],
+     "shape": "dot",
+     "emit": "the path between",
+     "motion": "none, fade",
+     "light": null,
+     "note": "Afterimage: 3 ghost meshes 0.1 s apart"
+    },
+    {
+     "id": "cs_shadow_step",
+     "name": "Shadow step",
+     "shader": "shadow",
+     "ramp": [
+      "#050307",
+      "#0a0610",
+      "#8a5ad0"
+     ],
+     "life": 0.6,
+     "amount": 30,
+     "inst": 2,
+     "size": [
+      0.1,
+      0.4
+     ],
+     "shape": "wisp",
+     "emit": "the two shadow pools",
+     "motion": "sink, rise",
+     "light": null,
+     "note": "Broken trail of 5 dark spots (decals)"
+    }
+   ]
+  },
+  {
+   "id": "hit",
+   "title": "Hit sparks and tells",
+   "intro": "Contact effects. No gore: people throw cloth and dust, never blood; thralls splash sludge. Tells follow the Enemy Tells Kit.",
+   "rows": [
+    {
+     "id": "hit_slash",
+     "name": "Slash hit (cleaver, sword)",
+     "shader": "add",
+     "ramp": [
+      "#fff8e8",
+      "#ffe8b0",
+      "#e8c070"
+     ],
+     "life": 0.12,
+     "amount": 10,
+     "inst": 8,
+     "size": [
+      0.05,
+      0.3
+     ],
+     "shape": "streak",
+     "emit": "contact point",
+     "motion": "fan 90 deg along the cut, 6 m/s",
+     "light": null,
+     "note": ""
+    },
+    {
+     "id": "hit_pierce",
+     "name": "Pierce / Jab hit (flechette, needle)",
+     "shader": "add",
+     "ramp": [
+      "#fff8e8",
+      "#ffe8b0",
+      "#e8c070"
+     ],
+     "life": 0.1,
+     "amount": 6,
+     "inst": 8,
+     "size": [
+      0.04,
+      0.2
+     ],
+     "shape": "streak",
+     "emit": "contact point",
+     "motion": "cone 25 deg along the thrust",
+     "light": null,
+     "note": ""
+    },
+    {
+     "id": "hit_blunt",
+     "name": "Blunt hit (maul, fists)",
+     "shader": "add",
+     "ramp": [
+      "#fff8e8",
+      "#ffe8b0",
+      "#e8c070"
+     ],
+     "life": 0.15,
+     "amount": 3,
+     "inst": 8,
+     "size": [
+      0.2,
+      0.8
+     ],
+     "shape": "ring",
+     "emit": "contact point",
+     "motion": "grow",
+     "light": null,
+     "note": "Plus 8 dust puffs (G.dust)"
+    },
+    {
+     "id": "hit_metal",
+     "name": "On metal (armour, blade on blade)",
+     "shader": "add",
+     "ramp": [
+      "#fff2c8",
+      "#ffd27a",
+      "#c88a3a"
+     ],
+     "life": 0.3,
+     "amount": 20,
+     "inst": 8,
+     "size": [
+      0.02,
+      0.05
+     ],
+     "shape": "dot",
+     "emit": "contact point",
+     "motion": "burst 6 m/s, gravity -9.8, bounce",
+     "light": {
+      "color": "#ffd27a",
+      "energy": 1.0,
+      "range": 2,
+      "flicker": "flash 0.05 s"
+     },
+     "note": ""
+    },
+    {
+     "id": "hit_cloth",
+     "name": "On a person (cloth, no blood)",
+     "shader": "mix",
+     "ramp": [
+      "#d8ccb4",
+      "#a89a84",
+      "#6a5e50"
+     ],
+     "life": 0.4,
+     "amount": 8,
+     "inst": 8,
+     "size": [
+      0.03,
+      0.08
+     ],
+     "shape": "flake",
+     "emit": "contact point",
+     "motion": "burst 2 m/s, flutter",
+     "light": null,
+     "note": ""
+    },
+    {
+     "id": "hit_stone",
+     "name": "On stone",
+     "shader": "mix",
+     "ramp": [
+      "#b0a898",
+      "#807868",
+      "#5a5448"
+     ],
+     "life": 0.6,
+     "amount": 12,
+     "inst": 8,
+     "size": [
+      0.03,
+      0.1
+     ],
+     "shape": "shard",
+     "emit": "contact point",
+     "motion": "burst 4 m/s, gravity",
+     "light": null,
+     "note": "Plus 4 dust puffs"
+    },
+    {
+     "id": "hit_wood",
+     "name": "On wood",
+     "shader": "mix",
+     "ramp": [
+      "#a8865e",
+      "#7a5a3a",
+      "#4a3420"
+     ],
+     "life": 0.6,
+     "amount": 10,
+     "inst": 8,
+     "size": [
+      0.03,
+      0.12
+     ],
+     "shape": "shard",
+     "emit": "contact point",
+     "motion": "burst 3 m/s, gravity, spin",
+     "light": null,
+     "note": ""
+    },
+    {
+     "id": "hit_sludge",
+     "name": "On a thrall (sludge, not blood)",
+     "shader": "mix",
+     "ramp": [
+      "#2e3a22",
+      "#151a12",
+      "#0a0c08"
+     ],
+     "life": 0.5,
+     "amount": 12,
+     "inst": 8,
+     "size": [
+      0.04,
+      0.12
+     ],
+     "shape": "drop",
+     "emit": "contact point",
+     "motion": "burst 3 m/s, gravity",
+     "light": null,
+     "note": "Leaves a sludge decal 0.4 m, 10 s"
+    },
+    {
+     "id": "hit_parry",
+     "name": "Perfect parry star",
+     "shader": "add",
+     "ramp": [
+      "#ffffff",
+      "#fff6d8",
+      "#ffe8b0"
+     ],
+     "life": 0.2,
+     "amount": 1,
+     "inst": 2,
+     "size": [
+      0.6,
+      1.0
+     ],
+     "shape": "star4",
+     "emit": "contact point",
+     "motion": "scale pop 0 to 1 in 0.05 s",
+     "light": {
+      "color": "#ffffff",
+      "energy": 2.0,
+      "range": 3,
+      "flicker": "flash 0.08 s"
+     },
+     "note": "Hit-stop 3 frames"
+    },
+    {
+     "id": "hit_block",
+     "name": "Block",
+     "shader": "add",
+     "ramp": [
+      "#fff8e8",
+      "#ffe8b0",
+      "#e8c070"
+     ],
+     "life": 0.15,
+     "amount": 8,
+     "inst": 4,
+     "size": [
+      0.03,
+      0.1
+     ],
+     "shape": "dot",
+     "emit": "the guard",
+     "motion": "fan 60 deg back",
+     "light": null,
+     "note": ""
+    },
+    {
+     "id": "tell_windup",
+     "name": "Windup glint (cream)",
+     "shader": "add",
+     "ramp": [
+      "#fff8e8",
+      "#ffe8b0",
+      "#e8c070"
+     ],
+     "life": 0.35,
+     "amount": 1,
+     "inst": 8,
+     "size": [
+      0.3,
+      0.5
+     ],
+     "shape": "star4",
+     "emit": "weapon tip",
+     "motion": "scale pop",
+     "light": null,
+     "note": "Enemy Tells Kit #ffe8b0"
+    },
+    {
+     "id": "tell_peril",
+     "name": "Perilous (crimson + head diamond)",
+     "shader": "add",
+     "ramp": [
+      "#ff6070",
+      "#b0182c",
+      "#5a0a14"
+     ],
+     "life": 0.5,
+     "amount": 1,
+     "inst": 4,
+     "size": [
+      0.4,
+      0.6
+     ],
+     "shape": "diamond",
+     "emit": "over the head",
+     "motion": "scale pop, hold",
+     "light": {
+      "color": "#b0182c",
+      "energy": 1.0,
+      "range": 3,
+      "flicker": "none"
+     },
+     "note": "Diamond is a billboard mesh; body edge glow crimson"
+    },
+    {
+     "id": "tell_broken",
+     "name": "Posture broken (gold ring)",
+     "shader": "add",
+     "ramp": [
+      "#fff0b0",
+      "#e8b850",
+      "#a87a20"
+     ],
+     "life": 2.2,
+     "amount": 1,
+     "inst": 6,
+     "size": [
+      0.8,
+      1.2
+     ],
+     "shape": "ring_dash",
+     "emit": "feet",
+     "motion": "shrinks to 0.65 over 2.2 s",
+     "light": null,
+     "note": ""
+    },
+    {
+     "id": "hit_crush",
+     "name": "Crushing blow",
+     "shader": "add",
+     "ramp": [
+      "#fff0b0",
+      "#e8b850",
+      "#a87a20"
+     ],
+     "life": 0.4,
+     "amount": 40,
+     "inst": 2,
+     "size": [
+      0.05,
+      0.6
+     ],
+     "shape": "streak",
+     "emit": "contact point",
+     "motion": "burst 8 m/s",
+     "light": {
+      "color": "#e8b850",
+      "energy": 3.0,
+      "range": 5,
+      "flicker": "flash 0.1 s"
+     },
+     "note": "Hit-stop 6 frames, camera kick"
+    }
+   ]
+  },
+  {
+   "id": "destroy",
+   "title": "Destruction stages",
+   "intro": "Each breakable piece swaps meshes by stage and plays one effect at the swap (Open World Element Pieces).",
+   "rows": [
+    {
+     "id": "ds_wood_burning",
+     "name": "Timber: whole to burning",
+     "shader": "add",
+     "ramp": [
+      "#ffd27a",
+      "#FF7A2E",
+      "#E0442A"
+     ],
+     "life": 0.9,
+     "amount": 60,
+     "inst": 3,
+     "size": [
+      0.3,
+      0.7
+     ],
+     "shape": "tongue",
+     "emit": "mesh surface",
+     "motion": "up",
+     "light": {
+      "color": "#ff9a40",
+      "energy": 2.0,
+      "range": 7,
+      "flicker": "fire"
+     },
+     "note": "Same as fx_fire_m/l by size; char decal spreads 0.2 m/s"
+    },
+    {
+     "id": "ds_wood_burnt",
+     "name": "Timber: burning to burnt",
+     "shader": "mix",
+     "ramp": [
+      "#5a524c",
+      "#3a3430",
+      "#2a2420"
+     ],
+     "life": 3.0,
+     "amount": 40,
+     "inst": 3,
+     "size": [
+      0.5,
+      1.5
+     ],
+     "shape": "puff",
+     "emit": "mesh volume",
+     "motion": "up 0.5 m/s",
+     "light": null,
+     "note": "Swap to the burnt mesh at 70% smoke; embers 20 s"
+    },
+    {
+     "id": "ds_wood_broken",
+     "name": "Timber: broken / collapse",
+     "shader": "mix",
+     "ramp": [
+      "#a8865e",
+      "#7a5a3a",
+      "#4a3420"
+     ],
+     "life": 1.2,
+     "amount": 30,
+     "inst": 3,
+     "size": [
+      0.05,
+      0.3
+     ],
+     "shape": "shard",
+     "emit": "mesh volume",
+     "motion": "burst 3 m/s, gravity",
+     "light": null,
+     "note": "Plus 12 dust puffs; 6 rigid planks stay 8 s"
+    },
+    {
+     "id": "ds_stone_crack",
+     "name": "Stone wall: whole to cracked",
+     "shader": "mix",
+     "ramp": [
+      "#c8b8a0",
+      "#a89a84",
+      "#7a6e60"
+     ],
+     "life": 0.8,
+     "amount": 16,
+     "inst": 4,
+     "size": [
+      0.1,
+      0.4
+     ],
+     "shape": "puff",
+     "emit": "crack line",
+     "motion": "fall",
+     "light": null,
+     "note": ""
+    },
+    {
+     "id": "ds_stone_break",
+     "name": "Stone wall: cracked to broken",
+     "shader": "mix",
+     "ramp": [
+      "#c8b8a0",
+      "#a89a84",
+      "#7a6e60"
+     ],
+     "life": 2.0,
+     "amount": 60,
+     "inst": 2,
+     "size": [
+      0.3,
+      1.5
+     ],
+     "shape": "puff",
+     "emit": "mesh volume",
+     "motion": "out 2 m/s, settle",
+     "light": null,
+     "note": "Rubble mesh swap; 10 rigid chunks stay 10 s"
+    },
+    {
+     "id": "ds_glass",
+     "name": "Glass shatters",
+     "shader": "mix",
+     "ramp": [
+      "#ffffff",
+      "#d8ecf0",
+      "#9ab8c8"
+     ],
+     "life": 0.8,
+     "amount": 40,
+     "inst": 3,
+     "size": [
+      0.02,
+      0.12
+     ],
+     "shape": "shard",
+     "emit": "the pane",
+     "motion": "burst 3 m/s, gravity, spin",
+     "light": null,
+     "note": "Glint band uses add 0.2 s"
+    },
+    {
+     "id": "ds_ice_melt",
+     "name": "Ice melting",
+     "shader": "mix",
+     "ramp": [
+      "#d8ecf8",
+      "#6ac0d8",
+      "#245CDC"
+     ],
+     "life": 1.0,
+     "amount": 10,
+     "inst": 4,
+     "size": [
+      0.03,
+      0.06
+     ],
+     "shape": "drop",
+     "emit": "lower edge",
+     "motion": "drip",
+     "light": null,
+     "note": "Mesh scales down 1%/s; puddle decal grows"
+    },
+    {
+     "id": "ds_fence_live",
+     "name": "Metal fence goes live",
+     "shader": "add",
+     "ramp": [
+      "#F2E6FF",
+      "#C77DFF",
+      "#7a3ab0"
+     ],
+     "life": 0.1,
+     "amount": 10,
+     "inst": 4,
+     "size": [
+      0.05,
+      0.2
+     ],
+     "shape": "streak",
+     "emit": "rails",
+     "motion": "ribbon jitter",
+     "light": {
+      "color": "#C77DFF",
+      "energy": 1.0,
+      "range": 4,
+      "flicker": "strobe"
+     },
+     "note": ""
+    },
+    {
+     "id": "ds_fence_brittle",
+     "name": "Metal goes brittle (cold)",
+     "shader": "add",
+     "ramp": [
+      "#EAF4FF",
+      "#96C4FF",
+      "#5a8ac0"
+     ],
+     "life": 1.2,
+     "amount": 8,
+     "inst": 4,
+     "size": [
+      0.04,
+      0.08
+     ],
+     "shape": "star",
+     "emit": "rails",
+     "motion": "twinkle",
+     "light": null,
+     "note": "Frost decal"
+    },
+    {
+     "id": "ds_fence_shatter",
+     "name": "Brittle metal shatters",
+     "shader": "mix",
+     "ramp": [
+      "#e8eef4",
+      "#9aa0aa",
+      "#5a5e68"
+     ],
+     "life": 0.6,
+     "amount": 24,
+     "inst": 2,
+     "size": [
+      0.04,
+      0.2
+     ],
+     "shape": "shard",
+     "emit": "rails",
+     "motion": "burst 5 m/s, gravity",
+     "light": null,
+     "note": ""
+    },
+    {
+     "id": "ds_rope_cut",
+     "name": "Rope bridge cut / burns through",
+     "shader": "mix",
+     "ramp": [
+      "#d8ccb4",
+      "#a89a84",
+      "#6a5e50"
+     ],
+     "life": 0.8,
+     "amount": 12,
+     "inst": 2,
+     "size": [
+      0.03,
+      0.08
+     ],
+     "shape": "flake",
+     "emit": "the cut",
+     "motion": "fall",
+     "light": null,
+     "note": ""
+    }
+   ]
+  }
+ ]
+}

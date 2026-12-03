@@ -14,10 +14,10 @@ public partial class ElementView : Node3D
     MultiMeshInstance3D _tufts, _ash, _ice, _mud, _flames, _steam, _sparks, _wet;
     StaticBody3D _iceBody;
     readonly Dictionary<ElementCell, CollisionShape3D> _iceShapes = new();
-    readonly List<OmniLight3D> _lights = new();
     readonly List<RigidBody3D> _debris = new();
     readonly List<float> _debrisAge = new();
     float _t, _redraw;
+    int _flashN;
     static readonly BoxShape3D IceBox = new() { Size = new Vector3(1f, 0.3f, 1f) };
 
     public override void _EnterTree() => Instance = this;
@@ -63,11 +63,6 @@ public partial class ElementView : Node3D
         _sparks = Layer("Sparks", new BoxMesh { Size = new Vector3(0.08f, 0.08f, 0.5f) }, new Color(0.6f, 0.95f, 1f), true, false, 3f);
         _iceBody = new StaticBody3D { Name = "IceSheets" };
         AddChild(_iceBody);
-        for (int i = 0; i < 6; i++)
-        {
-            var l = new OmniLight3D { LightColor = new Color(1f, 0.55f, 0.2f), LightEnergy = 0f, OmniRange = 7f, ShadowEnabled = false, Visible = false };
-            AddChild(l); _lights.Add(l);
-        }
     }
 
     public void Clear()
@@ -76,7 +71,6 @@ public partial class ElementView : Node3D
         _iceShapes.Clear();
         ClearDebris();
         foreach (var mi in new[] { _tufts, _ash, _mud, _ice, _wet, _flames, _steam, _sparks }) if (mi != null) mi.Multimesh.InstanceCount = 0;
-        foreach (var l in _lights) l.Visible = false;
     }
 
     public void ClearDebris()
@@ -169,7 +163,10 @@ public partial class ElementView : Node3D
         var steam = new List<(Transform3D, Color)>();
         var sparks = new List<(Transform3D, Color)>();
         var wet = new List<(Transform3D, Color)>();
-        var fires = new List<Vector3>();
+        var fires = new List<(Vector3 at, int cells, bool sludge, ElementCell key)>();
+        var steamAt = new List<Vector3>();
+        var liveWater = new List<Vector3>();
+        var liveMetal = new List<Vector3>();
         foreach (var c in g.Active)
         {
             var p = c.Center;
@@ -184,45 +181,85 @@ public partial class ElementView : Node3D
                     flames.Add((At(p + lean + new Vector3((k - 0.5f) * 0.35f, 0, ((seed >> 3) & 7) / 14f - 0.25f), wob * (c.Base == Surface.Planks ? 1.5f : 1f), 0f, f),
                         k == 0 ? new Color(1f, 0.38f, 0.08f, 0.9f) : new Color(1f, 0.78f, 0.3f, 0.8f)));
                 }
-                if (fires.All(o => o.DistanceTo(p) > 4f)) fires.Add(p);
+                // one fire per 4 m: the first burning cell starts it, the rest add to its size
+                int fi = fires.FindIndex(o => o.at.DistanceTo(p) <= 4f);
+                if (fi < 0) fires.Add((p, 1, c.Base == Surface.Sludge, c));
+                else fires[fi] = (fires[fi].at, fires[fi].cells + 1, fires[fi].sludge, fires[fi].key);
             }
             if (c.Steam > 0f)
             {
                 float a = Mathf.Clamp(c.Steam / ElementTuning.SteamSeconds, 0.15f, 0.6f);
                 float rise = 0.4f + Mathf.PosMod(_t * 0.6f + seed * 0.01f, 1.4f);
                 steam.Add((At(p + Vector3.Up * rise, 1f, 0f, 0.8f + rise * 0.5f), new Color(1, 1, 1, a)));
+                if (steamAt.All(o => o.DistanceTo(p) > 2.5f)) steamAt.Add(p);
             }
             if (c.Charge > 0f && ((int)(_t * 20f) + seed) % 3 != 0)
             {
                 float rot = ((seed + (int)(_t * 30f)) % 628) / 100f;
                 sparks.Add((At(p + new Vector3(((seed >> 5) & 7) / 10f - 0.35f, 0.08f, ((seed >> 9) & 7) / 10f - 0.35f), 1f, rot), new Color(0.65f, 0.95f, 1f)));
             }
+            if (c.Charge > 0f)
+            {
+                var list = c.Now == Surface.Metal ? liveMetal : liveWater;
+                if (list.All(o => o.DistanceTo(p) > 3f)) list.Add(p);
+            }
             if (c.Wet > 0f && c.Now != Surface.Water && c.Now != Surface.Ice)
                 wet.Add((At(p + Vector3.Up * 0.025f), new Color(0.05f, 0.1f, 0.18f, 0.45f)));
         }
         Fill(_flames, flames); Fill(_steam, steam); Fill(_sparks, sparks); Fill(_wet, wet);
-        for (int i = 0; i < _lights.Count; i++)
+        Effects(fires, steamAt, liveWater, liveMetal);
+    }
+
+    /// <summary>The spec's effects over the ground and the burning structures (VFX build spec v1): small and medium fire,
+    /// sludge fire, smoke and embers, steam, live water and metal arcs, building fires. Every fire asks for a fire light;
+    /// the director lights the nearest 6 and keeps every pool and the particle total inside the caps.</summary>
+    void Effects(List<(Vector3 at, int cells, bool sludge, ElementCell key)> fires, List<Vector3> steamAt, List<Vector3> liveWater, List<Vector3> liveMetal)
+    {
+        var fx = Remiris.Vfx.VfxDirector.Instance;
+        if (fx == null) return;
+        var small = new List<Vector3>(); var medium = new List<Vector3>(); var sludge = new List<Vector3>(); var smoke = new List<Vector3>();
+        foreach (var f in fires)
         {
-            bool on = i < fires.Count;
-            _lights[i].Visible = on;
-            if (on) { _lights[i].GlobalPosition = fires[i] + Vector3.Up * 1.2f; _lights[i].LightEnergy = 2.2f + 0.5f * Mathf.Sin(_t * 11f + i); }
+            string id = f.sludge ? "fx_sludge_burn" : f.cells >= 6 ? "fx_fire_m" : "fx_fire_s";
+            (f.sludge ? sludge : f.cells >= 6 ? medium : small).Add(f.at);
+            if (f.sludge || f.cells >= 6) smoke.Add(f.at + Vector3.Up * 1.5f);
+            fx.FireLight($"g{f.key.X},{f.key.Z},{f.key.Level}", f.at, Remiris.Vfx.VfxSpec.Get(id), 0.35f);
         }
+        // burning structures: one building fire each, sized to the piece, and one light per building
+        var bAt = new List<Vector3>(); var bExt = new List<Vector3>();
+        foreach (var b in Breakable.All)
+        {
+            if (!b.Burning || b.Broken || !IsInstanceValid(b) || !b.IsInsideTree()) continue;
+            var box = b.Bounds();
+            bAt.Add(box.GetCenter()); bExt.Add(box.Size * 0.45f);
+            smoke.Add(box.GetCenter() + Vector3.Up * (box.Size.Y * 0.5f + 1f));
+            fx.FireLight("b" + b.GetInstanceId(), box.GetCenter(), Remiris.Vfx.VfxSpec.Get("fx_fire_l"), 0.35f);
+        }
+        fx.Hold("fx_fire_s", small);
+        fx.Hold("fx_fire_m", medium);
+        fx.Hold("fx_sludge_burn", sludge);
+        fx.Hold("fx_fire_l", bAt, bExt);
+        fx.Hold("fx_embers", medium.Concat(bAt).ToList());
+        fx.Hold("fx_smoke_fire", smoke);
+        fx.Hold("fx_steam", steamAt);
+        fx.Hold("fx_live_water", liveWater);
+        fx.Hold("fx_volt_arc", liveMetal);
+        var strobe = Remiris.Vfx.VfxSpec.Get("fx_live_water");
+        for (int i = 0; i < liveWater.Count; i++) fx.EffectLight($"lw{i}", liveWater[i], strobe, 1, 0.35f);
     }
 
     // ------------------------------------------------------------------ one-shot effects
     public void Flash(Vector3 at, float radius)
     {
-        var l = new OmniLight3D { LightColor = new Color(0.6f, 0.95f, 1f), LightEnergy = 8f, OmniRange = radius * 2.5f };
-        AddChild(l);
-        l.GlobalPosition = at + Vector3.Up;
+        // the flash light is one of the 2 shared effect lights (VFX spec caps), priority 2
+        Remiris.Vfx.VfxDirector.Instance?.EffectLight("blast" + _flashN++, at, new Remiris.Vfx.VfxRow { Id = "blast_flash", HasLight = true, LightColor = new Color(0.6f, 0.95f, 1f), LightEnergy = 8f, LightRange = radius * 2.5f, Flicker = "flash" }, 2, 0.45f);
         var ball = new MeshInstance3D { Mesh = new SphereMesh { Radius = radius * 0.5f, Height = radius }, MaterialOverride = Mat(new Color(0.75f, 0.97f, 1f, 0.55f), true, false, 3f) };
         ((StandardMaterial3D)ball.MaterialOverride).AlbedoColor = new Color(0.75f, 0.97f, 1f, 0.55f);
         AddChild(ball);
         ball.GlobalPosition = at;
         var tw = CreateTween();
         tw.TweenProperty(ball, "scale", Vector3.One * 2.2f, 0.35f);
-        tw.Parallel().TweenProperty(l, "light_energy", 0f, 0.45f);
-        tw.TweenCallback(Callable.From(() => { ball.QueueFree(); l.QueueFree(); }));
+        tw.TweenCallback(Callable.From(() => ball.QueueFree()));
     }
 
     /// <summary>Flames rising off a burning structure (its own emitter, sized to the structure).</summary>
@@ -239,8 +276,6 @@ public partial class ElementView : Node3D
         quad.SurfaceSetMaterial(0, Mat(new Color(1f, 0.55f, 0.15f, 0.9f), true, true, 2.5f, true));
         p.Mesh = quad;
         parent.AddChild(p);
-        var light = new OmniLight3D { LightColor = new Color(1f, 0.55f, 0.2f), LightEnergy = 2f, OmniRange = 6f };
-        p.AddChild(light);
         return p;
     }
 

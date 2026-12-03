@@ -383,7 +383,8 @@ public partial class Breakable : Node
         _overlay.EmissionEnabled = c.A > 0f && (Burning || Glow > 0f || Overcharge > 0.05f || Charged > 0f || Hot);
         _overlay.Emission = new Color(c.R, c.G, c.B);
         _overlay.EmissionEnergyMultiplier = Burning ? 2.5f : 1.5f;
-        if (Burning && _fire == null && Root != null) _fire = ElementView.FireBurst(Root, _box.Size);
+        // the building fire is the VFX director's fx_fire_l (ElementView.Effects); the old emitter stays only without one
+        if (Burning && _fire == null && Root != null && Remiris.Vfx.VfxDirector.Instance == null) _fire = ElementView.FireBurst(Root, _box.Size);
         if (_fire != null)
         {
             _fire.Emitting = Burning;
