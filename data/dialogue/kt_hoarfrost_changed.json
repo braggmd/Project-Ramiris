@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] King's Trial, hoarfrost: the room as it is now. One narration card, played on entry before kt_hoarfrost_enter (pacing fix P4).
+  "id": "kt_hoarfrost_changed",
+  "draft": true,
+  "start": "c",
+  "nodes": [
+    {
+      "id": "c",
+      "who": "Narration",
+      "line": "The ice has grown since you were last here.",
+      "next": "c_s2"
+    },
+    {
+      "id": "c_s2",
+      "who": "Narration",
+      "line": "The bridge hall is narrower, and the chasm is a hand wider."
+    }
+  ]
+}

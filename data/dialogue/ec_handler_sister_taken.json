@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Echo: how the Dustveil cells remember the handler (sister_taken).
+  "id": "ec_handler_sister_taken",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "District warden",
+      "line": "They say the handler's sister was taken,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "District warden",
+      "line": "and you were somewhere else when it happened.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "District warden",
+      "line": "The cells talk about it more than they'll say to you."
+    }
+  ],
+  "need": [
+    "handler.sister_taken"
+  ]
+}

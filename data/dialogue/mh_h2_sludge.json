@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The first sludge pool the player wades into.
+  "id": "mh_h2_sludge",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "It pulls at your boots like it wants to keep them.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Clean water would loosen its grip."
+    }
+  ]
+}

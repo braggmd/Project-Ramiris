@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Echo: the Road answered after the Handler, Lantern. The ask is to forgive.
+  "id": "ec_road2_lantern",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Aldric Sterling",
+      "line": "The handler's people are asking for terms. I'd rather hear them from you.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Aldric Sterling",
+      "line": "Would you forgive the ones who only carried letters?",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Aldric Sterling",
+      "line": "Some of them are children with satchels."
+    }
+  ],
+  "need": [
+    "road.gift2.lantern"
+  ]
+}

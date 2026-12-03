@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Twist: the core's housing is bolted shut; frost makes the bolts brittle and any blow snaps them. A Thrum ring does it too.
+  "id": "rg_shrine_brittle",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The core sits in a housing of old colony steel, bolted down tight.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Frost creeps over the bolt heads and they go grey and thin.",
+      "next": "n0_s3"
+    },
+    {
+      "id": "n0_s3",
+      "who": "Narration",
+      "line": "One knock, and they're gone."
+    }
+  ],
+  "need": [
+    "rc.shrine.on"
+  ]
+}

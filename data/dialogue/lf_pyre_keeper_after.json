@@ -7,13 +7,13 @@
     {
       "id": "l1",
       "who": "Narration",
-      "line": "The lamp in its head gutters and goes out. The braziers stay lit.",
+      "line": "The fire slides off it like a coat dropped on a chair, and inside there is only ash.",
       "next": "l1_s2"
     },
     {
       "id": "l1_s2",
       "who": "Narration",
-      "line": "They don't need it any more.",
+      "line": "The braziers stay lit. They don't need it any more.",
       "next": "l2"
     },
     {

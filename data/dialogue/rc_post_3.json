@@ -1,0 +1,46 @@
+{
+  // [DRAFT - Claude] Step 3: the far valley. The mother, by rc.post.end.
+  "id": "rc_post_3",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Widow Kell",
+      "line": "From him? Truly?",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "She doesn't open it in front of you.",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Narration",
+      "line": "She holds it against her chest with both hands and closes her eyes,",
+      "next": "b_s3"
+    },
+    {
+      "id": "b_s3",
+      "who": "Narration",
+      "line": "and the cough in the next room goes on and on.",
+      "next": "c"
+    },
+    {
+      "id": "c",
+      "who": "Widow Kell",
+      "line": "The medicine too. Sit. You'll have soup.",
+      "next": "c_s2"
+    },
+    {
+      "id": "c_s2",
+      "who": "Widow Kell",
+      "line": "Nobody comes over that ridge and leaves without soup."
+    }
+  ],
+  "need": [
+    "rc.post.end=delivered|rc.post.end=opened"
+  ]
+}

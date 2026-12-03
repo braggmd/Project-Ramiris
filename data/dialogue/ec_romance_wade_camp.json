@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Echo: Wade Merrick after the commit, at rest. The commit used to change nothing later.
+  "id": "ec_romance_wade_camp",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "I used to be good at being alone. You've ruined it. Thank you, I think.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Stop smiling. I'm trying to be solemn."
+    }
+  ],
+  "need": [
+    "romance.wade"
+  ]
+}

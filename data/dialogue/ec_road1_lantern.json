@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Echo: the Road answered after Choke 2, Lantern. The ask is to forgive.
+  "id": "ec_road1_lantern",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Shelter elder",
+      "line": "Someone ran from the line tonight. His mother asks you to forgive him.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Shelter elder",
+      "line": "She says he's only fifteen.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Shelter elder",
+      "line": "You held the stair. People think you can hold more."
+    }
+  ],
+  "need": [
+    "road.gift1.lantern"
+  ]
+}

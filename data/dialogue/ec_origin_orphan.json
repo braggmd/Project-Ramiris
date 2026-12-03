@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Echo: the Orphan origin at the overflow shelter.
+  "id": "ec_origin_orphan",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Shelter kid",
+      "line": "Third stall, knock twice. Half of us made that stair last time.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Shelter kid",
+      "line": "This year the little one on the left bunk says he followed your knock.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Shelter kid",
+      "line": "Don't tell him it was luck. He's decided it wasn't."
+    }
+  ],
+  "need": [
+    "origin.orphan"
+  ]
+}

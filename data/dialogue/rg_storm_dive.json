@@ -1,0 +1,34 @@
+{
+  // [DRAFT - Claude] After rc.storm.end=traded: the dive to the Graveyard's edge. Frost on the water makes an air bubble that holds for a breath; the bell is ancient stone and does not move.
+  "id": "rg_storm_dive",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Down past the reef into blue, then grey.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "At the Graveyard's edge an old bell sits on the seabed,",
+      "next": "n0_s3"
+    },
+    {
+      "id": "n0_s3",
+      "who": "Narration",
+      "line": "half buried, with Vasha's mark scratched into the sand beside it.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Whatever she wants down here, it isn't the bell. It's what's inside it."
+    }
+  ],
+  "need": [
+    "rc.storm.end=traded"
+  ]
+}

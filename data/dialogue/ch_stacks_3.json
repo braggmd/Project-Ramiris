@@ -17,7 +17,7 @@
           ]
         },
         {
-          "text": "Hand him the real pages for his silver.",
+          "text": "Hand him the real pages for his marks.",
           "goto": "sell",
           "need": [
             "chain.stacks.copies"
@@ -50,7 +50,7 @@
     {
       "id": "sell",
       "who": "Copyist",
-      "line": "Six silver. The Reader thanks you. He thanks everyone, eventually."
+      "line": "Six marks. The Reader thanks you. He thanks everyone, eventually."
     },
     {
       "id": "grab",

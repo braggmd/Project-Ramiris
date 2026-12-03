@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] The Test's aftermath if the player killed him (fl_flame.killed).
+  "id": "vf_test_killed",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Dame Ysra Vale",
+      "line": "It's done, then. The Flame doesn't keep prisoners, and now neither do you.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Orren doesn't look up from the map.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Narration",
+      "line": "He moves a pin, and his hand stays on it a little longer than it needs to."
+    }
+  ],
+  "need": [
+    "fl_flame.killed"
+  ]
+}

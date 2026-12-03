@@ -16,7 +16,7 @@
       "line": "The last owner went past the storm line to see what was there.",
       "options": [
         {
-          "text": "I'll take it. (2000 gold)",
+          "text": "I'll take it. (2000 marks)",
           "goto": "buy",
           "set": [
             "home.owned.outskirts_city_house.outskirts_city"
@@ -38,7 +38,7 @@
       "line": "Would I be selling his house?",
       "options": [
         {
-          "text": "I'll take it. (2000 gold)",
+          "text": "I'll take it. (2000 marks)",
           "goto": "buy",
           "set": [
             "home.owned.outskirts_city_house.outskirts_city"

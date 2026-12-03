@@ -1,0 +1,46 @@
+{
+  // [DRAFT - Claude] Field beat: the cryo vault. Rows of frosted pods with animals asleep inside; Cult adepts loading pods onto a sledge; Tobin tied to a pillar. A fight; the adepts' crate locks are colony metal, so frost then a blow breaks them.
+  "id": "rg_lake_vault",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "A long cold hall under the lake. Rows of frosted glass pods,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "and in every pod an animal you have no name for, curled up asleep.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Three grey robes are loading pods onto a sledge.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Narration",
+      "line": "Tobin is tied to a pillar with his own fishing line, furious.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Tobin Holt",
+      "line": "They're taking them up to make the wrong things out of. I saw the papers.",
+      "next": "n2_s2"
+    },
+    {
+      "id": "n2_s2",
+      "who": "Tobin Holt",
+      "line": "Get me loose!"
+    }
+  ],
+  "need": [
+    "rc.lake.on"
+  ]
+}

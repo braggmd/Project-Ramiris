@@ -1,0 +1,18 @@
+{
+  // [DRAFT - Claude] Echo: Ysolde Varn, the Almoner, before the fight, to a Lantern-leaning player.
+  "id": "ec_hunt_almoner_lantern",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Ysolde Varn, the Almoner",
+      "line": "They tell me you forgive. Forgiving is only another debt, and I'm good at those."
+    }
+  ],
+  "need": [
+    "road.gift1.lantern|road.gift2.lantern",
+    "road.gift1.lantern|road.gift3.lantern",
+    "road.gift2.lantern|road.gift3.lantern"
+  ]
+}

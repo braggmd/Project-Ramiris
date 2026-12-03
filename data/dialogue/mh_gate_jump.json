@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] The first jump in the light gravity.
+  "id": "mh_gate_jump",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "You come down slowly, as if the floor had to think about it."
+    }
+  ]
+}

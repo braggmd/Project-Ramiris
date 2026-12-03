@@ -1,0 +1,44 @@
+{
+  // [DRAFT - Claude] Between the doors, A. The bell hums after the first three Trials. Sets trials.wave2, which opens the Aqua, Thrum and Draw Trials.
+  "id": "a4_between_doors_a",
+  "draft": true,
+  "start": "hum",
+  "nodes": [
+    {
+      "id": "hum",
+      "who": "Bell-keeper",
+      "line": "It hasn't stopped since the sky opened. Not ringing. Humming, down in the rope.",
+      "options": [
+        {
+          "text": "What does it say?",
+          "goto": "say"
+        }
+      ]
+    },
+    {
+      "id": "say",
+      "who": "Bell-keeper",
+      "line": "Three more places answer it now. The sea, the root and the well.",
+      "next": "say_s2"
+    },
+    {
+      "id": "say_s2",
+      "who": "Bell-keeper",
+      "line": "I never heard them before the line.",
+      "options": [
+        {
+          "text": "I'll go.",
+          "goto": "go",
+          "set": [
+            "trials.wave2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "go",
+      "who": "Bell-keeper",
+      "line": "Come back and tell the city it was worth it."
+    }
+  ]
+}

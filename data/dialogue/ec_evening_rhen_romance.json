@@ -1,0 +1,23 @@
+{
+  // [DRAFT - Claude] Echo: the evening with rhen, if the romance stands (fade to black with implications).
+  "id": "ec_evening_rhen_romance",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "He doesn't go back to the herd until noon. He says the weather held him up.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "There was no weather."
+    }
+  ],
+  "need": [
+    "ws.epilogue.with=rhen",
+    "romance.rhen"
+  ]
+}

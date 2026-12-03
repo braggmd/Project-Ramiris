@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] After gap.fleet.taken: the current turns and pulls toward the trench. Draw pulls the player back to a mast; otherwise swim hard for the reef.
+  "id": "rg_fleet_taken",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The bell comes free, and the whole sea leans the other way.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The current takes you toward the trench. Slowly at first. Then not slowly.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "The masts are still close. Get a hand on one."
+    }
+  ],
+  "need": [
+    "gap.fleet.taken"
+  ]
+}

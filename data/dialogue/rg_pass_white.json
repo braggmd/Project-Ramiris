@@ -1,0 +1,34 @@
+{
+  // [DRAFT - Claude] After gap.pass.read: the edge storm past the window. Walking into the white drains health; the game turns the player round after 5 s.
+  "id": "rg_pass_white",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "You step out past the window into the white. The cold here isn't weather.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "It takes a little of you with every step.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "After a while you find yourself facing back down the road.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Narration",
+      "line": "You don't remember turning round."
+    }
+  ],
+  "need": [
+    "gap.pass.read"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  // [DRAFT - Claude] The seven hand marks at shoulder height, one per labyrinth. They glow for each labyrinth finished. Pure flavour.
+  "id": "mh_h3_marks",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Hand marks are pressed into the white stone at shoulder height.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Seven of them, a stride apart.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Some of them are glowing, very faintly. You put your own hand against the nearest.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Narration",
+      "line": "It fits."
+    }
+  ]
+}

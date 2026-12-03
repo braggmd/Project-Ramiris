@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] The daily side soft cap is reached (pay halves until dawn). Saiya says it so the HUD never has to.
+  "id": "fh_sy_cap",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "They've halved it. Everyone's mean after dark.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Saiya",
+      "line": "Sleep. Prices are kinder at dawn."
+    }
+  ],
+  "need": [
+    "comp.saiya.state=party"
+  ]
+}

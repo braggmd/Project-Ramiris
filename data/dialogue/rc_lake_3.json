@@ -1,0 +1,33 @@
+{
+  // [DRAFT - Claude] Step 3: Maren, after. Three versions by rc.lake.end.
+  "id": "rc_lake_3",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Maren Holt",
+      "line": "He's home. He's eaten twice and told me about it four times. Thank you.",
+      "options": [
+        {
+          "text": "And the holes?",
+          "goto": "h"
+        }
+      ]
+    },
+    {
+      "id": "h",
+      "who": "Maren Holt",
+      "line": "Open this morning, every one. Whatever wanted them shut has stopped wanting it.",
+      "next": "h_s2"
+    },
+    {
+      "id": "h_s2",
+      "who": "Maren Holt",
+      "line": "We fish."
+    }
+  ],
+  "need": [
+    "rc.lake.end=sealed|rc.lake.end=scholars|rc.lake.end=sold"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] The seven hand marks, if every labyrinth was finished.
+  "id": "mh_h3_marks_all",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "All seven glow. Every one fits your hand.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Somebody walked this ramp before you and left them for you to find."
+    }
+  ],
+  "need": [
+    "labyrinth.pyre.cleared",
+    "labyrinth.hoarfrost.cleared",
+    "labyrinth.volt.cleared",
+    "labyrinth.aqua.cleared",
+    "labyrinth.thrum.cleared",
+    "labyrinth.draw.cleared",
+    "labyrinth.dawnlight.cleared"
+  ]
+}

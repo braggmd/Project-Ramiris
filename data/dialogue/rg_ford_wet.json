@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Twist resolved: the roofs are soaked; the fire stops at the wet thatch.
+  "id": "rg_ford_wet",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The fire reaches the wet thatch and sulks there, smoking.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The Redcaps on the ridge stop cheering.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Headwoman Oda",
+      "line": "Three times we've watched it burn. Never once did it stop."
+    }
+  ],
+  "need": [
+    "rc.ford.on"
+  ]
+}

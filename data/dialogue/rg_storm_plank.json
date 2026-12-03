@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] The deck fight: the player knocks Vasha's mate off the plank.
+  "id": "rg_storm_plank",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Her mate goes off the end of the plank with a shout and a big splash.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The crew cheer. They'd cheer for anything.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Vasha Gale",
+      "line": "Well, he's buying."
+    }
+  ],
+  "need": [
+    "rc.storm.end=fought"
+  ]
+}

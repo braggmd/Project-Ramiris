@@ -1,0 +1,56 @@
+{
+  // [DRAFT - Claude] Romance, the last night before the ring tower with Rhen Windmane. Plays straight after ec_romance_rhen_gate. Fade to black on the last node.
+  "id": "rm_rhen_moon",
+  "draft": true,
+  "start": "set",
+  "nodes": [
+    {
+      "id": "set",
+      "who": "Narration",
+      "line": "Rhen has walked the horses down to the shore for the last time.",
+      "next": "set_s2"
+    },
+    {
+      "id": "set_s2",
+      "who": "Narration",
+      "line": "They can't climb where you're going.",
+      "next": "talk"
+    },
+    {
+      "id": "talk",
+      "who": "Rhen Windmane",
+      "line": "If I don't come down, tell the Clans I named a star and got the name wrong.",
+      "options": [
+        {
+          "text": "You're coming down.",
+          "goto": "a"
+        },
+        {
+          "text": "Tell them yourself.",
+          "goto": "b"
+        }
+      ]
+    },
+    {
+      "id": "a",
+      "who": "Rhen Windmane",
+      "line": "Then give me a reason to be sure of it.",
+      "next": "end"
+    },
+    {
+      "id": "b",
+      "who": "Rhen Windmane",
+      "line": "Fine. I'll tell them myself. Come here first.",
+      "next": "end"
+    },
+    {
+      "id": "end",
+      "who": "Narration",
+      "line": "On the shore below, the horses settle for the night. Up here, the door closes."
+    }
+  ],
+  "need": [
+    "romance.rhen",
+    "romance.rhen.night"
+  ]
+}

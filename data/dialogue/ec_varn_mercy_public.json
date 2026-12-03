@@ -1,0 +1,34 @@
+{
+  // [DRAFT - Claude] Echo: the public mercy, heard in the Almoner's hall.
+  "id": "ec_varn_mercy_public",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Ysolde Varn",
+      "line": "Somebody lifted a stall off one of mine on the horn night,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Ysolde Varn",
+      "line": "in front of the whole Ring.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Ysolde Varn",
+      "line": "I don't forget a good turn. Ask anyone in this hall.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Ysolde Varn",
+      "line": "Eat. Then we'll see what you want me to remember."
+    }
+  ],
+  "need": [
+    "fest.mercy.public"
+  ]
+}

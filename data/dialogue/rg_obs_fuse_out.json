@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Twist resolved: the fire on the hill is out.
+  "id": "rg_obs_fuse_out",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The last of the flame hisses out a stride short of the charges.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Smoke drifts up past the dome and the cat watches it go, offended.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Astronomer Pell Oakes",
+      "line": "They were going to blow it up while we were inside. With the receipts."
+    }
+  ],
+  "need": [
+    "rc.obs.on"
+  ]
+}

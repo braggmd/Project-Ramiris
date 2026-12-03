@@ -1,0 +1,23 @@
+{
+  // [DRAFT - Claude] Wade, if he still walks with the player (good branch): a gesture card. He moves to the player's off side, where he can see their hands.
+  "id": "sh_wade",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Wade looks at you for a long moment. Then he moves round to your other side,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "where he can see your hands, and stays there."
+    }
+  ],
+  "need": [
+    "power.shadow",
+    "companion.wade.loyal"
+  ]
+}

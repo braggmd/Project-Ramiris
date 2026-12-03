@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Echo: Lirael Mossvein before the final gate, if the romance stands.
+  "id": "ec_romance_lirael_gate",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lirael Mossvein",
+      "line": "If the gate takes me, the leaf is the only thing I'd want you to keep.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Lirael Mossvein",
+      "line": "So don't let it take me. Deal?"
+    }
+  ],
+  "need": [
+    "romance.lirael"
+  ]
+}

@@ -1,61 +1,163 @@
 {
-  // [DRAFT - Claude] Romance, one night with Lirael Mossvein after the commit (romance.lirael), in Act 4 before the Seal Break. Fade to black with implications [Oriid Direct - 20:05 - 12/02/2026]: suggestive staging and lines, the cut comes before anything is shown, no nudity, adults only. The last line is the morning after.
+  // [DRAFT - Claude] Romance, the night with Lirael Mossvein after the commit, in Act 4 before the Seal Break. Fade to black with implications [Oriid Direct - 20:05 - 12/02/2026]: the question is asked out loud and answered, the cut is the 'fade' node, the morning follows. 'Not tonight' leaves romance.lirael.night unset, so it plays again at a later rest. Full scene, 2026-12-03.
   "id": "rm_lirael_night",
   "draft": true,
-  "start": "n0",
+  "start": "set",
   "nodes": [
     {
-      "id": "n0",
+      "id": "set",
       "who": "Narration",
-      "line": "In the canopy room she shows you the oldest tree's rings,",
-      "next": "n0_s2"
+      "line": "The canopy room, at the top of the oldest tree.",
+      "next": "set_s2"
     },
     {
-      "id": "n0_s2",
+      "id": "set_s2",
       "who": "Narration",
-      "line": "a ring for every year, and puts your hand on the outermost.",
-      "next": "n1"
+      "line": "She shows you the rings in a cut branch,",
+      "next": "set_s3"
     },
     {
-      "id": "n1",
+      "id": "set_s3",
       "who": "Narration",
-      "line": "This one's ours, she says. It isn't finished.",
-      "next": "n2"
+      "line": "one for every year, and sets your fingers on the outermost.",
+      "next": "talk"
     },
     {
-      "id": "n2",
-      "who": "Narration",
-      "line": "The leaves above close like a hand. The room goes green and dim and warm.",
-      "next": "n3"
+      "id": "talk",
+      "who": "Lirael Mossvein",
+      "line": "This one's ours. It isn't finished.",
+      "next": "talk_s2"
     },
     {
-      "id": "n3",
+      "id": "talk_s2",
+      "who": "Lirael Mossvein",
+      "line": "Trees don't hurry, and I've decided I won't either.",
+      "options": [
+        {
+          "text": "How long does a ring take?",
+          "goto": "a1"
+        },
+        {
+          "text": "You've been thinking about this.",
+          "goto": "a2"
+        },
+        {
+          "text": "Let's go down. It's cold up here.",
+          "goto": "later"
+        }
+      ]
+    },
+    {
+      "id": "a1",
+      "who": "Lirael Mossvein",
+      "line": "A year. Or one night, if you're counting the way I am.",
+      "next": "hand"
+    },
+    {
+      "id": "a2",
+      "who": "Lirael Mossvein",
+      "line": "Since the first time you stood still long enough for me to look at you properly.",
+      "next": "hand"
+    },
+    {
+      "id": "hand",
+      "who": "Narration",
+      "line": "The leaves above close like a hand and the room goes green and dim.",
+      "next": "hand_s2"
+    },
+    {
+      "id": "hand_s2",
       "who": "Narration",
       "line": "She unpins her hair, and the moss on the walls glows a little brighter,",
-      "next": "n3_s2"
+      "next": "hand_s3"
     },
     {
-      "id": "n3_s2",
+      "id": "hand_s3",
       "who": "Narration",
       "line": "as if it were listening.",
-      "next": "n4"
+      "next": "ask"
     },
     {
-      "id": "n4",
-      "who": "Narration",
-      "line": "At first light there's a pressed leaf by your boot,",
-      "next": "n4_s2"
+      "id": "ask",
+      "who": "Lirael Mossvein",
+      "line": "I'm asking once, the way you'd ask a tree before you cut. Do you want to stay?",
+      "options": [
+        {
+          "text": "Yes.",
+          "goto": "yes",
+          "set": [
+            "romance.lirael.night"
+          ]
+        },
+        {
+          "text": "Not tonight.",
+          "goto": "later"
+        }
+      ]
     },
     {
-      "id": "n4_s2",
+      "id": "yes",
       "who": "Narration",
-      "line": "with two small dents where fingers held it.",
-      "next": "n4_s3"
+      "line": "She reaches past you and draws the hanging vines shut across the doorway.",
+      "next": "yes_s2"
     },
     {
-      "id": "n4_s3",
+      "id": "yes_s2",
       "who": "Narration",
-      "line": "She says she doesn't remember leaving it."
+      "line": "Far below, the river keeps on talking to itself.",
+      "next": "fade"
+    },
+    {
+      "id": "fade",
+      "who": "Narration",
+      "line": "The moss glows for a long while, and then it doesn't.",
+      "next": "morning"
+    },
+    {
+      "id": "morning",
+      "who": "Narration",
+      "line": "First light. There's a pressed leaf by your boot with two small dents in it,",
+      "next": "morning_s2"
+    },
+    {
+      "id": "morning_s2",
+      "who": "Narration",
+      "line": "where fingers held it hard.",
+      "next": "leaf"
+    },
+    {
+      "id": "leaf",
+      "who": "Lirael Mossvein",
+      "line": "I don't remember leaving that.",
+      "options": [
+        {
+          "text": "Liar.",
+          "goto": "m1"
+        },
+        {
+          "text": "Keep it.",
+          "goto": "m2"
+        }
+      ]
+    },
+    {
+      "id": "m1",
+      "who": "Lirael Mossvein",
+      "line": "Fine. I remember. I remember all of it. Give it here, it's going in the book."
+    },
+    {
+      "id": "m2",
+      "who": "Lirael Mossvein",
+      "line": "No, you keep it. Put it somewhere warm. It's the first leaf of the ring."
+    },
+    {
+      "id": "later",
+      "who": "Lirael Mossvein",
+      "line": "Then down we go. I'll ask again in a season. I'm good at seasons."
     }
+  ],
+  "need": [
+    "romance.lirael",
+    "!romance.lirael.night"
   ]
 }

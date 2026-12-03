@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Echo: Kaelin Windreed before the final gate, if the romance stands.
+  "id": "ec_romance_kaelin_gate",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Kaelin Windreed",
+      "line": "I've been thinking about after. A house with a roof that doesn't shake.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Kaelin Windreed",
+      "line": "Is that stupid?",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Kaelin Windreed",
+      "line": "Good. Then it's decided."
+    }
+  ],
+  "need": [
+    "romance.kaelin"
+  ]
+}

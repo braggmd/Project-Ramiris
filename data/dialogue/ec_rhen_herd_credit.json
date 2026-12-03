@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Echo: Rhen on the herd rights test (credit).
+  "id": "ec_rhen_herd_credit",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen Windmane",
+      "line": "You took the credit for the herd. The Clans haven't said anything about it.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Rhen Windmane",
+      "line": "They've written it down."
+    }
+  ],
+  "need": [
+    "rhen.herd_credit"
+  ]
+}

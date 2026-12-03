@@ -7,13 +7,13 @@
     {
       "id": "l1",
       "who": "Narration",
-      "line": "The floor of the last hall is a frozen lake.",
+      "line": "A bridge of ice runs out over a frozen lake.",
       "next": "l1_s2"
     },
     {
       "id": "l1_s2",
       "who": "Narration",
-      "line": "Under the ice, a woman in a veil is standing very still,",
+      "line": "At its far end, a woman in a veil is standing very still,",
       "next": "l1_s3"
     },
     {
@@ -25,7 +25,7 @@
     {
       "id": "l2",
       "who": "Narration",
-      "line": "She comes up through the ice without breaking it.",
+      "line": "She is made of ice from the hem up.",
       "next": "l2_s2"
     },
     {

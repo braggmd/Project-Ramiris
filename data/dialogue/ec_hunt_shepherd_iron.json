@@ -1,0 +1,18 @@
+{
+  // [DRAFT - Claude] Echo: Radomir Kessel, the Shepherd, before the fight, to an Iron-leaning player.
+  "id": "ec_hunt_shepherd_iron",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Radomir Kessel, the Shepherd",
+      "line": "You cut when you have to. A shepherd knows that. We are alike in the one honest way."
+    }
+  ],
+  "need": [
+    "road.gift1.iron|road.gift2.iron",
+    "road.gift1.iron|road.gift3.iron",
+    "road.gift2.iron|road.gift3.iron"
+  ]
+}

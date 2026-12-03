@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Echo: why the world ended, shown on the first New Game+ wake after the Unmaking (seal). The flag is kept in the profile like ngplus.seen and is set by the code that fires the Unmaking.
+  "id": "ec_unmaking_why_seal",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Four of the Cult's priests were still alive when the seal broke,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "and the race to stop it was lost. It opened at full strength.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "The window only finished what the ground had already agreed to."
+    }
+  ],
+  "need": [
+    "ngplus.unmaking.seal"
+  ]
+}

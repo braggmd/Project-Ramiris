@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] The cold door for a player with no Dawnlight: the far wall opens to the Shadow held on it for 3 s. Playability rule for the build: h1_far_wall accepts power shadow as well as dawnlight.
+  "id": "sh_h1_wall",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "You hold the dark against the far wall. The stone doesn't remember being a door.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "It simply stops being there, as if it had been asked by someone it knew."
+    }
+  ],
+  "need": [
+    "power.shadow"
+  ]
+}

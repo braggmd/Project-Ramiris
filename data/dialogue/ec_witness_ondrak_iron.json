@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Echo: a later priest has heard what the player did to the Mender (iron). The speaker is whichever priest is being fought; never plays for the priest whose own flag it is.
+  "id": "ec_witness_ondrak_iron",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "{speaker}",
+      "line": "They say the Mender's formula is in a box nobody will open.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "{speaker}",
+      "line": "Practical. I can respect that."
+    }
+  ],
+  "need": [
+    "cult.ondrak.stand_iron"
+  ]
+}

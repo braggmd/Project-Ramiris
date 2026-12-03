@@ -1,0 +1,42 @@
+{
+  // [DRAFT - Claude] Turn: the Epilogue on the Crown path with crown.knives. The Flame comes, and some of it does not stay.
+  "id": "vf_turn_knives",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The night after the crowning, a knock at the back door of the Old Castle.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Fewer knights than there should be.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Dame Ysra Vale",
+      "line": "You told the temple keeper you'd keep our knives for your enemies. Some of us heard.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Dame Ysra Vale",
+      "line": "Those ones have gone home.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Orren Mask",
+      "line": "I stayed. Somebody should be in the room when you ask."
+    }
+  ],
+  "need": [
+    "ws.leader=crown",
+    "crown.knives",
+    "veiled_flame.sworn"
+  ]
+}

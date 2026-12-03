@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Echo: the Road answered after the Spine gate, Lantern. The ask is to forgive.
+  "id": "ec_road3_lantern",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Road warden",
+      "line": "Some of the line broke and ran before the gate held. They're asking to come back.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Road warden",
+      "line": "They want to know if you'll forgive them.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Road warden",
+      "line": "I told them to ask you themselves."
+    }
+  ],
+  "need": [
+    "road.gift3.lantern"
+  ]
+}

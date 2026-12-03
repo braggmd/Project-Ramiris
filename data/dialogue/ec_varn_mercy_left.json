@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Echo: the walked-past runner, heard in the Almoner's hall.
+  "id": "ec_varn_mercy_left",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Ysolde Varn",
+      "line": "One of mine was left under a stall on the horn night. They got out on their own.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Ysolde Varn",
+      "line": "I only mention it because I like to know who walks past.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Ysolde Varn",
+      "line": "No judgment. Eat."
+    }
+  ],
+  "need": [
+    "fest.mercy.left"
+  ]
+}

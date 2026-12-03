@@ -25,7 +25,13 @@
     {
       "id": "a",
       "who": "Saiya",
-      "line": "My mother's. I turn it when I lie. You knew that. I let you."
+      "line": "The missionaries gave it to me. The first gift I ever had. I turn it when I lie.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Saiya",
+      "line": "You knew that. I let you."
     },
     {
       "id": "sit",

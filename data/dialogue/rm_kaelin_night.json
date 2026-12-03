@@ -1,49 +1,169 @@
 {
-  // [DRAFT - Claude] Romance, one night with Kaelin Windreed after the commit (romance.kaelin), in Act 4 before the Seal Break. Fade to black with implications [Oriid Direct - 20:05 - 12/02/2026]: suggestive staging and lines, the cut comes before anything is shown, no nudity, adults only. The last line is the morning after.
+  // [DRAFT - Claude] Romance, the night with Kaelin Windreed after the commit, in Act 4 before the Seal Break. Fade to black with implications [Oriid Direct - 20:05 - 12/02/2026]: the question is asked out loud and answered, the cut is the 'fade' node, the morning follows. 'Not tonight' leaves romance.kaelin.night unset, so it plays again at a later rest. Full scene, 2026-12-03.
   "id": "rm_kaelin_night",
   "draft": true,
-  "start": "n0",
+  "start": "set",
   "nodes": [
     {
-      "id": "n0",
+      "id": "set",
       "who": "Narration",
-      "line": "She sits close enough that the Shards at her belt go quiet, one by one.",
-      "next": "n1"
+      "line": "Her tent, late. The Shards on her belt are murmuring the way they always do,",
+      "next": "set_s2"
     },
     {
-      "id": "n1",
+      "id": "set_s2",
       "who": "Narration",
-      "line": "She says it's the first silence she's ever liked.",
-      "next": "n2"
+      "line": "other people's memories leaking out like heat.",
+      "next": "talk"
     },
     {
-      "id": "n2",
-      "who": "Narration",
-      "line": "She takes the last Shard off her belt and sets it face down,",
-      "next": "n2_s2"
+      "id": "talk",
+      "who": "Kaelin Windreed",
+      "line": "They never stop. Every one of them is somebody's best night or somebody's worst.",
+      "next": "talk_s2"
     },
     {
-      "id": "n2_s2",
-      "who": "Narration",
-      "line": "then lays your hand over her heart so you can feel it isn't a song.",
-      "next": "n3"
+      "id": "talk_s2",
+      "who": "Kaelin Windreed",
+      "line": "I've lived through hundreds of both.",
+      "options": [
+        {
+          "text": "What about yours?",
+          "goto": "a1"
+        },
+        {
+          "text": "Take them off.",
+          "goto": "a2"
+        },
+        {
+          "text": "Get some sleep. I'll sit outside.",
+          "goto": "later"
+        }
+      ]
     },
     {
-      "id": "n3",
-      "who": "Narration",
-      "line": "The tent flap falls. For once nothing is playing.",
-      "next": "n4"
+      "id": "a1",
+      "who": "Kaelin Windreed",
+      "line": "I've never had a best one of my own. I've only ever borrowed them.",
+      "next": "hand"
     },
     {
-      "id": "n4",
-      "who": "Narration",
-      "line": "In the morning every Shard on her belt is out of order, and she doesn't fix them.",
-      "next": "n4_s2"
+      "id": "a2",
+      "who": "Kaelin Windreed",
+      "line": "Bold. All right.",
+      "next": "a2b"
     },
     {
-      "id": "n4_s2",
+      "id": "a2b",
       "who": "Narration",
-      "line": "She says some things should stay where they were dropped."
+      "line": "She unhooks them one at a time and lays each Shard face down.",
+      "next": "a2b_s2"
+    },
+    {
+      "id": "a2b_s2",
+      "who": "Narration",
+      "line": "The tent goes quieter with every one.",
+      "next": "hand"
+    },
+    {
+      "id": "hand",
+      "who": "Narration",
+      "line": "When the last one is down she takes your hand and lays it flat over her heart.",
+      "next": "hand_s2"
+    },
+    {
+      "id": "hand_s2",
+      "who": "Narration",
+      "line": "It's going fast.",
+      "next": "ask"
+    },
+    {
+      "id": "ask",
+      "who": "Kaelin Windreed",
+      "line": "That's mine. That isn't a recording.",
+      "next": "ask_s2"
+    },
+    {
+      "id": "ask_s2",
+      "who": "Kaelin Windreed",
+      "line": "I want tonight to be the first memory nobody else can hear.",
+      "next": "ask_s3"
+    },
+    {
+      "id": "ask_s3",
+      "who": "Kaelin Windreed",
+      "line": "If you want that too, say so.",
+      "options": [
+        {
+          "text": "Yes.",
+          "goto": "yes",
+          "set": [
+            "romance.kaelin.night"
+          ]
+        },
+        {
+          "text": "Not tonight.",
+          "goto": "later"
+        }
+      ]
+    },
+    {
+      "id": "yes",
+      "who": "Narration",
+      "line": "She pulls the tent flap closed. For once, nothing in the dark is talking.",
+      "next": "fade"
+    },
+    {
+      "id": "fade",
+      "who": "Narration",
+      "line": "Outside, the fire burns down and nobody gets up to feed it.",
+      "next": "morning"
+    },
+    {
+      "id": "morning",
+      "who": "Narration",
+      "line": "Morning. Every Shard on her belt is out of order,",
+      "next": "morning_s2"
+    },
+    {
+      "id": "morning_s2",
+      "who": "Narration",
+      "line": "and she's looking at them as if they're someone else's mess.",
+      "next": "order"
+    },
+    {
+      "id": "order",
+      "who": "Kaelin Windreed",
+      "line": "I always put them back in order. Every night, since I was small.",
+      "options": [
+        {
+          "text": "Want help?",
+          "goto": "m1"
+        },
+        {
+          "text": "Leave them.",
+          "goto": "m2"
+        }
+      ]
+    },
+    {
+      "id": "m1",
+      "who": "Kaelin Windreed",
+      "line": "No. Some things should stay where they were dropped."
+    },
+    {
+      "id": "m2",
+      "who": "Kaelin Windreed",
+      "line": "I was going to. I wanted to hear you say it."
+    },
+    {
+      "id": "later",
+      "who": "Kaelin Windreed",
+      "line": "All right. Sit close enough that I can hear you breathing. That's a memory too."
     }
+  ],
+  "need": [
+    "romance.kaelin",
+    "!romance.kaelin.night"
   ]
 }

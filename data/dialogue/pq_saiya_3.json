@@ -13,13 +13,19 @@
     {
       "id": "n0_n2",
       "who": "Saiya",
-      "line": "He says he only kept the tanks warm. He says he was kind to us.",
+      "line": "He says he only kept the tanks warm. He says he was kind to them.",
       "next": "n1"
     },
     {
       "id": "n1",
       "who": "Saiya",
-      "line": "He was. That's the worst part. What do I do with a kind man who kept me in a tank?",
+      "line": "He was. That's the worst part.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Saiya",
+      "line": "What do I do with a kind man who keeps children in tanks?",
       "options": [
         {
           "text": "Tell him your name. Then leave.",

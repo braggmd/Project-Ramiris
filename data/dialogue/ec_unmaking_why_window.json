@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Echo: why the world ended, shown on the first New Game+ wake after the Unmaking (window). The flag is kept in the profile like ngplus.seen and is set by the code that fires the Unmaking.
+  "id": "ec_unmaking_why_window",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The stair was dark and the seal wasn't ready.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Nothing you carried was a match for it.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "So it stopped playing."
+    }
+  ],
+  "need": [
+    "ngplus.unmaking.window"
+  ]
+}

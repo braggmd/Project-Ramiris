@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] An NPC senses something off about the player, without remembering. Before the Reader fight, run 3 and later.
+  "id": "rb_sense_ruhl",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Konstantin Ruhl, the Reader",
+      "line": "There's a clause I don't remember writing, and it's about you.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Konstantin Ruhl, the Reader",
+      "line": "It says you will come back to this room. Sit down. Let's see how many times."
+    }
+  ]
+}

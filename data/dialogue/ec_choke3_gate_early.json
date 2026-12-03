@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Echo: the Spine gate closed early.
+  "id": "ec_choke3_gate_early",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Road warden",
+      "line": "The gate shut with half the Ring's grain on the wrong side of it.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Road warden",
+      "line": "Folk remember who said close it. They don't always remember why."
+    }
+  ],
+  "need": [
+    "choke3.gate_closed_early"
+  ]
+}

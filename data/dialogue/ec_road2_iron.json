@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Echo: the Road answered after the Handler, Iron. The ask is to deliver.
+  "id": "ec_road2_iron",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Aldric Sterling",
+      "line": "The handler's route will be gone by Friday if somebody delivers it.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Aldric Sterling",
+      "line": "I'm told you deliver.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Aldric Sterling",
+      "line": "Keep it quiet. The Guard will not have heard of it."
+    }
+  ],
+  "need": [
+    "road.gift2.iron"
+  ]
+}

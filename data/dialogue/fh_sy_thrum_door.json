@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] At Ironroot Cathedral (Thrum).
+  "id": "fh_sy_thrum_door",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "The trees ring when they move. If they stop ringing, run."
+    }
+  ],
+  "need": [
+    "comp.saiya.state=party"
+  ]
+}

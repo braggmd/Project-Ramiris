@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Between steps 1 and 2: dusk in the chime grove. The chimes say the player's name too.
+  "id": "rg_appr_dusk",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The chimes hang from every branch, and at dusk they ring on their own.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "You listen long enough and you hear it in them: your own name, very softly.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "It sounds like someone you miss. It isn't."
+    }
+  ],
+  "need": [
+    "rc.appr.on"
+  ]
+}

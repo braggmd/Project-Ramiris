@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Field beat: the shelter halfway. Petrus, frostbitten, with the bag. The hut's door is frozen shut; fire or a heavy blow opens it.
+  "id": "rg_post_hut",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "A stone shelter halfway along the ridge, door frozen into its frame.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Inside, someone has been scratching the same note on the wall for hours.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Petrus",
+      "line": "Bag's dry. Bag's always dry. My feet are another matter."
+    }
+  ],
+  "need": [
+    "rc.post.on"
+  ]
+}

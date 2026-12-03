@@ -1,0 +1,57 @@
+{
+  // [DRAFT - Claude] Region side-quest chain: talk in region_chains/, field beats with an element or combat twist in region_field/ (Claude/story/Region_chains_full_v1_OPTION.md).
+  "id": "q_rc_mouth",
+  "draft": true,
+  "kind": "district",
+  "title": "The River Mouth",
+  "acts": [
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "azure_shallows",
+  "heard": [],
+  "start": [],
+  "talk": [
+    "rc_mouth_1",
+    "rc_mouth_2",
+    "rc_mouth_3",
+    "rg_mouth_koi",
+    "rg_mouth_pipe",
+    "rg_mouth_walk"
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "goal": "Azure chain: The River Mouth, step 1.",
+      "done": [
+        "scene:rc_mouth_1"
+      ]
+    },
+    {
+      "id": "s2",
+      "goal": "Azure chain: The River Mouth, step 2.",
+      "done": [
+        "scene:rc_mouth_2"
+      ]
+    },
+    {
+      "id": "s3",
+      "goal": "Azure chain: The River Mouth, step 3.",
+      "done": [
+        "scene:rc_mouth_3"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.rc_mouth.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

@@ -14,10 +14,10 @@
       "id": "a_s2",
       "who": "Narration",
       "line": "One of them is someone you left hurt",
-      "next": "a_s2_s2"
+      "next": "a_s3"
     },
     {
-      "id": "a_s2_s2",
+      "id": "a_s3",
       "who": "Narration",
       "line": "while you were looking at what somebody else had.",
       "next": "b"

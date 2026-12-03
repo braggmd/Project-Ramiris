@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Echo: Ascension, the climb back down (endings read-through note 2, closed 2026-12-03).
+  "id": "ep_stair_descent",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "You come down the stair one step at a time. None of them stays lit behind you.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "At the bottom your companions are where you left them,",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Narration",
+      "line": "and nobody asks what it was like."
+    }
+  ],
+  "need": [
+    "ws.ending=ascension"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] After rc.appr.held: Fen at the chimes the next evening, holding his tongue.
+  "id": "rg_appr_held",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The next evening Fen stands under the chimes with his hands in his pockets",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "while they say his brother's name. He doesn't answer. He stays until they stop.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Fen",
+      "line": "Lesson three. It's harder than it reads."
+    }
+  ],
+  "need": [
+    "rc.appr.held"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Echo: Redemption at the stone. The player walked in with empty hands, so the crown scene is quieter.
+  "id": "ec_crown_redemption",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Temple keeper",
+      "line": "You walked into the seam with nothing, and walked back out. People noticed.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Temple keeper",
+      "line": "Nobody will press a crown on you. A few might hand you a broom.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Temple keeper",
+      "line": "That isn't an insult here."
+    }
+  ],
+  "need": [
+    "ws.ending=redemption"
+  ]
+}

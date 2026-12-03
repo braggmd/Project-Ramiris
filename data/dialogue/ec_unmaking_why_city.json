@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Echo: why the world ended, shown on the first New Game+ wake after the Unmaking (city). The flag is kept in the profile like ngplus.seen and is set by the code that fires the Unmaking.
+  "id": "ec_unmaking_why_city",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The lamps went out all through Act 4, district by district.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "By the time you reached the window, there was no city left to answer for.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "There was nothing left to hold on to."
+    }
+  ],
+  "need": [
+    "ngplus.unmaking.city"
+  ]
+}

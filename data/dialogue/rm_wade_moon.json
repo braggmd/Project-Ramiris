@@ -1,0 +1,62 @@
+{
+  // [DRAFT - Claude] Romance, the last night before the ring tower with Wade Merrick. Plays straight after ec_romance_wade_gate. Fade to black on the last node.
+  "id": "rm_wade_moon",
+  "draft": true,
+  "start": "set",
+  "nodes": [
+    {
+      "id": "set",
+      "who": "Narration",
+      "line": "He's taken his armour off without being asked.",
+      "next": "set_s2"
+    },
+    {
+      "id": "set_s2",
+      "who": "Narration",
+      "line": "It's already on the stone in its neat pile.",
+      "next": "hand"
+    },
+    {
+      "id": "hand",
+      "who": "Narration",
+      "line": "He holds out his bare hand, palm up, the way he did the first time.",
+      "options": [
+        {
+          "text": "Take it.",
+          "goto": "a"
+        },
+        {
+          "text": "Take it, and hold on.",
+          "goto": "b"
+        }
+      ]
+    },
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "His fingers close over yours, carefully.",
+      "next": "end"
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "He holds on too, hard enough that you can feel how afraid he is of tomorrow.",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Narration",
+      "line": "He will never tell you so.",
+      "next": "end"
+    },
+    {
+      "id": "end",
+      "who": "Narration",
+      "line": "The fire burns out. This time neither of you puts it out."
+    }
+  ],
+  "need": [
+    "romance.wade",
+    "romance.wade.night"
+  ]
+}

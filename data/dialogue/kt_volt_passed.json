@@ -43,7 +43,7 @@
     {
       "id": "close",
       "who": "Narration",
-      "line": "The old King looks at the closed switch, then at you, and nods once."
+      "line": "The old King looks at the closed switch, then at you. He nods once."
     },
     {
       "id": "past",

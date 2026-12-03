@@ -1,0 +1,39 @@
+{
+  // [DRAFT - Claude] Spacer A (pacing fix P4). Plays after two of Pyre, Hoarfrost, Volt Trials; opens the Aqua, Thrum and Draw Trials.
+  "id": "q_main_sc_4_09a",
+  "draft": true,
+  "kind": "main",
+  "title": "Between the doors: the bell",
+  "acts": [
+    "4"
+  ],
+  "heard": [],
+  "start": [
+    "labyrinth.pyre.trial|labyrinth.hoarfrost.trial",
+    "labyrinth.hoarfrost.trial|labyrinth.volt.trial",
+    "labyrinth.pyre.trial|labyrinth.volt.trial"
+  ],
+  "talk": [
+    "a4_between_doors_a"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Tell the Bell-keeper what the first three doors held.",
+      "done": [
+        "scene:a4_between_doors_a"
+      ]
+    }
+  ],
+  "done_sets": [
+    "trials.wave2",
+    "quest.main_sc_4_09a.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Hint after 40 s in the hall without holding Dawnlight on the far wall.
+  "id": "mh_h1_wall_hint",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Every other wall throws your light back at you. The far one drinks it."
+    }
+  ]
+}

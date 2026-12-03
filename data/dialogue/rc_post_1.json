@@ -1,0 +1,63 @@
+{
+  // [DRAFT - Claude] Step 1: the courier hut below the pass. Ilka runs post over the range and her last runner did not come back. Sets rc.post.on.
+  "id": "rc_post_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Ilka Rusk",
+      "line": "One bag, two days, over the top and down. Petrus has run it forty winters.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Ilka Rusk",
+      "line": "He left three days ago.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Ilka Rusk",
+      "line": "A Skirler flock's moved into the cornices this year.",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Ilka Rusk",
+      "line": "They hunt anything that walks the ridge alone.",
+      "options": [
+        {
+          "text": "I'll walk it.",
+          "goto": "y",
+          "set": [
+            "rc.post.on"
+          ]
+        },
+        {
+          "text": "Why not wait for spring?",
+          "goto": "w",
+          "set": [
+            "rc.post.on"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "y",
+      "who": "Ilka Rusk",
+      "line": "Take the spare bag. If you find him, it's his round. If you don't, it's yours."
+    },
+    {
+      "id": "w",
+      "who": "Ilka Rusk",
+      "line": "There's medicine in that bag for the far valley.",
+      "next": "w_s2"
+    },
+    {
+      "id": "w_s2",
+      "who": "Ilka Rusk",
+      "line": "Spring is a long time to have a cough."
+    }
+  ]
+}

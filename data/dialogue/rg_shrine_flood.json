@@ -1,0 +1,40 @@
+{
+  // [DRAFT - Claude] Twist: the crypt under the floor is flooded and the warm core is leaking charge into it. Shock fills the whole pool; freeze it to walk across, or wade at the cost of health.
+  "id": "rg_shrine_flood",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Under the floor, a crypt half full of water,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "and in the middle of it something humming.",
+      "next": "n0_s3"
+    },
+    {
+      "id": "n0_s3",
+      "who": "Narration",
+      "line": "Every so often, light skates across the surface.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Whatever's down there is leaking into the water.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Narration",
+      "line": "You'd feel it all the way up your legs."
+    }
+  ],
+  "need": [
+    "rc.shrine.on"
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  // [DRAFT - Claude] sc_2_02. Saiya at the outer gate with her cart as the map opens. She joins as the first companion (minor call). If the player says no, she waits at the gate and this file plays again.
+  "id": "fh_saiya_join",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Saiya",
+      "line": "The roads outside are open and the prices outside are better.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Saiya",
+      "line": "I need someone to walk beside the cart.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Saiya",
+      "line": "You need someone who knows which farmer is lying. I'm cheap. Today.",
+      "options": [
+        {
+          "text": "Come with me.",
+          "goto": "yes",
+          "set": [
+            "companion.saiya.joined",
+            "comp.saiya.state=party"
+          ]
+        },
+        {
+          "text": "What's the catch?",
+          "goto": "catch"
+        },
+        {
+          "text": "Not yet.",
+          "goto": "wait",
+          "set": [
+            "comp.saiya.waiting"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "catch",
+      "who": "Saiya",
+      "line": "I stop at every market. I take a tenth of anything we sell.",
+      "next": "catch_s2"
+    },
+    {
+      "id": "catch_s2",
+      "who": "Saiya",
+      "line": "And I don't fight before breakfast.",
+      "options": [
+        {
+          "text": "Deal.",
+          "goto": "yes",
+          "set": [
+            "companion.saiya.joined",
+            "comp.saiya.state=party"
+          ]
+        },
+        {
+          "text": "Not yet.",
+          "goto": "wait",
+          "set": [
+            "comp.saiya.waiting"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yes",
+      "who": "Saiya",
+      "line": "Good. Carry the light end."
+    },
+    {
+      "id": "wait",
+      "who": "Saiya",
+      "line": "The cart's here till the snow comes. So am I."
+    }
+  ],
+  "need": [
+    "companion.saiya.met",
+    "!companion.saiya.joined"
+  ]
+}

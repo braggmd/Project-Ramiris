@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Echo: Rhen on the herd rights test (shared).
+  "id": "ec_rhen_herd_shared",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen Windmane",
+      "line": "You shared the herd credit. Half the camp thinks you're soft.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Rhen Windmane",
+      "line": "The other half is who I'd follow."
+    }
+  ],
+  "need": [
+    "rhen.herd_shared"
+  ]
+}

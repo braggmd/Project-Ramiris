@@ -1,0 +1,49 @@
+{
+  // [DRAFT - Claude] Region side-quest chain: talk in region_chains/, field beats with an element or combat twist in region_field/ (Claude/story/Region_chains_full_v1_OPTION.md).
+  "id": "q_rc_path",
+  "draft": true,
+  "kind": "district",
+  "title": "The Path That Moved",
+  "acts": [
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "verdant_veil",
+  "heard": [],
+  "start": [],
+  "talk": [
+    "rc_path_1",
+    "rc_path_2",
+    "rg_path_gap",
+    "rg_path_moss",
+    "rg_path_wound"
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "goal": "Veil chain: The Path That Moved, step 1.",
+      "done": [
+        "scene:rc_path_1"
+      ]
+    },
+    {
+      "id": "s2",
+      "goal": "Veil chain: The Path That Moved, step 2.",
+      "done": [
+        "scene:rc_path_2"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.rc_path.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

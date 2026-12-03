@@ -1,0 +1,29 @@
+{
+  // [DRAFT - Claude] Echo: the Escaped slave origin who counted the steps and made no mark.
+  "id": "ec_origin_escaped_counted",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Shelter elder",
+      "line": "Two hundred and twelve steps from the Ring.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Shelter elder",
+      "line": "Most people run it in a hundred and fifty.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Shelter elder",
+      "line": "You were careful. Careful is how people last."
+    }
+  ],
+  "need": [
+    "origin.escaped",
+    "!origin.tally_marked"
+  ]
+}

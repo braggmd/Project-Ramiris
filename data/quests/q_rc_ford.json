@@ -1,0 +1,58 @@
+{
+  // [DRAFT - Claude] Region side-quest chain: talk in region_chains/, field beats with an element or combat twist in region_field/ (Claude/story/Region_chains_full_v1_OPTION.md).
+  "id": "q_rc_ford",
+  "draft": true,
+  "kind": "district",
+  "title": "The Ford That Burned",
+  "acts": [
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "endless_reach",
+  "heard": [],
+  "start": [],
+  "talk": [
+    "rc_ford_1",
+    "rc_ford_2",
+    "rc_ford_3",
+    "rg_ford_duel",
+    "rg_ford_raid",
+    "rg_ford_sister",
+    "rg_ford_wet"
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "goal": "Reach chain: The Ford That Burned, step 1.",
+      "done": [
+        "scene:rc_ford_1"
+      ]
+    },
+    {
+      "id": "s2",
+      "goal": "Reach chain: The Ford That Burned, step 2.",
+      "done": [
+        "scene:rc_ford_2"
+      ]
+    },
+    {
+      "id": "s3",
+      "goal": "Reach chain: The Ford That Burned, step 3.",
+      "done": [
+        "scene:rc_ford_3"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.rc_ford.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

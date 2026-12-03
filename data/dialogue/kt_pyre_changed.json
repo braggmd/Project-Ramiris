@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] King's Trial, pyre: the room as it is now. One narration card, played on entry before kt_pyre_enter (pacing fix P4).
+  "id": "kt_pyre_changed",
+  "draft": true,
+  "start": "c",
+  "nodes": [
+    {
+      "id": "c",
+      "who": "Narration",
+      "line": "Every lamp in the cellars is out.",
+      "next": "c_s2"
+    },
+    {
+      "id": "c_s2",
+      "who": "Narration",
+      "line": "The only light is what you carry, and it throws a longer shadow than it used to."
+    }
+  ]
+}

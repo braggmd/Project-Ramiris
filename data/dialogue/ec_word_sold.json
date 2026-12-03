@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Echo: the medicine sold in the plaza.
+  "id": "ec_word_sold",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Buyer",
+      "line": "You're the one who sold me the Almoner's medicine at ten times the price.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Buyer",
+      "line": "I watered it and sold it on at twenty. Good business.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Buyer",
+      "line": "Look me up if you ever have more."
+    }
+  ],
+  "need": [
+    "word.plaza_sold"
+  ]
+}

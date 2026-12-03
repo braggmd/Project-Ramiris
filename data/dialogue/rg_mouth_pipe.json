@@ -1,0 +1,34 @@
+{
+  // [DRAFT - Claude] Twist: the outflow pipe is iron and spewing. Frost seals it; a heavy blow on frozen iron breaks the mouth shut. Hybrids crawl out of it when it is blocked.
+  "id": "rg_mouth_pipe",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "An iron pipe juts out of the bank, coughing black into the river.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Something inside it is humming.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Freeze it and it stops.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Narration",
+      "line": "A heartbeat later, something knocks on the inside of the ice."
+    }
+  ],
+  "need": [
+    "rc.mouth.on"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  // [DRAFT - Claude] The Cult pushes the bell plaza stair before the Vow (pacing fix P2). The player holds the stair for three waves, then the bell is rung.
+  "id": "a3_bell_push_pre",
+  "draft": true,
+  "start": "warn",
+  "nodes": [
+    {
+      "id": "warn",
+      "who": "Bell-keeper",
+      "line": "They came up the plaza stair while you were reading. I can hold the rope.",
+      "next": "warn_s2"
+    },
+    {
+      "id": "warn_s2",
+      "who": "Bell-keeper",
+      "line": "I can't hold the stair.",
+      "options": [
+        {
+          "text": "Ring when I say. Not before.",
+          "goto": "hold",
+          "set": [
+            "bell.push_started"
+          ]
+        },
+        {
+          "text": "Stay behind me. I'll take the stair.",
+          "goto": "behind",
+          "set": [
+            "bell.push_started"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hold",
+      "who": "Bell-keeper",
+      "line": "Three pushes, and then they run out of people to send. Count them."
+    },
+    {
+      "id": "behind",
+      "who": "Bell-keeper",
+      "line": "I'll be right here. Behind the rope, behind you."
+    }
+  ]
+}

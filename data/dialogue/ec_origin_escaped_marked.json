@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Echo: the Escaped slave origin who added a mark to the wall.
+  "id": "ec_origin_escaped_marked",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Shelter elder",
+      "line": "Sixteen is a lot to carry on a wall.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Shelter elder",
+      "line": "Down here we keep a ledger for people who count.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Shelter elder",
+      "line": "It's yours, if you'd rather count on paper."
+    }
+  ],
+  "need": [
+    "origin.tally_marked"
+  ]
+}

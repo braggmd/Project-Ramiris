@@ -19,7 +19,7 @@
    "title": "Hoarfrost",
    "found": "Learned in the Ice Dungeon",
    "teaches": "What frost is for",
-   "text": "Control. A chilled foe slows and a frozen one stops, and a heavy blow shatters it. Water becomes a bridge, a ramp or a ladder. It reaches further when it is paired with water."
+   "text": "Control. A chilled foe slows and a frozen one stops, and a heavy blow shatters it. Water becomes a bridge or a ramp. It reaches further when it is paired with water."
   },
   {
    "id": "cx_pw_volt",
@@ -35,7 +35,7 @@
    "title": "Aqua",
    "found": "Learned in the Azure Shallows",
    "teaches": "What water is for",
-   "text": "Support and healing. Water heals, and it carries other powers. It fills cisterns, puts out fires and makes mud. A wet foe takes lightning harder and cold harder still."
+   "text": "Support and healing. Water heals, and it carries other powers. It fills cisterns and puts out fires. A wet foe takes lightning harder and cold harder still."
   },
   {
    "id": "cx_pw_thrum",
@@ -67,7 +67,7 @@
    "title": "Powers are rare",
    "found": "Act 1, when you first see someone use a tool instead",
    "teaches": "Why most people have none",
-   "text": "Most people in Lucendra live and work without a power. They have tools, weapons and long habit. A power is something a labyrinth gives, and a labyrinth gives one."
+   "text": "Most people in Lucendra live and work without a power. They have tools and long habit. A power is something a labyrinth gives, and a labyrinth gives one."
   },
   {
    "id": "cx_affinity",
@@ -155,7 +155,7 @@
    "title": "Standing",
    "found": "Act 1, when a faction first notices you",
    "teaches": "How groups treat you",
-   "text": "Each group keeps its own account of you: Hostile, Wary, Known, Trusted, Sworn. It changes what they sell, what they say and which doors open. It does not carry across to other groups."
+   "text": "Each group keeps its own account of you: Hostile, Wary, Known, Trusted, Sworn. It changes what they sell and which doors open. It does not carry across to other groups."
   },
   {
    "id": "cx_wanted",
@@ -259,7 +259,7 @@
    "title": "Work orders",
    "found": "Act 1, the first job board",
    "teaches": "How money comes in",
-   "text": "Each district posts a few jobs a day, small, medium and large. The pay rises with the act, and it resets every morning. Using a power on the job earns a little more."
+   "text": "Each district posts a few jobs a day, some small and some large. The pay rises with the act, and it resets every morning. Using a power on the job earns a little more."
   },
   {
    "id": "cx_supply",

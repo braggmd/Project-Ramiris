@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Echo: a household the player tasted and did not choose (brin).
+  "id": "ec_house_tasted_brin",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Brin Calder",
+      "line": "You chose another door. Fair. The stair's still here if you want it."
+    }
+  ],
+  "need": [
+    "household.tasted_brin",
+    "!household.brin"
+  ]
+}

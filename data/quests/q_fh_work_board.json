@@ -1,0 +1,47 @@
+{
+  // [DRAFT - Claude] First hours: brings in the work boards (world_content_v1.json).
+  "id": "q_fh_work_board",
+  "draft": true,
+  "kind": "work_order",
+  "title": "The work board",
+  "acts": [
+    "1"
+  ],
+  "where": "The Guard post by the Ring",
+  "giver": "Sergeant Holm",
+  "heard": [],
+  "start": [
+    "quest.main_sc_1_08.done"
+  ],
+  "talk": [
+    "fh_board_intro",
+    "fh_board_first_paid"
+  ],
+  "steps": [
+    {
+      "id": "board",
+      "goal": "Sergeant Holm pins the first notice since the lockdown",
+      "done": [
+        "scene:fh_board_intro"
+      ]
+    },
+    {
+      "id": "paid",
+      "goal": "Finish any notice and collect the pay",
+      "done": [
+        "work.first_paid"
+      ],
+      "hint": "Notices refresh at dawn"
+    }
+  ],
+  "done_sets": [
+    "quest.fh_work_board.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

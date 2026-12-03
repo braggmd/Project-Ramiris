@@ -7,7 +7,7 @@
     {
       "id": "a",
       "who": "Trader",
-      "line": "Three for a silver. Two if you look honest.",
+      "line": "Three for a mark. Two if you look honest.",
       "next": "b"
     },
     {

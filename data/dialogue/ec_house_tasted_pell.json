@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Echo: a household the player tasted and did not choose (pell).
+  "id": "ec_house_tasted_pell",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Esen Pell",
+      "line": "You chose another door. The ledger will survive, and I'll still have a desk for you."
+    }
+  ],
+  "need": [
+    "household.tasted_pell",
+    "!household.pell"
+  ]
+}

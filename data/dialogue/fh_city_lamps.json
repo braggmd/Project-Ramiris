@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] City bark after Pyre: the cellar lamps came back.
+  "id": "fh_city_lamps",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Woman at a well",
+      "line": "The cellar lamps came back on last night. All of them at once.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Woman at a well",
+      "line": "My husband says it's the pipes. My husband says everything's the pipes."
+    }
+  ],
+  "need": [
+    "labyrinth.pyre.cleared"
+  ]
+}

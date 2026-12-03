@@ -1,0 +1,18 @@
+{
+  // [DRAFT - Claude] Echo: Radomir Kessel, the Shepherd, before the fight, to a Lantern-leaning player.
+  "id": "ec_hunt_shepherd_lantern",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Radomir Kessel, the Shepherd",
+      "line": "You'd let them off the line? Everything off the line bites in the end."
+    }
+  ],
+  "need": [
+    "road.gift1.lantern|road.gift2.lantern",
+    "road.gift1.lantern|road.gift3.lantern",
+    "road.gift2.lantern|road.gift3.lantern"
+  ]
+}

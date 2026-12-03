@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Echo: the evening with saiya, if the romance stands (fade to black with implications).
+  "id": "ec_evening_saiya_romance",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "She stays after the lamps are lit. She says she is counting stock. She isn't."
+    }
+  ],
+  "need": [
+    "ws.epilogue.with=saiya",
+    "romance.saiya"
+  ]
+}

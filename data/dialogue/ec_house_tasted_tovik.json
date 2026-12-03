@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] Echo: a household the player tasted and did not choose (tovik).
+  "id": "ec_house_tasted_tovik",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Tovik Reed",
+      "line": "You chose another door. The whistle keeps. Come by when you want it."
+    }
+  ],
+  "need": [
+    "household.tasted_tovik",
+    "!household.tovik"
+  ]
+}

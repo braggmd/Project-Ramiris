@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Bark moon_warm: the player touches the warm wall with Rhen Windmane in the party.
+  "id": "mh_h1_warm_rhen",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen Windmane",
+      "line": "Warm like a horse's flank after a long ride. I don't like that one bit."
+    }
+  ],
+  "need": [
+    "comp.rhen.state=party"
+  ]
+}

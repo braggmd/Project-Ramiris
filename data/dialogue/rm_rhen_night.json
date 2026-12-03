@@ -1,61 +1,193 @@
 {
-  // [DRAFT - Claude] Romance, one night with Rhen Windmane after the commit (romance.rhen), in Act 4 before the Seal Break. Fade to black with implications [Oriid Direct - 20:05 - 12/02/2026]: suggestive staging and lines, the cut comes before anything is shown, no nudity, adults only. The last line is the morning after.
+  // [DRAFT - Claude] Romance, the night with Rhen Windmane after the commit, in Act 4 before the Seal Break. Fade to black with implications [Oriid Direct - 20:05 - 12/02/2026]: the question is asked out loud and answered, the cut is the 'fade' node, the morning follows. 'Not tonight' leaves romance.rhen.night unset, so it plays again at a later rest. Full scene, 2026-12-03.
   "id": "rm_rhen_night",
   "draft": true,
-  "start": "n0",
+  "start": "set",
   "nodes": [
     {
-      "id": "n0",
+      "id": "set",
       "who": "Narration",
-      "line": "He takes you up in the Sky Sentinel Grove at night",
-      "next": "n0_s2"
+      "line": "He takes you up to the Sky Sentinel Grove",
+      "next": "set_s2"
     },
     {
-      "id": "n0_s2",
+      "id": "set_s2",
       "who": "Narration",
-      "line": "and names every star the Clans use. He makes half of them up. You can tell which.",
-      "next": "n1"
+      "line": "after dark and names the stars the Clans steer by.",
+      "next": "set_s3"
     },
     {
-      "id": "n1",
+      "id": "set_s3",
       "who": "Narration",
-      "line": "He wants you to.",
-      "next": "n2"
+      "line": "About half of them he's making up.",
+      "next": "talk"
     },
     {
-      "id": "n2",
-      "who": "Narration",
-      "line": "Later he stops naming them. His hand is at the back of your neck, and he asks,",
-      "next": "n2_s2"
+      "id": "talk",
+      "who": "Rhen Windmane",
+      "line": "That one's the Lame Mare. That one beside it is the Second Lame Mare.",
+      "next": "talk_s2"
     },
     {
-      "id": "n2_s2",
-      "who": "Narration",
-      "line": "very quietly, whether you want to stay up here.",
-      "next": "n3"
+      "id": "talk_s2",
+      "who": "Rhen Windmane",
+      "line": "We had a lot of lame mares.",
+      "options": [
+        {
+          "text": "You're making these up.",
+          "goto": "a1"
+        },
+        {
+          "text": "Name one for me.",
+          "goto": "a2"
+        },
+        {
+          "text": "Let's ride back. It's late.",
+          "goto": "later"
+        }
+      ]
     },
     {
-      "id": "n3",
-      "who": "Narration",
-      "line": "The wind takes the rest.",
-      "next": "n3_s2"
+      "id": "a1",
+      "who": "Rhen Windmane",
+      "line": "Every one. My father did the same to me.",
+      "next": "a1_s2"
     },
     {
-      "id": "n3_s2",
-      "who": "Narration",
-      "line": "The horses stand very still, the way they do when someone has told them to.",
-      "next": "n4"
+      "id": "a1_s2",
+      "who": "Rhen Windmane",
+      "line": "I knew, and I let him, and that was the whole point of it.",
+      "next": "hand"
     },
     {
-      "id": "n4",
-      "who": "Narration",
-      "line": "At dawn he is still awake, and he has made up one more star. It's you.",
-      "next": "n4_s2"
+      "id": "a2",
+      "who": "Rhen Windmane",
+      "line": "I haven't earned the right one yet. Give me till morning.",
+      "next": "hand"
     },
     {
-      "id": "n4_s2",
+      "id": "hand",
       "who": "Narration",
-      "line": "He admits it's the worst one yet."
+      "line": "He stops talking.",
+      "next": "hand_s2"
+    },
+    {
+      "id": "hand_s2",
+      "who": "Narration",
+      "line": "His hand finds the back of your neck, warm through the cold, and stays there.",
+      "next": "ask"
+    },
+    {
+      "id": "ask",
+      "who": "Rhen Windmane",
+      "line": "I'll ask you plainly, because the Clans do.",
+      "next": "ask_s2"
+    },
+    {
+      "id": "ask_s2",
+      "who": "Rhen Windmane",
+      "line": "Do you want to stay up here with me tonight?",
+      "options": [
+        {
+          "text": "Yes.",
+          "goto": "yes",
+          "set": [
+            "romance.rhen.night"
+          ]
+        },
+        {
+          "text": "Not tonight.",
+          "goto": "later"
+        }
+      ]
+    },
+    {
+      "id": "yes",
+      "who": "Narration",
+      "line": "He spreads his riding cloak on the grass.",
+      "next": "yes_s2"
+    },
+    {
+      "id": "yes_s2",
+      "who": "Narration",
+      "line": "Down the slope the horses turn their heads away together,",
+      "next": "yes_s3"
+    },
+    {
+      "id": "yes_s3",
+      "who": "Narration",
+      "line": "the way they do when they've been told to.",
+      "next": "fade"
+    },
+    {
+      "id": "fade",
+      "who": "Narration",
+      "line": "The wind comes up over the Grove and takes the rest.",
+      "next": "morning"
+    },
+    {
+      "id": "morning",
+      "who": "Narration",
+      "line": "Dawn. He's sitting up with the cloak round both of you,",
+      "next": "morning_s2"
+    },
+    {
+      "id": "morning_s2",
+      "who": "Narration",
+      "line": "and he looks like a man who didn't sleep and doesn't mind.",
+      "next": "star"
+    },
+    {
+      "id": "star",
+      "who": "Rhen Windmane",
+      "line": "I made up one more. Low in the east, the bright one. It's you.",
+      "next": "star_s2"
+    },
+    {
+      "id": "star_s2",
+      "who": "Rhen Windmane",
+      "line": "It's the worst name I've ever given a star.",
+      "options": [
+        {
+          "text": "What's it called?",
+          "goto": "m1"
+        },
+        {
+          "text": "Keep it to yourself.",
+          "goto": "m2"
+        }
+      ]
+    },
+    {
+      "id": "m1",
+      "who": "Rhen Windmane",
+      "line": "The Mare That Stayed. I told you it was bad."
+    },
+    {
+      "id": "m2",
+      "who": "Rhen Windmane",
+      "line": "Good. A Clan man should have one secret.",
+      "next": "m2_s2"
+    },
+    {
+      "id": "m2_s2",
+      "who": "Rhen Windmane",
+      "line": "Mine's up there now, where everyone can see it."
+    },
+    {
+      "id": "later",
+      "who": "Rhen Windmane",
+      "line": "Then we ride back. I'll ask again somewhere with a better view.",
+      "next": "later_s2"
+    },
+    {
+      "id": "later_s2",
+      "who": "Rhen Windmane",
+      "line": "There's always a better view."
     }
+  ],
+  "need": [
+    "romance.rhen",
+    "!romance.rhen.night"
   ]
 }

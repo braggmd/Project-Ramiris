@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Echo: the Festival race, grown up.
+  "id": "ec_job_tam_raced",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Tam",
+      "line": "There you are. Still carrying the sweets, with that head start of yours.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Tam",
+      "line": "I never did catch you, on the halo stair or since."
+    }
+  ],
+  "need": [
+    "fest.raced"
+  ]
+}

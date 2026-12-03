@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The far wall opens when Dawnlight is held on it for 3 s.
+  "id": "mh_h1_wall",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "You hold your light on the far wall. For a long moment, nothing.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Then the stone remembers it was ever a door, and lets you through."
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Claude] After the Drowned Mercy. If every sore was healed before the last blow, it sinks whole.
+  // [DRAFT - Claude] After the Drowned Mercy. The basins run clear (Keeper Fight Looks, 12/03).
   "id": "lf_aqua_keeper_after",
   "draft": true,
   "start": "l1",
@@ -7,13 +7,19 @@
     {
       "id": "l1",
       "who": "Narration",
-      "line": "It sinks slowly. The water around it runs clear for the first time.",
+      "line": "She lies back in the water and closes her eyes.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Narration",
+      "line": "The basins run clear, one after another, all the way down.",
       "next": "l2"
     },
     {
       "id": "l2",
       "who": "Narration",
-      "line": "At the bottom of the pool something with long ears is carved into the stone,",
+      "line": "At the bottom of the deepest basin something with long ears is carved into the stone,",
       "next": "l2_s2"
     },
     {

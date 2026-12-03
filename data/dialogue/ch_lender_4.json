@@ -36,7 +36,7 @@
           "road": "iron"
         },
         {
-          "text": "Take your tenth. The stall-keepers will manage.",
+          "text": "Take your fifth. The stall-keepers will manage.",
           "goto": "share",
           "set": [
             "chain.lender.end=share"

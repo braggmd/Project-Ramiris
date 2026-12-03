@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] King's Trial, thrum: the room as it is now. One narration card, played on entry before kt_thrum_enter (pacing fix P4).
+  "id": "kt_thrum_changed",
+  "draft": true,
+  "start": "c",
+  "nodes": [
+    {
+      "id": "c",
+      "who": "Narration",
+      "line": "The roots have grown over the bells.",
+      "next": "c_s2"
+    },
+    {
+      "id": "c_s2",
+      "who": "Narration",
+      "line": "The sound comes through the wood now, low and slow."
+    }
+  ]
+}

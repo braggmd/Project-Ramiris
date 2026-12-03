@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Twist: the Tallow Men's cage is iron and they are holding it. Shock through the cage stuns all of them; the foal's own sparks do the same if she is frightened.
+  "id": "rg_foal_cage",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Four Tallow Men are walking an iron cage toward her on poles, slow and careful.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The foal backs up against a post and starts to glow.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Wick-boss Harl",
+      "line": "Easy, girl. Easy. Nobody needs to get lit up."
+    }
+  ],
+  "need": [
+    "rc.foal.on"
+  ]
+}

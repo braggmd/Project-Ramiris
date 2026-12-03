@@ -1,0 +1,81 @@
+{
+  // [DRAFT - Claude] Step 1: the ice fishers at Greyglass Lake. Maren's son Tobin went out to the far holes and did not come back. Sets rc.lake.on.
+  "id": "rc_lake_1",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "Ice fishers' huts on a lake frozen white to the far shore.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Narration",
+      "line": "Most of the fishing holes have frozen over in the night, in neat round lids.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Maren Holt",
+      "line": "Holes don't close that fast. Not in one night.",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Maren Holt",
+      "line": "Something under there wants them shut.",
+      "next": "c"
+    },
+    {
+      "id": "c",
+      "who": "Maren Holt",
+      "line": "My boy Tobin went out to the far holes at dawn. His sledge is still there. He isn't.",
+      "options": [
+        {
+          "text": "I'll find him.",
+          "goto": "y",
+          "set": [
+            "rc.lake.on"
+          ]
+        },
+        {
+          "text": "What's under the lake?",
+          "goto": "w",
+          "set": [
+            "rc.lake.on"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "y",
+      "who": "Maren Holt",
+      "line": "Go round the dark ice. It's thin where it's dark.",
+      "next": "y_s2"
+    },
+    {
+      "id": "y_s2",
+      "who": "Maren Holt",
+      "line": "Everybody knows that, and Tobin knows it best."
+    },
+    {
+      "id": "w",
+      "who": "Maren Holt",
+      "line": "Water, the elders say. Before that, the colony.",
+      "next": "w_s2"
+    },
+    {
+      "id": "w_s2",
+      "who": "Maren Holt",
+      "line": "My grandmother said there were lights down there once, when the ice was clear.",
+      "next": "w_s3"
+    },
+    {
+      "id": "w_s3",
+      "who": "Maren Holt",
+      "line": "Bring him home."
+    }
+  ]
+}

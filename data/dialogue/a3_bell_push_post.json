@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The plaza push is held (pacing fix P2). Plays after the third wave, then a3_vow follows.
+  "id": "a3_bell_push_post",
+  "draft": true,
+  "start": "held",
+  "nodes": [
+    {
+      "id": "held",
+      "who": "Bell-keeper",
+      "line": "That was the last of them. My hands won't stop shaking.",
+      "next": "held_s2"
+    },
+    {
+      "id": "held_s2",
+      "who": "Bell-keeper",
+      "line": "Give me a moment, and then we ring it."
+    }
+  ]
+}

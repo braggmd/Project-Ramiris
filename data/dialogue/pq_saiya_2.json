@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Claude] The Hummer, Middle: the Hummer is a frightened old clerk, once the Mender's tank-keeper. He remembers her number.
+  // [DRAFT - Claude] The Hummer, Middle: the Hummer is a young clerk who keeps the tanks in the Mender's lab. Saiya's own lab is long gone (she killed everyone in it when she escaped, 95 years ago; Saiya canon v1.1, Oriid direct). He hums the song the old keepers hummed, and he knows her number from the Cult's book.
   "id": "pq_saiya_2",
   "draft": true,
   "start": "n0",
@@ -7,13 +7,19 @@
     {
       "id": "n0",
       "who": "Saiya",
-      "line": "He's smaller than I remembered. Everything is.",
+      "line": "He's young. He wasn't born when I got out.",
+      "next": "n0_n2"
+    },
+    {
+      "id": "n0_n2",
+      "who": "Narration",
+      "line": "He hums the same song.",
       "next": "n1"
     },
     {
       "id": "n1",
       "who": "Saiya",
-      "line": "He said my number. Not my name. He never knew my name."
+      "line": "He said my number. Not my name. They still keep the book."
     }
   ]
 }

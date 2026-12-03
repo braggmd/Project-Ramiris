@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Echo: pushing the crowd into the Warden's line.
+  "id": "ec_winter_crowd_shield",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Shelter elder",
+      "line": "There's a woman who still says you pushed her into the Warden's line.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Shelter elder",
+      "line": "She also says she's alive.",
+      "next": "n1_n2"
+    },
+    {
+      "id": "n1_n2",
+      "who": "Narration",
+      "line": "She doesn't say which of the two she tells people first."
+    }
+  ],
+  "need": [
+    "choke2.crowd_shield"
+  ]
+}

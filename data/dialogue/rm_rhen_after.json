@@ -1,0 +1,41 @@
+{
+  // [DRAFT - Claude] Romance, the morning after the night with Rhen Windmane: Kaelin Windreed notices and says as much as is polite, and a little more.
+  "id": "rm_rhen_after",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Kaelin Windreed",
+      "line": "Rhen's renamed a star.",
+      "next": "n0_n2"
+    },
+    {
+      "id": "n0_n2",
+      "who": "Narration",
+      "line": "He's telling everyone.",
+      "next": "n0_n3"
+    },
+    {
+      "id": "n0_n3",
+      "who": "Kaelin Windreed",
+      "line": "He's told the horses twice.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Kaelin Windreed",
+      "line": "I've heard a great many memories of mornings like this one.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Kaelin Windreed",
+      "line": "They all sound the way his voice sounds today."
+    }
+  ],
+  "need": [
+    "romance.rhen.night",
+    "comp.kaelin.state=party"
+  ]
+}

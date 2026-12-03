@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Echo: a later priest has heard what the player did to the Chandler (lantern). The speaker is whichever priest is being fought; never plays for the priest whose own flag it is.
+  "id": "ec_witness_saur_lantern",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "{speaker}",
+      "line": "They say the lower Ring has power again.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "{speaker}",
+      "line": "Generous. It buys you nothing here."
+    }
+  ],
+  "need": [
+    "cult.saur.stand_lantern"
+  ]
+}

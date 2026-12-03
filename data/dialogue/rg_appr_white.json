@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] After rc.appr.answered: what Fen met in the trees. A white-stone figure that walks, and a fight in the grove at dawn.
+  "id": "rg_appr_white",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "At dawn, a figure comes out of the trees after him.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "White stone, the shape of a boy a little older than Fen, walking stiffly.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Fen",
+      "line": "It said it was him. It used his voice. Please don't let it follow me home."
+    }
+  ],
+  "need": [
+    "rc.appr.answered"
+  ]
+}

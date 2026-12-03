@@ -1,0 +1,29 @@
+{
+  // [DRAFT - Claude] Rhen Windmane's answer to the Shadow, at the first rest after the tomb. They stay; nothing here clears a flag.
+  "id": "sh_rhen",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen Windmane",
+      "line": "The horses won't come near you now. I'm still here. Don't make me sorry for it.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Rhen Windmane",
+      "line": "My grandmother said there's a wind that blows the wrong way across the Reach.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Rhen Windmane",
+      "line": "You smell like it."
+    }
+  ],
+  "need": [
+    "power.shadow",
+    "comp.rhen.state=party"
+  ]
+}

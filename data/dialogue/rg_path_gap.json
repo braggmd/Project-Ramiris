@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Twist: a gully the trees opened. Draw pulls a fallen trunk across it; frost on the stream below makes a crossing; or the long way round.
+  "id": "rg_path_gap",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "A gully that wasn't on any map, opened up overnight.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "A fallen trunk lies on the far side.",
+      "next": "n0_s3"
+    },
+    {
+      "id": "n0_s3",
+      "who": "Narration",
+      "line": "It would make a fine bridge, if it were on this side."
+    }
+  ],
+  "need": [
+    "rc.path.on"
+  ]
+}

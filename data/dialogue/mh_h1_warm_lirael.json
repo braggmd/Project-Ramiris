@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Bark moon_warm: the player touches the warm wall with Lirael Mossvein in the party.
+  "id": "mh_h1_warm_lirael",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lirael Mossvein",
+      "line": "There's a pulse in it. Slow. Like sap in winter, only it's never been winter here."
+    }
+  ],
+  "need": [
+    "comp.lirael.state=party"
+  ]
+}

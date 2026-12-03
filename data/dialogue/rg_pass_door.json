@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Twist: the way-station door is frozen colony metal; frost makes the lock brittle for 8 s and a blow breaks it. Fire thaws it slowly.
+  "id": "rg_pass_door",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The way-station door won't move. Frost has crept into the lock and set it like glue.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Colony metal, though. Cold makes it brittle."
+    }
+  ]
+}

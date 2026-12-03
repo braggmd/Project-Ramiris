@@ -1,0 +1,34 @@
+{
+  // [DRAFT - Claude] The Test's aftermath if the player refused to kill the surrendered cultist (fl_flame.refused).
+  "id": "vf_test_refused",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Dame Ysra Vale",
+      "line": "I heard. You told a knight of the Flame no, to her face,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Dame Ysra Vale",
+      "line": "over a man who'd have killed you a week ago.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Dame Ysra Vale",
+      "line": "Good. Some of us would have done it. There used to be fewer of those.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Orren Mask",
+      "line": "I'd have done it."
+    }
+  ],
+  "need": [
+    "fl_flame.refused"
+  ]
+}

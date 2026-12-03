@@ -1,0 +1,58 @@
+{
+  // [DRAFT - Claude] Region side-quest chain: talk in region_chains/, field beats with an element or combat twist in region_field/ (Claude/story/Region_chains_full_v1_OPTION.md).
+  "id": "q_rc_dam",
+  "draft": true,
+  "kind": "district",
+  "title": "The Dam Keepers",
+  "acts": [
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "whispering_groves",
+  "heard": [],
+  "start": [],
+  "talk": [
+    "rc_dam_1",
+    "rc_dam_2",
+    "rc_dam_3",
+    "rg_dam_camp",
+    "rg_dam_freeze",
+    "rg_dam_night",
+    "rg_dam_spill"
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "goal": "Groves chain: The Dam Keepers, step 1.",
+      "done": [
+        "scene:rc_dam_1"
+      ]
+    },
+    {
+      "id": "s2",
+      "goal": "Groves chain: The Dam Keepers, step 2.",
+      "done": [
+        "scene:rc_dam_2"
+      ]
+    },
+    {
+      "id": "s3",
+      "goal": "Groves chain: The Dam Keepers, step 3.",
+      "done": [
+        "scene:rc_dam_3"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.rc_dam.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

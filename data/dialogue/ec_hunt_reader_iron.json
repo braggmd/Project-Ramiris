@@ -1,0 +1,18 @@
+{
+  // [DRAFT - Claude] Echo: Konstantin Ruhl, the Reader, before the fight, to an Iron-leaning player.
+  "id": "ec_hunt_reader_iron",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Konstantin Ruhl, the Reader",
+      "line": "A decisive reader signs without reading. Sit down. I'll show you what you've signed."
+    }
+  ],
+  "need": [
+    "road.gift1.iron|road.gift2.iron",
+    "road.gift1.iron|road.gift3.iron",
+    "road.gift2.iron|road.gift3.iron"
+  ]
+}

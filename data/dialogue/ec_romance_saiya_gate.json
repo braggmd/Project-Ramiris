@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Echo: Saiya before the final gate, if the romance stands.
+  "id": "ec_romance_saiya_gate",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "Whatever's on the other side of that gate,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Saiya",
+      "line": "I'd like to come back and be insufferable about it with you.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Saiya",
+      "line": "That's all. Go on."
+    }
+  ],
+  "need": [
+    "romance.saiya"
+  ]
+}

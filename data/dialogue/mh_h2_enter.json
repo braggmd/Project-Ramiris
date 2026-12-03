@@ -1,0 +1,31 @@
+{
+  // [DRAFT - Claude] The Cult's scaffold: black iron catwalks up pale stone. Four thralls below, a Warden on the first walk, two Skirlers on the top.
+  "id": "mh_h2_enter",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Black iron catwalks climb the pale stone in three levels,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "bolted in by people who were in a hurry.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Down here, black sludge lies in pools.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Narration",
+      "line": "Up there, something on four legs is waiting at the first rail."
+    }
+  ]
+}

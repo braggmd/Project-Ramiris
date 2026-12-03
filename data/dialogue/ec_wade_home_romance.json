@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Echo: Wade's homecoming, if the romance stands. the one who waited for him has him home, and he knows what it cost.
+  "id": "ec_wade_home_romance",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Later, when she has gone to put the kettle on,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "he holds your eyes a moment and bows his head, once.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Then he laughs, which you have heard him do twice."
+    }
+  ],
+  "need": [
+    "romance.wade"
+  ]
+}

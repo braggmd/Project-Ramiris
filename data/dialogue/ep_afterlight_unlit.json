@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] Echo: Afterlight for a player who never lit the wick in the Prologue. Replaces ep_afterlight when !fest.lit_wick (the base file now needs fest.lit_wick).
+  "id": "ep_afterlight_unlit",
+  "draft": true,
+  "start": "wick",
+  "nodes": [
+    {
+      "id": "wick",
+      "who": "Lamp-tender",
+      "line": "You never got to light one, did you. That night went wrong first. Here.",
+      "options": [
+        {
+          "text": "Light it.",
+          "goto": "lit",
+          "set": [
+            "epilogue.ring_relit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lit",
+      "who": "Lamp-tender",
+      "line": "She's old now.",
+      "next": "lit_n2"
+    },
+    {
+      "id": "lit_n2",
+      "who": "Narration",
+      "line": "She watches the flame catch and doesn't say anything else."
+    }
+  ],
+  "need": [
+    "!fest.lit_wick"
+  ]
+}

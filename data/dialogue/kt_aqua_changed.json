@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] King's Trial, aqua: the room as it is now. One narration card, played on entry before kt_aqua_enter (pacing fix P4).
+  "id": "kt_aqua_changed",
+  "draft": true,
+  "start": "c",
+  "nodes": [
+    {
+      "id": "c",
+      "who": "Narration",
+      "line": "The basins have moved. Water stands where the floor was."
+    }
+  ]
+}

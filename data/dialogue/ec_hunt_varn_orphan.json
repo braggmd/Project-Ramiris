@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Echo: the Almoner knows a stair child.
+  "id": "ec_hunt_varn_orphan",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Ysolde Varn, the Almoner",
+      "line": "I fed you when you came up that stair. You ate three rolls and said thank you twice.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Ysolde Varn, the Almoner",
+      "line": "I keep the count of everyone I've fed. It's the only count I trust."
+    }
+  ],
+  "need": [
+    "origin.orphan"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] The Celestial notices the Shadow at the start of tier 2. Sparse, drawn out, faintly amused.
+  "id": "sh_cel_notice",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "The Celestial (chorus)",
+      "line": "Ah.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "The Celestial (chorus)",
+      "line": "You brought me an empty hand. Like him.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "The Celestial (chorus)",
+      "line": "How thoughtful."
+    }
+  ],
+  "need": [
+    "power.shadow"
+  ]
+}

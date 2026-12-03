@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Echo: Kaelin Windreed after the commit, at rest. The commit used to change nothing later.
+  "id": "ec_romance_kaelin_camp",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Kaelin Windreed",
+      "line": "Morning. I took your watch. Don't make the face.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Kaelin Windreed",
+      "line": "The Shards are quiet when you're near. I noticed before I admitted it."
+    }
+  ],
+  "need": [
+    "romance.kaelin"
+  ]
+}

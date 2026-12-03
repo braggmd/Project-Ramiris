@@ -1,0 +1,23 @@
+{
+  // [DRAFT - Claude] Romance, the morning after the night with Lirael Mossvein: Saiya notices and says as much as is polite, and a little more.
+  "id": "rm_lirael_after",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "There's moss on your collar. Fresh moss. The canopy room kind.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Saiya",
+      "line": "Don't. I sell information for a living, and this one I'm keeping for free."
+    }
+  ],
+  "need": [
+    "romance.lirael.night",
+    "comp.saiya.state=party"
+  ]
+}

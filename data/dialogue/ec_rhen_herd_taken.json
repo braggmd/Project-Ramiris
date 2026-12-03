@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Echo: Rhen on the herd rights test (taken).
+  "id": "ec_rhen_herd_taken",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen Windmane",
+      "line": "You took the herd for the Clans and left them the credit.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Rhen Windmane",
+      "line": "It's the most Windborne thing anyone's done in years."
+    }
+  ],
+  "need": [
+    "rhen.herd_taken"
+  ]
+}

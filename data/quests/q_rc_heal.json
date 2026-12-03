@@ -1,0 +1,49 @@
+{
+  // [DRAFT - Claude] Region side-quest chain: talk in region_chains/, field beats with an element or combat twist in region_field/ (Claude/story/Region_chains_full_v1_OPTION.md).
+  "id": "q_rc_heal",
+  "draft": true,
+  "kind": "district",
+  "title": "The Healer's Silence",
+  "acts": [
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "verdant_veil",
+  "heard": [],
+  "start": [],
+  "talk": [
+    "rc_heal_1",
+    "rc_heal_2",
+    "rg_heal_down",
+    "rg_heal_fire",
+    "rg_heal_tree"
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "goal": "Veil chain: The Healer's Silence, step 1.",
+      "done": [
+        "scene:rc_heal_1"
+      ]
+    },
+    {
+      "id": "s2",
+      "goal": "Veil chain: The Healer's Silence, step 2.",
+      "done": [
+        "scene:rc_heal_2"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.rc_heal.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

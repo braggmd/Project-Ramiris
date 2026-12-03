@@ -1,0 +1,35 @@
+{
+  // [DRAFT - Claude] Kaelin Windreed's answer to the Shadow, at the first rest after the tomb. They stay; nothing here clears a flag.
+  "id": "sh_kaelin",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Kaelin Windreed",
+      "line": "Every Shard on my belt went quiet when you came out of that tomb.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Kaelin Windreed",
+      "line": "They're afraid of you.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Kaelin Windreed",
+      "line": "I've heard what Cassius sounded like at the Summit.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Kaelin Windreed",
+      "line": "You sound a little like that now."
+    }
+  ],
+  "need": [
+    "power.shadow",
+    "comp.kaelin.state=party"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The scaffold is quiet.
+  "id": "mh_h2_clear",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The last of them goes still. The catwalks tick as they cool.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Above the top walk the stone runs on white and bare. Nobody got a bolt into it."
+    }
+  ]
+}

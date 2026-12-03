@@ -1,0 +1,45 @@
+{
+  // [DRAFT - Claude] Between the doors, B. A breath before the tomb. No flags set.
+  "id": "a4_between_doors_b",
+  "draft": true,
+  "start": "last",
+  "nodes": [
+    {
+      "id": "last",
+      "who": "{speaker}",
+      "line": "That is six doors. There is one more, and it isn't in the city.",
+      "next": "last_s2"
+    },
+    {
+      "id": "last_s2",
+      "who": "{speaker}",
+      "line": "It's under the old tomb in the northwest.",
+      "next": "last_s3"
+    },
+    {
+      "id": "last_s3",
+      "who": "{speaker}",
+      "line": "Nobody has been in since the First King lay down.",
+      "options": [
+        {
+          "text": "I know.",
+          "goto": "know"
+        },
+        {
+          "text": "Then why am I going?",
+          "goto": "why"
+        }
+      ]
+    },
+    {
+      "id": "know",
+      "who": "{speaker}",
+      "line": "Then you know what you're carrying."
+    },
+    {
+      "id": "why",
+      "who": "{speaker}",
+      "line": "Because the last door asks for light that is your own. Nobody can lend it."
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Door: returning with clean water.
+  "id": "fl_kin_door_done",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Kin healer Wren Ashfall",
+      "line": "Clear all the way to the bottom. You walked the trees for this.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Kin healer Wren Ashfall",
+      "line": "The Elder will want to see you. She doesn't want to see many people."
+    }
+  ],
+  "need": [
+    "quest.faction_verdant_kin.door"
+  ]
+}

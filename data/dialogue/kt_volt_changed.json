@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] King's Trial, volt: the room as it is now. One narration card, played on entry before kt_volt_enter (pacing fix P4).
+  "id": "kt_volt_changed",
+  "draft": true,
+  "start": "c",
+  "nodes": [
+    {
+      "id": "c",
+      "who": "Narration",
+      "line": "The line hums with the power cut. Every switch is warm to the touch."
+    }
+  ]
+}

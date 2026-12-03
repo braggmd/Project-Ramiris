@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Echo: the Road answered after Choke 2, Iron. The ask is to deliver.
+  "id": "ec_road1_iron",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Shelter elder",
+      "line": "The Guard wants to know whether you can end the next wave",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Shelter elder",
+      "line": "as fast as you ended this one.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Shelter elder",
+      "line": "You broke the line. People think you can break the next."
+    }
+  ],
+  "need": [
+    "road.gift1.iron"
+  ]
+}

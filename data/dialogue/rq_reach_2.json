@@ -6,19 +6,19 @@
   "nodes": [
     {
       "id": "n0",
-      "who": "Hollis Varn",
+      "who": "Hollis Dray",
       "line": "When the Thunderstep comes through, the craters light up like bowls of fire.",
       "next": "n1"
     },
     {
       "id": "n1",
-      "who": "Hollis Varn",
+      "who": "Hollis Dray",
       "line": "That pylon hasn't moved since before my grandmother.",
       "next": "n1_s2"
     },
     {
       "id": "n1_s2",
-      "who": "Hollis Varn",
+      "who": "Hollis Dray",
       "line": "Wonder what it'd do with a bellyful of storm."
     }
   ]

@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Bark moon_warm: the player touches the warm wall with Kaelin Windreed in the party.
+  "id": "mh_h1_warm_kaelin",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Kaelin Windreed",
+      "line": "It isn't a memory. It's happening now. I can't hear the end of it."
+    }
+  ],
+  "need": [
+    "comp.kaelin.state=party"
+  ]
+}

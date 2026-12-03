@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Twist: frost on the open sluice freezes the flow and holds the gate until the keepers can wind it shut.
+  "id": "rg_dam_freeze",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "You freeze the water pouring through the open sluice.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "It stops mid-fall in a wall of white, and the wheel jams against it.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Dam keeper Hanne",
+      "line": "Hold it! Hold it there! I'm coming with the crank."
+    }
+  ],
+  "need": [
+    "rc.dam.on"
+  ]
+}

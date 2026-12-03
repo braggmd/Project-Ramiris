@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] At an outside market, her tenth.
+  "id": "fh_sy_market",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "My tenth. Don't count it. It's rude to count in front of me."
+    }
+  ],
+  "need": [
+    "comp.saiya.state=party"
+  ]
+}

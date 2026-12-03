@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Before step 3: Corran's sister in the Ford, if the player talked.
+  "id": "rg_ford_sister",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Ford woman",
+      "line": "Corran? He used to carry me on his shoulders to see the Clans ride past.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Ford woman",
+      "line": "Tell him supper's at dark. Tell him I'll set a plate."
+    }
+  ],
+  "need": [
+    "rc.ford.talked"
+  ]
+}

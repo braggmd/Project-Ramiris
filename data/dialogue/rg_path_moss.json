@@ -1,0 +1,34 @@
+{
+  // [DRAFT - Claude] Between steps 1 and 2: reading the moss. The trees move when unseen; Draw pulls a fallen trunk across a gap; the bark letters lie.
+  "id": "rg_path_moss",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The trees shift when you look away.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The bark letters on them point three different ways at once.",
+      "next": "n0_s3"
+    },
+    {
+      "id": "n0_s3",
+      "who": "Narration",
+      "line": "The moss on the stones all grows thickest on one side.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Moss can't lie. It's too slow."
+    }
+  ],
+  "need": [
+    "rc.path.on"
+  ]
+}

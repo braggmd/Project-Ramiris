@@ -1,0 +1,85 @@
+{
+  // [DRAFT - Claude] Errand: Thornwhisper sends seed and medicine to a village in the calcification band. Paid in medicine. Sets quest.faction_verdant_kin.errand.
+  "id": "fl_kin_errand",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "Elder Thornwhisper is very old and very small,",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Narration",
+      "line": "and she sits in a chair grown from the floor of the canopy hall.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Elder Thornwhisper",
+      "line": "There's a village on the Reach side",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Elder Thornwhisper",
+      "line": "where the people are turning to stone a little at a time. Seed for their fields.",
+      "next": "b_s3"
+    },
+    {
+      "id": "b_s3",
+      "who": "Elder Thornwhisper",
+      "line": "Medicine for the stiffness. Our runners won't go near it.",
+      "next": "c"
+    },
+    {
+      "id": "c",
+      "who": "Elder Thornwhisper",
+      "line": "They're afraid it catches. It doesn't. Will you carry it?",
+      "options": [
+        {
+          "text": "I'll carry it.",
+          "goto": "yes",
+          "set": [
+            "quest.faction_verdant_kin.errand"
+          ],
+          "standing": {
+            "nomads": 1
+          },
+          "heart": "good"
+        },
+        {
+          "text": "What do I get?",
+          "goto": "pay",
+          "set": [
+            "quest.faction_verdant_kin.errand"
+          ],
+          "standing": {
+            "nomads": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "yes",
+      "who": "Elder Thornwhisper",
+      "line": "Then you'll come back with something to tell me.",
+      "next": "yes_s2"
+    },
+    {
+      "id": "yes_s2",
+      "who": "Elder Thornwhisper",
+      "line": "I'm too old to walk there and too stubborn to stop wanting to know."
+    },
+    {
+      "id": "pay",
+      "who": "Elder Thornwhisper",
+      "line": "Medicine of your own, when you bring the empty sacks back. Fair is fair."
+    }
+  ],
+  "need": [
+    "quest.faction_verdant_kin.door"
+  ]
+}

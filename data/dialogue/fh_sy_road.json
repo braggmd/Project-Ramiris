@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] After the first road encounter with Saiya.
+  "id": "fh_sy_road",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "The road always wants something from you. Sometimes it's only a push."
+    }
+  ],
+  "need": [
+    "comp.saiya.state=party"
+  ]
+}

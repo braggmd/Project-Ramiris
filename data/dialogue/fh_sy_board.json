@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] At a work board outside the city with Saiya.
+  "id": "fh_sy_board",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "Read me the pay first. Then tell me what they want."
+    }
+  ],
+  "need": [
+    "comp.saiya.state=party",
+    "work.board.known"
+  ]
+}

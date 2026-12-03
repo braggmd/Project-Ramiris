@@ -1,0 +1,58 @@
+{
+  // [DRAFT - Claude] Region side-quest chain: talk in region_chains/, field beats with an element or combat twist in region_field/ (Claude/story/Region_chains_full_v1_OPTION.md).
+  "id": "q_rc_obs",
+  "draft": true,
+  "kind": "district",
+  "title": "The Observatory's Debt",
+  "acts": [
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "verdant_crowns",
+  "heard": [],
+  "start": [],
+  "talk": [
+    "rc_obs_1",
+    "rc_obs_2",
+    "rc_obs_3",
+    "rg_obs_dome",
+    "rg_obs_fuse",
+    "rg_obs_fuse_out",
+    "rg_obs_thugs"
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "goal": "Crowns chain: The Observatory's Debt, step 1.",
+      "done": [
+        "scene:rc_obs_1"
+      ]
+    },
+    {
+      "id": "s2",
+      "goal": "Crowns chain: The Observatory's Debt, step 2.",
+      "done": [
+        "scene:rc_obs_2"
+      ]
+    },
+    {
+      "id": "s3",
+      "goal": "Crowns chain: The Observatory's Debt, step 3.",
+      "done": [
+        "scene:rc_obs_3"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.rc_obs.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

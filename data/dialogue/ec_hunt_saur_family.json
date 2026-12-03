@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Echo: the Chandler and a child who was sent out with a coin.
+  "id": "ec_hunt_saur_family",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Mathilde Saur, the Chandler",
+      "line": "Someone left a lamp in a window for you, once. A latch, a lamp, a coin.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Mathilde Saur, the Chandler",
+      "line": "I know what a light left on is worth. I put a price on all of them."
+    }
+  ],
+  "need": [
+    "origin.family"
+  ]
+}

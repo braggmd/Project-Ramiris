@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] The first notice paid. Plays once.
+  "id": "fh_board_first_paid",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Sergeant Holm",
+      "line": "That's one. Come back at dawn. There's always another."
+    }
+  ],
+  "need": [
+    "work.first_paid"
+  ]
+}

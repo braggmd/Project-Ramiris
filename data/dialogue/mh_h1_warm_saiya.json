@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Bark moon_warm: the player touches the warm wall with Saiya in the party.
+  "id": "mh_h1_warm_saiya",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "It's warm. Stone isn't warm. I've sold a lot of stone."
+    }
+  ],
+  "need": [
+    "comp.saiya.state=party"
+  ]
+}

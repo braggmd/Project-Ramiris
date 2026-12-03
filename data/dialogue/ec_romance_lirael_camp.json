@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Echo: Lirael Mossvein after the commit, at rest. The commit used to change nothing later.
+  "id": "ec_romance_lirael_camp",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lirael Mossvein",
+      "line": "I pressed a leaf in your journal. Don't look. It'll make sense when it dries.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Lirael Mossvein",
+      "line": "I never thought I'd keep anything twice."
+    }
+  ],
+  "need": [
+    "romance.lirael"
+  ]
+}

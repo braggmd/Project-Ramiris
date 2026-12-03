@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Before step 3: the river runs clear; the first koi come back.
+  "id": "rg_mouth_koi",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Net-mender Isa",
+      "line": "There. Did you see? Gold, under the bridge. One. That's how it starts.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "A flick of gold under the water, then gone. Then another."
+    }
+  ],
+  "need": [
+    "rc.mouth.blocked"
+  ]
+}

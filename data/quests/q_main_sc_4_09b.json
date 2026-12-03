@@ -1,0 +1,38 @@
+{
+  // [DRAFT - Claude] Spacer B (pacing fix P4). Plays after two of Aqua, Thrum, Draw Trials. No flags beyond done.
+  "id": "q_main_sc_4_09b",
+  "draft": true,
+  "kind": "main",
+  "title": "Between the doors: the last one",
+  "acts": [
+    "4"
+  ],
+  "heard": [],
+  "start": [
+    "labyrinth.aqua.trial|labyrinth.thrum.trial",
+    "labyrinth.thrum.trial|labyrinth.draw.trial",
+    "labyrinth.aqua.trial|labyrinth.draw.trial"
+  ],
+  "talk": [
+    "a4_between_doors_b"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Hear what waits under the old tomb.",
+      "done": [
+        "scene:a4_between_doors_b"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.main_sc_4_09b.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

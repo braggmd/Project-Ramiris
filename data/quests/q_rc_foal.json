@@ -1,0 +1,49 @@
+{
+  // [DRAFT - Claude] Region side-quest chain: talk in region_chains/, field beats with an element or combat twist in region_field/ (Claude/story/Region_chains_full_v1_OPTION.md).
+  "id": "q_rc_foal",
+  "draft": true,
+  "kind": "district",
+  "title": "The Thunder Foal",
+  "acts": [
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "endless_reach",
+  "heard": [],
+  "start": [],
+  "talk": [
+    "rc_foal_1",
+    "rc_foal_2",
+    "rg_foal_cage",
+    "rg_foal_calm",
+    "rg_foal_storm"
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "goal": "Reach chain: The Thunder Foal, step 1.",
+      "done": [
+        "scene:rc_foal_1"
+      ]
+    },
+    {
+      "id": "s2",
+      "goal": "Reach chain: The Thunder Foal, step 2.",
+      "done": [
+        "scene:rc_foal_2"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.rc_foal.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

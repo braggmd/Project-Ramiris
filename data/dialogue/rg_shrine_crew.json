@@ -1,0 +1,34 @@
+{
+  // [DRAFT - Claude] Between steps 1 and 2: the scrap crew at the shrine, prying plates off the floor. A short fight.
+  "id": "rg_shrine_crew",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The scrap crew has the shrine half stripped.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Old copper plates lie stacked by the door,",
+      "next": "n0_s3"
+    },
+    {
+      "id": "n0_s3",
+      "who": "Narration",
+      "line": "and somebody is levering up the floor with a crowbar.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Scrap boss",
+      "line": "This is a claim. Find your own hill."
+    }
+  ],
+  "need": [
+    "rc.shrine.on"
+  ]
+}

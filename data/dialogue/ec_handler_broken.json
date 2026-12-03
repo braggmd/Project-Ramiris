@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Echo: how the Dustveil cells remember the handler (broken).
+  "id": "ec_handler_broken",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "District warden",
+      "line": "They say you broke the handler in front of the cells, and nobody has seen him since.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "District warden",
+      "line": "The cells talk about it more than they'll say to you."
+    }
+  ],
+  "need": [
+    "handler.broken"
+  ]
+}

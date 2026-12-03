@@ -1,0 +1,55 @@
+{
+  // [DRAFT - Claude] Saiya's second stall visit: the Collector's book. It opens the book and its Leads tab. No new NPC.
+  "id": "fh_saiya_book",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Saiya",
+      "line": "You're back. Nobody comes back.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Saiya",
+      "line": "Here. Someone meant to write down everything in the world in this.",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Saiya",
+      "line": "They gave up at fish.",
+      "options": [
+        {
+          "text": "How much?",
+          "goto": "price",
+          "set": [
+            "item.collectors_book"
+          ]
+        },
+        {
+          "text": "Why give it to me?",
+          "goto": "why",
+          "set": [
+            "item.collectors_book"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "price",
+      "who": "Saiya",
+      "line": "For you, nothing. For anyone watching, a great deal. Put it away."
+    },
+    {
+      "id": "why",
+      "who": "Saiya",
+      "line": "You look like someone who goes places. Write them down. Somebody should."
+    }
+  ],
+  "need": [
+    "quest.main_sc_1_11.done",
+    "!item.collectors_book"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Between steps 1 and 2: the Redcaps come back while the player is in the Ford. A raid defence; thatch roofs catch and spread; water on the roofs stops it.
+  "id": "rg_ford_raid",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Torches on the ridge at dusk. The Redcaps are back early.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "By the time you're out of the headwoman's door, the first roof is burning.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Headwoman Oda",
+      "line": "The well! Get the roofs wet before it jumps!"
+    }
+  ],
+  "need": [
+    "rc.ford.on"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] The first Lead reaches tier 3 and marks the map.
+  "id": "fh_sy_lead_marked",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "There. Now it's on the map, and so are we. Somebody else heard that rumour too."
+    }
+  ],
+  "need": [
+    "comp.saiya.state=party"
+  ]
+}

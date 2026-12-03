@@ -1,0 +1,57 @@
+{
+  // [DRAFT - Claude] Region side-quest chain: talk in region_chains/, field beats with an element or combat twist in region_field/ (Claude/story/Region_chains_full_v1_OPTION.md).
+  "id": "q_rc_post",
+  "draft": true,
+  "kind": "district",
+  "title": "The Snow Courier",
+  "acts": [
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "ice_range",
+  "heard": [],
+  "start": [],
+  "talk": [
+    "rc_post_1",
+    "rc_post_2",
+    "rc_post_3",
+    "rc_post_3_sold",
+    "rg_post_hut",
+    "rg_post_ridge"
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "goal": "Ice Range chain: The Snow Courier, step 1.",
+      "done": [
+        "scene:rc_post_1"
+      ]
+    },
+    {
+      "id": "s2",
+      "goal": "Ice Range chain: The Snow Courier, step 2.",
+      "done": [
+        "scene:rc_post_2"
+      ]
+    },
+    {
+      "id": "s3",
+      "goal": "Ice Range chain: The Snow Courier, step 3.",
+      "done": [
+        "scene:rc_post_3|scene:rc_post_3_sold"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.rc_post.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

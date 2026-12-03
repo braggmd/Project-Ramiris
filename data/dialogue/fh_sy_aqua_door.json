@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] At the Azure Shallows entrance (Aqua, her power).
+  "id": "fh_sy_aqua_door",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "Water that remembers what you did to it.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Saiya",
+      "line": "Be gentle in there. It notices."
+    }
+  ],
+  "need": [
+    "comp.saiya.state=party"
+  ]
+}

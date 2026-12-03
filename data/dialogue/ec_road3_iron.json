@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Echo: the Road answered after the Spine gate, Iron. The ask is to deliver.
+  "id": "ec_road3_iron",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Road warden",
+      "line": "The Houses want to know whether you can lead a counter-charge on the road",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Road warden",
+      "line": "before the next convoy.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Road warden",
+      "line": "They've put coin up. I told them you would not take it, so they put up more."
+    }
+  ],
+  "need": [
+    "road.gift3.iron"
+  ]
+}

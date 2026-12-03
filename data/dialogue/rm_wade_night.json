@@ -1,55 +1,181 @@
 {
-  // [DRAFT - Claude] Romance, one night with Wade Merrick after the commit (romance.wade), in Act 4 before the Seal Break. Fade to black with implications [Oriid Direct - 20:05 - 12/02/2026]: suggestive staging and lines, the cut comes before anything is shown, no nudity, adults only. The last line is the morning after.
+  // [DRAFT - Claude] Romance, the night with Wade Merrick after the commit, in Act 4 before the Seal Break. Fade to black with implications [Oriid Direct - 20:05 - 12/02/2026]: the question is asked out loud and answered, the cut is the 'fade' node, the morning follows. 'Not tonight' leaves romance.wade.night unset, so it plays again at a later rest. Full scene, 2026-12-03.
   "id": "rm_wade_night",
   "draft": true,
-  "start": "n0",
+  "start": "set",
   "nodes": [
     {
-      "id": "n0",
+      "id": "set",
       "who": "Narration",
-      "line": "He takes off his armour for the first time in front of you. It takes a long time.",
-      "next": "n1"
+      "line": "The last camp before the Seal. He's been sharpening the same sword for an hour,",
+      "next": "set_s2"
     },
     {
-      "id": "n1",
+      "id": "set_s2",
       "who": "Narration",
-      "line": "Under it, every scar is old, and none of them on his face.",
-      "next": "n2"
+      "line": "and the edge stopped needing it long ago.",
+      "next": "strip"
     },
     {
-      "id": "n2",
+      "id": "strip",
       "who": "Narration",
-      "line": "He sets the last piece of plate on the stone with care, as if it might wake someone.",
-      "next": "n3"
+      "line": "He sets it down and starts on the armour instead: the gauntlets first,",
+      "next": "strip_s2"
     },
     {
-      "id": "n3",
+      "id": "strip_s2",
       "who": "Narration",
-      "line": "He asks if you're sure. He asks twice.",
-      "next": "n3_s2"
+      "line": "then each strap undone slowly, like a man counting.",
+      "options": [
+        {
+          "text": "Help him with the buckles.",
+          "goto": "a1"
+        },
+        {
+          "text": "Sit and wait.",
+          "goto": "a2"
+        },
+        {
+          "text": "Leave him to it and turn in.",
+          "goto": "later"
+        }
+      ]
     },
     {
-      "id": "n3_s2",
+      "id": "a1",
       "who": "Narration",
-      "line": "The second time he is smiling, which you have seen perhaps three times.",
-      "next": "n3_s3"
+      "line": "Your fingers find the buckles at his back.",
+      "next": "a1_s2"
     },
     {
-      "id": "n3_s3",
+      "id": "a1_s2",
       "who": "Narration",
-      "line": "The fire goes down.",
-      "next": "n4"
+      "line": "He goes very still under your hands, and then he lets you.",
+      "next": "ask"
     },
     {
-      "id": "n4",
+      "id": "a2",
       "who": "Narration",
-      "line": "In the morning the armour is where he left it.",
-      "next": "n4_s2"
+      "line": "You wait. He takes his time.",
+      "next": "a2_s2"
     },
     {
-      "id": "n4_s2",
+      "id": "a2_s2",
       "who": "Narration",
-      "line": "He is still beside it, and for the first time you have seen him sleep."
+      "line": "Every piece goes down on the stone carefully, as if it might wake someone.",
+      "next": "ask"
+    },
+    {
+      "id": "ask",
+      "who": "Narration",
+      "line": "Under the plate every scar is old.",
+      "next": "ask_s2"
+    },
+    {
+      "id": "ask_s2",
+      "who": "Narration",
+      "line": "He looks at you and lifts his brows: the question, asked plainly.",
+      "next": "ask_s3"
+    },
+    {
+      "id": "ask_s3",
+      "who": "Narration",
+      "line": "When you don't answer at once, he asks again the same way.",
+      "options": [
+        {
+          "text": "Nod.",
+          "goto": "yes",
+          "set": [
+            "romance.wade.night"
+          ]
+        },
+        {
+          "text": "Shake your head, gently.",
+          "goto": "later"
+        }
+      ]
+    },
+    {
+      "id": "yes",
+      "who": "Narration",
+      "line": "The second time he's smiling, which you've seen perhaps three times.",
+      "next": "yes_s2"
+    },
+    {
+      "id": "yes_s2",
+      "who": "Narration",
+      "line": "He reaches out and puts the fire out with a handful of earth.",
+      "next": "fade"
+    },
+    {
+      "id": "fade",
+      "who": "Narration",
+      "line": "The dark is very quiet for a while.",
+      "next": "morning"
+    },
+    {
+      "id": "morning",
+      "who": "Narration",
+      "line": "In the morning the armour is where he left it, in a neat pile.",
+      "next": "morning_s2"
+    },
+    {
+      "id": "morning_s2",
+      "who": "Narration",
+      "line": "He's beside it, asleep. You've never once seen him sleep.",
+      "options": [
+        {
+          "text": "Let him sleep.",
+          "goto": "m1"
+        },
+        {
+          "text": "Wake him.",
+          "goto": "m2"
+        }
+      ]
+    },
+    {
+      "id": "m1",
+      "who": "Narration",
+      "line": "You let him. When he wakes he finds your hand without opening his eyes,",
+      "next": "m1_s2"
+    },
+    {
+      "id": "m1_s2",
+      "who": "Narration",
+      "line": "as if he'd always known where it would be."
+    },
+    {
+      "id": "m2",
+      "who": "Narration",
+      "line": "You touch his shoulder.",
+      "next": "m2_s2"
+    },
+    {
+      "id": "m2_s2",
+      "who": "Narration",
+      "line": "He's awake at once with his hand going for a sword that isn't there.",
+      "next": "m2_s3"
+    },
+    {
+      "id": "m2_s3",
+      "who": "Narration",
+      "line": "Then he sees it's you, and the hand changes its mind."
+    },
+    {
+      "id": "later",
+      "who": "Narration",
+      "line": "He nods. He puts one piece of armour back on. Only one.",
+      "next": "later_s2"
+    },
+    {
+      "id": "later_s2",
+      "who": "Narration",
+      "line": "He sits beside you with the rest still on the stone. The offer stays open."
     }
+  ],
+  "need": [
+    "romance.wade",
+    "!romance.wade.night"
   ]
 }

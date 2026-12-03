@@ -1,0 +1,24 @@
+{
+  // [DRAFT - Claude] Echo: Baltasar Ondrák, the Mender, before the fight, to a Lantern-leaning player.
+  "id": "ec_hunt_mender_lantern",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Baltasar Ondrák, the Mender",
+      "line": "You'd mend what you broke. It's all I ever wanted.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Baltasar Ondrák, the Mender",
+      "line": "Let me show you how far I took it."
+    }
+  ],
+  "need": [
+    "road.gift1.lantern|road.gift2.lantern",
+    "road.gift1.lantern|road.gift3.lantern",
+    "road.gift2.lantern|road.gift3.lantern"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] First time on the Endless Reach.
+  "id": "fh_sy_reach",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "Windborne country. Don't touch the horses, and don't look at one like you want it."
+    }
+  ],
+  "need": [
+    "comp.saiya.state=party"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Echo: the Awakening vision, told to the Temple keeper.
+  "id": "ec_awakening_told",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Temple keeper",
+      "line": "The Guard came for your note before breakfast. A patrol has gone west.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Temple keeper",
+      "line": "I wrote down what you said and nothing else. They asked for more."
+    }
+  ],
+  "need": [
+    "record.awakening.told"
+  ]
+}

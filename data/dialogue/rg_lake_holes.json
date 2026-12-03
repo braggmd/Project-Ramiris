@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Field beat: the far holes. Fresh-frozen lids; frost seals a hole, fire or a heavy blow opens one; the ice thaws back in about 45 s.
+  "id": "rg_lake_holes",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Tobin's sledge sits by the farthest hole.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The lid on it is thin new ice with scratches on the underside.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Someone tried to get out this way. From below."
+    }
+  ],
+  "need": [
+    "rc.lake.on"
+  ]
+}

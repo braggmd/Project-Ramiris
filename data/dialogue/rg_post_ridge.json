@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Field beat: the ridge. Skirlers dive from the ice cornices; a Thrum ring shatters a cornice onto the flock (and onto the player, if they stand under it). Fire in the dry juniper drives them off.
+  "id": "rg_post_ridge",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The ridge is a knife of snow with ice hanging off both sides in long overhangs.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Something black shifts on every one of them.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Ring hard up here and the whole cornice comes down. Make sure you're not under it."
+    }
+  ],
+  "need": [
+    "rc.post.on"
+  ]
+}

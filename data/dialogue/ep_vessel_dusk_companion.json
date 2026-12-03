@@ -1,0 +1,40 @@
+{
+  // [DRAFT - Claude] Echo: the Parting, after ep_vessel_<id>. The vessel keeps the seam and the player sees it from the street.
+  "id": "ep_vessel_dusk_companion",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "At dusk they stop whatever they're doing and turn to the window,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "half a second before the light changes.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "They never say what it asks.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Narration",
+      "line": "They answer it every evening, and the seam stays closed. You wave from the street.",
+      "next": "n1_s3"
+    },
+    {
+      "id": "n1_s3",
+      "who": "Narration",
+      "line": "They wave back without looking away."
+    }
+  ],
+  "need": [
+    "ws.seal.vessel=rhen|ws.seal.vessel=kaelin|ws.seal.vessel=lirael|ws.seal.vessel=saiya"
+  ]
+}

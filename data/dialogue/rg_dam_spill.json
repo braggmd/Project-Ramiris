@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Twist: the spillway below the walkway is full of water and the sluice wheel is iron. Shock in the spillway or along the wheel takes out every singer touching either.
+  "id": "rg_dam_spill",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Three of them are on the iron wheel, two more knee deep in the spillway.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "All that water, all that iron.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Or you could just walk up and hit them. They're very busy singing."
+    }
+  ],
+  "need": [
+    "rc.dam.on"
+  ]
+}

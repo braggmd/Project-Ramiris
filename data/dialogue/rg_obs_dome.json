@@ -1,0 +1,34 @@
+{
+  // [DRAFT - Claude] Between steps 1 and 2: the ledgers in the dome. The quarry House's crew is already setting charges on the hill below.
+  "id": "rg_obs_dome",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The dome smells of brass polish and old paper.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Through the slit in the roof, the false moon hangs small and gold.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Below the hill, a quarry crew is packing blasting powder into the rock.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Narration",
+      "line": "Their fuse runs up through dry gorse, straight toward the dome."
+    }
+  ],
+  "need": [
+    "rc.obs.on"
+  ]
+}

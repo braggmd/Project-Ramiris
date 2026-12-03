@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Echo: tag on the stall roofs, grown up.
+  "id": "ec_job_played_tag",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Stall kid",
+      "line": "Cat with no feet! You still climb like one.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Stall kid",
+      "line": "Nobody's allowed on the roofs now. I'd stay off them, if I were you.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Stall kid",
+      "line": "I'm not, so I won't."
+    }
+  ],
+  "need": [
+    "fest.played_tag"
+  ]
+}

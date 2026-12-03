@@ -1,0 +1,58 @@
+{
+  // [DRAFT - Claude] Region side-quest chain: talk in region_chains/, field beats with an element or combat twist in region_field/ (Claude/story/Region_chains_full_v1_OPTION.md).
+  "id": "q_rc_appr",
+  "draft": true,
+  "kind": "district",
+  "title": "The Warden's Apprentice",
+  "acts": [
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "whispering_groves",
+  "heard": [],
+  "start": [],
+  "talk": [
+    "rc_appr_1",
+    "rc_appr_2",
+    "rc_appr_3",
+    "rg_appr_dusk",
+    "rg_appr_held",
+    "rg_appr_ring",
+    "rg_appr_white"
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "goal": "Groves chain: The Warden's Apprentice, step 1.",
+      "done": [
+        "scene:rc_appr_1"
+      ]
+    },
+    {
+      "id": "s2",
+      "goal": "Groves chain: The Warden's Apprentice, step 2.",
+      "done": [
+        "scene:rc_appr_2"
+      ]
+    },
+    {
+      "id": "s3",
+      "goal": "Groves chain: The Warden's Apprentice, step 3.",
+      "done": [
+        "scene:rc_appr_3"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.rc_appr.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

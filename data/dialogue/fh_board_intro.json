@@ -1,0 +1,49 @@
+{
+  // [DRAFT - Claude] The work board comes back after the lockdown. Sergeant Holm pins the first notice (hand-picked: wb_city_canal_rats).
+  "id": "fh_board_intro",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Sergeant Holm",
+      "line": "Lockdown's over, so the board's back. Rats and pumps, mostly.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Sergeant Holm",
+      "line": "Pays in marks. One new notice every dawn, more if the night was bad.",
+      "options": [
+        {
+          "text": "I'll take the rats.",
+          "goto": "take",
+          "set": [
+            "work.board.known",
+            "work.first_taken"
+          ]
+        },
+        {
+          "text": "Later.",
+          "goto": "later",
+          "set": [
+            "work.board.known"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "take",
+      "who": "Sergeant Holm",
+      "line": "Third arch on the canal steps. Bring a light. Bring two."
+    },
+    {
+      "id": "later",
+      "who": "Sergeant Holm",
+      "line": "It'll be here. The rats will too."
+    }
+  ],
+  "need": [
+    "quest.main_sc_1_08.done"
+  ]
+}

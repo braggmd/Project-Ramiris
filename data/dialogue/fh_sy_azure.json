@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] First time on the Azure coast.
+  "id": "fh_sy_azure",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "Salt. Everything out here rusts except the people."
+    }
+  ],
+  "need": [
+    "comp.saiya.state=party"
+  ]
+}

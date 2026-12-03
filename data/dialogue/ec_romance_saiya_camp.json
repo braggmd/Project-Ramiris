@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Echo: Saiya after the commit, at rest. The commit used to change nothing later.
+  "id": "ec_romance_saiya_camp",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "You slept. I counted.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Saiya",
+      "line": "You do that, you sleep like a person who's been told the road is safe.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Saiya",
+      "line": "Don't tell the others I counted."
+    }
+  ],
+  "need": [
+    "romance.saiya"
+  ]
+}

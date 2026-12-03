@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The long ramp. No foes. The glow whitens and the sludge thins out the higher the player climbs.
+  "id": "mh_h3_ramp",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "A ramp, very long, very straight, rising into white.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "The higher you go, the less black there is underfoot, until there's none.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Narration",
+      "line": "Whatever the Cult was building, it never got this far."
+    }
+  ]
+}

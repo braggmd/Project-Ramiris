@@ -1,0 +1,18 @@
+{
+  // [DRAFT - Claude] Echo: Mathilde Saur, the Chandler, before the fight, to a Lantern-leaning player.
+  "id": "ec_hunt_chandler_lantern",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Mathilde Saur, the Chandler",
+      "line": "You keep lamps lit for strangers. How long can the oil last?"
+    }
+  ],
+  "need": [
+    "road.gift1.lantern|road.gift2.lantern",
+    "road.gift1.lantern|road.gift3.lantern",
+    "road.gift2.lantern|road.gift3.lantern"
+  ]
+}

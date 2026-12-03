@@ -1,0 +1,56 @@
+{
+  // [DRAFT - Claude] Romance, the last night before the ring tower with Kaelin Windreed. Plays straight after ec_romance_kaelin_gate. Fade to black on the last node.
+  "id": "rm_kaelin_moon",
+  "draft": true,
+  "start": "set",
+  "nodes": [
+    {
+      "id": "set",
+      "who": "Narration",
+      "line": "She's taken every Shard off her belt and shut them in a box,",
+      "next": "set_s2"
+    },
+    {
+      "id": "set_s2",
+      "who": "Narration",
+      "line": "and she's sitting on the lid.",
+      "next": "talk"
+    },
+    {
+      "id": "talk",
+      "who": "Kaelin Windreed",
+      "line": "Whatever's up there, I want to walk in carrying one memory. Mine.",
+      "options": [
+        {
+          "text": "Then let's make it a good one.",
+          "goto": "a"
+        },
+        {
+          "text": "You already have it.",
+          "goto": "b"
+        }
+      ]
+    },
+    {
+      "id": "a",
+      "who": "Kaelin Windreed",
+      "line": "Bold again. I like it when you're bold.",
+      "next": "end"
+    },
+    {
+      "id": "b",
+      "who": "Kaelin Windreed",
+      "line": "I have one. I'd like another. Greedy, I know.",
+      "next": "end"
+    },
+    {
+      "id": "end",
+      "who": "Narration",
+      "line": "She blows out the lamp. In the box, the Shards stay silent."
+    }
+  ],
+  "need": [
+    "romance.kaelin",
+    "romance.kaelin.night"
+  ]
+}

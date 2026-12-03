@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Step 2's field beat: the night watch on the dam. Hanne's lantern stays dark unless the player lights it.
+  "id": "rg_dam_night",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The dam at night. Water roars through the spillway far below.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "On the walkway, grey robes move toward the sluice wheel, and they're singing.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Grey Choir singer",
+      "line": "Let the water go home. Let it go home to the moon."
+    }
+  ],
+  "need": [
+    "rc.dam.on"
+  ]
+}

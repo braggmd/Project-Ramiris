@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Echo: the medicine left on a step.
+  "id": "ec_word_dropped",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Shelter elder",
+      "line": "Somebody left a bundle of medicine on a step on curfew night.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Shelter elder",
+      "line": "It was gone by morning, and a whole street coughed less.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Shelter elder",
+      "line": "If you know who left it, tell them the street noticed."
+    }
+  ],
+  "need": [
+    "word.plaza_dropped"
+  ]
+}

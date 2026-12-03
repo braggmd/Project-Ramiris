@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] A Cult scout squad on the road to Lirael. Plays before the fight (pacing fix P1).
+  "id": "a3_scout_veil",
+  "draft": true,
+  "start": "stop",
+  "nodes": [
+    {
+      "id": "stop",
+      "who": "Cult scout",
+      "line": "Turn back. The Veil is under our watch now.",
+      "options": [
+        {
+          "text": "It was never yours to watch.",
+          "goto": "loud"
+        },
+        {
+          "text": "I'm only passing through.",
+          "goto": "loud"
+        }
+      ]
+    },
+    {
+      "id": "loud",
+      "who": "Cult scout",
+      "line": "Nobody only passes through."
+    }
+  ]
+}

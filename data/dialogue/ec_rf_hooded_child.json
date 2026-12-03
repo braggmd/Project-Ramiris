@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Echo: following or watching the hooded child on the horn night.
+  "id": "ec_rf_hooded_child",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Elder Irena Havel",
+      "line": "On the horn night, a child with odd hearing pulled someone into a crawl-gap just",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Elder Irena Havel",
+      "line": "before the Thralls passed.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Elder Irena Havel",
+      "line": "We are glad of it. We say so rarely. Take it as said."
+    }
+  ],
+  "need": [
+    "rf.prologue_child"
+  ]
+}

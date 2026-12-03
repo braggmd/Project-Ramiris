@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Claude] The Bellwright. It speaks in rings.
+  // [DRAFT - Claude] The Bellwright, a 5 m ringer at the great tree's foot (12/03). He speaks in rings.
   "id": "lf_thrum_keeper_arrive",
   "draft": true,
   "start": "l1",
@@ -7,19 +7,19 @@
     {
       "id": "l1",
       "who": "Narration",
-      "line": "In the middle of the cathedral of trees hangs a bell as big as a house,",
+      "line": "At the foot of the great tree, three bells hang low in the roots.",
       "next": "l1_s2"
     },
     {
       "id": "l1_s2",
       "who": "Narration",
-      "line": "and something is hanging from the clapper, ringing it.",
+      "line": "Under them stands a ringer as tall as three men, rope wound round his burned hands.",
       "next": "l2"
     },
     {
       "id": "l2",
       "who": "Narration",
-      "line": "It stops when it sees you, and waits for you to ring something back."
+      "line": "He stops when he sees you, and waits for you to ring something back."
     }
   ]
 }

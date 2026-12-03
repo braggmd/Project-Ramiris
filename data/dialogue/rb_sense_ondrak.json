@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] An NPC senses something off about the player, without remembering. Before the Mender fight, run 2 and later.
+  "id": "rb_sense_ondrak",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Baltasar Ondrák, the Mender",
+      "line": "I have your chart. I have not written your chart.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Baltasar Ondrák, the Mender",
+      "line": "The ink is still wet, and the hand is mine."
+    }
+  ]
+}

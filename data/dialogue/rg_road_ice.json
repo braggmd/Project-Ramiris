@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Twist: an ice bridge over the gap's chasm. Thrum shatters it; frost thickens it; the blade leaves it alone.
+  "id": "rg_road_ice",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "An ice bridge over the chasm, thin as a pane.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Somebody has scratched small marks into it: ears and a paw. It holds, they say.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "It will hold. As long as you don't sing at it."
+    }
+  ],
+  "need": [
+    "rf.road.on"
+  ]
+}

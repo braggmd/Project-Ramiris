@@ -7,18 +7,12 @@
     {
       "id": "l1",
       "who": "Narration",
-      "line": "She raises her hand when you raise yours.",
-      "next": "l1_n2"
-    },
-    {
-      "id": "l1_n2",
-      "who": "Rime Bride",
-      "line": "A beat late.",
+      "line": "She raises her hand when you raise yours, a beat late.",
       "next": "l2"
     },
     {
       "id": "l2",
-      "who": "Rime Bride",
+      "who": "Narration",
       "line": "When the pattern breaks, she cracks from the hand that couldn't follow."
     }
   ]

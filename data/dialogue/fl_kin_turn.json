@@ -1,0 +1,69 @@
+{
+  // [DRAFT - Claude] Turn: Act 4, the infection reaches the Veil's edge. Hold the edge while the Kin move their sick. No Heart tag. Sets quest.faction_verdant_kin.turn.
+  "id": "fl_kin_turn",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "Grey creeps out of the Wound in long fingers.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Narration",
+      "line": "Behind you, the Kin are carrying their sick down the root stair,",
+      "next": "a_s3"
+    },
+    {
+      "id": "a_s3",
+      "who": "Narration",
+      "line": "two to a stretcher, slowly.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Elder Thornwhisper",
+      "line": "They need until dusk. Hold the edge till then.",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Elder Thornwhisper",
+      "line": "Fire burns the grey back and the green won't catch. You know that already.",
+      "next": "c"
+    },
+    {
+      "id": "c",
+      "who": "Elder Thornwhisper",
+      "line": "Go on. I'll be on the stair counting stretchers. I'm good at counting.",
+      "options": [
+        {
+          "text": "Hold the edge.",
+          "goto": "hold",
+          "set": [
+            "quest.faction_verdant_kin.turn"
+          ],
+          "standing": {
+            "nomads": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "hold",
+      "who": "Narration",
+      "line": "You hold it. At dusk the last stretcher goes down the stair, and the Elder,",
+      "next": "hold_s2"
+    },
+    {
+      "id": "hold_s2",
+      "who": "Narration",
+      "line": "last of all, walks down after it on her own feet."
+    }
+  ],
+  "need": [
+    "quest.faction_verdant_kin.oath"
+  ]
+}

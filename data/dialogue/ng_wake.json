@@ -6,14 +6,14 @@
   "nodes": [
     {
       "id": "wake",
-      "who": "The Festival",
+      "who": "Narration",
       "line": "Lamps going up. Music. Somebody's frying dough. You've been here before.",
       "next": "echo"
     },
     {
       "id": "echo",
-      "who": "The Festival",
-      "line": "Overhead, the second moon. You remember how this night ends."
+      "who": "Narration",
+      "line": "Overhead, the second moon. {echo}"
     }
   ]
 }

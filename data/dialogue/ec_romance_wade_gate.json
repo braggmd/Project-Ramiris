@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Echo: Wade Merrick before the final gate, if the romance stands.
+  "id": "ec_romance_wade_gate",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Whatever I was before the Seal Break, I'm yours now.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "I want that said out loud once, before the gate.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Right. Let's go."
+    }
+  ],
+  "need": [
+    "romance.wade"
+  ]
+}

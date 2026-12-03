@@ -1,0 +1,34 @@
+{
+  // [DRAFT - Claude] In the window room: the places of light go dark for a Shadow wielder. Only the iron ring, the tether line and the black seam answer (deep_blockouts endings rule).
+  "id": "sh_window_places",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Five places in the great room.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Two of them were made for light, and they stay dark as you pass,",
+      "next": "n0_s3"
+    },
+    {
+      "id": "n0_s3",
+      "who": "Narration",
+      "line": "like doors that won't open for a stranger.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "The other three are waiting for you. They've been waiting a long time."
+    }
+  ],
+  "need": [
+    "power.shadow"
+  ]
+}

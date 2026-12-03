@@ -8,18 +8,12 @@
       "id": "l1",
       "who": "Echo",
       "line": "Room 2: the King kneels by a crab with a cracked shell",
-      "next": "l1_s2x"
-    },
-    {
-      "id": "l1_s2x",
-      "who": "Echo",
-      "line": "and holds water over it until it mends.",
       "next": "l1_s2"
     },
     {
       "id": "l1_s2",
       "who": "Echo",
-      "line": "The pool it was guarding drains.",
+      "line": "and holds water over it until it mends. The pool it was guarding drains.",
       "next": "l2"
     },
     {

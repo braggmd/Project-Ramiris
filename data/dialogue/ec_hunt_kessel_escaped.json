@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Echo: the Shepherd and a person who counted steps to a shelter.
+  "id": "ec_hunt_kessel_escaped",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Radomir Kessel, the Shepherd",
+      "line": "You've worn a collar. I can see where it sat. I put better ones on mine.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Radomir Kessel, the Shepherd",
+      "line": "It's an old argument. You'll want to win it with a blade."
+    }
+  ],
+  "need": [
+    "origin.escaped"
+  ]
+}

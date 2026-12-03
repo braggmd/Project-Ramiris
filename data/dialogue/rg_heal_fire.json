@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Twist: burning the relic out sets the living tree and the village round it on fire; soaking the tree first lets the relic burn alone. Climbing for it by hand works too.
+  "id": "rg_heal_fire",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "You could burn it out.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The branches round it are dry, and so is every roof in the village.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Healer Sorrel",
+      "line": "Not fire. Please. We live in it."
+    }
+  ],
+  "need": [
+    "rc.heal.on"
+  ]
+}

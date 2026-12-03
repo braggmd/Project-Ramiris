@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] The priest's worn tools on the bench by the top walk: the Mender's.
+  "id": "mh_h2_tools",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "A canvas roll of tools on the bench, the handles worn pale by one pair of hands.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "You've seen this roll before.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Narration",
+      "line": "In a lab under the city, on a table, beside a man who said he was helping."
+    }
+  ],
+  "need": [
+    "quest.main_sc_2_10.done"
+  ]
+}

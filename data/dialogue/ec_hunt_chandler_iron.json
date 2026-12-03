@@ -1,0 +1,18 @@
+{
+  // [DRAFT - Claude] Echo: Mathilde Saur, the Chandler, before the fight, to an Iron-leaning player.
+  "id": "ec_hunt_chandler_iron",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Mathilde Saur, the Chandler",
+      "line": "You count what burns and what it buys. Good. Keep the books."
+    }
+  ],
+  "need": [
+    "road.gift1.iron|road.gift2.iron",
+    "road.gift1.iron|road.gift3.iron",
+    "road.gift2.iron|road.gift3.iron"
+  ]
+}

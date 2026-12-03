@@ -1,0 +1,18 @@
+{
+  // [DRAFT - Claude] Echo: Ysolde Varn, the Almoner, before the fight, to an Iron-leaning player.
+  "id": "ec_hunt_almoner_iron",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Ysolde Varn, the Almoner",
+      "line": "They tell me you deliver. So do I. Mine arrive with a name on them."
+    }
+  ],
+  "need": [
+    "road.gift1.iron|road.gift2.iron",
+    "road.gift1.iron|road.gift3.iron",
+    "road.gift2.iron|road.gift3.iron"
+  ]
+}

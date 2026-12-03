@@ -1,55 +1,181 @@
 {
-  // [DRAFT - Claude] Romance, one night with Saiya after the commit (romance.saiya), in Act 4 before the Seal Break. Fade to black with implications [Oriid Direct - 20:05 - 12/02/2026]: suggestive staging and lines, the cut comes before anything is shown, no nudity, adults only. The last line is the morning after.
+  // [DRAFT - Claude] Romance, the night with Saiya after the commit, in Act 4 before the Seal Break. Fade to black with implications [Oriid Direct - 20:05 - 12/02/2026]: the question is asked out loud and answered, the cut is the 'fade' node, the morning follows. 'Not tonight' leaves romance.saiya.night unset, so it plays again at a later rest. Full scene, 2026-12-03.
   "id": "rm_saiya_night",
   "draft": true,
-  "start": "n0",
+  "start": "set",
   "nodes": [
     {
-      "id": "n0",
+      "id": "set",
       "who": "Narration",
-      "line": "The night before the hunt,",
-      "next": "n0_s2"
+      "line": "The night before the hunt.",
+      "next": "set_s2"
     },
     {
-      "id": "n0_s2",
+      "id": "set_s2",
       "who": "Narration",
-      "line": "she sits on the roof with you and doesn't sell you anything. Not one thing.",
-      "next": "n1"
+      "line": "She's on the roof with her boots off and her knees drawn up,",
+      "next": "set_s3"
     },
     {
-      "id": "n1",
+      "id": "set_s3",
       "who": "Narration",
-      "line": "She says that's how you'll know.",
-      "next": "n2"
+      "line": "and for once she isn't selling anything.",
+      "next": "talk"
     },
     {
-      "id": "n2",
-      "who": "Narration",
-      "line": "Below, the last lamp on the street goes out.",
-      "next": "n2_s2"
+      "id": "talk",
+      "who": "Saiya",
+      "line": "Look at me. No stock, no pitch. I keep reaching for a price and there isn't one.",
+      "next": "made"
     },
     {
-      "id": "n2_s2",
-      "who": "Narration",
-      "line": "She looks at you the way she looks at a price she has decided to pay.",
-      "next": "n3"
+      "id": "made",
+      "who": "Saiya",
+      "line": "I was made in a room with no windows. Did I ever tell you that?",
+      "next": "made_s2"
     },
     {
-      "id": "n3",
-      "who": "Narration",
-      "line": "She takes your hand and leads you in, and the shutter comes down behind you.",
-      "next": "n4"
+      "id": "made_s2",
+      "who": "Saiya",
+      "line": "Everything I've had since, I picked.",
+      "options": [
+        {
+          "text": "And tonight?",
+          "goto": "a1"
+        },
+        {
+          "text": "You picked me.",
+          "goto": "a2"
+        },
+        {
+          "text": "We don't have to do anything tonight.",
+          "goto": "later"
+        }
+      ]
     },
     {
-      "id": "n4",
-      "who": "Narration",
-      "line": "In the morning she is up first, counting. Your side of the ledger is blank.",
-      "next": "n4_s2"
+      "id": "a1",
+      "who": "Saiya",
+      "line": "Tonight I'm picking again. Slowly. I want to remember the order I did it in.",
+      "next": "hand"
     },
     {
-      "id": "n4_s2",
+      "id": "a2",
+      "who": "Saiya",
+      "line": "Don't sound so pleased with yourself. Fine. Sound a bit pleased.",
+      "next": "hand"
+    },
+    {
+      "id": "hand",
       "who": "Narration",
-      "line": "She says it's the one entry she doesn't mind owing."
+      "line": "She stands and holds out her hand. Her fingers are cold from the slates.",
+      "next": "ask"
+    },
+    {
+      "id": "ask",
+      "who": "Saiya",
+      "line": "Come inside with me. Say yes or say no, out loud.",
+      "next": "ask_s2"
+    },
+    {
+      "id": "ask_s2",
+      "who": "Saiya",
+      "line": "I've had enough things decided for me.",
+      "options": [
+        {
+          "text": "Yes.",
+          "goto": "yes",
+          "set": [
+            "romance.saiya.night"
+          ]
+        },
+        {
+          "text": "Not tonight.",
+          "goto": "later"
+        }
+      ]
+    },
+    {
+      "id": "yes",
+      "who": "Narration",
+      "line": "She takes you down through the hatch.",
+      "next": "yes_s2"
+    },
+    {
+      "id": "yes_s2",
+      "who": "Narration",
+      "line": "The shutter comes down behind you, and on the street below the last lamp goes out.",
+      "next": "fade"
+    },
+    {
+      "id": "fade",
+      "who": "Narration",
+      "line": "Somewhere a dog barks twice and gives up. The shutter stays down until morning.",
+      "next": "morning"
+    },
+    {
+      "id": "morning",
+      "who": "Narration",
+      "line": "Morning. She's up first, sitting cross-legged on the bed in your shirt,",
+      "next": "morning_s2"
+    },
+    {
+      "id": "morning_s2",
+      "who": "Narration",
+      "line": "with the ledger open on her knee.",
+      "next": "log"
+    },
+    {
+      "id": "log",
+      "who": "Saiya",
+      "line": "I'm logging it. Don't look.",
+      "next": "log_s2"
+    },
+    {
+      "id": "log_s2",
+      "who": "Saiya",
+      "line": "Your side of the ledger is blank, and I've decided I don't mind owing this one.",
+      "options": [
+        {
+          "text": "What did you write on your side?",
+          "goto": "m1"
+        },
+        {
+          "text": "Come back to bed.",
+          "goto": "m2"
+        }
+      ]
+    },
+    {
+      "id": "m1",
+      "who": "Saiya",
+      "line": "One word. You can read it when we're old."
+    },
+    {
+      "id": "m2",
+      "who": "Saiya",
+      "line": "The hunt waits for nobody. It can wait an hour.",
+      "next": "m2b"
+    },
+    {
+      "id": "m2b",
+      "who": "Narration",
+      "line": "It waits an hour."
+    },
+    {
+      "id": "later",
+      "who": "Saiya",
+      "line": "Good. I mean that. Ask me again when the fire's this low.",
+      "next": "later_s2"
+    },
+    {
+      "id": "later_s2",
+      "who": "Saiya",
+      "line": "I'll still be here, which is a new thing for me."
     }
+  ],
+  "need": [
+    "romance.saiya",
+    "!romance.saiya.night"
   ]
 }

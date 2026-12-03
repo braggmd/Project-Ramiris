@@ -38,7 +38,7 @@
     {
       "id": "pay",
       "who": "Librarian",
-      "line": "Thirty silver and she keeps her place. You're either very kind or very odd.",
+      "line": "Thirty marks and she keeps her place. You're either very kind or very odd.",
       "next": "pay_s2"
     },
     {

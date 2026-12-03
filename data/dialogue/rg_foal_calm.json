@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Twist resolved: the player stands still in the storm and she comes to them.
+  "id": "rg_foal_calm",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "You stop. You stand in the rain with your hands open.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "After a long while she comes over and puts her nose against your coat.",
+      "next": "n0_s3"
+    },
+    {
+      "id": "n0_s3",
+      "who": "Narration",
+      "line": "Every hair you have stands up."
+    }
+  ],
+  "need": [
+    "rc.foal.on"
+  ]
+}

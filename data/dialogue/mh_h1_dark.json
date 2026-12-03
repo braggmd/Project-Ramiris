@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Entering the cold door: no light at all but the player's own Dawnlight.
+  "id": "mh_h1_dark",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "No lamps. No windows. No seam of light under any door.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "The only light in here is the light you brought, and it doesn't reach the far wall."
+    }
+  ]
+}

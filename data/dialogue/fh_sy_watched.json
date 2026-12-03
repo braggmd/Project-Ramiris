@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] A settlement is watched (raiders cycle) and the player is nearby.
+  "id": "fh_sy_watched",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "Riders on the ridge. You could get there first.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Saiya",
+      "line": "Or you could not. I'm only saying what I see."
+    }
+  ],
+  "need": [
+    "comp.saiya.state=party"
+  ]
+}

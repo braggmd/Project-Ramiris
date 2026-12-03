@@ -1,0 +1,39 @@
+{
+  // [DRAFT - Claude] First hours: Saiya joins as the first companion (minor call, story thread 12/03).
+  "id": "q_fh_saiya_joins",
+  "draft": true,
+  "kind": "companion",
+  "title": "Carry the light end",
+  "acts": [
+    "2"
+  ],
+  "where": "The outer gate",
+  "giver": "Saiya",
+  "heard": [],
+  "start": [
+    "quest.main_sc_2_01.done"
+  ],
+  "talk": [
+    "fh_saiya_join"
+  ],
+  "steps": [
+    {
+      "id": "join",
+      "goal": "Saiya asks to walk outside the wall with the player",
+      "done": [
+        "companion.saiya.joined"
+      ],
+      "hint": "She waits at the outer gate"
+    }
+  ],
+  "done_sets": [
+    "quest.fh_saiya_joins.done"
+  ],
+  "reward": {
+    "xp": "S"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

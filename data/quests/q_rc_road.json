@@ -1,0 +1,63 @@
+{
+  // [DRAFT - Claude] Rabbit Folk chain: talk in region_chains/, the storm gap field beats in region_field/.
+  "id": "q_rc_road",
+  "draft": true,
+  "kind": "district",
+  "title": "The Unmarked Road",
+  "acts": [
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "frostshatter_peaks",
+  "heard": [],
+  "start": [],
+  "talk": [
+    "rf_road_1",
+    "rf_road_2",
+    "rf_road_3",
+    "rf_road_4",
+    "rg_road_ice",
+    "rg_road_storm"
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "goal": "The Unmarked Road, step 1.",
+      "done": [
+        "scene:rf_road_1"
+      ]
+    },
+    {
+      "id": "s2",
+      "goal": "The Unmarked Road, step 2.",
+      "done": [
+        "scene:rf_road_2"
+      ]
+    },
+    {
+      "id": "s3",
+      "goal": "The Unmarked Road, step 3.",
+      "done": [
+        "scene:rf_road_3"
+      ]
+    },
+    {
+      "id": "s4",
+      "goal": "The Unmarked Road, step 4.",
+      "done": [
+        "scene:rf_road_4"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.rc_road.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

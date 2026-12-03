@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] First time through the outer gate with Saiya.
+  "id": "fh_sy_gate_out",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "Every time I leave I count the walls behind me. Two today.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Saiya",
+      "line": "Don't laugh. One day it'll be one."
+    }
+  ],
+  "need": [
+    "comp.saiya.state=party"
+  ]
+}

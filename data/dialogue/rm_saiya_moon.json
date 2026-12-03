@@ -1,0 +1,56 @@
+{
+  // [DRAFT - Claude] Romance, the last night before the ring tower with Saiya. Plays straight after ec_romance_saiya_gate. Fade to black on the last node.
+  "id": "rm_saiya_moon",
+  "draft": true,
+  "start": "set",
+  "nodes": [
+    {
+      "id": "set",
+      "who": "Narration",
+      "line": "The island castle, the night before the tower.",
+      "next": "set_s2"
+    },
+    {
+      "id": "set_s2",
+      "who": "Narration",
+      "line": "She's found the one room with a door that locks.",
+      "next": "talk"
+    },
+    {
+      "id": "talk",
+      "who": "Saiya",
+      "line": "I checked the hinges. I checked the window. I've run out of things to check.",
+      "options": [
+        {
+          "text": "Then stop checking.",
+          "goto": "a"
+        },
+        {
+          "text": "Sit with me.",
+          "goto": "b"
+        }
+      ]
+    },
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "She laughs, low in her throat, and turns the key.",
+      "next": "end"
+    },
+    {
+      "id": "b",
+      "who": "Saiya",
+      "line": "Sit with you. Yes. Then the key. In that order.",
+      "next": "end"
+    },
+    {
+      "id": "end",
+      "who": "Narration",
+      "line": "The candle gutters. Neither of you gets up to trim it."
+    }
+  ],
+  "need": [
+    "romance.saiya",
+    "romance.saiya.night"
+  ]
+}

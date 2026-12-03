@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] The first tavern visit after Hoarfrost. Opens the tavern's rumours (three a day, from world_content_v1).
+  "id": "fh_tavern_first",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Tavern keeper Brannoc",
+      "line": "You're the one with the fire and the frost.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Tavern keeper Brannoc",
+      "line": "Sit down before somebody buys you a drink you don't want.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Tavern keeper Brannoc",
+      "line": "Everyone's got something to tell you tonight. Most of it's wrong. Listen anyway."
+    }
+  ],
+  "need": [
+    "labyrinth.hoarfrost.cleared"
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  // [DRAFT - Claude] Region side-quest chain: talk in region_chains/, field beats with an element or combat twist in region_field/ (Claude/story/Region_chains_full_v1_OPTION.md).
+  "id": "q_rc_storm",
+  "draft": true,
+  "kind": "district",
+  "title": "The Stormcaller's Ransom",
+  "acts": [
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "azure_shallows",
+  "heard": [],
+  "start": [],
+  "talk": [
+    "rc_storm_1",
+    "rc_storm_2",
+    "rg_storm_deck",
+    "rg_storm_dive",
+    "rg_storm_plank"
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "goal": "Azure chain: The Stormcaller's Ransom, step 1.",
+      "done": [
+        "scene:rc_storm_1"
+      ]
+    },
+    {
+      "id": "s2",
+      "goal": "Azure chain: The Stormcaller's Ransom, step 2.",
+      "done": [
+        "scene:rc_storm_2"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.rc_storm.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  // [DRAFT - Claude] Step 3, the sold version: the Guard at the far valley post.
+  "id": "rc_post_3_sold",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Guard clerk",
+      "line": "Kell. Good. That's a name off the list.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Guard clerk",
+      "line": "Here's your coin, and here's a receipt, and here's a pen to sign the receipt.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "Through the window you can see a woman coming up the lane with a basket,",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Narration",
+      "line": "looking at every face for one she knows."
+    }
+  ],
+  "need": [
+    "rc.post.end=sold"
+  ]
+}

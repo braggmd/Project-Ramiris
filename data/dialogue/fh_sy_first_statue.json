@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] After the Road warden's statue talk (a2_open_map_warden), with Saiya.
+  "id": "fh_sy_first_statue",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "His mother buys bread from me on the way out here. I sell it to her at cost.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Saiya",
+      "line": "Don't tell anyone. It's bad for business."
+    }
+  ],
+  "need": [
+    "comp.saiya.state=party"
+  ]
+}

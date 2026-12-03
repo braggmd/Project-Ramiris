@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Claude] The Cinder Warden. A construct with a lamp for a head.
+  // [DRAFT - Claude] The Cinder Warden, as in Keeper_fight_scripts_v1: a figure in the ash wearing the fire like a coat.
   "id": "lf_pyre_keeper_arrive",
   "draft": true,
   "start": "l1",
@@ -7,19 +7,19 @@
     {
       "id": "l1",
       "who": "Narration",
-      "line": "In the last cellar every brazier is cold.",
+      "line": "In the last cellar six braziers burn low round a pit of ash.",
       "next": "l1_s2"
     },
     {
       "id": "l1_s2",
       "who": "Narration",
-      "line": "In the middle stands something tall and iron with a lamp where its face should be.",
+      "line": "Something in the ash stands up, wearing the fire like a coat.",
       "next": "l2"
     },
     {
       "id": "l2",
       "who": "Narration",
-      "line": "It turns its lamp-head towards you, and every brazier in the room breathes in."
+      "line": "It turns towards you, and every brazier in the room breathes in."
     }
   ]
 }

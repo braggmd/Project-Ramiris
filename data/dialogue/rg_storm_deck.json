@@ -1,0 +1,34 @@
+{
+  // [DRAFT - Claude] After rc.storm.end=fought: the fight on Vasha Gale's deck. The deck is wet; her crew stand in the scuppers; Volt clears them, and Draw pulls a crewman off the rigging.
+  "id": "rg_storm_deck",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "A wet deck rolling in the swell, the crew in a ring round you,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "standing in the water that slops in the scuppers.",
+      "next": "n0_s3"
+    },
+    {
+      "id": "n0_s3",
+      "who": "Narration",
+      "line": "Two more up in the rigging with hooks.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Vasha Gale",
+      "line": "First one off the plank buys the drinks. Lads, I'm thirsty."
+    }
+  ],
+  "need": [
+    "rc.storm.end=fought"
+  ]
+}

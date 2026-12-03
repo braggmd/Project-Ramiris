@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Before step 3: Dask's hired men at the quarry village. A fight on the quarry ledges; cracked rebuilt stone gives under a heavy blow or a Thrum ring.
+  "id": "rg_obs_thugs",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Three men with picks are waiting on the quarry ledge outside Dask's house.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The ledge they're standing on is new stone, set badly and cracked right across.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Quarry bruiser",
+      "line": "Mister Dask's not seeing callers. Especially ones with paper."
+    }
+  ],
+  "need": [
+    "rc.obs.agent|rc.obs.receipts"
+  ]
+}

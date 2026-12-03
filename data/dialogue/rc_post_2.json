@@ -1,0 +1,74 @@
+{
+  // [DRAFT - Claude] Step 2: in the shelter. Petrus can't go on. One letter in the bag is from a deserter to his mother, and a Guard poster pays for news of him. Sets rc.post.end.
+  "id": "rc_post_2",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Petrus",
+      "line": "You'll take the round. Good. One thing. The fat letter on top is from the Kell boy.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Petrus",
+      "line": "Ran from the Guard last spring.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Petrus",
+      "line": "There's a poster in the hut down there with a price on news of him.",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Petrus",
+      "line": "I never read the post. Forty winters. Your choice now.",
+      "options": [
+        {
+          "text": "Deliver it sealed.",
+          "goto": "del",
+          "set": [
+            "rc.post.end=delivered"
+          ],
+          "heart": "good"
+        },
+        {
+          "text": "Read it first. Then deliver it.",
+          "goto": "read",
+          "set": [
+            "rc.post.end=opened"
+          ]
+        },
+        {
+          "text": "Take it to the Guard for the price.",
+          "goto": "sell",
+          "set": [
+            "rc.post.end=sold"
+          ],
+          "heart": "evil"
+        }
+      ]
+    },
+    {
+      "id": "del",
+      "who": "Petrus",
+      "line": "Good. That's the job. The job's the only thing up here that keeps you warm."
+    },
+    {
+      "id": "read",
+      "who": "Petrus",
+      "line": "Then you know more than his mother does for a day. Hope it was worth it."
+    },
+    {
+      "id": "sell",
+      "who": "Petrus",
+      "line": "Then I'll have run my last round for nothing. Go on. Get it over with."
+    }
+  ],
+  "need": [
+    "rc.post.on"
+  ]
+}

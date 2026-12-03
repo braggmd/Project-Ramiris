@@ -1,0 +1,29 @@
+{
+  // [DRAFT - Claude] Romance, the morning after the night with Wade Merrick: Saiya notices and says as much as is polite, and a little more.
+  "id": "rm_wade_after",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "Wade slept.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Saiya",
+      "line": "Our Wade, who I've watched sit up every night with a sword across his knees.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Saiya",
+      "line": "Whatever you said to him, keep saying it."
+    }
+  ],
+  "need": [
+    "romance.wade.night",
+    "comp.saiya.state=party"
+  ]
+}

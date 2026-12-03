@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The final gate closes behind the player. Save 1. Gravity is lighter (jump x1.3) and nothing says why.
+  "id": "mh_gate_in",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The gate closes behind you as softly as a hand closing a door on someone asleep.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Your next step carries you further than you meant it to.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Narration",
+      "line": "You put the next one down more carefully."
+    }
+  ]
+}

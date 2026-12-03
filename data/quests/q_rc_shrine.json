@@ -1,0 +1,49 @@
+{
+  // [DRAFT - Claude] Region side-quest chain: talk in region_chains/, field beats with an element or combat twist in region_field/ (Claude/story/Region_chains_full_v1_OPTION.md).
+  "id": "q_rc_shrine",
+  "draft": true,
+  "kind": "district",
+  "title": "The Hill Shrine",
+  "acts": [
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "where": "verdant_crowns",
+  "heard": [],
+  "start": [],
+  "talk": [
+    "rc_shrine_1",
+    "rc_shrine_2",
+    "rg_shrine_brittle",
+    "rg_shrine_crew",
+    "rg_shrine_flood"
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "goal": "Crowns chain: The Hill Shrine, step 1.",
+      "done": [
+        "scene:rc_shrine_1"
+      ]
+    },
+    {
+      "id": "s2",
+      "goal": "Crowns chain: The Hill Shrine, step 2.",
+      "done": [
+        "scene:rc_shrine_2"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.rc_shrine.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "skip"
+  }
+}

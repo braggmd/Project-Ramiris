@@ -1,0 +1,91 @@
+{
+  // [DRAFT - Claude] Oath: the Verdant Heart. The Kin show the player what Focusing was meant to be. Sets quest.faction_verdant_kin.oath.
+  "id": "fl_kin_oath",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "Under the canopy village, a hollow in the roots of the oldest tree,",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Narration",
+      "line": "and in it a slow green light that beats about once a season.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Elder Thornwhisper",
+      "line": "The Verdant Heart. Your powers pull. You've noticed.",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Elder Thornwhisper",
+      "line": "Focusing was never meant to pull. It was meant to ask.",
+      "next": "c"
+    },
+    {
+      "id": "c",
+      "who": "Narration",
+      "line": "She puts your hand on the root.",
+      "next": "c_s2"
+    },
+    {
+      "id": "c_s2",
+      "who": "Narration",
+      "line": "For a long moment the green light gives you nothing at all.",
+      "next": "c_s3"
+    },
+    {
+      "id": "c_s3",
+      "who": "Narration",
+      "line": "Then, because you waited, it gives you a little.",
+      "next": "d"
+    },
+    {
+      "id": "d",
+      "who": "Elder Thornwhisper",
+      "line": "That's the whole lesson. The Kin will stand with you if you'll stand with that.",
+      "options": [
+        {
+          "text": "I'll stand with it.",
+          "goto": "yes",
+          "set": [
+            "quest.faction_verdant_kin.oath"
+          ],
+          "standing": {
+            "nomads": 2
+          }
+        },
+        {
+          "text": "Not yet.",
+          "goto": "no"
+        }
+      ]
+    },
+    {
+      "id": "yes",
+      "who": "Elder Thornwhisper",
+      "line": "Then you're Kin, as far as the trees are concerned.",
+      "next": "yes_s2"
+    },
+    {
+      "id": "yes_s2",
+      "who": "Elder Thornwhisper",
+      "line": "They'll stop moving out of your way to spite you."
+    },
+    {
+      "id": "no",
+      "who": "Elder Thornwhisper",
+      "line": "Not yet is a fine answer. The old tree beats slower than you do."
+    }
+  ],
+  "need": [
+    "quest.faction_verdant_kin.errand",
+    "!lirael.grove_burned_inside"
+  ]
+}

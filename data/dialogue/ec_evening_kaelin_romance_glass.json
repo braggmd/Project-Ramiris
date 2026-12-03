@@ -1,0 +1,24 @@
+{
+  // [DRAFT - Claude] Echo: the evening with Kaelin, romance, and Kaelin is the vessel (the Shards are glass).
+  "id": "ec_evening_kaelin_romance_glass",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "She hums the grove for you with no Shard to hold it, and you hum the second part.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "It comes out wrong. It is yours."
+    }
+  ],
+  "need": [
+    "ws.epilogue.with=kaelin",
+    "romance.kaelin",
+    "ws.seal.vessel=kaelin"
+  ]
+}

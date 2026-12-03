@@ -1,0 +1,23 @@
+{
+  // [DRAFT - Claude] Echo: a household the player tasted and did not choose (rook).
+  "id": "ec_house_tasted_rook",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rook Vane",
+      "line": "You chose another door. The chip's still in the drawer.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Rook Vane",
+      "line": "Don't make me regret keeping it."
+    }
+  ],
+  "need": [
+    "household.tasted_rook",
+    "!household.rook"
+  ]
+}

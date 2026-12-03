@@ -1,0 +1,18 @@
+{
+  // [DRAFT - Claude] Echo: Baltasar Ondrák, the Mender, before the fight, to an Iron-leaning player.
+  "id": "ec_hunt_mender_iron",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Baltasar Ondrák, the Mender",
+      "line": "You'd break it and move on. I'd have been proud of that at your age."
+    }
+  ],
+  "need": [
+    "road.gift1.iron|road.gift2.iron",
+    "road.gift1.iron|road.gift3.iron",
+    "road.gift2.iron|road.gift3.iron"
+  ]
+}

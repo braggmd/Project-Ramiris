@@ -1,0 +1,23 @@
+{
+  // [DRAFT - Claude] Leaving a tavern after a Lead rumour.
+  "id": "fh_sy_rumour",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "Half of what they say in there is wrong. The other half's worse.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Saiya",
+      "line": "Write it in the book anyway."
+    }
+  ],
+  "need": [
+    "comp.saiya.state=party",
+    "item.collectors_book"
+  ]
+}

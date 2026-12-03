@@ -1,0 +1,29 @@
+{
+  // [DRAFT - Claude] Lirael Mossvein's answer to the Shadow, at the first rest after the tomb. They stay; nothing here clears a flag.
+  "id": "sh_lirael",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lirael Mossvein",
+      "line": "The moss under your feet is dying where you stand. Did you know?",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Lirael Mossvein",
+      "line": "It's very slow, but it is.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Lirael Mossvein",
+      "line": "I'll walk with you to the end. I'll be walking a little to the side."
+    }
+  ],
+  "need": [
+    "power.shadow",
+    "comp.lirael.state=party"
+  ]
+}

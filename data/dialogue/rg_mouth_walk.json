@@ -1,0 +1,34 @@
+{
+  // [DRAFT - Claude] Between steps 1 and 2: walking the river up. The dead fish lead to a stretch of black water; Aqua cleans it a stride at a time.
+  "id": "rg_mouth_walk",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Dead koi on every bend, belly up and black at the gills.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Further up, the river itself goes dark, like ink in a glass.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Clean water pushes the black back where you put your hand in.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Narration",
+      "line": "It doesn't stay clean for long."
+    }
+  ],
+  "need": [
+    "rc.mouth.on"
+  ]
+}

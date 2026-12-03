@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] City bark after Pyre: the lockdown gates are open again.
+  "id": "fh_city_gates_open",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Porter",
+      "line": "Gates are open to the farms again. First time since the horn.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Porter",
+      "line": "My sister's walking in with a cart of turnips.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Porter",
+      "line": "I've never been so glad to see turnips."
+    }
+  ],
+  "need": [
+    "labyrinth.pyre.cleared"
+  ]
+}

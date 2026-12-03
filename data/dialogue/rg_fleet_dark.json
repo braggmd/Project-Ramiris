@@ -1,0 +1,31 @@
+{
+  // [DRAFT - Claude] Twist: past the reef the water is too deep for light. Your own Volt in water would hit you as hard as anything else; frost makes one breath of air that holds for a moment.
+  "id": "rg_fleet_dark",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Past the reef the water goes dark enough that you can't see your own hands.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Something brushes your leg and moves on.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Lightning would fill all this water, and you're in it.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Narration",
+      "line": "Cold holds a breath of air for a moment if you need it."
+    }
+  ]
+}

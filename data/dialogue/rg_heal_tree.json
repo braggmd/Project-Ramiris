@@ -1,0 +1,34 @@
+{
+  // [DRAFT - Claude] Between steps 1 and 2: the oldest tree. A Thrum ring shows something hung in it that rings back wrong.
+  "id": "rg_heal_tree",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The oldest tree in the village is hung with charms and ribbons.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "When you ring, every charm answers in its own note,",
+      "next": "n0_s3"
+    },
+    {
+      "id": "n0_s3",
+      "who": "Narration",
+      "line": "except one, high in the branches.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "That one doesn't ring. It listens."
+    }
+  ],
+  "need": [
+    "rc.heal.on"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Twist: the crew lights the fuse early. Fire runs up the dry gorse; water or frost on the fuse line stops it, or the player cuts it by hand.
+  "id": "rg_obs_fuse",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Someone down there lights it anyway.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The flame races up the fuse and the gorse either side catches with it, crackling.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Astronomer Pell Oakes",
+      "line": "The telescope! Oh, my poor telescope."
+    }
+  ],
+  "need": [
+    "rc.obs.on"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  // [DRAFT - Claude] Echo: Konstantin Ruhl, the Reader, before the fight, to a Lantern-leaning player.
+  "id": "ec_hunt_reader_lantern",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Konstantin Ruhl, the Reader",
+      "line": "A forgiving reader skips the clauses. You'll find the clauses don't skip you."
+    }
+  ],
+  "need": [
+    "road.gift1.lantern|road.gift2.lantern",
+    "road.gift1.lantern|road.gift3.lantern",
+    "road.gift2.lantern|road.gift3.lantern"
+  ]
+}

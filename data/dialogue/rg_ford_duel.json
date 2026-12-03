@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] After rc.ford.fought: Corran Red's duel. He fights with a torch in his off hand and throws it into the dry grass to cut the player off.
+  "id": "rg_ford_duel",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "He takes a torch in his left hand and a hatchet in his right, and grins.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Corran Red",
+      "line": "Ford rules. No powers, no friends. I'll be honest, I won't follow either.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Narration",
+      "line": "He throws the torch into the grass between you. The circle goes up in flame."
+    }
+  ],
+  "need": [
+    "rc.ford.fought"
+  ]
+}

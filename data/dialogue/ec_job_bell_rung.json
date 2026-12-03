@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Echo: the bell game, grown up.
+  "id": "ec_job_bell_rung",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Stall keeper",
+      "line": "You're the child who turned the Guard round with a pebble.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Stall keeper",
+      "line": "Grown into a good arm, by the look of you.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Stall keeper",
+      "line": "Everyone looks when a bell goes. Remember that."
+    }
+  ],
+  "need": [
+    "fest.bell_rung"
+  ]
+}

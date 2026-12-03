@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Echo: the medicine kept for the Almoner's hall.
+  "id": "ec_word_kept",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Ysolde Varn",
+      "line": "I'm told a child carried my medicine through the plaza at curfew",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Ysolde Varn",
+      "line": "and kept it from a buyer who offered ten times the price.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Ysolde Varn",
+      "line": "The Ring's cough is easier this week, and I know why."
+    }
+  ],
+  "need": [
+    "word.plaza_kept"
+  ]
+}

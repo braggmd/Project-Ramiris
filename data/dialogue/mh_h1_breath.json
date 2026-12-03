@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The breathing sound stops when the player stands still for 2 s.
+  "id": "mh_h1_breath",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Somewhere in the stone, something is breathing. Slow and deep and very far down.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "When you stop, it stops. When you move, it starts again, a little after you."
+    }
+  ]
+}

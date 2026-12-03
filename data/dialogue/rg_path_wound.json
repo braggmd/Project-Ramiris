@@ -1,0 +1,34 @@
+{
+  // [DRAFT - Claude] Step 2's field beat: the Veil's Wound. Grey creeps through the roots; things made of it fight; fire spreads into the grey and burns it back, and the living green around it does not catch.
+  "id": "rg_path_wound",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Past the last moving tree the green stops.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Grey roots, grey leaves, grey ground, spreading slowly in every direction.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Ash",
+      "line": "It was a stride further back yesterday. I marked it.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Ash",
+      "line": "Every day I mark it, and every day it's a stride further."
+    }
+  ],
+  "need": [
+    "rc.path.on"
+  ]
+}

@@ -33,18 +33,18 @@
     },
     {
       "id": "thaw",
-      "who": "Frozen guide",
+      "who": "Narration",
       "line": "Far above, ice cracks. A name echoes down the shaft, once: Edda Lorn.",
       "next": "thaw_s2"
     },
     {
       "id": "thaw_s2",
-      "who": "Frozen guide",
+      "who": "Narration",
       "line": "Then footsteps, going out."
     },
     {
       "id": "walk",
-      "who": "Frozen guide",
+      "who": "Narration",
       "line": "Nothing answers. The cold stays where it is."
     }
   ]

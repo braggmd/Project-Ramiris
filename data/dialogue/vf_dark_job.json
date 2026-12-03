@@ -1,0 +1,40 @@
+{
+  // [DRAFT - Claude] Act 4, a Flame night job in the dark districts: the knights cut a Cult courier line over the rooftops; Orren and the player hold a roof while the courier's bag is burned.
+  "id": "vf_dark_job",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Orren Mask",
+      "line": "Courier comes over the Spine roofs at the second bell.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Orren Mask",
+      "line": "He carries the names of who's still lit in each district. We burn the bag.",
+      "next": "n0_s3"
+    },
+    {
+      "id": "n0_s3",
+      "who": "Orren Mask",
+      "line": "That's all.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Orren Mask",
+      "line": "Wet slates up there.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Orren Mask",
+      "line": "If he has a friend with lightning, stand in the gutter and you'll be sorry."
+    }
+  ],
+  "need": [
+    "veiled_flame.sworn"
+  ]
+}

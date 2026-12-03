@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] At the Stormheart entrance (Volt).
+  "id": "fh_sy_volt_door",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "I had this one once. I gave it away.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Saiya",
+      "line": "It's loud in there. Go in. I'll be loud behind you."
+    }
+  ],
+  "need": [
+    "comp.saiya.state=party"
+  ]
+}

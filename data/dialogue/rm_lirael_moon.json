@@ -1,0 +1,62 @@
+{
+  // [DRAFT - Claude] Romance, the last night before the ring tower with Lirael Mossvein. Plays straight after ec_romance_lirael_gate. Fade to black on the last node.
+  "id": "rm_lirael_moon",
+  "draft": true,
+  "start": "set",
+  "nodes": [
+    {
+      "id": "set",
+      "who": "Narration",
+      "line": "There is one tree on the island, bent crooked by the wind off the sea.",
+      "next": "set_s2"
+    },
+    {
+      "id": "set_s2",
+      "who": "Narration",
+      "line": "She's found it, of course.",
+      "next": "talk"
+    },
+    {
+      "id": "talk",
+      "who": "Lirael Mossvein",
+      "line": "It's been growing here alone since before the castle stood.",
+      "next": "talk_s2"
+    },
+    {
+      "id": "talk_s2",
+      "who": "Lirael Mossvein",
+      "line": "I thought it deserved some company.",
+      "options": [
+        {
+          "text": "Stay with it tonight.",
+          "goto": "a"
+        },
+        {
+          "text": "Stay with me tonight.",
+          "goto": "b"
+        }
+      ]
+    },
+    {
+      "id": "a",
+      "who": "Lirael Mossvein",
+      "line": "That's the same thing, if you sit where I'm sitting.",
+      "next": "end"
+    },
+    {
+      "id": "b",
+      "who": "Lirael Mossvein",
+      "line": "I was hoping you'd put it that way.",
+      "next": "end"
+    },
+    {
+      "id": "end",
+      "who": "Narration",
+      "line": "The wind drops off the sea. Under the crooked tree, nobody is cold for long."
+    }
+  ],
+  "need": [
+    "romance.lirael",
+    "romance.lirael.night"
+  ]
+}

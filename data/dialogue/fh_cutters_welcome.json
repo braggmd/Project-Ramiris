@@ -1,0 +1,52 @@
+{
+  // [DRAFT - Claude] First reaching the ice cutters on the way to Hoarfrost. Introduces a regional board and the first Lead (ws_06, tier 1).
+  "id": "fh_cutters_welcome",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Tally-man Orsk",
+      "line": "You're the fire one. Good. Our stove's out.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Tally-man Orsk",
+      "line": "Work's on the post if you want it. And don't cut near the caribou pass.",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Tally-man Orsk",
+      "line": "The ice there has voices in it.",
+      "options": [
+        {
+          "text": "Voices?",
+          "goto": "voices",
+          "set": [
+            "lead.ws_06.tier=1"
+          ]
+        },
+        {
+          "text": "I'm going to the Ice Dungeon.",
+          "goto": "dungeon"
+        }
+      ]
+    },
+    {
+      "id": "voices",
+      "who": "Tally-man Orsk",
+      "line": "Old ones. We cut round it. You can write that in your book, if you've got a book.",
+      "next": "dungeon"
+    },
+    {
+      "id": "dungeon",
+      "who": "Tally-man Orsk",
+      "line": "Dungeon's past the hermit's bridge. Take the left bank. The right bank lies."
+    }
+  ],
+  "need": [
+    "labyrinth.hoarfrost.known"
+  ]
+}

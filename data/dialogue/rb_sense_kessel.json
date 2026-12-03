@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] An NPC senses something off about the player, without remembering. Before the Shepherd fight, run 2 and later.
+  "id": "rb_sense_kessel",
+  "draft": true,
+  "start": "l1",
+  "nodes": [
+    {
+      "id": "l1",
+      "who": "Radomir Kessel, the Shepherd",
+      "line": "The pens go quiet when you walk up. They didn't, the last time. ...Last time.",
+      "next": "l1_s2"
+    },
+    {
+      "id": "l1_s2",
+      "who": "Radomir Kessel, the Shepherd",
+      "line": "Why did I say that?"
+    }
+  ]
+}

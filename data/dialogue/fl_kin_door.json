@@ -1,0 +1,57 @@
+{
+  // [DRAFT - Claude] Door: a Kin healer by the moving trees asks for water from a clean spring. Sets quest.faction_verdant_kin.door.
+  "id": "fl_kin_door",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Kin healer Wren Ashfall",
+      "line": "The springs on this side have gone sour. Something in the water from the city.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Kin healer Wren Ashfall",
+      "line": "My sick can't drink it.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Kin healer Wren Ashfall",
+      "line": "There's a clean one past the walking trees, if they let you through.",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Kin healer Wren Ashfall",
+      "line": "Will you fill this for me?",
+      "options": [
+        {
+          "text": "I'll bring it.",
+          "goto": "yes",
+          "set": [
+            "quest.faction_verdant_kin.door"
+          ],
+          "standing": {
+            "nomads": 1
+          }
+        },
+        {
+          "text": "Not today.",
+          "goto": "no"
+        }
+      ]
+    },
+    {
+      "id": "yes",
+      "who": "Kin healer Wren Ashfall",
+      "line": "The trees move when you aren't looking. Look at them, then. They hate that."
+    },
+    {
+      "id": "no",
+      "who": "Kin healer Wren Ashfall",
+      "line": "Then I'll go myself, when my legs are better."
+    }
+  ]
+}

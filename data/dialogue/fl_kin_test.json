@@ -1,0 +1,97 @@
+{
+  // [DRAFT - Claude] Test, without Lirael: Thornwhisper asks the Wound question (Major choices row 12). Same flags as a3_lirael_test.
+  "id": "fl_kin_test",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Elder Thornwhisper",
+      "line": "The Wound on our east edge grows a stride a day. Healing it takes weeks.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Elder Thornwhisper",
+      "line": "Fire takes an afternoon.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Elder Thornwhisper",
+      "line": "Some of my people still live in the grove beside it. They won't leave for me.",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Elder Thornwhisper",
+      "line": "They might leave for you.",
+      "options": [
+        {
+          "text": "We heal it slowly.",
+          "goto": "heal",
+          "set": [
+            "lirael.wound_healed",
+            "quest.faction_verdant_kin.test"
+          ],
+          "standing": {
+            "nomads": 1
+          },
+          "heart": "good"
+        },
+        {
+          "text": "Warn them out, then burn it.",
+          "goto": "warn",
+          "set": [
+            "lirael.wound_burned",
+            "quest.faction_verdant_kin.test"
+          ]
+        },
+        {
+          "text": "Burn it now.",
+          "goto": "burn",
+          "set": [
+            "lirael.wound_burned",
+            "lirael.grove_burned_inside",
+            "quest.faction_verdant_kin.test"
+          ],
+          "standing": {
+            "nomads": -3
+          },
+          "heart": "evil"
+        }
+      ]
+    },
+    {
+      "id": "heal",
+      "who": "Elder Thornwhisper",
+      "line": "Weeks, then. Growing takes time. So does this. I'm glad somebody young said it."
+    },
+    {
+      "id": "warn",
+      "who": "Narration",
+      "line": "It takes a day to walk them out, tree by tree, arguing.",
+      "next": "warn_s2"
+    },
+    {
+      "id": "warn_s2",
+      "who": "Narration",
+      "line": "Then the Elder lets you light it, and watches until it's done."
+    },
+    {
+      "id": "burn",
+      "who": "Narration",
+      "line": "The grove goes up with the Wound. Some of them get out.",
+      "next": "burn_s2"
+    },
+    {
+      "id": "burn_s2",
+      "who": "Narration",
+      "line": "The Elder doesn't speak to you again, and none of the Kin will meet your eye."
+    }
+  ],
+  "need": [
+    "quest.faction_verdant_kin.errand",
+    "!companion.lirael.recruited"
+  ]
+}

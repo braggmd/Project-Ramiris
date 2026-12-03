@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Echo: Rhen Windmane before the final gate, if the romance stands.
+  "id": "ec_romance_rhen_gate",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen Windmane",
+      "line": "If we go through that gate, I'd rather go through it beside you than behind.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Rhen Windmane",
+      "line": "Beside, then. That's how I run."
+    }
+  ],
+  "need": [
+    "romance.rhen"
+  ]
+}

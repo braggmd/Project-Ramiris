@@ -1,0 +1,34 @@
+{
+  // [DRAFT - Claude] Twist: a colony shaft under the ice. The ladder is frozen colony steel; frost makes the rungs brittle for 8 s, so the player climbs down slowly or uses Hoarfrost to freeze the water at the bottom into a floor.
+  "id": "rg_lake_shaft",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Under the hole, a shaft of smooth grey metal goes straight down into black water.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "A ladder runs down the side, furred with frost.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "At the bottom the water has been frozen flat,",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Narration",
+      "line": "like a floor somebody laid for themselves."
+    }
+  ],
+  "need": [
+    "rc.lake.on"
+  ]
+}

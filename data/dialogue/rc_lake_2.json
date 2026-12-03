@@ -1,0 +1,80 @@
+{
+  // [DRAFT - Claude] Step 2: after the vault fight. What to do with the vault. A major small choice; sets rc.lake.end.
+  "id": "rc_lake_2",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Tobin Holt",
+      "line": "There are hundreds of them. Asleep since before the city.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Tobin Holt",
+      "line": "The Cult's been taking them for years, I think. Look at the gaps in the rows.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Tobin Holt",
+      "line": "We can't carry them. We can't wake them. What do we do?",
+      "options": [
+        {
+          "text": "Seal the shaft. Nobody takes another one.",
+          "goto": "seal",
+          "set": [
+            "rc.lake.end=sealed"
+          ],
+          "heart": "good"
+        },
+        {
+          "text": "Tell the Scholars. They'll know what these are.",
+          "goto": "sch",
+          "set": [
+            "rc.lake.end=scholars"
+          ]
+        },
+        {
+          "text": "The Cult pays for these. So will someone else.",
+          "goto": "sold",
+          "set": [
+            "rc.lake.end=sold"
+          ],
+          "heart": "evil"
+        }
+      ]
+    },
+    {
+      "id": "seal",
+      "who": "Tobin Holt",
+      "line": "Then we drop the ladder and let the lake close over it. They can sleep.",
+      "next": "seal_s2"
+    },
+    {
+      "id": "seal_s2",
+      "who": "Tobin Holt",
+      "line": "They've earned it."
+    },
+    {
+      "id": "sch",
+      "who": "Tobin Holt",
+      "line": "The Scholars. All right.",
+      "next": "sch_s2"
+    },
+    {
+      "id": "sch_s2",
+      "who": "Tobin Holt",
+      "line": "They'll argue about it for a year, and nobody will take any while they argue."
+    },
+    {
+      "id": "sold",
+      "who": "Tobin Holt",
+      "line": "You're joking. You're not joking. I'll tell Mum it was the Cult that did it."
+    }
+  ],
+  "need": [
+    "rc.lake.on"
+  ]
+}

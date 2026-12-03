@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Echo: how the Dustveil cells remember the handler (talked_down).
+  "id": "ec_handler_talked_down",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "District warden",
+      "line": "They say you talked the handler down, in the open, and he went home.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "District warden",
+      "line": "The cells talk about it more than they'll say to you."
+    }
+  ],
+  "need": [
+    "handler.talked_down"
+  ]
+}

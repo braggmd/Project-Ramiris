@@ -1,0 +1,34 @@
+{
+  // [DRAFT - Claude] Echo: the Watch, after ep_vessel_player. The vessel keeps watch for ever: this is where the player sees it.
+  "id": "ep_vessel_dusk_player",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "At dusk the white line in the sky comes to you through any window,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "like a held breath.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "You answer it. That is the work now, and it is not heavy.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Narration",
+      "line": "The seam stays quiet because someone is there."
+    }
+  ],
+  "need": [
+    "ws.seal.vessel=player"
+  ]
+}

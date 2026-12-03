@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] King's Trial, draw: the room as it is now. One narration card, played on entry before kt_draw_enter (pacing fix P4).
+  "id": "kt_draw_changed",
+  "draft": true,
+  "start": "c",
+  "nodes": [
+    {
+      "id": "c",
+      "who": "Narration",
+      "line": "The well is no deeper than it was.",
+      "next": "c_s2"
+    },
+    {
+      "id": "c_s2",
+      "who": "Narration",
+      "line": "It feels deeper, and your light reaches half as far."
+    }
+  ]
+}

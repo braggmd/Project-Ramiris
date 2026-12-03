@@ -49,7 +49,13 @@
     {
       "id": "legion",
       "who": "Narration",
-      "line": "She rings it once. Across the water, pale shapes rise, and stay, and sink again."
+      "line": "She rings it once.",
+      "next": "legion_s2"
+    },
+    {
+      "id": "legion_s2",
+      "who": "Legion captain",
+      "line": "Across the water, pale shapes rise and stay a while before they sink."
     },
     {
       "id": "silence",

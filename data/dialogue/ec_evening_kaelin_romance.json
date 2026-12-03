@@ -1,0 +1,24 @@
+{
+  // [DRAFT - Claude] Echo: the evening with Kaelin, if the romance stands and the Shards still sing.
+  "id": "ec_evening_kaelin_romance",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "She plays you one more Shard she must have made that week.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "It is the grove, and a second figure beside the girl. You know who it is."
+    }
+  ],
+  "need": [
+    "ws.epilogue.with=kaelin",
+    "romance.kaelin",
+    "!ws.seal.vessel=kaelin"
+  ]
+}
