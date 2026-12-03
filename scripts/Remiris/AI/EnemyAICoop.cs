@@ -18,9 +18,45 @@ public partial class EnemyAI
         _retargetT = Constants.CoopRetargetEvery;
         if (State is AiState.Windup or AiState.Strike or AiState.Dead || Health.IsDead) return;
         var near = Remiris.Coop.PlayableRoster.Nearest(GlobalPosition);
-        if (near == null || near == Target || near.Body == null || Target.Body == null || !IsInstanceValid(Target.Body)) return;
+        if (near == null || near.Body == null || Target.Body == null || !IsInstanceValid(Target.Body)) return;
+        if (near == Target) { Spread(GlobalPosition.DistanceTo(Target.Body.GlobalPosition)); return; }
         float now = GlobalPosition.DistanceTo(Target.Body.GlobalPosition), other = GlobalPosition.DistanceTo(near.Body.GlobalPosition);
-        if (other + Constants.CoopRetargetMargin < now || !Target.ValidTargetSafe()) { Target = near; Retargets++; }
+        if (!Target.ValidTargetSafe()) { Target = near; Retargets++; return; }
+        // v9 co-op round 2: the nearer player wins unless that would pile one more foe onto an already crowded player
+        if (other + Constants.CoopRetargetMargin < now && Crowd(near.Body) - Crowd(Target.Body) < Remiris.Coop.CoopTuning.PackSpreadExcess) { Target = near; Retargets++; }
+        else Spread(now);
+    }
+
+    public int Spreads { get; private set; }
+
+    /// <summary>v9 co-op round 2 (OPTION, PROTOTYPE numbers): a pack spreads over both players. A foe on a player who has
+    /// CoopTuning.PackSpreadExcess more other foes on them than the other has turns to the other one, if that one is no more than
+    /// CoopTuning.PackSpreadSlack metres farther. Once spread, the counts no longer differ enough to turn it back.</summary>
+    void Spread(float now)
+    {
+        var mine = Target?.Body;
+        if (mine == null) return;
+        int onMine = Crowd(mine);
+        Remiris.Coop.IPlayableActor best = null; int bestCrowd = int.MaxValue;
+        foreach (var a in Remiris.Coop.PlayableRoster.All)
+        {
+            if (a?.Body == null || a.Body == mine || !IsInstanceValid(a.Body) || !a.ValidTarget) continue;
+            if (GlobalPosition.DistanceTo(a.Body.GlobalPosition) > now + Remiris.Coop.CoopTuning.PackSpreadSlack) continue;
+            int c = Crowd(a.Body);
+            if (onMine - c >= Remiris.Coop.CoopTuning.PackSpreadExcess && c < bestCrowd) { best = a; bestCrowd = c; }
+        }
+        if (best == null) return;
+        Target = best; Retargets++; Spreads++;
+    }
+
+    /// <summary>Other living foes on this body (not counting this one).</summary>
+    int Crowd(Node3D body)
+    {
+        if (body == null || !IsInsideTree()) return 0;
+        int n = 0;
+        foreach (var e in GetTree().GetNodesInGroup("enemy"))
+            if (e is EnemyAI ai && ai != this && IsInstanceValid(ai) && ai.Health != null && !ai.Health.IsDead && ai.Target?.Body == body) n++;
+        return n;
     }
 }
 
