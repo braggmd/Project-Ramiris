@@ -83,7 +83,9 @@ public partial class CoreLoopTest
         int fin = 0; va.Finisher += () => fin++;
         for (int i = 0; i < 6; i++) va.Break(i);
         lf.Step(0.1f);
-        dark = va.HealingSwitches == 0 && lf.FinisherOpen && fin == 1 && (ward == null || !ward.Up) && lvl.States.Contains("vk_switches.dark");
+        bool stunnedOpen = va.HealingSwitches == 0 && lf.FinisherOpen && va.Stunned && fin == 0 && (ward == null || !ward.Up) && lvl.States.Contains("vk_switches.dark");
+        for (int i = 0; i < 6; i++) { va.PlayerClose(i); lf.Step(0.1f); }
+        dark = stunnedOpen && fin == 1 && lvl.States.Contains("vk_switches.finish");
         bool keeperBeats = lf.Beats.Played.Contains("sv_keeper_dark") && lf.Beats.Played.Contains("sv_keeper_wet") && lf.Beats.Played.Contains("sv_keeper_mend");
         body.QueueFree(); lvl.QueueFree();
         EnemyWard.Enabled = wasWard; LevelBeats.Enabled = true;
@@ -91,6 +93,6 @@ public partial class CoreLoopTest
         await Frames(2);
         Check(water && metal && beats && once && feeds && mends && stopped && wet && frozen && dark && keeperBeats && errs.Count == 0,
             "volt: Stormheart's pools are water and its wire is metal; room scripts play once on the kit's events; the Linesman's live posts feed his ward, he mends a cut line and a hit stops the mend, wet ground carries his whip and frozen water stops it, all six dark drops the ward and opens the finisher",
-            $"water={water} metal={metal} beats={beats} ({string.Join(",", vk?.Beats.Played ?? new())}) once={once} feeds={feeds} mends={mends} stopped={stopped} wet={wet} frozen={frozen} dark={dark} keeperBeats={keeperBeats} ({string.Join(",", lf.Beats.Played)}) ward={ward != null} {wetWhy}", "volt");
+            $"water={water} metal={metal} beats={beats} ({string.Join(",", vk?.Beats.Played ?? new())}) once={once} feeds={feeds} mends={mends} stopped={stopped} wet={wet} frozen={frozen} dark={dark} (fin {fin}, stunned {va.Stunned}, inOrder {va.InOrder}) keeperBeats={keeperBeats} ({string.Join(",", lf.Beats.Played)}) ward={ward != null} {wetWhy}", "volt");
     }
 }

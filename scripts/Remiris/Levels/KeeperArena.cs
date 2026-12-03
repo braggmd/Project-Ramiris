@@ -135,9 +135,11 @@ public partial class KeeperArena : SiteKit
     /// <summary>The post the Linesman is mending, or -1 (LinesmanFight). A hit on it first stops the mend.</summary>
     public int Mending { get; private set; } = -1;
     public Vector3 SwitchAt(int i) => Pieces.Where(p => p.Kind == "switch").ElementAt(i).At;
+    public void DropPlayerPosts() { for (int k = 0; k < Switches.Count; k++) if (Switches[k] == Hold.Player) { Switches[k] = Hold.Open; Show(k); } InOrder = 0; }
     public void StartMend(int i) { if (i >= 0 && i < Switches.Count && Switches[i] != Hold.Boss) Mending = i; }
-    /// <summary>All six posts dark at once (Keeper Fight Looks): the finisher is open.</summary>
-    public void OpenFinisher() { Level.SetState("vk_switches.dark"); Finisher?.Invoke(); Say("Every post is dark. Finish it."); }
+    /// <summary>All six posts dark at once (story twist, Keeper Fight Looks): his ward drops and he stands stunned; closing
+    /// the posts 1 to 6 in order during that stun is the finisher (art kit 93aff67, PlayerClose).</summary>
+    public void OpenFinisher() { Level.SetState("vk_switches.dark"); Stunned = true; InOrder = 0; Say("Every post is dark. Close them, one to six."); }
     readonly List<CsgBox3D> _switchTops = new();
 
     void BuildSwitches()

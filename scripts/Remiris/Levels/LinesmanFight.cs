@@ -15,7 +15,8 @@ namespace Remiris.Levels;
 ///   (switch_flip's wind-up) and any hit on that post first stops it.
 /// - Two shallow water channels cross the yard (ElementWorld water). His line whip runs through wet ground: standing in
 ///   an unfrozen channel, it reaches WetReach further. Frozen channels (Hoarfrost) stop it.
-/// - All six posts dark at once: his ward drops, he stands still (stunned) and the finisher is open.
+/// - All six posts dark at once: his ward drops and he stands stunned; closing the posts 1 to 6 in order in that stun
+///   is the finisher (KeeperArena.PlayerClose). He does not mend while the finisher is open.
 /// Room beats sv_keeper_* play once each. Numbers are PROTOTYPE [GUESS]. Combat logic itself (moves, ward, parry) is the
 /// combat thread's; this only reads BossMoves and feeds or breaks the ward.</summary>
 public partial class LinesmanFight : Node
@@ -92,7 +93,16 @@ public partial class LinesmanFight : Node
             Arena.OpenFinisher();
             Beats.Play("sv_keeper_dark");
         }
-        else if (live > 0) FinisherOpen = false;
+        else if (live > 0 && FinisherOpen) { FinisherOpen = false; Arena.Stunned = false; }
+        // the stun ran out before the ring was closed in order: the player's posts drop and he takes one back at once
+        if (FinisherOpen && !IsStunned() && Arena.InOrder < Arena.Switches.Count)
+        {
+            Arena.Stunned = false;
+            Arena.DropPlayerPosts();
+            int k = NearestDark();
+            if (k >= 0) Arena.BossClose(k);
+            FinisherOpen = false;
+        }
         // mending
         if (Arena.Mending >= 0)
         {
@@ -109,7 +119,7 @@ public partial class LinesmanFight : Node
                 _mendCool = MendEvery;
             }
         }
-        else if (!FinisherOpen || Arena.HealingSwitches == 0 && !IsStunned())
+        else if (!FinisherOpen)
         {
             _mendCool -= d;
             if (_mendCool <= 0f && !IsStunned())
