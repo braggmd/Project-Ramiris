@@ -244,6 +244,15 @@ public partial class CoreLoopTest
             ElementWorld.ApplyStimulusAt(far + Vector3.Up * 0.03f, Stimulus.Heat, 1.5f, 1f);
             bool seat2 = Remiris.Core.StoryFlags.Has("grammar.page.ice_pyre");
             pr.PlayersOverride = new() { at };
+            // tried, no reaction: fire on mud and on an iron walk, water on bare ground write the lesson pages
+            var mud = at + new Vector3(0, 0.02f, 30f);
+            ElementWorld.Paint(mud, new Vector2(2, 2), Surface.Mud, outdoors: false);
+            ElementWorld.ApplyStimulusAt(mud + Vector3.Up * 0.03f, Stimulus.Heat, 1f, 1f, P);
+            ElementWorld.ApplyStimulusAt(walk + Vector3.Up * 0.03f, Stimulus.Heat, 1f, 1f, P);
+            ElementWorld.ApplyStimulusAt(at + new Vector3(0, 0.05f, -30f), Stimulus.Wet, 1f, 1f, P);
+            bool tried = Remiris.Core.StoryFlags.Has("grammar.page.mud_pyre") && Remiris.Core.StoryFlags.Has("grammar.page.metal_pyre") && Remiris.Core.StoryFlags.Has("grammar.page.dirt_aqua");
+            Check(tried, "elements progress a try that does nothing (fire on mud, fire on metal, water on bare earth) still writes its lesson page",
+                $"mud={Remiris.Core.StoryFlags.Has("grammar.page.mud_pyre")} metal={Remiris.Core.StoryFlags.Has("grammar.page.metal_pyre")} dirt={Remiris.Core.StoryFlags.Has("grammar.page.dirt_aqua")}", "chem");
             foreach (var id in new[] { "grass_pyre", "ice_pyre", "water_hoarfrost", "crystal_volt", "glyph_dawnlight", "rain_volt" }) Remiris.Systems.GrammarNotebook.Fill(id);
             bool ten = Remiris.Systems.GrammarNotebook.Found >= 10 && Remiris.Core.StoryFlags.Has("achievement.grammar_ten");
             Check(farSilent && seat2 && ten,

@@ -160,7 +160,10 @@ public partial class Breakable : Node
             case StructMat.Metal:
                 switch (s)
                 {
-                    case Stimulus.Heat: Heat = Mathf.Min(1.5f, Heat + strength * 0.6f); Brittle = 0f; break;
+                    case Stimulus.Heat:
+                        Heat = Mathf.Min(1.5f, Heat + strength * 0.6f); Brittle = 0f;
+                        ElementWorld.Emit(new ElementEvent(ElementEventKind.Fizzle, Center, 1, source, this, Stimulus.Heat));
+                        break;
                     case Stimulus.Cold:
                         Heat = 0f; Brittle = ElementTuning.BrittleSeconds;
                         ElementWorld.Emit(new ElementEvent(ElementEventKind.Brittle, Center, 1, source, this));

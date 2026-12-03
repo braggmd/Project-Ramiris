@@ -115,6 +115,10 @@ public static class GrammarNotebook
             ElementEventKind.Ignite when was == Surface.Mud => "mud_pyre",
             ElementEventKind.Ignite when was is Surface.Grass or Surface.Brush => "grass_pyre",
             ElementEventKind.Cleanse => "sludge_aqua",
+            // fizzle (no reaction): the lesson pages (fire on mud or metal, water on bare earth)
+            ElementEventKind.Fizzle when e.With == Stimulus.Heat && (e.Subject is Breakable { Mat: StructMat.Metal } || now == Surface.Metal) => "metal_pyre",
+            ElementEventKind.Fizzle when e.With == Stimulus.Heat && now == Surface.Mud => "mud_pyre",
+            ElementEventKind.Fizzle when e.With == Stimulus.Wet && now is Surface.None or Surface.Mud => "dirt_aqua",
             ElementEventKind.Condense => "steam_hoarfrost",
             ElementEventKind.GlyphGlow => "glyph_dawnlight",
             ElementEventKind.Overcharge => "crystal_volt",

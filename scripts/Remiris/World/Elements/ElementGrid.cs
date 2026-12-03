@@ -34,9 +34,11 @@ public sealed class ElementCell
     internal bool Idle => !Burning && Heat <= 0f && Wet <= 0f && Charge <= 0f && Steam <= 0f && IceLeft <= 0f && Regrow <= 0f && PushT <= 0f;
 }
 
-public enum ElementEventKind { Ignite, BurnOut, Douse, Steam, Freeze, Thaw, Shatter, Electrify, Condense, Regrow, Fan, StructureIgnite, StructureBreak, Detonate, GlyphGlow, Brittle, Overcharge, Cleanse }
+public enum ElementEventKind { Ignite, BurnOut, Douse, Steam, Freeze, Thaw, Shatter, Electrify, Condense, Regrow, Fan, StructureIgnite, StructureBreak, Detonate, GlyphGlow, Brittle, Overcharge, Cleanse, Fizzle }
 
-public readonly record struct ElementEvent(ElementEventKind Kind, Vector3 At, int Cells = 1, Node Source = null, object Subject = null);
+/// <summary>Fizzle = a power stimulus landed and the built rules do nothing with it (fire on mud or metal, water on bare earth):
+/// <see cref="ElementEvent.With"/> says which, so the notebook can write the lesson down.</summary>
+public readonly record struct ElementEvent(ElementEventKind Kind, Vector3 At, int Cells = 1, Node Source = null, object Subject = null, Stimulus? With = null);
 
 /// <summary>v9 world chemistry (OPTION, 12/03): the ground layer. A sparse grid of 1 m cells that level code paints with
 /// surfaces (grass, brush, planks, water, metal ...). Stimuli change cells (heat lights grass, cold freezes water into a
@@ -278,6 +280,7 @@ public sealed class ElementGrid
     {
         var cells = In(at, radius);
         int changed = 0;
+        ElementCell triedAt = null;
         switch (s)
         {
             case Stimulus.Heat:
@@ -294,8 +297,13 @@ public sealed class ElementGrid
                         Wake(c);
                         if (c.Heat >= 1f && Ignite(c, src)) changed++;
                     }
-                    else if (!c.Burning) { c.Heat = Mathf.Min(1f, c.Heat + strength * 0.5f); Wake(c); }
+                    else if (!c.Burning)
+                    {
+                        c.Heat = Mathf.Min(1f, c.Heat + strength * 0.5f); Wake(c);
+                        if (triedAt == null && c.Now is Surface.Mud or Surface.Metal) triedAt = c;
+                    }
                 }
+                if (triedAt != null) Reacted?.Invoke(new ElementEvent(ElementEventKind.Fizzle, triedAt.Center, 1, src, triedAt, Stimulus.Heat));
                 break;
 
             case Stimulus.Cold:
@@ -336,6 +344,9 @@ public sealed class ElementGrid
                     c.Wet = Mathf.Max(c.Wet, ElementTuning.WetSeconds); c.Heat = 0f;
                     Wake(c); changed++;
                 }
+                // water on bare ground (no painted surface, or mud already): nothing in the built rules, but it fizzles
+                if (cells.Count == 0 || cells.All(c => c.Now == Surface.Mud))
+                    Reacted?.Invoke(new ElementEvent(ElementEventKind.Fizzle, at, 0, src, cells.FirstOrDefault(), Stimulus.Wet));
                 break;
 
             case Stimulus.Shock:
