@@ -35,6 +35,7 @@ public static class SystemsData
         errs.AddRange(MusicRules.Validate());
         errs.AddRange(Ascension.Validate());
         errs.AddRange(Remiris.Platform.PlatformHub.Validate());
+        errs.AddRange(Remiris.Text.TextSelfTest.Validate());
         errs.AddRange(QaRunner.Validate());
         errs.AddRange(Remiris.City.CityData.Validate());
         return errs;

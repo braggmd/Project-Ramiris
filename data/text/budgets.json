@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "about": "UI text width budgets at the 1600 x 900 layout (systems 12/03). match uses '*' for one or more key parts; first match wins. width and fontSize in px; lines > 1 means a wrapped box. TextBudget checks English and the pseudo-locale (+40%, the long-language stand-in). The UI owner sets the real numbers once the menus are laid out.",
+  "budgets": [
+    {"match": "ui.pause.tabs.*", "width": 150, "fontSize": 18},
+    {"match": "ui.hud.prompt.*", "width": 180, "fontSize": 16},
+    {"match": "ui.hud.clock.*", "width": 90, "fontSize": 14},
+    {"match": "ui.hud.warrant.*", "width": 120, "fontSize": 14},
+    {"match": "ui.toasts.*", "width": 420, "fontSize": 16},
+    {"match": "front_end.title.menu.*", "width": 260, "fontSize": 22},
+    {"match": "front_end.tips.*", "width": 900, "fontSize": 16, "lines": 2},
+    {"match": "skills.*.name", "width": 240, "fontSize": 16},
+    {"match": "skills.*.desc", "width": 420, "fontSize": 14, "lines": 4},
+    {"match": "powers.*.name", "width": 220, "fontSize": 20},
+    {"match": "powers.*.desc", "width": 520, "fontSize": 14, "lines": 4},
+    {"match": "items.*.name", "width": 260, "fontSize": 16},
+    {"match": "items.*.desc", "width": 420, "fontSize": 14, "lines": 4},
+    {"match": "hints.*", "width": 640, "fontSize": 15, "lines": 2},
+    {"match": "coaching.lines.*", "width": 640, "fontSize": 15, "lines": 2},
+    {"match": "bosses.*.card.title", "width": 900, "fontSize": 56},
+    {"match": "bosses.*.card.line", "width": 900, "fontSize": 18, "lines": 2},
+    {"match": "bosses.*.name", "width": 400, "fontSize": 20}
+  ]
+}
