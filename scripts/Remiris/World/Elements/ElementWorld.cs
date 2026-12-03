@@ -198,10 +198,14 @@ public static class ElementWorld
         foreach (var h in StatusHost.All.ToArray())
         {
             if (!GodotObject.IsInstanceValid(h) || h.Body == null || !h.Body.IsInsideTree()) continue;
-            var c = Grid.At(h.Body.GlobalPosition);
+            // bodies whose origin is their middle (props, statues, CSG hosts) are looked up a metre lower too
+            var c = Grid.At(h.Body.GlobalPosition) ?? Grid.At(h.Body.GlobalPosition + Vector3.Down);
             if (c == null) continue;
             if (c.Burning && !h.IsAlly) h.Apply(StatusIds.HeatWrite, 1);
             if (c.Charge > 0f && (c.Now is Surface.Water or Surface.Metal || c.Wet > 0f) && !h.IsAlly) ShockBody(h, 1f, null);
+            // water that freezes round someone wading in it locks them in place (Thralls, statues, a Keeper)
+            if (c.Now == Surface.Ice && c.FreshIce > 0f && c.Base == Surface.Water && !h.IsAlly && !h.Has(StatusIds.Frozen))
+            { h.SetTimed(StatusIds.Frozen, 1, ElementTuning.IceLockSeconds); Emit(new ElementEvent(ElementEventKind.Freeze, h.Body.GlobalPosition, 1, null, h)); }
             if (c.Now == Surface.Water)
             {
                 if (h.Has(StatusIds.Burn)) FieldChemistry.Douse(h);

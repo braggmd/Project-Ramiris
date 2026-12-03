@@ -20,6 +20,7 @@ public static class ElementTuning
     public static float WetSeconds => G("wet_s", 20f);              // PROTOTYPE a doused cell stays wet this long
     public static float DryPerSecNearFire => G("dry_near_fire", 4f);// PROTOTYPE extra drying per second next to fire
     public static float IceSeconds => G("ice_s", 45f);              // PROTOTYPE frozen water stays ice this long
+    public static float IceLockSeconds => G("ice_lock_s", 6f);      // PROTOTYPE a body in water that freezes is held this long
     public static float ChargeSeconds => G("charge_s", 1.6f);       // PROTOTYPE electrified water / metal stays live
     public static int ChargeMaxCells => (int)G("charge_cells", 600f);   // PROTOTYPE cap on one flood fill
     public static float SteamSeconds => G("steam_s", 6f);           // PROTOTYPE

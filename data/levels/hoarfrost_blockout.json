@@ -3,7 +3,7 @@
  "schemaVersion": 1,
  "scene": "lab_hoarfrost_ice",
  "labyrinth": "hoarfrost",
- "about": "Block-out for the Hoarfrost labyrinth's first pass: the frozen doorway, six Walk rooms, the Echo, and the Keeper arena. Metres, room-local frames (origin at the entry door centre, +z forward, +y up). Every room resets from a stone in its exit tunnel.",
+ "about": "Block-out for the Hoarfrost labyrinth's first pass: the frozen doorway, six Walk rooms, the Echo, and the Keeper arena. Metres, room-local frames (origin at the entry door centre, +z forward, +y up). Every room resets from a stone in its exit tunnel. Chemistry pass (12/03, world chemistry thread): every room after the doorway asks for freezing, thawing, current or breaking, built from chem_* pieces (LevelChemistryPieces.cs) on top of the existing bridge, vein, statue and lantern pieces.",
  "player": {
   "assumes": "As pyre_blockout.json. Holds Pyre; gets Hoarfrost at the doorway.",
   "ice": {
@@ -69,6 +69,22 @@
       0,
       10
      ]
+    },
+    {
+     "id": "hg_curtain",
+     "kind": "chem_block",
+     "pos": [
+      0,
+      0,
+      9.3
+     ],
+     "size": [
+      3.2,
+      4,
+      0.6
+     ],
+     "mat": "ice",
+     "note": "An icicle curtain across the way down. Pyre melts it (a charged cast, or two taps); a heavy hit cracks it. Lesson one: heat undoes ice, before the player holds Hoarfrost"
     }
    ],
    "foes": [],
@@ -89,7 +105,10 @@
     ],
     "beat": "the Third King and the one he swore to walk out together as two figures of light, and go down ahead"
    },
-   "minutes": 2
+   "minutes": 2,
+   "notes": [
+    "Thaw lesson: the way down is behind an ice curtain that the player's Pyre melts."
+   ]
   },
   {
    "id": "hoar_r1",
@@ -133,6 +152,22 @@
       13
      ],
      "note": "Frost on the far lip shows where a bridge will hold"
+    },
+    {
+     "id": "r1_spill",
+     "kind": "chem_surface",
+     "pos": [
+      -3,
+      0,
+      5
+     ],
+     "size": [
+      4,
+      0.1,
+      3
+     ],
+     "surface": "water",
+     "note": "Meltwater on the near ledge. Freezing it shows the new power on something harmless before the chasm"
     }
    ],
    "foes": [],
@@ -319,6 +354,38 @@
       0
      ],
      "note": "With the lantern in one hand, the player alternates hands: bridge with one, then melt with the same hand after setting nothing down. Single-hand casting covers both"
+    },
+    {
+     "id": "r3_brush",
+     "kind": "chem_surface",
+     "pos": [
+      0,
+      0,
+      6
+     ],
+     "size": [
+      10,
+      0.1,
+      3
+     ],
+     "surface": "brush",
+     "note": "Dead brush where the thralls stand. Pyre lights it; thralls are mindless and walk through it burning"
+    },
+    {
+     "id": "r3_pool",
+     "kind": "chem_surface",
+     "pos": [
+      0,
+      0,
+      15.5
+     ],
+     "size": [
+      8,
+      0.1,
+      3
+     ],
+     "surface": "water",
+     "note": "Meltwater under the adept's ledge. Freeze it while he stands in it and he is held 6 s"
     }
    ],
    "foes": [
@@ -442,6 +509,91 @@
       6
      ],
      "note": "Where a player who takes the left can hang the lantern. It stays there, noticed by nobody but the Echo"
+    },
+    {
+     "id": "r4_storm",
+     "kind": "chem_source",
+     "pos": [
+      -7.5,
+      0,
+      20.75
+     ],
+     "stimulus": "shock",
+     "every": 2,
+     "strength": 1,
+     "radius": 0.8,
+     "note": "A storm crystal grown into the west wall. It sparks into the channel every 2 s"
+    },
+    {
+     "id": "r4_channel",
+     "kind": "chem_surface",
+     "pos": [
+      0,
+      0,
+      20.75
+     ],
+     "size": [
+      14,
+      0.1,
+      1.5
+     ],
+     "surface": "water",
+     "note": "A meltwater channel from the storm crystal to the gate plate, crossing the way to the exit"
+    },
+    {
+     "id": "r4_plug",
+     "kind": "chem_surface",
+     "pos": [
+      0,
+      0,
+      20.75
+     ],
+     "size": [
+      2,
+      0.1,
+      1.5
+     ],
+     "surface": "water",
+     "frozen": 100000,
+     "note": "A glacier plug in the channel: ice does not carry current. Pyre thaws it and the circuit closes"
+    },
+    {
+     "id": "r4_plate",
+     "kind": "chem_sensor",
+     "pos": [
+      7.5,
+      0,
+      20.75
+     ],
+     "when": "shock",
+     "radius": 1.0,
+     "note": "An iron plate at the channel's end. Live once, it lifts the gate for good"
+    },
+    {
+     "id": "r4_plate_metal",
+     "kind": "chem_surface",
+     "pos": [
+      7.5,
+      0,
+      20.75
+     ],
+     "size": [
+      1.5,
+      0.1,
+      1.5
+     ],
+     "surface": "metal"
+    },
+    {
+     "id": "r4_gate",
+     "kind": "door_iron",
+     "pos": [
+      0,
+      0,
+      24
+     ],
+     "opensWhen": "r4_plate.on",
+     "note": "The way on from both paths. Opens when the plate goes live"
     }
    ],
    "foes": [
@@ -475,7 +627,10 @@
     "sets": "labyrinth.hoarfrost.echo"
    },
    "virtueRoom": true,
-   "minutes": 4
+   "minutes": 4,
+   "notes": [
+    "The Drowned Circuit: thaw the plug (Pyre) and the storm crystal's current reaches the plate and lifts the gate. The channel then runs live across the path every 2 s: freeze a crossing (Hoarfrost) or time the gap. Freezing the plug again does not shut the gate."
+   ]
   },
   {
    "id": "hoar_r5",
@@ -655,6 +810,38 @@
      "speed": 1.5,
      "frozenByHoarfrost": 8,
      "note": "Moves only when outside the camera's view cone. Reaching the player = a shove back 6 m, never damage"
+    },
+    {
+     "id": "r5_melt",
+     "kind": "chem_surface",
+     "pos": [
+      0,
+      0,
+      19
+     ],
+     "size": [
+      10,
+      0.1,
+      30
+     ],
+     "surface": "water",
+     "note": "The hall floor is ankle-deep meltwater. Freezing it round the statues holds every one standing in it (6 s), not just the one cast at"
+    },
+    {
+     "id": "r5_grate",
+     "kind": "chem_block",
+     "pos": [
+      0,
+      0,
+      35.4
+     ],
+     "size": [
+      3,
+      4,
+      0.3
+     ],
+     "mat": "metal",
+     "note": "An iron grate in the exit. Blows and fire do nothing. Hoarfrost makes it brittle for 8 s, then any hit or Thrum shatters it"
     }
    ],
    "foes": [
@@ -684,7 +871,8 @@
    "notes": [
     "Hoarfrost on a statue holds it for 8 s even when unseen.",
     "The two Skirlers are real foes (tier 1) with the same rule: they wake when the player looks away.",
-    "Accessibility: statue_sound_tell (a grinding sound when one moves)."
+    "Accessibility: statue_sound_tell (a grinding sound when one moves).",
+    "Statues in meltwater: one Hoarfrost cast on the water freezes the floor and holds all statues in it. The exit is a brittle-iron lesson: frost, then strike."
    ],
    "echo": {
     "appears": true,
@@ -855,6 +1043,230 @@
      0
     ],
     "note": "If the player still carries the lantern, its light shows the Bride's next copied move a beat early. Setting it down is allowed mid-fight"
+   },
+   {
+    "id": "hk_column_0",
+    "kind": "chem_block",
+    "pos": [
+     8.66,
+     0,
+     19.0
+    ],
+    "size": [
+     1.6,
+     7,
+     1.6
+    ],
+    "mat": "ice",
+    "note": "A frozen column. Cover from her copied casts; Pyre melts it, a blast shatters it. Gone for the fight once broken"
+   },
+   {
+    "id": "hk_column_1",
+    "kind": "chem_block",
+    "pos": [
+     0.0,
+     0,
+     24.0
+    ],
+    "size": [
+     1.6,
+     7,
+     1.6
+    ],
+    "mat": "ice",
+    "note": "A frozen column. Cover from her copied casts; Pyre melts it, a blast shatters it. Gone for the fight once broken"
+   },
+   {
+    "id": "hk_column_2",
+    "kind": "chem_block",
+    "pos": [
+     -8.66,
+     0,
+     19.0
+    ],
+    "size": [
+     1.6,
+     7,
+     1.6
+    ],
+    "mat": "ice",
+    "note": "A frozen column. Cover from her copied casts; Pyre melts it, a blast shatters it. Gone for the fight once broken"
+   },
+   {
+    "id": "hk_column_3",
+    "kind": "chem_block",
+    "pos": [
+     -8.66,
+     0,
+     9.0
+    ],
+    "size": [
+     1.6,
+     7,
+     1.6
+    ],
+    "mat": "ice",
+    "note": "A frozen column. Cover from her copied casts; Pyre melts it, a blast shatters it. Gone for the fight once broken"
+   },
+   {
+    "id": "hk_column_4",
+    "kind": "chem_block",
+    "pos": [
+     -0.0,
+     0,
+     4.0
+    ],
+    "size": [
+     1.6,
+     7,
+     1.6
+    ],
+    "mat": "ice",
+    "note": "A frozen column. Cover from her copied casts; Pyre melts it, a blast shatters it. Gone for the fight once broken"
+   },
+   {
+    "id": "hk_column_5",
+    "kind": "chem_block",
+    "pos": [
+     8.66,
+     0,
+     9.0
+    ],
+    "size": [
+     1.6,
+     7,
+     1.6
+    ],
+    "mat": "ice",
+    "note": "A frozen column. Cover from her copied casts; Pyre melts it, a blast shatters it. Gone for the fight once broken"
+   },
+   {
+    "id": "hk_pool_0",
+    "kind": "chem_surface",
+    "pos": [
+     -6,
+     0,
+     8
+    ],
+    "size": [
+     4,
+     0.1,
+     4
+    ],
+    "surface": "water",
+    "note": "Meltwater. Freeze it while she stands in it and she is held 6 s"
+   },
+   {
+    "id": "hk_pool_1",
+    "kind": "chem_surface",
+    "pos": [
+     6,
+     0,
+     8
+    ],
+    "size": [
+     4,
+     0.1,
+     4
+    ],
+    "surface": "water",
+    "note": "Meltwater. Freeze it while she stands in it and she is held 6 s"
+   },
+   {
+    "id": "hk_pool_2",
+    "kind": "chem_surface",
+    "pos": [
+     -6,
+     0,
+     20
+    ],
+    "size": [
+     4,
+     0.1,
+     4
+    ],
+    "surface": "water",
+    "note": "Meltwater. Freeze it while she stands in it and she is held 6 s"
+   },
+   {
+    "id": "hk_pool_3",
+    "kind": "chem_surface",
+    "pos": [
+     6,
+     0,
+     20
+    ],
+    "size": [
+     4,
+     0.1,
+     4
+    ],
+    "surface": "water",
+    "note": "Meltwater. Freeze it while she stands in it and she is held 6 s"
+   },
+   {
+    "id": "hk_crystal_0",
+    "kind": "chem_block",
+    "pos": [
+     -3.4,
+     0,
+     8
+    ],
+    "size": [
+     0.8,
+     1.2,
+     0.8
+    ],
+    "mat": "crystal",
+    "note": "A storm crystal at the pool's edge. Pyre fills it; full, it blows (4 m, chains to nearby crystals) and hurts her"
+   },
+   {
+    "id": "hk_crystal_1",
+    "kind": "chem_block",
+    "pos": [
+     3.4,
+     0,
+     8
+    ],
+    "size": [
+     0.8,
+     1.2,
+     0.8
+    ],
+    "mat": "crystal",
+    "note": "A storm crystal at the pool's edge. Pyre fills it; full, it blows (4 m, chains to nearby crystals) and hurts her"
+   },
+   {
+    "id": "hk_crystal_2",
+    "kind": "chem_block",
+    "pos": [
+     -3.4,
+     0,
+     20
+    ],
+    "size": [
+     0.8,
+     1.2,
+     0.8
+    ],
+    "mat": "crystal",
+    "note": "A storm crystal at the pool's edge. Pyre fills it; full, it blows (4 m, chains to nearby crystals) and hurts her"
+   },
+   {
+    "id": "hk_crystal_3",
+    "kind": "chem_block",
+    "pos": [
+     3.4,
+     0,
+     20
+    ],
+    "size": [
+     0.8,
+     1.2,
+     0.8
+    ],
+    "mat": "crystal",
+    "note": "A storm crystal at the pool's edge. Pyre fills it; full, it blows (4 m, chains to nearby crystals) and hurts her"
    }
   ],
   "flow": [
@@ -862,6 +1274,7 @@
    "Phase 1: Aqua ward; Hoarfrost answers",
    "Phase 2: the ward returns as Hoarfrost; Pyre answers",
    "Phase 3: she leans against the player's most-used power",
+   "Environment (chemistry pass): six ice columns are cover and melt or shatter; four meltwater pools lock her for 6 s when frozen round her; a storm crystal at each pool blows when Pyre fills it, so lure, freeze, then burn the crystal. Pools refreeze in phase 2 when her ward turns to Hoarfrost (the arena gets colder); Pyre thaws them",
    "Input replay: she repeats the player's last move one beat late (arena piece input_replay). Alternate powers, parry, or change hands to break the pattern",
    "Win: finisher. Setting the lantern at the bottom thaws Edda, who walks out (sets hoar_guide_thawed)"
   ],

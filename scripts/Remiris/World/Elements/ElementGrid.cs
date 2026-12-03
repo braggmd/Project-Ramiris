@@ -25,6 +25,8 @@ public sealed class ElementCell
     public Vector2 Origin;
     /// <summary>Who lit the fire burning here (passed along as it spreads, so the law can blame an arsonist).</summary>
     public Node By;
+    /// <summary>Seconds since water here froze (counts down from 1): anyone wading in it when it froze is locked in.</summary>
+    public float FreshIce;
     internal bool Idle => !Burning && Heat <= 0f && Wet <= 0f && Charge <= 0f && Steam <= 0f && IceLeft <= 0f && Regrow <= 0f && PushT <= 0f;
 }
 
@@ -187,8 +189,26 @@ public sealed class ElementGrid
     void Freeze(ElementCell c, float seconds)
     {
         if (c.Burning) Extinguish(c, false);
+        if (c.Now == Surface.Water) c.FreshIce = 1f;
         c.Now = Surface.Ice; c.IceLeft = Mathf.Max(c.IceLeft, seconds); c.Steam = 0f; c.Charge = 0f;
         Wake(c); Dirty = true;
+    }
+
+    /// <summary>Level setup: freezes the water cells in a painted rectangle (a glacier plug, a frozen channel) for the
+    /// given seconds without locking anyone in. Heat still thaws them. Returns the cells frozen.</summary>
+    public int FreezeRect(Vector3 center, Vector2 size, float seconds)
+    {
+        int n = 0;
+        int x0 = Cx(center.X - size.X * 0.5f + 0.01f), x1 = Cx(center.X + size.X * 0.5f - 0.01f);
+        int z0 = Cx(center.Z - size.Y * 0.5f + 0.01f), z1 = Cx(center.Z + size.Y * 0.5f - 0.01f);
+        for (int x = x0; x <= x1; x++)
+            for (int z = z0; z <= z1; z++)
+            {
+                var c = At(new Vector3((x + 0.5f) * ElementTuning.Cell, center.Y, (z + 0.5f) * ElementTuning.Cell));
+                if (c == null || c.Now != Surface.Water) continue;
+                Freeze(c, seconds); c.FreshIce = 0f; n++;
+            }
+        return n;
     }
 
     void Thaw(ElementCell c)
@@ -236,7 +256,8 @@ public sealed class ElementGrid
                         else c.Fuel *= 0.5f;
                         continue;
                     }
-                    if (c.Steam > 0f) { c.Steam = 0f; c.Wet = Mathf.Max(c.Wet, ElementTuning.WetSeconds * 0.5f); Wake(c); Emit(ElementEventKind.Condense, c, 1, src); changed++; continue; }
+                    // steam condenses; over open water the same cast then goes on to freeze it
+                    if (c.Steam > 0f) { c.Steam = 0f; c.Wet = Mathf.Max(c.Wet, ElementTuning.WetSeconds * 0.5f); Wake(c); Emit(ElementEventKind.Condense, c, 1, src); changed++; if (c.Now != Surface.Water) continue; }
                     if (c.Now == Surface.Water) { Freeze(c, ElementTuning.IceSeconds * (0.6f + 0.4f * Mathf.Min(1.5f, strength))); changed++; continue; }
                     if (c.Now == Surface.Ice) { c.IceLeft = Mathf.Max(c.IceLeft, ElementTuning.IceSeconds); continue; }
                     // wet ground and mud take a thin skin of ice: slick, and it cannot burn until it thaws
@@ -368,6 +389,7 @@ public sealed class ElementGrid
             if (c.Charge > 0f) c.Charge = Mathf.Max(0f, c.Charge - h);
             if (c.Steam > 0f) c.Steam = Mathf.Max(0f, c.Steam - h * (RainOn(c) ? 2f : 1f));
             if (c.PushT > 0f) c.PushT = Mathf.Max(0f, c.PushT - h);
+            if (c.FreshIce > 0f) c.FreshIce = Mathf.Max(0f, c.FreshIce - h);
             if (c.IceLeft > 0f)
             {
                 c.IceLeft -= h;

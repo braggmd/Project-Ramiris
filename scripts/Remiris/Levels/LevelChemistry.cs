@@ -31,6 +31,7 @@ public partial class LevelChemistry : Node
     public override void _PhysicsProcess(double delta)
     {
         if (_frames < 2) { if (++_frames == 2) Apply(); return; }
+        TickPieces((float)delta);
         // the Pyre kit's burning roots and bales light the brush round them (the brush already lights them through heat)
         if (Level?.Kit is PyreKit pk && (_tick += (float)delta) >= 0.5f)
         {
@@ -52,6 +53,7 @@ public partial class LevelChemistry : Node
         if (Level.Kit is RegionKit world) World(world);
         if (Level.Kit is PyreKit pyre) Pyre(pyre);
         if (Level.Course != null) Festival(Level.Course);
+        Pieces();
     }
 
     /// <summary>The Festival escape course: stall canvas burns, wooden counters, stall backs, the cart and barrel are

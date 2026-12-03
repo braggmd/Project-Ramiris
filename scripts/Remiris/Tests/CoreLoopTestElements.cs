@@ -378,7 +378,76 @@ public partial class CoreLoopTest
             $"first={k1} second={k2} made={made} burnt={burn?.Broken}", "chem");
         law.QueueFree();
         fl.QueueFree();
+        await HoarfrostChemistryTests();
         Remiris.Field.WeatherHooks.Raining = wasRain;
+        ElementWorld.Reset();
+        await Frames(2);
+    }
+
+    async Task HoarfrostChemistryTests()
+    {
+        ElementWorld.Reset();
+        var hl = Remiris.Levels.Blockout.Build(this, "hoarfrost", new Vector3(-40000f, 60f, -40000f), null, spawnFoes: false);
+        await Frames(4);
+        var ch = hl.Chemistry;
+        async Task Run(float seconds) { for (float t = 0; t < seconds; t += 0.25f) { ElementWorld.Step(0.25f); ch.TickPieces(0.25f); await Frames(1); } }
+
+        // the doorway: Pyre melts the ice curtain over the way down
+        var curtain = ch.Blocks.GetValueOrDefault("hg_curtain");
+        for (int i = 0; i < 4 && curtain is { Broken: false }; i++) ElementWorld.ApplyElementAt(curtain.Center, Polarity.Thermal, 1.5f);
+        Check(curtain is { Mat: StructMat.Ice, Broken: true } && hl.States.Contains("hg_curtain.broken"),
+            "elements in the Hoarfrost labyrinth Pyre melts the doorway's ice curtain",
+            $"curtain={curtain?.Broken}", "chem");
+
+        // r4, the drowned circuit: the glacier plug blocks the current; thawing it lights the plate and lifts the gate;
+        // freezing a crossing keeps the gate open
+        var gate = hl.Doors.GetValueOrDefault("r4_gate");
+        var plate = ch.SensorById("r4_plate");
+        var r4 = hl.Data.RoomById("hoar_r4");
+        var plug = hl.World(r4, new Vector3(0f, 0.05f, 20.75f));
+        bool plugIce = ElementWorld.CellAt(plug) is { Now: Surface.Ice };
+        await Run(3f);
+        bool shutBefore = gate is { Open: false } && plate is { On: false };
+        ElementWorld.ApplyStimulusAt(plug, Stimulus.Heat, 1.5f, 1.3f);
+        bool thawed = ElementWorld.CellAt(plug) is { Now: Surface.Water };
+        await Run(3f);
+        bool opened = gate is { Open: true } && plate is { On: true } && hl.States.Contains("r4_plate.on");
+        ElementWorld.ApplyElementAt(plug, Polarity.Kinetic, 1.5f);
+        await Run(2.5f);
+        bool stays = gate is { Open: true } && ElementWorld.CellAt(plug) is { Now: Surface.Ice };
+        Check(plugIce && shutBefore && thawed && opened && stays,
+            "elements in the Hoarfrost labyrinth the drowned circuit: ice stops the storm crystal's current, Pyre on the plug lets it reach the plate and the gate lifts, and a frozen crossing keeps it open",
+            $"plugIce={plugIce} shutBefore={shutBefore} thawed={thawed} opened={opened} stays={stays}", "chem");
+
+        // r5: freezing the meltwater holds the statues standing in it; the iron grate is brittle-iron
+        var kit = hl.Kit as Remiris.Levels.HoarfrostKit;
+        var st = kit?.Statues.FirstOrDefault(x => ElementWorld.CellAt(x.Body.GlobalPosition + Vector3.Up * 0.05f) is { Base: Surface.Water });
+        if (st != null) ElementWorld.ApplyStimulusAt(st.Body.GlobalPosition + Vector3.Up * 0.05f, Stimulus.Cold, 1.2f, 1.5f);
+        ElementWorld.Bodies();
+        await Frames(2);
+        bool held = st != null && (st.Frozen > 0f || st.Host.Has(StatusIds.Frozen));
+        var grate = ch.Blocks.GetValueOrDefault("r5_grate");
+        ElementWorld.ApplyStimulusAt(grate?.Center ?? Vector3.Zero, Stimulus.Force, 1.5f, 1f);
+        bool shrugs = grate is { Broken: false };
+        ElementWorld.ApplyElementAt(grate?.Center ?? Vector3.Zero, Polarity.Kinetic, 1f);
+        ElementWorld.Strike(grate?.GetParent(), 5f, false, this);
+        Check(held && shrugs && grate is { Broken: true },
+            "elements in the Hoarfrost labyrinth freezing the hall's meltwater holds a statue standing in it, and the iron grate shrugs off a push until frost makes it brittle",
+            $"statue={st != null} held={held} shrugs={shrugs} grate={grate?.Broken}", "chem");
+
+        // the Keeper arena: six ice columns, four pools, a storm crystal by each that Pyre fills until it blows
+        int cols = ch.Blocks.Count(kv => kv.Key.StartsWith("hk_column_") && kv.Value.Mat == StructMat.Ice);
+        var cr = ch.Blocks.GetValueOrDefault("hk_crystal_0");
+        var kr = hl.Data.Keeper;
+        bool pool = ElementWorld.CellAt(hl.World(kr, new Vector3(-6f, 0.05f, 8f))) is { Base: Surface.Water };
+        int blew = 0; ElementWorld.Reacted += OnBlow; void OnBlow(ElementEvent e) { if (e.Kind == ElementEventKind.Detonate) blew++; }
+        for (int i = 0; i < 6 && cr is { Broken: false }; i++) { ElementWorld.ApplyElementAt(cr.Center, Polarity.Thermal, 1.5f); await Run(0.5f); }
+        await Run(1f);
+        ElementWorld.Reacted -= OnBlow;
+        Check(cols == 6 && pool && cr is { Broken: true } && blew >= 1,
+            "elements in the Hoarfrost Keeper arena ice columns, meltwater pools, and a storm crystal at each pool that Pyre fills until it blows",
+            $"columns={cols} pool={pool} crystal={cr?.Broken} blew={blew}", "chem");
+        hl.QueueFree();
         ElementWorld.Reset();
         await Frames(2);
     }
