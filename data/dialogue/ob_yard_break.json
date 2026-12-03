@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Lesson 3, the break. Plays after the first successful parry.
+  "id": "ob_yard_break",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Sergeant Holm",
+      "line": "See him rock back? Every clean hit wears his guard down, and a parry wears it most.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Sergeant Holm",
+      "line": "Keep at him. When his guard goes, he reels. That's your moment."
+    }
+  ],
+  "need": [
+    "ob.yard.on"
+  ]
+}

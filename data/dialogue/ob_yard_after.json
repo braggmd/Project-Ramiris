@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Back past the yard after the Awakening.
+  "id": "ob_yard_after",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Sergeant Holm",
+      "line": "Well? ...No, don't tell me. I can see it on you. Keep your strings short out there."
+    }
+  ],
+  "need": [
+    "aging.adult"
+  ]
+}

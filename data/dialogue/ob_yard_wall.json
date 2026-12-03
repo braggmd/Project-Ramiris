@@ -1,0 +1,48 @@
+{
+  // [DRAFT - Claude] Lesson 5, breaking walls. The yard's back wall is rebuilt stone with a cracked panel.
+  "id": "ob_yard_wall",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Sergeant Holm",
+      "line": "Last thing. That panel's rebuilt stone, and it's cracked.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Sergeant Holm",
+      "line": "Hit it hard enough and it comes down.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Sergeant Holm",
+      "line": "The old grey stone round the temple never breaks. Learn to tell them apart.",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Sergeant Holm",
+      "line": "Saves your arms.",
+      "options": [
+        {
+          "text": "Break the panel.",
+          "goto": "c",
+          "set": [
+            "ob.yard.done"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "who": "Sergeant Holm",
+      "line": "There. Now go and put your hand on a rock. Come back and tell me if it did anything."
+    }
+  ],
+  "need": [
+    "ob.yard.on"
+  ]
+}

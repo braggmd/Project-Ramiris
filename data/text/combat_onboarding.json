@@ -1,0 +1,254 @@
+{
+ "schemaVersion": 1,
+ "draft": true,
+ "status": "DRAFT, story thread (Claude) 2026-12-03",
+ "about": "Combat and world onboarding prompts. Each card shows once, with the player's control glyph beside it (never a button name in the text). Cards never block: no pause, they fade after 6 s or on the action. The spoken lessons are in scripts/onboarding/ (Sergeant Holm's yard on Stone Day).",
+ "prompts": [
+  {
+   "id": "tp_string",
+   "where": "temple yard, or the first fight anywhere if skipped",
+   "trigger": "first swing",
+   "text": "Swing again before the swing ends to keep the string going. The last swing lands heavy.",
+   "teaches": "weapon strings"
+  },
+  {
+   "id": "tp_parry",
+   "where": "temple yard, or the first foe windup if skipped",
+   "trigger": "foe windup in range",
+   "text": "Guard right as the blow lands to parry it.",
+   "teaches": "parry"
+  },
+  {
+   "id": "tp_break",
+   "where": "temple yard, or the first full break bar",
+   "trigger": "foe's break bar shows",
+   "text": "Clean hits and parries wear a foe's guard down. When it breaks, they reel.",
+   "teaches": "the break"
+  },
+  {
+   "id": "tp_finish",
+   "where": "temple yard, or the first broken foe",
+   "trigger": "a foe reels",
+   "text": "Finish a reeling foe with the end of your string or a heavy blow.",
+   "teaches": "finishers"
+  },
+  {
+   "id": "tp_wall",
+   "where": "temple yard, or the first cracked wall",
+   "trigger": "near a cracked rebuilt-stone wall",
+   "text": "Cracked rebuilt stone gives way to a heavy blow. Old grey stone never does.",
+   "teaches": "breaking walls"
+  },
+  {
+   "id": "tp_grip",
+   "where": "after the yard",
+   "trigger": "two-hand grip first used",
+   "text": "Grip with both hands for heavier, slower blows. Hold the blow to charge it.",
+   "teaches": "the two-hand grip"
+  },
+  {
+   "id": "pp_cast",
+   "where": "Pyre r1, the Unlit Stair",
+   "trigger": "the flame moves into the player's hands",
+   "text": "Cast to throw fire. Hold the cast to charge it.",
+   "teaches": "casting",
+   "after": "r1 hint after 45 s: The lamp at the bottom of the stair is cold. So are your hands."
+  },
+  {
+   "id": "pp_spread",
+   "where": "Pyre r2, Root Door",
+   "trigger": "first fire on dry fuel",
+   "text": "Fire runs along anything dry. A blade cuts rope.",
+   "teaches": "fire spreading"
+  },
+  {
+   "id": "pp_wet",
+   "where": "Pyre r2, the drip under the vault",
+   "trigger": "fire meets the wet stones",
+   "text": "Wet things don't catch. Dry them first, or go round.",
+   "teaches": "wet stops fire"
+  },
+  {
+   "id": "pp_weave",
+   "where": "Pyre r3, Oil Channel, the first power fight",
+   "trigger": "the second swing of a string with energy to spare",
+   "text": "Cast with your free hand mid-string. The next swing carries the fire: Flame arc.",
+   "teaches": "weave arts"
+  },
+  {
+   "id": "pp_burning",
+   "where": "Pyre r3",
+   "trigger": "first foe set on fire",
+   "text": "Burning foes break and run. Thralls don't run. They burn walking.",
+   "teaches": "fire on foes"
+  },
+  {
+   "id": "pp_count",
+   "where": "Pyre r4, the Cold Lamps",
+   "trigger": "first lamp lit",
+   "text": "A blade strike puts a lamp out. Count before you burn.",
+   "teaches": "putting fire out"
+  },
+  {
+   "id": "pp_smoke",
+   "where": "Pyre r5, Smoke Gallery",
+   "trigger": "first bale burned",
+   "text": "Smoke hides you from eyes. It won't hide you from ears.",
+   "teaches": "smoke as cover"
+  },
+  {
+   "id": "pp_ward",
+   "where": "Pyre r5, the adept on the balcony",
+   "trigger": "first ward seen",
+   "text": "A ward turns aside one kind of power. Find the one that cracks it.",
+   "teaches": "wards"
+  },
+  {
+   "id": "pp_blade_ward",
+   "where": "Pyre, the Cinder Warden, phase 2",
+   "trigger": "the Warden drinks a cast",
+   "text": "Your fire feeds it now. Use the blade, or parry it open.",
+   "teaches": "blade-only wards"
+  },
+  {
+   "id": "pp_crush",
+   "where": "Pyre, the Cinder Warden",
+   "trigger": "the Warden is broken",
+   "text": "A finisher on a reeling foe hits hardest of all.",
+   "teaches": "crushing blows"
+  },
+  {
+   "id": "hp_freeze",
+   "where": "Hoarfrost, first water",
+   "trigger": "first frost cast near water",
+   "text": "Frost turns water into ice you can walk on. It thaws in under a minute.",
+   "teaches": "freezing water"
+  },
+  {
+   "id": "hp_brittle",
+   "where": "Hoarfrost, first metal gate",
+   "trigger": "first frost on metal",
+   "text": "Frozen metal turns brittle. Any hit shatters it, for a few breaths.",
+   "teaches": "brittle metal"
+  },
+  {
+   "id": "hp_weave",
+   "where": "Hoarfrost, first fight",
+   "trigger": "first weave with frost",
+   "text": "Weave frost into your string: Shatter slam chills everything round you.",
+   "teaches": "Shatter slam"
+  },
+  {
+   "id": "vp_pool",
+   "where": "Volt, first pool",
+   "trigger": "first shock cast into water",
+   "text": "Shock fills the whole pool. Anything standing in it feels it, you too.",
+   "teaches": "shock in pools"
+  },
+  {
+   "id": "vp_metal",
+   "where": "Volt, first metal floor",
+   "trigger": "first shock on metal",
+   "text": "Metal carries shock to every metal thing touching it.",
+   "teaches": "metal conducts"
+  },
+  {
+   "id": "vp_crystal",
+   "where": "Volt, first crystal",
+   "trigger": "first charge into a crystal",
+   "text": "Crystal stores charge. Overfill it and it blows, and sets off its neighbours.",
+   "teaches": "crystals"
+  },
+  {
+   "id": "vp_weave",
+   "where": "Volt, first fight",
+   "trigger": "first weave with shock",
+   "text": "Weave shock into your string: Lightning lunge closes the gap in a heartbeat.",
+   "teaches": "Lightning lunge"
+  },
+  {
+   "id": "vp_load",
+   "where": "Volt, after the Keeper",
+   "trigger": "Volt tier 1",
+   "text": "Cast while crouched to Load: lay a quiet charge on a target, then set it off later.",
+   "teaches": "Load"
+  },
+  {
+   "id": "ap_steam",
+   "where": "Aqua, first fire",
+   "trigger": "first water on fire",
+   "text": "Water on fire makes steam. Steam hides you, and blocks your sight too.",
+   "teaches": "steam"
+  },
+  {
+   "id": "ap_weave",
+   "where": "Aqua, first fight",
+   "trigger": "first weave with water",
+   "text": "Weave water into your string: Undertow soaks them and mends you a little.",
+   "teaches": "Undertow"
+  },
+  {
+   "id": "tp_ring",
+   "where": "Thrum, first cracked wall",
+   "trigger": "first push on cracked stone",
+   "text": "A charged push rings cracked stone apart. Ice and glass shatter too.",
+   "teaches": "breaking walls with Thrum"
+  },
+  {
+   "id": "tp_weave",
+   "where": "Thrum, first fight",
+   "trigger": "first weave with Thrum",
+   "text": "Weave the ring into your string: Ringing blow breaks a guard faster than anything.",
+   "teaches": "Ringing blow"
+  },
+  {
+   "id": "tp_weld",
+   "where": "Thrum, after the Keeper",
+   "trigger": "Thrum tier 1",
+   "text": "Cast while crouched to Weld: a loose thing stays put. A foe stays put too, briefly.",
+   "teaches": "Weld prop"
+  },
+  {
+   "id": "dp_pull",
+   "where": "Draw, first loose prop",
+   "trigger": "first pull",
+   "text": "Draw pulls whatever it catches toward you.",
+   "teaches": "pulling"
+  },
+  {
+   "id": "dp_weave",
+   "where": "Draw, first fight",
+   "trigger": "first weave with Draw",
+   "text": "Weave Draw into your string: Reeling hook drags a foe into reach.",
+   "teaches": "Reeling hook"
+  },
+  {
+   "id": "lp_glyph",
+   "where": "Dawnlight, first ancient stone",
+   "trigger": "Dawnlight near ancient stone",
+   "text": "Old grey stone never breaks, but its marks glow under Dawnlight.",
+   "teaches": "glyphs"
+  },
+  {
+   "id": "lp_weave",
+   "where": "Dawnlight, first fight",
+   "trigger": "first weave with Dawnlight",
+   "text": "Weave light into your string: Dawn cut dazzles and shows what hides.",
+   "teaches": "Dawn cut"
+  },
+  {
+   "id": "lp_shroud",
+   "where": "Dawnlight, after the tomb",
+   "trigger": "Dawnlight tier 1",
+   "text": "Cast while crouched to Shroud: a pool of dark that hides whoever stands in it.",
+   "teaches": "Shroud"
+  },
+  {
+   "id": "lp_flare",
+   "where": "Dawnlight, first full-charge Mend",
+   "trigger": "the first full-charge Mend",
+   "text": "Mend at full charge and the light gets in your own eyes for a moment. That's Careless flare.",
+   "teaches": "Careless flare"
+  }
+ ]
+}

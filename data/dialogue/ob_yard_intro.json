@@ -1,0 +1,48 @@
+{
+  // [DRAFT - Claude] Stone Day bouts in the Guard yard on the temple road. Optional, nudged: the road passes the gate and Holm calls out. Starts the weapon lessons.
+  "id": "ob_yard_intro",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Sergeant Holm",
+      "line": "Stone Day bouts! Everyone gets knocked down once.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Sergeant Holm",
+      "line": "Better here than somewhere it counts.",
+      "options": [
+        {
+          "text": "Teach me.",
+          "goto": "yes",
+          "set": [
+            "ob.yard.on"
+          ]
+        },
+        {
+          "text": "I've had lessons.",
+          "goto": "skip",
+          "set": [
+            "ob.yard.skipped"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yes",
+      "who": "Sergeant Holm",
+      "line": "Good. Take the practice blade. Mind the edge. There isn't one, but mind it anyway."
+    },
+    {
+      "id": "skip",
+      "who": "Sergeant Holm",
+      "line": "Then you won't mind showing me. No? Off you go. The yard's here on the way back."
+    }
+  ],
+  "need": [
+    "act1.temple.called"
+  ]
+}

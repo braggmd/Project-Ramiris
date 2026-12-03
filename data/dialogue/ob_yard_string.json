@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Lesson 1, the weapon string. Plays when the player first swings in the yard.
+  "id": "ob_yard_string",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Sergeant Holm",
+      "line": "Swing. Now swing again before the first one's done. And again.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Sergeant Holm",
+      "line": "Three in a row, and the last one lands heavy. That's a string.",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Sergeant Holm",
+      "line": "Stop halfway, and it starts over from the top."
+    }
+  ],
+  "need": [
+    "ob.yard.on"
+  ]
+}

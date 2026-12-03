@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Lesson 2, the parry. Holm's knight swings slowly, then at speed.
+  "id": "ob_yard_parry",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Sergeant Holm",
+      "line": "Now he swings at you. Don't hide behind your blade. Meet his, right as it lands.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Sergeant Holm",
+      "line": "Too early and you're waving at him. Too late and you're on the floor.",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Sergeant Holm",
+      "line": "Right on the ring of it."
+    }
+  ],
+  "need": [
+    "ob.yard.on"
+  ]
+}

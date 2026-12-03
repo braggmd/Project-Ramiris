@@ -524,6 +524,7 @@ public partial class Campaign : Node3D
         await Scene(g, "at1_opening", "Narration");
         await Scene(g, "at1_morning_" + HouseholdKey(), HouseholdParent());
         Place(Center + new Vector3(2f, 0f, 24f));
+        YardWatch(g, Center + new Vector3(-12f, 0f, 22f));   // v9 combat onboarding: Holm's Stone Day yard by the temple road (CampaignYard.cs)
         await Reach(g, Center + Vector3.Up * DaisTop, DaisTop > 0f ? 8.5f : 4f, StoryDraft.Get("1.2.objective_core").Body, new Color("#9FD8FF"));
         if (!Alive(g)) return;
         StoryFlags.Set("campaign.awakened");

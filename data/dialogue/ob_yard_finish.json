@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Lesson 4, the finisher. Plays when the knight is broken.
+  "id": "ob_yard_finish",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Sergeant Holm",
+      "line": "He's open. Finish him. End your string on him, or bring a heavy blow down.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Sparring knight",
+      "line": "...Ow. Fair."
+    }
+  ],
+  "need": [
+    "ob.yard.on"
+  ]
+}

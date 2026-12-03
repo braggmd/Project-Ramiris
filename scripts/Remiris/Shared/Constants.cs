@@ -1050,4 +1050,10 @@ public static class Constants
     public const float BossDrinkPosturePerCell = 15f;  // PROTOTYPE [GUESS]: posture taken off per burning cell drunk
     public const float BossRushLockSeconds = 0.4f;     // PROTOTYPE [GUESS]: a rush stops tracking this long before it goes
     public const float BossRushWidth = 1.3f;           // PROTOTYPE [GUESS]: half-width of a rush's hit line, m
+    // v9 combat onboarding (Story/CombatPrompts.cs, Story/CampaignYard.cs)
+    public const float PromptCardSeconds = 6f;         // story thread: prompt cards fade after 6 s
+    public const float PromptCardMinSeconds = 3f;      // PROTOTYPE [GUESS]: a card stays at least this long before the next one replaces it
+    public const float YardCallRange = 6f;             // PROTOTYPE [GUESS]: m from Holm at which he calls out
+    public const float YardLessonSeconds = 60f;        // PROTOTYPE [GUESS]: a lesson moves on after this long, done or not
+    public const float YardKnightDamageMult = 0.35f;   // PROTOTYPE [GUESS]: practice blades hit soft
 }

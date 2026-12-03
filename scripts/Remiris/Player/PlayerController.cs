@@ -259,6 +259,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         HealthComponent.Intercept = ShieldGate.Hit;
         Condition = new BodyCondition { Name = "BodyCondition" };
         AddChild(Condition);
+        AddChild(new Remiris.Story.CombatPromptWatch { Name = "CombatPromptWatch" });   // v9 combat onboarding cards
         Condition.Setup(this, Health, GetNode<Node3D>("Visual"), GetNodeOrNull<CanvasLayer>("Hud"));
         Stamina = GetNode<StaminaComponent>("StaminaComponent");
         Energy = GetNode<RemirisEnergy>("RemirisEnergy");
