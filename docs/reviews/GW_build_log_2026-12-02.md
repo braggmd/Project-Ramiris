@@ -160,3 +160,16 @@ The prompt shows in `pyre_r3` while `HideVitals` is on. Included in the levels r
 ### Child line, room caption, Echo light
 
 The child-mode sentence posts once. Room-name captions such as "The Sealed Store" show only with `--level-labels`. The Echo carries a cool `#C5D8FF` light. The pale box beside it is `r6_store` (`fuel_store_sealed`), the sealed-store stand-in, not a door.
+
+### Re-shot frames
+
+Headless xvfb, OpenGL, same shot script. md5:
+
+- `festival-stair.png` `75e4161b5ffbad66642635e83effe318` — the cutscene, night sky, figures readable. No stair mesh.
+- `festival-street.png` `54957ebf3d9aa7a369ff4705ac3b5ac7` — night sky, lit street, lamp globes visible.
+- `festival-shop-boards.png` `34d113bbd34fa774232ff09291c2e6eb` — night backdrop. The facade and the board read near-black, so the wood tone is not obvious. The sign is brass, not gold.
+- `festival-flat.png` `f55511f779e1b6b3eb5102fc7fa25694` — the interior reads. The child line is on this first frame only.
+- `pyre-entry.png` `49ad9bf133700628811b36d477648b28` — warm door glow, player readable.
+- `pyre-echo-r6.png` `569479bafc6bb3e4c1b8532e41a6391d` — the room is dark and the Echo figure does not read. A blue box in the distance is the sealed-store stand-in.
+- `hud-vitals-hidden.png` `f309fd0727190e6dfe9a50995306d4c2`
+- `pyre-power-card.png` `abb55912ec685467ac28cf259e420c70`
