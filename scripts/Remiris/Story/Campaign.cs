@@ -975,9 +975,12 @@ public partial class Campaign : Node3D
     }
 
     public int PowerCardsShown { get; private set; }
+    /// <summary>Pyre power card icon (Framer option A, the plain wheel Kenaz). Swap this one line to try another file.</summary>
+    public const string PyreCardIcon = "res://textures/v61/wheel/hud_item_icon_pyre_futhark_128.png";
     async Task PowerCard(int g, int i)
     {
         PowerCardsShown++;
+        Ui.CardIconPath = Labyrinths.All[i].Power == Polarity.Thermal ? PyreCardIcon : "";
         await Card(g, "labyrinth.power", $"\n\n{Affinity.Name(Labyrinths.All[i].Power)} is yours. ({Labyrinths.ClearedCount}/7 labyrinths)");
     }
 
@@ -1113,6 +1116,7 @@ public partial class Campaign : Node3D
         }
         int pick = Ui.Choice;
         Ui.Close();
+        Ui.CardIconPath = "";
         Lock(false);
         foreach (var e in frozen) if (IsInstanceValid(e)) e.Freeze_(false);
         return pick;
@@ -1731,6 +1735,10 @@ public partial class StoryUi : CanvasLayer
     public bool CardOpen => _panel.Visible;
     public string CardTitle => _title.Text;
     public string CardBody => _body.Text;
+    /// <summary>Set before Open. One path, so a later card can swap the Pyre icon by changing Campaign.PyreCardIcon.</summary>
+    public string CardIconPath = "";
+    public bool CardIconVisible => _cardIcon != null && _cardIcon.Visible;
+    TextureRect _cardIcon;
     public string ObjectiveText { get => _objective.Text; set => _objective.Text = value; }
     public bool ObjectiveLineVisible => _objective != null && _objective.Visible;
     public bool PromptLineVisible => _prompt != null && _prompt.Visible;
@@ -1764,6 +1772,14 @@ public partial class StoryUi : CanvasLayer
         tag.Text = StoryDraft.Tag;
         _buttons = new VBoxContainer();
         _buttons.AddThemeConstantOverride("separation", 6);
+        _cardIcon = new TextureRect
+        {
+            CustomMinimumSize = new Vector2(128, 128),
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            Visible = false,
+        };
+        col.AddChild(_cardIcon);
         col.AddChild(_title); col.AddChild(_body); col.AddChild(tag); col.AddChild(_buttons);
         _objective = L(18, new Color(1f, 0.9f, 0.65f));
         _objective.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterTop);
@@ -1829,6 +1845,12 @@ public partial class StoryUi : CanvasLayer
         // the card shows the draft tag on its own line, and the body is plain text: drop a tag passed in with colour codes
         body = body.Replace("[color=#b08a3a]" + StoryDraft.Tag + "[/color]", "").TrimEnd();
         _title.Text = title; _body.Text = body;
+        _cardIcon.Visible = false; _cardIcon.Texture = null;
+        if (CardIconPath.Length > 0 && ResourceLoader.Exists(CardIconPath))
+        {
+            _cardIcon.Texture = Remiris.UI.UiKit.Tex(CardIconPath);
+            _cardIcon.Visible = _cardIcon.Texture != null;
+        }
         foreach (var c in _buttons.GetChildren()) c.QueueFree();
         for (int i = 0; i < options.Length; i++)
         {

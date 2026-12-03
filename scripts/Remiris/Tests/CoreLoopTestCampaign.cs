@@ -144,9 +144,17 @@ public partial class CoreLoopTest
         var pyreKit = lvl?.Kit as Remiris.Levels.PyreKit;
         bool inside = lvl != null && pyreKit != null && P.GlobalPosition.DistanceTo(lvl.Entry(lvl.Data.Rooms[0].Id)) < 6f && !Labyrinths.Cleared("pyre") && c3.Objective.Contains("flame");
         pyreKit?.TakeSource();
+        string pyreIcon = "", pyreBody = "";
         for (int i = 0; i < 200 && !Labyrinths.Cleared("pyre"); i++) { if (c3.Ui != null && c3.Ui.CardOpen) c3.Ui.Choice = 0; await Frames(2); }
-        for (int i = 0; i < 60 && c3.Ui != null && c3.Ui.CardOpen; i++) { c3.Ui.Choice = 0; await Frames(2); }
+        for (int i = 0; i < 60 && c3.Ui != null && c3.Ui.CardOpen; i++)
+        {
+            if (c3.Ui.CardTitle == "A Power Wakes") { pyreIcon = c3.Ui.CardIconVisible ? c3.Ui.CardIconPath : ""; pyreBody = c3.Ui.CardBody; }
+            c3.Ui.Choice = 0; await Frames(2);
+        }
         bool powerInside = Labyrinths.Cleared("pyre") && c3.PowerCardsShown >= 1 && c3.Level != null;
+        bool pyreCard = pyreBody.Contains("is yours") && pyreBody.Contains("The crown mark cools") && pyreIcon.EndsWith("hud_item_icon_pyre_futhark_128.png");
+        Check(pyreCard, "campaign the Pyre power card keeps its text and shows the wheel Kenaz icon",
+            $"icon={pyreIcon} body=\"{pyreBody}\"", "campaign");
         c3.DebugComplete();
         for (int i = 0; i < 400 && (c3.Bosses.Count == 0 || c3.Bosses[0].Key != "keeper_cinder_warden"); i++) { if (c3.Ui != null && c3.Ui.CardOpen) c3.Ui.Choice = 0; await Frames(2); }
         await Frames(3);
