@@ -1,0 +1,23 @@
+{
+  // [DRAFT - Claude] Back home after the Awakening with Esen Pell. Points the player west to the Crowns (Pyre).
+  "id": "at1_home_pell",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Esen Pell",
+      "line": "You're early. Nothing happened, or everything did. Which?",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Esen Pell",
+      "line": "I'll write it down. Then I'll write it down again, more carefully."
+    }
+  ],
+  "need": [
+    "household.pell",
+    "aging.adult"
+  ]
+}

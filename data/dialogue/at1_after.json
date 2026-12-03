@@ -1,0 +1,58 @@
+{
+  // [DRAFT - Claude] Leaving the temple after a1_awaken. The queue saw something; nobody says what.
+  "id": "at1_after",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "The queue has gone very quiet. The nervous youth is staring at your hand.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Nervous youth",
+      "line": "Did it... was it cold?",
+      "options": [
+        {
+          "text": "It was warm.",
+          "goto": "warm",
+          "need": [
+            "record.awakening.told"
+          ]
+        },
+        {
+          "text": "It was cold.",
+          "goto": "cold"
+        }
+      ]
+    },
+    {
+      "id": "warm",
+      "who": "Nervous youth",
+      "line": "Warm. Right. ...I'm going to go home now.",
+      "next": "c"
+    },
+    {
+      "id": "cold",
+      "who": "Nervous youth",
+      "line": "They don't believe you either. You can see it.",
+      "next": "c"
+    },
+    {
+      "id": "c",
+      "who": "Narration",
+      "line": "The road home is the same road. It feels shorter.",
+      "next": "c_s2"
+    },
+    {
+      "id": "c_s2",
+      "who": "Narration",
+      "line": "West, past the Crowns, a ridge you never noticed has an observatory on it."
+    }
+  ],
+  "need": [
+    "aging.adult"
+  ]
+}

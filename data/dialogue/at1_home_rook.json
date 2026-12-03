@@ -1,0 +1,23 @@
+{
+  // [DRAFT - Claude] Back home after the Awakening with Rook Vane. Points the player west to the Crowns (Pyre).
+  "id": "at1_home_rook",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Rook Vane",
+      "line": "You grinned. I told you not to grin.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Rook Vane",
+      "line": "Fine. West, then. I know a man who sells maps that are mostly right."
+    }
+  ],
+  "need": [
+    "household.rook",
+    "aging.adult"
+  ]
+}

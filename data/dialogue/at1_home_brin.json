@@ -1,0 +1,23 @@
+{
+  // [DRAFT - Claude] Back home after the Awakening with Brin Calder. Points the player west to the Crowns (Pyre).
+  "id": "at1_home_brin",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Brin Calder",
+      "line": "You've got the look of someone who's been told something. Report, recruit.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Brin Calder",
+      "line": "Then you'll need a sword that isn't a stick. Muster Stair, first light."
+    }
+  ],
+  "need": [
+    "household.brin",
+    "aging.adult"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] The temple road: the first turn where the Citadel shows on its hill to the west.
+  "id": "at1_road_view",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "From the turn of the road you can see the whole city.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "West, on its raised hill, the Citadel. Its front half was never built.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Somewhere down there is the plaza. From up here it looks small enough to step over."
+    }
+  ],
+  "need": [
+    "act1.temple.called"
+  ]
+}

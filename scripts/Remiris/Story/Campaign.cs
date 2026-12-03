@@ -493,7 +493,7 @@ public partial class Campaign : Node3D
 
     public static string Household()
     {
-        foreach (var k in new[] { "household.brin", "household.pell", "household.rook", LockdownDay1.FlagNomad, LockdownDay1.FlagNone })
+        foreach (var k in new[] { "household.brin", "household.pell", "household.rook", "household.tovik", LockdownDay1.FlagNomad, LockdownDay1.FlagNone })
             if (StoryFlags.Has(k)) return k;
         return LockdownDay1.FlagNone;
     }
@@ -520,13 +520,19 @@ public partial class Campaign : Node3D
     {
         SetChild(false);
         await Card(g, "1.2.intro");
+        // Act 1 opens at the temple (story 3914afc, act1_temple/PLAY_WHEN.md): the opening, the household's morning
+        await Scene(g, "at1_opening", "Narration");
+        await Scene(g, "at1_morning_" + HouseholdKey(), HouseholdParent());
         Place(Center + new Vector3(2f, 0f, 24f));
         await Reach(g, Center + Vector3.Up * DaisTop, DaisTop > 0f ? 8.5f : 4f, StoryDraft.Get("1.2.objective_core").Body, new Color("#9FD8FF"));
         if (!Alive(g)) return;
         StoryFlags.Set("campaign.awakened");
         AgeStage.Set(Age.Adult);   // v9 M1: adult from the Awakening
         await Card(g, "1.2.awaken");
+        await Scene(g, "at1_queue", "Temple keeper");
         await Scene(g, "a1_awaken", "Temple keeper");
+        await Scene(g, "at1_after", "Nervous youth");
+        await Scene(g, "at1_home_" + HouseholdKey(), HouseholdParent());
         await ScriptedLabyrinth(g, 0);   // Pyre: the first labyrinth the story leads to
         await Scene(g, "a1_chandler_lamps", "Mathilde Saur");
         await Scene(g, "a1_named_" + HouseholdKey(), HouseholdParent());
@@ -1111,8 +1117,8 @@ public partial class Campaign : Node3D
     public string LastStoryScene { get; private set; } = "";
     static HashSet<string> _dialogueIds;
     /// <summary>brin, pell, rook, or none (the nomad path counts as none for the home scenes).</summary>
-    public static string HouseholdKey() => Household() switch { "household.brin" => "brin", "household.pell" => "pell", "household.rook" => "rook", _ => "none" };
-    static string HouseholdParent() => HouseholdKey() switch { "brin" => "Brin Calder", "pell" => "Esen Pell", "rook" => "Rook Vane", _ => "Shelter elder" };
+    public static string HouseholdKey() => Household() switch { "household.brin" => "brin", "household.pell" => "pell", "household.rook" => "rook", "household.tovik" => "tovik", _ => "none" };
+    static string HouseholdParent() => HouseholdKey() switch { "brin" => "Brin Calder", "pell" => "Esen Pell", "rook" => "Rook Vane", "tovik" => "Tovik Reed", _ => "Shelter elder" };
     /// <summary>Plays a story thread conversation if its file exists (data/dialogue, [DRAFT - Claude]); once per run.</summary>
     async Task Scene(int g, string id, string speaker)
     {

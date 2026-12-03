@@ -1,0 +1,37 @@
+{
+  // [DRAFT - Claude] Act 1's first morning with Tovik Reed. Sends the player to the temple for Stone Day.
+  "id": "at1_morning_tovik",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Tovik Reed",
+      "line": "The temple road's best walked early, before the crowd. Go on.",
+      "options": [
+        {
+          "text": "I'm going.",
+          "goto": "b",
+          "set": [
+            "act1.temple.called"
+          ]
+        },
+        {
+          "text": "What if nothing happens?",
+          "goto": "b",
+          "set": [
+            "act1.temple.called"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "who": "Tovik Reed",
+      "line": "Put your hand down flat, like on a horse's neck. It'll know you mean it."
+    }
+  ],
+  "need": [
+    "household.tovik"
+  ]
+}

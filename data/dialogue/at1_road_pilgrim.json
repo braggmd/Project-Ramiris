@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] The temple road: an old pilgrim coming down.
+  "id": "at1_road_pilgrim",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Old pilgrim",
+      "line": "Stone Day? I did mine fifty years ago. Nothing at all.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Old pilgrim",
+      "line": "Had a lovely breakfast after. That's the part I remember."
+    }
+  ],
+  "need": [
+    "act1.temple.called"
+  ]
+}

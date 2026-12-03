@@ -1,0 +1,65 @@
+{
+  // [DRAFT - Claude] The queue at the Stone. Other youths wait. One of them is scared. Heart-neutral; no meter moves.
+  "id": "at1_queue",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "A queue of youths winds round the temple porch.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Narration",
+      "line": "Somebody up front puts a hand on the Stone. Nothing. They walk off shrugging.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Nervous youth",
+      "line": "My cousin went last year. She said it was cold, that's all. Just cold.",
+      "options": [
+        {
+          "text": "Then it's only cold.",
+          "goto": "calm"
+        },
+        {
+          "text": "Want to go before me?",
+          "goto": "swap"
+        },
+        {
+          "text": "Say nothing.",
+          "goto": "quiet"
+        }
+      ]
+    },
+    {
+      "id": "calm",
+      "who": "Nervous youth",
+      "line": "Only cold. Right. I can do cold.",
+      "next": "turn"
+    },
+    {
+      "id": "swap",
+      "who": "Nervous youth",
+      "line": "No. No, if I don't go now I'll run home.",
+      "next": "turn"
+    },
+    {
+      "id": "quiet",
+      "who": "Narration",
+      "line": "They nod to themselves anyway, as if you'd said something kind.",
+      "next": "turn"
+    },
+    {
+      "id": "turn",
+      "who": "Temple keeper",
+      "line": "Next."
+    }
+  ],
+  "need": [
+    "act1.temple.called"
+  ]
+}

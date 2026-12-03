@@ -1,0 +1,55 @@
+{
+  // [DRAFT - Claude] Act 1 opens. Title card after the time skip (cs_1_time_skip), then the household's morning.
+  "id": "at1_opening",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "Act One.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "Years after the Festival, the lamps are lit again,",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Narration",
+      "line": "and the city has learned to sleep through the bells.",
+      "next": "c"
+    },
+    {
+      "id": "c",
+      "who": "Narration",
+      "line": "Two moons over the roofs.",
+      "next": "c_s2"
+    },
+    {
+      "id": "c_s2",
+      "who": "Narration",
+      "line": "The small one is faintly gold, and nobody looks at it for long.",
+      "next": "d"
+    },
+    {
+      "id": "d",
+      "who": "Narration",
+      "line": "Today is Stone Day. Everyone who came of age this year walks up to the temple",
+      "next": "d_s2"
+    },
+    {
+      "id": "d_s2",
+      "who": "Narration",
+      "line": "and lays a hand on the Stone.",
+      "next": "e"
+    },
+    {
+      "id": "e",
+      "who": "Narration",
+      "line": "Most of them feel nothing, and walk home hungry."
+    }
+  ]
+}

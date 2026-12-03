@@ -1,0 +1,23 @@
+{
+  // [DRAFT - Claude] Back home after the Awakening with Tovik Reed. Points the player west to the Crowns (Pyre).
+  "id": "at1_home_tovik",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Tovik Reed",
+      "line": "It knew you. I can tell.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Tovik Reed",
+      "line": "The Crowns are two days on foot. I'll pack you something that won't spoil."
+    }
+  ],
+  "need": [
+    "household.tovik",
+    "aging.adult"
+  ]
+}
