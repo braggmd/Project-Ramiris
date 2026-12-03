@@ -1,0 +1,73 @@
+{
+  // [DRAFT - Claude] Back at the split tree with the woodward.
+  "id": "ic_hesk",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Woodward Hesk",
+      "line": "You touched it, didn't you. I can hear it on you.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Woodward Hesk",
+      "line": "Was it worth it? What was in there?",
+      "options": [
+        {
+          "text": "It gave back everything I gave it.",
+          "goto": "gave",
+          "need": [
+            "thrum_gift_item|thrum_gift_charge|thrum_gift_health"
+          ]
+        },
+        {
+          "text": "I kept everything. It let me.",
+          "goto": "kept",
+          "need": [
+            "!thrum_gift_item",
+            "!thrum_gift_charge",
+            "!thrum_gift_health"
+          ]
+        },
+        {
+          "text": "A tree that rang too long.",
+          "goto": "tree"
+        }
+      ]
+    },
+    {
+      "id": "gave",
+      "who": "Woodward Hesk",
+      "line": "That's the old story. The King came out with his hands full. I never believed it.",
+      "next": "end"
+    },
+    {
+      "id": "kept",
+      "who": "Woodward Hesk",
+      "line": "Long way round, then. Thorns in your sleeves. I'd have done the same.",
+      "next": "end"
+    },
+    {
+      "id": "tree",
+      "who": "Woodward Hesk",
+      "line": "Hm. Rang too long. I know a few people like that.",
+      "next": "end"
+    },
+    {
+      "id": "end",
+      "who": "Woodward Hesk",
+      "line": "The Almoner's people came asking about this tree last year. I sent them off.",
+      "next": "end_s2"
+    },
+    {
+      "id": "end_s2",
+      "who": "Woodward Hesk",
+      "line": "Thought you'd want to know."
+    }
+  ],
+  "need": [
+    "labyrinth.thrum.cleared"
+  ]
+}

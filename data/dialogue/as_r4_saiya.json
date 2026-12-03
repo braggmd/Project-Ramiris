@@ -1,0 +1,77 @@
+{
+  // [DRAFT - Claude] Sludge Channel with Saiya: her first real talk about the lab that made her (canon v1.1: a Cult desert lab).
+  "id": "as_r4_saiya",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Saiya",
+      "line": "Stop a moment. That smell.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Saiya",
+      "line": "The tanks where I was made had this at the bottom.",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Saiya",
+      "line": "They drained it every morning, and every morning there was more.",
+      "options": [
+        {
+          "text": "Where was that?",
+          "goto": "where"
+        },
+        {
+          "text": "You don't have to tell me.",
+          "goto": "spare"
+        },
+        {
+          "text": "Then let's clean it.",
+          "goto": "clean"
+        }
+      ]
+    },
+    {
+      "id": "where",
+      "who": "Saiya",
+      "line": "A long way south. Sand, and a door that only opened from outside.",
+      "next": "where_s2"
+    },
+    {
+      "id": "where_s2",
+      "who": "Saiya",
+      "line": "I opened it from inside. Once.",
+      "next": "end"
+    },
+    {
+      "id": "spare",
+      "who": "Saiya",
+      "line": "I know. That's why I might.",
+      "next": "end"
+    },
+    {
+      "id": "clean",
+      "who": "Saiya",
+      "line": "Yes. All of it. Every last stretch.",
+      "next": "end"
+    },
+    {
+      "id": "end",
+      "who": "Saiya",
+      "line": "Somebody's still making it. That's what I can't stop thinking.",
+      "next": "end_s2"
+    },
+    {
+      "id": "end_s2",
+      "who": "Saiya",
+      "line": "Somebody is still making it."
+    }
+  ],
+  "need": [
+    "comp.saiya.state=party"
+  ]
+}

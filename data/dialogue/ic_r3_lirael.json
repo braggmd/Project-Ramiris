@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] The First Door with Lirael.
+  "id": "ic_r3_lirael",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lirael",
+      "line": "It isn't taking. It's holding. There's a difference, in here."
+    }
+  ],
+  "need": [
+    "comp.lirael.state=party"
+  ]
+}

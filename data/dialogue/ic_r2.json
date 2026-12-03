@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Sound Paths. Moving trees open only to sound; a Thrum pulse shows hidden paths for a few seconds.
+  "id": "ic_r2",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The trees here move when you aren't looking at them.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Every path you find has closed by the time you reach it.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Wall plaque",
+      "line": "LISTEN, AND THE WAY SHOWS ITSELF."
+    }
+  ]
+}

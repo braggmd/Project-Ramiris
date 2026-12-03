@@ -1,0 +1,23 @@
+{
+  // [DRAFT - Claude] Saiya after the Shallows, following the black trail.
+  "id": "as_saiya_after",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "That trail goes to the digs. I'm going to follow it whether you come or not.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Saiya",
+      "line": "I'd rather you came."
+    }
+  ],
+  "need": [
+    "labyrinth.aqua.cleared",
+    "comp.saiya.state=party"
+  ]
+}

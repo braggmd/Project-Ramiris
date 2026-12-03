@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Sludge Channel: the first stretch cleansed; the clean water carries the player.
+  "id": "as_r4_clean",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Clear water pushes the black back a few strides at a time.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Where it's clean, it lifts you and carries you on."
+    }
+  ]
+}

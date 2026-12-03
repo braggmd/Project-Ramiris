@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] The bell hollow with Kaelin: he hums the next ring a beat early.
+  "id": "ic_bell_kaelin",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Kaelin",
+      "line": "Low one next. Then the two high ones together. Then wait.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Kaelin",
+      "line": "Now!"
+    }
+  ],
+  "need": [
+    "comp.kaelin.state=party"
+  ]
+}

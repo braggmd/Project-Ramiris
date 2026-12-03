@@ -1,0 +1,71 @@
+{
+  // [DRAFT - Claude] Back at the tide pool: it drains for the first time, and fills again clean.
+  "id": "as_marro",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Tide-keeper Marro",
+      "line": "It went out. Sixty years and it went out, all the way down to the sand.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Tide-keeper Marro",
+      "line": "Then it came back in clear.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Tide-keeper Marro",
+      "line": "What was down there?",
+      "options": [
+        {
+          "text": "Something sick. It's resting now.",
+          "goto": "rest",
+          "need": [
+            "aqua_mercy_cleansed"
+          ]
+        },
+        {
+          "text": "Something sick. It's gone.",
+          "goto": "gone",
+          "need": [
+            "!aqua_mercy_cleansed"
+          ]
+        },
+        {
+          "text": "Somebody's been poisoning your pool.",
+          "goto": "poison"
+        }
+      ]
+    },
+    {
+      "id": "rest",
+      "who": "Tide-keeper Marro",
+      "line": "Resting. Good. I'll sweep quieter, then.",
+      "next": "end"
+    },
+    {
+      "id": "gone",
+      "who": "Tide-keeper Marro",
+      "line": "Gone. Well. The water's clear. That's something.",
+      "next": "end"
+    },
+    {
+      "id": "poison",
+      "who": "Tide-keeper Marro",
+      "line": "Black shells. I knew it. I'll keep a few for whoever wants to hang them.",
+      "next": "end"
+    },
+    {
+      "id": "end",
+      "who": "Tide-keeper Marro",
+      "line": "Go on. You've got salt in your hair and somewhere to be."
+    }
+  ],
+  "need": [
+    "labyrinth.aqua.cleared"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Rising Water: the adept on the ledge, braziers lit.
+  "id": "as_r2_adept",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Cult adept",
+      "line": "Fire keeps the sea back. Everyone knows that.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "You throw the tide over his braziers. Thick white steam rolls across the ledge.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Narration",
+      "line": "Neither of you can see a thing."
+    }
+  ]
+}

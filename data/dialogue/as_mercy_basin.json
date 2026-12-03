@@ -1,0 +1,31 @@
+{
+  // [DRAFT - Claude] The lagoon: the first basin cleaned; her veins fade.
+  "id": "as_mercy_basin",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The basin runs clear.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Along her side, one of the black veins fades to grey, then to nothing.",
+      "next": "n0_s3"
+    },
+    {
+      "id": "n0_s3",
+      "who": "Narration",
+      "line": "She stops thrashing for a breath.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "The Drowned Mercy",
+      "line": "Oh. Oh, that's better."
+    }
+  ]
+}

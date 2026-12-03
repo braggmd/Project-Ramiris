@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] The bell hollow with Lirael.
+  "id": "ic_bell_lirael",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lirael",
+      "line": "Nine hundred years of ringing. Be gentle when you end it. It's tired."
+    }
+  ],
+  "need": [
+    "comp.lirael.state=party"
+  ]
+}

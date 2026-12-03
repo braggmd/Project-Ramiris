@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The Hollow Wall: a charged ring breaks the patched stone (tp_ring plays here).
+  "id": "ic_r4_ring",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The ring goes into the mortar and the mortar gives up.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "It falls out of the roots in a dry grey heap.",
+      "next": "n0_s3"
+    },
+    {
+      "id": "n0_s3",
+      "who": "Narration",
+      "line": "The old stone behind it doesn't so much as hum."
+    }
+  ]
+}

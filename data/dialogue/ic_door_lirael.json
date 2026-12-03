@@ -1,0 +1,29 @@
+{
+  // [DRAFT - Claude] At the gate with Lirael. Ironroot is her soul rest.
+  "id": "ic_door_lirael",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lirael",
+      "line": "I know this place. I've never been here, and I know it. That one's an ironroot.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Lirael",
+      "line": "That one's older than the city.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Lirael",
+      "line": "If I go quiet in here, leave me be a moment."
+    }
+  ],
+  "need": [
+    "labyrinth.thrum.known",
+    "comp.lirael.state=party"
+  ]
+}

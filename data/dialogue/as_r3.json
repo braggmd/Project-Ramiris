@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The Wounded Door. A door with a wounded stone face.
+  "id": "as_r3",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The door has a face carved into it,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "and the face has a crack across one cheek, weeping salt water. It watches you.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "It doesn't ask. It just keeps watching."
+    }
+  ]
+}

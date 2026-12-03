@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The bell hollow: a strike off the beat.
+  "id": "ic_bell_miss",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Your blow lands between rings and the iron shrugs it off.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The ring that follows knocks you flat."
+    }
+  ]
+}

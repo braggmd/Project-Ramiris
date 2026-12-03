@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The bell hollow: the next bell to ring always swings first.
+  "id": "ic_bell_next",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Watch the bells. The one that's about to ring leans back before it swings.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Every time."
+    }
+  ]
+}

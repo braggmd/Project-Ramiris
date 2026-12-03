@@ -1,0 +1,24 @@
+{
+  // [DRAFT - Claude] The end of the Walk with nothing given.
+  "id": "ic_r6_none",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The roots at the Keeper's door are empty. You took the long way every time.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "You're tired, and you have everything you came in with."
+    }
+  ],
+  "need": [
+    "!thrum_gift_item",
+    "!thrum_gift_charge",
+    "!thrum_gift_health"
+  ]
+}

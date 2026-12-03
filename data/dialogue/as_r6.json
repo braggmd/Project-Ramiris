@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Tide Gate. Hold the tide back while crossing; with Hoarfrost, freeze the wave instead. lab_aqua_echo plays at the far side.
+  "id": "as_r6",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "A gate in a sea wall, and beyond it a long causeway.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Every few breaths, a wave comes over the wall and fills it to the brim.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Wall plaque",
+      "line": "HOLD IT FOR THEM. THEN FOR YOURSELF."
+    }
+  ]
+}

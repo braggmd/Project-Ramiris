@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Tide Gate: Hoarfrost freezes the wave mid-fall.
+  "id": "as_r6_frozen",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The wave stops in the air above you and turns to green glass. You walk under it.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "It doesn't drip on you once."
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Tide-keeper Marro at the tide pool that never drains.
+  "id": "as_keeper_marro",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Tide-keeper Marro",
+      "line": "Sixty tides a month and that pool never moves. I sweep the shells off it.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Tide-keeper Marro",
+      "line": "Somebody has to.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Tide-keeper Marro",
+      "line": "Lately the shells come up black. Mind your hands in there."
+    }
+  ],
+  "need": [
+    "labyrinth.aqua.known"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] The gate: the split tree opens on a forest-cathedral whose horizon curves up.
+  "id": "ic_door",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Through the split in the trunk, a forest goes up and up,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "and keeps going, until the far trees hang over your head like a roof.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Wall plaque",
+      "line": "WHAT YOU GIVE HERE IS KEPT FOR YOU."
+    }
+  ],
+  "need": [
+    "labyrinth.thrum.known"
+  ]
+}

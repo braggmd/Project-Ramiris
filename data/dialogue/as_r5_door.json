@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The Wounded Hall: the last door shows how many are left.
+  "id": "as_r5_door",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Small shells are set into the door, one for each of them. They're black.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "When one of them stops moving, a shell goes white.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Wall plaque",
+      "line": "ALL OF THEM. ONE WAY OR THE OTHER."
+    }
+  ]
+}

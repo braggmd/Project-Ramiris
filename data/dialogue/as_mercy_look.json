@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The lagoon: the Drowned Mercy rises, half in the water.
+  "id": "as_mercy_look",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Six strides of pale body rise out of the lagoon.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Black veins run under the skin like roots. Her eyes are blue and very tired.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Around her, five stone basins brim with black water."
+    }
+  ]
+}

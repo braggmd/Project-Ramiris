@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Sound Paths with Kaelin: the trees tell the Sixth King's story.
+  "id": "ic_r2_kaelin",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Kaelin",
+      "line": "Hear that? Under the ringing. Somebody's talking.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Kaelin",
+      "line": "A young man, asking every door what it wants. He sounds so sure.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Kaelin",
+      "line": "I don't think I was ever that sure."
+    }
+  ],
+  "need": [
+    "comp.kaelin.state=party"
+  ]
+}

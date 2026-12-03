@@ -47,7 +47,7 @@ public partial class KeeperArena : SiteKit
         {
             case "pyre": BuildBraziers(); break;
             case "volt": BuildSwitches(); break;
-            case "thrum": BuildBells(); break;
+            case "thrum": BuildBells(); HookBellBeats(); break;
             case "dawnlight": BuildLightCycle(); break;
             case "draw": BuildSeat(); break;
         }
@@ -344,6 +344,19 @@ public partial class KeeperArena : SiteKit
     public LevelBeats SeatBeats { get; private set; }
     int _linesShown;
     LevelBeats Beats_() { if (SeatBeats == null) { SeatBeats = new LevelBeats { Name = "SeatBeats", Player = () => P }; AddChild(SeatBeats); } return SeatBeats; }
+
+    /// <summary>The Bellwright's beats (ic_bell_*, story 4098ffb) on the bells' own events.</summary>
+    void HookBellBeats()
+    {
+        Ring += _ =>
+        {
+            Beats_().Play("ic_bell_look");
+            if (StoryFlags.Has("comp.kaelin.state=party") || StoryFlags.Has("companion.kaelin.recruited")) Beats_().Play("ic_bell_kaelin", "Kaelin");
+        };
+        Stagger += () => Beats_().Play("ic_bell_beat");
+        Missed += () => Beats_().Play("ic_bell_miss");
+        Finisher += () => { if (Which == "thrum") Beats_().Play("ic_bell_three"); };
+    }
 
     void StartStory()
     {

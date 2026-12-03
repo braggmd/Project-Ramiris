@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The Hollow Wall. Thrum finds the hollow behind a root wall. A Cult adept with a fixed Hoarfrost ward guards the far side.
+  "id": "ic_r4",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "A wall of roots blocks the way, thick as a house.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "When you ring, one part sounds wrong. Hollow, and patched with cracked mortar.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Wall plaque",
+      "line": "SOMEONE BUILT OVER THE DOOR. THE TREE REMEMBERS."
+    }
+  ]
+}

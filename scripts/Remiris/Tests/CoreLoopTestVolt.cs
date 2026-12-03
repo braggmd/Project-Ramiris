@@ -148,4 +148,31 @@ public partial class CoreLoopTest
         Check(draw && left && dawn, "draw and dawnlight: the Deep Warren's and the King's Tomb's room scripts play on the kits' events; standing up from the Last Listener mid-story still carries her story",
             $"draw={draw} ({string.Join(",", dp)}) left={left} dawn={dawn} ({string.Join(",", fp)})", "volt");
     }
+
+    async Task AquaThrumBeatsTests()
+    {
+        StoryFlags.ClearPrefix("scene.as_"); StoryFlags.ClearPrefix("scene.ic_");
+        LevelBeats.Enabled = false;
+        var lvl = Blockout.Build(this, "aqua", P.GlobalPosition + new Vector3(0f, 80f, 9600f), null, spawnFoes: false);
+        await Frames(3);
+        var ak = lvl.Kit as AquaKit;
+        lvl.Entered.Add("aqua_r1"); ak?.Step(0.02f);
+        lvl.Entered.Add("aqua_r2"); ak?.Step(0.02f);
+        var ap = ak?.Beats?.Played ?? new System.Collections.Generic.List<string>();
+        bool aqua = ap.Contains("as_r1") && ap.Contains("as_r2");
+        lvl.QueueFree(); await Frames(2);
+        var tl = Blockout.Build(this, "thrum", P.GlobalPosition + new Vector3(0f, 80f, 10600f), null, spawnFoes: false);
+        await Frames(3);
+        var tk = tl.Kit as ThrumKit;
+        tl.Entered.Add("thrum_r1"); tk?.Step(0.02f);
+        var tp = tk?.Beats?.Played ?? new System.Collections.Generic.List<string>();
+        tl.Arena?.StartPattern(new[] { 0, 1, 2 });
+        for (int i = 0; i < 10; i++) tl.Arena?.Step(0.5f);
+        bool bell = tl.Arena?.SeatBeats?.Played.Contains("ic_bell_look") ?? false;
+        bool thrum = tp.Contains("ic_r1");
+        tl.QueueFree(); LevelBeats.Enabled = true;
+        await Frames(2);
+        Check(aqua && thrum && bell, "aqua and thrum: the Shallows' and Ironroot's room scripts play on the kits' events; the Bellwright's first toll plays its look",
+            $"aqua={aqua} ({string.Join(",", ap)}) thrum={thrum} ({string.Join(",", tp)}) bell={bell}", "volt");
+    }
 }

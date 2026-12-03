@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Tide Gate: the wave takes the player back to the start.
+  "id": "as_r6_swept",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Salt in your mouth, sand in your ears, and the gate a long way off again.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The sea is in no hurry."
+    }
+  ]
+}

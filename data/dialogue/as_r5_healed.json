@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The Wounded Hall: healing a hybrid clears the black from its joints and slows it.
+  "id": "as_r5_healed",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The black lifts out of its joints in a thin cloud.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "It turns toward you slower now, like something remembering how tired it is."
+    }
+  ]
+}

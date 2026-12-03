@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Sludge Channel. Black sludge from the Mender's waste blocks a channel. Binders in the muck.
+  "id": "as_r4",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The channel ahead is black from wall to wall. It doesn't flow.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "It sits, and now and then it moves on its own.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Wall plaque",
+      "line": "THIS WAS NOT HERE WHEN THE KING WALKED."
+    }
+  ]
+}

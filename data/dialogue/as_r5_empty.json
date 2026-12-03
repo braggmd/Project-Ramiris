@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The Wounded Hall with nobody in it.
+  "id": "as_r5_empty",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "An empty hall, knee deep in clear water.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Whatever was meant to be waiting here, you didn't leave it behind."
+    }
+  ]
+}

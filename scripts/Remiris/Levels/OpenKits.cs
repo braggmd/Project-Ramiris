@@ -520,6 +520,7 @@ public partial class AquaKit : SiteKit
     {
         if (k < 0 || k >= _woundedMarks.Count || !IsInstanceValid(_woundedMarks[k]) || !_woundedMarks[k].Visible) return;
         _woundedMarks[k].Visible = false;
+        NoteSettled(healed);
         if (healed && Level.SpawnFoes) EnemyAI.Spawn(Level, "thrall", _woundedMarks[k].GlobalPosition, 0f, null, "aqua:healed");
         Wounded--;
         if (Wounded == 0) { Level.SetState("a5_count.zero"); Level.OpenDoor("a5_count"); Say("The count on the door reaches nothing. It opens."); }
@@ -527,6 +528,7 @@ public partial class AquaKit : SiteKit
 
     protected override void Tick(float d)
     {
+        StoryTick();
         _clock += d;
         TickSources();
         if (Wounded < 0 && Level.Entered.Contains("aqua_r5")) SetWounded(WorldState.GetInt("aqua.wounded_left", 0));
@@ -673,6 +675,7 @@ public partial class ThrumKit : SiteKit
 
     protected override void Tick(float d)
     {
+        StoryTick();
         // the tree: touch rings it; humming back (held Thrum) answers it
         if (!Answered && Near(ObjAt("t1_tree"), 3f) && Hum >= LevelTuning.HumSeconds)
         {

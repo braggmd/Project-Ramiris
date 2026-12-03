@@ -1,0 +1,31 @@
+{
+  // [DRAFT - Claude] The Ringing Tree. Answering its note with a hum opens the path; Thrum is in the ring.
+  "id": "ic_r1",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "A tree in a clearing rings when you touch it, one long low note. It waits.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "It's waiting for you to answer.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "You hum back without meaning to. The note goes into your chest and stays there,",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Narration",
+      "line": "and the trees on the far side step apart."
+    }
+  ]
+}

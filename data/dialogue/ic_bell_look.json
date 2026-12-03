@@ -1,0 +1,31 @@
+{
+  // [DRAFT - Claude] The bell hollow: an iron tree with three bronze bells.
+  "id": "ic_bell_look",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "An iron tree five times your height, roots in the floor and the ceiling both.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Three bronze bells hang from it, each bigger than a cart.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "When one rings, a green ring of sound rolls out across the floor",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Narration",
+      "line": "and you feel it in your teeth."
+    }
+  ]
+}

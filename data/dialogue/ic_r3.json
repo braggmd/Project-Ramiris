@@ -1,0 +1,54 @@
+{
+  // [DRAFT - Claude] The First Door. It asks for an item; give it, or take the long way round.
+  "id": "ic_r3",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "A door of living wood with a hollow in it the size of two hands.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Narration",
+      "line": "Words grow in the bark: SOMETHING YOU CARRY.",
+      "options": [
+        {
+          "text": "Give it.",
+          "goto": "give",
+          "set": [
+            "thrum_gift_item"
+          ]
+        },
+        {
+          "text": "Keep it. Take the long way.",
+          "goto": "keep"
+        }
+      ]
+    },
+    {
+      "id": "give",
+      "who": "Narration",
+      "line": "You set it in the hollow.",
+      "next": "give_s2"
+    },
+    {
+      "id": "give_s2",
+      "who": "Narration",
+      "line": "The wood closes over it gently, the way a hand closes, and the door opens."
+    },
+    {
+      "id": "keep",
+      "who": "Narration",
+      "line": "You keep it.",
+      "next": "keep_s2"
+    },
+    {
+      "id": "keep_s2",
+      "who": "Narration",
+      "line": "The door stays shut, and a long slow side path opens through the brambles."
+    }
+  ]
+}

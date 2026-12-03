@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] The Wounded Hall: Volt in the shallows, if held. Wet foes take lightning harder.
+  "id": "as_r5_shock",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Lightning finds the water and the water finds every one of them at once.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Several shells go white together."
+    }
+  ],
+  "need": [
+    "power.volt"
+  ]
+}

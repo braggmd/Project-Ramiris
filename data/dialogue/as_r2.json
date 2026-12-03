@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Rising Water. Halls flood on a tide; lower one hall to raise another. A Cult adept with a fixed Pyre ward keeps braziers burning on a ledge.
+  "id": "as_r2",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Two halls side by side, joined at the floor. One is full to the ceiling.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The other is dry, with a ledge too high to reach.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Wall plaque",
+      "line": "WATER GOES WHERE IT IS ASKED."
+    }
+  ]
+}

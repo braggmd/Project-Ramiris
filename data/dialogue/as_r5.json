@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The Wounded Hall. The thralls the player hurt on the way in are here, still moving.
+  "id": "as_r5",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "They're all here. Every grey thing you hit on the way in and didn't finish,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "standing in the shallows, swaying.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Black runs from their joints into the water. They don't seem to know where they are."
+    }
+  ]
+}

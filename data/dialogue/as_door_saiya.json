@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] At the gate with Saiya.
+  "id": "as_door_saiya",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "Warm water. I don't trust warm water. Things grow in it."
+    }
+  ],
+  "need": [
+    "labyrinth.aqua.known",
+    "comp.saiya.state=party"
+  ]
+}

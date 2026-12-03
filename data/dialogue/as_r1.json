@@ -1,0 +1,31 @@
+{
+  // [DRAFT - Claude] The Tide Pool. A wounded crab-thing at the bottom of a pool holds Aqua. Healing it opens the way.
+  "id": "as_r1",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "At the bottom of a clear pool, a crab as big as a cart lies on its side.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "One claw is cracked open. Light leaks out of the crack.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "You reach in. The water takes your hand and closes the crack with it.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Narration",
+      "line": "The crab rights itself and walks off sideways, unbothered."
+    }
+  ]
+}

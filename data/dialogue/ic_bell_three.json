@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The bell hollow: three patterns answered in a row; the ward is open for the finisher.
+  "id": "ic_bell_three",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Three answers, three on the beat.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The tree rings one last long note and leans toward you, wide open."
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The bell hollow: a strike on the beat breaks a piece of the ward.
+  "id": "ic_bell_beat",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Your blow lands right as the green ring reaches you, and the two notes meet.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "A piece of its ward falls away like old bark."
+    }
+  ]
+}

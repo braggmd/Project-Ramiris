@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Rising Water: the adept's Pyre ward goes out under Aqua.
+  "id": "as_r2_ward",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Water hits his ward and the fire in it hisses down to a glow, then nothing.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Cult adept",
+      "line": "Cold. Why is it cold?"
+    }
+  ]
+}

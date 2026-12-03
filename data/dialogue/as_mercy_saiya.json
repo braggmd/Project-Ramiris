@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] The lagoon with Saiya.
+  "id": "as_mercy_saiya",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "She's not trying to kill us.",
+      "next": "n0_n2"
+    },
+    {
+      "id": "n0_n2",
+      "who": "Narration",
+      "line": "She's trying to get it out.",
+      "next": "n0_n3"
+    },
+    {
+      "id": "n0_n3",
+      "who": "Saiya",
+      "line": "I know what that looks like."
+    }
+  ],
+  "need": [
+    "comp.saiya.state=party"
+  ]
+}

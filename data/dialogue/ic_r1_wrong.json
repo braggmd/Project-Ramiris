@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The Ringing Tree: a note out of tune.
+  "id": "ic_r1_wrong",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Your note goes sour against its note.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The tree rings again, patient and a little lower. Try that."
+    }
+  ]
+}

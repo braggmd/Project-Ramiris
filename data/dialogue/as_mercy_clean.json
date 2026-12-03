@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The lagoon: all five basins clean; she sinks and rests (aqua_mercy_cleansed).
+  "id": "as_mercy_clean",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The last basin runs clear. The last vein fades.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "She lets out a breath that ripples the whole lagoon, and sinks.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Under the water, her eyes close."
+    }
+  ]
+}

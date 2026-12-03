@@ -1,0 +1,34 @@
+{
+  // [DRAFT - Claude] The way out: the split tree from inside.
+  "id": "ic_exit",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The way out is the same split trunk, seen from inside.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Every tree you passed is quiet now. Every one of them.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Except the first. It rings once as you pass, very softly,",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Narration",
+      "line": "the way you'd say goodbye to somebody asleep."
+    }
+  ],
+  "need": [
+    "labyrinth.thrum.keeper"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] The gate: the tide pool opens on an endless tidal flat under a green sky.
+  "id": "as_door",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "You step into the pool and your foot finds no bottom. Then it does.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Warm sand, and a green sky going on forever.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Wall plaque",
+      "line": "LEAVE NO ONE HURTING BEHIND YOU."
+    }
+  ],
+  "need": [
+    "labyrinth.aqua.known"
+  ]
+}

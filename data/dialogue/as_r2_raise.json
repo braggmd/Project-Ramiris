@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Rising Water: the player draws one hall down and the other rises.
+  "id": "as_r2_raise",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "You pull, and the full hall sighs and sinks.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Next door the water climbs the walls and lifts you to the ledge."
+    }
+  ]
+}

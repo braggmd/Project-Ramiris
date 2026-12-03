@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] The lagoon: she thrashes while the player is at a basin.
+  "id": "as_mercy_thrash",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "She doesn't mean it. That doesn't make the wave any smaller."
+    }
+  ]
+}

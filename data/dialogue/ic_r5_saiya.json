@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] The Second Door with Saiya. She once paid two powers to a door.
+  "id": "ic_r5_saiya",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "I've paid a door with a power before. You get used to the quiet. Mostly."
+    }
+  ],
+  "need": [
+    "comp.saiya.state=party"
+  ]
+}

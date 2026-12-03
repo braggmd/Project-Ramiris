@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] The Wounded Hall: finishing one counts the same.
+  "id": "as_r5_finished",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "It folds into the water and stays there. On the door, a shell goes white."
+    }
+  ]
+}

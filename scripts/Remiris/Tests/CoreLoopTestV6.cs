@@ -46,6 +46,7 @@ public partial class CoreLoopTest
         if (TagOn("volt")) await VoltTests();
         if (TagOn("volt")) await HoarBeatsTests();
         if (TagOn("volt")) await DrawDawnBeatsTests();
+        if (TagOn("volt")) await AquaThrumBeatsTests();
         if (TagOn("powersync")) await PowerSyncTests();
         if (TagOn("combat2")) await CombatDeepTests();   // v9 combat pass
         if (TagOn("foemoves")) await FoeMoveTests();   // v9 combat round 2

@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] A woodward at the split tree in the Verdant Veil.
+  "id": "ic_woodward",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Woodward Hesk",
+      "line": "Don't touch it. Everyone touches it. Then they hear it in their sleep for a week.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Woodward Hesk",
+      "line": "The King walked in there once, they say. Young, with his hands full.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Woodward Hesk",
+      "line": "Came out with his hands full too."
+    }
+  ],
+  "need": [
+    "labyrinth.thrum.known"
+  ]
+}

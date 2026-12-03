@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] The end of the Walk: every gift comes back with something added. lab_thrum_echo plays next.
+  "id": "ic_r6_back",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "At the Keeper's door your gifts are waiting in the roots, set out neatly.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Each one is a little more than you gave.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Wall plaque",
+      "line": "KEPT. AND A LITTLE OVER."
+    }
+  ],
+  "need": [
+    "thrum_gift_item|thrum_gift_charge|thrum_gift_health"
+  ]
+}

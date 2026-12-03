@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The Hollow Wall: the adept's Hoarfrost ward shatters under Thrum.
+  "id": "ic_r4_ward",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Ice cracks like a dropped plate. The adept's ward falls off him in shards.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Cult adept",
+      "line": "That was meant to hold. Everything here was meant to hold."
+    }
+  ]
+}

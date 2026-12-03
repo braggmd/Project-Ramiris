@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] The Hollow Wall: Pyre burns through dry roots instead.
+  "id": "ic_r4_burn",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The dead roots catch and the fire runs along them.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Living wood smokes and won't burn. The hollow behind them is black and warm."
+    }
+  ],
+  "need": [
+    "power.pyre"
+  ]
+}

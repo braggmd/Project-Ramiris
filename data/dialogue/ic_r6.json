@@ -1,0 +1,48 @@
+{
+  // [DRAFT - Claude] The Third Door. It asks for health; the Keeper's door gives back half of it.
+  "id": "ic_r6",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "The last door is plain wood with a single word grown into it. ENOUGH.",
+      "options": [
+        {
+          "text": "Give it.",
+          "goto": "give",
+          "set": [
+            "thrum_gift_health"
+          ]
+        },
+        {
+          "text": "Keep it. Take the long way.",
+          "goto": "keep"
+        }
+      ]
+    },
+    {
+      "id": "give",
+      "who": "Narration",
+      "line": "It takes from you all at once. Your legs go weak and your breath short.",
+      "next": "give_s2"
+    },
+    {
+      "id": "give_s2",
+      "who": "Narration",
+      "line": "You walk on anyway, slower."
+    },
+    {
+      "id": "keep",
+      "who": "Narration",
+      "line": "You turn from it.",
+      "next": "keep_s2"
+    },
+    {
+      "id": "keep_s2",
+      "who": "Narration",
+      "line": "The way round is a long climb through thorns, and you feel every one."
+    }
+  ]
+}
