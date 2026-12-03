@@ -25,12 +25,9 @@ public partial class ScreenshotDirector
         var fest = Blockout.Build(this, "festival", Vector3.Up * 80f, player, false);
         player.TeleportTo(fest.Start, fest.Course.StartYaw);
         player.AimAt(fest.Start + fest.Course.GlobalBasis.Z * -4f + Vector3.Up);
-        if (!two)
-        {
-            await PhysicsFrames(210);
-            await SaveSliceShot("festival-flat.png");
-            player.DismissPost();
-        }
+        await PhysicsFrames(210);
+        if (!two) await SaveSliceShot("festival-flat.png");
+        player.DismissPost();
         var street = fest.Course.W(70f, 2f, 0.2f);
         player.TeleportTo(street, 0f);
         player.AimAt(fest.Course.W(48f, 6f, 2.8f));
