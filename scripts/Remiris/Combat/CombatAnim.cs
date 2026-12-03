@@ -80,9 +80,12 @@ public static class CombatAnim
     /// <summary>Loads a model with its clips at runtime (no editor import needed).</summary>
     public static Node3D LoadModel(string file)
     {
+        // the imported scene when the editor has imported it; else straight from the file
+        if (ResourceLoader.Exists(Folder + file) && ResourceLoader.Load<PackedScene>(Folder + file) is { } ps && ps.Instantiate() is Node3D n) return n;
         var doc = new GltfDocument(); var state = new GltfState();
         var path = ProjectSettings.GlobalizePath(Folder + file);
-        if (doc.AppendFromFile(path, state) != Error.Ok) return null;
+        var err = doc.AppendFromFile(path, state);
+        if (err != Error.Ok) { GD.PushWarning($"anim: {file} did not load ({err})"); return null; }
         return doc.GenerateScene(state) as Node3D;
     }
 

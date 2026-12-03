@@ -33,7 +33,8 @@ public partial class CoreLoopTest
         var drv = CombatAnimDriver.AttachFoe(c, model);
         await Frames(3);
         bool idle = drv?.Anim != null && drv.Playing == "EN_cultist_idle" && drv.Anim.IsPlaying();
-        Check(idle, "anim A cultist model loads at runtime with its clips and idles", $"anim={drv?.Anim != null} playing={drv?.Playing}", "anim");
+        Check(idle, "anim A cultist model loads at runtime with its clips and idles", $"model={model != null} anim={drv?.Anim != null} playing={drv?.Playing}", "anim");
+        if (drv?.Anim == null) { if (IsInstanceValid(c)) c.QueueFree(); P.Health.GodMode = false; P.CombatOverride = null; return; }
 
         // windup: the clip's hit lands on the frame our windup ends (any tell lead)
         async Task<(string clip, float hitAt, float ours)> Windup(string move)
