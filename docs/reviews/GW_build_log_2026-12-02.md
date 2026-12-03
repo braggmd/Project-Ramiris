@@ -26,6 +26,10 @@ That line showed up in `bash scripts/dev/test.sh --tag campaign` (`pass=23 fail=
 
 CR-3 SKIPPED. `ThrallKind.Basic` is the def id `thrall`, a Thrall of the Unknown (`EnemyAI.cs:176-179`). Beast Tribes are a different canon entry (`data/lore/glossary.json:461-464`). `Morale.cs` was not changed.
 
+## Step 8. SL-5 screenshots
+
+PARTIAL. One headless frame of the slice opening was captured: the player is in the origin room, the objective reads "Get to the Festival before the horn.", and the help panel is up. A full picture per walkthrough step was not taken. The shot tool can render one moment at a time, and grey-box work still waits on Oriid's go. No new code.
+
 ## Step 6. SL-3 route switch for gating and wards (OPTION)
 
 DONE, and flagged. A route file may set `"gating"` and `"wards"`. Absent means off. `data/tests/routes/slice_v1.json` sets both true, so the slice Oriid launches still seals powers until a labyrinth is cleared and still puts wards on the Keeper. A chapter run with no route file keeps today's behaviour: gating on, and wards follow `WardsInCampaign` (still true). The queue's C1 asked for both defaults off even on a chapter run. That was not shipped, because it would turn the Keeper ward off for the Act tests and for any chapter start. The switch is in place for routes. It is OPTION until Duke logs Oriid's words.
