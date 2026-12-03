@@ -1,0 +1,53 @@
+{
+  // [DRAFT - Claude] v9 co-op QA route: two players. The "coop" block is played by the coopqa test (Coop/CoopRoute.cs).
+
+ "id": "route_coop_boss_priest",
+ "draft": true,
+ "about": "The Almoner's Stand with two players: she has health for two, her ledger call sends one binder at each player, she turns to the nearer player, player 2's Thrum (her edge) bites, both hurt her, and at a quarter health she withdraws.",
+ "quests": [
+  "q_hunt_almoner"
+ ],
+ "coop": {
+  "seats": 2,
+  "play": "duel",
+  "boss": "hunt_almoner",
+  "steps": [
+   {
+    "seat": 1,
+    "do": "boss"
+   },
+   {
+    "seat": 0,
+    "do": "summon"
+   },
+   {
+    "seat": 2,
+    "do": "turn"
+   },
+   {
+    "seat": 2,
+    "do": "edge"
+   },
+   {
+    "seat": 1,
+    "do": "strike"
+   },
+   {
+    "seat": 2,
+    "do": "strike"
+   },
+   {
+    "seat": 1,
+    "do": "withdraw"
+   }
+  ],
+  "expect": [
+   "health_two",
+   "summons_split",
+   "boss_turned",
+   "edge_by_2",
+   "damage_both",
+   "withdrew"
+  ]
+ }
+}

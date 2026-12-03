@@ -1,0 +1,73 @@
+{
+  // [DRAFT - Claude] v9 co-op QA route: two players. The "coop" block is played by the coopqa test (Coop/CoopRoute.cs).
+
+ "id": "route_coop_boss_celestial",
+ "draft": true,
+ "about": "The Celestial with two players. The puppet: whichever player it fights is caught and thrown back unharmed while the other stays put, and player 2's crushing blow on the slack puppet cuts a thread. The land body: health for two, and player 2's weave art on its broken bar lands as a crushing blow.",
+ "quests": [
+  "q_main_sc_5_04"
+ ],
+ "coop": {
+  "seats": 2,
+  "play": "duel",
+  "boss": "celestial_puppet",
+  "steps": [
+   {
+    "seat": 1,
+    "do": "boss"
+   },
+   {
+    "seat": 2,
+    "do": "caught"
+   },
+   {
+    "seat": 1,
+    "do": "caught"
+   },
+   {
+    "seat": 1,
+    "do": "slack"
+   },
+   {
+    "seat": 2,
+    "do": "crush"
+   },
+   {
+    "seat": 1,
+    "do": "boss",
+    "arg": "celestial_land"
+   },
+   {
+    "seat": 2,
+    "do": "turn"
+   },
+   {
+    "seat": 2,
+    "do": "crush"
+   },
+   {
+    "seat": 1,
+    "do": "strike"
+   },
+   {
+    "seat": 2,
+    "do": "strike"
+   },
+   {
+    "seat": 1,
+    "do": "withdraw"
+   }
+  ],
+  "expect": [
+   "caught_1",
+   "caught_2",
+   "slack",
+   "thread_by_2",
+   "health_two",
+   "boss_turned",
+   "crush_by_2",
+   "damage_both",
+   "withdrew"
+  ]
+ }
+}

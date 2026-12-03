@@ -62,6 +62,7 @@
    }
   ],
   "expect": [
+   "health_two",
    "guard_blocks_front",
    "guard_lets_behind",
    "guard_broken_by_2",

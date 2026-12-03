@@ -27,7 +27,8 @@ public sealed class CoopRoute
         ["yard"] = new[] { "call", "string", "parry", "break", "finish", "wall" },
         ["labyrinth"] = new[] { "source", "light", "keeper", "turn", "ward", "parry", "strike", "down" },
         ["fire_warrant"] = new[] { "house", "fire", "burn", "report", "arrest" },
-        ["duel"] = new[] { "boss", "guard", "front", "behind", "thrum", "well", "seal", "anchor", "turn", "parry", "mantle", "dawn", "strike", "leave", "down" },
+        ["duel"] = new[] { "boss", "guard", "front", "behind", "thrum", "well", "seal", "anchor", "turn", "parry", "mantle", "dawn", "strike", "leave", "down",
+            "summon", "edge", "withdraw", "caught", "slack", "crush" },
     };
 
     /// <summary>What a route may expect. "flag:x" is a story flag; "talk:x" a scene seen; the rest are named checks the
@@ -38,6 +39,7 @@ public sealed class CoopRoute
         "ward_by_2", "parry_by_1", "arson", "witnessed", "wanted", "settled_by_2", "fire_by_2",
         "guard_blocks_front", "guard_lets_behind", "guard_broken_by_2", "well_pulls_both", "anchor_own", "boss_turned", "boss_down", "stayed_on_leave",
         "seats_hooked", "parry_row_shared", "dawn_by_2", "seal_pulls_both",
+        "health_two", "summons_split", "edge_by_1", "edge_by_2", "withdrew", "caught_1", "caught_2", "slack", "thread_by_1", "thread_by_2", "crush_by_1", "crush_by_2",
     };
 
     static readonly JsonDocumentOptions Opts = new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };

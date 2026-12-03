@@ -106,6 +106,11 @@ public partial class CoreLoopTest
         await Frames(2);
         P.AimAt(lookAt + Vector3.Up); p2?.AimAt(lookAt + Vector3.Up);
     }
+    /// <summary>Blade reach from a foe's centre: its body radius plus a metre (a big body pushes a closer player out).</summary>
+    /// <summary>What the attack button does when locked on (PlayerControllerV57: FaceNow on the lock target); TryAttack
+    /// alone skips it.</summary>
+    static void FaceLock(PlayerController who, Node3D foe) { var d = foe.GlobalPosition - who.GlobalPosition; d.Y = 0f; if (d.LengthSquared() > 0.01f) { who.Rotation = new Vector3(0f, Mathf.Atan2(-d.X, -d.Z), 0f); who.ForceUpdateTransform(); } }
+    static float Reach(Node3D foe) => Mathf.Max(1.4f, ((foe as EnemyAI)?.Def?.Radius ?? 0.4f) + 1.0f);
     static float Yaw(Vector3 from, Vector3 to) { var d = to - from; d.Y = 0f; return d.LengthSquared() < 0.01f ? 0f : Mathf.Atan2(-d.X, -d.Z); }
 
     static PlayerController OwnerSeat(Node n)
@@ -139,7 +144,7 @@ public partial class CoreLoopTest
         int h0 = who.Combat.HitsLanded;
         if (who.Combat.Weapon == null) EquipAs(who, ItemDatabase.StreetCleaver);
         var to = foe.GlobalPosition - who.GlobalPosition; to.Y = 0f;
-        var at = foe.GlobalPosition - (to.LengthSquared() > 0.01f ? to.Normalized() : Vector3.Forward) * 1.4f;
+        var at = foe.GlobalPosition - (to.LengthSquared() > 0.01f ? to.Normalized() : Vector3.Forward) * Reach(foe);
         who.TeleportTo(new Vector3(at.X, foe.GlobalPosition.Y + 0.05f, at.Z), Yaw(at, foe.GlobalPosition)); who.Velocity = Vector3.Zero;
         await Frames(2);
         who.AimAt(foe.GlobalPosition + Vector3.Up);
@@ -163,7 +168,7 @@ public partial class CoreLoopTest
         {
             who.Stamina.Refill();
             bool ok = false;
-            for (int f = 0; f < 120 && !ok; f++) { ok = who.Combat.TryAttack(); if (!ok) await Frame(); }
+            for (int f = 0; f < 120 && !ok; f++) { FaceLock(who, foe); ok = who.Combat.TryAttack(); if (!ok) await Frame(); }
             if (!ok) break;
             steps.Add(who.Combat.LastStepName);
             await Frame();
@@ -184,6 +189,32 @@ public partial class CoreLoopTest
             probe = $" probe=[{string.Join(",", hits)}] ray={(rh.Count > 0 ? (rh["collider"].AsGodotObject() as Node)?.Name.ToString() : "clear")} hp={HealthComponent.FindOn(foe) != null} layer={(foe as CollisionObject3D)?.CollisionLayer} mask={who.Combat.Weapon?.Id}";
         }
         return $"{steps.Count} steps, {who.Combat.HitsLanded - h0} hits, last \"{who.Combat.LastResult}\" ({pose}){probe}";
+    }
+
+    /// <summary>A weave art from this seat: lock on, start a string, weave the power in.</summary>
+    async Task<string> WeaveAs(PlayerController who, Polarity pol, EnemyAI foe)
+    {
+        if (who.Combat.Weapon == null) EquipAs(who, ItemDatabase.StreetCleaver);
+        who.Caster.Assign(pol, Hand.Right, true); await Frames(2);
+        var to = foe.GlobalPosition - who.GlobalPosition; to.Y = 0f;
+        var at = foe.GlobalPosition - (to.LengthSquared() > 0.01f ? to.Normalized() : Vector3.Forward) * Reach(foe);
+        who.TeleportTo(new Vector3(at.X, foe.GlobalPosition.Y + 0.05f, at.Z), Yaw(at, foe.GlobalPosition)); who.Velocity = Vector3.Zero;
+        who.Lock.Targets.Clear(); who.Lock.Targets.Add(foe);
+        for (int i = 0; i < 40; i++) { var fw = -who.GlobalBasis.Z; fw.Y = 0f; var tf = foe.GlobalPosition - who.GlobalPosition; tf.Y = 0f; if (fw.Normalized().Dot(tf.Normalized()) > 0.97f) break; await Frame(); }
+        who.TeleportTo(new Vector3(at.X, foe.GlobalPosition.Y + 0.05f, at.Z), who.Rotation.Y); who.Velocity = Vector3.Zero;   // anything that nudged them while turning
+        await Frame();
+        int w0 = who.Combat.WeaveHits;
+        who.Stamina.Refill();
+        FaceLock(who, foe); who.Combat.TryAttack(); await Frame();
+        who.Combat.QueueWeave(pol);
+        for (int i = 0; i < 120 && who.Combat.CurrentWeave != pol; i++) { FaceLock(who, foe); who.Combat.TryAttack(); await Frame(); }
+        // held on the foe through the swing: the soft lock steers the body by the camera's line, which at blade range is
+        // about 30 degrees off a narrow weave arc (reported to the combat thread)
+        for (int i = 0; i < 200 && who.Combat.Phase != CombatPhase.Idle; i++) { FaceLock(who, foe); await Frame(); }
+        await Frames(3);
+        who.Lock.Release("route weave done");
+        var fe = -who.GlobalBasis.Z; fe.Y = 0f; var te = foe.GlobalPosition - who.GlobalPosition; te.Y = 0f;
+        return $"{who.Combat.LastStepName}, weave hits {who.Combat.WeaveHits - w0}, last \"{who.Combat.LastResult}\", dot {fe.Normalized().Dot(te.Normalized()):0.00} dist {te.Length():0.0}, ward {StatusHost.FindOn(foe) != null}";
     }
 
     void TrackDamage(EnemyAI body, CoopRun run)
@@ -522,6 +553,7 @@ public partial class CoreLoopTest
         P.CombatOverride = () => true; p2.CombatOverride = () => true;
         var data = BossData.Load(r.Boss, new List<string>());
         EnemyAI body = null; BossMoves mv = null; BossRunner boss = null;
+        p2.Health.SetCurrent(p2.Health.MaxHealth);
         Vector3 Front(float d) => body.GlobalPosition + new Vector3(0f, 0f, -d);   // he faces -Z
         Vector3 Behind(float d) => body.GlobalPosition + new Vector3(0f, 0f, d);
         async Task Rest() { for (int i = 0; i < 400 && mv.Now != BossMoves.Step.Idle; i++) await Frame(); await Frames(3); }
@@ -531,9 +563,13 @@ public partial class CoreLoopTest
             var who = SeatOf(st.Seat, p2);
             var other = who == P ? p2 : P;
             if (body != null && (!IsInstanceValid(body) || body.Health.IsDead) && st.Do != "down") break;
+            if (body != null && IsInstanceValid(body) && mv?.Now == BossMoves.Step.Idle) body.Freeze_(true);   // held in place (a turn to the other player lets it walk)
             switch (st.Do)
             {
                 case "boss":
+                    if (st.Arg.Length > 0) data = BossData.Load(st.Arg, new List<string>());
+                    foreach (var e in mv?.Summoned ?? new List<EnemyAI>()) if (IsInstanceValid(e)) e.QueueFree();
+                    if (body != null && IsInstanceValid(body)) { body.QueueFree(); await Frames(3); }
                     body = EnemyAI.Spawn(_main, data.Body, home, 0f);
                     body.Health.MaxHealth = data.Health; body.Health.Heal(data.Health);
                     await Frames(3);
@@ -547,7 +583,71 @@ public partial class CoreLoopTest
                     run.Set("seats_hooked", mv.DuelSeatsHooked == 2);
                     if (mv.DuelSeatsHooked != 2) run.Note($"duel hooked {mv.DuelSeatsHooked} seats");
                     reels0 = mv.ParryReels;
+                    await Frames(3);
+                    run.Set("health_two", body.HasMeta("coop_base_hp") && body.Health.MaxHealth > boss.HealthSet * 1.01f);
+                    run.Note($"{data.Id} health {body.Health.MaxHealth:0} (file {boss.HealthSet:0})");
                     break;
+                case "summon":
+                {
+                    await Rest();
+                    var id = data.Summons.Keys.FirstOrDefault();
+                    if (id == null) { run.Note("no summon move"); break; }
+                    await PlaceBoth(Front(4f), Behind(4f), body.GlobalPosition);
+                    mv.DebugStart(id); await Rest();
+                    var sum = mv.Summoned.Where(IsInstanceValid).ToList();
+                    run.Set("summons_split", sum.Count >= 2 && sum.Any(e => e.Target?.Body == P) && sum.Any(e => e.Target?.Body == p2));
+                    run.Note($"{id}: {string.Join(",", sum.Select(e => e.Target?.Body?.Name.ToString() ?? "-"))}");
+                    foreach (var e in sum) e.QueueFree();
+                    await Frames(2);
+                    break;
+                }
+                case "edge":
+                {
+                    await Rest();
+                    if (data.EdgePower is not Polarity edge) { run.Note("no edge power"); break; }
+                    int e0 = mv.EdgeHits;
+                    var how = await WeaveAs(who, edge, body);
+                    run.Set("edge_by_" + st.Seat, mv.EdgeHits > e0);
+                    if (mv.EdgeHits == e0) run.Note($"seat {st.Seat}'s {edge} weave did not bite ({how})");
+                    for (int i = 0; i < 300 && body.PostureBroken; i++) await Frame();
+                    break;
+                }
+                case "withdraw":
+                {
+                    for (int i = 0; i < 40 && !mv.Withdrawn; i++) { body.Health.Damage(body.Health.MaxHealth * 0.05f, who); await Frames(2); }
+                    run.Set("withdrew", mv.Withdrawn && body.Health.GodMode);
+                    break;
+                }
+                case "caught":
+                {
+                    await Rest();
+                    mv.SetTarget(who);
+                    if (who == P) await PlaceBoth(Front(2f), Behind(9f), body.GlobalPosition); else await PlaceBoth(Behind(9f), Front(2f), body.GlobalPosition);
+                    var at = who.GlobalPosition; var oat = other.GlobalPosition; int c0 = mv.Caught;
+                    who.Health.SetCurrent(who.Health.MaxHealth * 0.6f); float hp = who.Health.Current;
+                    mv.DebugStart(data.Moves.First(m => !m.Unblockable && m.Kind == "melee").Id); await Rest();
+                    float thrown = new Vector2(who.GlobalPosition.X - at.X, who.GlobalPosition.Z - at.Z).Length();
+                    run.Set("caught_" + st.Seat, mv.Caught > c0 && thrown > 4.5f && Mathf.Abs(who.Health.Current - hp) < 0.5f && other.GlobalPosition.DistanceTo(oat) < 1f);
+                    run.Note($"caught seat {st.Seat}: thrown {thrown:0.0} hp {hp:0}->{who.Health.Current:0} other moved {other.GlobalPosition.DistanceTo(oat):0.0}");
+                    break;
+                }
+                case "slack":
+                    await Rest();
+                    body.AddPosture(body.PostureMax * 2f, who);
+                    await Frames(3);
+                    run.Set("slack", body.PostureBroken);
+                    break;
+                case "crush":
+                {
+                    if (!body.PostureBroken) { body.AddPosture(body.PostureMax * 2f, who); await Frames(3); }
+                    int t0 = mv.Threads, w0 = mv.WeaveCrushes, k0 = body.Crushes;
+                    string how = data.WeaveCrush ? await WeaveAs(who, Polarity.Thermal, body) : await StrikeAs(who, body);
+                    if (data.Puppet) run.Set("thread_by_" + st.Seat, mv.Threads < t0);
+                    else run.Set("crush_by_" + st.Seat, mv.WeaveCrushes > w0);
+                    run.Note($"crush seat {st.Seat}: threads {t0}->{mv.Threads} weave crushes {w0}->{mv.WeaveCrushes} body crushes {k0}->{body.Crushes} ({how})");
+                    for (int i = 0; i < 300 && body.PostureBroken; i++) await Frame();
+                    break;
+                }
                 case "guard":
                     await PlaceBoth(Front(2f), Behind(2f), body.GlobalPosition);
                     mv.DebugStart("shield_wall");
