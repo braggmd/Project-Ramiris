@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] The dungeon mouth: a door of old ice in a cliff past the bridge.
+  "id": "hf_door",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "A door of old ice in the cliff, clear enough to see through.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "On the other side, someone is standing very still.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Wall plaque",
+      "line": "KEEP WHAT YOU CARRY."
+    }
+  ],
+  "need": [
+    "labyrinth.hoarfrost.known"
+  ]
+}

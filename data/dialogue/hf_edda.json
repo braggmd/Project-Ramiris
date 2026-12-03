@@ -1,0 +1,77 @@
+{
+  // [DRAFT - Claude] Edda Lorn waits outside if the lantern was delivered. Her first words in years.
+  "id": "hf_edda",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Edda Lorn",
+      "line": "You carried it. All the way down.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Edda Lorn",
+      "line": "I made the same promise once. I put it down at the fork.",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Edda Lorn",
+      "line": "I've been standing in that door ever since, wondering what would have happened.",
+      "options": [
+        {
+          "text": "I put it down too, for a while.",
+          "goto": "hooked",
+          "need": [
+            "hoar_lantern_hooked"
+          ]
+        },
+        {
+          "text": "It wasn't heavy.",
+          "goto": "light",
+          "need": [
+            "!hoar_lantern_hooked"
+          ]
+        },
+        {
+          "text": "Go home, Edda.",
+          "goto": "home"
+        }
+      ]
+    },
+    {
+      "id": "hooked",
+      "who": "Edda Lorn",
+      "line": "And you went back for it. That's the part I never did.",
+      "next": "end"
+    },
+    {
+      "id": "light",
+      "who": "Edda Lorn",
+      "line": "It is to some people. Not to me. Not then.",
+      "next": "end"
+    },
+    {
+      "id": "home",
+      "who": "Edda Lorn",
+      "line": "Home. Yes. I wonder if anyone kept it.",
+      "next": "end"
+    },
+    {
+      "id": "end",
+      "who": "Edda Lorn",
+      "line": "If you ever pass the cutting pond, ask for me.",
+      "next": "end_s2"
+    },
+    {
+      "id": "end_s2",
+      "who": "Edda Lorn",
+      "line": "I'll be the one who can't stop looking at the sky."
+    }
+  ],
+  "need": [
+    "hoar_lantern_delivered"
+  ]
+}

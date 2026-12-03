@@ -1,0 +1,96 @@
+{
+  // [DRAFT - Claude] The Fork. Left is short but too narrow for the lantern; right is long. lab_hoar_echo plays on entry.
+  "id": "hf_r4",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "The path splits. Left, a crack in the ice barely wide enough to turn sideways in.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Narration",
+      "line": "Right, a long road winding down.",
+      "options": [
+        {
+          "text": "Take the short way.",
+          "goto": "left",
+          "set": [
+            "hoar_fork=left"
+          ]
+        },
+        {
+          "text": "Take the long way.",
+          "goto": "right",
+          "set": [
+            "hoar_fork=right"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "left",
+      "who": "Narration",
+      "line": "There is a hook in the ice by the crack, worn smooth.",
+      "next": "left_s2"
+    },
+    {
+      "id": "left_s2",
+      "who": "Narration",
+      "line": "Somebody hung a lantern here once. Somebody always does.",
+      "options": [
+        {
+          "text": "Hang the lantern and go through.",
+          "goto": "hung",
+          "need": [
+            "hoar_lantern_carried"
+          ],
+          "set": [
+            "hoar_lantern_hooked"
+          ]
+        },
+        {
+          "text": "Go back the long way.",
+          "goto": "right",
+          "need": [
+            "hoar_lantern_carried"
+          ],
+          "set": [
+            "hoar_fork=right"
+          ]
+        },
+        {
+          "text": "Go through.",
+          "goto": "free",
+          "need": [
+            "!hoar_lantern_carried"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hung",
+      "who": "Narration",
+      "line": "The lantern swings on the hook.",
+      "next": "hung_s2"
+    },
+    {
+      "id": "hung_s2",
+      "who": "Narration",
+      "line": "Its light follows you for a while into the crack, and then it doesn't."
+    },
+    {
+      "id": "free",
+      "who": "Narration",
+      "line": "You turn sideways and slide through. The ice is very close to your face."
+    },
+    {
+      "id": "right",
+      "who": "Narration",
+      "line": "The long road. The lantern's light reaches the next bend, and the next."
+    }
+  ]
+}

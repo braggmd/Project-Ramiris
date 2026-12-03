@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Fire and Ice: an optional rusted grille to the adept's ledge. Frost makes metal brittle; any hit shatters it.
+  "id": "hf_r3_gate",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "An iron grille, rusted shut.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Frost blooms across it, and it goes grey and thin, like old bread."
+    }
+  ]
+}

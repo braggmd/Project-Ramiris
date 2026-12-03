@@ -960,6 +960,11 @@ public partial class Campaign : Node3D
             return new[] { e };
         });
         if (Alive(g) && Labyrinths.All[i].Id == "volt") { await Scene(g, "sv_load", "Narration"); }
+        if (Alive(g) && Labyrinths.All[i].Id == "hoarfrost")
+        {
+            await Scene(g, "hf_exit", "Narration");
+            if (StoryFlags.Has("hoar_lantern_delivered")) await Scene(g, "hf_edda", "Edda Lorn");
+        }
         if (!Alive(g)) return;
         KeepersFought++;
         StoryFlags.Set("keeper." + data.Id);

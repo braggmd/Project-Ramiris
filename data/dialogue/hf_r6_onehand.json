@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] The Long Fall with the lantern: each ledge one-handed.
+  "id": "hf_r6_onehand",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "One hand for the light, one for the ice.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The lantern swings out over the dark every time you reach."
+    }
+  ],
+  "need": [
+    "hoar_lantern_carried"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] First Bridge. One bridge cast crosses a 3.5 m chasm.
+  "id": "hf_r1",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The floor stops. Far below, snow.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "On the far lip, frost has grown in the shape of a footprint.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Wall plaque",
+      "line": "TWO WALKED HERE. THE ICE HELD FOR BOTH."
+    }
+  ]
+}

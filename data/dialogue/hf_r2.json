@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The Melt. Too long for one bridge: chain the casts while walking.
+  "id": "hf_r2",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "A long gap over warm water,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "with ice pillars standing in it like stepping stones that never quite meet.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Wall plaque",
+      "line": "ONE STEP. THEN THE NEXT. THEN REST."
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Fire and Ice: the adept's Aqua ward cracks under Hoarfrost.
+  "id": "hf_r3_ward",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Your frost hits the adept's ward and the water in it freezes solid,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "then cracks like a pond in a hard winter.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Cult adept",
+      "line": "No. Ours is older."
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] The Fork: the player went back for the hooked lantern.
+  "id": "hf_r4_back",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The lantern is where you left it. Still lit. It doesn't seem surprised."
+    }
+  ],
+  "need": [
+    "hoar_lantern_hooked"
+  ]
+}

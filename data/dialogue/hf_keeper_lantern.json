@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] The mirror hall: the lantern shows the Bride's next copied move a beat early.
+  "id": "hf_keeper_lantern",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "In the lantern's light, her shadow moves before she does."
+    }
+  ],
+  "need": [
+    "hoar_lantern_carried"
+  ]
+}

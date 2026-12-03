@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The mirror hall: the player sets the lantern down mid-fight.
+  "id": "hf_keeper_setdown",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "You set the lantern on the ice. She looks at it.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "For a moment, she doesn't copy you at all."
+    }
+  ]
+}

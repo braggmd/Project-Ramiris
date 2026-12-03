@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Hall of Statues. Twelve statues move only when unseen. Frost holds one for 8 s.
+  "id": "hf_r5",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "A long hall of ice statues, all facing the middle.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Their hands are out, as if they were about to pass something along.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Wall plaque",
+      "line": "WATCH ONE. TRUST THE OTHER TO WATCH THE REST."
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The frozen doorway, before a1_frost_guide. Edda Lorn frozen mid-step, a lantern in her hand.
+  "id": "hf_doorway",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "A woman in a guide's coat, frozen in the middle of a step,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "a lantern held out in front of her. It is still lit.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Frost runs from her fingers into yours. Your hands go cold, and then they go clever."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] First Bridge: the player falls into the snow below.
+  "id": "hf_r1_fall",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Soft snow. A ramp of old ice leads back up. The ice doesn't mind waiting."
+    }
+  ]
+}

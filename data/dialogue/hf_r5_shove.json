@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Hall of Statues: the first time a statue reaches the player.
+  "id": "hf_r5_shove",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "A cold hand on your chest, and you are six steps back.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Behind you, something grinds into place."
+    }
+  ]
+}

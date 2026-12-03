@@ -182,6 +182,7 @@ public partial class HoarfrostKit : Node3D
     /// <summary>One slice of puzzle time (tests call it).</summary>
     public void Step(float d)
     {
+        StoryTick();
         // ice bridges
         foreach (var lip in Lips.ToList())
         {

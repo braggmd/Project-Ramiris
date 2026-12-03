@@ -1,0 +1,43 @@
+using Godot;
+using Remiris.Core;
+using Remiris.Story;
+
+namespace Remiris.Levels;
+
+/// <summary>The Ice Dungeon's room scripts (story thread, vault dbf88d2: scripts/hoarfrost, PLAY_WHEN.md) on the kit's and
+/// level's events, once each (LevelBeats). The hermit, the door, the Rime Bride's beats, the exit, Edda and the cutters
+/// are the campaign's. Beats for pieces the level does not report yet (the r3 adept's ward, a frost cast on the r3
+/// grille, a bridge melting in the trench) wait for those hooks. [DRAFT - Claude]</summary>
+public partial class HoarfrostKit
+{
+    public LevelBeats Beats { get; private set; }
+    int _respawnsSeen;
+    bool _wasHung;
+
+    void StoryTick()
+    {
+        if (Level == null) return;
+        if (Beats == null) { Beats = new LevelBeats { Name = "HoarBeats", Player = () => P }; AddChild(Beats); _respawnsSeen = Level.Respawns; }
+        if (Level.Entered.Contains("hoar_guide")) Beats.Play("hf_doorway");
+        for (int i = 1; i <= 6; i++)
+        {
+            string room = $"hoar_r{i}";
+            if (!Level.Entered.Contains(room)) continue;
+            if (i == 6 && Carrying) Beats.Play("hf_r6_onehand");
+            Beats.Play($"hf_r{i}");
+        }
+        // a fall: the level put the player back at the room's stone
+        if (Level.Respawns > _respawnsSeen)
+        {
+            _respawnsSeen = Level.Respawns;
+            if (Level.Entered.Contains("hoar_r2")) Beats.Play("hf_r2_fall");
+            else if (Level.Entered.Contains("hoar_r1")) Beats.Play("hf_r1_fall");
+        }
+        // the lantern on the hook (story flag hoar_lantern_hooked mirrors the kit's hoar_lantern_hung)
+        bool hung = StoryFlags.Has("hoar_lantern_hung");
+        if (hung) StoryFlags.Set("hoar_lantern_hooked"); else StoryFlags.Clear("hoar_lantern_hooked");
+        if (_wasHung && !hung && Carrying) Beats.Play("hf_r4_back");
+        _wasHung = hung;
+        if (Shoves > 0) Beats.Play("hf_r5_shove");
+    }
+}

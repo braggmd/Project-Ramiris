@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Fire and Ice: the trench needs both powers with one hand free.
+  "id": "hf_r3_both",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Freeze the trench and it holds for a breath. Long enough, if you're quick.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Fire behind you, frost in front."
+    }
+  ]
+}

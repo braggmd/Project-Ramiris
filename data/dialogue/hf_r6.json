@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The Long Fall. A 40 m shaft; frost on the veins makes ledges that last 10 s.
+  "id": "hf_r6",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The floor ends in a shaft that goes down further than the light.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Frost veins run down the wall like a ladder somebody forgot to finish.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Wall plaque",
+      "line": "HE CAME DOWN ALONE. HE WENT UP ALONE."
+    }
+  ]
+}

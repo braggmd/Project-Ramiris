@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Fire and Ice. A warm trench, two thralls and a Cult adept with an Aqua ward on a ledge.
+  "id": "hf_r3",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "A trench of hot ash steams across the room.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "On a ledge beyond it, a grey-robed adept is praying over a basin.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Cult adept",
+      "line": "Another pilgrim. The cold will have you before I do."
+    }
+  ]
+}

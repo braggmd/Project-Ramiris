@@ -95,4 +95,23 @@ public partial class CoreLoopTest
             "volt: Stormheart's pools are water and its wire is metal; room scripts play once on the kit's events; the Linesman's live posts feed his ward, he mends a cut line and a hit stops the mend, wet ground carries his whip and frozen water stops it, all six dark drops the ward and opens the finisher",
             $"water={water} metal={metal} beats={beats} ({string.Join(",", vk?.Beats.Played ?? new())}) once={once} feeds={feeds} mends={mends} stopped={stopped} wet={wet} frozen={frozen} dark={dark} (fin {fin}, stunned {va.Stunned}, inOrder {va.InOrder}) keeperBeats={keeperBeats} ({string.Join(",", lf.Beats.Played)}) ward={ward != null} {wetWhy}", "volt");
     }
+
+    async Task HoarBeatsTests()
+    {
+        StoryFlags.ClearPrefix("scene.hf_");
+        LevelBeats.Enabled = false;
+        var lvl = Blockout.Build(this, "hoarfrost", P.GlobalPosition + new Vector3(0f, 80f, 6800f), null, spawnFoes: false);
+        await Frames(3);
+        var hk = lvl.Kit as HoarfrostKit;
+        hk?.Step(0.02f);
+        lvl.Entered.Add("hoar_r1"); hk?.Step(0.02f);
+        lvl.Respawn(); hk?.Step(0.02f);
+        lvl.Entered.Add("hoar_r2"); hk?.Step(0.02f); hk?.Step(0.02f);
+        var played = hk?.Beats?.Played ?? new System.Collections.Generic.List<string>();
+        bool ok = played.Contains("hf_r1") && played.Contains("hf_r1_fall") && played.Contains("hf_r2") && played.Count(x => x == "hf_r1") == 1;
+        lvl.QueueFree(); LevelBeats.Enabled = true;
+        await Frames(2);
+        Check(ok, "hoarfrost: the Ice Dungeon's room scripts play once on entering each room, and the first fall in a room plays its line",
+            $"played={string.Join(",", played)}", "volt");
+    }
 }
