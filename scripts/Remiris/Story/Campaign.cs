@@ -83,6 +83,7 @@ public partial class Campaign : Node3D
         if (Level != null && IsInstanceValid(Level)) Level.QueueFree();
         Remiris.UI.RemirisHud.HideStamina = false;
         Remiris.UI.RemirisHud.HideVitals = false;
+        RestoreShadowNeedle();
         if (QuestRoute.Length > 0) Remiris.Systems.WorldTime.Enabled = false;
         if (_kid != null && IsInstanceValid(_kid)) { _kid.DeathOverride = null; _kid.CutsceneLock = false; }
     }
@@ -194,6 +195,27 @@ public partial class Campaign : Node3D
         }
     }
 
+    readonly List<Remiris.Items.ItemInstance> _questNeedles = new();
+    /// <summary>The Shadow Needle is a dev test kit, not a quest seed. A quest run takes it out and puts it back on close.</summary>
+    void StripShadowNeedle()
+    {
+        var inv = _kid?.Inventory;
+        if (inv == null) return;
+        const string id = Remiris.Items.ItemDatabase.ShadowNeedle;
+        foreach (var slot in new[] { Remiris.Inventory.EquipSlot.LeftHand, Remiris.Inventory.EquipSlot.RightHand })
+            if (inv.Equipped(slot)?.Def.Id == id) inv.Unequip(slot);
+        foreach (var pl in inv.Items.Where(x => x.Item.Def.Id == id).ToList())
+            if (inv.Remove(pl.Item)) _questNeedles.Add(pl.Item);
+    }
+    void RestoreShadowNeedle()
+    {
+        var inv = _kid?.Inventory;
+        if (inv == null) { _questNeedles.Clear(); return; }
+        foreach (var it in _questNeedles)
+            if (inv.CountOf(Remiris.Items.ItemDatabase.ShadowNeedle) == 0) inv.TryAdd(it);
+        _questNeedles.Clear();
+    }
+
     async Task QuestRun(int g)
     {
         SetChild(true); AgeStage.Set(Age.Child);
@@ -216,6 +238,7 @@ public partial class Campaign : Node3D
         else if (QuestDemoPace > 0f) { AutoDemo(g); _kid.HelpVisible = false; }
         Remiris.UI.RemirisHud.HideStamina = true;
         Remiris.UI.RemirisHud.HideVitals = true;
+        StripShadowNeedle();
         Remiris.Systems.WorldTime.Enabled = true;   // systems KI-4: dawn, weather and day-part hooks run in the quest campaign
         if (WorldState.GetInt("quest_campaign.started") == 0)
         {   // the Equinox Festival is a morning (story: sc_p_02); a fresh route starts the clock there

@@ -11,6 +11,10 @@ public static class FestivalDressing
 {
     /// <summary>OPTION. False paints every shop board the frontage wood tone. True restores the seven coloured cloth awnings.</summary>
     public const bool ClothAwnings = false;
+    /// <summary>OPTION. False paints shop signs brass. True restores the gold City Guard colour.</summary>
+    public static bool GoldShopSigns = false;
+    public const string SignBrass = "#A89060";
+    public const string SignGold = "#E8C98A";
     public static readonly List<string> Signs = new();
     static Vector3 P(float r, float deg) { float a = Mathf.DegToRad(deg); return new Vector3(r * Mathf.Cos(a), 0, -r * Mathf.Sin(a)); }
     static float YawToCenter(Vector3 at) => Mathf.Atan2(at.X, at.Z);   // local -Z faces the plaza centre
@@ -27,7 +31,7 @@ public static class FestivalDressing
     }
     static Label3D Sign(Node3D parent, string text, Vector3 local, int size = 64)
     {
-        var l = new Label3D { Text = text, FontSize = size, PixelSize = 0.006f, Position = local, Modulate = new Color("#E8C98A"), OutlineSize = 8, OutlineModulate = new Color(0.08f, 0.06f, 0.04f) };
+        var l = new Label3D { Text = text, FontSize = size, PixelSize = 0.006f, Position = local, Modulate = new Color(GoldShopSigns ? SignGold : SignBrass), OutlineSize = 8, OutlineModulate = new Color(0.08f, 0.06f, 0.04f) };
         var f = GD.Load<FontFile>("res://fonts/Cinzel.ttf"); if (f != null) l.Font = f;
         parent.AddChild(l); Signs.Add(text); return l;
     }

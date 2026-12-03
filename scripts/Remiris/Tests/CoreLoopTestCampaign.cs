@@ -203,7 +203,7 @@ public partial class CoreLoopTest
         Campaign.QuestRoute = "slice_v1";
         StoryFeeds.Reset();
         var c4 = Campaign.Begin(root, P, "1.1");
-        bool childAtStart = false, ownWords = false; string ownWhy = "";
+        bool childAtStart = false, ownWords = false, needleGone = false; string ownWhy = "";
         for (int i = 0; i < 9000 && !c4.QuestRunDone; i++)
         {
             if (i == 5)
@@ -214,6 +214,7 @@ public partial class CoreLoopTest
                     && c4.Objective != QuestLog.All[nowQuest].Steps[0].Goal && Remiris.UI.RemirisHud.HideStamina && Remiris.UI.RemirisHud.HideVitals
                     && c4.Ui.ObjectiveLineVisible && c4.Ui.PromptLineVisible && !P.HandShowsPower(Remiris.Field.Hand.Right);
                 ownWhy = $"quest={nowQuest} objective=\"{c4.Objective}\" goal=\"{QuestText.Goal(nowQuest)}\" hide={Remiris.UI.RemirisHud.HideStamina} vitals={Remiris.UI.RemirisHud.HideVitals} power={P.HandShowsPower(Remiris.Field.Hand.Right)}";
+                needleGone = P.Inventory.CountOf(Remiris.Items.ItemDatabase.ShadowNeedle) == 0;
             }
             if (c4.Ui != null && c4.Ui.CardOpen) c4.Ui.Choice = 0;
             else if (i % 20 == 19) c4.DebugComplete();
@@ -231,6 +232,8 @@ public partial class CoreLoopTest
         bool grown = AgeStage.Current == Age.Adult && !P.ChildMode;
         bool honest = c4.QuestForced.Count <= 6 && c4.QuestForced.All(f => !f.Contains("has no file"));
         for (int i = 0; i < 60 && c4.Ui != null && c4.Ui.CardOpen; i++) { c4.Ui.Choice = 0; await Frames(2); }
+        Check(needleGone, "a quest run takes the Shadow Needle test kit out of the bag",
+            $"gone={needleGone}", "campaign");
         Check(c4.QuestRunDone && childAtStart && ownWords && inOrder && talked && pyreWon && grown && honest,
             "campaign (option) run from quest files: the goal line is the player's own journal goal with no stamina row and no power named before one is held; the slice route plays its quests in order from origin night to Pyre cleared; each step's talks play as scenes, Act 1 is walked in the slice rooms where its speakers stand and left by the oven door, the player chooses where a step gives a choice, the child grows to teen and adult from the story's own flags, the Pyre quest runs its rooms and Keeper, and anything set by force is listed",
             $"done={c4.QuestRunDone} child={childAtStart} ownWords={ownWords} ({ownWhy}) order={inOrder} ({c4.QuestOrder.Count} quests, last {c4.QuestOrder.LastOrDefault()}) talks={c4.QuestTalksPlayed} (walked {c4.QuestTalksWalked}) choices={c4.QuestChoicesOffered} pyre={pyreWon} grown={grown} forced=[{string.Join("; ", c4.QuestForced)}]", "campaign");

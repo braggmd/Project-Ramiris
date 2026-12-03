@@ -50,6 +50,7 @@ public partial class CoreLoopTest
         if (TagOn("levels")) await LevelTests();   // v9.0 M5 block-outs
         if (TagOn("levels")) await RoomReturnTests();
         if (TagOn("levels")) await EchoFollowTests();
+        if (TagOn("levels")) await PyreRoomParryTests();
         if (TagOn("powers")) await V6Powers();
         if (TagOn("powers")) await V62Tests();
         if (TagOn("powers")) await V62bTests();

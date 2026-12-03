@@ -122,6 +122,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     }
     public void NoteCaught() => TimesCaught++;
 
+    static bool _childTutorialShown;
     public void SetChildMode(bool on)
     {
         if (ChildMode == on) return;
@@ -141,7 +142,11 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             ApplyKidParkour();
         }
         if (Inventory?.TwoHandedEquipped == true) Inventory.TwoHand(Inventory.TwoHandFrom.Value);
-        Post(on ? "Child mode ON - no powers. Crouch (C / double tap RB) to move quietly. Crouch inside a green ring to hide." : "Child mode OFF");
+        if (on)
+        {
+            if (!_childTutorialShown) { _childTutorialShown = true; Post("Child mode ON - no powers. Crouch (C / double tap RB) to move quietly. Crouch inside a green ring to hide."); }
+        }
+        else Post("Child mode OFF");
     }
     void ChildRefuse() { ChildRefusals++; Refuse("You're a child - no powers. Hide, or throw a rock."); }
 

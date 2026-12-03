@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
+using Remiris.AI;
 using Remiris.Core;
 using Remiris.Levels;
 using Remiris.Shared;
@@ -36,6 +37,30 @@ public partial class CoreLoopTest
         }
         py.QueueFree();
         Check(all, "a death in pyre_r1 through pyre_r6 lands within 2 m of that room's entry", why, "levels");
+    }
+
+    async Task PyreRoomParryTests()
+    {
+        bool was = Remiris.UI.RemirisHud.HideVitals;
+        Remiris.UI.RemirisHud.HideVitals = true;
+        var py = Blockout.Build(this, "pyre", new Vector3(0f, 60f, 5000f), P, spawnFoes: false);
+        await Frames(3);
+        P.TeleportTo(py.Entry("pyre_r3"), 0f);
+        await Frames(8);
+        var foe = EnemyAI.Spawn(py, "thrall", py.Entry("pyre_r3") + new Vector3(1.6f, 0f, 1.2f), 0f);
+        foe.Target = P;
+        foe.Enter(AiState.Chase);
+        P.CombatOverride = () => true;
+        await Frames(3);
+        string room = py.CurrentRoom;
+        string wanted = string.Join(",", P.Hud.WantedPrompts().Select(p => p.label));
+        bool parry = room == "pyre_r3" && P.InCombat && wanted.Contains("Parry") && P.Hud.ActivePrompts.Any(p => p.StartsWith("block"));
+        if (IsInstanceValid(foe)) foe.QueueFree();
+        P.CombatOverride = null;
+        py.QueueFree();
+        Remiris.UI.RemirisHud.HideVitals = was;
+        Check(parry, "the parry prompt shows in Pyre room 3 while the vitals stack is hidden",
+            $"room={room} combat={P.InCombat} prompts=[{wanted}]", "levels");
     }
 
     async Task EchoFollowTests()

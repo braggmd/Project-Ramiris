@@ -30,9 +30,11 @@ public partial class CoreLoopTest
             .Count(m => m.Mesh is BoxMesh box && box.Size.X > 6.3f && box.Size.Y < 0.1f
                 && m.MaterialOverride is StandardMaterial3D mat && mat.AlbedoColor.IsEqualApprox(new Color("#4A4038")));
         dressRoot.QueueFree();
-        Check(!FestivalDressing.ClothAwnings && FestivalTuning.Shopfronts.Length == 7 && boards == 7,
-            "festival dressing (option) puts one wood-toned board on each of the seven shopfronts",
-            $"cloth={FestivalDressing.ClothAwnings} shops={FestivalTuning.Shopfronts.Length} boards={boards}", "levels");
+        var sign = dressing.FindChildren("*", "Label3D", true, false).OfType<Label3D>().FirstOrDefault();
+        bool brass = sign != null && !FestivalDressing.GoldShopSigns && sign.Modulate.IsEqualApprox(new Color(FestivalDressing.SignBrass));
+        Check(!FestivalDressing.ClothAwnings && FestivalTuning.Shopfronts.Length == 7 && boards == 7 && brass,
+            "festival dressing (option) puts one wood-toned board on each of the seven shopfronts and paints the signs brass",
+            $"cloth={FestivalDressing.ClothAwnings} shops={FestivalTuning.Shopfronts.Length} boards={boards} sign={sign?.Modulate}", "levels");
         // ---- 1. data
         var hoarData = BlockoutData.Load("hoarfrost");
         var pyreData = BlockoutData.Load("pyre");
@@ -429,7 +431,10 @@ public partial class CoreLoopTest
         var lv = Blockout.Build(this, "festival", origin, null, spawnFoes: true);
         await Frames(4);
         var c = lv.Course;
-        bool built = c != null && c.Beats.Count == 14 && lv.Data.Errors.Count == 0 && lv.Start.DistanceTo(c.StartFor("family")) < 0.01f;
+        var night = c.GetNodeOrNull<WorldEnvironment>("WorldEnvironment")?.Environment;
+        bool built = c != null && c.Beats.Count == 14 && lv.Data.Errors.Count == 0 && lv.Start.DistanceTo(c.StartFor("family")) < 0.01f
+            && night != null && night.FogEnabled && night.TonemapMode == Godot.Environment.ToneMapper.Filmic && !night.GlowEnabled
+            && c.GetNodeOrNull<DirectionalLight3D>("DuskSun") != null;
         float? flat = FloorY(c.W(60f, 9f, 2f)), roof = FloorY(c.W(-5f, -22f, 3f)), street = FloorY(c.W(70f, 0f, 3f)), alley = FloorY(c.W(95f, -20f, 3f));
         bool floors = flat is { } fl && Mathf.Abs(fl - origin.Y) < 0.3f && roof is { } ro && Mathf.Abs(ro - (origin.Y + 1.1f)) < 0.2f
                       && street is { } st && Mathf.Abs(st - origin.Y) < 0.3f && alley is { } al && Mathf.Abs(al - origin.Y) < 0.3f;
@@ -460,7 +465,7 @@ public partial class CoreLoopTest
         // the Citadel stair top ends the run
         c.Step(c.W(228f, -75f, 2.2f), 0.05f, false);
         bool notYet = !c.Done;   // the stair top leads into the Lockdown gate room; the run ends when its talk ends
-        c.Step(c.W(236f, -75f, 2.2f), 0.05f, false);
+        c.Step(c.W(236f, -75f, 0.2f), 0.05f, false);
         if (c.Talk.Running) c.Talk.Through();
         bool won = notYet && c.Done && StoryFlags.Has("fest.escape.done");
         int foes = c.Foes.Count, lampsOut = c.LampsOut;
@@ -480,7 +485,11 @@ public partial class CoreLoopTest
         await Frames(2);
         StoryFlags.ClearPrefix("fest."); WorldState.Set("heart.major.01", "");
         bool stairClear = !c.Pieces.ContainsKey("corpse_blade") && c.Foes.All(f => f == null || f.Tag != "festival:stair_pack");
-        bool stairCut = noSteps && stairCue == "cs_p_citadel_stair" && order.Contains("citadel_stair") && won;
+        var stairBeat = c.Beats.First(b => b.Data.Id == "citadel_stair");
+        var foot = FestivalCourse.Spots["citadel_stair"];
+        bool stairWords = stairBeat.Data.Teaches == "The climb is a cutscene" && stairBeat.Data.Status == "Cutscene only (no fight, no pickup)"
+            && foot.at == new Vector2(225f, -75f) && Mathf.IsEqualApprox(foot.radius, 4f);
+        bool stairCut = noSteps && stairCue == "cs_p_citadel_stair" && order.Contains("citadel_stair") && won && stairWords;
         Check(stairCut, "citadel stair is a cutscene: no collision steps, the beat plays cs_p_citadel_stair, and the run still finishes",
             $"steps={noSteps} cue={stairCue} won={won}", "levels");
         Check(built && floors && prompt && rang && all && dark && past && hides && won && lift && foes == 8 && stairClear,

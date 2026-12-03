@@ -72,6 +72,7 @@ public partial class EchoWalker : Node3D
             var body = new MeshInstance3D { Mesh = new CapsuleMesh { Radius = 0.28f, Height = 1.8f }, MaterialOverride = Glow };
             f.AddChild(body);
             body.Position = Vector3.Up * 0.9f;
+            f.AddChild(new OmniLight3D { Name = "EchoLight", LightColor = new Color("#C5D8FF"), LightEnergy = 1.2f, OmniRange = 7f, Position = Vector3.Up * 1.4f });
             AddChild(f);
             Figures.Add(f);
         }

@@ -134,3 +134,29 @@ DONE. `WalkableCitadelStair` defaults to false. The six collision steps are not 
 Replaced `docs/reviews/shots/festival-stair.png`. It is the cutscene `cs_p_citadel_stair`, first shot, line "A Pack Hunter comes over the rail." There is no stair mesh in that frame: the collision steps are gone. md5 `cb017db443e7aa8868621144db90b585`.
 
 Added `docs/reviews/shots/festival-shop-boards.png`, the Weapon Shop frontage. The board is the same dark wood tone as the wall (`#4A4038`), not a coloured cloth. The seven boards stand around the plaza ring, so one frame shows one shop. md5 `cc2c08065b6b19c1a45d7cc94f4d4ec4`. Rendered with xvfb and OpenGL.
+
+### Night on the Festival course
+
+Verified first. `LightSystem.Build` sets night ambient only when the plaza root already has a node named `WorldEnvironment` (`LightSystem.cs:33-40`). That call is `PrologueDirectorV56.BuildWorldV56` (`PrologueDirectorV56.cs:82`). `FestivalCourse` does not call it. The quest-run course had no environment, so the backdrop stayed Godot's clear colour.
+
+The course now builds its own night: sky `#141C33` / `#3A4A66` / `#2A2A30` / `#17171C`, ambient `#2E4468` at 0.8, moon `#9BB4D0` at 0.35 with shadows, fog `#1C2A40` at 0.004, Filmic, glow off. Energies and the lamp range go through `LiveTuning.Get`. The numbers are `// PROTOTYPE` `[GUESS]` on `FestivalTuningLevels`, except the plaza values already in the repo. Street lamps are `#FFB866` at energy 2 and range 9 m, with a `#F1D0A0` emissive head. Pyre rooms use `#FFB070` at 1.3, slate walls `#4A4E63`, and iron doors `#3A3C46` with a `#FF7A2E` mouth and `#E0442A` rim. Cold rooms stay `#BFD8FF`. Brightness was left at the default (`GameOptions.Brightness` 0.5, factor 1).
+
+Shop signs default to brass `#A89060`. `GoldShopSigns` brings `#E8C98A` back.
+
+`bash scripts/dev/test.sh --tag levels`: `pass=39 fail=0`.
+
+### Stair beat text and the gate
+
+The beat text now says the climb is a cutscene, with no fight and no pickup. The foot trigger stays at (225, -75) radius 4. With the steps off, a flat approach runs to the gate and the height check accepts street level, so a walker is not stuck on the stair top. The headless skip still teleports to the gate point.
+
+### Shadow Needle
+
+A quest run takes the Shadow Needle out of the bag and puts it back when the campaign closes. It is the dev test kit, not a story seed. `bash scripts/dev/test.sh --tag campaign`: `pass=27 fail=0`.
+
+### Parry in room 3
+
+The prompt shows in `pyre_r3` while `HideVitals` is on. Included in the levels run above.
+
+### Child line, room caption, Echo light
+
+The child-mode sentence posts once. Room-name captions such as "The Sealed Store" show only with `--level-labels`. The Echo carries a cool `#C5D8FF` light. The pale box beside it is `r6_store` (`fuel_store_sealed`), the sealed-store stand-in, not a door.

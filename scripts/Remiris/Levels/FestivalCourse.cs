@@ -6,6 +6,7 @@ using Remiris.AI;
 using Remiris.Core;
 using Remiris.Player;
 using Remiris.Story;
+using Remiris.Tuning;
 
 namespace Remiris.Levels;
 
@@ -172,7 +173,11 @@ public partial class FestivalCourse : Node3D
     OmniLight3D Lamp(Node parent, string name, float x, float z, string hex = "#FFB866")
     {
         Span(parent, name + "Post", x - 0.08f, x + 0.08f, z - 0.08f, z + 0.08f, 0f, 3.2f, Wall, false);
-        var l = new OmniLight3D { Name = name, LightColor = new Color(hex), LightEnergy = 1.4f, OmniRange = FestivalTuningLevels.LampRange };
+        var headMat = new StandardMaterial3D { AlbedoColor = new Color(FestivalTuningLevels.LampHead), EmissionEnabled = true, Emission = new Color(FestivalTuningLevels.LampHead), EmissionEnergyMultiplier = 4f };
+        var head = new MeshInstance3D { Name = name + "Head", Mesh = new SphereMesh { Radius = 0.18f, Height = 0.36f }, MaterialOverride = headMat };
+        parent.AddChild(head);
+        head.Position = F(x, z, 3.25f);
+        var l = new OmniLight3D { Name = name, LightColor = new Color(FestivalTuningLevels.LampColor), LightEnergy = LiveTuning.Get("festival.lamp_energy", FestivalTuningLevels.LampEnergy), OmniRange = LiveTuning.Get("festival.lamp_range", FestivalTuningLevels.LampLightRange) };
         parent.AddChild(l);
         l.Position = F(x, z, 3.3f);
         return l;
@@ -429,12 +434,14 @@ public partial class FestivalCourse : Node3D
         // OPTION. The climb is the cutscene. WalkableCitadelStair brings the old collision steps back.
         if (WalkableCitadelStair)
             for (int i = 0; i < 6; i++) Span(geo, $"SpineStair{i}", 222f + i * 0.8f, 230f, -79f, -71f, -0.5f, 0.35f * (i + 1), Stone);
+        else Span(geo, "CitadelApproach", 222f, 244f, -79f, -71f, -0.5f, 0f, Stone);
         Piece("cs_p_citadel_stair", "cutscene", F(229f, -75f, 2.1f), "citadel_stair");
     }
 
     // ------------------------------------------------------------------ play
     public override void _Ready()
     {
+        if (GetNodeOrNull<WorldEnvironment>("WorldEnvironment") == null) FestivalTuningLevels.AttachNight(this);
         if (SpawnFoes) CallDeferred(MethodName.SpawnAll);
         if (IsInstanceValid(P)) P.SetChildMode(true);
         WorldNoise.Emitted += OnNoise;
@@ -622,8 +629,54 @@ public static class FestivalTuningLevels
     public const float UseReach = 1.8f;          // PROTOTYPE [GUESS].
     public const float StillSpeed = 0.6f;        // PROTOTYPE [GUESS]. Faster than this in the crawl gap breaks stillness.
     public const float LampOutGap = 0.6f;        // PROTOTYPE [GUESS]. One south lamp goes out every 0.6 s.
-    public const float LampRange = 7f;           // PROTOTYPE [GUESS].
+    public const float LampRange = 7f;           // PROTOTYPE [GUESS]. Sight pool. The lamp mesh uses LampLightRange.
+    public const float LampLightRange = 9f;      // PROTOTYPE [GUESS]. Street lamp OmniLight range.
+    public const float LampEnergy = 2f;          // PROTOTYPE [GUESS].
+    public const string LampColor = "#FFB866";   // PROTOTYPE [GUESS].
+    public const string LampHead = "#F1D0A0";    // PROTOTYPE [GUESS].
+    public const string SkyTop = "#141C33";      // PROTOTYPE [GUESS].
+    public const string SkyHorizon = "#3A4A66";  // PROTOTYPE [GUESS].
+    public const string GroundHorizon = "#2A2A30"; // PROTOTYPE [GUESS].
+    public const string GroundBottom = "#17171C"; // PROTOTYPE [GUESS].
+    public const string AmbientColor = "#2E4468"; // PROTOTYPE [GUESS]. Plaza C is #243656.
+    public const float AmbientEnergy = 0.8f;     // PROTOTYPE [GUESS]. Plaza C is 0.55.
+    public const string MoonColor = "#9BB4D0";   // PROTOTYPE [GUESS].
+    public const float MoonEnergy = 0.35f;       // PROTOTYPE [GUESS]. Plaza C is 0.24.
+    public const string FogColor = "#1C2A40";    // PROTOTYPE [GUESS].
+    public const float FogDensity = 0.004f;      // PROTOTYPE [GUESS]. Plaza C is 0.0035.
+    public const float PyreRoomEnergy = 1.3f;    // PROTOTYPE [GUESS]. Was 0.9.
     public const float LitRadius = 3.5f;         // PROTOTYPE [GUESS]. A lamp's pool for sight (half its range).
     public const float BellHitReach = 0.9f;      // PROTOTYPE [GUESS]. A rock landing this close rings the bell.
     public const float BellNoiseRadius = 26f;    // PROTOTYPE [GUESS]. Reaches the alley mouth from the far wall.
+
+    /// <summary>Night sky, cool ambient, moon and fog for a block-out that has no plaza WorldEnvironment.</summary>
+    public static void AttachNight(Node3D host)
+    {
+        if (host.GetNodeOrNull<WorldEnvironment>("WorldEnvironment") != null) return;
+        var skyMat = new ProceduralSkyMaterial
+        {
+            SkyTopColor = new Color(SkyTop), SkyHorizonColor = new Color(SkyHorizon),
+            GroundHorizonColor = new Color(GroundHorizon), GroundBottomColor = new Color(GroundBottom),
+        };
+        var env = new Godot.Environment
+        {
+            BackgroundMode = Godot.Environment.BGMode.Sky,
+            Sky = new Sky { SkyMaterial = skyMat },
+            AmbientLightSource = Godot.Environment.AmbientSource.Color,
+            AmbientLightColor = new Color(AmbientColor),
+            AmbientLightEnergy = LiveTuning.Get("festival.ambient_energy", AmbientEnergy),
+            FogEnabled = true,
+            FogLightColor = new Color(FogColor),
+            FogDensity = LiveTuning.Get("festival.fog_density", FogDensity),
+            TonemapMode = Godot.Environment.ToneMapper.Filmic,
+            GlowEnabled = false,
+        };
+        host.AddChild(new WorldEnvironment { Name = "WorldEnvironment", Environment = env });
+        host.AddChild(new DirectionalLight3D
+        {
+            Name = "DuskSun", LightColor = new Color(MoonColor), ShadowEnabled = true,
+            LightEnergy = LiveTuning.Get("festival.moon_energy", MoonEnergy),
+            RotationDegrees = new Vector3(-42f, 150f, 0f),
+        });
+    }
 }

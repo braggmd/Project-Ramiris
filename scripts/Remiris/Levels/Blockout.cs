@@ -106,7 +106,7 @@ public partial class Blockout : Node3D
         (Color f, Color w, Color p) = Data.Labyrinth switch
         {
             "hoarfrost" => (new Color("#A9C4D6"), new Color("#6F889E"), new Color("#E2ECF2")),
-            "pyre" => (new Color("#5A4636"), new Color("#3B2E27"), new Color("#2A2220")),
+            "pyre" => (new Color("#5A4636"), new Color("#4A4E63"), new Color("#2A2220")),
             "volt" => (new Color("#6E6450"), new Color("#4A4A52"), new Color("#2A2A30")),
             "aqua" => (new Color("#8FB2A4"), new Color("#C9A994"), new Color("#2E5A60")),
             "thrum" => (new Color("#4E5A3A"), new Color("#3A3028"), new Color("#2A2A22")),
@@ -117,7 +117,7 @@ public partial class Blockout : Node3D
         _wall = new StandardMaterial3D { AlbedoColor = w, Roughness = 0.9f };
         _pit = new StandardMaterial3D { AlbedoColor = p, Roughness = 0.6f };
         _prop = new StandardMaterial3D { AlbedoColor = w.Lightened(0.25f) };
-        _door = new StandardMaterial3D { AlbedoColor = new Color("#6B4E33") };
+        _door = new StandardMaterial3D { AlbedoColor = new Color(Data.Labyrinth == "pyre" ? "#3A3C46" : "#6B4E33") };
         _mark = new StandardMaterial3D { AlbedoColor = new Color(1f, 0.85f, 0.4f, 0.45f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
     }
 
@@ -159,11 +159,14 @@ public partial class Blockout : Node3D
             if (next != null && !r.Open && !next.Open) MakeCorridor(r, next);
             MakeObjects(r);
             MakeEcho(r);
-            var label = new Label3D { Name = "RoomName_" + r.Id, Text = r.Name, FontSize = 48, PixelSize = 0.004f, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, Modulate = new Color(1, 1, 1, 0.6f) };
-            AddChild(label);
-            label.Position = r.Open ? Local(r, new Vector3(0, 4f, -r.Radius + 2f)) : Local(r, new Vector3(0, 3.2f, 1.5f));
+            if (ShowLabels)
+            {
+                var label = new Label3D { Name = "RoomName_" + r.Id, Text = r.Name, FontSize = 48, PixelSize = 0.004f, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, Modulate = new Color(1, 1, 1, 0.6f) };
+                AddChild(label);
+                label.Position = r.Open ? Local(r, new Vector3(0, 4f, -r.Radius + 2f)) : Local(r, new Vector3(0, 3.2f, 1.5f));
+            }
             if (!r.Open)
-                AddChild(new OmniLight3D { Name = "Light_" + r.Id, Position = Local(r, new Vector3(0, Mathf.Min(r.H, 8f) - 1f, r.Length * 0.5f)), OmniRange = Mathf.Min(Mathf.Max(r.W, r.Length) * 0.9f, 60f), LightEnergy = 0.9f, LightColor = Data.Labyrinth == "pyre" ? new Color("#FFB070") : new Color("#BFD8FF") });
+                AddChild(new OmniLight3D { Name = "Light_" + r.Id, Position = Local(r, new Vector3(0, Mathf.Min(r.H, 8f) - 1f, r.Length * 0.5f)), OmniRange = Mathf.Min(Mathf.Max(r.W, r.Length) * 0.9f, 60f), LightEnergy = Data.Labyrinth == "pyre" ? Remiris.Tuning.LiveTuning.Get("pyre.room_light_energy", FestivalTuningLevels.PyreRoomEnergy) : 0.9f, LightColor = Data.Labyrinth == "pyre" ? new Color("#FFB070") : new Color("#BFD8FF") });
         }
     }
 
@@ -194,6 +197,8 @@ public partial class Blockout : Node3D
 
     public override void _Ready()
     {
+        if (Course == null && GetTree().Root.FindChild("WorldEnvironment", true, false) == null)
+            FestivalTuningLevels.AttachNight(this);
         if (Kits.TryGetValue(Data.Labyrinth != "" ? Data.Labyrinth : Data.Name, out var kit)) Kit = kit(this);
         Arena = KeeperArena.Attach(this);
         if (SidesKit.For.TryGetValue(Data.Labyrinth, out var sides)) { Sides = sides(this); Sides.Beasts = TrialBeasts.Attach(Sides); }
@@ -612,6 +617,13 @@ public partial class Blockout : Node3D
         d.Body = new CsgBox3D { Name = "Leaf", Size = new Vector3(dw, dh, 0.4f), Material = o.Kind == "door_frozen" ? _pit : _door, UseCollision = true };
         n.AddChild(d.Body);
         d.Body.Position = new Vector3(0, dh * 0.5f, 0);
+        if (Data.Labyrinth == "pyre" && o.Kind != "door_frozen")
+        {
+            var rim = new StandardMaterial3D { AlbedoColor = new Color("#E0442A"), EmissionEnabled = true, Emission = new Color("#E0442A"), EmissionEnergyMultiplier = 0.8f };
+            var mouth = new StandardMaterial3D { AlbedoColor = new Color("#FF7A2E"), EmissionEnabled = true, Emission = new Color("#FF7A2E"), EmissionEnergyMultiplier = 1.6f };
+            n.AddChild(new MeshInstance3D { Name = "Rim", Mesh = new BoxMesh { Size = new Vector3(dw + 0.12f, dh + 0.12f, 0.06f) }, MaterialOverride = rim, Position = new Vector3(0, dh * 0.5f, -0.24f) });
+            n.AddChild(new MeshInstance3D { Name = "Mouth", Mesh = new BoxMesh { Size = new Vector3(dw * 0.32f, dh * 0.4f, 0.05f) }, MaterialOverride = mouth, Position = new Vector3(0, dh * 0.48f, -0.28f) });
+        }
     }
 
     /// <summary>True when every "a &amp;&amp; b" term is a story flag or a state; null when the condition is in words.</summary>
