@@ -86,6 +86,8 @@ public sealed class QuestData
     public sealed class Route
     {
         public string Id = "", EndingPlace = "", ExpectEnding = "";
+        /// <summary>OPTION. Absent means off. The slice route turns both on until Oriid's words are logged.</summary>
+        public bool Gating, Wards;
         public string[] Quests = Array.Empty<string>(), ExpectFlags = Array.Empty<string>();
         public readonly Dictionary<string, Dictionary<string, string>> Choices = new();
     }
@@ -100,6 +102,8 @@ public sealed class QuestData
             using var doc = JsonDocument.Parse(FileAccess.GetFileAsString(path), Opts);
             var r = doc.RootElement;
             rt.Id = Str(r, "id"); rt.Quests = Strings(r, "quests");
+            rt.Gating = r.TryGetProperty("gating", out var gg) && gg.ValueKind == JsonValueKind.True;
+            rt.Wards = r.TryGetProperty("wards", out var ww) && ww.ValueKind == JsonValueKind.True;
             if (r.TryGetProperty("ending_act", out var ea)) rt.EndingPlace = Str(ea, "place");
             if (r.TryGetProperty("expect", out var ex)) { rt.ExpectFlags = Strings(ex, "flags"); rt.ExpectEnding = Str(ex, "ending"); }
             if (r.TryGetProperty("choices", out var ch) && ch.ValueKind == JsonValueKind.Object)

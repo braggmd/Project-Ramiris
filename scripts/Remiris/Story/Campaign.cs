@@ -110,8 +110,18 @@ public partial class Campaign : Node3D
     async void RunFrom(string chapter)
     {
         WorldState.Hook(); MigratePriestFlags();
-        Labyrinths.Gating = true;   // in the campaign a power arrives with its labyrinth
-        if (WardsInCampaign) { EnemyWard.Enabled = true; EnemyWard.Holds = Labyrinths.Holds; EnemyWard.Favoured = () => Affinity.Leaning() is Polarity lean && Affinity.Points(lean) > 0 ? lean : null; }
+        // A quest route takes gating and wards from its file (absent = off). A chapter run keeps today's on.
+        // OPTION until Duke logs Oriid's words. The slice file opts in, so that run matches the build Oriid has been playing.
+        if (QuestRoute.Length == 0)
+        {
+            Labyrinths.Gating = true;
+            if (WardsInCampaign) { EnemyWard.Enabled = true; EnemyWard.Holds = Labyrinths.Holds; EnemyWard.Favoured = () => Affinity.Leaning() is Polarity lean && Affinity.Points(lean) > 0 ? lean : null; }
+        }
+        else
+        {
+            Labyrinths.Gating = false;
+            EnemyWard.Enabled = false;
+        }
         CatchUpLabyrinths(chapter);
         int g = ++_gen;
         await Frame();
@@ -186,6 +196,14 @@ public partial class Campaign : Node3D
         void Quest(string q) { if (q.Length > 0) QuestOrder.Add(q); }
         Remiris.Systems.QuestCampaign.QuestChanged += Quest;
         foreach (var e in Remiris.Systems.QuestCampaign.Start(QuestRoute)) GD.PushWarning("[quest campaign] " + e);
+        var routeNow = Remiris.Systems.QuestCampaign.Route;
+        if (routeNow != null)
+        {
+            Labyrinths.Gating = routeNow.Gating;
+            EnemyWard.Enabled = routeNow.Wards;
+            if (routeNow.Wards) { EnemyWard.Holds = Labyrinths.Holds; EnemyWard.Favoured = () => Affinity.Leaning() is Polarity lean && Affinity.Points(lean) > 0 ? lean : null; }
+            else { EnemyWard.Holds = _ => true; EnemyWard.Favoured = () => null; }
+        }
         StoryFeeds.Hook();
         if (Remiris.Systems.QuestCampaign.Current.Length > 0 && QuestOrder.Count == 0) QuestOrder.Add(Remiris.Systems.QuestCampaign.Current);
         var labsRun = new HashSet<int>();

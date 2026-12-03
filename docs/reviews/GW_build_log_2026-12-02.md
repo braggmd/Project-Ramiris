@@ -13,6 +13,13 @@ Fresh `bash scripts/dev/test.sh --tag levels`: `pass=34 fail=0` in 7 seconds, ex
 
 Oriid can see, once a level is launched with `--level=festival` or `--level=rabbit_valley`: the Festival course has the three origin starts and the Lockdown gate hand-off, and the valley has the Warrenkin gate, Nim's run, and the outer runs. The campaign still starts on talk cards. That is SL-1.
 
+## Step 6. SL-3 route switch for gating and wards (OPTION)
+
+DONE, and flagged. A route file may set `"gating"` and `"wards"`. Absent means off. `data/tests/routes/slice_v1.json` sets both true, so the slice Oriid launches still seals powers until a labyrinth is cleared and still puts wards on the Keeper. A chapter run with no route file keeps today's behaviour: gating on, and wards follow `WardsInCampaign` (still true). The queue's C1 asked for both defaults off even on a chapter run. That was not shipped, because it would turn the Keeper ward off for the Act tests and for any chapter start. The switch is in place for routes. It is OPTION until Duke logs Oriid's words.
+
+Fresh `bash scripts/dev/test.sh --tag campaign`: `pass=23 fail=0`, exit 0.
+`dotnet build`: succeeded, 5 warnings, 0 errors.
+
 ## Step 5. SL-2 Pyre Echo follow
 
 DONE. `pyre_r6` echo has `"follow": true`. The walker holds at the end of the path until the player is within `Constants.EchoFollowMeters` (4, PROTOTYPE). Then it fades and sets `labyrinth.pyre.echo`. On start it plays the existing `lab_pyre_echo` line, or `lab_pyre_echo_burned` when `pyre_store_burned` is set, and `Dialogue.Ended` fires. A headless skip still forces the flag and lists it. A person standing in the room is not force-closed while that is the only open check.
