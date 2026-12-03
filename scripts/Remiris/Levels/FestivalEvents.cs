@@ -102,7 +102,7 @@ public partial class FestivalCourse
         Span(geo, "LockdownGate", 242.75f, 243f, -80.75f, -69.25f, 2.1f, 6f, M("#3A3430"));
         Span(geo, "GateBrazier", 240f, 240.6f, -71.6f, -71f, 2.1f, 3.1f, Wood, false);
         geo.GetParent<Node3D>().AddChild(new OmniLight3D { Name = "GateLight", Position = F(240.3f, -71.3f, 3.4f), LightColor = new Color("#FFB866"), OmniRange = 9f });
-        Person("gate_guard", "lockdown_gate", 240.5f, -74f, Guard, 1.85f, 2.1f);
+        // The Gate Guard is a person in the stair cutscene (shots 8 to 10), not a level piece (12/03).
         Person("katrina", "lockdown_gate", 237f, -77.5f, M("#6A4A5A"), 1.7f, 2.1f);
         Piece("lockdown_gate", "talk_spot", F(236f, -75f, 2.1f), "lockdown_gate");
     }
@@ -180,10 +180,22 @@ public partial class FestivalCourse
     bool Near(Vector2 f, float x, float z, float r) => f.DistanceTo(new Vector2(x, z)) <= r;
 
     /// <summary>The events that are not beats: called from Step each frame (feet in the file frame).</summary>
+    /// <summary>The child took the fallen Guard's short blade at the stair foot.</summary>
+    public bool BladeTaken { get; private set; }
+
     void StepEvents(Vector3 feet, Vector2 f, float d, bool usePressed)
     {
         Talk?.Tick();
         bool attacked = Reached(AttackBeat);
+        // the fallen Guard's short blade at the stair foot: Use takes it into the pack (the same blade GuardCorpse gives on the plaza)
+        if (usePressed && !BladeTaken && Pieces.TryGetValue("corpse_blade", out var cb) && IsInstanceValid(cb) && cb.Visible
+            && feet.DistanceTo(cb.GlobalPosition) <= FestivalTuningLevels.UseReach)
+        {
+            BladeTaken = true; cb.Visible = false;
+            P?.Inventory?.TryAdd(Remiris.Items.ItemDatabase.Create(Remiris.Items.ItemDatabase.GuardBlade));
+            StoryFlags.Set("fest.took_guard_blade");
+            if (PlayTalks) P?.Post("You take the fallen Guard's short blade.");
+        }
         // the origin room
         _originT += d;
         if (Origin != "family" && _originT >= 3f) Raise("course.fest.origin.enter", "pro_origin_" + Origin, "card");

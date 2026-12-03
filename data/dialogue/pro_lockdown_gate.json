@@ -1,19 +1,20 @@
 {
-  // [DRAFT - Luna] The Lockdown gate. Katrina hands the child to the Gate Guard. The card ends on the medic line.
+  // [DRAFT - Claude] The Lockdown gate room, after the Citadel stair cutscene. Katrina's and the Gate Guard's lines (Oriid 11/18)
+  // now play in cs_p_citadel_stair shots 8 to 10, so this card only closes the night. Luna's earlier card is kept in git history.
   "id": "pro_lockdown_gate",
   "draft": true,
   "start": "a",
   "nodes": [
     {
       "id": "a",
-      "who": "Katrina",
-      "line": "This child's bleeding. Take them inside. Now!",
+      "who": "Narration",
+      "line": "Inside the gate, someone wraps your arm in a clean cloth.",
       "next": "b"
     },
     {
       "id": "b",
-      "who": "Gate Guard",
-      "line": "Give 'em here. Easy, easy... Medic! We've got a little one!"
+      "who": "Narration",
+      "line": "The bar drops behind you. The city is shut."
     }
   ]
 }

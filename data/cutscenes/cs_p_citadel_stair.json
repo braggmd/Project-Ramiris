@@ -1,6 +1,7 @@
 {
   // [DRAFT - Claude] sc_p_07. Wade is silent (canon). The hold-the-wound beat is his tell; the Act 4 door repeats it on the Good branch.
   "id": "cs_p_citadel_stair",
+  // 12/03: shots 8 to 10 add the Gate Guard (a person in the scene, not a level piece) with Oriid's two gate lines (11/18). City Guard navy #2B2D3A.
   "title": "The Citadel stair",
   "draft": true,
   "anchor": "player",
@@ -42,6 +43,21 @@
         3
       ],
       "yaw": 180
+    },
+    {
+      "id": "guard",
+      "kind": "human",
+      "label": "Gate Guard",
+      "height": 1.85,
+      "shirt": "#2B2D3A",
+      "pants": "#1E2028",
+      "hair": "#2A2A2A",
+      "pos": [
+        3,
+        0,
+        -4.5
+      ],
+      "yaw": 200
     },
     {
       "id": "wade",
@@ -152,6 +168,42 @@
       "look_actor": "katrina",
       "who": "Katrina",
       "line": "...Wade?"
+    },
+    {
+      "seconds": 3,
+      "fov": 45,
+      "from": [
+        -1,
+        1.5,
+        -2
+      ],
+      "look_actor": "guard",
+      "who": "Katrina",
+      "line": "This child's bleeding. Take them inside. Now!"
+    },
+    {
+      "seconds": 2,
+      "fov": 40,
+      "from": [
+        1.5,
+        1.2,
+        -1.5
+      ],
+      "look_actor": "guard",
+      "who": "Gate Guard",
+      "line": "Give 'em here. Easy, easy..."
+    },
+    {
+      "seconds": 2.5,
+      "fov": 55,
+      "from": [
+        0,
+        2.2,
+        2.5
+      ],
+      "look_actor": "guard",
+      "who": "Gate Guard",
+      "line": "Medic! We've got a little one!"
     }
   ]
 }

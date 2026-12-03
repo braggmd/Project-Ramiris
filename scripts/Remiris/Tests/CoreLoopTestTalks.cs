@@ -15,11 +15,15 @@ public partial class CoreLoopTest
         bool stairEnds = errs.Count == 0 && walk.Done && walk.Path.Contains("steady");
         var gateScript = Remiris.Story.Dialogue.Load("pro_lockdown_gate", errs);
         var gateWalk = new Remiris.Story.Dialogue.Session(gateScript);
-        bool gateMid = !gateWalk.Done && gateWalk.Line.Contains("bleeding");
+        // 12/03: the gate lines (Oriid 11/18) play in the stair cutscene's shots 8 to 10; the gate card closes the night.
+        bool gateMid = !gateWalk.Done && gateWalk.Line.Contains("clean cloth");
         gateWalk.Choose(0);
-        bool gateLast = !gateWalk.Done && gateWalk.Current != null && gateWalk.Current.Next.Length == 0 && gateWalk.Line.StartsWith("Give 'em here");
+        bool gateLast = !gateWalk.Done && gateWalk.Current != null && gateWalk.Current.Next.Length == 0 && gateWalk.Line.Contains("city is shut");
         gateWalk.Choose(0);
-        bool gateEnds = gateMid && gateLast && gateWalk.Done;
+        var stairCs = Remiris.Story.Cutscene.Load("cs_p_citadel_stair", errs);
+        bool guardShots = stairCs != null && stairCs.Shots.Count == 10 && stairCs.Shots[7].Line.Contains("bleeding")
+                          && stairCs.Shots[8].Line.StartsWith("Give 'em here") && stairCs.Shots[9].Who == "Gate Guard";
+        bool gateEnds = gateMid && gateLast && gateWalk.Done && guardShots;
         var want = new Dictionary<string, (string who, string line)>
         {
             ["pro_run_crowd"] = ("Man in the crowd", "Walk, child. They hear running."),
