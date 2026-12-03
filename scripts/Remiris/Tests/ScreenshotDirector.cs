@@ -16,6 +16,9 @@ namespace Remiris.Tests;
 /// v5: element pairs HUD + wheel, both hands, dual casts, Embodied auras, F2 menu, temperature box.</summary>
 public partial class ScreenshotDirector : Node
 {
+    /// <summary>Trailer capture (-- --no-captions): the clip recorders hide their captions and step counter.</summary>
+    public static bool NoCaptions;
+
     PlayerController P;
     Node3D _main;
 
@@ -23,6 +26,7 @@ public partial class ScreenshotDirector : Node
     {
         DebugSettings.Reset();
         var args = OS.GetCmdlineUserArgs();
+        NoCaptions = System.Array.IndexOf(args, "--no-captions") >= 0;
         if (System.Array.IndexOf(args, "--gate-walk") >= 0) { await GateWalkShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--slice-review") >= 0 || System.Array.IndexOf(args, "--slice-three") >= 0 || System.Array.IndexOf(args, "--slice-two") >= 0) { await SliceReviewShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--v70") >= 0) { await V70CircleShots(); GetTree().Quit(); return; }

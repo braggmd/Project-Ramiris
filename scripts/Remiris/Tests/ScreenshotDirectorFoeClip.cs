@@ -44,6 +44,7 @@ public partial class ScreenshotDirector
         step.AddThemeColorOverride("font_outline_color", Colors.Black);
         step.AddThemeConstantOverride("outline_size", 6);
         layer.AddChild(caption); layer.AddChild(step); AddChild(layer);
+        layer.Visible = !NoCaptions;   // trailer capture: -- --no-captions
         P.CombatOverride = () => true;
 
         Node3D focus = null; float camBack = 4.2f, camUp = 1.6f;

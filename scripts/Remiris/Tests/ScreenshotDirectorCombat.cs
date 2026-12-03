@@ -43,6 +43,7 @@ public partial class ScreenshotDirector
         step.AddThemeColorOverride("font_outline_color", Colors.Black);
         step.AddThemeConstantOverride("outline_size", 6);
         layer.AddChild(caption); layer.AddChild(step); AddChild(layer);
+        layer.Visible = !NoCaptions;   // trailer capture: -- --no-captions
 
         int frame = 0, saved = 0;
         async Task Run(int frames)
@@ -132,6 +133,22 @@ public partial class ScreenshotDirector
         await Frames(4); e2.Freeze_(true);
         caption.Text = "Guard Flechette (Pierce): Thrust > Twin thrust > Driving lunge";
         await Run(15); await Str(3); await Idle(); await Run(40);
+        e2.QueueFree();
+
+        // 7. jab string (trailer v2: all four families)
+        Equip(ItemDatabase.ShadowNeedle);
+        var e3 = Foe(new Vector3(0f, 0f, -1.3f), 3000f);
+        await Frames(4); e3.Freeze_(true);
+        caption.Text = "Shadow Needle (Jab): Jab > Jab > Jab > Gut stab";
+        await Run(15); await Str(4); await Idle(); await Run(40);
+        e3.QueueFree();
+
+        // 8. blunt string
+        Equip(ItemDatabase.IronMaul);
+        var e4 = Foe(new Vector3(0f, 0f, -1.6f), 3000f);
+        await Frames(4); e4.Freeze_(true);
+        caption.Text = "Iron Maul (Blunt): Bash > Backhand > Overhead, heavy on posture";
+        await Run(15); await Str(3); await Idle(); await Run(50);
         GD.Print($"[combat-clip] frames={saved} dir={dir}");
     }
 }
