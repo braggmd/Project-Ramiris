@@ -216,8 +216,8 @@ public partial class CoreLoopTest
                     if (o.Text.Contains("marks")) markOpts++;
                 }
         }
-        Check(goldOpts.Count == 12,
-            "m1 home offers keep Claude's gold prices on the six houses",
+        Check(markOpts == 12 && goldOpts.Count == 0,
+            "m1 home offers keep Claude's prices on the six houses, in marks (the game's one coin)",
             $"files={hmFiles} marks={markOpts} gold={goldOpts.Count}", "m1");
         Check(dErr.Count == 0 && gated && opened && effects && walked && caught && capped,
             "m1 dialogue files load clean, options hide behind flags and the adult stage, a choice sets flags, moves standing and records a promise, bad files are reported in plain words, and standing is capped and shown in the journal",

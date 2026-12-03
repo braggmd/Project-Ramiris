@@ -30,6 +30,7 @@ public partial class CoreLoopTest
 
         // ---- the yard: Holm calls out when the player comes near, and the lessons run in order
         var c = Campaign.DebugIdle(GetTree().CurrentScene, P);
+        StoryFlags.Set("act1.temple.called");   // Stone Day morning: ob_yard_intro's file-level need
         await Frames(3);
         c.DebugYardAt(spot + new Vector3(10f, 0f, 0f));
         await Frames(10);

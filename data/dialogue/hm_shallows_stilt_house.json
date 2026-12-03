@@ -16,7 +16,7 @@
       "line": "Twelve hundred, and the steps are your business.",
       "options": [
         {
-          "text": "I'll take it. (1200 gold)",
+          "text": "I'll take it. (1200 marks)",
           "goto": "buy",
           "set": [
             "home.owned.shallows_stilt_house.reefborn_village"
@@ -38,7 +38,7 @@
       "line": "Catch? You'd have neighbours. Some of them are me.",
       "options": [
         {
-          "text": "I'll take it. (1200 gold)",
+          "text": "I'll take it. (1200 marks)",
           "goto": "buy",
           "set": [
             "home.owned.shallows_stilt_house.reefborn_village"

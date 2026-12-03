@@ -523,6 +523,7 @@ public partial class Campaign : Node3D
         // Act 1 opens at the temple (story 3914afc, act1_temple/PLAY_WHEN.md): the opening, the household's morning
         await Scene(g, "at1_opening", "Narration");
         await Scene(g, "at1_morning_" + HouseholdKey(), HouseholdParent());
+        StoryFlags.Set("act1.temple.called");   // the morning's options set it; a household with no morning talk still gets called
         Place(Center + new Vector3(2f, 0f, 24f));
         YardWatch(g, Center + new Vector3(-12f, 0f, 22f));   // v9 combat onboarding: Holm's Stone Day yard by the temple road (CampaignYard.cs)
         await Reach(g, Center + Vector3.Up * DaisTop, DaisTop > 0f ? 8.5f : 4f, StoryDraft.Get("1.2.objective_core").Body, new Color("#9FD8FF"));

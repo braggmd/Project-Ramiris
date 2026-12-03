@@ -175,6 +175,7 @@ public static class Dialogue
         public static readonly Dictionary<string, string> Defaults = new()
         {
             ["speaker"] = "Someone", ["household"] = "the house", ["labyrinth"] = "the labyrinth",
+            ["echo"] = "You remember how this night ends.",
             ["fine"] = "Twenty marks", ["bounty"] = "A fat purse", ["debt"] = "Fifty marks",
             ["fame_match"] = "Your name and your heart tell the same story. That is rarer than you think.",
         };

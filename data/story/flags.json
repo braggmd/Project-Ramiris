@@ -11459,6 +11459,17 @@
    ]
   },
   {
+   "name": "ws.ending.cycle",
+   "type": "value",
+   "set_by": [
+    "Story/EndingRun.cs"
+   ],
+   "read_by": [],
+   "from": [
+    "systems"
+   ]
+  },
+  {
    "name": "ws.seal.vessel",
    "type": "value",
    "set_by": [
