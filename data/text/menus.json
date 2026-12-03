@@ -1,0 +1,203 @@
+{
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "draft": true,
+ "about": "Strings for the new menus (Menus and UI looks v1: shared look, pause, inventory, hands, codex, moves, map, title). The catalog and work order strings are in shops_v9.json and smith.json.",
+ "source": "Claude/scripts/game_text.py (story thread). Ids from the built game (claude/v9-integration).",
+ "shared": {
+  "choose": "Choose",
+  "take": "Take",
+  "back": "Back",
+  "talk": "Talk",
+  "tabs": "Tabs",
+  "sort": "Sort",
+  "pause": "Pause",
+  "confirm": "Confirm",
+  "cancel": "Cancel",
+  "locked": "Out of reach (trust, coin)",
+  "new": "New",
+  "empty": "Empty"
+ },
+ "pause": {
+  "tabs": {
+   "journal": "Journal",
+   "inventory": "Inventory",
+   "skills": "Skills",
+   "map": "Map",
+   "codex": "Codex",
+   "system": "System"
+  },
+  "system": {
+   "resume": "Resume",
+   "save": "Save",
+   "saved": "Saved",
+   "load": "Load",
+   "settings": "Settings",
+   "difficulty": "Difficulty and assists",
+   "quit": "Quit to title",
+   "quit_confirm": "Go back to the title? Anything since your last save will be lost.",
+   "save_blocked": "You can't save in the middle of a fight."
+  },
+  "where": {
+   "title": "Where you are",
+   "place": "{place}",
+   "time": "{clock}, {weather}",
+   "tracking": "Tracking: {quest}",
+   "tracking_none": "Tracking nothing",
+   "last_save": "Last saved {ago}",
+   "ago_now": "just now",
+   "ago_min": "{n} min ago",
+   "ago_hr": "{n} h ago"
+  },
+  "weather": {
+   "clear": "clear",
+   "rain": "raining",
+   "storm": "storm",
+   "snow": "snowing",
+   "fog": "fog",
+   "ash": "ash falling"
+  }
+ },
+ "inventory": {
+  "slots": {
+   "head": "Head",
+   "body": "Body",
+   "cloak": "Cloak",
+   "legs": "Legs",
+   "relic_1": "Relic",
+   "relic_2": "Relic",
+   "left": "Left hand",
+   "right": "Right hand"
+  },
+  "pockets": {
+   "weapons": "Weapons",
+   "armour": "Armour",
+   "wear": "Wear",
+   "crystals": "Crystals",
+   "kit": "Kit",
+   "materials": "Materials",
+   "trophies": "Trophies"
+  },
+  "detail": {
+   "family": {
+    "slash": "Slash",
+    "pierce": "Pierce",
+    "blunt": "Blunt",
+    "jab": "Jab"
+   },
+   "grade": "Smith grade: {grade}",
+   "quality": "Quality: {quality}",
+   "edge": "Edge {pct}%",
+   "material": {
+    "metal": "Metal. Carries shock, turns brittle in deep cold.",
+    "wood": "Wood. Burns, never carries shock.",
+    "crystal": "Crystal. Holds a charge, and can be overcharged.",
+    "cloth": "Cloth and leather. Light and quiet. Catches fire.",
+    "oilcloth": "Thalor oilcloth. Sheds rain, burns fast.",
+    "bone": "Bone. Carries nothing. Shatters when frozen."
+   },
+   "weight": "Weight {n}",
+   "worth": "Worth about {n} m",
+   "faction": "Works best with {faction} Standing Trusted or higher"
+  },
+  "hints": {
+   "equip": "Equip",
+   "compare": "Compare",
+   "drop": "Drop",
+   "pocket": "Pocket",
+   "back": "Back",
+   "use": "Use",
+   "eat": "Eat",
+   "wear": "Wear"
+  },
+  "load": {
+   "light": "Light load",
+   "medium": "Medium load",
+   "heavy": "Heavy load",
+   "over": "Too heavy to climb"
+  },
+  "drop_confirm": "Drop {item}? It stays where you leave it.",
+  "drop_key": "You can't drop this. Someone is counting on it."
+ },
+ "hands": {
+  "title": "Hands",
+  "set": "Set {n}",
+  "left": "Left hand",
+  "right": "Right hand",
+  "weave": "Weave: {art}",
+  "dual": "Dual Cast: {cast}",
+  "twin": "Twin-Cast: {cast}",
+  "grip": {
+   "loose": "Loose grip",
+   "tight": "Tight grip",
+   "two": "Two hands"
+  },
+  "crystal": "{power} crystal, {charge}% charge",
+  "no_crystal": "No crystal: weapon only",
+  "hints": {
+   "set": "Set",
+   "hand": "Hand",
+   "change": "Change",
+   "grip": "Grip"
+  },
+  "same_power": "Same power in both hands: Twin-Cast"
+ },
+ "codex": {
+  "chapters": {
+   "people": "People",
+   "factions": "Factions and Standing",
+   "compass": "The Compass",
+   "field_notes": "Field Notes",
+   "creatures": "Creatures",
+   "places": "Places",
+   "letters": "Letters"
+  },
+  "unseen": "Not yet seen",
+  "entry_meta": "Day {day}, {place}",
+  "grammar": "Field Grammar: {a} + {b} → {result}",
+  "creature": {
+   "weak": "Weak to {stimulus}",
+   "tough": "Shrugs off {stimulus}",
+   "tell": "Watch for: {tell}"
+  },
+  "new_entry": "New Field Note"
+ },
+ "moves": {
+  "title": "Moves",
+  "string": "String",
+  "timing": "{n} frames",
+  "window": "Window",
+  "perilous": "Perilous: get out of the way",
+  "deflect": "Deflect",
+  "weave": "Weave art"
+ },
+ "map": {
+  "legend": {
+   "you": "You",
+   "tracked": "Tracked",
+   "pin": "Your pin",
+   "shrine": "Crystal shrine",
+   "smith": "Smith",
+   "shop": "Shop",
+   "home": "Home",
+   "labyrinth": "Labyrinth",
+   "danger": "Danger",
+   "unknown": "Not yet walked"
+  },
+  "hints": {
+   "move": "Move",
+   "zoom": "Zoom",
+   "pin": "Pin",
+   "track": "Track"
+  },
+  "pin_set": "Pin set",
+  "pin_clear": "Pin cleared"
+ },
+ "title": {
+  "continue": "Continue",
+  "new": "New game",
+  "settings": "Settings",
+  "quit": "Quit",
+  "new_confirm": "Start a new life? Your saves stay where they are."
+ }
+}

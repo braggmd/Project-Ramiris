@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Remiris.Core;
 
 namespace Remiris.Systems;
 
@@ -53,6 +54,7 @@ public static class Pickups
         if (_marks.TryGetValue(raw, out var m)) { Purse.Earn(m * n, "pickup." + raw); return $"{m * n} marks"; }
         string id = Resolve(raw);
         Items.Give(id, n);
+        if (id.StartsWith("trophy_")) StoryFlags.Set("found." + id);
         return Items.Get(id)?.Name ?? id.Replace('_', ' ');
     }
 
@@ -74,6 +76,7 @@ public static class Pickups
         var h = HealOf(id);
         if (h == null || !Items.Take(id)) return null;
         Remiris.Playtest.PlaytestLog.Ev("pickup.eat", ("item", id));
+        StoryFlags.Set("achievement.forage");
         return h;
     }
 }

@@ -1,0 +1,430 @@
+{
+ "schemaVersion": 1,
+ "status": {
+  "wet": {
+   "name": "Wet",
+   "short": "Soaked through.",
+   "tip": "Shock jumps further to you, and deep cold freezes you at once. Fire goes out. Dries off in time, faster by a fire.",
+   "icon": "UI_status_wet"
+  },
+  "heated": {
+   "name": "Heated",
+   "short": "Warming up.",
+   "tip": "Keep the heat on and it starts to burn. Water cools it straight off.",
+   "icon": "UI_status_burning"
+  },
+  "smolder": {
+   "name": "Smouldering",
+   "short": "About to catch.",
+   "tip": "One more touch of fire and it's alight.",
+   "icon": "UI_status_burning"
+  },
+  "burn": {
+   "name": "Burning",
+   "short": "On fire.",
+   "tip": "Hurts every moment it lasts, and spreads to dry grass and cloth nearby. Water or a roll in mud puts it out.",
+   "icon": "UI_status_burning"
+  },
+  "charred": {
+   "name": "Charred",
+   "short": "Burnt black.",
+   "tip": "The fire's gone out. What's left breaks easily.",
+   "icon": "UI_status_charred"
+  },
+  "scorch": {
+   "name": "Scorched",
+   "short": "Scorched.",
+   "tip": "A mark left by fire. It does nothing more.",
+   "icon": "UI_status_scorch"
+  },
+  "chilled": {
+   "name": "Chilled",
+   "short": "Slow with cold.",
+   "tip": "Moves and swings slower. More cold freezes it solid. Heat thaws it.",
+   "icon": "UI_status_chilled"
+  },
+  "frozen": {
+   "name": "Frozen",
+   "short": "Iced in place.",
+   "tip": "Can barely move. A heavy blow or a ring of sound shatters the ice for big damage. Fire melts it.",
+   "icon": "UI_status_frozen"
+  },
+  "steam": {
+   "name": "Steam",
+   "short": "Lost in steam.",
+   "tip": "Hides you from sight while it lasts. Cold turns it back to water.",
+   "icon": "UI_status_steam"
+  },
+  "oil": {
+   "name": "Oiled",
+   "short": "Coated in oil.",
+   "tip": "Slick underfoot. A spark sets it alight in a flash. Clean water washes it off.",
+   "icon": "UI_status_oiled"
+  },
+  "charged": {
+   "name": "Charged",
+   "short": "Holding a charge.",
+   "tip": "The next shock stuns. Standing in water or on metal passes it on to everyone touching.",
+   "icon": "UI_status_charged"
+  },
+  "stunned": {
+   "name": "Stunned",
+   "short": "Can't act.",
+   "tip": "A moment to strike freely. Every hit lands clean.",
+   "icon": "UI_status_stunned"
+  },
+  "bound": {
+   "name": "Bound",
+   "short": "Pulled in.",
+   "tip": "Draw holds them. They can't step away.",
+   "icon": "UI_status_bound"
+  },
+  "detuned": {
+   "name": "Detuned",
+   "short": "Out of tune.",
+   "tip": "Thrum has put their power off key. Their casts come out weak.",
+   "icon": "UI_status_detuned"
+  },
+  "dazzled": {
+   "name": "Dazzled",
+   "short": "Blinded by light.",
+   "tip": "Can't see straight. Their swings go wide and they lose track of you.",
+   "icon": "UI_status_dazzled"
+  },
+  "revealed": {
+   "name": "Revealed",
+   "short": "Seen.",
+   "tip": "Lit by Dawnlight. Can't hide, and its weak point shows.",
+   "icon": "UI_status_revealed"
+  },
+  "shrouded": {
+   "name": "Shrouded",
+   "short": "In shadow.",
+   "tip": "Hidden while you stay still in the dark.",
+   "icon": "UI_status_shrouded"
+  },
+  "rattled": {
+   "name": "Rattled",
+   "short": "Shaken by sound.",
+   "tip": "Flinches at the next hit. Guards nearby heard it too.",
+   "icon": "UI_status_rattled"
+  },
+  "sludged": {
+   "name": "Sludged",
+   "short": "Coated in sludge.",
+   "tip": "Slow and heavy. Fire burns it off for a while. Clean water washes it away for good.",
+   "icon": "UI_status_sludged"
+  },
+  "calcified": {
+   "name": "Calcified",
+   "short": "Turning to stone.",
+   "tip": "Joints stiffen and it can't dodge. A heavy blow cracks it open.",
+   "icon": "UI_status_calcified"
+  },
+  "gripped": {
+   "name": "Gripped",
+   "short": "Held fast.",
+   "tip": "Something has hold of you. Struggle free or strike the thing holding you.",
+   "icon": "UI_status_gripped"
+  },
+  "staggered": {
+   "name": "Staggered",
+   "short": "Off balance.",
+   "tip": "Reeling from a heavy hit. The next one knocks them down.",
+   "icon": "UI_status_staggered"
+  },
+  "broken": {
+   "name": "Guard broken",
+   "short": "Guard broken.",
+   "tip": "Wide open. Close in and strike for a finisher.",
+   "icon": "UI_status_broken"
+  },
+  "brittle": {
+   "name": "Brittle",
+   "short": "Brittle with cold.",
+   "tip": "Cold metal turns brittle. A heavy blow or a blast shatters it.",
+   "icon": "UI_status_brittle"
+  },
+  "hidden": {
+   "name": "Hidden",
+   "short": "Unseen.",
+   "tip": "Nobody knows where you are. Your first strike lands as a surprise.",
+   "icon": "UI_status_hidden"
+  },
+  "exposed": {
+   "name": "Exposed",
+   "short": "Seen.",
+   "tip": "They know where you are. Break line of sight to lose them.",
+   "icon": "UI_status_exposed"
+  }
+ },
+ "draft": true,
+ "about": "Status-effect tooltips (keyed by the built StatusIds, with the HUD kit's icon id), the 18 power reaction tooltips (12 cross, 6 Aqua, as built), and the world reaction lines with their Field Grammar entry.",
+ "source": "Claude/scripts/game_text.py (story thread). Ids from the built game (claude/v9-integration).",
+ "reactions": {
+  "frozen_chain": {
+   "a": "Hoarfrost",
+   "b": "Volt",
+   "name": "Frozen chain",
+   "tip": "Lightning leaps from one frozen foe to the next."
+  },
+  "glitter_mist": {
+   "a": "Hoarfrost",
+   "b": "Dawnlight",
+   "name": "Glitter mist",
+   "tip": "A cloud of frost that throws light everywhere. Everyone inside is dazzled."
+  },
+  "hail_well": {
+   "a": "Hoarfrost",
+   "b": "Draw",
+   "name": "Hail well",
+   "tip": "Draw pulls a storm of hail into one spot and drops it."
+  },
+  "shatter_blast": {
+   "a": "Hoarfrost",
+   "b": "Thrum",
+   "name": "Shatter blast",
+   "tip": "The ring shatters everything frozen nearby."
+  },
+  "plasma_burst": {
+   "a": "Pyre",
+   "b": "Volt",
+   "name": "Plasma burst",
+   "tip": "Fire and lightning meet and blow outward."
+  },
+  "solar_flare": {
+   "a": "Pyre",
+   "b": "Dawnlight",
+   "name": "Solar flare",
+   "tip": "A burst of burning light. It blinds and scorches."
+  },
+  "firestorm": {
+   "a": "Pyre",
+   "b": "Draw",
+   "name": "Firestorm",
+   "tip": "Draw drags the flames into a spinning column."
+  },
+  "flame_wave": {
+   "a": "Pyre",
+   "b": "Thrum",
+   "name": "Flame wave",
+   "tip": "The ring throws a wall of fire forward."
+  },
+  "storm_well": {
+   "a": "Volt",
+   "b": "Draw",
+   "name": "Storm well",
+   "tip": "Draw pulls foes together and the lightning finds them all."
+  },
+  "thunderclap": {
+   "a": "Volt",
+   "b": "Thrum",
+   "name": "Thunderclap",
+   "tip": "A crack of thunder that stuns everyone close."
+  },
+  "lightstep_pull": {
+   "a": "Dawnlight",
+   "b": "Draw",
+   "name": "Lightstep pull",
+   "tip": "Step through light and drag a foe in after you."
+  },
+  "radiant_step": {
+   "a": "Dawnlight",
+   "b": "Thrum",
+   "name": "Radiant step",
+   "tip": "Step through light and land with a ringing blow."
+  },
+  "steam_veil": {
+   "a": "Pyre",
+   "b": "Aqua",
+   "name": "Steam Veil",
+   "tip": "Water flashes to steam and hides you."
+  },
+  "black_ice": {
+   "a": "Hoarfrost",
+   "b": "Aqua",
+   "name": "Black Ice",
+   "tip": "Water freezes underfoot. Foes slip and fall."
+  },
+  "conductive_surge": {
+   "a": "Volt",
+   "b": "Aqua",
+   "name": "Conductive Surge",
+   "tip": "The water carries the shock to everyone standing in it."
+  },
+  "prism_mist": {
+   "a": "Dawnlight",
+   "b": "Aqua",
+   "name": "Prism Mist",
+   "tip": "Light splits through the mist. Everyone inside is dazzled."
+  },
+  "maelstrom": {
+   "a": "Draw",
+   "b": "Aqua",
+   "name": "Maelstrom",
+   "tip": "Draw spins the water into a whirl that drags foes in."
+  },
+  "breaker_wave": {
+   "a": "Thrum",
+   "b": "Aqua",
+   "name": "Breaker Wave",
+   "tip": "The ring drives the water forward like a breaking sea."
+  }
+ },
+ "world": {
+  "wet_volt": {
+   "a": "Wet",
+   "b": "Volt",
+   "result": "Stunned",
+   "tip": "Shock jumps further through anyone wet.",
+   "grammar": "Wet + Volt → Stunned"
+  },
+  "wet_hoarfrost": {
+   "a": "Wet",
+   "b": "Hoarfrost",
+   "result": "Frozen",
+   "tip": "Wet skin freezes at once.",
+   "grammar": "Wet + Hoarfrost → Frozen"
+  },
+  "burning_aqua": {
+   "a": "Burning",
+   "b": "Aqua",
+   "result": "Steam",
+   "tip": "Water puts the fire out and fills the air with steam.",
+   "grammar": "Burning + Aqua → Steam"
+  },
+  "oil_pyre": {
+   "a": "Oiled",
+   "b": "Pyre",
+   "result": "Flash fire",
+   "tip": "Oil goes up all at once.",
+   "grammar": "Oiled + Pyre → Flash fire"
+  },
+  "frozen_force": {
+   "a": "Frozen",
+   "b": "Thrum",
+   "result": "Shatter",
+   "tip": "A heavy blow or a ring breaks the ice for big damage.",
+   "grammar": "Frozen + Thrum → Shatter"
+  },
+  "water_volt": {
+   "a": "Water",
+   "b": "Volt",
+   "result": "Electrified",
+   "tip": "The whole connected pool carries the shock. Ice never carries it.",
+   "grammar": "Water + Volt → Electrified"
+  },
+  "metal_volt": {
+   "a": "Metal",
+   "b": "Volt",
+   "result": "Conducts",
+   "tip": "Shock runs along the metal to everything touching it.",
+   "grammar": "Metal + Volt → Conducts"
+  },
+  "metal_hoarfrost": {
+   "a": "Metal",
+   "b": "Hoarfrost",
+   "result": "Brittle",
+   "tip": "Cold metal turns brittle. Hit it hard and it shatters.",
+   "grammar": "Metal + Hoarfrost → Brittle"
+  },
+  "metal_pyre": {
+   "a": "Metal",
+   "b": "Pyre",
+   "result": "Hot metal",
+   "tip": "Hot metal burns whoever holds it and makes them drop it.",
+   "grammar": "Metal + Pyre → Hot metal"
+  },
+  "water_hoarfrost": {
+   "a": "Water",
+   "b": "Hoarfrost",
+   "result": "Ice",
+   "tip": "Water freezes into ice you can walk on.",
+   "grammar": "Water + Hoarfrost → Ice"
+  },
+  "ice_pyre": {
+   "a": "Ice",
+   "b": "Pyre",
+   "result": "Melt",
+   "tip": "Ice melts back into water.",
+   "grammar": "Ice + Pyre → Melt"
+  },
+  "grass_pyre": {
+   "a": "Dry grass",
+   "b": "Pyre",
+   "result": "Wildfire",
+   "tip": "Fire spreads through dry grass and brush. Wet grass won't catch.",
+   "grammar": "Dry grass + Pyre → Wildfire"
+  },
+  "mud_pyre": {
+   "a": "Mud",
+   "b": "Pyre",
+   "result": "Hard ground",
+   "tip": "Mud dries and hardens.",
+   "grammar": "Mud + Pyre → Hard ground"
+  },
+  "mud_hoarfrost": {
+   "a": "Mud",
+   "b": "Hoarfrost",
+   "result": "Frozen mud",
+   "tip": "Mud freezes solid.",
+   "grammar": "Mud + Hoarfrost → Frozen mud"
+  },
+  "dirt_aqua": {
+   "a": "Bare earth",
+   "b": "Aqua",
+   "result": "Mud",
+   "tip": "Water turns bare earth to mud that slows anyone in it.",
+   "grammar": "Bare earth + Aqua → Mud"
+  },
+  "sludge_aqua": {
+   "a": "Sludge",
+   "b": "Aqua",
+   "result": "Clean water",
+   "tip": "Clean water washes the sludge away for good.",
+   "grammar": "Sludge + Aqua → Clean water"
+  },
+  "sludge_pyre": {
+   "a": "Sludge",
+   "b": "Pyre",
+   "result": "Burns off",
+   "tip": "Fire burns the sludge off for a while. It comes back.",
+   "grammar": "Sludge + Pyre → Burns off"
+  },
+  "steam_hoarfrost": {
+   "a": "Steam",
+   "b": "Hoarfrost",
+   "result": "Wet",
+   "tip": "Cold turns the steam back to water on everything inside.",
+   "grammar": "Steam + Hoarfrost → Wet"
+  },
+  "crystal_volt": {
+   "a": "Crystal",
+   "b": "Volt",
+   "result": "Charged",
+   "tip": "The crystal takes the charge. Too much and it blows.",
+   "grammar": "Crystal + Volt → Charged"
+  },
+  "glyph_dawnlight": {
+   "a": "Old stone",
+   "b": "Dawnlight",
+   "result": "Glyphs",
+   "tip": "Hidden marks glow on the ancient stone.",
+   "grammar": "Old stone + Dawnlight → Glyphs"
+  },
+  "rain_volt": {
+   "a": "Rain",
+   "b": "Volt",
+   "result": "Wide shock",
+   "tip": "In rain, all open ground carries a spark further.",
+   "grammar": "Rain + Volt → Wide shock"
+  }
+ },
+ "labels": {
+  "stacks": "x{n}",
+  "time": "{n} s",
+  "helpful": "Helpful",
+  "harmful": "Harmful",
+  "field_grammar": "Field Grammar"
+ }
+}

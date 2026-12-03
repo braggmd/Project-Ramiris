@@ -97,6 +97,7 @@ public partial class LinesmanFight : Node
             StatusHost.FindOn(Body)?.SetTimed(StatusIds.Stunned, 1, DarkStun);
             Arena.OpenFinisher();
             Beats.Play("sv_keeper_dark");
+            StoryFlags.Set("achievement.linesman");
         }
         else if (live > 0 && FinisherOpen) { FinisherOpen = false; Arena.Stunned = false; }
         // the stun ran out before the ring was closed in order: the player's posts drop and he takes one back at once

@@ -1,0 +1,106 @@
+{
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "draft": true,
+ "about": "Shop strings for the new systems: the catalog page (Menus and UI looks screen 2), mood sentences by district supply, and the merchant, apothecary, hunter, fence and barter voices.",
+ "source": "Claude/scripts/game_text.py (story thread). Ids from the built game (claude/v9-integration).",
+ "catalog": {
+  "buy": "Buy",
+  "sell": "Sell",
+  "page": "Page {n} of {of}",
+  "leave": "Leave",
+  "price": "{n} m",
+  "owned": "In pack: {n}",
+  "weight": "Weight {n}",
+  "supply_up": "{good} +{pct}%",
+  "supply_down": "{good} -{pct}%",
+  "sold_out": "Sold out",
+  "locked": "Out of reach (trust, coin)",
+  "stamp": {
+   "hostile": "Refused",
+   "wary": "Wary",
+   "known": "Known",
+   "trusted": "Trusted",
+   "sworn": "Sworn"
+  },
+  "hot": "Hot goods. Only a fence will take this.",
+  "unsellable": "Not for sale.",
+  "worth": "Worth {n} m here"
+ },
+ "mood": {
+  "normal": "Shelves are full and prices are what they were last week.",
+  "short_medicine": "Echo vials are scarce since the Reach road closed. Everyone's paying more.",
+  "short_food": "Bread's dear this week. The barges are late.",
+  "glut_hides": "Half the Reach has been hunting. Hides go cheap.",
+  "curfew": "The Guard closed the market early. Whatever you want, want it quickly.",
+  "after_bell": "Nobody's haggling today. People buy what they need and go home."
+ },
+ "merchant": {
+  "greet": [
+   "Come in out of the weather.",
+   "Look all you like. Touching costs extra.",
+   "Mind the low beam."
+  ],
+  "greet_trusted": [
+   "For you, I'll find the good ones in the back."
+  ],
+  "greet_wary": [
+   "Pay first, then take it. No offence."
+  ],
+  "greet_hostile": [
+   "We're closed. To you, anyway."
+  ],
+  "bought": [
+   "Good choice.",
+   "It's yours.",
+   "Don't bring it back broken."
+  ],
+  "sold": [
+   "I'll give you that much and not a mark more.",
+   "Fair enough. I'll find someone for it."
+  ],
+  "no_funds": [
+   "That's more than you've got.",
+   "Come back when your purse is heavier."
+  ],
+  "full_pack": [
+   "You can't carry it. Leave something first."
+  ],
+  "bye": [
+   "Safe roads.",
+   "Come again.",
+   "Mind the step."
+  ]
+ },
+ "apothecary": {
+  "who": "Apothecary",
+  "sells": "echo vials, salves, bandages",
+  "buys_forage": "I'll take herbs and roots off you. Honey too, if it's clean.",
+  "buys_sludge": "Sealed? Good. Put it on the low shelf and don't shake it.",
+  "buys_gland": "Wrap it. I don't want to see it, and I don't want to know whose it was.",
+  "sells_heal": "Vials mend faster than berries. Berries are cheaper."
+ },
+ "hunter": {
+  "who": "Hunters' lodge buyer",
+  "greet": "Hides on the bench, trophies on the hook. Meat goes round the back.",
+  "buys_hide": "Rough hide pays little. Oiled hide pays for itself. The Ring smith takes either.",
+  "trophy_buy": "I'll buy that. You'd do better to keep it, though. That's a story you can hang on a wall.",
+  "trophy_big": "I won't buy that. Nobody can afford it. Take it home and put it somewhere people will see it.",
+  "storm_horn": "That one still hums. Keep it away from my good knives."
+ },
+ "fence": {
+  "who": "Fence",
+  "greet": "Don't tell me where it came from. I'll guess.",
+  "buys_hot": "Hot. Half price, and you were never here.",
+  "beast_trophy": "A Beast Tribe trophy. The Nobles pay for these quietly. Very quietly.",
+  "cult_token": "Cult iron. I'll melt it. Nobody wears that in my district.",
+  "refuse": "Too hot even for me. Wait a few days."
+ },
+ "barter": {
+  "who": "Far-village trader",
+  "greet": "Coin's no good this far out. What have you brought?",
+  "salt": "Salt! Now we're talking.",
+  "bundle": "A whole bundle. You can have the pick of the shed.",
+  "nothing": "Then we've nothing to trade."
+ }
+}

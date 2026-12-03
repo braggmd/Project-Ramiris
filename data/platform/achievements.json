@@ -1,9 +1,9 @@
 {
  "schemaVersion": 1,
  "status": "DRAFT",
- "source": "systems thread gen_steam.py from story Claude/scripts/text/achievements.json",
+ "source": "tools/gen_achievements.py from story Claude/scripts/text/achievements.json",
  "note": "Steam API names ACH_<ID>; icons are placeholders (256x256 jpg, locked = grey), uploaded in Steamworks, never committed",
- "count": 67,
+ "count": 98,
  "achievements": [
   {
    "id": "st_equinox",
@@ -380,8 +380,6 @@
      "en_saiya"
     ]
    },
-   "icon": "achievements/en_all.jpg",
-   "iconLocked": "achievements/en_all_locked.jpg",
    "progress": [
     "en_ascension",
     "en_final_king",
@@ -392,7 +390,9 @@
     "en_unmaking",
     "en_damnation",
     "en_saiya"
-   ]
+   ],
+   "icon": "achievements/en_all.jpg",
+   "iconLocked": "achievements/en_all_locked.jpg"
   },
   {
    "id": "en_reborn",
@@ -526,8 +526,6 @@
      "power.draw"
     ]
    },
-   "icon": "achievements/lb_seven.jpg",
-   "iconLocked": "achievements/lb_seven_locked.jpg",
    "progress": [
     "power.pyre",
     "power.hoarfrost",
@@ -536,7 +534,9 @@
     "power.thrum",
     "power.dawnlight",
     "power.draw"
-   ]
+   ],
+   "icon": "achievements/lb_seven.jpg",
+   "iconLocked": "achievements/lb_seven_locked.jpg"
   },
   {
    "id": "lb_trial_first",
@@ -573,8 +573,6 @@
      "labyrinth.draw.trial"
     ]
    },
-   "icon": "achievements/lb_trial_all.jpg",
-   "iconLocked": "achievements/lb_trial_all_locked.jpg",
    "progress": [
     "labyrinth.pyre.trial",
     "labyrinth.hoarfrost.trial",
@@ -583,7 +581,9 @@
     "labyrinth.thrum.trial",
     "labyrinth.dawnlight.trial",
     "labyrinth.draw.trial"
-   ]
+   ],
+   "icon": "achievements/lb_trial_all.jpg",
+   "iconLocked": "achievements/lb_trial_all_locked.jpg"
   },
   {
    "id": "lb_own_step",
@@ -620,8 +620,6 @@
      "labyrinth.draw.echo"
     ]
    },
-   "icon": "achievements/lb_echo_all.jpg",
-   "iconLocked": "achievements/lb_echo_all_locked.jpg",
    "progress": [
     "labyrinth.pyre.echo",
     "labyrinth.hoarfrost.echo",
@@ -630,7 +628,9 @@
     "labyrinth.thrum.echo",
     "labyrinth.dawnlight.echo",
     "labyrinth.draw.echo"
-   ]
+   ],
+   "icon": "achievements/lb_echo_all.jpg",
+   "iconLocked": "achievements/lb_echo_all_locked.jpg"
   },
   {
    "id": "pw_surge",
@@ -866,15 +866,15 @@
      "raid.last_tithe.ended"
     ]
    },
-   "icon": "achievements/cu_raid_all.jpg",
-   "iconLocked": "achievements/cu_raid_all_locked.jpg",
    "progress": [
     "raid.ash_hounds.ended",
     "raid.grey_choir.ended",
     "raid.tallow_men.ended",
     "raid.redcaps.ended",
     "raid.last_tithe.ended"
-   ]
+   ],
+   "icon": "achievements/cu_raid_all.jpg",
+   "iconLocked": "achievements/cu_raid_all_locked.jpg"
   },
   {
    "id": "ci_bell",
@@ -1123,8 +1123,7 @@
     ]
    },
    "icon": "achievements/cp_join.jpg",
-   "iconLocked": "achievements/cp_join_locked.jpg",
-   "bothSeats": true
+   "iconLocked": "achievements/cp_join_locked.jpg"
   },
   {
    "id": "cp_revive",
@@ -1140,8 +1139,7 @@
     ]
    },
    "icon": "achievements/cp_revive.jpg",
-   "iconLocked": "achievements/cp_revive_locked.jpg",
-   "bothSeats": true
+   "iconLocked": "achievements/cp_revive_locked.jpg"
   },
   {
    "id": "cp_lab",
@@ -1157,8 +1155,7 @@
     ]
    },
    "icon": "achievements/cp_lab.jpg",
-   "iconLocked": "achievements/cp_lab_locked.jpg",
-   "bothSeats": true
+   "iconLocked": "achievements/cp_lab_locked.jpg"
   },
   {
    "id": "cp_keeper",
@@ -1174,8 +1171,7 @@
     ]
    },
    "icon": "achievements/cp_keeper.jpg",
-   "iconLocked": "achievements/cp_keeper_locked.jpg",
-   "bothSeats": true
+   "iconLocked": "achievements/cp_keeper_locked.jpg"
   },
   {
    "id": "cp_tether",
@@ -1191,8 +1187,510 @@
     ]
    },
    "icon": "achievements/cp_tether.jpg",
-   "iconLocked": "achievements/cp_tether_locked.jpg",
-   "bothSeats": true
+   "iconLocked": "achievements/cp_tether_locked.jpg"
+  },
+  {
+   "id": "cb_yard",
+   "api": "ACH_CB_YARD",
+   "group": "Combat",
+   "name": "Stone Day",
+   "desc": "Finish Sergeant Holm's lessons in the yard.",
+   "hidden": false,
+   "when": "combat onboarding yard complete (Holm's watch ends)",
+   "rule": {
+    "any": [
+     "ob.yard.done"
+    ]
+   },
+   "icon": "achievements/cb_yard.jpg",
+   "iconLocked": "achievements/cb_yard_locked.jpg"
+  },
+  {
+   "id": "cb_deflect",
+   "api": "ACH_CB_DEFLECT",
+   "group": "Combat",
+   "name": "Turned Aside",
+   "desc": "Deflect a blow at the last moment.",
+   "hidden": false,
+   "when": "first deflect (combat event: parry window hit)",
+   "rule": {
+    "any": [
+     "achievement.deflect"
+    ]
+   },
+   "icon": "achievements/cb_deflect.jpg",
+   "iconLocked": "achievements/cb_deflect_locked.jpg"
+  },
+  {
+   "id": "cb_deflect_ten",
+   "api": "ACH_CB_DEFLECT_TEN",
+   "group": "Combat",
+   "name": "Nothing Gets Through",
+   "desc": "Deflect ten blows in one fight without being hit.",
+   "hidden": false,
+   "when": "10 deflects in one fight, no damage taken (combat event)",
+   "rule": {
+    "any": [
+     "achievement.deflect_ten"
+    ]
+   },
+   "icon": "achievements/cb_deflect_ten.jpg",
+   "iconLocked": "achievements/cb_deflect_ten_locked.jpg"
+  },
+  {
+   "id": "cb_perilous",
+   "api": "ACH_CB_PERILOUS",
+   "group": "Combat",
+   "name": "Read the Red",
+   "desc": "Get clear of a perilous attack.",
+   "hidden": false,
+   "when": "first perilous tell avoided (combat event)",
+   "rule": {
+    "any": [
+     "achievement.perilous"
+    ]
+   },
+   "icon": "achievements/cb_perilous.jpg",
+   "iconLocked": "achievements/cb_perilous_locked.jpg"
+  },
+  {
+   "id": "cb_guard_break",
+   "api": "ACH_CB_GUARD_BREAK",
+   "group": "Combat",
+   "name": "Wide Open",
+   "desc": "Break a foe's guard.",
+   "hidden": false,
+   "when": "first guard break on a foe (combat event)",
+   "rule": {
+    "any": [
+     "achievement.guard_break"
+    ]
+   },
+   "icon": "achievements/cb_guard_break.jpg",
+   "iconLocked": "achievements/cb_guard_break_locked.jpg"
+  },
+  {
+   "id": "cb_weave",
+   "api": "ACH_CB_WEAVE",
+   "group": "Combat",
+   "name": "Woven",
+   "desc": "Land a weave art.",
+   "hidden": false,
+   "when": "first weave art hit (WeaveArts)",
+   "rule": {
+    "any": [
+     "achievement.weave.*"
+    ]
+   },
+   "icon": "achievements/cb_weave.jpg",
+   "iconLocked": "achievements/cb_weave_locked.jpg"
+  },
+  {
+   "id": "cb_weave_all",
+   "api": "ACH_CB_WEAVE_ALL",
+   "group": "Combat",
+   "name": "Every Thread",
+   "desc": "Land a weave art with all seven powers.",
+   "hidden": true,
+   "when": "weave art hit with each power (pyre, hoarfrost, volt, aqua, thrum, draw, dawnlight)",
+   "rule": {
+    "all": [
+     "achievement.weave.pyre",
+     "achievement.weave.hoarfrost",
+     "achievement.weave.volt",
+     "achievement.weave.aqua",
+     "achievement.weave.thrum",
+     "achievement.weave.draw",
+     "achievement.weave.dawnlight"
+    ]
+   },
+   "icon": "achievements/cb_weave_all.jpg",
+   "iconLocked": "achievements/cb_weave_all_locked.jpg"
+  },
+  {
+   "id": "cb_finisher_weave",
+   "api": "ACH_CB_FINISHER_WEAVE",
+   "group": "Combat",
+   "name": "Woven Shut",
+   "desc": "Finish a foe with a weave art.",
+   "hidden": false,
+   "when": "finisher where the last step is a weave art (WeaveArts finisher)",
+   "rule": {
+    "any": [
+     "achievement.finisher_weave"
+    ]
+   },
+   "icon": "achievements/cb_finisher_weave.jpg",
+   "iconLocked": "achievements/cb_finisher_weave_locked.jpg"
+  },
+  {
+   "id": "cb_warden",
+   "api": "ACH_CB_WARDEN",
+   "group": "Combat",
+   "name": "Cinders Out",
+   "desc": "Beat the Cinder Warden without letting its fire touch you twice.",
+   "hidden": false,
+   "when": "Cinder Warden defeated, at most one fire hit taken",
+   "rule": {
+    "any": [
+     "achievement.warden_clean"
+    ]
+   },
+   "icon": "achievements/cb_warden.jpg",
+   "iconLocked": "achievements/cb_warden_locked.jpg"
+  },
+  {
+   "id": "cb_linesman",
+   "api": "ACH_CB_LINESMAN",
+   "group": "Combat",
+   "name": "Six Posts Dark",
+   "desc": "Beat the Linesman by putting out all six posts.",
+   "hidden": true,
+   "when": "Linesman finisher (all six posts dark)",
+   "rule": {
+    "any": [
+     "achievement.linesman"
+    ]
+   },
+   "icon": "achievements/cb_linesman.jpg",
+   "iconLocked": "achievements/cb_linesman_locked.jpg"
+  },
+  {
+   "id": "cb_bride",
+   "api": "ACH_CB_BRIDE",
+   "group": "Combat",
+   "name": "Thaw",
+   "desc": "Beat the Rime Bride.",
+   "hidden": true,
+   "when": "Rime Bride defeated",
+   "rule": {
+    "any": [
+     "labyrinth.hoarfrost.keeper",
+     "achievement.bride"
+    ]
+   },
+   "icon": "achievements/cb_bride.jpg",
+   "iconLocked": "achievements/cb_bride_locked.jpg"
+  },
+  {
+   "id": "cb_hands",
+   "api": "ACH_CB_HANDS",
+   "group": "Combat",
+   "name": "Two Hands, Two Minds",
+   "desc": "Hold a different power in each hand and land their reaction.",
+   "hidden": false,
+   "when": "first cross reaction from two hands",
+   "rule": {
+    "any": [
+     "achievement.cross_hands"
+    ]
+   },
+   "icon": "achievements/cb_hands.jpg",
+   "iconLocked": "achievements/cb_hands_locked.jpg"
+  },
+  {
+   "id": "cb_twin",
+   "api": "ACH_CB_TWIN",
+   "group": "Combat",
+   "name": "Twice Over",
+   "desc": "Cast the same power from both hands.",
+   "hidden": false,
+   "when": "first Twin-Cast",
+   "rule": {
+    "any": [
+     "achievement.twin_cast"
+    ]
+   },
+   "icon": "achievements/cb_twin.jpg",
+   "iconLocked": "achievements/cb_twin_locked.jpg"
+  },
+  {
+   "id": "cb_smith",
+   "api": "ACH_CB_SMITH",
+   "group": "Combat",
+   "name": "Honed",
+   "desc": "Have a smith raise a weapon's grade.",
+   "hidden": false,
+   "when": "first Smith upgrade",
+   "rule": {
+    "any": [
+     "achievement.smith"
+    ]
+   },
+   "icon": "achievements/cb_smith.jpg",
+   "iconLocked": "achievements/cb_smith_locked.jpg"
+  },
+  {
+   "id": "cb_storied",
+   "api": "ACH_CB_STORIED",
+   "group": "Combat",
+   "name": "Storied",
+   "desc": "Have a weapon raised as far as it will go.",
+   "hidden": true,
+   "when": "any weapon at grade 5 (Storied)",
+   "rule": {
+    "any": [
+     "achievement.storied"
+    ]
+   },
+   "icon": "achievements/cb_storied.jpg",
+   "iconLocked": "achievements/cb_storied_locked.jpg"
+  },
+  {
+   "id": "el_steam",
+   "api": "ACH_EL_STEAM",
+   "group": "Elements",
+   "name": "Lost in the Steam",
+   "desc": "Hide in steam you made yourself.",
+   "hidden": false,
+   "when": "first Steam Veil, or steam made by Pyre on water, with the player inside it",
+   "rule": {
+    "any": [
+     "achievement.steam"
+    ]
+   },
+   "icon": "achievements/el_steam.jpg",
+   "iconLocked": "achievements/el_steam_locked.jpg"
+  },
+  {
+   "id": "el_conduct",
+   "api": "ACH_EL_CONDUCT",
+   "group": "Elements",
+   "name": "The Whole Pool",
+   "desc": "Shock a pool with three foes standing in it.",
+   "hidden": false,
+   "when": "Volt into a connected water body hits 3 or more foes",
+   "rule": {
+    "any": [
+     "achievement.conduct"
+    ]
+   },
+   "icon": "achievements/el_conduct.jpg",
+   "iconLocked": "achievements/el_conduct_locked.jpg"
+  },
+  {
+   "id": "el_metal",
+   "api": "ACH_EL_METAL",
+   "group": "Elements",
+   "name": "Mind the Railing",
+   "desc": "Send a shock along metal into a foe.",
+   "hidden": false,
+   "when": "a foe charged through a Metal surface or catwalk (conduction)",
+   "rule": {
+    "any": [
+     "achievement.metal"
+    ]
+   },
+   "icon": "achievements/el_metal.jpg",
+   "iconLocked": "achievements/el_metal_locked.jpg"
+  },
+  {
+   "id": "el_shatter",
+   "api": "ACH_EL_SHATTER",
+   "group": "Elements",
+   "name": "Glass Jaw",
+   "desc": "Shatter a frozen foe.",
+   "hidden": false,
+   "when": "first frozen shatter on a foe (combat event)",
+   "rule": {
+    "any": [
+     "achievement.shatter"
+    ]
+   },
+   "icon": "achievements/el_shatter.jpg",
+   "iconLocked": "achievements/el_shatter_locked.jpg"
+  },
+  {
+   "id": "el_brittle",
+   "api": "ACH_EL_BRITTLE",
+   "group": "Elements",
+   "name": "Cold Iron",
+   "desc": "Shatter metal made brittle by cold.",
+   "hidden": false,
+   "when": "a Brittle metal piece breaks",
+   "rule": {
+    "any": [
+     "achievement.brittle"
+    ]
+   },
+   "icon": "achievements/el_brittle.jpg",
+   "iconLocked": "achievements/el_brittle_locked.jpg"
+  },
+  {
+   "id": "el_wildfire",
+   "api": "ACH_EL_WILDFIRE",
+   "group": "Elements",
+   "name": "Dry Season",
+   "desc": "Start a grass fire that catches a foe.",
+   "hidden": false,
+   "when": "fire spread from a player cast reaches a foe",
+   "rule": {
+    "any": [
+     "achievement.wildfire"
+    ]
+   },
+   "icon": "achievements/el_wildfire.jpg",
+   "iconLocked": "achievements/el_wildfire_locked.jpg"
+  },
+  {
+   "id": "el_black_ice",
+   "api": "ACH_EL_BLACK_ICE",
+   "group": "Elements",
+   "name": "Black Ice",
+   "desc": "Knock three foes down on ice you made.",
+   "hidden": false,
+   "when": "3 foes knocked down on player-made ice in one fight",
+   "rule": {
+    "any": [
+     "achievement.black_ice"
+    ]
+   },
+   "icon": "achievements/el_black_ice.jpg",
+   "iconLocked": "achievements/el_black_ice_locked.jpg"
+  },
+  {
+   "id": "el_sludge",
+   "api": "ACH_EL_SLUDGE",
+   "group": "Elements",
+   "name": "Wash It Clean",
+   "desc": "Wash sludge away for good with clean water.",
+   "hidden": false,
+   "when": "first Sludge cell turned to clean water by Aqua",
+   "rule": {
+    "any": [
+     "achievement.sludge"
+    ]
+   },
+   "icon": "achievements/el_sludge.jpg",
+   "iconLocked": "achievements/el_sludge_locked.jpg"
+  },
+  {
+   "id": "el_flash",
+   "api": "ACH_EL_FLASH",
+   "group": "Elements",
+   "name": "Oil and Spark",
+   "desc": "Set an oiled foe alight.",
+   "hidden": false,
+   "when": "first oil flash on a foe",
+   "rule": {
+    "any": [
+     "achievement.flash"
+    ]
+   },
+   "icon": "achievements/el_flash.jpg",
+   "iconLocked": "achievements/el_flash_locked.jpg"
+  },
+  {
+   "id": "el_glyphs",
+   "api": "ACH_EL_GLYPHS",
+   "group": "Elements",
+   "name": "Old Words",
+   "desc": "Light hidden marks on ancient stone with Dawnlight.",
+   "hidden": false,
+   "when": "first glyph revealed by Light",
+   "rule": {
+    "any": [
+     "achievement.glyphs"
+    ]
+   },
+   "icon": "achievements/el_glyphs.jpg",
+   "iconLocked": "achievements/el_glyphs_locked.jpg"
+  },
+  {
+   "id": "el_grammar_ten",
+   "api": "ACH_EL_GRAMMAR_TEN",
+   "group": "Elements",
+   "name": "Field Grammar",
+   "desc": "Write ten reactions into your Field Notes.",
+   "hidden": false,
+   "when": "10 Field Grammar entries seen (codex)",
+   "rule": {
+    "any": [
+     "achievement.grammar_ten"
+    ]
+   },
+   "icon": "achievements/el_grammar_ten.jpg",
+   "iconLocked": "achievements/el_grammar_ten_locked.jpg"
+  },
+  {
+   "id": "el_rain",
+   "api": "ACH_EL_RAIN",
+   "group": "Elements",
+   "name": "Rain on the Reach",
+   "desc": "Shock a foe across open ground in the rain.",
+   "hidden": false,
+   "when": "Volt chain over wet outdoor ground during rain",
+   "rule": {
+    "any": [
+     "achievement.rain_chain"
+    ]
+   },
+   "icon": "achievements/el_rain.jpg",
+   "iconLocked": "achievements/el_rain_locked.jpg"
+  },
+  {
+   "id": "wd_forage",
+   "api": "ACH_WD_FORAGE",
+   "group": "The Wild",
+   "name": "Off the Land",
+   "desc": "Eat something you found on the road.",
+   "hidden": false,
+   "when": "first forage heal eaten",
+   "rule": {
+    "any": [
+     "achievement.forage"
+    ]
+   },
+   "icon": "achievements/wd_forage.jpg",
+   "iconLocked": "achievements/wd_forage_locked.jpg"
+  },
+  {
+   "id": "wd_trophy",
+   "api": "ACH_WD_TROPHY",
+   "group": "The Wild",
+   "name": "On the Wall",
+   "desc": "Set a hunt trophy on a shelf at home.",
+   "hidden": false,
+   "when": "first trophy shelved (home)",
+   "rule": {
+    "any": [
+     "achievement.trophy_shelved"
+    ]
+   },
+   "icon": "achievements/wd_trophy.jpg",
+   "iconLocked": "achievements/wd_trophy_locked.jpg"
+  },
+  {
+   "id": "wd_drake",
+   "api": "ACH_WD_DRAKE",
+   "group": "The Wild",
+   "name": "Crest of the Coast",
+   "desc": "Take the Azure Drake's crest.",
+   "hidden": true,
+   "when": "trophy_azure_drake picked up",
+   "rule": {
+    "any": [
+     "found.trophy_azure_drake"
+    ]
+   },
+   "icon": "achievements/wd_drake.jpg",
+   "iconLocked": "achievements/wd_drake_locked.jpg"
+  },
+  {
+   "id": "wd_thunderhoof",
+   "api": "ACH_WD_THUNDERHOOF",
+   "group": "The Wild",
+   "name": "Storm Bull",
+   "desc": "Take the Thunderhoof's horn.",
+   "hidden": true,
+   "when": "trophy_thunderhoof picked up",
+   "rule": {
+    "any": [
+     "found.trophy_thunderhoof"
+    ]
+   },
+   "icon": "achievements/wd_thunderhoof.jpg",
+   "iconLocked": "achievements/wd_thunderhoof_locked.jpg"
   }
  ]
 }

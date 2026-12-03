@@ -1,0 +1,115 @@
+{
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "draft": true,
+ "about": "Smith dialogue (Garrow in the Ring, built; Brannock at the Pyre forge, from the Menus and UI looks) and the work order card. {braces} filled by the game.",
+ "source": "Claude/scripts/game_text.py (story thread). Ids from the built game (claude/v9-integration).",
+ "smiths": {
+  "garrow": {
+   "name": "Garrow",
+   "role": "Ring smith",
+   "where": "Lumen Ring, the forge under the arcade (built: SmithPage)",
+   "greet": [
+    "Show me what you carry and what you can pay. I don't do recipes.",
+    "Back again. Put it on the bench and let me look at it.",
+    "If it's bent, I'll straighten it. If it's broken, I'll tell you so."
+   ],
+   "greet_trusted": [
+    "There you are. I kept the good coal back for you."
+   ],
+   "greet_wanted": [
+    "The Guard came asking. I said I hadn't seen you. Be quick."
+   ],
+   "pick": "Which one?",
+   "quote": "{grade} next. {marks} marks, and bring me {materials}.",
+   "done": [
+    "There. {item}, {grade}.",
+    "{item}, {grade}. Try the weight of it.",
+    "Done. Don't waste it on a door."
+   ],
+   "done_storied": "That's as far as steel goes. Anything more and it'd be a different blade.",
+   "no_marks": "That's short. Come back with the rest.",
+   "no_materials": "I need {missing} first. I can't hammer coin into it.",
+   "top_grade": "It can't go any higher. I'd only spoil it.",
+   "cap": "It's {quality} stock. It won't hold past +{cap}, whatever you pay me.",
+   "nothing": "Nothing here a smith can raise.",
+   "repair_quote": "The edge is at {pct}. {marks} marks to put it back.",
+   "repair_done": "Sharp again. Use a whetstone between visits and you'll see me less.",
+   "repair_full": "That edge is fine. Keep your marks.",
+   "hot_goods": "This was somebody else's last week. I don't touch it till it cools.",
+   "leave": [
+    "Mind the step.",
+    "Bring it back when it's dull.",
+    "Go on. I've got shoes to make."
+   ],
+   "idle": [
+    "The Ring buys more hinges than swords. Swords pay better.",
+    "Pyre folk think they can do my job. They can heat a forge. Heating isn't the job."
+   ]
+  },
+  "brannock": {
+   "name": "Brannock",
+   "role": "Forge master, Pyre district",
+   "where": "The Pyre district forge (the Menus and UI looks work order card)",
+   "greet": [
+    "Work order or repair? Talk while I hammer.",
+    "Put it down there. No, there. Where the light is."
+   ],
+   "greet_trusted": [
+    "Thought you'd be back. That edge never lasts with you."
+   ],
+   "greet_wanted": [
+    "You're hot. I don't want the Guard in my yard. Quick work only."
+   ],
+   "pick": "What are we raising?",
+   "quote": "To {grade}: {marks} marks and {materials}. {wait}",
+   "wait": {
+    "now": "I'll do it while you wait.",
+    "morning": "Come back in the morning.",
+    "day": "Give me a full day."
+   },
+   "done": [
+    "Done. {item}, {grade}.",
+    "{item}. Feel that? That's {grade}."
+   ],
+   "no_marks": "Coin first. The coal doesn't buy itself.",
+   "no_materials": "Bring me {missing}. Then we talk.",
+   "top_grade": "Nothing left to give it. That's {grade}.",
+   "cap": "{quality} stock. It'll take +{cap} and crack at the next.",
+   "repair_quote": "Dull. {marks} marks for the edge.",
+   "repair_done": "That'll bite again.",
+   "pyre_offer": "You've got the fire in you. Heat the forge for me and I'll knock fifteen off.",
+   "pyre_done": "That's a good heat. Fifteen off, as promised.",
+   "pyre_no": "Fair. I'll heat it the slow way, and you'll pay the slow price.",
+   "leave": [
+    "Shut the yard gate behind you.",
+    "Don't let it rust."
+   ]
+  }
+ },
+ "workOrder": {
+  "title": "Work order",
+  "item": "Item",
+  "grade": "Grade",
+  "cost": "Cost",
+  "materials": "Materials",
+  "wait": "Ready",
+  "wait_now": "While you wait",
+  "wait_morning": "Next morning",
+  "wait_day": "One day",
+  "stamp_done": "Done",
+  "edge": "Edge {pct}%",
+  "repair_cost": "Repair: {marks} marks",
+  "pyre": "Heat the forge with Pyre: 15% off",
+  "cap": "Quality cap +{cap}",
+  "hints": {
+   "order": "Order",
+   "repair": "Repair",
+   "pyre": "Heat with Pyre",
+   "leave": "Leave",
+   "choose": "Choose"
+  },
+  "toast_ready": "{smith}: your {item} is ready",
+  "toast_upgraded": "{item} is now {grade}"
+ }
+}

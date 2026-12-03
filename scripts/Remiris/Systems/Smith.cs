@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Remiris.Core;
 using Remiris.Story;
 
 namespace Remiris.Systems;
@@ -106,6 +107,8 @@ public static class Smith
         int g = Grade(itemId) + 1;
         WorldState.Set(GradeKey + itemId, g);
         Remiris.Playtest.PlaytestLog.Ev("smith.upgrade", ("item", itemId), ("grade", g));
+        StoryFlags.Set("achievement.smith");
+        if (g >= 5) StoryFlags.Set("achievement.storied");
         Upgraded?.Invoke(itemId, g);
         return true;
     }

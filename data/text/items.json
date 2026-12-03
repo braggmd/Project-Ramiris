@@ -2,8 +2,8 @@
  "schemaVersion": 1,
  "status": "DRAFT",
  "draft": true,
- "about": "Name and description for every item in data/items/items.json.",
- "source": "Claude/scripts/ingame_text.py (story thread). Ids from /mnt/project-files/v9-data/data/ (systems thread).",
+ "about": "Name and description for every item in data/items/items.json (159 rows, the 39 new ones added), smith grade strings, forage and trophy strings. Drop-in for data/text/items.json.",
+ "source": "Claude/scripts/game_text.py (story thread). Ids from the built game (claude/v9-integration).",
  "items": {
   "street_cleaver": {
    "name": "Street Cleaver",
@@ -427,7 +427,7 @@
   },
   "lockpick_set_master": {
    "name": "Lockpick Set (master)",
-   "desc": "A master's set in a leather roll. Even the Houses' locks open, with patience."
+   "desc": "A master's set in a leather roll. Even the Houses' locks open, given time."
   },
   "aetherium": {
    "name": "Aetherium",
@@ -484,6 +484,259 @@
   "barter_bundle": {
    "name": "Barter Bundle",
    "desc": "Goods tied up for trade: salt, cloth, needles, tea. Worth more far from the city than in it."
+  },
+  "herb": {
+   "name": "Wild Herb",
+   "desc": "A bitter green leaf the Almoner's healers chew for cuts. It tastes like a scolding and works like one.",
+   "heals": {
+    "hp": 9
+   }
+  },
+  "berry": {
+   "name": "Wild Berries",
+   "desc": "A handful of hedge berries, sour until the first frost. Good for the legs on a long road.",
+   "heals": {
+    "hp": 6,
+    "stamina": 15
+   }
+  },
+  "honey": {
+   "name": "Wild Honey",
+   "desc": "A comb cut from a wild hive, still warm from the sun. Mends a little and puts heart back in your stride.",
+   "heals": {
+    "hp": 12,
+    "stamina": 20
+   }
+  },
+  "mushroom": {
+   "name": "Ring Mushroom",
+   "desc": "A pale mushroom that grows in circles where the grass is thin. Safe to eat. The circles are a different story.",
+   "heals": {
+    "hp": 8
+   }
+  },
+  "root": {
+   "name": "Bitter Root",
+   "desc": "A twist of root the Windborne chew on night rides. Keeps the eyes open and the stomach quiet.",
+   "heals": {
+    "hp": 6,
+    "stamina": 10
+   }
+  },
+  "glow_moss": {
+   "name": "Glow Moss",
+   "desc": "Moss that holds a faint light after dark. Held on the tongue, it steadies a power's charge.",
+   "heals": {
+    "energy": 10
+   }
+  },
+  "meat_small": {
+   "name": "Small Game Meat",
+   "desc": "Rabbit or bird, cooked over whatever fire you had. Plain food for a hard day.",
+   "heals": {
+    "hp": 8,
+    "stamina": 6
+   }
+  },
+  "meat": {
+   "name": "Game Meat",
+   "desc": "A good cut from a deer or a boar. Eat it hot and the next hill looks smaller.",
+   "heals": {
+    "hp": 14,
+    "stamina": 10
+   }
+  },
+  "fish_glow": {
+   "name": "Glowfin",
+   "desc": "A shore fish that shines blue-green in the dark. It mends the body and wakes up a tired power.",
+   "heals": {
+    "hp": 10,
+    "stamina": 10,
+    "energy": 6
+   }
+  },
+  "salt": {
+   "name": "Pan Salt",
+   "desc": "Grey salt raked from the shore pans. Every cook in the Ring wants it, and the far villages want it more."
+  },
+  "calcified_bone": {
+   "name": "Calcified Bone",
+   "desc": "Bone gone white and stony at the joints. Apothecaries grind it for the stiffness sickness, which seems backwards."
+  },
+  "tallow": {
+   "name": "Tallow",
+   "desc": "Rendered animal fat poured into a block. It makes candles in the Ring and keeps boots dry on the road."
+  },
+  "fat": {
+   "name": "Rendered Fat",
+   "desc": "Cooked-down fat in a waxed pot. Kitchens pay well for it in the cold months."
+  },
+  "sludge": {
+   "name": "Sealed Sludge Jar",
+   "desc": "Thrall sludge sealed under wax. The apothecaries buy it and won't say what for. It moves when you aren't looking."
+  },
+  "hybrid_part": {
+   "name": "Hybrid Gland",
+   "desc": "A gland cut from a hybrid corpse, still faintly warm. Healers pay for it. Most of them don't ask where you got it."
+  },
+  "antler": {
+   "name": "Antler",
+   "desc": "A shed antler from a Reach stag. Worn on a cord, it says you walked far enough to find one."
+  },
+  "horn": {
+   "name": "Horn",
+   "desc": "A curved horn from a plains bull. Polished up, it hangs well from a belt."
+  },
+  "tusk": {
+   "name": "Tusk",
+   "desc": "A yellowed boar's tusk, still sharp. Hunters wear them so other hunters stop asking."
+  },
+  "fang": {
+   "name": "Fang",
+   "desc": "A long fang from a hill cat. Strung on a thong, it clicks against your collar when you run."
+  },
+  "claw": {
+   "name": "Claw",
+   "desc": "A hooked claw from a cave bear. The Windborne say it keeps bad dreams on the far side of the tent."
+  },
+  "storm_horn": {
+   "name": "Storm Horn",
+   "desc": "A horn from a beast that grazed too close to the edge storm. It still hums when the weather turns."
+  },
+  "drake_scale": {
+   "name": "Drake Scale",
+   "desc": "A scale from a shore drake, blue at the edges. It catches the light like wet slate."
+  },
+  "pearl": {
+   "name": "Pearl",
+   "desc": "A pearl from the reef beds, cloudy and warm-toned. The Thalor wear them to show they've been diving."
+  },
+  "shell": {
+   "name": "Spiral Shell",
+   "desc": "A spiral shell from the shallows. Children in the Ring trade them like coins."
+  },
+  "feather": {
+   "name": "Feather",
+   "desc": "A plain feather from a field bird. Tuck it in a hat band and see who notices."
+  },
+  "feather_fine": {
+   "name": "Fine Feather",
+   "desc": "A long feather barred in brown and cream. The Solari pay for these to trim their hats."
+  },
+  "feather_storm": {
+   "name": "Storm Feather",
+   "desc": "A feather from a bird that flies the storm's edge. It stands up on its own when lightning is near."
+  },
+  "beast_trophy": {
+   "name": "Beast Tribe Trophy",
+   "desc": "A carved token taken from a Beast Tribe war camp. Set it on a shelf at home. Don't wear it in the Reach."
+  },
+  "cult_token": {
+   "name": "Cult Token",
+   "desc": "A disc of black iron stamped with the Cult's mark. Wearing it in the city starts arguments."
+  },
+  "trophy_azure_drake": {
+   "name": "Azure Drake Crest",
+   "desc": "The crest of the great drake of the Azure coast. Too heavy to wear. It belongs on the wall of a home."
+  },
+  "trophy_thunderhoof": {
+   "name": "Thunderhoof Horn",
+   "desc": "A horn from the Thunderhoof, the storm bull of the Reach. Set on a shelf, it crackles in a thunderstorm."
+  },
+  "regressors_locket": {
+   "name": "Regressor's Locket",
+   "desc": "A locket you don't remember buying. Open it on the map to see where you fell last time, and what did it."
+  },
+  "second_life_lantern": {
+   "name": "Second-life Lantern",
+   "desc": "A hand lantern that burns in the colours of the powers you carry. Lit, the dark around it counts as day."
+  },
+  "brides_ring": {
+   "name": "The Bride's Ring",
+   "desc": "A ring of clear ice that never melts. Hoarfrost cast on someone you spared holds them still without hurting them."
+  },
+  "tide_reader_charm": {
+   "name": "Tide-reader Charm",
+   "desc": "A charm of knotted seaweed and glass. You can feel wet ground and dark water through the walls nearby."
+  },
+  "warden_hide_coat": {
+   "name": "Warden-hide Coat",
+   "desc": "A coat cut from the Cinder King's hide. Fire barely touches you. Water clings to you twice as long."
+  },
+  "shard_glass_blade": {
+   "name": "Shard-glass Blade",
+   "desc": "A blade of the Celestial's glass, very light. Every third strike cracks one layer of a ward."
+  },
+  "first_kings_spare_pin": {
+   "name": "The First King's Spare Pin",
+   "desc": "A plain pin the First King kept in case he lost the first one. Crystal shrines mend you fully while you wear it."
+  },
+  "childs_wooden_sword": {
+   "name": "A Child's Wooden Sword",
+   "desc": "Your old toy sword from the bedroom. It hits far harder than it should. Nobody here will laugh."
   }
+ },
+ "grades": {
+  "names": [
+   "Plain",
+   "Honed",
+   "Tempered",
+   "Balanced",
+   "Masterwork",
+   "Storied"
+  ],
+  "tag": "{name} +{n}",
+  "weapon": [
+   "As it came from the maker.",
+   "The edge has been taken back and set true.",
+   "Heat-treated twice. It holds an edge through a long fight.",
+   "Rebalanced in the hand. It comes back from a swing quicker.",
+   "A master's work. It cuts deeper than it has any right to.",
+   "It has a story now, and the smith put it into the steel."
+  ],
+  "armour": [
+   "As it came from the maker.",
+   "Restitched where it pulled and oiled where it cracked.",
+   "Reinforced at the shoulders and the ribs.",
+   "Refitted to your frame. It moves when you move.",
+   "A master's fitting. Blows slide off it.",
+   "Worn so long and mended so well it feels like your own skin."
+  ],
+  "quality": {
+   "common": "Common",
+   "fine": "Fine",
+   "masterwork": "Master-made",
+   "relic": "Relic"
+  },
+  "quality_cap": "Quality {quality}: the smith can take it to +{cap}.",
+  "edge": {
+   "sharp": "Sharp",
+   "dulled": "Dulled",
+   "blunt": "Blunt",
+   "line": "Edge {pct}%"
+  },
+  "resonant": {
+   "empty": "Empty Resonant slot",
+   "holds": "Resonant slot: {crystal}"
+  }
+ },
+ "forage": {
+  "use": "Eat",
+  "eaten": "Ate {item}",
+  "heal_line": {
+   "hp": "+{n} health",
+   "stamina": "+{n} stamina",
+   "energy": "+{n} power charge"
+  },
+  "auto_eat": "No bandage. You eat the best thing in your pack.",
+  "nothing": "Nothing in your pack to eat.",
+  "full": "You're not hurt enough to bother."
+ },
+ "trophies": {
+  "wear_charm": "Wear as a charm",
+  "wear_shelf": "Set on a shelf at home",
+  "shelf_only": "Too big to wear. It belongs on a shelf.",
+  "no_home": "You need a home with a shelf for this one.",
+  "on_shelf": "On your shelf: {item}"
  }
 }
