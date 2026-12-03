@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] The Crawl with Rhen.
+  "id": "dw_r2_rhen",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen",
+      "line": "A rider on his belly in a hole.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Rhen",
+      "line": "If my mother could see me she'd laugh herself off her horse."
+    }
+  ],
+  "need": [
+    "comp.rhen.state=party"
+  ]
+}

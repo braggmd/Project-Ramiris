@@ -263,6 +263,7 @@ public partial class DawnKit : SiteKit
     // ------------------------------------------------------------------
     protected override void Tick(float d)
     {
+        StoryTick(d);
         Clock += d;
         if (_band != null && Room("dawn_r1") is not null) _band.GlobalPosition = At("dawn_r1", new Vector3(BandX, 0.02f, 0));
         for (int i = _pools.Count - 1; i >= 0; i--)

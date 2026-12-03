@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] The Waiting Room with Lirael.
+  "id": "ft_r2_lirael",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lirael",
+      "line": "Sit with me, if you like. It goes quicker with two.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Lirael",
+      "line": "It doesn't really, but it feels like it."
+    }
+  ],
+  "need": [
+    "comp.lirael.state=party"
+  ]
+}

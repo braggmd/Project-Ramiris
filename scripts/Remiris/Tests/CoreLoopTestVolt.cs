@@ -114,4 +114,38 @@ public partial class CoreLoopTest
         Check(ok, "hoarfrost: the Ice Dungeon's room scripts play once on entering each room, and the first fall in a room plays its line",
             $"played={string.Join(",", played)}", "volt");
     }
+
+    async Task DrawDawnBeatsTests()
+    {
+        StoryFlags.ClearPrefix("scene.dw_"); StoryFlags.ClearPrefix("scene.ft_");
+        LevelBeats.Enabled = false;
+        var lvl = Blockout.Build(this, "draw", P.GlobalPosition + new Vector3(0f, 80f, 7600f), null, spawnFoes: false);
+        await Frames(3);
+        var dk = lvl.Kit as DrawKit;
+        lvl.Entered.Add("draw_r1"); dk?.Step(0.02f);
+        lvl.Entered.Add("draw_r5"); dk?.StepInDrop(0); dk?.Step(0.02f);
+        var dp = dk?.Beats?.Played ?? new System.Collections.Generic.List<string>();
+        bool draw = dp.Contains("dw_r1") && dp.Contains("dw_r5") && dp.Contains("dw_r5_lost");
+        // the Last Listener: standing up mid-story still carries it
+        StoryFlags.Clear("labyrinth.draw.keeper"); StoryFlags.Clear("draw_listener_left_early");
+        var seat = lvl.Arena;
+        seat?.Sit(); seat?.Pick(0); seat?.Pick(0);
+        seat?.Leave();
+        bool left = StoryFlags.Has("labyrinth.draw.keeper") && StoryFlags.Has("draw_listener_left_early") && (seat?.SeatBeats?.Played.Contains("dw_ll_left") ?? false)
+                    && (seat?.SeatBeats?.Played.Contains("dw_ll_look") ?? false);
+        lvl.QueueFree(); await Frames(2);
+        var dl = Blockout.Build(this, "dawnlight", P.GlobalPosition + new Vector3(0f, 80f, 8600f), null, spawnFoes: false);
+        await Frames(3);
+        var wk = dl.Kit as DawnKit;
+        dl.Entered.Add("dawn_r1"); wk?.Step(0.02f);
+        dl.Entered.Add("dawn_r4"); wk?.MakePool(dl.GlobalPosition); wk?.Step(0.02f);
+        var fp = wk?.Beats?.Played ?? new System.Collections.Generic.List<string>();
+        bool dawn = fp.Contains("ft_r1") && fp.Contains("ft_r4") && fp.Contains("ft_r4_pool");
+        dl.QueueFree(); LevelBeats.Enabled = true;
+        StoryFlags.Clear("labyrinth.draw.keeper"); StoryFlags.Clear("draw_listener_left_early");
+        P.CutsceneLock = false;
+        await Frames(2);
+        Check(draw && left && dawn, "draw and dawnlight: the Deep Warren's and the King's Tomb's room scripts play on the kits' events; standing up from the Last Listener mid-story still carries her story",
+            $"draw={draw} ({string.Join(",", dp)}) left={left} dawn={dawn} ({string.Join(",", fp)})", "volt");
+    }
 }

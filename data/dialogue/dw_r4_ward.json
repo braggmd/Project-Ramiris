@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The Bent Hall: the Warden's Thrum ward unravels under Draw.
+  "id": "dw_r4_ward",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Draw catches the ringing in its ward and pulls it loose,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "note by note, until the Warden is standing in silence.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Shepherd's hunter",
+      "line": "It's gone quiet. Why has it gone quiet?"
+    }
+  ]
+}

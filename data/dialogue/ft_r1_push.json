@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The Long Light: the dark pushes the player back to the door.
+  "id": "ft_r1_push",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "You step out of the light and the dark leans on you,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "gently, all the way back to the door. The light keeps crawling. It'll come round."
+    }
+  ]
+}

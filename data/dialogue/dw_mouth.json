@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] The burrow mouth below the Warrenkin's deepest warren, Frostshatter Peaks.
+  "id": "dw_mouth",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Warrenkin elder",
+      "line": "You can go down. Nobody stops anyone.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Warrenkin elder",
+      "line": "But ask before you take a turn, and ask again after.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Warrenkin elder",
+      "line": "The ones who don't ask come up years later, or they don't."
+    }
+  ],
+  "need": [
+    "labyrinth.draw.known"
+  ]
+}

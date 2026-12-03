@@ -1,0 +1,31 @@
+{
+  // [DRAFT - Claude] Making Light: Dawn cut dazzles a hidden adept (lp_weave fits this first fight).
+  "id": "ft_r4_cut",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Your blade comes round bright.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "In the flash, a robed figure you hadn't seen is suddenly very visible",
+      "next": "n0_s3"
+    },
+    {
+      "id": "n0_s3",
+      "who": "Narration",
+      "line": "and very blind.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Cult adept",
+      "line": "My eyes. What did you do to my eyes?"
+    }
+  ]
+}

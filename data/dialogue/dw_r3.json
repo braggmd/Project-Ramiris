@@ -1,0 +1,48 @@
+{
+  // [DRAFT - Claude] Asking. A Listener guide sits at a fork. Ask and she points; ignore her and the left fork loops back.
+  "id": "dw_r3",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Narration",
+      "line": "A fork in the tunnel.",
+      "next": "a_s2"
+    },
+    {
+      "id": "a_s2",
+      "who": "Narration",
+      "line": "Between the two ways, a small Listener in a patched coat is mending a net by touch.",
+      "options": [
+        {
+          "text": "Which way?",
+          "goto": "asked",
+          "set": [
+            "draw_asked_way"
+          ]
+        },
+        {
+          "text": "Walk past her.",
+          "goto": "past"
+        }
+      ]
+    },
+    {
+      "id": "asked",
+      "who": "Listener guide",
+      "line": "Right. Always right, down here. The left one is for people who already know.",
+      "next": "thanks"
+    },
+    {
+      "id": "thanks",
+      "who": "Listener guide",
+      "line": "I'll be further on. You'll hear me before you see me."
+    },
+    {
+      "id": "past",
+      "who": "Narration",
+      "line": "She doesn't look up. The net keeps moving through her fingers."
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The Fall: pulling toward the wrong wall drops the player back to the top.
+  "id": "dw_r1_wrong",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The wrong wall. You slide off it and fall upward, back to where you started.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The tunnel is very patient."
+    }
+  ]
+}

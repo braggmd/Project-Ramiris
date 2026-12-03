@@ -1,0 +1,31 @@
+{
+  // [DRAFT - Claude] The Bent Hall. Gravity turns with each room; Draw pulls the player to the new floor. The Shepherd's hunters followed the player in.
+  "id": "dw_r4",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "A hall built on every side at once. Loose stones hang in the air,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "drifting toward whichever wall is the floor this minute.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Boots behind you. The Shepherd's hunters have come down after you,",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Narration",
+      "line": "and a Warden with them, ringing as it walks."
+    }
+  ]
+}

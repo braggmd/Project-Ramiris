@@ -1,0 +1,49 @@
+{
+  // [DRAFT - Claude] The Weight: asking the guide to help with the big stone.
+  "id": "dw_r6_together",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Listener guide",
+      "line": "That one? That one's for two. Always has been.",
+      "options": [
+        {
+          "text": "Will you help?",
+          "goto": "help",
+          "set": [
+            "draw_lifted_together"
+          ]
+        },
+        {
+          "text": "Let me try again.",
+          "goto": "again"
+        }
+      ]
+    },
+    {
+      "id": "again",
+      "who": "Narration",
+      "line": "You pull until your teeth ache. The stone rocks once and settles back.",
+      "next": "a"
+    },
+    {
+      "id": "help",
+      "who": "Listener guide",
+      "line": "On my breath. One. And.",
+      "next": "up"
+    },
+    {
+      "id": "up",
+      "who": "Narration",
+      "line": "Her small hands on the stone beside yours.",
+      "next": "up_s2"
+    },
+    {
+      "id": "up_s2",
+      "who": "Narration",
+      "line": "It comes up off the floor like it was waiting to be asked."
+    }
+  ]
+}

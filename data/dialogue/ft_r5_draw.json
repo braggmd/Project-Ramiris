@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Every Power: the draw room (only if power.draw).
+  "id": "ft_r5_draw",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "A stone too far away to reach. Ask it to come to you."
+    }
+  ],
+  "need": [
+    "power.draw"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The Waiting Room: the player moves before the cycle ends and the count starts again.
+  "id": "ft_r2_fidget",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "You shift your weight.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Somewhere in the door, something patient starts counting again from the beginning."
+    }
+  ]
+}

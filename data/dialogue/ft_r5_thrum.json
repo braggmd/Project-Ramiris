@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Every Power: the thrum room (only if power.thrum).
+  "id": "ft_r5_thrum",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "A wall that sounds solid everywhere but one place. Find it."
+    }
+  ],
+  "need": [
+    "power.thrum"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The Bent Hall: the first pull on a loose stone (dp_pull plays here).
+  "id": "dw_r4_pull",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "You reach for a drifting stone and it comes to you like a dog called by name.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "It's heavier than it looked."
+    }
+  ]
+}

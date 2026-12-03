@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The well: the threads pull candles away one at a time.
+  "id": "dw_ll_candles",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "A candle slides away across the stone and goes out somewhere you can't see.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Then another. The circle gets smaller.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "The Last Listener",
+      "line": "Don't mind them. They're only listening."
+    }
+  ]
+}

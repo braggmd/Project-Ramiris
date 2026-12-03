@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Every Power: the pyre room (only if power.pyre).
+  "id": "ft_r5_pyre",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "One lamp in a dry room. Light it, and only it."
+    }
+  ],
+  "need": [
+    "power.pyre"
+  ]
+}

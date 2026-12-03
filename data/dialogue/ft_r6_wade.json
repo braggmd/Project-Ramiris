@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] The Last Step with Wade.
+  "id": "ft_r6_wade",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Wade",
+      "line": "I waited at a door like this once. Wrong side of it. Take your time."
+    }
+  ],
+  "need": [
+    "companion.wade.loyal"
+  ]
+}

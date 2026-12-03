@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The well: the player stays to the end.
+  "id": "dw_ll_stay",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "When she stops, the threads let go of your coat all at once.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The candles that are left stand straight up.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "The Last Listener",
+      "line": "You stayed. Most don't. He didn't, the last time."
+    }
+  ]
+}

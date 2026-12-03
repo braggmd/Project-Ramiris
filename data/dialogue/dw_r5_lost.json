@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The Dark: the player strays from the footfalls.
+  "id": "dw_r5_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Silence ahead.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "You've gone the wrong way, and you know it because nothing is waiting for you.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Listener guide",
+      "line": "Over here. Over here. Stop and listen. There you are."
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  // [DRAFT - Claude] Saiya after the tomb.
+  "id": "ft_saiya_after",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "It's yours now. Properly. Both of the things I gave away ended up in good hands.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Saiya",
+      "line": "That's more than I hoped for.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Saiya",
+      "line": "Now let's go and break something very large."
+    }
+  ],
+  "need": [
+    "labyrinth.dawnlight.keeper",
+    "comp.saiya.state=party"
+  ]
+}

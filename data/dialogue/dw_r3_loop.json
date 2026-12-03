@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Asking: the left fork loops back to the guide.
+  "id": "dw_r3_loop",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The tunnel bends round on itself, and here's the fork again.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The Listener hasn't moved.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Listener guide",
+      "line": "Back so soon? Right's the way. It's always been right."
+    }
+  ]
+}

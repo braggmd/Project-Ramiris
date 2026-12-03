@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] The way out: the guide walks the player up.
+  "id": "dw_exit",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The guide is waiting at the top of the well.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "She walks you all the way up without a word, a step ahead in the dark.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Listener guide",
+      "line": "Going up's easier. You know the way now. You just let me show it anyway."
+    }
+  ],
+  "need": [
+    "labyrinth.draw.keeper"
+  ]
+}

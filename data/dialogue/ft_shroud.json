@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] After the Keeper: Shroud is learned (lp_shroud plays after this).
+  "id": "ft_shroud",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Where his shadow fell, a little of the dark is left on the floor.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "It follows your hand when you crouch, and pools round you like a cloak."
+    }
+  ],
+  "need": [
+    "labyrinth.dawnlight.keeper"
+  ]
+}

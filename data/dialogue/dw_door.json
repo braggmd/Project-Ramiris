@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] The gate: bent-gravity tunnels with no sky at all.
+  "id": "dw_door",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The burrow goes down, then sideways,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "then down in a direction that isn't down at all. Your stomach notices before you do.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Wall plaque",
+      "line": "ASK."
+    }
+  ],
+  "need": [
+    "labyrinth.draw.known"
+  ]
+}

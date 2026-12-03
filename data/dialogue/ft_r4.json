@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Making Light. Dawnlight makes a small pool of light the player can stand in for a short time. The Cult who followed the player wait in the dark.
+  "id": "ft_r4",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The next hall has no slit in the roof at all.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Somewhere in the dark ahead, robes rustle. The Cult followed you all the way down.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Wall plaque",
+      "line": "WHEN NO LIGHT COMES, MAKE A LITTLE."
+    }
+  ]
+}

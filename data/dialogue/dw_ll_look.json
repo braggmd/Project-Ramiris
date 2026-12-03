@@ -1,0 +1,31 @@
+{
+  // [DRAFT - Claude] The well: an old Listener in a shawl among candles.
+  "id": "dw_ll_look",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Dozens of candles stand round the well in cups and jars.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "She sits in the middle in a shawl older than the city.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Violet threads run out of the dark and touch everything loose.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Narration",
+      "line": "The candle flames lean toward them."
+    }
+  ]
+}

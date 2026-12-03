@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] The Open Hand: Dawnlight comes in full form (dawn.full).
+  "id": "ft_r3_full",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "It doesn't stop at your hand. It goes all the way in,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "and for a moment you can see the shape of every bone you have, lit from inside."
+    }
+  ],
+  "need": [
+    "dawn.full"
+  ]
+}

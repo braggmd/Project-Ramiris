@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The well: the dark pulls at the player's coat while she talks.
+  "id": "dw_ll_coat",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Something takes hold of your coat and tugs it gently toward the dark.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "You could stand up. She keeps talking."
+    }
+  ]
+}

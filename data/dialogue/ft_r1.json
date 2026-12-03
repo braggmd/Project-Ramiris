@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The Long Light. Light crosses the floor on a slow cycle; outside it the player is pushed back to the door.
+  "id": "ft_r1",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "A bar of sunlight comes in through a slit in the roof and crawls across the floor.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Everywhere else is dark and very cold.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Wall plaque",
+      "line": "WALK WITH IT."
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The Long Light: the glyphs on the old stone glow where the light touches (lp_glyph plays at r3, when Dawnlight is held).
+  "id": "ft_r1_glyph",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Where the sun crosses the wall,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "marks in the old stone glow for a moment and go dark again behind it."
+    }
+  ]
+}

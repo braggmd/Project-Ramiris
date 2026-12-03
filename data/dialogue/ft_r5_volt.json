@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Every Power: the volt room (only if power.volt).
+  "id": "ft_r5_volt",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Six switches, all open. Close them in order without stopping."
+    }
+  ],
+  "need": [
+    "power.volt"
+  ]
+}

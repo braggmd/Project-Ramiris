@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Making Light: the first pool of light.
+  "id": "ft_r4_pool",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "You open your hand and a circle of morning spreads round your feet.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The dark stands back from it the way a crowd stands back from a fire."
+    }
+  ]
+}

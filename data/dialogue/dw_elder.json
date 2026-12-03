@@ -1,0 +1,65 @@
+{
+  // [DRAFT - Claude] Back at the burrow mouth with the Warrenkin elder.
+  "id": "dw_elder",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Warrenkin elder",
+      "line": "She told you, then. The whole of it?",
+      "options": [
+        {
+          "text": "The whole of it.",
+          "goto": "whole",
+          "need": [
+            "!draw_listener_left_early"
+          ]
+        },
+        {
+          "text": "Most of it. I left before the end.",
+          "goto": "most",
+          "need": [
+            "draw_listener_left_early"
+          ]
+        },
+        {
+          "text": "She told me about the King.",
+          "goto": "king"
+        }
+      ]
+    },
+    {
+      "id": "whole",
+      "who": "Warrenkin elder",
+      "line": "Then there are two people up here who know it. That's twice as many as yesterday.",
+      "next": "end"
+    },
+    {
+      "id": "most",
+      "who": "Warrenkin elder",
+      "line": "Most is more than anyone in your city has carried. Read the rest when you're ready.",
+      "next": "end"
+    },
+    {
+      "id": "king",
+      "who": "Warrenkin elder",
+      "line": "He knelt to us. People forget that part. We don't.",
+      "next": "end"
+    },
+    {
+      "id": "end",
+      "who": "Warrenkin elder",
+      "line": "The Charter's half of a promise. You've got both halves now.",
+      "next": "end_s2"
+    },
+    {
+      "id": "end_s2",
+      "who": "Warrenkin elder",
+      "line": "Mind what you do with it."
+    }
+  ],
+  "need": [
+    "labyrinth.draw.cleared"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] The NW temple floor opens in Act 5 on the Sunstone Waste.
+  "id": "ft_floor",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The old temple floor has opened on a stair of pale old stone going down into warm air.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "At the bottom, sand to every edge of the world,",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Narration",
+      "line": "and a sun so slow you can watch it not move."
+    }
+  ],
+  "need": [
+    "labyrinth.dawnlight.known"
+  ]
+}

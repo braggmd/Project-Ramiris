@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The Waiting Room: one full cycle stood still; the door opens (dawn_waited).
+  "id": "ft_r2_open",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The light goes all the way round you and comes back. You haven't moved.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The door sighs open as if it had been holding its breath too."
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Every Power: the aqua room (only if power.aqua).
+  "id": "ft_r5_aqua",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "A cracked basin, weeping. Mend it before it empties."
+    }
+  ],
+  "need": [
+    "power.aqua"
+  ]
+}

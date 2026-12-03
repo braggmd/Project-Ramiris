@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The arena: the first clean parry in the last phase.
+  "id": "ft_shadow_parry",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Steel meets steel in the light, and for a moment you can see his face clearly.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "He looks tired. He looks like he's been tired for a very long time."
+    }
+  ]
+}

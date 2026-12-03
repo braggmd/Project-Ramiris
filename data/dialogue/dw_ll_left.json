@@ -1,0 +1,31 @@
+{
+  // [DRAFT - Claude] The well: the player gets up and leaves before the end (draw_listener_left_early). Allowed; noticed.
+  "id": "dw_ll_left",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "You stand. She stops mid-word and looks up at you.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "She looks surprised more than anything.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "The Last Listener",
+      "line": "Ah. Well. Here, then. Take the rest. It's written down, it just isn't said.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Narration",
+      "line": "She puts a folded page in your hand and goes back to her candles."
+    }
+  ]
+}

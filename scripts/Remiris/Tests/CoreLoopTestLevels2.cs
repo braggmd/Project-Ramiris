@@ -68,12 +68,14 @@ public partial class CoreLoopTest
             // the Last Listener's seat: sit, hear a line, stand up mid-story, sit again and hear it to the end
             var a = lv.Arena;
             a.Sit(); bool asked = a.Ui != null && a.Ui.CardOpen && a.Ui.CardTitle == "THE LAST LISTENER";
-            a.Pick(0); a.Pick(0); a.Pick(1); bool left = !a.Sitting && a.Story != null && !StoryFlags.Has("labyrinth.draw.keeper");
+            // standing up mid-story still carries it (Keeper Fight Looks, story 1a4fcd8): keeper set, left early noted
+            a.Pick(0); a.Pick(0); a.Pick(1); bool left = !a.Sitting && a.Story != null && StoryFlags.Has("labyrinth.draw.keeper") && StoryFlags.Has("draw_listener_left_early");
+            StoryFlags.Clear("labyrinth.draw.keeper"); StoryFlags.Clear("draw_listener_left_early");
             a.Sit();
             for (int i = 0; i < 60 && !StoryFlags.Has("labyrinth.draw.keeper"); i++) a.Pick(0);
-            bool heard = StoryFlags.Has("labyrinth.draw.keeper") && a.Story.Done;
+            bool heard = StoryFlags.Has("labyrinth.draw.keeper") && a.Story.Done && !StoryFlags.Has("draw_listener_left_early");
             Check(holds && gives && moss && retry && seam && ledge && bump && fork && cube && eastLedge && dark && stair && alone && great && asked && left && heard,
-                "levels (Draw kit): the Fall's floor gives after 2 s, a miss lands in moss and climbs back, a held pull at the seam lands on its ledge and grants Draw; a cast in the crawl bumps the head; the left fork loops; Bent Hall turns round the player so each face is the floor in order (east, ceiling, west), and the far face stands them at the exit; side drops are never deaths; eight stones build the stair and the great stone needs two pullers; the Last Listener's story plays to the end and keeps its place",
+                "levels (Draw kit): the Fall's floor gives after 2 s, a miss lands in moss and climbs back, a held pull at the seam lands on its ledge and grants Draw; a cast in the crawl bumps the head; the left fork loops; Bent Hall turns round the player so each face is the floor in order (east, ceiling, west), and the far face stands them at the exit; side drops are never deaths; eight stones build the stair and the great stone needs two pullers; standing up from the Last Listener mid-story still carries her story, and sitting through plays it to the end",
                 $"fall={holds}/{gives}/{moss}/{retry}/{seam} ledge={ledge} bump={bump} fork={fork} cube={early}/{order}/{eastLedge}/{k.FaceName}/{turns} dark={dark} stair={stair} great={alone}/{great} listener={asked}/{left}/{heard}", "levels");
             lv.QueueFree(); await Frames(2);
         }

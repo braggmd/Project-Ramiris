@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] The Dark: Thrum shows the path, if held.
+  "id": "dw_r5_thrum",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "You ring, and the tunnel draws itself in green for a breath.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "She's exactly where her feet said she was.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Listener guide",
+      "line": "You can see it too? Then come and walk beside me."
+    }
+  ],
+  "need": [
+    "power.thrum"
+  ]
+}

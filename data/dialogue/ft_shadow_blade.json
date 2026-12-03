@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The arena: the last phase; the ward is gone and it is blade and parry only.
+  "id": "ft_shadow_blade",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The last colour goes out of him.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "He drops every power you lent him and lifts the long blade in both hands.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "The King's Shadow",
+      "line": "No more tricks. Just you and me, and whoever learned more."
+    }
+  ]
+}

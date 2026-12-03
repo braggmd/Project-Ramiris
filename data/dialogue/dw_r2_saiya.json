@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] The Crawl with Saiya.
+  "id": "dw_r2_saiya",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "Lovely. I spent years in a room this size. At least this one goes somewhere."
+    }
+  ],
+  "need": [
+    "comp.saiya.state=party"
+  ]
+}

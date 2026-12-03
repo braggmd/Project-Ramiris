@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The Waiting Room. A sealed door that opens only after the player stands still in the light for one full cycle.
+  "id": "ft_r2",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "A small square room with a sealed door",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "and a patch of light on the floor exactly big enough for one person.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Wall plaque",
+      "line": "STAND HERE. DO NOTHING. IT IS HARDER THAN IT SOUNDS."
+    }
+  ]
+}

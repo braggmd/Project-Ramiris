@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The Dark. No light; the guide leads by sound. Her footfalls are always enough; Thrum, if held, shows the path too.
+  "id": "dw_r5",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The light goes out. All of it, at once. Ahead of you, small feet on stone. Tap. Tap.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Then a pause, for you.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Listener guide",
+      "line": "I'm here. Follow the feet. Don't hurry."
+    }
+  ]
+}

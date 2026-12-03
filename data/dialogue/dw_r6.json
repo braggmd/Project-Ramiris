@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The Weight. Draw lifts small stones to build a stair, but the big stone takes the player and the guide together.
+  "id": "dw_r6",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "A wall too high to climb.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Stones lie everywhere, and Draw lifts the small ones into a stair. It stops short.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "The last step is one great stone, and it won't come. Not for you alone."
+    }
+  ]
+}

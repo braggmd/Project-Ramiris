@@ -1,0 +1,31 @@
+{
+  // [DRAFT - Claude] The Fall. The floor gives way; gravity bends mid-fall; Draw is learned by pulling toward the right wall.
+  "id": "dw_r1",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The floor goes.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "You keep falling until, somewhere in the dark, the fall starts to lean.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "There's a wall to your right that wants you. You want it back.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Narration",
+      "line": "Something in your chest takes hold of it and pulls."
+    }
+  ]
+}

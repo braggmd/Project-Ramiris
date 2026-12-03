@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The Fall: landing on the right wall, which is now the floor.
+  "id": "dw_r1_land",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "You land on the wall. It's the floor now.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Your hat, if you had one, is still falling somewhere."
+    }
+  ]
+}

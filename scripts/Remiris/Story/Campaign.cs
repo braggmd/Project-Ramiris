@@ -938,6 +938,7 @@ public partial class Campaign : Node3D
         ["pyre"] = ("keeper_cinder_warden", "lab_pyre_keeper", "The Cinder Warden"),
         ["hoarfrost"] = ("keeper_rime_bride", "lab_hoar_keeper", "The Rime Bride"),
         ["volt"] = ("keeper_linesman", "lab_volt_keeper", "The Linesman"),
+        ["dawnlight"] = ("keeper_kings_shadow", "lab_dawn_keeper", "The King's Shadow"),
     };
     public BossRunner Keeper { get; private set; }
     public Remiris.Levels.LinesmanFight Linesman { get; private set; }
@@ -956,10 +957,18 @@ public partial class Campaign : Node3D
             var e = Boss(data.Body, at, data.Name, 1f, data.Id);
             Keeper = BossRunner.Attach(e, data, _kid, Labyrinths.Holds);
             if (Level?.Arena is { } ar && IsInstanceValid(ar) && ar.Which == "volt") Linesman = Remiris.Levels.LinesmanFight.Attach(ar, Keeper);
+            if (Level?.Arena is { } da && IsInstanceValid(da) && da.Which == "dawnlight") Remiris.Levels.ShadowFight.Attach(da, Keeper);
             if (i == 0) FirstSurgeWatch(g, Keeper);
             return new[] { e };
         });
         if (Alive(g) && Labyrinths.All[i].Id == "volt") { await Scene(g, "sv_load", "Narration"); }
+        if (Alive(g) && Labyrinths.All[i].Id == "dawnlight")
+        {
+            await Scene(g, "ft_shroud", "Narration");
+            await Scene(g, "ft_exit", "Narration");
+            if (StoryFlags.Has("comp.saiya.state=party") || StoryFlags.Has("companion.saiya.recruited")) await Scene(g, "ft_saiya_after", "Saiya");
+        }
+        if (Alive(g) && Labyrinths.All[i].Id == "draw") await Scene(g, "dw_exit", "Narration");
         if (Alive(g) && Labyrinths.All[i].Id == "hoarfrost")
         {
             await Scene(g, "hf_exit", "Narration");

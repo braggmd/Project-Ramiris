@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The Crawl. A low tunnel; the player must crouch and crawl, and cannot cast.
+  "id": "dw_r2",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The roof comes down to the height of a table. Then a stool.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "You go on your elbows, and your powers go quiet, as if they're ducking too.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Wall plaque",
+      "line": "SMALLER."
+    }
+  ]
+}

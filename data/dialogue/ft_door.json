@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] The tomb door at the centre of the Waste.
+  "id": "ft_door",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The tomb is a low dome of grey stone half buried in the sand.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The door is old grey stone too, and covered in marks you can't read.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Wall plaque",
+      "line": "WAIT FOR ME."
+    }
+  ],
+  "need": [
+    "labyrinth.dawnlight.known"
+  ]
+}

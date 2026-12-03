@@ -1,0 +1,31 @@
+{
+  // [DRAFT - Claude] The arena: the shadow of Cassius as he was in the First War.
+  "id": "ft_shadow_look",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "He's young. That's the first thing. A man in unlit black armour with a long blade,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "and a haze of violet round him like breath on a cold day.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "His ward turns slowly through every colour you've ever cast.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Narration",
+      "line": "All seven, if you have them all."
+    }
+  ]
+}

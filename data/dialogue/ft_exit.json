@@ -1,0 +1,34 @@
+{
+  // [DRAFT - Claude] The way out: the slow sun moves; the moon gate is open.
+  "id": "ft_exit",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Out on the Waste, the slow sun has moved at last. A hand's width, no more.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "In nine hundred years it hasn't moved at all.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "High up, the false moon hangs small and gold.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Narration",
+      "line": "For the first time, there's a way to it."
+    }
+  ],
+  "need": [
+    "labyrinth.dawnlight.keeper"
+  ]
+}

@@ -314,6 +314,14 @@ public partial class KeeperArena : SiteKit
         Sitting = false;
         Card().Close();
         if (P != null && IsInstanceValid(P)) P.CutsceneLock = false;
+        if (Story != null && !Story.Done && !StoryFlags.Has("labyrinth.draw.keeper"))
+        {   // standing up mid-story still carries it (Keeper Fight Looks)
+            StoryFlags.Set("draw_listener_left_early");
+            StoryFlags.Set("labyrinth.draw.keeper");
+            Level.SetState("k_seat.left");
+            Beats_().Play("dw_ll_left");
+            Finisher?.Invoke();
+        }
     }
 
     void TickSeat()
@@ -330,8 +338,17 @@ public partial class KeeperArena : SiteKit
         ShowLine();
     }
 
+    /// <summary>The seat's story beats (dw_ll_*, story 1a4fcd8): the look before she starts, the coat and the candles a
+    /// few lines in, staying to the end or standing up early. Leaving early is allowed (Keeper Fight Looks): her story
+    /// counts as carried and draw_listener_left_early is set.</summary>
+    public LevelBeats SeatBeats { get; private set; }
+    int _linesShown;
+    LevelBeats Beats_() { if (SeatBeats == null) { SeatBeats = new LevelBeats { Name = "SeatBeats", Player = () => P }; AddChild(SeatBeats); } return SeatBeats; }
+
     void StartStory()
     {
+        Beats_().Play("dw_ll_look");
+        _linesShown = 0;
         var errors = new List<string>();
         var data = Dialogue.Load("lab_draw_listener", errors);
         if (data == null || errors.Count > 0) { Heard(true); return; }
@@ -342,6 +359,9 @@ public partial class KeeperArena : SiteKit
     void ShowLine()
     {
         if (Story.Done) { Heard(false); return; }
+        _linesShown++;
+        if (_linesShown == 4) Beats_().Play("dw_ll_coat");
+        if (_linesShown == 7) Beats_().Play("dw_ll_candles");
         var opts = Story.Options;
         Card().Open(Story.Who, "\"" + Story.Line + "\"" + (Story.Data.Draft ? "\n\n[color=#b08a3a]" + StoryDraft.Tag + "[/color]" : ""),
             opts.Count == 0 ? new[] { "Go on", "Stand up" } : opts.Select(o => o.Text).ToArray());
@@ -362,6 +382,7 @@ public partial class KeeperArena : SiteKit
         if (P != null && IsInstanceValid(P)) P.CutsceneLock = false;
         StoryFlags.Set("labyrinth.draw.keeper");
         Level.SetState("k_seat.heard");
+        if (!summary) Beats_().Play("dw_ll_stay");
         Say(summary ? "She tells it short, and it is still enough. The Listener's story is yours to carry." : "She finishes. You heard it all. The Listener's story is yours to carry.");
         Finisher?.Invoke();
     }

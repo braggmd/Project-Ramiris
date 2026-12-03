@@ -1,0 +1,31 @@
+{
+  // [DRAFT - Claude] The Open Hand. Dawnlight is held up by the First King's echo; the player takes it.
+  "id": "ft_r3",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "An old man made of light stands in the middle of the room with his hand held out, open.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "There's light in it, the size of a sparrow.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "He doesn't look at you. He's looking at the door behind you,",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Narration",
+      "line": "the way he's looked at it for nine hundred years. You take the light. It's warm."
+    }
+  ]
+}

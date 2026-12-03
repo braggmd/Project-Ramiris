@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The arena: a break in the dark does not count.
+  "id": "ft_shadow_dark",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Your blow breaks his guard in the dark, and the dark simply hands it back to him.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "The King's Shadow",
+      "line": "Here, it never counts. Stay with me in here. It's easier."
+    }
+  ]
+}

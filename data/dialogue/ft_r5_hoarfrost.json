@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] Every Power: the hoarfrost room (only if power.hoarfrost).
+  "id": "ft_r5_hoarfrost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "A gap and a jug of water. Make the bridge, and cross while it holds."
+    }
+  ],
+  "need": [
+    "power.hoarfrost"
+  ]
+}

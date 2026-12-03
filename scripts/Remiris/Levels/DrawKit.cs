@@ -413,6 +413,7 @@ public partial class DrawKit : SiteKit
 
     protected override void Tick(float d)
     {
+        StoryTick();
         if (BumpLeft > 0f && (BumpLeft -= d) <= 0f && P != null && IsInstanceValid(P)) P.CutsceneLock = false;
         TickFall(d);
         TickFork();

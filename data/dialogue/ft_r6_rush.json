@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The Last Step: the player walks into the dark room before the light is ready.
+  "id": "ft_r6_rush",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "You step past the light into the dark.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The room is very big and very cold, and something in it stands up in your shape.",
+      "next": "n0_s3"
+    },
+    {
+      "id": "n0_s3",
+      "who": "Narration",
+      "line": "You step back."
+    }
+  ]
+}

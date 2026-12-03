@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The arena: he answers with the player's own arts.
+  "id": "ft_shadow_kit",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "He throws your own Flame arc back at you, the same angle,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "the same little hitch at the end you never noticed you did.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "The King's Shadow",
+      "line": "You always do that. Did you know?"
+    }
+  ]
+}

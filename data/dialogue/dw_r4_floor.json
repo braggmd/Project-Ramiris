@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The Bent Hall: pulling to a new floor.
+  "id": "dw_r4_floor",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The floor turns. You pull toward the new one and land standing,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "while two hunters land on their heads."
+    }
+  ]
+}
