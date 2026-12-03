@@ -1193,4 +1193,13 @@ public static class Constants
     public const int WindstriderKillStanding = 2;     // PROTOTYPE [GUESS]: Windborne (nomads) standing lost for killing one
     public const float ThunderhoofStompRadius = 3f;   // PROTOTYPE: the stomp's charged ground
     public const float ThunderhoofBoltRadius = 2.6f;  // PROTOTYPE: the storm call's strike
+    // v9 combat round 6: the fights read the arena chemistry (Story/BossMovesArena.cs)
+    public const float ArenaShockEvery = 1.5f;        // PROTOTYPE: s between a live runnel's or puddle's bites on the boss
+    public const float ArenaRunnelPosture = 0.2f;     // PROTOTYPE [GUESS]: Cassius's bar share per runnel bite
+    public const float ArenaPlatePosture = 0.3f;      // PROTOTYPE [GUESS]: Wade's bar share when the charge runs through his plate
+    public const float ArenaPlateStun = 1.2f;         // PROTOTYPE: s Wade is stunned
+    public const float ArenaSlidePosture = 0.25f;     // PROTOTYPE [GUESS]: bar share when Wade slides past on ice
+    public const float ArenaPropDamage = 0.06f;       // PROTOTYPE [GUESS]: Celestial health share a thrown stopped prop takes
+    public const float ArenaPropPosture = 0.3f;       // PROTOTYPE [GUESS]
+    public const float ArenaFlockScatter = 6f;        // PROTOTYPE: s the Shepherd's flock runs from a lit bale
 }

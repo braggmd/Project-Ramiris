@@ -45,6 +45,7 @@ public partial class BossMoves
         KeeperTick((float)GetPhysicsProcessDeltaTime());
         DuelTick((float)GetPhysicsProcessDeltaTime());
         PriestTick();
+        ArenaTick((float)GetPhysicsProcessDeltaTime());   // v9 round 6 (BossMovesArena.cs)
         var key = CombatBarks.KeeperOf(Body);
         if (key == null) return;
         if (Stage > _stageSaid && Stage <= 2) { _stageSaid = Stage; CombatBarks.Keeper(key, Stage == 1 ? "phase_2" : "phase_3", Body); }
@@ -94,6 +95,7 @@ public partial class BossMoves
     bool LandEffect()
     {
         var me = Body.GlobalPosition;
+        ArenaMove(Current.Id);   // v9 round 6: the arena's side of the move (BossMovesArena.cs)
         switch (Current.Kind)
         {
             case "slam_fire":
@@ -171,6 +173,7 @@ public partial class BossMoves
             case "rush":
             case "gap_close":
             {
+                if (SlidePast()) return true;   // v9 round 6: ice under the charge (Wade)
                 var to = _rushAim - me; to.Y = 0f;
                 var dir = to.LengthSquared() > 0.01f ? to.Normalized() : Vector3.Forward;
                 float len = Mathf.Min(Current.Range, to.Length() + 1.5f);
@@ -585,6 +588,7 @@ public partial class BossMoves
     bool PullOne(Remiris.Player.PlayerController who, float d)
     {
         if (who == null || !IsInstanceValid(who) || who.Invulnerable) return false;
+        if (ArenaHolds(who.GlobalPosition, Current.Kind)) { Anchored++; return false; }   // v9 round 6: own ice or a pillar holds the seat (BossMovesArena.cs)
         if (_clock - AnchorAt(who) <= Constants.AnchorCastWindow) { if (Current.Kind == "seal" || Current.Kind == "well") Anchored++; return false; }
         var me = Body.GlobalPosition;
         if (Current.Kind == "well")
@@ -618,6 +622,7 @@ public partial class BossMoves
         string[] crafts = { "binding_crook", "sludge_tide", "stolen_clause", "dimmed_arena", "hostage_ring" };
         LastCraft = crafts[(Started + alive) % alive];
         LastTell = LastCraft.Replace('_', ' ');
+        ArenaMove(LastCraft);   // v9 round 6: sludge tide and the dimmed landing run on the arena
         var to = _rushAim - me; to.Y = 0f;
         var dir = to.LengthSquared() > 0.01f ? to.Normalized() : Vector3.Forward;
         switch (LastCraft)
@@ -672,6 +677,7 @@ public partial class BossMoves
     void Summon()
     {
         if (!Data.Summons.TryGetValue(Current.Id, out var s) || !Body.IsInsideTree()) return;
+        if (RegrowGone(Current.Id)) { LastTell = "nothing left to regrow"; return; }   // v9 round 6: the sludge was washed clean
         var root = Body.GetParent();
         for (int i = 0; i < s.Count; i++)
         {
