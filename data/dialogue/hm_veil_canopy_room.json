@@ -16,7 +16,7 @@
       "line": "Fifteen hundred, and you'll be Kin enough to climb to it.",
       "options": [
         {
-          "text": "I'll take it. (1500 gold)",
+          "text": "I'll take it. (1500 marks)",
           "goto": "buy",
           "set": [
             "home.owned.veil_canopy_room.canopy_village"
@@ -38,7 +38,7 @@
       "line": "Catch? You'd have neighbours. Some of them are me.",
       "options": [
         {
-          "text": "I'll take it. (1500 gold)",
+          "text": "I'll take it. (1500 marks)",
           "goto": "buy",
           "set": [
             "home.owned.veil_canopy_room.canopy_village"

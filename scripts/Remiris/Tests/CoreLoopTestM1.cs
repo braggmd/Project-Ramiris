@@ -202,6 +202,23 @@ public partial class CoreLoopTest
         Standing.Add("guard", 99);
         bool capped = Standing.Of("guard") == Constants.StandingCap && Standing.Word(Standing.Of("guard")) == "trusted" && Standing.Compass() == 0
             && StoryJournal.Build("1.1").Contains("The Ring Guard: trusted");
+        var goldOpts = new List<string>();
+        int hmFiles = 0, markOpts = 0;
+        foreach (var id in Dialogue.Ids().Where(id => id.StartsWith("hm_")))
+        {
+            hmFiles++;
+            var home = Dialogue.Load(id, dErr);
+            if (home == null) continue;
+            foreach (var n in home.Nodes.Values)
+                foreach (var o in n.Options)
+                {
+                    if (o.Text.Contains("gold")) goldOpts.Add(id + ": " + o.Text);
+                    if (o.Text.Contains("marks")) markOpts++;
+                }
+        }
+        Check(goldOpts.Count == 0 && markOpts == 12 && hmFiles == 6,
+            "m1 home offers are priced in marks, and no hm_ option still says gold",
+            $"files={hmFiles} marks={markOpts} gold=[{string.Join(" | ", goldOpts)}]", "m1");
         Check(dErr.Count == 0 && gated && opened && effects && walked && caught && capped,
             "m1 dialogue files load clean, options hide behind flags and the adult stage, a choice sets flags, moves standing and records a promise, bad files are reported in plain words, and standing is capped and shown in the journal",
             $"errors={dErr.Count} ({string.Join(" | ", dErr.Take(2))}) gated={gated} opened={opened} effects={effects} walked={walked} caught={caught} ({bad.Count}) capped={capped}", "m1");

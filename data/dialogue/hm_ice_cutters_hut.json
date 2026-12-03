@@ -16,7 +16,7 @@
       "line": "Four hundred, and you help with the spring cut.",
       "options": [
         {
-          "text": "I'll take it. (400 gold)",
+          "text": "I'll take it. (400 marks)",
           "goto": "buy",
           "set": [
             "home.owned.ice_cutters_hut.cutters_hamlet"
@@ -38,7 +38,7 @@
       "line": "Catch? You'd have neighbours. Some of them are me.",
       "options": [
         {
-          "text": "I'll take it. (400 gold)",
+          "text": "I'll take it. (400 marks)",
           "goto": "buy",
           "set": [
             "home.owned.ice_cutters_hut.cutters_hamlet"
