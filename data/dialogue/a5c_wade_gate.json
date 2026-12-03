@@ -6,25 +6,25 @@
   "nodes": [
     {
       "id": "stand",
-      "who": "The gate",
+      "who": "Narration",
       "line": "Wade is already at the gate when you arrive. He has cleaned his sword.",
       "next": "stand_s2"
     },
     {
       "id": "stand_s2",
-      "who": "The gate",
+      "who": "Narration",
       "line": "He does not go through.",
       "next": "turn"
     },
     {
       "id": "turn",
-      "who": "The gate",
+      "who": "Narration",
       "line": "He sets his back to the arch and faces the city.",
       "next": "turn_s2"
     },
     {
       "id": "turn_s2",
-      "who": "The gate",
+      "who": "Narration",
       "line": "Whatever comes up the road behind you will have to pass him first."
     }
   ]

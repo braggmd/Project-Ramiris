@@ -55,7 +55,13 @@
     {
       "id": "whole_n2",
       "who": "Narration",
-      "line": "She cries, and doesn't say why."
+      "line": "She cries.",
+      "next": "whole_n3"
+    },
+    {
+      "id": "whole_n3",
+      "who": "Kaelin Windreed",
+      "line": "You don't ask, and she doesn't say."
     },
     {
       "id": "cut",

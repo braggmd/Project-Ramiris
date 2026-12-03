@@ -13,6 +13,7 @@
           "text": "Before the horn. Promise.",
           "goto": "go",
           "set": [
+            "origin.family",
             "origin.goal_parents"
           ],
           "promise": {
@@ -22,7 +23,10 @@
         },
         {
           "text": "Can't I stay for the fireworks?",
-          "goto": "plead"
+          "goto": "plead",
+          "set": [
+            "origin.family"
+          ]
         }
       ]
     },

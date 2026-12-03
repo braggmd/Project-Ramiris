@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] When a Thunderstep storm starts on the Reach.
+  "id": "mh_rh_storm",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen Windmane",
+      "line": "Off the high ground. Lightning likes the tall and the proud.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Rhen Windmane",
+      "line": "I'm both. Move."
+    }
+  ],
+  "need": [
+    "comp.rhen.state=party"
+  ]
+}

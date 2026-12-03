@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] First time on the road to the Frostshatter Peaks (sc_3_06).
+  "id": "mh_peaks_road",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Ice cutter",
+      "line": "The white pass? Nobody goes up the white pass.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Ice cutter",
+      "line": "Well. Daven does. Daven's mad."
+    }
+  ],
+  "need": [
+    "ws.act>=3"
+  ]
+}

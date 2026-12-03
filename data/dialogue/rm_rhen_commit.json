@@ -33,11 +33,11 @@
           ]
         },
         {
-          "text": "Not like that. Not yet.",
+          "text": "Not yet.",
           "goto": "later"
         },
         {
-          "text": "Not like that.",
+          "text": "Let's stay as we are.",
           "goto": "friend",
           "set": [
             "romance.rhen.closed"
@@ -53,12 +53,12 @@
     {
       "id": "later",
       "who": "Rhen Windmane",
-      "line": "Not yet is an answer. I'll ask again when the fire's this low."
+      "line": "Not yet's an answer. The road's long. I'll ask again somewhere with a better view."
     },
     {
       "id": "friend",
       "who": "Rhen Windmane",
-      "line": "All right. Then you're stuck with me the other way. That's not nothing."
+      "line": "Then ride beside me the other way. That's worth something out here."
     }
   ]
 }

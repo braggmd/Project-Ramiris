@@ -16,7 +16,8 @@
             "saiya.monastery_early"
           ],
           "set": [
-            "dawn.full"
+            "dawn.full",
+            "saiya.mastered"
           ],
           "heart": "good",
           "major_choice": 32
@@ -68,10 +69,10 @@
       "id": "take_n2",
       "who": "Saiya",
       "line": "That's the worst part.",
-      "next": "take_s2"
+      "next": "take_n2_s2"
     },
     {
-      "id": "take_s2",
+      "id": "take_n2_s2",
       "who": "Saiya",
       "line": "When it's done she can't stand, and she doesn't speak to you again."
     }

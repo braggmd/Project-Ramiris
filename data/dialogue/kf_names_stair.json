@@ -40,13 +40,13 @@
     {
       "id": "c",
       "who": "Garran Holt",
-      "line": "Two of my fingers. The herald and her runner.",
+      "line": "Two of ours. The herald and her runner. The King's guard is two hands, five on each.",
       "next": "c_s2"
     },
     {
       "id": "c_s2",
       "who": "Garran Holt",
-      "line": "The King's guard is two hands, five on each. We're seven now.",
+      "line": "We're seven now.",
       "next": "d"
     },
     {

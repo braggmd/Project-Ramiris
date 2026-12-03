@@ -6,19 +6,19 @@
   "nodes": [
     {
       "id": "l1",
-      "who": "Echo",
+      "who": "Narration",
       "line": "Two figures of light walk in step from the entrance.",
       "next": "l2"
     },
     {
       "id": "l2",
-      "who": "Echo",
+      "who": "Narration",
       "line": "At the fork, she takes the long path. He takes the short one, alone.",
       "next": "l3"
     },
     {
       "id": "l3",
-      "who": "Echo",
+      "who": "Narration",
       "line": "At the bottom, only he arrives.",
       "next": "l4"
     },

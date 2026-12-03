@@ -52,18 +52,18 @@
       "id": "name",
       "who": "Saiya",
       "line": "Saiya. It's Saiya. Remember it properly this time.",
-      "next": "name_s2"
+      "next": "name_out"
     },
     {
-      "id": "name_s2",
-      "who": "Saiya",
-      "line": "...Outside she breathes for a long time. That was cheap.",
-      "next": "name_s3"
+      "id": "name_out",
+      "who": "Narration",
+      "line": "Outside, she breathes for a long time.",
+      "next": "name_end"
     },
     {
-      "id": "name_s3",
+      "id": "name_end",
       "who": "Saiya",
-      "line": "I thought it would cost more."
+      "line": "That was cheap. I thought it would cost more."
     },
     {
       "id": "guard",

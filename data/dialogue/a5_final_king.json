@@ -6,32 +6,32 @@
   "nodes": [
     {
       "id": "lit",
-      "who": "The window",
+      "who": "Narration",
       "line": "The seven sockets are already burning when you come through the door.",
       "next": "lit_s2"
     },
     {
       "id": "lit_s2",
-      "who": "The window",
+      "who": "Narration",
       "line": "Each one in a colour you carried here from another life.",
       "next": "it"
     },
     {
       "id": "it",
-      "who": "The window",
+      "who": "Narration",
       "line": "Behind the membrane, the thing that has waited since the First War goes very still.",
       "next": "it_s2"
     },
     {
       "id": "it_s2",
-      "who": "The window",
+      "who": "Narration",
       "line": "It remembers you. All seven of you.",
       "next": "go"
     },
     {
       "id": "go",
-      "who": "The window",
-      "line": "Nobody names the places this time. Nobody has to."
+      "who": "Narration",
+      "line": "Nobody names the places this time."
     }
   ]
 }

@@ -7,13 +7,7 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "Wade lays a hand flat on his breastplate, over the heart, and nods once.",
-      "next": "n0_s2"
-    },
-    {
-      "id": "n0_s2",
-      "who": "Narration",
-      "line": "A promise kept."
+      "line": "Wade lays a hand flat on his breastplate, over the heart, and nods once."
     }
   ]
 }

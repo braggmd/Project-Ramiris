@@ -6,19 +6,19 @@
   "nodes": [
     {
       "id": "s1",
-      "who": "Echo",
+      "who": "Narration",
       "line": "The Waste at night. The slow sun has gone down and will not rise.",
       "next": "s2"
     },
     {
       "id": "s2",
-      "who": "Echo",
+      "who": "Narration",
       "line": "An old man of light sits by the tomb door and its seven empty sockets.",
       "next": "s2_s2"
     },
     {
       "id": "s2_s2",
-      "who": "Echo",
+      "who": "Narration",
       "line": "He was the first to fail the last step.",
       "next": "s3"
     },

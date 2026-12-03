@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] First time through the city gate with Rhen.
+  "id": "mh_rh_city",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen Windmane",
+      "line": "Walls. All this stone, and still they're scared of grass.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Rhen Windmane",
+      "line": "Don't tell them I said that. Tell them I said it louder."
+    }
+  ],
+  "need": [
+    "comp.rhen.state=party"
+  ]
+}

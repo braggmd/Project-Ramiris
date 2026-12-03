@@ -56,11 +56,11 @@
       "id": "grab",
       "who": "Narration",
       "line": "He doesn't fight.",
-      "next": "grab_s2"
+      "next": "grab_n2"
     },
     {
-      "id": "grab_s2",
-      "who": "Narration",
+      "id": "grab_n2",
+      "who": "Copyist",
       "line": "He just keeps mouthing the words on the page, even while the Guard drags him off."
     }
   ]

@@ -6,37 +6,37 @@
   "nodes": [
     {
       "id": "sky",
-      "who": "The world",
+      "who": "Narration",
       "line": "The second moon comes apart over the Ring like an eggshell,",
       "next": "sky_s2"
     },
     {
       "id": "sky_s2",
-      "who": "The world",
+      "who": "Narration",
       "line": "and the pieces burn up white before they fall.",
       "next": "edge"
     },
     {
       "id": "edge",
-      "who": "The world",
+      "who": "Narration",
       "line": "At the edge of the green the storm thins to nothing. Past it, grey land.",
       "next": "edge_s2"
     },
     {
       "id": "edge_s2",
-      "who": "The world",
+      "who": "Narration",
       "line": "Then, after a season, a green shoot in the grey.",
       "next": "you"
     },
     {
       "id": "you",
-      "who": "The world",
+      "who": "Narration",
       "line": "You wake the next morning. It's the next morning. Not the Festival again.",
       "next": "you_s2"
     },
     {
       "id": "you_s2",
-      "who": "The world",
+      "who": "Narration",
       "line": "The next morning.",
       "next": "end"
     },

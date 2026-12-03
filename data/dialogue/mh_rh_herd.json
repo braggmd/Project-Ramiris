@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] When a Thunderhoof herd crosses the road.
+  "id": "mh_rh_herd",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen Windmane",
+      "line": "Don't ride through. Wait.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Rhen Windmane",
+      "line": "They were here first. They'll be here last."
+    }
+  ],
+  "need": [
+    "comp.rhen.state=party"
+  ]
+}

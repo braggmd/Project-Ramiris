@@ -54,7 +54,7 @@
     {
       "id": "tell3",
       "who": "Orren Mask",
-      "line": "He watched through my own hand. My grandfather's hand before mine. Hold this.",
+      "line": "He watched through my own hand. My grandfather's hand before mine.",
       "next": "tell4"
     },
     {
@@ -101,13 +101,7 @@
     {
       "id": "use2",
       "who": "Narration",
-      "line": "He'll never know he was a lure. It may save the Flame.",
-      "next": "use2_s2"
-    },
-    {
-      "id": "use2_s2",
-      "who": "Narration",
-      "line": "It may also be the last secret he never learns."
+      "line": "He'll never know he was a lure. It may save the Flame."
     },
     {
       "id": "quiet",

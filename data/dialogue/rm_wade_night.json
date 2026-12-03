@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Claude] Romance, one quiet night with Wade Merrick after the commit (romance.wade), in Act 4 before the Seal Break.
+  // [DRAFT - Claude] Romance, one night with Wade Merrick after the commit (romance.wade), in Act 4 before the Seal Break. Fade to black with implications [Oriid Direct - 20:05 - 12/02/2026]: suggestive staging and lines, the cut comes before anything is shown, no nudity, adults only. The last line is the morning after.
   "id": "rm_wade_night",
   "draft": true,
   "start": "n0",
@@ -8,12 +8,48 @@
       "id": "n0",
       "who": "Narration",
       "line": "He takes off his armour for the first time in front of you. It takes a long time.",
-      "next": "n0_s2"
+      "next": "n1"
     },
     {
-      "id": "n0_s2",
+      "id": "n1",
       "who": "Narration",
-      "line": "Under it, every scar is old, and none of them on his face."
+      "line": "Under it, every scar is old, and none of them on his face.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Narration",
+      "line": "He sets the last piece of plate on the stone with care, as if it might wake someone.",
+      "next": "n3"
+    },
+    {
+      "id": "n3",
+      "who": "Narration",
+      "line": "He asks if you're sure. He asks twice.",
+      "next": "n3_s2"
+    },
+    {
+      "id": "n3_s2",
+      "who": "Narration",
+      "line": "The second time he is smiling, which you have seen perhaps three times.",
+      "next": "n3_s3"
+    },
+    {
+      "id": "n3_s3",
+      "who": "Narration",
+      "line": "The fire goes down.",
+      "next": "n4"
+    },
+    {
+      "id": "n4",
+      "who": "Narration",
+      "line": "In the morning the armour is where he left it.",
+      "next": "n4_s2"
+    },
+    {
+      "id": "n4_s2",
+      "who": "Narration",
+      "line": "He is still beside it, and for the first time you have seen him sleep."
     }
   ]
 }

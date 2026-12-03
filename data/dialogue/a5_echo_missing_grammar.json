@@ -25,13 +25,7 @@
     {
       "id": "end",
       "who": "The First King",
-      "line": "I could read it all once. I still couldn't climb.",
-      "next": "end_s2"
-    },
-    {
-      "id": "end_s2",
-      "who": "The First King",
-      "line": "Read it all, and then do better than me."
+      "line": "I could read it all once. I still couldn't climb. Start with the page under my feet."
     }
   ]
 }

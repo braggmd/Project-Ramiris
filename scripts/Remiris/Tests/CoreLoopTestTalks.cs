@@ -27,7 +27,7 @@ public partial class CoreLoopTest
         var want = new Dictionary<string, (string who, string line)>
         {
             ["pro_run_crowd"] = ("Man in the crowd", "Walk, child. They hear running."),
-            ["pro_run_east"] = ("Woman in the crowd", "To the Citadel! Everyone west, up the hill to the Citadel stair!"),
+            ["pro_run_east"] = ("King's Guard", "To the Citadel! Everyone west, up the hill to the Citadel stair!"),
             ["pro_lamp_row_lit"] = ("Guard on a balcony", "You're lit! Get out of the light!"),
             ["pro_grab_free"] = ("Narration", "The grip breaks. Run."),
             ["pro_spare_wait"] = ("Cult runner", "Please... I can't get out."),

@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] After the Spine gate holds (sc_2_14).
+  "id": "mh_spine_after",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Spine gate Guard",
+      "line": "The gate held. I didn't think it would.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Spine gate Guard",
+      "line": "I'm going home to sleep for a day. Don't tell the sergeant."
+    }
+  ],
+  "need": [
+    "quest.main_sc_2_14.done"
+  ]
+}

@@ -6,13 +6,13 @@
   "nodes": [
     {
       "id": "s1",
-      "who": "Echo",
+      "who": "Narration",
       "line": "The circuit that feeds the seal's weakest point.",
       "next": "s2"
     },
     {
       "id": "s2",
-      "who": "Echo",
+      "who": "Narration",
       "line": "An old King tests the last switch a third time. It fails. He leaves it.",
       "next": "s3"
     },

@@ -6,13 +6,13 @@
   "nodes": [
     {
       "id": "p",
-      "who": "Echo",
+      "who": "Narration",
       "line": "The bridge holds all the way across.",
       "next": "p_s2"
     },
     {
       "id": "p_s2",
-      "who": "Echo",
+      "who": "Narration",
       "line": "Behind you, the old man takes one step onto it, and fades.",
       "options": [
         {
@@ -43,18 +43,18 @@
     },
     {
       "id": "quiet",
-      "who": "Echo",
+      "who": "Narration",
       "line": "The light settles."
     },
     {
       "id": "close",
-      "who": "Echo",
-      "line": "For a moment the old face turns toward you."
+      "who": "Narration",
+      "line": "He turns, and for a step it looks as if he means to follow."
     },
     {
       "id": "past",
-      "who": "Echo",
-      "line": "Behind you, the light dims."
+      "who": "Narration",
+      "line": "Behind you, the bridge creaks once under no weight at all."
     }
   ]
 }

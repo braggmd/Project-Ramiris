@@ -7,7 +7,7 @@
     {
       "id": "l1",
       "who": "Rabbit Folk elder",
-      "line": "(a slow ear-flick) An old soul in a young coat. The old stories name you.",
+      "line": "An old soul in a young coat. The old stories name you.",
       "next": "l1_s2"
     },
     {

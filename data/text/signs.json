@@ -47,7 +47,7 @@
    "id": "sg_p_banner",
    "scene": "sc_p_02",
    "kind": "notice",
-   "where": "Banner across the east spoke street arch",
+   "where": "Banner across the west spoke street arch",
    "read": "Read",
    "text": [
     "SPRING EQUINOX FESTIVAL",

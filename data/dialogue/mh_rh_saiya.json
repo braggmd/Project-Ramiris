@@ -1,0 +1,23 @@
+{
+  // [DRAFT - Claude] Rhen and Saiya both in the party, first time.
+  "id": "mh_rh_saiya",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen Windmane",
+      "line": "She sold me a bridle once. Too much money.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Rhen Windmane",
+      "line": "Best bridle I ever owned. Don't tell her."
+    }
+  ],
+  "need": [
+    "comp.rhen.state=party",
+    "comp.saiya.state=party"
+  ]
+}

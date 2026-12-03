@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] At a work board while a settlement nearby is watched.
+  "id": "mh_board_raid_watched",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Board clerk",
+      "line": "Raiders are watching a settlement on this road. Somebody should post a notice.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Board clerk",
+      "line": "I just did. It's that one. Nobody's taken it."
+    }
+  ],
+  "need": [
+    "ws.settle.any.state=watched"
+  ]
+}

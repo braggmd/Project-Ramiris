@@ -19,13 +19,13 @@
     {
       "id": "b",
       "who": "Mathilde Saur",
-      "line": "(from her lamp cart, very pleasant) Well. Aren't you a bright one.",
+      "line": "Well. Aren't you a bright one. I sell lamps.",
       "next": "b_s2"
     },
     {
       "id": "b_s2",
       "who": "Mathilde Saur",
-      "line": "I sell lamps, love. Come by if you ever want something that lasts."
+      "line": "And love, if you ever want something that lasts."
     }
   ]
 }

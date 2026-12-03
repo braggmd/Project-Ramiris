@@ -37,7 +37,8 @@
           "text": "Take the crown, and keep the Flame's knives for my enemies.",
           "goto": "crown_knives",
           "need": [
-            "veiled_flame.invited"
+            "veiled_flame.invited",
+            "!ws.ending=redemption"
           ],
           "set": [
             "ws.leader=crown",

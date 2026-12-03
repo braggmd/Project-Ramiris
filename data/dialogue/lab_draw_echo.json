@@ -6,20 +6,20 @@
   "nodes": [
     {
       "id": "l1",
-      "who": "Echo",
+      "who": "Narration",
       "line": "A tall man kneels in front of a hundred small figures with long ears.",
       "next": "l2"
     },
     {
       "id": "l2",
-      "who": "Echo",
+      "who": "Narration",
       "line": "He asks them something. None of them answer. Then one steps forward.",
       "next": "l3"
     },
     {
       "id": "l3",
       "who": "Listener",
-      "line": "That's the first of us. My grandmother's grandmother. She said yes."
+      "line": "Thirty grandmothers back. She said yes."
     }
   ]
 }

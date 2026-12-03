@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Leaving a tavern with Rhen.
+  "id": "mh_rh_tavern",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen Windmane",
+      "line": "They sang a Clan song in there. Wrong words, wrong tune.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Rhen Windmane",
+      "line": "I tipped them anyway. They meant well."
+    }
+  ],
+  "need": [
+    "comp.rhen.state=party"
+  ]
+}

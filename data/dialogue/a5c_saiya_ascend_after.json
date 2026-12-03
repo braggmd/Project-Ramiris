@@ -6,26 +6,26 @@
   "nodes": [
     {
       "id": "blink",
-      "who": "The window",
+      "who": "Narration",
       "line": "You blink. The membrane is dark. Saiya's cart pin lies on the top step.",
       "next": "sky"
     },
     {
       "id": "sky",
-      "who": "The window",
+      "who": "Narration",
       "line": "Through the glass, a long tear runs across the planet's sky, and far below,",
       "next": "sky_s2"
     },
     {
       "id": "sky_s2",
-      "who": "The window",
+      "who": "Narration",
       "line": "at the edge of the green, a new scar on the Endless Reach is still settling.",
       "next": "pin"
     },
     {
       "id": "pin",
-      "who": "The window",
-      "line": "The pin is warm. It stays warm for the rest of your life."
+      "who": "Narration",
+      "line": "The pin is warm."
     }
   ]
 }

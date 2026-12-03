@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] After Open Cells (sc_3_01): a Scholar at the first vault.
+  "id": "mh_cells_open",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Inkward Scholar",
+      "line": "A key that opens the others. We've waited forty years to say that sentence.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Inkward Scholar",
+      "line": "Please don't drop it."
+    }
+  ],
+  "need": [
+    "vault.key"
+  ]
+}

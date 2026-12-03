@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] Near a watched settlement with Rhen.
+  "id": "mh_rh_watched",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen Windmane",
+      "line": "Those are raiders on the ridge. They count the doors first.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Rhen Windmane",
+      "line": "If we go now, they count us too."
+    }
+  ],
+  "need": [
+    "comp.rhen.state=party"
+  ]
+}

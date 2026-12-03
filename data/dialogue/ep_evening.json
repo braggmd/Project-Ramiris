@@ -13,7 +13,10 @@
           "text": "With Saiya.",
           "goto": "s",
           "need": [
-            "companion.saiya.met"
+            "companion.saiya.met",
+            "!companion.saiya.dead",
+            "!companion.saiya.left",
+            "!ending.ascender=saiya"
           ],
           "set": [
             "ws.epilogue.with=saiya"
@@ -23,7 +26,9 @@
           "text": "With Rhen.",
           "goto": "r",
           "need": [
-            "companion.rhen.recruited"
+            "companion.rhen.recruited",
+            "!companion.rhen.dead",
+            "!companion.rhen.left"
           ],
           "set": [
             "ws.epilogue.with=rhen"
@@ -33,7 +38,23 @@
           "text": "With Kaelin.",
           "goto": "k",
           "need": [
-            "companion.kaelin.recruited"
+            "companion.kaelin.recruited",
+            "!companion.kaelin.dead",
+            "!companion.kaelin.left",
+            "!ws.seal.vessel=kaelin"
+          ],
+          "set": [
+            "ws.epilogue.with=kaelin"
+          ]
+        },
+        {
+          "text": "With Kaelin.",
+          "goto": "kg",
+          "need": [
+            "companion.kaelin.recruited",
+            "!companion.kaelin.dead",
+            "!companion.kaelin.left",
+            "ws.seal.vessel=kaelin"
           ],
           "set": [
             "ws.epilogue.with=kaelin"
@@ -43,7 +64,9 @@
           "text": "With Lirael.",
           "goto": "l",
           "need": [
-            "companion.lirael.recruited"
+            "companion.lirael.recruited",
+            "!companion.lirael.dead",
+            "!companion.lirael.left"
           ],
           "set": [
             "ws.epilogue.with=lirael"
@@ -72,6 +95,17 @@
       "id": "k",
       "who": "Narration",
       "line": "She plays you the memory she's never let anyone hear."
+    },
+    {
+      "id": "kg",
+      "who": "Kaelin Windreed",
+      "line": "She plays you a song she remembers without a Shard to hold it.",
+      "next": "kg_s2"
+    },
+    {
+      "id": "kg_s2",
+      "who": "Kaelin Windreed",
+      "line": "She misses a note and doesn't mind."
     },
     {
       "id": "l",

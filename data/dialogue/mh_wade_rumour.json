@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] After Who You House (sc_2_11): the household, the morning after.
+  "id": "mh_wade_rumour",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Katrina",
+      "line": "They're saying a man in black plate stands at the Shepherd's side.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Katrina",
+      "line": "People say all sorts. ...Eat something."
+    }
+  ],
+  "need": [
+    "wade.rumor"
+  ]
+}

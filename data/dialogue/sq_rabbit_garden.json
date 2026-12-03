@@ -7,7 +7,7 @@
     {
       "id": "a",
       "who": "Hesper",
-      "line": "Your kind takes. It is not a fault. Rivers take, too.",
+      "line": "Your kind takes. It's not a fault. Rivers take, too.",
       "next": "b"
     },
     {
@@ -37,7 +37,7 @@
     {
       "id": "d",
       "who": "Hesper",
-      "line": "Then bring me that, and we will know you tried. It is still a gift.",
+      "line": "Then bring me that, and we will know you tried. It's still a gift.",
       "next": "d_s2"
     },
     {

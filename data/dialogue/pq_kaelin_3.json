@@ -55,7 +55,13 @@
     {
       "id": "face_s3",
       "who": "Kaelin Windreed",
-      "line": "...She's not a monster. She's just old and frightened. Like everyone in the Shards."
+      "line": "...She's old and frightened, like everyone in the Shards.",
+      "next": "face_s4"
+    },
+    {
+      "id": "face_s4",
+      "who": "Kaelin Windreed",
+      "line": "Like everyone in the Shards."
     },
     {
       "id": "keep",

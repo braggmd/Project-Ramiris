@@ -1,13 +1,13 @@
 {
-  // [DRAFT - Luna] The spare. The stall lifts.
+  // [DRAFT - Claude] The spare, half-way through the 2 s lift. Bark.
   "id": "pro_spare_lift",
   "draft": true,
   "start": "a",
   "nodes": [
     {
       "id": "a",
-      "who": "Narration",
-      "line": "The stall groans as it lifts."
+      "who": "Cult runner",
+      "line": "Nearly. Nearly."
     }
   ]
 }

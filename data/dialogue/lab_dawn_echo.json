@@ -6,19 +6,19 @@
   "nodes": [
     {
       "id": "l1",
-      "who": "Echo",
+      "who": "Narration",
       "line": "An old man writes, very slowly, in light.",
       "next": "l2"
     },
     {
       "id": "l2",
-      "who": "Echo",
+      "who": "Narration",
       "line": "He stops mid-word. He waits and listens for something that doesn't come.",
       "next": "l3"
     },
     {
       "id": "l3",
-      "who": "Echo",
+      "who": "Narration",
       "line": "He doesn't finish. He stays, still waiting, for the whole fight."
     }
   ]

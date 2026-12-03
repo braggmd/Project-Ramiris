@@ -32,16 +32,16 @@
       "id": "why",
       "who": "Kaelin Windreed",
       "line": "He stopped writing",
-      "next": "why_s2x"
-    },
-    {
-      "id": "why_s2x",
-      "who": "Kaelin Windreed",
-      "line": "because every page he wrote said he was the last King anyone would need.",
       "next": "why_s2"
     },
     {
       "id": "why_s2",
+      "who": "Kaelin Windreed",
+      "line": "because I think every page he wrote said he was the last King anyone would need.",
+      "next": "why_s3"
+    },
+    {
+      "id": "why_s3",
       "who": "Kaelin Windreed",
       "line": "He couldn't make himself write anything else.",
       "options": [

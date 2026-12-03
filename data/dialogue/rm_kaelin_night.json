@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Claude] Romance, one quiet night with Kaelin Windreed after the commit (romance.kaelin), in Act 4 before the Seal Break.
+  // [DRAFT - Claude] Romance, one night with Kaelin Windreed after the commit (romance.kaelin), in Act 4 before the Seal Break. Fade to black with implications [Oriid Direct - 20:05 - 12/02/2026]: suggestive staging and lines, the cut comes before anything is shown, no nudity, adults only. The last line is the morning after.
   "id": "rm_kaelin_night",
   "draft": true,
   "start": "n0",
@@ -7,13 +7,43 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "She sleeps with her head on your shoulder and the Shards go quiet around her.",
-      "next": "n0_s2"
+      "line": "She sits close enough that the Shards at her belt go quiet, one by one.",
+      "next": "n1"
     },
     {
-      "id": "n0_s2",
+      "id": "n1",
       "who": "Narration",
-      "line": "She says it's the first silence she's ever liked."
+      "line": "She says it's the first silence she's ever liked.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Narration",
+      "line": "She takes the last Shard off her belt and sets it face down,",
+      "next": "n2_s2"
+    },
+    {
+      "id": "n2_s2",
+      "who": "Narration",
+      "line": "then lays your hand over her heart so you can feel it isn't a song.",
+      "next": "n3"
+    },
+    {
+      "id": "n3",
+      "who": "Narration",
+      "line": "The tent flap falls. For once nothing is playing.",
+      "next": "n4"
+    },
+    {
+      "id": "n4",
+      "who": "Narration",
+      "line": "In the morning every Shard on her belt is out of order, and she doesn't fix them.",
+      "next": "n4_s2"
+    },
+    {
+      "id": "n4_s2",
+      "who": "Narration",
+      "line": "She says some things should stay where they were dropped."
     }
   ]
 }

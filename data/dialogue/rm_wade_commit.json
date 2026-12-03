@@ -33,11 +33,11 @@
           ]
         },
         {
-          "text": "Not like that. Not yet.",
+          "text": "Not yet.",
           "goto": "later"
         },
         {
-          "text": "Not like that.",
+          "text": "Let's stay as we are.",
           "goto": "friend",
           "set": [
             "romance.wade.closed"

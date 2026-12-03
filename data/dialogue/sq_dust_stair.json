@@ -6,7 +6,7 @@
   "nodes": [
     {
       "id": "open",
-      "who": "The cat",
+      "who": "Narration",
       "line": "The cat watches you. Its tail twitches once.",
       "options": [
         {
@@ -24,18 +24,18 @@
     },
     {
       "id": "r1",
-      "who": "The cat",
+      "who": "Narration",
       "line": "After a while it walks over, sniffs your hand,",
       "next": "r1_s2"
     },
     {
       "id": "r1_s2",
-      "who": "The cat",
+      "who": "Narration",
       "line": "and leads you to a gap behind the stall."
     },
     {
       "id": "r2",
-      "who": "The cat",
+      "who": "Narration",
       "line": "It's gone. So is the gap, for today."
     }
   ]

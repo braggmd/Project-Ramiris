@@ -36,13 +36,7 @@
     {
       "id": "r1",
       "who": "Narration",
-      "line": "They lead you to a gully in the plains to the northeast. The Grey Choir's camp.",
-      "next": "r1_s2"
-    },
-    {
-      "id": "r1_s2",
-      "who": "Narration",
-      "line": "(Sets the raider camp known.)"
+      "line": "They lead you to a gully in the plains to the northeast. The Grey Choir's camp."
     }
   ]
 }

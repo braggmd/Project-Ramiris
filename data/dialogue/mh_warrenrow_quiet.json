@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] After the Listening Well (sc_2_09), open path.
+  "id": "mh_warrenrow_quiet",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Warrenrow porter",
+      "line": "The digs are quiet tonight. Quiet in a good way.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Warrenrow porter",
+      "line": "Somebody's been sweeping the steps down there. Not one of us."
+    }
+  ],
+  "need": [
+    "rf.state=open"
+  ]
+}

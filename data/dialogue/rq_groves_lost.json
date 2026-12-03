@@ -14,10 +14,10 @@
       "id": "n0_n2",
       "who": "Pilgrim",
       "line": "She's calling me.",
-      "next": "n0_s2"
+      "next": "n0_n3"
     },
     {
-      "id": "n0_s2",
+      "id": "n0_n3",
       "who": "Pilgrim",
       "line": "She hasn't called me in nine years.",
       "options": [

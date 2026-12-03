@@ -6,7 +6,7 @@
   "nodes": [
     {
       "id": "open",
-      "who": "The cat",
+      "who": "Narration",
       "line": "The cat watches from behind a stall.",
       "options": [
         {
@@ -17,7 +17,7 @@
     },
     {
       "id": "r1",
-      "who": "The cat",
+      "who": "Narration",
       "line": "It comes to you, eventually."
     }
   ]

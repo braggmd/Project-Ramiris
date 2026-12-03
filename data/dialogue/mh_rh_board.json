@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] At a work board with Rhen.
+  "id": "mh_rh_board",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen Windmane",
+      "line": "Pick the one with a horse in it. Or the one with a fight. I'm easy."
+    }
+  ],
+  "need": [
+    "comp.rhen.state=party",
+    "work.board.known"
+  ]
+}

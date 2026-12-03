@@ -19,12 +19,16 @@
           "text": "Show me where.",
           "goto": "show",
           "set": [
+            "origin.orphan",
             "origin.goal_stair"
           ]
         },
         {
           "text": "Why would the grates shake?",
-          "goto": "why"
+          "goto": "why",
+          "set": [
+            "origin.orphan"
+          ]
         }
       ]
     },

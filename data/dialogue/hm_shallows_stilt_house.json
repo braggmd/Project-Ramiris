@@ -53,7 +53,7 @@
     {
       "id": "buy",
       "who": "Reefborn net-mender",
-      "line": "At night you'll hear the Koi under the floor. Don't count them.",
+      "line": "At night you'll hear the koi under the floor. Don't count them.",
       "next": "buy_s2"
     },
     {

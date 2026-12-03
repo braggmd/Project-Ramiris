@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Claude] FINAL DRAFT. The bell alley. The same bell as the game, the same lesson, now for real.
+  // [DRAFT - Claude] FINAL DRAFT. The bell alley. The same bell as the game, the same lesson, now for real. Revised 2026-12-03: the bell sits in a niche on the lamp row (ruling 12/02), the Thrall blocks the alley mouth.
   "id": "pro_bell_alley",
   "draft": true,
   "start": "a",
@@ -7,13 +7,25 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "At the far end of the alley hangs a bell, like the one at the stall.",
+      "line": "Something stands in the alley mouth, very still, facing in.",
       "next": "a_s2"
     },
     {
       "id": "a_s2",
       "who": "Narration",
-      "line": "The thing in the alley hasn't noticed you yet."
+      "line": "It hasn't noticed you yet.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Narration",
+      "line": "Back along the lamp row, in a niche in the wall,",
+      "next": "b_s2"
+    },
+    {
+      "id": "b_s2",
+      "who": "Narration",
+      "line": "hangs a bell like the one at the stall."
     }
   ]
 }

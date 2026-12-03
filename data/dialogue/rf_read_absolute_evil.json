@@ -6,13 +6,13 @@
   "nodes": [
     {
       "id": "smell",
-      "who": "Elder Irena Havel",
+      "who": "Narration",
       "line": "She doesn't come close. She doesn't need to.",
       "next": "smell_s2"
     },
     {
       "id": "smell_s2",
-      "who": "Elder Irena Havel",
+      "who": "Narration",
       "line": "Behind her, every Listener in the run has gone still.",
       "next": "no"
     },

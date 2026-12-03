@@ -6,7 +6,7 @@
   "nodes": [
     {
       "id": "p",
-      "who": "Echo",
+      "who": "Narration",
       "line": "You reach the bottom. Someone set you down gently.",
       "options": [
         {
@@ -37,18 +37,18 @@
     },
     {
       "id": "quiet",
-      "who": "Echo",
+      "who": "Narration",
       "line": "The light settles."
     },
     {
       "id": "close",
-      "who": "Echo",
-      "line": "For a moment the old face turns toward you."
+      "who": "Narration",
+      "line": "Far above, the old face looks down the well at you."
     },
     {
       "id": "past",
-      "who": "Echo",
-      "line": "Behind you, the light dims."
+      "who": "Narration",
+      "line": "Behind you, the dark is only dark again."
     }
   ]
 }

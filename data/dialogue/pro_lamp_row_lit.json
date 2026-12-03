@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Luna] The lamp row. A guard on a balcony sees the child in the light.
+  // [DRAFT - Claude] Lamp row, if the child walks the lit side for 3 s while a Thrall is within 15 m. Once.
   "id": "pro_lamp_row_lit",
   "draft": true,
   "start": "a",
@@ -7,7 +7,7 @@
     {
       "id": "a",
       "who": "Guard on a balcony",
-      "line": "You're lit! Get out of the light!"
+      "line": "Into the dark, child! Get off the lit side!"
     }
   ]
 }

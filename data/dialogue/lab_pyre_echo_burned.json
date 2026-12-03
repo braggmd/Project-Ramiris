@@ -6,13 +6,13 @@
   "nodes": [
     {
       "id": "l1",
-      "who": "Echo",
+      "who": "Narration",
       "line": "At the blown ledge the echo stops,",
       "next": "l1_s2"
     },
     {
       "id": "l1_s2",
-      "who": "Echo",
+      "who": "Narration",
       "line": "and looks at it for a long time, before walking on."
     }
   ]

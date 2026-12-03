@@ -1,13 +1,19 @@
 {
-  // [DRAFT - Luna] After the Cascade. A woman points the child west, up the hill to the Citadel (canon 12/03: castle on the raised hill).
+  // [DRAFT - Claude] Cascade run, the connector that points the child west. A Guard at the mouth of the west spoke street.
   "id": "pro_run_east",
   "draft": true,
   "start": "a",
   "nodes": [
     {
       "id": "a",
-      "who": "Woman in the crowd",
-      "line": "To the Citadel! Everyone west, up the hill to the Citadel stair!"
+      "who": "King's Guard",
+      "line": "To the Citadel! Everyone west, up the hill to the Citadel stair!",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "King's Guard",
+      "line": "Small ones first! Go!"
     }
   ]
 }

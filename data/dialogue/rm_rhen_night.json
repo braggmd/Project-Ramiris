@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Claude] Romance, one quiet night with Rhen Windmane after the commit (romance.rhen), in Act 4 before the Seal Break.
+  // [DRAFT - Claude] Romance, one night with Rhen Windmane after the commit (romance.rhen), in Act 4 before the Seal Break. Fade to black with implications [Oriid Direct - 20:05 - 12/02/2026]: suggestive staging and lines, the cut comes before anything is shown, no nudity, adults only. The last line is the morning after.
   "id": "rm_rhen_night",
   "draft": true,
   "start": "n0",
@@ -7,19 +7,55 @@
     {
       "id": "n0",
       "who": "Narration",
-      "line": "He takes you up on the Sky Sentinel ridge at night",
+      "line": "He takes you up in the Sky Sentinel Grove at night",
       "next": "n0_s2"
     },
     {
       "id": "n0_s2",
       "who": "Narration",
       "line": "and names every star the Clans use. He makes half of them up. You can tell which.",
-      "next": "n0_s3"
+      "next": "n1"
     },
     {
-      "id": "n0_s3",
+      "id": "n1",
       "who": "Narration",
-      "line": "He wants you to."
+      "line": "He wants you to.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Narration",
+      "line": "Later he stops naming them. His hand is at the back of your neck, and he asks,",
+      "next": "n2_s2"
+    },
+    {
+      "id": "n2_s2",
+      "who": "Narration",
+      "line": "very quietly, whether you want to stay up here.",
+      "next": "n3"
+    },
+    {
+      "id": "n3",
+      "who": "Narration",
+      "line": "The wind takes the rest.",
+      "next": "n3_s2"
+    },
+    {
+      "id": "n3_s2",
+      "who": "Narration",
+      "line": "The horses stand very still, the way they do when someone has told them to.",
+      "next": "n4"
+    },
+    {
+      "id": "n4",
+      "who": "Narration",
+      "line": "At dawn he is still awake, and he has made up one more star. It's you.",
+      "next": "n4_s2"
+    },
+    {
+      "id": "n4_s2",
+      "who": "Narration",
+      "line": "He admits it's the worst one yet."
     }
   ]
 }

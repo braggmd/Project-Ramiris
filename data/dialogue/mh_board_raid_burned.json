@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] At a work board after a settlement burned.
+  "id": "mh_board_raid_burned",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Board clerk",
+      "line": "The stragglers from the burned farm are still out there.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Board clerk",
+      "line": "The Guard's paying for each.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Board clerk",
+      "line": "The rest of the party's in its camp. Nobody's paying for that. Yet."
+    }
+  ],
+  "need": [
+    "ws.settle.any.state=burned"
+  ]
+}

@@ -6,7 +6,7 @@
   "nodes": [
     {
       "id": "p",
-      "who": "Echo",
+      "who": "Narration",
       "line": "The door opens. The old man doesn't move. Maybe one day.",
       "options": [
         {
@@ -37,18 +37,18 @@
     },
     {
       "id": "quiet",
-      "who": "Echo",
+      "who": "Narration",
       "line": "The light settles."
     },
     {
       "id": "close",
-      "who": "Echo",
-      "line": "For a moment the old face turns toward you."
+      "who": "Narration",
+      "line": "For a moment the old face turns toward you. The door stays open."
     },
     {
       "id": "past",
-      "who": "Echo",
-      "line": "Behind you, the light dims."
+      "who": "Narration",
+      "line": "Behind you, the door does not close."
     }
   ]
 }

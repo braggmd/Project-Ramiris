@@ -60,8 +60,7 @@
   },
   "triggers": {
    "weapon_drawn": [
-    "Steel out, in the market?",
-    "Put the steel away. Now."
+    "Steel out, in the market?"
    ],
    "run_through_crowd": [
     "Watch it!",
@@ -76,8 +75,7 @@
     "Someone's painted that on the well."
    ],
    "fight": [
-    "Fight! Fight in the street!",
-    "Get the Guard! There's a fight!"
+    "Fight! Fight in the street!"
    ],
    "crime_seen": [
     "Thief!",
@@ -96,8 +94,7 @@
     "Beasts! In the Ring!"
    ],
    "fire_spreading": [
-    "Fire! Water, bring water!",
-    "It's spreading! Buckets, quick!"
+    "Fire! Water, bring water!"
    ],
    "district_dark": [
     "The lamps are out.",
@@ -114,8 +111,7 @@
     "Stop that this instant."
    ],
    "house_servant": [
-    "I'll fetch the retainers.",
-    "Fetch the retainers, quickly!"
+    "I'll fetch the retainers."
    ],
    "dustveil": [
     "Didn't see a thing.",
@@ -142,20 +138,16 @@
     "Soaked through."
    ],
    "storm": [
-    "Shutters down!",
-    "Bar the shutters. Storm's here."
+    "Shutters down!"
    ],
    "fog": [
-    "Can't see my own hand.",
-    "Keep close. I can't see the corner."
+    "Can't see my own hand."
    ],
    "snow": [
-    "Snow! Snow!",
-    "Look at it come down!"
+    "Snow! Snow!"
    ],
    "heat": [
-    "Too hot to breathe.",
-    "Market opened early, for the heat."
+    "Too hot to breathe."
    ]
   },
   "festival": [
@@ -164,12 +156,10 @@
   ],
   "cityMoments": {
    "lamp_lighting": [
-    "Lamps! Lamps going up!",
-    "Dusk. Light the lamps."
+    "Lamps! Lamps going up!"
    ],
    "lamp_snuff": [
-    "Morning. Lamps down.",
-    "Dawn. Snuff the lamps."
+    "Morning. Lamps down."
    ]
   },
   "warrant": {

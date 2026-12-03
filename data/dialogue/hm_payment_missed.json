@@ -6,14 +6,14 @@
   "nodes": [
     {
       "id": "say",
-      "who": "House runner",
-      "line": "A runner is waiting on your step with a folded note. The House is disappointed.",
-      "next": "say_s2"
+      "who": "Narration",
+      "line": "A runner is waiting on your step with a folded note.",
+      "next": "say2"
     },
     {
-      "id": "say_s2",
+      "id": "say2",
       "who": "House runner",
-      "line": "The House is still polite. That's one."
+      "line": "The House is disappointed. The House is still polite. That's one."
     }
   ]
 }

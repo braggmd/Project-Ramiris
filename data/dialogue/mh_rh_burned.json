@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] At a burned settlement with Rhen.
+  "id": "mh_rh_burned",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen Windmane",
+      "line": "My Clan buried a camp like this when I was small.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Rhen Windmane",
+      "line": "You don't forget the smell. You stop saying so."
+    }
+  ],
+  "need": [
+    "comp.rhen.state=party"
+  ]
+}

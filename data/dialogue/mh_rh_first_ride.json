@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] First ride out with Rhen after a2_rhen_meet.
+  "id": "mh_rh_first_ride",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen Windmane",
+      "line": "Keep up. The Reach doesn't wait, and neither do I.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Rhen Windmane",
+      "line": "That was a joke. I wait. I just complain."
+    }
+  ],
+  "need": [
+    "comp.rhen.state=party"
+  ]
+}

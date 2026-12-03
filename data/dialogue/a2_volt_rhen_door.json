@@ -7,7 +7,13 @@
     {
       "id": "door",
       "who": "Rhen Windmane",
-      "line": "My grandmother rode for a King in there. She said it makes you do everything twice.",
+      "line": "The first of my line rode for a King in there.",
+      "next": "door_s2"
+    },
+    {
+      "id": "door_s2",
+      "who": "Rhen Windmane",
+      "line": "She said it makes you do everything twice.",
       "options": [
         {
           "text": "Come with me.",
@@ -42,7 +48,7 @@
     {
       "id": "alone",
       "who": "Rhen Windmane",
-      "line": "Your funeral. I'll wait with the beasts."
+      "line": "Your funeral. I'll wait with the horses."
     }
   ]
 }

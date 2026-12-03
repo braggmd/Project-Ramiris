@@ -32,12 +32,12 @@
     {
       "id": "shelter",
       "who": "Bell-keeper",
-      "line": "The Shelter Vow. He rings it, and the whole city hears."
+      "line": "The Shelter Vow. You ring it low and slow, and the whole city hears."
     },
     {
       "id": "strike",
       "who": "Bell-keeper",
-      "line": "The Strike Vow. He rings it, and the whole city hears."
+      "line": "The Strike Vow. You ring it fast, and the whole city hears."
     }
   ]
 }

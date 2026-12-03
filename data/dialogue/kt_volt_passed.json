@@ -6,7 +6,7 @@
   "nodes": [
     {
       "id": "p",
-      "who": "Echo",
+      "who": "Narration",
       "line": "The last switch closes. Far away, something in the sky goes a little quieter.",
       "options": [
         {
@@ -37,18 +37,18 @@
     },
     {
       "id": "quiet",
-      "who": "Echo",
+      "who": "Narration",
       "line": "The light settles."
     },
     {
       "id": "close",
-      "who": "Echo",
-      "line": "For a moment the old face turns toward you."
+      "who": "Narration",
+      "line": "The old King looks at the closed switch, then at you, and nods once."
     },
     {
       "id": "past",
-      "who": "Echo",
-      "line": "Behind you, the light dims."
+      "who": "Narration",
+      "line": "Behind you, the line hums on without him."
     }
   ]
 }

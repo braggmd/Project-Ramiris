@@ -79,8 +79,8 @@
    "kind": "codex",
    "title": "The Rabbit Folk",
    "found": "Act 2, the Listening Well",
-   "teaches": "They were made in desperation, in the First War",
-   "text": "A people of long ears and quiet feet under Warrenrow and in the high peaks. They were people once, like you. The First King changed them to stand against the army of the Unknown, because nothing else was left. Some lost more of themselves than their ears. They do not trust easily."
+   "teaches": "They were changed in desperation, and many lost part of what made them human",
+   "text": "They were people once, like you. They will tell you they were made for a war, that the man who made them was sorry, and that sorry did not give back what was taken. They keep to themselves. They distrust humans, and they will tell you the feeling is returned."
   },
   {
    "id": "cx_thralls",
@@ -141,10 +141,10 @@
   {
    "id": "ws_06",
    "kind": "shard",
-   "title": "The desperate hour",
+   "title": "The last resort",
    "found": "Act 3, near the Frostshatter Peaks",
-   "teaches": "The First King made the Rabbit Folk in desperation",
-   "text": "The walls were falling. He said he needed people who could hear the Unknown coming, all the time, forever. He said it would change us and he could not change us back. Nobody had time to choose."
+   "teaches": "The change was asked for in desperation, with the King's regret",
+   "text": "He said the army would reach the walls by the new moon. He said there was no other way to stop it, and that he could not change us back. He wept while he said it. My mother was the first one he asked."
   },
   {
    "id": "ws_07",

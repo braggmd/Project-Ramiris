@@ -1,13 +1,13 @@
 {
-  // [DRAFT - Luna] The grab corner. The grip breaks.
+  // [DRAFT - Claude] Blind corner, after the child breaks the grab. A voice from a window above.
   "id": "pro_grab_free",
   "draft": true,
   "start": "a",
   "nodes": [
     {
       "id": "a",
-      "who": "Narration",
-      "line": "The grip breaks. Run."
+      "who": "Voice at a window",
+      "line": "Go on! Don't stop now!"
     }
   ]
 }

@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] At the Stormheart door with Rhen.
+  "id": "mh_rh_volt_door",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen Windmane",
+      "line": "The first of my line came here with a King. She came out. He came out slower."
+    }
+  ],
+  "need": [
+    "comp.rhen.state=party"
+  ]
+}

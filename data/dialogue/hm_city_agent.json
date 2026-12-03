@@ -90,7 +90,7 @@
     {
       "id": "loan_s3",
       "who": "House agent",
-      "line": "Your shelter in the old hall is never part of it. The House isn't a monster.",
+      "line": "Your shelter in the old hall is never part of it.",
       "options": [
         {
           "text": "And if I can't pay?",

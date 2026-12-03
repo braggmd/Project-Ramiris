@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Luna] The spare. The runner is still pinned.
+  // [DRAFT - Claude] The spare, if the child stands within 6 m for 12 s without acting. Once. No timer follows.
   "id": "pro_spare_wait",
   "draft": true,
   "start": "a",
@@ -7,7 +7,7 @@
     {
       "id": "a",
       "who": "Cult runner",
-      "line": "Please... I can't get out."
+      "line": "Please. Before the others come back for the bags."
     }
   ]
 }

@@ -26,7 +26,8 @@
           "goto": "told",
           "set": [
             "labyrinth.pyre.known",
-            "record.awakening.told"
+            "record.awakening.told",
+            "aging.adult"
           ]
         },
         {
@@ -34,7 +35,8 @@
           "goto": "kept",
           "set": [
             "labyrinth.pyre.known",
-            "record.awakening.kept"
+            "record.awakening.kept",
+            "aging.adult"
           ]
         }
       ]

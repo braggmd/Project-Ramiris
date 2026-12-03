@@ -1,0 +1,23 @@
+{
+  // [DRAFT - Claude] Before Wade's thread (sc_3_12): Old Castle Town.
+  "id": "mh_old_castle_town",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Old Castle Town baker",
+      "line": "There's a man who sits outside the barracks every night in plate and never goes in.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Old Castle Town baker",
+      "line": "I leave him a roll. In the morning it's gone. I've never seen him eat."
+    }
+  ],
+  "need": [
+    "ws.act>=3",
+    "!wade.thread"
+  ]
+}

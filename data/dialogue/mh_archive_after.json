@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] After the truth in pieces (sc_3_09): an Inkward copyist.
+  "id": "mh_archive_after",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Inkward copyist",
+      "line": "Half the Charter, in his own hand. I copied it twice. My hands shook both times.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Inkward copyist",
+      "line": "The other half's out there somewhere. They always hide the end."
+    }
+  ],
+  "need": [
+    "quest.main_sc_3_09.done"
+  ]
+}

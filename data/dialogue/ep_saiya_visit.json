@@ -8,11 +8,11 @@
       "id": "door",
       "who": "Narration",
       "line": "She's standing in your doorway at dusk with the light behind her.",
-      "next": "door_s2"
+      "next": "door_n2"
     },
     {
-      "id": "door_s2",
-      "who": "Narration",
+      "id": "door_n2",
+      "who": "Saiya",
       "line": "You can't see her face, and then you can.",
       "next": "say"
     },

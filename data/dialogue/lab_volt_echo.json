@@ -6,19 +6,19 @@
   "nodes": [
     {
       "id": "l1",
-      "who": "Echo",
+      "who": "Narration",
       "line": "A young King tests every switch twice. A Windborne rider walks beside him.",
       "next": "l2"
     },
     {
       "id": "l2",
-      "who": "Echo",
+      "who": "Narration",
       "line": "At the last switch he tests it a third time. It fails.",
       "next": "l2_s2"
     },
     {
       "id": "l2_s2",
-      "who": "Echo",
+      "who": "Narration",
       "line": "He walks away and leaves it broken.",
       "next": "l3"
     },

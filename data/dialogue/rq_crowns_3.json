@@ -53,7 +53,13 @@
     {
       "id": "follow",
       "who": "Mattis Glen",
-      "line": "Clever. Dangerous, but clever. The resin carts come from the quarry road."
+      "line": "Following the resin. Fine. I'll bring the map.",
+      "next": "follow_s2"
+    },
+    {
+      "id": "follow_s2",
+      "who": "Mattis Glen",
+      "line": "The resin carts come from the quarry road."
     }
   ]
 }

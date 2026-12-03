@@ -6,19 +6,19 @@
   "nodes": [
     {
       "id": "s1",
-      "who": "Echo",
+      "who": "Narration",
       "line": "Total dark. A long way down.",
       "next": "s2"
     },
     {
       "id": "s2",
-      "who": "Echo",
+      "who": "Narration",
       "line": "A tall man of light walks down alone and will not let anyone carry him.",
       "next": "s2_s2"
     },
     {
       "id": "s2_s2",
-      "who": "Echo",
+      "who": "Narration",
       "line": "He never reaches the bottom.",
       "next": "s3"
     },

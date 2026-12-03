@@ -1,0 +1,16 @@
+{
+  // [DRAFT - Claude] At the Shallows door with Rhen.
+  "id": "mh_rh_aqua_door",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen Windmane",
+      "line": "Water. I don't swim. Horses don't either, whatever the coast folk say."
+    }
+  ],
+  "need": [
+    "comp.rhen.state=party"
+  ]
+}

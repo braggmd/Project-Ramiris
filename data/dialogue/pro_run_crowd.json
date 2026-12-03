@@ -1,13 +1,19 @@
 {
-  // [DRAFT - Luna] After the Cascade. A man in the crowd tells the child to walk.
+  // [DRAFT - Claude] Cascade run, crowd barks as control returns (with pro_cascade). Positional, staggered 1.5 s.
   "id": "pro_run_crowd",
   "draft": true,
   "start": "a",
   "nodes": [
     {
       "id": "a",
+      "who": "Woman in the crowd",
+      "line": "Leave the cart! Leave it!",
+      "next": "b"
+    },
+    {
+      "id": "b",
       "who": "Man in the crowd",
-      "line": "Walk, child. They hear running."
+      "line": "Where's my boy? Has anyone seen my boy?"
     }
   ]
 }

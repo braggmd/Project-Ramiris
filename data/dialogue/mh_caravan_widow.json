@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] After the missing caravans hub (sc_2_06): a carter's widow at the House route gate.
+  "id": "mh_caravan_widow",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Carter's widow",
+      "line": "They brought the cart back. Not him. The cart.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Carter's widow",
+      "line": "The House sent a clerk with a form. I'll fill it in tomorrow."
+    }
+  ],
+  "need": [
+    "cult.shepherd_trace"
+  ]
+}

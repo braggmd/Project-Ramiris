@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] After sc_2_06: a trophy stall that has gone quiet.
+  "id": "mh_trophy_stall",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Trophy seller",
+      "line": "No more Beast horns. The buyer stopped coming.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Trophy seller",
+      "line": "Funny thing. The horns never rotted. Not one."
+    }
+  ],
+  "need": [
+    "cult.shepherd_trace"
+  ]
+}

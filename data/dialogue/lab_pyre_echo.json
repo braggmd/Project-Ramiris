@@ -6,20 +6,20 @@
   "nodes": [
     {
       "id": "l1",
-      "who": "Echo",
+      "who": "Narration",
       "line": "A young man made of light lights one lamp,",
       "next": "l1_s2"
     },
     {
       "id": "l1_s2",
-      "who": "Echo",
+      "who": "Narration",
       "line": "exactly one, and laughs at how easy it is.",
       "next": "l2"
     },
     {
       "id": "l2",
-      "who": "Echo",
-      "line": "At the sealed oil store he stops and laughs again. Then he walks past it.",
+      "who": "Narration",
+      "line": "At the sealed oil store he stops, laughs again, and walks past it.",
       "next": "l3"
     },
     {

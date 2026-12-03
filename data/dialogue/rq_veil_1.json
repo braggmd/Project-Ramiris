@@ -54,7 +54,13 @@
     {
       "id": "no",
       "who": "Bryn",
-      "line": "Then I'll find someone else. Bryn is already climbing back up."
+      "line": "Then I'll find someone else.",
+      "next": "no2"
+    },
+    {
+      "id": "no2",
+      "who": "Narration",
+      "line": "Bryn is already climbing back up."
     }
   ]
 }

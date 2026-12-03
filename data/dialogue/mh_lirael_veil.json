@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] After Lirael joins (sc_3_04): a Verdant Kin warden.
+  "id": "mh_lirael_veil",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Canopy warden",
+      "line": "Mossvein's gone with you. She never goes with anyone.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Canopy warden",
+      "line": "Keep her out of the rain. She says she likes it. She lies."
+    }
+  ],
+  "need": [
+    "companion.lirael.recruited"
+  ]
+}

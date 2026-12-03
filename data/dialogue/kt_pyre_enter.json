@@ -6,25 +6,25 @@
   "nodes": [
     {
       "id": "s1",
-      "who": "Echo",
+      "who": "Narration",
       "line": "A cellar under the sealed store, full of every lamp he lit as King.",
       "next": "s2"
     },
     {
       "id": "s2",
-      "who": "Echo",
+      "who": "Narration",
       "line": "An old man of light stands at the last lamp. If it's lit, the whole cellar lights.",
       "next": "s3"
     },
     {
       "id": "s3",
-      "who": "Echo",
+      "who": "Narration",
       "line": "He lights it. The roof comes down.",
       "next": "s3_s2"
     },
     {
       "id": "s3_s2",
-      "who": "Echo",
+      "who": "Narration",
       "line": "He walks out of the rubble, and doesn't look back.",
       "next": "s4"
     },

@@ -40,7 +40,7 @@
    "tip_when": "map.citadel_spine>=seen",
    "rumour": "Bells every hour, and nobody climbs the Spine for fun.",
    "rumour_when": "map.citadel_spine=heard",
-   "lore": "Home of the City Guard and its three Heads: star-tiered towers, the Spine stair, the bell, and the jail island across the causeway.",
+   "lore": "Home of the City Guard and its three Heads: the great unfinished castle on the hill to the west, the Spine stair up to it, the bell, and the jail island across the causeway.",
    "lore_when": "map.citadel_spine>=visited"
   },
   {

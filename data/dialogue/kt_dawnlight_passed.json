@@ -6,13 +6,13 @@
   "nodes": [
     {
       "id": "p",
-      "who": "Echo",
+      "who": "Narration",
       "line": "Seven lights in the door.",
       "next": "p_s2"
     },
     {
       "id": "p_s2",
-      "who": "Echo",
+      "who": "Narration",
       "line": "The old man looks at them for a long time, then lies down to sleep.",
       "options": [
         {
@@ -43,18 +43,18 @@
     },
     {
       "id": "quiet",
-      "who": "Echo",
+      "who": "Narration",
       "line": "The light settles."
     },
     {
       "id": "close",
-      "who": "Echo",
-      "line": "For a moment the old face turns toward you."
+      "who": "Narration",
+      "line": "He opens his eyes once, and closes them."
     },
     {
       "id": "past",
-      "who": "Echo",
-      "line": "Behind you, the light dims."
+      "who": "Narration",
+      "line": "Behind you, the seven lights hold."
     }
   ]
 }

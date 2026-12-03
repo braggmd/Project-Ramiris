@@ -19,7 +19,7 @@
     {
       "id": "n1",
       "who": "Maren Shoal",
-      "line": "Unless you can do the thing with the water.",
+      "line": "Unless the water will lend you a hand.",
       "next": "n1_s2"
     },
     {

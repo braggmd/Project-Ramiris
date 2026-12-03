@@ -6,13 +6,13 @@
   "nodes": [
     {
       "id": "l1",
-      "who": "Echo",
+      "who": "Narration",
       "line": "A young man gives at every door. Everything they ask.",
       "next": "l2"
     },
     {
       "id": "l2",
-      "who": "Echo",
+      "who": "Narration",
       "line": "At the end his gifts come back, and he looks at them for a long time.",
       "next": "l3"
     },

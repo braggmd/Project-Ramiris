@@ -1,0 +1,34 @@
+{
+  // [DRAFT - Claude] After the Handler (sc_2_08): a Dustveil cell guard.
+  "id": "mh_handler_after",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Cell guard",
+      "line": "The one who believed.",
+      "next": "n0_n2"
+    },
+    {
+      "id": "n0_n2",
+      "who": "Narration",
+      "line": "He's eating again.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Cell guard",
+      "line": "He asks for paper. I give him paper.",
+      "next": "n1_n2"
+    },
+    {
+      "id": "n1_n2",
+      "who": "Narration",
+      "line": "He writes the same letter every day."
+    }
+  ],
+  "need": [
+    "handler.talked_down"
+  ]
+}

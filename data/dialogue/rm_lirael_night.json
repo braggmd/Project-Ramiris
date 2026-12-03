@@ -1,25 +1,61 @@
 {
-  // [DRAFT - Claude] Romance, one quiet night with Lirael Mossvein after the commit (romance.lirael), in Act 4 before the Seal Break.
+  // [DRAFT - Claude] Romance, one night with Lirael Mossvein after the commit (romance.lirael), in Act 4 before the Seal Break. Fade to black with implications [Oriid Direct - 20:05 - 12/02/2026]: suggestive staging and lines, the cut comes before anything is shown, no nudity, adults only. The last line is the morning after.
   "id": "rm_lirael_night",
   "draft": true,
   "start": "n0",
   "nodes": [
     {
       "id": "n0",
-      "who": "Lirael Mossvein",
+      "who": "Narration",
       "line": "In the canopy room she shows you the oldest tree's rings,",
       "next": "n0_s2"
     },
     {
       "id": "n0_s2",
-      "who": "Lirael Mossvein",
+      "who": "Narration",
       "line": "a ring for every year, and puts your hand on the outermost.",
-      "next": "n0_s3"
+      "next": "n1"
     },
     {
-      "id": "n0_s3",
-      "who": "Lirael Mossvein",
-      "line": "This one's ours, she says. It isn't finished."
+      "id": "n1",
+      "who": "Narration",
+      "line": "This one's ours, she says. It isn't finished.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Narration",
+      "line": "The leaves above close like a hand. The room goes green and dim and warm.",
+      "next": "n3"
+    },
+    {
+      "id": "n3",
+      "who": "Narration",
+      "line": "She unpins her hair, and the moss on the walls glows a little brighter,",
+      "next": "n3_s2"
+    },
+    {
+      "id": "n3_s2",
+      "who": "Narration",
+      "line": "as if it were listening.",
+      "next": "n4"
+    },
+    {
+      "id": "n4",
+      "who": "Narration",
+      "line": "At first light there's a pressed leaf by your boot,",
+      "next": "n4_s2"
+    },
+    {
+      "id": "n4_s2",
+      "who": "Narration",
+      "line": "with two small dents where fingers held it.",
+      "next": "n4_s3"
+    },
+    {
+      "id": "n4_s3",
+      "who": "Narration",
+      "line": "She says she doesn't remember leaving it."
     }
   ]
 }

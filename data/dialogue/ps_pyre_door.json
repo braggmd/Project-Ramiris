@@ -6,8 +6,8 @@
   "nodes": [
     {
       "id": "door",
-      "who": "Second door",
-      "line": "Where the old King stood, there is a second door. It has your shape.",
+      "who": "Narration",
+      "line": "Where the old King stood, there is a second door. It has your shape. It is warm.",
       "options": [
         {
           "text": "Open it.",
@@ -27,12 +27,12 @@
     },
     {
       "id": "open",
-      "who": "Second door",
+      "who": "Narration",
       "line": "Your own light walks through ahead of you."
     },
     {
       "id": "locked",
-      "who": "Second door",
+      "who": "Narration",
       "line": "The seal doesn't answer you yet."
     }
   ]

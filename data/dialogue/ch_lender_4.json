@@ -47,30 +47,30 @@
     },
     {
       "id": "burn",
-      "who": "Arcade stall-keeper",
+      "who": "Narration",
       "line": "The whole arcade watches the paper go up.",
       "next": "burn_s2"
     },
     {
       "id": "burn_s2",
-      "who": "Arcade stall-keeper",
+      "who": "Narration",
       "line": "Somebody starts clapping, and then nobody can stop.",
       "next": "burn_s3"
     },
     {
       "id": "burn_s3",
-      "who": "Arcade stall-keeper",
+      "who": "Narration",
       "line": "The Guard will want a word with you. They can wait."
     },
     {
       "id": "council",
-      "who": "Clerk",
+      "who": "Narration",
       "line": "The hearing takes four months. Osric's clerk is dismissed. Osric isn't.",
       "next": "council_s2"
     },
     {
       "id": "council_s2",
-      "who": "Clerk",
+      "who": "Narration",
       "line": "Half the stalls are still standing when it's done."
     },
     {

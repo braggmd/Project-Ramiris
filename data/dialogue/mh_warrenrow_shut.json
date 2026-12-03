@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] After the Listening Well (sc_2_09), closed path.
+  "id": "mh_warrenrow_shut",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Warrenrow porter",
+      "line": "Somebody bricked up the old stair in the digs. Overnight.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Warrenrow porter",
+      "line": "Good bricks, too. Better than ours."
+    }
+  ],
+  "need": [
+    "rf.state=closed"
+  ]
+}

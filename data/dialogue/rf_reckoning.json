@@ -18,13 +18,13 @@
     },
     {
       "id": "pell",
-      "who": "Elder Irena Havel",
+      "who": "Narration",
       "line": "Behind her stand the Listeners who heard you.",
       "next": "pell_s2"
     },
     {
       "id": "pell_s2",
-      "who": "Elder Irena Havel",
+      "who": "Narration",
       "line": "If Nim brought you, she is there too, held by two of them, hood off.",
       "options": [
         {
@@ -132,18 +132,12 @@
     {
       "id": "sell",
       "who": "Narration",
-      "line": "She doesn't fight them.",
-      "next": "sell_n2"
-    },
-    {
-      "id": "sell_n2",
-      "who": "Narration",
-      "line": "She just watches you the whole way out."
+      "line": "She doesn't fight them. She just watches you the whole way out."
     },
     {
       "id": "fight",
       "who": "Elder Irena Havel",
-      "line": "Nets first. Then the dark. They don't want you dead. They want you gone."
+      "line": "Nets first. Then the dark. Nets first. Then the dark. Gone is enough for us."
     },
     {
       "id": "run",

@@ -7,7 +7,7 @@
     {
       "id": "l1",
       "who": "Lirael Mossvein",
-      "line": "(very still) I'll learn your shape, if you don't mind.",
+      "line": "I'll learn your shape, if you don't mind.",
       "next": "l1_s2"
     },
     {

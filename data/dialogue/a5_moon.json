@@ -6,13 +6,13 @@
   "nodes": [
     {
       "id": "window",
-      "who": "The window",
+      "who": "Narration",
       "line": "The far wall is glass, or something like it.",
       "next": "window_s2"
     },
     {
       "id": "window_s2",
-      "who": "The window",
+      "who": "Narration",
       "line": "Through it hangs a world, black from edge to edge, except for one small green spot.",
       "next": "saiya"
     },

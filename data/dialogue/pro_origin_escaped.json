@@ -19,6 +19,7 @@
           "text": "Count the steps to the shelter again.",
           "goto": "count",
           "set": [
+            "origin.escaped",
             "origin.goal_shelter"
           ]
         },
@@ -26,6 +27,7 @@
           "text": "Add a mark.",
           "goto": "mark",
           "set": [
+            "origin.escaped",
             "origin.goal_shelter",
             "origin.tally_marked"
           ]

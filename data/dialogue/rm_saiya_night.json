@@ -1,25 +1,55 @@
 {
-  // [DRAFT - Claude] Romance, one quiet night with Saiya after the commit (romance.saiya), in Act 4 before the Seal Break.
+  // [DRAFT - Claude] Romance, one night with Saiya after the commit (romance.saiya), in Act 4 before the Seal Break. Fade to black with implications [Oriid Direct - 20:05 - 12/02/2026]: suggestive staging and lines, the cut comes before anything is shown, no nudity, adults only. The last line is the morning after.
   "id": "rm_saiya_night",
   "draft": true,
   "start": "n0",
   "nodes": [
     {
       "id": "n0",
-      "who": "Saiya",
-      "line": "The night before the hunt goes bad,",
+      "who": "Narration",
+      "line": "The night before the hunt,",
       "next": "n0_s2"
     },
     {
       "id": "n0_s2",
-      "who": "Saiya",
+      "who": "Narration",
       "line": "she sits on the roof with you and doesn't sell you anything. Not one thing.",
-      "next": "n0_s3"
+      "next": "n1"
     },
     {
-      "id": "n0_s3",
-      "who": "Saiya",
-      "line": "She says that's how you'll know."
+      "id": "n1",
+      "who": "Narration",
+      "line": "She says that's how you'll know.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Narration",
+      "line": "Below, the last lamp on the street goes out.",
+      "next": "n2_s2"
+    },
+    {
+      "id": "n2_s2",
+      "who": "Narration",
+      "line": "She looks at you the way she looks at a price she has decided to pay.",
+      "next": "n3"
+    },
+    {
+      "id": "n3",
+      "who": "Narration",
+      "line": "She takes your hand and leads you in, and the shutter comes down behind you.",
+      "next": "n4"
+    },
+    {
+      "id": "n4",
+      "who": "Narration",
+      "line": "In the morning she is up first, counting. Your side of the ledger is blank.",
+      "next": "n4_s2"
+    },
+    {
+      "id": "n4_s2",
+      "who": "Narration",
+      "line": "She says it's the one entry she doesn't mind owing."
     }
   ]
 }

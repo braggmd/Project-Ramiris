@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Luna] Three pebbles miss the plaza bell.
+  // [DRAFT - Claude] Bell game, all three pebbles missed. Bark.
   "id": "pro_bell_miss",
   "draft": true,
   "start": "a",
@@ -7,7 +7,7 @@
     {
       "id": "a",
       "who": "Stall keeper",
-      "line": "Three pebbles, none on the bell."
+      "line": "That's three. The bell's very grateful to you. So am I."
     }
   ]
 }

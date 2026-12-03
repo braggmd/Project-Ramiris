@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] At a work board after the player wipes a raider party.
+  "id": "mh_board_raid_safe",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Board clerk",
+      "line": "Somebody finished the party out on the road. I took the notice down myself.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Board clerk",
+      "line": "Felt good. I might frame it."
+    }
+  ],
+  "need": [
+    "ws.settle.any.state=safe"
+  ]
+}

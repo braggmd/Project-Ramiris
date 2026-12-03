@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] After the crane line (sc_2_13): a Veinworks foreman.
+  "id": "mh_crane_line",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Veinworks foreman",
+      "line": "The pylons are humming again. You did that, or the storm did.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Veinworks foreman",
+      "line": "I'll put it in the log as the storm. The storm doesn't want a raise."
+    }
+  ],
+  "need": [
+    "quest.main_sc_2_13.done"
+  ]
+}

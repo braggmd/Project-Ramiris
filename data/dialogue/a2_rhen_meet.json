@@ -41,7 +41,8 @@
           "goto": "yes",
           "set": [
             "companion.rhen.met",
-            "companion.rhen.recruited"
+            "companion.rhen.recruited",
+            "comp.rhen.state=party"
           ],
           "standing": {
             "nomads": 1

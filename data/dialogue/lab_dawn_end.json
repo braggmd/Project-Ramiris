@@ -6,7 +6,7 @@
   "nodes": [
     {
       "id": "l1",
-      "who": "Echo",
+      "who": "Narration",
       "line": "The old man writes one more word, and fades.",
       "next": "l2"
     },
