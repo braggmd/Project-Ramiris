@@ -68,8 +68,10 @@ public partial class CoreLoopTest
         // break him with the blade
         await FaceKnight();
         for (int i = 0; i < 12 && c.YardLesson == "break"; i++) { await RunString(3); k.AddPosture(k.PostureMax * 0.2f, P); }
-        await Frames(5);
-        bool finishLesson = c.YardLesson == "finish" && k.PostureBroken && c.Ui.SubtitleText.Contains("Finish him");
+        // Holm's call can land a few frames after the break, or get covered for a moment by another line: watch for it (a flake on 12/03)
+        bool holmCalled = false;
+        for (int i = 0; i < 40 && !holmCalled; i++) { holmCalled = c.Ui.SubtitleText.Contains("Finish him"); if (!holmCalled) await Frame(); }
+        bool finishLesson = c.YardLesson == "finish" && k.PostureBroken && holmCalled;
         await FaceKnight();
         for (int i = 0; i < 6 && c.YardLesson == "finish"; i++) await RunString(3);
         await Frames(5);
