@@ -79,8 +79,8 @@
    "kind": "codex",
    "title": "The Rabbit Folk",
    "found": "Act 2, the Listening Well",
-   "teaches": "They were changed on purpose, by choice",
-   "text": "A people of long ears and quiet feet under Warrenrow and in the high peaks. They say they were not born this way. They say they chose it."
+   "teaches": "They were made in desperation, in the First War",
+   "text": "A people of long ears and quiet feet under Warrenrow and in the high peaks. They were people once, like you. The First King changed them to stand against the army of the Unknown, because nothing else was left. Some lost more of themselves than their ears. They do not trust easily."
   },
   {
    "id": "cx_thralls",
@@ -141,10 +141,10 @@
   {
    "id": "ws_06",
    "kind": "shard",
-   "title": "The volunteers",
+   "title": "The desperate hour",
    "found": "Act 3, near the Frostshatter Peaks",
-   "teaches": "The Rabbit Folk began as volunteers",
-   "text": "He asked who could listen for it, all the time, forever. He said it would change us and he could not change us back. My mother put her hand up first."
+   "teaches": "The First King made the Rabbit Folk in desperation",
+   "text": "The walls were falling. He said he needed people who could hear the Unknown coming, all the time, forever. He said it would change us and he could not change us back. Nobody had time to choose."
   },
   {
    "id": "ws_07",

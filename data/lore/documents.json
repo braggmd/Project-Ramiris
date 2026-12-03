@@ -245,13 +245,31 @@
    "text": "Every tree here has a note. Most of them are lonely. Play a tree its own note and it will tell you where the others are."
   },
   {
+   "id": "doc.moon.priest_seal_tools",
+   "group": "moon_prison",
+   "kind": "note",
+   "title": "A priest's tools",
+   "author": "Unknown",
+   "found": "The moon prison, second hall",
+   "text": "Chisels worn to stubs. Under them, a ledger of shifts, one name a night, going back further than the city. The last name has no shift after it. [DRAFT - Claude]"
+  },
+  {
+   "id": "doc.moon.cult_work_log",
+   "group": "moon_prison",
+   "kind": "note",
+   "title": "The scaffold log, last page",
+   "author": "The Cult's work crews",
+   "found": "The moon prison, the scaffold",
+   "text": "Seal course nine cut. Seal course ten cut. Crew of six, four came back. Below, in a different hand, neat and unhurried: Keep cutting. It is listening now. [DRAFT - Claude; Luna to word Cassius's line]"
+  },
+  {
    "id": "doc.labyrinths.6",
    "group": "labyrinths",
    "kind": "note",
    "title": "A note that falls upward",
    "author": "The First King",
    "found": "Draw, in the Rabbit Folk mountains",
-   "text": "The Rabbit Folk asked me to make them whole. I made them a promise instead. I built this place so that nobody would find it unless they had kept one.",
+   "text": "I changed the Rabbit Folk because the walls were falling. I cannot make them whole again. I made them a promise instead, and built this place so that nobody would find it unless they had kept one.",
    "need": [
     "rf.state=open"
    ]
