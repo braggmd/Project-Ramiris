@@ -269,6 +269,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         Caster.Setup(this, Energy, () => Cam.Camera);
         Caster.EyeAnchor = HeadAimAnchor;
         Caster.HandCanCast = HandCanCast;
+        Caster.AltCastHeld = () => Movement.IsCrouching;   // v9: crouched casts are Load / Shroud / Weld prop
         Combat.DominantRight = () => Caster.PrimaryHand == Hand.Right;
         Remiris.Skills.Skills.DominantHand = () => Caster.PrimaryHand;   // v6 A-5   // v5.7: maul dominant hand = the primary hand setting
         Caster.TeleportOwner = p => { Movement.Teleport(p, Rotation.Y, cause: "cast"); };

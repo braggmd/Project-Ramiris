@@ -96,14 +96,14 @@ public static class ElementAbilities
             new("elec_shock", "Shock", AbilityKind.Cast, "Damage + stun living targets; consumes loaded charge for bonus damage", Ranged: true),
             new("elec_arc_walk", "Arc walk", AbilityKind.Passive, "The shock walks through metal and wet hosts to their neighbours"),
             new("elec_embodied", "Static skin", AbilityKind.Embodied, "Unlimited wall-run, shock weapon (stuns), grab immunity"),
-            new("elec_load", "Load", AbilityKind.Cast, "v4 'load charge' write (parked: one cast per element in v5)", false),
+            new("elec_load", "Load", AbilityKind.Cast, "Crouched cast: quietly loads charge onto the target, no damage (Shock and Discharge spend it). Back by Oriid's card 2026-12-03", Ranged: true),
         } },
         { Polarity.Luminous, new() {
             new("light_mend", "Mend", AbilityKind.Cast, "Heal yourself and allies in an area at the aim point", Ranged: true),
             new("light_reveal", "Reveal", AbilityKind.Passive, "Minor side effect: the light pulse reveals (and dazzles non-allies) in line of sight"),
             new("light_embodied", "Become light", AbilityKind.Embodied, "x2.5 speed, x3 jump, intangible, scale walls"),
-            new("light_shroud", "Shroud", AbilityKind.Cast, "v4 darkness volume (parked: light is the healing side in v5)", false),
-            new("light_careless", "Careless flare", AbilityKind.Passive, "v4 full-charge self-dim (parked; reads badly on a heal)", false),
+            new("light_shroud", "Shroud", AbilityKind.Cast, "Crouched cast: a darkness volume at the aim point that hides whoever stands in it. Back by Oriid's card 2026-12-03", Ranged: true),
+            new("light_careless", "Careless flare", AbilityKind.Passive, "A full-charge Mend flares hard enough to dim your own sight for a moment. Back by Oriid's card 2026-12-03"),
         } },
         { Polarity.Gravitational, new() {
             new("grav_well", "Well", AbilityKind.Cast, "Pull loose bodies toward the aim point; a conduit hit is welded quiet", Ranged: true),
@@ -113,7 +113,7 @@ public static class ElementAbilities
             new("res_repel", "Repel", AbilityKind.Cast, "Push the hit body away; on open ground a hill repels everything around", Ranged: true),
             new("res_unbind", "Unbind", AbilityKind.Passive, "A conduit hit is unbound (rings pulses); a crystal is detuned; a welded prop is released"),
             new("res_embodied", "Float", AbilityKind.Embodied, "Low gravity: jump higher and further, drift in free fall"),
-            new("res_weld_prop", "Weld prop", AbilityKind.Cast, "v4 freeze-a-prop weld (parked)", false),
+            new("res_weld_prop", "Weld prop", AbilityKind.Cast, "Crouched cast: locks a loose prop in place (a foe is pinned for a moment). Back by Oriid's card 2026-12-03", Ranged: true),
         } },
         { Polarity.Aqua, new() {   // v6 (Oriid A-1): water - Framer's glyph skills Douse / Tide
             new("aqua_douse", "Douse", AbilityKind.Cast, "Spray water: Wet (Volt conducts further, Hoarfrost freezes at once), mud on dirt, puts out fire", Ranged: true),

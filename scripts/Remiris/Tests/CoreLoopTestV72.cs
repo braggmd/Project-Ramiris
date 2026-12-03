@@ -501,7 +501,7 @@ public partial class CoreLoopTest
         bool again = DebugSettings.GodmodePreset && c.PairUnlocked(ElementPair.A) && !P.ChildMode;
         P.DebugUi.ToggleGodmode();
         bool idempotent = !DebugSettings.GodmodePreset && c.PairUnlocked(ElementPair.A) && P.ChildMode
-                          && !P.Caster.Abilities.Contains("elec_load");
+                          && P.Caster.Abilities.Contains("elec_load");   // v9: Load is back by Oriid's card 12/03 (was parked, so the old check said absent)
 
         if (P.ChildMode) P.SetChildMode(false);
         if (P.Embodied.Active) P.EndEmbodied();

@@ -797,7 +797,7 @@ public partial class PolarityCaster : Node
     void FireSingle(HandState h)
     {
         var el = CastPower(h.Hand);
-        var ability = CastAbility(el);
+        var ability = (AltCastHeld?.Invoke() == true ? AltCastAbility(el) : null) ?? CastAbility(el);   // v9: crouched = the power's second cast
         if (ability == null) { Say($"{Elements.Label(el)} has no cast unlocked"); OnCastRefused?.Invoke("no ability"); return; }
         if (QuietSpirit(CastMap.Effect.ExistingSolo, h.Charge, el)) return;
         var c = Aim(h.Charge, RangeOf(el));
@@ -842,6 +842,9 @@ public partial class PolarityCaster : Node
                     case "grav_well": Well(c); break;
                     case "res_repel": Repel(c); break;
                     case "aqua_douse": Douse(c); break;   // v6
+                    case "elec_load": LoadCharge(c); break;        // v9: back by Oriid's card 12/03
+                    case "light_shroud": ShroudCast(c); break;
+                    case "res_weld_prop": WeldProp(c); break;
                     default: Say($"{ab.Name}: no handler yet"); break;
                 }
                 if (el == Polarity.Thermal && c.Hit) DryMud(c.End, LiveTuning.AquaSprayRadius);   // v6 (A-4): fire dries mud

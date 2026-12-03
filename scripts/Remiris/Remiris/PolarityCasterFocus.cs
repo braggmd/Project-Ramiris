@@ -581,6 +581,7 @@ public partial class PolarityCaster
         }
         var slot = heavy ? CastMap.Slot.SingleHeavy : CastMap.Slot.SingleLight;
         var effect = CastMap.For(power, slot);
+        if (AltCastHeld?.Invoke() == true && AltCastAbility(power) != null) effect = CastMap.Effect.ExistingSolo;   // v9: crouched = Load / Shroud / Weld prop
         float potency = Mathf.Clamp(h.ChargeSec / Constants.PolarityChargeTime, 0f, 1f);
         float band = Mathf.Clamp(h.ChargeSec / CapSingle(), 0f, 1f);
         if (QuietSpirit(effect, potency, power))

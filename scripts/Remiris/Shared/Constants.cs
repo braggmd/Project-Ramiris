@@ -1035,4 +1035,5 @@ public static class Constants
     public const float WeaveStunSeconds = 0.6f;        // PROTOTYPE [GUESS]
     public const float WeaveWetSeconds = 6f;           // PROTOTYPE [GUESS]
     public const float WeaveDazzleSeconds = 2f;        // PROTOTYPE [GUESS]
+    public const float WeldFoeSeconds = 2f;            // PROTOTYPE [GUESS]: a welded living foe is pinned this long (x0.6-1.4 by charge)
 }

@@ -213,6 +213,43 @@ public partial class CoreLoopTest
             "combat2 all seven powers have their own weave art and leave their own mark (and the names follow the writing rule)",
             string.Join(" ", marks), "combat2");
 
+        // ---- the four casts back by Oriid's card (12/03): crouched casts Load / Shroud / Weld prop, and Careless flare
+        P.Inventory.Unequip(Remiris.Inventory.EquipSlot.LeftHand); P.Inventory.Unequip(Remiris.Inventory.EquipSlot.RightHand);
+        near.GlobalPosition = at + new Vector3(0f, 0.05f, -6f); near.Host.ClearAll(); near.Health.Heal(999f);
+        foe.GlobalPosition = at + new Vector3(30f, 0.05f, 30f);
+        await Place(at, 0f, 5);
+        var alt0 = P.Caster.AltCastHeld;
+        P.Caster.AltCastHeld = () => true;
+        async Task<string> CrouchCast(Polarity p, float hold = 0.2f)
+        {
+            P.Energy.DebugRefill(); P.Caster.CancelCharge();
+            P.Caster.Assign(p, Hand.Right, true); await Frames(3);
+            P.AimAt(near.GlobalPosition + Vector3.Up * 1.0f); await Frames(2);
+            int f0 = P.Caster.CastsFired;
+            Input.ActionPress(InputActions.HandRight);
+            int n = 0; while (P.Caster.ChargeFor(Hand.Right) < hold && n++ < 240) { P.AimAt(near.GlobalPosition + Vector3.Up * 1.0f); await Frame(); }
+            Input.ActionRelease(InputActions.HandRight);
+            for (int i = 0; i < 30 && P.Caster.CastsFired == f0; i++) await Frame();
+            await Frames(10);
+            return P.Caster.LastAbility;
+        }
+        float hpNear = near.Health.Current;
+        string loadAb = await CrouchCast(Polarity.Electrostatic);
+        bool loaded = loadAb == "elec_load" && near.Host.Has(StatusIds.Charged) && near.Health.Current >= hpNear - 0.01f;
+        string shroudAb = await CrouchCast(Polarity.Luminous);
+        bool shrouded = shroudAb == "light_shroud" && FieldZone.Active.Any(z => z.Kind == FieldZoneKind.LuminousShroud);
+        near.Host.ClearAll();
+        string weldAb = await CrouchCast(Polarity.Resonant);
+        bool welded = weldAb == "res_weld_prop" && near.Host.Has(StatusIds.Bound);
+        near.Host.Remove(StatusIds.Bound);
+        P.Caster.AltCastHeld = () => false;
+        string normalAb = await CrouchCast(Polarity.Electrostatic);
+        P.Caster.AltCastHeld = alt0;
+        bool careless = P.Caster.HasAbility("light_careless") && ElementAbilities.Table.Values.SelectMany(l => l).Where(x => x.Id is "elec_load" or "light_shroud" or "light_careless" or "res_weld_prop").All(x => x.UnlockedAtStart);
+        Check(loaded && shrouded && welded && normalAb != "elec_load" && careless,
+            "combat2 the four casts are back (Oriid 12/03): crouched Volt loads charge without harm, crouched Dawnlight drops a Shroud, crouched Thrum welds a foe in place, standing casts are unchanged, Careless flare is on",
+            $"load={loadAb}/{loaded} shroud={shroudAb}/{shrouded} weld={weldAb}/{welded} standing={normalAb} careless={careless}", "combat2");
+
         foe.QueueFree(); near.QueueFree();
         P.Caster.CancelCharge();
         DebugSettings.UnlimitedPowers = unlimited;
