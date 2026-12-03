@@ -29,7 +29,7 @@ SINGLE = {
     "glossary/glossary.json": "data/lore/glossary.json",
     "documents/documents.json": "data/lore/documents.json",
 }
-SKIP = {"bosses"}
+SKIP = {"bosses", "cutscene_direction", "encounters"}   # data, not talk (story thread 12/03)
 # Level files the levels thread has grown past the vault copy (shops, homes, life). Never overwritten here.
 KEEP = {"data/levels/world_blockout.json"}
 
