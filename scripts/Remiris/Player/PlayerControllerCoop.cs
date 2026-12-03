@@ -52,6 +52,9 @@ public partial class PlayerController
     {
         if (CoopYaw == null) return false;
         CoopTurn -= look.X * d;   // same sense as the solo RotateY(-look.X)
+        // v9 co-op QA: while locked on, or mid-swing, the body keeps the heading the lock gave it (lock-on facing,
+        // soft face), as in solo; the view still turns. Otherwise the view owns the heading.
+        if (Lock.Locked || Combat != null && Combat.Phase != Remiris.Shared.CombatPhase.Idle) return true;
         Rotation = new Vector3(Rotation.X, CoopYaw(), Rotation.Z);
         return true;
     }

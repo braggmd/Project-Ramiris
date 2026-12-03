@@ -103,7 +103,7 @@ public partial class CoopAssists : Node
             var g = Seats[i];
             if (g == null || !IsInstanceValid(g)) continue;
             if (_coverLeft[i] > 0f) _coverLeft[i] -= d;
-            bool held = ScriptedHold[i] || Input.IsActionPressed(CoopInput.Act(g.Seat, InputActions.Use));
+            bool held = ScriptedHold[i] || CoopInput.Held(g.Seat, InputActions.Use);
             if (!held) { _hold[i] = 0f; _fired[i] = false; }
             else
             {
@@ -118,7 +118,7 @@ public partial class CoopAssists : Node
             }
             // the receiver's side of a boost: a jump press inside the window
             var r = Seats[i];
-            bool jump = Input.IsActionPressed(CoopInput.Act(r.Seat, InputActions.Jump)) || ScriptedJump[i];
+            bool jump = CoopInput.Held(r.Seat, InputActions.Jump) || ScriptedJump[i];
             bool jumpDown = jump && !_jumpWas[i];
             _jumpWas[i] = jump;
             if (_boostWindow[i] > 0f)

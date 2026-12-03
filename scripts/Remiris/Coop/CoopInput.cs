@@ -47,6 +47,13 @@ public static class CoopInput
     static readonly List<string> _added = new();
 
     /// <summary>The action name a seat reads. Seat 1 and menu actions are unchanged.</summary>
+    /// <summary>Is this seat's own action held? False (no engine error) when the seat's action is not registered yet.</summary>
+    public static bool Held(int seat, string action)
+    {
+        var a = Act(seat, action);
+        return a != null && InputMap.HasAction(a) && Input.IsActionPressed(a);
+    }
+
     public static string Act(int seat, string action)
     {
         if (seat <= 0 || action == null || action.StartsWith("ui_")) return action;
