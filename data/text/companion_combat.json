@@ -1,0 +1,379 @@
+{
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "source": "vault Claude/scripts/encounters/companion_combat_v1.json (story thread 6f2f464); Claude/story/Companions_in_combat_v1_OPTION.md",
+ "companions": {
+  "saiya": {
+   "name": "Saiya",
+   "weapon": "twin_stilettos",
+   "family": "jab",
+   "power": "none",
+   "mark": "Opened up: her flank cuts lower the target's guard so its break bar fills 25 percent faster for 6 s.",
+   "setsOff": "Any weave art from the player on an opened-up target fills the rest of its break bar at once.",
+   "lines": {
+    "unblockable_tell": [
+     "White! Move, don't block!",
+     "That one doesn't stop for a sword. Get clear."
+    ],
+    "behind_you": [
+     "Behind you.",
+     "Your back. I've got the other one."
+    ],
+    "ward_pyre": [
+     "It's wrapped in fire. Water or frost, whichever you've got."
+    ],
+    "ward_hoarfrost": [
+     "Ice on that one. Burn it, or ring it till it cracks."
+    ],
+    "ward_volt": [
+     "It's buzzing. Douse it, or drag it off its feet."
+    ],
+    "ward_aqua": [
+     "Water. Freeze it or put a spark through it."
+    ],
+    "ward_thrum": [
+     "It's humming at you. Pull at it, or light it up."
+    ],
+    "ward_draw": [
+     "It pulls. Ring it loose, or give it a shock."
+    ],
+    "ward_dawnlight": [
+     "Bright one. Drag it, or burn brighter."
+    ],
+    "foe_broken_by_companion": [
+     "I've opened it. Your turn.",
+     "It's reeling. Finish it before it remembers."
+    ],
+    "tandem_ready": [
+     "Its guard's thin at the back. Hit it with something loud.",
+     "I've cut it open. Now your trick."
+    ],
+    "tandem_done": [
+     "That's a fair split.",
+     "Good. I'll send you the bill."
+    ],
+    "player_low": [
+     "You're bleeding all over my good mood. Back off a step.",
+     "Breathe. I've got the front for a moment."
+    ],
+    "self_low": [
+     "I'm cut. Not badly. Mostly."
+    ],
+    "self_down": [
+     "Go on without me. I'll catch up. I always do."
+    ],
+    "revived_player": [
+     "Up. You can thank me with money."
+    ],
+    "order_follow": [
+     "Right behind you."
+    ],
+    "order_hold": [
+     "Fine. I'll mind the shop."
+    ],
+    "order_target": [
+     "That one? Done."
+    ],
+    "order_power": [
+     "Salt in the eyes, coming up."
+    ],
+    "fight_won": [
+     "That's the lot. Check your pockets.",
+     "Quiet again. I hate how fast it goes quiet."
+    ]
+   }
+  },
+  "rhen": {
+   "name": "Rhen Windmane",
+   "weapon": "clan_sickle_sword",
+   "family": "slash",
+   "power": "volt",
+   "mark": "Charged: his Volt leaves a foe charged for 8 s.",
+   "setsOff": "Undertow on a charged foe makes it wet and charged at once: a burst that stuns everything within 3 m. Lightning lunge into a charged foe chains to the two nearest foes.",
+   "lines": {
+    "unblockable_tell": [
+     "Off the line! That one rides through shields!",
+     "White on it. Clear out, now!"
+    ],
+    "behind_you": [
+     "On your tail!",
+     "Behind. I see him."
+    ],
+    "ward_pyre": [
+     "Fire ward. Water puts it out, or frost."
+    ],
+    "ward_hoarfrost": [
+     "Cold ward. Fire, or ring the ice off it."
+    ],
+    "ward_volt": [
+     "It's wearing my kind of storm. Drown it, or pull it down."
+    ],
+    "ward_aqua": [
+     "Water on it. Let me give it a shock. Or freeze it."
+    ],
+    "ward_thrum": [
+     "It sings. Pull the song out of it, or blind it."
+    ],
+    "ward_draw": [
+     "Heavy ward. Ring it, or let me charge it."
+    ],
+    "ward_dawnlight": [
+     "It shines. Drag it into the dark, or burn it."
+    ],
+    "foe_broken_by_companion": [
+     "He's down in the saddle. Take him!",
+     "Broken! Your strike!"
+    ],
+    "tandem_ready": [
+     "That one's charged. Soak it or run it through.",
+     "Charged and waiting for you."
+    ],
+    "tandem_done": [
+     "Ha! The whole herd felt that.",
+     "Like a storm across the grass."
+    ],
+    "player_low": [
+     "Fall back to me. I'll hold the line.",
+     "You're hurt. Behind me, for a breath."
+    ],
+    "self_low": [
+     "I'm hit. I've ridden worse."
+    ],
+    "self_down": [
+     "Down. Don't wait for me. Ride on."
+    ],
+    "revived_player": [
+     "Up. A rider gets back in the saddle."
+    ],
+    "order_follow": [
+     "With you."
+    ],
+    "order_hold": [
+     "Holding here."
+    ],
+    "order_target": [
+     "Riding for him."
+    ],
+    "order_power": [
+     "Storm coming. Stand clear of the water."
+    ],
+    "fight_won": [
+     "Field's ours.",
+     "That's the last of them. Breathe."
+    ]
+   }
+  },
+  "kaelin": {
+   "name": "Kaelin Windreed",
+   "weapon": "quarterstaff",
+   "family": "blunt",
+   "power": "thrum",
+   "mark": "Rattled: her Thrum drops a foe's guard for 4 s.",
+   "setsOff": "Ringing blow on a rattled foe breaks it outright. Shatter slam on a rattled group breaks every foe in it with a bar over half.",
+   "lines": {
+    "unblockable_tell": [
+     "That one can't be stopped. Step aside!",
+     "White glow. Don't guard. Move."
+    ],
+    "behind_you": [
+     "Behind you!",
+     "Your back. Turn!"
+    ],
+    "ward_pyre": [
+     "Thermal ward. Water or frost will answer it."
+    ],
+    "ward_hoarfrost": [
+     "A cold ward. Flame, or my ringing."
+    ],
+    "ward_volt": [
+     "Charged ward. Water grounds it. So does a pull."
+    ],
+    "ward_aqua": [
+     "Water ward. Frost locks it. Lightning goes through it."
+    ],
+    "ward_thrum": [
+     "It hums in my key. A pull undoes it, or light."
+    ],
+    "ward_draw": [
+     "Heavy ward. Let me ring it, or shock it."
+    ],
+    "ward_dawnlight": [
+     "A bright ward. Draw it down, or fire."
+    ],
+    "foe_broken_by_companion": [
+     "There. It's reeling.",
+     "Its guard's gone. Now!"
+    ],
+    "tandem_ready": [
+     "I've rattled it. One loud blow will do it.",
+     "Its guard's down for a breath. Strike!"
+    ],
+    "tandem_done": [
+     "Beautiful. Like a bell.",
+     "The whole guard went. Did you hear it?"
+    ],
+    "player_low": [
+     "You need a moment. I'll keep them off you.",
+     "Breathe. Step behind me."
+    ],
+    "self_low": [
+     "I'm not built for this part."
+    ],
+    "self_down": [
+     "I'm down. Keep going. I'll listen from here."
+    ],
+    "revived_player": [
+     "Up. Slowly. There."
+    ],
+    "order_follow": [
+     "With you."
+    ],
+    "order_hold": [
+     "I'll keep this spot."
+    ],
+    "order_target": [
+     "That one. Yes."
+    ],
+    "order_power": [
+     "Ringing it now. Cover your ears."
+    ],
+    "fight_won": [
+     "It's quiet again.",
+     "Is that all of them? I think that's all of them."
+    ]
+   }
+  },
+  "lirael": {
+   "name": "Lirael Mossvein",
+   "weapon": "thalor_boarding_spear",
+   "family": "pierce",
+   "power": "aqua",
+   "mark": "Wet: her Aqua leaves foes wet for 10 s.",
+   "setsOff": "Shatter slam on wet foes freezes them solid (a free crushing blow on each). Lightning lunge into wet foes shocks the whole wet group.",
+   "lines": {
+    "unblockable_tell": [
+     "Away! That one won't be turned.",
+     "White! Let it pass you."
+    ],
+    "behind_you": [
+     "Behind you. Mind.",
+     "At your back!"
+    ],
+    "ward_pyre": [
+     "Fire ward. Let me drown it. Frost works too."
+    ],
+    "ward_hoarfrost": [
+     "Frost ward. Warm it, or sing it apart."
+    ],
+    "ward_volt": [
+     "Storm ward. My water grounds it. So does a pull."
+    ],
+    "ward_aqua": [
+     "Water like mine. Freeze it, or set a spark in it."
+    ],
+    "ward_thrum": [
+     "It rings. A pull quiets it, or the light."
+    ],
+    "ward_draw": [
+     "It pulls at everything. Ring it, or shock it."
+    ],
+    "ward_dawnlight": [
+     "It glows. Draw it down, or burn past it."
+    ],
+    "foe_broken_by_companion": [
+     "It's open. Take it.",
+     "It's reeling. Go."
+    ],
+    "tandem_ready": [
+     "They're soaked. Make them ice, or make them sing.",
+     "Wet through. Your move."
+    ],
+    "tandem_done": [
+     "Like a winter pond.",
+     "There. Still as roots."
+    ],
+    "player_low": [
+     "Hold still. Let me mend that.",
+     "You're hurt. Come here."
+    ],
+    "self_low": [
+     "I'm hurt. I'll keep."
+    ],
+    "self_down": [
+     "I'm down. Bring me back to the trees, if it comes to that."
+    ],
+    "revived_player": [
+     "There. Up. Gently."
+    ],
+    "order_follow": [
+     "With you."
+    ],
+    "order_hold": [
+     "No one gets past here."
+    ],
+    "order_target": [
+     "I see it."
+    ],
+    "order_power": [
+     "Water, coming down."
+    ],
+    "fight_won": [
+     "It's over. Let the ground rest.",
+     "All still now."
+    ]
+   }
+  },
+  "wade": {
+   "name": "Wade Merrick",
+   "weapon": "knights_sword",
+   "family": "slash",
+   "power": "none",
+   "mark": "Held: a foe locked against his guard stands still for 3 s.",
+   "setsOff": "Any weave art on a held foe lands as if it were broken. Flame arc round a held group sets all of them burning.",
+   "lines": {
+    "unblockable_tell": [
+     "He shoves the player clear with his gauntlet and takes the hit on his own shoulder."
+    ],
+    "behind_you": [
+     "He turns his helm sharply toward the player's back and points with the sword."
+    ],
+    "foe_broken_by_companion": [
+     "He knocks the foe's guard wide and steps aside for the player."
+    ],
+    "tandem_ready": [
+     "He locks a foe against his gauntlet and looks at the player."
+    ],
+    "tandem_done": [
+     "He nods once."
+    ],
+    "player_low": [
+     "He plants himself in front of the player with his sword low. He doesn't move."
+    ],
+    "self_low": [
+     "He lowers his sword for a breath, then lifts it again."
+    ],
+    "self_down": [
+     "He goes to one knee with the sword point down, and stays there."
+    ],
+    "revived_player": [
+     "He holds out his gauntlet. When the player takes it, he pulls them up in one move."
+    ],
+    "order_follow": [
+     "He raises two fingers to his helm."
+    ],
+    "order_hold": [
+     "He drives the sword point into the ground."
+    ],
+    "order_target": [
+     "He points the sword at the target."
+    ],
+    "order_power": [
+     "He raises his gauntlet and sets his feet."
+    ],
+    "fight_won": [
+     "He cleans the blade on his cloak and sheathes it."
+    ]
+   }
+  }
+ }
+}

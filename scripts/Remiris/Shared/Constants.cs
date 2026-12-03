@@ -1084,4 +1084,19 @@ public static class Constants
     public const float ShadowEclipseHitMult = 1.3f; // boss data: his hits +30% in the dark
     public const float ShadowCrownRadius = 3.5f;   // PROTOTYPE [GUESS]: m of the crown's ring (boss data range 7 = across)
     public const float ShadowSafeRadius = 4f;      // PROTOTYPE [GUESS]: m of the safe circle a Dawnlight or Pyre cast lights
+    // v9 combat round 4: companions in combat (Story/CompanionCombat.cs; story thread's numbers are guesses too)
+    public const float CompanionCalloutGap = 6f;     // story thread: at most one callout every 6 s
+    public const float KaelinOverheadPosture = 0.4f; // story thread: her Overhead fills 40% of a break bar
+    public const float RattledPostureMult = 1.5f;    // PROTOTYPE [GUESS]: a rattled foe's guard is down
+    public const float OpenedPostureMult = 1.25f;    // story thread: opened up fills 25% faster
+    public const float RhenArc = 2.5f;               // PROTOTYPE [GUESS]: m the last swing's arc reaches past his target
+    public const float LiraelSoakRadius = 4f;        // story thread
+    public const float LiraelMendBelow = 0.3f;       // story thread: mends once a fight under 30%
+    public const float LiraelMendShare = 0.35f;      // PROTOTYPE [GUESS]
+    public const float SaiyaSaltSeconds = 2f;        // story thread: the salt flask blinds 2 s
+    public const float WadeGuardEvery = 8f;          // PROTOTYPE [GUESS]
+    public const float WadeParryEvery = 10f;         // story thread: once per 10 s
+    public const float WadeParryReach = 2.6f;        // PROTOTYPE [GUESS]
+    public const float TandemBurstRadius = 3f;       // story thread: the charged burst stuns within 3 m
+    public const float TandemStunSeconds = 2f;       // PROTOTYPE [GUESS]
 }

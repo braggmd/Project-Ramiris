@@ -32,6 +32,10 @@ public partial class Companion : CompanionActor
     public static bool CanWalkBeside => Recruited && !LostForGood && !SoulWaiting;
 
     public float Health { get; private set; } = Constants.CompanionHealth;
+    public float MaxHealth => Constants.CompanionHealth;
+    /// <summary>v9 combat round 4: which of the five this body fights as (CompanionCombat roles). The stand-in is Kaelin.</summary>
+    public string Who { get; set; } = Id;
+    public CompanionCombat Combat { get; private set; }
     /// <summary>Seized by a Binder: she cannot move or strike until the hold is broken.</summary>
     public bool Held;
     public int Strikes { get; private set; }
@@ -61,6 +65,7 @@ public partial class Companion : CompanionActor
             Modulate = new Color(0.75f, 1f, 0.85f),
         });
         c.AddToGroup("ally");
+        c.Combat = CompanionCombat.Attach(c, p);
         return c;
     }
 
@@ -75,6 +80,7 @@ public partial class Companion : CompanionActor
         float d = (float)delta;
         // the player was moved a long way (an arena, a respawn): step out beside them
         if (GlobalPosition.DistanceTo(_p.GlobalPosition) > Constants.CompanionLeash) GlobalPosition = _p.GlobalPosition + _p.GlobalBasis * new Vector3(1.6f, 0f, 1.2f);
+        if (Combat != null && Combat.Drive(d)) { Foe = Combat.Target; return; }   // v9 combat round 4: role-based fighting
         Foe = NearestFoe();
         Vector3 goal; float stop;
         if (Foe != null) { goal = Foe.GlobalPosition; stop = Constants.CompanionReach; }

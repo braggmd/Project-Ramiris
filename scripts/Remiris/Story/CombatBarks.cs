@@ -122,6 +122,36 @@ public static class CombatBarks
         return _companions.TryGetValue(Remiris.Story.Companion.Id, out var set) && Say("comp:" + Remiris.Story.Companion.Id, set, ev, c, Constants.BarkSpeakerGap, false);
     }
 
+    // ------------------------------------------------------------------ companion callouts (v9 combat round 4)
+    static Dictionary<string, Dictionary<string, string[]>> _callouts;
+    static readonly Dictionary<string, string> _calloutLast = new();
+    /// <summary>A companion's callout (data/text/companion_combat.json): at most one every CompanionCalloutGap, never
+    /// over a foe bark or a Keeper line, never the same line twice in a row. Wade's lines are gestures, shown in brackets.</summary>
+    public static bool Callout(string who, string ev, Node3D over)
+    {
+        Ensure();
+        if (_callouts == null)
+        {
+            _callouts = new();
+            Read("res://data/text/companion_combat.json", r =>
+            {
+                if (!r.TryGetProperty("companions", out var cs)) return;
+                foreach (var c in cs.EnumerateObject())
+                {
+                    var set = new Dictionary<string, string[]>();
+                    if (c.Value.TryGetProperty("lines", out var ls))
+                        foreach (var l in ls.EnumerateObject())
+                            set[l.Name] = l.Value.EnumerateArray().Select(x => x.GetString()).Where(x => !string.IsNullOrEmpty(x)).ToArray();
+                    _callouts[c.Name] = set;
+                }
+            });
+        }
+        if (!_callouts.TryGetValue(who, out var lines)) return false;
+        if (who == "wade" && lines.TryGetValue(ev, out var g) && g.Length > 0 && !g[0].StartsWith("["))
+            lines[ev] = g.Select(x => "[" + x + "]").ToArray();
+        return Say("call:" + who, lines, ev, over, Constants.CompanionCalloutGap, false);
+    }
+
     static bool Say(string speaker, Dictionary<string, string[]> set, string ev, Node3D over, float gap, bool subtitle)
     {
         if (!set.TryGetValue(ev, out var lines) || lines.Length == 0) return false;
