@@ -14,6 +14,7 @@ public partial class ElementWorldNode : Node
         ProcessMode = ProcessModeEnum.Pausable;
         AddChild(new ElementView { Name = "ElementView" });
         AddChild(new Remiris.Vfx.VfxDirector { Name = "Vfx" });
+        AddChild(new ElementAudio { Name = "ElementAudio" });
         GetTree().NodeAdded += OnNodeAdded;
         ElementWorld.Reset();
     }

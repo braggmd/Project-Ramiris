@@ -109,4 +109,64 @@ public partial class CoreLoopTest
             await Frames(2);
         }
     }
+
+    async Task ElementAudioTests()
+    {
+        var au = ElementAudio.Instance;
+        if (au == null) { Check(false, "elements audio runs under the Elements autoload", "no ElementAudio", "chem"); return; }
+        // every element id has a catalog entry and its file from the audio pack loads
+        var ids = ElementAudio.Ids.Values.Concat(new[] { "el_fire_loop", "el_live_water_loop", "el_rain_spark", "sludge_burn" })
+            .Concat(new[] { "timber", "stone", "metal", "ice", "glass", "crystal", "rope", "cloth" }.Select(m => "break_" + m)).ToList();
+        var missing = ids.Where(id => !Remiris.Audio.AudioCatalog.Tones.ContainsKey(id) || !ResourceLoader.Exists($"res://audio/sfx/{id}.wav")).ToList();
+        bool fromFile = Remiris.Audio.AudioHooks.Stream("el_ignite") is { } st && st.ResourcePath == "res://audio/sfx/el_ignite.wav";
+        // one sound per 0.15 s per 4 m area
+        var at = new Vector3(7000f, 0f, 7000f);
+        au.Advance(1f);
+        int n0 = Remiris.Audio.AudioHooks.Count("el_ignite");
+        ElementWorld.Emit(new ElementEvent(ElementEventKind.Ignite, at));
+        ElementWorld.Emit(new ElementEvent(ElementEventKind.Ignite, at + new Vector3(0.5f, 0, 0)));
+        ElementWorld.Emit(new ElementEvent(ElementEventKind.Ignite, at + new Vector3(12f, 0, 0)));
+        int near = Remiris.Audio.AudioHooks.Count("el_ignite") - n0;
+        au.Advance(0.2f);
+        ElementWorld.Emit(new ElementEvent(ElementEventKind.Ignite, at));
+        int later = Remiris.Audio.AudioHooks.Count("el_ignite") - n0;
+        Check(missing.Count == 0 && fromFile && near == 2 && later == 3,
+            "elements audio every element event has its sound from the audio pack (files win over the generated tone), at most one per 0.15 s in each 4 m area",
+            $"missing={string.Join(",", missing)} fromFile={fromFile} sameArea={near} after0.2s={later}", "chem");
+
+        // a breaking structure plays its material; sludge catching hisses; burning ground runs the fire loop, louder when bigger
+        ElementWorld.Reset();
+        var root = new Node3D { Name = "AudioTestRoot" };
+        AddChild(root);
+        root.GlobalPosition = at + new Vector3(0, 0, 40f);
+        try
+        {
+            var box = new CsgBox3D { Size = new Vector3(2, 2, 2), UseCollision = true };
+            root.AddChild(box);
+            var b = new Breakable { Name = "Breakable", Mat = StructMat.Glass, Owned = false };
+            box.AddChild(b);
+            await Frames(2);
+            int g0 = Remiris.Audio.AudioHooks.Count("break_glass");
+            b.Break();
+            bool glass = Remiris.Audio.AudioHooks.Count("break_glass") == g0 + 1;
+            var p = root.GlobalPosition + new Vector3(10, 0.02f, 0);
+            ElementWorld.Paint(p, new Vector2(2, 2), Surface.Sludge, outdoors: false);
+            int s0 = Remiris.Audio.AudioHooks.Count("sludge_burn");
+            ElementWorld.ApplyStimulusAt(p + Vector3.Up * 0.03f, Stimulus.Heat, 1.5f, 0.5f);
+            bool hiss = Remiris.Audio.AudioHooks.Count("sludge_burn") > s0;
+            au.Loops(1f, p);
+            float small = au.FireLoopDb; bool loop = au.FireLoopOn;
+            ElementWorld.Paint(p + new Vector3(0, 0, 10), new Vector2(8, 8), Surface.Brush, outdoors: false);
+            for (int i = 0; i < 8; i++) ElementWorld.ApplyStimulusAt(p + new Vector3(-3 + i, 0.03f, 10), Stimulus.Heat, 1.5f, 1.5f);
+            au.Loops(1f, p);
+            bool louder = au.FireLoopDb > small;
+            ElementWorld.Reset();
+            au.Loops(1f, p);
+            bool stops = !au.FireLoopOn;
+            Check(glass && hiss && loop && louder && stops,
+                "elements audio a breaking structure plays its material, sludge catching hisses, and burning ground runs a fire loop that grows with the blaze and stops when it is out",
+                $"glass={glass} sludge={hiss} loop={loop} small={small:0.0}dB louder={louder} stops={stops}", "chem");
+        }
+        finally { root.QueueFree(); ElementWorld.Reset(); await Frames(1); }
+    }
 }

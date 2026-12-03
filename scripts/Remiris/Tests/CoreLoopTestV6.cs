@@ -64,9 +64,9 @@ public partial class CoreLoopTest
         if (TagOn("feel2")) await Feel2Tests();   // v9 feel pass
         if (TagOn("foecast")) await FoeCastTests();
         if (TagOn("m1")) await M1Tests();
-        if (TagOn("chem")) await WorldChemistryTests();
         if (TagOn("coop")) { await CoopSplitTests(); await CoopSeatTests(); await CoopGuestTests(); await CoopCompanionTests(); await CoopAct2Tests(); await CoopRemotePlayTests(); await CoopReviveTests(); await BatchBenchTests(); }
         if (TagOn("coop2")) { await CoopCombatTests(); await CoopKeeperTests(); await CoopPackTests(); }   // v9 co-op round 2
+        if (TagOn("chem")) { await WorldChemistryTests(); await ElementAudioTests(); }
         if (TagOn("vfx")) await VfxTests();   // v9 VFX build spec (OPTION)
         if (TagOn("stamp")) await StampTests();
         await ActorContractTests();
