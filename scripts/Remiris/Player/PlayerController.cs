@@ -372,6 +372,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         Combat.ExtraDamageMult = () => Embodied.WeaponDamageMult;
         Combat.HitImpulse = () => Embodied.SwingKnockback;
         Combat.OnHit += OnWeaponHit;
+        Combat.WeaveHeal += amt => Health.Heal(amt);   // v9 combat: Undertow / Dawn cut mend
         WireV6Skills();
         Caster.OnMessage += Post;
         Combat.OnMessage += Post;

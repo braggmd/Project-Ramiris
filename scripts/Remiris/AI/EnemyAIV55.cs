@@ -239,6 +239,8 @@ public partial class EnemyAI
     {
         if (State == AiState.Dead) return;
         ParriedCount++;
+        AddPosture(PostureMax * Remiris.Shared.Constants.PostureParryShare, null);   // v9 combat pass: a parry rocks the foe's posture
+        if (State == AiState.Dead || PostureBroken) return;
         if (Kind == ThrallKind.Warden) { GuardBrokenT = StealthTuning.WardenGuardBreakTime; if (Stance != WardenStance.Offense) { Stance = WardenStance.Offense; UpdateLook(); } }   // v5.6: the parry breaks Defense for the stun
         if (Kind != ThrallKind.Hulk) CounterOpenT = stagger;   // v5.5.1: open to the counter-kill while stunned   // v5.5.1: a parry breaks its guard
         React("parried", stagger);

@@ -113,14 +113,14 @@ public partial class StanceCombat : Node
         if (Grip == Grip.Tight) return MaulLight();
         if (Phase == CombatPhase.Recover && SwitchLock <= 0f)
         {
-            if (InCancelWindow) { RecoverCancels++; return StartSwing(); }
+            if (InCancelWindow) { RecoverCancels++; return StartLooseSwing(); }
             // pressed a moment early: buffer it until the cancel window opens
             float untilWindow = _phaseLen * (1f - StanceProfiles.RecoverCancelFraction) - _phaseTime;
             float buffer = LiveTuning.Get("combat.input_buffer", Constants.CombatInputBuffer);
             if (untilWindow <= buffer) { _bufferT = buffer; return false; }
         }
         if (Phase != CombatPhase.Idle || SwitchLock > 0f) return false;
-        return StartSwing();
+        return StartLooseSwing();
     }
 
     /// <summary>S2. A two-hand chord during the opening of a windup cancels the swing and refunds its stamina. Active is not cancelled.</summary>
@@ -154,6 +154,7 @@ public partial class StanceCombat : Node
         _bufferT = 0f;
         var p = Profile;
         _swingProfile = p;
+        CurrentStep = default; CurrentWeave = null; _stepPosture = 0f; _stepPush = 0f; _lungeLeft = 0f;
         CurrentMaulSwing = MaulSwing.None; _swingDmgMult = _pendingLightMult; _pendingLightMult = 1f; _recoverOverride = -1f; _activeOverride = -1f; _arcDeg = 0f; _poseDir = 1f; _reachExtra = 1f;
         _swingTotal = p.SwingDuration * SwingTimeMult * WeaponEfficiency.TimeMult(Efficiency);
         LastSwingDuration = _swingTotal;
@@ -177,9 +178,14 @@ public partial class StanceCombat : Node
         if (_bufferT > 0f)
         {
             _bufferT -= d;
-            if ((InCancelWindow || Phase == CombatPhase.Idle) && SwitchLock <= 0f) { if (StartSwing()) { BufferedSwings++; if (Phase == CombatPhase.Windup) RecoverCancels++; } _bufferT = 0f; }
+            if ((InCancelWindow || Phase == CombatPhase.Idle) && SwitchLock <= 0f) { if (StartLooseSwing()) { BufferedSwings++; if (Phase == CombatPhase.Windup) RecoverCancels++; } _bufferT = 0f; }
         }
-        if (Phase == CombatPhase.Idle) { PoseWeapon(0f, false); return; }
+        if (_pendingWeave != null && SwitchLock <= 0f && (Phase == CombatPhase.Idle || InCancelWindow))
+        {
+            if (Phase == CombatPhase.Recover) RecoverCancels++;
+            if (!StartLooseSwing()) _pendingWeave = null;
+        }
+        if (Phase == CombatPhase.Idle) { if (_sinceSwingEnd < 99f) _sinceSwingEnd += d; PoseWeapon(0f, false); return; }
 
         _phaseTime += d;
         _watchdog += d;
@@ -194,6 +200,7 @@ public partial class StanceCombat : Node
                 break;
             case CombatPhase.Active:
                 PoseWeapon(-1f + 2f * t, true);
+                LungeTick(d);
                 DoHitQuery();
                 if (_phaseTime >= _phaseLen)
                 {
@@ -209,6 +216,7 @@ public partial class StanceCombat : Node
                 {
                     if (CurrentMaulSwing != MaulSwing.None) { LastMaulRecoverMeasured = _phaseTime; CurrentMaulSwing = MaulSwing.None; }
                     Enter(CombatPhase.Idle, 0f);
+                    _sinceSwingEnd = 0f;
                     if (_maulBuffered) { _maulBuffered = false; MaulBufferedSwings++; StartMaulLight(); }
                 }
                 break;
@@ -253,9 +261,18 @@ public partial class StanceCombat : Node
                 LastResult = $"Hit {n.Name} for 0 (charge under {Constants.MaulHeavyMinCharge:P0})"; Say(LastResult);
                 continue;
             }
-            float dmg = BaseDamage * _swingProfile.DamageMult * _swingDmgMult * Efficiency * (ExtraDamageMult?.Invoke() ?? 1f);
+            bool back = IsBackstab(n);
+            float broken = Remiris.AI.EnemyAI.BrokenDamageMult(n, CurrentStep.Finisher || CurrentMaulSwing == MaulSwing.Heavy);
+            float dmg = BaseDamage * _swingProfile.DamageMult * _swingDmgMult * Efficiency * (ExtraDamageMult?.Invoke() ?? 1f) * (back ? WeaponMovesets.BackstabMult : 1f) * broken;
             if (CurrentMaulSwing != MaulSwing.None) LastMaulHitDamage = dmg;
             float applied = hp.Damage(dmg, _owner);
+            LastHitBackstab = back; if (back) Backstabs++;
+            LastHitWasFinisher = CurrentStep.Finisher || CurrentMaulSwing == MaulSwing.Heavy;
+            if (CurrentStep.Finisher) FinishersLanded++;
+            if (broken > 1f) BrokenHits++;
+            LastHitPosture = SwingPosture() * (back ? WeaponMovesets.BackstabMult : 1f);
+            Remiris.AI.EnemyAI.TakePosture(n, LastHitPosture, _owner, LastHitWasFinisher, fwd * _stepPush);
+            if (CurrentWeave is Polarity woven) { WeaveHits++; float heal = WeaveArts.Apply(woven, n, _owner); if (heal > 0f) WeaveHeal?.Invoke(heal); }
             LastHitImpulse = HitImpulse?.Invoke() ?? 3f;
             if (n is RigidBody3D rb) { rb.Sleeping = false; rb.ApplyCentralImpulse((fwd + Vector3.Up * 0.15f).Normalized() * LastHitImpulse); }
             HitsLanded++;
@@ -416,6 +433,103 @@ public partial class StanceCombat : Node
         return ok;
     }
     bool _lightWasHeld;
+
+    // ---------- v9 combat pass [DRAFT - Claude]: per-class strings, posture, lunges, backstabs ----------
+    public int ComboStep { get; private set; }
+    public MoveStep CurrentStep { get; private set; }
+    public string LastStepName { get; private set; } = "";
+    public int StringFollowUps { get; private set; }
+    public int FinishersStarted { get; private set; }
+    public int FinishersLanded { get; private set; }
+    public int Backstabs { get; private set; }
+    public int BrokenHits { get; private set; }
+    public bool LastHitBackstab { get; private set; }
+    public bool LastHitWasFinisher { get; private set; }
+    public float LastHitPosture { get; private set; }
+    public float LastLungeDistance { get; private set; }
+    /// <summary>The next Loose swing continues the string if it starts within this long of the last one ending.</summary>
+    public static float ComboWindow => LiveTuning.Get("combat.string_window", Constants.StringComboWindow);
+    float _sinceSwingEnd = 99f, _stepPosture, _stepPush, _lungeLeft, _lungeRate;
+    Remiris.Items.ItemDefinition _stringWeapon;
+    /// <summary>Set by a weave (power hand pressed mid-string): the next swing is that power's weapon art.</summary>
+    public System.Func<MoveStep, MoveStep> StepOverride;
+
+    // ---------- weave (Oriid's card 2026-12-03) ----------
+    public Polarity? CurrentWeave { get; private set; }
+    public bool WeavePending => _pendingWeave != null;
+    public int WeavesStarted { get; private set; }
+    public int WeaveHits { get; private set; }
+    public event Action<float> WeaveHeal;
+    Polarity? _pendingWeave;
+    /// <summary>A Loose string is running: a swing is under way, or the last one ended inside the string window.</summary>
+    public bool InString => Grip == Grip.Loose && CurrentMaulSwing == MaulSwing.None && !MaulCharging && !LightCharging
+                            && (Phase != CombatPhase.Idle || _sinceSwingEnd <= ComboWindow);
+    /// <summary>The power hand was pressed mid-string: the next swing is that power's art. False when no string is running
+    /// or a weave is already queued. The caller pays the energy.</summary>
+    public bool QueueWeave(Polarity p)
+    {
+        if (!InString || _pendingWeave != null || !WeaveArts.Table.ContainsKey(p)) return false;
+        _pendingWeave = p;
+        if (Phase == CombatPhase.Idle && SwitchLock <= 0f && !StartLooseSwing()) { _pendingWeave = null; return false; }
+        return true;
+    }
+
+    bool StartLooseSwing()
+    {
+        bool fromRecover = Phase == CombatPhase.Recover;
+        bool cont = _stringWeapon == Weapon && CurrentMaulSwing == MaulSwing.None && (fromRecover || _sinceSwingEnd <= ComboWindow);
+        int next = cont ? ComboStep + 1 : 0;
+        if (cont && WeaponMovesets.Step(Weapon, ComboStep).Finisher) next = 0;   // a finisher closes the string
+        if (next >= WeaponMovesets.For(Weapon).Length) next = 0;
+        if (!StartSwing()) return false;
+        ComboStep = next; _stringWeapon = Weapon; _sinceSwingEnd = 99f;
+        if (next > 0) StringFollowUps++;
+        var step = WeaponMovesets.Step(Weapon, next);
+        if (StepOverride != null) step = StepOverride(step);
+        if (_pendingWeave is Polarity wp) { step = WeaveArts.Merge(wp, step); CurrentWeave = wp; _pendingWeave = null; WeavesStarted++; Say($"{WeaveArts.Table[wp].Name}!"); }
+        CurrentStep = step; LastStepName = step.Name;
+        if (step.Finisher) FinishersStarted++;
+        _swingDmgMult *= step.DmgMult;
+        _arcDeg = step.ArcDeg; _reachExtra = step.ReachMult;
+        _stepPosture = step.Posture; _stepPush = step.Push;
+        if (!Mathf.IsEqualApprox(step.TimeMult, 1f))
+        {
+            _swingTotal *= step.TimeMult; LastSwingDuration = _swingTotal;
+            _phaseLen = _swingTotal * StanceProfiles.WindupFraction;
+        }
+        _lungeLeft = step.Lunge; _lungeRate = step.Lunge / Mathf.Max(0.05f, _swingTotal * StanceProfiles.ActiveFraction);
+        LastLungeDistance = 0f;
+        return true;
+    }
+
+    /// <summary>The string step's lunge: the body drives forward during the strike and stops at walls and foes.</summary>
+    void LungeTick(float d)
+    {
+        if (_lungeLeft <= 0f || _owner == null || !_owner.IsInsideTree()) return;
+        float step = Mathf.Min(_lungeLeft, _lungeRate * d);
+        _lungeLeft -= step;
+        var fwd = -_owner.GlobalBasis.Z; fwd.Y = 0f;
+        if (fwd.LengthSquared() < 1e-4f) return;
+        var from = _owner.GlobalPosition;
+        if (_owner.MoveAndCollide(fwd.Normalized() * step) != null) _lungeLeft = 0f;
+        LastLungeDistance += _owner.GlobalPosition.DistanceTo(from);
+    }
+
+    float SwingPosture()
+    {
+        if (CurrentMaulSwing == MaulSwing.Light) return WeaponMovesets.TightLightPosture;
+        if (CurrentMaulSwing == MaulSwing.Heavy) return _swingDmgMult <= 0f ? 0f : Mathf.Lerp(WeaponMovesets.TightHeavyPostureMin, WeaponMovesets.TightHeavyPostureMax, LastHeavyCharge);
+        return _stepPosture > 0f ? _stepPosture : WeaponMovesets.Step(Weapon, 0).Posture;
+    }
+
+    bool IsBackstab(Node n)
+    {
+        if (Weapon?.Class != Remiris.Items.WeaponClass.Jab || n is not Node3D foe || _owner == null) return false;
+        var facing = foe is Remiris.AI.EnemyAI ai ? ai.Forward : -foe.GlobalBasis.Z; facing.Y = 0f;
+        var to = foe.GlobalPosition - _owner.GlobalPosition; to.Y = 0f;
+        if (facing.LengthSquared() < 1e-4f || to.LengthSquared() < 1e-4f) return false;
+        return facing.Normalized().Dot(to.Normalized()) >= WeaponMovesets.BackstabDot;   // you stand behind it, looking the way it looks
+    }
 
     void Say(string m) { OnMessage?.Invoke(m); GD.Print("[StanceCombat] " + m); }
 }

@@ -1,0 +1,131 @@
+using Godot;
+using Remiris.Shared;
+using Remiris.Tuning;
+
+namespace Remiris.AI;
+
+/// <summary>
+/// v9 combat pass [DRAFT - Claude, PROTOTYPE numbers]: every foe has a posture meter. Weapon hits fill it (Blunt and
+/// finishers most, Jab least, backstabs double), a parry fills a big share, and it drains after a short rest. Full =
+/// broken: the foe reels for PostureBreakTime and takes x1.5 weapon damage; a finisher or charged heavy on a broken foe
+/// is a crushing blow (x2.5) that ends the break. A hit strong enough for the foe's poise interrupts its windup (a
+/// flinch). Hulks never flinch. Bars show over the head while the meter is not empty.
+/// </summary>
+public partial class EnemyAI
+{
+    public float Posture { get; private set; }
+    public float BrokenT { get; private set; }
+    public bool PostureBroken => BrokenT > 0f;
+    public int PostureBreaks { get; private set; }
+    public int Flinches { get; private set; }
+    public int Crushes { get; private set; }
+    float _postureIdle;
+    MeshInstance3D _postureBack, _postureFill;
+    StandardMaterial3D _postureFillMat;
+
+    public bool HeavyBody => Kind == ThrallKind.Hulk || Def.MaxHealth >= 1000f;
+
+    /// <summary>Posture a foe can take before it breaks (PROTOTYPE: a third of its health, kept between 40 and 400).</summary>
+    public float PostureMax => Mathf.Clamp(Def.MaxHealth * 0.3f, 40f, 400f) * (HeavyBody ? 1.5f : 1f);
+
+    /// <summary>The hit size it takes to flinch this foe out of a windup (its poise). Hulks and boss-size foes: never.</summary>
+    public float Poise => HeavyBody ? float.MaxValue : Kind switch
+    {
+        ThrallKind.PackHunter => 4f,
+        ThrallKind.Warden => 14f,
+        ThrallKind.Basic => 8f,
+        _ => 9f,
+    };
+
+    /// <summary>A weapon hit's posture damage. Called by StanceCombat for every landed hit.</summary>
+    public static void TakePosture(Node target, float amount, Node3D source, bool finisher, Vector3 push)
+    {
+        if (FindAI(target) is not { } e) return;
+        e.AddPosture(amount, source, finisher, push);
+    }
+
+    /// <summary>Weapon damage multiplier on this target: broken x1.5, a finisher or heavy on a broken foe x2.5 (and the
+    /// break ends).</summary>
+    public static float BrokenDamageMult(Node target, bool finisher)
+    {
+        if (FindAI(target) is not { } e || !e.PostureBroken) return 1f;
+        if (!finisher) return LiveTuning.Get("combat.posture_broken_mult", Constants.PostureBrokenDamageMult);
+        e.Crushes++; e.BrokenT = 0.01f;   // the crushing blow spends the break
+        Remiris.Audio.AudioHooks.Play("hit_heavy", e.GlobalPosition);
+        return LiveTuning.Get("combat.posture_crush_mult", Constants.PostureCrushMult);
+    }
+
+    static EnemyAI FindAI(Node n)
+    {
+        for (var c = n; c != null; c = c.GetParent()) if (c is EnemyAI e) return e;
+        return null;
+    }
+
+    public void AddPosture(float amount, Node3D source, bool finisher = false, Vector3 push = default)
+    {
+        if (State == AiState.Dead || amount <= 0f) return;
+        _postureIdle = 0f;
+        if (push.LengthSquared() > 0.01f && !HeavyBody) ApplyCentralImpulse(push * Mass / 75f);
+        if (PostureBroken) return;
+        float mult = Kind == ThrallKind.Warden && Stance == WardenStance.Defense ? 0.7f : 1f;   // a braced Warden soaks some
+        Posture = Mathf.Min(PostureMax, Posture + amount * mult);
+        if (Posture >= PostureMax) { BreakPosture(); return; }
+        if (State == AiState.Windup && (amount >= Poise || finisher && !HeavyBody))
+        {
+            Flinches++;
+            React("flinch", LiveTuning.Get("combat.flinch_stagger", Constants.FlinchStagger));
+        }
+    }
+
+    void BreakPosture()
+    {
+        PostureBreaks++;
+        float t = LiveTuning.Get("combat.posture_break_time", Constants.PostureBreakTime);
+        BrokenT = t;
+        if (Kind != ThrallKind.Hulk) CounterOpenT = Mathf.Max(CounterOpenT, t);
+        if (Kind == ThrallKind.Warden) GuardBrokenT = Mathf.Max(GuardBrokenT, t);
+        React("posture broken", t);
+        Remiris.Audio.AudioHooks.Play("parry", GlobalPosition);
+    }
+
+    void PostureTick(float d)
+    {
+        if (BrokenT > 0f)
+        {
+            BrokenT -= d;
+            if (BrokenT <= 0f) { BrokenT = 0f; Posture = 0f; }
+        }
+        else if (Posture > 0f)
+        {
+            _postureIdle += d;
+            if (_postureIdle >= Constants.PostureRegenDelay)
+                Posture = Mathf.Max(0f, Posture - PostureMax * Constants.PostureRegenPerSec * d);
+        }
+        PostureBarTick();
+    }
+
+    void PostureBarTick()
+    {
+        bool show = State != AiState.Dead && (Posture > 0.5f || PostureBroken);
+        if (_postureBack == null)
+        {
+            if (!show) return;
+            var back = new StandardMaterial3D { AlbedoColor = new Color(0f, 0f, 0f, 0.55f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, BillboardMode = BaseMaterial3D.BillboardModeEnum.Enabled, NoDepthTest = true };
+            _postureFillMat = new StandardMaterial3D { AlbedoColor = new Color(1f, 0.78f, 0.25f), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, BillboardMode = BaseMaterial3D.BillboardModeEnum.Enabled, NoDepthTest = true, RenderPriority = 1 };
+            float y = Def.Height + 0.35f;
+            _postureBack = new MeshInstance3D { Name = "PostureBack", Mesh = new QuadMesh { Size = new Vector2(0.9f, 0.09f) }, MaterialOverride = back, Position = new Vector3(0, y, 0), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+            _postureFill = new MeshInstance3D { Name = "PostureFill", Mesh = new QuadMesh { Size = new Vector2(0.86f, 0.06f) }, MaterialOverride = _postureFillMat, Position = new Vector3(0, y, 0), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+            AddChild(_postureBack); AddChild(_postureFill);
+        }
+        _postureBack.Visible = show; _postureFill.Visible = show;
+        if (!show) return;
+        float k = PostureBroken ? 1f : Mathf.Clamp(Posture / PostureMax, 0f, 1f);
+        _postureFill.Scale = new Vector3(Mathf.Max(0.01f, k), 1f, 1f);   // shrinks toward the middle, Sekiro-style
+        _postureFillMat.AlbedoColor = PostureBroken ? new Color(1f, 0.2f, 0.1f) : new Color(1f, 0.85f - 0.5f * k, 0.25f - 0.15f * k);
+    }
+
+    /// <summary>Tests: turn the foe to face a yaw (it keeps it while frozen).</summary>
+    public void DebugFaceYaw(float yaw) { _yaw = yaw; UpdateLook(); }
+
+    public bool PostureBarVisible => _postureFill != null && _postureFill.Visible;
+}

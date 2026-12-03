@@ -40,12 +40,14 @@ public partial class CombatFeedback : Node
     {
         MeleeEvents++;
         var cls = _p.Combat.Weapon?.Class ?? WeaponClass.None;
-        bool heavy = dmg >= FeedbackCatalog.HeavyHitDamage;
+        bool heavy = dmg >= FeedbackCatalog.HeavyHitDamage || _p.Combat.LastHitWasFinisher;   // v9: a finisher always lands heavy
         HitFx.Melee(World, point, dir, cls, heavy);
         _p.Cam.AddTrauma(FeedbackCatalog.MeleeTraumaFor(cls, dmg));
         AudioHooks.Play(AudioCatalog.HitId(cls), point);
         if (heavy) AudioHooks.Play("hit_heavy");
         LastHitstop = FeedbackCatalog.HitstopFor(cls, dmg);
+        if (_p.Combat.LastHitWasFinisher) LastHitstop = Mathf.Max(LastHitstop, FeedbackCatalog.HitstopBase);
+        if (_p.Combat.CurrentWeave is Polarity wp) HitFx.PolarityImpact(World, point, -dir, wp, false, 0.6f);   // the weave's element at the blade
         if (LastHitstop > 0f) Hitstop.Trigger(GetTree(), LastHitstop);
     }
 

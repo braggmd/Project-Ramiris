@@ -292,6 +292,7 @@ public partial class PlayerController
             {
                 if (HandCanCast(h))
                 {
+                    if (pressed && TryWeave(h)) { _handSuppressed[(int)h] = true; continue; }   // v9 combat: weave into the string
                     // Dawnlight embodiment still casts, including a dual that uses the other trigger. A foreign still-held power does not fire.
                     if (intangible && Caster?.EmbodimentLock != Polarity.Luminous) { if (pressed) Refuse("Intangible - you can't cast as light"); continue; }
                     if (h == Hand.Left) castL = held; else castR = held;

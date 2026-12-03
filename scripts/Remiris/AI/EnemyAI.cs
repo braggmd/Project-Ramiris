@@ -1032,6 +1032,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     {
         UpdatePose();
         FeelTick((float)GetPhysicsProcessDeltaTime());
+        PostureTick((float)GetPhysicsProcessDeltaTime());   // v9 combat pass
         var c = State switch
         {
             AiState.Chase or AiState.Circle or AiState.Approach => new Color(1f, 0.2f, 0.2f, 0.16f),

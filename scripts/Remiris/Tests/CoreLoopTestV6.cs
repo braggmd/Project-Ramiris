@@ -44,6 +44,7 @@ public partial class CoreLoopTest
         if (TagOn("smith")) await SmithTests();
         if (TagOn("smith")) await PickupTests();
         if (TagOn("powersync")) await PowerSyncTests();
+        if (TagOn("combat2")) await CombatDeepTests();   // v9 combat pass
         if (TagOn("foecast")) await FoeCastTests();
         if (TagOn("m1")) await M1Tests();
         if (TagOn("stamp")) await StampTests();

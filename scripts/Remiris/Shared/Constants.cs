@@ -1018,4 +1018,21 @@ public static class Constants
     public const float StuckHintVoiceAfter = 20f;      // PROTOTYPE [GUESS]: seconds stuck before a voice names the goal
     public const float StuckHintSketchAfter = 25f;     // PROTOTYPE [GUESS]: seconds after the voice before the journal sketch
     public const float PriestWithdrawWindow = 12f;     // PROTOTYPE [GUESS]: seconds to run a withdrawing priest down
+
+    // v9 combat pass [DRAFT - Claude]: weapon strings, posture, weave arts
+    public const float StringComboWindow = 0.45f;      // PROTOTYPE [GUESS]: s after a swing ends that the next press still continues the string
+    public const float PostureRegenDelay = 1.4f;       // PROTOTYPE [GUESS]: s without a posture hit before the meter drains
+    public const float PostureRegenPerSec = 0.18f;     // PROTOTYPE [GUESS]: share of max posture drained per second
+    public const float PostureBreakTime = 2.2f;        // PROTOTYPE [GUESS]: s a broken foe reels (open, takes more weapon damage)
+    public const float PostureBrokenDamageMult = 1.5f; // PROTOTYPE [GUESS]: weapon damage on a broken foe
+    public const float PostureCrushMult = 2.5f;        // PROTOTYPE [GUESS]: a finisher or heavy on a broken foe (ends the break)
+    public const float PostureParryShare = 0.4f;       // PROTOTYPE [GUESS]: share of max posture a parry deals
+    public const float FlinchStagger = 0.3f;           // PROTOTYPE [GUESS]: s a flinch interrupts a windup
+    public const float WeaveEnergyCost = 14f;          // PROTOTYPE [GUESS]: energy a weave art costs
+    public const float WeaveBurnSeconds = 4f;          // PROTOTYPE [GUESS]
+    public const float WeaveChillSeconds = 3f;         // PROTOTYPE [GUESS]
+    public const float WeaveFrostCrackPosture = 12f;   // PROTOTYPE [GUESS]: extra posture when Shatter slam hits a chilled foe
+    public const float WeaveStunSeconds = 0.6f;        // PROTOTYPE [GUESS]
+    public const float WeaveWetSeconds = 6f;           // PROTOTYPE [GUESS]
+    public const float WeaveDazzleSeconds = 2f;        // PROTOTYPE [GUESS]
 }
