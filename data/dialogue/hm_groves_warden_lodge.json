@@ -16,7 +16,7 @@
       "line": "Some people can't sleep for it. The rest can't sleep without it.",
       "options": [
         {
-          "text": "I'll take it. (900 marks)",
+          "text": "I'll take it. (900 gold)",
           "goto": "buy",
           "set": [
             "home.owned.groves_warden_lodge.warden_village"
@@ -38,7 +38,7 @@
       "line": "Catch? You'd have neighbours. Some of them are me.",
       "options": [
         {
-          "text": "I'll take it. (900 marks)",
+          "text": "I'll take it. (900 gold)",
           "goto": "buy",
           "set": [
             "home.owned.groves_warden_lodge.warden_village"

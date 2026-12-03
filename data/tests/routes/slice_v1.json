@@ -3,8 +3,6 @@
 
  "id": "route_slice_v1",
  "draft": true,
- "gating": true,
- "wards": true,
  "about": "route_main cut to this set. Prologue (sc_p_01 to sc_p_07) and Act 1 up to the Pyre labyrinth cleared (sc_1_01 to sc_1_07), per plan/Vertical_slice_Festival_to_Pyre_v1_OPTION.md. Demo defaults from that plan: Loving family origin, Brin household.",
  "choices": {
   "a1_plaza_word_test": {

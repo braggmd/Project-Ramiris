@@ -1,4 +1,4 @@
-# AGENTS.md — working on Remiris (Godot 4.7.2 .NET)
+# AGENTS.md — working on Remiris (Godot 4.7 .NET)
 
 ## Build and test
 - Build: `dotnet build` (needs DOTNET_ROOT set to a .NET 8+ SDK).

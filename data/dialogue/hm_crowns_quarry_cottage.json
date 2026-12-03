@@ -22,7 +22,7 @@
       "line": "Six hundred, and you keep the roses alive.",
       "options": [
         {
-          "text": "I'll take it. (600 marks)",
+          "text": "I'll take it. (600 gold)",
           "goto": "buy",
           "set": [
             "home.owned.crowns_quarry_cottage.quarry_village"
@@ -44,7 +44,7 @@
       "line": "Catch? You'd have neighbours. Some of them are me.",
       "options": [
         {
-          "text": "I'll take it. (600 marks)",
+          "text": "I'll take it. (600 gold)",
           "goto": "buy",
           "set": [
             "home.owned.crowns_quarry_cottage.quarry_village"

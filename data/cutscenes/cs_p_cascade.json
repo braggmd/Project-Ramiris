@@ -85,9 +85,9 @@
       "id": "thralls",
       "kind": "thrall",
       "pos": [
-        12,
+        -9,
         0,
-        -2
+        12
       ],
       "yaw": 180,
       "count": 10,
@@ -119,14 +119,14 @@
       "seconds": 3,
       "fov": 40,
       "from": [
-        12,
+        -9,
         0.6,
-        -6
+        8
       ],
       "look": [
-        12,
+        -9,
         0,
-        -2
+        12
       ],
       "line": "The grates lift."
     },

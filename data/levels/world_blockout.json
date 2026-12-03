@@ -299,7 +299,7 @@
   },
   {
    "id": "w_lab_draw",
-   "name": "The way to the Rabbit Folk valley and the Deep Warren (the Draw labyrinth, off the map)",
+   "name": "The Deep Warren (the Draw labyrinth, off the map)",
    "centre": [
     3660,
     0,
@@ -330,7 +330,7 @@
       0,
       0
      ],
-     "level": "rabbit_valley",
+     "level": "draw",
      "reach": 8
     }
    ],
@@ -1529,6 +1529,10 @@
     "canopy_village": [
      1675,
      1075
+    ],
+    "deep_warren_village": [
+     3600,
+     2330
     ],
     "outskirts_city": [
      725,

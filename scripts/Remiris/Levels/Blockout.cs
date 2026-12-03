@@ -167,8 +167,7 @@ public partial class Blockout : Node3D
             }
             if (!r.Open)
             {
-                float ly = Data.Labyrinth == "pyre" ? Mathf.Max(2.4f, r.H * 0.62f) : Mathf.Min(r.H, 8f) - 1f;
-                AddChild(new OmniLight3D { Name = "Light_" + r.Id, Position = Local(r, new Vector3(0, ly, r.Length * 0.5f)), OmniRange = Mathf.Min(Mathf.Max(r.W, r.Length) * 0.9f, 60f), LightEnergy = Data.Labyrinth == "pyre" ? Remiris.Tuning.LiveTuning.Get("pyre.room_light_energy", FestivalTuningLevels.PyreRoomEnergy) : 0.9f, LightColor = Data.Labyrinth == "pyre" ? new Color("#FFB070") : new Color("#BFD8FF") });
+                AddChild(new OmniLight3D { Name = "Light_" + r.Id, Position = Local(r, new Vector3(0, Mathf.Min(r.H, 8f) - 1f, r.Length * 0.5f)), OmniRange = Mathf.Min(Mathf.Max(r.W, r.Length) * 0.9f, 60f), LightEnergy = Data.Labyrinth == "pyre" ? Remiris.Tuning.LiveTuning.Get("pyre.room_light_energy", FestivalTuningLevels.PyreRoomEnergy) : 0.9f, LightColor = Data.Labyrinth == "pyre" ? new Color("#FFB070") : new Color("#BFD8FF") });
                 if (Data.Labyrinth == "pyre" && i == 0)
                     AddChild(new OmniLight3D
                     {
@@ -640,16 +639,10 @@ public partial class Blockout : Node3D
         d.Body.Position = new Vector3(0, dh * 0.5f, 0);
         if (Data.Labyrinth == "pyre" && o.Kind != "door_frozen")
         {
-            d.Body.Material = new StandardMaterial3D { AlbedoColor = new Color("#3A3C46"), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
-            var rim = new StandardMaterial3D { AlbedoColor = new Color("#E0442A"), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
-            var mouth = new StandardMaterial3D
-            {
-                AlbedoColor = new Color("#FF7A2E"), EmissionEnabled = true, Emission = new Color("#FF7A2E"),
-                EmissionEnergyMultiplier = Remiris.Tuning.LiveTuning.Get("pyre.mouth_emission", FestivalTuningLevels.OvenMouthEmission),
-                ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-            };
-            n.AddChild(new MeshInstance3D { Name = "Rim", Mesh = new BoxMesh { Size = new Vector3(FestivalTuningLevels.OvenRimW, FestivalTuningLevels.OvenRimH, 0.03f) }, MaterialOverride = rim, Position = new Vector3(0, dh * 0.46f, -0.22f) });
-            n.AddChild(new MeshInstance3D { Name = "Mouth", Mesh = new BoxMesh { Size = new Vector3(FestivalTuningLevels.OvenMouthW, FestivalTuningLevels.OvenMouthH, 0.04f) }, MaterialOverride = mouth, Position = new Vector3(0, dh * 0.46f, -0.26f) });
+            var rim = new StandardMaterial3D { AlbedoColor = new Color("#E0442A"), EmissionEnabled = true, Emission = new Color("#E0442A"), EmissionEnergyMultiplier = 0.8f };
+            var mouth = new StandardMaterial3D { AlbedoColor = new Color("#FF7A2E"), EmissionEnabled = true, Emission = new Color("#FF7A2E"), EmissionEnergyMultiplier = 1.6f };
+            n.AddChild(new MeshInstance3D { Name = "Rim", Mesh = new BoxMesh { Size = new Vector3(dw + 0.12f, dh + 0.12f, 0.06f) }, MaterialOverride = rim, Position = new Vector3(0, dh * 0.5f, -0.24f) });
+            n.AddChild(new MeshInstance3D { Name = "Mouth", Mesh = new BoxMesh { Size = new Vector3(dw * 0.32f, dh * 0.4f, 0.05f) }, MaterialOverride = mouth, Position = new Vector3(0, dh * 0.48f, -0.28f) });
         }
     }
 

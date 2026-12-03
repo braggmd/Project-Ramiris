@@ -106,8 +106,6 @@ public partial class BlockoutScene : Node3D
         if (Level.Kit is RegionKit world)
         {
             world.ToLevel += lvl => CallDeferred(MethodName.Swap, lvl);
-            // the open world's sun: two shadow cascades over 150 m (four cascades drew every caster four times; the Deck budget)
-            if (GetNodeOrNull<DirectionalLight3D>("DuskSun") is { } sun) { sun.DirectionalShadowMode = DirectionalLight3D.ShadowMode.Parallel2Splits; sun.DirectionalShadowMaxDistance = 150f; }
         }
         if (Level.Kit is SliceKit slice) slice.ToPyre += () => CallDeferred(MethodName.Next);
         if (Slice && Level.Course != null) Level.Course.Completed += () => CallDeferred(MethodName.Next);

@@ -250,7 +250,7 @@ public partial class CoreLoopTest
         bool built = lv.Data.Errors.Count == 0 && lv.OpenGround.Size.X >= 10000f && k.Settlements.Count == 6 && k.Camps.Count == 4 && k.Gates.Count == 5 && k.Rivers.Count == 2;
         // the seven labyrinth entrances at their map v3 sites, each a door to its block-out
         var want = new System.Collections.Generic.Dictionary<string, Vector2> { ["pyre"] = new(-2620, -300), ["hoarfrost"] = new(-1930, 1110), ["volt"] = new(2170, -2520), ["aqua"] = new(450, 2370), ["thrum"] = new(2570, 590), ["dawnlight"] = new(-1780, -2120), ["draw"] = new(3660, 2370) };
-        bool labs = want.All(w => k.Doors.Any(d => d.Level == (w.Key == "draw" ? "rabbit_valley" : w.Key) && lv.ToLocal(d.At) is var p && new Vector2(p.X, p.Z).DistanceTo(w.Value) < 5f && Godot.FileAccess.FileExists(BlockoutData.Folder + (w.Key == "draw" ? "rabbit_valley" : w.Key) + "_blockout.json")))
+        bool labs = want.All(w => k.Doors.Any(d => d.Level == w.Key && lv.ToLocal(d.At) is var p && new Vector2(p.X, p.Z).DistanceTo(w.Value) < 5f && Godot.FileAccess.FileExists(BlockoutData.Folder + w.Key + "_blockout.json")))
             && k.Doors.Any(d => d.Level == "ring_tower");
         bool pyreWest = k.Doors.First(d => d.Level == "pyre") is var pd && lv.ToLocal(pd.At).X < -2000f && EdgeStorm.At(-2620, -300).band == EdgeStorm.Band.None;
         bool insideStorm = k.Doors.Where(d => d.Level != "rabbit_valley").All(d => lv.ToLocal(d.At) is var p && EdgeStorm.At(p.X, p.Z).band is EdgeStorm.Band.None);
@@ -355,7 +355,7 @@ public partial class CoreLoopTest
         k.Feet = null;
         // Cult sites per wild region; the Keepers' lights over the seven doors go out once the Keeper falls
         bool cult = k.CultSites.Count == 8 && k.CultSites.All(c => k.RegionAreas.ContainsKey(c.Region));
-        bool keepers = k.Keepers.Count == 6 && !k.Keepers.ContainsKey("draw") && k.Keepers["pyre"].light.Visible;   // Draw's Keeper is named at the valley's mouth
+        bool keepers = k.Keepers.Count == 7 && k.Keepers.ContainsKey("draw") && k.Keepers["pyre"].light.Visible;
         StoryFlags.Set("labyrinth.pyre.keeper");
         k.Feet = L(-2620, -280); k.Step(0.1f);
         keepers &= !k.Keepers["pyre"].light.Visible && k.Keepers["volt"].light.Visible;

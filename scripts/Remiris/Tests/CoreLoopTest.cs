@@ -244,8 +244,8 @@ public partial class CoreLoopTest : Node
             durByGuard[g] = P.Combat.LastSwingDuration;
             var prof = Remiris.Combat.StanceProfiles.Get(g);
             Check(P.Combat.Guard == g && Near(dmgByGuard[g], P.Combat.BaseDamage * prof.DamageMult * P.Combat.Efficiency, 0.01f)
-                  && Near(st0 - stAfter, 0f, 0.5f),
-                $"{g} swing damages dummy via HealthComponent and does not spend stamina",
+                  && Near(st0 - stAfter, prof.StaminaCost, 0.5f),
+                $"{g} swing damages dummy via HealthComponent and spends stamina",
                 $"dmg={dmgByGuard[g]:0.0} (x{prof.DamageMult}, eff x{P.Combat.Efficiency:0.00}) swing={durByGuard[g]:0.00}s stamina {st0:0}->{stAfter:0.0}");
         }
         Check(durByGuard[Guard.Defense] > durByGuard[Guard.Offense] && Near(dmgByGuard[Guard.Defense], dmgByGuard[Guard.Offense], 0.01f),

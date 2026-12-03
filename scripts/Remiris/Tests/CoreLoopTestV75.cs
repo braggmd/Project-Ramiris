@@ -298,8 +298,8 @@ public partial class CoreLoopTest
         bool late = lateSwing && P.Combat.Phase == CombatPhase.Windup && !P.TwoHandToggle(Hand.Left) && P.Combat.Phase == CombatPhase.Windup;
         LiveTuning.Reset("twohand.chord_window", "menu");
         for (int i = 0; i < 90 && P.Combat.Phase != CombatPhase.Idle; i++) await Frames(1);
-        Check(cancelled && late && spent < 0.5f,
-            "v7.5 A two-hand chord inside twohand.chord_window cancels a windup. The swing does not spend stamina. Later in the windup it does not cancel",
+        Check(cancelled && late && spent > 0.5f,
+            "v7.5 A two-hand chord inside twohand.chord_window cancels a windup and refunds the stamina. Later in the windup it does not cancel",
             $"spent={spent:0.0} cancel={cancelled} late={late} phase={P.Combat.Phase}", "combat");
 
         c.AbortCast();

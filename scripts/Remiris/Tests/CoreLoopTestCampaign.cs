@@ -224,8 +224,8 @@ public partial class CoreLoopTest
         }
         var route = QuestData.LoadRoute("slice_v1", new List<string>());
         var blank = new QuestData.Route();
-        Check(route != null && route.Gating && route.Wards && !blank.Gating && !blank.Wards,
-            "slice route (option) turns gating and wards on; a route that omits the switches leaves them off",
+        Check(route != null && !route.Gating && !route.Wards && !blank.Gating && !blank.Wards,
+            "slice route leaves gating and wards off when the file does not name them",
             $"gating={route?.Gating} wards={route?.Wards} blank={blank.Gating}/{blank.Wards}", "campaign");
         bool inOrder = route != null && c4.QuestOrder.SequenceEqual(route.Quests);
         bool talked = c4.QuestTalksPlayed >= 20 && c4.StoryScenesPlayed >= 10 && c4.QuestChoicesOffered >= 1 && c4.QuestTalksWalked >= 4 && c4.SliceLevel == null;
