@@ -290,6 +290,8 @@ public partial class Breakable : Node
 
         var b = Bounds();
         var foot = new Vector3(b.GetCenter().X, b.Position.Y, b.GetCenter().Z);
+        // a crystal (a blasting charge) sitting in fire fills until it blows: a fuse of dry brush can reach it
+        if (grid != null && Mat == StructMat.Crystal && grid.At(foot) is { Burning: true }) AddCharge(0.6f * dt, grid.At(foot).By);
         if (grid != null && Flammable(Mat) && !Burning)
         {
             var under = grid.At(foot);

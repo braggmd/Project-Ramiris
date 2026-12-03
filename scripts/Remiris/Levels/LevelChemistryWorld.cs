@@ -24,6 +24,7 @@ namespace Remiris.Levels;
 public partial class LevelChemistry
 {
     public const string WorldPath = "res://data/levels/world_blockout.json";
+    public static float DrawnMetalChance = 0.35f;
     public static float StormEvery = 25f, FearReach = 9f, StrikeFear = 40f, RaiderFireReach = 4f;
     public int Woods { get; private set; }
     public int Towns { get; private set; }
@@ -150,6 +151,14 @@ public partial class LevelChemistry
         float a = (float)_rng.NextDouble() * Mathf.Tau, r = 10f + 40f * (float)_rng.NextDouble();
         var at = near + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r);
         at.Y = Level.ToGlobal(Vector3.Zero).Y + 0.05f;
+        // drawn metal draws lightning: a player in the open with the blade out is struck now and then (sheathe it)
+        var p = Level.Player;
+        if (p != null && IsInstanceValid(p) && !Remiris.Player.StanceMode.Sheathed && p.GlobalPosition.DistanceTo(near) < 50f && _rng.NextDouble() < DrawnMetalChance)
+        {
+            at = p.GlobalPosition + Vector3.Up * 1.6f;
+            Strike(k, at);
+            return at;
+        }
         if (_rng.NextDouble() < 0.5)
         {
             var rod = Breakable.All.Where(b => !b.Broken && b.IsInsideTree() && b.Mat is StructMat.Timber or StructMat.Metal && b.DistanceTo(at) < 45f)

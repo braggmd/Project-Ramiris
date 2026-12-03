@@ -52,6 +52,10 @@ public static class ElementWorld
     {
         ApplyStimulusAt(at, Stimulus.Shock, 1.5f, 2f);
         ApplyStimulusAt(at, Stimulus.Heat, 1.2f, 1f);
+        // anyone it lands on, or right beside, takes it too (the player included)
+        foreach (var h in StatusHost.All.ToArray())
+            if (GodotObject.IsInstanceValid(h) && h.Body != null && h.Body.IsInsideTree() && (h.Body.GlobalPosition + Vector3.Up * 0.9f).DistanceTo(at) <= 2.5f)
+                ShockBody(h, 1.5f, null);
     }
 
     public static void Emit(ElementEvent e)

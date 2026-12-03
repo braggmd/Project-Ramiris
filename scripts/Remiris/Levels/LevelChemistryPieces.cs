@@ -47,7 +47,7 @@ public partial class LevelChemistry
                     case "chem_surface":
                         {
                             var kind = ParseSurface(o.Str("surface", "water"));
-                            var surf = new ElementSurface { Name = "Surface", Kind = kind, Size = new Vector2(size.X, size.Z), Outdoors = o.Str("outdoors") == "true" };
+                            var surf = new ElementSurface { Name = "Surface", Kind = kind, Size = new Vector2(size.X, size.Z), Outdoors = o.Str("outdoors", Level.Kit is RegionKit ? "true" : "false") == "true" };
                             n.AddChild(surf);
                             surf.Position = Vector3.Up * 0.03f;   // its _Ready paints the cells at this height
                             float frozen = o.Num("frozen", 0f);

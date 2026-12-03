@@ -1418,6 +1418,797 @@
    "echo": {
     "appears": false
    }
+  },
+  {
+   "id": "rc_obs",
+   "name": "The quarry under the dome (The Observatory's Debt)",
+   "centre": [
+    -2450,
+    0,
+    -380
+   ],
+   "radius": 40,
+   "objects": [
+    {
+     "id": "rc_obs_quarry",
+     "kind": "chem_surface",
+     "pos": [
+      0,
+      0,
+      -8
+     ],
+     "size": [
+      44,
+      0.1,
+      64
+     ],
+     "surface": "stone",
+     "note": "The quarry floor: bare stone, so a fire on the fuse stays on the fuse instead of taking the Crowns' forest floor"
+    },
+    {
+     "id": "rc_obs_fuse",
+     "kind": "chem_surface",
+     "pos": [
+      0,
+      0,
+      -11.5
+     ],
+     "size": [
+      1,
+      0.1,
+      28
+     ],
+     "surface": "grass",
+     "note": "The fuse: a line of dry gorse from the quarry to the charges under the dome. Fire walks it; water or frost on any stride stops it"
+    },
+    {
+     "id": "rc_obs_charges",
+     "kind": "chem_block",
+     "pos": [
+      0,
+      0,
+      2
+     ],
+     "size": [
+      1.2,
+      1,
+      1.2
+     ],
+     "mat": "crystal",
+     "note": "The quarry's blasting charges (storm crystals). Fire reaching them fills them until they blow"
+    },
+    {
+     "id": "rc_obs_ledge",
+     "kind": "chem_block",
+     "pos": [
+      14,
+      2,
+      0
+     ],
+     "size": [
+      6,
+      0.6,
+      4
+     ],
+     "mat": "stone",
+     "cracked": "true",
+     "note": "Dask's men fight on this quarry ledge of cracked rebuilt stone: a Thrum ring or a heavy blow drops it"
+    }
+   ],
+   "foes": [],
+   "echo": {
+    "appears": false
+   },
+   "notes": [
+    "rg_obs_fuse / rg_obs_thugs twist (story Region_chains_full_v1)"
+   ]
+  },
+  {
+   "id": "rc_shrine",
+   "name": "The hill shrine crypt (The Hill Shrine)",
+   "centre": [
+    -2900,
+    0,
+    500
+   ],
+   "radius": 30,
+   "objects": [
+    {
+     "id": "rc_shrine_flood",
+     "kind": "chem_surface",
+     "pos": [
+      0,
+      -1,
+      0
+     ],
+     "size": [
+      10,
+      0.1,
+      8
+     ],
+     "surface": "water",
+     "note": "The flooded crypt"
+    },
+    {
+     "id": "rc_shrine_core",
+     "kind": "chem_source",
+     "pos": [
+      -4.5,
+      -1,
+      0
+     ],
+     "stimulus": "shock",
+     "every": 1.5,
+     "strength": 0.7,
+     "radius": 0.8,
+     "note": "The warm core leaking charge into the water: the whole pool goes live every 1.5 s. Freeze it to walk across. Strength 0.7: below the spark that lights dry fuel, so the Crowns' forest floor above the crypt does not catch"
+    },
+    {
+     "id": "rc_shrine_bolts",
+     "kind": "chem_block",
+     "pos": [
+      0,
+      -1,
+      4.6
+     ],
+     "size": [
+      2.4,
+      2.4,
+      0.3
+     ],
+     "mat": "metal",
+     "note": "Steel-bolted grate: frost makes it brittle, then a blow breaks it"
+    }
+   ],
+   "foes": [],
+   "echo": {
+    "appears": false
+   },
+   "notes": [
+    "rg_shrine_flood / rg_shrine_brittle twist"
+   ]
+  },
+  {
+   "id": "rc_dam",
+   "name": "The sluice on the Twin Mirrors dam (The Dam Keepers)",
+   "centre": [
+    80,
+    0,
+    -960
+   ],
+   "radius": 40,
+   "objects": [
+    {
+     "id": "rc_dam_wheel",
+     "kind": "chem_surface",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "size": [
+      4,
+      0.1,
+      4
+     ],
+     "surface": "metal",
+     "note": "The iron sluice wheel's deck: singers on it"
+    },
+    {
+     "id": "rc_dam_spill",
+     "kind": "chem_surface",
+     "pos": [
+      0,
+      0,
+      8
+     ],
+     "size": [
+      6,
+      0.1,
+      12
+     ],
+     "surface": "water",
+     "note": "The spillway: knee deep, touching the wheel deck. One shock takes everyone on the iron and in the water"
+    },
+    {
+     "id": "rc_dam_sluice",
+     "kind": "chem_surface",
+     "pos": [
+      0,
+      0,
+      15
+     ],
+     "size": [
+      6,
+      0.1,
+      2
+     ],
+     "surface": "water",
+     "note": "The open sluice mouth"
+    },
+    {
+     "id": "rc_dam_held",
+     "kind": "chem_sensor",
+     "pos": [
+      0,
+      0,
+      15
+     ],
+     "when": "ice",
+     "radius": 2,
+     "latch": "false",
+     "note": "Frost on the open sluice holds the gate (state rc_dam_held.on while it is ice)"
+    },
+    {
+     "id": "rc_dam_camp",
+     "kind": "chem_surface",
+     "pos": [
+      30,
+      0,
+      -10
+     ],
+     "size": [
+      24,
+      0.1,
+      24
+     ],
+     "surface": "brush",
+     "note": "The Grey Choir's camp in dry grass: it burns fast"
+    }
+   ],
+   "foes": [],
+   "echo": {
+    "appears": false
+   },
+   "notes": [
+    "rg_dam_spill / rg_dam_freeze / rg_dam_camp twist"
+   ]
+  },
+  {
+   "id": "rc_ford",
+   "name": "Kettle Ford's yards (The Ford That Burned)",
+   "centre": [
+    800,
+    0,
+    -1350
+   ],
+   "radius": 45,
+   "objects": [
+    {
+     "id": "rc_ford_yards",
+     "kind": "chem_surface",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "size": [
+      76,
+      0.1,
+      76
+     ],
+     "surface": "grass",
+     "note": "Dry yard grass between the houses: a roof fire walks across it to the next house. Wet roofs (Aqua) do not catch"
+    },
+    {
+     "id": "rc_ford_circle",
+     "kind": "chem_surface",
+     "pos": [
+      0,
+      0,
+      -16
+     ],
+     "size": [
+      8,
+      0.1,
+      8
+     ],
+     "surface": "brush",
+     "note": "Corran Red's duel circle in dry brush: his torch lights it"
+    }
+   ],
+   "foes": [],
+   "echo": {
+    "appears": false
+   },
+   "notes": [
+    "rg_ford_raid / rg_ford_wet / rg_ford_duel twist; the houses and thatch are the settlement's own (timber, property)"
+   ]
+  },
+  {
+   "id": "rc_foal",
+   "name": "The iron ring on the plain (The Thunder Foal)",
+   "centre": [
+    2000,
+    0,
+    -1750
+   ],
+   "radius": 30,
+   "objects": [
+    {
+     "id": "rc_foal_post_0",
+     "kind": "chem_block",
+     "pos": [
+      9.0,
+      0,
+      0.0
+     ],
+     "size": [
+      0.3,
+      3.5,
+      0.3
+     ],
+     "mat": "metal",
+     "note": "An iron post driven into the grass: lightning finds it, and it shocks anyone near it"
+    },
+    {
+     "id": "rc_foal_post_1",
+     "kind": "chem_block",
+     "pos": [
+      4.5,
+      0,
+      7.79
+     ],
+     "size": [
+      0.3,
+      3.5,
+      0.3
+     ],
+     "mat": "metal",
+     "note": "An iron post driven into the grass: lightning finds it, and it shocks anyone near it"
+    },
+    {
+     "id": "rc_foal_post_2",
+     "kind": "chem_block",
+     "pos": [
+      -4.5,
+      0,
+      7.8
+     ],
+     "size": [
+      0.3,
+      3.5,
+      0.3
+     ],
+     "mat": "metal",
+     "note": "An iron post driven into the grass: lightning finds it, and it shocks anyone near it"
+    },
+    {
+     "id": "rc_foal_post_3",
+     "kind": "chem_block",
+     "pos": [
+      -9.0,
+      0,
+      0.01
+     ],
+     "size": [
+      0.3,
+      3.5,
+      0.3
+     ],
+     "mat": "metal",
+     "note": "An iron post driven into the grass: lightning finds it, and it shocks anyone near it"
+    },
+    {
+     "id": "rc_foal_post_4",
+     "kind": "chem_block",
+     "pos": [
+      -4.51,
+      0,
+      -7.79
+     ],
+     "size": [
+      0.3,
+      3.5,
+      0.3
+     ],
+     "mat": "metal",
+     "note": "An iron post driven into the grass: lightning finds it, and it shocks anyone near it"
+    },
+    {
+     "id": "rc_foal_post_5",
+     "kind": "chem_block",
+     "pos": [
+      4.49,
+      0,
+      -7.8
+     ],
+     "size": [
+      0.3,
+      3.5,
+      0.3
+     ],
+     "mat": "metal",
+     "note": "An iron post driven into the grass: lightning finds it, and it shocks anyone near it"
+    },
+    {
+     "id": "rc_foal_grass",
+     "kind": "chem_surface",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "size": [
+      24,
+      0.1,
+      24
+     ],
+     "surface": "grass",
+     "note": "Plain grass: in the rain it is wet and carries a strike's current 8 m"
+    },
+    {
+     "id": "rc_foal_cage",
+     "kind": "chem_block",
+     "pos": [
+      0,
+      0,
+      -6
+     ],
+     "size": [
+      2,
+      2,
+      2
+     ],
+     "mat": "metal",
+     "note": "The Tallow Men's iron cage: shock through it stuns everyone holding it"
+    }
+   ],
+   "foes": [],
+   "echo": {
+    "appears": false
+   },
+   "notes": [
+    "rg_foal_storm / rg_foal_cage twist"
+   ]
+  },
+  {
+   "id": "rc_mouth",
+   "name": "Upriver from Saltmouth (The River Mouth)",
+   "centre": [
+    120,
+    0,
+    1900
+   ],
+   "radius": 40,
+   "objects": [
+    {
+     "id": "rc_mouth_black",
+     "kind": "chem_surface",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "size": [
+      6,
+      0.1,
+      40
+     ],
+     "surface": "sludge",
+     "note": "Black water on the river: Aqua cleans it a stride at a time"
+    },
+    {
+     "id": "rc_mouth_pipe",
+     "kind": "chem_block",
+     "pos": [
+      0,
+      0,
+      21
+     ],
+     "size": [
+      2,
+      2,
+      1
+     ],
+     "mat": "metal",
+     "note": "The iron outflow"
+    },
+    {
+     "id": "rc_mouth_spout",
+     "kind": "chem_surface",
+     "pos": [
+      0,
+      0,
+      19.5
+     ],
+     "size": [
+      3,
+      0.1,
+      2
+     ],
+     "surface": "water",
+     "note": "What runs out of the pipe"
+    },
+    {
+     "id": "rc_mouth_sealed",
+     "kind": "chem_sensor",
+     "pos": [
+      0,
+      0,
+      19.5
+     ],
+     "when": "ice",
+     "radius": 1.4,
+     "note": "Frost seals the outflow (state rc_mouth_sealed.on); the hybrids knock from inside"
+    }
+   ],
+   "foes": [],
+   "echo": {
+    "appears": false
+   },
+   "notes": [
+    "rg_mouth_walk / rg_mouth_pipe twist"
+   ]
+  },
+  {
+   "id": "rc_storm",
+   "name": "Vasha's ship (The Stormcaller's Ransom)",
+   "centre": [
+    400,
+    0,
+    2400
+   ],
+   "radius": 30,
+   "objects": [
+    {
+     "id": "rc_storm_hull",
+     "kind": "chem_block",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "size": [
+      8,
+      1.5,
+      20
+     ],
+     "mat": "timber",
+     "note": "The deck (timber)"
+    },
+    {
+     "id": "rc_storm_deck",
+     "kind": "chem_surface",
+     "pos": [
+      0,
+      1.5,
+      0
+     ],
+     "size": [
+      6,
+      0.1,
+      20
+     ],
+     "surface": "planks",
+     "note": "Deck planks"
+    },
+    {
+     "id": "rc_storm_scupper_l",
+     "kind": "chem_surface",
+     "pos": [
+      -3.5,
+      1.5,
+      0
+     ],
+     "size": [
+      1,
+      0.1,
+      20
+     ],
+     "surface": "water",
+     "note": "Wet scuppers along the rail: Volt clears everyone standing in them"
+    },
+    {
+     "id": "rc_storm_scupper_r",
+     "kind": "chem_surface",
+     "pos": [
+      3.5,
+      1.5,
+      0
+     ],
+     "size": [
+      1,
+      0.1,
+      20
+     ],
+     "surface": "water",
+     "note": "As the left scupper"
+    },
+    {
+     "id": "rc_storm_bell",
+     "kind": "chem_block",
+     "pos": [
+      0,
+      -6,
+      30
+     ],
+     "size": [
+      2,
+      2.5,
+      2
+     ],
+     "mat": "ancient",
+     "note": "The bell on the sea floor: Inheritance stone, never breaks"
+    }
+   ],
+   "foes": [],
+   "echo": {
+    "appears": false
+   },
+   "notes": [
+    "rg_storm_deck / rg_storm_dive twist"
+   ]
+  },
+  {
+   "id": "rc_heal",
+   "name": "The listening tree (The Healer's Silence)",
+   "centre": [
+    1750,
+    0,
+    700
+   ],
+   "radius": 35,
+   "objects": [
+    {
+     "id": "rc_heal_tree",
+     "kind": "chem_block",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "size": [
+      3,
+      12,
+      3
+     ],
+     "mat": "timber",
+     "note": "The village tree. Wet it first (Aqua) and fire on the relic cannot take it"
+    },
+    {
+     "id": "rc_heal_relic",
+     "kind": "chem_block",
+     "pos": [
+      0,
+      6,
+      1.8
+     ],
+     "size": [
+      0.8,
+      0.8,
+      0.6
+     ],
+     "mat": "cloth",
+     "supportedBy": "rc_heal_tree",
+     "note": "The relic that listens, wrapped in old cloth in the branches: it burns at a touch of fire"
+    },
+    {
+     "id": "rc_heal_litter",
+     "kind": "chem_surface",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "size": [
+      30,
+      0.1,
+      30
+     ],
+     "surface": "brush",
+     "note": "Leaf litter round the tree and into the village: a burning tree walks fire to the houses"
+    }
+   ],
+   "foes": [],
+   "echo": {
+    "appears": false
+   },
+   "notes": [
+    "rg_heal_fire twist"
+   ]
+  },
+  {
+   "id": "rc_path",
+   "name": "The moved path (The Path That Moved)",
+   "centre": [
+    2150,
+    0,
+    1100
+   ],
+   "radius": 30,
+   "objects": [
+    {
+     "id": "rc_path_stream",
+     "kind": "chem_surface",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "size": [
+      3,
+      0.1,
+      30
+     ],
+     "surface": "water",
+     "note": "The stream across the new gully: freeze it to cross"
+    },
+    {
+     "id": "rc_path_moss",
+     "kind": "chem_surface",
+     "pos": [
+      10,
+      0,
+      0
+     ],
+     "size": [
+      14,
+      0.1,
+      14
+     ],
+     "surface": "none",
+     "note": "Green moss round the Wound: damp, it does not catch (it covers the forest floor's litter here)"
+    },
+    {
+     "id": "rc_path_wound",
+     "kind": "chem_surface",
+     "pos": [
+      10,
+      0,
+      0
+     ],
+     "size": [
+      10,
+      0.1,
+      10
+     ],
+     "surface": "brush",
+     "note": "The Wound's grey growth: it burns back; the green moss round it does not catch (unpainted ground)"
+    }
+   ],
+   "foes": [],
+   "echo": {
+    "appears": false
+   },
+   "notes": [
+    "rg_path_gap / rg_path_wound twist"
+   ]
+  },
+  {
+   "id": "rc_road",
+   "name": "The storm gap's ice bridge (The Unmarked Road)",
+   "centre": [
+    2700,
+    0,
+    2000
+   ],
+   "radius": 30,
+   "objects": [
+    {
+     "id": "rc_road_bridge",
+     "kind": "chem_block",
+     "pos": [
+      0,
+      0,
+      -7
+     ],
+     "size": [
+      3,
+      0.6,
+      14
+     ],
+     "mat": "ice",
+     "note": "An ice bridge over the gap: Thrum's ring shatters it, frost thickens it"
+    }
+   ],
+   "foes": [],
+   "echo": {
+    "appears": false
+   },
+   "notes": [
+    "rg_road_storm / rg_road_ice twist; drawn metal draws lightning (LevelChemistry.StrikeNear)"
+   ]
   }
  ],
  "region": {

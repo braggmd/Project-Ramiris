@@ -338,6 +338,13 @@ public sealed class ElementGrid
                 break;
 
             case Stimulus.Shock:
+                // current enters what the spark touches: the nearest surface, not a pool a level below (a ship's
+                // scuppers over the sea, a crypt under a floor)
+                if (cells.Count > 0)
+                {
+                    float best = cells.Min(c => Mathf.Abs(c.Top - at.Y));
+                    cells = cells.Where(c => Mathf.Abs(c.Top - at.Y) <= best + 0.6f).ToList();
+                }
                 changed = Electrify(cells, at, strength, src);
                 break;
 

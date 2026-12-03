@@ -651,5 +651,134 @@ public partial class CoreLoopTest
             $"campFree={campFree} house={house.Broken} crime={Remiris.Story.PropertyLaw.LastCrime} made={Remiris.Story.PropertyLaw.Committed - c0}", "chem");
         law.QueueFree();
         await Frames(1);
+        await RegionTwistTests(lv);
+    }
+
+    async Task RegionTwistTests(Remiris.Levels.Blockout lv)
+    {
+        var lc = lv.Chemistry;
+        Vector3 O(string id, Vector3 off = default) { var r = lv.Data.AllRooms.First(x => x.Objects.Any(o => o.Id == id)); return lv.World(r, r.Objects.First(o => o.Id == id).Pos + off) + Vector3.Up * 0.05f; }
+        async Task Run(float seconds) { for (float t = 0; t < seconds; t += 0.25f) { ElementWorld.Step(0.25f); lc.TickPieces(0.25f); await Frames(1); } }
+        Breakable B(string id) => lc.Blocks.GetValueOrDefault(id);
+        ElementWorld.Grid.RestoreAll();   // put out the earlier tests' fires (a forest fire can hold the burning cap)
+
+        // The Observatory's Debt: the gorse fuse walks fire to the charges; a soaked stride stops it; relit past it, they blow
+        var fuse0 = O("rc_obs_fuse", new Vector3(0, 0, -12.5f));
+        ElementWorld.ApplyStimulusAt(fuse0, Stimulus.Heat, 1.5f, 0.8f);
+        await Run(0.5f);
+        ElementWorld.ApplyElementAt(O("rc_obs_fuse", new Vector3(0, 0, -4f)), Polarity.Aqua, 1.5f, 1.2f);
+        await Run(30f);
+        bool stopped = B("rc_obs_charges") is { Broken: false };
+        ElementWorld.ApplyStimulusAt(O("rc_obs_fuse", new Vector3(0, 0, 9f)), Stimulus.Heat, 1.5f, 0.8f);
+        for (int i = 0; i < 100 && B("rc_obs_charges") is { Broken: false }; i++) await Run(0.25f);
+        bool blew = B("rc_obs_charges") is { Broken: true };
+        ElementWorld.ApplyElementAt(B("rc_obs_ledge")?.Center ?? Vector3.Zero, Polarity.Resonant, 1f);
+        bool ledge = B("rc_obs_ledge") is { Broken: true };
+        Check(stopped && blew && ledge,
+            "elements region twists (Crowns, The Observatory's Debt): fire walks the gorse fuse, water on a stride stops it, relit past it the charges blow, and the cracked quarry ledge gives under a Thrum ring",
+            $"stopped={stopped} blew={blew} ledge={ledge}", "chem");
+
+        // The Hill Shrine: the core fills the crypt pool with charge; frozen water carries none; frost makes the bolts brittle
+        await Run(2f);
+        var pool = O("rc_shrine_flood", new Vector3(1f, 0f, 0f));
+        bool live = false; for (int i = 0; i < 8 && !live; i++) { live = ElementWorld.Electrified(pool); if (!live) await Run(0.25f); }
+        ElementWorld.ApplyStimulusAt(O("rc_shrine_flood", new Vector3(-3.5f, 0f, 0f)), Stimulus.Cold, 1.5f, 1.6f);
+        await Run(3f);
+        bool safe = ElementWorld.Slippery(pool) || !ElementWorld.Electrified(pool);
+        var bolts = B("rc_shrine_bolts");
+        ElementWorld.ApplyElementAt(bolts?.Center ?? Vector3.Zero, Polarity.Resonant, 0.6f);
+        bool holds = bolts is { Broken: false };
+        ElementWorld.ApplyElementAt(bolts?.Center ?? Vector3.Zero, Polarity.Kinetic, 1f);
+        ElementWorld.ApplyElementAt(bolts?.Center ?? Vector3.Zero, Polarity.Resonant, 0.6f);
+        Check(live && safe && holds && bolts is { Broken: true },
+            "elements region twists (Crowns, The Hill Shrine): the leaking core makes the crypt pool live, freezing the core's side cuts the current, and frost makes the steel bolts brittle",
+            $"live={live} safe={safe} holds={holds} bolts={bolts?.Broken}", "chem");
+
+        // The Dam Keepers: one shock on the iron wheel reaches the spillway; frost on the sluice holds the gate
+        ElementWorld.ApplyElementAt(O("rc_dam_wheel"), Polarity.Electrostatic, 1f);
+        bool spill = ElementWorld.Electrified(O("rc_dam_spill", new Vector3(0, 0, 4f)));
+        ElementWorld.ApplyElementAt(O("rc_dam_sluice"), Polarity.Kinetic, 1.5f, 2f);
+        await Run(1f);
+        bool held = lv.States.Contains("rc_dam_held.on");
+        Check(spill && held,
+            "elements region twists (Groves, The Dam Keepers): a shock on the iron sluice wheel carries into the spillway, and frost on the open sluice holds the gate",
+            $"spill={spill} held={held}", "chem");
+
+        // The Ford That Burned: a wet roof will not catch, a dry one does
+        var k = (Remiris.Levels.RegionKit)lv.Kit;
+        var ford = k.Settlements.FirstOrDefault(x => x.Id == "kettle_ford");
+        var roofs = ford == null ? new List<Breakable>() : Enumerable.Range(0, ford.Houses.Count).Select(i => k.FindChild($"Roof_kettle_ford_{i}", true, false)).Select(ElementWorld.FindBreakable).Where(b => b != null && !b.Broken).ToList();
+        bool ford2 = roofs.Count >= 2;
+        if (ford2)
+        {
+            roofs[0].Receive(Stimulus.Wet, 1f);
+            roofs[0].Receive(Stimulus.Heat, 1.5f); roofs[1].Receive(Stimulus.Heat, 1.5f);
+            await Run(1f);
+        }
+        bool wetHolds = ford2 && !roofs[0].Burning && (roofs[1].Burning || roofs[1].Broken);
+        bool yard = ElementWorld.CellAt(O("rc_ford_yards", new Vector3(10, 0, 10))) is { Base: Surface.Grass };
+        Check(wetHolds && yard,
+            "elements region twists (Reach, The Ford That Burned): a soaked thatch roof will not catch where a dry one does, and yard grass carries fire between the houses",
+            $"roofs={roofs.Count} wetHolds={wetHolds} yard={yard}", "chem");
+
+        // The Thunder Foal: lightning on an iron post makes it live
+        var post = B("rc_foal_post_0");
+        lc.Strike(k, (post?.Center ?? Vector3.Zero) + Vector3.Up * 1.7f);
+        bool postLive = post is { Charged: > 0f };
+        Check(postLive && B("rc_foal_cage") is { Mat: StructMat.Metal },
+            "elements region twists (Reach, The Thunder Foal): lightning that strikes an iron post makes it live, and the Tallow Men's cage is iron",
+            $"post={postLive}", "chem");
+
+        // The River Mouth: Aqua cleans the black water a stride at a time; frost seals the outflow
+        ElementWorld.ApplyElementAt(O("rc_mouth_black", new Vector3(0, 0, -18f)), Polarity.Aqua, 1.5f);
+        ElementWorld.ApplyElementAt(O("rc_mouth_black", new Vector3(0, 0, -18f)), Polarity.Aqua, 1.5f);
+        bool stride = ElementWorld.CellAt(O("rc_mouth_black", new Vector3(0, 0, -18f))) is { Cleaned: true } && ElementWorld.CellAt(O("rc_mouth_black", new Vector3(0, 0, 5f))) is { Now: Surface.Sludge };
+        ElementWorld.ApplyElementAt(O("rc_mouth_spout"), Polarity.Kinetic, 1.5f, 1.5f);
+        await Run(1f);
+        bool sealedPipe = lv.States.Contains("rc_mouth_sealed.on");
+        Check(stride && sealedPipe,
+            "elements region twists (Azure, The River Mouth): Aqua cleans the black river a stride at a time, and frost seals the iron outflow",
+            $"stride={stride} sealed={sealedPipe}", "chem");
+
+        // The Stormcaller's Ransom: Volt in a wet scupper runs the rail's length; the dry deck does not carry
+        ElementWorld.ApplyElementAt(O("rc_storm_scupper_l", new Vector3(0, 0, -8f)), Polarity.Electrostatic, 1f, 1f);
+        bool scup = ElementWorld.Electrified(O("rc_storm_scupper_l", new Vector3(0, 0, 8f))) && !ElementWorld.Electrified(O("rc_storm_deck"));
+        Check(scup && B("rc_storm_bell") is { Mat: StructMat.Ancient },
+            "elements region twists (Azure, The Stormcaller's Ransom): a shock in the wet scuppers runs the length of the rail while the dry deck carries none, and the sea-floor bell is Inheritance stone",
+            $"scuppers={scup}", "chem");
+
+        ElementWorld.Grid.RestoreAll();
+        // The Healer's Silence: wet the tree first and only the relic burns
+        var tree = B("rc_heal_tree"); var relic = B("rc_heal_relic");
+        tree?.Receive(Stimulus.Wet, 1f);
+        relic?.Ignite(P);
+        await Run(8f);
+        Check(relic is { Broken: true } && tree is { Burning: false, Broken: false },
+            "elements region twists (Veil, The Healer's Silence): with the tree soaked first, fire takes only the relic",
+            $"relic={relic?.Broken} treeBurning={tree?.Burning} treeBroken={tree?.Broken}", "chem");
+
+        ElementWorld.Grid.RestoreAll();
+        // The Path That Moved: frost the stream to cross; fire burns the Wound's grey and stops at the green
+        ElementWorld.ApplyElementAt(O("rc_path_stream"), Polarity.Kinetic, 1.5f, 1.6f);
+        bool crossing = ElementWorld.Slippery(O("rc_path_stream"));
+        ElementWorld.ApplyStimulusAt(O("rc_path_wound"), Stimulus.Heat, 1.5f, 0.8f);
+        await Run(10f);
+        bool grey = ElementWorld.CellAt(O("rc_path_wound", new Vector3(3, 0, 3))) is { Burning: true } or { Now: Surface.Ash };
+        bool green = ElementWorld.CellAt(O("rc_path_wound", new Vector3(7, 0, 0))) is not { Burning: true } and not { Now: Surface.Ash };
+        Check(crossing && grey && green,
+            "elements region twists (Veil, The Path That Moved): frost bridges the stream, and fire burns the Wound's grey but finds nothing in the green round it",
+            $"crossing={crossing} grey={grey} green={green}", "chem");
+
+        // The Unmarked Road: Thrum's ring shatters the ice bridge, frost thickens it first
+        var bridge = B("rc_road_bridge");
+        float hp0 = bridge?.Hp ?? 0f;
+        bridge?.Receive(Stimulus.Force, 0.6f);
+        float hit = bridge?.Hp ?? 0f;
+        bridge?.Receive(Stimulus.Cold, 1f);
+        bool thick = bridge != null && bridge.Hp > hit;
+        bridge?.Receive(Stimulus.Sound, 1f);
+        Check(hit < hp0 && thick && bridge is { Broken: true },
+            "elements region twists (Rabbit Folk, The Unmarked Road): frost thickens the ice bridge and Thrum's ring shatters it",
+            $"hp0={hp0} hit={hit} thick={thick} broken={bridge?.Broken}", "chem");
     }
 }
