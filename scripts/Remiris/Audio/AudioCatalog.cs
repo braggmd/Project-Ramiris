@@ -68,6 +68,8 @@ public static class AudioCatalog
         ["stealth_on"] = new(Wave.Noise, 0, 0, 0.2f, -28f, 0.06f, 9f, Note: "v5.5.1 stealth hold on (soft hush)"),
         ["block"] = new(Wave.Square, 900, 700, 0.09f, -12f, Decay: 18f, NoiseMix: 0.5f, Positional: true, Note: "blade block clang"),
         ["parry"] = new(Wave.Sine, 1400, 1900, 0.2f, -10f, Decay: 9f, NoiseMix: 0.25f, Positional: true, Note: "parry ring"),
+        ["posture_break"] = new(Wave.Sine, 900, 300, 0.35f, -8f, Decay: 6f, NoiseMix: 0.35f, Positional: true, Note: "a posture bar breaks (synth stand-in until the WAV loader)"),
+        ["perilous_horn"] = new(Wave.Square, 220, 180, 0.5f, -11f, 0.02f, 4f, NoiseMix: 0.1f, Positional: true, Note: "a perilous or unblockable attack starts (synth stand-in until the WAV loader)"),
         ["guard_up"] = new(Wave.Square, 520, 640, 0.06f, -20f, Decay: 22f, NoiseMix: 0.3f, Note: "v5.7 context tap in combat (parry window opens)"),
         ["dodge"] = new(Wave.Noise, 0, 0, 0.18f, -18f, 0.02f, 10f, Note: "v5.7 slide dodge"),
         ["blade_take"] = new(Wave.Sine, 700, 1050, 0.25f, -16f, Decay: 7f),

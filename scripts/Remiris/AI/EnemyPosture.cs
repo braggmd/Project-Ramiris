@@ -88,7 +88,7 @@ public partial class EnemyAI
         if (Kind != ThrallKind.Hulk) CounterOpenT = Mathf.Max(CounterOpenT, t);
         if (Kind == ThrallKind.Warden) GuardBrokenT = Mathf.Max(GuardBrokenT, t);
         React("posture broken", t);
-        Remiris.Audio.AudioHooks.Play("parry", GlobalPosition);
+        Remiris.Audio.AudioHooks.Play("posture_break", GlobalPosition);   // audio thread: its own break sound
         if (!Remiris.Story.CombatBarks.Foe(this, "foe_broken")) Remiris.Story.CombatBarks.Companion("foe_broken");   // v9 combat voice
     }
 

@@ -385,7 +385,7 @@ public partial class BossMoves : Node
         var world = Body.GetTree().CurrentScene ?? Body.GetParent();
         var col = m.Unblockable ? Colors.White : new Color(1f, 0.75f, 0.35f);
         if (m.Sight.Length > 0) Remiris.Feedback.DamageNumber.SpawnText(world, Body.GlobalPosition + Vector3.Up * 3f, m.Name, col);
-        Remiris.Audio.AudioHooks.Play(m.Unblockable ? "sting_chase" : "enemy_tell");
+        Remiris.Audio.AudioHooks.Play(m.Unblockable || Data.PerilOf(m.Id) != Remiris.AI.Peril.None ? "perilous_horn" : "enemy_tell");
     }
 
     public void ForceStage(int s) => EnterStage(System.Math.Clamp(s, 0, Data.MaxStage));

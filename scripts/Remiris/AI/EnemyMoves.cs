@@ -111,7 +111,7 @@ public partial class EnemyAI
         if (CurMove.Peril != Peril.None)
         {
             PerilousStarted++;
-            Remiris.Audio.AudioHooks.Play("sting_chase", GlobalPosition);
+            Remiris.Audio.AudioHooks.Play("perilous_horn", GlobalPosition);   // audio thread: the perilous tell has its own horn
         }
         return CurMove.Windup > 0f ? CurMove.Windup : fallback;
     }
