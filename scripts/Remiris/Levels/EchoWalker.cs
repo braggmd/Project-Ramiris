@@ -33,12 +33,8 @@ public partial class EchoWalker : Node3D
 
     static readonly StandardMaterial3D Glow = new()
     {
-        AlbedoColor = new Color(0.9f, 0.95f, 1f, 0.45f),
-        Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+        AlbedoColor = new Color("#A9C6F2"),
         ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-        EmissionEnabled = true,
-        Emission = new Color("#DDEBFF"),
-        EmissionEnergyMultiplier = 1.2f,
     };
 
     public static List<EchoWalker> AttachAll(Blockout b)
@@ -72,7 +68,7 @@ public partial class EchoWalker : Node3D
             var body = new MeshInstance3D { Mesh = new CapsuleMesh { Radius = 0.28f, Height = 1.8f }, MaterialOverride = Glow };
             f.AddChild(body);
             body.Position = Vector3.Up * 0.9f;
-            f.AddChild(new OmniLight3D { Name = "EchoLight", LightColor = new Color("#C5D8FF"), LightEnergy = 1.2f, OmniRange = 7f, Position = Vector3.Up * 1.4f });
+            f.AddChild(new OmniLight3D { Name = "EchoLight", LightColor = new Color("#BFD8FF"), LightEnergy = 2.2f, OmniRange = 12f, Position = Vector3.Up * 1.6f });
             AddChild(f);
             Figures.Add(f);
         }
