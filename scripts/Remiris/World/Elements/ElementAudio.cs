@@ -102,11 +102,26 @@ public partial class ElementAudio : Node
         var key = (id, Mathf.FloorToInt(at.X / AreaSize), Mathf.FloorToInt(at.Y / AreaSize), Mathf.FloorToInt(at.Z / AreaSize));
         double now = Time.GetTicksMsec() / 1000.0 + _t;
         if (_last.TryGetValue(key, out var was) && now - was < AreaSeconds) { Suppressed++; return false; }
+        // at most MaxPerWindow element sounds start in any 0.1 s (a spreading grass fire lights dozens of cells at once)
+        if (now - _windowAt >= 0.1) { _windowAt = now; _inWindow = 0; }
+        if (_inWindow >= MaxPerWindow) { Suppressed++; return false; }
+        _inWindow++;
         _last[key] = now;
-        if (_last.Count > 512) foreach (var k in _last.Where(kv => now - kv.Value > 1.0).Select(kv => kv.Key).ToList()) _last.Remove(k);
+        if (_last.Count > 512 && now - _pruneAt > 1.0)
+        {
+            _pruneAt = now;
+            _prune.Clear();
+            foreach (var kv in _last) if (now - kv.Value > 1.0) _prune.Add(kv.Key);
+            foreach (var k in _prune) _last.Remove(k);
+        }
         AudioHooks.Play(id, at);
         return true;
     }
+    /// <summary>Element sounds that may start in one 0.1 s window (CPU pass 12/03). PROTOTYPE</summary>
+    public const int MaxPerWindow = 6;
+    double _windowAt = -1, _pruneAt;
+    int _inWindow;
+    readonly List<(string, int, int, int)> _prune = new();
 
     /// <summary>Tests: move the rate limit's clock on without waiting.</summary>
     public void Advance(float seconds) => _t += seconds;

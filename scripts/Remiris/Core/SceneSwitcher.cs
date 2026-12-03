@@ -40,6 +40,7 @@ public partial class SceneSwitcher : Node
             if (a == "--scene=yard") CallDeferred(MethodName.Load, YardPath);
             if (a == "--menu-boot") _menuBoot = true;
             if (a == "--elements") CallDeferred(MethodName.Load, Remiris.Debugging.ElementsSandbox.ScenePath);   // v9 world chemistry sandbox (OPTION)
+            if (a == "--chem-bench") Callable.From(() => { GD.Print("[chem-bench] " + Remiris.World.ElementPerf.Run(GetTree().Root)); GD.Print("[chem-bench] again " + Remiris.World.ElementPerf.Run(GetTree().Root, seed: 11)); GetTree().Quit(); }).CallDeferred();   // v9 world chemistry CPU bench (OPTION)
             if (a == "--vfx-bench") Callable.From(() => GetTree().ChangeSceneToNode(new Remiris.Vfx.VfxBench { Name = "VfxBench" })).CallDeferred();   // v9 VFX budget bench (OPTION)
             if (a.StartsWith("--level=")) CallDeferred(MethodName.Load, Remiris.Levels.BlockoutScene.ScenePath);   // v9.0 M5 block-outs (OPTION)
             if (a.StartsWith("--trial=") && int.TryParse(a.Substring(8), out int trial))

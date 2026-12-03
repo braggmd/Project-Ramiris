@@ -17,6 +17,8 @@ public sealed class ElementCell
     public float Heat;                // 0..1, ignites at 1
     public bool Burning;
     public float Wet, Charge, Steam, IceLeft, Regrow;
+    /// <summary>Grid time this cell went to sleep (only its regrow or thaw timer was left, or rain keeps it wet); -1 awake.</summary>
+    internal double SleptAt = -1;
     public Vector2 Push; public float PushT;   // a Force that fans this cell's fire one way
     public Vector3 Center => new((X + 0.5f) * ElementTuning.Cell, Top, (Z + 0.5f) * ElementTuning.Cell);
     public bool IsWet => Wet > 0f || Now == Surface.Water;
@@ -66,7 +68,7 @@ public sealed class ElementGrid
     static int LevelOf(float y) => Mathf.FloorToInt(y / LevelHeight);
     static int Cx(float x) => Mathf.FloorToInt(x / ElementTuning.Cell);
 
-    public void Clear() { TimeStopped = false; _held.Clear(); _cells.Clear(); _active.Clear(); _regions.Clear(); _acc = 0f; Dirty = true; BurningCount = 0; CatchScale = DryScale = IceScale = 1f; Wind = Vector2.Zero; ColdAt = null; }
+    public void Clear() { TimeStopped = false; _held.Clear(); _sleepQ.Clear(); _rainSleep.Clear(); _now = 0; _wasRaining = false; _cells.Clear(); _active.Clear(); _regions.Clear(); _acc = 0f; Dirty = true; BurningCount = 0; CatchScale = DryScale = IceScale = 1f; Wind = Vector2.Zero; ColdAt = null; }
 
     /// <summary>A painted area too big to store cell by cell (open-world fields and lakes): its cells are made the first
     /// time anything touches them. Later regions win over earlier ones where they overlap.</summary>
@@ -113,7 +115,7 @@ public sealed class ElementGrid
             for (int z = z0; z <= z1; z++)
             {
                 var c = new ElementCell { X = x, Z = z, Level = LevelOf(center.Y + 0.05f), Top = center.Y, Base = s, Now = s, Outdoors = outdoors, Fuel = Stimuli.Fuel(s) };
-                if (_cells.TryGetValue(Key(x, z, c.Level), out var old)) { if (old.Burning) BurningCount--; _active.Remove(old); }
+                if (_cells.TryGetValue(Key(x, z, c.Level), out var old)) { if (old.Burning) BurningCount--; _active.Remove(old); if (old.SleptAt >= 0) { old.SleptAt = -1; Sleeping--; } }
                 _cells[Key(x, z, c.Level)] = c;
                 n++;
             }
@@ -173,6 +175,20 @@ public sealed class ElementGrid
     }
 
     /// <summary>Neighbours on the same surface sheet: same level, or a level up or down within 0.8 m (slopes and steps).</summary>
+    static readonly int[] Dx8 = { -1, -1, -1, 0, 0, 1, 1, 1 }, Dz8 = { -1, 0, 1, -1, 1, -1, 0, 1 };
+
+    /// <summary>The neighbour one step over, on this level or the one just above or below (as Around).</summary>
+    ElementCell Near(ElementCell c, int dx, int dz)
+    {
+        for (int k = 0; k < 3; k++)
+        {
+            int dl = k == 0 ? 0 : k == 1 ? -1 : 1;
+            var n = Get(c.X + dx, c.Z + dz, c.Level + dl);
+            if (n != null && Mathf.Abs(n.Top - c.Top) <= 0.8f) return n;
+        }
+        return null;
+    }
+
     IEnumerable<(ElementCell c, bool diag, int dx, int dz)> Around(ElementCell c, bool diagonals = true)
     {
         for (int dx = -1; dx <= 1; dx++)
@@ -181,15 +197,59 @@ public sealed class ElementGrid
                 if (dx == 0 && dz == 0) continue;
                 bool diag = dx != 0 && dz != 0;
                 if (diag && !diagonals) continue;
-                for (int dl = -1; dl <= 1; dl++)
+                for (int k = 0; k < 3; k++)
                 {
+                    int dl = k == 0 ? 0 : k == 1 ? -1 : 1;   // the same level first: almost always the one
                     var n = Get(c.X + dx, c.Z + dz, c.Level + dl);
                     if (n != null && Mathf.Abs(n.Top - c.Top) <= 0.8f) { yield return (n, diag, dx, dz); break; }
                 }
             }
     }
 
-    void Wake(ElementCell c) => _active.Add(c);
+    void Wake(ElementCell c)
+    {
+        if (c.SleptAt >= 0) Rouse(c);
+        _active.Add(c);
+    }
+
+    // ------------------------------------------------------------------ sleep (CPU pass 12/03)
+    // A cell with nothing to do but count down its regrowth or thaw (a burnt field, a frozen lake), or that only stays
+    // wet because it is raining, leaves the active set; its timers are settled from the grid clock when it wakes (a
+    // neighbour, a power, the due time, or the rain stopping). Same results, a fraction of the ticks.
+    double _now;
+    bool _wasRaining;
+    readonly PriorityQueue<ElementCell, double> _sleepQ = new();
+    readonly List<ElementCell> _rainSleep = new();
+    public int Sleeping { get; private set; }
+
+    bool CanSleep(ElementCell c) => !c.Burning && c.Heat <= 0f && c.Charge <= 0f && c.Steam <= 0f && c.PushT <= 0f && c.FreshIce <= 0f
+        && (c.Wet <= 0f || RainOn(c)) && (c.Regrow > 0f || c.IceLeft > 0f || c.Wet > 0f);
+
+    void Sleep(ElementCell c)
+    {
+        _active.Remove(c);
+        c.SleptAt = _now;
+        Sleeping++;
+        float due = Mathf.Min(c.Regrow > 0f ? c.Regrow : float.MaxValue, c.IceLeft > 0f ? c.IceLeft : float.MaxValue);
+        if (due < float.MaxValue) _sleepQ.Enqueue(c, _now + due);
+        if (c.Wet > 0f) _rainSleep.Add(c);
+    }
+
+    /// <summary>Before anything changes a cell's timers: settle them if it was asleep, and make it active.</summary>
+    void Touch(ElementCell c) { if (c.SleptAt >= 0) { Rouse(c); _active.Add(c); } }
+
+    void Rouse(ElementCell c)
+    {
+        float gone = (float)(_now - c.SleptAt);
+        c.SleptAt = -1;
+        Sleeping--;
+        if (c.Regrow > 0f) c.Regrow = Mathf.Max(0.0001f, c.Regrow - gone);
+        if (c.IceLeft > 0f) c.IceLeft = Mathf.Max(0.0001f, c.IceLeft - gone);
+    }
+
+    /// <summary>Seconds of regrowth (or thaw) a cell has left, asleep or awake.</summary>
+    public float RegrowLeft(ElementCell c) => c.SleptAt >= 0 ? Mathf.Max(0f, c.Regrow - (float)(_now - c.SleptAt)) : c.Regrow;
+    public float IceLeftOf(ElementCell c) => c.SleptAt >= 0 ? Mathf.Max(0f, c.IceLeft - (float)(_now - c.SleptAt)) : c.IceLeft;
 
     // ------------------------------------------------------------------ saved state (ElementLedger)
     /// <summary>Every cell that exists (painted, or made from a region when something touched it).</summary>
@@ -201,6 +261,7 @@ public sealed class ElementGrid
     /// (0 = until restored), ice that thaws in <paramref name="seconds"/>, sludge washed clean, or the painted surface.</summary>
     public void Load(ElementCell c, Surface now, float seconds, bool cleaned = false)
     {
+        Touch(c);
         if (c.Burning) { c.Burning = false; BurningCount--; }
         c.Heat = 0f; c.Wet = c.Charge = c.Steam = c.PushT = 0f;
         if (cleaned) { c.Base = c.Now = Surface.Water; c.Cleaned = true; c.Clean = 0f; c.Regrow = 0f; c.Fuel = 0f; }
@@ -252,6 +313,7 @@ public sealed class ElementGrid
 
     void Freeze(ElementCell c, float seconds)
     {
+        Touch(c);
         if (c.Burning) Extinguish(c, false);
         if (c.Now == Surface.Water) c.FreshIce = 1f;
         if (c.Outdoors) seconds *= IceScale * (Cold(c) ? 1.6f : 1f);
@@ -285,6 +347,7 @@ public sealed class ElementGrid
         {
             var x = q.Dequeue();
             if (x.Cleaned) continue;
+            Touch(x);
             if (x.Burning) Extinguish(x, false);
             x.Base = x.Now = Surface.Water; x.Cleaned = true; x.Clean = 0f; x.Regrow = 0f; x.Fuel = 0f; x.Heat = 0f;
             Wake(x); Dirty = true;
@@ -311,6 +374,7 @@ public sealed class ElementGrid
         var cells = In(at, radius);
         int changed = 0;
         if (TimeStopped) foreach (var c in cells) _held.Remove(c);   // a power's touch starts that cell's time
+        foreach (var c in cells) Touch(c);
         switch (s)
         {
             case Stimulus.Heat:
@@ -479,6 +543,14 @@ public sealed class ElementGrid
 
     void Tick(float h)
     {
+        _now += h;
+        while (_sleepQ.TryPeek(out var due, out double at) && at <= _now)
+        {
+            _sleepQ.Dequeue();
+            if (due.SleptAt >= 0) Wake(due);
+        }
+        if (_wasRaining && !Raining) { foreach (var c in _rainSleep) if (c.SleptAt >= 0) Wake(c); _rainSleep.Clear(); }
+        _wasRaining = Raining;
         _scratch.Clear();
         _scratch.AddRange(_active);
         foreach (var c in _scratch)
@@ -503,6 +575,7 @@ public sealed class ElementGrid
                 if (c.Regrow <= 0f) { c.Regrow = 0f; c.Now = c.Base; c.Fuel = Stimuli.Fuel(c.Base); Dirty = true; Emit(ElementEventKind.Regrow, c); }
             }
             if (c.Idle) _active.Remove(c);
+            else if (CanSleep(c)) Sleep(c);
         }
     }
 
@@ -510,9 +583,14 @@ public sealed class ElementGrid
     {
         bool rain = RainOn(c);
         c.Fuel -= h * (rain ? 1f / Mathf.Max(0.05f, ElementTuning.RainDouse) : 1f);
-        foreach (var (n, diag, dx, dz) in Around(c))
+        for (int i = 0; i < 8; i++)   // the eight neighbours, without an iterator (CPU pass: this is the hottest loop)
         {
+            int dx = Dx8[i], dz = Dz8[i];
+            bool diag = dx != 0 && dz != 0;
+            var n = Near(c, dx, dz);
+            if (n == null) continue;
             if (TimeStopped && _held.Contains(n)) continue;
+            Touch(n);
             if (n.Now == Surface.Ice) { n.IceLeft -= h * 3f; Wake(n); continue; }   // fire melts ice beside it
             if (!Stimuli.Flammable(n.Now) || n.Burning) continue;
             float share = diag ? ElementTuning.DiagonalShare : 1f;
@@ -554,6 +632,8 @@ public sealed class ElementGrid
         {
             c.Now = c.Base; c.Fuel = Stimuli.Fuel(c.Base); c.Heat = 0; c.Burning = false; c.Wet = c.Charge = c.Steam = c.IceLeft = c.Regrow = c.PushT = 0f;
         }
+        foreach (var c in _cells.Values) c.SleptAt = -1;
+        _sleepQ.Clear(); _rainSleep.Clear(); Sleeping = 0;
         _active.Clear(); BurningCount = 0; Dirty = true;
     }
 }

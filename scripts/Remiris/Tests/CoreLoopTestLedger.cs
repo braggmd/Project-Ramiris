@@ -133,3 +133,45 @@ public partial class CoreLoopTest
         }
     }
 }
+
+/// <summary>v9 world chemistry CPU pass (OPTION, 12/03): the bench's budget, and sleeping cells keep their timing.</summary>
+public partial class CoreLoopTest
+{
+    async Task ElementPerfTests()
+    {
+        // sleeping cells: a burnt patch regrows on time, a frozen pond thaws on time, a fire beside the ice still melts it
+        ElementWorld.Reset();
+        var at = new Vector3(-7500f, 0f, 7500f);
+        ElementWorld.Paint(at + new Vector3(0, 0.02f, 0), new Vector2(3, 3), Surface.Grass, outdoors: false);
+        ElementWorld.ApplyStimulusAt(at + Vector3.Up * 0.05f, Stimulus.Heat, 1.5f, 2f);
+        float t = 0f;
+        while (ElementWorld.Grid.BurningCount > 0 && t < 60f) { ElementWorld.Step(0.1f); t += 0.1f; }
+        var cell = ElementWorld.CellAt(at + Vector3.Up * 0.05f);
+        float left = ElementWorld.Grid.RegrowLeft(cell);
+        for (int i = 0; i < 100; i++) ElementWorld.Step(0.1f);
+        bool asleep = ElementWorld.Grid.Sleeping > 0 && !ElementWorld.Grid.Active.Contains(cell);
+        float waited = 10f;
+        while (cell.Now == Surface.Ash && waited < left + 5f) { ElementWorld.Step(0.1f); waited += 0.1f; }
+        bool onTime = cell.Now == Surface.Grass && Mathf.Abs(waited - left) <= 0.35f;
+        var pond = at + new Vector3(10f, 0.02f, 0);
+        ElementWorld.Paint(pond, new Vector2(3, 3), Surface.Water, outdoors: false);
+        ElementWorld.ApplyStimulusAt(pond + Vector3.Up * 0.03f, Stimulus.Cold, 1f, 2f);
+        var ice = ElementWorld.CellAt(pond + Vector3.Up * 0.03f);
+        for (int i = 0; i < 30; i++) ElementWorld.Step(0.1f);
+        float iceLeft = ElementWorld.Grid.IceLeftOf(ice);
+        float w2 = 3f;
+        while (ice.Now == Surface.Ice && w2 < iceLeft + 10f) { ElementWorld.Step(0.1f); w2 += 0.1f; }
+        bool thawOnTime = ice.Now == Surface.Water && Mathf.Abs((w2 - 3f) - iceLeft) <= 0.35f;
+        ElementWorld.Reset();
+        Check(asleep && onTime && thawOnTime,
+            "chemistry CPU a burnt patch and a frozen pond sleep out of the tick while only their timers run, and still regrow and thaw on time",
+            $"asleep={asleep} regrow={waited:0.0}/{left:0.0} thaw={w2 - 3f:0.0}/{iceLeft:0.0}", "chem");
+
+        // the budget: big grass fire, then a storm, two players casting, 40 bodies (shorter run than the bench)
+        var r = ElementPerf.Run(this, fireSeconds: 15f, stormSeconds: 15f);
+        await Frames(1);
+        Check(r.MeanMs <= ElementPerf.BudgetMeanMs && r.P99Ms <= ElementPerf.BudgetPeakMs && r.PeakBurning <= ElementTuning.MaxBurning && r.Strikes > 20,
+            $"chemistry CPU a wind-driven grass fire 300 m across then a storm, two players casting and 40 bodies stays inside the budget: mean <= {ElementPerf.BudgetMeanMs} ms and the worst 1% <= {ElementPerf.BudgetPeakMs} ms per frame, fire capped at {ElementTuning.MaxBurning} cells",
+            r.ToString(), "chem");
+    }
+}

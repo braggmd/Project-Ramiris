@@ -168,12 +168,13 @@ public static class ElementLedger
 
     static long Due(ElementCell c, string code)
     {
+        float regrow = ElementWorld.Grid.RegrowLeft(c);
         float left = code switch
         {
             "A" when c.Burning => c.Base == Surface.Planks ? -1f : c.Base == Surface.Sludge ? ElementTuning.SludgeReturnSeconds : ElementTuning.RegrowSeconds,
-            "A" => c.Base == Surface.Planks && c.Regrow <= 0f ? -1f : c.Regrow,
-            "M" => c.Regrow,
-            "I" => c.IceLeft,
+            "A" => c.Base == Surface.Planks && regrow <= 0f ? -1f : regrow,
+            "M" => regrow,
+            "I" => ElementWorld.Grid.IceLeftOf(c),
             _ => -1f,
         };
         if (left < 0f) return -1;

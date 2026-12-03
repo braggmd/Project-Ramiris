@@ -85,10 +85,16 @@ public partial class ElementProgress : Node
     public List<Vector3> Players()
     {
         if (PlayersOverride != null) return PlayersOverride;
+        // once per physics frame: element events come in bursts (a fire lighting dozens of cells in one tick)
+        ulong frame = Engine.GetPhysicsFrames();
+        if (frame == _seatsFrame && _seats != null) return _seats;
+        _seatsFrame = frame;
         var tree = GetTree();
-        if (tree == null) return new();
-        return Remiris.Coop.CoopWorld.Seats(tree).Where(p => GodotObject.IsInstanceValid(p) && p.IsInsideTree()).Select(p => p.GlobalPosition).ToList();
+        _seats = tree == null ? new() : Remiris.Coop.CoopWorld.Seats(tree).Where(p => GodotObject.IsInstanceValid(p) && p.IsInsideTree()).Select(p => p.GlobalPosition).ToList();
+        return _seats;
     }
+    List<Vector3> _seats;
+    ulong _seatsFrame = ulong.MaxValue;
     bool Near(Vector3 at) => Players().Any(p => p.DistanceTo(at) <= Near_);
     static bool ByPlayer(Node n) => GrammarNotebook.ByPlayer(n);
 

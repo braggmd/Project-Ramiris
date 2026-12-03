@@ -63,7 +63,18 @@ public static class ElementWorld
         Events++;
         Recent.Add(e);
         if (Recent.Count > 64) Recent.RemoveAt(0);
-        Reacted?.Invoke(e);
+        long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
+        if (ProfileListeners != null && Reacted != null)
+            foreach (var d in Reacted.GetInvocationList())
+            {
+                long a = System.Diagnostics.Stopwatch.GetTimestamp();
+                ((Action<ElementEvent>)d).Invoke(e);
+                string k = d.Method.DeclaringType?.Name + "." + d.Method.Name;
+                ProfileListeners[k] = ProfileListeners.GetValueOrDefault(k) + (System.Diagnostics.Stopwatch.GetTimestamp() - a) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+            }
+        else Reacted?.Invoke(e);
+        ListenMs += (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+        ListenEvents++;
     }
 
     /// <summary>Stopped time: structures standing when time stopped hold (no burn, no fall) until a power touches them.</summary>
@@ -209,12 +220,26 @@ public static class ElementWorld
         Grid.Raining = _manualRain || Remiris.Field.WeatherHooks.Raining;
         ElementLedger.Advance(dt);
         Climate();
+        long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
         Grid.Step(dt);
+        long t1 = System.Diagnostics.Stopwatch.GetTimestamp();
         foreach (var b in Breakable.All.ToArray())
             if (GodotObject.IsInstanceValid(b) && b.IsInsideTree() && !(Grid.TimeStopped && HeldPieces.Contains(b))) b.Tick(dt, Grid);
+        long t2 = System.Diagnostics.Stopwatch.GetTimestamp();
         _hostT += dt;
         if (_hostT >= ElementTuning.HostTick) { _hostT = 0f; Bodies(); }
+        long t3 = System.Diagnostics.Stopwatch.GetTimestamp();
+        double ms = 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+        LastGridMs = (t1 - t0) * ms; LastPiecesMs = (t2 - t1) * ms; LastBodiesMs = (t3 - t2) * ms;
     }
+
+    /// <summary>Where the last Step's time went (the CPU bench and the debug overlay read these).</summary>
+    public static double LastGridMs, LastPiecesMs, LastBodiesMs;
+    /// <summary>Time spent in the listeners of element events (audio, effects, notebook, arenas) since last cleared.</summary>
+    public static double ListenMs;
+    /// <summary>Bench only: time per listener (type.method), when not null.</summary>
+    public static Dictionary<string, double> ProfileListeners;
+    public static int ListenEvents;
 
     /// <summary>Weather and time of day on the ground, while the campaign's weather runs (Weather.Active); neutral
     /// otherwise, so labyrinths, the sandbox and tests are unaffected. PROTOTYPE numbers:
