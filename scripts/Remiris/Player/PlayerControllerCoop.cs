@@ -31,6 +31,13 @@ public partial class PlayerController
         GetParent().AddChild(CoopSession.Make(this));
     }
 
+    /// <summary>Co-op revive: this seat's Use is held (or a test holds it).</summary>
+    public bool CoopUseHeld => ScriptedUse || (InputMap.HasAction(A(Remiris.Core.InputActions.Use)) && Input.IsActionPressed(A(Remiris.Core.InputActions.Use)));
+    public bool ScriptedUse;
+
+    /// <summary>Co-op: a downed player 1 nobody revived goes through the solo game's respawn.</summary>
+    public void BeginRespawn() { Post("You went down - respawning"); _respawnTimer = 2f; }
+
     /// <summary>The InputMap action this seat reads.</summary>
     string A(string action) => CoopInput.Act(Seat, action);
 

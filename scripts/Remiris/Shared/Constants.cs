@@ -1149,7 +1149,10 @@ public static class Constants
     public const float CoopBoostVelocity = 9.5f;      // PROTOTYPE [GUESS]. Upward speed of a boost (about a 2.4 m ledge).
     public const float CoopLeaveHold = 1.0f;          // PROTOTYPE [GUESS]. Hold Start this long on pad 2 to leave.
     public const float CoopFollowJump = 20f;          // PROTOTYPE [GUESS]. Player 1 moving this far in one frame (a chapter teleport, a retry) brings player 2 along.
-    public const float CoopP2Respawn = 3f;            // PROTOTYPE [GUESS]. Seconds before a downed player 2 gets up again beside player 1. The fight goes on.
+    public const float CoopP2Respawn = 12f;           // PROTOTYPE [GUESS]. Bleed-out: seconds a downed player lies there for their partner to revive. Player 2 then gets up beside player 1 anyway (the fight goes on); player 1 respawns as in the solo game.
+    public const float CoopReviveHold = 2f;           // PROTOTYPE [GUESS]. Hold Use this long beside a downed partner to revive them.
+    public const float CoopReviveReach = 2.5f;        // PROTOTYPE [GUESS]. How close the reviver must stand.
+    public const float CoopReviveHealth = 0.4f;       // PROTOTYPE [GUESS]. A revived player gets up with this share of their health.
     public const float CoopRetargetEvery = 1.5f;      // PROTOTYPE [GUESS]. With two players in, a chasing foe re-checks who is nearest this often.
     public const float CoopRetargetMargin = 4f;       // PROTOTYPE [GUESS]. ...and switches only when the other player is this much closer.
 }

@@ -27,7 +27,8 @@ public partial class CoreLoopTest
         var p2 = session.P2;
         var c = Campaign.Begin(GetTree().CurrentScene, P, "2.1");
         // skip the talk, the labyrinth and the cards until the yard fight starts
-        for (int i = 0; i < 1500 && IsInstanceValid(c) && !c.Fighting; i++)
+        // (the game line now runs the Hoarfrost labyrinth first: its fights are skipped too)
+        for (int i = 0; i < 3000 && IsInstanceValid(c) && !(c.Fighting && c.Objective.StartsWith("Pens on the Crane Line")); i++)
         {
             if (c.Ui != null && c.Ui.CardOpen) c.Ui.Choice = 0; else c.DebugComplete();
             await Frames(2);
@@ -48,7 +49,10 @@ public partial class CoreLoopTest
         p2.Health.Damage(1e6f, null);
         await Frames(5);
         bool down = p2.Health.IsDead && session.P2Downs == 1 && c.Fighting;
-        await Frames((int)(Constants.CoopP2Respawn * 60f) + 20);
+        // player 1 goes over and revives them (the bleed-out fallback has its own check under coop revive)
+        P.TeleportTo(p2.GlobalPosition + Vector3.Right * 1.5f, 0f); P.ScriptedUse = true;
+        await Frames((int)(Constants.CoopReviveHold * 60f) + 20);
+        P.ScriptedUse = false;
         bool up = !p2.Health.IsDead && p2.GlobalPosition.DistanceTo(P.GlobalPosition) < 4f && c.Fighting;
 
         // both land the blows: player 2 finishes two foes, player 1 the third

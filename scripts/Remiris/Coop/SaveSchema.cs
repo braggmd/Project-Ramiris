@@ -186,7 +186,38 @@ public sealed class GuestProfile
         if (!FileAccess.FileExists(path)) return null;
         using var file = FileAccess.Open(path, FileAccess.ModeFlags.Read);
         if (file == null) return null;
-        var parsed = Json.ParseString(file.GetAsText());
-        return parsed.VariantType == Variant.Type.Dictionary ? FromCharacter(CharacterSave.FromDict(parsed.AsGodotDictionary())) : null;
+        return Parse(file.GetAsText(), out _);
+    }
+
+    /// <summary>KI-18: a guest save goes through the same lift as the world save. Old files (no schema) come up to
+    /// <see cref="SaveSchema.Current"/>; a newer schema than this build knows, a broken or truncated file, or wrong value
+    /// types give null (the guest starts fresh and the file is left alone) with the reason; out-of-range values are
+    /// clamped (XP never below 0, the XP rate 0..1, no empty or duplicate entries, no deeds without the guest prefix).</summary>
+    public static GuestProfile Parse(string text, out string why)
+    {
+        why = "";
+        if (string.IsNullOrWhiteSpace(text)) { why = "empty"; return null; }
+        var json = new Json();
+        if (json.Parse(text) != Error.Ok || json.Data.VariantType != Variant.Type.Dictionary) { why = "not a guest save (broken or truncated)"; return null; }
+        var d = json.Data.AsGodotDictionary();
+        CharacterSave c;
+        try
+        {
+            foreach (var key in new[] { "skills", "loot", "traveller_record" })
+                if (d.ContainsKey(key) && d[key].VariantType != Variant.Type.Array) { why = key + " is not a list"; return null; }
+            foreach (var key in new[] { "schema", "xp", "xp_multiplier" })
+                if (d.ContainsKey(key) && d[key].VariantType is not (Variant.Type.Int or Variant.Type.Float)) { why = key + " is not a number"; return null; }
+            c = CharacterSave.FromDict(d);
+        }
+        catch (System.Exception e) { why = "unreadable: " + e.Message; return null; }
+        if (c.Schema > SaveSchema.Current) { why = $"made by a newer build (schema {c.Schema})"; return null; }
+        c.Schema = SaveSchema.Current;
+        c.Xp = System.Math.Max(0, c.Xp);
+        c.XpMultiplier = Mathf.Clamp(float.IsFinite(c.XpRate) ? c.XpRate : 1f, 0f, 1f);
+        c.Skills = c.Skills.Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().ToList();
+        c.Loot = c.Loot.Where(x => !string.IsNullOrWhiteSpace(x)).ToList();
+        c.TravellerRecord = c.TravellerRecord.Where(SaveSchema.IsGuestFlag).Distinct().ToList();
+        if (string.IsNullOrWhiteSpace(c.ProfileId)) c.ProfileId = "local-guest";
+        return FromCharacter(c);
     }
 }

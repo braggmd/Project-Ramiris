@@ -69,6 +69,7 @@ public partial class CoreLoopTest
         if (TagOn("coop")) { await CoopSplitTests(); await CoopSeatTests(); await CoopGuestTests(); await BatchBenchTests(); }
         if (TagOn("coop")) { await CoopSplitTests(); await CoopSeatTests(); await CoopGuestTests(); await CoopCompanionTests(); await BatchBenchTests(); }
         if (TagOn("coop")) { await CoopSplitTests(); await CoopSeatTests(); await CoopGuestTests(); await CoopCompanionTests(); await CoopAct2Tests(); await CoopRemotePlayTests(); await BatchBenchTests(); }
+        if (TagOn("coop")) { await CoopSplitTests(); await CoopSeatTests(); await CoopGuestTests(); await CoopCompanionTests(); await CoopAct2Tests(); await CoopRemotePlayTests(); await CoopReviveTests(); await BatchBenchTests(); }
         if (TagOn("stamp")) await StampTests();
         await ActorContractTests();
         await Tier1Tests();

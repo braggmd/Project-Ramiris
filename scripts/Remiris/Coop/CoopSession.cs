@@ -35,6 +35,18 @@ public partial class CoopSession : Node
     float _p2Down = -1f;
     public int Follows { get; private set; }
     public int P2Downs { get; private set; }
+    // ---- revive and tether (v9 co-op, OPTION)
+    readonly float[] _down = { -1f, -1f }, _hold = new float[2];
+    public bool Downed(int seat) => _down[seat] >= 0f;
+    public float ReviveProgress(int seat) => _hold[seat] / Constants.CoopReviveHold;
+    public int Revives { get; private set; }
+    public int P1Downs { get; private set; }
+    public int TetherPulls { get; private set; }
+    public int TetherWarns { get; private set; }
+    public CoopTether.State Tether { get; private set; }
+    /// <summary>The tether is off in the city (its 48 m cells are not tethered). The world level sets this.</summary>
+    public static System.Func<Vector3, bool> InCity;
+    PlayerController Seat(int s) => s == 0 ? P1 : P2;
     /// <summary>A spot beside player 1 for player 2 (joining, following a teleport, getting up).</summary>
     public Vector3 Beside()
     {
@@ -114,8 +126,8 @@ public partial class CoopSession : Node
             // player 1 jumped far (chapter start, retry, fast travel): bring player 2 along
             if (_p1Was != Vector3.Zero && P1.GlobalPosition.DistanceTo(_p1Was) > Constants.CoopFollowJump && _p2Down < 0f)
             { P2.TeleportTo(Beside(), P1.Rotation.Y); P2.Velocity = Vector3.Zero; Follows++; }
-            // a downed player 2 gets up beside player 1 after a few seconds; it never fails the fight (Souls-style helper)
-            if (_p2Down >= 0f) { _p2Down -= d; if (_p2Down < 0f) { P2.RespawnAt(Beside(), P1.Rotation.Y); P1.Post("Player 2 is back up"); } }
+            ReviveTick(d);
+            TetherTick();
         }
         _p1Was = IsInstanceValid(P1) ? P1.GlobalPosition : Vector3.Zero;
         if (!JoinPending && !LeavePending) return;
@@ -139,7 +151,14 @@ public partial class CoopSession : Node
         P1.GetParent().AddChild(p2);
         p2.GlobalPosition = Beside();
         P2 = p2;
-        p2.DeathOverride = () => { _p2Down = Constants.CoopP2Respawn; P2Downs++; P1.Post("Player 2 is down"); return true; };
+        p2.DeathOverride = () => { _down[1] = Constants.CoopP2Respawn; _hold[1] = 0f; _p2Down = 0f; P2Downs++; P1.Post("Player 2 is down. Hold Use beside them to revive"); return true; };
+        P1.DeathOverride = () =>
+        {
+            if (!Joined || Downed(1)) return false;   // both down: the solo game's respawn
+            _down[0] = Constants.CoopP2Respawn; _hold[0] = 0f; P1Downs++; P2.Post("Player 1 is down. Hold Use beside them to revive"); return true;
+        };
+        StoryFlags.FlagSet += OnFlag;
+        Remiris.Systems.Achievements.CoopJoin();
         Rig = new DynamicSplitCamera { Name = "CoopCamera" };
         AddChild(Rig);
         Rig.Bind(P1, P2, P1.Rotation.Y);
@@ -160,6 +179,10 @@ public partial class CoopSession : Node
     void Leave()
     {
         LeavePending = false;
+        StoryFlags.FlagSet -= OnFlag;
+        P1.DeathOverride = null;
+        if (Downed(0)) { _down[0] = -1f; P1.RespawnAt(P1.GlobalPosition, P1.Rotation.Y); }
+        _down[1] = -1f;
         if (GuestSaves.Live == this) GuestSaves.Live = null;
         Guest?.End();
         Guest?.Profile.Write(GuestSavePath);
@@ -177,6 +200,8 @@ public partial class CoopSession : Node
 
     public override void _ExitTree()
     {
+        StoryFlags.FlagSet -= OnFlag;
+        if (IsInstanceValid(P1)) P1.DeathOverride = null;
         Input.JoyConnectionChanged -= OnJoy;
         if (GuestSaves.Live == this) GuestSaves.Live = null;
         if (Joined) { Guest?.End(); Guest?.Profile.Write(GuestSavePath); P2.QueueFree(); P2 = null; }
@@ -184,6 +209,68 @@ public partial class CoopSession : Node
         CoopFoes.Disable();
         if (IsInstanceValid(P1)) P1.CoopYaw = null;
         CoopInput.End();
+    }
+
+    /// <summary>A downed seat lies there for the bleed-out; the partner standing within reach and holding Use for
+    /// CoopReviveHold gets them up with part of their health (Achievements.CoopRevive). Unrevived, player 2 gets up beside
+    /// player 1 anyway and player 1 respawns as in the solo game.</summary>
+    void ReviveTick(float d)
+    {
+        for (int s = 0; s < 2; s++)
+        {
+            if (!Downed(s)) continue;
+            var me = Seat(s); var mate = Seat(1 - s);
+            bool helping = mate != null && !Downed(1 - s) && !mate.Health.IsDead && mate.GlobalPosition.DistanceTo(me.GlobalPosition) <= Constants.CoopReviveReach && mate.CoopUseHeld;
+            _hold[s] = helping ? _hold[s] + d : 0f;
+            if (_hold[s] >= Constants.CoopReviveHold) { Revive(s); continue; }
+            _down[s] -= d;
+            if (_down[s] >= 0f) continue;
+            _down[s] = -1f; _hold[s] = 0f;
+            if (s == 1) { _p2Down = -1f; P2.RespawnAt(Beside(), P1.Rotation.Y); P1.Post("Player 2 is back up"); }
+            else P1.BeginRespawn();
+        }
+    }
+
+    void Revive(int s)
+    {
+        var me = Seat(s);
+        _down[s] = -1f; _hold[s] = 0f;
+        if (s == 1) _p2Down = -1f;
+        me.RespawnAt(me.GlobalPosition, me.Rotation.Y);
+        me.Health.SetCurrent(me.Health.MaxHealth * Constants.CoopReviveHealth);
+        Revives++;
+        Remiris.Systems.Achievements.CoopRevive();
+        Seat(1 - s).Post($"You got player {s + 1} back up");
+        me.Post($"Player {2 - s} got you back up");
+    }
+
+    /// <summary>The soft tether on the open map (CoopTether): a warning past 400 m, a pull beside player 1 past 600 m.
+    /// Off in the city and while either player is down.</summary>
+    void TetherTick()
+    {
+        if (Downed(0) || Downed(1)) return;
+        var was = Tether;
+        Tether = CoopTether.At(P1.GlobalPosition, P2.GlobalPosition, InCity?.Invoke(P1.GlobalPosition) ?? false);
+        if (Tether == CoopTether.State.Warn && was == CoopTether.State.Free) { TetherWarns++; P2.Post(CoopTether.WarnLine); }
+        if (Tether == CoopTether.State.Pull)
+        {
+            P2.TeleportTo(CoopTether.PullTo(P2.GlobalPosition, P1.GlobalPosition), P1.Rotation.Y);
+            P2.Velocity = Vector3.Zero;
+            TetherPulls++;
+            Tether = CoopTether.State.Free;
+            Remiris.Systems.Achievements.CoopTether();
+            P2.Post("Pulled back to your partner");
+        }
+    }
+
+    /// <summary>A Keeper beaten or a labyrinth cleared while both seats are in counts for the co-op achievements.</summary>
+    void OnFlag(string f)
+    {
+        var parts = f.Split('.');
+        if (parts.Length != 3 || parts[0] != "labyrinth") return;
+        int seats = Joined ? 2 : 1;
+        if (parts[2] == "keeper") Remiris.Systems.Achievements.Cleared("keeper", parts[1], seats);
+        else if (parts[2] == "cleared") Remiris.Systems.Achievements.Cleared("labyrinth", parts[1], seats);
     }
 
     /// <summary>Turn tick from each seat's look input to its view.</summary>
