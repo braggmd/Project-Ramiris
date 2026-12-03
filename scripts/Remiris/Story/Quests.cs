@@ -60,7 +60,7 @@ public static class Quests
         ["Q14"] = new("2.1", "2.1"),
         ["Q18"] = new("2.2", "2.2"),
         ["Q19"] = new("3", "3"),
-        ["Q28"] = new("3", null, DoneWhen: () => Campaign.PriestsDown() + StoryDraft.Priests.Count(p => StoryFlags.Has(Campaign.FlagPriestSpared + p.Id)) >= 6),
+        ["Q28"] = new("3", null, DoneWhen: () => Campaign.PriestsDown() + StoryDraft.Priests.Count(p => StoryFlags.Has(Campaign.FlagPriestSpared + p.Id)) >= Campaign.PriestCount),
         ["Q29"] = new("3", null, DoneWhen: () => Campaign.GrammarPct() >= 100),
         ["Q35"] = new("3", "3"),
         ["Q36"] = new("4", "4"),

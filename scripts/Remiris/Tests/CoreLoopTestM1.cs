@@ -64,6 +64,20 @@ public partial class CoreLoopTest
             "m1 the Cult has seven leaders (Cassius and six priests, each with a power and lines), Wade is silent and not a priest, old saves keep priest progress, and no cultist line is a plea",
             $"migrated={moved} seven={seven} idealists={idealists} barks={StoryDraft.CultistBarks.Length}", "m1");
 
+        StoryFlags.ClearPrefix(Campaign.FlagPriestDead);
+        StoryFlags.ClearPrefix(Campaign.FlagPriestSpared);
+        var under = StoryDraft.Priests.Where(p => p.Id != "cassius").ToArray();
+        for (int n = 0; n < under.Length - 1; n++) StoryFlags.Set(Campaign.FlagPriestDead + under[n].Id);
+        bool shortOf = Quests.StateOf("Q28", "3") == Quests.State.Active && Campaign.PriestsDown() == under.Length - 1;
+        StoryFlags.Set(Campaign.FlagPriestDead + under[^1].Id);
+        bool byDeath = Quests.StateOf("Q28", "3") == Quests.State.Done && Campaign.PriestsDown() == Campaign.PriestCount;
+        StoryFlags.ClearPrefix(Campaign.FlagPriestDead);
+        foreach (var p in under) StoryFlags.Set(Campaign.FlagPriestSpared + p.Id);
+        bool bySpare = Quests.StateOf("Q28", "3") == Quests.State.Done && Campaign.PriestsDown() == 0;
+        Check(shortOf && byDeath && bySpare && Campaign.PriestCount == 5 && under.Length == 5,
+            "m1 Q28 completes once the five priests under Cassius are down or spared",
+            $"need={Campaign.PriestCount} short={shortOf} dead={byDeath} spared={bySpare}", "m1");
+
         // ---- the hint ladder climbs: world tell, then a voice, then a journal sketch
         StoryFlags.Clear();
         var h = new StuckHints();
