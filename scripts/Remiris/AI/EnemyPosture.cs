@@ -72,7 +72,11 @@ public partial class EnemyAI
         if (PostureBroken) return;
         float mult = Kind == ThrallKind.Warden && Stance == WardenStance.Defense ? 0.7f : 1f;   // a braced Warden soaks some
         Posture = Mathf.Min(PostureMax, Posture + amount * mult);
-        if (Posture >= PostureMax) { BreakPosture(); return; }
+        if (Posture >= PostureMax)
+        {
+            if (source is Remiris.Player.PlayerController) Remiris.Systems.Achievements.Note("guard_break");   // v9 round 5
+            BreakPosture(); return;
+        }
         if (State == AiState.Windup && (amount >= Poise || finisher && !HeavyBody))
         {
             Flinches++;

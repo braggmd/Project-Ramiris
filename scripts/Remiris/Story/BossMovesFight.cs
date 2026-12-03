@@ -697,6 +697,7 @@ public partial class BossMoves
             OnWithdraw?.Invoke();
         }
         PuppetTick();
+        WardenAchTick();
         if (!_edgeHooked && (Data.EdgePower != null || Data.WeaveCrush) && _p?.Combat != null)
         {
             _edgeHooked = true;
@@ -713,6 +714,26 @@ public partial class BossMoves
         if (!mine) return;
         if (Data.WeaveCrush && Body.PostureBroken) WeaveCrushHit(dmg);
         else if (_p.Combat.CurrentWeave == Data.EdgePower) EdgeHit();
+    }
+
+    // ------------------------------------------------------------------ achievement.warden_clean (v9 combat round 5)
+    public int FireHitsTaken { get; private set; }
+    bool _wardenHooked;
+    void WardenAchTick()
+    {
+        if (_wardenHooked || Data.Id != "keeper_cinder_warden" || _p?.Health == null) return;
+        _wardenHooked = true;
+        var ph = _p.Health; var body = Body;
+        System.Action<float, Node> hurt = (amt, src) =>
+        {
+            if (amt > 0f && (ph.LastKind == Remiris.Characters.DamageKind.Fire || src == body)) FireHitsTaken++;
+        };
+        ph.OnDamaged += hurt;
+        body.Health.OnDeath += _ =>
+        {
+            if (IsInstanceValid(ph)) ph.OnDamaged -= hurt;
+            if (FireHitsTaken <= 1) Remiris.Systems.Achievements.Note("warden_clean");
+        };
     }
 
     // ------------------------------------------------------------------ the Celestial (v9 combat round 5)

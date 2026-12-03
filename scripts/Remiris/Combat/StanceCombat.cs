@@ -277,7 +277,15 @@ public partial class StanceCombat : Node
             if (broken > 1f) BrokenHits++;
             LastHitPosture = SwingPosture() * (back ? WeaponMovesets.BackstabMult : 1f);
             Remiris.AI.EnemyAI.TakePosture(n, LastHitPosture, _owner, LastHitWasFinisher, fwd * _stepPush);
-            if (CurrentWeave is Polarity woven) { WeaveHits++; float heal = WeaveArts.Apply(woven, n, _owner); if (heal > 0f) WeaveHeal?.Invoke(heal); }
+            if (CurrentWeave is Polarity woven)
+            {
+                WeaveHits++; float heal = WeaveArts.Apply(woven, n, _owner); if (heal > 0f) WeaveHeal?.Invoke(heal);
+                if (_owner is Remiris.Player.PlayerController)   // v9 round 5: achievement.weave.<power>, achievement.finisher_weave
+                {
+                    Remiris.Systems.Achievements.Note("weave." + Elements.Table[woven].DisplayName.ToLowerInvariant());
+                    if (CurrentStep.Finisher || hp.IsDead) Remiris.Systems.Achievements.Note("finisher_weave");
+                }
+            }
             LastHitImpulse = HitImpulse?.Invoke() ?? 3f;
             if (n is RigidBody3D rb) { rb.Sleeping = false; rb.ApplyCentralImpulse((fwd + Vector3.Up * 0.15f).Normalized() * LastHitImpulse); }
             HitsLanded++;

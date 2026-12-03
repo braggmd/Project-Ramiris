@@ -1177,4 +1177,5 @@ public static class Constants
     public const float AssistDropOnStagger = 0.5f;    // PROTOTYPE [GUESS]: a stagger this long counts as a knockdown for toggles
     public const float TellRimOrdinary = 1.06f;       // PROTOTYPE: rim disc scale (thin)
     public const float TellRimPerilous = 1.14f;       // PROTOTYPE: rim disc scale (thick)
+    public const int AchDeflectsInFight = 10;         // achievement.deflect_ten: deflects in one fight without being hit (story text)
 }

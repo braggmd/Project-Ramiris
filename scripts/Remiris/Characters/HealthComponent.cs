@@ -29,6 +29,8 @@ public partial class HealthComponent : Node
     /// <summary>When true, damage is ignored entirely (debug god mode, Luminous Embodied intangible).</summary>
     public Func<bool> Invulnerable;
     public float TotalHealed { get; private set; }
+    /// <summary>The kind of the last hit taken (read inside OnDamaged).</summary>
+    public DamageKind LastKind { get; private set; }
     public int DamageIgnored { get; private set; }
 
     public event Action<HealthComponent> OnDeath;
@@ -65,6 +67,7 @@ public partial class HealthComponent : Node
         float applied = Mathf.Min(Current, amount * mult);
         Current -= applied;
         TotalDamageTaken += applied;
+        LastKind = kind;
         OnDamaged?.Invoke(applied, source);
         EmitSignal(SignalName.Damaged, applied, Current);
         if (Remiris.Debugging.SessionLog.Enabled)

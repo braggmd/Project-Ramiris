@@ -18,6 +18,8 @@ public static class FieldChemistry
     public static int Conducted { get; private set; }
     public static event Action<BreakableLamp> FuseFired;
     public static void RaiseFuse(BreakableLamp lamp) => FuseFired?.Invoke(lamp);
+    /// <summary>v9 round 5: a tier 1 pair reaction on a host ("douse", "stun", "shatter"), for achievement.cross_hands.</summary>
+    public static event Action<StatusHost, string> PairReacted;
 
     public static bool ChildCasting(Node caster) => caster is Player.PlayerController p && p.ChildMode;
 
@@ -30,6 +32,7 @@ public static class FieldChemistry
         int cap = StatusRules.Lookup(StatusIds.Charged).MaxStacks;
         if (burning)
         {
+            PairReacted?.Invoke(host, "douse");
             host.Remove(StatusIds.Burn);
             host.Remove(StatusIds.Smolder);
             host.Remove(StatusIds.Heated);
@@ -38,6 +41,7 @@ public static class FieldChemistry
         {
             host.Remove(StatusIds.Charged);
             host.EnsureStun(LiveTuning.Get("status.pair_stun_s", 1.5f));
+            PairReacted?.Invoke(host, "stun");
         }
         float dry = LiveTuning.Get("status.wet_open_s", 20f);
         host.Set(StatusIds.Wet, 1, dry);
@@ -67,7 +71,10 @@ public static class FieldChemistry
         if (host == null) return;
         int cap = StatusRules.Lookup(StatusIds.Charged).MaxStacks;
         if (host.Stacks(StatusIds.Charged) >= cap)
+        {
             host.EnsureStun(LiveTuning.Get("status.pair_stun_s", 1.5f));
+            if (host.Has(StatusIds.Wet)) PairReacted?.Invoke(host, "stun");
+        }
         if (host.Has(StatusIds.Wet)) Conduct(host);
         if (host.Body != null) ChargePuddle(host.Body.GlobalPosition);
     }
@@ -93,6 +100,7 @@ public static class FieldChemistry
         host.Remove(StatusIds.Frozen);
         // the world hears it too (the shatter effect and sound, the Field Grammar page, the Glass Jaw achievement)
         if (host.Body != null && host.Body.IsInsideTree()) ElementWorld.Emit(new ElementEvent(ElementEventKind.Shatter, host.Body.GlobalPosition, 1, null, host));
+        PairReacted?.Invoke(host, "shatter");
         LastPosture = LiveTuning.Get("status.frozen_shatter_posture", 2f);
         return damage * (LiveTuning.Get("status.frozen_shatter_damage", 1.5f) - 1f);
     }

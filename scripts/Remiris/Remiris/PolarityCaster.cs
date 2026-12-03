@@ -869,6 +869,7 @@ public partial class PolarityCaster : Node
     /// <summary>One cast line. The first call for a cast wins so a later rename does not write a second line.</summary>
     void LogCast(Hand hand, float charge, bool heavy, string mode)
     {
+        if (mode == "TC" && _owner is Remiris.Player.PlayerController) Remiris.Systems.Achievements.Note("twin_cast");   // v9 round 5
         if (_castLogged) return;
         _castLogged = true;
         if (!Remiris.Debugging.SessionLog.Enabled) return;

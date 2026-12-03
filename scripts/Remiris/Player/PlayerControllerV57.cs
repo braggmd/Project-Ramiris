@@ -73,11 +73,37 @@ public partial class PlayerController
         }
     }
 
+    // v9 round 5: combat achievement flags (achievement.deflect, deflect_ten, perilous)
+    public int FightDeflects { get; private set; }
+    bool _achHooked;
+    void HookAchievements()
+    {
+        if (_achHooked) return;
+        _achHooked = true;
+        Health.OnDamaged += (amt, _) => { if (amt > 0f) FightDeflects = 0; };
+        // achievement.cross_hands: a different power in each hand, and a pair reaction lands on a foe
+        Remiris.World.FieldChemistry.PairReacted += (host, _) =>
+        {
+            if (!IsInstanceValid(this) || Caster == null || host?.Body is not Remiris.AI.EnemyAI) return;
+            if (Caster.SelectedFor(Remiris.Field.Hand.Left) != Caster.SelectedFor(Remiris.Field.Hand.Right)) Remiris.Systems.Achievements.Note("cross_hands");
+        };
+    }
+
+    void NoteDeflectAchievement(Peril peril)
+    {
+        HookAchievements();
+        Remiris.Systems.Achievements.Note("deflect");
+        if (peril != Peril.None) Remiris.Systems.Achievements.Note("perilous");
+        if (++FightDeflects >= Constants.AchDeflectsInFight) Remiris.Systems.Achievements.Note("deflect_ten");
+    }
+
     public void NoteParryLanded() { _parryArmed = false; ParryWhiffs = 0; Remiris.AI.EnemyWard.NoteParry(GlobalPosition); }
 
     void ContextTick(float d, bool menu, bool stag, bool ctxPressed, bool ctxHeld)
     {
         bool combat = InCombat;
+        HookAchievements();
+        if (!combat && FightDeflects > 0) FightDeflects = 0;   // a new fight starts a new count
         if (GuardBrokenT > 0f) GuardBrokenT = Mathf.Max(0f, GuardBrokenT - d);
         if (_parryIdle < 50f) _parryIdle += d;
         if (_parryIdle >= LiveTuning.Get("combat.parry_spam_reset", Constants.ParrySpamReset)) ParryWhiffs = 0;
