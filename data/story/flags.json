@@ -438,6 +438,12 @@
    "type": "value",
    "setBy": "scripts/Remiris/Levels/EndingSpots.cs",
    "note": "ending place tethers (registered 12/03, KI-12)"
+  },
+  {
+   "prefix": "cutscene.",
+   "type": "flag",
+   "setBy": "Story/Cutscene.cs (owed: one line at the end, cutscene.<id>.seen)",
+   "note": "cutscene.<id>.seen; store achievements read cs_end_*, cs_2_open_map, cs_4_seal_break, cs_5_door, cs_5_moon_gate, ng_wake (systems 12/03)"
   }
  ],
  "renames": [

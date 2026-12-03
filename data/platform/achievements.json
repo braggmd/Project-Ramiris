@@ -1,0 +1,1198 @@
+{
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "source": "systems thread gen_steam.py from story Claude/scripts/text/achievements.json",
+ "note": "Steam API names ACH_<ID>; icons are placeholders (256x256 jpg, locked = grey), uploaded in Steamworks, never committed",
+ "count": 67,
+ "achievements": [
+  {
+   "id": "st_equinox",
+   "api": "ACH_ST_EQUINOX",
+   "group": "Story",
+   "name": "Equinox",
+   "desc": "Survive the night of the Festival.",
+   "hidden": false,
+   "when": "quest.main_sc_p_07.done",
+   "rule": {
+    "any": [
+     "quest.main_sc_p_07.done"
+    ]
+   },
+   "icon": "achievements/st_equinox.jpg",
+   "iconLocked": "achievements/st_equinox_locked.jpg"
+  },
+  {
+   "id": "st_household",
+   "api": "ACH_ST_HOUSEHOLD",
+   "group": "Story",
+   "name": "Somebody's Child",
+   "desc": "Find a home after the lockdown, or choose to go without one.",
+   "hidden": false,
+   "when": "quest.main_sc_1_03.done",
+   "rule": {
+    "any": [
+     "quest.main_sc_1_03.done"
+    ]
+   },
+   "icon": "achievements/st_household.jpg",
+   "iconLocked": "achievements/st_household_locked.jpg"
+  },
+  {
+   "id": "st_awaken",
+   "api": "ACH_ST_AWAKEN",
+   "group": "Story",
+   "name": "The Hand on the Stone",
+   "desc": "Wake to the First King's gift.",
+   "hidden": false,
+   "when": "quest.main_sc_1_06.done",
+   "rule": {
+    "any": [
+     "quest.main_sc_1_06.done"
+    ]
+   },
+   "icon": "achievements/st_awaken.jpg",
+   "iconLocked": "achievements/st_awaken_locked.jpg"
+  },
+  {
+   "id": "st_pyre",
+   "api": "ACH_ST_PYRE",
+   "group": "Story",
+   "name": "First Fire",
+   "desc": "Clear the first labyrinth.",
+   "hidden": false,
+   "when": "labyrinth.pyre.cleared",
+   "rule": {
+    "any": [
+     "labyrinth.pyre.cleared"
+    ]
+   },
+   "icon": "achievements/st_pyre.jpg",
+   "iconLocked": "achievements/st_pyre_locked.jpg"
+  },
+  {
+   "id": "st_open_road",
+   "api": "ACH_ST_OPEN_ROAD",
+   "group": "Story",
+   "name": "Past the Walls",
+   "desc": "Leave the city with the whole world open.",
+   "hidden": false,
+   "when": "cs_2_open_map played",
+   "rule": {
+    "any": [
+     "cutscene.cs_2_open_map.seen"
+    ]
+   },
+   "icon": "achievements/st_open_road.jpg",
+   "iconLocked": "achievements/st_open_road_locked.jpg"
+  },
+  {
+   "id": "st_spine",
+   "api": "ACH_ST_SPINE",
+   "group": "Story",
+   "name": "Hold the Gate",
+   "desc": "Stand at the Spine gate when the Beasts come.",
+   "hidden": false,
+   "when": "quest.main_sc_2_14.done",
+   "rule": {
+    "any": [
+     "quest.main_sc_2_14.done"
+    ]
+   },
+   "icon": "achievements/st_spine.jpg",
+   "iconLocked": "achievements/st_spine_locked.jpg"
+  },
+  {
+   "id": "st_bell",
+   "api": "ACH_ST_BELL",
+   "group": "Story",
+   "name": "Pull the Lever",
+   "desc": "Ring the bell.",
+   "hidden": true,
+   "when": "quest.main_sc_3_13.done",
+   "rule": {
+    "any": [
+     "quest.main_sc_3_13.done"
+    ]
+   },
+   "icon": "achievements/st_bell.jpg",
+   "iconLocked": "achievements/st_bell_locked.jpg"
+  },
+  {
+   "id": "st_seal",
+   "api": "ACH_ST_SEAL",
+   "group": "Story",
+   "name": "The Seal Breaks",
+   "desc": "Live through the night the seal breaks.",
+   "hidden": true,
+   "when": "cs_4_seal_break played",
+   "rule": {
+    "any": [
+     "cutscene.cs_4_seal_break.seen"
+    ]
+   },
+   "icon": "achievements/st_seal.jpg",
+   "iconLocked": "achievements/st_seal_locked.jpg"
+  },
+  {
+   "id": "st_door",
+   "api": "ACH_ST_DOOR",
+   "group": "Story",
+   "name": "The Last Door",
+   "desc": "Reach the door at the end of the King's road.",
+   "hidden": true,
+   "when": "cs_5_door played",
+   "rule": {
+    "any": [
+     "cutscene.cs_5_door.seen"
+    ]
+   },
+   "icon": "achievements/st_door.jpg",
+   "iconLocked": "achievements/st_door_locked.jpg"
+  },
+  {
+   "id": "st_cassius",
+   "api": "ACH_ST_CASSIUS",
+   "group": "Story",
+   "name": "Nine Hundred Years Is Enough",
+   "desc": "End the man who couldn't die.",
+   "hidden": true,
+   "when": "campaign.cassius.dead",
+   "rule": {
+    "any": [
+     "campaign.cassius.dead"
+    ]
+   },
+   "icon": "achievements/st_cassius.jpg",
+   "iconLocked": "achievements/st_cassius_locked.jpg"
+  },
+  {
+   "id": "st_gate",
+   "api": "ACH_ST_GATE",
+   "group": "Story",
+   "name": "The Final Gate",
+   "desc": "Step through the final gate.",
+   "hidden": true,
+   "when": "cs_5_moon_gate played",
+   "rule": {
+    "any": [
+     "cutscene.cs_5_moon_gate.seen"
+    ]
+   },
+   "icon": "achievements/st_gate.jpg",
+   "iconLocked": "achievements/st_gate_locked.jpg"
+  },
+  {
+   "id": "st_last_word",
+   "api": "ACH_ST_LAST_WORD",
+   "group": "Story",
+   "name": "A Very Small Word",
+   "desc": "Finish the First King's sentence.",
+   "hidden": true,
+   "when": "celestial.last_word",
+   "rule": {
+    "any": [
+     "celestial.last_word"
+    ]
+   },
+   "icon": "achievements/st_last_word.jpg",
+   "iconLocked": "achievements/st_last_word_locked.jpg"
+  },
+  {
+   "id": "en_ascension",
+   "api": "ACH_EN_ASCENSION",
+   "group": "Endings",
+   "name": "Ascension",
+   "desc": "See the Ascension ending.",
+   "hidden": true,
+   "when": "cs_end_ascension played",
+   "rule": {
+    "any": [
+     "cutscene.cs_end_ascension.seen",
+     "campaign.ending.ascension",
+     "ngplus.seen.ascension"
+    ]
+   },
+   "icon": "achievements/en_ascension.jpg",
+   "iconLocked": "achievements/en_ascension_locked.jpg"
+  },
+  {
+   "id": "en_final_king",
+   "api": "ACH_EN_FINAL_KING",
+   "group": "Endings",
+   "name": "The Final King",
+   "desc": "See the Final King ending.",
+   "hidden": true,
+   "when": "cs_end_final_king played",
+   "rule": {
+    "any": [
+     "cutscene.cs_end_final_king.seen",
+     "campaign.ending.the_final_king",
+     "ngplus.seen.the_final_king"
+    ]
+   },
+   "icon": "achievements/en_final_king.jpg",
+   "iconLocked": "achievements/en_final_king_locked.jpg"
+  },
+  {
+   "id": "en_redemption",
+   "api": "ACH_EN_REDEMPTION",
+   "group": "Endings",
+   "name": "Redemption",
+   "desc": "See the Redemption ending.",
+   "hidden": true,
+   "when": "cs_end_redemption played",
+   "rule": {
+    "any": [
+     "cutscene.cs_end_redemption.seen",
+     "campaign.ending.redemption",
+     "ngplus.seen.redemption"
+    ]
+   },
+   "icon": "achievements/en_redemption.jpg",
+   "iconLocked": "achievements/en_redemption_locked.jpg"
+  },
+  {
+   "id": "en_parting",
+   "api": "ACH_EN_PARTING",
+   "group": "Endings",
+   "name": "The Parting",
+   "desc": "See the Parting ending.",
+   "hidden": true,
+   "when": "cs_end_parting played",
+   "rule": {
+    "any": [
+     "cutscene.cs_end_parting.seen",
+     "campaign.ending.the_parting",
+     "ngplus.seen.the_parting"
+    ]
+   },
+   "icon": "achievements/en_parting.jpg",
+   "iconLocked": "achievements/en_parting_locked.jpg"
+  },
+  {
+   "id": "en_watch",
+   "api": "ACH_EN_WATCH",
+   "group": "Endings",
+   "name": "The Watch",
+   "desc": "See the Watch ending.",
+   "hidden": true,
+   "when": "cs_end_watch played",
+   "rule": {
+    "any": [
+     "cutscene.cs_end_watch.seen",
+     "campaign.ending.the_watch",
+     "ngplus.seen.the_watch"
+    ]
+   },
+   "icon": "achievements/en_watch.jpg",
+   "iconLocked": "achievements/en_watch_locked.jpg"
+  },
+  {
+   "id": "en_iron",
+   "api": "ACH_EN_IRON",
+   "group": "Endings",
+   "name": "The Iron Seal",
+   "desc": "See the Iron Seal ending.",
+   "hidden": true,
+   "when": "cs_end_iron played",
+   "rule": {
+    "any": [
+     "cutscene.cs_end_iron.seen",
+     "campaign.ending.iron_seal",
+     "ngplus.seen.iron_seal"
+    ]
+   },
+   "icon": "achievements/en_iron.jpg",
+   "iconLocked": "achievements/en_iron_locked.jpg"
+  },
+  {
+   "id": "en_unmaking",
+   "api": "ACH_EN_UNMAKING",
+   "group": "Endings",
+   "name": "The Unmaking",
+   "desc": "See the Unmaking ending.",
+   "hidden": true,
+   "when": "cs_end_unmaking played",
+   "rule": {
+    "any": [
+     "cutscene.cs_end_unmaking.seen",
+     "campaign.ending.the_unmaking",
+     "ngplus.seen.the_unmaking"
+    ]
+   },
+   "icon": "achievements/en_unmaking.jpg",
+   "iconLocked": "achievements/en_unmaking_locked.jpg"
+  },
+  {
+   "id": "en_damnation",
+   "api": "ACH_EN_DAMNATION",
+   "group": "Endings",
+   "name": "Damnation",
+   "desc": "See the Damnation ending.",
+   "hidden": true,
+   "when": "cs_end_damnation played",
+   "rule": {
+    "any": [
+     "cutscene.cs_end_damnation.seen",
+     "campaign.ending.damnation",
+     "ngplus.seen.damnation"
+    ]
+   },
+   "icon": "achievements/en_damnation.jpg",
+   "iconLocked": "achievements/en_damnation_locked.jpg"
+  },
+  {
+   "id": "en_saiya",
+   "api": "ACH_EN_SAIYA",
+   "group": "Endings",
+   "name": "Her Own Road",
+   "desc": "See Saiya's ending.",
+   "hidden": true,
+   "when": "cs_end_saiya played",
+   "rule": {
+    "any": [
+     "cutscene.cs_end_saiya.seen",
+     "campaign.ending.saiyas_ascension",
+     "ngplus.seen.saiyas_ascension"
+    ]
+   },
+   "icon": "achievements/en_saiya.jpg",
+   "iconLocked": "achievements/en_saiya_locked.jpg"
+  },
+  {
+   "id": "en_all",
+   "api": "ACH_EN_ALL",
+   "group": "Endings",
+   "name": "Every Way It Ends",
+   "desc": "See every ending.",
+   "hidden": true,
+   "when": "all en_* earned",
+   "rule": {
+    "achievements": [
+     "en_ascension",
+     "en_final_king",
+     "en_redemption",
+     "en_parting",
+     "en_watch",
+     "en_iron",
+     "en_unmaking",
+     "en_damnation",
+     "en_saiya"
+    ]
+   },
+   "icon": "achievements/en_all.jpg",
+   "iconLocked": "achievements/en_all_locked.jpg",
+   "progress": [
+    "en_ascension",
+    "en_final_king",
+    "en_redemption",
+    "en_parting",
+    "en_watch",
+    "en_iron",
+    "en_unmaking",
+    "en_damnation",
+    "en_saiya"
+   ]
+  },
+  {
+   "id": "en_reborn",
+   "api": "ACH_EN_REBORN",
+   "group": "Endings",
+   "name": "Again, from the Ring",
+   "desc": "Begin a new life after an ending (New Game+).",
+   "hidden": true,
+   "when": "NG+ started (ng_wake played)",
+   "rule": {
+    "any": [
+     "cutscene.ng_wake.seen",
+     "talk:ng_wake"
+    ]
+   },
+   "icon": "achievements/en_reborn.jpg",
+   "iconLocked": "achievements/en_reborn_locked.jpg"
+  },
+  {
+   "id": "lb_hoarfrost",
+   "api": "ACH_LB_HOARFROST",
+   "group": "Labyrinths",
+   "name": "Hoarfrost Won",
+   "desc": "Clear the Hoarfrost labyrinth.",
+   "hidden": false,
+   "when": "labyrinth.hoarfrost.cleared",
+   "rule": {
+    "any": [
+     "labyrinth.hoarfrost.cleared"
+    ]
+   },
+   "icon": "achievements/lb_hoarfrost.jpg",
+   "iconLocked": "achievements/lb_hoarfrost_locked.jpg"
+  },
+  {
+   "id": "lb_volt",
+   "api": "ACH_LB_VOLT",
+   "group": "Labyrinths",
+   "name": "Volt Won",
+   "desc": "Clear the Volt labyrinth.",
+   "hidden": false,
+   "when": "labyrinth.volt.cleared",
+   "rule": {
+    "any": [
+     "labyrinth.volt.cleared"
+    ]
+   },
+   "icon": "achievements/lb_volt.jpg",
+   "iconLocked": "achievements/lb_volt_locked.jpg"
+  },
+  {
+   "id": "lb_aqua",
+   "api": "ACH_LB_AQUA",
+   "group": "Labyrinths",
+   "name": "Aqua Won",
+   "desc": "Clear the Aqua labyrinth.",
+   "hidden": false,
+   "when": "labyrinth.aqua.cleared",
+   "rule": {
+    "any": [
+     "labyrinth.aqua.cleared"
+    ]
+   },
+   "icon": "achievements/lb_aqua.jpg",
+   "iconLocked": "achievements/lb_aqua_locked.jpg"
+  },
+  {
+   "id": "lb_thrum",
+   "api": "ACH_LB_THRUM",
+   "group": "Labyrinths",
+   "name": "Thrum Won",
+   "desc": "Clear the Thrum labyrinth.",
+   "hidden": false,
+   "when": "labyrinth.thrum.cleared",
+   "rule": {
+    "any": [
+     "labyrinth.thrum.cleared"
+    ]
+   },
+   "icon": "achievements/lb_thrum.jpg",
+   "iconLocked": "achievements/lb_thrum_locked.jpg"
+  },
+  {
+   "id": "lb_dawnlight",
+   "api": "ACH_LB_DAWNLIGHT",
+   "group": "Labyrinths",
+   "name": "Dawnlight Won",
+   "desc": "Clear the Dawnlight labyrinth.",
+   "hidden": true,
+   "when": "labyrinth.dawnlight.cleared",
+   "rule": {
+    "any": [
+     "labyrinth.dawnlight.cleared"
+    ]
+   },
+   "icon": "achievements/lb_dawnlight.jpg",
+   "iconLocked": "achievements/lb_dawnlight_locked.jpg"
+  },
+  {
+   "id": "lb_draw",
+   "api": "ACH_LB_DRAW",
+   "group": "Labyrinths",
+   "name": "Draw Won",
+   "desc": "Clear the Draw labyrinth.",
+   "hidden": true,
+   "when": "labyrinth.draw.cleared",
+   "rule": {
+    "any": [
+     "labyrinth.draw.cleared"
+    ]
+   },
+   "icon": "achievements/lb_draw.jpg",
+   "iconLocked": "achievements/lb_draw_locked.jpg"
+  },
+  {
+   "id": "lb_seven",
+   "api": "ACH_LB_SEVEN",
+   "group": "Labyrinths",
+   "name": "Seven Powers",
+   "desc": "Hold all seven powers.",
+   "hidden": true,
+   "when": "power.pyre..power.draw all set",
+   "rule": {
+    "all": [
+     "power.pyre",
+     "power.hoarfrost",
+     "power.volt",
+     "power.aqua",
+     "power.thrum",
+     "power.dawnlight",
+     "power.draw"
+    ]
+   },
+   "icon": "achievements/lb_seven.jpg",
+   "iconLocked": "achievements/lb_seven_locked.jpg",
+   "progress": [
+    "power.pyre",
+    "power.hoarfrost",
+    "power.volt",
+    "power.aqua",
+    "power.thrum",
+    "power.dawnlight",
+    "power.draw"
+   ]
+  },
+  {
+   "id": "lb_trial_first",
+   "api": "ACH_LB_TRIAL_FIRST",
+   "group": "Labyrinths",
+   "name": "The Second Door",
+   "desc": "Walk your first King's Trial.",
+   "hidden": false,
+   "when": "any labyrinth.<power>.trial",
+   "rule": {
+    "any": [
+     "labyrinth.*.trial"
+    ]
+   },
+   "icon": "achievements/lb_trial_first.jpg",
+   "iconLocked": "achievements/lb_trial_first_locked.jpg"
+  },
+  {
+   "id": "lb_trial_all",
+   "api": "ACH_LB_TRIAL_ALL",
+   "group": "Labyrinths",
+   "name": "Every Trial Walked",
+   "desc": "Walk the King's Trial in all seven labyrinths.",
+   "hidden": true,
+   "when": "all seven labyrinth.<power>.trial",
+   "rule": {
+    "all": [
+     "labyrinth.pyre.trial",
+     "labyrinth.hoarfrost.trial",
+     "labyrinth.volt.trial",
+     "labyrinth.aqua.trial",
+     "labyrinth.thrum.trial",
+     "labyrinth.dawnlight.trial",
+     "labyrinth.draw.trial"
+    ]
+   },
+   "icon": "achievements/lb_trial_all.jpg",
+   "iconLocked": "achievements/lb_trial_all_locked.jpg",
+   "progress": [
+    "labyrinth.pyre.trial",
+    "labyrinth.hoarfrost.trial",
+    "labyrinth.volt.trial",
+    "labyrinth.aqua.trial",
+    "labyrinth.thrum.trial",
+    "labyrinth.dawnlight.trial",
+    "labyrinth.draw.trial"
+   ]
+  },
+  {
+   "id": "lb_own_step",
+   "api": "ACH_LB_OWN_STEP",
+   "group": "Labyrinths",
+   "name": "Your Own Step",
+   "desc": "Take your own step beneath a King's Trial.",
+   "hidden": false,
+   "when": "any labyrinth.<power>.own_step",
+   "rule": {
+    "any": [
+     "labyrinth.*.own_step"
+    ]
+   },
+   "icon": "achievements/lb_own_step.jpg",
+   "iconLocked": "achievements/lb_own_step_locked.jpg"
+  },
+  {
+   "id": "lb_echo_all",
+   "api": "ACH_LB_ECHO_ALL",
+   "group": "Labyrinths",
+   "name": "Seven Echoes",
+   "desc": "Follow the First King's echo through all seven labyrinths.",
+   "hidden": true,
+   "when": "all seven labyrinth.<power>.echo",
+   "rule": {
+    "all": [
+     "labyrinth.pyre.echo",
+     "labyrinth.hoarfrost.echo",
+     "labyrinth.volt.echo",
+     "labyrinth.aqua.echo",
+     "labyrinth.thrum.echo",
+     "labyrinth.dawnlight.echo",
+     "labyrinth.draw.echo"
+    ]
+   },
+   "icon": "achievements/lb_echo_all.jpg",
+   "iconLocked": "achievements/lb_echo_all_locked.jpg",
+   "progress": [
+    "labyrinth.pyre.echo",
+    "labyrinth.hoarfrost.echo",
+    "labyrinth.volt.echo",
+    "labyrinth.aqua.echo",
+    "labyrinth.thrum.echo",
+    "labyrinth.dawnlight.echo",
+    "labyrinth.draw.echo"
+   ]
+  },
+  {
+   "id": "pw_surge",
+   "api": "ACH_PW_SURGE",
+   "group": "Powers",
+   "name": "It Spilled",
+   "desc": "Embody a power for the first time.",
+   "hidden": false,
+   "when": "emb.first",
+   "rule": {
+    "any": [
+     "emb.first"
+    ]
+   },
+   "icon": "achievements/pw_surge.jpg",
+   "iconLocked": "achievements/pw_surge_locked.jpg"
+  },
+  {
+   "id": "pw_brim",
+   "api": "ACH_PW_BRIM",
+   "group": "Powers",
+   "name": "Brim",
+   "desc": "Deepen any Embodiment as far as it goes.",
+   "hidden": false,
+   "when": "any emb.<element>.depth=brim",
+   "rule": {
+    "any": [
+     "emb.*.depth=brim",
+     "ws.emb.*.depth=brim"
+    ]
+   },
+   "icon": "achievements/pw_brim.jpg",
+   "iconLocked": "achievements/pw_brim_locked.jpg"
+  },
+  {
+   "id": "pw_two",
+   "api": "ACH_PW_TWO",
+   "group": "Powers",
+   "name": "A Count of Ten",
+   "desc": "Hold two Embodiments at once.",
+   "hidden": false,
+   "when": "Veiled Edge first use (emb_two_at_once played)",
+   "rule": {
+    "any": [
+     "talk:emb_two_at_once",
+     "cutscene.emb_two_at_once.seen",
+     "achievement.veiled_edge"
+    ]
+   },
+   "icon": "achievements/pw_two.jpg",
+   "iconLocked": "achievements/pw_two_locked.jpg"
+  },
+  {
+   "id": "pw_ward",
+   "api": "ACH_PW_WARD",
+   "group": "Powers",
+   "name": "Read the Ward",
+   "desc": "Break a ward with the power that answers it.",
+   "hidden": false,
+   "when": "first ward break (combat event)",
+   "rule": {
+    "any": [
+     "achievement.ward_answered",
+     "achievement.ward_broken"
+    ]
+   },
+   "icon": "achievements/pw_ward.jpg",
+   "iconLocked": "achievements/pw_ward_locked.jpg"
+  },
+  {
+   "id": "pw_finisher",
+   "api": "ACH_PW_FINISHER",
+   "group": "Powers",
+   "name": "Close In, Strike",
+   "desc": "Land a finisher after a sync strike.",
+   "hidden": false,
+   "when": "first finisher (combat event)",
+   "rule": {
+    "any": [
+     "achievement.finisher"
+    ]
+   },
+   "icon": "achievements/pw_finisher.jpg",
+   "iconLocked": "achievements/pw_finisher_locked.jpg"
+  },
+  {
+   "id": "pw_grammar",
+   "api": "ACH_PW_GRAMMAR",
+   "group": "Powers",
+   "name": "Fluent",
+   "desc": "Learn the whole of the Field Grammar.",
+   "hidden": true,
+   "when": "ending.best_ready",
+   "rule": {
+    "any": [
+     "ending.best_ready"
+    ]
+   },
+   "icon": "achievements/pw_grammar.jpg",
+   "iconLocked": "achievements/pw_grammar_locked.jpg"
+  },
+  {
+   "id": "cu_shepherd",
+   "api": "ACH_CU_SHEPHERD",
+   "group": "The Cult",
+   "name": "Hunted: Shepherd",
+   "desc": "End the hunt for the Shepherd, however it ends.",
+   "hidden": true,
+   "when": "campaign.priest.dead.shepherd or campaign.priest.spared.shepherd",
+   "rule": {
+    "any": [
+     "campaign.priest.dead.shepherd",
+     "campaign.priest.spared.shepherd"
+    ]
+   },
+   "icon": "achievements/cu_shepherd.jpg",
+   "iconLocked": "achievements/cu_shepherd_locked.jpg"
+  },
+  {
+   "id": "cu_reader",
+   "api": "ACH_CU_READER",
+   "group": "The Cult",
+   "name": "Hunted: Reader",
+   "desc": "End the hunt for the Reader, however it ends.",
+   "hidden": true,
+   "when": "campaign.priest.dead.reader or campaign.priest.spared.reader",
+   "rule": {
+    "any": [
+     "campaign.priest.dead.reader",
+     "campaign.priest.spared.reader"
+    ]
+   },
+   "icon": "achievements/cu_reader.jpg",
+   "iconLocked": "achievements/cu_reader_locked.jpg"
+  },
+  {
+   "id": "cu_chandler",
+   "api": "ACH_CU_CHANDLER",
+   "group": "The Cult",
+   "name": "Hunted: Chandler",
+   "desc": "End the hunt for the Chandler, however it ends.",
+   "hidden": true,
+   "when": "campaign.priest.dead.chandler or campaign.priest.spared.chandler",
+   "rule": {
+    "any": [
+     "campaign.priest.dead.chandler",
+     "campaign.priest.spared.chandler"
+    ]
+   },
+   "icon": "achievements/cu_chandler.jpg",
+   "iconLocked": "achievements/cu_chandler_locked.jpg"
+  },
+  {
+   "id": "cu_almoner",
+   "api": "ACH_CU_ALMONER",
+   "group": "The Cult",
+   "name": "Hunted: Almoner",
+   "desc": "End the hunt for the Almoner, however it ends.",
+   "hidden": true,
+   "when": "campaign.priest.dead.almoner or campaign.priest.spared.almoner",
+   "rule": {
+    "any": [
+     "campaign.priest.dead.almoner",
+     "campaign.priest.spared.almoner"
+    ]
+   },
+   "icon": "achievements/cu_almoner.jpg",
+   "iconLocked": "achievements/cu_almoner_locked.jpg"
+  },
+  {
+   "id": "cu_mender",
+   "api": "ACH_CU_MENDER",
+   "group": "The Cult",
+   "name": "Hunted: Mender",
+   "desc": "End the hunt for the Mender, however it ends.",
+   "hidden": true,
+   "when": "campaign.priest.dead.mender or campaign.priest.spared.mender",
+   "rule": {
+    "any": [
+     "campaign.priest.dead.mender",
+     "campaign.priest.spared.mender"
+    ]
+   },
+   "icon": "achievements/cu_mender.jpg",
+   "iconLocked": "achievements/cu_mender_locked.jpg"
+  },
+  {
+   "id": "cu_spared",
+   "api": "ACH_CU_SPARED",
+   "group": "The Cult",
+   "name": "Even Them",
+   "desc": "Spare a priest of the Cult.",
+   "hidden": true,
+   "when": "any campaign.priest.spared.<priest>",
+   "rule": {
+    "any": [
+     "campaign.priest.spared.*"
+    ]
+   },
+   "icon": "achievements/cu_spared.jpg",
+   "iconLocked": "achievements/cu_spared_locked.jpg"
+  },
+  {
+   "id": "cu_raid_one",
+   "api": "ACH_CU_RAID_ONE",
+   "group": "The Cult",
+   "name": "A Quiet Gully",
+   "desc": "Wipe out a raider party for good.",
+   "hidden": false,
+   "when": "any raid.<party>.ended",
+   "rule": {
+    "any": [
+     "raid.*.ended"
+    ]
+   },
+   "icon": "achievements/cu_raid_one.jpg",
+   "iconLocked": "achievements/cu_raid_one_locked.jpg"
+  },
+  {
+   "id": "cu_raid_all",
+   "api": "ACH_CU_RAID_ALL",
+   "group": "The Cult",
+   "name": "The Reach Sleeps",
+   "desc": "Wipe out every raider party on the Endless Reach.",
+   "hidden": false,
+   "when": "all raid.<party>.ended (ash_hounds, grey_choir, tallow_men, redcaps, last_tithe)",
+   "rule": {
+    "all": [
+     "raid.ash_hounds.ended",
+     "raid.grey_choir.ended",
+     "raid.tallow_men.ended",
+     "raid.redcaps.ended",
+     "raid.last_tithe.ended"
+    ]
+   },
+   "icon": "achievements/cu_raid_all.jpg",
+   "iconLocked": "achievements/cu_raid_all_locked.jpg",
+   "progress": [
+    "raid.ash_hounds.ended",
+    "raid.grey_choir.ended",
+    "raid.tallow_men.ended",
+    "raid.redcaps.ended",
+    "raid.last_tithe.ended"
+   ]
+  },
+  {
+   "id": "ci_bell",
+   "api": "ACH_CI_BELL",
+   "group": "The City",
+   "name": "Ring It",
+   "desc": "Ring the bell in the children's game.",
+   "hidden": false,
+   "when": "fest.bell_rung",
+   "rule": {
+    "any": [
+     "fest.bell_rung"
+    ]
+   },
+   "icon": "achievements/ci_bell.jpg",
+   "iconLocked": "achievements/ci_bell_locked.jpg"
+  },
+  {
+   "id": "ci_lender",
+   "api": "ACH_CI_LENDER",
+   "group": "The City",
+   "name": "The Patient Lender",
+   "desc": "See the Lumen Ring chain to its end.",
+   "hidden": false,
+   "when": "chain.lender.end",
+   "rule": {
+    "any": [
+     "chain.lender.end"
+    ]
+   },
+   "icon": "achievements/ci_lender.jpg",
+   "iconLocked": "achievements/ci_lender_locked.jpg"
+  },
+  {
+   "id": "ci_stacks",
+   "api": "ACH_CI_STACKS",
+   "group": "The City",
+   "name": "The Closed Stacks",
+   "desc": "See the Inkward chain to its end.",
+   "hidden": false,
+   "when": "chain.stacks.end",
+   "rule": {
+    "any": [
+     "chain.stacks.end"
+    ]
+   },
+   "icon": "achievements/ci_stacks.jpg",
+   "iconLocked": "achievements/ci_stacks_locked.jpg"
+  },
+  {
+   "id": "ci_king",
+   "api": "ACH_CI_KING",
+   "group": "The City",
+   "name": "The King Nobody Sees",
+   "desc": "See the Old Castle chain to its end.",
+   "hidden": false,
+   "when": "chain.king.end",
+   "rule": {
+    "any": [
+     "chain.king.end"
+    ]
+   },
+   "icon": "achievements/ci_king.jpg",
+   "iconLocked": "achievements/ci_king_locked.jpg"
+  },
+  {
+   "id": "ci_home",
+   "api": "ACH_CI_HOME",
+   "group": "The City",
+   "name": "A Key of Your Own",
+   "desc": "Own a home.",
+   "hidden": false,
+   "when": "any home.owned.*",
+   "rule": {
+    "any": [
+     "home.owned.*"
+    ]
+   },
+   "icon": "achievements/ci_home.jpg",
+   "iconLocked": "achievements/ci_home_locked.jpg"
+  },
+  {
+   "id": "ci_flame",
+   "api": "ACH_CI_FLAME",
+   "group": "The City",
+   "name": "The Back Door",
+   "desc": "Pass the Veiled Flame's Test.",
+   "hidden": true,
+   "when": "veiled_flame.test_passed",
+   "rule": {
+    "any": [
+     "veiled_flame.test_passed"
+    ]
+   },
+   "icon": "achievements/ci_flame.jpg",
+   "iconLocked": "achievements/ci_flame_locked.jpg"
+  },
+  {
+   "id": "ci_cards",
+   "api": "ACH_CI_CARDS",
+   "group": "The City",
+   "name": "House Always Loses",
+   "desc": "Win a night at the tavern tables.",
+   "hidden": false,
+   "when": "first tavern game won (side activities)",
+   "rule": {
+    "any": [
+     "achievement.tavern_win"
+    ]
+   },
+   "icon": "achievements/ci_cards.jpg",
+   "iconLocked": "achievements/ci_cards_locked.jpg"
+  },
+  {
+   "id": "ex_regions",
+   "api": "ACH_EX_REGIONS",
+   "group": "Exploration",
+   "name": "Every Road Walked",
+   "desc": "Visit every region on the map.",
+   "hidden": false,
+   "when": "all region discover flags (systems)",
+   "rule": {
+    "any": [
+     "achievement.regions.all"
+    ]
+   },
+   "icon": "achievements/ex_regions.jpg",
+   "iconLocked": "achievements/ex_regions_locked.jpg"
+  },
+  {
+   "id": "ex_storm",
+   "api": "ACH_EX_STORM",
+   "group": "Exploration",
+   "name": "Too Close to the Storm",
+   "desc": "Turn back from the edge storm in time.",
+   "hidden": false,
+   "when": "edge band entered and left alive (systems)",
+   "rule": {
+    "any": [
+     "edge.storm.survived"
+    ]
+   },
+   "icon": "achievements/ex_storm.jpg",
+   "iconLocked": "achievements/ex_storm_locked.jpg"
+  },
+  {
+   "id": "ex_rabbit",
+   "api": "ACH_EX_RABBIT",
+   "group": "Exploration",
+   "name": "Past the Edge of the Map",
+   "desc": "Find the way into the Rabbit Folk's mountains.",
+   "hidden": true,
+   "when": "edge.gap.rabbit_folk",
+   "rule": {
+    "any": [
+     "edge.gap.rabbit_folk"
+    ]
+   },
+   "icon": "achievements/ex_rabbit.jpg",
+   "iconLocked": "achievements/ex_rabbit_locked.jpg"
+  },
+  {
+   "id": "ex_reef",
+   "api": "ACH_EX_REEF",
+   "group": "Exploration",
+   "name": "The Drowned Fleet",
+   "desc": "Follow the bell beyond the reef.",
+   "hidden": true,
+   "when": "edge.gap.reef",
+   "rule": {
+    "any": [
+     "edge.gap.reef"
+    ]
+   },
+   "icon": "achievements/ex_reef.jpg",
+   "iconLocked": "achievements/ex_reef_locked.jpg"
+  },
+  {
+   "id": "ex_pass",
+   "api": "ACH_EX_PASS",
+   "group": "Exploration",
+   "name": "Where the Road Ends",
+   "desc": "Climb past the rockfall on the old colony road.",
+   "hidden": true,
+   "when": "edge.gap.west_pass",
+   "rule": {
+    "any": [
+     "edge.gap.west_pass"
+    ]
+   },
+   "icon": "achievements/ex_pass.jpg",
+   "iconLocked": "achievements/ex_pass_locked.jpg"
+  },
+  {
+   "id": "co_oath",
+   "api": "ACH_CO_OATH",
+   "group": "Companions",
+   "name": "Sworn",
+   "desc": "Earn a companion's oath.",
+   "hidden": false,
+   "when": "any companion.<id>.oath",
+   "rule": {
+    "any": [
+     "companion.*.oath"
+    ]
+   },
+   "icon": "achievements/co_oath.jpg",
+   "iconLocked": "achievements/co_oath_locked.jpg"
+  },
+  {
+   "id": "co_all_loyal",
+   "api": "ACH_CO_ALL_LOYAL",
+   "group": "Companions",
+   "name": "Nobody Left Behind",
+   "desc": "Keep every companion loyal to the end.",
+   "hidden": true,
+   "when": "all companion.<id>.loyal at the ending",
+   "rule": {
+    "all": [
+     "companion.kaelin.loyal",
+     "companion.lirael.loyal",
+     "companion.rhen.loyal",
+     "companion.saiya.loyal",
+     "companion.wade.loyal",
+     {
+      "any": [
+       "campaign.ending.*"
+      ]
+     }
+    ]
+   },
+   "icon": "achievements/co_all_loyal.jpg",
+   "iconLocked": "achievements/co_all_loyal_locked.jpg"
+  },
+  {
+   "id": "cp_join",
+   "api": "ACH_CP_JOIN",
+   "group": "Co-op",
+   "name": "Two on the Rooftops",
+   "desc": "Play with a friend in split screen.",
+   "hidden": false,
+   "when": "second seat joins (co-op runtime)",
+   "rule": {
+    "any": [
+     "achievement.coop_join"
+    ]
+   },
+   "icon": "achievements/cp_join.jpg",
+   "iconLocked": "achievements/cp_join_locked.jpg",
+   "bothSeats": true
+  },
+  {
+   "id": "cp_revive",
+   "api": "ACH_CP_REVIVE",
+   "group": "Co-op",
+   "name": "Up You Get",
+   "desc": "Bring your partner back on their feet.",
+   "hidden": false,
+   "when": "first partner revive (co-op)",
+   "rule": {
+    "any": [
+     "achievement.coop_revive"
+    ]
+   },
+   "icon": "achievements/cp_revive.jpg",
+   "iconLocked": "achievements/cp_revive_locked.jpg",
+   "bothSeats": true
+  },
+  {
+   "id": "cp_lab",
+   "api": "ACH_CP_LAB",
+   "group": "Co-op",
+   "name": "Two Heads, One Maze",
+   "desc": "Clear a labyrinth together.",
+   "hidden": false,
+   "when": "labyrinth cleared with two seats active",
+   "rule": {
+    "any": [
+     "achievement.coop_labyrinth"
+    ]
+   },
+   "icon": "achievements/cp_lab.jpg",
+   "iconLocked": "achievements/cp_lab_locked.jpg",
+   "bothSeats": true
+  },
+  {
+   "id": "cp_keeper",
+   "api": "ACH_CP_KEEPER",
+   "group": "Co-op",
+   "name": "Back to Back",
+   "desc": "Beat a Keeper together.",
+   "hidden": false,
+   "when": "Keeper defeated with two seats active",
+   "rule": {
+    "any": [
+     "achievement.coop_keeper"
+    ]
+   },
+   "icon": "achievements/cp_keeper.jpg",
+   "iconLocked": "achievements/cp_keeper_locked.jpg",
+   "bothSeats": true
+  },
+  {
+   "id": "cp_tether",
+   "api": "ACH_CP_TETHER",
+   "group": "Co-op",
+   "name": "Too Far Apart",
+   "desc": "Wander far enough apart to be pulled back together.",
+   "hidden": false,
+   "when": "CoopTether Pull fires",
+   "rule": {
+    "any": [
+     "achievement.coop_tether"
+    ]
+   },
+   "icon": "achievements/cp_tether.jpg",
+   "iconLocked": "achievements/cp_tether_locked.jpg",
+   "bothSeats": true
+  }
+ ]
+}

@@ -1,0 +1,100 @@
+{
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "source": "systems thread, Steam integration plan v1 (12/03)",
+ "app": {
+  "appId": 0,
+  "demoAppId": 0,
+  "devAppId": 480,
+  "note": "PLACEHOLDER: 0 until the Steamworks partner account and app exist. 480 is Valve's Spacewar sample for a local test only; never ship it. The demo is its own app id (Steam 'demo' type) linked to the full game."
+ },
+ "achievements": {
+  "file": "data/platform/achievements.json",
+  "storeEvery": "on unlock (batched to the next Tick)",
+  "guests": "Remote Play guests do not run the game, so they earn nothing; a native online guest earns only co-op and deed achievements, never story ones (no story credit for guests, Oriid 12/02)"
+ },
+ "cloud": {
+  "mode": "auto-cloud",
+  "quotaBytes": 104857600,
+  "maxFiles": 400,
+  "userDirName": "Ramiris",
+  "sync": ["saves/*.json", "saves/*.json.bak", "saves/*.png", "saves/guests/*.json", "soul.json", "soul/*.json"],
+  "skip": ["settings.cfg", "bindings.cfg", "remiris_settings.cfg", "session_log.cfg", "story_overrides.json", "logs/*", "qa/*", "dev/*", "playtest/*", "screenshots/*", "platform/*", "_selftest_saves/*", "selftest/*"],
+  "roots": {
+   "windows": "WinAppDataRoaming / Godot/app_userdata/Ramiris",
+   "linux": "LinuxXdgDataHome / godot/app_userdata/Ramiris",
+   "mac": "MacAppSupport / Godot/app_userdata/Ramiris"
+  },
+  "note": "Settings and key bindings stay per machine (a Deck and a desktop want different ones). Needs project.godot application/config/use_custom_user_dir=true and custom_user_dir_name=Ramiris before the first Steam build, or the folder name changes with every version title."
+ },
+ "presence": {
+  "maxLength": 256,
+  "tokens": {
+   "#Status_Menu": "In the menus",
+   "#Status_Demo": "Playing the demo: {#Act_%act%}",
+   "#Status_Act": "{#Act_%act%}, {#Place_%place%}",
+   "#Status_Labyrinth": "{#Act_%act%}, in {#Lab_%lab%}",
+   "#Status_Coop": "{#Act_%act%}, {#Place_%place%}, two players",
+   "#Act_prologue": "The Festival",
+   "#Act_1": "Act 1",
+   "#Act_2": "Act 2",
+   "#Act_3": "Act 3",
+   "#Act_4": "Act 4",
+   "#Act_5": "Act 5",
+   "#Act_epilogue": "After",
+   "#Place_city": "the city",
+   "#Place_east_farms": "the East Farms",
+   "#Place_verdant_crowns": "the Verdant Crowns",
+   "#Place_ice_range": "the Ice Range",
+   "#Place_whispering_groves": "the Whispering Groves",
+   "#Place_twin_mirrors": "the Twin Mirrors",
+   "#Place_endless_reach": "the Endless Reach",
+   "#Place_verdant_veil": "the Verdant Veil",
+   "#Place_azure_expanse": "the Azure Expanse",
+   "#Place_frostshatter_peaks": "the Frostshatter Peaks",
+   "#Place_wilds": "the wilds",
+   "#Lab_pyre": "the Pyre labyrinth",
+   "#Lab_hoarfrost": "the Hoarfrost labyrinth",
+   "#Lab_volt": "the Volt labyrinth",
+   "#Lab_aqua": "the Aqua labyrinth",
+   "#Lab_thrum": "the Thrum labyrinth",
+   "#Lab_old": "an old labyrinth"
+  },
+  "hiddenPlaces": ["rotting_edge", "kings_tomb"],
+  "hiddenLabyrinths": ["dawnlight", "draw"],
+  "note": "No spoilers and no meters: late places and the last two labyrinths show as 'the wilds' / 'an old labyrinth'; the Heart, virtues and endings are never shown. Tokens go into Steamworks as rich_presence_english.vdf (built by PlatformHub.PresenceVdf())."
+ },
+ "input": {
+  "manifest": "game_actions_0.vdf (PLACEHOLDER app id)",
+  "sets": {
+   "OnFoot": ["MoveForward", "MoveBack", "MoveLeft", "MoveRight", "LookLeft", "LookRight", "LookUp", "LookDown", "Jump", "Sprint", "Stealth", "Duck", "HandLeft", "HandRight", "PolaritySide", "PairNext", "PairPrev", "LeftHandMod", "PolarityRadial", "HotkeyRadial", "Dodge", "Embodied", "Use", "LockOn", "Spare", "MercyKill", "Inventory", "Settings", "ToggleHelp", "Manager"],
+   "Menu": ["ui_up", "ui_down", "ui_left", "ui_right", "ui_accept", "ui_cancel", "Settings", "Inventory"],
+   "Dialogue": ["ui_up", "ui_down", "ui_accept", "ui_cancel", "Use"]
+  },
+  "analog": {
+   "Move": ["MoveForward", "MoveBack", "MoveLeft", "MoveRight"],
+   "Camera": ["LookLeft", "LookRight", "LookUp", "LookDown"]
+  },
+  "devOnly": ["Debug", "TuningPowers", "DebugMenu", "DebugGodmode", "ReleaseMouse", "ToggleShake", "Prologue", "LoadPlaza", "AiDebugView", "LoadTestYard"],
+  "keyboardOnly": ["Hotkey1", "Hotkey2", "Hotkey3", "Hotkey4", "Hotkey5", "Hotkey6", "Hotkey7", "Hotkey8", "Hotkey9"],
+  "note": "Hotkey1-9 are keyboard shortcuts; HotkeyRadial is their pad form. Every OnFoot action must be reachable on a pad with no keyboard (Deck Verified). Dev-only actions are hidden in release and demo builds."
+ },
+ "demo": {
+  "feature": "demo",
+  "arg": "--demo",
+  "route": "slice_v1",
+  "lastQuest": "q_lab_pyre",
+  "carryOver": true,
+  "saveFlag": "save.demo",
+  "endCard": "The demo ends here. Wishlist Ramiris to keep your save.",
+  "note": "The demo is the vertical slice: the Festival to the Pyre labyrinth. Its saves carry into the full game (same user folder)."
+ },
+ "deck": {
+  "resolution": [1280, 800],
+  "minTextPx": 9,
+  "goodTextPx": 12,
+  "targetFps": 30,
+  "drawCallBudget": 400,
+  "note": "Valve's Deck Verified checks: see the checklist in the plan doc; the bench stage of tools/ci.sh measures the numbers."
+ }
+}
