@@ -490,6 +490,12 @@ public partial class FestivalCourse : Node3D
         var lit = new OmniLight3D { Name = "CitadelWindows", LightColor = new Color("#FFB866"), OmniRange = 40f, LightEnergy = 2f };
         geo.AddChild(lit);
         lit.Position = F(hillAt.X - 16f, hillAt.Y, top + 30f);
+        // v9 art swap (DRAFT): the proxy castle over the massing (gate toward the stair, east)
+        var grey = new System.Collections.Generic.List<GeometryInstance3D> { curtain, spire };
+        foreach (var n in geo.FindChildren("Citadel*", "", false, false))
+            if (n is GeometryInstance3D g && n.Name != "CitadelHill" && n.Name != "CitadelRamp") grey.Add(g);
+        if (Remiris.Art.ProxyLevel.Citadel(geo as Node3D, F(hillAt.X, hillAt.Y, top + 6f), 100f, grey) is Node3D castle)
+            castle.Rotation = new Vector3(0f, Mirror * -Mathf.Pi * 0.5f, 0f);
     }
 
     // ------------------------------------------------------------------ play

@@ -88,3 +88,6 @@ desktop.ini
 !*.cs.uid
 secrets/
 credentials/
+
+# v9 art swap: proxy models, unpacked by tools/fetch_proxy_art.sh (not in git)
+art/proxy/

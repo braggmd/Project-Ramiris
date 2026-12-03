@@ -1,0 +1,96 @@
+using System.Linq;
+using Godot;
+using Remiris.AI;
+using Remiris.Combat;
+using Remiris.Story;
+using Remiris.World;
+
+namespace Remiris.Art;
+
+/// <summary>v9 art swap (DRAFT): a proxy body on an <see cref="EnemyAI"/>, as its child "Look". Placement and looks only:
+/// the combat thread owns which clip plays when (<see cref="ProxyArt.HookAnim"/>). The model is half-turned (proxies face
+/// +Z, game bodies -Z); the greybox body stops rendering, and tells, cones, chains, wards and statuses keep showing.
+/// A boss wears its Keeper / Cassius / Wade model in place of the foe model.</summary>
+public partial class ProxyFoe : Node3D
+{
+    public EnemyAI Foe { get; private set; }
+    public string File { get; private set; } = "";
+    public Node3D Model { get; private set; }
+    public Node Driver { get; private set; }
+    float _hideT;
+
+    /// <summary>Dress a foe from its enemy kind. The sparring knight in Holm's yard (tag "yard") wears the knight model
+    /// on the cultist's clips (same bone tree). Null when the swap is off or the kind has no proxy.</summary>
+    public static ProxyFoe Dress(EnemyAI e)
+    {
+        if (e == null || !ProxyArt.On || !CombatAnim.Families.TryGetValue(e.Def.Id, out var family)) return null;
+        string file = CombatAnim.FileOf(family);
+        var model = CombatAnim.LoadModel(file);
+        if (model == null) return null;
+        if (e.Tag == "yard" && Reskin(model, "cast/yard_knight.glb", "knights_sword")) file = "cast/yard_knight.glb";
+        return Put(e, model, file);
+    }
+
+    /// <summary>A boss body: the Keeper's (or Cassius's, Wade's) model replaces the foe model.</summary>
+    public static ProxyFoe DressBoss(EnemyAI e, BossData data)
+    {
+        if (e == null || data == null || !ProxyArt.On || !ProxyArt.Bosses.TryGetValue(data.Id, out var b)) return null;
+        var model = ProxyArt.Make($"anim/{b.file}_anims.glb");
+        if (model == null) return null;
+        foreach (var n in e.GetChildren())   // retire the foe model and its driver
+            if (n is ProxyFoe || n is CombatAnimDriver) { e.RemoveChild(n); n.QueueFree(); }
+        if (b.weapon != null && model.FindChild("RightHandGrip", true, false) is Node3D grip && ProxyArt.Make($"weapons/{b.weapon}.glb") is Node3D w)
+            grip.AddChild(ProxyArt.Mark(w));   // the boss clips were posed with the blade along the grip's +Y
+        return Put(e, model, $"anim/{b.file}_anims.glb", boss: true);
+    }
+
+    static ProxyFoe Put(EnemyAI e, Node3D model, string file, bool boss = false)
+    {
+        ProxyArt.Toon(model);
+        var p = ProxyArt.Mark(new ProxyFoe { Name = ProxyArt.LookName, Foe = e, File = file, Model = ProxyArt.Mark(model) });
+        p.AddChild(model);
+        model.Rotation = new Vector3(0f, Mathf.Pi, 0f);
+        e.AddChild(p);
+        p.Driver = ProxyArt.HookAnim(e, p, foeFallback: !boss);   // a boss never takes its body kind's foe clips
+        if (p.GetParent() == null) e.AddChild(p);   // an older AttachFoe that declined leaves it loose
+        if (p.Driver == null) ProxyArt.LoopIdle(model);
+        p.CallDeferred(MethodName.HideBody);
+        return p;
+    }
+
+    /// <summary>Swap the animated model's meshes for another model with the same bone tree: the skin's model node takes
+    /// the anim model's name, so the clip tracks find it.</summary>
+    static bool Reskin(Node3D animScene, string skinFile, string weapon)
+    {
+        var skin = ProxyArt.Make(skinFile);
+        if (skin == null) return false;
+        var animModel = animScene.GetChildren().OfType<Node3D>().FirstOrDefault();
+        var skinModel = skin.GetChildren().OfType<Node3D>().FirstOrDefault();
+        if (animModel == null || skinModel == null || CombatAnim.FindPlayer(animScene) == null) { skin.QueueFree(); return false; }
+        string name = animModel.Name;
+        animScene.RemoveChild(animModel); animModel.QueueFree();
+        skin.RemoveChild(skinModel); skin.QueueFree();
+        skinModel.Name = name;
+        animScene.AddChild(skinModel);
+        animScene.MoveChild(skinModel, 0);
+        if (weapon != null && skinModel.FindChild("RightHandGrip", true, false) is Node3D grip && ProxyArt.Make($"weapons/{weapon}.glb") is Node3D w)
+            grip.AddChild(ProxyArt.Mark(w));
+        return true;
+    }
+
+    /// <summary>Hide the greybox, except tells, cones, chains, wards and status effects.</summary>
+    void HideBody()
+    {
+        if (Foe == null || !IsInstanceValid(Foe)) return;
+        ProxyArt.HideGreybox(Foe, n => n == this || n is StatusHost || n.Name.ToString().Contains("Chain")
+            || n.Name.ToString().Contains("Ward") || n.Name.ToString().Contains("Tell") || n.Name.ToString() == "SightCone");
+    }
+
+    public override void _Process(double delta)
+    {
+        // parts added a moment after the spawn (roles, gear) get hidden too
+        if (_hideT >= 0.3f) return;
+        _hideT += (float)delta;
+        if (_hideT >= 0.3f) HideBody();
+    }
+}

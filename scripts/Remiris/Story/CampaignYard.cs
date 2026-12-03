@@ -62,7 +62,8 @@ public partial class Campaign
         npc.SetMeta("who", Holm);
         AddChild(npc);
         npc.GlobalPosition = Clear(at);
-        HumanRig.MakeNpc(npc, 1.82f, new HumanRig.Look { Shirt = new Color("#2E4A6B"), Pants = new Color("#2A2A30") });
+        var rig = HumanRig.MakeNpc(npc, 1.82f, new HumanRig.Look { Shirt = new Color("#2E4A6B"), Pants = new Color("#2A2A30") });
+        Remiris.Art.ProxyRig.Dress(rig, "holm");   // v9 art swap (DRAFT)
         npc.AddChild(new Label3D
         {
             Text = Holm, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 36, PixelSize = 0.004f, OutlineSize = 8,

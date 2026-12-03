@@ -249,6 +249,7 @@ public partial class BossRunner : Node
             r.Braziers.Add(Brazier.Make(root, body.GlobalPosition + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * Constants.BrazierRing, p));
         }
         if (data.Moves.Count > 0) r.Moves = BossMoves.Attach(body, data, r.Ward, p);
+        Remiris.Art.ProxyFoe.DressBoss(body, data);   // v9 art swap (DRAFT): the Keeper's own body and clips
         return r;
     }
 

@@ -1129,7 +1129,7 @@
    "file": "anim/cult_cultist_anims.glb",
    "rig": "foes/cult_cultist.glb",
    "tris": 632,
-   "bytes": 99808,
+   "bytes": 99840,
    "materials": [
     "toon_c2a2232",
     "toon_c4a3a52",
@@ -1156,13 +1156,13 @@
      "family": "cultist",
      "model": "cult_cultist",
      "state": "windup",
-     "seconds": 1.25,
-     "frames": 75,
+     "seconds": 1.36,
+     "frames": 82,
      "fps": 60,
      "events": [
       [
        "glint_start",
-       0.4
+       0.6
       ],
       [
        "tell_ordinary",
@@ -1170,28 +1170,28 @@
       ],
       [
        "hit",
-       0.59
+       0.7
       ],
       [
        "recover",
-       0.65
+       0.76
       ]
      ],
      "loop": false,
-     "note": "Idle to the windup pose over 0.50 s, the swing through (0.15 s), recover (0.60 s). Glint on the weapon socket for the last 6 frames of the windup."
+     "note": "Idle to the windup pose over 0.61 s, the swing through (0.15 s), recover (0.60 s). Glint on the weapon socket for the last 6 frames of the windup."
     },
     {
      "clip": "EN_cultist_perilous",
      "family": "cultist",
      "model": "cult_cultist",
      "state": "perilous",
-     "seconds": 1.375,
-     "frames": 82,
+     "seconds": 1.41,
+     "frames": 85,
      "fps": 60,
      "events": [
       [
        "glint_start",
-       0.525
+       0.65
       ],
       [
        "tell_perilous",
@@ -1199,28 +1199,28 @@
       ],
       [
        "hit",
-       0.715
+       0.75
       ],
       [
        "recover",
-       0.775
+       0.81
       ]
      ],
      "loop": false,
-     "note": "Idle to the perilous pose over 0.62 s, the swing through (0.15 s), recover (0.60 s). Glint on the weapon socket for the last 6 frames of the windup."
+     "note": "Idle to the perilous pose over 0.66 s, the swing through (0.15 s), recover (0.60 s). Glint on the weapon socket for the last 6 frames of the windup."
     },
     {
      "clip": "EN_cultist_strike",
      "family": "cultist",
      "model": "cult_cultist",
      "state": "strike",
-     "seconds": 0.75,
-     "frames": 45,
+     "seconds": 0.9,
+     "frames": 54,
      "fps": 60,
      "events": [
       [
        "hit",
-       0.09
+       0.18
       ]
      ],
      "loop": false,
@@ -1308,7 +1308,7 @@
      "events": [
       [
        "glint_start",
-       0.45
+       0.558
       ],
       [
        "tell_ordinary",
@@ -1337,7 +1337,7 @@
      "events": [
       [
        "glint_start",
-       0.5875
+       0.6955
       ],
       [
        "tell_perilous",
@@ -1420,7 +1420,7 @@
    "file": "anim/cult_adept_anims.glb",
    "rig": "foes/cult_adept.glb",
    "tris": 656,
-   "bytes": 101756,
+   "bytes": 101772,
    "materials": [
     "toon_c24202e",
     "toon_c2e2a3e",
@@ -1447,13 +1447,13 @@
      "family": "adept",
      "model": "cult_adept",
      "state": "windup",
-     "seconds": 1.5,
-     "frames": 90,
+     "seconds": 2.28,
+     "frames": 137,
      "fps": 60,
      "events": [
       [
        "glint_start",
-       0.5
+       1.4
       ],
       [
        "tell_ordinary",
@@ -1461,15 +1461,15 @@
       ],
       [
        "hit",
-       0.72
+       1.5
       ],
       [
        "recover",
-       0.8
+       1.58
       ]
      ],
      "loop": false,
-     "note": "Idle to the windup pose over 0.60 s, the swing through (0.20 s), recover (0.70 s). Glint on the weapon socket for the last 6 frames of the windup."
+     "note": "Idle to the windup pose over 1.38 s, the swing through (0.20 s), recover (0.70 s). Glint on the weapon socket for the last 6 frames of the windup."
     },
     {
      "clip": "EN_adept_perilous",
@@ -1482,7 +1482,7 @@
      "events": [
       [
        "glint_start",
-       0.65
+       0.77
       ],
       [
        "tell_perilous",
@@ -1592,8 +1592,8 @@
      "family": "thrall",
      "model": "cult_thrall",
      "state": "windup",
-     "seconds": 1.33,
-     "frames": 80,
+     "seconds": 1.222,
+     "frames": 73,
      "fps": 60,
      "events": [
       [
@@ -1606,15 +1606,15 @@
       ],
       [
        "hit",
-       0.458
+       0.35
       ],
       [
        "recover",
-       0.53
+       0.422
       ]
      ],
      "loop": false,
-     "note": "Idle to the windup pose over 0.35 s, the swing through (0.18 s), recover (0.80 s). Glint on the weapon socket for the last 6 frames of the windup."
+     "note": "Idle to the windup pose over 0.24 s, the swing through (0.18 s), recover (0.80 s). Glint on the weapon socket for the last 6 frames of the windup."
     },
     {
      "clip": "EN_thrall_perilous",
@@ -1627,7 +1627,7 @@
      "events": [
       [
        "glint_start",
-       0.3375
+       0.4455
       ],
       [
        "tell_perilous",
@@ -1710,7 +1710,7 @@
    "file": "anim/cult_pack_hunter_anims.glb",
    "rig": "foes/cult_pack_hunter.glb",
    "tris": 696,
-   "bytes": 108208,
+   "bytes": 108212,
    "materials": [
     "toon_hunter",
     "toon_hunter_dk",
@@ -1739,13 +1739,13 @@
      "family": "hunter",
      "model": "cult_pack_hunter",
      "state": "windup",
-     "seconds": 1.1,
-     "frames": 66,
+     "seconds": 0.91,
+     "frames": 55,
      "fps": 60,
      "events": [
       [
        "glint_start",
-       0.25
+       0.15
       ],
       [
        "tell_ordinary",
@@ -1753,15 +1753,15 @@
       ],
       [
        "hit",
-       0.44
+       0.25
       ],
       [
        "recover",
-       0.5
+       0.31
       ]
      ],
      "loop": false,
-     "note": "Idle to the windup pose over 0.35 s, the swing through (0.15 s), recover (0.60 s). Glint on the weapon socket for the last 6 frames of the windup."
+     "note": "Idle to the windup pose over 0.16 s, the swing through (0.15 s), recover (0.60 s). Glint on the weapon socket for the last 6 frames of the windup."
     },
     {
      "clip": "EN_hunter_perilous",
@@ -1774,7 +1774,7 @@
      "events": [
       [
        "glint_start",
-       0.3375
+       0.4275
       ],
       [
        "tell_perilous",
@@ -1889,8 +1889,8 @@
      "family": "warden",
      "model": "cult_warden",
      "state": "windup",
-     "seconds": 1.58,
-     "frames": 95,
+     "seconds": 1.472,
+     "frames": 88,
      "fps": 60,
      "events": [
       [
@@ -1903,15 +1903,15 @@
       ],
       [
        "hit",
-       0.708
+       0.6
       ],
       [
        "recover",
-       0.78
+       0.672
       ]
      ],
      "loop": false,
-     "note": "Idle to the windup pose over 0.60 s, the swing through (0.18 s), recover (0.80 s). Glint on the weapon socket for the last 6 frames of the windup."
+     "note": "Idle to the windup pose over 0.49 s, the swing through (0.18 s), recover (0.80 s). Glint on the weapon socket for the last 6 frames of the windup."
     },
     {
      "clip": "EN_warden_perilous",
@@ -1924,7 +1924,7 @@
      "events": [
       [
        "glint_start",
-       0.65
+       0.758
       ],
       [
        "tell_perilous",
@@ -2037,8 +2037,8 @@
      "family": "hulk",
      "model": "cult_hulk",
      "state": "windup",
-     "seconds": 2.12,
-     "frames": 127,
+     "seconds": 1.988,
+     "frames": 119,
      "fps": 60,
      "events": [
       [
@@ -2051,15 +2051,15 @@
       ],
       [
        "hit",
-       1.032
+       0.9
       ],
       [
        "recover",
-       1.12
+       0.988
       ]
      ],
      "loop": false,
-     "note": "Idle to the windup pose over 0.90 s, the swing through (0.22 s), recover (1.00 s). Glint on the weapon socket for the last 6 frames of the windup."
+     "note": "Idle to the windup pose over 0.77 s, the swing through (0.22 s), recover (1.00 s). Glint on the weapon socket for the last 6 frames of the windup."
     },
     {
      "clip": "EN_hulk_perilous",
@@ -2072,7 +2072,7 @@
      "events": [
       [
        "glint_start",
-       1.025
+       1.157
       ],
       [
        "tell_perilous",
@@ -2155,7 +2155,7 @@
    "file": "anim/cult_skirler_anims.glb",
    "rig": "foes/cult_skirler.glb",
    "tris": 572,
-   "bytes": 98856,
+   "bytes": 98860,
    "materials": [
     "toon_skirler",
     "toon_goo",
@@ -2183,8 +2183,8 @@
      "family": "skirler",
      "model": "cult_skirler",
      "state": "windup",
-     "seconds": 1.2,
-     "frames": 72,
+     "seconds": 1.11,
+     "frames": 67,
      "fps": 60,
      "events": [
       [
@@ -2197,15 +2197,15 @@
       ],
       [
        "hit",
-       0.54
+       0.45
       ],
       [
        "recover",
-       0.6
+       0.51
       ]
      ],
      "loop": false,
-     "note": "Idle to the windup pose over 0.45 s, the swing through (0.15 s), recover (0.60 s). Glint on the weapon socket for the last 6 frames of the windup."
+     "note": "Idle to the windup pose over 0.36 s, the swing through (0.15 s), recover (0.60 s). Glint on the weapon socket for the last 6 frames of the windup."
     },
     {
      "clip": "EN_skirler_perilous",
@@ -2218,7 +2218,7 @@
      "events": [
       [
        "glint_start",
-       0.4625
+       0.5525
       ],
       [
        "tell_perilous",
@@ -2301,7 +2301,7 @@
    "file": "anim/cult_binder_anims.glb",
    "rig": "foes/cult_binder.glb",
    "tris": 944,
-   "bytes": 126212,
+   "bytes": 126204,
    "materials": [
     "toon_binder",
     "toon_goo",
@@ -2331,13 +2331,13 @@
      "family": "binder",
      "model": "cult_binder",
      "state": "windup",
-     "seconds": 1.45,
-     "frames": 87,
+     "seconds": 1.38,
+     "frames": 83,
      "fps": 60,
      "events": [
       [
        "glint_start",
-       0.45
+       0.5
       ],
       [
        "tell_ordinary",
@@ -2345,28 +2345,28 @@
       ],
       [
        "hit",
-       0.67
+       0.6
       ],
       [
        "recover",
-       0.75
+       0.68
       ]
      ],
      "loop": false,
-     "note": "Idle to the windup pose over 0.55 s, the swing through (0.20 s), recover (0.70 s). Glint on the weapon socket for the last 6 frames of the windup."
+     "note": "Idle to the windup pose over 0.48 s, the swing through (0.20 s), recover (0.70 s). Glint on the weapon socket for the last 6 frames of the windup."
     },
     {
      "clip": "EN_binder_perilous",
      "family": "binder",
      "model": "cult_binder",
      "state": "perilous",
-     "seconds": 1.5875,
-     "frames": 95,
+     "seconds": 1.78,
+     "frames": 107,
      "fps": 60,
      "events": [
       [
        "glint_start",
-       0.5875
+       0.9
       ],
       [
        "tell_perilous",
@@ -2374,15 +2374,15 @@
       ],
       [
        "hit",
-       0.8075
+       1.0
       ],
       [
        "recover",
-       0.8875
+       1.08
       ]
      ],
      "loop": false,
-     "note": "Idle to the perilous pose over 0.69 s, the swing through (0.20 s), recover (0.70 s). Glint on the weapon socket for the last 6 frames of the windup."
+     "note": "Idle to the perilous pose over 0.88 s, the swing through (0.20 s), recover (0.70 s). Glint on the weapon socket for the last 6 frames of the windup."
     },
     {
      "clip": "EN_binder_strike",

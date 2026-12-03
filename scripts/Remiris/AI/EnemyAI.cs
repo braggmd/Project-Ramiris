@@ -99,6 +99,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         e.Position = feet + Vector3.Up * 0.05f;
         parent.AddChild(e);
         e.GlobalPosition = feet + Vector3.Up * 0.05f;
+        Remiris.Art.ProxyFoe.Dress(e);   // v9 art swap (DRAFT): animated proxy body, visuals only
         return e;
     }
     static int _serial;

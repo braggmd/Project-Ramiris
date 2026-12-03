@@ -485,7 +485,10 @@ public partial class RegionKit : SliceKit
             {   // canon 12/03: the Citadel is a castle on a raised hill, west of the plaza and a bit north
                 var hill = new CsgCylinder3D { Name = "CitadelHill", Radius = 95f, Height = 40f, Sides = 28, Material = Mat("#5F6A4E"), UseCollision = true };
                 AddChild(hill); hill.GlobalPosition = at + Vector3.Up * 20f;
-                Block("CitadelKeep", at + Vector3.Up * 70f, new Vector3(30f, 60f, 26f), Mat("#B0A796"), true);
+                var keep = Block("CitadelKeep", at + Vector3.Up * 70f, new Vector3(30f, 60f, 26f), Mat("#B0A796"), true);
+                // v9 art swap (DRAFT): the proxy castle on the hilltop; the keep block keeps its collision
+                if (Remiris.Art.ProxyLevel.Citadel(this, Vector3.Zero, 90f, new GeometryInstance3D[] { keep }) is Node3D castle)
+                    castle.GlobalPosition = at + Vector3.Up * 40f;
                 at += Vector3.Up * 40f;
             }
             CityDistricts[id] = at;

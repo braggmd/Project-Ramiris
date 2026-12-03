@@ -68,7 +68,9 @@ public partial class Blockout : Node3D
     {
         var data = BlockoutData.Load(name);
         var b = new Blockout { Name = "Blockout_" + name, Data = data, Player = player, SpawnFoes = spawnFoes };
-        b.Make();   // before entering the tree, so the kit and anything else in _Ready see the whole level
+        b.Make();
+        // v9 art swap (DRAFT): the labyrinth's kit pieces over the block-out boxes (collision unchanged)
+        Remiris.Art.ProxyLevel.Dress(b._geo, data.Labyrinth, box => box.Material == b._wall ? "wall" : box.Material == b._floor ? "floor" : box.Material == b._pit ? "pit" : null);   // before entering the tree, so the kit and anything else in _Ready see the whole level
         b.Position = root is Node3D r3 && r3.IsInsideTree() ? r3.GlobalTransform.AffineInverse() * origin : origin;   // kits read world points in _Ready
         root.AddChild(b);
         b.GlobalPosition = origin;

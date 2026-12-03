@@ -34,7 +34,12 @@ public partial class Companion : CompanionActor
     public float Health { get; private set; } = Constants.CompanionHealth;
     public float MaxHealth => Constants.CompanionHealth;
     /// <summary>v9 combat round 4: which of the five this body fights as (CompanionCombat roles). The stand-in is Kaelin.</summary>
-    public string Who { get; set; } = Id;
+    public string Who
+    {
+        get => _who;
+        set { _who = value; if (GetNodeOrNull<HumanRig>("Human") is HumanRig rig) Remiris.Art.ProxyRig.Dress(rig, value); }
+    }
+    string _who = Id;
     public CompanionCombat Combat { get; private set; }
     /// <summary>Seized by a Binder: she cannot move or strike until the hold is broken.</summary>
     public bool Held;
@@ -53,7 +58,8 @@ public partial class Companion : CompanionActor
         var c = new Companion { Name = "Companion_" + Id, _p = p };
         root.AddChild(c);
         c.GlobalPosition = p.GlobalPosition + p.GlobalBasis * new Vector3(1.6f, 0f, 1.2f);
-        HumanRig.MakeNpc(c, 1.7f, new HumanRig.Look { Shirt = new Color("#3F6B5A"), Pants = new Color("#2A2A30"), Hair = new Color("#5A3A2A") });
+        var rig = HumanRig.MakeNpc(c, 1.7f, new HumanRig.Look { Shirt = new Color("#3F6B5A"), Pants = new Color("#2A2A30"), Hair = new Color("#5A3A2A") });
+        Remiris.Art.ProxyRig.Dress(rig, c.Who);   // v9 art swap (DRAFT)
         c.AddChild(new Label3D
         {
             Name = "Tag",

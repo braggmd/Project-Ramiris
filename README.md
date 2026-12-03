@@ -2,6 +2,8 @@
 
 Engine pin: Godot 4.7.2 .NET / C# (`RemirisTest.csproj`, `scripts/dev/setup.sh`). The editor project name is the v7.4 core-loop test. The window title comes from `GameTitle` (working title plus the WS0 build stamp). Sections below are the version history, newest first.
 
+v9 art swap (DRAFT): the proxy models are fetched, not committed. Run `tools/fetch_proxy_art.sh`, then `godot --headless --path . --import` (see `docs/art_swap.md`).
+
 # Remiris — Core-Loop Test Run v6.1 "Power Selector" (Godot 4.7.2 .NET / C#)
 
 v6.1 is built on v6. The v6 notes follow below.

@@ -199,6 +199,15 @@ public partial class EquipmentVisuals : Node3D
                 Add(new BoxMesh { Size = new Vector3(0.2f, 0.32f, 0.2f) }, PolarityVisuals.Basalt.Lightened(0.15f), new Vector3(0, 0, -0.9f), null, 0.8f);
                 break;
         }
+        // v9 art swap (DRAFT): the proxy weapon in the hand; the placeholder meshes stay (tests count them) but stop rendering
+        if (Remiris.Art.ProxyArt.Make(Remiris.Art.ProxyArt.WeaponFile(w.Id)) is Node3D proxy)
+        {
+            Remiris.Art.ProxyArt.HideGreybox(_weapon);
+            Remiris.Art.ProxyArt.Mark(proxy);
+            proxy.Name = "Proxy";
+            proxy.Rotation = new Vector3(-Mathf.Pi / 2f, 0, 0);   // grip at the origin, blade +Y -> down -Z from the hand
+            _weapon.AddChild(proxy);
+        }
     }
 
     static MeshInstance3D Mesh(Mesh m, Color c, Vector3 pos, float metal = 0.4f) => new()

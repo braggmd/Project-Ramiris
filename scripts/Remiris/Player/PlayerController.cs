@@ -349,6 +349,9 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
             {
                 Gear.HandAnchor = h => h == Remiris.Field.Hand.Left ? Rig.HandL : Rig.HandR;
                 Gear.FitBody(0.165f, 0.98f);
+                // v9 art swap (DRAFT): the proxy player model over the rig; the weapon rides its grip sockets
+                if (Remiris.Art.ProxyRig.Dress(Rig, "player") is Remiris.Art.ProxyRig proxy)
+                    Gear.HandAnchor = h => proxy.GameGrip(h == Remiris.Field.Hand.Left ? 0 : 1) ?? (h == Remiris.Field.Hand.Left ? Rig.HandL : Rig.HandR);
             }
         }
         ApplyStartLoadout();
