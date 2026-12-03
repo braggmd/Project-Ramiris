@@ -46,11 +46,14 @@ public partial class CoreLoopTest
         await Boss("archon_cassius", home + new Vector3(0f, 0f, 4f));
         var runnel = home + new Vector3(4f, 0.05f, -6f);
         ElementWorld.ApplyStimulusAt(runnel, Stimulus.Cold, 1f, 0.8f, P);
-        await Place(runnel, 0f, 2);
+        await Place(runnel, 0f, 30);   // let the boots settle on the ice first
         bool anchoredAt = arena.Anchored(P.GlobalPosition);
         var p0 = P.GlobalPosition;
+        var away = ((p0 - body.GlobalPosition) with { Y = 0f }).Normalized();
         mv.DebugStart("seal_pull"); await Rest();
-        float moved = (P.GlobalPosition - p0).Length();
+        // the seal's landing blow knocks the player straight away from him; anything else would be the pull
+        var mvd = (P.GlobalPosition - p0) with { Y = 0f };
+        float moved = (mvd - away * mvd.Dot(away)).Length();
         Check(anchoredAt && mv.SealHeld > 0 && moved < 0.6f, "arenafight Ice a player froze in Cassius's runnel holds them against the seal pull",
             $"anchored={anchoredAt} held={mv.SealHeld} moved={moved:0.00}", "arenafight");
 
@@ -91,13 +94,13 @@ public partial class CoreLoopTest
 
         // ---- the Chandler: in her dark a seat out of the light gets no tell text
         await Boss("hunt_chandler", home + new Vector3(0f, 0f, -2f));
-        await Place(home + new Vector3(8f, 0f, 2f), 0f, 2);
+        await Place(home + new Vector3(-7f, 0.1f, -3.5f), 0f, 2);   // beside a grate walk
         arena.Dim(10f);
         bool hidden = mv.TellHidden;
-        ElementWorld.ApplyStimulusAt(P.GlobalPosition + new Vector3(1f, 0f, 0f), Stimulus.Heat, 1f, 0.6f, P);
+        ElementWorld.ApplyStimulusAt(home + new Vector3(-7f, 0.05f, -6f), Stimulus.Heat, 1f, 0.6f, P);   // Pyre on the iron grate fizzles, and its glow lights 6 m
         await Frames(2);
         Check(hidden && !mv.TellHidden, "arenafight In the Chandler's dark the tell text is hidden until a Pyre cast lights the player",
-            $"hidden={hidden} after={mv.TellHidden}", "arenafight");
+            $"hidden={hidden} after={mv.TellHidden} cell={ElementWorld.CellAt(P.GlobalPosition)?.Now} lit={arena.LitAt(P.GlobalPosition)}", "arenafight");
 
         // ---- the Celestial's stopped sky: a prop thrown back lands as its element and hurts it
         await Boss("celestial_land", home + new Vector3(0f, 0f, -2f), "tier2");
