@@ -764,8 +764,7 @@ public partial class Campaign : Node3D
         return "bad";
     }
 
-    /// <summary>How many of the six priests are dead. Cassius is the seventh leader and is not counted: he always falls at the Act 5 door.</summary>
-    /// <summary>The priests under Cassius (five since Oriid cut the Vestal on 12/02/2026).</summary>
+    /// <summary>Cassius plus five priests. PriestCount is 5: Cassius is not counted. He falls at the Act 5 door.</summary>
     public static int PriestCount => StoryDraft.Priests.Count(p => p.Id != "cassius");
     public static int PriestsDown() => StoryDraft.Priests.Count(p => p.Id != "cassius" && StoryFlags.Has(FlagPriestDead + p.Id));
 
@@ -1515,7 +1514,7 @@ public partial class Campaign : Node3D
                 }
                 break;
             default:   // priests: a tall hood in a colour of their own
-                string hex = key switch { "kessel" => "#6A5030", "varn" => "#8A8A92", "ruhl" => "#4A3A6A", "saur" => "#C9A24A", "ondrak" => "#2A5A4A", "krenn" => "#D8D8E0", _ => "#444" };
+                string hex = key switch { "kessel" => "#6A5030", "varn" => "#8A8A92", "ruhl" => "#4A3A6A", "saur" => "#C9A24A", "ondrak" => "#2A5A4A", _ => "#444" };
                 Add(new CylinderMesh { TopRadius = 0.02f, BottomRadius = 0.2f, Height = 0.55f }, M(hex), new Vector3(0, top + 0.1f, 0.02f));
                 Add(new CylinderMesh { TopRadius = 0.22f, BottomRadius = 0.42f, Height = top * 0.55f }, M(hex), new Vector3(0, top * 0.3f, 0));
                 break;
