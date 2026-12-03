@@ -88,7 +88,7 @@ public partial class CoopSession : Node
 
     void OnJoy(long device, bool connected)
     {
-        if (!connected && Joined && device == CoopInput.PadOf[1]) { RequestLeave(); P1?.Post("Player 2's controller left. They leave at the next safe moment."); }
+        if (!connected && Joined && device == CoopInput.PadOf[1]) { RequestLeave(); P1?.Post(CoopText.P2PadLeft); }
     }
     public override void _EnterTree() => Input.JoyConnectionChanged += OnJoy;
     /// <summary>Fixes the pads before a join (the coop yard: pad 1 is player 1, pad 2 is player 2).</summary>
@@ -132,7 +132,7 @@ public partial class CoopSession : Node
         _p1Was = IsInstanceValid(P1) ? P1.GlobalPosition : Vector3.Zero;
         if (!JoinPending && !LeavePending) return;
         var why = Unsafe(P1);
-        if (why != null) { if (LastRefusal != why) P1?.Post($"Co-op: waiting ({why})"); LastRefusal = why; return; }
+        if (why != null) { if (LastRefusal != why) P1?.Post(CoopText.Waiting(why)); LastRefusal = why; return; }
         LastRefusal = "";
         if (JoinPending) Join();
         else if (LeavePending) Leave();
@@ -151,11 +151,11 @@ public partial class CoopSession : Node
         P1.GetParent().AddChild(p2);
         p2.GlobalPosition = Beside();
         P2 = p2;
-        p2.DeathOverride = () => { _down[1] = Constants.CoopP2Respawn; _hold[1] = 0f; _p2Down = 0f; P2Downs++; P1.Post("Player 2 is down. Hold Use beside them to revive"); return true; };
+        p2.DeathOverride = () => { _down[1] = Constants.CoopP2Respawn; _hold[1] = 0f; _p2Down = 0f; P2Downs++; P1.Post(CoopText.PartnerDown(CoopText.P2)); return true; };
         P1.DeathOverride = () =>
         {
             if (!Joined || Downed(1)) return false;   // both down: the solo game's respawn
-            _down[0] = Constants.CoopP2Respawn; _hold[0] = 0f; P1Downs++; P2.Post("Player 1 is down. Hold Use beside them to revive"); return true;
+            _down[0] = Constants.CoopP2Respawn; _hold[0] = 0f; P1Downs++; P2.Post(CoopText.PartnerDown(CoopText.P1)); return true;
         };
         StoryFlags.FlagSet += OnFlag;
         Remiris.Systems.Achievements.CoopJoin();
@@ -173,7 +173,7 @@ public partial class CoopSession : Node
         CoopFoes.Enable(GetTree());
         GuestSaves.Live = this;
         Joins++;
-        P1.Post("Player 2 joined");
+        P1.Post(CoopText.Joined); StoryFlags.Set(CoopText.TwoFlag);
     }
 
     void Leave()
@@ -195,12 +195,13 @@ public partial class CoopSession : Node
         P2.QueueFree(); P2 = null;
         CoopInput.End();
         Leaves++;
-        P1.Post("Player 2 left. Their XP and loot are saved.");
+        P1.Post(CoopText.Left); StoryFlags.Clear(CoopText.TwoFlag);
     }
 
     public override void _ExitTree()
     {
         StoryFlags.FlagSet -= OnFlag;
+        if (Joined) StoryFlags.Clear(CoopText.TwoFlag);
         if (IsInstanceValid(P1)) P1.DeathOverride = null;
         Input.JoyConnectionChanged -= OnJoy;
         if (GuestSaves.Live == this) GuestSaves.Live = null;
@@ -226,7 +227,7 @@ public partial class CoopSession : Node
             _down[s] -= d;
             if (_down[s] >= 0f) continue;
             _down[s] = -1f; _hold[s] = 0f;
-            if (s == 1) { _p2Down = -1f; P2.RespawnAt(Beside(), P1.Rotation.Y); P1.Post("Player 2 is back up"); }
+            if (s == 1) { _p2Down = -1f; P2.RespawnAt(Beside(), P1.Rotation.Y); P1.Post(CoopText.PartnerUp(CoopText.P2)); }
             else P1.BeginRespawn();
         }
     }
@@ -240,8 +241,8 @@ public partial class CoopSession : Node
         me.Health.SetCurrent(me.Health.MaxHealth * Constants.CoopReviveHealth);
         Revives++;
         Remiris.Systems.Achievements.CoopRevive();
-        Seat(1 - s).Post($"You got player {s + 1} back up");
-        me.Post($"Player {2 - s} got you back up");
+        Seat(1 - s).Post(CoopText.YouRevived(s == 1 ? CoopText.P2 : CoopText.P1));
+        me.Post(CoopText.RevivedYou(s == 1 ? CoopText.P1 : CoopText.P2));
     }
 
     /// <summary>The soft tether on the open map (CoopTether): a warning past 400 m, a pull beside player 1 past 600 m.
@@ -259,7 +260,7 @@ public partial class CoopSession : Node
             TetherPulls++;
             Tether = CoopTether.State.Free;
             Remiris.Systems.Achievements.CoopTether();
-            P2.Post("Pulled back to your partner");
+            P2.Post(CoopText.PulledBack(CoopText.P1));
         }
     }
 

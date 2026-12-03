@@ -1,0 +1,37 @@
+{
+  // [DRAFT - Claude] Holm's yard for two. Plays instead of the solo file while two players are in (needs coop.two). Lesson 5. The cracked panel.
+  "id": "ob_yard2_wall",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Sergeant Holm",
+      "line": "Last thing. That panel's rebuilt stone, and it's cracked. Hit it hard enough and it comes down. Hit it together and it comes down faster.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Sergeant Holm",
+      "line": "The old grey stone round the temple never breaks. Learn to tell them apart.",
+      "options": [
+        {
+          "text": "Break the panel.",
+          "goto": "c",
+          "set": [
+            "ob.yard.done"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "who": "Sergeant Holm",
+      "line": "There. Now go and put your hands on a rock. Come back and tell me if anything happened."
+    }
+  ],
+  "need": [
+    "ob.yard.on",
+    "coop.two"
+  ]
+}

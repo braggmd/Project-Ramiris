@@ -1,0 +1,23 @@
+{
+  // [DRAFT - Claude] Holm's yard for two. Plays instead of the solo file while two players are in (needs coop.two). Back past the yard after the Awakening, two players in. The one hint about tandems before the first one.
+  "id": "ob_yard2_after",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Sergeant Holm",
+      "line": "Look at the pair of you. Something's changed. Don't tell me, I can see it.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Sergeant Holm",
+      "line": "Old soldier's advice. When two of you hit the same thing at the same moment, with whatever you've got in your hands, it hits harder than both. Try it."
+    }
+  ],
+  "need": [
+    "aging.adult",
+    "coop.two"
+  ]
+}

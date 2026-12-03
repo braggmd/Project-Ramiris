@@ -1,0 +1,23 @@
+{
+  // [DRAFT - Claude] Holm's yard for two. Plays instead of the solo file while two players are in (needs coop.two). Lesson 3. After the first parry by either player.
+  "id": "ob_yard2_break",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Sergeant Holm",
+      "line": "See him rock? Clean hits wear his guard down, and a parry wears it most. Two of you wear it twice as fast.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Sergeant Holm",
+      "line": "One keeps him busy, the other gets round the side. When his guard goes, he reels."
+    }
+  ],
+  "need": [
+    "ob.yard.on",
+    "coop.two"
+  ]
+}

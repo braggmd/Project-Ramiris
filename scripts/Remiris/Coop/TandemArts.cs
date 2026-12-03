@@ -27,7 +27,7 @@ public static class TandemArts
     /// <summary>The 21 pairs. Radius 0 = the one foe; otherwise every foe within it.</summary>
     public static readonly Dictionary<string, Row> Pairs = new()
     {
-        [Key(Polarity.Thermal, Polarity.Kinetic)] = new("Thermal crack", "fire on frost cracks the foe open: a burst of steam and a deep posture crack",
+        [Key(Polarity.Thermal, Polarity.Kinetic)] = new("Steam crack", "fire on frost cracks the foe open: a burst of steam and a deep posture crack",
             Posture: 45f, Status: StatusIds.Steam, StatusSeconds: 3f, World: Polarity.Thermal, WorldStrength: 0.8f),
         [Key(Polarity.Thermal, Polarity.Electrostatic)] = new("Arc bloom", "the charge catches the flame and it blooms: everything close is thrown and set alight",
             Damage: 18f, Radius: 3f, Status: StatusIds.Burn, StatusSeconds: 3f, Blast: 1.2f),
@@ -57,18 +57,33 @@ public static class TandemArts
             Radius: 5f, Stun: 0.7f, Status: StatusIds.Revealed, StatusSeconds: 6f),
         [Key(Polarity.Aqua, Polarity.Resonant)] = new("Riptide ring", "the note rolls the water out: foes near are soaked and knocked back",
             Radius: 4f, Posture: 15f, Status: StatusIds.Wet, StatusSeconds: 6f, Blast: 0.8f),
-        [Key(Polarity.Aqua, Polarity.Gravitational)] = new("Undertow pull", "the current and the hook drag every foe near into a knot",
+        [Key(Polarity.Aqua, Polarity.Gravitational)] = new("Drowning knot", "the current and the hook drag every foe near into a knot",
             Radius: 6f, Pull: 4f, Status: StatusIds.Wet, StatusSeconds: 6f),
         [Key(Polarity.Aqua, Polarity.Luminous)] = new("Dawn spring", "water and light mend: both of you are healed", HealShare: 0.15f, Status: StatusIds.Revealed, StatusSeconds: 5f),
         [Key(Polarity.Resonant, Polarity.Gravitational)] = new("Hammer and anvil", "pulled onto the note: a huge posture hit", Posture: 60f, Pull: 1.5f),
         [Key(Polarity.Resonant, Polarity.Luminous)] = new("Clarion", "a ringing light: every foe near is revealed and rattled",
             Radius: 6f, Posture: 15f, Status: StatusIds.Revealed, StatusSeconds: 6f),
-        [Key(Polarity.Gravitational, Polarity.Luminous)] = new("Eclipse hook", "the dazzled foe is dragged out of its stance", Posture: 30f, Pull: 2f, Status: StatusIds.Dazzled, StatusSeconds: 2f),
+        [Key(Polarity.Gravitational, Polarity.Luminous)] = new("Blinding hook", "the dazzled foe is dragged out of its stance", Posture: 30f, Pull: 2f, Status: StatusIds.Dazzled, StatusSeconds: 2f),
     };
 
     /// <summary>Both players weave the same power: its echo.</summary>
     public static Row Echo(Polarity p) => new($"Twin {Remiris.Combat.WeaveArts.Table[p].Name.ToLowerInvariant()}",
         "the same art from both of you at once: it lands twice as hard on the foe's guard", Posture: 30f);
+
+    // VFX ids from the art thread (Claude/art/Coop_tandem_moves_looks_v1_OPTION.md): KT_fx_tandem_<a>_<b> in power order
+    // py ho vo aq th dr da; a seat-coloured mark decal on the first foe for the window; a thread between the players.
+    static readonly Polarity[] FxOrder = { Polarity.Thermal, Polarity.Kinetic, Polarity.Electrostatic, Polarity.Aqua, Polarity.Resonant, Polarity.Gravitational, Polarity.Luminous };
+    static readonly string[] FxCode = { "py", "ho", "vo", "aq", "th", "dr", "da" };
+    public static string Fx(Polarity a, Polarity b)
+    {
+        int i = System.Array.IndexOf(FxOrder, a), j = System.Array.IndexOf(FxOrder, b);
+        if (i > j) (i, j) = (j, i);
+        return $"KT_fx_tandem_{FxCode[i]}_{FxCode[j]}";
+    }
+    public static string MarkFx(int seat) => seat == 0 ? "KT_fx_tandem_mark_p1" : "KT_fx_tandem_mark_p2";
+    public const string ThreadFx = "KT_fx_tandem_thread";
+    /// <summary>The effect id of the last tandem (the VFX layer plays it on Went).</summary>
+    public static string LastFx { get; private set; } = "";
 
     public static Row For(Polarity a, Polarity b) => a == b ? Echo(a) : Pairs.TryGetValue(Key(a, b), out var r) ? r : null;
 
@@ -100,6 +115,7 @@ public static class TandemArts
         if (partner == null || _cooldown.TryGetValue(id, out var cd) && now < cd) return null;
         var row = For(partner.Power, p);
         if (row == null) return null;
+        LastFx = Fx(partner.Power, p);
         _cooldown[id] = now + CoopTuning.TandemCooldown;
         list.Clear();
         var other = GodotObject.InstanceFromId(partner.Weaver) as Node3D;
@@ -148,8 +164,8 @@ public static class TandemArts
         if (r.HealShare > 0f)
             foreach (var p in new[] { weaver, other })
                 if (p != null && GodotObject.IsInstanceValid(p) && HealthComponent.FindOn(p) is { } h) h.Heal(h.MaxHealth * r.HealShare);
-        if (weaver is Remiris.Player.PlayerController pc) pc.Post($"Tandem: {r.Name}");
-        if (other is Remiris.Player.PlayerController po) po.Post($"Tandem: {r.Name}");
+        if (weaver is Remiris.Player.PlayerController pc) pc.Post(CoopText.Tandem(r.Name));
+        if (other is Remiris.Player.PlayerController po) po.Post(CoopText.Tandem(r.Name));
         Remiris.Audio.AudioHooks.Play("sting_chase");
         Went?.Invoke(r.Name, target, weaver, other);
     }

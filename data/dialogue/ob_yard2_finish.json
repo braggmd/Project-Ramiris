@@ -1,0 +1,23 @@
+{
+  // [DRAFT - Claude] Holm's yard for two. Plays instead of the solo file while two players are in (needs coop.two). Lesson 4. The knight is broken.
+  "id": "ob_yard2_finish",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Sergeant Holm",
+      "line": "He's open. Finish him, whoever's closer. Don't both swing. Somebody always gets clipped.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Sparring knight",
+      "line": "...Ow. Both of you? Really?"
+    }
+  ],
+  "need": [
+    "ob.yard.on",
+    "coop.two"
+  ]
+}

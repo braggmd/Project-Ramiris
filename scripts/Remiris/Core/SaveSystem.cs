@@ -233,7 +233,7 @@ public static class SaveSystem
             Rocks = c.Rocks,
             HasBlade = c.HasBlade,
             EarlyPowers = Remiris.Shared.SaveFlags.EarlyPowers,
-            Flags = StoryFlags.All.ToList(),
+            Flags = StoryFlags.All.Where(f => f != Remiris.Coop.CoopText.TwoFlag).ToList(),   // v9 co-op: "two players in" is never saved
             Schema = Remiris.Coop.SaveSchema.Current,
             SeedHex = PlaythroughSeed.Hex,
             SeedSchema = PlaythroughSeed.Schema,
@@ -328,7 +328,7 @@ public static class SaveSystem
             Y = p.GlobalPosition.Y,
             Z = p.GlobalPosition.Z,
             Yaw = p.Rotation.Y,
-            Flags = StoryFlags.All.ToList(),
+            Flags = StoryFlags.All.Where(f => f != Remiris.Coop.CoopText.TwoFlag).ToList(),   // v9 co-op: "two players in" is never saved
             Schema = Remiris.Coop.SaveSchema.Current,
         }, null);
         AutoSaves++;

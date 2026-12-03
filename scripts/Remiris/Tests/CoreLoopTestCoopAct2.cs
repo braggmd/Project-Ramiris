@@ -51,7 +51,12 @@ public partial class CoreLoopTest
         bool down = p2.Health.IsDead && session.P2Downs == 1 && c.Fighting;
         // player 1 goes over and revives them (the bleed-out fallback has its own check under coop revive)
         P.TeleportTo(p2.GlobalPosition + Vector3.Right * 1.5f, 0f); P.ScriptedUse = true;
-        await Frames((int)(Constants.CoopReviveHold * 60f) + 20);
+        // since co-op round 2 the pack spreads, so more foes are on player 1 here and their hits push them; player 1 steps back in
+        for (int i = 0; i < (int)(Constants.CoopReviveHold * 60f) + 20; i++)
+        {
+            await Frame();
+            if (session.Downed(1) && p2.GlobalPosition.DistanceTo(P.GlobalPosition) > Constants.CoopReviveReach * 0.8f) P.TeleportTo(p2.GlobalPosition + Vector3.Right * 1.2f, P.Rotation.Y);
+        }
         P.ScriptedUse = false;
         bool up = !p2.Health.IsDead && p2.GlobalPosition.DistanceTo(P.GlobalPosition) < 4f && c.Fighting;
 

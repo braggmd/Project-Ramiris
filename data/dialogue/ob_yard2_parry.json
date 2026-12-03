@@ -1,0 +1,23 @@
+{
+  // [DRAFT - Claude] Holm's yard for two. Plays instead of the solo file while two players are in (needs coop.two). Lesson 2. The knight swings at whoever is nearer.
+  "id": "ob_yard2_parry",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Sergeant Holm",
+      "line": "Now he swings at you. Whoever he's facing, meet his blade right as it lands. The other one, watch the timing.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Sergeant Holm",
+      "line": "Too early and you're waving. Too late and you're on the floor. Right on the ring of it."
+    }
+  ],
+  "need": [
+    "ob.yard.on",
+    "coop.two"
+  ]
+}

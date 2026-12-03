@@ -205,12 +205,13 @@ public partial class CoreLoopTest
         await Frames(5);
         for (int i = 0; i < 30; i++) { if (c.Ui.CardOpen) c.Ui.Choice = 0; await Frames(2); }
         bool p2String = c.YardLesson == "parry" && c.YardLessons == 1;
+        bool twoTalk = StoryFlags.Has(CoopText.TwoFlag) && StoryFlags.Has("scene.ob_yard2_intro") && StoryFlags.Has("scene.ob_yard2_string") && !StoryFlags.Has("scene.ob_yard_intro");
         c.Shutdown();
         await Frames(3);
         p2.HitOverride = null; P.HitOverride = null;   // the yard was cut short (it restores both seats when it finishes)
-        Check(called && blades && p2String,
-            "coop2 Holm's yard takes two: player 2 coming near calls him, each player gets a practice blade and soft hits, and player 2's string completes the string lesson",
-            $"called={called} blades={blades} p2String={p2String} lesson={c.YardLesson} lessons={c.YardLessons}", "coop2");
+        Check(called && blades && p2String && twoTalk,
+            "coop2 Holm's yard takes two: player 2 coming near calls him, each player gets a practice blade and soft hits, and player 2's string completes the string lesson; with two in (flag coop.two) Holm speaks the two-player talk files",
+            $"called={called} blades={blades} p2String={p2String} lesson={c.YardLesson} lessons={c.YardLessons} twoTalk={twoTalk}", "coop2");
 
         // ---- 5. labyrinth puzzles take either player: player 2 walking up to Volt's source wakes it, player 2's caster is hooked
         // to the pieces, and player 2 can carry Hoarfrost's lantern (their own off hand is taken, player 1's is not)
@@ -251,7 +252,18 @@ public partial class CoreLoopTest
 
         StoryFlags.ClearPrefix("ob."); StoryFlags.ClearPrefix("scene.ob_");
         foe.QueueFree();
-        session.RequestLeave(); await Frames(3); session.QueueFree();
+        bool flagOn = StoryFlags.Has(CoopText.TwoFlag);
+        var saveFlags = StoryFlags.All.Where(f => f != CoopText.TwoFlag).ToList();   // what SaveSystem writes
+        session.RequestLeave(); await Frames(3);
+        bool flagOff = !StoryFlags.Has(CoopText.TwoFlag) && !session.Joined;
+        bool renamed = TandemArts.For(Polarity.Thermal, Polarity.Kinetic).Name == "Steam crack" && TandemArts.For(Polarity.Aqua, Polarity.Gravitational).Name == "Drowning knot"
+                       && TandemArts.For(Polarity.Gravitational, Polarity.Luminous).Name == "Blinding hook";
+        bool fx = TandemArts.Fx(Polarity.Aqua, Polarity.Electrostatic) == "KT_fx_tandem_vo_aq" && TandemArts.Fx(Polarity.Thermal, Polarity.Thermal) == "KT_fx_tandem_py_py" && TandemArts.LastFx == "KT_fx_tandem_vo_aq";
+        bool words = !CoopText.PartnerDown("Player 2").Contains("F1") && CoopText.PartnerDown("Player 2").Contains("hold Use") && CoopText.Waiting("in combat") == "Co-op waiting: a fight is on.";
+        Check(flagOn && flagOff && !saveFlags.Contains(CoopText.TwoFlag) && renamed && words && fx,
+            "coop2 co-op text: the flag coop.two is on while player 2 is in, off when they leave and never saved; the three tandem renames (Steam crack, Drowning knot, Blinding hook); status posts use the story wording with no key names; each tandem names the art thread's effect id (KT_fx_tandem_vo_aq for Live tide)",
+            $"on={flagOn} off={flagOff} renamed={renamed} words={words} fx={fx} ({TandemArts.LastFx})", "coop2");
+        session.QueueFree();
         DebugSettings.UnlimitedPowers = unlimited;
         ReleaseAll();
         await Frames(5);

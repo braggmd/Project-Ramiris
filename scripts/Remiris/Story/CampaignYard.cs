@@ -101,7 +101,7 @@ public partial class Campaign
     async Task HolmYard(int g, Node3D holm)
     {
         YardRunning = true;
-        await Scene(g, "ob_yard_intro", Holm);
+        await Scene(g, YardTalk("ob_yard_intro"), Holm);
         if (!Alive(g) || !StoryFlags.Has(YardOn)) { YardRunning = false; return; }
         foreach (var s in YardSeats())
             if (s.Combat.Weapon == null)
@@ -141,14 +141,14 @@ public partial class Campaign
 
         // 1. the string
         YardLesson = "string";
-        await Scene(g, "ob_yard_string", Holm);
+        await Scene(g, YardTalk("ob_yard_string"), Holm);
         int fin0 = Sum(s => s.Combat.FinishersStarted);
         await YardWait(g, () => Sum(s => s.Combat.FinishersStarted) > fin0, Constants.YardLessonSeconds);
         YardLessons++;
 
         // 2. the parry: he swings now
         YardLesson = "parry";
-        await Scene(g, "ob_yard_parry", Holm);
+        await Scene(g, YardTalk("ob_yard_parry"), Holm);
         int par0 = Sum(s => s.Parries);
         knight.Target = _kid; knight.Freeze_(false);
         await YardWait(g, () => Sum(s => s.Parries) > par0, Constants.YardLessonSeconds, Spar);
@@ -157,7 +157,7 @@ public partial class Campaign
         // 3. the break
         YardLesson = "break";
         knight.Freeze_(true);
-        await Scene(g, "ob_yard_break", Holm);
+        await Scene(g, YardTalk("ob_yard_break"), Holm);
         knight.Freeze_(false);
         int br0 = knight.PostureBreaks;
         await YardWait(g, () => knight.PostureBreaks > br0, Constants.YardLessonSeconds, Spar);
@@ -166,15 +166,15 @@ public partial class Campaign
 
         // 4. the finisher, said over the fight while he reels
         YardLesson = "finish";
-        StoryFlags.Set("scene.ob_yard_finish");
-        HolmSays("ob_yard_finish", 0);
+        StoryFlags.Set("scene.ob_yard_finish");   // the solo flag either way (the two-player file replaces it one for one)
+        HolmSays(YardTalk("ob_yard_finish"), 0);
         int cr0 = knight.Crushes;
         await YardWait(g, () => knight.Crushes > cr0, Constants.YardLessonSeconds, () =>
         {
             if (!knight.PostureBroken) knight.AddPosture(knight.PostureMax * 2f, _kid);   // he stays open until you finish him
             knight.Freeze_(true);
         });
-        if (knight.Crushes > cr0) HolmSays("ob_yard_finish", 1);
+        if (knight.Crushes > cr0) HolmSays(YardTalk("ob_yard_finish"), 1);
         YardLessons++;
         knight.Freeze_(true);
         await YardWait(g, () => false, 1.2f);
@@ -184,7 +184,7 @@ public partial class Campaign
         var panelAt = _kid.GlobalPosition - side * 2.4f;
         YardPanel = YardWall(panelAt, side);
         if (IsInstanceValid(knight)) knight.QueueFree();
-        await Scene(g, "ob_yard_wall", Holm);
+        await Scene(g, YardTalk("ob_yard_wall"), Holm);
         await YardWait(g, () => YardPanel == null || !IsInstanceValid(YardPanel) || YardPanel.Broken, Constants.YardLessonSeconds);
         YardLessons++;
 
@@ -193,6 +193,8 @@ public partial class Campaign
         YardLesson = "done";
         YardRunning = false;
     }
+    /// <summary>v9 co-op: Holm's two-player file when two are in and it is loaded (Claude/story/Coop_text_v1_OPTION.md).</summary>
+    string YardTalk(string id) => Remiris.Coop.CoopText.TalkFor(id, _dialogueIds.Contains);
     bool _softHit;
     /// <summary>v9 co-op: everyone in Holm's yard (the story player alone when solo).</summary>
     List<Remiris.Player.PlayerController> YardSeats() => Remiris.Coop.CoopWorld.Seats(GetTree(), _kid);

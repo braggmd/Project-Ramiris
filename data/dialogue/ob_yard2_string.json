@@ -1,0 +1,23 @@
+{
+  // [DRAFT - Claude] Holm's yard for two. Plays instead of the solo file while two players are in (needs coop.two). Lesson 1. Either player's string completes it.
+  "id": "ob_yard2_string",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Sergeant Holm",
+      "line": "Swing. Swing again before the first one's done. And again. Both of you, and don't hit each other.",
+      "next": "b"
+    },
+    {
+      "id": "b",
+      "who": "Sergeant Holm",
+      "line": "Three in a row, the last one heavy. That's a string. Stop halfway and it starts over. Watch each other's rhythm. Everyone has one."
+    }
+  ],
+  "need": [
+    "ob.yard.on",
+    "coop.two"
+  ]
+}

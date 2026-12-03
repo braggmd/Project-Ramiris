@@ -1,0 +1,43 @@
+{
+  // [DRAFT - Claude] Holm's yard for two. Plays instead of the solo file while two players are in (needs coop.two). Either player near the gate calls him.
+  "id": "ob_yard2_intro",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Sergeant Holm",
+      "line": "Two of you! Good. Stone Day bouts. Everyone gets knocked down once, and now you can pick each other up.",
+      "options": [
+        {
+          "text": "Teach us.",
+          "goto": "yes",
+          "set": [
+            "ob.yard.on"
+          ]
+        },
+        {
+          "text": "We've had lessons.",
+          "goto": "skip",
+          "set": [
+            "ob.yard.skipped"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yes",
+      "who": "Sergeant Holm",
+      "line": "Two practice blades. Mind the edges. There aren't any, but mind them anyway."
+    },
+    {
+      "id": "skip",
+      "who": "Sergeant Holm",
+      "line": "Then you can both show me some other day. The yard's here on the way back."
+    }
+  ],
+  "need": [
+    "act1.temple.called",
+    "coop.two"
+  ]
+}
