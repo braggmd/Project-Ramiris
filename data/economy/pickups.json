@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Every pickup is useful (Oriid direct 12/02: weapons, armor, vanity, no junk; card 12/03: ore, timber
+  // and hides pay the smith, herbs/berries/honey heal, trophies are vanity). This file turns the raw names that
+  // gathering nodes and hunts give (ecology.json) into real items. Numbers are PROTOTYPE [GUESS].
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  // raw name -> the items.json row it becomes (hides become the smith's hide tiers)
+  "alias": {
+    "hide_small": "cloth_and_hide_rough",
+    "hide": "cloth_and_hide_rough",
+    "hide_heavy": "cloth_and_hide_woven",
+    "hide_fine": "cloth_and_hide_oiled"
+  },
+  // raw name -> marks paid straight into the purse
+  "marks": { "marks_small": 4, "marks": 12 },
+  // small heals eaten from the pack: D-pad up with no bandage eats the best one. hp / stamina / energy.
+  "heal": {
+    "honey":       { "hp": 12, "stamina": 20 },
+    "meat":        { "hp": 14, "stamina": 10 },
+    "fish_glow":   { "hp": 10, "stamina": 10, "energy": 6 },
+    "herb":        { "hp": 9 },
+    "mushroom":    { "hp": 8 },
+    "meat_small":  { "hp": 8, "stamina": 6 },
+    "berry":       { "hp": 6, "stamina": 15 },
+    "root":        { "hp": 6, "stamina": 10 },
+    "glow_moss":   { "energy": 10 }
+  }
+}

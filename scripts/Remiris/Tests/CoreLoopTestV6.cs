@@ -42,6 +42,7 @@ public partial class CoreLoopTest
         if (TagOn("levels")) await MissingTalkTests();
         if (TagOn("talkui")) await TalkUiTests();
         if (TagOn("smith")) await SmithTests();
+        if (TagOn("smith")) await PickupTests();
         if (TagOn("powersync")) await PowerSyncTests();
         if (TagOn("foecast")) await FoeCastTests();
         if (TagOn("m1")) await M1Tests();

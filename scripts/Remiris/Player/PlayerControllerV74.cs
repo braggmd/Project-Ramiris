@@ -116,12 +116,27 @@ public partial class PlayerController
         ItemInstance found = null;
         foreach (var p in Inventory.Items)
             if (p.Item.Def.Effect == ConsumableEffect.DelayedHeal && p.Item.Count > 0) { found = p.Item; break; }
+        if (found == null && EatForage()) return;
         if (found == null) { HealRefusals++; Remiris.Debugging.SessionLog.Heal("none", 0f, Health.Current); Post("No healing item"); return; }
         _healItem = found;
         _healT = 0f;
         _healDamageMark = Health.TotalDamageTaken;
         HealStarts++;
         Post("Bandage...");
+    }
+
+    /// <summary>No bandage: eat the best forage heal from the pack at once (card 12/03: herbs, berries, honey heal a little).</summary>
+    public bool EatForage()
+    {
+        string id = Remiris.Systems.Pickups.BestHeal();
+        if (id == "") return false;
+        var h = Remiris.Systems.Pickups.Eat(id);
+        if (h == null) return false;
+        if (h.Hp > 0f) Health.Heal(h.Hp);
+        if (h.Stamina > 0f) Stamina.Restore(h.Stamina);
+        if (h.Energy > 0f) Energy.Restore(h.Energy);
+        Post($"Ate {Remiris.Systems.Items.Get(id)?.Name ?? id} +{h.Hp:0}");
+        return true;
     }
 
     public void GiveRamirisCrystal(bool child = false)
