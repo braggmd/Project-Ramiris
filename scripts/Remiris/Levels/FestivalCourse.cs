@@ -37,7 +37,7 @@ namespace Remiris.Levels;
 /// - the_spare: the pinned runner; hold Use 2 s on the frame (lift), Use on the satchel (take), or walk on (past).
 ///   Sets WorldState "heart.major.01" and StoryFlags fest.spare.&lt;choice&gt;.
 /// - spine_street: a Handler, two Thralls, a rain barrel hide spot, a shadow path and a bell.
-/// - citadel_stair: the corpse blade spot, a Pack Hunter and the stair; the top raises Completed. Collision steps return only when <see cref="WalkableCitadelStair"/> is set.
+/// - citadel_stair: the corpse blade spot, a Pack Hunter and the stair; the top raises Completed.
 /// Cutscenes, talks and the built grab stay with the game thread: this course raises events for them.</summary>
 public partial class FestivalCourse : Node3D
 {
@@ -53,8 +53,6 @@ public partial class FestivalCourse : Node3D
     }
 
     /// <summary>Where each beat sits (file frame) and how close counts as reaching it. From each beat's "where".</summary>
-    /// <summary>OPTION. False: the Citadel climb is the cutscene only, with no collision steps. True: the old walkable stair.</summary>
-    public static bool WalkableCitadelStair = false;
     public static readonly Dictionary<string, (Vector2 at, float radius)> Spots = new()
     {
         ["origin_family"] = (new(60f, 9f), 4f),      // "a family flat off the east spoke street, about 60 m from the pillar"
@@ -128,27 +126,7 @@ public partial class FestivalCourse : Node3D
         if (emit > 0f) { m.EmissionEnabled = true; m.Emission = new Color(hex); m.EmissionEnergyMultiplier = emit; }
         return m;
     }
-    static readonly StandardMaterial3D Stone = M("#6A5847"), Wall = M("#4A4038"), Wood = M("#6B4E33"), Iron = M(FestivalTuningLevels.IronAlbedo), BrassPave = M(FestivalTuningLevels.BrassPaving), Curb = M(FestivalTuningLevels.FlagCurb);
-    static readonly ShaderMaterial Street = Flagstone();
-    static ShaderMaterial Flagstone()
-    {
-        var m = new ShaderMaterial { Shader = GD.Load<Shader>("res://art/kit/shaders/flagstone.gdshader") };
-        float G(string key, float fallback) => Remiris.Tuning.LiveTuning.Get(key, fallback);
-        m.SetShaderParameter("col_a", new Color(FestivalTuningLevels.FlagA));
-        m.SetShaderParameter("col_b", new Color(FestivalTuningLevels.FlagB));
-        m.SetShaderParameter("col_c", new Color(FestivalTuningLevels.FlagC));
-        m.SetShaderParameter("col_d", new Color(FestivalTuningLevels.FlagD));
-        m.SetShaderParameter("joint_col", new Color(FestivalTuningLevels.FlagJoint));
-        m.SetShaderParameter("stone_min", G("festival.flag_stone_min", FestivalTuningLevels.FlagStoneMin));
-        m.SetShaderParameter("stone_max", G("festival.flag_stone_max", FestivalTuningLevels.FlagStoneMax));
-        m.SetShaderParameter("joint_min", G("festival.flag_joint_min", FestivalTuningLevels.FlagJointMin));
-        m.SetShaderParameter("joint_max", G("festival.flag_joint_max", FestivalTuningLevels.FlagJointMax));
-        m.SetShaderParameter("pool_radius", G("festival.flag_pool_radius", FestivalTuningLevels.FlagPoolRadius));
-        m.SetShaderParameter("pool_gain", G("festival.flag_pool_gain", FestivalTuningLevels.FlagPoolGain));
-        m.SetShaderParameter("rough_lo", G("festival.flag_rough_lo", FestivalTuningLevels.FlagRoughLo));
-        m.SetShaderParameter("rough_hi", G("festival.flag_rough_hi", FestivalTuningLevels.FlagRoughHi));
-        return m;
-    }
+    static readonly StandardMaterial3D Stone = M("#6A5847"), Street = M("#6A5847"), Wall = M("#4A4038"), Wood = M("#6B4E33"), Iron = M(FestivalTuningLevels.IronAlbedo), BrassPave = M(FestivalTuningLevels.BrassPaving), Curb = M(FestivalTuningLevels.FlagCurb);
     static readonly StandardMaterial3D Canvas = M("#8E3A2E"), Brass = M("#C9A24A", 0.4f), Npc = M("#C9B48A"), Friend = M("#5E9A6A"), Guard = M("#1F2B4A"),
         Mark = M("#F2C26B", 0.6f, 0.45f), Shadow = M("#1A1A22", 0f, 0.5f);
 
@@ -214,7 +192,6 @@ public partial class FestivalCourse : Node3D
         var l = new OmniLight3D { Name = name, LightColor = new Color(FestivalTuningLevels.LampColor), LightEnergy = LiveTuning.Get("festival.lamp_energy", FestivalTuningLevels.LampEnergy), OmniRange = LiveTuning.Get("festival.lamp_range", FestivalTuningLevels.LampLightRange) };
         parent.AddChild(l);
         l.Position = F(x, z, 3.3f);
-        _lampXz.Add(new Vector2(x, z));
         return l;
     }
     Node3D Bell(string id, string beat, float x, float z, float y)
@@ -303,17 +280,6 @@ public partial class FestivalCourse : Node3D
             var mark = Piece("beat_" + b.Data.Id, "beat", F(b.At.X, b.At.Y, 0.02f), b.Data.Id);
             mark.AddChild(new MeshInstance3D { Name = "Ring", Mesh = new TorusMesh { InnerRadius = b.Radius - 0.08f, OuterRadius = b.Radius }, MaterialOverride = Mark, Visible = Blockout.ShowLabels });
         }
-        PushLampPools();
-    }
-
-    readonly List<Vector2> _lampXz = new();
-    void PushLampPools()
-    {
-        int n = Mathf.Min(_lampXz.Count, 20);
-        var arr = new Vector2[20];
-        for (int i = 0; i < n; i++) arr[i] = _lampXz[i];
-        Street.SetShaderParameter("lamp_count", n);
-        Street.SetShaderParameter("lamps", arr);
     }
 
     void BuildFamily(Node geo)
@@ -486,10 +452,8 @@ public partial class FestivalCourse : Node3D
         Span(geo, "SpineBellPost", 189.9f, 190.1f, -57.6f, -57.4f, 0f, 2.6f, Wood);
         Bell("spine_bell", "spine_street", 190f, -57.8f, 2.2f);
         for (int i = 0; i < 4; i++) Lamp(geo, $"SpineLamp{i}", 140f + i * 22f, -34f - i * 11f + 4.5f);
-        // OPTION. The climb is the cutscene. WalkableCitadelStair brings the old collision steps back.
-        if (WalkableCitadelStair)
-            for (int i = 0; i < 6; i++) Span(geo, $"SpineStair{i}", 222f + i * 0.8f, 230f, -79f, -71f, -0.5f, 0.35f * (i + 1), Stone);
-        else Span(geo, "CitadelApproach", 222f, 244f, -79f, -71f, -0.5f, 0f, Stone);
+        // the Citadel Spine stair: five steps up east from x=222
+        for (int i = 0; i < 6; i++) Span(geo, $"SpineStair{i}", 222f + i * 0.8f, 230f, -79f, -71f, -0.5f, 0.35f * (i + 1), Stone);
         Piece("corpse_blade", "pickup", F(224f, -73.5f, 0.1f), "citadel_stair");
         Piece("cs_p_citadel_stair", "cutscene", F(229f, -75f, 2.1f), "citadel_stair");
     }

@@ -485,18 +485,11 @@ public partial class CoreLoopTest
             && Mathf.IsEqualApprox(night.GlowBloom, FestivalTuningLevels.GlowBloom);
         bool brassLines = c.FindChild("EastSpokeBrass0", true, false) != null && c.FindChild("PlazaBrassE", true, false) != null;
         var spoke = c.FindChild("EastSpoke", true, false) as CsgBox3D;
-        var flag = spoke?.Material as ShaderMaterial;
-        bool stones = flag?.Shader != null && flag.GetShaderParameter("col_a").AsColor().IsEqualApprox(new Color(FestivalTuningLevels.FlagA))
-            && flag.GetShaderParameter("col_b").AsColor().IsEqualApprox(new Color(FestivalTuningLevels.FlagB))
-            && flag.GetShaderParameter("col_d").AsColor().IsEqualApprox(new Color(FestivalTuningLevels.FlagD))
-            && flag.GetShaderParameter("joint_col").AsColor().IsEqualApprox(new Color(FestivalTuningLevels.FlagJoint))
-            && Mathf.IsEqualApprox(flag.GetShaderParameter("stone_min").AsSingle(), FestivalTuningLevels.FlagStoneMin)
-            && Mathf.IsEqualApprox(flag.GetShaderParameter("stone_max").AsSingle(), FestivalTuningLevels.FlagStoneMax)
-            && Mathf.IsEqualApprox(flag.GetShaderParameter("pool_radius").AsSingle(), FestivalTuningLevels.FlagPoolRadius);
+        bool streetSlab = spoke?.Material is StandardMaterial3D streetMat && streetMat.AlbedoColor.IsEqualApprox(new Color("#6A5847"));
         var curb = c.FindChild("EastCurbN", true, false) as CsgBox3D;
         bool curbOk = curb?.Material is StandardMaterial3D curbMat && curbMat.AlbedoColor.IsEqualApprox(new Color(FestivalTuningLevels.FlagCurb));
-        Check(stones && curbOk, "festival street is flagstone: four stone colours, dark joints, a lamp pool, and a slate curb",
-            $"shader={flag?.Shader != null} curb={curb?.Name}", "levels");
+        Check(streetSlab && curbOk, "festival street is the solid slab and the east curb is slate",
+            $"street={spoke?.Material} curb={curb?.Name}", "levels");
         bool built = c != null && c.Beats.Count == 14 && lv.Data.Errors.Count == 0 && lv.Start.DistanceTo(c.StartFor("family")) < 0.01f
             && night != null && night.FogEnabled && night.TonemapMode == Godot.Environment.ToneMapper.Filmic && night.GlowEnabled
             && c.GetNodeOrNull<DirectionalLight3D>("DuskSun") != null;
@@ -532,11 +525,11 @@ public partial class CoreLoopTest
         // the Citadel stair top ends the run
         c.Step(c.W(228f, -75f, 2.2f), 0.05f, false);
         bool notYet = !c.Done;   // the stair top leads into the Lockdown gate room; the run ends when its talk ends
-        c.Step(c.W(236f, -75f, 0.2f), 0.05f, false);
+        c.Step(c.W(236f, -75f, 2.2f), 0.05f, false);
         if (c.Talk.Running) c.Talk.Through();
         bool won = notYet && c.Done && StoryFlags.Has("fest.escape.done");
         int foes = c.Foes.Count, lampsOut = c.LampsOut;
-        bool noSteps = !FestivalCourse.WalkableCitadelStair && c.FindChildren("*", "", true, false).All(n => !n.Name.ToString().StartsWith("SpineStair"));
+        bool steps = c.FindChildren("*", "", true, false).Any(n => n.Name.ToString().StartsWith("SpineStair"));
         lv.QueueFree();
         await Frames(2);
         // a second run: lifting the frame instead
@@ -553,11 +546,11 @@ public partial class CoreLoopTest
         StoryFlags.ClearPrefix("fest."); WorldState.Set("heart.major.01", "");
         var stairBeat = c.Beats.First(b => b.Data.Id == "citadel_stair");
         var foot = FestivalCourse.Spots["citadel_stair"];
-        bool stairWords = stairBeat.Data.Teaches == "The climb is a cutscene" && stairBeat.Data.Status == "Cutscene only (no fight, no pickup)"
+        bool stairWords = stairBeat.Data.Teaches == "The first fight and the parry" && stairBeat.Data.Status == "Partial (blade, Pack Hunter, bite built; cutscene data only)"
             && foot.at == new Vector2(225f, -75f) && Mathf.IsEqualApprox(foot.radius, 4f);
-        bool stairCut = noSteps && stairCue == "cs_p_citadel_stair" && order.Contains("citadel_stair") && won && stairWords;
-        Check(stairCut, "citadel stair is a cutscene: no collision steps, the beat plays cs_p_citadel_stair, and the run still finishes",
-            $"steps={noSteps} cue={stairCue} won={won}", "levels");
+        bool stairCut = steps && stairCue == "cs_p_citadel_stair" && order.Contains("citadel_stair") && won && stairWords;
+        Check(stairCut, "citadel stair has its collision steps, the beat plays cs_p_citadel_stair, and the run still finishes",
+            $"steps={steps} cue={stairCue} won={won}", "levels");
         Check(built && floors && prompt && rang && all && dark && past && hides && won && lift && foes == 9,
             "levels (Festival escape): the beat file builds one walkable course (flat, plaza, stall roofs at 1.1 m, lamp row, bell alley, cross street, spine and stair); every beat is reached in order with its talk, pull and grab cues; the move picture shows after 5 s still; a rock rings the bell and the guard looks; the south lamps go out one by one and read dark; the spare is walked past or lifted (2 s hold); the stair top ends the run",
             $"built={built} floors={flat}/{roof}/{street}/{alley} prompt={prompt} bell={rang} beats={order} cues={talks} dark={dark} ({lampsOut}) spare={past}/{lift} hides={hides} won={won} foes={foes}", "levels");

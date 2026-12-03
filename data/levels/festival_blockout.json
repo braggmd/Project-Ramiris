@@ -309,8 +309,8 @@
      "talk": "pro_stair"
     }
    ],
-   "teaches": "The climb is a cutscene",
-   "status": "Cutscene only (no fight, no pickup)"
+   "teaches": "The first fight and the parry",
+   "status": "Partial (blade, Pack Hunter, bite built; cutscene data only)"
   }
  ],
  "minutes": 30

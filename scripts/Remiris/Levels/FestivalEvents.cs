@@ -226,9 +226,7 @@ public partial class FestivalCourse
         }
         if (attacked && f.X >= 130f) Raise("course.fest.spine_street.enter", "pro_spine_call", "bark");
         // the Lockdown gate room at the stair top
-        // With the walkable stair off, the gate is on the flat approach (street height). The old check wanted the stair top.
-        bool highEnough = WalkableCitadelStair ? ToLocal(feet).Y > 1.5f : ToLocal(feet).Y > -0.2f;
-        if (!_gateDone && f.X >= 231.5f && f.X <= 243f && Mathf.Abs(f.Y + 75f) < 6f && highEnough)
+        if (!_gateDone && f.X >= 231.5f && f.X <= 243f && Mathf.Abs(f.Y + 75f) < 6f && ToLocal(feet).Y > 1.5f)
         {
             _gateDone = true;
             Raise("course.fest.lockdown_gate.enter", "pro_lockdown_gate", "card");

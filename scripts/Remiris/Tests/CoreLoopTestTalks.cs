@@ -59,7 +59,7 @@ public partial class CoreLoopTest
         await Frames(2);
         var g = fest2.Course;
         g.PlayTalks = true;
-        g.Step(g.W(236f, -75f, 0.5f), 0.2f, false);
+        g.Step(g.W(236f, -75f, 2.2f), 0.2f, false);
         bool cardUp = g.Talk != null && g.Talk.Running && (g.Talk.Session?.Line ?? "").Contains("bleeding") && !g.Done;
         g.Talk.Through();
         bool cardEndsRun = cardUp && g.Done && !g.Talk.Running;
