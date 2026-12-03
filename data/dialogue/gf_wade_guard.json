@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Phase 0: the iron guard; his gauntlet takes every blow.
+  "id": "gf_wade_guard",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Your blow lands on his left gauntlet and stops dead. He doesn't even step back.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The iron rings like a bell."
+    }
+  ]
+}

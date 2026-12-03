@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Tier 1: the puppet catches the player and undoes the current step.
+  "id": "gf_cel_puppet_caught",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "It picks you up by the collar, looks at you for a while,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "and sets you down six strides back. The socket behind you goes dark. It waits."
+    }
+  ]
+}

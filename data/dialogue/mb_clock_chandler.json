@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] sc_4_03: the chandler's Clock hunt opens at its new site near the core.
+  "id": "mb_clock_chandler",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Mathilde Saur, the Chandler",
+      "line": "The account's closing. Everything I'm owed, I'm taking tonight."
+    }
+  ],
+  "need": [
+    "!campaign.priest.dead.chandler",
+    "!campaign.priest.spared.chandler"
+  ]
+}

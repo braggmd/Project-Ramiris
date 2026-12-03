@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Last quarter: his helm comes off.
+  "id": "gf_wade_helm",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "A blow takes his helm off. It rolls away across the stones.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "His face is grey and wet and very tired, and he doesn't go after it."
+    }
+  ]
+}

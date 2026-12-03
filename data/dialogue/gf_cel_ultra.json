@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Tier 2: the player's ultra form lights; the chorus finds it funny.
+  "id": "gf_cel_ultra",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Every power you hold wakes at once and runs through you in a white outline.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "You lift off the floor of the sky.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "The Celestial (chorus)",
+      "line": "...It... grew... wings. ...How... sweet."
+    }
+  ]
+}

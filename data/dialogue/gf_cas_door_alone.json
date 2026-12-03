@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] The door, phase 1 with every priest dead: no patterns; he says so.
+  "id": "gf_cas_door_alone",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Cassius Thorne",
+      "line": "Nothing in my hand. You saw to that. Just the blade, then."
+    }
+  ]
+}

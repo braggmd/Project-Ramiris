@@ -1,0 +1,36 @@
+{
+  // [DRAFT - Claude] sc_e_04, Talk, Warrenrow or Frostshatter. From the Act scene breakdown.
+  "id": "q_main_sc_e_04",
+  "draft": true,
+  "kind": "main",
+  "title": "The Charter answered",
+  "acts": [
+    "epilogue"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "ep_charter",
+    "ep_saiya_visit"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "On Best, the ascender understands the King's work on the Rabbit Folk. It is understanding. There is no cure",
+      "done": [
+        "scene:ep_charter",
+        "scene:ep_saiya_visit"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.main_sc_e_04.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

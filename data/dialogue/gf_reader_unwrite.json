@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Phase 3: unwrite; the floor under the player starts to go blank.
+  "id": "gf_reader_unwrite",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Where he points, the floor loses its pattern, then its weight.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Don't stand on the blank bits."
+    }
+  ]
+}

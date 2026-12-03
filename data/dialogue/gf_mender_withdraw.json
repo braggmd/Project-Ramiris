@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Withdrawal at a quarter health; the chase through flooded tunnels.
+  "id": "gf_mender_withdraw",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "He climbs into a tank and pulls the lid down. The tank drains, and so does he."
+    }
+  ]
+}

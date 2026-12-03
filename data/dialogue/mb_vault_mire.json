@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] sc_3_02: the Abyssal Mire. The grammar is under the water; the player reads it by touch.
+  "id": "mb_vault_mire",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Black water to the knee, and under it carved stone. You can't see the letters.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "You can feel them, with your feet, one step at a time.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Halfway across, you realise the mire isn't hiding the writing. It's keeping it warm."
+    }
+  ]
+}

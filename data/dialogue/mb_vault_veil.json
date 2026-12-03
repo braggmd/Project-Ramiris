@@ -1,0 +1,31 @@
+{
+  // [DRAFT - Claude] sc_3_02: the Whispering Veil. Curtains of sound; the grammar piece is heard before it is read.
+  "id": "mb_vault_veil",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Curtains of something like silk hang across the Whispering Veil,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "and each one whispers a word when you brush it.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Walk them in the right order and the words make a line.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Narration",
+      "line": "It's a line of Field Grammar, and now you know it the way you know a song."
+    }
+  ]
+}

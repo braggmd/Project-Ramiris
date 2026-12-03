@@ -1,0 +1,40 @@
+{
+  // [DRAFT - Claude] sc_e_06, Hub, The Ring. From the Act scene breakdown.
+  "id": "q_main_sc_e_06",
+  "draft": true,
+  "kind": "main",
+  "title": "Rebuild the Ring (Q49)",
+  "acts": [
+    "epilogue"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "ep_final_king",
+    "mb_rebuild",
+    "mb_last_image_ended",
+    "mb_last_image_sealed"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "The last image is the moon, sealed or ended",
+      "done": [
+        "scene:ep_final_king",
+        "scene:mb_rebuild",
+        "scene:mb_last_image_ended",
+        "scene:mb_last_image_sealed"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.main_sc_e_06.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

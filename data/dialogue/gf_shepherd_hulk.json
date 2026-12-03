@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Phase 3: the chained Hulk; break the chain and it goes for whatever moves nearest.
+  "id": "gf_shepherd_hulk",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The chain on the Hulk snaps. It doesn't choose a side.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "It just goes for whatever's closest, and right now that's him."
+    }
+  ]
+}

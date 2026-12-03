@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The relief hall: she is serving soup to a crowd that doesn't know.
+  "id": "gf_almoner_arena",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Long steaming tables, and a hundred people eating.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "She's at the far end with a ladle, smiling at each of them by name.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Ysolde Varn, the Almoner",
+      "line": "Sit. Eat first. We'll talk after."
+    }
+  ]
+}

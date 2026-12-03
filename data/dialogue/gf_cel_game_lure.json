@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Tier 1: the puppet's first lure game (desire). Silent; narration only.
+  "id": "gf_cel_game_lure",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "A voice you know calls your name from behind the puppet.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The voice is in the wrong place."
+    }
+  ]
+}

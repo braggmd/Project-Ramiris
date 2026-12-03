@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The door: the fight opens. He draws the First War blade.
+  "id": "gf_cas_door_open",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "He folds his coat on the step the way you'd leave it for a friend.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Then the blade, long and plain and darker than the room.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Cassius Thorne",
+      "line": "I learned this before your city had a wall. Let's see what they teach now."
+    }
+  ]
+}

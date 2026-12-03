@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] The door, phase 3: Dawn cut dazzles him through the mantle.
+  "id": "gf_cas_door_dazzle",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Your blade comes round bright and he flinches from it.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Under the mantle, for a moment, he's only a tired man who hates the light."
+    }
+  ],
+  "need": [
+    "power.dawnlight"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Withdrawal at a quarter health; the chase across rooftops along the tether lines.
+  "id": "gf_chandler_withdraw",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "She throws the main switch and the district goes dark.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "When it comes back, she's on the roof, running along the wires."
+    }
+  ]
+}

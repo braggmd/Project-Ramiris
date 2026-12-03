@@ -1,0 +1,31 @@
+{
+  // [DRAFT - Claude] sc_2_14: the Beast assault on the Spine gate, Kessel walking behind it.
+  "id": "mb_choke3_assault",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The road below the Spine gate is moving.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Beasts, a whole tide of them, and behind them,",
+      "next": "n0_s3"
+    },
+    {
+      "id": "n0_s3",
+      "who": "Narration",
+      "line": "walking slowly with a crook over his shoulder, one big man.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Radomir Kessel, the Shepherd",
+      "line": "Easy, all of you. There's room for everyone."
+    }
+  ]
+}

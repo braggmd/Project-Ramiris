@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] sc_4_03: the almoner's Clock hunt opens at its new site near the core.
+  "id": "mb_clock_almoner",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Ysolde Varn, the Almoner",
+      "line": "No soup today. I've given away the last of it."
+    }
+  ],
+  "need": [
+    "!campaign.priest.dead.almoner",
+    "!campaign.priest.spared.almoner"
+  ]
+}

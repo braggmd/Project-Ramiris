@@ -1,0 +1,31 @@
+{
+  // [DRAFT - Claude] Phase 2 opens: the first time the chorus speaks, after cel_notice.
+  "id": "gf_cel_chorus_first",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "The Celestial (chorus)",
+      "line": "...Oh.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "The Celestial (chorus)",
+      "line": "...It... moves... on its own.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Narration",
+      "line": "A great many voices say it together, slowly,",
+      "next": "n2_s2"
+    },
+    {
+      "id": "n2_s2",
+      "who": "Narration",
+      "line": "the way you'd say something to yourself while looking down a well."
+    }
+  ]
+}

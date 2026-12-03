@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] sc_4_04: the player clears an infected street.
+  "id": "mb_pressure_clean",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "You burn the grey back off the stones and wash the last of it into the drain.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "A door opens down the street, slowly. Somebody looks out."
+    }
+  ]
+}

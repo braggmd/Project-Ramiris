@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The door, phase 1: he spends a kneeling priest (spared in Act 3).
+  "id": "gf_cas_door_spend",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "In the ring by the door a priest you let go is kneeling.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "He touches the top of their head, almost kindly. They go to ash.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Cassius Thorne",
+      "line": "You let them go. I never do."
+    }
+  ]
+}

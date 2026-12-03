@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] sc_3_05: Saiya's clock, warning stage 4 of 4.
+  "id": "mb_saiya_clock_4",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "If we don't go tonight, we don't go. I mean it. I won't ask again."
+    }
+  ],
+  "need": [
+    "!saiya.monastery_early",
+    "!saiya.monastery_sold"
+  ]
+}

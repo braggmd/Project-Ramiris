@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Withdrawal at a quarter health; the chase into the Dustveil cells begins.
+  "id": "gf_almoner_withdraw",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "She drops the ladle and goes through the kitchen door.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Behind you, the crowd hasn't decided whose side it's on."
+    }
+  ]
+}

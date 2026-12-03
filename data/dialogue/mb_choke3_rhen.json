@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] sc_2_14 with Rhen.
+  "id": "mb_choke3_rhen",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Rhen",
+      "line": "My people would have ridden at them already. Your people build walls.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Rhen",
+      "line": "Today I think yours are right."
+    }
+  ],
+  "need": [
+    "comp.rhen.state=party"
+  ]
+}

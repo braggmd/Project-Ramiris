@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Tier 2: flying low over the stopped city.
+  "id": "gf_cel_frozen_city",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Below you, the Ring is lit and nobody is moving. A woman mid-laugh.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "A child with one foot off the ground.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "The Celestial (chorus)",
+      "line": "...So... many. ...So... busy."
+    }
+  ]
+}

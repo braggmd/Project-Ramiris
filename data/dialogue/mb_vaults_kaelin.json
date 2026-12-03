@@ -1,0 +1,22 @@
+{
+  // [DRAFT - Claude] sc_3_02 with Kaelin, a Scholar.
+  "id": "mb_vaults_kaelin",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Kaelin",
+      "line": "I've read about these my whole life. Reading about them was easier.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Kaelin",
+      "line": "In books they don't move."
+    }
+  ],
+  "need": [
+    "comp.kaelin.state=party"
+  ]
+}

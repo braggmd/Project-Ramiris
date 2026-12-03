@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Tier 1: a crushing blow on the slack puppet cuts one thread; its next game is slower.
+  "id": "gf_cel_puppet_thread",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Your heavy blow goes through a thread instead of the stone. It parts like hair.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The puppet hangs crooked after that, one arm a little late."
+    }
+  ]
+}

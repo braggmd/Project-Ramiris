@@ -1,0 +1,48 @@
+{
+  // [DRAFT - Claude] sc_e_03, Talk, Across the city. From the Act scene breakdown.
+  "id": "q_main_sc_e_03",
+  "draft": true,
+  "kind": "main",
+  "title": "Loose ends (Q48, Q50)",
+  "acts": [
+    "epilogue"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "ep_wade_home",
+    "ep_evening",
+    "ep_vessel_player",
+    "ep_vessel_rhen",
+    "ep_vessel_kaelin",
+    "ep_vessel_lirael",
+    "ep_vessel_saiya",
+    "ep_evening_iron"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Those closest to the player: the household and Katrina with Wade. Then Saiya and the bond the player chose",
+      "done": [
+        "scene:ep_wade_home",
+        "scene:ep_evening",
+        "scene:ep_vessel_player",
+        "scene:ep_vessel_rhen",
+        "scene:ep_vessel_kaelin",
+        "scene:ep_vessel_lirael",
+        "scene:ep_vessel_saiya",
+        "scene:ep_evening_iron"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.main_sc_e_03.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

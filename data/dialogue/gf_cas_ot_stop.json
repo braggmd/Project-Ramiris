@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Overtime: at each rite-point he stops and kneels; breaking his guard there saves that steading.
+  "id": "gf_cas_ot_stop",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "He kneels in a farmyard with one palm on the earth.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The ground under the house starts to go grey.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Cassius Thorne",
+      "line": "Don't. It doesn't hurt them. It's very quick."
+    }
+  ]
+}

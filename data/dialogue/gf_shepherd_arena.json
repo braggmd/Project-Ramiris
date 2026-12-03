@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The pens: thralls behind hurdles, a Warden on a chain, a Hulk in irons.
+  "id": "gf_shepherd_arena",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Rows of pens under a low sky. The grey things in them don't look up.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "A big man walks along the hurdles with a crook, counting.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Radomir Kessel, the Shepherd",
+      "line": "Mind your feet. Everything in here is somebody's."
+    }
+  ]
+}

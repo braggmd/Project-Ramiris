@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Phase 3: the stitch; he sews a downed hybrid back up mid-fight.
+  "id": "gf_mender_stitch",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "He kneels by a fallen hybrid with a needle of black thread",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "and sews it closed while you watch. It sits up."
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Phase 0: the Skirler flock.
+  "id": "gf_mender_flock",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "He taps a tank and it drains.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Skirlers pour out of the pipe and up the walls, shrieking."
+    }
+  ]
+}

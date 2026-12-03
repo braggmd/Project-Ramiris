@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The door, phase 3: the hand closes, the one unblockable move (white glow).
+  "id": "gf_cas_door_hand",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Five lights rise from the floor in a ring round you, white at the edges. Get out.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Don't guard. Get out."
+    }
+  ]
+}

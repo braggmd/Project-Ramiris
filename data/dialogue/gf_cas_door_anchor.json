@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The door, phase 2: the player anchors against the pull with Hoarfrost or Draw.
+  "id": "gf_cas_door_anchor",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "You freeze your boots to the floor",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "and the pull goes past you like a river round a stone. He looks almost pleased."
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Tier 1: the puppet's first mirror game (envy). Silent; narration only.
+  "id": "gf_cel_game_mirror",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "It holds up an empty hand. Your last cast blooms in it, the same shape,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "the same little hitch, and it throws it back."
+    }
+  ]
+}

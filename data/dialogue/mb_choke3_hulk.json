@@ -1,0 +1,31 @@
+{
+  // [DRAFT - Claude] sc_2_14: the Warden breaks; the Hulk's chain goes slack; Kessel withdraws through the pens.
+  "id": "mb_choke3_hulk",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The Warden goes quiet.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Behind it, the Hulk's chain goes slack, and it turns on the Beasts nearest it.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Radomir Kessel, the Shepherd",
+      "line": "Ah. There goes the big one. Never mind. There'll be another season.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Narration",
+      "line": "He walks back down the road without hurrying. The gate is still standing."
+    }
+  ]
+}

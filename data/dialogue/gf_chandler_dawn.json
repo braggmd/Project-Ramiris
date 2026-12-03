@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Phase 1: false dawn; a light that looks like morning and dazzles.
+  "id": "gf_chandler_dawn",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "A light like morning floods the room from nowhere. It's too even.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "It has no warmth in it at all."
+    }
+  ]
+}

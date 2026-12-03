@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] sc_4_03: a priest let go in Act 3 does not run; they kneel in the ring for Cassius.
+  "id": "mb_clock_kneel",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Word comes up from the core. The priest you let go isn't hiding.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "They're kneeling in the ring by the door, waiting for him.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "There's nothing to chase. You'll see them again at the door."
+    }
+  ]
+}

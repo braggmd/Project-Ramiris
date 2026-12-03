@@ -1,0 +1,38 @@
+{
+  // [DRAFT - Claude] sc_e_01, Hub, The Ring. From the Act scene breakdown.
+  "id": "q_main_sc_e_01",
+  "draft": true,
+  "kind": "main",
+  "title": "Afterlight (Q46)",
+  "acts": [
+    "epilogue"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "ep_afterlight",
+    "ep_afterlight_cold",
+    "ep_afterlight_late"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Relight the Ring with the people the player chose",
+      "done": [
+        "scene:ep_afterlight",
+        "scene:ep_afterlight_cold",
+        "scene:ep_afterlight_late"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.main_sc_e_01.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

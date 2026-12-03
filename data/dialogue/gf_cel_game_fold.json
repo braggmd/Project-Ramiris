@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Tier 1: the puppet's first fold game (pride). Silent; narration only.
+  "id": "gf_cel_game_fold",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "It takes hold of the floor by one corner and folds it over like a page.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Two halves of the room trade places."
+    }
+  ]
+}

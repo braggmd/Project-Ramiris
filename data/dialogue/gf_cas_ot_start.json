@@ -1,0 +1,31 @@
+{
+  // [DRAFT - Claude] Overtime: every priest is dead and Cassius reaches for souls where death counts. The player rides after him.
+  "id": "gf_cas_ot_start",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The outskirts, at night.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Lights going out in a line along the road, one farm at a time.",
+      "next": "n0_s3"
+    },
+    {
+      "id": "n0_s3",
+      "who": "Narration",
+      "line": "At the head of the line, a man walking.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Cassius Thorne",
+      "line": "You took all my fingers. So I'll use my hands."
+    }
+  ]
+}

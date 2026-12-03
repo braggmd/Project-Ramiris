@@ -1,0 +1,49 @@
+{
+  // [DRAFT - Claude] Tier 1 begins: the puppet body comes through the membrane. It never speaks.
+  "id": "gf_cel_puppet",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Something comes down through the membrane on threads of violet light.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "It has the shape of a person, roughly,",
+      "next": "n0_s3"
+    },
+    {
+      "id": "n0_s3",
+      "who": "Narration",
+      "line": "the way a coat on a hook has the shape of a person.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Moon-stone for skin. Cult grey hanging off it in rags.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Narration",
+      "line": "No face, only a smooth place where a face would go.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Narration",
+      "line": "It lands without a sound and tilts its head at you,",
+      "next": "n2_s2"
+    },
+    {
+      "id": "n2_s2",
+      "who": "Narration",
+      "line": "the way a child tilts a jar to see what's inside."
+    }
+  ]
+}

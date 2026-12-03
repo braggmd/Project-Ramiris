@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Withdrawal at a quarter health; the chase through moving shelves.
+  "id": "gf_reader_withdraw",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "He writes a door into the nearest shelf and steps through it.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The shelves start to move."
+    }
+  ]
+}

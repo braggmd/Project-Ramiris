@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] sc_3_05: the monastery reached in time. The rite can be finished at the tomb in Act 5.
+  "id": "mb_saiya_saved",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "You reach the monastery ahead of the Cult.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The old door is still on its hinges, and the room behind it is still whole.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Saiya",
+      "line": "It's still here. All of it. Whatever I left behind, I can come back for it now."
+    }
+  ],
+  "need": [
+    "saiya.monastery_early"
+  ]
+}

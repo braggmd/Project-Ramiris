@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Phase 0: a clause read aloud forbids one action until the player reads it back.
+  "id": "gf_reader_clause",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Words rise off his page and hang in the air between you.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "While they glow, your blade won't leave its sheath. Read them. They're only words."
+    }
+  ]
+}

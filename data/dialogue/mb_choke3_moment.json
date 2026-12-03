@@ -1,0 +1,52 @@
+{
+  // [DRAFT - Claude] sc_2_14, Moment 3: hold the line or counter-charge. The gate holds either way.
+  "id": "mb_choke3_moment",
+  "draft": true,
+  "start": "a",
+  "nodes": [
+    {
+      "id": "a",
+      "who": "Guard captain",
+      "line": "They'll be at the gate in a minute. Do we hold the wall, or go out and meet them?",
+      "options": [
+        {
+          "text": "Hold the line. Nobody leaves the wall.",
+          "goto": "hold",
+          "set": [
+            "choke3=hold"
+          ]
+        },
+        {
+          "text": "Open the gate. We go to them.",
+          "goto": "charge",
+          "set": [
+            "choke3=charge"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hold",
+      "who": "Guard captain",
+      "line": "The wall it is. Shields up, and mind the people behind you.",
+      "next": "end"
+    },
+    {
+      "id": "charge",
+      "who": "Guard captain",
+      "line": "Out, then. Stay close to the kid with the powers.",
+      "next": "end"
+    },
+    {
+      "id": "end",
+      "who": "Narration",
+      "line": "Below, the first Beast reaches the gate and stops to sniff it,",
+      "next": "end_s2"
+    },
+    {
+      "id": "end_s2",
+      "who": "Narration",
+      "line": "the way a dog sniffs a door it has smelled before."
+    }
+  ]
+}

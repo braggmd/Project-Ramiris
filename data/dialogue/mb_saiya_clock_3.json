@@ -1,0 +1,23 @@
+{
+  // [DRAFT - Claude] sc_3_05: Saiya's clock, warning stage 3 of 4.
+  "id": "mb_saiya_clock_3",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "Smoke on the road past the monastery last night.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Saiya",
+      "line": "Somebody's burning the hedges to see better."
+    }
+  ],
+  "need": [
+    "!saiya.monastery_early",
+    "!saiya.monastery_sold"
+  ]
+}

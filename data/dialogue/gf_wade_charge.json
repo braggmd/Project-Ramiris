@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Phase 2: the bull charge, parried into a crushing blow.
+  "id": "gf_wade_charge",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Head down, shoulder first, he comes across the plaza like a falling wall.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "You turn it. He goes past you and into the paving on one knee, and gets up again."
+    }
+  ]
+}

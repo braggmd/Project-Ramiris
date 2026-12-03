@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] sc_2_10: he climbs into a tank and is gone; the sludge trail goes on down.
+  "id": "mb_mender_tank",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "He steps into a tank as calmly as getting into a bath, and pulls the lid shut.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "It drains with a long sigh. The tank is empty.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "The black trail goes on under the floor, deeper than the digs."
+    }
+  ]
+}

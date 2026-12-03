@@ -1,0 +1,31 @@
+{
+  // [DRAFT - Claude] The door, phase 3: the moon's seam opens behind him and the mantle settles on him.
+  "id": "gf_cas_door_mantle",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Behind him the moon splits along its black seam,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "and something that isn't him rests its weight on his shoulders.",
+      "next": "n0_s3"
+    },
+    {
+      "id": "n0_s3",
+      "who": "Narration",
+      "line": "His eyes go scarlet all the way through.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Cassius Thorne",
+      "line": "It's waited longer than I have. Let it look at you."
+    }
+  ]
+}

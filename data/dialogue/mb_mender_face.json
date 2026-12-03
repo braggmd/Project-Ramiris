@@ -1,0 +1,37 @@
+{
+  // [DRAFT - Claude] sc_2_10: the Mender's first face. He is gentle at a sickbed of half-made hybrids, then leaves through a tank.
+  "id": "mb_mender_face",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "At the end of the outer room,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "a man in a clean apron sits by a bed with a hand on the sheet.",
+      "next": "n0_s3"
+    },
+    {
+      "id": "n0_s3",
+      "who": "Narration",
+      "line": "Whatever is under it breathes too fast.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Baltasar Ondrák, the Mender",
+      "line": "Shh. You'll wake them. Some of them have only just learned how to sleep.",
+      "next": "n2"
+    },
+    {
+      "id": "n2",
+      "who": "Baltasar Ondrák, the Mender",
+      "line": "Come back when you can be quiet. I'd like to show you what they're becoming."
+    }
+  ]
+}

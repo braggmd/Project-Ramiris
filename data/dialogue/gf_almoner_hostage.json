@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Phase 1: Binders hold hostages in rings of light; break either figure to open a ring.
+  "id": "gf_almoner_hostage",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Two of the black figures step out of the steam",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "and take hold of a family between them. A ring of light closes round all of them.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Ysolde Varn, the Almoner",
+      "line": "They're mine. I fed them. I can do what I like."
+    }
+  ]
+}

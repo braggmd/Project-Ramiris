@@ -1,0 +1,31 @@
+{
+  // [DRAFT - Claude] The last break: he kneels, sword point down. a4_wade_door's choices follow.
+  "id": "gf_wade_last",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "His guard goes.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "He drives the sword point into the paving between you and leans on it,",
+      "next": "n0_s3"
+    },
+    {
+      "id": "n0_s3",
+      "who": "Narration",
+      "line": "one knee down, head bowed.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "He's waiting for you to decide."
+    }
+  ]
+}

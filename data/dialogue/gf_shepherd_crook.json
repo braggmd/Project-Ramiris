@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Phase 0: the crook binds; parry it or cut it in the air.
+  "id": "gf_shepherd_crook",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The crook's black chain comes at you low and hooks round your ankle.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "He pulls gently, like a man bringing in a lamb."
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  // [DRAFT - Claude] sc_3_02: the Sunscar Depths. A shaft of light writes the grammar on the floor as the day turns.
+  "id": "mb_vault_sunscar",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "A shaft of light comes down through the Sunscar Depths",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "and crawls across a floor of black glass.",
+      "next": "n0_s3"
+    },
+    {
+      "id": "n0_s3",
+      "who": "Narration",
+      "line": "Where it passes, letters burn up out of the glass and fade.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "You follow it all the way round.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Narration",
+      "line": "By the end you've read a sentence the sun takes a whole day to write."
+    }
+  ]
+}

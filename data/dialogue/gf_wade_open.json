@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Wade's duel opens after bs_army_wade_pre: he answers the salute, or doesn't.
+  "id": "gf_wade_open",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "He lowers his visor.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The plaza is empty except for the shield rows at the edges, and they don't move.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "He takes the sword in both hands and waits for you to come to him."
+    }
+  ],
+  "need": [
+    "ws.wade_branch=bad"
+  ]
+}

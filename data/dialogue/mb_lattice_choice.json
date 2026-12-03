@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] sc_3_11: Warrior or Soldier, said once, before the last Lattice quest.
+  "id": "mb_lattice_choice",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Lattice clerk",
+      "line": "Last thing. The Vein Court asks everyone.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Lattice clerk",
+      "line": "Do you fight for yourself or for the line next to you?",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Nobody writes the answer down. Everybody remembers it."
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Tier 1: the puppet's guard breaks; it hangs slack on its threads for the reel window.
+  "id": "gf_cel_puppet_slack",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "It folds at every joint at once and hangs from its threads,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "toes trailing on the floor. Now. Whatever you were doing, do it now."
+    }
+  ]
+}

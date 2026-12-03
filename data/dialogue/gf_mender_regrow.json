@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Phase 1: the Warden regrows; Aqua cleans the sludge it grows from.
+  "id": "gf_mender_regrow",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "You cut the Warden down and the sludge on the floor crawls back into it.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Clean the floor, and there'll be nothing left to crawl."
+    }
+  ]
+}

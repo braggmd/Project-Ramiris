@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] The door: the last break; he kneels.
+  "id": "gf_cas_door_last",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "His guard goes for the last time. He doesn't fall.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "He kneels the slow way old men kneel and puts the blade across his knees."
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  // [DRAFT - Claude] sc_3_11: the Lattice hub opens. The cells' quests are posted together.
+  "id": "mb_lattice",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "With the cells open, the Lattice comes alive.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "House runners and Vein Court clerks all want a word with you at once.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Lattice clerk",
+      "line": "You're the one with the key. Everyone's got a door they want opened. Take a number.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Lattice clerk",
+      "line": "Take several."
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  // [DRAFT - Claude] sc_e_05, Talk, Outside the wall. From the Act scene breakdown.
+  "id": "q_main_sc_e_05",
+  "draft": true,
+  "kind": "main",
+  "title": "The nomad (Q51)",
+  "acts": [
+    "epilogue"
+  ],
+  "heard": [],
+  "start": [],
+  "talk": [
+    "ep_nomad"
+  ],
+  "steps": [
+    {
+      "id": "scene",
+      "goal": "Bring the exterior peace or leave again",
+      "done": [
+        "scene:ep_nomad"
+      ]
+    }
+  ],
+  "done_sets": [
+    "quest.main_sc_e_05.done"
+  ],
+  "reward": {
+    "xp": "M"
+  },
+  "bot": {
+    "main": "do",
+    "evil": "do"
+  }
+}

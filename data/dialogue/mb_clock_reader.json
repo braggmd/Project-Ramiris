@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] sc_4_03: the reader's Clock hunt opens at its new site near the core.
+  "id": "mb_clock_reader",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Konstantin Ruhl, the Reader",
+      "line": "I found the last line. I'm reading it now. Listen."
+    }
+  ],
+  "need": [
+    "!campaign.priest.dead.reader",
+    "!campaign.priest.spared.reader"
+  ]
+}

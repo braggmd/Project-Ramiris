@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Tier 1, any companion present: the silence gets to them.
+  "id": "gf_cel_puppet_companion",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Your companion says something to it. A warning, or a joke. The puppet doesn't turn.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "It's only ever watching you."
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Phase 1: he copies one power from the player's wheel for the phase.
+  "id": "gf_reader_copy",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "He reads you like a page,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "and one of your powers lights up in his hand, spelled a little wrong."
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Phase 0: Ringing blow cracks the iron guard faster (Thrum).
+  "id": "gf_wade_ring",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "You ring the blow into his gauntlet.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The iron answers in a sour note, and his arm comes down a hand's width.",
+      "next": "n0_s3"
+    },
+    {
+      "id": "n0_s3",
+      "who": "Narration",
+      "line": "He looks at it."
+    }
+  ],
+  "need": [
+    "power.thrum"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Tier 1: the puppet's first swallow game (gluttony). Silent; narration only.
+  "id": "gf_cel_game_swallow",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "It opens the place where its mouth would be.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Every light in a long cone goes into it and doesn't come out."
+    }
+  ]
+}

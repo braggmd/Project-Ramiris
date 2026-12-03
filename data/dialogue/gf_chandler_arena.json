@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The substation: the mains cut out and surge back; she is weakest with the power on.
+  "id": "gf_chandler_arena",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Copper bus bars hum beside a ledger on a lectern by the main switch.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "She's reading the dials. She hasn't looked at you yet.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Mathilde Saur, the Chandler",
+      "line": "You're over your allowance. I'll be cutting you off."
+    }
+  ]
+}

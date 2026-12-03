@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] sc_3_05: Saiya's clock, warning stage 2 of 4.
+  "id": "mb_saiya_clock_2",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Saiya",
+      "line": "The Cult's been asking at the gate again. Twice this week. I counted."
+    }
+  ],
+  "need": [
+    "!saiya.monastery_early",
+    "!saiya.monastery_sold"
+  ]
+}

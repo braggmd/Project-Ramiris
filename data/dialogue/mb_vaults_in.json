@@ -1,0 +1,31 @@
+{
+  // [DRAFT - Claude] sc_3_02: entering the first vault. Powers go quiet; the vaults are about seeing how the world is written.
+  "id": "mb_vaults_in",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The vault door shuts behind you and your powers go still,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "the way a room goes still when somebody important walks in.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "There's nothing to burn in here and nothing to freeze.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Narration",
+      "line": "There are walls covered in old writing, and the writing is moving very slightly."
+    }
+  ]
+}

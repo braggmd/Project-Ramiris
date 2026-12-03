@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] Tier 2: grabbing the stopped lightning over the Reach (Volt).
+  "id": "gf_cel_bolt",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "You take hold of the lightning where it hangs and throw it.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "It goes into the thing like a needle into cloth.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "The Celestial (chorus)",
+      "line": "...Ow. ...Ha."
+    }
+  ],
+  "need": [
+    "power.volt"
+  ]
+}

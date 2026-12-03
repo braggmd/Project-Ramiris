@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] sc_2_12: the chamber starts to flood; the puzzle must be finished under pressure.
+  "id": "mb_preview_flood",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Water pours in round the edges of the floor. The plates go under first.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "You'll have to solve it wet, and fast."
+    }
+  ]
+}

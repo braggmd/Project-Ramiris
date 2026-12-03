@@ -1,0 +1,28 @@
+{
+  // [DRAFT - Claude] sc_e_06: the last image on Best. The false moon is gone.
+  "id": "mb_last_image_ended",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "At dusk you climb the scaffold to the top of the Ring.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The sky is clear all the way up. Only one moon now, the old pale one.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Below you, the city lights its windows one by one."
+    }
+  ],
+  "need": [
+    "ws.ending=best"
+  ]
+}

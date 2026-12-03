@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Phase 1: he releases the Warden.
+  "id": "gf_shepherd_warden",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "He slips the Warden's collar and steps back to watch it work."
+    }
+  ]
+}

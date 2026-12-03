@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Phase 0: lamps out; Pyre lights the dark stretches.
+  "id": "gf_chandler_dark",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The mains die. In the dark she's quicker than you.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Light your own way, or wait for the surge."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Withdrawal at a quarter health; the chase through the pens.
+  "id": "gf_shepherd_withdraw",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "He vaults a hurdle and is gone among the pens. Every gate he passes, he opens."
+    }
+  ]
+}

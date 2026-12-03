@@ -1,0 +1,35 @@
+{
+  // [DRAFT - Claude] sc_e_06: the last image on every other ending. The false moon is sealed.
+  "id": "mb_last_image_sealed",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "At dusk you climb the scaffold to the top of the Ring. Two moons rise.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The small gold one is quiet. Sealed, for now.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Below you, the city lights its windows one by one.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Narration",
+      "line": "Somebody will have to watch that moon. Somebody always does."
+    }
+  ],
+  "need": [
+    "ws.ending",
+    "!ws.ending=best"
+  ]
+}

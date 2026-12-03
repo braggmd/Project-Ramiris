@@ -1,0 +1,37 @@
+{
+  // [DRAFT - Claude] Tier 1 ends on routes where it never gets serious (Good, Iron Seal, Redemption): the seal closes mid-game.
+  "id": "gf_cel_puppet_still",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The seal takes hold while it's still playing.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The puppet stops halfway through a game with one arm raised.",
+      "next": "n0_s3"
+    },
+    {
+      "id": "n0_s3",
+      "who": "Narration",
+      "line": "Then the threads go slack all at once.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "It drops to the floor and lies there, a heap of stone and rags.",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Narration",
+      "line": "Whatever was holding the strings has stopped paying attention."
+    }
+  ]
+}

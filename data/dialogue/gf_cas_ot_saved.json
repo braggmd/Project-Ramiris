@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Overtime: the player breaks his guard at a rite-point; the steading stays.
+  "id": "gf_cas_ot_saved",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "He reels back off the earth. The grey drains out of the yard.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "A dog starts barking inside the house as if nothing had happened.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Cassius Thorne",
+      "line": "One. Out of how many?"
+    }
+  ]
+}

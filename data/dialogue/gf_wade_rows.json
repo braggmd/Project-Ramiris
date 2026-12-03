@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Phase 1: the formation call; the shield rows close the plaza.
+  "id": "gf_wade_rows",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "He raises a fist without looking away from you.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The grey rows step in from the edges and lock shields.",
+      "next": "n0_s3"
+    },
+    {
+      "id": "n0_s3",
+      "who": "Narration",
+      "line": "The plaza is half the size it was."
+    }
+  ]
+}

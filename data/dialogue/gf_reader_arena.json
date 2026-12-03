@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The deep stacks: shelves to the ceiling, his stolen clauses glowing on the pages.
+  "id": "gf_reader_arena",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Shelves taller than houses, lit by the pages themselves.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "He sits at a reading desk in the middle with three books open, mouthing words.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Konstantin Ruhl, the Reader",
+      "line": "Don't interrupt. I'm nearly at the end."
+    }
+  ]
+}

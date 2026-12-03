@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] sc_2_12: the door opens; the polarity rule is learned.
+  "id": "mb_preview_done",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Warm and cold at once, and the door folds back.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The water drains through the floor as if it had only been testing you too."
+    }
+  ]
+}

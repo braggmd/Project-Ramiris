@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The door, phase 2: the seal pull drags the player toward the door light.
+  "id": "gf_cas_door_pull",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Light pours out of the door in a line across the floor, and the line pulls.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "You slide toward it, boots squealing.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Cassius Thorne",
+      "line": "Let it take you. Everything rests after."
+    }
+  ]
+}

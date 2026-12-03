@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Phase 2: the alms storm; coins and bread thrown hard as stones.
+  "id": "gf_almoner_storm",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "She throws open the store and bread and crockery come at you hard as hail."
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] sc_4_04: the infection enemy spreads from the core, district to district.
+  "id": "mb_pressure",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Grey creeps out from the core along the gutters, the way damp creeps up a wall.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Where it touches a doorstep, the door doesn't open again.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Warrenrow neighbour",
+      "line": "It came up the drain in the night. We stuffed rags in it. Rags don't stop it."
+    }
+  ]
+}

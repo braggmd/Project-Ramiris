@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Tier 1: the first time the player strikes the puppet. It makes no sound at all.
+  "id": "gf_cel_puppet_silent",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Your blade goes into stone and the stone gives. No cry. No breath.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Somewhere far above, a thread goes a little tighter."
+    }
+  ]
+}

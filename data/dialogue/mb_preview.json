@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] sc_2_12: the Preview Chamber, the first polarity puzzle under pressure.
+  "id": "mb_preview",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "A Crucible chamber with a warm plate and a cold plate set in the floor.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The door between them hums when either is stood on.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Wall plaque",
+      "line": "OPPOSITES OPEN DOORS. THE SAME THING TWICE CLOSES THEM."
+    }
+  ]
+}

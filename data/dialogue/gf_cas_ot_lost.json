@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Overtime: the player is too late at a rite-point.
+  "id": "gf_cas_ot_lost",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The house is still standing. It's very quiet.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "He gets up, brushes off his knee, and walks on toward the next light."
+    }
+  ]
+}

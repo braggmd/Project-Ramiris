@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The door, phase 0: three clean parries in a row; he gives ground for the first time.
+  "id": "gf_cas_door_parries",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "Three times his blade comes in and three times you turn it. He steps back.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "He's smiling.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Cassius Thorne",
+      "line": "There. Somebody taught you properly."
+    }
+  ]
+}

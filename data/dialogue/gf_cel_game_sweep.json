@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Tier 1: the puppet's first sweep game (wrath). Silent; narration only.
+  "id": "gf_cel_game_sweep",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The puppet lifts both arms. Bands of light walk across the floor after them.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Each one has a single dark gap."
+    }
+  ]
+}

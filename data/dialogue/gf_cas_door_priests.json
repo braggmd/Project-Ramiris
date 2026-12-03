@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] The door, phase 1: one twisted priest craft per living priest; kneeling spared priests are spent.
+  "id": "gf_cas_door_priests",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "He opens his hand. Light the colour of one of his priests sits in his palm,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "and the pattern of their craft spills out of it.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Cassius Thorne",
+      "line": "They gave me everything. It would be rude to waste it."
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Phase 0, social: find the ledger of debts while she talks to the crowd.
+  "id": "gf_almoner_ledger",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "While she talks, her clerk's satchel sits open on a bench.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "The ledger is in it, and your name is on the first page."
+    }
+  ]
+}

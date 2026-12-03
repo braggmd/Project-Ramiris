@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] Overtime ends: he folds out of sight toward the moon.
+  "id": "gf_cas_ot_end",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Cassius Thorne",
+      "line": "Enough. Come up and finish it properly. I'll leave the door open.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "He folds out of the world the way he did at the Festival,",
+      "next": "n1_s2"
+    },
+    {
+      "id": "n1_s2",
+      "who": "Narration",
+      "line": "and the road is dark both ways."
+    }
+  ]
+}

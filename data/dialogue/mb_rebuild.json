@@ -1,0 +1,25 @@
+{
+  // [DRAFT - Claude] sc_e_06: Rebuild the Ring, the last hub; the people the player chose come to work.
+  "id": "mb_rebuild",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "The Ring at morning, with scaffolds up. People you know are carrying stone,",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "arguing about where it goes, and laughing when it falls over.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "Someone hands you a hammer. Nobody asks if you're tired."
+    }
+  ]
+}

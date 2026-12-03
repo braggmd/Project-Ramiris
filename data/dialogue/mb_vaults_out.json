@@ -1,0 +1,31 @@
+{
+  // [DRAFT - Claude] sc_3_02: the realization; the powers wake again, and the player sees the conduit they run through.
+  "id": "mb_vaults_out",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "When the last vault opens, your powers come back all at once.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "For a breath you can see the lines they run along,",
+      "next": "n0_s3"
+    },
+    {
+      "id": "n0_s3",
+      "who": "Narration",
+      "line": "through you and out into the world.",
+      "next": "n1"
+    },
+    {
+      "id": "n1",
+      "who": "Narration",
+      "line": "They were always there. You'd only ever felt them from the inside."
+    }
+  ]
+}

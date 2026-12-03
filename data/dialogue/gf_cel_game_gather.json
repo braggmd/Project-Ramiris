@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Tier 1: the puppet's first gather game (greed). Silent; narration only.
+  "id": "gf_cel_game_gather",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "It crooks a finger. Everything you've lit starts sliding across the floor toward it."
+    }
+  ]
+}

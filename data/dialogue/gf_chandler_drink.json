@@ -1,0 +1,19 @@
+{
+  // [DRAFT - Claude] Phase 3: light drink; she drains every light source, the player's casts included.
+  "id": "gf_chandler_drink",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "She opens her hand and every light in the room bends toward it, yours too.",
+      "next": "n0_s2"
+    },
+    {
+      "id": "n0_s2",
+      "who": "Narration",
+      "line": "Close the mains before she's full."
+    }
+  ]
+}

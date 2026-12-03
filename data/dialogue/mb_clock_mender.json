@@ -1,0 +1,17 @@
+{
+  // [DRAFT - Claude] sc_4_03: the mender's Clock hunt opens at its new site near the core.
+  "id": "mb_clock_mender",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Baltasar Ondrák, the Mender",
+      "line": "No more patients. Only the one, and it's very sick."
+    }
+  ],
+  "need": [
+    "!campaign.priest.dead.mender",
+    "!campaign.priest.spared.mender"
+  ]
+}

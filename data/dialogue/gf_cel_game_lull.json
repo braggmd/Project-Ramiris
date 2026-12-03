@@ -1,0 +1,13 @@
+{
+  // [DRAFT - Claude] Tier 1: the puppet's first lull game (sloth). Silent; narration only.
+  "id": "gf_cel_game_lull",
+  "draft": true,
+  "start": "n0",
+  "nodes": [
+    {
+      "id": "n0",
+      "who": "Narration",
+      "line": "It sits down. Around it, the air goes thick as honey, and you're in it."
+    }
+  ]
+}
