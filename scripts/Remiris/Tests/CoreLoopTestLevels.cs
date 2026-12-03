@@ -432,9 +432,18 @@ public partial class CoreLoopTest
         await Frames(4);
         var c = lv.Course;
         var night = c.GetNodeOrNull<WorldEnvironment>("WorldEnvironment")?.Environment;
+        var sky = night?.Sky?.SkyMaterial as ProceduralSkyMaterial;
+        var head = c.FindChild("SouthLamp0Head", true, false) as MeshInstance3D;
+        bool lantern = head?.Mesh is BoxMesh lampBox && Mathf.IsEqualApprox(lampBox.Size.X, 0.30f) && Mathf.IsEqualApprox(lampBox.Size.Y, 0.45f)
+            && head.MaterialOverride is StandardMaterial3D headMat && headMat.ShadingMode == BaseMaterial3D.ShadingModeEnum.Unshaded
+            && headMat.AlbedoColor.IsEqualApprox(new Color(FestivalTuningLevels.LampHeadAlbedo));
+        bool skyGrad = sky != null && sky.SkyTopColor.IsEqualApprox(new Color(FestivalTuningLevels.SkyTop))
+            && sky.SkyHorizonColor.IsEqualApprox(new Color(FestivalTuningLevels.SkyHorizon)) && night.FogSkyAffect == 0f;
         bool built = c != null && c.Beats.Count == 14 && lv.Data.Errors.Count == 0 && lv.Start.DistanceTo(c.StartFor("family")) < 0.01f
             && night != null && night.FogEnabled && night.TonemapMode == Godot.Environment.ToneMapper.Filmic && !night.GlowEnabled
             && c.GetNodeOrNull<DirectionalLight3D>("DuskSun") != null;
+        Check(skyGrad && lantern, "festival night sky is a procedural gradient and each lamp head is a lantern",
+            $"sky={sky?.SkyTopColor}/{sky?.SkyHorizonColor} fogSky={night?.FogSkyAffect} head={((head?.Mesh as BoxMesh)?.Size.ToString() ?? "none")}", "levels");
         float? flat = FloorY(c.W(60f, 9f, 2f)), roof = FloorY(c.W(-5f, -22f, 3f)), street = FloorY(c.W(70f, 0f, 3f)), alley = FloorY(c.W(95f, -20f, 3f));
         bool floors = flat is { } fl && Mathf.Abs(fl - origin.Y) < 0.3f && roof is { } ro && Mathf.Abs(ro - (origin.Y + 1.1f)) < 0.2f
                       && street is { } st && Mathf.Abs(st - origin.Y) < 0.3f && alley is { } al && Mathf.Abs(al - origin.Y) < 0.3f;

@@ -128,7 +128,7 @@ public partial class FestivalCourse : Node3D
         if (emit > 0f) { m.EmissionEnabled = true; m.Emission = new Color(hex); m.EmissionEnergyMultiplier = emit; }
         return m;
     }
-    static readonly StandardMaterial3D Stone = M("#7E776C"), Street = M("#5C5650"), Wall = M("#4A4038"), Wood = M("#6B4E33"),
+    static readonly StandardMaterial3D Stone = M("#6A5847"), Street = M("#6A5847"), Wall = M("#4A4038"), Wood = M("#6B4E33"), Iron = M("#2B2D3A"),
         Canvas = M("#8E3A2E"), Brass = M("#C9A24A", 0.4f), Npc = M("#C9B48A"), Friend = M("#5E9A6A"), Guard = M("#1F2B4A"),
         Mark = M("#F2C26B", 0.6f, 0.45f), Shadow = M("#1A1A22", 0f, 0.5f);
 
@@ -172,11 +172,13 @@ public partial class FestivalCourse : Node3D
     }
     OmniLight3D Lamp(Node parent, string name, float x, float z, string hex = "#FFB866")
     {
-        Span(parent, name + "Post", x - 0.08f, x + 0.08f, z - 0.08f, z + 0.08f, 0f, 3.2f, Wall, false);
-        var headMat = new StandardMaterial3D { AlbedoColor = new Color(FestivalTuningLevels.LampHead), EmissionEnabled = true, Emission = new Color(FestivalTuningLevels.LampHead), EmissionEnergyMultiplier = 4f };
-        var head = new MeshInstance3D { Name = name + "Head", Mesh = new SphereMesh { Radius = 0.18f, Height = 0.36f }, MaterialOverride = headMat };
+        Span(parent, name + "Post", x - 0.08f, x + 0.08f, z - 0.08f, z + 0.08f, 0f, 3.05f, Iron, false);
+        var headMat = new StandardMaterial3D { AlbedoColor = new Color(FestivalTuningLevels.LampHeadAlbedo), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
+        var head = new MeshInstance3D { Name = name + "Head", Mesh = new BoxMesh { Size = new Vector3(0.30f, 0.45f, 0.30f) }, MaterialOverride = headMat };
         parent.AddChild(head);
-        head.Position = F(x, z, 3.25f);
+        head.Position = F(x, z, 3.22f);
+        var fin = new MeshInstance3D { Name = name + "Finial", Mesh = new CylinderMesh { TopRadius = 0.015f, BottomRadius = 0.04f, Height = 0.12f }, MaterialOverride = Iron, Position = new Vector3(0, 0.28f, 0) };
+        head.AddChild(fin);
         var l = new OmniLight3D { Name = name, LightColor = new Color(FestivalTuningLevels.LampColor), LightEnergy = LiveTuning.Get("festival.lamp_energy", FestivalTuningLevels.LampEnergy), OmniRange = LiveTuning.Get("festival.lamp_range", FestivalTuningLevels.LampLightRange) };
         parent.AddChild(l);
         l.Position = F(x, z, 3.3f);
@@ -633,7 +635,8 @@ public static class FestivalTuningLevels
     public const float LampLightRange = 9f;      // PROTOTYPE [GUESS]. Street lamp OmniLight range.
     public const float LampEnergy = 2f;          // PROTOTYPE [GUESS].
     public const string LampColor = "#FFB866";   // PROTOTYPE [GUESS].
-    public const string LampHead = "#F1D0A0";    // PROTOTYPE [GUESS].
+    public const string LampHead = "#F1D0A0";    // PROTOTYPE [GUESS]. The colour the lantern should read as.
+    public const string LampHeadAlbedo = "#D7AE82"; // PROTOTYPE [GUESS]. Filmic lifts an unshaded head; this lands near LampHead.
     public const string SkyTop = "#141C33";      // PROTOTYPE [GUESS].
     public const string SkyHorizon = "#3A4A66";  // PROTOTYPE [GUESS].
     public const string GroundHorizon = "#2A2A30"; // PROTOTYPE [GUESS].
@@ -641,7 +644,7 @@ public static class FestivalTuningLevels
     public const string AmbientColor = "#2E4468"; // PROTOTYPE [GUESS]. Plaza C is #243656.
     public const float AmbientEnergy = 0.8f;     // PROTOTYPE [GUESS]. Plaza C is 0.55.
     public const string MoonColor = "#9BB4D0";   // PROTOTYPE [GUESS].
-    public const float MoonEnergy = 0.35f;       // PROTOTYPE [GUESS]. Plaza C is 0.24.
+    public const float MoonEnergy = 0.18f;       // PROTOTYPE [GUESS]. 0.35 read as daylight on the flagstone. Plaza C is 0.24.
     public const string FogColor = "#1C2A40";    // PROTOTYPE [GUESS].
     public const float FogDensity = 0.004f;      // PROTOTYPE [GUESS]. Plaza C is 0.0035.
     public const float PyreRoomEnergy = 1.3f;    // PROTOTYPE [GUESS]. Was 0.9.
@@ -650,33 +653,46 @@ public static class FestivalTuningLevels
     public const float BellNoiseRadius = 26f;    // PROTOTYPE [GUESS]. Reaches the alley mouth from the far wall.
 
     /// <summary>Night sky, cool ambient, moon and fog for a block-out that has no plaza WorldEnvironment.</summary>
-    public static void AttachNight(Node3D host)
+    public const string PyreAmbient = "#3A2E28"; // PROTOTYPE [GUESS]. Keeps a Pyre room from reading as the night sky.
+    public const float PyreAmbientEnergy = 0.95f; // PROTOTYPE [GUESS].
+    public const string GroundFillColor = "#4A3C30"; // PROTOTYPE [GUESS]. Lifts flagstone shadow toward #3A2E22.
+    public const float GroundFillEnergy = 0.34f; // PROTOTYPE [GUESS].
+    public static void AttachNight(Node3D host, bool pyre = false)
     {
         if (host.GetNodeOrNull<WorldEnvironment>("WorldEnvironment") != null) return;
         var skyMat = new ProceduralSkyMaterial
         {
             SkyTopColor = new Color(SkyTop), SkyHorizonColor = new Color(SkyHorizon),
             GroundHorizonColor = new Color(GroundHorizon), GroundBottomColor = new Color(GroundBottom),
+            SkyCurve = 1.15f, GroundCurve = 0.12f, SkyEnergyMultiplier = 0.70f, SunAngleMax = 0f,
         };
         var env = new Godot.Environment
         {
             BackgroundMode = Godot.Environment.BGMode.Sky,
             Sky = new Sky { SkyMaterial = skyMat },
             AmbientLightSource = Godot.Environment.AmbientSource.Color,
-            AmbientLightColor = new Color(AmbientColor),
-            AmbientLightEnergy = LiveTuning.Get("festival.ambient_energy", AmbientEnergy),
+            AmbientLightColor = new Color(pyre ? PyreAmbient : AmbientColor),
+            AmbientLightEnergy = pyre ? LiveTuning.Get("pyre.ambient_energy", PyreAmbientEnergy) : LiveTuning.Get("festival.ambient_energy", AmbientEnergy),
             FogEnabled = true,
             FogLightColor = new Color(FogColor),
             FogDensity = LiveTuning.Get("festival.fog_density", FogDensity),
+            FogSkyAffect = 0f,
             TonemapMode = Godot.Environment.ToneMapper.Filmic,
             GlowEnabled = false,
         };
         host.AddChild(new WorldEnvironment { Name = "WorldEnvironment", Environment = env });
         host.AddChild(new DirectionalLight3D
         {
-            Name = "DuskSun", LightColor = new Color(MoonColor), ShadowEnabled = true,
-            LightEnergy = LiveTuning.Get("festival.moon_energy", MoonEnergy),
+            Name = "DuskSun", LightColor = new Color(pyre ? "#FFB070" : MoonColor), ShadowEnabled = !pyre,
+            LightEnergy = pyre ? LiveTuning.Get("pyre.fill_energy", 0.15f) : LiveTuning.Get("festival.moon_energy", MoonEnergy),
             RotationDegrees = new Vector3(-42f, 150f, 0f),
         });
+        if (!pyre)
+            host.AddChild(new DirectionalLight3D
+            {
+                Name = "GroundFill", LightColor = new Color(GroundFillColor), ShadowEnabled = false,
+                LightEnergy = LiveTuning.Get("festival.ground_fill", GroundFillEnergy),
+                RotationDegrees = new Vector3(-75f, 20f, 0f),
+            });
     }
 }
