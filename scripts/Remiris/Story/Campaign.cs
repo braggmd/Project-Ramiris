@@ -90,10 +90,18 @@ public partial class Campaign : Node3D
 
     public void Shutdown() { _gen++; if (Companion.Instance != null && IsInstanceValid(Companion.Instance)) Companion.Instance.QueueFree(); ClearEnemies(); ClearMarkers(); LockdownDay1.Instance?.QueueFree(); QueueFree(); }
 
+    static void NotebookToast(Remiris.Systems.GrammarNotebook.Page p)
+    {
+        var c = Instance;
+        if (c != null && IsInstanceValid(c) && c._kid != null && IsInstanceValid(c._kid)) c._kid.Post("New page: " + p.Title);
+    }
+
     public override void _Ready()
     {
         Ui = new StoryUi();
         AddChild(Ui);
+        Remiris.Systems.GrammarNotebook.Hook();
+        Remiris.Systems.GrammarNotebook.Filled -= NotebookToast; Remiris.Systems.GrammarNotebook.Filled += NotebookToast;
         Journal = new StoryJournal { Owner = this };
         AddChild(Journal);
         if (_kid != null) { _kid.DeathOverride = OnKidDied; Upgrades.Apply(_kid); }

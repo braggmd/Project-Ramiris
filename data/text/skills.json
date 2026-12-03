@@ -393,7 +393,7 @@
   "purge": {
    "name": "Purge",
    "tree": "keeper",
-   "desc": "Clean the Mender's sludge from people and water."
+   "desc": "Clean the Cult's sludge from people and water."
   },
   "hold_the_line": {
    "name": "Hold the line",

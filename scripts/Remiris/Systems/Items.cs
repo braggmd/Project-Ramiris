@@ -51,7 +51,7 @@ public static class Items
             var d = new Def
             {
                 Id = S("id"),
-                Name = S("name"),
+                Name = ItemText.Name(S("id"), S("name")),
                 Kind = S("kind"),
                 Group = S("group"),
                 Price = o.ContainsKey("price") && o["price"].VariantType is Variant.Type.Int or Variant.Type.Float ? (int)o["price"].AsDouble() : 0,

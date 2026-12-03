@@ -127,7 +127,6 @@
     "subtitle_background": "Subtitle background",
     "speaker_names": "Speaker names",
     "fov_slider": "Fov slider",
-    "reduce_flashes": "Reduce flashes",
     "offscreen_sound_marks": "Offscreen sound marks",
     "bellwright_beat_ring": "Bellwright beat ring",
     "statue_sound_tell": "Statue sound tell",
@@ -139,7 +138,8 @@
     "one_hand_layout": "One hand layout",
     "puzzle_outlines": "Puzzle outlines",
     "last_listener_text_or_summary": "Last listener text or summary",
-    "quest_pin_on": "Quest pin on"
+    "quest_pin_on": "Quest pin on",
+    "reduce_flashes": "Reduce flashes"
    }
   },
   "hud": {

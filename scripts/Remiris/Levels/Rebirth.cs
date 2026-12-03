@@ -51,6 +51,8 @@ public static class Rebirth
         public string LastEnding = "";
         /// <summary>window, city or seal when the last run ended in the Unmaking (the wake's cause card reads it).</summary>
         public string UnmakingCause = "";
+        /// <summary>Field Grammar notebook pages (grammar.page.&lt;id&gt;): the notebook carries into the next life.</summary>
+        public List<string> Grammar = new();
     }
 
     public static readonly string[] Sexes = { "male", "female" };
@@ -94,6 +96,8 @@ public static class Rebirth
         var powers = EndingPowers();
         c.Powers.AddRange(StoryFlags.All.Where(f => f.StartsWith("carried.")).Select(f => f["carried.".Length..]));
         c.Seen.AddRange(StoryFlags.All.Where(f => f.StartsWith("ngplus.seen.")).Select(f => f["ngplus.seen.".Length..]));
+        c.Grammar.AddRange(StoryFlags.All.Where(f => f.StartsWith(Remiris.Systems.GrammarNotebook.Prefix)).Select(f => f[Remiris.Systems.GrammarNotebook.Prefix.Length..]));
+        if (last != null) foreach (var p in last.Grammar.Where(p => !c.Grammar.Contains(p))) c.Grammar.Add(p);
         if (!string.IsNullOrEmpty(endingId))
         {
             if (!c.Seen.Contains(endingId)) c.Seen.Add(endingId);
@@ -156,6 +160,7 @@ public static class Rebirth
         foreach (var id in c.StoryUnlocked) SkillBook.StoryUnlocked.Add(id);
         foreach (var p in c.Powers) { StoryFlags.Set("carried." + p); StoryFlags.Set("power." + p); }
         foreach (var s in c.Seen) StoryFlags.Set("ngplus.seen." + s);
+        foreach (var p in c.Grammar ?? new()) StoryFlags.Set(Remiris.Systems.GrammarNotebook.Prefix + p);
         foreach (var (k, v) in c.Memory) WorldState.Set("ngplus.memory." + k, v);
         WorldState.Set("ngplus.run", c.Run);
         WakeFlags(c);

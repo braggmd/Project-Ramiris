@@ -1,0 +1,584 @@
+{
+ "schemaVersion": 1,
+ "draft": true,
+ "state": "DRAFT, story thread (Claude) 2026-12-03",
+ "about": "Loading-screen tips. Pick at random among tips whose gate holds: ws.act at least 'act', and every flag in 'need' set. 'weight' 2 shows twice as often (combat first). Never show the same tip twice in a row. Replaces front_end.json tips.",
+ "gates": {
+  "act": "ws.act: 1 the opening to the Awakening, 2 after the Awakening, 3 the open board, 4 the late game",
+  "power": "power.<name>, set when a labyrinth grants it"
+ },
+ "tips": [
+  {
+   "id": "lt_001",
+   "cat": "combat",
+   "text": "A string is a rhythm. Swing again before the last swing ends.",
+   "act": 1,
+   "weight": 2
+  },
+  {
+   "id": "lt_002",
+   "cat": "combat",
+   "text": "Meet the blade right as it lands. Too early is waving. Too late is the floor.",
+   "act": 1,
+   "weight": 2
+  },
+  {
+   "id": "lt_003",
+   "cat": "combat",
+   "text": "Clean hits wear a guard down. A parry wears it most.",
+   "act": 1,
+   "weight": 2
+  },
+  {
+   "id": "lt_004",
+   "cat": "combat",
+   "text": "A reeling foe is open. End your string on them, or bring a heavy blow down.",
+   "act": 1,
+   "weight": 2
+  },
+  {
+   "id": "lt_005",
+   "cat": "combat",
+   "text": "Watch the shoulder. The weapon only follows it.",
+   "act": 1
+  },
+  {
+   "id": "lt_006",
+   "cat": "combat",
+   "text": "A glint before a swing means you can guard it.",
+   "act": 1,
+   "weight": 2
+  },
+  {
+   "id": "lt_007",
+   "cat": "combat",
+   "text": "A crimson ring and a diamond mean guarding won't save you. Parry the thrust. Dodge the sweep.",
+   "act": 2,
+   "weight": 2
+  },
+  {
+   "id": "lt_008",
+   "cat": "combat",
+   "text": "A grab can't be parried. Step out of it, or get held.",
+   "act": 2
+  },
+  {
+   "id": "lt_009",
+   "cat": "combat",
+   "text": "Stop a string halfway and it starts over from the top.",
+   "act": 1
+  },
+  {
+   "id": "lt_010",
+   "cat": "combat",
+   "text": "Grip with both hands for heavier, slower blows. Hold the blow to charge it.",
+   "act": 2
+  },
+  {
+   "id": "lt_011",
+   "cat": "combat",
+   "text": "A weapon in each hand gives you two strings. Learn where they cross.",
+   "act": 2
+  },
+  {
+   "id": "lt_012",
+   "cat": "combat",
+   "text": "Parrying the air shrinks your window. Wait for the blow.",
+   "act": 2
+  },
+  {
+   "id": "lt_013",
+   "cat": "combat",
+   "text": "Two foes can swing at once. Keep a wall at your back.",
+   "act": 2
+  },
+  {
+   "id": "lt_014",
+   "cat": "combat",
+   "text": "Thralls never flee and never stop. Break their guard and end it.",
+   "act": 2
+  },
+  {
+   "id": "lt_015",
+   "cat": "combat",
+   "text": "Cracked rebuilt stone gives way to a heavy blow. Old grey stone never does.",
+   "act": 1
+  },
+  {
+   "id": "lt_016",
+   "cat": "combat",
+   "text": "The smith raises a blade's grade. A better grade holds an edge against wards.",
+   "act": 2
+  },
+  {
+   "id": "lt_017",
+   "cat": "weave",
+   "text": "Fire your power in the middle of a string and the next step becomes a weave art.",
+   "act": 2,
+   "need": [
+    "power.pyre"
+   ],
+   "weight": 2
+  },
+  {
+   "id": "lt_018",
+   "cat": "weave",
+   "text": "Flame arc leaves the ground burning. Mind where you stand after.",
+   "act": 2,
+   "need": [
+    "power.pyre"
+   ]
+  },
+  {
+   "id": "lt_019",
+   "cat": "weave",
+   "text": "Shatter slam chills everything round you. Frozen foes break under a heavy blow.",
+   "act": 2,
+   "need": [
+    "power.hoarfrost"
+   ]
+  },
+  {
+   "id": "lt_020",
+   "cat": "weave",
+   "text": "Lightning lunge crosses the gap. The foe stays charged after.",
+   "act": 2,
+   "need": [
+    "power.volt"
+   ]
+  },
+  {
+   "id": "lt_021",
+   "cat": "weave",
+   "text": "Undertow soaks what it touches and mends you a little.",
+   "act": 2,
+   "need": [
+    "power.aqua"
+   ]
+  },
+  {
+   "id": "lt_022",
+   "cat": "weave",
+   "text": "Ringing blow breaks a guard faster than anything else you carry.",
+   "act": 2,
+   "need": [
+    "power.thrum"
+   ]
+  },
+  {
+   "id": "lt_023",
+   "cat": "weave",
+   "text": "Reeling hook drags a foe into reach and holds it there.",
+   "act": 2,
+   "need": [
+    "power.draw"
+   ]
+  },
+  {
+   "id": "lt_024",
+   "cat": "weave",
+   "text": "Dawn cut dazzles a foe and shows what hides.",
+   "act": 2,
+   "need": [
+    "power.dawnlight"
+   ]
+  },
+  {
+   "id": "lt_025",
+   "cat": "weave",
+   "text": "Hold a power long enough and it floods your whole body. It costs more the longer it lasts.",
+   "act": 2,
+   "need": [
+    "power.pyre"
+   ]
+  },
+  {
+   "id": "lt_026",
+   "cat": "elements",
+   "text": "Fire spreads through dry grass and stops at wet ground.",
+   "act": 2,
+   "need": [
+    "power.pyre"
+   ],
+   "weight": 2
+  },
+  {
+   "id": "lt_027",
+   "cat": "elements",
+   "text": "Water puts fire out. The steam it makes hides you, and blinds you too.",
+   "act": 2,
+   "need": [
+    "power.aqua"
+   ]
+  },
+  {
+   "id": "lt_028",
+   "cat": "elements",
+   "text": "Shock fills a whole pool. Anyone standing in it feels it, you included.",
+   "act": 2,
+   "need": [
+    "power.volt"
+   ],
+   "weight": 2
+  },
+  {
+   "id": "lt_029",
+   "cat": "elements",
+   "text": "Metal carries shock to every metal thing touching it.",
+   "act": 2,
+   "need": [
+    "power.volt"
+   ]
+  },
+  {
+   "id": "lt_030",
+   "cat": "elements",
+   "text": "In rain, open ground carries a spark much further.",
+   "act": 2,
+   "need": [
+    "power.volt"
+   ]
+  },
+  {
+   "id": "lt_031",
+   "cat": "elements",
+   "text": "Ice never carries a shock. Stand on it when the floor is live.",
+   "act": 2,
+   "need": [
+    "power.volt",
+    "power.hoarfrost"
+   ]
+  },
+  {
+   "id": "lt_032",
+   "cat": "elements",
+   "text": "Frost turns water into ice you can walk on. It won't last long.",
+   "act": 2,
+   "need": [
+    "power.hoarfrost"
+   ]
+  },
+  {
+   "id": "lt_033",
+   "cat": "elements",
+   "text": "Cold metal turns brittle. Hit it hard and it shatters.",
+   "act": 2,
+   "need": [
+    "power.hoarfrost"
+   ]
+  },
+  {
+   "id": "lt_034",
+   "cat": "elements",
+   "text": "Hot metal burns whoever holds it. Watch them drop it.",
+   "act": 2,
+   "need": [
+    "power.pyre"
+   ]
+  },
+  {
+   "id": "lt_035",
+   "cat": "elements",
+   "text": "Clean water washes the Cult's sludge away for good. Fire only holds it back.",
+   "act": 2,
+   "need": [
+    "power.aqua"
+   ]
+  },
+  {
+   "id": "lt_036",
+   "cat": "elements",
+   "text": "Every rule of the world works on you the same as on them.",
+   "act": 2,
+   "need": [
+    "power.pyre"
+   ]
+  },
+  {
+   "id": "lt_037",
+   "cat": "elements",
+   "text": "Two powers cast together can meet. Try pairs you haven't tried.",
+   "act": 2,
+   "need": [
+    "power.pyre",
+    "power.hoarfrost"
+   ]
+  },
+  {
+   "id": "lt_038",
+   "cat": "elements",
+   "text": "Dawnlight wakes marks on old grey stone that nothing else shows.",
+   "act": 2,
+   "need": [
+    "power.dawnlight"
+   ]
+  },
+  {
+   "id": "lt_039",
+   "cat": "elements",
+   "text": "Your Field Grammar notebook writes down every reaction you see. Look for the blank pages.",
+   "act": 2,
+   "need": [
+    "power.pyre"
+   ]
+  },
+  {
+   "id": "lt_040",
+   "cat": "foes",
+   "text": "A ward turns aside one kind of power. Find the one that cracks it.",
+   "act": 2
+  },
+  {
+   "id": "lt_041",
+   "cat": "foes",
+   "text": "A ward that shrugs off one power may crack under another.",
+   "act": 2
+  },
+  {
+   "id": "lt_042",
+   "cat": "foes",
+   "text": "Wards that learn will be ready for the same blow a third time.",
+   "act": 3
+  },
+  {
+   "id": "lt_043",
+   "cat": "foes",
+   "text": "A blade can open any ward in the end. It just takes longer.",
+   "act": 2
+  },
+  {
+   "id": "lt_044",
+   "cat": "foes",
+   "text": "Hulks are deadly on any setting. Learn them, or go round.",
+   "act": 2
+  },
+  {
+   "id": "lt_045",
+   "cat": "foes",
+   "text": "Every labyrinth ends with a Keeper who knows its power better than you.",
+   "act": 2,
+   "need": [
+    "labyrinth.pyre.cleared"
+   ]
+  },
+  {
+   "id": "lt_046",
+   "cat": "foes",
+   "text": "Keepers change how they fight as you wear them down. Watch for the turn.",
+   "act": 2,
+   "need": [
+    "labyrinth.pyre.cleared"
+   ]
+  },
+  {
+   "id": "lt_047",
+   "cat": "foes",
+   "text": "Beasts hunt in packs. Break the one that leads and the rest falter.",
+   "act": 2
+  },
+  {
+   "id": "lt_048",
+   "cat": "coop",
+   "text": "A friend can join from the couch at any quiet moment.",
+   "act": 1
+  },
+  {
+   "id": "lt_049",
+   "cat": "coop",
+   "text": "Two weave arts on one foe at the same moment make a tandem.",
+   "act": 2,
+   "need": [
+    "power.pyre"
+   ]
+  },
+  {
+   "id": "lt_050",
+   "cat": "coop",
+   "text": "Stay beside a downed partner and hold to get them back up.",
+   "act": 2
+  },
+  {
+   "id": "lt_051",
+   "cat": "world",
+   "text": "A bell turns every head in the street. Ring one you aren't standing next to.",
+   "act": 1
+  },
+  {
+   "id": "lt_052",
+   "cat": "world",
+   "text": "Thralls hear running. Walk past and they may never look.",
+   "act": 1
+  },
+  {
+   "id": "lt_053",
+   "cat": "world",
+   "text": "Shadows hide a child. Light shows one to everyone.",
+   "act": 1
+  },
+  {
+   "id": "lt_054",
+   "cat": "world",
+   "text": "You can save anywhere. The city won't hold it against you.",
+   "act": 1
+  },
+  {
+   "id": "lt_055",
+   "cat": "world",
+   "text": "A Guard who saw you will remember your face for a while. Out of sight, out of mind, eventually.",
+   "act": 1
+  },
+  {
+   "id": "lt_056",
+   "cat": "world",
+   "text": "Work-order boards pay in coin and in names. The Guard reads both.",
+   "act": 2
+  },
+  {
+   "id": "lt_057",
+   "cat": "world",
+   "text": "Locked doors have a pin that sticks. The rest are liars.",
+   "act": 1
+  },
+  {
+   "id": "lt_058",
+   "cat": "world",
+   "text": "Cooked food heals more than raw. Most things do.",
+   "act": 1
+  },
+  {
+   "id": "lt_059",
+   "cat": "world",
+   "text": "Every labyrinth teaches one power. The King's Trials teach you new ways to use the old ones.",
+   "act": 3
+  },
+  {
+   "id": "lt_060",
+   "cat": "world",
+   "text": "A stuck puzzle can wait. The labyrinth remembers where you left it.",
+   "act": 2
+  },
+  {
+   "id": "lt_061",
+   "cat": "world",
+   "text": "Companions fight better when you tell them where you want them.",
+   "act": 2
+  },
+  {
+   "id": "lt_062",
+   "cat": "world",
+   "text": "Overheard talk ends up in your journal as a lead. Listen to people.",
+   "act": 1
+  },
+  {
+   "id": "lt_063",
+   "cat": "world",
+   "text": "Carts leave the travel posts on the hour.",
+   "act": 2
+  },
+  {
+   "id": "lt_064",
+   "cat": "world",
+   "text": "Rest at a bed or a shrine to pass the night and save.",
+   "act": 1
+  },
+  {
+   "id": "lt_065",
+   "cat": "world",
+   "text": "Your choices change how people see you. Nobody tells you which way. You'll feel it.",
+   "act": 1
+  },
+  {
+   "id": "lt_066",
+   "cat": "world",
+   "text": "The city's Festival marks the night of the Equinox. Nobody has missed one in living memory.",
+   "act": 1
+  },
+  {
+   "id": "lt_067",
+   "cat": "world",
+   "text": "The edge storm has never let anyone through. Nobody is sure anyone has tried.",
+   "act": 2
+  },
+  {
+   "id": "lt_068",
+   "cat": "world",
+   "text": "Powers are rare. Most people who fight carry steel.",
+   "act": 1
+  },
+  {
+   "id": "lt_069",
+   "cat": "world",
+   "text": "The Windborne move camp at noon. Ask them why and they'll tell you noon said so.",
+   "act": 2
+  },
+  {
+   "id": "lt_070",
+   "cat": "world",
+   "text": "Wardens of the Chime Groves can name every tree by its note.",
+   "act": 2
+  },
+  {
+   "id": "lt_071",
+   "cat": "world",
+   "text": "Every district of the city has its own bell. You'll learn them.",
+   "act": 1
+  },
+  {
+   "id": "lt_072",
+   "cat": "world",
+   "text": "Fragments of Field Grammar glow blue. Each one makes the notebook's margins clearer.",
+   "act": 3
+  }
+ ],
+ "loading": {
+  "default": "The city is waking.",
+  "city": "The streets fill.",
+  "region": "The road goes on.",
+  "labyrinth": "The door remembers you.",
+  "ngplus": "Again.",
+  "moon": "The air is still.",
+  "note": "Context lines from front_end.json. 'moon' was an ellipsis; any word works, but the key name stays internal."
+ },
+ "cut_from_front_end": [
+  {
+   "tip": "There are two moons. Old folk won't look at the second one for long.",
+   "why": "Spoiler guard: the false moon. Art rule: nothing in the world says moon."
+  },
+  {
+   "tip": "The King's guard is two hands of five fingers. One hand you can see.",
+   "why": "Points at the Cult's five fingers before the player meets them."
+  },
+  {
+   "tip": "Field Grammar is the language the First King used to seal the dark. Its third page was left unfinished.",
+   "why": "Hints at the seal and the endgame. Replaced by the notebook tip."
+  },
+  {
+   "tip": "The Rabbit Folk keep to the mountains. They are older than the city, and they remember it.",
+   "why": "Spoiler guard: the Rabbit Folk."
+  },
+  {
+   "tip": "Your choices move your virtues. Nobody tells you which way. You'll feel it.",
+   "why": "Names the hidden meters. Reworded."
+  },
+  {
+   "tip": "The Council Hall runs the city. The Old Castle is where the King lives, they say.",
+   "why": "Out of date: Council Hall decision C (New Castle mid-city, Citadel alone on the west hill). Cut until the city text settles."
+  },
+  {
+   "tip": "Some blows you don't meet. Watch for the ones nobody could parry, and leave.",
+   "why": "Out of date: perilous thrusts can be parried now. Replaced by the crimson ring tip."
+  },
+  {
+   "tip": "Die outside the walls and you wake at your last save, with everything you learned.",
+   "why": "Kept out: how death outside the walls looks is still settling (flash, then white stone). Safe to restore once it's fixed."
+  },
+  {
+   "tip": "Priests' wards learn. Hit one the same way twice and it will be ready the third time.",
+   "why": "Reworded so it doesn't name the priests in act 2."
+  },
+  {
+   "tip": "Seven Kings, seven eras. This one is the Era of Greed.",
+   "why": "Kept out: era lore is on the deep-lore side and ties to the endings' sins."
+  }
+ ]
+}

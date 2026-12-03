@@ -134,7 +134,7 @@
   "aqua": {
    "name": "Aqua",
    "tagline": "Water that heals and moves.",
-   "desc": "Aqua heals you and the people beside you, and moves water where you need it. It washes out the Mender's black sludge.",
+   "desc": "Aqua heals you and the people beside you, and moves water where you need it. It washes out the Cult's black sludge.",
    "mark": "Wet: carries Volt, resists Pyre, and freezes faster.",
    "syncStrike": {
     "name": "Splash",

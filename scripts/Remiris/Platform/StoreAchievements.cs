@@ -125,6 +125,11 @@ public static class StoreAchievements
     /// <summary>Could setting this flag change the rule? (cheap filter before <see cref="Holds"/>).</summary>
     public static bool Touches(Def d, string flag) => d.Rule.AllTerms.Any(t => !t.StartsWith("talk:") && Matches(t, flag)) || d.Rule.Kind == "achievements";
 
+    /// <summary>What an in-game list shows for a row: a hidden one reads "Hidden" until it is earned, as on Steam
+    /// (spoiler audit 12/03).</summary>
+    public static (string name, string desc) Shown(Def d, bool unlocked)
+        => d.Hidden && !unlocked ? ("Hidden", "Keep playing to find this one.") : (d.Name, d.Desc);
+
     public static List<string> Validate()
     {
         var errs = new List<string>();

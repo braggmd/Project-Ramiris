@@ -42,7 +42,7 @@
    "desc": "A light throwing spear from the outskirts. Wood shaft, so it burns if you let it."
   },
   "shadow_needle": {
-   "name": "Shadow Needle",
+   "name": "Dusk Needle",
    "desc": "A Syndicate needle-blade, thin as a reed. Made for one quiet strike."
   },
   "rondel_dagger": {
@@ -90,7 +90,7 @@
    "desc": "Grove herbs in fat. Takes the sting out and helps a wound close."
   },
   "menders_poultice": {
-   "name": "Mender's Poultice",
+   "name": "Relief Poultice",
    "desc": "A relief-hall poultice. It works. Nobody asks where the recipe came from."
   },
   "stitch_kit": {
@@ -195,7 +195,7 @@
   },
   "sludge_purge": {
    "name": "Sludge Purge",
-   "desc": "A foul draught that makes you sick and takes the Mender's black out with it."
+   "desc": "A foul draught that makes you sick and takes the Cult's black sludge out with it."
   },
   "smelling_salts": {
    "name": "Smelling Salts",
@@ -487,7 +487,7 @@
   },
   "herb": {
    "name": "Wild Herb",
-   "desc": "A bitter green leaf the Almoner's healers chew for cuts. It tastes like a scolding and works like one.",
+   "desc": "A bitter green leaf the relief-hall healers chew for cuts. It tastes like a scolding and works like one.",
    "heals": {
     "hp": 9
    }

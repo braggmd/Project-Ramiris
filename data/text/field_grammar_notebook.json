@@ -1,0 +1,620 @@
+{
+ "schemaVersion": 1,
+ "draft": true,
+ "state": "DRAFT, story thread (Claude) 2026-12-03",
+ "about": "Field Grammar notebook. A page fills the first time its reaction happens near the player (the player caused it, or it touched them or a foe they were fighting). Page ids are the reaction ids in status.json: kind 'world' from ElementWorld, kind 'power' from the 18 cross reactions. Material pages fill on their unlock and list the pages filed under them. Margins fill from the Field Grammar fragments (campaign.grammar.N) and don't change GrammarPct; the notebook count is separate and changes no ending. Save as story flags grammar.page.<id> and grammar.mat.<id>.",
+ "chapters": [
+  {
+   "id": "pyre",
+   "name": "Pyre"
+  },
+  {
+   "id": "hoarfrost",
+   "name": "Hoarfrost"
+  },
+  {
+   "id": "volt",
+   "name": "Volt"
+  },
+  {
+   "id": "aqua",
+   "name": "Aqua"
+  },
+  {
+   "id": "thrum",
+   "name": "Thrum"
+  },
+  {
+   "id": "draw",
+   "name": "Draw"
+  },
+  {
+   "id": "dawnlight",
+   "name": "Dawnlight"
+  },
+  {
+   "id": "materials",
+   "name": "Ground and matter"
+  }
+ ],
+ "ui": {
+  "title": "Field Grammar",
+  "subtitle": "Notes in your own hand, and older notes in the margins.",
+  "count": "{found} of {total} pages",
+  "blank": "Blank page",
+  "new": "New page: {title}",
+  "chapter_empty": "Nothing written here yet.",
+  "margin_label": "In the margin, in an older hand:",
+  "first_open": "You start writing down what the world does. Every reaction you see gets a page.",
+  "filter_all": "All",
+  "filter_blank": "Blank pages"
+ },
+ "pages": [
+  {
+   "id": "wet_volt",
+   "kind": "world",
+   "chapter": "volt",
+   "title": "Stunned",
+   "grammar": "Wet + Volt → Stunned",
+   "note": "Soaked, they light up like lanterns. Keep them wet, then strike.",
+   "hint": "Someone soaked to the skin, and a spark.",
+   "find": "Electrify on a target that is wet"
+  },
+  {
+   "id": "wet_hoarfrost",
+   "kind": "world",
+   "chapter": "hoarfrost",
+   "title": "Frozen",
+   "grammar": "Wet + Hoarfrost → Frozen",
+   "note": "Wet skin takes the cold at once. Rain does half my work.",
+   "hint": "Something soaked, and cold.",
+   "find": "Freeze on a target that is wet"
+  },
+  {
+   "id": "burning_aqua",
+   "kind": "world",
+   "chapter": "aqua",
+   "title": "Steam",
+   "grammar": "Burning + Aqua → Steam",
+   "note": "Water on a burning man. The fire goes, the steam stays.",
+   "hint": "Someone on fire, and water.",
+   "find": "Douse on a burning target"
+  },
+  {
+   "id": "oil_pyre",
+   "kind": "world",
+   "chapter": "pyre",
+   "title": "Flash fire",
+   "grammar": "Oiled + Pyre → Flash fire",
+   "note": "Oil doesn't catch. It goes up, all of it, at once.",
+   "hint": "Spilled oil, and a flame.",
+   "find": "Ignite on an oiled target or oil-soaked cell"
+  },
+  {
+   "id": "frozen_force",
+   "kind": "world",
+   "chapter": "thrum",
+   "title": "Shatter",
+   "grammar": "Frozen + Thrum → Shatter",
+   "note": "Frozen things ring wrong. Hit them and they come apart.",
+   "hint": "Something frozen solid, and a heavy note.",
+   "find": "Shatter on a frozen target"
+  },
+  {
+   "id": "water_volt",
+   "kind": "world",
+   "chapter": "volt",
+   "title": "Electrified",
+   "grammar": "Water + Volt → Electrified",
+   "note": "The whole pool lit at once. Every one of them. Ice didn't carry it.",
+   "hint": "A pool of water, and a spark.",
+   "find": "Electrify on a water cell (connected pool)"
+  },
+  {
+   "id": "metal_volt",
+   "kind": "world",
+   "chapter": "volt",
+   "title": "Conducts",
+   "grammar": "Metal + Volt → Conducts",
+   "note": "The rail carried it end to end. Mind what I'm touching.",
+   "hint": "Iron, and a spark.",
+   "find": "Electrify through a metal cell or object"
+  },
+  {
+   "id": "metal_hoarfrost",
+   "kind": "world",
+   "chapter": "hoarfrost",
+   "title": "Brittle",
+   "grammar": "Metal + Hoarfrost → Brittle",
+   "note": "Cold iron snaps like old bread.",
+   "hint": "Iron, and cold.",
+   "find": "Brittle on a metal cell or object"
+  },
+  {
+   "id": "metal_pyre",
+   "kind": "world",
+   "chapter": "pyre",
+   "title": "Hot metal",
+   "grammar": "Metal + Pyre → Hot metal",
+   "note": "Heat the hilt and they let go. Every time.",
+   "hint": "Iron, and fire.",
+   "find": "Ignite on metal held by a foe (drop)"
+  },
+  {
+   "id": "water_hoarfrost",
+   "kind": "world",
+   "chapter": "hoarfrost",
+   "title": "Ice",
+   "grammar": "Water + Hoarfrost → Ice",
+   "note": "A bridge where there was none. It won't stay.",
+   "hint": "Water, and cold.",
+   "find": "Freeze on a water cell"
+  },
+  {
+   "id": "ice_pyre",
+   "kind": "world",
+   "chapter": "pyre",
+   "title": "Melt",
+   "grammar": "Ice + Pyre → Melt",
+   "note": "Ice I made, and fire to unmake it. Back to water.",
+   "hint": "Ice, and fire.",
+   "find": "Thaw on an ice cell"
+  },
+  {
+   "id": "grass_pyre",
+   "kind": "world",
+   "chapter": "pyre",
+   "title": "Wildfire",
+   "grammar": "Dry grass + Pyre → Wildfire",
+   "note": "Dry grass ran with it. The wet strip next to it never caught.",
+   "hint": "Dry grass, and a spark of fire.",
+   "find": "Ignite on a grass or brush cell (first spread)"
+  },
+  {
+   "id": "mud_pyre",
+   "kind": "world",
+   "chapter": "pyre",
+   "title": "Hard ground",
+   "grammar": "Mud + Pyre → Hard ground",
+   "note": "Fire bakes mud into a floor.",
+   "hint": "Mud, and fire.",
+   "find": "Ignite on a mud cell (dries)"
+  },
+  {
+   "id": "mud_hoarfrost",
+   "kind": "world",
+   "chapter": "hoarfrost",
+   "title": "Frozen mud",
+   "grammar": "Mud + Hoarfrost → Frozen mud",
+   "note": "Frozen mud holds a boot like stone.",
+   "hint": "Mud, and cold.",
+   "find": "Freeze on a mud cell"
+  },
+  {
+   "id": "dirt_aqua",
+   "kind": "world",
+   "chapter": "aqua",
+   "title": "Mud",
+   "grammar": "Bare earth + Aqua → Mud",
+   "note": "Water turns a road to a trap. They wade, I don't.",
+   "hint": "Bare earth, and water.",
+   "find": "Condense or water on a bare earth cell (becomes mud)"
+  },
+  {
+   "id": "sludge_aqua",
+   "kind": "world",
+   "chapter": "aqua",
+   "title": "Clean water",
+   "grammar": "Sludge + Aqua → Clean water",
+   "note": "Clean water. The sludge goes and doesn't come back.",
+   "hint": "The Cult's sludge, and clean water.",
+   "find": "Cleanse on a sludge cell"
+  },
+  {
+   "id": "sludge_pyre",
+   "kind": "world",
+   "chapter": "pyre",
+   "title": "Burns off",
+   "grammar": "Sludge + Pyre → Burns off",
+   "note": "Fire burns the sludge back. It creeps home after.",
+   "hint": "The Cult's sludge, and fire.",
+   "find": "Ignite on a sludge cell"
+  },
+  {
+   "id": "steam_hoarfrost",
+   "kind": "world",
+   "chapter": "hoarfrost",
+   "title": "Wet",
+   "grammar": "Steam + Hoarfrost → Wet",
+   "note": "Cold in the steam and everyone inside comes out wet.",
+   "hint": "Steam, and cold.",
+   "find": "Condense on a steam cell"
+  },
+  {
+   "id": "crystal_volt",
+   "kind": "world",
+   "chapter": "volt",
+   "title": "Charged",
+   "grammar": "Crystal + Volt → Charged",
+   "note": "Crystal drinks the charge. Too much and it bursts, and its neighbours too.",
+   "hint": "Crystal, and a spark.",
+   "find": "Overcharge or Electrify on a crystal"
+  },
+  {
+   "id": "glyph_dawnlight",
+   "kind": "world",
+   "chapter": "dawnlight",
+   "title": "Glyphs",
+   "grammar": "Old stone + Dawnlight → Glyphs",
+   "note": "Marks under the grey stone, only in the light.",
+   "hint": "Old grey stone, and light.",
+   "find": "GlyphGlow"
+  },
+  {
+   "id": "rain_volt",
+   "kind": "world",
+   "chapter": "volt",
+   "title": "Wide shock",
+   "grammar": "Rain + Volt → Wide shock",
+   "note": "In rain, open ground carries a spark much further.",
+   "hint": "Rain, and a spark.",
+   "find": "Electrify outdoors while raining"
+  },
+  {
+   "id": "frozen_chain",
+   "kind": "power",
+   "chapter": "volt",
+   "title": "Frozen chain",
+   "grammar": "Hoarfrost + Volt → Frozen chain",
+   "note": "Frozen foes pass lightning along like a bucket line.",
+   "hint": "Frost and lightning, cast together.",
+   "find": "the Hoarfrost and Volt cross reaction fires (PolarityCaster) with the player as either caster"
+  },
+  {
+   "id": "glitter_mist",
+   "kind": "power",
+   "chapter": "hoarfrost",
+   "title": "Glitter mist",
+   "grammar": "Hoarfrost + Dawnlight → Glitter mist",
+   "note": "Frost in the air catches the light. Nobody inside can see.",
+   "hint": "Frost and light, cast together.",
+   "find": "the Hoarfrost and Dawnlight cross reaction fires (PolarityCaster) with the player as either caster"
+  },
+  {
+   "id": "hail_well",
+   "kind": "power",
+   "chapter": "draw",
+   "title": "Hail well",
+   "grammar": "Hoarfrost + Draw → Hail well",
+   "note": "Pull the hail into one place and let it fall.",
+   "hint": "Frost and pull, cast together.",
+   "find": "the Hoarfrost and Draw cross reaction fires (PolarityCaster) with the player as either caster"
+  },
+  {
+   "id": "shatter_blast",
+   "kind": "power",
+   "chapter": "thrum",
+   "title": "Shatter blast",
+   "grammar": "Hoarfrost + Thrum → Shatter blast",
+   "note": "The note finds everything frozen and breaks it.",
+   "hint": "Frost and the ring, cast together.",
+   "find": "the Hoarfrost and Thrum cross reaction fires (PolarityCaster) with the player as either caster"
+  },
+  {
+   "id": "plasma_burst",
+   "kind": "power",
+   "chapter": "pyre",
+   "title": "Plasma burst",
+   "grammar": "Pyre + Volt → Plasma burst",
+   "note": "Fire and lightning don't share. They throw everything outward.",
+   "hint": "Fire and lightning, cast together.",
+   "find": "the Pyre and Volt cross reaction fires (PolarityCaster) with the player as either caster"
+  },
+  {
+   "id": "solar_flare",
+   "kind": "power",
+   "chapter": "dawnlight",
+   "title": "Solar flare",
+   "grammar": "Pyre + Dawnlight → Solar flare",
+   "note": "Burning light. It blinds and it scorches.",
+   "hint": "Fire and light, cast together.",
+   "find": "the Pyre and Dawnlight cross reaction fires (PolarityCaster) with the player as either caster"
+  },
+  {
+   "id": "firestorm",
+   "kind": "power",
+   "chapter": "draw",
+   "title": "Firestorm",
+   "grammar": "Pyre + Draw → Firestorm",
+   "note": "Pull a fire and it turns into a column.",
+   "hint": "Fire and pull, cast together.",
+   "find": "the Pyre and Draw cross reaction fires (PolarityCaster) with the player as either caster"
+  },
+  {
+   "id": "flame_wave",
+   "kind": "power",
+   "chapter": "thrum",
+   "title": "Flame wave",
+   "grammar": "Pyre + Thrum → Flame wave",
+   "note": "The ring throws the fire forward like a wall.",
+   "hint": "Fire and the ring, cast together.",
+   "find": "the Pyre and Thrum cross reaction fires (PolarityCaster) with the player as either caster"
+  },
+  {
+   "id": "storm_well",
+   "kind": "power",
+   "chapter": "draw",
+   "title": "Storm well",
+   "grammar": "Volt + Draw → Storm well",
+   "note": "Pull them together and the lightning finds every one.",
+   "hint": "Lightning and pull, cast together.",
+   "find": "the Volt and Draw cross reaction fires (PolarityCaster) with the player as either caster"
+  },
+  {
+   "id": "thunderclap",
+   "kind": "power",
+   "chapter": "thrum",
+   "title": "Thunderclap",
+   "grammar": "Volt + Thrum → Thunderclap",
+   "note": "Lightning and the ring together. My ears still hum.",
+   "hint": "Lightning and the ring, cast together.",
+   "find": "the Volt and Thrum cross reaction fires (PolarityCaster) with the player as either caster"
+  },
+  {
+   "id": "lightstep_pull",
+   "kind": "power",
+   "chapter": "dawnlight",
+   "title": "Lightstep pull",
+   "grammar": "Dawnlight + Draw → Lightstep pull",
+   "note": "Step through the light and drag one after me.",
+   "hint": "Light and pull, cast together.",
+   "find": "the Dawnlight and Draw cross reaction fires (PolarityCaster) with the player as either caster"
+  },
+  {
+   "id": "radiant_step",
+   "kind": "power",
+   "chapter": "dawnlight",
+   "title": "Radiant step",
+   "grammar": "Dawnlight + Thrum → Radiant step",
+   "note": "Step through the light and land ringing.",
+   "hint": "Light and the ring, cast together.",
+   "find": "the Dawnlight and Thrum cross reaction fires (PolarityCaster) with the player as either caster"
+  },
+  {
+   "id": "steam_veil",
+   "kind": "power",
+   "chapter": "aqua",
+   "title": "Steam Veil",
+   "grammar": "Pyre + Aqua → Steam Veil",
+   "note": "Water on my own fire: a wall of steam to vanish in.",
+   "hint": "Fire and water, cast together.",
+   "find": "the Pyre and Aqua cross reaction fires (PolarityCaster) with the player as either caster"
+  },
+  {
+   "id": "black_ice",
+   "kind": "power",
+   "chapter": "aqua",
+   "title": "Black Ice",
+   "grammar": "Hoarfrost + Aqua → Black Ice",
+   "note": "Freeze the water under them. They go down.",
+   "hint": "Frost and water, cast together.",
+   "find": "the Hoarfrost and Aqua cross reaction fires (PolarityCaster) with the player as either caster"
+  },
+  {
+   "id": "conductive_surge",
+   "kind": "power",
+   "chapter": "aqua",
+   "title": "Conductive Surge",
+   "grammar": "Volt + Aqua → Conductive Surge",
+   "note": "The water carries the shock to every one standing in it.",
+   "hint": "Lightning and water, cast together.",
+   "find": "the Volt and Aqua cross reaction fires (PolarityCaster) with the player as either caster"
+  },
+  {
+   "id": "prism_mist",
+   "kind": "power",
+   "chapter": "aqua",
+   "title": "Prism Mist",
+   "grammar": "Dawnlight + Aqua → Prism Mist",
+   "note": "Light through the mist splits every way at once.",
+   "hint": "Light and water, cast together.",
+   "find": "the Dawnlight and Aqua cross reaction fires (PolarityCaster) with the player as either caster"
+  },
+  {
+   "id": "maelstrom",
+   "kind": "power",
+   "chapter": "aqua",
+   "title": "Maelstrom",
+   "grammar": "Draw + Aqua → Maelstrom",
+   "note": "Spin the water and it drags them in.",
+   "hint": "Pull and water, cast together.",
+   "find": "the Draw and Aqua cross reaction fires (PolarityCaster) with the player as either caster"
+  },
+  {
+   "id": "breaker_wave",
+   "kind": "power",
+   "chapter": "aqua",
+   "title": "Breaker Wave",
+   "grammar": "Thrum + Aqua → Breaker Wave",
+   "note": "The ring drives the water forward like a breaking sea.",
+   "hint": "The ring and water, cast together.",
+   "find": "the Thrum and Aqua cross reaction fires (PolarityCaster) with the player as either caster"
+  }
+ ],
+ "materials": [
+  {
+   "id": "mat_grass",
+   "name": "Dry grass and brush",
+   "note": "Burns fast and far. Wet grass doesn't.",
+   "unlock": "first grass_pyre, or first fire on grass",
+   "pages": [
+    "grass_pyre"
+   ]
+  },
+  {
+   "id": "mat_water",
+   "name": "Water",
+   "note": "Puts fire out, carries a shock, freezes into a road.",
+   "unlock": "first reaction on a water cell",
+   "pages": [
+    "water_volt",
+    "water_hoarfrost",
+    "burning_aqua"
+   ]
+  },
+  {
+   "id": "mat_ice",
+   "name": "Ice",
+   "note": "Walkable for a while. Never carries a shock. Breaks under a heavy blow.",
+   "unlock": "first ice formed",
+   "pages": [
+    "ice_pyre",
+    "frozen_force"
+   ]
+  },
+  {
+   "id": "mat_mud",
+   "name": "Mud and bare earth",
+   "note": "Slows anyone in it. Fire bakes it, cold locks it.",
+   "unlock": "first mud made or stepped in",
+   "pages": [
+    "dirt_aqua",
+    "mud_pyre",
+    "mud_hoarfrost"
+   ]
+  },
+  {
+   "id": "mat_metal",
+   "name": "Metal",
+   "note": "Carries a shock, turns brittle in the cold, burns the hand that holds it hot.",
+   "unlock": "first reaction on metal",
+   "pages": [
+    "metal_volt",
+    "metal_hoarfrost",
+    "metal_pyre"
+   ]
+  },
+  {
+   "id": "mat_crystal",
+   "name": "Crystal",
+   "note": "Stores a charge. Overfilled, it bursts.",
+   "unlock": "first crystal charged",
+   "pages": [
+    "crystal_volt"
+   ]
+  },
+  {
+   "id": "mat_timber",
+   "name": "Timber",
+   "note": "Catches and holds a fire. Breaks under a heavy blow.",
+   "unlock": "first timber struck or burned",
+   "pages": []
+  },
+  {
+   "id": "mat_stone",
+   "name": "Rebuilt stone",
+   "note": "Cracked panels give way to a heavy blow or a ring.",
+   "unlock": "first cracked panel broken",
+   "pages": []
+  },
+  {
+   "id": "mat_old_stone",
+   "name": "Old grey stone",
+   "note": "Never breaks. Holds marks that only light shows.",
+   "unlock": "first strike on old grey stone",
+   "pages": [
+    "glyph_dawnlight"
+   ]
+  },
+  {
+   "id": "mat_sludge",
+   "name": "The Cult's sludge",
+   "note": "Burns back for a while. Clean water ends it.",
+   "unlock": "first sludge seen",
+   "pages": [
+    "sludge_aqua",
+    "sludge_pyre"
+   ]
+  },
+  {
+   "id": "mat_oil",
+   "name": "Oil",
+   "note": "Goes up all at once.",
+   "unlock": "first oil seen",
+   "pages": [
+    "oil_pyre"
+   ]
+  },
+  {
+   "id": "mat_steam",
+   "name": "Steam",
+   "note": "Hides everyone inside, you too. Cold turns it back to water.",
+   "unlock": "first steam made",
+   "pages": [
+    "steam_hoarfrost",
+    "steam_veil"
+   ]
+  },
+  {
+   "id": "mat_rain",
+   "name": "Rain",
+   "note": "Soaks everyone. Open ground carries a spark further.",
+   "unlock": "first rain",
+   "pages": [
+    "rain_volt"
+   ]
+  }
+ ],
+ "margins": [
+  {
+   "flag": "campaign.grammar.0",
+   "chapter": "pyre",
+   "line": "What burns must be fed. Starve it and it bows."
+  },
+  {
+   "flag": "campaign.grammar.1",
+   "chapter": "hoarfrost",
+   "line": "Cold slows everything. Even time, if you let it."
+  },
+  {
+   "flag": "campaign.grammar.2",
+   "chapter": "volt",
+   "line": "The spark goes where it is easiest. Make the easy way the one you want."
+  },
+  {
+   "flag": "campaign.grammar.3",
+   "chapter": "aqua",
+   "line": "Water forgets its shape. Never its weight."
+  },
+  {
+   "flag": "campaign.grammar.4",
+   "chapter": "thrum",
+   "line": "Every stone has a note. Find it and the stone agrees."
+  },
+  {
+   "flag": "campaign.grammar.5",
+   "chapter": "draw",
+   "line": "What you pull also pulls on you."
+  },
+  {
+   "flag": "campaign.grammar.6",
+   "chapter": "dawnlight",
+   "line": "Light shows. It doesn't choose what."
+  },
+  {
+   "flag": "campaign.grammar.7",
+   "chapter": "materials",
+   "line": "Two rules meeting make a third. Write it down."
+  },
+  {
+   "flag": "campaign.grammar.8",
+   "chapter": "materials",
+   "line": "The ground keeps what you do to it. For a while."
+  },
+  {
+   "flag": "campaign.grammar.9",
+   "chapter": "materials",
+   "line": "Every rule here holds both ways. Mind which side you stand on."
+  }
+ ]
+}

@@ -202,5 +202,5 @@ public static class ItemDatabase
         });
     }
 
-    static void Add(ItemDefinition d) => _defs[d.Id] = d;
+    static void Add(ItemDefinition d) { d.Name = Remiris.Systems.ItemText.Name(d.Id, d.Name); _defs[d.Id] = d; }
 }
