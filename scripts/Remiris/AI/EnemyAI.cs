@@ -169,7 +169,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
         AddChild(_label);
         Health = new HealthComponent { Name = "HealthComponent", MaxHealth = def.MaxHealth };
         AddChild(Health);
-        Host = new StatusHost { Name = "StatusHost", Material = def.Gear, Organic = def.Organic, LabelHeight = def.Height + 0.4f };
+        Host = new StatusHost { Name = "StatusHost", Material = def.Gear, Organic = def.Organic, LabelHeight = def.Height + 0.8f };   // v9 playtest: above the posture bar (H+0.35) and the tell "!" (H+0.55)
         AddChild(Host);
         _rng.Seed = (ulong)(_serial * 7919 + 17);
     }

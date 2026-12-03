@@ -66,6 +66,7 @@ public partial class CoreLoopTest
         if (TagOn("priests")) await PriestTests();   // v9 combat round 5: the five priests' Stands
         if (TagOn("castanim")) await CastAnimTests();   // v9 combat round 6: cast clips through the hookup file
         if (TagOn("wild")) await WildTests();   // v9 combat round 6: wildlife tempers and fights, the Thunderhoof hunt, the Windstrider
+        if (TagOn("labels")) await LabelTests();   // v9 playtest 12/03: status names, label pile-up, the Hulk's tell
         if (TagOn("celestial")) await CelestialTests();   // v9 combat round 5: the Celestial's puppet and its body on the land
         if (TagOn("assists")) await AssistTests();   // v9 combat round 5: combat difficulty and accessibility
         if (TagOn("ach")) await AchTests();   // v9 combat round 5: combat achievement flags

@@ -97,7 +97,7 @@ public partial class ScreenshotDirector
         await Run(15); await Attack(c, "slash", true, false);
         caption.Text = "Crimson ring and a white diamond: PERILOUS. A thrust smashes a block";
         await Attack(c, "thrust", true, false);
-        caption.Text = "...but a parry DEFLECTS it and rocks its posture";
+        caption.Text = "...but a parry DEFLECTS it and rocks its break bar";
         await Attack(c, "thrust", false, true);
         caption.Text = "A leg sweep goes under a block and past a parry: dodge it";
         await Attack(c, "leg_sweep", false, true);
@@ -129,11 +129,11 @@ public partial class ScreenshotDirector
         await Run(40);
         caption.Text = "Lamp slam: the ground where it lands catches fire";
         await Move("lamp_slam"); await Run(40);
-        caption.Text = "Drink the fire: burning ground mends its ward and posture. Douse it first";
+        caption.Text = "Drink the fire: burning ground mends its ward and break bar. Douse it first";
         await Move("drink_fire"); await Run(30);
         caption.Text = "Cinder rush: unblockable. Its line locks late: step off it";
         await Move("cinder_rush"); await Run(50);
-        caption.Text = "Posture full: BROKEN. Its move stops and its ward cracks";
+        caption.Text = "Break bar full: BROKEN. Its move stops and its ward cracks";
         mv.DebugStart("lamp_slam"); await Run(20);
         w.AddPosture(w.PostureMax * 2f, P);
         await Run(90);

@@ -117,7 +117,7 @@ public partial class CoreLoopTest
         await Frames(2);
         string LabelText(Node body) => string.Join(" | ", body.GetChildren().OfType<Label3D>().Select(l => l.Text.Replace("\n", " / ")));
         string burnText = LabelText(burner);
-        bool stacks = burnHost.Stacks(StatusIds.Burn) == 3 && burnText.Contains("burnx3");
+        bool stacks = burnHost.Stacks(StatusIds.Burn) == 3 && burnText.Contains("Burning \u00d73");
         float beforeTick = burner.Health.Current;
         await Frames(70);
         bool ticked = burner.Health.Current < beforeTick - 0.4f && burnHost.BurnTicks > 0;
@@ -164,7 +164,7 @@ public partial class CoreLoopTest
                          && stoneHost.Has(StatusIds.Scorch) && stoneHost.Stacks(StatusIds.Scorch) == 3
                          && !stoneHost.Has(StatusIds.Burn) && !postHost.Has(StatusIds.Burn)
                          && postHost.Has(StatusIds.Scorch)
-                         && stoneText.Contains("scorchx3");
+                         && stoneText.Contains("Scorched \u00d73");
         float stoneHp = stone.Health.Current;
         await Frames(70);
         bool scorched = stone.Health.Current < stoneHp - 0.4f && stoneHost.ScorchTicks > 0;

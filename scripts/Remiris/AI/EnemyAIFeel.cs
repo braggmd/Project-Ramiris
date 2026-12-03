@@ -27,7 +27,7 @@ public partial class EnemyAI
     void FeelTick(float d)
     {
         if (!_feelWired) WireFeel();
-        bool tell = State == AiState.Windup && Kind != ThrallKind.Hulk;
+        bool tell = State == AiState.Windup;   // v9 playtest 12/03: the Hulk shows its tell too (its hit is the worst one to miss)
         if (_feelRing != null)
         {
             _feelRing.Visible = tell;

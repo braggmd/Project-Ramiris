@@ -301,11 +301,32 @@ public partial class StatusHost : Node
         HealthComponent.FindOn(Body)?.Damage(Has(StatusIds.Frozen) ? LiveTuning.FrostDpsFrozen : LiveTuning.FrostDpsChilled, Body);
     }
 
+    static Dictionary<string, string> _names;
+    /// <summary>v9 playtest 12/03: the player-facing name of a status from data/text/status.json ("smolder" → "Smouldering").</summary>
+    public static string DisplayName(string id)
+    {
+        if (_names == null)
+        {
+            _names = new();
+            const string path = "res://data/text/status.json";
+            if (FileAccess.FileExists(path))
+                try
+                {
+                    using var doc = System.Text.Json.JsonDocument.Parse(FileAccess.GetFileAsString(path), new System.Text.Json.JsonDocumentOptions { CommentHandling = System.Text.Json.JsonCommentHandling.Skip, AllowTrailingCommas = true });
+                    if (doc.RootElement.TryGetProperty("status", out var st))
+                        foreach (var p in st.EnumerateObject())
+                            if (p.Value.ValueKind == System.Text.Json.JsonValueKind.Object && p.Value.TryGetProperty("name", out var nm)) _names[p.Name] = nm.GetString();
+                }
+                catch (System.Text.Json.JsonException) { }
+        }
+        return id != null && _names.TryGetValue(id, out var n) ? n : id;
+    }
+
     public void RefreshVisuals()
     {
         if (_label == null) return;
         var ids = _active.Keys.ToList();
-        _label.Text = string.Join(" ", ids.Select(i => _active[i].Stacks > 1 ? $"{i}x{_active[i].Stacks}" : i));
+        _label.Text = string.Join("  ", ids.Select(i => _active[i].Stacks > 1 ? $"{DisplayName(i)} \u00d7{_active[i].Stacks}" : DisplayName(i)));
         if (Mathf.Abs(Heat) > 0.02f) _label.Text = (_label.Text + " " + ThermalText).Trim();
         _label.Modulate = ids.Count > 0 ? PolarityVisuals.Status(Dominant(ids)) : Colors.White;
         if (ids.Count > 0)

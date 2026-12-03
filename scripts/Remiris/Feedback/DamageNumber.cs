@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 
 namespace Remiris.Feedback;
@@ -10,6 +11,10 @@ public partial class DamageNumber : Label3D
     public static bool LastHeavy { get; private set; }
     float _age;
     Vector3 _start;
+    static readonly System.Collections.Generic.List<DamageNumber> _texts = new();
+    const float TextMerge = 1.5f, TextStack = 0.32f;   // PROTOTYPE: m apart that counts as the same body; m between stacked words
+    /// <summary>Tests: a repeated word restarted the live one instead of spawning a second.</summary>
+    public static int Merged { get; private set; }
 
     public static DamageNumber Spawn(Node world, Vector3 pos, float amount, bool heavy)
     {
@@ -37,6 +42,13 @@ public partial class DamageNumber : Label3D
     public static DamageNumber SpawnText(Node world, Vector3 pos, string text, Color color)
     {
         if (!FeedbackSettings.DamageNumbers || world == null) return null;
+        // v9 playtest 12/03: the same word on the same body again restarts the live one (no faded double);
+        // a different word already floating there stacks above it (no pile-up)
+        _texts.RemoveAll(t => !IsInstanceValid(t) || t.IsQueuedForDeletion());
+        var same = _texts.FirstOrDefault(t => t.Text == text && (t._start with { Y = 0f }).DistanceTo(pos with { Y = 0f }) < TextMerge);
+        if (same != null) { same._age = 0f; same._start = pos; same.GlobalPosition = pos; Merged++; return same; }
+        int over = _texts.Count(t => (t._start with { Y = 0f }).DistanceTo(pos with { Y = 0f }) < TextMerge && t._age < FeedbackCatalog.DamageNumberLife * 0.7f);
+        pos += Vector3.Up * TextStack * over;
         var n = new DamageNumber
         {
             Text = text,
@@ -52,6 +64,7 @@ public partial class DamageNumber : Label3D
         world.AddChild(n);
         n.GlobalPosition = pos;
         n._start = pos;
+        _texts.Add(n);
         return n;
     }
 

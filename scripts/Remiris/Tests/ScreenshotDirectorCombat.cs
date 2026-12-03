@@ -94,7 +94,7 @@ public partial class ScreenshotDirector
         await Run(20); await Str(3); await Idle(); await Run(25);
 
         // 2. posture fills, breaks, crushing blow
-        caption.Text = "Every hit fills the foe's posture bar. Full = BROKEN, open to a crushing blow";
+        caption.Text = "Every hit fills the foe's break bar. Full = BROKEN, open to a crushing blow";
         await Run(70);   // let the first string's posture drain a little, then top it up near full
         a.AddPosture(a.PostureMax - 3f - a.Posture, P);
         await Str(1); await Run(12);
@@ -106,7 +106,7 @@ public partial class ScreenshotDirector
         P.Caster.Assign(Polarity.Thermal, Hand.Right, true);
         var b = Foe(new Vector3(1.0f, 0f, -1.2f), 3000f);
         await Frames(4); b.Freeze_(true);
-        caption.Text = "Weave: Pyre in the off hand. Press it mid-string: Flame arc";
+        caption.Text = "Weave: Pyre in the off hand. Cast it during a string: Flame arc";
         await Str(1); await Run(4); P.Combat.QueueWeave(Polarity.Thermal); await Idle(); await Run(50);
 
         // 4. Thrum: Ringing blow cracks posture
@@ -114,7 +114,7 @@ public partial class ScreenshotDirector
         var c = Foe(new Vector3(0f, 0f, -1.4f), 3000f);
         await Frames(4); c.Freeze_(true);
         P.Caster.Assign(Polarity.Resonant, Hand.Right, true);
-        caption.Text = "Weave: Thrum - Ringing blow, a huge posture hit";
+        caption.Text = "Weave: Thrum - Ringing blow, a huge blow to the break bar";
         await Str(1); await Run(4); P.Combat.QueueWeave(Polarity.Resonant); await Idle(); await Run(20);
         await Str(1); await Run(4); P.Combat.QueueWeave(Polarity.Resonant); await Idle(); await Run(40);
         c.QueueFree();
@@ -147,7 +147,7 @@ public partial class ScreenshotDirector
         Equip(ItemDatabase.IronMaul);
         var e4 = Foe(new Vector3(0f, 0f, -1.6f), 3000f);
         await Frames(4); e4.Freeze_(true);
-        caption.Text = "Iron Maul (Blunt): Bash > Backhand > Overhead, heavy on posture";
+        caption.Text = "Iron Maul (Blunt): Bash > Backhand > Overhead, heavy on the break bar";
         await Run(15); await Str(3); await Idle(); await Run(50);
         GD.Print($"[combat-clip] frames={saved} dir={dir}");
     }

@@ -120,7 +120,7 @@ public partial class EnemyWard : Node
         float h = _e.Def.Height;
         _shell = new MeshInstance3D { Name = "WardShell", Mesh = new SphereMesh { Radius = h * 0.62f, Height = h * 1.3f }, MaterialOverride = mat, Position = new Vector3(0, h * 0.55f, 0) };
         _e.AddChild(_shell);
-        _label = new Label3D { Name = "WardLabel", Text = $"{(CelestialNow ? "Celestial" : PowerName(Power))} ward\nbreak with {(BladeOnlyNow ? "the blade or a clean parry" : CelestialNow ? PowerName(Polarity.Luminous) : string.Join(" or ", Answers[Power].Select(PowerName)))}", Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 24, PixelSize = 0.005f, OutlineSize = 8, Position = new Vector3(0, h + 1.5f, 0), Modulate = col, NoDepthTest = true };
+        _label = new Label3D { Name = "WardLabel", Text = $"{(CelestialNow ? "Celestial" : PowerName(Power))} ward\nbreak with {(BladeOnlyNow ? "the blade or a clean parry" : CelestialNow ? PowerName(Polarity.Luminous) : string.Join(" or ", Answers[Power].Select(PowerName)))}", Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 36, PixelSize = 0.006f, OutlineSize = 12, Position = new Vector3(0, h + 1.5f, 0), Modulate = col, NoDepthTest = true };
         _e.AddChild(_label);
         Up = true; Integrity = 1f;
     }
