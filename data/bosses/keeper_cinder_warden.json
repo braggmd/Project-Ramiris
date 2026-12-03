@@ -54,5 +54,132 @@
       "effect": "heal_ward"
     }
   ],
-  "rewardMarks": 100
+  "rewardMarks": 100,
+  "fight": {
+    "rules": "v9 combat round 2 (Claude DRAFT, PROTOTYPE numbers). A martial fight: the Warden's posture is the second bar. Fill it with blade strings, parries and Ringing blow; a posture break stops its move and cracks the ward (postureBreaksWard). It fights in a ring of dry grass and planks that its own lamp sets burning; it drinks burning ground to mend its ward and posture, so douse or freeze the fire (Undertow, Shatter slam, Aqua) to starve it. Braziers still feed the ward; a swing beside one puts it out. Phases follow ward breaks.",
+    "arena": {
+      "scene": "lab_pyre_keeper",
+      "shape": "a round hall 22 m across, a ring of dry grass and old planks around the Warden, six braziers",
+      "size": 22,
+      "ground": "grass",
+      "groundRing": 9
+    },
+    "postureBreaksWard": true,
+    "walksFire": true,
+    "moves": [
+      {
+        "id": "ember_cut",
+        "name": "Ember cut",
+        "kind": "melee",
+        "windup": 0.5,
+        "active": 0.15,
+        "recover": 0.6,
+        "damage": 12,
+        "range": 2.6,
+        "tell": {
+          "sight": "the lamp-arm swings back, coals spill",
+          "sound": "a rasp of chain"
+        },
+        "defend": "block or parry",
+        "fromStage": 0,
+        "cooldown": 1.6,
+        "does": "Its plain cut. Blockable; a parry staggers it."
+      },
+      {
+        "id": "lamp_slam",
+        "name": "Lamp slam",
+        "kind": "slam_fire",
+        "windup": 0.9,
+        "active": 0.2,
+        "recover": 1.0,
+        "damage": 20,
+        "range": 3.4,
+        "tell": {
+          "sight": "the lamp rises overhead and flares",
+          "sound": "the flame roars up"
+        },
+        "defend": "parry or dodge",
+        "fromStage": 0,
+        "cooldown": 5,
+        "does": "Overhead slam. Sets the ground burning where it lands (3 m)."
+      },
+      {
+        "id": "drink_fire",
+        "name": "Drink the fire",
+        "kind": "drink_fire",
+        "windup": 1.1,
+        "active": 0.6,
+        "recover": 0.8,
+        "damage": 0,
+        "range": 30,
+        "tell": {
+          "sight": "it kneels and the flames around it bend toward the lamp",
+          "sound": "a long indrawn breath"
+        },
+        "defend": "punish it, or douse the fire first",
+        "fromStage": 1,
+        "cooldown": 8,
+        "does": "Drinks every burning cell within 8 m: each mends its ward and posture. Nothing to drink, nothing gained. It kneels open for the whole windup."
+      },
+      {
+        "id": "brazier_relight",
+        "name": "Relight",
+        "kind": "relight",
+        "windup": 1.2,
+        "active": 0.3,
+        "recover": 0.8,
+        "damage": 0,
+        "range": 30,
+        "tell": {
+          "sight": "it lifts the lamp and the dark braziers smoke",
+          "sound": "a hiss of breath"
+        },
+        "defend": "hit it during the windup",
+        "fromStage": 2,
+        "cooldown": 10,
+        "does": "Relights every dark brazier. A posture break in the windup stops it."
+      },
+      {
+        "id": "cinder_rush",
+        "name": "Cinder rush",
+        "kind": "rush",
+        "windup": 1.0,
+        "active": 0.45,
+        "recover": 1.3,
+        "damage": 24,
+        "range": 7,
+        "unblockable": true,
+        "tell": {
+          "sight": "white-hot coals pour from the lamp and it lowers its head",
+          "sound": "a horn-like roar"
+        },
+        "defend": "dodge",
+        "fromStage": 3,
+        "cooldown": 7,
+        "does": "Perilous charge: cannot be blocked or parried. Leaves a trail of fire."
+      }
+    ],
+    "phases": [
+      {
+        "stage": 0,
+        "trigger": "start",
+        "addMove": "lamp_slam"
+      },
+      {
+        "stage": 1,
+        "trigger": "first ward break",
+        "addMove": "drink_fire"
+      },
+      {
+        "stage": 2,
+        "trigger": "second ward break",
+        "addMove": "brazier_relight"
+      },
+      {
+        "stage": 3,
+        "trigger": "third ward break",
+        "addMove": "cinder_rush"
+      }
+    ]
+  }
 }

@@ -37,6 +37,9 @@ public sealed class BossData
     public readonly List<Phase> Phases = new();
     public readonly List<(string Id, int Count)> Hooks = new();
     public string ArenaScene = "";
+    /// <summary>v9 combat round 2: arena ground painted at fight start ("grass"/"planks"), its ring radius, and whether a
+    /// posture break cracks the ward (fight block keys "ground", "groundRing", "postureBreaksWard").</summary>
+    public string ArenaGround = ""; public float ArenaGroundRing; public bool PostureBreaksWard, WalksFire;
     public int MaxStage => Phases.Count == 0 ? 0 : Phases.Max(x => x.Stage);
     /// <summary>The moves open at a stage: every move whose fromStage has been reached.</summary>
     public IEnumerable<Move> MovesAt(int stage) => Moves.Where(m => m.FromStage <= stage);
@@ -99,7 +102,10 @@ public sealed class BossData
     {
         static string S(JsonElement e, string k) => e.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : "";
         static float F(JsonElement e, string k, float d = 0f) => e.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetSingle() : d;
-        if (f.TryGetProperty("arena", out var arena) && arena.ValueKind == JsonValueKind.Object) b.ArenaScene = S(arena, "scene");
+        if (f.TryGetProperty("arena", out var arena) && arena.ValueKind == JsonValueKind.Object)
+        { b.ArenaScene = S(arena, "scene"); b.ArenaGround = S(arena, "ground"); b.ArenaGroundRing = F(arena, "groundRing"); }
+        b.PostureBreaksWard = f.TryGetProperty("postureBreaksWard", out var pbw) && pbw.ValueKind == JsonValueKind.True;
+        b.WalksFire = f.TryGetProperty("walksFire", out var wf) && wf.ValueKind == JsonValueKind.True;
         if (f.TryGetProperty("hooks", out var hooks) && hooks.ValueKind == JsonValueKind.Array)
             foreach (var h in hooks.EnumerateArray()) b.Hooks.Add((S(h, "id"), (int)F(h, "count", 1f)));
         if (f.TryGetProperty("moves", out var moves) && moves.ValueKind == JsonValueKind.Array)
@@ -265,6 +271,7 @@ public partial class BossMoves : Node
         var m = new BossMoves { Name = "BossMoves", Data = data, Body = body, Ward = ward, _p = p };
         m._wardWasUp = ward != null && ward.Up;
         body.AddChild(m);
+        m.ArenaSetup();   // v9 combat round 2 (BossMovesFight.cs)
         m.EnterStage(0);
         return m;
     }
@@ -290,6 +297,7 @@ public partial class BossMoves : Node
         }
         foreach (var k in _cool.Keys.ToList()) _cool[k] = Mathf.Max(0f, _cool[k] - d);
         if (_p == null || !IsInstanceValid(_p)) return;
+        if (PostureHold()) return;   // v9 combat round 2: a posture break stops the move (BossMovesFight.cs)
         float dist = Body.GlobalPosition.DistanceTo(_p.GlobalPosition);
         switch (Now)
         {
@@ -304,10 +312,12 @@ public partial class BossMoves : Node
                 ShowTell(pick);
                 break;
             case Step.Windup:
+                WindupTick();   // v9 combat round 2: a rush locks its aim late in the windup (BossMovesFight.cs)
                 _t -= d;
                 if (_t <= 0f) { Now = Step.Active; _t = Current.Active; Land(dist); }
                 break;
             case Step.Active:
+                ActiveTick(d);
                 _t -= d;
                 if (_t <= 0f) { Now = Step.Recover; _t = Current.Recover; }
                 break;
@@ -320,6 +330,8 @@ public partial class BossMoves : Node
 
     void Land(float dist)
     {
+        if (LandEffect()) { Missed++; return; }   // v9 combat round 2: the move's effect on the arena; true = a rush that missed (BossMovesFight.cs)
+        dist = Body.GlobalPosition.DistanceTo(_p.GlobalPosition);
         if (Current.Damage <= 0f) return;
         if (dist > Mathf.Max(Current.Range, Constants.BossMoveMinRange)) { Missed++; return; }
         float dmg = Current.Damage * Remiris.Systems.DifficultyRows.FoeDamageMult(!_p.ChildMode);

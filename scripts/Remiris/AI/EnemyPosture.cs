@@ -23,10 +23,12 @@ public partial class EnemyAI
     MeshInstance3D _postureBack, _postureFill;
     StandardMaterial3D _postureFillMat;
 
-    public bool HeavyBody => Kind == ThrallKind.Hulk || Def.MaxHealth >= 1000f;
+    /// <summary>Its full health: the def, or more when a boss file raised it (the Cinder Warden's 1500 on a Warden body).</summary>
+    float PostureHealthBase => Mathf.Max(Def.MaxHealth, Health?.MaxHealth ?? 0f);
+    public bool HeavyBody => Kind == ThrallKind.Hulk || PostureHealthBase >= 1000f;
 
     /// <summary>Posture a foe can take before it breaks (PROTOTYPE: a third of its health, kept between 40 and 400).</summary>
-    public float PostureMax => Mathf.Clamp(Def.MaxHealth * 0.3f, 40f, 400f) * (HeavyBody ? 1.5f : 1f);
+    public float PostureMax => Mathf.Clamp(PostureHealthBase * 0.3f, 40f, 400f) * (HeavyBody ? 1.5f : 1f);
 
     /// <summary>The hit size it takes to flinch this foe out of a windup (its poise). Hulks and boss-size foes: never.</summary>
     public float Poise => HeavyBody ? float.MaxValue : Kind switch
@@ -125,6 +127,10 @@ public partial class EnemyAI
     }
 
     /// <summary>Tests: turn the foe to face a yaw (it keeps it while frozen).</summary>
+    /// <summary>Takes posture off (a boss drinking fire); never below 0, and not while broken.</summary>
+    public void HealPosture(float amount) { if (!PostureBroken) Posture = Mathf.Max(0f, Posture - amount); }
+    public void DebugSetPosture(float v) => Posture = Mathf.Clamp(v, 0f, PostureMax);
+
     public void DebugFaceYaw(float yaw) { _yaw = yaw; UpdateLook(); }
 
     public bool PostureBarVisible => _postureFill != null && _postureFill.Visible;
