@@ -5,13 +5,13 @@
  "about": "Repeatable world content: work-board templates and notices, road encounters, tavern rumours, Collector's book Leads. Systems owns numbers and spawning; story owns words.",
  "storyRules": {
   "boards": "Every area has a work board (districts doc). A board shows up to 3 open notices and adds one at dawn. A template does not repeat in the same region inside its cooldown. Every slot fills from hand-placed sites, people and fauna that fit the region and act; a template never invents a place (anti-filler rule 2).",
-  "pay": "Pay by act from the template size (S 25/50/80/120, M 40/80/130/190 marks). Notice pay counts toward the shared side and work daily soft cap (30/60/100/150 by act, side activities doc); past the cap, pay halves until dawn. Paid through Purse.Earn with reason \"work.<template>\".",
+  "pay": "Superseded by systems (patch 0055): pay comes from work_orders (S small, M medium), 4 full-pay jobs a day. The story's first proposal was: pay by act from the template size (S 25/50/80/120, M 40/80/130/190 marks). Notice pay counts toward the shared side and work daily soft cap (30/60/100/150 by act, side activities doc); past the cap, pay halves until dawn. Paid through Purse.Earn with reason \"work.<template>\".",
   "neutral": "Every template and every road encounter has at least one resolution with no deed. Deeds feed the virtue meters only. Side content never moves the ending gate [Oriid Direct - 16:35 - 12/02/2026].",
   "heart_variants": "Kind, cruel and plain endings sit side by side on the same notice. The player is never told which is which.",
   "road": "At most one road encounter per 3 minutes of riding, and none within 60 s of a placed site. Each encounter has a cooldown in in-game days (about 40 real minutes each). Time is dawn, day, dusk or night from the city clock; weather from the region's weather. 'any' matches all.",
   "rumours": "Each tavern shows 3 rumours a day, picked by priority: world events from the last 2 days (3), the player's own reputation and deeds (2), Leads (1), colour (0). A rumour with expires_days drops after that many days. {slots} fill from the flag that matched.",
   "leads": "The Collector's book gets a Leads tab. Tier 1 never names a place, tier 2 names a region and a landmark, and tier 3 marks the map (anti-filler rule 1: nothing is marked until the player has been told). A Lead can be skipped straight to tier 3 by finding the place. Known Leads carry into New Game+ with the rest of the book.",
-  "flags": "New flag prefixes: work.<template>.<region> (done counts), settlement.<id>=<state> (raiders cycle), sludge.<site>.spread, lead.<id>.tier. Keys like act>=4 and weather.<region>.next are systems names to confirm."
+  "flags": "Keys use the game's names, confirmed by systems (patch 0055): ws.settle.<id>.state, ws.act, ws.wanted, weather.next (global), ws.side.pits.rank, ws.sludge.<site>.spread, recent:work.relief.sold. Story adds work.<template>.<region> (done counts) and lead.<id>.tier."
  },
  "rules": {
   "boardSize": 3,
@@ -314,6 +314,7 @@
     "time": "the beast's hours (dusk or night)"
    },
    "regions": [
+    "city",
     "verdant_crowns",
     "ice_range",
     "whispering_groves",
@@ -534,6 +535,7 @@
    },
    "regions": [
     "city",
+    "east_farms",
     "verdant_crowns",
     "whispering_groves",
     "twin_mirrors",
@@ -1704,7 +1706,7 @@
    "acts": [
     4
    ],
-   "need": "ws.settle.*.state=burned",
+   "need": "ws.settle.any.state=burned",
    "who": "Burned-out family",
    "lines": [
     "A family walks the road with a handcart, coming from a settlement that isn't there any more.",
@@ -2494,6 +2496,31 @@
      "tier": 3,
      "source": "the fallen oak bridge",
      "text": "Under the fallen oak bridge, the night after a Chime Storm.",
+     "marksMap": true
+    }
+   ]
+  },
+  {
+   "id": "lead.hermit_cache",
+   "find": "hermit_cache",
+   "kind": "mystery",
+   "tiers": [
+    {
+     "tier": 1,
+     "source": "road (rd_ice_lost_sled, the night by the fire)",
+     "text": "The ice cutter says the old hermit hid his good tools when the Guard stopped buying ice.",
+     "marksMap": false
+    },
+    {
+     "tier": 2,
+     "source": "Tally-man Orsk",
+     "text": "Orsk says the hermit only ever trusted the bridge, and kept everything within sight of it.",
+     "marksMap": false
+    },
+    {
+     "tier": 3,
+     "source": "the hermit's bridge",
+     "text": "Under the near end of the hermit's bridge, behind the loose ice block.",
      "marksMap": true
     }
    ]
