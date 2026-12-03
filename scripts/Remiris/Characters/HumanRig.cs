@@ -83,6 +83,8 @@ public partial class HumanRig : Node3D
     {
         public Color? Shirt, Pants, Skin, Hair, Boots, Skirt;
         public bool HairCap = true;
+        /// <summary>Dark stand-in. No eyes, no nose, one colour.</summary>
+        public bool Silhouette;
     }
 
     // ---- NPC mode: no PlayerController. Speed comes from how far the rig moved; poses are set by the owner. ----
@@ -140,6 +142,27 @@ public partial class HumanRig : Node3D
 
     void BuildParts(Look look, Material shirtOverride)
     {
+        if (look.Silhouette)
+        {
+            var ink = Mat(new Color(0.07f, 0.07f, 0.08f), 1f);
+            Hips = Joint3(this, "Hips", new Vector3(0, HipY, 0));
+            Part(Hips, new BoxMesh { Size = new Vector3(0.32f, 0.16f, 0.2f) }, ink, new Vector3(0, -0.02f, 0));
+            Spine = Joint3(Hips, "Spine", new Vector3(0, 0.06f, 0));
+            Shirt(Part(Spine, new CylinderMesh { TopRadius = 0.15f, BottomRadius = 0.14f, Height = SpineLen }, ink, new Vector3(0, SpineLen * 0.5f, 0), new Vector3(1f, 1f, 0.68f)));
+            Chest = Joint3(Spine, "Chest", new Vector3(0, SpineLen, 0));
+            Shirt(Part(Chest, new CylinderMesh { TopRadius = 0.19f, BottomRadius = 0.15f, Height = ChestLen }, ink, new Vector3(0, ChestLen * 0.5f, 0), new Vector3(1f, 1f, 0.62f)));
+            Part(Hips, new CylinderMesh { TopRadius = 0.15f, BottomRadius = 0.15f, Height = 0.05f }, ink, new Vector3(0, 0.07f, 0), new Vector3(1f, 1f, 0.7f));
+            var neckS = Joint3(Chest, "Neck", new Vector3(0, ChestLen, 0));
+            Part(neckS, new CylinderMesh { TopRadius = 0.05f, BottomRadius = 0.06f, Height = NeckLen + 0.04f }, ink, new Vector3(0, NeckLen * 0.5f, 0));
+            Head = Joint3(neckS, "Head", new Vector3(0, NeckLen, 0));
+            Part(Head, new SphereMesh { Radius = HeadR, Height = HeadR * 2.15f }, ink, new Vector3(0, HeadR, 0), new Vector3(0.92f, 1f, 1f));
+            (ShoulderL, ElbowL, HandL) = Arm(-1, ink, ink);
+            (ShoulderR, ElbowR, HandR) = Arm(1, ink, ink);
+            (ThighL, KneeL) = Leg(-1, ink, ink);
+            (ThighR, KneeR) = Leg(1, ink, ink);
+            Apply(1f);
+            return;
+        }
         var skin = Mat(look.Skin ?? new Color(0.86f, 0.68f, 0.54f));      // [GUESS] placeholder palette
         var pants = Mat(look.Pants ?? new Color(0.25f, 0.24f, 0.30f));
         var boots = Mat(look.Boots ?? new Color(0.22f, 0.15f, 0.10f));

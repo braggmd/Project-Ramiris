@@ -79,6 +79,7 @@ public partial class Cutscene : Node3D
     readonly Dictionary<string, List<Node3D>> _actors = new();
     readonly List<Node3D> _hidden = new();
     bool _hudWas, _lockWas, _restored;
+    Node3D _hiddenPlayer;
 
     // ------------------------------------------------------------------ data
     public static IEnumerable<string> Ids()
@@ -219,7 +220,7 @@ public partial class Cutscene : Node3D
         _cam = new Camera3D { Name = "CutsceneCam" };
         AddChild(_cam);
         _cam.MakeCurrent();
-        if (_player != null) { _lockWas = _player.CutsceneLock; _player.CutsceneLock = true; if (_player.Hud != null) { _hudWas = _player.Hud.Visible; _player.Hud.Visible = false; } }
+        if (_player != null) { _lockWas = _player.CutsceneLock; _player.CutsceneLock = true; if (_player.Hud != null) { _hudWas = _player.Hud.Visible; _player.Hud.Visible = false; } if (Data.Id == "cs_p_citadel_stair" && _player.GetNodeOrNull<Node3D>("Visual") is { } vis) { vis.Visible = false; _hiddenPlayer = vis; } }
         HideWorldLabels();
         Remiris.Debugging.SessionLog.Beat("cutscene." + Data.Id + ".start", 0f);
         float total = 0f;
@@ -275,6 +276,7 @@ public partial class Cutscene : Node3D
         if (_restored) return;
         _restored = true;
         if (_player != null && IsInstanceValid(_player)) { _player.CutsceneLock = _lockWas; if (_player.Hud != null && _hudWas) _player.Hud.Visible = true; _hudWas = false; }
+        if (_hiddenPlayer != null && IsInstanceValid(_hiddenPlayer)) { _hiddenPlayer.Visible = true; _hiddenPlayer = null; }
         foreach (var n in _hidden) if (IsInstanceValid(n)) n.Visible = true;
         _hidden.Clear();
         if (_prev != null && IsInstanceValid(_prev) && _prev.IsInsideTree()) _prev.MakeCurrent();
@@ -303,14 +305,18 @@ public partial class Cutscene : Node3D
                     var fw = Frame.Basis * new Vector3(-Mathf.Sin(yr), 0f, -Mathf.Cos(yr));
                     node.Rotation = new Vector3(0, Mathf.Atan2(-fw.X, -fw.Z), 0);
                 }
-                if (a.Kind == "thrall") BuildThrall(node);
+                if (a.Kind == "thrall") BuildThrall(node, Data.Id == "cs_p_citadel_stair");
                 else
                 {
                     var look = new HumanRig.Look();
-                    if (a.Kind == "robed") { look.Shirt = new Color("#55555C"); look.Pants = new Color("#3C3C42"); look.Skirt = new Color("#4A4A52"); look.Hair = new Color("#2A2A2E"); }
-                    if (a.Shirt.Length > 0) look.Shirt = new Color(a.Shirt);
-                    if (a.Pants.Length > 0) look.Pants = new Color(a.Pants);
-                    if (a.Hair.Length > 0) look.Hair = new Color(a.Hair);
+                    look.Silhouette = Data.Id == "cs_p_citadel_stair";
+                    if (!look.Silhouette)
+                    {
+                        if (a.Kind == "robed") { look.Shirt = new Color("#55555C"); look.Pants = new Color("#3C3C42"); look.Skirt = new Color("#4A4A52"); look.Hair = new Color("#2A2A2E"); }
+                        if (a.Shirt.Length > 0) look.Shirt = new Color(a.Shirt);
+                        if (a.Pants.Length > 0) look.Pants = new Color(a.Pants);
+                        if (a.Hair.Length > 0) look.Hair = new Color(a.Hair);
+                    }
                     HumanRig.MakeNpc(node, a.Height, look);
                 }
                 if (a.Label.Length > 0 && n == 0)
@@ -322,12 +328,13 @@ public partial class Cutscene : Node3D
     }
 
     /// <summary>A crouched placeholder Thrall: dark hunched body, pale eyes. Stand-in until the cutscene can pose real ones.</summary>
-    static void BuildThrall(Node3D node)
+    static void BuildThrall(Node3D node, bool silhouette)
     {
         var dark = new StandardMaterial3D { AlbedoColor = new Color("#1E1A1C"), Roughness = 0.9f };
-        var eye = new StandardMaterial3D { AlbedoColor = new Color("#E8E0C8"), EmissionEnabled = true, Emission = new Color("#E8E0C8"), EmissionEnergyMultiplier = 1.5f };
         node.AddChild(new MeshInstance3D { Mesh = new CapsuleMesh { Radius = 0.32f, Height = 1.1f }, MaterialOverride = dark, Position = new Vector3(0, 0.55f, 0), RotationDegrees = new Vector3(55, 0, 0) });
         node.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.2f, Height = 0.4f }, MaterialOverride = dark, Position = new Vector3(0, 0.8f, -0.45f) });
+        if (silhouette) return;
+        var eye = new StandardMaterial3D { AlbedoColor = new Color("#E8E0C8"), EmissionEnabled = true, Emission = new Color("#E8E0C8"), EmissionEnergyMultiplier = 1.5f };
         foreach (float x in new[] { -0.07f, 0.07f })
             node.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.03f, Height = 0.06f }, MaterialOverride = eye, Position = new Vector3(x, 0.84f, -0.63f) });
     }
