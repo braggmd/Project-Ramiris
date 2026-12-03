@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 2,
+  "status": "DRAFT (combat thread 12/03: the puppet's fighting body; the seven games stay level-side)",
+  "source": "Claude/story/Big_fight_scripts_v1_OPTION.md (The Celestial, phase 1); celestial.json tier 1",
+  "id": "celestial_puppet",
+  "name": "The Celestial (puppet)",
+  "kind": "celestial",
+  "body": "cultist",
+  "bodyNote": "stand-in body until the puppet model lands (moon-stone, Cult rags, no face, violet threads)",
+  "health": 1000,
+  "tier": 0,
+  "reformMax": 0,
+  "staggerSeconds": 0,
+  "fight": {
+    "rules": "Tier 1. No ward, never harmed, never kills. Clean hits and parries on its slaps fill the break bar; a break hangs it slack for 2.2 s (the window to finish the current step). A crushing blow on the slack puppet cuts a thread: its next game runs a quarter slower. Being caught throws the player back 6 m and the level undoes the step. Silent: no barks.",
+    "puppet": true,
+    "postureBreaksWard": false,
+    "moves": [
+      {
+        "id": "slap",
+        "name": "Slap",
+        "kind": "melee",
+        "windup": 0.7,
+        "active": 0.2,
+        "recover": 0.7,
+        "damage": 8,
+        "range": 2.6,
+        "cooldown": 2,
+        "fromStage": 0,
+        "tell": {
+          "sight": "a limp arm swings up on its thread",
+          "sound": "none: it never makes a sound"
+        },
+        "does": "An open-handed slap",
+        "defend": "parry it: it fills the bar"
+      },
+      {
+        "id": "backhand",
+        "name": "Backhand",
+        "kind": "melee",
+        "windup": 0.5,
+        "active": 0.2,
+        "recover": 0.6,
+        "damage": 6,
+        "range": 2.4,
+        "cooldown": 3,
+        "fromStage": 0,
+        "tell": {
+          "sight": "the arm jerks back on its thread",
+          "sound": "none"
+        },
+        "does": "A quick return slap",
+        "defend": "parry it"
+      },
+      {
+        "id": "catch",
+        "name": "Catch",
+        "kind": "melee",
+        "windup": 1.0,
+        "active": 0.3,
+        "recover": 0.9,
+        "damage": 10,
+        "range": 3.5,
+        "cooldown": 8,
+        "fromStage": 0,
+        "tell": {
+          "sight": "both hands open toward you",
+          "sound": "none"
+        },
+        "does": "Reaches to catch the player",
+        "defend": "dodge: a grab cannot be blocked",
+        "peril": "grab"
+      }
+    ],
+    "phases": [
+      {
+        "stage": 0,
+        "trigger": "start",
+        "ward": "none",
+        "addMove": "slap"
+      }
+    ],
+    "ai": {
+      "preferredRange": [
+        2,
+        4
+      ],
+      "aggression": 0.45,
+      "attackTokens": 1,
+      "silent": true
+    }
+  }
+}

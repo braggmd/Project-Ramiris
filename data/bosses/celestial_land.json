@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 2,
+  "status": "DRAFT (combat thread 12/03: tier 3 as a runnable fight; numbers from celestial.json tier3Moves)",
+  "source": "celestial.json fight.tier3Moves; Claude/story/Big_fight_scripts_v1_OPTION.md (phase 3)",
+  "id": "celestial_land",
+  "name": "The Celestial",
+  "kind": "celestial",
+  "body": "cultist",
+  "bodyNote": "stand-in for celestial_ground",
+  "health": 5000,
+  "tier": 0,
+  "reformMax": 0,
+  "staggerSeconds": 0,
+  "withdrawAt": 0.15,
+  "withdrawFlag": "celestial.stalemate",
+  "fight": {
+    "rules": "Tier 3, on the land, outside time. A break bar and no ward: each break lets one weave art land as a crushing blow. A clean parry of the grasp staggers it 3 s. At 15% health the bars lock: the stalemate (story).",
+    "weaveCrush": true,
+    "postureBreaksWard": false,
+    "parryReel": {
+      "count": 0,
+      "seconds": 3.0
+    },
+    "parryReelMoves": [
+      "grasp"
+    ],
+    "moves": [
+      {
+        "id": "paper_ground",
+        "name": "Paper ground",
+        "kind": "crown",
+        "windup": 1.0,
+        "active": 3.0,
+        "recover": 0.8,
+        "damage": 15,
+        "range": 12,
+        "tell": {
+          "sight": "the ground lifts in sheets",
+          "sound": "pages turning"
+        },
+        "defend": "stay off the lifted sheet; frozen people are safe ground",
+        "fromStage": 0,
+        "does": "Folds a 12 m sheet of ground over itself",
+        "cooldown": 7,
+        "unblockable": true
+      },
+      {
+        "id": "grasp",
+        "name": "Grasp",
+        "kind": "melee",
+        "windup": 0.9,
+        "active": 0.5,
+        "recover": 1.0,
+        "damage": 20,
+        "range": 6,
+        "tell": {
+          "sight": "a hand made of many hands opens",
+          "sound": "whispers"
+        },
+        "defend": "parry the grasp, or dash through it",
+        "fromStage": 0,
+        "does": "A grab; a clean parry staggers it 3 s",
+        "cooldown": 5,
+        "peril": "grab"
+      },
+      {
+        "id": "sin_storm",
+        "name": "Sin storm",
+        "kind": "area",
+        "windup": 1.8,
+        "active": 5.0,
+        "recover": 1.0,
+        "damage": 6,
+        "range": 20,
+        "tell": {
+          "sight": "the sky's sin colours pour down",
+          "sound": "seven chords at once"
+        },
+        "defend": "stand in the colour of the virtue you lean on most (the virtue meters): it hurts less there (x0.3)",
+        "fromStage": 1,
+        "does": "Each of the seven colours falls on a sector; reads the player's virtues",
+        "cooldown": 12
+      },
+      {
+        "id": "its_edge",
+        "name": "Its edge",
+        "kind": "melee",
+        "windup": 0.5,
+        "active": 0.2,
+        "recover": 0.6,
+        "damage": 16,
+        "range": 3,
+        "tell": {
+          "sight": "it takes a human shape for one blow",
+          "sound": "a single clean note"
+        },
+        "defend": "parry",
+        "fromStage": 1,
+        "does": "A plain blade duel: the higher being uses the player's own fighting style back",
+        "cooldown": 4
+      }
+    ],
+    "phases": [
+      {
+        "stage": 0,
+        "trigger": "start",
+        "ward": "none",
+        "addMove": "paper_ground"
+      },
+      {
+        "stage": 1,
+        "trigger": "health_0.5",
+        "ward": "none",
+        "addMove": "sin_storm"
+      }
+    ],
+    "ai": {
+      "preferredRange": [
+        2,
+        6
+      ],
+      "aggression": 0.55,
+      "attackTokens": 1
+    }
+  }
+}

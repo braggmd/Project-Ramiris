@@ -1161,4 +1161,10 @@ public static class Constants
     public const float PriestStitchWard = 0.25f;     // PROTOTYPE [GUESS]: ward share the Mender's stitch mends
     public const float PriestStitchHealth = 0.05f;   // PROTOTYPE [GUESS]
     public const float PriestEdgePosture = 0.35f;    // PROTOTYPE [GUESS]: break bar share an edge-power weave art fills
+    // v9 combat round 5: the Celestial (Story/BossMovesFight.cs; story thread's Big fight scripts)
+    public const float CelPuppetReel = 2.2f;          // PROTOTYPE: the slack window (story script)
+    public const float CelCaughtKnockback = 6f;       // PROTOTYPE: m thrown back when caught (story script)
+    public const float CelThreadSlow = 0.75f;         // PROTOTYPE: a cut thread slows its next game by a quarter (story script)
+    public const int CelPuppetThreads = 7;            // PROTOTYPE [GUESS]: one thread per game
+    public const float CelPuppetParryPosture = 0.3f;  // PROTOTYPE [GUESS]: bar share a parried slap fills
 }

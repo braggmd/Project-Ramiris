@@ -555,6 +555,7 @@ public partial class BossMoves
     void AfterLand(bool parried, bool hurt)
     {
         if (Current == null) return;
+        if (Data.Puppet) { PuppetLand(parried, hurt); return; }
         bool afterGuard = _guardCleave; _guardCleave = false;
         if (hurt) ParriesInRow = 0;
         if (!parried) return;
@@ -692,10 +693,11 @@ public partial class BossMoves
             CalmLeft = 9999f;
             Body.Health.GodMode = true;
             LastTell = "withdraws";
-            Remiris.Core.StoryFlags.Set($"hunt.{Data.Id.Replace("hunt_", "")}.withdrew");
+            Remiris.Core.StoryFlags.Set(Data.WithdrawFlag.Length > 0 ? Data.WithdrawFlag : $"hunt.{Data.Id.Replace("hunt_", "")}.withdrew");
             OnWithdraw?.Invoke();
         }
-        if (!_edgeHooked && Data.EdgePower != null && _p?.Combat != null)
+        PuppetTick();
+        if (!_edgeHooked && (Data.EdgePower != null || Data.WeaveCrush) && _p?.Combat != null)
         {
             _edgeHooked = true;
             _p.Combat.OnHitDetail += OnEdgeHit;
@@ -706,9 +708,67 @@ public partial class BossMoves
     /// Mender, the first one washes his regrowth away for the rest of the fight.</summary>
     void OnEdgeHit(Node target, float dmg, Vector3 point, Vector3 dir)
     {
-        if (!IsInstanceValid(this) || Body == null || !IsInstanceValid(Body) || _p.Combat.CurrentWeave != Data.EdgePower) return;
+        if (!IsInstanceValid(this) || Body == null || !IsInstanceValid(Body) || _p.Combat.CurrentWeave == null) return;
         bool mine = false; for (var n = target; n != null; n = n.GetParent()) if (n == Body) { mine = true; break; }
-        if (mine) EdgeHit();
+        if (!mine) return;
+        if (Data.WeaveCrush && Body.PostureBroken) WeaveCrushHit(dmg);
+        else if (_p.Combat.CurrentWeave == Data.EdgePower) EdgeHit();
+    }
+
+    // ------------------------------------------------------------------ the Celestial (v9 combat round 5)
+    float _hp0;
+    bool _wasSlack, _puppetSet; int _crushSeen;
+    public int Caught { get; private set; }
+    public int Slacks { get; private set; }
+    public int Threads { get; private set; } = Constants.CelPuppetThreads;
+    public int WeaveCrushes { get; private set; }
+    /// <summary>The level's next game runs at this speed (a cut thread slows it by a quarter); read it with TakeGameSpeed.</summary>
+    float _gameSpeed = 1f;
+    public float TakeGameSpeed() { float s = _gameSpeed; _gameSpeed = 1f; return s; }
+    /// <summary>The level undoes the current step (a socket goes dark, a token pops out...).</summary>
+    public event System.Action OnCaught;
+    /// <summary>The 2.2 s slack window: the level lets the player finish the current step.</summary>
+    public event System.Action OnSlack;
+    public event System.Action OnThreadCut;
+
+    void PuppetTick()
+    {
+        if (!Data.Puppet) return;
+        if (!_puppetSet) { _puppetSet = true; Body.Health.GodMode = true; Body.ReelOverride = Constants.CelPuppetReel; _crushSeen = Body.Crushes; }
+        bool slack = Body.PostureBroken;
+        if (slack && !_wasSlack) { Slacks++; LastTell = "it hangs slack"; OnSlack?.Invoke(); }
+        _wasSlack = slack;
+        if (Body.Crushes > _crushSeen)
+        {
+            _crushSeen = Body.Crushes;
+            if (Threads > 0) { Threads--; _gameSpeed = Constants.CelThreadSlow; LastTell = "a thread parts"; OnThreadCut?.Invoke(); }
+        }
+    }
+
+    /// <summary>The puppet never tries to kill: a blow taken is undone, and the player is thrown 6 m back; a parried slap
+    /// fills its bar.</summary>
+    void PuppetLand(bool parried, bool hurt)
+    {
+        if (parried) Body.AddPosture(Body.PostureMax * Constants.CelPuppetParryPosture, _p);
+        if (!hurt) return;
+        _p.Health.Heal(Mathf.Max(0f, _hp0 - _p.Health.Current));
+        var away = _p.GlobalPosition - Body.GlobalPosition; away.Y = 0f;
+        away = away.LengthSquared() > 0.01f ? away.Normalized() : -Body.GlobalBasis.Z;
+        _p.GlobalPosition += away * Constants.CelCaughtKnockback;
+        Caught++;
+        LastTell = "caught";
+        OnCaught?.Invoke();
+    }
+
+    /// <summary>Tier 3: each break lets one weave art land as a crushing blow (the break is spent).</summary>
+    public void WeaveCrushHit(float dmg)
+    {
+        if (!Data.WeaveCrush || !Body.PostureBroken) return;
+        float mult = Remiris.AI.EnemyAI.BrokenDamageMult(Body, true);
+        if (mult <= 1f) return;
+        WeaveCrushes++;
+        Body.Health.Damage(dmg * (mult - 1f), _p);
+        LastTell = "crushing blow";
     }
 
     public void EdgeHit()
