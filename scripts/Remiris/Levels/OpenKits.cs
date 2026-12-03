@@ -397,7 +397,13 @@ public partial class AquaKit : SiteKit
         }
         // r3: the wounded door heals open; hitting it does nothing
         _face = Block("A3Face", ObjAt("a3_face", new Vector3(0, -2f, 0)), new Vector3(4f, 4f, 0.6f), Coral);
-        Add("a3_face", "heal_target", ObjAt("a3_face"), 3f, (pol, _) => { if (Heals(pol)) FaceHeal += LevelTuning.HealPerCast; });
+        Add("a3_face", "heal_target", ObjAt("a3_face"), 3f, (pol, _) =>
+        {
+            if (!Heals(pol)) return;
+            // world chemistry pass: the face will not close while the sludge basins at its feet are fouled
+            if (FaceBasinsFouled) { if (!_faceWarned) { _faceWarned = true; Say("The face weeps black. The basins at its feet are fouled."); } return; }
+            FaceHeal += LevelTuning.HealPerCast;
+        });
         // r4: the sludge channel, six segments along +z through the site
         if (Room("aqua_r4") is { } r4 && Obj("a4_sludge") is { } sl)
         {
@@ -433,12 +439,41 @@ public partial class AquaKit : SiteKit
                 int k = i;
                 var at = Level.World(Level.Data.Keeper, new Vector3(Mathf.Sin(i * Mathf.Tau / 5f) * 3f, 2f, Mathf.Cos(i * Mathf.Tau / 5f) * 3f));
                 bool healed = false;
-                Add($"ak_sore_{i}", "sore", at, 1.5f, (pol, _) => { if (Heals(pol) && !healed) { healed = true; SoresHealed++; if (SoresHealed == 5) { StoryFlags.Set("labyrinth.aqua.mercy_cleansed"); Say("The Drowned Mercy sinks, and rests."); } } });
+                void Heal() { if (healed) return; healed = true; SoresHealed++; if (SoresHealed == 5) { StoryFlags.Set("labyrinth.aqua.mercy_cleansed"); Say("The Drowned Mercy sinks, and rests."); } }
+                _soreHeal.Add(Heal);
+                // world chemistry pass (12/03, art and story): the cleanse comes from the basins round the lagoon, not her body
+                Add($"ak_sore_{i}", "sore", at, 1.5f, (pol, _) => { if (Heals(pol) && !_soreWarned) { _soreWarned = true; Say("The water runs off the wound. The black is coming from the basins."); } });
             }
         _tide = Level.Markers.TryGetValue("tide", out var t) ? t as MeshInstance3D : null;
     }
 
     static bool Heals(Polarity p) => p is Polarity.Aqua or Polarity.Luminous;
+
+    // ---- world chemistry pass (12/03): sludge basins
+    readonly List<Action> _soreHeal = new();
+    bool _faceWarned, _basinsHooked, _soreWarned;
+    /// <summary>True while any r3 basin (chem_sensor a3_basin_*) still holds sludge.</summary>
+    public bool FaceBasinsFouled => Level.Chemistry?.Sensors.Any(x => x.Id.StartsWith("a3_basin") && !x.On) == true;
+    /// <summary>Basins cleaned in the Keeper's lagoon: each one cleaned heals the matching sore (story: a black vein fades).</summary>
+    public int BasinsCleaned { get; private set; }
+
+    void HookBasins()
+    {
+        if (_basinsHooked || Level.Chemistry == null) return;
+        _basinsHooked = true;
+        Level.Chemistry.SensorChanged += OnBasin;
+        foreach (var x in Level.Chemistry.Sensors.Where(x => x.On).ToList()) OnBasin(x.Id);   // any cleaned before the hook
+    }
+
+    readonly HashSet<string> _basinsDone = new();
+    void OnBasin(string id)
+    {
+        if (!id.StartsWith("ak_basin_") || !id.EndsWith("_clear") || Level.Chemistry.SensorById(id) is not { On: true } || !_basinsDone.Add(id)) return;
+        if (!int.TryParse(id["ak_basin_".Length..^"_clear".Length], out int i)) return;
+        BasinsCleaned++;
+        if (BasinsCleaned == 1) Say("The basin runs clear.");
+        if (i >= 0 && i < _soreHeal.Count) _soreHeal[i]();
+    }
 
     void SetHallWater(float level)
     {
@@ -497,6 +532,7 @@ public partial class AquaKit : SiteKit
         if (Wounded < 0 && Level.Entered.Contains("aqua_r5")) SetWounded(WorldState.GetInt("aqua.wounded_left", 0));
         // the lever
         if (Halls == HallStep.Lowered && UsePressed && Near(Level.World(Room("aqua_r2"), new Vector3(-10f, 0, 6f)), 2f)) PullLever();
+        HookBasins();
         // the face
         if (FaceHeal >= (Obj("a3_face")?.Num("healSeconds", 4f) ?? 4f) && _face.Visible)
         {

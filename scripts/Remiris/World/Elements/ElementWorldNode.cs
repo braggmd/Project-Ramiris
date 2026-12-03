@@ -75,6 +75,7 @@ public partial class ElementSurface : Node3D
             Surface.Water => new Color(0.2f, 0.42f, 0.6f, 0.72f),
             Surface.Mud => new Color(0.32f, 0.24f, 0.17f),
             Surface.Snow => new Color(0.93f, 0.95f, 0.98f),
+            Surface.Sludge => new Color(0.06f, 0.07f, 0.06f),
             _ => new Color(0.4f, 0.4f, 0.4f),
         };
         var m = new StandardMaterial3D { AlbedoColor = col, Roughness = Kind == Surface.Water ? 0.1f : 0.95f };

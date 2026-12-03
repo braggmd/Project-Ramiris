@@ -379,6 +379,8 @@ public partial class CoreLoopTest
         law.QueueFree();
         fl.QueueFree();
         await HoarfrostChemistryTests();
+        await AquaChemistryTests();
+        await ThrumChemistryTests();
         Remiris.Field.WeatherHooks.Raining = wasRain;
         ElementWorld.Reset();
         await Frames(2);
@@ -448,6 +450,129 @@ public partial class CoreLoopTest
             "elements in the Hoarfrost Keeper arena ice columns, meltwater pools, and a storm crystal at each pool that Pyre fills until it blows",
             $"columns={cols} pool={pool} crystal={cr?.Broken} blew={blew}", "chem");
         hl.QueueFree();
+        ElementWorld.Reset();
+        await Frames(2);
+    }
+
+    static Vector3 tl0(Remiris.Levels.Blockout b, Vector3 local) => b.ToGlobal(local);
+
+    async Task AquaChemistryTests()
+    {
+        ElementWorld.Reset();
+        bool hadFlag = Remiris.Core.StoryFlags.Has("labyrinth.aqua.mercy_cleansed");
+        var al = Remiris.Levels.Blockout.Build(this, "aqua", new Vector3(40000f, 60f, 40000f), null, spawnFoes: false);
+        await Frames(4);
+        var ch = al.Chemistry;
+        var ak = (Remiris.Levels.AquaKit)al.Kit;
+        Vector3 At(string id) { var r = al.Data.AllRooms.First(x => x.Objects.Any(o => o.Id == id)); return al.World(r, r.Objects.First(o => o.Id == id).Pos) + Vector3.Up * 0.05f; }
+        async Task Run(float seconds) { for (float t = 0; t < seconds; t += 0.25f) { ElementWorld.Step(0.25f); ch.TickPieces(0.25f); await Frames(1); } }
+
+        // s1: a basin of sludge washes clear blue with Aqua, and stays clean
+        var b1 = At("a1_basin");
+        bool black = ElementWorld.CellAt(b1) is { Now: Surface.Sludge };
+        int casts = 0;
+        while (casts < 6 && ch.SensorById("a1_basin_clear") is { On: false }) { ElementWorld.ApplyElementAt(b1, Polarity.Aqua, 1f); casts++; await Run(0.5f); }
+        bool clear = ch.SensorById("a1_basin_clear") is { On: true } && ElementWorld.CellAt(b1) is { Now: Surface.Water, Cleaned: true };
+        Check(black && clear && casts <= 3,
+            "elements in the Aqua labyrinth a sludge basin washes clear blue with a few Aqua casts and stays clean",
+            $"black={black} clear={clear} casts={casts}", "chem");
+
+        // s2: the sludge slick oils anyone wading in it; Pyre burns it off, and it seeps back
+        var slick = At("a2_slick");
+        var dummy = new StaticBody3D { Name = "SludgeDummy" };
+        AddChild(dummy); dummy.GlobalPosition = slick;
+        var host = new StatusHost { Name = "StatusHost", Material = MaterialKind.Sludge };
+        dummy.AddChild(host);
+        await Frames(1);
+        ElementWorld.Bodies();
+        bool oiled = host.Has(StatusIds.Oil);
+        dummy.QueueFree();
+        ElementWorld.ApplyElementAt(slick, Polarity.Thermal, 1.5f);
+        bool lit = ElementWorld.Burning(slick);
+        await Run(14f);
+        bool ash = ElementWorld.CellAt(slick) is { Now: Surface.Ash };
+        await Run(ElementTuning.SludgeReturnSeconds + 1f);
+        bool back = ElementWorld.CellAt(slick) is { Now: Surface.Sludge };
+        Check(oiled && lit && ash && back,
+            "elements in the Aqua labyrinth sludge oils anyone wading in it, Pyre burns it off, and it seeps back",
+            $"oiled={oiled} lit={lit} ash={ash} back={back}", "chem");
+
+        // high tide: the flat is one pool and a spark shocks anyone standing in it 8 m away; low tide drains it
+        var flat = tl0(al, new Vector3(30f, 0.05f, 80f));
+        ch.SetTide(true, Remiris.Levels.LevelTuning.TideHigh);
+        var wader = new StaticBody3D { Name = "TideWader" };
+        AddChild(wader); wader.GlobalPosition = flat + new Vector3(8f, 0f, 0f);
+        var wh = new StatusHost { Name = "StatusHost", Material = MaterialKind.Sludge };
+        wader.AddChild(wh);
+        await Frames(1);
+        ElementWorld.ApplyElementAt(flat + Vector3.Up * 0.4f, Polarity.Electrostatic, 1f);
+        ElementWorld.Bodies();
+        bool zapped = wh.Has(StatusIds.Stunned) || wh.Has(StatusIds.Charged);
+        wader.QueueFree();
+        ch.SetTide(false, Remiris.Levels.LevelTuning.TideLow);
+        bool drained = ElementWorld.CellAt(flat + Vector3.Up * 0.4f) == null;
+        Check(zapped && drained,
+            "elements in the Aqua labyrinth at high tide the whole flat is one pool and a spark shocks someone 8 m away; at low tide it drains to nothing",
+            $"zapped={zapped} drained={drained}", "chem");
+
+        // the Keeper: each lagoon basin washed clear heals a sore; five clear is the cleanse win
+        ak.Hit(Polarity.Aqua, ak.Pieces.First(p => p.Kind == "sore").At);
+        bool bodyNothing = ak.SoresHealed == 0;
+        for (int i = 0; i < 5; i++)
+            for (int k = 0; k < 4 && ch.SensorById($"ak_basin_{i}_clear") is { On: false }; k++)
+            { ElementWorld.ApplyElementAt(At($"ak_basin_{i}"), Polarity.Aqua, 1.5f); await Run(0.5f); }
+        ak.Step(0.1f);
+        await Run(0.5f);
+        bool cleansed = Remiris.Core.StoryFlags.Has("labyrinth.aqua.mercy_cleansed");
+        Check(bodyNothing && ak.BasinsCleaned == 5 && ak.SoresHealed == 5 && cleansed,
+            "elements in the Aqua Keeper lagoon Aqua on the Drowned Mercy's body heals nothing; each of the five basins washed clear fades one wound, and five is the cleanse",
+            $"bodyNothing={bodyNothing} basins={ak.BasinsCleaned} sores={ak.SoresHealed} cleansed={cleansed}", "chem");
+        if (!hadFlag) Remiris.Core.StoryFlags.Clear("labyrinth.aqua.mercy_cleansed");
+        al.QueueFree();
+        ElementWorld.Reset();
+        await Frames(2);
+    }
+
+    async Task ThrumChemistryTests()
+    {
+        ElementWorld.Reset();
+        var tl = Remiris.Levels.Blockout.Build(this, "thrum", new Vector3(-40000f, 60f, 80000f), null, spawnFoes: false);
+        await Frames(4);
+        var ch = tl.Chemistry;
+        Vector3 At(string id) { var r = tl.Data.AllRooms.First(x => x.Objects.Any(o => o.Id == id)); return tl.World(r, r.Objects.First(o => o.Id == id).Pos) + Vector3.Up * 0.05f; }
+        async Task Run(float seconds) { for (float t = 0; t < seconds; t += 0.25f) { ElementWorld.Step(0.25f); ch.TickPieces(0.25f); await Frames(1); } }
+
+        // s1: a Thrum tap's ring shatters a sap-glass blister
+        var bl = ch.Blocks.GetValueOrDefault("t1_blister_0");
+        ElementWorld.ApplyElementAt(bl?.Center ?? Vector3.Zero, Polarity.Resonant, 0.6f);
+        // s4: the cracked shrine shrugs off a tap but a charged ring breaks it
+        var sh = ch.Blocks.GetValueOrDefault("t4_shrine");
+        ElementWorld.ApplyElementAt(sh?.Center ?? Vector3.Zero, Polarity.Resonant, 0.6f);
+        bool tapHolds = sh is { Broken: false };
+        ElementWorld.ApplyElementAt(sh?.Center ?? Vector3.Zero, Polarity.Resonant, 1.2f);
+        Check(bl is { Mat: StructMat.Glass, Broken: true } && tapHolds && sh is { Broken: true },
+            "elements in the Thrum labyrinth the ring shatters sap-glass at a tap, and a cracked shrine holds against a tap but breaks to a charged ring",
+            $"blister={bl?.Broken} tapHolds={tapHolds} shrine={sh?.Broken}", "chem");
+
+        // s2: leaf litter lit by Pyre, then a Thrum push fans the fire downwind
+        var mid = At("t2_litter");
+        ElementWorld.ApplyStimulusAt(mid, Stimulus.Heat, 1.5f, 0.4f);
+        await Run(0.5f);
+        ElementWorld.ApplyStimulusAt(mid - new Vector3(1.5f, 0f, 0f), Stimulus.Force, 1.5f, 1.5f, null, Vector3.Right);
+        await Run(2f);
+        int down = Enumerable.Range(3, 4).Count(dx => ElementWorld.CellAt(mid + new Vector3(dx, 0, 0)) is { Burning: true } or { Now: Surface.Ash });
+        int up = Enumerable.Range(3, 4).Count(dx => ElementWorld.CellAt(mid - new Vector3(dx, 0, 0)) is { Burning: true } or { Now: Surface.Ash });
+        Check(down > up,
+            "elements in the Thrum labyrinth leaf litter lit by Pyre runs downwind faster when a Thrum push fans it",
+            $"down={down} up={up}", "chem");
+
+        // the Keeper: leaves round the roots, four cracked standing stones
+        int stones = ch.Blocks.Count(kv => kv.Key.StartsWith("tk_stone_") && kv.Value.Cracked);
+        bool roots = ElementWorld.CellAt(At("tk_roots_0")) is { Base: Surface.Brush };
+        Check(stones == 4 && roots,
+            "elements in the Thrum Keeper arena dead leaves round the Bellwright's roots burn, and four cracked standing stones give breakable cover",
+            $"stones={stones} roots={roots}", "chem");
+        tl.QueueFree();
         ElementWorld.Reset();
         await Frames(2);
     }

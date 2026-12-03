@@ -20,6 +20,10 @@ public static class ElementTuning
     public static float WetSeconds => G("wet_s", 20f);              // PROTOTYPE a doused cell stays wet this long
     public static float DryPerSecNearFire => G("dry_near_fire", 4f);// PROTOTYPE extra drying per second next to fire
     public static float IceSeconds => G("ice_s", 45f);              // PROTOTYPE frozen water stays ice this long
+    public static float FuelSludge => G("fuel_sludge", 8f);         // PROTOTYPE sludge burns like brush, smoky
+    public static float CleanPerCast => G("clean_cast", 0.55f);     // PROTOTYPE a tap of Aqua washes a cell about half clean
+    public static float CleanSpread => G("clean_spread", 0.3f);     // PROTOTYPE each cell that runs clear loosens its neighbours this much
+    public static float SludgeReturnSeconds => G("sludge_back_s", 30f); // PROTOTYPE burnt-off sludge seeps back this soon
     public static float IceLockSeconds => G("ice_lock_s", 6f);      // PROTOTYPE a body in water that freezes is held this long
     public static float ChargeSeconds => G("charge_s", 1.6f);       // PROTOTYPE electrified water / metal stays live
     public static int ChargeMaxCells => (int)G("charge_cells", 600f);   // PROTOTYPE cap on one flood fill

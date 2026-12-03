@@ -32,6 +32,7 @@ public partial class LevelChemistry : Node
     {
         if (_frames < 2) { if (++_frames == 2) Apply(); return; }
         TickPieces((float)delta);
+        if (Level?.Kit is AquaKit ak) Tide(ak, (float)delta);
         // the Pyre kit's burning roots and bales light the brush round them (the brush already lights them through heat)
         if (Level?.Kit is PyreKit pk && (_tick += (float)delta) >= 0.5f)
         {

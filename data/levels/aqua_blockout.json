@@ -36,6 +36,34 @@
       0
      ],
      "note": "Dive or reach: touching it grants Aqua (power.aqua). Heal it: it climbs out and the coral ahead parts"
+    },
+    {
+     "id": "a1_basin",
+     "kind": "chem_surface",
+     "pos": [
+      7,
+      0,
+      0
+     ],
+     "size": [
+      3,
+      0.1,
+      3
+     ],
+     "surface": "sludge",
+     "note": "A basin of the Mender's black water beside the pool. Aqua washes it; it runs clear blue. The first lesson after the power: Aqua cleans for good, fire only burns it off for a while"
+    },
+    {
+     "id": "a1_basin_clear",
+     "kind": "chem_sensor",
+     "pos": [
+      7,
+      0,
+      0
+     ],
+     "when": "clean",
+     "radius": 1.65,
+     "note": "Lights when the basin runs clear (sets a1_basin_clear.on)"
     }
    ],
    "foes": [],
@@ -70,6 +98,22 @@
       0
      ],
      "note": "Aqua pulls water from one hall into the other. Lower A to walk its floor and reach a lever; raise A to swim up to the high exit. Three steps: lower A, pull the lever (opens the high ledge), raise A, swim up"
+    },
+    {
+     "id": "a2_slick",
+     "kind": "chem_surface",
+     "pos": [
+      12,
+      0,
+      8
+     ],
+     "size": [
+      6,
+      0.1,
+      4
+     ],
+     "surface": "sludge",
+     "note": "A sludge slick where the thrall stands in hall B. Anyone wading in it is oiled; Pyre lights it and an oiled thrall flashes to burning. It seeps back 30 s after burning"
     }
    ],
    "foes": [
@@ -131,6 +175,90 @@
      ],
      "healSeconds": 4,
      "note": "Heal it and it opens. Hitting it does nothing"
+    },
+    {
+     "id": "a3_basin_0",
+     "kind": "chem_surface",
+     "pos": [
+      -4,
+      0,
+      -4
+     ],
+     "size": [
+      2.5,
+      0.1,
+      2.5
+     ],
+     "surface": "sludge",
+     "note": "One of three fouled basins at the foot of the wounded door. While any holds sludge the face will not close"
+    },
+    {
+     "id": "a3_basin_0_clear",
+     "kind": "chem_sensor",
+     "pos": [
+      -4,
+      0,
+      -4
+     ],
+     "when": "clean",
+     "radius": 1.38,
+     "note": "Lights when the basin runs clear (sets a3_basin_0_clear.on)"
+    },
+    {
+     "id": "a3_basin_1",
+     "kind": "chem_surface",
+     "pos": [
+      0,
+      0,
+      -5
+     ],
+     "size": [
+      2.5,
+      0.1,
+      2.5
+     ],
+     "surface": "sludge",
+     "note": "One of three fouled basins at the foot of the wounded door. While any holds sludge the face will not close"
+    },
+    {
+     "id": "a3_basin_1_clear",
+     "kind": "chem_sensor",
+     "pos": [
+      0,
+      0,
+      -5
+     ],
+     "when": "clean",
+     "radius": 1.38,
+     "note": "Lights when the basin runs clear (sets a3_basin_1_clear.on)"
+    },
+    {
+     "id": "a3_basin_2",
+     "kind": "chem_surface",
+     "pos": [
+      4,
+      0,
+      -4
+     ],
+     "size": [
+      2.5,
+      0.1,
+      2.5
+     ],
+     "surface": "sludge",
+     "note": "One of three fouled basins at the foot of the wounded door. While any holds sludge the face will not close"
+    },
+    {
+     "id": "a3_basin_2_clear",
+     "kind": "chem_sensor",
+     "pos": [
+      4,
+      0,
+      -4
+     ],
+     "when": "clean",
+     "radius": 1.38,
+     "note": "Lights when the basin runs clear (sets a3_basin_2_clear.on)"
     }
    ],
    "foes": [],
@@ -139,7 +267,9 @@
     "beat": "he lays a hand on it as he heals it"
    },
    "minutes": 2,
-   "notes": [],
+   "notes": [
+    "Chemistry pass: the face heals only once the three basins at its feet run clear (Aqua each one; burning them off does not count, the sludge seeps back)."
+   ],
    "walkIn": "90 m along a coral reef wall"
   },
   {
@@ -168,6 +298,38 @@
      "segments": 6,
      "cleanseSeconds": 3,
      "note": "Aqua cleanses one segment at a time. Each cleansed segment becomes current that carries the player 10 m"
+    },
+    {
+     "id": "a4_bank_l",
+     "kind": "chem_surface",
+     "pos": [
+      -4.5,
+      0,
+      30
+     ],
+     "size": [
+      3,
+      0.1,
+      56
+     ],
+     "surface": "sludge",
+     "note": "Sludge bank where Binders hide. Pyre burns the bank and anything oiled in it"
+    },
+    {
+     "id": "a4_bank_r",
+     "kind": "chem_surface",
+     "pos": [
+      4.5,
+      0,
+      30
+     ],
+     "size": [
+      3,
+      0.1,
+      56
+     ],
+     "surface": "sludge",
+     "note": "As the left bank"
     }
    ],
    "foes": [
@@ -334,12 +496,153 @@
     ],
     "count": 5,
     "note": "Healing a sore ignores the ward (healing is not an attack). Five cleansed: it sinks and rests (sets labyrinth.aqua.mercy_cleansed). Or fight it through the ward"
+   },
+   {
+    "id": "ak_basin_0",
+    "kind": "chem_surface",
+    "pos": [
+     0.0,
+     0,
+     16.0
+    ],
+    "size": [
+     4,
+     0.1,
+     4
+    ],
+    "surface": "sludge",
+    "note": "Basin 1 of five round the lagoon. Black water fills it when the fight starts. Washed clear with Aqua, it heals sore 1 on the Mercy (a black vein fades). Five clear: the cleanse win"
+   },
+   {
+    "id": "ak_basin_0_clear",
+    "kind": "chem_sensor",
+    "pos": [
+     0.0,
+     0,
+     16.0
+    ],
+    "when": "clean",
+    "radius": 2.2,
+    "note": "Lights when the basin runs clear (sets ak_basin_0_clear.on)"
+   },
+   {
+    "id": "ak_basin_1",
+    "kind": "chem_surface",
+    "pos": [
+     15.22,
+     0,
+     4.94
+    ],
+    "size": [
+     4,
+     0.1,
+     4
+    ],
+    "surface": "sludge",
+    "note": "Basin 2 of five round the lagoon. Black water fills it when the fight starts. Washed clear with Aqua, it heals sore 2 on the Mercy (a black vein fades). Five clear: the cleanse win"
+   },
+   {
+    "id": "ak_basin_1_clear",
+    "kind": "chem_sensor",
+    "pos": [
+     15.22,
+     0,
+     4.94
+    ],
+    "when": "clean",
+    "radius": 2.2,
+    "note": "Lights when the basin runs clear (sets ak_basin_1_clear.on)"
+   },
+   {
+    "id": "ak_basin_2",
+    "kind": "chem_surface",
+    "pos": [
+     9.4,
+     0,
+     -12.94
+    ],
+    "size": [
+     4,
+     0.1,
+     4
+    ],
+    "surface": "sludge",
+    "note": "Basin 3 of five round the lagoon. Black water fills it when the fight starts. Washed clear with Aqua, it heals sore 3 on the Mercy (a black vein fades). Five clear: the cleanse win"
+   },
+   {
+    "id": "ak_basin_2_clear",
+    "kind": "chem_sensor",
+    "pos": [
+     9.4,
+     0,
+     -12.94
+    ],
+    "when": "clean",
+    "radius": 2.2,
+    "note": "Lights when the basin runs clear (sets ak_basin_2_clear.on)"
+   },
+   {
+    "id": "ak_basin_3",
+    "kind": "chem_surface",
+    "pos": [
+     -9.4,
+     0,
+     -12.94
+    ],
+    "size": [
+     4,
+     0.1,
+     4
+    ],
+    "surface": "sludge",
+    "note": "Basin 4 of five round the lagoon. Black water fills it when the fight starts. Washed clear with Aqua, it heals sore 4 on the Mercy (a black vein fades). Five clear: the cleanse win"
+   },
+   {
+    "id": "ak_basin_3_clear",
+    "kind": "chem_sensor",
+    "pos": [
+     -9.4,
+     0,
+     -12.94
+    ],
+    "when": "clean",
+    "radius": 2.2,
+    "note": "Lights when the basin runs clear (sets ak_basin_3_clear.on)"
+   },
+   {
+    "id": "ak_basin_4",
+    "kind": "chem_surface",
+    "pos": [
+     -15.22,
+     0,
+     4.94
+    ],
+    "size": [
+     4,
+     0.1,
+     4
+    ],
+    "surface": "sludge",
+    "note": "Basin 5 of five round the lagoon. Black water fills it when the fight starts. Washed clear with Aqua, it heals sore 5 on the Mercy (a black vein fades). Five clear: the cleanse win"
+   },
+   {
+    "id": "ak_basin_4_clear",
+    "kind": "chem_sensor",
+    "pos": [
+     -15.22,
+     0,
+     4.94
+    ],
+    "when": "clean",
+    "radius": 2.2,
+    "note": "Lights when the basin runs clear (sets ak_basin_4_clear.on)"
    }
   ],
   "flow": [
    "Phase 1 Pyre ward: Aqua or Hoarfrost",
    "Phase 2 against the breaking power",
    "Phase 3 leans against the most-used power",
+   "Chemistry pass: the five basins round the lagoon are the cleanse route. Each one Aqua washes clear heals one sore (ak_basin_i -> ak_sore_i), while the Mercy thrashes. Pyre can burn a basin's sludge off but it seeps back in 30 s and heals nothing",
    "Two wins: the cleanse or the fight. Both clear the labyrinth"
   ],
   "minutes": 7
@@ -348,7 +651,7 @@
  "schemaVersion": 1,
  "labyrinth": "aqua",
  "minutesFirstRun": 39,
- "about": "Open-scale block-out: sites in one pocket world, joined by open ground with the next site or the Keeper's landmark in view. Sites are placed in metres from the gate arrival (centre); each site's objects are local to its centre. Each site has a reset stone at its edge; failure resets the site, never the labyrinth.",
+ "about": "Open-scale block-out: sites in one pocket world, joined by open ground with the next site or the Keeper's landmark in view. Sites are placed in metres from the gate arrival (centre); each site's objects are local to its centre. Each site has a reset stone at its edge; failure resets the site, never the labyrinth. Chemistry pass (12/03, world chemistry thread): sludge is a world surface (Aqua washes it clear blue for good; fire burns it off for 30 s; it oils anyone wading). Basins in s1, s3 and the Keeper's lagoon, sludge in s2 and the s4 banks.",
  "flags": [
   "power.aqua",
   "labyrinth.aqua.walk",

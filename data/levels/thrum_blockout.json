@@ -35,6 +35,54 @@
       0
      ],
      "note": "Touch: it rings. Hum back (hold cast) to answer: Thrum enters the hands (power.thrum) and the trees ahead lean apart"
+    },
+    {
+     "id": "t1_blister_0",
+     "kind": "chem_block",
+     "pos": [
+      -3.29,
+      0,
+      -1.2
+     ],
+     "size": [
+      0.9,
+      1.4,
+      0.9
+     ],
+     "mat": "glass",
+     "note": "A sap-glass blister on the tree's roots. Thrum's ring shatters it: the first lesson, sound breaks brittle things"
+    },
+    {
+     "id": "t1_blister_1",
+     "kind": "chem_block",
+     "pos": [
+      -0.0,
+      0,
+      -3.5
+     ],
+     "size": [
+      0.9,
+      1.4,
+      0.9
+     ],
+     "mat": "glass",
+     "note": "A sap-glass blister on the tree's roots. Thrum's ring shatters it: the first lesson, sound breaks brittle things"
+    },
+    {
+     "id": "t1_blister_2",
+     "kind": "chem_block",
+     "pos": [
+      3.29,
+      0,
+      -1.2
+     ],
+     "size": [
+      0.9,
+      1.4,
+      0.9
+     ],
+     "mat": "glass",
+     "note": "A sap-glass blister on the tree's roots. Thrum's ring shatters it: the first lesson, sound breaks brittle things"
     }
    ],
    "foes": [],
@@ -68,6 +116,22 @@
       0
      ],
      "note": "The trees shift every 20 s. A pulse shows the current open path for 6 s. Paths change, so the player pulses, walks, pulses again"
+    },
+    {
+     "id": "t2_litter",
+     "kind": "chem_surface",
+     "pos": [
+      0,
+      0,
+      10
+     ],
+     "size": [
+      30,
+      0.1,
+      24
+     ],
+     "surface": "brush",
+     "note": "Dry leaf litter where the thrall packs prowl. Pyre lights it; a Thrum push fans the fire downwind into them (mindless, they keep coming through it)"
     }
    ],
    "foes": [
@@ -176,6 +240,23 @@
       "volt"
      ],
      "note": "Thrum finds it (the wall hums). Pyre burns it open, Volt blasts it open"
+    },
+    {
+     "id": "t4_shrine",
+     "kind": "chem_block",
+     "pos": [
+      -12,
+      0,
+      6
+     ],
+     "size": [
+      3,
+      3,
+      1
+     ],
+     "mat": "stone",
+     "cracked": "true",
+     "note": "A cracked Cult shrine of rebuilt stone beside the clearing, hiding the way round to the adept's back. A charged Thrum ring breaks it; a tap only rattles it"
     }
    ],
    "foes": [
@@ -221,7 +302,8 @@
    },
    "minutes": 5,
    "notes": [
-    "The adept's Hoarfrost ward is answered by Thrum or Pyre."
+    "The adept's Hoarfrost ward is answered by Thrum or Pyre.",
+    "Chemistry pass: a cracked shrine (charged Thrum ring breaks it) opens a flank on the adept."
    ],
    "walkIn": "90 m"
   },
@@ -333,12 +415,145 @@
      -20
     ],
     "note": "The Keeper's door returns the given item, half the given health, and the given power charge"
+   },
+   {
+    "id": "tk_roots_0",
+    "kind": "chem_surface",
+    "pos": [
+     6,
+     0,
+     0
+    ],
+    "size": [
+     5,
+     0.1,
+     5
+    ],
+    "surface": "brush",
+    "note": "Dead leaves banked round the Bellwright's roots. Pyre lights them and the fire heats the tree; a Thrum push fans it along the roots"
+   },
+   {
+    "id": "tk_roots_1",
+    "kind": "chem_surface",
+    "pos": [
+     -6,
+     0,
+     0
+    ],
+    "size": [
+     5,
+     0.1,
+     5
+    ],
+    "surface": "brush",
+    "note": "Dead leaves banked round the Bellwright's roots. Pyre lights them and the fire heats the tree; a Thrum push fans it along the roots"
+   },
+   {
+    "id": "tk_roots_2",
+    "kind": "chem_surface",
+    "pos": [
+     0,
+     0,
+     6
+    ],
+    "size": [
+     5,
+     0.1,
+     5
+    ],
+    "surface": "brush",
+    "note": "Dead leaves banked round the Bellwright's roots. Pyre lights them and the fire heats the tree; a Thrum push fans it along the roots"
+   },
+   {
+    "id": "tk_roots_3",
+    "kind": "chem_surface",
+    "pos": [
+     0,
+     0,
+     -6
+    ],
+    "size": [
+     5,
+     0.1,
+     5
+    ],
+    "surface": "brush",
+    "note": "Dead leaves banked round the Bellwright's roots. Pyre lights them and the fire heats the tree; a Thrum push fans it along the roots"
+   },
+   {
+    "id": "tk_stone_0",
+    "kind": "chem_block",
+    "pos": [
+     9.9,
+     0,
+     9.9
+    ],
+    "size": [
+     2,
+     3.5,
+     1.2
+    ],
+    "mat": "stone",
+    "cracked": "true",
+    "note": "A cracked standing stone: cover from the bells' rings. A charged Thrum ring (the player's) breaks it, so the player spends their own cover"
+   },
+   {
+    "id": "tk_stone_1",
+    "kind": "chem_block",
+    "pos": [
+     -9.9,
+     0,
+     9.9
+    ],
+    "size": [
+     2,
+     3.5,
+     1.2
+    ],
+    "mat": "stone",
+    "cracked": "true",
+    "note": "A cracked standing stone: cover from the bells' rings. A charged Thrum ring (the player's) breaks it, so the player spends their own cover"
+   },
+   {
+    "id": "tk_stone_2",
+    "kind": "chem_block",
+    "pos": [
+     -9.9,
+     0,
+     -9.9
+    ],
+    "size": [
+     2,
+     3.5,
+     1.2
+    ],
+    "mat": "stone",
+    "cracked": "true",
+    "note": "A cracked standing stone: cover from the bells' rings. A charged Thrum ring (the player's) breaks it, so the player spends their own cover"
+   },
+   {
+    "id": "tk_stone_3",
+    "kind": "chem_block",
+    "pos": [
+     9.9,
+     0,
+     -9.9
+    ],
+    "size": [
+     2,
+     3.5,
+     1.2
+    ],
+    "mat": "stone",
+    "cracked": "true",
+    "note": "A cracked standing stone: cover from the bells' rings. A charged Thrum ring (the player's) breaks it, so the player spends their own cover"
    }
   ],
   "flow": [
    "Phase 1 Hoarfrost ward: Thrum or Pyre",
    "Phase 2 against the breaking power",
    "Phase 3 leans against the most-used power",
+   "Chemistry pass: leaves round the roots burn (Pyre) and heat the Bellwright; Thrum pushes fan the fire along them. Four cracked standing stones are cover; a charged Thrum ring breaks them",
    "Win: three patterns answered in a row, then a finisher"
   ],
   "minutes": 7
@@ -347,7 +562,7 @@
  "schemaVersion": 1,
  "labyrinth": "thrum",
  "minutesFirstRun": 33,
- "about": "Open-scale block-out: sites in one pocket world, joined by open ground with the next site or the Keeper's landmark in view. Sites are placed in metres from the gate arrival (centre); each site's objects are local to its centre. Each site has a reset stone at its edge; failure resets the site, never the labyrinth.",
+ "about": "Open-scale block-out: sites in one pocket world, joined by open ground with the next site or the Keeper's landmark in view. Sites are placed in metres from the gate arrival (centre); each site's objects are local to its centre. Each site has a reset stone at its edge; failure resets the site, never the labyrinth. Chemistry pass (12/03, world chemistry thread): sap-glass blisters at the tree (the ring shatters them), leaf litter under the packs and round the Keeper's roots (Pyre lights it, Thrum fans it), cracked rebuilt stone (a charged ring breaks it) in s4 and the Keeper arena.",
  "flags": [
   "power.thrum",
   "labyrinth.thrum.walk",

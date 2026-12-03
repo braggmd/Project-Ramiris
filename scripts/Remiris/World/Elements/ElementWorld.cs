@@ -206,6 +206,7 @@ public static class ElementWorld
             // water that freezes round someone wading in it locks them in place (Thralls, statues, a Keeper)
             if (c.Now == Surface.Ice && c.FreshIce > 0f && c.Base == Surface.Water && !h.IsAlly && !h.Has(StatusIds.Frozen))
             { h.SetTimed(StatusIds.Frozen, 1, ElementTuning.IceLockSeconds); Emit(new ElementEvent(ElementEventKind.Freeze, h.Body.GlobalPosition, 1, null, h)); }
+            if (c.Now == Surface.Sludge && !h.Has(StatusIds.Oil)) h.SetTimed(StatusIds.Oil, 1, ElementTuning.WetSeconds * 0.5f);
             if (c.Now == Surface.Water)
             {
                 if (h.Has(StatusIds.Burn)) FieldChemistry.Douse(h);

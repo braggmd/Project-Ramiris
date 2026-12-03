@@ -9,7 +9,9 @@ public enum Stimulus { Heat, Cold, Wet, Shock, Force, Blast, Light, Sound }
 
 /// <summary>What a patch of ground is made of. One cell of <see cref="ElementGrid"/> holds one surface.
 /// None = bare ground that nothing changes (the default everywhere nobody painted).</summary>
-public enum Surface { None, Grass, Brush, Planks, Cloth, Stone, Ancient, Metal, Water, Ice, Mud, Snow, Ash }
+/// Sludge = the Mender's black water: Aqua washes it clean for good (it turns to clear water), fire only burns it off
+/// for a while, and it coats anyone wading in it with oil.
+public enum Surface { None, Grass, Brush, Planks, Cloth, Stone, Ancient, Metal, Water, Ice, Mud, Snow, Ash, Sludge }
 
 /// <summary>What a breakable structure is made of. Ancient = Inheritance (divine-age) work: it never breaks.</summary>
 public enum StructMat { Timber, Rope, Cloth, Stone, Ancient, Metal, Ice, Crystal, Glass }
@@ -30,7 +32,7 @@ public static class Stimuli
         _ => System.Array.Empty<Stimulus>(),
     };
 
-    public static bool Flammable(Surface s) => s is Surface.Grass or Surface.Brush or Surface.Planks or Surface.Cloth;
+    public static bool Flammable(Surface s) => s is Surface.Grass or Surface.Brush or Surface.Planks or Surface.Cloth or Surface.Sludge;
 
     /// <summary>Seconds a full cell of this fuel burns.</summary>
     public static float Fuel(Surface s) => s switch
@@ -39,6 +41,7 @@ public static class Stimuli
         Surface.Brush => ElementTuning.FuelBrush,
         Surface.Planks => ElementTuning.FuelPlanks,
         Surface.Cloth => ElementTuning.FuelCloth,
+        Surface.Sludge => ElementTuning.FuelSludge,
         _ => 0f,
     };
 
@@ -49,6 +52,7 @@ public static class Stimuli
         Surface.Grass => 1f,
         Surface.Cloth => 1.8f,
         Surface.Planks => 0.45f,
+        Surface.Sludge => 0.7f,
         _ => 0f,
     };
 

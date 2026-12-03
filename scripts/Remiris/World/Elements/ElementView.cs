@@ -130,6 +130,12 @@ public partial class ElementView : Node3D
                 case Surface.Ash:
                     ash.Add((At(p + Vector3.Up * 0.03f), new Color(0.09f, 0.08f, 0.08f)));
                     break;
+                case Surface.Sludge:
+                    mud.Add((At(p + Vector3.Up * 0.035f), new Color(0.05f, 0.06f, 0.05f).Lerp(new Color(0.18f, 0.3f, 0.32f), Mathf.Clamp(c.Clean, 0f, 1f))));
+                    break;
+                case Surface.Water when c.Cleaned:
+                    mud.Add((At(p + Vector3.Up * 0.035f), new Color(0.25f, 0.62f, 0.95f)));
+                    break;
                 case Surface.Mud:
                     if (c.Base != Surface.Mud) mud.Add((At(p + Vector3.Up * 0.03f), new Color(0.32f, 0.24f, 0.17f)));
                     break;

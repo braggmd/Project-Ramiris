@@ -133,6 +133,8 @@ public partial class LevelChemistry
             case "heat": return cells.Any(c => c.Burning || c.Heat > 0.3f) || Near(s).Any(b => b.Burning || b.Heat > 0.3f);
             case "ice": return cells.Any(c => c.Now == Surface.Ice);
             case "wet": return cells.Any(c => c.IsWet);
+            // a basin is clean once none of its sludge (or sludge burnt to ash) is left and some of it ran clear
+            case "clean": return cells.Any(c => c.Cleaned) && !cells.Any(c => c.Base == Surface.Sludge);
             default: return false;
         }
     }
@@ -163,5 +165,37 @@ public partial class LevelChemistry
         if (col.A < 1f) x.Transparency = BaseMaterial3D.TransparencyEnum.Alpha;
         if (m == StructMat.Crystal) { x.EmissionEnabled = true; x.Emission = col; x.EmissionEnergyMultiplier = 0.4f; }
         return _mats[m] = x;
+    }
+}
+
+public partial class LevelChemistry
+{
+    /// <summary>Aqua's tide (art kit 12/03): from the half-way mark up, the whole tidal flat is one connected pool, so a
+    /// spark anywhere in it shocks everyone standing in it, the player too (the charge spreads up to ElementTuning.ChargeMaxCells).
+    /// It drains back to unconnected puddles below the mark. Site pools, basins and sludge painted on top keep their own cells.</summary>
+    public bool TideFlooded { get; private set; }
+    public static readonly Rect2 TideFlat = new(-200f, -50f, 400f, 900f);   // level frame x, z (aqua world 400 x 900)
+    float _tideT;
+    Rect2 _tideRect;
+
+    void Tide(AquaKit k, float d)
+    {
+        if ((_tideT += d) < 0.5f) return;
+        _tideT = 0f;
+        SetTide(k.TideLevel >= (LevelTuning.TideLow + LevelTuning.TideHigh) * 0.5f, k.TideLevel);
+    }
+
+    public void SetTide(bool flooded, float level)
+    {
+        if (flooded == TideFlooded) return;
+        TideFlooded = flooded;
+        if (flooded)
+        {
+            var a = Level.ToGlobal(new Vector3(TideFlat.Position.X, level, TideFlat.Position.Y));
+            var b = Level.ToGlobal(new Vector3(TideFlat.End.X, level, TideFlat.End.Y));
+            _tideRect = new Rect2(Mathf.Min(a.X, b.X), Mathf.Min(a.Z, b.Z), Mathf.Abs(b.X - a.X), Mathf.Abs(b.Z - a.Z));
+            ElementWorld.Grid.PaintRegion(_tideRect, a.Y, Surface.Water);
+        }
+        else ElementWorld.Grid.ClearRegion(_tideRect, Surface.Water);
     }
 }

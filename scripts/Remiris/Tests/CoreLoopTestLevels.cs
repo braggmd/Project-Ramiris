@@ -391,9 +391,14 @@ public partial class CoreLoopTest
         bool halls = ak.Halls == AquaKit.HallStep.Raised && a.States.Contains("a2_halls.done");
         ak.Hit(Polarity.Thermal, Obj(a, "a3_face")); ak.Step(0.1f);
         bool hitNothing = ak.FaceHeal == 0f;
+        // world chemistry pass: the face waits for the three sludge basins at its feet to run clear
+        ak.Hit(Polarity.Aqua, Obj(a, "a3_face"));
+        bool fouled = ak.FaceBasinsFouled && ak.FaceHeal == 0f;
+        for (int b = 0; b < 3; b++) for (int i = 0; i < 3; i++) Remiris.World.ElementWorld.ApplyElementAt(Obj(a, $"a3_basin_{b}") + Vector3.Up * 0.05f, Polarity.Aqua, 1.5f);
+        a.Chemistry.TickPieces(0.5f); a.Chemistry.TickPieces(0.5f);
         for (int i = 0; i < 4; i++) ak.Hit(Polarity.Aqua, Obj(a, "a3_face"));
         ak.Step(0.1f);
-        bool face = a.States.Contains("a3_face.healed");
+        bool face = fouled && !ak.FaceBasinsFouled && a.States.Contains("a3_face.healed");
         var segs = ak.Pieces.Where(p => p.Kind == "sludge_block").ToList();
         foreach (var s in segs) for (int i = 0; i < 3; i++) ak.Hit(Polarity.Aqua, s.At);
         ak.Step(0.1f);

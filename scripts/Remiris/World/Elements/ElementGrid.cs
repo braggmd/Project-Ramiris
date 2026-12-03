@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 namespace Remiris.World;
@@ -27,10 +28,13 @@ public sealed class ElementCell
     public Node By;
     /// <summary>Seconds since water here froze (counts down from 1): anyone wading in it when it froze is locked in.</summary>
     public float FreshIce;
+    /// <summary>How far Aqua has washed this sludge (1 = clean). Cleaned: it was sludge and runs clear now.</summary>
+    public float Clean;
+    public bool Cleaned;
     internal bool Idle => !Burning && Heat <= 0f && Wet <= 0f && Charge <= 0f && Steam <= 0f && IceLeft <= 0f && Regrow <= 0f && PushT <= 0f;
 }
 
-public enum ElementEventKind { Ignite, BurnOut, Douse, Steam, Freeze, Thaw, Shatter, Electrify, Condense, Regrow, Fan, StructureIgnite, StructureBreak, Detonate, GlyphGlow, Brittle, Overcharge }
+public enum ElementEventKind { Ignite, BurnOut, Douse, Steam, Freeze, Thaw, Shatter, Electrify, Condense, Regrow, Fan, StructureIgnite, StructureBreak, Detonate, GlyphGlow, Brittle, Overcharge, Cleanse }
 
 public readonly record struct ElementEvent(ElementEventKind Kind, Vector3 At, int Cells = 1, Node Source = null, object Subject = null);
 
@@ -67,6 +71,21 @@ public sealed class ElementGrid
     readonly List<(Rect2 xz, float top, Surface s, bool outdoors)> _regions = new();
     public int Regions => _regions.Count;
     public void PaintRegion(Rect2 xz, float top, Surface s, bool outdoors = true) => _regions.Add((xz.Abs(), top, s, outdoors));
+
+    /// <summary>Takes a painted region away again (a tide draining off a flat), with every cell made from it.</summary>
+    public void ClearRegion(Rect2 xz, Surface s)
+    {
+        xz = xz.Abs();
+        _regions.RemoveAll(r => r.s == s && r.xz.Equals(xz));
+        foreach (var k in _cells.Where(kv => kv.Value.FromRegion && kv.Value.Base == s && xz.HasPoint(new Vector2(kv.Value.Center.X, kv.Value.Center.Z))).Select(kv => kv.Key).ToList())
+        {
+            var c = _cells[k];
+            if (c.Burning) BurningCount--;
+            _active.Remove(c);
+            _cells.Remove(k);
+        }
+        Dirty = true;
+    }
 
     /// <summary>Paint a rectangle of surface centred on <paramref name="center"/> (its Y is the surface height).
     /// Painting over a cell replaces it.</summary>
@@ -211,6 +230,24 @@ public sealed class ElementGrid
         return n;
     }
 
+    /// <summary>Sludge washed clean: the cell is clear water for good, and the flush loosens the sludge beside it.</summary>
+    void Cleanse(ElementCell c, Node src)
+    {
+        var q = new Queue<ElementCell>();
+        q.Enqueue(c);
+        while (q.Count > 0)
+        {
+            var x = q.Dequeue();
+            if (x.Cleaned) continue;
+            if (x.Burning) Extinguish(x, false);
+            x.Base = x.Now = Surface.Water; x.Cleaned = true; x.Clean = 0f; x.Regrow = 0f; x.Fuel = 0f; x.Heat = 0f;
+            Wake(x); Dirty = true;
+            Emit(ElementEventKind.Cleanse, x, 1, src);
+            foreach (var (n, _, _, _) in Around(x, false))
+                if (n.Base == Surface.Sludge && !n.Cleaned && (n.Clean += ElementTuning.CleanSpread) >= 1f) q.Enqueue(n);
+        }
+    }
+
     void Thaw(ElementCell c)
     {
         if (c.Now != Surface.Ice) return;
@@ -270,6 +307,15 @@ public sealed class ElementGrid
             case Stimulus.Wet:
                 foreach (var c in cells)
                 {
+                    // the Mender's sludge washes clean (ash left by burning it off washes away twice as fast)
+                    if (c.Base == Surface.Sludge && (c.Now == Surface.Sludge || c.Now == Surface.Ash))
+                    {
+                        if (c.Burning) Extinguish(c, false);
+                        c.Clean += ElementTuning.CleanPerCast * Mathf.Max(0.6f, strength) * (c.Now == Surface.Ash ? 2f : 1f);
+                        if (c.Clean >= 1f) Cleanse(c, src); else Wake(c);
+                        changed++;
+                        continue;
+                    }
                     if (c.Burning) { Extinguish(c, true); Emit(ElementEventKind.Douse, c, 1, src); changed++; continue; }
                     if (c.Now is Surface.Water or Surface.Ice) continue;
                     c.Wet = Mathf.Max(c.Wet, ElementTuning.WetSeconds); c.Heat = 0f;
@@ -428,7 +474,7 @@ public sealed class ElementGrid
         {
             c.Burning = false; BurningCount--;
             c.Fuel = 0f; c.Heat = 0.4f;
-            c.Now = Surface.Ash; c.Regrow = c.Base == Surface.Planks ? 0f : ElementTuning.RegrowSeconds;   // burnt planks stay ash until restored
+            c.Now = Surface.Ash; c.Regrow = c.Base == Surface.Planks ? 0f : c.Base == Surface.Sludge ? ElementTuning.SludgeReturnSeconds : ElementTuning.RegrowSeconds;   // burnt planks stay ash until restored
             Dirty = true;
             Emit(ElementEventKind.BurnOut, c);
         }
