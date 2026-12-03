@@ -1,0 +1,253 @@
+From e4937aa6f6aaf61f2a9bd6889add741463a9e2a7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 20:08:48 +0000
+Subject: v9 speed track step 1 (OPTION): bake the plaza's still CSG into
+ merged meshes
+
+709 shapes -> 111 batches per material, shadow setting and 48 m cell. CSG nodes stay hidden with collision.
+Draw calls per view ~330-410 (was ~820-1,000); split ~660-800, under the 1,200 budget.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVHa6o2W5yrN6W8ceBt
+---
+ scenes/lumen_ring_plaza.tscn               |  2 +
+ scripts/Remiris/Shared/Constants.cs        |  2 +-
+ scripts/Remiris/Tests/CoreLoopTestBatch.cs | 63 +++++++++++++++
+ scripts/Remiris/World/BatchedScene.cs      | 21 +++++
+ scripts/Remiris/World/StaticBatcher.cs     | 94 ++++++++++++++++++++++
+ 5 files changed, 181 insertions(+), 1 deletion(-)
+ create mode 100644 scripts/Remiris/Tests/CoreLoopTestBatch.cs
+ create mode 100644 scripts/Remiris/World/BatchedScene.cs
+ create mode 100644 scripts/Remiris/World/StaticBatcher.cs
+
+diff --git a/scenes/lumen_ring_plaza.tscn b/scenes/lumen_ring_plaza.tscn
+index 5f02cbbf..263c7fe9 100644
+--- a/scenes/lumen_ring_plaza.tscn
++++ b/scenes/lumen_ring_plaza.tscn
+@@ -7,6 +7,7 @@
+ [ext_resource type="PackedScene" path="res://scenes/conduit.tscn" id="8"]
+ [ext_resource type="Script" path="res://scripts/Remiris/AI/PrologueDirector.cs" id="20"]
+ [ext_resource type="Script" path="res://scripts/Remiris/AI/HideSpot.cs" id="21"]
++[ext_resource type="Script" path="res://scripts/Remiris/World/BatchedScene.cs" id="batch_scene"]
+ 
+ [sub_resource type="ProceduralSkyMaterial" id="skymat"]
+ sky_top_color = Color(0.04, 0.07, 0.16, 1)
+@@ -256,6 +257,7 @@ emission = Color(1.000, 0.478, 0.165, 1.0)
+ emission_energy_multiplier = 2.5
+ 
+ [node name="LumenRingPlaza" type="Node3D"]
++script = ExtResource("batch_scene")
+ 
+ [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+ environment = SubResource("env")
+diff --git a/scripts/Remiris/Shared/Constants.cs b/scripts/Remiris/Shared/Constants.cs
+index 0a6ab663..46f9a4f6 100644
+--- a/scripts/Remiris/Shared/Constants.cs
++++ b/scripts/Remiris/Shared/Constants.cs
+@@ -1031,6 +1031,6 @@ public static class Constants
+     public const float CoopPointerAlphaHud = 0.9f;     // PROTOTYPE [GUESS]. While the HUD button is held.
+     public const float CoopStandInSpeed = 5.5f;        // PROTOTYPE [GUESS]. Stand-in body run speed in the co-op yard.
+     public const string CoopHudAction = "CoopHud";   // C1: hold-to-show co-op HUD (PS5 touchpad, V; seat 2 N)
+-    public const float BatchCellSize = 24f;   // PROTOTYPE [GUESS]. Ground cell (m) for merged static city meshes; smaller culls better, larger draws fewer.
++    public const float BatchCellSize = 48f;   // PROTOTYPE [GUESS]. Ground cell (m) for merged static city meshes; smaller culls better, larger draws fewer.
+     public static bool BatchCity = true;   // v9 speed track: merge the plaza's still CSG into a few meshes at load (StaticBatcher).
+ }
+diff --git a/scripts/Remiris/Tests/CoreLoopTestBatch.cs b/scripts/Remiris/Tests/CoreLoopTestBatch.cs
+new file mode 100644
+index 00000000..6641d6b0
+--- /dev/null
++++ b/scripts/Remiris/Tests/CoreLoopTestBatch.cs
+@@ -0,0 +1,63 @@
++using System.Linq;
++using System.Threading.Tasks;
++using Godot;
++using Remiris.Shared;
++using Remiris.World;
++
++namespace Remiris.Tests;
++
++/// <summary>v9 speed track step 1 (co-op plan): the plaza's still CSG merges into a few meshes at load. Tag: coop.
++/// Headless runs draw nothing, so the bench counts drawable instances (one draw call each, before shadows).
++/// The real draw calls come from `-- --coop-yard --coop-shots=DIR` on a GPU.</summary>
++public partial class CoreLoopTest
++{
++    async Task BatchBenchTests()
++    {
++        static int Drawables(Node root) => root.FindChildren("*", "GeometryInstance3D", true, false)
++            .OfType<GeometryInstance3D>().Count(g => g.IsVisibleInTree() && g is not Label3D);
++        bool was = Constants.BatchCity;
++        Constants.BatchCity = false;
++        var raw = GD.Load<PackedScene>(Remiris.Core.SceneSwitcher.PlazaPath).Instantiate<Node3D>();
++        StripPlayers(raw);
++        AddChild(raw);
++        await Frames(3);
++        int before = Drawables(raw);
++        raw.QueueFree();
++        await Frames(2);
++        Constants.BatchCity = true;
++        var plaza = GD.Load<PackedScene>(Remiris.Core.SceneSwitcher.PlazaPath).Instantiate<Node3D>();
++        StripPlayers(plaza);
++        AddChild(plaza);
++        await Frames(3);
++        var rep = (plaza as BatchedScene)?.Batch;
++        int after = Drawables(plaza);
++        // Collision stays on the hidden shapes: a ray straight down onto one still lands on it.
++        var hidden = plaza.GetTree().GetNodesInGroup(StaticBatcher.BakedGroup).OfType<CsgBox3D>()
++            .Where(b => b.UseCollision && plaza.IsAncestorOf(b)).OrderByDescending(b => b.Size.X * b.Size.Z).FirstOrDefault();
++        bool solid = false;
++        string probe = hidden?.Name ?? "none";
++        if (hidden != null)
++        {
++            await Frames(2);
++            var top = hidden.GlobalPosition + Vector3.Up * (hidden.Size.Y * 0.5f + 3f);
++            var hit = plaza.GetWorld3D().DirectSpaceState.IntersectRay(PhysicsRayQueryParameters3D.Create(top, top + Vector3.Down * 6f));
++            solid = hit.Count > 0;
++        }
++        plaza.QueueFree();
++        Constants.BatchCity = was;
++        await Frames(2);
++        bool fewer = rep != null && rep.Shapes > 300 && after * 3 < before;
++        Check(fewer && solid,
++            "coop speed track: the plaza's still CSG bakes into merged meshes per material and ground cell, cutting drawable instances to under a third, and the hidden shapes still collide",
++            $"report={rep} drawables {before} -> {after} solid={solid} (probe {probe})", "coop");
++    }
++
++    static void StripPlayers(Node3D plaza)
++    {
++        foreach (var n in new[] { "Player", "Prologue" })
++        {
++            var node = plaza.GetNodeOrNull(n);
++            if (node != null) { plaza.RemoveChild(node); node.Free(); }
++        }
++    }
++}
+diff --git a/scripts/Remiris/World/BatchedScene.cs b/scripts/Remiris/World/BatchedScene.cs
+new file mode 100644
+index 00000000..5686489c
+--- /dev/null
++++ b/scripts/Remiris/World/BatchedScene.cs
+@@ -0,0 +1,21 @@
++using Godot;
++using Remiris.Shared;
++
++namespace Remiris.World;
++
++/// <summary>Root script for a hand-built CSG scene (the Lumen Ring plaza): merges its still shapes once it is in the tree.
++/// See StaticBatcher. Turn off with Constants.BatchCity for a before/after check.</summary>
++public partial class BatchedScene : Node3D
++{
++    public StaticBatcher.Report Batch { get; private set; }
++    public override void _Ready()
++    {
++        if (Constants.BatchCity) CallDeferred(MethodName.BakeNow);
++    }
++    void BakeNow()
++    {
++        if (Batch != null || !IsInsideTree()) return;
++        Batch = StaticBatcher.Bake(this);
++        GD.Print($"[batch] {Name}: {Batch}");
++    }
++}
+diff --git a/scripts/Remiris/World/StaticBatcher.cs b/scripts/Remiris/World/StaticBatcher.cs
+new file mode 100644
+index 00000000..3bb5dcf5
+--- /dev/null
++++ b/scripts/Remiris/World/StaticBatcher.cs
+@@ -0,0 +1,94 @@
++using System.Collections.Generic;
++using Godot;
++using Remiris.Shared;
++
++namespace Remiris.World;
++
++/// <summary>
++/// v9 speed track step 1 (co-op plan, OPTION): the city is hundreds of separate CSG boxes and cylinders, and Godot sends
++/// one draw call for each (plus one more for each shadow). At load this bakes every still CSG shape into a few merged
++/// meshes: one per material, per shadow setting, per ground cell. The cells keep frustum culling working, so a view that
++/// faces away from a block still skips it. The CSG nodes stay in the tree with their collision; only their own drawing
++/// is turned off (hidden), so scripts and paths that look them up still work.
++/// Skipped: anything under a node with a script (it may move or change), and anything with the "no_batch" group.
++/// </summary>
++public static class StaticBatcher
++{
++    public sealed class Report
++    {
++        public int Shapes, Batches, Skipped, Triangles;
++        public override string ToString() => $"{Shapes} shapes -> {Batches} batches ({Skipped} skipped, {Triangles} triangles)";
++    }
++
++    /// <summary>CSG shapes whose drawing now lives in a batch.</summary>
++    public const string BakedGroup = "batched_csg";
++    public static Report Last { get; private set; }
++
++    public static Report Bake(Node3D root, float cell = Constants.BatchCellSize)
++    {
++        var rep = new Report();
++        var groups = new Dictionary<(Material mat, GeometryInstance3D.ShadowCastingSetting shadow, Vector2I cell), SurfaceTool>();
++        var inv = root.GlobalTransform.AffineInverse();
++        var shapes = new List<CsgShape3D>();
++        Collect(root, root, shapes, rep);
++        foreach (var csg in shapes)
++        {
++            var mesh = csg.BakeStaticMesh();
++            if (mesh == null || mesh.GetSurfaceCount() == 0) { rep.Skipped++; continue; }
++            var xf = inv * csg.GlobalTransform;
++            var c = csg.GlobalPosition;
++            var key2 = new Vector2I(Mathf.FloorToInt(c.X / cell), Mathf.FloorToInt(c.Z / cell));
++            for (int s = 0; s < mesh.GetSurfaceCount(); s++)
++            {
++                var mat = csg.MaterialOverride ?? mesh.SurfaceGetMaterial(s) ?? Fallback;
++                var key = (mat, csg.CastShadow, key2);
++                if (!groups.TryGetValue(key, out var st))
++                {
++                    st = new SurfaceTool();
++                    st.Begin(Mesh.PrimitiveType.Triangles);
++                    groups[key] = st;
++                }
++                st.AppendFrom(mesh, s, xf);
++                rep.Triangles += mesh.SurfaceGetArrayLen(s) / 3;
++            }
++            // Keep the node (paths, collision); stop it drawing. A hidden root CSG keeps its collision (checked in the suite).
++            csg.Visible = false;
++            csg.AddToGroup(BakedGroup);
++            rep.Shapes++;
++        }
++        var holder = new Node3D { Name = "StaticBatches" };
++        root.AddChild(holder);
++        int i = 0;
++        foreach (var ((mat, shadow, cellKey), st) in groups)
++        {
++            st.SetMaterial(mat);
++            var merged = st.Commit();
++            holder.AddChild(new MeshInstance3D
++            {
++                Name = $"Batch{i++}_{cellKey.X}_{cellKey.Y}",
++                Mesh = merged,
++                CastShadow = shadow,
++            });
++            rep.Batches++;
++        }
++        Last = rep;
++        return rep;
++    }
++
++    static readonly StandardMaterial3D Fallback = new();
++
++    static void Collect(Node root, Node n, List<CsgShape3D> into, Report rep)
++    {
++        foreach (var child in n.GetChildren())
++        {
++            if (child.IsInGroup("no_batch")) { rep.Skipped++; continue; }
++            if (child != root && child.GetScript().VariantType != Variant.Type.Nil) { rep.Skipped++; continue; }
++            if (child is CsgShape3D csg)
++            {
++                if (csg.IsRootShape() && csg.IsVisibleInTree()) into.Add(csg);
++                continue;   // a root shape's children are its own operands, already inside its baked mesh
++            }
++            Collect(root, child, into, rep);
++        }
++    }
++}
+-- 
+2.43.0
+

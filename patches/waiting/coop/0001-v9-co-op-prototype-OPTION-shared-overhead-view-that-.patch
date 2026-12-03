@@ -1,0 +1,673 @@
+From d5d6cb3aa4b01482c062557105b82587e9d81499 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 18:33:03 +0000
+Subject: v9 co-op prototype (OPTION): shared overhead view that splits when
+ players part
+
+Dynamic Voronoi split with hysteresis, height split, forced split, seamless cut,
+second view off while shared, 0.72 render scale while split. Plaza test yard
+with two stand-ins (-- --coop-yard, --coop-shots=DIR prints draw calls).
+Checks tag coop (6). Full suite 850 passed, 0 failed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVHa6o2W5yrN6W8ceBt
+---
+ scenes/coop_yard.tscn                      |   6 +
+ scripts/Remiris/Coop/CoopYard.cs           | 157 +++++++++++++++++++++
+ scripts/Remiris/Coop/DynamicSplitCamera.cs | 134 ++++++++++++++++++
+ scripts/Remiris/Coop/SplitCamMath.cs       | 114 +++++++++++++++
+ scripts/Remiris/Core/SceneSwitcher.cs      |   2 +
+ scripts/Remiris/Shared/Constants.cs        |  17 +++
+ scripts/Remiris/Tests/CoreLoopTestCoop.cs  | 114 +++++++++++++++
+ scripts/Remiris/Tests/CoreLoopTestV6.cs    |   1 +
+ shaders/coop_split.gdshader                |  20 +++
+ 9 files changed, 565 insertions(+)
+ create mode 100644 scenes/coop_yard.tscn
+ create mode 100644 scripts/Remiris/Coop/CoopYard.cs
+ create mode 100644 scripts/Remiris/Coop/DynamicSplitCamera.cs
+ create mode 100644 scripts/Remiris/Coop/SplitCamMath.cs
+ create mode 100644 scripts/Remiris/Tests/CoreLoopTestCoop.cs
+ create mode 100644 shaders/coop_split.gdshader
+
+diff --git a/scenes/coop_yard.tscn b/scenes/coop_yard.tscn
+new file mode 100644
+index 00000000..3710a4a4
+--- /dev/null
++++ b/scenes/coop_yard.tscn
+@@ -0,0 +1,6 @@
++[gd_scene format=3]
++
++[ext_resource type="Script" path="res://scripts/Remiris/Coop/CoopYard.cs" id="1"]
++
++[node name="CoopYard" type="Node3D"]
++script = ExtResource("1")
+diff --git a/scripts/Remiris/Coop/CoopYard.cs b/scripts/Remiris/Coop/CoopYard.cs
+new file mode 100644
+index 00000000..5df2ae9a
+--- /dev/null
++++ b/scripts/Remiris/Coop/CoopYard.cs
+@@ -0,0 +1,157 @@
++using Godot;
++using Remiris.Characters;
++using Remiris.Shared;
++
++namespace Remiris.Coop;
++
++/// <summary>
++/// One player's raw devices for the co-op prototype: a keyboard block and one pad. The real game reads the InputMap
++/// through IPlayerInputSource; giving each slot its own device is the WS1 input work in the plan.
++/// </summary>
++public sealed class CoopDevices
++{
++    public readonly int Pad;
++    readonly Key _f, _b, _l, _r, _jump, _turnL, _turnR;
++    public CoopDevices(int pad, Key f, Key b, Key l, Key r, Key jump, Key turnL, Key turnR)
++    { Pad = pad; _f = f; _b = b; _l = l; _r = r; _jump = jump; _turnL = turnL; _turnR = turnR; }
++
++    public static readonly CoopDevices P1 = new(0, Key.W, Key.S, Key.A, Key.D, Key.Space, Key.Q, Key.E);
++    public static readonly CoopDevices P2 = new(1, Key.I, Key.K, Key.J, Key.L, Key.Enter, Key.U, Key.O);
++
++    static float K(Key k) => Input.IsPhysicalKeyPressed(k) ? 1f : 0f;
++    static float Dz(float v) => Mathf.Abs(v) < 0.2f ? 0f : v;
++
++    /// <summary>Stick-style move: x right, y back (Godot's GetVector shape).</summary>
++    public Vector2 Move()
++    {
++        var v = new Vector2(K(_r) - K(_l), K(_b) - K(_f));
++        v += new Vector2(Dz(Input.GetJoyAxis(Pad, JoyAxis.LeftX)), Dz(Input.GetJoyAxis(Pad, JoyAxis.LeftY)));
++        return v.LimitLength(1f);
++    }
++    public bool Jump() => Input.IsPhysicalKeyPressed(_jump) || Input.IsJoyButtonPressed(Pad, JoyButton.A);
++    public float Turn() => K(_turnR) - K(_turnL) + Dz(Input.GetJoyAxis(Pad, JoyAxis.RightX));
++}
++
++/// <summary>A plain body with the low-poly human on it. Stands in for P1 and P2 until the real controller is per-slot.</summary>
++public partial class CoopStandIn : CharacterBody3D
++{
++    public CoopDevices Devices;
++    /// <summary>Tests drive this instead of the devices.</summary>
++    public Vector2? ScriptedMove;
++    public float Yaw;
++    public HumanRig Rig { get; private set; }
++
++    public static CoopStandIn Make(string name, CoopDevices dev, HumanRig.Look look)
++    {
++        var s = new CoopStandIn { Name = name, Devices = dev };
++        s.AddChild(new CollisionShape3D { Shape = new CapsuleShape3D { Radius = 0.35f, Height = 1.8f }, Position = Vector3.Up * 0.9f });
++        s.Rig = HumanRig.MakeNpc(s, 1.8f, look);
++        return s;
++    }
++
++    public override void _PhysicsProcess(double delta)
++    {
++        float d = (float)delta;
++        var stick = ScriptedMove ?? Devices?.Move() ?? Vector2.Zero;
++        // Movement is relative to this player's view heading (camera-relative, as in any overhead co-op camera).
++        var basis = Basis.FromEuler(new Vector3(0f, Yaw, 0f));
++        var wish = basis * new Vector3(stick.X, 0f, stick.Y);
++        var v = Velocity;
++        v.X = wish.X * Constants.CoopStandInSpeed;
++        v.Z = wish.Z * Constants.CoopStandInSpeed;
++        if (!IsOnFloor()) v.Y -= 18f * d;
++        else if (ScriptedMove == null && (Devices?.Jump() ?? false)) v.Y = 6.5f;
++        Velocity = v;
++        MoveAndSlide();
++        if (wish.LengthSquared() > 0.01f)
++        {
++            float face = Mathf.Atan2(-wish.X, -wish.Z);
++            Rotation = new Vector3(0f, Mathf.LerpAngle(Rotation.Y, face, 1f - Mathf.Exp(-12f * d)), 0f);
++        }
++    }
++}
++
++/// <summary>
++/// `-- --coop-yard`: the Lumen Ring plaza with two stand-in players and the dynamic split camera (v9 co-op prototype,
++/// OPTION, local branch only). The plaza's own player and director are removed so nothing else drives the camera.
++/// </summary>
++public partial class CoopYard : Node3D
++{
++    public static bool Pending;
++    public CoopStandIn P1 { get; private set; }
++    public CoopStandIn P2 { get; private set; }
++    public DynamicSplitCamera Rig { get; private set; }
++    Node3D _plaza;
++    const float RoofSize = 6f;
++    /// <summary>Top centre of the rooftop stand-in block.</summary>
++    public static readonly Vector3 Roof = Spawn + new Vector3(-9f, 6f - 0.2f, -4f);
++
++    public static readonly Vector3 Spawn = new(0f, 0.2f, 24f);   // [GUESS] open paving south of the Ring centre
++
++    public override void _Ready()
++    {
++        _plaza = GD.Load<PackedScene>(Core.SceneSwitcher.PlazaPath).Instantiate<Node3D>();
++        foreach (var n in new[] { "Player", "Prologue", "Dummies" })
++        {
++            var node = _plaza.GetNodeOrNull(n);
++            if (node != null) { _plaza.RemoveChild(node); node.Free(); }
++        }
++        AddChild(_plaza);
++        // A 6 m block beside the spawn stands in for a rooftop, to try the different-floors split. [GUESS] spot, clear paving.
++        var roof = new StaticBody3D { Name = "CoopRoofStandIn", Position = Roof + new Vector3(0f, -RoofSize * 0.5f, 0f) };
++        roof.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = Vector3.One * RoofSize } });
++        roof.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = Vector3.One * RoofSize }, MaterialOverride = HumanRig.Mat(new Color("#6E5A44")) });
++        AddChild(roof);
++        P1 = CoopStandIn.Make("CoopP1", CoopDevices.P1, new HumanRig.Look { Shirt = new Color("#8A5A2B"), Pants = new Color("#3A3028") });
++        P2 = CoopStandIn.Make("CoopP2", CoopDevices.P2, new HumanRig.Look { Shirt = new Color("#2E4A6B"), Pants = new Color("#2A2A30") });
++        AddChild(P1); AddChild(P2);
++        P1.GlobalPosition = Spawn; P2.GlobalPosition = Spawn + new Vector3(2f, 0f, 0f);
++        Rig = new DynamicSplitCamera { Name = "CoopCamera" };
++        AddChild(Rig);
++        Rig.Bind(P1, P2, 0f);
++        foreach (var arg in OS.GetCmdlineUserArgs())
++            if (arg.StartsWith("--coop-shots=")) Shots(arg.Substring("--coop-shots=".Length));
++    }
++
++    /// <summary>`-- --coop-yard --coop-shots=DIR`: four stills for the design doc (shared, shared wide, split, forced).</summary>
++    async void Shots(string dir)
++    {
++        DirAccess.MakeDirRecursiveAbsolute(dir);
++        var tree = GetTree();
++        async System.Threading.Tasks.Task Shot(string name, Vector3 a, Vector3 b, float yaw, string forced = null, int frames = 90)
++        {
++            P1.GlobalPosition = a; P2.GlobalPosition = b; P1.Velocity = P2.Velocity = Vector3.Zero;
++            Rig.YawA = Rig.YawB = yaw; Rig.ForcedReason = forced;
++            P1.LookAt(b with { Y = a.Y }, Vector3.Up); P2.LookAt(a with { Y = b.Y }, Vector3.Up);
++            for (int i = 0; i < frames; i++) await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
++            GetViewport().GetTexture().GetImage().SavePng(dir.PathJoin(name + ".png"));
++            // Cost read: the root viewport's own counts, plus P2's viewport through its RID when split.
++            var rs = RenderingServer.Singleton;
++            long Count(Rid vp, RenderingServer.ViewportRenderInfo info) => rs.ViewportGetRenderInfo(vp, RenderingServer.ViewportRenderInfoType.Visible, info);
++            var rootVp = GetViewport().GetViewportRid(); var bVp = Rig.ViewB.GetViewportRid();
++            long drawA = Count(rootVp, RenderingServer.ViewportRenderInfo.DrawCallsInFrame), objA = Count(rootVp, RenderingServer.ViewportRenderInfo.ObjectsInFrame);
++            long drawB = Rig.Last.Split ? Count(bVp, RenderingServer.ViewportRenderInfo.DrawCallsInFrame) : 0, objB = Rig.Last.Split ? Count(bVp, RenderingServer.ViewportRenderInfo.ObjectsInFrame) : 0;
++            GD.Print($"coop shot {name}: split={Rig.Last.Split} reason={Rig.Last.Reason} apart={Rig.Last.FlatDistance:0.0} draws P1 view={drawA} P2 view={drawB} objects {objA}+{objB} frame_ms={Performance.GetMonitor(Performance.Monitor.TimeProcess) * 1000:0.0}");
++        }
++        await Shot("1_shared_close", Spawn, Spawn + new Vector3(3f, 0f, 1f), 0f);
++        await Shot("2_shared_wide", Spawn + new Vector3(-6f, 0f, 2f), Spawn + new Vector3(8f, 0f, -3f), 0.3f);
++        await Shot("3_split_diagonal", Spawn + new Vector3(-12f, 0f, 8f), Spawn + new Vector3(14f, 0f, -16f), 0.3f);
++        await Shot("4_split_side", Spawn + new Vector3(-16f, 0f, 0f), Spawn + new Vector3(16f, 0f, 0f), 0f);
++        await Shot("5_roof_vs_street", Roof + new Vector3(0f, 0.1f, 0f), Roof + new Vector3(5f, -5.9f, 3f), 0f);
++        await Shot("6_forced_close", Spawn, Spawn + new Vector3(4f, 0f, 0f), 0f, "a labyrinth door");
++        tree.Quit();
++    }
++
++    public override void _Process(double delta)
++    {
++        float d = (float)delta;
++        Rig.Turn(P1.Devices.Turn() * Constants.CoopTurnSpeed * d, P2.Devices.Turn() * Constants.CoopTurnSpeed * d);
++        P1.Yaw = Rig.YawA; P2.Yaw = Rig.YawB;
++    }
++
++    public override void _UnhandledKeyInput(InputEvent e)
++    {
++        if (e is InputEventKey k && k.Pressed && !k.Echo && k.PhysicalKeycode == Key.F7)
++            Rig.ForcedReason = Rig.ForcedReason == null ? "F7 test" : null;
++    }
++}
+diff --git a/scripts/Remiris/Coop/DynamicSplitCamera.cs b/scripts/Remiris/Coop/DynamicSplitCamera.cs
+new file mode 100644
+index 00000000..35792e35
+--- /dev/null
++++ b/scripts/Remiris/Coop/DynamicSplitCamera.cs
+@@ -0,0 +1,134 @@
++using Godot;
++using Remiris.Shared;
++
++namespace Remiris.Coop;
++
++/// <summary>
++/// v9 co-op prototype (OPTION): one shared overhead view while the players are close, two views when they part.
++/// Cost control is built in from the start:
++/// - The main viewport is P1's view. Only one extra SubViewport exists (P2), and it shares the main World3D, so nothing
++///   in the scene is duplicated. It does not render at all while the view is shared (UpdateMode Disabled).
++/// - While split, both views drop their 3D render scale to CoopSplitRenderScale, so two views cost about one view's pixels.
++///   CPU work (culling, draw calls, shadows) still doubles; the plan's budget section covers that.
++/// Inputs (turning) come from the two stand-ins; a real P1 PlayerController hookup is the WS1 work in the plan.
++/// </summary>
++public partial class DynamicSplitCamera : Node
++{
++    public Node3D A { get; private set; }
++    public Node3D B { get; private set; }
++    public readonly SplitCamState State = new();
++    public SplitFrame Last { get; private set; }
++    public Camera3D CamA { get; private set; }
++    public Camera3D CamB { get; private set; }
++    public SubViewport ViewB { get; private set; }
++    public TextureRect Overlay { get; private set; }
++    public Label TagA { get; private set; }
++    public Label TagB { get; private set; }
++    public Label Status { get; private set; }
++    /// <summary>Heading of each view. One value while shared.</summary>
++    public float YawA, YawB;
++    /// <summary>Set to a reason to force two views (labyrinth door, a one-player scene). Null for the normal rule.</summary>
++    public string ForcedReason;
++    /// <summary>Frames in which P2's viewport actually rendered. Tests read it to prove the shared view costs one render.</summary>
++    public int ViewBRenders { get; private set; }
++    public bool ShowStatus = true;
++    ShaderMaterial _mat;
++    float _baseScale = 1f;
++
++    public void Bind(Node3D a, Node3D b, float yaw)
++    {
++        A = a; B = b; YawA = YawB = yaw;
++        var root = GetViewport();
++        _baseScale = root.Scaling3DScale;
++
++        CamA = new Camera3D { Name = "CoopCamA", Fov = 60f, Current = true };
++        AddChild(CamA);
++
++        ViewB = new SubViewport { Name = "CoopViewB", World3D = root.World3D, RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled, HandleInputLocally = false };
++        AddChild(ViewB);
++        CamB = new Camera3D { Name = "CoopCamB", Fov = 60f, Current = true };
++        ViewB.AddChild(CamB);
++
++        var layer = new CanvasLayer { Name = "CoopSplitLayer", Layer = 5 };
++        AddChild(layer);
++        _mat = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/coop_split.gdshader") };
++        Overlay = new TextureRect { Name = "CoopSplitOverlay", Texture = ViewB.GetTexture(), Material = _mat, Visible = false,
++            StretchMode = TextureRect.StretchModeEnum.Scale, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, MouseFilter = Control.MouseFilterEnum.Ignore };
++        Overlay.SetAnchorsPreset(Control.LayoutPreset.FullRect);
++        layer.AddChild(Overlay);
++        TagA = MakeTag(layer, "P1", new Color("#E8C27A"));
++        TagB = MakeTag(layer, "P2", new Color("#8FC3E0"));
++        Status = new Label { Name = "CoopStatus", Position = new Vector2(16, 12) };
++        Status.AddThemeFontSizeOverride("font_size", 16);
++        Status.AddThemeColorOverride("font_outline_color", Colors.Black);
++        Status.AddThemeConstantOverride("outline_size", 5);
++        layer.AddChild(Status);
++        Tick(0f);
++    }
++
++    static Label MakeTag(CanvasLayer layer, string text, Color c)
++    {
++        var l = new Label { Text = text, HorizontalAlignment = HorizontalAlignment.Center, Size = new Vector2(60, 30) };
++        l.AddThemeFontSizeOverride("font_size", 22);
++        l.AddThemeColorOverride("font_color", c);
++        l.AddThemeColorOverride("font_outline_color", Colors.Black);
++        l.AddThemeConstantOverride("outline_size", 6);
++        layer.AddChild(l);
++        return l;
++    }
++
++    /// <summary>Turn input for each player (radians this frame). While shared, either player turns the one view.</summary>
++    public void Turn(float da, float db)
++    {
++        if (!State.Split) { YawA += da + db; YawB = YawA; }
++        else { YawA += da; YawB += db; }
++    }
++
++    public override void _Process(double delta) => Tick((float)delta);
++
++    public void Tick(float dt)
++    {
++        if (A == null || B == null || !IsInstanceValid(A) || !IsInstanceValid(B)) return;
++        var a = A.GlobalPosition; var b = B.GlobalPosition;
++        var f = State.Step(a, b, dt, ForcedReason, SplitCamState.YawGap(YawA, YawB), YawA);
++        Last = f;
++        if (State.InMergeBand && f.Split)   // ease P2's heading onto P1's so the views can join without a jump
++            YawB += SplitCamState.YawGap(YawB, YawA) * (1f - Mathf.Exp(-Constants.CoopYawAlignRate * dt));
++        if (!f.Split) YawB = YawA;
++
++        var size = GetViewport().GetVisibleRect().Size;
++        CamA.GlobalTransform = SplitCamState.Pose(f.Split ? f.TargetA : (a + b) * 0.5f, YawA, f.Boom);
++        if (f.Split)
++        {
++            CamB.GlobalTransform = SplitCamState.Pose(f.TargetB, YawB, f.Boom);
++            if (ViewB.Size != (Vector2I)size) ViewB.Size = (Vector2I)size;
++        }
++        // Cost: P2's view renders only while split, and both views shrink their 3D resolution then.
++        ViewB.RenderTargetUpdateMode = f.Split ? SubViewport.UpdateMode.Always : SubViewport.UpdateMode.Disabled;
++        float scale = f.Split ? Constants.CoopSplitRenderScale * _baseScale : _baseScale;
++        GetViewport().Scaling3DScale = scale;
++        ViewB.Scaling3DScale = scale;
++        if (f.Split) ViewBRenders++;
++
++        var dir = SplitCamState.ScreenDir(a, b, YawA);
++        Overlay.Visible = f.Split;
++        _mat.SetShaderParameter("dir", dir);
++        _mat.SetShaderParameter("size", size);
++        _mat.SetShaderParameter("line_px", f.LineWidth);
++
++        // P1 / P2 tags over each body, projected through the view that shows that body (Framer's tag rule).
++        TagA.Position = (CamA.UnprojectPosition(a + Vector3.Up * 2.3f) - TagA.Size * 0.5f).Clamp(Vector2.Zero, size - TagA.Size);
++        var camForB = f.Split ? CamB : CamA;
++        TagB.Position = (camForB.UnprojectPosition(b + Vector3.Up * 2.3f) - TagB.Size * 0.5f).Clamp(Vector2.Zero, size - TagB.Size);
++        Status.Visible = ShowStatus;
++        if (ShowStatus)
++            Status.Text = $"CO-OP PROTOTYPE   {(f.Split ? "SPLIT (" + f.Reason + ")" : "SHARED")}   apart {f.FlatDistance:0.0} m   height gap {f.HeightGap:0.0} m   render scale {scale:0.00}\n"
++                        + "P1: WASD move, Space jump, Q/E turn, pad 1     P2: IJKL move, Enter jump, U/O turn, pad 2     F7 force split";
++    }
++
++    public override void _ExitTree()
++    {
++        var vp = GetViewport();
++        if (vp != null) vp.Scaling3DScale = _baseScale;
++    }
++}
+diff --git a/scripts/Remiris/Coop/SplitCamMath.cs b/scripts/Remiris/Coop/SplitCamMath.cs
+new file mode 100644
+index 00000000..5dbaeb20
+--- /dev/null
++++ b/scripts/Remiris/Coop/SplitCamMath.cs
+@@ -0,0 +1,114 @@
++using Godot;
++using Remiris.Shared;
++
++namespace Remiris.Coop;
++
++/// <summary>How the co-op camera may behave. Dynamic is the default (Oriid 12/02). AlwaysSplit is the Settings option
++/// and the "forced apart" case. The contract's SplitPolicy = forced maps here.</summary>
++public enum SplitPolicy { Dynamic, AlwaysSplit }
++
++/// <summary>One frame of the co-op camera, for both views.</summary>
++public readonly record struct SplitFrame(
++    bool Split,
++    string Reason,
++    Vector3 TargetA,
++    Vector3 TargetB,
++    float Boom,
++    float LineWidth,
++    float FlatDistance,
++    float HeightGap);
++
++/// <summary>
++/// Pure math for the shared-then-split co-op camera (v9 co-op prototype, OPTION). No nodes, so tests can drive it.
++/// Close together: one wider overhead view framing both players, centred on the midpoint, widening as they part.
++/// Far apart, on different floors, or forced: two views. Each view looks at its own player pushed half the split distance
++/// toward the partner, so at the moment of the split both views are the same picture and the cut is invisible
++/// (Eiserloh GDC 2016; the LEGO games). A gap between SplitDistance and MergeDistance, plus a short dwell, stops flicker.
++/// </summary>
++public sealed class SplitCamState
++{
++    public SplitPolicy Policy = SplitPolicy.Dynamic;
++    public bool Split { get; private set; }
++    public string Reason { get; private set; } = "together";
++    /// <summary>Times the state flipped. Tests use it to prove there is no flicker.</summary>
++    public int Flips { get; private set; }
++    /// <summary>Close enough to join. The rig eases the two headings together while this is true.</summary>
++    public bool InMergeBand { get; private set; }
++    float _mergeDwell;
++    float _heightBlend;
++
++    public float SplitDistance = Constants.CoopSplitDistance;
++    public float MergeDistance = Constants.CoopMergeDistance;
++    public float SplitHeight = Constants.CoopSplitHeight;
++    public float MergeHeight = Constants.CoopMergeHeight;
++
++    public void Reset() { Split = false; Reason = "together"; Flips = 0; _mergeDwell = 0f; _heightBlend = 0f; }
++
++    /// <param name="forcedReason">Non-null forces two views (a door that leads somewhere else, a cutscene for one player, a labyrinth).</param>
++    public SplitFrame Step(Vector3 a, Vector3 b, float dt, string forcedReason = null, float yawGap = 0f, float yaw = 0f)
++    {
++        var flat = new Vector3(b.X - a.X, 0f, b.Z - a.Z);
++        float df = flat.Length();
++        float dh = Mathf.Abs(b.Y - a.Y);
++
++        string want = forcedReason != null ? "forced: " + forcedReason
++            : Policy == SplitPolicy.AlwaysSplit ? "always split (setting)"
++            : df > SplitDistance ? "far apart"
++            : dh > SplitHeight ? "different floors"
++            : null;
++        InMergeBand = want == null && df < MergeDistance && dh < MergeHeight;
++        bool canMerge = InMergeBand && Mathf.Abs(yawGap) < Constants.CoopYawJoinGap;   // split views turn to one heading first
++
++        if (!Split && want != null) { Split = true; Flips++; _mergeDwell = 0f; }
++        else if (Split && canMerge)
++        {
++            _mergeDwell += dt;
++            if (_mergeDwell >= Constants.CoopMergeDwell) { Split = false; Flips++; _mergeDwell = 0f; }
++        }
++        else _mergeDwell = 0f;
++        if (Split && want != null) Reason = want;
++        else if (!Split) Reason = "together";
++
++        // A floor or forced split pushes each view the full half-split toward the partner's side, so each player stands in
++        // the middle of their own half even when the two are close on the ground (BG3's floor rule, without the cut landing on them).
++        bool ownSide = Split && (Reason.StartsWith("forced") || Reason.StartsWith("always") || Reason == "different floors" || dh > MergeHeight);
++        float k = 1f - Mathf.Exp(-Constants.CoopHeightBlendRate * dt);
++        _heightBlend = Mathf.Lerp(_heightBlend, ownSide ? 1f : 0f, dt <= 0f ? 1f : k);
++
++        // Each view looks from its player toward the partner by 'reach' metres on the ground. While both fit one view
++        // that is half the gap (the midpoint), so the two views are the same picture and the cut cannot be seen.
++        var dir = df > 0.05f ? flat / df : new Vector3(Mathf.Cos(yaw), 0f, -Mathf.Sin(yaw));   // stacked: P2 goes to screen right
++        float reach = Mathf.Lerp(Mathf.Min(df * 0.5f, SplitDistance * 0.5f), SplitDistance * 0.5f, _heightBlend);
++        var mid = (a + b) * 0.5f;
++        var ta = a + dir * reach; var tb = b - dir * reach;
++        if (_heightBlend < 0.001f && df <= SplitDistance) { ta = mid; tb = mid; }   // exact: one shared picture
++        else { ta.Y = Mathf.Lerp(mid.Y, a.Y, _heightBlend); tb.Y = Mathf.Lerp(mid.Y, b.Y, _heightBlend); }
++
++        float boom = Mathf.Lerp(Constants.CoopBoomNear, Constants.CoopBoomFar, Mathf.Max(_heightBlend, Mathf.Clamp(df / SplitDistance, 0f, 1f)));
++        float line = !Split ? 0f
++            : Mathf.Max(_heightBlend, Mathf.Clamp((df - MergeDistance) / Mathf.Max(0.01f, SplitDistance - MergeDistance), 0f, 1f)) * Constants.CoopDividerPx;
++        return new SplitFrame(Split, Reason, ta, tb, boom, line, df, dh);
++    }
++
++    /// <summary>Camera transform for a view: pitched down at CoopPitch, turned by yaw, pulled back by boom from the target.</summary>
++    public static Transform3D Pose(Vector3 target, float yaw, float boom)
++    {
++        var basis = Basis.FromEuler(new Vector3(Constants.CoopPitch, yaw, 0f));
++        var look = target + Vector3.Up * Constants.CoopLookHeight;
++        return new Transform3D(basis, look + basis * new Vector3(0f, 0f, boom));
++    }
++
++    /// <summary>Direction from P1 to P2 on screen (x right, y down), for the split line. The line is perpendicular to it.</summary>
++    public static Vector2 ScreenDir(Vector3 a, Vector3 b, float yaw)
++    {
++        var flat = new Vector3(b.X - a.X, 0f, b.Z - a.Z);
++        if (flat.LengthSquared() < 1e-6f) return Vector2.Right;
++        var right = new Vector3(Mathf.Cos(yaw), 0f, -Mathf.Sin(yaw));
++        var fwd = new Vector3(-Mathf.Sin(yaw), 0f, -Mathf.Cos(yaw));
++        var s = new Vector2(flat.Dot(right), -flat.Dot(fwd));
++        return s.LengthSquared() < 1e-6f ? Vector2.Right : s.Normalized();
++    }
++
++    /// <summary>Shortest signed turn from one yaw to another.</summary>
++    public static float YawGap(float from, float to) => Mathf.Wrap(to - from + Mathf.Pi, 0f, Mathf.Tau) - Mathf.Pi;
++}
+diff --git a/scripts/Remiris/Core/SceneSwitcher.cs b/scripts/Remiris/Core/SceneSwitcher.cs
+index 3109dbc3..97daa7e9 100644
+--- a/scripts/Remiris/Core/SceneSwitcher.cs
++++ b/scripts/Remiris/Core/SceneSwitcher.cs
+@@ -11,6 +11,7 @@ public partial class SceneSwitcher : Node
+ {
+     public const string PlazaPath = "res://scenes/lumen_ring_plaza.tscn";
+     public const string YardPath = "res://scenes/main.tscn";
++    public const string CoopYardPath = "res://scenes/coop_yard.tscn";   // v9 co-op prototype: shared view that splits
+     public const string TitlePath = "res://scenes/title.tscn";   // v5.6 main scene: title screen (Dawn of Romance)
+     /// <summary>Title and pause "TEST GROUNDS". The enclosed 300 m room on the yard scene. The 40 m Muster Yard stays at DebugRoom.ScenePath for its own checks.</summary>
+     public const string TestGroundsPath = YardPath;
+@@ -55,6 +56,7 @@ public partial class SceneSwitcher : Node
+                 Remiris.Story.LockdownDay1.Pending = true;
+                 CallDeferred(MethodName.Load, PlazaPath);
+             }
++            if (a == "--coop-yard") CallDeferred(MethodName.Load, CoopYardPath);   // v9 co-op prototype (OPTION)
+             if (a == "--festival-spare")
+             {
+                 Remiris.AI.PublicSpareBeat.JumpIn = true;
+diff --git a/scripts/Remiris/Shared/Constants.cs b/scripts/Remiris/Shared/Constants.cs
+index 9c77b79b..eaf987e6 100644
+--- a/scripts/Remiris/Shared/Constants.cs
++++ b/scripts/Remiris/Shared/Constants.cs
+@@ -1009,4 +1009,21 @@ public static class Constants
+     public const float StuckHintVoiceAfter = 20f;      // PROTOTYPE [GUESS]: seconds stuck before a voice names the goal
+     public const float StuckHintSketchAfter = 25f;     // PROTOTYPE [GUESS]: seconds after the voice before the journal sketch
+     public const float PriestWithdrawWindow = 12f;     // PROTOTYPE [GUESS]: seconds to run a withdrawing priest down
++    // ---- v9 co-op prototype (OPTION): shared overhead view that splits when the players part ----
++    public const float CoopSplitDistance = 18f;        // PROTOTYPE [GUESS]. Flat metres apart before the view splits. Godot's demo uses 20.
++    public const float CoopMergeDistance = 13f;        // PROTOTYPE [GUESS]. Must close to this before the views join again (the hysteresis gap).
++    public const float CoopSplitHeight = 4.5f;         // PROTOTYPE [GUESS]. A floor and a half: rooftop vs street splits even when close (BG3 patch 8 rule).
++    public const float CoopMergeHeight = 3f;           // PROTOTYPE [GUESS].
++    public const float CoopMergeDwell = 0.6f;          // PROTOTYPE [GUESS]. Seconds inside the merge band before the views join.
++    public const float CoopHeightBlendRate = 6f;       // PROTOTYPE [GUESS]. How fast a floor split recentres each view on its own player.
++    public const float CoopBoomNear = 9f;              // PROTOTYPE [GUESS]. Shared view distance when side by side ("a little wider" than the 3.5 m solo boom).
++    public const float CoopBoomFar = 14f;              // PROTOTYPE [GUESS]. Shared view distance at the split point, and each split view's distance.
++    public const float CoopPitch = -0.78f;             // PROTOTYPE [GUESS]. About 45 degrees down: overhead, still reads rooftops.
++    public const float CoopLookHeight = 1.1f;          // PROTOTYPE [GUESS]. The view aims at chest height.
++    public const float CoopDividerPx = 4f;             // PROTOTYPE [GUESS]. Framer's thin neutral divider, fades in with distance.
++    public const float CoopSplitRenderScale = 0.72f;   // PROTOTYPE [GUESS]. 3D render scale per view while split: two views at 0.72 is about one view's pixels.
++    public const float CoopTurnSpeed = 2.2f;           // PROTOTYPE [GUESS]. Radians a second for the camera turn keys or right stick.
++    public const float CoopYawAlignRate = 5f;          // PROTOTYPE [GUESS]. Split views ease to one heading before they may join.
++    public const float CoopYawJoinGap = 0.12f;         // PROTOTYPE [GUESS]. Radians apart the two headings may be when the views join.
++    public const float CoopStandInSpeed = 5.5f;        // PROTOTYPE [GUESS]. Stand-in body run speed in the co-op yard.
+ }
+diff --git a/scripts/Remiris/Tests/CoreLoopTestCoop.cs b/scripts/Remiris/Tests/CoreLoopTestCoop.cs
+new file mode 100644
+index 00000000..95edf2f9
+--- /dev/null
++++ b/scripts/Remiris/Tests/CoreLoopTestCoop.cs
+@@ -0,0 +1,114 @@
++using System.Threading.Tasks;
++using Godot;
++using Remiris.Coop;
++using Remiris.Shared;
++
++namespace Remiris.Tests;
++
++/// <summary>v9 co-op prototype (OPTION): the shared view that splits when the players part. Tag: coop.</summary>
++public partial class CoreLoopTest
++{
++    async Task CoopSplitTests()
++    {
++        var o = new Vector3(0f, 0f, 0f);
++        Vector3 East(float m) => new(m, 0f, 0f);
++        const float dt = 1f / 60f;
++
++        // ---- close together is one view at the midpoint; widening as they part; split past the split distance
++        var s = new SplitCamState();
++        var f = s.Step(o, East(3f), dt);
++        bool together = !f.Split && f.TargetA.IsEqualApprox(East(1.5f)) && f.TargetA == f.TargetB && f.LineWidth == 0f;
++        float nearBoom = f.Boom;
++        f = s.Step(o, East(Constants.CoopSplitDistance - 0.5f), dt);
++        bool wide = !f.Split && f.Boom > nearBoom + 3f;
++        f = s.Step(o, East(Constants.CoopSplitDistance + 1f), dt);
++        bool split = f.Split && f.Reason == "far apart";
++        Check(together && wide && split,
++            "coop the view is shared and centred between the players when close, pulls back as they part, and splits past the split distance",
++            $"together={together} wide={wide} (boom {nearBoom:0.0} -> {f.Boom:0.0}) split={split}", "coop");
++
++        // ---- the cut is invisible at the moment of the split: both views show the same picture either side of the line
++        s.Reset();
++        var before = s.Step(o, East(Constants.CoopSplitDistance - 0.01f), dt);
++        var after = s.Step(o, East(Constants.CoopSplitDistance + 0.01f), dt);
++        bool seamless = after.Split && after.TargetA.DistanceTo(before.TargetA) < 0.05f && after.TargetB.DistanceTo(before.TargetB) < 0.05f
++                        && after.TargetA.DistanceTo(after.TargetB) < 0.05f && Mathf.Abs(after.Boom - before.Boom) < 0.05f && after.LineWidth > 0f;
++        var far = s.Step(o, East(40f), dt);
++        bool ownHalves = far.TargetA.IsEqualApprox(East(Constants.CoopSplitDistance * 0.5f)) && far.TargetB.IsEqualApprox(East(40f - Constants.CoopSplitDistance * 0.5f));
++        Check(seamless && ownHalves,
++            "coop at the split both views are the same picture (no jump), and far apart each view leads its player by half the split distance",
++            $"seamless={seamless} A {before.TargetA}->{after.TargetA} B {before.TargetB}->{after.TargetB} ownHalves={ownHalves}", "coop");
++
++        // ---- hysteresis: hovering around the split line does not flicker; joining needs the merge distance and a short dwell
++        s.Reset();
++        for (int i = 0; i < 240; i++) s.Step(o, East(i % 20 < 10 ? Constants.CoopSplitDistance + 0.6f : Constants.CoopSplitDistance - 0.6f), dt);
++        bool noFlicker = s.Split && s.Flips == 1;
++        s.Step(o, East(Constants.CoopMergeDistance - 1f), dt);
++        bool waits = s.Split;
++        for (int i = 0; i < (int)(Constants.CoopMergeDwell / dt) + 2; i++) s.Step(o, East(Constants.CoopMergeDistance - 1f), dt);
++        bool joins = !s.Split && s.Flips == 2;
++        Check(noFlicker && waits && joins,
++            "coop hovering on the split line splits once and stays split; the views join only inside the merge distance after a short dwell",
++            $"noFlicker={noFlicker} flips={s.Flips} waits={waits} joins={joins}", "coop");
++
++        // ---- rooftop vs street splits even when close; forced and the always-split setting split at any range
++        s.Reset();
++        var roof = new Vector3(2f, Constants.CoopSplitHeight + 0.5f, 0f);
++        for (int i = 0; i < 60; i++) f = s.Step(o, roof, dt);
++        bool floors = f.Split && f.Reason == "different floors" && f.TargetA.DistanceTo(f.TargetB) > 1f;
++        s.Reset();
++        f = s.Step(o, East(2f), dt, "a labyrinth door");
++        bool forced = f.Split && f.Reason.StartsWith("forced");
++        s.Reset(); s.Policy = SplitPolicy.AlwaysSplit;
++        f = s.Step(o, East(1f), dt);
++        bool always = f.Split;
++        s.Policy = SplitPolicy.Dynamic;
++        // stacked exactly on top of each other: the fallback puts P2 on screen right, and the line agrees
++        s.Reset();
++        for (int i = 0; i < 60; i++) f = s.Step(o, new Vector3(0f, 8f, 0f), dt);
++        bool stacked = f.Split && f.TargetB.X < 0f && f.TargetA.X > 0f && SplitCamState.ScreenDir(o, new Vector3(0f, 8f, 0f), 0f) == Vector2.Right;
++        Check(floors && forced && always && stacked,
++            "coop a big height gap (rooftop vs street) splits even when close; a forced reason and the always-split setting split at any range",
++            $"floors={floors} forced={forced} always={always} stacked={stacked}", "coop");
++
++        // ---- headings: split views must turn to one heading before they join
++        s.Reset();
++        s.Step(o, East(30f), dt);
++        bool held = true;
++        for (int i = 0; i < 90; i++) { s.Step(o, East(5f), dt, null, 1.2f); held &= s.Split; }
++        for (int i = 0; i < 60; i++) s.Step(o, East(5f), dt, null, 0.05f);
++        bool joined = !s.Split;
++        var dirE = SplitCamState.ScreenDir(o, East(5f), 0f);
++        var dirN = SplitCamState.ScreenDir(o, new Vector3(0f, 0f, -5f), 0f);
++        var dirTurned = SplitCamState.ScreenDir(o, East(5f), -Mathf.Pi * 0.5f);   // camera turned to face east (Godot yaw -90): P2 is straight ahead
++        bool screen = dirE.IsEqualApprox(Vector2.Right) && dirN.IsEqualApprox(Vector2.Up) && dirTurned.IsEqualApprox(Vector2.Up);
++        Check(held && joined && screen,
++            "coop split views with different headings stay split until the headings agree; the split line follows the players' on-screen direction",
++            $"held={held} joined={joined} E={dirE} N={dirN} turned={dirTurned}", "coop");
++
++        // ---- cost: P2's viewport renders only while split, and both views drop their render scale then
++        var a = new Node3D { Name = "CoopTestA" }; var b = new Node3D { Name = "CoopTestB" };
++        AddChild(a); AddChild(b);
++        a.GlobalPosition = new Vector3(500f, 0f, 500f); b.GlobalPosition = a.GlobalPosition + East(3f);
++        float baseScale = GetViewport().Scaling3DScale;
++        var rig = new DynamicSplitCamera { Name = "CoopTestRig", ShowStatus = false };
++        AddChild(rig);
++        rig.Bind(a, b, 0f);
++        await Frames(3);
++        bool sharedCheap = rig.ViewB.RenderTargetUpdateMode == SubViewport.UpdateMode.Disabled && !rig.Overlay.Visible
++                           && Mathf.IsEqualApprox(GetViewport().Scaling3DScale, baseScale) && rig.ViewB.World3D == GetViewport().World3D;
++        b.GlobalPosition = a.GlobalPosition + East(40f);
++        await Frames(3);
++        bool splitOn = rig.ViewB.RenderTargetUpdateMode == SubViewport.UpdateMode.Always && rig.Overlay.Visible
++                       && Mathf.IsEqualApprox(GetViewport().Scaling3DScale, baseScale * Constants.CoopSplitRenderScale)
++                       && Mathf.IsEqualApprox(rig.ViewB.Scaling3DScale, baseScale * Constants.CoopSplitRenderScale);
++        rig.CamA.Current = false;
++        rig.QueueFree(); a.QueueFree(); b.QueueFree();
++        await Frames(2);
++        bool restored = Mathf.IsEqualApprox(GetViewport().Scaling3DScale, baseScale);
++        P?.Cam?.Camera?.MakeCurrent();
++        Check(sharedCheap && splitOn && restored,
++            "coop the shared view renders once (P2's viewport is off and shares the world); split turns it on at a lower render scale; leaving restores the scale",
++            $"sharedCheap={sharedCheap} splitOn={splitOn} restored={restored}", "coop");
++    }
++}
+diff --git a/scripts/Remiris/Tests/CoreLoopTestV6.cs b/scripts/Remiris/Tests/CoreLoopTestV6.cs
+index 4de3ae95..bcc1359b 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestV6.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestV6.cs
+@@ -41,6 +41,7 @@ public partial class CoreLoopTest
+         if (TagOn("powersync")) await PowerSyncTests();
+         if (TagOn("foecast")) await FoeCastTests();
+         if (TagOn("m1")) await M1Tests();
++        if (TagOn("coop")) await CoopSplitTests();
+         if (TagOn("stamp")) await StampTests();
+         await ActorContractTests();
+         await Tier1Tests();
+diff --git a/shaders/coop_split.gdshader b/shaders/coop_split.gdshader
+new file mode 100644
+index 00000000..94cab84d
+--- /dev/null
++++ b/shaders/coop_split.gdshader
+@@ -0,0 +1,20 @@
++// v9 co-op prototype (OPTION). Drawn over the main view (P1). Shows P2's view on P2's side of a line through the
++// screen centre, perpendicular to the on-screen direction from P1 to P2 (a Voronoi split). The line can sit at any angle.
++shader_type canvas_item;
++
++uniform vec2 dir = vec2(1.0, 0.0);      // screen direction P1 -> P2, normalised, y down
++uniform vec2 size = vec2(1280.0, 720.0); // overlay size in pixels
++uniform float line_px = 4.0;            // divider width
++uniform vec4 line_color : source_color = vec4(0.84, 0.80, 0.72, 1.0);   // warm light grey: reads on the night plaza, not team-coloured
++
++void fragment() {
++	vec2 p = (UV - 0.5) * size;
++	float s = dot(p, dir);
++	float half_w = line_px * 0.5;
++	if (s < -half_w) {
++		discard;   // P1's side: the main view underneath shows through
++	}
++	vec4 view_b = texture(TEXTURE, UV);
++	float on_line = 1.0 - smoothstep(half_w - 0.75, half_w + 0.75, abs(s));
++	COLOR = mix(vec4(view_b.rgb, 1.0), line_color, on_line * step(0.5, line_px));
++}
+-- 
+2.43.0
+

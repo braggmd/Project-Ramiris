@@ -1,0 +1,636 @@
+From 94c29f48eb489f762bfa00fc3d21ed3b90a227da Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 20:18:26 +0000
+Subject: v9 co-op (OPTION): seat 2 HUD, stance per seat, Xbox HUD button,
+ guest progression
+
+Seat 2 gets a vitals card on its own side and its wheels open in its own half (CoopSeatHud).
+StanceMode keeps one stance per seat. CoopHud pad button: PS5 touchpad or Xbox Share (Manager keeps View).
+GuestSession (C3): 50% XP (40% Harsh) of guest kills, nearby kills at half, and world quest pay-outs;
+loot kept; host story flags only become read-only guest.* deeds.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVHa6o2W5yrN6W8ceBt
+---
+ scripts/Remiris/Characters/HealthComponent.cs |   3 +
+ scripts/Remiris/Coop/CoopInput.cs             |  12 +-
+ scripts/Remiris/Coop/CoopSeatHud.cs           | 114 ++++++++++++++++++
+ scripts/Remiris/Coop/CoopYard.cs              |  22 +++-
+ scripts/Remiris/Coop/DynamicSplitCamera.cs    |   4 +-
+ scripts/Remiris/Coop/GuestSession.cs          |  90 ++++++++++++++
+ scripts/Remiris/Core/PadMap.cs                |   7 +-
+ scripts/Remiris/Player/PlayerControllerV57.cs |   2 +-
+ scripts/Remiris/Player/StanceMode.cs          |  20 ++-
+ scripts/Remiris/Shared/Constants.cs           |   4 +
+ .../Remiris/Tests/CoreLoopTestCoopGuest.cs    | 102 ++++++++++++++++
+ scripts/Remiris/Tests/CoreLoopTestV6.cs       |   2 +-
+ scripts/Remiris/UI/SettingsMenu.cs            |   4 +-
+ scripts/Remiris/V6/SoulProgress.cs            |   6 +-
+ 14 files changed, 367 insertions(+), 25 deletions(-)
+ create mode 100644 scripts/Remiris/Coop/CoopSeatHud.cs
+ create mode 100644 scripts/Remiris/Coop/GuestSession.cs
+ create mode 100644 scripts/Remiris/Tests/CoreLoopTestCoopGuest.cs
+
+diff --git a/scripts/Remiris/Characters/HealthComponent.cs b/scripts/Remiris/Characters/HealthComponent.cs
+index 382f8ab0..5eb99539 100644
+--- a/scripts/Remiris/Characters/HealthComponent.cs
++++ b/scripts/Remiris/Characters/HealthComponent.cs
+@@ -32,6 +32,8 @@ public partial class HealthComponent : Node
+     public int DamageIgnored { get; private set; }
+ 
+     public event Action<HealthComponent> OnDeath;
++    /// <summary>v9 co-op C3: any death anywhere, with the node that landed the last hit (null for the world).</summary>
++    public static event Action<HealthComponent, Node> AnyDeath;
+     public event Action<float, Node> OnDamaged;
+     public event Action<float> OnHealed;
+ 
+@@ -66,6 +68,7 @@ public partial class HealthComponent : Node
+             IsDead = true;
+             DeathCount++;
+             OnDeath?.Invoke(this);
++            AnyDeath?.Invoke(this, source);
+             EmitSignal(SignalName.Died);
+         }
+         return applied;
+diff --git a/scripts/Remiris/Coop/CoopInput.cs b/scripts/Remiris/Coop/CoopInput.cs
+index e69be31b..76d59e61 100644
+--- a/scripts/Remiris/Coop/CoopInput.cs
++++ b/scripts/Remiris/Coop/CoopInput.cs
+@@ -121,13 +121,15 @@ public static class CoopInput
+         _padButtons.Clear(); _padAxes.Clear(); _removed.Clear(); _added.Clear();
+     }
+ 
+-    /// <summary>The hold-to-show co-op HUD action (Oriid 12/02 14:18 ET). PS5 touchpad on the pad, V on the keyboard.</summary>
++    /// <summary>The hold-to-show co-op HUD action (Oriid 12/02 14:18 ET). PS5 touchpad or Xbox Share on the pad (PadMap), V on the keyboard.</summary>
+     public static void EnsureHudAction()
+     {
+         string a = Constants.CoopHudAction;
+-        if (InputMap.HasAction(a)) return;
+-        InputMap.AddAction(a, 0.2f);
+-        foreach (var k in P1HudKeys) InputMap.ActionAddEvent(a, new InputEventKey { PhysicalKeycode = k, Device = -1 });
+-        InputMap.ActionAddEvent(a, new InputEventJoypadButton { ButtonIndex = JoyButton.Touchpad, Device = -1 });
++        if (!InputMap.HasAction(a)) InputMap.AddAction(a, 0.2f);
++        var evs = InputMap.ActionGetEvents(a);
++        if (!evs.OfType<InputEventKey>().Any())
++            foreach (var k in P1HudKeys) InputMap.ActionAddEvent(a, new InputEventKey { PhysicalKeycode = k, Device = -1 });
++        if (!evs.OfType<InputEventJoypadButton>().Any())
++            foreach (var b in PadMap.Buttons[a]) InputMap.ActionAddEvent(a, new InputEventJoypadButton { ButtonIndex = b, Device = -1 });
+     }
+ }
+diff --git a/scripts/Remiris/Coop/CoopSeatHud.cs b/scripts/Remiris/Coop/CoopSeatHud.cs
+new file mode 100644
+index 00000000..20681845
+--- /dev/null
++++ b/scripts/Remiris/Coop/CoopSeatHud.cs
+@@ -0,0 +1,114 @@
++using Godot;
++using Remiris.Player;
++using Remiris.UI;
++
++namespace Remiris.Coop;
++
++/// <summary>
++/// C1 (v9 co-op, OPTION): seat 2's HUD. Seat 1 keeps the full solo HUD. Seat 2 gets a compact vitals card (health,
++/// stamina, Ramiris, what each hand holds) in a screen corner on its own half, and its power wheel, hotkey wheel and
++/// inventory move out of its hidden full HUD into this layer. While split, both players' wheels open in the middle of
++/// their own half instead of the middle of the screen, so a wheel never sits on the divider.
++/// [GUESS] corner rule: the corner furthest toward seat 2's side, never top-left (seat 1's vitals live there).
++/// </summary>
++public partial class CoopSeatHud : CanvasLayer
++{
++    public PlayerController Seat1, Seat2;
++    public DynamicSplitCamera Rig;
++    public PanelContainer Card { get; private set; }
++    public Control Wheels2 { get; private set; }
++    /// <summary>Which corner the card sits in: "TR", "BR" or "BL".</summary>
++    public string Corner { get; private set; } = "TR";
++    ProgressBar _hp, _st, _en;
++    Label _hands;
++
++    public static CoopSeatHud Attach(Node parent, PlayerController seat1, PlayerController seat2, DynamicSplitCamera rig)
++    {
++        var h = new CoopSeatHud { Name = "CoopSeatHud", Layer = 6, Seat1 = seat1, Seat2 = seat2, Rig = rig };
++        parent.AddChild(h);
++        return h;
++    }
++
++    public override void _Ready()
++    {
++        var hud2 = Seat2.Hud;
++        if (hud2 != null) hud2.Visible = false;
++        Wheels2 = new Control { Name = "Seat2Wheels", MouseFilter = Control.MouseFilterEnum.Ignore };
++        Wheels2.SetAnchorsPreset(Control.LayoutPreset.FullRect);
++        AddChild(Wheels2);
++        if (hud2 != null)
++            foreach (Control c in new Control[] { hud2.Picker, hud2.Hotkeys, hud2.Inventory })
++                if (c != null) c.Reparent(Wheels2, false);
++
++        Card = new PanelContainer { Name = "Seat2Card", MouseFilter = Control.MouseFilterEnum.Ignore, CustomMinimumSize = new Vector2(230, 0) };
++        var sb = new StyleBoxFlat { BgColor = new Color(0.05f, 0.06f, 0.08f, 0.62f), BorderColor = DynamicSplitCamera.ColB };
++        sb.SetBorderWidthAll(2); sb.SetCornerRadiusAll(6); sb.SetContentMarginAll(8);
++        Card.AddThemeStyleboxOverride("panel", sb);
++        var vb = new VBoxContainer();
++        vb.AddThemeConstantOverride("separation", 3);
++        Card.AddChild(vb);
++        var title = new Label { Text = "P2" };
++        title.AddThemeColorOverride("font_color", DynamicSplitCamera.ColB);
++        title.AddThemeFontSizeOverride("font_size", 15);
++        vb.AddChild(title);
++        _hp = Bar(vb, new Color(0.85f, 0.2f, 0.2f));
++        _st = Bar(vb, new Color(0.3f, 0.8f, 0.3f));
++        _en = Bar(vb, new Color(0.35f, 0.6f, 0.95f));
++        _hands = new Label();
++        _hands.AddThemeFontSizeOverride("font_size", 12);
++        vb.AddChild(_hands);
++        AddChild(Card);
++    }
++
++    static ProgressBar Bar(Control parent, Color c)
++    {
++        var b = new ProgressBar { ShowPercentage = false, CustomMinimumSize = new Vector2(210, 10) };
++        b.AddThemeStyleboxOverride("fill", new StyleBoxFlat { BgColor = c });
++        b.AddThemeStyleboxOverride("background", new StyleBoxFlat { BgColor = new Color(0, 0, 0, 0.5f) });
++        parent.AddChild(b);
++        return b;
++    }
++
++    public override void _Process(double delta)
++    {
++        if (Seat2 == null || !IsInstanceValid(Seat2) || Rig == null) return;
++        var size = GetViewport().GetVisibleRect().Size;
++        _hp.MaxValue = Seat2.Health.MaxHealth; _hp.Value = Seat2.Health.Current;
++        _st.MaxValue = Seat2.Stamina.Max; _st.Value = Seat2.Stamina.Current;
++        _en.MaxValue = Seat2.Energy.MaxEnergy; _en.Value = Seat2.Energy.Energy;
++        _hands.Text = $"L {Seat2.HeldIn(Remiris.Field.Hand.Left)?.Def.Name ?? "power"}   R {Seat2.HeldIn(Remiris.Field.Hand.Right)?.Def.Name ?? "power"}";
++
++        bool split = Rig.Last.Split;
++        var dir = split ? SplitCamState.ScreenDir(Rig.A.GlobalPosition, Rig.B.GlobalPosition, Rig.YawA) : Vector2.Right;
++        // the corner furthest toward seat 2's side, top-left excluded
++        var corners = new (string id, Vector2 p)[] { ("TR", new Vector2(size.X, 0)), ("BR", size), ("BL", new Vector2(0, size.Y)) };
++        float best = float.MinValue;
++        foreach (var (id, p) in corners)
++        {
++            float s = (p - size * 0.5f).Dot(dir);
++            if (s > best + 1f) { best = s; Corner = id; }
++        }
++        var cs = Card.Size; const float m = 16f;
++        Card.Position = Corner switch
++        {
++            "TR" => new Vector2(size.X - cs.X - m, m),
++            "BR" => new Vector2(size.X - cs.X - m, size.Y - cs.Y - 120f),
++            _ => new Vector2(m, size.Y - cs.Y - 120f),
++        };
++        // wheels open in the middle of their own half while split
++        var shift = split ? dir * Mathf.Min(size.X, size.Y) * 0.25f : Vector2.Zero;
++        SetShift(Wheels2, shift);
++        if (Seat1?.Hud != null) { SetShift(Seat1.Hud.Picker, -shift); SetShift(Seat1.Hud.Hotkeys, -shift); }
++    }
++
++    static void SetShift(Control c, Vector2 shift)
++    {
++        if (c == null) return;
++        c.OffsetLeft = shift.X; c.OffsetRight = shift.X; c.OffsetTop = shift.Y; c.OffsetBottom = shift.Y;
++    }
++
++    public override void _ExitTree()
++    {
++        if (Seat1?.Hud != null && IsInstanceValid(Seat1.Hud)) { SetShift(Seat1.Hud.Picker, Vector2.Zero); SetShift(Seat1.Hud.Hotkeys, Vector2.Zero); }
++    }
++}
+diff --git a/scripts/Remiris/Coop/CoopYard.cs b/scripts/Remiris/Coop/CoopYard.cs
+index e61c5a30..a25f17a1 100644
+--- a/scripts/Remiris/Coop/CoopYard.cs
++++ b/scripts/Remiris/Coop/CoopYard.cs
+@@ -19,7 +19,7 @@ public sealed class CoopDevices
+     public static readonly CoopDevices P2 = new(1, Key.I, Key.K, Key.J, Key.L, Key.Enter, Key.U, Key.O, Key.N);
+     /// <summary>Hold to show the full co-op HUD. Pad: the PS5 touchpad press, free in PadMap today [my pick; Xbox has no
+     /// touchpad, so it needs a second home when the real binding moves to PadMap in C1].</summary>
+-    public bool Hud() => Input.IsPhysicalKeyPressed(_hud) || Input.IsJoyButtonPressed(Pad, JoyButton.Touchpad);
++    public bool Hud() => Input.IsPhysicalKeyPressed(_hud) || Input.IsJoyButtonPressed(Pad, JoyButton.Touchpad) || Input.IsJoyButtonPressed(Pad, JoyButton.Misc1);
+ 
+     static float K(Key k) => Input.IsPhysicalKeyPressed(k) ? 1f : 0f;
+     static float Dz(float v) => Mathf.Abs(v) < 0.2f ? 0f : v;
+@@ -87,6 +87,10 @@ public partial class CoopYard : Node3D
+     public Remiris.Player.PlayerController Real1 => P1 as Remiris.Player.PlayerController;
+     public Remiris.Player.PlayerController Real2 => P2 as Remiris.Player.PlayerController;
+     public bool StandIns { get; private set; }
++    public CoopSeatHud SeatHud { get; private set; }
++    /// <summary>Seat 2 plays as a guest in this world: reduced XP, loot kept, no story (C3).</summary>
++    public GuestSession Guest { get; private set; }
++    public const string GuestSavePath = "user://coop/guest_local.json";
+     public DynamicSplitCamera Rig { get; private set; }
+     public bool ScriptedHudA, ScriptedHudB;
+     Node3D _plaza;
+@@ -128,14 +132,17 @@ public partial class CoopYard : Node3D
+             p2.Name = "Player2"; p2.Seat = 1;
+             AddChild(p2);
+             P2 = p2;
+-            var hud2 = p2.GetNodeOrNull<CanvasLayer>("Hud");
+-            if (hud2 != null) hud2.Visible = false;   // C1: one HUD for now; a HUD per half is the next step
+         }
+         P1.GlobalPosition = Spawn; P2.GlobalPosition = Spawn + new Vector3(2f, 0f, 0f);
+         Rig = new DynamicSplitCamera { Name = "CoopCamera" };
+         AddChild(Rig);
+         Rig.Bind(P1, P2, 0f);
+-        if (Real1 != null) { Real1.CoopYaw = () => Rig.YawA; Real2.CoopYaw = () => Rig.YawB; Real1.HelpVisible = false; }
++        if (Real1 != null)
++        {
++            Real1.CoopYaw = () => Rig.YawA; Real2.CoopYaw = () => Rig.YawB; Real1.HelpVisible = false;
++            SeatHud = CoopSeatHud.Attach(this, Real1, Real2, Rig);   // seat 2's own vitals card and wheels
++            Guest = new GuestSession(Real2, GuestProfile.Read(GuestSavePath), Remiris.AI.StealthTuning.Mode.ToString());
++        }
+         Rig.HudHeldA = () => ScriptedHudA || (Real1?.CoopHudHeld ?? CoopDevices.P1.Hud());
+         Rig.HudHeldB = () => ScriptedHudB || (Real2?.CoopHudHeld ?? CoopDevices.P2.Hud());
+         foreach (var arg in OS.GetCmdlineUserArgs())
+@@ -178,7 +185,12 @@ public partial class CoopYard : Node3D
+ 
+     public const string PlayerScenePath = "res://scenes/player.tscn";
+ 
+-    public override void _ExitTree() { if (!StandIns) CoopInput.End(); }
++    public override void _ExitTree()
++    {
++        if (StandIns) return;
++        if (Guest != null) { Guest.End(); Guest.Profile.Write(GuestSavePath); }
++        CoopInput.End();
++    }
+ 
+     public override void _Process(double delta)
+     {
+diff --git a/scripts/Remiris/Coop/DynamicSplitCamera.cs b/scripts/Remiris/Coop/DynamicSplitCamera.cs
+index 758c37ac..75e3207b 100644
+--- a/scripts/Remiris/Coop/DynamicSplitCamera.cs
++++ b/scripts/Remiris/Coop/DynamicSplitCamera.cs
+@@ -28,7 +28,7 @@ public partial class DynamicSplitCamera : Node
+     public Label PointerTextB { get; private set; }
+     public Node3D RingA { get; private set; }
+     public Node3D RingB { get; private set; }
+-    static readonly Color ColA = new("#E8C27A"), ColB = new("#8FC3E0");
++    public static readonly Color ColA = new("#E8C27A"), ColB = new("#8FC3E0");
+     public Node3D A { get; private set; }
+     public Node3D B { get; private set; }
+     public readonly SplitCamState State = new();
+@@ -215,7 +215,7 @@ public partial class DynamicSplitCamera : Node
+         Status.Visible = ShowStatus;
+         if (ShowStatus)
+             Status.Text = $"CO-OP PROTOTYPE   {(f.Split ? "SPLIT (" + f.Reason + ")" : "SHARED")}   apart {f.FlatDistance:0.0} m   height gap {f.HeightGap:0.0} m   render scale {scale:0.00}\n"
+-                        + $"P1: WASD move, Space jump, mouse or right stick turn, pad 1     P2: IJKL move, Enter jump, U/O turn, pad 2     hold V (P1) / N (P2) / touchpad: HUD     F7 force split";
++                        + $"P1: WASD move, Space jump, mouse or right stick turn, pad 1     P2: IJKL move, Enter jump, U/O turn, pad 2     hold V (P1) / N (P2) / touchpad or Xbox Share: HUD     F7 force split";
+     }
+ 
+     public override void _ExitTree()
+diff --git a/scripts/Remiris/Coop/GuestSession.cs b/scripts/Remiris/Coop/GuestSession.cs
+new file mode 100644
+index 00000000..e80ce5e9
+--- /dev/null
++++ b/scripts/Remiris/Coop/GuestSession.cs
+@@ -0,0 +1,90 @@
++using System.Linq;
++using Godot;
++using Remiris.Characters;
++using Remiris.Core;
++using Remiris.Player;
++using Remiris.Shared;
++
++namespace Remiris.Coop;
++
++/// <summary>
++/// C3 (v9 co-op, OPTION): what a guest takes home from a friend's world (Oriid 12/02: reduced rate like Dark Souls /
++/// Elden Ring; card: no story credit). While seat 2 plays as a guest:
++///   XP: CoopGuestXpRate (0.5, 0.4 on Harsh) of what the guest earns. Earned = foes the guest finishes (CoopKillXp),
++///       half of that for a foe that falls near the guest, and the host world's milestone and quest pay-outs.
++///   Loot: everything in the guest's own inventory and hands when they leave.
++///   Story: nothing. Host story flags are never written to the guest; each one the guest was present for becomes a
++///       read-only guest.* deed (flavour and achievements only, DeedsRecord.VisibleToStory is false).
++/// The host's own XP and flags are untouched. End() returns the guest's save, ready to write to their profile.
++/// </summary>
++public sealed class GuestSession
++{
++    public PlayerController Guest { get; }
++    public GuestProfile Profile { get; }
++    public float Rate { get; }
++    /// <summary>Raw XP the guest earned this session, before the rate.</summary>
++    public float Earned { get; private set; }
++    public int Kills { get; private set; }
++    public int Assists { get; private set; }
++    public bool Open { get; private set; }
++    public float Award => Mathf.Floor(Earned * Rate);
++
++    public static float RateFor(string difficulty) => difficulty == "Harsh" ? Constants.CoopGuestXpRateHarsh : Constants.CoopGuestXpRate;
++
++    public GuestSession(PlayerController guest, GuestProfile profile, string difficulty)
++    {
++        Guest = guest;
++        Profile = profile ?? new GuestProfile { ProfileId = "local-guest" };
++        Rate = RateFor(difficulty);
++        Profile.XpMultiplier = Rate;
++        HealthComponent.AnyDeath += OnDeath;
++        Remiris.Skills.SoulProgress.WorldPaid += OnWorldPaid;
++        StoryFlags.FlagSet += OnFlag;
++        Open = true;
++    }
++
++    static bool IsGuestSource(Node source, Node guest)
++    {
++        for (var n = source; n != null; n = n.GetParent()) if (n == guest) return true;
++        return false;
++    }
++
++    void OnDeath(HealthComponent hc, Node source)
++    {
++        if (!Open || !GodotObject.IsInstanceValid(Guest)) return;
++        var body = hc.GetParent();
++        if (body == null || body == Guest || body is PlayerController) return;
++        if (source != null && IsGuestSource(source, Guest)) { Kills++; Earned += Constants.CoopKillXp; return; }
++        if (body is Node3D b3 && b3.GlobalPosition.DistanceTo(Guest.GlobalPosition) <= Constants.CoopAssistRange)
++        { Assists++; Earned += Constants.CoopKillXp * 0.5f; }
++    }
++
++    void OnWorldPaid(string id, float xp) { if (Open) Earned += xp; }
++
++    void OnFlag(string flag)
++    {
++        if (!Open || string.IsNullOrEmpty(flag) || SaveSchema.IsGuestFlag(flag)) return;
++        Profile.Deeds.Append(SaveSchema.GuestPrefix + "witnessed." + flag);
++    }
++
++    /// <summary>Closes the session: adds the XP and copies the loot. Safe to call twice.</summary>
++    public CharacterSave End()
++    {
++        if (Open)
++        {
++            Open = false;
++            HealthComponent.AnyDeath -= OnDeath;
++            Remiris.Skills.SoulProgress.WorldPaid -= OnWorldPaid;
++            StoryFlags.FlagSet -= OnFlag;
++            Profile.Xp += (int)Award;
++            if (GodotObject.IsInstanceValid(Guest) && Guest.Inventory != null)
++            {
++                var inv = Guest.Inventory;
++                var all = inv.Items.Select(p => p.Item).Concat(new[] { inv.LeftHand, inv.RightHand, inv.EquippedMagazine })
++                    .Where(i => i != null).Distinct();   // a two-handed weapon sits in both hands once
++                Profile.Loot.Items = all.Select(i => i.Def.Id).ToList();
++            }
++        }
++        return Profile.ExportUnchanged();
++    }
++}
+diff --git a/scripts/Remiris/Core/PadMap.cs b/scripts/Remiris/Core/PadMap.cs
+index 52b22ff2..2797a65e 100644
+--- a/scripts/Remiris/Core/PadMap.cs
++++ b/scripts/Remiris/Core/PadMap.cs
+@@ -39,8 +39,11 @@ public static class PadMap
+         [InputActions.Duck] = new JoyButton[0],
+         // v7.5: D-pad up is the bandage heal. It does not install a magazine. The hotkey wheel stays on Z.
+         [InputActions.HotkeyWheelToggle] = new JoyButton[0],
+-        // Select / Back (4) and View / Share (Misc1). Start stays pause.
+-        [InputActions.Manager] = new[] { JoyButton.Back, JoyButton.Misc1 },
++        // Select / View (Back, 4). Start stays pause. v9 co-op C1: Share (Misc1) moved to the co-op HUD.
++        [InputActions.Manager] = new[] { JoyButton.Back },
++        // v9 co-op (Oriid 12/02 14:18 ET asked for a designated hold-to-show HUD button). PS5: touchpad press.
++        // Xbox has no touchpad, so the Share button (Misc1) is the Xbox home [Claude's pick, easy to change].
++        [Remiris.Shared.Constants.CoopHudAction] = new[] { JoyButton.Touchpad, JoyButton.Misc1 },
+     };
+     /// <summary>Buttons deliberately left free until Oriid assigns them.</summary>
+     public static readonly JoyButton[] Unbound = { };
+diff --git a/scripts/Remiris/Player/PlayerControllerV57.cs b/scripts/Remiris/Player/PlayerControllerV57.cs
+index dfb6beaa..bf8d28ed 100644
+--- a/scripts/Remiris/Player/PlayerControllerV57.cs
++++ b/scripts/Remiris/Player/PlayerControllerV57.cs
+@@ -303,7 +303,7 @@ public partial class PlayerController
+                 continue;
+             }
+             if (item.Def.Usable) { RockHand(h, pressed, held); continue; }
+-            if (StanceMode.Sheathed)
++            if (StanceMode.SheathedFor(Seat))
+             {
+                 if (pressed) Post("Weapons sheathed. Combat stance in Controls.");
+                 continue;
+diff --git a/scripts/Remiris/Player/StanceMode.cs b/scripts/Remiris/Player/StanceMode.cs
+index b1af4618..5a1d3efe 100644
+--- a/scripts/Remiris/Player/StanceMode.cs
++++ b/scripts/Remiris/Player/StanceMode.cs
+@@ -1,3 +1,4 @@
++using Godot;
+ namespace Remiris.Player;
+ 
+ /// <summary>
+@@ -8,20 +9,27 @@ namespace Remiris.Player;
+ public static class StanceMode
+ {
+     public enum Mode { Normal, Combat }
+-    public static Mode Current { get; private set; } = Mode.Normal;
++    /// <summary>C1 co-op: one stance per seat. The seat-less members below are seat 1 (the solo game, the Controls tab).</summary>
++    static readonly Mode[] _seat = { Mode.Normal, Mode.Normal };
++    public static Mode Current { get => _seat[0]; private set => _seat[0] = value; }
++    public static Mode For(int seat) => _seat[Mathf.Clamp(seat, 0, _seat.Length - 1)];
++    public static bool SheathedFor(int seat) => For(seat) == Mode.Normal;
+     public static int Toggles { get; private set; }
+     public static bool Sheathed => Current == Mode.Normal;
+     public static bool MeleeReady => Current == Mode.Combat;
+     public static string BlockedReason { get; private set; } = "";
+     public const string ProposedBinding = "No D-pad button and no face button. The Controls tab toggles stance until a physical key is approved.";
+ 
+-    public static void Reset() { Current = Mode.Normal; Toggles = 0; BlockedReason = ""; }
+-    /// <summary>The suite and the test room start ready to swing. The Controls tab is still the only toggle.</summary>
+-    public static void ArmCombat() { Current = Mode.Combat; BlockedReason = ""; }
++    public static void Reset() { for (int i = 0; i < _seat.Length; i++) _seat[i] = Mode.Normal; Toggles = 0; BlockedReason = ""; }
++    /// <summary>The suite and the test room start ready to swing (every seat). The Controls tab is still the only toggle.</summary>
++    public static void ArmCombat() { for (int i = 0; i < _seat.Length; i++) _seat[i] = Mode.Combat; BlockedReason = ""; }
+ 
+-    public static void Toggle()
++    public static void Toggle() => Toggle(0);
++    /// <summary>Flips one seat's stance only. Each player's own Controls tab passes its seat.</summary>
++    public static void Toggle(int seat)
+     {
+-        Current = Current == Mode.Normal ? Mode.Combat : Mode.Normal;
++        int i = Mathf.Clamp(seat, 0, _seat.Length - 1);
++        _seat[i] = _seat[i] == Mode.Normal ? Mode.Combat : Mode.Normal;
+         Toggles++;
+         BlockedReason = "";
+     }
+diff --git a/scripts/Remiris/Shared/Constants.cs b/scripts/Remiris/Shared/Constants.cs
+index 46f9a4f6..4fbae516 100644
+--- a/scripts/Remiris/Shared/Constants.cs
++++ b/scripts/Remiris/Shared/Constants.cs
+@@ -1033,4 +1033,8 @@ public static class Constants
+     public const string CoopHudAction = "CoopHud";   // C1: hold-to-show co-op HUD (PS5 touchpad, V; seat 2 N)
+     public const float BatchCellSize = 48f;   // PROTOTYPE [GUESS]. Ground cell (m) for merged static city meshes; smaller culls better, larger draws fewer.
+     public static bool BatchCity = true;   // v9 speed track: merge the plaza's still CSG into a few meshes at load (StaticBatcher).
++    public const float CoopGuestXpRate = 0.5f;        // PROTOTYPE [GUESS]. A guest's XP rate in a friend's world (Souls style; Oriid 12/02 asked for a reduced rate).
++    public const float CoopGuestXpRateHarsh = 0.4f;   // PROTOTYPE [GUESS]. The same on Harsh.
++    public const float CoopKillXp = 4f;               // PROTOTYPE [GUESS]. Base soul XP for a foe the guest finishes (no kill XP exists in solo yet).
++    public const float CoopAssistRange = 20f;         // PROTOTYPE [GUESS]. A guest this close when a foe falls gets half the kill share.
+ }
+diff --git a/scripts/Remiris/Tests/CoreLoopTestCoopGuest.cs b/scripts/Remiris/Tests/CoreLoopTestCoopGuest.cs
+new file mode 100644
+index 00000000..f37faaee
+--- /dev/null
++++ b/scripts/Remiris/Tests/CoreLoopTestCoopGuest.cs
+@@ -0,0 +1,102 @@
++using System.Linq;
++using System.Threading.Tasks;
++using Godot;
++using Remiris.Characters;
++using Remiris.Coop;
++using Remiris.Core;
++using Remiris.Player;
++using Remiris.Shared;
++
++namespace Remiris.Tests;
++
++/// <summary>v9 co-op: per-seat stance, seat 2's HUD, the Xbox HUD button, and guest progression (C3). Tag: coop.</summary>
++public partial class CoreLoopTest
++{
++    async Task CoopGuestTests()
++    {
++        // ---- the Xbox home for the HUD button, and the stance belongs to each seat
++        bool xbox = PadMap.Buttons[Constants.CoopHudAction].Contains(Godot.JoyButton.Misc1) && PadMap.Buttons[Constants.CoopHudAction].Contains(Godot.JoyButton.Touchpad)
++                    && !PadMap.Buttons[InputActions.Manager].Contains(Godot.JoyButton.Misc1)
++                    && InputMap.ActionGetEvents(Constants.CoopHudAction).OfType<InputEventJoypadButton>().Any(b => b.ButtonIndex == Godot.JoyButton.Misc1);
++        var was0 = StanceMode.For(0); var was1 = StanceMode.For(1);
++        StanceMode.Reset();
++        StanceMode.Toggle(1);
++        bool stance = StanceMode.SheathedFor(0) && !StanceMode.SheathedFor(1) && StanceMode.Sheathed;
++        StanceMode.Toggle(0);
++        stance &= StanceMode.MeleeReady && !StanceMode.SheathedFor(1);
++        StanceMode.Reset(); if (was0 == StanceMode.Mode.Combat) StanceMode.Toggle(0); if (was1 == StanceMode.Mode.Combat) StanceMode.Toggle(1);
++        Check(xbox && stance,
++            "coop the HUD button is the PS5 touchpad or the Xbox Share button (the test-room manager keeps View); each seat has its own combat stance",
++            $"xbox={xbox} stance={stance}", "coop");
++        if (P == null) return;
++
++        // ---- seat 2's HUD: its own card on its own side, its wheels moved out of its hidden full HUD
++        ReleaseAll();
++        CoopInput.Begin();
++        var p2 = GD.Load<PackedScene>("res://scenes/player.tscn").Instantiate<PlayerController>();
++        p2.Name = "CoopGuestSeat"; p2.Seat = 1;
++        P.GetParent().AddChild(p2);
++        p2.GlobalPosition = P.GlobalPosition + new Vector3(3f, 0.5f, 0f);
++        var rig = new DynamicSplitCamera { Name = "CoopGuestRig", ShowStatus = false };
++        AddChild(rig);
++        rig.Bind(P, p2, 0f);
++        var hud = CoopSeatHud.Attach(this, P, p2, rig);
++        await Frames(5);
++        string sharedCorner = hud.Corner;
++        bool hudOk = hud.Card.Visible && p2.Hud != null && !p2.Hud.Visible && p2.Hud.Picker.GetParent() == hud.Wheels2 && sharedCorner == "TR";
++        p2.GlobalPosition = P.GlobalPosition + new Vector3(-40f, 0.5f, 0f);   // seat 2 far to the west: its half is the left
++        await Frames(10);
++        bool sideOk = rig.Last.Split && hud.Corner == "BL" && hud.Wheels2.OffsetLeft < -5f && P.Hud.Picker.OffsetLeft > 5f;
++        Check(hudOk && sideOk,
++            "coop seat 2 has its own HUD card (health, stamina, Ramiris, hands) in a corner on its own half; both players' wheels open in the middle of their own half while split",
++            $"hud={hudOk} shared corner={sharedCorner} split corner={hud.Corner} wheels2 x={hud.Wheels2.OffsetLeft:0} p1 wheel x={P.Hud.Picker.OffsetLeft:0}", "coop");
++
++        // ---- guest progression: reduced XP, loot kept, no story
++        StoryFlags.Clear("coop_test_story_flag");
++        float hostXp = Remiris.Skills.SoulProgress.Xp;
++        var session = new GuestSession(p2, new GuestProfile { ProfileId = "test-guest" }, "Harsh");
++        Node3D Foe(Vector3 at)
++        {
++            var foe = new Node3D { Name = "GuestTestFoe" };
++            var hc = new HealthComponent { Name = "HealthComponent", MaxHealth = 10f };
++            foe.AddChild(hc);
++            AddChild(foe);
++            foe.GlobalPosition = at;
++            return foe;
++        }
++        var f1 = Foe(p2.GlobalPosition + Vector3.Forward * 2f);
++        var f2 = Foe(p2.GlobalPosition + Vector3.Right * 3f);
++        var f3 = Foe(P.GlobalPosition + Vector3.Back * 2f);   // P is 40 m away: no assist
++        await Frames(2);
++        HealthComponent.FindOn(f1).Damage(50f, p2);
++        HealthComponent.FindOn(f2).Damage(50f, P);
++        HealthComponent.FindOn(f3).Damage(50f, P);
++        Remiris.Skills.SoulProgress.GrantQuest("coop_test_quest", 10f);
++        StoryFlags.Set("coop_test_story_flag");
++        var save = session.End();
++        session.End();   // twice is safe
++        float expectRaw = Constants.CoopKillXp + Constants.CoopKillXp * 0.5f + 10f;
++        bool xp = session.Kills == 1 && session.Assists == 1 && Mathf.IsEqualApprox(session.Earned, expectRaw)
++                  && save.Xp == (int)Mathf.Floor(expectRaw * Constants.CoopGuestXpRateHarsh) && Mathf.IsEqualApprox(save.XpRate, Constants.CoopGuestXpRateHarsh)
++                  && Mathf.IsEqualApprox(GuestSession.RateFor("Normal"), Constants.CoopGuestXpRate);
++        bool loot = save.Loot.Count > 0 && save.Loot.Contains(p2.Inventory.LeftHand?.Def.Id ?? "none");
++        bool story = save.TravellerRecord.Contains("guest.witnessed.coop_test_story_flag") && !session.Profile.Deeds.VisibleToStory
++                     && !StoryFlags.Has("guest.witnessed.coop_test_story_flag") && StoryFlags.Has("coop_test_story_flag");
++        bool hostKept = Mathf.IsEqualApprox(Remiris.Skills.SoulProgress.Xp, hostXp + 10f);
++        // the closed session ignores later kills
++        var f4 = Foe(p2.GlobalPosition + Vector3.Forward * 2f);
++        await Frames(1);
++        HealthComponent.FindOn(f4).Damage(50f, p2);
++        bool closed = session.Kills == 1;
++        foreach (var f in new[] { f1, f2, f3, f4 }) f.QueueFree();
++        hud.QueueFree(); rig.CamA.Current = false; rig.QueueFree(); p2.QueueFree();
++        await Frames(3);
++        CoopInput.End();
++        StoryFlags.Clear("coop_test_story_flag");
++        P?.Cam?.Camera?.MakeCurrent();
++        ReleaseAll();
++        Check(xp && loot && story && hostKept && closed,
++            "coop a guest takes home 40% (Harsh) / 50% of the XP they earn (own kills, nearby kills at half, the host world's quest pay-outs), keeps their loot, and gets no story credit, only guest.* deeds",
++            $"xp={xp} (raw {session.Earned:0.0}, saved {save.Xp}, kills {session.Kills}, assists {session.Assists}) loot={loot} ({string.Join(",", save.Loot)}) story={story} host={hostKept} closed={closed}", "coop");
++    }
++}
+diff --git a/scripts/Remiris/Tests/CoreLoopTestV6.cs b/scripts/Remiris/Tests/CoreLoopTestV6.cs
+index c626915d..c0b9cc75 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestV6.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestV6.cs
+@@ -41,7 +41,7 @@ public partial class CoreLoopTest
+         if (TagOn("powersync")) await PowerSyncTests();
+         if (TagOn("foecast")) await FoeCastTests();
+         if (TagOn("m1")) await M1Tests();
+-        if (TagOn("coop")) { await CoopSplitTests(); await CoopSeatTests(); await BatchBenchTests(); }
++        if (TagOn("coop")) { await CoopSplitTests(); await CoopSeatTests(); await CoopGuestTests(); await BatchBenchTests(); }
+         if (TagOn("stamp")) await StampTests();
+         await ActorContractTests();
+         await Tier1Tests();
+diff --git a/scripts/Remiris/UI/SettingsMenu.cs b/scripts/Remiris/UI/SettingsMenu.cs
+index 58a4bd11..e98da125 100644
+--- a/scripts/Remiris/UI/SettingsMenu.cs
++++ b/scripts/Remiris/UI/SettingsMenu.cs
+@@ -133,7 +133,7 @@ public partial class SettingsMenu : CanvasLayer
+     public Button StanceButton { get; private set; }
+     public Button GlyphButton { get; private set; }
+     public Label BindingNotice { get; private set; }
+-    static string StanceLabel() => StanceMode.Current == StanceMode.Mode.Combat ? "Stance: Combat" : "Stance: Normal";
++    string StanceLabel() => StanceMode.For(Player()?.Seat ?? 0) == StanceMode.Mode.Combat ? "Stance: Combat" : "Stance: Normal";
+     static string GlyphLabel() => "Glyphs: " + InputDevice.GlyphOverride;
+     void BuildControls(VBoxContainer p)
+     {
+@@ -144,7 +144,7 @@ public partial class SettingsMenu : CanvasLayer
+         ControlsNote = UiKit.Text("Crouch (C, or double tap RB (R1)) is the quiet move. In combat, Left Ctrl / RB (R1): hold = block, tap = parry. Tap while charging = cancel.", 18, UiKit.Muted);
+         p.AddChild(ControlsNote);
+         StanceButton = UiKit.MenuButton(StanceLabel(), new Vector2(280, 50), 16);
+-        StanceButton.Pressed += () => { StanceMode.Toggle(); StanceButton.Text = StanceLabel(); };
++        StanceButton.Pressed += () => { StanceMode.Toggle(Player()?.Seat ?? 0); StanceButton.Text = StanceLabel(); };
+         Row(p, "Stance", StanceMode.ProposedBinding + " Normal sheaths. Combat readies the melee prototype and does not swing.", StanceButton);
+         GlyphButton = UiKit.MenuButton(GlyphLabel(), new Vector2(280, 50), 16);
+         GlyphButton.Pressed += () =>
+diff --git a/scripts/Remiris/V6/SoulProgress.cs b/scripts/Remiris/V6/SoulProgress.cs
+index 26ab183b..45497186 100644
+--- a/scripts/Remiris/V6/SoulProgress.cs
++++ b/scripts/Remiris/V6/SoulProgress.cs
+@@ -26,10 +26,13 @@ public static class SoulProgress
+         if (xp > 0f) Xp += xp;
+     }
+ 
++    /// <summary>v9 co-op C3: XP the world paid out for a milestone or a quest (not skill use). A guest takes a share.</summary>
++    public static event System.Action<string, float> WorldPaid;
++
+     public static void NoteFlag(string flag)
+     {
+         if (string.IsNullOrEmpty(flag) || !_fromFlags.Add(flag)) return;
+-        if (Milestones.TryGetValue(flag, out float bonus)) Xp += bonus;
++        if (Milestones.TryGetValue(flag, out float bonus)) { Xp += bonus; WorldPaid?.Invoke(flag, bonus); }
+     }
+ 
+     /// <summary>Quest XP. A flag that already paid as a milestone pays nothing here.</summary>
+@@ -37,6 +40,7 @@ public static class SoulProgress
+     {
+         if (xp <= 0f || _fromFlags.Contains(id) || Milestones.ContainsKey(id)) return 0f;
+         Xp += xp;
++        WorldPaid?.Invoke(id, xp);
+         return xp;
+     }
+ 
+-- 
+2.43.0
+

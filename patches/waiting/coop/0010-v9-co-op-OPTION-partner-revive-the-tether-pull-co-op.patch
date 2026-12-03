@@ -1,0 +1,399 @@
+From 761e7fd09355816d13a99be5d5fedb5d40c91ce9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 3 Dec 2026 01:19:44 +0000
+Subject: v9 co-op (OPTION): partner revive, the tether pull, co-op achievement
+ hooks, guest saves through the schema lift (KI-18)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVHa6o2W5yrN6W8ceBt
+---
+ scripts/Remiris/Coop/CoopSession.cs           |  93 +++++++++++++-
+ scripts/Remiris/Coop/SaveSchema.cs            |  35 +++++-
+ .../Remiris/Player/PlayerControllerCoop.cs    |   7 ++
+ scripts/Remiris/Shared/Constants.cs           |   5 +-
+ scripts/Remiris/Tests/CoreLoopTestCoopAct2.cs |   8 +-
+ .../Remiris/Tests/CoreLoopTestCoopRevive.cs   | 114 ++++++++++++++++++
+ scripts/Remiris/Tests/CoreLoopTestV6.cs       |   2 +-
+ 7 files changed, 255 insertions(+), 9 deletions(-)
+ create mode 100644 scripts/Remiris/Tests/CoreLoopTestCoopRevive.cs
+
+diff --git a/scripts/Remiris/Coop/CoopSession.cs b/scripts/Remiris/Coop/CoopSession.cs
+index 67bb9694..5110e421 100644
+--- a/scripts/Remiris/Coop/CoopSession.cs
++++ b/scripts/Remiris/Coop/CoopSession.cs
+@@ -35,6 +35,18 @@ public partial class CoopSession : Node
+     float _p2Down = -1f;
+     public int Follows { get; private set; }
+     public int P2Downs { get; private set; }
++    // ---- revive and tether (v9 co-op, OPTION)
++    readonly float[] _down = { -1f, -1f }, _hold = new float[2];
++    public bool Downed(int seat) => _down[seat] >= 0f;
++    public float ReviveProgress(int seat) => _hold[seat] / Constants.CoopReviveHold;
++    public int Revives { get; private set; }
++    public int P1Downs { get; private set; }
++    public int TetherPulls { get; private set; }
++    public int TetherWarns { get; private set; }
++    public CoopTether.State Tether { get; private set; }
++    /// <summary>The tether is off in the city (its 48 m cells are not tethered). The world level sets this.</summary>
++    public static System.Func<Vector3, bool> InCity;
++    PlayerController Seat(int s) => s == 0 ? P1 : P2;
+     /// <summary>A spot beside player 1 for player 2 (joining, following a teleport, getting up).</summary>
+     public Vector3 Beside()
+     {
+@@ -114,8 +126,8 @@ public partial class CoopSession : Node
+             // player 1 jumped far (chapter start, retry, fast travel): bring player 2 along
+             if (_p1Was != Vector3.Zero && P1.GlobalPosition.DistanceTo(_p1Was) > Constants.CoopFollowJump && _p2Down < 0f)
+             { P2.TeleportTo(Beside(), P1.Rotation.Y); P2.Velocity = Vector3.Zero; Follows++; }
+-            // a downed player 2 gets up beside player 1 after a few seconds; it never fails the fight (Souls-style helper)
+-            if (_p2Down >= 0f) { _p2Down -= d; if (_p2Down < 0f) { P2.RespawnAt(Beside(), P1.Rotation.Y); P1.Post("Player 2 is back up"); } }
++            ReviveTick(d);
++            TetherTick();
+         }
+         _p1Was = IsInstanceValid(P1) ? P1.GlobalPosition : Vector3.Zero;
+         if (!JoinPending && !LeavePending) return;
+@@ -139,7 +151,14 @@ public partial class CoopSession : Node
+         P1.GetParent().AddChild(p2);
+         p2.GlobalPosition = Beside();
+         P2 = p2;
+-        p2.DeathOverride = () => { _p2Down = Constants.CoopP2Respawn; P2Downs++; P1.Post("Player 2 is down"); return true; };
++        p2.DeathOverride = () => { _down[1] = Constants.CoopP2Respawn; _hold[1] = 0f; _p2Down = 0f; P2Downs++; P1.Post("Player 2 is down. Hold Use beside them to revive"); return true; };
++        P1.DeathOverride = () =>
++        {
++            if (!Joined || Downed(1)) return false;   // both down: the solo game's respawn
++            _down[0] = Constants.CoopP2Respawn; _hold[0] = 0f; P1Downs++; P2.Post("Player 1 is down. Hold Use beside them to revive"); return true;
++        };
++        StoryFlags.FlagSet += OnFlag;
++        Remiris.Systems.Achievements.CoopJoin();
+         Rig = new DynamicSplitCamera { Name = "CoopCamera" };
+         AddChild(Rig);
+         Rig.Bind(P1, P2, P1.Rotation.Y);
+@@ -160,6 +179,10 @@ public partial class CoopSession : Node
+     void Leave()
+     {
+         LeavePending = false;
++        StoryFlags.FlagSet -= OnFlag;
++        P1.DeathOverride = null;
++        if (Downed(0)) { _down[0] = -1f; P1.RespawnAt(P1.GlobalPosition, P1.Rotation.Y); }
++        _down[1] = -1f;
+         if (GuestSaves.Live == this) GuestSaves.Live = null;
+         Guest?.End();
+         Guest?.Profile.Write(GuestSavePath);
+@@ -177,6 +200,8 @@ public partial class CoopSession : Node
+ 
+     public override void _ExitTree()
+     {
++        StoryFlags.FlagSet -= OnFlag;
++        if (IsInstanceValid(P1)) P1.DeathOverride = null;
+         Input.JoyConnectionChanged -= OnJoy;
+         if (GuestSaves.Live == this) GuestSaves.Live = null;
+         if (Joined) { Guest?.End(); Guest?.Profile.Write(GuestSavePath); P2.QueueFree(); P2 = null; }
+@@ -186,6 +211,68 @@ public partial class CoopSession : Node
+         CoopInput.End();
+     }
+ 
++    /// <summary>A downed seat lies there for the bleed-out; the partner standing within reach and holding Use for
++    /// CoopReviveHold gets them up with part of their health (Achievements.CoopRevive). Unrevived, player 2 gets up beside
++    /// player 1 anyway and player 1 respawns as in the solo game.</summary>
++    void ReviveTick(float d)
++    {
++        for (int s = 0; s < 2; s++)
++        {
++            if (!Downed(s)) continue;
++            var me = Seat(s); var mate = Seat(1 - s);
++            bool helping = mate != null && !Downed(1 - s) && !mate.Health.IsDead && mate.GlobalPosition.DistanceTo(me.GlobalPosition) <= Constants.CoopReviveReach && mate.CoopUseHeld;
++            _hold[s] = helping ? _hold[s] + d : 0f;
++            if (_hold[s] >= Constants.CoopReviveHold) { Revive(s); continue; }
++            _down[s] -= d;
++            if (_down[s] >= 0f) continue;
++            _down[s] = -1f; _hold[s] = 0f;
++            if (s == 1) { _p2Down = -1f; P2.RespawnAt(Beside(), P1.Rotation.Y); P1.Post("Player 2 is back up"); }
++            else P1.BeginRespawn();
++        }
++    }
++
++    void Revive(int s)
++    {
++        var me = Seat(s);
++        _down[s] = -1f; _hold[s] = 0f;
++        if (s == 1) _p2Down = -1f;
++        me.RespawnAt(me.GlobalPosition, me.Rotation.Y);
++        me.Health.SetCurrent(me.Health.MaxHealth * Constants.CoopReviveHealth);
++        Revives++;
++        Remiris.Systems.Achievements.CoopRevive();
++        Seat(1 - s).Post($"You got player {s + 1} back up");
++        me.Post($"Player {2 - s} got you back up");
++    }
++
++    /// <summary>The soft tether on the open map (CoopTether): a warning past 400 m, a pull beside player 1 past 600 m.
++    /// Off in the city and while either player is down.</summary>
++    void TetherTick()
++    {
++        if (Downed(0) || Downed(1)) return;
++        var was = Tether;
++        Tether = CoopTether.At(P1.GlobalPosition, P2.GlobalPosition, InCity?.Invoke(P1.GlobalPosition) ?? false);
++        if (Tether == CoopTether.State.Warn && was == CoopTether.State.Free) { TetherWarns++; P2.Post(CoopTether.WarnLine); }
++        if (Tether == CoopTether.State.Pull)
++        {
++            P2.TeleportTo(CoopTether.PullTo(P2.GlobalPosition, P1.GlobalPosition), P1.Rotation.Y);
++            P2.Velocity = Vector3.Zero;
++            TetherPulls++;
++            Tether = CoopTether.State.Free;
++            Remiris.Systems.Achievements.CoopTether();
++            P2.Post("Pulled back to your partner");
++        }
++    }
++
++    /// <summary>A Keeper beaten or a labyrinth cleared while both seats are in counts for the co-op achievements.</summary>
++    void OnFlag(string f)
++    {
++        var parts = f.Split('.');
++        if (parts.Length != 3 || parts[0] != "labyrinth") return;
++        int seats = Joined ? 2 : 1;
++        if (parts[2] == "keeper") Remiris.Systems.Achievements.Cleared("keeper", parts[1], seats);
++        else if (parts[2] == "cleared") Remiris.Systems.Achievements.Cleared("labyrinth", parts[1], seats);
++    }
++
+     /// <summary>Turn tick from each seat's look input to its view.</summary>
+     public override void _Process(double delta)
+     {
+diff --git a/scripts/Remiris/Coop/SaveSchema.cs b/scripts/Remiris/Coop/SaveSchema.cs
+index 2dafa070..fedd516a 100644
+--- a/scripts/Remiris/Coop/SaveSchema.cs
++++ b/scripts/Remiris/Coop/SaveSchema.cs
+@@ -186,7 +186,38 @@ public sealed class GuestProfile
+         if (!FileAccess.FileExists(path)) return null;
+         using var file = FileAccess.Open(path, FileAccess.ModeFlags.Read);
+         if (file == null) return null;
+-        var parsed = Json.ParseString(file.GetAsText());
+-        return parsed.VariantType == Variant.Type.Dictionary ? FromCharacter(CharacterSave.FromDict(parsed.AsGodotDictionary())) : null;
++        return Parse(file.GetAsText(), out _);
++    }
++
++    /// <summary>KI-18: a guest save goes through the same lift as the world save. Old files (no schema) come up to
++    /// <see cref="SaveSchema.Current"/>; a newer schema than this build knows, a broken or truncated file, or wrong value
++    /// types give null (the guest starts fresh and the file is left alone) with the reason; out-of-range values are
++    /// clamped (XP never below 0, the XP rate 0..1, no empty or duplicate entries, no deeds without the guest prefix).</summary>
++    public static GuestProfile Parse(string text, out string why)
++    {
++        why = "";
++        if (string.IsNullOrWhiteSpace(text)) { why = "empty"; return null; }
++        var json = new Json();
++        if (json.Parse(text) != Error.Ok || json.Data.VariantType != Variant.Type.Dictionary) { why = "not a guest save (broken or truncated)"; return null; }
++        var d = json.Data.AsGodotDictionary();
++        CharacterSave c;
++        try
++        {
++            foreach (var key in new[] { "skills", "loot", "traveller_record" })
++                if (d.ContainsKey(key) && d[key].VariantType != Variant.Type.Array) { why = key + " is not a list"; return null; }
++            foreach (var key in new[] { "schema", "xp", "xp_multiplier" })
++                if (d.ContainsKey(key) && d[key].VariantType is not (Variant.Type.Int or Variant.Type.Float)) { why = key + " is not a number"; return null; }
++            c = CharacterSave.FromDict(d);
++        }
++        catch (System.Exception e) { why = "unreadable: " + e.Message; return null; }
++        if (c.Schema > SaveSchema.Current) { why = $"made by a newer build (schema {c.Schema})"; return null; }
++        c.Schema = SaveSchema.Current;
++        c.Xp = System.Math.Max(0, c.Xp);
++        c.XpMultiplier = Mathf.Clamp(float.IsFinite(c.XpRate) ? c.XpRate : 1f, 0f, 1f);
++        c.Skills = c.Skills.Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().ToList();
++        c.Loot = c.Loot.Where(x => !string.IsNullOrWhiteSpace(x)).ToList();
++        c.TravellerRecord = c.TravellerRecord.Where(SaveSchema.IsGuestFlag).Distinct().ToList();
++        if (string.IsNullOrWhiteSpace(c.ProfileId)) c.ProfileId = "local-guest";
++        return FromCharacter(c);
+     }
+ }
+diff --git a/scripts/Remiris/Player/PlayerControllerCoop.cs b/scripts/Remiris/Player/PlayerControllerCoop.cs
+index 789e9367..50bf1b54 100644
+--- a/scripts/Remiris/Player/PlayerControllerCoop.cs
++++ b/scripts/Remiris/Player/PlayerControllerCoop.cs
+@@ -31,6 +31,13 @@ public partial class PlayerController
+         GetParent().AddChild(CoopSession.Make(this));
+     }
+ 
++    /// <summary>Co-op revive: this seat's Use is held (or a test holds it).</summary>
++    public bool CoopUseHeld => ScriptedUse || (InputMap.HasAction(A(Remiris.Core.InputActions.Use)) && Input.IsActionPressed(A(Remiris.Core.InputActions.Use)));
++    public bool ScriptedUse;
++
++    /// <summary>Co-op: a downed player 1 nobody revived goes through the solo game's respawn.</summary>
++    public void BeginRespawn() { Post("You went down - respawning"); _respawnTimer = 2f; }
++
+     /// <summary>The InputMap action this seat reads.</summary>
+     string A(string action) => CoopInput.Act(Seat, action);
+ 
+diff --git a/scripts/Remiris/Shared/Constants.cs b/scripts/Remiris/Shared/Constants.cs
+index b58ba3a9..0dc9a369 100644
+--- a/scripts/Remiris/Shared/Constants.cs
++++ b/scripts/Remiris/Shared/Constants.cs
+@@ -1049,7 +1049,10 @@ public static class Constants
+     public const float CoopBoostVelocity = 9.5f;      // PROTOTYPE [GUESS]. Upward speed of a boost (about a 2.4 m ledge).
+     public const float CoopLeaveHold = 1.0f;          // PROTOTYPE [GUESS]. Hold Start this long on pad 2 to leave.
+     public const float CoopFollowJump = 20f;          // PROTOTYPE [GUESS]. Player 1 moving this far in one frame (a chapter teleport, a retry) brings player 2 along.
+-    public const float CoopP2Respawn = 3f;            // PROTOTYPE [GUESS]. Seconds before a downed player 2 gets up again beside player 1. The fight goes on.
++    public const float CoopP2Respawn = 12f;           // PROTOTYPE [GUESS]. Bleed-out: seconds a downed player lies there for their partner to revive. Player 2 then gets up beside player 1 anyway (the fight goes on); player 1 respawns as in the solo game.
++    public const float CoopReviveHold = 2f;           // PROTOTYPE [GUESS]. Hold Use this long beside a downed partner to revive them.
++    public const float CoopReviveReach = 2.5f;        // PROTOTYPE [GUESS]. How close the reviver must stand.
++    public const float CoopReviveHealth = 0.4f;       // PROTOTYPE [GUESS]. A revived player gets up with this share of their health.
+     public const float CoopRetargetEvery = 1.5f;      // PROTOTYPE [GUESS]. With two players in, a chasing foe re-checks who is nearest this often.
+     public const float CoopRetargetMargin = 4f;       // PROTOTYPE [GUESS]. ...and switches only when the other player is this much closer.
+ }
+diff --git a/scripts/Remiris/Tests/CoreLoopTestCoopAct2.cs b/scripts/Remiris/Tests/CoreLoopTestCoopAct2.cs
+index 6e075b94..57c26b96 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestCoopAct2.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestCoopAct2.cs
+@@ -27,7 +27,8 @@ public partial class CoreLoopTest
+         var p2 = session.P2;
+         var c = Campaign.Begin(GetTree().CurrentScene, P, "2.1");
+         // skip the talk, the labyrinth and the cards until the yard fight starts
+-        for (int i = 0; i < 1500 && IsInstanceValid(c) && !c.Fighting; i++)
++        // (the game line now runs the Hoarfrost labyrinth first: its fights are skipped too)
++        for (int i = 0; i < 3000 && IsInstanceValid(c) && !(c.Fighting && c.Objective.StartsWith("Pens on the Crane Line")); i++)
+         {
+             if (c.Ui != null && c.Ui.CardOpen) c.Ui.Choice = 0; else c.DebugComplete();
+             await Frames(2);
+@@ -48,7 +49,10 @@ public partial class CoreLoopTest
+         p2.Health.Damage(1e6f, null);
+         await Frames(5);
+         bool down = p2.Health.IsDead && session.P2Downs == 1 && c.Fighting;
+-        await Frames((int)(Constants.CoopP2Respawn * 60f) + 20);
++        // player 1 goes over and revives them (the bleed-out fallback has its own check under coop revive)
++        P.TeleportTo(p2.GlobalPosition + Vector3.Right * 1.5f, 0f); P.ScriptedUse = true;
++        await Frames((int)(Constants.CoopReviveHold * 60f) + 20);
++        P.ScriptedUse = false;
+         bool up = !p2.Health.IsDead && p2.GlobalPosition.DistanceTo(P.GlobalPosition) < 4f && c.Fighting;
+ 
+         // both land the blows: player 2 finishes two foes, player 1 the third
+diff --git a/scripts/Remiris/Tests/CoreLoopTestCoopRevive.cs b/scripts/Remiris/Tests/CoreLoopTestCoopRevive.cs
+new file mode 100644
+index 00000000..30314ad5
+--- /dev/null
++++ b/scripts/Remiris/Tests/CoreLoopTestCoopRevive.cs
+@@ -0,0 +1,114 @@
++using System.Threading.Tasks;
++using Godot;
++using Remiris.Coop;
++using Remiris.Core;
++using Remiris.Shared;
++using Remiris.Systems;
++
++namespace Remiris.Tests;
++
++/// <summary>v9 co-op (OPTION): partner revive, the soft tether and the co-op achievements. Tag: coop.</summary>
++public partial class CoreLoopTest
++{
++    async Task CoopReviveTests()
++    {
++        if (P == null) return;
++        ReleaseAll();
++        StoryFlags.ClearPrefix(Achievements.Prefix); StoryFlags.ClearPrefix("labyrinth.");
++        var home = P.GlobalPosition;
++        var session = CoopSession.Make(P);
++        session.GuestSavePath = "user://test_coop/guest_revive.json";
++        AddChild(session);
++        session.JoinNow();
++        GuestSaveFuzz();
++        await Frames(5);
++        var p2 = session.P2;
++        bool joined = StoryFlags.Has(Achievements.Prefix + "coop_join");
++
++        // player 2 goes down; player 1 walks over and holds Use: back up with part of their health
++        p2.TeleportTo(P.GlobalPosition + P.GlobalBasis.X * 2f, 0f); await Frames(3);
++        p2.Health.Damage(1e6f, null);
++        await Frames(3);
++        bool down = session.Downed(1) && p2.Health.IsDead && session.P2Downs == 1;
++        P.ScriptedUse = true;
++        await Frames((int)(Constants.CoopReviveHold * 60f) + 10);
++        P.ScriptedUse = false;
++        bool revived = !session.Downed(1) && !p2.Health.IsDead && session.Revives == 1 && p2.Health.Current < p2.Health.MaxHealth * 0.5f
++                       && StoryFlags.Has(Achievements.Prefix + "coop_revive");
++        // too far away to help: the hold does nothing
++        p2.Health.Damage(1e6f, null); await Frames(3);
++        P.TeleportTo(P.GlobalPosition + Vector3.Forward * 6f, 0f); await Frames(3);
++        P.ScriptedUse = true; await Frames((int)(Constants.CoopReviveHold * 60f) + 10); P.ScriptedUse = false;
++        bool farNo = session.Downed(1) && session.Revives == 1;
++        // player 1 goes down while player 2 is down too: the solo respawn, not a downed state
++        bool both = false;
++        P.Health.Damage(1e6f, null); await Frames(3);
++        both = !session.Downed(0) && session.P1Downs == 0;
++        await Frames(150);
++        P.RespawnAt(home, 0f);
++        // player 2 unrevived gets up beside player 1 after the bleed-out
++        for (int i = 0; i < (int)(Constants.CoopP2Respawn * 60f) + 30 && session.Downed(1); i++) await Frames(1);
++        bool bleed = !session.Downed(1) && !p2.Health.IsDead && p2.GlobalPosition.DistanceTo(P.GlobalPosition) < 4f;
++        // player 1 down alone: player 2 revives them
++        P.Health.Damage(1e6f, null); await Frames(3);
++        bool p1Down = session.Downed(0) && session.P1Downs == 1;
++        p2.TeleportTo(P.GlobalPosition + Vector3.Right * 1.5f, 0f); await Frames(2);
++        p2.ScriptedUse = true; await Frames((int)(Constants.CoopReviveHold * 60f) + 10); p2.ScriptedUse = false;
++        bool p1Up = !session.Downed(0) && !P.Health.IsDead && session.Revives == 2;
++
++        // the tether: 450 m apart warns, 650 m pulls player 2 beside player 1; never in the city
++        CoopSession.InCity = at => false;
++        p2.TeleportTo(P.GlobalPosition + Vector3.Back * 450f, 0f); await Frames(3);
++        bool warn = session.Tether == CoopTether.State.Warn && session.TetherWarns == 1;
++        p2.TeleportTo(P.GlobalPosition + Vector3.Back * 650f, 0f); await Frames(3);
++        bool pulled = session.TetherPulls == 1 && p2.GlobalPosition.DistanceTo(P.GlobalPosition) < 6f && StoryFlags.Has(Achievements.Prefix + "coop_tether");
++        CoopSession.InCity = at => true;
++        p2.TeleportTo(P.GlobalPosition + Vector3.Back * 650f, 0f); await Frames(3);
++        bool city = session.TetherPulls == 1;
++        CoopSession.InCity = null;
++        p2.TeleportTo(P.GlobalPosition + Vector3.Right * 2f, 0f); await Frames(2);
++
++        // a Keeper beaten and a labyrinth cleared with both seats in
++        StoryFlags.Set("labyrinth.volt.keeper"); StoryFlags.Set("labyrinth.volt.cleared");
++        bool cleared = StoryFlags.Has(Achievements.Prefix + "coop_keeper") && StoryFlags.Has(Achievements.Prefix + "coop_labyrinth");
++
++        session.RequestLeave();
++        await Frames(6);
++        session.QueueFree();
++        await Frames(3);
++        P.RespawnAt(home, 0f);
++        P.Cam?.Camera?.MakeCurrent();
++        ReleaseAll();
++        StoryFlags.ClearPrefix(Achievements.Prefix); StoryFlags.ClearPrefix("labyrinth.");
++        Check(joined && down && revived && farNo && both && bleed && p1Down && p1Up && warn && pulled && city && cleared,
++            "coop revive and tether: a downed player lies there for the bleed-out and their partner holding Use beside them for 2 s gets them up at 40% health (not from 6 m away); player 2 unrevived gets up beside player 1; both down is the solo respawn; the tether warns past 400 m and pulls player 2 back past 600 m, never in the city; joining, reviving, the pull and a Keeper or labyrinth with both seats in note their co-op achievements",
++            $"joined={joined} down={down} revived={revived} far={farNo} both={both} bleed={bleed} p1={p1Down}/{p1Up} warn={warn} pulled={pulled} city={city} cleared={cleared}", "coop");
++    }
++
++    /// <summary>KI-18: guest saves through the schema lift, fuzzed (old, newer, broken, truncated, wrong types, bad values).</summary>
++    void GuestSaveFuzz()
++    {
++        string good = "{\"schema\": 1, \"profile_id\": \"g1\", \"xp\": 120, \"xp_multiplier\": 0.5, \"skills\": [\"a\"], \"loot\": [\"ore_iron\"], \"traveller_record\": [\"guest.witnessed.x\"]}";
++        var ok = GuestProfile.Parse(good, out _);
++        var old = GuestProfile.Parse("{\"profile_id\": \"g0\", \"xp\": 5}", out _);
++        var newer = GuestProfile.Parse("{\"schema\": 99}", out var whyNew);
++        var broken = GuestProfile.Parse(good[..(good.Length / 2)], out var whyBroken);
++        var empty = GuestProfile.Parse("", out _);
++        var list = GuestProfile.Parse("[1,2]", out _);
++        var types = GuestProfile.Parse("{\"skills\": \"a\"}", out var whyTypes);
++        var xpType = GuestProfile.Parse("{\"xp\": \"lots\"}", out _);
++        var bad = GuestProfile.Parse("{\"schema\": 1, \"xp\": -50, \"xp_multiplier\": 7, \"skills\": [\"\", \"a\", \"a\"], \"traveller_record\": [\"story.flag\", \"guest.ok\"]}", out _);
++        var rng = new System.Random(7); int crashes = 0;
++        for (int i = 0; i < 200; i++)
++        {
++            var chars = good.ToCharArray();
++            for (int k = 0; k < 3; k++) chars[rng.Next(chars.Length)] = (char)rng.Next(32, 127);
++            try { GuestProfile.Parse(new string(chars), out _); } catch { crashes++; }
++        }
++        bool pass = ok != null && ok.Xp == 120 && ok.XpRate == 0.5f && ok.Deeds.Deeds.Count == 1 && old != null && old.Schema == SaveSchema.Current && old.Xp == 5
++            && newer == null && whyNew.Contains("newer") && broken == null && whyBroken.Length > 0 && empty == null && list == null && types == null && xpType == null
++            && bad != null && bad.Xp == 0 && bad.XpRate == 1f && bad.Skills.Count == 1 && bad.Deeds.Deeds.Count == 1 && bad.ProfileId == "local-guest" && crashes == 0;
++        Check(pass, "coop guest saves (KI-18): guest saves go through the schema lift: old files come up to the current schema, a newer schema, a broken or truncated file or wrong value types start the guest fresh, bad values are clamped, and 200 mangled files never crash the read",
++            $"ok={ok != null} old={old?.Schema} newer={newer == null} ({whyNew}) broken={broken == null} ({whyBroken}) types={types == null} ({whyTypes}) bad={bad?.Xp}/{bad?.XpRate}/{bad?.Skills.Count}/{bad?.Deeds.Deeds.Count} crashes={crashes}", "coop");
++    }
++}
+diff --git a/scripts/Remiris/Tests/CoreLoopTestV6.cs b/scripts/Remiris/Tests/CoreLoopTestV6.cs
+index dd160095..e2f8b6a7 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestV6.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestV6.cs
+@@ -41,7 +41,7 @@ public partial class CoreLoopTest
+         if (TagOn("powersync")) await PowerSyncTests();
+         if (TagOn("foecast")) await FoeCastTests();
+         if (TagOn("m1")) await M1Tests();
+-        if (TagOn("coop")) { await CoopSplitTests(); await CoopSeatTests(); await CoopGuestTests(); await CoopCompanionTests(); await CoopAct2Tests(); await CoopRemotePlayTests(); await BatchBenchTests(); }
++        if (TagOn("coop")) { await CoopSplitTests(); await CoopSeatTests(); await CoopGuestTests(); await CoopCompanionTests(); await CoopAct2Tests(); await CoopRemotePlayTests(); await CoopReviveTests(); await BatchBenchTests(); }
+         if (TagOn("stamp")) await StampTests();
+         await ActorContractTests();
+         await Tier1Tests();
+-- 
+2.43.0
+

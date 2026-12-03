@@ -1,0 +1,2383 @@
+From c532f8b00871b8f256f66f6688a037f5d78683aa Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 3 Dec 2026 01:13:18 +0000
+Subject: [PATCH] Platform layer for Steam: store achievements (the story's 67
+ with rules), local and GodotSteam backends, rich presence, cloud save rules,
+ demo build flag, input glyphs; app ids are placeholders, self-tests in
+ --validate-data (DRAFT)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVEtVFWrKwtzGnUi6Mm
+---
+ data/platform/achievements.json               | 1198 +++++++++++++++++
+ data/platform/steam.json                      |  100 ++
+ data/story/flags.json                         |    6 +
+ scripts/Remiris/Platform/CloudSaves.cs        |   91 ++
+ scripts/Remiris/Platform/DemoBuild.cs         |   80 ++
+ scripts/Remiris/Platform/InputGlyphs.cs       |  126 ++
+ scripts/Remiris/Platform/PlatformBackend.cs   |  163 +++
+ scripts/Remiris/Platform/PlatformHub.cs       |  242 ++++
+ scripts/Remiris/Platform/RichPresence.cs      |   89 ++
+ scripts/Remiris/Platform/StoreAchievements.cs |  175 +++
+ scripts/Remiris/Systems/SystemsData.cs        |    1 +
+ 11 files changed, 2271 insertions(+)
+ create mode 100644 data/platform/achievements.json
+ create mode 100644 data/platform/steam.json
+ create mode 100644 scripts/Remiris/Platform/CloudSaves.cs
+ create mode 100644 scripts/Remiris/Platform/DemoBuild.cs
+ create mode 100644 scripts/Remiris/Platform/InputGlyphs.cs
+ create mode 100644 scripts/Remiris/Platform/PlatformBackend.cs
+ create mode 100644 scripts/Remiris/Platform/PlatformHub.cs
+ create mode 100644 scripts/Remiris/Platform/RichPresence.cs
+ create mode 100644 scripts/Remiris/Platform/StoreAchievements.cs
+
+diff --git a/data/platform/achievements.json b/data/platform/achievements.json
+new file mode 100644
+index 00000000..cf4540f8
+--- /dev/null
++++ b/data/platform/achievements.json
+@@ -0,0 +1,1198 @@
++{
++ "schemaVersion": 1,
++ "status": "DRAFT",
++ "source": "systems thread gen_steam.py from story Claude/scripts/text/achievements.json",
++ "note": "Steam API names ACH_<ID>; icons are placeholders (256x256 jpg, locked = grey), uploaded in Steamworks, never committed",
++ "count": 67,
++ "achievements": [
++  {
++   "id": "st_equinox",
++   "api": "ACH_ST_EQUINOX",
++   "group": "Story",
++   "name": "Equinox",
++   "desc": "Survive the night of the Festival.",
++   "hidden": false,
++   "when": "quest.main_sc_p_07.done",
++   "rule": {
++    "any": [
++     "quest.main_sc_p_07.done"
++    ]
++   },
++   "icon": "achievements/st_equinox.jpg",
++   "iconLocked": "achievements/st_equinox_locked.jpg"
++  },
++  {
++   "id": "st_household",
++   "api": "ACH_ST_HOUSEHOLD",
++   "group": "Story",
++   "name": "Somebody's Child",
++   "desc": "Find a home after the lockdown, or choose to go without one.",
++   "hidden": false,
++   "when": "quest.main_sc_1_03.done",
++   "rule": {
++    "any": [
++     "quest.main_sc_1_03.done"
++    ]
++   },
++   "icon": "achievements/st_household.jpg",
++   "iconLocked": "achievements/st_household_locked.jpg"
++  },
++  {
++   "id": "st_awaken",
++   "api": "ACH_ST_AWAKEN",
++   "group": "Story",
++   "name": "The Hand on the Stone",
++   "desc": "Wake to the First King's gift.",
++   "hidden": false,
++   "when": "quest.main_sc_1_06.done",
++   "rule": {
++    "any": [
++     "quest.main_sc_1_06.done"
++    ]
++   },
++   "icon": "achievements/st_awaken.jpg",
++   "iconLocked": "achievements/st_awaken_locked.jpg"
++  },
++  {
++   "id": "st_pyre",
++   "api": "ACH_ST_PYRE",
++   "group": "Story",
++   "name": "First Fire",
++   "desc": "Clear the first labyrinth.",
++   "hidden": false,
++   "when": "labyrinth.pyre.cleared",
++   "rule": {
++    "any": [
++     "labyrinth.pyre.cleared"
++    ]
++   },
++   "icon": "achievements/st_pyre.jpg",
++   "iconLocked": "achievements/st_pyre_locked.jpg"
++  },
++  {
++   "id": "st_open_road",
++   "api": "ACH_ST_OPEN_ROAD",
++   "group": "Story",
++   "name": "Past the Walls",
++   "desc": "Leave the city with the whole world open.",
++   "hidden": false,
++   "when": "cs_2_open_map played",
++   "rule": {
++    "any": [
++     "cutscene.cs_2_open_map.seen"
++    ]
++   },
++   "icon": "achievements/st_open_road.jpg",
++   "iconLocked": "achievements/st_open_road_locked.jpg"
++  },
++  {
++   "id": "st_spine",
++   "api": "ACH_ST_SPINE",
++   "group": "Story",
++   "name": "Hold the Gate",
++   "desc": "Stand at the Spine gate when the Beasts come.",
++   "hidden": false,
++   "when": "quest.main_sc_2_14.done",
++   "rule": {
++    "any": [
++     "quest.main_sc_2_14.done"
++    ]
++   },
++   "icon": "achievements/st_spine.jpg",
++   "iconLocked": "achievements/st_spine_locked.jpg"
++  },
++  {
++   "id": "st_bell",
++   "api": "ACH_ST_BELL",
++   "group": "Story",
++   "name": "Pull the Lever",
++   "desc": "Ring the bell.",
++   "hidden": true,
++   "when": "quest.main_sc_3_13.done",
++   "rule": {
++    "any": [
++     "quest.main_sc_3_13.done"
++    ]
++   },
++   "icon": "achievements/st_bell.jpg",
++   "iconLocked": "achievements/st_bell_locked.jpg"
++  },
++  {
++   "id": "st_seal",
++   "api": "ACH_ST_SEAL",
++   "group": "Story",
++   "name": "The Seal Breaks",
++   "desc": "Live through the night the seal breaks.",
++   "hidden": true,
++   "when": "cs_4_seal_break played",
++   "rule": {
++    "any": [
++     "cutscene.cs_4_seal_break.seen"
++    ]
++   },
++   "icon": "achievements/st_seal.jpg",
++   "iconLocked": "achievements/st_seal_locked.jpg"
++  },
++  {
++   "id": "st_door",
++   "api": "ACH_ST_DOOR",
++   "group": "Story",
++   "name": "The Last Door",
++   "desc": "Reach the door at the end of the King's road.",
++   "hidden": true,
++   "when": "cs_5_door played",
++   "rule": {
++    "any": [
++     "cutscene.cs_5_door.seen"
++    ]
++   },
++   "icon": "achievements/st_door.jpg",
++   "iconLocked": "achievements/st_door_locked.jpg"
++  },
++  {
++   "id": "st_cassius",
++   "api": "ACH_ST_CASSIUS",
++   "group": "Story",
++   "name": "Nine Hundred Years Is Enough",
++   "desc": "End the man who couldn't die.",
++   "hidden": true,
++   "when": "campaign.cassius.dead",
++   "rule": {
++    "any": [
++     "campaign.cassius.dead"
++    ]
++   },
++   "icon": "achievements/st_cassius.jpg",
++   "iconLocked": "achievements/st_cassius_locked.jpg"
++  },
++  {
++   "id": "st_gate",
++   "api": "ACH_ST_GATE",
++   "group": "Story",
++   "name": "The Final Gate",
++   "desc": "Step through the final gate.",
++   "hidden": true,
++   "when": "cs_5_moon_gate played",
++   "rule": {
++    "any": [
++     "cutscene.cs_5_moon_gate.seen"
++    ]
++   },
++   "icon": "achievements/st_gate.jpg",
++   "iconLocked": "achievements/st_gate_locked.jpg"
++  },
++  {
++   "id": "st_last_word",
++   "api": "ACH_ST_LAST_WORD",
++   "group": "Story",
++   "name": "A Very Small Word",
++   "desc": "Finish the First King's sentence.",
++   "hidden": true,
++   "when": "celestial.last_word",
++   "rule": {
++    "any": [
++     "celestial.last_word"
++    ]
++   },
++   "icon": "achievements/st_last_word.jpg",
++   "iconLocked": "achievements/st_last_word_locked.jpg"
++  },
++  {
++   "id": "en_ascension",
++   "api": "ACH_EN_ASCENSION",
++   "group": "Endings",
++   "name": "Ascension",
++   "desc": "See the Ascension ending.",
++   "hidden": true,
++   "when": "cs_end_ascension played",
++   "rule": {
++    "any": [
++     "cutscene.cs_end_ascension.seen",
++     "campaign.ending.ascension",
++     "ngplus.seen.ascension"
++    ]
++   },
++   "icon": "achievements/en_ascension.jpg",
++   "iconLocked": "achievements/en_ascension_locked.jpg"
++  },
++  {
++   "id": "en_final_king",
++   "api": "ACH_EN_FINAL_KING",
++   "group": "Endings",
++   "name": "The Final King",
++   "desc": "See the Final King ending.",
++   "hidden": true,
++   "when": "cs_end_final_king played",
++   "rule": {
++    "any": [
++     "cutscene.cs_end_final_king.seen",
++     "campaign.ending.the_final_king",
++     "ngplus.seen.the_final_king"
++    ]
++   },
++   "icon": "achievements/en_final_king.jpg",
++   "iconLocked": "achievements/en_final_king_locked.jpg"
++  },
++  {
++   "id": "en_redemption",
++   "api": "ACH_EN_REDEMPTION",
++   "group": "Endings",
++   "name": "Redemption",
++   "desc": "See the Redemption ending.",
++   "hidden": true,
++   "when": "cs_end_redemption played",
++   "rule": {
++    "any": [
++     "cutscene.cs_end_redemption.seen",
++     "campaign.ending.redemption",
++     "ngplus.seen.redemption"
++    ]
++   },
++   "icon": "achievements/en_redemption.jpg",
++   "iconLocked": "achievements/en_redemption_locked.jpg"
++  },
++  {
++   "id": "en_parting",
++   "api": "ACH_EN_PARTING",
++   "group": "Endings",
++   "name": "The Parting",
++   "desc": "See the Parting ending.",
++   "hidden": true,
++   "when": "cs_end_parting played",
++   "rule": {
++    "any": [
++     "cutscene.cs_end_parting.seen",
++     "campaign.ending.the_parting",
++     "ngplus.seen.the_parting"
++    ]
++   },
++   "icon": "achievements/en_parting.jpg",
++   "iconLocked": "achievements/en_parting_locked.jpg"
++  },
++  {
++   "id": "en_watch",
++   "api": "ACH_EN_WATCH",
++   "group": "Endings",
++   "name": "The Watch",
++   "desc": "See the Watch ending.",
++   "hidden": true,
++   "when": "cs_end_watch played",
++   "rule": {
++    "any": [
++     "cutscene.cs_end_watch.seen",
++     "campaign.ending.the_watch",
++     "ngplus.seen.the_watch"
++    ]
++   },
++   "icon": "achievements/en_watch.jpg",
++   "iconLocked": "achievements/en_watch_locked.jpg"
++  },
++  {
++   "id": "en_iron",
++   "api": "ACH_EN_IRON",
++   "group": "Endings",
++   "name": "The Iron Seal",
++   "desc": "See the Iron Seal ending.",
++   "hidden": true,
++   "when": "cs_end_iron played",
++   "rule": {
++    "any": [
++     "cutscene.cs_end_iron.seen",
++     "campaign.ending.iron_seal",
++     "ngplus.seen.iron_seal"
++    ]
++   },
++   "icon": "achievements/en_iron.jpg",
++   "iconLocked": "achievements/en_iron_locked.jpg"
++  },
++  {
++   "id": "en_unmaking",
++   "api": "ACH_EN_UNMAKING",
++   "group": "Endings",
++   "name": "The Unmaking",
++   "desc": "See the Unmaking ending.",
++   "hidden": true,
++   "when": "cs_end_unmaking played",
++   "rule": {
++    "any": [
++     "cutscene.cs_end_unmaking.seen",
++     "campaign.ending.the_unmaking",
++     "ngplus.seen.the_unmaking"
++    ]
++   },
++   "icon": "achievements/en_unmaking.jpg",
++   "iconLocked": "achievements/en_unmaking_locked.jpg"
++  },
++  {
++   "id": "en_damnation",
++   "api": "ACH_EN_DAMNATION",
++   "group": "Endings",
++   "name": "Damnation",
++   "desc": "See the Damnation ending.",
++   "hidden": true,
++   "when": "cs_end_damnation played",
++   "rule": {
++    "any": [
++     "cutscene.cs_end_damnation.seen",
++     "campaign.ending.damnation",
++     "ngplus.seen.damnation"
++    ]
++   },
++   "icon": "achievements/en_damnation.jpg",
++   "iconLocked": "achievements/en_damnation_locked.jpg"
++  },
++  {
++   "id": "en_saiya",
++   "api": "ACH_EN_SAIYA",
++   "group": "Endings",
++   "name": "Her Own Road",
++   "desc": "See Saiya's ending.",
++   "hidden": true,
++   "when": "cs_end_saiya played",
++   "rule": {
++    "any": [
++     "cutscene.cs_end_saiya.seen",
++     "campaign.ending.saiyas_ascension",
++     "ngplus.seen.saiyas_ascension"
++    ]
++   },
++   "icon": "achievements/en_saiya.jpg",
++   "iconLocked": "achievements/en_saiya_locked.jpg"
++  },
++  {
++   "id": "en_all",
++   "api": "ACH_EN_ALL",
++   "group": "Endings",
++   "name": "Every Way It Ends",
++   "desc": "See every ending.",
++   "hidden": true,
++   "when": "all en_* earned",
++   "rule": {
++    "achievements": [
++     "en_ascension",
++     "en_final_king",
++     "en_redemption",
++     "en_parting",
++     "en_watch",
++     "en_iron",
++     "en_unmaking",
++     "en_damnation",
++     "en_saiya"
++    ]
++   },
++   "icon": "achievements/en_all.jpg",
++   "iconLocked": "achievements/en_all_locked.jpg",
++   "progress": [
++    "en_ascension",
++    "en_final_king",
++    "en_redemption",
++    "en_parting",
++    "en_watch",
++    "en_iron",
++    "en_unmaking",
++    "en_damnation",
++    "en_saiya"
++   ]
++  },
++  {
++   "id": "en_reborn",
++   "api": "ACH_EN_REBORN",
++   "group": "Endings",
++   "name": "Again, from the Ring",
++   "desc": "Begin a new life after an ending (New Game+).",
++   "hidden": true,
++   "when": "NG+ started (ng_wake played)",
++   "rule": {
++    "any": [
++     "cutscene.ng_wake.seen",
++     "talk:ng_wake"
++    ]
++   },
++   "icon": "achievements/en_reborn.jpg",
++   "iconLocked": "achievements/en_reborn_locked.jpg"
++  },
++  {
++   "id": "lb_hoarfrost",
++   "api": "ACH_LB_HOARFROST",
++   "group": "Labyrinths",
++   "name": "Hoarfrost Won",
++   "desc": "Clear the Hoarfrost labyrinth.",
++   "hidden": false,
++   "when": "labyrinth.hoarfrost.cleared",
++   "rule": {
++    "any": [
++     "labyrinth.hoarfrost.cleared"
++    ]
++   },
++   "icon": "achievements/lb_hoarfrost.jpg",
++   "iconLocked": "achievements/lb_hoarfrost_locked.jpg"
++  },
++  {
++   "id": "lb_volt",
++   "api": "ACH_LB_VOLT",
++   "group": "Labyrinths",
++   "name": "Volt Won",
++   "desc": "Clear the Volt labyrinth.",
++   "hidden": false,
++   "when": "labyrinth.volt.cleared",
++   "rule": {
++    "any": [
++     "labyrinth.volt.cleared"
++    ]
++   },
++   "icon": "achievements/lb_volt.jpg",
++   "iconLocked": "achievements/lb_volt_locked.jpg"
++  },
++  {
++   "id": "lb_aqua",
++   "api": "ACH_LB_AQUA",
++   "group": "Labyrinths",
++   "name": "Aqua Won",
++   "desc": "Clear the Aqua labyrinth.",
++   "hidden": false,
++   "when": "labyrinth.aqua.cleared",
++   "rule": {
++    "any": [
++     "labyrinth.aqua.cleared"
++    ]
++   },
++   "icon": "achievements/lb_aqua.jpg",
++   "iconLocked": "achievements/lb_aqua_locked.jpg"
++  },
++  {
++   "id": "lb_thrum",
++   "api": "ACH_LB_THRUM",
++   "group": "Labyrinths",
++   "name": "Thrum Won",
++   "desc": "Clear the Thrum labyrinth.",
++   "hidden": false,
++   "when": "labyrinth.thrum.cleared",
++   "rule": {
++    "any": [
++     "labyrinth.thrum.cleared"
++    ]
++   },
++   "icon": "achievements/lb_thrum.jpg",
++   "iconLocked": "achievements/lb_thrum_locked.jpg"
++  },
++  {
++   "id": "lb_dawnlight",
++   "api": "ACH_LB_DAWNLIGHT",
++   "group": "Labyrinths",
++   "name": "Dawnlight Won",
++   "desc": "Clear the Dawnlight labyrinth.",
++   "hidden": true,
++   "when": "labyrinth.dawnlight.cleared",
++   "rule": {
++    "any": [
++     "labyrinth.dawnlight.cleared"
++    ]
++   },
++   "icon": "achievements/lb_dawnlight.jpg",
++   "iconLocked": "achievements/lb_dawnlight_locked.jpg"
++  },
++  {
++   "id": "lb_draw",
++   "api": "ACH_LB_DRAW",
++   "group": "Labyrinths",
++   "name": "Draw Won",
++   "desc": "Clear the Draw labyrinth.",
++   "hidden": true,
++   "when": "labyrinth.draw.cleared",
++   "rule": {
++    "any": [
++     "labyrinth.draw.cleared"
++    ]
++   },
++   "icon": "achievements/lb_draw.jpg",
++   "iconLocked": "achievements/lb_draw_locked.jpg"
++  },
++  {
++   "id": "lb_seven",
++   "api": "ACH_LB_SEVEN",
++   "group": "Labyrinths",
++   "name": "Seven Powers",
++   "desc": "Hold all seven powers.",
++   "hidden": true,
++   "when": "power.pyre..power.draw all set",
++   "rule": {
++    "all": [
++     "power.pyre",
++     "power.hoarfrost",
++     "power.volt",
++     "power.aqua",
++     "power.thrum",
++     "power.dawnlight",
++     "power.draw"
++    ]
++   },
++   "icon": "achievements/lb_seven.jpg",
++   "iconLocked": "achievements/lb_seven_locked.jpg",
++   "progress": [
++    "power.pyre",
++    "power.hoarfrost",
++    "power.volt",
++    "power.aqua",
++    "power.thrum",
++    "power.dawnlight",
++    "power.draw"
++   ]
++  },
++  {
++   "id": "lb_trial_first",
++   "api": "ACH_LB_TRIAL_FIRST",
++   "group": "Labyrinths",
++   "name": "The Second Door",
++   "desc": "Walk your first King's Trial.",
++   "hidden": false,
++   "when": "any labyrinth.<power>.trial",
++   "rule": {
++    "any": [
++     "labyrinth.*.trial"
++    ]
++   },
++   "icon": "achievements/lb_trial_first.jpg",
++   "iconLocked": "achievements/lb_trial_first_locked.jpg"
++  },
++  {
++   "id": "lb_trial_all",
++   "api": "ACH_LB_TRIAL_ALL",
++   "group": "Labyrinths",
++   "name": "Every Trial Walked",
++   "desc": "Walk the King's Trial in all seven labyrinths.",
++   "hidden": true,
++   "when": "all seven labyrinth.<power>.trial",
++   "rule": {
++    "all": [
++     "labyrinth.pyre.trial",
++     "labyrinth.hoarfrost.trial",
++     "labyrinth.volt.trial",
++     "labyrinth.aqua.trial",
++     "labyrinth.thrum.trial",
++     "labyrinth.dawnlight.trial",
++     "labyrinth.draw.trial"
++    ]
++   },
++   "icon": "achievements/lb_trial_all.jpg",
++   "iconLocked": "achievements/lb_trial_all_locked.jpg",
++   "progress": [
++    "labyrinth.pyre.trial",
++    "labyrinth.hoarfrost.trial",
++    "labyrinth.volt.trial",
++    "labyrinth.aqua.trial",
++    "labyrinth.thrum.trial",
++    "labyrinth.dawnlight.trial",
++    "labyrinth.draw.trial"
++   ]
++  },
++  {
++   "id": "lb_own_step",
++   "api": "ACH_LB_OWN_STEP",
++   "group": "Labyrinths",
++   "name": "Your Own Step",
++   "desc": "Take your own step beneath a King's Trial.",
++   "hidden": false,
++   "when": "any labyrinth.<power>.own_step",
++   "rule": {
++    "any": [
++     "labyrinth.*.own_step"
++    ]
++   },
++   "icon": "achievements/lb_own_step.jpg",
++   "iconLocked": "achievements/lb_own_step_locked.jpg"
++  },
++  {
++   "id": "lb_echo_all",
++   "api": "ACH_LB_ECHO_ALL",
++   "group": "Labyrinths",
++   "name": "Seven Echoes",
++   "desc": "Follow the First King's echo through all seven labyrinths.",
++   "hidden": true,
++   "when": "all seven labyrinth.<power>.echo",
++   "rule": {
++    "all": [
++     "labyrinth.pyre.echo",
++     "labyrinth.hoarfrost.echo",
++     "labyrinth.volt.echo",
++     "labyrinth.aqua.echo",
++     "labyrinth.thrum.echo",
++     "labyrinth.dawnlight.echo",
++     "labyrinth.draw.echo"
++    ]
++   },
++   "icon": "achievements/lb_echo_all.jpg",
++   "iconLocked": "achievements/lb_echo_all_locked.jpg",
++   "progress": [
++    "labyrinth.pyre.echo",
++    "labyrinth.hoarfrost.echo",
++    "labyrinth.volt.echo",
++    "labyrinth.aqua.echo",
++    "labyrinth.thrum.echo",
++    "labyrinth.dawnlight.echo",
++    "labyrinth.draw.echo"
++   ]
++  },
++  {
++   "id": "pw_surge",
++   "api": "ACH_PW_SURGE",
++   "group": "Powers",
++   "name": "It Spilled",
++   "desc": "Embody a power for the first time.",
++   "hidden": false,
++   "when": "emb.first",
++   "rule": {
++    "any": [
++     "emb.first"
++    ]
++   },
++   "icon": "achievements/pw_surge.jpg",
++   "iconLocked": "achievements/pw_surge_locked.jpg"
++  },
++  {
++   "id": "pw_brim",
++   "api": "ACH_PW_BRIM",
++   "group": "Powers",
++   "name": "Brim",
++   "desc": "Deepen any Embodiment as far as it goes.",
++   "hidden": false,
++   "when": "any emb.<element>.depth=brim",
++   "rule": {
++    "any": [
++     "emb.*.depth=brim",
++     "ws.emb.*.depth=brim"
++    ]
++   },
++   "icon": "achievements/pw_brim.jpg",
++   "iconLocked": "achievements/pw_brim_locked.jpg"
++  },
++  {
++   "id": "pw_two",
++   "api": "ACH_PW_TWO",
++   "group": "Powers",
++   "name": "A Count of Ten",
++   "desc": "Hold two Embodiments at once.",
++   "hidden": false,
++   "when": "Veiled Edge first use (emb_two_at_once played)",
++   "rule": {
++    "any": [
++     "talk:emb_two_at_once",
++     "cutscene.emb_two_at_once.seen",
++     "achievement.veiled_edge"
++    ]
++   },
++   "icon": "achievements/pw_two.jpg",
++   "iconLocked": "achievements/pw_two_locked.jpg"
++  },
++  {
++   "id": "pw_ward",
++   "api": "ACH_PW_WARD",
++   "group": "Powers",
++   "name": "Read the Ward",
++   "desc": "Break a ward with the power that answers it.",
++   "hidden": false,
++   "when": "first ward break (combat event)",
++   "rule": {
++    "any": [
++     "achievement.ward_answered",
++     "achievement.ward_broken"
++    ]
++   },
++   "icon": "achievements/pw_ward.jpg",
++   "iconLocked": "achievements/pw_ward_locked.jpg"
++  },
++  {
++   "id": "pw_finisher",
++   "api": "ACH_PW_FINISHER",
++   "group": "Powers",
++   "name": "Close In, Strike",
++   "desc": "Land a finisher after a sync strike.",
++   "hidden": false,
++   "when": "first finisher (combat event)",
++   "rule": {
++    "any": [
++     "achievement.finisher"
++    ]
++   },
++   "icon": "achievements/pw_finisher.jpg",
++   "iconLocked": "achievements/pw_finisher_locked.jpg"
++  },
++  {
++   "id": "pw_grammar",
++   "api": "ACH_PW_GRAMMAR",
++   "group": "Powers",
++   "name": "Fluent",
++   "desc": "Learn the whole of the Field Grammar.",
++   "hidden": true,
++   "when": "ending.best_ready",
++   "rule": {
++    "any": [
++     "ending.best_ready"
++    ]
++   },
++   "icon": "achievements/pw_grammar.jpg",
++   "iconLocked": "achievements/pw_grammar_locked.jpg"
++  },
++  {
++   "id": "cu_shepherd",
++   "api": "ACH_CU_SHEPHERD",
++   "group": "The Cult",
++   "name": "Hunted: Shepherd",
++   "desc": "End the hunt for the Shepherd, however it ends.",
++   "hidden": true,
++   "when": "campaign.priest.dead.shepherd or campaign.priest.spared.shepherd",
++   "rule": {
++    "any": [
++     "campaign.priest.dead.shepherd",
++     "campaign.priest.spared.shepherd"
++    ]
++   },
++   "icon": "achievements/cu_shepherd.jpg",
++   "iconLocked": "achievements/cu_shepherd_locked.jpg"
++  },
++  {
++   "id": "cu_reader",
++   "api": "ACH_CU_READER",
++   "group": "The Cult",
++   "name": "Hunted: Reader",
++   "desc": "End the hunt for the Reader, however it ends.",
++   "hidden": true,
++   "when": "campaign.priest.dead.reader or campaign.priest.spared.reader",
++   "rule": {
++    "any": [
++     "campaign.priest.dead.reader",
++     "campaign.priest.spared.reader"
++    ]
++   },
++   "icon": "achievements/cu_reader.jpg",
++   "iconLocked": "achievements/cu_reader_locked.jpg"
++  },
++  {
++   "id": "cu_chandler",
++   "api": "ACH_CU_CHANDLER",
++   "group": "The Cult",
++   "name": "Hunted: Chandler",
++   "desc": "End the hunt for the Chandler, however it ends.",
++   "hidden": true,
++   "when": "campaign.priest.dead.chandler or campaign.priest.spared.chandler",
++   "rule": {
++    "any": [
++     "campaign.priest.dead.chandler",
++     "campaign.priest.spared.chandler"
++    ]
++   },
++   "icon": "achievements/cu_chandler.jpg",
++   "iconLocked": "achievements/cu_chandler_locked.jpg"
++  },
++  {
++   "id": "cu_almoner",
++   "api": "ACH_CU_ALMONER",
++   "group": "The Cult",
++   "name": "Hunted: Almoner",
++   "desc": "End the hunt for the Almoner, however it ends.",
++   "hidden": true,
++   "when": "campaign.priest.dead.almoner or campaign.priest.spared.almoner",
++   "rule": {
++    "any": [
++     "campaign.priest.dead.almoner",
++     "campaign.priest.spared.almoner"
++    ]
++   },
++   "icon": "achievements/cu_almoner.jpg",
++   "iconLocked": "achievements/cu_almoner_locked.jpg"
++  },
++  {
++   "id": "cu_mender",
++   "api": "ACH_CU_MENDER",
++   "group": "The Cult",
++   "name": "Hunted: Mender",
++   "desc": "End the hunt for the Mender, however it ends.",
++   "hidden": true,
++   "when": "campaign.priest.dead.mender or campaign.priest.spared.mender",
++   "rule": {
++    "any": [
++     "campaign.priest.dead.mender",
++     "campaign.priest.spared.mender"
++    ]
++   },
++   "icon": "achievements/cu_mender.jpg",
++   "iconLocked": "achievements/cu_mender_locked.jpg"
++  },
++  {
++   "id": "cu_spared",
++   "api": "ACH_CU_SPARED",
++   "group": "The Cult",
++   "name": "Even Them",
++   "desc": "Spare a priest of the Cult.",
++   "hidden": true,
++   "when": "any campaign.priest.spared.<priest>",
++   "rule": {
++    "any": [
++     "campaign.priest.spared.*"
++    ]
++   },
++   "icon": "achievements/cu_spared.jpg",
++   "iconLocked": "achievements/cu_spared_locked.jpg"
++  },
++  {
++   "id": "cu_raid_one",
++   "api": "ACH_CU_RAID_ONE",
++   "group": "The Cult",
++   "name": "A Quiet Gully",
++   "desc": "Wipe out a raider party for good.",
++   "hidden": false,
++   "when": "any raid.<party>.ended",
++   "rule": {
++    "any": [
++     "raid.*.ended"
++    ]
++   },
++   "icon": "achievements/cu_raid_one.jpg",
++   "iconLocked": "achievements/cu_raid_one_locked.jpg"
++  },
++  {
++   "id": "cu_raid_all",
++   "api": "ACH_CU_RAID_ALL",
++   "group": "The Cult",
++   "name": "The Reach Sleeps",
++   "desc": "Wipe out every raider party on the Endless Reach.",
++   "hidden": false,
++   "when": "all raid.<party>.ended (ash_hounds, grey_choir, tallow_men, redcaps, last_tithe)",
++   "rule": {
++    "all": [
++     "raid.ash_hounds.ended",
++     "raid.grey_choir.ended",
++     "raid.tallow_men.ended",
++     "raid.redcaps.ended",
++     "raid.last_tithe.ended"
++    ]
++   },
++   "icon": "achievements/cu_raid_all.jpg",
++   "iconLocked": "achievements/cu_raid_all_locked.jpg",
++   "progress": [
++    "raid.ash_hounds.ended",
++    "raid.grey_choir.ended",
++    "raid.tallow_men.ended",
++    "raid.redcaps.ended",
++    "raid.last_tithe.ended"
++   ]
++  },
++  {
++   "id": "ci_bell",
++   "api": "ACH_CI_BELL",
++   "group": "The City",
++   "name": "Ring It",
++   "desc": "Ring the bell in the children's game.",
++   "hidden": false,
++   "when": "fest.bell_rung",
++   "rule": {
++    "any": [
++     "fest.bell_rung"
++    ]
++   },
++   "icon": "achievements/ci_bell.jpg",
++   "iconLocked": "achievements/ci_bell_locked.jpg"
++  },
++  {
++   "id": "ci_lender",
++   "api": "ACH_CI_LENDER",
++   "group": "The City",
++   "name": "The Patient Lender",
++   "desc": "See the Lumen Ring chain to its end.",
++   "hidden": false,
++   "when": "chain.lender.end",
++   "rule": {
++    "any": [
++     "chain.lender.end"
++    ]
++   },
++   "icon": "achievements/ci_lender.jpg",
++   "iconLocked": "achievements/ci_lender_locked.jpg"
++  },
++  {
++   "id": "ci_stacks",
++   "api": "ACH_CI_STACKS",
++   "group": "The City",
++   "name": "The Closed Stacks",
++   "desc": "See the Inkward chain to its end.",
++   "hidden": false,
++   "when": "chain.stacks.end",
++   "rule": {
++    "any": [
++     "chain.stacks.end"
++    ]
++   },
++   "icon": "achievements/ci_stacks.jpg",
++   "iconLocked": "achievements/ci_stacks_locked.jpg"
++  },
++  {
++   "id": "ci_king",
++   "api": "ACH_CI_KING",
++   "group": "The City",
++   "name": "The King Nobody Sees",
++   "desc": "See the Old Castle chain to its end.",
++   "hidden": false,
++   "when": "chain.king.end",
++   "rule": {
++    "any": [
++     "chain.king.end"
++    ]
++   },
++   "icon": "achievements/ci_king.jpg",
++   "iconLocked": "achievements/ci_king_locked.jpg"
++  },
++  {
++   "id": "ci_home",
++   "api": "ACH_CI_HOME",
++   "group": "The City",
++   "name": "A Key of Your Own",
++   "desc": "Own a home.",
++   "hidden": false,
++   "when": "any home.owned.*",
++   "rule": {
++    "any": [
++     "home.owned.*"
++    ]
++   },
++   "icon": "achievements/ci_home.jpg",
++   "iconLocked": "achievements/ci_home_locked.jpg"
++  },
++  {
++   "id": "ci_flame",
++   "api": "ACH_CI_FLAME",
++   "group": "The City",
++   "name": "The Back Door",
++   "desc": "Pass the Veiled Flame's Test.",
++   "hidden": true,
++   "when": "veiled_flame.test_passed",
++   "rule": {
++    "any": [
++     "veiled_flame.test_passed"
++    ]
++   },
++   "icon": "achievements/ci_flame.jpg",
++   "iconLocked": "achievements/ci_flame_locked.jpg"
++  },
++  {
++   "id": "ci_cards",
++   "api": "ACH_CI_CARDS",
++   "group": "The City",
++   "name": "House Always Loses",
++   "desc": "Win a night at the tavern tables.",
++   "hidden": false,
++   "when": "first tavern game won (side activities)",
++   "rule": {
++    "any": [
++     "achievement.tavern_win"
++    ]
++   },
++   "icon": "achievements/ci_cards.jpg",
++   "iconLocked": "achievements/ci_cards_locked.jpg"
++  },
++  {
++   "id": "ex_regions",
++   "api": "ACH_EX_REGIONS",
++   "group": "Exploration",
++   "name": "Every Road Walked",
++   "desc": "Visit every region on the map.",
++   "hidden": false,
++   "when": "all region discover flags (systems)",
++   "rule": {
++    "any": [
++     "achievement.regions.all"
++    ]
++   },
++   "icon": "achievements/ex_regions.jpg",
++   "iconLocked": "achievements/ex_regions_locked.jpg"
++  },
++  {
++   "id": "ex_storm",
++   "api": "ACH_EX_STORM",
++   "group": "Exploration",
++   "name": "Too Close to the Storm",
++   "desc": "Turn back from the edge storm in time.",
++   "hidden": false,
++   "when": "edge band entered and left alive (systems)",
++   "rule": {
++    "any": [
++     "edge.storm.survived"
++    ]
++   },
++   "icon": "achievements/ex_storm.jpg",
++   "iconLocked": "achievements/ex_storm_locked.jpg"
++  },
++  {
++   "id": "ex_rabbit",
++   "api": "ACH_EX_RABBIT",
++   "group": "Exploration",
++   "name": "Past the Edge of the Map",
++   "desc": "Find the way into the Rabbit Folk's mountains.",
++   "hidden": true,
++   "when": "edge.gap.rabbit_folk",
++   "rule": {
++    "any": [
++     "edge.gap.rabbit_folk"
++    ]
++   },
++   "icon": "achievements/ex_rabbit.jpg",
++   "iconLocked": "achievements/ex_rabbit_locked.jpg"
++  },
++  {
++   "id": "ex_reef",
++   "api": "ACH_EX_REEF",
++   "group": "Exploration",
++   "name": "The Drowned Fleet",
++   "desc": "Follow the bell beyond the reef.",
++   "hidden": true,
++   "when": "edge.gap.reef",
++   "rule": {
++    "any": [
++     "edge.gap.reef"
++    ]
++   },
++   "icon": "achievements/ex_reef.jpg",
++   "iconLocked": "achievements/ex_reef_locked.jpg"
++  },
++  {
++   "id": "ex_pass",
++   "api": "ACH_EX_PASS",
++   "group": "Exploration",
++   "name": "Where the Road Ends",
++   "desc": "Climb past the rockfall on the old colony road.",
++   "hidden": true,
++   "when": "edge.gap.west_pass",
++   "rule": {
++    "any": [
++     "edge.gap.west_pass"
++    ]
++   },
++   "icon": "achievements/ex_pass.jpg",
++   "iconLocked": "achievements/ex_pass_locked.jpg"
++  },
++  {
++   "id": "co_oath",
++   "api": "ACH_CO_OATH",
++   "group": "Companions",
++   "name": "Sworn",
++   "desc": "Earn a companion's oath.",
++   "hidden": false,
++   "when": "any companion.<id>.oath",
++   "rule": {
++    "any": [
++     "companion.*.oath"
++    ]
++   },
++   "icon": "achievements/co_oath.jpg",
++   "iconLocked": "achievements/co_oath_locked.jpg"
++  },
++  {
++   "id": "co_all_loyal",
++   "api": "ACH_CO_ALL_LOYAL",
++   "group": "Companions",
++   "name": "Nobody Left Behind",
++   "desc": "Keep every companion loyal to the end.",
++   "hidden": true,
++   "when": "all companion.<id>.loyal at the ending",
++   "rule": {
++    "all": [
++     "companion.kaelin.loyal",
++     "companion.lirael.loyal",
++     "companion.rhen.loyal",
++     "companion.saiya.loyal",
++     "companion.wade.loyal",
++     {
++      "any": [
++       "campaign.ending.*"
++      ]
++     }
++    ]
++   },
++   "icon": "achievements/co_all_loyal.jpg",
++   "iconLocked": "achievements/co_all_loyal_locked.jpg"
++  },
++  {
++   "id": "cp_join",
++   "api": "ACH_CP_JOIN",
++   "group": "Co-op",
++   "name": "Two on the Rooftops",
++   "desc": "Play with a friend in split screen.",
++   "hidden": false,
++   "when": "second seat joins (co-op runtime)",
++   "rule": {
++    "any": [
++     "achievement.coop_join"
++    ]
++   },
++   "icon": "achievements/cp_join.jpg",
++   "iconLocked": "achievements/cp_join_locked.jpg",
++   "bothSeats": true
++  },
++  {
++   "id": "cp_revive",
++   "api": "ACH_CP_REVIVE",
++   "group": "Co-op",
++   "name": "Up You Get",
++   "desc": "Bring your partner back on their feet.",
++   "hidden": false,
++   "when": "first partner revive (co-op)",
++   "rule": {
++    "any": [
++     "achievement.coop_revive"
++    ]
++   },
++   "icon": "achievements/cp_revive.jpg",
++   "iconLocked": "achievements/cp_revive_locked.jpg",
++   "bothSeats": true
++  },
++  {
++   "id": "cp_lab",
++   "api": "ACH_CP_LAB",
++   "group": "Co-op",
++   "name": "Two Heads, One Maze",
++   "desc": "Clear a labyrinth together.",
++   "hidden": false,
++   "when": "labyrinth cleared with two seats active",
++   "rule": {
++    "any": [
++     "achievement.coop_labyrinth"
++    ]
++   },
++   "icon": "achievements/cp_lab.jpg",
++   "iconLocked": "achievements/cp_lab_locked.jpg",
++   "bothSeats": true
++  },
++  {
++   "id": "cp_keeper",
++   "api": "ACH_CP_KEEPER",
++   "group": "Co-op",
++   "name": "Back to Back",
++   "desc": "Beat a Keeper together.",
++   "hidden": false,
++   "when": "Keeper defeated with two seats active",
++   "rule": {
++    "any": [
++     "achievement.coop_keeper"
++    ]
++   },
++   "icon": "achievements/cp_keeper.jpg",
++   "iconLocked": "achievements/cp_keeper_locked.jpg",
++   "bothSeats": true
++  },
++  {
++   "id": "cp_tether",
++   "api": "ACH_CP_TETHER",
++   "group": "Co-op",
++   "name": "Too Far Apart",
++   "desc": "Wander far enough apart to be pulled back together.",
++   "hidden": false,
++   "when": "CoopTether Pull fires",
++   "rule": {
++    "any": [
++     "achievement.coop_tether"
++    ]
++   },
++   "icon": "achievements/cp_tether.jpg",
++   "iconLocked": "achievements/cp_tether_locked.jpg",
++   "bothSeats": true
++  }
++ ]
++}
+diff --git a/data/platform/steam.json b/data/platform/steam.json
+new file mode 100644
+index 00000000..7bffa2ae
+--- /dev/null
++++ b/data/platform/steam.json
+@@ -0,0 +1,100 @@
++{
++ "schemaVersion": 1,
++ "status": "DRAFT",
++ "source": "systems thread, Steam integration plan v1 (12/03)",
++ "app": {
++  "appId": 0,
++  "demoAppId": 0,
++  "devAppId": 480,
++  "note": "PLACEHOLDER: 0 until the Steamworks partner account and app exist. 480 is Valve's Spacewar sample for a local test only; never ship it. The demo is its own app id (Steam 'demo' type) linked to the full game."
++ },
++ "achievements": {
++  "file": "data/platform/achievements.json",
++  "storeEvery": "on unlock (batched to the next Tick)",
++  "guests": "Remote Play guests do not run the game, so they earn nothing; a native online guest earns only co-op and deed achievements, never story ones (no story credit for guests, Oriid 12/02)"
++ },
++ "cloud": {
++  "mode": "auto-cloud",
++  "quotaBytes": 104857600,
++  "maxFiles": 400,
++  "userDirName": "Ramiris",
++  "sync": ["saves/*.json", "saves/*.json.bak", "saves/*.png", "saves/guests/*.json", "soul.json", "soul/*.json"],
++  "skip": ["settings.cfg", "bindings.cfg", "remiris_settings.cfg", "session_log.cfg", "story_overrides.json", "logs/*", "qa/*", "dev/*", "playtest/*", "screenshots/*", "platform/*", "_selftest_saves/*", "selftest/*"],
++  "roots": {
++   "windows": "WinAppDataRoaming / Godot/app_userdata/Ramiris",
++   "linux": "LinuxXdgDataHome / godot/app_userdata/Ramiris",
++   "mac": "MacAppSupport / Godot/app_userdata/Ramiris"
++  },
++  "note": "Settings and key bindings stay per machine (a Deck and a desktop want different ones). Needs project.godot application/config/use_custom_user_dir=true and custom_user_dir_name=Ramiris before the first Steam build, or the folder name changes with every version title."
++ },
++ "presence": {
++  "maxLength": 256,
++  "tokens": {
++   "#Status_Menu": "In the menus",
++   "#Status_Demo": "Playing the demo: {#Act_%act%}",
++   "#Status_Act": "{#Act_%act%}, {#Place_%place%}",
++   "#Status_Labyrinth": "{#Act_%act%}, in {#Lab_%lab%}",
++   "#Status_Coop": "{#Act_%act%}, {#Place_%place%}, two players",
++   "#Act_prologue": "The Festival",
++   "#Act_1": "Act 1",
++   "#Act_2": "Act 2",
++   "#Act_3": "Act 3",
++   "#Act_4": "Act 4",
++   "#Act_5": "Act 5",
++   "#Act_epilogue": "After",
++   "#Place_city": "the city",
++   "#Place_east_farms": "the East Farms",
++   "#Place_verdant_crowns": "the Verdant Crowns",
++   "#Place_ice_range": "the Ice Range",
++   "#Place_whispering_groves": "the Whispering Groves",
++   "#Place_twin_mirrors": "the Twin Mirrors",
++   "#Place_endless_reach": "the Endless Reach",
++   "#Place_verdant_veil": "the Verdant Veil",
++   "#Place_azure_expanse": "the Azure Expanse",
++   "#Place_frostshatter_peaks": "the Frostshatter Peaks",
++   "#Place_wilds": "the wilds",
++   "#Lab_pyre": "the Pyre labyrinth",
++   "#Lab_hoarfrost": "the Hoarfrost labyrinth",
++   "#Lab_volt": "the Volt labyrinth",
++   "#Lab_aqua": "the Aqua labyrinth",
++   "#Lab_thrum": "the Thrum labyrinth",
++   "#Lab_old": "an old labyrinth"
++  },
++  "hiddenPlaces": ["rotting_edge", "kings_tomb"],
++  "hiddenLabyrinths": ["dawnlight", "draw"],
++  "note": "No spoilers and no meters: late places and the last two labyrinths show as 'the wilds' / 'an old labyrinth'; the Heart, virtues and endings are never shown. Tokens go into Steamworks as rich_presence_english.vdf (built by PlatformHub.PresenceVdf())."
++ },
++ "input": {
++  "manifest": "game_actions_0.vdf (PLACEHOLDER app id)",
++  "sets": {
++   "OnFoot": ["MoveForward", "MoveBack", "MoveLeft", "MoveRight", "LookLeft", "LookRight", "LookUp", "LookDown", "Jump", "Sprint", "Stealth", "Duck", "HandLeft", "HandRight", "PolaritySide", "PairNext", "PairPrev", "LeftHandMod", "PolarityRadial", "HotkeyRadial", "Dodge", "Embodied", "Use", "LockOn", "Spare", "MercyKill", "Inventory", "Settings", "ToggleHelp", "Manager"],
++   "Menu": ["ui_up", "ui_down", "ui_left", "ui_right", "ui_accept", "ui_cancel", "Settings", "Inventory"],
++   "Dialogue": ["ui_up", "ui_down", "ui_accept", "ui_cancel", "Use"]
++  },
++  "analog": {
++   "Move": ["MoveForward", "MoveBack", "MoveLeft", "MoveRight"],
++   "Camera": ["LookLeft", "LookRight", "LookUp", "LookDown"]
++  },
++  "devOnly": ["Debug", "TuningPowers", "DebugMenu", "DebugGodmode", "ReleaseMouse", "ToggleShake", "Prologue", "LoadPlaza", "AiDebugView", "LoadTestYard"],
++  "keyboardOnly": ["Hotkey1", "Hotkey2", "Hotkey3", "Hotkey4", "Hotkey5", "Hotkey6", "Hotkey7", "Hotkey8", "Hotkey9"],
++  "note": "Hotkey1-9 are keyboard shortcuts; HotkeyRadial is their pad form. Every OnFoot action must be reachable on a pad with no keyboard (Deck Verified). Dev-only actions are hidden in release and demo builds."
++ },
++ "demo": {
++  "feature": "demo",
++  "arg": "--demo",
++  "route": "slice_v1",
++  "lastQuest": "q_lab_pyre",
++  "carryOver": true,
++  "saveFlag": "save.demo",
++  "endCard": "The demo ends here. Wishlist Ramiris to keep your save.",
++  "note": "The demo is the vertical slice: the Festival to the Pyre labyrinth. Its saves carry into the full game (same user folder)."
++ },
++ "deck": {
++  "resolution": [1280, 800],
++  "minTextPx": 9,
++  "goodTextPx": 12,
++  "targetFps": 30,
++  "drawCallBudget": 400,
++  "note": "Valve's Deck Verified checks: see the checklist in the plan doc; the bench stage of tools/ci.sh measures the numbers."
++ }
++}
+diff --git a/data/story/flags.json b/data/story/flags.json
+index b6225d4d..7a1941e8 100644
+--- a/data/story/flags.json
++++ b/data/story/flags.json
+@@ -432,6 +432,12 @@
+    "type": "value",
+    "setBy": "scripts/Remiris/Levels/EndingSpots.cs",
+    "note": "ending place tethers (registered 12/03, KI-12)"
++  },
++  {
++   "prefix": "cutscene.",
++   "type": "flag",
++   "setBy": "Story/Cutscene.cs (owed: one line at the end, cutscene.<id>.seen)",
++   "note": "cutscene.<id>.seen; store achievements read cs_end_*, cs_2_open_map, cs_4_seal_break, cs_5_door, cs_5_moon_gate, ng_wake (systems 12/03)"
+   }
+  ],
+  "renames": [
+diff --git a/scripts/Remiris/Platform/CloudSaves.cs b/scripts/Remiris/Platform/CloudSaves.cs
+new file mode 100644
+index 00000000..8e4cd19a
+--- /dev/null
++++ b/scripts/Remiris/Platform/CloudSaves.cs
+@@ -0,0 +1,91 @@
++using System.Collections.Generic;
++using System.Linq;
++using Remiris.Core;
++
++namespace Remiris.Platform;
++
++/// <summary>
++/// Steam Cloud plan (steam.json cloud). v1 is Steam Auto-Cloud: Steam copies the listed user:// files before launch and
++/// after exit, so the game writes nothing for it. This class is the part the game owns: which files sync (and which stay
++/// per machine), which of two copies of a slot wins when both changed, and a quota check. A save from a newer build than
++/// this one is never loaded (KI-8, SaveV2.AfterRead) so a Deck on an old build cannot eat a desktop save.
++/// </summary>
++public static class CloudSaves
++{
++    /// <summary>user://-relative path ("saves/slot1.json"). Skip rules win over sync rules.</summary>
++    public static bool Syncs(string rel, PlatformHub.Config c)
++    {
++        rel = rel.Replace('\\', '/').TrimStart('/');
++        if (rel.StartsWith("user://")) rel = rel["user://".Length..];
++        if (c.CloudSkip.Any(p => Glob(p, rel))) return false;
++        return c.CloudSync.Any(p => Glob(p, rel));
++    }
++
++    /// <summary>"saves/*.json": one "*" matches inside one folder level, no "/".</summary>
++    public static bool Glob(string pattern, string path)
++    {
++        int star = pattern.IndexOf('*');
++        if (star < 0) return pattern == path;
++        string pre = pattern[..star], post = pattern[(star + 1)..];
++        if (path.Length < pre.Length + post.Length || !path.StartsWith(pre) || !path.EndsWith(post)) return false;
++        string mid = path.Substring(pre.Length, path.Length - pre.Length - post.Length);
++        return mid.IndexOf('/') < 0 || post.Length == 0 && pre.EndsWith("/");
++    }
++
++    public sealed class Copy { public string Where = ""; public long SavedUnix; public float PlayTime; public string Version = ""; public bool Demo; }
++
++    /// <summary>Two copies of one slot (local, cloud). The later save wins; a tie goes to more play time; a full-game
++    /// save beats a demo save of the same moment. The loser is kept as &lt;slot&gt;.conflict.json by the caller.</summary>
++    public static Copy Pick(Copy a, Copy b)
++    {
++        if (a == null) return b; if (b == null) return a;
++        if (a.SavedUnix != b.SavedUnix) return a.SavedUnix > b.SavedUnix ? a : b;
++        if (System.Math.Abs(a.PlayTime - b.PlayTime) > 0.5f) return a.PlayTime > b.PlayTime ? a : b;
++        if (a.Demo != b.Demo) return a.Demo ? b : a;
++        return a;
++    }
++
++    /// <summary>Files under user:// that would sync, with their size, and whether the set fits Steam's quota.</summary>
++    public static (int files, long bytes, bool fits) Measure(PlatformHub.Config c, string root = "user://")
++    {
++        int n = 0; long bytes = 0;
++        void Walk(string dir, string rel)
++        {
++            using var d = Godot.DirAccess.Open(dir);
++            if (d == null) return;
++            foreach (var f in d.GetFiles())
++            {
++                string r = rel + f;
++                if (!Syncs(r, c)) continue;
++                n++;
++                using var fa = Godot.FileAccess.Open(dir + f, Godot.FileAccess.ModeFlags.Read);
++                bytes += (long)(fa?.GetLength() ?? 0);
++            }
++            foreach (var sub in d.GetDirectories()) Walk(dir + sub + "/", rel + sub + "/");
++        }
++        Walk(root, "");
++        return (n, bytes, n <= c.CloudMaxFiles && bytes <= c.CloudQuota);
++    }
++
++    public static List<string> Validate(PlatformHub.Config c)
++    {
++        var errs = new List<string>();
++        if (c.CloudSync.Count == 0) return errs;
++        var must = new[] { "saves/slot1.json", "saves/checkpoint.json", "saves/slot1.png", "saves/guests/friend.json", "soul.json", "soul/soul_carry.json" };
++        var never = new[] { "settings.cfg", "bindings.cfg", "logs/2026.log", "qa/matrix.txt", "platform/local_unlocks.json", "dev/state.json", "screenshots/a.png", "_selftest_saves/slot1.json" };
++        foreach (var m in must) if (!Syncs(m, c)) errs.Add("cloud: should sync " + m);
++        foreach (var m in never) if (Syncs(m, c)) errs.Add("cloud: should stay on this machine: " + m);
++        if (!Syncs(Remiris.Systems.SoulSave.FilePath, c) && Remiris.Systems.SoulSave.FilePath.StartsWith("user://soul")) errs.Add("cloud: the soul file must sync (New Game+ carries through it)");
++        if (!Syncs(Remiris.Levels.Rebirth.SoulPath, c)) errs.Add("cloud: Rebirth's soul carry must sync");
++        var older = new Copy { Where = "deck", SavedUnix = 100, PlayTime = 50 };
++        var newer = new Copy { Where = "pc", SavedUnix = 200, PlayTime = 40 };
++        if (Pick(older, newer) != newer) errs.Add("cloud: the later save should win");
++        var tieA = new Copy { SavedUnix = 300, PlayTime = 10 }; var tieB = new Copy { SavedUnix = 300, PlayTime = 12 };
++        if (Pick(tieA, tieB) != tieB) errs.Add("cloud: on a tie more play time should win");
++        var demo = new Copy { SavedUnix = 400, PlayTime = 5, Demo = true }; var full = new Copy { SavedUnix = 400, PlayTime = 5 };
++        if (Pick(demo, full) != full) errs.Add("cloud: a full-game save should beat a demo save of the same moment");
++        var (_, bytes, fits) = Measure(c);
++        if (!fits) errs.Add($"cloud: this machine's save set is over the quota ({bytes} bytes)");
++        return errs;
++    }
++}
+diff --git a/scripts/Remiris/Platform/DemoBuild.cs b/scripts/Remiris/Platform/DemoBuild.cs
+new file mode 100644
+index 00000000..434aec0d
+--- /dev/null
++++ b/scripts/Remiris/Platform/DemoBuild.cs
+@@ -0,0 +1,80 @@
++using System.Collections.Generic;
++using System.Linq;
++using System.Text.Json;
++using Remiris.Core;
++
++namespace Remiris.Platform;
++
++/// <summary>
++/// The demo build (steam.json demo): the vertical slice, the Festival to the Pyre labyrinth (route slice_v1). On when the
++/// export has the "demo" feature tag (owed: a "Windows Demo" / "Linux Demo" export preset with custom_features="demo") or
++/// the game runs with --demo. Quests outside the slice do not start; when the last slice quest is done the end card shows
++/// with a wishlist button; saves carry the save.demo flag and load in the full game as they are.
++/// </summary>
++public static class DemoBuild
++{
++    static bool? _forced;
++    public static bool IsDemo => _forced ?? (Godot.OS.HasFeature(PlatformHub.Cfg.DemoFeature) || Godot.OS.GetCmdlineUserArgs().Contains(PlatformHub.Cfg.DemoArg));
++    /// <summary>Tests only.</summary>
++    public static void Force(bool? on) { _forced = on; _quests = null; }
++
++    static HashSet<string> _quests;
++    /// <summary>The slice's quests, read from the route file so the demo always matches the slice the QA matrix plays.</summary>
++    public static IReadOnlyCollection<string> Quests
++    {
++        get
++        {
++            if (_quests != null) return _quests;
++            _quests = new();
++            string path = "res://data/tests/routes/" + PlatformHub.Cfg.DemoRoute + ".json";
++            if (!Godot.FileAccess.FileExists(path)) return _quests;
++            using var doc = JsonDocument.Parse(Godot.FileAccess.GetFileAsString(path), new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
++            if (doc.RootElement.TryGetProperty("quests", out var q)) foreach (var e in q.EnumerateArray()) _quests.Add(e.GetString() ?? "");
++            return _quests;
++        }
++    }
++
++    /// <summary>May this quest start? Always yes in the full game. (Owed: one call where QuestLog starts a quest.)</summary>
++    public static bool QuestAllowed(string questId) => !IsDemo || Quests.Contains(questId);
++
++    /// <summary>The demo is over: show the end card (owed: the game's card, with <see cref="PlatformHub.OpenFullGamePage"/>).</summary>
++    public static bool Finished => IsDemo && Remiris.Story.QuestLog.State(PlatformHub.Cfg.DemoLastQuest) == "done";
++
++    /// <summary>Stamp a save written by the demo (owed: one line in SaveSystem before write). The full game reads it as is.</summary>
++    public static void StampSave() { if (IsDemo) StoryFlags.Set(PlatformHub.Cfg.DemoSaveFlag); }
++
++    /// <summary>Only achievements the slice can reach unlock in the demo (Steam keeps demo and full apps apart anyway).</summary>
++    public static bool AchievementAllowed(StoreAchievements.Def d) => !d.Hidden && (d.Group == "Story" || d.Group == "Labyrinths" || d.Group == "Powers" || d.Group == "Co-op");
++
++    /// <summary>Dev-only input actions are off in the demo and in release builds.</summary>
++    public static bool ActionAllowed(string action) => !(IsDemo || !Godot.OS.IsDebugBuild()) || !PlatformHub.Cfg.DevOnly.Contains(action);
++
++    public static List<string> Validate(PlatformHub.Config c)
++    {
++        var errs = new List<string>();
++        var saved = StoryFlags.All.ToList();
++        try
++        {
++            Force(true);
++            if (Quests.Count == 0) { errs.Add($"demo: route {c.DemoRoute} has no quests"); return errs; }
++            if (!Quests.Contains(c.DemoLastQuest)) errs.Add($"demo: last quest {c.DemoLastQuest} is not in route {c.DemoRoute}");
++            if (!QuestAllowed("q_main_sc_p_01") || !QuestAllowed(c.DemoLastQuest)) errs.Add("demo: slice quests should start");
++            if (QuestAllowed("q_main_sc_2_01") || QuestAllowed("q_lab_hoarfrost")) errs.Add("demo: quests past the slice should not start");
++            StoryFlags.Clear();
++            if (Finished) errs.Add("demo: finished before the last quest");
++            Remiris.Story.WorldState.Set(Remiris.Story.QuestLog.Key(c.DemoLastQuest), "done");
++            if (!Finished) errs.Add("demo: the end card should show after " + c.DemoLastQuest);
++            StampSave();
++            if (!StoryFlags.Has(c.DemoSaveFlag)) errs.Add("demo: saves should carry " + c.DemoSaveFlag);
++            if (!Remiris.Systems.FlagRegistry.IsKnown(c.DemoSaveFlag)) errs.Add("demo: register " + c.DemoSaveFlag + " in flags.json");
++            if (ActionAllowed("DebugGodmode")) errs.Add("demo: dev actions should be off");
++            var ending = StoreAchievements.All.FirstOrDefault(d => d.Id == "en_ascension");
++            if (ending != null && AchievementAllowed(ending)) errs.Add("demo: hidden achievements should not unlock in the demo");
++            Force(false);
++            if (!QuestAllowed("q_main_sc_2_01")) errs.Add("demo: the full game blocked a quest");
++            if (Finished) errs.Add("demo: the full game shows the demo end card");
++        }
++        finally { Force(null); StoryFlags.Load(saved); }
++        return errs;
++    }
++}
+diff --git a/scripts/Remiris/Platform/InputGlyphs.cs b/scripts/Remiris/Platform/InputGlyphs.cs
+new file mode 100644
+index 00000000..9502b6ca
+--- /dev/null
++++ b/scripts/Remiris/Platform/InputGlyphs.cs
+@@ -0,0 +1,126 @@
++using System.Collections.Generic;
++using System.Linq;
++using Godot;
++
++namespace Remiris.Platform;
++
++/// <summary>
++/// Button prompts that match the pad in the player's hands (Deck Verified asks for Deck or Xbox glyphs, never keyboard
++/// keys on a pad). With Steam Input running, Steam's own glyph for the action wins (<see cref="IPlatformBackend.GlyphFor"/>);
++/// otherwise the game names a glyph from the action's binding in the InputMap and the pad family. Glyph ids are
++/// "&lt;family&gt;_&lt;button&gt;" (xbox_a, ps_cross, deck_a, switch_b, key_e, mouse_left); the art thread draws one image per id.
++/// </summary>
++public static class InputGlyphs
++{
++    public enum Family { Keyboard, Xbox, PlayStation, Nintendo, Deck, Generic }
++
++    public static Family FamilyOf(string joyName)
++    {
++        string n = (joyName ?? "").ToLowerInvariant();
++        if (n.Length == 0) return Family.Keyboard;
++        if (n.Contains("steam deck") || n.Contains("valve") && n.Contains("deck")) return Family.Deck;
++        if (n.Contains("dualsense") || n.Contains("dualshock") || n.Contains("ps4") || n.Contains("ps5") || n.Contains("playstation") || n.Contains("sony")) return Family.PlayStation;
++        if (n.Contains("nintendo") || n.Contains("switch") || n.Contains("joy-con") || n.Contains("pro controller")) return Family.Nintendo;
++        if (n.Contains("xbox") || n.Contains("xinput") || n.Contains("x-box") || n.Contains("microsoft") || n.Contains("steam virtual") || n.Contains("steam controller")) return Family.Xbox;
++        return Family.Generic;
++    }
++
++    /// <summary>The family of the pad last used (device -1 = keyboard and mouse).</summary>
++    public static Family Current(int device) => device < 0 ? Family.Keyboard : FamilyOf(Input.GetJoyName(device));
++
++    static readonly string[] Face = { "a", "b", "x", "y" };                     // positions: south, east, west, north
++    static readonly string[] PsFace = { "cross", "circle", "square", "triangle" };
++    static readonly string[] NinFace = { "b", "a", "y", "x" };                  // Nintendo labels at the same positions
++    static readonly Dictionary<JoyButton, string> Rest = new()
++    {
++        [JoyButton.Back] = "view", [JoyButton.Guide] = "guide", [JoyButton.Start] = "menu", [JoyButton.LeftStick] = "ls", [JoyButton.RightStick] = "rs",
++        [JoyButton.LeftShoulder] = "lb", [JoyButton.RightShoulder] = "rb", [JoyButton.DpadUp] = "dpad_up", [JoyButton.DpadDown] = "dpad_down",
++        [JoyButton.DpadLeft] = "dpad_left", [JoyButton.DpadRight] = "dpad_right", [JoyButton.Misc1] = "share", [JoyButton.Paddle1] = "r4",
++        [JoyButton.Paddle2] = "l4", [JoyButton.Paddle3] = "r5", [JoyButton.Paddle4] = "l5", [JoyButton.Touchpad] = "touchpad",
++    };
++
++    static string Prefix(Family f) => f switch { Family.PlayStation => "ps", Family.Nintendo => "switch", Family.Deck => "deck", Family.Generic => "pad", _ => "xbox" };
++
++    public static string ForButton(JoyButton b, Family f)
++    {
++        int i = (int)b;
++        if (i >= 0 && i < 4) return Prefix(f) + "_" + (f == Family.PlayStation ? PsFace[i] : f == Family.Nintendo ? NinFace[i] : Face[i]);
++        if (!Rest.TryGetValue(b, out var name)) return Prefix(f) + "_button" + i;
++        if (f == Family.PlayStation) name = name switch { "lb" => "l1", "rb" => "r1", "view" => "create", "menu" => "options", "ls" => "l3", "rs" => "r3", _ => name };
++        if (f == Family.Nintendo) name = name switch { "lb" => "l", "rb" => "r", "view" => "minus", "menu" => "plus", "share" => "capture", _ => name };
++        if (f == Family.Deck) name = name switch { "view" => "view", "menu" => "menu", "share" => "quick", _ => name };
++        return Prefix(f) + "_" + name;
++    }
++
++    public static string ForAxis(JoyAxis a, float dir, Family f)
++    {
++        string p = Prefix(f);
++        return a switch
++        {
++            JoyAxis.TriggerLeft => p + (f == Family.PlayStation ? "_l2" : f == Family.Nintendo ? "_zl" : "_lt"),
++            JoyAxis.TriggerRight => p + (f == Family.PlayStation ? "_r2" : f == Family.Nintendo ? "_zr" : "_rt"),
++            JoyAxis.LeftX or JoyAxis.LeftY => p + "_ls",
++            JoyAxis.RightX or JoyAxis.RightY => p + "_rs",
++            _ => p + "_axis" + (int)a,
++        };
++    }
++
++    /// <summary>The glyph id for an action on this family, or "" when the action has no binding of that kind.</summary>
++    public static string For(string action, Family f)
++    {
++        if (f != Family.Keyboard)
++        {
++            string steam = PlatformHub.Backend.GlyphFor(action);
++            if (steam.Length > 0) return steam;
++        }
++        if (!InputMap.HasAction(action)) return "";
++        foreach (var e in InputMap.ActionGetEvents(action))
++        {
++            if (f == Family.Keyboard)
++            {
++                if (e is InputEventKey k) { var code = k.PhysicalKeycode != Key.None ? k.PhysicalKeycode : k.Keycode; return "key_" + OS.GetKeycodeString(code).ToLowerInvariant().Replace(' ', '_'); }
++                if (e is InputEventMouseButton m) return "mouse_" + m.ButtonIndex.ToString().ToLowerInvariant();
++            }
++            else
++            {
++                if (e is InputEventJoypadButton jb) return ForButton(jb.ButtonIndex, f);
++                if (e is InputEventJoypadMotion jm) return ForAxis(jm.Axis, jm.AxisValue, f);
++            }
++        }
++        return "";
++    }
++
++    /// <summary>Actions the player needs that have no pad binding (each is a Deck Verified failure until bound).</summary>
++    public static List<string> PadGaps(PlatformHub.Config c)
++    {
++        var need = c.InputSets.Values.SelectMany(x => x).Distinct().Where(a => !c.DevOnly.Contains(a) && InputMap.HasAction(a));
++        return need.Where(a => !InputMap.ActionGetEvents(a).Any(e => e is InputEventJoypadButton || e is InputEventJoypadMotion)).OrderBy(a => a).ToList();
++    }
++
++    public static readonly string[] Core = { "MoveForward", "MoveBack", "MoveLeft", "MoveRight", "LookLeft", "LookRight", "Jump", "Dodge", "Use", "HandLeft", "HandRight", "ui_accept", "ui_cancel" };
++
++    public static List<string> Validate(PlatformHub.Config c)
++    {
++        var errs = new List<string>();
++        if (c.InputSets.Count == 0) return errs;
++        var cases = new (string name, Family f)[]
++        {
++            ("Xbox Wireless Controller", Family.Xbox), ("PS5 Controller", Family.PlayStation), ("DualSense Wireless Controller", Family.PlayStation),
++            ("Nintendo Switch Pro Controller", Family.Nintendo), ("Steam Deck", Family.Deck), ("Steam Virtual Gamepad", Family.Xbox), ("", Family.Keyboard), ("8BitDo SN30", Family.Generic),
++        };
++        foreach (var (n, f) in cases) if (FamilyOf(n) != f) errs.Add($"glyphs: '{n}' read as {FamilyOf(n)}, expected {f}");
++        if (ForButton(JoyButton.A, Family.PlayStation) != "ps_cross" || ForButton(JoyButton.A, Family.Nintendo) != "switch_b" || ForButton(JoyButton.A, Family.Deck) != "deck_a") errs.Add("glyphs: south button names are wrong");
++        if (ForButton(JoyButton.LeftShoulder, Family.PlayStation) != "ps_l1" || ForAxis(JoyAxis.TriggerRight, 1, Family.Xbox) != "xbox_rt") errs.Add("glyphs: shoulder or trigger names are wrong");
++        foreach (var set in c.InputSets)
++            foreach (var a in set.Value)
++                if (!InputMap.HasAction(a)) errs.Add($"glyphs: input set {set.Key} names {a}, which is not an input action");
++        foreach (var a in Core.Where(x => InputMap.HasAction(x)))
++        {
++            if (For(a, Family.Deck).Length == 0) errs.Add($"glyphs: core action {a} has no pad binding (Deck Verified needs every action on the pad)");
++            if (For(a, Family.Keyboard).Length == 0 && !a.StartsWith("ui_")) Godot.GD.PushWarning($"[glyphs] {a} has no keyboard binding");
++        }
++        var gaps = PadGaps(c);
++        if (gaps.Count > 0) Godot.GD.PushWarning("[glyphs] no pad binding yet (Deck checklist): " + string.Join(", ", gaps));
++        return errs;
++    }
++}
+diff --git a/scripts/Remiris/Platform/PlatformBackend.cs b/scripts/Remiris/Platform/PlatformBackend.cs
+new file mode 100644
+index 00000000..ffc3ec11
+--- /dev/null
++++ b/scripts/Remiris/Platform/PlatformBackend.cs
+@@ -0,0 +1,163 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using Godot;
++
++namespace Remiris.Platform;
++
++/// <summary>
++/// The store layer (systems 12/03, DRAFT; Steam integration plan v1). Game code never talks to a store: it sets flags,
++/// ends talks and asks <see cref="PlatformHub"/> for presence, glyphs and invites. One backend answers at a time:
++/// <see cref="SteamBackend"/> when the GodotSteam extension is loaded and Steam started, else <see cref="LocalBackend"/>
++/// (dev, tests, a DRM-free build). Nothing here needs Steamworks credentials to build or test.
++/// </summary>
++public interface IPlatformBackend
++{
++    string Name { get; }
++    /// <summary>The store is up (Steam running and initialised). Local is always ready.</summary>
++    bool Ready { get; }
++    bool IsUnlocked(string api);
++    /// <summary>Unlock once. Returns true the first time.</summary>
++    bool Unlock(string api);
++    void Progress(string api, int current, int max);
++    void SetPresence(string key, string value);
++    void ClearPresence();
++    /// <summary>Steam overlay: Remote Play Together invite. False when there is no overlay.</summary>
++    bool InviteRemotePlay();
++    /// <summary>Steam overlay store page (the demo's wishlist button). False when there is no overlay.</summary>
++    bool OpenStorePage(long appId);
++    /// <summary>A glyph image path for an action from the store's input layer, or "" (the game's own glyphs then).</summary>
++    string GlyphFor(string action);
++    /// <summary>Running on a Steam Deck (Steam's own answer; the game also checks the OS).</summary>
++    bool OnDeck { get; }
++    void Tick();
++}
++
++/// <summary>Keeps unlocks in a small JSON file (user://platform/local_unlocks.json), so dev builds, tests and a
++/// DRM-free build behave like the store. Presence is kept in memory for the HUD and tests.</summary>
++public sealed class LocalBackend : IPlatformBackend
++{
++    public string Name => "local";
++    public bool Ready => true;
++    public bool OnDeck => false;
++    public string FilePath;
++    readonly HashSet<string> _unlocked = new();
++    public readonly Dictionary<string, string> Presence = new();
++    public readonly Dictionary<string, (int, int)> Shown = new();
++    public int Invites, StoreOpens;
++
++    public LocalBackend(string filePath = "user://platform/local_unlocks.json") { FilePath = filePath; Load(); }
++
++    void Load()
++    {
++        _unlocked.Clear();
++        if (string.IsNullOrEmpty(FilePath) || !Godot.FileAccess.FileExists(FilePath)) return;
++        var v = Json.ParseString(Godot.FileAccess.GetFileAsString(FilePath));
++        if (v.VariantType == Variant.Type.Array) foreach (var s in v.AsGodotArray()) _unlocked.Add(s.AsString());
++    }
++
++    void Save()
++    {
++        if (string.IsNullOrEmpty(FilePath)) return;
++        int slash = FilePath.LastIndexOf('/');
++        if (slash > "user://".Length) DirAccess.MakeDirRecursiveAbsolute(FilePath[..slash]);
++        using var f = Godot.FileAccess.Open(FilePath, Godot.FileAccess.ModeFlags.Write);
++        f?.StoreString(Json.Stringify(new Godot.Collections.Array(_unlocked.OrderBy(x => x).Select(x => Variant.From(x)))));
++    }
++
++    public bool IsUnlocked(string api) => _unlocked.Contains(api);
++    public bool Unlock(string api) { if (!_unlocked.Add(api)) return false; Save(); return true; }
++    public void Progress(string api, int current, int max) => Shown[api] = (current, max);
++    public void SetPresence(string key, string value) { if (string.IsNullOrEmpty(value)) Presence.Remove(key); else Presence[key] = value; }
++    public void ClearPresence() => Presence.Clear();
++    public bool InviteRemotePlay() { Invites++; return false; }
++    public bool OpenStorePage(long appId) { StoreOpens++; return false; }
++    public string GlyphFor(string action) => "";
++    public void Tick() { }
++    public void Reset() { _unlocked.Clear(); Presence.Clear(); Shown.Clear(); Save(); }
++}
++
++/// <summary>
++/// Steam through the GodotSteam GDExtension, called by name so the game builds and runs without it. PLACEHOLDER until
++/// the Steamworks partner account exists: the app id in data/platform/steam.json is 0, so this never starts and the local
++/// backend answers. For a dev test with Valve's sample app set appId 480 (Spacewar) there and install GodotSteam.
++/// Method names are GodotSteam 4.x; check them against the pinned version (one table, <see cref="M"/>).
++/// </summary>
++public sealed class SteamBackend : IPlatformBackend
++{
++    /// <summary>GodotSteam method names in one place (verify on the pinned GodotSteam release).</summary>
++    public static class M
++    {
++        public const string Init = "steamInitEx", Running = "isSteamRunning", Callbacks = "run_callbacks",
++            SetAch = "setAchievement", GetAch = "getAchievement", Store = "storeStats", Progress = "indicateAchievementProgress",
++            SetRp = "setRichPresence", ClearRp = "clearRichPresence", RemotePlay = "activateGameOverlayRemotePlayTogetherInviteDialog",
++            ToStore = "activateGameOverlayToStore", OnDeck = "isSteamRunningOnSteamDeck",
++            InputInit = "inputInit", ActionSet = "getActionSetHandle", ActivateSet = "activateActionSet",
++            DigitalAction = "getDigitalActionHandle", Origins = "getDigitalActionOrigins", GlyphPng = "getGlyphPNGForActionOrigin";
++    }
++
++    readonly GodotObject _s;
++    public string Name => "steam";
++    public bool Ready { get; private set; }
++    bool _storeDirty;
++
++    SteamBackend(GodotObject s) { _s = s; }
++
++    /// <summary>Start Steam when the extension is loaded and an app id is set. Returns null otherwise (then local).</summary>
++    public static SteamBackend TryStart(long appId)
++    {
++        if (appId <= 0 || !Engine.HasSingleton("Steam")) return null;
++        var s = Engine.GetSingleton("Steam");
++        var b = new SteamBackend(s);
++        if (!s.HasMethod(M.Init)) return null;
++        var r = s.Call(M.Init, false);   // embed_callbacks off: Tick() runs them
++        int status = r.VariantType == Variant.Type.Dictionary && r.AsGodotDictionary().ContainsKey("status") ? r.AsGodotDictionary()["status"].AsInt32() : -1;
++        b.Ready = status == 0 && (!s.HasMethod(M.Running) || s.Call(M.Running).AsBool());
++        if (b.Ready && s.HasMethod(M.InputInit)) s.Call(M.InputInit);
++        return b.Ready ? b : null;
++    }
++
++    Variant Try(string method, params Variant[] args) => _s.HasMethod(method) ? _s.Call(method, args) : default;
++
++    public bool OnDeck => Ready && Try(M.OnDeck).AsBool();
++    public bool IsUnlocked(string api)
++    {
++        var r = Try(M.GetAch, api);
++        return r.VariantType == Variant.Type.Dictionary && r.AsGodotDictionary().TryGetValue("achieved", out var a) && a.AsBool();
++    }
++    public bool Unlock(string api)
++    {
++        if (!Ready || IsUnlocked(api)) return false;
++        Try(M.SetAch, api); _storeDirty = true;
++        return true;
++    }
++    public void Progress(string api, int current, int max) { if (Ready && current < max) Try(M.Progress, api, current, max); }
++    public void SetPresence(string key, string value) { if (Ready) Try(M.SetRp, key, value ?? ""); }
++    public void ClearPresence() { if (Ready) Try(M.ClearRp); }
++    public bool InviteRemotePlay() { if (!Ready) return false; Try(M.RemotePlay, 0); return true; }
++    public bool OpenStorePage(long appId) { if (!Ready || appId <= 0) return false; Try(M.ToStore, appId, 0); return true; }
++    public string GlyphFor(string action)
++    {
++        if (!Ready) return "";
++        var h = Try(M.DigitalAction, action);
++        if (h.VariantType == Variant.Type.Nil) return "";
++        var set = Try(M.ActionSet, SteamInputSets.Current);
++        var o = Try(M.Origins, 0, set, h);   // 0 = all controllers
++        if (o.VariantType != Variant.Type.Array || o.AsGodotArray().Count == 0) return "";
++        return Try(M.GlyphPng, o.AsGodotArray()[0], 1, 0).AsString();   // medium size, no flags
++    }
++    public void Tick()
++    {
++        if (!Ready) return;
++        Try(M.Callbacks);
++        if (_storeDirty) { Try(M.Store); _storeDirty = false; }
++    }
++}
++
++/// <summary>The Steam Input action set the game is in (data/platform/steam.json input.sets). PlatformHub moves it.</summary>
++public static class SteamInputSets
++{
++    public static string Current { get; private set; } = "OnFoot";
++    public static event Action<string> Changed;
++    public static void Use(string set) { if (string.IsNullOrEmpty(set) || set == Current) return; Current = set; Changed?.Invoke(set); }
++}
+diff --git a/scripts/Remiris/Platform/PlatformHub.cs b/scripts/Remiris/Platform/PlatformHub.cs
+new file mode 100644
+index 00000000..31125565
+--- /dev/null
++++ b/scripts/Remiris/Platform/PlatformHub.cs
+@@ -0,0 +1,242 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using System.Text.Json;
++using Godot;
++using Remiris.Core;
++
++namespace Remiris.Platform;
++
++/// <summary>
++/// One door to the store (systems 12/03, DRAFT). <see cref="Start"/> once at boot (owed: one line in SystemsBoot or the
++/// boot scene), <see cref="Tick"/> each frame. It watches flags and talks and unlocks the store achievements
++/// (data/platform/achievements.json), keeps rich presence current, and answers invites, store pages and glyphs.
++/// With app id 0 (the placeholder in data/platform/steam.json) it runs on <see cref="LocalBackend"/>.
++/// </summary>
++public static class PlatformHub
++{
++    public const string ConfigPath = "res://data/platform/steam.json";
++    public static IPlatformBackend Backend { get; private set; } = new LocalBackend("");
++    public static bool Started { get; private set; }
++    /// <summary>(achievement id, api) on each new unlock; the HUD toast can listen.</summary>
++    public static event Action<string, string> Unlocked;
++    static readonly HashSet<string> _talks = new();
++    static string _lastPresence = "";
++
++    public sealed class Config
++    {
++        public long AppId, DemoAppId, DevAppId;
++        public readonly Dictionary<string, string> Tokens = new();
++        public readonly HashSet<string> HiddenPlaces = new(), HiddenLabyrinths = new();
++        public readonly Dictionary<string, string[]> InputSets = new();
++        public readonly List<string> CloudSync = new(), CloudSkip = new(), DevOnly = new();
++        public long CloudQuota = 100L << 20; public int CloudMaxFiles = 400;
++        public string DemoRoute = "slice_v1", DemoLastQuest = "q_lab_pyre", DemoSaveFlag = "save.demo", DemoEndCard = "", DemoFeature = "demo", DemoArg = "--demo";
++        public int MinTextPx = 9, TargetFps = 30, DrawBudget = 400; public int[] DeckResolution = { 1280, 800 };
++    }
++
++    static Config _cfg;
++    public static Config Cfg { get { if (_cfg == null) _cfg = LoadConfig(); return _cfg; } }
++    public static void ReloadConfig() => _cfg = null;
++
++    static Config LoadConfig()
++    {
++        var c = new Config();
++        if (!Godot.FileAccess.FileExists(ConfigPath)) return c;
++        using var doc = JsonDocument.Parse(Godot.FileAccess.GetFileAsString(ConfigPath), new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
++        var r = doc.RootElement;
++        long L(JsonElement e, string k) => e.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetInt64() : 0;
++        string S(JsonElement e, string k, string d) => e.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? d : d;
++        IEnumerable<string> A(JsonElement e, string k) => e.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.Array ? v.EnumerateArray().Select(x => x.GetString() ?? "") : Array.Empty<string>();
++        if (r.TryGetProperty("app", out var app)) { c.AppId = L(app, "appId"); c.DemoAppId = L(app, "demoAppId"); c.DevAppId = L(app, "devAppId"); }
++        if (r.TryGetProperty("presence", out var p))
++        {
++            if (p.TryGetProperty("tokens", out var t)) foreach (var kv in t.EnumerateObject()) c.Tokens[kv.Name] = kv.Value.GetString() ?? "";
++            foreach (var x in A(p, "hiddenPlaces")) c.HiddenPlaces.Add(x);
++            foreach (var x in A(p, "hiddenLabyrinths")) c.HiddenLabyrinths.Add(x);
++        }
++        if (r.TryGetProperty("input", out var inp))
++        {
++            if (inp.TryGetProperty("sets", out var sets)) foreach (var kv in sets.EnumerateObject()) c.InputSets[kv.Name] = kv.Value.EnumerateArray().Select(x => x.GetString() ?? "").ToArray();
++            c.DevOnly.AddRange(A(inp, "devOnly"));
++        }
++        if (r.TryGetProperty("cloud", out var cl))
++        {
++            c.CloudSync.AddRange(A(cl, "sync")); c.CloudSkip.AddRange(A(cl, "skip"));
++            if (L(cl, "quotaBytes") > 0) c.CloudQuota = L(cl, "quotaBytes");
++            if (L(cl, "maxFiles") > 0) c.CloudMaxFiles = (int)L(cl, "maxFiles");
++        }
++        if (r.TryGetProperty("demo", out var dm))
++        {
++            c.DemoRoute = S(dm, "route", c.DemoRoute); c.DemoLastQuest = S(dm, "lastQuest", c.DemoLastQuest); c.DemoSaveFlag = S(dm, "saveFlag", c.DemoSaveFlag);
++            c.DemoEndCard = S(dm, "endCard", ""); c.DemoFeature = S(dm, "feature", c.DemoFeature); c.DemoArg = S(dm, "arg", c.DemoArg);
++        }
++        if (r.TryGetProperty("deck", out var dk))
++        {
++            if (L(dk, "minTextPx") > 0) c.MinTextPx = (int)L(dk, "minTextPx");
++            if (L(dk, "targetFps") > 0) c.TargetFps = (int)L(dk, "targetFps");
++            if (L(dk, "drawCallBudget") > 0) c.DrawBudget = (int)L(dk, "drawCallBudget");
++            if (dk.TryGetProperty("resolution", out var res) && res.GetArrayLength() == 2) c.DeckResolution = new[] { res[0].GetInt32(), res[1].GetInt32() };
++        }
++        return c;
++    }
++
++    /// <summary>Pick the backend and hook the events. Safe to call twice. With <paramref name="backend"/> given (tests), uses it.</summary>
++    public static void Start(IPlatformBackend backend = null)
++    {
++        Stop();
++        long id = DemoBuild.IsDemo && Cfg.DemoAppId > 0 ? Cfg.DemoAppId : Cfg.AppId;
++        Backend = backend ?? (IPlatformBackend)SteamBackend.TryStart(id) ?? new LocalBackend();
++        StoryFlags.FlagSet += OnFlag;
++        Remiris.Story.Dialogue.Ended += OnTalk;
++        Started = true;
++        CheckAll();
++    }
++
++    public static void Stop()
++    {
++        if (!Started) return;
++        StoryFlags.FlagSet -= OnFlag;
++        Remiris.Story.Dialogue.Ended -= OnTalk;
++        Started = false; _talks.Clear(); _lastPresence = "";
++    }
++
++    public static void Tick() => Backend.Tick();
++
++    static StoreAchievements.Facts Facts() => new() { TalkEnded = _talks.Contains, Unlocked = Backend.IsUnlocked };
++
++    static void OnFlag(string flag)
++    {
++        var f = Facts();
++        foreach (var d in StoreAchievements.All)
++            if (!Backend.IsUnlocked(d.Api) && StoreAchievements.Touches(d, flag)) Try(d, f);
++    }
++
++    static void OnTalk(string talk)
++    {
++        _talks.Add(talk);
++        var f = Facts();
++        foreach (var d in StoreAchievements.All)
++            if (!Backend.IsUnlocked(d.Api) && d.Rule.AllTerms.Contains("talk:" + talk)) Try(d, f);
++    }
++
++    /// <summary>Every rule against the current flags: after a load, at boot, and after an older save first meets Steam.</summary>
++    public static int CheckAll()
++    {
++        int n = 0; var f = Facts();
++        for (int pass = 0; pass < 2; pass++)   // second pass for rules that read other unlocks (en_all)
++            foreach (var d in StoreAchievements.All) if (!Backend.IsUnlocked(d.Api) && Try(d, f)) n++;
++        return n;
++    }
++
++    static bool Try(StoreAchievements.Def d, StoreAchievements.Facts f)
++    {
++        if (DemoBuild.IsDemo && !DemoBuild.AchievementAllowed(d)) return false;
++        if (StoreAchievements.Holds(d.Rule, f))
++        {
++            if (!Backend.Unlock(d.Api)) return false;
++            Unlocked?.Invoke(d.Id, d.Api);
++            foreach (var other in StoreAchievements.All.Where(o => o.Rule.Kind == "achievements" && o.Rule.Terms.Contains(d.Id) && !Backend.IsUnlocked(o.Api)))
++            {
++                if (StoreAchievements.Holds(other.Rule, f)) { if (Backend.Unlock(other.Api)) Unlocked?.Invoke(other.Id, other.Api); }
++                else Backend.Progress(other.Api, StoreAchievements.ProgressOf(other, f), other.Progress.Length);
++            }
++            return true;
++        }
++        if (d.Progress.Length > 1)
++        {
++            int got = StoreAchievements.ProgressOf(d, f);
++            if (got > 0) Backend.Progress(d.Api, got, d.Progress.Length);
++        }
++        return false;
++    }
++
++    /// <summary>Push presence when it changed (the game calls this on act, place, labyrinth, menu and seat changes).</summary>
++    public static string UpdatePresence(RichPresence.State s)
++    {
++        var (display, args) = RichPresence.For(s, Cfg);
++        string key = display + "|" + string.Join(",", args.Select(kv => kv.Key + "=" + kv.Value));
++        if (key == _lastPresence) return display;
++        _lastPresence = key;
++        Backend.ClearPresence();
++        foreach (var kv in args) Backend.SetPresence(kv.Key, kv.Value);
++        Backend.SetPresence("steam_display", display);
++        if (s.Seats >= 2) { Backend.SetPresence("steam_player_group", "couch"); Backend.SetPresence("steam_player_group_size", s.Seats.ToString()); }
++        return display;
++    }
++
++    /// <summary>Pause menu "Invite to Remote Play". False without Steam (the button then hides).</summary>
++    public static bool InviteRemotePlay() => Backend.InviteRemotePlay();
++
++    /// <summary>The demo's end card button.</summary>
++    public static bool OpenFullGamePage() => Backend.OpenStorePage(Cfg.AppId);
++
++    /// <summary>The Steamworks rich presence file (upload by hand in the partner site).</summary>
++    public static string PresenceVdf()
++    {
++        var sb = new System.Text.StringBuilder("\"lang\"\n{\n\t\"Language\"\t\"english\"\n\t\"Tokens\"\n\t{\n");
++        foreach (var kv in Cfg.Tokens) sb.Append($"\t\t\"{kv.Key}\"\t\"{kv.Value.Replace("\"", "\\\"")}\"\n");
++        return sb.Append("\t}\n}\n").ToString();
++    }
++
++    public static List<string> Validate()
++    {
++        var errs = new List<string>();
++        ReloadConfig();
++        if (!Godot.FileAccess.FileExists(ConfigPath)) return errs;
++        errs.AddRange(StoreAchievements.Validate());
++        errs.AddRange(RichPresence.Validate(Cfg));
++        errs.AddRange(CloudSaves.Validate(Cfg));
++        errs.AddRange(DemoBuild.Validate(Cfg));
++        errs.AddRange(InputGlyphs.Validate(Cfg));
++
++        // the hub end to end on a throwaway local backend
++        var saved = StoryFlags.All.ToList();
++        var oldBackend = Backend; bool wasStarted = Started;
++        var local = new LocalBackend("user://selftest/platform_unlocks.json"); local.Reset();
++        try
++        {
++            StoryFlags.Clear();
++            Start(local);
++            var pyre = StoreAchievements.Get("st_pyre");
++            if (pyre != null)
++            {
++                if (local.IsUnlocked(pyre.Api)) errs.Add("platform: st_pyre unlocked before its flag");
++                StoryFlags.Set("labyrinth.pyre.cleared");
++                if (!local.IsUnlocked(pyre.Api)) errs.Add("platform: st_pyre did not unlock on labyrinth.pyre.cleared");
++            }
++            var trials = StoreAchievements.Get("lb_trial_all");
++            if (trials != null)
++            {
++                StoryFlags.Set("labyrinth.volt.trial"); StoryFlags.Set("labyrinth.aqua.trial");
++                if (!local.Shown.TryGetValue(trials.Api, out var pr) || pr.Item1 != 2 || pr.Item2 != 7) errs.Add("platform: lb_trial_all should show 2 / 7");
++            }
++            var reborn = StoreAchievements.Get("en_reborn");
++            if (reborn != null) { Remiris.Story.Dialogue.RaiseEnded("ng_wake"); if (!local.IsUnlocked(reborn.Api)) errs.Add("platform: en_reborn did not unlock when ng_wake ended"); }
++            var all = StoreAchievements.Get("en_all");
++            if (all != null)
++            {
++                foreach (var e in new[] { "ascension", "the_final_king", "redemption", "the_parting", "the_watch", "iron_seal", "the_unmaking", "damnation" }) StoryFlags.Set("campaign.ending." + e);
++                if (local.IsUnlocked(all.Api)) errs.Add("platform: en_all unlocked with eight endings");
++                StoryFlags.Set("campaign.ending.saiyas_ascension");
++                if (!local.IsUnlocked(all.Api)) errs.Add("platform: en_all did not unlock with all nine endings");
++            }
++            // a load: flags already there, nothing fired
++            Stop(); local.Reset(); StoryFlags.Load(new[] { "labyrinth.pyre.cleared", "quest.main_sc_p_07.done" });
++            Start(local);
++            if (pyre != null && !local.IsUnlocked(pyre.Api)) errs.Add("platform: CheckAll at start missed st_pyre from a loaded save");
++            string disp = UpdatePresence(new RichPresence.State { Act = "2", Place = "twin_mirrors", Seats = 2 });
++            if (!local.Presence.TryGetValue("steam_display", out var sd) || sd != disp || !local.Presence.ContainsKey("place")) errs.Add("platform: presence was not pushed");
++            if (InviteRemotePlay()) errs.Add("platform: the local backend claims a Remote Play invite");
++            if (!PresenceVdf().Contains("#Status_Act")) errs.Add("platform: presence VDF is missing tokens");
++            if (Cfg.AppId != 0) Godot.GD.PushWarning("[platform] steam.json appId is set; make sure it is the real app, not 480");
++        }
++        finally
++        {
++            Stop(); local.Reset();
++            StoryFlags.Load(saved);
++            Backend = oldBackend; if (wasStarted) Start(oldBackend);
++        }
++        return errs;
++    }
++}
+diff --git a/scripts/Remiris/Platform/RichPresence.cs b/scripts/Remiris/Platform/RichPresence.cs
+new file mode 100644
+index 00000000..0d2d93e3
+--- /dev/null
++++ b/scripts/Remiris/Platform/RichPresence.cs
+@@ -0,0 +1,89 @@
++using System.Collections.Generic;
++using System.Linq;
++
++namespace Remiris.Platform;
++
++/// <summary>What friends see in the Steam list. Pure: state in, token and values out (data/platform/steam.json presence).
++/// No spoilers (late places and the last two labyrinths are masked) and no meters (Heart, virtues, endings never shown).</summary>
++public static class RichPresence
++{
++    public sealed class State
++    {
++        public bool Menu, Demo;
++        public string Act = "prologue", Place = "city", Labyrinth = "";
++        public int Seats = 1;
++    }
++
++    public static (string display, Dictionary<string, string> args) For(State s, PlatformHub.Config c)
++    {
++        var a = new Dictionary<string, string>();
++        if (s.Menu) return ("#Status_Menu", a);
++        string act = System.Array.IndexOf(Remiris.Story.QuestData.ActNames, s.Act) >= 0 ? s.Act : "prologue";
++        a["act"] = act;
++        if (s.Demo) return ("#Status_Demo", a);
++        if (!string.IsNullOrEmpty(s.Labyrinth))
++        {
++            a["lab"] = c.HiddenLabyrinths.Contains(s.Labyrinth) || !c.Tokens.ContainsKey("#Lab_" + s.Labyrinth) ? "old" : s.Labyrinth;
++            return ("#Status_Labyrinth", a);
++        }
++        string place = string.IsNullOrEmpty(s.Place) ? "city" : s.Place;
++        a["place"] = c.HiddenPlaces.Contains(place) || !c.Tokens.ContainsKey("#Place_" + place) ? "wilds" : place;
++        return (s.Seats >= 2 ? "#Status_Coop" : "#Status_Act", a);
++    }
++
++    /// <summary>The string Steam would show, with tokens filled (tests and the HUD's own "what friends see" line).</summary>
++    public static string Render(string display, Dictionary<string, string> args, PlatformHub.Config c)
++    {
++        string Fill(string text, int depth)
++        {
++            if (depth > 4) return text;
++            foreach (var kv in args) text = text.Replace("%" + kv.Key + "%", kv.Value);
++            var sb = new System.Text.StringBuilder();
++            for (int i = 0; i < text.Length; i++)
++            {
++                if (text[i] == '{' && i + 1 < text.Length && text[i + 1] == '#')
++                {
++                    int end = text.IndexOf('}', i);
++                    if (end > i) { string tok = text.Substring(i + 1, end - i - 1); sb.Append(c.Tokens.TryGetValue(tok, out var v) ? Fill(v, depth + 1) : tok); i = end; continue; }
++                }
++                sb.Append(text[i]);
++            }
++            return sb.ToString();
++        }
++        return c.Tokens.TryGetValue(display, out var t) ? Fill(t, 0) : display;
++    }
++
++    public static List<string> Validate(PlatformHub.Config c)
++    {
++        var errs = new List<string>();
++        if (c.Tokens.Count == 0) return errs;
++        foreach (var kv in c.Tokens)
++        {
++            if (!kv.Key.StartsWith("#")) errs.Add($"presence: token {kv.Key} must start with #");
++            string low = kv.Value.ToLowerInvariant();
++            foreach (var bad in new[] { "heart", "virtue", "evil", "good path", "ending", "celestial", "moon", "cassius" })
++                if (low.Contains(bad)) errs.Add($"presence: {kv.Key} gives away '{bad}'");
++        }
++        foreach (var act in Remiris.Story.QuestData.ActNames) if (!c.Tokens.ContainsKey("#Act_" + act)) errs.Add("presence: no token for act " + act);
++        foreach (var r in Remiris.Systems.Achievements.Regions)
++            if (!c.HiddenPlaces.Contains(r) && !c.Tokens.ContainsKey("#Place_" + r)) errs.Add("presence: region has no place token: " + r);
++        var cases = new (State s, string want)[]
++        {
++            (new State { Menu = true }, "In the menus"),
++            (new State { Act = "1", Place = "city" }, "Act 1, the city"),
++            (new State { Act = "4", Place = "kings_tomb" }, "Act 4, the wilds"),
++            (new State { Act = "3", Labyrinth = "draw" }, "Act 3, in an old labyrinth"),
++            (new State { Act = "2", Labyrinth = "volt" }, "Act 2, in the Volt labyrinth"),
++            (new State { Act = "2", Place = "twin_mirrors", Seats = 2 }, "Act 2, the Twin Mirrors, two players"),
++            (new State { Demo = true, Act = "prologue" }, "Playing the demo: The Festival"),
++        };
++        foreach (var (s, want) in cases)
++        {
++            var (d, a) = For(s, c);
++            string got = Render(d, a, c);
++            if (got != want) errs.Add($"presence: expected '{want}', got '{got}'");
++            if (got.Length > 256) errs.Add("presence: longer than Steam's 256");
++        }
++        return errs;
++    }
++}
+diff --git a/scripts/Remiris/Platform/StoreAchievements.cs b/scripts/Remiris/Platform/StoreAchievements.cs
+new file mode 100644
+index 00000000..643cfe52
+--- /dev/null
++++ b/scripts/Remiris/Platform/StoreAchievements.cs
+@@ -0,0 +1,175 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using System.Text.Json;
++using Remiris.Core;
++
++namespace Remiris.Platform;
++
++/// <summary>
++/// The 67 achievements (data/platform/achievements.json, built by gen_steam.py from the story thread's list) and their
++/// rules. A rule is {"any": [...]} or {"all": [...]} of terms, or {"achievements": [...]} (other unlocks; the store keeps
++/// those across New Game+). A term is a flag, a flag with one "*" standing for one id part ("labyrinth.*.trial"),
++/// "talk:&lt;id&gt;" (a talk that ended), or a nested rule. Value flags match as "key=value". No rule names a virtue or the
++/// Heart (the story's "no meter leaks" rule).
++/// </summary>
++public static class StoreAchievements
++{
++    public const string FilePath = "res://data/platform/achievements.json";
++
++    public sealed class Rule
++    {
++        public string Kind = "any";              // any | all | achievements
++        public readonly List<string> Terms = new();
++        public readonly List<Rule> Nested = new();
++        public IEnumerable<string> AllTerms => Terms.Concat(Nested.SelectMany(n => n.AllTerms));
++    }
++
++    public sealed class Def
++    {
++        public string Id, Api, Group, Name, Desc, When;
++        public bool Hidden, BothSeats;
++        public Rule Rule;
++        public string[] Progress = Array.Empty<string>();
++    }
++
++    static List<Def> _defs;
++    public static IReadOnlyList<Def> All { get { Ensure(); return _defs; } }
++    public static Def Get(string id) => All.FirstOrDefault(d => d.Id == id);
++    public static void Reload() { _defs = null; Ensure(); }
++
++    static void Ensure()
++    {
++        if (_defs != null) return;
++        _defs = new();
++        if (!Godot.FileAccess.FileExists(FilePath)) return;
++        using var doc = JsonDocument.Parse(Godot.FileAccess.GetFileAsString(FilePath), new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
++        foreach (var a in doc.RootElement.GetProperty("achievements").EnumerateArray())
++        {
++            var d = new Def
++            {
++                Id = Str(a, "id"), Api = Str(a, "api"), Group = Str(a, "group"), Name = Str(a, "name"), Desc = Str(a, "desc"), When = Str(a, "when"),
++                Hidden = a.TryGetProperty("hidden", out var h) && h.ValueKind == JsonValueKind.True,
++                BothSeats = a.TryGetProperty("bothSeats", out var b) && b.ValueKind == JsonValueKind.True,
++                Rule = a.TryGetProperty("rule", out var r) ? ParseRule(r) : new Rule(),
++            };
++            if (a.TryGetProperty("progress", out var p) && p.ValueKind == JsonValueKind.Array) d.Progress = p.EnumerateArray().Select(x => x.GetString() ?? "").ToArray();
++            _defs.Add(d);
++        }
++    }
++
++    static string Str(JsonElement e, string k) => e.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : "";
++
++    public static Rule ParseRule(JsonElement e)
++    {
++        var r = new Rule();
++        foreach (var kind in new[] { "any", "all", "achievements" })
++        {
++            if (!e.TryGetProperty(kind, out var list) || list.ValueKind != JsonValueKind.Array) continue;
++            r.Kind = kind;
++            foreach (var t in list.EnumerateArray())
++                if (t.ValueKind == JsonValueKind.String) r.Terms.Add(t.GetString() ?? "");
++                else if (t.ValueKind == JsonValueKind.Object) r.Nested.Add(ParseRule(t));
++            break;
++        }
++        return r;
++    }
++
++    /// <summary>What a rule can see: flags, talks that ended, and other unlocks.</summary>
++    public sealed class Facts
++    {
++        public Func<string, bool> Has = StoryFlags.Has;
++        public Func<IEnumerable<string>> Flags = () => StoryFlags.All;
++        public Func<string, bool> TalkEnded = _ => false;
++        public Func<string, bool> Unlocked = _ => false;
++    }
++
++    /// <summary>"labyrinth.*.trial" matches "labyrinth.volt.trial" (one id part, no dots). "emb.*.depth=brim" matches the value too.</summary>
++    public static bool Matches(string pattern, string flag)
++    {
++        int star = pattern.IndexOf('*');
++        if (star < 0) return pattern == flag;
++        string pre = pattern[..star], post = pattern[(star + 1)..];
++        if (flag.Length < pre.Length + post.Length + 1 || !flag.StartsWith(pre, StringComparison.Ordinal) || !flag.EndsWith(post, StringComparison.Ordinal)) return false;
++        string mid = flag.Substring(pre.Length, flag.Length - pre.Length - post.Length);
++        return mid.Length > 0 && mid.IndexOf('.') < 0 && mid.IndexOf('=') < 0;
++    }
++
++    public static bool TermHolds(string term, Facts f)
++    {
++        if (term.StartsWith("talk:", StringComparison.Ordinal)) return f.TalkEnded(term[5..]);
++        if (term.IndexOf('*') < 0) return f.Has(term);
++        foreach (var flag in f.Flags()) if (Matches(term, flag)) return true;
++        return false;
++    }
++
++    public static bool Holds(Rule r, Facts f)
++    {
++        if (r == null) return false;
++        switch (r.Kind)
++        {
++            case "achievements":
++                return r.Terms.Count > 0 && r.Terms.All(id => { var d = Get(id); return d != null && f.Unlocked(d.Api); });
++            case "all":
++                return (r.Terms.Count + r.Nested.Count) > 0 && r.Terms.All(t => TermHolds(t, f)) && r.Nested.All(n => Holds(n, f));
++            default:
++                return r.Terms.Any(t => TermHolds(t, f)) || r.Nested.Any(n => Holds(n, f));
++        }
++    }
++
++    /// <summary>How many of the progress list hold (flags or, for en_all, unlocks).</summary>
++    public static int ProgressOf(Def d, Facts f) => d.Rule.Kind == "achievements"
++        ? d.Progress.Count(id => { var x = Get(id); return x != null && f.Unlocked(x.Api); })
++        : d.Progress.Count(t => TermHolds(t, f));
++
++    /// <summary>Could setting this flag change the rule? (cheap filter before <see cref="Holds"/>).</summary>
++    public static bool Touches(Def d, string flag) => d.Rule.AllTerms.Any(t => !t.StartsWith("talk:") && Matches(t, flag)) || d.Rule.Kind == "achievements";
++
++    public static List<string> Validate()
++    {
++        var errs = new List<string>();
++        Reload();
++        if (!Godot.FileAccess.FileExists(FilePath)) return errs;
++        if (All.Count != 67) errs.Add($"store achievements: {All.Count} rows, the story's list has 67");
++        foreach (var g in All.GroupBy(d => d.Id).Where(g => g.Count() > 1)) errs.Add("store achievements: id twice: " + g.Key);
++        foreach (var g in All.GroupBy(d => d.Api).Where(g => g.Count() > 1)) errs.Add("store achievements: Steam API name twice: " + g.Key);
++        foreach (var d in All)
++        {
++            if (!System.Text.RegularExpressions.Regex.IsMatch(d.Api, "^ACH_[A-Z0-9_]{1,120}$")) errs.Add($"store achievements: {d.Id}: bad Steam API name '{d.Api}'");
++            if (d.Name.Length == 0 || d.Desc.Length == 0) errs.Add($"store achievements: {d.Id}: needs a name and a description");
++            if (d.Name.Length > 128 || d.Desc.Length > 255) errs.Add($"store achievements: {d.Id}: name or description too long for Steam");
++            var terms = d.Rule.AllTerms.ToList();
++            if (terms.Count == 0) errs.Add($"store achievements: {d.Id}: no rule");
++            foreach (var t in terms)
++            {
++                string low = t.ToLowerInvariant();
++                if (low.Contains("virtue") || low.Contains("heart.")) errs.Add($"store achievements: {d.Id}: rule reads a meter ({t}); achievements reward deeds only");
++                if (d.Rule.Kind == "achievements") { if (Get(t) == null) errs.Add($"store achievements: {d.Id}: names unknown achievement {t}"); continue; }
++                if (t.StartsWith("talk:") || t.IndexOf('*') >= 0) continue;
++                if (!Remiris.Systems.FlagRegistry.IsKnown(t)) Godot.GD.PushWarning($"[store achievements] {d.Id}: flag not in the registry yet: {t}");
++            }
++        }
++        // rule checks on a throwaway fact set
++        var flags = new HashSet<string> { "labyrinth.volt.trial", "emb.pyre.depth=brim", "campaign.priest.spared.reader" };
++        var unlocked = new HashSet<string>();
++        var f = new Facts { Has = flags.Contains, Flags = () => flags, Unlocked = unlocked.Contains, TalkEnded = t => t == "ng_wake" };
++        bool Ok(string id) { var d = Get(id); return d != null && Holds(d.Rule, f); }
++        if (!Matches("labyrinth.*.trial", "labyrinth.volt.trial") || Matches("labyrinth.*.trial", "labyrinth.volt.x.trial") || Matches("labyrinth.*.trial", "labyrinth..trial"))
++            errs.Add("store achievements: wildcard match is wrong");
++        if (Get("lb_trial_first") != null && !Ok("lb_trial_first")) errs.Add("store achievements: lb_trial_first should hold after one Trial");
++        if (Get("lb_trial_all") != null && Ok("lb_trial_all")) errs.Add("store achievements: lb_trial_all should not hold after one Trial");
++        if (Get("pw_brim") != null && !Ok("pw_brim")) errs.Add("store achievements: pw_brim should hold on emb.pyre.depth=brim");
++        if (Get("cu_spared") != null && !Ok("cu_spared")) errs.Add("store achievements: cu_spared should hold after a spare");
++        if (Get("cu_reader") != null && !Ok("cu_reader")) errs.Add("store achievements: cu_reader holds on a kill or a spare");
++        if (Get("en_reborn") != null && !Ok("en_reborn")) errs.Add("store achievements: en_reborn should hold when ng_wake ends");
++        var all = Get("en_all");
++        if (all != null)
++        {
++            if (Ok("en_all")) errs.Add("store achievements: en_all holds with no endings");
++            foreach (var id in all.Rule.Terms) { var x = Get(id); if (x != null) unlocked.Add(x.Api); }
++            if (!Ok("en_all")) errs.Add("store achievements: en_all should hold once every ending is unlocked");
++            if (ProgressOf(all, f) != all.Progress.Length) errs.Add("store achievements: en_all progress count is wrong");
++        }
++        return errs;
++    }
++}
+diff --git a/scripts/Remiris/Systems/SystemsData.cs b/scripts/Remiris/Systems/SystemsData.cs
+index 004a6c7a..aaf6e9c6 100644
+--- a/scripts/Remiris/Systems/SystemsData.cs
++++ b/scripts/Remiris/Systems/SystemsData.cs
+@@ -34,6 +34,7 @@ public static class SystemsData
+         errs.AddRange(RabbitFolk.Validate());
+         errs.AddRange(MusicRules.Validate());
+         errs.AddRange(Ascension.Validate());
++        errs.AddRange(Remiris.Platform.PlatformHub.Validate());
+         errs.AddRange(QaRunner.Validate());
+         return errs;
+     }
+-- 
+2.43.0
+

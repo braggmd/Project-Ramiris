@@ -1,0 +1,1044 @@
+From 32264e807d684d123fae85cb2a3bb985de41bd6f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 19:59:42 +0000
+Subject: v9 co-op C1 (OPTION): the real player controller once per seat
+
+Seat 2 reads its own copy of the InputMap on pad 2 (CoopInput); seat 1 keeps pad 1, keyboard and mouse.
+The co-op camera owns each seat's heading. First-player lookups go through PlayableRoster (Seat1 / NearestPlayer / Players).
+The coop yard now runs two real players. HUD key for seat 1 moves to V (H is help).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVHa6o2W5yrN6W8ceBt
+---
+ scripts/Remiris/AI/EnemyAI.cs                 |   2 +-
+ scripts/Remiris/AI/EnemyCaster.cs             |   2 +-
+ scripts/Remiris/AI/LiveBrain.cs               |   4 +-
+ scripts/Remiris/AI/PrologueDirector.cs        |   2 +-
+ scripts/Remiris/Coop/CoopContract.cs          |   2 +-
+ scripts/Remiris/Coop/CoopInput.cs             | 133 ++++++++++++++++++
+ scripts/Remiris/Coop/CoopYard.cs              |  53 +++++--
+ scripts/Remiris/Coop/DynamicSplitCamera.cs    |   4 +-
+ scripts/Remiris/Coop/PlayableActor.cs         |  40 ++++++
+ scripts/Remiris/Debug/Dbg.cs                  |   2 +-
+ scripts/Remiris/Debug/FeelYard.cs             |   2 +-
+ scripts/Remiris/Debug/SessionLog.cs           |   2 +-
+ scripts/Remiris/Player/PlayerController.cs    |  99 +++++++------
+ .../Remiris/Player/PlayerControllerCoop.cs    |  40 ++++++
+ .../Player/PlayerControllerPowerDual.cs       |   2 +-
+ scripts/Remiris/Player/PlayerControllerV74.cs |   4 +-
+ scripts/Remiris/Prologue/PublicSpareBeat.cs   |   2 +-
+ scripts/Remiris/Remiris/AquaWard.cs           |   4 +-
+ scripts/Remiris/Remiris/PyreCasts.cs          |   8 +-
+ scripts/Remiris/Shared/Constants.cs           |   3 +
+ scripts/Remiris/Tests/CoreLoopTestCoopC1.cs   |  91 ++++++++++++
+ scripts/Remiris/Tests/CoreLoopTestV6.cs       |   2 +-
+ scripts/Remiris/V6/PlayerControllerV6.cs      |   4 +-
+ 23 files changed, 426 insertions(+), 81 deletions(-)
+ create mode 100644 scripts/Remiris/Coop/CoopInput.cs
+ create mode 100644 scripts/Remiris/Player/PlayerControllerCoop.cs
+ create mode 100644 scripts/Remiris/Tests/CoreLoopTestCoopC1.cs
+
+diff --git a/scripts/Remiris/AI/EnemyAI.cs b/scripts/Remiris/AI/EnemyAI.cs
+index 556ffb84..c4952501 100644
+--- a/scripts/Remiris/AI/EnemyAI.cs
++++ b/scripts/Remiris/AI/EnemyAI.cs
+@@ -439,7 +439,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
+     {
+         var near = Remiris.Coop.PlayableRoster.Nearest(GlobalPosition);
+         if (near != null) return near;
+-        return GetTree()?.GetFirstNodeInGroup("player") as IStealthTarget;
++        return Remiris.Coop.PlayableRoster.Seat1(GetTree()) as IStealthTarget ?? GetTree()?.GetFirstNodeInGroup("player") as IStealthTarget;
+     }
+ 
+     public override void _Ready()
+diff --git a/scripts/Remiris/AI/EnemyCaster.cs b/scripts/Remiris/AI/EnemyCaster.cs
+index 45e0a132..01542a9a 100644
+--- a/scripts/Remiris/AI/EnemyCaster.cs
++++ b/scripts/Remiris/AI/EnemyCaster.cs
+@@ -63,7 +63,7 @@ public partial class EnemyCaster : Node
+     public override void _EnterTree() => All.Add(this);
+     public override void _ExitTree() { All.Remove(this); DropVisuals(); }
+ 
+-    PlayerController Player => GetTree()?.GetFirstNodeInGroup("player") as PlayerController;
++    PlayerController Player => Remiris.Coop.PlayableRoster.NearestPlayer(GetTree(), _e != null && GodotObject.IsInstanceValid(_e) ? _e.GlobalPosition : Vector3.Zero);   // C1: the nearer player
+ 
+     bool Broken => _e.State is AiState.Staggered or AiState.Stunned or AiState.Dead || _e.Host.Has(StatusIds.Frozen) || _e.Host.IsStunned;
+ 
+diff --git a/scripts/Remiris/AI/LiveBrain.cs b/scripts/Remiris/AI/LiveBrain.cs
+index 1f2d8875..7c784b8e 100644
+--- a/scripts/Remiris/AI/LiveBrain.cs
++++ b/scripts/Remiris/AI/LiveBrain.cs
+@@ -271,7 +271,7 @@ public static class LiveBrain
+     {
+         if (b.Body is not Node3D n) return;
+         var player = Remiris.Coop.PlayableRoster.Nearest(n.GlobalPosition)?.Body
+-            ?? n.GetTree()?.GetFirstNodeInGroup("player") as Node3D;
++            ?? Remiris.Coop.PlayableRoster.Seat1(n.GetTree()) as Node3D ?? n.GetTree()?.GetFirstNodeInGroup("player") as Node3D;
+         if (player == null) return;
+         AiScore.Score(n.GlobalPosition, player.GlobalPosition, b.Human ? 2f : 1f, b.Body is EnemyAI e && e.State == AiState.Strike, 1);
+     }
+@@ -372,7 +372,7 @@ public static class LiveBrain
+     {
+         if (body is not Node3D n) return Vector3.Right;
+         var player = Remiris.Coop.PlayableRoster.Nearest(n.GlobalPosition)?.Body
+-            ?? n.GetTree()?.GetFirstNodeInGroup("player") as Node3D;
++            ?? Remiris.Coop.PlayableRoster.Seat1(n.GetTree()) as Node3D ?? n.GetTree()?.GetFirstNodeInGroup("player") as Node3D;
+         var away = player == null ? Vector3.Right : n.GlobalPosition - player.GlobalPosition;
+         away.Y = 0f;
+         return away.LengthSquared() < 0.01f ? Vector3.Right : away.Normalized();
+diff --git a/scripts/Remiris/AI/PrologueDirector.cs b/scripts/Remiris/AI/PrologueDirector.cs
+index da5f0d4f..1a1073dd 100644
+--- a/scripts/Remiris/AI/PrologueDirector.cs
++++ b/scripts/Remiris/AI/PrologueDirector.cs
+@@ -334,7 +334,7 @@ public partial class PrologueDirector : Node3D
+         SceneSwitcher.Instance?.Load(SceneSwitcher.PlazaPath);
+     }
+ 
+-    PlayerController FindChild() => GetTree().GetFirstNodeInGroup("player") as PlayerController
++    PlayerController FindChild() => Remiris.Coop.PlayableRoster.Seat1(GetTree())
+         ?? GetParent().GetNodeOrNull<PlayerController>("Player");
+ 
+     // ------------------------------------------------------------------ goal hooks
+diff --git a/scripts/Remiris/Coop/CoopContract.cs b/scripts/Remiris/Coop/CoopContract.cs
+index e4e1603f..67f55617 100644
+--- a/scripts/Remiris/Coop/CoopContract.cs
++++ b/scripts/Remiris/Coop/CoopContract.cs
+@@ -86,7 +86,7 @@ public static class PlayerSlots
+             var slot = _slots[0];
+             if (slot.Body == null || !GodotObject.IsInstanceValid(slot.Body))
+             {
+-                var body = (Engine.GetMainLoop() as SceneTree)?.GetFirstNodeInGroup("player") as Node3D;
++                var body = PlayableRoster.Seat1(Engine.GetMainLoop() as SceneTree) as Node3D ?? (Engine.GetMainLoop() as SceneTree)?.GetFirstNodeInGroup("player") as Node3D;
+                 if (body is Remiris.Player.PlayerController player)
+                     AttachLocal(player, player.Cam?.Camera, player.Hud);
+                 else if (body != null)
+diff --git a/scripts/Remiris/Coop/CoopInput.cs b/scripts/Remiris/Coop/CoopInput.cs
+new file mode 100644
+index 00000000..e69be31b
+--- /dev/null
++++ b/scripts/Remiris/Coop/CoopInput.cs
+@@ -0,0 +1,133 @@
++using System.Collections.Generic;
++using System.Linq;
++using Godot;
++using Remiris.Core;
++using Remiris.Shared;
++
++namespace Remiris.Coop;
++
++/// <summary>
++/// C1 (v9 co-op, OPTION): one InputMap per seat. Godot's Input has no device argument, so seat 2 gets its own copy of
++/// every game action ("p2_Jump"), whose pad events name pad 2 only. While co-op is on, seat 1's pad events name pad 1
++/// only, so the two pads never drive each other. Keyboard and mouse stay with seat 1, except a small couch-test block
++/// for seat 2 (IJKL move, Enter jump, U/O turn, N HUD) that is taken off seat 1 while co-op is on.
++/// End() puts the map back exactly as it was. Menus (ui_*) are not copied: they stay with whoever opens them.
++/// </summary>
++public static class CoopInput
++{
++    public const string P2Prefix = "p2_";
++    /// <summary>Pad index for each seat while co-op is on. Seat 1 = pad 0, seat 2 = pad 1.</summary>
++    public static readonly int[] PadOf = { 0, 1 };
++    public static bool Active { get; private set; }
++
++    /// <summary>Seat 2's keyboard stand-in (for testing on one PC). Physical keys.</summary>
++    public static readonly Dictionary<string, Key[]> P2Keys = new()
++    {
++        [InputActions.MoveForward] = new[] { Key.I },
++        [InputActions.MoveBack] = new[] { Key.K },
++        [InputActions.MoveLeft] = new[] { Key.J },
++        [InputActions.MoveRight] = new[] { Key.L },
++        [InputActions.Jump] = new[] { Key.Enter },
++        [InputActions.LookLeft] = new[] { Key.U },
++        [InputActions.LookRight] = new[] { Key.O },
++        [Constants.CoopHudAction] = new[] { Key.N },
++    };
++    /// <summary>Seat 1's keyboard keys for the co-op HUD (pad: PadMap.CoopHud).</summary>
++    public static readonly Key[] P1HudKeys = { Key.V };   // H is the help toggle
++
++    static readonly Dictionary<string, string> _p2 = new();
++    static readonly List<(string action, InputEvent ev)> _removed = new();
++    static readonly List<(InputEventJoypadButton b, int dev)> _padButtons = new();
++    static readonly List<(InputEventJoypadMotion m, int dev)> _padAxes = new();
++    static readonly List<string> _added = new();
++
++    /// <summary>The action name a seat reads. Seat 1 and menu actions are unchanged.</summary>
++    public static string Act(int seat, string action)
++    {
++        if (seat <= 0 || action == null || action.StartsWith("ui_")) return action;
++        if (!_p2.TryGetValue(action, out var n)) _p2[action] = n = P2Prefix + action;
++        return n;
++    }
++
++    /// <summary>True when this raw event belongs to the seat. Off co-op, everything belongs to seat 1.</summary>
++    public static bool EventFor(int seat, InputEvent e)
++    {
++        if (!Active) return seat == 0;
++        switch (e)
++        {
++            case InputEventJoypadButton or InputEventJoypadMotion:
++                return e.Device == PadOf[Mathf.Clamp(seat, 0, 1)];
++            case InputEventKey k:
++                bool p2Key = P2Keys.Values.Any(ks => ks.Contains(k.PhysicalKeycode) || ks.Contains(k.Keycode));
++                return seat == 1 ? p2Key : !p2Key;
++            default:
++                return seat == 0;   // mouse, touch, actions pressed by code: seat 1
++        }
++    }
++
++    /// <summary>Turns co-op input on. Safe to call twice.</summary>
++    public static void Begin()
++    {
++        if (Active) return;
++        Active = true;
++        EnsureHudAction();
++        var p2KeySet = P2Keys.Values.SelectMany(k => k).ToHashSet();
++        foreach (var action in InputMap.GetActions().Select(a => a.ToString()).ToList())
++        {
++            if (action.StartsWith("ui_") || action.StartsWith(P2Prefix)) continue;
++            var events = InputMap.ActionGetEvents(action);
++            string p2 = Act(1, action);
++            if (!InputMap.HasAction(p2)) { InputMap.AddAction(p2, InputMap.ActionGetDeadzone(action)); _added.Add(p2); }
++            foreach (var ev in events)
++            {
++                if (ev is InputEventJoypadButton jb)
++                {
++                    var copy = (InputEventJoypadButton)jb.Duplicate(); copy.Device = PadOf[1];
++                    InputMap.ActionAddEvent(p2, copy);
++                    _padButtons.Add((jb, jb.Device)); jb.Device = PadOf[0];
++                }
++                else if (ev is InputEventJoypadMotion jm)
++                {
++                    var copy = (InputEventJoypadMotion)jm.Duplicate(); copy.Device = PadOf[1];
++                    InputMap.ActionAddEvent(p2, copy);
++                    _padAxes.Add((jm, jm.Device)); jm.Device = PadOf[0];
++                }
++                else if (ev is InputEventKey key && (p2KeySet.Contains(key.PhysicalKeycode) || p2KeySet.Contains(key.Keycode)))
++                {
++                    InputMap.ActionEraseEvent(action, ev);
++                    _removed.Add((action, ev));
++                }
++            }
++            // Re-adding an event with a changed device is how Godot notices it; erase and add the pad events back.
++            foreach (var ev in InputMap.ActionGetEvents(action).Where(x => x is InputEventJoypadButton or InputEventJoypadMotion).ToList())
++            { InputMap.ActionEraseEvent(action, ev); InputMap.ActionAddEvent(action, ev); }
++            if (P2Keys.TryGetValue(action, out var keys))
++                foreach (var k in keys) InputMap.ActionAddEvent(p2, new InputEventKey { PhysicalKeycode = k, Device = -1 });
++        }
++    }
++
++    /// <summary>Puts the InputMap back as it was before Begin().</summary>
++    public static void End()
++    {
++        if (!Active) return;
++        Active = false;
++        foreach (var (b, dev) in _padButtons) b.Device = dev;
++        foreach (var (m, dev) in _padAxes) m.Device = dev;
++        foreach (var action in InputMap.GetActions().Select(a => a.ToString()).Where(a => !a.StartsWith(P2Prefix)).ToList())
++            foreach (var ev in InputMap.ActionGetEvents(action).Where(x => x is InputEventJoypadButton or InputEventJoypadMotion).ToList())
++            { InputMap.ActionEraseEvent(action, ev); InputMap.ActionAddEvent(action, ev); }
++        foreach (var (action, ev) in _removed) if (InputMap.HasAction(action)) InputMap.ActionAddEvent(action, ev);
++        foreach (var a in _added) if (InputMap.HasAction(a)) InputMap.EraseAction(a);
++        _padButtons.Clear(); _padAxes.Clear(); _removed.Clear(); _added.Clear();
++    }
++
++    /// <summary>The hold-to-show co-op HUD action (Oriid 12/02 14:18 ET). PS5 touchpad on the pad, V on the keyboard.</summary>
++    public static void EnsureHudAction()
++    {
++        string a = Constants.CoopHudAction;
++        if (InputMap.HasAction(a)) return;
++        InputMap.AddAction(a, 0.2f);
++        foreach (var k in P1HudKeys) InputMap.ActionAddEvent(a, new InputEventKey { PhysicalKeycode = k, Device = -1 });
++        InputMap.ActionAddEvent(a, new InputEventJoypadButton { ButtonIndex = JoyButton.Touchpad, Device = -1 });
++    }
++}
+diff --git a/scripts/Remiris/Coop/CoopYard.cs b/scripts/Remiris/Coop/CoopYard.cs
+index 30262348..e61c5a30 100644
+--- a/scripts/Remiris/Coop/CoopYard.cs
++++ b/scripts/Remiris/Coop/CoopYard.cs
+@@ -15,7 +15,7 @@ public sealed class CoopDevices
+     public CoopDevices(int pad, Key f, Key b, Key l, Key r, Key jump, Key turnL, Key turnR, Key hud)
+     { Pad = pad; _f = f; _b = b; _l = l; _r = r; _jump = jump; _turnL = turnL; _turnR = turnR; _hud = hud; }
+ 
+-    public static readonly CoopDevices P1 = new(0, Key.W, Key.S, Key.A, Key.D, Key.Space, Key.Q, Key.E, Key.H);
++    public static readonly CoopDevices P1 = new(0, Key.W, Key.S, Key.A, Key.D, Key.Space, Key.Q, Key.E, Key.V);
+     public static readonly CoopDevices P2 = new(1, Key.I, Key.K, Key.J, Key.L, Key.Enter, Key.U, Key.O, Key.N);
+     /// <summary>Hold to show the full co-op HUD. Pad: the PS5 touchpad press, free in PadMap today [my pick; Xbox has no
+     /// touchpad, so it needs a second home when the real binding moves to PadMap in C1].</summary>
+@@ -81,8 +81,12 @@ public partial class CoopStandIn : CharacterBody3D
+ public partial class CoopYard : Node3D
+ {
+     public static bool Pending;
+-    public CoopStandIn P1 { get; private set; }
+-    public CoopStandIn P2 { get; private set; }
++    /// <summary>C1: the real player controller, once per seat. `--coop-standins` brings back the plain C0 bodies.</summary>
++    public CharacterBody3D P1 { get; private set; }
++    public CharacterBody3D P2 { get; private set; }
++    public Remiris.Player.PlayerController Real1 => P1 as Remiris.Player.PlayerController;
++    public Remiris.Player.PlayerController Real2 => P2 as Remiris.Player.PlayerController;
++    public bool StandIns { get; private set; }
+     public DynamicSplitCamera Rig { get; private set; }
+     public bool ScriptedHudA, ScriptedHudB;
+     Node3D _plaza;
+@@ -95,7 +99,8 @@ public partial class CoopYard : Node3D
+     public override void _Ready()
+     {
+         _plaza = GD.Load<PackedScene>(Core.SceneSwitcher.PlazaPath).Instantiate<Node3D>();
+-        foreach (var n in new[] { "Player", "Prologue", "Dummies" })
++        StandIns = System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--coop-standins") >= 0;
++        foreach (var n in StandIns ? new[] { "Player", "Prologue", "Dummies" } : new[] { "Prologue", "Dummies" })
+         {
+             var node = _plaza.GetNodeOrNull(n);
+             if (node != null) { _plaza.RemoveChild(node); node.Free(); }
+@@ -106,15 +111,33 @@ public partial class CoopYard : Node3D
+         roof.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = Vector3.One * RoofSize } });
+         roof.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = Vector3.One * RoofSize }, MaterialOverride = HumanRig.Mat(new Color("#6E5A44")) });
+         AddChild(roof);
+-        P1 = CoopStandIn.Make("CoopP1", CoopDevices.P1, new HumanRig.Look { Shirt = new Color("#8A5A2B"), Pants = new Color("#3A3028") });
+-        P2 = CoopStandIn.Make("CoopP2", CoopDevices.P2, new HumanRig.Look { Shirt = new Color("#2E4A6B"), Pants = new Color("#2A2A30") });
+-        AddChild(P1); AddChild(P2);
++        if (StandIns)
++        {
++            var s1 = CoopStandIn.Make("CoopP1", CoopDevices.P1, new HumanRig.Look { Shirt = new Color("#8A5A2B"), Pants = new Color("#3A3028") });
++            var s2 = CoopStandIn.Make("CoopP2", CoopDevices.P2, new HumanRig.Look { Shirt = new Color("#2E4A6B"), Pants = new Color("#2A2A30") });
++            AddChild(s1); AddChild(s2);
++            P1 = s1; P2 = s2;
++        }
++        else
++        {
++            // Seat 1 is the plaza's own player, so everything the plaza wires to it still works. Seat 2 is a second copy
++            // of the same scene with Seat = 1: its own pad, its own copy of the InputMap (CoopInput), same powers and moves.
++            CoopInput.Begin();
++            P1 = _plaza.GetNode<Remiris.Player.PlayerController>("Player");
++            var p2 = GD.Load<PackedScene>(PlayerScenePath).Instantiate<Remiris.Player.PlayerController>();
++            p2.Name = "Player2"; p2.Seat = 1;
++            AddChild(p2);
++            P2 = p2;
++            var hud2 = p2.GetNodeOrNull<CanvasLayer>("Hud");
++            if (hud2 != null) hud2.Visible = false;   // C1: one HUD for now; a HUD per half is the next step
++        }
+         P1.GlobalPosition = Spawn; P2.GlobalPosition = Spawn + new Vector3(2f, 0f, 0f);
+         Rig = new DynamicSplitCamera { Name = "CoopCamera" };
+         AddChild(Rig);
+         Rig.Bind(P1, P2, 0f);
+-        Rig.HudHeldA = () => ScriptedHudA || P1.Devices.Hud();
+-        Rig.HudHeldB = () => ScriptedHudB || P2.Devices.Hud();
++        if (Real1 != null) { Real1.CoopYaw = () => Rig.YawA; Real2.CoopYaw = () => Rig.YawB; Real1.HelpVisible = false; }
++        Rig.HudHeldA = () => ScriptedHudA || (Real1?.CoopHudHeld ?? CoopDevices.P1.Hud());
++        Rig.HudHeldB = () => ScriptedHudB || (Real2?.CoopHudHeld ?? CoopDevices.P2.Hud());
+         foreach (var arg in OS.GetCmdlineUserArgs())
+             if (arg.StartsWith("--coop-shots=")) Shots(arg.Substring("--coop-shots=".Length));
+     }
+@@ -153,11 +176,19 @@ public partial class CoopYard : Node3D
+         tree.Quit();
+     }
+ 
++    public const string PlayerScenePath = "res://scenes/player.tscn";
++
++    public override void _ExitTree() { if (!StandIns) CoopInput.End(); }
++
+     public override void _Process(double delta)
+     {
+         float d = (float)delta;
+-        Rig.Turn(P1.Devices.Turn() * Constants.CoopTurnSpeed * d, P2.Devices.Turn() * Constants.CoopTurnSpeed * d);
+-        P1.Yaw = Rig.YawA; P2.Yaw = Rig.YawB;
++        if (P1 is CoopStandIn s1 && P2 is CoopStandIn s2)
++        {
++            Rig.Turn(s1.Devices.Turn() * Constants.CoopTurnSpeed * d, s2.Devices.Turn() * Constants.CoopTurnSpeed * d);
++            s1.Yaw = Rig.YawA; s2.Yaw = Rig.YawB;
++        }
++        else Rig.Turn(Real1.TakeCoopTurn() * Constants.CoopTurnSpeed, Real2.TakeCoopTurn() * Constants.CoopTurnSpeed);
+     }
+ 
+     public override void _UnhandledKeyInput(InputEvent e)
+diff --git a/scripts/Remiris/Coop/DynamicSplitCamera.cs b/scripts/Remiris/Coop/DynamicSplitCamera.cs
+index 8b6b708d..758c37ac 100644
+--- a/scripts/Remiris/Coop/DynamicSplitCamera.cs
++++ b/scripts/Remiris/Coop/DynamicSplitCamera.cs
+@@ -77,7 +77,7 @@ public partial class DynamicSplitCamera : Node
+         (PointerA, PointerTextA) = MakePointer(layer, "PointerToP2", ColB);
+         (PointerB, PointerTextB) = MakePointer(layer, "PointerToP1", ColA);
+         RingA = MakeRing(A, ColB); RingB = MakeRing(B, ColA);
+-        Status = new Label { Name = "CoopStatus", Position = new Vector2(16, 12) };
++        Status = new Label { Name = "CoopStatus", Position = new Vector2(16, 96) };
+         Status.AddThemeFontSizeOverride("font_size", 16);
+         Status.AddThemeColorOverride("font_outline_color", Colors.Black);
+         Status.AddThemeConstantOverride("outline_size", 5);
+@@ -215,7 +215,7 @@ public partial class DynamicSplitCamera : Node
+         Status.Visible = ShowStatus;
+         if (ShowStatus)
+             Status.Text = $"CO-OP PROTOTYPE   {(f.Split ? "SPLIT (" + f.Reason + ")" : "SHARED")}   apart {f.FlatDistance:0.0} m   height gap {f.HeightGap:0.0} m   render scale {scale:0.00}\n"
+-                        + $"P1: WASD move, Space jump, Q/E turn, pad 1     P2: IJKL move, Enter jump, U/O turn, pad 2     hold H (P1) / N (P2) / touchpad: HUD     F7 force split";
++                        + $"P1: WASD move, Space jump, mouse or right stick turn, pad 1     P2: IJKL move, Enter jump, U/O turn, pad 2     hold V (P1) / N (P2) / touchpad: HUD     F7 force split";
+     }
+ 
+     public override void _ExitTree()
+diff --git a/scripts/Remiris/Coop/PlayableActor.cs b/scripts/Remiris/Coop/PlayableActor.cs
+index 21df9be7..f1bf7e17 100644
+--- a/scripts/Remiris/Coop/PlayableActor.cs
++++ b/scripts/Remiris/Coop/PlayableActor.cs
+@@ -45,6 +45,46 @@ public static class PlayableRoster
+     }
+ 
+     static Vector3 Flat(Vector3 v) => new(v.X, 0f, v.Z);
++
++    // ---- C1: the lookups that used to take "the first node in the player group" ask here instead.
++    /// <summary>Every real player controller in the tree, seat 1 first.</summary>
++    public static System.Collections.Generic.List<Remiris.Player.PlayerController> Players(SceneTree tree)
++    {
++        var list = new List<Remiris.Player.PlayerController>();
++        if (tree == null) return list;
++        foreach (var n in tree.GetNodesInGroup("player"))
++            if (n is Remiris.Player.PlayerController p && GodotObject.IsInstanceValid(p)) list.Add(p);
++        list.Sort((x, y) => x.Seat.CompareTo(y.Seat));
++        return list;
++    }
++
++    /// <summary>Seat 1, the story player: the Prologue child, the debug readouts, the session log. Null when none.</summary>
++    public static Remiris.Player.PlayerController Seat1(SceneTree tree)
++    {
++        Remiris.Player.PlayerController first = null;
++        if (tree == null) return null;
++        foreach (var n in tree.GetNodesInGroup("player"))
++            if (n is Remiris.Player.PlayerController p && GodotObject.IsInstanceValid(p))
++            {
++                if (p.Seat == 0) return p;
++                first ??= p;
++            }
++        return first;
++    }
++
++    /// <summary>The player controller nearest a point on the ground (a foe's cast, a heat zone). Null when none.</summary>
++    public static Remiris.Player.PlayerController NearestPlayer(SceneTree tree, Vector3 from)
++    {
++        Remiris.Player.PlayerController best = null;
++        float bestD = float.MaxValue;
++        foreach (var p in Players(tree))
++        {
++            if (p.Health != null && p.Health.IsDead) continue;
++            float d = Flat(p.GlobalPosition - from).LengthSquared();
++            if (d < bestD) { bestD = d; best = p; }
++        }
++        return best ?? Seat1(tree);
++    }
+ }
+ 
+ /// <summary>The companion. A human in this slot locks the romance with P1. The flag is data only.</summary>
+diff --git a/scripts/Remiris/Debug/Dbg.cs b/scripts/Remiris/Debug/Dbg.cs
+index 0a0a6a8f..43a164fd 100644
+--- a/scripts/Remiris/Debug/Dbg.cs
++++ b/scripts/Remiris/Debug/Dbg.cs
+@@ -19,7 +19,7 @@ namespace Remiris.Debugging;
+ public static class Dbg
+ {
+     public static readonly List<(string key, string value)> Logged = new();
+-    static PlayerController P => (Engine.GetMainLoop() as SceneTree)?.GetFirstNodeInGroup("player") as PlayerController;
++    static PlayerController P => Remiris.Coop.PlayableRoster.Seat1(Engine.GetMainLoop() as SceneTree);
+     static DebugMenu Menu => P?.DebugUi;
+ 
+     /// <summary>Spawn an enemy def id ("thrall_warden", "pack_hunter"...) or "dummy" / "teacher". pos is world feet.
+diff --git a/scripts/Remiris/Debug/FeelYard.cs b/scripts/Remiris/Debug/FeelYard.cs
+index b1633d8b..f723606c 100644
+--- a/scripts/Remiris/Debug/FeelYard.cs
++++ b/scripts/Remiris/Debug/FeelYard.cs
+@@ -346,7 +346,7 @@ public partial class DayOneDoor : StaticBody3D
+ 
+     public override void _PhysicsProcess(double _)
+     {
+-        _player ??= GetTree()?.GetFirstNodeInGroup("player") as PlayerController;
++        _player ??= Remiris.Coop.PlayableRoster.Seat1(GetTree());
+         RefreshOutline();
+         if (_player == null || Card.IsOpen || OutlineHeld) return;
+         if (_player.GlobalPosition.DistanceTo(GlobalPosition) > 2.2f) return;
+diff --git a/scripts/Remiris/Debug/SessionLog.cs b/scripts/Remiris/Debug/SessionLog.cs
+index 4987fb2a..1a7ccbf1 100644
+--- a/scripts/Remiris/Debug/SessionLog.cs
++++ b/scripts/Remiris/Debug/SessionLog.cs
+@@ -322,7 +322,7 @@ public static class SessionLog
+     static void PollCamera()
+     {
+         var tree = Engine.GetMainLoop() as SceneTree;
+-        var p = tree?.GetFirstNodeInGroup("player") as PlayerController;
++        var p = Remiris.Coop.PlayableRoster.Seat1(tree);
+         if (p?.Cam == null) return;
+         string mode = p.Cam.ChildView ? "child" : "adult";
+         if (p.Cam.PullingBack) mode = "pullback";
+diff --git a/scripts/Remiris/Player/PlayerController.cs b/scripts/Remiris/Player/PlayerController.cs
+index 3293514b..e4682888 100644
+--- a/scripts/Remiris/Player/PlayerController.cs
++++ b/scripts/Remiris/Player/PlayerController.cs
+@@ -43,7 +43,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
+     bool _wasAirborne;
+     float _airTime;
+     Node3D IStealthTarget.Body => this;
+-    public Remiris.Coop.ActorSlot Slot => Remiris.Coop.ActorSlot.P1;
++    public Remiris.Coop.ActorSlot Slot => Seat == 0 ? Remiris.Coop.ActorSlot.P1 : Remiris.Coop.ActorSlot.P2;
+     public Remiris.Coop.ControllerKind Control => Remiris.Coop.ControllerKind.Human;
+     public bool ValidTarget => IsInsideTree() && (Health == null || !Health.IsDead);
+     public Vector3 SensePoint => GlobalPosition + Vector3.Up * (ChildMode ? (Movement.IsCrouching ? StealthTuning.ChildCrouchSensePoint : StealthTuning.ChildSensePointHeight)
+@@ -257,16 +257,16 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
+         AddChild(landingShadow);
+         landingShadow.Track(this);
+         Cam.Setup(this);
+-        Remiris.Coop.PlayerSlots.AttachLocal(this, Cam.Camera, Hud);
++        if (IsSeat1) Remiris.Coop.PlayerSlots.AttachLocal(this, Cam.Camera, Hud);
+         Combat.Setup(this, Stamina, GetNodeOrNull<Node3D>("Visual/WeaponPivot"));
+         Caster.Setup(this, Energy, () => Cam.Camera);
+         Caster.EyeAnchor = HeadAimAnchor;
+         Caster.HandCanCast = HandCanCast;
+         Combat.DominantRight = () => Caster.PrimaryHand == Hand.Right;
+-        Remiris.Skills.Skills.DominantHand = () => Caster.PrimaryHand;   // v6 A-5   // v5.7: maul dominant hand = the primary hand setting
++        if (IsSeat1) Remiris.Skills.Skills.DominantHand = () => Caster.PrimaryHand;   // v6 A-5   // v5.7: maul dominant hand = the primary hand setting
+         Caster.TeleportOwner = p => { Movement.Teleport(p, Rotation.Y, cause: "cast"); };
+         Caster.TeleportOwnerEx = (p, v) => { Movement.Teleport(p, Rotation.Y, v, "cast"); };
+-        Caster.MoveStick = () => Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack);
++        Caster.MoveStick = () => Input.GetVector(A(InputActions.MoveLeft), A(InputActions.MoveRight), A(InputActions.MoveForward), A(InputActions.MoveBack));
+         Caster.ViewBasis = () => Cam?.Camera != null ? Cam.Camera.GlobalBasis : GlobalBasis;
+         Embodied.Setup(this, GetNode<Node3D>("Visual"));
+         Embodied.Ended += EndEmbodimentHands;
+@@ -373,7 +373,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
+         _spawnPos = GlobalPosition;
+         _spawnYaw = Rotation.Y;
+ 
+-        if (CanCapture) Input.MouseMode = Input.MouseModeEnum.Captured;
++        if (CanCapture && IsSeat1) Input.MouseMode = Input.MouseModeEnum.Captured;
+     }
+ 
+     public void Post(string m) { if (string.IsNullOrEmpty(m)) return; LastMessage = m; LastMessageAge = 0f; }
+@@ -427,7 +427,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
+     {
+         foreach (var a in EventQueuedActions)
+         {
+-            if (!e.IsActionPressed(a) || e.IsEcho()) continue;
++            if (!e.IsActionPressed(A(a)) || e.IsEcho()) continue;
+             _queuedSteps[a] = _queuedSteps.GetValueOrDefault(a) + 1;
+             _eventPressSeen.Add(a);
+             if (e is InputEventMouseButton) WheelStepsQueued++;
+@@ -440,31 +440,33 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
+         _queuedSteps[a] = 0;
+         bool polled = Pressed(a);
+         if (polled && !_eventPressSeen.Contains(a)) n++;
+-        if (polled || !Input.IsActionPressed(a)) _eventPressSeen.Remove(a);
++        if (polled || !Input.IsActionPressed(A(a))) _eventPressSeen.Remove(a);
+         return n;
+     }
+ 
+     public override void _UnhandledInput(InputEvent e)
+     {
++        if (!Remiris.Coop.CoopInput.EventFor(Seat, e)) return;   // C1: the other seat's pad and keys
+         bool pickerOpen = Hud?.Picker != null && Hud.Picker.IsOpen;
+         bool roomMenu = Remiris.Debugging.TestRoomPanel.IsOpen;
+         if (!pickerOpen && !MenuOpen && TuningStation.Active == null && !roomMenu) QueueActionEvents(e);
+-        if (e.IsActionPressed(InputActions.DebugMenu) && SettingsOpen) { ToggleSettings(); return; }
+-        if (e.IsActionPressed(InputActions.DebugMenu) && DebugUi != null && !pickerOpen) { ToggleDebugMenu(); return; }
+-        if (e.IsActionPressed(InputActions.Settings) && SettingsUi != null && !pickerOpen) { ToggleSettings(); return; }
++        if (e.IsActionPressed(A(InputActions.DebugMenu)) && SettingsOpen) { ToggleSettings(); return; }
++        if (e.IsActionPressed(A(InputActions.DebugMenu)) && DebugUi != null && !pickerOpen) { ToggleDebugMenu(); return; }
++        if (e.IsActionPressed(A(InputActions.Settings)) && SettingsUi != null && !pickerOpen) { ToggleSettings(); return; }
+         if (e is InputEventMouseMotion && (pickerOpen || MenuOpen || roomMenu)) { /* wheel uses it in _Input; menus use the mouse */ }
+         else if (e is InputEventMouseMotion mm && Input.MouseMode == Input.MouseModeEnum.Captured && !roomMenu)
+         {
+             float ms = MouseSensitivity * GameOptions.MouseSens;   // v5.6 Settings > Camera (mouse sensitivity, invert Y)
+             if (Lock.Locked) LockMouseAccum += mm.Relative;   // v6: a hard mouse move switches the lock
+-            RotateY(-mm.Relative.X * ms * (Lock.Locked ? 1f - LiveTuning.LockAimAssist : 1f));
++            if (CoopYaw != null) CoopLookMouse(mm.Relative.X * ms);   // C1: the co-op camera owns the heading
++            else RotateY(-mm.Relative.X * ms * (Lock.Locked ? 1f - LiveTuning.LockAimAssist : 1f));
+             Cam.AddPitch(-mm.Relative.Y * ms * (GameOptions.InvertYMouse ? -1f : 1f));
+         }
+         else if (e is InputEventMouseButton mb && mb.Pressed && !MenuOpen && !roomMenu && Input.MouseMode != Input.MouseModeEnum.Captured && CanCaptureNow)
+         {
+             Input.MouseMode = Input.MouseModeEnum.Captured;
+         }
+-        bool menuBack = e.IsActionPressed(InputActions.ReleaseMouse) || (MenuOpen || TuningStation.Active != null) && PadMap.IsMenuBack(e);
++        bool menuBack = e.IsActionPressed(A(InputActions.ReleaseMouse)) || (MenuOpen || TuningStation.Active != null) && PadMap.IsMenuBack(e);
+         if (menuBack)
+         {   // Esc / Start backs out of a panel, else Pause. In a menu, Circle / B backs out. Cross / A confirms and still jumps only outside a menu.
+             if (SettingsOpen) ToggleSettings();
+@@ -473,8 +475,8 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
+             else if (Remiris.Debugging.TestRoomPanel.IsOpen) Remiris.Debugging.TestRoom.Live?.Panel?.Close();
+             else if (InventoryOpen) ToggleInventory();
+             else if (TuningStation.Active != null) TuningStation.Active.Exit();
+-            else if (e.IsActionPressed(InputActions.ReleaseMouse) && PauseUi != null && !pickerOpen) { if (Caster.IsCharging || Caster.ChargeBanked) Caster.CancelCharge(); PauseUi.Open(); }
+-            else if (!e.IsActionPressed(InputActions.ReleaseMouse)) { GetViewport().SetInputAsHandled(); return; }
++            else if (e.IsActionPressed(A(InputActions.ReleaseMouse)) && PauseUi != null && !pickerOpen) { if (Caster.IsCharging || Caster.ChargeBanked) Caster.CancelCharge(); PauseUi.Open(); }
++            else if (!e.IsActionPressed(A(InputActions.ReleaseMouse))) { GetViewport().SetInputAsHandled(); return; }
+             else Input.MouseMode = Input.MouseModeEnum.Visible;
+             GetViewport().SetInputAsHandled();
+             return;
+@@ -490,8 +492,8 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
+             GetViewport().SetInputAsHandled();
+             return;
+         }
+-        if (e.IsActionPressed(InputActions.Inventory) && Hud?.Inventory != null && !pickerOpen && !DebugMenuOpen) ToggleInventory();
+-        if (e.IsActionPressed(InputActions.ToggleShake))
++        if (e.IsActionPressed(A(InputActions.Inventory)) && Hud?.Inventory != null && !pickerOpen && !DebugMenuOpen) ToggleInventory();
++        if (e.IsActionPressed(A(InputActions.ToggleShake)))
+         {
+             Remiris.Feedback.FeedbackSettings.ShakeEnabled = !Remiris.Feedback.FeedbackSettings.ShakeEnabled;
+             Remiris.Audio.AudioHooks.Play("toggle");
+@@ -500,7 +502,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
+         // v5.7 hotkeys 1-9: hover (inventory / power wheel) + number = set; otherwise use
+         for (int n = 1; n <= Constants.HotkeyCount; n++)
+             if (e.IsActionPressed(InputActions.Hotkey(n)) && !e.IsEcho() && !DebugMenuOpen && !SettingsOpen && TuningStation.Active == null) { HotkeyKey(n); GetViewport().SetInputAsHandled(); return; }
+-        if (e.IsActionReleased(InputActions.PolarityRadial))
++        if (e.IsActionReleased(A(InputActions.PolarityRadial)))
+         {
+             // Clear the latch even when a menu is open. L1+Triangle closes the wheel first, so this release
+             // often arrives with the picker already shut and must not be left for the next wheel.
+@@ -516,33 +518,33 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
+             _suppressWheelSelect = false;
+         }
+         if (MenuOpen) return;   // W2D1-03: no element / help hotkeys while a panel is open
+-        if (e.IsActionPressed(InputActions.HotkeyRadial) && Hud?.Hotkeys != null && !pickerOpen) Hud.Hotkeys.Open();
++        if (e.IsActionPressed(A(InputActions.HotkeyRadial)) && Hud?.Hotkeys != null && !pickerOpen) Hud.Hotkeys.Open();
+         // v6 (Oriid t75u): D-pad up TOGGLES the hotkey wheel (press = open, press again = close); A / RT / LMB picks + closes
+-        if (e.IsActionPressed(InputActions.HotkeyWheelToggle) && Hud?.Hotkeys != null && !pickerOpen)
++        if (e.IsActionPressed(A(InputActions.HotkeyWheelToggle)) && Hud?.Hotkeys != null && !pickerOpen)
+         {
+             if (Hud.Hotkeys.IsOpen) { Hud.Hotkeys.Close(); HotkeyToggleOpen = false; } else { Hud.Hotkeys.Open(); HotkeyToggleOpen = true; }
+             GetViewport().SetInputAsHandled(); return;
+         }
+-        if (HotkeyToggleOpen && Hud?.Hotkeys != null && Hud.Hotkeys.IsOpen && (e.IsActionPressed(InputActions.Jump) || e.IsActionPressed(InputActions.HandRight)))
++        if (HotkeyToggleOpen && Hud?.Hotkeys != null && Hud.Hotkeys.IsOpen && (e.IsActionPressed(A(InputActions.Jump)) || e.IsActionPressed(A(InputActions.HandRight))))
+         {
+             int k = Hud.Hotkeys.Close(); HotkeyToggleOpen = false; if (k >= 0) ActivateHotkey(k + 1);
+             GetViewport().SetInputAsHandled(); return;
+         }
+-        if (e.IsActionReleased(InputActions.HotkeyRadial) && Hud?.Hotkeys != null && Hud.Hotkeys.IsOpen) { int k = Hud.Hotkeys.Close(); if (k >= 0) ActivateHotkey(k + 1); }
+-        if (e.IsActionPressed(InputActions.PolarityRadial) && JoyDown(JoyButton.RightShoulder))
++        if (e.IsActionReleased(A(InputActions.HotkeyRadial)) && Hud?.Hotkeys != null && Hud.Hotkeys.IsOpen) { int k = Hud.Hotkeys.Close(); if (k >= 0) ActivateHotkey(k + 1); }
++        if (e.IsActionPressed(A(InputActions.PolarityRadial)) && JoyDown(JoyButton.RightShoulder))
+         {
+             GetViewport().SetInputAsHandled();
+             return;
+         }
+-        if (e.IsActionPressed(InputActions.PolarityRadial) && Hud?.Picker != null && !Caster.IsCharging && PowersAllowed)
++        if (e.IsActionPressed(A(InputActions.PolarityRadial)) && Hud?.Picker != null && !Caster.IsCharging && PowersAllowed)
+         {
+             _pickerHand = SelectionHand;
+             Hud.Picker.Open(_pickerHand);
+         }
+         // v5.7 (Oriid demo notes): while the wheel is open, hover a power and click: RMB / RT = right hand, LMB / LT = left hand
+-        if (pickerOpen && (e.IsActionPressed(InputActions.HandRight) || e.IsActionPressed(InputActions.HandLeft)))
++        if (pickerOpen && (e.IsActionPressed(A(InputActions.HandRight)) || e.IsActionPressed(A(InputActions.HandLeft))))
+         {
+-            var hand = e.IsActionPressed(InputActions.HandRight) ? Hand.Right : Hand.Left;
++            var hand = e.IsActionPressed(A(InputActions.HandRight)) ? Hand.Right : Hand.Left;
+             var hov = Hud.Picker.Hovered;
+             if (hov >= 0)
+             {
+@@ -553,13 +555,14 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
+             GetViewport().SetInputAsHandled();
+             return;
+         }
+-        if (e.IsActionPressed(InputActions.ToggleHelp)) HelpVisible = !HelpVisible;
++        if (e.IsActionPressed(A(InputActions.ToggleHelp))) HelpVisible = !HelpVisible;
+     }
+ 
+     /// <summary>While the element wheel is open, mouse motion points at a wedge instead of turning the camera.
+     /// Done in _Input so HUD controls can't swallow the motion first.</summary>
+     public override void _Input(InputEvent e)
+     {
++        if (!Remiris.Coop.CoopInput.EventFor(Seat, e)) return;   // C1: the other seat's pad and keys
+         if (e is InputEventJoypadButton jb && !jb.IsEcho())
+         {
+             if (jb.Pressed) _joyHeld.Add(jb.ButtonIndex); else _joyHeld.Remove(jb.ButtonIndex);
+@@ -653,11 +656,11 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
+         else if (CanCapture) Input.MouseMode = Input.MouseModeEnum.Captured;
+     }
+ 
+-    bool Held(string a) => Input.IsActionPressed(a);
++    bool Held(string a) => Input.IsActionPressed(A(a));
+ 
+     bool Pressed(string a)
+     {
+-        bool now = Input.IsActionPressed(a);
++        bool now = Input.IsActionPressed(A(a));
+         bool was = _prev.TryGetValue(a, out var p) && p;
+         _prev[a] = now;
+         return now && !was;
+@@ -685,14 +688,17 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
+ 
+     public override void _PhysicsProcess(double delta)
+     {
+-        Remiris.Field.PowerFinishers.Tick((float)delta);
++        float d = (float)delta;
++        if (IsSeat1)
++        {   // once-per-world chores stay with seat 1 (C1)
++            Remiris.Field.PowerFinishers.Tick(d);
+         PollManager();
+         InputDevice.TickRearm(_joyHeld.Count == 0);
+-        float d = (float)delta;
+         GymMind.TickAll(d);
+-        LastMessageAge += d;
+         if (!Mathf.IsEqualApprox((float)Engine.TimeScale, DebugSettings.TimeScale) && !Remiris.Feedback.Hitstop.Active)
+             Engine.TimeScale = DebugSettings.TimeScale;
++        }
++        LastMessageAge += d;
+ 
+         if (_respawnTimer > 0f)
+         {
+@@ -713,8 +719,9 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
+         WatchUi(blocked || wheel);
+ 
+         // ---- right stick: camera look, or point the element wheel
+-        var look = Input.GetVector(InputActions.LookLeft, InputActions.LookRight, InputActions.LookUp, InputActions.LookDown);
++        var look = Input.GetVector(A(InputActions.LookLeft), A(InputActions.LookRight), A(InputActions.LookUp), A(InputActions.LookDown));
+         if (wheel) { if (look.LengthSquared() > 0.04f) { if (hkWheel) Hud.Hotkeys.Point(look); else Hud.Picker.Point(look); } }
++        else if (CoopLook(blocked ? Vector2.Zero : look, d)) { }
+         else if (!blocked && look != Vector2.Zero)
+         {
+             RotateY(-look.X * Constants.JoyLookYawSpeed * GameOptions.StickSens * d);   // v5.6 controller sensitivity / invert Y (separate from the mouse)
+@@ -779,18 +786,18 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
+         StealthHeld = false;
+         CrouchTick(d, blocked || stag);
+         bool pressL0 = Pressed(InputActions.HandLeft), pressR0 = Pressed(InputActions.HandRight);
+-        var moveRaw = Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack);
++        var moveRaw = Input.GetVector(A(InputActions.MoveLeft), A(InputActions.MoveRight), A(InputActions.MoveForward), A(InputActions.MoveBack));
+         DodgeTick(d, blocked || wheel, stag, ref pressL0, ref pressR0, moveRaw);
+         bool heldL0 = Held(InputActions.HandLeft) && !blocked;
+         bool heldR0 = Held(InputActions.HandRight) && !blocked;
+         PowerDualTick(blocked || wheel, ref pressL0, ref pressR0, ref heldL0, ref heldR0);
+         var mi = new MoveInput
+         {
+-            Move = blocked || stag ? Vector2.Zero : Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack),
++            Move = blocked || stag ? Vector2.Zero : Input.GetVector(A(InputActions.MoveLeft), A(InputActions.MoveRight), A(InputActions.MoveForward), A(InputActions.MoveBack)),
+             JumpPressed = Pressed(InputActions.Jump) && !blocked && !stag,
+             JumpHeld = Held(InputActions.Jump) && !blocked,
+             Sprint = HoldToggle.Resolve(InputActions.Sprint, AccessOptions.ToggleSprint, Pressed(InputActions.Sprint), Held(InputActions.Sprint),
+-                         stop: blocked || stag || Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack) == Vector2.Zero) && !_ateL3 && !completeL,
++                         stop: blocked || stag || Input.GetVector(A(InputActions.MoveLeft), A(InputActions.MoveRight), A(InputActions.MoveForward), A(InputActions.MoveBack)) == Vector2.Zero) && !_ateL3 && !completeL,
+             Walk = false,
+             Duck = _crouchLatched,
+             Prone = _prone,
+@@ -864,8 +871,8 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
+         if (blocked || wheel || Grabbed || CutsceneLock)
+         {
+             Caster?.AbortCast();
+-            _handSuppressed[0] = Input.IsActionPressed(InputActions.HandLeft);
+-            _handSuppressed[1] = Input.IsActionPressed(InputActions.HandRight);
++            _handSuppressed[0] = Input.IsActionPressed(A(InputActions.HandLeft));
++            _handSuppressed[1] = Input.IsActionPressed(A(InputActions.HandRight));
+         }
+         // ---- the two hands (v5.7: each trigger drives whatever its slot holds - PlayerControllerV57.HandsTick)
+         bool castL = false, castR = false;
+@@ -877,7 +884,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
+         Movement.GravityMultiplier = Caster.OperatorGravityMult * Embodied.GravityMult(falling) * hoverG * Remiris.World.Ground.GravityScale;   // v9 M5: moon prison
+         if (Caster.Hovering && !IsOnFloor())
+         {
+-            var stick = Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight, InputActions.MoveForward, InputActions.MoveBack);
++            var stick = Input.GetVector(A(InputActions.MoveLeft), A(InputActions.MoveRight), A(InputActions.MoveForward), A(InputActions.MoveBack));
+             var wish = GlobalBasis * new Vector3(stick.X, 0f, stick.Y);
+             wish.Y = 0f;
+             if (wish.LengthSquared() > 0.04f) wish = wish.Normalized() * Constants.DawnlightGlideSpeed;
+@@ -974,8 +981,8 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
+         bool f3 = TuningOpen;
+         if (!f2 && !f3) return false;
+         bool circle = PadMap.IsMenuBack(e);
+-        bool esc = e.IsActionPressed(InputActions.ReleaseMouse);
+-        bool cancel = e.IsActionPressed("ui_cancel");
++        bool esc = e.IsActionPressed(A(InputActions.ReleaseMouse));
++        bool cancel = e.IsActionPressed(A("ui_cancel"));
+         if (circle || esc || cancel)
+         {
+             if ((f3 && TuningUi.HandleBack()) || (f2 && DebugUi.CloseFrontPopup())) return true;
+@@ -1055,9 +1062,9 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
+         if (Caster != null && (Caster.IsCharging || Caster.ChargeBanked)) Caster.CancelCharge();
+         // Casts start from the held trigger, not the press edge. Swallowing the edge still left a held hand charging
+         // the moment a menu or tuning station closed. Keep those hands quiet until the trigger actually comes up.
+-        _handSuppressed[0] = Input.IsActionPressed(InputActions.HandLeft);
+-        _handSuppressed[1] = Input.IsActionPressed(InputActions.HandRight);
+-        foreach (var a in GatedWhileMenu) _prev[a] = Input.IsActionPressed(a);
++        _handSuppressed[0] = Input.IsActionPressed(A(InputActions.HandLeft));
++        _handSuppressed[1] = Input.IsActionPressed(A(InputActions.HandRight));
++        foreach (var a in GatedWhileMenu) _prev[a] = Input.IsActionPressed(A(a));
+         _queuedSteps.Clear(); _eventPressSeen.Clear();
+         _padLeft = _padRight = _padDown = _padUp = 0;
+     }
+@@ -1237,8 +1244,8 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
+     {
+         EndPowerDual();
+         Caster?.AbortCast();
+-        _handSuppressed[0] = Input.IsActionPressed(InputActions.HandLeft);
+-        _handSuppressed[1] = Input.IsActionPressed(InputActions.HandRight);
++        _handSuppressed[0] = Input.IsActionPressed(A(InputActions.HandLeft));
++        _handSuppressed[1] = Input.IsActionPressed(A(InputActions.HandRight));
+         Health.Revive();
+         Movement.Teleport(_spawnPos, _spawnYaw, cause: "respawn");
+         Cam.SetPitch(0f);
+@@ -1272,7 +1279,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
+     /// <summary>Standing head for spells and teleport aim. Crouch and the child body use a lower point. Not a tracked VR headset.</summary>
+     public override void _EnterTree()
+     {
+-        if (Cam != null) Remiris.Coop.PlayerSlots.AttachLocal(this, Cam.Camera, Hud);
++        if (Cam != null && IsSeat1) Remiris.Coop.PlayerSlots.AttachLocal(this, Cam.Camera, Hud);
+         Remiris.Coop.PlayableRoster.Register(this);
+         base._EnterTree();
+     }
+diff --git a/scripts/Remiris/Player/PlayerControllerCoop.cs b/scripts/Remiris/Player/PlayerControllerCoop.cs
+new file mode 100644
+index 00000000..b2d028ef
+--- /dev/null
++++ b/scripts/Remiris/Player/PlayerControllerCoop.cs
+@@ -0,0 +1,40 @@
++using Godot;
++using Remiris.Coop;
++
++namespace Remiris.Player;
++
++/// <summary>
++/// C1 (v9 co-op, OPTION): the real player controller, once per seat. Seat 0 is the player the game always had.
++/// Seat 1 reads its own copy of the InputMap (CoopInput), ignores the mouse and the other pad, and does not run the
++/// once-per-world chores (debug manager, slow-motion, gym ticks). Set Seat before the node enters the tree.
++/// </summary>
++public partial class PlayerController
++{
++    /// <summary>0 = player 1, 1 = player 2. Set before AddChild.</summary>
++    public int Seat;
++    public bool IsSeat1 => Seat == 0;
++    /// <summary>While set, the co-op camera owns this player's heading: the right stick turns that view (CoopTurn)
++    /// and the body faces the view, so movement stays camera-relative as in the solo game.</summary>
++    public System.Func<float> CoopYaw;
++    /// <summary>Right-stick X for this seat while the co-op camera owns the heading. The rig reads and clears it.</summary>
++    public float CoopTurn { get; private set; }
++    public float TakeCoopTurn() { float t = CoopTurn; CoopTurn = 0f; return t; }
++
++    /// <summary>The InputMap action this seat reads.</summary>
++    string A(string action) => CoopInput.Act(Seat, action);
++
++    /// <summary>Hold-to-show co-op HUD for this seat (Oriid 12/02 14:18 ET).</summary>
++    public bool CoopHudHeld => InputMap.HasAction(A(Remiris.Shared.Constants.CoopHudAction)) && Input.IsActionPressed(A(Remiris.Shared.Constants.CoopHudAction));
++
++    /// <summary>Mouse X in radians (positive turns right), added to the same turn the stick feeds.</summary>
++    void CoopLookMouse(float radians) => CoopTurn -= radians / Mathf.Max(0.01f, Remiris.Shared.Constants.CoopTurnSpeed);
++
++    /// <summary>Returns true when the co-op camera handled the look stick this frame.</summary>
++    bool CoopLook(Vector2 look, float d)
++    {
++        if (CoopYaw == null) return false;
++        CoopTurn -= look.X * d;   // same sense as the solo RotateY(-look.X)
++        Rotation = new Vector3(Rotation.X, CoopYaw(), Rotation.Z);
++        return true;
++    }
++}
+diff --git a/scripts/Remiris/Player/PlayerControllerPowerDual.cs b/scripts/Remiris/Player/PlayerControllerPowerDual.cs
+index da53260a..a6eb1c13 100644
+--- a/scripts/Remiris/Player/PlayerControllerPowerDual.cs
++++ b/scripts/Remiris/Player/PlayerControllerPowerDual.cs
+@@ -18,7 +18,7 @@ public partial class PlayerController
+     /// <summary>A held trigger owns Square. Reload, pickup, and use do not see it, including Down plus Square.</summary>
+     public bool EatPowerSquare(InputEvent e)
+     {
+-        bool square = e.IsActionPressed(InputActions.Use)
++        bool square = e.IsActionPressed(A(InputActions.Use))
+                       || (e is InputEventJoypadButton jb && jb.Pressed && !jb.IsEcho() && jb.ButtonIndex == JoyButton.X);
+         if (!square) return false;
+         return Held(InputActions.HandLeft) || Held(InputActions.HandRight);
+diff --git a/scripts/Remiris/Player/PlayerControllerV74.cs b/scripts/Remiris/Player/PlayerControllerV74.cs
+index 089603cf..c8c87e5a 100644
+--- a/scripts/Remiris/Player/PlayerControllerV74.cs
++++ b/scripts/Remiris/Player/PlayerControllerV74.cs
+@@ -26,8 +26,8 @@ public partial class PlayerController
+     {
+         if (!JoyDown(JoyButton.DpadDown)) return false;
+         if (MenuBlocksDown()) return false;
+-        bool shoulder = e.IsActionPressed(InputActions.PolarityRadial) || e.IsActionReleased(InputActions.PolarityRadial)
+-                        || e.IsActionPressed(InputActions.Stealth) || e.IsActionReleased(InputActions.Stealth)
++        bool shoulder = e.IsActionPressed(A(InputActions.PolarityRadial)) || e.IsActionReleased(A(InputActions.PolarityRadial))
++                        || e.IsActionPressed(A(InputActions.Stealth)) || e.IsActionReleased(A(InputActions.Stealth))
+                         || (e is InputEventJoypadButton jb && (jb.ButtonIndex == JoyButton.LeftShoulder || jb.ButtonIndex == JoyButton.RightShoulder));
+         if (!shoulder) return false;
+         _suppressWheelSelect = true;
+diff --git a/scripts/Remiris/Prologue/PublicSpareBeat.cs b/scripts/Remiris/Prologue/PublicSpareBeat.cs
+index bd960b52..1b308cac 100644
+--- a/scripts/Remiris/Prologue/PublicSpareBeat.cs
++++ b/scripts/Remiris/Prologue/PublicSpareBeat.cs
+@@ -124,7 +124,7 @@ public partial class PublicSpareBeat : Node3D
+     public void Build(bool witness, Vector3? witnessAt)
+     {
+         _built = true;
+-        _kid ??= GetTree()?.GetFirstNodeInGroup("player") as PlayerController;
++        _kid ??= Remiris.Coop.PlayableRoster.Seat1(GetTree());
+         PublicSpareLines.TrySet(fsp_variant);
+         PublicSpareLines.ReadArgs();
+         fsp_variant = PublicSpareLines.Current;
+diff --git a/scripts/Remiris/Remiris/AquaWard.cs b/scripts/Remiris/Remiris/AquaWard.cs
+index 8a6af401..a5916a21 100644
+--- a/scripts/Remiris/Remiris/AquaWard.cs
++++ b/scripts/Remiris/Remiris/AquaWard.cs
+@@ -230,8 +230,8 @@ public partial class AquaDome : Node3D
+                 OverwriteLesser(host.Body);
+                 if (!host.IsAlly && host.Body is not PlayerController) Eject(host.Body);
+             }
+-            var player = GetTree()?.GetFirstNodeInGroup("player") as PlayerController;
+-            if (player != null && player.GlobalPosition.DistanceTo(GlobalPosition) <= Radius)
++            foreach (var player in Remiris.Coop.PlayableRoster.Players(GetTree()))   // C1: every player inside the ward
++            if (player.GlobalPosition.DistanceTo(GlobalPosition) <= Radius)
+             {
+                 player.Health?.Heal(heal);
+                 OverwriteLesser(player);
+diff --git a/scripts/Remiris/Remiris/PyreCasts.cs b/scripts/Remiris/Remiris/PyreCasts.cs
+index 377c6fe9..bfb65eb7 100644
+--- a/scripts/Remiris/Remiris/PyreCasts.cs
++++ b/scripts/Remiris/Remiris/PyreCasts.cs
+@@ -163,10 +163,10 @@ public partial class HeatWave : Node3D
+             if (Sign < 0) host.AbsorbCold(d, Rate);
+             else host.AbsorbHeat(d, Rate);
+         }
+-        var player = GetTree()?.GetFirstNodeInGroup("player") as PlayerController;
+-        if (player != null && player.GlobalPosition.DistanceTo(GlobalPosition) <= Radius)
+-            if (Sign < 0) player.Temperature?.Cool(d, Constants.BodyTempZoneRate);
+-            else player.Temperature?.Heat(d, Constants.BodyTempZoneRate);
++        foreach (var player in Remiris.Coop.PlayableRoster.Players(GetTree()))   // C1: every player in the zone
++            if (player.GlobalPosition.DistanceTo(GlobalPosition) <= Radius)
++                if (Sign < 0) player.Temperature?.Cool(d, Constants.BodyTempZoneRate);
++                else player.Temperature?.Heat(d, Constants.BodyTempZoneRate);
+         if (_age >= Life) QueueFree();
+     }
+ }
+diff --git a/scripts/Remiris/Shared/Constants.cs b/scripts/Remiris/Shared/Constants.cs
+index 3c3c6302..0a6ab663 100644
+--- a/scripts/Remiris/Shared/Constants.cs
++++ b/scripts/Remiris/Shared/Constants.cs
+@@ -1030,4 +1030,7 @@ public static class Constants
+     public const float CoopPointerAlpha = 0.45f;       // PROTOTYPE [GUESS]. Partner arrow at rest: see-through, never in the way.
+     public const float CoopPointerAlphaHud = 0.9f;     // PROTOTYPE [GUESS]. While the HUD button is held.
+     public const float CoopStandInSpeed = 5.5f;        // PROTOTYPE [GUESS]. Stand-in body run speed in the co-op yard.
++    public const string CoopHudAction = "CoopHud";   // C1: hold-to-show co-op HUD (PS5 touchpad, V; seat 2 N)
++    public const float BatchCellSize = 24f;   // PROTOTYPE [GUESS]. Ground cell (m) for merged static city meshes; smaller culls better, larger draws fewer.
++    public static bool BatchCity = true;   // v9 speed track: merge the plaza's still CSG into a few meshes at load (StaticBatcher).
+ }
+diff --git a/scripts/Remiris/Tests/CoreLoopTestCoopC1.cs b/scripts/Remiris/Tests/CoreLoopTestCoopC1.cs
+new file mode 100644
+index 00000000..d31601f7
+--- /dev/null
++++ b/scripts/Remiris/Tests/CoreLoopTestCoopC1.cs
+@@ -0,0 +1,91 @@
++using System.Linq;
++using System.Threading.Tasks;
++using Godot;
++using Remiris.Coop;
++using Remiris.Core;
++using Remiris.Player;
++using Remiris.Shared;
++
++namespace Remiris.Tests;
++
++/// <summary>v9 co-op C1 (OPTION): the real player controller once per seat, each on its own pad. Tag: coop.</summary>
++public partial class CoreLoopTest
++{
++    async Task CoopSeatTests()
++    {
++        // ---- the InputMap: seat 2 gets its own copy on pad 2, seat 1 keeps pad 1, End() puts everything back
++        string Snapshot() => string.Join("|", InputMap.GetActions().Select(a => a.ToString()).OrderBy(a => a)
++            .Select(a => a + ":" + string.Join(",", InputMap.ActionGetEvents(a).Select(e => e.AsText() + "@" + e.Device).OrderBy(x => x))));
++        string before = Snapshot();
++        CoopInput.Begin();
++        var p2Jump = InputMap.HasAction("p2_Jump") ? InputMap.ActionGetEvents("p2_Jump").ToList() : new();
++        bool p2Pad = p2Jump.OfType<InputEventJoypadButton>().Any() && p2Jump.OfType<InputEventJoypadButton>().All(e => e.Device == 1)
++                     && p2Jump.OfType<InputEventKey>().Any(k => k.PhysicalKeycode == Key.Enter);
++        bool p1Pad = InputMap.ActionGetEvents(InputActions.Jump).OfType<InputEventJoypadButton>().All(e => e.Device == 0)
++                     && InputMap.ActionGetEvents(InputActions.MoveLeft).OfType<InputEventJoypadMotion>().All(e => e.Device == 0);
++        bool keysMoved = !InputMap.GetActions().Where(a => !a.ToString().StartsWith("p2_")).SelectMany(a => InputMap.ActionGetEvents(a))
++            .OfType<InputEventKey>().Any(k => k.PhysicalKeycode is Key.I or Key.J or Key.K or Key.L);
++        bool route = CoopInput.EventFor(1, new InputEventJoypadButton { Device = 1 }) && !CoopInput.EventFor(0, new InputEventJoypadButton { Device = 1 })
++                     && CoopInput.EventFor(0, new InputEventJoypadButton { Device = 0 }) && CoopInput.EventFor(1, new InputEventKey { PhysicalKeycode = Key.I })
++                     && !CoopInput.EventFor(0, new InputEventKey { PhysicalKeycode = Key.I }) && CoopInput.EventFor(0, new InputEventMouseMotion())
++                     && !CoopInput.EventFor(1, new InputEventMouseMotion()) && CoopInput.Act(1, "ui_accept") == "ui_accept";
++        bool hudAction = InputMap.HasAction(Constants.CoopHudAction) && InputMap.HasAction("p2_" + Constants.CoopHudAction);
++        CoopInput.End();
++        // the HUD action itself stays once made (it is a plain extra action); everything else must match exactly
++        string SansHud(string s) => string.Join("|", s.Split('|').Where(x => !x.StartsWith(Constants.CoopHudAction + ":")));
++        bool restored = SansHud(Snapshot()) == SansHud(before);
++        Check(p2Pad && p1Pad && keysMoved && route && hudAction && restored,
++            "coop C1 seat 2 reads its own copy of every action on pad 2 (keyboard IJKL/Enter), seat 1 keeps pad 1 and the mouse, and leaving co-op puts the input map back",
++            $"p2Pad={p2Pad} p1Pad={p1Pad} keysMoved={keysMoved} route={route} hud={hudAction} restored={restored}", "coop");
++
++        // ---- two real players: each moves on its own input only; the roster answers 'seat 1' and 'nearest'
++        if (P == null) return;
++        ReleaseAll();
++        CoopInput.Begin();
++        var p2 = GD.Load<PackedScene>("res://scenes/player.tscn").Instantiate<PlayerController>();
++        p2.Name = "CoopSeat2"; p2.Seat = 1;
++        P.GetParent().AddChild(p2);
++        var hud2 = p2.GetNodeOrNull<CanvasLayer>("Hud"); if (hud2 != null) hud2.Visible = false;
++        p2.GlobalPosition = P.GlobalPosition + new Vector3(6f, 0.5f, 0f);
++        P.Velocity = Vector3.Zero;
++        await Frames(30);
++        var a0 = P.GlobalPosition; var b0 = p2.GlobalPosition;
++        Input.ActionPress("p2_" + InputActions.MoveForward);
++        await Frames(30);
++        Input.ActionRelease("p2_" + InputActions.MoveForward);
++        var a1 = P.GlobalPosition; var b1 = p2.GlobalPosition;
++        bool p2Moves = Flat(b1 - b0).Length() > 1f && Flat(a1 - a0).Length() < 0.2f;
++        await Frames(20);
++        a0 = P.GlobalPosition; b0 = p2.GlobalPosition;
++        Input.ActionPress(InputActions.MoveForward);
++        await Frames(30);
++        Input.ActionRelease(InputActions.MoveForward);
++        a1 = P.GlobalPosition; b1 = p2.GlobalPosition;
++        bool p1Moves = Flat(a1 - a0).Length() > 1f && Flat(b1 - b0).Length() < 0.2f;
++        // the co-op camera owns each heading; the look stick feeds a turn back to the rig instead of turning the body
++        p2.CoopYaw = () => 1.0f;
++        Input.ActionPress("p2_" + InputActions.LookRight, 1f);
++        await Frames(10);
++        Input.ActionRelease("p2_" + InputActions.LookRight);
++        float turn = p2.TakeCoopTurn();
++        bool heading = Mathf.Abs(Mathf.AngleDifference(p2.Rotation.Y, 1.0f)) < 0.01f && turn < -0.05f;
++        p2.CoopYaw = null;
++        var roster = PlayableRoster.Players(GetTree());
++        bool rosterOk = roster.Count >= 2 && roster[0] == P && PlayableRoster.Seat1(GetTree()) == P
++                        && PlayableRoster.NearestPlayer(GetTree(), p2.GlobalPosition) == p2 && p2.Slot == ActorSlot.P2 && P.Slot == ActorSlot.P1
++                        && PlayerSlots.Local.Body == P;
++        bool hudSeat = !P.CoopHudHeld && !p2.CoopHudHeld;
++        Input.ActionPress("p2_" + Constants.CoopHudAction);
++        await Frames(1);
++        hudSeat &= p2.CoopHudHeld && !P.CoopHudHeld;
++        Input.ActionRelease("p2_" + Constants.CoopHudAction);
++        p2.QueueFree();
++        await Frames(2);
++        CoopInput.End();
++        ReleaseAll();
++        Check(p2Moves && p1Moves && heading && rosterOk && hudSeat,
++            "coop C1 two real player controllers each move only on their own seat's input; the co-op camera owns the heading; seat 1 stays the story player and foes find the nearer one",
++            $"p2Moves={p2Moves} p1Moves={p1Moves} heading={heading} (turn {turn:0.00}) roster={rosterOk} hud={hudSeat}", "coop");
++    }
++
++}
+diff --git a/scripts/Remiris/Tests/CoreLoopTestV6.cs b/scripts/Remiris/Tests/CoreLoopTestV6.cs
+index bcc1359b..c626915d 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestV6.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestV6.cs
+@@ -41,7 +41,7 @@ public partial class CoreLoopTest
+         if (TagOn("powersync")) await PowerSyncTests();
+         if (TagOn("foecast")) await FoeCastTests();
+         if (TagOn("m1")) await M1Tests();
+-        if (TagOn("coop")) await CoopSplitTests();
++        if (TagOn("coop")) { await CoopSplitTests(); await CoopSeatTests(); await BatchBenchTests(); }
+         if (TagOn("stamp")) await StampTests();
+         await ActorContractTests();
+         await Tier1Tests();
+diff --git a/scripts/Remiris/V6/PlayerControllerV6.cs b/scripts/Remiris/V6/PlayerControllerV6.cs
+index 956c74e3..a5293311 100644
+--- a/scripts/Remiris/V6/PlayerControllerV6.cs
++++ b/scripts/Remiris/V6/PlayerControllerV6.cs
+@@ -67,7 +67,7 @@ public partial class PlayerController
+     void ProneHoldTick(float d)
+     {
+         if (_dtHold < 0f) return;
+-        if (!Input.IsActionPressed(InputActions.Stealth)) { _dtHold = -1f; return; }
++        if (!Input.IsActionPressed(A(InputActions.Stealth))) { _dtHold = -1f; return; }
+         _dtHold += d;
+         if (_dtHold >= Constants.ProneHold) { _dtHold = -1f; GoProne(); }
+     }
+@@ -80,7 +80,7 @@ public partial class PlayerController
+         LockMouseAccum *= Mathf.Max(0f, 1f - d / Constants.LockSwitchMouseWindow);   // only a HARD (fast) mouse move counts
+         if (!Lock.Locked || blocked) { LockMouseAccum = Vector2.Zero; return; }
+         if (_lockSwitchCd > 0f) return;
+-        var stick = Input.GetVector(InputActions.LookLeft, InputActions.LookRight, InputActions.LookUp, InputActions.LookDown);
++        var stick = Input.GetVector(A(InputActions.LookLeft), A(InputActions.LookRight), A(InputActions.LookUp), A(InputActions.LookDown));
+         Vector2 dir = Vector2.Zero;
+         if (stick.Length() >= Constants.LockSwitchStick) dir = stick;
+         else if (LockMouseAccum.Length() >= Constants.LockSwitchMousePx) dir = LockMouseAccum;
+-- 
+2.43.0
+

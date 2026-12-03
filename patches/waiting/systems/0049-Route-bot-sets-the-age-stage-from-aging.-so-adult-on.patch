@@ -1,0 +1,134 @@
+From 20633dec3caa27f1cb206d4b26509d0202b9db90 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 3 Dec 2026 00:59:30 +0000
+Subject: [PATCH] Route bot: sets the age stage from aging.* so adult-only
+ Heart options are open (KI-32), plays route-chosen talks a level places
+ (a5_tomb_rite, KI-29), Heart counts in the matrix note, --qa-matrix=<routes>
+ filter (DRAFT)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVEtVFWrKwtzGnUi6Mm
+---
+ scripts/Remiris/Systems/QaRunner.cs      | 10 ++++++--
+ scripts/Remiris/Systems/QuestCampaign.cs | 30 +++++++++++++++++++++++-
+ 2 files changed, 37 insertions(+), 3 deletions(-)
+
+diff --git a/scripts/Remiris/Systems/QaRunner.cs b/scripts/Remiris/Systems/QaRunner.cs
+index b5889d69..9ceb5993 100644
+--- a/scripts/Remiris/Systems/QaRunner.cs
++++ b/scripts/Remiris/Systems/QaRunner.cs
+@@ -28,7 +28,9 @@ public static class QaRunner
+     public static readonly string[] Households = { "brin", "pell", "rook", "tovik" };
+     public static int FuzzRuns = 200, FuzzSeed = 9001;
+ 
+-    public static bool MatrixWanted => Godot.OS.GetCmdlineUserArgs().Contains("--qa-matrix");
++    public static bool MatrixWanted => Godot.OS.GetCmdlineUserArgs().Any(a => a == "--qa-matrix" || a.StartsWith("--qa-matrix="));
++    /// <summary>--qa-matrix=evil,saiya plays only those routes.</summary>
++    static string[] Only => Godot.OS.GetCmdlineUserArgs().Where(a => a.StartsWith("--qa-matrix=")).Select(a => a["--qa-matrix=".Length..].Split(',')).FirstOrDefault() ?? System.Array.Empty<string>();
+ 
+     public static List<string> Validate()
+     {
+@@ -142,15 +144,19 @@ public static class QaRunner
+             .Concat(Households.Skip(1).Select(h => (SliceRoute, "family", h)));
+         foreach (var (route, origin, household) in plan)
+         {
++            if (Only.Length > 0 && !Only.Contains(route)) continue;
+             if (!Godot.FileAccess.FileExists(QuestData.RouteFolder + route + ".json")) { errs.Add($"qa matrix: route {route} is missing"); continue; }
+             QuestCampaign.PlayReport rep;
+             try { rep = QuestCampaign.PlayRoute(route, household, origin); }
+             catch (Exception e) { errs.Add($"qa matrix: {route}/{origin}/{household} threw {e.GetType().Name}: {e.Message}"); continue; }
+             bool chain = rep.Problems.Count == 0 && rep.Quests > 0;
+-            string note = rep.Problems.Count > 0 ? rep.Problems[0] : rep.Missing.Count > 0 ? "end flags from options or levels: " + string.Join(",", rep.Missing.Distinct()) : "";
++            string note = (rep.Problems.Count > 0 ? rep.Problems[0] : rep.Missing.Count > 0 ? "end flags from options or levels: " + string.Join(",", rep.Missing.Distinct()) : "")
++                + $" [heart {rep.HeartGood} good / {rep.HeartEvil} evil, {rep.OptionsPicked} options"
++                + (rep.LevelTalks.Count > 0 ? ", level talks " + string.Join(",", rep.LevelTalks) : "") + "]";
+             cells.Add(new Cell(route, origin, household, rep.Reached, chain, rep.Quests, rep.Talks, rep.NonTalkForced, rep.OtherHouseholdTalks, note));
+             if (!chain) errs.Add($"qa matrix: {route}/{origin}/{household} quest chain did not finish ({rep.Quests} quests; {note})");
+             else if (!rep.Reached) Godot.GD.Print($"[qa] warn: {route}/{origin}/{household} chain ok, {note}");
++            if (Only.Length > 0) Godot.GD.Print($"[qa] heart log {route}: " + string.Join(" ", rep.HeartLog));
+         }
+         WriteMatrix(cells);
+         return errs;
+diff --git a/scripts/Remiris/Systems/QuestCampaign.cs b/scripts/Remiris/Systems/QuestCampaign.cs
+index d4447a44..c21236bb 100644
+--- a/scripts/Remiris/Systems/QuestCampaign.cs
++++ b/scripts/Remiris/Systems/QuestCampaign.cs
+@@ -170,7 +170,8 @@ public static class QuestCampaign
+     public sealed class PlayReport
+     {
+         public bool Reached;
+-        public int Quests, Talks, OtherHouseholdTalks, NonTalkForced, Steps, OptionsPicked;
++        public int Quests, Talks, OtherHouseholdTalks, NonTalkForced, Steps, OptionsPicked, HeartGood, HeartEvil;
++        public readonly List<string> HeartLog = new(), LevelTalks = new();
+         public readonly List<string> ActOrder = new(), QuestOrder = new(), Missing = new(), OtherHouseholdNeeded = new(), Problems = new();
+     }
+ 
+@@ -189,6 +190,24 @@ public static class QuestCampaign
+         if (ReadEndingPlace() == "stair_of_seven") Ascension.TryFull(100);
+     }
+ 
++    /// <summary>Talks the route chooses in that no quest step names but a level places (a5_tomb_rite plays at the tomb's
++    /// d3_saiya spot): a player meets them by walking the level, so the bot plays them once at the end, before the Act 5
++    /// accounting. A chosen talk no level names stays unplayed, so a real wiring gap still shows.</summary>
++    static List<string> LevelPlacedTalks()
++    {
++        var res = new List<string>();
++        if (Route == null) return res;
++        var text = new System.Text.StringBuilder();
++        const string dir = "res://data/levels/";
++        using (var d = Godot.DirAccess.Open(dir))
++            if (d != null)
++                foreach (var f in d.GetFiles()) if (f.EndsWith(".json")) text.Append(Godot.FileAccess.GetFileAsString(dir + f));
++        string all = text.ToString();
++        foreach (var t in Route.Choices.Keys)
++            if (!Played.Contains(t) && all.Contains(t)) res.Add(t);
++        return res;
++    }
++
+     static string ReadEndingPlace()
+     {
+         string path = QuestData.RouteFolder + WorldState.Get(RouteKey) + ".json";
+@@ -203,9 +222,14 @@ public static class QuestCampaign
+         return "";
+     }
+ 
++    static List<string> LastHeartLog;
++
+     static int PlayTalk(string talk)
+     {
+         if (!WalkTalks) { Dialogue.RaiseEnded(talk); return 0; }
++        // the campaign sets the age stage in its scenes (Campaign.cs); the quest data marks it as aging.teen/adult
++        if (StoryFlags.Has("aging.adult")) { if (AgeStage.Current != Age.Adult) AgeStage.Set(Age.Adult); }
++        else if (StoryFlags.Has("aging.teen") && AgeStage.Current == Age.Child) AgeStage.Set(Age.Teen);
+         var errs = new List<string>();
+         var script = Godot.FileAccess.FileExists(Dialogue.Folder + talk + ".json") ? Dialogue.Load(talk, errs) : null;
+         if (script == null || errs.Count > 0) { Dialogue.RaiseEnded(talk); return 0; }
+@@ -230,6 +254,7 @@ public static class QuestCampaign
+                     if (at >= 0) i = at;
+                 }
+                 picked++;
++                if (opts[i].Heart.Length > 0) LastHeartLog?.Add($"{talk}:{run.Current.Id}:{opts[i].Heart}{(picks != null && picks.ContainsKey(run.Current.Id) ? "" : "(lean)")}");
+             }
+             run.Choose(i);
+         }
+@@ -244,6 +269,7 @@ public static class QuestCampaign
+     public static PlayReport PlayRoute(string routeName, string household = "brin", string origin = "family")
+     {
+         var rep = new PlayReport();
++        LastHeartLog = rep.HeartLog;
+         var snapshot = StoryFlags.All.ToList();
+         string act0 = QuestLog.Act;
+         try
+@@ -280,7 +306,9 @@ public static class QuestCampaign
+                     if (Current != q) rep.Steps++;
+                 }
+                 rep.Quests = rep.QuestOrder.Count;
++                foreach (var t in LevelPlacedTalks()) { rep.LevelTalks.Add(t); rep.Talks++; rep.OptionsPicked += PlayTalk(t); }
+                 EndOfRouteRules();
++                rep.HeartGood = Heart.Good; rep.HeartEvil = Heart.Evil;
+                 rep.Missing.AddRange(MissingExpected());
+                 rep.Reached = Finished && rep.Missing.Count == 0;
+             }
+-- 
+2.43.0
+

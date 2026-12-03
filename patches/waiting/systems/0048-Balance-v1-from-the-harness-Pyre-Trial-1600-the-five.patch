@@ -1,0 +1,537 @@
+From 94d3ddd6b7f06a103342144cb75a8d7a8e98c4b3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 3 Dec 2026 00:59:30 +0000
+Subject: [PATCH] Balance v1 from the harness: Pyre Trial 1600, the five
+ priests 3200, Cassius 4800, money by act from work orders (Act 5 income 900),
+ Act 4 sinks (rebuild pledges, Flawless resonance, tavern, workshop, estate);
+ balance_sim reads them (DRAFT)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVEtVFWrKwtzGnUi6Mm
+---
+ data/bosses/archon_cassius.json  |   7 +-
+ data/bosses/hunt_almoner.json    |   5 +-
+ data/bosses/hunt_chandler.json   |   5 +-
+ data/bosses/hunt_mender.json     |   5 +-
+ data/bosses/hunt_reader.json     |   5 +-
+ data/bosses/hunt_shepherd.json   |   5 +-
+ data/bosses/trial_pyre.json      |   7 +-
+ data/economy/prices.json         |  43 ++++++++++-
+ data/economy/upgrades.json       | 118 +++++++++++++++++++++++++++++++
+ data/economy/work_orders.json    |  71 +++++++++++++++++++
+ data/progression/boss_tiers.json |  14 ++--
+ tools/balance_sim.py             |  21 ++++--
+ 12 files changed, 277 insertions(+), 29 deletions(-)
+ create mode 100644 data/economy/upgrades.json
+ create mode 100644 data/economy/work_orders.json
+
+diff --git a/data/bosses/archon_cassius.json b/data/bosses/archon_cassius.json
+index a60d0ca8..f9f32e50 100644
+--- a/data/bosses/archon_cassius.json
++++ b/data/bosses/archon_cassius.json
+@@ -6,7 +6,7 @@
+   "name": "Cassius",
+   "kind": "archon",
+   "body": "cultist",
+-  "health": 4500,
++  "health": 4800,
+   "tier": 3,
+   "startWard": "per_build",
+   "reformMax": 3,
+@@ -314,5 +314,6 @@
+     },
+     "coop": "the seal pull picks the player nearer the door; the hand ring centres between both players"
+   },
+-  "fightSource": "Boss fights v1 (systems thread 12/02): Claude/systems/Boss_fights_v1_OPTION.md. Story beats: Labyrinth interiors, Boss encounter scripts, Final boss Celestial. All DRAFT"
+-}
+\ No newline at end of file
++  "fightSource": "Boss fights v1 (systems thread 12/02): Claude/systems/Boss_fights_v1_OPTION.md. Story beats: Labyrinth interiors, Boss encounter scripts, Final boss Celestial. All DRAFT",
++  "balance": "balance pass v1 (systems 12/03, tools/balance_sim.py; doc Balance_pass_v1)"
++}
+diff --git a/data/bosses/hunt_almoner.json b/data/bosses/hunt_almoner.json
+index 43e04401..283bda50 100644
+--- a/data/bosses/hunt_almoner.json
++++ b/data/bosses/hunt_almoner.json
+@@ -6,7 +6,7 @@
+   "name": "The Almoner",
+   "kind": "priest",
+   "body": "cultist",
+-  "health": 2200,
++  "health": 3200,
+   "tier": 3,
+   "startWard": "Kinetic",
+   "edgePower": "Resonant",
+@@ -56,5 +56,6 @@
+   "healthPerPriestDown": 150,
+   "hand": "cassius",
+   "rewardMarks": 250,
+-  "balanceNote": "One of Cassius's five fingers [story thread 12/02]. Hunted in any order: each priest already down adds 150 health (2200 to 2800), since the survivors draw more of the rite"
++  "balanceNote": "One of Cassius's five fingers [story thread 12/02]. Hunted in any order: each priest already down adds 150 health (2200 to 2800), since the survivors draw more of the rite",
++  "balance": "balance pass v1 (systems 12/03, tools/balance_sim.py; doc Balance_pass_v1)"
+ }
+diff --git a/data/bosses/hunt_chandler.json b/data/bosses/hunt_chandler.json
+index 73f093c8..79d8cfd8 100644
+--- a/data/bosses/hunt_chandler.json
++++ b/data/bosses/hunt_chandler.json
+@@ -6,7 +6,7 @@
+   "name": "The Chandler",
+   "kind": "priest",
+   "body": "cultist",
+-  "health": 2200,
++  "health": 3200,
+   "tier": 3,
+   "startWard": "Kinetic",
+   "edgePower": "Thermal",
+@@ -56,5 +56,6 @@
+   "healthPerPriestDown": 150,
+   "hand": "cassius",
+   "rewardMarks": 250,
+-  "balanceNote": "One of Cassius's five fingers [story thread 12/02]. Hunted in any order: each priest already down adds 150 health (2200 to 2800), since the survivors draw more of the rite"
++  "balanceNote": "One of Cassius's five fingers [story thread 12/02]. Hunted in any order: each priest already down adds 150 health (2200 to 2800), since the survivors draw more of the rite",
++  "balance": "balance pass v1 (systems 12/03, tools/balance_sim.py; doc Balance_pass_v1)"
+ }
+diff --git a/data/bosses/hunt_mender.json b/data/bosses/hunt_mender.json
+index 9f033e66..1ae2f1e9 100644
+--- a/data/bosses/hunt_mender.json
++++ b/data/bosses/hunt_mender.json
+@@ -6,7 +6,7 @@
+   "name": "The Mender",
+   "kind": "priest",
+   "body": "cultist",
+-  "health": 2200,
++  "health": 3200,
+   "tier": 3,
+   "startWard": "Thermal",
+   "edgePower": "Aqua",
+@@ -56,5 +56,6 @@
+   "healthPerPriestDown": 150,
+   "hand": "cassius",
+   "rewardMarks": 250,
+-  "balanceNote": "One of Cassius's five fingers [story thread 12/02]. Hunted in any order: each priest already down adds 150 health (2200 to 2800), since the survivors draw more of the rite"
++  "balanceNote": "One of Cassius's five fingers [story thread 12/02]. Hunted in any order: each priest already down adds 150 health (2200 to 2800), since the survivors draw more of the rite",
++  "balance": "balance pass v1 (systems 12/03, tools/balance_sim.py; doc Balance_pass_v1)"
+ }
+diff --git a/data/bosses/hunt_reader.json b/data/bosses/hunt_reader.json
+index 1265c9b0..0d0d5179 100644
+--- a/data/bosses/hunt_reader.json
++++ b/data/bosses/hunt_reader.json
+@@ -6,7 +6,7 @@
+   "name": "The Reader",
+   "kind": "priest",
+   "body": "cultist",
+-  "health": 2200,
++  "health": 3200,
+   "tier": 3,
+   "startWard": "Aqua",
+   "edgePower": "Electrostatic",
+@@ -56,5 +56,6 @@
+   "healthPerPriestDown": 150,
+   "hand": "cassius",
+   "rewardMarks": 250,
+-  "balanceNote": "One of Cassius's five fingers [story thread 12/02]. Hunted in any order: each priest already down adds 150 health (2200 to 2800), since the survivors draw more of the rite"
++  "balanceNote": "One of Cassius's five fingers [story thread 12/02]. Hunted in any order: each priest already down adds 150 health (2200 to 2800), since the survivors draw more of the rite",
++  "balance": "balance pass v1 (systems 12/03, tools/balance_sim.py; doc Balance_pass_v1)"
+ }
+diff --git a/data/bosses/hunt_shepherd.json b/data/bosses/hunt_shepherd.json
+index 0b3f2c9e..1ff1252d 100644
+--- a/data/bosses/hunt_shepherd.json
++++ b/data/bosses/hunt_shepherd.json
+@@ -6,7 +6,7 @@
+   "name": "The Shepherd",
+   "kind": "priest",
+   "body": "cultist",
+-  "health": 2200,
++  "health": 3200,
+   "tier": 3,
+   "startWard": "Resonant",
+   "edgePower": "Gravitational",
+@@ -56,5 +56,6 @@
+   "healthPerPriestDown": 150,
+   "hand": "cassius",
+   "rewardMarks": 250,
+-  "balanceNote": "One of Cassius's five fingers [story thread 12/02]. Hunted in any order: each priest already down adds 150 health (2200 to 2800), since the survivors draw more of the rite"
++  "balanceNote": "One of Cassius's five fingers [story thread 12/02]. Hunted in any order: each priest already down adds 150 health (2200 to 2800), since the survivors draw more of the rite",
++  "balance": "balance pass v1 (systems 12/03, tools/balance_sim.py; doc Balance_pass_v1)"
+ }
+diff --git a/data/bosses/trial_pyre.json b/data/bosses/trial_pyre.json
+index d96824de..cb1e9522 100644
+--- a/data/bosses/trial_pyre.json
++++ b/data/bosses/trial_pyre.json
+@@ -6,7 +6,7 @@
+   "name": "The Cinder King",
+   "kind": "trial",
+   "body": "thrall_warden",
+-  "health": 2050,
++  "health": 1600,
+   "tier": 3,
+   "startWard": "per_build",
+   "reformMax": 4,
+@@ -197,5 +197,6 @@
+       }
+     ]
+   },
+-  "fightSource": "Trial beasts v1 (systems thread 12/02). Claude/story/Labyrinth_stories_v2_OPTION.md (story thread); numbers systems thread 12/02 DRAFT"
+-}
+\ No newline at end of file
++  "fightSource": "Trial beasts v1 (systems thread 12/02). Claude/story/Labyrinth_stories_v2_OPTION.md (story thread); numbers systems thread 12/02 DRAFT",
++  "balance": "balance pass v1 (systems 12/03, tools/balance_sim.py; doc Balance_pass_v1)"
++}
+diff --git a/data/economy/prices.json b/data/economy/prices.json
+index ad360d5c..6598dfac 100644
+--- a/data/economy/prices.json
++++ b/data/economy/prices.json
+@@ -83,5 +83,46 @@
+     "bundleWorth": 60,
+     "chargedCrystalWorth": 25
+   },
+-  "deathCost": 0
++  "deathCost": 0,
++  "act4Sinks": {
++    "note": "balance pass v1 (systems 12/03, tools/balance_sim.py; doc Balance_pass_v1): Act 4 breaks the city; money now has somewhere to go. Pledges rebuild a district's lamps, market and gate (supply back to normal a day sooner, the district's standing +1 step, its Act 5 street life returns). Businesses pay back in Act 5. All prices DRAFT",
++    "reserve": 1000,
++    "items": [
++      {
++        "id": "rebuild_pledge",
++        "cost": 600,
++        "count": 7,
++        "takeShare": 0.8,
++        "what": "one broken district rebuilt (seven districts)"
++      },
++      {
++        "id": "weapon_resonance_flawless",
++        "cost": 200,
++        "count": 3,
++        "takeShare": 0.6,
++        "what": "flawless shard set at the Resonant bench (upgrades.json)"
++      },
++      {
++        "id": "tavern",
++        "cost": 5000,
++        "count": 1,
++        "takeShare": 0.35,
++        "what": "property.json business"
++      },
++      {
++        "id": "workshop",
++        "cost": 2500,
++        "count": 1,
++        "takeShare": 0.35,
++        "what": "property.json business"
++      },
++      {
++        "id": "estate",
++        "cost": 10000,
++        "count": 1,
++        "takeShare": 0.2,
++        "what": "property.json home"
++      }
++    ]
++  }
+ }
+diff --git a/data/economy/upgrades.json b/data/economy/upgrades.json
+new file mode 100644
+index 00000000..36660fdb
+--- /dev/null
++++ b/data/economy/upgrades.json
+@@ -0,0 +1,118 @@
++{
++  "schemaVersion": 1,
++  "status": "DRAFT",
++  "source": "Economy_and_crafting_numbers_v1_OPTION.md",
++  "weapon": [
++    {
++      "level": 1,
++      "cost": 50,
++      "needs": [
++        [
++          "ore_scrap",
++          2
++        ]
++      ],
++      "wait": "now"
++    },
++    {
++      "level": 2,
++      "cost": 120,
++      "needs": [
++        [
++          "ore_iron",
++          3
++        ]
++      ],
++      "wait": "now"
++    },
++    {
++      "level": 3,
++      "cost": 300,
++      "needs": [
++        [
++          "ore_iron",
++          5
++        ],
++        [
++          "shard_cut",
++          1
++        ]
++      ],
++      "wait": "next_morning",
++      "needsMetalSupply": "normal"
++    },
++    {
++      "level": 4,
++      "cost": 650,
++      "needs": [
++        [
++          "ore_fine",
++          3
++        ],
++        [
++          "shard_cut",
++          2
++        ]
++      ],
++      "wait": "one_day",
++      "needsMetalSupply": "normal"
++    },
++    {
++      "level": 5,
++      "cost": 1200,
++      "needs": [
++        [
++          "ore_fine",
++          5
++        ],
++        [
++          "teraforge",
++          1
++        ]
++      ],
++      "wait": "one_day",
++      "needsMetalSupply": "normal"
++    }
++  ],
++  "armourCostMult": 0.8,
++  "repairShareOfLast": 0.1,
++  "pyreForgeDiscount": 0.15,
++  "resonantBench": {
++    "slotsByQuality": [
++      0,
++      3
++    ],
++    "setCost": {
++      "chip": 25,
++      "cut": 75,
++      "flawless": 200
++    },
++    "removeCost": 0,
++    "grade2Needs": "discipline_reader"
++  },
++  "fieldKit": [
++    {
++      "makes": "field_bandage",
++      "needs": [
++        [
++          "cloth_and_hide_rough",
++          2
++        ]
++      ]
++    },
++    {
++      "makes": "torch",
++      "needs": [
++        [
++          "timber_green",
++          1
++        ],
++        [
++          "cloth_and_hide_rough",
++          1
++        ]
++      ]
++    }
++  ],
++  "notes": "Item ids in needs use grade suffixes: ore_scrap = 'Ore (scrap)'. shard_cut means any Cut shard."
++}
+diff --git a/data/economy/work_orders.json b/data/economy/work_orders.json
+new file mode 100644
+index 00000000..ec6700e0
+--- /dev/null
++++ b/data/economy/work_orders.json
+@@ -0,0 +1,71 @@
++{
++  "schemaVersion": 1,
++  "status": "DRAFT",
++  "source": "Economy_and_crafting_numbers_v1_OPTION.md",
++  "payByAct": {
++    "small": [
++      15,
++      25,
++      35,
++      45,
++      45
++    ],
++    "medium": [
++      40,
++      70,
++      100,
++      130,
++      130
++    ],
++    "large": [
++      120,
++      180,
++      250,
++      300,
++      300
++    ],
++    "story": [
++      50,
++      100,
++      200,
++      300,
++      300
++    ]
++  },
++  "salvagePerCultFight": [
++    [
++      5,
++      10
++    ],
++    [
++      10,
++      20
++    ],
++    [
++      20,
++      35
++    ],
++    [
++      30,
++      50
++    ],
++    [
++      30,
++      50
++    ]
++  ],
++  "expectedTotalByAct": [
++    400,
++    1100,
++    2600,
++    3500,
++    900
++  ],
++  "powerUseBonus": 0.25,
++  "resetEachDay": true,
++  "perDistrictPerDay": [
++    2,
++    4
++  ],
++  "balance": "balance pass v1 (systems 12/03, tools/balance_sim.py; doc Balance_pass_v1): Acts 1-5; Act 3 and 4 trimmed so spare money lands near the economy targets, Act 5 paid explicitly"
++}
+diff --git a/data/progression/boss_tiers.json b/data/progression/boss_tiers.json
+index a91c1c32..63a425ac 100644
+--- a/data/progression/boss_tiers.json
++++ b/data/progression/boss_tiers.json
+@@ -17,18 +17,20 @@
+       "id": "priest_finger",
+       "tier": 3,
+       "health": [
+-        2200,
+-        2800
++        3200,
++        3800
+       ],
+       "count": 5,
+-      "rule": "Cassius's hand: Shepherd, Almoner, Reader, Chandler, Mender. Any order; +150 health per priest already down. All priests dead now means five"
++      "rule": "Cassius's hand: Shepherd, Almoner, Reader, Chandler, Mender. Any order; +150 health per priest already down. All priests dead now means five",
++      "balance": "balance pass v1 (systems 12/03, tools/balance_sim.py; doc Balance_pass_v1)"
+     },
+     {
+       "id": "archon",
+       "tier": 3,
+-      "health": 4500,
++      "health": 4800,
+       "count": 1,
+-      "rule": "Cassius, the sixth priest. 1.6x the strongest finger; one pattern per living finger"
++      "rule": "Cassius, the sixth priest. 1.6x the strongest finger; one pattern per living finger",
++      "balance": "balance pass v1 (systems 12/03, tools/balance_sim.py; doc Balance_pass_v1): stays the hardest fight; no longer 1.6x the strongest finger"
+     },
+     {
+       "id": "king_finger",
+@@ -83,4 +85,4 @@
+     "wade": 300,
+     "cassius": 0
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/tools/balance_sim.py b/tools/balance_sim.py
+index cbb12d3b..fccbeb5b 100644
+--- a/tools/balance_sim.py
++++ b/tools/balance_sim.py
+@@ -13,11 +13,11 @@ What is read from the game data (so a data change moves the report):
+   data/difficulty/difficulty.json  parryWindow, damageTakenAdult, attackTokens, wardReformSeconds, bossStaggerSeconds,
+                                    coopHealthMult, New Game+ per-run steps and caps
+   data/economy/loot.json           bossMarksByAct, upkeep, targets (printed beside the results)
+-  data/economy/prices.json         services (meal, lodging), deathCost
++  data/economy/prices.json         services (meal, lodging), deathCost, act4Sinks (rebuild pledges, businesses)
+   data/items/items.json            healing consumable prices
+   data/tests/routes/*.json         quest counts per route (time on the story)
+-  upgrades.json / work_orders.json (data/economy, else /mnt/project-files/v9-data/data/economy): weapon costs, armour
+-                                   multiplier, repair share, act income from work orders, salvage per Cult fight
++  data/economy/upgrades.json, work_orders.json: weapon costs, armour multiplier, repair share, work-order income by
++                                   act (Acts 1-5), salvage per Cult fight
+ Everything below marked GUESS is a model number with no data behind it yet (no boss damage exists in data: KI-30).
+ The model is deliberately simple and readable; it is for comparing cells and spotting outliers, not for absolute truth.
+ """
+@@ -48,6 +48,7 @@ FINGERS = {f["id"]: f for f in data("data/progression/king_fingers.json")["finge
+ DIFF = data("data/difficulty/difficulty.json")
+ LOOT = data("data/economy/loot.json")
+ PRICES = data("data/economy/prices.json")
++SINKS = PRICES.get("act4Sinks", {})
+ UPG = econ("upgrades.json")
+ WORK = econ("work_orders.json")
+ ITEMS = {i["id"]: i for i in data("data/items/items.json")["items"]}
+@@ -127,12 +128,13 @@ def play(rng, diff, origin, path, ngplus=0, coop=False):
+     route = ROUTES.get(ROUTE_FOR[path], {})
+     quests = len(route.get("quests", [])) or 100
+     minutes = quests * M["minutesPerQuest"] * rng.uniform(0.85, 1.2)
+-    curve = []; deaths = {}; attempts = {}; fight_minutes = 0.0
++    curve = []; deaths = {}; attempts = {}; fight_minutes = 0.0; sinks_bought = {}
+     plan = boss_plan(path)
+     for act in range(1, 6):
+         # --- income for the act
+         a = act - 1
+-        work = (WORK["expectedTotalByAct"] + [WORK["expectedTotalByAct"][-1] * 0.3])[a] * M["sideWork"][path]
++        byAct = WORK["expectedTotalByAct"]
++        work = (byAct[a] if a < len(byAct) else byAct[-1] * 0.3) * M["sideWork"][path]
+         lo, hi = (WORK["salvagePerCultFight"] + [WORK["salvagePerCultFight"][-1]])[a]
+         salvage = sum(rng.uniform(lo, hi) for _ in range(M["fightsPerAct"][a]))
+         income = (work + salvage) * (1 + (M["evilTake"] if path == "evil" else 0)) * rng.uniform(0.8, 1.15)
+@@ -150,6 +152,13 @@ def play(rng, diff, origin, path, ngplus=0, coop=False):
+                 armour += 1; marks -= wl[armour] * UPG["armourCostMult"]
+             if act == 2 and not home and marks >= 800 + 200: home = "flat"; marks -= 800
+             if act == 3 and home != "townhouse" and marks >= 3000 + 300: home = "townhouse"; marks -= 3000
++            # Act 4 sinks (prices.json act4Sinks): pledges to rebuild the broken districts, then a business; keep a reserve
++            if act == 4:
++                for sink in SINKS.get("items", []):
++                    if rng.random() > sink.get("takeShare", 1.0): continue
++                    cost = sink["cost"]
++                    while marks - cost >= SINKS.get("reserve", 1000) and sinks_bought.get(sink["id"], 0) < sink.get("count", 1):
++                        marks -= cost; sinks_bought[sink["id"]] = sinks_bought.get(sink["id"], 0) + 1
+         shop()
+         # --- bosses of this act
+         for act_of, bid in plan:
+@@ -183,7 +192,7 @@ def play(rng, diff, origin, path, ngplus=0, coop=False):
+         curve.append(round(marks))
+     hours = (minutes + fight_minutes) / 60
+     return {"hours": hours, "curve": curve, "deaths": deaths, "attempts": attempts, "weapon": weapon, "armour": armour,
+-            "home": home or "", "broke": any(c < 0 for c in curve)}
++            "home": home or "", "broke": any(c < 0 for c in curve), "sinks": sinks_bought}
+ 
+ 
+ # ---------------------------------------------------------------- driver
+-- 
+2.43.0
+

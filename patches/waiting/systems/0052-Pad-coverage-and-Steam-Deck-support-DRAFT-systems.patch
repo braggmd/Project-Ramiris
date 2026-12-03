@@ -1,0 +1,358 @@
+From 0a61b573d72c08b62bbac384e38bdbf2bd27d0fe Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 3 Dec 2026 01:24:13 +0000
+Subject: [PATCH] Pad coverage and Steam Deck support (DRAFT, systems)
+
+Spare = Y and MercyKill = X while the spare prompt is up (PadMap). steam.json lists the
+code-read pad chords, keyboard-only hotkeys and the three actions still without a pad way;
+InputGlyphs names chords per pad family and fails on any new gap. DeckSupport: Deck
+detection, first-run profile, FSR render scale, small-text scan. Steam overlay signal and
+floating keyboard through PlatformHub. Chain achievements read chain.<id>.end=*.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVEtVFWrKwtzGnUi6Mm
+---
+ data/platform/achievements.json             |  6 +-
+ data/platform/steam.json                    | 17 +++-
+ scripts/Remiris/Core/PadMap.cs              |  4 +
+ scripts/Remiris/Platform/DeckSupport.cs     | 95 +++++++++++++++++++++
+ scripts/Remiris/Platform/InputGlyphs.cs     | 30 ++++++-
+ scripts/Remiris/Platform/PlatformBackend.cs | 10 ++-
+ scripts/Remiris/Platform/PlatformHub.cs     | 12 ++-
+ 7 files changed, 163 insertions(+), 11 deletions(-)
+ create mode 100644 scripts/Remiris/Platform/DeckSupport.cs
+
+diff --git a/data/platform/achievements.json b/data/platform/achievements.json
+index cf4540f8..b24c59eb 100644
+--- a/data/platform/achievements.json
++++ b/data/platform/achievements.json
+@@ -902,7 +902,7 @@
+    "when": "chain.lender.end",
+    "rule": {
+     "any": [
+-     "chain.lender.end"
++     "chain.lender.end=*"
+     ]
+    },
+    "icon": "achievements/ci_lender.jpg",
+@@ -918,7 +918,7 @@
+    "when": "chain.stacks.end",
+    "rule": {
+     "any": [
+-     "chain.stacks.end"
++     "chain.stacks.end=*"
+     ]
+    },
+    "icon": "achievements/ci_stacks.jpg",
+@@ -934,7 +934,7 @@
+    "when": "chain.king.end",
+    "rule": {
+     "any": [
+-     "chain.king.end"
++     "chain.king.end=*"
+     ]
+    },
+    "icon": "achievements/ci_king.jpg",
+diff --git a/data/platform/steam.json b/data/platform/steam.json
+index 7bffa2ae..dc1a8797 100644
+--- a/data/platform/steam.json
++++ b/data/platform/steam.json
+@@ -75,9 +75,20 @@
+    "Move": ["MoveForward", "MoveBack", "MoveLeft", "MoveRight"],
+    "Camera": ["LookLeft", "LookRight", "LookUp", "LookDown"]
+   },
+-  "devOnly": ["Debug", "TuningPowers", "DebugMenu", "DebugGodmode", "ReleaseMouse", "ToggleShake", "Prologue", "LoadPlaza", "AiDebugView", "LoadTestYard"],
+-  "keyboardOnly": ["Hotkey1", "Hotkey2", "Hotkey3", "Hotkey4", "Hotkey5", "Hotkey6", "Hotkey7", "Hotkey8", "Hotkey9"],
+-  "note": "Hotkey1-9 are keyboard shortcuts; HotkeyRadial is their pad form. Every OnFoot action must be reachable on a pad with no keyboard (Deck Verified). Dev-only actions are hidden in release and demo builds."
++  "devOnly": ["Debug", "TuningPowers", "DebugMenu", "DebugGodmode", "ToggleShake", "Prologue", "LoadPlaza", "AiDebugView", "LoadTestYard"],
++  "padChords": {
++   "Duck": "rb rb",
++   "Embodied": "rb+y",
++   "Inventory": "lb+y",
++   "PairNext": "dpad_right",
++   "PairPrev": "dpad_left",
++   "Settings": "menu",
++   "ReleaseMouse": "menu"
++  },
++  "padChordNotes": "Read in PlayerController from held buttons, not InputMap (PadMap.cs, Oriid t75u and v6.2.10): crouch = double tap RB, embodiment = RB + Triangle, inventory = LB + Triangle while the power wheel is open, d-pad left/right cycle each hand, Settings sits in the pause menu (Start = ReleaseMouse = pause).",
++  "keyboardOnly": ["LeftHandMod", "Hotkey1", "Hotkey2", "Hotkey3", "Hotkey4", "Hotkey5", "Hotkey6", "Hotkey7", "Hotkey8", "Hotkey9"],
++  "padOpen": ["HotkeyRadial", "PolaritySide", "ToggleHelp"],
++  "note": "LeftHandMod is the mouse-wheel modifier (pads cycle each hand on the d-pad). padOpen: no pad way yet; HotkeyRadial opens the hotkey wheel (d-pad steps it once open, but nothing opens it since d-pad up became the heal, v7.5), PolaritySide swaps the hands' powers, ToggleHelp hides the help card (Settings could carry it). Hotkey1-9 are keyboard shortcuts; HotkeyRadial is their pad form. Every OnFoot action must be reachable on a pad with no keyboard (Deck Verified). Dev-only actions are hidden in release and demo builds."
+  },
+  "demo": {
+   "feature": "demo",
+diff --git a/scripts/Remiris/Core/PadMap.cs b/scripts/Remiris/Core/PadMap.cs
+index 52b22ff2..2767c868 100644
+--- a/scripts/Remiris/Core/PadMap.cs
++++ b/scripts/Remiris/Core/PadMap.cs
+@@ -41,6 +41,10 @@ public static class PadMap
+         [InputActions.HotkeyWheelToggle] = new JoyButton[0],
+         // Select / Back (4) and View / Share (Misc1). Start stays pause.
+         [InputActions.Manager] = new[] { JoyButton.Back, JoyButton.Misc1 },
++        // systems 12/03 (DRAFT, Deck Verified): the public spare beat had keyboard keys only (Y / K). Triangle / Y spares and
++        // Square / X finishes; both are read only while that prompt is up (PublicSpareBeat), so Y alone stays free elsewhere.
++        [InputActions.Spare] = new[] { JoyButton.Y },
++        [InputActions.MercyKill] = new[] { JoyButton.X },
+     };
+     /// <summary>Buttons deliberately left free until Oriid assigns them.</summary>
+     public static readonly JoyButton[] Unbound = { };
+diff --git a/scripts/Remiris/Platform/DeckSupport.cs b/scripts/Remiris/Platform/DeckSupport.cs
+new file mode 100644
+index 00000000..c549c164
+--- /dev/null
++++ b/scripts/Remiris/Platform/DeckSupport.cs
+@@ -0,0 +1,95 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using System.Text.RegularExpressions;
++using Godot;
++
++namespace Remiris.Platform;
++
++/// <summary>
++/// Steam Deck items the code can do (Deck Verified checklist, systems 12/03, DRAFT). <see cref="IsDeck"/> says whether the
++/// game runs on a Deck; <see cref="Profile"/> is the first-run settings there (owed: the game applies it once, before the
++/// player's own settings exist); <see cref="ApplyRenderScale"/> sets the 3D render scale on a viewport; the small-text
++/// scan reports UI font sizes that would read under Valve's 9 px at 1280 x 800.
++/// </summary>
++public static class DeckSupport
++{
++    /// <summary>SteamOS sets SteamDeck=1 for games in Game Mode; Steam itself knows too; a 1280 x 800 Linux screen is the last guess.</summary>
++    public static bool IsDeck(Func<string, string> env = null, IPlatformBackend backend = null, string os = null, Vector2I? screen = null)
++    {
++        env ??= Godot.OS.GetEnvironment;
++        if (env("SteamDeck") == "1") return true;
++        if ((backend ?? PlatformHub.Backend).OnDeck) return true;
++        os ??= Godot.OS.GetName();
++        var size = screen ?? (Godot.DisplayServer.GetName() == "headless" ? Vector2I.Zero : Godot.DisplayServer.ScreenGetSize());
++        return os == "Linux" && size == new Vector2I(1280, 800);
++    }
++
++    public sealed class Settings
++    {
++        public int WindowMode = 2;            // fullscreen (GameOptions.WindowModes)
++        public bool ResolutionAuto = true;    // native 1280 x 800
++        public bool VSync = true;
++        public bool MotionBlur = false;
++        public float RenderScale = 0.8f;      // 3D only, FSR 1 upscale; the UI stays sharp
++        public float UiScale = 1.15f;         // HUD text bump for the 7-inch screen
++        public int MaxFps = 0;                // leave the cap to Steam's quick menu
++    }
++
++    /// <summary>The Deck first-run settings. DRAFT numbers; the bench stage measures whether 0.8 holds 30 fps.</summary>
++    public static Settings Profile(PlatformHub.Config c) => new() { RenderScale = c.TargetFps >= 40 ? 0.7f : 0.8f };
++
++    public static void ApplyRenderScale(Viewport v, float scale)
++    {
++        if (v == null) return;
++        v.Scaling3DMode = scale < 0.999f ? Viewport.Scaling3DModeEnum.Fsr : Viewport.Scaling3DModeEnum.Bilinear;
++        v.Scaling3DScale = Mathf.Clamp(scale, 0.5f, 1f);
++    }
++
++    public sealed record SmallText(string File, int Line, int Px, float AtDeck);
++
++    /// <summary>Font sizes set in UI code (font_size overrides and FontSize), scaled from the 1600 x 900 layout to the Deck's
++    /// 1280 x 800 (x0.8, the HUD's own scale). Anything under <paramref name="minPx"/> at the Deck is listed.</summary>
++    public static List<SmallText> ScanSmallText(int minPx, string folder = "res://scripts/Remiris/UI/", float scale = 0.8f)
++    {
++        var res = new List<SmallText>();
++        using var d = DirAccess.Open(folder);
++        if (d == null) return res;
++        var rx = new Regex(@"(?:""font_size""\s*,\s*|FontSize\s*=\s*)(\d{1,3})\b");
++        foreach (var f in d.GetFiles().Where(f => f.EndsWith(".cs")))
++        {
++            var lines = Godot.FileAccess.GetFileAsString(folder + f).Split('\n');
++            for (int i = 0; i < lines.Length; i++)
++                foreach (Match m in rx.Matches(lines[i]))
++                {
++                    int px = int.Parse(m.Groups[1].Value);
++                    float at = px * scale;
++                    if (at < minPx) res.Add(new SmallText(f, i + 1, px, at));
++                }
++        }
++        return res;
++    }
++
++    public static List<string> Validate(PlatformHub.Config c)
++    {
++        var errs = new List<string>();
++        string Env(string k) => "";
++        string DeckEnv(string k) => k == "SteamDeck" ? "1" : "";
++        var local = new LocalBackend("");
++        if (!IsDeck(DeckEnv, local, "Windows", Vector2I.Zero)) errs.Add("deck: SteamDeck=1 should mean a Deck");
++        if (IsDeck(Env, local, "Windows", new Vector2I(1280, 800))) errs.Add("deck: a 1280 x 800 Windows screen is not a Deck");
++        if (!IsDeck(Env, local, "Linux", new Vector2I(1280, 800))) errs.Add("deck: a 1280 x 800 Linux screen should count as a Deck");
++        if (IsDeck(Env, local, "Linux", new Vector2I(1920, 1080))) errs.Add("deck: a desktop Linux screen is not a Deck");
++        var p = Profile(c);
++        if (p.RenderScale < 0.5f || p.RenderScale > 1f || !p.ResolutionAuto || p.MotionBlur) errs.Add("deck: the Deck profile is out of range");
++        if (c.DeckResolution.Length != 2 || c.DeckResolution[0] != 1280 || c.DeckResolution[1] != 800) errs.Add("deck: steam.json deck resolution should be 1280 x 800");
++        var vp = new SubViewport();
++        ApplyRenderScale(vp, p.RenderScale);
++        if (Mathf.Abs(vp.Scaling3DScale - p.RenderScale) > 0.001f || vp.Scaling3DMode != Viewport.Scaling3DModeEnum.Fsr) errs.Add("deck: render scale did not apply");
++        vp.Free();
++        var small = ScanSmallText(c.MinTextPx);
++        if (small.Count > 0)
++            GD.PushWarning($"[deck] {small.Count} UI font sizes read under {c.MinTextPx} px on a Deck: " + string.Join(", ", small.Take(8).Select(s => $"{s.File}:{s.Line} ({s.Px} px)")));
++        return errs;
++    }
++}
+diff --git a/scripts/Remiris/Platform/InputGlyphs.cs b/scripts/Remiris/Platform/InputGlyphs.cs
+index 9502b6ca..ab53ae29 100644
+--- a/scripts/Remiris/Platform/InputGlyphs.cs
++++ b/scripts/Remiris/Platform/InputGlyphs.cs
+@@ -65,6 +65,27 @@ public static class InputGlyphs
+         };
+     }
+ 
++    static readonly Dictionary<string, JoyButton> PartButtons = new()
++    {
++        ["a"] = JoyButton.A, ["b"] = JoyButton.B, ["x"] = JoyButton.X, ["y"] = JoyButton.Y, ["lb"] = JoyButton.LeftShoulder, ["rb"] = JoyButton.RightShoulder,
++        ["ls"] = JoyButton.LeftStick, ["rs"] = JoyButton.RightStick, ["view"] = JoyButton.Back, ["menu"] = JoyButton.Start,
++        ["dpad_up"] = JoyButton.DpadUp, ["dpad_down"] = JoyButton.DpadDown, ["dpad_left"] = JoyButton.DpadLeft, ["dpad_right"] = JoyButton.DpadRight,
++    };
++
++    /// <summary>A chord the player reads from held buttons (steam.json input.padChords, written in Xbox names): "rb+y" is
++    /// RB and Y together, "rb rb" a double tap. Returns the family's glyph ids joined the same way.</summary>
++    public static string Chord(string chord, Family f)
++    {
++        var sb = new System.Text.StringBuilder();
++        string part = "";
++        void Flush() { if (part.Length == 0) return; sb.Append(part == "lt" ? ForAxis(JoyAxis.TriggerLeft, 1, f) : part == "rt" ? ForAxis(JoyAxis.TriggerRight, 1, f) : PartButtons.TryGetValue(part, out var b) ? ForButton(b, f) : Prefix(f) + "_" + part); part = ""; }
++        foreach (char ch in chord)
++            if (ch == '+' || ch == ' ') { Flush(); sb.Append(ch); }
++            else part += ch;
++        Flush();
++        return sb.ToString();
++    }
++
+     /// <summary>The glyph id for an action on this family, or "" when the action has no binding of that kind.</summary>
+     public static string For(string action, Family f)
+     {
+@@ -73,6 +94,7 @@ public static class InputGlyphs
+             string steam = PlatformHub.Backend.GlyphFor(action);
+             if (steam.Length > 0) return steam;
+         }
++        if (f != Family.Keyboard && PlatformHub.Cfg.PadChords.TryGetValue(action, out var chord) && chord.Length > 0) return Chord(chord, f);
+         if (!InputMap.HasAction(action)) return "";
+         foreach (var e in InputMap.ActionGetEvents(action))
+         {
+@@ -93,7 +115,7 @@ public static class InputGlyphs
+     /// <summary>Actions the player needs that have no pad binding (each is a Deck Verified failure until bound).</summary>
+     public static List<string> PadGaps(PlatformHub.Config c)
+     {
+-        var need = c.InputSets.Values.SelectMany(x => x).Distinct().Where(a => !c.DevOnly.Contains(a) && InputMap.HasAction(a));
++        var need = c.InputSets.Values.SelectMany(x => x).Distinct().Where(a => !c.DevOnly.Contains(a) && !c.KeyboardOnly.Contains(a) && !c.PadChords.ContainsKey(a) && InputMap.HasAction(a));
+         return need.Where(a => !InputMap.ActionGetEvents(a).Any(e => e is InputEventJoypadButton || e is InputEventJoypadMotion)).OrderBy(a => a).ToList();
+     }
+ 
+@@ -119,8 +141,12 @@ public static class InputGlyphs
+             if (For(a, Family.Deck).Length == 0) errs.Add($"glyphs: core action {a} has no pad binding (Deck Verified needs every action on the pad)");
+             if (For(a, Family.Keyboard).Length == 0 && !a.StartsWith("ui_")) Godot.GD.PushWarning($"[glyphs] {a} has no keyboard binding");
+         }
++        if (Chord("rb+y", Family.PlayStation) != "ps_r1+ps_triangle" || Chord("rb rb", Family.Deck) != "deck_rb deck_rb") errs.Add("glyphs: chord names are wrong");
+         var gaps = PadGaps(c);
+-        if (gaps.Count > 0) Godot.GD.PushWarning("[glyphs] no pad binding yet (Deck checklist): " + string.Join(", ", gaps));
++        // a gap that is not on the known open list is new (someone removed a binding or added an action without one)
++        foreach (var g in gaps.Where(g => !c.PadOpen.Contains(g))) errs.Add($"glyphs: {g} has no pad binding and no chord (Deck Verified needs every action on the pad)");
++        foreach (var g in c.PadOpen.Where(g => !gaps.Contains(g))) Godot.GD.PushWarning($"[glyphs] {g} is on padOpen but now has a pad way; take it off the list");
++        if (gaps.Count > 0) Godot.GD.PushWarning("[glyphs] still no pad way (Deck checklist, padOpen): " + string.Join(", ", gaps));
+         return errs;
+     }
+ }
+diff --git a/scripts/Remiris/Platform/PlatformBackend.cs b/scripts/Remiris/Platform/PlatformBackend.cs
+index ffc3ec11..987b0605 100644
+--- a/scripts/Remiris/Platform/PlatformBackend.cs
++++ b/scripts/Remiris/Platform/PlatformBackend.cs
+@@ -30,6 +30,8 @@ public interface IPlatformBackend
+     string GlyphFor(string action);
+     /// <summary>Running on a Steam Deck (Steam's own answer; the game also checks the OS).</summary>
+     bool OnDeck { get; }
++    /// <summary>Steam's on-screen keyboard over a text box (Deck Verified: no physical keyboard needed). False without Steam.</summary>
++    bool ShowKeyboard(Rect2I field, bool multiline);
+     void Tick();
+ }
+ 
+@@ -73,6 +75,8 @@ public sealed class LocalBackend : IPlatformBackend
+     public bool InviteRemotePlay() { Invites++; return false; }
+     public bool OpenStorePage(long appId) { StoreOpens++; return false; }
+     public string GlyphFor(string action) => "";
++    public int Keyboards;
++    public bool ShowKeyboard(Rect2I field, bool multiline) { Keyboards++; return false; }
+     public void Tick() { }
+     public void Reset() { _unlocked.Clear(); Presence.Clear(); Shown.Clear(); Save(); }
+ }
+@@ -92,7 +96,7 @@ public sealed class SteamBackend : IPlatformBackend
+             SetAch = "setAchievement", GetAch = "getAchievement", Store = "storeStats", Progress = "indicateAchievementProgress",
+             SetRp = "setRichPresence", ClearRp = "clearRichPresence", RemotePlay = "activateGameOverlayRemotePlayTogetherInviteDialog",
+             ToStore = "activateGameOverlayToStore", OnDeck = "isSteamRunningOnSteamDeck",
+-            InputInit = "inputInit", ActionSet = "getActionSetHandle", ActivateSet = "activateActionSet",
++            InputInit = "inputInit", Keyboard = "showFloatingGamepadTextInput", OverlaySignal = "overlay_toggled", ActionSet = "getActionSetHandle", ActivateSet = "activateActionSet",
+             DigitalAction = "getDigitalActionHandle", Origins = "getDigitalActionOrigins", GlyphPng = "getGlyphPNGForActionOrigin";
+     }
+ 
+@@ -114,6 +118,9 @@ public sealed class SteamBackend : IPlatformBackend
+         int status = r.VariantType == Variant.Type.Dictionary && r.AsGodotDictionary().ContainsKey("status") ? r.AsGodotDictionary()["status"].AsInt32() : -1;
+         b.Ready = status == 0 && (!s.HasMethod(M.Running) || s.Call(M.Running).AsBool());
+         if (b.Ready && s.HasMethod(M.InputInit)) s.Call(M.InputInit);
++        // Deck good practice: pause when the Steam overlay opens (PlatformHub.OverlayChanged; the game owes the pause)
++        if (b.Ready && s.HasSignal(M.OverlaySignal))
++            s.Connect(M.OverlaySignal, Callable.From((bool active, bool userInitiated, long appId) => PlatformHub.RaiseOverlay(active)));
+         return b.Ready ? b : null;
+     }
+ 
+@@ -135,6 +142,7 @@ public sealed class SteamBackend : IPlatformBackend
+     public void SetPresence(string key, string value) { if (Ready) Try(M.SetRp, key, value ?? ""); }
+     public void ClearPresence() { if (Ready) Try(M.ClearRp); }
+     public bool InviteRemotePlay() { if (!Ready) return false; Try(M.RemotePlay, 0); return true; }
++    public bool ShowKeyboard(Rect2I r, bool multiline) { if (!Ready || !_s.HasMethod(M.Keyboard)) return false; return Try(M.Keyboard, multiline ? 1 : 0, r.Position.X, r.Position.Y, r.Size.X, r.Size.Y).AsBool(); }
+     public bool OpenStorePage(long appId) { if (!Ready || appId <= 0) return false; Try(M.ToStore, appId, 0); return true; }
+     public string GlyphFor(string action)
+     {
+diff --git a/scripts/Remiris/Platform/PlatformHub.cs b/scripts/Remiris/Platform/PlatformHub.cs
+index 31125565..307b769e 100644
+--- a/scripts/Remiris/Platform/PlatformHub.cs
++++ b/scripts/Remiris/Platform/PlatformHub.cs
+@@ -20,6 +20,11 @@ public static class PlatformHub
+     public static bool Started { get; private set; }
+     /// <summary>(achievement id, api) on each new unlock; the HUD toast can listen.</summary>
+     public static event Action<string, string> Unlocked;
++    /// <summary>The Steam overlay opened (true) or closed. The game pauses on true (owed: one line where the pause menu lives).</summary>
++    public static event Action<bool> OverlayChanged;
++    internal static void RaiseOverlay(bool active) => OverlayChanged?.Invoke(active);
++    /// <summary>A text box got focus with a pad in hand: ask Steam for its keyboard (Deck). False = no Steam, type as usual.</summary>
++    public static bool ShowKeyboard(Rect2I field, bool multiline = false) => Backend.ShowKeyboard(field, multiline);
+     static readonly HashSet<string> _talks = new();
+     static string _lastPresence = "";
+ 
+@@ -29,7 +34,8 @@ public static class PlatformHub
+         public readonly Dictionary<string, string> Tokens = new();
+         public readonly HashSet<string> HiddenPlaces = new(), HiddenLabyrinths = new();
+         public readonly Dictionary<string, string[]> InputSets = new();
+-        public readonly List<string> CloudSync = new(), CloudSkip = new(), DevOnly = new();
++        public readonly List<string> CloudSync = new(), CloudSkip = new(), DevOnly = new(), KeyboardOnly = new(), PadOpen = new();
++        public readonly Dictionary<string, string> PadChords = new();
+         public long CloudQuota = 100L << 20; public int CloudMaxFiles = 400;
+         public string DemoRoute = "slice_v1", DemoLastQuest = "q_lab_pyre", DemoSaveFlag = "save.demo", DemoEndCard = "", DemoFeature = "demo", DemoArg = "--demo";
+         public int MinTextPx = 9, TargetFps = 30, DrawBudget = 400; public int[] DeckResolution = { 1280, 800 };
+@@ -58,7 +64,8 @@ public static class PlatformHub
+         if (r.TryGetProperty("input", out var inp))
+         {
+             if (inp.TryGetProperty("sets", out var sets)) foreach (var kv in sets.EnumerateObject()) c.InputSets[kv.Name] = kv.Value.EnumerateArray().Select(x => x.GetString() ?? "").ToArray();
+-            c.DevOnly.AddRange(A(inp, "devOnly"));
++            c.DevOnly.AddRange(A(inp, "devOnly")); c.KeyboardOnly.AddRange(A(inp, "keyboardOnly")); c.PadOpen.AddRange(A(inp, "padOpen"));
++            if (inp.TryGetProperty("padChords", out var ch)) foreach (var kv in ch.EnumerateObject()) c.PadChords[kv.Name] = kv.Value.GetString() ?? "";
+         }
+         if (r.TryGetProperty("cloud", out var cl))
+         {
+@@ -189,6 +196,7 @@ public static class PlatformHub
+         errs.AddRange(CloudSaves.Validate(Cfg));
+         errs.AddRange(DemoBuild.Validate(Cfg));
+         errs.AddRange(InputGlyphs.Validate(Cfg));
++        errs.AddRange(DeckSupport.Validate(Cfg));
+ 
+         // the hub end to end on a throwaway local backend
+         var saved = StoryFlags.All.ToList();
+-- 
+2.43.0
+

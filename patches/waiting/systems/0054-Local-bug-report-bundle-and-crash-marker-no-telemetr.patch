@@ -1,0 +1,397 @@
+From f9d2ebef2b4f32cdabcdc3e83a11b9a8b2f8782b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 3 Dec 2026 01:24:13 +0000
+Subject: [PATCH] Local bug-report bundle and crash marker, no telemetry
+ (DRAFT, systems)
+
+LogBundle writes user://bug_reports/ramiris_report_<stamp>.zip (README, system info, logs,
+settings, save list, save only when ticked), redacts home paths, user name and e-mail,
+keeps the newest five and can show the folder. CrashMarker keeps a running.lock and logs
+unhandled exceptions. Self-test builds and reads back a bundle.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVEtVFWrKwtzGnUi6Mm
+---
+ scripts/Remiris/Diagnostics/CrashMarker.cs    |  63 ++++++
+ .../Diagnostics/DiagnosticsSelfTest.cs        |  88 ++++++++
+ scripts/Remiris/Diagnostics/LogBundle.cs      | 190 ++++++++++++++++++
+ scripts/Remiris/Systems/SystemsData.cs        |   1 +
+ 4 files changed, 342 insertions(+)
+ create mode 100644 scripts/Remiris/Diagnostics/CrashMarker.cs
+ create mode 100644 scripts/Remiris/Diagnostics/DiagnosticsSelfTest.cs
+ create mode 100644 scripts/Remiris/Diagnostics/LogBundle.cs
+
+diff --git a/scripts/Remiris/Diagnostics/CrashMarker.cs b/scripts/Remiris/Diagnostics/CrashMarker.cs
+new file mode 100644
+index 00000000..1c2f73a0
+--- /dev/null
++++ b/scripts/Remiris/Diagnostics/CrashMarker.cs
+@@ -0,0 +1,63 @@
++using System;
++using Godot;
++
++namespace Remiris.Diagnostics;
++
++/// <summary>
++/// Did the last run end badly? (systems 12/03, DRAFT). <see cref="Begin"/> at boot writes user://running.lock (build, time,
++/// scene); <see cref="End"/> at a clean quit deletes it. If the lock is still there at the next boot the last run crashed or
++/// was killed: it is kept as user://logs/last_run.txt, and <see cref="CrashedLastTime"/> is true so the title screen can
++/// offer "The game closed unexpectedly last time. Make a bug report?" (owed: the game thread's title screen). Unhandled C#
++/// exceptions are written to the Godot log with a CRASH tag first, so the bundle has the stack.
++/// </summary>
++public static class CrashMarker
++{
++    public static string LockPath = "user://running.lock";
++    public static string LastPath = "user://logs/last_run.txt";
++    public static bool CrashedLastTime { get; private set; }
++    public static string LastRun { get; private set; } = "";
++    static bool _hooked;
++
++    public static void Begin(string scene = "")
++    {
++        CrashedLastTime = Godot.FileAccess.FileExists(LockPath);
++        if (CrashedLastTime)
++        {
++            LastRun = Godot.FileAccess.GetFileAsString(LockPath);
++            DirAccess.MakeDirRecursiveAbsolute(LastPath.GetBaseDir());
++            using var w = Godot.FileAccess.Open(LastPath, Godot.FileAccess.ModeFlags.Write);
++            w?.StoreString(LastRun);
++            if (LockPath == "user://running.lock") GD.PushWarning("[crash] the last run did not close cleanly: " + LastRun.Replace('\n', ' '));
++        }
++        using (var f = Godot.FileAccess.Open(LockPath, Godot.FileAccess.ModeFlags.Write))
++            f?.StoreString($"build: {Remiris.Core.BuildStampGenerated.Sha}\nstarted: {Time.GetDatetimeStringFromSystem()}\nscene: {scene}\n");
++        if (!_hooked)
++        {
++            _hooked = true;
++            AppDomain.CurrentDomain.UnhandledException += (_, e) => Note("unhandled " + e.ExceptionObject);
++            System.Threading.Tasks.TaskScheduler.UnobservedTaskException += (_, e) => Note("unobserved task " + e.Exception);
++        }
++    }
++
++    /// <summary>Adds a line to the lock (the scene the player is in, the last save) so a crash report says where.</summary>
++    public static void Stamp(string key, string value)
++    {
++        if (!Godot.FileAccess.FileExists(LockPath)) return;
++        using var f = Godot.FileAccess.Open(LockPath, Godot.FileAccess.ModeFlags.ReadWrite);
++        if (f == null) return;
++        f.SeekEnd();
++        f.StoreString($"{key}: {value}\n");
++    }
++
++    static void Note(string what)
++    {
++        GD.PrintErr("[CRASH] " + what);
++        Stamp("crash", what.Split('\n')[0]);
++    }
++
++    /// <summary>Clean quit (owed: one line where the game quits, and in _Notification(NotificationWMCloseRequest)).</summary>
++    public static void End() => DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(LockPath));
++
++    /// <summary>The player said no to the offer: forget the old run.</summary>
++    public static void Dismiss() { CrashedLastTime = false; DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(LastPath)); }
++}
+diff --git a/scripts/Remiris/Diagnostics/DiagnosticsSelfTest.cs b/scripts/Remiris/Diagnostics/DiagnosticsSelfTest.cs
+new file mode 100644
+index 00000000..1763e8c2
+--- /dev/null
++++ b/scripts/Remiris/Diagnostics/DiagnosticsSelfTest.cs
+@@ -0,0 +1,88 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using System.Text;
++using Godot;
++
++namespace Remiris.Diagnostics;
++
++/// <summary>--validate-data checks: a bundle is made in a scratch folder, opened, and read back (systems 12/03).</summary>
++public static class DiagnosticsSelfTest
++{
++    public static List<string> Validate()
++    {
++        var errs = new List<string>();
++        const string root = "user://selftest/diag/";
++        Wipe(root);
++        DirAccess.MakeDirRecursiveAbsolute(root + "logs");
++        DirAccess.MakeDirRecursiveAbsolute(root + "saves/guests");
++        void Write(string p, string s) { using var f = Godot.FileAccess.Open(p, Godot.FileAccess.ModeFlags.Write); f.StoreString(s); }
++        Write(root + "logs/godot.log", "ERROR: res://x.cs at /home/playertest/game/x.cs\nmail tester@example.com\nC:\\Users\\playertest\\AppData\\x\n");
++        Write(root + "logs/session.jsonl", "{\"t\":1}\n");
++        Write(root + "saves/slot1.json", "{\"save\":3}");
++        Write(root + "saves/guests/g.json", "{}");
++
++        // redaction
++        string r = LogBundle.Redact("/home/playertest/a C:\\Users\\playertest\\b playertest said hi, a@b.co", "/home/playertest", "playertest");
++        if (r.Contains("playertest") || r.Contains("a@b.co")) errs.Add("diag: redaction left a name or address: " + r);
++        if (!r.Contains("<HOME>/a")) errs.Add("diag: redaction lost the path tail: " + r);
++
++        var o = new LogBundle.Options { Folder = root + "out/", LogFolder = root + "logs/", SaveFolder = root + "saves/", IncludeSave = true, SaveSlot = "slot1", Note = "fell through the bridge", Now = new DateTime(2026, 12, 3, 1, 2, 3) };
++        var res = LogBundle.Make(o);
++        if (!res.Ok) { errs.Add("diag: bundle failed: " + res.Error); return errs; }
++        var zip = new ZipReader();
++        if (zip.Open(res.Path) != Error.Ok) { errs.Add("diag: bundle is not a readable zip"); return errs; }
++        var files = zip.GetFiles();
++        foreach (var need in new[] { "README.txt", "system.txt", "note.txt", "logs/godot.log", "logs/session.jsonl", "saves.txt", "saves/slot1.json" })
++            if (!files.Contains(need)) errs.Add("diag: bundle is missing " + need);
++        string log = Encoding.UTF8.GetString(zip.ReadFile("logs/godot.log"));
++        if (log.Contains("playertest") || log.Contains("tester@example.com")) errs.Add("diag: a log in the bundle still has a home path or address");
++        string saves = Encoding.UTF8.GetString(zip.ReadFile("saves.txt"));
++        if (!saves.Contains("guests/g.json")) errs.Add("diag: the save list does not walk subfolders");
++        string sys = Encoding.UTF8.GetString(zip.ReadFile("system.txt"));
++        foreach (var k in new[] { "build:", "os:", "gpu:", "ram_mb:", "steam_deck:" })
++            if (!sys.Contains(k)) errs.Add("diag: system.txt has no " + k);
++        string readme = Encoding.UTF8.GetString(zip.ReadFile("README.txt"));
++        if (!readme.Contains("never sends")) errs.Add("diag: README must say nothing is sent");
++        zip.Close();
++        // without the tick, no save goes in
++        o.IncludeSave = false; o.Now = o.Now.Value.AddSeconds(1);
++        var res2 = LogBundle.Make(o);
++        var z2 = new ZipReader(); z2.Open(res2.Path);
++        if (z2.GetFiles().Any(f => f.StartsWith("saves/"))) errs.Add("diag: a save went in without the player's tick");
++        z2.Close();
++        // pruning keeps the newest few
++        for (int i = 0; i < LogBundle.KeepBundles + 2; i++) { o.Now = o.Now.Value.AddMinutes(1); LogBundle.Make(o); }
++        int kept = LogBundle.ListFiles(o.Folder).Count(f => f.EndsWith(".zip"));
++        if (kept != LogBundle.KeepBundles) errs.Add($"diag: {kept} bundles kept, want {LogBundle.KeepBundles}");
++
++        // crash marker round trip on scratch paths
++        string lockWas = CrashMarker.LockPath, lastWas = CrashMarker.LastPath;
++        CrashMarker.LockPath = root + "running.lock"; CrashMarker.LastPath = root + "logs/last_run.txt";
++        try
++        {
++            CrashMarker.Begin("selftest");
++            if (CrashMarker.CrashedLastTime) errs.Add("diag: a fresh start reads as a crash");
++            CrashMarker.Stamp("scene", "plaza");
++            CrashMarker.Begin("selftest");   // lock still there = the run before did not end
++            if (!CrashMarker.CrashedLastTime || !CrashMarker.LastRun.Contains("scene: plaza")) errs.Add("diag: a left-over lock is not read as a crash");
++            if (!Godot.FileAccess.FileExists(CrashMarker.LastPath)) errs.Add("diag: last_run.txt was not kept");
++            CrashMarker.End();
++            CrashMarker.Begin("selftest");
++            if (CrashMarker.CrashedLastTime) errs.Add("diag: a clean End still reads as a crash");
++            CrashMarker.End();
++        }
++        finally { CrashMarker.LockPath = lockWas; CrashMarker.LastPath = lastWas; }
++        Wipe(root);
++        return errs;
++    }
++
++    static void Wipe(string dir)
++    {
++        using var d = DirAccess.Open(dir);
++        if (d == null) return;
++        foreach (var f in d.GetFiles()) d.Remove(f);
++        foreach (var s in d.GetDirectories()) Wipe(dir + s + "/");
++        DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(dir));
++    }
++}
+diff --git a/scripts/Remiris/Diagnostics/LogBundle.cs b/scripts/Remiris/Diagnostics/LogBundle.cs
+new file mode 100644
+index 00000000..59ceb7df
+--- /dev/null
++++ b/scripts/Remiris/Diagnostics/LogBundle.cs
+@@ -0,0 +1,190 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using System.Text;
++using System.Text.RegularExpressions;
++using Godot;
++
++namespace Remiris.Diagnostics;
++
++/// <summary>
++/// Bug-report bundle (systems 12/03, DRAFT). No telemetry: nothing is ever sent. The player presses "Make a bug report"
++/// (System tab, owed) or answers yes to the after-a-crash offer, the game writes one zip to
++/// user://bug_reports/ramiris_report_&lt;stamp&gt;.zip, opens that folder, and the player attaches the file wherever they
++/// report (Steam forum, Discord, email). The zip holds: README.txt (what is inside, in plain words), system.txt (build,
++/// OS, CPU, GPU, RAM, screen, locale, Deck), the Godot log and its last 4 rotations, the session logs if the player turned
++/// them on, settings and bindings, the crash marker, a save list (names, sizes, dates) and, only if the player ticks it,
++/// the current save. Home folders and the user name are replaced with &lt;HOME&gt; / &lt;USER&gt; in every text file.
++/// </summary>
++public static class LogBundle
++{
++    public const string Folder = "user://bug_reports/";
++    public const int MaxLogBytes = 4 * 1024 * 1024;   // newest 4 MB of any one log
++    public const int KeepBundles = 5;
++    static readonly string[] Settings = { "user://settings.cfg", "user://bindings.cfg", "user://remiris_settings.cfg" };
++
++    public sealed class Options
++    {
++        public bool IncludeSave;       // the current slot's .json (ticked by the player, off by default)
++        public string SaveSlot = "";
++        public string Note = "";       // the player's own words, from the report box
++        public string Folder = LogBundle.Folder;
++        public string LogFolder = "user://logs/";
++        public string SaveFolder = "user://saves/";
++        public DateTime? Now;
++    }
++
++    public sealed record Result(bool Ok, string Path, List<string> Entries, string Error);
++
++    public static Result Make(Options o = null)
++    {
++        o ??= new Options();
++        var now = o.Now ?? DateTime.Now;
++        DirAccess.MakeDirRecursiveAbsolute(o.Folder);
++        string path = o.Folder + $"ramiris_report_{now:yyyyMMdd_HHmmss}.zip";
++        var zip = new ZipPacker();
++        if (zip.Open(path) != Error.Ok) return new Result(false, path, new(), "could not write " + path);
++        var entries = new List<string>();
++        void Put(string name, string text)
++        {
++            zip.StartFile(name);
++            zip.WriteFile(Encoding.UTF8.GetBytes(Redact(text)));
++            zip.CloseFile();
++            entries.Add(name);
++        }
++        try
++        {
++            Put("system.txt", SystemInfo());
++            if (!string.IsNullOrWhiteSpace(o.Note)) Put("note.txt", o.Note.Trim() + "\n");
++            foreach (var f in ListFiles(o.LogFolder).Where(f => f.EndsWith(".log") || f.EndsWith(".jsonl") || f.EndsWith(".txt")))
++                Put("logs/" + f, Tail(o.LogFolder + f, MaxLogBytes));
++            foreach (var s in Settings.Where(Godot.FileAccess.FileExists))
++                Put("settings/" + s.GetFile(), Godot.FileAccess.GetFileAsString(s));
++            if (Godot.FileAccess.FileExists(CrashMarker.LastPath)) Put("crash/last_run.txt", Godot.FileAccess.GetFileAsString(CrashMarker.LastPath));
++            Put("saves.txt", SaveList(o.SaveFolder));
++            if (o.IncludeSave && o.SaveSlot != "" && Godot.FileAccess.FileExists(o.SaveFolder + o.SaveSlot + ".json"))
++                Put("saves/" + o.SaveSlot + ".json", Godot.FileAccess.GetFileAsString(o.SaveFolder + o.SaveSlot + ".json"));
++            Put("README.txt", Readme(entries, now));
++        }
++        finally { zip.Close(); }
++        Prune(o.Folder, KeepBundles);
++        return new Result(true, path, entries, "");
++    }
++
++    /// <summary>Shows the bug_reports folder in the OS file manager (Steam Deck desktop mode included).</summary>
++    public static void ShowFolder(string folder = Folder)
++    {
++        DirAccess.MakeDirRecursiveAbsolute(folder);
++        Godot.OS.ShellShowInFileManager(ProjectSettings.GlobalizePath(folder));
++    }
++
++    public static string SystemInfo()
++    {
++        var sb = new StringBuilder();
++        void L(string k, object v) => sb.Append(k).Append(": ").Append(v).Append('\n');
++        L("game", ProjectSettings.GetSetting("application/config/name").AsString());
++        L("build", Remiris.Core.BuildStampGenerated.Sha);
++        L("demo", Remiris.Platform.DemoBuild.IsDemo);
++        L("engine", Engine.GetVersionInfo()["string"].AsString());
++        L("os", $"{Godot.OS.GetName()} {Godot.OS.GetVersion()} ({Godot.OS.GetDistributionName()})");
++        L("cpu", $"{Godot.OS.GetProcessorName()} x{Godot.OS.GetProcessorCount()}");
++        L("ram_mb", (long)(Godot.OS.GetMemoryInfo()["physical"].AsInt64() / (1024 * 1024)));
++        L("gpu", $"{RenderingServer.GetVideoAdapterName()} / {RenderingServer.GetVideoAdapterVendor()} / {RenderingServer.GetVideoAdapterApiVersion()}");
++        L("renderer", ProjectSettings.GetSetting("rendering/renderer/rendering_method").AsString());
++        bool head = DisplayServer.GetName() != "headless";
++        L("screen", head ? $"{DisplayServer.ScreenGetSize()} @ {DisplayServer.ScreenGetRefreshRate():0} Hz, scale {DisplayServer.ScreenGetScale()}" : "headless");
++        L("window", head ? $"{DisplayServer.WindowGetSize()} mode {DisplayServer.WindowGetMode()}" : "headless");
++        L("locale", $"{Godot.OS.GetLocale()} / game {Remiris.Text.GameText.Locale}{(Remiris.Text.GameText.Pseudo ? " (pseudo)" : "")}");
++        L("steam_deck", Remiris.Platform.DeckSupport.IsDeck());
++        L("platform", Remiris.Platform.PlatformHub.Backend.Name);
++        L("pads", string.Join(", ", Input.GetConnectedJoypads().Select(i => Input.GetJoyName(i))));
++        L("fps_now", Engine.GetFramesPerSecond());
++        L("uptime_s", Time.GetTicksMsec() / 1000);
++        return sb.ToString();
++    }
++
++    static string SaveList(string folder)
++    {
++        var sb = new StringBuilder("name\tbytes\tmodified\n");
++        void Walk(string dir, string rel)
++        {
++            foreach (var f in ListFiles(dir))
++            {
++                using var fa = Godot.FileAccess.Open(dir + f, Godot.FileAccess.ModeFlags.Read);
++                long len = (long)(fa?.GetLength() ?? 0UL);
++                var mod = Time.GetDatetimeStringFromUnixTime((long)Godot.FileAccess.GetModifiedTime(dir + f), true);
++                sb.Append(rel + f).Append('\t').Append(len).Append('\t').Append(mod).Append('\n');
++            }
++            using var d = DirAccess.Open(dir);
++            foreach (var sub in d?.GetDirectories() ?? Array.Empty<string>()) Walk(dir + sub + "/", rel + sub + "/");
++        }
++        Walk(folder, "");
++        return sb.ToString();
++    }
++
++    static string Readme(List<string> entries, DateTime now) =>
++        "Ramiris bug report, made " + now.ToString("yyyy-MM-dd HH:mm") + "\n\n" +
++        "This file was made on your computer when you asked for it. The game never sends it anywhere.\n" +
++        "Attach it to your bug report. Your home folder and user name were replaced with <HOME> and <USER>.\n" +
++        "Open the zip to see everything in it before you share it.\n\nInside:\n" +
++        string.Join("\n", entries.Select(e => "  " + e)) + "\n";
++
++    // ---- redaction --------------------------------------------------------------------------
++
++    /// <summary>Home folders, the user name and e-mail-shaped text become placeholders. Paths inside the game's user folder
++    /// keep their tail so a log still says which file.</summary>
++    public static string Redact(string s, string home = null, string user = null)
++    {
++        if (string.IsNullOrEmpty(s)) return s;
++        home ??= HomeDir();
++        user ??= UserName();
++        if (!string.IsNullOrEmpty(home) && home.Length > 3)
++        {
++            s = s.Replace(home, "<HOME>", StringComparison.OrdinalIgnoreCase);
++            s = s.Replace(home.Replace('\\', '/'), "<HOME>", StringComparison.OrdinalIgnoreCase);
++        }
++        s = Regex.Replace(s, @"(?i)\b([A-Z]:[\\/]Users[\\/])[^\\/\s""']+", "$1<USER>");
++        s = Regex.Replace(s, @"(/home/|/Users/)[^/\s""']+", "$1<USER>");
++        if (!string.IsNullOrEmpty(user) && user.Length >= 3)
++            s = Regex.Replace(s, @"(?i)(?<![A-Za-z0-9])" + Regex.Escape(user) + @"(?![A-Za-z0-9])", "<USER>");
++        s = Regex.Replace(s, @"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", "<EMAIL>");
++        return s;
++    }
++
++    static string HomeDir()
++    {
++        var h = Godot.OS.GetEnvironment("HOME");
++        return h != "" ? h : Godot.OS.GetEnvironment("USERPROFILE");
++    }
++
++    static string UserName()
++    {
++        var u = Godot.OS.GetEnvironment("USER");
++        return u != "" ? u : Godot.OS.GetEnvironment("USERNAME");
++    }
++
++    // ---- helpers ----------------------------------------------------------------------------
++
++    internal static string[] ListFiles(string dir)
++    {
++        using var d = DirAccess.Open(dir);
++        return d?.GetFiles().OrderBy(f => f).ToArray() ?? Array.Empty<string>();
++    }
++
++    static string Tail(string path, int max)
++    {
++        using var f = Godot.FileAccess.Open(path, Godot.FileAccess.ModeFlags.Read);
++        if (f == null) return "";
++        long len = (long)f.GetLength();
++        if (len > max) f.Seek((ulong)(len - max));
++        var bytes = f.GetBuffer(Math.Min(len, max));
++        var s = Encoding.UTF8.GetString(bytes);
++        return len > max ? $"[first {len - max} bytes cut]\n" + s : s;
++    }
++
++    static void Prune(string folder, int keep)
++    {
++        var all = ListFiles(folder).Where(f => f.StartsWith("ramiris_report_") && f.EndsWith(".zip")).OrderByDescending(f => f).ToList();
++        foreach (var f in all.Skip(keep)) DirAccess.RemoveAbsolute(folder + f);
++    }
++}
+diff --git a/scripts/Remiris/Systems/SystemsData.cs b/scripts/Remiris/Systems/SystemsData.cs
+index 3601b10d..182aeb96 100644
+--- a/scripts/Remiris/Systems/SystemsData.cs
++++ b/scripts/Remiris/Systems/SystemsData.cs
+@@ -36,6 +36,7 @@ public static class SystemsData
+         errs.AddRange(Ascension.Validate());
+         errs.AddRange(Remiris.Platform.PlatformHub.Validate());
+         errs.AddRange(Remiris.Text.TextSelfTest.Validate());
++        errs.AddRange(Remiris.Diagnostics.DiagnosticsSelfTest.Validate());
+         errs.AddRange(QaRunner.Validate());
+         return errs;
+     }
+-- 
+2.43.0
+

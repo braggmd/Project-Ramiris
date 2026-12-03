@@ -1,0 +1,263 @@
+From 95af6f1500dd5428c5cb370b98ae21fb00249e6e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 19:05:39 +0000
+Subject: v9 co-op prototype (OPTION): partner cue while split
+
+Each half shows an arrow toward the other player on the edge of its half
+(Oriid 12/02, direction first). F8 tries arrow with range (metres, above or
+below) and a ground ring with a range pip. Two more coop checks; full suite
+852 passed, 0 failed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVHa6o2W5yrN6W8ceBt
+---
+ scripts/Remiris/Coop/CoopYard.cs           |  8 ++
+ scripts/Remiris/Coop/DynamicSplitCamera.cs | 85 +++++++++++++++++++++-
+ scripts/Remiris/Coop/SplitCamMath.cs       | 31 ++++++++
+ scripts/Remiris/Shared/Constants.cs        |  1 +
+ scripts/Remiris/Tests/CoreLoopTestCoop.cs  | 26 +++++++
+ 5 files changed, 148 insertions(+), 3 deletions(-)
+
+diff --git a/scripts/Remiris/Coop/CoopYard.cs b/scripts/Remiris/Coop/CoopYard.cs
+index 5df2ae9a..60ce070d 100644
+--- a/scripts/Remiris/Coop/CoopYard.cs
++++ b/scripts/Remiris/Coop/CoopYard.cs
+@@ -139,6 +139,12 @@ public partial class CoopYard : Node3D
+         await Shot("4_split_side", Spawn + new Vector3(-16f, 0f, 0f), Spawn + new Vector3(16f, 0f, 0f), 0f);
+         await Shot("5_roof_vs_street", Roof + new Vector3(0f, 0.1f, 0f), Roof + new Vector3(5f, -5.9f, 3f), 0f);
+         await Shot("6_forced_close", Spawn, Spawn + new Vector3(4f, 0f, 0f), 0f, "a labyrinth door");
++        Rig.Cue = DynamicSplitCamera.PartnerCue.ArrowWithRange;
++        await Shot("7_cue_arrow_range", Spawn + new Vector3(-12f, 0f, 8f), Spawn + new Vector3(14f, 0f, -16f), 0.3f);
++        await Shot("8_cue_arrow_range_roof", Roof + new Vector3(0f, 0.1f, 0f), Roof + new Vector3(5f, -5.9f, 3f), 0f);
++        Rig.Cue = DynamicSplitCamera.PartnerCue.Ring;
++        await Shot("9_cue_ring", Spawn + new Vector3(-12f, 0f, 8f), Spawn + new Vector3(14f, 0f, -16f), 0.3f);
++        Rig.Cue = DynamicSplitCamera.PartnerCue.Arrow;
+         tree.Quit();
+     }
+ 
+@@ -153,5 +159,7 @@ public partial class CoopYard : Node3D
+     {
+         if (e is InputEventKey k && k.Pressed && !k.Echo && k.PhysicalKeycode == Key.F7)
+             Rig.ForcedReason = Rig.ForcedReason == null ? "F7 test" : null;
++        if (e is InputEventKey k8 && k8.Pressed && !k8.Echo && k8.PhysicalKeycode == Key.F8)
++            Rig.Cue = (DynamicSplitCamera.PartnerCue)(((int)Rig.Cue + 1) % 3);
+     }
+ }
+diff --git a/scripts/Remiris/Coop/DynamicSplitCamera.cs b/scripts/Remiris/Coop/DynamicSplitCamera.cs
+index 35792e35..d7ee2c0e 100644
+--- a/scripts/Remiris/Coop/DynamicSplitCamera.cs
++++ b/scripts/Remiris/Coop/DynamicSplitCamera.cs
+@@ -14,6 +14,16 @@ namespace Remiris.Coop;
+ /// </summary>
+ public partial class DynamicSplitCamera : Node
+ {
++    /// <summary>How each player sees where the other is while split (Oriid 12/02: direction first, distance to try).</summary>
++    public enum PartnerCue { Arrow, ArrowWithRange, Ring }
++    public PartnerCue Cue = PartnerCue.Arrow;
++    public Node2D PointerA { get; private set; }
++    public Node2D PointerB { get; private set; }
++    public Label PointerTextA { get; private set; }
++    public Label PointerTextB { get; private set; }
++    public Node3D RingA { get; private set; }
++    public Node3D RingB { get; private set; }
++    static readonly Color ColA = new("#E8C27A"), ColB = new("#8FC3E0");
+     public Node3D A { get; private set; }
+     public Node3D B { get; private set; }
+     public readonly SplitCamState State = new();
+@@ -56,8 +66,12 @@ public partial class DynamicSplitCamera : Node
+             StretchMode = TextureRect.StretchModeEnum.Scale, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, MouseFilter = Control.MouseFilterEnum.Ignore };
+         Overlay.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+         layer.AddChild(Overlay);
+-        TagA = MakeTag(layer, "P1", new Color("#E8C27A"));
+-        TagB = MakeTag(layer, "P2", new Color("#8FC3E0"));
++        TagA = MakeTag(layer, "P1", ColA);
++        TagB = MakeTag(layer, "P2", ColB);
++        // P1's half shows an arrow toward P2 in P2's colour, and the other way round.
++        (PointerA, PointerTextA) = MakePointer(layer, "PointerToP2", ColB);
++        (PointerB, PointerTextB) = MakePointer(layer, "PointerToP1", ColA);
++        RingA = MakeRing(A, ColB); RingB = MakeRing(B, ColA);
+         Status = new Label { Name = "CoopStatus", Position = new Vector2(16, 12) };
+         Status.AddThemeFontSizeOverride("font_size", 16);
+         Status.AddThemeColorOverride("font_outline_color", Colors.Black);
+@@ -77,6 +91,65 @@ public partial class DynamicSplitCamera : Node
+         return l;
+     }
+ 
++    static (Node2D, Label) MakePointer(CanvasLayer layer, string name, Color c)
++    {
++        var root = new Node2D { Name = name, Visible = false, Scale = Vector2.One * 1.5f };
++        var pts = new[] { new Vector2(22, 0), new Vector2(-12, -15), new Vector2(-5, 0), new Vector2(-12, 15) };   // chevron pointing +x
++        root.AddChild(new Polygon2D { Polygon = pts, Color = c });
++        root.AddChild(new Line2D { Points = new[] { pts[0], pts[1], pts[2], pts[3], pts[0] }, Width = 2.5f, DefaultColor = new Color(0.05f, 0.05f, 0.06f, 0.9f) });
++        layer.AddChild(root);
++        var l = new Label { Name = name + "Text", Visible = false, Size = new Vector2(140, 26), HorizontalAlignment = HorizontalAlignment.Center };
++        l.AddThemeFontSizeOverride("font_size", 17);
++        l.AddThemeColorOverride("font_color", c);
++        l.AddThemeColorOverride("font_outline_color", Colors.Black);
++        l.AddThemeConstantOverride("outline_size", 5);
++        layer.AddChild(l);
++        return (root, l);
++    }
++
++    /// <summary>Ground ring around a player with a pip on the side the partner is on. The pip sits farther out the farther the partner is.</summary>
++    static Node3D MakeRing(Node3D body, Color partner)
++    {
++        var ring = new Node3D { Name = "PartnerRing", Visible = false, TopLevel = true };
++        var mat = new StandardMaterial3D { AlbedoColor = partner with { A = 0.8f }, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, NoDepthTest = true };
++        ring.AddChild(new MeshInstance3D { Name = "Band", Mesh = new TorusMesh { InnerRadius = 0.95f, OuterRadius = 1.05f, Rings = 32, RingSegments = 6 }, MaterialOverride = mat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
++        var pip = new MeshInstance3D { Name = "Pip", Mesh = new PrismMesh { Size = new Vector3(0.45f, 0.6f, 0.06f) }, MaterialOverride = mat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
++        pip.RotationDegrees = new Vector3(-90f, 0f, 0f);   // lies flat, tip toward -Z (forward)
++        var arm = new Node3D { Name = "Arm" };
++        arm.AddChild(pip);
++        ring.AddChild(arm);
++        body.AddChild(ring);
++        return ring;
++    }
++
++    void TickRing(Node3D ring, Vector3 self, Vector3 partner, bool on)
++    {
++        ring.Visible = on;
++        if (!on) return;
++        ring.GlobalPosition = self + Vector3.Up * 0.06f;
++        var flat = new Vector3(partner.X - self.X, 0f, partner.Z - self.Z);
++        var arm = ring.GetNode<Node3D>("Arm");
++        if (flat.LengthSquared() > 1e-4f) arm.Rotation = new Vector3(0f, Mathf.Atan2(-flat.X, -flat.Z), 0f);
++        // range: the pip moves from the band (at the split distance) out to 2 m from it (at 3x the split distance)
++        float k = Mathf.Clamp((flat.Length() - Constants.CoopSplitDistance) / (2f * Constants.CoopSplitDistance), 0f, 1f);
++        arm.GetNode<Node3D>("Pip").Position = new Vector3(0f, 0f, -(1.35f + 2f * k));
++    }
++
++    void TickPointer(Node2D arrow, Label text, Camera3D cam, Vector3 self, Vector3 partner, float yaw, Vector2 size, Vector2 dir, float side, string who, bool on)
++    {
++        arrow.Visible = on; text.Visible = on && Cue == PartnerCue.ArrowWithRange;
++        if (!on) return;
++        var from = cam.UnprojectPosition(self + Vector3.Up * 1f);
++        var v = SplitCamState.ScreenDir(self, partner, yaw);
++        arrow.Position = SplitCamState.PointerPos(from, v, size, dir, side, Constants.CoopPointerInset);
++        arrow.Rotation = v.Angle();
++        if (text.Visible)
++        {
++            text.Text = SplitCamState.PointerText(who, self, partner);
++            text.Position = (arrow.Position - v * 46f - text.Size * 0.5f).Clamp(Vector2.Zero, size - text.Size);
++        }
++    }
++
+     /// <summary>Turn input for each player (radians this frame). While shared, either player turns the one view.</summary>
+     public void Turn(float da, float db)
+     {
+@@ -120,10 +193,16 @@ public partial class DynamicSplitCamera : Node
+         TagA.Position = (CamA.UnprojectPosition(a + Vector3.Up * 2.3f) - TagA.Size * 0.5f).Clamp(Vector2.Zero, size - TagA.Size);
+         var camForB = f.Split ? CamB : CamA;
+         TagB.Position = (camForB.UnprojectPosition(b + Vector3.Up * 2.3f) - TagB.Size * 0.5f).Clamp(Vector2.Zero, size - TagB.Size);
++        // Partner cue: only while split; while shared both players are already on the one screen.
++        bool arrows = f.Split && Cue != PartnerCue.Ring;
++        TickPointer(PointerA, PointerTextA, CamA, a, b, YawA, size, dir, -1f, "P2", arrows);
++        TickPointer(PointerB, PointerTextB, CamB, b, a, YawB, size, dir, +1f, "P1", arrows);
++        TickRing(RingA, a, b, f.Split && Cue == PartnerCue.Ring);
++        TickRing(RingB, b, a, f.Split && Cue == PartnerCue.Ring);
+         Status.Visible = ShowStatus;
+         if (ShowStatus)
+             Status.Text = $"CO-OP PROTOTYPE   {(f.Split ? "SPLIT (" + f.Reason + ")" : "SHARED")}   apart {f.FlatDistance:0.0} m   height gap {f.HeightGap:0.0} m   render scale {scale:0.00}\n"
+-                        + "P1: WASD move, Space jump, Q/E turn, pad 1     P2: IJKL move, Enter jump, U/O turn, pad 2     F7 force split";
++                        + $"P1: WASD move, Space jump, Q/E turn, pad 1     P2: IJKL move, Enter jump, U/O turn, pad 2     F7 force split     F8 partner cue: {Cue}";
+     }
+ 
+     public override void _ExitTree()
+diff --git a/scripts/Remiris/Coop/SplitCamMath.cs b/scripts/Remiris/Coop/SplitCamMath.cs
+index 5dbaeb20..9690a7d3 100644
+--- a/scripts/Remiris/Coop/SplitCamMath.cs
++++ b/scripts/Remiris/Coop/SplitCamMath.cs
+@@ -111,4 +111,35 @@ public sealed class SplitCamState
+ 
+     /// <summary>Shortest signed turn from one yaw to another.</summary>
+     public static float YawGap(float from, float to) => Mathf.Wrap(to - from + Mathf.Pi, 0f, Mathf.Tau) - Mathf.Pi;
++
++    /// <summary>
++    /// Where the partner arrow sits in one half while split (Oriid 12/02: each player needs to see where the other is).
++    /// From the player's spot on screen, walk toward the partner and stop at the edge of this half: the screen border
++    /// (inset) or the split line, whichever comes first. side is -1 for P1's half, +1 for P2's.
++    /// </summary>
++    public static Vector2 PointerPos(Vector2 from, Vector2 v, Vector2 size, Vector2 dir, float side, float inset)
++    {
++        var c = size * 0.5f;
++        inset = Mathf.Min(inset, Mathf.Min(size.X, size.Y) * 0.25f);   // tiny windows (headless runs) still get a legal box
++        from = from.Clamp(new Vector2(inset, inset), size - new Vector2(inset, inset));
++        float h0 = side * (from - c).Dot(dir);
++        if (h0 < inset) from += dir * side * (inset - h0);   // pull the start back inside this half
++        float t = 1e6f;
++        if (v.X > 1e-4f) t = Mathf.Min(t, (size.X - inset - from.X) / v.X);
++        if (v.X < -1e-4f) t = Mathf.Min(t, (inset - from.X) / v.X);
++        if (v.Y > 1e-4f) t = Mathf.Min(t, (size.Y - inset - from.Y) / v.Y);
++        if (v.Y < -1e-4f) t = Mathf.Min(t, (inset - from.Y) / v.Y);
++        float toward = side * v.Dot(dir);
++        if (toward < -1e-4f) t = Mathf.Min(t, (side * (from - c).Dot(dir) - inset) / -toward);
++        return from + v * Mathf.Max(0f, t);
++    }
++
++    /// <summary>The words beside the arrow: who, how far on the ground, and above or below when it matters.</summary>
++    public static string PointerText(string who, Vector3 self, Vector3 partner)
++    {
++        float m = new Vector2(partner.X - self.X, partner.Z - self.Z).Length();
++        float dy = partner.Y - self.Y;
++        string h = dy > Constants.CoopMergeHeight ? ", above" : dy < -Constants.CoopMergeHeight ? ", below" : "";
++        return $"{who} {Mathf.RoundToInt(m)} m{h}";
++    }
+ }
+diff --git a/scripts/Remiris/Shared/Constants.cs b/scripts/Remiris/Shared/Constants.cs
+index eaf987e6..b0beb5d6 100644
+--- a/scripts/Remiris/Shared/Constants.cs
++++ b/scripts/Remiris/Shared/Constants.cs
+@@ -1025,5 +1025,6 @@ public static class Constants
+     public const float CoopTurnSpeed = 2.2f;           // PROTOTYPE [GUESS]. Radians a second for the camera turn keys or right stick.
+     public const float CoopYawAlignRate = 5f;          // PROTOTYPE [GUESS]. Split views ease to one heading before they may join.
+     public const float CoopYawJoinGap = 0.12f;         // PROTOTYPE [GUESS]. Radians apart the two headings may be when the views join.
++    public const float CoopPointerInset = 44f;         // PROTOTYPE [GUESS]. Pixels the partner arrow keeps from the screen edge and the split line.
+     public const float CoopStandInSpeed = 5.5f;        // PROTOTYPE [GUESS]. Stand-in body run speed in the co-op yard.
+ }
+diff --git a/scripts/Remiris/Tests/CoreLoopTestCoop.cs b/scripts/Remiris/Tests/CoreLoopTestCoop.cs
+index 95edf2f9..a883da51 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestCoop.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestCoop.cs
+@@ -86,6 +86,22 @@ public partial class CoreLoopTest
+             "coop split views with different headings stay split until the headings agree; the split line follows the players' on-screen direction",
+             $"held={held} joined={joined} E={dirE} N={dirN} turned={dirTurned}", "coop");
+ 
++        // ---- partner cue (Oriid 12/02): each half's arrow sits inside that half, on its edge, pointing at the partner
++        var scr = new Vector2(1280f, 720f);
++        var pa = SplitCamState.PointerPos(new Vector2(300f, 400f), Vector2.Right, scr, Vector2.Right, -1f, Constants.CoopPointerInset);
++        var pb = SplitCamState.PointerPos(new Vector2(980f, 300f), Vector2.Left, scr, Vector2.Right, +1f, Constants.CoopPointerInset);
++        var diag = new Vector2(1f, -1f).Normalized();
++        var pd = SplitCamState.PointerPos(new Vector2(200f, 650f), diag, scr, diag, -1f, Constants.CoopPointerInset);
++        bool inHalf = Mathf.IsEqualApprox(pa.X, 640f - Constants.CoopPointerInset) && Mathf.IsEqualApprox(pb.X, 640f + Constants.CoopPointerInset)
++                      && Mathf.IsEqualApprox((pd - scr * 0.5f).Dot(diag), -Constants.CoopPointerInset, 0.5f);
++        var top = SplitCamState.PointerPos(new Vector2(300f, 400f), Vector2.Up, scr, Vector2.Right, -1f, Constants.CoopPointerInset);   // partner straight up: stops at the top border
++        bool border = Mathf.IsEqualApprox(top.Y, Constants.CoopPointerInset) && top.X < 640f;
++        string words = SplitCamState.PointerText("P2", o, new Vector3(30f, 6f, 0f));
++        bool text = words == "P2 30 m, above" && SplitCamState.PointerText("P1", o, East(12f)) == "P1 12 m";
++        Check(inHalf && border && text,
++            "coop the partner arrow sits on the edge of its own half (split line or screen border) and points at the partner; range words name metres and above or below",
++            $"inHalf={inHalf} a={pa} b={pb} diag={pd} border={top} text='{words}'", "coop");
++
+         // ---- cost: P2's viewport renders only while split, and both views drop their render scale then
+         var a = new Node3D { Name = "CoopTestA" }; var b = new Node3D { Name = "CoopTestB" };
+         AddChild(a); AddChild(b);
+@@ -102,6 +118,16 @@ public partial class CoreLoopTest
+         bool splitOn = rig.ViewB.RenderTargetUpdateMode == SubViewport.UpdateMode.Always && rig.Overlay.Visible
+                        && Mathf.IsEqualApprox(GetViewport().Scaling3DScale, baseScale * Constants.CoopSplitRenderScale)
+                        && Mathf.IsEqualApprox(rig.ViewB.Scaling3DScale, baseScale * Constants.CoopSplitRenderScale);
++        bool arrowsOn = rig.PointerA.Visible && rig.PointerB.Visible && !rig.PointerTextA.Visible && !rig.RingA.Visible;
++        rig.Cue = DynamicSplitCamera.PartnerCue.Ring;
++        await Frames(2);
++        bool ringOn = rig.RingA.Visible && rig.RingB.Visible && !rig.PointerA.Visible;
++        b.GlobalPosition = a.GlobalPosition + East(3f);
++        await Frames(50);
++        bool cueOffShared = !rig.RingA.Visible && !rig.PointerA.Visible && !rig.Last.Split;
++        Check(arrowsOn && ringOn && cueOffShared,
++            "coop while split each half shows a partner arrow (default) or a ground ring (option); while shared no cue shows",
++            $"arrowsOn={arrowsOn} ringOn={ringOn} cueOffShared={cueOffShared}", "coop");
+         rig.CamA.Current = false;
+         rig.QueueFree(); a.QueueFree(); b.QueueFree();
+         await Frames(2);
+-- 
+2.43.0
+

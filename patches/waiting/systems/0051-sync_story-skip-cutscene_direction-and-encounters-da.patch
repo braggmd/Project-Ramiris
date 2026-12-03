@@ -1,0 +1,28 @@
+From 5abedf14a676a5c56f22515b5ba1e3f93b708559 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 3 Dec 2026 01:13:18 +0000
+Subject: [PATCH] sync_story: skip cutscene_direction and encounters (data, not
+ talk)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVEtVFWrKwtzGnUi6Mm
+---
+ tools/sync_story.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/tools/sync_story.py b/tools/sync_story.py
+index 62ee9207..d5d50683 100644
+--- a/tools/sync_story.py
++++ b/tools/sync_story.py
+@@ -28,7 +28,7 @@ SINGLE = {
+     "glossary/glossary.json": "data/lore/glossary.json",
+     "documents/documents.json": "data/lore/documents.json",
+ }
+-SKIP = {"bosses"}
++SKIP = {"bosses", "cutscene_direction", "encounters"}   # data, not talk (story thread 12/03)
+ 
+ 
+ def main():
+-- 
+2.43.0
+

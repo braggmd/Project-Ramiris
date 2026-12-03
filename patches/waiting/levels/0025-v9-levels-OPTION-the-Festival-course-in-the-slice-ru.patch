@@ -1,0 +1,1123 @@
+From 38af2497b2c1a34cb9f751a3c61b57238101d7de Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 3 Dec 2026 01:37:04 +0000
+Subject: v9 levels (OPTION): the Festival course in the slice run (Prologue
+ stages with camera marks, 32 course events and talk spots, origin starts,
+ spawn points, the Lockdown gate room)
+
+Speech, Cascade and spare stage spaces per the cutscene direction finals and the story thread's
+Prologue wiring v1; Cutscene stage frames (festival_speech and cs_p_cascade land on the course dais);
+named spawns (fest_start_*, crawl_gap_mouth, after_stair, shelter_cots) and Blockout.SpawnAt;
+the run now ends when pro_lockdown_gate ends at the stair top, then slice_spaces at shelter_cots.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVHa6o2W5yrN6W8ceBt
+---
+ data/cutscenes/cs_p_cascade.json             |  12 +-
+ data/levels/slice_spaces_blockout.json       |   1 +
+ scripts/Remiris/Levels/Blockout.cs           |  10 +
+ scripts/Remiris/Levels/BlockoutScene.cs      |   7 +-
+ scripts/Remiris/Levels/FestivalCourse.cs     |  54 +--
+ scripts/Remiris/Levels/FestivalEvents.cs     | 272 +++++++++++++++
+ scripts/Remiris/Levels/FestivalStages.cs     | 340 +++++++++++++++++++
+ scripts/Remiris/Levels/SliceKit.cs           |   3 +
+ scripts/Remiris/Story/Cutscene.cs            |  24 +-
+ scripts/Remiris/Tests/CoreLoopTestLevels.cs  |  13 +-
+ scripts/Remiris/Tests/CoreLoopTestLevels7.cs |  73 ++++
+ 11 files changed, 772 insertions(+), 37 deletions(-)
+ create mode 100644 scripts/Remiris/Levels/FestivalEvents.cs
+ create mode 100644 scripts/Remiris/Levels/FestivalStages.cs
+
+diff --git a/data/cutscenes/cs_p_cascade.json b/data/cutscenes/cs_p_cascade.json
+index c8b26515..4981bab1 100644
+--- a/data/cutscenes/cs_p_cascade.json
++++ b/data/cutscenes/cs_p_cascade.json
+@@ -85,9 +85,9 @@
+       "id": "thralls",
+       "kind": "thrall",
+       "pos": [
+-        -9,
++        12,
+         0,
+-        12
++        -2
+       ],
+       "yaw": 180,
+       "count": 10,
+@@ -119,14 +119,14 @@
+       "seconds": 3,
+       "fov": 40,
+       "from": [
+-        -9,
++        12,
+         0.6,
+-        8
++        -6
+       ],
+       "look": [
+-        -9,
++        12,
+         0,
+-        12
++        -2
+       ],
+       "line": "The grates lift."
+     },
+diff --git a/data/levels/slice_spaces_blockout.json b/data/levels/slice_spaces_blockout.json
+index e8fa78ab..14a92b36 100644
+--- a/data/levels/slice_spaces_blockout.json
++++ b/data/levels/slice_spaces_blockout.json
+@@ -13,6 +13,7 @@
+         { "id": "sl_door_pell", "kind": "talk_spot", "pos": [9, 0, 8], "talk": "a1_door_pell" },
+         { "id": "sl_door_rook", "kind": "talk_spot", "pos": [-9, 0, 20], "talk": "a1_door_rook" },
+         { "id": "sl_door_tovik", "kind": "talk_spot", "pos": [9, 0, 20], "talk": "a1_door_tovik", "when": "night" },
++        { "id": "shelter_cots", "kind": "spawn_point", "pos": [2, 0, 11], "yaw": 180, "note": "Where the Festival run lands after the Lockdown gate (the cot by the stove)." },
+         { "id": "sl_cots", "kind": "cot_row", "pos": [0, 0, 14], "count": 8, "note": "Use a cot: sleep to morning (the clock skips to 07:00)." }
+       ],
+       "foes": [], "echo": { "appears": false }, "minutes": 3
+diff --git a/scripts/Remiris/Levels/Blockout.cs b/scripts/Remiris/Levels/Blockout.cs
+index 3b71cee3..726f811b 100644
+--- a/scripts/Remiris/Levels/Blockout.cs
++++ b/scripts/Remiris/Levels/Blockout.cs
+@@ -41,6 +41,16 @@ public partial class Blockout : Node3D
+     public readonly HashSet<string> Entered = new(), Cleared = new();
+     public readonly Dictionary<string, Node3D> Markers = new();
+     public readonly Dictionary<string, Door> Doors = new();
++    /// <summary>Named spawn points (v9.0 slice): the Festival course's starts and after_stair, a slice file's spawn_point objects.</summary>
++    public readonly Dictionary<string, (Vector3 at, float yaw)> Spawns = new();
++    /// <summary>A named spawn point, else a room's entry by that id; false when neither exists.</summary>
++    public bool SpawnAt(string id, out Vector3 at, out float yaw)
++    {
++        if (Spawns.TryGetValue(id, out var s)) { at = s.at; yaw = s.yaw; return true; }
++        yaw = Mathf.Pi; at = GlobalPosition;
++        if (Data.RoomById(id) == null) return false;
++        at = Entry(id); return true;
++    }
+     public readonly Dictionary<string, List<EnemyAI>> FoesByRoom = new();
+     /// <summary>States puzzle code sets ("r1_sconce_l.lit"); door conditions read them beside story flags.</summary>
+     public readonly HashSet<string> States = new();
+diff --git a/scripts/Remiris/Levels/BlockoutScene.cs b/scripts/Remiris/Levels/BlockoutScene.cs
+index 8398f50e..5bb84f0a 100644
+--- a/scripts/Remiris/Levels/BlockoutScene.cs
++++ b/scripts/Remiris/Levels/BlockoutScene.cs
+@@ -16,6 +16,9 @@ public partial class BlockoutScene : Node3D
+         OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--level="))?.Substring("--level=".Length) ?? (OS.GetCmdlineUserArgs().Contains("--rebirth") || Slice ? "festival" : "hoarfrost");
+     /// <summary>`--slice`: the vertical slice's levels in order, each going on to the next when it ends.</summary>
+     public static bool Slice => OS.GetCmdlineUserArgs().Contains("--slice");
++    /// <summary>Where the next level of the slice puts the player (a named spawn point), by the level left.</summary>
++    public static readonly Dictionary<string, string> SliceSpawn = new() { ["festival"] = "shelter_cots" };
++    string _spawn = "";
+     public static readonly Dictionary<string, string> SliceNext = new() { ["festival"] = "slice_spaces", ["slice_spaces"] = "pyre" };
+     public Blockout Level { get; private set; }
+     public PlayerController Player { get; private set; }
+@@ -79,7 +82,7 @@ public partial class BlockoutScene : Node3D
+     /// <summary>The slice's next level after this one.</summary>
+     void Next()
+     {
+-        if (SliceNext.TryGetValue(Level.Data.Name, out var next)) Swap(next);
++        if (SliceNext.TryGetValue(Level.Data.Name, out var next)) { _spawn = SliceSpawn.GetValueOrDefault(Level.Data.Name, ""); Swap(next); }
+     }
+ 
+     void Swap(string level)
+@@ -96,6 +99,8 @@ public partial class BlockoutScene : Node3D
+         Level = Blockout.Build(this, _next != "" ? _next : Requested, Vector3.Up * 80f, Player,   // high: the player resets below y -30, and Hoarfrost goes 42 m down
+             !OS.GetCmdlineUserArgs().Contains("--level-nofoes"));
+         Player.TeleportTo(Level.Start, Level.Course != null ? Level.Course.StartYaw : Mathf.Pi);
++        if (_spawn != "" && Level.SpawnAt(_spawn, out var sAt, out var sYaw)) Player.TeleportTo(sAt, sYaw);
++        _spawn = "";
+         foreach (var e in Level.Data.Errors) GD.PushWarning("[blockout] " + e);
+         if (Level.Kit is RingTowerKit tower) tower.ToMoon += () => CallDeferred(MethodName.ToMoon);
+         if (Level.Kit is RegionKit world)
+diff --git a/scripts/Remiris/Levels/FestivalCourse.cs b/scripts/Remiris/Levels/FestivalCourse.cs
+index 561d784f..b9c326e3 100644
+--- a/scripts/Remiris/Levels/FestivalCourse.cs
++++ b/scripts/Remiris/Levels/FestivalCourse.cs
+@@ -102,8 +102,9 @@ public partial class FestivalCourse : Node3D
+     public string Origin { get; private set; } = "family";
+     public static readonly string[] Origins = { "family", "orphan", "escaped" };
+     public int TallyMarks { get; private set; }
+-    public Vector3 Start => W(60f, 10.5f, 0.1f);
+-    public float StartYaw => Mathf.Pi;   // facing south (+Z local), toward the door
++    /// <summary>Where the run starts: the origin's own start mark (OriginStarts), facing the door.</summary>
++    public Vector3 Start => StartFor(Origin);
++    public float StartYaw => YawFor(Origin);
+ 
+     readonly List<OmniLight3D> _southLamps = new(), _northLamps = new();
+     readonly List<(Node3D body, string id)> _bells = new();
+@@ -244,6 +245,8 @@ public partial class FestivalCourse : Node3D
+         BuildBellAlley(geo);
+         BuildSpare(geo);
+         BuildSpine(geo);
++        BuildStages(geo);
++        BuildEvents(geo);
+         foreach (var b in Beats)
+         {
+             var mark = Piece("beat_" + b.Data.Id, "beat", F(b.At.X, b.At.Y, 0.02f), b.Data.Id);
+@@ -433,10 +436,14 @@ public partial class FestivalCourse : Node3D
+         if (SpawnFoes) CallDeferred(MethodName.SpawnAll);
+         if (IsInstanceValid(P)) P.SetChildMode(true);
+         WorldNoise.Emitted += OnNoise;
++        Dialogue.Ended += OnDialogueEnded;
++        RegisterInTree();
+     }
+ 
+     public override void _ExitTree()
+     {
++        UnregisterStages();
++        Dialogue.Ended -= OnDialogueEnded;
+         WorldNoise.Emitted -= OnNoise;
+         if (_oldLight != null && Perception.LightLevelAt == LightAt) Perception.LightLevelAt = _oldLight;
+     }
+@@ -471,8 +478,10 @@ public partial class FestivalCourse : Node3D
+     void OnNoise(WorldNoise.NoiseEvent e)
+     {
+         if (e.Kind != "rock") return;
++        bool rang = false;
+         foreach (var (body, id) in _bells)
+-            if (IsInstanceValid(body) && body.GlobalPosition.DistanceTo(e.At) <= FestivalTuningLevels.BellHitReach) Ring(id);
++            if (IsInstanceValid(body) && body.GlobalPosition.DistanceTo(e.At) <= FestivalTuningLevels.BellHitReach) { Ring(id); rang = true; }
++        RockLanded(e.At, rang);
+     }
+ 
+     /// <summary>A rock (or a test) rings a bell: the noise carries, the plaza guard looks, Thralls come to look.</summary>
+@@ -481,18 +490,21 @@ public partial class FestivalCourse : Node3D
+         var bell = _bells.FirstOrDefault(b => b.id == id).body;
+         if (bell == null) return;
+         BellRings++; LastBell = id;
++        if (id == "alley_bell") Raise("course.fest.bell_alley.lured");
+         WorldNoise.Emit(GetTree(), bell.GlobalPosition with { Y = GlobalPosition.Y }, FestivalTuningLevels.BellNoiseRadius, "bell");
+         if (id == "plaza_bell")
+         {
+             if (_guard != null) { var d = bell.GlobalPosition - _guard.GlobalPosition; _guard.Rotation = new Vector3(0, Mathf.Atan2(d.X, d.Z), 0); GuardLooked = true; }
+-            StoryFlags.Set("fest.bell.rung");
++            StoryFlags.Set("fest.bell_rung");
++            Raise("course.fest.bell_game.hit", "pro_bell_game", "bark", "ring");
+             P?.Post("Ding! The stall-keeper tosses you a sweet.");
+         }
+     }
+ 
+     public override void _PhysicsProcess(double delta)
+     {
+-        if (P == null || !IsInstanceValid(P)) return;
++        if (StagePlaying != null) StageStep((float)delta);
++        if (P == null || !IsInstanceValid(P)) { Talk?.Tick(); return; }
+         Step(P.GlobalPosition, (float)delta, InputMap.HasAction(InputActions.Use) && Input.IsActionPressed(InputActions.Use));
+     }
+ 
+@@ -530,11 +542,6 @@ public partial class FestivalCourse : Node3D
+             var dir = (to - _friend.GlobalPosition) with { Y = 0 };
+             if (dir.Length() > 0.3f) _friend.GlobalPosition += dir.Normalized() * Mathf.Min(dir.Length(), FestivalTuningLevels.FriendSpeed * d);
+         }
+-        // the wick: Use near it lights it
+-        if (usePressed && !WickLit && Pieces.TryGetValue("wick", out var wick) && feet.DistanceTo(wick.GlobalPosition) <= FestivalTuningLevels.UseReach + 1f)
+-        {
+-            WickLit = true; _wickLight.Visible = true; StoryFlags.Set("fest.wick.lit"); P?.Post("The wick catches. Your first flame.");
+-        }
+         // the crawl gap: moving in it during the speech breaks the stillness
+         if (Beats.FirstOrDefault(b => b.Data.Id == "crawl_gap") is { Reached: true } && Mathf.Abs(f.X) < 1.5f && f.Y > 11.9f && f.Y < 14.1f)
+         {
+@@ -557,10 +564,10 @@ public partial class FestivalCourse : Node3D
+             }
+             else LiftHeld = 0f;
+             if (Spare == "" && usePressed && _satchel != null && feet.DistanceTo(_satchel.GlobalPosition) <= FestivalTuningLevels.UseReach) Choose("take");
+-            if (Spare == "" && f.X > 128f) Choose("past");
++            if (Spare == "" && f.X > 120f && f.DistanceTo(new Vector2(120f, -30f)) > 12f) Choose("past");
+         }
+         // the top of the Citadel stair
+-        if (!Done && f.X >= 226f && Mathf.Abs(f.Y + 75f) < 4f && ToLocal(feet).Y > 1.5f) { Done = true; StoryFlags.Set("fest.escape.done"); Completed?.Invoke(); }
++        StepEvents(feet, f, d, usePressed);
+         _lastFeet = feet;
+     }
+ 
+@@ -570,20 +577,21 @@ public partial class FestivalCourse : Node3D
+         {
+             case "origin_family": break;
+             case "ring_entry":
+-                _friendT = 0f; P?.Post("\"Race you to the lamps!\""); DoorTalk?.Invoke("pro_origin_" + Origin);
++                _friendT = 0f; DoorTalk?.Invoke("pro_origin_" + Origin); Raise("course.fest.ring_entry.enter", "pro_ring_friend", "card");
+                 break;
+-            case "crawl_gap": CrawlEntered?.Invoke("sc_p_03"); CutsceneCue?.Invoke("sc_p_03"); break;
++            case "crawl_gap": CrawlEntered?.Invoke("sc_p_03"); CutsceneCue?.Invoke("sc_p_03"); Raise("course.fest.crawl_gap.enter", "pro_speech", "stage"); if (AutoStages) PlayStage("speech"); break;
+             case "hooded_alley":
+-                Pulled = true; HoodedPull?.Invoke("pro_hooded");
++                Pulled = true; HoodedPull?.Invoke("pro_hooded"); Raise("course.fest.hooded_alley.pull", "pro_hooded", "stage");
+                 P?.TeleportTo(W(35f, -20f, 0.05f), P.Rotation.Y);
+                 if (SpawnFoes && !_pullThrallOut) { _pullThrallOut = true; Foe("thrall", "hooded_walker", 29f, -21.15f, 90f, new(29f, -21.15f), new(42f, -21.15f)); }
+                 break;
+-            case "lamp_row": _rowStarted = true; break;
++            case "lamp_row": _rowStarted = true; Raise("course.fest.lamp_row.enter", "pro_lamp_row", "bark"); break;
++            case "stall_tag": Raise("course.fest.stall_tag.enter", "pro_stall_tag", "card"); break;
+             case "grab_corner":
+-                Grabbed = true; ScriptedGrab?.Invoke("grab_corner");
++                Grabbed = true; ScriptedGrab?.Invoke("grab_corner"); Raise("course.fest.grab_corner.grab");
+                 if (_cornerThrall != null && IsInstanceValid(_cornerThrall)) _cornerThrall.GlobalPosition = W(96.5f, -28.6f, 0.05f);
+                 break;
+-            case "citadel_stair": CutsceneCue?.Invoke("cs_p_citadel_stair"); break;
++            case "citadel_stair": CutsceneCue?.Invoke("cs_p_citadel_stair"); if (Raise("course.fest.citadel_stair.bitten", "", "cutscene")) PlayTalk("pro_stair"); break;
+         }
+     }
+ 
+@@ -591,8 +599,14 @@ public partial class FestivalCourse : Node3D
+     {
+         if (Spare != "") return;
+         Spare = choice;
+-        WorldState.Set("heart.major.01", choice);
+-        StoryFlags.Set("fest.spare." + choice);
++        // the talk's own flags (story ruling 12/03): the game records major choice 1 from them
++        StoryFlags.Set(choice switch { "lift" => "fest.mercy.public", "take" => "fest.took_satchel", _ => "fest.mercy.left" });
++        switch (choice)
++        {
++            case "lift": Raise("course.fest.spare.lift", "pro_spare", "bark", "helped"); if (_frame != null) _frame.Position += Vector3.Up * 0.4f; if (AutoStages) PlayStage("spare_lift"); break;
++            case "take": Raise("course.fest.spare.take", "pro_spare", "bark", "took"); StoryFlags.Set("item.fest_bread_stamp"); if (AutoStages) PlayStage("spare_take"); break;
++            default: Raise("course.fest.spare.walk"); _walkT = 0f; break;
++        }
+         SpareChosen?.Invoke(choice);
+         if (choice == "lift" && _frame != null) _frame.RotationDegrees = new Vector3(0, 0, 70f);
+         if (choice == "take" && _satchel != null) _satchel.Visible = false;
+diff --git a/scripts/Remiris/Levels/FestivalEvents.cs b/scripts/Remiris/Levels/FestivalEvents.cs
+new file mode 100644
+index 00000000..dd1fd0f4
+--- /dev/null
++++ b/scripts/Remiris/Levels/FestivalEvents.cs
+@@ -0,0 +1,272 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using Godot;
++using Remiris.Core;
++using Remiris.Story;
++
++namespace Remiris.Levels;
++
++/// <summary>v9.0 slice (OPTION, DRAFT): the Prologue's quest wiring on the Festival course, from the story thread's
++/// vault Claude/story/Prologue_course_wiring_v1_OPTION.md (data Claude/scripts/cutscene_direction/prologue_course_v1.json).
++///
++/// 32 events named course.fest.&lt;beat&gt;.&lt;event&gt;, in route order. Each is raised once: it sets a flag of the same name and
++/// one for its beat (course.fest.&lt;beat&gt;, which quest steps read), then raises CourseEvent(ev, talk, mode). A talk in "card"
++/// or "stage" mode is a talk spot: with a campaign running the course only raises TalkSpot(id) and Campaign.Scene plays it;
++/// with none the course plays it on its own card (TalkCard, through Dialogue.Session so the hooks still fire). Either way
++/// Talked(id) is raised when Dialogue.Ended says it ended. "bark" lines are posted by the course only with no campaign.
++/// The Lockdown gate room stands at the top of the Citadel stair (spawn after_stair): pro_lockdown_gate plays there, and
++/// when it ends Completed fires (the slice then loads slice_spaces at spawn shelter_cots).</summary>
++public partial class FestivalCourse
++{
++    /// <summary>Every event in route order (the story thread's table).</summary>
++    public static readonly string[] EventIds =
++    {
++        "course.fest.origin.enter", "course.fest.origin.door", "course.fest.origin.done",
++        "course.fest.ring_entry.enter", "course.fest.lamp_tender.talk", "course.fest.stall_tag.enter",
++        "course.fest.bell_game.talk", "course.fest.bell_game.hit", "course.fest.bell_game.miss3",
++        "course.fest.dais.near", "course.fest.moon.look", "course.fest.crawl_gap.enter",
++        "course.fest.cascade.start", "course.fest.cascade.control", "course.fest.cascade.crowd", "course.fest.cascade.east",
++        "course.fest.hooded_alley.pull", "course.fest.dais_stone.near", "course.fest.lamp_row.enter", "course.fest.lamp_row.lit",
++        "course.fest.bell_alley.enter", "course.fest.bell_alley.lured", "course.fest.grab_corner.grab", "course.fest.grab_corner.free",
++        "course.fest.spare.enter", "course.fest.spare.wait", "course.fest.spare.lift", "course.fest.spare.take", "course.fest.spare.walk",
++        "course.fest.spine_street.enter", "course.fest.citadel_stair.bitten", "course.fest.lockdown_gate.enter",
++    };
++
++    public event Action<string, string, string> CourseEvent;   // event, talk, mode (card | stage | cutscene | bark | flag)
++    public event Action<string> TalkSpot, Talked;
++    public readonly List<string> Events = new();
++    public readonly List<string> Barks = new();
++    public readonly List<string> TalksStarted = new();
++    /// <summary>True: the course plays its talks itself (no campaign running). Set in Build; tests may set it.</summary>
++    public bool PlayTalks = true;
++    public TalkCard Talk { get; private set; }
++    StoryUi _ui;
++    readonly Queue<string> _talkQueue = new();
++    readonly HashSet<string> _talked = new();
++
++    // event state
++    float _originT, _bellMissT, _moonT, _litT, _waitT, _walkT = -1f, _controlT = -1f;
++    int _bellMisses;
++    bool _gateDone;
++
++    /// <summary>Where each named spawn is (course file frame x, z, y) and the way it faces (degrees, 0 = north, 90 = east).</summary>
++    public static readonly Dictionary<string, (Vector3 at, float faceDeg)> SpawnSpots = new()
++    {
++        ["fest_start_family"] = (new(60.7f, 0.1f, 10.2f), 190f),   // by the table, facing the door
++        ["fest_start_orphan"] = (new(59.7f, 0.1f, 10.9f), 200f),   // by the fountain
++        ["fest_start_escaped"] = (new(58.2f, 0.25f, 10.1f), 160f), // on the bedroll
++        ["crawl_gap_mouth"] = (new(0f, 0.1f, 10.5f), 180f),        // after the Cascade, facing south
++        ["after_stair"] = (new(232.5f, 2.2f, -75f), 90f),          // the Lockdown gate room, facing the gate
++    };
++    /// <summary>Course-local yaw for a compass heading (0 north, 90 east), as PlayerController.TeleportTo takes it.</summary>
++    public static float Yaw(float faceDeg) { float r = Mathf.DegToRad(faceDeg); var d = F(Mathf.Sin(r), Mathf.Cos(r)); return Mathf.Atan2(-d.X, -d.Z); }
++    public Vector3 SpawnPoint(string id) => SpawnSpots.TryGetValue(id, out var s) ? W(s.at.X, s.at.Z, s.at.Y) : Start;
++    public float SpawnYaw(string id) => (SpawnSpots.TryGetValue(id, out var s) ? Yaw(s.faceDeg) : Mathf.Pi) + (IsInsideTree() ? GlobalRotation.Y : 0f);
++    public Vector3 StartFor(string origin) => SpawnPoint("fest_start_" + (Array.IndexOf(Origins, origin) >= 0 ? origin : "family"));
++    public float YawFor(string origin) => SpawnYaw("fest_start_" + (Array.IndexOf(Origins, origin) >= 0 ? origin : "family"));
++
++    void BuildEvents(Node geo)
++    {
++        PlayTalks = !(Campaign.Instance != null && IsInstanceValid(Campaign.Instance));
++        Talk = new TalkCard(TalkUi);
++        Talk.Ended += OnCardEnded;
++        // people the events need: the bell game's stall keeper, the Guard at the east spoke mouth, the Dais stone
++        Person("bell_keeper", "bell_game", 6f, -13.6f, Npc);
++        Person("east_guard", "cascade_run", 25f, 0f, Guard, 1.85f);
++        Span(geo, "DaisStone", -9f, -7.8f, 10.6f, 11.8f, 0f, 0.9f, M("#9A8E78"));
++        Piece("dais_stone", "talk_spot", F(-8.4f, 11.2f), "hooded_alley");
++        BuildGateRoom(geo);
++    }
++
++    /// <summary>Once in the tree: the stage frames for the cutscene files and the named spawns on the level.</summary>
++    void RegisterInTree()
++    {
++        RegisterStages();
++        foreach (var kv in SpawnSpots) Level?.Spawns.TryAdd(kv.Key, (SpawnPoint(kv.Key), SpawnYaw(kv.Key)));
++    }
++
++    StoryUi TalkUi()
++    {
++        if (Campaign.Instance != null && IsInstanceValid(Campaign.Instance) && Campaign.Instance.Ui != null) return Campaign.Instance.Ui;
++        if (_ui == null) { _ui = new StoryUi { Name = "FestivalUi" }; AddChild(_ui); }
++        return _ui;
++    }
++
++    void BuildGateRoom(Node geo)
++    {
++        // the Lockdown gate room: a walled landing at the stair top (y 2.1), the gate shut on its east side
++        Span(geo, "GateFloor", 230f, 243f, -81f, -69f, -0.5f, 2.1f, Stone);
++        Span(geo, "GateWallN", 230f, 243f, -69.25f, -69f, 2.1f, 5.1f, Wall);
++        Span(geo, "GateWallS", 230f, 243f, -81f, -80.75f, 2.1f, 5.1f, Wall);
++        Span(geo, "LockdownGate", 242.75f, 243f, -80.75f, -69.25f, 2.1f, 6f, M("#3A3430"));
++        Span(geo, "GateBrazier", 240f, 240.6f, -71.6f, -71f, 2.1f, 3.1f, Wood, false);
++        geo.GetParent<Node3D>().AddChild(new OmniLight3D { Name = "GateLight", Position = F(240.3f, -71.3f, 3.4f), LightColor = new Color("#FFB866"), OmniRange = 9f });
++        Person("gate_guard", "lockdown_gate", 240.5f, -74f, Guard, 1.85f, 2.1f);
++        Person("katrina", "lockdown_gate", 237f, -77.5f, M("#6A4A5A"), 1.7f, 2.1f);
++        Piece("lockdown_gate", "talk_spot", F(236f, -75f, 2.1f), "lockdown_gate");
++    }
++
++    /// <summary>Raise an event once (see the class summary). Returns false when it was raised before.</summary>
++    public bool Raise(string ev, string talk = "", string mode = "flag", string node = "")
++    {
++        if (Events.Contains(ev)) return false;
++        Events.Add(ev);
++        StoryFlags.Set(ev);
++        StoryFlags.Set(ev[..ev.LastIndexOf('.')]);
++        CourseEvent?.Invoke(ev, talk, mode);
++        if (talk == "") return true;
++        if (mode == "bark") Bark(talk, node);
++        else if (mode is "card" or "stage") PlayTalk(talk);
++        return true;
++    }
++
++    /// <summary>A talk spot: the campaign plays it when one runs, else the course's card (queued behind one already up).</summary>
++    public void PlayTalk(string id)
++    {
++        TalksStarted.Add(id);
++        if (!PlayTalks)
++        {
++            TalkSpot?.Invoke(id);
++            if (Dialogue.Load(id, new List<string>()) == null) TalkEnded(id);   // no talk file yet: never wait on it
++            return;
++        }
++        if (Talk.Running) { _talkQueue.Enqueue(id); return; }
++        Talk.Start(id);
++    }
++
++    /// <summary>A positional line: the node's line (or the file's first), posted, never a card.</summary>
++    public void Bark(string id, string node = "")
++    {
++        Barks.Add(node == "" ? id : id + "#" + node);
++        if (!PlayTalks) return;
++        var data = Dialogue.Load(id, new List<string>());
++        if (data == null || !data.Nodes.TryGetValue(node != "" ? node : data.Start, out var n)) return;
++        P?.Post((n.Who is "" or "Narration" ? "" : n.Who + ": ") + n.Line);
++    }
++
++    void OnCardEnded(string id)
++    {
++        TalkEnded(id);
++        if (_talkQueue.Count > 0) Talk.Start(_talkQueue.Dequeue());
++    }
++
++    void OnDialogueEnded(string id) => TalkEnded(id);
++
++    /// <summary>A talk ended (the course's card, the campaign's scene, or a missing file). Raised once per id.</summary>
++    public void TalkEnded(string id)
++    {
++        if (!_talked.Add(id)) return;
++        Talked?.Invoke(id);
++        if (id == "pro_ring_lamp" && StoryFlags.Has("fest.lit_wick")) LightWick();
++        if (id == "pro_lockdown_gate") FinishRun();
++    }
++
++    void LightWick()
++    {
++        if (WickLit) return;
++        WickLit = true; _wickLight.Visible = true; StoryFlags.Set("fest.lit_wick");
++        if (PlayTalks) P?.Post("The wick catches. Your first flame.");
++    }
++
++    void FinishRun()
++    {
++        if (Done) return;
++        Done = true; StoryFlags.Set("fest.escape.done"); Completed?.Invoke();
++    }
++
++    bool Has(string ev) => Events.Contains(ev);
++    bool Reached(string beat) => Beats.FirstOrDefault(b => b.Data.Id == beat) is { Reached: true };
++    bool Near(Vector2 f, float x, float z, float r) => f.DistanceTo(new Vector2(x, z)) <= r;
++
++    /// <summary>The events that are not beats: called from Step each frame (feet in the file frame).</summary>
++    void StepEvents(Vector3 feet, Vector2 f, float d, bool usePressed)
++    {
++        Talk?.Tick();
++        bool attacked = Reached(AttackBeat);
++        // the origin room
++        _originT += d;
++        if (Origin != "family" && _originT >= 3f) Raise("course.fest.origin.enter", "pro_origin_" + Origin, "card");
++        if (Origin == "family" && usePressed && Pieces.TryGetValue("family_door", out var door) && feet.DistanceTo(door.GlobalPosition) <= FestivalTuningLevels.UseReach + 0.5f)
++        { Raise("course.fest.origin.enter"); Raise("course.fest.origin.door", "pro_origin_family", "card"); }
++        if (!Has("course.fest.origin.done") && f.Y < 5.6f && Mathf.Abs(f.X - 60f) < 10f) { Raise("course.fest.origin.enter"); Raise("course.fest.origin.done"); }
++        // the calm Ring
++        if (usePressed && Pieces.TryGetValue("lamp_tender", out var tender) && feet.DistanceTo(tender.GlobalPosition) <= FestivalTuningLevels.UseReach + 1f)
++            Raise("course.fest.lamp_tender.talk", "pro_ring_lamp", "card");
++        if (usePressed && Pieces.TryGetValue("bell_keeper", out var keeper) && feet.DistanceTo(keeper.GlobalPosition) <= FestivalTuningLevels.UseReach + 1f)
++            Raise("course.fest.bell_game.talk", "pro_bell_game", "card");
++        if (!attacked && Near(f, 6.8f, 14.5f, 8f)) Raise("course.fest.dais.near", "pro_ring_guard", "bark");
++        if (!attacked && Near(f, 2f, -22f, 15f) && LookPitchDeg() > 35f) { _moonT += d; if (_moonT >= 2f) Raise("course.fest.moon.look", "pro_ring_stall", "bark"); } else _moonT = 0f;
++        // after the Cascade: the hand-off barks, then the pull east
++        if (_controlT >= 0f)
++        {
++            _controlT += d;
++            if (_controlT >= 2f) Raise("course.fest.cascade.crowd", "pro_run_crowd", "bark");
++            if (_controlT >= 4f) Raise("course.fest.cascade.east", "pro_run_east", "bark");
++        }
++        if (Has("course.fest.cascade.control") && Pieces.TryGetValue("dais_stone", out var stone) && feet.DistanceTo(stone.GlobalPosition) <= 4f)
++            Raise("course.fest.dais_stone.near", "kf_fane_knife", "bark");
++        // the escape
++        if (Reached("lamp_row") && f.X > 40f && f.X < 92f && f.Y > 0f && LightAt(feet) >= 1f && Foes.Any(e => IsInstanceValid(e) && e.GlobalPosition.DistanceTo(feet) <= 15f))
++        { _litT += d; if (_litT >= 3f) Raise("course.fest.lamp_row.lit", "pro_lamp_row_lit", "bark"); }
++        else _litT = 0f;
++        if (attacked && Near(f, 95f, -5f, 6f)) Raise("course.fest.bell_alley.enter", "pro_bell_alley", "bark");
++        if (Grabbed && !Has("course.fest.grab_corner.free") && !Near(f, 95f, -28f, 4f)) GrabFreed();
++        // the spare: 12 m round the stall
++        bool inSpare = attacked && Near(f, 120f, -30f, 12f);
++        if (inSpare && Raise("course.fest.spare.enter", "pro_spare", "bark", "pinned")) { StageCue?.Invoke("spare", "assist"); LightWindows(); }
++        if (inSpare && Spare == "" && Near(f, 120f, -30f, 6f) && LiftHeld <= 0f) { _waitT += d; if (_waitT >= 12f) Raise("course.fest.spare.wait", "pro_spare_wait", "bark"); }
++        if (Has("course.fest.spare.enter") && !inSpare && !Has("course.fest.spare.assist_off")) { Events.Add("course.fest.spare.assist_off"); StageCue?.Invoke("spare", "assist_off"); }
++        if (LiftHeld >= 1f && Spare == "") Bark1("pro_spare_lift");
++        if (_walkT >= 0f)
++        {   // walked past: the line plays only if the child looks back within 5 s
++            _walkT += d;
++            if (_walkT <= 5f && LookingWest()) { Bark("pro_spare", "left"); _walkT = -1f; }
++            else if (_walkT > 5f) _walkT = -1f;
++        }
++        if (attacked && f.X >= 130f) Raise("course.fest.spine_street.enter", "pro_spine_call", "bark");
++        // the Lockdown gate room at the stair top
++        if (!_gateDone && f.X >= 231.5f && f.X <= 243f && Mathf.Abs(f.Y + 75f) < 6f && ToLocal(feet).Y > 1.5f)
++        {
++            _gateDone = true;
++            Raise("course.fest.lockdown_gate.enter", "pro_lockdown_gate", "card");
++            if (PlayTalks && !Talk.Running && !_talkQueue.Contains("pro_lockdown_gate")) TalkEnded("pro_lockdown_gate");   // no talk file yet
++        }
++    }
++
++    readonly HashSet<string> _bark1 = new();
++    void Bark1(string id) { if (_bark1.Add(id)) Bark(id); }
++
++    /// <summary>The built grab calls this when the child breaks free (the course also calls it once the child is 4 m clear).</summary>
++    public void GrabFreed() => Raise("course.fest.grab_corner.free", "pro_grab_free", "bark");
++
++    /// <summary>A rock landed: near the plaza bell without ringing it counts a miss (the third raises the miss bark).</summary>
++    void RockLanded(Vector3 at, bool rang)
++    {
++        if (rang || !Pieces.TryGetValue("plaza_bell", out var bell) || bell.GlobalPosition.DistanceTo(at) > 8f) return;
++        if (++_bellMisses >= 3) Raise("course.fest.bell_game.miss3", "pro_bell_miss", "bark");
++    }
++
++    float LookPitchDeg()
++    {
++        var cam = GetViewport()?.GetCamera3D();
++        if (cam == null || cam == StageCam) return 0f;
++        return Mathf.RadToDeg(Mathf.Asin(Mathf.Clamp(-cam.GlobalBasis.Z.Y, -1f, 1f)));
++    }
++
++    bool LookingWest()
++    {
++        var cam = GetViewport()?.GetCamera3D();
++        if (cam == null || cam == StageCam) return false;
++        var fwd = ToLocal(cam.GlobalPosition - cam.GlobalBasis.Z) - ToLocal(cam.GlobalPosition);
++        return fwd.X < -0.5f;
++    }
++
++    readonly List<Node3D> _windows = new();
++    void LightWindows()
++    {
++        for (int i = 0; i < _windows.Count; i++)
++            if (i != 1) { _windows[i].Visible = true; }   // two of the three light, a face in each
++    }
++    public int WindowsLit => _windows.Count(w => w.Visible);
++}
+diff --git a/scripts/Remiris/Levels/FestivalStages.cs b/scripts/Remiris/Levels/FestivalStages.cs
+new file mode 100644
+index 00000000..dfd08314
+--- /dev/null
++++ b/scripts/Remiris/Levels/FestivalStages.cs
+@@ -0,0 +1,340 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using Godot;
++using Remiris.Core;
++using Remiris.Story;
++
++namespace Remiris.Levels;
++
++/// <summary>v9.0 slice (OPTION, DRAFT): the Prologue's three cutscene stages as playable stage spaces on the Festival course,
++/// with camera and actor marks from the cutscene direction finals (vault Claude/story/Cutscene_direction_finals_v1_OPTION.md).
++///
++/// - dais: the Dais speech (pro_speech, sc_p_03). The finals' camera rule: the camera never leaves the crawl gap at the Dais
++///   front edge (x=0, z=12), lens 0.55 to 0.8 m, one cut to the nearest grate (node g). Eleven shots, one per talk node (a to
++///   i_s2). The player is NOT locked: moving in the gap counts StillBreaks and shows the stealth-hold picture; the camera does
++///   not follow. Cassius speaks from the west balcony rail and is on the Dais at node i.
++/// - cascade: cs_p_cascade's seven shots per the finals (horn, grates, Cassius's line, three Guards, the fold). Locked.
++/// - spare: a three-shot intro on the pinned runner (the finals have no section for it; house rules applied: child height,
++///   dusk, no wound shown). Locked only for the intro; the choice is played by hand.
++///
++/// Marks are Marker3D nodes under "Stage_&lt;id&gt;" (group "stage_mark", meta kind camera|actor, meta fov on cameras), so the
++/// game thread can move them onto lumen_ring_plaza.tscn with the rest of the course. Positions are in the course's file frame
++/// (x east, z north, y up). StageCue(stage, node) fires as each shot starts, so the talk can advance in step.
++/// The course also registers stage frames with Cutscene (Cutscene.Stages / StageOf), so festival_speech and cs_p_cascade
++/// played by id land on this dais: the speech file's audience is on +z, the Cascade file's on -z (it is turned round).</summary>
++public partial class FestivalCourse
++{
++    public sealed class StageShot
++    {
++        public string Node = "", LookMark = "", Note = "";
++        public Vector3 From, To, Look, LookTo;   // file frame (x, y up, z north); To/LookTo zero = held
++        public float Fov = 45f, FovTo, Seconds = 3f;
++        public string[] Show = Array.Empty<string>(), Hide = Array.Empty<string>(), Fall = Array.Empty<string>();
++    }
++
++    public sealed class Stage
++    {
++        public string Id = "", Cutscene = "", Talk = "";
++        public bool LockPlayer;
++        public readonly List<StageShot> Shots = new();
++        public readonly Dictionary<string, Marker3D> Marks = new();
++        public readonly Dictionary<string, Node3D> Actors = new();
++        public Node3D Root;
++        public float Seconds => Shots.Sum(s => s.Seconds);
++    }
++
++    /// <summary>Play stages on their own when their beat is reached (crawl gap: dais then cascade; the spare: spare).</summary>
++    public bool AutoStages = true;
++    public readonly Dictionary<string, Stage> Stages = new();
++    public event Action<string, string> StageCue;
++    public event Action<string> StageEnded;
++    public Stage StagePlaying { get; private set; }
++    public int StageShotIndex { get; private set; } = -1;
++    public string StageNode => StagePlaying != null && StageShotIndex >= 0 ? StagePlaying.Shots[StageShotIndex].Node : "";
++    public Camera3D StageCam { get; private set; }
++    public readonly List<string> StagesPlayed = new();
++    /// <summary>Moves made in the gap during the Dais stage (the stealth-hold picture shows; the camera holds).</summary>
++    public int StageHoldShown { get; private set; }
++
++    float _stageT;
++    Camera3D _stagePrev;
++    bool _stageLockWas;
++    Vector3 _stageFeet;
++
++    static Vector3 V(float x, float z, float y) => new(x, y, z);
++    static StageShot S(string node, float sec, float fov, Vector3 from, string look, float fovTo = 0f) =>
++        new() { Node = node, Seconds = sec, Fov = fov, FovTo = fovTo, From = from, LookMark = look };
++    static StageShot S(string node, float sec, float fov, Vector3 from, Vector3 look, Vector3 lookTo = default, Vector3 to = default) =>
++        new() { Node = node, Seconds = sec, Fov = fov, From = from, Look = look, LookTo = lookTo, To = to };
++
++    /// <summary>The camera spot in the crawl gap (the finals: x=0, z=12, lens 0.55 to 0.8 m). Just inside the front edge.</summary>
++    public static readonly Vector3 GapLens = V(0f, 12.45f, 0.6f);
++
++    // ------------------------------------------------------------------ build
++    void BuildStages(Node geo)
++    {
++        // balconies for the Dais speech: west and east of the plaza, rails at 4 m (Cassius speaks from the west rail)
++        foreach (var side in new[] { -1f, 1f })
++        {
++            string n = side < 0 ? "W" : "E";
++            float x0 = side < 0 ? -24f : 21f, x1 = side < 0 ? -21f : 24f, rail = side < 0 ? -21f : 21f;
++            Span(geo, "Balcony" + n, x0, x1, -4f, 8f, 3.8f, 4f, Wall);
++            Span(geo, "BalconyRail" + n, rail - 0.1f, rail + 0.1f, -4f, 8f, 4f, 5f, Wood);
++            Span(geo, "BalconyPost" + n + "0", x0 + 1.4f, x0 + 1.6f, -3.6f, -3.4f, 0f, 3.8f, Wall);
++            Span(geo, "BalconyPost" + n + "1", x0 + 1.4f, x0 + 1.6f, 7.4f, 7.6f, 0f, 3.8f, Wall);
++        }
++        // the Dais steps on its east side, where the herald stands
++        Span(geo, "DaisStep0", 6f, 7.6f, 13f, 16f, 0f, 0.45f, Stone);
++        Span(geo, "DaisStep1", 6f, 6.8f, 13f, 16f, 0.45f, 0.9f, Stone);
++
++        var dais = NewStage("speech", "festival_speech", "pro_speech", lockPlayer: false);
++        StageMark(dais, "cam_gap", "camera", GapLens, 45f);
++        Actor(dais, "cassius_balcony", V(-22.5f, 2f, 4f), 90f, M("#3A1418"), 1.92f);
++        Actor(dais, "cassius_dais", V(0f, 13.4f, 1.4f), 180f, M("#3A1418"), 1.92f, visible: false);
++        Actor(dais, "wade", V(2.6f, 10.6f, 0f), 0f, M("#2A2A30"), 1.88f);
++        Actor(dais, "herald", V(6.9f, 14.5f, 0.45f), 270f, M("#1F3A7A"), 1.75f);
++        Actor(dais, "guard_steps", V(-6.9f, 11.2f, 0f), 0f, Guard, 1.85f);
++        Actor(dais, "vendor", V(3.5f, 7.5f, 0f), 0f, Npc, 1.7f);
++        for (int i = 0; i < 4; i++)
++        {
++            Actor(dais, $"rank_w{i}", V(-22.4f, -2.5f + i * 3f, 4f), 90f, M("#55555C"), 1.8f);
++            Actor(dais, $"rank_e{i}", V(22.4f, -2.5f + i * 3f, 4f), 270f, M("#55555C"), 1.8f);
++        }
++        StageMark(dais, "grate_near", "actor", V(10f, 2f, 0f));
++        StageMark(dais, "cam_grate", "camera", V(8.8f, 3.2f, 0.15f), 28f);
++        var bal = V(-22.5f, 2f, 5.6f);
++        dais.Shots.AddRange(new[]
++        {
++            S("a", 3f, 45f, GapLens, V(-6f, 0f, 1.2f)),
++            S("a_s2", 4f, 35f, GapLens, V(-12f, 2f, 1.6f), V(-22.5f, 2f, 5f)),
++            S("b", 4.5f, 35f, GapLens, "cassius_balcony", 33.6f),
++            S("c", 4f, 33.6f, GapLens, "cassius_balcony", 32.3f),
++            S("d", 3f, 55f, GapLens, V(0f, -4f, 2.5f)),
++            S("e", 4f, 32.3f, GapLens, "cassius_balcony", 31.3f),
++            S("f", 3f, 55f, GapLens, V(0f, -4f, 2.2f)),
++            S("g", 3f, 28f, V(8.8f, 3.2f, 0.15f), V(10f, 2f, 0f)),
++            S("h", 3f, 31.3f, GapLens, "cassius_balcony", 30f),
++            S("i", 2.5f, 45f, V(0f, 12.45f, 0.55f), bal, V(0f, 13.4f, 1.7f)),
++            S("i_s2", 2.5f, 45f, V(0.8f, 12.45f, 0.7f), "herald"),
++        });
++        dais.Shots.First(s => s.Node == "i").Hide = new[] { "cassius_balcony" };
++        dais.Shots.First(s => s.Node == "i").Show = new[] { "cassius_dais" };
++
++        var cas = NewStage("cascade", "cs_p_cascade", "pro_cascade", lockPlayer: true);
++        // placement per the story thread's wiring v1: the file's frame + (0, 0, 7.4), Dais front edge at (0, 12)
++        Actor(cas, "guard_a", V(-3f, 9.4f, 0f), 90f, Guard, 1.85f);
++        Actor(cas, "guard_b", V(3f, 9.4f, 0f), 270f, Guard, 1.85f);
++        Actor(cas, "guard_c", V(0f, 7.9f, 0f), 180f, Guard, 1.85f);
++        Actor(cas, "cassius", V(0f, 12.6f, 1.4f), 180f, M("#3A1418"), 1.92f, visible: false);
++        Actor(cas, "herald_small", V(1.5f, 15f, 1.4f), 180f, M("#1F3A7A"), 1.75f, visible: false);
++        StageMark(cas, "thralls", "actor", V(12f, 5.4f, 0f));
++        StageMark(cas, "crowd", "actor", V(0f, -6f, 0f));
++        StageMark(cas, "cam_crane", "camera", V(0f, -6f, 7f), 60f);
++        cas.Shots.AddRange(new[]
++        {
++            S("1", 4f, 60f, V(0f, -6f, 7f), V(0f, 13f, 1.5f)),
++            S("2", 3f, 40f, V(12f, 1.4f, 0.6f), V(12f, 5.4f, 0.1f)),
++            S("3", 4f, 45f, V(-3f, 6.6f, 1.6f), "cassius"),
++            S("4", 3f, 38f, V(-8f, 9.4f, 1.4f), "guard_a"),
++            S("5", 2.5f, 38f, V(8f, 9.4f, 1.4f), "guard_b"),
++            S("6", 2.5f, 38f, V(0f, 3.4f, 1.4f), "guard_c"),
++            S("7", 4f, 70f, V(0f, -10f, 9f), V(0f, 12f, 1f)),
++        });
++        cas.Shots[2].To = V(-1f, 6.6f, 1.6f);           // slow drift 2 m over 4 s
++        cas.Shots[0].Show = new[] { "cassius", "herald_small" };
++        cas.Shots[1].Hide = new[] { "herald_small" };
++        cas.Shots[3].Fall = new[] { "guard_a" };
++        cas.Shots[4].Fall = new[] { "guard_b" };
++        cas.Shots[5].Fall = new[] { "guard_c" };
++        cas.Shots[6].Hide = new[] { "cassius" };        // the fold: he is gone
++
++        // the spare plays in control (story wiring v1): the gameplay camera is only helped at 12 m (StageCue spare/assist and
++        // spare/assist_off, mark cam_spare_assist, fov 50, runner screen-right at child height); two short marks after a choice
++        var sp = NewStage("spare", "", "pro_spare", lockPlayer: false);
++        StageMark(sp, "cam_spare_assist", "camera", V(124.5f, -27f, 0.9f), 50f);
++        var lift = NewStage("spare_lift", "", "pro_spare", lockPlayer: true);
++        lift.Shots.Add(S("helped", 2.5f, 45f, V(122.4f, -28.4f, 0.8f), V(120.4f, -30.6f, 1.2f)));
++        var take = NewStage("spare_take", "", "pro_spare", lockPlayer: true);
++        take.Shots.Add(S("took", 2f, 35f, V(119.4f, -28.6f, 0.9f), V(118.6f, -29.2f, 0.15f)));
++        // set dressing: the ground lantern (the only amber), three windows on the north side, two light at 12 m with a face
++        AddChild(new OmniLight3D { Name = "SpareLantern", Position = F(121f, -29.2f, 0.35f), LightColor = new Color("#FFB866"), LightEnergy = 0.9f, OmniRange = 5f });
++        Span(geo, "SpareHouseN", 114f, 126f, -25.6f, -25f, 0f, 6f, Wall);
++        for (int i = 0; i < 3; i++)
++        {
++            float x = 116.5f + i * 3.5f;
++            var win = new Node3D { Name = $"SpareWindow{i}", Visible = false };
++            AddChild(win);
++            win.Position = F(x, -25.7f, 3.6f);
++            win.AddChild(new CsgBox3D { Name = "Glow", Size = new Vector3(1.1f, 1.3f, 0.05f), Material = M("#FFB866", 0.8f) });
++            var face = new CsgSphere3D { Name = "Face", Radius = 0.2f, Material = Npc, Position = new Vector3(0f, 0.1f, 0.1f) };
++            win.AddChild(face);
++            _windows.Add(win);
++        }
++
++        // camera marks for every shot start, so a level designer sees each lens in the editor
++        foreach (var st in Stages.Values)
++            for (int i = 0; i < st.Shots.Count; i++)
++            {
++                var s = st.Shots[i];
++                var m = StageMark(st, $"shot_{s.Node}", "camera", s.From, s.Fov);
++                var look = s.LookMark != "" && st.Marks.TryGetValue(s.LookMark, out var lm) ? lm.Position + Vector3.Up * 1.5f : F(s.Look.X, s.Look.Z, s.Look.Y);
++                if ((look - m.Position).LengthSquared() > 0.01f) m.Transform = m.Transform.LookingAt(look, Vector3.Up);
++            }
++    }
++
++    Stage NewStage(string id, string cutscene, string talk, bool lockPlayer)
++    {
++        var st = new Stage { Id = id, Cutscene = cutscene, Talk = talk, LockPlayer = lockPlayer, Root = new Node3D { Name = "Stage_" + id } };
++        AddChild(st.Root);
++        Stages[id] = st;
++        return st;
++    }
++
++    Marker3D StageMark(Stage st, string id, string kind, Vector3 f, float fov = 0f)
++    {
++        var m = new Marker3D { Name = id };
++        st.Root.AddChild(m);
++        m.Position = F(f.X, f.Z, f.Y);
++        m.SetMeta("kind", kind); m.SetMeta("stage", st.Id);
++        if (fov > 0f) m.SetMeta("fov", fov);
++        m.AddToGroup("stage_mark");
++        st.Marks[id] = m;
++        if (Blockout.ShowLabels) m.AddChild(new Label3D { Text = $"{st.Id}:{id}", FontSize = 20, PixelSize = 0.005f, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, Position = Vector3.Up * 0.3f });
++        return m;
++    }
++
++    Node3D Actor(Stage st, string id, Vector3 f, float yawDeg, Material mat, float h, bool visible = true)
++    {
++        var mark = StageMark(st, id, "actor", f);
++        mark.RotationDegrees = new Vector3(0f, yawDeg, 0f);
++        var body = new Node3D { Name = "Body_" + id, Visible = visible };
++        mark.AddChild(body);
++        var c = new CsgCylinder3D { Name = "Stand", Radius = h * 0.17f, Height = h, Sides = 10, Material = mat, UseCollision = false };
++        body.AddChild(c);
++        c.Position = Vector3.Up * h * 0.5f;
++        st.Actors[id] = body;
++        return body;
++    }
++
++    Vector3 LookAt(Stage st, StageShot s, float k)
++    {
++        if (s.LookMark != "" && st.Marks.TryGetValue(s.LookMark, out var m)) return m.GlobalPosition + Vector3.Up * 1.5f;
++        var f = s.LookTo != Vector3.Zero ? s.Look.Lerp(s.LookTo, k) : s.Look;
++        return W(f.X, f.Z, f.Y);
++    }
++
++    /// <summary>Stage frames for the cutscene files (see the class summary). Course-local offsets from the files' plaza frame.</summary>
++    public static readonly Transform3D SpeechFrame = new(Basis.Identity, new Vector3(0f, 0f, -18.1f));
++    /// <summary>cs_p_cascade: the file's z runs north here (story wiring v1: + (0, 0, 7.4)), so file x stays east and z flips.</summary>
++    public static readonly Transform3D CascadeFrame = new(new Basis(Vector3.Right, Vector3.Up, Vector3.Forward), new Vector3(0f, 0f, -7.4f));
++
++    void RegisterStages()
++    {
++        Cutscene.Stages["festival_dais"] = GlobalTransform * SpeechFrame;
++        Cutscene.Stages["festival_dais_cascade"] = GlobalTransform * CascadeFrame;
++        Cutscene.StageOf["festival_speech"] = "festival_dais";
++        Cutscene.StageOf["cs_p_cascade"] = "festival_dais_cascade";
++    }
++
++    void UnregisterStages()
++    {
++        if (Cutscene.StageOf.GetValueOrDefault("festival_speech") == "festival_dais") Cutscene.StageOf.Remove("festival_speech");
++        if (Cutscene.StageOf.GetValueOrDefault("cs_p_cascade") == "festival_dais_cascade") Cutscene.StageOf.Remove("cs_p_cascade");
++        Cutscene.Stages.Remove("festival_dais"); Cutscene.Stages.Remove("festival_dais_cascade");
++        EndStage(false);
++    }
++
++    // ------------------------------------------------------------------ play
++    /// <summary>Play a stage's shots on the stage camera. Returns false for an unknown stage.</summary>
++    public bool PlayStage(string id)
++    {
++        if (!Stages.TryGetValue(id, out var st)) return false;
++        EndStage(false);
++        if (IsInsideTree() && GlobalTransform != Transform3D.Identity) RegisterStages();   // the level may have moved since build
++        StagePlaying = st; StageShotIndex = -1; _stageT = 0f;
++        StageCam ??= new Camera3D { Name = "StageCam" };
++        if (StageCam.GetParent() == null) AddChild(StageCam);
++        _stagePrev = GetViewport()?.GetCamera3D();
++        StageCam.MakeCurrent();
++        if (P != null && IsInstanceValid(P))
++        {
++            _stageFeet = P.GlobalPosition;
++            if (st.LockPlayer) { _stageLockWas = P.CutsceneLock; P.CutsceneLock = true; }
++        }
++        foreach (var a in st.Actors) a.Value.Visible = a.Key is not ("cassius_dais" or "cassius");
++        foreach (var a in st.Actors.Values) a.Rotation = Vector3.Zero;
++        NextShot();
++        return true;
++    }
++
++    void NextShot()
++    {
++        var st = StagePlaying;
++        StageShotIndex++;
++        _stageT = 0f;
++        if (StageShotIndex >= st.Shots.Count) { EndStage(true); return; }
++        var s = st.Shots[StageShotIndex];
++        foreach (var id in s.Show) if (st.Actors.TryGetValue(id, out var a)) a.Visible = true;
++        foreach (var id in s.Hide) if (st.Actors.TryGetValue(id, out var a)) a.Visible = false;
++        PlaceCam(0f);
++        StageCue?.Invoke(st.Id, s.Node);
++    }
++
++    void PlaceCam(float k)
++    {
++        var st = StagePlaying; var s = st.Shots[StageShotIndex];
++        var f = s.To != Vector3.Zero ? s.From.Lerp(s.To, k) : s.From;
++        var from = W(f.X, f.Z, f.Y);
++        StageCam.GlobalPosition = from;
++        var look = LookAt(st, s, k);
++        if ((look - from).LengthSquared() > 0.01f) StageCam.LookAt(look, Vector3.Up);
++        StageCam.Fov = s.FovTo > 0f ? Mathf.Lerp(s.Fov, s.FovTo, k) : s.Fov;
++        foreach (var id in s.Fall)   // the Guards fall without a sound: tip over in the shot's first second
++            if (st.Actors.TryGetValue(id, out var a)) a.Rotation = new Vector3(Mathf.Lerp(0f, Mathf.Pi * 0.5f, Mathf.Clamp(k * s.Seconds, 0f, 1f)), 0f, 0f);
++    }
++
++    /// <summary>Advance the stage by d seconds (the course's physics step does this; tests call it directly).</summary>
++    public void StageStep(float d)
++    {
++        if (StagePlaying == null) return;
++        var s = StagePlaying.Shots[StageShotIndex];
++        _stageT += d;
++        // the Dais: the player is free; a move in the gap shows the stealth-hold picture and the camera holds
++        if (!StagePlaying.LockPlayer && P != null && IsInstanceValid(P))
++        {
++            if (P.GlobalPosition.DistanceTo(_stageFeet) > 0.15f) { StageHoldShown++; P.Post("Stay still."); }
++            _stageFeet = P.GlobalPosition;
++        }
++        PlaceCam(Mathf.SmoothStep(0f, 1f, Mathf.Clamp(_stageT / s.Seconds, 0f, 1f)));
++        if (_stageT >= s.Seconds) NextShot();
++    }
++
++    void EndStage(bool finished)
++    {
++        var st = StagePlaying;
++        if (st == null) return;
++        StagePlaying = null; StageShotIndex = -1;
++        if (st.LockPlayer && P != null && IsInstanceValid(P)) P.CutsceneLock = _stageLockWas;
++        if (_stagePrev != null && IsInstanceValid(_stagePrev) && _stagePrev.IsInsideTree()) _stagePrev.MakeCurrent();
++        else if (StageCam != null && IsInstanceValid(StageCam)) StageCam.ClearCurrent(true);
++        _stagePrev = null;
++        foreach (var a in st.Actors) a.Value.Visible = a.Key is "cassius_balcony" or "wade" or "herald" or "guard_steps" or "vendor" || a.Key.StartsWith("rank_");
++        if (!finished) return;
++        StagesPlayed.Add(st.Id);
++        StageEnded?.Invoke(st.Id);
++        if (st.Id == "speech")
++        {
++            StoryFlags.Set("fest.heard_speech");
++            Raise("course.fest.cascade.start", "cs_p_cascade", "cutscene");
++            if (AutoStages) PlayStage("cascade");
++        }
++        if (st.Id == "cascade")
++        {   // hand-off into play: the child at the crawl-gap mouth facing south, then the crowd's barks
++            if (P != null && IsInstanceValid(P)) P.TeleportTo(SpawnPoint("crawl_gap_mouth"), SpawnYaw("crawl_gap_mouth"));
++            Raise("course.fest.cascade.control", "pro_cascade", "bark");
++            _controlT = 0f;
++        }
++        else if (st.Id == "cascade") foreach (var g in new[] { "guard_a", "guard_b", "guard_c" }) if (st.Actors.TryGetValue(g, out var a)) { a.Visible = true; a.Rotation = new Vector3(Mathf.Pi * 0.5f, 0f, 0f); }
++    }
++}
+diff --git a/scripts/Remiris/Levels/SliceKit.cs b/scripts/Remiris/Levels/SliceKit.cs
+index a937f919..d4264f01 100644
+--- a/scripts/Remiris/Levels/SliceKit.cs
++++ b/scripts/Remiris/Levels/SliceKit.cs
+@@ -56,6 +56,9 @@ public partial class SliceKit : ActKit
+                         for (int i = 0; i < steps; i++) Block($"Step_{o.Id}_{i}", at + Level.GlobalBasis * new Vector3(0, 0, i * 0.4f), new Vector3(3f, (i + 1) * 0.25f, 0.42f), Mat("#9A8A74"));
+                         Block($"Post_{o.Id}", at + Level.GlobalBasis * new Vector3(0, 0, steps * 0.4f + 1.5f), new Vector3(3f, rise, 3f), Mat("#9A8A74"));
+                         break;
++                    case "spawn_point":
++                        Level.Spawns[o.Id] = (at, Mathf.DegToRad(o.Num("yaw", 180f)) + Level.GlobalRotation.Y);
++                        break;
+                     case "obstacle":
+                         Block("Obstacle_" + o.Id, at, o.Size ?? new Vector3(2, 1, 2), Bark);
+                         break;
+diff --git a/scripts/Remiris/Story/Cutscene.cs b/scripts/Remiris/Story/Cutscene.cs
+index 3a9a8b1c..3013d9b6 100644
+--- a/scripts/Remiris/Story/Cutscene.cs
++++ b/scripts/Remiris/Story/Cutscene.cs
+@@ -45,6 +45,14 @@ public partial class Cutscene : Node3D
+     }
+ 
+     public static Cutscene Instance { get; private set; }
++    /// <summary>Stage frames a level registers (v9.0 slice, OPTION): a cutscene whose anchor is "stage:&lt;id&gt;", or whose id is
++    /// mapped in StageOf, plays its file positions through that frame instead of the plaza centre. The Festival course registers
++    /// its Dais so festival_speech and cs_p_cascade land on the course's dais (see FestivalStages.cs).</summary>
++    public static readonly Dictionary<string, Transform3D> Stages = new();
++    /// <summary>Cutscene id to stage id, while a level that holds that stage is loaded.</summary>
++    public static readonly Dictionary<string, string> StageOf = new();
++    /// <summary>The frame this run plays in (file positions times this).</summary>
++    public Transform3D Frame { get; private set; } = Transform3D.Identity;
+     /// <summary>--cutscene=id: play this one as soon as the plaza is up.</summary>
+     public static string Pending;
+     /// <summary>--cutscene-hold=N: jump to shot N (1-based) and freeze half way through it, for staging and screenshots. 0 = off.</summary>
+@@ -104,7 +112,7 @@ public partial class Cutscene : Node3D
+             var s = new Script { Id = Str(r, "id", id), Title = Str(r, "title", id), Anchor = Str(r, "anchor", "plaza_center") };
+             if (r.TryGetProperty("draft", out var dr) && dr.ValueKind == JsonValueKind.False) s.Draft = false;
+             if (s.Id != id) errors.Add($"{id}: \"id\" says \"{s.Id}\" but the file is named {id}.json");
+-            if (s.Anchor is not ("plaza_center" or "player" or "world")) errors.Add($"{id}: anchor \"{s.Anchor}\" is not plaza_center, player or world");
++            if (s.Anchor is not ("plaza_center" or "player" or "world") && !s.Anchor.StartsWith("stage:")) errors.Add($"{id}: anchor \"{s.Anchor}\" is not plaza_center, player, world or stage:<id>");
+             if (r.TryGetProperty("actors", out var acts) && acts.ValueKind == JsonValueKind.Array)
+                 foreach (var a in acts.EnumerateArray())
+                 {
+@@ -203,6 +211,8 @@ public partial class Cutscene : Node3D
+             "player" when _player != null => _player.GlobalPosition,
+             _ => Vector3.Zero,
+         };
++        string stage = Data.Anchor.StartsWith("stage:") ? Data.Anchor["stage:".Length..] : StageOf.TryGetValue(Data.Id, out var so) ? so : "";
++        Frame = stage != "" && Stages.TryGetValue(stage, out var sf) ? sf : new Transform3D(Basis.Identity, _anchor);
+         BuildActors();
+         BuildUi();
+         _prev = GetViewport().GetCamera3D();
+@@ -230,9 +240,9 @@ public partial class Cutscene : Node3D
+                 t += dt; total += dt;
+                 if (HoldShot > 0) t = Mathf.Min(t, s.Seconds * 0.5f);   // frozen for staging: still shows the line, still skippable
+                 float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp(t / s.Seconds, 0f, 1f));
+-                var from = _anchor + (s.HasTo ? s.From.Lerp(s.To, k) : s.From);
++                var from = Frame * (s.HasTo ? s.From.Lerp(s.To, k) : s.From);
+                 var look = s.LookActor.Length > 0 && _actors.TryGetValue(s.LookActor, out var la) && la.Count > 0
+-                    ? la[0].GlobalPosition + Vector3.Up * 1.5f : _anchor + s.Look;
++                    ? la[0].GlobalPosition + Vector3.Up * 1.5f : Frame * s.Look;
+                 _cam.GlobalPosition = from;
+                 if ((look - from).LengthSquared() > 0.01f) _cam.LookAt(look, Vector3.Up);
+                 _cam.Fov = s.Fov;
+@@ -287,8 +297,12 @@ public partial class Cutscene : Node3D
+             {
+                 var node = new Node3D { Name = a.Id + (a.Count > 1 ? "_" + n : "") };
+                 AddChild(node);
+-                node.GlobalPosition = _anchor + a.Pos + a.Step * n;
+-                node.RotationDegrees = new Vector3(0, a.Yaw, 0);
++                node.GlobalPosition = Frame * (a.Pos + a.Step * n);
++                {   // the yaw through the frame (a stage frame may be mirrored, so turn the facing, not the angle)
++                    float yr = Mathf.DegToRad(a.Yaw);
++                    var fw = Frame.Basis * new Vector3(-Mathf.Sin(yr), 0f, -Mathf.Cos(yr));
++                    node.Rotation = new Vector3(0, Mathf.Atan2(-fw.X, -fw.Z), 0);
++                }
+                 if (a.Kind == "thrall") BuildThrall(node);
+                 else
+                 {
+diff --git a/scripts/Remiris/Tests/CoreLoopTestLevels.cs b/scripts/Remiris/Tests/CoreLoopTestLevels.cs
+index 0f072f40..aa9dc106 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestLevels.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestLevels.cs
+@@ -419,7 +419,7 @@ public partial class CoreLoopTest
+         var lv = Blockout.Build(this, "festival", origin, null, spawnFoes: true);
+         await Frames(4);
+         var c = lv.Course;
+-        bool built = c != null && c.Beats.Count == 14 && lv.Data.Errors.Count == 0 && lv.Start.DistanceTo(c.W(60f, 10.5f, 0.1f)) < 0.01f;
++        bool built = c != null && c.Beats.Count == 14 && lv.Data.Errors.Count == 0 && lv.Start.DistanceTo(c.StartFor("family")) < 0.01f;
+         float? flat = FloorY(c.W(60f, 9f, 2f)), roof = FloorY(c.W(-5f, -22f, 3f)), street = FloorY(c.W(70f, 0f, 3f)), alley = FloorY(c.W(95f, -20f, 3f));
+         bool floors = flat is { } fl && Mathf.Abs(fl - origin.Y) < 0.3f && roof is { } ro && Mathf.Abs(ro - (origin.Y + 1.1f)) < 0.2f
+                       && street is { } st && Mathf.Abs(st - origin.Y) < 0.3f && alley is { } al && Mathf.Abs(al - origin.Y) < 0.3f;
+@@ -435,7 +435,7 @@ public partial class CoreLoopTest
+         // the plaza bell: a rock landing on it rings it, and the guard turns to look
+         var bell = c.Pieces["plaza_bell"];
+         WorldNoise.Emit(GetTree(), bell.GlobalPosition + Vector3.Down * 0.2f, 1f, "rock");
+-        bool rang = c.BellRings == 1 && c.GuardLooked && StoryFlags.Has("fest.bell.rung");
++        bool rang = c.BellRings == 1 && c.GuardLooked && StoryFlags.Has("fest.bell_rung");
+         // walk every beat in file order
+         foreach (var b in c.Beats) c.Step(c.W(b.At.X, b.At.Y, 0.1f), 0.05f, false);
+         bool all = c.Beats.All(b => b.Reached) && order.Split(',', System.StringSplitOptions.RemoveEmptyEntries).Length == 14 && talks.Contains("pro_hooded") && talks.Contains("grab_corner") && c.Pulled;
+@@ -443,12 +443,15 @@ public partial class CoreLoopTest
+         for (int i = 0; i < 30; i++) c.Step(c.W(150f, -40f, 0.1f), 0.5f, false);
+         bool dark = c.LampsOut == 10 && c.LightAt(c.W(62f, -3.5f, 0.1f)) == 0f && c.LightAt(c.W(42.7f, 4f, 0.1f)) == 1f && c.LightAt(c.W(0f, 5f, 0.1f)) == 1f;
+         // the spare was walked past (the beat walk went on to x > 128 without lifting or taking)
+-        bool past = c.Spare == "past" && WorldState.Get("heart.major.01") == "past";
++        bool past = c.Spare == "past" && StoryFlags.Has("fest.mercy.left") && StoryFlags.Has("course.fest.spare.walk");
+         // the hidden ways: the cart is a hide spot, the barrel too
+         bool hides = HideSpot.At(c.W(35f, -20f, 0f)) != null && HideSpot.At(c.W(160f, -43f, 0f)) != null;
+         // the Citadel stair top ends the run
+         c.Step(c.W(228f, -75f, 2.2f), 0.05f, false);
+-        bool won = c.Done && StoryFlags.Has("fest.escape.done");
++        bool notYet = !c.Done;   // the stair top leads into the Lockdown gate room; the run ends when its talk ends
++        c.Step(c.W(236f, -75f, 2.2f), 0.05f, false);
++        if (c.Talk.Running) c.Talk.Through();
++        bool won = notYet && c.Done && StoryFlags.Has("fest.escape.done");
+         int foes = c.Foes.Count, lampsOut = c.LampsOut;
+         lv.QueueFree();
+         await Frames(2);
+@@ -460,7 +463,7 @@ public partial class CoreLoopTest
+         foreach (var b in c2.Beats.TakeWhile(b => b.Data.Id != "spine_street")) c2.Step(c2.W(b.At.X, b.At.Y, 0.1f), 0.05f, false);
+         var nearFrame = c2.Pieces["spare_frame"].GlobalPosition + Vector3.Back * 0.5f;
+         for (int i = 0; i < 5; i++) c2.Step(nearFrame, 0.5f, true);
+-        bool lift = c2.Spare == "lift" && StoryFlags.Has("fest.spare.lift");
++        bool lift = c2.Spare == "lift" && StoryFlags.Has("fest.mercy.public");
+         lv2.QueueFree();
+         await Frames(2);
+         StoryFlags.ClearPrefix("fest."); WorldState.Set("heart.major.01", "");
+diff --git a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+index f9245db0..afc00b56 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestLevels7.cs
+@@ -1,3 +1,4 @@
++using System.Collections.Generic;
+ using System.Linq;
+ using System.Threading.Tasks;
+ using Godot;
+@@ -232,6 +233,7 @@ public partial class CoreLoopTest
+         await WorldTests(origin);
+         await WorldLifeTests(origin);
+         await ValleyTests(origin);
++        await FestivalStageTests(origin);
+     }
+ 
+     async Task WorldTests(Vector3 origin)
+@@ -466,4 +468,75 @@ public partial class CoreLoopTest
+             "levels (Rabbit Folk valley): past the warren gap, three ways reach the Draw mouth: the Warrenkin gate opens on the Heart read, Nim's run opens once she is paid and comes out by the mouth, and the outer runs let you past the Listeners if you move under the gusts (running outside one is heard); forcing the shut gate leaves the Warren hostile; the mouth stays shut with no way in; Nim's way back out of Draw plays the reckoning, the front door's does not; a good heart after the Warren's road gets the burrow",
+             $"built={built} read={read} front={front} mouth={mouth} ({level}) back={cleanBack} shutMouth={shutMouth} refused={refused} crack={crackShut} nim={nimTalk}/{paid}/{through}/{nimDraw} reckon={reckon} quiet={quiet} heard={heard} forced={forced} burrow={burrow}", "levels");
+     }
++
++    async Task FestivalStageTests(Vector3 origin)
++    {
++        // ---- 31. the Festival course in the slice run: origin starts, the Prologue stages with camera marks, the course events, the gate room
++        StoryFlags.ClearPrefix("fest."); StoryFlags.ClearPrefix("course.fest");
++        var starts = new List<Vector3>();
++        bool facing = true;
++        foreach (var o in FestivalCourse.Origins)
++        {
++            WorldState.Set("origin", o);
++            var l = Blockout.Build(this, "festival", origin, null, spawnFoes: false);
++            await Frames(1);
++            var cc = l.Course;
++            starts.Add(cc.Frame(cc.Start) is var s ? new Vector3(s.X, 0, s.Y) : default);
++            // each start faces the door at (60, 6): the facing vector points south-ish
++            var fwd = new Vector3(-Mathf.Sin(cc.StartYaw), 0, -Mathf.Cos(cc.StartYaw));
++            var toDoor = (cc.W(60f, 6f) - cc.Start) with { Y = 0 };
++            facing &= fwd.Dot(toDoor.Normalized()) > 0.9f && l.Spawns.ContainsKey("fest_start_" + o) && l.SpawnAt("after_stair", out _, out _);
++            l.QueueFree(); await Frames(1);
++        }
++        WorldState.Set("origin", "family");
++        bool distinct = starts.Distinct().Count() == 3;
++        var lv = Blockout.Build(this, "festival", origin, null, spawnFoes: false);
++        await Frames(2);
++        var c = lv.Course;
++        c.PlayTalks = false;
++        var cues = new List<string>(); c.StageCue += (st, n) => cues.Add(st + ":" + n);
++        var spots = new List<string>(); c.TalkSpot += id => spots.Add(id);
++        bool marks = c.Stages["speech"].Shots.Count == 11 && c.Stages["cascade"].Shots.Count == 7 && c.Stages.ContainsKey("spare_lift") && c.Stages.ContainsKey("spare_take")
++            && GetTree().GetNodesInGroup("stage_mark").Count > 30
++            && c.Stages["speech"].Shots.Where(s => s.Node != "g").All(s => s.From.Z > 12f && s.From.Z < 12.6f && s.From.Y >= 0.55f && s.From.Y <= 0.8f);
++        // the Cutscene files land on the course's dais through the stage frames
++        var speechCassius = Cutscene.Stages["festival_dais"] * new Vector3(0f, 1.5f, 4.6f);
++        var cascadeThralls = Cutscene.Stages["festival_dais_cascade"] * new Vector3(12f, 0f, -2f);
++        var sf = c.Frame(speechCassius); var cf = c.Frame(cascadeThralls);
++        bool frames = Mathf.Abs(sf.X) < 0.1f && sf.Y > 12f && sf.Y < 14f && Mathf.Abs(cf.X - 12f) < 0.1f && Mathf.Abs(cf.Y - 5.4f) < 0.1f
++            && Cutscene.StageOf["cs_p_cascade"] == "festival_dais_cascade";
++        // walk the calm beats, then into the crawl gap: the speech stage plays from the gap, the Cascade follows
++        foreach (var b in c.Beats.TakeWhile(b => b.Data.Id != "crawl_gap")) c.Step(c.W(b.At.X, b.At.Y, 0.1f), 0.05f, false);
++        c.Step(c.W(0f, 13f, 0.1f), 0.05f, false);
++        bool speech = c.StagePlaying?.Id == "speech" && c.StageCam.Current && spots.Contains("pro_speech") && StoryFlags.Has("course.fest.crawl_gap");
++        for (int i = 0; i < 900 && c.StagePlaying != null; i++) c.StageStep(0.1f);
++        bool cascade = c.StagesPlayed.SequenceEqual(new[] { "speech", "cascade" }) && cues.Count(x => x.StartsWith("speech:")) == 11 && cues.Count(x => x.StartsWith("cascade:")) == 7
++            && StoryFlags.Has("fest.heard_speech") && c.Events.Contains("course.fest.cascade.control");
++        for (int i = 0; i < 10; i++) c.Step(c.W(0f, 10.5f, 0.1f), 0.5f, false);
++        bool handoff = c.Events.Contains("course.fest.cascade.crowd") && c.Events.Contains("course.fest.cascade.east");
++        // the rest of the route, with the spare taken by hand
++        foreach (var b in c.Beats.SkipWhile(b => b.Data.Id != "hooded_alley").TakeWhile(b => b.Data.Id != "spine_street")) c.Step(c.W(b.At.X, b.At.Y, 0.1f), 0.05f, false);
++        bool windows = c.WindowsLit == 2 && cues.Contains("spare:assist");
++        var satchel = c.Pieces["spare_satchel"].GlobalPosition;
++        c.Step(satchel, 0.05f, false); c.Step(satchel, 0.05f, true);
++        bool took = c.Spare == "take" && StoryFlags.Has("fest.took_satchel") && c.StagePlaying?.Id == "spare_take";
++        for (int i = 0; i < 40 && c.StagePlaying != null; i++) c.StageStep(0.1f);
++        foreach (var b in c.Beats.SkipWhile(b => b.Data.Id != "spine_street")) c.Step(c.W(b.At.X, b.At.Y, 0.1f), 0.05f, false);
++        c.Step(c.W(228f, -75f, 2.2f), 0.05f, false);
++        bool open = !c.Done;
++        c.Step(c.SpawnPoint("after_stair"), 0.05f, false);
++        bool gate = open && c.Done && spots.Contains("pro_lockdown_gate") && spots.Contains("pro_stair");
++        var order = FestivalCourse.EventIds.Where(c.Events.Contains).ToList();
++        bool events = FestivalCourse.EventIds.Length == 32 && c.Events.Where(e => e.StartsWith("course.fest.") && !e.EndsWith("assist_off")).All(FestivalCourse.EventIds.Contains) && order.Count >= 16;
++        lv.QueueFree(); await Frames(2);
++        // the slice's shelter has the landing spot the run ends on
++        var sl = Blockout.Build(this, "slice_spaces", origin, null, spawnFoes: false);
++        await Frames(2);
++        bool cots = sl.SpawnAt("shelter_cots", out var cotAt, out _) && cotAt.DistanceTo(sl.Entry("sl_shelter")) < 30f && BlockoutScene.SliceSpawn["festival"] == "shelter_cots";
++        sl.QueueFree(); await Frames(1);
++        StoryFlags.ClearPrefix("fest."); StoryFlags.ClearPrefix("course.fest"); StoryFlags.ClearPrefix("item.fest");
++        Check(distinct && facing && marks && frames && speech && cascade && handoff && windows && took && gate && events && cots,
++            "levels (Festival in the slice run): three origin starts face the door; the speech stage plays eleven finals shots from the crawl gap (lens 0.55-0.8 m), then the Cascade's seven, then hands off at the gap mouth with the crowd barks; the cutscene files land on the course dais; the spare lights two windows and plays in control; the stair top leads to the Lockdown gate room, whose talk ends the run; the shelter has the shelter_cots spawn",
++            $"starts={distinct}/{facing} marks={marks} frames={frames} speech={speech} cascade={cascade} ({string.Join(",", c.StagesPlayed)}, {cues.Count} cues) handoff={handoff} windows={windows} took={took} gate={gate} events={events} ({order.Count}) cots={cots}", "levels");
++    }
+ }
+-- 
+2.43.0
+

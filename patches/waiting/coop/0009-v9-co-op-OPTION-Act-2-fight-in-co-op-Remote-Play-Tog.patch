@@ -1,0 +1,543 @@
+From ff1d1cacfb76445dd0da1d3de037b2105c87498e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 20:45:28 +0000
+Subject: v9 co-op (OPTION): Act 2 fight in co-op, Remote Play Together drop-in
+ prep
+
+Player 2 follows player 1's chapter teleports and gets back up beside them after going down (never fails the fight).
+Foes re-check the nearest player every 1.5 s while two are in, so player 2 draws foes too.
+Start on any pad player 1 is not using drops that pad in as player 2; keyboard stays with player 1 (IJKL is yard-only);
+a disconnected pad leaves at a safe moment. --coop turns drop-in on in the normal game.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVHa6o2W5yrN6W8ceBt
+---
+ scripts/Remiris/AI/EnemyAI.cs                 |  1 +
+ scripts/Remiris/AI/EnemyAICoop.cs             | 30 +++++++
+ scripts/Remiris/Coop/CoopInput.cs             | 18 +++-
+ scripts/Remiris/Coop/CoopSession.cs           | 78 ++++++++++++++--
+ scripts/Remiris/Coop/CoopYard.cs              |  2 +
+ scripts/Remiris/Player/PlayerController.cs    |  1 +
+ .../Remiris/Player/PlayerControllerCoop.cs    |  8 ++
+ scripts/Remiris/Shared/Constants.cs           |  4 +
+ scripts/Remiris/Story/Campaign.cs             |  2 +-
+ scripts/Remiris/Tests/CoreLoopTestCoopAct2.cs | 88 +++++++++++++++++++
+ scripts/Remiris/Tests/CoreLoopTestCoopC1.cs   |  3 +
+ .../Remiris/Tests/CoreLoopTestCoopRemote.cs   | 62 +++++++++++++
+ scripts/Remiris/Tests/CoreLoopTestV6.cs       |  2 +-
+ 13 files changed, 284 insertions(+), 15 deletions(-)
+ create mode 100644 scripts/Remiris/AI/EnemyAICoop.cs
+ create mode 100644 scripts/Remiris/Tests/CoreLoopTestCoopAct2.cs
+ create mode 100644 scripts/Remiris/Tests/CoreLoopTestCoopRemote.cs
+
+diff --git a/scripts/Remiris/AI/EnemyAI.cs b/scripts/Remiris/AI/EnemyAI.cs
+index c4952501..19ddf32b 100644
+--- a/scripts/Remiris/AI/EnemyAI.cs
++++ b/scripts/Remiris/AI/EnemyAI.cs
+@@ -552,6 +552,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
+     public override void _PhysicsProcess(double delta)
+     {
+         Morale.Of(this).Pump((float)delta);
++        CoopRetarget((float)delta);
+         if (Remiris.Shared.DebugSettings.AiOff)
+         {
+             _desired = Vector3.Zero;
+diff --git a/scripts/Remiris/AI/EnemyAICoop.cs b/scripts/Remiris/AI/EnemyAICoop.cs
+new file mode 100644
+index 00000000..76df435c
+--- /dev/null
++++ b/scripts/Remiris/AI/EnemyAICoop.cs
+@@ -0,0 +1,30 @@
++using Godot;
++using Remiris.Shared;
++
++namespace Remiris.AI;
++
++/// <summary>v9 co-op C2: a foe picks its target once and keeps it. With two players in, a foe that is not mid-swing
++/// re-checks every 1.5 s and turns to the other player when that one is clearly closer, so player 2 draws foes too.</summary>
++public partial class EnemyAI
++{
++    float _retargetT;
++    public int Retargets { get; private set; }
++
++    void CoopRetarget(float d)
++    {
++        if (Target == null || Remiris.Coop.PlayableRoster.All.Count < 2) return;
++        _retargetT -= d;
++        if (_retargetT > 0f) return;
++        _retargetT = Constants.CoopRetargetEvery;
++        if (State is AiState.Windup or AiState.Strike or AiState.Dead || Health.IsDead) return;
++        var near = Remiris.Coop.PlayableRoster.Nearest(GlobalPosition);
++        if (near == null || near == Target || near.Body == null || Target.Body == null || !IsInstanceValid(Target.Body)) return;
++        float now = GlobalPosition.DistanceTo(Target.Body.GlobalPosition), other = GlobalPosition.DistanceTo(near.Body.GlobalPosition);
++        if (other + Constants.CoopRetargetMargin < now || !Target.ValidTargetSafe()) { Target = near; Retargets++; }
++    }
++}
++
++static class StealthTargetExt
++{
++    public static bool ValidTargetSafe(this IStealthTarget t) => t is Remiris.Coop.IPlayableActor p ? p.ValidTarget : t?.Body != null;
++}
+diff --git a/scripts/Remiris/Coop/CoopInput.cs b/scripts/Remiris/Coop/CoopInput.cs
+index 76d59e61..92a897ab 100644
+--- a/scripts/Remiris/Coop/CoopInput.cs
++++ b/scripts/Remiris/Coop/CoopInput.cs
+@@ -18,6 +18,11 @@ public static class CoopInput
+     public const string P2Prefix = "p2_";
+     /// <summary>Pad index for each seat while co-op is on. Seat 1 = pad 0, seat 2 = pad 1.</summary>
+     public static readonly int[] PadOf = { 0, 1 };
++    /// <summary>PadOf value for a seat with no pad (seat 1 on keyboard and mouse while a remote friend has pad 0).</summary>
++    public const int NoPad = 99;
++    /// <summary>Seat 2's IJKL couch-test keys. Off unless the coop yard or `--coop-keys` turns it on: with Steam Remote
++    /// Play Together a remote friend's keys arrive as the host's own keyboard, so the keyboard stays with seat 1.</summary>
++    public static bool KeyboardSeat2;
+     public static bool Active { get; private set; }
+ 
+     /// <summary>Seat 2's keyboard stand-in (for testing on one PC). Physical keys.</summary>
+@@ -58,6 +63,7 @@ public static class CoopInput
+             case InputEventJoypadButton or InputEventJoypadMotion:
+                 return e.Device == PadOf[Mathf.Clamp(seat, 0, 1)];
+             case InputEventKey k:
++                if (!KeyboardSeat2) return seat == 0;
+                 bool p2Key = P2Keys.Values.Any(ks => ks.Contains(k.PhysicalKeycode) || ks.Contains(k.Keycode));
+                 return seat == 1 ? p2Key : !p2Key;
+             default:
+@@ -65,13 +71,17 @@ public static class CoopInput
+         }
+     }
+ 
+-    /// <summary>Turns co-op input on. Safe to call twice.</summary>
+-    public static void Begin()
++    /// <summary>Turns co-op input on with the given pads (seat1Pad &lt; 0 = keyboard and mouse only). Safe to call twice;
++    /// call End() first to change pads.</summary>
++    public static void Begin(int seat1Pad = 0, int seat2Pad = 1)
+     {
+         if (Active) return;
+         Active = true;
++        PadOf[0] = seat1Pad < 0 ? NoPad : seat1Pad;
++        PadOf[1] = seat2Pad;
++        KeyboardSeat2 |= System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--coop-keys") >= 0;
+         EnsureHudAction();
+-        var p2KeySet = P2Keys.Values.SelectMany(k => k).ToHashSet();
++        var p2KeySet = KeyboardSeat2 ? P2Keys.Values.SelectMany(k => k).ToHashSet() : new HashSet<Key>();
+         foreach (var action in InputMap.GetActions().Select(a => a.ToString()).ToList())
+         {
+             if (action.StartsWith("ui_") || action.StartsWith(P2Prefix)) continue;
+@@ -101,7 +111,7 @@ public static class CoopInput
+             // Re-adding an event with a changed device is how Godot notices it; erase and add the pad events back.
+             foreach (var ev in InputMap.ActionGetEvents(action).Where(x => x is InputEventJoypadButton or InputEventJoypadMotion).ToList())
+             { InputMap.ActionEraseEvent(action, ev); InputMap.ActionAddEvent(action, ev); }
+-            if (P2Keys.TryGetValue(action, out var keys))
++            if (KeyboardSeat2 && P2Keys.TryGetValue(action, out var keys))
+                 foreach (var k in keys) InputMap.ActionAddEvent(p2, new InputEventKey { PhysicalKeycode = k, Device = -1 });
+         }
+     }
+diff --git a/scripts/Remiris/Coop/CoopSession.cs b/scripts/Remiris/Coop/CoopSession.cs
+index 55126ab8..67bb9694 100644
+--- a/scripts/Remiris/Coop/CoopSession.cs
++++ b/scripts/Remiris/Coop/CoopSession.cs
+@@ -6,8 +6,9 @@ using Remiris.Shared;
+ namespace Remiris.Coop;
+ 
+ /// <summary>
+-/// C2 (v9 co-op, OPTION): player 2 joins and leaves at safe points. Pad 2 Start (or F11) asks to join; holding pad 2
+-/// Start for a second (or F11 again) asks to leave. A request waits until the moment is safe: seat 1 is alive, not in
++/// C2 (v9 co-op, OPTION): player 2 joins and leaves at safe points. Start on any pad player 1 is not using (or F11)
++/// asks to join with that pad; holding player 2's Start for a second (or F11 again) asks to leave. A pad that disconnects
++/// leaves the same way. Co-op input (CoopInput) is on only while player 2 is in. A request waits until the moment is safe: seat 1 is alive, not in
+ /// combat, not in a cutscene, and not in a child segment (Moddz's child-in-co-op rules are not built yet). Joining puts
+ /// seat 2 beside seat 1 in the companion slot, turns on the split camera, seat 2's HUD, the assists, the guest ledger
+ /// and the tougher foes. Leaving writes the guest's save and puts the solo game back exactly as it was.
+@@ -30,14 +31,59 @@ public partial class CoopSession : Node
+     public string GuestSavePath = GuestSaves.DefaultPath;
+     public System.Func<bool> ScriptedHudA, ScriptedHudB;
+     float _startHeld;
++    Vector3 _p1Was;
++    float _p2Down = -1f;
++    public int Follows { get; private set; }
++    public int P2Downs { get; private set; }
++    /// <summary>A spot beside player 1 for player 2 (joining, following a teleport, getting up).</summary>
++    public Vector3 Beside()
++    {
++        var side = P1.GlobalBasis.X; side.Y = 0f;
++        return P1.GlobalPosition + (side.LengthSquared() > 0.01f ? side.Normalized() : Vector3.Right) * 2f;
++    }
+     bool _startWas, _f11Was;
+ 
+-    public static CoopSession Make(PlayerController seat1)
++    /// <summary>`--coop`: drop-in co-op in the normal game (C4 prep). Off by default until the first Steam build.</summary>
++    public static bool DropInEnabled => System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--coop") >= 0;
++    public static CoopSession Make(PlayerController seat1) => new() { Name = "CoopSession", P1 = seat1 };
++
++    // ---- C4 drop-in by pad (Steam Remote Play Together hands a remote friend's controller to the game as a new local pad)
++    /// <summary>The pad player 1 last used, or -1 when their last input was keyboard or mouse.</summary>
++    public int Seat1Pad { get; private set; } = Input.GetConnectedJoypads().Count > 0 ? Input.GetConnectedJoypads()[0] : -1;
++    /// <summary>The pad that will drive player 2 on the next join.</summary>
++    public int Seat2Pad { get; private set; } = 1;
++    public string LastDropIn { get; private set; } = "";
++
++    public override void _Input(InputEvent e)
+     {
+-        CoopInput.Begin();
+-        return new CoopSession { Name = "CoopSession", P1 = seat1 };
++        if (Joined) return;
++        if (e is InputEventKey or InputEventMouseButton) { Seat1Pad = -1; return; }
++        if (e is InputEventMouseMotion mm && mm.Relative.LengthSquared() > 4f) { Seat1Pad = -1; return; }
++        if (e is InputEventJoypadButton jb && jb.Pressed)
++        {
++            if (jb.ButtonIndex == JoyButton.Start && jb.Device != Seat1Pad)
++            {   // Start on a pad player 1 is not using: that pad joins as player 2 (and does not open the pause menu)
++                Seat2Pad = jb.Device;
++                LastDropIn = $"pad {jb.Device} joins; player 1 on {(Seat1Pad < 0 ? "keyboard and mouse" : "pad " + Seat1Pad)}";
++                RequestJoin();
++                GetViewport().SetInputAsHandled();
++                return;
++            }
++            Seat1Pad = jb.Device;
++        }
++        else if (e is InputEventJoypadMotion jm && Mathf.Abs(jm.AxisValue) > 0.5f) Seat1Pad = jm.Device;
+     }
+ 
++    void OnJoy(long device, bool connected)
++    {
++        if (!connected && Joined && device == CoopInput.PadOf[1]) { RequestLeave(); P1?.Post("Player 2's controller left. They leave at the next safe moment."); }
++    }
++    public override void _EnterTree() => Input.JoyConnectionChanged += OnJoy;
++    /// <summary>Fixes the pads before a join (the coop yard: pad 1 is player 1, pad 2 is player 2).</summary>
++    public void SetPads(int seat1Pad, int seat2Pad) { Seat1Pad = seat1Pad; Seat2Pad = seat2Pad; }
++    /// <summary>Tests: a pad dropping out.</summary>
++    public void DebugJoy(int device, bool connected) => OnJoy(device, connected);
++
+     /// <summary>Null when it is safe to join or leave, else why not.</summary>
+     public static string Unsafe(PlayerController p1)
+     {
+@@ -55,13 +101,23 @@ public partial class CoopSession : Node
+     public override void _PhysicsProcess(double delta)
+     {
+         float d = (float)delta;
+-        bool start = Input.IsActionPressed(CoopInput.Act(1, InputActions.ReleaseMouse));
++        string p2Start = CoopInput.Act(1, InputActions.ReleaseMouse);
++        bool start = CoopInput.Active && InputMap.HasAction(p2Start) && Input.IsActionPressed(p2Start);
+         bool f11 = Input.IsPhysicalKeyPressed(Key.F11);
+-        if (!Joined && start && !_startWas) RequestJoin();
++        if (!Joined && f11) Seat2Pad = Seat1Pad == 1 ? 0 : 1;
+         if (Joined) { _startHeld = start ? _startHeld + d : 0f; if (_startHeld >= Constants.CoopLeaveHold) { RequestLeave(); _startHeld = 0f; } }
+         if (f11 && !_f11Was) { if (Joined) RequestLeave(); else RequestJoin(); }
+         _startWas = start; _f11Was = f11;
+ 
++        if (Joined)
++        {
++            // player 1 jumped far (chapter start, retry, fast travel): bring player 2 along
++            if (_p1Was != Vector3.Zero && P1.GlobalPosition.DistanceTo(_p1Was) > Constants.CoopFollowJump && _p2Down < 0f)
++            { P2.TeleportTo(Beside(), P1.Rotation.Y); P2.Velocity = Vector3.Zero; Follows++; }
++            // a downed player 2 gets up beside player 1 after a few seconds; it never fails the fight (Souls-style helper)
++            if (_p2Down >= 0f) { _p2Down -= d; if (_p2Down < 0f) { P2.RespawnAt(Beside(), P1.Rotation.Y); P1.Post("Player 2 is back up"); } }
++        }
++        _p1Was = IsInstanceValid(P1) ? P1.GlobalPosition : Vector3.Zero;
+         if (!JoinPending && !LeavePending) return;
+         var why = Unsafe(P1);
+         if (why != null) { if (LastRefusal != why) P1?.Post($"Co-op: waiting ({why})"); LastRefusal = why; return; }
+@@ -76,12 +132,14 @@ public partial class CoopSession : Node
+     void Join()
+     {
+         JoinPending = false;
++        CoopInput.End();
++        CoopInput.Begin(Seat1Pad, Seat2Pad == Seat1Pad ? (Seat1Pad == 0 ? 1 : 0) : Seat2Pad);
+         var p2 = GD.Load<PackedScene>(CoopYard.PlayerScenePath).Instantiate<PlayerController>();
+         p2.Name = "Player2"; p2.Seat = 1;
+         P1.GetParent().AddChild(p2);
+-        var side = P1.GlobalBasis.X; side.Y = 0f;
+-        p2.GlobalPosition = P1.GlobalPosition + side.Normalized() * 2f;
++        p2.GlobalPosition = Beside();
+         P2 = p2;
++        p2.DeathOverride = () => { _p2Down = Constants.CoopP2Respawn; P2Downs++; P1.Post("Player 2 is down"); return true; };
+         Rig = new DynamicSplitCamera { Name = "CoopCamera" };
+         AddChild(Rig);
+         Rig.Bind(P1, P2, P1.Rotation.Y);
+@@ -112,12 +170,14 @@ public partial class CoopSession : Node
+         P1.CoopYaw = null;
+         P1.Cam?.Camera?.MakeCurrent();
+         P2.QueueFree(); P2 = null;
++        CoopInput.End();
+         Leaves++;
+         P1.Post("Player 2 left. Their XP and loot are saved.");
+     }
+ 
+     public override void _ExitTree()
+     {
++        Input.JoyConnectionChanged -= OnJoy;
+         if (GuestSaves.Live == this) GuestSaves.Live = null;
+         if (Joined) { Guest?.End(); Guest?.Profile.Write(GuestSavePath); P2.QueueFree(); P2 = null; }
+         if (IsInstanceValid(P1)) P1.Cam?.Camera?.MakeCurrent();
+diff --git a/scripts/Remiris/Coop/CoopYard.cs b/scripts/Remiris/Coop/CoopYard.cs
+index 4adc0be4..eec94b35 100644
+--- a/scripts/Remiris/Coop/CoopYard.cs
++++ b/scripts/Remiris/Coop/CoopYard.cs
+@@ -139,9 +139,11 @@ public partial class CoopYard : Node3D
+             P1 = p1;
+             p1.GlobalPosition = Spawn;
+             p1.HelpVisible = false;
++            CoopInput.KeyboardSeat2 = true;   // couch test: IJKL / Enter / N drive player 2 in the yard
+             Session = CoopSession.Make(p1);
+             Session.ScriptedHudA = () => ScriptedHudA; Session.ScriptedHudB = () => ScriptedHudB;
+             AddChild(Session);
++            Session.SetPads(0, 1);
+             Session.JoinNow();   // the yard starts with both players in; pad 2 Start held 1 s (or F11) leaves, tap rejoins
+         }
+         foreach (var arg in OS.GetCmdlineUserArgs())
+diff --git a/scripts/Remiris/Player/PlayerController.cs b/scripts/Remiris/Player/PlayerController.cs
+index 542567f8..b86d6b4f 100644
+--- a/scripts/Remiris/Player/PlayerController.cs
++++ b/scripts/Remiris/Player/PlayerController.cs
+@@ -374,6 +374,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
+         _spawnYaw = Rotation.Y;
+ 
+         if (CanCapture && IsSeat1) Input.MouseMode = Input.MouseModeEnum.Captured;
++        if (IsSeat1 && Remiris.Coop.CoopSession.DropInEnabled) CallDeferred(MethodName.AttachDropIn);
+     }
+ 
+     public void Post(string m) { if (string.IsNullOrEmpty(m)) return; LastMessage = m; LastMessageAge = 0f; }
+diff --git a/scripts/Remiris/Player/PlayerControllerCoop.cs b/scripts/Remiris/Player/PlayerControllerCoop.cs
+index e51660ba..789e9367 100644
+--- a/scripts/Remiris/Player/PlayerControllerCoop.cs
++++ b/scripts/Remiris/Player/PlayerControllerCoop.cs
+@@ -23,6 +23,14 @@ public partial class PlayerController
+     /// <summary>C2 Steady: a partner clears this player's stagger, stun or grab. No revive (there is no downed state).</summary>
+     public void Steadied() { StaggerT = 0f; ClearStun(); Grabbed = false; }
+ 
++    /// <summary>C4 prep: with `--coop` (later a setting, on at the first Steam build) the solo game listens for a second
++    /// pad's Start, so a Remote Play Together friend can drop in anywhere.</summary>
++    void AttachDropIn()
++    {
++        if (GetParent()?.GetNodeOrNull("CoopSession") != null || !IsInsideTree()) return;
++        GetParent().AddChild(CoopSession.Make(this));
++    }
++
+     /// <summary>The InputMap action this seat reads.</summary>
+     string A(string action) => CoopInput.Act(Seat, action);
+ 
+diff --git a/scripts/Remiris/Shared/Constants.cs b/scripts/Remiris/Shared/Constants.cs
+index 0025db0a..b58ba3a9 100644
+--- a/scripts/Remiris/Shared/Constants.cs
++++ b/scripts/Remiris/Shared/Constants.cs
+@@ -1048,4 +1048,8 @@ public static class Constants
+     public const float CoopBoostWindow = 1.5f;        // Moddz v0 [GUESS].
+     public const float CoopBoostVelocity = 9.5f;      // PROTOTYPE [GUESS]. Upward speed of a boost (about a 2.4 m ledge).
+     public const float CoopLeaveHold = 1.0f;          // PROTOTYPE [GUESS]. Hold Start this long on pad 2 to leave.
++    public const float CoopFollowJump = 20f;          // PROTOTYPE [GUESS]. Player 1 moving this far in one frame (a chapter teleport, a retry) brings player 2 along.
++    public const float CoopP2Respawn = 3f;            // PROTOTYPE [GUESS]. Seconds before a downed player 2 gets up again beside player 1. The fight goes on.
++    public const float CoopRetargetEvery = 1.5f;      // PROTOTYPE [GUESS]. With two players in, a chasing foe re-checks who is nearest this often.
++    public const float CoopRetargetMargin = 4f;       // PROTOTYPE [GUESS]. ...and switches only when the other player is this much closer.
+ }
+diff --git a/scripts/Remiris/Story/Campaign.cs b/scripts/Remiris/Story/Campaign.cs
+index 38530ceb..cbea54ca 100644
+--- a/scripts/Remiris/Story/Campaign.cs
++++ b/scripts/Remiris/Story/Campaign.cs
+@@ -100,7 +100,7 @@ public partial class Campaign : Node3D
+         return true;
+     }
+ 
+-    bool Fighting;
++    public bool Fighting { get; private set; }
+     bool Alive(int g) => g == _gen && IsInstanceValid(this) && IsInsideTree();
+ 
+     /// <summary>Tests and F2: finish the current objective as if the player did it.</summary>
+diff --git a/scripts/Remiris/Tests/CoreLoopTestCoopAct2.cs b/scripts/Remiris/Tests/CoreLoopTestCoopAct2.cs
+new file mode 100644
+index 00000000..6e075b94
+--- /dev/null
++++ b/scripts/Remiris/Tests/CoreLoopTestCoopAct2.cs
+@@ -0,0 +1,88 @@
++using System.Linq;
++using System.Threading.Tasks;
++using Godot;
++using Remiris.Coop;
++using Remiris.Core;
++using Remiris.Shared;
++using Remiris.Story;
++
++namespace Remiris.Tests;
++
++/// <summary>v9 co-op C2 proof: the real Act 2 crane-yard fight with two players. The cards, the talk and the labyrinth
++/// are skipped; the fight itself is not. Both players land hits; foes are tougher and go after either player; player 2
++/// goes down once and gets up beside player 1 without failing the fight. Tag: coop.</summary>
++public partial class CoreLoopTest
++{
++    async Task CoopAct2Tests()
++    {
++        if (P == null) return;
++        ReleaseAll();
++        var home = P.GlobalPosition;
++        StoryFlags.ClearPrefix("campaign.");
++        var session = CoopSession.Make(P);
++        session.GuestSavePath = "user://test_coop/guest_act2.json";
++        AddChild(session);
++        session.JoinNow();
++        await Frames(5);
++        var p2 = session.P2;
++        var c = Campaign.Begin(GetTree().CurrentScene, P, "2.1");
++        // skip the talk, the labyrinth and the cards until the yard fight starts
++        for (int i = 0; i < 1500 && IsInstanceValid(c) && !c.Fighting; i++)
++        {
++            if (c.Ui != null && c.Ui.CardOpen) c.Ui.Choice = 0; else c.DebugComplete();
++            await Frames(2);
++        }
++        await Frames(10);
++        bool fightOn = IsInstanceValid(c) && c.Fighting && c.Objective.StartsWith("Pens on the Crane Line");
++        var foes = c.Enemies.Where(IsInstanceValid).ToList();
++        bool followed = p2.GlobalPosition.DistanceTo(P.GlobalPosition) < 4f && session.Follows >= 1;
++        bool tougher = foes.Count == 3 && foes.All(f => f.HasMeta("coop_base_hp") && f.Health.MaxHealth > (float)f.GetMeta("coop_base_hp") * 1.5f);
++
++        // player 2 walks up to the far foe; it turns to the nearer player
++        var far = foes.OrderBy(f => f.GlobalPosition.DistanceTo(P.GlobalPosition)).Last();
++        p2.TeleportTo(far.GlobalPosition + (P.GlobalPosition - far.GlobalPosition).Normalized() * 2f, 0f);
++        bool split2 = false;
++        for (int i = 0; i < 60 && !split2; i++) { await Frames(2); split2 = foes.Any(f => IsInstanceValid(f) && f.Target?.Body == p2); }
++
++        // player 2 goes down mid-fight: the fight carries on and they get up beside player 1
++        p2.Health.Damage(1e6f, null);
++        await Frames(5);
++        bool down = p2.Health.IsDead && session.P2Downs == 1 && c.Fighting;
++        await Frames((int)(Constants.CoopP2Respawn * 60f) + 20);
++        bool up = !p2.Health.IsDead && p2.GlobalPosition.DistanceTo(P.GlobalPosition) < 4f && c.Fighting;
++
++        // both land the blows: player 2 finishes two foes, player 1 the third
++        int turn = 0;
++        for (int i = 0; i < 600 && IsInstanceValid(c) && c.Fighting; i++)
++        {
++            var alive = c.Enemies.Where(e => IsInstanceValid(e) && !e.Health.IsDead).ToList();
++            if (alive.Count == 0) { await Frames(2); continue; }
++            var who = turn++ % 3 == 2 ? (Node)P : p2;
++            alive[0].Health.Damage(alive[0].Health.MaxHealth * 0.26f, who);
++            P.Health.Heal(100f); p2.Health.Heal(100f);
++            await Frames(6);
++        }
++        bool cleared = IsInstanceValid(c) && !c.Fighting && c.Objective.Length > 0 && !c.Objective.StartsWith("Pens on the Crane Line (")
++                       && session.Guest.Kills >= 1 && session.Guest.Earned > 0f;
++        // finish the chapter (the priest fight is skipped) and see player 2 come home with player 1
++        for (int i = 0; i < 1500 && IsInstanceValid(c) && c.Chapter == "2.1"; i++)
++        {
++            if (c.Ui != null && c.Ui.CardOpen) c.Ui.Choice = 0; else c.DebugComplete();
++            await Frames(2);
++        }
++        await Frames(10);
++        bool nextChapter = IsInstanceValid(c) && c.Chapter == "2.2" && p2.GlobalPosition.DistanceTo(P.GlobalPosition) < 6f
++                           && !StoryFlags.All.Any(f => f.StartsWith("guest.")) && session.Guest.Profile.Deeds.Deeds.Any(d => d.StartsWith("guest.witnessed.campaign"));
++        string detail = $"fight={fightOn} followed={followed} (follows {session.Follows}) tougher={tougher} targetsP2={split2} down={down} up={up} cleared={cleared} (guest kills {session.Guest.Kills}, raw xp {session.Guest.Earned:0}) next={nextChapter} ({c?.Chapter})";
++        if (IsInstanceValid(c)) c.Shutdown();
++        session.QueueFree();
++        await Frames(5);
++        P.TeleportTo(home, 0f);
++        P.Cam?.Camera?.MakeCurrent();
++        StoryFlags.ClearPrefix("campaign.");
++        ReleaseAll();
++        Check(fightOn && followed && tougher && split2 && down && up && cleared && nextChapter,
++            "coop C2 the real Act 2 crane-yard fight in co-op: player 2 travels with player 1, foes are tougher and chase either player, player 2 going down does not fail the fight, both clear it, and the story moves on for player 1 only",
++            detail, "coop");
++    }
++}
+diff --git a/scripts/Remiris/Tests/CoreLoopTestCoopC1.cs b/scripts/Remiris/Tests/CoreLoopTestCoopC1.cs
+index d31601f7..b2dd7dc5 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestCoopC1.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestCoopC1.cs
+@@ -17,6 +17,8 @@ public partial class CoreLoopTest
+         string Snapshot() => string.Join("|", InputMap.GetActions().Select(a => a.ToString()).OrderBy(a => a)
+             .Select(a => a + ":" + string.Join(",", InputMap.ActionGetEvents(a).Select(e => e.AsText() + "@" + e.Device).OrderBy(x => x))));
+         string before = Snapshot();
++        bool keysWas = CoopInput.KeyboardSeat2;
++        CoopInput.KeyboardSeat2 = true;   // the couch-test keyboard block (the yard turns it on; Remote Play leaves it off)
+         CoopInput.Begin();
+         var p2Jump = InputMap.HasAction("p2_Jump") ? InputMap.ActionGetEvents("p2_Jump").ToList() : new();
+         bool p2Pad = p2Jump.OfType<InputEventJoypadButton>().Any() && p2Jump.OfType<InputEventJoypadButton>().All(e => e.Device == 1)
+@@ -82,6 +84,7 @@ public partial class CoreLoopTest
+         p2.QueueFree();
+         await Frames(2);
+         CoopInput.End();
++        CoopInput.KeyboardSeat2 = keysWas;
+         ReleaseAll();
+         Check(p2Moves && p1Moves && heading && rosterOk && hudSeat,
+             "coop C1 two real player controllers each move only on their own seat's input; the co-op camera owns the heading; seat 1 stays the story player and foes find the nearer one",
+diff --git a/scripts/Remiris/Tests/CoreLoopTestCoopRemote.cs b/scripts/Remiris/Tests/CoreLoopTestCoopRemote.cs
+new file mode 100644
+index 00000000..3d79dad6
+--- /dev/null
++++ b/scripts/Remiris/Tests/CoreLoopTestCoopRemote.cs
+@@ -0,0 +1,62 @@
++using System.Linq;
++using System.Threading.Tasks;
++using Godot;
++using Remiris.Coop;
++using Remiris.Core;
++
++namespace Remiris.Tests;
++
++/// <summary>v9 co-op C4 prep (OPTION): Steam Remote Play Together hands a remote friend's controller to the game as one
++/// more local pad, and their keys as the host's own keyboard. So: Start on any pad player 1 is not using drops that pad in
++/// as player 2, whatever its number; the keyboard stays with player 1; a pad that disconnects leaves at a safe moment.
++/// Tag: coop.</summary>
++public partial class CoreLoopTest
++{
++    async Task CoopRemotePlayTests()
++    {
++        if (P == null) return;
++        ReleaseAll();
++        bool keysWas = CoopInput.KeyboardSeat2;
++        CoopInput.KeyboardSeat2 = false;
++        var session = CoopSession.Make(P);
++        session.GuestSavePath = "user://test_coop/guest_remote.json";
++        AddChild(session);
++        await Frames(2);
++        void Pad(int device, Godot.JoyButton b, bool down) => Input.ParseInputEvent(new InputEventJoypadButton { Device = device, ButtonIndex = b, Pressed = down });
++
++        // player 1 on pad 0; a remote friend's controller shows up as pad 2 and presses Start
++        Pad(0, Godot.JoyButton.A, true); Pad(0, Godot.JoyButton.A, false);
++        await Frames(2);
++        Pad(2, Godot.JoyButton.Start, true); Pad(2, Godot.JoyButton.Start, false);
++        await Frames(6);
++        bool join1 = session.Joined && CoopInput.PadOf[0] == 0 && CoopInput.PadOf[1] == 2 && !(P.PauseUi?.IsOpen ?? false)
++                     && InputMap.ActionGetEvents("p2_" + InputActions.Jump).OfType<InputEventJoypadButton>().All(e => e.Device == 2)
++                     && CoopInput.EventFor(0, new InputEventKey { PhysicalKeycode = Key.I }) && !CoopInput.EventFor(1, new InputEventKey { PhysicalKeycode = Key.I });
++        string drop1 = session.LastDropIn;
++        // their controller drops (stream ended): player 2 leaves at the next safe moment
++        session.DebugJoy(2, false);
++        await Frames(6);
++        bool gone = !session.Joined && session.Leaves == 1 && !CoopInput.Active;
++
++        // player 1 on keyboard and mouse; the remote friend's pad is pad 0, the only pad
++        Input.ParseInputEvent(new InputEventKey { Keycode = Key.F24, PhysicalKeycode = Key.F24, Pressed = true });
++        Input.ParseInputEvent(new InputEventKey { Keycode = Key.F24, PhysicalKeycode = Key.F24, Pressed = false });
++        await Frames(2);
++        Pad(0, Godot.JoyButton.Start, true); Pad(0, Godot.JoyButton.Start, false);
++        await Frames(6);
++        bool join2 = session.Joined && CoopInput.PadOf[0] == CoopInput.NoPad && CoopInput.PadOf[1] == 0 && !(P.PauseUi?.IsOpen ?? false)
++                     && !CoopInput.EventFor(0, new InputEventJoypadButton { Device = 0 }) && CoopInput.EventFor(1, new InputEventJoypadButton { Device = 0 });
++        string drop2 = session.LastDropIn;
++        session.RequestLeave();
++        await Frames(6);
++        bool gone2 = !session.Joined;
++        session.QueueFree();
++        await Frames(3);
++        CoopInput.KeyboardSeat2 = keysWas;
++        P.Cam?.Camera?.MakeCurrent();
++        ReleaseAll();
++        Check(join1 && gone && join2 && gone2,
++            "coop C4 prep (Remote Play Together): Start on any pad player 1 is not using drops that pad in as player 2 without pausing; the keyboard stays with player 1; a controller that drops out leaves at a safe moment",
++            $"join1={join1} ({drop1}) gone={gone} join2={join2} ({drop2}) gone2={gone2}", "coop");
++    }
++}
+diff --git a/scripts/Remiris/Tests/CoreLoopTestV6.cs b/scripts/Remiris/Tests/CoreLoopTestV6.cs
+index 5ed2c863..dd160095 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestV6.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestV6.cs
+@@ -41,7 +41,7 @@ public partial class CoreLoopTest
+         if (TagOn("powersync")) await PowerSyncTests();
+         if (TagOn("foecast")) await FoeCastTests();
+         if (TagOn("m1")) await M1Tests();
+-        if (TagOn("coop")) { await CoopSplitTests(); await CoopSeatTests(); await CoopGuestTests(); await CoopCompanionTests(); await BatchBenchTests(); }
++        if (TagOn("coop")) { await CoopSplitTests(); await CoopSeatTests(); await CoopGuestTests(); await CoopCompanionTests(); await CoopAct2Tests(); await CoopRemotePlayTests(); await BatchBenchTests(); }
+         if (TagOn("stamp")) await StampTests();
+         await ActorContractTests();
+         await Tier1Tests();
+-- 
+2.43.0
+

@@ -1,0 +1,234 @@
+From cbaf2c25384ecf916681ecaf04f3115ab106c6cf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 19:28:18 +0000
+Subject: v9 co-op prototype (OPTION): faint partner arrow, hold-to-show HUD
+
+Oriid 12/02 2:18 PM: arrow smaller (0.9) and see-through (45%), direction only.
+Holding the HUD button (PS5 touchpad; H for P1, N for P2 on keyboard) shows the
+range and above/below words and the ground ring for that player only. F8 modes
+removed. Full suite 852 passed, 0 failed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MwGqVHa6o2W5yrN6W8ceBt
+---
+ scripts/Remiris/Coop/CoopYard.cs           | 29 ++++++++--------
+ scripts/Remiris/Coop/DynamicSplitCamera.cs | 39 +++++++++++++---------
+ scripts/Remiris/Shared/Constants.cs        |  3 ++
+ scripts/Remiris/Tests/CoreLoopTestCoop.cs  | 22 ++++++++----
+ 4 files changed, 58 insertions(+), 35 deletions(-)
+
+diff --git a/scripts/Remiris/Coop/CoopYard.cs b/scripts/Remiris/Coop/CoopYard.cs
+index 60ce070d..30262348 100644
+--- a/scripts/Remiris/Coop/CoopYard.cs
++++ b/scripts/Remiris/Coop/CoopYard.cs
+@@ -11,12 +11,15 @@ namespace Remiris.Coop;
+ public sealed class CoopDevices
+ {
+     public readonly int Pad;
+-    readonly Key _f, _b, _l, _r, _jump, _turnL, _turnR;
+-    public CoopDevices(int pad, Key f, Key b, Key l, Key r, Key jump, Key turnL, Key turnR)
+-    { Pad = pad; _f = f; _b = b; _l = l; _r = r; _jump = jump; _turnL = turnL; _turnR = turnR; }
++    readonly Key _f, _b, _l, _r, _jump, _turnL, _turnR, _hud;
++    public CoopDevices(int pad, Key f, Key b, Key l, Key r, Key jump, Key turnL, Key turnR, Key hud)
++    { Pad = pad; _f = f; _b = b; _l = l; _r = r; _jump = jump; _turnL = turnL; _turnR = turnR; _hud = hud; }
+ 
+-    public static readonly CoopDevices P1 = new(0, Key.W, Key.S, Key.A, Key.D, Key.Space, Key.Q, Key.E);
+-    public static readonly CoopDevices P2 = new(1, Key.I, Key.K, Key.J, Key.L, Key.Enter, Key.U, Key.O);
++    public static readonly CoopDevices P1 = new(0, Key.W, Key.S, Key.A, Key.D, Key.Space, Key.Q, Key.E, Key.H);
++    public static readonly CoopDevices P2 = new(1, Key.I, Key.K, Key.J, Key.L, Key.Enter, Key.U, Key.O, Key.N);
++    /// <summary>Hold to show the full co-op HUD. Pad: the PS5 touchpad press, free in PadMap today [my pick; Xbox has no
++    /// touchpad, so it needs a second home when the real binding moves to PadMap in C1].</summary>
++    public bool Hud() => Input.IsPhysicalKeyPressed(_hud) || Input.IsJoyButtonPressed(Pad, JoyButton.Touchpad);
+ 
+     static float K(Key k) => Input.IsPhysicalKeyPressed(k) ? 1f : 0f;
+     static float Dz(float v) => Mathf.Abs(v) < 0.2f ? 0f : v;
+@@ -81,6 +84,7 @@ public partial class CoopYard : Node3D
+     public CoopStandIn P1 { get; private set; }
+     public CoopStandIn P2 { get; private set; }
+     public DynamicSplitCamera Rig { get; private set; }
++    public bool ScriptedHudA, ScriptedHudB;
+     Node3D _plaza;
+     const float RoofSize = 6f;
+     /// <summary>Top centre of the rooftop stand-in block.</summary>
+@@ -109,6 +113,8 @@ public partial class CoopYard : Node3D
+         Rig = new DynamicSplitCamera { Name = "CoopCamera" };
+         AddChild(Rig);
+         Rig.Bind(P1, P2, 0f);
++        Rig.HudHeldA = () => ScriptedHudA || P1.Devices.Hud();
++        Rig.HudHeldB = () => ScriptedHudB || P2.Devices.Hud();
+         foreach (var arg in OS.GetCmdlineUserArgs())
+             if (arg.StartsWith("--coop-shots=")) Shots(arg.Substring("--coop-shots=".Length));
+     }
+@@ -139,12 +145,11 @@ public partial class CoopYard : Node3D
+         await Shot("4_split_side", Spawn + new Vector3(-16f, 0f, 0f), Spawn + new Vector3(16f, 0f, 0f), 0f);
+         await Shot("5_roof_vs_street", Roof + new Vector3(0f, 0.1f, 0f), Roof + new Vector3(5f, -5.9f, 3f), 0f);
+         await Shot("6_forced_close", Spawn, Spawn + new Vector3(4f, 0f, 0f), 0f, "a labyrinth door");
+-        Rig.Cue = DynamicSplitCamera.PartnerCue.ArrowWithRange;
+-        await Shot("7_cue_arrow_range", Spawn + new Vector3(-12f, 0f, 8f), Spawn + new Vector3(14f, 0f, -16f), 0.3f);
+-        await Shot("8_cue_arrow_range_roof", Roof + new Vector3(0f, 0.1f, 0f), Roof + new Vector3(5f, -5.9f, 3f), 0f);
+-        Rig.Cue = DynamicSplitCamera.PartnerCue.Ring;
+-        await Shot("9_cue_ring", Spawn + new Vector3(-12f, 0f, 8f), Spawn + new Vector3(14f, 0f, -16f), 0.3f);
+-        Rig.Cue = DynamicSplitCamera.PartnerCue.Arrow;
++        ScriptedHudA = true;   // P1 holds the HUD button, P2 does not
++        await Shot("7_hud_held_p1", Spawn + new Vector3(-12f, 0f, 8f), Spawn + new Vector3(14f, 0f, -16f), 0.3f);
++        ScriptedHudB = true;
++        await Shot("8_hud_held_both_roof", Roof + new Vector3(0f, 0.1f, 0f), Roof + new Vector3(5f, -5.9f, 3f), 0f);
++        ScriptedHudA = ScriptedHudB = false;
+         tree.Quit();
+     }
+ 
+@@ -159,7 +164,5 @@ public partial class CoopYard : Node3D
+     {
+         if (e is InputEventKey k && k.Pressed && !k.Echo && k.PhysicalKeycode == Key.F7)
+             Rig.ForcedReason = Rig.ForcedReason == null ? "F7 test" : null;
+-        if (e is InputEventKey k8 && k8.Pressed && !k8.Echo && k8.PhysicalKeycode == Key.F8)
+-            Rig.Cue = (DynamicSplitCamera.PartnerCue)(((int)Rig.Cue + 1) % 3);
+     }
+ }
+diff --git a/scripts/Remiris/Coop/DynamicSplitCamera.cs b/scripts/Remiris/Coop/DynamicSplitCamera.cs
+index d7ee2c0e..e0c63b00 100644
+--- a/scripts/Remiris/Coop/DynamicSplitCamera.cs
++++ b/scripts/Remiris/Coop/DynamicSplitCamera.cs
+@@ -14,9 +14,14 @@ namespace Remiris.Coop;
+ /// </summary>
+ public partial class DynamicSplitCamera : Node
+ {
+-    /// <summary>How each player sees where the other is while split (Oriid 12/02: direction first, distance to try).</summary>
+-    public enum PartnerCue { Arrow, ArrowWithRange, Ring }
+-    public PartnerCue Cue = PartnerCue.Arrow;
++    /// <summary>
++    /// Partner cue while split (Oriid 12/02, second pass): a small see-through arrow is always there and shows direction only.
++    /// Holding the HUD button shows the rest for that player: the arrow at full strength, the range and above / below words,
++    /// and the ground ring. Each player holds their own button; their half and their ring answer.
++    /// </summary>
++    public System.Func<bool> HudHeldA = () => false, HudHeldB = () => false;
++    public bool HudA { get; private set; }
++    public bool HudB { get; private set; }
+     public Node2D PointerA { get; private set; }
+     public Node2D PointerB { get; private set; }
+     public Label PointerTextA { get; private set; }
+@@ -93,13 +98,13 @@ public partial class DynamicSplitCamera : Node
+ 
+     static (Node2D, Label) MakePointer(CanvasLayer layer, string name, Color c)
+     {
+-        var root = new Node2D { Name = name, Visible = false, Scale = Vector2.One * 1.5f };
++        var root = new Node2D { Name = name, Visible = false, Scale = Vector2.One * Constants.CoopPointerScale, Modulate = new Color(1f, 1f, 1f, Constants.CoopPointerAlpha) };
+         var pts = new[] { new Vector2(22, 0), new Vector2(-12, -15), new Vector2(-5, 0), new Vector2(-12, 15) };   // chevron pointing +x
+         root.AddChild(new Polygon2D { Polygon = pts, Color = c });
+         root.AddChild(new Line2D { Points = new[] { pts[0], pts[1], pts[2], pts[3], pts[0] }, Width = 2.5f, DefaultColor = new Color(0.05f, 0.05f, 0.06f, 0.9f) });
+         layer.AddChild(root);
+         var l = new Label { Name = name + "Text", Visible = false, Size = new Vector2(140, 26), HorizontalAlignment = HorizontalAlignment.Center };
+-        l.AddThemeFontSizeOverride("font_size", 17);
++        l.AddThemeFontSizeOverride("font_size", 15);
+         l.AddThemeColorOverride("font_color", c);
+         l.AddThemeColorOverride("font_outline_color", Colors.Black);
+         l.AddThemeConstantOverride("outline_size", 5);
+@@ -124,7 +129,7 @@ public partial class DynamicSplitCamera : Node
+ 
+     void TickRing(Node3D ring, Vector3 self, Vector3 partner, bool on)
+     {
+-        ring.Visible = on;
++        ring.Visible = on;   // only while that player holds the HUD button
+         if (!on) return;
+         ring.GlobalPosition = self + Vector3.Up * 0.06f;
+         var flat = new Vector3(partner.X - self.X, 0f, partner.Z - self.Z);
+@@ -135,10 +140,14 @@ public partial class DynamicSplitCamera : Node
+         arm.GetNode<Node3D>("Pip").Position = new Vector3(0f, 0f, -(1.35f + 2f * k));
+     }
+ 
+-    void TickPointer(Node2D arrow, Label text, Camera3D cam, Vector3 self, Vector3 partner, float yaw, Vector2 size, Vector2 dir, float side, string who, bool on)
++    void TickPointer(Node2D arrow, Label text, Camera3D cam, Vector3 self, Vector3 partner, float yaw, Vector2 size, Vector2 dir, float side, string who, bool on, bool hud)
+     {
+-        arrow.Visible = on; text.Visible = on && Cue == PartnerCue.ArrowWithRange;
++        arrow.Visible = on; text.Visible = on && hud;
+         if (!on) return;
++        // Faint and small by default so it never blocks the view; full strength while the HUD button is held.
++        float wantA = hud ? Constants.CoopPointerAlphaHud : Constants.CoopPointerAlpha;
++        arrow.Modulate = arrow.Modulate with { A = Mathf.MoveToward(arrow.Modulate.A, wantA, 6f * (float)GetProcessDeltaTime()) };
++        if (arrow.Modulate.A <= 0f) arrow.Modulate = arrow.Modulate with { A = wantA };
+         var from = cam.UnprojectPosition(self + Vector3.Up * 1f);
+         var v = SplitCamState.ScreenDir(self, partner, yaw);
+         arrow.Position = SplitCamState.PointerPos(from, v, size, dir, side, Constants.CoopPointerInset);
+@@ -146,7 +155,7 @@ public partial class DynamicSplitCamera : Node
+         if (text.Visible)
+         {
+             text.Text = SplitCamState.PointerText(who, self, partner);
+-            text.Position = (arrow.Position - v * 46f - text.Size * 0.5f).Clamp(Vector2.Zero, size - text.Size);
++            text.Position = (arrow.Position - v * 46f - text.Size * 0.5f).Clamp(Vector2.Zero, (size - text.Size).Max(Vector2.Zero));
+         }
+     }
+ 
+@@ -194,15 +203,15 @@ public partial class DynamicSplitCamera : Node
+         var camForB = f.Split ? CamB : CamA;
+         TagB.Position = (camForB.UnprojectPosition(b + Vector3.Up * 2.3f) - TagB.Size * 0.5f).Clamp(Vector2.Zero, size - TagB.Size);
+         // Partner cue: only while split; while shared both players are already on the one screen.
+-        bool arrows = f.Split && Cue != PartnerCue.Ring;
+-        TickPointer(PointerA, PointerTextA, CamA, a, b, YawA, size, dir, -1f, "P2", arrows);
+-        TickPointer(PointerB, PointerTextB, CamB, b, a, YawB, size, dir, +1f, "P1", arrows);
+-        TickRing(RingA, a, b, f.Split && Cue == PartnerCue.Ring);
+-        TickRing(RingB, b, a, f.Split && Cue == PartnerCue.Ring);
++        HudA = HudHeldA(); HudB = HudHeldB();
++        TickPointer(PointerA, PointerTextA, CamA, a, b, YawA, size, dir, -1f, "P2", f.Split, HudA);
++        TickPointer(PointerB, PointerTextB, CamB, b, a, YawB, size, dir, +1f, "P1", f.Split, HudB);
++        TickRing(RingA, a, b, f.Split && HudA);
++        TickRing(RingB, b, a, f.Split && HudB);
+         Status.Visible = ShowStatus;
+         if (ShowStatus)
+             Status.Text = $"CO-OP PROTOTYPE   {(f.Split ? "SPLIT (" + f.Reason + ")" : "SHARED")}   apart {f.FlatDistance:0.0} m   height gap {f.HeightGap:0.0} m   render scale {scale:0.00}\n"
+-                        + $"P1: WASD move, Space jump, Q/E turn, pad 1     P2: IJKL move, Enter jump, U/O turn, pad 2     F7 force split     F8 partner cue: {Cue}";
++                        + $"P1: WASD move, Space jump, Q/E turn, pad 1     P2: IJKL move, Enter jump, U/O turn, pad 2     hold H (P1) / N (P2) / touchpad: HUD     F7 force split";
+     }
+ 
+     public override void _ExitTree()
+diff --git a/scripts/Remiris/Shared/Constants.cs b/scripts/Remiris/Shared/Constants.cs
+index b0beb5d6..3c3c6302 100644
+--- a/scripts/Remiris/Shared/Constants.cs
++++ b/scripts/Remiris/Shared/Constants.cs
+@@ -1026,5 +1026,8 @@ public static class Constants
+     public const float CoopYawAlignRate = 5f;          // PROTOTYPE [GUESS]. Split views ease to one heading before they may join.
+     public const float CoopYawJoinGap = 0.12f;         // PROTOTYPE [GUESS]. Radians apart the two headings may be when the views join.
+     public const float CoopPointerInset = 44f;         // PROTOTYPE [GUESS]. Pixels the partner arrow keeps from the screen edge and the split line.
++    public const float CoopPointerScale = 0.9f;        // PROTOTYPE [GUESS]. Partner arrow size (Oriid 12/02: smaller than the first pass's 1.5).
++    public const float CoopPointerAlpha = 0.45f;       // PROTOTYPE [GUESS]. Partner arrow at rest: see-through, never in the way.
++    public const float CoopPointerAlphaHud = 0.9f;     // PROTOTYPE [GUESS]. While the HUD button is held.
+     public const float CoopStandInSpeed = 5.5f;        // PROTOTYPE [GUESS]. Stand-in body run speed in the co-op yard.
+ }
+diff --git a/scripts/Remiris/Tests/CoreLoopTestCoop.cs b/scripts/Remiris/Tests/CoreLoopTestCoop.cs
+index a883da51..f2d14e66 100644
+--- a/scripts/Remiris/Tests/CoreLoopTestCoop.cs
++++ b/scripts/Remiris/Tests/CoreLoopTestCoop.cs
+@@ -118,16 +118,24 @@ public partial class CoreLoopTest
+         bool splitOn = rig.ViewB.RenderTargetUpdateMode == SubViewport.UpdateMode.Always && rig.Overlay.Visible
+                        && Mathf.IsEqualApprox(GetViewport().Scaling3DScale, baseScale * Constants.CoopSplitRenderScale)
+                        && Mathf.IsEqualApprox(rig.ViewB.Scaling3DScale, baseScale * Constants.CoopSplitRenderScale);
+-        bool arrowsOn = rig.PointerA.Visible && rig.PointerB.Visible && !rig.PointerTextA.Visible && !rig.RingA.Visible;
+-        rig.Cue = DynamicSplitCamera.PartnerCue.Ring;
+-        await Frames(2);
+-        bool ringOn = rig.RingA.Visible && rig.RingB.Visible && !rig.PointerA.Visible;
++        bool faint = rig.PointerA.Visible && rig.PointerB.Visible && !rig.PointerTextA.Visible && !rig.RingA.Visible
++                     && rig.PointerA.Scale.X < 1.01f && rig.PointerA.Modulate.A <= Constants.CoopPointerAlpha + 0.01f;
++        bool heldA = false;
++        rig.HudHeldA = () => heldA;
++        heldA = true;
++        await Frames(20);
++        bool hudShows = rig.PointerTextA.Visible && rig.RingA.Visible && rig.PointerA.Modulate.A > 0.8f
++                        && !rig.PointerTextB.Visible && !rig.RingB.Visible;   // only the player holding it
++        heldA = false;
++        await Frames(20);
++        bool hudHides = !rig.PointerTextA.Visible && !rig.RingA.Visible && rig.PointerA.Visible;
++        heldA = true;
+         b.GlobalPosition = a.GlobalPosition + East(3f);
+         await Frames(50);
+         bool cueOffShared = !rig.RingA.Visible && !rig.PointerA.Visible && !rig.Last.Split;
+-        Check(arrowsOn && ringOn && cueOffShared,
+-            "coop while split each half shows a partner arrow (default) or a ground ring (option); while shared no cue shows",
+-            $"arrowsOn={arrowsOn} ringOn={ringOn} cueOffShared={cueOffShared}", "coop");
++        Check(faint && hudShows && hudHides && cueOffShared,
++            "coop while split a small see-through arrow points to the partner; holding the HUD button adds range words and the ring for that player only; shared shows none",
++            $"faint={faint} (scale {rig.PointerA.Scale.X:0.00}) hudShows={hudShows} hudHides={hudHides} cueOffShared={cueOffShared}", "coop");
+         rig.CamA.Current = false;
+         rig.QueueFree(); a.QueueFree(); b.QueueFree();
+         await Frames(2);
+-- 
+2.43.0
+
