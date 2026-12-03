@@ -91,6 +91,8 @@ public static class FieldChemistry
         LastPosture = 1f;
         if (host == null || !host.Has(StatusIds.Frozen) || damage < FeedbackCatalog.HeavyHitDamage) return 0f;
         host.Remove(StatusIds.Frozen);
+        // the world hears it too (the shatter effect and sound, the Field Grammar page, the Glass Jaw achievement)
+        if (host.Body != null && host.Body.IsInsideTree()) ElementWorld.Emit(new ElementEvent(ElementEventKind.Shatter, host.Body.GlobalPosition, 1, null, host));
         LastPosture = LiveTuning.Get("status.frozen_shatter_posture", 2f);
         return damage * (LiveTuning.Get("status.frozen_shatter_damage", 1.5f) - 1f);
     }

@@ -309,10 +309,11 @@ public sealed class ElementGrid
                     }
                     // steam condenses; over open water the same cast then goes on to freeze it
                     if (c.Steam > 0f) { c.Steam = 0f; c.Wet = Mathf.Max(c.Wet, ElementTuning.WetSeconds * 0.5f); Wake(c); Emit(ElementEventKind.Condense, c, 1, src); changed++; if (c.Now != Surface.Water) continue; }
-                    if (c.Now == Surface.Water) { Freeze(c, ElementTuning.IceSeconds * (0.6f + 0.4f * Mathf.Min(1.5f, strength))); changed++; continue; }
+                    // ice remembers who made it (Black Ice counts foes down on the player's own ice)
+                    if (c.Now == Surface.Water) { Freeze(c, ElementTuning.IceSeconds * (0.6f + 0.4f * Mathf.Min(1.5f, strength))); c.By = src; changed++; continue; }
                     if (c.Now == Surface.Ice) { c.IceLeft = Mathf.Max(c.IceLeft, ElementTuning.IceSeconds); continue; }
                     // wet ground and mud take a thin skin of ice: slick, and it cannot burn until it thaws
-                    if (c.Wet > 0f || c.Now == Surface.Mud) { Freeze(c, ElementTuning.IceSeconds * 0.3f); changed++; continue; }
+                    if (c.Wet > 0f || c.Now == Surface.Mud) { Freeze(c, ElementTuning.IceSeconds * 0.3f); c.By = src; changed++; continue; }
                     c.Heat = 0f;
                 }
                 if (changed > 0) Reacted?.Invoke(new ElementEvent(ElementEventKind.Freeze, at, changed, src));

@@ -15,6 +15,7 @@ public partial class ElementWorldNode : Node
         AddChild(new ElementView { Name = "ElementView" });
         AddChild(new Remiris.Vfx.VfxDirector { Name = "Vfx" });
         AddChild(new ElementAudio { Name = "ElementAudio" });
+        AddChild(new ElementProgress { Name = "ElementProgress" });
         GetTree().NodeAdded += OnNodeAdded;
         ElementWorld.Reset();
     }

@@ -79,7 +79,7 @@ public partial class ElementAudio : Node
         var wav = (AudioStreamWav)src.Duplicate();
         wav.LoopMode = AudioStreamWav.LoopModeEnum.Forward;
         wav.LoopBegin = 0;
-        wav.LoopEnd = wav.Data.Length / 2;   // 16-bit mono: frames = bytes / 2
+        wav.LoopEnd = (int)(wav.GetLength() * wav.MixRate);   // in frames (the pack imports as QOA, so not bytes / 2)
         var p = new AudioStreamPlayer3D { Name = id, Stream = wav, UnitSize = 8f, MaxDistance = 50f, Bus = AudioHooks.BusFor(AudioCatalog.Tones[id]) };
         AddChild(p);
         return p;

@@ -169,4 +169,76 @@ public partial class CoreLoopTest
         }
         finally { root.QueueFree(); ElementWorld.Reset(); await Frames(1); }
     }
+
+    async Task ElementProgressTests()
+    {
+        var pr = ElementProgress.Instance;
+        if (pr == null) { Check(false, "elements progress runs under the Elements autoload", "no ElementProgress", "chem"); return; }
+        var keep = Remiris.Core.StoryFlags.All.ToList();
+        Remiris.Core.StoryFlags.ClearPrefix("grammar.");
+        Remiris.Core.StoryFlags.ClearPrefix("achievement.");
+        ElementWorld.Reset();
+        var at = new Vector3(8000f, 0f, 8000f);
+        pr.PlayerOverride = at;
+        var root = new Node3D { Name = "ProgressTestRoot" };
+        AddChild(root);
+        var foes = new List<Remiris.AI.EnemyAI>();
+        try
+        {
+            ElementProgress.LoadNotebook();
+            bool loaded = ElementProgress.PageCount == 39 && ElementProgress.PowerPageByName.Count == 18 && ElementProgress.MaterialOf["water_volt"] == "mat_water";
+
+            // the whole pool: three foes in water the player shocks
+            ElementWorld.Paint(at + new Vector3(0, 0.02f, 0), new Vector2(10, 10), Surface.Water, outdoors: false);
+            for (int i = 0; i < 3; i++) foes.Add(Remiris.AI.EnemyAI.Spawn(root, "thrall", at + new Vector3(-3 + i * 3, 0.1f, 0), 0f, null, "test:pool" + i));
+            await Frames(2);
+            ElementWorld.ApplyStimulusAt(at + new Vector3(4, 0.05f, 4), Stimulus.Shock, 1f, 0.8f, P);
+            bool pool = Remiris.Core.StoryFlags.Has("grammar.page.water_volt") && Remiris.Core.StoryFlags.Has("grammar.mat.water") == false && Remiris.Core.StoryFlags.Has("grammar.mat.mat_water")
+                        && Remiris.Core.StoryFlags.Has("achievement.conduct");
+            // metal: a foe on an iron walk the player shocks from the far end
+            var walk = at + new Vector3(20, 0.02f, 0);
+            ElementWorld.Paint(walk, new Vector2(2, 12), Surface.Metal, outdoors: false);
+            foes.Add(Remiris.AI.EnemyAI.Spawn(root, "thrall", walk + new Vector3(0, 0.1f, 5f), 0f, null, "test:walk"));
+            await Frames(2);
+            ElementWorld.ApplyStimulusAt(walk + new Vector3(0, 0.03f, -5f), Stimulus.Shock, 1f, 0.6f, P);
+            bool metal = Remiris.Core.StoryFlags.Has("grammar.page.metal_volt") && Remiris.Core.StoryFlags.Has("achievement.metal");
+            // sludge washed clean by the player
+            var sl = at + new Vector3(-20, 0.02f, 0);
+            ElementWorld.Paint(sl, new Vector2(2, 2), Surface.Sludge, outdoors: false);
+            for (int i = 0; i < 3; i++) ElementWorld.ApplyStimulusAt(sl + Vector3.Up * 0.03f, Stimulus.Wet, 1f, 1.5f, P);
+            bool sludge = Remiris.Core.StoryFlags.Has("grammar.page.sludge_aqua") && Remiris.Core.StoryFlags.Has("achievement.sludge");
+            // a frozen foe shattered by a heavy hit; Steam Veil (a cross reaction) fills its power page and Lost in the Steam
+            var host = foes[0].Host;
+            host.SetTimed(StatusIds.Frozen, 1, 5f);
+            Remiris.World.FieldChemistry.ShatterFrozen(host, 999f);
+            bool shatter = Remiris.Core.StoryFlags.Has("achievement.shatter") && Remiris.Core.StoryFlags.Has("grammar.page.frozen_force");
+            Remiris.Skills.ComboGlyphs.NotifyReaction("Steam Veil");
+            bool veil = Remiris.Core.StoryFlags.Has("grammar.page.steam_veil") && Remiris.Core.StoryFlags.Has("achievement.steam");
+            Check(loaded && pool && metal && sludge && shatter && veil,
+                "elements progress the world fills Field Grammar pages and sets element achievements: the whole pool (3 foes shocked in water), metal into a foe, sludge washed clean, a frozen foe shattered, and a Steam Veil",
+                $"notebook={loaded} pool={pool} metal={metal} sludge={sludge} shatter={shatter} veil={veil} pages={ElementProgress.PagesFound}", "chem");
+
+            // a far reaction nobody caused is not written down; ten pages give Field Grammar
+            Remiris.Core.StoryFlags.ClearPrefix("grammar.page.ice_pyre");
+            var far = at + new Vector3(400, 0.02f, 0);
+            ElementWorld.Paint(far, new Vector2(2, 2), Surface.Water, outdoors: false);
+            ElementWorld.ApplyStimulusAt(far + Vector3.Up * 0.03f, Stimulus.Cold, 1.5f, 1f);
+            ElementWorld.ApplyStimulusAt(far + Vector3.Up * 0.03f, Stimulus.Heat, 1.5f, 1f);
+            bool farSilent = !Remiris.Core.StoryFlags.Has("grammar.page.ice_pyre");
+            foreach (var id in new[] { "grass_pyre", "ice_pyre", "water_hoarfrost", "crystal_volt", "glyph_dawnlight", "rain_volt" }) ElementProgress.Page(id);
+            bool ten = ElementProgress.PagesFound >= 10 && Remiris.Core.StoryFlags.Has("achievement.grammar_ten");
+            Check(farSilent && ten,
+                "elements progress a reaction far from the player and not by them fills no page, and ten pages give the Field Grammar achievement",
+                $"farSilent={farSilent} pages={ElementProgress.PagesFound} ten={ten}", "chem");
+        }
+        finally
+        {
+            pr.PlayerOverride = null;
+            foreach (var f in foes) if (IsInstanceValid(f)) f.QueueFree();
+            root.QueueFree();
+            ElementWorld.Reset();
+            Remiris.Core.StoryFlags.Load(keep);
+            await Frames(2);
+        }
+    }
 }
