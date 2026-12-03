@@ -165,12 +165,12 @@ public partial class PrologueDirector : Node3D
     public int CutscenesSkipped { get; private set; }
     public Camera3D CutCam { get; private set; }
     Camera3D _prevCam;
-    /// <summary>v5.4 opening beats (Oriid): 1 the child hiding in the city centre, 2 Wade Merrick kills three King's Guards,
+    /// <summary>v5.4 opening beats (Oriid): 1 the child hiding in the city centre, 2 Cassius Thorne kills three King's Guards,
     /// 3 the child overhears part of Cassius Thorne's goal (releasing the Celestial), 4 the King's Guard commander arrives and
     /// the attempt fails, 5 city-centre chaos: Thralls pour from the Cascade breach -> the flee to the Citadel.
     /// Then (Oriid, final): Merrick fights Sterling briefly to a draw as equals, Thorne (behind schedule) calls the retreat,
     /// they warn Sterling the end is near, and Thorne + Merrick teleport out - then the breach chaos and the run.</summary>
-    public enum CutsceneBeat { ChildHiding, MerrickKillsGuards, ThorneOverheard, CommanderArrives, MerrickDuelsSterling, ThorneCallsRetreat, WarningToSterling, CultTeleportsOut, BreachChaos }
+    public enum CutsceneBeat { ChildHiding, CassiusKillsGuards, ThorneOverheard, CommanderArrives, MerrickDuelsSterling, ThorneCallsRetreat, WarningToSterling, CultTeleportsOut, BreachChaos }
     public CutsceneBeat Beat { get; private set; }
     public readonly List<CutsceneBeat> BeatLog = new();
     public const float BurstTime = 25.0f;   // Thralls rise out of the breach
@@ -182,6 +182,8 @@ public partial class PrologueDirector : Node3D
     public int TeleportFlashes { get; private set; }
     public bool CultVanished { get; private set; }
     public const string ThorneLine = "CASSIUS THORNE: \"...and when the seal breaks, the Celestial will--\"";
+    /// <summary>Wade's own caption. The words stay. It is not the caption on the guard killings.</summary>
+    public const string WadeCaption = "WADE MERRICK - Polemarch. He leads the Cult's forces.";
     /// <summary>The stage in the city centre (open floor north of the dais) where the killing happens.</summary>
     public static readonly Vector3 Stage = new(0f, 0f, -24f);
     public readonly Dictionary<string, Node3D> Actors = new();
@@ -192,7 +194,7 @@ public partial class PrologueDirector : Node3D
     static readonly (float t, CutsceneBeat beat, Vector3 p0, Vector3 p1, Vector3 l0, Vector3 l1, string caption)[] Shots =
     {
         (0f,    CutsceneBeat.ChildHiding,        S + new Vector3(-1.9f, 1.15f, 9.4f), S + new Vector3(-1.7f, 1.05f, 8.7f), S + new Vector3(0, 1.0f, -1f), S + new Vector3(0.3f, 1.0f, -1.5f), "The Equinox Festival, the city centre. You hide behind the crates."),
-        (3.5f,  CutsceneBeat.MerrickKillsGuards, S + new Vector3(8f, 2.6f, 3f), S + new Vector3(6f, 2.0f, 0.5f), S + new Vector3(0, 1f, -1.5f), S + new Vector3(-0.5f, 1f, -1.5f), "WADE MERRICK - Polemarch. He leads the Cult's forces."),
+        (3.5f,  CutsceneBeat.CassiusKillsGuards, S + new Vector3(8f, 2.6f, 3f), S + new Vector3(6f, 2.0f, 0.5f), S + new Vector3(0, 1f, -1.5f), S + new Vector3(-0.5f, 1f, -1.5f), "CASSIUS THORNE - Archon."),
         (9f,    CutsceneBeat.ThorneOverheard,    S + new Vector3(-1.8f, 1.1f, 8.6f), S + new Vector3(-1.5f, 1.05f, 7.9f), S + new Vector3(0, 1.4f, -3.5f), S + new Vector3(0, 1.4f, -3.5f), ThorneLine),
         (13.5f, CutsceneBeat.CommanderArrives,   S + new Vector3(-4f, 3.2f, 9f), S + new Vector3(-7f, 2.8f, 5f), S + new Vector3(-2f, 1f, -1f), S + new Vector3(-1f, 1f, -2f), "COMMANDER ALDRIC ROWLAND STERLING: \"Stand down!\" - the rite fails."),
         (15.5f, CutsceneBeat.MerrickDuelsSterling, S + new Vector3(-1.9f, 1.8f, 5.5f), S + new Vector3(1.2f, 1.7f, 5.0f), S + new Vector3(-1.7f, 1.1f, -0.2f), S + new Vector3(-1.7f, 1.1f, -0.2f), "Merrick meets Sterling - blade for blade, equals."),
@@ -474,6 +476,8 @@ public partial class PrologueDirector : Node3D
         int shot = 0;
         for (int i = 0; i < Shots.Length; i++) if (CutsceneT >= Shots[i].t) shot = i;
         Shot = shot; Caption = Shots[shot].caption;
+        // Wade's caption is unchanged and still shown, on his duel, not on the killings.
+        if (Shots[shot].beat == CutsceneBeat.MerrickDuelsSterling && CutsceneT < Shots[shot].t + 0.8f) Caption = WadeCaption;
         if (BeatLog.Count == 0 || BeatLog[^1] != Shots[shot].beat)
         {
             BeatLog.Add(Shots[shot].beat);
@@ -959,6 +963,8 @@ public partial class PrologueDirector : Node3D
         var t = Actor("cassius_thorne", "Cassius Thorne", "#E8E2D0", 2.0f, 0.34f, S + new Vector3(0f, 0, -7f), 0f);
         t.AddChild(new MeshInstance3D { Name = "Robe", Mesh = new CylinderMesh { TopRadius = 0.3f, BottomRadius = 0.6f, Height = 1.3f }, Position = new Vector3(0, 0.65f, 0), MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color("#D8D0BC") } });
         Accent(t, "Stole", new Vector3(0.18f, 1.0f, 0.72f), new Vector3(0, 1.25f, 0), "#5B2A86", 0.1f);
+        var thBlade = new Node3D { Name = "BladePivot", Position = new Vector3(0.35f, 1.1f, 0) }; t.AddChild(thBlade);
+        Accent(thBlade, "Blade", new Vector3(0.06f, 0.06f, 1.2f), new Vector3(0, 0, -0.6f), "#D8DCE4", 0.9f);
         // the King's Guard commander (UNNAMED - placeholder id): royal blue, gold, a red cape and plume
         var c = Actor(CommanderId, CommanderCaption, "#1A2F7A", 1.95f, 0.33f, S + new Vector3(-12f, 0, 2f), -Mathf.Pi / 2f);
         Accent(c, "Pauldrons", new Vector3(0.9f, 0.18f, 0.5f), new Vector3(0, 1.6f, 0), "#D4AF37", 0.8f);
@@ -983,27 +989,28 @@ public partial class PrologueDirector : Node3D
         float t = CutsceneT;
         var m = Actors["wade_merrick"]; var th = Actors["cassius_thorne"]; var cmd = Actors[CommanderId];
         var blade = m.GetNode<Node3D>("BladePivot");
-        // beat 2: Merrick dashes to each guard, a quick strike, the guard falls
-        var mStart = S + new Vector3(5f, 0, -5f);
-        var pos = mStart; float swing = 0f;
-        for (int k = 0; k < 3; k++)
+        float swing = 0f;
+        // beat 2: Cassius strikes each guard. Wade stays where he entered and does not swing.
+        if (t < CutsceneBeatStart(CutsceneBeat.ThorneOverheard))
         {
-            var from = k == 0 ? mStart : GuardSpots[k - 1] + (GuardSpots[k - 1] - S).Normalized() * 0f + new Vector3(0, 0, 1.0f);
-            var front = GuardSpots[k] + new Vector3(0, 0, 1.0f);
-            float st = StrikeTimes[k];
-            if (t >= st - 0.45f) pos = from.Lerp(front, Mathf.Clamp((t - (st - 0.45f)) / 0.45f, 0f, 1f));
-            if (t >= st && t < st + 0.3f) swing = Mathf.Sin((t - st) / 0.3f * Mathf.Pi) * 1.9f;
-            var g = Actors[$"kings_guard_{k + 1}"];
-            float fall = Mathf.Clamp((t - st - 0.08f) / 0.5f, 0f, 1f);
-            g.Rotation = new Vector3(0, Mathf.Pi, fall * 1.5f);
-            if (fall >= 1f && g.GetMeta("fallen", false).AsBool() == false) { g.SetMeta("fallen", true); GuardsFallen++; }
-        }
-        if (t < CutsceneBeatStart(CutsceneBeat.CommanderArrives))
-        {
-            m.GlobalPosition = pos;
+            var cStart = S + new Vector3(0f, 0, -7f);
+            var pos = cStart; float thSwing = 0f;
+            for (int k = 0; k < 3; k++)
+            {
+                var from = k == 0 ? cStart : GuardSpots[k - 1] + new Vector3(0, 0, 1.0f);
+                var front = GuardSpots[k] + new Vector3(0, 0, 1.0f);
+                float st = StrikeTimes[k];
+                if (t >= st - 0.45f) pos = from.Lerp(front, Mathf.Clamp((t - (st - 0.45f)) / 0.45f, 0f, 1f));
+                if (t >= st && t < st + 0.3f) thSwing = Mathf.Sin((t - st) / 0.3f * Mathf.Pi) * 1.9f;
+                var g = Actors[$"kings_guard_{k + 1}"];
+                float fall = Mathf.Clamp((t - st - 0.08f) / 0.5f, 0f, 1f);
+                g.Rotation = new Vector3(0, Mathf.Pi, fall * 1.5f);
+                if (fall >= 1f && g.GetMeta("fallen", false).AsBool() == false) { g.SetMeta("fallen", true); GuardsFallen++; }
+            }
+            th.GlobalPosition = pos;
             int next = StrikeTimes.Count(x => x < t + 0.45f);
-            Face(m, next < 3 ? GuardSpots[Mathf.Max(0, next)] : S + new Vector3(0, 0, -3.5f));
-            if (t >= StrikeTimes[2] + 0.4f) Face(m, th.GlobalPosition);
+            Face(th, next < 3 ? GuardSpots[Mathf.Max(0, next)] : S + new Vector3(0, 0, -3.5f));
+            th.GetNode<Node3D>("BladePivot").Rotation = new Vector3(0, -thSwing, 0);
         }
         var duelM = S + new Vector3(-1.0f, 0, -0.4f); var duelS = S + new Vector3(-2.5f, 0, 0.1f);
         var cBlade = cmd.GetNode<Node3D>("BladePivot"); float cSwing = 0f;
@@ -1035,9 +1042,12 @@ public partial class PrologueDirector : Node3D
         if (t >= 13.5f) Face(m, cmd.GlobalPosition);
         blade.Rotation = new Vector3(0, -swing, 0);
         // beat 3: Thorne steps forward and speaks; beat 4: he recoils; 6-7: calls the retreat, warns Sterling
-        float tw = Mathf.Clamp((t - 9.0f) / 1.5f, 0f, 1f), tb = Mathf.Clamp((t - 14.0f) / 1.5f, 0f, 1f);
-        th.GlobalPosition = (S + new Vector3(0, 0, -7f)).Lerp(S + new Vector3(0, 0, -3.5f), tw).Lerp(S + new Vector3(0.5f, 0, -7.5f), tb);
-        Face(th, t < 14f ? S + new Vector3(0, 0, 4f) : cmd.GlobalPosition);
+        if (t >= CutsceneBeatStart(CutsceneBeat.ThorneOverheard))
+        {
+            float tw = Mathf.Clamp((t - 9.0f) / 1.5f, 0f, 1f), tb = Mathf.Clamp((t - 14.0f) / 1.5f, 0f, 1f);
+            th.GlobalPosition = (S + new Vector3(0, 0, -7f)).Lerp(S + new Vector3(0, 0, -3.5f), tw).Lerp(S + new Vector3(0.5f, 0, -7.5f), tb);
+            Face(th, t < 14f ? S + new Vector3(0, 0, 4f) : cmd.GlobalPosition);
+        }
         // beat 4: the commander runs in; beat 5 duels; then holds his ground
         cmd.Visible = t >= 13.5f;
         var cPos = (S + new Vector3(-12f, 0, 2f)).Lerp(S + new Vector3(-4f, 0, 0.5f), Mathf.Clamp((t - 13.5f) / 1.5f, 0f, 1f));
