@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://bhk7vvooll3o1"
-valid=false
+path="res://.godot/imported/cult_skirler_anims.glb-ba19da4b93faac23ef02390634b28306.scn"
 
 [deps]
 
 source_file="res://art/anim/cult_skirler_anims.glb"
+dest_files=["res://.godot/imported/cult_skirler_anims.glb-ba19da4b93faac23ef02390634b28306.scn"]
 
 [params]
 

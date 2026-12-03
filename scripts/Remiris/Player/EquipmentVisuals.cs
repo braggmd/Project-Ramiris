@@ -189,7 +189,7 @@ public partial class EquipmentVisuals : Node3D
                 Add(new CylinderMesh { TopRadius = 0.07f, BottomRadius = 0.03f, Height = 0.06f }, PolarityVisuals.OldBrass, new Vector3(0, 0, -0.1f), along);
                 Add(new CylinderMesh { TopRadius = 0.0f, BottomRadius = 0.018f, Height = 1.15f }, Steel, new Vector3(0, 0, -0.7f), new Vector3(-Mathf.Pi / 2f, 0, 0));
                 break;
-            case WeaponClass.Jab:     // Shadow Needle: short dark stiletto
+            case WeaponClass.Jab:     // Dusk Needle: short dark stiletto
                 Add(new CylinderMesh { TopRadius = 0.02f, BottomRadius = 0.02f, Height = 0.14f }, PolarityVisuals.Basalt, new Vector3(0, 0, 0.02f), along, 0f);
                 Add(new BoxMesh { Size = new Vector3(0.08f, 0.02f, 0.02f) }, PolarityVisuals.Slate, new Vector3(0, 0, -0.06f));
                 Add(new CylinderMesh { TopRadius = 0.0f, BottomRadius = 0.016f, Height = 0.42f }, PolarityVisuals.Slate.Lightened(0.2f), new Vector3(0, 0, -0.28f), new Vector3(-Mathf.Pi / 2f, 0, 0));

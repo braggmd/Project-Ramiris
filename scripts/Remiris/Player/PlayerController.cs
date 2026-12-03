@@ -200,7 +200,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     /// <summary>Last HUD-worthy message from any subsystem.</summary>
     public string LastMessage { get; private set; } = "";
     public float LastMessageAge { get; private set; } = 99f;
-    public bool HelpVisible { get; set; } = true;
+    public bool HelpVisible { get; set; } = false;   // dev key help: off for players (H shows it)
 
     // ---- telemetry for tests ----
     public Vector3 LastKnockback { get; private set; }

@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://dej37waeraw8h"
-valid=false
+path="res://.godot/imported/cult_warden_anims.glb-a73caa8d0a911ea48916ed10470c011a.scn"
 
 [deps]
 
 source_file="res://art/anim/cult_warden_anims.glb"
+dest_files=["res://.godot/imported/cult_warden_anims.glb-a73caa8d0a911ea48916ed10470c011a.scn"]
 
 [params]
 

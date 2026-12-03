@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://d1q8cvjisnj4"
-valid=false
+path="res://.godot/imported/cult_adept_anims.glb-01373c259acb381eb0cec4259a89a1b2.scn"
 
 [deps]
 
 source_file="res://art/anim/cult_adept_anims.glb"
+dest_files=["res://.godot/imported/cult_adept_anims.glb-01373c259acb381eb0cec4259a89a1b2.scn"]
 
 [params]
 

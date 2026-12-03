@@ -42,7 +42,7 @@ public partial class CoreLoopTest
         InputDevice.Reset();
         InputDevice.Force = InputDevice.Kind.Keyboard;
         await Frames(1);
-        bool kb = P.HelpVisible && RemirisHud.HelpFor(InputDevice.Kind.Keyboard).Contains("Tab inventory") && RemirisHud.Help.Contains("F Embodied");
+        bool kb = RemirisHud.HelpFor(InputDevice.Kind.Keyboard).Contains("Tab inventory") && RemirisHud.Help.Contains("F Embodied");
         InputDevice.Force = InputDevice.Kind.PlayStation;
         await Frames(1);
         bool ps = RemirisHud.Help.Contains("L1 + Triangle") && RemirisHud.Help.Contains("R1 + Triangle") && !RemirisHud.Help.Contains("D-pad right Embodied");

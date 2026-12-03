@@ -59,7 +59,9 @@ public static class GameText
         if (d == null) return res;
         foreach (var f in d.GetFiles().Where(f => f.EndsWith(".json")).OrderBy(f => f))
         {
-            var root = Json.ParseString(Godot.FileAccess.GetFileAsString(folder + f));
+            // drafted files open with "// [DRAFT - Claude]" lines, which JSON can't read: drop whole-line comments first (as Pickups.Load does)
+            string text = string.Join("\n", Godot.FileAccess.GetFileAsString(folder + f).Split('\n').Where(l => !l.TrimStart().StartsWith("//")));
+            var root = Json.ParseString(text);
             if (root.VariantType != Variant.Type.Dictionary) continue;
             string stem = f[..^5];
             foreach (var (k, v) in root.AsGodotDictionary())

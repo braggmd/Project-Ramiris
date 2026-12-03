@@ -59,8 +59,19 @@ public partial class Campaign : Node3D
         if (pd != null && IsInstanceValid(pd) && pd.Active) pd.Stop(true);
         var c = new Campaign { Name = "Campaign", _kid = kid, _root = root };
         root.AddChild(c);
-        c.RunFrom(System.Array.IndexOf(Order, chapter) < 0 ? "1.1" : chapter);
+        c.RunFrom(ChapterId(chapter));
         return c;
+    }
+
+    /// <summary>A chapter id from F2 or --chapter: an id in Order, or an act number that has chapters ("2" is 2.1). Anything
+    /// else logs an error and starts at 1.1.</summary>
+    public static string ChapterId(string chapter)
+    {
+        if (string.IsNullOrEmpty(chapter)) return "1.1";
+        if (System.Array.IndexOf(Order, chapter) >= 0) return chapter;
+        if (System.Array.IndexOf(Order, chapter + ".1") >= 0) return chapter + ".1";
+        GD.PushError($"[campaign] unknown chapter '{chapter}'; starting at 1.1. Chapters: {string.Join(", ", Order)}");
+        return "1.1";
     }
 
     /// <summary>F2 / --chapter: load the plaza and start the campaign at a chapter.</summary>

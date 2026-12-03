@@ -139,7 +139,7 @@ public partial class ScreenshotDirector
         Equip(ItemDatabase.ShadowNeedle);
         var e3 = Foe(new Vector3(0f, 0f, -1.3f), 3000f);
         await Frames(4); e3.Freeze_(true);
-        caption.Text = "Shadow Needle (Jab): Jab > Jab > Jab > Gut stab";
+        caption.Text = "Dusk Needle (Jab): Jab > Jab > Jab > Gut stab";
         await Run(15); await Str(4); await Idle(); await Run(40);
         e3.QueueFree();
 

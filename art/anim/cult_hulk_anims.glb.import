@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://2tlv5jyrsdbe"
-valid=false
+path="res://.godot/imported/cult_hulk_anims.glb-23efbe9b7c727410dd26301c2d08e33d.scn"
 
 [deps]
 
 source_file="res://art/anim/cult_hulk_anims.glb"
+dest_files=["res://.godot/imported/cult_hulk_anims.glb-23efbe9b7c727410dd26301c2d08e33d.scn"]
 
 [params]
 

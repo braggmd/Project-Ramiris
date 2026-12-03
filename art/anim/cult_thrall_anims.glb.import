@@ -4,11 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://c5ul3vwmd6ftc"
-valid=false
+path="res://.godot/imported/cult_thrall_anims.glb-1ce1b2705afc81996f4a0b1a8829f48c.scn"
 
 [deps]
 
 source_file="res://art/anim/cult_thrall_anims.glb"
+dest_files=["res://.godot/imported/cult_thrall_anims.glb-1ce1b2705afc81996f4a0b1a8829f48c.scn"]
 
 [params]
 

@@ -71,7 +71,7 @@ public static class ItemDatabase
         Add(new()
         {
             Id = ShadowNeedle,
-            Name = "Shadow Needle",
+            Name = "Dusk Needle",
             Short = "Needle",
             Category = ItemCategory.Weapon,
             Class = WeaponClass.Jab,

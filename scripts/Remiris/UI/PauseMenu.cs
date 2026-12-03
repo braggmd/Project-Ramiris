@@ -15,7 +15,9 @@ public partial class PauseMenu : CanvasLayer
     public int DesktopQuits { get; private set; }
     public SaveSlotsScreen Slots { get; private set; }
     public SkillsPage SkillsUi { get; private set; }
-    public Button SkillsButton, TestGrounds;
+    public Button SkillsButton, TestGrounds, NotebookButton;
+    public FieldBookPage NotebookUi { get; private set; }
+    public Label TipLine { get; private set; }
     public SettingsMenu SettingsUi;   // the player's settings panel
     Image _thumb;
     public bool IsOpen => _root != null && _root.Visible;
@@ -43,6 +45,7 @@ public partial class PauseMenu : CanvasLayer
         _main.AddChild(_saveWhy);
         LoadGame = Add("LOAD", () => OpenSlots(SaveSlotsScreen.Mode.Load));
         SkillsButton = Add("SKILLS", () => SkillsUi?.Open());   // v6 skills / attributes page
+        NotebookButton = Add("NOTEBOOK", () => NotebookUi?.Open());   // v9: Field Grammar, Foe Codex, People
         TestGrounds = Add("TEST GROUNDS", () => { _root.Visible = false; GetTree().Paused = false; SceneSwitcher.GoTestGrounds(GetTree()); });   // v6.2.1 (Oriid t97u)
         Settings = Add("SETTINGS", () => SettingsUi?.Open());
         QuitToTitle = Add("QUIT SESSION", () => OpenQuit());
@@ -75,6 +78,9 @@ public partial class PauseMenu : CanvasLayer
         SkillsUi = SkillsPage.Make();
         SkillsUi.Back += () => { if (IsOpen) SkillsButton.GrabFocus(); };
         _root.AddChild(SkillsUi);
+        NotebookUi = FieldBookPage.Make();
+        NotebookUi.Back += () => { if (IsOpen) NotebookButton.GrabFocus(); };
+        _root.AddChild(NotebookUi);
     }
 
     Button Add(string text, System.Action a)
@@ -94,6 +100,8 @@ public partial class PauseMenu : CanvasLayer
         Input.MouseMode = Input.MouseModeEnum.Visible;
         Opens++;
         RefreshButtons();
+        string tip = Remiris.Systems.LoadingTips.Pick();   // v9: a loading tip on every pause (the game has no loading screen)
+        TipLine.Text = string.IsNullOrEmpty(tip) ? "" : "Tip: " + tip;
         Resume.GrabFocus();
     }
 
@@ -115,7 +123,7 @@ public partial class PauseMenu : CanvasLayer
     public void Close()
     {
         if (!IsOpen) return;
-        _root.Visible = false; Slots.Visible = false; _confirm.Visible = false; if (SkillsUi != null) SkillsUi.Visible = false;
+        _root.Visible = false; Slots.Visible = false; _confirm.Visible = false; if (SkillsUi != null) SkillsUi.Visible = false; if (NotebookUi != null) NotebookUi.Visible = false;
         if (SettingsUi != null && SettingsUi.IsOpen) SettingsUi.Toggle();
         GetTree().Paused = false;
         Resumed?.Invoke();
@@ -143,7 +151,7 @@ public partial class PauseMenu : CanvasLayer
 
     public override void _Input(InputEvent e)
     {
-        if (!IsOpen || Slots.Visible || (SkillsUi != null && SkillsUi.Visible) || (SettingsUi != null && SettingsUi.IsOpen)) return;
+        if (!IsOpen || Slots.Visible || (SkillsUi != null && SkillsUi.Visible) || (NotebookUi != null && NotebookUi.Visible) || (SettingsUi != null && SettingsUi.IsOpen)) return;
         bool back = e.IsActionPressed(InputActions.Pause) || e is InputEventJoypadButton jb && jb.Pressed && jb.ButtonIndex == PadMap.MenuBack;
         if (!back) return;
         if (_confirm.Visible) StayFromQuit();

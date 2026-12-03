@@ -21,7 +21,7 @@ namespace Remiris.UI;
 /// </summary>
 public partial class SettingsMenu : CanvasLayer
 {
-    public static readonly string[] TabNames = { "CONTROLS", "CAMERA", "AUDIO", "DISPLAY", "SAVES", "ACCESS", "DEBUG" };
+    public static readonly string[] TabNames = { "CONTROLS", "CAMERA", "AUDIO", "DISPLAY", "SAVES", "ACCESS", "COMBAT", "DEBUG" };
     public const string PadHint = "Q / E or LB / RB switch tab  ·  Cross / A confirms, Circle / B / Esc back  ·  display changes preview until you confirm";
     Control _root;
     Label _help;
@@ -76,7 +76,7 @@ public partial class SettingsMenu : CanvasLayer
             sc.AddChild(list);
             body.AddChild(sc); _pages.Add(sc);
         }
-        BuildControls(Page(0)); BuildCamera(Page(1)); BuildAudio(Page(2)); BuildDisplay(Page(3)); BuildSaves(Page(4)); BuildAccess(Page(5)); BuildDebug(Page(6));
+        BuildControls(Page(0)); BuildCamera(Page(1)); BuildAudio(Page(2)); BuildDisplay(Page(3)); BuildSaves(Page(4)); BuildAccess(Page(5)); BuildCombat(Page(6)); BuildDebug(Page(7));
         _help = UiKit.Text("", 18, UiKit.Muted); _help.AutowrapMode = TextServer.AutowrapMode.WordSmart; _help.CustomMinimumSize = new Vector2(1160, 46);
         vb.AddChild(_help);
         var foot = new HBoxContainer(); foot.AddThemeConstantOverride("separation", 20);
@@ -264,6 +264,41 @@ public partial class SettingsMenu : CanvasLayer
 
     /// <summary>Systems 12/02: the ACCESS tab, grouped as the Difficulty and accessibility doc groups them. Every row writes
     /// AccessOptions (user://settings.cfg, section "access"); defaults keep today's game exactly as it plays.</summary>
+    /// <summary>v9 combat assists page (options_combat.json text; CombatAssists holds the values and GameOptions saves them).
+    /// Only the rows whose logic is built are shown; the rest of the 44 wait for their systems.</summary>
+    void BuildCombat(VBoxContainer p)
+    {
+        var text = CombatOptionText.Load();
+        (string label, string desc, string[] values) T(string key, string label, params string[] values)
+        {
+            if (text.TryGetValue(key, out var t)) return (t.label, t.desc, t.values.Length == values.Length ? t.values : values);
+            return (label, "", values);
+        }
+        void C(string id, string key, string label, string[] values, Func<int> get, Action<int> set)
+        {
+            var t = T(key, label, values);
+            Choice(p, id, t.label, t.desc, t.values, get, set);
+        }
+        string step(int n) => (Shared.Constants.AssistTimingStep * n).ToString("0.00");
+        Header(p, "COMBAT ASSISTS");
+        C("cb_timing_window", "timing_window", "Timing window", new[] { "Normal", $"Wider (+{step(1)} s)", $"Widest (+{step(2)} s)" }, () => CombatAssists.TimingWindow, v => CombatAssists.TimingWindow = v);
+        C("cb_tell_lead", "tell_lead", "Tell lead time", new[] { "Normal", "Longer", "Longest" }, () => CombatAssists.TellLead, v => CombatAssists.TellLead = v);
+        C("cb_slow_perilous", "slow_on_perilous", "Slow on perilous", new[] { "Off", "On" }, () => CombatAssists.SlowOnPerilous ? 1 : 0, v => CombatAssists.SlowOnPerilous = v == 1);
+        C("cb_input_buffer", "input_buffer", "Input buffer", new[] { "Short", "Normal", "Long" }, () => CombatAssists.InputBuffer, v => CombatAssists.InputBuffer = v);
+        C("cb_repeat_string", "repeat_string", "Hold to continue a string", new[] { "Off", "On" }, () => CombatAssists.RepeatString ? 1 : 0, v => CombatAssists.RepeatString = v == 1);
+        Header(p, "TELLS");
+        C("cb_tell_colours", "tell_colours", "Tell colours", CombatAssists.ColourSets, () => CombatAssists.ColourSet, v => CombatAssists.ColourSet = v);
+        C("cb_tell_size", "tell_size", "Tell size", new[] { "Normal", "Large", "Largest" }, () => CombatAssists.TellSize, v => CombatAssists.TellSize = v);
+        C("cb_offscreen_tells", "offscreen_tells", "Off-screen tells", new[] { "Off", "Perilous only", "All" }, () => CombatAssists.OffscreenTells, v => CombatAssists.OffscreenTells = v);
+        C("cb_tell_rumble", "tell_rumble", "Tell rumble", new[] { "Off", "On" }, () => CombatAssists.TellRumble ? 1 : 0, v => CombatAssists.TellRumble = v == 1);
+        Header(p, "HOLD OR TOGGLE");
+        string[] ht = { "Hold", "Toggle" };
+        C("cb_guard", "guard", "Guard", ht, () => GameOptions.HoldBlock ? 0 : 1, v => GameOptions.HoldBlock = v == 0);
+        foreach (var (id, key, label) in new[] { ("heavy_charge", "heavy_charge", "Heavy charge"), ("embodiment", "embody", "Embodiment"), ("lock_on", "lock_on", "Lock on") })
+            C("cb_" + id, key, label, ht, () => CombatAssists.Toggles[id] ? 1 : 0, v => CombatAssists.Toggles[id] = v == 1);
+        if (text.TryGetValue("$tip", out var tip)) p.AddChild(UiKit.Text(tip.desc, 18, UiKit.Muted));
+    }
+
     void BuildAccess(VBoxContainer p)
     {
         string Pct(float v) => $"{v * 100f:0}";
@@ -430,6 +465,11 @@ public partial class SettingsMenu : CanvasLayer
             ("acc_puzzle_timing", AccessOptions.PuzzleTimingAssist), ("acc_one_hand", AccessOptions.OneHandLayout), ("acc_card_timers_off", AccessOptions.CardDiceTimersOff),
             ("acc_fishing_hold", AccessOptions.FishingHoldOnly), ("acc_puzzle_outlines", AccessOptions.PuzzleOutlines), ("acc_quest_pin", AccessOptions.QuestPinAlways) }) T(id, v);
         void C(string id, int i) { if (Widgets.TryGetValue(id, out var w) && w is UiSelector s) s.SetIndex(i); }
+        C("cb_timing_window", CombatAssists.TimingWindow); C("cb_tell_lead", CombatAssists.TellLead); C("cb_slow_perilous", CombatAssists.SlowOnPerilous ? 1 : 0);
+        C("cb_input_buffer", CombatAssists.InputBuffer); C("cb_repeat_string", CombatAssists.RepeatString ? 1 : 0); C("cb_tell_colours", CombatAssists.ColourSet);
+        C("cb_tell_size", CombatAssists.TellSize); C("cb_offscreen_tells", CombatAssists.OffscreenTells); C("cb_tell_rumble", CombatAssists.TellRumble ? 1 : 0);
+        C("cb_guard", GameOptions.HoldBlock ? 0 : 1);
+        foreach (var k in CombatAssists.Toggles.Keys) C("cb_" + k, CombatAssists.Toggles[k] ? 1 : 0);
         C("acc_colour_mode", AccessOptions.ColourMode); C("acc_text_size", AccessOptions.TextSize); C("acc_subtitle_size", AccessOptions.SubtitleSize);
         T("invert_mouse", GameOptions.InvertYMouse); T("invert_pad", GameOptions.InvertYPad); T("vsync", GameOptions.VSync); T("autosave", GameOptions.AutoSave);
         T("motion_blur", GameOptions.MotionBlur);
@@ -447,4 +487,31 @@ public partial class SettingsMenu : CanvasLayer
     /// <summary>Index of the highlighted (current) option in a row, -1 if none.</summary>
     public int Highlighted(string id) => _rows.TryGetValue(id, out var bs) ? System.Array.FindIndex(bs, b => b.Modulate.G < 0.9f && b.Modulate.R > 0.95f) : -1;
     public string Summary => string.Join("  ", GameSettings.Defs.Select(d => $"{d.Label}: {d.Options[d.Get()]}"));
+}
+
+/// <summary>Labels, help lines and value names for the combat page, from data/text/options_combat.json.</summary>
+public static class CombatOptionText
+{
+    public const string Path = "res://data/text/options_combat.json";
+    public static Dictionary<string, (string label, string desc, string[] values)> Load()
+    {
+        var res = new Dictionary<string, (string, string, string[])>();
+        if (!Godot.FileAccess.FileExists(Path)) return res;
+        string text = string.Join("\n", Godot.FileAccess.GetFileAsString(Path).Split('\n').Where(l => !l.TrimStart().StartsWith("//")));
+        var root = Json.ParseString(text);
+        if (root.VariantType != Variant.Type.Dictionary) return res;
+        var d = root.AsGodotDictionary();
+        if (d.ContainsKey("sections"))
+            foreach (var sec in d["sections"].AsGodotArray())
+                foreach (var o in sec.AsGodotDictionary()["options"].AsGodotArray())
+                {
+                    var od = o.AsGodotDictionary();
+                    string S(string k) => od.ContainsKey(k) ? od[k].AsString() : "";
+                    var vals = od.ContainsKey("values") ? od["values"].AsGodotArray().Select(v => v.AsString()).ToArray() : Array.Empty<string>();
+                    if (vals.Any(v => v.Contains('{'))) vals = Array.Empty<string>();   // placeholders: the page fills its own
+                    res[S("key")] = (S("label"), S("desc"), vals);
+                }
+        if (d.ContainsKey("tips") && d["tips"].AsGodotArray().Count > 0) res["$tip"] = ("", d["tips"].AsGodotArray()[^1].AsString(), Array.Empty<string>());
+        return res;
+    }
 }

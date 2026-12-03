@@ -25,7 +25,14 @@ public static class ItemText
         }
     }
 
-    public static string Name(string id, string fallback = "") { Ensure(); return _text.TryGetValue(id ?? "", out var t) && t.name.Length > 0 ? t.name : fallback; }
-    public static string Desc(string id, string fallback = "") { Ensure(); return _text.TryGetValue(id ?? "", out var t) && t.desc.Length > 0 ? t.desc : fallback; }
+    public static string Name(string id, string fallback = "") { Ensure(); return Find(id, out var t) && t.name.Length > 0 ? t.name : fallback; }
+    public static string Desc(string id, string fallback = "") { Ensure(); return Find(id, out var t) && t.desc.Length > 0 ? t.desc : fallback; }
+    // the text file keys some items without the database's kind prefix (weapon_shadow_needle -> shadow_needle)
+    static bool Find(string id, out (string name, string desc) t)
+    {
+        id ??= "";
+        if (_text.TryGetValue(id, out t)) return true;
+        return id.StartsWith("weapon_") && _text.TryGetValue(id[7..], out t);
+    }
     public static void Reload() => _text = null;
 }
