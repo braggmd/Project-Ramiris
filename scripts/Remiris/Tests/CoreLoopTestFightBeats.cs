@@ -36,21 +36,23 @@ public partial class CoreLoopTest
             return fb;
         }
         // Wade: the open, a guard, the last quarter, the final break
+        WorldState.Set("wade_branch", "bad");   // gf_wade_open's file-level need
         var w = await Fight("army_wade");
         w.Moves.Used["shield_wall"] = 1; w.Step();
-        body.Health.Damage(body.Health.MaxHealth * 0.8f); w.Step();
+        body.Health.SetCurrent(body.Health.MaxHealth * 0.2f); w.Step();
         body.Health.Damage(1e6f); w.Step();
         bool wade = new[] { "gf_wade_open", "gf_wade_guard", "gf_wade_helm", "gf_wade_last" }.All(w.Beats.Played.Contains);
         // a priest: the arena, a move beat, the withdraw at a quarter
         var a = await Fight("hunt_almoner");
         a.Moves.Used["ledger_call"] = 1; a.Step();
-        body.Health.Damage(body.Health.MaxHealth * 0.8f); a.Step();
+        body.Health.SetCurrent(body.Health.MaxHealth * 0.2f); a.Step();
         bool almoner = new[] { "gf_almoner_arena", "gf_almoner_ledger", "gf_almoner_withdraw" }.All(a.Beats.Played.Contains);
         // Cassius at the door: the open; three parries
         var c = await Fight("archon_cassius");
         c.Moves.Used["hand_of_five"] = 1; c.Step();
         bool cas = c.Beats.Played.Contains("gf_cas_door_open") && c.Beats.Played.Contains("gf_cas_door_hand");
         if (body != null && IsInstanceValid(body)) body.QueueFree();
+        WorldState.Set("wade_branch", "");
         foreach (var fb in new[] { w, a, c }) if (IsInstanceValid(fb)) fb.QueueFree();
         await Frames(2);
 

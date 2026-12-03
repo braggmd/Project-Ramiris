@@ -40,7 +40,7 @@ public partial class OvertimeKit
         if (!AllPriestsDead()) return false;
         CassiusWalks = true;
         MakeBeats();
-        foreach (var w in Wagons) { w.Stopped = true; w.Body.Visible = false; w.Body.UseCollision = false; }
+        foreach (var w in Wagons) { w.Stopped = true; w.Body.Visible = false; if (w.Body is CsgShape3D cs) cs.UseCollision = false; }
         Cassius = Block("Cassius", RoadAt(0f) + Vector3.Up * 1f, new Vector3(0.6f, 2f, 0.6f), Mat("#2A2630", 0.3f), true);
         Add("cassius", "cassius", RoadAt(0f), 2.2f, (pol, _) => BreakKneel());
         Beats.Play("gf_cas_ot_start");
