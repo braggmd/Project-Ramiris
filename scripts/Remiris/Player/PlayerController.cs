@@ -382,6 +382,8 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     }
 
     public void Post(string m) { if (string.IsNullOrEmpty(m)) return; LastMessage = m; LastMessageAge = 0f; }
+    /// <summary>Age the toast out. The line stays posted once; later frames do not keep showing it.</summary>
+    public void DismissPost() { LastMessageAge = 99f; }
 
     // ------------------------------------------------------------------ Embodied weapon procs
     void OnWeaponHit(Node target, float dmg)

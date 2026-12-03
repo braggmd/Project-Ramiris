@@ -26,9 +26,10 @@ public partial class ScreenshotDirector
         player.AimAt(fest.Start + fest.Course.GlobalBasis.Z * -4f + Vector3.Up);
         await Frames(20);
         await SaveSliceShot("festival-flat.png");
+        player.DismissPost();
         var street = fest.Course.W(70f, 2f, 0.2f);
         player.TeleportTo(street, 0f);
-        player.AimAt(fest.Course.W(40f, 8f, 1.5f));
+        player.AimAt(fest.Course.W(48f, 6f, 2.8f));
         await Frames(20);
         await SaveSliceShot("festival-street.png");
         player.TeleportTo(fest.Course.W(225f, -75f, 0.2f), 0f);
@@ -79,14 +80,21 @@ public partial class ScreenshotDirector
             echo = pyre.Echoes.FirstOrDefault(e => e.Room.Id == "pyre_r6");
             await Frames(1);
         }
+        if (echo != null && echo.Now == EchoWalker.State.Waiting) echo.Begin();
         var figure = echo?.Figures.FirstOrDefault();
-        if (figure != null && figure.Visible)
+        Camera3D echoCam = null;
+        if (figure != null)
         {
-            player.AimAt(figure.GlobalPosition + Vector3.Up);
-            await Frames(10);
+            figure.Visible = true;
+            echoCam = new Camera3D { Current = true, Fov = 50f };
+            AddChild(echoCam);
+            echoCam.GlobalPosition = figure.GlobalPosition + new Vector3(-2.6f, 1.6f, -2.4f);
+            echoCam.LookAt(figure.GlobalPosition + Vector3.Up * 0.9f, Vector3.Up);
+            await Frames(8);
         }
         await SaveSliceShot("pyre-echo-r6.png");
-        GD.Print($"[slice-shot] echo={(echo == null ? "none" : echo.Now.ToString())} figure={(figure != null && figure.Visible)} room={r6?.Id}");
+        GD.Print($"[slice-shot] echo={(echo == null ? "none" : echo.Now.ToString())} figure={(figure != null && figure.Visible)} at={(figure == null ? "-" : figure.GlobalPosition.ToString())} room={r6?.Id}");
+        echoCam?.QueueFree();
 
         var card = new StoryUi();
         AddChild(card);
@@ -104,5 +112,22 @@ public partial class ScreenshotDirector
         string path = ProjectSettings.GlobalizePath("res://docs/reviews/shots/" + name);
         var err = img.SavePng(path);
         GD.Print($"[slice-shot] {name} {img.GetWidth()}x{img.GetHeight()} {err}");
+        int w = img.GetWidth(), h = img.GetHeight();
+        string Hex(int x, int y)
+        {
+            var c = img.GetPixel(Mathf.Clamp(x, 0, w - 1), Mathf.Clamp(y, 0, h - 1));
+            return $"#{c.R8:X2}{c.G8:X2}{c.B8:X2}";
+        }
+        Color best = default; int bx = 0, by = 0; float lum = -1f;
+        Color dark = Colors.White; int dx = 0, dy = 0; float dlum = 99f;
+        for (int y = 8; y < h; y += 6)
+            for (int x = 8; x < w; x += 6)
+            {
+                var c = img.GetPixel(x, y);
+                float L = c.R * 0.3f + c.G * 0.5f + c.B * 0.2f;
+                if (L > lum) { lum = L; best = c; bx = x; by = y; }
+                if (L < dlum) { dlum = L; dark = c; dx = x; dy = y; }
+            }
+        GD.Print($"[pixel] {name} top={Hex(w / 2, 8)} mid={Hex(w / 2, h / 2)} low={Hex(w / 2, h - 24)} ground={Hex(w / 2, h - 8)} bright={Hex(bx, by)}@{bx},{by} dark={Hex(dx, dy)}@{dx},{dy}");
     }
 }

@@ -173,3 +173,17 @@ Headless xvfb, OpenGL, same shot script. md5:
 - `pyre-echo-r6.png` `569479bafc6bb3e4c1b8532e41a6391d` — the room is dark and the Echo figure does not read. A blue box in the distance is the sealed-store stand-in.
 - `hud-vitals-hidden.png` `f309fd0727190e6dfe9a50995306d4c2`
 - `pyre-power-card.png` `abb55912ec685467ac28cf259e420c70`
+
+### Framer's lit re-shoot
+
+`9c74b30` silhouettes every stand-in in `cs_p_citadel_stair` (no eyes, no navy shirt) and hides the player figure for that shot. `176f990` makes the Echo an unshaded pale blue with a `#BFD8FF` light. `5347446` keeps the procedural sky, takes fog off it, swaps the lamp globe for a 0.30 x 0.45 m lantern, paints the street `#6A5847`, and makes a Pyre door dark iron with a small mouth. `c2f7af4` lights the shop front, amber windows, brass letters.
+
+Sign text colour is `FestivalDressing.Sign` (`FestivalDressing.cs:35`): `Label3D.Modulate` is `SignBrass` `#967848` unless `GoldShopSigns` (default false) selects `SignGold` `#E8C98A`. Outline is `SignEdge` `#5A4528` on the same line. The board is the box at `FestivalDressing.cs:63`, `#2A2018`.
+
+The pale slab in the Echo room is `r6_store`, kind `fuel_store_sealed` (`data/levels/pyre_blockout.json:808-819`). `Blockout.MakeObjects` draws that kind with `_prop` (`Blockout.cs:525-526`). `_prop` is the wall colour lightened (`Blockout.cs:119`). It is the sealed-store stand-in, not the oven door. The oven door is `r1_gate` (`door_entry`). The dark square in the entry frame is the lamp-gated exit, iron `#3A3C46` with a `#FF7A2E` mouth and `#E0442A` rim.
+
+The child sentence is posted once (`PlayerController.SetChildMode`). The toast lasts a few seconds, so the shot script ages it out after `festival-flat`. Later frames do not show it.
+
+Rendered pixels (filmic, so they are not the material hex): street sky `#212F4A` at the top of the frame to `#2A3B56` lower; lamp head `#EACEA4`; warm paving about `#875C3E`; a hard shadow `#3F303C`. Shop window `#EFBB5D`, board `#2E2118`, letters about `#B7975A`. Echo body `#C9DFF9`.
+
+Skipped: banners, cloth, runes, blade signs, ruts, puddles. Brass light-lines on the paving were not added.
