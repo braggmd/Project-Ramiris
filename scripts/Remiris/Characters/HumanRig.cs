@@ -500,6 +500,7 @@ public partial class HumanRig : Node3D
         float f = cb?.PhaseFraction ?? 0f;
         bool armed = cb != null && !cb.Unarmed;
         if (phase != CombatPhase.Idle || _p.IsBlocking) { HandShape(true, null, 0f); HandShape(false, null, 0f); }
+        if (phase != CombatPhase.Idle && StepPose(cb, phase, f)) return;   // v9 feel pass: per-step key poses (HumanRigMoves.cs)
         if (phase != CombatPhase.Idle)
         {
             Pose = "attack-" + phase.ToString().ToLowerInvariant();

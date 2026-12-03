@@ -49,7 +49,10 @@ public partial class CombatFeedback : Node
         if (_p.Combat.LastHitWasFinisher) LastHitstop = Mathf.Max(LastHitstop, FeedbackCatalog.HitstopBase);
         if (_p.Combat.CurrentWeave is Polarity wp) HitFx.PolarityImpact(World, point, -dir, wp, false, 0.6f);   // the weave's element at the blade
         if (LastHitstop > 0f) Hitstop.Trigger(GetTree(), LastHitstop);
+        Remiris.Combat.HitStop.BeginKind(heavy ? "heavy" : "light");   // v9 feel pass: every contact holds the swing 2 to 3 frames
+        ContactStops++;
     }
+    public int ContactStops { get; private set; }
 
     void OnCast(Polarity p, float charge, Vector3 end, Vector3 normal, bool hit)
     {

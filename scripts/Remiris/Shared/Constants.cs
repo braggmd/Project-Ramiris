@@ -235,8 +235,8 @@ public static class Constants
     public const float FeelBudgetKidMs = 100f;        // PROTOTYPE ms. Input to first motion, kid.
     public const float WindupCancelFrac = 0.5f;       // PROTOTYPE. Defence cancels a swing only before this fraction. No refund.
     public const float CombatInputBuffer = 0.15f;     // PROTOTYPE s. Attack and dodge. Never parry.
-    public const float HitStopLight = 0.04f;          // PROTOTYPE s.
-    public const float HitStopHeavy = 0.08f;          // PROTOTYPE s.
+    public const float HitStopLight = 2f / 60f;       // PROTOTYPE s. v9 feel pass: 2 frames per light contact (art Player Moves Kit; was 0.04)
+    public const float HitStopHeavy = 3f / 60f;       // PROTOTYPE s. v9 feel pass: 3 frames per heavy contact (was 0.08)
     public const float HitStopParry = 0.10f;          // PROTOTYPE s.
     public const float ParrySpamShrink = 0.03f;       // PROTOTYPE s per whiff.
     public const float ParrySpamFloor = 0.6f;         // PROTOTYPE fraction of the base window.

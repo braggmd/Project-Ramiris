@@ -124,6 +124,7 @@ public partial class StanceCombat : Node
     }
 
     /// <summary>S2. A two-hand chord during the opening of a windup cancels the swing and refunds its stamina. Active is not cancelled.</summary>
+    public float PhaseLength => _phaseLen;
     public float PhaseFraction => _phaseLen <= 0.0001f ? 0f : _phaseTime / _phaseLen;
 
     /// <summary>S6b. Parry, block, or dodge in the first half of a windup drops the swing. The stamina stays spent.</summary>
@@ -187,7 +188,8 @@ public partial class StanceCombat : Node
         }
         if (Phase == CombatPhase.Idle) { if (_sinceSwingEnd < 99f) _sinceSwingEnd += d; PoseWeapon(0f, false); return; }
 
-        _phaseTime += d;
+        if (!(Phase == CombatPhase.Active && HitStop.Left > 0f)) _phaseTime += d;   // v9 feel pass: the blade holds on contact for the hit-stop
+        else ContactHolds++;
         _watchdog += d;
         if (_watchdog > Constants.SwingWatchdog) { GD.PushWarning("StanceCombat watchdog reset"); Enter(CombatPhase.Idle, 0f); return; }
 
@@ -478,6 +480,7 @@ public partial class StanceCombat : Node
     }
 
     public int WorldStrikes { get; private set; }
+    public int ContactHolds { get; private set; }
     public int WeaveWorldCells { get; private set; }
     /// <summary>A weave art also lands on the world as its blade sweeps (World chemistry): Flame arc lights grass, Shatter
     /// slam freezes puddles, Lightning lunge electrifies water and metal, Undertow wets the ground, and so on.</summary>

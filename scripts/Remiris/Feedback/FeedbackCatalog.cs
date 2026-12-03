@@ -24,10 +24,12 @@ public static class FeedbackCatalog
 
     /// <summary>Heavy hit = damage at or above this; heavy hits get hitstop + a low layered thump.</summary>
     public const float HeavyHitDamage = 28f;
-    public const float HitstopBase = 0.06f;        // s of near-freeze at the threshold (v5.7 feel pass: was 0.05)
-    public const float HitstopPerDamage = 0.0015f; // extra s per point above the threshold (v5.7: was 0.002)
-    public const float HitstopMax = 0.10f;         // (v5.7: was 0.12 - big hits stop shorter, less sticky)
-    public const float HitstopBluntBonus = 0.02f;
+    // v9 feel pass (art thread's Player Moves Kit: 2 to 3 frames of hit-stop per contact): heavy hits stop 3 frames,
+    // a big blunt blow up to 4; light contacts get the local 2-frame stop (Combat/CombatFeel.cs HitStop) and no time-scale stop.
+    public const float HitstopBase = 3f / 60f;     // s of near-freeze at the threshold (v5.7: 0.06)
+    public const float HitstopPerDamage = 0.0005f; // extra s per point above the threshold (v5.7: 0.0015)
+    public const float HitstopMax = 4f / 60f;      // (v5.7: 0.10)
+    public const float HitstopBluntBonus = 1f / 60f;
     public const float HitstopTimeScale = 0.05f;
 
     /// <summary>Cast trauma: base + charge term, per polarity weight.</summary>

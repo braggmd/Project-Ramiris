@@ -13,7 +13,7 @@ public static class HitStop
     public static void BeginKind(string kind)
     {
         string key = kind switch { "heavy" => "combat.hitstop_heavy", "parry" => "combat.hitstop_parry", _ => "combat.hitstop_light" };
-        float fallback = kind switch { "heavy" => 0.08f, "parry" => 0.10f, _ => 0.04f };
+        float fallback = kind switch { "heavy" => Constants.HitStopHeavy, "parry" => 0.10f, _ => Constants.HitStopLight };
         Begin(LiveTuning.Get(key, fallback));
     }
     public static void Tick(float d) { if (Left > 0f) Left = Mathf.Max(0f, Left - d); }
