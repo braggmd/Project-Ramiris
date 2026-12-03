@@ -33,8 +33,12 @@ public partial class EchoWalker : Node3D
 
     static readonly StandardMaterial3D Glow = new()
     {
-        AlbedoColor = new Color("#A9C6F2"),
+        AlbedoColor = new Color(0.9f, 0.95f, 1f, 0.45f),
+        Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
         ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+        EmissionEnabled = true,
+        Emission = new Color("#DDEBFF"),
+        EmissionEnergyMultiplier = 1.2f,
     };
 
     public static List<EchoWalker> AttachAll(Blockout b)

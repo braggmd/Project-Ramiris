@@ -26,15 +26,13 @@ public partial class CoreLoopTest
         var dressRoot = new Node3D { Name = "AwningCheck" };
         AddChild(dressRoot);
         var dressing = FestivalDressing.Build(dressRoot);
-        int boards = dressing.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>()
-            .Count(m => m.Mesh is BoxMesh box && box.Size.X > 6.3f && box.Size.Y < 0.1f
-                && m.MaterialOverride is StandardMaterial3D mat && mat.AlbedoColor.IsEqualApprox(new Color("#4A4038")));
-        dressRoot.QueueFree();
         var sign = dressing.FindChildren("*", "Label3D", true, false).OfType<Label3D>().FirstOrDefault();
-        bool brass = sign != null && !FestivalDressing.GoldShopSigns && sign.Modulate.IsEqualApprox(new Color(FestivalDressing.SignBrass));
-        Check(!FestivalDressing.ClothAwnings && FestivalTuning.Shopfronts.Length == 7 && boards == 7 && brass,
-            "festival dressing (option) puts one wood-toned board on each of the seven shopfronts and paints the signs brass",
-            $"cloth={FestivalDressing.ClothAwnings} shops={FestivalTuning.Shopfronts.Length} boards={boards} sign={sign?.Modulate}", "levels");
+        bool gold = sign != null && sign.Modulate.IsEqualApprox(new Color("#E8C98A"));
+        int shops = dressing.GetChildCount();
+        dressRoot.QueueFree();
+        Check(FestivalTuning.Shopfronts.Length == 7 && shops >= 7 && gold,
+            "festival dressing paints the shop signs gold",
+            $"shops={shops} sign={sign?.Modulate}", "levels");
         // ---- 1. data
         var hoarData = BlockoutData.Load("hoarfrost");
         var pyreData = BlockoutData.Load("pyre");

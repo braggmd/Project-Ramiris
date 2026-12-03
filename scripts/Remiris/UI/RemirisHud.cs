@@ -374,9 +374,8 @@ public partial class RemirisHud : CanvasLayer
         var e = _p.Energy;
         SetBar(_hp, _hpV, _p.Health.Current, _p.Health.MaxHealth, $"{_p.Health.Current:0}/{_p.Health.MaxHealth:0}");
         SetBar(_stam, _stamV, _p.Stamina.Current, _p.Stamina.Max, $"{_p.Stamina.Current:0}/{_p.Stamina.Max:0}");
-        // Sprint, dodge and swings no longer spend stamina (Oriid 11/30). The bar stays hidden (Duke, 12/02).
-        // Heat, sludge, carry weight and Long Breath still use the pool.
-        if (_stam.GetParent() is Control stamRow) stamRow.Visible = false;
+        // v9 slice: the story HUD has no stamina row, and no Ramiris row until the first power is held
+        if (_stam.GetParent() is Control stamRow && stamRow.Visible == HideStamina) stamRow.Visible = !HideStamina;
         bool noPower = Remiris.Story.Labyrinths.Gating && Remiris.Story.Labyrinths.ClearedCount == 0;
         if (_energy.GetParent() is Control energyRow && energyRow.Visible == noPower) energyRow.Visible = !noPower;
         // Slice lock H: no floating bars. The rows stay in the tree so the switch can show them again.

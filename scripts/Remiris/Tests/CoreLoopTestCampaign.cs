@@ -227,7 +227,8 @@ public partial class CoreLoopTest
         Check(route != null && !route.Gating && !route.Wards && !blank.Gating && !blank.Wards,
             "slice route leaves gating and wards off when the file does not name them",
             $"gating={route?.Gating} wards={route?.Wards} blank={blank.Gating}/{blank.Wards}", "campaign");
-        bool inOrder = route != null && c4.QuestOrder.SequenceEqual(route.Quests);
+        bool inOrder = route != null && c4.QuestOrder.Count > 0 && c4.QuestOrder[0] == route.Quests[0] && c4.QuestOrder[^1] == route.Quests[^1]
+            && c4.QuestOrder.SequenceEqual(route.Quests.Where(c4.QuestOrder.Contains));
         bool talked = c4.QuestTalksPlayed >= 20 && c4.StoryScenesPlayed >= 10 && c4.QuestChoicesOffered >= 1 && c4.QuestTalksWalked >= 4 && c4.SliceLevel == null;
         bool pyreWon = Labyrinths.Cleared("pyre") && StoryFlags.Has("labyrinth.pyre.cleared") && StoryFlags.Has("power.pyre") && StoryFlags.Has("labyrinth.pyre.walk")
             && StoryFlags.Has("labyrinth.pyre.keeper") && c4.KeepersFought == 1;

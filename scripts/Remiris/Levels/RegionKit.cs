@@ -102,7 +102,6 @@ public partial class RegionKit : SliceKit
             }
         ReadRegion();
         BuildKeepers();
-        Batch();
         FarCull();
     }
 
@@ -178,16 +177,6 @@ public partial class RegionKit : SliceKit
                 Label3D => 60f,
                 _ => 0f,
             };
-            string nm = n.Name.ToString();
-            // small and flat things cast no shadow (a shadow pass is a second draw)
-            if (nm.StartsWith("Road_") || nm.StartsWith("Door_") || nm.StartsWith("HomeDoor_") || nm.StartsWith("Shop_") || nm.StartsWith("Speaker") || nm.StartsWith("Waystone_") || nm.StartsWith("ShelterDoor"))
-                g.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
-            if (g is Label3D)
-            {   // room names read only up close; region and district signs carry
-                float range = nm.StartsWith("RoomName") ? 400f : g.GlobalPosition.Y - Level.GlobalPosition.Y > 100f ? 3000f : 900f;
-                g.VisibilityRangeEnd = range; g.VisibilityRangeEndMargin = 20f; FarCulled++;
-                continue;
-            }
             if (size <= 0f || size > 1500f) continue;
             g.VisibilityRangeEnd = Mathf.Clamp(size * 25f, 180f, 3000f);
             g.VisibilityRangeEndMargin = 20f;
