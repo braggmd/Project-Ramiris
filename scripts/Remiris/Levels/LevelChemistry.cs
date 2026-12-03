@@ -35,6 +35,7 @@ public partial class LevelChemistry : Node
         if (Level?.Kit is AquaKit ak) Tide(ak, (float)delta);
         if (Level?.Kit is RegionKit rk) WorldTick(rk, (float)delta);
         if (Level?.Kit is MoonKit mk) MoonTick(mk, (float)delta);
+        if (Level?.Kit is OvertimeKit ok) OvertimeTick(ok, (float)delta);
         // the Pyre kit's burning roots and bales light the brush round them (the brush already lights them through heat)
         if (Level?.Kit is PyreKit pk && (_tick += (float)delta) >= 0.5f)
         {
@@ -56,6 +57,7 @@ public partial class LevelChemistry : Node
         if (Level.Kit is RegionKit world) World(world);
         if (Level.Kit is PyreKit pyre) Pyre(pyre);
         if (Level.Kit is MoonKit moon) Moon(moon);
+        if (Level.Kit is OvertimeKit ot) Overtime(ot);
         if (Level.Course != null) Festival(Level.Course);
         Pieces();
     }

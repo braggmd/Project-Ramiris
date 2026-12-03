@@ -67,8 +67,19 @@ public static class ElementWorld
     }
 
     /// <summary>Clear the ground (a new scene). Structures register themselves and leave with their scene.</summary>
+    /// <summary>Stopped time: structures standing when time stopped hold (no burn, no fall) until a power touches them.</summary>
+    public static readonly HashSet<Breakable> HeldPieces = new();
+    public static void StopTime()
+    {
+        Grid.StopTime();
+        HeldPieces.Clear();
+        foreach (var b in Breakable.All) if (GodotObject.IsInstanceValid(b)) HeldPieces.Add(b);
+    }
+    public static void StartTime() { Grid.StartTime(); HeldPieces.Clear(); }
+
     public static void Reset()
     {
+        HeldPieces.Clear();
         Wire();
         HookSky();
         Grid.Clear();
@@ -106,9 +117,14 @@ public static class ElementWorld
             if (b.Broken || !b.IsInsideTree()) continue;
             float d = b.DistanceTo(pos);
             if (d > radius) continue;
+            HeldPieces.Remove(b);
             b.Receive(s, strength * (d <= 0.6f ? 1f : Mathf.Lerp(1f, 0.6f, d / Mathf.Max(0.1f, radius))), source, dir);
             n++;
         }
+        // a power landed and nothing changed (fire on mud or bare stone, water on bare earth, frost on dry ground): Fizzle,
+        // so the notebook can write the lesson down and arenas can light a dark stretch from a "wasted" Pyre cast
+        if (n == 0 && s is Stimulus.Heat or Stimulus.Cold or Stimulus.Wet or Stimulus.Shock or Stimulus.Light)
+            Emit(new ElementEvent(ElementEventKind.Fizzle, pos, 0, source, Grid.At(pos) ?? Grid.At(pos + Vector3.Down * 0.3f), s));
         return n;
     }
 
@@ -192,7 +208,7 @@ public static class ElementWorld
         Climate();
         Grid.Step(dt);
         foreach (var b in Breakable.All.ToArray())
-            if (GodotObject.IsInstanceValid(b) && b.IsInsideTree()) b.Tick(dt, Grid);
+            if (GodotObject.IsInstanceValid(b) && b.IsInsideTree() && !(Grid.TimeStopped && HeldPieces.Contains(b))) b.Tick(dt, Grid);
         _hostT += dt;
         if (_hostT >= ElementTuning.HostTick) { _hostT = 0f; Bodies(); }
     }
@@ -243,6 +259,8 @@ public static class ElementWorld
         foreach (var h in StatusHost.All.ToArray())
         {
             if (!GodotObject.IsInstanceValid(h) || h.Body == null || !h.Body.IsInsideTree()) continue;
+            // outside time only the players and whoever is in group "outside_time" (the Celestial) feel the ground
+            if (Grid.TimeStopped && !h.Body.IsInGroup("player") && !h.Body.IsInGroup("outside_time")) continue;
             // bodies whose origin is their middle (props, statues, CSG hosts) are looked up a metre lower too
             var c = Grid.At(h.Body.GlobalPosition) ?? Grid.At(h.Body.GlobalPosition + Vector3.Down);
             if (c == null) continue;

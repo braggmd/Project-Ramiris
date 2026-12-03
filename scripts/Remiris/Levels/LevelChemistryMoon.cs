@@ -21,6 +21,7 @@ public partial class LevelChemistry
     public sealed class Walk { public string Id; public readonly List<Vector3> Points = new(); public bool Charged; }
     public readonly List<Walk> Catwalks = new();
     public int MoonPainted { get; private set; }
+    public BossArenaChemistry DoorArena { get; private set; }
     float _moonT;
 
     void Moon(MoonKit k)
@@ -48,6 +49,8 @@ public partial class LevelChemistry
                 Catwalks.Add(w);
                 MoonPainted++;
             }
+        // the door landing: Cassius's arena chemistry (runnels, pillars, the priests' crafts) on the room as built
+        if (d.RoomById("moon_door_landing") is { } dl) { DoorArena = BossArenaChemistry.DoorLanding(Level, dl); MoonPainted++; }
         if (d.RoomById("moon_hall2") is { } h2)
         {
             // the scaffold floor: plain stone between the pools (stops stray sparks reading as "nothing here")

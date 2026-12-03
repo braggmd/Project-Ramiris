@@ -66,7 +66,7 @@ public sealed class ElementGrid
     static int LevelOf(float y) => Mathf.FloorToInt(y / LevelHeight);
     static int Cx(float x) => Mathf.FloorToInt(x / ElementTuning.Cell);
 
-    public void Clear() { _cells.Clear(); _active.Clear(); _regions.Clear(); _acc = 0f; Dirty = true; BurningCount = 0; CatchScale = DryScale = IceScale = 1f; Wind = Vector2.Zero; ColdAt = null; }
+    public void Clear() { TimeStopped = false; _held.Clear(); _cells.Clear(); _active.Clear(); _regions.Clear(); _acc = 0f; Dirty = true; BurningCount = 0; CatchScale = DryScale = IceScale = 1f; Wind = Vector2.Zero; ColdAt = null; }
 
     /// <summary>A painted area too big to store cell by cell (open-world fields and lakes): its cells are made the first
     /// time anything touches them. Later regions win over earlier ones where they overlap.</summary>
@@ -190,6 +190,17 @@ public sealed class ElementGrid
     }
 
     void Wake(ElementCell c) => _active.Add(c);
+
+    // ------------------------------------------------------------------ stopped time (the Celestial's tiers 2 and 3)
+    /// <summary>Outside time: every cell as it stands is held (fire hangs unburning, steam hangs, water lies like glass)
+    /// until a power touches it. A touched cell runs again, but a held neighbour never catches, melts or carries from it,
+    /// so fire cannot spread across a stopped world and a shock stops at the first held cell.</summary>
+    public bool TimeStopped { get; private set; }
+    readonly HashSet<ElementCell> _held = new();
+    public int HeldCount => _held.Count;
+    public void StopTime() { TimeStopped = true; _held.Clear(); foreach (var c in _cells.Values) _held.Add(c); }
+    public void StartTime() { TimeStopped = false; _held.Clear(); }
+    public bool Held(ElementCell c) => TimeStopped && c != null && _held.Contains(c);
     void Emit(ElementEventKind k, ElementCell c, int n = 1, Node src = null) => Reacted?.Invoke(new ElementEvent(k, c.Center, n, src, c));
 
     bool RainOn(ElementCell c) => Raining && c.Outdoors;
@@ -280,7 +291,7 @@ public sealed class ElementGrid
     {
         var cells = In(at, radius);
         int changed = 0;
-        ElementCell triedAt = null;
+        if (TimeStopped) foreach (var c in cells) _held.Remove(c);   // a power's touch starts that cell's time
         switch (s)
         {
             case Stimulus.Heat:
@@ -297,13 +308,8 @@ public sealed class ElementGrid
                         Wake(c);
                         if (c.Heat >= 1f && Ignite(c, src)) changed++;
                     }
-                    else if (!c.Burning)
-                    {
-                        c.Heat = Mathf.Min(1f, c.Heat + strength * 0.5f); Wake(c);
-                        if (triedAt == null && c.Now is Surface.Mud or Surface.Metal) triedAt = c;
-                    }
+                    else if (!c.Burning) { c.Heat = Mathf.Min(1f, c.Heat + strength * 0.5f); Wake(c); }
                 }
-                if (triedAt != null) Reacted?.Invoke(new ElementEvent(ElementEventKind.Fizzle, triedAt.Center, 1, src, triedAt, Stimulus.Heat));
                 break;
 
             case Stimulus.Cold:
@@ -344,9 +350,6 @@ public sealed class ElementGrid
                     c.Wet = Mathf.Max(c.Wet, ElementTuning.WetSeconds); c.Heat = 0f;
                     Wake(c); changed++;
                 }
-                // water on bare ground (no painted surface, or mud already): nothing in the built rules, but it fizzles
-                if (cells.Count == 0 || cells.All(c => c.Now == Surface.Mud))
-                    Reacted?.Invoke(new ElementEvent(ElementEventKind.Fizzle, at, 0, src, cells.FirstOrDefault(), Stimulus.Wet));
                 break;
 
             case Stimulus.Shock:
@@ -428,7 +431,7 @@ public sealed class ElementGrid
             Wake(c);
             foreach (var (n, _, _, _) in Around(c, false))
             {
-                if (seen.Contains(n) || !Conductive(n)) continue;
+                if (seen.Contains(n) || !Conductive(n) || Held(n)) continue;
                 bool body = n.Now is Surface.Water or Surface.Metal;
                 if (!body && (n.Center - at).Length() > 8f) continue;
                 seen.Add(n); q.Enqueue(n);
@@ -461,6 +464,7 @@ public sealed class ElementGrid
         _scratch.AddRange(_active);
         foreach (var c in _scratch)
         {
+            if (TimeStopped && _held.Contains(c)) continue;
             if (c.Burning) TickFire(c, h);
             else if (c.Heat > 0f) c.Heat = Mathf.Max(0f, c.Heat - ElementTuning.CoolPerSec * h);
 
@@ -489,6 +493,7 @@ public sealed class ElementGrid
         c.Fuel -= h * (rain ? 1f / Mathf.Max(0.05f, ElementTuning.RainDouse) : 1f);
         foreach (var (n, diag, dx, dz) in Around(c))
         {
+            if (TimeStopped && _held.Contains(n)) continue;
             if (n.Now == Surface.Ice) { n.IceLeft -= h * 3f; Wake(n); continue; }   // fire melts ice beside it
             if (!Stimuli.Flammable(n.Now) || n.Burning) continue;
             float share = diag ? ElementTuning.DiagonalShare : 1f;
