@@ -213,6 +213,29 @@ public partial class CoreLoopTest
             "combat2 all seven powers have their own weave art and leave their own mark (and the names follow the writing rule)",
             string.Join(" ", marks), "combat2");
 
+        // ---- weave arts land on the world too (World chemistry): Flame arc lights grass ahead, Shatter slam freezes water round you
+        foe.GlobalPosition = at + new Vector3(30f, 0.05f, 30f); near.GlobalPosition = at + new Vector3(-30f, 0.05f, 30f);
+        ElementWorld.Reset();
+        await Place(at, 0f, 5);
+        EquipLeft(ItemDatabase.StreetCleaver);
+        var fwdW = -P.GlobalBasis.Z; fwdW.Y = 0f; fwdW = fwdW.Normalized();
+        ElementWorld.Paint(P.GlobalPosition + fwdW * 1.5f, new Vector2(4f, 4f), Surface.Grass);
+        P.Combat.TryAttack(); await Frames(3);
+        bool wq = P.Combat.QueueWeave(Polarity.Thermal);
+        await WaitPhase(CombatPhase.Idle, 200);
+        bool grassLit = ElementWorld.Grid.All.Any(c => c.Burning);
+        ElementWorld.Reset();
+        await Frames(40);
+        ElementWorld.Paint(P.GlobalPosition, new Vector2(5f, 5f), Surface.Water);
+        P.Combat.TryAttack(); await Frames(3);
+        bool wq2 = P.Combat.QueueWeave(Polarity.Kinetic);
+        await WaitPhase(CombatPhase.Idle, 200);
+        int ice = ElementWorld.Grid.All.Count(c => c.Now == Surface.Ice);
+        ElementWorld.Reset();
+        Check(wq && grassLit && wq2 && ice >= 4 && P.Combat.WeaveWorldCells > 0,
+            "combat2 weave arts reach the world: Flame arc sets the grass ahead alight and Shatter slam freezes the water around you",
+            $"lit={grassLit} ice cells={ice} cells touched={P.Combat.WeaveWorldCells}", "combat2");
+
         // ---- the four casts back by Oriid's card (12/03): crouched casts Load / Shroud / Weld prop, and Careless flare
         P.Inventory.Unequip(Remiris.Inventory.EquipSlot.LeftHand); P.Inventory.Unequip(Remiris.Inventory.EquipSlot.RightHand);
         near.GlobalPosition = at + new Vector3(0f, 0.05f, -6f); near.Host.ClearAll(); near.Health.Heal(999f);

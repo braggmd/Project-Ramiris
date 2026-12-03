@@ -196,7 +196,7 @@ public partial class StanceCombat : Node
         {
             case CombatPhase.Windup:
                 PoseWeapon(-Mathf.SmoothStep(0f, 1f, t), true);   // v5.7: eased wind-up (was linear)
-                if (_phaseTime >= _phaseLen) Enter(CombatPhase.Active, _activeOverride > 0f ? _activeOverride : _swingTotal * StanceProfiles.ActiveFraction);
+                if (_phaseTime >= _phaseLen) { Enter(CombatPhase.Active, _activeOverride > 0f ? _activeOverride : _swingTotal * StanceProfiles.ActiveFraction); WeaveOnWorld(); }
                 break;
             case CombatPhase.Active:
                 PoseWeapon(-1f + 2f * t, true);
@@ -242,6 +242,9 @@ public partial class StanceCombat : Node
             if (_swingDmgMult > 0f && Remiris.AI.BreakableLamp.HitCollider(n, _owner.GetTree(), "weapon")) { LampHits++; continue; }   // v5.7: weapons break lamps
             if (BreakPiece.Offer(n, BreakRules.FromMelee(CurrentMaulSwing, _swingDmgMult), center, fwd)) continue;
             var hp = HealthComponent.FindOn(n);
+            if (hp == null && _swingDmgMult > 0f && !_hitThisSwing.Contains(n.GetInstanceId())
+                && Remiris.World.ElementWorld.Strike(n, BaseDamage * _swingProfile.DamageMult * _swingDmgMult * Efficiency, CurrentStep.Finisher || CurrentMaulSwing == MaulSwing.Heavy, _owner))
+            { _hitThisSwing.Add(n.GetInstanceId()); WorldStrikes++; continue; }   // v9: weapons break the element sandbox's breakables
             if (hp == null || hp.IsDead) continue;
             if (_arcDeg > 0f && n is Node3D a3)
             {
@@ -472,6 +475,19 @@ public partial class StanceCombat : Node
         _pendingWeave = p;
         if (Phase == CombatPhase.Idle && SwitchLock <= 0f && !StartLooseSwing()) { _pendingWeave = null; return false; }
         return true;
+    }
+
+    public int WorldStrikes { get; private set; }
+    public int WeaveWorldCells { get; private set; }
+    /// <summary>A weave art also lands on the world as its blade sweeps (World chemistry): Flame arc lights grass, Shatter
+    /// slam freezes puddles, Lightning lunge electrifies water and metal, Undertow wets the ground, and so on.</summary>
+    void WeaveOnWorld()
+    {
+        if (CurrentWeave is not Polarity p || _owner == null || !_owner.IsInsideTree()) return;
+        var fwd = -_owner.GlobalBasis.Z; fwd.Y = 0f; fwd = fwd.Normalized();
+        float reach = _swingProfile.Reach * ReachMult * _reachExtra;
+        var at = CurrentStep.ArcDeg >= 300f ? _owner.GlobalPosition : _owner.GlobalPosition + fwd * (reach * 0.6f + CurrentStep.Lunge);
+        WeaveWorldCells += Remiris.World.ElementWorld.ApplyElementAt(at, p, Constants.WeaveWorldStrength, reach, _owner, fwd);
     }
 
     bool StartLooseSwing()
