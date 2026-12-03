@@ -1034,6 +1034,7 @@ public partial class Campaign : Node3D
     public string DebugTalkTo = "";
     async Task FolkTalk(int g, string name)
     {
+        if (RingFolk.Talks.TryGetValue(name, out var t) && t == RingFolk.SmithTalk) { await SmithVisit(g); return; }
         if (name == "Old Marn" && StoryFlags.Has(Records.PromisePrefix + "pay_marn.made") && !StoryFlags.Has(Records.PromisePrefix + "pay_marn.kept")
             && Remiris.World.CityClock.Day > WorldState.GetInt("marn.day", int.MaxValue))
         {   // came back another day: the debt is paid
@@ -1077,6 +1078,15 @@ public partial class Campaign : Node3D
         Talking = false; StreetDirector.Note("talk");
         Lock(false);
         ConversationsHeld++; LastConversationPath = string.Join(">", s.Path);
+    }
+
+    public Remiris.UI.SmithPage SmithUi { get; private set; }
+    /// <summary>The smith's catalog page; returns when the player leaves it.</summary>
+    async Task SmithVisit(int g)
+    {
+        if (SmithUi == null || !IsInstanceValid(SmithUi)) { SmithUi = new Remiris.UI.SmithPage { Name = "SmithPage" }; AddChild(SmithUi); await Frame(); }
+        SmithUi.Open(_kid);
+        while (Alive(g) && SmithUi.IsOpen) { if (_skip) { _skip = false; SmithUi.Close(); } await Frame(); }
     }
 
     /// <summary>The body in the scene that stands for <paramref name="who"/> (a campaign speaker or a Ring person), or null.</summary>

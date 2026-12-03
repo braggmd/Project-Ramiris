@@ -24,10 +24,13 @@ public partial class RingFolk : Node3D
         new("Tam", "street sweeper", new Color("#6E6A5A"), new(4, 0, 16), new(-6, 0, 12), null, null),
         new("Widow Ansel", "stall keeper", new Color("#7A4A6B"), null, new(-14, 0, 18), new(-14, 0, 18), null),
         new("Kip", "errand child", new Color("#8FA85A"), null, new(2, 0, 22), new(6, 0, 18), null),
+        new("Garrow", "Ring smith", new Color("#4A3A2E"), new(16, 0, 14), new(16, 0, 14), new(16, 0, 14), null),   // [DRAFT - Claude] smith upgrades (Oriid card 12/03)
     };
 
     /// <summary>Who has something to say (data/dialogue file per name).</summary>
-    public static readonly Dictionary<string, string> Talks = new() { ["Old Marn"] = "ring_marn", ["Dace"] = "ring_dace" };
+    public static readonly Dictionary<string, string> Talks = new() { ["Old Marn"] = "ring_marn", ["Dace"] = "ring_dace", ["Garrow"] = SmithTalk };
+    /// <summary>Talking to the smith opens the smith's catalog page, not a conversation.</summary>
+    public const string SmithTalk = "@smith";
 
     /// <summary>The nearest person out in the street within reach who has something to say, or null.</summary>
     public Person NearestTalker(Vector3 at, float reach)

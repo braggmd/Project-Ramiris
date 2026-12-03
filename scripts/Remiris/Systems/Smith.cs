@@ -1,0 +1,115 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Remiris.Story;
+
+namespace Remiris.Systems;
+
+/// <summary>Smith upgrades (Oriid's card, 12/03/2026): there is no crafting. Gathered ore, timber and hides, with marks,
+/// pay a smith to raise one weapon or armor piece a grade. No recipes: each grade has one price (data/economy/smith.json,
+/// [DRAFT - Claude], PROTOTYPE numbers). The grade belongs to the item kind the player carries (smith.grade.&lt;id&gt; in
+/// WorldState), so it survives saves and moving the item between hands.</summary>
+public static class Smith
+{
+    public const string DataPath = "res://data/economy/smith.json";
+    public const string GradeKey = "smith.grade.";
+    public sealed record Step(int Marks, IReadOnlyDictionary<string, int> Materials);
+    public enum Line { Weapon, Armor }
+
+    public static string Name = "Garrow", Role = "Ring smith";
+    public static string[] GradeNames = { "Plain", "Honed", "Tempered", "Balanced", "Masterwork", "Storied" };
+    public static float DamagePerGrade = 0.12f, GuardPerGrade = 0.08f;
+    static readonly Dictionary<Line, List<Step>> _steps = new() { [Line.Weapon] = new(), [Line.Armor] = new() };
+    static bool _loaded;
+
+    public static event Action<string, int> Upgraded;
+
+    public static List<string> Load()
+    {
+        var errs = new List<string>();
+        _loaded = true;
+        _steps[Line.Weapon].Clear(); _steps[Line.Armor].Clear();
+        if (!FileAccess.FileExists(DataPath)) { errs.Add($"{DataPath}: missing"); return errs; }
+        string text = string.Join("\n", FileAccess.GetFileAsString(DataPath).Split('\n').Where(l => !l.TrimStart().StartsWith("//")));
+        var v = Json.ParseString(text);
+        if (v.VariantType != Variant.Type.Dictionary) { errs.Add($"{DataPath}: unreadable"); return errs; }
+        var d = v.AsGodotDictionary();
+        if (d.ContainsKey("smith")) { var s = d["smith"].AsGodotDictionary(); if (s.ContainsKey("name")) Name = s["name"].AsString(); if (s.ContainsKey("role")) Role = s["role"].AsString(); }
+        if (d.ContainsKey("gradeNames")) GradeNames = d["gradeNames"].AsGodotArray().Select(x => x.AsString()).ToArray();
+        foreach (var (key, line) in new[] { ("weapon", Line.Weapon), ("armor", Line.Armor) })
+        {
+            if (!d.ContainsKey(key)) { errs.Add($"{DataPath}: no {key} steps"); continue; }
+            var sec = d[key].AsGodotDictionary();
+            if (line == Line.Weapon && sec.ContainsKey("damagePerGrade")) DamagePerGrade = (float)sec["damagePerGrade"].AsDouble();
+            if (line == Line.Armor && sec.ContainsKey("guardPerGrade")) GuardPerGrade = (float)sec["guardPerGrade"].AsDouble();
+            foreach (var st in sec["steps"].AsGodotArray())
+            {
+                var sd = st.AsGodotDictionary();
+                var mats = new Dictionary<string, int>();
+                foreach (var kv in sd["materials"].AsGodotDictionary())
+                {
+                    string id = kv.Key.AsString();
+                    if (Items.Get(id) == null) errs.Add($"{DataPath}: {key} step asks for unknown item {id}");
+                    mats[id] = (int)kv.Value.AsDouble();
+                }
+                _steps[line].Add(new Step((int)sd["marks"].AsDouble(), mats));
+            }
+        }
+        return errs;
+    }
+
+    static void Ensure() { if (!_loaded) foreach (var e in Load()) GD.PushWarning("[smith] " + e); }
+
+    public static int MaxGrade(Line line) { Ensure(); return _steps[line].Count; }
+    public static int Grade(string itemId) => string.IsNullOrEmpty(itemId) ? 0 : WorldState.GetInt(GradeKey + itemId);
+    public static string GradeName(int g) => GradeNames.Length == 0 ? $"+{g}" : GradeNames[Math.Clamp(g, 0, GradeNames.Length - 1)];
+    /// <summary>Weapon damage multiplier for the grade the smith has raised this weapon kind to.</summary>
+    public static float DamageMult(string itemId) => 1f + Grade(itemId) * DamagePerGrade;
+    /// <summary>Armor: share of incoming damage taken away for this armor kind's grade (0 at Plain).</summary>
+    public static float GuardFor(string itemId) => Grade(itemId) * GuardPerGrade;
+
+    public static Line LineOf(Remiris.Items.ItemDefinition d) => d.Category == Remiris.Items.ItemCategory.Apparel ? Line.Armor : Line.Weapon;
+    public static bool Upgradable(Remiris.Items.ItemDefinition d) => d != null && (d.Category == Remiris.Items.ItemCategory.Weapon || d.Category == Remiris.Items.ItemCategory.Apparel);
+
+    /// <summary>The price of the next grade, or null when the item is at the top grade.</summary>
+    public static Step Next(string itemId, Line line)
+    {
+        Ensure();
+        int g = Grade(itemId);
+        return g < _steps[line].Count ? _steps[line][g] : null;
+    }
+
+    /// <summary>What is missing for the next grade, in words ("" = nothing; the player can pay).</summary>
+    public static string Missing(string itemId, Line line)
+    {
+        var st = Next(itemId, line);
+        if (st == null) return "It can't go any higher.";
+        var need = new List<string>();
+        if (!Purse.CanPay(st.Marks)) need.Add($"{st.Marks - Purse.Marks} more marks");
+        foreach (var (id, n) in st.Materials)
+        {
+            int have = Items.Count(id);
+            if (have < n) need.Add($"{n - have} {Items.Get(id)?.Name ?? id}");
+        }
+        return need.Count == 0 ? "" : "Needs " + string.Join(", ", need) + ".";
+    }
+
+    /// <summary>Materials live in the pack store (Items, gathered and hunted ids). Pay the marks and the materials and raise the grade. Changes nothing and returns false if anything is short.</summary>
+    public static bool TryUpgrade(string itemId, Line line, out string why)
+    {
+        why = Missing(itemId, line);
+        if (why.Length > 0) return false;
+        var st = Next(itemId, line);
+        if (!Purse.Pay(st.Marks, "smith." + itemId)) { why = "Not enough marks."; return false; }
+        foreach (var (id, n) in st.Materials) Items.Take(id, n);
+        int g = Grade(itemId) + 1;
+        WorldState.Set(GradeKey + itemId, g);
+        Remiris.Playtest.PlaytestLog.Ev("smith.upgrade", ("item", itemId), ("grade", g));
+        Upgraded?.Invoke(itemId, g);
+        return true;
+    }
+
+    /// <summary>Tests: forget loaded numbers.</summary>
+    public static void Reload() { _loaded = false; Ensure(); }
+}

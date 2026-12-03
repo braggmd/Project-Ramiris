@@ -1,0 +1,29 @@
+{
+  // [DRAFT - Claude] Smith upgrades. Oriid's card 12/03/2026: no crafting; ore, timber and hides plus marks pay a smith to
+  // raise a weapon or armor grade. No recipes: the smith reads the grade and asks for the next step's price.
+  // Numbers are PROTOTYPE [GUESS]: Moddz and Oriid's first playtest set the real ones.
+  "schemaVersion": 1,
+  "status": "DRAFT",
+  "smith": { "name": "Garrow", "role": "Ring smith" },
+  "gradeNames": ["Plain", "Honed", "Tempered", "Balanced", "Masterwork", "Storied"],
+  "weapon": {
+    "damagePerGrade": 0.12,
+    "steps": [
+      { "marks": 30,  "materials": { "ore_scrap": 2, "timber_green": 1 } },
+      { "marks": 80,  "materials": { "ore_iron": 2, "timber_seasoned": 1 } },
+      { "marks": 180, "materials": { "ore_iron": 3, "cloth_and_hide_rough": 1 } },
+      { "marks": 400, "materials": { "ore_fine": 2, "timber_heartwood": 1 } },
+      { "marks": 900, "materials": { "ore_fine": 3, "veilshard": 1 } }
+    ]
+  },
+  "armor": {
+    "guardPerGrade": 0.08,
+    "steps": [
+      { "marks": 30,  "materials": { "cloth_and_hide_rough": 2 } },
+      { "marks": 80,  "materials": { "cloth_and_hide_rough": 2, "ore_scrap": 1 } },
+      { "marks": 180, "materials": { "cloth_and_hide_woven": 2, "ore_iron": 1 } },
+      { "marks": 400, "materials": { "cloth_and_hide_oiled": 2, "ore_iron": 2 } },
+      { "marks": 900, "materials": { "cloth_and_hide_oiled": 2, "ore_fine": 2 } }
+    ]
+  }
+}
