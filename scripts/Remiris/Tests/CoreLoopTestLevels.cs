@@ -66,6 +66,15 @@ public partial class CoreLoopTest
             && Mathf.IsEqualApprox(rimBox.Size.X, FestivalTuningLevels.OvenRimW) && Mathf.IsEqualApprox(rimBox.Size.Y, FestivalTuningLevels.OvenRimH)
             && mouth.MaterialOverride is StandardMaterial3D mouthMat && mouthMat.EmissionEnabled
             && Mathf.IsEqualApprox(mouthMat.EmissionEnergyMultiplier, FestivalTuningLevels.OvenMouthEmission);
+        var fore = pyre.FindChild("PyreForeFill", true, false) as OmniLight3D;
+        var r1Entry = new Vector3(0f, 0.1f, 1.2f);
+        var foreAt = r1Entry + new Vector3(0f, FestivalTuningLevels.PyreForeFillAbove, -FestivalTuningLevels.PyreForeFillBehind);
+        bool foreOk = fore != null && fore.LightColor.IsEqualApprox(new Color(FestivalTuningLevels.PyreForeFillColor))
+            && Mathf.IsEqualApprox(fore.LightEnergy, FestivalTuningLevels.PyreForeFillEnergy)
+            && Mathf.IsEqualApprox(fore.OmniRange, FestivalTuningLevels.PyreForeFillRange)
+            && fore.Position.IsEqualApprox(Blockout.Local(r1, foreAt));
+        Check(foreOk, "Pyre entry has a warm fill behind the child, toward the camera",
+            $"at={fore?.Position} want={foreAt} energy={fore?.LightEnergy} range={fore?.OmniRange} color={fore?.LightColor}", "levels");
         Check(oven, "the Pyre oven mouth is a small iron glow with a rim",
             $"mouth={((mouth?.Mesh as BoxMesh)?.Size.ToString() ?? "none")} rim={((rim?.Mesh as BoxMesh)?.Size.ToString() ?? "none")}", "levels");
         var probe = new Node3D { Name = "PyreAmbientProbe" };

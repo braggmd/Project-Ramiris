@@ -169,6 +169,15 @@ public partial class Blockout : Node3D
             {
                 float ly = Data.Labyrinth == "pyre" ? Mathf.Max(2.4f, r.H * 0.62f) : Mathf.Min(r.H, 8f) - 1f;
                 AddChild(new OmniLight3D { Name = "Light_" + r.Id, Position = Local(r, new Vector3(0, ly, r.Length * 0.5f)), OmniRange = Mathf.Min(Mathf.Max(r.W, r.Length) * 0.9f, 60f), LightEnergy = Data.Labyrinth == "pyre" ? Remiris.Tuning.LiveTuning.Get("pyre.room_light_energy", FestivalTuningLevels.PyreRoomEnergy) : 0.9f, LightColor = Data.Labyrinth == "pyre" ? new Color("#FFB070") : new Color("#BFD8FF") });
+                if (Data.Labyrinth == "pyre" && i == 0)
+                    AddChild(new OmniLight3D
+                    {
+                        Name = "PyreForeFill",
+                        LightColor = new Color(FestivalTuningLevels.PyreForeFillColor),
+                        LightEnergy = Remiris.Tuning.LiveTuning.Get("pyre.fore_fill_energy", FestivalTuningLevels.PyreForeFillEnergy),
+                        OmniRange = Remiris.Tuning.LiveTuning.Get("pyre.fore_fill_range", FestivalTuningLevels.PyreForeFillRange),
+                        Position = Local(r, new Vector3(0f, 0.1f + FestivalTuningLevels.PyreForeFillAbove, 1.2f - FestivalTuningLevels.PyreForeFillBehind)),
+                    });
             }
         }
     }

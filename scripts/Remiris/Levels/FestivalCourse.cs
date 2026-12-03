@@ -657,7 +657,7 @@ public static class FestivalTuningLevels
     public const string LampHeadAlbedo = "#D7AE82"; // PROTOTYPE [GUESS]. Filmic lifts an unshaded head; this lands near LampHead.
     public const float LampHeadEmission = 1.2f;  // PROTOTYPE [GUESS]. Emission on the lantern head.
     public const string SkyTop = "#141C33";      // PROTOTYPE [GUESS].
-    public const string SkyHorizon = "#3A4A66";  // PROTOTYPE [GUESS].
+    public const string SkyHorizon = "#7A9CC4";  // PROTOTYPE [GUESS]. #526890 still read as a dark band on the street, so only this hex was heated.
     public const string GroundHorizon = "#2A2A30"; // PROTOTYPE [GUESS].
     public const string GroundBottom = "#17171C"; // PROTOTYPE [GUESS].
     public const string AmbientColor = "#2E4468"; // PROTOTYPE [GUESS]. Plaza C is #243656.
@@ -676,7 +676,7 @@ public static class FestivalTuningLevels
     public const float PyreAmbientEnergy = 1.15f; // PROTOTYPE [GUESS]. Was 0.95. Near walls stay the slate they are.
     public const string GroundFillColor = "#4A3C30"; // PROTOTYPE [GUESS]. Lifts flagstone shadow toward #3A2E22.
     public const float GroundFillEnergy = 0.34f; // PROTOTYPE [GUESS].
-    public const float SkyCurve = 0.6f;          // PROTOTYPE [GUESS]. Was 1.15.
+    public const float SkyCurve = 0.28f;         // PROTOTYPE [GUESS]. Was 0.6.
     public const float SkyEnergy = 0.52f;        // PROTOTYPE [GUESS]. Was 0.40. 0.40 read too dark.
     public const float GlowIntensity = 0.4f;     // PROTOTYPE [GUESS]. Lamp bloom on the festival sky.
     public const float GlowBloom = 0.15f;        // PROTOTYPE [GUESS].
@@ -688,6 +688,11 @@ public static class FestivalTuningLevels
     public const float OvenRimW = 1.0f;          // PROTOTYPE [GUESS].
     public const float OvenRimH = 1.2f;          // PROTOTYPE [GUESS].
     public const float OvenMouthEmission = 1.5f; // PROTOTYPE [GUESS].
+    public const string PyreForeFillColor = "#FFB070"; // PROTOTYPE [GUESS]. Warm fill for the entry walls.
+    public const float PyreForeFillEnergy = 0.85f; // PROTOTYPE [GUESS].
+    public const float PyreForeFillRange = 8f;   // PROTOTYPE [GUESS]. Metres. Stops short of the oven mouth.
+    public const float PyreForeFillAbove = 1.8f; // PROTOTYPE [GUESS]. Metres above the entry step.
+    public const float PyreForeFillBehind = 1.25f; // PROTOTYPE [GUESS]. Metres behind the child, toward the camera.
     public static void AttachNight(Node3D host, bool pyre = false)
     {
         if (host.GetNodeOrNull<WorldEnvironment>("WorldEnvironment") != null) return;
