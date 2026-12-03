@@ -79,7 +79,7 @@
       {
         "id": "shadow_step",
         "name": "Shadow step",
-        "kind": "teleport",
+        "kind": "shadow_step",
         "windup": 0.4,
         "active": 0.1,
         "recover": 0.5,
@@ -115,7 +115,7 @@
       {
         "id": "crown_fall",
         "name": "Crown fall",
-        "kind": "area",
+        "kind": "crown",
         "windup": 1.3,
         "active": 0.4,
         "recover": 1.0,
@@ -134,7 +134,7 @@
       {
         "id": "eclipse",
         "name": "Eclipse",
-        "kind": "arena",
+        "kind": "eclipse",
         "windup": 1.6,
         "active": 6.0,
         "recover": 1.0,
@@ -215,7 +215,8 @@
       "attackTokens": 2,
       "duringReform": "speaks to the echo, which does not answer"
     },
-    "shadowPath": "If power.shadow is set, he meets the player as an equal: no ward at all (ngplus.json 'kings_shadow_roaming' rule) and last_order opens the fight"
+    "shadowPath": "If power.shadow is set, he meets the player as an equal: no ward at all (ngplus.json 'kings_shadow_roaming' rule) and last_order opens the fight",
+    "postureBreaksWard": true
   },
   "fightSource": "Boss fights v1 (systems thread 12/02): Claude/systems/Boss_fights_v1_OPTION.md. Story beats: Labyrinth interiors, Boss encounter scripts, Final boss Celestial. All DRAFT"
 }

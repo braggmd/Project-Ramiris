@@ -94,7 +94,7 @@
       {
         "id": "sore_burst",
         "name": "Sore burst",
-        "kind": "area",
+        "kind": "sore",
         "windup": 1.1,
         "active": 0.4,
         "recover": 0.9,
@@ -146,7 +146,8 @@
         "defend": "dodge sideways; if caught, mash out (hold-only option)",
         "fromStage": 3,
         "does": "A grab that holds under water; never kills, leaves the player at 1 health at worst",
-        "cooldown": 12
+        "cooldown": 12,
+        "peril": "grab"
       }
     ],
     "phases": [
@@ -189,7 +190,8 @@
       "attackTokens": 1,
       "duringReform": "turns toward the nearest uncleansed basin and drinks"
     },
-    "reformSecondsAdd": 2
+    "reformSecondsAdd": 2,
+    "postureBreaksWard": true
   },
   "fightSource": "Boss fights v1 (systems thread 12/02): Claude/systems/Boss_fights_v1_OPTION.md. Story beats: Labyrinth interiors, Boss encounter scripts, Final boss Celestial. All DRAFT",
   "reformSeconds": 9

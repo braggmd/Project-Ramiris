@@ -1066,4 +1066,22 @@ public static class Constants
     public const float BrideCopyRadius = 2.5f;         // PROTOTYPE [GUESS]: m of her copied cast
     public const float LinesmanJumpStrike = 3f;        // PROTOTYPE [GUESS]: m he strikes on landing from an arc jump
     public const float LinesmanRailWidth = 1.5f;       // PROTOTYPE [GUESS]: half-width of a live rail in a ring surge
+    // v9 combat round 4: Drowned Mercy, Bellwright, King's Shadow (Story/BossMovesFight.cs)
+    public const float MercyPullDistance = 4f;     // boss data: undertow pulls the player 4 m
+    public const float MercyPullSeconds = 0.35f;   // PROTOTYPE [GUESS]
+    public const float MercySweepReach = 3f;       // PROTOTYPE [GUESS]: m her arm sweep reaches after the pull
+    public const float MercySludgeSize = 6f;       // PROTOTYPE [GUESS]: m across the sludge pool a sore burst leaves
+    public const float MercyBasinCalm = 6f;        // boss data: a cleansed basin calms her 6 s
+    public const float BossWaveSpeed = 9f;         // PROTOTYPE [GUESS]: m/s a tide or rattle wave rolls out
+    public const float BossWaveMaxRadius = 28f;    // PROTOTYPE [GUESS]
+    public const float BellTollGap = 0.83f;        // boss data: a double toll rings again one beat (0.83 s) later
+    public const float BellDoubleTollRange = 9f;   // boss data: double toll reaches 9 m
+    public const float BellSilenceSeconds = 4f;    // boss data: silence hides tells 4 s
+    public const float BellStaggerSeconds = 1f;    // boss data: a bell answered on the beat stuns him 1 s
+    public const float BellFinisherSeconds = 4f;   // boss data: every pattern answered opens a 4 s stagger
+    public const float ShadowStepBehind = 1.6f;    // PROTOTYPE [GUESS]: m behind the player he appears
+    public const float ShadowEclipseSeconds = 8f;  // PROTOTYPE [GUESS]
+    public const float ShadowEclipseHitMult = 1.3f; // boss data: his hits +30% in the dark
+    public const float ShadowCrownRadius = 3.5f;   // PROTOTYPE [GUESS]: m of the crown's ring (boss data range 7 = across)
+    public const float ShadowSafeRadius = 4f;      // PROTOTYPE [GUESS]: m of the safe circle a Dawnlight or Pyre cast lights
 }

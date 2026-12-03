@@ -540,6 +540,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     }
 
     public void Freeze_(bool on) { _frozenByDirector = on; }
+    public bool FrozenByDirector => _frozenByDirector;
     /// <summary>Prologue restart grace: patrols on, but can't sense (or catch) the child.</summary>
     public bool Blind;
     bool _frozenByDirector;

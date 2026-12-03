@@ -971,6 +971,8 @@ public partial class Campaign : Node3D
         ["hoarfrost"] = ("keeper_rime_bride", "lab_hoar_keeper", "The Rime Bride"),
         ["volt"] = ("keeper_linesman", "lab_volt_keeper", "The Linesman"),
         ["dawnlight"] = ("keeper_kings_shadow", "lab_dawn_keeper", "The King's Shadow"),
+        ["aqua"] = ("keeper_drowned_mercy", "lab_aqua_keeper", "The Drowned Mercy"),   // v9 combat round 4
+        ["thrum"] = ("keeper_bellwright", "lab_thrum_keeper", "The Bellwright"),
     };
     public BossRunner Keeper { get; private set; }
     public Remiris.Levels.LinesmanFight Linesman { get; private set; }
@@ -991,6 +993,8 @@ public partial class Campaign : Node3D
             Keeper = BossRunner.Attach(e, data, _kid, Labyrinths.Holds);
             if (Level?.Arena is { } ar && IsInstanceValid(ar) && ar.Which == "volt") Linesman = Remiris.Levels.LinesmanFight.Attach(ar, Keeper);
             if (Level?.Arena is { } da && IsInstanceValid(da) && da.Which == "dawnlight") Remiris.Levels.ShadowFight.Attach(da, Keeper);
+            if (Level?.Kit is Remiris.Levels.AquaKit aq && IsInstanceValid(aq)) Remiris.Levels.MercyFight.Attach(aq, aq, Keeper);   // v9 combat round 4
+            if (Level?.Arena is { } ta && IsInstanceValid(ta) && ta.Which == "thrum") Remiris.Levels.BellFight.Attach(ta, Keeper);
             if (i == 0) FirstSurgeWatch(g, Keeper);
             return new[] { e };
         });

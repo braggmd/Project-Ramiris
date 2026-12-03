@@ -40,6 +40,8 @@ public sealed class BossData
     /// <summary>v9 combat round 2: arena ground painted at fight start ("grass"/"planks"), its ring radius, and whether a
     /// posture break cracks the ward (fight block keys "ground", "groundRing", "postureBreaksWard").</summary>
     public string ArenaGround = ""; public float ArenaGroundRing; public bool PostureBreaksWard, WalksFire;
+    /// <summary>v9 combat round 4: the body never walks (ai "stationary", the Bellwright at the tree's foot).</summary>
+    public bool Stationary;
     /// <summary>v9 combat round 3: a fight move's peril ("peril": thrust / sweep / grab), answered like a foe's (EnemyMoves.cs);
     /// the Linesman's posts and water channels belong to the level's arena (Levels/LinesmanFight.cs).</summary>
     public readonly Dictionary<string, Remiris.AI.Peril> Perils = new();
@@ -110,6 +112,7 @@ public sealed class BossData
         { b.ArenaScene = S(arena, "scene"); b.ArenaGround = S(arena, "ground"); b.ArenaGroundRing = F(arena, "groundRing"); }
         b.PostureBreaksWard = f.TryGetProperty("postureBreaksWard", out var pbw) && pbw.ValueKind == JsonValueKind.True;
         b.WalksFire = f.TryGetProperty("walksFire", out var wf) && wf.ValueKind == JsonValueKind.True;
+        b.Stationary = f.TryGetProperty("ai", out var ai) && ai.ValueKind == JsonValueKind.Object && ai.TryGetProperty("stationary", out var st) && st.ValueKind == JsonValueKind.True;
         if (f.TryGetProperty("hooks", out var hooks) && hooks.ValueKind == JsonValueKind.Array)
             foreach (var h in hooks.EnumerateArray()) b.Hooks.Add((S(h, "id"), (int)F(h, "count", 1f)));
         if (f.TryGetProperty("moves", out var moves) && moves.ValueKind == JsonValueKind.Array)
@@ -313,6 +316,7 @@ public partial class BossMoves : Node
         switch (Now)
         {
             case Step.Idle:
+                if (Calmed()) return;   // v9 combat round 4: calmed or held by the arena (BossMovesFight.cs)
                 var pick = Data.MovesAt(Stage).Where(m => m.Kind != "reposition" && (!_cool.TryGetValue(m.Id, out var c) || c <= 0f) && dist <= Mathf.Max(m.Range, Constants.BossMoveMinRange))
                     .OrderByDescending(m => m.FromStage).FirstOrDefault();
                 if (pick == null) return;
@@ -334,7 +338,7 @@ public partial class BossMoves : Node
                 break;
             case Step.Recover:
                 _t -= d;
-                if (_t <= 0f) { _cool[Current.Id] = Current.Cooldown; Now = Step.Idle; Current = null; Body.Freeze_(false); }
+                if (_t <= 0f) { _cool[Current.Id] = Current.Cooldown; Now = Step.Idle; Current = null; Body.Freeze_(Data.Stationary); }
                 break;
         }
     }
@@ -346,9 +350,10 @@ public partial class BossMoves : Node
         dist = Body.GlobalPosition.DistanceTo(_p.GlobalPosition);
         if (Current.Damage <= 0f) return;
         if (dist > Mathf.Max(Current.Range, Constants.BossMoveMinRange)) { Missed++; return; }
-        float dmg = Current.Damage * Remiris.Systems.DifficultyRows.FoeDamageMult(!_p.ChildMode);
+        float dmg = Current.Damage * Remiris.Systems.DifficultyRows.FoeDamageMult(!_p.ChildMode) * HitMult();
         var to = _p.GlobalPosition - Body.GlobalPosition; to.Y = 0f;
         var knock = (to.LengthSquared() > 0.01f ? to.Normalized() : Vector3.Forward) * Constants.BossMoveKnockback + Vector3.Up * Constants.BossMoveLift;
+        if (Data.PerilOf(Current.Id) == Remiris.AI.Peril.Grab && NeverKills) dmg = Mathf.Min(dmg, Mathf.Max(0f, _p.Health.Current - 1f));
         if (Current.Unblockable && Data.PerilOf(Current.Id) == Remiris.AI.Peril.None)
         {
             if (_p.Invulnerable) { Missed++; return; }
@@ -361,7 +366,7 @@ public partial class BossMoves : Node
 
     void ShowTell(BossData.Move m)
     {
-        if (!Body.IsInsideTree()) return;
+        if (!Body.IsInsideTree() || Silenced) return;
         var world = Body.GetTree().CurrentScene ?? Body.GetParent();
         var col = m.Unblockable ? Colors.White : new Color(1f, 0.75f, 0.35f);
         if (m.Sight.Length > 0) Remiris.Feedback.DamageNumber.SpawnText(world, Body.GlobalPosition + Vector3.Up * 3f, m.Name, col);

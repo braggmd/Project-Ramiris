@@ -80,7 +80,7 @@
       {
         "id": "toll",
         "name": "Toll",
-        "kind": "area",
+        "kind": "toll",
         "windup": 0.83,
         "active": 0.2,
         "recover": 0.8,
@@ -98,7 +98,7 @@
       {
         "id": "double_toll",
         "name": "Double toll",
-        "kind": "area",
+        "kind": "double_toll",
         "windup": 0.83,
         "active": 0.6,
         "recover": 0.8,
@@ -134,7 +134,7 @@
       {
         "id": "silence",
         "name": "Silence",
-        "kind": "debuff",
+        "kind": "silence",
         "windup": 1.66,
         "active": 4.0,
         "recover": 0.8,
@@ -185,7 +185,8 @@
       "stationary": true,
       "attackTokens": 1,
       "duringReform": "rings a bell that heals 5%"
-    }
+    },
+    "postureBreaksWard": true
   },
   "fightSource": "Boss fights v1 (systems thread 12/02): Claude/systems/Boss_fights_v1_OPTION.md. Story beats: Labyrinth interiors, Boss encounter scripts, Final boss Celestial. All DRAFT"
 }

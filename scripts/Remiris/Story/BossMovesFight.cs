@@ -31,7 +31,7 @@ public partial class BossMoves
     {
         if (Current == null || _p == null) return;
         Body.BossPeril = Data.PerilOf(Current.Id);
-        if (Current.Kind is not ("rush" or "lance" or "copy_cast")) return;
+        if (Current.Kind is not ("rush" or "lance" or "copy_cast" or "copy" or "crown")) return;
         if (_t > Constants.BossRushLockSeconds) _rushAim = _p.GlobalPosition;
     }
 
@@ -42,6 +42,7 @@ public partial class BossMoves
     {
         if (Now is Step.Idle or Step.Recover && Body.BossPeril != Remiris.AI.Peril.None) Body.BossPeril = Remiris.AI.Peril.None;
         ArenaTick();
+        KeeperTick((float)GetPhysicsProcessDeltaTime());
         var key = CombatBarks.KeeperOf(Body);
         if (key == null) return;
         if (Stage > _stageSaid && Stage <= 2) { _stageSaid = Stage; CombatBarks.Keeper(key, Stage == 1 ? "phase_2" : "phase_3", Body); }
@@ -118,6 +119,21 @@ public partial class BossMoves
                 if (runner != null) foreach (var b in runner.Braziers.Where(b => IsInstanceValid(b) && !b.Lit)) b.Set(true);
                 return false;
             }
+            case "pull": return Pull(me);
+            case "sore": SoreBurst(me); return false;
+            case "wave": StartWave(me); _landHandled = true; return false;
+            case "toll": return Toll(me, false);
+            case "double_toll": return Toll(me, true);
+            case "silence": SilentLeft = Constants.BellSilenceSeconds; LastTell = ""; return false;
+            case "shadow_step": return ShadowStep();
+            case "crown":   // a ring of the old crown's gold over where the player stood late in the windup: leave it
+                if (_p.GlobalPosition.DistanceTo(_rushAim) > Constants.ShadowCrownRadius) return true;
+                _p.Health.Damage(Current.Damage * Remiris.Systems.DifficultyRows.FoeDamageMult(!_p.ChildMode) * HitMult(), Body);
+                _p.Stagger(Constants.BossUnblockableStagger, Vector3.Zero);
+                _landHandled = true;
+                return false;
+            case "copy": CopiedPower = MostUsed(); return CopyCast();
+            case "eclipse": EclipseLeft = Constants.ShadowEclipseSeconds; _safeAt = null; LastTell = "the light goes out"; return false;
             case "mirror": return Mirror();
             case "lance": return Lance(me);
             case "copy_cast": return CopyCast();
@@ -169,7 +185,7 @@ public partial class BossMoves
     {
         if (_castHooked || _p?.Caster == null) return;
         _castHooked = true;
-        _p.Caster.OnCast += (pol, _, _, _, _) => { if (IsInstanceValid(this)) SeeCast(pol); };
+        _p.Caster.OnCast += (pol, _, _, _, _) => { if (IsInstanceValid(this)) { SeeCast(pol); EclipseCast(pol); } };
     }
 
     /// <summary>Watches the player's strings, for the Rime Bride's echo.</summary>
@@ -298,6 +314,136 @@ public partial class BossMoves
         }
         if (onRail && !_p.Invulnerable) SurgeHits++; else SurgeSafe++;
         return !onRail;
+    }
+
+    // ------------------------------------------------------------------ Drowned Mercy, Bellwright, King's Shadow (v9 combat round 4)
+    /// <summary>Seconds she stays calm and starts nothing (a cleansed basin, Drowned Mercy).</summary>
+    public float CalmLeft { get; private set; }
+    /// <summary>Set by the level: true while the arena holds the boss (e.g. a bell stagger). Checked before each new move.</summary>
+    public System.Func<bool> HeldByArena;
+    public float SilentLeft { get; private set; }
+    public bool Silenced => SilentLeft > 0f;
+    public float EclipseLeft { get; private set; }
+    public bool NeverKills => Data.Id == "keeper_drowned_mercy";
+    public int Pulls { get; private set; }
+    public int SoreBursts { get; private set; }
+    public int WaveHits { get; private set; }
+    public int WaveJumped { get; private set; }
+    public int Tolls { get; private set; }
+    public int ShadowSteps { get; private set; }
+    public System.Action<int[]> TollHook;   // the Bellwright's level: ring this bell pattern
+    Vector3? _safeAt;
+    Vector3 _pullDir;
+    float _pullLeft;
+    public float WaveRadius => _waveR;
+    float _waveR = -1f, _secondToll = -1f;
+    Vector3 _waveFrom;
+    bool _waveHit;
+
+    public void Calm(float seconds) => CalmLeft = seconds;
+    bool Calmed() => CalmLeft > 0f || (HeldByArena?.Invoke() ?? false);
+    float HitMult() => EclipseLeft > 0f && !(_safeAt is Vector3 s && s.DistanceTo(_p.GlobalPosition) <= Constants.ShadowSafeRadius) ? Constants.ShadowEclipseHitMult : 1f;
+
+    void KeeperTick(float d)
+    {
+        if (CalmLeft > 0f) CalmLeft -= d;
+        if (_pullLeft > 0f && _p != null) { _pullLeft -= d; _p.GlobalPosition += _pullDir * d; }
+        if (SilentLeft > 0f) { SilentLeft -= d; LastTell = ""; }
+        if (EclipseLeft > 0f) EclipseLeft -= d;
+        if (_waveR >= 0f) WaveTick(d);
+        if (_secondToll >= 0f && (_secondToll -= d) < 0f) TollHit(Body.GlobalPosition, Constants.BellDoubleTollRange);
+    }
+
+    /// <summary>The player cast: in an eclipse, Dawnlight or Pyre lights a safe circle where they stand.</summary>
+    public void EclipseCast(Polarity pol)
+    {
+        if (EclipseLeft > 0f && pol is Polarity.Luminous or Polarity.Thermal && _p != null) { _safeAt = _p.GlobalPosition; LastTell = "a well of light"; }
+    }
+
+    /// <summary>Undertow: the water drags the player toward her, and the sweep follows.</summary>
+    bool Pull(Vector3 me)
+    {
+        float dist = me.DistanceTo(_p.GlobalPosition);
+        if (dist > Current.Range || _p.Invulnerable) return true;
+        var to = me - _p.GlobalPosition; to.Y = 0f;
+        var dir = to.LengthSquared() > 0.01f ? to.Normalized() : Vector3.Zero;
+        Pulls++;
+        _p.Stagger(Constants.MercyPullSeconds, Vector3.Zero);
+        _pullDir = dir * Mathf.Min(Constants.MercyPullDistance, Mathf.Max(0f, dist - 1.5f)) / Constants.MercyPullSeconds;
+        _pullLeft = Constants.MercyPullSeconds;
+        if (dist <= Constants.MercySweepReach + Constants.MercyPullDistance)
+            _p.TakeHit(Current.Damage * Remiris.Systems.DifficultyRows.FoeDamageMult(!_p.ChildMode), dir * 0.5f, Body);
+        _landHandled = true;
+        return false;
+    }
+
+    /// <summary>Sore burst: a blister bursts round her and leaves a slowing sludge pool. Aqua washes it.</summary>
+    void SoreBurst(Vector3 me)
+    {
+        SoreBursts++;
+        ElementWorld.Paint(me, new Vector2(Constants.MercySludgeSize, Constants.MercySludgeSize), Surface.Sludge, false);
+    }
+
+    /// <summary>A wave rolls out from the boss across the arena: it hits the player when it passes them on the ground. Jump it.</summary>
+    void StartWave(Vector3 me) { _waveFrom = me; _waveR = 0f; _waveHit = false; }
+
+    void WaveTick(float d)
+    {
+        float r0 = _waveR;
+        _waveR += Constants.BossWaveSpeed * d;
+        float pd = (_p.GlobalPosition with { Y = 0f }).DistanceTo(_waveFrom with { Y = 0f });
+        if (!_waveHit && pd >= r0 - 0.5f && pd <= _waveR + 0.5f)
+        {
+            _waveHit = true;
+            if (!_p.IsOnFloor() || _p.Invulnerable) WaveJumped++;
+            else
+            {
+                WaveHits++;
+                var to = _p.GlobalPosition - _waveFrom; to.Y = 0f;
+                float dmg = (Current?.Damage ?? Data.Moves.FirstOrDefault(m => m.Kind == "wave")?.Damage ?? 0f) * Remiris.Systems.DifficultyRows.FoeDamageMult(!_p.ChildMode) * HitMult();
+                _p.Health.Damage(dmg, Body); _p.Stagger(Constants.BossUnblockableStagger, (to.LengthSquared() > 0.01f ? to.Normalized() : Vector3.Forward) * Constants.BossMoveKnockback);
+            }
+        }
+        if (_waveR > Constants.BossWaveMaxRadius) _waveR = -1f;
+    }
+
+    /// <summary>The Bellwright's toll: a ring of sound round him (dodge through it), and the bells take up a pattern.</summary>
+    bool Toll(Vector3 me, bool twice)
+    {
+        Tolls++;
+        TollHook?.Invoke(twice ? new[] { 0, 1, 2 } : new[] { Tolls % 3 });
+        if (twice) _secondToll = Constants.BellTollGap;
+        bool miss = TollHit(me, Current.Range);
+        _landHandled = !miss;
+        return miss;
+    }
+
+    bool TollHit(Vector3 me, float range)
+    {
+        if (me.DistanceTo(_p.GlobalPosition) > range || _p.Invulnerable) return true;
+        var to = _p.GlobalPosition - me; to.Y = 0f;
+        float dmg = (Data.Moves.FirstOrDefault(m => m.Kind is "toll")?.Damage ?? 12f) * Remiris.Systems.DifficultyRows.FoeDamageMult(!_p.ChildMode);
+        _p.TakeHit(dmg, (to.LengthSquared() > 0.01f ? to.Normalized() : Vector3.Forward) * Constants.BossMoveKnockback, Body);
+        return false;
+    }
+
+    /// <summary>Shadow step: he appears behind the player and strikes. Turn to the dim spot.</summary>
+    bool ShadowStep()
+    {
+        ShadowSteps++;
+        var back = _p.GlobalBasis.Z; back.Y = 0f;
+        var at = _p.GlobalPosition + (back.LengthSquared() > 0.01f ? back.Normalized() : Vector3.Back) * Constants.ShadowStepBehind;
+        Body.GlobalPosition = new Vector3(at.X, Body.GlobalPosition.Y, at.Z);
+        Body.LookAt(new Vector3(_p.GlobalPosition.X, Body.GlobalPosition.Y, _p.GlobalPosition.Z), Vector3.Up);
+        return false;
+    }
+
+    /// <summary>The player's most used power so far (his "your kit" casts it back).</summary>
+    Polarity MostUsed()
+    {
+        var by = _p?.Caster?.CastsByPolarity;
+        if (by == null || by.Count == 0 || by.Values.All(v => v == 0)) return CopiedPower;
+        return by.OrderByDescending(kv => kv.Value).First().Key;
     }
 
     /// <summary>Tests: start a named move now, whatever the range and cooldown.</summary>
