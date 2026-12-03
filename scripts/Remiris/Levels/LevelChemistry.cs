@@ -33,6 +33,7 @@ public partial class LevelChemistry : Node
         if (_frames < 2) { if (++_frames == 2) Apply(); return; }
         TickPieces((float)delta);
         if (Level?.Kit is AquaKit ak) Tide(ak, (float)delta);
+        if (Level?.Kit is RegionKit rk) WorldTick(rk, (float)delta);
         // the Pyre kit's burning roots and bales light the brush round them (the brush already lights them through heat)
         if (Level?.Kit is PyreKit pk && (_tick += (float)delta) >= 0.5f)
         {
@@ -88,6 +89,7 @@ public partial class LevelChemistry : Node
 
     void World(RegionKit k)
     {
+        OpenWorldGround(k);
         // grass fields: the kit draws them as "Grass_<id>" flat blocks; the beach is sand
         foreach (var g in k.FindChildren("Grass_*", "", true, false).OfType<Node3D>())
         {
@@ -109,8 +111,10 @@ public partial class LevelChemistry : Node
             ElementWorld.Grid.PaintRegion(rect, r.top, Surface.Water);
             Painted++;
         }
-        foreach (var t in k.FindChildren("Tent_*", "", true, false).OfType<Node3D>()) { Add(t, StructMat.Cloth); }
-        foreach (var s in k.FindChildren("Stockade_*", "", true, false).OfType<Node3D>()) { Add(s, StructMat.Timber); }
+        // raider camps are nobody's property: burning them is no crime
+        foreach (var t in k.FindChildren("Tent_*", "", true, false).OfType<Node3D>()) { Add(t, StructMat.Cloth, owned: false); }
+        foreach (var s in k.FindChildren("Stockade_*", "", true, false).OfType<Node3D>()) { Add(s, StructMat.Timber, owned: false); }
+        OpenWorld(k);
     }
 
     void Pyre(PyreKit k)
@@ -128,10 +132,10 @@ public partial class LevelChemistry : Node
         }
     }
 
-    Breakable Add(Node3D n, StructMat m)
+    Breakable Add(Node3D n, StructMat m, bool owned = true, float hp = 0f)
     {
         if (ElementWorld.FindBreakable(n) is { } had) return had;
-        var b = new Breakable { Name = "Breakable", Mat = m, Owned = true };
+        var b = new Breakable { Name = "Breakable", Mat = m, Owned = owned, MaxHp = hp };
         n.AddChild(b);
         Structures++;
         return b;

@@ -321,6 +321,7 @@ public partial class CoreLoopTest
         bool capped = peak <= ElementTuning.MaxBurning && ElementWorld.Grid.BurningCount == 0 && ash > 200;
         ElementWorld.AutoStep = keep;
         Check(capped, "elements a fire in an open field burns a patch about 30 m across and then dies out, never with more than the cap of cells alight", $"peak={peak} cap={ElementTuning.MaxBurning} after2min={ElementWorld.Grid.BurningCount} ash={ash}", "chem");
+        await OpenWorldChemistryTests(lv);
         lv.QueueFree();
         await Frames(2);
 
@@ -575,5 +576,80 @@ public partial class CoreLoopTest
         tl.QueueFree();
         ElementWorld.Reset();
         await Frames(2);
+    }
+
+    async Task OpenWorldChemistryTests(Remiris.Levels.Blockout lv)
+    {
+        var lc = lv.Chemistry;
+        var k = (Remiris.Levels.RegionKit)lv.Kit;
+        Vector3 W(float x, float z) => lv.ToGlobal(new Vector3(x, 0.05f, z));
+        async Task Run(float seconds) { for (float t = 0; t < seconds; t += 0.25f) { ElementWorld.Step(0.25f); await Frames(1); } }
+
+        // regions: forest floors burn, snowfields and cold country in the foothills, the sea off the Azure coast
+        bool woods = ElementWorld.CellAt(W(-400f, -2400f)) is { Base: Surface.Brush } && ElementWorld.CellAt(W(1800f, 850f)) is { Base: Surface.Brush } && ElementWorld.CellAt(W(-2750f, 250f)) is { Base: Surface.Brush };
+        var foot = W(-1650f + 170f * 1.2f, -1750f);
+        bool snow = ElementWorld.CellAt(foot) is { Base: Surface.Snow } && ElementWorld.Grid.ColdAt?.Invoke(foot.X, foot.Z) == true;
+        bool sea = ElementWorld.CellAt(W(0f, 2200f) + Vector3.Down * 0.25f) is { Base: Surface.Water };
+        bool towns = lc.Towns >= 6 && lc.Property.Count > 12 && lc.Property.Any(b => b.SupportedBy.Count > 0) && lc.CrystalCrates == 8;
+        Check(woods && snow && sea && towns,
+            "elements in the open world the Groves, Veil and Crowns have forest floors that burn, the ice range foothills have snowfields and cold country, the Azure coast has a sea, towns have timber houses with thatch on them, and each raider camp hides crates of storm crystals",
+            $"woods={lc.Woods} groves/veil/crowns={woods} snow={snow} sea={sea} towns={lc.Towns} property={lc.Property.Count} crates={lc.CrystalCrates}", "chem");
+
+        // weather and time: night dew slows catching, noon dries; wind sends fire downwind
+        var night = ElementWorld.ClimateFor(DayPart.Night, WeatherKind.Clear);
+        var noon = ElementWorld.ClimateFor(DayPart.Day, WeatherKind.Clear);
+        var w1 = ElementWorld.WindAt(3, 14f, WeatherKind.Storm); var w2 = ElementWorld.WindAt(3, 14f, WeatherKind.Storm);
+        ElementWorld.ClimateOn = false;
+        ElementWorld.Grid.Wind = new Vector2(1f, 0f);
+        var lit = W(-400f, -2300f);
+        ElementWorld.ApplyStimulusAt(lit, Stimulus.Heat, 1.5f, 0.4f);
+        await Run(3f);
+        int down = Enumerable.Range(2, 10).Count(dx => ElementWorld.CellAt(lit + new Vector3(dx, 0, 0)) is { Burning: true } or { Now: Surface.Ash });
+        int up = Enumerable.Range(2, 10).Count(dx => ElementWorld.CellAt(lit - new Vector3(dx, 0, 0)) is { Burning: true } or { Now: Surface.Ash });
+        ElementWorld.Grid.Wind = Vector2.Zero; ElementWorld.ClimateOn = true;
+        Check(night.catchScale < 1f && noon.catchScale > 1f && night.ice > noon.ice && noon.dry > night.dry && w1 == w2 && w1.Length() > 0.9f && down > up,
+            "elements weather and time act on the ground: night dew slows fire and keeps ice, noon dries the ground, the wind is fixed per day and block and strong in a storm, and fire runs downwind",
+            $"night={night} noon={noon} storm wind={w1} down={down} up={up}", "chem");
+
+        // fear: an animal bolts from a strike, a cultist backs off a fire beside it, a thrall walks on
+        var spot = W(600f, 1200f);
+        var deer = new MeshInstance3D { Name = "TestDeer", Mesh = new BoxMesh() };
+        k.AddChild(deer); deer.GlobalPosition = spot + new Vector3(10f, 0.45f, 0f);
+        k.Wilds.Add(new Remiris.Levels.RegionKit.Wild { Creature = "deer", Body = deer, Home = deer.GlobalPosition });
+        int strikes0 = Remiris.Field.WeatherHooks.SkyStrikeRequests;
+        lc.Strike(k, spot);
+        await Frames(10);
+        bool bolted = lc.Bolting(deer) && deer.GlobalPosition.DistanceTo(spot) > 10.1f;
+        var cultist = Remiris.AI.EnemyAI.Spawn(lv, "cultist", spot + new Vector3(-40f, 0.5f, 0f), 0f, null, "test:cultist");
+        var thrall = Remiris.AI.EnemyAI.Spawn(lv, "thrall", spot + new Vector3(-40f, 0.5f, 6f), 0f, null, "test:thrall");
+        await Frames(2);
+        ElementWorld.Grid.Paint(spot + new Vector3(-40f, 0.02f, 3f), new Vector2(8f, 10f), Surface.Brush, true);
+        ElementWorld.ApplyStimulusAt(spot + new Vector3(-40f, 0.05f, 1f), Stimulus.Heat, 1.5f, 1.2f);
+        ElementWorld.ApplyStimulusAt(spot + new Vector3(-40f, 0.05f, 5f), Stimulus.Heat, 1.5f, 1.2f);
+        await Frames(45);
+        bool cultRan = cultist.Spooks > 0, thrallStays = thrall.Spooks == 0;
+        Check(Remiris.Field.WeatherHooks.SkyStrikeRequests == strikes0 + 1 && bolted && cultRan && thrallStays,
+            "elements in the open world lightning makes wildlife bolt, a cultist backs off a fire beside it, and a thrall (mindless) never does",
+            $"strike={Remiris.Field.WeatherHooks.SkyStrikeRequests - strikes0} bolted={bolted} cultist={cultist.Spooks} thrall={thrall.Spooks}", "chem");
+        cultist.QueueFree(); thrall.QueueFree(); deer.QueueFree();
+        k.Wilds.RemoveAll(w => w.Body == deer);
+
+        // the law: a town house the player burns is arson; a raider stockade is no crime
+        var law = Remiris.Story.Law.Attach(this, P);
+        await Frames(1);
+        Remiris.Story.PropertyLaw.ResetArson();
+        int c0 = Remiris.Story.PropertyLaw.Committed;
+        var stock = k.FindChildren("Stockade_*", "", true, false).OfType<Node3D>().Select(ElementWorld.FindBreakable).First(b => b != null && !b.Broken);
+        stock.Damage(stock.MaxHp + 1f, P);
+        bool campFree = Remiris.Story.PropertyLaw.Committed == c0;
+        var house = lc.Property.First(b => b.Mat == StructMat.Timber && b.SupportedBy.Count == 0 && !b.Broken);
+        house.Ignite(P);
+        for (int i = 0; i < 120 && !house.Broken; i++) { ElementWorld.Step(0.25f); if (i % 8 == 0) await Frames(1); }
+        bool arson = house.Broken && Remiris.Story.PropertyLaw.LastCrime == "arson" && Remiris.Story.PropertyLaw.Committed == c0 + 1;
+        Check(campFree && arson,
+            "elements and the law burning a raider camp is no crime, but a town house the player burns down is arson",
+            $"campFree={campFree} house={house.Broken} crime={Remiris.Story.PropertyLaw.LastCrime} made={Remiris.Story.PropertyLaw.Committed - c0}", "chem");
+        law.QueueFree();
+        await Frames(1);
     }
 }

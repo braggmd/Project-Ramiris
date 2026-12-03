@@ -64,12 +64,25 @@ public sealed class ElementGrid
     static int LevelOf(float y) => Mathf.FloorToInt(y / LevelHeight);
     static int Cx(float x) => Mathf.FloorToInt(x / ElementTuning.Cell);
 
-    public void Clear() { _cells.Clear(); _active.Clear(); _regions.Clear(); _acc = 0f; Dirty = true; BurningCount = 0; }
+    public void Clear() { _cells.Clear(); _active.Clear(); _regions.Clear(); _acc = 0f; Dirty = true; BurningCount = 0; CatchScale = DryScale = IceScale = 1f; Wind = Vector2.Zero; ColdAt = null; }
 
     /// <summary>A painted area too big to store cell by cell (open-world fields and lakes): its cells are made the first
     /// time anything touches them. Later regions win over earlier ones where they overlap.</summary>
     readonly List<(Rect2 xz, float top, Surface s, bool outdoors)> _regions = new();
     public int Regions => _regions.Count;
+    // ---- climate (set by ElementWorld from the weather and the clock; 1 / zero = neutral, as in tests and labyrinths)
+    /// <summary>How readily outdoor fuel catches (night dew lowers it, a dry noon raises it).</summary>
+    public float CatchScale = 1f;
+    /// <summary>How fast outdoor wet ground dries (sun raises it).</summary>
+    public float DryScale = 1f;
+    /// <summary>How long outdoor ice lasts.</summary>
+    public float IceScale = 1f;
+    /// <summary>Wind over outdoor fire: direction (x, z) times strength 0..1. Fire runs downwind.</summary>
+    public Vector2 Wind;
+    /// <summary>Cold country (snowy foothills): ice lasts longer and fuel is slow to catch. Null = nowhere.</summary>
+    public Func<float, float, bool> ColdAt;
+    bool Cold(ElementCell c) => ColdAt != null && ColdAt(c.Center.X, c.Center.Z);
+
     public void PaintRegion(Rect2 xz, float top, Surface s, bool outdoors = true) => _regions.Add((xz.Abs(), top, s, outdoors));
 
     /// <summary>Takes a painted region away again (a tide draining off a flat), with every cell made from it.</summary>
@@ -209,6 +222,7 @@ public sealed class ElementGrid
     {
         if (c.Burning) Extinguish(c, false);
         if (c.Now == Surface.Water) c.FreshIce = 1f;
+        if (c.Outdoors) seconds *= IceScale * (Cold(c) ? 1.6f : 1f);
         c.Now = Surface.Ice; c.IceLeft = Mathf.Max(c.IceLeft, seconds); c.Steam = 0f; c.Charge = 0f;
         Wake(c); Dirty = true;
     }
@@ -431,7 +445,7 @@ public sealed class ElementGrid
             if (c.Burning) TickFire(c, h);
             else if (c.Heat > 0f) c.Heat = Mathf.Max(0f, c.Heat - ElementTuning.CoolPerSec * h);
 
-            if (c.Wet > 0f && !RainOn(c)) c.Wet = Mathf.Max(0f, c.Wet - h);
+            if (c.Wet > 0f && !RainOn(c)) c.Wet = Mathf.Max(0f, c.Wet - h * (c.Outdoors ? DryScale : 1f));
             if (c.Charge > 0f) c.Charge = Mathf.Max(0f, c.Charge - h);
             if (c.Steam > 0f) c.Steam = Mathf.Max(0f, c.Steam - h * (RainOn(c) ? 2f : 1f));
             if (c.PushT > 0f) c.PushT = Mathf.Max(0f, c.PushT - h);
@@ -463,6 +477,16 @@ public sealed class ElementGrid
             {
                 float along = new Vector2(dx, dz).Normalized().Dot(c.Push);
                 share *= along > 0.3f ? 2.5f : along < -0.3f ? 0.3f : 1f;
+            }
+            if (n.Outdoors)
+            {
+                float ws = Wind.Length();
+                if (ws > 0.01f)
+                {
+                    float along = new Vector2(dx, dz).Normalized().Dot(Wind / ws);
+                    share *= Mathf.Max(0.15f, 1f + ws * (along > 0.3f ? 1.5f : along < -0.3f ? -0.8f : 0f));
+                }
+                share *= CatchScale * (Cold(n) ? 0.6f : 1f);
             }
             if (n.Wet > 0f) { n.Wet = Mathf.Max(0f, n.Wet - ElementTuning.DryPerSecNearFire * share * h); Wake(n); continue; }
             if (RainOn(n)) continue;

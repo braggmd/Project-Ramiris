@@ -184,11 +184,51 @@ public static class ElementWorld
     {
         Wire();
         Grid.Raining = _manualRain || Remiris.Field.WeatherHooks.Raining;
+        Climate();
         Grid.Step(dt);
         foreach (var b in Breakable.All.ToArray())
             if (GodotObject.IsInstanceValid(b) && b.IsInsideTree()) b.Tick(dt, Grid);
         _hostT += dt;
         if (_hostT >= ElementTuning.HostTick) { _hostT = 0f; Bodies(); }
+    }
+
+    /// <summary>Weather and time of day on the ground, while the campaign's weather runs (Weather.Active); neutral
+    /// otherwise, so labyrinths, the sandbox and tests are unaffected. PROTOTYPE numbers:
+    /// night: dew (fuel catches at 0.7), slow drying, ice lasts 1.4x; dawn in between; day: dry (1.15), fast drying, ice 0.8x;
+    /// fog damps fire; wind blows from a direction fixed per day and weather block (light when clear, strong in a storm).</summary>
+    public static bool ClimateOn = true;
+    static void Climate()
+    {
+        if (!ClimateOn) return;   // tests and tools set the grid's climate by hand
+        if (!Weather.Active) { Grid.CatchScale = Grid.DryScale = Grid.IceScale = 1f; Grid.Wind = Vector2.Zero; return; }
+        var now = Weather.Now;
+        (Grid.CatchScale, Grid.DryScale, Grid.IceScale) = ClimateFor(CityClock.Part, now);
+        Grid.Wind = WindAt(CityClock.Day, CityClock.Hour, now);
+    }
+
+    /// <summary>(catch, dry, ice) for a part of the day and a weather.</summary>
+    public static (float catchScale, float dry, float ice) ClimateFor(DayPart part, WeatherKind w)
+    {
+        var r = part switch
+        {
+            DayPart.Night => (0.7f, 0.5f, 1.4f),
+            DayPart.Dawn => (0.8f, 0.8f, 1.2f),
+            DayPart.Day => (1.15f, 1.5f, 0.8f),
+            _ => (1f, 1f, 1f),
+        };
+        if (w == WeatherKind.Fog) { r.Item1 *= 0.8f; r.Item2 *= 0.5f; }
+        return r;
+    }
+
+    /// <summary>The wind for a day and weather block: same every time, like the weather itself.</summary>
+    public static Vector2 WindAt(int day, float hour, WeatherKind w)
+    {
+        int block = (int)(hour / Constants.WeatherBlockHours);
+        uint h = (uint)(day * 4099 + block * 92821 + 777);
+        h ^= h >> 13; h *= 0x5bd1e995; h ^= h >> 15;
+        float ang = h % 360 * Mathf.Pi / 180f;
+        float strength = w switch { WeatherKind.Storm => 1f, WeatherKind.Rain => 0.5f, WeatherKind.Fog => 0.1f, _ => 0.3f };
+        return new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * strength;
     }
 
     /// <summary>The ground acts on every body standing in it, and burning bodies act on the ground.</summary>

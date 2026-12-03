@@ -903,8 +903,28 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
     /// Wardens hold and Hulks rampage; mid-swing states finish first. Morale.Tick clears Fleeing once the agent recovers.</summary>
     public bool FleeingNow { get; private set; }
     public int FleeFrames { get; private set; }
+    /// <summary>v9 world chemistry (OPTION): a fire or a lightning strike close by sends a thinking body running from that
+    /// spot for a few seconds (wildlife, raiders, cultists). Thralls are mindless and never flee (canon).</summary>
+    public void Spook(Vector3 from, float seconds)
+    {
+        if (Kind != ThrallKind.None || Dormant || seconds <= 0f) return;
+        _spookFrom = from; _spookT = Mathf.Max(_spookT, seconds); Spooks++;
+    }
+    public bool SpookedNow => _spookT > 0f;
+    public int Spooks { get; private set; }
+    Vector3 _spookFrom;
+    float _spookT;
+
     bool FleeTick(float d, float sf)
     {
+        if (_spookT > 0f && State is not (AiState.Stunned or AiState.Staggered))
+        {
+            _spookT -= d;
+            var off = Flat(GlobalPosition - _spookFrom);
+            if (off.LengthSquared() < 0.01f) off = -Forward;
+            MoveTo(GlobalPosition + off.Normalized() * 6f, Def.ChaseSpeed * sf);
+            return true;
+        }
         var m = Morale.Of(this);
         // Thralls are mindless corpse puppets ([Oriid Direct - 12:13 - 11/25/2026], kept by Oriid's card 12/03/2026): no morale, never flee.
         // Only cultists (and a Skirler flock's short scatter, a flock move, not fear) can run.
