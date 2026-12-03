@@ -4,11 +4,13 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using Remiris.Core;
+using Remiris.Story;
 
 namespace Remiris.Systems;
 
 /// <summary>
-/// Save format v2 (OPTION, systems thread; spec: save and world-state flag audit v1).
+/// Save format v2 (OPTION, systems thread; spec: save and world-state flag audit v1). v3 (12/02) adds the fill steps
+/// (<see cref="Fill3"/>) from the Save compatibility and migration plan v1.
 /// The store does not change: a save is still <see cref="SaveData"/> with its flat flag list, and values still ride as
 /// ws.&lt;key&gt;=&lt;value&gt;. v2 adds three things:
 /// 1. A version flag, save.v=&lt;n&gt;, inside the flag list, so no new save field is needed (absent = 1).
@@ -19,7 +21,7 @@ namespace Remiris.Systems;
 /// </summary>
 public static class SaveV2
 {
-    public const int Current = 2;
+    public const int Current = 3;
     public const string VersionFlag = "save.v";
 
     /// <summary>What the last <see cref="AfterRead"/> did, for the debug overlay and tests.</summary>
@@ -41,6 +43,7 @@ public static class SaveV2
     {
         if (s == null) return LastReport = "no save";
         s.Flags = Migrate(s.Flags, out int from, out int renamed);
+        if (from > Current) return LastReport = $"save v{from} is newer than this build (v{Current}): not loaded as it is";
         int unknown = s.Flags.Count(f => !FlagRegistry.IsKnown(f));
         return LastReport = $"save v{from} -> v{Current}: {renamed} renamed, {unknown} unregistered of {s.Flags.Count}";
     }
@@ -52,6 +55,7 @@ public static class SaveV2
         int from = VersionOf(list);
         fromVersion = from;
         renamed = 0;
+        if (from > Current) return list;   // a save from a newer build: left exactly as it is (AfterRead says so; the game should refuse it)
         var renames = FlagRegistry.Renames;
         var outSet = new List<string>(list.Count);
         var seen = new HashSet<string>();
@@ -72,8 +76,57 @@ public static class SaveV2
             }
             if (seen.Add(f)) outSet.Add(f);
         }
+        if (from < 3) Fill3(outSet);
         outSet.Add(VersionFlag + "=" + Current);
         return outSet;
+    }
+
+    // ---- save v3 fills (systems 12/02, DRAFT; Save compatibility and migration plan v1): computed changes that a rename
+    // cannot express. Each runs once on a save older than v3, on the plain flag list, and never removes a flag.
+
+    static string ValueOf(List<string> flags, string key)
+    {
+        string head = WorldState.ValuePrefix + key + "=";
+        foreach (var f in flags) if (f.StartsWith(head)) return f[head.Length..];
+        return null;
+    }
+    static void SetValue(List<string> flags, string key, string value)
+    {
+        string head = WorldState.ValuePrefix + key + "=";
+        flags.RemoveAll(f => f.StartsWith(head));
+        flags.Add(head + value);
+    }
+    static int IntOf(List<string> flags, string key, int fallback = 0) => int.TryParse(ValueOf(flags, key), out var v) ? v : fallback;
+
+    /// <summary>The five v3 fills. Public for the self-test.</summary>
+    public static void Fill3(List<string> flags)
+    {
+        // 1. a warrant with no heat behind it would never drain: seed the heat at the floor of its level
+        int wanted = IntOf(flags, "wanted");
+        if (wanted is > 0 and < 5 && ValueOf(flags, "law.heat") == null)
+        {
+            var row = LawDriver.Levels.Count > 0 ? LawDriver.Levels.FirstOrDefault(l => l.N == wanted) : null;
+            if (row == null) { LawDriver.Load(); row = LawDriver.Levels.FirstOrDefault(l => l.N == wanted); }
+            if (row != null) SetValue(flags, "law.heat", (row.Heat * 10).ToString());
+        }
+        // 2. the stand-in companion (Kaelin) walked beside the player before party slots existed
+        foreach (var id in CompanionRules.Ids)
+            if (flags.Contains("companion." + id + ".recruited") && !flags.Contains("companion." + id + ".dead") && !flags.Contains("companion." + id + ".soul")
+                && ValueOf(flags, "party.slot1") == null) SetValue(flags, "party.slot1", id);
+        // 3. the old single loyalty value seeds both trust tracks (DRAFT: read as 0-100)
+        foreach (var id in CompanionRules.Ids)
+        {
+            var loyal = ValueOf(flags, "companion." + id + ".loyalty");
+            if (loyal == null || !int.TryParse(loyal, out var l)) continue;
+            if (ValueOf(flags, "companion." + id + ".lantern") == null) SetValue(flags, "companion." + id + ".lantern", Math.Clamp(l, 0, 100).ToString());
+            if (ValueOf(flags, "companion." + id + ".iron") == null) SetValue(flags, "companion." + id + ".iron", Math.Clamp(l, 0, 100).ToString());
+        }
+        // 4. the companions have already seen the current Heart band: no false band-up or band-down talk on load
+        var band = ValueOf(flags, "heart.band");
+        if (band != null && ValueOf(flags, "companion.band_seen") == null) SetValue(flags, "companion.band_seen", band);
+        // 5. today's dawn has passed: a load never runs a dawn
+        var mins = ValueOf(flags, "clock.minutes");
+        if (mins != null && int.TryParse(mins, out var m) && ValueOf(flags, "time.dawn_day") == null) SetValue(flags, "time.dawn_day", WorldTime.DawnDayAt(m).ToString());
     }
 
     public static int VersionOf(IEnumerable<string> flags)
@@ -98,6 +151,18 @@ public static class SaveV2
         if (VersionOf(v2) != Current) errs.Add("save v2 self-test: version flag missing after migration");
         var again = Migrate(v2, out int from2, out int n2);
         if (from2 != Current || n2 != 0 || again.Count != v2.Count) errs.Add("save v2 self-test: migrating a v2 save changed it");
+        // v3 fills on a made-up v2 save
+        var old = new List<string> { VersionFlag + "=2", "ws.wanted=2", "companion.kaelin.recruited", "ws.companion.kaelin.loyalty=45", "ws.heart.band=good", "ws.clock.minutes=2000", "fest.brin" };
+        var v3 = Migrate(old, out int f3, out _);
+        int heat2 = LawDriver.Levels.FirstOrDefault(l => l.N == 2)?.Heat ?? -1;
+        if (f3 != 2 || !v3.Contains("ws.law.heat=" + heat2 * 10)) errs.Add("save v3 self-test: a warrant got no heat (" + string.Join(",", v3) + ")");
+        if (!v3.Contains("ws.party.slot1=kaelin") || !v3.Contains("ws.companion.kaelin.lantern=45") || !v3.Contains("ws.companion.kaelin.iron=45")) errs.Add("save v3 self-test: the companion fills failed");
+        if (!v3.Contains("ws.companion.band_seen=good") || !v3.Contains("ws.time.dawn_day=" + WorldTime.DawnDayAt(2000))) errs.Add("save v3 self-test: the band or dawn fill failed");
+        if (!v3.Contains("ws.companion.kaelin.loyalty=45") || !v3.Contains("fest.brin")) errs.Add("save v3 self-test: a fill removed a flag");
+        var v3b = Migrate(v3, out _, out _);
+        if (v3b.Count != v3.Count) errs.Add("save v3 self-test: migrating a v3 save changed it");
+        var dead = Migrate(new List<string> { "companion.kaelin.recruited", "companion.kaelin.dead" }, out _, out _);
+        if (dead.Any(x => x.StartsWith("ws.party.slot1="))) errs.Add("save v3 self-test: a dead companion was put in the party");
         return errs;
     }
 }

@@ -2,7 +2,7 @@
  "schemaVersion": 2,
  "status": "DRAFT",
  "source": "systems thread gen_flags.py: story thread quest_flags.json + game code literals + systems data. Flag audit v1 naming rules.",
- "saveFlagsVersion": 2,
+ "saveFlagsVersion": 3,
  "versionFlag": "save.v",
  "rules": "Flags are true or false. Anything with more than two states, a count or a number is a ws.<key>=<value> value. Every flag set or read must be listed here or covered by a prefix.",
  "prefixes": [
@@ -366,6 +366,36 @@
    "type": "value",
    "setBy": "Systems/RabbitFolk.cs",
    "note": "ws.rf.route (smuggler|sneak|force), ws.rf.warren (hostile)"
+  },
+  {
+   "prefix": "ws.emb.",
+   "type": "value",
+   "setBy": "Systems/EmbodimentSurge.cs",
+   "note": "ws.emb.<power>.use/.depth/.day"
+  },
+  {
+   "prefix": "ws.settle.",
+   "type": "value",
+   "setBy": "Systems/RaidCycle.cs",
+   "note": "ws.settle.<id>.state/.days"
+  },
+  {
+   "prefix": "ws.raid.",
+   "type": "value",
+   "setBy": "Systems/RaidCycle.cs",
+   "note": "ws.raid.<party>, .target"
+  },
+  {
+   "prefix": "ws.loan.",
+   "type": "value",
+   "setBy": "Systems/Purse.cs",
+   "note": "ws.loan.owed, ws.loan.week"
+  },
+  {
+   "prefix": "ws.ngplus.",
+   "type": "value",
+   "setBy": "Systems/SoulSave.cs + Rebirth",
+   "note": "ws.ngplus.run, .memory"
   }
  ],
  "renames": [

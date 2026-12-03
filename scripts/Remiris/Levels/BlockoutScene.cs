@@ -57,7 +57,7 @@ public partial class BlockoutScene : Node3D
     /// <summary>`--level-aerial=&lt;file.png&gt;`: a high camera over the level's start looking north, saved after a moment.</summary>
     async void Aerial(string file)
     {
-        var cam = new Camera3D { Name = "AerialCam", Far = 12000f, Near = 2f, Fov = 60f, Current = true };
+        var cam = new Camera3D { Name = "AerialCam", Far = 30000f, Near = 2f, Fov = 60f, Current = true };
         AddChild(cam);
         var c = Level.Start;
         // `--aerial-from=x,y,z` and `--aerial-at=x,z` (metres from the start); default: high in the north, looking south
@@ -98,9 +98,106 @@ public partial class BlockoutScene : Node3D
         Player.TeleportTo(Level.Start, Level.Course != null ? Level.Course.StartYaw : Mathf.Pi);
         foreach (var e in Level.Data.Errors) GD.PushWarning("[blockout] " + e);
         if (Level.Kit is RingTowerKit tower) tower.ToMoon += () => CallDeferred(MethodName.ToMoon);
-        if (Level.Kit is OverworldKit world) world.ToTower += () => CallDeferred(MethodName.ToTower);
+        if (Level.Kit is RegionKit world) world.ToLevel += lvl => CallDeferred(MethodName.Swap, lvl);
         if (Level.Kit is SliceKit slice) slice.ToPyre += () => CallDeferred(MethodName.Next);
         if (Slice && Level.Course != null) Level.Course.Completed += () => CallDeferred(MethodName.Next);
         if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--level-aerial=")) is { } shot) Aerial(shot["--level-aerial=".Length..]);
+        if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--level-perf=")) is { } perf && Level.Kit is RegionKit rk) Perf(rk, perf["--level-perf=".Length..]);
+    }
+
+    /// <summary>`--level=world --level-perf=&lt;file.json&gt;`: the performance sweep. Stands the player at each spot for 4 s
+    /// (turning a full circle), then rides the herds highway at 25 m/s; writes per-spot draw calls, objects, primitives,
+    /// frame and process times, StreamAt times, bodied people and wild animals, then quits.</summary>
+    async void Perf(RegionKit k, string file)
+    {
+        var spots = new (string id, float x, float z)[] { ("city_centre", 0, 60), ("lumen_ring_market", 150, -60), ("west_gate", -520, 0), ("old_castle", -700, -150),
+            ("groves_village", -600, -2470), ("reach_two_wells", 2120, -1560), ("veil_canopy", 1650, 1000), ("crowns_quarry", -2450, 220), ("saltmouth", 150, 2080), ("thrum_door", 2570, 660) };
+        var rows = new Godot.Collections.Array();
+        await ToSignal(GetTree().CreateTimer(2.0), SceneTreeTimer.SignalName.Timeout);
+        foreach (var (id, x, z) in spots)
+        {
+            Player.TeleportTo(Level.ToGlobal(new Vector3(x, 0, z)) + Vector3.Up * 2f, 0f);
+            k.StreamMaxMs = 0;
+            await ToSignal(GetTree().CreateTimer(1.0), SceneTreeTimer.SignalName.Timeout);
+            rows.Add(await Sample(k, id, 4.0, true));
+        }
+        // the ride: 25 m/s up the herds highway from the east gate to Volt, streaming cells as it goes
+        k.StreamMaxMs = 0;
+        var from = new Vector3(390, 0, -390); var to = new Vector3(2170, 0, -2400);
+        int builds0 = k.Builds;
+        var ride = new Godot.Collections.Dictionary { ["id"] = "ride_herds_highway_25mps" };
+        double worst = 0, sum = 0; int frames = 0; int maxDraw = 0;
+        float len = from.DistanceTo(to);
+        for (float t = 0; t < len / 25f; t += (float)GetProcessDeltaTime())
+        {
+            var at = from.Lerp(to, t * 25f / len);
+            Player.GlobalPosition = Level.ToGlobal(at) + Vector3.Up * 2f;
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            double ft = Performance.GetMonitor(Performance.Monitor.TimeProcess) * 1000.0;
+            worst = System.Math.Max(worst, ft); sum += ft; frames++;
+            maxDraw = System.Math.Max(maxDraw, (int)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame));
+        }
+        ride["frames"] = frames; ride["process_ms_avg"] = System.Math.Round(sum / System.Math.Max(1, frames), 2); ride["process_ms_max"] = System.Math.Round(worst, 2);
+        ride["stream_ms_max"] = System.Math.Round(k.StreamMaxMs, 2); ride["cells_built"] = k.Builds - builds0; ride["draw_calls_max"] = maxDraw;
+        rows.Add(ride);
+        var outp = new Godot.Collections.Dictionary
+        {
+            ["level"] = "world",
+            ["renderer"] = RenderingServer.GetCurrentRenderingDriverName(),
+            ["resolution"] = GetViewport().GetVisibleRect().Size.ToString(),
+            ["people_total"] = k.Npcs.Count,
+            ["npc_cap"] = k.NpcCap,
+            ["shops"] = k.Shops.Count,
+            ["homes"] = k.Homes.Count,
+            ["nodes"] = k.Nodes.Count,
+            ["cult_sites"] = k.CultSites.Count,
+            ["cells_total"] = k.TotalCells,
+            ["trees"] = k.Trees,
+            ["rows"] = rows
+        };
+        using (var f = FileAccess.Open(file, FileAccess.ModeFlags.Write)) f.StoreString(Json.Stringify(outp, "  "));
+        GetTree().Quit();
+    }
+
+    async System.Threading.Tasks.Task<Godot.Collections.Dictionary> Sample(RegionKit k, string id, double secs, bool turn)
+    {
+        int draws = 0, drawMax = 0, objs = 0, prims = 0, frames = 0, npcs = 0, wild = 0;
+        double proc = 0, procMax = 0, phys = 0, fps = 0, kit = 0; k.TickMaxMs = 0;
+        var start = Time.GetTicksMsec();
+        while ((Time.GetTicksMsec() - start) / 1000.0 < secs)
+        {
+            if (turn) Player.Rotation = Player.Rotation with { Y = (float)((Time.GetTicksMsec() - start) / 1000.0 / secs * System.Math.Tau) };
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            int dc = (int)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame);
+            draws += dc; drawMax = System.Math.Max(drawMax, dc);
+            objs = System.Math.Max(objs, (int)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalObjectsInFrame));
+            prims = System.Math.Max(prims, (int)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalPrimitivesInFrame));
+            double p = Performance.GetMonitor(Performance.Monitor.TimeProcess) * 1000.0;
+            proc += p; procMax = System.Math.Max(procMax, p);
+            phys += Performance.GetMonitor(Performance.Monitor.TimePhysicsProcess) * 1000.0;
+            fps += Performance.GetMonitor(Performance.Monitor.TimeFps); kit += k.TickMs;
+            npcs = System.Math.Max(npcs, k.ActiveNpcs); wild = System.Math.Max(wild, k.Wilds.Count);
+            frames++;
+        }
+        frames = System.Math.Max(1, frames);
+        return new Godot.Collections.Dictionary
+        {
+            ["id"] = id,
+            ["frames"] = frames,
+            ["draw_calls_avg"] = draws / frames,
+            ["draw_calls_max"] = drawMax,
+            ["objects_max"] = objs,
+            ["primitives_max"] = prims,
+            ["process_ms_avg"] = System.Math.Round(proc / frames, 2),
+            ["process_ms_max"] = System.Math.Round(procMax, 2),
+            ["physics_ms_avg"] = System.Math.Round(phys / frames, 2),
+            ["fps_avg"] = System.Math.Round(fps / frames, 1),
+            ["stream_ms_max"] = System.Math.Round(k.StreamMaxMs, 2),
+            ["world_tick_ms_avg"] = System.Math.Round(kit / frames, 3),
+            ["world_tick_ms_max"] = System.Math.Round(k.TickMaxMs, 2),
+            ["cells_loaded"] = k.Loaded.Count,
+            ["npcs_bodied_max"] = npcs,
+            ["wild_alive_max"] = wild
+        };
     }
 }

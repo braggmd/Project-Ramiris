@@ -33,6 +33,7 @@ public static class SystemsData
         errs.AddRange(Property.Validate());
         errs.AddRange(RabbitFolk.Validate());
         errs.AddRange(MusicRules.Validate());
+        errs.AddRange(QaRunner.Validate());
         return errs;
     }
 }

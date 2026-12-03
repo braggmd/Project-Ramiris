@@ -22,11 +22,11 @@
         "region": "old_castle",
         "dir": "west, near",
         "pos": [
-          -900,
-          0
+          -800,
+          -100
         ],
         "radius": 250,
-        "note": "between the west mountains and the city [Oriid Direct - 17:36 - 12/02/2026]"
+        "note": "between the west mountains and the city, with its pond; measured off Oriid's map v3 (levels thread 12/02) [Oriid Direct - 17:36 - 12/02/2026]"
       },
       {
         "id": "verdant_crowns",
@@ -84,11 +84,16 @@
         "region": "twin_mirrors",
         "dir": "north",
         "pos": [
-          300,
-          -1500
+          50,
+          -1680
         ],
-        "radius": 700,
-        "note": "the great lake that feeds the city; island castle with the ring tower (story proposal)"
+        "radius": 400,
+        "lakeEllipseM": [
+          345,
+          715
+        ],
+        "damZ": -925,
+        "note": "measured off Oriid's map v3 (levels thread 12/02): an ellipse about 345 m wide and 715 m tall, dam at z -925; the great lake that feeds the city; island castle with the ring tower (story proposal)"
       },
       {
         "id": "endless_reach",
@@ -161,7 +166,8 @@
     }
   },
   "ocean": {
-    "pick": "pending Oriid (he will look at both)",
+    "pick": "coast_far",
+    "pickedBy": "Oriid by card 17:46 ET 12/02: B, sea on the horizon (drawn map v2B); coast moved in to the drawn ~2100",
     "scenarios": {
       "coast_near": {
         "coastZ": 1300,
@@ -175,16 +181,21 @@
         "riverBarge": false
       },
       "coast_far": {
-        "coastZ": 3200,
-        "riverLengthM": 2650,
+        "coastZ": 2100,
+        "riverLengthM": 1550,
         "harbourAt": "a port town at the river mouth (Saltmouth, DRAFT name)",
         "fromCityWall": "a thin bright line of sea on the horizon from the walls and towers",
         "shallowsZ": [
-          3200,
-          3800
+          2100,
+          2700
         ],
+        "reefZ": 4000,
         "riverBarge": true
       }
+    },
+    "drawnMap": {
+      "coastZ": 2100,
+      "note": "Oriid's map v3 as measured by the levels thread (12/02): coast at the river mouth about z 2000-2200, reef at the 4000 edge"
     },
     "reefLine": "the map's sea ends at the reef; the Abyssal Graveyard lies past it (gap 2)"
   },
@@ -233,7 +244,7 @@
     "gaps": [
       {
         "id": "warren_gap",
-        "where": "far southeast, where the Peaks break the storm",
+        "where": "far southeast, where the Peaks break the storm; on the map's cut SE corner (the diagonal x+z=5650), along-edge span 300-1100 m, thin storm, land runs 1100 m out (levels EdgeStorm, 12/02)",
         "leadsTo": "the Frostshatter Peaks and the Rabbit Folk (the Deep Warren, Draw)",
         "required": true,
         "from": "[Oriid Direct - 17:36 - 12/02/2026]",
@@ -254,7 +265,7 @@
       },
       {
         "id": "colony_pass",
-        "where": "west, behind the Observatory",
+        "where": "west, behind the Observatory and Pyre (-2620,-300); edge span z -700..100 (levels EdgeStorm, 12/02)",
         "leadsTo": "one colony-era ruin (found documents, colony group)",
         "entry": "the old colony road the map shows ending at a rockfall; climb over it (or Draw/Pyre clears it)",
         "hint": "a Scholar's note about 'the road before the rockfall'",
@@ -564,7 +575,7 @@
         "to": [
           "azure_expanse"
         ],
-        "lengthM": "750 (coast_near) or 2650 (coast_far)",
+        "lengthM": 1550,
         "kind": "towpath along the river"
       },
       {
@@ -696,6 +707,12 @@
           "runS": 431,
           "gallopS": 200,
           "gameMinutesRun": 258
+        },
+        {
+          "road": "river_road",
+          "runS": 238,
+          "gallopS": 111,
+          "gameMinutesRun": 143
         }
       ]
     },

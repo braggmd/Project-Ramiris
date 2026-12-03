@@ -169,10 +169,9 @@ public partial class Blockout : Node3D
         ["moon"] = b => SiteKit.Attach<MoonKit>(b),
         ["ring_tower"] = b => SiteKit.Attach<RingTowerKit>(b),
         ["overtime"] = b => SiteKit.Attach<OvertimeKit>(b),
-        ["overworld_central"] = b => SiteKit.Attach<OverworldKit>(b),
         ["slice_spaces"] = b => SiteKit.Attach<SliceKit>(b),
         ["act2_spaces"] = b => SiteKit.Attach<SliceKit>(b),
-        ["overworld_north"] = b => SiteKit.Attach<GrovesKit>(b),
+        ["world"] = b => SiteKit.Attach<RegionKit>(b),
     };
     public Node Kit { get; private set; }
     /// <summary>The Keeper arena's pieces and hooks (null when the file has no Keeper).</summary>

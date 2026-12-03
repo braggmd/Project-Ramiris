@@ -6,6 +6,7 @@ using Remiris.Levels;
 using Remiris.Shared;
 using Remiris.Story;
 using Remiris.World;
+using Remiris.Systems;
 
 namespace Remiris.Tests;
 
@@ -186,33 +187,177 @@ public partial class CoreLoopTest
             $"rooms={rooms} ({lv.Data.Errors.Count}/{lv.Data.Rooms.Count}) missing={string.Join(",", missing)} brin={notBrin} pell={isPell} choke={choke}", "levels");
     }
 
-    async Task NorthRegionTests(Vector3 origin)
+    async Task OuterRegionTests(Vector3 origin)
     {
-        // ---- 26. the north region: the lake, the Groves round it, the clearings' talks, the Chime Storm hollow
-        StoryFlags.ClearPrefix("companion.kaelin");
-        var lv = Blockout.Build(this, "overworld_north", origin, null, spawnFoes: false);
+        // ---- 27. the edge storm's bands and gaps (pure)
+        {
+            var was = EdgeStorm.ReefOpen;
+            EdgeStorm.ReefOpen = () => false;
+            var B = EdgeStorm.Band.None;
+            bool bands = EdgeStorm.At(0, -3300).band == B && EdgeStorm.At(0, -3700).band == EdgeStorm.Band.Rotting && EdgeStorm.At(0, -4050).band == EdgeStorm.Band.Hem
+                && EdgeStorm.At(-1500, -4150).band == EdgeStorm.Band.WhiteWall && EdgeStorm.At(2000, -4250).band == EdgeStorm.Band.Gone;
+            // the SE corner is cut on the diagonal x + z = 5650; the warren gap sits on it (a thin Hem, then land out to Draw)
+            bool warren = EdgeStorm.At(3362, 2372).band == EdgeStorm.Band.Hem && EdgeStorm.At(3674, 2684) is { band: EdgeStorm.Band.None, gap.Id: "warren_gap" }
+                && EdgeStorm.At(3660, 2370) is { band: EdgeStorm.Band.None, gap.Id: "warren_gap" } && EdgeStorm.At(4133, 3143).band == EdgeStorm.Band.Hem
+                && EdgeStorm.At(2160, 3574).band == EdgeStorm.Band.Hem && EdgeStorm.At(2330, 3744).band == EdgeStorm.Band.Gone
+                && EdgeStorm.At(4060, 1000).band == EdgeStorm.Band.Hem && EdgeStorm.At(4300, 1000).band == EdgeStorm.Band.Gone;
+            bool colony = EdgeStorm.At(-4400, -300) is { band: EdgeStorm.Band.None, gap.Id: "colony_pass" } && EdgeStorm.At(-4950, -300).band == EdgeStorm.Band.Hem && EdgeStorm.At(-4400, 600).band == EdgeStorm.Band.Gone;
+            bool reefShut = EdgeStorm.At(-400, 4050).band == EdgeStorm.Band.Currents && EdgeStorm.At(-400, 3500).band == B && EdgeStorm.At(-400, 3850).band == EdgeStorm.Band.Rotting;
+            EdgeStorm.ReefOpen = () => true;
+            bool reefOpen = EdgeStorm.At(-400, 4800) is { band: EdgeStorm.Band.None, gap.Id: "graveyard_gap" } && EdgeStorm.At(1500, 4050).band == EdgeStorm.Band.Currents;
+            EdgeStorm.ReefOpen = was;
+            // the bands applied: Hem hurts and strikes, the White Wall slows, past it the flash and white stone; the warren's land sets its flag
+            StoryFlags.ClearPrefix("edge.");
+            var st = new EdgeStorm { Name = "StormTest" };
+            AddChild(st);
+            for (int i = 0; i < 300; i++) st.Step(new Vector3(0, 0, -4050), 0.05f);   // 15 s of Hem
+            bool hem = st.Taken >= EdgeStorm.HemDps * 14f && st.Strikes >= 2;
+            float before = st.Taken;
+            for (int i = 0; i < 40; i++) st.Step(new Vector3(0, 0, -4150), 0.05f);
+            bool wall = st.Taken > before && st.Slow < 0.85f;
+            st.Step(new Vector3(0, 0, -4210), 0.05f);
+            bool stone = st.Calcified;
+            var st2 = new EdgeStorm { Name = "StormTest2" };
+            AddChild(st2);
+            st2.Step(new Vector3(3362, 0, 2372), 0.1f); st2.Step(new Vector3(3674, 0, 2684), 0.1f);
+            bool found = StoryFlags.Has("edge.gap.rabbit_folk") && st2.Found.Contains("warren_gap");
+            bool ids = Godot.FileAccess.GetFileAsString("res://data/world/overworld.json") is var ow && EdgeStorm.Gaps.All(g => ow.Contains("\"" + g.Id + "\"") && ow.Contains(g.Flag));
+            st.QueueFree(); st2.QueueFree(); await Frames(1);
+            StoryFlags.ClearPrefix("edge.");
+            Check(bands && warren && colony && reefShut && reefOpen && hem && wall && stone && found && ids,
+                "levels (edge storm): the rotting edge warns, the Hem burns 3/s with lightning, the White Wall burns and slows, past 200 m white stone; the SE corner is cut on the drawn diagonal and the warren gap there is a thin Hem then unmarked land out to Draw, the colony pass stands the storm 900 m out, the reef's gap opens only on the calm night and the sea's currents turn swimmers back; the gaps and flags are overworld.json's",
+                $"bands={bands} warren={warren} colony={colony} reef={reefShut}/{reefOpen} hem={hem} ({st.Taken:0}/{st.Strikes}) wall={wall} stone={stone} found={found} ids={ids}", "levels");
+        }
+
+        await WorldTests(origin);
+        await WorldLifeTests(origin);
+    }
+
+    async Task WorldTests(Vector3 origin)
+    {
+        // ---- 28. the whole overworld as one streaming level on map v3
+        StoryFlags.ClearPrefix("travel."); StoryFlags.ClearPrefix("companion.kaelin"); CityClock.Reset();
+        var lv = Blockout.Build(this, "world", origin, null, spawnFoes: false);
         await Frames(3);
-        var k = (GrovesKit)lv.Kit;
-        bool built = lv.Data.Errors.Count == 0 && lv.Data.Rooms.Count == 10 && lv.OpenGround.Size.X > 3000f && k.Trees > 300 && k.Road.Count == 4;
-        var mm = ((MultiMeshInstance3D)lv.GetNode("Groves")).Multimesh;
-        bool clear = true;
-        for (int i = 0; i < mm.InstanceCount; i++) { var t = mm.GetInstanceTransform(i).Origin; if (new Vector2(t.X, t.Z).DistanceTo(k.LakeAt) < k.LakeRadius || lv.Data.Rooms.Any(r => new Vector2(t.X - r.At.X, t.Z - r.At.Z).Length() < r.Radius)) { clear = false; break; } }
-        bool lake = lv.GetNodeOrNull("Kit_GrovesKit") != null || k.GetNodeOrNull("Lake") != null;
-        var missing = k.Spots.Where(sp => !FileAccess.FileExists("res://data/dialogue/" + sp.Talk + ".json")).Select(sp => sp.Talk).ToList();
-        var test = k.Spots.First(sp => sp.Id == "gr_kaelin_test");
-        k.Feet = test.At; k.Step(0.1f);
-        bool gated = !k.Talk.Running;
-        var meet = k.Spots.First(sp => sp.Id == "gr_kaelin_meet");
-        k.Feet = meet.At; k.Step(0.1f);
-        bool met = k.Talk.Running && k.Talk.Id == "a3_kaelin_meet";
-        k.Talk.Through(); k.Step(0.1f);
-        bool calm = !k.ChimeStorm;
-        k.Feet = k.Clearings["gr_storm"] + Vector3.Up * 0.5f + lv.GlobalBasis * new Vector3(60f, 0, 0); k.Step(0.1f);
+        var k = (RegionKit)lv.Kit;
+        Vector3 L(float x, float z) => lv.ToGlobal(new Vector3(x, 0, z));
+        bool built = lv.Data.Errors.Count == 0 && lv.OpenGround.Size.X >= 10000f && k.Settlements.Count == 6 && k.Camps.Count == 4 && k.Gates.Count == 5 && k.Rivers.Count == 2;
+        // the seven labyrinth entrances at their map v3 sites, each a door to its block-out
+        var want = new System.Collections.Generic.Dictionary<string, Vector2> { ["pyre"] = new(-2620, -300), ["hoarfrost"] = new(-1930, 1110), ["volt"] = new(2170, -2520), ["aqua"] = new(450, 2370), ["thrum"] = new(2570, 590), ["dawnlight"] = new(-1780, -2120), ["draw"] = new(3660, 2370) };
+        bool labs = want.All(w => k.Doors.Any(d => d.Level == w.Key && lv.ToLocal(d.At) is var p && new Vector2(p.X, p.Z).DistanceTo(w.Value) < 5f && Godot.FileAccess.FileExists(BlockoutData.Folder + w.Key + "_blockout.json")))
+            && k.Doors.Any(d => d.Level == "ring_tower");
+        bool pyreWest = k.Doors.First(d => d.Level == "pyre") is var pd && lv.ToLocal(pd.At).X < -2000f && EdgeStorm.At(-2620, -300).band == EdgeStorm.Band.None;
+        bool insideStorm = k.Doors.Where(d => d.Level != "draw").All(d => lv.ToLocal(d.At) is var p && EdgeStorm.At(p.X, p.Z).band is EdgeStorm.Band.None);
+        string level = ""; k.ToLevel += l => level = l;
+        k.Feet = k.Doors.First(d => d.Level == "thrum").At + Vector3.Up * 0.5f; k.Step(0.1f);
+        bool door = level == "thrum";
+        // streaming: near the city only the near cells exist; walking to the Reach swaps them
+        k.StreamAt(Vector3.Zero);
+        int nearCity = k.Loaded.Count; var cityCells = k.Loaded.Keys.ToHashSet();
+        k.StreamAt(new Vector3(1900, 0, -1900));
+        bool stream = k.TotalCells > 60 && nearCity > 0 && nearCity < k.TotalCells / 2 && k.Loaded.Count > 0 && !k.Loaded.Keys.All(cityCells.Contains) && k.Trees > 12000;
+        var treesFree = k.Loaded.Values.All(n => { var mm = n.Multimesh; for (int i = 0; i < mm.InstanceCount; i++) { var t = mm.GetInstanceTransform(i).Origin; if (((t.X - 50f) / 365f) * ((t.X - 50f) / 365f) + ((t.Z + 1680f) / 735f) * ((t.Z + 1680f) / 735f) < 1f) return false; } return true; });
+        // waystones: eight from overworld.json, lit by Use; travel costs an hour a km; refused when wanted
+        bool stones = k.Waystones.Count == 8 && Godot.FileAccess.GetFileAsString("res://data/world/overworld.json") is var ow && k.Waystones.All(w => ow.Contains(w.Flag));
+        var farms = k.Waystones.First(w => w.Region == "east_farms"); var reach = k.Waystones.First(w => w.Region == "endless_reach");
+        k.Feet = farms.At; k.Step(0.1f, true); k.Step(0.1f, false);
+        bool refusedUnlit = !k.TravelTo(reach.Id, farms);
+        k.Feet = reach.At; k.Step(0.1f, true); k.Step(0.1f, false);
+        bool lit = farms.Lit && reach.Lit;
+        float h0 = CityClock.Hour;
+        WorldState.Set("wanted", 2);
+        bool refusedWanted = !k.TravelTo(farms.Id, reach);
+        WorldState.Set("wanted", 0);
+        k.Feet = null;
+        bool went = k.TravelTo(farms.Id, reach);
+        float hours = (CityClock.Hour - h0 + 24f) % 24f;
+        int km = Mathf.CeilToInt((farms.At with { Y = 0 }).DistanceTo(reach.At with { Y = 0 }) / 1000f);
+        bool clock = Mathf.IsEqualApprox(hours, km, 0.05f);
+        // roads and the river: the west road leads from the west gate to Pyre, the river from the south gate to the sea
+        bool roads = k.Roads.Count == 7 && lv.ToLocal(k.Roads[0][^1]) is var end && new Vector2(end.X, end.Z).DistanceTo(new Vector2(-2620, -300)) < 1f
+            && k.Rivers.Any(r => lv.ToLocal(r[^1]).Z > 2100f && lv.ToLocal(r[0]).Z < 600f);
+        // the Groves' talks and storm came along
+        bool groves = k.Spots.Any(sp => sp.Talk == "a3_kaelin_meet") && k.Spots.Where(sp => sp.Talk.Length > 0).All(sp => Godot.FileAccess.FileExists("res://data/dialogue/" + sp.Talk + ".json"));
+        k.Feet = lv.ToGlobal(new Vector3(-450, 0.5f, -3050)); k.Step(0.1f);
         bool storm = k.ChimeStorm;
+        k.Feet = null;
         lv.QueueFree(); await Frames(2);
-        StoryFlags.ClearPrefix("companion.kaelin");
-        Check(built && clear && lake && missing.Count == 0 && gated && met && calm && storm,
-            "levels (north region): the Twin Mirrors with its dam, the grove road up the west shore to the Wardens' village, woods everywhere else and never in the lake or a clearing; each clearing's talk is a real file and plays (Kaelin's test only after meeting him); the storm hollow's reach brings a Chime Storm",
-            $"built={built} ({lv.Data.Errors.Count}/{lv.Data.Rooms.Count}/{k.Trees}/{k.Road.Count}) clear={clear} lake={lake} missing={string.Join(",", missing)} kaelin={gated}/{met} storm={calm}/{storm}", "levels");
+        StoryFlags.ClearPrefix("travel."); StoryFlags.ClearPrefix("raid."); StoryFlags.ClearPrefix("settle."); StoryFlags.ClearPrefix("rf."); CityClock.Reset();
+        Check(built && labs && pyreWest && insideStorm && door && stream && treesFree && stones && refusedUnlit && lit && refusedWanted && went && clock && roads && groves && storm,
+            "levels (world): the whole overworld is one level on map v3: the walled city with five gates, the Old Castle and the lake where overworld.json now has them, the seven labyrinth entrances at their sites (Pyre in the west Crowns) each loading its block-out, the ring tower's door, woods streamed by cell near the player, eight waystones lit by Use with travel costing an hour a km and refused when wanted, the roads and the river to the sea, the Groves' clearings and Chime Storm",
+            $"built={built} ({lv.Data.Errors.Count}/{k.Settlements.Count}/{k.Camps.Count}/{k.Gates.Count}/{k.Rivers.Count}) labs={labs} pyre={pyreWest} inside={insideStorm} door={door} stream={stream} ({nearCity}/{k.Loaded.Count}/{k.TotalCells}/{k.Trees}) clear={treesFree} stones={stones} travel={refusedUnlit}/{lit}/{refusedWanted}/{went} clock={clock} ({hours}/{km}) roads={roads} groves={groves} storm={storm}", "levels");
+    }
+
+    async Task WorldLifeTests(Vector3 origin)
+    {
+        // ---- 29. the world's life: people on district schedules, shops, homes, the shelter, nodes, ecology, Cult sites, Keepers
+        CityClock.Reset(); StoryFlags.ClearPrefix("home."); StoryFlags.ClearPrefix("labyrinth.");
+        var lv = Blockout.Build(this, "world", origin, null, spawnFoes: false);
+        await Frames(3);
+        var k = (RegionKit)lv.Kit;
+        k.FreezeFoes = true;
+        Vector3 L(float x, float z) => lv.ToGlobal(new Vector3(x, 0, z));
+        // people: every district file has its regulars, on their job's place for the part of day
+        var files = DirAccess.GetFilesAt("res://data/world/districts").Where(f => f.EndsWith(".json")).Select(f => f[..^5]).ToList();
+        bool people = files.All(f => k.Npcs.Any(n => n.District == f)) && k.Npcs.Count > 300 && k.Settlements.All(st => k.Npcs.Any(n => n.District == st.Id));
+        var dayWords = k.Npcs.Select(n => n.Word).ToList();
+        CityClock.Advance(14 * 60);   // into the night
+        k.LifeStep(L(0, 0), 0.25f);
+        bool sched = CityClock.Part == DayPart.Night && k.Npcs.Count(n => n.Word == "home") > k.Npcs.Count / 3 && !k.Npcs.Select(n => n.Word).SequenceEqual(dayWords);
+        CityClock.Reset(); CityClock.Advance(5 * 60);   // mid-morning
+        k.LifeStep(L(0, 0), 0.25f);
+        int bodies = k.ActiveNpcs;
+        bool cap = bodies > 0 && bodies <= k.NpcCap && k.Npcs.Where(n => n.Body != null).All(n => (n.Pos with { Y = 0 }).DistanceTo(L(0, 0) with { Y = 0 }) <= k.NpcRange);
+        bool director = k.NpcsNear(L(0, 0), 200f).Any() && !k.NpcsNear(L(-4500, -4500), 50f).Any();
+        // shops: the four shop kinds in the city; Use opens one
+        bool shops = new[] { "bakery", "stall", "tavern", "forge" }.All(w => k.Shops.Any(sh => sh.Kind == w));
+        string opened = ""; k.ShopOpened += (dd, kind) => opened = dd + "/" + kind;
+        var shop0 = k.Shops[0]; k.Feet = shop0.At; k.Step(0.1f, true); k.Step(0.1f, false);
+        bool shopUse = opened == shop0.District + "/" + shop0.Kind;
+        // homes: every district-sold home and business has a door; every world home sits at its settlement; Act 1 shuts the city's
+        bool homes = Property.Defs.Values.Where(dd => !dd.World).All(dd => dd.Places.Where(k.DistrictAt.ContainsKey).All(pl => k.Homes.Any(h => h.Id == dd.Id && h.Place == pl)))
+            && Property.Defs.Values.Where(dd => dd.World).All(dd => k.Homes.Any(h => h.Id == dd.Id && h.World));
+        var room = k.Homes.First(h => !h.World && Property.Get(h.Id).RentWeek > 0);
+        bool shut = Property.Block(room.Id, room.Place).Contains("Act");
+        WorldState.Set("act", 2); Purse.Earn(5000, "test");
+        k.Feet = room.At; k.Step(0.1f, true); k.Step(0.1f, false); bool asked = !Property.Owns(room.Id, room.Place);
+        k.Step(0.1f, true); k.Step(0.1f, false);
+        bool bought = asked && Property.Owns(room.Id, room.Place);
+        WorldState.Set("act", 1);
+        // the shelter: a Warrenrow door to the shelter rooms
+        string level = ""; k.ToLevel += l => level = l;
+        var sd = k.Doors.First(dr => dr.Id == "shelter_door");
+        k.Feet = sd.At + Vector3.Up * 0.5f; k.Step(0.1f); k.Step(0.1f);
+        bool shelter = level == "slice_spaces" && (sd.At with { Y = 0 }).DistanceTo(k.DistrictAt["warrenrow"].at with { Y = 0 }) < 120f;
+        k.Feet = null;
+        // gathering: nodes in the regions ecology.json names, taken into the pack and back after their days
+        var node = k.Nodes.First(n => n.Parts.Length == 0);
+        int had = Remiris.Systems.Items.Count(node.Gives[0]);
+        bool took = k.Gather(node) && Remiris.Systems.Items.Count(node.Gives[0]) == had + 1 && !k.NodeReady(node);
+        CityClock.Advance(node.Respawn * 1440);
+        bool back = k.NodeReady(node);
+        bool nodes = k.Nodes.Count >= 30 && k.Nodes.All(n => k.RegionAreas.ContainsKey(n.Region)) && took && back;
+        // ecology: ticks in the Reach spawn its rows behind the player, off the waystones; far ones despawn
+        k.Feet = L(1750, -1600) + Vector3.Up * 0.5f;
+        (string creature, int count)? got = null;
+        for (int i = 0; i < 12 && got == null; i++) got = k.EcoTick(L(1750, -1600));
+        bool eco = got != null && k.Wilds.Count >= 1 && k.Wilds.All(w => (w.Home with { Y = 0 }).DistanceTo(L(1750, -1600) with { Y = 0 }) >= EcologySpawner.SpawnRingMin - 1f && k.Waystones.All(ws => (ws.At with { Y = 0 }).DistanceTo(w.Home with { Y = 0 }) >= EcologySpawner.KeepClearOf));
+        int spawned = k.Wilds.Count;
+        k.Feet = L(-2750, 250) + Vector3.Up * 0.5f;
+        for (int i = 0; i < 3; i++) k.EcoTick(L(-2750, 250));
+        bool gone = k.Wilds.All(w => w.Region != "endless_reach");
+        k.Feet = null;
+        // Cult sites per wild region; the Keepers' lights over the seven doors go out once the Keeper falls
+        bool cult = k.CultSites.Count == 8 && k.CultSites.All(c => k.RegionAreas.ContainsKey(c.Region));
+        bool keepers = k.Keepers.Count == 7 && k.Keepers["pyre"].light.Visible;
+        StoryFlags.Set("labyrinth.pyre.keeper");
+        k.Feet = L(-2620, -280); k.Step(0.1f);
+        keepers &= !k.Keepers["pyre"].light.Visible && k.Keepers["volt"].light.Visible;
+        k.Feet = null;
+        lv.QueueFree(); await Frames(2);
+        StoryFlags.ClearPrefix("home."); StoryFlags.ClearPrefix("labyrinth."); CityClock.Reset();
+        Check(people && sched && cap && director && shops && shopUse && homes && shut && bought && shelter && nodes && eco && gone && cult && keepers,
+            "levels (world life): every district's regulars and the Reach's people walk their job's schedule by part of day (home at night), only the nearest 16 out of doors within 120 m get a body, the director can ask who is near; the bakery, stall, tavern and forge doors open their shops; every home and business sold in a district has a door and every world home sits at its settlement (city homes shut until Act 2, then Use twice rents); the Warrenrow shelter door loads the shelter rooms; gathering nodes sit in ecology.json's regions and come back after their days; the ecology spawner fills the Reach 90-160 m behind the player off the waystones and drops them once far and unseen; a Cult site in each wild region; the Keepers' lights over the seven doors go out when they fall",
+            $"people={people} ({k.Npcs.Count}) sched={sched} cap={cap} ({bodies}) director={director} shops={shops} ({k.Shops.Count}) use={shopUse} homes={homes} ({k.Homes.Count}) shut={shut} bought={bought} shelter={shelter} ({level}) nodes={nodes} ({k.Nodes.Count} {took}/{back}) eco={eco} ({got?.creature}x{got?.count}, {spawned}) gone={gone} cult={cult} keepers={keepers} ({k.Keepers.Count})", "levels");
     }
 }
