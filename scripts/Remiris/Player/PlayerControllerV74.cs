@@ -35,7 +35,7 @@ public partial class PlayerController
     }
 
     bool MenuBlocksDown()
-        => MenuOpen || PauseOpen || Remiris.Tuning.TuningStation.Active != null || Remiris.Debugging.TestRoomPanel.IsOpen
+        => MenuOpen || PauseOpen || CutsceneLock || Remiris.Tuning.TuningStation.Active != null || Remiris.Debugging.TestRoomPanel.IsOpen
            || GetViewport()?.GuiGetFocusOwner() is LineEdit or TextEdit;
 
     /// <summary>Physics. Down alone does nothing. Down plus a shoulder does not two-hand.</summary>

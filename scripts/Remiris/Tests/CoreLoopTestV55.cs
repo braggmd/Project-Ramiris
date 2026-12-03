@@ -1015,6 +1015,8 @@ public partial class CoreLoopTest
         Check(cleaverOnly,
             "Festival Stop restores the Cleaver-only pack it set aside, and does not load the debug kit",
             $"L={P.Inventory.LeftHand?.Def.Id} mag={P.Inventory.EquippedMagazine?.Def.Id} grid={P.Inventory.Items.Count} crystal={P.Inventory.CountOf(ItemDatabase.CrystalKinetic)} vials={P.Inventory.CountOf(ItemDatabase.EchoVial)}");
+        P.Inventory.LoadDebugKit();
+        P.CutsceneLock = false;
 
         // naming guard + version
         string readme = FileAccess.GetFileAsString("res://README.md");

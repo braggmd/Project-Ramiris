@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.Json;
 using Godot;
 using Remiris.Core;
+using Remiris.Player;
 using Remiris.Shared;
 using Remiris.Story;
 
@@ -25,8 +26,32 @@ public sealed class TalkCard
 
     public TalkCard(Func<StoryUi> ui) => _ui = ui;
 
+    PlayerController _who;
+    bool _hadLock, _holding, _exitHooked;
+
+    void TakeLock()
+    {
+        if (_holding) return;
+        var ui = _ui();
+        if (ui == null || !ui.IsInsideTree()) return;
+        if (!_exitHooked) { ui.TreeExiting += ReleaseLock; _exitHooked = true; }
+        _who = ui.GetTree().GetFirstNodeInGroup("player") as PlayerController;
+        if (_who == null || !GodotObject.IsInstanceValid(_who)) return;
+        _hadLock = _who.CutsceneLock;
+        _who.CutsceneLock = true;
+        _holding = true;
+    }
+
+    void ReleaseLock()
+    {
+        if (!_holding) return;
+        if (_who != null && GodotObject.IsInstanceValid(_who)) _who.CutsceneLock = _hadLock;
+        _holding = false;
+    }
+
     /// <summary>Start talk <paramref name="id"/>. <paramref name="speakerAs"/> replaces the file's first speaker's name;
-    /// <paramref name="skip"/> drops lines by speaker (a companion who is not here).</summary>
+    /// <paramref name="skip"/> drops lines by speaker (a companion who is not here). The player's cutscene lock is set
+    /// for the card and put back to whatever it was when the card closes.</summary>
     public bool Start(string id, string speakerAs = "", Func<string, bool> skip = null)
     {
         var errors = new List<string>();
@@ -34,6 +59,7 @@ public sealed class TalkCard
         if (data == null || errors.Count > 0) { Ended?.Invoke(id); return false; }
         Id = id; _as = speakerAs ?? ""; _skip = skip ?? (_ => false);
         Session = new Dialogue.Session(data);
+        TakeLock();
         Show();
         return true;
     }
@@ -42,7 +68,7 @@ public sealed class TalkCard
     void Show()
     {
         while (Session.Current != null && Session.Options.Count == 0 && _skip(Session.Who)) Session.Choose(0);
-        if (Session.Done) { _ui().Close(); Ended?.Invoke(Id); return; }
+        if (Session.Done) { ReleaseLock(); _ui().Close(); Ended?.Invoke(Id); return; }
         if (_first == "") _first = Session.Who;
         string who = _as != "" && Session.Who == _first ? _as : Session.Who;
         Shown.Add(who);

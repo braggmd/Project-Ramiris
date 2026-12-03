@@ -164,6 +164,40 @@ public partial class CoreLoopTest
             "v7.4 a bandage cannot start while a talk locks the player, and D-pad up still starts one once that lock is clear",
             $"held={talkHolds} clear={talkClear} committing={P.HealCommitting} stacks={inv.CountOf(ItemDatabase.FieldBandage)}/{lockStacks} starts={P.HealStarts}", "input");
 
+        await JoyButton(Godot.JoyButton.DpadDown, true);
+        await Frames(2);
+        bool downOpen = P.DownMod;
+        P.CutsceneLock = true;
+        await Frames(2);
+        bool downHeld = !P.DownMod;
+        P.CutsceneLock = false;
+        await Frames(2);
+        bool downBack = P.DownMod;
+        await JoyButton(Godot.JoyButton.DpadDown, false);
+        await Frames(2);
+        Check(downOpen && downHeld && downBack && !P.DownMod,
+            "v7.4 D-pad Down is blocked while a talk holds CutsceneLock, and it works again when that lock is clear",
+            $"open={downOpen} held={downHeld} back={downBack}", "input");
+
+        var talkUi = new Remiris.Story.StoryUi { Name = "LockTalk" };
+        AddChild(talkUi);
+        var card = new Remiris.Levels.TalkCard(() => talkUi);
+        P.CutsceneLock = true;
+        bool cardOn = card.Start("a2_thrum_door") && P.CutsceneLock;
+        card.Through();
+        bool cardKept = !card.Running && P.CutsceneLock;
+        P.CutsceneLock = false;
+        bool cardSet = card.Start("a2_thrum_door") && P.CutsceneLock;
+        card.Through();
+        bool cardCleared = !card.Running && !P.CutsceneLock;
+        talkUi.QueueFree();
+        Remiris.Core.StoryFlags.Clear("thrum.gift_given");
+        P.CutsceneLock = false;
+        P.Inventory.LoadDebugKit();
+        Check(cardOn && cardKept && cardSet && cardCleared,
+            "a talk card sets CutsceneLock and puts back the lock the player already had when the card closes",
+            $"prior held={cardOn} restored={cardKept} fresh set={cardSet} cleared={cardCleared}", "input");
+
         ReleaseAll();
         await Frames(30);
         YardActor.ClearAll();
