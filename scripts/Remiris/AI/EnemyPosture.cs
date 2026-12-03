@@ -23,8 +23,8 @@ public partial class EnemyAI
     MeshInstance3D _postureBack, _postureFill;
     StandardMaterial3D _postureFillMat;
 
-    /// <summary>Its full health: the def, or more when a boss file raised it (the Cinder Warden's 1500 on a Warden body).</summary>
-    float PostureHealthBase => Mathf.Max(Def.MaxHealth, Health?.MaxHealth ?? 0f);
+    /// <summary>Its full health: the def, or a boss file's health when a BossRunner drives it (the Cinder Warden's 1500 on a Warden body).</summary>
+    float PostureHealthBase => GetNodeOrNull("BossRunner") != null ? Mathf.Max(Def.MaxHealth, Health?.MaxHealth ?? 0f) : Def.MaxHealth;
     public bool HeavyBody => Kind == ThrallKind.Hulk || PostureHealthBase >= 1000f;
 
     /// <summary>Posture a foe can take before it breaks (PROTOTYPE: a third of its health, kept between 40 and 400).</summary>

@@ -30,7 +30,7 @@ public partial class EnemyAI
             _feelBang.Visible = tell;
             if (tell)
             {
-                float wind = CurMove?.Windup ?? Def.WindupTime;
+                float wind = WindupTimeNow;
                 float k = Mathf.Clamp(StateTime / Mathf.Max(0.05f, wind), 0f, 1f);   // fills toward the hit
                 bool peril = CurrentPeril != Peril.None;   // v9: art thread's tell kit (vault Claude/art/Enemy_tells_kit_v1_OPTION.md):
                 // a perilous move: crimson #b0182c ring and a white diamond over the head; ordinary: an orange ring and "!", which

@@ -12,7 +12,7 @@ public enum Peril { None, Thrust, Sweep, Grab }
 
 /// <summary>One enemy attack. Reach is added to the body's own reach; Lunge drives the body forward during the strike;
 /// Chain = quick follow-up strikes without a full recovery; MinRange keeps gap-closers for when there is a gap;
-/// Cooldown is per move.</summary>
+/// Cooldown is per move. A Windup/Strike/Recover of 0 uses the body's own timing (EnemyDef).</summary>
 public sealed record FoeMove(string Id, string Name, float Windup, float Strike, float Recover, float ReachAdd, float DmgMult,
     float KnockMult, Peril Peril, float Lunge, int Chain, float MinRange, float Weight, float Cooldown);
 
@@ -29,7 +29,7 @@ public static class FoeMoves
     {
         ["cultist"] = new FoeMove[]
         {
-            new("slash",    "Slash",          0.40f, 0.15f, 0.60f, 0.0f, 1.0f, 1.0f, Peril.None,   0.0f, 0, 0f,   3f, 0f),
+            new("slash",    "Slash",          0f,    0f,    0f,    0.0f, 1.0f, 1.0f, Peril.None,   0.0f, 0, 0f,   3f, 0f),
             new("two_cut",  "Two-cut",        0.32f, 0.12f, 0.70f, 0.0f, 0.8f, 0.8f, Peril.None,   0.3f, 1, 0f,   2f, 2.5f),
             new("thrust",   "Lunging thrust", 0.75f, 0.20f, 0.90f, 1.4f, 1.4f, 1.3f, Peril.Thrust, 1.6f, 0, 1.4f, 1.5f, 4f),
             new("leg_sweep","Leg sweep",      0.70f, 0.18f, 0.90f, 0.3f, 1.1f, 0.6f, Peril.Sweep,  0.4f, 0, 0f,   1f, 6f),
@@ -110,10 +110,12 @@ public partial class EnemyAI
             PerilousStarted++;
             Remiris.Audio.AudioHooks.Play("sting_chase", GlobalPosition);
         }
-        return CurMove.Windup;
+        return CurMove.Windup > 0f ? CurMove.Windup : fallback;
     }
 
-    float StrikeTimeNow => CurMove?.Strike ?? Def.StrikeTime;
+    float StrikeTimeNow => CurMove is { Strike: > 0f } m ? m.Strike : Def.StrikeTime;
+    float RecoverTimeNow => CurMove is { Recover: > 0f } m ? m.Recover : Def.RecoverTime;
+    float WindupTimeNow => CurMove is { Windup: > 0f } m ? m.Windup : Def.WindupTime;
     float ReachNow => Def.AttackReach + (CurMove?.ReachAdd ?? 0f) + (CurMove?.Lunge ?? 0f) * 0.6f;
 
     /// <summary>On entering Strike: a lunging move drives the body forward through the strike.</summary>
@@ -123,6 +125,7 @@ public partial class EnemyAI
         var f = Forward; f.Y = 0f;
         float v = CurMove.Lunge / Mathf.Max(0.05f, CurMove.Strike);
         LinearVelocity = new Vector3(f.X * v, LinearVelocity.Y, f.Z * v);
+        _lastSet = new Vector3(f.X * v, 0f, f.Z * v);   // its own lunge is not a shove (no self-stagger)
     }
 
     /// <summary>At the end of a strike: true = go straight into a quick follow-up instead of recovering.</summary>

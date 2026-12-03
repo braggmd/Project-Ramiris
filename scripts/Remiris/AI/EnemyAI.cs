@@ -505,7 +505,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
                     Remiris.Audio.AiSfx.Play("pack", "tell");
                 break;
             case AiState.Strike: _t = StrikeTimeNow; _hitDone = false; Attacks++; BeginMoveStrike(); break;
-            case AiState.Recover: _t = CurMove?.Recover ?? Def.RecoverTime; _cooldown = _rng.RandfRange(Def.CooldownMin, Def.CooldownMax) * Morale.Of(this).AttackSpacing; break;
+            case AiState.Recover: _t = RecoverTimeNow; _cooldown = _rng.RandfRange(Def.CooldownMin, Def.CooldownMax) * Morale.Of(this).AttackSpacing; break;
             case AiState.GiveUp: _wp = NearestWp(); Sense.Awareness = 0f; break;
             case AiState.Dead: _deathT = 0f; Sleeping = false; break;
         }
@@ -695,7 +695,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
                 {
                     var tp = Target.Body.GlobalPosition; float r = Flat(tp - GlobalPosition).Length();
                     MoveTo(tp, Def.ChaseSpeed * sf); _t -= d;
-                    if (r <= Def.AttackReach || FoeMoves.For(Def) != null && r <= FoeMoves.LongestReach(Def) && _rng.Randf() < d * 2f) Enter(AiState.Windup);
+                    if (r <= Def.AttackReach || FoeMoves.For(Def) != null && ForceMoveId == null && r <= FoeMoves.LongestReach(Def) && _rng.Randf() < d * 2f) Enter(AiState.Windup);
                     else if (_t <= 0f) Enter(AiState.Circle);
                     break;
                 }

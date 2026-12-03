@@ -83,6 +83,7 @@ public partial class CoreLoopTest
         P.Health.Heal(P.Health.MaxHealth);
         float hp0 = P.Health.Current;
         int wind0 = e.Windups;
+        e.ForceMoveId = "slash";   // v9 combat round 2: the cultist has a move kit now; this check is about its plain cut
         var s = await WaitState(e, 600, AiState.Windup);
         bool sawCircle = e.Visited.Contains(AiState.Circle) && e.Visited.Contains(AiState.Chase);
         bool tele = e.Telegraphing;
