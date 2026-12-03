@@ -128,7 +128,7 @@ public partial class FestivalCourse : Node3D
         if (emit > 0f) { m.EmissionEnabled = true; m.Emission = new Color(hex); m.EmissionEnergyMultiplier = emit; }
         return m;
     }
-    static readonly StandardMaterial3D Stone = M("#6A5847"), Street = M("#6A5847"), Wall = M("#4A4038"), Wood = M("#6B4E33"), Iron = M("#2B2D3A"),
+    static readonly StandardMaterial3D Stone = M("#6A5847"), Street = M("#6A5847"), Wall = M("#4A4038"), Wood = M("#6B4E33"), Iron = M(FestivalTuningLevels.IronAlbedo), BrassPave = M(FestivalTuningLevels.BrassPaving),
         Canvas = M("#8E3A2E"), Brass = M("#C9A24A", 0.4f), Npc = M("#C9B48A"), Friend = M("#5E9A6A"), Guard = M("#1F2B4A"),
         Mark = M("#F2C26B", 0.6f, 0.45f), Shadow = M("#1A1A22", 0f, 0.5f);
 
@@ -151,6 +151,13 @@ public partial class FestivalCourse : Node3D
     /// <summary>A box by its file-frame footprint: x0..x1 east, z0..z1 north, y0..y1 up.</summary>
     CsgBox3D Span(Node parent, string name, float x0, float x1, float z0, float z1, float y0, float y1, Material mat, bool collide = true) =>
         Box(parent, name, F((x0 + x1) * 0.5f, (z0 + z1) * 0.5f, (y0 + y1) * 0.5f), new Vector3(Mathf.Abs(x1 - x0), y1 - y0, Mathf.Abs(z1 - z0)), mat, collide);
+    /// <summary>A 0.06 m brass joint on the paving. Along X when z1 is omitted, else along Z.</summary>
+    void BrassSeam(Node geo, string name, float x0, float x1, float z, float z1 = float.NaN)
+    {
+        float w = FestivalTuningLevels.BrassLineWidth;
+        if (float.IsNaN(z1)) Span(geo, name, x0, x1, z - w * 0.5f, z + w * 0.5f, 0.001f, 0.02f, BrassPave, false);
+        else Span(geo, name, x0 - w * 0.5f, x0 + w * 0.5f, z, z1, 0.001f, 0.02f, BrassPave, false);
+    }
     Node3D Piece(string id, string kind, Vector3 local, string beat)
     {
         var n = new Node3D { Name = "Piece_" + id };
@@ -173,7 +180,12 @@ public partial class FestivalCourse : Node3D
     OmniLight3D Lamp(Node parent, string name, float x, float z, string hex = "#FFB866")
     {
         Span(parent, name + "Post", x - 0.08f, x + 0.08f, z - 0.08f, z + 0.08f, 0f, 3.05f, Iron, false);
-        var headMat = new StandardMaterial3D { AlbedoColor = new Color(FestivalTuningLevels.LampHeadAlbedo), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
+        var headMat = new StandardMaterial3D
+        {
+            AlbedoColor = new Color(FestivalTuningLevels.LampHeadAlbedo), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+            EmissionEnabled = true, Emission = new Color(FestivalTuningLevels.LampHead),
+            EmissionEnergyMultiplier = LiveTuning.Get("festival.lamp_head_emission", FestivalTuningLevels.LampHeadEmission),
+        };
         var head = new MeshInstance3D { Name = name + "Head", Mesh = new BoxMesh { Size = new Vector3(0.30f, 0.45f, 0.30f) }, MaterialOverride = headMat };
         parent.AddChild(head);
         head.Position = F(x, z, 3.22f);
@@ -230,6 +242,12 @@ public partial class FestivalCourse : Node3D
         pillar.Position = Vector3.Up * 7f;
         // streets: the east spoke (x 45..100, z -5..5), the cross street (x 96..134, z -34..-26), the spine (to the stair)
         Span(geo, "EastSpoke", 45f, 100f, -5f, 5f, -0.5f, 0f, Street);
+        BrassSeam(geo, "EastSpokeBrass0", 45f, 100f, -2f);
+        BrassSeam(geo, "EastSpokeBrass1", 45f, 100f, 2f);
+        BrassSeam(geo, "PlazaBrassE", 3f, 22f, 0f);
+        BrassSeam(geo, "PlazaBrassW", -22f, -3f, 0f);
+        BrassSeam(geo, "PlazaBrassN", 0f, 0f, 3f, 22f);
+        BrassSeam(geo, "PlazaBrassS", 0f, 0f, -22f, -3f);
         Span(geo, "CrossStreet", 96f, 136f, -34f, -26f, -0.5f, 0f, Street);
         var spine = new CsgBox3D { Name = "SpineStreet", Size = new Vector3(8f, 0.5f, 0f), Material = Street, UseCollision = true };
         {
@@ -633,16 +651,17 @@ public static class FestivalTuningLevels
     public const float LampOutGap = 0.6f;        // PROTOTYPE [GUESS]. One south lamp goes out every 0.6 s.
     public const float LampRange = 7f;           // PROTOTYPE [GUESS]. Sight pool. The lamp mesh uses LampLightRange.
     public const float LampLightRange = 9f;      // PROTOTYPE [GUESS]. Street lamp OmniLight range.
-    public const float LampEnergy = 2f;          // PROTOTYPE [GUESS].
+    public const float LampEnergy = 1.3f;        // PROTOTYPE [GUESS]. Was 2.0.
     public const string LampColor = "#FFB866";   // PROTOTYPE [GUESS].
     public const string LampHead = "#F1D0A0";    // PROTOTYPE [GUESS]. The colour the lantern should read as.
     public const string LampHeadAlbedo = "#D7AE82"; // PROTOTYPE [GUESS]. Filmic lifts an unshaded head; this lands near LampHead.
+    public const float LampHeadEmission = 1.2f;  // PROTOTYPE [GUESS]. Emission on the lantern head.
     public const string SkyTop = "#141C33";      // PROTOTYPE [GUESS].
     public const string SkyHorizon = "#3A4A66";  // PROTOTYPE [GUESS].
     public const string GroundHorizon = "#2A2A30"; // PROTOTYPE [GUESS].
     public const string GroundBottom = "#17171C"; // PROTOTYPE [GUESS].
     public const string AmbientColor = "#2E4468"; // PROTOTYPE [GUESS]. Plaza C is #243656.
-    public const float AmbientEnergy = 0.8f;     // PROTOTYPE [GUESS]. Plaza C is 0.55.
+    public const float AmbientEnergy = 1.0f;     // PROTOTYPE [GUESS]. Was 0.8. Plaza C is 0.55.
     public const string MoonColor = "#9BB4D0";   // PROTOTYPE [GUESS].
     public const float MoonEnergy = 0.18f;       // PROTOTYPE [GUESS]. 0.35 read as daylight on the flagstone. Plaza C is 0.24.
     public const string FogColor = "#1C2A40";    // PROTOTYPE [GUESS].
@@ -657,6 +676,16 @@ public static class FestivalTuningLevels
     public const float PyreAmbientEnergy = 0.95f; // PROTOTYPE [GUESS].
     public const string GroundFillColor = "#4A3C30"; // PROTOTYPE [GUESS]. Lifts flagstone shadow toward #3A2E22.
     public const float GroundFillEnergy = 0.34f; // PROTOTYPE [GUESS].
+    public const float SkyCurve = 0.6f;          // PROTOTYPE [GUESS]. Was 1.15.
+    public const float SkyEnergy = 0.40f;        // PROTOTYPE [GUESS]. Was 0.70.
+    public const string IronAlbedo = "#3A3E4A";  // PROTOTYPE [GUESS]. Lamp posts.
+    public const string BrassPaving = "#967848"; // PROTOTYPE [GUESS]. Joints in the flagstone.
+    public const float BrassLineWidth = 0.06f;  // PROTOTYPE [GUESS]. Metres.
+    public const float OvenMouthW = 0.7f;        // PROTOTYPE [GUESS].
+    public const float OvenMouthH = 0.9f;        // PROTOTYPE [GUESS].
+    public const float OvenRimW = 1.0f;          // PROTOTYPE [GUESS].
+    public const float OvenRimH = 1.2f;          // PROTOTYPE [GUESS].
+    public const float OvenMouthEmission = 1.5f; // PROTOTYPE [GUESS].
     public static void AttachNight(Node3D host, bool pyre = false)
     {
         if (host.GetNodeOrNull<WorldEnvironment>("WorldEnvironment") != null) return;
@@ -664,7 +693,8 @@ public static class FestivalTuningLevels
         {
             SkyTopColor = new Color(SkyTop), SkyHorizonColor = new Color(SkyHorizon),
             GroundHorizonColor = new Color(GroundHorizon), GroundBottomColor = new Color(GroundBottom),
-            SkyCurve = 1.15f, GroundCurve = 0.12f, SkyEnergyMultiplier = 0.70f, SunAngleMax = 0f,
+            SkyCurve = LiveTuning.Get("festival.sky_curve", SkyCurve), GroundCurve = 0.12f,
+            SkyEnergyMultiplier = LiveTuning.Get("festival.sky_energy", SkyEnergy), SunAngleMax = 0f,
         };
         var env = new Godot.Environment
         {

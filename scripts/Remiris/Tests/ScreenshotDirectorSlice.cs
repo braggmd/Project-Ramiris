@@ -24,7 +24,7 @@ public partial class ScreenshotDirector
         var fest = Blockout.Build(this, "festival", Vector3.Up * 80f, player, false);
         player.TeleportTo(fest.Start, fest.Course.StartYaw);
         player.AimAt(fest.Start + fest.Course.GlobalBasis.Z * -4f + Vector3.Up);
-        await Frames(20);
+        await PhysicsFrames(210);
         await SaveSliceShot("festival-flat.png");
         player.DismissPost();
         var street = fest.Course.W(70f, 2f, 0.2f);
@@ -32,6 +32,14 @@ public partial class ScreenshotDirector
         player.AimAt(fest.Course.W(48f, 6f, 2.8f));
         await Frames(20);
         await SaveSliceShot("festival-street.png");
+        bool three = System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--slice-three") >= 0;
+        if (three)
+        {
+            fest.QueueFree();
+            await Frames(4);
+            await SlicePyreEntry(player);
+            return;
+        }
         player.TeleportTo(fest.Course.W(225f, -75f, 0.2f), 0f);
         var stairPlay = Cutscene.Play(this, player, "cs_p_citadel_stair");
         await Frames(20);
@@ -62,12 +70,7 @@ public partial class ScreenshotDirector
         ui.QueueFree();
         await Frames(4);
 
-        var pyre = Blockout.Build(this, "pyre", Vector3.Up * 80f, player, false);
-        var door = pyre.Entry(pyre.Data.Rooms[0].Id);
-        player.TeleportTo(door, 0f);
-        player.AimAt(door + new Vector3(0, 1.2f, 4f));
-        await Frames(20);
-        await SaveSliceShot("pyre-entry.png");
+        var pyre = await SlicePyreEntry(player);
 
         var r6 = pyre.Data.RoomById("pyre_r6");
         var entry = pyre.Entry("pyre_r6");
@@ -103,6 +106,22 @@ public partial class ScreenshotDirector
         card.Open(draft.Title, draft.Body + "\n\nPyre is yours. (1/7 labyrinths)", new[] { "Continue" });
         await Frames(8);
         await SaveSliceShot("pyre-power-card.png");
+    }
+
+    async Task<Blockout> SlicePyreEntry(PlayerController player)
+    {
+        var pyre = Blockout.Build(this, "pyre", Vector3.Up * 80f, player, false);
+        var door = pyre.Entry(pyre.Data.Rooms[0].Id);
+        player.TeleportTo(door, 0f);
+        player.AimAt(door + new Vector3(0, 1.2f, 4f));
+        await Frames(20);
+        await SaveSliceShot("pyre-entry.png");
+        return pyre;
+    }
+
+    async Task PhysicsFrames(int n)
+    {
+        for (int i = 0; i < n; i++) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
     }
 
     async Task SaveSliceShot(string name)

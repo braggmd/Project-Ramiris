@@ -59,6 +59,15 @@ public partial class CoreLoopTest
         bool floors = top is { } t && Mathf.Abs(t - origin.Y) < 0.6f && stairMid is { } sm && sm < origin.Y - 3f && sm > origin.Y - 7f && landing is { } la && Mathf.Abs(la - (origin.Y - 10f)) < 0.6f;
         var exit = pyre.Doors["r1_exit"];
         bool closed = !exit.Open && exit.Body != null;
+        var mouth = pyre.FindChild("Mouth", true, false) as MeshInstance3D;
+        var rim = pyre.FindChild("Rim", true, false) as MeshInstance3D;
+        bool oven = mouth?.Mesh is BoxMesh mouthBox && rim?.Mesh is BoxMesh rimBox
+            && Mathf.IsEqualApprox(mouthBox.Size.X, FestivalTuningLevels.OvenMouthW) && Mathf.IsEqualApprox(mouthBox.Size.Y, FestivalTuningLevels.OvenMouthH)
+            && Mathf.IsEqualApprox(rimBox.Size.X, FestivalTuningLevels.OvenRimW) && Mathf.IsEqualApprox(rimBox.Size.Y, FestivalTuningLevels.OvenRimH)
+            && mouth.MaterialOverride is StandardMaterial3D mouthMat && mouthMat.EmissionEnabled
+            && Mathf.IsEqualApprox(mouthMat.EmissionEnergyMultiplier, FestivalTuningLevels.OvenMouthEmission);
+        Check(oven, "the Pyre oven mouth is a small iron glow with a rim",
+            $"mouth={((mouth?.Mesh as BoxMesh)?.Size.ToString() ?? "none")} rim={((rim?.Mesh as BoxMesh)?.Size.ToString() ?? "none")}", "levels");
         pyre.SetState("r1_sconce_l.lit");
         bool stillClosed = !exit.Open;
         pyre.SetState("r1_sconce_r.lit");
@@ -434,16 +443,24 @@ public partial class CoreLoopTest
         var night = c.GetNodeOrNull<WorldEnvironment>("WorldEnvironment")?.Environment;
         var sky = night?.Sky?.SkyMaterial as ProceduralSkyMaterial;
         var head = c.FindChild("SouthLamp0Head", true, false) as MeshInstance3D;
+        var lamp = c.FindChild("SouthLamp0", true, false) as OmniLight3D;
         bool lantern = head?.Mesh is BoxMesh lampBox && Mathf.IsEqualApprox(lampBox.Size.X, 0.30f) && Mathf.IsEqualApprox(lampBox.Size.Y, 0.45f)
             && head.MaterialOverride is StandardMaterial3D headMat && headMat.ShadingMode == BaseMaterial3D.ShadingModeEnum.Unshaded
-            && headMat.AlbedoColor.IsEqualApprox(new Color(FestivalTuningLevels.LampHeadAlbedo));
+            && headMat.AlbedoColor.IsEqualApprox(new Color(FestivalTuningLevels.LampHeadAlbedo))
+            && headMat.EmissionEnabled && headMat.Emission.IsEqualApprox(new Color(FestivalTuningLevels.LampHead))
+            && Mathf.IsEqualApprox(headMat.EmissionEnergyMultiplier, FestivalTuningLevels.LampHeadEmission)
+            && lamp != null && Mathf.IsEqualApprox(lamp.LightEnergy, FestivalTuningLevels.LampEnergy);
         bool skyGrad = sky != null && sky.SkyTopColor.IsEqualApprox(new Color(FestivalTuningLevels.SkyTop))
-            && sky.SkyHorizonColor.IsEqualApprox(new Color(FestivalTuningLevels.SkyHorizon)) && night.FogSkyAffect == 0f;
+            && sky.SkyHorizonColor.IsEqualApprox(new Color(FestivalTuningLevels.SkyHorizon)) && night.FogSkyAffect == 0f
+            && Mathf.IsEqualApprox(sky.SkyCurve, FestivalTuningLevels.SkyCurve)
+            && Mathf.IsEqualApprox(sky.SkyEnergyMultiplier, FestivalTuningLevels.SkyEnergy)
+            && Mathf.IsEqualApprox(night.AmbientLightEnergy, FestivalTuningLevels.AmbientEnergy);
+        bool brassLines = c.FindChild("EastSpokeBrass0", true, false) != null && c.FindChild("PlazaBrassE", true, false) != null;
         bool built = c != null && c.Beats.Count == 14 && lv.Data.Errors.Count == 0 && lv.Start.DistanceTo(c.StartFor("family")) < 0.01f
             && night != null && night.FogEnabled && night.TonemapMode == Godot.Environment.ToneMapper.Filmic && !night.GlowEnabled
             && c.GetNodeOrNull<DirectionalLight3D>("DuskSun") != null;
-        Check(skyGrad && lantern, "festival night sky is a procedural gradient and each lamp head is a lantern",
-            $"sky={sky?.SkyTopColor}/{sky?.SkyHorizonColor} fogSky={night?.FogSkyAffect} head={((head?.Mesh as BoxMesh)?.Size.ToString() ?? "none")}", "levels");
+        Check(skyGrad && lantern && brassLines, "festival night sky is a procedural gradient and each lamp head is a lantern",
+            $"sky={sky?.SkyTopColor}/{sky?.SkyHorizonColor} curve={sky?.SkyCurve} energy={sky?.SkyEnergyMultiplier} fogSky={night?.FogSkyAffect} ambient={night?.AmbientLightEnergy} head={((head?.Mesh as BoxMesh)?.Size.ToString() ?? "none")} lamp={lamp?.LightEnergy} brass={brassLines}", "levels");
         float? flat = FloorY(c.W(60f, 9f, 2f)), roof = FloorY(c.W(-5f, -22f, 3f)), street = FloorY(c.W(70f, 0f, 3f)), alley = FloorY(c.W(95f, -20f, 3f));
         bool floors = flat is { } fl && Mathf.Abs(fl - origin.Y) < 0.3f && roof is { } ro && Mathf.Abs(ro - (origin.Y + 1.1f)) < 0.2f
                       && street is { } st && Mathf.Abs(st - origin.Y) < 0.3f && alley is { } al && Mathf.Abs(al - origin.Y) < 0.3f;

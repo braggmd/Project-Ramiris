@@ -624,9 +624,14 @@ public partial class Blockout : Node3D
         {
             d.Body.Material = new StandardMaterial3D { AlbedoColor = new Color("#3A3C46"), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
             var rim = new StandardMaterial3D { AlbedoColor = new Color("#E0442A"), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
-            var mouth = new StandardMaterial3D { AlbedoColor = new Color("#FF7A2E"), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
-            n.AddChild(new MeshInstance3D { Name = "Rim", Mesh = new BoxMesh { Size = new Vector3(0.62f, 0.78f, 0.03f) }, MaterialOverride = rim, Position = new Vector3(0, dh * 0.46f, -0.22f) });
-            n.AddChild(new MeshInstance3D { Name = "Mouth", Mesh = new BoxMesh { Size = new Vector3(0.38f, 0.5f, 0.04f) }, MaterialOverride = mouth, Position = new Vector3(0, dh * 0.46f, -0.26f) });
+            var mouth = new StandardMaterial3D
+            {
+                AlbedoColor = new Color("#FF7A2E"), EmissionEnabled = true, Emission = new Color("#FF7A2E"),
+                EmissionEnergyMultiplier = Remiris.Tuning.LiveTuning.Get("pyre.mouth_emission", FestivalTuningLevels.OvenMouthEmission),
+                ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+            };
+            n.AddChild(new MeshInstance3D { Name = "Rim", Mesh = new BoxMesh { Size = new Vector3(FestivalTuningLevels.OvenRimW, FestivalTuningLevels.OvenRimH, 0.03f) }, MaterialOverride = rim, Position = new Vector3(0, dh * 0.46f, -0.22f) });
+            n.AddChild(new MeshInstance3D { Name = "Mouth", Mesh = new BoxMesh { Size = new Vector3(FestivalTuningLevels.OvenMouthW, FestivalTuningLevels.OvenMouthH, 0.04f) }, MaterialOverride = mouth, Position = new Vector3(0, dh * 0.46f, -0.26f) });
         }
     }
 

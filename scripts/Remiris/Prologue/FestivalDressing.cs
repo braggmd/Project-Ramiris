@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using Remiris.Tuning;
 
 namespace Remiris.AI;
 
@@ -16,6 +17,7 @@ public static class FestivalDressing
     public const string SignBrass = "#967848";
     public const string SignGold = "#E8C98A";
     public const string SignEdge = "#5A4528";
+    public const float WindowEmission = 0.9f; // PROTOTYPE [GUESS]. Amber glass, not a white plate.
     public static readonly List<string> Signs = new();
     static Vector3 P(float r, float deg) { float a = Mathf.DegToRad(deg); return new Vector3(r * Mathf.Cos(a), 0, -r * Mathf.Sin(a)); }
     static float YawToCenter(Vector3 at) => Mathf.Atan2(at.X, at.Z);   // local -Z faces the plaza centre
@@ -55,8 +57,9 @@ public static class FestivalDressing
             Box(f, new Vector3(6.2f, 4.8f, 0.3f), new Vector3(0, 2.4f, 0), "#4A4038");                       // frontage
             for (int s = 0; s < 3; s++) Box(f, new Vector3(6.0f, 0.06f, 0.04f), new Vector3(0, 1.1f + s * 1.15f, -0.18f), "#2B2D3A");
             Box(f, new Vector3(1.3f, 2.3f, 0.12f), new Vector3(0, 1.15f, -0.18f), "#1A1410");                 // door
-            Box(f, new Vector3(1.4f, 1.1f, 0.1f), new Vector3(-2.0f, 1.7f, -0.18f), "#E39B4A", 0f, null, true);  // amber glass, not a white plate
-            Box(f, new Vector3(1.4f, 1.1f, 0.1f), new Vector3(2.0f, 1.7f, -0.18f), "#E39B4A", 0f, null, true);
+            float window = LiveTuning.Get("festival.window_emission", WindowEmission);
+            Box(f, new Vector3(1.4f, 1.1f, 0.1f), new Vector3(-2.0f, 1.7f, -0.18f), "#E39B4A", window, null, true);
+            Box(f, new Vector3(1.4f, 1.1f, 0.1f), new Vector3(2.0f, 1.7f, -0.18f), "#E39B4A", window, null, true);
             var shopLight = new OmniLight3D { LightColor = new Color("#FFE4C4"), LightEnergy = 4.5f, OmniRange = 14f };
             f.AddChild(shopLight); shopLight.Position = new Vector3(0, 3.3f, -3.2f);
             Box(f, new Vector3(6.4f, 0.08f, 1.4f), new Vector3(0, 2.95f, -0.75f), ClothAwnings ? awnings[i % awnings.Length] : "#4A4038", 0f, new Vector3(-14f, 0, 0));   // OPTION board (wood tone) or cloth
