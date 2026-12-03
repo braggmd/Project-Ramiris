@@ -54,7 +54,7 @@ public static class CombatAnim
                 {
                     var k = e[0].GetString(); float t = (float)e[1].GetDouble();
                     // the first hit (twin thrust and jab x3 have more); a catch, ring, release or pull lines up the same way
-                    if (k is "hit" or "catch" or "ring" or "release" or "pull_start" && hit < 0f) hit = t;
+                    if (k is "hit" or "catch" or "ring" or "release" or "pull_start" or "grab" or "cast" or "call" or "eclipse_start" && hit < 0f) hit = t;
                     if (k == "glint_start") glint = t;
                 }
             string name = c.GetProperty("clip").GetString();

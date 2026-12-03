@@ -7,7 +7,11 @@
   "catch",
   "ring",
   "release",
-  "pull_start"
+  "pull_start",
+  "grab",
+  "cast",
+  "call",
+  "eclipse_start"
  ],
  "bosses": {
   "archon_cassius": {
@@ -42,11 +46,9 @@
     "cleave": "BS_wade_three_cut",
     "shield_wall": "BS_wade_guard",
     "ground_well": "BS_wade_overhead_perilous",
-    "charge": "BS_wade_shoulder_charge"
-   },
-   "missing": [
-    "formation_call (a call to his line)"
-   ]
+    "charge": "BS_wade_shoulder_charge",
+    "formation_call": "BS_wade_formation_call"
+   }
   },
   "keeper_cinder_warden": {
    "set": "keeper_cinder_warden",
@@ -54,13 +56,11 @@
    "moves": {
     "lamp_slam": "KP_cinder_lamp_slam",
     "drink_fire": "KP_cinder_grate_blast",
-    "brazier_relight": "KP_cinder_grate_blast"
+    "brazier_relight": "KP_cinder_grate_blast",
+    "ember_cut": "KP_cinder_ember_cut",
+    "cinder_rush": "KP_cinder_cinder_rush"
    },
-   "missing": [
-    "ember_cut (quick cut, 0.5 s windup)",
-    "cinder_rush (unblockable rush, 1.0 s windup)",
-    "broken"
-   ]
+   "broken": "KP_cinder_broken"
   },
   "keeper_rime_bride": {
    "set": "keeper_rime_bride",
@@ -69,26 +69,23 @@
     "veil_cut": "KP_rime_veil_sweep",
     "ice_lance": "KP_rime_lance_thrust",
     "frost_veil": "KP_rime_veil_sweep",
-    "mirror_step": "KP_rime_veil_sweep"
+    "mirror_step": "KP_rime_veil_sweep",
+    "copy_cast": "KP_rime_copy_cast"
    },
-   "missing": [
-    "copy_cast (her lantern casts back)",
-    "broken"
-   ]
+   "broken": "KP_rime_broken"
   },
   "keeper_linesman": {
    "set": "keeper_linesman",
    "idle": "KP_linesman_idle",
    "moves": {
-    "line_whip": "KP_linesman_arc_slam",
+    "line_whip": "KP_linesman_line_whip",
     "ring_surge": "KP_linesman_arc_slam",
     "switch_flip": "KP_linesman_mend_reach"
    },
    "missing": [
-    "arc_jump (he blinks between posts: VFX may be enough)",
-    "a whip of its own (line_whip plays the slam at 1.7x)",
-    "broken"
-   ]
+    "arc_jump (he blinks between posts: VFX may be enough)"
+   ],
+   "broken": "KP_linesman_broken"
   },
   "keeper_drowned_mercy": {
    "set": "keeper_drowned_mercy",
@@ -98,11 +95,10 @@
     "undertow": "KP_mercy_tired_sweep",
     "tide_wall": "KP_mercy_tired_sweep",
     "sore_burst": "KP_mercy_tired_sweep",
-    "drown_hold": "KP_mercy_tired_sweep"
+    "drown_hold": "KP_mercy_drown_hold"
    },
    "missing": [
-    "drown_hold (a grab)",
-    "sore_burst"
+    "sore_burst (the tired sweep stands in)"
    ]
   },
   "keeper_bellwright": {
@@ -123,7 +119,7 @@
   },
   "keeper_kings_shadow": {
    "set": "keeper_kings_shadow",
-   "idle": "KP_shadow_mirror_parry",
+   "idle": "KP_shadow_idle",
    "moves": {
     "shadow_step": "KP_shadow_mirror_dodge_back",
     "your_kit": "KP_shadow_haze_lunge",
@@ -132,12 +128,12 @@
      "KP_shadow_mirror_slash_1_rising_cut",
      "KP_shadow_mirror_slash_2_return_cut",
      "KP_shadow_mirror_slash_3_cleave"
-    ]
+    ],
+    "eclipse": "KP_shadow_eclipse"
    },
-   "missing": [
-    "an idle loop (the parry pose holds for now)",
-    "eclipse"
-   ]
+   "gestures": {
+    "parry": "KP_shadow_mirror_parry"
+   }
   },
   "keeper_last_listener": {
    "set": "keeper_last_listener",
@@ -151,8 +147,8 @@
    "idle": "BS_puppet_hang",
    "broken": "BS_puppet_slack",
    "moves": {
-    "slap": "BS_puppet_beckon",
-    "backhand": "BS_puppet_beckon",
+    "slap": "BS_puppet_slap",
+    "backhand": "BS_puppet_slap",
     "catch": "BS_puppet_catch"
    },
    "events": {
@@ -160,11 +156,9 @@
     "thread_cut": "BS_puppet_thread_cut"
    },
    "gestures": {
-    "inhabited": "BS_puppet_inhabited"
-   },
-   "missing": [
-    "a slap with a hit (beckon has none, so it plays at its own speed)"
-   ]
+    "inhabited": "BS_puppet_inhabited",
+    "beckon": "BS_puppet_beckon"
+   }
   },
   "hunt_thunderhoof": {
    "set": "wl_thunderhoof",

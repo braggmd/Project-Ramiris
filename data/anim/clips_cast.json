@@ -683,7 +683,7 @@
    "file": "anim/wade_boss_anims.glb",
    "kind": "boss",
    "tris": 728,
-   "bytes": 106512,
+   "bytes": 113164,
    "materials": [
     "toon_c2a2628",
     "toon_c5a5e68",
@@ -784,6 +784,21 @@
       ]
      ],
      "note": "2.2 s window."
+    },
+    {
+     "clip": "BS_wade_formation_call",
+     "seconds": 2.0,
+     "frames": 120,
+     "fps": 60,
+     "loop": false,
+     "weapon": "knights_sword",
+     "events": [
+      [
+       "call",
+       1.0
+      ]
+     ],
+     "note": "Sword raised high: his line forms up (summon; game windup 1.0 s, call at 1.0)."
     }
    ]
   },
@@ -791,7 +806,7 @@
    "file": "anim/keeper_cinder_warden_anims.glb",
    "kind": "keeper",
    "tris": 580,
-   "bytes": 76392,
+   "bytes": 96076,
    "materials": [
     "toon_c3a3634",
     "toon_c55505a",
@@ -852,6 +867,71 @@
       ]
      ],
      "note": "Chest thrown forward, arms back: the grate breathes fire (perilous cone)."
+    },
+    {
+     "clip": "KP_cinder_ember_cut",
+     "seconds": 1.25,
+     "frames": 75,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.4
+      ],
+      [
+       "hit",
+       0.5
+      ]
+     ],
+     "note": "A backhand cut of the burning fist (game windup 0.5 s, hit at 0.5)."
+    },
+    {
+     "clip": "KP_cinder_cinder_rush",
+     "seconds": 2.75,
+     "frames": 165,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "tell_ordinary",
+       0
+      ],
+      [
+       "glint_start",
+       0.9
+      ],
+      [
+       "hit",
+       1.0
+      ],
+      [
+       "rush_end",
+       1.45
+      ]
+     ],
+     "note": "Crouches, then charges head-first leaving cinders (the game moves the body 7 m; root motion off)."
+    },
+    {
+     "clip": "KP_cinder_broken",
+     "seconds": 2.4333,
+     "frames": 146,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "broken_open",
+       0.2
+      ],
+      [
+       "broken_close",
+       2.2
+      ]
+     ],
+     "note": "Broken posture: reels 2.2 s (the finisher window), arms low."
     }
    ]
   },
@@ -859,7 +939,7 @@
    "file": "anim/keeper_rime_bride_anims.glb",
    "kind": "keeper",
    "tris": 504,
-   "bytes": 65884,
+   "bytes": 79220,
    "materials": [
     "toon_cdcecf8",
     "toon_ceaf4ff",
@@ -915,6 +995,44 @@
       ]
      ],
      "note": "Left arm drags the frost veil across in a wide arc."
+    },
+    {
+     "clip": "KP_rime_copy_cast",
+     "seconds": 2.2,
+     "frames": 132,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       1.0
+      ],
+      [
+       "cast",
+       1.1
+      ]
+     ],
+     "note": "Both hands up as a mirror, then thrown forward: your own last power comes back (game windup 1.1 s)."
+    },
+    {
+     "clip": "KP_rime_broken",
+     "seconds": 2.4333,
+     "frames": 146,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "broken_open",
+       0.2
+      ],
+      [
+       "broken_close",
+       2.2
+      ]
+     ],
+     "note": "Broken posture: reels 2.2 s (the finisher window), arms low."
     }
    ]
   },
@@ -922,7 +1040,7 @@
    "file": "anim/keeper_linesman_anims.glb",
    "kind": "keeper",
    "tris": 444,
-   "bytes": 64132,
+   "bytes": 77136,
    "materials": [
     "toon_c3a3640",
     "toon_c8a5228",
@@ -977,6 +1095,44 @@
       ]
      ],
      "note": "Reaches a long arm to a switch post and mends the circuit. Cut it before 2.0 s."
+    },
+    {
+     "clip": "KP_linesman_line_whip",
+     "seconds": 1.6,
+     "frames": 96,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.5
+      ],
+      [
+       "hit",
+       0.6
+      ]
+     ],
+     "note": "The long copper arm cracks sideways like a live line (game windup 0.6 s, 9 m reach)."
+    },
+    {
+     "clip": "KP_linesman_broken",
+     "seconds": 2.4333,
+     "frames": 146,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "broken_open",
+       0.2
+      ],
+      [
+       "broken_close",
+       2.2
+      ]
+     ],
+     "note": "Broken posture: reels 2.2 s (the finisher window), arms low."
     }
    ]
   },
@@ -984,7 +1140,7 @@
    "file": "anim/keeper_drowned_mercy_anims.glb",
    "kind": "keeper",
    "tris": 524,
-   "bytes": 70208,
+   "bytes": 76940,
    "materials": [
     "toon_cd8e4e0",
     "toon_cb8cac6",
@@ -1034,6 +1190,33 @@
       ]
      ],
      "note": "All basins clean: she sinks and rests (the gentle win)."
+    },
+    {
+     "clip": "KP_mercy_drown_hold",
+     "seconds": 4.7,
+     "frames": 282,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "tell_perilous",
+       0
+      ],
+      [
+       "glint_start",
+       0.9
+      ],
+      [
+       "grab",
+       1.0
+      ],
+      [
+       "hold_end",
+       3.5
+      ]
+     ],
+     "note": "Hands sink under the water, then close round the player and hold them under (game windup 1.0 s, hold 2.5 s)."
     }
    ]
   },
@@ -1184,7 +1367,7 @@
    "file": "anim/keeper_kings_shadow_anims.glb",
    "kind": "keeper",
    "tris": 644,
-   "bytes": 101416,
+   "bytes": 113688,
    "materials": [
     "toon_c0c0a10",
     "toon_c8a5ad0_glow",
@@ -1209,6 +1392,39 @@
       ]
      ],
      "note": "A 3 m lunge through violet haze. Its other attacks are the player's own strings: PL_ clips play on this rig."
+    },
+    {
+     "clip": "KP_shadow_idle",
+     "seconds": 2.4,
+     "frames": 144,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Your own guard, mirrored, breathing."
+    },
+    {
+     "clip": "KP_shadow_eclipse",
+     "seconds": 8.6,
+     "frames": 516,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "tell_perilous",
+       0
+      ],
+      [
+       "eclipse_start",
+       1.6
+      ],
+      [
+       "eclipse_end",
+       7.6
+      ]
+     ],
+     "note": "Blade and hand raised: the light goes out for 6 s (game windup 1.6 s)."
     },
     {
      "clip": "KP_shadow_mirror_slash_1_rising_cut",
@@ -1546,7 +1762,7 @@
    "file": "anim/celestial_puppet_anims.glb",
    "kind": "boss",
    "tris": 684,
-   "bytes": 115680,
+   "bytes": 123708,
    "materials": [
     "toon_c3a2e40",
     "toon_c4a3a52",
@@ -1627,6 +1843,25 @@
       ]
      ],
      "note": "A crushing blow cuts a thread (RightHand here; the build picks which). The thread scales to nothing; that arm then hangs dead."
+    },
+    {
+     "clip": "BS_puppet_slap",
+     "seconds": 1.2,
+     "frames": 72,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.4
+      ],
+      [
+       "hit",
+       0.5
+      ]
+     ],
+     "note": "An open-handed slap on its threads. Never meant to kill: parried, it fills the break bar."
     },
     {
      "clip": "BS_puppet_inhabited",
