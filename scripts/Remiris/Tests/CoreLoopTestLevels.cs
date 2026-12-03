@@ -467,7 +467,8 @@ public partial class CoreLoopTest
         lv2.QueueFree();
         await Frames(2);
         StoryFlags.ClearPrefix("fest."); WorldState.Set("heart.major.01", "");
-        Check(built && floors && prompt && rang && all && dark && past && hides && won && lift && foes == 9,
+        bool stairClear = !c.Pieces.ContainsKey("corpse_blade") && c.Foes.All(f => f == null || f.Tag != "festival:stair_pack");
+        Check(built && floors && prompt && rang && all && dark && past && hides && won && lift && foes == 8 && stairClear,
             "levels (Festival escape): the beat file builds one walkable course (flat, plaza, stall roofs at 1.1 m, lamp row, bell alley, cross street, spine and stair); every beat is reached in order with its talk, pull and grab cues; the move picture shows after 5 s still; a rock rings the bell and the guard looks; the south lamps go out one by one and read dark; the spare is walked past or lifted (2 s hold); the stair top ends the run",
             $"built={built} floors={flat}/{roof}/{street}/{alley} prompt={prompt} bell={rang} beats={order} cues={talks} dark={dark} ({lampsOut}) spare={past}/{lift} hides={hides} won={won} foes={foes}", "levels");
     }

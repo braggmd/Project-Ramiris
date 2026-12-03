@@ -36,7 +36,7 @@ namespace Remiris.Levels;
 /// - the_spare: the pinned runner; hold Use 2 s on the frame (lift), Use on the satchel (take), or walk on (past).
 ///   Sets WorldState "heart.major.01" and StoryFlags fest.spare.&lt;choice&gt;.
 /// - spine_street: a Handler, two Thralls, a rain barrel hide spot, a shadow path and a bell.
-/// - citadel_stair: the corpse blade spot, a Pack Hunter and the stair; the top raises Completed.
+/// - citadel_stair: the stair and the cutscene only. The climb has no pickup and no fight (Oriid 12/01 19:20).
 /// Cutscenes, talks and the built grab stay with the game thread: this course raises events for them.</summary>
 public partial class FestivalCourse : Node3D
 {
@@ -426,7 +426,6 @@ public partial class FestivalCourse : Node3D
         for (int i = 0; i < 4; i++) Lamp(geo, $"SpineLamp{i}", 140f + i * 22f, -34f - i * 11f + 4.5f);
         // the Citadel Spine stair: five steps up east from x=222
         for (int i = 0; i < 6; i++) Span(geo, $"SpineStair{i}", 222f + i * 0.8f, 230f, -79f, -71f, -0.5f, 0.35f * (i + 1), Stone);
-        Piece("corpse_blade", "pickup", F(224f, -73.5f, 0.1f), "citadel_stair");
         Piece("cs_p_citadel_stair", "cutscene", F(229f, -75f, 2.1f), "citadel_stair");
     }
 
@@ -461,8 +460,6 @@ public partial class FestivalCourse : Node3D
         Foe("handler", "spine_handler", 170f, -48f, 0f, new(160f, -40f), new(185f, -55f));
         Foe("thrall", "spine_a", 150f, -38f, 0f, new(145f, -35f), new(165f, -46f));
         Foe("thrall", "spine_b", 200f, -63f, 0f, new(195f, -60f), new(212f, -70f));
-        // the stair: one Pack Hunter
-        Foe("thrall_pack", "stair_pack", 223f, -72f, -90f);
     }
 
     /// <summary>Lit (1) inside a visible lamp's pool or on the plaza, 0 on a dark street.</summary>
