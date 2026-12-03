@@ -103,8 +103,48 @@ public partial class CoopSession : Node
         if (p1.Health.IsDead) return "player 1 is down";
         if (p1.CutsceneLock) return "a scene is playing";
         if (p1.ChildMode) return "child segment";
-        if (p1.InCombat) return "in combat";
+        if (p1.InCombat && !KeeperBetweenMoves(p1)) return "in combat";
         return null;
+    }
+
+    /// <summary>v9 co-op polish: a Keeper fight can take minutes, so a player may drop in or out of one, but only between
+    /// its moves (never mid-swing). Ordinary fights still wait for the lull.</summary>
+    public static bool KeeperBetweenMoves(PlayerController p1)
+    {
+        if (p1 == null || !p1.IsInsideTree()) return false;
+        bool any = false;
+        foreach (var n in p1.GetTree().GetNodesInGroup(Remiris.Story.BossMoves.FightGroup))
+            if (n is Remiris.Story.BossMoves m && m.FightOn && m.Body.GlobalPosition.DistanceTo(p1.GlobalPosition) <= m.ArenaReach + 20f)
+            { any = true; if (m.Now != Remiris.Story.BossMoves.Step.Idle) return false; }
+        return any;
+    }
+
+    /// <summary>The Keeper fight the co-op view frames (the nearest live one), or null.</summary>
+    (Vector3 at, float radius)? KeeperArena()
+    {
+        if (!IsInsideTree() || P1 == null || !IsInstanceValid(P1)) return null;
+        Remiris.Story.BossMoves best = null; float bd = float.MaxValue;
+        foreach (var n in GetTree().GetNodesInGroup(Remiris.Story.BossMoves.FightGroup))
+            if (n is Remiris.Story.BossMoves m && m.FightOn)
+            {
+                float d = m.Body.GlobalPosition.DistanceTo(P1.GlobalPosition);
+                if (d < bd) { bd = d; best = m; }
+            }
+        return best == null ? null : (best.Body.GlobalPosition, best.ArenaReach);
+    }
+
+    /// <summary>The fire light budget and particle ratio follow the views: one view, 6 lights near the players; two views,
+    /// 8 lights, the 4 nearest each player (VFX spec, Coop/CoopTuning).</summary>
+    void LightsTick()
+    {
+        bool split = Rig != null && Rig.State.Split;
+        Remiris.World.ElementView.LightCap = split ? CoopTuning.FireLightsSplit : CoopTuning.FireLightsShared;
+        Remiris.World.ElementView.ParticleRatio = split ? CoopTuning.SplitParticleRatio : 1f;
+    }
+    System.Collections.Generic.IReadOnlyList<Vector3> LightAnchors()
+    {
+        if (!Joined || P1 == null || !IsInstanceValid(P1)) return null;
+        return Rig != null && Rig.State.Split ? new[] { P1.GlobalPosition, P2.GlobalPosition } : new[] { (P1.GlobalPosition + P2.GlobalPosition) * 0.5f };
     }
 
     public void RequestJoin() { if (!Joined) { JoinPending = true; LeavePending = false; } }
@@ -128,6 +168,7 @@ public partial class CoopSession : Node
             { P2.TeleportTo(Beside(), P1.Rotation.Y); P2.Velocity = Vector3.Zero; Follows++; }
             ReviveTick(d);
             TetherTick();
+            LightsTick();
         }
         _p1Was = IsInstanceValid(P1) ? P1.GlobalPosition : Vector3.Zero;
         if (!JoinPending && !LeavePending) return;
@@ -162,6 +203,10 @@ public partial class CoopSession : Node
         Rig = new DynamicSplitCamera { Name = "CoopCamera" };
         AddChild(Rig);
         Rig.Bind(P1, P2, P1.Rotation.Y);
+        CoopViews.Rig = Rig;
+        Rig.Arena = KeeperArena;
+        Remiris.World.ElementView.LightAnchors = LightAnchors;
+        if (P1.InCombat) P2.DebugIFrames(CoopTuning.JoinIFrames);   // dropped in mid-fight (a Keeper between moves): a moment to find their feet
         P1.CoopYaw = () => Rig.YawA; P2.CoopYaw = () => Rig.YawB;
         Rig.HudHeldA = () => (ScriptedHudA?.Invoke() ?? false) || P1.CoopHudHeld;
         Rig.HudHeldB = () => (ScriptedHudB?.Invoke() ?? false) || (Joined && P2.CoopHudHeld);
@@ -189,7 +234,8 @@ public partial class CoopSession : Node
         CoopFoes.Disable();
         Assists?.QueueFree(); Assists = null;
         SeatHud?.QueueFree(); SeatHud = null;
-        if (Rig != null) { Rig.CamA.Current = false; Rig.QueueFree(); Rig = null; }
+        Remiris.World.ElementView.LightAnchors = null; Remiris.World.ElementView.LightCap = CoopTuning.FireLightsShared; Remiris.World.ElementView.ParticleRatio = 1f;
+        if (Rig != null) { if (CoopViews.Rig == Rig) CoopViews.Rig = null; Rig.CamA.Current = false; Rig.QueueFree(); Rig = null; }
         P1.CoopYaw = null;
         P1.Cam?.Camera?.MakeCurrent();
         P2.QueueFree(); P2 = null;
@@ -202,6 +248,9 @@ public partial class CoopSession : Node
     {
         StoryFlags.FlagSet -= OnFlag;
         if (Joined) StoryFlags.Clear(CoopText.TwoFlag);
+        if (CoopViews.Rig == Rig) CoopViews.Rig = null;
+        if (Remiris.World.ElementView.LightAnchors == (System.Func<System.Collections.Generic.IReadOnlyList<Vector3>>)LightAnchors || Joined)
+        { Remiris.World.ElementView.LightAnchors = null; Remiris.World.ElementView.LightCap = CoopTuning.FireLightsShared; Remiris.World.ElementView.ParticleRatio = 1f; }
         if (IsInstanceValid(P1)) P1.DeathOverride = null;
         Input.JoyConnectionChanged -= OnJoy;
         if (GuestSaves.Live == this) GuestSaves.Live = null;

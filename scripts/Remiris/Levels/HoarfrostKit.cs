@@ -59,6 +59,9 @@ public partial class HoarfrostKit : Node3D
     /// (r3_lantern_gap: bridge with one hand, then melt with the same hand, setting nothing down).</summary>
     public Hand LanternHand { get; private set; } = Hand.Left;
     System.Func<Hand, bool> _handWas;
+    bool _carrierSet; Vector3 _carrierLast;
+    /// <summary>Times the lantern fell from a player who left mid-labyrinth.</summary>
+    public int LanternDropped { get; private set; }
     CollisionShape3D _gateShape;
     bool _gateWarned;
     /// <summary>Tests: what the camera sees (default: the player's camera frustum).</summary>
@@ -253,6 +256,13 @@ public partial class HoarfrostKit : Node3D
         // the lantern
         if (P != null && IsInstanceValid(P) && Lantern != null)
         {
+            // v9 co-op polish: its carrier dropped out mid-labyrinth. The lantern stays where they stood (their hand went with them).
+            if (Carrying && _carrierSet && (LanternCarrier == null || !IsInstanceValid(LanternCarrier)))
+            {
+                Carrying = false; _handWas = null; LanternCarrier = null; _carrierSet = false; LanternDropped++;
+                Lantern.GlobalPosition = _carrierLast + Vector3.Up * 0.2f;
+            }
+            if (Carrying && LanternCarrier != null && IsInstanceValid(LanternCarrier)) { _carrierSet = LanternCarrier != P; _carrierLast = LanternCarrier.GlobalPosition; }
             bool use = InputMap.HasAction(InputActions.Use) && Input.IsActionPressed(InputActions.Use);
             // v9 co-op: either player picks it up or sets it down; it rides with whoever took it
             var by = Remiris.Coop.CoopWorld.TwoIn(GetTree()) ? Remiris.Coop.CoopWorld.UserNear(GetTree(), Lantern.GlobalPosition, LevelTuning.LanternReach + 1.5f, use, P) : (use ? P : null);
@@ -321,6 +331,7 @@ public partial class HoarfrostKit : Node3D
     bool IsSeen(Vector3 at)
     {
         if (Seen != null) return Seen(at);
+        if (Remiris.Coop.CoopViews.Cameras().Count > 0) return Remiris.Coop.CoopViews.SeenByAny(at, GetViewport().GetVisibleRect().Size);   // v9 co-op: seen by either view
         var cam = GetViewport()?.GetCamera3D();
         if (cam == null) return false;
         return !cam.IsPositionBehind(at) && GetViewport().GetVisibleRect().HasPoint(cam.UnprojectPosition(at));

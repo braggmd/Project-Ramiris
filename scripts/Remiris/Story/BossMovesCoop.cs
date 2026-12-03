@@ -39,3 +39,14 @@ public partial class BossMoves
         if (lost || at.DistanceTo(near.GlobalPosition) + CoopTuning.KeeperRetargetMargin < at.DistanceTo(_p.GlobalPosition)) SetTarget(near);
     }
 }
+
+/// <summary>v9 co-op split-screen polish: a Keeper fight in progress is findable (group keeper_fight) so the co-op view can
+/// frame its arena and a player can drop in between its moves.</summary>
+public partial class BossMoves
+{
+    public const string FightGroup = "keeper_fight";
+    /// <summary>How far its arena reaches round it (m), for the co-op view.</summary>
+    public float ArenaReach = CoopTuning.KeeperArenaRadius;
+    public override void _EnterTree() => AddToGroup(FightGroup);
+    public bool FightOn => Body != null && IsInstanceValid(Body) && Body.Health != null && !Body.Health.IsDead;
+}

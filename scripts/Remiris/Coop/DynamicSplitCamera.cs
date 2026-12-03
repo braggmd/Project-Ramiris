@@ -172,6 +172,7 @@ public partial class DynamicSplitCamera : Node
     {
         if (A == null || B == null || !IsInstanceValid(A) || !IsInstanceValid(B)) return;
         var a = A.GlobalPosition; var b = B.GlobalPosition;
+        ArenaTick(a, b);
         var f = State.Step(a, b, dt, ForcedReason, SplitCamState.YawGap(YawA, YawB), YawA);
         Last = f;
         if (State.InMergeBand && f.Split)   // ease P2's heading onto P1's so the views can join without a jump
@@ -179,10 +180,11 @@ public partial class DynamicSplitCamera : Node
         if (!f.Split) YawB = YawA;
 
         var size = GetViewport().GetVisibleRect().Size;
-        CamA.GlobalTransform = SplitCamState.Pose(f.Split ? f.TargetA : (a + b) * 0.5f, YawA, f.Boom);
+        CamA.GlobalTransform = Walled(f.Split || State.Focus != null ? f.TargetA : (a + b) * 0.5f, YawA, f.Boom, out _boomA);
+        WallPullA = f.Boom - _boomA;
         if (f.Split)
         {
-            CamB.GlobalTransform = SplitCamState.Pose(f.TargetB, YawB, f.Boom);
+            CamB.GlobalTransform = Walled(f.TargetB, YawB, f.Boom, out _boomB);
             if (ViewB.Size != (Vector2I)size) ViewB.Size = (Vector2I)size;
         }
         // Cost: P2's view renders only while split, and both views shrink their 3D resolution then.
@@ -216,6 +218,50 @@ public partial class DynamicSplitCamera : Node
         if (ShowStatus)
             Status.Text = $"CO-OP PROTOTYPE   {(f.Split ? "SPLIT (" + f.Reason + ")" : "SHARED")}   apart {f.FlatDistance:0.0} m   height gap {f.HeightGap:0.0} m   render scale {scale:0.00}\n"
                         + $"P1: WASD move, Space jump, mouse or right stick turn, pad 1     P2: IJKL move, Enter jump, U/O turn, pad 2     hold V (P1) / N (P2) / touchpad or Xbox Share: HUD     F7 force split     pad 2 Start: join, hold to leave (F11)";
+    }
+
+    // ---- v9 co-op polish: Keeper arenas and walls
+    /// <summary>The Keeper fight the view frames, or null. Set by the session (tests may set it).</summary>
+    public System.Func<(Vector3 at, float radius)?> Arena;
+    public bool InArena => State.Focus != null;
+    float _boomA, _boomB;
+    public float BoomA => _boomA;
+    /// <summary>Metres the walls took off the camera boom last frame (0 when nothing was in the way).</summary>
+    public float WallPullA { get; private set; }
+
+    void ArenaTick(Vector3 a, Vector3 b)
+    {
+        var ar = Arena?.Invoke();
+        var mid = (a + b) * 0.5f;
+        if (ar is { } x && new Vector2(x.at.X - mid.X, x.at.Z - mid.Z).Length() <= x.radius + Constants.CoopSplitDistance)
+        { State.Focus = x.at; State.ArenaRadius = x.radius; }
+        else { State.Focus = null; State.ArenaRadius = 0f; }
+    }
+
+    Transform3D Walled(Vector3 target, float yaw, float boom, out float used)
+    {
+        var pose = SplitCamState.Pose(target, yaw, boom);
+        var look = target + Vector3.Up * Constants.CoopLookHeight;
+        float? hit = null;
+        var space = GetViewport()?.World3D?.DirectSpaceState;
+        if (space != null)
+        {
+            var q = PhysicsRayQueryParameters3D.Create(look, pose.Origin, 1u);
+            var ex = new Godot.Collections.Array<Rid>();
+            if (A is CollisionObject3D ca) ex.Add(ca.GetRid());
+            if (B is CollisionObject3D cb) ex.Add(cb.GetRid());
+            q.Exclude = ex;
+            for (int tries = 0; tries < 4; tries++)   // walls only: bodies, foes and props in the way do not pull the camera in
+            {
+                var r = space.IntersectRay(q);
+                if (r.Count == 0) break;
+                var col = r["collider"].AsGodotObject();
+                if (col is StaticBody3D || col is CsgShape3D) { hit = look.DistanceTo((Vector3)r["position"]); break; }
+                ex.Add((Rid)r["rid"]); q.Exclude = ex;
+            }
+        }
+        used = SplitCamState.WallBoom(boom, hit);
+        return used < boom ? SplitCamState.Pose(target, yaw, used) : pose;
     }
 
     public override void _ExitTree()

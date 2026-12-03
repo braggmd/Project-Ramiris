@@ -39,7 +39,7 @@ public partial class HandDialOverlay : CanvasLayer
         {
             var layer = GetParent() as HandDialOverlay;
             var caster = layer?._caster;
-            var cam = GetViewport()?.GetCamera3D() ?? caster?.Camera;
+            var cam = Remiris.Coop.CoopViews.CamFor(caster?.GetParent() as Node3D) ?? GetViewport()?.GetCamera3D() ?? caster?.Camera;   // v9 co-op: each player's dials in their own view
             if (caster == null || cam == null) return;
             var chest = caster.ChestPoint;
             if (cam.IsPositionBehind(chest)) return;

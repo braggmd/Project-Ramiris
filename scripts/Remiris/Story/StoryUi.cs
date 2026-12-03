@@ -212,6 +212,10 @@ public partial class StoryUi : CanvasLayer
     }
 
     Camera3D Cam => GetViewport()?.GetCamera3D();
+    /// <summary>The camera the floating line was placed through last (tests read it).</summary>
+    public Camera3D FloatCam { get; private set; }
+    public Vector2 PanelAt => _panel.Position;
+    public Vector2 PanelSize => _col.GetCombinedMinimumSize();
     Vector2 Screen => GetViewport()?.GetVisibleRect().Size ?? new Vector2(1280, 720);
 
     bool AnchorInView(out Vector2 at)
@@ -220,6 +224,8 @@ public partial class StoryUi : CanvasLayer
         var cam = Cam;
         if (Anchor == null || !IsInstanceValid(Anchor) || !Anchor.IsInsideTree() || cam == null) return false;
         var head = Anchor.GlobalPosition + Vector3.Up * Remiris.Shared.Constants.TalkFloatHeight;
+        cam = Remiris.Coop.CoopViews.CamForPoint(head) ?? cam;   // v9 co-op: float over the speaker in the view that shows them
+        FloatCam = cam;
         if (cam.IsPositionBehind(head) || head.DistanceTo(cam.GlobalPosition) > Remiris.Shared.Constants.TalkFloatRange) return false;
         at = cam.UnprojectPosition(head);
         var sz = Screen;
@@ -231,6 +237,7 @@ public partial class StoryUi : CanvasLayer
         var cam = Cam;
         var who = Listener != null && IsInstanceValid(Listener) && Listener.IsInsideTree() ? Listener : GetTree()?.GetFirstNodeInGroup("player") as Node3D;
         var sz = Screen;
+        if (who != null) cam = Remiris.Coop.CoopViews.CamFor(who) ?? cam;
         if (cam == null || who == null || cam.IsPositionBehind(who.GlobalPosition)) return new Vector2(sz.X * 0.62f, sz.Y * 0.62f);
         return cam.UnprojectPosition(who.GlobalPosition + Vector3.Up * 1.1f);
     }
@@ -246,11 +253,12 @@ public partial class StoryUi : CanvasLayer
             _body.HorizontalAlignment = HorizontalAlignment.Center; _title.HorizontalAlignment = HorizontalAlignment.Center; _tag.HorizontalAlignment = HorizontalAlignment.Center;
             var size = _col.GetCombinedMinimumSize();
             var pos = head - new Vector2(size.X / 2f, size.Y + 10f);
-            _panel.Position = Clamp(pos, size, sz);
+            _panel.Position = Clamp(Remiris.Coop.CoopViews.KeepInHalf(pos, size, sz, FloatCam), size, sz);   // v9 co-op: inside the speaker's half
             var o = ListenerAt() + new Vector2(70f, -20f);
             var osz = _buttons.GetParent<Control>().GetCombinedMinimumSize();
             if (o.X + osz.X > sz.X - 24f) o.X = ListenerAt().X - 70f - osz.X;   // no room on the right: the other side
-            _opts.Position = Clamp(o, osz, sz);
+            var lc = Listener != null && IsInstanceValid(Listener) ? Remiris.Coop.CoopViews.CamFor(Listener) : null;
+            _opts.Position = Clamp(Remiris.Coop.CoopViews.KeepInHalf(o, osz, sz, lc), osz, sz);
         }
         else
         {

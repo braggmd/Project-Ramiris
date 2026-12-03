@@ -37,6 +37,9 @@ public sealed class SplitCamState
     float _mergeDwell;
     float _heightBlend;
 
+    /// <summary>v9 co-op polish: a Keeper fight in progress (its body, and the arena's reach). Null outside one.</summary>
+    public Vector3? Focus;
+    public float ArenaRadius;
     public float SplitDistance = Constants.CoopSplitDistance;
     public float MergeDistance = Constants.CoopMergeDistance;
     public float SplitHeight = Constants.CoopSplitHeight;
@@ -50,13 +53,20 @@ public sealed class SplitCamState
         var flat = new Vector3(b.X - a.X, 0f, b.Z - a.Z);
         float df = flat.Length();
         float dh = Mathf.Abs(b.Y - a.Y);
+        // In a Keeper arena one picture is better than two halves: stay shared across the whole arena (up to ArenaSplitMax)
+        float splitAt = SplitDistance, mergeAt = MergeDistance;
+        if (Focus != null && ArenaRadius > 0f)
+        {
+            splitAt = Mathf.Max(SplitDistance, Mathf.Min(ArenaRadius * 2f, Remiris.Coop.CoopTuning.ArenaSplitMax));
+            mergeAt = splitAt * (MergeDistance / SplitDistance);
+        }
 
         string want = forcedReason != null ? "forced: " + forcedReason
             : Policy == SplitPolicy.AlwaysSplit ? "always split (setting)"
-            : df > SplitDistance ? "far apart"
+            : df > splitAt ? "far apart"
             : dh > SplitHeight ? "different floors"
             : null;
-        InMergeBand = want == null && df < MergeDistance && dh < MergeHeight;
+        InMergeBand = want == null && df < mergeAt && dh < MergeHeight;
         bool canMerge = InMergeBand && Mathf.Abs(yawGap) < Constants.CoopYawJoinGap;   // split views turn to one heading first
 
         if (!Split && want != null) { Split = true; Flips++; _mergeDwell = 0f; }
@@ -78,17 +88,30 @@ public sealed class SplitCamState
         // Each view looks from its player toward the partner by 'reach' metres on the ground. While both fit one view
         // that is half the gap (the midpoint), so the two views are the same picture and the cut cannot be seen.
         var dir = df > 0.05f ? flat / df : new Vector3(Mathf.Cos(yaw), 0f, -Mathf.Sin(yaw));   // stacked: P2 goes to screen right
-        float reach = Mathf.Lerp(Mathf.Min(df * 0.5f, SplitDistance * 0.5f), SplitDistance * 0.5f, _heightBlend);
+        float reach = Mathf.Lerp(Mathf.Min(df * 0.5f, splitAt * 0.5f), splitAt * 0.5f, _heightBlend);
         var mid = (a + b) * 0.5f;
         var ta = a + dir * reach; var tb = b - dir * reach;
-        if (_heightBlend < 0.001f && df <= SplitDistance) { ta = mid; tb = mid; }   // exact: one shared picture
+        if (_heightBlend < 0.001f && df <= splitAt) { ta = mid; tb = mid; }   // exact: one shared picture
         else { ta.Y = Mathf.Lerp(mid.Y, a.Y, _heightBlend); tb.Y = Mathf.Lerp(mid.Y, b.Y, _heightBlend); }
 
-        float boom = Mathf.Lerp(Constants.CoopBoomNear, Constants.CoopBoomFar, Mathf.Max(_heightBlend, Mathf.Clamp(df / SplitDistance, 0f, 1f)));
+        float boom = Mathf.Lerp(Constants.CoopBoomNear, Constants.CoopBoomFar, Mathf.Max(_heightBlend, Mathf.Clamp(df / splitAt, 0f, 1f)));
+        if (!Split && Focus is Vector3 fo && ArenaRadius > 0f)
+        {
+            // lean toward the Keeper and pull back until both players and the Keeper fit
+            var lean = mid + (new Vector3(fo.X, mid.Y, fo.Z) - mid) * Remiris.Coop.CoopTuning.ArenaFocusWeight;
+            ta = tb = lean;
+            float spread = 0f;
+            foreach (var q in new[] { a, b, fo }) spread = Mathf.Max(spread, new Vector2(q.X - lean.X, q.Z - lean.Z).Length());
+            boom = Mathf.Clamp(Mathf.Max(boom, Constants.CoopBoomNear + spread * Remiris.Coop.CoopTuning.ArenaFitPerMetre), Constants.CoopBoomNear, Remiris.Coop.CoopTuning.ArenaBoomMax);
+        }
         float line = !Split ? 0f
-            : Mathf.Max(_heightBlend, Mathf.Clamp((df - MergeDistance) / Mathf.Max(0.01f, SplitDistance - MergeDistance), 0f, 1f)) * Constants.CoopDividerPx;
+            : Mathf.Max(_heightBlend, Mathf.Clamp((df - mergeAt) / Mathf.Max(0.01f, splitAt - mergeAt), 0f, 1f)) * Constants.CoopDividerPx;
         return new SplitFrame(Split, Reason, ta, tb, boom, line, df, dh);
     }
+
+    /// <summary>The boom shortened so the camera stays in front of a wall between it and its target (hit = metres along the
+    /// boom to the first wall, or null). Never closer than 3 m.</summary>
+    public static float WallBoom(float boom, float? hit) => hit is float h && h < boom ? Mathf.Max(3f, h - Remiris.Coop.CoopTuning.CamWallPad) : boom;
 
     /// <summary>Camera transform for a view: pitched down at CoopPitch, turned by yaw, pulled back by boom from the target.</summary>
     public static Transform3D Pose(Vector3 target, float yaw, float boom)

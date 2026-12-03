@@ -295,7 +295,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
         sight.Setup(this);
         Lock = new LockOn { Name = "LockOn" };
         AddChild(Lock);
-        Lock.Setup(this, () => Cam.Camera);
+        Lock.Setup(this, () => Remiris.Coop.CoopViews.CamFor(this) ?? Cam.Camera);   // v9 co-op: lock switching reads the view this player sees
         Caster.LockTarget = () => Lock.Target;
         // v5.1: the power changed while embodied -> one-handed switches now, two-handed overlaps old + new for 0.7 s
         Caster.OnSelected += el =>
