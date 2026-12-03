@@ -72,11 +72,11 @@ public partial class CoreLoopTest
         var binder = EnemyAI.Spawn(_main, "binder", at + new Vector3(1.4f, 0.05f, 0f), 0f);
         await Frames(3);
         binder.Target = P;
-        await Wind(binder, "seize");
+        await Wind(binder, "bind");
         int gr0 = P.GrabsTaken;
         P.DebugGuard(true, false); P.TakeHit(8f, -dir, binder);
         bool seized = binder.CurrentPeril == Peril.Grab && P.GrabsTaken == gr0 + 1 && P.StaggerT >= Constants.FoeGrabHold - 0.05f;
-        Check(seized, "foemoves a binder's Seize is a grab: a block does not stop it and it holds the player a moment",
+        Check(seized, "foemoves a binder's Bind (a thrown coil) is a grab: a block does not stop it and it holds the player a moment",
             $"peril={binder.CurrentPeril} grabs={P.GrabsTaken - gr0} stagger={P.StaggerT:0.00}", "foemoves");
         binder.Enter(AiState.Recover);
         await Frames((int)(Constants.FoeGrabHold * 60) + 5);

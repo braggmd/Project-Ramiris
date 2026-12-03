@@ -21,7 +21,8 @@ public sealed record FoeMove(string Id, string Name, float Windup, float Strike,
 /// readable tell: an orange ring and "!" (cream glint at the end) for an ordinary attack; a crimson ring, a white diamond
 /// and a sting for a perilous one (art thread's tell kit).
 /// Thralls keep their mindless lunge (Oriid: corpse puppets) and are not in the table.
-/// Families: cultist (Cult adepts, raiders and the Guard share the body), plated beast, skirler, binder.
+/// Families: cultist (Cult adepts, raiders and the Guard share the body), plated beast, skirler, binder (ape-snake:
+/// Coil lash, a Crush, and Bind, a thrown coil that grabs from range; art thread's Enemy Tells Kit v2).
 /// </summary>
 public static class FoeMoves
 {
@@ -47,9 +48,9 @@ public static class FoeMoves
         },
         ["binder"] = new FoeMove[]
         {
-            new("maul",  "Maul",       0.60f, 0.20f, 0.80f, 0.0f, 1.0f, 1.2f, Peril.None,   0.0f, 0, 0f, 3f, 0f),
-            new("slam",  "Crush",      1.00f, 0.25f, 1.20f, 0.4f, 1.8f, 1.6f, Peril.Thrust, 0.5f, 0, 0f, 1.5f, 5f),
-            new("seize", "Seize",      0.85f, 0.25f, 1.00f, 0.6f, 0.6f, -1.5f, Peril.Grab,  0.8f, 0, 0f, 1.5f, 7f),
+            new("coil_lash", "Coil lash", 0.60f, 0.20f, 0.80f, 0.4f, 1.0f, 1.2f, Peril.None,   0.0f, 0, 0f, 3f, 0f),
+            new("crush", "Crush",      1.00f, 0.25f, 1.20f, 0.4f, 1.8f, 1.6f, Peril.Thrust, 0.5f, 0, 0f, 1.5f, 5f),
+            new("bind",  "Bind",       0.85f, 0.25f, 1.00f, 1.8f, 0.6f, -1.5f, Peril.Grab,  0.8f, 0, 0f, 1.5f, 7f),
         },
     };
 
