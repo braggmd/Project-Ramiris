@@ -11,6 +11,32 @@ namespace Remiris.Tests;
 /// <summary>Frames for the slice review. Launch: godot res://tests/screenshots.tscn -- --slice-review</summary>
 public partial class ScreenshotDirector
 {
+    /// <summary>The Lockdown gate on the festival course. The harness is 1280x720, the same as the slice frames.</summary>
+    async Task GateWalkShots()
+    {
+        DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath("res://docs/reviews/shots"));
+        var player = GD.Load<PackedScene>("res://scenes/player.tscn").Instantiate<PlayerController>();
+        player.Name = "Player";
+        AddChild(player);
+        await Frames(8);
+        player.HelpVisible = false;
+        Remiris.UI.RemirisHud.HideVitals = true;
+        var fest = Blockout.Build(this, "festival", Vector3.Up * 80f, player, false);
+        player.DismissPost();
+        player.TeleportTo(fest.Course.W(220f, -75f, 0.2f), 0f);
+        player.AimAt(fest.Course.W(236f, -75f, 2.6f));
+        await Frames(20);
+        await SaveSliceShot("gate-approach.png");
+        player.TeleportTo(fest.Course.W(234f, -75f, 2.3f), 0f);
+        player.AimAt(fest.Course.W(242.5f, -75f, 3.4f));
+        await Frames(15);
+        await SaveSliceShot("gate-room.png");
+        player.TeleportTo(fest.Course.W(238f, -76.5f, 2.3f), 0f);
+        player.AimAt(fest.Course.W(240.5f, -74f, 3.2f));
+        await Frames(15);
+        await SaveSliceShot("gate-guard.png");
+    }
+
     async Task SliceReviewShots()
     {
         DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath("res://docs/reviews/shots"));
