@@ -17,6 +17,7 @@ public partial class ElementWorldNode : Node
         AddChild(new ElementAudio { Name = "ElementAudio" });
         AddChild(new ElementProgress { Name = "ElementProgress" });
         GetTree().NodeAdded += OnNodeAdded;
+        ElementLedger.Hook();
         ElementWorld.Reset();
     }
 

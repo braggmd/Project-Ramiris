@@ -16,9 +16,11 @@ public static class StoryFlags
     public static void Set(string f) { if (_set.Add(f)) { FlagSet?.Invoke(f); Remiris.Skills.SoulProgress.NoteFlag(f); } }
     /// <summary>The festival attack has resolved. The citadel-approach hand-in reads this.</summary>
     public static void SeeFestivalAttack() => Set(FestivalAttackSeen);
-    public static void Clear() => _set.Clear();
+    /// <summary>The whole set was replaced (new game, NG+, a load): world chemistry drops its live place.</summary>
+    public static event System.Action Reloaded;
+    public static void Clear() { _set.Clear(); Reloaded?.Invoke(); }
     public static void Clear(string f) => _set.Remove(f);
     public static void ClearPrefix(string p) => _set.RemoveWhere(x => x.StartsWith(p));
     public static IReadOnlyCollection<string> All => _set.OrderBy(x => x).ToList();
-    public static void Load(IEnumerable<string> flags) { _set.Clear(); foreach (var f in flags) _set.Add(f); }
+    public static void Load(IEnumerable<string> flags) { _set.Clear(); foreach (var f in flags) _set.Add(f); Reloaded?.Invoke(); }
 }

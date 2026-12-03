@@ -336,6 +336,7 @@ public partial class Breakable : Node
         bool wasBurning = Burning;
         BurnedDown = wasBurning;
         Burning = false;
+        ElementLedger.Broke(this);
         var box = Bounds();
         foreach (var m in _meshes) if (IsInstanceValid(m)) m.Visible = false;
         foreach (var s in _shapes) if (IsInstanceValid(s)) s.SetDeferred(CollisionShape3D.PropertyName.Disabled, true);
@@ -353,6 +354,18 @@ public partial class Breakable : Node
     }
 
     void Collapse() { if (!Broken) { Hp = 0f; Break(); } }
+
+    /// <summary>A save put back: broken (burnt down or not), quietly. No debris, no events, no law, nothing falls.</summary>
+    public void LoadBroken(bool burnt)
+    {
+        if (Broken || Mat == StructMat.Ancient) return;
+        Broken = true; BurnedDown = burnt; Burning = false; Hp = 0f;
+        foreach (var m in _meshes.Count > 0 ? _meshes : Visuals(Root)) if (IsInstanceValid(m)) m.Visible = false;
+        foreach (var s in _shapes) if (IsInstanceValid(s)) s.SetDeferred(CollisionShape3D.PropertyName.Disabled, true);
+        foreach (var m in _meshes.Count > 0 ? _meshes : Visuals(Root))
+            if (m is CsgShape3D csg && IsInstanceValid(csg) && csg.UseCollision) { _csgCollide.Add(csg); csg.SetDeferred(CsgShape3D.PropertyName.UseCollision, false); }
+        if (_fire != null) _fire.Emitting = false;
+    }
 
     /// <summary>The King's Restoration (and the sandbox reset): whole again, every state cleared.</summary>
     public void Restore()

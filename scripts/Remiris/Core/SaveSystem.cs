@@ -214,6 +214,7 @@ public static class SaveSystem
 
     public static SaveData Capture(PrologueDirector pd, string slot)
     {
+        Remiris.World.ElementLedger.Flush();   // v9 world chemistry: burnt fields, broken property, ice, cleaned sludge
         var c = pd.Child;
         return new SaveData
         {

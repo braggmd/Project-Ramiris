@@ -66,7 +66,6 @@ public static class ElementWorld
         Reacted?.Invoke(e);
     }
 
-    /// <summary>Clear the ground (a new scene). Structures register themselves and leave with their scene.</summary>
     /// <summary>Stopped time: structures standing when time stopped hold (no burn, no fall) until a power touches them.</summary>
     public static readonly HashSet<Breakable> HeldPieces = new();
     public static void StopTime()
@@ -77,8 +76,11 @@ public static class ElementWorld
     }
     public static void StartTime() { Grid.StartTime(); HeldPieces.Clear(); }
 
+    /// <summary>Clear the ground (a new scene). Structures register themselves and leave with their scene. What the old
+    /// place went through is written to its save flag first (ElementLedger).</summary>
     public static void Reset()
     {
+        ElementLedger.Leave();
         HeldPieces.Clear();
         Wire();
         HookSky();
@@ -205,6 +207,7 @@ public static class ElementWorld
     {
         Wire();
         Grid.Raining = _manualRain || Remiris.Field.WeatherHooks.Raining;
+        ElementLedger.Advance(dt);
         Climate();
         Grid.Step(dt);
         foreach (var b in Breakable.All.ToArray())
@@ -309,6 +312,7 @@ public static class ElementWorld
     {
         Grid.RestoreAll();
         foreach (var b in Breakable.All.ToArray()) if (GodotObject.IsInstanceValid(b)) b.Restore();
+        ElementLedger.RestoredAll();
         ElementView.Instance?.ClearDebris();
     }
 

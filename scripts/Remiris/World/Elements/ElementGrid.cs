@@ -191,6 +191,25 @@ public sealed class ElementGrid
 
     void Wake(ElementCell c) => _active.Add(c);
 
+    // ------------------------------------------------------------------ saved state (ElementLedger)
+    /// <summary>Every cell that exists (painted, or made from a region when something touched it).</summary>
+    public IEnumerable<ElementCell> Cells => _cells.Values;
+    /// <summary>The cell at grid coordinates, made from a painted region if need be (null where nothing was painted).</summary>
+    public ElementCell Cell(int x, int z, int level) => Get(x, z, level);
+
+    /// <summary>Put a saved state back on a cell, quietly (no events): ash or mud that regrows in <paramref name="seconds"/>
+    /// (0 = until restored), ice that thaws in <paramref name="seconds"/>, sludge washed clean, or the painted surface.</summary>
+    public void Load(ElementCell c, Surface now, float seconds, bool cleaned = false)
+    {
+        if (c.Burning) { c.Burning = false; BurningCount--; }
+        c.Heat = 0f; c.Wet = c.Charge = c.Steam = c.PushT = 0f;
+        if (cleaned) { c.Base = c.Now = Surface.Water; c.Cleaned = true; c.Clean = 0f; c.Regrow = 0f; c.Fuel = 0f; }
+        else if (now == c.Base) { c.Now = c.Base; c.Fuel = Stimuli.Fuel(c.Base); c.Regrow = 0f; c.IceLeft = 0f; }
+        else if (now == Surface.Ice) { c.Now = Surface.Ice; c.IceLeft = seconds; c.FreshIce = 0f; }
+        else { c.Now = now; c.Fuel = 0f; c.Regrow = seconds; }
+        Wake(c); Dirty = true;
+    }
+
     // ------------------------------------------------------------------ stopped time (the Celestial's tiers 2 and 3)
     /// <summary>Outside time: every cell as it stands is held (fire hangs unburning, steam hangs, water lies like glass)
     /// until a power touches it. A touched cell runs again, but a held neighbour never catches, melts or carries from it,
