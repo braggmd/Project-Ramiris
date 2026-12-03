@@ -71,7 +71,6 @@ public partial class StanceCombat : Node
     public event Action OnSwing;
 
     CharacterBody3D _owner;
-    StaminaComponent _stamina;
     Node3D _weaponPivot;
     float _phaseTime, _phaseLen, _swingTotal, _watchdog;
     StanceProfile _swingProfile;
@@ -80,7 +79,8 @@ public partial class StanceCombat : Node
 
     public void Setup(CharacterBody3D owner, StaminaComponent stamina, Node3D weaponPivot)
     {
-        _owner = owner; _stamina = stamina; _weaponPivot = weaponPivot;
+        _owner = owner; _weaponPivot = weaponPivot;
+        _ = stamina;   // the pool stays on the player; swings do not spend it
     }
 
     /// <summary>Extra outgoing damage multiplier (Kinetic Embodied weapon bonus). Read per hit.</summary>
@@ -143,8 +143,6 @@ public partial class StanceCombat : Node
         if (Phase != CombatPhase.Windup) return false;
         float window = LiveTuning.Get("twohand.chord_window", Constants.TwoHandChordWindow);
         if (_phaseTime > window) return false;
-        float cost = _swingProfile.StaminaCost;
-        _stamina?.Restore(cost);
         Enter(CombatPhase.Idle, 0f);
         ChordCancels++;
         Say("Swing cancelled");
@@ -155,7 +153,6 @@ public partial class StanceCombat : Node
     {
         _bufferT = 0f;
         var p = Profile;
-        if (!_stamina.TrySpend(p.StaminaCost)) { Say("Too tired to swing"); return false; }
         _swingProfile = p;
         CurrentMaulSwing = MaulSwing.None; _swingDmgMult = _pendingLightMult; _pendingLightMult = 1f; _recoverOverride = -1f; _activeOverride = -1f; _arcDeg = 0f; _poseDir = 1f; _reachExtra = 1f;
         _swingTotal = p.SwingDuration * SwingTimeMult * WeaponEfficiency.TimeMult(Efficiency);
@@ -360,8 +357,6 @@ public partial class StanceCombat : Node
         if (!MaulCharging) return false;
         MaulCharging = false;
         float c = MaulCharge; MaulCharge = 0f;
-        var p = Profile;
-        if (!_stamina.TrySpend(p.StaminaCost * (Constants.MaulHeavyStaminaMult - 1f))) { Say("Too tired to swing"); return false; }
         if (!StartSwing()) return false;
         CurrentMaulSwing = MaulSwing.Heavy;
         LastHeavyCharge = c; LastHeavyMult = HeavyMultFor(c);

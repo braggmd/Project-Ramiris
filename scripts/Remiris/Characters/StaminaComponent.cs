@@ -4,7 +4,7 @@ using Remiris.Tuning;
 
 namespace Remiris.Characters;
 
-/// <summary>PROTOTYPE stamina pool (not specified in the docs): sprint drains it, swings cost it per stance.</summary>
+/// <summary>PROTOTYPE stamina pool. Sprint, dodge and swings do not spend it (Oriid 11/30). Heat, sludge, carry weight and Long Breath still use it.</summary>
 public partial class StaminaComponent : Node
 {
     public float Max = Constants.StaminaMax;

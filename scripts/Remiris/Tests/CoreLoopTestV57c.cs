@@ -79,18 +79,18 @@ public partial class CoreLoopTest
         float hd = P.Health.Current; P.TakeHit(30f, Vector3.Zero, null); bool noDmg = P.Health.Current == hd && P.DodgedHits > 0;
         var dir = P.Movement.LastDodgeDir; var right = P.GlobalBasis.X;
         Input.ActionRelease(InputActions.MoveLeft); await Frames(30);
-        bool kept = Near(P.Stamina.Current, st0 - Constants.DodgeStamina, 1.5f);
+        bool kept = Near(P.Stamina.Current, st0, 1.5f);
         await Frames(30);
         await Tap(InputActions.Dodge, 3);
         var back = P.Movement.LastDodgeDir; var behind = P.GlobalBasis.Z;
         await Frames(30);
         P.Stamina.Drain(P.Stamina.Current); int dg1 = P.Movement.Dodges;
         await Tap(InputActions.Dodge, 3); await Frames(3);
-        bool tiredRefused = P.Movement.Dodges == dg1;
+        bool tiredStillDodges = P.Movement.Dodges == dg1 + 1;
         P.Stamina.Refill();
-        Check(P.Movement.Dodges == dg0 + 2 && iframes && noDmg && dir.Dot(-right) > 0.9f && back.Dot(behind) > 0.9f && kept && tiredRefused,
-            "v5.7 D1. Tap B / Q + direction = slide dodge with i-frames (hits ignored); no direction = backstep; a dodge spends stamina and an empty pool refuses it",
-            $"dodges +{P.Movement.Dodges - dg0} iframes={iframes} hit ignored={noDmg} dir.left={dir.Dot(-right):0.00} back={back.Dot(behind):0.00} kept={kept} empty refused={tiredRefused}");
+        Check(P.Movement.Dodges == dg0 + 3 && iframes && noDmg && dir.Dot(-right) > 0.9f && back.Dot(behind) > 0.9f && kept && tiredStillDodges,
+            "v5.7 D1. Tap B / Q + direction = slide dodge with i-frames (hits ignored); no direction = backstep; empty stamina still dodges and the dodge does not spend stamina",
+            $"dodges +{P.Movement.Dodges - dg0} iframes={iframes} hit ignored={noDmg} dir.left={dir.Dot(-right):0.00} back={back.Dot(behind):0.00} kept={kept} empty still={tiredStillDodges}");
 
         // ================================================================ T1. hold B / Q + trigger = two-hand (stash) and back
         await Place(open, 0f, 10);
