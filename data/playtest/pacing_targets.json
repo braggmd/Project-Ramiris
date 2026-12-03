@@ -13,8 +13,8 @@
     { "id": "sc_1_01", "start": 30, "end": 38 },
     { "id": "sc_1_03", "start": 38, "end": 42 },
     { "id": "sc_1_04", "start": 42, "end": 48 },
-    { "id": "sc_1_05", "start": 48, "end": 58 },
-    { "id": "sc_1_06", "start": 58, "end": 62 },
+    { "id": "sc_1_06", "start": 48, "end": 52 },
+    { "id": "sc_1_05", "start": 52, "end": 62 },
     { "id": "sc_1_07", "start": 67, "end": 102 }
   ]
 }

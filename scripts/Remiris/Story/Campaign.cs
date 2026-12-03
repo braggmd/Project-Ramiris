@@ -1108,8 +1108,8 @@ public partial class Campaign : Node3D
     }
     /// <summary>Oriid chose wards for adepts and priests (12/02). Tests that time old fights can switch them off.</summary>
     public static bool WardsInCampaign = true;
-    /// <summary>The act name quest files use for a campaign chapter.</summary>
-    public static string ActOf(string chapter) => chapter switch { "lockdown" => "1", "end" => "epilogue", _ => chapter.Split('.')[0] };
+    /// <summary>Lockdown Day 1 closes the Prologue; Act 1 opens at the temple after the time skip (Oriid, Nov 2; card 12/03/2026).</summary>
+    public static string ActOf(string chapter) => chapter switch { "lockdown" => "prologue", "end" => "epilogue", _ => chapter.Split('.')[0] };
 
     async Task<int> CardText(int g, string key, string extra, params string[] options)
     {

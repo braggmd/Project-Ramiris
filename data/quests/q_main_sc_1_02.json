@@ -5,7 +5,7 @@
   "kind": "main",
   "title": "Household midday",
   "acts": [
-    "1"
+    "prologue"
   ],
   "heard": [],
   "start": [],

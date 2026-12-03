@@ -1,5 +1,5 @@
 {
-  // [DRAFT - Claude] sc_1_06, Cut, Play, The First King's temple. From the Act scene breakdown.
+  // [DRAFT - Claude] sc_1_06, Cut, Play, The First King's temple. From the Act scene breakdown. Opens Act 1 after the time skip from the Festival (Oriid, Nov 2; kept by his card 12/03/2026); the Lockdown days before it close the Prologue.
   "id": "q_main_sc_1_06",
   "draft": true,
   "kind": "main",
@@ -22,7 +22,6 @@
     }
   ],
   "done_sets": [
-    "aging.adult",
     "labyrinth.pyre.known",
     "quest.main_sc_1_06.done"
   ],
