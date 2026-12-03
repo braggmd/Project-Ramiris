@@ -9,9 +9,14 @@ public partial class EnemyAI
 {
     float _retargetT;
     public int Retargets { get; private set; }
+    /// <summary>Times its player dropped out and it turned to whoever was left.</summary>
+    public int LostTargets { get; private set; }
 
     void CoopRetarget(float d)
     {
+        // v9 co-op QA: a player who dropped out is gone at once, even mid-swing; turn to whoever is left
+        if (Target is Remiris.Coop.IPlayableActor && (Target.Body == null || !IsInstanceValid(Target.Body)) && Remiris.Coop.PlayableRoster.Nearest(GlobalPosition) is { } left)
+        { Target = left; LostTargets++; if (State is AiState.Windup or AiState.Strike) Enter(AiState.Recover); return; }
         if (Target == null || Remiris.Coop.PlayableRoster.All.Count < 2) return;
         _retargetT -= d;
         if (_retargetT > 0f) return;
