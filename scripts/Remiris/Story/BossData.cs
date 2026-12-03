@@ -40,6 +40,10 @@ public sealed class BossData
     /// <summary>v9 combat round 2: arena ground painted at fight start ("grass"/"planks"), its ring radius, and whether a
     /// posture break cracks the ward (fight block keys "ground", "groundRing", "postureBreaksWard").</summary>
     public string ArenaGround = ""; public float ArenaGroundRing; public bool PostureBreaksWard, WalksFire;
+    /// <summary>v9 combat round 3: a fight move's peril ("peril": thrust / sweep / grab), answered like a foe's (EnemyMoves.cs);
+    /// the Linesman's posts and water channels belong to the level's arena (Levels/LinesmanFight.cs).</summary>
+    public readonly Dictionary<string, Remiris.AI.Peril> Perils = new();
+    public Remiris.AI.Peril PerilOf(string moveId) => moveId != null && Perils.TryGetValue(moveId, out var p) ? p : Remiris.AI.Peril.None;
     public int MaxStage => Phases.Count == 0 ? 0 : Phases.Max(x => x.Stage);
     /// <summary>The moves open at a stage: every move whose fromStage has been reached.</summary>
     public IEnumerable<Move> MovesAt(int stage) => Moves.Where(m => m.FromStage <= stage);
@@ -116,6 +120,12 @@ public sealed class BossData
                     F(m, "range"), F(m, "cooldown"), (int)F(m, "fromStage"), m.TryGetProperty("unblockable", out var ub) && ub.ValueKind == JsonValueKind.True,
                     tell.ValueKind == JsonValueKind.Object ? S(tell, "sight") : "", tell.ValueKind == JsonValueKind.Object ? S(tell, "sound") : "", S(m, "defend"));
                 if (mv.Id.Length == 0) { errors.Add($"boss {b.Id}: a fight move has no id"); continue; }
+                string peril = S(m, "peril");
+                if (peril.Length > 0)
+                {
+                    if (System.Enum.TryParse<Remiris.AI.Peril>(peril, true, out var pr)) b.Perils[mv.Id] = pr;
+                    else errors.Add($"boss {b.Id}: fight move {mv.Id} peril \"{peril}\" is not thrust, sweep or grab");
+                }
                 if (b.Moves.Any(x => x.Id == mv.Id)) errors.Add($"boss {b.Id}: fight move {mv.Id} is listed twice");
                 if (mv.Damage > 0f && mv.Windup <= 0f) errors.Add($"boss {b.Id}: fight move {mv.Id} needs a windup above 0, so the player sees it coming");
                 if (mv.Damage > 0f && mv.Sight.Length == 0 && mv.Sound.Length == 0) errors.Add($"boss {b.Id}: fight move {mv.Id} does damage with no tell");
@@ -331,14 +341,15 @@ public partial class BossMoves : Node
 
     void Land(float dist)
     {
-        if (LandEffect()) { Missed++; return; }   // v9 combat round 2: the move's effect on the arena; true = a rush that missed (BossMovesFight.cs)
+        if (LandEffect()) { Missed++; return; }
+        if (_landHandled) { _landHandled = false; Landed++; return; }   // the move dealt its own hit (BossMovesFight.cs)
         dist = Body.GlobalPosition.DistanceTo(_p.GlobalPosition);
         if (Current.Damage <= 0f) return;
         if (dist > Mathf.Max(Current.Range, Constants.BossMoveMinRange)) { Missed++; return; }
         float dmg = Current.Damage * Remiris.Systems.DifficultyRows.FoeDamageMult(!_p.ChildMode);
         var to = _p.GlobalPosition - Body.GlobalPosition; to.Y = 0f;
         var knock = (to.LengthSquared() > 0.01f ? to.Normalized() : Vector3.Forward) * Constants.BossMoveKnockback + Vector3.Up * Constants.BossMoveLift;
-        if (Current.Unblockable)
+        if (Current.Unblockable && Data.PerilOf(Current.Id) == Remiris.AI.Peril.None)
         {
             if (_p.Invulnerable) { Missed++; return; }
             _p.Health.Damage(dmg, Body);

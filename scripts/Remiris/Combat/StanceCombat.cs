@@ -455,6 +455,7 @@ public partial class StanceCombat : Node
     /// <summary>The next Loose swing continues the string if it starts within this long of the last one ending.</summary>
     public static float ComboWindow => LiveTuning.Get("combat.string_window", Constants.StringComboWindow);
     float _sinceSwingEnd = 99f, _stepPosture, _stepPush, _lungeLeft, _lungeRate;
+    public float SinceSwingEnd => _sinceSwingEnd;
     Remiris.Items.ItemDefinition _stringWeapon;
     /// <summary>Set by a weave (power hand pressed mid-string): the next swing is that power's weapon art.</summary>
     public System.Func<MoveStep, MoveStep> StepOverride;

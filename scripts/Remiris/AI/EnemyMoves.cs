@@ -61,7 +61,9 @@ public static class FoeMoves
 public partial class EnemyAI
 {
     public FoeMove CurMove { get; private set; }
-    public Peril CurrentPeril => State is AiState.Windup or AiState.Strike && CurMove != null ? CurMove.Peril : Peril.None;
+    public Peril CurrentPeril => BossPeril != Peril.None ? BossPeril : State is AiState.Windup or AiState.Strike && CurMove != null ? CurMove.Peril : Peril.None;
+    /// <summary>Set by a boss's fight moves (Story/BossMovesFight.cs) while a perilous move winds up and lands.</summary>
+    public Peril BossPeril;
     public int PerilousStarted { get; private set; }
     public int ChainsStarted { get; private set; }
     public int Punishes { get; private set; }

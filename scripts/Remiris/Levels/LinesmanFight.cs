@@ -42,6 +42,11 @@ public partial class LinesmanFight : Node
         f.Beats = new LevelBeats { Name = "LinesmanBeats", Player = () => arena.Level?.Player };
         f.AddChild(f.Beats);
         f.PaintChannels();
+        if (runner?.Moves != null)
+        {   // v9 combat round 3: arc jump and ring surge read the posts; switch flip starts a mend
+            runner.Moves.Posts = () => Enumerable.Range(0, arena.Switches.Count).Select(i => (arena.SwitchAt(i), arena.Switches[i] == KeeperArena.Hold.Boss)).ToList();
+            runner.Moves.MendHook = f.MendNow;
+        }
         return f;
     }
 
@@ -135,6 +140,14 @@ public partial class LinesmanFight : Node
         if (active && !_whipWasActive) WhipLanded(mv.Current);
         _whipWasActive = active;
         if (AnyFrozen) Beats.Play("sv_keeper_frozen");
+    }
+
+    /// <summary>His switch flip: start mending the nearest dark post now, unless a mend or the finisher is already on.</summary>
+    public void MendNow()
+    {
+        if (Arena == null || Arena.Mending >= 0 || FinisherOpen || IsStunned()) return;
+        int dark = NearestDark();
+        if (dark >= 0) { Arena.StartMend(dark); _mendT = MendSeconds; }
     }
 
     bool IsStunned() => StatusHost.FindOn(Body)?.Has(StatusIds.Stunned) ?? false;

@@ -1060,4 +1060,10 @@ public static class Constants
     public const float BarkSpeakerGap = 4f;            // story thread: at most one bark per 4 s per speaker
     public const float KeeperLineGap = 5f;             // story thread: never more than one Keeper line every 5 s
     public const float BarkShowSeconds = 2.5f;         // PROTOTYPE [GUESS]: a bark stays over the speaker this long; nobody else talks meanwhile
+    // v9 combat round 3: the Rime Bride and the Linesman (Story/BossMovesFight.cs)
+    public const int BrideEchoUnblockableRepeats = 2;  // PROTOTYPE [GUESS]: the same string this many times in a row comes back unblockable
+    public const float BrideEchoDamagePerRepeat = 6f;  // PROTOTYPE [GUESS]: extra echo damage per repeat past the first
+    public const float BrideCopyRadius = 2.5f;         // PROTOTYPE [GUESS]: m of her copied cast
+    public const float LinesmanJumpStrike = 3f;        // PROTOTYPE [GUESS]: m he strikes on landing from an arc jump
+    public const float LinesmanRailWidth = 1.5f;       // PROTOTYPE [GUESS]: half-width of a live rail in a ring surge
 }

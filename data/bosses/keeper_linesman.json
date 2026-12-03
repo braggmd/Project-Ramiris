@@ -79,7 +79,7 @@
       {
         "id": "line_whip",
         "name": "Line whip",
-        "kind": "ranged",
+        "kind": "whip",
         "windup": 0.6,
         "active": 0.3,
         "recover": 0.7,
@@ -115,7 +115,7 @@
       {
         "id": "switch_flip",
         "name": "Switch flip",
-        "kind": "arena",
+        "kind": "mend",
         "windup": 1.0,
         "active": 0.5,
         "recover": 0.5,
@@ -125,15 +125,15 @@
           "sight": "he reaches for a post",
           "sound": "a heavy clunk"
         },
-        "defend": "break the node he's mending (any hit) before the flip finishes",
+        "defend": "cut all six posts before he mends one: every line dark drops his guard for the finisher",
         "fromStage": 2,
-        "does": "Re-lights up to 3 broken nodes",
+        "does": "Re-lights the cut post nearest him",
         "cooldown": 10
       },
       {
         "id": "ring_surge",
         "name": "Ring surge",
-        "kind": "area",
+        "kind": "surge",
         "windup": 1.6,
         "active": 1.0,
         "recover": 1.0,
@@ -190,7 +190,8 @@
       "aggression": 0.5,
       "attackTokens": 1,
       "duringReform": "mends nodes"
-    }
+    },
+    "postureBreaksWard": true
   },
   "fightSource": "Boss fights v1 (systems thread 12/02): Claude/systems/Boss_fights_v1_OPTION.md. Story beats: Labyrinth interiors, Boss encounter scripts, Final boss Celestial. All DRAFT"
 }

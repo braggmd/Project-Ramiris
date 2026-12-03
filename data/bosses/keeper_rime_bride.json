@@ -53,5 +53,142 @@
       "effect": "copy_one_beat_late"
     }
   ],
-  "rewardMarks": 150
+  "rewardMarks": 150,
+  "fight": {
+    "rules": "Phases follow the ward. She echoes the player's last string one beat late; her lantern shows the echo before it comes. The same string twice in a row comes back unblockable. Ward Aqua, then Hoarfrost.",
+    "arena": {
+      "scene": "hoarfrost_keeper",
+      "shape": "a frozen hall with a mirror wall",
+      "size": 26
+    },
+    "postureBreaksWard": true,
+    "moves": [
+      {
+        "id": "veil_cut",
+        "name": "Veil cut",
+        "kind": "melee",
+        "windup": 0.55,
+        "active": 0.2,
+        "recover": 0.6,
+        "damage": 12,
+        "range": 2.6,
+        "cooldown": 2,
+        "fromStage": 0,
+        "tell": {
+          "sight": "her veil lifts",
+          "sound": "a thin chime"
+        },
+        "defend": "parry it",
+        "does": "A quick cut with the bridal blade"
+      },
+      {
+        "id": "mirror_step",
+        "name": "Mirror step",
+        "kind": "mirror",
+        "windup": 0.8,
+        "active": 0.3,
+        "recover": 0.8,
+        "damage": 14,
+        "range": 3.2,
+        "cooldown": 5,
+        "fromStage": 0,
+        "tell": {
+          "sight": "her lantern shows your last string",
+          "sound": "your own steps, one beat late"
+        },
+        "defend": "change your string: the same one twice comes back white",
+        "does": "Her double throws your last string back at you"
+      },
+      {
+        "id": "ice_lance",
+        "name": "Ice lance",
+        "kind": "lance",
+        "peril": "thrust",
+        "windup": 0.9,
+        "active": 0.2,
+        "recover": 0.9,
+        "damage": 18,
+        "range": 9,
+        "cooldown": 6,
+        "fromStage": 1,
+        "tell": {
+          "sight": "a crimson spark on the lance tip",
+          "sound": "ice cracking"
+        },
+        "defend": "step aside of the line, or parry the thrust",
+        "does": "A long lance; the floor along it freezes"
+      },
+      {
+        "id": "copy_cast",
+        "name": "Copy cast",
+        "kind": "copy_cast",
+        "windup": 1.1,
+        "active": 0.3,
+        "recover": 0.8,
+        "damage": 16,
+        "range": 14,
+        "cooldown": 8,
+        "fromStage": 2,
+        "tell": {
+          "sight": "her lantern takes your power's colour",
+          "sound": "your own cast, reversed"
+        },
+        "defend": "move off the spot you stood on",
+        "does": "She casts your last power back at you"
+      },
+      {
+        "id": "frost_veil",
+        "name": "Frost veil",
+        "kind": "veil",
+        "peril": "sweep",
+        "windup": 1.2,
+        "active": 0.4,
+        "recover": 1.0,
+        "damage": 20,
+        "range": 4,
+        "cooldown": 10,
+        "fromStage": 3,
+        "tell": {
+          "sight": "frost runs out from her hem",
+          "sound": "breath held"
+        },
+        "defend": "jump the sweep",
+        "does": "A low freezing sweep all round her"
+      }
+    ],
+    "phases": [
+      {
+        "stage": 0,
+        "trigger": "start",
+        "ward": "Aqua",
+        "addMove": "mirror_step"
+      },
+      {
+        "stage": 1,
+        "trigger": "ward_break_1",
+        "ward": "Hoarfrost",
+        "addMove": "ice_lance"
+      },
+      {
+        "stage": 2,
+        "trigger": "ward_break_2",
+        "ward": "reform_rule",
+        "addMove": "copy_cast"
+      },
+      {
+        "stage": 3,
+        "trigger": "ward_break_3",
+        "ward": "none",
+        "addMove": "frost_veil"
+      }
+    ],
+    "ai": {
+      "preferredRange": [
+        2,
+        6
+      ],
+      "aggression": 0.6,
+      "attackTokens": 1
+    }
+  }
 }
