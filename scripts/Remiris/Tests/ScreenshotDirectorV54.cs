@@ -33,7 +33,7 @@ public partial class ScreenshotDirector
         var s2 = await View();
         await WaitFor(() => pd.CutsceneT > 12.6f, 600);
         var s3 = await View();
-        SaveSheet(new List<Image> { s2, s3 }, 2, "v5.4_02_cutscene_merrick_kills_guards_thorne_overheard.png");
+        SaveSheet(new List<Image> { s2, s3 }, 2, "v5.4_02_cutscene_cassius_kills_guards_thorne_overheard.png");
         await WaitFor(() => pd.CutsceneT > 14.6f, 600);
         var c1 = await View();
         await WaitFor(() => pd.CutsceneT > 17.62f, 600);
