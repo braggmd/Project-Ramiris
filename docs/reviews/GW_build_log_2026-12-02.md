@@ -273,3 +273,21 @@ The Thrum bowl takes `consumable_echo_vial_harmony`, `consumable_festival_skewer
 Tests that called `LoadDefault()` for the old kit now call `LoadDebugKit()`: CoreLoopTest.cs, CoreLoopTestCampaign.cs, CoreLoopTestLevels.cs, CoreLoopTestV51.cs, CoreLoopTestV52.cs, CoreLoopTestV54Types.cs, CoreLoopTestV55.cs, CoreLoopTestV57.cs, CoreLoopTestV57b.cs, CoreLoopTestV57c.cs, CoreLoopTestV6.cs, CoreLoopTestV61.cs, CoreLoopTestV62.cs, CoreLoopTestV6210.cs, CoreLoopTestV6b.cs, CoreLoopTestV70.cs, CoreLoopTestV74.cs, CoreLoopTestV75.cs, ScreenshotDirector.cs, ScreenshotDirectorV57.cs, ScreenshotDirectorV6.cs, ScreenshotDirectorV61.cs, ScreenshotDirectorV621.cs.
 
 At `fbe200d`: `bash scripts/dev/test.sh` exit 0, pass=941 fail=0, 186 s. `dotnet build` exit 0, 0 errors, 5 warnings (the same five). `tools/ci.sh --full` exit 0, log `/tmp/remiris-ci/20261203-105940`: build ok (10 warning lines), data ok (29 cutscenes, 0 overrides), core ok pass=941 fail=0 error_lines=7, access ok, routes ok (same matrix, including the chain rows), regress skipped (`158243b`), bench ok with the draw-call budget broken on 4 paths. No budget number was changed. The four records are festival_crowd solo 1955/700, festival_crowd split 2993/1400, city_street solo 1711/600, city_street split 2248/1200.
+
+#### Batch 2
+
+`61151e8`. A talk card stores the player's `CutsceneLock`, sets it, and puts the old value back when the card closes. If the card's UI leaves the tree first, the lock is put back then too. `MenuBlocksDown` includes `CutsceneLock`, so D-pad Down does not chord while a talk holds the player. The heal lock from `0a0b0bc` was not redone. The same commit checks that a Cleaver-only festival stop restores that pack.
+
+#### Batch 3
+
+Not done. Open question: the four over-budget records are the plaza scene, and they are about three times the budget. Before this round, and again after the flagstone shader (which is not on that scene): festival_crowd solo 1955 then 1958 against 700, split 2993 then 2994 against 1400, city_street solo 1711 then 1713 against 600, split 2248 then 2249 against 1200. Yard stays under (228/400 and 447/800). interior, labyrinth_pyre, region, and boss_arena have no scene and are skipped. No budget number was changed. Cutting the plaza under those numbers means merging or removing most of its unique meshes. That is not a small edit.
+
+#### Batch 4
+
+`749206f` adds `--gate-walk`. Frames are `0f4c3e0`, 1280x720, the slice harness, not 4K. `gate-approach.png` `2fc7ab1643406c62d62deabf6afa67e5`, `gate-room.png` `aa9bf87d7cd7ce0d271f3a5f54b3f7b5`, `gate-guard.png` `246c5ffddcbe5b7669bbbf60f01362af`. The room is a grey floor, a dark east wall, two cylinders, and a small brazier. Not called met.
+
+#### Batch 5
+
+`108220d` for the dressing and `PyreRightFill`. Frames in `0f4c3e0`: street `67db341309d1f94ab17bab954a8c45e1`, entry `454317864c485a444c528827ad2689c8`. Flat stayed `a01a8862d5794e2a1737081cd3a62187`. Street stones sample about `#5B4134`, `#6E4E3B`, `#74513B`, and `#8F644E`. The right Pyre slab still samples `#1D110F` from x=860 across, under `#2A1E1A`. The mouth still samples `#FA9538`. The left return is still about `#996940`. The stone pattern is a flat Voronoi on one slab. Not called met. UI type constants were not applied.
+
+The suite that covers batches 2 through 5 is one run, because those edits were in the tree together: `bash scripts/dev/test.sh` exit 0, pass=945 fail=0, 183 s. `dotnet build` exit 0, 0 errors, 5 warnings. `tools/ci.sh --full` exit 0, log `/tmp/remiris-ci/20261203-112441`: build ok (10 warning lines), data ok (29 cutscenes, 0 overrides), core ok pass=945 fail=0 error_lines=7, access ok, routes ok (same matrix, including the chain rows), regress skipped (`158243b`), bench ok, draw-call budget still broken on the same 4 paths.
