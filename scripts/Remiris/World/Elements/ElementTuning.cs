@@ -24,6 +24,8 @@ public static class ElementTuning
     public static int ChargeMaxCells => (int)G("charge_cells", 600f);   // PROTOTYPE cap on one flood fill
     public static float SteamSeconds => G("steam_s", 6f);           // PROTOTYPE
     public static float RegrowSeconds => G("regrow_s", 180f);       // PROTOTYPE ash grows back to grass
+    public static int MaxBurning => (int)G("max_burning", 400f);     // PROTOTYPE most cells alight at once anywhere
+    public static float FieldFireReach => G("field_fire_reach", 30f);   // PROTOTYPE an open-field fire burns out this far from where it started
     public static float RainDouse => G("rain_douse", 0.35f);        // PROTOTYPE rain burns fuel down this much slower and stops spread into dry cells
     public static float ShockIgnite => G("shock_ignite", 0.8f);     // PROTOTYPE a shock this strong lights dry fuel (lightning)
     public static float HostTick => G("host_tick", 0.5f);           // PROTOTYPE how often the ground acts on bodies standing in it

@@ -194,7 +194,7 @@ public static class ElementWorld
     /// <summary>The ground acts on every body standing in it, and burning bodies act on the ground.</summary>
     public static void Bodies()
     {
-        if (Grid.Count == 0) return;
+        if (Grid.Count == 0 && Grid.Regions == 0) return;
         foreach (var h in StatusHost.All.ToArray())
         {
             if (!GodotObject.IsInstanceValid(h) || h.Body == null || !h.Body.IsInsideTree()) continue;

@@ -119,7 +119,7 @@ public partial class ElementView : Node3D
             int seed = c.X * 73856093 ^ c.Z * 19349663;
             switch (c.Now)
             {
-                case Surface.Grass or Surface.Brush:
+                case Surface.Grass or Surface.Brush when !c.FromRegion:
                     var col = c.Now == Surface.Brush ? new Color(0.72f, 0.6f, 0.32f) : new Color(0.36f, 0.58f, 0.24f);
                     for (int k = 0; k < 3; k++)
                     {

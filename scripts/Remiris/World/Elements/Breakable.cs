@@ -45,8 +45,9 @@ public partial class Breakable : Node
     public static readonly List<Breakable> All = new();
 
     Node3D Root => GetParent() as Node3D;
-    readonly List<MeshInstance3D> _meshes = new();
+    readonly List<GeometryInstance3D> _meshes = new();
     readonly List<CollisionShape3D> _shapes = new();
+    readonly List<CsgShape3D> _csgCollide = new();
     StandardMaterial3D _overlay;
     CpuParticles3D _fire;
     float _burnT, _detonateT = -1f;
@@ -77,13 +78,22 @@ public partial class Breakable : Node
         var root = Root;
         if (root == null) return;
         _meshes.Clear(); _shapes.Clear();
-        foreach (var m in root.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>()) _meshes.Add(m);
-        if (root is MeshInstance3D self) _meshes.Add(self);
+        _meshes.AddRange(Visuals(root));
         foreach (var s in root.FindChildren("*", "CollisionShape3D", true, false).OfType<CollisionShape3D>()) _shapes.Add(s);
         _overlay = new StandardMaterial3D { Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, AlbedoColor = new Color(1, 1, 1, 0) };
         foreach (var m in _meshes) m.MaterialOverlay = _overlay;
         _box = Bounds();
         Refresh();
+    }
+
+    /// <summary>The structure's own look: meshes and CSG shapes (CSG blocks are what the level kits build), not effects.</summary>
+    static List<GeometryInstance3D> Visuals(Node3D root)
+    {
+        var list = root.FindChildren("*", "GeometryInstance3D", true, false).OfType<GeometryInstance3D>()
+            .Where(g => g is MeshInstance3D or CsgShape3D && g.Name != "StructureFire" && g is not MultiMeshInstance3D).ToList();
+        if (root is MeshInstance3D or CsgShape3D) list.Insert(0, (GeometryInstance3D)root);
+        // a CSG child inside a CSG parent is part of the parent's mesh: keep only the outermost CSG shapes
+        return list.Where(g => g is not CsgShape3D c || c.GetParent() is not CsgShape3D).ToList();
     }
 
     /// <summary>World-space bounds of the structure's meshes.</summary>
@@ -92,7 +102,7 @@ public partial class Breakable : Node
         var root = Root;
         if (root == null || !root.IsInsideTree()) return new Aabb(Vector3.Zero, Vector3.Zero);
         Aabb? box = null;
-        foreach (var m in _meshes.Count > 0 ? _meshes : root.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>().ToList())
+        foreach (var m in _meshes.Count > 0 ? _meshes : Visuals(root))
         {
             if (!IsInstanceValid(m) || !m.IsInsideTree()) continue;
             var b = m.GlobalTransform * m.GetAabb();
@@ -321,6 +331,7 @@ public partial class Breakable : Node
         var box = Bounds();
         foreach (var m in _meshes) if (IsInstanceValid(m)) m.Visible = false;
         foreach (var s in _shapes) if (IsInstanceValid(s)) s.SetDeferred(CollisionShape3D.PropertyName.Disabled, true);
+        foreach (var m in _meshes) if (m is CsgShape3D csg && IsInstanceValid(csg) && csg.UseCollision) { _csgCollide.Add(csg); csg.SetDeferred(CsgShape3D.PropertyName.UseCollision, false); }
         if (_fire != null) _fire.Emitting = false;
         if (Holds != null && IsInstanceValid(Holds)) { Holds.Freeze = false; Holds.Sleeping = false; }
         ElementWorld.SpawnDebris(this, box, wasBurning);
@@ -341,6 +352,8 @@ public partial class Breakable : Node
         Broken = false; Burning = false; Hp = MaxHp; Heat = Wet = Brittle = Charged = Overcharge = Glow = 0f; _detonateT = -1f;
         foreach (var m in _meshes) if (IsInstanceValid(m)) m.Visible = true;
         foreach (var s in _shapes) if (IsInstanceValid(s)) s.SetDeferred(CollisionShape3D.PropertyName.Disabled, false);
+        foreach (var c in _csgCollide) if (IsInstanceValid(c)) c.SetDeferred(CsgShape3D.PropertyName.UseCollision, true);
+        _csgCollide.Clear();
         Refresh();
     }
 

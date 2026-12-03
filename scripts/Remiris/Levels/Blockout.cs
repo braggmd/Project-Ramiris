@@ -208,6 +208,7 @@ public partial class Blockout : Node3D
         ["rabbit_valley"] = b => SiteKit.Attach<WarrenKit>(b),
     };
     public Node Kit { get; private set; }
+    public LevelChemistry Chemistry { get; private set; }
     /// <summary>The Keeper arena's pieces and hooks (null when the file has no Keeper).</summary>
     public KeeperArena Arena { get; private set; }
     /// <summary>The King's Trial and the Awakening step, where the file has them built (Draw, Dawnlight).</summary>
@@ -220,6 +221,7 @@ public partial class Blockout : Node3D
         if (Course == null && GetTree().Root.FindChild("WorldEnvironment", true, false) == null)
             FestivalTuningLevels.AttachNight(this, Data.Labyrinth == "pyre");
         if (Kits.TryGetValue(Data.Labyrinth != "" ? Data.Labyrinth : Data.Name, out var kit)) Kit = kit(this);
+        Chemistry = LevelChemistry.Attach(this);   // v9 world chemistry (OPTION): burnable fields, freezable water, breakable camps
         Arena = KeeperArena.Attach(this);
         if (SidesKit.For.TryGetValue(Data.Labyrinth, out var sides)) { Sides = sides(this); Sides.Beasts = TrialBeasts.Attach(Sides); }
         if (SpawnFoes && Course == null) CallDeferred(MethodName.Spawn);

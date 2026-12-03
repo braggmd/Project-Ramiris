@@ -31,6 +31,8 @@ public partial class CoreLoopTest
     {
         bool keepAuto = ElementWorld.AutoStep;
         ElementWorld.AutoStep = false;
+        bool rainBefore = Remiris.Field.WeatherHooks.Raining;
+        Remiris.Field.WeatherHooks.Raining = false;
         ElementWorld.Reset();
         var g = ElementWorld.Grid;
         var root = new Node3D { Name = "ElementsTest" };
@@ -272,10 +274,75 @@ public partial class CoreLoopTest
         finally
         {
             root.QueueFree();
+            await Frames(1);
+        }
+        try { await LevelChemistryTests(); }
+        finally
+        {
             ElementWorld.Raining = false;
+            Remiris.Field.WeatherHooks.Raining = rainBefore;
             ElementWorld.Reset();
             ElementWorld.AutoStep = keepAuto;
             await Frames(2);
         }
+    }
+
+    async Task LevelChemistryTests()
+    {
+        // ---- the open world: its grass fields burn and its lakes freeze; raider camps burn and break
+        bool wasRain = Remiris.Field.WeatherHooks.Raining;
+        Remiris.Field.WeatherHooks.Raining = false;
+        ElementWorld.Reset();
+        var lv = Remiris.Levels.Blockout.Build(this, "world", new Vector3(-40000f, 0f, -40000f), null, spawnFoes: false);
+        await Frames(4);
+        var lc = lv.Chemistry;
+        var grass = lv.Kit.FindChildren("Grass_green_belt", "", true, false).OfType<Node3D>().FirstOrDefault();
+        var water = lv.Kit.FindChildren("Water_*", "", true, false).OfType<MeshInstance3D>().FirstOrDefault(m => m.Mesh is PlaneMesh || m.Mesh is CylinderMesh);
+        bool painted = lc != null && lc.Painted >= 4 && lc.Structures > 0 && ElementWorld.Grid.Regions >= 4;
+        var g0 = grass != null ? grass.GlobalPosition + Vector3.Up * 0.1f : Vector3.Zero;
+        var w0 = water != null ? water.GlobalPosition : Vector3.Zero;
+        var before = ElementWorld.Grid.Count;
+        ElementWorld.ApplyElementAt(g0, Polarity.Thermal, 1f, 0.6f);
+        bool fieldLit = ElementWorld.Burning(g0);
+        ElementWorld.ApplyElementAt(w0, Polarity.Kinetic, 1.5f, 1.5f);
+        bool lakeIce = ElementWorld.Slippery(w0);
+        bool lazy = ElementWorld.Grid.Count - before < 200;   // only touched cells are made
+        var tent = lv.Kit.FindChildren("Tent_*", "", true, false).OfType<Node3D>().Select(ElementWorld.FindBreakable).FirstOrDefault(b => b != null);
+        bool tentBurns = false;
+        if (tent != null) { ElementWorld.ApplyStimulusAt(tent.Center, Stimulus.Heat, 0.6f, 3f); tentBurns = tent.Burning; }
+        Check(painted && fieldLit && lakeIce && lazy && tentBurns,
+            "elements the open world's grass fields catch fire, its lakes freeze into ice, cells are only made where something touches them, and raider camp tents burn",
+            $"painted={lc?.Painted} structures={lc?.Structures} regions={ElementWorld.Grid.Regions} fieldLit={fieldLit} lakeIce={lakeIce} cellsMade={ElementWorld.Grid.Count - before} tent={tentBurns}", "chem");
+        // a field fire stops growing at the cap
+        bool keep = ElementWorld.AutoStep; ElementWorld.AutoStep = false;
+        int peak = 0;
+        for (int i = 0; i < 1200; i++) { ElementWorld.Step(0.1f); peak = Mathf.Max(peak, ElementWorld.Grid.BurningCount); }
+        int ash = ElementWorld.Grid.All.Count(c => c.Now == Surface.Ash);
+        bool capped = peak <= ElementTuning.MaxBurning && ElementWorld.Grid.BurningCount == 0 && ash > 200;
+        ElementWorld.AutoStep = keep;
+        Check(capped, "elements a fire in an open field burns a patch about 30 m across and then dies out, never with more than the cap of cells alight", $"peak={peak} cap={ElementTuning.MaxBurning} after2min={ElementWorld.Grid.BurningCount} ash={ash}", "chem");
+        lv.QueueFree();
+        await Frames(2);
+
+        // ---- the Pyre labyrinth: brush round the roots, so lighting the brush walks fire to a root the kit then burns
+        ElementWorld.Reset();
+        Remiris.Levels.PyreKit.Register();
+        var pl = Remiris.Levels.Blockout.Build(this, "pyre", new Vector3(-40000f, 40f, 40000f), null, spawnFoes: false);
+        await Frames(4);
+        var pk = (Remiris.Levels.PyreKit)pl.Kit;
+        var root = pk.Fuels.First(f => f.Kind == "fuel_roots");
+        var ra = root.Node.GlobalPosition;
+        var brushCell = ElementWorld.Grid.At(ra + new Vector3(1.5f, 0.05f, 0f)) ?? ElementWorld.Grid.At(ra + new Vector3(-1.5f, 0.05f, 0f));
+        bool brush = pl.Chemistry.Painted >= 5 && brushCell is { Base: Surface.Brush };
+        if (brushCell != null) ElementWorld.ApplyStimulusAt(brushCell.Center, Stimulus.Heat, 1f, 0.3f);
+        for (int i = 0; i < 40 && root.Left < 0f && !root.Burnt; i++) { ElementWorld.Step(0.25f); ElementWorld.Bodies(); await Frames(1); }
+        bool rootCaught = root.Left >= 0f || root.Burnt;
+        Check(brush && rootCaught,
+            "elements in the Pyre labyrinth dry brush lies round the roots and bales, and fire lit in the brush walks to a root and the kit burns it",
+            $"painted={pl.Chemistry.Painted} brush={brush} rootCaught={rootCaught}", "chem");
+        pl.QueueFree();
+        Remiris.Field.WeatherHooks.Raining = wasRain;
+        ElementWorld.Reset();
+        await Frames(2);
     }
 }

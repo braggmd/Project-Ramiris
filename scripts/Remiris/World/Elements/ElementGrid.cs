@@ -19,6 +19,10 @@ public sealed class ElementCell
     public Vector2 Push; public float PushT;   // a Force that fans this cell's fire one way
     public Vector3 Center => new((X + 0.5f) * ElementTuning.Cell, Top, (Z + 0.5f) * ElementTuning.Cell);
     public bool IsWet => Wet > 0f || Now == Surface.Water;
+    /// <summary>Made on demand from a painted region (open-world fields): the view draws no tufts for it.</summary>
+    public bool FromRegion;
+    /// <summary>Where the fire burning here started (open-field fires die out FieldFireReach from it).</summary>
+    public Vector2 Origin;
     internal bool Idle => !Burning && Heat <= 0f && Wet <= 0f && Charge <= 0f && Steam <= 0f && IceLeft <= 0f && Regrow <= 0f && PushT <= 0f;
 }
 
@@ -52,7 +56,13 @@ public sealed class ElementGrid
     static int LevelOf(float y) => Mathf.FloorToInt(y / LevelHeight);
     static int Cx(float x) => Mathf.FloorToInt(x / ElementTuning.Cell);
 
-    public void Clear() { _cells.Clear(); _active.Clear(); _acc = 0f; Dirty = true; BurningCount = 0; }
+    public void Clear() { _cells.Clear(); _active.Clear(); _regions.Clear(); _acc = 0f; Dirty = true; BurningCount = 0; }
+
+    /// <summary>A painted area too big to store cell by cell (open-world fields and lakes): its cells are made the first
+    /// time anything touches them. Later regions win over earlier ones where they overlap.</summary>
+    readonly List<(Rect2 xz, float top, Surface s, bool outdoors)> _regions = new();
+    public int Regions => _regions.Count;
+    public void PaintRegion(Rect2 xz, float top, Surface s, bool outdoors = true) => _regions.Add((xz.Abs(), top, s, outdoors));
 
     /// <summary>Paint a rectangle of surface centred on <paramref name="center"/> (its Y is the surface height).
     /// Painting over a cell replaces it.</summary>
@@ -73,7 +83,21 @@ public sealed class ElementGrid
         return n;
     }
 
-    ElementCell Get(int x, int z, int level) => _cells.TryGetValue(Key(x, z, level), out var c) ? c : null;
+    ElementCell Get(int x, int z, int level)
+    {
+        if (_cells.TryGetValue(Key(x, z, level), out var c)) return c;
+        if (_regions.Count == 0) return null;
+        var p = new Vector2((x + 0.5f) * ElementTuning.Cell, (z + 0.5f) * ElementTuning.Cell);
+        for (int i = _regions.Count - 1; i >= 0; i--)
+        {
+            var r = _regions[i];
+            if (LevelOf(r.top + 0.05f) != level || !r.xz.HasPoint(p)) continue;
+            c = new ElementCell { X = x, Z = z, Level = level, Top = r.top, Base = r.s, Now = r.s, Outdoors = r.outdoors, Fuel = Stimuli.Fuel(r.s), FromRegion = true };
+            _cells[Key(x, z, level)] = c;
+            return c;
+        }
+        return null;
+    }
 
     /// <summary>The cell a body standing at <paramref name="feet"/> is on (or wading in). Null = unpainted ground.</summary>
     public ElementCell At(Vector3 feet)
@@ -132,11 +156,16 @@ public sealed class ElementGrid
 
     bool RainOn(ElementCell c) => Raining && c.Outdoors;
 
-    public bool Ignite(ElementCell c, Node src = null)
+    public bool Ignite(ElementCell c, Node src = null) => Ignite(c, src, null);
+
+    bool Ignite(ElementCell c, Node src, ElementCell from)
     {
+        if (c != null && from != null && c.FromRegion && from.Origin.DistanceTo(new Vector2(c.Center.X, c.Center.Z)) > ElementTuning.FieldFireReach) return false;
         if (c == null || c.Burning || !Stimuli.Flammable(c.Now) || c.IsWet || RainOn(c) && c.Now != Surface.Planks) return false;
+        if (BurningCount >= ElementTuning.MaxBurning) return false;   // a fire can only get so big (budget and a natural stop in open fields)
         c.Burning = true;
         c.Heat = 1f;
+        c.Origin = from != null ? from.Origin : new Vector2(c.Center.X, c.Center.Z);
         if (c.Fuel <= 0f) c.Fuel = Stimuli.Fuel(c.Now);
         BurningCount++;
         Wake(c);
@@ -245,7 +274,7 @@ public sealed class ElementGrid
                             if (n == null || !Stimuli.Flammable(n.Now) || n.Burning || n.IsWet) continue;
                             n.Heat += 0.6f * strength * Stimuli.Catch(n.Now);
                             Wake(n);
-                            if (n.Heat >= 1f) Ignite(n, src);
+                            if (n.Heat >= 1f) Ignite(n, src, c);
                         }
                         changed++;
                     }
@@ -368,7 +397,7 @@ public sealed class ElementGrid
             if (RainOn(n)) continue;
             n.Heat += ElementTuning.SpreadHeat * Stimuli.Catch(n.Now) * share * h;
             Wake(n);
-            if (n.Heat >= 1f) Ignite(n);
+            if (n.Heat >= 1f) Ignite(n, null, c);
         }
         if (c.Fuel <= 0f)
         {
