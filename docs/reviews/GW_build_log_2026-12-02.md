@@ -122,3 +122,9 @@ DONE `4f690c2`, rendered with xvfb, OpenGL, and `res://tests/screenshots.tscn --
 ### Not started
 
 CR-3 stays skipped. `FirePairCombo` stays an unused OPTION, no edit. Glyph v2 was not swapped. DD-2, DD-3, and Mountains Call were not started. DD-2 and MC-5 are separate later jobs, not one shared counter.
+
+## Round 2
+
+### Citadel stair collision
+
+DONE. `WalkableCitadelStair` defaults to false. The six collision steps are not built. The beat at the foot still raises `cs_p_citadel_stair`, and the run still finishes at the Lockdown gate. Set the flag true to bring the steps back. `bash scripts/dev/test.sh --tag levels`: `pass=38 fail=0`, exit 0. Build: 5 warnings, 0 errors.

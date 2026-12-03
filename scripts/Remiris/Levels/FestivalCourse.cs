@@ -36,7 +36,7 @@ namespace Remiris.Levels;
 /// - the_spare: the pinned runner; hold Use 2 s on the frame (lift), Use on the satchel (take), or walk on (past).
 ///   Sets WorldState "heart.major.01" and StoryFlags fest.spare.&lt;choice&gt;.
 /// - spine_street: a Handler, two Thralls, a rain barrel hide spot, a shadow path and a bell.
-/// - citadel_stair: the stair and the cutscene only. The climb has no pickup and no fight (Oriid 12/01 19:20).
+/// - citadel_stair: the cutscene only. No pickup, no fight, and no collision steps unless <see cref="WalkableCitadelStair"/> is set (Oriid 12/01 19:20).
 /// Cutscenes, talks and the built grab stay with the game thread: this course raises events for them.</summary>
 public partial class FestivalCourse : Node3D
 {
@@ -52,6 +52,8 @@ public partial class FestivalCourse : Node3D
     }
 
     /// <summary>Where each beat sits (file frame) and how close counts as reaching it. From each beat's "where".</summary>
+    /// <summary>OPTION. False: the Citadel climb is the cutscene only, with no collision steps. True: the old walkable stair.</summary>
+    public static bool WalkableCitadelStair = false;
     public static readonly Dictionary<string, (Vector2 at, float radius)> Spots = new()
     {
         ["origin_family"] = (new(60f, 9f), 4f),      // "a family flat off the east spoke street, about 60 m from the pillar"
@@ -424,8 +426,9 @@ public partial class FestivalCourse : Node3D
         Span(geo, "SpineBellPost", 189.9f, 190.1f, -57.6f, -57.4f, 0f, 2.6f, Wood);
         Bell("spine_bell", "spine_street", 190f, -57.8f, 2.2f);
         for (int i = 0; i < 4; i++) Lamp(geo, $"SpineLamp{i}", 140f + i * 22f, -34f - i * 11f + 4.5f);
-        // the Citadel Spine stair: five steps up east from x=222
-        for (int i = 0; i < 6; i++) Span(geo, $"SpineStair{i}", 222f + i * 0.8f, 230f, -79f, -71f, -0.5f, 0.35f * (i + 1), Stone);
+        // OPTION. The climb is the cutscene. WalkableCitadelStair brings the old collision steps back.
+        if (WalkableCitadelStair)
+            for (int i = 0; i < 6; i++) Span(geo, $"SpineStair{i}", 222f + i * 0.8f, 230f, -79f, -71f, -0.5f, 0.35f * (i + 1), Stone);
         Piece("cs_p_citadel_stair", "cutscene", F(229f, -75f, 2.1f), "citadel_stair");
     }
 

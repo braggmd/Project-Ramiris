@@ -433,8 +433,9 @@ public partial class CoreLoopTest
         float? flat = FloorY(c.W(60f, 9f, 2f)), roof = FloorY(c.W(-5f, -22f, 3f)), street = FloorY(c.W(70f, 0f, 3f)), alley = FloorY(c.W(95f, -20f, 3f));
         bool floors = flat is { } fl && Mathf.Abs(fl - origin.Y) < 0.3f && roof is { } ro && Mathf.Abs(ro - (origin.Y + 1.1f)) < 0.2f
                       && street is { } st && Mathf.Abs(st - origin.Y) < 0.3f && alley is { } al && Mathf.Abs(al - origin.Y) < 0.3f;
-        string order = "", talks = "";
+        string order = "", talks = "", stairCue = "";
         c.BeatReached += id => order += id + ",";
+        c.CutsceneCue += id => stairCue = id;
         c.DoorTalk += id => talks += id + ",";
         c.HoodedPull += id => talks += id + ",";
         c.ScriptedGrab += id => talks += id + ",";
@@ -463,6 +464,7 @@ public partial class CoreLoopTest
         if (c.Talk.Running) c.Talk.Through();
         bool won = notYet && c.Done && StoryFlags.Has("fest.escape.done");
         int foes = c.Foes.Count, lampsOut = c.LampsOut;
+        bool noSteps = !FestivalCourse.WalkableCitadelStair && c.FindChildren("*", "", true, false).All(n => !n.Name.ToString().StartsWith("SpineStair"));
         lv.QueueFree();
         await Frames(2);
         // a second run: lifting the frame instead
@@ -478,6 +480,9 @@ public partial class CoreLoopTest
         await Frames(2);
         StoryFlags.ClearPrefix("fest."); WorldState.Set("heart.major.01", "");
         bool stairClear = !c.Pieces.ContainsKey("corpse_blade") && c.Foes.All(f => f == null || f.Tag != "festival:stair_pack");
+        bool stairCut = noSteps && stairCue == "cs_p_citadel_stair" && order.Contains("citadel_stair") && won;
+        Check(stairCut, "citadel stair is a cutscene: no collision steps, the beat plays cs_p_citadel_stair, and the run still finishes",
+            $"steps={noSteps} cue={stairCue} won={won}", "levels");
         Check(built && floors && prompt && rang && all && dark && past && hides && won && lift && foes == 8 && stairClear,
             "levels (Festival escape): the beat file builds one walkable course (flat, plaza, stall roofs at 1.1 m, lamp row, bell alley, cross street, spine and stair); every beat is reached in order with its talk, pull and grab cues; the move picture shows after 5 s still; a rock rings the bell and the guard looks; the south lamps go out one by one and read dark; the spare is walked past or lifted (2 s hold); the stair top ends the run",
             $"built={built} floors={flat}/{roof}/{street}/{alley} prompt={prompt} bell={rang} beats={order} cues={talks} dark={dark} ({lampsOut}) spare={past}/{lift} hides={hides} won={won} foes={foes}", "levels");
