@@ -42,6 +42,7 @@ public static class ElementPerf
             b.AddChild(new StatusHost { Name = "StatusHost", Organic = true });
         }
         var seats = new[] { origin + new Vector3(-20f, 0f, 0f), origin + new Vector3(30f, 0f, 30f) };
+        Remiris.Vfx.VfxDirector.Instance?.Prewarm();   // as at level load
         var r = new Result();
         if (OS.GetCmdlineUserArgs().Contains("--chem-bench-detail")) ElementWorld.ProfileListeners = new();
         var times = new List<double>();

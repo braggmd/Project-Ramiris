@@ -175,3 +175,27 @@ public partial class CoreLoopTest
             r.ToString(), "chem");
     }
 }
+
+/// <summary>v9 VFX (OPTION, 12/03): the world's effects are built at level load, not on the first fire.</summary>
+public partial class CoreLoopTest
+{
+    async Task VfxPrewarmTests()
+    {
+        var fx = Remiris.Vfx.VfxDirector.Instance;
+        if (fx == null) { Check(false, "vfx prewarm needs the director", "none", "vfx"); return; }
+        fx.Prewarm();
+        bool all = Remiris.Vfx.VfxDirector.WorldIds.All(id => fx.PoolSize(id) >= 1);
+        var sizes = Remiris.Vfx.VfxDirector.WorldIds.ToDictionary(id => id, fx.PoolSize);
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        fx.Play("ds_wood_burnt", new Vector3(5000f, 0f, 5300f));
+        fx.Play("fx_ice_shatter", new Vector3(5000f, 0f, 5310f));
+        sw.Stop();
+        bool reused = fx.PoolSize("ds_wood_burnt") == sizes["ds_wood_burnt"] && fx.PoolSize("fx_ice_shatter") == sizes["fx_ice_shatter"];
+        bool again = fx.Prewarm() == 0;
+        fx.Clear();
+        await Frames(1);
+        Check(all && reused && again && sw.Elapsed.TotalMilliseconds < 5.0,
+            "vfx prewarm: at level load every world effect (fires, steam, live water and metal, shatters, blasts, the destruction stages) has an emitter built, so the first break plays from the pool without building one",
+            $"all={all} reused={reused} again={again} firstPlay={sw.Elapsed.TotalMilliseconds:0.00} ms", "vfx");
+    }
+}

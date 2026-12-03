@@ -60,6 +60,8 @@ public partial class LevelChemistry : Node
         if (Level.Kit is OvertimeKit ot) Overtime(ot);
         if (Level.Course != null) Festival(Level.Course);
         Pieces();
+        // build the world's effects now, behind the load, not on the first fire
+        Remiris.Vfx.VfxDirector.Instance?.Prewarm();
         // put back what happened here before (saved in ws.chem.<place>)
         var d = Level.Data;
         ElementLedger.Enter(d.Scene.Length > 0 ? d.Scene : d.Labyrinth.Length > 0 ? d.Labyrinth : d.Name, Level);

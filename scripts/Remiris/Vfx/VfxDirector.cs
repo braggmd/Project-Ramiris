@@ -224,6 +224,35 @@ public partial class VfxDirector : Node3D
     }
 
     public int Active(string id) => _pools.TryGetValue(id, out var l) ? l.Count(s => s.Busy && s.P.Emitting) : 0;
+    /// <summary>The effects the element world plays by itself (ground and building fires, steam, live water and metal,
+    /// shatters, blasts and the destruction stages).</summary>
+    public static readonly string[] WorldIds =
+    {
+        "fx_fire_s", "fx_fire_m", "fx_fire_l", "fx_sludge_burn", "fx_embers", "fx_smoke_fire", "fx_steam", "fx_live_water", "fx_volt_arc",
+        "fx_ice_shatter", "fx_crystal_blow", "fx_ash_fall", "ds_wood_burnt", "ds_wood_broken", "ds_rope_cut", "ds_glass", "ds_fence_shatter", "ds_stone_break",
+    };
+    public int Prewarmed { get; private set; }
+
+    /// <summary>Level load: build one emitter (process material, ramp, mask, mesh) for each effect now, so the first fire
+    /// or break in play does not stall the frame building it (a one-off 30 ms hitch before this).</summary>
+    public int Prewarm(IEnumerable<string> ids = null)
+    {
+        if (!VfxSpec.Loaded) VfxSpec.Load();
+        int made = 0;
+        foreach (var id in ids ?? WorldIds)
+        {
+            var r = VfxSpec.Get(id);
+            if (r == null || Pool(r).Count > 0) continue;
+            var s = new Slot { P = Make(r), Row = r };
+            AddChild(s.P);
+            s.P.GlobalPosition = new Vector3(0, -10000f, 0);
+            Pool(r).Add(s);
+            made++;
+        }
+        Prewarmed += made;
+        return made;
+    }
+
     public int PoolSize(string id) => _pools.TryGetValue(id, out var l) ? l.Count : 0;
 
     /// <summary>Live particles now: every emitting emitter's amount at the preset's ratio.</summary>
