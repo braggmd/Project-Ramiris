@@ -23,7 +23,7 @@ public partial class ScreenshotDirector : Node
     {
         DebugSettings.Reset();
         var args = OS.GetCmdlineUserArgs();
-        if (System.Array.IndexOf(args, "--slice-review") >= 0 || System.Array.IndexOf(args, "--slice-three") >= 0) { await SliceReviewShots(); GetTree().Quit(); return; }
+        if (System.Array.IndexOf(args, "--slice-review") >= 0 || System.Array.IndexOf(args, "--slice-three") >= 0 || System.Array.IndexOf(args, "--slice-two") >= 0) { await SliceReviewShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--v70") >= 0) { await V70CircleShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--v71") >= 0) { await V71MainShots(); GetTree().Quit(); return; }
         if (System.Array.IndexOf(args, "--v72") >= 0) { await V72Shots(); if (string.IsNullOrEmpty(Remiris.Debugging.TestRoom.CaptureShot)) GetTree().Quit(); return; }

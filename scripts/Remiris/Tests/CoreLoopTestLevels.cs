@@ -68,6 +68,15 @@ public partial class CoreLoopTest
             && Mathf.IsEqualApprox(mouthMat.EmissionEnergyMultiplier, FestivalTuningLevels.OvenMouthEmission);
         Check(oven, "the Pyre oven mouth is a small iron glow with a rim",
             $"mouth={((mouth?.Mesh as BoxMesh)?.Size.ToString() ?? "none")} rim={((rim?.Mesh as BoxMesh)?.Size.ToString() ?? "none")}", "levels");
+        var probe = new Node3D { Name = "PyreAmbientProbe" };
+        AddChild(probe);
+        FestivalTuningLevels.AttachNight(probe, true);
+        var pyreNight = probe.GetNodeOrNull<WorldEnvironment>("WorldEnvironment")?.Environment;
+        bool pyreAmbient = pyreNight != null && Mathf.IsEqualApprox(pyreNight.AmbientLightEnergy, FestivalTuningLevels.PyreAmbientEnergy) && !pyreNight.GlowEnabled;
+        RemoveChild(probe);
+        probe.Free();
+        Check(pyreAmbient, "Pyre night ambient is the tunable default and the room does not take the street glow",
+            $"ambient={pyreNight?.AmbientLightEnergy} glow={pyreNight?.GlowEnabled}", "levels");
         pyre.SetState("r1_sconce_l.lit");
         bool stillClosed = !exit.Open;
         pyre.SetState("r1_sconce_r.lit");
@@ -454,10 +463,12 @@ public partial class CoreLoopTest
             && sky.SkyHorizonColor.IsEqualApprox(new Color(FestivalTuningLevels.SkyHorizon)) && night.FogSkyAffect == 0f
             && Mathf.IsEqualApprox(sky.SkyCurve, FestivalTuningLevels.SkyCurve)
             && Mathf.IsEqualApprox(sky.SkyEnergyMultiplier, FestivalTuningLevels.SkyEnergy)
-            && Mathf.IsEqualApprox(night.AmbientLightEnergy, FestivalTuningLevels.AmbientEnergy);
+            && Mathf.IsEqualApprox(night.AmbientLightEnergy, FestivalTuningLevels.AmbientEnergy)
+            && night.GlowEnabled && Mathf.IsEqualApprox(night.GlowIntensity, FestivalTuningLevels.GlowIntensity)
+            && Mathf.IsEqualApprox(night.GlowBloom, FestivalTuningLevels.GlowBloom);
         bool brassLines = c.FindChild("EastSpokeBrass0", true, false) != null && c.FindChild("PlazaBrassE", true, false) != null;
         bool built = c != null && c.Beats.Count == 14 && lv.Data.Errors.Count == 0 && lv.Start.DistanceTo(c.StartFor("family")) < 0.01f
-            && night != null && night.FogEnabled && night.TonemapMode == Godot.Environment.ToneMapper.Filmic && !night.GlowEnabled
+            && night != null && night.FogEnabled && night.TonemapMode == Godot.Environment.ToneMapper.Filmic && night.GlowEnabled
             && c.GetNodeOrNull<DirectionalLight3D>("DuskSun") != null;
         Check(skyGrad && lantern && brassLines, "festival night sky is a procedural gradient and each lamp head is a lantern",
             $"sky={sky?.SkyTopColor}/{sky?.SkyHorizonColor} curve={sky?.SkyCurve} energy={sky?.SkyEnergyMultiplier} fogSky={night?.FogSkyAffect} ambient={night?.AmbientLightEnergy} head={((head?.Mesh as BoxMesh)?.Size.ToString() ?? "none")} lamp={lamp?.LightEnergy} brass={brassLines}", "levels");

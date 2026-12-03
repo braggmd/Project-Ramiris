@@ -651,7 +651,7 @@ public static class FestivalTuningLevels
     public const float LampOutGap = 0.6f;        // PROTOTYPE [GUESS]. One south lamp goes out every 0.6 s.
     public const float LampRange = 7f;           // PROTOTYPE [GUESS]. Sight pool. The lamp mesh uses LampLightRange.
     public const float LampLightRange = 9f;      // PROTOTYPE [GUESS]. Street lamp OmniLight range.
-    public const float LampEnergy = 1.3f;        // PROTOTYPE [GUESS]. Was 2.0.
+    public const float LampEnergy = 1.1f;        // PROTOTYPE [GUESS]. Was 1.3.
     public const string LampColor = "#FFB866";   // PROTOTYPE [GUESS].
     public const string LampHead = "#F1D0A0";    // PROTOTYPE [GUESS]. The colour the lantern should read as.
     public const string LampHeadAlbedo = "#D7AE82"; // PROTOTYPE [GUESS]. Filmic lifts an unshaded head; this lands near LampHead.
@@ -673,11 +673,13 @@ public static class FestivalTuningLevels
 
     /// <summary>Night sky, cool ambient, moon and fog for a block-out that has no plaza WorldEnvironment.</summary>
     public const string PyreAmbient = "#3A2E28"; // PROTOTYPE [GUESS]. Keeps a Pyre room from reading as the night sky.
-    public const float PyreAmbientEnergy = 0.95f; // PROTOTYPE [GUESS].
+    public const float PyreAmbientEnergy = 1.15f; // PROTOTYPE [GUESS]. Was 0.95. Near walls stay the slate they are.
     public const string GroundFillColor = "#4A3C30"; // PROTOTYPE [GUESS]. Lifts flagstone shadow toward #3A2E22.
     public const float GroundFillEnergy = 0.34f; // PROTOTYPE [GUESS].
     public const float SkyCurve = 0.6f;          // PROTOTYPE [GUESS]. Was 1.15.
-    public const float SkyEnergy = 0.40f;        // PROTOTYPE [GUESS]. Was 0.70.
+    public const float SkyEnergy = 0.52f;        // PROTOTYPE [GUESS]. Was 0.40. 0.40 read too dark.
+    public const float GlowIntensity = 0.4f;     // PROTOTYPE [GUESS]. Lamp bloom on the festival sky.
+    public const float GlowBloom = 0.15f;        // PROTOTYPE [GUESS].
     public const string IronAlbedo = "#3A3E4A";  // PROTOTYPE [GUESS]. Lamp posts.
     public const string BrassPaving = "#967848"; // PROTOTYPE [GUESS]. Joints in the flagstone.
     public const float BrassLineWidth = 0.06f;  // PROTOTYPE [GUESS]. Metres.
@@ -708,7 +710,9 @@ public static class FestivalTuningLevels
             FogDensity = LiveTuning.Get("festival.fog_density", FogDensity),
             FogSkyAffect = 0f,
             TonemapMode = Godot.Environment.ToneMapper.Filmic,
-            GlowEnabled = false,
+            GlowEnabled = !pyre,
+            GlowIntensity = pyre ? 0f : LiveTuning.Get("festival.glow_intensity", GlowIntensity),
+            GlowBloom = pyre ? 0f : LiveTuning.Get("festival.glow_bloom", GlowBloom),
         };
         host.AddChild(new WorldEnvironment { Name = "WorldEnvironment", Environment = env });
         host.AddChild(new DirectionalLight3D
