@@ -64,6 +64,7 @@ public partial class CoreLoopTest
         if (TagOn("comp2")) await Comp2Tests();
         if (TagOn("duels")) await DuelTests();   // v9 combat round 4: Cassius and Wade   // v9 combat round 4: companions by role
         if (TagOn("priests")) await PriestTests();   // v9 combat round 5: the five priests' Stands
+        if (TagOn("castanim")) await CastAnimTests();   // v9 combat round 6: cast clips through the hookup file
         if (TagOn("celestial")) await CelestialTests();   // v9 combat round 5: the Celestial's puppet and its body on the land
         if (TagOn("assists")) await AssistTests();   // v9 combat round 5: combat difficulty and accessibility
         if (TagOn("ach")) await AchTests();   // v9 combat round 5: combat achievement flags

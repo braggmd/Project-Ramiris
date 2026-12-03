@@ -1,0 +1,2582 @@
+{
+ "fps": 60,
+ "interpolation": "LINEAR",
+ "sets": {
+  "saiya": {
+   "file": "anim/saiya_anims.glb",
+   "kind": "companion",
+   "tris": 672,
+   "bytes": 92404,
+   "materials": [
+    "toon_c24262e",
+    "toon_c3a3d4a",
+    "toon_c2a2018",
+    "toon_c2a2c36",
+    "toon_ce0c0a4",
+    "toon_c3a3a7a",
+    "toon_c33343c",
+    "toon_c2a2024",
+    "toon_cece8e0",
+    "toon_c2a2420"
+   ],
+   "clips": [
+    {
+     "clip": "CP_saiya_stance",
+     "seconds": 1.0,
+     "frames": 60,
+     "fps": 60,
+     "loop": true,
+     "weapon": "twin_stilettos",
+     "events": [],
+     "note": "Low and forward, both blades out; she circles to the back."
+    },
+    {
+     "clip": "CP_saiya_flank_cut",
+     "seconds": 0.5,
+     "frames": 30,
+     "fps": 60,
+     "loop": false,
+     "weapon": "twin_stilettos",
+     "events": [
+      [
+       "hit",
+       0.15
+      ],
+      [
+       "mark_opened_up",
+       0.15
+      ]
+     ],
+     "note": "Low cut across the back of the knees from behind. Leaves the Opened up mark (break bar fills 25% faster for 6 s).",
+     "mark": "opened_up"
+    },
+    {
+     "clip": "CP_saiya_salt_throw",
+     "seconds": 0.5333,
+     "frames": 32,
+     "fps": 60,
+     "loop": false,
+     "weapon": "twin_stilettos",
+     "events": [
+      [
+       "release",
+       0.2167
+      ]
+     ],
+     "note": "Salt flask over the shoulder (Use your power here). Release socket: LeftHandGrip."
+    },
+    {
+     "clip": "CP_saiya_tandem_cue",
+     "seconds": 1.0,
+     "frames": 60,
+     "fps": 60,
+     "loop": false,
+     "weapon": "twin_stilettos",
+     "events": [
+      [
+       "tandem_window_open",
+       0.1
+      ],
+      [
+       "tandem_window_close",
+       0.9
+      ]
+     ],
+     "note": "Points the opened foe out to the player and steps clear for the 0.8 s tandem window."
+    }
+   ]
+  },
+  "rhen": {
+   "file": "anim/rhen_anims.glb",
+   "kind": "companion",
+   "tris": 624,
+   "bytes": 87668,
+   "materials": [
+    "toon_c4a3424",
+    "toon_c7a5232",
+    "toon_ca5533a",
+    "toon_c9a6a3a",
+    "toon_ca87a58",
+    "toon_c2a2024",
+    "toon_c9a7a4a",
+    "toon_c2a2420"
+   ],
+   "clips": [
+    {
+     "clip": "CP_rhen_stance",
+     "seconds": 1.2,
+     "frames": 72,
+     "fps": 60,
+     "loop": true,
+     "weapon": "sickle_sword",
+     "events": [],
+     "note": "Mid range, blade high, ready to ride in."
+    },
+    {
+     "clip": "CP_rhen_wide_slash",
+     "seconds": 0.6667,
+     "frames": 40,
+     "fps": 60,
+     "loop": false,
+     "weapon": "sickle_sword",
+     "events": [
+      [
+       "hit",
+       0.2333
+      ]
+     ],
+     "note": "The last swing of his Slash string: a wide arc that hits two foes."
+    },
+    {
+     "clip": "CP_rhen_volt_charge",
+     "seconds": 0.7333,
+     "frames": 44,
+     "fps": 60,
+     "loop": false,
+     "weapon": "sickle_sword",
+     "events": [
+      [
+       "mark_charged",
+       0.2667
+      ]
+     ],
+     "note": "Off hand thrown open at the foe; violet arc from LeftHandGrip (VFX). Leaves the Charged mark for 8 s.",
+     "mark": "charged",
+     "power_glow": "#C77DFF"
+    },
+    {
+     "clip": "CP_rhen_tandem_cue",
+     "seconds": 1.1,
+     "frames": 66,
+     "fps": 60,
+     "loop": false,
+     "weapon": "sickle_sword",
+     "events": [
+      [
+       "tandem_window_open",
+       0.1
+      ],
+      [
+       "tandem_window_close",
+       0.9
+      ]
+     ],
+     "note": "Blade raised: the charged foe is ready for Undertow or the lunge."
+    }
+   ]
+  },
+  "kaelin": {
+   "file": "anim/kaelin_anims.glb",
+   "kind": "companion",
+   "tris": 612,
+   "bytes": 86388,
+   "materials": [
+    "toon_c5a6a48",
+    "toon_c8f8a6a",
+    "toon_c6b5236",
+    "toon_cb8ad84",
+    "toon_cc49a7a",
+    "toon_c2a2024",
+    "toon_c2e241c",
+    "toon_c2a2420"
+   ],
+   "clips": [
+    {
+     "clip": "CP_kaelin_stance",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "loop": true,
+     "weapon": "quarterstaff",
+     "events": [],
+     "note": "Staff across the body, weight low."
+    },
+    {
+     "clip": "CP_kaelin_staff_blow",
+     "seconds": 0.7333,
+     "frames": 44,
+     "fps": 60,
+     "loop": false,
+     "weapon": "quarterstaff",
+     "events": [
+      [
+       "hit",
+       0.3333
+      ]
+     ],
+     "note": "Slow overhead blow that fills break bars fastest."
+    },
+    {
+     "clip": "CP_kaelin_thrum_ring",
+     "seconds": 0.7667,
+     "frames": 46,
+     "fps": 60,
+     "loop": false,
+     "weapon": "quarterstaff",
+     "events": [
+      [
+       "mark_rattled",
+       0.25
+      ]
+     ],
+     "note": "Staff driven into the ground; green rings go out (VFX). Leaves Rattled (guard down 4 s).",
+     "mark": "rattled",
+     "power_glow": "#3FE0B0"
+    },
+    {
+     "clip": "CP_kaelin_tandem_cue",
+     "seconds": 1.1,
+     "frames": 66,
+     "fps": 60,
+     "loop": false,
+     "weapon": "quarterstaff",
+     "events": [
+      [
+       "tandem_window_open",
+       0.1
+      ],
+      [
+       "tandem_window_close",
+       0.9
+      ]
+     ],
+     "note": "Staff upright beside her: the rattled foe is open."
+    }
+   ]
+  },
+  "lirael": {
+   "file": "anim/lirael_anims.glb",
+   "kind": "companion",
+   "tris": 604,
+   "bytes": 91704,
+   "materials": [
+    "toon_c2e4430",
+    "toon_c4f6b3a",
+    "toon_c3e5a3e",
+    "toon_cd9b391",
+    "toon_c56723f",
+    "toon_c2a2024",
+    "toon_c7a4a2a",
+    "toon_c2a2420"
+   ],
+   "clips": [
+    {
+     "clip": "CP_lirael_stance",
+     "seconds": 1.2,
+     "frames": 72,
+     "fps": 60,
+     "loop": true,
+     "weapon": "boarding_spear",
+     "events": [],
+     "note": "Spear level, keeping foes at the point."
+    },
+    {
+     "clip": "CP_lirael_spear_thrust",
+     "seconds": 0.5,
+     "frames": 30,
+     "fps": 60,
+     "loop": false,
+     "weapon": "boarding_spear",
+     "events": [
+      [
+       "hit",
+       0.1833
+      ]
+     ],
+     "note": "Long thrust that keeps a foe off the player."
+    },
+    {
+     "clip": "CP_lirael_aqua_soak",
+     "seconds": 0.6667,
+     "frames": 40,
+     "fps": 60,
+     "loop": false,
+     "weapon": "boarding_spear",
+     "events": [
+      [
+       "mark_wet",
+       0.3
+      ]
+     ],
+     "note": "Off hand sweeps up and out; a wave from LeftHandGrip (VFX). Leaves Wet.",
+     "mark": "wet",
+     "power_glow": "#245CDC"
+    },
+    {
+     "clip": "CP_lirael_mend",
+     "seconds": 1.2667,
+     "frames": 76,
+     "fps": 60,
+     "loop": false,
+     "weapon": "boarding_spear",
+     "events": [
+      [
+       "mend_start",
+       0.2
+      ],
+      [
+       "mend_end",
+       1.0
+      ]
+     ],
+     "note": "Once per fight: spear grounded, open hand toward the player while water light mends them."
+    },
+    {
+     "clip": "CP_lirael_tandem_cue",
+     "seconds": 1.1,
+     "frames": 66,
+     "fps": 60,
+     "loop": false,
+     "weapon": "boarding_spear",
+     "events": [
+      [
+       "tandem_window_open",
+       0.1
+      ],
+      [
+       "tandem_window_close",
+       0.9
+      ]
+     ],
+     "note": "Spear tip lifts toward the soaked foe."
+    }
+   ]
+  },
+  "wade": {
+   "file": "anim/wade_anims.glb",
+   "kind": "companion",
+   "tris": 728,
+   "bytes": 149336,
+   "materials": [
+    "toon_c2a2628",
+    "toon_c5a5e68",
+    "toon_c3a3638",
+    "toon_c2a2420",
+    "toon_c4a3a2e",
+    "toon_cc98f69",
+    "toon_c4a7ab0",
+    "toon_c5a3a24"
+   ],
+   "clips": [
+    {
+     "clip": "CP_wade_stance",
+     "seconds": 1.6,
+     "frames": 96,
+     "fps": 60,
+     "loop": true,
+     "weapon": "knights_sword",
+     "events": [],
+     "note": "Iron guard: blade upright in front, off hand on the flat."
+    },
+    {
+     "clip": "CP_wade_heavy_blow",
+     "seconds": 0.8,
+     "frames": 48,
+     "fps": 60,
+     "loop": false,
+     "weapon": "knights_sword",
+     "events": [
+      [
+       "hit",
+       0.3667
+      ]
+     ],
+     "note": "Two-hand heavy blow."
+    },
+    {
+     "clip": "CP_wade_iron_guard",
+     "seconds": 3.3,
+     "frames": 198,
+     "fps": 60,
+     "loop": false,
+     "weapon": "knights_sword",
+     "events": [
+      [
+       "mark_held",
+       0.1
+      ],
+      [
+       "held_end",
+       3.1
+      ]
+     ],
+     "note": "Draws a foe onto him and holds it 3 s (the Held mark).",
+     "mark": "held"
+    },
+    {
+     "clip": "CP_wade_tandem_cue",
+     "seconds": 1.1,
+     "frames": 66,
+     "fps": 60,
+     "loop": false,
+     "weapon": "knights_sword",
+     "events": [
+      [
+       "tandem_window_open",
+       0.1
+      ],
+      [
+       "tandem_window_close",
+       0.9
+      ]
+     ],
+     "note": "A nod: the held foe is yours."
+    },
+    {
+     "clip": "CP_wade_gesture_point",
+     "seconds": 1.0333,
+     "frames": 62,
+     "fps": 60,
+     "loop": false,
+     "weapon": "knights_sword",
+     "events": [
+      [
+       "icon",
+       0.1667
+      ]
+     ],
+     "note": "Wade's silent callout \"point\" (HUD icon point)."
+    },
+    {
+     "clip": "CP_wade_gesture_fist",
+     "seconds": 1.0333,
+     "frames": 62,
+     "fps": 60,
+     "loop": false,
+     "weapon": "knights_sword",
+     "events": [
+      [
+       "icon",
+       0.1667
+      ]
+     ],
+     "note": "Wade's silent callout \"fist\" (HUD icon fist)."
+    },
+    {
+     "clip": "CP_wade_gesture_nod",
+     "seconds": 1.0333,
+     "frames": 62,
+     "fps": 60,
+     "loop": false,
+     "weapon": "knights_sword",
+     "events": [
+      [
+       "icon",
+       0.1667
+      ]
+     ],
+     "note": "Wade's silent callout \"nod\" (HUD icon nod)."
+    },
+    {
+     "clip": "CP_wade_gesture_plant",
+     "seconds": 1.0333,
+     "frames": 62,
+     "fps": 60,
+     "loop": false,
+     "weapon": "knights_sword",
+     "events": [
+      [
+       "icon",
+       0.1667
+      ]
+     ],
+     "note": "Wade's silent callout \"plant\" (HUD icon plant)."
+    },
+    {
+     "clip": "CP_wade_gesture_two",
+     "seconds": 1.0333,
+     "frames": 62,
+     "fps": 60,
+     "loop": false,
+     "weapon": "knights_sword",
+     "events": [
+      [
+       "icon",
+       0.1667
+      ]
+     ],
+     "note": "Wade's silent callout \"two\" (HUD icon two)."
+    },
+    {
+     "clip": "CP_wade_gesture_shield",
+     "seconds": 1.0333,
+     "frames": 62,
+     "fps": 60,
+     "loop": false,
+     "weapon": "knights_sword",
+     "events": [
+      [
+       "icon",
+       0.1667
+      ]
+     ],
+     "note": "Wade's silent callout \"shield\" (HUD icon shield)."
+    },
+    {
+     "clip": "CP_wade_gesture_hand",
+     "seconds": 1.0333,
+     "frames": 62,
+     "fps": 60,
+     "loop": false,
+     "weapon": "knights_sword",
+     "events": [
+      [
+       "icon",
+       0.1667
+      ]
+     ],
+     "note": "Wade's silent callout \"hand\" (HUD icon hand)."
+    },
+    {
+     "clip": "CP_wade_gesture_back",
+     "seconds": 1.0333,
+     "frames": 62,
+     "fps": 60,
+     "loop": false,
+     "weapon": "knights_sword",
+     "events": [
+      [
+       "icon",
+       0.1667
+      ]
+     ],
+     "note": "Wade's silent callout \"back\" (HUD icon back)."
+    }
+   ]
+  },
+  "cassius": {
+   "file": "anim/cassius_anims.glb",
+   "kind": "boss",
+   "tris": 624,
+   "bytes": 107140,
+   "materials": [
+    "toon_c141016",
+    "toon_c3a1e24",
+    "toon_c2a1e1a",
+    "toon_c1e1216",
+    "toon_c1a1418",
+    "toon_c7a2030",
+    "toon_ce0c0a4",
+    "toon_ce02030_glow",
+    "toon_cc9c6c0",
+    "toon_c141014"
+   ],
+   "clips": [
+    {
+     "clip": "BS_cassius_idle",
+     "seconds": 2.0,
+     "frames": 120,
+     "fps": 60,
+     "loop": true,
+     "weapon": "knights_sword",
+     "events": [],
+     "note": "Upright, blade low and forward; he does not hurry."
+    },
+    {
+     "clip": "BS_cassius_cut_1",
+     "seconds": 0.5667,
+     "frames": 34,
+     "fps": 60,
+     "loop": false,
+     "weapon": "knights_sword",
+     "events": [
+      [
+       "glint_start",
+       0.0667
+      ],
+      [
+       "hit",
+       0.25
+      ]
+     ],
+     "note": "Downward diagonal; windup 10 frames."
+    },
+    {
+     "clip": "BS_cassius_cut_2",
+     "seconds": 0.5,
+     "frames": 30,
+     "fps": 60,
+     "loop": false,
+     "weapon": "knights_sword",
+     "events": [
+      [
+       "glint_start",
+       0.0
+      ],
+      [
+       "hit",
+       0.1833
+      ]
+     ],
+     "note": "Rising answer, chains from cut 1."
+    },
+    {
+     "clip": "BS_cassius_thrust_perilous",
+     "seconds": 1.0,
+     "frames": 60,
+     "fps": 60,
+     "loop": false,
+     "weapon": "knights_sword",
+     "events": [
+      [
+       "tell_perilous",
+       0
+      ],
+      [
+       "glint_start",
+       0.3
+      ],
+      [
+       "hit",
+       0.5
+      ]
+     ],
+     "note": "Perilous long thrust (dodge it), 0.9 m travel."
+    },
+    {
+     "clip": "BS_cassius_overtime_raise",
+     "seconds": 1.8333,
+     "frames": 110,
+     "fps": 60,
+     "loop": false,
+     "weapon": "knights_sword",
+     "events": [
+      [
+       "overtime_start",
+       0.5
+      ]
+     ],
+     "note": "Blade raised in both hands as Overtime begins (the four doors open on this beat)."
+    },
+    {
+     "clip": "BS_cassius_broken",
+     "seconds": 2.4333,
+     "frames": 146,
+     "fps": 60,
+     "loop": false,
+     "weapon": "knights_sword",
+     "events": [
+      [
+       "broken_open",
+       0.2
+      ],
+      [
+       "broken_close",
+       2.2
+      ]
+     ],
+     "note": "Posture broken: 2.2 s window."
+    },
+    {
+     "clip": "BS_cassius_kneel",
+     "seconds": 2.0,
+     "frames": 120,
+     "fps": 60,
+     "loop": false,
+     "weapon": "knights_sword",
+     "events": [],
+     "note": "Defeated at the door landing: down on the blade."
+    }
+   ]
+  },
+  "wade_boss": {
+   "file": "anim/wade_boss_anims.glb",
+   "kind": "boss",
+   "tris": 728,
+   "bytes": 106512,
+   "materials": [
+    "toon_c2a2628",
+    "toon_c5a5e68",
+    "toon_c3a3638",
+    "toon_c2a2420",
+    "toon_c4a3a2e",
+    "toon_cc98f69",
+    "toon_c4a7ab0",
+    "toon_c5a3a24"
+   ],
+   "clips": [
+    {
+     "clip": "BS_wade_guard",
+     "seconds": 1.6,
+     "frames": 96,
+     "fps": 60,
+     "loop": true,
+     "weapon": "knights_sword",
+     "events": [],
+     "note": "The wall: iron guard."
+    },
+    {
+     "clip": "BS_wade_three_cut",
+     "seconds": 1.3333,
+     "frames": 80,
+     "fps": 60,
+     "loop": false,
+     "weapon": "knights_sword",
+     "events": [
+      [
+       "hit",
+       0.25
+      ],
+      [
+       "hit",
+       0.5167
+      ],
+      [
+       "hit",
+       0.8667
+      ]
+     ],
+     "note": "Three heavy cuts; the third steps in."
+    },
+    {
+     "clip": "BS_wade_overhead_perilous",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "loop": false,
+     "weapon": "knights_sword",
+     "events": [
+      [
+       "tell_perilous",
+       0
+      ],
+      [
+       "glint_start",
+       0.5
+      ],
+      [
+       "hit",
+       0.7333
+      ]
+     ],
+     "note": "Unblockable overhead (dodge it)."
+    },
+    {
+     "clip": "BS_wade_shoulder_charge",
+     "seconds": 0.8333,
+     "frames": 50,
+     "fps": 60,
+     "loop": false,
+     "weapon": "knights_sword",
+     "events": [
+      [
+       "hit",
+       0.3667
+      ]
+     ],
+     "note": "Shoulder-first rush, 2.5 m."
+    },
+    {
+     "clip": "BS_wade_broken",
+     "seconds": 2.4333,
+     "frames": 146,
+     "fps": 60,
+     "loop": false,
+     "weapon": "knights_sword",
+     "events": [
+      [
+       "broken_open",
+       0.2
+      ],
+      [
+       "broken_close",
+       2.2
+      ]
+     ],
+     "note": "2.2 s window."
+    }
+   ]
+  },
+  "keeper_cinder_warden": {
+   "file": "anim/keeper_cinder_warden_anims.glb",
+   "kind": "keeper",
+   "tris": 580,
+   "bytes": 76392,
+   "materials": [
+    "toon_c3a3634",
+    "toon_c55505a",
+    "toon_c1a1210",
+    "toon_cff7a2e_glow",
+    "toon_cb8903a",
+    "toon_cffd27a_glow"
+   ],
+   "clips": [
+    {
+     "clip": "KP_cinder_idle",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "KP_cinder_lamp_slam",
+     "seconds": 2.2,
+     "frames": 132,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.8
+      ],
+      [
+       "hit",
+       1.1
+      ]
+     ],
+     "note": "Both fists climb over the lamp head, then slam the floor (fire ring VFX)."
+    },
+    {
+     "clip": "KP_cinder_grate_blast",
+     "seconds": 2.4,
+     "frames": 144,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "tell_perilous",
+       0
+      ],
+      [
+       "blast_start",
+       0.85
+      ],
+      [
+       "blast_end",
+       1.8
+      ]
+     ],
+     "note": "Chest thrown forward, arms back: the grate breathes fire (perilous cone)."
+    }
+   ]
+  },
+  "keeper_rime_bride": {
+   "file": "anim/keeper_rime_bride_anims.glb",
+   "kind": "keeper",
+   "tris": 504,
+   "bytes": 65884,
+   "materials": [
+    "toon_cdcecf8",
+    "toon_ceaf4ff",
+    "toon_ccfe3ff",
+    "toon_cffffff",
+    "toon_cb8d4ea"
+   ],
+   "clips": [
+    {
+     "clip": "KP_rime_idle",
+     "seconds": 3.2,
+     "frames": 192,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Her double plays every clip 0.5 s late at half alpha."
+    },
+    {
+     "clip": "KP_rime_lance_thrust",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.4
+      ],
+      [
+       "hit",
+       0.65
+      ]
+     ],
+     "note": "Icicle lance thrust with a glide (0.8 m)."
+    },
+    {
+     "clip": "KP_rime_veil_sweep",
+     "seconds": 1.3,
+     "frames": 78,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.35
+      ],
+      [
+       "hit",
+       0.65
+      ]
+     ],
+     "note": "Left arm drags the frost veil across in a wide arc."
+    }
+   ]
+  },
+  "keeper_linesman": {
+   "file": "anim/keeper_linesman_anims.glb",
+   "kind": "keeper",
+   "tris": 444,
+   "bytes": 64132,
+   "materials": [
+    "toon_c3a3640",
+    "toon_c8a5228",
+    "toon_ce8e4dc",
+    "toon_cb87333"
+   ],
+   "clips": [
+    {
+     "clip": "KP_linesman_idle",
+     "seconds": 2.4,
+     "frames": 144,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "KP_linesman_arc_slam",
+     "seconds": 2.0,
+     "frames": 120,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.7
+      ],
+      [
+       "hit",
+       1.0
+      ]
+     ],
+     "note": "Long copper arms spread, then hands slam the wired floor (strikes carry on wet floor)."
+    },
+    {
+     "clip": "KP_linesman_mend_reach",
+     "seconds": 2.5,
+     "frames": 150,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "mend_start",
+       0.6
+      ],
+      [
+       "mend_end",
+       2.0
+      ]
+     ],
+     "note": "Reaches a long arm to a switch post and mends the circuit. Cut it before 2.0 s."
+    }
+   ]
+  },
+  "keeper_drowned_mercy": {
+   "file": "anim/keeper_drowned_mercy_anims.glb",
+   "kind": "keeper",
+   "tris": 524,
+   "bytes": 70208,
+   "materials": [
+    "toon_cd8e4e0",
+    "toon_cb8cac6",
+    "toon_c1a1418"
+   ],
+   "clips": [
+    {
+     "clip": "KP_mercy_idle",
+     "seconds": 4.0,
+     "frames": 240,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Slow, tired breathing."
+    },
+    {
+     "clip": "KP_mercy_tired_sweep",
+     "seconds": 2.6,
+     "frames": 156,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.9
+      ],
+      [
+       "hit",
+       1.35
+      ]
+     ],
+     "note": "A heavy arm drags across the water (wave VFX)."
+    },
+    {
+     "clip": "KP_mercy_rest",
+     "seconds": 5.0,
+     "frames": 300,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "rest",
+       2.5
+      ]
+     ],
+     "note": "All basins clean: she sinks and rests (the gentle win)."
+    }
+   ]
+  },
+  "keeper_bellwright": {
+   "file": "anim/keeper_bellwright_anims.glb",
+   "kind": "keeper",
+   "tris": 580,
+   "bytes": 89312,
+   "materials": [
+    "toon_c3a3640",
+    "toon_c55505a",
+    "toon_cb8903a",
+    "toon_c8a6a2a"
+   ],
+   "clips": [
+    {
+     "clip": "KP_bell_idle",
+     "seconds": 2.0,
+     "frames": 120,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Bells sway on the beat (1 s = one beat at 60 bpm; scale to the music)."
+    },
+    {
+     "clip": "KP_bell_ring_left",
+     "seconds": 1.5,
+     "frames": 90,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.4
+      ],
+      [
+       "ring",
+       0.75
+      ]
+     ],
+     "note": "The bell that rings next swings first."
+    },
+    {
+     "clip": "KP_bell_ring_right",
+     "seconds": 1.5,
+     "frames": 90,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.4
+      ],
+      [
+       "ring",
+       0.75
+      ]
+     ],
+     "note": ""
+    },
+    {
+     "clip": "KP_bell_head_toll",
+     "seconds": 1.8,
+     "frames": 108,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.5
+      ],
+      [
+       "ring",
+       0.9
+      ]
+     ],
+     "note": "The great bell over the head tolls: the beat everyone keys to."
+    },
+    {
+     "clip": "KP_bell_root_stomp",
+     "seconds": 1.4,
+     "frames": 84,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.4
+      ],
+      [
+       "hit",
+       0.65
+      ]
+     ],
+     "note": "Root stomp: a ring of roots heaves (TH_ VFX)."
+    }
+   ]
+  },
+  "keeper_last_listener": {
+   "file": "anim/keeper_last_listener_anims.glb",
+   "kind": "keeper",
+   "tris": 460,
+   "bytes": 59356,
+   "materials": [
+    "toon_c6a5a4a",
+    "toon_cd8c8b0",
+    "toon_ca8987e",
+    "toon_c8a7a68"
+   ],
+   "clips": [
+    {
+     "clip": "KP_listener_story_idle",
+     "seconds": 4.5,
+     "frames": 270,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Seated, telling the story: small hand movements, the head tips."
+    },
+    {
+     "clip": "KP_listener_pull",
+     "seconds": 7.5,
+     "frames": 450,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "pull_start",
+       2.0
+      ],
+      [
+       "pull_end",
+       6.0
+      ]
+     ],
+     "note": "One paw slowly held out: the room pulls at the player (violet threads VFX)."
+    }
+   ]
+  },
+  "keeper_kings_shadow": {
+   "file": "anim/keeper_kings_shadow_anims.glb",
+   "kind": "keeper",
+   "tris": 644,
+   "bytes": 101416,
+   "materials": [
+    "toon_c0c0a10",
+    "toon_c8a5ad0_glow",
+    "toon_c6a3a8a_glow"
+   ],
+   "clips": [
+    {
+     "clip": "KP_shadow_haze_lunge",
+     "seconds": 0.9,
+     "frames": 54,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.2
+      ],
+      [
+       "hit",
+       0.4
+      ]
+     ],
+     "note": "A 3 m lunge through violet haze. Its other attacks are the player's own strings: PL_ clips play on this rig."
+    },
+    {
+     "clip": "KP_shadow_mirror_slash_1_rising_cut",
+     "string": "slash",
+     "move": "Rising cut",
+     "weapon": "street_cleaver",
+     "hands": "right",
+     "frames": 33,
+     "seconds": 0.55,
+     "fps": 60,
+     "keys": [
+      [
+       "ready",
+       0,
+       0.0
+      ],
+      [
+       "low wind",
+       4,
+       0.0667
+      ],
+      [
+       "contact",
+       9,
+       0.15
+      ],
+      [
+       "follow",
+       14,
+       0.2333
+      ],
+      [
+       "ready",
+       21,
+       0.35
+      ],
+      [
+       "ready",
+       33,
+       0.55
+      ]
+     ],
+     "events": [
+      [
+       "hit",
+       0.15
+      ]
+     ],
+     "phases": [
+      [
+       "anticipation",
+       0.0,
+       0.1
+      ],
+      [
+       "active",
+       0.1,
+       0.1833
+      ],
+      [
+       "recovery",
+       0.1833,
+       0.35
+      ],
+      [
+       "cancel to next",
+       0.35,
+       0.55
+      ]
+     ],
+     "power_glow": null,
+     "root_travel_m": 0.0,
+     "loop": false,
+     "note": "The player's own move, as the King's Shadow plays it."
+    },
+    {
+     "clip": "KP_shadow_mirror_slash_2_return_cut",
+     "string": "slash",
+     "move": "Return cut (120 deg arc)",
+     "weapon": "street_cleaver",
+     "hands": "right",
+     "frames": 31,
+     "seconds": 0.5167,
+     "fps": 60,
+     "keys": [
+      [
+       "from high",
+       0,
+       0.0
+      ],
+      [
+       "contact",
+       6,
+       0.1
+      ],
+      [
+       "follow",
+       12,
+       0.2
+      ],
+      [
+       "ready",
+       19,
+       0.3167
+      ],
+      [
+       "ready",
+       31,
+       0.5167
+      ]
+     ],
+     "events": [
+      [
+       "hit",
+       0.1
+      ]
+     ],
+     "phases": [
+      [
+       "anticipation",
+       0.0,
+       0.0667
+      ],
+      [
+       "active",
+       0.0667,
+       0.15
+      ],
+      [
+       "recovery",
+       0.15,
+       0.3167
+      ],
+      [
+       "cancel to next",
+       0.3167,
+       0.5167
+      ]
+     ],
+     "power_glow": null,
+     "root_travel_m": 0.0,
+     "loop": false,
+     "note": "The player's own move, as the King's Shadow plays it."
+    },
+    {
+     "clip": "KP_shadow_mirror_slash_3_cleave",
+     "string": "slash",
+     "move": "Cleave (finisher: 170 deg, x1.6, shove)",
+     "weapon": "street_cleaver",
+     "hands": "right",
+     "frames": 40,
+     "seconds": 0.6667,
+     "fps": 60,
+     "keys": [
+      [
+       "coil",
+       0,
+       0.0
+      ],
+      [
+       "wind back",
+       8,
+       0.1333
+      ],
+      [
+       "contact",
+       15,
+       0.25
+      ],
+      [
+       "shove",
+       20,
+       0.3333
+      ],
+      [
+       "ready",
+       40,
+       0.6667
+      ]
+     ],
+     "events": [
+      [
+       "hit",
+       0.25
+      ]
+     ],
+     "phases": [
+      [
+       "anticipation",
+       0.0,
+       0.2
+      ],
+      [
+       "active",
+       0.2,
+       0.3
+      ],
+      [
+       "shove",
+       0.3,
+       0.3667
+      ],
+      [
+       "recovery",
+       0.3667,
+       0.6667
+      ]
+     ],
+     "power_glow": null,
+     "root_travel_m": 0.2,
+     "loop": false,
+     "note": "The player's own move, as the King's Shadow plays it."
+    },
+    {
+     "clip": "KP_shadow_mirror_dodge_back",
+     "string": "defence",
+     "move": "Dodge (back-step)",
+     "weapon": "street_cleaver",
+     "hands": "right",
+     "frames": 21,
+     "seconds": 0.35,
+     "fps": 60,
+     "keys": [
+      [
+       "load",
+       0,
+       0.0
+      ],
+      [
+       "airborne",
+       5,
+       0.0833
+      ],
+      [
+       "land",
+       14,
+       0.2333
+      ],
+      [
+       "ready",
+       21,
+       0.35
+      ]
+     ],
+     "events": [],
+     "phases": [
+      [
+       "startup",
+       0.0,
+       0.05
+      ],
+      [
+       "invulnerable",
+       0.05,
+       0.2167
+      ],
+      [
+       "recovery",
+       0.2167,
+       0.35
+      ]
+     ],
+     "power_glow": null,
+     "root_travel_m": -1.0,
+     "loop": false,
+     "note": "The player's own move, as the King's Shadow plays it."
+    },
+    {
+     "clip": "KP_shadow_mirror_parry",
+     "string": "defence",
+     "move": "Parry (timed)",
+     "weapon": "street_cleaver",
+     "hands": "right",
+     "frames": 32,
+     "seconds": 0.5333,
+     "fps": 60,
+     "keys": [
+      [
+       "guard",
+       0,
+       0.0
+      ],
+      [
+       "parry",
+       3,
+       0.05
+      ],
+      [
+       "riposte ready",
+       10,
+       0.1667
+      ],
+      [
+       "ready",
+       18,
+       0.3
+      ],
+      [
+       "ready",
+       32,
+       0.5333
+      ]
+     ],
+     "events": [
+      [
+       "flash",
+       0.05
+      ]
+     ],
+     "phases": [
+      [
+       "parry window",
+       0.0,
+       0.1333
+      ],
+      [
+       "recover",
+       0.1333,
+       0.3
+      ],
+      [
+       "counter open",
+       0.3,
+       0.5333
+      ]
+     ],
+     "power_glow": null,
+     "root_travel_m": 0.0,
+     "loop": false,
+     "note": "The player's own move, as the King's Shadow plays it."
+    }
+   ]
+  },
+  "celestial_puppet": {
+   "file": "anim/celestial_puppet_anims.glb",
+   "kind": "boss",
+   "tris": 684,
+   "bytes": 115680,
+   "materials": [
+    "toon_c3a2e40",
+    "toon_c4a3a52",
+    "toon_c2a2232",
+    "toon_cd8d4cc",
+    "toon_c8a5ad0_glow"
+   ],
+   "clips": [
+    {
+     "clip": "BS_puppet_hang",
+     "seconds": 3.6,
+     "frames": 216,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Slack on its threads, head lolled. Silent."
+    },
+    {
+     "clip": "BS_puppet_beckon",
+     "seconds": 2.4,
+     "frames": 144,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": "Plays with the player: one hand curls them closer."
+    },
+    {
+     "clip": "BS_puppet_catch",
+     "seconds": 1.6,
+     "frames": 96,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.5
+      ],
+      [
+       "catch",
+       0.75
+      ]
+     ],
+     "note": "Jerked forward on its threads, both arms wide: a catch knocks the player back 6 m."
+    },
+    {
+     "clip": "BS_puppet_slack",
+     "seconds": 2.6,
+     "frames": 156,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "broken_open",
+       0.15
+      ],
+      [
+       "broken_close",
+       2.2
+      ]
+     ],
+     "note": "Break: hangs slack 2.2 s."
+    },
+    {
+     "clip": "BS_puppet_thread_cut",
+     "seconds": 1.2,
+     "frames": 72,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "thread_cut",
+       0.1
+      ]
+     ],
+     "note": "A crushing blow cuts a thread (RightHand here; the build picks which). The thread scales to nothing; that arm then hangs dead."
+    },
+    {
+     "clip": "BS_puppet_inhabited",
+     "seconds": 4.0,
+     "frames": 240,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "eyes_open",
+       1.5
+      ]
+     ],
+     "note": "Phase 2: it straightens, arms open, as the chorus fills the space behind."
+    }
+   ]
+  },
+  "wl_grey_wolf": {
+   "file": "anim/wl_grey_wolf_anims.glb",
+   "kind": "wildlife",
+   "tris": 560,
+   "bytes": 101180,
+   "materials": [
+    "toon_c7a7a78",
+    "toon_ca8a49c",
+    "toon_c14100e",
+    "toon_c3a3634"
+   ],
+   "clips": [
+    {
+     "clip": "WL_grey_wolf_idle",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_grey_wolf_graze",
+     "seconds": 3.2,
+     "frames": 192,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_grey_wolf_walk",
+     "seconds": 0.9,
+     "frames": 54,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "One stride 0.9 s; drive the root from the walk speed."
+    },
+    {
+     "clip": "WL_grey_wolf_run",
+     "seconds": 0.4,
+     "frames": 24,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Gallop cycle 0.4 s."
+    },
+    {
+     "clip": "WL_grey_wolf_attack",
+     "seconds": 1.1,
+     "frames": 66,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.25
+      ],
+      [
+       "hit",
+       0.5
+      ]
+     ],
+     "note": "Snap, gore or swipe by animal; 0.6 m lunge."
+    },
+    {
+     "clip": "WL_grey_wolf_hurt",
+     "seconds": 0.6,
+     "frames": 36,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_grey_wolf_fall",
+     "seconds": 1.5,
+     "frames": 90,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "down",
+       0.5
+      ]
+     ],
+     "note": "Falls on its side. Calcification (fresh, calcifying, stone) is a material swap after this; no blood."
+    }
+   ]
+  },
+  "wl_red_deer": {
+   "file": "anim/wl_red_deer_anims.glb",
+   "kind": "wildlife",
+   "tris": 640,
+   "bytes": 107868,
+   "materials": [
+    "toon_c8a5a3a",
+    "toon_cc8a07a",
+    "toon_c14100e",
+    "toon_cc8b490",
+    "toon_c2a2420"
+   ],
+   "clips": [
+    {
+     "clip": "WL_red_deer_idle",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_red_deer_graze",
+     "seconds": 3.2,
+     "frames": 192,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_red_deer_walk",
+     "seconds": 0.9,
+     "frames": 54,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "One stride 0.9 s; drive the root from the walk speed."
+    },
+    {
+     "clip": "WL_red_deer_run",
+     "seconds": 0.4,
+     "frames": 24,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Gallop cycle 0.4 s."
+    },
+    {
+     "clip": "WL_red_deer_attack",
+     "seconds": 1.1,
+     "frames": 66,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.25
+      ],
+      [
+       "hit",
+       0.5
+      ]
+     ],
+     "note": "Snap, gore or swipe by animal; 0.6 m lunge."
+    },
+    {
+     "clip": "WL_red_deer_hurt",
+     "seconds": 0.6,
+     "frames": 36,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_red_deer_fall",
+     "seconds": 1.5,
+     "frames": 90,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "down",
+       0.5
+      ]
+     ],
+     "note": "Falls on its side. Calcification (fresh, calcifying, stone) is a material swap after this; no blood."
+    }
+   ]
+  },
+  "wl_boar": {
+   "file": "anim/wl_boar_anims.glb",
+   "kind": "wildlife",
+   "tris": 584,
+   "bytes": 102904,
+   "materials": [
+    "toon_c4a3e34",
+    "toon_c3a3028",
+    "toon_c14100e",
+    "toon_ce8e0cc",
+    "toon_c2a2420"
+   ],
+   "clips": [
+    {
+     "clip": "WL_boar_idle",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_boar_graze",
+     "seconds": 3.2,
+     "frames": 192,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_boar_walk",
+     "seconds": 0.9,
+     "frames": 54,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "One stride 0.9 s; drive the root from the walk speed."
+    },
+    {
+     "clip": "WL_boar_run",
+     "seconds": 0.4,
+     "frames": 24,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Gallop cycle 0.4 s."
+    },
+    {
+     "clip": "WL_boar_attack",
+     "seconds": 1.1,
+     "frames": 66,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.25
+      ],
+      [
+       "hit",
+       0.5
+      ]
+     ],
+     "note": "Snap, gore or swipe by animal; 0.6 m lunge."
+    },
+    {
+     "clip": "WL_boar_hurt",
+     "seconds": 0.6,
+     "frames": 36,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_boar_fall",
+     "seconds": 1.5,
+     "frames": 90,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "down",
+       0.5
+      ]
+     ],
+     "note": "Falls on its side. Calcification (fresh, calcifying, stone) is a material swap after this; no blood."
+    }
+   ]
+  },
+  "wl_bear": {
+   "file": "anim/wl_bear_anims.glb",
+   "kind": "wildlife",
+   "tris": 560,
+   "bytes": 101052,
+   "materials": [
+    "toon_c4a3424",
+    "toon_c3a2a1c",
+    "toon_c14100e",
+    "toon_c2a2018"
+   ],
+   "clips": [
+    {
+     "clip": "WL_bear_idle",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_bear_graze",
+     "seconds": 3.2,
+     "frames": 192,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_bear_walk",
+     "seconds": 0.9,
+     "frames": 54,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "One stride 0.9 s; drive the root from the walk speed."
+    },
+    {
+     "clip": "WL_bear_run",
+     "seconds": 0.4,
+     "frames": 24,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Gallop cycle 0.4 s."
+    },
+    {
+     "clip": "WL_bear_attack",
+     "seconds": 1.1,
+     "frames": 66,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.25
+      ],
+      [
+       "hit",
+       0.5
+      ]
+     ],
+     "note": "Snap, gore or swipe by animal; 0.6 m lunge."
+    },
+    {
+     "clip": "WL_bear_hurt",
+     "seconds": 0.6,
+     "frames": 36,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_bear_fall",
+     "seconds": 1.5,
+     "frames": 90,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "down",
+       0.5
+      ]
+     ],
+     "note": "Falls on its side. Calcification (fresh, calcifying, stone) is a material swap after this; no blood."
+    }
+   ]
+  },
+  "wl_fox": {
+   "file": "anim/wl_fox_anims.glb",
+   "kind": "wildlife",
+   "tris": 584,
+   "bytes": 103724,
+   "materials": [
+    "toon_cc86a2a",
+    "toon_ce8dcc8",
+    "toon_c14100e",
+    "toon_c2a2018",
+    "toon_cf4ecdc"
+   ],
+   "clips": [
+    {
+     "clip": "WL_fox_idle",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_fox_graze",
+     "seconds": 3.2,
+     "frames": 192,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_fox_walk",
+     "seconds": 0.9,
+     "frames": 54,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "One stride 0.9 s; drive the root from the walk speed."
+    },
+    {
+     "clip": "WL_fox_run",
+     "seconds": 0.4,
+     "frames": 24,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Gallop cycle 0.4 s."
+    },
+    {
+     "clip": "WL_fox_attack",
+     "seconds": 1.1,
+     "frames": 66,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.25
+      ],
+      [
+       "hit",
+       0.5
+      ]
+     ],
+     "note": "Snap, gore or swipe by animal; 0.6 m lunge."
+    },
+    {
+     "clip": "WL_fox_hurt",
+     "seconds": 0.6,
+     "frames": 36,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_fox_fall",
+     "seconds": 1.5,
+     "frames": 90,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "down",
+       0.5
+      ]
+     ],
+     "note": "Falls on its side. Calcification (fresh, calcifying, stone) is a material swap after this; no blood."
+    }
+   ]
+  },
+  "wl_rabbit": {
+   "file": "anim/wl_rabbit_anims.glb",
+   "kind": "wildlife",
+   "tris": 584,
+   "bytes": 103532,
+   "materials": [
+    "toon_ca89078",
+    "toon_ce0d4c0",
+    "toon_c14100e",
+    "toon_cf4ecdc"
+   ],
+   "clips": [
+    {
+     "clip": "WL_rabbit_idle",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_rabbit_graze",
+     "seconds": 3.2,
+     "frames": 192,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_rabbit_walk",
+     "seconds": 0.9,
+     "frames": 54,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "One stride 0.9 s; drive the root from the walk speed."
+    },
+    {
+     "clip": "WL_rabbit_run",
+     "seconds": 0.4,
+     "frames": 24,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Gallop cycle 0.4 s."
+    },
+    {
+     "clip": "WL_rabbit_attack",
+     "seconds": 1.1,
+     "frames": 66,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.25
+      ],
+      [
+       "hit",
+       0.5
+      ]
+     ],
+     "note": "Snap, gore or swipe by animal; 0.6 m lunge."
+    },
+    {
+     "clip": "WL_rabbit_hurt",
+     "seconds": 0.6,
+     "frames": 36,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_rabbit_fall",
+     "seconds": 1.5,
+     "frames": 90,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "down",
+       0.5
+      ]
+     ],
+     "note": "Falls on its side. Calcification (fresh, calcifying, stone) is a material swap after this; no blood."
+    }
+   ]
+  },
+  "wl_plains_bison": {
+   "file": "anim/wl_plains_bison_anims.glb",
+   "kind": "wildlife",
+   "tris": 640,
+   "bytes": 107552,
+   "materials": [
+    "toon_c5a3e2a",
+    "toon_c3e2a1c",
+    "toon_c14100e",
+    "toon_c2a2420"
+   ],
+   "clips": [
+    {
+     "clip": "WL_plains_bison_idle",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_plains_bison_graze",
+     "seconds": 3.2,
+     "frames": 192,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_plains_bison_walk",
+     "seconds": 0.9,
+     "frames": 54,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "One stride 0.9 s; drive the root from the walk speed."
+    },
+    {
+     "clip": "WL_plains_bison_run",
+     "seconds": 0.4,
+     "frames": 24,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Gallop cycle 0.4 s."
+    },
+    {
+     "clip": "WL_plains_bison_attack",
+     "seconds": 1.1,
+     "frames": 66,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.25
+      ],
+      [
+       "hit",
+       0.5
+      ]
+     ],
+     "note": "Snap, gore or swipe by animal; 0.6 m lunge."
+    },
+    {
+     "clip": "WL_plains_bison_hurt",
+     "seconds": 0.6,
+     "frames": 36,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_plains_bison_fall",
+     "seconds": 1.5,
+     "frames": 90,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "down",
+       0.5
+      ]
+     ],
+     "note": "Falls on its side. Calcification (fresh, calcifying, stone) is a material swap after this; no blood."
+    }
+   ]
+  },
+  "wl_thunderhoof": {
+   "file": "anim/wl_thunderhoof_anims.glb",
+   "kind": "wildlife",
+   "tris": 676,
+   "bytes": 111260,
+   "materials": [
+    "toon_c4a3a40",
+    "toon_c2e2630",
+    "toon_cc77dff_glow",
+    "toon_c14100e",
+    "toon_cd8d0e8",
+    "toon_c2a2420"
+   ],
+   "clips": [
+    {
+     "clip": "WL_thunderhoof_idle",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_thunderhoof_graze",
+     "seconds": 3.2,
+     "frames": 192,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_thunderhoof_walk",
+     "seconds": 0.9,
+     "frames": 54,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "One stride 0.9 s; drive the root from the walk speed."
+    },
+    {
+     "clip": "WL_thunderhoof_run",
+     "seconds": 0.4,
+     "frames": 24,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Gallop cycle 0.4 s."
+    },
+    {
+     "clip": "WL_thunderhoof_attack",
+     "seconds": 1.1,
+     "frames": 66,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.25
+      ],
+      [
+       "hit",
+       0.5
+      ]
+     ],
+     "note": "Snap, gore or swipe by animal; 0.6 m lunge."
+    },
+    {
+     "clip": "WL_thunderhoof_hurt",
+     "seconds": 0.6,
+     "frames": 36,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_thunderhoof_fall",
+     "seconds": 1.5,
+     "frames": 90,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "down",
+       0.5
+      ]
+     ],
+     "note": "Falls on its side. Calcification (fresh, calcifying, stone) is a material swap after this; no blood."
+    }
+   ]
+  },
+  "wl_windstrider": {
+   "file": "anim/wl_windstrider_anims.glb",
+   "kind": "wildlife",
+   "tris": 572,
+   "bytes": 102804,
+   "materials": [
+    "toon_cc8b898",
+    "toon_ce8dcc8",
+    "toon_ccfe8f0",
+    "toon_c14100e",
+    "toon_c2a2420"
+   ],
+   "clips": [
+    {
+     "clip": "WL_windstrider_idle",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_windstrider_graze",
+     "seconds": 3.2,
+     "frames": 192,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_windstrider_walk",
+     "seconds": 0.9,
+     "frames": 54,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "One stride 0.9 s; drive the root from the walk speed."
+    },
+    {
+     "clip": "WL_windstrider_run",
+     "seconds": 0.4,
+     "frames": 24,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": "Gallop cycle 0.4 s."
+    },
+    {
+     "clip": "WL_windstrider_attack",
+     "seconds": 1.1,
+     "frames": 66,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "glint_start",
+       0.25
+      ],
+      [
+       "hit",
+       0.5
+      ]
+     ],
+     "note": "Snap, gore or swipe by animal; 0.6 m lunge."
+    },
+    {
+     "clip": "WL_windstrider_hurt",
+     "seconds": 0.6,
+     "frames": 36,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_windstrider_fall",
+     "seconds": 1.5,
+     "frames": 90,
+     "fps": 60,
+     "loop": false,
+     "weapon": null,
+     "events": [
+      [
+       "down",
+       0.5
+      ]
+     ],
+     "note": "Falls on its side. Calcification (fresh, calcifying, stone) is a material swap after this; no blood."
+    }
+   ]
+  },
+  "wl_eagle": {
+   "file": "anim/wl_eagle_anims.glb",
+   "kind": "wildlife",
+   "tris": 328,
+   "bytes": 56060,
+   "materials": [
+    "toon_c4a3424",
+    "toon_cf0ece0",
+    "toon_cd8a838",
+    "toon_c3a281c"
+   ],
+   "clips": [
+    {
+     "clip": "WL_eagle_perch",
+     "seconds": 3.0,
+     "frames": 180,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_eagle_glide",
+     "seconds": 2.0,
+     "frames": 120,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    },
+    {
+     "clip": "WL_eagle_flap",
+     "seconds": 0.5,
+     "frames": 30,
+     "fps": 60,
+     "loop": true,
+     "weapon": null,
+     "events": [],
+     "note": ""
+    }
+   ]
+  }
+ },
+ "rules": "Same as clips.json. Marks: CP_<id>_mark clips carry mark_<name> events (opened_up, charged, rattled, wet, held); tandem cues open a 0.8 s window. Puppet threads stay vertical (rotation tracks on thread_<Bone>); a cut thread scales to nothing."
+}

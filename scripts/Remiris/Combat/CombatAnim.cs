@@ -18,6 +18,14 @@ namespace Remiris.Combat;
 public static class CombatAnim
 {
     public const string ClipsPath = "res://data/anim/clips.json";
+    public const string CastClipsPath = "res://data/anim/clips_cast.json";
+    /// <summary>The hookup file agreed with the art thread: which clip plays for which fight state (bosses, Keepers,
+    /// companions, wildlife).</summary>
+    public const string CastMapPath = "res://data/anim/cast_map.json";
+    static JsonDocument _map;
+    public static JsonElement Map { get { Ensure(); return _map?.RootElement ?? default; } }
+    /// <summary>The set's model file for a cast set id (cassius, keeper_bellwright, wl_bear ...).</summary>
+    public static string CastFile(string set) => $"{set}_anims.glb";
     public const string Folder = "res://art/anim/";
     public sealed record Clip(string Name, float Seconds, float Hit, float GlintStart, bool Loop, string State);
     public static readonly Dictionary<string, Clip> Clips = new();
@@ -45,7 +53,8 @@ public static class CombatAnim
                 foreach (var e in ev.EnumerateArray())
                 {
                     var k = e[0].GetString(); float t = (float)e[1].GetDouble();
-                    if (k == "hit" && hit < 0f) hit = t;   // the first hit (twin thrust and jab x3 have more)
+                    // the first hit (twin thrust and jab x3 have more); a catch, ring, release or pull lines up the same way
+                    if (k is "hit" or "catch" or "ring" or "release" or "pull_start" && hit < 0f) hit = t;
                     if (k == "glint_start") glint = t;
                 }
             string name = c.GetProperty("clip").GetString();
@@ -55,6 +64,26 @@ public static class CombatAnim
         foreach (var c in doc.RootElement.GetProperty("player").GetProperty("clips").EnumerateArray()) Add(c);
         foreach (var f in doc.RootElement.GetProperty("foes").EnumerateObject())
             foreach (var c in f.Value.GetProperty("clips").EnumerateArray()) Add(c);
+        if (FileAccess.FileExists(CastClipsPath))
+        {
+            using var cast = JsonDocument.Parse(FileAccess.GetFileAsString(CastClipsPath));
+            foreach (var set in cast.RootElement.GetProperty("sets").EnumerateObject())
+                foreach (var c in set.Value.GetProperty("clips").EnumerateArray()) Add(c);
+        }
+        else errs.Add("anim: no clips_cast.json");
+        _map?.Dispose(); _map = null;
+        if (FileAccess.FileExists(CastMapPath))
+        {
+            _map = JsonDocument.Parse(FileAccess.GetFileAsString(CastMapPath));
+            void Walk(JsonElement e, string at)
+            {
+                if (e.ValueKind == JsonValueKind.String && e.GetString() is { Length: > 3 } s && s[..3] is "BS_" or "KP_" or "CP_" or "WL_" && !Clips.ContainsKey(s)) errs.Add($"anim: cast_map {at} names {s}, which has no clip");
+                else if (e.ValueKind == JsonValueKind.Object) foreach (var p in e.EnumerateObject()) Walk(p.Value, at + "." + p.Name);
+                else if (e.ValueKind == JsonValueKind.Array) foreach (var x in e.EnumerateArray()) Walk(x, at);
+            }
+            Walk(_map.RootElement, "");
+        }
+        else errs.Add("anim: no cast_map.json");
         foreach (var fam in Families.Values.Distinct())
             foreach (var st in new[] { "idle", "windup", "perilous", "strike", "broken", "finisher" })
                 if (!Clips.ContainsKey($"EN_{fam}_{st}")) errs.Add($"anim: EN_{fam}_{st} missing");
@@ -87,6 +116,30 @@ public static class CombatAnim
         var err = doc.AppendFromFile(path, state);
         if (err != Error.Ok) { GD.PushWarning($"anim: {file} did not load ({err})"); return null; }
         return doc.GenerateScene(state) as Node3D;
+    }
+
+    /// <summary>The one call the visuals swap makes after it puts a model (named Look) under a body: picks the right driver
+    /// and clip set for the body. Returns null when nothing is mapped (the model still shows, it just doesn't animate).</summary>
+    public static Node Hook(Node body, Node3D look)
+    {
+        Ensure();
+        if (body == null || look == null) return null;
+        if (body is Remiris.Player.PlayerController pc) return CombatAnimDriver.AttachPlayer(pc, look);
+        if (body is EnemyAI e)
+        {
+            if (e.GetNodeOrNull<Remiris.Story.BossRunner>("BossRunner") is { } run && Section("bosses", run.Data.Id) is { } bs) return CastAnimDriver.AttachBoss(e, run.Moves, bs, look);
+            if (e.Tag != null && e.Tag.StartsWith("eco:") && Section("wildlife", e.Tag[4..]) is { } wl) return CastAnimDriver.AttachWild(e, wl, look);
+            return CombatAnimDriver.AttachFoe(e, look);
+        }
+        if (body is Remiris.Story.Companion c && Section("companions", c.Who) is { } cs) return CastAnimDriver.AttachCompanion(c, cs, look);
+        return null;
+    }
+
+    public static JsonElement? Section(string group, string id)
+    {
+        var m = Map;
+        if (m.ValueKind != JsonValueKind.Object || !m.TryGetProperty(group, out var g) || !g.TryGetProperty(id ?? "", out var s)) return null;
+        return s;
     }
 
     public static AnimationPlayer FindPlayer(Node root)

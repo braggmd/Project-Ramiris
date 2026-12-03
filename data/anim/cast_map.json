@@ -1,0 +1,316 @@
+{
+ "schemaVersion": 1,
+ "status": "DRAFT (combat thread 12/03): which clip plays for which fight state. Combat timings win; clips are sped to land their hit on the game's hit frame.",
+ "hookup": "The visuals swap puts each model under its body (EnemyAI, Companion or PlayerController) as a child node named Look, then calls Remiris.Combat.CombatAnim.Hook(body, look) once. The combat side picks the set by the body: a boss by its BossRunner data id, a foe by its EnemyDef id, a companion by Who, wildlife by its eco creature tag. Root motion stays off; the combat code moves the bodies.",
+ "alignEvents": [
+  "hit",
+  "catch",
+  "ring",
+  "release",
+  "pull_start"
+ ],
+ "bosses": {
+  "archon_cassius": {
+   "set": "cassius",
+   "idle": "BS_cassius_idle",
+   "broken": "BS_cassius_broken",
+   "moves": {
+    "first_war_blade": [
+     "BS_cassius_cut_1",
+     "BS_cassius_cut_2"
+    ],
+    "thrust_step": "BS_cassius_thrust_perilous",
+    "priest_pattern": "BS_cassius_overtime_raise",
+    "seal_pull": "BS_cassius_overtime_raise",
+    "celestial_mantle": "BS_cassius_overtime_raise",
+    "hand_of_five": "BS_cassius_overtime_raise"
+   },
+   "gestures": {
+    "kneel": "BS_cassius_kneel",
+    "overtime": "BS_cassius_overtime_raise"
+   },
+   "missing": [
+    "ward_turn (a reposition: idle is fine)",
+    "hand_of_five has no strike of its own (unblockable area)"
+   ]
+  },
+  "army_wade": {
+   "set": "wade_boss",
+   "idle": "BS_wade_guard",
+   "broken": "BS_wade_broken",
+   "moves": {
+    "cleave": "BS_wade_three_cut",
+    "shield_wall": "BS_wade_guard",
+    "ground_well": "BS_wade_overhead_perilous",
+    "charge": "BS_wade_shoulder_charge"
+   },
+   "missing": [
+    "formation_call (a call to his line)"
+   ]
+  },
+  "keeper_cinder_warden": {
+   "set": "keeper_cinder_warden",
+   "idle": "KP_cinder_idle",
+   "moves": {
+    "lamp_slam": "KP_cinder_lamp_slam",
+    "drink_fire": "KP_cinder_grate_blast",
+    "brazier_relight": "KP_cinder_grate_blast"
+   },
+   "missing": [
+    "ember_cut (quick cut, 0.5 s windup)",
+    "cinder_rush (unblockable rush, 1.0 s windup)",
+    "broken"
+   ]
+  },
+  "keeper_rime_bride": {
+   "set": "keeper_rime_bride",
+   "idle": "KP_rime_idle",
+   "moves": {
+    "veil_cut": "KP_rime_veil_sweep",
+    "ice_lance": "KP_rime_lance_thrust",
+    "frost_veil": "KP_rime_veil_sweep",
+    "mirror_step": "KP_rime_veil_sweep"
+   },
+   "missing": [
+    "copy_cast (her lantern casts back)",
+    "broken"
+   ]
+  },
+  "keeper_linesman": {
+   "set": "keeper_linesman",
+   "idle": "KP_linesman_idle",
+   "moves": {
+    "line_whip": "KP_linesman_arc_slam",
+    "ring_surge": "KP_linesman_arc_slam",
+    "switch_flip": "KP_linesman_mend_reach"
+   },
+   "missing": [
+    "arc_jump (he blinks between posts: VFX may be enough)",
+    "a whip of its own (line_whip plays the slam at 1.7x)",
+    "broken"
+   ]
+  },
+  "keeper_drowned_mercy": {
+   "set": "keeper_drowned_mercy",
+   "idle": "KP_mercy_idle",
+   "rest": "KP_mercy_rest",
+   "moves": {
+    "undertow": "KP_mercy_tired_sweep",
+    "tide_wall": "KP_mercy_tired_sweep",
+    "sore_burst": "KP_mercy_tired_sweep",
+    "drown_hold": "KP_mercy_tired_sweep"
+   },
+   "missing": [
+    "drown_hold (a grab)",
+    "sore_burst"
+   ]
+  },
+  "keeper_bellwright": {
+   "set": "keeper_bellwright",
+   "idle": "KP_bell_idle",
+   "moves": {
+    "toll": [
+     "KP_bell_ring_left",
+     "KP_bell_ring_right"
+    ],
+    "double_toll": "KP_bell_head_toll",
+    "rattle_wave": "KP_bell_root_stomp",
+    "silence": "KP_bell_head_toll"
+   },
+   "missing": [
+    "broken"
+   ]
+  },
+  "keeper_kings_shadow": {
+   "set": "keeper_kings_shadow",
+   "idle": "KP_shadow_mirror_parry",
+   "moves": {
+    "shadow_step": "KP_shadow_mirror_dodge_back",
+    "your_kit": "KP_shadow_haze_lunge",
+    "crown_fall": "KP_shadow_haze_lunge",
+    "last_order": [
+     "KP_shadow_mirror_slash_1_rising_cut",
+     "KP_shadow_mirror_slash_2_return_cut",
+     "KP_shadow_mirror_slash_3_cleave"
+    ]
+   },
+   "missing": [
+    "an idle loop (the parry pose holds for now)",
+    "eclipse"
+   ]
+  },
+  "keeper_last_listener": {
+   "set": "keeper_last_listener",
+   "idle": "KP_listener_story_idle",
+   "gestures": {
+    "pull": "KP_listener_pull"
+   }
+  },
+  "celestial_puppet": {
+   "set": "celestial_puppet",
+   "idle": "BS_puppet_hang",
+   "broken": "BS_puppet_slack",
+   "moves": {
+    "slap": "BS_puppet_beckon",
+    "backhand": "BS_puppet_beckon",
+    "catch": "BS_puppet_catch"
+   },
+   "events": {
+    "caught": "BS_puppet_catch",
+    "thread_cut": "BS_puppet_thread_cut"
+   },
+   "gestures": {
+    "inhabited": "BS_puppet_inhabited"
+   },
+   "missing": [
+    "a slap with a hit (beckon has none, so it plays at its own speed)"
+   ]
+  }
+ },
+ "companions": {
+  "saiya": {
+   "set": "saiya",
+   "stance": "CP_saiya_stance",
+   "strike": "CP_saiya_flank_cut",
+   "power": "CP_saiya_salt_throw",
+   "mark": "CP_saiya_tandem_cue"
+  },
+  "rhen": {
+   "set": "rhen",
+   "stance": "CP_rhen_stance",
+   "strike": "CP_rhen_wide_slash",
+   "power": "CP_rhen_volt_charge",
+   "mark": "CP_rhen_tandem_cue"
+  },
+  "kaelin": {
+   "set": "kaelin",
+   "stance": "CP_kaelin_stance",
+   "strike": "CP_kaelin_staff_blow",
+   "power": "CP_kaelin_thrum_ring",
+   "mark": "CP_kaelin_tandem_cue"
+  },
+  "lirael": {
+   "set": "lirael",
+   "stance": "CP_lirael_stance",
+   "strike": "CP_lirael_spear_thrust",
+   "power": "CP_lirael_aqua_soak",
+   "mend": "CP_lirael_mend",
+   "mark": "CP_lirael_tandem_cue"
+  },
+  "wade": {
+   "set": "wade",
+   "stance": "CP_wade_stance",
+   "strike": "CP_wade_heavy_blow",
+   "power": "CP_wade_iron_guard",
+   "mark": "CP_wade_tandem_cue",
+   "gestures": {
+    "point": "CP_wade_gesture_point",
+    "fist": "CP_wade_gesture_fist",
+    "nod": "CP_wade_gesture_nod",
+    "plant": "CP_wade_gesture_plant",
+    "two": "CP_wade_gesture_two",
+    "shield": "CP_wade_gesture_shield",
+    "hand": "CP_wade_gesture_hand",
+    "back": "CP_wade_gesture_back"
+   }
+  }
+ },
+ "wildlife": {
+  "grey_wolf": {
+   "set": "wl_grey_wolf",
+   "idle": "WL_grey_wolf_idle",
+   "graze": "WL_grey_wolf_graze",
+   "walk": "WL_grey_wolf_walk",
+   "run": "WL_grey_wolf_run",
+   "attack": "WL_grey_wolf_attack",
+   "hurt": "WL_grey_wolf_hurt",
+   "fall": "WL_grey_wolf_fall"
+  },
+  "red_deer": {
+   "set": "wl_red_deer",
+   "idle": "WL_red_deer_idle",
+   "graze": "WL_red_deer_graze",
+   "walk": "WL_red_deer_walk",
+   "run": "WL_red_deer_run",
+   "attack": "WL_red_deer_attack",
+   "hurt": "WL_red_deer_hurt",
+   "fall": "WL_red_deer_fall"
+  },
+  "boar": {
+   "set": "wl_boar",
+   "idle": "WL_boar_idle",
+   "graze": "WL_boar_graze",
+   "walk": "WL_boar_walk",
+   "run": "WL_boar_run",
+   "attack": "WL_boar_attack",
+   "hurt": "WL_boar_hurt",
+   "fall": "WL_boar_fall"
+  },
+  "bear": {
+   "set": "wl_bear",
+   "idle": "WL_bear_idle",
+   "graze": "WL_bear_graze",
+   "walk": "WL_bear_walk",
+   "run": "WL_bear_run",
+   "attack": "WL_bear_attack",
+   "hurt": "WL_bear_hurt",
+   "fall": "WL_bear_fall"
+  },
+  "fox": {
+   "set": "wl_fox",
+   "idle": "WL_fox_idle",
+   "graze": "WL_fox_graze",
+   "walk": "WL_fox_walk",
+   "run": "WL_fox_run",
+   "attack": "WL_fox_attack",
+   "hurt": "WL_fox_hurt",
+   "fall": "WL_fox_fall"
+  },
+  "rabbit": {
+   "set": "wl_rabbit",
+   "idle": "WL_rabbit_idle",
+   "graze": "WL_rabbit_graze",
+   "walk": "WL_rabbit_walk",
+   "run": "WL_rabbit_run",
+   "attack": "WL_rabbit_attack",
+   "hurt": "WL_rabbit_hurt",
+   "fall": "WL_rabbit_fall"
+  },
+  "plains_bison": {
+   "set": "wl_plains_bison",
+   "idle": "WL_plains_bison_idle",
+   "graze": "WL_plains_bison_graze",
+   "walk": "WL_plains_bison_walk",
+   "run": "WL_plains_bison_run",
+   "attack": "WL_plains_bison_attack",
+   "hurt": "WL_plains_bison_hurt",
+   "fall": "WL_plains_bison_fall"
+  },
+  "thunderhoof": {
+   "set": "wl_thunderhoof",
+   "idle": "WL_thunderhoof_idle",
+   "graze": "WL_thunderhoof_graze",
+   "walk": "WL_thunderhoof_walk",
+   "run": "WL_thunderhoof_run",
+   "attack": "WL_thunderhoof_attack",
+   "hurt": "WL_thunderhoof_hurt",
+   "fall": "WL_thunderhoof_fall"
+  },
+  "windstrider": {
+   "set": "wl_windstrider",
+   "idle": "WL_windstrider_idle",
+   "graze": "WL_windstrider_graze",
+   "walk": "WL_windstrider_walk",
+   "run": "WL_windstrider_run",
+   "attack": "WL_windstrider_attack",
+   "hurt": "WL_windstrider_hurt",
+   "fall": "WL_windstrider_fall"
+  },
+  "eagle": {
+   "set": "wl_eagle",
+   "idle": "WL_eagle_perch",
+   "glide": "WL_eagle_glide",
+   "flap": "WL_eagle_flap"
+  }
+ }
+}
