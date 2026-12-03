@@ -187,3 +187,25 @@ The child sentence is posted once (`PlayerController.SetChildMode`). The toast l
 Rendered pixels (filmic, so they are not the material hex): street sky `#212F4A` at the top of the frame to `#2A3B56` lower; lamp head `#EACEA4`; warm paving about `#875C3E`; a hard shadow `#3F303C`. Shop window `#EFBB5D`, board `#2E2118`, letters about `#B7975A`. Echo body `#C9DFF9`.
 
 Skipped: banners, cloth, runes, blade signs, ruts, puddles. Brass light-lines on the paving were not added.
+
+### Round 2 checks at 36788c7
+
+`dotnet build` at `36788c7`: exit 0, 0 errors, 5 warnings. They are the existing ones: `StoryJournal.Owner`, `DawnSides.Lit`, `SliceKit.Ready`, `ThrumKit.Rotation`, and the unused local `L` in `CoreLoopTestLevels7.cs`.
+
+`bash scripts/dev/test.sh` at the same tip: exit 0, pass=933 fail=0, 204 s. `error_lines=7` are six `meta` key `kind` misses and one `P10JoltBody3D` leak at shutdown. The text rename did not add a failure.
+
+`tools/ci.sh --full` at `36788c7`, exit 0. Log `/tmp/remiris-ci/20261203-042657`.
+
+- build: ok (10 warning lines)
+- data: ok, 29 cutscene files, 0 story overrides
+- core: ok, pass=933 fail=0 error_lines=7
+- access: ok
+- routes: ok. `main/family/brin=ok saiya/family/brin=chain watch/family/brin=ok parting/family/brin=ok redemption/family/brin=chain evil/family/brin=chain damnation/family/brin=chain unmaking/family/brin=ok final_king/family/brin=ok slice_v1/family/brin=ok slice_v1/orphan/brin=ok slice_v1/escaped/brin=ok slice_v1/family/pell=ok slice_v1/family/rook=ok slice_v1/family/tovik=ok`
+- regress: skipped. `--vN` waits on the title screen (`158243b`). The harness takes `--v55-only`, `--v57-only`, `--v6-only`, or `--tag`.
+- bench also ran because a display was set: ok, and the draw-call budget was broken on 4 paths. The stage still recorded ok. That budget line is older than this round.
+
+### What is in every frame
+
+The orange `LOG` is `SessionLog.ShowBadge` (`scripts/Remiris/Debug/SessionLog.cs:342`). It builds a `CanvasLayer` named `SessionLogBadge` at layer 120 (`:355`) and a `Label` whose text is `"LOG"` (`:358`), top right (`:362-366`), colour `(1, 0.69, 0.19)` (`:368`). It is the on-screen mark that the JSONL playtest log is open (`SessionLog` header, `:13-16`). `ShowBadge(true)` runs only from `SetEnabled` when logging turns on (`:83`). With no saved F3 flag, a debug build logs and a release build stays quiet (`SavedOrDebugDefault`, `:383-386`). The screenshot and test launches are debug builds, so the badge is on. It is not a gameplay HUD.
+
+The white mark at the hip is the equipped magazine crystal, not the weapon and not a HUD icon. `EquipmentVisuals` (`scripts/Remiris/Player/EquipmentVisuals.cs:11-13`) puts the equipped magazine crystal in a holster on the left hip. The holster node sits at local `(-0.47, 0.86, -0.05)` (`:51-52`). The crystal mesh is created white (`:54`) and then tinted to the magazine polarity (`:80-86`). The default loadout equips `CrystalKinetic` (`InventoryComponent.LoadDefault`, `scripts/Remiris/Inventory/InventoryComponent.cs:361`), and a crystal's slot is the magazine (`:107-110`). Kinetic's primary colour is `#EAF4FF` (`PolarityVisuals.cs:24`), frosty white, with emission (`EquipmentVisuals.cs:86`). The weapon is a separate mesh on `WeaponPivot`, the Street Cleaver in the left hand (`InventoryComponent.cs:360`). Pouches on the belt are a different row: the comment says the right hip (`EquipmentVisuals.cs:152`), and the three default echo vials use `(0.75, 0.85, 0.9)` (`:154-157`), not the kinetic white.
