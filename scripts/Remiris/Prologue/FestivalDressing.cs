@@ -13,25 +13,27 @@ public static class FestivalDressing
     public const bool ClothAwnings = false;
     /// <summary>OPTION. False paints shop signs brass. True restores the gold City Guard colour.</summary>
     public static bool GoldShopSigns = false;
-    public const string SignBrass = "#A89060";
+    public const string SignBrass = "#967848";
     public const string SignGold = "#E8C98A";
+    public const string SignEdge = "#5A4528";
     public static readonly List<string> Signs = new();
     static Vector3 P(float r, float deg) { float a = Mathf.DegToRad(deg); return new Vector3(r * Mathf.Cos(a), 0, -r * Mathf.Sin(a)); }
     static float YawToCenter(Vector3 at) => Mathf.Atan2(at.X, at.Z);   // local -Z faces the plaza centre
-    static StandardMaterial3D M(string hex, float emit = 0f)
+    static StandardMaterial3D M(string hex, float emit = 0f, bool flat = false)
     {
         var m = new StandardMaterial3D { AlbedoColor = new Color(hex), Roughness = 0.85f };
+        if (flat) m.ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded;
         if (emit > 0f) { m.EmissionEnabled = true; m.Emission = new Color(hex); m.EmissionEnergyMultiplier = emit; }
         return m;
     }
-    static MeshInstance3D Box(Node3D parent, Vector3 size, Vector3 local, string hex, float emit = 0f, Vector3? rot = null)
+    static MeshInstance3D Box(Node3D parent, Vector3 size, Vector3 local, string hex, float emit = 0f, Vector3? rot = null, bool flat = false)
     {
-        var b = new MeshInstance3D { Mesh = new BoxMesh { Size = size }, MaterialOverride = M(hex, emit), Position = local, RotationDegrees = rot ?? Vector3.Zero };
+        var b = new MeshInstance3D { Mesh = new BoxMesh { Size = size }, MaterialOverride = M(hex, emit, flat), Position = local, RotationDegrees = rot ?? Vector3.Zero };
         parent.AddChild(b); return b;
     }
     static Label3D Sign(Node3D parent, string text, Vector3 local, int size = 64)
     {
-        var l = new Label3D { Text = text, FontSize = size, PixelSize = 0.006f, Position = local, Modulate = new Color(GoldShopSigns ? SignGold : SignBrass), OutlineSize = 8, OutlineModulate = new Color(0.08f, 0.06f, 0.04f) };
+        var l = new Label3D { Text = text, FontSize = size, PixelSize = 0.006f, Position = local, Shaded = false, Modulate = new Color(GoldShopSigns ? SignGold : SignBrass), OutlineSize = 12, OutlineModulate = new Color(SignEdge) };
         var f = GD.Load<FontFile>("res://fonts/Cinzel.ttf"); if (f != null) l.Font = f;
         parent.AddChild(l); Signs.Add(text); return l;
     }
@@ -51,11 +53,14 @@ public static class FestivalDressing
             var f = new Node3D { Name = "Shop_" + name.Replace(" ", "").Replace("&", "") };
             root.AddChild(f); f.GlobalPosition = at; f.Rotation = new Vector3(0, YawToCenter(at), 0);
             Box(f, new Vector3(6.2f, 4.8f, 0.3f), new Vector3(0, 2.4f, 0), "#4A4038");                       // frontage
+            for (int s = 0; s < 3; s++) Box(f, new Vector3(6.0f, 0.06f, 0.04f), new Vector3(0, 1.1f + s * 1.15f, -0.18f), "#2B2D3A");
             Box(f, new Vector3(1.3f, 2.3f, 0.12f), new Vector3(0, 1.15f, -0.18f), "#1A1410");                 // door
-            Box(f, new Vector3(1.4f, 1.1f, 0.1f), new Vector3(-2.0f, 1.7f, -0.18f), "#F2C26B", 0.9f);        // lit windows
-            Box(f, new Vector3(1.4f, 1.1f, 0.1f), new Vector3(2.0f, 1.7f, -0.18f), "#F2C26B", 0.9f);
+            Box(f, new Vector3(1.4f, 1.1f, 0.1f), new Vector3(-2.0f, 1.7f, -0.18f), "#E39B4A", 0f, null, true);  // amber glass, not a white plate
+            Box(f, new Vector3(1.4f, 1.1f, 0.1f), new Vector3(2.0f, 1.7f, -0.18f), "#E39B4A", 0f, null, true);
+            var shopLight = new OmniLight3D { LightColor = new Color("#FFE4C4"), LightEnergy = 4.5f, OmniRange = 14f };
+            f.AddChild(shopLight); shopLight.Position = new Vector3(0, 3.3f, -3.2f);
             Box(f, new Vector3(6.4f, 0.08f, 1.4f), new Vector3(0, 2.95f, -0.75f), ClothAwnings ? awnings[i % awnings.Length] : "#4A4038", 0f, new Vector3(-14f, 0, 0));   // OPTION board (wood tone) or cloth
-            Box(f, new Vector3(4.2f, 0.7f, 0.1f), new Vector3(0, 3.75f, -0.2f), "#2A2018");                   // sign board
+            Box(f, new Vector3(4.2f, 0.7f, 0.1f), new Vector3(0, 3.75f, -0.2f), "#2A2018", 0f, null, true); // sign board
             Sign(f, name, new Vector3(0, 3.75f, -0.27f)).RotationDegrees = new Vector3(0, 180f, 0);
             i++;
         }
