@@ -13,6 +13,15 @@ Fresh `bash scripts/dev/test.sh --tag levels`: `pass=34 fail=0` in 7 seconds, ex
 
 Oriid can see, once a level is launched with `--level=festival` or `--level=rabbit_valley`: the Festival course has the three origin starts and the Lockdown gate hand-off, and the valley has the Warrenkin gate, Nim's run, and the outer runs. The campaign still starts on talk cards. That is SL-1.
 
+## Step 4. SL-1 Festival course in the quest run
+
+DONE. A slice route opens the Festival course at the origin's start mark. Course talks play as scenes. When the course ends, the player is placed at `shelter_cots`. `--quest-skip-to` past the prologue does not leave a Festival level up, and the player reaches the Pyre entry. A skip steps the course beat by beat so a headless run can finish it. Use is not held, so the spare is not taken.
+
+Fresh `dotnet build --nologo -v q`: succeeded, 5 warnings, 0 errors.
+Fresh `bash scripts/dev/test.sh --tag campaign`: `pass=22 fail=0`, exit 0, 10 seconds.
+
+Oriid can see, with `godot --path . -- --chapter=1.1 --quest-campaign`: the run starts on the Festival course at the family flat (or the origin already stored), and a skip or a finished course lands in the shelter. The talk cards for the prologue are replaced while the course is up. Act 1 rooms and the Pyre labyrinth still follow.
+
 ## Step 3. DD-1 room return point
 
 DONE. `Blockout.Track` calls `SetReturnPoint` with the room entry when the room changes (`Blockout.cs`, the room-change branch). Pits still use `Blockout.Respawn`. Campaign fights still use `RespawnAt` at the fight start.

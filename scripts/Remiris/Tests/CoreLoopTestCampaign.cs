@@ -217,6 +217,54 @@ public partial class CoreLoopTest
         await Frames(3);
         foe.QueueFree();
 
+        bool starts = true, shelters = true; string festWhy = "";
+        foreach (var origin in new[] { "family", "orphan", "escaped" })
+        {
+            StoryFlags.Clear(); QuestLog.Reset();
+            WorldState.Set("origin", origin);
+            Campaign.QuestRoute = "slice_v1"; Campaign.QuestSkipTo = "";
+            var run = Campaign.Begin(root, P, "1.1");
+            for (int i = 0; i < 40 && run.FestivalLevel == null; i++) await Frames(1);
+            var fest = run.FestivalLevel?.Course;
+            bool atStart = fest != null && P.GlobalPosition.DistanceTo(fest.StartFor(origin)) < 1f;
+            for (int i = 0; i < 4000 && run.FestivalLevel != null; i++)
+            {
+                if (run.Ui != null && run.Ui.CardOpen) run.Ui.Choice = 0;
+                else if (i % 10 == 9) run.DebugComplete();
+                await Frames(1);
+            }
+            bool shelter = run.FestivalLevel == null && run.SliceLevel != null
+                && run.SliceLevel.SpawnAt("shelter_cots", out var cot, out _)
+                && P.GlobalPosition.DistanceTo(cot) < 2f
+                && P.GlobalPosition.DistanceTo(run.SliceLevel.Entry("sl_shelter")) < 30f;
+            starts &= atStart; shelters &= shelter;
+            festWhy += $"{origin} start={atStart} shelter={shelter} ";
+            Campaign.QuestRoute = ""; Remiris.Systems.QuestCampaign.Stop(); run.Shutdown();
+            await Frames(2);
+        }
+        Check(starts && shelters,
+            "festival course (slice): each origin starts within 1 m of its mark and the course hands the player to the shelter cots",
+            festWhy, "campaign");
+
+        StoryFlags.Clear(); QuestLog.Reset();
+        Campaign.QuestRoute = "slice_v1"; Campaign.QuestSkipTo = "q_lab_pyre";
+        var skip = Campaign.Begin(root, P, "1.1");
+        for (int i = 0; i < 9000 && skip.Level == null; i++)
+        {
+            if (skip.Ui != null && skip.Ui.CardOpen) skip.Ui.Choice = 0;
+            else if (i % 10 == 9) skip.DebugComplete();
+            await Frames(1);
+        }
+        await Frames(8);
+        bool noFest = skip.FestivalLevel == null;
+        float pyreDist = skip.Level == null ? -1f : P.GlobalPosition.DistanceTo(skip.Level.Entry(skip.Level.Data.Rooms[0].Id));
+        bool atPyre = pyreDist >= 0f && pyreDist < 8f;
+        Check(noFest && atPyre, "quest skip past the prologue leaves no Festival level and stands the player at the Pyre entry",
+            $"festGone={noFest} pyre={atPyre} dist={pyreDist:0.0} quest={skip.QuestOrder.LastOrDefault()}", "campaign");
+        Campaign.QuestSkipTo = ""; Campaign.QuestRoute = "";
+        Remiris.Systems.QuestCampaign.Stop(); skip.Shutdown();
+        await Frames(2);
+
         if (IsInstanceValid(c)) c.Shutdown();
         await Frames(3);
         StoryFlags.ClearPrefix("campaign."); StoryFlags.ClearPrefix("household."); StoryFlags.ClearPrefix("lockdown.");

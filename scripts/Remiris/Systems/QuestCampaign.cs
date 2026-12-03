@@ -93,6 +93,10 @@ public static class QuestCampaign
             if (next.Length > 0 && QuestLog.State(next) is "done" or "failed") continue;   // finished by this refresh: look again
             if (next != Current)
             {
+                int from = System.Array.IndexOf(Route.Quests, Current);
+                int to = System.Array.IndexOf(Route.Quests, next);
+                if (from >= 0 && to > from)
+                    for (int i = from + 1; i < to; i++) QuestChanged?.Invoke(Route.Quests[i]);
                 Current = next;
                 WorldState.Set(PinKey, next);
                 QuestChanged?.Invoke(next);

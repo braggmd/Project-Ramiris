@@ -199,6 +199,8 @@ public partial class Campaign : Node3D
             WorldState.Set("quest_campaign.started", 1);
             Remiris.World.CityClock.SkipTo(Constants.QuestCampaignStartHour);
         }
+        bool skipCourse = QuestSkipTo.Length > 0 && !QuestSkipTo.StartsWith("q_main_sc_p_");
+        if (!skipCourse) OpenFestival(g);
         for (int guard = 0; guard < 4000 && Alive(g) && Remiris.Systems.QuestCampaign.Enabled && !Remiris.Systems.QuestCampaign.Finished; guard++)
         {
             string quest = Remiris.Systems.QuestCampaign.Current;
@@ -206,6 +208,11 @@ public partial class Campaign : Node3D
             Chapter = "quest:" + quest;
             Objective = QuestText.Goal(quest);
             SyncAge();
+            if (quest.StartsWith("q_main_sc_p_") && FestivalLevel != null)
+            {
+                if (await AdvanceFestival(g)) continue;
+            }
+            else if (FestivalLevel != null) CloseFestival();
             await EnterSliceRooms(g, quest);
             if (!Alive(g)) break;
             var talks = Remiris.Systems.QuestCampaign.NextTalks().Where(Remiris.Systems.QuestCampaign.ForThisPlayer).ToList();
@@ -278,10 +285,69 @@ public partial class Campaign : Node3D
     /// hall, shrine, temple, Observatory). Off means every talk plays where the player stands.</summary>
     public static bool QuestRooms = true;
     public Remiris.Levels.Blockout SliceLevel { get; private set; }
+    /// <summary>The Festival course while the prologue quests are the ones running. Freed when the course ends.</summary>
+    public Remiris.Levels.Blockout FestivalLevel { get; private set; }
+    readonly Queue<string> _festTalks = new();
     public int QuestTalksWalked { get; private set; }
     Remiris.Levels.SliceKit _sliceKit;
     Vector3 _sliceHome;
     bool _toPyre;
+
+    void OpenFestival(int g)
+    {
+        if (!Alive(g) || FestivalLevel != null) return;
+        FestivalLevel = Remiris.Levels.Blockout.Build(_root, "festival", Center + new Vector3(0f, 60f, -6000f), _kid, false);
+        var course = FestivalLevel?.Course;
+        if (course == null) { CloseFestival(); return; }
+        string origin = WorldState.Get("origin");
+        _kid.RespawnAt(course.StartFor(origin), course.YawFor(origin));
+        course.TalkSpot += id => { if (!_festTalks.Contains(id)) _festTalks.Enqueue(id); };
+        course.Completed += () => { CloseFestival(); OpenShelterFromCourse(); };
+    }
+
+    /// <summary>One beat of the Festival course. A raised talk plays as a scene, which sets scene.* without a force entry.
+    /// A skip moves to the next unreached beat so a headless run can finish the course.</summary>
+    async Task<bool> AdvanceFestival(int g)
+    {
+        if (FestivalLevel == null || !IsInstanceValid(FestivalLevel)) return false;
+        var course = FestivalLevel.Course;
+        if (course == null || course.Done) { CloseFestival(); OpenShelterFromCourse(); return false; }
+        if (_festTalks.Count > 0)
+        {
+            var id = _festTalks.Dequeue();
+            if (Godot.FileAccess.FileExists(Remiris.Story.Dialogue.Folder + id + ".json")) await Scene(g, id, "");
+            course.TalkEnded(id);
+            QuestTalksPlayed++;
+            return true;
+        }
+        if (_skip)
+        {
+            _skip = false;
+            var next = course.Beats.FirstOrDefault(b => !b.Reached);
+            var at = next != null ? course.W(next.At.X, next.At.Y, 0.2f) : course.W(236f, -75f, 2.2f);
+            _kid.RespawnAt(at, 0f);
+            course.Step(at, 0.5f, false);
+            course.Step(at, 0.5f, false);
+        }
+        await Frame();
+        return FestivalLevel != null;
+    }
+
+    void CloseFestival()
+    {
+        if (FestivalLevel != null && IsInstanceValid(FestivalLevel)) FestivalLevel.QueueFree();
+        FestivalLevel = null;
+        _festTalks.Clear();
+    }
+
+    void OpenShelterFromCourse()
+    {
+        if (SliceLevel != null) return;
+        SliceLevel = Remiris.Levels.Blockout.Build(_root, "slice_spaces", Center + new Vector3(0f, 60f, -3000f), _kid, false);
+        _sliceKit = SliceLevel.Kit as Remiris.Levels.SliceKit;
+        if (_sliceKit != null) _sliceKit.ToPyre += () => _toPyre = true;
+        if (SliceLevel.SpawnAt("shelter_cots", out var at, out var yaw)) _kid.RespawnAt(at, yaw);
+    }
 
     async Task EnterSliceRooms(int g, string quest)
     {
