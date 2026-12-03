@@ -15,6 +15,9 @@ public partial class RemirisHud : CanvasLayer
     PlayerController _p;
     /// <summary>The quest campaign hides the stamina row (coordinator, 12/02/2026). Sprint and dodge still use stamina underneath.</summary>
     public static bool HideStamina;
+    /// <summary>Slice: hide the floating vitals (Health, Ramiris, Magazine, Overload, Embodied, Body temp) and the boss bar.
+    /// The numbers stay on the player. Set this false to show the stack again. Prompt and the objective line stay up.</summary>
+    public static bool HideVitals;
     ProgressBar _hp, _stam, _energy, _mag, _over, _chargeL, _chargeR, _chargeBoth, _emb, _temp;
     Label _hpV, _stamV, _energyV, _magV, _overV, _chargeLV, _chargeRV, _chargeBothV, _embV, _tempV, _motion;
     Label _prologue;
@@ -336,6 +339,23 @@ public partial class RemirisHud : CanvasLayer
     static string RowName(ProgressBar bar) => bar?.GetParent()?.GetChild(0) is Label l ? l.Text : "";
     /// <summary>v6: the seal / overload rows are shown (only with FeatureFlags.OverloadSeal).</summary>
     public bool OverloadRowsVisible => (_seal?.GetParent() as Control)?.Visible == true || (_over?.GetParent() as Control)?.Visible == true;
+    /// <summary>Whether that vital's row is on screen. Names match the labels: Health, Ramiris, Magazine, Overload, Embodied, Body temp.</summary>
+    public bool VitalRowVisible(string name)
+    {
+        Control Row(ProgressBar bar) => bar?.GetParent() as Control;
+        return name switch
+        {
+            "Health" => Row(_hp)?.Visible == true,
+            "Ramiris" => Row(_energy)?.Visible == true,
+            "Magazine" => Row(_mag)?.Visible == true,
+            "Overload" => Row(_over)?.Visible == true,
+            "Embodied" => Row(_emb)?.Visible == true,
+            "Body temp" => Row(_temp)?.Visible == true,
+            _ => false,
+        };
+    }
+    public bool EmbodiedNameVisible => _embName?.Visible == true;
+    public bool ChargeRowVisible => _chargeL?.GetParent() is Control row && row.Visible;
 
     public override void _Process(double delta)
     {
@@ -359,6 +379,14 @@ public partial class RemirisHud : CanvasLayer
         if (_stam.GetParent() is Control stamRow) stamRow.Visible = false;
         bool noPower = Remiris.Story.Labyrinths.Gating && Remiris.Story.Labyrinths.ClearedCount == 0;
         if (_energy.GetParent() is Control energyRow && energyRow.Visible == noPower) energyRow.Visible = !noPower;
+        // Slice lock H: no floating bars. The rows stay in the tree so the switch can show them again.
+        if (HideVitals)
+        {
+            void HideRow(ProgressBar bar) { if (bar?.GetParent() is Control row) row.Visible = false; }
+            HideRow(_hp); HideRow(_energy); HideRow(_mag); HideRow(_over); HideRow(_emb); HideRow(_temp);
+            if (_embName != null) _embName.Visible = false;
+            if (_seal?.GetParent() is Control sealRow) sealRow.Visible = false;
+        }
         float regenPct = Remiris.Tuning.LiveTuning.Get("ramiris.regen_percent", Constants.RamirisRegenPercent);
         SetBar(_energy, _energyV, e.Energy, e.MaxEnergy, $"{e.Energy:0}/{e.MaxEnergy:0}  +{regenPct:0}%/s");
         SetBar(_mag, _magV, e.MagazineInstalled ? e.MagazineCharge : 0, e.MagazineCapacity,

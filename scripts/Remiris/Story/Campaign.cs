@@ -79,7 +79,7 @@ public partial class Campaign : Node3D
         if (Instance == this) { Instance = null; Labyrinths.Gating = false; Remiris.World.Weather.Reset(); EnemyWard.Enabled = false; EnemyWard.Holds = _ => true; EnemyWard.Favoured = () => null; }
         _gen++;
         if (SliceLevel != null && IsInstanceValid(SliceLevel)) SliceLevel.QueueFree();
-        if (QuestRoute.Length > 0) { Remiris.UI.RemirisHud.HideStamina = false; Remiris.Systems.WorldTime.Enabled = false; }
+        if (QuestRoute.Length > 0) { Remiris.UI.RemirisHud.HideStamina = false; Remiris.UI.RemirisHud.HideVitals = false; Remiris.Systems.WorldTime.Enabled = false; }
         if (_kid != null && IsInstanceValid(_kid)) { _kid.DeathOverride = null; _kid.CutsceneLock = false; }
     }
 
@@ -211,6 +211,7 @@ public partial class Campaign : Node3D
         if (QuestSkipTo.Length > 0) { AutoSkipTo(g, QuestSkipTo); _kid.HelpVisible = false; }
         else if (QuestDemoPace > 0f) { AutoDemo(g); _kid.HelpVisible = false; }
         Remiris.UI.RemirisHud.HideStamina = true;
+        Remiris.UI.RemirisHud.HideVitals = true;
         Remiris.Systems.WorldTime.Enabled = true;   // systems KI-4: dawn, weather and day-part hooks run in the quest campaign
         if (WorldState.GetInt("quest_campaign.started") == 0)
         {   // the Equinox Festival is a morning (story: sc_p_02); a fresh route starts the clock there
@@ -1634,7 +1635,9 @@ public partial class Campaign : Node3D
             string add = b.Key is "warden" or "kessel" or "ondrak" ? "thrall" : b.Key == "merrick" ? "beast" : "cultist";
             for (int i = 0; i < want; i++) Spawn(add, at + new Vector3(i * 2.5f - 1.25f, 0f, 3f));
         }
-        Ui.Boss(shown?.Name ?? "", shown == null ? 0f : shown.Enemy.Health.Current / Mathf.Max(1f, shown.Enemy.Health.MaxHealth), shown?.Phase ?? 0);
+        // The red boss bar is a floating bar. The slice switch hides it; the fight still tracks health.
+        if (Remiris.UI.RemirisHud.HideVitals) Ui.Boss("", 0f, 0);
+        else Ui.Boss(shown?.Name ?? "", shown == null ? 0f : shown.Enemy.Health.Current / Mathf.Max(1f, shown.Enemy.Health.MaxHealth), shown?.Phase ?? 0);
     }
 
     void ClearEnemies()
@@ -1729,6 +1732,8 @@ public partial class StoryUi : CanvasLayer
     public string CardTitle => _title.Text;
     public string CardBody => _body.Text;
     public string ObjectiveText { get => _objective.Text; set => _objective.Text = value; }
+    public bool ObjectiveLineVisible => _objective != null && _objective.Visible;
+    public bool PromptLineVisible => _prompt != null && _prompt.Visible;
     public string Prompt { get => _prompt.Text; set => _prompt.Text = value; }
     PanelContainer _panel;
     Label _title, _body, _objective, _prompt, _subtitle, _bossName;

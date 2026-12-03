@@ -152,6 +152,14 @@ public partial class CoreLoopTest
         await Frames(3);
         var hall = lvl != null ? lvl.KeeperSpot.pos : Vector3.Zero;
         bool keeperThere = c3.Bosses.Count > 0 && c3.Bosses[0].Key == "keeper_cinder_warden" && c3.Bosses[0].Enemy.GlobalPosition.DistanceTo(hall) < 6f && c3.Keeper?.Ward != null;
+        Remiris.UI.RemirisHud.HideVitals = true;
+        await Frames(2);
+        bool barHidden = c3.Ui != null && !c3.Ui.BossShown && c3.Ui.ObjectiveLineVisible && c3.Ui.PromptLineVisible && c3.Objective.Length > 0;
+        Remiris.UI.RemirisHud.HideVitals = false;
+        await Frames(2);
+        bool barBack = c3.Ui.BossShown;
+        Check(barHidden && barBack, "campaign the boss bar hides with the vitals switch and comes back; the objective line and the prompt stay",
+            $"hidden={barHidden} back={barBack} objective=\"{c3.Objective}\"", "campaign");
         c3.DebugComplete();
         for (int i = 0; i < 300 && c3.Level != null; i++) { if (c3.Ui != null && c3.Ui.CardOpen) c3.Ui.Choice = 0; await Frames(2); }
         bool backHome = c3.Level == null && c3.KeepersFought == 1 && StoryFlags.Has("labyrinth.pyre.keeper") && P.GlobalPosition.DistanceTo(hall) > 500f;
@@ -162,6 +170,25 @@ public partial class CoreLoopTest
         c3.Shutdown();
         AgeStage.Set(Age.Adult);
         await Frames(3);
+
+        bool wasChild = P.ChildMode;
+        bool wasDbg = Remiris.Shared.DebugSettings.DebugHud;
+        P.SetChildMode(false);
+        Remiris.Shared.DebugSettings.DebugHud = true;
+        await Frames(2);
+        Remiris.UI.RemirisHud.HideVitals = true;
+        await Frames(2);
+        bool stackOff = !P.Hud.VitalRowVisible("Health") && !P.Hud.VitalRowVisible("Ramiris") && !P.Hud.VitalRowVisible("Magazine")
+            && !P.Hud.VitalRowVisible("Overload") && !P.Hud.VitalRowVisible("Embodied") && !P.Hud.VitalRowVisible("Body temp")
+            && !P.Hud.EmbodiedNameVisible && P.Hud.ChargeRowVisible;
+        Remiris.UI.RemirisHud.HideVitals = false;
+        await Frames(2);
+        bool stackOn = P.Hud.VitalRowVisible("Health") && P.Hud.VitalRowVisible("Ramiris") && P.Hud.VitalRowVisible("Magazine")
+            && P.Hud.VitalRowVisible("Embodied") && P.Hud.VitalRowVisible("Body temp");
+        Remiris.Shared.DebugSettings.DebugHud = wasDbg;
+        P.SetChildMode(wasChild);
+        Check(stackOff && stackOn, "campaign the slice switch hides the vitals stack and shows it again",
+            $"off={stackOff} on={stackOn} child={P.ChildMode}", "campaign");
 
         // OPTION: the campaign run from quest files (systems QuestCampaign, route slice_v1: the Prologue to Pyre cleared)
         StoryFlags.Clear(); QuestLog.Reset();
@@ -176,8 +203,9 @@ public partial class CoreLoopTest
                 childAtStart = P.ChildMode && AgeStage.Current == Age.Child;
                 string nowQuest = c4.QuestOrder.LastOrDefault() ?? "q_main_sc_p_01";
                 ownWords = QuestText.For(nowQuest) != null && c4.Objective == QuestText.Goal(nowQuest) && c4.Objective.Length is > 0 and <= Remiris.Shared.Constants.JournalGoalMaxChars
-                    && c4.Objective != QuestLog.All[nowQuest].Steps[0].Goal && Remiris.UI.RemirisHud.HideStamina && !P.HandShowsPower(Remiris.Field.Hand.Right);
-                ownWhy = $"quest={nowQuest} objective=\"{c4.Objective}\" goal=\"{QuestText.Goal(nowQuest)}\" hide={Remiris.UI.RemirisHud.HideStamina} power={P.HandShowsPower(Remiris.Field.Hand.Right)}";
+                    && c4.Objective != QuestLog.All[nowQuest].Steps[0].Goal && Remiris.UI.RemirisHud.HideStamina && Remiris.UI.RemirisHud.HideVitals
+                    && c4.Ui.ObjectiveLineVisible && c4.Ui.PromptLineVisible && !P.HandShowsPower(Remiris.Field.Hand.Right);
+                ownWhy = $"quest={nowQuest} objective=\"{c4.Objective}\" goal=\"{QuestText.Goal(nowQuest)}\" hide={Remiris.UI.RemirisHud.HideStamina} vitals={Remiris.UI.RemirisHud.HideVitals} power={P.HandShowsPower(Remiris.Field.Hand.Right)}";
             }
             if (c4.Ui != null && c4.Ui.CardOpen) c4.Ui.Choice = 0;
             else if (i % 20 == 19) c4.DebugComplete();
