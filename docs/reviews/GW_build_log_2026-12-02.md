@@ -291,3 +291,41 @@ Not done. Open question: the four over-budget records are the plaza scene, and t
 `108220d` for the dressing and `PyreRightFill`. Frames in `0f4c3e0`: street `67db341309d1f94ab17bab954a8c45e1`, entry `454317864c485a444c528827ad2689c8`. Flat stayed `a01a8862d5794e2a1737081cd3a62187`. Street stones sample about `#5B4134`, `#6E4E3B`, `#74513B`, and `#8F644E`. The right Pyre slab still samples `#1D110F` from x=860 across, under `#2A1E1A`. The mouth still samples `#FA9538`. The left return is still about `#996940`. The stone pattern is a flat Voronoi on one slab. Not called met. UI type constants were not applied.
 
 The suite that covers batches 2 through 5 is one run, because those edits were in the tree together: `bash scripts/dev/test.sh` exit 0, pass=945 fail=0, 183 s. `dotnet build` exit 0, 0 errors, 5 warnings. `tools/ci.sh --full` exit 0, log `/tmp/remiris-ci/20261203-112441`: build ok (10 warning lines), data ok (29 cutscenes, 0 overrides), core ok pass=945 fail=0 error_lines=7, access ok, routes ok (same matrix, including the chain rows), regress skipped (`158243b`), bench ok, draw-call budget still broken on the same 4 paths.
+
+### Round 8
+
+Wade's caption at `PrologueDirector.cs:186` is still `WADE MERRICK - Polemarch. He leads the Cult's forces.` LB-1 was left as it stands.
+
+#### Batch A
+
+`925b01e`. Twelve live bark lines and four player options were shortened. The optional second lines were left: `pro_bell_alley` node `a_s2` is still "The thing in the alley hasn't noticed you yet." and `pro_spare` node `helped_s2` is still "Then they run, holding one arm. People at the windows saw."
+
+Bark nodes: `pro_ring_stall` bark "Second moon's close. Gran said it listens."; `pro_spare` pinned "Please. I only carried bags. I opened none."; `pro_spare` took "Under the rags, a bread-stamp with a sheaf."; `pro_spare` left "The stall creaks. You look back: it's empty."; `pro_spare` helped "They stare as if nobody ever does this."; `pro_bell_game` ring "Ha! You turned the Guard. Bells turn heads."; `kf_fane_knife` a "A thin knife on the stone, flame-marked."; `pro_bell_alley` a "At the alley's end, a bell like the stall's."; `pro_ring_guard` bark "Off the Dais, small one. The King's tonight."; `pro_lamp_row` a "Keep to the dark side! They see the light!"; `pro_spine_call` a "Up the stair! All who can hear me, climb!"; `pro_cascade` a "The grates! Get the children away!".
+
+Options: `pro_spare` pinned "Lift the stall and help them, in public."; `a1_awaken` where "West. Verdant Crowns, under observatory."; `a1_plaza_word_test` offer_s2 "Curfew bells. Leave it on the step, run."; `a1_job_rook_pay` pay "A kid on the awning. She said nothing."
+
+The floaty post wraps. `RemirisHud` sets the message label to word wrap inside `Constants.PostWrapWidth` (480). `MessageWraps` is the test hook. `BarkCapTests` checks the twelve barks at 45 or under, the four options at 40 or under, and the wrap.
+
+At `925b01e`: `bash scripts/dev/test.sh` exit 0, pass=946 fail=0, 185 s. `dotnet build` exit 0, 0 errors, 5 warnings. `tools/ci.sh --full` exit 0, log `/tmp/remiris-ci/20261203-114435`: build ok (10 warning lines), data ok (29 cutscenes, 0 overrides), core ok pass=946 fail=0 error_lines=7, access ok, routes ok (same matrix, including the chain rows), regress skipped (`158243b`), bench ok, draw-call budget still broken on the same 4 paths.
+
+#### Batch B
+
+`47d4e86`. Eight draft talks, each marked `// [DRAFT - Luna]` and `"draft": true`: `pro_run_crowd`, `pro_run_east`, `pro_lamp_row_lit`, `pro_grab_free`, `pro_spare_wait`, `pro_spare_lift`, `pro_bell_miss`, `pro_lockdown_gate`. The course already raised those ids. `Bark` posts `Who: line` when talks are on, and posts the line alone when Who is Narration. A campaign run sets `PlayTalks` false, so those seven barks stay silent there and the campaign plays a talk only when it is a TalkSpot scene.
+
+`pro_lockdown_gate` is two nodes: Katrina "This child's bleeding. Take them inside. Now!" then Gate Guard "Give 'em here. Easy, easy... Medic! We've got a little one!" with no next. That text matches `beat.prologue_citadel_approach.katrina.to_guard_01` and `guard.line_01` in `data/scenes/prologue_citadel_approach.lines.json`. The scene file `prologue_citadel_approach.json` says it is not a build. `SceneContract.Play` is called from `CoreLoopTestS8.cs` and does not spawn the course. The course card and that sheet do not both play on one course run.
+
+`pro_bell_miss` speaks as "Stall keeper". `bell_keeper` stands at course (6, -13.6). `plaza_bell` is at (12, -12.35). That is inside the 8 m miss radius. The bark posts the file's Who.
+
+The slice run used to finish the moment the child reached the gate, because a missing file called `TalkEnded` immediately. The file exists now, so the run stays open until `TalkEnded("pro_lockdown_gate")`. `CoreLoopTestLevels7` queues the spot, calls `TalkEnded`, and then requires the run to be done. `MissingTalkTests` loads the eight files, posts the seven barks on a free course, checks they stay silent when talks are off, plays the gate card, and puts the player back in adult mode before the power tests.
+
+At `47d4e86`: `bash scripts/dev/test.sh` exit 0, pass=947 fail=0, 183 s. `dotnet build` is the CI build, exit 0, 0 errors, 5 warnings. `tools/ci.sh --full` exit 0, log `/tmp/remiris-ci/20261203-120747`: build ok (10 warning lines), data ok (29 cutscenes, 0 overrides), core ok pass=947 fail=0 error_lines=7, access ok, routes ok (same matrix, including the chain rows), regress skipped (`158243b`), bench ok, draw-call budget still broken on the same 4 paths.
+
+#### Batch C
+
+`ba19a33` appends a second line on ten rows in `data/text/barks.json`: triggers `weapon_drawn`, `fight`, `fire_spreading`; archetypes `house_servant`; weather `storm`, `fog`, `snow`, `heat`; cityMoments `lamp_lighting`, `lamp_snuff`. The first line of each row stays. No C# file reads `data/text/barks.json`. Crowd alarm reads `data/world` crowd.json. The new lines have no in-game reader yet.
+
+At `ba19a33`: `tools/ci.sh --full` exit 0, log `/tmp/remiris-ci/20261203-122009`: build ok (10 warning lines), data ok (29 cutscenes, 0 overrides), core ok pass=947 fail=0 error_lines=7, access ok, routes ok (same matrix, including the chain rows), regress skipped (`158243b`), bench ok, draw-call budget still broken on the same 4 paths. The suite count is the same 947 because this batch adds no check.
+
+#### Batch D
+
+`ng_wake` node `echo` (`data/dialogue/ng_wake.json:16`) is "Overhead, the second moon. {echo}". `Dialogue.Session.Fill` (`Dialogue.cs:151`) replaces only keys in the session dictionary. `Campaign.Converse` (`Campaign.cs:1076`) passes `speaker` and `household`. `QuestCampaign.PlayTalk` builds a session with no vars. Nothing supplies `echo`, so the token stays as the characters `{echo}`. `FiveSides.Fill` replaces an unknown `{word}` with "it" for personal-step text, and it does not run on this file. No C# names `ng_wake`. Open question for Oriid and Luna: what the second moon should be called in that line. No string was invented. LB-1 was left alone.
