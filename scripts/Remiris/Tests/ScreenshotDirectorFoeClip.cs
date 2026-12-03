@@ -93,7 +93,7 @@ public partial class ScreenshotDirector
         var c = Foe("cultist", new Vector3(0f, 0f, -1.7f));
         focus = c;
         await Frames(4);
-        caption.Text = "Orange ring and \"!\": an ordinary cut. Block it";
+        caption.Text = "Amber ring and \"!\": an ordinary cut. Block it";
         await Run(15); await Attack(c, "slash", true, false);
         caption.Text = "Crimson ring and a white diamond: PERILOUS. A thrust smashes a block";
         await Attack(c, "thrust", true, false);

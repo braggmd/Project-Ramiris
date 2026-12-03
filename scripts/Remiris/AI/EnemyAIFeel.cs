@@ -10,8 +10,8 @@ namespace Remiris.AI;
 /// </summary>
 public partial class EnemyAI
 {
-    MeshInstance3D _feelRing;
-    StandardMaterial3D _feelRingMat;
+    MeshInstance3D _feelRing, _feelRim;
+    StandardMaterial3D _feelRingMat, _feelRimMat;
     Label3D _feelBang;
     OmniLight3D _hurtFlash;
     float _hurtT;
@@ -19,6 +19,10 @@ public partial class EnemyAI
     public int TellsShown { get; private set; }
     public int HurtFlashes { get; private set; }
     public bool PerilTellShown { get; private set; }
+    /// <summary>Tests: the ring colour of the tell now showing.</summary>
+    public Color TellColourNow { get; private set; }
+    public float TellRimScale => _feelRim?.Scale.X ?? 0f;
+    public float TellRingScale => _feelRing?.Scale.X ?? 0f;
 
     void FeelTick(float d)
     {
@@ -27,20 +31,30 @@ public partial class EnemyAI
         if (_feelRing != null)
         {
             _feelRing.Visible = tell;
+            _feelRim.Visible = tell;
             _feelBang.Visible = tell;
             if (tell)
             {
                 float wind = WindupTimeNow;
                 float k = Mathf.Clamp(StateTime / Mathf.Max(0.05f, wind), 0f, 1f);   // fills toward the hit
                 bool peril = CurrentPeril != Peril.None;   // v9: art thread's tell kit (vault Claude/art/Enemy_tells_kit_v1_OPTION.md):
-                // a perilous move: crimson #b0182c ring and a white diamond over the head; ordinary: an orange ring and "!", which
+                // a perilous move: crimson #b0182c ring and a white diamond over the head; ordinary: a pale amber ring (was orange) and "!", which
                 // turns to the cream glint #ffe8b0 for the last 6 frames before the hit
                 bool glint = !peril && (wind - StateTime) <= 0.1f;
                 float grow = (ReachNow + Def.Radius + 0.3f) / Mathf.Max(0.1f, Def.AttackReach + Def.Radius + 0.3f);
-                _feelRingMat.AlbedoColor = peril ? new Color(0.69f, 0.094f, 0.173f, 0.35f + 0.45f * k) : new Color(1f, 0.35f - 0.3f * k, 0.05f, 0.2f + 0.35f * k);
-                _feelRing.Scale = new Vector3((0.4f + 0.6f * k) * grow, 1f, (0.4f + 0.6f * k) * grow);
+                // v9 round 5 (tell accessibility v3): ordinary is pale amber #f5d76e with a thin white rim, perilous a thick
+                // crimson double ring and the diamond; colours come from the player's colour set (CombatAssists), shape first
+                var col = peril ? Remiris.Core.CombatAssists.Perilous : Remiris.Core.CombatAssists.Ordinary;
+                _feelRingMat.AlbedoColor = new Color(col.R, col.G, col.B, peril ? 0.35f + 0.45f * k : 0.25f + 0.4f * k);
+                float sz = (0.4f + 0.6f * k) * grow * Remiris.Core.CombatAssists.TellScale;
+                _feelRing.Scale = new Vector3(sz, 1f, sz);
+                float rim = sz * (peril ? Constants.TellRimPerilous : Constants.TellRimOrdinary);
+                _feelRim.Scale = new Vector3(rim, 1f, rim);
+                _feelRimMat.AlbedoColor = new Color(1f, 1f, 1f, peril ? 0.9f : 0.6f);
                 _feelBang.Text = peril ? "\u25C6" : "!";
-                _feelBang.Modulate = peril ? Colors.White : glint ? new Color(1f, 0.91f, 0.69f) : new Color(1f, 0.35f, 0.1f);
+                _feelBang.Modulate = peril ? Colors.White : glint ? new Color(1f, 0.91f, 0.69f) : col;
+                _feelBang.Scale = Vector3.One * Remiris.Core.CombatAssists.TellScale;
+                TellColourNow = peril ? col : _feelRingMat.AlbedoColor;
                 PerilTellShown |= peril;
                 if (!_tellPlayed) { _tellPlayed = true; TellsShown++; Remiris.Audio.AudioHooks.Play("enemy_tell", GlobalPosition); }
             }
@@ -74,6 +88,11 @@ public partial class EnemyAI
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
         };
         AddChild(_feelRing);
+        // the white rim: a slightly larger disc just under the tell, so its edge shows as a rim on snow or in shadow
+        _feelRimMat = new StandardMaterial3D { AlbedoColor = new Color(1f, 1f, 1f, 0.6f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, CullMode = BaseMaterial3D.CullModeEnum.Disabled, RenderPriority = -1 };
+        _feelRim = new MeshInstance3D { Name = "FeelTellRim", Visible = false, MaterialOverride = _feelRimMat, Position = new Vector3(0, 0.065f, 0),
+            Mesh = new CylinderMesh { TopRadius = r, BottomRadius = r, Height = 0.02f, RadialSegments = 32 }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+        AddChild(_feelRim);
         _feelBang = new Label3D
         {
             Name = "FeelBang",
@@ -83,6 +102,7 @@ public partial class EnemyAI
             FontSize = 96,
             PixelSize = 0.005f,
             OutlineSize = 16,
+            OutlineModulate = new Color(0.05f, 0.04f, 0.06f),   // the dark backing behind the head mark
             Modulate = new Color(1f, 0.35f, 0.1f),
             NoDepthTest = true,
             Position = new Vector3(0, Def.Height + 0.55f, 0),

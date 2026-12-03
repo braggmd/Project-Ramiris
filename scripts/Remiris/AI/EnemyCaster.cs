@@ -106,7 +106,7 @@ public partial class EnemyCaster : Node
         var p = Player;
         if (p == null || Casting) return;
         Casting = true; Casts++;
-        Windup = WindupLeft = Constants.FoeCastWindup * (Strength < 1f ? 1.15f : 1f);
+        Windup = WindupLeft = Constants.FoeCastWindup * (Strength < 1f ? 1.15f : 1f) * Remiris.Core.CombatAssists.LeadMult;
         Radius = RadiusFor(Power);
         Mark = AroundCaster(Power) ? _e.GlobalPosition : p.GlobalPosition;
         var world = GetTree().CurrentScene ?? _e.GetParent();

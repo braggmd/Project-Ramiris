@@ -784,7 +784,7 @@ public partial class BossMoves
     {
         var m = Data.Moves.FirstOrDefault(x => x.Id == id);
         if (m == null) return;
-        Current = m; Now = Step.Windup; _t = m.Windup; Started++;
+        Current = m; Now = Step.Windup; _t = m.Windup * Remiris.Core.CombatAssists.LeadMult; Started++;
         Used[m.Id] = Used.TryGetValue(m.Id, out var n) ? n + 1 : 1;
         Body.Freeze_(true); LastTell = m.Sight; ShowTell(m);
     }

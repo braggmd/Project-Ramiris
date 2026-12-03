@@ -116,7 +116,7 @@ public partial class StanceCombat : Node
             if (InCancelWindow) { RecoverCancels++; return StartLooseSwing(); }
             // pressed a moment early: buffer it until the cancel window opens
             float untilWindow = _phaseLen * (1f - StanceProfiles.RecoverCancelFraction) - _phaseTime;
-            float buffer = LiveTuning.Get("combat.input_buffer", Constants.CombatInputBuffer);
+            float buffer = Remiris.Core.CombatAssists.Buffer(LiveTuning.Get("combat.input_buffer", Constants.CombatInputBuffer));
             if (untilWindow <= buffer) { _bufferT = buffer; return false; }
         }
         if (Phase != CombatPhase.Idle || SwitchLock > 0f) return false;

@@ -18,7 +18,7 @@ public sealed record FoeMove(string Id, string Name, float Windup, float Strike,
 
 /// <summary>
 /// v9 combat pass: enemy attack patterns [DRAFT - Claude, PROTOTYPE numbers]. Each fighting family gets a small kit with a
-/// readable tell: an orange ring and "!" (cream glint at the end) for an ordinary attack; a crimson ring, a white diamond
+/// readable tell: a pale amber ring and "!" (cream glint at the end) for an ordinary attack; a crimson ring, a white diamond
 /// and a sting for a perilous one (art thread's tell kit).
 /// Thralls keep their mindless lunge (Oriid: corpse puppets) and are not in the table.
 /// Families: cultist (Cult adepts, raiders and the Guard share the body), plated beast, skirler, binder (ape-snake:
@@ -112,13 +112,14 @@ public partial class EnemyAI
         {
             PerilousStarted++;
             Remiris.Audio.AudioHooks.Play("perilous_horn", GlobalPosition);   // audio thread: the perilous tell has its own horn
+            Remiris.Core.CombatAssists.PerilousStarted(this);   // v9 round 5: slow-on-perilous and rumble assists
         }
         return CurMove.Windup > 0f ? CurMove.Windup : fallback;
     }
 
     float StrikeTimeNow => CurMove is { Strike: > 0f } m ? m.Strike : Def.StrikeTime;
     float RecoverTimeNow => CurMove is { Recover: > 0f } m ? m.Recover : Def.RecoverTime;
-    float WindupTimeNow => CurMove is { Windup: > 0f } m ? m.Windup : Def.WindupTime;
+    float WindupTimeNow => (CurMove is { Windup: > 0f } m ? m.Windup : Def.WindupTime) * Remiris.Core.CombatAssists.LeadMult;
     float ReachNow => Def.AttackReach + (CurMove?.ReachAdd ?? 0f) + (CurMove?.Lunge ?? 0f) * 0.6f;
 
     /// <summary>On entering Strike: a lunging move drives the body forward through the strike.</summary>

@@ -103,6 +103,7 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     public void Stagger(float seconds, Vector3 knockback)
     {
         StaggerT = Mathf.Max(StaggerT, seconds);
+        if (seconds >= Constants.AssistDropOnStagger) Remiris.Core.CombatAssists.Drop();   // a knockdown lets go of every toggle
         if (Movement.IsCrouching) Velocity = new Vector3(Velocity.X, 0f, Velocity.Z);
         ApplyKnockback(knockback);
     }

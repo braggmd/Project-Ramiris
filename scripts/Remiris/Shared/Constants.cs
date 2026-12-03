@@ -1167,4 +1167,14 @@ public static class Constants
     public const float CelThreadSlow = 0.75f;         // PROTOTYPE: a cut thread slows its next game by a quarter (story script)
     public const int CelPuppetThreads = 7;            // PROTOTYPE [GUESS]: one thread per game
     public const float CelPuppetParryPosture = 0.3f;  // PROTOTYPE [GUESS]: bar share a parried slap fills
+    // v9 combat round 5: combat assists (Core/CombatAssists.cs; vault Combat_difficulty_and_accessibility_v1_OPTION.md)
+    public const float AssistTimingStep = 0.05f;      // PROTOTYPE: s added to parry and dodge safe time per Timing window step
+    public const float AssistLeadStep = 0.15f;        // PROTOTYPE [GUESS]: windup stretch per Tell lead step
+    public const float AssistBufferShort = 0.10f;     // PROTOTYPE: input buffer Short (Normal is CombatInputBuffer)
+    public const float AssistBufferLong = 0.25f;      // PROTOTYPE
+    public const float AssistPerilSlow = 0.5f;        // PROTOTYPE: time scale when a perilous windup starts
+    public const float AssistPerilSlowSeconds = 0.3f; // PROTOTYPE: real seconds of that slow
+    public const float AssistDropOnStagger = 0.5f;    // PROTOTYPE [GUESS]: a stagger this long counts as a knockdown for toggles
+    public const float TellRimOrdinary = 1.06f;       // PROTOTYPE: rim disc scale (thin)
+    public const float TellRimPerilous = 1.14f;       // PROTOTYPE: rim disc scale (thick)
 }

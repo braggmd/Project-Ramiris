@@ -500,7 +500,7 @@ public partial class EnemyAI : RigidBody3D, IPushReactive
             case AiState.Circle: _cooldown = _cooldown > 0f ? _cooldown : _rng.RandfRange(Def.CooldownMin, Def.CooldownMax) * 0.6f * Morale.Of(this).AttackSpacing; _circleDir = _rng.Randf() < 0.5f ? -1 : 1; break;
             case AiState.Approach: _t = 2.0f; break;
             case AiState.Windup:
-                _t = BeginMoveWindup(Def.WindupTime) * Remiris.World.FieldChemistry.WindupMult(Host); Windups++;   // v9 combat: per-family moves
+                _t = BeginMoveWindup(Def.WindupTime) * Remiris.World.FieldChemistry.WindupMult(Host) * Remiris.Core.CombatAssists.LeadMult; Windups++;   // v9 combat: per-family moves
                 if (from != AiState.Windup && Kind == ThrallKind.PackHunter)
                     Remiris.Audio.AiSfx.Play("pack", "tell");
                 break;

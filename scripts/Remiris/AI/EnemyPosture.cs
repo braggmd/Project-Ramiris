@@ -83,7 +83,8 @@ public partial class EnemyAI
     void BreakPosture()
     {
         PostureBreaks++;
-        float t = ReelOverride > 0f ? ReelOverride : LiveTuning.Get("combat.posture_break_time", Constants.PostureBreakTime);
+        float t = ReelOverride > 0f ? ReelOverride : LiveTuning.Get("combat.posture_break_time", Constants.PostureBreakTime)
+            * Remiris.Systems.DifficultyRows.Current.BreakTime / Constants.PostureBreakTime;   // v9 round 5: Easier 2.6 s (difficulty.json breakTime)
         BrokenT = t;
         if (Kind != ThrallKind.Hulk) CounterOpenT = Mathf.Max(CounterOpenT, t);
         if (Kind == ThrallKind.Warden) GuardBrokenT = Mathf.Max(GuardBrokenT, t);

@@ -58,11 +58,15 @@ public partial class PlayerController
     float _parryIdle = 99f;
     bool _ctxToggled, _ctxWasCombat;
 
+    /// <summary>v9 round 5: the guard raised by a toggle press (Hold or toggle: Guard = Toggle).</summary>
+    public bool GuardLatched { get; private set; }
+    bool _dropHooked;
+
     public float ParryWindowNow
     {
         get
         {
-            float basis = StealthTuning.ParryWindow;
+            float basis = StealthTuning.ParryWindow + Remiris.Core.CombatAssists.ParryBonus;   // v9 round 5: Timing window assist
             float shrink = ParryWhiffs * LiveTuning.Get("combat.parry_spam_shrink", Constants.ParrySpamShrink);
             float floor = basis * LiveTuning.Get("combat.parry_spam_floor_frac", Constants.ParrySpamFloor);
             return Mathf.Max(floor, basis - shrink);
@@ -92,9 +96,19 @@ public partial class PlayerController
         }
         if (ctxHeld && !menu) ContextHeldFor += d; else { ContextHeldFor = 0f; _ctxToggled = false; }
         bool committed = SwingActive || (CurrentGrip == Grip.Tight && Combat.Phase is CombatPhase.Windup or CombatPhase.Active);
+        // v9 round 5: hold or toggle guard. A toggled guard is raised by the same press, so it parries the same way;
+        // attacking, dodging, a knockdown, a grab or a cutscene drops it (CombatAssists.Drop)
+        if (!_dropHooked) { _dropHooked = true; Remiris.Core.CombatAssists.DropToggles += () => { if (IsInstanceValid(this)) GuardLatched = false; }; }
+        if (!Remiris.Core.CombatAssists.GuardToggle || !combat || menu) GuardLatched = false;
+        else
+        {
+            if (ctxPressed && !stag) GuardLatched = !GuardLatched;
+            if (SwingActive || Combat.Phase != CombatPhase.Idle || IFrameT > 0f || stag) GuardLatched = false;
+        }
+        if (Remiris.Core.CombatAssists.GuardToggle) ctxHeld = GuardLatched;
         IsBlocking = GuardBrokenT <= 0f && ctxHeld && combat && !menu && !stag && !committed && !Hidden && !Aiming;
         BlockHeldFor = IsBlocking ? BlockHeldFor + d : 0f;
-        float buffer = LiveTuning.Get("combat.input_buffer", Constants.CombatInputBuffer);
+        float buffer = Remiris.Core.CombatAssists.Buffer(LiveTuning.Get("combat.input_buffer", Constants.CombatInputBuffer));
         if (AttackBuffer > 0f)
         {
             AttackBuffer -= d;
@@ -186,8 +200,8 @@ public partial class PlayerController
         return true;
     }
 
-    public void QueueAttack() => AttackBuffer = LiveTuning.Get("combat.input_buffer", Constants.CombatInputBuffer);
-    public void QueueDodge() => DodgeBuffer = LiveTuning.Get("combat.input_buffer", Constants.CombatInputBuffer);
+    public void QueueAttack() => AttackBuffer = Remiris.Core.CombatAssists.Buffer(LiveTuning.Get("combat.input_buffer", Constants.CombatInputBuffer));
+    public void QueueDodge() => DodgeBuffer = Remiris.Core.CombatAssists.Buffer(LiveTuning.Get("combat.input_buffer", Constants.CombatInputBuffer));
 
     public bool TryDodge(Vector2 move)
     {
@@ -199,7 +213,7 @@ public partial class PlayerController
         var world = GlobalBasis * local; world.Y = 0f;
         if (!Movement.StartDodge(world)) return false;
         FeelTrace.Motion("dodge");
-        IFrameT = LiveTuning.DodgeIFrames; _dodgeCd = Constants.DodgeCooldown;
+        IFrameT = LiveTuning.DodgeIFrames + Remiris.Core.CombatAssists.DodgeBonus; _dodgeCd = Constants.DodgeCooldown;
         if (IsCrouching) { _crouchLatched = false; _prone = false; }
         AudioHooks.Play("dodge");
         return true;

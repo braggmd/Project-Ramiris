@@ -1,0 +1,566 @@
+{
+ "schemaVersion": 1,
+ "status": "DRAFT",
+ "draft": true,
+ "about": "Combat settings text. Additive to options_menu.json: an option with 'extends' keeps that existing key. Numbers in {braces} come from the tuning key in 'tuning'. Spoiler-safe: visible from the title screen.",
+ "source": "Claude/scripts/combat_options_text.py (story thread); design in Claude/systems/Combat_difficulty_and_accessibility_v1_OPTION.md",
+ "sections": [
+  {
+   "id": "combat_difficulty",
+   "name": "Fights",
+   "blurb": "How hard fights are. These rows follow the difficulty you chose; the assists below are yours to add.",
+   "options": [
+    {
+     "key": "parry_window",
+     "label": "Parry window",
+     "desc": "How long a well-timed guard turns a cut into an opening. A perilous thrust is met with the same window.",
+     "values": [
+      "{harsh} s on Harsh",
+      "{easier} s on Easier"
+     ],
+     "default": "difficulty",
+     "extends": "parry_window",
+     "tuning": "combat.parry_window"
+    },
+    {
+     "key": "break_time",
+     "label": "Break time",
+     "desc": "How long a foe reels after their guard breaks. Long enough to finish them.",
+     "values": [
+      "{harsh} s on Harsh",
+      "{easier} s on Easier"
+     ],
+     "default": "difficulty",
+     "tuning": "combat.break_time"
+    },
+    {
+     "key": "same_tells",
+     "label": "Tells",
+     "desc": "Foes warn you the same way on both settings. The assists below can give you longer to read them.",
+     "values": [],
+     "default": "fixed"
+    }
+   ]
+  },
+  {
+   "id": "combat_assists",
+   "name": "Combat assists",
+   "blurb": "Yours to turn on. All are off unless marked. None of them wins a fight for you.",
+   "options": [
+    {
+     "key": "timing_window",
+     "label": "Timing window",
+     "desc": "Widens the parry window and the dodge's safe moment together. Whiffed parries still shrink it.",
+     "values": [
+      "Normal",
+      "Wider (+{step1} s)",
+      "Widest (+{step2} s)"
+     ],
+     "default": "Normal",
+     "warning": "Works with either difficulty.",
+     "tuning": "assist.timing_window"
+    },
+    {
+     "key": "tell_lead",
+     "label": "Tell lead time",
+     "desc": "Foes take longer to wind up before a strike. The strike itself keeps its speed.",
+     "values": [
+      "Normal",
+      "Longer",
+      "Longest"
+     ],
+     "default": "Normal",
+     "tuning": "assist.tell_lead"
+    },
+    {
+     "key": "slow_on_perilous",
+     "label": "Slow on perilous",
+     "desc": "Time slows for a moment when a perilous attack begins, so you can choose guard or dodge.",
+     "values": [
+      "Off",
+      "On"
+     ],
+     "default": "Off",
+     "warning": "In co-op it slows both players.",
+     "tuning": "assist.slow_on_perilous"
+    },
+    {
+     "key": "slow_on_perfect_parry",
+     "label": "Slow on perfect parry",
+     "desc": "A perfect parry slows time for a moment so you can answer.",
+     "values": [
+      "Off",
+      "On"
+     ],
+     "default": "Off",
+     "extends": "slow_on_perfect_parry"
+    },
+    {
+     "key": "input_buffer",
+     "label": "Input buffer",
+     "desc": "How early an attack or dodge can be queued during the move before it. Parries are never queued.",
+     "values": [
+      "Short",
+      "Normal",
+      "Long"
+     ],
+     "default": "Normal",
+     "tuning": "combat.input_buffer"
+    },
+    {
+     "key": "repeat_string",
+     "label": "Hold to continue a string",
+     "desc": "Holding attack carries a weapon's string on, one step per beat. Weaves still need their own input.",
+     "values": [
+      "Off",
+      "On"
+     ],
+     "default": "Off",
+     "tuning": "assist.repeat_string"
+    },
+    {
+     "key": "grab_escape",
+     "label": "Grab escape",
+     "desc": "Break a hold by holding one input instead of mashing.",
+     "values": [
+      "Mash",
+      "Hold"
+     ],
+     "default": "Mash",
+     "extends": "grab_assist"
+    },
+    {
+     "key": "aim_help",
+     "label": "Aim help",
+     "desc": "Nudges thrown and cast aim toward the foe you are facing.",
+     "values": [
+      "Off",
+      "On"
+     ],
+     "default": "Off",
+     "extends": "aim_help"
+    }
+   ]
+  },
+  {
+   "id": "tells",
+   "name": "Tells",
+   "blurb": "How foes warn you. Every tell has a shape and a sound as well as a colour.",
+   "options": [
+    {
+     "key": "tell_colours",
+     "label": "Tell colours",
+     "desc": "Colours for the two kinds of warning. Every set keeps the shapes and the sounds.",
+     "values": [
+      "Default",
+      "Red-green",
+      "Blue-yellow",
+      "Single shade"
+     ],
+     "default": "Default",
+     "warning": "Changes tells only. The world keeps its own colours.",
+     "extends": "colourblind_presets_3"
+    },
+    {
+     "key": "tell_size",
+     "label": "Tell size",
+     "desc": "Size of the ring and the mark over a foe's head.",
+     "values": [
+      "Normal",
+      "Large",
+      "Largest"
+     ],
+     "default": "Normal",
+     "tuning": "assist.tell_size"
+    },
+    {
+     "key": "high_contrast_tells",
+     "label": "High contrast tells",
+     "desc": "Adds a dark edge and a bright core to every tell so it stands out from fire and from the dark.",
+     "values": [
+      "Off",
+      "On"
+     ],
+     "default": "Off",
+     "extends": "high_contrast_tells"
+    },
+    {
+     "key": "offscreen_tells",
+     "label": "Off-screen tells",
+     "desc": "An arrow at the edge of the screen when a foe behind you starts a strike. A perilous strike gets the diamond.",
+     "values": [
+      "Off",
+      "Perilous only",
+      "All"
+     ],
+     "default": "Perilous only",
+     "extends": "offscreen_sound_marks"
+    },
+    {
+     "key": "tell_sounds",
+     "label": "Tell sounds",
+     "desc": "Volume of the warning sounds, apart from the rest of the effects.",
+     "values": [
+      "0 to 150%"
+     ],
+     "default": "100%",
+     "tuning": "audio.tell_bus"
+    },
+    {
+     "key": "tell_rumble",
+     "label": "Tell rumble",
+     "desc": "The controller gives a short pulse when a perilous attack begins. Two pulses for one from behind.",
+     "values": [
+      "Off",
+      "On"
+     ],
+     "default": "Off",
+     "tuning": "input.tell_rumble"
+    },
+    {
+     "key": "reduce_flashes",
+     "label": "Reduce flashes",
+     "desc": "Swaps strobing for a slow fade and a steady glow. Damage and timing stay the same.",
+     "values": [
+      "Off",
+      "On"
+     ],
+     "default": "Off",
+     "warning": "With this on, nothing flashes more than three times a second.",
+     "extends": "reduce_flashes"
+    }
+   ]
+  },
+  {
+   "id": "hold_toggle",
+   "name": "Hold or toggle",
+   "blurb": "Choose for each input that is normally held. Toggle releases on its own when you are knocked down.",
+   "options": [
+    {
+     "key": "guard",
+     "label": "Guard",
+     "desc": "Hold to guard, or toggle it up and down. Raising the guard is still the moment that parries.",
+     "values": [
+      "Hold",
+      "Toggle"
+     ],
+     "default": "Hold",
+     "extends": "hold_block"
+    },
+    {
+     "key": "power_wheel",
+     "label": "Power wheel",
+     "desc": "Hold the wheel open, or toggle it. Time still slows while it is open.",
+     "values": [
+      "Hold",
+      "Toggle"
+     ],
+     "default": "Hold",
+     "extends": "hold_wheels"
+    },
+    {
+     "key": "aim",
+     "label": "Aim",
+     "desc": "Hold to aim a cast, or toggle aiming on.",
+     "values": [
+      "Hold",
+      "Toggle"
+     ],
+     "default": "Hold"
+    },
+    {
+     "key": "heavy_charge",
+     "label": "Heavy charge",
+     "desc": "Hold to charge a heavy blow, or start the charge once and release it with a second input.",
+     "values": [
+      "Hold",
+      "Toggle"
+     ],
+     "default": "Hold"
+    },
+    {
+     "key": "sprint",
+     "label": "Sprint",
+     "desc": "Hold to run, or toggle running on until you stop.",
+     "values": [
+      "Hold",
+      "Toggle"
+     ],
+     "default": "Hold"
+    },
+    {
+     "key": "crouch",
+     "label": "Crouch",
+     "desc": "Hold to stay low, or toggle it.",
+     "values": [
+      "Hold",
+      "Toggle"
+     ],
+     "default": "Toggle"
+    },
+    {
+     "key": "embody",
+     "label": "Embodiment",
+     "desc": "Hold to stay embodied, or toggle it on until you let go or run dry.",
+     "values": [
+      "Hold",
+      "Toggle"
+     ],
+     "default": "Toggle"
+    },
+    {
+     "key": "lock_on",
+     "label": "Lock on",
+     "desc": "Hold to keep a foe locked, or toggle it.",
+     "values": [
+      "Hold",
+      "Toggle"
+     ],
+     "default": "Toggle"
+    }
+   ]
+  },
+  {
+   "id": "captions",
+   "name": "Subtitles and captions",
+   "blurb": "Story lines along the foot of the screen, and the talk that floats over people in the world.",
+   "options": [
+    {
+     "key": "subtitles",
+     "label": "Subtitles",
+     "desc": "Story and conversation lines along the foot of the screen.",
+     "values": [
+      "Off",
+      "On"
+     ],
+     "default": "On",
+     "extends": "subtitles"
+    },
+    {
+     "key": "floating_talk",
+     "label": "Floating talk",
+     "desc": "Where the passing talk of the world appears. At the foot keeps every line in one place.",
+     "values": [
+      "Over heads",
+      "Over heads and at the foot",
+      "At the foot only",
+      "Off"
+     ],
+     "default": "Over heads",
+     "tuning": "captions.floating_mode"
+    },
+    {
+     "key": "text_size",
+     "label": "Text size",
+     "desc": "Size of subtitles and floating talk together.",
+     "values": [
+      "Small",
+      "Medium",
+      "Large",
+      "Largest"
+     ],
+     "default": "Medium",
+     "warning": "Large text may wrap onto a second line in tight menus.",
+     "extends": "text_size_3"
+    },
+    {
+     "key": "caption_background",
+     "label": "Background",
+     "desc": "A dark panel behind subtitles and floating talk.",
+     "values": [
+      "None",
+      "Light",
+      "Dark"
+     ],
+     "default": "Light",
+     "extends": "subtitle_background"
+    },
+    {
+     "key": "speaker_names",
+     "label": "Speaker names",
+     "desc": "Shows who is speaking beside each line.",
+     "values": [
+      "Off",
+      "On"
+     ],
+     "default": "On",
+     "extends": "speaker_names"
+    },
+    {
+     "key": "name_tints",
+     "label": "Name tints",
+     "desc": "Gives each speaker's name its own tint. The name is always written too.",
+     "values": [
+      "Off",
+      "On"
+     ],
+     "default": "On"
+    },
+    {
+     "key": "speaker_arrows",
+     "label": "Speaker arrows",
+     "desc": "A small arrow beside a line when the speaker is out of view.",
+     "values": [
+      "Off",
+      "On"
+     ],
+     "default": "On"
+    },
+    {
+     "key": "sound_captions",
+     "label": "Sound captions",
+     "desc": "Writes out important sounds, such as a warning horn behind you or steel in the next room.",
+     "values": [
+      "Off",
+      "On"
+     ],
+     "default": "Off"
+    },
+    {
+     "key": "fight_chatter",
+     "label": "Talk in fights",
+     "desc": "How much floating talk shows during a fight. Story lines always show.",
+     "values": [
+      "All",
+      "Fewer",
+      "Story only"
+     ],
+     "default": "Fewer",
+     "tuning": "captions.fight_filter"
+    },
+    {
+     "key": "reading_time",
+     "label": "Reading time",
+     "desc": "How long a line stays up. Longer gives slower readers more time.",
+     "values": [
+      "Normal",
+      "Longer",
+      "Until the next line"
+     ],
+     "default": "Normal",
+     "tuning": "captions.read_scale"
+    },
+    {
+     "key": "distance_fade",
+     "label": "Fade with distance",
+     "desc": "Floating talk from far away grows smaller and fainter. Turn off to keep every line full size.",
+     "values": [
+      "Off",
+      "On"
+     ],
+     "default": "On"
+    }
+   ]
+  },
+  {
+   "id": "controls",
+   "name": "Controls",
+   "blurb": "Every action can be moved to any input, for each player and each device.",
+   "options": [
+    {
+     "key": "one_hand_layout",
+     "label": "One-hand layout",
+     "desc": "A layout for one hand on either side of the controller or keyboard. You can still move anything.",
+     "values": [
+      "Off",
+      "Left hand",
+      "Right hand"
+     ],
+     "default": "Off",
+     "warning": "Your own bindings are saved and come back when you turn this off.",
+     "extends": "one_hand_layout"
+    },
+    {
+     "key": "rebind",
+     "label": "Change controls",
+     "desc": "Move any action to any input. If an input is already taken, you choose which action keeps it.",
+     "values": [],
+     "default": ""
+    },
+    {
+     "key": "swap_sticks",
+     "label": "Swap sticks",
+     "desc": "Move with the right stick and look with the left.",
+     "values": [
+      "Off",
+      "On"
+     ],
+     "default": "Off"
+    },
+    {
+     "key": "camera_follow",
+     "label": "Camera follow",
+     "desc": "The camera turns to keep your foe in view. Useful when one hand is busy.",
+     "values": [
+      "Off",
+      "Gentle",
+      "Strong"
+     ],
+     "default": "Off"
+    },
+    {
+     "key": "stick_deadzone",
+     "label": "Stick dead zone",
+     "desc": "How far a stick must move before it counts.",
+     "values": [
+      "0 to 30%"
+     ],
+     "default": "12%"
+    },
+    {
+     "key": "trigger_point",
+     "label": "Trigger point",
+     "desc": "How far a trigger must be pulled before it counts.",
+     "values": [
+      "10 to 90%"
+     ],
+     "default": "50%"
+    },
+    {
+     "key": "restore_controls",
+     "label": "Restore defaults",
+     "desc": "Puts every input in this section back as it was.",
+     "values": [],
+     "default": ""
+    }
+   ]
+  }
+ ],
+ "tell_kinds": {
+  "ordinary": {
+   "name": "Ordinary strike",
+   "line": "A ring and a mark. Guard it or parry it."
+  },
+  "perilous": {
+   "name": "Perilous strike",
+   "line": "A heavier ring with a diamond and a horn. A thrust can be parried. A sweep or a grab must be dodged."
+  }
+ },
+ "sound_caption_samples": [
+  "[Warning horn, behind you]",
+  "[Steel rings, left]",
+  "[Fire takes hold, near]",
+  "[Ice cracks underfoot]",
+  "[Running water, ahead]"
+ ],
+ "rebind": {
+  "heading": "Change controls",
+  "waiting": "Use the new input now.",
+  "taken": "That input already does {action}. Give it to this action instead?",
+  "swap": "Swap them",
+  "keep": "Keep the old one",
+  "cleared": "No input left for {action}. Choose one before leaving.",
+  "saved": "Controls saved.",
+  "reset_q": "Put every control in this section back as it was?",
+  "reset_yes": "Restore",
+  "reset_no": "Keep mine"
+ },
+ "tips": [
+  "Every tell has a shape and a sound. Colour is only the third clue.",
+  "Timing window helps your guard and your dodge together.",
+  "Raising the guard is the parry, whether you hold it or toggle it.",
+  "Talk in fights can be cut to the story lines alone.",
+  "Each player in co-op keeps their own controls and their own assists.",
+  "No reward or ending depends on any assist."
+ ]
+}

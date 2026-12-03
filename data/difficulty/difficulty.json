@@ -10,6 +10,7 @@
       "attackTokens": 2,
       "wardReformSeconds": 7,
       "bossStaggerSeconds": 4,
+      "breakTime": 2.2,
       "bladeWardWear": 1.0,
       "retryHintAfterDeaths": 2,
       "guestXp": 0.5
@@ -20,6 +21,7 @@
       "attackTokens": 1,
       "wardReformSeconds": 9,
       "bossStaggerSeconds": 5,
+      "breakTime": 2.6,
       "bladeWardWear": 1.5,
       "retryHintAfterDeaths": 2,
       "guestXp": 0.5

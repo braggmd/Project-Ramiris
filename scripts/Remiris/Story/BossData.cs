@@ -344,11 +344,12 @@ public partial class BossMoves : Node
                 var pick = Data.MovesAt(Stage).Where(m => m.Kind != "reposition" && (!_cool.TryGetValue(m.Id, out var c) || c <= 0f) && dist <= Mathf.Max(m.Range, Constants.BossMoveMinRange))
                     .OrderByDescending(m => m.FromStage).FirstOrDefault();
                 if (pick == null) return;
-                Current = pick; Now = Step.Windup; _t = pick.Windup; Started++;
+                Current = pick; Now = Step.Windup; _t = pick.Windup * Remiris.Core.CombatAssists.LeadMult; Started++;
                 Used[pick.Id] = Used.TryGetValue(pick.Id, out var n) ? n + 1 : 1;
                 Body.Freeze_(true);
                 LastTell = pick.Sight.Length > 0 ? pick.Sight : pick.Sound;
                 ShowTell(pick);
+                if (pick.Unblockable || Data.PerilOf(pick.Id) != Remiris.AI.Peril.None) Remiris.Core.CombatAssists.PerilousStarted(Body);
                 break;
             case Step.Windup:
                 WindupTick();   // v9 combat round 2: a rush locks its aim late in the windup (BossMovesFight.cs)

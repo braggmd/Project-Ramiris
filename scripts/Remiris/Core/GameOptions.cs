@@ -69,6 +69,7 @@ public static class GameOptions
         VolMaster = 0.8f; VolMusic = 0.7f; VolEffects = 0.8f; VolAmbience = 0.75f;
         WindowMode = 1; Resolution = 1; ResolutionAuto = true; VSync = true; Brightness = 0.5f; AutoSave = true;   // v6.2.4 default borderless; v6.2.10 Auto
         AccessOptions.ResetDefaults();
+        CombatAssists.ResetDefaults();
         CommitDisplay(save: false);
         DisplayPreview.Disarm();
     }
@@ -86,6 +87,7 @@ public static class GameOptions
         cfg.SetValue("options", "resolution_auto", CommittedResolutionAuto);
         cfg.SetValue("options", "vsync", VSync); cfg.SetValue("options", "brightness", Brightness); cfg.SetValue("options", "autosave", AutoSave);
         AccessOptions.Write(cfg);   // systems 12/02: accessibility, section "access"
+        CombatAssists.Write(cfg);   // v9 combat round 5: section "combat_assists"
     }
 
     public static void Read(ConfigFile cfg)
@@ -108,6 +110,7 @@ public static class GameOptions
             : !cfg.HasSectionKey("options", "resolution");
         VSync = B("vsync", true); Brightness = F("brightness", 0.5f, 0, 1); AutoSave = B("autosave", true);
         AccessOptions.Read(cfg);
+        CombatAssists.Read(cfg);
         CommitDisplay(save: false);
         DisplayPreview.Disarm();
     }

@@ -23,7 +23,7 @@ public static class DifficultyRows
     public sealed class Row
     {
         public string Id;
-        public float ParryWindow = 0.2f, DamageTakenAdult = 1f, WardReformSeconds = 7f, BossStaggerSeconds = 4f, BladeWardWear = 1f, GuestXp = 0.4f;
+        public float ParryWindow = 0.2f, DamageTakenAdult = 1f, WardReformSeconds = 7f, BossStaggerSeconds = 4f, BladeWardWear = 1f, GuestXp = 0.4f, BreakTime = 2.2f;
         public int AttackTokens = 2, RetryHintAfterDeaths = 2;
     }
 
@@ -47,7 +47,7 @@ public static class DifficultyRows
                     var r = new Row { Id = kv.Key.AsString() };
                     r.ParryWindow = F("parryWindow", r.ParryWindow); r.DamageTakenAdult = F("damageTakenAdult", r.DamageTakenAdult);
                     r.WardReformSeconds = F("wardReformSeconds", r.WardReformSeconds); r.BossStaggerSeconds = F("bossStaggerSeconds", r.BossStaggerSeconds);
-                    r.BladeWardWear = F("bladeWardWear", r.BladeWardWear); r.GuestXp = F("guestXp", r.GuestXp);
+                    r.BladeWardWear = F("bladeWardWear", r.BladeWardWear); r.BreakTime = F("breakTime", r.BreakTime); r.GuestXp = F("guestXp", r.GuestXp);
                     r.AttackTokens = (int)F("attackTokens", r.AttackTokens); r.RetryHintAfterDeaths = (int)F("retryHintAfterDeaths", r.RetryHintAfterDeaths);
                     Rows[r.Id] = r;
                 }
