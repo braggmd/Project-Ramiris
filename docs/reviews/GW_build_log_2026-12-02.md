@@ -219,3 +219,11 @@ LB-1 was not coded. `{fine}`, `{bounty}`, and `{debt}` sit in the `lb_*` barks, 
 `--validate-data` before the commit: exit 0, 29 cutscene files, 0 story overrides. At `22b5343`: `bash scripts/dev/test.sh` exit 0, pass=933 fail=0, 197 s. `dotnet build` exit 0, 0 errors, 5 warnings (the same five). `tools/ci.sh --full` exit 0, log `/tmp/remiris-ci/20261203-044801`: build ok (10 warning lines), data ok, core ok pass=933 fail=0 error_lines=7, access ok, routes ok (same matrix as round 2, including the chain rows), regress skipped (`158243b`), bench ok with the draw-call budget broken on 4 paths.
 
 The guards check at `CoreLoopTestV54.cs:315` is `cassiusStruck && !wadeStruck`. Line 310 is the cult-leader hook, not a Wade strike. `cs_p_cascade.json` is not passed to `Cutscene.Play` by the course; `PlayStage("cascade")` (`FestivalStages.cs:330`) plays the in-code shots. The slice speech is dialogue `pro_speech` (`Campaign.cs:372` into `Scene` at `:1115`). The JSON cutscene `festival_speech` is `PrologueDirectorV56.PlaySpeech` (`:316`).
+
+### Round 3 addendum
+
+`0a0b0bc` puts `CutsceneLock` on the pad `blocked` flag (`PlayerController.cs:717`). D-pad up cannot start a bandage while that lock is set, and it still starts one when the lock is clear. `Act5Kits.TalkCard` does not set `CutsceneLock`; that file was not edited. Wade's caption at `PrologueDirector.cs:186` was not edited.
+
+`3d03fad` changes the twelve `hm_*` buy options from "gold" to "marks". The numbers stayed. File comments that mention gold were left. `4644ea8` keeps the check as twelve priced options and zero options that say gold. There are 16 `hm_*` files, not six.
+
+At `4644ea8`: `bash scripts/dev/test.sh` exit 0, pass=935 fail=0, 191 s. `dotnet build` exit 0, 0 errors, 5 warnings (the same five). `tools/ci.sh --full` exit 0, log `/tmp/remiris-ci/20261203-051024`: build ok (10 warning lines), data ok (29 cutscenes, 0 overrides), core ok pass=935 fail=0 error_lines=7, access ok, routes ok (same matrix, including the chain rows), regress skipped (`158243b`), bench ok with the draw-call budget broken on 4 paths.
