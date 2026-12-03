@@ -69,10 +69,26 @@ public static class GrammarNotebook
         return tree?.GetFirstNodeInGroup("player") is Node3D n ? n.GlobalPosition : null;
     };
 
+    /// <summary>Every seat's position (co-op: player 2 counts too). Null = PlayerAt only.</summary>
+    public static Func<List<Vector3>> SeatsAt;
+
+    /// <summary>True when a seat caused it: the source or one of its parents is a player (a cast spawned under player 2 too).</summary>
+    public static bool ByPlayer(Node n)
+    {
+        for (; n != null && GodotObject.IsInstanceValid(n); n = n.GetParent()) if (n.IsInGroup("player")) return true;
+        return false;
+    }
+
+    static bool NearSeat(Vector3 at)
+    {
+        if (SeatsAt?.Invoke() is { Count: > 0 } seats) return seats.Any(s => s.DistanceTo(at) <= Reach);
+        return PlayerAt() is Vector3 p && p.DistanceTo(at) <= Reach;
+    }
+
     static void OnReacted(ElementEvent e)
     {
-        bool mine = e.Source != null && GodotObject.IsInstanceValid(e.Source) && e.Source.IsInGroup("player");
-        if (!mine && !(PlayerAt() is Vector3 at && at.DistanceTo(e.At) <= Reach)) return;
+        bool mine = ByPlayer(e.Source);
+        if (!mine && !NearSeat(e.At)) return;
         if (PageFor(e) is string id) Fill(id);
     }
 

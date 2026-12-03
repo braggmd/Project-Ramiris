@@ -179,14 +179,14 @@ public partial class CoreLoopTest
         Remiris.Core.StoryFlags.ClearPrefix("achievement.");
         ElementWorld.Reset();
         var at = new Vector3(8000f, 0f, 8000f);
-        pr.PlayerOverride = at;
+        pr.PlayersOverride = new() { at };
         var root = new Node3D { Name = "ProgressTestRoot" };
         AddChild(root);
         var foes = new List<Remiris.AI.EnemyAI>();
         try
         {
-            ElementProgress.LoadNotebook();
-            bool loaded = ElementProgress.PageCount == 39 && ElementProgress.PowerPageByName.Count == 18 && ElementProgress.MaterialOf["water_volt"] == "mat_water";
+            ElementProgress.Load(); Remiris.Systems.GrammarNotebook.Load();
+            bool loaded = Remiris.Systems.GrammarNotebook.Total == 39 && ElementProgress.PowerPageByName.Count == 18 && ElementProgress.MaterialOf["water_volt"] == "mat_water";
 
             // the whole pool: three foes in water the player shocks
             ElementWorld.Paint(at + new Vector3(0, 0.02f, 0), new Vector2(10, 10), Surface.Water, outdoors: false);
@@ -216,7 +216,7 @@ public partial class CoreLoopTest
             bool veil = Remiris.Core.StoryFlags.Has("grammar.page.steam_veil") && Remiris.Core.StoryFlags.Has("achievement.steam");
             Check(loaded && pool && metal && sludge && shatter && veil,
                 "elements progress the world fills Field Grammar pages and sets element achievements: the whole pool (3 foes shocked in water), metal into a foe, sludge washed clean, a frozen foe shattered, and a Steam Veil",
-                $"notebook={loaded} pool={pool} metal={metal} sludge={sludge} shatter={shatter} veil={veil} pages={ElementProgress.PagesFound}", "chem");
+                $"notebook={loaded} pool={pool} metal={metal} sludge={sludge} shatter={shatter} veil={veil} pages={Remiris.Systems.GrammarNotebook.Found}", "chem");
 
             // a far reaction nobody caused is not written down; ten pages give Field Grammar
             Remiris.Core.StoryFlags.ClearPrefix("grammar.page.ice_pyre");
@@ -225,15 +225,21 @@ public partial class CoreLoopTest
             ElementWorld.ApplyStimulusAt(far + Vector3.Up * 0.03f, Stimulus.Cold, 1.5f, 1f);
             ElementWorld.ApplyStimulusAt(far + Vector3.Up * 0.03f, Stimulus.Heat, 1.5f, 1f);
             bool farSilent = !Remiris.Core.StoryFlags.Has("grammar.page.ice_pyre");
-            foreach (var id in new[] { "grass_pyre", "ice_pyre", "water_hoarfrost", "crystal_volt", "glyph_dawnlight", "rain_volt" }) ElementProgress.Page(id);
-            bool ten = ElementProgress.PagesFound >= 10 && Remiris.Core.StoryFlags.Has("achievement.grammar_ten");
-            Check(farSilent && ten,
-                "elements progress a reaction far from the player and not by them fills no page, and ten pages give the Field Grammar achievement",
-                $"farSilent={farSilent} pages={ElementProgress.PagesFound} ten={ten}", "chem");
+            // co-op: the same far reaction next to player 2 is written down
+            pr.PlayersOverride = new() { at, far };
+            ElementWorld.ApplyStimulusAt(far + Vector3.Up * 0.03f, Stimulus.Cold, 1.5f, 1f);
+            ElementWorld.ApplyStimulusAt(far + Vector3.Up * 0.03f, Stimulus.Heat, 1.5f, 1f);
+            bool seat2 = Remiris.Core.StoryFlags.Has("grammar.page.ice_pyre");
+            pr.PlayersOverride = new() { at };
+            foreach (var id in new[] { "grass_pyre", "ice_pyre", "water_hoarfrost", "crystal_volt", "glyph_dawnlight", "rain_volt" }) Remiris.Systems.GrammarNotebook.Fill(id);
+            bool ten = Remiris.Systems.GrammarNotebook.Found >= 10 && Remiris.Core.StoryFlags.Has("achievement.grammar_ten");
+            Check(farSilent && seat2 && ten,
+                "elements progress a reaction far from every player and not by them fills no page, the same reaction beside player 2 does, and ten pages give the Field Grammar achievement",
+                $"farSilent={farSilent} seat2={seat2} pages={Remiris.Systems.GrammarNotebook.Found} ten={ten}", "chem");
         }
         finally
         {
-            pr.PlayerOverride = null;
+            pr.PlayersOverride = null;
             foreach (var f in foes) if (IsInstanceValid(f)) f.QueueFree();
             root.QueueFree();
             ElementWorld.Reset();
