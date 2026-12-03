@@ -34,7 +34,7 @@
           "major_choice": 2
         },
         {
-          "text": "Curfew bells. Leave it on the step, run.",
+          "text": "Curfew bells. Leave it on the step and run home.",
           "goto": "drop",
           "set": [
             "word.plaza_dropped"

@@ -25,7 +25,7 @@ public static class Items
         public string Id, Name, Kind, Group = "";
         public int Price, Stack = 1;
         public float Weight;
-        public bool QuestItem, NoSale, Parked;
+        public bool QuestItem, NoSale;
         public int NgPlusRun;
         public bool Unsellable => QuestItem || NoSale || Kind == "key";
     }
@@ -59,7 +59,6 @@ public static class Items
                 Weight = o.ContainsKey("weight") && o["weight"].VariantType is Variant.Type.Int or Variant.Type.Float ? (float)o["weight"].AsDouble() : 0f,
                 QuestItem = o.ContainsKey("questItem") && o["questItem"].AsBool(),
                 NoSale = o.ContainsKey("unsellable") && o["unsellable"].AsBool(),
-                Parked = o.ContainsKey("parked") && o["parked"].AsBool(),
                 NgPlusRun = o.ContainsKey("ngplusRun") && o["ngplusRun"].VariantType is Variant.Type.Int or Variant.Type.Float ? (int)o["ngplusRun"].AsDouble() : 0,
             };
             if (d.Id == "") { errs.Add($"{DataPath}: an item has no id"); continue; }
@@ -75,15 +74,14 @@ public static class Items
     public static int Count(string id) => WorldState.GetInt(CountPrefix + id);
     public static bool Has(string id, int n = 1) => Count(id) >= n;
 
-    /// <summary>Adds up to n (a stack caps it). Returns how many were actually added. An id with no items.json row,
-    /// and a row parked as unused, is not given.</summary>
+    /// <summary>Adds up to n (a stack caps it). Returns how many were actually added. Unknown ids are added with a
+    /// warning, so story items not yet in items.json still work.</summary>
     public static int Give(string id, int n = 1)
     {
         if (string.IsNullOrEmpty(id) || n <= 0) return 0;
         var d = Get(id);
-        if (d == null) { GD.PushWarning($"[items] {id} is not in items.json"); return 0; }
-        if (d.Parked) { GD.PushWarning($"[items] {id} is parked"); return 0; }
-        int cap = d.Stack, have = Count(id);
+        if (d == null) GD.PushWarning($"[items] {id} is not in items.json");
+        int cap = d?.Stack ?? 99, have = Count(id);
         int add = Math.Min(n, Math.Max(0, cap - have));
         if (add > 0) Set(id, have + add);
         return add;
@@ -163,8 +161,8 @@ public static class Items
         try
         {
             StoryFlags.Clear();
-            var stack = _defs.Values.FirstOrDefault(d => d.Stack > 1 && !d.Parked);
-            var unique = _defs.Values.FirstOrDefault(d => d.Stack == 1 && !d.Parked);
+            var stack = _defs.Values.FirstOrDefault(d => d.Stack > 1);
+            var unique = _defs.Values.FirstOrDefault(d => d.Stack == 1);
             if (stack != null)
             {
                 int got = Give(stack.Id, stack.Stack + 5);

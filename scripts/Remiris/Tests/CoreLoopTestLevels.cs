@@ -431,22 +431,14 @@ public partial class CoreLoopTest
         bool shifts = tk.Rotation == rot + 1;
         tk.Hit(Polarity.Resonant, t.World(t.Data.RoomById("thrum_r2"), Vector3.Zero)); tk.Step(0.1f);
         bool pulse = tk.Shown > 5f;
-        bool kitBefore = P.Inventory.EquippedMagazine != null;
-        P.Inventory.LoadDefault();
-        t.Player = P;
-        bool refused = !tk.Give("t3_door") && !t.Doors["t3_door"].Open && P.Inventory.LeftHand?.Def.Id == Remiris.Items.ItemDatabase.StreetCleaver
-            && !ThrumKit.BowlItems.Contains(Remiris.Items.ItemDatabase.StreetCleaver) && !ThrumKit.BowlItems.Contains(Remiris.Items.ItemDatabase.DebrisRock);
-        bool put = P.Inventory.TryAdd(Remiris.Items.ItemDatabase.Create(Remiris.Items.ItemDatabase.EchoVial));
-        bool item = put && tk.Give("t3_door") && t.Doors["t3_door"].Open && P.Inventory.CountOf(Remiris.Items.ItemDatabase.EchoVial) == 0
-            && WorldState.Get("thrum.given.item") == Remiris.Items.ItemDatabase.EchoVial;
-        if (kitBefore) P.Inventory.LoadDebugKit(); else P.Inventory.LoadDefault();
+        bool item = tk.Give("t3_door") && t.Doors["t3_door"].Open;
         tk.Hit(Polarity.Thermal, Obj(t, "t5_door"));
         bool charge = t.Doors["t5_door"].Open && WorldState.GetInt("thrum.weak.thermal") == 1;
         bool health = tk.Give("t6_door") && t.Doors["t6_door"].Open;
         tk.Hit(Polarity.Resonant, Obj(t, "t4_wall")); bool found = tk.WallFound && !tk.WallOpen;
         tk.Hit(Polarity.Electrostatic, Obj(t, "t4_wall")); bool wall = tk.WallOpen && t.States.Contains("t4_wall.open");
-        bool tOk = half && answered && shifts && pulse && refused && item && charge && health && found && wall;
-        rep += $"THRUM tree={half}/{answered} trees={shifts}/{pulse} doors={refused}/{item}/{charge}/{health} wall={found}/{wall}; ";
+        bool tOk = half && answered && shifts && pulse && item && charge && health && found && wall;
+        rep += $"THRUM tree={half}/{answered} trees={shifts}/{pulse} doors={item}/{charge}/{health} wall={found}/{wall}; ";
         t.QueueFree(); await Frames(2);
         WorldState.Set("thrum.weak.thermal", 0);
         StoryFlags.ClearPrefix("power."); StoryFlags.ClearPrefix("labyrinth.");

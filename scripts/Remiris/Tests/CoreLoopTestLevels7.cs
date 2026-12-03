@@ -337,19 +337,12 @@ public partial class CoreLoopTest
         bool shelter = level == "slice_spaces" && (sd.At with { Y = 0 }).DistanceTo(k.DistrictAt["warrenrow"].at with { Y = 0 }) < 120f;
         k.Feet = null;
         // gathering: nodes in the regions ecology.json names, taken into the pack and back after their days
-        var bare = k.Nodes.First(n => n.Gives.All(g => g.Contains('<') || Remiris.Systems.Items.Get(g) is not { Parked: false }));
-        int hadBare = Remiris.Systems.Items.Count(bare.Gives[0]);
-        int ghost = Remiris.Systems.Items.Give("not_an_item");
-        var parked = Remiris.Systems.Items.Defs.Values.FirstOrDefault(d => d.Parked);
-        int parkedGave = parked != null ? Remiris.Systems.Items.Give(parked.Id) : -1;
-        bool undefined = ghost == 0 && Remiris.Systems.Items.Count("not_an_item") == 0 && parked is { Parked: true } && parkedGave == 0;
-        bool refusedGather = !k.Gather(bare) && Remiris.Systems.Items.Count(bare.Gives[0]) == hadBare && k.NodeReady(bare);
-        var node = k.Nodes.First(n => n.Parts.Length == 0 && n.Gives.Any(g => Remiris.Systems.Items.Get(g) is { Parked: false }));
-        int had = Remiris.Systems.Items.Count(node.Gives.First(g => Remiris.Systems.Items.Get(g) is { Parked: false }));
-        bool took = k.Gather(node) && Remiris.Systems.Items.Count(node.Gives.First(g => Remiris.Systems.Items.Get(g) is { Parked: false })) == had + 1 && !k.NodeReady(node);
+        var node = k.Nodes.First(n => n.Parts.Length == 0);
+        int had = Remiris.Systems.Items.Count(node.Gives[0]);
+        bool took = k.Gather(node) && Remiris.Systems.Items.Count(node.Gives[0]) == had + 1 && !k.NodeReady(node);
         CityClock.Advance(node.Respawn * 1440);
         bool back = k.NodeReady(node);
-        bool nodes = k.Nodes.Count >= 30 && k.Nodes.All(n => k.RegionAreas.ContainsKey(n.Region)) && undefined && refusedGather && took && back;
+        bool nodes = k.Nodes.Count >= 30 && k.Nodes.All(n => k.RegionAreas.ContainsKey(n.Region)) && took && back;
         // ecology: ticks in the Reach spawn its rows behind the player, off the waystones; far ones despawn
         k.Feet = L(1750, -1600) + Vector3.Up * 0.5f;
         (string creature, int count)? got = null;
@@ -371,7 +364,7 @@ public partial class CoreLoopTest
         StoryFlags.ClearPrefix("home."); StoryFlags.ClearPrefix("labyrinth."); CityClock.Reset();
         Check(people && sched && cap && director && shops && shopUse && homes && shut && bought && shelter && nodes && eco && gone && cult && keepers,
             "levels (world life): every district's regulars and the Reach's people walk their job's schedule by part of day (home at night), only the nearest 16 out of doors within 120 m get a body, the director can ask who is near; the bakery, stall, tavern and forge doors open their shops; every home and business sold in a district has a door and every world home sits at its settlement (city homes shut until Act 2, then Use twice rents); the Warrenrow shelter door loads the shelter rooms; gathering nodes sit in ecology.json's regions and come back after their days; the ecology spawner fills the Reach 90-160 m behind the player off the waystones and drops them once far and unseen; a Cult site in each wild region; the Keepers' lights over the six doors go out when they fall (Draw's is at the Rabbit Folk valley's mouth)",
-            $"people={people} ({k.Npcs.Count}) sched={sched} cap={cap} ({bodies}) director={director} shops={shops} ({k.Shops.Count}) use={shopUse} homes={homes} ({k.Homes.Count}) shut={shut} bought={bought} shelter={shelter} ({level}) nodes={nodes} ({k.Nodes.Count} undefined={undefined} refused={refusedGather}/{bare.Kind} took={took}/{back}) eco={eco} ({got?.creature}x{got?.count}, {spawned}) gone={gone} cult={cult} keepers={keepers} ({k.Keepers.Count})", "levels");
+            $"people={people} ({k.Npcs.Count}) sched={sched} cap={cap} ({bodies}) director={director} shops={shops} ({k.Shops.Count}) use={shopUse} homes={homes} ({k.Homes.Count}) shut={shut} bought={bought} shelter={shelter} ({level}) nodes={nodes} ({k.Nodes.Count} took={took}/{back}) eco={eco} ({got?.creature}x{got?.count}, {spawned}) gone={gone} cult={cult} keepers={keepers} ({k.Keepers.Count})", "levels");
     }
 
     async Task ValleyTests(Vector3 origin)

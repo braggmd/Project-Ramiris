@@ -1008,13 +1008,12 @@ public partial class CoreLoopTest
         P.Inventory.LoadDefault(); await Frames(2);
         pd.Start(intro: false); await Frames(4);
         pd.Stop(); await Frames(3);
-        bool cleaverOnly = P.Inventory.LeftHand?.Def.Id == ItemDatabase.StreetCleaver && P.Inventory.RightHand == null && P.Inventory.EquippedMagazine == null
-            && P.Inventory.Items.Count == 0 && P.Inventory.CountOf(ItemDatabase.CrystalKinetic) == 0 && P.Inventory.CountOf(ItemDatabase.EchoVial) == 0
-            && P.Inventory.CountOf(ItemDatabase.FestivalSkewers) == 0 && P.Inventory.CountOf(ItemDatabase.ShadowNeedle) == 0;
+        bool restoredKit = P.Inventory.LeftHand?.Def.Id == ItemDatabase.StreetCleaver && P.Inventory.EquippedMagazine?.Def.Id == ItemDatabase.CrystalKinetic
+            && P.Inventory.CountOf(ItemDatabase.EchoVial) == 3 && P.Inventory.CountOf(ItemDatabase.FestivalSkewers) == 2;
         P.DebugUi.SetChildMode(false); await Frames(2);
-        Check(cleaverOnly,
-            "Festival Stop restores the Cleaver-only pack it set aside, and does not load the debug kit",
-            $"L={P.Inventory.LeftHand?.Def.Id} mag={P.Inventory.EquippedMagazine?.Def.Id} grid={P.Inventory.Items.Count} crystal={P.Inventory.CountOf(ItemDatabase.CrystalKinetic)} vials={P.Inventory.CountOf(ItemDatabase.EchoVial)}");
+        Check(restoredKit,
+            "Festival Stop restores the pack it set aside",
+            $"L={P.Inventory.LeftHand?.Def.Id} mag={P.Inventory.EquippedMagazine?.Def.Id} grid={P.Inventory.Items.Count} vials={P.Inventory.CountOf(ItemDatabase.EchoVial)} skewers={P.Inventory.CountOf(ItemDatabase.FestivalSkewers)}");
         P.Inventory.LoadDebugKit();
         P.CutsceneLock = false;
 

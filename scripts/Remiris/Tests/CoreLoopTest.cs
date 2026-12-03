@@ -1412,30 +1412,19 @@ public partial class CoreLoopTest : Node
         ItemInstance Item(string id) => inv.Items.FirstOrDefault(p => p.Item.Def.Id == id)?.Item
                                         ?? (inv.LeftHand?.Def.Id == id ? inv.LeftHand : inv.RightHand?.Def.Id == id ? inv.RightHand : inv.EquippedMagazine?.Def.Id == id ? inv.EquippedMagazine : null);
 
-        // --- story start, then the debug kit (DebugSettings.DebugKit)
-        DebugSettings.DebugKit = false;
+        // --- story start is Claude's default pack (doc loadout plus the test kit)
         P.ApplyStartLoadout();
         await Frames(2);
-        bool startBare = inv.LeftHand?.Def.Id == ItemDatabase.StreetCleaver && inv.RightHand == null && inv.EquippedMagazine == null
-            && inv.Items.Count == 0 && inv.CountOf(ItemDatabase.CrystalKinetic) == 0 && inv.CountOf(ItemDatabase.EchoVial) == 0
-            && inv.CountOf(ItemDatabase.FestivalSkewers) == 0 && inv.CountOf(ItemDatabase.GuardBlade) == 0
-            && P.DebugUi.Buttons.ContainsKey("debugkit");
-        Check(startBare && !DebugSettings.DebugKit,
-            "Story start (DebugSettings.DebugKit off) is the Street Cleaver only: no kinetic crystal, no echo vials, no festival skewers. The Knight's Sword comes off the guard corpse",
-            $"L={inv.LeftHand?.Def.Id} mag={inv.EquippedMagazine?.Def.Id} vials={inv.CountOf(ItemDatabase.EchoVial)} skewers={inv.CountOf(ItemDatabase.FestivalSkewers)} sword={inv.CountOf(ItemDatabase.GuardBlade)} button={P.DebugUi.Buttons.ContainsKey("debugkit")}");
-        P.DebugUi.SetDebugKit(true);
-        await Frames(2);
-        Check(DebugSettings.DebugKit && inv.LeftHand?.Def.Id == ItemDatabase.StreetCleaver && inv.RightHand == null && inv.EquippedMagazine?.Def.Id == ItemDatabase.CrystalKinetic
+        Check(inv.LeftHand?.Def.Id == ItemDatabase.StreetCleaver && inv.RightHand == null && inv.EquippedMagazine?.Def.Id == ItemDatabase.CrystalKinetic
               && inv.CountOf(ItemDatabase.EchoVial) == 3 && inv.CountOf(ItemDatabase.FestivalSkewers) == 2 && inv.Cols == 8 && inv.Rows == 6
-              && ItemDatabase.All.Count == 15 && P.DebugUi.Buttons["debugkit"].Text.Contains("ON"),
-            "DebugSettings.DebugKit loads the debug kit: cleaver, kinetic crystal, 3 echo vials, 2 skewers; no Remiris focus; 8x6 grid; 15 defs",
-            $"L={inv.LeftHand?.Def.Id} mag={inv.EquippedMagazine?.Def.Id} vials={inv.CountOf(ItemDatabase.EchoVial)} skewers={inv.CountOf(ItemDatabase.FestivalSkewers)} flag={DebugSettings.DebugKit}");
+              && ItemDatabase.All.Count == 15,
+            "Story start is Claude's pack: cleaver, kinetic crystal, 3 echo vials, 2 skewers; no Remiris focus; 8x6 grid; 15 defs",
+            $"L={inv.LeftHand?.Def.Id} mag={inv.EquippedMagazine?.Def.Id} vials={inv.CountOf(ItemDatabase.EchoVial)} skewers={inv.CountOf(ItemDatabase.FestivalSkewers)}");
         Check(P.Gear.ShownWeaponId == ItemDatabase.StreetCleaver && P.Gear.ShownWeaponClass == WeaponClass.Slash && P.Gear.WeaponMeshCount >= 2
               && P.Gear.CrystalVisible && ColorEq(P.Gear.CrystalColor, PolarityVisuals.Color(Polarity.Kinetic)) && P.Gear.PouchCount == 2,
             "Visible gear on the debug kit: cleaver in hand, kinetic crystal glowing on the hip, 2 consumable pouches on the belt",
             $"hand={P.Gear.ShownWeaponId} ({P.Gear.WeaponMeshCount} meshes) crystal={Hex(P.Gear.CrystalColor)} pouches={P.Gear.PouchCount}");
-        P.DebugUi.SetDebugKit(false);
-        inv.LoadDebugKit();
+        inv.LoadDefault();
 
         // --- Tab toggles; attacks and casts gated while open
         P.Stamina.Refill(); P.Energy.DebugRefill();

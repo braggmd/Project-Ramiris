@@ -7,7 +7,7 @@
     {
       "id": "a",
       "who": "Guard on the wall",
-      "line": "Up the stair! All who can hear me, climb!",
+      "line": "Up the stair! Anyone who can hear me, up the stair!",
       "next": "a_s2"
     },
     {

@@ -22,7 +22,7 @@
       "line": "Where did it point you?",
       "options": [
         {
-          "text": "West. Verdant Crowns, under observatory.",
+          "text": "West. The Verdant Crowns. Under the observatory.",
           "goto": "told",
           "set": [
             "labyrinth.pyre.known",

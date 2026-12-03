@@ -349,32 +349,28 @@ public partial class InventoryComponent : Node
     public void Touch() => Bump();
 
     /// <summary>
-    /// Story start. Street Cleaver in the left hand. No kinetic crystal, no echo vials, no festival skewers.
-    /// The Knight's Sword comes off the guard corpse. The Kinetic Crystal waits on the Prologue kit card.
+    /// Default layout. Doc loadout (BUILD_CONTEXT §7): street cleaver + kinetic magazine + echo vials + festival skewers.
+    /// PROTOTYPE: stack sizes (3 vials, 2 skewers), cell positions, and the "test kit" — the other starter weapons and
+    /// crystals carried too so the panel has something to swap in this test build.
     /// </summary>
-    public void LoadDefault()
+    public void LoadDefault(bool testKit = true)
     {
         Clear();
         // v5.7 (Oriid demo notes): weapon in the LEFT hand (LMB attacks); no focus - powers are always equipped (RMB casts).
         ForceEquip(ItemDatabase.Create(ItemDatabase.StreetCleaver), EquipSlot.LeftHand);
-    }
-
-    /// <summary>
-    /// PROTOTYPE [GUESS]. Dev kit, not the story start: kinetic crystal, 3 echo vials, 2 festival skewers,
-    /// and the spare weapons. <see cref="DebugSettings.DebugKit"/> is the control that loads this at player start.
-    /// </summary>
-    public void LoadDebugKit()
-    {
-        LoadDefault();
         ForceEquip(ItemDatabase.Create(ItemDatabase.CrystalKinetic));
         TryAdd(ItemDatabase.Create(ItemDatabase.EchoVial, 3), new Vector2I(0, 0));
         TryAdd(ItemDatabase.Create(ItemDatabase.FestivalSkewers, 2), new Vector2I(1, 0));
+        if (!testKit) return;
         TryAdd(ItemDatabase.Create(ItemDatabase.CrystalThermal), new Vector2I(2, 0));
         TryAdd(ItemDatabase.Create(ItemDatabase.CrystalResonant), new Vector2I(3, 0));
         TryAdd(ItemDatabase.Create(ItemDatabase.IronMaul), new Vector2I(0, 2));
         TryAdd(ItemDatabase.Create(ItemDatabase.GuardFlechette), new Vector2I(2, 2));
-        // Dev sandbox only - NOT a story seed. Oriid K: Sera gets the Shadow Needle at the start of HER Act I,
+        // Dev sandbox test kit only - NOT a story seed. Oriid K: Sera gets the Shadow Needle at the start of HER Act I,
         // not in the Prologue; the Festival run strips it from the kid (PrologueDirector.StashActIItems). Act I seeds it.
         TryAdd(ItemDatabase.Create(ItemDatabase.ShadowNeedle), new Vector2I(3, 2));
     }
+
+    /// <summary>The same pack as <see cref="LoadDefault()"/>. Kept so older test calls still compile.</summary>
+    public void LoadDebugKit() => LoadDefault();
 }

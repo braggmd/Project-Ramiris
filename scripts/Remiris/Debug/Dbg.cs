@@ -97,7 +97,7 @@ public static class Dbg
                 break;
             case "refill": p.DebugRefill(); break;
             case "blade": SetState("blade", true); break;
-            case "default": p.Inventory.LoadDebugKit(); break;
+            case "default": p.Inventory.LoadDefault(); break;
         }
     }
     public static void TimeScale(float s) => Menu?.SetTimeScale(s);

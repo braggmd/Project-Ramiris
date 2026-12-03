@@ -7,7 +7,7 @@
     {
       "id": "a",
       "who": "Narration",
-      "line": "A thin knife on the stone, flame-marked.",
+      "line": "A thin knife lies on the stone. Its edge is marked with a small flame.",
       "next": "a_s2"
     },
     {

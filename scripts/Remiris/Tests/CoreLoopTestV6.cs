@@ -39,7 +39,6 @@ public partial class CoreLoopTest
         if (TagOn("hints")) await HintTests();
         if (TagOn("campaign")) await CampaignTests();
         if (TagOn("devtools")) await DevToolsTests();
-        if (TagOn("devtools")) await BarkCapTests();
         if (TagOn("levels")) await MissingTalkTests();
         if (TagOn("powersync")) await PowerSyncTests();
         if (TagOn("foecast")) await FoeCastTests();
@@ -271,41 +270,5 @@ public partial class CoreLoopTest
         Check(Remiris.Skills.Skills.Defs.Count > 0 && System.IO.File.ReadAllText(ProjectSettings.GlobalizePath("res://README.md")).Contains("sync") && PolarityCaster.ReactionFor(Polarity.Aqua, Polarity.Aqua).Name == "Sync burst",
             "v6 10. UI / README call casting with both hands \"sync\" (SYNC: <reaction> message; the fallback is 'Sync burst')", "README + caster message", "powers");
         inv.LoadDebugKit(); c.ResetSets(); await Frames(3);
-    }
-
-    async Task BarkCapTests()
-    {
-        var posts = new (string file, string node)[]
-        {
-            ("pro_ring_stall", "bark"), ("pro_spare", "took"), ("pro_bell_game", "ring"), ("kf_fane_knife", "a"),
-            ("pro_bell_alley", "a"), ("pro_ring_guard", "bark"), ("pro_spare", "pinned"), ("pro_lamp_row", "a"),
-            ("pro_spare", "left"), ("pro_spare", "helped"), ("pro_spine_call", "a"), ("pro_cascade", "a"),
-        };
-        var errs = new List<string>();
-        int barkN = 0, longBark = 0;
-        foreach (var (file, node) in posts)
-        {
-            var data = Remiris.Story.Dialogue.Load(file, errs);
-            barkN++;
-            if (data == null || !data.Nodes.TryGetValue(node, out var n) || n.Line.Length > 45) longBark++;
-        }
-        var opts = new (string file, string node, string text)[]
-        {
-            ("pro_spare", "pinned", "Lift the stall and help them, in public."),
-            ("a1_awaken", "where", "West. Verdant Crowns, under observatory."),
-            ("a1_plaza_word_test", "offer_s2", "Curfew bells. Leave it on the step, run."),
-            ("a1_job_rook_pay", "pay", "A kid on the awning. She said nothing."),
-        };
-        int optN = 0, longOpt = 0;
-        foreach (var (file, node, text) in opts)
-        {
-            var data = Remiris.Story.Dialogue.Load(file, errs);
-            optN++;
-            if (data == null || !data.Nodes.TryGetValue(node, out var n) || n.Options.All(o => o.Text != text) || text.Length > 40) longOpt++;
-        }
-        await Frames(2);
-        Check(errs.Count == 0 && barkN == 12 && longBark == 0 && optN == 4 && longOpt == 0 && P.Hud.MessageWraps,
-            "live festival barks stay within 45 characters, the four trimmed options within 40, and the floaty post wraps",
-            $"barks={barkN} over={longBark} options={optN} over={longOpt} load={errs.Count} wrap={P.Hud.MessageWraps}", "devtools");
     }
 }

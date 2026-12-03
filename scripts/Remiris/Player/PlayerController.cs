@@ -90,12 +90,8 @@ public partial class PlayerController : CharacterBody3D, IKnockbackable, IStealt
     public bool Grabbed;
     /// <summary>v5.4: input locked while the director's cutscene plays.</summary>
     public bool CutsceneLock;
-    /// <summary>Story start is the Street Cleaver. <see cref="DebugSettings.DebugKit"/> loads the debug kit instead.</summary>
-    public void ApplyStartLoadout()
-    {
-        if (DebugSettings.DebugKit) Inventory.LoadDebugKit();
-        else Inventory.LoadDefault();
-    }
+    /// <summary>Story start is Claude's default pack: cleaver, kinetic crystal, echo vials, festival skewers, and the test-kit extras.</summary>
+    public void ApplyStartLoadout() => Inventory.LoadDefault();
     public void Stun(float seconds) => StunT = Mathf.Max(StunT, seconds);
     public void ClearStun() => StunT = 0f;
     /// <summary>v5.3: when set and it returns true, an enemy hit is handled by someone else (the Festival run counts hits).</summary>

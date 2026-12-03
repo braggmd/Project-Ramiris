@@ -34,7 +34,6 @@
     },
     {
       "id": "lamplighters_hookblade",
-      "parked": true,
       "name": "Lamplighter's Hookblade",
       "kind": "weapon",
       "price": 90,
@@ -48,7 +47,6 @@
     },
     {
       "id": "solari_sunsabre",
-      "parked": true,
       "name": "Solari Sunsabre",
       "kind": "weapon",
       "price": 220,
@@ -62,7 +60,6 @@
     },
     {
       "id": "clan_sickle_sword",
-      "parked": true,
       "name": "Clan Sickle-sword",
       "kind": "weapon",
       "price": 120,
@@ -90,7 +87,6 @@
     },
     {
       "id": "guard_pike",
-      "parked": true,
       "name": "Guard Pike",
       "kind": "weapon",
       "price": 70,
@@ -104,7 +100,6 @@
     },
     {
       "id": "thalor_boarding_spear",
-      "parked": true,
       "name": "Thalor Boarding Spear",
       "kind": "weapon",
       "price": 95,
@@ -145,7 +140,6 @@
     },
     {
       "id": "rondel_dagger",
-      "parked": true,
       "name": "Rondel Dagger",
       "kind": "weapon",
       "price": 45,
@@ -159,7 +153,6 @@
     },
     {
       "id": "twin_stilettos",
-      "parked": true,
       "name": "Twin Stilettos",
       "kind": "weapon",
       "price": 130,
@@ -173,7 +166,6 @@
     },
     {
       "id": "knuckle_spikes",
-      "parked": true,
       "name": "Knuckle Spikes",
       "kind": "weapon",
       "price": 30,
@@ -201,7 +193,6 @@
     },
     {
       "id": "shock_baton",
-      "parked": true,
       "name": "Shock Baton",
       "kind": "weapon",
       "price": 160,
@@ -215,7 +206,6 @@
     },
     {
       "id": "veyra_ore_hammer",
-      "parked": true,
       "name": "Veyra Ore-Hammer",
       "kind": "weapon",
       "price": 200,
@@ -229,7 +219,6 @@
     },
     {
       "id": "quarterstaff",
-      "parked": true,
       "name": "Quarterstaff",
       "kind": "weapon",
       "price": 25,
@@ -243,7 +232,6 @@
     },
     {
       "id": "masons_mallet",
-      "parked": true,
       "name": "Mason's Mallet",
       "kind": "weapon",
       "price": 40,
@@ -298,7 +286,6 @@
     },
     {
       "id": "stitch_kit",
-      "parked": true,
       "name": "Stitch Kit",
       "kind": "consumable",
       "price": 30,
@@ -319,7 +306,6 @@
     },
     {
       "id": "healers_draught",
-      "parked": true,
       "name": "Healer's Draught",
       "kind": "consumable",
       "price": 45,
@@ -330,7 +316,6 @@
     },
     {
       "id": "bone_set_splint",
-      "parked": true,
       "name": "Bone-set Splint",
       "kind": "consumable",
       "price": 35,
@@ -352,7 +337,6 @@
     },
     {
       "id": "echo_vial_steady",
-      "parked": true,
       "name": "Echo Vial: Steady",
       "kind": "consumable",
       "price": 40,
@@ -363,7 +347,6 @@
     },
     {
       "id": "echo_vial_surge",
-      "parked": true,
       "name": "Echo Vial: Surge",
       "kind": "consumable",
       "price": 55,
@@ -374,7 +357,6 @@
     },
     {
       "id": "crystal_dust_tea",
-      "parked": true,
       "name": "Crystal-dust Tea",
       "kind": "consumable",
       "price": 15,
@@ -385,7 +367,6 @@
     },
     {
       "id": "charge_salts",
-      "parked": true,
       "name": "Charge Salts",
       "kind": "consumable",
       "price": 25,
@@ -396,7 +377,6 @@
     },
     {
       "id": "overload_ward",
-      "parked": true,
       "name": "Overload Ward",
       "kind": "consumable",
       "price": 60,
@@ -430,7 +410,6 @@
     },
     {
       "id": "lantern_pie",
-      "parked": true,
       "name": "Lantern Pie",
       "kind": "consumable",
       "price": 5,
@@ -497,7 +476,6 @@
     },
     {
       "id": "roast_chestnuts",
-      "parked": true,
       "name": "Roast Chestnuts",
       "kind": "consumable",
       "price": 3,
@@ -531,7 +509,6 @@
     },
     {
       "id": "drying_powder",
-      "parked": true,
       "name": "Drying Powder",
       "kind": "consumable",
       "price": 12,
@@ -565,7 +542,6 @@
     },
     {
       "id": "grounding_chalk",
-      "parked": true,
       "name": "Grounding Chalk",
       "kind": "consumable",
       "price": 12,
@@ -588,7 +564,6 @@
     },
     {
       "id": "smelling_salts",
-      "parked": true,
       "name": "Smelling Salts",
       "kind": "consumable",
       "price": 12,
@@ -600,7 +575,6 @@
     },
     {
       "id": "antidote",
-      "parked": true,
       "name": "Antidote",
       "kind": "consumable",
       "price": 12,
@@ -612,7 +586,6 @@
     },
     {
       "id": "ear_plugs",
-      "parked": true,
       "name": "Ear Plugs",
       "kind": "consumable",
       "price": 12,
@@ -624,7 +597,6 @@
     },
     {
       "id": "night_drops",
-      "parked": true,
       "name": "Night Drops",
       "kind": "consumable",
       "price": 12,
@@ -660,7 +632,6 @@
     },
     {
       "id": "ember_glazed_duck",
-      "parked": true,
       "name": "Ember-glazed Duck",
       "kind": "consumable",
       "price": 38,
@@ -687,7 +658,6 @@
     },
     {
       "id": "spun_lantern_sugar",
-      "parked": true,
       "name": "Spun Lantern Sugar",
       "kind": "consumable",
       "price": 54,
@@ -714,7 +684,6 @@
     },
     {
       "id": "solar_loaf",
-      "parked": true,
       "name": "Solar Loaf",
       "kind": "consumable",
       "price": 70,
@@ -728,7 +697,6 @@
     },
     {
       "id": "flamebrandy",
-      "parked": true,
       "name": "Flamebrandy",
       "kind": "consumable",
       "price": 78,
@@ -742,7 +710,6 @@
     },
     {
       "id": "frost_oysters",
-      "parked": true,
       "name": "Frost Oysters",
       "kind": "consumable",
       "price": 30,
@@ -756,7 +723,6 @@
     },
     {
       "id": "ice_wine",
-      "parked": true,
       "name": "Ice Wine",
       "kind": "consumable",
       "price": 38,
@@ -770,7 +736,6 @@
     },
     {
       "id": "pearl_custard",
-      "parked": true,
       "name": "Pearl Custard",
       "kind": "consumable",
       "price": 46,
@@ -784,7 +749,6 @@
     },
     {
       "id": "sea_salt_essence",
-      "parked": true,
       "name": "Sea-salt Essence",
       "kind": "consumable",
       "price": 54,
@@ -798,7 +762,6 @@
     },
     {
       "id": "snow_sorbet",
-      "parked": true,
       "name": "Snow Sorbet",
       "kind": "consumable",
       "price": 62,
@@ -812,7 +775,6 @@
     },
     {
       "id": "glacier_trout",
-      "parked": true,
       "name": "Glacier Trout",
       "kind": "consumable",
       "price": 70,
@@ -826,7 +788,6 @@
     },
     {
       "id": "mist_liqueur",
-      "parked": true,
       "name": "Mist Liqueur",
       "kind": "consumable",
       "price": 78,
@@ -840,7 +801,6 @@
     },
     {
       "id": "stone_baked_roast",
-      "parked": true,
       "name": "Stone-baked Roast",
       "kind": "consumable",
       "price": 30,
@@ -854,7 +814,6 @@
     },
     {
       "id": "orebread",
-      "parked": true,
       "name": "Orebread",
       "kind": "consumable",
       "price": 38,
@@ -868,7 +827,6 @@
     },
     {
       "id": "deep_mushroom_pie",
-      "parked": true,
       "name": "Deep Mushroom Pie",
       "kind": "consumable",
       "price": 46,
@@ -882,7 +840,6 @@
     },
     {
       "id": "iron_stout",
-      "parked": true,
       "name": "Iron Stout",
       "kind": "consumable",
       "price": 54,
@@ -896,7 +853,6 @@
     },
     {
       "id": "root_truffles",
-      "parked": true,
       "name": "Root Truffles",
       "kind": "consumable",
       "price": 62,
@@ -910,7 +866,6 @@
     },
     {
       "id": "quarry_cheese",
-      "parked": true,
       "name": "Quarry Cheese",
       "kind": "consumable",
       "price": 70,
@@ -1035,7 +990,6 @@
     },
     {
       "id": "thermal_shard_cut",
-      "parked": true,
       "name": "Thermal Shard (cut)",
       "kind": "material",
       "price": 80,
@@ -1048,7 +1002,6 @@
     },
     {
       "id": "thermal_shard_flawless",
-      "parked": true,
       "name": "Thermal Shard (flawless)",
       "kind": "material",
       "price": 300,
@@ -1061,7 +1014,6 @@
     },
     {
       "id": "kinetic_shard_chip",
-      "parked": true,
       "name": "Kinetic Shard (chip)",
       "kind": "material",
       "price": 20,
@@ -1074,7 +1026,6 @@
     },
     {
       "id": "kinetic_shard_cut",
-      "parked": true,
       "name": "Kinetic Shard (cut)",
       "kind": "material",
       "price": 80,
@@ -1087,7 +1038,6 @@
     },
     {
       "id": "kinetic_shard_flawless",
-      "parked": true,
       "name": "Kinetic Shard (flawless)",
       "kind": "material",
       "price": 300,
@@ -1112,7 +1062,6 @@
     },
     {
       "id": "electrostatic_shard_cut",
-      "parked": true,
       "name": "Electrostatic Shard (cut)",
       "kind": "material",
       "price": 80,
@@ -1125,7 +1074,6 @@
     },
     {
       "id": "electrostatic_shard_flawless",
-      "parked": true,
       "name": "Electrostatic Shard (flawless)",
       "kind": "material",
       "price": 300,
@@ -1150,7 +1098,6 @@
     },
     {
       "id": "aqua_shard_cut",
-      "parked": true,
       "name": "Aqua Shard (cut)",
       "kind": "material",
       "price": 80,
@@ -1163,7 +1110,6 @@
     },
     {
       "id": "aqua_shard_flawless",
-      "parked": true,
       "name": "Aqua Shard (flawless)",
       "kind": "material",
       "price": 300,
@@ -1176,7 +1122,6 @@
     },
     {
       "id": "resonant_shard_chip",
-      "parked": true,
       "name": "Resonant Shard (chip)",
       "kind": "material",
       "price": 20,
@@ -1189,7 +1134,6 @@
     },
     {
       "id": "resonant_shard_cut",
-      "parked": true,
       "name": "Resonant Shard (cut)",
       "kind": "material",
       "price": 80,
@@ -1202,7 +1146,6 @@
     },
     {
       "id": "resonant_shard_flawless",
-      "parked": true,
       "name": "Resonant Shard (flawless)",
       "kind": "material",
       "price": 300,
@@ -1215,7 +1158,6 @@
     },
     {
       "id": "gravitational_shard_chip",
-      "parked": true,
       "name": "Gravitational Shard (chip)",
       "kind": "material",
       "price": 20,
@@ -1228,7 +1170,6 @@
     },
     {
       "id": "gravitational_shard_cut",
-      "parked": true,
       "name": "Gravitational Shard (cut)",
       "kind": "material",
       "price": 80,
@@ -1241,7 +1182,6 @@
     },
     {
       "id": "gravitational_shard_flawless",
-      "parked": true,
       "name": "Gravitational Shard (flawless)",
       "kind": "material",
       "price": 300,
@@ -1254,7 +1194,6 @@
     },
     {
       "id": "luminous_shard_chip",
-      "parked": true,
       "name": "Luminous Shard (chip)",
       "kind": "material",
       "price": 20,
@@ -1267,7 +1206,6 @@
     },
     {
       "id": "luminous_shard_cut",
-      "parked": true,
       "name": "Luminous Shard (cut)",
       "kind": "material",
       "price": 80,
@@ -1280,7 +1218,6 @@
     },
     {
       "id": "luminous_shard_flawless",
-      "parked": true,
       "name": "Luminous Shard (flawless)",
       "kind": "material",
       "price": 300,
@@ -1293,7 +1230,6 @@
     },
     {
       "id": "lockpick_set_bent",
-      "parked": true,
       "name": "Lockpick Set (bent)",
       "kind": "tool",
       "price": 5,
@@ -1304,7 +1240,6 @@
     },
     {
       "id": "lockpick_set_steel",
-      "parked": true,
       "name": "Lockpick Set (steel)",
       "kind": "tool",
       "price": 25,
@@ -1315,7 +1250,6 @@
     },
     {
       "id": "lockpick_set_master",
-      "parked": true,
       "name": "Lockpick Set (master)",
       "kind": "tool",
       "price": 120,
@@ -1348,7 +1282,6 @@
     },
     {
       "id": "teraforge",
-      "parked": true,
       "name": "Teraforge",
       "kind": "material",
       "price": 500,
@@ -1458,7 +1391,6 @@
     },
     {
       "id": "barter_bundle",
-      "parked": true,
       "name": "Barter Bundle",
       "kind": "trade_good",
       "price": 0,

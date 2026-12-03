@@ -7,7 +7,7 @@
     {
       "id": "bark",
       "who": "King's Guard",
-      "line": "Off the Dais, small one. The King's tonight.",
+      "line": "Off the Dais, small one. Tonight it belongs to the King's people.",
       "next": "bark_s2"
     },
     {
