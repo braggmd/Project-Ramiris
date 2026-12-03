@@ -141,6 +141,20 @@ public partial class Campaign : Node3D
     public readonly List<string> QuestOrder = new();
     static readonly string[] OriginNames = { "family", "orphan", "escaped" };
 
+    /// <summary>Dev: --quest-skip-to=QUEST plays the route by itself (first option, every beat skipped) until that quest
+    /// is the current one, then hands over. For pictures and for testers who want to start part way in.</summary>
+    public static string QuestSkipTo = "";
+    bool _skipReached;
+    async void AutoSkipTo(int g, string quest)
+    {
+        for (int i = 0; Alive(g) && !_skipReached && Remiris.Systems.QuestCampaign.Enabled && !Remiris.Systems.QuestCampaign.Finished; i++)
+        {
+            if (Ui != null && Ui.CardOpen) Ui.Choice = 0;
+            else if (i % 3 == 2) _skip = true;
+            await Frame();
+        }
+    }
+
     async Task QuestRun(int g)
     {
         SetChild(true); AgeStage.Set(Age.Child);
@@ -150,9 +164,16 @@ public partial class Campaign : Node3D
         if (Remiris.Systems.QuestCampaign.Current.Length > 0 && QuestOrder.Count == 0) QuestOrder.Add(Remiris.Systems.QuestCampaign.Current);
         var labsRun = new HashSet<int>();
         int stuck = 0;
+        if (QuestSkipTo.Length > 0) { AutoSkipTo(g, QuestSkipTo); _kid.HelpVisible = false; }
+        if (WorldState.GetInt("quest_campaign.started") == 0)
+        {   // the Equinox Festival is a morning (story: sc_p_02); a fresh route starts the clock there
+            WorldState.Set("quest_campaign.started", 1);
+            Remiris.World.CityClock.SkipTo(Constants.QuestCampaignStartHour);
+        }
         for (int guard = 0; guard < 4000 && Alive(g) && Remiris.Systems.QuestCampaign.Enabled && !Remiris.Systems.QuestCampaign.Finished; guard++)
         {
             string quest = Remiris.Systems.QuestCampaign.Current;
+            if (quest == QuestSkipTo) _skipReached = true;   // checked here, between talks, so the hand-over is clean
             Chapter = "quest:" + quest;
             Objective = Remiris.Systems.QuestCampaign.Step?.Goal ?? "";
             SyncAge();
@@ -175,7 +196,8 @@ public partial class Campaign : Node3D
                 if (either.Count > 1)
                 {   // one check, several talks: the player's own choice (origin night, which door to knock on)
                     QuestChoicesOffered++;
-                    int c = await CardText(g, "quest.choose", "", either.Select(StoryDraft.TalkChoiceName).ToArray());
+                    string card = either.All(t => OriginNames.Any(o => t.EndsWith("_" + o))) ? "quest.choose_origin" : either.All(t => t.StartsWith("a1_door_")) ? "quest.choose_door" : "quest.choose";
+                    int c = await CardText(g, card, "", either.Select(StoryDraft.TalkChoiceName).ToArray());
                     if (!Alive(g)) break;
                     pick = either[Mathf.Clamp(c, 0, either.Count - 1)];
                     foreach (var o in OriginNames) if (pick.EndsWith("_" + o)) WorldState.Set("origin", o);
@@ -220,7 +242,7 @@ public partial class Campaign : Node3D
         SyncAge();
         QuestRunDone = Remiris.Systems.QuestCampaign.Finished;
         Objective = "";
-        if (QuestRunDone) { await Card(g, "quest.route_end", QuestForced.Count > 0 ? $"\n\n[color=#b08a3a]{QuestForced.Count} step(s) were set by the game because their scene is not built yet.[/color]" : ""); Finished = true; }
+        if (QuestRunDone) { await Card(g, "quest.route_end", QuestForced.Count > 0 ? $"\n\n{QuestForced.Count} step(s) were set by the game because their scene is not built yet." : ""); Finished = true; }
     }
 
     /// <summary>With the quest campaign, Act 1 is walked in the levels thread's slice rooms (shelter, Muster Stair, relief
@@ -242,7 +264,7 @@ public partial class Campaign : Node3D
         _sliceKit = SliceLevel.Kit as Remiris.Levels.SliceKit;
         if (_sliceKit != null) _sliceKit.ToPyre += () => _toPyre = true;
         var first = SliceLevel.Data.Rooms.FirstOrDefault();
-        if (first != null) { _kid.GlobalPosition = SliceLevel.Entry(first.Id); _kid.Velocity = Vector3.Zero; }
+        if (first != null) _kid.RespawnAt(SliceLevel.Entry(first.Id), Mathf.Pi);   // face into the room
     }
 
     /// <summary>Leaving for the labyrinth: the player goes through the Observatory's oven door (or a skip stands in).</summary>
@@ -904,7 +926,8 @@ public partial class Campaign : Node3D
         while (Alive(g) && !s.Done)
         {
             var opts = s.Options;
-            Ui.Open(s.Who, "\"" + s.Line + "\"" + (data.Draft ? "\n\n[color=#b08a3a]" + StoryDraft.Tag + "[/color]" : ""), opts.Count == 0 ? new[] { "Continue" } : opts.Select(o => o.Text).ToArray());
+            bool told = s.Who.Length == 0 || s.Who == "Narration";   // narration is not speech: no quote marks; the card shows the draft tag itself
+            Ui.Open(told ? "" : s.Who, told ? s.Line : "\"" + s.Line + "\"", opts.Count == 0 ? new[] { "Continue" } : opts.Select(o => o.Text).ToArray());
             Lock(true);
             while (Alive(g) && Ui.Choice < 0)
             {
@@ -1678,6 +1701,8 @@ public partial class StoryUi : CanvasLayer
     public void Open(string title, string body, string[] options)
     {
         Choice = -1;
+        // the card shows the draft tag on its own line, and the body is plain text: drop a tag passed in with colour codes
+        body = body.Replace("[color=#b08a3a]" + StoryDraft.Tag + "[/color]", "").TrimEnd();
         _title.Text = title; _body.Text = body;
         foreach (var c in _buttons.GetChildren()) c.QueueFree();
         for (int i = 0; i < options.Length; i++)

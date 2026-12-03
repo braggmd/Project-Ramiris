@@ -64,6 +64,7 @@ public static class DevTools
             if (a == "--toon") Toon = true;
             if (a == "--ending-places") Campaign.EndingsAtPlaces = true;
             if (a == "--labyrinth-rooms") Campaign.LabyrinthRooms = true;
+            if (a.StartsWith("--quest-skip-to=")) Campaign.QuestSkipTo = a["--quest-skip-to=".Length..];
             if (a == "--quest-campaign") Campaign.QuestRoute = "slice_v1";
             if (a.StartsWith("--quest-campaign=")) Campaign.QuestRoute = a["--quest-campaign=".Length..];
             if (a == "--music") Remiris.Audio.MusicDirector.Enabled = true;

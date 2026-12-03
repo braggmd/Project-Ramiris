@@ -492,6 +492,18 @@
    ]
   },
   {
+   "name": "awakening.full",
+   "type": "flag",
+   "set_by": [
+    "code"
+   ],
+   "read_by": [],
+   "from": [
+    "systems 12/02"
+   ],
+   "note": "Systems/Ascension (code): the second Awakening"
+  },
+  {
    "name": "campaign.awakened",
    "type": "flag",
    "set_by": [
@@ -1830,6 +1842,18 @@
    "from": [
     "quests"
    ]
+  },
+  {
+   "name": "edge.storm.survived",
+   "type": "flag",
+   "set_by": [
+    "code"
+   ],
+   "read_by": [],
+   "from": [
+    "systems 12/02"
+   ],
+   "note": "Systems/Achievements.EdgeBand (code)"
   },
   {
    "name": "edge.traded_innocent",
@@ -3290,6 +3314,18 @@
    ]
   },
   {
+   "name": "labyrinth.<power>.trial",
+   "type": "flag",
+   "set_by": [
+    "talk/data"
+   ],
+   "read_by": [],
+   "from": [
+    "systems 12/02"
+   ],
+   "note": "boss onWin (trial_<power>.json)"
+  },
+  {
    "name": "labyrinth.aqua.cleared",
    "type": "flag",
    "set_by": [
@@ -3399,6 +3435,18 @@
     "quests",
     "data"
    ]
+  },
+  {
+   "name": "labyrinth.aqua.trial_failed",
+   "type": "flag",
+   "set_by": [
+    "talk/data"
+   ],
+   "read_by": [],
+   "from": [
+    "systems 12/02"
+   ],
+   "note": "boss onKill (trial_aqua.json): the Sludge Mercy was killed"
   },
   {
    "name": "labyrinth.aqua.trial_spoke",
@@ -4264,6 +4312,18 @@
    ]
   },
   {
+   "name": "ngplus.body",
+   "type": "value",
+   "set_by": [
+    "code"
+   ],
+   "read_by": [],
+   "from": [
+    "systems 12/02"
+   ],
+   "note": "value new or same; NG+ body editor (code) sets it so sense and companion lines pick their version"
+  },
+  {
    "name": "ngplus.fast_path",
    "type": "flag",
    "set_by": [],
@@ -4271,6 +4331,18 @@
    "from": [
     "systems"
    ]
+  },
+  {
+   "name": "ngplus.fresh.7",
+   "type": "flag",
+   "set_by": [
+    "talk/data"
+   ],
+   "read_by": [],
+   "from": [
+    "systems 12/02"
+   ],
+   "note": "NG+ talk: took the child's wooden sword"
   },
   {
    "name": "ngplus.seen.damnation",
@@ -4282,6 +4354,18 @@
    "from": [
     "code"
    ]
+  },
+  {
+   "name": "ngplus.seventh.walked",
+   "type": "flag",
+   "set_by": [
+    "talk/data"
+   ],
+   "read_by": [],
+   "from": [
+    "systems 12/02"
+   ],
+   "note": "NG+ talk: a hint only; the ending gate reads major choices alone"
   },
   {
    "name": "origin.goal_parents",
@@ -7049,6 +7133,18 @@
    ]
   },
   {
+   "name": "raid.<party>.ended",
+   "type": "flag",
+   "set_by": [
+    "code"
+   ],
+   "read_by": [],
+   "from": [
+    "systems 12/02"
+   ],
+   "note": "Systems/RaidCycle.Wipe (code)"
+  },
+  {
    "name": "record.awakening.kept",
    "type": "flag",
    "set_by": [
@@ -7116,6 +7212,18 @@
    "from": [
     "quests"
    ]
+  },
+  {
+   "name": "region.<id>.discovered",
+   "type": "flag",
+   "set_by": [
+    "code"
+   ],
+   "read_by": [],
+   "from": [
+    "systems 12/02"
+   ],
+   "note": "Systems/Achievements.RegionEntered (code)"
   },
   {
    "name": "rf.blood",
@@ -7241,6 +7349,20 @@
    "from": [
     "quests"
    ]
+  },
+  {
+   "name": "rf.road.end",
+   "type": "value",
+   "set_by": "rf_road: guest|errand (story)",
+   "read_by": "story region chains",
+   "from": "story thread 12/02"
+  },
+  {
+   "name": "rf.road.on",
+   "type": "flag",
+   "set_by": "rf_road (story)",
+   "read_by": "story region chains",
+   "from": "story thread 12/02"
   },
   {
    "name": "rf.sentence.tunnels",
@@ -11002,6 +11124,19 @@
    ]
   },
   {
+   "name": "ws.quest_campaign.started",
+   "type": "value",
+   "set_by": [
+    "Story/Campaign.cs"
+   ],
+   "read_by": [
+    "Story/Campaign.cs"
+   ],
+   "from": [
+    "game build"
+   ]
+  },
+  {
    "name": "ws.ramiris.shape",
    "type": "value",
    "set_by": [],
@@ -11223,128 +11358,6 @@
    "from": [
     "code"
    ]
-  },
-  {
-   "name": "rf.road.on",
-   "type": "flag",
-   "set_by": "rf_road (story)",
-   "read_by": "story region chains",
-   "from": "story thread 12/02"
-  },
-  {
-   "name": "rf.road.end",
-   "type": "value",
-   "set_by": "rf_road: guest|errand (story)",
-   "read_by": "story region chains",
-   "from": "story thread 12/02"
-  },
-  {
-   "name": "awakening.full",
-   "type": "flag",
-   "set_by": [
-    "code"
-   ],
-   "read_by": [],
-   "from": [
-    "systems 12/02"
-   ],
-   "note": "Systems/Ascension (code): the second Awakening"
-  },
-  {
-   "name": "ngplus.body",
-   "type": "value",
-   "set_by": [
-    "code"
-   ],
-   "read_by": [],
-   "from": [
-    "systems 12/02"
-   ],
-   "note": "value new or same; NG+ body editor (code) sets it so sense and companion lines pick their version"
-  },
-  {
-   "name": "ngplus.fresh.7",
-   "type": "flag",
-   "set_by": [
-    "talk/data"
-   ],
-   "read_by": [],
-   "from": [
-    "systems 12/02"
-   ],
-   "note": "NG+ talk: took the child's wooden sword"
-  },
-  {
-   "name": "ngplus.seventh.walked",
-   "type": "flag",
-   "set_by": [
-    "talk/data"
-   ],
-   "read_by": [],
-   "from": [
-    "systems 12/02"
-   ],
-   "note": "NG+ talk: a hint only; the ending gate reads major choices alone"
-  },
-  {
-   "name": "region.<id>.discovered",
-   "type": "flag",
-   "set_by": [
-    "code"
-   ],
-   "read_by": [],
-   "from": [
-    "systems 12/02"
-   ],
-   "note": "Systems/Achievements.RegionEntered (code)"
-  },
-  {
-   "name": "edge.storm.survived",
-   "type": "flag",
-   "set_by": [
-    "code"
-   ],
-   "read_by": [],
-   "from": [
-    "systems 12/02"
-   ],
-   "note": "Systems/Achievements.EdgeBand (code)"
-  },
-  {
-   "name": "raid.<party>.ended",
-   "type": "flag",
-   "set_by": [
-    "code"
-   ],
-   "read_by": [],
-   "from": [
-    "systems 12/02"
-   ],
-   "note": "Systems/RaidCycle.Wipe (code)"
-  },
-  {
-   "name": "labyrinth.<power>.trial",
-   "type": "flag",
-   "set_by": [
-    "talk/data"
-   ],
-   "read_by": [],
-   "from": [
-    "systems 12/02"
-   ],
-   "note": "boss onWin (trial_<power>.json)"
-  },
-  {
-   "name": "labyrinth.aqua.trial_failed",
-   "type": "flag",
-   "set_by": [
-    "talk/data"
-   ],
-   "read_by": [],
-   "from": [
-    "systems 12/02"
-   ],
-   "note": "boss onKill (trial_aqua.json): the Sludge Mercy was killed"
   }
  ]
 }

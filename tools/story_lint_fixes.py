@@ -18,8 +18,6 @@ FIXES = [
     ("Inside. Inside, now, and bar the door.", "Inside. Get inside and bar the door."),
     ("I sell lamps, love, if you ever want something that lasts.", "I sell lamps, love. Come by if you ever want something that lasts."),
     ("Inside. Inside, now, both of you, don't look at it.", "Inside. Both of you, inside now. Don't look at it."),
-    # coordinator ruling 12/02: Cassius has dark hair, as on the art model sheets
-    ('"hair": "#C8C8C8"', '"hair": "#2A2522"'),  # every silver-haired cutscene actor today is Cassius
     ("Hundreds of people in fine clothes, laughing, shaking hands.", "Hundreds of people in fine clothes laugh and shake hands."),
     ("from a child, gently, and says it", "from a child, gently. Then it says it"),
     ("It just stops, everywhere, at once, the way a song stops.", "It just stops everywhere at once, the way a song stops."),
