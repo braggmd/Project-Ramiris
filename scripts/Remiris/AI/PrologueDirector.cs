@@ -26,8 +26,8 @@ public sealed record OriginGoal(string marker, string label, (string marker, str
 /// v5.4 "Festival run" - the shared, origin-neutral powerless-child Prologue over the Lumen Ring plaza (Framer's plaza v2).
 /// Lives on the plaza's "Prologue" node (gen_plaza.py: HideSpots/*, PathHideSpots/*, Patrols/Loop*/P**, Groups/Group*/P**,
 /// Paths/Main/M**, Routes/Ren|Kesh/R**, Festival/Crowd/C**).
-///   Cutscene - F8: graybox opening (~24 s, Oriid's beats): the child hiding in the city centre, Cassius Thorne strikes down three
-///              King's Guards and is overheard (cut off), the King's Guard commander arrives and the rite fails, Wade and Sterling duel to a draw,
+///   Cutscene - F8: graybox opening (~24 s, Oriid's beats): the child hiding in the city centre, Wade Merrick kills three
+///              King's Guards, Cassius Thorne overheard (cut off), the King's Guard commander arrives and the rite fails,
 ///              then Thralls pour from the Cascade breach and the crowd scatters. E skips.
 ///   Flee     - escape to the Citadel Spine stair gap (Goal_FestivalExit) along the main path, past Thrall groups escorted
 ///              by cult handlers. Checkpoints save the restart point (hits carry over).

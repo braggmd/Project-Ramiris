@@ -45,13 +45,13 @@
     {
       "id": "r1",
       "who": "Narration",
-      "line": "His name's on every forged line.",
+      "line": "His name's on every forged line: Corvin Dask,",
       "next": "r1_s2"
     },
     {
       "id": "r1_s2",
       "who": "Narration",
-      "line": "Corvin Dask. He lives very well in the quarry village."
+      "line": "who lives very well in the quarry village."
     }
   ]
 }

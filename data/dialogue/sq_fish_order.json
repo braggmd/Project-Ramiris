@@ -7,7 +7,7 @@
     {
       "id": "a",
       "who": "Marra Dunne",
-      "line": "My Piers swore there was a glass-eye pike in the Ring cistern. I swore there wasn't.",
+      "line": "My Tobin swore there was a glass-eye pike in the Ring cistern. I swore there wasn't.",
       "next": "a_s2"
     },
     {
@@ -67,7 +67,7 @@
     {
       "id": "b_s2",
       "who": "Marra Dunne",
-      "line": "With bread, because Piers never owned a worm in his life."
+      "line": "With bread, because Tobin never owned a worm in his life."
     },
     {
       "id": "no",

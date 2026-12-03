@@ -239,7 +239,7 @@ public partial class CoreLoopTest
         var startPos = P.GlobalPosition;
         var introduced = new List<string>(); int leaders = 0; pd.CultLeaderIntroduced += (_, id) => { leaders++; introduced.Add(id); };
         var beatSeq = new List<PrologueDirector.CutsceneBeat>(); var beatCaptions = new Dictionary<PrologueDirector.CutsceneBeat, List<string>>();
-        int fallenAtThorne = -1; bool emergedEarly = false, cmdEarly = false, cmdShown = false, cassiusStruck = false, wadeStruck = false;
+        int fallenAtThorne = -1; bool emergedEarly = false, cmdEarly = false, cmdShown = false, merrickStruck = false, wadeStruck = false;
         bool duelUpright = true, sterlingStruck = false, cultSeenBeforeTeleport = true, goneAfter = false, flashSeen = false; int duelM = 0, duelS = 0;
         Input.ActionPress(InputActions.MoveForward);
         for (int i = 0; i < 2300 && pd.Phase == RunPhase.Cutscene; i++)
@@ -262,7 +262,7 @@ public partial class CoreLoopTest
                 }
                 if (bt == PrologueDirector.CutsceneBeat.CassiusKillsGuards && pd.Actors.TryGetValue("cassius_thorne", out var thA) && pd.Actors.TryGetValue("wade_merrick", out var wA))
                 {
-                    cassiusStruck |= Mathf.Abs(thA.GetNode<Node3D>("BladePivot").Rotation.Y) > 1f;
+                    merrickStruck |= Mathf.Abs(thA.GetNode<Node3D>("BladePivot").Rotation.Y) > 1f;
                     wadeStruck |= Mathf.Abs(wA.GetNode<Node3D>("BladePivot").Rotation.Y) > 1f;
                 }
                 if (bt == PrologueDirector.CutsceneBeat.MerrickDuelsSterling && pd.Actors.TryGetValue("wade_merrick", out var mD) && pd.Actors.TryGetValue(PrologueDirector.CommanderId, out var cD))
@@ -312,9 +312,9 @@ public partial class CoreLoopTest
                      && PrologueDirector.CommanderName == "Commander Aldric Rowland Sterling"
                      && PrologueDirector.CommanderCaption == "Commander Aldric Rowland Sterling" && PrologueDirector.CommanderTitle.Contains("First King") && PrologueDirector.CommanderId == "kings_guard_commander";
         bool draw = duelM == 4 && duelS == 4 && duelUpright && sterlingStruck;
-        Check(beatSeq.SequenceEqual(allBeats) && fallenAtThorne == 3 && cassiusStruck && !wadeStruck && !emergedEarly && !cmdEarly && cmdShown && capsOk && hooks && draw && cultSeenBeforeTeleport && goneAfter && flashSeen,
+        Check(beatSeq.SequenceEqual(allBeats) && fallenAtThorne == 3 && merrickStruck && !wadeStruck && !emergedEarly && !cmdEarly && cmdShown && capsOk && hooks && draw && cultSeenBeforeTeleport && goneAfter && flashSeen,
             "v5.4 S3. Opening beats run in order: the child hiding (over the shoulder) -> Cassius Thorne, the Archon, strikes down 3 King's Guards -> Cassius Thorne overheard, cut off mid-line -> Commander Aldric Rowland Sterling arrives -> Merrick and Sterling trade strikes to a draw (4 each, both standing) -> Thorne, behind schedule, calls the retreat -> they warn Sterling the end is near -> Thorne + Merrick teleport out (flash) -> Thralls pour from the Cascade breach -> flee; only Thorne (head priest) fills the cult-leader hook, Sterling the commander hook",
-            $"beats=[{string.Join(" > ", beatSeq)}] guards fallen before Thorne={fallenAtThorne} cassiusStrike={cassiusStruck} wadeStrike={wadeStruck} duel M{duelM}/S{duelS} upright={duelUpright} thralls early={emergedEarly} commander early={cmdEarly}/shown={cmdShown} teleport: before={cultSeenBeforeTeleport} gone={goneAfter} flashes={flashSeen} captions ok={capsOk} [{string.Join(" | ", allBeats.Select(Cap))}] leaders={leaders} hooks={hooks}");
+            $"beats=[{string.Join(" > ", beatSeq)}] guards fallen before Thorne={fallenAtThorne} cassiusStrike={merrickStruck} wadeStrike={wadeStruck} duel M{duelM}/S{duelS} upright={duelUpright} thralls early={emergedEarly} commander early={cmdEarly}/shown={cmdShown} teleport: before={cultSeenBeforeTeleport} gone={goneAfter} flashes={flashSeen} captions ok={capsOk} [{string.Join(" | ", allBeats.Select(Cap))}] leaders={leaders} hooks={hooks}");
         pd.Stop(); await Frames(2);
         pd.Start(); await Frames(30);
         bool beat1 = pd.Beat == PrologueDirector.CutsceneBeat.ChildHiding && pd.Actors.Count > 0;

@@ -289,6 +289,21 @@
    "where": "Foot of the Citadel Spine stair (x=225, z=-75; the Citadel sits about 230 m east of the Ring)",
    "pieces": [
     {
+     "kind": "pickup",
+     "id": "corpse_blade",
+     "note": "Built. The attack picture shows on it"
+    },
+    {
+     "kind": "foes",
+     "list": [
+      {
+       "body": "thrall_pack",
+       "count": 1,
+       "note": "Rears, flashes, lunges. The parry picture shows on the first rear. Four hits"
+      }
+     ]
+    },
+    {
      "kind": "cutscene",
      "id": "cs_p_citadel_stair",
      "talk": "pro_stair"
